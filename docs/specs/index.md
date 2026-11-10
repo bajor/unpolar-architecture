@@ -1,8 +1,11 @@
 # Machine-readable design examples
 
-These JSON examples are not deployed policy. Null approved pins and blocked/draft
-status intentionally prevent an example being mistaken for installed safeguards.
+These files show the shape of product-repository configuration. They are not
+deployed. `null` values are filled by the bootstrap PRs in
+[section 25](../25-roadmap.md).
 
-- [Skill distribution](skill-distribution.example.json)
-- [Feature verification entry](feature-verification.example.json)
-- [Verification profile](verification-profile.example.json)
+- [Module registry](modules.example.yaml): section 5.4.
+- [Generated Buildkite steps](steps.example.yml): section 24; passes the
+  Buildkite pipeline schema validator.
+- [Skills lock](skills.lock.example.json): section 21.
+- [Performance budgets](budgets.example.yaml): section 29.

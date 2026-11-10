@@ -1,0 +1,53 @@
+# AGENTS.md: unpolar
+
+unpolar is a privacy-preserving Safari extension and Apple app that lets each
+user filter content they find polarizing. Requirements: `docs/architecture/02-product-business-architecture.md`.
+The user defines the filter; inference runs on the device; filtered content is
+always revealable.
+
+## Before you change anything
+
+1. Run `make impact`. It lists the modules your change affects and why.
+2. Read the nested AGENTS.md of every directory you will edit.
+3. Find the owning module in `modules.yaml`. New code goes inside that module's
+   path. If no module fits, stop and ask; do not create shared folders.
+
+## While you work
+
+- Domain and Application targets are pure: immutable values in, new values and
+  effect descriptions out. No clocks, randomness, IO, singletons or platform
+  frameworks there. Effects run only in Adapters.
+- Domain decisions are written once, in Swift. TypeScript extracts page text,
+  applies presentation commands and relays messages. It does not decide.
+- Use domain types and enums so invalid states cannot be constructed.
+- Write no comments of any kind, including TODO and lint or type suppressions.
+  Explain intent with names, types, tests and Markdown in `docs/`.
+- Tag every test that covers a requirement with its REQ ID.
+- Do not add dependencies, change lock files, lint or compiler settings,
+  `.buildkite/`, `.githooks/`, `tools/repo/`, `perf/budgets.yaml` or any
+  AGENTS.md unless the task asks for it. These are protected; CI blocks until a
+  maintainer approves.
+- Never delete or weaken a test, property, budget or check to make a build pass.
+  Fix the code, or stop and report the conflict.
+- Generic skills in `.agents/skills/` are pinned copies. Do not edit them; change
+  them in `github.com/bajor/skills` and run `make skills-sync`.
+
+## Before you say you are done
+
+1. `make check` passes. It runs every Buildkite PR task except simulator,
+   device and mutation steps, which only CI runs.
+2. You ran the behavior you changed, using the `verify-unpolar` skill.
+3. For changes under `features/content-filtering`, `features/model-management`
+   or `perf/`, say whether the device benchmark ran; if not, say so.
+4. Report what you did not verify. Never use `--no-verify`.
+
+## Commands
+
+| Command | Use |
+|---|---|
+| `make bootstrap` | Install toolchains and git hooks |
+| `make impact` | Show affected modules and tasks for your diff |
+| `make check-fast` | Pre-commit checks (seconds) |
+| `make check` | Pre-push checks for the affected closure |
+| `make check-all` | Everything, as on `main` |
+| `make skills-sync REF=<commit>` | Update vendored generic skills |

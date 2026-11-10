@@ -1,22 +1,42 @@
-# AGENTS.md
+# AGENTS.md: unpolar-architecture
 
-This repository is documentation only: architecture, contracts, verification design
-and the explicitly requested infrastructure PR/bootstrap roadmap. Do not implement
-product features, create premium services or merge PRs here.
+Architecture for unpolar, under review. Documentation only: do not write product
+code, create the product repository or merge anything unless the user asks.
+After approval, this content moves to `unpolar/docs/architecture/` (section 25).
 
-Read [the full repository policy](agents/unpolar-architecture.AGENTS.md) and
-[shared engineering rules](docs/15-agent-development-architecture.md). Policy
-templates for the proposed feature-oriented product repository are in agents/.
+## Rules
 
-- Preserve the product intent in docs/02 and historical ADR-0012.
-- Mandatory constraints need mechanism, command, CI gate, evidence and failure
-  behavior in docs/20. Instructions alone are not enforcement.
-- Domain implementation uses pure immutable functions; effects have explicit owners.
-- No first-party source comments or suppressions; preserve required legal/tool text.
-- Generic skills have one shared source github.com/bajor/skills and are copied to relvant repos in this project.
-  Shared pipelines/checks live in bajor/buildkite-pipelines and are referenced by pin. But similarly custom pipelines can be defined on repo level.
-- Keep ASCII diagrams at most 80 columns with legends and Mermaid counterparts.
-- Tag verified source/execution, design choices and assumptions honestly. No invented
-  benchmark, native tool, proof, CI or deployment claims. Files stay under 1,000 lines.
-- Preserve unrelated work, remotes, hooks and personal settings. Entire capture is
-  enabled and checkpoint push manual; private destination has not been established.
+1. Product intent in `docs/02-product-business-architecture.md` section 2.0 is
+   the user's. Keep it: the user defines their own filter, model choice and
+   personal training are independent and optional, minus/undo only, no manual
+   annotation, explicit consent for external transfer, local inference.
+2. Requirement IDs are defined once, in the docs/02 REQ table. Other documents
+   reference them; they never define new ones.
+3. Each fact has one home. Link to it instead of restating it. Update every
+   link when you rename or delete a document.
+4. Every mandatory rule needs a gate in `docs/20-enforcement.md` (mechanism,
+   command, stage, failure). A rule without a gate is guidance only.
+5. Tag claims: **[verified]** with a source link or an executed check,
+   **[design choice]** for proposals, **[assumption]** for anything unmeasured.
+   Invent no benchmark numbers, tool capabilities or CI results.
+6. Generic skills: `github.com/bajor/skills`, copied into the product repo with a
+   lock. Generic CI checks: `github.com/bajor/buildkite-pipelines`, pinned by
+   tag. App-specific skills and pipelines live only in the product repo.
+7. Diagrams are fixed-width `text` blocks, at most 80 columns, with a legend.
+   Do not add Mermaid; Entire shows it as source text.
+8. Plain, direct sentences. No em-dashes. Files under 1,000 lines.
+
+## Checks before you finish
+
+- Zero broken relative links across all Markdown files.
+- Every REQ ID used anywhere is defined in the docs/02 table.
+- JSON and YAML under `docs/specs/` parse; validate Buildkite YAML with the
+  Buildkite MCP `validate_pipeline` tool when available.
+- Report checks you could not run.
+
+## Entire and publication
+
+Run `entire status --json` and read `entire agent-help <command>` before trail
+operations. Capture is enabled and checkpoint push is manual; do not change
+setup or auth. Post review feedback with `entire trail finding`, not comments.
+Walk the user through the diff and get confirmation before committing.

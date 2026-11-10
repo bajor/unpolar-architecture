@@ -1,27 +1,31 @@
 ---
 type: Reference
 ---
-# Verification vocabulary
+# Vocabulary
 
-| Term | Meaning and authoritative specification |
+| Term | Meaning and authoritative section |
 |---|---|
-| CI/CD | Continuous integration and continuous delivery: automated checks and authorized release workflows; Buildkite is the primary platform. |
-| Feature | One user/domain capability with one owning directory containing its complete specific implementation and verification sources. |
-| Contract | Published validated inputs/outputs, invariants, errors, state/authority and compatibility obligations at a boundary. |
-| Pure function | Same explicit immutable inputs produce the same result without modifying inputs or performing effects; section 27. |
-| Effect shell | Named platform adapters that own resources, serialize/commit transitions and execute authorized declared effects. |
-| AST | Abstract syntax tree: parsed source structure used alongside compiler resolution to check boundaries and permitted language constructs. |
-| IPC | Interprocess communication, including device-local Safari JavaScript/native messaging; not equivalent to off-device upload. |
-| MCP | Model Context Protocol, used to discover and invoke actual supported tools; Apple exposes official Xcode access through mcpbridge. |
-| Feature map | Application-local index of feature-owned behavior/scenarios, contracts, entry paths, devices, debugging and evidence requirements. |
-| Property test | Generated-input/sequence verification of an observable invariant, with shrinking and replay of counterexamples. |
-| Mutant | A deliberate semantic source change used to test whether behavior tests detect the defect. Invalid compilation is not a kill. |
-| Formal model | Explicit bounded/assumption-bearing representation checked for named invariants and mapped to real implementation. |
-| TLA+/TLC | Temporal Logic of Actions specification language and its model checker; qualified tools/bounds are prerequisites. |
-| SMT | Satisfiability modulo theories: logical solving over theories such as bounded arithmetic, used for appropriate contract properties. |
-| Gate | A required independently governed check with explicit pass/fail/evidence behavior. Missing mandatory work is nonpassing. |
-| Admission | The host's protected authorization to accept the exact candidate/base after required checks and review. |
-| Evidence envelope | Authenticated source/policy/run/tool/device/scenario identity plus raw artifact digests and retention/access records. |
-| Trail/change | Entire project intent item / one repository branch within that intent; provenance rather than correctness proof. |
-| Generic skill | Reusable workflow owned once in the common skill repository and distributed by approved immutable version. |
-| Local verification skill | An application-owned workflow and generated map index referring to feature-owned scenarios; never generic copied app behavior. |
+| CI/CD | Continuous integration and continuous delivery: automated checks and authorized release workflows; Buildkite. Section 24. |
+| Module | A directory listed in `modules.yaml` with one owner, languages and declared dependencies. Section 5.4. |
+| Feature | A module of kind `feature`: one user capability with all its code, tests and fixtures under `features/<id>/`. Section 4. |
+| Module registry | `modules.yaml`, the single source for ownership, dependencies and requirement IDs. Section 5.4. |
+| Affected closure | Changed modules plus every module that depends on them, transitively. Section 5.5. |
+| Root set | Repository-wide files (Makefile, locks, CI and hook configuration) whose change selects every module. Section 5.4. |
+| Gate | A required check with a stable ID, a command and a failure rule. Section 20.3. |
+| Protected path | A file whose change makes Buildkite wait for a maintainer to unblock the build. Section 20.4. |
+| Block step | A Buildkite step that pauses a build until a permitted person unblocks it. Section 24.4. |
+| `if_changed` | Buildkite step attribute that skips a step when none of its globs match the changed files. Section 24.2. |
+| Contract | Validated messages, invariants, errors and compatibility rules at a boundary, with golden fixtures. Section 7. |
+| Pure function | Same immutable inputs give the same result, with no side effects. Section 27. |
+| Effect shell | Adapters that own resources and execute declared effects. Section 27. |
+| IPC | Interprocess communication on the device, such as Safari JavaScript to the native extension; not an upload. |
+| MCP | Model Context Protocol; Apple's official Xcode access is `xcrun mcpbridge`. Section 22. |
+| Property test | Generated inputs or command sequences checking an invariant, with shrinking and replay. Section 27. |
+| Mutant | A deliberate small code change; a good test suite fails on it. A compile error is not a kill. Section 27. |
+| TLA+ | Specification language with a model checker, used for two state machines. Section 23. |
+| Device floor | The oldest device class that meets every performance budget; enforced in the App Store listing. Section 29.5. |
+| Device lab | A Buildkite agent Mac with tethered physical devices for benchmarks. Section 29.6. |
+| Budget | A per-device maximum for latency, memory, energy or responsiveness in `perf/budgets.yaml`. Section 29.4. |
+| Trail and change | Entire project work item and one repository branch in it; provenance, not proof. Section 17. |
+| Generic skill | Reusable agent workflow whose source is `github.com/bajor/skills`, copied with a lock. Section 21. |
+| Local skill | Application-specific workflow that exists only in the product repository. Section 21.5. |
