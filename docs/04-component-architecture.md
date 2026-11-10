@@ -12,7 +12,7 @@ all first-party product languages.
 
 ## Ownership and volatility
 
-| Repository | Responsibility and state authority | Private adapters and UI |
+| Functionality | Responsibility and state authority | Private adapters and UI |
 |---|---|---|
 | `content-filtering` | Extraction identity, inference requests, pure presentation policy, ephemeral bounded classification cache and per-page generations | Site DOM adapters, Safari message adapters, dim/reveal UI, inference runtime port |
 | `feedback-collection` | Bounded captures, mark/undo causal events, transactional local capture/outbox | Minus/undo UI, process-safe App Group persistence, capture validation |
