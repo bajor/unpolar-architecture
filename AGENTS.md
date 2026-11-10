@@ -13,11 +13,10 @@ templates for the proposed feature-oriented product repository are in agents/.
   behavior in docs/20. Instructions alone are not enforcement.
 - Domain implementation uses pure immutable functions; effects have explicit owners.
 - No first-party source comments or suppressions; preserve required legal/tool text.
-- Generic skills have one shared source; local app skills/scenarios stay local.
-  Shared pipelines/checks live in bajor/buildkite-pipelines and are referenced by pin.
+- Generic skills have one shared source github.com/bajor/skills and are copied to relvant repos in this project.
+  Shared pipelines/checks live in bajor/buildkite-pipelines and are referenced by pin. But similarly custom pipelines can be defined on repo level.
 - Keep ASCII diagrams at most 80 columns with legends and Mermaid counterparts.
 - Tag verified source/execution, design choices and assumptions honestly. No invented
   benchmark, native tool, proof, CI or deployment claims. Files stay under 1,000 lines.
 - Preserve unrelated work, remotes, hooks and personal settings. Entire capture is
   enabled and checkpoint push manual; private destination has not been established.
-- Obtain required confirmation before committing. No merges are authorized.
