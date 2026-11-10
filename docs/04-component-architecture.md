@@ -5,8 +5,7 @@ status: Proposed
 # 4. Feature ownership and component architecture
 
 All feature-specific implementation lives under exactly one
-`features/<id>/` root in the repository. Technical layers exist within
-that feature. Pure domain functions receive immutable values and return immutable
+`features/<id>/`. Technical layers exist within that feature. Pure domain functions receive immutable values and return immutable
 results. [Functional-core rules](27-functional-core-verification.md) apply to
 all first-party product languages.
 
