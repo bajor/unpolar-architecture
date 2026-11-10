@@ -14,11 +14,11 @@ is separately published; detailed dependent units follow after its acceptance.
 No PR has been merged. [Executed evidence and limits](docs/26-audit-and-evidence.md)
 separate prepared code/specifications from operational safeguards.
 
-The target has one future product repository, `unpolar`, with complete feature
-colocation and a pure immutable domain core. Existing `tools-configs` owns generic
-skills. The user-selected `buildkite-pipelines` owns reusable modular CI/CD
+The target has multiple repositories all under same project. Divided by functionalities or iOS/OSX apps so its easier for agents to work in isolated repo. Repositories should have complete feature
+colocation and a pure immutable domain core. It's own skills or copies from generic repo of skills `github.com/bajor/skills`.
+The user-selected `buildkite-pipelines` owns reusable modular CI/CD
 (continuous integration and continuous delivery). Repositories reference pinned
-shared implementations; application-specific verification skills/scenarios stay
+shared implementations but can implement custom pipelines in repos; application-specific verification skills/scenarios stay
 local. Existing architecture requirements remain here.
 
 Start with the [executive summary](docs/01-executive-summary.md),
