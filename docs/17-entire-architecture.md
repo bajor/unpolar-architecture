@@ -5,28 +5,16 @@ status: Proposed
 # 17. Entire provenance and verification evidence
 
 **[design choice]** Entire records intent, checkpoints, Trails and review. It is
-provenance, not proof of software correctness. Only executed trusted checks and
-recorded observations can satisfy verification requirements.
+provenance, not proof of software correctness. Only executed Buildkite checks
+and recorded observations satisfy verification requirements.
 
-## Observed state versus desired policy
+## Settings to preserve
 
-**[verified, snapshot 2026-11-09 UTC]** The existing
-[architecture change](https://entire.com/et/unpolar/-/trails/1/changes/unpolar-architecture/1)
-is on architecture-blueprint-v1. Installed Entire is
-0.12.3-nightly.202610310614.54b6a5cac. Capture is enabled for Claude Code, Codex,
-OpenCode and Pi; automatic checkpoint push is disabled and push policy is manual.
-Status reports checkpoint sync remote as default origin, not a verified separate
-private checkpoint remote. Keep these settings unchanged in this task.
-
-The same Trail snapshot reports no CI runs and disabled/skipped approval,
-findings and freshness gates, despite mergeable=true. That is an unprotected draft,
-not operational verification. Shared infrastructure worktrees report capture
-not enabled; authentication and capture are separate. No setup command was run.
-
-**[design choice]** Keep transcripts private and publication manual. A public code
-origin does not establish private checkpoint storage. Before anyone publishes a
-checkpoint, an authorized owner must verify actual destination/access policy;
-this documentation does not claim that privacy setup is installed.
+Capture is enabled for the agent harnesses in use; checkpoint push is manual.
+Check the current state with `entire status --json` instead of trusting a copy
+here. Do not change capture, push or auth settings without the user. A public
+code origin is not a private checkpoint store: before anyone pushes checkpoints,
+an owner confirms where they go and who can read them.
 
 ## Requirement-to-merge chain
 
@@ -37,27 +25,17 @@ Legend: --> traceable reference, not proof of correctness
                                       |
                           [executed Buildkite checks]
                                       |
-                   [signed evidence + debugging/performance artifacts]
+                 [Buildkite artifacts: xcresult, perf results, traces]
                                       |
                          [independent review + findings]
                                       |
                      [current-revision human merge decision]
 ```
 
-```mermaid
-flowchart LR
-  R[Requirement] --> C[Contract]
-  C --> F[Feature and local map]
-  F --> V[Executed Buildkite verification]
-  V --> E[Signed evidence manifest]
-  E --> I[Independent review]
-  I --> M[Merge decision]
-```
-
-Every feature change links stable requirement/contract/feature/scenario IDs,
-source/base revisions, verification-skill/lock versions, CI run and evidence
-manifest, debugging/profile artifacts where applicable, review findings and the
-human decision. Keep evidence access-controlled and redact sensitive inputs.
+Every feature change links its REQ IDs, the Buildkite build for its head
+commit, perf or debugging artifacts where applicable, review findings and the
+human merge decision. CI uses synthetic fixtures only, so artifacts hold no
+user content.
 An Entire checkpoint ID or transcript contains development history, not a test pass.
 
 ## Operational workflow
@@ -91,10 +69,8 @@ job or replay stale results? Evaluations return file/line, violated rule, concre
 failure and fix/evidence request. They are advisory supplements to deterministic
 mandatory gates, not a replacement for them.
 
-Native Buildkite integration and its preview/provider limitations are specified
-in [section 24](24-buildkite-automation.md). Configure actual reported required
-check identities and demonstrate missing/wrong-revision denial. Do not infer
-atomic merge safety or non-bypass authority from a dry run or green UI.
+Buildkite integration and its preview limits are in
+[section 24.7](24-buildkite-automation.md#247-entire-integration).
 
 **Acceptance:** an independent reviewer can follow every required artifact and
 verify executed outcomes for the exact candidate. Missing evidence, inaccessible

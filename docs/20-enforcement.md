@@ -1,0 +1,150 @@
+---
+type: Architecture View
+status: Proposed
+---
+# 20. Enforcement: gates, hooks and protected paths
+
+**[design choice]** Every mandatory rule has a mechanism that fails mechanically.
+The same `make` targets run in the agent harness, in git hooks and in Buildkite,
+so a change that passes locally passes CI unless a CI-only step (simulator,
+physical device or mutation testing) finds a problem.
+AGENTS.md text is guidance; a rule without a gate in this table is not enforced.
+Decision record: [ADR-0020](adr/0020-careless-agent-threat-model.md).
+
+## 20.1 Threat model
+
+The coding agent is **careless, not malicious**. The failures to prevent:
+
+1. Code that compiles but is wrong (missed edge case, stale async result).
+2. Weakening a check to get green: deleting a test, loosening a lint rule,
+   adding a suppression, lowering a budget, skipping a module.
+3. Scattering logic: a helper outside its feature, a duplicate implementation,
+   an undeclared cross-feature import.
+4. Claiming success without running checks.
+5. Unrelated edits and new dependencies nobody asked for.
+
+Out of scope: an agent forging CI results. The mitigation is credentials, not
+custom infrastructure. Agent tokens cannot unblock Buildkite block steps, change
+pipeline settings, approve trails or merge. This replaces the earlier design's
+trusted planner, independent collector, signed evidence manifest and
+request-and-wait backend, which were custom services with no implementation and
+a large bug surface of their own.
+
+## 20.2 Layers
+
+```text
+Legend: --> runs before; every layer calls the same make targets.
+
+[agent harness hooks] --> [git pre-commit] --> [git pre-push]
+                                                     |
+                                                     v
+                     [Buildkite PR build: same tasks + macOS + devices]
+                                                     |
+                                                     v
+                 [protected-path block step (human)] --> [trail merge gate]
+```
+
+| Layer | Runs | Purpose | Bypass handling |
+|---|---|---|---|
+| Harness `Stop` hook | `make check-fast` | Agent cannot end a turn with failing fast checks | CI still runs everything |
+| `pre-commit` | `make check-fast` on staged modules | Seconds; format, lint, ownership, graph, comments | `--no-verify` denied by harness hook; CI repeats |
+| `pre-push` | `make check` on the affected closure | Minutes; tests, types, properties, contracts | CI repeats; push saves Buildkite minutes only |
+| Buildkite PR | Same tasks plus macOS simulator, device lab | Authority for merge | Required check on the trail |
+| Block step | Human unblock when protected paths change | Stops self-weakening | Only the maintainers team can unblock |
+
+Local hooks never run a gate that CI does not run. A local pass is a cost
+optimization, not evidence; Buildkite is the merge authority.
+
+## 20.3 Gate catalog
+
+Stage: C = pre-commit, P = pre-push, B = Buildkite PR, N = nightly, R = release.
+All commands are proposed `make` targets in the product repository.
+
+| ID | Rule | Mechanism | Command | Stage |
+|---|---|---|---|---|
+| OWN-01 | Each tracked file has exactly one owning module | Registry prefix match (section 5.5) | `make check-fast` | C P B |
+| DEP-01 | Declared deps equal real imports; allowed edges; no cycles | `tools/repo check-graph` over SwiftPM, TS and Python import data | `make check-fast` | C P B |
+| PURE-01 | Domain and Application are pure | Target deps; SwiftLint custom banned APIs; ESLint `eslint-plugin-functional` and `no-restricted-globals`; ruff banned-api | `make check-fast` | C P B |
+| FMT-01 | Formatting | `swift-format`, Prettier, `ruff format --check` | `make check-fast` | C P B |
+| LINT-01 | Strict lint, no inline disables | SwiftLint strict; ESLint `typescript-eslint` strict-type-checked with `noInlineConfig`; ruff with `--ignore-noqa` | `make check-fast` | C P B |
+| TYPE-01 | Strict compile, zero warnings | Swift 6 mode, complete strict concurrency, warnings as errors; `tsc --strict` plus `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`; pyright strict | `make check` | P B |
+| CMT-01 | Zero first-party comments and suppressions | Section 20.5 checker | `make check-fast` | C P B |
+| SIZE-01 | Hand-written files at most 1,000 lines | Line count over owned files | `make check-fast` | C P B |
+| GEN-01 | Generated files match their generator | Regenerate and diff (`steps.yml`, harness links) | `make check-fast` | C P B |
+| SKL-01 | Vendored skills match `skills.lock.json` | Tree hash per skill ([section 21](21-skills.md)) | `make check-fast` | C P B |
+| HYG-01 | No secrets, model weights or datasets in git | Shared plugin `secrets` and `repo-hygiene` checks | `make check-fast` | C P B |
+| TEST-01 | Unit and integration tests pass for the affected closure | `swift test`, `vitest`, `pytest` per module | `make check` | P B |
+| PROP-01 | Domain transitions satisfy their properties | Property tests ([section 27](27-functional-core-verification.md)) | `make check` | P B N |
+| CON-01 | Swift and TypeScript agree on every message | Both decode and re-encode every golden fixture in `shared/contracts` | `make check` | P B |
+| TRACE-01 | Every REQ ID has a tagged test; no unknown REQ tags | Parse REQ table in docs and test tags | `make check` | P B |
+| TINV-01 | Tests are not silently removed | Compare test inventory with merge base; removal is a protected change | `make check` | P B |
+| MUT-01 | Tests detect behavior changes | Mutation on changed domain files: Stryker incremental (TS), mutmut (Python), muter (Swift, after qualification) | Buildkite step | B N |
+| APL-01 | App and extension build and pass tests | `xcodebuild build test` on simulator destinations | Buildkite step | B |
+| SMK-01 | Core journeys work in Safari | XCUITest journeys on simulator | Buildkite step | B N |
+| PERF-01 | Inference engine within device budgets | On-device engine benchmark ([section 29](29-device-performance.md)) | Buildkite step | B N R |
+| PERF-02 | Browsing session within energy and responsiveness budgets | Safari scroll session on physical devices | Buildkite step | N R |
+| FORM-01 | Activation and capture state machines hold their invariants | TLA+ models ([section 23](23-feature-maps-and-formal-verification.md)) | Buildkite step | B N |
+| ML-01 | Model release passes independent evaluation | [Section 8](08-ml-architecture.md) slice evaluation | Release pipeline | R |
+| SEC-01 | No browsing-data egress or persistence without consent | Network and filesystem observation in smoke journeys | Buildkite step | B R |
+| POL-01 | Gate configuration changes need a human | Protected paths (20.4) insert a block step | Buildkite step | B |
+| PKG-01 | New third-party dependency needs a human | Lock file is a protected path | Buildkite step | B |
+
+Failure behavior for every gate: nonzero exit, the failing file and rule ID in
+the output, and no automatic retry except for a lost Buildkite agent. An empty
+test selection, a skipped module or a tool that cannot parse a file is a failure.
+
+## 20.4 Protected paths
+
+Changes under these paths make the Buildkite `policy-gate` step upload a block
+step. The build cannot pass until a member of the maintainers team unblocks it.
+
+- `.buildkite/**`, `.githooks/**`, `tools/repo/**`, `Makefile`
+- `modules.yaml` fields `depends_on`, `languages`, `kind`
+- Lint, format and compiler configuration (`.swiftlint.yml`, `eslint.config.*`,
+  `tsconfig*.json`, `pyproject.toml` tool sections, Swift settings in `Package.swift`)
+- Lock files: `Package.resolved`, `pnpm-lock.yaml`, `uv.lock`, `skills.lock.json`
+- `perf/budgets.yaml`, mutation and property budget files, test inventory baseline
+- `AGENTS.md` and nested `AGENTS.md` files, `.claude/settings.json` and other
+  harness hook configuration
+- `docs/architecture/02-product-business-architecture.md` (requirements)
+
+The block step shows the protected files that changed. Example:
+[steps.example.yml](specs/steps.example.yml).
+
+## 20.5 Zero-comment rule (CMT-01)
+
+**[design choice, user requirement]** First-party source has no comments: no
+line, block or documentation comments, no TODO/FIXME, no commented-out code and
+no suppression directives. Names, types, tests and Markdown explain intent.
+
+- Checker: one Python tool in `tools/repo` using pinned tree-sitter grammars for
+  Swift, TypeScript and Python, which expose comments as explicit syntax nodes.
+  Python docstrings (first-statement string literals) are flagged by AST check.
+  Strings and URLs that contain comment markers are not violations.
+- Allowed tool metadata, by exact path and pattern in protected policy: the
+  SwiftPM `swift-tools-version` line and executable shebangs. Legal text stays in
+  `LICENSE`, `NOTICE` and vendored third-party files, which are not first-party.
+- Belt and braces: ESLint `noInlineConfig: true` and ruff `--ignore-noqa` make
+  suppression comments ineffective even before CMT-01 rejects them.
+- Fixtures: each grammar has passing literals and failing comments; an unknown
+  file extension under a module path fails rather than being skipped.
+
+## 20.6 Agent harness hooks
+
+In the product repository (configuration is a protected path):
+
+1. Claude Code `.claude/settings.json`: `PreToolUse` on Bash denies
+   `git commit --no-verify`, `git commit -n`, `git push --no-verify`, changes to
+   `core.hooksPath`, and force pushes. A `Stop` hook runs `make check-fast` and
+   exits 2 with the failure output, so the agent continues until it passes.
+2. `CLAUDE.md` contains `@AGENTS.md`, so Claude Code and AGENTS.md-reading
+   harnesses get one instruction source.
+3. Codex, Pi and OpenCode: configure the equivalent hook through each harness's
+   installed hook or extension mechanism in PR [7/8]. **[assumption]** Each
+   harness supports a pre-tool and end-of-turn hook; record any gap. Buildkite
+   remains the authority when a harness has no hook.
+
+**Acceptance:** for each gate, a seeded violation (a comment, an undeclared
+import, a removed test, a raised budget, an edited vendored skill, a lint
+disable) fails at the earliest stage listed, and the protected-path change
+leaves the Buildkite build blocked until a maintainer unblocks it.

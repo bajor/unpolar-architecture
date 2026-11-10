@@ -5,35 +5,40 @@ status: Proposed
 # 12. Technology choices and verification prerequisites
 
 **[design choice]** Prefer native compilers and platform tools, small stable
-contracts and existing shared infrastructure. All choices below are prospective
-unless linked to executed evidence in section 26.
+contracts and existing shared infrastructure. Every choice is prospective until
+a bootstrap PR in [section 25](25-roadmap.md) qualifies it.
 
 | Concern | Selection | Trade-off and required proof |
 |---|---|---|
-| Apple application | Swift/SwiftUI with feature-local targets | Strong value types and compiler isolation; strict concurrency and physical lifecycle tests required |
-| Browser/site adapters | TypeScript with compiler project/export boundaries | Structural purity needs compiler-resolved AST rules, not readonly annotations alone |
-| Self-hosted training | Python with frozen domain values and isolated ML effects | Type/AST rules plus properties; training dependencies excluded from app builds |
-| Contracts | One versioned wire-schema source per boundary; generated Swift/TS/Python bindings | Generator choice not finalized; round-trip and mixed-version fixtures required before use |
-| Functional style | Pure immutable core; minimal explicit effect adapters | Restricted supported subset; no claim of universal static purity proof |
-| Model/runtime | Basal family candidate; evaluate native runtime options | Actual iOS extension/native runtime, calibration and resource budget remain blockers |
-| Persistence | Process-safe local store behind feature-owned ports | Storage choice requires crash/concurrency/erasure proof; no duplicated mutable app/extension singleton |
-| Sync | Account-partitioned CloudKit private state | Platform scheduling is not continuous execution; local pending and account transitions explicit |
-| Model transfer | Explicit file/source import and validated complete tuple | No automatic cross-device weight activation; retain compatible rollback tuple |
-| Apple interactive tools | Official `xcrun mcpbridge` | Discover actual installed tool schema and execute capability canaries |
-| Apple unattended tools | xcodebuild, simctl, devicectl, xcresulttool, xctrace, LLDB/xcdebug where supported | Pin Xcode/SDK/image, use available help, collect raw evidence |
-| Shared skills | Approved generic payloads from existing tools-configs | Pinned vendoring, provenance, integrity and four-harness discovery tests |
-| CI/CD | Existing bajor/buildkite-pipelines plugin/modules | Pin full commit; protected worker verifier and exact-revision evidence required |
-| Property testing | Language-native generators/state machines | Approved invariants, shrinking/replay, nonempty scenario inventory |
-| Mutation testing | StrykerJS/approved Python tool; scoped SwiftSyntax mutation design | Critical seeded survivors block; invalid/timeout mutants are not kills |
-| Formal verification | Bounded TLA+/SMT/state-machine tools chosen per invariant | Explicit mapping, assumptions, bounds and seeded counterexamples; no ornamental proofs |
+| Apple application | Swift 6 and SwiftUI, feature-local SwiftPM targets, complete strict concurrency, warnings as errors | Strong value types and compiler isolation; physical lifecycle tests still required |
+| Browser and site adapters | TypeScript `strict` with `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`; ESLint `typescript-eslint` strict-type-checked, `eslint-plugin-functional` in pure code, `noInlineConfig` | Kept thin: extraction, presentation, messaging; no domain decisions |
+| Self-hosted training | Python with uv, pyright strict, ruff | Training dependencies excluded from app builds by DEP-01 |
+| Contracts | Versioned schemas and golden JSON fixtures in `shared/contracts`; hand-written Swift and TypeScript types | CON-01 round-trip; code generation only if fixtures prove insufficient |
+| Repository tooling | `tools/repo` (stdlib Python), `Makefile`, plain git hooks in `.githooks` | No hook framework dependency; one implementation shared by hooks and CI |
+| Comment checker | Pinned tree-sitter grammars for Swift, TypeScript and Python | One checker for three languages; fixtures per grammar (CMT-01) |
+| Functional style | Pure immutable core; minimal explicit effect adapters | Restricted subset enforced by target deps and lint; no universal purity proof |
+| Model and runtime | Basal family candidate; runtime path decided by Phase 0 | Extension memory, latency and energy on physical devices ([section 29](29-device-performance.md)) |
+| Persistence | Process-safe local store in the App Group behind feature-owned ports | Crash, concurrency and erasure tests required |
+| Sync (R2) | Account-partitioned CloudKit private database | Scheduling is opportunistic; local pending state explicit |
+| Apple interactive tools | Official `xcrun mcpbridge` | Discover the installed tool schema before use |
+| Apple scripted tools | `xcodebuild`, `simctl`, `devicectl`, `xcresulttool`, `xctrace` | Pin Xcode in the CI image; read installed help |
+| Performance | XCTest metrics, Instruments Power Profiler, `xctrace` | Physical devices only; see section 29 |
+| Shared skills | Copies from `github.com/bajor/skills` pinned in `skills.lock.json` | SKL-01 drift check; harness discovery qualified per harness ([section 21](21-skills.md)) |
+| CI/CD | Buildkite; generated `steps.yml` with `if_changed`; generic checks from `bajor/buildkite-pipelines` by tag | Agent 3.117 or later; same `make` targets as git hooks ([section 24](24-buildkite-automation.md)) |
+| Property testing | fast-check (TypeScript), Hypothesis (Python), `swift-property-based` candidate (Swift) | Swift library is small and young: qualify in PR [3/8] |
+| Mutation testing | StrykerJS incremental, mutmut, `muter` for Swift (to qualify) | Replaces the earlier custom SwiftSyntax runner plan |
+| Formal verification | TLA+ through the `statechart` skill, for model activation and capture/sync only | Bounded models mapped to real transitions ([section 23](23-feature-maps-and-formal-verification.md)) |
 
-Do not add a redundant general Xcode wrapper, alternate MCP solely to preserve
-old skill syntax, speculative microservice, generic provider framework or remote
-plugin loader. A missing official capability requires a narrow documented
-capability/risk comparison before selecting a third-party alternative.
+**[verified, GitHub API, 2026-11-10]** `typelift/SwiftCheck` last received a push
+on 2022-04-03, so it is not selected. `muter-mutation-testing/muter` was pushed
+on 2026-10-23 and `x-sheep/swift-property-based` on 2026-11-10. Activity is not
+compatibility: both still need qualification against the pinned Xcode.
 
-**Acceptance:** every selected dependency/toolchain has an immutable pin, license,
-owner and executed acceptance evidence for its actual use. Unsupported compiler,
-parser, runtime or device capabilities block the applicable gate. See
-[section 22](22-apple-verification.md) and
-[section 27](27-functional-core-verification.md) for version-sensitive commands.
+Do not add a redundant Xcode wrapper, an alternate MCP server, a speculative
+service, a generic provider framework or a remote plugin loader. A missing
+official capability needs a short written comparison before a third-party tool
+is selected.
+
+**Acceptance:** every selected tool has an exact pin, a license record, an owner
+and a passing qualification run in its bootstrap PR. An unqualified tool blocks
+the gate that depends on it; it is never silently skipped.

@@ -1,0 +1,124 @@
+agents:
+  queue: linux
+
+steps:
+  - label: ":mag: repo checks"
+    key: repo-checks
+    command: make check-fast
+    timeout_in_minutes: 10
+    retry:
+      automatic:
+        - exit_status: -1
+          limit: 2
+
+  - label: ":lock: secrets"
+    key: secrets
+    plugins:
+      - https://github.com/bajor/buildkite-pipelines#v1.4.0:
+          check: secrets
+
+  - label: ":broom: repo hygiene"
+    key: repo-hygiene
+    plugins:
+      - https://github.com/bajor/buildkite-pipelines#v1.4.0:
+          check: repo-hygiene
+
+  - label: ":shield: policy gate"
+    key: policy-gate
+    command: tools/repo policy-gate --base origin/main --upload-block
+    if_changed:
+      - .buildkite/**
+      - .githooks/**
+      - tools/repo/**
+      - Makefile
+      - modules.yaml
+      - Package.swift
+      - Package.resolved
+      - pnpm-lock.yaml
+      - uv.lock
+      - skills.lock.json
+      - perf/budgets.yaml
+      - "**/AGENTS.md"
+      - .claude/settings.json
+      - "**/.swiftlint.yml"
+      - "**/eslint.config.*"
+      - "**/tsconfig*.json"
+      - "**/pyproject.toml"
+      - docs/architecture/02-product-business-architecture.md
+
+  - group: ":package: shared-contracts"
+    key: shared-contracts
+    if_changed:
+      - shared/contracts/**
+    steps:
+      - label: "contracts: swift fixtures"
+        command: make module-test MODULE=shared-contracts LANG=swift
+        agents:
+          queue: macos
+      - label: "contracts: typescript fixtures"
+        command: make module-test MODULE=shared-contracts LANG=typescript
+
+  - group: ":scissors: content-filtering"
+    key: content-filtering
+    if_changed:
+      - features/content-filtering/**
+      - features/model-management/**
+      - features/filter-settings/**
+      - shared/contracts/**
+    steps:
+      - label: "content-filtering: swift unit and properties"
+        command: make module-test MODULE=content-filtering LANG=swift
+        agents:
+          queue: macos
+        artifact_paths: "build/results/content-filtering/**/*"
+      - label: "content-filtering: typescript unit and properties"
+        command: make module-test MODULE=content-filtering LANG=typescript
+        artifact_paths: "build/results/content-filtering/**/*"
+      - label: "content-filtering: mutation on changed files"
+        command: make module-mutation MODULE=content-filtering
+        timeout_in_minutes: 30
+
+  - group: ":iphone: apple platform"
+    key: apple-platform
+    if_changed:
+      - platform/apple/**
+      - features/*/swift/**
+      - shared/contracts/**
+    steps:
+      - label: "xcodebuild test: iOS simulator"
+        key: apple-test-ios
+        command: make apple-test DESTINATION=ios-simulator
+        agents:
+          queue: macos
+        artifact_paths: "build/xcresult/**/*"
+        timeout_in_minutes: 30
+      - label: "xcodebuild test: macOS"
+        key: apple-test-macos
+        command: make apple-test DESTINATION=macos
+        agents:
+          queue: macos
+        timeout_in_minutes: 30
+      - label: "smoke journeys and egress check"
+        command: make apple-smoke
+        depends_on:
+          - apple-test-ios
+        agents:
+          queue: macos
+        artifact_paths: "build/smoke/**/*"
+        timeout_in_minutes: 30
+
+  - label: ":battery: engine benchmark on floor iPhone"
+    key: perf-engine-floor
+    if_changed:
+      - perf/**
+      - features/content-filtering/**
+      - features/model-management/**
+      - features/filter-settings/**
+      - shared/contracts/**
+    command: make perf-engine DEVICE_CLASS=floor-iphone
+    agents:
+      queue: device-lab
+    concurrency: 1
+    concurrency_group: unpolar/device-lab/floor-iphone
+    timeout_in_minutes: 30
+    artifact_paths: "build/perf/**/*"

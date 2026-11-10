@@ -9,9 +9,9 @@ timestamp: 2026-11-09
 
 **[design choice]** First-party domain logic uses pure functions and immutable
 values. Property-based testing and mutation testing are mandatory CI gates for
-meaningful domain behavior. This document specifies future infrastructure; none
-of its proposed `make` targets, checkers or Buildkite jobs exists in this
-documentation repository. No product behavior or test result is claimed.
+meaningful domain behavior. This document specifies future infrastructure; the
+gates themselves (PURE-01, PROP-01, MUT-01, TINV-01) are cataloged in
+[section 20](20-enforcement.md). No product behavior or test result is claimed.
 
 ## 27.1 Pure transitions and explicit effects
 
@@ -56,13 +56,14 @@ obsolete generation cannot be bypassed by an earlier authorization decision.
 
 **[design choice]** Every feature registers its pure targets and shell targets.
 Pure targets import only admitted immutable contract types, approved pure standard
-operations and other pure targets in the allowed dependency graph. The protected
-policy records admitted types, calls and shell capabilities outside the candidate
-PR's authority. Unresolved calls, reflection and unclassified files fail closed.
+operations and other pure targets in the allowed dependency graph. The lint
+configuration that lists banned APIs is a protected path
+([section 20.4](20-enforcement.md#204-protected-paths)). Unresolved calls,
+reflection and unclassified files fail closed.
 
 | Language | Enforced core subset | Limits and additional verification |
 |---|---|---|
-| Swift | Separate compiler targets; structs/enums with immutable stored properties and transitively admitted value fields; no reference captures, mutable globals, property wrappers, `inout`, mutating APIs, unsafe pointers or IO imports. SwiftSyntax checks declarations and syntax; compiler-resolved dependency information qualifies call targets. | `let` can contain a reference to mutable data. Strict concurrency and `Sendable` do not prove purity. Unresolved dispatch and macros need an approved expansion/source analysis or remain outside the core. |
+| Swift | Separate compiler targets; structs/enums with immutable stored properties and transitively admitted value fields; no reference captures, mutable globals, property wrappers, `inout`, mutating APIs, unsafe pointers or IO imports. SwiftLint rules (built on SwiftSyntax) check declarations and banned APIs; SwiftPM target dependencies restrict imports. | `let` can contain a reference to mutable data. Strict concurrency and `Sendable` do not prove purity. Unresolved dispatch and macros need an approved expansion/source analysis or remain outside the core. |
 | TypeScript | Strict compiler configuration; recursively readonly contracts; compiler-resolved AST checks reject assignments/mutators, mutable captures, ambient globals, DOM/network/time/random APIs, dynamic evaluation, unchecked casts and unapproved imports. | `readonly` is not runtime or deep immutability. Boundary decoding creates owned values; tests freeze reachable inputs and detect alias mutation. `any`, assertions and JavaScript dependencies cannot establish purity. |
 | Python | Strict type checking; immutable records and tuples; AST plus resolved import analysis rejects global/nonlocal writes, mutable defaults/fields, dynamic imports/evaluation, IO and ambient clock/random access. Calls are restricted to approved pure functions. | Frozen dataclasses are shallow and can be bypassed. Decorators, descriptors, native extensions and monkey-patching require explicit qualification; unsupported dynamic behavior is excluded from the core. |
 
@@ -102,10 +103,11 @@ second copy of the same algorithm as the only oracle.
 JavaScript/TypeScript generation and shrinking;
 [Hypothesis](https://hypothesis.readthedocs.io/en/latest/) supports Python generated
 properties and [stateful tests](https://hypothesis.readthedocs.io/en/latest/stateful.html).
-[SwiftCheck](https://github.com/typelift/SwiftCheck) supplies Swift property testing.
-**[design choice]** Qualify and pin compatible versions before bootstrap succeeds.
-SwiftCheck's suitability for the selected Swift/Xcode version is unverified here;
-an unavailable compatible runner blocks the Swift property gate, not its removal.
+For Swift, [swift-property-based](https://github.com/x-sheep/swift-property-based)
+is the candidate; SwiftCheck is not selected because it has been inactive since
+2022 ([section 12](12-technology-decisions.md)).
+**[design choice]** Qualify and pin compatible versions in PR [3/8]. An
+unavailable compatible runner blocks the Swift property gate, not its removal.
 
 **[design choice]** Every run records source and policy digests, tool versions,
 property IDs, generators, example budgets, seed/replay information, exclusions and
@@ -131,7 +133,7 @@ An unrelated harness crash does not demonstrate detection of the changed behavio
 |---|---|
 | TypeScript | Pin StrykerJS and its compatible existing test-runner integration. Upstream documents `npx stryker run`; CI uses the installed locked executable without fetching packages. Verify TypeScript checking and test selection on deliberate defects. [verified: StrykerJS usage](https://stryker-mutator.io/docs/stryker-js/usage/) |
 | Python | Pin `mutmut`; upstream documents `mutmut run` and requires fork support. Use an isolated CPU/POSIX worker with pytest and explicit feature-local source/test paths. Do not initialize CUDA/native model contexts in mutation workers. Validate its actual mutation inventory; unsupported source forms require explicit seeded defects. [verified: mutmut documentation](https://mutmut.readthedocs.io/en/latest/) |
-| Swift | No maintained native mutation runner is claimed verified. Design a narrowly scoped, pinned SwiftSyntax transformation runner for approved guard/boolean/comparison/effect changes. Compile each candidate, then run the relevant native tests through official Apple CLI tooling. This custom runner remains an infrastructure deliverable requiring its own acceptance evidence. [verified transformation capability: SwiftSyntax](https://github.com/swiftlang/swift-syntax) |
+| Swift | Qualify [muter](https://github.com/muter-mutation-testing/muter) against the pinned Xcode on `Domain` and `Application` targets run with `swift test`. Until it passes qualification, Swift mutation runs nightly only and PR evidence relies on PROP-01. Do not build a custom mutation runner. |
 
 **[design choice]** Record each mutant's source location, operator, patch digest,
 compiled status, selected tests, execution status and detecting assertion.
@@ -142,34 +144,20 @@ mutants is a failure where the source has mandatory mutation obligations.
 
 Every contract-critical valid mutant must be killed by a relevant behavioral
 failure. A survivor blocks merge. A claimed equivalent mutant needs a human
-approved, externally protected explanation tied to its exact source/policy
-digest. Noncritical survivor budgets must be explicitly approved before the run;
+approved explanation recorded in a protected exclusions file. Noncritical survivor budgets must be explicitly approved before the run;
 this specification invents no percentage. Report full counts and the changed
 behavior, not only aggregate scores. New or expired exclusions block approval.
 Zero-comment policy prohibits inline mutation/type/linter suppression directives;
-approved exceptions live in protected policy, not source comments.
+approved exceptions live in protected configuration files, not source comments.
 
-## 27.5 Required Buildkite gates and evidence
+## 27.5 Gates
 
-**[design choice]** These are proposed command contracts for the product repo.
-Protected Buildkite jobs invoke the approved verifier on the exact candidate
-revision. The candidate cannot replace the runner, shrink its scope, edit the
-baseline or approve its own exclusions. Evidence binds the source, requirements,
-contracts, feature map, tests, dependency locks, runner and policy revisions.
-
-| Rule | Mechanism | Proposed command | Required gate | Evidence | Failure behavior |
-|---|---|---|---|---|---|
-| Pure immutable core | Compiler targets, typed call/type allowlist, AST and alias checks | `make verify-purity` | `purity` | Owned-source inventory, resolved edges, diagnostics, negative fixtures | Unknown call, mutation or forbidden effect blocks merge. |
-| Domain properties | Generated values/sequences, shrinking and replay | `make test-properties` | `property-swift`, `property-typescript`, `property-python` as applicable | Suite inventory, seeds, budgets, minimal failures, replay results | Missing applicable language job, stale evidence or failed property blocks merge. |
-| Tests detect broken behavior | Clean baseline, valid mutants and seeded semantic defects | `make test-mutation` | `mutation-swift`, `mutation-typescript`, `mutation-python` as applicable | Baseline, candidate inventory, patches, classifications, relevant assertions | Critical survivor, unresolved status or missing runner blocks merge. |
-| Candidate cannot weaken tests | Protected scope/exclusion policy and trusted test inventory comparison | `make verify-test-policy` | `test-policy` | Scope diff, removed/changed properties, human approvals, verifier digest | Unapproved weakening or empty selection blocks merge. |
-
-Run language jobs in parallel only after baseline/type checks. PR mutation scope
-includes changed behavior and dependent contract-critical predicates; scheduled
-full runs cannot substitute for missing PR evidence. Requirement, contract,
-generator, test or dependency changes invalidate affected cached results.
-Properties and mutation complement native smoke tests and formal models; they
-cannot establish native UI performance, hardware behavior or model quality.
+PURE-01, PROP-01, MUT-01 and TINV-01 are defined once in the
+[gate catalog](20-enforcement.md#203-gate-catalog), with commands and stages.
+PR mutation scope is the changed domain files plus contract-critical predicates
+they call; nightly runs cover everything. Properties and mutation complement
+smoke tests and formal models; they say nothing about device performance or
+model quality.
 
 ## 27.6 Deliberate-failure acceptance and unresolved work
 
@@ -177,19 +165,19 @@ cannot establish native UI performance, hardware behavior or model quality.
 
 1. The infrastructure author demonstrates pure-target rejection of an aliased
    mutable collection, hidden clock read and re-exported IO call in every language.
-2. The verifier removes the stale-generation guard, consent check and duplicate
+2. The infrastructure author removes the stale-generation guard, consent check and duplicate
    operation check in isolated candidates. Each defect yields a meaningful failed
    property/test and a replayable minimal trace; the unmodified baseline passes.
-3. The verifier supplies a compile-invalid Swift mutant and a timed-out worker.
+3. The infrastructure author supplies a compile-invalid Swift mutant and a timed-out worker.
    Neither counts as killed; unresolved worker failure makes CI nonpassing.
-4. Independent review attempts an empty test selector, source-file exclusion,
-   all-discarded generator, changed expectation and forged old green report.
-   Protected policy and evidence validation reject every attempt.
+4. A reviewer attempts an empty test selector, a source-file exclusion, an
+   all-discarded generator and a changed expectation. The gates or the
+   protected-path block step stop every attempt.
 5. The maintainer records compatible toolchain pins and approved runtime budgets.
    Missing Swift qualification or mutation tooling remains an explicit blocker.
 
 Acceptance requires reproducible passing baselines, detection of every prescribed
-defect, replayable failures and trusted exact-revision evidence linked from Entire.
+defect, replayable failures and a passing Buildkite build of the exact head commit.
 This document records a verification design, not completed implementation.
 
 # References
@@ -201,6 +189,7 @@ Primary sources inspected on 2026-11-09 UTC:
 - Swift project. [SwiftSyntax](https://github.com/swiftlang/swift-syntax).
 - Dubien, Nicolas. [fast-check introduction](https://fast-check.dev/docs/introduction/).
 - Hypothesis team. [Documentation](https://hypothesis.readthedocs.io/en/latest/) and [stateful tests](https://hypothesis.readthedocs.io/en/latest/stateful.html).
-- TypeLift. [SwiftCheck](https://github.com/typelift/SwiftCheck).
+- x-sheep. [swift-property-based](https://github.com/x-sheep/swift-property-based).
+- Muter maintainers. [muter](https://github.com/muter-mutation-testing/muter).
 - Stryker team. [StrykerJS usage](https://stryker-mutator.io/docs/stryker-js/usage/).
 - Mutmut maintainers. [mutmut documentation](https://mutmut.readthedocs.io/en/latest/).

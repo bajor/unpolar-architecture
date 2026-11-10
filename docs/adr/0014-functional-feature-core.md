@@ -11,7 +11,7 @@ AI-generated global stores/services scatter feature ownership and make hidden
 state/effects difficult to audit. The user explicitly requires functional style,
 pure functions, no hidden state, property tests and mutation checks.
 
-Evidence: [research snapshot](../research/0001-verification-tooling.md).
+Open risks: [section 18](../18-risks-and-unknowns.md).
 
 ## Decision
 
@@ -31,8 +31,8 @@ No effect monad framework or type-level machinery without an invariant benefit.
 
 Specification: [owned architecture section](../27-functional-core-verification.md).
 Required fitness functions: OWN-01, DEP-01, PURE-01, PROP-01 and MUT-01; see the
-[authoritative matrix](../20-enforcement-matrix.md) for exact IDs/commands.
+[gate catalog](../20-enforcement.md) for exact IDs/commands.
 Acceptance includes passing baseline and meaningful deliberate violation, current
 source/policy evidence, independent review and the relevant
-[infrastructure PRs](../25-infrastructure-roadmap.md). This proposed decision is
+[infrastructure PRs](../25-roadmap.md). This proposed decision is
 not evidence that those checks are implemented or its supersession ratified.

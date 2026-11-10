@@ -11,7 +11,7 @@ The prior contracts omit cancellation/idempotency/authority, version-aware cache
 causal undo and erasure. Artifact hashes/signatures lack signer trust and fitted
 calibration. The platform message path must survive real process boundaries.
 
-Evidence: [research snapshot](../research/0001-verification-tooling.md).
+Open risks: [section 18](../18-risks-and-unknowns.md).
 
 ## Decision
 
@@ -32,8 +32,8 @@ claim that deletion recalls uncontrolled exports or removes model influence.
 
 Specification: [owned architecture section](../07-module-catalog-contracts.md).
 Required fitness functions: CON-01, SEC-01, FORM-01 and contract-specific behavioral properties; see the
-[authoritative matrix](../20-enforcement-matrix.md) for exact IDs/commands.
+[gate catalog](../20-enforcement.md) for exact IDs/commands.
 Acceptance includes passing baseline and meaningful deliberate violation, current
 source/policy evidence, independent review and the relevant
-[infrastructure PRs](../25-infrastructure-roadmap.md). This proposed decision is
+[infrastructure PRs](../25-roadmap.md). This proposed decision is
 not evidence that those checks are implemented or its supersession ratified.
