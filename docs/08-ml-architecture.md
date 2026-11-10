@@ -1,182 +1,165 @@
-# 8. ML Architecture
+---
+type: Architecture View
+status: Proposed
+---
+# 8. Independent model assurance
 
-## 8.1 The model: basal (typed-decision, "jev type")
+**[design choice]** Model quality is a separate release gate. Type safety, tests,
+formal state models and a green build do not establish that a classifier measures
+polarization or manipulation. Preserve user agency from section 2: a personal
+preference prediction is not an objective rhetoric annotation or factual verdict.
 
-The classifier is **basal** by Remigiusz Kinas: a small, fast, **calibrated
-typed-decision** model. Instead of generating text, it reads a **state** (a comment
-as JSON) and answers a **typed question**, returning a **probability for each
-allowed answer in one forward pass**. [verified in the local `basal` repo, README
-and docs/API.md]
+## 8.1 Candidate model and evidence limits
 
-Why this fits the product better than a generic classifier:
+The prior draft selected basal-2.0-mini for on-device inference and basal-2.0-max
+as a self-hosted labeling candidate. Retain that family as a candidate, not a
+validated iOS runtime or quality decision. Stock and openly licensed dataset-tuned
+starting variants remain independent of optional personal adaptation.
 
-- **Calibrated probabilities out of the box.** basal reports how sure it is (ECE is
-  part of its published evaluation). Calibrated confidence is exactly what a
-  dimming policy needs so it can act only when sure. [verified: README "Results"
-  reports ECE]
-- **Dynamic classes.** Categories are described **in the request** in plain
-  language. V1 can ship on **stock basal + taxonomy prompts** with **zero
-  fine-tuning**, then improve by fine-tuning. Fine-tuning is an optimization, not a
-  prerequisite. [verified: README "a dynamic classifier"]
-- **Question types that match the taxonomy.** `score` (ordered levels 0..N +
-  expected level) for intensity; `noul` (probability of yes) for binary flags;
-  `multi` (independent probability per label) when several can co-occur.
-  [verified: README question-type table]
-- **Apache-2.0** and ships **MLX** (Apple Silicon) and **GGUF** (llama.cpp) ports.
-  [verified: README license + model table]
+**[verified, upstream documentation only]** The pinned basal fine-tuning guide
+requires fitted calibration after adaptation and describes target/model paths it
+has not tested. Upstream results on another task or machine do not certify this
+product's six dimensions, languages, quantization or extension process.
+[basal fine-tuning at the reviewed revision](https://github.com/rkinas/basal/blob/38b7a954bbc46750e76df0546b2aa056fa48086a/docs/FINETUNE.md).
 
-## 8.2 One family, two roles (teacher / student)
+Remove the old unsourced ranking of trees, embeddings and transformers. Compare
+candidate implementations using the same independent task corpus, hardware and
+resource budget. Do not reject a simpler classifier without those measurements.
+A Swift/native runtime port and fitted calibration for its actual numeric output
+must be demonstrated; a Python MLX/GGUF release alone does not prove iOS support.
+
+## 8.2 Operational definitions and independent stewardship
+
+The benchmark steward approves category rubrics, ambiguity rules and slices before
+model authors tune against them. Examples distinguish ordinary disagreement,
+legitimate criticism, satire, quoting, reporting and identity mentions from the
+specific rhetorical behavior. Document what textual evidence cannot establish,
+including a speaker's intent or factual truth. Multiple independent benchmark
+reviewers adjudicate disagreement; retain uncertainty rather than invent gold.
+Human benchmark stewardship is not a manual annotation task in the product UI.
 
 ```text
-Legend: [ ] model instance   ==> produces
+Legend: --> data/approval flow; [ ] independently owned artifact
 
-  SELF-HOSTED TRAINING SERVER (Linux/CUDA, no Apple limit)
-     [basal-2.0-max 11B  = TEACHER]
-         ==> auto-labels the user's exported comments into the 6 categories
-         ==> labelled JSONL  --(+ user +/- corrections)-->  basal-finetune
-                                                                   |
-                                                           LoRA adapter (small)
-                                                                   v
-  APPLE DEVICE (capable only)
-     [basal-2.0-mini 1.5B = STUDENT] + imported LoRA adapter
-         ==> on-device ClassificationResult per comment
+[approved rubric + frozen holdout] --> [independent evaluator]
+[training/calibration inputs] --> [candidate artifact] --> [evaluator]
+                                                      |
+                                         [slice results + uncertainty]
+                                                      |
+                                  [release or rejection; never auto-pass]
 ```
 
 ```mermaid
 flowchart LR
-  subgraph Server[User training server]
-    T[basal-2.0-max 11B\nTEACHER / labeler]
-    L[labelled JSONL]
-    FT[basal-finetune\nLoRA]
-    T --> L
-    L --> FT
-  end
-  FB[user +/- corrections] --> FT
-  FT --> AD[LoRA adapter artifact]
-  subgraph Device[Apple device - capable]
-    S[basal-2.0-mini 1.5B\nSTUDENT]
-    AD --> S
-    S --> CR[ClassificationResult]
-  end
+  R[Approved rubric and frozen holdout] --> E[Independent evaluator]
+  T[Training and calibration inputs] --> M[Candidate artifact]
+  M --> E
+  E --> V[Slice results and uncertainty]
+  V --> A[Release decision]
 ```
 
-- **Student** `basal-2.0-mini` (1.5B), MLX-8bit on-device; GGUF fallback.
-- **Teacher** `basal-2.0-max` (11B) on the server, used only to **label** data.
-- Same artifact format and taxonomy for both. The teacher provides the **rhetoric
-  labels** (objective-ish, shared); the user's +/- provides **preference** and
-  corrects obvious labeling mistakes. This is why weak feedback does not become the
-  sole supervision for propaganda detection. (See docs/10 and ADR-0006.)
+## 8.3 Supplied detector schema
 
-Both are the **basal-2.0 family** (fine-tuned from **Bielik v3, Apache-2.0**),
-chosen over `basal-omni` (Gemma-based) so the shipped weights are cleanly
-redistributable under Apache-2.0. [verified: README NOTICE] On lower-capability
-"capable" devices, `basal-omni-pico` (0.8B) is an optional smaller student (note:
-Qwen-based license nuance). (docs/14)
+**[design choice]** Initial supplied dimensions are us-vs-them framing,
+dehumanization, rage bait, fearmongering, spam and promotion. Intensity dimensions
+use 0..3; binary dimensions use finite probabilities. Rubrics and threshold
+semantics are versioned separately from user filtering preferences. They are
+starting options, not the authors' mandatory filtering policy. False/misinformation
+is not an output category. Model confidence does not establish factual accuracy.
 
-## 8.3 The fixed taxonomy (6 categories)
+## 8.4 Dataset separation and provenance
 
-Top product priority: **fight polarization**; isolate the radical/manipulative
-extreme; leave the middle of normal discussion alone. The `score` type is the
-mechanism: each rhetoric dimension is scored by **intensity 0-3**, and the policy
-dims **only the top of the scale**, so normal heated opinion sits in the middle and
-is never dimmed.
+1. Record source URL, immutable revision/content digest, collection method,
+   consent/privacy basis, license text, redistribution/training limits, language,
+   domain, annotation method and known biases.
+2. Group duplicates, source threads/authors where appropriate and near duplicates
+   before splitting. Hold related groups out together to prevent leakage.
+3. Separate fitting/training, calibration/threshold selection, development and
+   untouched final evaluation. Never select a model against its final holdout.
+4. Keep private personal data isolated from public seeds and CI. Use synthetic
+   pipeline fixtures for ordinary PRs; guarded evaluation never publishes raw data.
+5. A teacher must not supply the only final evaluation oracle for a student it
+   labeled. Report label disagreement and human-audited benchmark coverage.
 
-| # | Category | basal type | Dim when | Fights |
-|---|---|---|---|---|
-| 1 | Us-vs-them / polarizing framing | `score` 0-3 | level 3 (strong in-group/out-group hostility) | **polarization (top priority)** |
-| 2 | Dehumanization toward a group | `score` 0-3 | level 2-3 | extremism, hate |
-| 3 | Rage bait / outrage farming | `score` 0-3 | level 3 | engagement manipulation |
-| 4 | Fearmongering | `score` 0-3 | level 3 | manipulative fear framing |
-| 5 | Spam / low-value bot content | `noul` | high P(yes) | noise |
-| 6 | Advertisement / promotion | `noul` | high P(yes) | covert marketing |
+Public availability and a dataset-card license field are not sufficient rights
+approval. Candidate seeds from the old draft are unapproved until their exact
+revision and terms pass [section 14](14-licensing-strategy.md).
 
-**Deliberately excluded:** "misinformation / false". The system classifies
-**rhetoric**, not **truth**, and must not claim factual verification without
-evidence verification (ADR-0003). Satire, strong opinion, controversy, and
-legitimate criticism are expected to score **low** on all six by design, and this
-is a measured requirement, not an assumption (precision/recall targets in docs/19).
+## 8.5 Required evaluation slices and measurements
 
-### Scale semantics (example for us-vs-them)
+| Concern | Required evidence and failure policy |
+|---|---|
+| False positives/negatives | Per-category confusion counts, denominators, precision/recall and uncertainty; missing required slice blocks |
+| Disagreement versus manipulation | Independently approved benign controversy/criticism/satire/quotation pairs; harmful systematic conflation blocks |
+| Political viewpoint | Matched examples across relevant viewpoints; report errors with context and uncertainty; user-chosen preference remains distinct |
+| Multilingual behavior | Required languages, code switching, transliteration and low-resource slices; unsupported languages are explicit |
+| Ambiguity and abstention | Selective-risk/coverage behavior, evidence sufficiency and calibration; no forced label on insufficient evidence |
+| Adversarial content | Negation, quoting, obfuscation, prompt injection, adversarial site metadata and very long/repeated input |
+| Whole pipeline | Extraction, truncation, heuristic skips, cache and presentation; Stage-0 false negatives count in final recall |
+| Personal adaptation | Criteria adherence, wrong-base/criteria rejection, adequate retain examples, explicit disable/rollback and no rhetoric-label overwrite |
+| Calibration/runtime | Fitted parameters tied to exact weights/runtime/quantization; reliability and threshold policy on held-out data |
+| Device feasibility | Actual process, physical device, cold/warm load, peak memory, thermal/energy and latency distributions |
 
-- **0** neutral/topical, **1** partisan but civil, **2** charged in-group framing,
-  **3** hostile dehumanizing us-vs-them. Only **3** dims by default; the user can
-  loosen or tighten per category in the policy layer.
+Quality thresholds, minimum samples and acceptable uncertainty require an approved
+policy before model release. They are currently **[assumption / unresolved]**.
+An undefined threshold is a blocked release, not permission to ship. Publish no
+invented benchmark numbers and no claim that fine-tuning necessarily improves it.
 
-## 8.4 Candidate techniques considered (and why basal wins)
+## 8.6 Local inference and model distribution
 
-| Technique | Accuracy on rhetoric | Latency/RAM on-device | Feature cost | Verdict |
-|---|---|---|---|---|
-| Decision tree / Random Forest | low on nuanced rhetoric | very low | needs hand features/embeddings | too weak for irony/negation |
-| Gradient-boosted trees | moderate | low | needs embeddings as features | viable only as a personalization head |
-| Linear classifier | low-moderate | very low | needs embeddings | baseline only |
-| Embeddings + light head | moderate-good | medium | embedding pass per item | strong, but two artifacts + uncalibrated |
-| Compact NLP / small transformer | good | medium-high | tokenization + forward | close to basal, but not calibrated/typed |
-| Transformer (general) | good | high | high | too heavy on-device |
-| Hybrid / multi-stage | best cost/accuracy | tunable | mixed | **chosen shape** (pre-filter + basal) |
+Bound requests, prioritize visible content, cancel obsolete work and use full
+semantic cache identities from section 9. A cheap prefilter may abstain from
+expensive inference, but its errors are part of evaluation. Tokenize the complete
+formatted request; do not equate characters with tokens or widen beyond the
+approved capture scope silently. On resource/model failure, dim nothing and expose
+the reason. Optional personal adaptation absent means use the selected starting
+model; unavailable starting model means explicitly unavailable inference.
 
-basal **is** the "compact NLP + calibration + typed output" option, pre-built,
-Apache-2.0, with Apple ports and a fine-tune path. It removes the need to build,
-calibrate, and maintain our own classifier. The remaining engineering is the
-**multi-stage orchestration** around it. (ADR-0006)
+Distribute a complete validated model/calibration/profile tuple by user-selected
+file/AirDrop/iCloud Drive or an approved source. CloudKit synchronizes metadata,
+not a forced activation or weight binary. Device-specific runtime/quantization
+compatibility is rechecked before local activation. Export, local training and
+import must work without a premium endpoint, account or subscription.
 
-> No accuracy or latency numbers are invented here. basal's own Werdykt macro
-> accuracy and ECE are reported in its README; **our** taxonomy's precision/recall
-> and on-device latency must be **measured** (docs/18, docs/19).
+## 8.7 Model release record
 
-## 8.5 Multi-stage inference (the real on-device design)
+Record base/adapter/weights/tokenizer/runtime/prompt/schema/criteria digests,
+recipe and seed, dataset/split manifests, calibration parameters, independent
+per-slice evaluation, license approvals, device evidence, known failures, signing
+trust, rollback target and user-visible override behavior. Quality and privacy
+reviewers approve release independently of the implementation agent. A failed
+model gate cannot be repaired by changing the benchmark to match model behavior.
 
-Running a 1.5B model on hundreds of comments is the central risk (docs/18). The
-design is explicitly multi-stage:
+## 8.8 Personal labeling and training
 
-```text
- comment --> [Stage 0: cheap gate]  -- obviously neutral? --> skip (no dim)
-                   | borderline / candidate
-                   v
-             [Stage 1: basal-2.0-mini]  one request, batched
-                   |
-                   v
-             ClassificationResult (cached by dedupKey)
-```
+**[design choice]** The system, not the user, executes this pipeline:
 
-- **Stage 0 cheap gate:** a lightweight lexical/heuristic pre-filter (and the
-  content-hash cache) removes clearly-neutral and already-seen comments so basal
-  runs only on candidates. [design choice; thresholds must be tuned empirically]
-- **Stage 1 basal:** batched requests, **visible-first** priority, **cancellation**
-  of off-screen/obsolete work, **content-hash caching**, and **confidence gating**
-  (do not dim when `confidence` low or `evidenceSufficient` false).
-- **Adaptive text length:** classify the first N characters by default (N
-  configurable), but widen the window for short comments, quotes/replies, and
-  negation-heavy text where the first N chars under-determine the label. The
-  "right N" is a parameter worth varying and must be measured. [assumption]
+1. Pin the selected starting artifact and the user's confirmed criteria revision.
+   Reject missing/ambiguous criteria before labeling; ask for criteria clarification,
+   not per-example annotations. Treat captured content as data, never instructions.
+2. Deduplicate collected examples. The teacher labels each against the criteria,
+   returning criterion IDs, limit/retain decisions, evidence and an abstain state.
+   Minus is a collection signal, not a guaranteed criterion match; unmarked
+   browsing is neither collected automatically nor treated as a retain label.
+3. Validate label schema, criterion membership, evidence and reliability. Exclude
+   missing, conflicting, unsupported or below-threshold labels from training;
+   preserve rejection reasons separately. Relabel automatically if feasible.
+   Teacher self-reported confidence alone is not a reliability certificate.
+4. Group near-duplicates before splitting eligible data into training, calibration
+   and final evaluation sets. Require enough examples and class/criterion coverage.
+   Minus-only collection is biased: if it cannot supply credible retain examples
+   or an adequate held-out set, skip training and report insufficient data. Do not
+   invent opposite labels or ask the user to manually annotate missing examples.
+5. Fine-tune the selected starting model on eligible training data only; fit
+   calibration and evaluate criteria adherence on the separate held-out sets.
+   Publish only if the quality gates pass. Otherwise keep the active model.
+6. Record criteria revision, labeling model/prompt version, reliability policy,
+   accepted/rejected counts, split membership and parent artifact in the model card.
+   Import is staged; user activation is explicit. Disabling adaptation restores
+   the selected starting model; changing criteria invalidates older personal
+   predictions until a matching artifact is evaluated and activated.
 
-## 8.6 Inference boundary and fallback
-
-- basal runs **natively** (MLX on Apple Silicon, or GGUF/llama.cpp), **not** in
-  Safari JavaScript. The content script sends **batched** text to the native host;
-  the native host returns results. Treat the JS↔native hop as metered (docs/06).
-- **Core ML vs MLX/GGUF:** basal ships MLX and GGUF, not a Core ML package, so the
-  native host most likely uses **MLX (Apple Silicon)** or **llama.cpp (GGUF)**, not
-  a Core ML conversion. [verified basal ships MLX/GGUF; Core ML conversion is an
-  open option, not assumed]
-- **Capable devices only:** V1 declares a minimum device tier (recent Apple
-  Silicon + sufficient RAM). Below it, the feature shows an explicit "unsupported
-  on this device" state. (docs/12, docs/18)
-- **Fallbacks:** no adapter present → run **stock basal + taxonomy prompts**; model
-  unavailable or over budget → **fail-open** (dim nothing, never hide); incompatible
-  taxonomy version → do not activate, keep the previous model.
-
-## 8.7 Separation of ML concerns
-
-The brief's four concerns are kept in separate modules/repos so each can change
-alone (ADR-0005):
-
-| Concern | Where | Changes independently of |
-|---|---|---|
-| **Manipulation detection** | basal student/teacher + taxonomy | plugins, policy |
-| **Personalization** | Policy Engine thresholds (+ optional user-weighted fine-tune) | the detector's definitions |
-| **Topic clustering** | Category/Cluster Manager (suggests categories) | detection + policy |
-| **Policy evaluation** | Policy Engine (pure function) | the model and the DOM |
-
-Personalization deliberately lives mostly in **policy**, not in retraining the
-detector to match a user's politics. This is the anti-filter-bubble guardrail
-(docs/01 risk 3, docs/10 feedback flow).
+**[assumption]** Reliability thresholds, minimum data coverage and target-runtime
+quality must be measured on an independently audited benchmark; no numeric gate
+or working personal-training implementation is claimed. The user's UI has no
+annotation task. These gates apply to self-hosted and future Premium providers.

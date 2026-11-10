@@ -1,74 +1,56 @@
-# 11. Versioning Architecture
+---
+type: Architecture View
+status: Proposed
+---
+# 11. Versions, immutable state and recovery
 
-All important state changes must be recoverable. The design uses the **simplest
-mechanism that gives reliable history and rollback**: an **append-only event log
-with periodic snapshots and content-addressed artifacts**. It is **not** Git, and
-it is separate from Entire (which versions *development*, not the app's data).
+**[design choice]** Domain values are immutable. Pure transition functions describe
+new state and declared effects; adapters commit those transitions transactionally.
+Persist causal operations and bounded snapshots only where offline replay,
+synchronization or recovery requires them. Do not build a general event-sourcing
+framework or use Git/Entire as an application data store.
 
-## 11.1 Why append-only events + snapshots (not Git, not full event sourcing)
-
-- **Append-only events** give natural history, offline capture, and idempotent
-  sync (CloudKit-friendly). Feedback, category edits, policy edits, config edits,
-  and model activations are all events.
-- **Snapshots** (periodic materialized state) keep reads cheap and bound replay
-  cost; a revision is "snapshot + events since".
-- **Content-addressed artifacts** (datasets, model adapters) are referenced by
-  hash, giving immutable identity and dataset→model traceability.
-- Full event sourcing with projections everywhere would be over-engineering for a
-  single-user, local-first app; implementing Git semantics would be worse
-  (ADR-0009). We take the parts that pay off and skip the rest.
-
-```text
-Legend: E event (immutable), S snapshot, @hash content-addressed
-
-  ... E E E  S@t1  E E E  S@t2  E E  (head)
-                 ^                 ^
-           revision r1        revision r2 = S@t2 + trailing events
-  Dataset@hashD --trained--> ModelArtifact@hashM --activated by--> E(activate)
-  revert = append E(restore -> r1); never rewrite history
-```
-
-```mermaid
-flowchart LR
-  E1[event] --> E2[event] --> S1[(snapshot t1)] --> E3[event] --> S2[(snapshot t2)]
-  S2 --> HEAD[head]
-  D["Dataset@hashD"] -->|trained from| M["ModelArtifact@hashM"]
-  M -->|activate event| S2
-  REV[revert = append restore event] -.-> HEAD
-```
-
-## 11.2 What is versioned
-
-| State | Mechanism | Revert |
+| Subject | Version/identity | Recovery and compatibility |
 |---|---|---|
-| User feedback | append-only events (supersede to update/revoke) | append restore |
-| Filter policies | versioned records | restore prior revision |
-| Category definitions | versioned; merges/splits are explicit ops | restore prior revision |
-| Configuration | versioned records | restore prior revision |
-| Datasets | content-addressed revisions (collection windows) | immutable; pick a revision |
-| Model artifacts | content-addressed (hash) + metadata | re-activate earlier artifact |
-| Model activation history | append-only activation events | re-activate earlier |
+| Feedback | Immutable operation ID/digest plus observed causal heads | Duplicate delivery is idempotent; undo is explicit; missing predecessor remains pending; conflicts are explicit |
+| Criteria/settings | Confirmed revision with causal predecessor | Pure validation; concurrent incompatible edits require explicit resolution; restore appends a new revision |
+| Category definitions/membership | Stable category ID plus definition revision | Rename retains identity; split/merge requires new membership; absent producer means organization only |
+| Dataset | Exact snapshot membership/digests and projection revision | Reproduce the same input independently; new/unsynced events do not mutate an in-flight snapshot |
+| Model tuple | Base, adapter, tokenizer, runtime/quantization, fitted calibration, profile and purpose digests | Validate as one tuple; preserve previous valid tuple; compatibility rechecked on rollback |
+| Activation | Device-local monotonically advancing generation | Compare-and-swap and crash journal; remote metadata never silently selects active weights |
+| Contract artifact | Schema + semantic version + binding/compiler/fixture digests | Tested mixed-version support; additive expand/migrate/remove, no atomic cross-repo merge claim |
+| Shared skills and pipelines | Exact source Git SHA + approved release/payload digests | Reviewable update; no floating branch; local drift or independent edit fails |
+| Verification evidence | Source/base pair + policy/verifier/input digests + attempt/nonce | Changes invalidate affected proof; timestamp or authored last_verified alone is insufficient |
 
-## 11.3 Operations supported
+## Required pure-state properties
 
-- **Inspect** a revision; **compare** two revisions (diff of events/records);
-  **revert** by appending a restore; **offline sync** (events queue and merge);
-  **conflict resolution** (append-only ordering + deterministic record merge);
-  **dataset→model traceability** (every model names its dataset revision and
-  taxonomy version).
+1. Replay of the same valid operation set yields the same effective state.
+2. Duplicate and reordered delivery converges, including revoke-before-mark.
+3. Clock skew cannot change conflict authority or train on a revoked mark.
+4. An acknowledged durable transaction survives process restart.
+5. Account/erasure generation changes cannot resurrect or reassign old content.
+6. Only validated compatible artifact tuples become active; interruption leaves
+   one valid active generation or an explicit unavailable state.
+7. A stale effect cannot execute after consent or state-generation changes.
 
-## 11.4 Dataset revisions as collection windows
+[Property and mutation verification](27-functional-core-verification.md) must test
+these properties against the actual transition implementation. Formal models in
+[section 23](23-feature-maps-and-formal-verification.md) record assumptions and
+bounded scope; a diagram alone does not verify convergence or crash behavior.
 
-A `Dataset` revision is a **collection window**: the feedback accumulated since the
-last training round. V1: the user creates a revision implicitly by pressing Export.
-Future Premium: a new window opens automatically after each trained model (docs/02
-§2.4). The same revision concept serves both, so Premium needs no new versioning
-machinery.
+## Migration protocol
 
-## 11.5 Relationship to Entire (kept separate)
+1. The owner specifies supported old/new versions and approved behavior requirements.
+2. Add a compatible producer/consumer representation and migration fixtures.
+3. Test mixed-version payloads and failure semantics using released bindings.
+4. Publish immutable artifacts before external consumers adopt them.
+5. Observe supported consumers, then remove old behavior in a later reviewed major
+   release. Persisted-data migrations must support recovery from interruption.
 
-Entire.com versions **development work** (checkpoints, Trails, sessions) and is a
-workflow tool. The app's **data revisions** above are an application concern stored
-in the user's own device + iCloud. The two never mix: Entire does not store user
-data, and the app does not use Entire as a revision store (brief §14). docs/17
-covers the Entire workflow.
+Erasure deliberately overrides payload immutability under a separately specified
+retention protocol. Keep a minimal tombstone that prevents replay resurrection;
+do not retain sensitive text solely to make an append-only claim true.
+
+**Acceptance:** each versioned state has one owner, deterministic migration/recovery
+fixtures and a failing seeded defect. No reviewer relies on a Trail grouping to
+make multi-repository publication atomic.

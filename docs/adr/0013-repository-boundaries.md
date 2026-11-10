@@ -1,31 +1,39 @@
 ---
 type: ADR
 status: Proposed
-would_supersede: ["0002"]
+would_supersede: "0002"
 ---
 # ADR-0013: Repository boundaries and independent releases
 
 ## Context
 
-As inventoried on 2026-11-10 UTC, only the architecture repository exists in the unpolar Entire project.
-The earlier draft proposed separate contracts/plugins/training/collection repos
-without existing consumers that require that split. The user selected existing
-shared skill and Buildkite repositories. Independent releases do not require
-independent source repositories.
+The prior five/six-product-repository design confuses release units with source
+repositories and has no actual application consumers to preserve. Only the
+architecture repository exists in the Entire project. The user selected existing
+shared Buildkite infrastructure and requested reuse of existing shared skills.
+
+Evidence: [research snapshot](../research/0001-verification-tooling.md).
 
 ## Decision
 
-**[design choice]** Use one future product monorepo, unpolar, with isolated feature
-and package boundaries. Keep this architecture repository, generic skills in
-bajor/tools-configs and shared CI in bajor/buildkite-pipelines. Version/release app,
-browser, trainer, contract and model artifacts independently.
+**[design choice]** Use one future unpolar product monorepo for features, contracts, native/browser
+targets and local training. Keep the architecture home and existing tools-configs
+and buildkite-pipelines ownership. Release app, browser, trainer, contract and model
+artifacts independently; isolate worker credentials and packaged source closures.
 
-## Consequences and verification
+## Consequences
 
-Reduce cross-repository coordination while requiring complete source/build graph
-checks and isolated worker/signing authority. Trainer dependencies and private
-training data cannot enter the Apple app. No additional product repo is created
-by this decision. The [foundation](../architecture-foundation.md) defines ownership,
-prospective commands/gates and deliberate-failure acceptance. The prior decision
-remains historical in the [reference draft](https://entire.com/et/unpolar/-/trails/1/changes/unpolar-architecture/1);
-proposed supersession takes effect only after human architectural approval.
+Fewer cross-repository migrations and pins, with stricter source/build ownership
+checks inside unpolar. Reject separate contracts/plugins/collection/training repos
+without demonstrated independent ownership or release need. One repository does
+not imply one release or shared signing/training authority.
+
+## Verification
+
+Specification: [owned architecture section](../05-repository-architecture.md).
+Required fitness functions: OWN-01, OWN-02, DEP-01, DEP-02 and PKG-01; see the
+[authoritative matrix](../20-enforcement-matrix.md) for exact IDs/commands.
+Acceptance includes passing baseline and meaningful deliberate violation, current
+source/policy evidence, independent review and the relevant
+[infrastructure PRs](../25-infrastructure-roadmap.md). This proposed decision is
+not evidence that those checks are implemented or its supersession ratified.

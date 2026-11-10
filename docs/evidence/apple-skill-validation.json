@@ -1,0 +1,56 @@
+[
+  {
+    "skill": "apple-build-verify",
+    "metadata": "passed",
+    "provenance_license_integrity_references": "passed",
+    "shell_recipe_syntax": "passed",
+    "tamper_fixture_rejected": true,
+    "native_execution": "not_run",
+    "harness_discovery": "not_run"
+  },
+  {
+    "skill": "apple-debug",
+    "metadata": "passed",
+    "provenance_license_integrity_references": "passed",
+    "shell_recipe_syntax": "passed",
+    "tamper_fixture_rejected": true,
+    "native_execution": "not_run",
+    "harness_discovery": "not_run"
+  },
+  {
+    "skill": "apple-device-matrix",
+    "metadata": "passed",
+    "provenance_license_integrity_references": "passed",
+    "shell_recipe_syntax": "passed",
+    "tamper_fixture_rejected": true,
+    "native_execution": "not_run",
+    "harness_discovery": "not_run"
+  },
+  {
+    "skill": "apple-performance",
+    "metadata": "passed",
+    "provenance_license_integrity_references": "passed",
+    "shell_recipe_syntax": "passed",
+    "tamper_fixture_rejected": true,
+    "native_execution": "not_run",
+    "harness_discovery": "not_run"
+  },
+  {
+    "skill": "apple-release-verify",
+    "metadata": "passed",
+    "provenance_license_integrity_references": "passed",
+    "shell_recipe_syntax": "passed",
+    "tamper_fixture_rejected": true,
+    "native_execution": "not_run",
+    "harness_discovery": "not_run"
+  },
+  {
+    "skill": "apple-smoke-test",
+    "metadata": "passed",
+    "provenance_license_integrity_references": "passed",
+    "shell_recipe_syntax": "passed",
+    "tamper_fixture_rejected": true,
+    "native_execution": "not_run",
+    "harness_discovery": "not_run"
+  }
+]

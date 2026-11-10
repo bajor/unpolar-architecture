@@ -1,81 +1,39 @@
-# AGENTS.md — unpolar
+# AGENTS.md: unpolar product repository
 
-> Copy this file to the root of the `unpolar` repository as `AGENTS.md`.
-> It extends the shared rules in the architecture repo (docs/15).
+Bootstrap template for the future product monorepo. Shared architecture is defined
+in the pinned unpolar-architecture revision; this template is not installed yet.
 
-## Repository purpose
+- Each feature owns exactly one features/<id> directory, including domain,
+  application, UI, adapters, contracts, tests, fixtures and migrations. Platform
+  roots compose approved public surfaces; no sibling implementation imports.
+- Use pure functions and immutable validated domain values. No mutable globals,
+  service locators, hidden clocks/randomness or effectful callbacks in the core.
+  Explicit platform resource owners persist/execute declared authorized effects.
+- Follow user-defined filtering, independent starting-model/personalization choice,
+  minus/undo only, automatic criteria labeling and no mandatory user annotation.
+  Inference stays local, fails open, and filtering remains revealable.
+- Add no source comments, doc comments or suppressions. Required legal/tool metadata
+  has exact protected exceptions. Explain architecture in Markdown/contracts/tests.
+- Use Apple's official Xcode MCP via xcrun mcpbridge for supported interactive work.
+  Use official Apple CLI for unattended build/test/device/results/debug/profiling.
+  Do not create redundant Xcode wrappers/MCP servers or silently switch providers.
+- Discover approved shared skills in .agents/skills, with generated harness links
+  where required. Use local verify-unpolar and its generated map index referencing
+  features/<id>/verification.json for application-specific scenarios.
+- Generic skill logic is pinned from tools-configs, never independently edited.
+  Shared Buildkite pipelines/checks are pinned references to buildkite-pipelines;
+  this repo owns targets/scenarios, not duplicate shared job bodies.
+- Execute required build/type/lint/unit/integration/property/mutation/formal/native/
+  privacy/performance/model checks for the affected closure. No empty/skipped suite,
+  old results or coverage percentage can authorize a pass.
+- Collect current source/base/policy/tool/device/scenario evidence before completion.
+  Keep maps synchronized with independent requirements. Never weaken checks,
+  baselines, properties or expected behavior to conceal a regression.
+- Keep training dependencies/data out of signed Apple outputs. V1 does not require
+  premium services. Respect consent, bounded capture, account and artifact trust.
+- Preserve existing work/remotes/settings and Entire privacy; follow installed help,
+  reviewed branch/commit/publication workflow and explicit merge authorization.
 
-The Apple application and Safari Web Extension host. Owns on-device inference
-orchestration, the policy engine, feedback/category/revision stores, CloudKit
-sync, and training-data export / model import. It is the top of the dependency
-graph: it consumes `unpolar-contracts` and embeds `unpolar-plugins`.
-
-## You MAY modify
-
-- App modules: Plugin Host, Extraction Normalizer, Classification Service,
-  Inference Engine (basal MLX/GGUF host), Policy Engine, Preference/Feedback/
-  Revision Stores, Sync Engine, Category/Cluster Manager, Export/Import, SwiftUI UI.
-- Tests and docs within this repo.
-- The versions this app pins for contracts, plugins, taxonomy, and base model.
-
-## You MUST NOT modify
-
-- `unpolar-contracts` schemas or the taxonomy (depend on them; propose
-  changes upstream via the cross-repo protocol).
-- Site-specific DOM extraction code (that lives in `unpolar-plugins`).
-- Anything that makes inference non-local or weakens a trust boundary (docs/03).
-
-## Dependencies and stable contracts
-
-- Depends on `unpolar-contracts` (SemVer) and `unpolar-plugins`
-  (pinned version).
-- Honors: `SitePlugin`, `ContentItem`, `Taxonomy`, `ClassificationResult`,
-  `UserPreferences`, `PresentationInstruction`, `FeedbackEvent`,
-  `ModelArtifactMetadata`, `TrainingExportSink`, `ModelArtifactSource`.
-
-## Architectural invariants
-
-- The **Policy Engine is a pure function** of `ClassificationResult` +
-  `UserPreferences` → `PresentationInstruction`. It never calls the model and never
-  touches the DOM (ADR-0005).
-- Filtered content is **dimmed, never removed**; layout and accessibility are
-  preserved (ADR-0011).
-- Inference is **local**; the runtime **fails open** (dim nothing) when the model
-  is unavailable or over budget.
-- **Capable devices only**: below the minimum tier, show an explicit unsupported
-  state; do not degrade silently.
-- Model binaries never sync via CloudKit; import is explicit and validated (base +
-  taxonomy version, signature, hash) before activation; keep the previous model for
-  rollback.
-- Unrated browsing content is never persisted or transmitted.
-
-## Testing responsibilities
-
-- Unit-test the Policy Engine exhaustively (pure function).
-- Test classification orchestration (batching, caching, cancellation, confidence
-  gating) and sync conflict resolution (idempotent merge, offline replay).
-- Contract-conformance tests against `unpolar-contracts` fixtures.
-- Keep UI tests about behavior, not styling values.
-
-## Documentation responsibilities
-
-- Update ADRs when a decision changes; keep README current with build/run steps;
-  document the device-capability tier and fallback behavior.
-
-## Cross-repository change protocol
-
-- To change a shared contract, open one project Trail spanning
-  `unpolar-contracts` + this repo (+ plugins/training if affected); do not
-  assume an unreleased contract version. Additive-first (docs/15).
-
-## Entire workflow expectations
-
-- Capture enabled; checkpoints go to the **private** checkpoint remote with
-  **manual push**; never push transcripts automatically.
-- Branch → commit → `entire trail create`; address or justify review findings.
-
-## Definition of done
-
-Requirement met; inside ownership boundary; contracts versioned; privacy/local-first
-invariants hold; tests pass; docs/ADRs updated; Trail has intent, risk summary, and
-resolved findings.
+Acceptance: applicable trusted gates pass with authentic current evidence, mandatory
+negative fixtures detect defects, maps/contracts match approved requirements, and
+independent review has no unresolved blocker. Missing tool/device/proof is blocked.

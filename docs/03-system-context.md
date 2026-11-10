@@ -1,97 +1,74 @@
-# 3. System Context Diagram
+---
+type: Architecture View
+status: Proposed
+---
+# 3. System context and trust boundaries
 
-This section shows the external actors and systems and how data crosses trust
-boundaries. Future-only components are clearly labeled.
-
-Legend: `[ ]` system we build, `< >` external system, `==>` online runtime flow,
-`-->` manual / offline transfer, dashed / `(future)` = not built in V1.
+**[design choice]** V1 provides user-controlled, reversible filtering on supported
+Apple devices and self-hosted training. Inference stays local. Premium cloud
+training is excluded. Other browser distributions can reuse the contracts but
+must declare and verify their own bridge and permission capabilities.
 
 ```text
-                               +-----------+
-                               |   User    |
-                               +-----+-----+
-                                     | installs, browses, rates (+/-), tunes
-                                     v
- +=========================== Apple device (capable only) ====================+
- |                                                                            |
- |   < Safari >                                                               |
- |   +------------------------+        +---------------------------------+    |
- |   | [Site plugin]          | =====> | [unpolar app]                   |    |
- |   |  YouTube / Reddit / X  |  text  |  extraction normalizer          |    |
- |   |  (content script +     | <===== |  policy engine                  |    |
- |   |   native messaging)    | dim cmd|  [On-device basal-2.0-mini]     |    |
- |   +------------------------+        |  feedback + revision store      |    |
- |                                     +----------------+----------------+    |
- +=================================================+==========================+
-                                                   | state only (no binaries)
-                                                   v
-                                      < iCloud / CloudKit private DB >
-                                                   ^   syncs the user's
-                                                   |   other capable devices
-                 (1) explicit Export of aggregated dataset
-                                                   |
-                                                   v
-   +------------------- Infrastructure the USER controls --------------------+
-   |   [unpolar-training]  (Linux / CUDA / Apple Silicon)                   |
-   |     dedup  ->  [basal-2.0-max teacher] labels  ->  basal-finetune      |
-   |     => versioned LoRA adapter + model card                            |
-   +-----------------------------------+------------------------------------+
-                                       |
-          (2) manual import: file / AirDrop / iCloud Drive / private HF
-                                       v
-                       back into the app (validated, reversible)
+Legend: --> device-local IPC; ==> explicit external transfer; [ ] process
+IPC means interprocess communication.
 
-   - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-   (future, opt-in only) < Managed Premium training service >
-      same TrainingExportSink / ModelArtifactSource contracts, our compute
+Apple device
+  [Safari content script]
+      --> [background/service worker]
+              --> [native Safari app extension: bounded request]
+                          |
+                  shared App Group storage
+                          |
+                   [containing Apple app]
+                      |             |
+         user state ==> iCloud      ==> consented file/user training endpoint
+                                    [self-hosted trainer]
+                                          |
+                                  calibrated model artifact
+                                          |
+                              explicit import on each device
 ```
 
 ```mermaid
 flowchart TB
-  User((User))
-  subgraph Device[Apple device - capable only]
-    direction TB
-    subgraph Safari
-      Plugin[Site plugin\nYouTube / Reddit / X\ncontent script + native messaging]
-      App[unpolar app\nextraction - policy - feedback - revisions\nOn-device basal-2.0-mini]
-    end
-    Plugin <-->|text / dim commands| App
-  end
-  User -->|browse, rate, tune| Device
-  App -->|state only, no binaries| ICloud[(iCloud / CloudKit\nprivate database)]
-  ICloud <-->|sync| Other[User's other capable devices]
-  App -->|1. explicit Export\nof aggregated dataset| Train[unpolar-training\nuser-controlled server\ndedup + basal-2.0-max teacher\n+ basal-finetune]
-  Train -->|2. manual import\nfile / AirDrop / iCloud / HF| App
-  Premium[Managed Premium service\nFUTURE - opt-in only\nsame contracts]:::future -.-> App
-  classDef future stroke-dasharray:5 5,stroke:#888,color:#888;
+  CS[Safari content script] --> BG[Background or service worker]
+  BG --> NE[Native Safari app extension]
+  NE --> AG[(App Group storage)]
+  APP[Containing Apple app] --> AG
+  APP --> CK[(User private CloudKit database)]
+  APP -->|Consented export| TR[User-controlled trainer]
+  TR -->|Explicit validated import| APP
 ```
 
-## Trust boundaries
+**[verified]** Apple documents separate containing-app, JavaScript and native app
+extension sandboxes. A content script relays through extension background code;
+native messaging reaches the native app extension. This is not a guarantee that
+the containing iOS app can service inference while Safari is running.
+[Apple messaging](https://developer.apple.com/documentation/safariservices/messaging-between-the-app-and-javascript-in-a-safari-web-extension).
 
-| Boundary | What crosses it | Who controls the far side |
+**[assumption / release blocker]** The chosen native inference runtime, model
+format, request lifecycle, load time and memory budget must work in the actual
+supported process on physical iPhone/iPad hardware. No always-running companion,
+unbounded background execution, or automatic iOS app-to-page push is assumed.
+
+| Boundary | Allowed data | Authority and restrictions |
 |---|---|---|
-| Safari content script ↔ native app | extracted text, metadata, presentation commands | the app (same vendor, same device) |
-| App ↔ iCloud/CloudKit | feedback events, categories, policies, config, revision + dataset/model **metadata** (never browsing streamed to us) | the **user's** Apple account |
-| App ↔ user training server | the explicitly exported, aggregated dataset (comment text the user rated + metadata) | the **user** |
-| Training server ↔ app | a validated model artifact (LoRA adapter) | the **user** |
-| App ↔ Premium (future) | selected training data, **opt-in only**; downloaded artifact | **us** (only after explicit consent) |
+| Page to extension | Bounded selected text and minimal identity/context | Treat page content as hostile data; validate origin, size and schema |
+| JavaScript to native extension | Typed bounded request with correlation/generation IDs | Validate again; reject stale or malformed inputs; no arbitrary commands |
+| Extension to App Group | Durable explicitly marked captures and outbox | Process-safe transaction; account partition; one logical write authority |
+| Device to CloudKit | Marked captures, user settings and sync metadata | User account only; account change never reassigns old queued content |
+| Device to trainer | Explicitly authorized immutable export snapshot | Recheck destination consent; never export unmarked browsing |
+| Trainer to device | Non-executable bounded model artifact and calibration | Trust enrollment, digest, signature, compatibility and resource checks |
+| Development to CI/Entire | Synthetic fixtures, source and permitted evidence | No real user content, credentials or automatic public transcripts |
 
-Key properties enforced by these boundaries:
+Transient unmarked text may cross device-local IPC for inference. It must not be
+persisted, logged or sent off-device. An in-memory bounded cache is transient;
+a crash dump or captured log can still disclose content and needs privacy controls.
+Model downloads are network operations but do not authorize uploading user data.
 
-- **We receive nothing in V1.** No data reaches our servers. There is no server.
-- **iCloud and Premium are different flows.** Syncing to the user's own iCloud is
-  not sending data to us. Premium upload is a separate, explicit action. (docs/13)
-- **Model binaries never traverse CloudKit.** They move by explicit import only.
-- **Offline is first-class.** With a model and policy present, the whole runtime
-  loop works with no network. [design choice]
-
-## External dependencies summary
-
-| Dependency | Used for | V1? | Notes |
-|---|---|---|---|
-| Apple Safari Web Extensions | plugin runtime | yes | packaging constraints in docs/06 [verified] |
-| Apple Core ML / MLX / Metal | on-device inference host | yes | basal ships MLX + GGUF; host choice in docs/12 [verified basal ships MLX/GGUF] |
-| Apple CloudKit | cross-device state sync | yes | private DB, not an object store (docs/13) [verified] |
-| basal (Remigiusz Kinas) | the model family | yes | Apache-2.0; Hugging Face weights [verified in local repo] |
-| Hugging Face | base weights + optional private artifact host | yes (optional for artifacts) | one provider among several |
-| Open datasets | initial fine-tune | yes | licenses in docs/14 [verified via HF API] |
+**Acceptance:** network-observation tests show no browsing-data egress without
+explicit destination consent; collection survives missing inference; app/extension
+termination is tested; each supported platform has a demonstrated bridge lifecycle.
+Unavailable iCloud leaves local work pending rather than silently changing accounts
+or exporting a supposedly complete cross-device dataset.

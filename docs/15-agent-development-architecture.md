@@ -1,95 +1,73 @@
-# 15. Agent Development Architecture
+---
+type: Architecture View
+status: Proposed
+---
+# 15. Agent engineering policy and independent verification
 
-All repositories are developed by AI coding agents (Codex, Claude Code, OpenCode,
-Pi). This section defines the **shared** rules; per-repo `AGENTS.md` files
-(section 16, `agents/`) add repo-specific scope.
+**[design choice]** Humans own requirements, consequential decisions and promotion
+of verification policy. Agents may implement within approved scope and propose
+changes to policy; they cannot authorize their own weaker checks. AGENTS.md guides
+behavior. The [mechanical rule matrix](20-enforcement-matrix.md) is the enforcement
+specification, and [Buildkite architecture](24-buildkite-automation.md) defines trust.
 
-## 15.1 Shared agent rules (every repo)
+## Common rules
 
-1. Read the repo's `README.md` and `AGENTS.md` before changing anything.
-2. Understand module boundaries before editing.
-3. Respect the repo's public contract; do not break consumers.
-4. Do not change code outside the repo's ownership boundary.
-5. Never silently modify a shared cross-repo contract (see §15.3).
-6. Identify compatibility consequences before changing any public API.
-7. Prefer simple, testable code; avoid speculative abstractions.
-8. Minimize coupling; depend on `unpolar-contracts`, not on siblings'
-   internals.
-9. Preserve backward compatibility where required (contracts are SemVer).
-10. Add tests for behavior you implement; do not mark untested behavior verified.
-11. Document important architectural decisions and non-obvious trade-offs.
-12. Do not add dependencies without justification (maintained, licensed, small
-    tree).
-13. Preserve privacy and local-first behavior; never weaken a trust boundary
-    (docs/03).
-14. Never upload user data or credentials to development tools or transcripts.
-15. Use named arguments where the language and API make them appropriate.
+1. Inspect repository status/remotes and current instructions. Preserve unrelated
+   work, configured integrations and privacy. Do not invent CLI flags.
+2. Retrieve recorded intent through Entire and structural context through Graph;
+   current source/tests establish behavior. Missing history is not invented intent.
+3. Define contracts and independent acceptance scenarios before implementations.
+   Keep each feature's logic/UI/adapters/tests/fixtures inside its single root.
+4. Write pure functions over immutable values in the domain. No hidden or shared
+   mutable state. Effects exist only in explicit owned platform adapters; passing
+   an effectful callback into the core does not make it pure.
+5. Add no first-party source comments or suppressions. Keep architectural reasoning
+   in Markdown/contracts. Preserve legal/tool necessities under protected exact
+   exceptions; the older generic ponytail/MARK guidance does not apply here.
+6. Run applicable build/type/lint/unit/integration/property/mutation and selected
+   formal/native/privacy/performance/model checks. No coverage score replaces a
+   behavioral oracle or killed critical mutant. Missing capability is not a pass.
+7. Use official Apple MCP for supported interactive actions and official CLI for
+   unattended verification. Discover approved skills and actual tool capabilities.
+8. Record executed commands and authentic evidence. Do not claim a build, journey,
+   proof, profile or synchronization passed from configuration or prose alone.
+9. Never weaken CI, expected scenarios, properties, mutation scope or baselines to
+   satisfy a failing implementation. Escalate a genuine requirement conflict.
+10. Preserve transcript/privacy settings. Explicit commit approval and publication
+    workflow still apply; no product features or merges are authorized by this
+    architecture task.
 
-### Rules that reduce review load on AI-generated code
+## Ownership and reusable workflows
 
-- Small, coherent changes with one purpose per commit/Trail change.
-- State intent explicitly (what changed, why, what could break).
-- Separate behavior changes from refactoring (different commits).
-- Minimal unrelated changes; every changed line traces to the task.
-- Tests express expected behavior; a concise risk summary accompanies the change.
-- Traceability: link the change to the requirement/section it satisfies.
-
-## 15.2 Ownership map
-
-| Concern | Owning repo | Agents elsewhere may |
+| Artifact | Canonical owner | Other repositories may |
 |---|---|---|
-| Shared schemas + taxonomy | `unpolar-contracts` | read + depend; never edit here from another repo |
-| App modules, policy, sync, inference host | `unpolar` | consume contracts + plugins |
-| Plugin SDK + site modules | `unpolar-plugins` | consume contracts; implement `SitePlugin` |
-| Training pipeline + datasheet + cards | `unpolar-training` | consume contracts |
-| Architecture + AGENTS templates | `unpolar-architecture` | reference only |
+| Product intent and architecture | unpolar-architecture | Reference immutable decision/requirement IDs |
+| Feature implementation and local verification scenarios | The product feature in unpolar | Consume published contracts; never import its private implementation |
+| Generic skills | tools-configs | Vendor approved pinned payloads with provenance; no independent edits |
+| Shared pipelines/checks and protected verifier policy | buildkite-pipelines plus approved external control plane | Reference immutable modules and supply reviewed local target/scenario configuration |
+| Gate promotion/required checks and signing | Independent human/infrastructure identities | Propose reviewed changes; implementation identities cannot promote or bypass |
 
-## 15.3 Cross-repository contract-change protocol
+Generic skills cover reusable engineering workflows. `verify-unpolar`, app
+journeys, feature descriptors and target-specific behavior stay in unpolar.
+No application repo contains a separately maintained copy of generic pipeline logic.
 
-A contract change may touch `unpolar-contracts` plus the app, plugins, and
-training repos at once. The protocol keeps repos independent while making the change
-reviewable as one unit (via one Entire **project Trail**; docs/17):
+## Correction-to-enforcement record
 
-```text
-Legend: [ ] repo change (a branch)   --> ordering
+| Defect class | Prevention | Deterministic check | Required demonstration |
+|---|---|---|---|
+| Stale classification/presentation | Versioned semantic identity and generation-bound immutable commands | Properties plus stale-generation mutant | Old result cannot change revealed/recycled content |
+| Lost/duplicated capture | Inference-independent atomic transaction and idempotent operation ID | Crash/replay/integration/state-machine checks | Kill after acknowledgement and retry without loss/duplicate |
+| Preference treated as rhetoric | Distinct types and independent annotation purpose | Contract/model evaluation and negative fixtures | Minus never supplies detector gold; mismatched criteria cannot apply |
+| Hidden mutable state/effects | Restricted pure targets and explicit effects | Compiler/AST purity, alias and denial tests | Introduced clock/global/mutator is rejected |
+| Local skill fork/CI bypass | External approved catalog/verifier and protected admission | Digest/discovery/job/evidence checks | Rewritten payload+lock or no-op CI cannot authorize merge |
 
-  1. [contracts]  propose the change: additive (minor) or breaking (major)
-        |
-        v
-  2. open ONE project Trail; add a change (branch) per affected repo:
-        [contracts] + [unpolar] + [unpolar-plugins] + [training]
-        |
-        v
-  3. additive?  -> consumers adopt at leisure (old payloads still parse)
-     breaking?  -> all consumer changes land together; bump major; migrate
-        |
-        v
-  4. review (contract-compatibility + boundary agents); merge contracts first,
-     then consumers; release per repo with pinned versions
-```
+For recurring defects, inspect why prior gates missed them. Prefer architecture
+and types, then deterministic checks and regression properties/mutants, then skill
+and feature-map changes. Record defect, cause, prevention, check and observed
+rejection evidence. Adapt pstack correct; do not continually add prose as the only
+response. A source-comment exception cannot close a mechanical enforcement gap.
 
-```mermaid
-flowchart TB
-  P[Propose contract change\nin unpolar-contracts] --> T[One project Trail\nspanning repos]
-  T --> C1[change: contracts]
-  T --> C2[change: unpolar]
-  T --> C3[change: unpolar-plugins]
-  T --> C4[change: unpolar-training]
-  C1 --> R{additive or breaking?}
-  R -->|additive minor| A1[consumers adopt later]
-  R -->|breaking major| A2[land together + migrate]
-  A1 --> M[merge contracts first, then consumers]
-  A2 --> M
-```
-
-**Rule:** no repo merges a change that assumes a contract version not yet released
-by `unpolar-contracts`. Additive-first is strongly preferred; breaking
-changes are batched and rare (docs/07 stability tiers).
-
-## 15.4 Definition of done (shared)
-
-A change is done when: it satisfies the stated requirement; it stays inside the
-repo's ownership boundary; contracts it touches are versioned correctly; tests for
-new behavior pass; docs/ADRs updated if a decision changed; privacy/local-first
-invariants hold; the Trail has the intent, risk summary, and review findings
-addressed or justified (docs/17). Per-repo `AGENTS.md` files add specifics.
+**Acceptance:** local instructions remain concise, shared logic has one owner,
+all mandatory rule IDs have effective negative tests, and completion claims link
+to executed current-revision evidence and independent review. A proposed workflow
+or an agent's assurance is never sufficient proof.

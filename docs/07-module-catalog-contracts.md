@@ -1,101 +1,135 @@
-# 7. Module Catalog and Contracts
+---
+type: Architecture View
+status: Proposed
+---
+# 7. Contract-first component specification
 
-This section lists internal modules, their inputs/outputs, and the stable
-contracts between them. Contracts live in `unpolar-contracts` and are
-versioned; everything else is an implementation detail owned by one module.
+**[design choice]** These are normative language-neutral contracts for subsequent
+schema and binding PRs, not implemented APIs. Each feature owns its contracts
+under `features/<id>/contracts/`; only actual shared wire primitives belong in an
+explicitly owned shared package. Generate Swift, TypeScript and Python bindings
+from the selected versioned wire schema, then enforce invariants at construction.
+Generator selection and target-runtime conformance are bootstrap acceptance work.
 
-## 7.1 Contract catalog (owned by unpolar-contracts)
+The design uses domain-specific types, validated construction and separation of
+pure decisions from effect interpretation, consistent with suitable ideas in
+[Alexander Granin's functional design materials](https://github.com/graninas/Functional-Design-and-Architecture).
+This is a scoped design choice, not adoption of a free-monad framework or a claim
+that advanced type machinery is required in Swift, TypeScript or Python.
 
-| Contract | Produced by | Consumed by | Purpose |
-|---|---|---|---|
-| `SitePlugin` | plugin modules | Plugin Host | extraction + presentation + feedback (docs/06) |
-| `ContentItem` | Extraction Normalizer | Classification Service | normalized unit of text + identity + metadata |
-| `Taxonomy` | contracts (data) | Inference, Policy, UI, Training | the fixed 6 categories, scales, basal prompts |
-| `ClassificationResult` | Inference Engine | Policy Engine, Feedback Store | per-category scores + confidence + model version |
-| `UserPreferences` | Preference Store | Policy Engine | per-category thresholds, reveal + mode settings |
-| `PresentationInstruction` | Policy Engine | Plugin Host → plugin | dim level / reveal / reset for a `ContentId` |
-| `FeedbackEvent` | Feedback Store | Sync, Training export | a +/- rating with full provenance |
-| `Category` | Category Manager | Policy, Sync, UI | user-facing category identity + versioned edits |
-| `DatasetMetadata` | Export/Training | Sync, model cards | dataset revision, counts, source manifest ref |
-| `ModelArtifactMetadata` | Training | Inference, Export/Import, Sync | artifact id, base model, taxonomy version, eval |
-| `TrainingExportSink` | app | export providers | where the aggregated dataset goes |
-| `ModelArtifactSource` | app | import providers | where a model artifact comes from |
+## Common contract vocabulary
 
-## 7.2 Key contract shapes (illustrative, not final)
+- IDs are distinct opaque types, never interchangeable strings. Revisions and
+  cryptographic digests identify immutable inputs. Timestamps are UTC observations,
+  not conflict-resolution authority.
+- `Probability` is a finite value in [0,1]; `Intensity` is one of 0,1,2,3.
+  Bounded text has a declared Unicode rule, UTF-8 byte cap and profile revision.
+  Full formatted inference requests also have a tokenizer-specific token limit.
+- `Outcome<T,E> = Success(T) | Rejected(E) | Canceled(reason)`. Absence of evidence
+  is `Unavailable(reason)`, never a zero score or successful empty result.
+- Each effectful request carries `requestId`, `deadline`, cancellation identity,
+  account/destination scope where applicable, and the expected state generation.
+  The clock and generated IDs enter the pure core as explicit values.
+- Errors are typed: invalid input, unsupported capability/version, stale generation,
+  unauthorized, transient unavailable, resource limit, conflict and integrity error.
+  A transient error supplies retry eligibility and bounded backoff metadata;
+  authorization/integrity failures never retry as success or silently fall back.
 
-`ContentItem`
-- `id: ContentId` (platform + stable key or content hash)
-- `platform: {youtube|reddit|x}`
-- `type: {post|comment|reply}`
-- `text: string` (normalized; windowed to first N chars, N configurable)
-- `languageHint: string?`
-- `context: { parentId?, isReplyOrQuote: bool, hasAuthorHandle: bool }`
-- `dedupKey: string` (hash of normalized text + platform)
+## Important boundaries
 
-`ClassificationResult`
-- `contentId: ContentId`
-- `scores: { usVsThem: Level0to3, dehumanization: Level0to3,
-  rageBait: Level0to3, fearmongering: Level0to3 }`
-- `flags: { spam: Prob, ad: Prob }`
-- `confidence: Prob`
-- `modelVersion: ModelArtifactId`
-- `taxonomyVersion: SemVer`
-- `evidenceSufficient: bool` (false for too-short/ambiguous input)
+| Contract and owner | Typed input and output | Preconditions and postconditions |
+|---|---|---|
+| `SitePlugin`, content-filtering | `PageSession + CapabilitySet -> ContentObservation[]`; generation-bound `PresentationCommand -> Applied | Stale | Unsupported` | Match approved origin; bounded extraction; preserve content/accessibility; no persistence or inference in site code |
+| `InferencePort`, content-filtering | `InferenceRequest(inputDigest, profile, artifactSet, contextRevision, tokenBudget) -> ClassificationObservation` | Validate model/profile compatibility; scores identify exact inputs; no user text in diagnostics; resource failure leaves content revealable |
+| `EvaluatePresentation`, content-filtering | Immutable observation + preferences + optional category membership + page/generation/reveal state -> instruction | Pure; missing/untrusted evidence cannot dim; reveal/disable and current generation take precedence |
+| `Capture`, feedback-collection | `CaptureRequest(eventId, bounded representation, source identity, criteriaRevision?, observationStatus) -> DurableReceipt | CaptureError` | Inference-independent; receipt only after atomic content/event/outbox commit; replay of same ID and digest returns same receipt |
+| `FeedbackTransition`, feedback-collection | Immutable causal event set + `MarkUnwanted | Revoke(observedHeads) -> projection + declared effects` | Minus is preference only; undo is not positive feedback; unresolved conflicts/revoked marks excluded from training |
+| `PreferencesTransition`, filter-settings | Confirmed criteria/policy command + current revision -> new immutable revision or conflict | Never mutate detector meanings; personal predictions require matching confirmed criteria; conflicts are explicit |
+| `SyncPort`, device-sync | Account-scoped pending records + persisted change state -> receipts/change batch | Idempotent IDs; acknowledge content and its event consistently; account switch pauses old queue; no permanent background-process promise |
+| `TrainingExportSink`, device-sync | Consented immutable `DatasetSnapshot` -> durable ingest receipt or error | Snapshot pins exact event set and projection; cloud-first export uses cloud-confirmed records; recheck destination consent |
+| `ModelArtifactSource`, model-management | User-selected source + bounded fetch budget -> untrusted candidate bytes/metadata | Download is not activation; enforce archive/tensor limits, non-executable formats and explicit trust enrollment |
+| `ArtifactValidation`, model-management | Candidate + signer trust + runtime/device profile -> `ValidatedArtifact | ValidationError` | Validate base, tokenizer, prompt/schema, quantization/runtime, criteria, fitted calibration, all hashes and signing authority |
+| `ActivationTransition`, model-management | Current active generation + validated tuple + user command -> staged/active generation or error | Atomic activation; preserve previous validated tuple; rollback includes weights, calibration and profile; no sync-forced activation |
+| `TrainingRun`, local-training | Snapshot + confirmed criteria/taxonomy + recipe + split policy -> calibrated artifact/report or skipped/failed | Reliable system labels only; separate train/calibration/final holdout; failure leaves active device model unchanged |
 
-`PresentationInstruction`
-- `contentId: ContentId`
-- `action: {none | dim(level) | reveal}` (never `remove` in V1)
-- `reason: CategoryId[]` (which categories triggered, for the explain UI)
+`ClassificationObservation` is a sum: `Scored(RhetoricScores, provenance)` or
+`Abstained(reason, provenance)` or `Unavailable(reason)`. Personal preference is
+separately `Predicted(limitOrRetain, criteriaRevision, criterionIds, provenance)`
+or `Unavailable(reason)`. It is not a rhetoric score and cannot overwrite one.
+A score with invalid calibration cannot be constructed as actionable evidence.
 
-`FeedbackEvent` (see docs/09 for the full provenance list)
-- distinguishes **topic dislike**, **opinion disagreement**, **manipulation
-  detected**, **reduce-exposure preference** — never collapsed into one label.
+`CategoryMembership` identifies content/input digest, category-definition revision,
+producer and confidence/abstention. User-created topic groups are organizational
+until a verified membership producer exists. Merge/split creates new definitions
+and invalidates membership; policy cannot infer topic membership from rhetoric.
 
-## 7.3 Data flow between modules (happy path)
+`PresentationCommand` binds page session, content identity/revision, DOM binding,
+policy revision, model generation and request generation. The adapter compares
+all relevant generations before applying. A newer reveal/disable makes an older
+dim command stale even if the content text is unchanged.
+
+## State machines and side-effect authority
 
 ```text
-plugin --ContentItem(raw)--> Extraction Normalizer
-   --ContentItem(normalized)--> Classification Service
-      (cache hit? -> reuse; else) --> Inference Engine
-         --ClassificationResult--> Policy Engine <-- UserPreferences
-            --PresentationInstruction--> Plugin Host --> plugin (dim/reveal)
+Legend: --> pure transition; effect execution happens only in the shell
 
-user taps +/- on a block
-   plugin --FeedbackEvent--> Feedback Store --> Revision Store --> Sync Engine --> iCloud
+Model: absent --> fetched --> validated --> staged --> active(generation)
+                     |           |                       |
+                  rejected    discarded          rollback validated tuple
+
+Capture: pending --> committed --> cloud-confirmed --> exported --> delivered
+            |           |                 |
+         rejected    local pending      consent withdrawn: stop delivery
 ```
 
 ```mermaid
-sequenceDiagram
-  participant PL as Plugin
-  participant EN as Extraction Normalizer
-  participant CS as Classification Service
-  participant IE as Inference Engine
-  participant PE as Policy Engine
-  participant PS as Preference Store
-  PL->>EN: ContentItem(raw)
-  EN->>CS: ContentItem(normalized)
-  alt cache hit
-    CS-->>PE: cached ClassificationResult
-  else miss
-    CS->>IE: batch classify
-    IE-->>CS: ClassificationResult
-    CS-->>PE: ClassificationResult
-  end
-  PS-->>PE: UserPreferences
-  PE-->>PL: PresentationInstruction (dim / reveal / none)
+flowchart LR
+  A[Model absent] --> F[Fetched]
+  F --> R[Rejected]
+  F --> V[Validated]
+  V --> S[Staged]
+  V --> D[Discarded]
+  S --> M[Active generation]
+  M -->|Explicit rollback of validated tuple| S
+  P[Capture pending] --> C[Committed]
+  P --> X[Rejected capture]
+  C --> K[Cloud confirmed]
+  K --> E[Exported]
+  E --> T[Delivered]
+  K -->|Consent withdrawn| W[Stop delivery]
 ```
 
-## 7.4 Stability tiers
+| Boundary | State owner / cancellation | Retry and idempotency | Security and privacy |
+|---|---|---|---|
+| Extraction/inference/presentation | Page session owner; cancel on stale generation, deadline, navigation or disable | Bounded read retries; dedup by full semantic key; late result cannot apply | Validate hostile page messages; no raw text in logs; no network capability in pure core |
+| Capture/local storage | Transaction owner in App Group adapter; cancellation before commit rejects, after commit reports committed receipt | Same event ID + same digest returns committed receipt; same ID + different digest is integrity error | Bounded capture; safe concurrent app/extension transactions; no inference prerequisite |
+| Sync/export/delivery | Device-sync owner per account; withdrawal stops unsent transfer; acknowledged transfer remains disclosed | At least once; dedup by namespace + event ID; response loss retries identical payload; bounded backoff | Never upload old account data to new account; secrets outside content records; consent revalidated at execution |
+| Fetch/validation/activation | Device-local model owner; canceled download/stage cannot activate | Reuse verified immutable blobs; activation compare-and-swap on expected generation | Registered trusted signer or explicit user self-hosted trust; archive traversal/expansion/tensor limits; reject executable payloads |
+| Training | Run owner on user hardware; cancellation records incomplete output and prevents publication | Stable run inputs/seed; never silently resume with changed data; deterministic metadata where feasible | Least-privilege local files; no required premium endpoint; independent evaluation and license checks |
 
-- **Tier 1 (most stable):** `Taxonomy`, `ClassificationResult`, `FeedbackEvent`,
-  `ModelArtifactMetadata`. These bind the model, the data, and the training round
-  trip; break them rarely and only via a major version + cross-repo Trail.
-- **Tier 2:** `SitePlugin`, `PresentationInstruction`, `ContentItem`. Expected to
-  evolve additively as new sites and content types appear.
-- **Tier 3 (most volatile, still contracted):** `TrainingExportSink`,
-  `ModelArtifactSource` provider shapes. Designed to admit a new provider (Premium)
-  without touching tiers 1-2.
+Cancellation cannot erase an already committed effect. A response states whether
+an operation committed before cancellation. Effect execution rechecks authority,
+account and generation; declaring an effect in a pure transition is not permission
+to execute it indefinitely after consent changes.
 
-The guiding rule: **a change to the ML model, a plugin, or a training provider must
-each be possible without forcing changes in the others.** The tiering makes that
-property explicit and testable (contract-compatibility tests, docs/19 metric).
+## Compatibility and substitution
+
+1. Pin schema, semantic contract, generated binding, normalization and model-input
+   revisions. SemVer labels describe a change; they do not establish compatibility.
+2. Check old producer/new consumer and new producer/old consumer fixtures, strict
+   decoding, unknown fields/enum values, defaults, numeric limits and migrations.
+3. Run actual released consumer conformance suites against a proposed contract
+   artifact. Pin external consumer source and supported-version policy.
+4. Reject a breaking change labeled minor. New enum cases and stricter validation
+   may be breaking even when an added field looks optional.
+5. Expand, migrate, observe and then contract in a later release. Cross-repository
+   deployments are not atomic and a Trail does not make them atomic.
+6. Replace an implementation only after the same conformance/state-machine/property
+   suite passes, including cancellation, retry, privacy and resource failures.
+
+**Acceptance:** contract generation round-trips fixtures across all selected
+languages; malformed values fail at construction; cancellation/commit races are
+observable; mixed-version consumers pass or reject explicitly; seeded stale-cache,
+recycled-DOM, lost-receipt and mismatched-calibration defects fail mandatory gates.
+See [sections 20](20-enforcement-matrix.md) and
+[27](27-functional-core-verification.md) for execution and evidence contracts.

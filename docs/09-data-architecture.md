@@ -1,119 +1,91 @@
-# 9. Data Architecture
+---
+type: Architecture View
+status: Proposed
+---
+# 9. Data, privacy and explicit state ownership
 
-Logical data models for content, feedback, categories, configuration, datasets,
-models, and revisions. These are **logical shapes**; storage mapping (local DB +
-CloudKit records) is in docs/10 and docs/13.
+**[design choice]** Persistent state is immutable input/output data for pure domain
+transitions. Only named effect adapters persist it. There are no global mutable
+stores, shared singleton state or implicit preference/model reads in the core.
+The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 
-## 9.1 Entities and relationships
+| Entity | Single authoritative owner | Required identity/provenance |
+|---|---|---|
+| Ephemeral content observation | content-filtering | Page/session, native content key or scoped fallback, text revision, selected representation and bounded input digest |
+| CapturedContent | feedback-collection | Capture ID, bounded raw representation, Unicode/UTF-8 capture profile, source identity, truncation/reason, time and representation hash |
+| FeedbackEvent | feedback-collection | Event/device/account namespace, capture ref, mark/undo operation, causal predecessor IDs, optional criteria revision |
+| ClassificationObservation | content-filtering | Exact model/base/adapter/calibration/runtime/tokenizer/prompt/profile/input/context revisions; scored/abstained/unavailable |
+| FilterCriteria/UserPreferences | filter-settings | User-confirmed immutable revision, explicit rules/exceptions and enabled settings |
+| CategoryMembership | producing feature contract | Content digest, definition revision, producer and evidence status; no inferred membership from rhetoric scores |
+| Sync state and delivery receipts | device-sync | Account partition, cloud change state, exact acknowledged IDs/digests, retry/consent scope |
+| DatasetSnapshot | device-sync | Exact eligible event IDs/digests, causal projection, criteria/schema/profile versions, sync boundary and split membership |
+| TrainingLabel/report | local-training | Criteria/taxonomy purpose, labeler/prompt/reliability versions, evidence/abstention and accepted/rejected reasons |
+| ModelArtifact | model-management consumes trainer output | Starting model, purpose, runtime/tokenizer/quantization, calibration, dataset/splits/license manifest, signer and content digests |
+| Device activation | model-management | Device-local generation and validated complete artifact tuple; user authorization and previous tuple |
 
-```text
-Legend: 1--* one-to-many,  (rev) carries revision history
+## Capture and synchronization
 
-  ContentItem (transient)
-      |1
-      |*
-  ClassificationResult --* references --> ModelArtifact
-      |
-  FeedbackEvent (rev) --* references --> ContentId, ModelArtifact, Category
-      |*
-      |1
-  Category (rev) --* governed by --> FilterPolicy (rev)
-                                         |
-  Configuration (rev) --------------------+
-  Dataset (rev) --* exported from --> FeedbackEvent set
-      |1
-      |*
-  ModelArtifact --* trained from --> Dataset revision   (traceability)
-      |
-  ModelActivation (rev) --* selects --> ModelArtifact
-```
+1. The site adapter snapshots only the marked item's bounded text before DOM reuse.
+   It reuses the event ID on bridge retry.
+2. The capture adapter atomically commits content, event and outbox. A saved receipt
+   means durable local persistence. Inference is optional independent enrichment.
+   Missing text creates an explicit metadata-only mark, never invented labels.
+3. Sync is partitioned by the user's account. An event and its content must be
+   cloud-confirmed before inclusion in a cloud-first cross-device export.
+4. Merge event IDs idempotently. Reject ID reuse with a different digest. Causal
+   supersession represents undo; wall clocks never choose a winner. Concurrent
+   contradictory heads remain unresolved and excluded until an explicit resolution.
+5. Export exactly the recorded snapshot. Offline devices may still hold unsynced
+   marks; the UI cannot call the snapshot complete for those devices. iCloud
+   unavailable means local pending, with an explicit status and foreground retry.
 
-```mermaid
-erDiagram
-  ContentItem ||--o{ ClassificationResult : classified
-  ModelArtifact ||--o{ ClassificationResult : produced
-  FeedbackEvent }o--|| Category : labelled
-  FeedbackEvent }o--|| ModelArtifact : "at model version"
-  Category ||--|| FilterPolicy : governs
-  Dataset }o--o{ FeedbackEvent : "snapshot of"
-  ModelArtifact }o--|| Dataset : "trained from (revision)"
-  ModelActivation }o--|| ModelArtifact : selects
-```
+A Swift package is source code, not a continuously running process. Shared App
+Group storage requires transaction and crash-recovery evidence from the app and
+native extension. Background scheduling is a platform opportunity, not a deadline
+guarantee. This preserves the useful collection proposal without a sixth repo.
 
-## 9.2 FeedbackEvent (the feedback and personalization model)
+## Cache identity and lifetime
 
-Each rating is stored with full provenance so future, more precise feedback is
-possible without a migration (V1 UI exposes only `+` / `-`):
+Training dedup identity is distinct from inference-cache identity. The latter
+includes exact bounded input/context, normalization, tokenizer, prompt/taxonomy,
+base/adapter/calibration/runtime/quantization and criteria revisions. Policy
+instructions additionally bind policy/reveal/page generations and are not reused
+as model results. Changing a model, rollback, criteria or context cannot reuse
+obsolete classifications. Cache is memory-only, bounded by an approved profile,
+and cleared when its ownership scope ends. No cache dump of raw text enters CI.
 
-- `id`, `timestamp`
-- `contentId`, `platform`
-- `contentRepresentation` (available text window; may be truncated)
-- `userDecision: {plus | minus}`
-- `modelVersion: ModelArtifactId`
-- `classificationResult` (what the model thought at rating time)
-- `context` (parent id, is-reply/quote, language hint)
-- `feedbackKind` (reserved, defaulted in V1): one of
-  **topicDislike | opinionDisagreement | manipulationDetected |
-  reduceExposurePreference** — **never collapsed into one label** (brief §10)
-- `supersedes: FeedbackEventId?` (update/revoke by appending, not mutating)
+## Persistence and egress policy
 
-**Guardrail:** negative feedback on a comment does **not** imply the **topic**
-should be filtered, and does **not** redefine political disagreement as
-manipulation. The detector's categories are fixed; feedback adjusts **policy** and
-may correct labels, nothing more. (docs/08 §8.7, docs/11)
-
-## 9.3 Category and FilterPolicy
-
-- `Category`: `id` (stable), `displayName` (user-editable), `kind`
-  (topic | rhetoric | manipulation | userDefined), `origin`
-  (suggested | userCreated), `revision`.
-- Users can **rename, merge, split, create, delete** categories and adjust the
-  policy attached to each. Category **identity is stable** across renames; merges
-  and splits are **versioned** operations (docs/11) so history and rollback hold.
-- `FilterPolicy` (per category): `dimThreshold` (score level or probability),
-  `revealDefault`, `enabled`. The policy engine reads these; it never edits the
-  detection taxonomy.
-
-The fixed **detection taxonomy** (6 categories, docs/08) and **user categories**
-are different things: detection is the model's output space; user categories are an
-organizational/preference layer on top. Topic discovery, manipulation
-classification, category management, preference learning, and policy are separate
-(brief §11, ADR-0005).
-
-## 9.4 Dataset and ModelArtifact (traceability)
-
-- `Dataset`: `id`, `revision` (a collection window), `feedbackEventRange`,
-  `counts`, `sourceManifestRef` (the public datasheet entry), `createdAt`.
-- `ModelArtifact`: `id`, `baseModel` (`basal-2.0-mini`), `adapterRef`
-  (HF/Release URL + hash), `taxonomyVersion`, `trainedFromDatasetRevision`,
-  `evalMetadata`, `origin` (selfHosted | premium), `signature`.
-- **Traceability requirement:** every `ModelArtifact` names the exact `Dataset`
-  revision it was trained from, and the dataset names its source manifest. This is
-  how "what was it fine-tuned on?" is answerable for any shipped model (docs/14).
-
-## 9.5 What syncs vs. what stays local vs. what is exported
-
-| Data | Local DB | CloudKit (user's iCloud) | Export bundle | Model binary |
+| Data | Device persistence | User iCloud | External trainer | Development evidence |
 |---|---|---|---|---|
-| FeedbackEvent | yes | yes | yes | no |
-| Category / FilterPolicy | yes | yes | reference | no |
-| Configuration | yes | yes | reference | no |
-| Revisions / history | yes | yes | reference | no |
-| Dataset metadata | yes | yes | yes | no |
-| ModelArtifact metadata | yes | yes | yes | no |
-| **Model artifact (weights)** | yes (model store) | **no** | no | **yes, manual import only** |
-| Raw page content not rated | **no (never stored)** | no | no | no |
+| Unmarked browsing text | No; bounded transient memory/IPC only | No | No | Synthetic fixtures only |
+| Marked bounded capture + event | Yes | Yes when enabled/account available | Explicit authorized snapshot only | Synthetic/redacted reproduction only |
+| Settings/criteria/revisions | Yes | User configuration sync | Only the required confirmed training revision | Synthetic only |
+| Endpoint secrets and trust keys | Platform secure storage | No content-record copying | Protocol-scoped authentication only | Never |
+| Model weights and fitted calibration | Local artifact store | Metadata only in CloudKit; explicit file transfer separate | Trainer owns authorized input/output | Approved public/synthetic artifacts only |
+| Logs, screenshots, crash dumps, traces | Bounded diagnostic policy | No automatic upload | No automatic upload | Private access, redaction and retention policy |
 
-Only **rated** content's text is retained (inside the feedback event), because it
-is needed for training and the user chose to rate it. Unrated browsing is never
-persisted or transmitted. (docs/13 privacy)
+Device-local IPC is transmission between processes; it is not off-device egress.
+No statement that unmarked content is never transmitted should conceal that IPC.
+The privacy gate observes network, filesystem and diagnostics, not only HTTP code.
 
-## 9.6 Normalization and dedup
+## Erasure, retention and undo
 
-- `ContentItem.dedupKey = hash(normalizedText + platform)`; identical content seen
-  twice (virtualization, cross-device) classifies once and is one logical feedback
-  subject.
-- **Two dedup layers:** CloudKit event idempotency (same event id merges) and, for
-  training, **semantic dedup on the backend** (`unpolar-training`) over the
-  aggregated export (brief §13; user requirement). The device does not run the
-  heavy dedup; the server does.
+Undo changes the effective preference; it is not erasure. Store sensitive captured
+text separately from the append-only metadata log so an authorized erasure can
+remove the payload and retain a minimal non-content tombstone. Propagate deletion
+through device/iCloud and known endpoint receipts, purge local caches/snapshots,
+and prevent stale replicas restoring erased content. Account and erasure epochs
+participate in projection. Keep retention policies explicit and user-visible.
+
+No design can recall an exported copy outside its controlled destination or claim
+that deleting examples removes their influence from an already trained model.
+Disclose those limits; allow model deletion/rollback and require retraining without
+erased data where that is the agreed remedy. Backup and offline-device erasure
+latency, endpoint deletion receipts and retention defaults remain acceptance gates,
+not verified product behavior.
+
+**Acceptance:** properties cover duplicate/reordered/undo-before-mark delivery,
+clock skew, account change, crash after commit, missing inference, lost endpoint
+acknowledgement and erasure replay. Privacy tests detect unintended persistence,
+logs and egress. No successful receipt is returned before durable commit.

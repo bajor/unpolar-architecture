@@ -1,221 +1,129 @@
-# 10. Critical Data Flows
+---
+type: Architecture View
+status: Proposed
+---
+# 10. Critical flows and failure behavior
 
-Each flow has a compact text form (renders on Entire) and a Mermaid sequence
-diagram (renders on GitHub / local). Future-only flows are marked.
+**[design choice]** Actors execute effects; domain functions only return immutable
+state transitions and effect descriptions. All flows use the typed outcomes in
+[section 7](07-module-catalog-contracts.md). There is no product implementation yet.
 
-## 10.1 Extract and classify a comment
+```text
+Legend: --> device-local flow; ==> authorized external transfer
 
-Text: (1) plugin detects a content block and extracts `ContentItem(raw)`;
-(2) Normalizer normalizes + windows text, computes `dedupKey`; (3) cache hit →
-reuse; (4) miss → Classification Service batches, Stage-0 gate skips neutral/seen;
-(5) Inference Engine runs basal-2.0-mini on candidates; (6) `ClassificationResult`
-cached and sent to Policy.
+[site observation] --> [bounded bridge] --> [local inference + pure policy]
+                                                   |
+                                      [generation-checked dim/reveal]
 
-```mermaid
-sequenceDiagram
-  participant PL as Plugin
-  participant EN as Normalizer
-  participant CS as Classification Svc
-  participant IE as Inference (basal-mini)
-  PL->>EN: ContentItem(raw)
-  EN->>CS: ContentItem(normalized, dedupKey)
-  alt cached
-    CS-->>PL: (reuse result)
-  else candidate after Stage-0 gate
-    CS->>IE: batch classify (visible-first)
-    IE-->>CS: ClassificationResult (scores + confidence)
-    CS-->>CS: cache by dedupKey
-  end
+[minus/undo] --> [atomic local capture + outbox] ==> [private CloudKit]
+                                                       |
+                                           [confirmed snapshot + consent]
+                                                       |
+                                                       v
+                                              [self-hosted training]
+                                                       |
+                                              calibrated artifact
+                                                       |
+                                    [validate --> stage --> user activation]
 ```
 
-## 10.2 Dim undesirable content
-
-Text: (1) Policy Engine receives `ClassificationResult` + `UserPreferences`;
-(2) if `evidenceSufficient` and confidence ok and a category exceeds its
-`dimThreshold` → `action = dim(level)`, else `none`; (3) instruction returned to
-Plugin Host; (4) plugin applies the dim style in place (greyed, reduced prominence,
-layout preserved, still focusable); (5) a reveal affordance is attached.
-
 ```mermaid
-sequenceDiagram
-  participant PE as Policy Engine
-  participant PS as Preference Store
-  participant PH as Plugin Host
-  participant PL as Plugin
-  PS-->>PE: UserPreferences (per-category thresholds)
-  PE->>PE: scores vs thresholds + confidence gate
-  PE-->>PH: PresentationInstruction(dim level | none)
-  PH-->>PL: apply (never remove)
-  PL-->>PL: dim in place + reveal control (a11y preserved)
+flowchart TB
+  O[Site observation] --> B[Bounded bridge]
+  B --> I[Local inference and pure policy]
+  I --> P[Generation checked presentation]
+  M[Minus or undo] --> C[Atomic capture and outbox]
+  C --> CK[Private CloudKit]
+  CK --> E[Snapshot and explicit export consent]
+  E --> T[Self-hosted training]
+  T --> V[Validate calibrated artifact]
+  V --> S[Stage]
+  S --> A[User activation]
 ```
 
-## 10.3 Capture user feedback
+## Extract, classify and present
 
-Text: (1) user taps `+`/`-` on a block; (2) plugin emits `FeedbackEvent` with
-content identity; (3) Feedback Store enriches it with provenance (model version,
-classification, context, `feedbackKind` default); (4) appended to Revision Store;
-(5) queued for sync. Updates/revocations append a superseding event (no mutation).
+1. The site adapter identifies the page/content revision and bounded representation.
+   Content script relays to background code, then the native extension. Validate
+   origin, schema, size, deadline and correlation at each boundary.
+2. Classification orchestration computes the full semantic cache identity. A hit
+   is valid only for the exact input, model/calibration/profile/context revisions.
+3. For a miss, run visible-first bounded inference. Cancellation or insufficient
+   evidence returns a typed unavailable/abstain result. A heuristic prefilter is
+   part of end-to-end evaluation, including its skipped false negatives.
+4. Pure policy combines current preferences, valid observations and separately
+   typed optional personal/category evidence. Missing evidence never implies safe
+   content or permission to dim.
+5. The presentation adapter checks page, content and policy/model/reveal generations
+   immediately before applying. Navigation, recycling, editing, reveal or disable
+   invalidates older commands. Content remains accessible and revealable.
 
-```mermaid
-sequenceDiagram
-  participant U as User
-  participant PL as Plugin
-  participant FS as Feedback Store
-  participant RS as Revision Store
-  participant SE as Sync Engine
-  U->>PL: tap + / -
-  PL->>FS: FeedbackEvent(contentId, decision)
-  FS->>FS: enrich (modelVersion, classification, context)
-  FS->>RS: append (immutable)
-  RS->>SE: queue for sync
-```
+**Acceptance:** tests reproduce late inference after navigation/reveal/model change
+and show no stale dimming. Timeouts, process termination and invalid inputs fail
+open with an observable degraded status, not a fabricated classification.
 
-## 10.4 Synchronize feedback across devices
+## Capture, synchronize and export
 
-Text: (1) Sync Engine writes new events to the **CloudKit private database**;
-(2) other devices subscribe and pull; (3) idempotent merge by event id;
-(4) conflicts resolved by append-only ordering + last-writer rules on policy
-records; (5) all devices converge. CloudKit is the **single aggregation point**;
-no per-device export.
+1. The user marks minus or undo. The adapter snapshots bounded content and sends
+   one stable operation ID. Capture never waits for inference or model loading.
+2. The persistence adapter validates then commits capture, causal event and outbox
+   transactionally. Only then return saved-locally. A lost response retries the
+   same ID; different bytes under an existing ID are rejected.
+3. Device-sync resumes during supported lifecycle opportunities. Cloud receipt
+   confirms both content and event. Account change suspends the old partition.
+4. Other devices fetch and merge deterministically. Reordering/duplicates/clock
+   skew cannot change the projection. Unresolved causal conflicts and undone marks
+   are excluded from effective training input.
+5. The user exports a cloud-confirmed snapshot with exact membership and sync
+   boundary. Unsynced offline devices are disclosed. Unavailable iCloud keeps work
+   pending; no silent cloud-first bypass is permitted.
+6. Before file/user-endpoint delivery, recheck consent, destination and generation.
+   At-least-once transfer deduplicates event IDs and validates compressed and
+   decompressed limits. A receipt means durable ingest, not completed training.
 
-```mermaid
-sequenceDiagram
-  participant D1 as Device A
-  participant CK as CloudKit (private DB)
-  participant D2 as Device B
-  D1->>CK: put FeedbackEvent (idempotent id)
-  CK-->>D2: change notification
-  D2->>CK: fetch deltas
-  D2->>D2: merge (append-only), resolve policy conflicts
-  Note over D1,D2: converge; CloudKit is the aggregated corpus
-```
+Manual export is the V1 baseline. The earlier proposal's automatic endpoint
+queue is deferred unless independently approved; its useful durability,
+cloud-confirmation and idempotency requirements remain. Nothing guarantees
+immediate delivery while every Apple process is suspended.
 
-## 10.5 Update categories and preferences
+**Acceptance:** crash after acknowledgement loses no committed mark; overlapping
+two-device exports do not duplicate supervision; withdrawing consent stops unsent
+transfer; cloud/account failure does not upload to a different account or endpoint.
 
-Text: (1) user renames/merges/splits/creates a category or changes a threshold;
-(2) Category Manager / Preference Store writes a **versioned** change (stable
-identity preserved); (3) appended to Revision Store; (4) synced; (5) Policy Engine
-picks up new thresholds on next evaluation. No detector retraining is triggered.
+## Train, validate, activate and roll back
 
-```mermaid
-sequenceDiagram
-  participant U as User
-  participant CM as Category/Pref Manager
-  participant RS as Revision Store
-  participant CK as CloudKit
-  participant PE as Policy Engine
-  U->>CM: rename / merge / split / set threshold
-  CM->>RS: append versioned change (stable id)
-  RS->>CK: sync
-  CM-->>PE: new preferences (next eval)
-```
+1. The local trainer verifies snapshot lineage and confirmed criteria. It deduplicates
+   before splitting, labels automatically and rejects unreliable/missing labels.
+2. Separate training, calibration and untouched final evaluation sets. Insufficient
+   retain examples or coverage means skip training, not invent labels or require
+   the user to annotate. Run independent ML assurance gates from section 8.
+3. Produce a bounded non-executable artifact, fitted calibration, compatibility
+   manifest, model card, signatures and all provenance digests as one tuple.
+4. Import treats the artifact as hostile until signer trust, size/format limits,
+   base/tokenizer/runtime/quantization, taxonomy, criteria and calibration pass.
+   A valid signature from an unknown key is not trusted provenance.
+5. Stage inactive. User activation atomically swaps a complete validated tuple
+   against the expected device-local generation. Newer inference work uses it;
+   older results are stale. Keep the previous valid tuple recoverable.
+6. Rollback is an explicit local transition that restores the earlier compatible
+   weights, calibration and profile together. Revalidate current compatibility;
+   an earlier validation is not perpetual authorization after a runtime change.
 
-## 10.6 Export data for self-hosted training
+**Acceptance:** interruption at every stage leaves a usable previous tuple or an
+explicit unavailable state; bad calibration/base/criteria cannot activate; rollback
+invalidates caches. Another device's sync event never forces local activation.
 
-Text: (1) user presses **Export**; (2) app reads the **iCloud-aggregated** feedback
-+ metadata (all devices), not just local; (3) assembles a signed, versioned
-`Dataset` bundle (a new revision / collection window); (4) sends it to the user's
-configured `TrainingExportSink` (HTTPS endpoint / iCloud Drive / file); (5) the
-training server **deduplicates** on arrival. Explicit and manual.
+## Settings, erasure and additional sites
 
-```mermaid
-sequenceDiagram
-  participant U as User
-  participant APP as App (Export)
-  participant CK as CloudKit (aggregated)
-  participant SINK as TrainingExportSink (user endpoint)
-  participant TR as Training server
-  U->>APP: press Export
-  APP->>CK: read aggregated feedback + metadata
-  APP->>APP: assemble signed Dataset bundle (new revision)
-  APP->>SINK: send bundle (user-controlled destination)
-  SINK->>TR: receive
-  TR->>TR: semantic dedup
-```
+1. A user criteria change creates a new confirmed revision, invalidates incompatible
+   personal predictions and requires new labeling/evaluation for a new adaptation.
+   Renaming an organizational category is not permission to invent membership.
+2. Undo changes preference projection. Erasure separately removes captured payloads
+   and propagates tombstones through known stores/receipts. Report uncontrolled
+   exported-copy and trained-model limitations from section 9.
+3. A new site adds its private adapter/fixtures inside content-filtering, a reviewed
+   capability entry and map scenarios. Generated composition registration updates
+   in the same PR. No runtime plugin download or new repository is necessary.
 
-## 10.7 Install a manually trained model
-
-Text: (1) server runs teacher labeling + `basal-finetune` → LoRA adapter +
-model card; (2) user imports via `ModelArtifactSource` (file / AirDrop / iCloud
-Drive / private HF URL); (3) app **validates**: signature + integrity + base-model
-and **taxonomy-version** compatibility; (4) if valid, stage as inactive; (5) user
-activates; previous adapter retained for rollback.
-
-```mermaid
-sequenceDiagram
-  participant TR as Training server
-  participant SRC as ModelArtifactSource
-  participant APP as App (Import/Activate)
-  TR->>SRC: publish LoRA adapter + card
-  APP->>SRC: fetch artifact
-  APP->>APP: validate (sig, hash, base + taxonomy version)
-  alt compatible
-    APP->>APP: stage inactive -> user activates
-    APP->>APP: keep previous adapter for rollback
-  else incompatible
-    APP-->>APP: reject, keep current model
-  end
-```
-
-## 10.8 Revert a model or settings revision
-
-Text: (1) user opens history (models or settings); (2) selects an earlier
-revision; (3) Revision Store creates a **new** revision that restores the prior
-state (no destructive rewrite); (4) for a model, re-activate the earlier validated
-adapter; (5) change syncs. Rollback is always forward-appending.
-
-```mermaid
-sequenceDiagram
-  participant U as User
-  participant RS as Revision Store
-  participant IE as Inference Engine
-  U->>RS: pick earlier revision (model or settings)
-  RS->>RS: append restore-revision (immutable history)
-  alt model revert
-    RS->>IE: re-activate earlier adapter (already validated)
-  end
-  RS-->>U: reverted (and synced)
-```
-
-## 10.9 Add a new website plugin
-
-Text: (1) create a new **module** in `unpolar-plugins` implementing the
-`SitePlugin` contract; (2) add captured DOM fixtures + resilience tests;
-(3) register the module with the SDK registry; (4) the app picks it up at build
-(no core change); (5) ship in an app update (no remote code). (docs/06)
-
-```mermaid
-sequenceDiagram
-  participant Dev as Dev/Agent
-  participant PLG as unpolar-plugins
-  participant APP as unpolar app
-  Dev->>PLG: new module implements SitePlugin vN
-  Dev->>PLG: add DOM fixtures + tests
-  PLG->>PLG: register in SDK registry
-  APP->>PLG: embed at build (no core change)
-  Note over APP: ships in app update (App Store), no side-loaded code
-```
-
-## 10.10 (FUTURE, out of scope) Managed Premium training
-
-Marked out of scope for V1 implementation. Shown for architectural context only.
-
-Text: (future) (1) user **opts in** explicitly; (2) auto-trigger (enough data +
-worthwhile) or manual (≤ N/month) sends selected data to our **managed**
-`TrainingExportSink`; (3) we train and produce an artifact the user **owns**;
-(4) user downloads via `ModelArtifactSource`; (5) inference stays local; (6) user
-can stop sharing, revert, and request deletion; a new data-window opens after
-training.
-
-```mermaid
-sequenceDiagram
-  participant U as User
-  participant APP as App
-  participant PC as Managed service (FUTURE)
-  Note over U,PC: FUTURE / out of scope - opt-in only
-  U->>APP: explicit opt-in
-  APP->>PC: send selected data (auto when worthwhile, or <= N/month)
-  PC->>PC: train on our compute
-  PC-->>APP: artifact (user-owned) via ModelArtifactSource
-  APP->>APP: local inference unchanged; can revert / delete / stop
-```
+Premium does not participate in these V1 flows. Its future consent, retention and
+provider contracts must pass the same external-transfer and artifact gates.

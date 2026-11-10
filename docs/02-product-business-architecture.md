@@ -1,4 +1,82 @@
+---
+type: Requirements
+---
 # 2. Product and Business Architecture
+
+**[design choice]** These are product requirements, not claims of implemented
+capability. The existing product-intent clarification is preserved below.
+
+## 2.0 Product intent and user control
+
+**[design choice, user requirement] We create our own censor, for ourselves;
+the application's authors do not impose theirs.** Each person decides what they
+consider polarizing or unwanted and what to limit in their own browsing. Their
+choices affect their own view, not other people's access to the same content.
+Reducing polarization is a personal goal, not a universal editorial rule.
+
+The user can change or disable filtering and reveal dimmed content. Supplied
+categories and thresholds are starting points, not mandatory judgments. The
+fixed rhetoric schema provides compatibility; it does not define what everybody
+must find objectionable. Personal preference predictions are not objective
+rhetoric annotations or factual verification.
+
+### Two independent model choices
+
+1. **Starting model:** stock basal without additional unpolar fine-tuning, or a
+   basal variant trained on openly licensed datasets with a public datasheet and
+   model card. Stock basal is already pretrained; neither choice is neutral or
+   free of prior assumptions. Both are first-class choices, not fallback modes.
+2. **Personal training:** keep that starting model unchanged, or opt into further
+   fine-tuning against the user's own criteria and collected examples. Self-hosted
+   training is available in V1; Premium is a future managed provider. Neither
+   personal training nor a subscription is required to use a starting model.
+
+### Criteria and the single feedback action
+
+The Apple app asks the user to define and confirm their filtering criteria before
+personal labeling/training. Criteria describe what to reduce, relevant exceptions,
+and optionally examples; supplied templates are editable suggestions. Save each
+confirmed criteria revision. Changing it requires relabeling affected examples
+and a newly evaluated personal model, not mixing incompatible labels.
+
+The only content-feedback button is **minus (−), meaning "less of this"**.
+There is no plus button. The user can undo a mark. **The user is never required
+to label examples, choose a taxonomy class, or correct machine labels.** A minus
+selects unwanted content for collection; it is not a trusted training label for
+any specific criterion. Unmarked content is not an implicit positive example.
+
+The system labels collected data against the confirmed criteria, excludes absent
+or unreliable labels, and fine-tunes only on eligible examples. The authoritative
+pipeline and quality gates are in [section 8.8](08-ml-architecture.md#88-personal-labeling-and-training).
+The same pipeline applies to self-hosted and future Premium training.
+
+### Apple app acceptance criteria
+
+- Show starting-model provenance, active criteria revision and personal adaptation.
+- Allow either starting model without personal training or a Premium account.
+- Allow editing criteria, disabling personal adaptation, returning to the selected
+  starting model, and switching models without applying an incompatible adapter.
+- Require explicit consent before external training uploads; iCloud sync alone
+  never authorizes them. A personal model is never imposed on another user.
+- Expose one minus control and undo; no manual annotation step in the user flow.
+- Explain skipped/insufficient training data without asking the user to label it.
+
+### Stable requirement references
+
+These IDs identify the requirements above for contract/test/evidence traceability.
+They do not claim implemented behavior or independently promoted CI policy.
+
+| ID | Required behavior |
+|---|---|
+| REQ-AGENCY | The user controls and can disable their own filter; authors do not impose a universal censor. |
+| REQ-MODEL-CHOICE | Stock and approved dataset-tuned starting models are complete choices without personal training. |
+| REQ-PERSONAL-OPTIN | Personal adaptation is optional, criteria-bound and reversible. |
+| REQ-MINUS-UNDO | Minus/undo only; minus is a collection preference, never a supplied rhetoric label. |
+| REQ-REVEAL-PRECEDENCE | Content stays revealable; stale results cannot override later reveal/disable decisions. |
+| REQ-SYSTEM-LABELING | The system labels against confirmed criteria; unreliable/insufficient data cannot train; no mandatory user annotation. |
+| REQ-LOCAL-INFERENCE | Runtime inference stays on the user's supported device and fails open when unavailable. |
+| REQ-TRANSFER-CONSENT | iCloud sync is not consent to external training; each external destination requires explicit authorization. |
+| REQ-V1-NO-PREMIUM | V1 inference and self-hosted training do not require premium/cloud accounts or services. |
 
 ## 2.1 The two operating modes
 
@@ -7,12 +85,12 @@ inference, training, synchronization, shared contracts, and the future managed
 training backend. There are two operating modes. The application must remain
 fully usable without our commercial infrastructure.
 
-### Mode A — Community / Self-Hosted (V1, the only built mode)
+### Mode A: Community / Self-Hosted (intended V1)
 
 The user installs the app and extension, collects their own feedback, syncs with
-their **own** Apple account, and trains or fine-tunes models on **hardware they
-control**. They transfer trained artifacts to their own devices and run **fully
-local** inference. They manage categories and policies and can revert settings and
+their **own** Apple account, and optionally trains or fine-tunes models on
+**hardware they control**, following section 2.0. They transfer trained artifacts
+to their own devices and run **fully local** inference. They manage categories and policies and can revert settings and
 model versions.
 
 Training runs on a private machine or self-hosted server (Linux, CUDA, or any
@@ -21,7 +99,7 @@ We impose **no** Apple-specific training technology on the server. Model
 publication and installation may be **manual**. V1 requires **no** account with
 us, **no** commercial backend, and **no** subscription.
 
-### Mode B — Managed Premium (future placeholder only)
+### Mode B: Managed Premium (future only)
 
 Later, a user may **opt in** to buy managed training: they explicitly send
 selected training data to our cloud, we train or fine-tune a personalized model on
@@ -47,10 +125,10 @@ one logical training workflow with pluggable **execution providers**:
 Two small, stable contracts carry this, and no more (we do **not** build a generic
 provider framework in V1):
 
-- `TrainingExportSink` — where the app sends the aggregated training dataset. V1
+- `TrainingExportSink`: where the app sends the aggregated training dataset. V1
   implementations: a user-defined HTTPS endpoint, iCloud Drive, or a file. Future:
   our managed ingest endpoint (opt-in).
-- `ModelArtifactSource` — where the app imports a finished model artifact. V1
+- `ModelArtifactSource`: where the app imports a finished model artifact. V1
   implementations: file import / AirDrop / iCloud Drive, a user-defined HTTPS URL,
   or an optional private Hugging Face repo. Future: our managed artifact endpoint.
 

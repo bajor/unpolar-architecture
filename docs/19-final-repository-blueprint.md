@@ -1,83 +1,64 @@
-# 19. Final Repository Blueprint
+---
+type: Architecture View
+status: Proposed
+---
+# 19. Verification-first blueprint
 
-A concise, decision-complete summary of the selected repositories and modules. This
-is a repository-organization blueprint, not a schedule.
+**[design choice]** Product intent in section 2 remains authoritative: users choose
+their own filter, starting model and optional personalization; minus/undo collect
+examples; system labeling and quality gates precede training; inference stays
+local and premium cloud services are excluded from V1.
 
-## 19.1 Repository blueprint table
+| Repository | Responsibility | Reuse and enforcement |
+|---|---|---|
+| unpolar-architecture, existing Entire project | Requirements, decisions, architecture and exact bootstrap/acceptance specifications | Indexed docs; no product code; recorded provenance distinguished from proof |
+| unpolar, future | All product features, contracts, Apple/browser targets, local training and app-specific verification | One owning directory per feature, pure immutable core, isolated effects and independently released packages |
+| tools-configs, existing GitHub repo | Generic engineering skills | Pinned local payloads with attribution/integrity and demonstrated harness discovery; no app scenarios |
+| buildkite-pipelines, existing GitHub repo | Reusable pipelines/checks, module/policy and evidence contracts | Per-repo pinned references/configuration; protected verifier/policy and complete job/evidence admission |
 
-| Repo | V1? | Scope | Public contracts | Main deps | AGENTS.md | Entire | Independent dev? |
-|---|---|---|---|---|---|---|---|
-| **unpolar** | V1 | Apple app + Safari extension host; inference, policy, sync, export/import | consumes all contracts (owns none public) | contracts, plugins, Apple SDKs, basal runtime | agents/unpolar.AGENTS.md | on, private ckpt, manual push | yes, once contracts + plugins are pinned |
-| **unpolar-contracts** | V1 | shared schemas + canonical taxonomy; owns compatibility | `SitePlugin`, `ContentItem`, `Taxonomy`, `ClassificationResult`, `UserPreferences`, `PresentationInstruction`, `FeedbackEvent`, `Category`, `Dataset`/`ModelArtifactMetadata`, `TrainingExportSink`, `ModelArtifactSource` | none internal | agents/unpolar-contracts.AGENTS.md | on, private ckpt, manual push | yes (hub) |
-| **unpolar-plugins** | V1 | extensible SDK + `youtube`/`reddit`/`x` modules | internal SDK API (impl of `SitePlugin`) | contracts | agents/unpolar-plugins.AGENTS.md | on, private ckpt, manual push | yes, per module |
-| **unpolar-training** | V1 | teacher labeling + `basal-finetune` + datasheet + cards | export-bundle reader, artifact writer (conform to contracts) | contracts, basal, Python ML | agents/unpolar-training.AGENTS.md | on, private ckpt, manual push, ML review | yes |
-| **unpolar-architecture** | V1 | this blueprint (docs + AGENTS templates) | none (docs) | none | agents/unpolar-architecture.AGENTS.md | on, private ckpt, manual push | yes |
-| **unpolar-cloud** | future | managed Premium training backend (placeholder) | will implement `TrainingExportSink` ingest + `ModelArtifactSource` delivery | contracts | (added when built) | inherits policy | yes, later |
-
-## 19.2 Module summary per repo
-
-- **unpolar:** Plugin Host · Extraction Normalizer · Classification Service ·
-  Inference Engine (basal-2.0-mini MLX/GGUF) · Policy Engine · Preference Store ·
-  Feedback Store · Revision Store · Sync Engine · Category/Cluster Manager ·
-  Export/Import · SwiftUI UI.
-- **unpolar-contracts:** schema modules + taxonomy + compatibility rules +
-  compatibility matrix/tests.
-- **unpolar-plugins:** SDK (extractor, DOM observer, presentation applier,
-  feedback UI, registry) · youtube · reddit · x.
-- **unpolar-training:** ingest · dedup · label (basal-2.0-max teacher) ·
-  finetune (`basal-finetune` LoRA) · eval · cards · datasets (manifest/datasheet).
-- **unpolar-architecture:** docs/ · agents/.
-
-## 19.3 The whole system on one page
+No separate contracts/plugins/collection/training repository is created. The
+[product tree](05-repository-architecture.md) colocates each feature across its
+languages and platforms; composition manifests and proven shared primitives are
+the narrow exceptions. Swift, TypeScript and Python packages can release/build
+independently. Signed Apple outputs exclude trainer dependencies and datasets.
 
 ```text
-Legend: [repo]  ( ) module  ==> runtime  --> build/offline
+Legend: --> dependency/reference; execution is governed by protected CI
 
-  [unpolar-contracts]  (schemas)(Taxonomy)(compat rules)
-        ^ depend              ^ depend             ^ depend
-        |                     |                    |
-  [unpolar] <-- build [unpolar-plugins]   [unpolar-training]
-    (Plugin Host)              (SDK)(youtube)(reddit)(x)   (ingest)(dedup)
-    (Normalizer)                                           (label: basal-max teacher)
-    (Classification)==>(Inference: basal-mini)             (finetune: LoRA)
-    (Policy pure fn)                                        (eval)(cards)(datasets)
-    (Stores)==>(Sync)==> iCloud/CloudKit                         |
-    (Export)-- TrainingExportSink --> user endpoint ==> [training] --> LoRA adapter
-    (Import)<-- ModelArtifactSource <-- file/iCloud/HF <----------------+
-
-  [unpolar-architecture] --> documents all of the above
-  [unpolar-cloud] (future) --> contracts only; opt-in Premium provider
+[architecture requirements/contracts] --> [unpolar feature roots]
+[tools-configs generic skills] -------> [pinned local skill payloads]
+[buildkite-pipelines modules] --------> [pinned repo pipeline reference]
+                                            |
+                                 [trusted verification + evidence]
+                                            |
+                              [independent review and merge authority]
 ```
 
 ```mermaid
 flowchart TB
-  C[unpolar-contracts\nschemas + taxonomy]
-  A[unpolar\napp: inference, policy, sync, export/import]
-  P[unpolar-plugins\nSDK + yt/reddit/x]
-  T[unpolar-training\nteacher + finetune + datasheet]
-  D[unpolar-architecture]
-  CL[unpolar-cloud future]
-  A --> C
-  P --> C
-  T --> C
-  A -->|build| P
-  A -->|TrainingExportSink| T
-  T -->|ModelArtifactSource| A
-  A ==> IC[(iCloud)]
-  D -.-> A & P & T & C
-  CL -.-> C
+  A[Architecture requirements] --> P[Product feature roots]
+  S[Generic skills] --> L[Pinned local skills]
+  C[Shared CI modules] --> R[Repository reference]
+  P --> V[Trusted verification and evidence]
+  L --> V
+  R --> V
+  V --> H[Independent review and human decision]
 ```
 
-## 19.4 Build order implied by dependencies (not a schedule)
+[Section 20](20-enforcement-matrix.md) maps every mandatory rule to a mechanism,
+command, CI gate, evidence and denial. [Section 27](27-functional-core-verification.md)
+requires pure immutable domain functions, properties and meaningful mutations.
+[Section 24](24-buildkite-automation.md) specifies reusable modules, event/scheduled
+maintenance, native workers, evidence authenticity and hostile-green denial.
+[Section 25](25-infrastructure-roadmap.md) owns PR order and permanent bootstrap.
 
-The acyclic graph implies only a dependency order, which repos may be built in
-parallel by different agents once contracts exist:
-1. `unpolar-contracts` (taxonomy + schemas) — unblocks everyone.
-2. In parallel: `unpolar-plugins`, the `unpolar` app shell, and
-   `unpolar-training`.
-3. Integrate in `unpolar`; ship the initial fine-tuned model from
-   `unpolar-training`.
-4. `unpolar-cloud` only when Premium work begins.
+**Actual status:** the complete architecture is a reference draft, its first
+foundation unit is separately published, and nine infrastructure draft PRs are open. No product repository, protected verifier service, native build/profile,
+formal proof, model evaluation or operational CI admission has been demonstrated.
+Final independent review and operational qualification remain outstanding; no PR was merged.
+[The audit](26-audit-and-evidence.md) lists executed checks and limitations.
 
-This is a dependency statement, not an implementation plan: the brief explicitly
-excludes schedules and backlogs.
+**Acceptance:** future repositories receive all applicable safeguards automatically;
+features have one owner and substitutable contracts; CI rejects both real seeded
+defects and attempts to weaken verification; reviewers can reproduce exact-source
+evidence. Planned architecture and proven implementation are never conflated.

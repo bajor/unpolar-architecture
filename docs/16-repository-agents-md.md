@@ -1,36 +1,57 @@
-# 16. Repository AGENTS.md Files
+---
+type: Architecture View
+status: Proposed
+---
+# 16. Repository instructions and harness discovery
 
-A shared `AGENTS.md` **convention** is used across all repos and all agents (Codex,
-Claude Code, OpenCode, Pi): every repo has one root `AGENTS.md` that (a) states the
-repo's scope, (b) lists what agents may and must not modify, and (c) defers to the
-shared rules in [docs/15](15-agent-development-architecture.md). The multi-agent
-tools all read a root `AGENTS.md`, so one file serves them without conflicting
-instructions.
+**[design choice]** Keep mandatory engineering/tooling rules in repository
+AGENTS.md, detailed workflows in skills, and application scenarios in the local
+verification skill/feature descriptors. Do not repeat full skill contents in agent
+instruction files. Shared policy references must be reachable and versioned.
 
-Ready-to-copy files live in [`agents/`](../agents/). Copy each into the root of its
-repository as `AGENTS.md`.
+| Harness | Instructions/discovery contract | Verification requirement |
+|---|---|---|
+| Codex | Repository AGENTS.md and canonical .agents/skills | Confirm effective local skill path/hash at root and nested directories |
+| Claude Code | Native AGENTS.md loading when supported/effective; @AGENTS.md import fallback only where needed; generated per-skill .claude/skills links | Confirm effective instruction selection and skill links; avoid redundant instruction files |
+| Pi | Repository AGENTS.md and supported .agents/skills; version-pinned built-in MCP/config | Detect a global/extension override; confirm effective skill/server origin |
+| OpenCode | Repository AGENTS.md and supported .agents/skills; pin configuration schema for installed version | Confirm v2 MCP schema where applicable and local discovery |
 
-| Repo | Ready-to-copy file |
+**[verified, primary documentation/source]** See
+[Codex skills](https://learn.chatgpt.com/docs/build-skills),
+[Claude memory/imports](https://code.claude.com/docs/en/memory),
+[Claude skills](https://code.claude.com/docs/en/skills),
+[Pi skills](https://github.com/badlogic/pi-mono/blob/c9dd2c530160a2c698959771955a682b2b0c5161/packages/coding-agent/docs/skills.md)
+and [OpenCode skills](https://opencode.ai/docs/skills/).
+Claude Code documents native AGENTS.md loading from v2.1.277, conditional on
+other ancestor/project CLAUDE files and effective instruction settings. Prefer that
+when the canary confirms it; use a minimal @AGENTS.md import only for sessions
+that need it. Do not change personal settings to force discovery. These sources
+establish conventions, not demonstrated discovery in uncreated repositories.
+
+## Active templates
+
+| Destination | Template and status |
 |---|---|
-| `unpolar` | [agents/unpolar.AGENTS.md](../agents/unpolar.AGENTS.md) |
-| `unpolar-contracts` | [agents/unpolar-contracts.AGENTS.md](../agents/unpolar-contracts.AGENTS.md) |
-| `unpolar-plugins` | [agents/unpolar-plugins.AGENTS.md](../agents/unpolar-plugins.AGENTS.md) |
-| `unpolar-training` | [agents/unpolar-training.AGENTS.md](../agents/unpolar-training.AGENTS.md) |
-| `unpolar-architecture` | [agents/unpolar-architecture.AGENTS.md](../agents/unpolar-architecture.AGENTS.md) |
+| Existing architecture repository | [Architecture policy](../agents/unpolar-architecture.AGENTS.md); root entry updated here |
+| Future product repository | [Product policy](../agents/unpolar.AGENTS.md); installed by bootstrap, not yet propagated |
+| Feature-local contract review | [Contract scope](../agents/unpolar-contracts.AGENTS.md); retained filename, no separate repository |
+| Feature-local site adapter work | [Browser scope](../agents/unpolar-plugins.AGENTS.md); retained filename, no separate repository |
+| Feature-local trainer work | [Training scope](../agents/unpolar-training.AGENTS.md); retained filename, no separate repository |
 
-Each file defines, as the brief requires: repository purpose; what the agent may
-modify; what it must not modify; dependencies and stable contracts; architectural
-invariants; testing responsibilities; documentation responsibilities; the
-cross-repository change protocol; Entire workflow expectations; and a definition of
-done. None of them contain implementation tasks — they enable independent
-implementation by any agent.
+The latter scope documents guide work within unpolar and must not be copied to
+roots of repositories that this design no longer creates. Bootstrap generates only
+applicable entry points and imports; no human must remember to copy Apple skills.
+Generic tools-configs and Buildkite repository policies stay scoped to those
+repositories. This task does not replace their global instructions or unrelated
+application policies.
 
-## Keeping instructions consistent across agents
+Apple product policy must specify official interactive MCP and unattended CLI,
+approved shared-skill discovery, local verification/map locations, executed
+verification/evidence before completion, no weakened checks, zero comments,
+strict colocation and the functional core. Static policy lint checks these
+requirements; actual discovery/tool-use canaries and native CI supply the evidence.
 
-- **One root `AGENTS.md` per repo** is the canonical entry point. If a specific
-  agent needs its own entry file, use a symlink or a one-line pointer to
-  `AGENTS.md` rather than a divergent copy (brief §10: avoid divergent copies).
-- The shared rules (docs/15) are referenced, not duplicated, so a rule changes in
-  one place.
-- Repo-specific scope lives only in that repo's `AGENTS.md`; cross-repo rules live
-  only in docs/15. No overlap, no contradiction.
+**Acceptance:** all four approved harness versions discover the intended local
+payload and canonical policy without divergent copies; new native targets trigger
+Apple profile installation and CI; absent imported policy, broken links, shadowed
+skills or wrong effective MCP provider block bootstrap. See sections 21 and 25.

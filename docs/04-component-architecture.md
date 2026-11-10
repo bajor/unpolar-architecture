@@ -1,113 +1,94 @@
-# 4. Component Architecture
+---
+type: Architecture View
+status: Proposed
+---
+# 4. Feature ownership and component architecture
 
-The system is a **modular monolith with plugin boundaries**. Modules are
-independent in *source and ownership*; they ship inside one signed app. The four
-properties the brief distinguishes are kept distinct:
+**[design choice]** All feature-specific implementation lives under exactly one
+`features/<id>/` root in the product repository. Technical layers exist within
+that feature. Pure domain functions receive immutable values and return immutable
+results. [Functional-core rules](27-functional-core-verification.md) apply to
+all first-party product languages.
 
-- **Module independence** — yes, strong (clear contracts, one owner each).
-- **Repository independence** — partial (5 repos; plugins share one repo).
-- **Deployment independence** — no (one App Store binary).
-- **Runtime isolation** — partial (a plugin module can be disabled at runtime).
+## Ownership and volatility
 
-Legend: `[ ]` module, `==>` depends on / calls, `-- contract -->` crosses a
-versioned contract from `unpolar-contracts`.
+| Feature | Responsibility and state authority | Private adapters and UI |
+|---|---|---|
+| `content-filtering` | Extraction identity, inference requests, pure presentation policy, ephemeral bounded classification cache and per-page generations | Site DOM adapters, Safari message adapters, dim/reveal UI, inference runtime port |
+| `feedback-collection` | Bounded captures, mark/undo causal events, transactional local capture/outbox | Minus/undo UI, process-safe App Group persistence, capture validation |
+| `filter-settings` | User criteria, thresholds, enable/reveal rules and immutable revision transitions | Settings UI, preference persistence port |
+| `model-management` | Artifact validation, selected starting model, staged activation and device-local rollback generation | Model selector, archive reader, runtime loader, artifact source |
+| `device-sync` | Account-partitioned synchronization, cloud receipts, export snapshots and consent-bound delivery | CloudKit, file/HTTPS sink, sync/export UI, credential access |
+| `local-training` | Deduplication, automatic labeling, split membership, training, calibration and evaluation records | Local CLI, basal runtime, file ingest and artifact production |
+
+The authority column identifies the single owner of each persistent entity or
+runtime state machine. It does not permit mutable domain objects. State is data;
+transitions are pure. The narrow effect shell serializes accepted transitions,
+persists them and executes declared effects. The app and extension must coordinate
+one transactional store, not keep unsynchronized mutable singleton copies.
+
+Genuinely reusable mechanisms such as bounded decoding, content digests and wire
+protocol primitives may live in `shared/<module>`. Each needs an explicit owner,
+consumer list and permitted dependency edges. A file is not shared merely because
+an agent wants to place feature logic outside its root.
+
+## Dependency direction
 
 ```text
- +--------------------- unpolar app (host) -------------------------------+
- |                                                                        |
- |   [Plugin Host]  --contract-->  [Extraction Normalizer]                |
- |       ^                                 |                               |
- |       | presentation cmd                v                              |
- |       |                         [Classification Service]               |
- |       |                           |         (batch, cache, cancel)     |
- |       |                           v                                    |
- |       |                   [Inference Engine]  ==> basal-2.0-mini       |
- |       |                           |             (MLX / GGUF)           |
- |       |                           v                                    |
- |       +------------------ [Policy Engine] <== [Preference Store]       |
- |                                   |                                    |
- |                                   v                                    |
- |   [Feedback Store] ==> [Revision Store] ==> [Sync Engine] ==> iCloud   |
- |                                   ^                                    |
- |   [Category/Cluster Mgr] =========+                                    |
- |                                                                        |
- |   [Export/Import] -- TrainingExportSink / ModelArtifactSource -->      |
- +------------------------------------------------------------------------+
-         ^                                               |
-         | SitePlugin contract                           | model artifact
- +-------+--------------------+                 +---------v--------------+
- | unpolar-plugins            |                 | unpolar-training       |
- |  [SDK] [youtube][reddit][x]|                 |  teacher + finetune    |
- +----------------------------+                 +------------------------+
+Legend: --> dependency; [ ] compiler-enforced module
+
+[platform composition] --> [feature public construction/contracts]
+                                 |
+[feature adapters/UI] --> [application orchestration]
+                                 |
+                                 v
+                         [pure domain transitions]
+                                 |
+                                 v
+                      [immutable shared primitives]
+
+No feature --> another feature implementation
+No domain --> storage/network/UI/clock/RNG/runtime loader
 ```
 
 ```mermaid
 flowchart TB
-  subgraph Plugins[unpolar-plugins repo]
-    SDK[Plugin SDK]
-    YT[youtube module]
-    RD[reddit module]
-    X[x module]
-  end
-  subgraph App[unpolar app]
-    PH[Plugin Host]
-    EN[Extraction Normalizer]
-    CS[Classification Service\nbatch / cache / cancel]
-    IE[Inference Engine\nbasal-2.0-mini MLX/GGUF]
-    PE[Policy Engine]
-    PS[Preference Store]
-    FS[Feedback Store]
-    CC[Category / Cluster Manager]
-    RS[Revision Store]
-    SE[Sync Engine]
-    EI[Export / Import]
-  end
-  YT & RD & X -->|SitePlugin contract| PH
-  PH --> EN --> CS --> IE
-  CS --> PE
-  PS --> PE
-  PE -->|presentation command| PH
-  FS --> RS
-  CC --> RS
-  RS --> SE --> IC[(iCloud)]
-  EI -->|TrainingExportSink| TR[unpolar-training]
-  TR -->|ModelArtifactSource| EI --> IE
+  R[Platform composition] --> P[Feature public surfaces]
+  UI[Feature UI and adapters] --> A[Application orchestration]
+  P --> A
+  A --> D[Pure domain transitions]
+  D --> S[Immutable shared primitives]
 ```
 
-## Module responsibilities and ownership
+A consuming feature defines the port it needs. Composition supplies a conforming
+provider. Cross-feature value schemas used in multiple runtimes have one explicit
+owner and generated contract-only packages. A public barrel that re-exports
+private implementation is not a contract boundary.
 
-| Module | Repo | Owns | Must not |
-|---|---|---|---|
-| **Plugin Host** | unpolar | plugin lifecycle, routing content/commands over the `SitePlugin` contract | contain site-specific DOM code |
-| **Extraction Normalizer** | unpolar | turn raw plugin output into normalized `ContentItem`s (language hint, dedup key, text windowing) | scrape the DOM itself |
-| **Classification Service** | unpolar | batching, visible-first priority, content-hash cache, cancellation, confidence gating | know model internals |
-| **Inference Engine** | unpolar | load/run basal via MLX/GGUF, map taxonomy question → `ClassificationResult`, fail-open | contain policy or DOM logic |
-| **Policy Engine** | unpolar | combine scores + preferences → `PresentationInstruction` | touch the DOM or call the model |
-| **Preference Store** | unpolar | per-category thresholds, reveal rules, mode | store raw browsing content |
-| **Feedback Store** | unpolar | append feedback events with full provenance | collapse feedback kinds into one label |
-| **Category/Cluster Manager** | unpolar | category identity, rename/merge/split, cluster suggestions | redefine the fixed detection taxonomy |
-| **Revision Store** | unpolar | append-only history, snapshots, revert | implement Git |
-| **Sync Engine** | unpolar | CloudKit mapping, idempotency, conflict resolution | sync model binaries |
-| **Export/Import** | unpolar | assemble export bundle, validate + activate artifacts | train models |
-| **Plugin SDK + site modules** | unpolar-plugins | DOM extraction, dynamic content tracking, presentation application, feedback controls | run inference, store preferences, sync |
-| **Teacher + Finetune** | unpolar-training | auto-label, dedup, `basal-finetune`, eval, model cards | define contracts or inference behavior |
+## Mechanical colocation enforcement
 
-## Dependency rules
+1. The approved feature registry maps each ID to exactly one canonical realpath.
+   It inventories source, tests, resources, fixtures, migrations and build inputs.
+   Symlink escapes, case-folding aliases and duplicate roots fail.
+2. Swift target source membership and access control isolate feature modules.
+   `@testable` access is limited to that feature's tests. Tests cannot reach sibling
+   internals. Domain modules do not link effectful platform frameworks.
+3. TypeScript project references and package export maps expose only contracts.
+   Compiler-resolved AST analysis includes aliases, re-exports, type-only edges,
+   static and dynamic imports. Computed module loading is forbidden in the core.
+4. Python package analysis resolves imports and re-exports; frozen types alone
+   do not prove purity. Restrict reflection, `exec`, `eval`, monkeypatching and
+   computed imports in verified core modules. Unknown resolution blocks the gate.
+5. Analyze resolved build graphs, generated bindings and packaged outputs as well
+   as source imports. Reject cycles and source falsely labeled vendor/generated.
+6. Generate platform registration from the registry. Compare expected features,
+   registered targets and actual packaged capabilities, including deleted files.
 
-- Every cross-module call that leaves a repo goes through a **versioned contract**
-  owned by `unpolar-contracts`. No repo imports another repo's internals.
-- The **Policy Engine never calls the model and never touches the DOM.** It is a
-  pure function of `ClassificationResult` + `UserPreferences` → instruction. This
-  is what lets the ML model and the plugins change independently (ADR-0005).
-- **No circular dependencies.** Contracts depend on nothing in the project.
-  Everything depends on contracts. Plugins and app depend on contracts, not on
-  each other's code. Training depends on contracts (schemas) only.
+A parser that cannot resolve an edge reports an unsupported boundary, not success.
+Compiler and AST checks are defense in depth; they are not a general proof of
+referential transparency for unrestricted Swift, TypeScript or Python.
 
-## Why a modular monolith, not services
-
-A single developer plus agents cannot operate a distributed system cheaply, and
-inference must be local anyway. Modules are separated so any one (the model, a
-plugin, the training provider) can be **replaced or rewritten** without forcing
-changes elsewhere, but they are **not** deployed independently. This is the
-cheapest structure that still preserves the substitution points the product needs.
-(See ADR-0001.)
+**Acceptance:** moving a helper into an unowned shared directory, importing through
+an alias, adding a hidden target, registering a nonexistent feature, or leaking
+training dependencies into the signed app must fail the trusted structural gate.
+Concrete commands and evidence are in [section 20](20-enforcement-matrix.md).

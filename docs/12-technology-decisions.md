@@ -1,74 +1,39 @@
-# 12. Technology Decisions
+---
+type: Architecture View
+status: Proposed
+---
+# 12. Technology choices and verification prerequisites
 
-Concrete recommendations with trade-offs. Verification tags: **[verified]** (source
-linked), **[assumption]** (needs an experiment), **[design choice]**.
+**[design choice]** Prefer native compilers and platform tools, small stable
+contracts and existing shared infrastructure. All choices below are prospective
+unless linked to executed evidence in section 26.
 
-## 12.1 Platform and language
-
-| Area | Recommendation | Trade-off / note |
+| Concern | Selection | Trade-off and required proof |
 |---|---|---|
-| App | **Swift + SwiftUI**, one app targeting iOS/iPadOS/macOS | native, App-Store-required path; shared codebase [design choice] |
-| Extension | **Safari Web Extension** inside the app | only Apple-compliant option; no remote code (docs/06) [verified] |
-| Plugin modules | **TypeScript** content scripts in `unpolar-plugins` | web-standard; testable against DOM fixtures [design choice] |
-| Native bridge | **native messaging** between content script and app | metered hop; batch requests [verified pattern; cost assumption] |
-| Training repo | **Python** + basal (`basal[finetune]`) | matches basal's stack; server-side only [verified basal is Python] |
+| Apple application | Swift/SwiftUI with feature-local targets | Strong value types and compiler isolation; strict concurrency and physical lifecycle tests required |
+| Browser/site adapters | TypeScript with compiler project/export boundaries | Structural purity needs compiler-resolved AST rules, not readonly annotations alone |
+| Self-hosted training | Python with frozen domain values and isolated ML effects | Type/AST rules plus properties; training dependencies excluded from app builds |
+| Contracts | One versioned wire-schema source per boundary; generated Swift/TS/Python bindings | Generator choice not finalized; round-trip and mixed-version fixtures required before use |
+| Functional style | Pure immutable core; minimal explicit effect adapters | Restricted supported subset; no claim of universal static purity proof |
+| Model/runtime | Basal family candidate; evaluate native runtime options | Actual iOS extension/native runtime, calibration and resource budget remain blockers |
+| Persistence | Process-safe local store behind feature-owned ports | Storage choice requires crash/concurrency/erasure proof; no duplicated mutable app/extension singleton |
+| Sync | Account-partitioned CloudKit private state | Platform scheduling is not continuous execution; local pending and account transitions explicit |
+| Model transfer | Explicit file/source import and validated complete tuple | No automatic cross-device weight activation; retain compatible rollback tuple |
+| Apple interactive tools | Official `xcrun mcpbridge` | Discover actual installed tool schema and execute capability canaries |
+| Apple unattended tools | xcodebuild, simctl, devicectl, xcresulttool, xctrace, LLDB/xcdebug where supported | Pin Xcode/SDK/image, use available help, collect raw evidence |
+| Shared skills | Approved generic payloads from existing tools-configs | Pinned vendoring, provenance, integrity and four-harness discovery tests |
+| CI/CD | Existing bajor/buildkite-pipelines plugin/modules | Pin full commit; protected worker verifier and exact-revision evidence required |
+| Property testing | Language-native generators/state machines | Approved invariants, shrinking/replay, nonempty scenario inventory |
+| Mutation testing | StrykerJS/approved Python tool; scoped SwiftSyntax mutation design | Critical seeded survivors block; invalid/timeout mutants are not kills |
+| Formal verification | Bounded TLA+/SMT/state-machine tools chosen per invariant | Explicit mapping, assumptions, bounds and seeded counterexamples; no ornamental proofs |
 
-## 12.2 On-device inference host
+Do not add a redundant general Xcode wrapper, alternate MCP solely to preserve
+old skill syntax, speculative microservice, generic provider framework or remote
+plugin loader. A missing official capability requires a narrow documented
+capability/risk comparison before selecting a third-party alternative.
 
-- **Model:** `basal-2.0-mini` (1.5B), student; `basal-omni-pico` (0.8B) optional
-  smaller tier. [design choice from locked decisions]
-- **Runtime:** **MLX** on Apple Silicon (`--mode mlx`, `-MLX-8bit` port) or
-  **llama.cpp (GGUF)**; basal ships both. [verified: basal README model table]
-- **Core ML:** an **option**, not a given — basal does not ship a Core ML package,
-  so using Core ML would require conversion and its own validation. Do not assume
-  it. [verified basal ships MLX/GGUF, not Core ML]
-- **Capability gate:** V1 supports **capable devices only** — a declared minimum
-  (recent Apple Silicon generation + RAM headroom for a 1.5B model + its KV cache).
-  Below it: explicit unsupported state. Exact tier is **[assumption]** pending
-  on-device measurement (docs/18).
-
-## 12.3 Storage and sync
-
-| Area | Recommendation | Note |
-|---|---|---|
-| Local store | on-device database for events, snapshots, model store | local-first [design choice] |
-| Cross-device sync | **CloudKit private database** | user-owned; **not** an object store; private-DB access from a non-Apple server is impractical, so the training server never touches CloudKit [verified] https://developer.apple.com/documentation/cloudkit |
-| Model binaries | **not** in CloudKit; manual import; optional iCloud Drive | keep large binaries out of the sync path (docs/09) [design choice] |
-| Export sink | user HTTPS endpoint / iCloud Drive / file | `TrainingExportSink` provider (docs/02) [design choice] |
-| Artifact source | file / AirDrop / iCloud Drive / **optional private Hugging Face** | `ModelArtifactSource` provider; HF offers free private repos + token pull [verified HF capability]; not a hard dependency |
-
-## 12.4 Training stack (self-hosted)
-
-- **Teacher labeling:** `basal-2.0-max` (11B) serving the taxonomy questions over
-  the exported comments. [design choice]
-- **Fine-tune:** `basal-finetune` → LoRA adapter on labelled JSONL (teacher labels
-  + user corrections), "tested on Apple Silicon," runs on Linux/CUDA too. [verified:
-  basal docs/FINETUNE.md]
-- **Dedup:** semantic dedup on the server before training (docs/09). [design choice]
-- **Eval:** held-out precision/recall per category + calibration (ECE) + a
-  false-positive check on benign/controversial text. [design choice; numbers must
-  be measured]
-- **Weights hosting:** Hugging Face and/or GitHub Releases; **never committed to
-  git**. [design choice; mirrors basal's own distribution]
-
-## 12.5 Initial model and datasets
-
-- Ship an **initial fine-tuned LoRA** built from an openly-licensed seed blend, so
-  day-one quality is reasonable; stock basal + taxonomy prompts is the fallback.
-- Seed blend (licenses verified via the Hugging Face API, see docs/14):
-  Measuring Hate Speech (CC-BY-4.0), Social Bias Frames (CC-BY-4.0), GoEmotions
-  (Apache-2.0), Hyperpartisan News (CC-BY-4.0), Propaganda_Eval (MIT), a clickbait
-  set (Apache-2.0/MIT), a spam set (Apache-2.0). Restricted sets (ToxiGen, SemEval
-  PTC, Czech CZLC) are documented and mapped but kept **out** of the shipped model.
-- A **public dataset manifest + datasheet** lives in `unpolar-training`.
-
-## 12.6 Explicitly rejected / deferred technologies
-
-| Option | Status | Why |
-|---|---|---|
-| Custom embeddings + GBT head | deferred | basal already gives calibrated typed output; avoid building/maintaining a classifier |
-| Core ML conversion of basal | deferred option | MLX/GGUF ship today; convert only if measurement demands it |
-| Microservices / server inference | rejected | inference must be local; a solo dev cannot operate a fleet (ADR-0001) |
-| Automatic model sync via CloudKit | rejected V1 | large binaries; manual import is enough (docs/09) |
-| MLOps scheduler / registry | rejected V1 | out of scope; manual publication (brief §3) |
-| Remote JS plugin install | rejected | App Store 2.5.2 forbids it (docs/06) [verified] |
+**Acceptance:** every selected dependency/toolchain has an immutable pin, license,
+owner and executed acceptance evidence for its actual use. Unsupported compiler,
+parser, runtime or device capabilities block the applicable gate. See
+[section 22](22-apple-verification.md) and
+[section 27](27-functional-core-verification.md) for version-sensitive commands.

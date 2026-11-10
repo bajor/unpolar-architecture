@@ -1,158 +1,67 @@
 # unpolar architecture
 
-Architecture blueprint and repository-governance plan for an open-source,
-privacy-preserving system that reduces exposure to **polarizing, radicalizing,
-propagandistic, and manipulative** online content on Safari (iPhone, iPad, Mac).
+Verification-first architecture for an open-source, privacy-preserving application
+that lets users reduce content they personally consider polarizing or unwanted.
+Users choose their own filter and optional personalization. Minus/undo collect
+examples; the system labels against confirmed criteria. The canonical
+[product requirements](docs/02-product-business-architecture.md#20-product-intent-and-user-control)
+remain authoritative.
 
-This repository is **documentation only**. It contains no application code. Its
-job is to fix repository boundaries, module ownership, public contracts, plugin
-extensibility, agent responsibilities, and the Entire.com workflow so that
-independent AI coding agents can build the system across several repositories.
+**This is a documentation and infrastructure-design repository.** No product
+features are implemented. Premium cloud training is excluded from V1. The comprehensive tree is a reference draft, not one merge-ready review.
+The [first bounded architecture unit](https://entire.com/et/unpolar/-/trails/1/changes/unpolar-architecture/2)
+is separately published; detailed dependent units follow after its acceptance.
+No PR has been merged. [Executed evidence and limits](docs/26-audit-and-evidence.md)
+separate prepared code/specifications from operational safeguards.
 
-Licensed under **Apache-2.0** (code, model adapters, and taxonomy prompts across
-the project use Apache-2.0; third-party datasets keep their upstream licenses).
+The target has one future product repository, `unpolar`, with complete feature
+colocation and a pure immutable domain core. Existing `tools-configs` owns generic
+skills. The user-selected `buildkite-pipelines` owns reusable modular CI/CD
+(continuous integration and continuous delivery). Repositories reference pinned
+shared implementations; application-specific verification skills/scenarios stay
+local. Existing architecture requirements remain here.
 
-> Scope note: this is an architecture and governance blueprint, **not** an
-> implementation plan, backlog, or schedule. "V1" is the only buildable phase;
-> "Premium" is a future placeholder shown for architectural context only.
+Start with the [executive summary](docs/01-executive-summary.md),
+[repository map](docs/05-repository-architecture.md),
+[33-rule enforcement matrix](docs/20-enforcement-matrix.md),
+[Buildkite automations](docs/24-buildkite-automation.md), and
+[infrastructure/bootstrap roadmap](docs/25-infrastructure-roadmap.md).
+Functional-style, property and mutation gates are specified in
+[section 27](docs/27-functional-core-verification.md).
 
----
+## Document index
 
-## One-paragraph summary
+[The complete documentation index](docs/index.md) links all architecture views,
+proposed ADRs, research, machine-readable design examples and verification terms.
 
-A user browses YouTube, Reddit, or X in Safari. A site **plugin** extracts each
-comment, the app runs a small on-device **basal** typed-decision model (Remigiusz
-Kinas' open model, "jev type") that returns **calibrated probabilities** for a
-**fixed 6-category rhetoric taxonomy**, a **policy engine** turns those scores
-plus user preferences into a presentation instruction, and the plugin **dims**
-(never removes) content that scores at the extreme end. Feedback (+/-) and
-settings sync across the user's devices through **iCloud/CloudKit**. To improve
-the model, the user presses **Export**, which sends the iCloud-aggregated dataset
-to an **endpoint they control**; on that machine our open-source training repo
-**deduplicates** the data, uses a larger **basal teacher** to label it, and runs
-`basal-finetune` to produce a small **LoRA adapter** the user imports back into
-the app. Everything runs **locally**; the optional future **Premium** service
-only changes *where training happens*, never where inference happens, and only
-after explicit opt-in.
+| Reader/task | Reading order |
+|---|---|
+| Product/architecture review | 1, 2, 3, 4, 5, 7, 13, 18, 19 |
+| Verification implementation | 20, 27, 28, 23, 24, 25 |
+| Shared skills/Apple tooling | 21, 16, 22, 25, 26 |
+| Model/privacy assurance | 8, 9, 10, 11, 14, 18 |
+| Provenance/evidence | 17, 24, 26; research snapshot |
 
----
+Ready policy templates are in [agents/](agents/). Contracts/plugins/training
+filenames there are feature-scope references for the proposed monorepo, not
+instructions to create separate repositories.
 
-## The five core decisions
+## Evidence conventions and maintenance
 
-1. **One typed-decision model family (basal), two roles.** A 1.5B student
-   (`basal-2.0-mini`) runs on-device; an 11B teacher (`basal-2.0-max`) labels data
-   on the self-hosted training server. Same artifact format, same taxonomy. See
-   [docs/08](docs/08-ml-architecture.md).
-2. **A fixed 6-category taxonomy, scored by intensity**, so only the radical end
-   is dimmed and normal heated discussion is left alone. See
-   [docs/08](docs/08-ml-architecture.md) and [docs/09](docs/09-data-architecture.md).
-3. **Local-first, user-owned data.** iCloud/CloudKit aggregates state across the
-   user's own devices; the training round-trip is an explicit, user-controlled
-   export/import. See [docs/10](docs/10-critical-data-flows.md) and
-   [docs/13](docs/13-adrs.md).
-4. **A modular monolith with plugin boundaries**, split across 5 public repos
-   under one Entire project, with stable contracts in their own repo. See
-   [docs/05](docs/05-repository-architecture.md).
-5. **Apache-2.0 everywhere**, with datasets kept under their upstream licenses and
-   a public datasheet so anyone can see what the initial model was trained on. See
-   [docs/14](docs/14-licensing-strategy.md).
+- **[verified]** identifies a linked source/help/source-inspection fact or a clearly
+  bounded executed check. It never promotes documentation into runtime proof.
+- **[design choice]** identifies proposed architecture, rules, schedules and commands.
+- **[assumption]** identifies experiments/thresholds/compatibility still requiring proof.
 
----
+Keep one authoritative home per fact, update indexes and diagrams with structural
+changes, and supersede ADRs rather than erase history. New documents have type
+metadata; the historical product clarification is preserved. Text diagrams are at
+most 80 columns and have legends; Mermaid counterparts are for supporting viewers.
+Every file stays below 1,000 lines. First-party product source must have no comments;
+legal/tool necessities are narrowly recorded. No benchmark numbers are invented.
 
-## System context at a glance
-
-Legend: `[ ]` component, `==>` runtime data flow, `-->` manual/offline transfer,
-`(future)` not built in V1.
-
-```text
-                          +-------------------------------+
-                          |            User               |
-                          +---------------+---------------+
-                                          | browses
-                                          v
-   +--------------------------------------------------------------------+
-   |                     Safari (iPhone / iPad / Mac)                    |
-   |   +-------------------+   +-------------------------------------+    |
-   |   | Site plugin       |==>| unpolar app (native host)           |    |
-   |   | (YT / Reddit / X) |   |  extraction -> inference -> policy   |    |
-   |   +-------------------+<==|  on-device basal-2.0-mini (student)  |    |
-   +--------------------------------------------------------------------+
-                                          |
-                 feedback + settings + metadata (no model binaries)
-                                          v
-                              +------------------------------+
-                              |  iCloud / CloudKit           |  <== all the
-                              |  private database            |  user's devices
-                              +--------------+---------------+
-                                             |
-                              (1) explicit Export button
-                                             v
-            +------------------------------------------------------------+
-            | User-controlled training server (unpolar-training)         |
-            |  dedup -> basal-2.0-max (teacher) labels -> basal-finetune  |
-            |  => versioned LoRA adapter artifact                        |
-            +------------------------------------------------------------+
-                                          |
-                     (2) manual import of adapter (file / iCloud Drive / HF)
-                                          v
-                                  back to the app (validated, reversible)
-
-   (future) Managed Premium training service -- same contracts, opt-in only
-```
-
-```mermaid
-flowchart TB
-  U[User] -->|browses| S[Safari iPhone/iPad/Mac]
-  subgraph S[Safari]
-    P[Site plugin YT/Reddit/X] <-->|content + presentation| A[unpolar app\non-device basal-2.0-mini]
-  end
-  A -->|feedback, settings, metadata| IC[(iCloud / CloudKit\nprivate DB)]
-  IC -.->|sync| D2[User's other devices]
-  A -->|1. explicit Export of\naggregated dataset| TS[User training server\nunpolar-training\ndedup + basal-2.0-max teacher\n+ basal-finetune]
-  TS -->|2. manual import of\nLoRA adapter| A
-  CL[Managed Premium service\nfuture, opt-in only]:::future -.->|same contracts| A
-  classDef future stroke-dasharray: 5 5,stroke:#888,color:#888;
-```
-
----
-
-## Document map
-
-| # | Section | File |
-|---|---------|------|
-| 1 | Executive Summary | [docs/01-executive-summary.md](docs/01-executive-summary.md) |
-| 2 | Product & Business Architecture | [docs/02-product-business-architecture.md](docs/02-product-business-architecture.md) |
-| 3 | System Context Diagram | [docs/03-system-context.md](docs/03-system-context.md) |
-| 4 | Component Architecture | [docs/04-component-architecture.md](docs/04-component-architecture.md) |
-| 5 | Repository Architecture | [docs/05-repository-architecture.md](docs/05-repository-architecture.md) |
-| 6 | Plugin Architecture | [docs/06-plugin-architecture.md](docs/06-plugin-architecture.md) |
-| 7 | Module Catalog & Contracts | [docs/07-module-catalog-contracts.md](docs/07-module-catalog-contracts.md) |
-| 8 | ML Architecture | [docs/08-ml-architecture.md](docs/08-ml-architecture.md) |
-| 9 | Data Architecture | [docs/09-data-architecture.md](docs/09-data-architecture.md) |
-| 10 | Critical Data Flows | [docs/10-critical-data-flows.md](docs/10-critical-data-flows.md) |
-| 11 | Versioning Architecture | [docs/11-versioning-architecture.md](docs/11-versioning-architecture.md) |
-| 12 | Technology Decisions | [docs/12-technology-decisions.md](docs/12-technology-decisions.md) |
-| 13 | ADRs | [docs/13-adrs.md](docs/13-adrs.md) |
-| 14 | Open-Source & Licensing | [docs/14-licensing-strategy.md](docs/14-licensing-strategy.md) |
-| 15 | Agent Development Architecture | [docs/15-agent-development-architecture.md](docs/15-agent-development-architecture.md) |
-| 16 | Repository AGENTS.md files | [docs/16-repository-agents-md.md](docs/16-repository-agents-md.md) + [agents/](agents/) |
-| 17 | Entire.com Architecture | [docs/17-entire-architecture.md](docs/17-entire-architecture.md) |
-| 18 | Risks & Unknowns | [docs/18-risks-and-unknowns.md](docs/18-risks-and-unknowns.md) |
-| 19 | Final Repository Blueprint | [docs/19-final-repository-blueprint.md](docs/19-final-repository-blueprint.md) |
-
-Ready-to-copy agent instruction files live in [`agents/`](agents/).
-
-## How to read this (by role)
-
-- **Reviewer / stakeholder:** sections 1, 2, 3, 5, 18, 19.
-- **App engineer / agent:** sections 4, 6, 7, 9, 10, 12 + `agents/unpolar.AGENTS.md`.
-- **Plugin engineer / agent:** sections 6, 7 + `agents/unpolar-plugins.AGENTS.md`.
-- **ML / training engineer / agent:** sections 8, 9, 11, 14 + `agents/unpolar-training.AGENTS.md`.
-- **Maintainer / workflow:** sections 14, 15, 16, 17.
-
-## Verification status
-
-Technical claims about Apple platforms and Entire are marked **[verified]** (with
-a source link), **[assumption]** (needs an experiment), or **[design choice]**.
-Section 18 ranks the open unknowns. No benchmark numbers are invented; required
-empirical validation is called out explicitly.
+Generic skills and shared pipeline code are published in separate draft PRs,
+not deployed integrations. Their URLs and exact heads are recorded in the
+[publication manifest](docs/evidence/publications.json). Native Apple execution, protected CI admission and operational skill discovery remain prerequisites.
+Independent source-review outcomes and current CI blockers are recorded with
+the exact published heads; source review is not runtime proof.

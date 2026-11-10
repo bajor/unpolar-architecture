@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "status": "blocked_until_runnable_application",
+  "feature_id": "content-filtering",
+  "owner_directory": "features/content-filtering",
+  "purpose": "Apply the user's reversible filter to supported content",
+  "entry_points": ["Safari supported site", "Reveal control"],
+  "requirements": ["REQ-REVEAL-PRECEDENCE"],
+  "expected_behavior": "A delayed dim result cannot override a later reveal",
+  "contracts": ["PresentationCommand", "InferencePort"],
+  "run_recipe": "application-local verification skill after bootstrap",
+  "tests": ["generation-bound-presentation"],
+  "devices": ["approved Safari simulator", "required physical-device release matrix"],
+  "shared_skills": ["apple-build-verify", "apple-smoke-test", "apple-debug"],
+  "success": ["content remains revealed after stale result arrival"],
+  "debug_recipe": "capture correlated page/request/generation diagnostics without raw user text",
+  "performance_scenarios": ["visible-batch-response"],
+  "required_evidence": ["scenario_result", "native_result_bundle", "source_and_policy_identity"],
+  "executed_evidence": []
+}

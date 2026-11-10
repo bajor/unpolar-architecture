@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "status": "design_only_not_deployable",
+  "repository_id": "et/unpolar/unpolar",
+  "pipeline_source": "https://github.com/bajor/buildkite-pipelines",
+  "approved_pipeline_commit": null,
+  "approved_verifier_digest": null,
+  "approved_policy_digest": null,
+  "profile": "apple-browser-local-training",
+  "modules": [
+    "inventory", "ownership", "registration", "boundaries", "purity", "comments",
+    "contracts", "skills", "requirements", "feature-map", "build", "lint",
+    "unit", "integration", "properties", "mutations", "formal", "native-smoke",
+    "devices", "security", "privacy", "package", "performance", "model", "evidence"
+  ],
+  "application_scenarios": "features/*/verification.json",
+  "allow_candidate_gate_removal": false,
+  "require_passing_baseline_and_deliberate_failure": true,
+  "missing_capability_outcome": "blocked",
+  "promotion_required": true
+}
