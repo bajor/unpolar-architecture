@@ -1,0 +1,161 @@
+---
+type: Architecture View
+status: Proposed
+---
+# 5. Repositories and the product monorepo
+
+**[design choice]** All product code lives in one monorepo, `et/unpolar/unpolar`.
+One module registry describes every module and its dependencies. Git hooks,
+Buildkite and agents all read that registry, so "what does this change break?"
+has one answer everywhere. Decision record: [ADR-0019](adr/0019-product-monorepo.md).
+
+## 5.1 Repository set
+
+| Repository | Host | Purpose | Agent instructions |
+|---|---|---|---|
+| `unpolar` | Entire, `et/unpolar/unpolar` | Product: Apple app, Safari extension, site adapters, contracts, training, perf harness, repo tooling, app-specific skills and pipelines | [root template](../agents/unpolar/AGENTS.md) plus nested templates |
+| `unpolar-architecture` | Entire, `et/unpolar/unpolar-architecture` | This repository. Architecture under review. Moves to `unpolar/docs/architecture/` in bootstrap PR [1/8], then is archived read-only | [AGENTS.md](../AGENTS.md) |
+| `skills` | GitHub, `github.com/bajor/skills` | Source of truth for generic skills. Copied into `unpolar` with a lock file | Its own repository policy |
+| `buildkite-pipelines` | GitHub, `github.com/bajor/buildkite-pipelines` | Generic Buildkite plugin checks (secrets, repository hygiene). Pinned by tag | Its own repository policy |
+
+The two shared repositories stay on GitHub because Buildkite agents fetch plugins
+with plain `git clone`, and Entire requires authentication even for public
+repositories (stated in the `buildkite-pipelines` README). The skills
+distribution rules are in [section 21](21-skills.md).
+
+Why the architecture moves into the monorepo: requirement IDs in
+[section 2](02-product-business-architecture.md) are checked against tests by the
+traceability gate (TRACE-01 in [section 20](20-enforcement.md)). The check is a
+local file read when both live in one tree. Across repositories it needs a pinned
+cross-repository fetch and can silently test against an old requirement set.
+
+## 5.2 Why one repository
+
+| Concern | Multi-repository | Monorepo (selected) |
+|---|---|---|
+| Contract change touching Swift and TypeScript | Two PRs, non-atomic, mixed-version window | One PR, both sides tested together |
+| "What does this break?" | Needs a cross-repository graph and pins | One registry, one command |
+| Agent context | Agent must know which repository owns what | One root AGENTS.md, nested rules by path |
+| CI cost | Each repository runs only its own checks | Must select affected modules (section 5.5) |
+
+The monorepo cost is CI selection. Sections 5.5 and [24](24-buildkite-automation.md)
+solve it with the registry and Buildkite `if_changed`.
+
+## 5.3 Layout
+
+```text
+Legend: / is a directory; text after a name is its purpose.
+
+unpolar/
+  AGENTS.md  CLAUDE.md           agent entry (CLAUDE.md imports AGENTS.md)
+  Makefile                       the only supported entry points
+  modules.yaml                   module registry (section 5.4)
+  Package.swift                  SwiftPM targets for every Swift module
+  package.json  pnpm-workspace.yaml   TypeScript workspace
+  pyproject.toml  uv.lock        Python workspace (training, tooling deps)
+  skills.lock.json               pinned copies of generic skills
+  docs/architecture/             this repository's content after PR [1/8]
+  features/<id>/
+    swift/{Domain,Application,Adapters,UI,Tests}
+    ts/{src,test}                only when the feature has browser code
+    python/{src,tests}           only for local-training
+    sites/<site>/                content-filtering only
+    fixtures/
+  platform/apple/                Xcode project: app and Safari extension
+  platform/web-extension/        manifest, background and content entry points
+  shared/contracts/              message schemas and golden fixtures
+  perf/                          device benchmarks, fixture pages, budgets
+  tools/repo/                    repository CLI (stdlib Python)
+  .agents/skills/                vendored generic skills and local skills
+  .buildkite/                    pipeline.yml, steps.yml (generated), others
+  .githooks/                     pre-commit, pre-push
+```
+
+SwiftPM requires target sources inside the package root, so `Package.swift` sits
+at the repository root and points each target at its feature directory.
+`platform/*` contain composition only: they wire feature construction entry
+points together and hold no decisions. Domain decisions are written once, in
+Swift. TypeScript is a thin adapter for DOM extraction, presentation and
+messaging (section 5.6).
+
+## 5.4 Module registry
+
+`modules.yaml` is the single source for ownership and dependencies. Example:
+[modules.example.yaml](specs/modules.example.yaml).
+
+| Field | Meaning | Rule |
+|---|---|---|
+| `id` | Stable module name | Lowercase kebab case; never reused |
+| `path` | Owned directory | Exactly one module owns each tracked file |
+| `kind` | `feature`, `platform`, `shared`, `perf`, `tool`, `docs` | Kind decides allowed edges (section 5.6) |
+| `languages` | Subset of `swift`, `typescript`, `python` | Decides which tasks run. Modules cannot pick their own gates |
+| `depends_on` | Module IDs this module imports | Must equal real imports (DEP-01) |
+| `requirements` | REQ IDs this module implements | Each needs at least one tagged test (TRACE-01) |
+| `release` | `R1`, `R2` or `R3` | Unreleased modules may exist only as empty skeletons |
+| `device_perf` | `true` when changes can affect on-device cost | Adds device benchmark steps (section 29) |
+
+Files outside every module path belong to the `root` set: `Makefile`,
+`modules.yaml`, lock files, lint and compiler configuration, `tools/repo/**`,
+`.buildkite/**`, `.githooks/**`. A change to the `root` set selects every module.
+
+## 5.5 Affected closure
+
+`tools/repo affected` computes what a change can break. Steps:
+
+1. Changed files: `git diff --name-only --merge-base origin/main` plus staged
+   and unstaged files for local runs. CI writes the same list to a file and
+   passes it to Buildkite with `--changed-files-path` (section 24).
+2. Map each file to its owning module by longest path prefix. A file owned by no
+   module and not in the `root` set fails OWN-01.
+3. If any file is in the `root` set, select all modules and stop.
+4. Add every module that depends on a selected module, transitively.
+5. Emit the tasks for the selected modules' languages plus the always-run
+   repository checks.
+
+Example: a change to `shared/contracts/messages/classify.json` selects `contracts`,
+then `content-filtering` (Swift and TypeScript) and `platform-web-extension`,
+because both depend on `contracts`. It does not select `local-training`.
+
+Agent commands, all defined in the `Makefile`:
+
+| Command | Purpose |
+|---|---|
+| `make impact` | Print affected modules, the dependency path that selected each one, and the tasks that will run |
+| `make check` | Run the pre-push task set for the affected closure: every Buildkite PR task except simulator, device and mutation steps |
+| `make check-fast` | Run the pre-commit set (seconds): ownership, graph, format, lint, comments |
+| `make check-all` | Run every module's tasks, as on `main` |
+
+## 5.6 Allowed dependencies
+
+```text
+Legend: --> allowed import; anything not drawn is forbidden.
+
+[platform/apple]  [platform/web-extension]
+        |                  |
+        v                  v
+   [features/<id> construction entry points]
+        |
+        v
+ [Adapters, UI] --> [Application] --> [Domain] --> [shared/contracts]
+
+[features/local-training] --> [shared/contracts]
+[perf] --> [features/<id> public entry points]
+```
+
+- A feature imports another feature only through that feature's `Domain`
+  public types, and only when `depends_on` declares it. The feature graph is
+  acyclic.
+- `Domain` and `Application` import only `shared/*` and their own feature's
+  `Domain`. No platform frameworks, IO, clocks or randomness (PURE-01).
+- No Apple or browser target depends on `local-training`. Training dependencies
+  never enter a signed app (enforced by DEP-01 and the package step).
+- Nothing imports `platform/*` or `perf`.
+
+DEP-01 compares declared edges with real imports: SwiftPM target dependencies
+from `swift package describe --type json`, TypeScript imports resolved by the
+compiler, Python imports resolved from the AST. An import the tool cannot
+resolve fails the gate. It is not treated as "no edge".
+
+**Acceptance:** `make impact` on a contract-only change lists both language
+consumers; an undeclared cross-feature import, an unowned file and a dependency
+cycle each fail `make check-fast` and the Buildkite `repo-checks` step.

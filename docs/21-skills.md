@@ -1,0 +1,95 @@
+---
+type: Architecture View
+status: Proposed
+---
+# 21. Skills: shared source, local copies
+
+**[design choice]** Generic skills have one source of truth,
+[`github.com/bajor/skills`](https://github.com/bajor/skills). The product
+monorepo holds pinned copies of the few it uses. Application-specific skills
+exist only in the monorepo. Buildkite follows the same split
+([section 24](24-buildkite-automation.md)).
+
+## 21.1 Rules
+
+1. A generic skill is edited only in `bajor/skills`. The monorepo copy is never
+   edited by hand; SKL-01 fails on any byte difference from the lock.
+2. An application-specific skill (anything naming unpolar modules, devices,
+   sites or budgets) lives only in `unpolar/.agents/skills/`. It never moves to
+   `bajor/skills`.
+3. Keep the vendored set small. Every loaded skill costs agent context. Add a
+   skill only when a concrete recurring task needs it.
+
+## 21.2 Distribution
+
+```text
+Legend: --> copies or reads; [ ] repository or file.
+
+[bajor/skills @ commit] --> make skills-sync --> [unpolar/.agents/skills/<name>]
+                                     |
+                                     v
+                             [skills.lock.json]
+                                     |
+                       SKL-01 recomputes and compares
+```
+
+- `skills.lock.json` records the source repository, the full commit SHA and a
+  SHA-256 tree hash per copied skill. Example:
+  [skills.lock.example.json](specs/skills.lock.example.json).
+- `make skills-sync REF=<commit>` copies the listed skills from that commit and
+  rewrites the lock. The lock is a protected path, so an update needs a human
+  unblock in Buildkite.
+- `tools/repo check-skills` (SKL-01) recomputes every tree hash in pre-commit
+  and CI. Drift fails with the skill name and the differing file.
+- Copies instead of a submodule or install-time fetch: files are present
+  offline, updates are reviewable diffs, and agents read them as normal files.
+- `bajor/skills/catalog.json` keeps upstream provenance and licenses; copies
+  keep the upstream license files unchanged ([section 14](14-licensing-strategy.md)).
+
+## 21.3 Harness discovery
+
+`.agents/skills/` is the canonical directory. Generated links expose it to
+harnesses that look elsewhere; GEN-01 checks the links are current.
+
+| Harness | Discovery path | Status |
+|---|---|---|
+| Claude Code | `.claude/skills` link to `.agents/skills` | **[design choice]** |
+| Codex, Pi, OpenCode | Path per installed help | **[assumption]** Qualify in PR [6/8]; add a generated link per harness |
+
+## 21.4 Selected generic skills
+
+From the current `bajor/skills` catalog. Each is copied as-is.
+
+| Skill | Use in unpolar |
+|---|---|
+| `blast-radius` | Find what a change can break beyond the diff; complements `make impact` |
+| `correct` | Turn a repeated agent mistake into a check, type or lint |
+| `test-unit-review` | Audit new tests for redundancy and wrong scope |
+| `typescript-best-practices` | TypeScript in site adapters and the web extension |
+| `statechart` | TLA+ checking for activation and capture state machines (FORM-01) |
+| `create-verification-skill` | One-time generation of the local `verify-unpolar` skill once the app runs |
+| `maintain-verification-skill` | Manual periodic refresh of `verify-unpolar`; not a CI bot |
+| `tdd` | Regression tests for bug fixes |
+
+To add to `bajor/skills` first (generic Apple workflows, currently drafts in
+`bajor/tools-configs` PRs #86, #91 and #92): `apple-build-verify`,
+`apple-debug`, `apple-smoke-test`, `apple-performance`. They use official Apple
+tooling only ([section 22](22-apple-verification.md)).
+
+Not adopted: the `principle-*` set (about 30 skills that overlap AGENTS.md and
+would crowd agent context), personal and unrelated skills, and
+`reproduce-and-fix-issues` (bound to another project's automation).
+
+## 21.5 Application-specific skills (monorepo only)
+
+| Skill | Purpose |
+|---|---|
+| `verify-unpolar` | How to build, run and verify each module: simulators, enabling the Safari extension, journeys, expected results |
+| `add-feature-module` | Ordered steps: registry entry, SwiftPM and pnpm targets, REQ-tagged tests, `make impact` check |
+| `add-site-adapter` | Site adapter under `features/content-filtering/sites/<site>` with fixtures and failure-open behavior |
+| `device-perf` | Run PERF-01 and PERF-02 on a tethered device and read results against `perf/budgets.yaml` |
+| `safari-extension-debug` | Attach to the extension process, read logs, reproduce message-path failures |
+
+**Acceptance:** editing a vendored skill fails SKL-01; `make skills-sync` with
+a new commit produces a lock diff that blocks on POL-01 until approved; Claude
+Code lists the vendored and local skills in a fresh session.

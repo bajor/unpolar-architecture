@@ -8,7 +8,7 @@ status: Proposed
 adapters are colocated under `features/content-filtering/adapters/sites/<site>`.
 They are modules inside the product repository, not separate repositories or
 remotely installed code. Native/browser composition manifests enumerate supported
-platforms and sites from the approved feature registry.
+platforms and sites from `modules.yaml` (section 5.4).
 
 ## Official platform constraints
 
@@ -33,15 +33,6 @@ Legend: --> bounded typed message; [ ] adapter or process
      ^                ^                                  |
      |                +--- current-generation result ----+
      +--- dim/reveal only after identity and generation checks
-```
-
-```mermaid
-flowchart LR
-  DOM[Site DOM] --> CS[Content script]
-  CS --> BG[Background]
-  BG --> NE[Native extension]
-  NE -->|Typed current-generation result| CS
-  CS -->|Validated dim or reveal| DOM
 ```
 
 ## SitePlugin contract
@@ -75,5 +66,5 @@ scenarios, alongside each site's captured synthetic DOM fixtures.
 
 **Acceptance:** delayed inference cannot re-dim manually revealed or replaced
 content; bridge retries do not duplicate capture; no model/network/persistence
-logic exists in a site adapter; adding a site updates its owning feature registry,
+logic exists in a site adapter; adding a site updates its owning module entry,
 fixtures, contracts and map without a new global implementation directory.

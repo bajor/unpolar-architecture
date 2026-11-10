@@ -1,0 +1,104 @@
+schema: 1
+root_set:
+  - Makefile
+  - modules.yaml
+  - Package.swift
+  - Package.resolved
+  - package.json
+  - pnpm-workspace.yaml
+  - pnpm-lock.yaml
+  - pyproject.toml
+  - uv.lock
+  - skills.lock.json
+  - tools/repo/**
+  - .buildkite/**
+  - .githooks/**
+modules:
+  - id: shared-contracts
+    path: shared/contracts
+    kind: shared
+    languages: [swift, typescript]
+    depends_on: []
+    requirements: []
+    release: R1
+    device_perf: true
+  - id: model-management
+    path: features/model-management
+    kind: feature
+    languages: [swift]
+    depends_on: [shared-contracts]
+    requirements: [REQ-MODEL-CHOICE, REQ-MODEL-ATOMIC, REQ-LOCAL-INFERENCE]
+    release: R1
+    device_perf: true
+  - id: filter-settings
+    path: features/filter-settings
+    kind: feature
+    languages: [swift]
+    depends_on: [shared-contracts]
+    requirements: [REQ-AGENCY]
+    release: R1
+    device_perf: false
+  - id: content-filtering
+    path: features/content-filtering
+    kind: feature
+    languages: [swift, typescript]
+    depends_on: [shared-contracts, model-management, filter-settings]
+    requirements: [REQ-REVEAL-PRECEDENCE, REQ-LOCAL-INFERENCE, REQ-EFFICIENCY]
+    release: R1
+    device_perf: true
+  - id: feedback-collection
+    path: features/feedback-collection
+    kind: feature
+    languages: [swift, typescript]
+    depends_on: [shared-contracts]
+    requirements: [REQ-MINUS-UNDO]
+    release: R1
+    device_perf: false
+  - id: device-sync
+    path: features/device-sync
+    kind: feature
+    languages: [swift]
+    depends_on: [shared-contracts, feedback-collection]
+    requirements: [REQ-TRANSFER-CONSENT]
+    release: R2
+    device_perf: false
+  - id: local-training
+    path: features/local-training
+    kind: feature
+    languages: [python]
+    depends_on: [shared-contracts]
+    requirements: [REQ-PERSONAL-OPTIN, REQ-SYSTEM-LABELING, REQ-V1-NO-PREMIUM]
+    release: R3
+    device_perf: false
+  - id: platform-apple
+    path: platform/apple
+    kind: platform
+    languages: [swift]
+    depends_on: [content-filtering, feedback-collection, filter-settings, model-management]
+    requirements: [REQ-DEVICE-FLOOR]
+    release: R1
+    device_perf: true
+  - id: platform-web-extension
+    path: platform/web-extension
+    kind: platform
+    languages: [typescript]
+    depends_on: [content-filtering, feedback-collection]
+    requirements: []
+    release: R1
+    device_perf: true
+  - id: perf
+    path: perf
+    kind: perf
+    languages: [swift, typescript]
+    depends_on: [content-filtering, model-management]
+    requirements: [REQ-EFFICIENCY]
+    release: R1
+    device_perf: true
+  - id: docs
+    path: docs
+    kind: docs
+    languages: []
+    depends_on: []
+    requirements: []
+    release: R1
+    device_perf: false

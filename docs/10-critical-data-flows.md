@@ -27,20 +27,6 @@ Legend: --> device-local flow; ==> authorized external transfer
                                     [validate --> stage --> user activation]
 ```
 
-```mermaid
-flowchart TB
-  O[Site observation] --> B[Bounded bridge]
-  B --> I[Local inference and pure policy]
-  I --> P[Generation checked presentation]
-  M[Minus or undo] --> C[Atomic capture and outbox]
-  C --> CK[Private CloudKit]
-  CK --> E[Snapshot and explicit export consent]
-  E --> T[Self-hosted training]
-  T --> V[Validate calibrated artifact]
-  V --> S[Stage]
-  S --> A[User activation]
-```
-
 ## Extract, classify and present
 
 1. The site adapter identifies the page/content revision and bounded representation.

@@ -1,0 +1,34 @@
+---
+type: ADR
+status: Proposed
+---
+# ADR-0019: One product monorepo with a module registry
+
+## Context
+
+Earlier drafts proposed five or six product repositories, then one monorepo,
+then (in the README) separate repositories per function. Message contracts
+cross Swift and TypeScript, so a split makes every contract change non-atomic
+and leaves agents unable to see what a change breaks in another repository.
+
+## Decision
+
+**[design choice]** All product code lives in `et/unpolar/unpolar`. A root
+`modules.yaml` registry declares each module's path, languages, dependencies and
+requirement IDs. Git hooks, Buildkite `if_changed` steps and `make impact` all
+derive their selection from it. Architecture docs move into the monorepo at
+bootstrap. Generic skills and generic Buildkite checks stay in `bajor/skills`
+and `bajor/buildkite-pipelines` and are pinned.
+
+## Consequences
+
+CI must select affected modules or it becomes slow; the registry and
+`if_changed` do this. The registry can drift from real imports, so DEP-01
+compares them. One repository needs path-scoped rules for Apple, browser and
+training code; nested AGENTS.md files provide them.
+
+## Verification
+
+Specification: [section 5](../05-monorepo.md) and
+[section 24](../24-buildkite-automation.md). Gates OWN-01, DEP-01 and GEN-01 in
+[section 20](../20-enforcement.md). Bootstrap: [section 25](../25-roadmap.md).

@@ -6,10 +6,12 @@ status: Proposed
 
 **[design choice]** These are normative language-neutral contracts for subsequent
 schema and binding PRs, not implemented APIs. Each feature owns its contracts
-under `features/<id>/contracts/`; only actual shared wire primitives belong in an
-explicitly owned shared package. Generate Swift, TypeScript and Python bindings
-from the selected versioned wire schema, then enforce invariants at construction.
-Generator selection and target-runtime conformance are bootstrap acceptance work.
+under `features/<id>/`; messages that cross languages live in `shared/contracts`.
+Each message has a versioned schema and golden JSON fixtures. Swift and
+TypeScript types are written by hand and must decode and re-encode every fixture
+(CON-01 in [section 20](20-enforcement.md)). Code generation is added only if the
+fixture approach fails in practice; it is one more tool to pin and qualify.
+Invariants are enforced at construction in every language.
 
 The design uses domain-specific types, validated construction and separation of
 pure decisions from effect interpretation, consistent with suitable ideas in
@@ -82,23 +84,6 @@ Capture: pending --> committed --> cloud-confirmed --> exported --> delivered
          rejected    local pending      consent withdrawn: stop delivery
 ```
 
-```mermaid
-flowchart LR
-  A[Model absent] --> F[Fetched]
-  F --> R[Rejected]
-  F --> V[Validated]
-  V --> S[Staged]
-  V --> D[Discarded]
-  S --> M[Active generation]
-  M -->|Explicit rollback of validated tuple| S
-  P[Capture pending] --> C[Committed]
-  P --> X[Rejected capture]
-  C --> K[Cloud confirmed]
-  K --> E[Exported]
-  E --> T[Delivered]
-  K -->|Consent withdrawn| W[Stop delivery]
-```
-
 | Boundary | State owner / cancellation | Retry and idempotency | Security and privacy |
 |---|---|---|---|
 | Extraction/inference/presentation | Page session owner; cancel on stale generation, deadline, navigation or disable | Bounded read retries; dedup by full semantic key; late result cannot apply | Validate hostile page messages; no raw text in logs; no network capability in pure core |
@@ -114,22 +99,21 @@ to execute it indefinitely after consent changes.
 
 ## Compatibility and substitution
 
-1. Pin schema, semantic contract, generated binding, normalization and model-input
-   revisions. SemVer labels describe a change; they do not establish compatibility.
+1. Version schema, semantic contract, normalization and model-input revisions. SemVer labels describe a change; they do not establish compatibility.
 2. Check old producer/new consumer and new producer/old consumer fixtures, strict
    decoding, unknown fields/enum values, defaults, numeric limits and migrations.
-3. Run actual released consumer conformance suites against a proposed contract
-   artifact. Pin external consumer source and supported-version policy.
+3. Keep golden fixtures from every supported released app version. Persisted
+   data and CloudKit records are read by older versions still installed on a
+   user's other devices.
 4. Reject a breaking change labeled minor. New enum cases and stricter validation
    may be breaking even when an added field looks optional.
-5. Expand, migrate, observe and then contract in a later release. Cross-repository
-   deployments are not atomic and a Trail does not make them atomic.
+5. Expand, migrate, observe and then contract in a later release. One monorepo
+   PR is atomic in source, not in deployment: devices update at different times.
 6. Replace an implementation only after the same conformance/state-machine/property
    suite passes, including cancellation, retry, privacy and resource failures.
 
-**Acceptance:** contract generation round-trips fixtures across all selected
-languages; malformed values fail at construction; cancellation/commit races are
+**Acceptance:** Swift and TypeScript round-trip every golden fixture; malformed values fail at construction; cancellation/commit races are
 observable; mixed-version consumers pass or reject explicitly; seeded stale-cache,
 recycled-DOM, lost-receipt and mismatched-calibration defects fail mandatory gates.
-See [sections 20](20-enforcement-matrix.md) and
+See [sections 20](20-enforcement.md) and
 [27](27-functional-core-verification.md) for execution and evidence contracts.

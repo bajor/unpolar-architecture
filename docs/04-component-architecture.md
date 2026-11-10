@@ -5,20 +5,22 @@ status: Proposed
 # 4. Feature ownership and component architecture
 
 All feature-specific implementation lives under exactly one
-`features/<id>/`. Technical layers exist within that feature. Pure domain functions receive immutable values and return immutable
-results. [Functional-core rules](27-functional-core-verification.md) apply to
-all first-party product languages.
+`features/<id>/`. Technical layers exist within that feature. Repository layout,
+the `modules.yaml` registry and impact analysis are in [section 5](05-monorepo.md).
+Pure domain functions receive immutable values and return immutable results.
+[Functional-core rules](27-functional-core-verification.md) apply to all
+first-party product languages.
 
 ## Ownership and volatility
 
-| Functionality | Responsibility and state authority | Private adapters and UI |
-|---|---|---|
-| `content-filtering` | Extraction identity, inference requests, pure presentation policy, ephemeral bounded classification cache and per-page generations | Site DOM adapters, Safari message adapters, dim/reveal UI, inference runtime port |
-| `feedback-collection` | Bounded captures, mark/undo causal events, transactional local capture/outbox | Minus/undo UI, process-safe App Group persistence, capture validation |
-| `filter-settings` | User criteria, thresholds, enable/reveal rules and immutable revision transitions | Settings UI, preference persistence port |
-| `model-management` | Artifact validation, selected starting model, staged activation and device-local rollback generation | Model selector, archive reader, runtime loader, artifact source |
-| `device-sync` | Account-partitioned synchronization, cloud receipts, export snapshots and consent-bound delivery | CloudKit, file/HTTPS sink, sync/export UI, credential access |
-| `local-training` | Deduplication, automatic labeling, split membership, training, calibration and evaluation records | Local CLI, basal runtime, file ingest and artifact production |
+| Functionality | Release | Responsibility and state authority | Private adapters and UI |
+|---|---|---|---|
+| `content-filtering` | R1 | Extraction identity, inference requests, pure presentation policy, ephemeral bounded classification cache and per-page generations | Site DOM adapters, Safari message adapters, dim/reveal UI, inference runtime port |
+| `feedback-collection` | R1 | Bounded captures, mark/undo causal events, transactional local capture/outbox | Minus/undo UI, process-safe App Group persistence, capture validation |
+| `filter-settings` | R1 | User criteria, thresholds, enable/reveal rules and immutable revision transitions | Settings UI, preference persistence port |
+| `model-management` | R1 stock model; R2 import and rollback | Artifact validation, selected starting model, staged activation and device-local rollback generation | Model selector, archive reader, runtime loader, artifact source |
+| `device-sync` | R2 | Account-partitioned synchronization, cloud receipts, export snapshots and consent-bound delivery | CloudKit, file/HTTPS sink, sync/export UI, credential access |
+| `local-training` | R3 | Deduplication, automatic labeling, split membership, training, calibration and evaluation records | Local CLI, basal runtime, file ingest and artifact production |
 
 The authority column identifies the single owner of each persistent entity or
 runtime state machine. It does not permit mutable domain objects. State is data;
@@ -50,24 +52,15 @@ No feature --> another feature implementation
 No domain --> storage/network/UI/clock/RNG/runtime loader
 ```
 
-```mermaid
-flowchart TB
-  R[Platform composition] --> P[Feature public surfaces]
-  UI[Feature UI and adapters] --> A[Application orchestration]
-  P --> A
-  A --> D[Pure domain transitions]
-  D --> S[Immutable shared primitives]
-```
-
 A consuming feature defines the port it needs. Composition supplies a conforming
-provider. Cross-feature value schemas used in multiple runtimes have one explicit
-owner and generated contract-only packages. A public barrel that re-exports
+provider. Message schemas used by more than one language live in
+`shared/contracts` with golden fixtures that every consumer must round-trip (CON-01). A public barrel that re-exports
 private implementation is not a contract boundary.
 
 ## Mechanical colocation enforcement
 
-1. The approved feature registry maps each ID to exactly one canonical realpath.
-   It inventories source, tests, resources, fixtures, migrations and build inputs.
+1. `modules.yaml` maps each module ID to exactly one canonical path (OWN-01).
+   It covers source, tests, resources, fixtures, migrations and build inputs.
    Symlink escapes, case-folding aliases and duplicate roots fail.
 2. Swift target source membership and access control isolate feature modules.
    `@testable` access is limited to that feature's tests. Tests cannot reach sibling
@@ -89,5 +82,5 @@ referential transparency for unrestricted Swift, TypeScript or Python.
 
 **Acceptance:** moving a helper into an unowned shared directory, importing through
 an alias, adding a hidden target, registering a nonexistent feature, or leaking
-training dependencies into the signed app must fail the trusted structural gate.
-Concrete commands and evidence are in [section 20](20-enforcement-matrix.md).
+training dependencies into the signed app must fail OWN-01 or DEP-01.
+Concrete commands and evidence are in [section 20](20-enforcement.md).

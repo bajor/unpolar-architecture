@@ -15,8 +15,7 @@ source for that license, not an agent's summary.
 | Material | Required record and treatment |
 |---|---|
 | First-party implementation | Project LICENSE/NOTICE and contributor/release provenance; no source comments except exact unavoidable legal/tool metadata |
-| Copied pstack skills | Original repository/path, full SHA 4161d4ef5051574e825ffe70e2f43a2e49e4b3db, full MIT notice, original/installed hashes and modifications |
-| Copied Dimillian skills | Original repository/path, full SHA 05ba982bfeb0d77d3c97d4542b0ee15034d05f84, full MIT notice, original/installed hashes and adaptations |
+| Vendored generic skills | Provenance from `bajor/skills/catalog.json` (upstream repository, path, full SHA, hashes); upstream license files copied unchanged. pstack material: SHA 4161d4ef5051574e825ffe70e2f43a2e49e4b3db, MIT. Dimillian material, if adopted: SHA 05ba982bfeb0d77d3c97d4542b0ee15034d05f84, MIT |
 | Base model/runtime | Exact artifact/source revision, complete upstream license/NOTICE, transitive base lineage, tokenizer/runtime and distribution constraints |
 | Dataset | Immutable source/content revision, actual applicable terms, collection/annotation provenance, permitted uses, attribution and restrictions |
 | Personal capture/export | User-controlled private material, destination consent and retention/deletion contract; not project-owned public training data |
@@ -25,7 +24,7 @@ source for that license, not an agent's summary.
 **[verified, upstream licenses]** Copied skill notices are MIT:
 [pstack](https://github.com/backnotprop/pstack/blob/4161d4ef5051574e825ffe70e2f43a2e49e4b3db/LICENSE)
 and [Dimillian](https://github.com/Dimillian/Skills/blob/05ba982bfeb0d77d3c97d4542b0ee15034d05f84/LICENSE).
-The package provenance preserves them. Zero-comment enforcement cannot remove
+The skills catalog and the vendored copies preserve them. Zero-comment enforcement cannot remove
 upstream legal protections. [Basal's reviewed NOTICE](https://github.com/rkinas/basal/blob/38b7a954bbc46750e76df0546b2aa056fa48086a/NOTICE)
 must be evaluated per selected model family and actual artifact, not generalized
 from the Python repository to every weight file.

@@ -18,9 +18,9 @@ framework or use Git/Entire as an application data store.
 | Dataset | Exact snapshot membership/digests and projection revision | Reproduce the same input independently; new/unsynced events do not mutate an in-flight snapshot |
 | Model tuple | Base, adapter, tokenizer, runtime/quantization, fitted calibration, profile and purpose digests | Validate as one tuple; preserve previous valid tuple; compatibility rechecked on rollback |
 | Activation | Device-local monotonically advancing generation | Compare-and-swap and crash journal; remote metadata never silently selects active weights |
-| Contract artifact | Schema + semantic version + binding/compiler/fixture digests | Tested mixed-version support; additive expand/migrate/remove, no atomic cross-repo merge claim |
+| Contract | Schema + semantic version + golden fixtures per released app version | Tested mixed-version support; additive expand/migrate/remove, because devices update at different times |
 | Shared skills and pipelines | Exact source Git SHA + approved release/payload digests | Reviewable update; no floating branch; local drift or independent edit fails |
-| Verification evidence | Source/base pair + policy/verifier/input digests + attempt/nonce | Changes invalidate affected proof; timestamp or authored last_verified alone is insufficient |
+| Verification result | Buildkite build of the exact head commit | A new commit needs a new build; an older green build never carries over |
 
 ## Required pure-state properties
 
@@ -52,5 +52,5 @@ retention protocol. Keep a minimal tombstone that prevents replay resurrection;
 do not retain sensitive text solely to make an append-only claim true.
 
 **Acceptance:** each versioned state has one owner, deterministic migration/recovery
-fixtures and a failing seeded defect. No reviewer relies on a Trail grouping to
-make multi-repository publication atomic.
+fixtures and a failing seeded defect. A monorepo PR is atomic in source, not in
+deployment; persisted data must stay readable by every supported app version.
