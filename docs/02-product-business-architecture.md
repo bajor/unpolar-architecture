@@ -63,8 +63,10 @@ The same pipeline applies to self-hosted and future Premium training.
 
 ### Stable requirement references
 
-These IDs identify the requirements above for contract/test/evidence traceability.
-They do not claim implemented behavior or independently promoted CI policy.
+This table is the only definition of requirement IDs. Tests carry these IDs as
+tags and the TRACE-01 gate ([section 20](20-enforcement.md)) fails when an ID
+has no tagged test or a test uses an unknown ID. They do not claim implemented
+behavior. Release order is in [section 25.4](25-roadmap.md#254-releases-after-bootstrap).
 
 | ID | Required behavior |
 |---|---|
@@ -77,6 +79,9 @@ They do not claim implemented behavior or independently promoted CI policy.
 | REQ-LOCAL-INFERENCE | Runtime inference stays on the user's supported device and fails open when unavailable. |
 | REQ-TRANSFER-CONSENT | iCloud sync is not consent to external training; each external destination requires explicit authorization. |
 | REQ-V1-NO-PREMIUM | V1 inference and self-hosted training do not require premium/cloud accounts or services. |
+| REQ-MODEL-ATOMIC | Switching or rolling back a model activates a compatible model, tokenizer, calibration and runtime tuple atomically; a failed activation keeps the previous tuple. |
+| REQ-EFFICIENCY | unpolar does not noticeably drain the battery or slow browsing: inference latency, memory, energy and Safari responsiveness stay within measured per-device budgets ([section 29](29-device-performance.md)). |
+| REQ-DEVICE-FLOOR | The app installs only on devices that meet those budgets; the App Store listing excludes older devices, and a device that degrades at runtime pauses inference and fails open. |
 
 ## 2.1 The two operating modes
 
@@ -90,8 +95,8 @@ fully usable without our commercial infrastructure.
 The user installs the app and extension, collects their own feedback, syncs with
 their **own** Apple account, and optionally trains or fine-tunes models on
 **hardware they control**, following section 2.0. They transfer trained artifacts
-to their own devices and run **fully local** inference. They manage categories and policies and can revert settings and
-model versions.
+to their own devices and run **fully local** inference. They manage filter
+criteria and thresholds and can revert settings and model versions.
 
 Training runs on a private machine or self-hosted server (Linux, CUDA, or any
 appropriate ML stack). It is **not** required to run on an iPhone, iPad, or Mac.
@@ -153,23 +158,14 @@ Legend: [ ] stable contract   { } V1 provider   (( )) future provider
                       +-----------------------------+
 ```
 
-```mermaid
-flowchart LR
-  ST[App state\niCloud-aggregated] --> EX[[TrainingExportSink]]
-  EX --> V1S{{V1: user endpoint /\niCloud Drive / file}}
-  EX -.-> PRS(((Future: managed ingest\nopt-in)))
-  V1S --> TR[Training\nself-hosted V1]
-  PRS -.-> TRC[Training\nmanaged future]
-  TR --> MS[[ModelArtifactSource]]
-  TRC -.-> MS
-  MS --> INF[On-device inference\nunchanged in both modes]
-```
-
 Because inference consumes the **same** artifact format regardless of origin,
 there is **one** inference implementation. Premium is "just another provider pair"
-behind these two contracts. (See ADR-0007 and docs/12.)
+behind these two contracts. (See [section 7](07-module-catalog-contracts.md).)
 
 ## 2.3 What is V1, an interface, or future-only
+
+V1 means "no premium services"; it is delivered in releases R1 to R3
+([section 25.4](25-roadmap.md#254-releases-after-bootstrap)).
 
 | Element | Status |
 |---|---|
@@ -182,7 +178,7 @@ behind these two contracts. (See ADR-0007 and docs/12.)
 No premium-specific service, billing, auth backend, cloud pipeline, or commercial
 infrastructure is implemented in V1. Opening an account or subscribing must never
 auto-upload browsing data; Premium data flow begins **only** after explicit,
-separate opt-in. (See docs/13 privacy boundary and ADR-0008.)
+separate opt-in. (See [section 9](09-data-architecture.md#persistence-and-egress-policy).)
 
 ## 2.4 Premium orchestration (future context only)
 

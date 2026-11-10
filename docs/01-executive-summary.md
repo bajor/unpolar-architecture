@@ -4,44 +4,51 @@ status: Proposed
 ---
 # 1. Executive summary
 
-**[design choice]** Build a user-controlled, reversible filter for polarizing,
-radicalizing, propagandistic and manipulative content. The user defines their
-preferences; the authors do not impose a universal censor. Stock and openly
-licensed dataset-tuned starting models are independent of optional personal
-training. Minus/undo capture examples, the system labels them against confirmed
-criteria, and unreliable or insufficient data cannot train. Inference remains
-local; premium cloud training is excluded from V1.
+**[design choice]** unpolar is a reversible, user-controlled filter for
+polarizing, radicalizing, propagandistic and manipulative content in Safari on
+iPhone, iPad and Mac. The user defines what to reduce; the authors impose no
+universal censor. Inference runs on the device. Premium cloud training is
+excluded from V1.
 
-All product implementation is intended to be agent-generated. Humans approve
-requirements/decisions and inspect independent executed evidence. This blueprint
-therefore specifies constraints that compilers, deterministic analysis, tests,
-protected CI and runtime observations can enforce. AGENTS.md and LLM review alone
-are insufficient.
+All production code will be written by coding agents. Humans approve
+requirements and decisions and review evidence. The architecture therefore puts
+correctness in mechanisms that fail on their own: compilers in strict modes,
+linters, tests, a module registry, and CI gates that the agent cannot weaken
+without a human unblocking the build.
 
-| Decision | Verification-first result |
+## Decisions
+
+| Decision | Result | Where |
+|---|---|---|
+| Repository structure | One product monorepo `et/unpolar/unpolar`; generic skills and CI checks pinned from two shared GitHub repositories | [5](05-monorepo.md), [ADR-0019](adr/0019-product-monorepo.md) |
+| Impact analysis | `modules.yaml` registry drives `make impact`, git hooks and Buildkite `if_changed` | [5.5](05-monorepo.md#55-affected-closure), [24](24-buildkite-automation.md) |
+| Threat model | Agents are careless, not malicious: standard gates plus human-unblocked protected paths, no custom trusted-collector service | [20](20-enforcement.md), [ADR-0020](adr/0020-careless-agent-threat-model.md) |
+| Local and CI parity | Same `make` targets in harness hooks, pre-commit, pre-push and Buildkite | [20.2](20-enforcement.md#202-layers) |
+| Code style | Feature colocation; pure immutable domain in Swift; thin TypeScript adapters; zero source comments | [4](04-component-architecture.md), [27](27-functional-core-verification.md) |
+| Performance | Measured latency, memory and energy budgets on physical devices; PR, nightly and release tiers | [29](29-device-performance.md) |
+| Device floor | Oldest device class meeting the budgets; enforced with App Store capability keys before the first external build | [29.5](29-device-performance.md#295-supported-device-floor-and-app-store-gating), [ADR-0021](adr/0021-device-floor-and-energy-budgets.md) |
+| Model quality | Independent evaluation is a separate release gate | [8](08-ml-architecture.md) |
+
+## Releases
+
+| Release | Scope |
 |---|---|
-| Feature organization | Every feature has exactly one owning directory including logic/UI/adapters/contracts/tests/fixtures; compiler/AST/build graphs enforce it |
-| Functional style | Pure immutable domain transitions and typed effects; no hidden shared state; narrow explicit platform owners |
-| Contracts | Validated domain types/sum types, explicit failures, cancellation/retry/idempotency, state authority and mixed-version compatibility |
-| Test quality | Meaningful unit/integration/property tests and critical mutation kills, with bounded formal verification for consequential state machines |
-| Apple tooling | Official Xcode MCP for supported interactive work; Apple CLI for deterministic unattended native verification and profiling |
-| Trust | Independently promoted verifier/policy, actual expected-job/scenario inventory and exact-source evidence; candidate cannot weaken its own gates |
-| Future propagation | Metadata plus actual-target bootstrap and scheduled audit install/verify applicable skills, tooling and gates automatically |
-| ML assurance | Independent definitions/evaluation/splits/viewpoint/language/ambiguity checks; no benchmark or hardware claim without measurements |
-| Provenance | Entire links requirement, contract, implementation, map/skill, executed checks, artifacts, review and decision; provenance is not proof |
+| R1 | Safari extension on iOS, iPadOS and macOS; small fixed site list; bundled stock model; dim and reveal; thresholds; local minus/undo capture |
+| R2 | CloudKit sync, export, dataset-tuned starting model, validated model import and rollback |
+| R3 | Self-hosted personal training against confirmed criteria |
 
-The original draft's largest weaknesses were unforced repository fragmentation,
-global technical-layer feature scattering, incomplete contracts, obsolete-result
-races, unsupported iOS host assumptions, inference-dependent capture, unspecified
-sync/erasure, insufficient model assurance and unprotected green merge states.
-The [audit](26-audit-and-evidence.md) records concrete scenarios and residual risks.
+All requirements in [section 2](02-product-business-architecture.md) are kept;
+the release table orders delivery so each release can be solid before the next
+starts. Details: [section 25.4](25-roadmap.md#254-releases-after-bootstrap).
 
-**Actual status:** documentation and three independent infrastructure drafts are
-prepared locally. The Buildkite dispatcher is exercised by orchestration tests;
-the protected verifier/service is not provisioned. No product features, native
-build/profile, formal model or model-quality benchmark is claimed. No PR is merged.
+## Top risks
 
-**Acceptance:** the [rule matrix](20-enforcement-matrix.md) covers every mandatory
-constraint; [roadmap/bootstrap](25-infrastructure-roadmap.md) orders reviewable
-infrastructure PRs and requires meaningful allowed/denied evidence before product
-work. [Section 18](18-risks-and-unknowns.md) keeps unverified capabilities explicit.
+1. Inference may not fit in the Safari extension process on iPhone (memory,
+   latency, energy). Phase 0 measures this before feature work.
+2. The device floor cannot be tightened after the first App Store release.
+3. Model quality on the six supplied dimensions is unmeasured.
+
+Full register: [section 18](18-risks-and-unknowns.md).
+
+**Status:** documentation only. No product code, CI pipeline, device lab or
+benchmark exists yet. No PR is merged.
