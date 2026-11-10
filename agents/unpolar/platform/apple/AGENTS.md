@@ -13,8 +13,11 @@ Safari Web Extension. It holds wiring only: no decisions, no persistence logic.
 - On iPhone and iPad the message path is content script, then background script,
   then the native app extension. The containing app is not running while the
   user browses. Do not route inference or capture through it.
-- The extension process has a tight memory limit. Load the model lazily, unload
-  it on memory warning, and keep the budgets in `perf/budgets.yaml`.
+- Live inference runs only in the native extension handler, with the student
+  model the containing app already verified and compiled into the App Group
+  container. The handler never downloads, compiles or validates models. Load
+  lazily, unload on memory warning, stay inside `perf/budgets.yaml`.
+- Background script batches items; never send one native message per item.
 - Do not change `UIRequiredDeviceCapabilities` or deployment targets. The device
   floor is a product decision in ADR-0021 and cannot be tightened after release.
 - Signing, entitlements and App Group identifiers change only in release tasks.

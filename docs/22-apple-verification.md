@@ -137,7 +137,8 @@ requires nonpersistent iOS backgrounds or service workers.
 message validation, background unload/restart, stale replies and containing app
 not running. Persist required state; do not assume a continuously running companion
 inference process. Native-extension model-load, memory and execution-lifetime
-feasibility remains a physical-device acceptance experiment, not a promise.
+feasibility is a Phase 0 measurement ([section 30.5](30-inference-placement.md#305-phase-0-measurements-for-this-decision)),
+not a promise.
 
 ## 22.4 Compatibility matrix and performance decisions
 

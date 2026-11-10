@@ -27,13 +27,14 @@ without a human unblocking the build.
 | Code style | Feature colocation; pure immutable domain in Swift; thin TypeScript adapters; zero source comments | [4](04-component-architecture.md), [27](27-functional-core-verification.md) |
 | Performance | Measured latency, memory and energy budgets on physical devices; PR, nightly and release tiers | [29](29-device-performance.md) |
 | Device floor | Oldest device class meeting the budgets; enforced with App Store capability keys before the first external build | [29.5](29-device-performance.md#295-supported-device-floor-and-app-store-gating), [ADR-0021](adr/0021-device-floor-and-energy-budgets.md) |
+| Inference placement | Small student model distilled from basal-2.0-max runs in the Safari extension process; the containing app only prepares it; basal models stay off-device | [30](30-inference-placement.md), [ADR-0022](adr/0022-inference-placement.md) |
 | Model quality | Independent evaluation is a separate release gate | [8](08-ml-architecture.md) |
 
 ## Releases
 
 | Release | Scope |
 |---|---|
-| R1 | Safari extension on iOS, iPadOS and macOS; small fixed site list; bundled stock model; dim and reveal; thresholds; local minus/undo capture |
+| R1 | Safari extension on iOS, iPadOS and macOS; small fixed site list; bundled starting student model; dim and reveal; thresholds; local minus/undo capture |
 | R2 | CloudKit sync, export, dataset-tuned starting model, validated model import and rollback |
 | R3 | Self-hosted personal training against confirmed criteria |
 
@@ -43,8 +44,9 @@ starts. Details: [section 25.4](25-roadmap.md#254-releases-after-bootstrap).
 
 ## Top risks
 
-1. Inference may not fit in the Safari extension process on iPhone (memory,
-   latency, energy). Phase 0 measures this before feature work.
+1. The device must run a student small enough for the Safari extension process
+   (basal-2.0-mini needs at least 1.1 GB); whether such a student is accurate
+   enough is unmeasured. Phase 0 measures this before feature work.
 2. The device floor cannot be tightened after the first App Store release.
 3. Model quality on the six supplied dimensions is unmeasured.
 

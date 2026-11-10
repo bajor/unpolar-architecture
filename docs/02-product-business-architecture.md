@@ -63,6 +63,11 @@ The same pipeline applies to self-hosted and future Premium training.
 
 ### Stable requirement references
 
+**[decision needed]** The basal starting models cannot run on iPhone; the
+device runs a distilled student ([section 30.4](30-inference-placement.md#304-the-student-model)).
+REQ-MODEL-CHOICE's "stock basal" option needs a product decision on its meaning.
+The wording below is unchanged until then.
+
 This table is the only definition of requirement IDs. Tests carry these IDs as
 tags and the TRACE-01 gate ([section 20](20-enforcement.md)) fails when an ID
 has no tagged test or a test uses an unknown ID. They do not claim implemented

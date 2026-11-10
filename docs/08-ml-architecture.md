@@ -11,10 +11,15 @@ preference prediction is not an objective rhetoric annotation or factual verdict
 
 ## 8.1 Candidate model and evidence limits
 
-The prior draft selected basal-2.0-mini for on-device inference and basal-2.0-max
-as a self-hosted labeling candidate. Retain that family as a candidate, not a
-validated iOS runtime or quality decision. Stock and openly licensed dataset-tuned
-starting variants remain independent of optional personal adaptation.
+The prior draft selected basal-2.0-mini for on-device inference. That is not
+deployable on iPhone: it is a 1.5B-parameter model with a 1.1 GB smallest file,
+far above the Safari extension memory ceiling. **[design choice]** The device
+model is a small multilingual encoder "student" distilled from basal-2.0-max
+labels; basal-2.0-max (and optionally basal-2.0-mini) run only on user-controlled
+hardware as teacher and evaluator. Placement, evidence and rejected options are
+in [section 30](30-inference-placement.md). Stock and dataset-tuned starting
+variants remain independent of optional personal adaptation; what "stock" means
+for a distilled student is an open product decision (section 30.4).
 
 **[verified, upstream documentation only]** The pinned basal fine-tuning guide
 requires fitted calibration after adaptation and describes target/model paths it
@@ -25,8 +30,9 @@ product's six dimensions, languages, quantization or extension process.
 Remove the old unsourced ranking of trees, embeddings and transformers. Compare
 candidate implementations using the same independent task corpus, hardware and
 resource budget. Do not reject a simpler classifier without those measurements.
-A Swift/native runtime port and fitted calibration for its actual numeric output
-must be demonstrated; a Python MLX/GGUF release alone does not prove iOS support.
+The student's Core ML (or Core AI) export and fitted calibration for its actual
+numeric output must be demonstrated on device; a Python, MLX or GGUF release
+alone does not prove iOS support.
 
 ## 8.2 Operational definitions and independent stewardship
 
@@ -141,7 +147,8 @@ model gate cannot be repaired by changing the benchmark to match model behavior.
    Minus-only collection is biased: if it cannot supply credible retain examples
    or an adequate held-out set, skip training and report insufficient data. Do not
    invent opposite labels or ask the user to manually annotate missing examples.
-5. Fine-tune the selected starting model on eligible training data only; fit
+5. Retrain the device student's heads or small adapter on eligible training
+   data only (section 30.4); fit
    calibration and evaluate criteria adherence on the separate held-out sets.
    Publish only if the quality gates pass. Otherwise keep the active model.
 6. Record criteria revision, labeling model/prompt version, reliability policy,

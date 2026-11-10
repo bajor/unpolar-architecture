@@ -34,7 +34,9 @@ Legend: --> device-local flow; ==> authorized external transfer
    origin, schema, size, deadline and correlation at each boundary.
 2. Classification orchestration computes the full semantic cache identity. A hit
    is valid only for the exact input, model/calibration/profile/context revisions.
-3. For a miss, run visible-first bounded inference. Cancellation or insufficient
+3. For a miss, the background script batches visible items into one native
+   message; the extension handler runs the prepared student model
+   ([section 30](30-inference-placement.md)). Cancellation or insufficient
    evidence returns a typed unavailable/abstain result. A heuristic prefilter is
    part of end-to-end evaluation, including its skipped false negatives.
 4. Pure policy combines current preferences, valid observations and separately

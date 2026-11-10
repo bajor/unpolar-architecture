@@ -17,14 +17,14 @@ No budget number below is invented. Every budget starts as `null` in
 
 ## 29.1 Why this comes first
 
-The classifier runs inside the Safari native app extension process on iPhone and
-iPad ([section 3](03-system-context.md)). App extensions run under tighter memory
-limits than apps. **[unverified forum report]** iOS 15.1 raised the Safari
-extension limit to 80 MB ([Apple Developer Forums](https://developer.apple.com/forums/thread/687642));
-no current official figure was found. If the selected model cannot load and run
-within the real limit on floor devices, inference has to move (for example to a
-smaller model or a JavaScript/WebAssembly runtime in the extension) and sections
-3, 6 and 8 change. Phase 0 therefore measures this before feature work.
+The classifier runs inside the Safari native app extension process on iPhone,
+iPad and Mac ([section 30](30-inference-placement.md)). App extensions run under
+tighter memory limits than apps. **[verified, 2021]** An Apple engineer stated
+the Safari extension limit rose to 80 MB in iOS 15.1
+([Apple Developer Forums](https://developer.apple.com/forums/thread/687642));
+no current official figure was found. The previously selected basal-2.0-mini
+needs at least 1.1 GB, so the device runs a distilled student instead. Phase 0
+measures the real ceiling and the student before feature work.
 
 ## 29.2 Metrics
 
@@ -37,6 +37,8 @@ smaller model or a JavaScript/WebAssembly runtime in the extension) and sections
 | Energy | Instruments Power Profiler (iOS 26 and later), A/B session | Scroll session on device |
 | Thermal state | `ProcessInfo.thermalState` sampled in perf builds | Scroll session on device |
 | Safari responsiveness | Fixture page records `requestAnimationFrame` gaps; count gaps above a threshold | Scroll session on device |
+| Extension handler memory ceiling | Step allocation until termination; `phys_footprint` and jetsam report | Phase 0, then each new OS major version |
+| Handler cold loads per minute of browsing | Perf-build signpost on model load | Scroll session on device |
 | Container app launch | `XCTApplicationLaunchMetric` | Device |
 | Capture store growth | Bytes per 100 minus marks | Simulator and device |
 
@@ -92,6 +94,11 @@ The floor is the oldest device class that meets every budget in Phase 0.
    `ipad-minimum-performance-m1`. There is no RAM key. Read the exact device
    list for each key from [Apple's capability table](https://developer.apple.com/support/required-device-capabilities/)
    when deciding; this review could not extract the per-key lists.
+   **[verified, secondary]** iOS 27 supports iPhone 11 (A13) and later
+   ([AppleInsider](https://appleinsider.com/articles/26/06/08/ios-27-keeps-iphone-11-and-newer-compatibility)),
+   so an iOS 27 deployment target alone excludes older iPhones; older iPads
+   may still need the key. **[assumption]** Core ML reaches the Neural Engine
+   on A12 and later only; confirm on the floor device in Phase 0.
 2. **Irreversible:** App Store Connect rejects an update that adds stricter
    required capabilities (ITMS-90109), because existing customers could no
    longer run it. Raising the deployment target in an update is accepted.

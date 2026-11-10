@@ -46,27 +46,24 @@ Legend: --> must merge before.
 
 ## 25.3 Phase 0: feasibility measurement
 
-Answer before any feature PR merges:
+Answer before any feature PR merges. The inference-placement questions and
+their stop rule are owned by [section 30.5](30-inference-placement.md#305-phase-0-measurements-for-this-decision):
+the extension handler's real memory ceiling and lifetime, student candidates'
+size, latency and energy on the Neural Engine, student quality, and the
+Foundation Models baseline. In addition:
 
-1. Does the candidate model, at the chosen quantization, load and classify
-   inside the Safari native extension process on each matrix device without
-   being terminated? Record peak memory.
-2. Per-item latency and model cold-load time per device.
-3. Energy and thermal cost of a scroll session, A/B (section 29.3).
-4. If question 1 fails: the same measurements for the fallback paths, a smaller
-   model, and a JavaScript or WebAssembly runtime inside the extension.
-5. Bundle size impact of shipping the model in the app.
-6. Which device classes meet all budgets: that is the floor proposal.
+1. Energy and thermal cost of a scroll session, A/B (section 29.3).
+2. Bundle size impact of shipping the student model in the app.
+3. Which device classes meet all budgets: that is the floor proposal.
 
-Output: `perf/budgets.yaml` values, the selected runtime path, the floor and
-App Store capability key, recorded in ADR-0021. If no acceptable path exists,
-stop and revise sections 3, 6 and 8 before feature work.
+Output: `perf/budgets.yaml` values, the selected student and runtime (ADR-0022),
+the floor and App Store capability key (ADR-0021).
 
 ## 25.4 Releases after bootstrap
 
 | Release | Modules | Requirements delivered |
 |---|---|---|
-| R1 | `model-management` (bundled stock model only), `content-filtering` (small fixed site list), `filter-settings`, `feedback-collection` (local capture and undo) | REQ-AGENCY, REQ-REVEAL-PRECEDENCE, REQ-MINUS-UNDO (local capture), REQ-LOCAL-INFERENCE, REQ-EFFICIENCY, REQ-DEVICE-FLOOR |
+| R1 | `model-management` (bundled starting student model), `content-filtering` (small fixed site list), `filter-settings`, `feedback-collection` (local capture and undo) | REQ-AGENCY, REQ-REVEAL-PRECEDENCE, REQ-MINUS-UNDO (local capture), REQ-LOCAL-INFERENCE, REQ-EFFICIENCY, REQ-DEVICE-FLOOR |
 | R2 | `device-sync` (CloudKit, export), `model-management` (dataset-tuned model, validated import, rollback) | REQ-MODEL-CHOICE, REQ-MODEL-ATOMIC, REQ-TRANSFER-CONSENT |
 | R3 | `local-training` (self-hosted personal training) | REQ-PERSONAL-OPTIN, REQ-SYSTEM-LABELING, REQ-V1-NO-PREMIUM |
 
