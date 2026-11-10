@@ -4,15 +4,15 @@ status: Proposed
 ---
 # 4. Feature ownership and component architecture
 
-**[design choice]** All feature-specific implementation lives under exactly one
-`features/<id>/` root in the product repository. Technical layers exist within
+All feature-specific implementation lives under exactly one
+`features/<id>/` root in the repository. Technical layers exist within
 that feature. Pure domain functions receive immutable values and return immutable
 results. [Functional-core rules](27-functional-core-verification.md) apply to
 all first-party product languages.
 
 ## Ownership and volatility
 
-| Feature | Responsibility and state authority | Private adapters and UI |
+| Repository | Responsibility and state authority | Private adapters and UI |
 |---|---|---|
 | `content-filtering` | Extraction identity, inference requests, pure presentation policy, ephemeral bounded classification cache and per-page generations | Site DOM adapters, Safari message adapters, dim/reveal UI, inference runtime port |
 | `feedback-collection` | Bounded captures, mark/undo causal events, transactional local capture/outbox | Minus/undo UI, process-safe App Group persistence, capture validation |

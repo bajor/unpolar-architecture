@@ -25,8 +25,6 @@ are insufficient.
 | Contracts | Validated domain types/sum types, explicit failures, cancellation/retry/idempotency, state authority and mixed-version compatibility |
 | Test quality | Meaningful unit/integration/property tests and critical mutation kills, with bounded formal verification for consequential state machines |
 | Apple tooling | Official Xcode MCP for supported interactive work; Apple CLI for deterministic unattended native verification and profiling |
-| Skills | Pinned copied/adapted pstack and selected Dimillian workflows in tools-configs; app-specific skill/maps remain in the product repo |
-| CI/CD | Reusable modular Buildkite pipelines/checks in buildkite-pipelines; product repos contain pinned references/configuration |
 | Trust | Independently promoted verifier/policy, actual expected-job/scenario inventory and exact-source evidence; candidate cannot weaken its own gates |
 | Future propagation | Metadata plus actual-target bootstrap and scheduled audit install/verify applicable skills, tooling and gates automatically |
 | ML assurance | Independent definitions/evaluation/splits/viewpoint/language/ambiguity checks; no benchmark or hardware claim without measurements |
