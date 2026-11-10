@@ -1,7 +1,0 @@
-create-verification-skill: raw validator incompatibility confirmed; projected metadata, invocation flag, local links, license, provenance, file integrity and tamper rejection passed
-maintain-verification-skill: raw validator incompatibility confirmed; projected metadata, invocation flag, local links, license, provenance, file integrity and tamper rejection passed
-create-formal-verification-skill: raw validator incompatibility confirmed; projected metadata, invocation flag, local links, license, provenance, file integrity and tamper rejection passed
-maintain-formal-verification-skill: raw validator incompatibility confirmed; projected metadata, invocation flag, local links, license, provenance, file integrity and tamper rejection passed
-correct: raw validator incompatibility confirmed; projected metadata, invocation flag, local links, license, provenance, file integrity and tamper rejection passed
-no-comments: raw validator incompatibility confirmed; projected metadata, invocation flag, local links, license, provenance, file integrity and tamper rejection passed
-No application workflow, formal proof, CI enforcement or agent discovery was executed.
