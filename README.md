@@ -1,12 +1,25 @@
-# unpolar-architecture
+# unpolar architecture
 
-Architecture blueprint and repository-governance plan for **unpolar** — an
-open-source, privacy-preserving, on-device system that reduces exposure to
-polarizing, radicalizing, and manipulative online content on Safari
-(iPhone, iPad, Mac).
+Architecture and engineering governance for an open-source application that lets
+users reduce content they personally consider polarizing or unwanted.
 
-The name is a double meaning: **unpolarize** (reduce polarization) and
-**polar bear**.
+This is the first bounded verification-first architecture review unit. It defines
+product invariants, repository/module ownership and the enforcement contract.
+It contains documentation only; no product feature or operational gate is claimed.
 
-This repository is documentation only; it contains no application code.
-See `docs/` and `agents/`. Licensed under Apache-2.0.
+Read [the foundation](docs/architecture-foundation.md), then
+[ADR-0013](docs/adr/0013-repository-boundaries.md). The
+[full reference draft](https://entire.com/et/unpolar/-/trails/1/changes/unpolar-architecture/1)
+contains the larger target specification and planned follow-up units; it is not a
+single merge-ready review. Follow-ups cover detailed typed contracts/state/privacy
+and then protected CI, Apple tooling, skills and automatic bootstrap.
+
+Generic skills live in [tools-configs](https://github.com/bajor/tools-configs).
+Reusable CI pipelines/checks live in
+[buildkite-pipelines](https://github.com/bajor/buildkite-pipelines).
+Application-specific verification skills, feature descriptors and scenarios stay
+inside the future product repository. Consumers pin shared implementations rather
+than independently maintain copies.
+
+[Document index](docs/index.md). Project license: Apache-2.0; third-party materials
+retain their upstream terms. No PR merge is authorized by this work.
