@@ -20,7 +20,6 @@ are insufficient.
 
 | Decision | Verification-first result |
 |---|---|
-| Repository boundaries | One future product monorepo plus existing architecture, generic skills and shared pipeline homes; independently released packages |
 | Feature organization | Every feature has exactly one owning directory including logic/UI/adapters/contracts/tests/fixtures; compiler/AST/build graphs enforce it |
 | Functional style | Pure immutable domain transitions and typed effects; no hidden shared state; narrow explicit platform owners |
 | Contracts | Validated domain types/sum types, explicit failures, cancellation/retry/idempotency, state authority and mixed-version compatibility |
