@@ -1,0 +1,46 @@
+schema: 1
+status: example_values_null_until_phase_0
+devices:
+  floor-iphone:
+    model: null
+    os_build: null
+  current-iphone:
+    model: null
+    os_build: null
+  floor-ipad:
+    model: null
+    os_build: null
+  mac-m1:
+    model: null
+    os_build: null
+engine_benchmark:
+  warmup_iterations: null
+  measured_iterations: null
+  corpus: perf/fixtures/engine-corpus-v1.jsonl
+scroll_session:
+  duration_seconds: null
+  scroll_interval_ms: null
+  fixture_page: perf/fixtures/pages/feed-v1.html
+classification_cap_per_minute: null
+budgets:
+  floor-iphone:
+    inference_latency_p95_ms:
+      max: null
+      max_regression_pct: null
+    model_cold_load_ms:
+      max: null
+      max_regression_pct: null
+    extension_peak_memory_mb:
+      max: null
+      max_regression_pct: null
+    cpu_seconds_per_100_items:
+      max: null
+      max_regression_pct: null
+    session_energy_delta_pct:
+      max: null
+      max_regression_pct: null
+    frame_gaps_over_threshold_per_minute:
+      threshold_ms: null
+      max: null
+      max_regression_pct: null
+    max_thermal_state: fair

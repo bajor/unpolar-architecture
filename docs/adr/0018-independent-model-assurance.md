@@ -11,7 +11,7 @@ Upstream calibration/algorithm rankings do not prove task quality or iOS
 feasibility. Teacher-generated gold can reproduce teacher errors. Dataset-card
 licenses and public availability are not complete redistribution permission.
 
-Evidence: [research snapshot](../research/0001-verification-tooling.md).
+Open risks: [section 18](../18-risks-and-unknowns.md).
 
 ## Decision
 
@@ -31,8 +31,8 @@ no mandatory manual user annotation. Premium remains excluded from V1.
 
 Specification: [owned architecture section](../08-ml-architecture.md).
 Required fitness functions: ML-01, PERF-01, SEC-01 and approved independent evaluation policy; see the
-[authoritative matrix](../20-enforcement-matrix.md) for exact IDs/commands.
+[gate catalog](../20-enforcement.md) for exact IDs/commands.
 Acceptance includes passing baseline and meaningful deliberate violation, current
 source/policy evidence, independent review and the relevant
-[infrastructure PRs](../25-infrastructure-roadmap.md). This proposed decision is
+[infrastructure PRs](../25-roadmap.md). This proposed decision is
 not evidence that those checks are implemented or its supersession ratified.

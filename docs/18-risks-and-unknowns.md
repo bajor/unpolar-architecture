@@ -4,38 +4,27 @@ status: Proposed
 ---
 # 18. Risks, unresolved decisions and release blockers
 
-**[design choice]** Unknown thresholds or unavailable checks block the applicable
-admission/release promise. They do not become green by omission. No benchmark,
-proof, native runtime capability or host-protection result is invented here.
+**[design choice]** An unknown threshold or an unavailable check blocks the
+release that depends on it. It never becomes green by omission. Ordered by the
+damage if wrong.
 
-| Risk or unresolved choice | Current evidence/status | Required owner and acceptance |
+| Risk or open decision | Current evidence | Owner and closing evidence |
 |---|---|---|
-| iOS inference process/lifecycle | Prior containing-app assumption contradicted by Apple messaging; actual native-extension feasibility unverified | Apple/runtime owner proves model/runtime/requests with containing app stopped, process termination and physical resource limits |
-| Native model portability | Upstream Python/MLX/GGUF availability does not establish a Swift/iOS extension port or equivalent calibration | Runtime owner validates exact base/adapter/tokenizer/quantization/runtime/calibration tuple |
-| Device support and performance budgets | No selected supported device floor, measured latency/energy/RAM or approved thresholds | Product owner approves supported matrix after physical experiments; undefined budgets block release |
-| Target-domain/model quality | No independent benchmark or acceptable per-slice FP/FN/calibration threshold | Independent benchmark steward approves rubrics, splits, language/viewpoint/ambiguity slices and uncertainty policy |
-| Personal training sufficiency | Minus-only capture may lack retain examples and reliable holdout | Trainer skips insufficient runs without fabricated labels or manual product annotation |
-| Artifact signer trust/resource safety | Signature/hash shape alone is insufficient | Security owner specifies trust enrollment, archive/tensor limits and activation/crash recovery properties |
-| CloudKit scheduling/account boundaries | Actual app/extension transaction and sync scheduling not exercised | Sync owner tests account change, offline, quota, crash/replay, cloud-confirmed export and erasure propagation |
-| Erasure and external copies | Undo is not deletion; exported/trained effects cannot be recalled universally | Privacy owner defines retention/tombstone/backup/endpoint receipts and discloses limits |
-| Contract generation and mixed-version support | Schema generator and actual Swift/TS/Python conformance not selected/executed | Contract owner qualifies pins and old/new consumer fixtures before implementation |
-| Restricted purity analysis | General purity is undecidable for unrestricted code; dynamic dispatch/macros/native calls create coverage gaps | Verifier owner qualifies a restricted subset, unresolved-call denial and alias/effect fixtures |
-| Swift properties/mutation | Swift property runner compatibility and scoped SwiftSyntax mutation runner unqualified | Test-infrastructure owner demonstrates compatible runner plus meaningful critical-mutant kills |
-| Comment grammar coverage/legal metadata | Cross-language deterministic checker not implemented; tool directives need exact exceptions | Verifier owner qualifies all admitted source grammars and controlled legal/tool patterns |
-| Skill metadata/discovery | Apple metadata checks pass; raw pstack validator rejects preserved disable-model-invocation key; four-harness effective loading untested | Skills owner resolves validator/harness compatibility without silently dropping invocation policy; execute canaries |
-| Shared skill/pipeline promotion | Drafts are uncommitted; no approved catalog/source commit contains them yet | Independent maintainer reviews/splits/promotes immutable releases; do not pin absent payloads |
-| Buildkite worker/admission trust | Dispatcher only; real protected verifier/service/identity and pools unprovisioned | CI owner proves missing/no-op/forged/wrong-revision denial and credential isolation |
-| Entire preview integration | Guides disagree on identifiers/missing results; observed architecture gates disabled/no CI | Host admin proves real selector and stale/pre-install/canceled/missing-result denial; exact-revision admission or explicit blocker |
-| Evidence retention and privacy | Storage plan, access and retention not provisioned | Evidence owner establishes private retention receipts and deletion/redaction controls |
-| Site drift/accessibility | No real site adapters yet; markup and permissions change | Feature owner validates synthetic fixtures plus actual observable Safari journeys and failure-open behavior |
-| Review completeness | Independent design reviews and one local CI/skills code review completed; two additional reviewers hit usage limits; published-revision Claude review remains outstanding | Complete independent exact-published-revision review before readiness; local tests are not that review |
-| Architecture review size | Comprehensive draft exceeds one 15-minute review | Publish coherent review units per roadmap; do not disguise a large PR as several commits |
+| Inference does not fit in the iOS Safari extension process | Unverified; forum reports of an 80 MB extension limit (iOS 15.1); no official current figure | Runtime owner: Phase 0 measurements on the floor iPhone and iPad ([section 25.3](25-roadmap.md#253-phase-0-feasibility-measurement)) |
+| Device floor is irreversible after first release | App Store rejects stricter `UIRequiredDeviceCapabilities` in updates (ITMS-90109) | Product owner: ADR-0021 accepted with measured floor before the first external build |
+| Energy cannot be measured unattended | Power Profiler reads 0 while charging; `xctrace` support for it unqualified | Perf owner: qualify in PR [4/8], else proxies in CI plus human release review |
+| Safari automation for the scroll session | XCUITest driving Safari and the extension-enable step are unqualified | Perf owner: working PERF-02 run on one device in PR [4/8] |
+| Native model portability | Upstream Python, MLX or GGUF releases do not prove a Swift or Core ML port with matching calibration | Runtime owner: exact base, adapter, tokenizer, quantization, runtime and calibration tuple validated on device |
+| Model quality on the supplied dimensions | No independent benchmark or per-slice threshold | Benchmark steward: rubrics, frozen holdout, slices and thresholds ([section 8](08-ml-architecture.md)) |
+| Personal training data sufficiency (R3) | Minus-only capture may lack retain examples | Trainer skips insufficient runs; no fabricated labels or manual annotation |
+| Swift property and mutation tooling | SwiftCheck inactive since 2022; `swift-property-based` and `muter` active but unqualified | Test-infrastructure owner: qualification in PRs [3/8] and [8/8]; PROP-01 for Swift blocks until then |
+| Harness hook support outside Claude Code | Codex, Pi and OpenCode hook capabilities unconfirmed | Tooling owner: PR [7/8]; Buildkite stays authoritative |
+| Registry drift from real imports | DEP-01 depends on per-language import extraction | Tooling owner: seeded undeclared import fails in PR [2/8] |
+| Buildkite Entire integration in preview | One aggregate check per pipeline; check name not yet observed | CI owner: `entire trail merge --dry-run` blocked by a failing build before first product merge |
+| Site DOM drift and accessibility | No site adapters yet; markup changes without notice | Feature owner: fixtures per site, failure-open extraction, smoke journeys |
+| CloudKit scheduling and account change (R2) | Not exercised | Sync owner: account change, offline, quota, crash and replay tests |
+| Erasure and exported copies (R2) | Undo is not deletion; exported or trained effects cannot be recalled | Privacy owner: retention and tombstone policy, disclosed limits |
+| Artifact signer trust (R2 import) | Hash or signature alone is not trust | Security owner: trust enrollment and archive limits |
 
-Source and rationale are in [the research snapshot](research/0001-verification-tooling.md),
-[executed evidence](26-audit-and-evidence.md) and the specific contract/CI/Apple/ML
-sections. V1 remains independent from future premium cloud training.
-
-**Acceptance:** each blocker has a concrete experiment/check and an accountable
-role; only observed evidence can close it. Maintain unresolved status after a
-document-only mitigation, missing hardware, inconclusive measurement or failed
-review session. No safeguard is declared operational solely by this blueprint.
+**Acceptance:** each row closes only with the named evidence. A document-only
+mitigation, missing hardware or an inconclusive measurement leaves it open.

@@ -49,15 +49,6 @@ Legend: --> data/approval flow; [ ] independently owned artifact
                                   [release or rejection; never auto-pass]
 ```
 
-```mermaid
-flowchart LR
-  R[Approved rubric and frozen holdout] --> E[Independent evaluator]
-  T[Training and calibration inputs] --> M[Candidate artifact]
-  M --> E
-  E --> V[Slice results and uncertainty]
-  V --> A[Release decision]
-```
-
 ## 8.3 Supplied detector schema
 
 **[design choice]** Initial supplied dimensions are us-vs-them framing,
@@ -98,7 +89,7 @@ revision and terms pass [section 14](14-licensing-strategy.md).
 | Whole pipeline | Extraction, truncation, heuristic skips, cache and presentation; Stage-0 false negatives count in final recall |
 | Personal adaptation | Criteria adherence, wrong-base/criteria rejection, adequate retain examples, explicit disable/rollback and no rhetoric-label overwrite |
 | Calibration/runtime | Fitted parameters tied to exact weights/runtime/quantization; reliability and threshold policy on held-out data |
-| Device feasibility | Actual process, physical device, cold/warm load, peak memory, thermal/energy and latency distributions |
+| Device feasibility | Actual process, physical device, cold/warm load, peak memory, thermal/energy and latency distributions; method and budgets in [section 29](29-device-performance.md) |
 
 Quality thresholds, minimum samples and acceptable uncertainty require an approved
 policy before model release. They are currently **[assumption / unresolved]**.

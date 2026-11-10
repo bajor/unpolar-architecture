@@ -30,17 +30,6 @@ Apple device
                               explicit import on each device
 ```
 
-```mermaid
-flowchart TB
-  CS[Safari content script] --> BG[Background or service worker]
-  BG --> NE[Native Safari app extension]
-  NE --> AG[(App Group storage)]
-  APP[Containing Apple app] --> AG
-  APP --> CK[(User private CloudKit database)]
-  APP -->|Consented export| TR[User-controlled trainer]
-  TR -->|Explicit validated import| APP
-```
-
 **[verified]** Apple documents separate containing-app, JavaScript and native app
 extension sandboxes. A content script relays through extension background code;
 native messaging reaches the native app extension. This is not a guarantee that
@@ -51,6 +40,8 @@ the containing iOS app can service inference while Safari is running.
 format, request lifecycle, load time and memory budget must work in the actual
 supported process on physical iPhone/iPad hardware. No always-running companion,
 unbounded background execution, or automatic iOS app-to-page push is assumed.
+This is measured first, in Phase 0 ([section 25.3](25-roadmap.md#253-phase-0-feasibility-measurement)),
+against the budgets in [section 29](29-device-performance.md).
 
 | Boundary | Allowed data | Authority and restrictions |
 |---|---|---|

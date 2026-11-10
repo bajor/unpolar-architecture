@@ -9,11 +9,11 @@ timestamp: 2026-11-09
 
 **[design choice]** Every iOS, iPadOS, macOS or Safari-native target uses Apple's
 official tooling wherever it supplies the required capability. These are workflow
-specifications, not native execution results: this executor is Linux without
-`xcrun`. No Xcode build, simulator/device run, MCP handshake or profile passed here.
+specifications; none has been executed yet.
 Shared-skill selection, licenses and distribution belong in
-[section 21](21-shared-skills-and-distribution.md); the mandatory rule-to-gate
-matrix belongs in [section 20](20-enforcement-matrix.md). The
+[section 21](21-skills.md); the gate catalog
+is in [section 20](20-enforcement.md); performance budgets and the device floor
+are in [section 29](29-device-performance.md). The
 [functional-core specification](27-functional-core-verification.md) owns purity,
 explicit effect/state ownership, property testing and mutation-testing rules.
 
@@ -22,9 +22,8 @@ explicit effect/state ownership, property testing and mutation-testing rules.
 **[verified]** Apple documents `xcrun mcpbridge` for external agents, Xcode access
 permission in Intelligence settings, and opening the project before prompting.
 Its [external-agent documentation](https://developer.apple.com/documentation/xcode/giving-external-agents-access-to-xcode)
-provides these Claude/Codex examples. Installed Pi 1.5.0 and OpenCode 2.2.0 help
-support the analogous stdio command syntax; this establishes syntax, not a Mac
-connection. See [Pi's pinned MCP documentation](https://github.com/badlogic/pi-mono/blob/c9dd2c530160a2c698959771955a682b2b0c5161/packages/coding-agent/docs/mcp.md)
+provides these Claude/Codex examples. Pi and OpenCode document analogous stdio
+MCP configuration; that establishes syntax, not a working connection. See [Pi's pinned MCP documentation](https://github.com/badlogic/pi-mono/blob/c9dd2c530160a2c698959771955a682b2b0c5161/packages/coding-agent/docs/mcp.md)
 and [OpenCode MCP documentation](https://opencode.ai/docs/mcp-servers/).
 
 ```sh
@@ -61,14 +60,6 @@ Legend: --> invokes or produces; each run records its source identity.
 [feature scenario] --> [interactive: official Xcode MCP] --> [evidence]
        |
        +-------------> [unattended: native Apple CLI] ---> [evidence]
-```
-
-```mermaid
-flowchart LR
-  S[Feature scenario] --> M[Interactive: official Xcode MCP]
-  S --> C[Unattended: native Apple CLI]
-  M --> E[Evidence]
-  C --> E
 ```
 
 ## 22.2 Native preflight, builds and result inspection
@@ -161,11 +152,9 @@ tier. Pairing, Developer Mode, signing and supported host/runtime combinations
 are prerequisites. macOS UI tests need an appropriate GUI session. Serialize
 exclusive devices and isolate fixtures/simulators.
 
-**[design choice]** `apple-performance` captures CPU, memory/allocations, cold/warm
-startup, UI hitches/rendering/main-thread blocking, model load/inference, and
-relevant disk/network activity. Measure energy/thermal behavior only through
-supported hardware/instruments. Discover approved templates/devices and inspect
-`man xctrace` and installed record/export help before using this recording recipe:
+**[design choice]** `apple-performance` is the diagnostic workflow: CPU,
+allocations, launch, hitches and main-thread blocking, model load and inference,
+captured with Instruments and `xctrace` after reading the installed help:
 
 ```sh
 xcrun xctrace record --template "$APPLE_TRACE_TEMPLATE" \
@@ -173,22 +162,11 @@ xcrun xctrace record --template "$APPLE_TRACE_TEMPLATE" \
   --time-limit "$APPLE_TRACE_DURATION" --output "$APPLE_TRACE_PATH"
 ```
 
-Select a source-matched process and supported duration units; export nonempty
-tables against the captured installed schema. Preserve traces and symbols when
-human Instruments interpretation is necessary. [XCTest metrics](https://developer.apple.com/documentation/xctest/performance-tests)
-provide timing, CPU, memory, hitch, launch, storage and signpost measurements.
+Budgets, benchmarks, the device matrix, energy measurement and pass/fail rules
+are owned by [section 29](29-device-performance.md). Simulators cannot establish
+battery, thermal, inference throughput or physical UI performance.
 **[verified]** [Apple's simulator guidance](https://developer.apple.com/documentation/metal/developing-metal-apps-that-run-in-simulator)
 explains that simulator GPU behavior differs from hardware.
-
-**[design choice]** Performance claims require physical target devices. Compare
-baseline/candidate using repeated, interleaved samples on the same hardware/OS,
-toolchain, configuration, fixtures/model, power/thermal state and workload.
-Record warmups, raw values/units, variability and approved comparison method.
-Budgets, sample counts and noise/rerun limits remain TBD before gate activation;
-no benchmark results or universal regression percentage is invented. A confirmed
-budget violation fails; unresolved noise or missing measurements is inconclusive
-and blocks the applicable gate. Simulator diagnosis cannot establish battery,
-thermal, hardware inference throughput or physical UI-performance guarantees.
 
 ## 22.5 Release, evidence and acceptance
 
@@ -197,6 +175,9 @@ archive/export, bundle IDs, nested signatures, provisioning and entitlements
 against its approved App Store/iOS or Developer ID route. Official `codesign`,
 applicable Gatekeeper assessment and `stapler` validation follow installed help.
 A valid signature alone does not prove correct App Groups/Safari permissions.
+It also checks that the archived `Info.plist` files carry the
+`UIRequiredDeviceCapabilities` key and deployment targets fixed by ADR-0021,
+because a missing key cannot be added in a later update.
 Require release journeys and physical matrix/performance evidence; publishing
 or signing-configuration changes require their own authorization.
 
@@ -205,13 +186,13 @@ model/fixture digests, command arguments, test assertions/results, CI run ID and
 artifact hashes. Retain `.xcresult`, logs/crashes, screenshots, raw samples,
 `.trace` exports and symbols as applicable; redact private inputs/signing data.
 Clean only run-owned resources after collection; quarantine failed cleanup.
-The [Buildkite collector](24-buildkite-automation.md) binds evidence to the exact
-merge candidate and links its manifest to Entire. Transcripts/configuration cannot prove tool
-usage or correctness; independent native CI remains required.
+[Buildkite](24-buildkite-automation.md) keeps these as build artifacts of the
+exact commit. Transcripts and configuration cannot prove tool usage or
+correctness; native CI remains required.
 
 Acceptance requires Mac capability canaries, successful expected native tests,
 observable smoke journeys, applicable physical measurements and deliberate-failure
 demonstrations: wrong destination, empty tests, crash, stale screenshot, empty
 trace export and a seeded performance defect must produce nonpassing results.
-All missing native demonstrations remain explicitly outstanding; see the
-[executed-evidence audit](26-audit-and-evidence.md).
+None of these has run yet; they are acceptance work for PRs [3/8] and [4/8] in
+[section 25](25-roadmap.md).
