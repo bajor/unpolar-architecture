@@ -26,7 +26,7 @@ Each device step runs the `device-perf` protocol; each nightly and release
 device group starts with the `handler-limit-probe` idle reading, so an OS
 update that changes the limit fails before benchmarks run.
 
-All three live in the monorepo because their steps name unpolar modules,
+All four live in the monorepo because their steps name unpolar modules,
 devices and budgets. Only generic checks come from the shared plugin.
 
 ## 24.2 How selection works

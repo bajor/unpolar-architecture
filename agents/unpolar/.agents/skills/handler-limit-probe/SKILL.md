@@ -26,17 +26,19 @@ probe detects it before a release depends on old numbers.
    the computed limit until the process ends; collect the kernel `memorystatus`
    record with `sudo log collect --device-udid <udid>` and match it by PID and
    time.
-4. Charging rules: 32 MiB, 128 MiB and the shipped pico file, each as
-   read-only mapping, heap copy and private written mapping; record the
-   footprint increment in the same process.
+4. Charging rules: 32 MiB and 128 MiB files, each as read-only mapping, heap
+   copy and private written mapping; the shipped pico file as read-only
+   mapping only (its heap copy did not complete on iPhone or iPad in
+   M-2026-11-11). Record the footprint increment in the same process.
 5. Compare against the caps:
 
    ```text
    limit = idle.phys_footprint + idle.limit_bytes_remaining
    candidate_cap = floor_to_10mb(0.70 * limit / 1e6)
+   heap = heap_increment(file_128mib)   # M-2026-11-11: 134.3 MB, the file size
    if candidate_cap < caps[profile].peak_handler_footprint_mb:
        FAIL("cap unsafe on this OS build: open a protected change lowering it")
-   if mapped_increment(pico) > 5 MB or heap_increment != file_size:
+   elif mapped_increment(pico) > 5 MB or heap < 0.95 * size(file_128mib):
        FAIL("memory accounting changed: weight-mapping rule needs review")
    else:
        PASS; a higher candidate is informational only

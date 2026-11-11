@@ -34,11 +34,14 @@ or format change without a new device measurement.
    (MODEL-05).
 
    ```text
-   for unit in envelope.compute_units_allowed(profile):    # cpuOnly, cpuAndNeuralEngine
-     for shape in artifact.shapes:
-       outputs = predict(artifact, unit, shape, fixtures="perf/fixtures/model-inputs-v1.jsonl")
+   # ios-encoder units: cpuOnly, cpuAndNeuralEngine; macos-decision: CPU
+   fixtures = "perf/fixtures/model-inputs-v1.jsonl"
+   for shape in artifact.shapes:
+     reference = predict(artifact, cpuOnly, shape, fixtures)
+     for unit in envelope.compute_units_allowed(profile):
+       outputs = predict(artifact, unit, shape, fixtures)
        require all(isfinite(x) for x in every output)
-       require max_abs_diff(outputs, predict(artifact, cpuOnly, shape)) <= 0.01
+       require max_abs_diff(outputs, reference) <= 0.01
    ```
 
 3. Load charge: run `make artifact-load-delta PROFILE=<profile> ARTIFACT=<path>`

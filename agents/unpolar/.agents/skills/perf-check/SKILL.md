@@ -40,7 +40,9 @@ PRs [2/8] and [4/8]; until they exist, report each step as "not available".
    for each changed function on the classify path:
      no sendNativeMessage outside the batching module          (PERF-05)
      no model file read into memory; weights stay mapped       (PERF-08)
-     batch <= 8 items, sequence <= 128 tokens                  (envelope)
+     shapes only from the envelope                             (PERF-08)
+       ios-encoder: batch 1 or 8, 128 tokens
+       macos-decision: up to 8 sequences, 512 prompt tokens each
      off-screen and stale items cancelled before the native call
      every cache is a BoundedCache with a ledger entry         (PERF-03)
      one serial model executor; no parallel loads or batches

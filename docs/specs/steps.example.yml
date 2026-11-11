@@ -148,9 +148,9 @@ steps:
         agents:
           queue: macos
         timeout_in_minutes: 30
-      - label: "MODEL-05: numerical validity on host"
+      - label: "MODEL-05: numerical validity on host, both profiles"
         key: check-artifact-host
-        command: make check-artifact PROFILE=ios-encoder
+        command: make check-artifact PROFILE=ios-encoder && make check-artifact PROFILE=macos-decision
         agents:
           queue: macos
         timeout_in_minutes: 20
