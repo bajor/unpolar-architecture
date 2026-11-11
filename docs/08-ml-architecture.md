@@ -11,26 +11,24 @@ preference prediction is not an objective rhetoric annotation or factual verdict
 
 ## 8.1 Candidate model and evidence limits
 
-The prior draft selected basal-2.0-mini for on-device inference. That is not
-deployable on iPhone: it is a 1.5B-parameter model with a 1.1 GB smallest file,
-far above the Safari extension memory ceiling. **[design choice]** The device
-model is a small multilingual encoder "student" distilled from basal-2.0-max
-labels; basal-2.0-max (and optionally basal-2.0-mini) run only on user-controlled
-hardware as teacher and evaluator. Placement, evidence and rejected options are
-in [section 30](30-inference-placement.md). Stock and dataset-tuned starting
-variants remain independent of optional personal adaptation; what "stock" means
-for a distilled student is an open product decision (section 30.4).
+The prior draft selected basal-2.0-mini for on-device inference. It does not
+fit iOS. **[design choice]** iPhone and iPad run a compact multilingual encoder
+(`ios-encoder`); Macs run `basal-omni-pico` (`macos-decision`) with the encoder
+as screen and fallback. basal-2.0-max runs only on user-controlled hardware as
+teacher and evaluator. Profiles, evidence and rejected options:
+[section 30](30-inference-placement.md). What "stock" means per platform is an
+open product decision (section 2).
 
 **[verified, upstream documentation only]** The pinned basal fine-tuning guide
 requires fitted calibration after adaptation and describes target/model paths it
 has not tested. Upstream results on another task or machine do not certify this
 product's six dimensions, languages, quantization or extension process.
-[basal fine-tuning at the reviewed revision](https://github.com/rkinas/basal/blob/38b7a954bbc46750e76df0546b2aa056fa48086a/docs/FINETUNE.md).
+[basal fine-tuning at the reviewed revision](https://github.com/rkinas/basal/blob/38b7a954bbc46750e76df0546b2aa056fa48086a/docs/FINETUNE.md); the current release v2.8.0 (commit 6c1bba6) states end-to-end testing only with basal-omni-pico on a Mac.
 
 Remove the old unsourced ranking of trees, embeddings and transformers. Compare
 candidate implementations using the same independent task corpus, hardware and
 resource budget. Do not reject a simpler classifier without those measurements.
-The student's Core ML (or Core AI) export and fitted calibration for its actual
+Each profile model's on-device export (Core ML for the encoder, llama.cpp GGUF for pico) and fitted calibration for its actual
 numeric output must be demonstrated on device; a Python, MLX or GGUF release
 alone does not prove iOS support.
 
@@ -147,7 +145,7 @@ model gate cannot be repaired by changing the benchmark to match model behavior.
    Minus-only collection is biased: if it cannot supply credible retain examples
    or an adequate held-out set, skip training and report insufficient data. Do not
    invent opposite labels or ask the user to manually annotate missing examples.
-5. Retrain the device student's heads or small adapter on eligible training
+5. Retrain the encoder's heads or a small adapter on eligible training
    data only (section 30.4); fit
    calibration and evaluate criteria adherence on the separate held-out sets.
    Publish only if the quality gates pass. Otherwise keep the active model.
@@ -161,3 +159,38 @@ model gate cannot be repaired by changing the benchmark to match model behavior.
 quality must be measured on an independently audited benchmark; no numeric gate
 or working personal-training implementation is claimed. The user's UI has no
 annotation task. These gates apply to self-hosted and future Premium providers.
+
+## 8.9 Evaluation plan
+
+**[design choice]** One evaluation report per model artifact hash, covering
+quality and device cost together. Research basis and dataset licenses:
+[research record](research/2026-11-11-local-inference-profiles.md).
+
+1. **Data.** Polish and English comments, posts, headlines and sponsored posts,
+   stratified by genre (report, opinion, satire, quotation) and political side.
+   Per dimension and language: at least 250 adjudicated positives, 250 hard
+   negatives and 2,000 random items for prevalence **[estimate]**: 245 predicted
+   positives give a 95% Wilson interval of about plus or minus 0.05 at
+   precision 0.8. Use an enriched pool with inverse-probability weights so
+   recall is estimated at real prevalence.
+2. **Labels.** Three native annotators with recorded political leaning plus an
+   adjudicator; keep the label distribution; report Krippendorff's alpha per
+   dimension next to model-to-human agreement. Teacher labels are validated
+   against these human labels per dimension before use.
+3. **Functional suites.** Multilingual HateCheck Polish and English (CC BY 4.0;
+   3,815 Polish cases) plus unpolar's own: party-swapped civil criticism,
+   quoted rage bait, satire, news about violence, legitimate warnings versus
+   fearmongering, ads versus reviews, reclaimed slurs. At least 59 cases per
+   functionality and language for a 95% upper bound under 5% false positives
+   when zero errors occur.
+4. **Metrics.** Per dimension and language: precision, recall, F1 at the
+   operating threshold, PR-AUC; quadratic weighted kappa for intensity;
+   calibration ECE; risk-coverage with abstention; false-positive rate per
+   slice; party-swap flip rate; student-teacher agreement; flips caused by
+   quantization or vocabulary trimming.
+5. **Device cost in the same report.** p50 and p95 latency, peak handler
+   footprint, cold load and artifact bytes per matrix device (section 29.5),
+   so a quality gain that breaks a cap is visible immediately.
+6. **Thresholds.** Approved by the benchmark steward before training starts;
+   until then a release is blocked (8.5).
+

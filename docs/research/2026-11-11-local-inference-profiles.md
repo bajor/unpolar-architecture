@@ -1,11 +1,11 @@
 ---
 type: Research
-status: In progress
+status: Applied to sections 29 and 30 on 2026-11-11
 ---
 # Research: local inference profiles for iOS and macOS (2026-11-11)
 
 Working record from independent research agents, reconciled by the
-coordinator. Not yet applied to sections 29 and 30. Tags: **[V]** checked at
+coordinator. Applied in sections 8.9, 29 and 30; this record keeps the detail. Tags: **[V]** checked at
 the source, **[E]** estimate, **[U]** unknown. MB = 10^6 bytes.
 
 ## 1. What the memory probe measured
@@ -59,12 +59,24 @@ audited independently against its code and raw evidence.
 - Core AI requires iOS 27; the iPad test device runs iPadOS 26, so Core ML is
   the runtime until the deployment target reaches 27.
 
-## 3. macOS profile
+## 3. macOS profile (recommendation, not measured)
 
-Pending: the macOS research agent had not returned when this record was
-written. Open: verified basal inventory (formats, actual file sizes, licenses),
-memory estimates, Intel and 8 GB Mac behavior, Mac caps, fallback to the iOS
-student through Core ML.
+- Verified basal inventory: 50 repositories under `Remek`, all Apache-2.0 in
+  their metadata. Smallest: `basal-omni-pico` Q8_0 GGUF, 811,843,104 bytes,
+  base Qwen3.5-0.8B, Polish and English **[V]**
+  ([files](https://huggingface.co/Remek/basal-omni-pico-GGUF/tree/main)).
+  `basal-2.0-mini` Q5_K_M 1,168.1 MB, Q8_0 1,699.6 MB, MLX 8-bit 1,789.3 MB
+  **[V]**. No Swift, Core ML or ONNX path; the prompt contract (FORMAT2) has
+  published test vectors.
+- Primary: pico Q8_0 on a pinned llama.cpp XCFramework, in the handler.
+  Estimated peak 1,020 to 1,380 MB at `n_ctx` 2,048 with outputs reserved for
+  at most 8 sequences **[E]**; latency 0.5 to 1.5 s per comment on a MacBook
+  Air M4, 3 to 9 s on Intel CPUs **[E]**.
+- Caps **[E]**: artifact 900 MB, peak 1,200 MB, sized for an 8 GB Mac with
+  Safari open.
+- Fallback: the iOS encoder through Core ML.
+- License risk: basal 4.5B descends from a Bielik base initialized from
+  Qwen2.5-3B, which is non-commercial.
 
 ## 4. Custom categories
 
@@ -96,11 +108,11 @@ student through Core ML.
   rates, party-swap flip rate; same report keyed by model artifact hash with
   p50/p95 latency and peak footprint per device.
 
-## 6. Architecture changes still to apply
+## 6. Status
 
-1. Rewrite section 30 as two profiles sharing `InferencePort`.
-2. Replace REQ-DEVICE-FLOOR with device coverage (product decision
-   2026-11-11: no device restrictions); supersede ADR-0021.
-3. Add hard model caps (one iOS, one macOS) as gates in pre-commit, CI, the
-   app's artifact validation and the runtime memory guard.
-4. Make performance a core principle across gates, hooks, skills and AGENTS.
+Applied on 2026-11-11: two profiles (section 30, ADR-0022); device coverage and
+caps (section 29, ADR-0023, superseding ADR-0021); performance as a core
+principle (ADR-0024, gates MODEL-01 to MODEL-03 and PERF-01 to PERF-07);
+evaluation plan (section 8.9). Verified by the coordinator against Apple's
+iOS 27 release notes: background Neural Engine restriction, Neural Engine
+memory attribution, MetricKit memory diagnostics for app extensions.

@@ -2,40 +2,44 @@
 type: ADR
 status: Proposed
 ---
-# ADR-0022: Device-sized student model in the Safari extension process
+# ADR-0022: Two inference profiles in the Safari extension process
 
 ## Context
 
-The earlier design ran `basal-2.0-mini` on the device. It is a 1.5B-parameter
-model whose smallest file is 1.1 GB, while the iOS Safari extension handler
-was limited to 80 MB in the last official statement (iOS 15.1). On iOS the
-containing app is not running while the user browses and an extension cannot
-call it, so the app cannot host inference. Apple's system model is
-rate-limited for Safari extensions on battery. JavaScript inference in the
-extension runs in contexts that iOS terminates and that cannot use the Neural
-Engine reliably.
+On iOS the containing app is usually not running while Safari is, and an
+extension cannot call it, so live inference must run in the Safari native
+extension handler. The probe held 187.1 MB there on iPhone Air and iPad Air M3
+and at least 2,152 MB on a Mac. iOS 27 restricts background Neural Engine
+access and counts Neural Engine memory against the process. No basal model is
+smaller than 811.8 MB, and no Polish-capable generative model fits iOS.
+Foundation Models is rate-limited for Safari extensions on battery and does not
+support Polish.
 
 ## Decision
 
-**[design choice, pending Phase 0]** Run one small multilingual encoder
-"student", distilled from `basal-2.0-max` labels, inside the Safari native
-extension handler on iPhone, iPad and Mac, on the Neural Engine through Core ML
-(Core AI compared in Phase 0). The containing app verifies, compiles and
-specializes the model into the App Group container and runs the self-check; it
-is never on the live path. The basal models run only on user-controlled
-hardware as teacher and evaluator. No Mac-only helper unless Phase 0 measures
-a need.
+**[design choice, pending measurement]** One shared `InferencePort` with two
+profiles, both running in the extension handler:
+
+- `ios-encoder` on iPhone and iPad: trimmed multilingual-e5-small, int8, Core
+  ML, budgeted for CPU-only execution.
+- `macos-decision` on Mac: basal-omni-pico Q8_0 GGUF on llama.cpp, with
+  `ios-encoder` as the first-pass screen and as the fallback (Intel Macs, memory
+  pressure, load or latency failure).
+
+The containing app prepares models and is never on the live path. Caps are
+defined in section 29.3 (ADR-0023).
 
 ## Consequences
 
-The device model is smaller and less capable than `basal-2.0-mini`; quality
-must be proven on the independent benchmark. REQ-MODEL-CHOICE's "stock basal"
-starting model needs a product decision on its meaning. Personal adaptation
-retrains student heads or a small adapter. One model, runtime and evaluation
-serve all platforms.
+Two model artifacts, two evaluations and one Swift port of basal's prompt
+contract to maintain. Custom zero-shot categories exist only on Mac; iOS gets
+them as synced heads or topical prototypes. Rejected: app-hosted inference on
+iOS, Foundation Models, JavaScript inference, basal-2.0-mini (over the Mac
+artifact cap) and MLX on Mac.
 
 ## Verification
 
-Specification: [section 30](../30-inference-placement.md). Gates ML-01,
-PERF-01 and PERF-02 in [section 20](../20-enforcement.md). Accepted only with
-Phase 0 measurements of the handler ceiling, lifetime and student results.
+Specification: [section 30](../30-inference-placement.md). Gates MODEL-01 to
+MODEL-03, PERF-01, PERF-03 and ML-01 in [section 20](../20-enforcement.md).
+Accepted only after both models are measured in the handler on the lowest-RAM
+device of each platform.

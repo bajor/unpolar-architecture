@@ -44,7 +44,7 @@ request ID, deadline and inference/policy generations. No method exposes arbitra
 native invocation, storage access or a model loader to page code.
 
 - Send visible items to native code in bounded batches, one message per batch,
-  never one message per item ([section 30.3](30-inference-placement.md#303-selected-design)).
+  never one message per item ([section 30.3](30-inference-placement.md#302-shared-design)).
 - Snapshot marked content before a virtualized element can be reused.
 - Reject delayed results after navigation, text edits, reveal, disablement or
   a model/policy generation change. Reveal and disable take precedence.
