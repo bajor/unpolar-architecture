@@ -2,7 +2,7 @@ agents:
   queue: linux
 
 steps:
-  - label: ":mag: make check-fast (OWN-01 DEP-01 PURE-01 FMT-01 LINT-01 CMT-01 SIZE-01 GEN-01 SKL-01 HYG-01 MODEL-01 MODEL-04 PERF-03 PERF-04 PERF-05 LIC-01)"
+  - label: ":mag: make check-fast (OWN-01 DEP-01 PURE-01 FMT-01 LINT-01 CMT-01 SIZE-01 GEN-01 SKL-01 HYG-01 MODEL-01 MODEL-04 PERF-03 PERF-04 PERF-05 DEV-01 LIC-01 FREE-01 OSS-01)"
     key: repo-checks
     command: make check-fast
     timeout_in_minutes: 10
@@ -197,20 +197,20 @@ steps:
       - features/model-management/**
       - shared/contracts/**
     steps:
-      - label: "xcodebuild test: iOS simulator (APL-01)"
+      - label: "xcodebuild test: iOS simulator, no Premium secrets (APL-01 OSS-01)"
         key: apple-test-ios
         command: make apple-test DESTINATION=ios-simulator
         agents:
           queue: macos
         artifact_paths: "build/xcresult/**/*"
         timeout_in_minutes: 30
-      - label: "xcodebuild test: macOS (APL-01)"
+      - label: "xcodebuild test: macOS, no Premium secrets (APL-01 OSS-01)"
         key: apple-test-macos
         command: make apple-test DESTINATION=macos
         agents:
           queue: macos
         timeout_in_minutes: 30
-      - label: "smoke journeys and egress check (SMK-01 SEC-01)"
+      - label: "smoke journeys on a fresh install and egress check (SMK-01 SEC-01 FREE-01)"
         command: make apple-smoke
         depends_on:
           - apple-test-ios
