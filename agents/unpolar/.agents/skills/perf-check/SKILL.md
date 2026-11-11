@@ -18,9 +18,9 @@ PRs [2/8] and [4/8]; until they exist, report each step as "not available".
 
 ## Steps
 
-1. Run `make impact`. If no module in the perf closure (content-filtering,
-   model-management, local-training, platform-apple, perf) is affected, stop
-   and report "perf-check not applicable".
+1. Run `make impact`. If it reports no module in the perf closure (every
+   module with `device_perf: true` in `modules.yaml` and every module those
+   depend on), stop and report "perf-check not applicable".
 2. Run `make check-fast`. MODEL-01, PERF-03, PERF-04, PERF-05 and LIC-01 must
    pass.
 3. Run `make check`. PERF-06 (work counts) and PERF-08 (runtime envelope) must

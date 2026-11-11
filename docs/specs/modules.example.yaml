@@ -13,6 +13,8 @@ root_set:
   - tools/repo/**
   - .buildkite/**
   - .githooks/**
+  - perf/budgets.yaml
+  - perf/memory-ledger.yaml
 modules:
   - id: shared-contracts
     path: shared/contracts

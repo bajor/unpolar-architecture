@@ -97,7 +97,9 @@ messaging (section 5.6).
 
 Files outside every module path belong to the `root` set: `Makefile`,
 `modules.yaml`, lock files, lint and compiler configuration, `tools/repo/**`,
-`.buildkite/**`, `.githooks/**`. A change to the `root` set selects every module.
+`.buildkite/**`, `.githooks/**`. Two files inside `perf/` are also in the `root`
+set, `perf/budgets.yaml` and `perf/memory-ledger.yaml`, because gates and runtime
+code in several modules read them. A change to the `root` set selects every module.
 
 ## 5.5 Affected closure
 
@@ -113,16 +115,18 @@ Files outside every module path belong to the `root` set: `Makefile`,
 5. Emit the tasks for the selected modules' languages plus the always-run
    repository checks.
 
-Example: a change to `shared/contracts/messages/classify.json` selects `contracts`,
-then `content-filtering` (Swift and TypeScript) and `platform-web-extension`,
-because both depend on `contracts`. It does not select `local-training`.
+Example, using the [example registry](specs/modules.example.yaml): a change to
+`features/filter-settings/` selects `filter-settings`, then `content-filtering`
+(it depends on `filter-settings`), then `platform-apple`, `platform-web-extension`
+and `perf` (they depend on `content-filtering`). It does not select
+`local-training`.
 
 Agent commands, all defined in the `Makefile`:
 
 | Command | Purpose |
 |---|---|
 | `make impact` | Print affected modules, the dependency path that selected each one, and the tasks that will run |
-| `make check` | Run the pre-push task set for the affected closure: every Buildkite PR task except simulator, device and mutation steps |
+| `make check` | Run the pre-push task set for the affected closure: `make check-repo` (TRACE-01, TINV-01) and `make module-check` for each affected module and language (TYPE-01, TEST-01, PROP-01, CON-01 and the module's gate tests). Buildkite runs the same targets as separate steps, plus simulator, device, mutation and formal-model steps |
 | `make check-fast` | Run the pre-commit set (seconds): ownership, graph, format, lint, comments |
 | `make check-all` | Run every module's tasks, as on `main` |
 

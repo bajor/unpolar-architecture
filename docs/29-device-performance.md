@@ -275,7 +275,7 @@ unexecuted required device row blocks the tier it belongs to.
 
 | Tier | Trigger | Devices | Checks |
 |---|---|---|---|
-| PR | `if_changed` on `perf/` and its dependency closure | Floor iPhone, floor Mac | PERF-01 |
+| PR | `if_changed` on the perf closure ([section 24.2](24-buildkite-automation.md#242-how-selection-works)) | Floor iPhone, floor Mac | PERF-01 |
 | Nightly | Schedule | Required rows (29.5) | PERF-01, PERF-02, MODEL-05 |
 | Release | Release pipeline | Required rows | PERF-01, PERF-02, MODEL-05, sustained run, human Power Profiler review |
 

@@ -53,6 +53,21 @@ buildkite-agent pipeline upload --changed-files-path .ci/changed-files.txt
 - Each group's `if_changed` lists its own path and the paths of every module it
   depends on, transitively. This equals the reverse-dependency closure that
   `make impact` prints locally.
+- Steps that test the shipped product (APL-01, SMK-01, SEC-01) select on the
+  **product closure**: both `platform` modules and every module they depend
+  on, transitively. The Apple app bundles the web extension, so a change under
+  `platform/web-extension/` runs Safari smoke.
+- Performance steps (MODEL-02, MODEL-05, PERF-07, PERF-01) select on the
+  **perf closure**: every module with `device_perf: true` and every module
+  those depend on, transitively. In the example registry that is every module
+  except `local-training`, `device-sync` and `docs`; `filter-settings` is in it
+  through `content-filtering`.
+- Five steps have no `if_changed` and run on every build: `make check-fast`,
+  `make check-repo` (TRACE-01 and TINV-01 read the whole repository), the two
+  shared-plugin checks and `policy-gate` (24.4).
+- The generator writes no path list by hand; every list above comes from
+  `modules.yaml`. GEN-01 also fails when a gate with stage B in
+  [section 20.3](20-enforcement.md#203-gate-catalog) has no step.
 - The changed-file list comes from `tools/repo changed-files`, the same function
   `make impact` uses, and is passed with `--changed-files-path`. Local and CI
   selection therefore use one diff computation. Buildkite's own diff
@@ -87,11 +102,14 @@ the `release` queue.
 
 ## 24.4 Protected-path block
 
-The `policy-gate` step has `if_changed` set to the protected paths in
-[section 20.4](20-enforcement.md#204-protected-paths). Its command lists the
-changed protected files and uploads a block step with `allowed_teams:
-[maintainers]`. The build stays blocked, and therefore not passing, until a
-maintainer unblocks it. Agent API tokens are not members of that team.
+The `policy-gate` step runs on every build and has no `if_changed`: a second
+copy of the protected patterns would drift from the checker's. Its command
+compares the changed files with `tools/repo/protected-paths.yaml`
+([section 20.4](20-enforcement.md#204-protected-paths)), adds tests that the
+TINV-01 inventory diff reports as removed, and uploads a block step with
+`allowed_teams: [maintainers]` when either list is not empty. The build stays
+blocked, and therefore not passing, until a maintainer unblocks it. Agent API
+tokens are not members of that team.
 
 ## 24.5 Shared and local pipeline code
 
@@ -99,7 +117,7 @@ maintainer unblocks it. Agent API tokens are not members of that team.
 |---|---|
 | `bajor/buildkite-pipelines` (pinned tag, for example `v1.4.0`) | Generic checks used as plugin steps: `secrets`, `repo-hygiene` (no weights, datasets or files over 5 MiB in git) |
 | `unpolar/.buildkite/` | `pipeline.yml`, generated `steps.yml`, `nightly.yml`, `release.yml` |
-| `unpolar/tools/repo/` | `changed-files`, `gen-steps`, `policy-gate` and the check commands |
+| `unpolar/tools/repo/` | `changed-files`, `gen-steps`, `policy-gate` with `protected-paths.yaml` and the check commands |
 
 `make check-fast` runs the same shared scripts locally from a cached checkout of
 the pinned tag, so HYG-01 behaves identically in hooks and CI. Add a check to
@@ -132,7 +150,12 @@ Before the first product merge, record the check name from a real run, make it
 required for trail merges, and confirm with `entire trail merge --dry-run --json`
 that a failing, blocked or missing build prevents the merge.
 
-**Acceptance:** a contract-only change runs `shared-contracts` and its two
-consumers and skips unrelated groups; a docs-only change runs only repo checks;
-a `main` build runs everything; a protected-path change leaves the build blocked;
-the same change run through `make check` locally selects the same modules.
+**Acceptance:** `tools/repo` selection fixtures show that a contract-only change
+runs `shared-contracts` and every module that depends on it, transitively; a
+docs-only change runs only the five unconditional steps; a change only under
+`platform/web-extension/` runs its TypeScript checks, Safari smoke, the host
+performance steps and PERF-01; a change only under `features/filter-settings/`
+runs the host performance steps and PERF-01; a `main` build runs everything; a
+protected-path change leaves the build blocked; the same change run through
+`make check` locally selects the same modules; removing a stage-B gate's step
+fails GEN-01.

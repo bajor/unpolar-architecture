@@ -9,7 +9,7 @@ Performance rules are correctness rules ([ADR-0024](adr/0024-performance-as-corr
 the MODEL and PERF gates below fail a change the same way a failing test does.
 The same `make` targets run in the agent harness, in git hooks and in Buildkite,
 so a change that passes locally passes CI unless a CI-only step (simulator,
-physical device or mutation testing) finds a problem.
+physical device, mutation testing or formal model checking) finds a problem.
 AGENTS.md text is guidance; a rule without a gate in this table is not enforced.
 Decision record: [ADR-0020](adr/0020-careless-agent-threat-model.md).
 
@@ -72,7 +72,7 @@ All commands are proposed `make` targets in the product repository.
 | TYPE-01 | Strict compile, zero warnings | Swift 6 mode, complete strict concurrency, warnings as errors; `tsc --strict` plus `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`; pyright strict | `make check` | P B |
 | CMT-01 | Zero first-party comments and suppressions | Section 20.5 checker | `make check-fast` | C P B |
 | SIZE-01 | Hand-written files at most 1,000 lines | Line count over owned files | `make check-fast` | C P B |
-| GEN-01 | Generated files match their generator | Regenerate and diff (`steps.yml`, harness links) | `make check-fast` | C P B |
+| GEN-01 | Generated files match their generator; every gate with stage B has a PR step | Regenerate and diff (`steps.yml`, harness links). `tools/repo gen-steps` reads the Stage column of this table, writes the gate IDs each step runs into its label, and fails when a stage-B gate has no step | `make check-fast` | C P B |
 | SKL-01 | Vendored skills match `skills.lock.json` | Tree hash per skill ([section 21](21-skills.md)) | `make check-fast` | C P B |
 | HYG-01 | No secrets, model weights or datasets in git | Shared plugin `secrets` and `repo-hygiene` checks | `make check-fast` | C P B |
 | TEST-01 | Unit and integration tests pass for the affected closure | `swift test`, `vitest`, `pytest` per module | `make check` | P B |
@@ -114,6 +114,10 @@ test selection, a skipped module or a tool that cannot parse a file is a failure
 
 Changes under these paths make the Buildkite `policy-gate` step upload a block
 step. The build cannot pass until a member of the maintainers team unblocks it.
+The step runs on every build. It reads the patterns from one file,
+`tools/repo/protected-paths.yaml` (protected because it is under
+`tools/repo/**`), and it also blocks when the TINV-01 inventory diff reports a
+removed test. No other file lists these patterns.
 
 - `.buildkite/**`, `.githooks/**`, `tools/repo/**`, `Makefile`
 - `modules.yaml` fields `depends_on`, `languages`, `kind`
@@ -165,5 +169,7 @@ In the product repository (configuration is a protected path):
 
 **Acceptance:** for each gate, a seeded violation (a comment, an undeclared
 import, a removed test, a raised budget, an edited vendored skill, a lint
-disable) fails at the earliest stage listed, and the protected-path change
-leaves the Buildkite build blocked until a maintainer unblocks it.
+disable) fails at the earliest stage listed. A change confined to any one
+pattern in `tools/repo/protected-paths.yaml`, and a change that removes one
+test, each leave the Buildkite build blocked until a maintainer unblocks it
+(one `policy-gate` fixture per pattern).

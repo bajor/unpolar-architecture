@@ -50,17 +50,17 @@ always revealable.
   `perf/budgets.yaml` (PERF-08); a setting outside it needs a new measurement.
 - Send page items to native code only through the batching module, visible
   items first. Never one native message per item, never `scroll` listeners.
-- Run the `perf-check` skill for changes in `features/content-filtering`,
-  `features/model-management`, `perf/` or `platform/`. A cap or budget that
-  blocks you is a finding to report, not a number to change.
+- Run the `perf-check` skill when `make impact` reports the perf closure
+  (modules with `device_perf: true` and their dependencies). A cap or budget
+  that blocks you is a finding to report, not a number to change.
 
 ## Before you say you are done
 
 1. `make check` passes. It runs every Buildkite PR task except simulator,
-   device and mutation steps, which only CI runs.
+   device, mutation and formal-model steps, which only CI runs.
 2. You ran the behavior you changed, using the `verify-unpolar` skill.
-3. For changes under `features/content-filtering`, `features/model-management`
-   or `perf/`, say whether the device benchmark ran; if not, say so.
+3. For changes in the perf closure, say whether the device benchmark ran; if
+   not, say so.
 4. Report what you did not verify. Never use `--no-verify`.
 
 ## Commands
