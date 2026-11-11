@@ -177,8 +177,8 @@ against its approved App Store/iOS or Developer ID route. Official `codesign`,
 applicable Gatekeeper assessment and `stapler` validation follow installed help.
 A valid signature alone does not prove correct App Groups/Safari permissions.
 It also checks that the archived `Info.plist` files carry exactly the
-`UIRequiredDeviceCapabilities` keys in `device_floor.store` and that the macOS
-executables are arm64-only (DEV-01, [ADR-0026](adr/0026-tested-device-floor.md)).
+`UIRequiredDeviceCapabilities` keys and deployment targets in `distribution`
+and that the macOS executables are arm64-only (DEV-01, [ADR-0026](adr/0026-app-store-device-restriction.md)).
 The archive is checked rather than the source because Xcode has been
 reported to inject the key itself
 ([Apple Developer Forums](https://developer.apple.com/forums/thread/773044)).

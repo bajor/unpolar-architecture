@@ -40,7 +40,7 @@ without a human unblocking the build.
 | Local and CI parity | Same `make` targets in harness hooks, pre-commit, pre-push and Buildkite | [20.2](20-enforcement.md#202-layers) |
 | Code style | Feature colocation; pure immutable domain in Swift; thin TypeScript adapters; zero source comments | [4](04-component-architecture.md), [27](27-functional-core-verification.md) |
 | Performance | Hard caps, memory ledger, deterministic work counts, host and device benchmarks, runtime governor | [29](29-device-performance.md) |
-| Device floor | Only iPhone Air, iPad Air M3, MacBook Air M4 and stronger devices of the same category; others get an unsupported screen and no model; models sized for the floor | [29.5](29-device-performance.md#295-device-floor), [ADR-0026](adr/0026-tested-device-floor.md) |
+| Devices | Restricted only at the App Store: Apple silicon Macs, and iPhones and iPads at Apple's gaming tier (iPhone 15 Pro class, M1 iPads and later); no in-app device check. Tested on iPhone Air, iPad Air M3 and MacBook Air M4 | [29.5](29-device-performance.md#295-device-coverage), [ADR-0026](adr/0026-app-store-device-restriction.md) |
 | Inference profiles | iOS: compact multilingual encoder on Core ML CPU (cap 32 MB artifact, 130 MB peak; measured peak 11.7 MB). Mac: basal-omni-pico on llama.cpp CPU (cap 900 MB artifact, 730 MB peak; measured peak 414 MB) with the encoder as screen and fallback. Both in the Safari extension handler, weights mapped read-only |
 | Training | Only the Mac model is trained or fine-tuned; the iOS model is distilled, pruned and quantized from it, never trained on labels | [8.10](08-ml-architecture.md#810-one-training-derived-ios-model), [ADR-0025](adr/0025-one-training-derived-ios-model.md) | [30](30-inference-placement.md), [ADR-0022](adr/0022-inference-placement.md) |
 | Price and openness | Free, permanently; Premium managed fine-tuning is the only paid offer. Apache-2.0 open source except the closed Premium service. Users can fine-tune Jev-type models themselves and import them | [2.1](02-product-business-architecture.md#21-the-two-operating-modes), [30.4](30-inference-placement.md#decision-contract-and-user-imported-models), [ADR-0027](adr/0027-free-app-closed-premium-service.md) |
@@ -68,9 +68,10 @@ starts. Details: [section 25.4](25-roadmap.md#254-releases-after-bootstrap).
 2. macOS reports a 1,000 MiB handler limit that was not enforced in the test;
    the Mac cap assumes it can be.
 3. Model quality on the six supplied dimensions is unmeasured.
-4. The App Store cannot gate exactly at the device floor, so some weaker
-   devices can install unpolar and only get the unsupported screen
-   ([section 29.5](29-device-performance.md#295-device-floor)).
+4. The App Store also admits Apple silicon devices weaker than the tested
+   ones (iPhone 15 Pro and 16, M1 and M2 iPads, M1 to M3 Macs); they are
+   unmeasured and rely on the caps, the governor and fail-open behavior
+   ([section 29.5](29-device-performance.md#295-device-coverage)).
 
 Full register: [section 18](18-risks-and-unknowns.md).
 

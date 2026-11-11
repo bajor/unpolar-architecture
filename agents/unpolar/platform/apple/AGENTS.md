@@ -19,12 +19,12 @@ Safari Web Extension. It holds wiring only: no decisions, no persistence logic.
   or validates models. Load lazily, unload on memory warning, stay inside
   `perf/budgets.yaml` and `perf/memory-ledger.yaml`.
 - Background script batches items; never send one native message per item.
-- unpolar runs only on devices at or above the tested floor (ADR-0026).
-  Check `DeviceFloor` before any model load and show the unsupported screen
-  below the floor; never add a fallback that runs models there. Capability
-  keys, macOS architectures and deployment targets come from `device_floor`
-  in `perf/budgets.yaml`, a protected file; changing them needs a new
-  device measurement.
+- Devices are restricted only by store settings (ADR-0026): capability keys,
+  arm64-only macOS and deployment targets come from `distribution` in
+  `perf/budgets.yaml`, a protected file; changing them needs a new device
+  measurement. Never add an in-app device check, a device allowlist or a
+  not-supported screen (DEV-01); a slower admitted device gets the governor's
+  step-down and fails open.
 - The iOS model runs on Core ML `cpuOnly` by default and must meet its budget
   there: iOS 27 restricts background Neural Engine use. The Neural Engine stays
   off until the energy run enables it; GPU compute units are forbidden

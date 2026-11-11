@@ -14,13 +14,14 @@ is derived from it by distillation, pruning and quantization
 the iOS encoder shape on all three floor devices and pico on the Mac inside the
 handler, with synthetic inputs. Memory and latency below are tagged
 **[measured]** where that run covers them; quality, energy and real tokenized
-text are not measured. unpolar runs only on the floor devices and stronger
-ones ([section 29.5](29-device-performance.md#295-device-floor)). Caps and validation:
+text are not measured. The App Store admits Apple silicon Macs and gaming-tier
+iPhones and iPads; only the floor devices are measured
+([section 29.5](29-device-performance.md#295-device-coverage)). Caps and validation:
 [section 29](29-device-performance.md). Research record:
 [2026-11-11 research](research/2026-11-11-local-inference-profiles.md).
 Decision records: [ADR-0022](adr/0022-inference-placement.md),
 [ADR-0023](adr/0023-device-coverage-and-model-caps.md),
-[ADR-0026](adr/0026-tested-device-floor.md),
+[ADR-0026](adr/0026-app-store-device-restriction.md),
 [ADR-0025](adr/0025-one-training-derived-ios-model.md).
 
 ## 30.1 Facts that decide it
@@ -153,8 +154,8 @@ JavaScript inference (non-persistent background).
 
 Rejected for Mac: `basal-2.0-mini` and basal 4.5B (Bielik terms forbid
 processing personal data; the 4.5B base was also initialized from Qwen2.5-3B
-under the Qwen Research License), basal-omni-1.0-mini (6,172 MB), MLX (Apple
-silicon only, wires weights that cannot be swapped on 8 GB Macs), general LLMs
+under the Qwen Research License), basal-omni-1.0-mini (6,172 MB), MLX (wires
+weights that cannot be swapped, which matters on admitted 8 GB Macs), general LLMs
 not trained on the decision format (accuracy and calibration unknown), Llama
 3.2 (Polish not supported; naming and notice obligations).
 
@@ -310,9 +311,8 @@ resident. Still open:
 6. Hidden-page, background and locked states; handler lifetime beyond 300 s.
 7. The increased-memory-limit entitlement on the extension (informational; no
    design depends on it).
-8. Device floor: App Store Connect's device list for an uploaded build with
-   `iphone-performance-gaming-tier` (does it keep iPad Air M3 and later?), and
-   `ProcessInfo.physicalMemory` on the floor iPhone and iPad (29.5).
+8. A TestFlight install on the floor iPad with `iphone-performance-gaming-tier`
+   before the first submission (29.5).
 9. Quality on the evaluation plan (section 8.9) and one full derivation from
    stock pico (8.10): agreement per dimension, flips from trimming, pruning
    and quantization, and step 2 throughput.

@@ -7,9 +7,9 @@ superseded_by: "0026 (device coverage only)"
 # ADR-0023: Support every device; cap model size per platform
 
 **Device coverage superseded on 2026-11-11 by
-[ADR-0026](0026-tested-device-floor.md):** unpolar runs only on devices at or
-above the tested floor. The caps, envelope and model profiles below still
-apply.
+[ADR-0026](0026-app-store-device-restriction.md):** installs are restricted at
+the App Store to Apple silicon Macs and gaming-tier iPhones and iPads. The
+caps, envelope and model profiles below still apply.
 
 ## Context
 

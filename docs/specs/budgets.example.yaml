@@ -14,33 +14,12 @@ devices:
     model: Mac16,12
     os_build: 25F84
     required: true
-device_floor:
-  rule: chip_generation_and_physical_memory_at_least_the_floor_device
-  identifiers_status: floor_devices_measured_other_current_models_filled_at_bootstrap
-  iphone:
-    floor_device: floor-iphone
-    min_chip: A19 Pro
-    min_physical_memory_bytes: null
-    known_identifiers:
-      iPhone18,4: {name: iPhone Air, chip: A19 Pro, meets_floor: true}
-    unlisted_identifier_with_higher_major: supported_when_memory_passes
-  ipad:
-    floor_device: floor-ipad
-    min_chip: M3
-    min_physical_memory_bytes: null
-    known_identifiers:
-      iPad15,3: {name: iPad Air M3, chip: M3, meets_floor: true}
-    unlisted_identifier_with_higher_major: supported_when_memory_passes
-  mac:
-    floor_device: floor-mac
-    min_chip: M4
-    chip_source: machdep.cpu.brand_string
-    min_physical_memory_bytes: 17179869184
-  store:
-    ios_required_device_capabilities: [iphone-performance-gaming-tier]
-    ios_capabilities_status: pending_app_store_connect_device_list_for_ipad
-    macos_architectures: [arm64]
-    deployment_target: {ios: "26.0", ipados: "26.0", macos: "26.0"}
+distribution:
+  in_app_device_check: none
+  ios_required_device_capabilities: [iphone-performance-gaming-tier]
+  ios_capabilities_status: confirm_testflight_install_on_floor_ipad
+  macos_architectures: [arm64]
+  deployment_target: {ios: "26.0", ipados: "26.0", macos: "26.0"}
 engine_benchmark:
   warmup_iterations: null
   measured_iterations: null
