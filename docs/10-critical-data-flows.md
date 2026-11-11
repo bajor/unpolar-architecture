@@ -22,7 +22,7 @@ Legend: --> device-local flow; ==> authorized external transfer
                                                        v
                                               [self-hosted training]
                                                        |
-                                              calibrated artifact
+                                    trained Mac artifact + derived iOS artifact
                                                        |
                                     [validate --> stage --> user activation]
 ```
@@ -87,6 +87,10 @@ transfer; cloud/account failure does not upload to a different account or endpoi
    the user to annotate. Run independent ML assurance gates from section 8.
 3. Produce a bounded non-executable artifact, fitted calibration, compatibility
    manifest, model card, signatures and all provenance digests as one tuple.
+   Only the Mac (primary) artifact is trained. The iPhone and iPad artifact is
+   then derived from it ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model))
+   and records the primary's digest; a failed derivation publishes the primary
+   alone, which leaves the adaptation Mac-only.
 4. Import treats the artifact as hostile until signer trust, size/format limits,
    base/tokenizer/runtime/quantization, taxonomy, criteria and calibration pass.
    A valid signature from an unknown key is not trusted provenance.

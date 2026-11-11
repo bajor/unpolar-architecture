@@ -110,6 +110,11 @@ audited independently against its code and raw evidence.
 
 ## 6. Status
 
+Superseded in part on 2026-11-11 by [ADR-0025](../adr/0025-one-training-derived-ios-model.md):
+the iOS model is derived from the trained Mac model, so section 4's iOS
+prototypes and separately trained heads are replaced by head-only derivation
+([section 8.10](../08-ml-architecture.md#810-one-training-derived-ios-model)).
+
 Applied on 2026-11-11: two profiles (section 30, ADR-0022); device coverage and
 caps (section 29, ADR-0023, superseding ADR-0021); performance as a core
 principle (ADR-0024, gates MODEL-01 to MODEL-03 and PERF-01 to PERF-07);

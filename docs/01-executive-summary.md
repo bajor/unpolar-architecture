@@ -41,14 +41,15 @@ without a human unblocking the build.
 | Code style | Feature colocation; pure immutable domain in Swift; thin TypeScript adapters; zero source comments | [4](04-component-architecture.md), [27](27-functional-core-verification.md) |
 | Performance | Hard caps, memory ledger, deterministic work counts, host and device benchmarks, runtime governor | [29](29-device-performance.md) |
 | Device coverage | Every iPhone, iPad and Mac the deployment target supports; no device excluded; models sized to fit | [29.5](29-device-performance.md#295-device-coverage), [ADR-0023](adr/0023-device-coverage-and-model-caps.md) |
-| Inference profiles | iOS: compact multilingual encoder (cap 32 MB artifact, 130 MB peak). Mac: basal-omni-pico decision model (cap 900 MB, 1,200 MB peak) with the encoder as screen and fallback. Both in the Safari extension handler | [30](30-inference-placement.md), [ADR-0022](adr/0022-inference-placement.md) |
+| Inference profiles | iOS: compact multilingual encoder (cap 32 MB artifact, 130 MB peak). Mac: basal-omni-pico decision model (cap 900 MB, 1,200 MB peak) with the encoder as screen and fallback. Both in the Safari extension handler |
+| Training | Only the Mac model is trained or fine-tuned; the iOS model is distilled, pruned and quantized from it, never trained on labels | [8.10](08-ml-architecture.md#810-one-training-derived-ios-model), [ADR-0025](adr/0025-one-training-derived-ios-model.md) | [30](30-inference-placement.md), [ADR-0022](adr/0022-inference-placement.md) |
 | Model quality | Independent evaluation is a separate release gate | [8](08-ml-architecture.md) |
 
 ## Releases
 
 | Release | Scope |
 |---|---|
-| R1 | Safari extension on iOS, iPadOS and macOS; small fixed site list; bundled profile models (encoder on iOS, pico on Mac); dim and reveal; thresholds; local minus/undo capture |
+| R1 | Safari extension on iOS, iPadOS and macOS; small fixed site list; bundled profile models (pico on Mac, its derived encoder on iOS); dim and reveal; thresholds; local minus/undo capture |
 | R2 | CloudKit sync, export, dataset-tuned starting model, validated model import and rollback |
 | R3 | Self-hosted personal training against confirmed criteria |
 

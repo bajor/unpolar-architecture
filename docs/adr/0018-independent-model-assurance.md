@@ -8,7 +8,7 @@ would_supersede: "0006,0010,0011"
 ## Context
 
 Upstream calibration/algorithm rankings do not prove task quality or iOS
-feasibility. Teacher-generated gold can reproduce teacher errors. Dataset-card
+feasibility. Labeler-generated gold can reproduce labeler errors. Dataset-card
 licenses and public availability are not complete redistribution permission.
 
 Open risks: [section 18](../18-risks-and-unknowns.md).

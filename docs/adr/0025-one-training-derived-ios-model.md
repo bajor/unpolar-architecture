@@ -1,0 +1,53 @@
+---
+type: ADR
+status: Proposed
+---
+# ADR-0025: Train the Mac model once; derive the iOS model from it
+
+## Context
+
+The two inference profiles (ADR-0022) run different models: a compact encoder
+on iPhone and iPad and a basal decision model on Mac. Training each on labels
+would double the training pipeline, the label requirements and the
+evaluation, and would let the platforms judge the same content differently. On
+2026-11-11 the product owner asked for one training: train the larger Mac
+model, then distill, prune and optimize it into the iOS model.
+
+## Decision
+
+**[design choice]** Only the primary model (`macos-decision`) is trained or
+fine-tuned, for every model choice: stock, dataset-tuned and personal. The iOS
+model (`ios-encoder`) is derived from it in one fixed pipeline: the shipped
+primary scores an unlabeled corpus, the student vocabulary is trimmed, the
+student is distilled on those scores, layers are pruned if latency requires,
+weights are quantized, and outputs are calibrated to the primary and gated.
+The student starts from multilingual-e5-small, because pruning pico itself to
+the 32 MB cap would keep about 4% of its parameters. Personal adaptations and
+custom criteria reach iOS as head-only derivations on the frozen released
+backbone.
+
+## Consequences
+
+- One training pipeline, one label set and one calibration source. The derived
+  model is evaluated on the same human holdout as the primary and must also
+  agree with it.
+- Derivation costs primary inference over the corpus: about 14 to 42 hours for
+  100,000 items on a MacBook Air M4 **[estimate]**. The project runs full
+  derivations; users run head-only derivations of a few hours.
+- A criterion whose derived head fails its agreement gate is Mac-only, and iOS
+  says so.
+- "Stock" on iOS means the derived model of stock pico; this resolves the open
+  question in section 2.
+- Rejected: separate iOS training (two pipelines that drift apart); iOS
+  embedding prototypes fitted to user examples (a second training path);
+  pruning pico to the iOS cap (no evidence at a 25-fold reduction); scoring
+  with training-time float weights instead of the shipped artifact (iOS would
+  learn a model that no Mac runs).
+
+## Verification
+
+Specification: [section 8.10](../08-ml-architecture.md#810-one-training-derived-ios-model).
+Gates MODEL-04 and ML-01 in [section 20](../20-enforcement.md). Accepted after
+one full derivation from stock pico passes the agreement and evaluation gates
+and its artifact passes MODEL-01 to MODEL-04 and PERF-01 on the measured iOS
+devices (section 29.5).

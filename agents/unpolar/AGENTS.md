@@ -17,6 +17,8 @@ always revealable.
 - Domain and Application targets are pure: immutable values in, new values and
   effect descriptions out. No clocks, randomness, IO, singletons or platform
   frameworks there. Effects run only in Adapters.
+- Only the Mac model is trained. The iPhone and iPad model is derived from it
+  by `local-training derive`; never add a separate iOS training path.
 - Domain decisions are written once, in Swift. TypeScript extracts page text,
   applies presentation commands and relays messages. It does not decide.
 - Use domain types and enums so invalid states cannot be constructed.

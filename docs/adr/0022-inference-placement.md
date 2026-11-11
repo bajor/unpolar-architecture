@@ -31,9 +31,11 @@ defined in section 29.3 (ADR-0023).
 
 ## Consequences
 
-Two model artifacts, two evaluations and one Swift port of basal's prompt
-contract to maintain. Custom zero-shot categories exist only on Mac; iOS gets
-them as synced heads or topical prototypes. Rejected: app-hosted inference on
+Two model artifacts from one training: the Mac model is trained and the iOS
+model is derived from it ([ADR-0025](0025-one-training-derived-ios-model.md)).
+Both are evaluated, and there is one Swift port of basal's prompt contract to
+maintain. Custom zero-shot categories exist only on Mac; iOS gets them as heads
+distilled from the Mac model. Rejected: app-hosted inference on
 iOS, Foundation Models, JavaScript inference, basal-2.0-mini (over the Mac
 artifact cap) and MLX on Mac.
 

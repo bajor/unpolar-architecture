@@ -16,7 +16,7 @@ framework or use Git/Entire as an application data store.
 | Criteria/settings | Confirmed revision with causal predecessor | Pure validation; concurrent incompatible edits require explicit resolution; restore appends a new revision |
 | Category definitions/membership | Stable category ID plus definition revision | Rename retains identity; split/merge requires new membership; absent producer means organization only |
 | Dataset | Exact snapshot membership/digests and projection revision | Reproduce the same input independently; new/unsynced events do not mutate an in-flight snapshot |
-| Model tuple | Base, adapter, tokenizer, runtime/quantization, fitted calibration, profile and purpose digests | Validate as one tuple; preserve previous valid tuple; compatibility rechecked on rollback |
+| Model tuple | Base, adapter, tokenizer, runtime/quantization, fitted calibration, profile and purpose digests; derived artifacts add the parent primary digest | Validate as one tuple; preserve previous valid tuple; compatibility rechecked on rollback |
 | Activation | Device-local monotonically advancing generation | Compare-and-swap and crash journal; remote metadata never silently selects active weights |
 | Contract | Schema + semantic version + golden fixtures per released app version | Tested mixed-version support; additive expand/migrate/remove, because devices update at different times |
 | Shared skills and pipelines | Exact source Git SHA + approved release/payload digests | Reviewable update; no floating branch; local drift or independent edit fails |

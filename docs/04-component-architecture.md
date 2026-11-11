@@ -20,7 +20,7 @@ first-party product languages.
 | `filter-settings` | R1 | User criteria, thresholds, enable/reveal rules and immutable revision transitions | Settings UI, preference persistence port |
 | `model-management` | R1 bundled profile models; R2 import and rollback | Artifact validation, selected starting model, staged activation and device-local rollback generation; the containing app compiles the model into the App Group once, the extension only loads it ([section 30](30-inference-placement.md)) | Model selector, archive reader, compiler/specializer, runtime loader, artifact source |
 | `device-sync` | R2 | Account-partitioned synchronization, cloud receipts, export snapshots and consent-bound delivery | CloudKit, file/HTTPS sink, sync/export UI, credential access |
-| `local-training` | R3 | Deduplication, automatic labeling, split membership, training, calibration and evaluation records | Local CLI, basal runtime, file ingest and artifact production |
+| `local-training` | R1 derivation (project-run, stock model); R3 personal training | Deduplication, automatic labeling, split membership, training of the Mac model only, derivation of the iOS model ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model)), calibration and evaluation records | Local CLI, basal runtime, Core ML conversion, file ingest and artifact production |
 
 The authority column identifies the single owner of each persistent entity or
 runtime state machine. It does not permit mutable domain objects. State is data;

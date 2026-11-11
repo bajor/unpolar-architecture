@@ -25,7 +25,7 @@ Apple device
          user state ==> iCloud      ==> consented file/user training endpoint
                                     [self-hosted trainer]
                                           |
-                                  calibrated model artifact
+                        trained Mac model + derived iOS model
                                           |
                               explicit import on each device
 ```

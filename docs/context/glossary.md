@@ -27,7 +27,11 @@ type: Reference
 | Model cap | Maximum model artifact bytes and peak handler footprint per profile. Section 29.3. |
 | Memory ledger | `perf/memory-ledger.yaml`: every resident allocation in the handler with its maximum bytes. Section 29.4. |
 | Work-count test | Deterministic test of messages, items, tokens and re-classifications per fixture (PERF-06). Section 29.6. |
-| Teacher | basal-2.0-max on user-controlled hardware, or pico on a Mac for custom categories; labels data. Section 30. |
+| Primary model | The Mac profile model (`macos-decision`): the only model trained or fine-tuned for a starting model or personal adaptation. Section 8.10. |
+| Derived model | The iPhone and iPad model (`ios-encoder`), produced from a primary model by distillation, pruning and quantization; never trained on labels. Section 8.10. |
+| Distillation | Training a small student model to reproduce a larger model's output scores on unlabeled text. Section 8.10. |
+| Head-only derivation | Distilling only new output heads onto the frozen released student backbone, for personal adaptations and custom criteria. Section 8.10. |
+| Labeler | basal-2.0-max on user-controlled hardware; labels collected examples against confirmed criteria for personal training. Never shipped. Section 8.8. |
 | Extension handler | The Safari native app extension process that receives `sendNativeMessage` calls and runs inference. Section 30.3. |
 | App Group container | Storage shared by the containing app and its extensions. Section 30.3. |
 | Device coverage | Every device the deployment target supports; none excluded. Section 29.5. |

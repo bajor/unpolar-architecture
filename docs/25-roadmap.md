@@ -65,7 +65,7 @@ confirmed or lowered (ADR-0023).
 
 | Release | Modules | Requirements delivered |
 |---|---|---|
-| R1 | `model-management` (bundled profile models), `content-filtering` (small fixed site list), `filter-settings`, `feedback-collection` (local capture and undo) | REQ-AGENCY, REQ-REVEAL-PRECEDENCE, REQ-MINUS-UNDO (local capture), REQ-LOCAL-INFERENCE, REQ-EFFICIENCY, REQ-DEVICE-COVERAGE |
+| R1 | `model-management` (bundled profile models), `content-filtering` (small fixed site list), `filter-settings`, `feedback-collection` (local capture and undo), `local-training` (`derive` only, run by the project to produce the bundled iOS model from stock pico) | REQ-AGENCY, REQ-REVEAL-PRECEDENCE, REQ-MINUS-UNDO (local capture), REQ-LOCAL-INFERENCE, REQ-EFFICIENCY, REQ-DEVICE-COVERAGE, REQ-ONE-TRAINING |
 | R2 | `device-sync` (CloudKit, export), `model-management` (dataset-tuned model, validated import, rollback) | REQ-MODEL-CHOICE, REQ-MODEL-ATOMIC, REQ-TRANSFER-CONSENT |
 | R3 | `local-training` (self-hosted personal training) | REQ-PERSONAL-OPTIN, REQ-SYSTEM-LABELING, REQ-V1-NO-PREMIUM |
 

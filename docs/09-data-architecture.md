@@ -20,7 +20,7 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 | Sync state and delivery receipts | device-sync | Account partition, cloud change state, exact acknowledged IDs/digests, retry/consent scope |
 | DatasetSnapshot | device-sync | Exact eligible event IDs/digests, causal projection, criteria/schema/profile versions, sync boundary and split membership |
 | TrainingLabel/report | local-training | Criteria/taxonomy purpose, labeler/prompt/reliability versions, evidence/abstention and accepted/rejected reasons |
-| ModelArtifact | model-management consumes trainer output | Starting model, purpose, runtime/tokenizer/quantization, calibration, dataset/splits/license manifest, signer and content digests |
+| ModelArtifact | model-management consumes trainer output | Starting model, purpose, runtime/tokenizer/quantization, calibration, dataset/splits/license manifest, signer and content digests; for a derived artifact, `derived_from`, recipe and agreement report digests instead of a training dataset |
 | Device activation | model-management | Device-local generation and validated complete artifact tuple; user authorization and previous tuple |
 
 ## Capture and synchronization

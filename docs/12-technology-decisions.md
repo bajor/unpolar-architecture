@@ -17,9 +17,10 @@ a bootstrap PR in [section 25](25-roadmap.md) qualifies it.
 | Repository tooling | `tools/repo` (stdlib Python), `Makefile`, plain git hooks in `.githooks` | No hook framework dependency; one implementation shared by hooks and CI |
 | Comment checker | Pinned tree-sitter grammars for Swift, TypeScript and Python | One checker for three languages; fixtures per grammar (CMT-01) |
 | Functional style | Pure immutable core; minimal explicit effect adapters | Restricted subset enforced by target deps and lint; no universal purity proof |
-| iOS model and runtime | Trimmed multilingual-e5-small encoder, int8, Core ML, CPU-first (iOS 27 restricts background Neural Engine use); Core AI once the deployment target is 27 | Caps 32 MB artifact, 130 MB peak ([section 29.3](29-device-performance.md#293-budgets-and-hard-caps)); profiles in [section 30](30-inference-placement.md) |
+| iOS model and runtime | Trimmed multilingual-e5-small encoder derived from the Mac model (section 8.10), int8, Core ML, CPU-first (iOS 27 restricts background Neural Engine use); Core AI once the deployment target is 27 | Caps 32 MB artifact, 130 MB peak ([section 29.3](29-device-performance.md#293-budgets-and-hard-caps)); profiles in [section 30](30-inference-placement.md) |
 | Mac model and runtime | basal-omni-pico Q8_0 GGUF on a pinned llama.cpp XCFramework (Metal on Apple silicon, CPU on Intel), Swift port of basal's prompt contract | Caps 900 MB artifact, 1,200 MB peak; encoder fallback |
-| Teacher and evaluator | basal-2.0-max (optionally basal-2.0-mini) on user-controlled hardware | Never shipped in the app; licensed corpus only ([section 14](14-licensing-strategy.md)) |
+| Labeler and evaluator | basal-2.0-max (optionally basal-2.0-mini) on user-controlled hardware | Never shipped in the app; licensed corpus only ([section 14](14-licensing-strategy.md)) |
+| Derivation | `local-training derive`: PyTorch distillation and pruning, `coremltools` quantization and export; corpus scores from the shipped primary GGUF on the pinned llama.cpp | One training (ADR-0025); student-to-primary agreement and MODEL-04 lineage gate |
 | Persistence | Process-safe local store in the App Group behind feature-owned ports | Crash, concurrency and erasure tests required |
 | Sync (R2) | Account-partitioned CloudKit private database | Scheduling is opportunistic; local pending state explicit |
 | Apple interactive tools | Official `xcrun mcpbridge` | Discover the installed tool schema before use |

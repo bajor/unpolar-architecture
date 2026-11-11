@@ -63,11 +63,12 @@ The same pipeline applies to self-hosted and future Premium training.
 
 ### Stable requirement references
 
-**[decision needed]** The basal starting models cannot run on iPhone or iPad;
-those run a small encoder profile, while the Mac profile may run a basal model
-([section 30](30-inference-placement.md)). REQ-MODEL-CHOICE's "stock basal"
-option therefore means different artifacts per platform. The wording below is
-unchanged until the product owner decides.
+**[design choice, 2026-11-11]** The basal starting models cannot run on iPhone
+or iPad. The product owner chose one training: each starting model and each
+personal adaptation is trained once, on the Mac model, and the iPhone and iPad
+model is derived from it ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model),
+[ADR-0025](adr/0025-one-training-derived-ios-model.md)). REQ-MODEL-CHOICE's
+"stock basal" therefore means stock pico on Mac and its derived model on iOS.
 
 This table is the only definition of requirement IDs. Tests carry these IDs as
 tags and the TRACE-01 gate ([section 20](20-enforcement.md)) fails when an ID
@@ -86,6 +87,7 @@ behavior. Release order is in [section 25.4](25-roadmap.md#254-releases-after-bo
 | REQ-TRANSFER-CONSENT | iCloud sync is not consent to external training; each external destination requires explicit authorization. |
 | REQ-V1-NO-PREMIUM | V1 inference and self-hosted training do not require premium/cloud accounts or services. |
 | REQ-MODEL-ATOMIC | Switching or rolling back a model activates a compatible model, tokenizer, calibration and runtime tuple atomically; a failed activation keeps the previous tuple. |
+| REQ-ONE-TRAINING | Each starting model and personal adaptation is trained once, on the Mac model. Every iPhone and iPad model is derived from that trained model, records its parent and is never trained on labels itself. |
 | REQ-EFFICIENCY | unpolar does not noticeably drain the battery or slow browsing: inference latency, memory, energy and Safari responsiveness stay within measured per-device budgets ([section 29](29-device-performance.md)). |
 | REQ-DEVICE-COVERAGE | The app installs on every iPhone, iPad and Mac its deployment target supports; no device is excluded. Models are sized to fit the weakest supported device of each platform, and a device that cannot keep up degrades and fails open instead of being blocked. |
 
@@ -176,7 +178,7 @@ V1 means "no premium services"; it is delivered in releases R1 to R3
 | Element | Status |
 |---|---|
 | On-device inference, policy, plugins, sync | **V1 component** |
-| Self-hosted training (teacher labeling + `basal-finetune`) | **V1 component** |
+| Self-hosted training (labeler + `basal-finetune` on the Mac model) and derivation of the iOS model | **V1 component** |
 | `TrainingExportSink`, `ModelArtifactSource`, model/dataset metadata schema | **V1 interface** (must exist in V1 to preserve future compatibility) |
 | Managed ingest endpoint, managed training pipeline, billing, auth backend | **Future only** (placeholder; not implemented in V1) |
 | Automatic retrain triggers, data-window rollover orchestration | **Future only** (Premium) |
