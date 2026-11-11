@@ -13,6 +13,9 @@ TypeScript types are written by hand and must decode and re-encode every fixture
 fixture approach fails in practice; it is one more tool to pin and qualify.
 Invariants are enforced at construction in every language.
 
+The [secure delivery protocol](31-secure-training-model-delivery.md) owns export
+wire schemas, provider authentication, signed release trust and installation.
+
 The design uses domain-specific types, validated construction and separation of
 pure decisions from effect interpretation, consistent with suitable ideas in
 [Alexander Granin's functional design materials](https://github.com/graninas/Functional-Design-and-Architecture).

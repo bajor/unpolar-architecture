@@ -1,0 +1,241 @@
+---
+type: Architecture View
+status: Proposed
+---
+# 31. Secure training transfer and Apple model delivery
+
+**[design choice]** This is the authoritative transfer, artifact-authentication
+and installation protocol for REQ-TRANSFER-CONSENT, REQ-ENCRYPTED-TRANSIT and
+REQ-MODEL-ATOMIC. It refines the [contracts](07-module-catalog-contracts.md),
+not the [product intent](02-product-business-architecture.md#20-product-intent-and-user-control).
+Device-sync owns export, local-training owns computation/publication, and
+model-management owns import and local activation. Premium remains future-only.
+Gates below refer to [section 20](20-enforcement.md); none is implemented here.
+
+## 31.1 Apple constraints and evidence
+
+**[verified, Apple documentation checked 2026-11-11 UTC]**
+
+| Source | Documented capability or restriction |
+|---|---|
+| [Core ML runtime distribution](https://developer.apple.com/documentation/coreml/downloading-and-compiling-a-model-on-the-user-s-device) | Download models, compile on-device, load them; explicitly supports model updates over the network. Compilation output is temporary; retain reusable models in permanent storage and consider backup size. |
+| [Async compilation](https://developer.apple.com/documentation/coreml/mlmodel/compilemodel(at:)-45ao6) and [async loading](https://developer.apple.com/documentation/coreml/mlmodel/load(contentsof:configuration:)) | Compile and load without blocking the caller; prefer these over the deprecated synchronous compilation overload. |
+| [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) | Sections 2.5.2 and 2.4.5(iv) restrict downloaded code and changes to reviewed functionality; 2.4.5(vii) requires Mac App Store app updates through that store; 2.3.1 requires specific review notes; 5.1.1 and 5.1.2 cover consent, minimization, purposes, recipients, withdrawal and deletion. Third-party AI sharing requires explicit permission. |
+| [App Transport Security](https://developer.apple.com/documentation/security/preventing-insecure-network-connections) | `URLSession` receives ATS protection and default server-trust evaluation; ATS requires TLS 1.2 or later. Lower-level networking does not automatically receive ATS protection. |
+| [Background transfers](https://developer.apple.com/documentation/foundation/downloading-files-in-the-background) | Background redirects are always followed without a redirect-decision callback; persistent background uploads must be file-backed. Scheduling is not immediate delivery. |
+| [App Privacy](https://developer.apple.com/app-store/app-privacy-details/) | Retained off-device data is collected. Identity-linked personalized training does not meet the optional Product Improvement Programs disclosure conditions. |
+
+**[design choice]** Ship all executable runtimes, supported operators, extraction
+and policy logic in the reviewed app. Downloads contain only allowlisted model
+assets and declarative metadata for the existing filtering feature. Reject
+scripts, libraries, custom Core ML layers and runtime/plugin downloads. New app
+functionality or runtime support requires an app release, not a model update.
+Core ML is the encoder runtime, not a requirement on the server or Mac GGUF model.
+These constraints support review; Apple's documentation does not preapprove the app.
+
+## 31.2 Consent, transport and storage
+
+**[design choice]** Before each V1 export, the containing app previews selected
+fields, destination HTTPS origin/recipient, personal-training purpose, who can
+read plaintext, retention/deletion terms and the exact snapshot. Record a local
+grant bound to account, snapshot digest, criteria revision, recipient, policy
+revision and consent generation. Minus, website permission, iCloud sync, model
+selection and a subscription never create this grant. No shared-model training,
+advertising or unrelated use is authorized. New recipients/purposes need new consent.
+The recipient list includes subprocessors and any external AI labeler; provider
+workers cannot forward examples to an unapproved recipient.
+
+1. Use `URLSession` and HTTPS for dataset, status, receipt, manifest, signature
+   and model requests. Require TLS 1.2 minimum, negotiate TLS 1.3 when available,
+   retain certificate/hostname validation and forbid weakening ATS exceptions.
+   Self-hosted servers need a system-trusted certificate; do not add trust bypasses.
+2. V1 uses foreground/default sessions, with redirects rejected before following,
+   cookies and shared credential caches disabled, and bounded file streaming.
+   Foreground here means user-initiated, not a background execution guarantee.
+   Suspension interrupts work; resume by an explicit retry with the same bytes.
+   A private Hugging Face source needs a resolved, explicitly authorized HTTPS
+   origin; do not forward a repository token to another origin or URL query.
+3. Pair an endpoint-scoped bearer credential out of band; store it in Keychain,
+   accessible only to the containing app. Never put credentials, text or criteria
+   in URLs/logs. The server derives tenant identity from the credential, checks
+   ownership on every resource and encrypts retained data and backups at rest.
+4. Recheck consent/account/erasure generation immediately before each upload or
+   retry. Withdrawal stops queued work and cancels in-flight tasks best-effort;
+   already delivered bytes need a separate deletion request. Mark uncertain
+   outcomes explicitly. Revocation must not require granting new upload consent.
+5. Protect captures, export staging and personal model files with iOS Complete
+   Data Protection; stop transfer/inference when protected data is unavailable.
+   Keep bearer credentials `WhenUnlockedThisDeviceOnly` in Keychain. Use private
+   app/App Group storage and platform access controls on macOS; do not promise
+   iOS lock semantics there. Delete acknowledged staging immediately; abandoned
+   staging expires after 24 hours. No raw data in diagnostics or development CI.
+6. File export uses the system picker and explicit destination approval; local
+   files have no network leg. App-provided remote delivery is HTTPS, AirDrop or
+   iCloud Drive, not an arbitrary cloud-provider upload. Apple documents
+   [AirDrop TLS](https://support.apple.com/guide/security/airdrop-security-sec2261183f4/web)
+   and [iCloud transit encryption](https://support.apple.com/en-us/102651).
+   Disclose that later user-controlled copies are outside app enforcement.
+
+TLS encrypts transit to the trainer, which reads the examples. Do not call this
+end-to-end encryption against the trainer or claim all iCloud storage is end-to-end
+encrypted. The [erasure limits](09-data-architecture.md#erasure-retention-and-undo)
+also apply to trained weights. SEC-02 and DATA-01 enforce this section.
+
+## 31.3 Version 1 dataset and provider protocol
+
+**[design choice]** [The wire schema](specs/secure-delivery.schema.json) owns field
+names and types. Product bootstrap moves it to
+`shared/contracts/secure-delivery.schema.json` and replaces this copy with a link;
+there is no second authoritative schema. UTF-8 JSON rejects duplicate keys, unknown fields and nonfinite
+numbers. Digests are lowercase SHA-256 of exact file bytes, without reserialization.
+The dataset's confirmed criteria document is hashed into `criteria_revision`;
+each example's content hash covers its exact UTF-8 text. Export only effective,
+cloud-confirmed minus records, excluding undone/conflicting/erased captures.
+There are no supplied labels. The trainer deduplicates before labeling/splitting
+under [section 8.8](08-ml-architecture.md#88-personal-labeling-and-training).
+`group_id` is a destination-scoped opaque grouping key, not an author or URL.
+
+Client limits are 16 MiB per dataset, 4,096 examples, 64 KiB UTF-8 per text field,
+256 KiB per release manifest and 1,024 archive entries **[design choice, not
+measured throughput limits]**. Enforce existing capture/profile caps when smaller.
+Reject oversized transfers; ask for a smaller snapshot rather than truncating it.
+Source, expanded and compiled model limits come from [section 29](29-device-performance.md).
+These are decoder/resource limits as well as schema checks; JSON Schema string
+length counts characters, not UTF-8 bytes. IDs/grouping keys remain stable across
+overlapping exports to the same destination and differ across destinations.
+
+| Operation, relative to paired HTTPS origin | Request and durable outcome |
+|---|---|
+| `GET /v1/policy` | Authenticated policy: `schema: 1`, `revision`, `recipients`, `purpose: personal-training`, `post_completion_days`, `unfinished_days`, `backup_days`, privacy/deletion terms. Validate limits below and bind its revision to consent. This is a provider commitment, not proof of remote conduct. |
+| `PUT /v1/batches/{batch_id}` | Exact dataset bytes; `Authorization: Bearer`, `Content-Type: application/json`, `Idempotency-Key: {batch_id}`. `201` receipt only after validation and durable storage. Same tenant/key and bytes returns the same `200` receipt; different bytes is `409`. |
+| `GET /v1/batches/{batch_id}` | Receipt: `schema: 1`, `batch_id`, `snapshot_sha256`, `accepted_at` and `delete_after` (UTC RFC 3339). Compare digest/ID before acknowledging locally. `404` does not authorize a changed upload. |
+| `DELETE /v1/batches/{batch_id}` | Idempotent `202` deletion operation; `GET` on its same-origin `Location` returns `pending` or `complete` with batch ID and completion time. Completion means controlled datasets, labels, derived scores and outputs deleted; backup expiry is separately reported. A tombstone prevents late uploads restarting work. |
+| Manual self-hosted run | The user starts the pinned recipe with the accepted snapshot or exported file. App ingestion never starts training implicitly. The same schema and release validation apply without a service account. |
+| `GET /v1/releases/{release_sha256}/{path}` | Immutable `release.json`, `release.sig` or a manifest-listed blob under that release root. Personal releases require tenant authorization; public releases need no credential. Download is staged, never activation. Manual file sources use the same directory layout. |
+| Future `PUT /v1/jobs/{job_id}` | Pins accepted batch digest, criteria revision, starting release and recipe digests. Idempotent within tenant; changed inputs give `409`. Not implemented for V1. |
+| Future `GET /v1/jobs/{job_id}` and `DELETE` | States: `queued`, `labeling`, `training`, `deriving`, `evaluating`, then exactly one of `ready`, `skipped`, `failed`, `canceled`. Responses bind job/input digests and monotonic revision; `ready` alone names a signed release digest. Deletion cancels publication and requests output erasure; a completed publication is reported, never concealed. |
+
+Errors have `schema: 1`, `code`, `request_id`, no input text. `401/403` stop;
+`413/422` reject; only network/`429/5xx` errors permit bounded backoff (at most
+three automatic attempts per user action, honoring `Retry-After`). After response
+loss, query status or retry identical bytes. Never replace the active model on
+any provider error. Providers retain raw/derived training data until completion
+plus at most seven days, and expired/deleted backup copies for at most 30 days;
+unfinished runs expire after 30 days. Display actual policy and block export if
+it is missing or exceeds these defaults. Trained releases retained for the user
+are separate from training data; deletion requests include those outputs.
+CON-02 and DATA-01 cover schemas, ownership, races, receipts and retention.
+
+## 31.4 Signed release and trust
+
+**[design choice]** Publish `release.json` and detached `release.sig`: a 64-byte
+Ed25519 signature over UTF-8 `unpolar-model-release-v1\0` followed by the exact
+manifest bytes (the suffix is one NUL byte). Verify using
+[CryptoKit signing keys](https://developer.apple.com/documentation/cryptokit/curve25519/signing/publickey).
+Bound parsing may read `key_id` to find an enrolled key; no manifest field is
+authority until verification. Hashes alone do not authenticate a publisher.
+
+Trust is scoped by publisher, public/personal audience and allowed profiles.
+Project public keys ship in the app. Self-hosted keys require explicit pairing
+and out-of-band fingerprint comparison, never enrollment from a downloaded
+manifest. Rotate through the app or explicit verified re-pairing; never trust a
+replacement because it accompanies new weights. Key removal/revocation blocks
+new imports and activation, including rollback; active revoked releases become
+unavailable until a trusted tuple is selected. Offline clients cannot know an
+unreceived revocation; disclose that limit instead of promising immediate recall.
+
+The schema binds all blobs, input/output contracts, runtime envelopes, calibration,
+criteria, provenance, evaluation/licenses and Mac/derived lineage. Resolve blob
+paths only under the selected source, with no redirects or manifest-selected
+credentials. Verify exact size/digest before unpacking or invoking a parser.
+Reject absolute/traversing/duplicate paths, links, nested archives, unexpected
+files, over-expansion and unsupported operators. For Core ML, accept `.mlmodel`
+or a bounded ZIP of the complete `.mlpackage`, not remote `.mlmodelc`; GGUF is
+read only by the bundled pinned runtime. A profile's known app-side input/output
+contract and runtime envelope must match, not be redefined by the download.
+Personal releases must match the local owner/filter and criteria revision;
+an account scope is checked only when that source uses one. No unpolar account
+is required for imports. An unsigned user model can be packaged locally with
+the open-source tools and a user-owned signing key after explicitly accepting
+its source/hash; that signature asserts local selection, not publisher identity.
+`audience: public` requires null criteria; any other audience is the paired
+opaque owner subject and requires a confirmed criteria digest. A `paired`
+release has one profile of each kind. A `user-import` may instead contain only
+the Mac profile, using the [unscreened import rule](08-ml-architecture.md#810-one-training-derived-ios-model).
+It cannot substitute a different primary's screen/fallback. Every `*_path` names one unique listed blob;
+the provenance blob contains the [release record](08-ml-architecture.md#87-model-release-record)
+without example text. A profile's `tuple_sha256` hashes the
+[RFC 8785](https://www.rfc-editor.org/rfc/rfc8785) canonical JSON array of that
+profile with `tuple_sha256` omitted as the first element, and the array of its
+directly referenced blob entries sorted by path as the second element.
+Provenance must not reference this hash recursively.
+`derived_from` equals the Mac tuple hash, including any adapter, not only base
+weights. Signed primary metadata suffices to validate lineage on iOS.
+Persist the highest sequence per signer/audience/filter; reject network replay
+and same-sequence equivocation. Explicit rollback may select a retained trusted
+older release but never lowers that high-water mark. MODEL-06 covers this section.
+
+## 31.5 Core ML preparation and recoverable activation
+
+**[design choice]** The containing app is the sole installer/writer. The extension
+has no training credentials and never downloads or compiles models.
+
+1. Stage verified source files in an immutable version directory in App Group
+   `Library/Application Support/Models/{release_digest}/`. Materialize only the
+   current platform's blobs; iOS verifies signed primary provenance without
+   downloading Mac weights. A `paired` release requires the primary and matching
+   encoder on Mac; a primary-only `user-import` is explicitly unscreened.
+2. Use asynchronous `MLModel.compileModel(at:)` on verified Core ML source,
+   not the deprecated synchronous overload. Move its temporary output to the
+   final version directory before async `MLModel.load(contentsOf:configuration:)`
+   and self-test. Use the allowed compute
+   configuration and synthetic finite-output/input-contract fixtures, with disk
+   and memory admission checks. Failed compilation/loading does not activate.
+   CI's ahead-of-time compilation is validation, not a portable downloaded binary.
+3. Keep selected/previous releases outside purgeable Caches. Exclude reproducible
+   downloads/compiled output from backup; disclose this and retain a verified
+   source/re-download path for OS/runtime re-preparation. Do not exclude the only
+   copy of a personal source without a recoverable user export. Apple may purge
+   specialization caches; an OS/runtime change requires revalidation, not blind reuse.
+4. For an explicit user activation, coordinate app/extension access with the same
+   cross-process transaction store. A durable SQLite transaction checks expected
+   generation and commits `active_release`, `previous_release`, new generation
+   and a journal row `{from, to, generation, state: committed}` together. Version
+   files are durable before commit; no overwriting active files. A crash before
+   commit keeps the old row; after commit startup revalidates the selected files.
+5. Each handler batch pins one generation. To change it, finish/cancel the old
+   batch, unload the old model, then load the new tuple on the serial executor;
+   never keep two generations resident beyond the memory cap. Stale results
+   cannot present. A load failure records `unavailable`; the app offers explicit
+   rollback, which uses the same transaction with a new generation. No silent
+   change to another personal model. Garbage collection keeps active/previous
+   versions. Readers hold shared cross-process leases; deletion needs an exclusive
+   lease proving no reader still uses that version.
+
+MODEL-07, FORM-01 and PERF-08 enforce this lifecycle. Project training and future
+Premium publish only `paired` releases; failed derivation keeps the old pair.
+This does not prevent explicit user imports or Mac zero-shot criteria on an
+unchanged release. User imports have the same local security/cap checks but no
+project license-register approval requirement (REQ-USER-MODELS).
+
+## 31.6 Release acceptance
+
+**[design choice]** APP-01 blocks submission without a privacy policy and App
+Privacy answers matching observed fields/uses, accessible consent withdrawal and
+deletion controls, recorded rights/processor compliance for collected content,
+and review notes showing model download/switch/rollback and optional training.
+Provide working reviewer access; identify runtime formats and the boundary between
+model assets and app updates. Submission approval belongs to the app release,
+not each private adaptation. Self-hosted imports pass the same local security
+and compatibility gates without a maintainer account or a Premium service.
+
+**Acceptance:** seeded insecure transport, unauthorized transfer, wrong-user or
+untrusted artifact, replay, interrupted install and stale-generation presentation
+fail the mapped gates; the previous release is preserved. No Apple approval,
+device security result or runtime implementation is claimed by these documents.
+
+The artifact pipeline's proposed `tools/repo fetch-artifact --release-url URL
+--release-sha256 DIGEST --trust-scope project --profile PROFILE --out DIRECTORY`
+implements section 31.4 before exposing candidate files to later tools. Public
+CI accepts only project `paired` public/synthetic releases, never personal artifacts;
+self-hosted private validation runs the same checks without uploading user data.

@@ -274,7 +274,9 @@ Rules:
    ([section 14](14-licensing-strategy.md#commercial-use-register)): Civil
    Comments for English and unpolar synthetic text for both languages, scrubbed
    of personal data and stratified by genre and political side as in 8.9. Personal derivation adds the user's eligible collected
-   examples, which stay on user hardware. The size is set by measuring
+   examples, which stay on user-controlled hardware in self-hosted mode; future
+   Premium uses only the [authorized transfer](31-secure-training-model-delivery.md#312-consent-transport-and-storage).
+   The size is set by measuring
    agreement against corpus size; start at 100,000 items **[assumption]**.
 3. **Gates on the derived artifact.** Per output: decision agreement with the
    primary and recall of primary positives on a held-out scored split; flips
@@ -296,8 +298,8 @@ Rules:
      Mac-only. pico evaluates it zero-shot (30.5), the active pair is
      unchanged, and the iOS status says why.
    - A new primary (dataset-tuned or personal adaptation): the new primary is
-     not published either, so Mac and iOS keep running the same adaptation
-     (rule 5). The active pair stays and the status says why.
+      not published either, so Mac and iOS keep running the same adaptation
+      (rule 5). The active pair stays and the status says why.
 5. **One release pair.** The derived manifest records `derived_from` (the
    primary digest), the recipe digest and the agreement report digest. On Mac
    the pair activates and rolls back together, because the derived model is the
@@ -332,4 +334,3 @@ classification quality after structured pruning to 4% of its size
 **[assumption]**. The student is therefore a small pretrained encoder, and
 pruning applies to it (vocabulary and layers). A pruned pico variant can be
 evaluated later as another student through the same gates.
-

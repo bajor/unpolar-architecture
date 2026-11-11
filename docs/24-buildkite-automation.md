@@ -17,7 +17,7 @@ failures never reach Buildkite ([section 20](20-enforcement.md)).
 | `unpolar` | Every push to a trail branch and to `main` | `.buildkite/pipeline.yml` then generated `.buildkite/steps.yml` | Affected closure on branches; everything on `main` |
 | `unpolar-nightly` | Schedule, 02:00 UTC | `.buildkite/nightly.yml` | Everything, full mutation, full device matrix, PERF-02 |
 | `unpolar-release` | Manual | `.buildkite/release.yml` | Archive, signing, App Store validation, required device rows, battery sustained runs, ML-01, human block steps |
-| `unpolar-model-artifact` | Manual, or triggered by a derivation run with the candidate URL, SHA-256 and profile | `.buildkite/model-artifact.yml` | One model candidate: MODEL-01, MODEL-04, MODEL-05, LIC-01, load increment, ML-01, PERF-01 on the floor devices, approval block |
+| `unpolar-model-artifact` | Manual, or a public derivation run with signed release URL, manifest SHA-256 and profile | `.buildkite/model-artifact.yml` | Authenticate the public release before model parsing ([section 31](31-secure-training-model-delivery.md)); MODEL-01/04/05/06, LIC-01, load increment, ML-01, PERF-01, approval block |
 
 Drafts that pass the Buildkite schema validator (runtime behavior not
 executed): [PR steps](specs/steps.example.yml), [nightly](specs/nightly.example.yml),
@@ -84,6 +84,9 @@ buildkite-agent pipeline upload --changed-files-path .ci/changed-files.txt
 - Five steps have no `if_changed` and run on every build: `make check-fast`,
   `make check-repo` (TRACE-01 and TINV-01 read the whole repository), the two
   shared-plugin checks and `policy-gate` (24.4).
+- The secure-delivery group runs the section 31 stage-B gates for the union of
+  the product closure and device-sync/local-training dependency closures.
+  Contract/policy/schema changes select the consumers too; GEN-01 checks labels.
 - The generator writes no path list by hand; every list above comes from
   `modules.yaml`. GEN-01 also fails when a gate with stage B in
   [section 20.3](20-enforcement.md#203-gate-catalog) has no step.
@@ -141,8 +144,9 @@ tokens are not members of that team.
 `make check-fast` runs the same shared scripts locally from a cached checkout of
 the pinned tag, so HYG-01 behaves identically in hooks and CI. Add a check to
 the shared repository only when a second repository needs it.
-The model artifact bundled in R1 is fetched at build time from a pinned location
-and verified by SHA-256; it is never committed (HYG-01).
+The model artifact bundled in R1 is fetched at build time through the
+[authenticated release protocol](31-secure-training-model-delivery.md#314-signed-release-and-trust);
+it is never committed (HYG-01).
 
 ## 24.6 Settings
 

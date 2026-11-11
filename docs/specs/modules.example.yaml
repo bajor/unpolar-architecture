@@ -15,6 +15,7 @@ root_set:
   - .githooks/**
   - perf/budgets.yaml
   - perf/memory-ledger.yaml
+  - docs/architecture/31-secure-training-model-delivery.md
 modules:
   - id: shared-contracts
     path: shared/contracts
@@ -29,7 +30,7 @@ modules:
     kind: feature
     languages: [swift]
     depends_on: [shared-contracts]
-    requirements: [REQ-MODEL-CHOICE, REQ-MODEL-ATOMIC, REQ-LOCAL-INFERENCE, REQ-ONE-TRAINING, REQ-COMMERCIAL-USE, REQ-USER-MODELS, REQ-FREE]
+    requirements: [REQ-MODEL-CHOICE, REQ-MODEL-ATOMIC, REQ-LOCAL-INFERENCE, REQ-ONE-TRAINING, REQ-COMMERCIAL-USE, REQ-USER-MODELS, REQ-FREE, REQ-ENCRYPTED-TRANSIT]
     release: R1
     device_perf: true
   - id: filter-settings
@@ -61,7 +62,7 @@ modules:
     kind: feature
     languages: [swift]
     depends_on: [shared-contracts, feedback-collection]
-    requirements: [REQ-TRANSFER-CONSENT]
+    requirements: [REQ-TRANSFER-CONSENT, REQ-ENCRYPTED-TRANSIT]
     release: R2
     device_perf: false
   - id: local-training

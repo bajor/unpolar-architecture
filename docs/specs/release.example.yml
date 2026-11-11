@@ -13,7 +13,7 @@ steps:
   - label: ":scales: release verification and MODEL-02 on the payload"
     key: release-verify
     depends_on: archive
-    command: tools/repo release-payload fetch build/release && make release-verify PAYLOAD=build/release && make model-size-built PAYLOAD=build/release
+    command: tools/repo release-payload fetch build/release && make release-verify PAYLOAD=build/release && make model-size-built PAYLOAD=build/release && make check-transfer-security check-training-privacy check-delivery-contracts check-model-trust check-model-install check-apple-submission PAYLOAD=build/release
     timeout_in_minutes: 30
 
   - label: ":page_facing_up: LIC-01 release mode, MODEL-04 and ML-01 on the payload's models"
@@ -104,7 +104,7 @@ steps:
       queue: linux
     timeout_in_minutes: 10
 
-  - block: ":eyes: Power Profiler review and release approval"
+  - block: ":eyes: APP-01 privacy, model-update review and release approval"
     key: approve
     depends_on: release-summary
     allowed_teams:

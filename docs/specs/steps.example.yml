@@ -49,6 +49,30 @@ steps:
         command: make module-check MODULE=shared-contracts LANG=typescript
         timeout_in_minutes: 20
 
+  - group: ":closed_lock_with_key: secure training and model delivery"
+    key: secure-delivery
+    if_changed:
+      - platform/apple/**
+      - platform/web-extension/**
+      - features/content-filtering/**
+      - features/filter-settings/**
+      - features/model-management/**
+      - features/device-sync/**
+      - features/feedback-collection/**
+      - features/local-training/**
+      - shared/contracts/**
+    steps:
+      - label: "delivery contracts and provider privacy (CON-02 DATA-01)"
+        command: make check-delivery-contracts check-training-privacy
+        agents:
+          queue: macos
+        timeout_in_minutes: 20
+      - label: "Apple transport, model trust and installation (SEC-02 MODEL-06 MODEL-07)"
+        command: make check-transfer-security check-model-trust check-model-install
+        agents:
+          queue: macos
+        timeout_in_minutes: 30
+
   - group: ":gear: model-management"
     key: model-management
     if_changed:

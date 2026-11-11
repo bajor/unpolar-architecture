@@ -5,9 +5,9 @@ agents:
   queue: macos
 
 steps:
-  - label: ":inbox_tray: fetch candidate and verify its digest"
+  - label: ":inbox_tray: authenticate public release before parsing models"
     key: fetch
-    command: tools/repo fetch-artifact --url "$$MODEL_CANDIDATE_URL" --sha256 "$$MODEL_CANDIDATE_SHA256" --out build/candidate && buildkite-agent artifact upload "build/candidate/**/*"
+    command: tools/repo fetch-artifact --release-url "$$MODEL_RELEASE_URL" --release-sha256 "$$MODEL_RELEASE_SHA256" --trust-scope project --profile "$$MODEL_PROFILE" --out build/candidate && buildkite-agent artifact upload "build/candidate/**/*"
     timeout_in_minutes: 20
 
   - label: ":clipboard: MODEL-01, MODEL-04 and LIC-01 on the manifest"
@@ -81,7 +81,7 @@ steps:
 
   - label: ":memo: open the protected manifest change"
     depends_on: approve
-    command: tools/repo propose-artifact --sha256 "$$MODEL_CANDIDATE_SHA256" --profile "$$MODEL_PROFILE"
+    command: tools/repo propose-artifact --sha256 "$$MODEL_RELEASE_SHA256" --profile "$$MODEL_PROFILE"
     agents:
       queue: linux
     timeout_in_minutes: 10

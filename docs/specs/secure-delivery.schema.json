@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:unpolar:secure-delivery:1",
+  "title": "unpolar dataset and signed release payloads, version 1",
+  "oneOf": [{ "$ref": "#/$defs/dataset" }, { "$ref": "#/$defs/release" }],
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "id": { "type": "string", "pattern": "^[a-zA-Z0-9_-]{1,128}$" },
+    "osVersions": {
+      "type": "object", "additionalProperties": false, "required": ["macos"],
+      "properties": {
+        "ios": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
+        "ipados": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
+        "macos": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" }
+      }
+    },
+    "path": { "type": "string", "maxLength": 256, "pattern": "^[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*(?:\\.[a-zA-Z0-9_-]+)?$" },
+    "example": {
+      "type": "object", "additionalProperties": false,
+      "required": ["event_id", "capture_id", "content", "content_sha256", "group_id"],
+      "properties": {
+        "event_id": { "$ref": "#/$defs/id" },
+        "capture_id": { "$ref": "#/$defs/id" },
+        "content": { "type": "string", "minLength": 1, "maxLength": 65536 },
+        "content_sha256": { "$ref": "#/$defs/digest" },
+        "group_id": { "$ref": "#/$defs/id" }
+      }
+    },
+    "dataset": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema", "kind", "batch_id", "snapshot_id", "criteria_revision", "criteria_document", "capture_profile", "sync_boundary_sha256", "erasure_epoch", "examples"],
+      "properties": {
+        "schema": { "const": 1 }, "kind": { "const": "dataset" },
+        "batch_id": { "$ref": "#/$defs/id" }, "snapshot_id": { "$ref": "#/$defs/id" },
+        "criteria_revision": { "$ref": "#/$defs/digest" },
+        "criteria_document": { "type": "string", "minLength": 1, "maxLength": 65536 },
+        "capture_profile": { "$ref": "#/$defs/id" },
+        "sync_boundary_sha256": { "$ref": "#/$defs/digest" },
+        "erasure_epoch": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+        "examples": { "type": "array", "minItems": 1, "maxItems": 4096, "items": { "$ref": "#/$defs/example" } }
+      }
+    },
+    "blob": {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "bytes", "sha256"],
+      "properties": {
+        "path": { "$ref": "#/$defs/path" },
+        "bytes": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+        "sha256": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "profile": {
+      "type": "object", "additionalProperties": false,
+      "required": ["profile", "format", "tuple_sha256", "model_path", "tokenizer_path", "calibration_path", "input_contract_sha256", "runtime_envelope_sha256", "min_app_version", "min_os_versions", "provenance_path"],
+      "properties": {
+        "profile": { "enum": ["macos-decision", "ios-encoder"] },
+        "format": { "enum": ["gguf", "mlmodel", "mlpackage-zip"] },
+        "tuple_sha256": { "$ref": "#/$defs/digest" },
+        "model_path": { "$ref": "#/$defs/path" },
+        "adapter_path": { "$ref": "#/$defs/path" },
+        "tokenizer_path": { "$ref": "#/$defs/path" },
+        "calibration_path": { "$ref": "#/$defs/path" },
+        "provenance_path": { "$ref": "#/$defs/path" },
+        "input_contract_sha256": { "$ref": "#/$defs/digest" },
+        "runtime_envelope_sha256": { "$ref": "#/$defs/digest" },
+        "min_app_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "min_os_versions": { "$ref": "#/$defs/osVersions" },
+        "derived_from": { "$ref": "#/$defs/digest" },
+        "derivation_recipe_sha256": { "$ref": "#/$defs/digest" },
+        "agreement_report_sha256": { "$ref": "#/$defs/digest" },
+        "training_dataset_sha256": { "$ref": "#/$defs/digest" }
+      },
+      "if": { "properties": { "profile": { "const": "ios-encoder" } } },
+      "then": {
+        "required": ["derived_from", "derivation_recipe_sha256", "agreement_report_sha256"],
+        "properties": {
+          "format": { "enum": ["mlmodel", "mlpackage-zip"] }, "training_dataset_sha256": false, "adapter_path": false,
+          "min_os_versions": { "required": ["ios", "ipados", "macos"] }
+        }
+      },
+      "else": {
+        "properties": { "format": { "const": "gguf" }, "derived_from": false, "derivation_recipe_sha256": false, "agreement_report_sha256": false }
+      }
+    },
+    "release": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema", "kind", "release_kind", "release_id", "sequence", "key_id", "audience", "filter_id", "criteria_revision", "blobs", "profiles"],
+      "properties": {
+        "schema": { "const": 1 }, "kind": { "const": "release" },
+        "release_kind": { "enum": ["paired", "user-import"] },
+        "release_id": { "$ref": "#/$defs/id" },
+        "sequence": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+        "key_id": { "$ref": "#/$defs/id" },
+        "audience": { "$ref": "#/$defs/id" },
+        "filter_id": { "$ref": "#/$defs/id" },
+        "criteria_revision": { "oneOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }] },
+        "blobs": { "type": "array", "minItems": 1, "maxItems": 1024, "items": { "$ref": "#/$defs/blob" } },
+        "profiles": {
+          "type": "array", "minItems": 1, "maxItems": 2, "items": { "$ref": "#/$defs/profile" },
+          "contains": { "properties": { "profile": { "const": "macos-decision" } } }, "minContains": 1, "maxContains": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "audience": { "const": "public" } } },
+          "then": { "properties": { "criteria_revision": { "type": "null" } } },
+          "else": { "properties": { "criteria_revision": { "$ref": "#/$defs/digest" } } }
+        },
+        {
+          "if": { "properties": { "release_kind": { "const": "paired" } } },
+          "then": { "properties": { "profiles": { "minItems": 2 } } }
+        }
+      ]
+    }
+  }
+}

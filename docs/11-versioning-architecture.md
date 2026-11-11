@@ -17,7 +17,7 @@ framework or use Git/Entire as an application data store.
 | Category definitions/membership | Stable category ID plus definition revision | Rename retains identity; split/merge requires new membership; absent producer means organization only |
 | Dataset | Exact snapshot membership/digests and projection revision | Reproduce the same input independently; new/unsynced events do not mutate an in-flight snapshot |
 | Model tuple | Base, adapter, tokenizer, runtime/quantization, fitted calibration, profile and purpose digests; derived artifacts add the parent primary digest | Validate as one tuple; preserve previous valid tuple; compatibility rechecked on rollback |
-| Activation | Device-local monotonically advancing generation | Compare-and-swap and crash journal; remote metadata never silently selects active weights |
+| Activation | Device-local monotonically advancing generation | [Transactional installation and journal](31-secure-training-model-delivery.md#315-core-ml-preparation-and-recoverable-activation); remote metadata never silently selects active weights |
 | Contract | Schema + semantic version + golden fixtures per released app version | Tested mixed-version support; additive expand/migrate/remove, because devices update at different times |
 | Shared skills and pipelines | Exact source Git SHA + approved release/payload digests | Reviewable update; no floating branch; local drift or independent edit fails |
 | Verification result | Buildkite build of the exact head commit | A new commit needs a new build; an older green build never carries over |

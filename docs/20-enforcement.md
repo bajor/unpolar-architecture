@@ -61,6 +61,10 @@ optimization, not evidence; Buildkite is the merge authority.
 
 Stage: C = pre-commit, P = pre-push, B = Buildkite PR, N = nightly, R = release.
 All commands are proposed `make` targets in the product repository.
+`make check` selects the section 31 targets below for device-sync, local-training,
+model-management, Apple adapters and shared-contract changes and their affected
+closure. Release mode runs all section 31 gates, including APP-01. Schema and
+policy changes are protected inputs, not a way to skip the consuming modules.
 
 | ID | Rule | Mechanism | Command | Stage |
 |---|---|---|---|---|
@@ -103,6 +107,12 @@ All commands are proposed `make` targets in the product repository.
 | OSS-01 | The public repository builds the complete free app (REQ-OPEN-SOURCE) | `tools/repo check-open-source`: `LICENSE` is Apache-2.0, no module, lock file or pipeline references the private Premium repository or its credentials; APL-01 builds without Premium secrets | `make check-fast` | C P B |
 | ML-01 | Model release passes independent evaluation | [Section 8](08-ml-architecture.md) slice evaluation | Release pipeline | R |
 | SEC-01 | No browsing-data egress or persistence without consent | Network and filesystem observation in smoke journeys | Buildkite step | B R |
+| SEC-02 | Encrypted transit and recipient-bound authorization (REQ-ENCRYPTED-TRANSIT) | Section 31.2 network integration fixtures reject HTTP, TLS below 1.2, invalid/expired/wrong-host certificates, redirects and credential forwarding; inspect built app/extension ATS settings for weakening exceptions | `make check-transfer-security`; archive inspection | P B R |
+| DATA-01 | Export consent, account isolation, storage and deletion follow section 31.2/31.3 | Integration journeys seed withdrawal/retry and erasure/upload races, cross-tenant reads, protected-data unavailability, staging expiry and provider retention/deletion; observe disk/network/logs | `make check-training-privacy` | P B R |
+| CON-02 | Secure-delivery wire/schema conformance | Validate datasets/releases against `secure-delivery.schema.json`; cross-language golden fixtures also reject duplicate keys, UTF-8 byte excess, duplicate IDs/paths/profiles, mismatched digests, absent blob references and incomplete provenance | `make check-delivery-contracts` | P B |
+| MODEL-06 | Authenticated, compatible releases only | Section 31.4 fixtures accept paired releases and primary-only user imports without project approval; reject wrong audience/criteria, unknown/revoked keys, tampering, executable payloads, replay, unsafe archives and mismatched screens/parent lineage | `make check-model-trust` | P B R |
+| MODEL-07 | Installation is recoverable and stays within the runtime envelope (REQ-MODEL-ATOMIC) | Section 31.5 app/extension integration tests inject disk-full, compilation/load failure, termination before/after commit, concurrent activation/GC, OS re-preparation and rollback; assert no mixed tuple or doubled resident generations | `make check-model-install`; device lifecycle journey | P B R |
+| APP-01 | Apple review/privacy evidence matches the shipped behavior | Section 31.6 release checklist compares observed traffic and formats with privacy policy, App Privacy answers, rights/processor compliance, controls and working review access; missing evidence fails, maintainer approves the app release, not users' private imports | `make check-apple-submission`; human release block | R |
 | POL-01 | Gate configuration changes need a human | Protected paths (20.4) insert a block step | Buildkite step | B |
 | PKG-01 | New third-party dependency needs a human | Lock file is a protected path | Buildkite step | B |
 
@@ -130,6 +140,8 @@ removed test. No other file lists these patterns.
 - `AGENTS.md` and nested `AGENTS.md` files, `.claude/settings.json` and other
   harness hook configuration
 - `docs/architecture/02-product-business-architecture.md` (requirements)
+- `docs/architecture/31-secure-training-model-delivery.md`,
+  `shared/contracts/secure-delivery.schema.json`, `features/model-management/trust/**`
 
 The block step shows the protected files that changed. Example:
 [steps.example.yml](specs/steps.example.yml).

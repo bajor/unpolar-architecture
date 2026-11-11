@@ -68,6 +68,8 @@ open with an observable degraded status, not a fabricated classification.
 6. Before file/user-endpoint delivery, recheck consent, destination and generation.
    At-least-once transfer deduplicates event IDs and validates compressed and
    decompressed limits. A receipt means durable ingest, not completed training.
+   [Section 31](31-secure-training-model-delivery.md) defines the encrypted
+   provider protocol, signed release format and recoverable device installation.
 
 Manual export is the V1 baseline. The earlier proposal's automatic endpoint
 queue is deferred unless independently approved; its useful durability,

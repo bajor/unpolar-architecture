@@ -68,23 +68,17 @@ Legend: --> call or message; [ ] component; { } platform-specific part.
 - **One interface.** `InferencePort.classify(batch, criteria) -> [ClassificationObservation]`
   ([section 7](07-module-catalog-contracts.md)). Policy, presentation,
   caching, capture and the JavaScript side are identical on both platforms.
-- **Profile manifest.** Each model artifact carries a manifest: `profile`
-  (`ios-encoder` or `macos-decision`), capabilities (`fixed_dimensions`,
-  `zero_shot_criteria`, `derived_heads`), artifact bytes and digest, the
-  ledger load increment and transient, tokenizer, runtime, calibration, and the
-  shapes it supports. An `ios-encoder` manifest also carries `derived_from`
-  (the primary artifact digest), the derivation recipe digest and the
-  agreement report digest (8.10). `ArtifactValidation` rejects a manifest
-  whose bytes exceed the profile cap (MODEL-03), whose profile does not match
-  the platform, or whose derived lineage is missing or names an unknown
-  primary (MODEL-04).
+- **Profile manifest.** The [signed release schema](31-secure-training-model-delivery.md#314-signed-release-and-trust)
+  binds model bytes, tokenizer, calibration, lineage and the app-known input
+  contract/runtime envelope. The envelope owns capabilities, allowed shapes and
+  ledger charges; a download cannot widen it. MODEL-03/04 reject oversized,
+  wrong-profile or unproven derived models.
 - **Profile selection** happens at runtime from capability and measurement,
   not from a device list: iOS always uses `ios-encoder`; macOS uses
   `macos-decision` when it loads within the memory guard and passes the
   first-run latency self-check, and otherwise the same `ios-encoder` artifact.
-- **Preparation** happens in the containing app when it runs: verify digests,
-  compile to `.mlmodelc`, write to the App Group container, run the
-  self-check. The handler only maps prepared artifacts.
+- **Preparation** follows the [Core ML installation protocol](31-secure-training-model-delivery.md#315-core-ml-preparation-and-recoverable-activation)
+  in the containing app. The handler only maps prepared artifacts.
 - **Concurrency [design choice].** The handler owns each loaded model through
   one serial executor: one load or one batch at a time, never two loads at
   once, and no parallel predictions on one model. The background keeps at most
