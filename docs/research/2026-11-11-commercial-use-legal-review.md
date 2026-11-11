@@ -1,6 +1,6 @@
 ---
 type: Research
-status: Applied to sections 14 and 18 on 2026-11-11
+status: Applied to sections 8, 14 and 18 on 2026-11-11
 ---
 # Legal review: commercial use of models and training data (2026-11-11)
 
@@ -10,26 +10,27 @@ the pico training mix, the Gemma 4 prohibited-use page and the conditional
 datasets, plus two items found on the way. Read at the source on 2026-11-11
 UTC by an AI agent.
 
-**Limits.** This is an engineering review of published terms and statutes.
-It is not legal advice and it is not the "recorded legal approval" that
-REQ-COMMERCIAL-USE requires for a conditional input; items marked
-**counsel** still need a lawyer. Jurisdiction assumed: Poland and the EU,
-where the developer is based **[assumption]**.
+**Limits.** This is an engineering review of published terms and statutes,
+not legal advice. Jurisdiction assumed: Poland and the EU, where the developer
+is based **[assumption]**. The product owner then decided that unpolar uses
+only inputs that are legal without asking anybody, so nothing waits for a
+lawyer or a third party; sections 1 to 6 are the findings and section 7 the
+decisions applied.
 
 Tags: **[verified]** read at the linked source; **[verified, secondary]** from
 law-firm or news commentary; **[assumption]** not checked.
 
 ## Summary
 
-| Item | Finding | Status after review | Next action |
-|---|---|---|---|
-| Gemma 4 prohibited-use page | Does not apply to Gemma 4 | Approved, no condition | None |
-| pico training mix | Apache-2.0 grant is clear; original text sources are undisclosed | Approved, with a release condition | Product owner asks the author for a provenance statement |
-| Derived iOS weights | Permitted whether or not they are a derivative work of pico | Approved | Keep notices on the model card |
-| FineWeb-2, Polish subset | A legal basis exists (Polish copyright act art. 26³) with conditions | Conditional | Counsel approves the conditions in section 3 |
-| Measuring Hate Speech | The CC BY grant cannot cover the platform posts | Excluded | None |
-| Social Bias Frames | Same as above | Excluded | None |
-| Personal data in training text | GDPR applies to every web-text corpus | New counsel item | Legitimate-interest assessment before the first commercial training run |
+| Item | Finding | Final status |
+|---|---|---|
+| Gemma 4 prohibited-use page | Does not apply to Gemma 4 | Approved |
+| pico training mix | Apache-2.0 grant is clear; original text sources are undisclosed | Approved on its license (section 7) |
+| Derived iOS weights | Permitted whether or not they are a derivative work of pico | Approved |
+| FineWeb-2, Polish subset | Usable only through a conditional statutory exception | Excluded (section 7) |
+| Measuring Hate Speech | The CC BY grant cannot cover the platform posts | Excluded |
+| Social Bias Frames | Same as above | Excluded |
+| Personal data in training text | GDPR applies to Civil Comments | Self-assessed legitimate interest and scrub (section 7) |
 
 ## 1. Gemma 4 and Google's Prohibited Use Policy
 
@@ -71,12 +72,8 @@ teacher) are Apache-2.0 Gemma 4 derivatives with no extra use restriction.
 undisclosed training data puts pico in the same position as Qwen3.5 and
 Gemma 4, which publish no data licenses either. The difference is a
 single-author task mix in a field where research-only data is common.
-pico stays approved, with a release condition: before the first commercial
-release, record a written statement from the author (Remigiusz Kinas) that
-lists the sources of the training mixes and their licenses, or confirms
-that no non-commercial or research-only source was used. If a
-research-only source was used, counsel decides. LIC-01 release mode fails
-while the condition is open.
+The first recommendation was a provenance statement from the author before
+release; section 7 replaces it: pico is used on its published license.
 
 ## 3. FineWeb-2, Polish subset
 
@@ -104,8 +101,8 @@ while the condition is open.
   of copies to what the mining needs.
 
 **Conclusion.** Commercial training on the Polish subset has a legal basis
-in Poland, provided these conditions hold. They are recommendations until
-counsel approves them:
+in Poland only if all of these conditions hold, and they would need a legal
+opinion to rely on. Section 7 therefore excludes FineWeb-2:
 
 1. When the corpus is built, drop every domain that currently reserves text
    and data mining in machine-readable form: robots.txt disallowing CCBot or
@@ -154,19 +151,37 @@ EDPB's [Opinion 28/2024](https://www.edpb.europa.eu/system/files/2024-12/edpb_op
 **[verified]** accepts legitimate interest as a possible legal basis for
 developing AI models, subject to a three-step test (legitimate interest,
 necessity, balancing), and says models trained on personal data are not
-automatically anonymous. **Counsel item** before the first commercial
-training run: a documented legitimate-interest assessment, a decision on
-whether a DPIA (data protection impact assessment) is needed, and the
-minimization steps (for example removing handles, e-mail addresses and URLs
-before training). Bielik was excluded for a related reason: its terms ban
+automatically anonymous. The controller performs that test itself; no
+outside approval is required. Section 7 records the project's assessment and
+the minimization steps. Bielik was excluded for a related reason: its terms ban
 processing personal data at all.
 
-## Request to send to the pico author
+## 7. Decisions applied on 2026-11-11
 
-1. The original sources of each mix in `MANIFEST.md`, with their licenses
-   or terms.
-2. Whether any source is non-commercial or research-only (for example BAN-PL,
-   POLAR, MIPD or PolEval data).
-3. How the 100,000 generated edge cases and the gold labels were produced
-   (which models).
-4. Consent to quote the answer in unpolar's license register.
+The product owner's rule: use only what is legal from the start without asking
+anybody (no lawyer, no rights holder, no author), and skip the rest.
+
+- **FineWeb-2 is excluded.** Its pages are usable only through art. 26³,
+  which needs per-site opt-out checks and leaves third-party rights risk with
+  the user.
+- **pico stays approved without a provenance condition.** Its Apache-2.0
+  license is the permission; the training-data question applies equally to
+  Qwen3.5 and Gemma 4, and no published base model discloses every data
+  license. Asking the author is not required by any license.
+- **Polish text comes from text the project owns or generates:** synthetic
+  text from basal-omni-1.1-max (Apache-2.0, built on Gemma 4, Apache-2.0;
+  neither restricts outputs) and text written by contracted annotators who
+  assign their rights.
+- **Personal data.** Legitimate interest (GDPR art. 6(1)(f)) does not need
+  outside approval; the controller assesses it. The project's assessment:
+  1. *Interest:* train and evaluate a filter that each user runs on their
+     own device for their own browsing.
+  2. *Necessity:* real English comments are needed to measure quality on real
+     pages, which synthetic text cannot show; only Civil Comments is used, and
+     only after removing e-mail addresses, URLs, user handles and phone
+     numbers.
+  3. *Balancing:* the texts were published openly by the platform's operator
+     without usernames; nothing is redistributed or shipped; the models output
+     scores, not text.
+  Annotators' political leaning is special-category data, collected only with
+  their explicit written consent (art. 9(2)(a)).

@@ -173,16 +173,19 @@ annotation task. These gates apply to self-hosted and future Premium providers.
 quality and device cost together. Research basis and dataset licenses:
 [research record](research/2026-11-11-local-inference-profiles.md).
 
-1. **Data.** Polish and English comments, posts, headlines and sponsored posts
-   from approved or conditional sources in the license register (section 14),
-   stratified by genre (report, opinion, satire, quotation) and political side.
+1. **Data.** Approved sources only (section 14): the Civil Comments test split
+   for English real-world text, and Polish and English comments, posts,
+   headlines and sponsored posts that are unpolar synthetic text or written by
+   annotators, stratified by genre (report, opinion, satire, quotation) and
+   political side. No real Polish web text is available under that rule, so
+   real-page quality is reported as unmeasured.
    Per dimension and language: at least 250 adjudicated positives, 250 hard
    negatives and 2,000 random items for prevalence **[estimate]**: 245 predicted
    positives give a 95% Wilson interval of about plus or minus 0.05 at
    precision 0.8. Use an enriched pool with inverse-probability weights so
    recall is estimated at real prevalence.
-2. **Labels.** Three native annotators with recorded political leaning plus an
-   adjudicator; keep the label distribution; report Krippendorff's alpha per
+2. **Labels.** Three native annotators with recorded political leaning (with
+   their explicit written consent, section 14) plus an adjudicator; keep the label distribution; report Krippendorff's alpha per
    dimension next to model-to-human agreement. Labeler output is validated
    against these human labels per dimension before use.
 3. **Functional suites.** Multilingual HateCheck Polish and English (CC BY 4.0;
@@ -266,10 +269,10 @@ Rules:
    the training-time float weights, so the derived model reproduces what Mac
    users see. A scored corpus whose primary digest differs from the declared
    parent is rejected.
-2. **Corpus.** Unlabeled Polish and English text from the license register
-   ([section 14](14-licensing-strategy.md#commercial-use-register)), for example
-   Civil Comments and the FineWeb-2 Polish subset, stratified by genre and
-   political side as in 8.9. Personal derivation adds the user's eligible collected
+2. **Corpus.** Unlabeled Polish and English text approved in the license register
+   ([section 14](14-licensing-strategy.md#commercial-use-register)): Civil
+   Comments for English and unpolar synthetic text for both languages, scrubbed
+   of personal data and stratified by genre and political side as in 8.9. Personal derivation adds the user's eligible collected
    examples, which stay on user hardware. The size is set by measuring
    agreement against corpus size; start at 100,000 items **[assumption]**.
 3. **Gates on the derived artifact.** Per output: decision agreement with the
