@@ -47,19 +47,23 @@ Legend: --> must merge before.
 ## 25.3 Phase 0: feasibility measurement
 
 Answer before any feature PR merges. The inference questions are owned by
-[section 30.9](30-inference-placement.md#309-measurements-and-decisions-still-needed):
-probe v2 with the real limit, both profile models loaded in the handler on the
-lowest-RAM device of each platform, compute unit actually used, and quality
-on the evaluation plan. In addition:
+[section 30.9](30-inference-placement.md#309-measurements-and-decisions-still-needed).
+**Status 2026-11-11:** [M-2026-11-11](measurements/2026-11-11-extension-model-load/index.md)
+measured the real limit, mapped against copied weights, Core ML compute units
+and pico in the handler on the three floor devices, and set the caps and the
+runtime envelope (sections 29.3 and 30.2). Still open: iPhone and Mac
+follow-up runs, energy, real tokenized text and quality. In addition:
 
-1. Energy and thermal cost of a scroll session, A/B (section 29.3).
-2. Bundle size impact of shipping both profile models in the app.
-3. Which matrix devices need degraded settings (section 29.9); no device is
-   excluded.
+1. Energy and thermal cost of a scroll session, A/B (section 29.7).
+2. Bundle size of the one encoder artifact with both batch shapes, and of
+   pico if bundled.
+3. Which informational devices need degraded settings (section 29.9); no
+   device is excluded.
 
-Output: `perf/budgets.yaml` and `perf/memory-ledger.yaml` values from
-measurements, the confirmed profile models and runtimes (ADR-0022), and caps
-confirmed or lowered (ADR-0023).
+Output: `perf/budgets.yaml` (caps, envelope, budgets) and
+`perf/memory-ledger.yaml` from measurements under the section 29.8 protocol,
+the confirmed profile models and runtimes (ADR-0022), and caps confirmed or
+lowered (ADR-0023).
 
 ## 25.4 Releases after bootstrap
 

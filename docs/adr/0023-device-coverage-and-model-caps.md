@@ -35,8 +35,17 @@ unmeasured; until measured they rely on the 30% iOS margin and runtime guards.
 Raising a cap is a protected change that needs a new measurement. Lowering the
 deployment target needs the probe re-run on that OS.
 
+**Revised 2026-11-11 from [M-2026-11-11](../measurements/2026-11-11-extension-model-load/index.md):**
+both peak caps are 70% of the limit the kernel reports. iOS stays at 130 MB
+(limit 188.7 MB, enforced); macOS drops from 1,200 to 730 MB (limit 1,048.6 MB
+reported, enforcement unknown). The resident-weights cap is replaced by a rule
+that weights are only mapped read-only, because mapped weights cost under
+0.5 MB. Required performance devices are the owner's target devices (iPhone
+Air, iPad Air M3, MacBook Air M4); weaker devices still install and are
+informational rows (section 29.5).
+
 ## Verification
 
-Gates MODEL-01, MODEL-02, MODEL-03, PERF-01 and PERF-03 in
+Gates MODEL-01, MODEL-02, MODEL-03, PERF-01, PERF-03 and PERF-08 in
 [section 20](../20-enforcement.md). Device matrix and governors:
 [section 29](../29-device-performance.md).

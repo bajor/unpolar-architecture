@@ -293,12 +293,15 @@ Rules:
    the pair activates and rolls back together, because the derived model is the
    cascade screen (30.4). On iOS the derived artifact activates alone and shows
    its primary's provenance.
-6. **Cost.** Step 2 dominates: corpus items times primary latency per item. At
-   the section 30.4 estimate of 0.5 to 1.5 s per item on a MacBook Air M4,
-   100,000 items take about 14 to 42 hours **[estimate]**; a self-hosted GPU
-   trainer with batched inference is expected to be faster **[assumption]**.
-   Head-only derivation of one criterion over 20,000 items takes about 3 to 8
-   hours on the same Mac **[estimate]**. The project runs a full derivation
+6. **Cost.** Step 2 dominates: corpus prompt tokens divided by prefill
+   throughput. pico on the MacBook Air M4 CPU prefilled 8 x 128 tokens in
+   1,217 ms, about 840 tokens/s **[computed from M-2026-11-11]**. A FORMAT2
+   item with six questions is roughly 750 to 1,400 tokens, depending on
+   prefix caching **[estimate]**, so 100,000 items take about 25 to 46 hours
+   on that Mac **[estimate]**; a self-hosted GPU trainer with batched
+   inference is expected to be faster **[assumption]**. Head-only derivation
+   of one criterion (about 230 tokens per item) over 20,000 items takes about
+   1.5 hours on the same Mac **[estimate]**. The project runs a full derivation
    once per starting-model release; self-hosted users run head-only
    derivations; Premium runs a full derivation per user and retraining, which
    makes step 2 GPU time the main Premium cost per user **[assumption]**.

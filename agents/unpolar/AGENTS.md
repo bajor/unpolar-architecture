@@ -36,10 +36,14 @@ always revealable.
 
 ## Performance is correctness
 
-- Every byte resident in the Safari extension handler counts against a hard
-  cap: iOS 130 MB peak and 32 MB model, macOS 1,200 MB peak and 900 MB model
+- Every byte charged to the Safari extension handler counts against a hard
+  cap: iOS 130 MB peak and 32 MB model, macOS 730 MB peak and 900 MB model
   (`perf/budgets.yaml`). Add a `perf/memory-ledger.yaml` entry for every new
-  resident allocation; caches use the shared bounded cache type.
+  allocation; caches use the shared bounded cache type.
+- Model weights are only mapped read-only. Never read a model file into memory,
+  never enable llama.cpp weight repacking or `mlock`, never use Core ML
+  `cpuAndGPU` or `all` on iOS. Runtime settings come only from the envelope in
+  `perf/budgets.yaml` (PERF-08); a setting outside it needs a new measurement.
 - Send page items to native code only through the batching module, visible
   items first. Never one native message per item, never `scroll` listeners.
 - Run the `perf-check` skill for changes in `features/content-filtering`,

@@ -31,9 +31,10 @@ backbone.
 - One training pipeline, one label set and one calibration source. The derived
   model is evaluated on the same human holdout as the primary and must also
   agree with it.
-- Derivation costs primary inference over the corpus: about 14 to 42 hours for
-  100,000 items on a MacBook Air M4 **[estimate]**. The project runs full
-  derivations; self-hosted users run head-only derivations of a few hours.
+- Derivation costs primary inference over the corpus: about 25 to 46 hours for
+  100,000 items on a MacBook Air M4, from measured prefill throughput and
+  estimated prompt lengths **[estimate]**. The project runs full derivations;
+  self-hosted users run head-only derivations of about 1.5 hours.
 - A criterion whose derived head fails its agreement gate is Mac-only, and iOS
   says so.
 - Premium runs a full derivation per user from that user's fine-tuned primary,

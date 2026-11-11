@@ -8,10 +8,12 @@ status: Proposed
 
 On iOS the containing app is usually not running while Safari is, and an
 extension cannot call it, so live inference must run in the Safari native
-extension handler. The probe held 187.1 MB there on iPhone Air and iPad Air M3
-and at least 2,152 MB on a Mac. iOS 27 restricts background Neural Engine
-access and counts Neural Engine memory against the process. No basal model is
-smaller than 811.8 MB, and no Polish-capable generative model fits iOS.
+extension handler. [M-2026-11-11](../measurements/2026-11-11-extension-model-load/index.md)
+measured a 188.7 MB per-process limit on iPhone Air and iPad Air M3 and a
+1,000 MiB limit reported, not enforced, on a Mac. Mapped weights cost under
+0.5 MB, but llama.cpp's runtime buffers took pico to the mobile limit, while
+the target encoder ran at 11.7 MB on CPU. iOS 27 restricts background Neural
+Engine access. No Polish-capable generative model fits iOS.
 Foundation Models is rate-limited for Safari extensions on battery and does not
 support Polish.
 
@@ -21,10 +23,11 @@ support Polish.
 profiles, both running in the extension handler:
 
 - `ios-encoder` on iPhone and iPad: trimmed multilingual-e5-small, int8, Core
-  ML, budgeted for CPU-only execution.
-- `macos-decision` on Mac: basal-omni-pico Q8_0 GGUF on llama.cpp, with
-  `ios-encoder` as the first-pass screen and as the fallback (Intel Macs, memory
-  pressure, load or latency failure).
+  ML on CPU by default; never GPU compute units.
+- `macos-decision` on Mac: basal-omni-pico Q8_0 GGUF on llama.cpp CPU with
+  mapped weights and repacking off, with `ios-encoder` as the first-pass
+  screen and as the fallback (Intel Macs, memory pressure, load or latency
+  failure).
 
 The containing app prepares models and is never on the live path. Caps are
 defined in section 29.3 (ADR-0023).
@@ -43,5 +46,6 @@ artifact cap) and MLX on Mac.
 
 Specification: [section 30](../30-inference-placement.md). Gates MODEL-01 to
 MODEL-03, PERF-01, PERF-03 and ML-01 in [section 20](../20-enforcement.md).
-Accepted only after both models are measured in the handler on the lowest-RAM
-device of each platform.
+Measured in part by M-2026-11-11 (section 30.9 lists what remains). Accepted
+only after both profile models pass MODEL-01 to MODEL-05, PERF-01 and PERF-08
+on the required devices of section 29.5.

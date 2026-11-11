@@ -13,3 +13,8 @@ On-device performance and energy benchmarks (section 29 of the architecture).
 - Keep fixtures synthetic and deterministic. Never add real user content.
 - Record device model, OS build, thermal state at start and charging state with
   every result. Energy runs need the charger disconnected.
+- Follow the validation protocol (architecture section 29.8): a fresh handler
+  process per case, peak from the kernel `ledger_phys_footprint_peak` (never a
+  sampled maximum), 3 consecutive completions to pass, every output checked
+  for finiteness, and a matched kernel `memorystatus` record for any
+  termination. One completed run that does not repeat is a failure.

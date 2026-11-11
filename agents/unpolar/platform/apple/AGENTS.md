@@ -22,7 +22,11 @@ Safari Web Extension. It holds wiring only: no decisions, no persistence logic.
 - Never add `UIRequiredDeviceCapabilities` performance keys: every device the
   deployment target supports must install the app (ADR-0023). Do not change
   deployment targets without a new memory probe on that OS.
-- The iOS model must meet its budget on CPU only: iOS 27 restricts background
-  Neural Engine use, and the handler is a background process. Neural Engine is
-  a bonus, never a requirement.
+- The iOS model runs on Core ML `cpuOnly` by default and must meet its budget
+  there: iOS 27 restricts background Neural Engine use. The Neural Engine stays
+  off until the energy run enables it; GPU compute units are forbidden
+  (they used up to 187 MB and lost the handler in M-2026-11-11).
+- One serial executor owns each loaded model: one load or batch at a time.
+  Write the in-flight marker before each batch and step down when a new process
+  finds a stale one (architecture section 30.6).
 - Signing, entitlements and App Group identifiers change only in release tasks.

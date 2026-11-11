@@ -111,6 +111,13 @@ audited independently against its code and raw evidence.
 
 ## 6. Status
 
+Superseded in part on 2026-11-11 by
+[M-2026-11-11](../measurements/2026-11-11-extension-model-load/index.md): the
+mobile limit is 188.7 MB; mapped weights cost under 0.5 MB; the macOS peak cap
+is 730 MB, not 1,200 MB; pico's measured Mac peak is 248 to 414 MB, not
+1,020 to 1,380 MB; `os_proc_available_memory()` works in the extension.
+Sections 29 and 30 hold the current values.
+
 Superseded in part on 2026-11-11 by [ADR-0025](../adr/0025-one-training-derived-ios-model.md):
 the iOS model is derived from the trained Mac model, so section 4's iOS
 prototypes and separately trained heads are replaced by head-only derivation
