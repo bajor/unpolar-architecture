@@ -182,7 +182,10 @@ and that the macOS executables are arm64-only (DEV-01, [ADR-0026](adr/0026-app-s
 The archive is checked rather than the source because Xcode has been
 reported to inject the key itself
 ([Apple Developer Forums](https://developer.apple.com/forums/thread/773044)).
-Bundled models must pass MODEL-02.
+Bundled models must pass MODEL-02. Device measurements, model checks and the
+upload all use one sealed release payload
+([section 24.1](24-buildkite-automation.md#241-pipelines)), so the evidence
+describes the binary that ships.
 Require release journeys and physical matrix/performance evidence; publishing
 or signing-configuration changes require their own authorization.
 

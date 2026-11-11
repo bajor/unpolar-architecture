@@ -5,32 +5,33 @@ agents:
   queue: release
 
 steps:
-  - label: ":package: archive and sign"
+  - label: ":package: archive, sign and seal the release payload"
     key: archive
-    command: make release-archive && buildkite-agent artifact upload "build/release/**/*"
+    command: make release-archive && tools/repo release-payload seal build/release
     timeout_in_minutes: 60
 
-  - label: ":scales: release verification and MODEL-02 on the archive"
+  - label: ":scales: release verification and MODEL-02 on the payload"
     key: release-verify
     depends_on: archive
-    command: buildkite-agent artifact download "build/release/**/*" . && make release-verify && make model-size-built ARCHIVE=build/release/unpolar.xcarchive
+    command: tools/repo release-payload fetch build/release && make release-verify PAYLOAD=build/release && make model-size-built PAYLOAD=build/release
     timeout_in_minutes: 30
 
-  - label: ":page_facing_up: LIC-01 release mode, MODEL-04 and ML-01"
+  - label: ":page_facing_up: LIC-01 release mode, MODEL-04 and ML-01 on the payload's models"
     key: release-models
-    command: make check-licenses MODE=release && make check-models MODE=release && make ml-release-eval
+    depends_on: archive
+    command: tools/repo release-payload fetch build/release && make check-licenses MODE=release PAYLOAD=build/release && make check-models MODE=release PAYLOAD=build/release && make ml-release-eval PAYLOAD=build/release
     agents:
       queue: macos
     timeout_in_minutes: 30
 
-  - group: ":iphone: required devices on the release build"
+  - group: ":iphone: required devices on the release payload"
     key: release-devices
     depends_on:
       - release-verify
       - release-models
     steps:
       - label: "floor iPhone: probe, PERF-01, MODEL-05, PERF-02"
-        command: make handler-probe MODE=idle DEVICE_CLASS=floor-iphone && make perf-engine DEVICE_CLASS=floor-iphone RUNS=3 BUILD=release && make perf-scroll DEVICE_CLASS=floor-iphone BUILD=release
+        command: tools/repo release-payload fetch build/release && make handler-probe MODE=idle DEVICE_CLASS=floor-iphone && make perf-engine DEVICE_CLASS=floor-iphone RUNS=3 PAYLOAD=build/release && make perf-scroll DEVICE_CLASS=floor-iphone PAYLOAD=build/release
         agents:
           queue: device-lab
           device: floor-iphone
@@ -39,7 +40,7 @@ steps:
         timeout_in_minutes: 120
         artifact_paths: "build/perf/floor-iphone/**/*"
       - label: "floor iPad: probe, PERF-01, MODEL-05, PERF-02"
-        command: make handler-probe MODE=idle DEVICE_CLASS=floor-ipad && make perf-engine DEVICE_CLASS=floor-ipad RUNS=3 BUILD=release && make perf-scroll DEVICE_CLASS=floor-ipad BUILD=release
+        command: tools/repo release-payload fetch build/release && make handler-probe MODE=idle DEVICE_CLASS=floor-ipad && make perf-engine DEVICE_CLASS=floor-ipad RUNS=3 PAYLOAD=build/release && make perf-scroll DEVICE_CLASS=floor-ipad PAYLOAD=build/release
         agents:
           queue: device-lab
           device: floor-ipad
@@ -48,7 +49,7 @@ steps:
         timeout_in_minutes: 120
         artifact_paths: "build/perf/floor-ipad/**/*"
       - label: "floor Mac: probe, PERF-01, MODEL-05, PERF-02"
-        command: make handler-probe MODE=idle DEVICE_CLASS=floor-mac && make perf-engine DEVICE_CLASS=floor-mac RUNS=3 BUILD=release && make perf-scroll DEVICE_CLASS=floor-mac BUILD=release
+        command: tools/repo release-payload fetch build/release && make handler-probe MODE=idle DEVICE_CLASS=floor-mac && make perf-engine DEVICE_CLASS=floor-mac RUNS=3 PAYLOAD=build/release && make perf-scroll DEVICE_CLASS=floor-mac PAYLOAD=build/release
         agents:
           queue: device-lab
           device: floor-mac
@@ -68,7 +69,7 @@ steps:
     depends_on: unplug
     steps:
       - label: "floor iPhone: 300 s sustained run and Power Profiler capture"
-        command: make perf-sustained DEVICE_CLASS=floor-iphone SECONDS=300
+        command: tools/repo release-payload fetch build/release && make perf-sustained DEVICE_CLASS=floor-iphone SECONDS=300 PAYLOAD=build/release
         agents:
           queue: device-lab
           device: floor-iphone
@@ -77,7 +78,7 @@ steps:
         timeout_in_minutes: 30
         artifact_paths: "build/perf/floor-iphone/sustained/**/*"
       - label: "floor iPad: 300 s sustained run and Power Profiler capture"
-        command: make perf-sustained DEVICE_CLASS=floor-ipad SECONDS=300
+        command: tools/repo release-payload fetch build/release && make perf-sustained DEVICE_CLASS=floor-ipad SECONDS=300 PAYLOAD=build/release
         agents:
           queue: device-lab
           device: floor-ipad
@@ -86,7 +87,7 @@ steps:
         timeout_in_minutes: 30
         artifact_paths: "build/perf/floor-ipad/sustained/**/*"
       - label: "floor Mac: 300 s sustained run on battery"
-        command: make perf-sustained DEVICE_CLASS=floor-mac SECONDS=300
+        command: tools/repo release-payload fetch build/release && make perf-sustained DEVICE_CLASS=floor-mac SECONDS=300 PAYLOAD=build/release
         agents:
           queue: device-lab
           device: floor-mac
@@ -95,10 +96,10 @@ steps:
         timeout_in_minutes: 30
         artifact_paths: "build/perf/floor-mac/sustained/**/*"
 
-  - label: ":bar_chart: release performance summary"
+  - label: ":bar_chart: release performance summary, results bound to the payload"
     key: release-summary
     depends_on: sustained
-    command: buildkite-agent artifact download "build/perf/**/*" . && make perf-summary TIER=release && buildkite-agent annotate --context perf-release < build/perf/summary.md
+    command: tools/repo release-payload fetch build/release --manifest-only && buildkite-agent artifact download "build/perf/**/*" . && make perf-summary TIER=release PAYLOAD=build/release && buildkite-agent annotate --context perf-release < build/perf/summary.md
     agents:
       queue: linux
     timeout_in_minutes: 10
@@ -109,7 +110,7 @@ steps:
     allowed_teams:
       - maintainers
 
-  - label: ":rocket: App Store validation and upload"
+  - label: ":rocket: App Store validation and upload of the sealed payload"
     depends_on: approve
-    command: make release-validate && make release-upload
+    command: tools/repo release-payload fetch build/release && make release-validate PAYLOAD=build/release && make release-upload PAYLOAD=build/release
     timeout_in_minutes: 60

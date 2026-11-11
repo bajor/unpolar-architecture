@@ -26,6 +26,25 @@ Each device step runs the `device-perf` protocol; each nightly and release
 device group starts with the `handler-limit-probe` idle reading, so an OS
 update that changes the limit fails before benchmarks run.
 
+**Release payload [design choice].** The release pipeline builds once. The
+`archive` step writes `build/release/`: the signed `.xcarchive`, its App Store
+export, a device-lab export of the same archive, the engine benchmark test
+products built from the same commit (`xcodebuild build-for-testing`), and
+`release-manifest.json` with the SHA-256 of every file and every bundled model
+artifact. `tools/repo release-payload seal` uploads the payload as Buildkite
+artifacts and stores the manifest's SHA-256 in build meta-data. Every later step
+starts with `tools/repo release-payload fetch`, which fails unless the manifest
+matches that digest and every file matches the manifest. Release `make` targets
+take `PAYLOAD=build/release`, use only what it contains and fail instead of
+building. Each perf result records the manifest digest, and `perf-summary`
+fails on a result with another digest or a missing required row. Validation
+and upload send the App Store export from the same payload. **[assumption]**
+The device-lab export differs from the App Store export only in its signature.
+Check this when the release pipeline is built. If it does not hold, the device
+steps install the TestFlight build of the same App Store export instead, which
+moves the upload before device validation and keeps App Store submission behind
+the approval block.
+
 All four live in the monorepo because their steps name unpolar modules,
 devices and budgets. Only generic checks come from the shared plugin.
 
@@ -117,7 +136,7 @@ tokens are not members of that team.
 |---|---|
 | `bajor/buildkite-pipelines` (pinned tag, for example `v1.4.0`) | Generic checks used as plugin steps: `secrets`, `repo-hygiene` (no weights, datasets or files over 5 MiB in git) |
 | `unpolar/.buildkite/` | `pipeline.yml`, generated `steps.yml`, `nightly.yml`, `release.yml` |
-| `unpolar/tools/repo/` | `changed-files`, `gen-steps`, `policy-gate` with `protected-paths.yaml` and the check commands |
+| `unpolar/tools/repo/` | `changed-files`, `gen-steps`, `policy-gate` with `protected-paths.yaml`, `release-payload` and the check commands |
 
 `make check-fast` runs the same shared scripts locally from a cached checkout of
 the pinned tag, so HYG-01 behaves identically in hooks and CI. Add a check to
