@@ -296,19 +296,21 @@ Rules:
      Mac-only. pico evaluates it zero-shot (30.5), the active pair is
      unchanged, and the iOS status says why.
    - A new primary (dataset-tuned or personal adaptation): the new primary is
-     not published either, because on Mac it cannot activate without its
-     derived screen and fallback (rule 5). The active pair stays and the
-     status says why.
+     not published either, so Mac and iOS keep running the same adaptation
+     (rule 5). The active pair stays and the status says why.
 5. **One release pair.** The derived manifest records `derived_from` (the
    primary digest), the recipe digest and the agreement report digest. On Mac
    the pair activates and rolls back together, because the derived model is the
-   cascade screen and fallback (30.4). `ActivationTransition` rejects a Mac
-   primary unless the staged derived artifact names that primary's digest in
-   `derived_from`. On iOS the derived artifact activates alone and shows its
-   primary's provenance. **Rejected:** a primary-only Mac mode after a failed
-   derivation (pico on every item, no screen). It would be a third runtime
-   configuration with no measured latency or energy budget, and the only
-   fallback available would carry the previous primary's behavior.
+   cascade screen and fallback (30.4). On iOS the derived artifact activates
+   alone and shows its primary's provenance. A screen or fallback whose
+   `derived_from` names another primary is never used. The one Mac primary
+   that activates without a derived artifact is a user-imported model that
+   came without one (REQ-USER-MODELS, 30.4): it runs unscreened, evaluating
+   every item itself, with no encoder fallback, and when it cannot run, ML
+   pauses with a status and content stays visible. **Rejected for this
+   pipeline:** publishing a new primary alone after a failed derivation. Mac
+   and iOS would run different adaptations, and the Mac would depend on the
+   unscreened mode, whose latency and energy are unmeasured.
 6. **Cost.** Step 2 dominates: corpus prompt tokens divided by prefill
    throughput. pico on the MacBook Air M4 CPU prefilled 8 x 128 tokens in
    1,217 ms, about 840 tokens/s **[computed from M-2026-11-11]**. A FORMAT2

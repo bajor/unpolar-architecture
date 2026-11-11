@@ -178,15 +178,19 @@ train and import their own (REQ-USER-MODELS).
   `ModelArtifactSource` (section 2.2): a Mac GGUF with its manifest (contract
   version, tokenizer, calibration, SHA-256) and, optionally, an iOS artifact
   whose `derived_from` names that Mac model. `ArtifactValidation` checks
-  format, profile, caps and contract (MODEL-03); the memory guard, governor
-  and encoder fallback apply as for bundled models. Users make them with the
+  format, profile, caps and contract (MODEL-03); the memory guard and
+  governor apply as for bundled models. The encoder screen and fallback apply
+  only when the import includes an iOS artifact whose `derived_from` names the
+  Mac model. Without one, the Mac model evaluates every item, and when it
+  cannot run, ML pauses with a status (8.10 rule 5). Users make them with the
   open-source `local-training train` and `derive` commands on their own
   hardware, or any tool that produces the same contract. A user's model and
   data are theirs: the license register governs only what the project ships
   and runs.
 - **[assumption]** A user's Mac model with another architecture than pico has
   unmeasured memory. The 730 MB peak cap and the runtime guard still apply; a
-  model that exceeds them is unloaded and the encoder fallback is used.
+  model that exceeds them is unloaded, and its own derived encoder takes over
+  if it has one; otherwise ML pauses with a status.
 
 ## 30.5 Custom categories
 
