@@ -121,6 +121,7 @@ handler's limit, per profile ([example](specs/memory-ledger.example.yaml)):
 | `id`, `owner_module` | Ledger entry and the module that owns the allocation |
 | `kind` | `model`, `runtime`, `tokenizer`, `cache`, `buffer`, `code` |
 | `charge` | `steady` (held while the model is loaded) or `transient` (only during one operation, such as the first Neural Engine load) |
+| `load` | The model load that allocates the entry (`encoder`, `pico`); absent for allocations that exist without a loaded model |
 | `max_bytes` | Upper bound on the footprint charge; for mapped weights, the measured load increment, not the file size |
 | `mapped_file_bytes` | Size of a read-only mapped file; recorded, never summed |
 | `source` | `measured` with the measurement ID, or `estimate` |
@@ -286,7 +287,7 @@ increments and transients come from the ledger.
 
 | Signal | Action |
 |---|---|
-| Before a model load: available memory (`os_proc_available_memory()` on iOS, `limit_bytes_remaining` on macOS) below 1.3 times the load's ledger transient | Skip ML for this request; report "paused: memory" |
+| Before a model load: available memory (`os_proc_available_memory()` on iOS, `limit_bytes_remaining` on macOS) below 1.3 times the load reservation, or the current footprint plus the reservation above the profile cap | Skip ML for this request; report "paused: memory" |
 | First Neural Engine load in a process (only where enabled, 30.3) | Only when no other model or batch is in memory; otherwise run on CPU |
 | Footprint above 80% of the profile cap | Drop the result cache |
 | Footprint above 90% of the profile cap, or a memory warning | Unload the model |
@@ -295,6 +296,14 @@ increments and transients come from the ledger.
 | Neural Engine unavailable (iOS background restriction) | Run the same artifact on CPU |
 | Thermal state serious or critical; Low Power Mode on | Pause inference (user can opt back in for Low Power Mode) |
 | Model larger than the profile cap | `ArtifactValidation` rejects it; never loaded (MODEL-03) |
+
+**Load reservation.** The sum of the `steady` ledger entries with this `load`
+that are not already resident, plus the largest `transient` entry that can be
+live during the load. Steady entries count because a load allocates them; a
+guard that counted only transients would reserve nothing for pico. Example
+**[computed from the example ledger]**: loading pico with the encoder screen
+resident reserves 410.7 MB (five steady entries, no transient), so the load
+needs at least 534 MB available and a current footprint of at most 319 MB.
 
 Visible-first classification, batching of at most 8 items per native message,
 cancellation of off-screen and stale requests, and a per-minute classification
@@ -310,7 +319,9 @@ be shown on a local diagnostics screen; they are not uploaded.
 **Acceptance:** caps, envelope and ledger exist in `perf/budgets.yaml` and
 `perf/memory-ledger.yaml`; a model one byte over a cap fails MODEL-01 locally,
 MODEL-02 in Buildkite and MODEL-03 in a unit test; a ledger over the cap fails
-PERF-03; repacking or a GPU compute unit on iOS fails PERF-08; a NaN output
-fails MODEL-05; a per-item native message fails PERF-05 and PERF-06; a seeded
-slowdown fails PERF-01 on the floor iPhone; no required device row is skipped
-silently.
+PERF-03; the load guard refuses the pico load when available memory is below
+1.3 times its steady load charge, although pico has no transient entry, and
+when footprint plus reservation exceeds 730 MB; repacking or a GPU compute unit
+on iOS fails PERF-08; a NaN output fails MODEL-05; a per-item native message
+fails PERF-05 and PERF-06; a seeded slowdown fails PERF-01 on the floor iPhone;
+no required device row is skipped silently.

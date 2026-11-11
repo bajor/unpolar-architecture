@@ -27,9 +27,11 @@ PRs [2/8] and [4/8]; until they exist, report each step as "not available".
    pass.
 4. Update the ledger. For each new allocation that can live in the handler,
    add an entry to `perf/memory-ledger.yaml`: `kind`, `charge` (`steady` or
-   `transient`), `max_bytes`, `source`. Without a measurement, write
-   `source: estimate` and say so in the report. For a mapped file, set
-   `mapped_file_bytes` and set `max_bytes` to the load increment only.
+   `transient`), `load` (the model load that allocates it, if any; the load
+   guard reserves these entries), `max_bytes`, `source`. Without a
+   measurement, write `source: estimate` and say so in the report. For a
+   mapped file, set `mapped_file_bytes` and set `max_bytes` to the load
+   increment only.
 5. Build runtime settings only through `RuntimeSettings.fromEnvelope(profile)`.
    If the change needs anything outside the envelope (another shape, compute
    unit, context size, thread count or sequence count), stop. It needs a

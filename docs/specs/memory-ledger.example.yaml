@@ -15,6 +15,7 @@ profiles:
         owner_module: model-management
         kind: model
         charge: steady
+        load: encoder
         max_bytes: 3000000
         mapped_file_bytes: 30186685
         source: measured M-2026-11-11 after-load footprint at most 4.7 MB including baseline
@@ -22,6 +23,7 @@ profiles:
         owner_module: model-management
         kind: buffer
         charge: steady
+        load: encoder
         max_bytes: 8000000
         source: measured M-2026-11-11 CPU predict peak at most 11.7 MB including load
       - id: tokenizer
@@ -40,6 +42,7 @@ profiles:
         owner_module: model-management
         kind: runtime
         charge: transient
+        load: encoder
         max_bytes: 98000000
         source: measured M-2026-11-11 process peak 101.6 MB minus after-load footprint; only when the Neural Engine is enabled
   macos-decision:
@@ -55,6 +58,7 @@ profiles:
         owner_module: model-management
         kind: model
         charge: steady
+        load: pico
         max_bytes: 1000000
         mapped_file_bytes: 811843104
         source: measured M-2026-11-11 read-only mapping 0.39 to 0.48 MB
@@ -62,30 +66,35 @@ profiles:
         owner_module: model-management
         kind: buffer
         charge: steady
+        load: pico
         max_bytes: 25165824
         source: measured M-2026-11-11 llama.cpp log 24.00 MiB
       - id: pico-recurrent-state-8-sequences
         owner_module: model-management
         kind: buffer
         charge: steady
+        load: pico
         max_bytes: 161606533
         source: measured M-2026-11-11 llama.cpp log 154.12 MiB
       - id: pico-output-8-sequences
         owner_module: model-management
         kind: buffer
         charge: steady
+        load: pico
         max_bytes: 7948206
         source: measured M-2026-11-11 llama.cpp log 7.58 MiB
       - id: llama-compute-and-runtime-ubatch512
         owner_module: model-management
         kind: runtime
         charge: steady
+        load: pico
         max_bytes: 215000000
         source: measured M-2026-11-11 peak 413.8 MB minus the entries above; 521 MB reserved, not all touched
       - id: encoder-screen-cpu
         owner_module: model-management
         kind: model
         charge: steady
+        load: encoder
         max_bytes: 11000000
         mapped_file_bytes: 30186685
         source: measured M-2026-11-11 encoder CPU peak on Mac
