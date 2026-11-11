@@ -1,8 +1,14 @@
 ---
 type: ADR
-status: Proposed
+status: Superseded
+superseded_by: "0023"
 ---
 # ADR-0021: Measured device floor and energy budgets before first submission
+
+**Superseded on 2026-11-11 by [ADR-0023](0023-device-coverage-and-model-caps.md).**
+The product owner rejected App Store device gating: the app supports every
+device its deployment target supports, and models are sized to fit instead.
+The text below is kept as the rejected proposal.
 
 ## Context
 

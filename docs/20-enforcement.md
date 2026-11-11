@@ -5,6 +5,8 @@ status: Proposed
 # 20. Enforcement: gates, hooks and protected paths
 
 **[design choice]** Every mandatory rule has a mechanism that fails mechanically.
+Performance rules are correctness rules ([ADR-0024](adr/0024-performance-as-correctness.md)):
+the MODEL and PERF gates below fail a change the same way a failing test does.
 The same `make` targets run in the agent harness, in git hooks and in Buildkite,
 so a change that passes locally passes CI unless a CI-only step (simulator,
 physical device or mutation testing) finds a problem.
@@ -81,8 +83,16 @@ All commands are proposed `make` targets in the product repository.
 | MUT-01 | Tests detect behavior changes | Mutation on changed domain files: Stryker incremental (TS), mutmut (Python), muter (Swift, after qualification) | Buildkite step | B N |
 | APL-01 | App and extension build and pass tests | `xcodebuild build test` on simulator destinations | Buildkite step | B |
 | SMK-01 | Core journeys work in Safari | XCUITest journeys on simulator | Buildkite step | B N |
-| PERF-01 | Inference engine within device budgets | On-device engine benchmark ([section 29](29-device-performance.md)) | Buildkite step | B N R |
+| MODEL-01 | Model artifact within its profile cap (iOS 32 MB, macOS 900 MB; [section 29.3](29-device-performance.md#293-budgets-and-hard-caps)) | `tools/repo check-models` reads each model manifest and `perf/budgets.yaml` | `make check-fast` | C P B |
+| MODEL-02 | The built app contains no model bytes over the cap | Measure model resources in the built `.appex` and app bundle | Buildkite step | B R |
+| MODEL-03 | The app refuses an oversized or wrong-profile model | `ArtifactValidation` unit and property tests with over-cap manifests | `make check` | P B |
+| PERF-01 | Inference within device budgets, including peak handler footprint under the profile cap | On-device engine benchmark ([section 29](29-device-performance.md)) | Buildkite step | B N R |
 | PERF-02 | Browsing session within energy and responsiveness budgets | Safari scroll session on physical devices | Buildkite step | N R |
+| PERF-03 | Declared resident memory fits the profile cap | Sum of `perf/memory-ledger.yaml`; caches must use the shared bounded cache type with a ledger entry | `make check-fast` | C P B |
+| PERF-04 | Content and background scripts within byte caps | Bundle size from the build metafile | `make check-fast` | C P B |
+| PERF-05 | No known slow patterns on hot paths | Lint: native messages only through the batching module, no `scroll` listeners, no synchronous model reads, no `Timer` in the extension | `make check-fast` | C P B |
+| PERF-06 | Work per page stays bounded | Deterministic fixture tests: native messages, items classified, re-classifications, cache hits, tokens per item | `make check` | P B |
+| PERF-07 | No large host-side regressions | XCTest `measure` for tokenizer and model on the Buildkite Mac against the `main` baseline | Buildkite step | B N |
 | FORM-01 | Activation and capture state machines hold their invariants | TLA+ models ([section 23](23-feature-maps-and-formal-verification.md)) | Buildkite step | B N |
 | ML-01 | Model release passes independent evaluation | [Section 8](08-ml-architecture.md) slice evaluation | Release pipeline | R |
 | SEC-01 | No browsing-data egress or persistence without consent | Network and filesystem observation in smoke journeys | Buildkite step | B R |
@@ -103,7 +113,8 @@ step. The build cannot pass until a member of the maintainers team unblocks it.
 - Lint, format and compiler configuration (`.swiftlint.yml`, `eslint.config.*`,
   `tsconfig*.json`, `pyproject.toml` tool sections, Swift settings in `Package.swift`)
 - Lock files: `Package.resolved`, `pnpm-lock.yaml`, `uv.lock`, `skills.lock.json`
-- `perf/budgets.yaml`, mutation and property budget files, test inventory baseline
+- `perf/budgets.yaml`, `perf/memory-ledger.yaml`, model manifests, mutation and
+  property budget files, test inventory baseline
 - `AGENTS.md` and nested `AGENTS.md` files, `.claude/settings.json` and other
   harness hook configuration
 - `docs/architecture/02-product-business-architecture.md` (requirements)

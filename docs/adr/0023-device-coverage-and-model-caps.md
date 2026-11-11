@@ -1,0 +1,42 @@
+---
+type: ADR
+status: Proposed
+supersedes: "0021"
+---
+# ADR-0023: Support every device; cap model size per platform
+
+## Context
+
+ADR-0021 proposed excluding older devices from the App Store. The product
+owner rejected that on 2026-11-11: unpolar must be available on every iPhone,
+iPad and Mac its deployment target supports. The probe in
+[measurement M-2026-11-10](../measurements/2026-11-10-extension-memory-probe/index.md)
+shows the Safari extension handler held about 187.1 MB on iPhone Air and iPad
+Air M3 before being replaced, and at least 2,152 MB on a 16 GiB MacBook Air M4.
+iOS 27 attributes Neural Engine memory to the calling process and restricts
+background Neural Engine access ([release notes](https://developer.apple.com/documentation/ios-ipados-release-notes/ios-ipados-27-release-notes)).
+
+## Decision
+
+**[design choice]** No `UIRequiredDeviceCapabilities` performance keys and no
+device allowlist. Deployment target 26.0 on iOS, iPadOS and macOS, the oldest
+OS versions measured. One iOS model profile and one macOS model profile, each
+with a hard model artifact cap and a hard peak handler footprint cap defined
+once in [section 29.3](../29-device-performance.md#293-budgets-and-hard-caps).
+The caps are enforced in pre-commit, Buildkite, the app's model validation and
+the handler's runtime memory guard. Devices that are slower degrade (fewer
+items, shorter inputs, CPU, pause) and fail open; they are never blocked.
+
+## Consequences
+
+The iOS model must be small enough for the weakest supported device, so it is
+a compact encoder, not a language model. Older or low-RAM devices are
+unmeasured; until measured they rely on the 30% iOS margin and runtime guards.
+Raising a cap is a protected change that needs a new measurement. Lowering the
+deployment target needs the probe re-run on that OS.
+
+## Verification
+
+Gates MODEL-01, MODEL-02, MODEL-03, PERF-01 and PERF-03 in
+[section 20](../20-enforcement.md). Device matrix and governors:
+[section 29](../29-device-performance.md).

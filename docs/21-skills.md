@@ -88,6 +88,7 @@ would crowd agent context), personal and unrelated skills, and
 | `add-feature-module` | Ordered steps: registry entry, SwiftPM and pnpm targets, REQ-tagged tests, `make impact` check |
 | `add-site-adapter` | Site adapter under `features/content-filtering/sites/<site>` with fixtures and failure-open behavior |
 | `device-perf` | Run PERF-01 and PERF-02 on a tethered device and read results against `perf/budgets.yaml` |
+| `perf-check` | Before finishing any change in `content-filtering`, `model-management`, `perf/` or a platform: run the MODEL and PERF gates, add a ledger entry for every new resident allocation, report numbers, never edit caps |
 | `safari-extension-debug` | Attach to the extension process, read logs, reproduce message-path failures |
 
 **Acceptance:** editing a vendored skill fails SKL-01; `make skills-sync` with

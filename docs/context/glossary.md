@@ -23,11 +23,14 @@ type: Reference
 | Property test | Generated inputs or command sequences checking an invariant, with shrinking and replay. Section 27. |
 | Mutant | A deliberate small code change; a good test suite fails on it. A compile error is not a kill. Section 27. |
 | TLA+ | Specification language with a model checker, used for two state machines. Section 23. |
-| Student model | Small device classifier trained on teacher labels; the only model that runs on user devices. Section 30.4. |
-| Teacher | basal-2.0-max (optionally basal-2.0-mini) on user-controlled hardware; labels data, never shipped. Section 30. |
+| Profile | A platform's model, runtime and caps behind the shared `InferencePort`: `ios-encoder` or `macos-decision`. Section 30. |
+| Model cap | Maximum model artifact bytes and peak handler footprint per profile. Section 29.3. |
+| Memory ledger | `perf/memory-ledger.yaml`: every resident allocation in the handler with its maximum bytes. Section 29.4. |
+| Work-count test | Deterministic test of messages, items, tokens and re-classifications per fixture (PERF-06). Section 29.6. |
+| Teacher | basal-2.0-max on user-controlled hardware, or pico on a Mac for custom categories; labels data. Section 30. |
 | Extension handler | The Safari native app extension process that receives `sendNativeMessage` calls and runs inference. Section 30.3. |
 | App Group container | Storage shared by the containing app and its extensions. Section 30.3. |
-| Device floor | The oldest device class that meets every performance budget; enforced in the App Store listing. Section 29.5. |
+| Device coverage | Every device the deployment target supports; none excluded. Section 29.5. |
 | Device lab | A Buildkite agent Mac with tethered physical devices for benchmarks. Section 29.6. |
 | Budget | A per-device maximum for latency, memory, energy or responsiveness in `perf/budgets.yaml`. Section 29.4. |
 | Trail and change | Entire project work item and one repository branch in it; provenance, not proof. Section 17. |

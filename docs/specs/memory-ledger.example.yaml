@@ -1,0 +1,69 @@
+schema: 1
+status: example_estimates_until_phase_0
+profiles:
+  ios-encoder:
+    peak_cap_mb: 130
+    entries:
+      - id: handler-baseline
+        owner_module: platform-apple
+        kind: code
+        max_bytes: 10000000
+        source: estimate
+      - id: encoder-weights
+        owner_module: model-management
+        kind: model
+        max_bytes: 35000000
+        source: estimate
+      - id: coreml-runtime
+        owner_module: model-management
+        kind: runtime
+        max_bytes: 20000000
+        source: estimate
+      - id: tokenizer
+        owner_module: content-filtering
+        kind: tokenizer
+        max_bytes: 5000000
+        source: estimate
+      - id: activations-batch8-128tok
+        owner_module: content-filtering
+        kind: buffer
+        max_bytes: 20000000
+        source: estimate
+      - id: result-cache
+        owner_module: content-filtering
+        kind: cache
+        max_bytes: 2000000
+        source: estimate
+  macos-decision:
+    peak_cap_mb: 1200
+    entries:
+      - id: handler-baseline
+        owner_module: platform-apple
+        kind: code
+        max_bytes: 10000000
+        source: estimate
+      - id: pico-weights
+        owner_module: model-management
+        kind: model
+        max_bytes: 812000000
+        source: estimate
+      - id: pico-context-and-state
+        owner_module: model-management
+        kind: buffer
+        max_bytes: 190000000
+        source: estimate
+      - id: llama-runtime-and-compute
+        owner_module: model-management
+        kind: runtime
+        max_bytes: 150000000
+        source: estimate
+      - id: encoder-screen
+        owner_module: model-management
+        kind: model
+        max_bytes: 35000000
+        source: estimate
+      - id: result-cache
+        owner_module: content-filtering
+        kind: cache
+        max_bytes: 2000000
+        source: estimate

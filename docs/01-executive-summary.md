@@ -16,6 +16,20 @@ correctness in mechanisms that fail on their own: compilers in strict modes,
 linters, tests, a module registry, and CI gates that the agent cannot weaken
 without a human unblocking the build.
 
+## Core principles
+
+1. **The user defines the filter.** Authors impose no universal censor; content
+   stays revealable (section 2).
+2. **Local and private.** Inference runs on the device; no browsing data
+   leaves it without explicit consent.
+3. **Performance is correctness.** Hard memory and size caps per platform,
+   checked at every layer from pre-commit to the device lab and enforced again
+   at runtime ([section 29](29-device-performance.md), [ADR-0024](adr/0024-performance-as-correctness.md)).
+4. **Mechanical enforcement.** Every rule has a gate that agents cannot weaken
+   without a human unblock ([section 20](20-enforcement.md)).
+5. **Few features, rock solid.** Releases add capability only after the
+   previous one passes its gates.
+
 ## Decisions
 
 | Decision | Result | Where |
@@ -25,16 +39,16 @@ without a human unblocking the build.
 | Threat model | Agents are careless, not malicious: standard gates plus human-unblocked protected paths, no custom trusted-collector service | [20](20-enforcement.md), [ADR-0020](adr/0020-careless-agent-threat-model.md) |
 | Local and CI parity | Same `make` targets in harness hooks, pre-commit, pre-push and Buildkite | [20.2](20-enforcement.md#202-layers) |
 | Code style | Feature colocation; pure immutable domain in Swift; thin TypeScript adapters; zero source comments | [4](04-component-architecture.md), [27](27-functional-core-verification.md) |
-| Performance | Measured latency, memory and energy budgets on physical devices; PR, nightly and release tiers | [29](29-device-performance.md) |
-| Device floor | Oldest device class meeting the budgets; enforced with App Store capability keys before the first external build | [29.5](29-device-performance.md#295-supported-device-floor-and-app-store-gating), [ADR-0021](adr/0021-device-floor-and-energy-budgets.md) |
-| Inference placement | Small student model distilled from basal-2.0-max runs in the Safari extension process; the containing app only prepares it; basal models stay off-device | [30](30-inference-placement.md), [ADR-0022](adr/0022-inference-placement.md) |
+| Performance | Hard caps, memory ledger, deterministic work counts, host and device benchmarks, runtime governor | [29](29-device-performance.md) |
+| Device coverage | Every iPhone, iPad and Mac the deployment target supports; no device excluded; models sized to fit | [29.5](29-device-performance.md#295-device-coverage), [ADR-0023](adr/0023-device-coverage-and-model-caps.md) |
+| Inference profiles | iOS: compact multilingual encoder (cap 32 MB artifact, 130 MB peak). Mac: basal-omni-pico decision model (cap 900 MB, 1,200 MB peak) with the encoder as screen and fallback. Both in the Safari extension handler | [30](30-inference-placement.md), [ADR-0022](adr/0022-inference-placement.md) |
 | Model quality | Independent evaluation is a separate release gate | [8](08-ml-architecture.md) |
 
 ## Releases
 
 | Release | Scope |
 |---|---|
-| R1 | Safari extension on iOS, iPadOS and macOS; small fixed site list; bundled starting student model; dim and reveal; thresholds; local minus/undo capture |
+| R1 | Safari extension on iOS, iPadOS and macOS; small fixed site list; bundled profile models (encoder on iOS, pico on Mac); dim and reveal; thresholds; local minus/undo capture |
 | R2 | CloudKit sync, export, dataset-tuned starting model, validated model import and rollback |
 | R3 | Self-hosted personal training against confirmed criteria |
 
@@ -44,10 +58,11 @@ starts. Details: [section 25.4](25-roadmap.md#254-releases-after-bootstrap).
 
 ## Top risks
 
-1. The device must run a student small enough for the Safari extension process
-   (basal-2.0-mini needs at least 1.1 GB); whether such a student is accurate
-   enough is unmeasured. Phase 0 measures this before feature work.
-2. The device floor cannot be tightened after the first App Store release.
+1. Neither profile model has been loaded in the extension handler yet; the
+   probe measured dirty memory without an ML runtime. Phase 0 measures the
+   models against the caps before feature work.
+2. iOS 27 restricts background Neural Engine access; the iOS model must meet
+   its budget on CPU alone.
 3. Model quality on the six supplied dimensions is unmeasured.
 
 Full register: [section 18](18-risks-and-unknowns.md).

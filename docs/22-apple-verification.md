@@ -12,7 +12,7 @@ official tooling wherever it supplies the required capability. These are workflo
 specifications; none has been executed yet.
 Shared-skill selection, licenses and distribution belong in
 [section 21](21-skills.md); the gate catalog
-is in [section 20](20-enforcement.md); performance budgets and the device floor
+is in [section 20](20-enforcement.md); performance budgets, caps and device coverage
 are in [section 29](29-device-performance.md). The
 [functional-core specification](27-functional-core-verification.md) owns purity,
 explicit effect/state ownership, property testing and mutation-testing rules.
@@ -137,7 +137,7 @@ requires nonpersistent iOS backgrounds or service workers.
 message validation, background unload/restart, stale replies and containing app
 not running. Persist required state; do not assume a continuously running companion
 inference process. Native-extension model-load, memory and execution-lifetime
-feasibility is a Phase 0 measurement ([section 30.5](30-inference-placement.md#305-phase-0-measurements-for-this-decision)),
+feasibility is a Phase 0 measurement ([section 30.5](30-inference-placement.md#309-measurements-and-decisions-still-needed)),
 not a promise.
 
 ## 22.4 Compatibility matrix and performance decisions
@@ -176,9 +176,12 @@ archive/export, bundle IDs, nested signatures, provisioning and entitlements
 against its approved App Store/iOS or Developer ID route. Official `codesign`,
 applicable Gatekeeper assessment and `stapler` validation follow installed help.
 A valid signature alone does not prove correct App Groups/Safari permissions.
-It also checks that the archived `Info.plist` files carry the
-`UIRequiredDeviceCapabilities` key and deployment targets fixed by ADR-0021,
-because a missing key cannot be added in a later update.
+It also checks that the archived `Info.plist` files carry no
+`UIRequiredDeviceCapabilities` performance key (ADR-0023: no device is
+excluded). The archive is checked rather than the source because Xcode has been
+reported to inject the key itself
+([Apple Developer Forums](https://developer.apple.com/forums/thread/773044)).
+Bundled models must pass MODEL-02.
 Require release journeys and physical matrix/performance evidence; publishing
 or signing-configuration changes require their own authorization.
 

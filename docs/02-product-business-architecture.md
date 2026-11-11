@@ -63,10 +63,11 @@ The same pipeline applies to self-hosted and future Premium training.
 
 ### Stable requirement references
 
-**[decision needed]** The basal starting models cannot run on iPhone; the
-device runs a distilled student ([section 30.4](30-inference-placement.md#304-the-student-model)).
-REQ-MODEL-CHOICE's "stock basal" option needs a product decision on its meaning.
-The wording below is unchanged until then.
+**[decision needed]** The basal starting models cannot run on iPhone or iPad;
+those run a small encoder profile, while the Mac profile may run a basal model
+([section 30](30-inference-placement.md)). REQ-MODEL-CHOICE's "stock basal"
+option therefore means different artifacts per platform. The wording below is
+unchanged until the product owner decides.
 
 This table is the only definition of requirement IDs. Tests carry these IDs as
 tags and the TRACE-01 gate ([section 20](20-enforcement.md)) fails when an ID
@@ -86,7 +87,7 @@ behavior. Release order is in [section 25.4](25-roadmap.md#254-releases-after-bo
 | REQ-V1-NO-PREMIUM | V1 inference and self-hosted training do not require premium/cloud accounts or services. |
 | REQ-MODEL-ATOMIC | Switching or rolling back a model activates a compatible model, tokenizer, calibration and runtime tuple atomically; a failed activation keeps the previous tuple. |
 | REQ-EFFICIENCY | unpolar does not noticeably drain the battery or slow browsing: inference latency, memory, energy and Safari responsiveness stay within measured per-device budgets ([section 29](29-device-performance.md)). |
-| REQ-DEVICE-FLOOR | The app installs only on devices that meet those budgets; the App Store listing excludes older devices, and a device that degrades at runtime pauses inference and fails open. |
+| REQ-DEVICE-COVERAGE | The app installs on every iPhone, iPad and Mac its deployment target supports; no device is excluded. Models are sized to fit the weakest supported device of each platform, and a device that cannot keep up degrades and fails open instead of being blocked. |
 
 ## 2.1 The two operating modes
 

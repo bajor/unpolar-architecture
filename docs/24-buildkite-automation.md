@@ -110,7 +110,9 @@ From the shared repository's documented consumer settings, plus:
 - Upload JUnit results to Buildkite Test Engine for flaky-test detection. A
   flaky test is fixed or removed through a protected change, never auto-muted.
 - `artifact_paths` keep `.xcresult` bundles, perf JSON and traces for failed
-  builds. Retention follows the Buildkite plan; no private user data is in CI.
+  builds. Perf steps post a candidate-versus-baseline table with
+  `buildkite-agent annotate`; baselines come from the latest `main` build on
+  the same device. MODEL-02 runs after the app build on the `macos` queue. Retention follows the Buildkite plan; no private user data is in CI.
 
 ## 24.7 Entire integration
 

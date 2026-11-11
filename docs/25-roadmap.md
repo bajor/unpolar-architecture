@@ -19,7 +19,7 @@ Legend: --> must merge before.
                                                            v
                                               [4/8 perf harness + Phase 0]
                                                            |
-                                     decision: runtime path and device floor
+                                    decision: profile models and caps
                                                            |
                                                            v
 [5/8 web extension + contracts] --> [6/8 skills] --> [7/8 harness hooks]
@@ -36,9 +36,9 @@ Legend: --> must merge before.
 | PR | Scope | Acceptance (each needs a seeded failure that the new gate catches) |
 |---|---|---|
 | [1/8] Skeleton | Create `et/unpolar/unpolar`; import this repository into `docs/architecture/`; root `AGENTS.md`, `CLAUDE.md`; `Makefile`; empty `modules.yaml`; `tools/repo` with `affected`, `impact`, `changed-files`, ownership check and tests; `.githooks` installed by `make bootstrap` | An unowned file fails `make check-fast`; `make impact` explains a selection; archive `unpolar-architecture` with a pointer |
-| [2/8] Static gates and Buildkite | CMT-01, SIZE-01, DEP-01, GEN-01, HYG-01 via shared plugin tag; `pipeline.yml`, `gen-steps`, generated `steps.yml`, policy gate with block step; Buildkite pipeline connected to Entire | A comment, a 1,001-line file and a stale `steps.yml` each fail locally and in Buildkite; a `.buildkite/` change leaves the build blocked |
+| [2/8] Static gates and Buildkite | CMT-01, SIZE-01, DEP-01, GEN-01, HYG-01 via shared plugin tag; MODEL-01, PERF-03, PERF-04, PERF-05 with `perf/budgets.yaml` caps and `perf/memory-ledger.yaml`; `pipeline.yml`, `gen-steps`, generated `steps.yml`, policy gate with block step; Buildkite pipeline connected to Entire | A comment, a 1,001-line file and a stale `steps.yml` each fail locally and in Buildkite; a `.buildkite/` change leaves the build blocked |
 | [3/8] Apple skeleton | `Package.swift`; Xcode project with iOS, iPadOS and macOS app plus Safari Web Extension; Swift 6 strict settings, warnings as errors, SwiftLint; one empty `Domain` target with a property test using the qualified library (section 27) | A warning fails the build; a `Date()` call in `Domain` fails PURE-01; simulator test runs in Buildkite `macos` queue |
-| [4/8] Perf harness and Phase 0 | `perf/` engine benchmark and scroll-session harness; device-lab agent; candidate model and runtime measured on the matrix (section 25.3) | Results recorded; `perf/budgets.yaml` filled; ADR-0021 accepted by a human with the floor and capability key; seeded slowdown fails PERF-01 |
+| [4/8] Perf harness and Phase 0 | `perf/` engine benchmark and scroll-session harness; device-lab agent; candidate model and runtime measured on the matrix (section 25.3) | Probe v2 and model loads recorded; `perf/budgets.yaml` and ledger filled with measurements; ADR-0022 and ADR-0023 accepted by a human; seeded slowdown fails PERF-01; a model one byte over the cap fails MODEL-01 |
 | [5/8] Web extension and contracts | pnpm workspace; strict `tsconfig`; ESLint config; vitest and fast-check; `shared/contracts` golden fixtures with Swift and TypeScript round-trip tests | A fixture field rename fails CON-01 on both sides; an inline `eslint-disable` fails |
 | [6/8] Skills | `skills.lock.json`; `make skills-sync`; SKL-01; harness links; local `verify-unpolar` and `add-feature-module` skeletons | Editing a vendored skill fails; a fresh Claude Code session lists the skills |
 | [7/8] Harness hooks | Claude Code `PreToolUse` deny list and `Stop` hook; Codex, Pi and OpenCode equivalents where supported | `git commit --no-verify` is denied; the agent cannot stop with a failing check |
@@ -46,24 +46,26 @@ Legend: --> must merge before.
 
 ## 25.3 Phase 0: feasibility measurement
 
-Answer before any feature PR merges. The inference-placement questions and
-their stop rule are owned by [section 30.5](30-inference-placement.md#305-phase-0-measurements-for-this-decision):
-the extension handler's real memory ceiling and lifetime, student candidates'
-size, latency and energy on the Neural Engine, student quality, and the
-Foundation Models baseline. In addition:
+Answer before any feature PR merges. The inference questions are owned by
+[section 30.9](30-inference-placement.md#309-measurements-and-decisions-still-needed):
+probe v2 with the real limit, both profile models loaded in the handler on the
+lowest-RAM device of each platform, compute unit actually used, and quality
+on the evaluation plan. In addition:
 
 1. Energy and thermal cost of a scroll session, A/B (section 29.3).
-2. Bundle size impact of shipping the student model in the app.
-3. Which device classes meet all budgets: that is the floor proposal.
+2. Bundle size impact of shipping both profile models in the app.
+3. Which matrix devices need degraded settings (section 29.9); no device is
+   excluded.
 
-Output: `perf/budgets.yaml` values, the selected student and runtime (ADR-0022),
-the floor and App Store capability key (ADR-0021).
+Output: `perf/budgets.yaml` and `perf/memory-ledger.yaml` values from
+measurements, the confirmed profile models and runtimes (ADR-0022), and caps
+confirmed or lowered (ADR-0023).
 
 ## 25.4 Releases after bootstrap
 
 | Release | Modules | Requirements delivered |
 |---|---|---|
-| R1 | `model-management` (bundled starting student model), `content-filtering` (small fixed site list), `filter-settings`, `feedback-collection` (local capture and undo) | REQ-AGENCY, REQ-REVEAL-PRECEDENCE, REQ-MINUS-UNDO (local capture), REQ-LOCAL-INFERENCE, REQ-EFFICIENCY, REQ-DEVICE-FLOOR |
+| R1 | `model-management` (bundled profile models), `content-filtering` (small fixed site list), `filter-settings`, `feedback-collection` (local capture and undo) | REQ-AGENCY, REQ-REVEAL-PRECEDENCE, REQ-MINUS-UNDO (local capture), REQ-LOCAL-INFERENCE, REQ-EFFICIENCY, REQ-DEVICE-COVERAGE |
 | R2 | `device-sync` (CloudKit, export), `model-management` (dataset-tuned model, validated import, rollback) | REQ-MODEL-CHOICE, REQ-MODEL-ATOMIC, REQ-TRANSFER-CONSENT |
 | R3 | `local-training` (self-hosted personal training) | REQ-PERSONAL-OPTIN, REQ-SYSTEM-LABELING, REQ-V1-NO-PREMIUM |
 

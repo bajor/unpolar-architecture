@@ -1,5 +1,5 @@
 schema: 1
-status: example_values_null_until_phase_0
+status: example_caps_set_budgets_null_until_phase_0
 devices:
   floor-iphone:
     model: null
@@ -25,9 +25,17 @@ classification_cap_per_minute: null
 native_batch:
   max_items: null
   max_bytes: null
-student_model:
-  max_file_mb: null
-  max_peak_fraction_of_ceiling: null
+caps:
+  ios-encoder:
+    observed_handler_mb: 187.1
+    peak_handler_footprint_mb: 130
+    model_artifact_mb: 32
+    resident_model_mb: 35
+  macos-decision:
+    observed_handler_mb_lower_bound: 2152
+    peak_handler_footprint_mb: 1200
+    model_artifact_mb: 900
+    resident_model_mb: 1000
 budgets:
   floor-iphone:
     inference_latency_p95_ms:

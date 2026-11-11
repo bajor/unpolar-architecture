@@ -32,6 +32,18 @@ always revealable.
 - Generic skills in `.agents/skills/` are pinned copies. Do not edit them; change
   them in `github.com/bajor/skills` and run `make skills-sync`.
 
+## Performance is correctness
+
+- Every byte resident in the Safari extension handler counts against a hard
+  cap: iOS 130 MB peak and 32 MB model, macOS 1,200 MB peak and 900 MB model
+  (`perf/budgets.yaml`). Add a `perf/memory-ledger.yaml` entry for every new
+  resident allocation; caches use the shared bounded cache type.
+- Send page items to native code only through the batching module, visible
+  items first. Never one native message per item, never `scroll` listeners.
+- Run the `perf-check` skill for changes in `features/content-filtering`,
+  `features/model-management`, `perf/` or `platform/`. A cap or budget that
+  blocks you is a finding to report, not a number to change.
+
 ## Before you say you are done
 
 1. `make check` passes. It runs every Buildkite PR task except simulator,
