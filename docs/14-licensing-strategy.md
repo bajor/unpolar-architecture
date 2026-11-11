@@ -4,7 +4,9 @@ status: Proposed
 ---
 # 14. Licensing and supply-chain provenance
 
-**[design choice]** First-party project code/docs use Apache-2.0. Upstream code,
+**[design choice]** First-party project code/docs use Apache-2.0, except the
+closed Premium service (REQ-OPEN-SOURCE,
+[ADR-0027](adr/0027-free-app-closed-premium-service.md)). Upstream code,
 skills, datasets, weights and user content retain their own terms. This does not
 claim that every dependency, dataset or generated adapter can be redistributed.
 [Apache's license text](https://www.apache.org/licenses/LICENSE-2.0) is the governing

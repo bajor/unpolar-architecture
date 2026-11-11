@@ -22,10 +22,11 @@ rhetoric annotations or factual verification.
 
 ### Two independent model choices
 
-1. **Starting model:** stock basal without additional unpolar fine-tuning, or a
+1. **Starting model:** stock basal without additional unpolar fine-tuning, a
    basal variant trained on openly licensed datasets with a public datasheet and
-   model card. Stock basal is already pretrained; neither choice is neutral or
-   free of prior assumptions. Both are first-class choices, not fallback modes.
+   model card, or a model the user fine-tuned or obtained themselves and
+   imported. Stock basal is already pretrained; no choice is neutral or free of
+   prior assumptions. All are first-class choices, not fallback modes.
 2. **Personal training:** keep that starting model unchanged, or opt into further
    fine-tuning against the user's own criteria and collected examples. Self-hosted
    training is available in V1; Premium is a future managed provider. Neither
@@ -54,6 +55,8 @@ The same pipeline applies to self-hosted and future Premium training.
 
 - Show starting-model provenance, active criteria revision and personal adaptation.
 - Allow either starting model without personal training or a Premium account.
+- Import a model the user trained or obtained (file, AirDrop, iCloud Drive or
+  URL), validate it and activate it; no account, payment or approval from us.
 - Allow editing criteria, disabling personal adaptation, returning to the selected
   starting model, and switching models without applying an incompatible adapter.
 - Require explicit consent before external training uploads; iCloud sync alone
@@ -85,19 +88,25 @@ behavior. Release order is in [section 25.4](25-roadmap.md#254-releases-after-bo
 | REQ-SYSTEM-LABELING | The system labels against confirmed criteria; unreliable/insufficient data cannot train; no mandatory user annotation. |
 | REQ-LOCAL-INFERENCE | Runtime inference stays on the user's supported device and fails open when unavailable. |
 | REQ-TRANSFER-CONSENT | iCloud sync is not consent to external training; each external destination requires explicit authorization. |
-| REQ-V1-NO-PREMIUM | V1 inference and self-hosted training do not require premium/cloud accounts or services. |
+| REQ-FREE | unpolar is free to download and use, permanently. Filtering, inference, model choice, model import, self-hosted fine-tuning and derivation never require payment or an account; Premium managed fine-tuning is the only paid offer. |
 | REQ-MODEL-ATOMIC | Switching or rolling back a model activates a compatible model, tokenizer, calibration and runtime tuple atomically; a failed activation keeps the previous tuple. |
 | REQ-ONE-TRAINING | Each starting model and personal adaptation is trained once, on the Mac model. Every iPhone and iPad model is derived from that trained model, records its parent and is never trained on labels itself. |
 | REQ-COMMERCIAL-USE | Every model, dataset and corpus that the app ships, or that the project's training or derivation runs read, is usable commercially as published, with nobody's approval, and is approved in the license register ([section 14](14-licensing-strategy.md#commercial-use-register)). Anything that would need a legal opinion, a third party's statement or a conditional statutory exception is excluded. |
 | REQ-EFFICIENCY | unpolar does not noticeably drain the battery or slow browsing: inference latency, memory, energy and Safari responsiveness stay within measured per-device budgets ([section 29](29-device-performance.md)). |
 | REQ-DEVICE-FLOOR | unpolar runs only on iPhones, iPads and Macs at or above the tested floor (iPhone Air, iPad Air M3, MacBook Air M4, or a stronger model of the same category); on any other device it loads no model, leaves pages unfiltered and says the device is not supported. Models are sized to fit the floor devices. |
+| REQ-OPEN-SOURCE | All unpolar code is open source under Apache-2.0 except the Premium service (managed training backend and its infrastructure), which is closed. The app built from the public repository is complete without it. |
+| REQ-USER-MODELS | Users can fine-tune models themselves with the open-source tools on hardware they control, derive their iPhone and iPad model, and import their own models into the app. The app accepts any model that meets the decision contract, the profile caps and the manifest checks ([section 30](30-inference-placement.md)). |
 
 ## 2.1 The two operating modes
 
-The entire codebase is open source: Apple apps, Safari extensions, plugins, ML
-inference, training, synchronization, shared contracts, and the future managed
-training backend. There are two operating modes. The application must remain
-fully usable without our commercial infrastructure.
+**[user requirement, 2026-11-11]** unpolar is free, permanently (REQ-FREE).
+Everything except the Premium service is open source under Apache-2.0: Apple
+apps, Safari extensions, plugins, ML inference, training and derivation tools,
+synchronization and shared contracts (REQ-OPEN-SOURCE,
+[ADR-0027](adr/0027-free-app-closed-premium-service.md)). The Premium service
+is closed so it cannot be copied and resold. There are two operating modes. The
+application must remain fully usable without our commercial infrastructure, and
+a user who never pays loses nothing except managed training.
 
 ### Mode A: Community / Self-Hosted (intended V1)
 
@@ -111,7 +120,9 @@ Training runs on a private machine or self-hosted server (Linux, CUDA, or any
 appropriate ML stack). It is **not** required to run on an iPhone, iPad, or Mac.
 We impose **no** Apple-specific training technology on the server. Model
 publication and installation may be **manual**. V1 requires **no** account with
-us, **no** commercial backend, and **no** subscription.
+us, **no** commercial backend, and **no** subscription. Users may publish or
+share their models wherever they choose, for example on Hugging Face, and
+import any model that meets the contract in section 30 (REQ-USER-MODELS).
 
 ### Mode B: Managed Premium (future only)
 
@@ -128,10 +139,12 @@ receives their own personalized iPhone and iPad model, not only added heads
 two artifacts are delivered as one pair. Every input to the Premium pipeline is
 approved for commercial use in the license register (REQ-COMMERCIAL-USE).
 
-Premium changes **where training occurs, not where inference occurs**. The premium
-code is also open source: users remain free to self-host instead of paying. The
-subscription pays for **managed compute, infrastructure, and convenience**, not
-for access to proprietary training code.
+Premium changes **where training occurs, not where inference occurs**. The
+training and derivation pipeline it runs is the same open-source pipeline users
+can run themselves; the closed part is the managed service around it (ingest,
+orchestration, compute, delivery, billing). Users remain free to self-host
+instead of paying. The subscription pays for **managed compute,
+infrastructure, and convenience**.
 
 ## 2.2 The boundary that lets both modes share one app
 
@@ -180,7 +193,7 @@ behind these two contracts. (See [section 7](07-module-catalog-contracts.md).)
 
 ## 2.3 What is V1, an interface, or future-only
 
-V1 means "no premium services"; it is delivered in releases R1 to R3
+V1 means "no premium services" (REQ-FREE); it is delivered in releases R1 to R3
 ([section 25.4](25-roadmap.md#254-releases-after-bootstrap)).
 
 | Element | Status |

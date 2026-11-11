@@ -116,7 +116,7 @@ Engine may use less energy; that is the only open reason to enable it.
 | Training | None of its own. Derived from the active `macos-decision` artifact: the primary scores an unlabeled corpus and the student learns those scores (8.10) |
 | Student initialization | `intfloat/multilingual-e5-small` (MIT, 117,654,272 parameters, Polish listed) **[verified]** [card](https://huggingface.co/intfloat/multilingual-e5-small); compare the `sdadas/mmlw-e5-small` initialization (Apache-2.0) for Polish |
 | Size reduction | Derivation steps 3 to 6: 40,000-row vocabulary, int8 linear weights, 4-bit palettized embeddings. Compiled size 29,498,546 bytes (batch 1) and 30,186,685 bytes (batch 8) **[measured]**, as estimated |
-| Outputs | Six-dimension multi-label head distilled from the primary; one distilled head per custom criterion (30.5) |
+| Outputs | Six-dimension multi-label head distilled from the primary; one distilled head per custom criterion (30.5). Not a Jev-type model: it cannot take free-form questions, because no decoder fits the handler |
 | Runtime | Core ML `mlprogram`, compiled ahead of time, mapped from the App Group container. One artifact holds batch 1 and batch 8 with shared weights so the 32 MB cap covers both **[design choice; size unmeasured]**. Conversion uses a finite additive attention mask: the float32 minimum overflowed in float16 and produced NaN outputs **[measured]** (MODEL-05). Core AI only after the deployment target reaches 27 ([Core AI caching](https://developer.apple.com/documentation/coreai/managing-model-specialization-and-caching)) |
 | Compute | `cpuOnly` by default; `cpuAndNeuralEngine` only after the energy run; never `cpuAndGPU` or `all` (Backend selection, 30.2) |
 | Envelope | Sequence 128 tokens; batch 1 or 8. These are the measured shapes; others need a PERF-01 run before PERF-08 admits them |
@@ -138,6 +138,7 @@ JavaScript inference (non-persistent background).
 
 | Item | Recommendation and evidence |
 |---|---|
+| Contract | Jev-type typed-decision model (30.4 below): state and typed questions in, one calibrated probability per answer out, nothing generated |
 | Model | `Remek/basal-omni-pico-GGUF`, file `basal-omni-pico-Q8_0.gguf`, 811,843,104 bytes, SHA-256 `f8ef7349c730fca055c01255cdaa5c7b94848285d634b61996bbde5835437354` **[measured]** |
 | Role | The primary model: the only model trained or fine-tuned, and the source of every `ios-encoder` artifact (8.10) |
 | Why pico | Only commercially usable basal file under the 900 MB artifact cap (basal-2.0 models are excluded by Bielik's terms; basal-omni-1.0-mini is 6,172 MB); Werdykt 65.96% versus 61.84% for basal-2.0-mini; the only variant basal's fine-tuning guide tested on a Mac ([FINETUNE.md](https://github.com/rkinas/basal/blob/6c1bba625bd7df46ef193cb779bc5ba959a8bb10/docs/FINETUNE.md)). Trade-off: worse calibration (ECE 0.138 versus 0.035), so refit calibration on unpolar data |
@@ -156,6 +157,35 @@ under the Qwen Research License), basal-omni-1.0-mini (6,172 MB), MLX (Apple
 silicon only, wires weights that cannot be swapped on 8 GB Macs), general LLMs
 not trained on the decision format (accuracy and calibration unknown), Llama
 3.2 (Polish not supported; naming and notice obligations).
+
+### Decision contract and user-imported models
+
+**[user requirement, 2026-11-11]** unpolar uses Jev-type models, and users can
+train and import their own (REQ-USER-MODELS).
+
+- **Jev-type contract (Mac).** The input is a state (the item text and the
+  rubric) and typed questions: `noul` (yes or no), `choice`, `score` and
+  `multi`. The output is a calibrated probability per answer, read from the
+  option-code logits at the first answer position; nothing is generated. This
+  is basal's prompt format 2 and the question types of the Jev decision API
+  **[verified]** ([pico card](https://huggingface.co/Remek/basal-omni-pico),
+  [jevos card](https://huggingface.co/feder-cr/jev)). Every primary model,
+  replacement or user model on Mac must meet it.
+- **iPhone and iPad.** No Jev-type model fits the handler (30.3), so the iOS
+  model is the derived encoder; custom criteria reach it as derived heads.
+- **User models.** The containing app imports them through
+  `ModelArtifactSource` (section 2.2): a Mac GGUF with its manifest (contract
+  version, tokenizer, calibration, SHA-256) and, optionally, an iOS artifact
+  whose `derived_from` names that Mac model. `ArtifactValidation` checks
+  format, profile, caps and contract (MODEL-03); the memory guard, governor
+  and encoder fallback apply as for bundled models. Users make them with the
+  open-source `local-training train` and `derive` commands on their own
+  hardware, or any tool that produces the same contract. A user's model and
+  data are theirs: the license register governs only what the project ships
+  and runs.
+- **[assumption]** A user's Mac model with another architecture than pico has
+  unmeasured memory. The 730 MB peak cap and the runtime guard still apply; a
+  model that exceeds them is unloaded and the encoder fallback is used.
 
 ## 30.5 Custom categories
 

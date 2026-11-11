@@ -19,6 +19,10 @@ always revealable.
   frameworks there. Effects run only in Adapters.
 - Only the Mac model is trained. The iPhone and iPad model is derived from it
   by `local-training derive`; never add a separate iOS training path.
+- unpolar is free. Never put anything except Premium managed training behind a
+  purchase, account or entitlement check (FREE-01), and never make the public
+  repository depend on the closed Premium service (OSS-01). Users' own
+  Jev-type models must keep importing and running (REQ-USER-MODELS).
 - Domain decisions are written once, in Swift. TypeScript extracts page text,
   applies presentation commands and relays messages. It does not decide.
 - Use domain types and enums so invalid states cannot be constructed.
