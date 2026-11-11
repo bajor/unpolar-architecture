@@ -89,8 +89,9 @@ transfer; cloud/account failure does not upload to a different account or endpoi
    manifest, model card, signatures and all provenance digests as one tuple.
    Only the Mac (primary) artifact is trained. The iPhone and iPad artifact is
    then derived from it ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model))
-   and records the primary's digest; a failed derivation publishes the primary
-   alone, which leaves the adaptation Mac-only.
+   and records the primary's digest. A new primary is published only together
+   with its derived artifact. If the derivation fails, neither is published,
+   the active pair stays and the status says why (8.10 rules 4 and 5).
 4. Import treats the artifact as hostile until signer trust, size/format limits,
    base/tokenizer/runtime/quantization, taxonomy, criteria and calibration pass.
    A valid signature from an unknown key is not trusted provenance.
@@ -102,7 +103,8 @@ transfer; cloud/account failure does not upload to a different account or endpoi
    an earlier validation is not perpetual authorization after a runtime change.
 
 **Acceptance:** interruption at every stage leaves a usable previous tuple or an
-explicit unavailable state; bad calibration/base/criteria cannot activate; rollback
+explicit unavailable state; bad calibration/base/criteria cannot activate; a failed
+derivation publishes neither artifact and leaves the previous pair active; rollback
 invalidates caches. Another device's sync event never forces local activation.
 
 ## Settings, erasure and additional sites

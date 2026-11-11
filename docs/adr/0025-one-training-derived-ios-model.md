@@ -37,6 +37,8 @@ backbone.
   self-hosted users run head-only derivations of about 1.5 hours.
 - A criterion whose derived head fails its agreement gate is Mac-only, and iOS
   says so.
+- A new primary whose derivation fails is not published: on Mac it cannot run
+  without its derived screen and fallback, so the active pair stays.
 - Premium runs a full derivation per user from that user's fine-tuned primary,
   so Premium users get their own derived iOS model; its GPU time is the main
   Premium cost per user **[assumption]**.

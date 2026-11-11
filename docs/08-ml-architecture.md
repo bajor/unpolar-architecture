@@ -154,8 +154,9 @@ model gate cannot be repaired by changing the benchmark to match model behavior.
 5. Fine-tune a LoRA adapter on the primary model with eligible training data
    only (8.10 step 1); fit calibration and evaluate criteria adherence on the
    separate held-out sets. Then run head-only derivation (8.10 rule 4) for
-   iPhone and iPad. Publish each artifact only if its gates pass. Otherwise
-   keep the active model; a failed derivation leaves the adaptation Mac-only.
+   iPhone and iPad. Publish the adapted primary and its derived artifact
+   together, only if both pass their gates. Otherwise publish neither and keep
+   the active pair (8.10 rule 4).
 6. Record criteria revision, labeling model/prompt version, reliability policy,
    accepted/rejected counts, split membership and parent artifact in the model card.
    Import is staged; user activation is explicit. Disabling adaptation restores
@@ -289,13 +290,25 @@ Rules:
      the user's fine-tuned primary, so the user gets their own derived backbone
      and heads, about 29 MB **[estimate]**, under the same iOS caps.
 
-   A derivation that fails its agreement gate publishes nothing for iOS; the
-   adaptation stays Mac-only, and the iOS status says why.
+   A derivation that fails its gates publishes nothing for iOS. What happens on
+   Mac depends on what was derived:
+   - A head for a custom criterion on an unchanged primary: the criterion is
+     Mac-only. pico evaluates it zero-shot (30.5), the active pair is
+     unchanged, and the iOS status says why.
+   - A new primary (dataset-tuned or personal adaptation): the new primary is
+     not published either, because on Mac it cannot activate without its
+     derived screen and fallback (rule 5). The active pair stays and the
+     status says why.
 5. **One release pair.** The derived manifest records `derived_from` (the
    primary digest), the recipe digest and the agreement report digest. On Mac
    the pair activates and rolls back together, because the derived model is the
-   cascade screen (30.4). On iOS the derived artifact activates alone and shows
-   its primary's provenance.
+   cascade screen and fallback (30.4). `ActivationTransition` rejects a Mac
+   primary unless the staged derived artifact names that primary's digest in
+   `derived_from`. On iOS the derived artifact activates alone and shows its
+   primary's provenance. **Rejected:** a primary-only Mac mode after a failed
+   derivation (pico on every item, no screen). It would be a third runtime
+   configuration with no measured latency or energy budget, and the only
+   fallback available would carry the previous primary's behavior.
 6. **Cost.** Step 2 dominates: corpus prompt tokens divided by prefill
    throughput. pico on the MacBook Air M4 CPU prefilled 8 x 128 tokens in
    1,217 ms, about 840 tokens/s **[computed from M-2026-11-11]**. A FORMAT2
