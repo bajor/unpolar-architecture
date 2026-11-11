@@ -200,6 +200,10 @@ Measured ledger totals (example file, M-2026-11-11 values):
   tests reject anything outside it.
 - Every Buildkite perf step posts a table of candidate against baseline with
   `buildkite-agent annotate`, so the reviewer sees the numbers.
+- Pipelines that run these layers: [section 24.1](24-buildkite-automation.md#241-pipelines).
+  Skills that agents follow: `perf-check` before finishing a change,
+  `model-artifact-check` for models, `device-perf` and `handler-limit-probe` on
+  the device lab ([section 21.5](21-skills.md#215-application-specific-skills-monorepo-only)).
 
 ## 29.7 Metrics and benchmarks
 

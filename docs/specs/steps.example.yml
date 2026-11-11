@@ -107,18 +107,96 @@ steps:
         artifact_paths: "build/smoke/**/*"
         timeout_in_minutes: 30
 
-  - label: ":battery: engine benchmark on floor iPhone"
-    key: perf-engine-floor
+  - group: ":gear: model-management"
+    key: model-management
+    if_changed:
+      - features/model-management/**
+      - shared/contracts/**
+      - perf/budgets.yaml
+    steps:
+      - label: "model-management: ArtifactValidation and RuntimeSettings (MODEL-03, MODEL-04, PERF-08)"
+        command: make module-test MODULE=model-management LANG=swift
+        agents:
+          queue: macos
+        timeout_in_minutes: 20
+        artifact_paths: "build/results/model-management/**/*"
+
+  - group: ":brain: local-training"
+    key: local-training
+    if_changed:
+      - features/local-training/**
+      - shared/contracts/**
+    steps:
+      - label: "local-training: derivation types, licenses and export (MODEL-04, LIC-01)"
+        command: make module-test MODULE=local-training LANG=python
+        timeout_in_minutes: 20
+        artifact_paths: "build/results/local-training/**/*"
+
+  - group: ":straight_ruler: performance on host"
+    key: perf-host
     if_changed:
       - perf/**
       - features/content-filtering/**
       - features/model-management/**
-      - features/filter-settings/**
+      - features/local-training/**
+      - platform/apple/**
       - shared/contracts/**
-    command: make perf-engine DEVICE_CLASS=floor-iphone
+    steps:
+      - label: "MODEL-02: model bytes in the built extension"
+        key: model-size-built
+        command: make model-size-built
+        agents:
+          queue: macos
+        timeout_in_minutes: 30
+      - label: "MODEL-05: numerical validity on host"
+        key: check-artifact-host
+        command: make check-artifact PROFILE=ios-encoder
+        agents:
+          queue: macos
+        timeout_in_minutes: 20
+        artifact_paths: "build/perf/host/**/*"
+      - label: "PERF-07: host benchmarks against main"
+        key: perf-host-bench
+        command: make perf-host-bench BASELINE=main && buildkite-agent annotate --style info --context perf-host < build/perf/host/annotation.md
+        agents:
+          queue: macos
+        timeout_in_minutes: 20
+        artifact_paths: "build/perf/host/**/*"
+
+  - label: ":iphone: PERF-01 on floor iPhone"
+    key: perf-engine-floor-iphone
+    depends_on: perf-host
+    if_changed:
+      - perf/**
+      - features/content-filtering/**
+      - features/model-management/**
+      - features/local-training/**
+      - platform/apple/**
+      - shared/contracts/**
+    command: make perf-engine DEVICE_CLASS=floor-iphone RUNS=3 && buildkite-agent annotate --context perf-floor-iphone < build/perf/floor-iphone/annotation.md
     agents:
       queue: device-lab
+      device: floor-iphone
     concurrency: 1
     concurrency_group: unpolar/device-lab/floor-iphone
-    timeout_in_minutes: 30
-    artifact_paths: "build/perf/**/*"
+    timeout_in_minutes: 45
+    artifact_paths: "build/perf/floor-iphone/**/*"
+
+  - label: ":computer: PERF-01 on floor Mac"
+    key: perf-engine-floor-mac
+    depends_on: perf-host
+    if_changed:
+      - perf/**
+      - features/content-filtering/**
+      - features/model-management/**
+      - features/local-training/**
+      - platform/apple/**
+      - shared/contracts/**
+    command: make perf-engine DEVICE_CLASS=floor-mac RUNS=3 && buildkite-agent annotate --context perf-floor-mac < build/perf/floor-mac/annotation.md
+    agents:
+      queue: device-lab
+      device: floor-mac
+    concurrency: 1
+    concurrency_group: unpolar/device-lab/floor-mac
+    timeout_in_minutes: 45
+    artifact_paths: "build/perf/floor-mac/**/*"

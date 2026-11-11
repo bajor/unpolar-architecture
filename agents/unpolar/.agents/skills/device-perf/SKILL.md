@@ -1,0 +1,86 @@
+---
+name: device-perf
+description: Use to run on-device performance validation for unpolar on the device lab's tethered floor devices (iPhone Air, iPad Air M3, MacBook Air M4) - the PERF-01 engine benchmark, the PERF-02 Safari scroll session, MODEL-05 on device and the battery sustained run - following the validation protocol: fresh handler process per case, kernel peak footprint, 3 consecutive completions and kernel termination records.
+---
+
+# device-perf (draft)
+
+Draft for the unpolar monorepo. Protocol: `docs/architecture/29-device-performance.md`
+section 29.8. The `make` targets are proposed in bootstrap PR [4/8].
+
+## Prerequisites
+
+1. The device-lab Mac has the floor devices tethered over USB, unlocked, in
+   Developer Mode, with the unpolar Safari extension enabled (one-time manual
+   step per device).
+2. Each device runs the OS build listed under `devices` in `perf/budgets.yaml`.
+   If not, stop and run `handler-limit-probe` first: the limit may differ.
+3. The agent user may run `sudo log collect --device-udid <udid>` and nothing
+   else as root. Without root, kernel termination records cannot be collected
+   (measured in M-2026-11-11).
+4. Energy runs: devices on battery, connected by wireless debugging; Power
+   Profiler reads 0 while charging.
+
+## Engine benchmark (PERF-01, MODEL-05 on device)
+
+```text
+# devices: floor-iphone, floor-ipad, floor-mac (perf/budgets.yaml)
+for device in required_devices():
+  if os_build(device) != budgets.devices[device].os_build:
+    BLOCK("run handler-limit-probe first")
+  record thermal_state, charging_state, low_power_mode
+  # case = artifact, compute unit, batch, tokens
+  for case in load("perf/fixtures/engine-cases.yaml"):
+    if not in_envelope(case, profile(device)):
+      FAIL("outside the envelope (PERF-08)")
+    for attempt in 1..3:                  # 3 consecutive completions
+      pid, start = restart_handler(device)   # verify a new PID
+      result = run_case(pid, case, corpus=ENGINE_CORPUS)
+      if result.terminated:
+        rec = sudo_log_collect(device, pid, result.interval)
+        FAIL(case, attempt, rec.reason, rec.footprint_kb)
+      require all_finite(result.outputs)                    # MODEL-05
+      require max_abs_diff(result.outputs, cpu_ref) <= 0.01 # MODEL-05
+      peak = result.ledger_phys_footprint_peak  # kernel value
+      require peak <= caps[profile].peak_handler_footprint_mb
+      write("build/perf/<device>/<case>/<attempt>.jsonl")
+  compare p50, p95, load time and peak with main on this device
+annotate: device, case, peak MB, cap, p50/p95 ms, load ms, delta
+```
+
+## Scroll session (PERF-02)
+
+XCUITest drives Safari over `perf/fixtures/pages/feed-v1.html` on an isolated
+network, A/B against the extension's own pause setting. Record frame gaps over
+the threshold, handler relaunches per minute, items classified and peak
+footprint. Energy only on battery over wireless debugging.
+
+## Sustained run (release tier)
+
+On battery: 300 s of continuous batches at the profile's default settings.
+Record items per second per 30 s window, thermal state transitions and battery
+level at start and end. Run the Neural Engine variant only when deciding
+whether to enable it (architecture section 30.9 item 3).
+
+## Outputs
+
+- `build/perf/**` JSONL per attempt: device, OS build, artifact digest,
+  settings, PID and start time, kernel peak, latencies, outputs-finite flag.
+- A Buildkite annotation table.
+- When a value will be used in `perf/budgets.yaml` or the ledger: a measurement
+  record under `docs/architecture/measurements/`, then a protected change.
+
+## Never
+
+- Use a sampled maximum as the peak, or count one completion that did not
+  repeat.
+- Compare runs with different artifact digests, runtime versions, settings or
+  power states.
+- Reuse a termination record that does not match the PID and time window.
+- Measure energy while charging.
+
+## Acceptance
+
+Every required device and case has 3 consecutive fresh-process completions or
+a recorded blocker, no cap is exceeded, regressions are within
+`max_regression_pct`, and the annotation is posted.

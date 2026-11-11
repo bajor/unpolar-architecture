@@ -7,6 +7,9 @@ deployed. `null` values are filled by the bootstrap PRs in
 - [Module registry](modules.example.yaml): section 5.4.
 - [Generated Buildkite steps](steps.example.yml): section 24; passes the
   Buildkite pipeline schema validator.
+- [Nightly pipeline](nightly.example.yml), [release pipeline](release.example.yml)
+  and [model-artifact pipeline](model-artifact.example.yml): section 24.1;
+  each passes the Buildkite pipeline schema validator.
 - [Skills lock](skills.lock.example.json): section 21.
 - [Performance budgets and caps](budgets.example.yaml): section 29.3.
 - [Memory ledger](memory-ledger.example.yaml): section 29.4; the entries sum to at most each profile's cap.

@@ -16,7 +16,15 @@ failures never reach Buildkite ([section 20](20-enforcement.md)).
 |---|---|---|---|
 | `unpolar` | Every push to a trail branch and to `main` | `.buildkite/pipeline.yml` then generated `.buildkite/steps.yml` | Affected closure on branches; everything on `main` |
 | `unpolar-nightly` | Schedule, 02:00 UTC | `.buildkite/nightly.yml` | Everything, full mutation, full device matrix, PERF-02 |
-| `unpolar-release` | Manual | `.buildkite/release.yml` | Archive, signing, App Store validation, full device matrix, ML-01, human block step |
+| `unpolar-release` | Manual | `.buildkite/release.yml` | Archive, signing, App Store validation, required device rows, battery sustained runs, ML-01, human block steps |
+| `unpolar-model-artifact` | Manual, or triggered by a derivation run with the candidate URL, SHA-256 and profile | `.buildkite/model-artifact.yml` | One model candidate: MODEL-01, MODEL-04, MODEL-05, LIC-01, load increment, ML-01, PERF-01 on the floor devices, approval block |
+
+Drafts that pass the Buildkite schema validator (runtime behavior not
+executed): [PR steps](specs/steps.example.yml), [nightly](specs/nightly.example.yml),
+[release](specs/release.example.yml), [model artifact](specs/model-artifact.example.yml).
+Each device step runs the `device-perf` protocol; each nightly and release
+device group starts with the `handler-limit-probe` idle reading, so an OS
+update that changes the limit fails before benchmarks run.
 
 All three live in the monorepo because their steps name unpolar modules,
 devices and budgets. Only generic checks come from the shared plugin.
@@ -70,7 +78,7 @@ Buildkite pipeline schema; runtime behavior is not executed).
 |---|---|---|
 | `linux` | Buildkite hosted Linux | Repo checks, TypeScript, Python, contracts (TS side), mutation for TS and Python |
 | `macos` | Buildkite hosted macOS or a self-hosted Mac | `swift test`, `xcodebuild` simulator tests, smoke journeys, Swift mutation |
-| `device-lab` | One self-hosted Apple silicon Mac with tethered devices | PERF-01 and PERF-02 ([section 29](29-device-performance.md)) |
+| `device-lab` | One self-hosted Apple silicon Mac with the floor iPhone, iPad and Mac (agent tag `device=floor-iphone`, `floor-ipad`, `floor-mac`); informational devices get their own tags | PERF-01, PERF-02, MODEL-05 on device, sustained runs, handler probes ([section 29](29-device-performance.md)). The agent user may run `sudo log collect --device-udid` and nothing else as root, to collect kernel termination records |
 | `release` | Separate self-hosted Mac with signing access | Archive, sign, validate; never runs PR code |
 
 Device steps use `concurrency: 1` with a `concurrency_group` per physical device
@@ -106,7 +114,9 @@ From the shared repository's documented consumer settings, plus:
 - Skip and cancel intermediate builds on branches other than `main`.
 - `timeout_in_minutes` on every step; automatic retry only for a lost agent
   (`exit_status: -1`). Test failures are never retried automatically.
-- No `soft_fail` on any step listed in section 20.3.
+- No `soft_fail` on any step listed in section 20.3. The only exception is
+  informational device rows (section 29.5), which `tools/repo device-inventory`
+  uploads with `soft_fail` only for devices that are connected.
 - Upload JUnit results to Buildkite Test Engine for flaky-test detection. A
   flaky test is fixed or removed through a protected change, never auto-muted.
 - `artifact_paths` keep `.xcresult` bundles, perf JSON and traces for failed

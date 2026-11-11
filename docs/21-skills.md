@@ -87,9 +87,15 @@ would crowd agent context), personal and unrelated skills, and
 | `verify-unpolar` | How to build, run and verify each module: simulators, enabling the Safari extension, journeys, expected results |
 | `add-feature-module` | Ordered steps: registry entry, SwiftPM and pnpm targets, REQ-tagged tests, `make impact` check |
 | `add-site-adapter` | Site adapter under `features/content-filtering/sites/<site>` with fixtures and failure-open behavior |
-| `device-perf` | Run PERF-01 and PERF-02 on a tethered device and read results against `perf/budgets.yaml` |
-| `perf-check` | Before finishing any change in `content-filtering`, `model-management`, `perf/` or a platform: run the MODEL and PERF gates, add a ledger entry for every new resident allocation, report numbers, never edit caps |
+| [`perf-check`](../agents/unpolar/.agents/skills/perf-check/SKILL.md) (draft) | Before finishing any change in `content-filtering`, `model-management`, `local-training`, `perf/` or `platform/apple`: run MODEL-01, LIC-01 and PERF-03 to PERF-08, update the ledger, keep settings inside the envelope, report numbers, never edit caps |
+| [`device-perf`](../agents/unpolar/.agents/skills/device-perf/SKILL.md) (draft) | Run PERF-01, PERF-02, MODEL-05 on device and the sustained run on the floor devices under the section 29.8 protocol: fresh process, kernel peak, 3 completions, kernel termination records |
+| [`model-artifact-check`](../agents/unpolar/.agents/skills/model-artifact-check/SKILL.md) (draft) | Validate a converted or derived model: export rules, MODEL-01, MODEL-04, MODEL-05, LIC-01, load increment against the ledger |
+| [`handler-limit-probe`](../agents/unpolar/.agents/skills/handler-limit-probe/SKILL.md) (draft) | Re-measure the handler limit and memory charging after an OS update or on a new device class; check caps against 70% of the limit |
 | `safari-extension-debug` | Attach to the extension process, read logs, reproduce message-path failures |
+
+The four performance skills are drafts stored at their target path under
+[`agents/unpolar/.agents/skills/`](../agents/unpolar/.agents/skills/); bootstrap
+PRs [4/8] and [6/8] copy them into the monorepo once their `make` targets exist.
 
 **Acceptance:** editing a vendored skill fails SKL-01; `make skills-sync` with
 a new commit produces a lock diff that blocks on POL-01 until approved; Claude

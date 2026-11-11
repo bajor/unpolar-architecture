@@ -1,0 +1,155 @@
+env:
+  UNPOLAR_TIER: nightly
+
+agents:
+  queue: linux
+
+steps:
+  - label: ":mag: everything on Linux"
+    key: check-all-linux
+    command: make check-all
+    timeout_in_minutes: 60
+
+  - label: ":apple: everything on macOS"
+    key: check-all-macos
+    command: make check-all-macos
+    agents:
+      queue: macos
+    timeout_in_minutes: 90
+    artifact_paths: "build/xcresult/**/*"
+
+  - group: ":straight_ruler: performance on host"
+    key: perf-host
+    steps:
+      - label: "MODEL-02 and MODEL-05 for both profiles"
+        command: make model-size-built && make check-artifact PROFILE=ios-encoder && make check-artifact PROFILE=macos-decision
+        agents:
+          queue: macos
+        timeout_in_minutes: 40
+        artifact_paths: "build/perf/host/**/*"
+      - label: "PERF-07 host benchmarks against main"
+        command: make perf-host-bench BASELINE=main && buildkite-agent annotate --context perf-host < build/perf/host/annotation.md
+        agents:
+          queue: macos
+        timeout_in_minutes: 20
+
+  - group: ":iphone: floor iPhone"
+    key: floor-iphone
+    depends_on: perf-host
+    steps:
+      - label: "handler limit and OS build (handler-limit-probe, idle reading)"
+        key: probe-floor-iphone
+        command: make handler-probe MODE=idle DEVICE_CLASS=floor-iphone
+        agents:
+          queue: device-lab
+          device: floor-iphone
+        concurrency: 1
+        concurrency_group: unpolar/device-lab/floor-iphone
+        timeout_in_minutes: 15
+      - label: "PERF-01 and MODEL-05 on device, 3 fresh-process runs"
+        depends_on: probe-floor-iphone
+        command: make perf-engine DEVICE_CLASS=floor-iphone RUNS=3
+        agents:
+          queue: device-lab
+          device: floor-iphone
+        concurrency: 1
+        concurrency_group: unpolar/device-lab/floor-iphone
+        timeout_in_minutes: 60
+        artifact_paths: "build/perf/floor-iphone/**/*"
+      - label: "PERF-02 Safari scroll session"
+        depends_on: probe-floor-iphone
+        command: make perf-scroll DEVICE_CLASS=floor-iphone
+        agents:
+          queue: device-lab
+          device: floor-iphone
+        concurrency: 1
+        concurrency_group: unpolar/device-lab/floor-iphone
+        timeout_in_minutes: 60
+        artifact_paths: "build/perf/floor-iphone/**/*"
+
+  - group: ":iphone: floor iPad"
+    key: floor-ipad
+    depends_on: perf-host
+    steps:
+      - label: "handler limit and OS build (handler-limit-probe, idle reading)"
+        key: probe-floor-ipad
+        command: make handler-probe MODE=idle DEVICE_CLASS=floor-ipad
+        agents:
+          queue: device-lab
+          device: floor-ipad
+        concurrency: 1
+        concurrency_group: unpolar/device-lab/floor-ipad
+        timeout_in_minutes: 15
+      - label: "PERF-01 and MODEL-05 on device, 3 fresh-process runs"
+        depends_on: probe-floor-ipad
+        command: make perf-engine DEVICE_CLASS=floor-ipad RUNS=3
+        agents:
+          queue: device-lab
+          device: floor-ipad
+        concurrency: 1
+        concurrency_group: unpolar/device-lab/floor-ipad
+        timeout_in_minutes: 60
+        artifact_paths: "build/perf/floor-ipad/**/*"
+      - label: "PERF-02 Safari scroll session"
+        depends_on: probe-floor-ipad
+        command: make perf-scroll DEVICE_CLASS=floor-ipad
+        agents:
+          queue: device-lab
+          device: floor-ipad
+        concurrency: 1
+        concurrency_group: unpolar/device-lab/floor-ipad
+        timeout_in_minutes: 60
+        artifact_paths: "build/perf/floor-ipad/**/*"
+
+  - group: ":computer: floor Mac"
+    key: floor-mac
+    depends_on: perf-host
+    steps:
+      - label: "handler limit and OS build (handler-limit-probe, idle reading)"
+        key: probe-floor-mac
+        command: make handler-probe MODE=idle DEVICE_CLASS=floor-mac
+        agents:
+          queue: device-lab
+          device: floor-mac
+        concurrency: 1
+        concurrency_group: unpolar/device-lab/floor-mac
+        timeout_in_minutes: 15
+      - label: "PERF-01 and MODEL-05 on device, 3 fresh-process runs"
+        depends_on: probe-floor-mac
+        command: make perf-engine DEVICE_CLASS=floor-mac RUNS=3
+        agents:
+          queue: device-lab
+          device: floor-mac
+        concurrency: 1
+        concurrency_group: unpolar/device-lab/floor-mac
+        timeout_in_minutes: 60
+        artifact_paths: "build/perf/floor-mac/**/*"
+      - label: "PERF-02 Safari scroll session"
+        depends_on: probe-floor-mac
+        command: make perf-scroll DEVICE_CLASS=floor-mac
+        agents:
+          queue: device-lab
+          device: floor-mac
+        concurrency: 1
+        concurrency_group: unpolar/device-lab/floor-mac
+        timeout_in_minutes: 60
+        artifact_paths: "build/perf/floor-mac/**/*"
+
+  - label: ":clipboard: informational devices (uploaded only for devices that are connected)"
+    key: informational-devices
+    depends_on:
+      - floor-iphone
+      - floor-ipad
+      - floor-mac
+    allow_dependency_failure: true
+    command: tools/repo device-inventory --class informational --upload-steps --soft-fail
+    agents:
+      queue: device-lab
+    timeout_in_minutes: 10
+
+  - label: ":bar_chart: nightly performance summary"
+    depends_on:
+      - informational-devices
+    allow_dependency_failure: true
+    command: buildkite-agent artifact download "build/perf/**/*" . && make perf-summary TIER=nightly && buildkite-agent annotate --context perf-nightly < build/perf/summary.md
+    timeout_in_minutes: 10

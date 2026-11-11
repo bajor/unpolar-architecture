@@ -1,0 +1,87 @@
+env:
+  UNPOLAR_TIER: model-artifact
+
+agents:
+  queue: macos
+
+steps:
+  - label: ":inbox_tray: fetch candidate and verify its digest"
+    key: fetch
+    command: tools/repo fetch-artifact --url "$$MODEL_CANDIDATE_URL" --sha256 "$$MODEL_CANDIDATE_SHA256" --out build/candidate && buildkite-agent artifact upload "build/candidate/**/*"
+    timeout_in_minutes: 20
+
+  - label: ":clipboard: MODEL-01, MODEL-04 and LIC-01 on the manifest"
+    key: manifest
+    depends_on: fetch
+    command: buildkite-agent artifact download "build/candidate/**/*" . && make check-models CANDIDATE=build/candidate && make check-licenses CANDIDATE=build/candidate
+    timeout_in_minutes: 10
+
+  - label: ":1234: MODEL-05 and load increment on host"
+    key: host-validity
+    depends_on: manifest
+    command: buildkite-agent artifact download "build/candidate/**/*" . && make check-artifact PROFILE="$$MODEL_PROFILE" ARTIFACT=build/candidate && make artifact-load-delta PROFILE="$$MODEL_PROFILE" ARTIFACT=build/candidate
+    timeout_in_minutes: 30
+    artifact_paths: "build/perf/host/**/*"
+
+  - label: ":dart: ML-01 evaluation and derivation agreement report"
+    key: quality
+    depends_on: manifest
+    command: buildkite-agent artifact download "build/candidate/**/*" . && make ml-release-eval ARTIFACT=build/candidate
+    timeout_in_minutes: 60
+
+  - group: ":iphone: device validation"
+    key: devices
+    depends_on: host-validity
+    steps:
+      - label: "floor iPhone: PERF-01 and MODEL-05, 3 fresh-process runs"
+        if: build.env("MODEL_PROFILE") == "ios-encoder"
+        command: buildkite-agent artifact download "build/candidate/**/*" . && make perf-engine DEVICE_CLASS=floor-iphone RUNS=3 ARTIFACT=build/candidate
+        agents:
+          queue: device-lab
+          device: floor-iphone
+        concurrency: 1
+        concurrency_group: unpolar/device-lab/floor-iphone
+        timeout_in_minutes: 60
+        artifact_paths: "build/perf/floor-iphone/**/*"
+      - label: "floor iPad: PERF-01 and MODEL-05, 3 fresh-process runs"
+        if: build.env("MODEL_PROFILE") == "ios-encoder"
+        command: buildkite-agent artifact download "build/candidate/**/*" . && make perf-engine DEVICE_CLASS=floor-ipad RUNS=3 ARTIFACT=build/candidate
+        agents:
+          queue: device-lab
+          device: floor-ipad
+        concurrency: 1
+        concurrency_group: unpolar/device-lab/floor-ipad
+        timeout_in_minutes: 60
+        artifact_paths: "build/perf/floor-ipad/**/*"
+      - label: "floor Mac: PERF-01 and MODEL-05, 3 fresh-process runs"
+        command: buildkite-agent artifact download "build/candidate/**/*" . && make perf-engine DEVICE_CLASS=floor-mac RUNS=3 ARTIFACT=build/candidate
+        agents:
+          queue: device-lab
+          device: floor-mac
+        concurrency: 1
+        concurrency_group: unpolar/device-lab/floor-mac
+        timeout_in_minutes: 60
+        artifact_paths: "build/perf/floor-mac/**/*"
+
+  - label: ":bar_chart: candidate summary against the active model"
+    key: summary
+    depends_on:
+      - devices
+      - quality
+    command: buildkite-agent artifact download "build/perf/**/*" . && make perf-summary TIER=model-artifact BASELINE=active-model && buildkite-agent annotate --context model-candidate < build/perf/summary.md
+    agents:
+      queue: linux
+    timeout_in_minutes: 10
+
+  - block: ":white_check_mark: Approve this artifact for the release manifest"
+    key: approve
+    depends_on: summary
+    allowed_teams:
+      - maintainers
+
+  - label: ":memo: open the protected manifest change"
+    depends_on: approve
+    command: tools/repo propose-artifact --sha256 "$$MODEL_CANDIDATE_SHA256" --profile "$$MODEL_PROFILE"
+    agents:
+      queue: linux
+    timeout_in_minutes: 10
