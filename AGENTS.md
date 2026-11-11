@@ -39,4 +39,5 @@ After approval, this content moves to `unpolar/docs/architecture/` (section 25).
 Run `entire status --json` and read `entire agent-help <command>` before trail
 operations. Capture is enabled and checkpoint push is manual; do not change
 setup or auth. Post review feedback with `entire trail finding`, not comments.
-Walk the user through the diff and get confirmation before committing.
+Commit and push verified work without waiting for confirmation, then walk the
+user through the diff.
