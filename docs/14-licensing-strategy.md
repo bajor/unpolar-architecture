@@ -20,7 +20,7 @@ source for that license, not an agent's summary.
 | Dataset | Immutable source/content revision, actual applicable terms, collection/annotation provenance, permitted uses, attribution and restrictions |
 | Personal capture/export | User-controlled private material, destination consent and retention/deletion contract; not project-owned public training data |
 | Produced model/adaptation | Dataset/base lineage, applicable inherited obligations, evaluation and explicit redistribution approval; no automatic Apache relicensing |
-| Distillation corpus and derived model | Corpus terms must permit training use. The derived model card lists the student initialization license (e5-small MIT), the primary it learned from (pico, Apache-2.0, with Qwen attribution) and the corpus terms; whether distilled weights are a derivative work of the primary needs legal review |
+| Distillation corpus and derived model | Corpus terms must permit training use. The derived model card lists the student initialization license (e5-small MIT), the primary it learned from (pico, Apache-2.0, with Qwen attribution) and the corpus terms; Apache-2.0 allows distributing them either way, because the card carries the notices ([review, section 5](research/2026-11-11-commercial-use-legal-review.md#5-derived-ios-weights)) |
 
 **[verified, upstream licenses]** Copied skill notices are MIT:
 [pstack](https://github.com/backnotprop/pstack/blob/4161d4ef5051574e825ffe70e2f43a2e49e4b3db/LICENSE)
@@ -34,8 +34,10 @@ from the Python repository to every weight file.
 
 **[verified 2026-11-11 UTC]** Every model, tool, dataset and corpus the
 architecture names, checked against its license file, model card or dataset
-card. Commercial use is the bar because Premium (section 2.1) is a paid
-service and the app may be sold. This register is the only list; other
+card. Open legal items were reviewed on 2026-11-11
+([legal review](research/2026-11-11-commercial-use-legal-review.md)).
+Commercial use is the bar because Premium (section 2.1) is a paid service and
+the app may be sold. This register is the only list; other
 sections link here. LIC-01 enforces it (section 20), and REQ-COMMERCIAL-USE
 states the requirement (section 2). This is an engineering check of published
 terms, not legal advice.
@@ -44,14 +46,16 @@ Status: **approved** means the license permits commercial use; keep the listed
 notices. **Conditional** means the license permits it, but the texts come from
 web pages or third-party platforms whose terms may restrict reuse; a recorded
 legal approval is required before any commercial training run. **Excluded**
-means do not use.
+means do not use. An approved item may carry a **release condition** that
+must be recorded before the first commercial release; LIC-01 release mode
+fails while one is open.
 
 ### Models and tools
 
 | Item | Role | License and lineage | Status |
 |---|---|---|---|
-| [`Remek/basal-omni-pico`](https://huggingface.co/Remek/basal-omni-pico), `-GGUF` | Primary model (Mac) and distillation teacher | Apache-2.0. Full fine-tune of [`Qwen/Qwen3.5-0.8B-Base`](https://huggingface.co/Qwen/Qwen3.5-0.8B-Base) (Apache-2.0); distillation targets from basal-omni-1.0-ultra (Gemma 4 31B, Apache-2.0) | Approved; keep Apache-2.0 notice and Qwen attribution. Its data manifest lists sources but not their licenses: legal review of the training mix before commercial release |
-| [`Remek/basal-omni-1.1-max`](https://huggingface.co/Remek/basal-omni-1.1-max) (12B; [`basal-omni-1.0-max-GGUF`](https://huggingface.co/Remek/basal-omni-1.0-max-GGUF) for llama.cpp, 9,786 MB at Q6_K) | Labeler and evaluator; never shipped | Apache-2.0; base `google/gemma-4-12B-it`, Apache-2.0 ([Gemma 4 license](https://ai.google.dev/gemma/docs/gemma_4_license)) | Approved. Google also publishes a separate prohibited-use page; legal review confirms whether it binds |
+| [`Remek/basal-omni-pico`](https://huggingface.co/Remek/basal-omni-pico), `-GGUF` | Primary model (Mac) and distillation teacher | Apache-2.0. Full fine-tune of [`Qwen/Qwen3.5-0.8B-Base`](https://huggingface.co/Qwen/Qwen3.5-0.8B-Base) (Apache-2.0); distillation targets from basal-omni-1.0-ultra (Gemma 4 31B, Apache-2.0) | Approved; keep Apache-2.0 notice and Qwen attribution. Its manifest names no original text sources: **release condition**, a written provenance statement from the author ([review, section 2](research/2026-11-11-commercial-use-legal-review.md#2-pico-training-mix)); LIC-01 release mode fails until it is recorded |
+| [`Remek/basal-omni-1.1-max`](https://huggingface.co/Remek/basal-omni-1.1-max) (12B; [`basal-omni-1.0-max-GGUF`](https://huggingface.co/Remek/basal-omni-1.0-max-GGUF) for llama.cpp, 9,786 MB at Q6_K) | Labeler and evaluator; never shipped | Apache-2.0; base `google/gemma-4-12B-it`, Apache-2.0 ([Gemma 4 license](https://ai.google.dev/gemma/docs/gemma_4_license)) | Approved. Google's Prohibited Use Policy binds only models under the Gemma Terms of Use, which exclude Gemma 4 ([review, section 1](research/2026-11-11-commercial-use-legal-review.md#1-gemma-4-and-googles-prohibited-use-policy)) |
 | [`intfloat/multilingual-e5-small`](https://huggingface.co/intfloat/multilingual-e5-small) | Student initialization (iOS) | MIT; initialized from Multilingual-MiniLM-L12-H384 | Approved; keep MIT notice |
 | [`sdadas/mmlw-e5-small`](https://huggingface.co/sdadas/mmlw-e5-small) | Alternative student initialization | Apache-2.0; from multilingual-e5-small, distilled with `BAAI/bge-base-en` as teacher | Approved; keep notices |
 | [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/LICENSE) | Mac runtime and corpus scoring | MIT | Approved |
@@ -67,9 +71,9 @@ means do not use.
 |---|---|---|---|
 | [Civil Comments](https://huggingface.co/datasets/google/civil_comments) | English training; distillation corpus | CC0-1.0; released by the platform's operator | Approved |
 | [Multilingual HateCheck](https://github.com/rewire-online/multilingual-hatecheck), Polish and English | Functional evaluation only (8.9) | CC BY 4.0; test cases written by the authors | Approved; attribution |
-| [FineWeb-2](https://huggingface.co/datasets/HuggingFaceFW/fineweb-2), Polish subset | Unlabeled distillation corpus; source text for our own annotation | ODC-By 1.0 and Common Crawl Terms of Use; ODC-By covers the compilation, not the copyright in each page | Conditional; attribution |
-| [Measuring Hate Speech](https://huggingface.co/datasets/ucberkeley-dlab/measuring-hate-speech) | English training | CC BY 4.0; social-media comments (platforms not listed on the card) | Conditional; attribution |
-| [Social Bias Frames](https://huggingface.co/datasets/allenai/social_bias_frames) | English training | CC BY 4.0; posts from Reddit, Twitter and other forums | Conditional; attribution |
+| [FineWeb-2](https://huggingface.co/datasets/HuggingFaceFW/fineweb-2), Polish subset | Unlabeled distillation corpus; source text for our own annotation | ODC-By 1.0 and Common Crawl Terms of Use; ODC-By covers the compilation, not the copyright in each page | Conditional; attribution. Legal basis: Polish copyright act art. 26³ (EU directive 2019/790 art. 4). Counsel approves before use: drop domains with a machine-readable TDM reservation when the corpus is built, keep raw texts only for the run, never redistribute ([review, section 3](research/2026-11-11-commercial-use-legal-review.md#3-fineweb-2-polish-subset)) |
+| [Measuring Hate Speech](https://huggingface.co/datasets/ucberkeley-dlab/measuring-hate-speech) | None | CC BY 4.0 covers the researchers' annotations; the texts are YouTube, Reddit and Twitter comments that the researchers do not own | Excluded ([review, section 4](research/2026-11-11-commercial-use-legal-review.md#4-measuring-hate-speech-and-social-bias-frames)) |
+| [Social Bias Frames](https://huggingface.co/datasets/allenai/social_bias_frames) | None | CC BY 4.0 covers the researchers' annotations; the texts are posts from Twitter, Reddit, Gab and Stormfront that the researchers do not own | Excluded ([review, section 4](research/2026-11-11-commercial-use-legal-review.md#4-measuring-hate-speech-and-social-bias-frames)) |
 | Polish Cyberbullying Dataset (PolEval 2019) | None | CC BY 4.0 on Hugging Face, BSD-3-Clause on GitHub, but the [authors](https://github.com/ptaszynski/cyberbullying-Polish) say Twitter's policies stop them releasing tweet text | Excluded |
 | POLAR (SemEval 2026) | None | README says CC BY 4.0, but the [LICENSE file](https://github.com/Polar-SemEval/data-public/blob/main/LICENSE.txt) is CC BY-NC-SA 4.0; Polish texts come from BAN-PL | Excluded |
 | BAN-PL | None | CC BY 4.0, but the [README](https://github.com/NASK-NLP/BAN-PL) says "strictly for research and study purposes" | Excluded |

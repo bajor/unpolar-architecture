@@ -9,14 +9,29 @@ inputs:
     lineage: [Qwen/Qwen3.5-0.8B-Base]
     status: approved
     notices: [Apache-2.0 NOTICE, Qwen attribution]
+    release_condition:
+      requirement: author provenance statement for the training mixes
+      review: docs/architecture/research/2026-11-11-commercial-use-legal-review.md
+      resolved_by: null
   - id: fineweb-2-pol
     kind: corpus
     source: https://huggingface.co/datasets/HuggingFaceFW/fineweb-2
     revision: af9c13333eb981300149d5ca60a8e9d659b276b9
     license: ODC-By-1.0
     status: conditional
+    legal_basis: Polish copyright act art. 26(3); EU directive 2019/790 art. 4
+    conditions:
+      - drop domains with a machine-readable TDM reservation at corpus build
+      - keep raw texts only for the run
+      - never redistribute texts
     legal_approval: null
     notices: [ODC-By attribution]
+  - id: measuring-hate-speech
+    kind: dataset
+    source: https://huggingface.co/datasets/ucberkeley-dlab/measuring-hate-speech
+    license: CC-BY-4.0
+    status: excluded
+    reason: texts are platform posts the licensors do not own
   - id: basal-2.0-mini
     kind: model
     source: https://huggingface.co/Remek/basal-2.0-mini
