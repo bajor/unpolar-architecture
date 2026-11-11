@@ -30,10 +30,11 @@ type: Reference
 | Floor devices | iPhone Air, iPad Air M3 and MacBook Air M4: the tested reference, the required performance devices and the source of every measured number. The App Store also admits weaker Apple silicon devices, which are untested. Section 29.5. |
 | Work-count test | Deterministic test of messages, items, tokens and re-classifications per fixture (PERF-06). Section 29.6. |
 | Primary model | The Mac profile model (`macos-decision`): the only model trained or fine-tuned for a starting model or personal adaptation. Section 8.10. |
-| Derived model | The iPhone and iPad model (`ios-encoder`), produced from a primary model by distillation, pruning and quantization; never trained on labels. Section 8.10. |
+| Derived model | The optimized iPhone and iPad decision model derived from the Jev-type primary; the reference recipe uses an encoder student, pruning and quantization. Not necessarily the same architecture or question interface; never trained on labels. Section 8.10. |
 | Distillation | Training a small student model to reproduce a larger model's output scores on unlabeled text. Section 8.10. |
 | Head-only derivation | Distilling only new output heads onto the frozen released student backbone, for personal adaptations and custom criteria. Premium runs a full derivation instead. Section 8.10. |
-| Jev-type model | A typed-decision model: a state and typed questions (`noul`, `choice`, `score`, `multi`) in, one calibrated probability per answer out, nothing generated. basal-omni-pico is one; every Mac model, including user-imported ones, must be. Section 30.4. |
+| Jev-type model | Typed-decision behavior, not a network architecture. The Mac contract and its optimized iOS derivative are described in [section 30.4](../30-inference-placement.md#decision-contract-and-user-imported-models). |
+| Transformer | A network architecture, distinct from a model's decision interface or optimization recipe. Candidate architectures are recorded in [section 30.4](../30-inference-placement.md#decision-contract-and-user-imported-models). |
 | License register | The commercial-use list of approved and excluded models, tools, datasets and corpora (no conditional status: only inputs legal without anybody's approval); LIC-01 checks every run against it. Section 14. |
 | Labeler | basal-omni-1.1-max on user-controlled or Premium hardware; labels collected examples against confirmed criteria for personal training. Never shipped. Section 8.8. |
 | Extension handler | The Safari native app extension process that receives `sendNativeMessage` calls and runs inference. Section 30.3. |

@@ -208,15 +208,22 @@ quality and device cost together. Research basis and dataset licenses:
 
 ## 8.10 One training, derived iOS model
 
-**[design choice]** For each model choice (stock, dataset-tuned, personal) the
-system trains exactly one model: the Mac profile model, called the primary
-model ([section 30.4](30-inference-placement.md#304-macos-profile-macos-decision)).
-The iPhone and iPad model is the derived model: the primary's behavior
-distilled into a small encoder, then pruned and quantized until it fits the iOS
-caps ([section 29.3](29-device-performance.md#293-budgets-and-hard-caps)). The
-derived model never reads a human or labeler label; its only training signal
-is the primary's scores. Behavior is defined and evaluated once, the platforms
-cannot drift apart, and there is one training pipeline to maintain
+**[design choice]** Each model choice (stock, dataset-tuned, personal) has one
+Jev-type primary: the Mac profile model. Only that primary is trained or
+fine-tuned on labels; stock has no additional unpolar training. The iPhone and
+iPad model is an optimized derivative of its decision behavior, not necessarily
+the same network with fewer weights. The distinction between decision interface
+and network architecture is in [section 30.4](30-inference-placement.md#decision-contract-and-user-imported-models).
+
+The reference recipe below distills primary scores into a compact encoder,
+prunes it when needed and quantizes it for the iOS
+[caps](29-device-performance.md#293-budgets-and-hard-caps). Distillation can use a
+different student architecture; pruning removes model structure, and quantization
+reduces numeric precision. Other optimization recipes can be evaluated, but must
+record their lineage/recipe and pass the same MODEL-01 to MODEL-05, ML-01 and
+PERF-01/PERF-08 gates before adoption. The derived model never reads human or
+labeler labels; its only learned targets are the primary's scores. Agreement and
+independent quality are measured, not assumed identical across platforms
 ([ADR-0025](adr/0025-one-training-derived-ios-model.md)).
 
 ```text

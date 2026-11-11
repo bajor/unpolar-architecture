@@ -13,7 +13,8 @@ measured a 188.7 MB per-process limit on iPhone Air and iPad Air M3 and a
 1,000 MiB limit reported, not enforced, on a Mac. Mapped weights cost under
 0.5 MB, but llama.cpp's runtime buffers took pico to the mobile limit, while
 the target encoder ran at 11.7 MB on CPU. iOS 27 restricts background Neural
-Engine access. No Polish-capable generative model fits iOS.
+Engine access. Candidate evidence and its limits are recorded in
+[section 30.3](../30-inference-placement.md#303-ios-and-ipados-profile-ios-encoder).
 Foundation Models is rate-limited for Safari extensions on battery and does not
 support Polish.
 

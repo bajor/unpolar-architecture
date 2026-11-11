@@ -30,7 +30,7 @@ Decision records: [ADR-0022](adr/0022-inference-placement.md),
 |---|---|---|
 | The mobile handler limit is 188.7 MB (180 MiB), enforced by `per-process-limit` kills; the Mac kernel reports 1,048.6 MB but did not kill at 2,152 MB | **[measured]** [M-2026-11-11](measurements/2026-11-11-extension-model-load/index.md), [M-2026-11-10](measurements/2026-11-10-extension-memory-probe/index.md) | Caps in section 29.3: iOS 130 MB, macOS 730 MB |
 | Read-only mapped weights charge under 0.5 MB, even for the 812 MB pico file; copied weights charge their full size | **[measured]** M-2026-11-11 | Weights are always mapped (29.4); model file size is not the memory problem |
-| Runtime buffers decide fit: llama.cpp's compute buffer (497 MiB reserved at microbatch 512, 124 MiB at 128), KV cache (24 MiB) and recurrent state (19 MiB per sequence) pushed the mobile handler to 157 to 188 MB | **[measured]** M-2026-11-11 | pico cannot run on iPhone or iPad; the derived encoder is the iOS model |
+| Runtime buffers decide fit: llama.cpp's compute buffer (497 MiB reserved at microbatch 512, 124 MiB at 128), KV cache (24 MiB) and recurrent state (19 MiB per sequence) pushed the mobile handler to 157 to 188 MB | **[measured]** M-2026-11-11 | The measured pico configuration did not fit iOS; the reference profile uses a derived encoder |
 | The target encoder (29.5 MB) runs in the handler on CPU at a peak of 11.7 MB, batch 8 in 18 to 21 ms | **[measured]** M-2026-11-11 | CPU is enough on the floor devices |
 | Core ML on GPU (`cpuAndGPU`, `all`) on iPad reached 124 to 187 MB, ran slower than CPU, and lost the handler with the full-size control | **[measured]** M-2026-11-11 | GPU compute units are forbidden on iOS (PERF-08) |
 | iOS 27 restricts background Neural Engine access "similar to GPU usage restrictions" | **[verified]** [iOS 27 release notes](https://developer.apple.com/documentation/ios-ipados-release-notes/ios-ipados-27-release-notes) | The iOS budget must pass on CPU; the Neural Engine is optional |
@@ -38,7 +38,6 @@ Decision records: [ADR-0022](adr/0022-inference-placement.md),
 | On iOS the containing app is usually not running while its extension runs, and the extension cannot call it | **[verified]** [App Extension Programming Guide](https://developer.apple.com/library/archive/documentation/General/Conceptual/ExtensibilityPG/ExtensionOverview.html) | No app-hosted inference on iOS |
 | Smallest basal file: `basal-omni-pico` Q8_0 GGUF, 811,843,104 bytes, Apache-2.0, base Qwen3.5-0.8B (Apache-2.0), Polish and English. basal-2.0 models descend from Bielik v3, whose terms forbid processing personal data ([register](14-licensing-strategy.md#commercial-use-register)); the next basal-omni size, 1.0-mini, is 6,172 MB at Q6_K | **[verified]** [pico GGUF files](https://huggingface.co/Remek/basal-omni-pico-GGUF/tree/main), [pico card](https://huggingface.co/Remek/basal-omni-pico) | pico is the only commercially usable basal model for the Mac profile |
 | Basal decision API takes free-text criteria per call, one forward pass per prompt, typed answers (`choice`, `noul`, `score`, `multi`) | **[verified]** [basal README at 6c1bba6](https://github.com/rkinas/basal/blob/6c1bba625bd7df46ef193cb779bc5ba959a8bb10/README.md) | Zero-shot user criteria are possible on Mac |
-| No Polish-capable generative model fits the iOS cap; SmolLM2-135M is English only | **[verified]** model cards in the research record | iOS uses an encoder, not an LLM |
 | Fine-tuned small encoders beat zero-shot LLMs on these classification tasks | **[verified]** [Zhu 2024](https://arxiv.org/abs/2406.08660), [Ziems 2023](https://arxiv.org/abs/2305.03514) | A small encoder is a viable target for the derived model; whether it keeps the primary's quality is measured (8.9, 8.10) |
 
 ## 30.2 Shared design
@@ -111,7 +110,7 @@ Engine may use less energy; that is the only open reason to enable it.
 | Training | None of its own. Derived from the active `macos-decision` artifact: the primary scores an unlabeled corpus and the student learns those scores (8.10) |
 | Student initialization | `intfloat/multilingual-e5-small` (MIT, 117,654,272 parameters, Polish listed) **[verified]** [card](https://huggingface.co/intfloat/multilingual-e5-small); compare the `sdadas/mmlw-e5-small` initialization (Apache-2.0) for Polish |
 | Size reduction | Derivation steps 3 to 6: 40,000-row vocabulary, int8 linear weights, 4-bit palettized embeddings. Compiled size 29,498,546 bytes (batch 1) and 30,186,685 bytes (batch 8) **[measured]**, as estimated |
-| Outputs | Six-dimension multi-label head distilled from the primary; one distilled head per custom criterion (30.5). Not a Jev-type model: it cannot take free-form questions, because no decoder fits the handler |
+| Outputs | Optimized derivative of the Jev-type primary: six-dimension multi-label head and one distilled head per custom criterion (30.5). The reference student has fixed outputs, not the primary's arbitrary typed-question interface |
 | Runtime | Core ML `mlprogram`, compiled ahead of time, mapped from the App Group container. One artifact holds batch 1 and batch 8 with shared weights so the 32 MB cap covers both **[design choice; size unmeasured]**. Conversion uses a finite additive attention mask: the float32 minimum overflowed in float16 and produced NaN outputs **[measured]** (MODEL-05). Core AI only after the deployment target reaches 27 ([Core AI caching](https://developer.apple.com/documentation/coreai/managing-model-specialization-and-caching)) |
 | Compute | `cpuOnly` by default; `cpuAndNeuralEngine` only after the energy run; never `cpuAndGPU` or `all` (Backend selection, 30.2) |
 | Envelope | Sequence 128 tokens; batch 1 or 8. These are the measured shapes; others need a PERF-01 run before PERF-08 admits them |
@@ -122,9 +121,9 @@ Engine may use less energy; that is the only open reason to enable it.
 Rejected for iOS: pico on iPhone and iPad (mapped weights fit, but llama.cpp's
 runtime buffers took the handler to the limit: every iPhone run was killed and
 1 of 10 iPad tuning runs completed, without repeating **[measured]**; smaller
-microbatches and contexts are untested and not pursued), generative LMs (no
-Polish-capable model fits), HerBERT and Polish-only RoBERTa (no English, about
-124 MB int8), xlm-roberta-base (about 117 MB even trimmed), Gemma 3 270M
+microbatches and contexts are untested and not pursued), HerBERT and
+Polish-only RoBERTa (no English, about 124 MB int8), xlm-roberta-base (about
+117 MB even trimmed), Gemma 3 270M
 (needs trimming; Gemma Terms restrict derivatives), Foundation Models (no
 Polish, Apple Intelligence devices only, rate-limited in Safari extensions),
 JavaScript inference (non-persistent background).
@@ -158,6 +157,22 @@ not trained on the decision format (accuracy and calibration unknown), Llama
 **[user requirement, 2026-11-11]** unpolar uses Jev-type models, and users can
 train and import their own (REQ-USER-MODELS).
 
+**[design choice, terminology]** "Jev-type" describes the decision interface:
+state and typed questions in, probabilities over allowed answers out, without
+free-text generation. It does not name a network architecture. A transformer
+is a network architecture using attention layers; typed decision readout does
+not imply that those layers are absent. Model behavior, architecture, runtime
+and optimization method are separate properties.
+
+**[verified, published configurations checked 2026-11-11 UTC]** The selected
+pico family uses Qwen3.5 with a mixture of recurrent/linear-attention and
+full-attention layers ([pico configuration](https://huggingface.co/Remek/basal-omni-pico/blob/65380bbdc549ce33fed697287c796173c4ee1af5/config.json),
+[model description](https://huggingface.co/Remek/basal-omni-pico/blob/65380bbdc549ce33fed697287c796173c4ee1af5/README.md)).
+The reference iOS student starts from a BERT-style transformer encoder
+([e5 configuration](https://huggingface.co/intfloat/multilingual-e5-small/blob/614241f622f53c4eeff9890bdc4f31cfecc418b3/config.json)).
+These facts do not establish the original Jev service's internal architecture;
+jevos is a separate open-source implementation, not evidence of those internals.
+
 - **Jev-type contract (Mac).** The input is a state (the item text and the
   rubric) and typed questions: `noul` (yes or no), `choice`, `score` and
   `multi`. The output is a calibrated probability per answer, read from the
@@ -166,8 +181,12 @@ train and import their own (REQ-USER-MODELS).
   **[verified]** ([pico card](https://huggingface.co/Remek/basal-omni-pico),
   [jevos card](https://huggingface.co/feder-cr/jev)). Every primary model,
   replacement or user model on Mac must meet it.
-- **iPhone and iPad.** No Jev-type model fits the handler (30.3), so the iOS
-  model is the derived encoder; custom criteria reach it as derived heads.
+- **iPhone and iPad.** Run an optimized derivative of the selected Jev-type
+  primary. The [reference derivation](08-ml-architecture.md#810-one-training-derived-ios-model)
+  uses a compact Core ML encoder student; custom criteria reach it as derived
+  heads. The measured pico configuration did not fit the mobile handler (30.3).
+  This is not proof that every Jev-type model or decoder is too large. No
+  arbitrary-question capability is claimed for the fixed-output student.
 - **User models.** The containing app imports them through
   `ModelArtifactSource` (section 2.2): a Mac GGUF with its manifest (contract
   version, tokenizer, calibration, SHA-256) and, optionally, an iOS artifact

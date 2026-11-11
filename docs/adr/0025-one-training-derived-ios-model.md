@@ -17,14 +17,20 @@ model, then distill, prune and optimize it into the iOS model.
 
 **[design choice]** Only the primary model (`macos-decision`) is trained or
 fine-tuned, for every model choice: stock, dataset-tuned and personal. The iOS
-model (`ios-encoder`) is derived from it in one fixed pipeline: the shipped
-primary scores an unlabeled corpus, the student vocabulary is trimmed, the
-student is distilled on those scores, layers are pruned if latency requires,
+model (`ios-encoder`) is an optimized derivative of that Jev-type primary's
+decision behavior through one versioned pipeline. In the current reference
+recipe, the shipped primary scores an unlabeled corpus, the student vocabulary
+is trimmed, the student is distilled on those scores, layers are pruned if latency requires,
 weights are quantized, and outputs are calibrated to the primary and gated.
 The student starts from multilingual-e5-small, because pruning pico itself to
 the 32 MB cap would keep about 4% of its parameters. Personal adaptations and
 custom criteria reach iOS as head-only derivations on the frozen released
 backbone.
+
+Jev-type describes the [decision interface, not a network architecture](../30-inference-placement.md#decision-contract-and-user-imported-models).
+The derived model need not retain the primary's architecture or arbitrary-question
+interface. Other optimization recipes use the same lineage, compatibility,
+quality and device gates in section 8.10; they are not separate label-training paths.
 
 ## Consequences
 
@@ -48,7 +54,8 @@ backbone.
   question in section 2.
 - Rejected: separate iOS training (two pipelines that drift apart); iOS
   embedding prototypes fitted to user examples (a second training path);
-  pruning pico to the iOS cap (no evidence at a 25-fold reduction); scoring
+  assuming pruning pico alone meets the iOS cap and quality gates (no evidence
+  at a 25-fold reduction); scoring
   with training-time float weights instead of the shipped artifact (iOS would
   learn a model that no Mac runs).
 
