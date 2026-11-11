@@ -20,8 +20,9 @@ probe detects it before a release depends on old numbers.
 1. Build and install `perf/probe` for the device with `make handler-probe-build
    DEVICE_CLASS=<class>`. Release configuration, development signing.
 2. Idle reading in a fresh handler process: `phys_footprint`,
-   `limit_bytes_remaining`, `os_proc_available_memory()` (iOS) and the
-   `task_info` revision count.
+   `limit_bytes_remaining`, `os_proc_available_memory()` (iOS), the
+   `task_info` revision count, the model identifier and
+   `ProcessInfo.physicalMemory` (the floor value for `device_floor`).
 3. Kill confirmation (iOS): ramp dirty memory in 1 MiB steps from 8 MiB below
    the computed limit until the process ends; collect the kernel `memorystatus`
    record with `sudo log collect --device-udid <udid>` and match it by PID and
@@ -47,7 +48,8 @@ probe detects it before a release depends on old numbers.
 6. Write `docs/architecture/measurements/M-<date>-handler-limit-<os>/index.md`
    with device, OS build, values, evidence paths and what was not measured.
 7. Open a protected change that updates `devices.<class>.os_build` in
-   `perf/budgets.yaml`, and the cap only if step 5 failed.
+   `perf/budgets.yaml`, `device_floor.<category>.min_physical_memory_bytes` if
+   it was missing, and the cap only if step 5 failed.
 
 ## Never
 

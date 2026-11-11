@@ -40,7 +40,7 @@ without a human unblocking the build.
 | Local and CI parity | Same `make` targets in harness hooks, pre-commit, pre-push and Buildkite | [20.2](20-enforcement.md#202-layers) |
 | Code style | Feature colocation; pure immutable domain in Swift; thin TypeScript adapters; zero source comments | [4](04-component-architecture.md), [27](27-functional-core-verification.md) |
 | Performance | Hard caps, memory ledger, deterministic work counts, host and device benchmarks, runtime governor | [29](29-device-performance.md) |
-| Device coverage | Every iPhone, iPad and Mac the deployment target supports; no device excluded; models sized to fit | [29.5](29-device-performance.md#295-device-coverage), [ADR-0023](adr/0023-device-coverage-and-model-caps.md) |
+| Device floor | Only iPhone Air, iPad Air M3, MacBook Air M4 and stronger devices of the same category; others get an unsupported screen and no model; models sized for the floor | [29.5](29-device-performance.md#295-device-floor), [ADR-0026](adr/0026-tested-device-floor.md) |
 | Inference profiles | iOS: compact multilingual encoder on Core ML CPU (cap 32 MB artifact, 130 MB peak; measured peak 11.7 MB). Mac: basal-omni-pico on llama.cpp CPU (cap 900 MB artifact, 730 MB peak; measured peak 414 MB) with the encoder as screen and fallback. Both in the Safari extension handler, weights mapped read-only |
 | Training | Only the Mac model is trained or fine-tuned; the iOS model is distilled, pruned and quantized from it, never trained on labels | [8.10](08-ml-architecture.md#810-one-training-derived-ios-model), [ADR-0025](adr/0025-one-training-derived-ios-model.md) | [30](30-inference-placement.md), [ADR-0022](adr/0022-inference-placement.md) |
 | Model quality | Independent evaluation is a separate release gate | [8](08-ml-architecture.md) |
@@ -62,11 +62,14 @@ starts. Details: [section 25.4](25-roadmap.md#254-releases-after-bootstrap).
 
 1. Device evidence is partial: the iOS encoder shape and pico on Mac ran in
    the handler within the caps, with synthetic inputs; iPhone and Mac
-   follow-up runs, energy, real text and weaker devices remain
+   follow-up runs, energy and real text remain
    ([section 30.9](30-inference-placement.md#309-measurements-and-decisions-still-needed)).
 2. macOS reports a 1,000 MiB handler limit that was not enforced in the test;
    the Mac cap assumes it can be.
 3. Model quality on the six supplied dimensions is unmeasured.
+4. The App Store cannot gate exactly at the device floor, so some weaker
+   devices can install unpolar and only get the unsupported screen
+   ([section 29.5](29-device-performance.md#295-device-floor)).
 
 Full register: [section 18](18-risks-and-unknowns.md).
 

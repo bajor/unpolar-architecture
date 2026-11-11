@@ -13,12 +13,14 @@ is derived from it by distillation, pruning and quantization
 [M-2026-11-11](measurements/2026-11-11-extension-model-load/index.md) loaded
 the iOS encoder shape on all three floor devices and pico on the Mac inside the
 handler, with synthetic inputs. Memory and latency below are tagged
-**[measured]** where that run covers them; quality, energy, real tokenized
-text and weaker devices are not measured. Caps and validation:
+**[measured]** where that run covers them; quality, energy and real tokenized
+text are not measured. unpolar runs only on the floor devices and stronger
+ones ([section 29.5](29-device-performance.md#295-device-floor)). Caps and validation:
 [section 29](29-device-performance.md). Research record:
 [2026-11-11 research](research/2026-11-11-local-inference-profiles.md).
 Decision records: [ADR-0022](adr/0022-inference-placement.md),
 [ADR-0023](adr/0023-device-coverage-and-model-caps.md),
+[ADR-0026](adr/0026-tested-device-floor.md),
 [ADR-0025](adr/0025-one-training-derived-ios-model.md).
 
 ## 30.1 Facts that decide it
@@ -119,8 +121,8 @@ Engine may use less energy; that is the only open reason to enable it.
 | Compute | `cpuOnly` by default; `cpuAndNeuralEngine` only after the energy run; never `cpuAndGPU` or `all` (Backend selection, 30.2) |
 | Envelope | Sequence 128 tokens; batch 1 or 8. These are the measured shapes; others need a PERF-01 run before PERF-08 admits them |
 | Memory | CPU: 3.5 to 4.7 MB after load, peak at most 11.7 MB **[measured]**. Neural Engine: first load of an artifact peaks at 100.4 to 101.6 MB, later loads about 7 MB **[measured]**. Tokenizer not measured. Ledger total 120 MB of the 130 MB cap (29.4) |
-| Latency | CPU p50: batch 1 3.2 to 3.6 ms, batch 8 18.0 to 20.7 ms (p95 at most 24.2 ms). Neural Engine warm p50: batch 1 1.3 to 1.9 ms, batch 8 9.6 to 10.2 ms **[measured, floor devices, synthetic tokens, tokenizer excluded]**. Weaker devices are unmeasured |
-| Fallback inside the profile | Neural Engine to CPU, then batch 8 to 1, then pause (29.9). A 6-layer variant from derivation step 5 only if a weaker device misses its latency budget |
+| Latency | CPU p50: batch 1 3.2 to 3.6 ms, batch 8 18.0 to 20.7 ms (p95 at most 24.2 ms). Neural Engine warm p50: batch 1 1.3 to 1.9 ms, batch 8 9.6 to 10.2 ms **[measured, floor devices, synthetic tokens, tokenizer excluded]** |
+| Fallback inside the profile | Neural Engine to CPU, then batch 8 to 1, then pause (29.9) |
 
 Rejected for iOS: pico on iPhone and iPad (mapped weights fit, but llama.cpp's
 runtime buffers took the handler to the limit: every iPhone run was killed and
@@ -144,9 +146,9 @@ JavaScript inference (non-persistent background).
 | Prompting | Six built-in dimensions as `noul` or `score` questions; the rubric goes in a cached state prefix shared across items; custom criteria add one question each (about 105 tokens) |
 | Cascade | The `ios-encoder` artifact derived from this primary screens every item first on CPU (both resident, both in the ledger); pico evaluates only items the encoder flags or cannot decide, and custom criteria, in batches of up to 8 sequences. The screen threshold is set from the derivation's recall of primary positives (8.10 rule 3) |
 | Memory | 1 sequence: 177 MB after load, peak 234 to 248 MB. 8 sequences: 325 MB after load, peak 390 to 414 MB **[measured]**. Ledger total with the encoder screen 428 MB of the 730 MB cap (29.4) |
-| Latency | Prefill 256 tokens 345 to 358 ms, 512 tokens 626 to 648 ms; 8 x 128 tokens 1,217 ms, about 152 ms per item; first load of a session 4.9 s, later 0.30 s **[measured: MacBook Air M4 on AC power, chat template with synthetic text, not FORMAT2]**. Intel and 8 GB Macs unmeasured |
+| Latency | Prefill 256 tokens 345 to 358 ms, 512 tokens 626 to 648 ms; 8 x 128 tokens 1,217 ms, about 152 ms per item; first load of a session 4.9 s, later 0.30 s **[measured: MacBook Air M4 on AC power, chat template with synthetic text, not FORMAT2]** |
 | Process | The handler, model loaded lazily and kept while the process lives. **[measured]** Feasible in the handler on the floor Mac; an `SMAppService` login item over XPC is needed only if macOS enforces its 1,000 MiB limit below the profile's needs (needs user consent under App Review 2.4.5) |
-| Fallback | `ios-encoder` on Mac through Core ML on CPU: on Intel when pico misses the latency budget, under memory pressure, on load or decode failure |
+| Fallback | `ios-encoder` on Mac through Core ML on CPU: when pico misses the latency budget, under memory pressure, on load or decode failure |
 
 Rejected for Mac: `basal-2.0-mini` and basal 4.5B (Bielik terms forbid
 processing personal data; the 4.5B base was also initialized from Qwen2.5-3B
@@ -278,7 +280,9 @@ resident. Still open:
 6. Hidden-page, background and locked states; handler lifetime beyond 300 s.
 7. The increased-memory-limit entitlement on the extension (informational; no
    design depends on it).
-8. Weaker devices as informational rows (29.5).
+8. Device floor: App Store Connect's device list for an uploaded build with
+   `iphone-performance-gaming-tier` (does it keep iPad Air M3 and later?), and
+   `ProcessInfo.physicalMemory` on the floor iPhone and iPad (29.5).
 9. Quality on the evaluation plan (section 8.9) and one full derivation from
    stock pico (8.10): agreement per dimension, flips from trimming, pruning
    and quantization, and step 2 throughput.

@@ -135,21 +135,11 @@ steps:
         timeout_in_minutes: 60
         artifact_paths: "build/perf/floor-mac/**/*"
 
-  - label: ":clipboard: informational devices (uploaded only for devices that are connected)"
-    key: informational-devices
+  - label: ":bar_chart: nightly performance summary"
     depends_on:
       - floor-iphone
       - floor-ipad
       - floor-mac
-    allow_dependency_failure: true
-    command: tools/repo device-inventory --class informational --upload-steps --soft-fail
-    agents:
-      queue: device-lab
-    timeout_in_minutes: 10
-
-  - label: ":bar_chart: nightly performance summary"
-    depends_on:
-      - informational-devices
     allow_dependency_failure: true
     command: buildkite-agent artifact download "build/perf/**/*" . && make perf-summary TIER=nightly && buildkite-agent annotate --context perf-nightly < build/perf/summary.md
     timeout_in_minutes: 10

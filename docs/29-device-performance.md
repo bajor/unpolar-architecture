@@ -6,8 +6,8 @@ status: Proposed
 
 **[design choice, user requirement]** Performance is a correctness property
 ([ADR-0024](adr/0024-performance-as-correctness.md)). unpolar must not
-noticeably drain the battery or slow browsing (REQ-EFFICIENCY) and must run on
-every supported device (REQ-DEVICE-COVERAGE, [ADR-0023](adr/0023-device-coverage-and-model-caps.md)).
+noticeably drain the battery or slow browsing (REQ-EFFICIENCY) and runs only on
+devices at or above the tested floor (REQ-DEVICE-FLOOR, [ADR-0026](adr/0026-tested-device-floor.md)).
 A change that exceeds a budget is wrong in the same way as a change that fails
 a test. This section owns the budgets, caps, validation protocol and runtime
 governor; gate IDs are defined once in [section 20](20-enforcement.md). Which
@@ -83,7 +83,8 @@ kernel reports, rounded down to 10 MB.
 - iOS: 0.70 × 188.74 = 132.1, so 130 MB (value unchanged; the basis is now a
   measured limit instead of an observed ramp). The 30% margin stays because
   sampled peaks missed up to about 30 MB of transient growth, the first
-  Neural Engine load peaked at 101.6 MB, and weaker devices are unmeasured.
+  Neural Engine load peaked at 101.6 MB, and stronger devices of the same
+  category are assumed, not measured, to have the same limit (29.5).
 - macOS: 0.70 × 1,048.58 = 734.0, so 730 MB. The previous 1,200 MB cap was
   above the limit the kernel reports, so it is lowered. **[assumption]** macOS
   may enforce that limit under memory pressure; the 2 GiB ramp ran without
@@ -142,34 +143,77 @@ Measured ledger totals (example file, M-2026-11-11 values):
 | `ios-encoder`, CPU path | 22 MB | 98 MB (first Neural Engine load, only if enabled) | 120 MB | 130 MB |
 | `macos-decision`, pico with 8 sequences plus encoder screen | 428 MB | none measured | 428 MB | 730 MB |
 
-## 29.5 Device coverage
+## 29.5 Device floor
 
-- **No device is excluded** (REQ-DEVICE-COVERAGE). The app ships no
-  `UIRequiredDeviceCapabilities` performance keys; release verification fails if
-  one appears (section 22.5).
-- **Deployment target 26.0** on iOS, iPadOS and macOS, the oldest OS versions
+**[user requirement, 2026-11-11]** unpolar runs only on devices that match the
+floor devices or are stronger (REQ-DEVICE-FLOOR,
+[ADR-0026](adr/0026-tested-device-floor.md)). Untested weaker hardware is not
+shipped; a device class is added only after it has been tested.
+
+| Category | Floor device | Measured identity | Supported when |
+|---|---|---|---|
+| iPhone | iPhone Air | `iPhone18,4`, iOS 27.2 | A19 Pro or a later chip generation, and at least the iPhone Air's physical memory (12 GB **[verified, secondary]**, [MacRumors](https://macrumors.com/2025/09/09/iphone-17-a19-chip)) |
+| iPad | iPad Air M3 | `iPad15,3`, iPadOS 26.6.2 | M3 or a later M-series chip, and at least 8 GB (**[verified]** [Apple](https://support.apple.com/en-us/122242)) |
+| Mac | MacBook Air M4 | `Mac16,12`, 16 GiB | M4 or a later M-series chip of any variant, and at least 16 GiB |
+
+**[design choice]** "Stronger" means a chip generation at least the floor's in
+the same category and at least the floor's memory. Below the floor, for
+example: iPhone 17 (A19, 8 GB), iPhone 16 Pro, iPad Air M2, iPad mini (A17
+Pro), iPad Pro M1 and M2, MacBook Air M3, a MacBook Pro M3 Max (faster in some
+respects, but an untested generation) and every Intel Mac.
+
+**Decision, in one place.** `device_floor` in `perf/budgets.yaml`
+([example](specs/budgets.example.yaml)) holds the rules; DEV-01 tests them.
+
+1. The `DeviceFacts` adapter in `platform/apple` reads the model identifier
+   (`utsname.machine`; Mac `hw.model`), the Mac chip name
+   (`machdep.cpu.brand_string`) and `ProcessInfo.physicalMemory`.
+2. The pure `DeviceFloor` decision in `model-management` returns `supported`
+   or `belowFloor(reason)`:
+   - a listed identifier: its listed chip generation decides;
+   - a Mac: the generation in the chip name ("Apple M4 Pro" is 4);
+   - an unlisted iPhone or iPad identifier with a higher major number than
+     every listed one of its category: treated as a newer generation
+     **[assumption]**;
+   - anything else: `belowFloor`;
+   - and in every case physical memory at least `min_physical_memory_bytes`,
+     the value the floor device reports, recorded by `handler-limit-probe`
+     (Mac 17,179,869,184 **[measured]**; iPhone and iPad not yet recorded, and
+     a missing value blocks release).
+3. The containing app checks at launch; the extension handler checks before
+   any model load. Below the floor, no model loads, pages stay unfiltered
+   (fail open), the app lists the supported devices, and no purchase is
+   offered.
+
+**Store settings** reduce below-floor installs but cannot replace step 2:
+
+- macOS ships arm64-only, so Intel Macs cannot install it. **[verified,
+  secondary]** The Mac App Store accepts arm64-only apps that require macOS 13
+  or later since 2026-09-01
+  ([9to5Mac](https://9to5mac.com/2026/09/01/apple-tells-mac-app-store-developers-they-can-now-drop-intel-support/)).
+  M1 to M3 Macs can still install it.
+- iOS and iPadOS add `iphone-performance-gaming-tier` ("equivalent to the
+  iPhone 15 Pro", [Apple](https://developer.apple.com/documentation/bundleresources/information-property-list/uirequireddevicecapabilities))
+  only if App Store Connect's device compatibility for an uploaded build still
+  includes iPad Air M3 and later; how the key treats iPads is undocumented.
+  Otherwise no performance key. Decide before the first submission: an update
+  can relax capability keys but never add one.
+- Deployment target 26.0 on iOS, iPadOS and macOS, the oldest OS versions
   measured. Lowering it requires re-running the probe on that OS.
-  **[verified, secondary]** iOS 26 and 27 support iPhone 11 and later
-  ([AppleInsider](https://appleinsider.com/articles/26/06/08/ios-27-keeps-iphone-11-and-newer-compatibility));
-  macOS 26 is the last release for Intel Macs, so Intel Macs are supported.
-- **Gate devices.** The product owner's target devices on 2026-11-11 are the
-  iPhone Air, iPad Air M3 and MacBook Air M4 and stronger models. These three
-  are the required rows for PERF-01 and PERF-02 and the basis of every
-  measured number above. **[assumption]** Stronger devices of the same
-  families are at least as capable.
-- **Weaker devices** install and run under the runtime governor (29.9). They
-  are unmeasured and run as informational nightly rows when the device lab
-  has them; a failure there opens an issue but does not block a release.
 
-| Class | Example | Role |
+**Adding a device class** later: put the device in the lab, run
+`handler-limit-probe` and `device-perf` on it, then change `device_floor`, the
+store settings and the matrix below in one protected change.
+
+| Class | Device | Role |
 |---|---|---|
 | Floor iPhone | iPhone Air | Required; measured |
 | Floor iPad | iPad Air M3 | Required; measured (iPadOS 26, so no iOS 27 Neural Engine rules) |
 | Floor Mac | MacBook Air M4 16 GB | Required; measured |
-| iPhone on iOS 26 | Any floor-class iPhone kept on iOS 26 | Informational: pre-27 Neural Engine accounting |
-| Lowest-RAM iPhone | iPhone 11 or iPhone SE 2nd generation | Informational; unmeasured |
-| 8 GB Apple silicon Mac | MacBook Air M1 8 GB | Informational; memory pressure case |
-| Intel Mac | Any macOS 26 Intel Mac | Informational; CPU only |
+
+**[assumption]** Stronger devices have at least the floor's handler limit and
+speed. The mobile limit was the same 180 MiB on the 8 GB iPad and the 12 GB
+iPhone; no stronger device was measured.
 
 ## 29.6 Enforcement by layer
 
@@ -264,7 +308,7 @@ unexecuted required device row blocks the tier it belongs to.
 | Tier | Trigger | Devices | Checks |
 |---|---|---|---|
 | PR | `if_changed` on `perf/` and its dependency closure | Floor iPhone, floor Mac | PERF-01 |
-| Nightly | Schedule | Required rows plus available informational rows (29.5) | PERF-01, PERF-02, MODEL-05 |
+| Nightly | Schedule | Required rows (29.5) | PERF-01, PERF-02, MODEL-05 |
 | Release | Release pipeline | Required rows | PERF-01, PERF-02, MODEL-05, sustained run, human Power Profiler review |
 
 ## 29.9 Runtime governor

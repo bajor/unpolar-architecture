@@ -26,8 +26,7 @@ profiles, both running in the extension handler:
   ML on CPU by default; never GPU compute units.
 - `macos-decision` on Mac: basal-omni-pico Q8_0 GGUF on llama.cpp CPU with
   mapped weights and repacking off, with `ios-encoder` as the first-pass
-  screen and as the fallback (Intel Macs, memory pressure, load or latency
-  failure).
+  screen and as the fallback (memory pressure, load or latency failure).
 
 The containing app prepares models and is never on the live path. Caps are
 defined in section 29.3 (ADR-0023).

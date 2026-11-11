@@ -27,7 +27,7 @@ type: Reference
 | Model cap | Maximum model artifact bytes and peak handler footprint per profile. Section 29.3. |
 | Memory ledger | `perf/memory-ledger.yaml`: every allocation charged to the handler, steady or transient, with its maximum bytes; mapped weight files are recorded but not summed. Section 29.4. |
 | Runtime envelope | The measured runtime settings per profile in `perf/budgets.yaml` (compute units, shapes, llama.cpp options); PERF-08 rejects anything outside it. Section 30.2. |
-| Floor devices | iPhone Air, iPad Air M3 and MacBook Air M4: the required performance devices and the source of every measured number. Section 29.5. |
+| Floor devices | iPhone Air, iPad Air M3 and MacBook Air M4: the weakest devices unpolar runs on, the required performance devices and the source of every measured number. Stronger devices of the same category are supported; weaker ones are not. Section 29.5. |
 | Work-count test | Deterministic test of messages, items, tokens and re-classifications per fixture (PERF-06). Section 29.6. |
 | Primary model | The Mac profile model (`macos-decision`): the only model trained or fine-tuned for a starting model or personal adaptation. Section 8.10. |
 | Derived model | The iPhone and iPad model (`ios-encoder`), produced from a primary model by distillation, pruning and quantization; never trained on labels. Section 8.10. |

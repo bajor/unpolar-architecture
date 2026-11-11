@@ -57,8 +57,9 @@ follow-up runs, energy, real tokenized text and quality. In addition:
 1. Energy and thermal cost of a scroll session, A/B (section 29.7).
 2. Bundle size of the one encoder artifact with both batch shapes, and of
    pico if bundled.
-3. Which informational devices need degraded settings (section 29.9); no
-   device is excluded.
+3. `ProcessInfo.physicalMemory` on the floor iPhone and iPad for
+   `device_floor`, and App Store Connect's device list for a build with
+   `iphone-performance-gaming-tier` (section 29.5).
 
 Output: `perf/budgets.yaml` (caps, envelope, budgets) and
 `perf/memory-ledger.yaml` from measurements under the section 29.8 protocol,
@@ -69,7 +70,7 @@ lowered (ADR-0023).
 
 | Release | Modules | Requirements delivered |
 |---|---|---|
-| R1 | `model-management` (bundled profile models), `content-filtering` (small fixed site list), `filter-settings`, `feedback-collection` (local capture and undo), `local-training` (`derive` only, run by the project to produce the bundled iOS model from stock pico) | REQ-AGENCY, REQ-REVEAL-PRECEDENCE, REQ-MINUS-UNDO (local capture), REQ-LOCAL-INFERENCE, REQ-EFFICIENCY, REQ-DEVICE-COVERAGE, REQ-ONE-TRAINING |
+| R1 | `model-management` (bundled profile models), `content-filtering` (small fixed site list), `filter-settings`, `feedback-collection` (local capture and undo), `local-training` (`derive` only, run by the project to produce the bundled iOS model from stock pico) | REQ-AGENCY, REQ-REVEAL-PRECEDENCE, REQ-MINUS-UNDO (local capture), REQ-LOCAL-INFERENCE, REQ-EFFICIENCY, REQ-DEVICE-FLOOR, REQ-ONE-TRAINING |
 | R2 | `device-sync` (CloudKit, export), `model-management` (dataset-tuned model, validated import, rollback) | REQ-MODEL-CHOICE, REQ-MODEL-ATOMIC, REQ-TRANSFER-CONSENT |
 | R3 | `local-training` (self-hosted personal training) | REQ-PERSONAL-OPTIN, REQ-SYSTEM-LABELING, REQ-V1-NO-PREMIUM |
 

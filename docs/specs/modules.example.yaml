@@ -27,7 +27,7 @@ modules:
     kind: feature
     languages: [swift]
     depends_on: [shared-contracts]
-    requirements: [REQ-MODEL-CHOICE, REQ-MODEL-ATOMIC, REQ-LOCAL-INFERENCE, REQ-ONE-TRAINING, REQ-COMMERCIAL-USE]
+    requirements: [REQ-MODEL-CHOICE, REQ-MODEL-ATOMIC, REQ-LOCAL-INFERENCE, REQ-ONE-TRAINING, REQ-COMMERCIAL-USE, REQ-DEVICE-FLOOR]
     release: R1
     device_perf: true
   - id: filter-settings
@@ -75,7 +75,7 @@ modules:
     kind: platform
     languages: [swift]
     depends_on: [content-filtering, feedback-collection, filter-settings, model-management]
-    requirements: [REQ-DEVICE-COVERAGE]
+    requirements: [REQ-DEVICE-FLOOR]
     release: R1
     device_perf: true
   - id: platform-web-extension

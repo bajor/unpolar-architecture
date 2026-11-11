@@ -78,7 +78,7 @@ Buildkite pipeline schema; runtime behavior is not executed).
 |---|---|---|
 | `linux` | Buildkite hosted Linux | Repo checks, TypeScript, Python, contracts (TS side), mutation for TS and Python |
 | `macos` | Buildkite hosted macOS or a self-hosted Mac | `swift test`, `xcodebuild` simulator tests, smoke journeys, Swift mutation |
-| `device-lab` | One self-hosted Apple silicon Mac with the floor iPhone, iPad and Mac (agent tag `device=floor-iphone`, `floor-ipad`, `floor-mac`); informational devices get their own tags | PERF-01, PERF-02, MODEL-05 on device, sustained runs, handler probes ([section 29](29-device-performance.md)). The agent user may run `sudo log collect --device-udid` and nothing else as root, to collect kernel termination records |
+| `device-lab` | One self-hosted Apple silicon Mac with the floor iPhone, iPad and Mac (agent tag `device=floor-iphone`, `floor-ipad`, `floor-mac`); no other device rows (section 29.5) | PERF-01, PERF-02, MODEL-05 on device, sustained runs, handler probes ([section 29](29-device-performance.md)). The agent user may run `sudo log collect --device-udid` and nothing else as root, to collect kernel termination records |
 | `release` | Separate self-hosted Mac with signing access | Archive, sign, validate; never runs PR code |
 
 Device steps use `concurrency: 1` with a `concurrency_group` per physical device
@@ -114,9 +114,7 @@ From the shared repository's documented consumer settings, plus:
 - Skip and cancel intermediate builds on branches other than `main`.
 - `timeout_in_minutes` on every step; automatic retry only for a lost agent
   (`exit_status: -1`). Test failures are never retried automatically.
-- No `soft_fail` on any step listed in section 20.3. The only exception is
-  informational device rows (section 29.5), which `tools/repo device-inventory`
-  uploads with `soft_fail` only for devices that are connected.
+- No `soft_fail` on any step listed in section 20.3.
 - Upload JUnit results to Buildkite Test Engine for flaky-test detection. A
   flaky test is fixed or removed through a protected change, never auto-muted.
 - `artifact_paths` keep `.xcresult` bundles, perf JSON and traces for failed
