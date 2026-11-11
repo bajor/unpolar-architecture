@@ -27,7 +27,7 @@ modules:
     kind: feature
     languages: [swift]
     depends_on: [shared-contracts]
-    requirements: [REQ-MODEL-CHOICE, REQ-MODEL-ATOMIC, REQ-LOCAL-INFERENCE, REQ-ONE-TRAINING]
+    requirements: [REQ-MODEL-CHOICE, REQ-MODEL-ATOMIC, REQ-LOCAL-INFERENCE, REQ-ONE-TRAINING, REQ-COMMERCIAL-USE]
     release: R1
     device_perf: true
   - id: filter-settings
@@ -67,7 +67,7 @@ modules:
     kind: feature
     languages: [python]
     depends_on: [shared-contracts]
-    requirements: [REQ-PERSONAL-OPTIN, REQ-SYSTEM-LABELING, REQ-V1-NO-PREMIUM, REQ-ONE-TRAINING]
+    requirements: [REQ-PERSONAL-OPTIN, REQ-SYSTEM-LABELING, REQ-V1-NO-PREMIUM, REQ-ONE-TRAINING, REQ-COMMERCIAL-USE]
     release: R1
     device_perf: false
   - id: platform-apple

@@ -28,7 +28,7 @@ Decision records: [ADR-0022](adr/0022-inference-placement.md),
 | "Safari extensions run in the background" (Apple engineer, about Foundation Models rate limits) | **[verified]** [Apple Developer Forums](https://developer.apple.com/forums/thread/789788) | Background restrictions likely apply to the handler; measure |
 | On iOS the containing app is usually not running while its extension runs, and the extension cannot call it | **[verified]** [App Extension Programming Guide](https://developer.apple.com/library/archive/documentation/General/Conceptual/ExtensibilityPG/ExtensionOverview.html) | No app-hosted inference on iOS |
 | Clean file-backed pages are not in `phys_footprint`; IOKit (GPU, Neural Engine) mappings are | **[verified]** [xnu task.c](https://github.com/apple-oss-distributions/xnu/blob/main/osfmk/kern/task.c) | Memory-mapped weights on CPU are cheaper than weights copied to accelerators |
-| Smallest basal file: `basal-omni-pico` Q8_0 GGUF, 811,843,104 bytes, Apache-2.0, base Qwen3.5-0.8B, Polish and English. `basal-2.0-mini` Q5_K_M is 1,168.1 MB | **[verified]** [pico GGUF files](https://huggingface.co/Remek/basal-omni-pico-GGUF/tree/main), [pico card](https://huggingface.co/Remek/basal-omni-pico) | No basal model fits iOS; pico fits the Mac artifact cap |
+| Smallest basal file: `basal-omni-pico` Q8_0 GGUF, 811,843,104 bytes, Apache-2.0, base Qwen3.5-0.8B (Apache-2.0), Polish and English. basal-2.0 models descend from Bielik v3, whose terms forbid processing personal data ([register](14-licensing-strategy.md#commercial-use-register)); the next basal-omni size, 1.0-mini, is 6,172 MB at Q6_K | **[verified]** [pico GGUF files](https://huggingface.co/Remek/basal-omni-pico-GGUF/tree/main), [pico card](https://huggingface.co/Remek/basal-omni-pico) | No basal model fits iOS; pico is the only commercially usable basal model that fits the Mac artifact cap |
 | Basal decision API takes free-text criteria per call, one forward pass per prompt, typed answers (`choice`, `noul`, `score`, `multi`) | **[verified]** [basal README at 6c1bba6](https://github.com/rkinas/basal/blob/6c1bba625bd7df46ef193cb779bc5ba959a8bb10/README.md) | Zero-shot user criteria are possible on Mac |
 | No Polish-capable generative model fits the iOS cap; SmolLM2-135M is English only | **[verified]** model cards in the research record | iOS uses an encoder, not an LLM |
 | Fine-tuned small encoders beat zero-shot LLMs on these classification tasks | **[verified]** [Zhu 2024](https://arxiv.org/abs/2406.08660), [Ziems 2023](https://arxiv.org/abs/2305.03514) | A small encoder is a viable target for the derived model; whether it keeps the primary's quality is measured (8.9, 8.10) |
@@ -104,7 +104,7 @@ extensions), JavaScript inference (non-persistent background).
 |---|---|
 | Model | `Remek/basal-omni-pico-GGUF`, file `basal-omni-pico-Q8_0.gguf`, 811,843,104 bytes, pinned by revision and SHA-256 **[verified]** |
 | Role | The primary model: the only model trained or fine-tuned, and the source of every `ios-encoder` artifact (8.10) |
-| Why pico, not `basal-2.0-mini` | Only basal file under the 900 MB artifact cap; Werdykt 65.96% versus 61.84%; the only variant basal's fine-tuning guide tested on a Mac ([FINETUNE.md](https://github.com/rkinas/basal/blob/6c1bba625bd7df46ef193cb779bc5ba959a8bb10/docs/FINETUNE.md)). Trade-off: worse calibration (ECE 0.138 versus 0.035), so refit calibration on unpolar data |
+| Why pico | Only commercially usable basal file under the 900 MB artifact cap (basal-2.0 models are excluded by Bielik's terms; basal-omni-1.0-mini is 6,172 MB); Werdykt 65.96% versus 61.84% for basal-2.0-mini; the only variant basal's fine-tuning guide tested on a Mac ([FINETUNE.md](https://github.com/rkinas/basal/blob/6c1bba625bd7df46ef193cb779bc5ba959a8bb10/docs/FINETUNE.md)). Trade-off: worse calibration (ECE 0.138 versus 0.035), so refit calibration on unpolar data |
 | Runtime | llama.cpp XCFramework at a pinned build: Metal on Apple silicon, CPU on Intel. A Swift implementation of basal's prompt contract (FORMAT2), checked against its published test vectors, including the escaping that stops page text forging chat turns |
 | Settings | `n_ctx` 2,048 (never the model maximum), outputs reserved for at most 8 sequences, short Metal residency keep-alive (about 30 s) |
 | Prompting | Six built-in dimensions as `noul` or `score` questions; the rubric goes in a cached state prefix shared across items; custom criteria add one question each (about 105 tokens) |
@@ -114,9 +114,9 @@ extensions), JavaScript inference (non-persistent background).
 | Process | The handler, model loaded lazily and kept while the process lives. An `SMAppService` login item reached over XPC is the fallback only if handler measurements fail; it needs user consent under App Review 2.4.5 |
 | Fallback | `ios-encoder` on Mac through Core ML: on Intel when pico misses the latency budget, on 8 GB Macs under memory pressure, on load failure |
 
-Rejected for Mac: `basal-2.0-mini` Q5_K_M (1,168.1 MB, over the artifact cap),
-basal 4.5B (5 GB; its Bielik base was initialized from Qwen2.5-3B, whose
-license is non-commercial: legal question), MLX (Apple silicon only, wires
+Rejected for Mac: `basal-2.0-mini` and basal 4.5B (Bielik terms forbid
+processing personal data; the 4.5B base was also initialized from Qwen2.5-3B
+under the Qwen Research License), basal-omni-1.0-mini (6,172 MB), MLX (Apple silicon only, wires
 weights that cannot be swapped on 8 GB Macs), general LLMs not trained on the
 decision format (accuracy and calibration unknown), Llama 3.2 (Polish not
 supported; naming and notice obligations).
@@ -184,9 +184,12 @@ heads are user data: they follow the consent rules of section 9.
   Apache-2.0 (add Qwen attribution for pico; basal's NOTICE does not list it).
   The derived model card carries the student's license and the primary's
   attribution, because the derived weights learned from pico's outputs; whether
-  they are a derivative work of pico is a legal question (section 14). Dataset
-  licenses limit training and the distillation corpus: see the research
-  record; SemEval data is research-only and MIPD is CC BY-NC-ND.
+  they are a derivative work of pico is a legal question (section 14). Every
+  model, dataset and corpus must be in the
+  [commercial-use register](14-licensing-strategy.md#commercial-use-register)
+  (LIC-01).
+- Premium: fine-tunes the user's primary and runs a full derivation per user,
+  so the user receives their own derived iOS model (section 2.1, 8.10 rule 4).
 
 ## 30.9 Measurements and decisions still needed
 

@@ -14,7 +14,10 @@ here ships in the signed app; no Apple or browser module may import it.
 - Deduplicate before splitting into training, calibration and final evaluation.
   Never select a model on its final holdout.
 - Every artifact carries base, adapter, tokenizer, runtime, quantization, fitted
-  calibration, criteria revision and dataset lineage. Unknown license blocks.
+  calibration, criteria revision and dataset lineage.
+- Read only inputs that are `approved` in `licenses.yaml`, or `conditional` with
+  a legal approval ID (LIC-01). Never add an excluded or unlisted model,
+  dataset or corpus; `licenses.yaml` is protected.
 - Only the Mac (primary) model is trained on labels. Never add a training path,
   label input or example-fitted prototype for the iOS model; the iOS model comes
   only from `derive` (MODEL-04).

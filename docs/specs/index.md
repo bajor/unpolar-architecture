@@ -10,3 +10,4 @@ deployed. `null` values are filled by the bootstrap PRs in
 - [Skills lock](skills.lock.example.json): section 21.
 - [Performance budgets and caps](budgets.example.yaml): section 29.3.
 - [Memory ledger](memory-ledger.example.yaml): section 29.4; the entries sum to at most each profile's cap.
+- [License register entries](licenses.example.yaml): section 14; read by LIC-01.

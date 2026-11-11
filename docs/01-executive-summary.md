@@ -44,6 +44,7 @@ without a human unblocking the build.
 | Inference profiles | iOS: compact multilingual encoder (cap 32 MB artifact, 130 MB peak). Mac: basal-omni-pico decision model (cap 900 MB, 1,200 MB peak) with the encoder as screen and fallback. Both in the Safari extension handler |
 | Training | Only the Mac model is trained or fine-tuned; the iOS model is distilled, pruned and quantized from it, never trained on labels | [8.10](08-ml-architecture.md#810-one-training-derived-ios-model), [ADR-0025](adr/0025-one-training-derived-ios-model.md) | [30](30-inference-placement.md), [ADR-0022](adr/0022-inference-placement.md) |
 | Model quality | Independent evaluation is a separate release gate | [8](08-ml-architecture.md) |
+| Licensing | Only inputs approved for commercial use: pico, basal-omni labeler, e5-small, MIT/BSD/Apache tools, CC0 and CC BY data; basal-2.0 (Bielik terms) and non-commercial datasets excluded | [14](14-licensing-strategy.md#commercial-use-register), LIC-01 |
 
 ## Releases
 

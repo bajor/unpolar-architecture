@@ -33,9 +33,12 @@ backbone.
   agree with it.
 - Derivation costs primary inference over the corpus: about 14 to 42 hours for
   100,000 items on a MacBook Air M4 **[estimate]**. The project runs full
-  derivations; users run head-only derivations of a few hours.
+  derivations; self-hosted users run head-only derivations of a few hours.
 - A criterion whose derived head fails its agreement gate is Mac-only, and iOS
   says so.
+- Premium runs a full derivation per user from that user's fine-tuned primary,
+  so Premium users get their own derived iOS model; its GPU time is the main
+  Premium cost per user **[assumption]**.
 - "Stock" on iOS means the derived model of stock pico; this resolves the open
   question in section 2.
 - Rejected: separate iOS training (two pipelines that drift apart); iOS

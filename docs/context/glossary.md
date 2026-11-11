@@ -30,8 +30,9 @@ type: Reference
 | Primary model | The Mac profile model (`macos-decision`): the only model trained or fine-tuned for a starting model or personal adaptation. Section 8.10. |
 | Derived model | The iPhone and iPad model (`ios-encoder`), produced from a primary model by distillation, pruning and quantization; never trained on labels. Section 8.10. |
 | Distillation | Training a small student model to reproduce a larger model's output scores on unlabeled text. Section 8.10. |
-| Head-only derivation | Distilling only new output heads onto the frozen released student backbone, for personal adaptations and custom criteria. Section 8.10. |
-| Labeler | basal-2.0-max on user-controlled hardware; labels collected examples against confirmed criteria for personal training. Never shipped. Section 8.8. |
+| Head-only derivation | Distilling only new output heads onto the frozen released student backbone, for personal adaptations and custom criteria. Premium runs a full derivation instead. Section 8.10. |
+| License register | The commercial-use list of approved, conditional and excluded models, tools, datasets and corpora; LIC-01 checks every run against it. Section 14. |
+| Labeler | basal-omni-1.1-max on user-controlled or Premium hardware; labels collected examples against confirmed criteria for personal training. Never shipped. Section 8.8. |
 | Extension handler | The Safari native app extension process that receives `sendNativeMessage` calls and runs inference. Section 30.3. |
 | App Group container | Storage shared by the containing app and its extensions. Section 30.3. |
 | Device coverage | Every device the deployment target supports; none excluded. Section 29.5. |

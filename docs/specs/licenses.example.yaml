@@ -1,0 +1,26 @@
+# Shape of features/local-training/licenses.yaml. The full register is
+# docs/14-licensing-strategy.md; LIC-01 reads this file.
+inputs:
+  - id: basal-omni-pico-q8_0
+    kind: model
+    source: https://huggingface.co/Remek/basal-omni-pico-GGUF
+    revision: c125629c09ca8fcaa62113e0f12ba5abc5e14896
+    license: Apache-2.0
+    lineage: [Qwen/Qwen3.5-0.8B-Base]
+    status: approved
+    notices: [Apache-2.0 NOTICE, Qwen attribution]
+  - id: fineweb-2-pol
+    kind: corpus
+    source: https://huggingface.co/datasets/HuggingFaceFW/fineweb-2
+    revision: af9c13333eb981300149d5ca60a8e9d659b276b9
+    license: ODC-By-1.0
+    status: conditional
+    legal_approval: null
+    notices: [ODC-By attribution]
+  - id: basal-2.0-mini
+    kind: model
+    source: https://huggingface.co/Remek/basal-2.0-mini
+    license: Apache-2.0
+    lineage: [speakleash/Bielik-1.5B-v3.0-Instruct]
+    status: excluded
+    reason: Bielik terms of use forbid processing personal data

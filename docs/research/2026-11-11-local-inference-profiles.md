@@ -95,10 +95,11 @@ audited independently against its code and raw evidence.
   not rhetoric: rage bait, spam, promotion.
 - Fine-tuned small encoders beat zero-shot LLMs on these classification tasks;
   teacher labels must be validated against human labels per task.
-- Licenses: SemEval-2020/2023 data is research-only; MIPD is CC BY-NC-ND;
-  permissive candidates include POLAR (CC BY 4.0), Polish Cyberbullying
-  Dataset (CC BY 4.0), Civil Comments (CC0), Measuring Hate Speech and Social
-  Bias Frames (CC BY 4.0); BAN-PL is CC BY 4.0 with a research-only README.
+- Licenses: corrected on 2026-11-11 in the
+  [commercial-use register](../14-licensing-strategy.md#commercial-use-register).
+  POLAR's LICENSE file is CC BY-NC-SA 4.0 (its README says CC BY); the Polish
+  Cyberbullying authors cannot release tweet text; basal-2.0 models fall under
+  Bielik's terms, which forbid processing personal data.
 - False positives: quotations and counter-speech are the main documented
   failure; Multilingual HateCheck has 3,815 Polish cases (CC BY 4.0) but no
   political or satire cases.

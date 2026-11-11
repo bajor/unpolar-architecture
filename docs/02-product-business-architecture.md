@@ -88,6 +88,7 @@ behavior. Release order is in [section 25.4](25-roadmap.md#254-releases-after-bo
 | REQ-V1-NO-PREMIUM | V1 inference and self-hosted training do not require premium/cloud accounts or services. |
 | REQ-MODEL-ATOMIC | Switching or rolling back a model activates a compatible model, tokenizer, calibration and runtime tuple atomically; a failed activation keeps the previous tuple. |
 | REQ-ONE-TRAINING | Each starting model and personal adaptation is trained once, on the Mac model. Every iPhone and iPad model is derived from that trained model, records its parent and is never trained on labels itself. |
+| REQ-COMMERCIAL-USE | Every model, dataset and corpus that the app ships, or that a training or derivation run reads, permits commercial use and is approved in the license register ([section 14](14-licensing-strategy.md#commercial-use-register)); a conditional input needs a recorded legal approval. |
 | REQ-EFFICIENCY | unpolar does not noticeably drain the battery or slow browsing: inference latency, memory, energy and Safari responsiveness stay within measured per-device budgets ([section 29](29-device-performance.md)). |
 | REQ-DEVICE-COVERAGE | The app installs on every iPhone, iPad and Mac its deployment target supports; no device is excluded. Models are sized to fit the weakest supported device of each platform, and a device that cannot keep up degrades and fails open instead of being blocked. |
 
@@ -119,6 +120,13 @@ selected training data to our cloud, we train or fine-tune a personalized model 
 our infrastructure, and they download and install it, continuing to run inference
 **locally**. They can revert to earlier models, stop sharing, and request
 deletion of uploaded data.
+
+**[design choice]** Premium fine-tunes the user's Mac model on their consented
+data, then runs a full derivation from that fine-tuned model, so the user also
+receives their own personalized iPhone and iPad model, not only added heads
+([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model)). The
+two artifacts are delivered as one pair. Every input to the Premium pipeline is
+approved for commercial use in the license register (REQ-COMMERCIAL-USE).
 
 Premium changes **where training occurs, not where inference occurs**. The premium
 code is also open source: users remain free to self-host instead of paying. The

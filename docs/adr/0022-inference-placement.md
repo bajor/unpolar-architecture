@@ -36,7 +36,7 @@ model is derived from it ([ADR-0025](0025-one-training-derived-ios-model.md)).
 Both are evaluated, and there is one Swift port of basal's prompt contract to
 maintain. Custom zero-shot categories exist only on Mac; iOS gets them as heads
 distilled from the Mac model. Rejected: app-hosted inference on
-iOS, Foundation Models, JavaScript inference, basal-2.0-mini (over the Mac
+iOS, Foundation Models, JavaScript inference, basal-2.0-mini (Bielik terms forbid processing personal data; over the Mac
 artifact cap) and MLX on Mac.
 
 ## Verification

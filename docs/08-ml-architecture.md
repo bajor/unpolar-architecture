@@ -15,8 +15,12 @@ The prior draft selected basal-2.0-mini for on-device inference. It does not
 fit iOS. **[design choice]** Macs run `basal-omni-pico` (`macos-decision`): the
 primary model, and the only model that is trained or fine-tuned. iPhone and
 iPad run a compact encoder derived from it (`ios-encoder`, section 8.10), which
-is also the Mac's screen and fallback. basal-2.0-max runs only on
-user-controlled hardware as labeler and evaluator. A starting model on iOS is
+is also the Mac's screen and fallback. basal-omni-1.1-max runs only on
+user-controlled or Premium hardware as labeler and evaluator. Every model and
+dataset comes from the commercial-use register
+([section 14](14-licensing-strategy.md#commercial-use-register)); basal-2.0
+models are excluded there because Bielik's terms forbid processing personal
+data. A starting model on iOS is
 the derived model of the same starting model on Mac. Profiles, evidence and
 rejected options: [section 30](30-inference-placement.md).
 
@@ -169,7 +173,8 @@ annotation task. These gates apply to self-hosted and future Premium providers.
 quality and device cost together. Research basis and dataset licenses:
 [research record](research/2026-11-11-local-inference-profiles.md).
 
-1. **Data.** Polish and English comments, posts, headlines and sponsored posts,
+1. **Data.** Polish and English comments, posts, headlines and sponsored posts
+   from approved or conditional sources in the license register (section 14),
    stratified by genre (report, opinion, satire, quotation) and political side.
    Per dimension and language: at least 250 adjudicated positives, 250 hard
    negatives and 2,000 random items for prevalence **[estimate]**: 245 predicted
@@ -261,9 +266,10 @@ Rules:
    the training-time float weights, so the derived model reproduces what Mac
    users see. A scored corpus whose primary digest differs from the declared
    parent is rejected.
-2. **Corpus.** Unlabeled Polish and English text whose terms permit training
-   ([section 14](14-licensing-strategy.md)), stratified by genre and political
-   side as in 8.9. Personal derivation adds the user's eligible collected
+2. **Corpus.** Unlabeled Polish and English text from the license register
+   ([section 14](14-licensing-strategy.md#commercial-use-register)), for example
+   Civil Comments and the FineWeb-2 Polish subset, stratified by genre and
+   political side as in 8.9. Personal derivation adds the user's eligible collected
    examples, which stay on user hardware. The size is set by measuring
    agreement against corpus size; start at 100,000 items **[assumption]**.
 3. **Gates on the derived artifact.** Per output: decision agreement with the
@@ -272,10 +278,16 @@ Rules:
    evaluation as the primary (8.9). The primary is never the only oracle (8.4).
    Thresholds come from the benchmark steward; until they are approved, release
    is blocked. MODEL-04 checks lineage ([section 20](20-enforcement.md)).
-4. **Head-only derivation.** Personal adaptations and custom criteria keep the
-   released student backbone frozen and distill only new output heads (a few
-   KB each), bound to the backbone digest. A head that fails its agreement gate
-   stays Mac-only, and the iOS status says why.
+4. **Personal derivation.** Two depths, same pipeline and gates:
+   - *Head-only* (self-hosted default, custom criteria): keep the released
+     student backbone frozen and distill only new output heads (a few KB
+     each), bound to the backbone digest.
+   - *Full* (Premium, or self-hosted with enough compute): run steps 2 to 7 from
+     the user's fine-tuned primary, so the user gets their own derived backbone
+     and heads, about 29 MB **[estimate]**, under the same iOS caps.
+
+   A derivation that fails its agreement gate publishes nothing for iOS; the
+   adaptation stays Mac-only, and the iOS status says why.
 5. **One release pair.** The derived manifest records `derived_from` (the
    primary digest), the recipe digest and the agreement report digest. On Mac
    the pair activates and rolls back together, because the derived model is the
@@ -287,7 +299,9 @@ Rules:
    trainer with batched inference is expected to be faster **[assumption]**.
    Head-only derivation of one criterion over 20,000 items takes about 3 to 8
    hours on the same Mac **[estimate]**. The project runs a full derivation
-   once per starting-model release; users run head-only derivations.
+   once per starting-model release; self-hosted users run head-only
+   derivations; Premium runs a full derivation per user and retraining, which
+   makes step 2 GPU time the main Premium cost per user **[assumption]**.
 
 **Why the student is not pruned pico.** The pico Q8_0 file holds about 760
 million parameters **[computed: 811,843,104 bytes at 1.0625 bytes per Q8_0

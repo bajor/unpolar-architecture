@@ -30,13 +30,60 @@ upstream legal protections. [Basal's reviewed NOTICE](https://github.com/rkinas/
 must be evaluated per selected model family and actual artifact, not generalized
 from the Python repository to every weight file.
 
-## Dataset candidates are not approved inputs
+## Commercial-use register
 
-The old draft named Measuring Hate Speech, Social Bias Frames, GoEmotions,
-Hyperpartisan News, Propaganda_Eval, clickbait/spam sets, ToxiGen, SemEval PTC and
-Czech propaganda corpora. Those are research leads, not a licensed seed blend.
-This refactor does not retain an unlinked dataset-card field as verified legal
-approval or infer that emotion/clickbait labels are manipulation labels.
+**[verified 2026-11-11 UTC]** Every model, tool, dataset and corpus the
+architecture names, checked against its license file, model card or dataset
+card. Commercial use is the bar because Premium (section 2.1) is a paid
+service and the app may be sold. This register is the only list; other
+sections link here. LIC-01 enforces it (section 20), and REQ-COMMERCIAL-USE
+states the requirement (section 2). This is an engineering check of published
+terms, not legal advice.
+
+Status: **approved** means the license permits commercial use; keep the listed
+notices. **Conditional** means the license permits it, but the texts come from
+web pages or third-party platforms whose terms may restrict reuse; a recorded
+legal approval is required before any commercial training run. **Excluded**
+means do not use.
+
+### Models and tools
+
+| Item | Role | License and lineage | Status |
+|---|---|---|---|
+| [`Remek/basal-omni-pico`](https://huggingface.co/Remek/basal-omni-pico), `-GGUF` | Primary model (Mac) and distillation teacher | Apache-2.0. Full fine-tune of [`Qwen/Qwen3.5-0.8B-Base`](https://huggingface.co/Qwen/Qwen3.5-0.8B-Base) (Apache-2.0); distillation targets from basal-omni-1.0-ultra (Gemma 4 31B, Apache-2.0) | Approved; keep Apache-2.0 notice and Qwen attribution. Its data manifest lists sources but not their licenses: legal review of the training mix before commercial release |
+| [`Remek/basal-omni-1.1-max`](https://huggingface.co/Remek/basal-omni-1.1-max) (12B; [`basal-omni-1.0-max-GGUF`](https://huggingface.co/Remek/basal-omni-1.0-max-GGUF) for llama.cpp, 9,786 MB at Q6_K) | Labeler and evaluator; never shipped | Apache-2.0; base `google/gemma-4-12B-it`, Apache-2.0 ([Gemma 4 license](https://ai.google.dev/gemma/docs/gemma_4_license)) | Approved. Google also publishes a separate prohibited-use page; legal review confirms whether it binds |
+| [`intfloat/multilingual-e5-small`](https://huggingface.co/intfloat/multilingual-e5-small) | Student initialization (iOS) | MIT; initialized from Multilingual-MiniLM-L12-H384 | Approved; keep MIT notice |
+| [`sdadas/mmlw-e5-small`](https://huggingface.co/sdadas/mmlw-e5-small) | Alternative student initialization | Apache-2.0; from multilingual-e5-small, distilled with `BAAI/bge-base-en` as teacher | Approved; keep notices |
+| [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/LICENSE) | Mac runtime and corpus scoring | MIT | Approved |
+| [coremltools](https://github.com/apple/coremltools/blob/main/LICENSE.txt) | iOS export and quantization | BSD-3-Clause | Approved |
+| [basal engine](https://github.com/rkinas/basal/blob/main/LICENSE) | Prompt contract reference and fine-tuning tools | Apache-2.0 | Approved; keep NOTICE |
+| PyTorch, Hugging Face transformers | Training and derivation (not shipped) | BSD-style; Apache-2.0 | Approved |
+| `Remek/basal-2.0-mini` and `basal-2.0-max` | Former Mac candidate and labeler | Apache-2.0 cards, but fine-tuned from Bielik v3 (`Bielik-1.5B-v3.0-Instruct`, `Bielik-PL-11B-v3.0-Instruct`). Bielik's [Terms of Use](https://bielik.ai/terms/) cover fine-tuned versions, forbid "processing any personal data" and limit use to people aged 18 or over | Excluded: unpolar processes web comments that contain personal data |
+| `Remek/basal-2.0-4.5B` | None | Bielik terms as above, and `Bielik-4.5B-v3` was initialized from `Qwen/Qwen2.5-3B` (Qwen Research License) | Excluded |
+
+### Datasets and corpora
+
+| Item | Use | License and source of the texts | Status |
+|---|---|---|---|
+| [Civil Comments](https://huggingface.co/datasets/google/civil_comments) | English training; distillation corpus | CC0-1.0; released by the platform's operator | Approved |
+| [Multilingual HateCheck](https://github.com/rewire-online/multilingual-hatecheck), Polish and English | Functional evaluation only (8.9) | CC BY 4.0; test cases written by the authors | Approved; attribution |
+| [FineWeb-2](https://huggingface.co/datasets/HuggingFaceFW/fineweb-2), Polish subset | Unlabeled distillation corpus; source text for our own annotation | ODC-By 1.0 and Common Crawl Terms of Use; ODC-By covers the compilation, not the copyright in each page | Conditional; attribution |
+| [Measuring Hate Speech](https://huggingface.co/datasets/ucberkeley-dlab/measuring-hate-speech) | English training | CC BY 4.0; social-media comments (platforms not listed on the card) | Conditional; attribution |
+| [Social Bias Frames](https://huggingface.co/datasets/allenai/social_bias_frames) | English training | CC BY 4.0; posts from Reddit, Twitter and other forums | Conditional; attribution |
+| Polish Cyberbullying Dataset (PolEval 2019) | None | CC BY 4.0 on Hugging Face, BSD-3-Clause on GitHub, but the [authors](https://github.com/ptaszynski/cyberbullying-Polish) say Twitter's policies stop them releasing tweet text | Excluded |
+| POLAR (SemEval 2026) | None | README says CC BY 4.0, but the [LICENSE file](https://github.com/Polar-SemEval/data-public/blob/main/LICENSE.txt) is CC BY-NC-SA 4.0; Polish texts come from BAN-PL | Excluded |
+| BAN-PL | None | CC BY 4.0, but the [README](https://github.com/NASK-NLP/BAN-PL) says "strictly for research and study purposes" | Excluded |
+| MIPD | None | [CC BY-NC-ND 4.0](https://github.com/ArkadiusDS/MIPD) | Excluded |
+| SemEval 2020 Task 11, SemEval 2023 Task 3 | None | Research use only | Excluded |
+| ToxiGen | None | MIT repository license, but the [README](https://github.com/microsoft/TOXIGEN) says the data is "intended to be used for research purposes only" | Excluded |
+| GoEmotions, Hyperpartisan News, Propaganda_Eval, clickbait and spam sets, Czech propaganda corpora | None | Old-draft leads; emotion labels are not rhetoric labels, the rest are unverified | Not used |
+
+**Consequence.** No commercially usable Polish labeled rhetoric dataset was
+found. The Polish side of the dataset-tuned starting model and of the
+evaluation set (8.9) comes from our own annotation of approved or conditional
+source text, which is a cost and schedule item (section 18). A new input is
+added to this register, with its source link and status, before any run reads
+it.
 
 Before an input is admitted, the trainer's manifest must identify its exact
 revision/terms, jurisdictional/content constraints, redistribution status,

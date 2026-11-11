@@ -95,6 +95,7 @@ All commands are proposed `make` targets in the product repository.
 | PERF-06 | Work per page stays bounded | Deterministic fixture tests: native messages, items classified, re-classifications, cache hits, tokens per item | `make check` | P B |
 | PERF-07 | No large host-side regressions | XCTest `measure` for tokenizer and model on the Buildkite Mac against the `main` baseline | Buildkite step | B N |
 | FORM-01 | Activation and capture state machines hold their invariants | TLA+ models ([section 23](23-feature-maps-and-formal-verification.md)) | Buildkite step | B N |
+| LIC-01 | Only commercially usable inputs (REQ-COMMERCIAL-USE) | `tools/repo check-licenses`: every model, dataset and corpus named in a model manifest, training or derivation recipe, or scored-corpus manifest is `approved` in `features/local-training/licenses.yaml`, or `conditional` with a legal approval ID; `excluded` or unknown fails | `make check-fast`, release pipeline | C P B R |
 | ML-01 | Model release passes independent evaluation | [Section 8](08-ml-architecture.md) slice evaluation | Release pipeline | R |
 | SEC-01 | No browsing-data egress or persistence without consent | Network and filesystem observation in smoke journeys | Buildkite step | B R |
 | POL-01 | Gate configuration changes need a human | Protected paths (20.4) insert a block step | Buildkite step | B |
@@ -114,6 +115,7 @@ step. The build cannot pass until a member of the maintainers team unblocks it.
 - Lint, format and compiler configuration (`.swiftlint.yml`, `eslint.config.*`,
   `tsconfig*.json`, `pyproject.toml` tool sections, Swift settings in `Package.swift`)
 - Lock files: `Package.resolved`, `pnpm-lock.yaml`, `uv.lock`, `skills.lock.json`
+- `features/local-training/licenses.yaml` (license register)
 - `perf/budgets.yaml`, `perf/memory-ledger.yaml`, model manifests, mutation and
   property budget files, test inventory baseline
 - `AGENTS.md` and nested `AGENTS.md` files, `.claude/settings.json` and other
