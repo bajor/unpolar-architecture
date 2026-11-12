@@ -70,7 +70,7 @@ lowered (ADR-0023).
 | Release | Modules | Requirements delivered |
 |---|---|---|
 | R1 | `model-management` (bundled profile models), `content-filtering` (small fixed site list), `filter-settings`, `feedback-collection` (local capture and undo), `local-training` (`derive` only, run by the project to produce the bundled iOS model from stock pico) | REQ-AGENCY, REQ-REVEAL-PRECEDENCE, REQ-MINUS-UNDO (local capture), REQ-LOCAL-INFERENCE, REQ-EFFICIENCY, REQ-DEVICE-FLOOR, REQ-ONE-TRAINING, REQ-FREE, REQ-OPEN-SOURCE |
-| R2 | `device-sync` (CloudKit, export), `model-management` (dataset-tuned model, validated import of user models, rollback), `local-training` (documented `train` and `derive` commands for users) | REQ-MODEL-CHOICE, REQ-MODEL-ATOMIC, REQ-TRANSFER-CONSENT, REQ-USER-MODELS |
+| R2 | `device-sync` (CloudKit, export), `model-management` (dataset-tuned model, validated import of user models, rollback), `local-training` (documented `train` and `derive` commands for users) | REQ-MODEL-CHOICE, REQ-MODEL-ATOMIC, REQ-MODEL-PAIR, REQ-TRANSFER-CONSENT, REQ-USER-MODELS |
 | R3 | `local-training` (self-hosted personal training) | REQ-PERSONAL-OPTIN, REQ-SYSTEM-LABELING |
 
 **[recommendation]** Start R1 with one site and add sites one at a time, each

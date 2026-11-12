@@ -116,9 +116,10 @@ approved capture scope silently. On resource/model failure, dim nothing and expo
 the reason. Optional personal adaptation absent means use the selected starting
 model; unavailable starting model means explicitly unavailable inference.
 
-Distribute a complete validated model/calibration/profile tuple by user-selected
-file/AirDrop/iCloud Drive or an approved source. CloudKit synchronizes metadata,
-not a forced activation or weight binary. Device-specific runtime/quantization
+Distribute models as one release file (8.10 rule 6) by user-selected
+file/AirDrop/iCloud Drive or an approved source. CloudKit synchronizes the model
+choice as metadata, never weights; it can stop a device whose model no longer
+matches the choice but never activates a model. Device-specific runtime/quantization
 compatibility is rechecked before local activation. Export, local training and
 import must work without a premium endpoint, account or subscription.
 
@@ -154,9 +155,10 @@ model gate cannot be repaired by changing the benchmark to match model behavior.
 5. Fine-tune a LoRA adapter on the primary model with eligible training data
    only (8.10 step 1); fit calibration and evaluate criteria adherence on the
    separate held-out sets. Then run head-only derivation (8.10 rule 4) for
-   iPhone and iPad. Publish the adapted primary and its derived artifact
-   together, only if both pass their gates. Otherwise publish neither and keep
-   the active pair (8.10 rule 4).
+   iPhone and iPad. When both pass their gates, write one `paired` release. When
+   only the derivation fails, a self-hosted run writes a `mac-only` release and
+   says why; importing it turns iPhone and iPad filtering off. Premium publishes
+   nothing in that case (8.10 rules 4 to 6).
 6. Record criteria revision, labeling model/prompt version, reliability policy,
    accepted/rejected counts, split membership and parent artifact in the model card.
    Import is staged; user activation is explicit. Disabling adaptation restores
@@ -299,28 +301,79 @@ Rules:
      the user's fine-tuned primary, so the user gets their own derived backbone
      and heads, about 29 MB **[estimate]**, under the same iOS caps.
 
-   A derivation that fails its gates publishes nothing for iOS. What happens on
-   Mac depends on what was derived:
-   - A head for a custom criterion on an unchanged primary: the criterion is
-     Mac-only. pico evaluates it zero-shot (30.5), the active pair is
-     unchanged, and the iOS status says why.
-   - A new primary (dataset-tuned or personal adaptation): the new primary is
-      not published either, so Mac and iOS keep running the same adaptation
-      (rule 5). The active pair stays and the status says why.
-5. **One release pair.** The derived manifest records `derived_from` (the
-   primary digest), the recipe digest and the agreement report digest. On Mac
-   the pair activates and rolls back together, because the derived model is the
-   cascade screen and fallback (30.4). On iOS the derived artifact activates
-   alone and shows its primary's provenance. A screen or fallback whose
-   `derived_from` names another primary is never used. The one Mac primary
-   that activates without a derived artifact is a user-imported model that
-   came without one (REQ-USER-MODELS, 30.4): it runs unscreened, evaluating
-   every item itself, with no encoder fallback, and when it cannot run, ML
-   pauses with a status and content stays visible. **Rejected for this
-   pipeline:** publishing a new primary alone after a failed derivation. Mac
-   and iOS would run different adaptations, and the Mac would depend on the
-   unscreened mode, whose latency and energy are unmeasured.
-6. **Cost.** Step 2 dominates: corpus prompt tokens divided by prefill
+   A derivation that fails its gates produces no student. What that means
+   depends on what was derived:
+   - A head for a custom criterion on an unchanged primary: the release stays
+     as it is. The Mac applies the criterion zero-shot through pico (30.5);
+     iPhone and iPad do not apply it, and their status says why.
+   - A new primary (dataset-tuned or personal adaptation): the project and
+     Premium publish nothing, so the active release stays. A self-hosted run
+     writes a `mac-only` release and says why the student failed; the user
+     may import it (rule 5).
+5. **Matched or Mac-only [user requirement, 2026-11-12] (REQ-MODEL-PAIR).**
+   In distillation terms the primary is the *teacher* and the derived model is
+   its *student*. Users import, choose, activate and roll back a *model
+   release* (rule 6) of one of two kinds:
+   - `paired`: a teacher and the student distilled from it. The Mac runs the
+     teacher with the student as cascade screen and fallback (30.4); iPhone
+     and iPad run the student. Both activate and roll back together.
+   - `mac-only`: a teacher without a student. The Mac runs it unscreened: the
+     teacher evaluates every item, nothing falls back to an encoder, and when
+     the teacher cannot run, ML pauses with a status and content stays
+     visible. iPhone and iPad filtering is off while this release is the
+     user's choice, and their status says the chosen model has no iPhone and
+     iPad version.
+
+   No device combines a teacher with another teacher's student. An iPhone or
+   iPad runs a student only if its `derived_from` equals the chosen release's
+   teacher, and the Mac never screens with another teacher's student. The same
+   holds for each custom criterion: iOS applies it only through a head derived
+   from the chosen teacher. Project releases (stock, dataset-tuned) and Premium
+   releases are always `paired`; only user-made releases can be `mac-only`.
+   The unscreened Mac mode sends every visible item to pico, about 152 ms per
+   item in batches of 8 on the floor Mac **[computed from M-2026-11-11]**. Its
+   latency and energy on real pages are unmeasured (30.9 item 11), and the
+   governor's latency rule (29.9) applies.
+6. **Release file and shared choice [design choice].**
+   - *Manifest and signature.* A release is one manifest, `release.json`, and
+     its detached signature, `release.sig`. The manifest lists every file with
+     its SHA-256 and size, and the teacher's tuple hash (base weights, adapter,
+     calibration, tokenizer and prompt contract). In a `paired` release it also
+     holds the student's `derived_from`, equal to that tuple hash, and the
+     recipe and agreement report digests. One signature therefore
+     authenticates both models and marks them as teacher and student of the
+     same training. Project releases are signed with the project key; a user
+     signs their own releases with a key they enrolled in the app (8.7).
+   - *One file.* For file, AirDrop and iCloud Drive transfer, a release is one
+     uncompressed tar file: `release.json` and `release.sig` first, then one
+     entry per listed file, named by its SHA-256. The containing app verifies
+     the signature before it reads anything else, then extracts only its own
+     platform's entries and checks each digest. An entry that is not listed, a
+     duplicate or a link fails the import. An iPhone checks the teacher's
+     lineage from the signed manifest and never stores the Mac weights. Base
+     weights the Mac app already ships (stock pico) are listed by digest and
+     not repeated, so a personal release holds the adapter, calibration and
+     student **[design choice; size unmeasured]**.
+   - *Shared choice.* The user's model choice is one record in their private
+     iCloud configuration sync: release digest, kind, teacher tuple hash and a
+     generation. It is metadata only, never weights
+     ([section 9](09-data-architecture.md)). Each device still validates and
+     activates a release locally and explicitly
+     ([section 10](10-critical-data-flows.md#train-validate-activate-and-roll-back)).
+     Sync never activates a model; it can only stop one. Every device runs the
+     chosen release's teacher (Mac) or that teacher's student (iPhone and iPad),
+     or nothing: a device that runs another teacher's model stops filtering
+     until the user activates the chosen release there. A device saves a new
+     choice only against the generation it read; a conflicting save is re-read
+     and shown, not overwritten.
+   - *Without sync.* With iCloud configuration sync off, each device keeps its
+     own choice and the app says the choice is not shared. Each device still
+     runs only complete releases under rule 5.
+   - *When.* R1 ships one `paired` stock release, built by the release
+     pipeline ([section 24.1](24-buildkite-automation.md#241-pipelines)).
+     Release kinds and the shared choice start in R2, with model import and
+     device-sync ([section 25](25-roadmap.md#254-releases-after-bootstrap)).
+7. **Cost.** Step 2 dominates: corpus prompt tokens divided by prefill
    throughput. pico on the MacBook Air M4 CPU prefilled 8 x 128 tokens in
    1,217 ms, about 840 tokens/s **[computed from M-2026-11-11]**. A FORMAT2
    item with six questions is roughly 750 to 1,400 tokens, depending on

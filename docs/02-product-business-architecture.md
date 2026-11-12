@@ -57,6 +57,8 @@ The same pipeline applies to self-hosted and future Premium training.
 - Allow either starting model without personal training or a Premium account.
 - Import a model the user trained or obtained (file, AirDrop, iCloud Drive or
   URL), validate it and activate it; no account, payment or approval from us.
+- Say on iPhone and iPad when filtering is off because the chosen Mac model has
+  no iPhone and iPad version, and how to add one (REQ-MODEL-PAIR).
 - Allow editing criteria, disabling personal adaptation, returning to the selected
   starting model, and switching models without applying an incompatible adapter.
 - Require explicit consent before external training uploads; iCloud sync alone
@@ -92,6 +94,7 @@ behavior. Release order is in [section 25.4](25-roadmap.md#254-releases-after-bo
 | REQ-FREE | unpolar is free to download and use, permanently. Filtering, inference, model choice, model import, self-hosted fine-tuning and derivation never require payment or an account; Premium managed fine-tuning is the only paid offer. |
 | REQ-MODEL-ATOMIC | Switching or rolling back a model activates a compatible model, tokenizer, calibration and runtime tuple atomically; a failed activation keeps the previous tuple. |
 | REQ-ONE-TRAINING | Each starting model and personal adaptation is trained once, on the Mac model. Every iPhone and iPad model is derived from that trained model, records its parent and is never trained on labels itself. |
+| REQ-MODEL-PAIR | A Mac model and the iPhone and iPad model distilled from it are one release. iPhone and iPad run only the model distilled from the user's chosen Mac model, or nothing. A user may always choose a Mac model without an iPhone and iPad model; filtering on iPhone and iPad is then off until a matching one is added. |
 | REQ-COMMERCIAL-USE | Every model, dataset and corpus that the app ships, or that the project's training or derivation runs read, is usable commercially as published, with nobody's approval, and is approved in the license register ([section 14](14-licensing-strategy.md#commercial-use-register)). Anything that would need a legal opinion, a third party's statement or a conditional statutory exception is excluded. |
 | REQ-EFFICIENCY | unpolar does not noticeably drain the battery or slow browsing: inference latency, memory, energy and Safari responsiveness stay within measured per-device budgets ([section 29](29-device-performance.md)). |
 | REQ-DEVICE-FLOOR | The App Store offers unpolar only on Apple silicon Macs and on iPhones and iPads at Apple's gaming performance tier (iPhone 15 Pro class and later, M1 and later iPads), with deployment target 26.0. The restriction is made only through store settings: the app never checks the device or shows a not-supported message after install. Caps and budgets are measured on the floor devices (iPhone Air, iPad Air M3, MacBook Air M4). |

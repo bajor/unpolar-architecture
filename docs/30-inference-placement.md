@@ -143,7 +143,7 @@ JavaScript inference (non-persistent background).
 | Memory | 1 sequence: 177 MB after load, peak 234 to 248 MB. 8 sequences: 325 MB after load, peak 390 to 414 MB **[measured]**. Ledger total with the encoder screen 428 MB of the 730 MB cap (29.4) |
 | Latency | Prefill 256 tokens 345 to 358 ms, 512 tokens 626 to 648 ms; 8 x 128 tokens 1,217 ms, about 152 ms per item; first load of a session 4.9 s, later 0.30 s **[measured: MacBook Air M4 on AC power, chat template with synthetic text, not FORMAT2]** |
 | Process | The handler, model loaded lazily and kept while the process lives. **[measured]** Feasible in the handler on the floor Mac; an `SMAppService` login item over XPC is needed only if macOS enforces its 1,000 MiB limit below the profile's needs (needs user consent under App Review 2.4.5) |
-| Fallback | `ios-encoder` on Mac through Core ML on CPU: when pico misses the latency budget, under memory pressure, on load or decode failure |
+| Fallback | `ios-encoder` on Mac through Core ML on CPU: when pico misses the latency budget, under memory pressure, on load or decode failure. Only the student of the active teacher; a `mac-only` release has no screen and no fallback (8.10 rule 5) |
 
 Rejected for Mac: `basal-2.0-mini` and basal 4.5B (Bielik terms forbid
 processing personal data; the 4.5B base was also initialized from Qwen2.5-3B
@@ -188,15 +188,14 @@ jevos is a separate open-source implementation, not evidence of those internals.
   This is not proof that every Jev-type model or decoder is too large. No
   arbitrary-question capability is claimed for the fixed-output student.
 - **User models.** The containing app imports them through
-  `ModelArtifactSource` (section 2.2): a Mac GGUF with its manifest (contract
-  version, tokenizer, calibration, SHA-256) and, optionally, an iOS artifact
-  whose `derived_from` names that Mac model. `ArtifactValidation` checks
-  format, profile, caps and contract (MODEL-03); the memory guard and
-  governor apply as for bundled models. The encoder screen and fallback apply
-  only when the import includes an iOS artifact whose `derived_from` names the
-  Mac model. Without one, the Mac model evaluates every item, and when it
-  cannot run, ML pauses with a status (8.10 rule 5). Users make them with the
-  open-source `local-training train` and `derive` commands on their own
+  `ModelArtifactSource` (section 2.2) as one model release (8.10 rule 6): a
+  `paired` release holds the Mac GGUF with its manifest (contract version,
+  tokenizer, calibration, SHA-256) and the iOS student whose `derived_from`
+  names it; a `mac-only` release holds only the Mac model, runs unscreened on
+  Mac and turns iPhone and iPad filtering off while it is chosen (8.10 rule 5).
+  `ArtifactValidation` checks format, profile, caps and contract (MODEL-03);
+  the memory guard and governor apply as for bundled models. Users make them
+  with the open-source `local-training train` and `derive` commands on their own
   hardware, or any tool that produces the same contract. A user's model and
   data are theirs: the license register governs only what the project ships
   and runs.
@@ -335,6 +334,8 @@ resident. Still open:
    and quantization, and step 2 throughput.
 10. Decide: R1 dimensions on by default (30.7); whether head-only derivation
     for custom categories is in R2; Neural Engine on iOS after item 3.
+11. The unscreened Mac mode of a `mac-only` release (8.10 rule 5): latency and
+    energy on real pages with pico evaluating every visible item.
 
 **Acceptance:** each profile's model passes MODEL-01 to MODEL-05, PERF-01 and
 PERF-08 on the required devices of section 29.5, with 3 consecutive

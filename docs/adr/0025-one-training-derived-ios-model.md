@@ -43,10 +43,11 @@ quality and device gates in section 8.10; they are not separate label-training p
   self-hosted users run head-only derivations of about 1.5 hours.
 - A criterion whose derived head fails its agreement gate is Mac-only, and iOS
   says so.
-- unpolar's training pipeline publishes a new primary only with its derived
-  iOS model; if derivation fails, the active pair stays. A user-imported Mac
-  model without an iOS artifact runs unscreened and never uses another
-  primary's encoder (section 8.10 rule 5).
+- The Mac model (teacher) and the iOS model distilled from it (student) form
+  one `paired` release. A `mac-only` release, possible only for user-made
+  models, runs unscreened on Mac and turns iPhone and iPad filtering off; no
+  device combines a teacher with another teacher's student (section 8.10
+  rules 5 and 6, REQ-MODEL-PAIR).
 - Premium runs a full derivation per user from that user's fine-tuned primary,
   so Premium users get their own derived iOS model; its GPU time is the main
   Premium cost per user **[assumption]**.
