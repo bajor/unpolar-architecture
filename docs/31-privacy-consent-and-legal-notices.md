@@ -57,32 +57,56 @@ page --> [site adapter] --> {item text} --> [classifier] --> dim or show
    never the author's name, handle, avatar, profile link, reply target,
    timestamps or engagement counts. Each adapter's golden fixtures assert the
    extracted fields.
-2. **Remove identifiers.** One versioned rule set,
-   `shared/contracts/pii/rules-v1`, replaces e-mail addresses (`[EMAIL]`),
-   URLs (`[URL]`), user handles (`[USER]`), phone numbers in Polish and
-   international formats (`[PHONE]`), PESEL and NIP numbers with valid
-   checksums, ID card and passport numbers (`[ID]`), payment card numbers
-   passing the Luhn check (`[CARD]`), IBANs (`[IBAN]`) and IP addresses
-   (`[IP]`).
-3. **Remove person names.** A NaturalLanguage `NLTagger` adapter returns
-   `personalName` spans for the detected language; the pure redactor replaces
-   them with `[PERSON]`. A language counts as qualified only when PRIV-01's
-   fixtures show name recall of at least 0.95 **[design choice]**. For an
-   unqualified language, strict mode replaces every capitalized word that does
-   not start a sentence and every all-capitals token of two or more letters
-   with `[NAME]`. That removes names at the cost of place and party names.
-   **[assumption]** Polish starts unqualified: Apple does not document
-   `nameType` support per language.
-4. **Fail closed.** The rule set scans the result again. A remaining match, a
+2. **Remove identifiers natively, in one pass.** A scanner adapter in
+   `feedback-collection` holds two Foundation detectors, created once per
+   process and reused:
+   - `NSDataDetector` with the `.link` and `.phoneNumber` types, Apple's data
+     detectors: URLs (`[URL]`), e-mail addresses, which it returns as
+     `mailto:` links (`[EMAIL]`), and phone numbers (`[PHONE]`)
+     (**[verified]** [NSDataDetector](https://developer.apple.com/documentation/foundation/nsdatadetector),
+     [email as mailto](https://nshipster.com/nsdatadetector/)).
+   - One precompiled `NSRegularExpression` alternation from the versioned rule
+     set `shared/contracts/pii/rules-v1` for what data detectors do not cover:
+     user handles (`[USER]`), IBANs (`[IBAN]`), IPv4 and IPv6 addresses
+     (`[IP]`), ID card and passport numbers (`[ID]`), and digit runs of 9 to
+     19 digits. A digit run is replaced only when it passes a checksum (PESEL
+     and NIP as `[ID]`, Luhn as `[CARD]`); prices, years and counts stay.
+   The pure redactor merges the spans and writes the placeholders in one pass
+   over the string.
+3. **Names: strict mode by default.** No model: every capitalized word that
+   does not start a sentence, and every all-capitals token of two or more
+   letters, becomes `[NAME]`. It over-removes place, party and brand names but
+   keeps the rhetoric ("[NAME] are traitors"), which is what training needs.
+   `NLTagger` name detection is not on the default path: it loads a language
+   model into the memory-limited handler, and Apple does not document its
+   Polish support. It may replace strict mode for one language only when
+   PRIV-01's fixtures show name recall of at least 0.95 and the budget in step
+   4 still holds with it **[design choice]**.
+4. **Budget.** Redaction runs only when the user taps minus, never on items
+   that are just scrolled past, so it is off the classify path. **[design
+   choice]** p95 at most 1 ms per item of up to 2,000 characters on the floor
+   iPhone, no model load, and at most 1 MB steady in the handler (ledger entry
+   `redactor`). **[estimate]** Both detectors scan a string of that size well
+   under 1 ms on an A19-class CPU; PERF-07 and the device engine cases measure
+   it. A 20 ms timeout stores the mark without text (step 5).
+5. **Fail closed.** The rule set scans the result again. A remaining match, a
    redactor error or a timeout stores the mark without text, the
    metadata-only mark section 9 already allows.
-5. **Only redacted text is storable.** Raw extracted text is a type with no
+6. **Only redacted text is storable.** Raw extracted text is a type with no
    persistence encoding. `CapturedContent` holds `RedactedText`, which only the
    redactor constructs, together with the rule-set version and the
-   qualification mode per language. Logs, diagnostics and crash reports
+   name mode per language (strict or tagger). Logs, diagnostics and crash reports
    contain neither type.
-6. **New rule-set versions** re-redact stored captures at the next launch.
+7. **New rule-set versions** re-redact stored captures at the next launch.
    Redaction only ever removes more; it never restores text.
+
+Rejected for the capture path: `NLTagger` by default (step 3); Foundation
+Models (Apple Intelligence devices only, too slow for a tap); a custom
+on-device name model (memory in the handler, and no legally clean Polish
+training data, section 14); server-side tools such as Presidio (the text would
+leave the device). The DataDetection framework added in iOS 26 has its own
+e-mail match type and may replace `NSDataDetector` if it passes the same
+fixtures and budget **[assumption: unmeasured]**.
 
 Consequences: personal training (R3), its labeler and every export see
 placeholders, never the removed values. A derived or personal model never sees
@@ -186,8 +210,10 @@ covers. The AI notice is therefore voluntary.
 ## 31.7 Acceptance
 
 - PRIV-01 fixtures for Polish and English: every identifier class is removed;
-  names are removed in qualified and strict modes; redaction is idempotent and
-  leaves no rule-set match.
+  names are removed in strict mode, and in tagger mode where qualified;
+  redaction is idempotent and leaves no rule-set match.
+- Redaction meets its budget: p95 at most 1 ms per 2,000-character item on
+  the floor iPhone, no model load, at most 1 MB in the handler.
 - A smoke journey marks fixture items that contain every identifier class and
   then finds none of them in the App Group store, the iCloud payload or an
   export.

@@ -138,12 +138,13 @@ repacking on, llama.cpp moved 506 MiB of pico's weights into process memory
 and the peak rose from 248 MB to 1,009 MB. A weight entry whose `max_bytes`
 approaches its `mapped_file_bytes` indicates a copy and fails review.
 
-Measured ledger totals (example file, M-2026-11-11 values):
+Ledger totals (example file: M-2026-11-11 measurements plus the entries marked
+`estimate`: tokenizer, result cache and redactor):
 
 | Profile | Steady entries | Largest transient | Total | Cap |
 |---|---:|---:|---:|---:|
-| `ios-encoder`, CPU path | 22 MB | 98 MB (first Neural Engine load, only if enabled) | 120 MB | 130 MB |
-| `macos-decision`, pico with 8 sequences plus encoder screen | 428 MB | none measured | 428 MB | 730 MB |
+| `ios-encoder`, CPU path | 23 MB | 98 MB (first Neural Engine load, only if enabled) | 121 MB | 130 MB |
+| `macos-decision`, pico with 8 sequences plus encoder screen | 429 MB | none measured | 429 MB | 730 MB |
 
 ## 29.5 Device coverage
 

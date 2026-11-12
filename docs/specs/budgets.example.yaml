@@ -102,3 +102,8 @@ budgets:
       max: null
       max_regression_pct: null
     max_thermal_state: fair
+    redaction_p95_ms_per_item:
+      max: 1.0
+      item_chars: 2000
+      timeout_ms: 20
+      max_regression_pct: null
