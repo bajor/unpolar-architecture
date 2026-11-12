@@ -173,9 +173,10 @@ from these:
 | Floor iPad | iPad Air M3 | `iPad15,3`, iPadOS 26.6.2 | Required; measured (iPadOS 26, so no iOS 27 Neural Engine rules) |
 | Floor Mac | MacBook Air M4 16 GB | `Mac16,12` | Required; measured |
 
-**Admitted but untested.** iPhone 15 Pro and iPhone 16 models, M1 and M2
-iPads, iPad mini (A17 Pro) **[assumption]** and every M1 to M3 Mac, including
-8 GB models, can install unpolar. None is measured and the device lab has none.
+**Admitted but untested** (accepted by the product owner on 2026-11-12).
+iPhone 15 Pro and iPhone 16 models, M1 and M2 iPads, iPad mini (A17 Pro)
+**[assumption]** and every M1 to M3 Mac, including 8 GB models, can install
+and run unpolar. None is measured and the device lab has none.
 They run under the same caps, envelope and runtime governor (29.9); on Mac the
 encoder takes over when pico misses its latency budget or under memory
 pressure (30.4); every failure fails open. **[assumption]** Their handler limit
