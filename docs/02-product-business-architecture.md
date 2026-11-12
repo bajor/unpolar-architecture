@@ -102,17 +102,18 @@ behavior. Release order is in [section 25.4](25-roadmap.md#254-releases-after-bo
 | REQ-COMMERCIAL-USE | Every model, dataset and corpus that the app ships, or that the project's training or derivation runs read, is usable commercially as published, with nobody's approval, and is approved in the license register ([section 14](14-licensing-strategy.md#commercial-use-register)). Anything that would need a legal opinion, a third party's statement or a conditional statutory exception is excluded. |
 | REQ-EFFICIENCY | unpolar does not noticeably drain the battery or slow browsing: inference latency, memory, energy and Safari responsiveness stay within measured per-device budgets ([section 29](29-device-performance.md)). |
 | REQ-DEVICE-FLOOR | The App Store offers unpolar only on Apple silicon Macs and on iPhones and iPads at Apple's gaming performance tier (iPhone 15 Pro class and later, M1 and later iPads), with deployment target 26.0. The restriction is made only through store settings: the app never checks the device or shows a not-supported message after install. Caps and budgets are measured on the floor devices (iPhone Air, iPad Air M3, MacBook Air M4). |
-| REQ-OPEN-SOURCE | All unpolar code is open source under Apache-2.0 except the Premium service (managed training backend and its infrastructure), which is closed. The app built from the public repository is complete without it. |
+| REQ-OPEN-SOURCE | All unpolar code is open source under Apache-2.0 except Premium (the managed training service and the in-app Premium package), which is closed. The app built from the public repository is complete without it. |
 | REQ-USER-MODELS | Users can fine-tune models themselves with the open-source tools on hardware they control, derive their iPhone and iPad model, and import their own models into the app. The app accepts any model that meets the decision contract, the profile caps and the manifest checks ([section 30](30-inference-placement.md)). |
 
 ## 2.1 The two operating modes
 
 **[user requirement, 2026-11-11]** unpolar is free, permanently (REQ-FREE).
-Everything except the Premium service is open source under Apache-2.0: Apple
-apps, Safari extensions, plugins, ML inference, training and derivation tools,
+Everything except Premium is open source under Apache-2.0: Apple apps, Safari
+extensions, plugins, ML inference, training and derivation tools,
 synchronization and shared contracts (REQ-OPEN-SOURCE,
-[ADR-0027](adr/0027-free-app-closed-premium-service.md)). The Premium service
-is closed so it cannot be copied and resold. There are two operating modes. The
+[ADR-0027](adr/0027-free-app-closed-premium-service.md)). All Premium code,
+the service and its in-app part, is closed so it cannot be copied and resold,
+and Premium is built only after releases R1 to R3 are complete. There are two operating modes. The
 application must remain fully usable without our commercial infrastructure, and
 a user who never pays loses nothing except managed training.
 
@@ -132,7 +133,7 @@ us, **no** commercial backend, and **no** subscription. Users may publish or
 share their models wherever they choose, for example on Hugging Face, and
 import any model that meets the contract in section 30 (REQ-USER-MODELS).
 
-### Mode B: Managed Premium (future only)
+### Mode B: Managed Premium (after R1 to R3, closed source)
 
 Later, a user may **opt in** to buy managed training: they explicitly send
 selected training data to our cloud, we train or fine-tune a personalized model on

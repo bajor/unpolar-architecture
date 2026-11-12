@@ -2,7 +2,7 @@
 type: ADR
 status: Proposed
 ---
-# ADR-0027: Free app, open source except the Premium service
+# ADR-0027: Free app, open source except all Premium code
 
 ## Context
 
@@ -12,7 +12,9 @@ rules: the application is free at all times and a user can use it without
 ever paying; only Premium (managed fine-tuning and adjustment to the user's
 needs) is paid; and all code is open source except the Premium features, so
 the paid service cannot be copied and exploited. Users must be able to
-fine-tune models themselves and import them.
+fine-tune models themselves and import them. On 2026-11-12 the owner added
+that every Premium feature is closed source, including its in-app part, and
+that Premium comes last, only after everything else is done.
 
 ## Decision
 
@@ -20,23 +22,31 @@ fine-tune models themselves and import them.
 
 - The public monorepo `et/unpolar/unpolar` stays Apache-2.0 and contains
   everything the free product needs: the app, the extension, inference, the
-  training and derivation tools users run themselves, model import and the
-  future Premium client screens (consent, upload, download).
-- A private repository `et/unpolar/unpolar-premium` holds the Premium service:
-  ingest, orchestration, managed compute, delivery and billing. It runs the
-  open training and derivation pipeline pinned by tag; it adds no model
-  capability that self-hosting lacks.
-- Premium access is checked by the service against the App Store purchase,
-  never by hiding client code, so an open client cannot unlock it.
-- Nothing outside the Premium client reads a purchase or entitlement.
+  training and derivation tools users run themselves, and model import. It
+  contains no Premium code and no StoreKit use.
+- A private repository `et/unpolar/unpolar-premium` holds all Premium code:
+  the service (ingest, orchestration, managed compute, delivery, billing) and
+  a closed Swift package with the in-app part (purchase, Premium consent,
+  upload and download). The package plugs into the public app only through the
+  provider contracts `TrainingExportSink` and `ModelArtifactSource`
+  (section 2.2), so the public code never names it.
+- The App Store build that offers Premium is assembled by a pipeline in the
+  private repository: a public release tag plus the closed package. Builds
+  from the public repository are complete without it.
+- The service runs the open training and derivation pipeline pinned by tag;
+  Premium adds managed compute and convenience, no model capability that
+  self-hosting lacks. Access is checked by the service against the App Store
+  purchase.
+- Premium is built only after releases R1 to R3 are complete (section 25.4).
 
 ## Consequences
 
 - REQ-FREE, REQ-OPEN-SOURCE and REQ-USER-MODELS in section 2. Gates FREE-01
   and OSS-01 in section 20.
 - Premium is the only exception to the one-repository rule
-  ([ADR-0019](0019-product-monorepo.md)); it depends on the public pipeline,
-  never the reverse.
+  ([ADR-0019](0019-product-monorepo.md)); it depends on the public code,
+  never the reverse. Until Premium exists, the public release pipeline ships
+  the App Store build.
 - A user whose device runs unpolar poorly has lost no money, because the app
   is free.
 - Premium is a digital service used in the app, so it is sold through Apple's
@@ -45,4 +55,4 @@ fine-tune models themselves and import them.
 ## Verification
 
 FREE-01, OSS-01 and MODEL-03 in [section 20](../20-enforcement.md); SMK-01
-journeys run on a fresh install with no purchase.
+journeys run on a fresh install with no purchase and no Premium package.
