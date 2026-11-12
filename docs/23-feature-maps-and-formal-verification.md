@@ -39,7 +39,7 @@ machines qualify:
 
 | Model | Invariants |
 |---|---|
-| Model activation and rollback (`model-management`) | Never activate an unvalidated or mismatched tuple, including a Mac teacher whose screen names another teacher and a model on any device whose teacher is not the chosen release's teacher; at most one active generation; an interrupted swap leaves the previous tuple usable |
+| Model activation and rollback (`model-management`) | Never activate an unvalidated or mismatched tuple, including a Mac screen whose agreement report names another Mac model; at most one active generation; an interrupted swap leaves the previous tuple usable |
 | Capture and sync (`feedback-collection`, `device-sync`) | Replay is idempotent; duplicates and reordering converge; undo is never lost; no upload without current consent; no cross-account reassignment |
 
 Each model is TLA+, checked with the `statechart` skill's checker at a pinned

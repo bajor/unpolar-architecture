@@ -92,10 +92,9 @@ transfer; cloud/account failure does not upload to a different account or endpoi
    manifest, model card, signatures and all provenance digests as one tuple.
    Only the Mac (primary) artifact is trained. The iPhone and iPad artifact is
    then derived from it ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model))
-   and records the primary's digest. Both go into one `paired` release. If the
-   derivation fails, the project and Premium publish nothing and the active
-   release stays; a self-hosted run writes a `mac-only` release, which turns
-   iPhone and iPad filtering off when imported (8.10 rules 4 to 6).
+   and records the primary's digest. A release holds the models that pass
+   their gates; if the derivation fails, a self-hosted run writes a release
+   with only the Mac model and iPhone and iPad keep theirs (8.10 rules 4 to 6).
 4. Import treats the artifact as hostile until signer trust, size/format limits,
    base/tokenizer/runtime/quantization, taxonomy, criteria and calibration pass.
    A valid signature from an unknown key is not trusted provenance.
@@ -108,10 +107,10 @@ transfer; cloud/account failure does not upload to a different account or endpoi
 
 **Acceptance:** interruption at every stage leaves a usable previous tuple or an
 explicit unavailable state; bad calibration/base/criteria cannot activate; a failed
-project derivation publishes nothing and leaves the previous release active; a
-`mac-only` choice stops filtering on every synced iPhone and iPad; rollback
-invalidates caches. Another device's sync event never forces local activation; it
-can only stop a device whose model no longer matches the chosen teacher.
+project derivation publishes nothing and leaves the previous release active;
+changing or rolling back the Mac model leaves the iPhone and iPad model unchanged,
+and the reverse; rollback invalidates caches. Another device's sync event never
+forces local activation.
 
 ## Settings, erasure and additional sites
 

@@ -57,8 +57,8 @@ The same pipeline applies to self-hosted and future Premium training.
 - Allow either starting model without personal training or a Premium account.
 - Import a model the user trained or obtained (file, AirDrop, iCloud Drive or
   URL), validate it and activate it; no account, payment or approval from us.
-- Say on iPhone and iPad when filtering is off because the chosen Mac model has
-  no iPhone and iPad version, and how to add one (REQ-MODEL-PAIR).
+- Show the Mac model and the iPhone and iPad model separately, each with its
+  provenance, and let the user choose and roll back each one (REQ-USER-MODELS).
 - Allow editing criteria, disabling personal adaptation, returning to the selected
   starting model, and switching models without applying an incompatible adapter.
 - Show one mandatory agreement before first use and do nothing until it is
@@ -98,13 +98,12 @@ behavior. Release order is in [section 25.4](25-roadmap.md#254-releases-after-bo
 | REQ-INFORMED-CONSENT | Before first use the user accepts one mandatory agreement (Terms of Use, Privacy Policy and a plain-language summary) that describes everything the system does, including that what they mark can reveal their political views; until then the app and extension do nothing. There is no other agreement; data leaves the user's devices only by a transfer confirmed each time (REQ-TRANSFER-CONSENT). The app shows the license notices and states that model results can be wrong ([section 31.5](31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)). |
 | REQ-FREE | unpolar is free to download and use, permanently. Filtering, inference, model choice, model import, self-hosted fine-tuning and derivation never require payment or an account; Premium managed fine-tuning is the only paid offer. |
 | REQ-MODEL-ATOMIC | Switching or rolling back a model activates a compatible model, tokenizer, calibration and runtime tuple atomically; a failed activation keeps the previous tuple. |
-| REQ-ONE-TRAINING | Each starting model and personal adaptation is trained once, on the Mac model. Every iPhone and iPad model is derived from that trained model, records its parent and is never trained on labels itself. |
-| REQ-MODEL-PAIR | A Mac model and the iPhone and iPad model distilled from it are one release. iPhone and iPad run only the model distilled from the user's chosen Mac model, or nothing. A user may always choose a Mac model without an iPhone and iPad model; filtering on iPhone and iPad is then off until a matching one is added. |
+| REQ-ONE-TRAINING | Each starting model and personal adaptation that unpolar's pipeline produces is trained once, on the Mac model. Every iPhone and iPad model that pipeline produces is derived from a trained Mac model, records its parent and is never trained on labels itself. |
 | REQ-COMMERCIAL-USE | Every model, dataset and corpus that the app ships, or that the project's training or derivation runs read, is usable commercially as published, with nobody's approval, and is approved in the license register ([section 14](14-licensing-strategy.md#commercial-use-register)). Anything that would need a legal opinion, a third party's statement or a conditional statutory exception is excluded. |
 | REQ-EFFICIENCY | unpolar does not noticeably drain the battery or slow browsing: inference latency, memory, energy and Safari responsiveness stay within measured per-device budgets ([section 29](29-device-performance.md)). |
 | REQ-DEVICE-FLOOR | The App Store offers unpolar only on Apple silicon Macs and on iPhones and iPads at Apple's gaming performance tier (iPhone 15 Pro class and later, M1 and later iPads), with deployment target 26.0. The restriction is made only through store settings: the app never checks the device or shows a not-supported message after install. Caps and budgets are measured on the floor devices (iPhone Air, iPad Air M3, MacBook Air M4). |
 | REQ-OPEN-SOURCE | All unpolar code is open source under Apache-2.0 except Premium (the managed training service and the in-app Premium package), which is closed. The app built from the public repository is complete without it. |
-| REQ-USER-MODELS | Users can fine-tune models themselves with the open-source tools on hardware they control, derive their iPhone and iPad model, and import their own models into the app. The app accepts any model that meets the decision contract, the profile caps and the manifest checks ([section 30](30-inference-placement.md)). |
+| REQ-USER-MODELS | Users can fine-tune models themselves with the open-source tools on hardware they control and import their own models into the app. The user chooses the Mac model and the iPhone and iPad model independently; a user's iPhone and iPad model need not be derived from their Mac model. The app accepts any model that passes the same hard checks as the project's models: the decision contract, the profile caps, the manifest and signature checks and the toolkit's model gates ([section 30](30-inference-placement.md), [section 8.11](08-ml-architecture.md#811-public-fine-tuning-and-distillation-toolkit)). |
 
 ## 2.1 The two operating modes
 

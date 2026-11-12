@@ -43,11 +43,11 @@ quality and device gates in section 8.10; they are not separate label-training p
   self-hosted users run head-only derivations of about 1.5 hours.
 - A criterion whose derived head fails its agreement gate is Mac-only, and iOS
   says so.
-- The Mac model (teacher) and the iOS model distilled from it (student) form
-  one `paired` release. A `mac-only` release, possible only for user-made
-  models, runs unscreened on Mac and turns iPhone and iPad filtering off; no
-  device combines a teacher with another teacher's student (section 8.10
-  rules 5 and 6, REQ-MODEL-PAIR).
+- One training is the rule for the project's own pipeline. Users choose the
+  Mac model and the iPhone and iPad model independently and may import models
+  that are not derived from each other, if they pass the same checks; the Mac
+  screens only with an encoder measured against its model (section 8.10
+  rules 5 and 6, REQ-USER-MODELS).
 - Premium runs a full derivation per user from that user's fine-tuned primary,
   so Premium users get their own derived iOS model; its GPU time is the main
   Premium cost per user **[assumption]**.

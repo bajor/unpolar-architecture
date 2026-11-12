@@ -117,9 +117,9 @@ the reason. Optional personal adaptation absent means use the selected starting
 model; unavailable starting model means explicitly unavailable inference.
 
 Distribute models as one release file (8.10 rule 6) by user-selected
-file/AirDrop/iCloud Drive or an approved source. CloudKit synchronizes the model
-choice as metadata, never weights; it can stop a device whose model no longer
-matches the choice but never activates a model. Device-specific runtime/quantization
+file/AirDrop/iCloud Drive or an approved source. CloudKit synchronizes the Mac
+and iPhone and iPad model choices as metadata, never weights, and never
+activates or stops a model. Device-specific runtime/quantization
 compatibility is rechecked before local activation. Export, local training and
 import must work without a premium endpoint, account or subscription.
 
@@ -155,10 +155,8 @@ model gate cannot be repaired by changing the benchmark to match model behavior.
 5. Fine-tune a LoRA adapter on the primary model with eligible training data
    only (8.10 step 1); fit calibration and evaluate criteria adherence on the
    separate held-out sets. Then run head-only derivation (8.10 rule 4) for
-   iPhone and iPad. When both pass their gates, write one `paired` release. When
-   only the derivation fails, a self-hosted run writes a `mac-only` release and
-   says why; importing it turns iPhone and iPad filtering off. Premium publishes
-   nothing in that case (8.10 rules 4 to 6).
+   iPhone and iPad. Write one release with the models that pass their gates:
+   both, or only the Mac model when the derivation fails (8.10 rules 4 to 6).
 6. Record criteria revision, labeling model/prompt version, reliability policy,
    accepted/rejected counts, split membership and parent artifact in the model card.
    Import is staged; user activation is explicit. Disabling adaptation restores
@@ -306,72 +304,67 @@ Rules:
    - A head for a custom criterion on an unchanged primary: the release stays
      as it is. The Mac applies the criterion zero-shot through pico (30.5);
      iPhone and iPad do not apply it, and their status says why.
-   - A new primary (dataset-tuned or personal adaptation): the project and
-     Premium publish nothing, so the active release stays. A self-hosted run
-     writes a `mac-only` release and says why the student failed; the user
-     may import it (rule 5).
-5. **Matched or Mac-only [user requirement, 2026-11-12] (REQ-MODEL-PAIR).**
-   In distillation terms the primary is the *teacher* and the derived model is
-   its *student*. Users import, choose, activate and roll back a *model
-   release* (rule 6) of one of two kinds:
-   - `paired`: a teacher and the student distilled from it. The Mac runs the
-     teacher with the student as cascade screen and fallback (30.4); iPhone
-     and iPad run the student. Both activate and roll back together.
-   - `mac-only`: a teacher without a student. The Mac runs it unscreened: the
-     teacher evaluates every item, nothing falls back to an encoder, and when
-     the teacher cannot run, ML pauses with a status and content stays
-     visible. iPhone and iPad filtering is off while this release is the
-     user's choice, and their status says the chosen model has no iPhone and
-     iPad version.
-
-   No device combines a teacher with another teacher's student. An iPhone or
-   iPad runs a student only if its `derived_from` equals the chosen release's
-   teacher, and the Mac never screens with another teacher's student. The same
-   holds for each custom criterion: iOS applies it only through a head derived
-   from the chosen teacher. Project releases (stock, dataset-tuned) and Premium
-   releases are always `paired`; only user-made releases can be `mac-only`.
-   The unscreened Mac mode sends every visible item to pico, about 152 ms per
-   item in batches of 8 on the floor Mac **[computed from M-2026-11-11]**. Its
-   latency and energy on real pages are unmeasured (30.9 item 11), and the
-   governor's latency rule (29.9) applies.
-6. **Release file and shared choice [design choice].**
+   - A new primary (dataset-tuned or personal adaptation): the project ships no
+     new starting-model release, because every starting model must be a
+     complete choice on every device (REQ-MODEL-CHOICE). A self-hosted run
+     writes a release with only the Mac model and says why the student failed;
+     iPhone and iPad keep the model they run.
+5. **Independent Mac and iOS models [user requirement, 2026-11-12]
+   (REQ-USER-MODELS).** In distillation terms the primary is the *teacher* and
+   a derived model is its *student*. The user chooses the Mac model and the
+   iPhone and iPad model separately. Any model is allowed if it passes the same
+   hard checks as the project's models: `local-training check` (8.11 rule 1)
+   and the app's on-device checks (MODEL-03). A user's iPhone and iPad model
+   need not be distilled from their Mac model. The project's iPhone and iPad
+   models are always students of a trained Mac model (REQ-ONE-TRAINING).
+   - *Mac screen and fallback.* The Mac screens items with an encoder, and
+     falls back to it, only when that encoder's agreement report was measured
+     against the active Mac model, because the screen threshold comes from the
+     recall of that model's positives (rule 3). Such an encoder belongs to the
+     Mac model's release, not to the iPhone and iPad choice. Without one, the
+     Mac model runs unscreened: it evaluates every item, nothing falls back,
+     and when it cannot run, ML pauses with a status and content stays
+     visible. Unscreened, pico takes about 152 ms per item in batches of 8 on
+     the floor Mac **[computed from M-2026-11-11]**; latency and energy on real
+     pages are unmeasured (30.9 item 11), and the governor's latency rule
+     (29.9) applies.
+   - *Custom criteria.* Each platform applies a criterion only if its model
+     can: the Mac zero-shot through its Jev-type model (30.5), iPhone and iPad
+     only through a head their model has for it. Otherwise that platform does
+     not apply the criterion, and its status says why.
+6. **Release file and model choices [design choice].**
    - *Manifest and signature.* A release is one manifest, `release.json`, and
-     its detached signature, `release.sig`. The manifest lists every file with
-     its SHA-256 and size, and the teacher's tuple hash (base weights, adapter,
-     calibration, tokenizer and prompt contract). In a `paired` release it also
-     holds the student's `derived_from`, equal to that tuple hash, and the
-     recipe and agreement report digests. One signature therefore
-     authenticates both models and marks them as teacher and student of the
-     same training. Project releases are signed with the project key; a user
-     signs their own releases with a key they enrolled in the app (8.7).
+     its detached signature, `release.sig`. It holds a Mac model (with its
+     screen, if it has one), an iPhone and iPad model, or both. The manifest
+     lists every file with its SHA-256 and size, and each model's tuple hash
+     (base weights, adapter, calibration, tokenizer and prompt contract). A
+     student also records `derived_from` (its teacher's tuple hash), the
+     recipe digest and the agreement report digest, so the signature shows
+     which training it came from. Project releases are signed with the project
+     key; a user signs their own releases with a key they enrolled in the app
+     (8.7).
    - *One file.* For file, AirDrop and iCloud Drive transfer, a release is one
      uncompressed tar file: `release.json` and `release.sig` first, then one
      entry per listed file, named by its SHA-256. The containing app verifies
      the signature before it reads anything else, then extracts only its own
      platform's entries and checks each digest. An entry that is not listed, a
-     duplicate or a link fails the import. An iPhone checks the teacher's
-     lineage from the signed manifest and never stores the Mac weights. Base
-     weights the Mac app already ships (stock pico) are listed by digest and
-     not repeated, so a personal release holds the adapter, calibration and
-     student **[design choice; size unmeasured]**.
-   - *Shared choice.* The user's model choice is one record in their private
-     iCloud configuration sync: release digest, kind, teacher tuple hash and a
-     generation. It is metadata only, never weights
-     ([section 9](09-data-architecture.md)). Each device still validates and
-     activates a release locally and explicitly
-     ([section 10](10-critical-data-flows.md#train-validate-activate-and-roll-back)).
-     Sync never activates a model; it can only stop one. Every device runs the
-     chosen release's teacher (Mac) or that teacher's student (iPhone and iPad),
-     or nothing: a device that runs another teacher's model stops filtering
-     until the user activates the chosen release there. A device saves a new
-     choice only against the generation it read; a conflicting save is re-read
-     and shown, not overwritten.
-   - *Without sync.* With iCloud configuration sync off, each device keeps its
-     own choice and the app says the choice is not shared. Each device still
-     runs only complete releases under rule 5.
-   - *When.* R1 ships one `paired` stock release, built by the release
-     pipeline ([section 24.1](24-buildkite-automation.md#241-pipelines)).
-     Release kinds and the shared choice start in R2, with model import and
+     duplicate or a link fails the import. An iPhone never stores the Mac
+     weights. Base weights the Mac app already ships (stock pico) are listed
+     by digest and not repeated, so a personal release holds the adapter,
+     calibration and student **[design choice; size unmeasured]**.
+   - *Model choices.* The Mac choice and the iPhone and iPad choice are two
+     settings in the user's private iCloud configuration sync: release digest,
+     model tuple hash and a generation, metadata only, never weights
+     ([section 9](09-data-architecture.md)). They let the user's other devices
+     of the same platform offer the same model. Each device still validates
+     and activates a model locally and explicitly
+     ([section 10](10-critical-data-flows.md#train-validate-activate-and-roll-back));
+     sync never activates or stops a model. A device saves a choice only
+     against the generation it read; a conflicting save is re-read and shown,
+     not overwritten. Without sync, each device keeps its own choices.
+   - *When.* R1 ships one stock release with both models, built by the release
+     pipeline ([section 24.1](24-buildkite-automation.md#241-pipelines)). User
+     releases and synced choices start in R2, with model import and
      device-sync ([section 25](25-roadmap.md#254-releases-after-bootstrap)).
 7. **Cost.** Step 2 dominates: corpus prompt tokens divided by prefill
    throughput. pico on the MacBook Air M4 CPU prefilled 8 x 128 tokens in
@@ -410,8 +403,8 @@ internally.
 |---|---|---|
 | `local-training scrub` | Applies the personal-data rule set to a corpus ([section 31.3](31-privacy-consent-and-legal-notices.md#313-project-training-corpora)) | Scrubbed corpus and scrub record |
 | `local-training train` | Fine-tunes a Jev-type teacher (LoRA or full) on labeled examples in the decision format and fits calibration (8.10 step 1) | Teacher adapter, calibration, training report |
-| `local-training derive` | Distills, trims, prunes, quantizes and exports the student, full or head-only (8.10 steps 2 to 7, rule 4) | Student artifact and agreement report, or a `mac-only` result |
-| `local-training check` | Runs the project's model gates on a release: MODEL-01, MODEL-04, MODEL-05, the agreement gates (8.10 rule 3), the runtime envelope (PERF-08), the host load increment and the public part of the evaluation (8.9: the functional suites and the published evaluation set) against the project's thresholds | Check report bound to the release digest |
+| `local-training derive` | Distills, trims, prunes, quantizes and exports the student, full or head-only (8.10 steps 2 to 7, rule 4) | Student artifact and agreement report, or a failure report |
+| `local-training check` | Runs the project's model gates on a release: MODEL-01, MODEL-04, MODEL-05, the agreement gates for a student (8.10 rule 3), the runtime envelope (PERF-08), the host load increment and the public part of the evaluation (8.9: the functional suites and the published evaluation set) against the project's thresholds | Check report bound to the release digest |
 | `local-training package` | Writes and signs `release.json` with the user's enrolled key and builds the release file (8.10 rule 6) | One release file to import |
 
 Rules:
@@ -424,8 +417,9 @@ Rules:
    then repeats its on-device checks, as it does for project releases:
    signature, caps, contract, numerical validity on bundled fixtures, the load
    guard and the first-run latency check (MODEL-03).
-2. **Release kinds** follow REQ-MODEL-PAIR (8.10 rule 5): a `paired` release
-   when the student passes, a `mac-only` release when only the teacher does.
+2. **Release contents** follow 8.10 rules 5 and 6: a release holds the models
+   that pass `check`, the Mac model, the iPhone and iPad model or both, and an
+   iPhone and iPad model need not be a student of the Mac model.
 3. **The user's data stays with the user.** The toolkit runs on hardware the
    user controls, an Apple silicon Mac or a Linux machine with a GPU, and sends
    nothing anywhere. Examples captured by the app arrive already redacted
