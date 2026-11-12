@@ -187,8 +187,8 @@ quality and device cost together. Research basis and dataset licenses:
    positives give a 95% Wilson interval of about plus or minus 0.05 at
    precision 0.8. Use an enriched pool with inverse-probability weights so
    recall is estimated at real prevalence.
-2. **Labels.** Three native annotators with recorded political leaning (with
-   their explicit written consent, section 14) plus an adjudicator; keep the label distribution; report Krippendorff's alpha per
+2. **Labels.** Three native annotators with recorded political leaning (only
+   with their separate explicit consent, section 31.4) plus an adjudicator; keep the label distribution; report Krippendorff's alpha per
    dimension next to model-to-human agreement. Labeler output is validated
    against these human labels per dimension before use.
 3. **Functional suites.** Multilingual HateCheck Polish and English (CC BY 4.0;

@@ -90,7 +90,8 @@ behavior. Release order is in [section 25.4](25-roadmap.md#254-releases-after-bo
 | REQ-SYSTEM-LABELING | The system labels against confirmed criteria; unreliable/insufficient data cannot train; no mandatory user annotation. |
 | REQ-LOCAL-INFERENCE | Runtime inference stays on the user's supported device and fails open when unavailable. |
 | REQ-TRANSFER-CONSENT | iCloud sync is not consent to external training; each external destination requires explicit authorization. |
-| REQ-ENCRYPTED-TRANSIT | App-controlled training exports, provider traffic and model delivery are encrypted in transit without plaintext fallback; file handoffs disclose the boundary of app control ([section 31](31-secure-training-model-delivery.md)). |
+| REQ-PII-REDACTION | Captured content is redacted on the device before it is stored: identifiers and person names are replaced by placeholders, unredacted text exists only in memory, and a capture that cannot be redacted is stored without text. The project's own training corpora pass the same redaction before any run ([section 31](31-privacy-consent-and-legal-notices.md)). |
+| REQ-NO-COLLECTION | The developer receives no user data: no account, analytics, telemetry, crash content or captured text, until a user explicitly opts into Premium. |
 | REQ-FREE | unpolar is free to download and use, permanently. Filtering, inference, model choice, model import, self-hosted fine-tuning and derivation never require payment or an account; Premium managed fine-tuning is the only paid offer. |
 | REQ-MODEL-ATOMIC | Switching or rolling back a model activates a compatible model, tokenizer, calibration and runtime tuple atomically; a failed activation keeps the previous tuple. |
 | REQ-ONE-TRAINING | Each starting model and personal adaptation is trained once, on the Mac model. Every iPhone and iPad model is derived from that trained model, records its parent and is never trained on labels itself. |

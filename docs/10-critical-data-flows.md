@@ -53,7 +53,8 @@ open with an observable degraded status, not a fabricated classification.
 ## Capture, synchronize and export
 
 1. The user marks minus or undo. The adapter snapshots bounded content and sends
-   one stable operation ID. Capture never waits for inference or model loading.
+   one stable operation ID; the redactor removes personal data in memory before
+   the commit (section 31.2). Capture never waits for inference or model loading.
 2. The persistence adapter validates then commits capture, causal event and outbox
    transactionally. Only then return saved-locally. A lost response retries the
    same ID; different bytes under an existing ID are rejected.

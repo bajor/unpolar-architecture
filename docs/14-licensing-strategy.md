@@ -96,18 +96,10 @@ text, labeled by the labeler and checked by our annotators. How well that
 transfers to real Polish pages is unmeasured (section 18). A new input is added
 to this register, with its source link and status, before any run reads it.
 
-**Personal data (GDPR).** Civil Comments texts can mention real people, so
-building a corpus from them processes personal data. **[design choice]** The
-project relies on legitimate interest (GDPR art. 6(1)(f)), assessed by the
-project itself without outside approval, in the
-[review record](research/2026-11-11-commercial-use-legal-review.md#7-decisions-applied-on-2026-11-11): the purpose is a filter
-each user runs for themselves; the texts were published by the platform's
-operator; e-mail addresses, URLs, user handles and phone numbers are removed
-before any run; no training text is shipped or published; models output scores,
-not text. Synthetic and annotator-written text contains no real people.
-Annotators' recorded political leaning (8.9) is special-category data, so the
-annotator agreement asks for explicit written consent (art. 9(2)(a)). LIC-01
-fails a corpus manifest without the scrub record.
+**Personal data.** Civil Comments texts can mention real people. The scrub
+before every run, the legitimate-interest assessment and annotator consent
+are defined in [section 31](31-privacy-consent-and-legal-notices.md#313-project-training-corpora);
+LIC-01 fails a corpus manifest without the scrub record.
 
 Before an input is admitted, the trainer's manifest must identify its exact
 revision/terms, jurisdictional/content constraints, redistribution status,

@@ -40,7 +40,7 @@ steps:
     if_changed:
       - shared/contracts/**
     steps:
-      - label: "shared-contracts: swift module-check (TYPE-01 TEST-01 CON-01)"
+      - label: "shared-contracts: swift module-check, PII fixtures (TYPE-01 TEST-01 CON-01 PRIV-01)"
         command: make module-check MODULE=shared-contracts LANG=swift
         agents:
           queue: macos
@@ -144,12 +144,12 @@ steps:
       - features/feedback-collection/**
       - shared/contracts/**
     steps:
-      - label: "feedback-collection: swift module-check (TYPE-01 TEST-01 PROP-01)"
+      - label: "feedback-collection: swift module-check (TYPE-01 TEST-01 PROP-01 PRIV-01)"
         command: make module-check MODULE=feedback-collection LANG=swift
         agents:
           queue: macos
         timeout_in_minutes: 20
-      - label: "feedback-collection: typescript module-check (TYPE-01 TEST-01 PROP-01)"
+      - label: "feedback-collection: typescript module-check (TYPE-01 TEST-01 PROP-01 PRIV-01)"
         command: make module-check MODULE=feedback-collection LANG=typescript
         timeout_in_minutes: 20
       - label: "feedback-collection: capture and sync model (FORM-01)"
@@ -188,7 +188,7 @@ steps:
       - features/local-training/**
       - shared/contracts/**
     steps:
-      - label: "local-training: python module-check, derivation types, licenses and export (TYPE-01 TEST-01 PROP-01 MODEL-04 LIC-01)"
+      - label: "local-training: python module-check, derivation types, licenses, scrub and export (TYPE-01 TEST-01 PROP-01 MODEL-04 LIC-01 PRIV-01)"
         command: make module-check MODULE=local-training LANG=python
         timeout_in_minutes: 20
         artifact_paths: "build/results/local-training/**/*"
@@ -234,7 +234,7 @@ steps:
         agents:
           queue: macos
         timeout_in_minutes: 30
-      - label: "smoke journeys on a fresh install and egress check (SMK-01 SEC-01 FREE-01)"
+      - label: "smoke journeys on a fresh install, egress and redaction check (SMK-01 SEC-01 FREE-01 PRIV-01)"
         command: make apple-smoke
         depends_on:
           - apple-test-ios

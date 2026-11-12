@@ -54,7 +54,7 @@ modules:
     kind: feature
     languages: [swift, typescript]
     depends_on: [shared-contracts]
-    requirements: [REQ-MINUS-UNDO]
+    requirements: [REQ-MINUS-UNDO, REQ-PII-REDACTION, REQ-NO-COLLECTION]
     release: R1
     device_perf: false
   - id: device-sync
@@ -70,7 +70,7 @@ modules:
     kind: feature
     languages: [python]
     depends_on: [shared-contracts]
-    requirements: [REQ-PERSONAL-OPTIN, REQ-SYSTEM-LABELING, REQ-FREE, REQ-USER-MODELS, REQ-ONE-TRAINING, REQ-COMMERCIAL-USE]
+    requirements: [REQ-PERSONAL-OPTIN, REQ-SYSTEM-LABELING, REQ-FREE, REQ-USER-MODELS, REQ-ONE-TRAINING, REQ-COMMERCIAL-USE, REQ-PII-REDACTION]
     release: R1
     device_perf: false
   - id: platform-apple
@@ -78,7 +78,7 @@ modules:
     kind: platform
     languages: [swift]
     depends_on: [content-filtering, feedback-collection, filter-settings, model-management]
-    requirements: [REQ-DEVICE-FLOOR, REQ-OPEN-SOURCE]
+    requirements: [REQ-DEVICE-FLOOR, REQ-OPEN-SOURCE, REQ-NO-COLLECTION]
     release: R1
     device_perf: true
   - id: platform-web-extension

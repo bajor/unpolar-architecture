@@ -12,7 +12,7 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 | Entity | Single authoritative owner | Required identity/provenance |
 |---|---|---|
 | Ephemeral content observation | content-filtering | Page/session, native content key or scoped fallback, text revision, selected representation and bounded input digest |
-| CapturedContent | feedback-collection | Capture ID, bounded raw representation, Unicode/UTF-8 capture profile, source identity, truncation/reason, time and representation hash |
+| CapturedContent | feedback-collection | Capture ID, bounded `RedactedText` or none (metadata-only), redaction rule-set version and per-language mode ([section 31.2](31-privacy-consent-and-legal-notices.md#312-redaction-on-the-device-before-storage)), Unicode/UTF-8 capture profile, source identity, truncation/reason, time and representation hash |
 | FeedbackEvent | feedback-collection | Event/device/account namespace, capture ref, mark/undo operation, causal predecessor IDs, optional criteria revision |
 | ClassificationObservation | content-filtering | Exact model/base/adapter/calibration/runtime/tokenizer/prompt/profile/input/context revisions; scored/abstained/unavailable |
 | FilterCriteria/UserPreferences | filter-settings | User-confirmed immutable revision, explicit rules/exceptions and enabled settings |
@@ -25,8 +25,9 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 
 ## Capture and synchronization
 
-1. The site adapter snapshots only the marked item's bounded text before DOM reuse.
-   It reuses the event ID on bridge retry.
+1. The site adapter snapshots only the marked item's bounded body text before DOM
+   reuse, and the redactor removes personal data in memory before anything is
+   written (section 31.2). It reuses the event ID on bridge retry.
 2. The capture adapter atomically commits content, event and outbox. A saved receipt
    means durable local persistence. Inference is optional independent enrichment.
    Missing text creates an explicit metadata-only mark, never invented labels.
@@ -59,7 +60,7 @@ and cleared when its ownership scope ends. No cache dump of raw text enters CI.
 | Data | Device persistence | User iCloud | External trainer | Development evidence |
 |---|---|---|---|---|
 | Unmarked browsing text | No; bounded transient memory/IPC only | No | No | Synthetic fixtures only |
-| Marked bounded capture + event | Yes | Yes when enabled/account available | Explicit authorized snapshot only | Synthetic/redacted reproduction only |
+| Marked capture (redacted text only, 31.2) + event | Yes | Yes when enabled/account available | Explicit authorized snapshot only | Synthetic/redacted reproduction only |
 | Settings/criteria/revisions | Yes | User configuration sync | Only the required confirmed training revision | Synthetic only |
 | Endpoint secrets and trust keys | Platform secure storage | No content-record copying | Protocol-scoped authentication only | Never |
 | Model choice: release digest, kind, teacher tuple hash, generation ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model) rule 6) | Yes | User configuration sync | No | Synthetic only |

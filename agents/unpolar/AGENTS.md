@@ -19,6 +19,10 @@ always revealable.
   frameworks there. Effects run only in Adapters.
 - Only the Mac model is trained. The iPhone and iPad model is derived from it
   by `local-training derive`; never add a separate iOS training path.
+- Captured text is stored, synced, exported and logged only as `RedactedText`
+  (section 31.2, PRIV-01). Never add a field, log line or diagnostic that
+  carries raw page text, author names, handles or profile links, and never
+  send user data to the developer (REQ-NO-COLLECTION).
 - unpolar is free. Never put anything except Premium managed training behind a
   purchase, account or entitlement check (FREE-01), and never make the public
   repository depend on the closed Premium service (OSS-01). Users' own
