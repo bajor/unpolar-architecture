@@ -81,7 +81,9 @@ the [secure delivery protocol](31-secure-training-model-delivery.md#312-consent-
 
 ## Erasure, retention and undo
 
-Undo changes the effective preference; it is not erasure. Store sensitive captured
+Undo changes the effective preference; it is not erasure. Removing a row on the
+Collected data screen ([section 31.7](31-privacy-consent-and-legal-notices.md#317-collected-data-see-remove-and-count))
+erases that row. Store sensitive captured
 text separately from the append-only metadata log so an authorized erasure can
 remove the payload and retain a minimal non-content tombstone. Propagate deletion
 through device/iCloud and known endpoint receipts, purge local caches/snapshots,

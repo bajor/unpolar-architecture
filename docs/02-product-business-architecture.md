@@ -67,6 +67,9 @@ The same pipeline applies to self-hosted and future Premium training.
 - Require explicit consent before external training uploads; iCloud sync alone
   never authorizes them. A personal model is never imposed on another user.
 - Expose one minus control and undo; no manual annotation step in the user flow.
+- Show every collected row and how many rows were collected over time; let the
+  user remove rows and see exactly what an export will send before it is sent
+  (REQ-DATA-VISIBILITY).
 - Explain skipped/insufficient training data without asking the user to label it.
 
 ### Stable requirement references
@@ -96,6 +99,7 @@ behavior. Release order is in [section 25.4](25-roadmap.md#254-releases-after-bo
 | REQ-PII-REDACTION | Captured content is redacted on the device before it is stored: identifiers and person names are replaced by placeholders, unredacted text exists only in memory, and a capture that cannot be redacted is stored without text. The project's own training corpora pass the same redaction before any run ([section 31](31-privacy-consent-and-legal-notices.md)). |
 | REQ-NO-COLLECTION | The developer receives no user data: no account, analytics, telemetry, crash content or captured text, until a user explicitly opts into Premium. |
 | REQ-SENSITIVE-BY-DEFAULT | Everything a user marks, writes as criteria or trains is handled as data that can reveal their political opinions: it stays on their devices, is excluded from backups, is never summarized for anyone else, and leaves only by a transfer the user confirms each time ([section 31.1](31-privacy-consent-and-legal-notices.md#sensitive-by-default)). |
+| REQ-DATA-VISIBILITY | Every user, with or without Premium, can see each collected row as stored, remove any row before export, and see how many rows were collected and how that number changed over time. An export sends exactly the rows the user last saw in its preview. Collection works the same for every user. |
 | REQ-INFORMED-CONSENT | Before first use the user accepts one mandatory agreement (Terms of Use, Privacy Policy and a plain-language summary) that describes everything the system does, including that what they mark can reveal their political views; until then the app and extension do nothing. There is no other agreement; data leaves the user's devices only by a transfer confirmed each time (REQ-TRANSFER-CONSENT). The app shows the license notices and states that model results can be wrong ([section 31.5](31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)). |
 | REQ-FREE | unpolar is free to download and use, permanently. Filtering, inference, model choice, model import, self-hosted fine-tuning and derivation never require payment or an account; Premium managed fine-tuning is the only paid offer. |
 | REQ-MODEL-ATOMIC | Switching or rolling back a model activates a compatible model, tokenizer, calibration and runtime tuple atomically; a failed activation keeps the previous tuple. |

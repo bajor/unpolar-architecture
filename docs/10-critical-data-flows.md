@@ -65,7 +65,9 @@ open with an observable degraded status, not a fabricated classification.
    are excluded from effective training input.
 5. The user exports a cloud-confirmed snapshot with exact membership and sync
    boundary. Unsynced offline devices are disclosed. Unavailable iCloud keeps work
-   pending; no silent cloud-first bypass is permitted.
+   pending; no silent cloud-first bypass is permitted. The export preview shows
+   exactly the rows and fields that will be sent; the user can remove rows, and
+   only the confirmed preview's snapshot is exported (section 31.7).
 6. Before file/user-endpoint delivery, recheck consent, destination and generation.
    At-least-once transfer deduplicates event IDs and validates compressed and
    decompressed limits. A receipt means durable ingest, not completed training.

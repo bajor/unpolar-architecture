@@ -98,7 +98,7 @@ second copy of the same algorithm as the only oracle.
 | Model promotion | `PromotionDecision` offers a candidate only if it passes every hard check, its improvement's 95% interval lies above zero and no slice regresses beyond tolerance; Mac and iPhone and iPad decisions are independent. Generate ties, intervals touching zero, one platform better and the other worse, missing records and an uncompared current model. |
 | Personal preference and rhetoric | Minus is never a rhetoric label or an implicit positive for other content; disabled or mismatched personal adaptation cannot affect the decision; reveal and filtering disablement remain effective. |
 | Presentation | Results for another page, content revision, policy revision or model generation cannot change current presentation. Generate recycled DOM identities, navigation and reveal during inference. |
-| Export and privacy | Revoked captures are excluded; absent consent cannot create an external-upload effect; exported metadata and permitted content follow the pinned contract. Generate replay and consent revocation boundaries. |
+| Export and privacy | Revoked and removed captures are excluded; an export equals the confirmed preview's snapshot; statistics equal counts recomputed from the log; absent consent cannot create an external-upload effect; exported metadata and permitted content follow the pinned contract. Generate replay and consent revocation boundaries. |
 
 **[verified]** [fast-check](https://fast-check.dev/docs/introduction/) supports
 JavaScript/TypeScript generation and shrinking;

@@ -35,6 +35,7 @@ type: Reference
 | Derived model | The optimized iPhone and iPad decision model derived from the Jev-type primary; the reference recipe uses an encoder student, pruning and quantization. Not necessarily the same architecture or question interface; never trained on labels. Section 8.10. |
 | Distillation | Training a small student model to reproduce a larger model's output scores on unlabeled text. Section 8.10. |
 | Teacher and student | Distillation terms for the primary model (teacher, Mac) and the derived model distilled from it (student, iPhone and iPad). Section 8.10 rule 5. |
+| Collected data screen | The screen in the containing app that lists every collected row, removes rows, previews exports and shows collection statistics. Section 31.7. |
 | Performance record | Quality per metric and slice on a named evaluation set, device cost and any comparison, kept with every model and shown in the model history. Sections 8.7 and 8.10 rule 8. |
 | Model release | The unit users import: a signed `release.json` listing every file by SHA-256, shipped as one tar file, holding a Mac model, an iPhone and iPad model, or both. Each platform's model is chosen and rolled back separately. Section 8.10 rules 5 and 6. |
 | Head-only derivation | Distilling only new output heads onto the frozen released student backbone, for personal adaptations and custom criteria. Premium runs a full derivation instead. Section 8.10. |

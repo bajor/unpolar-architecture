@@ -27,8 +27,8 @@ depend on this: it removes personal data before storage anyway (31.2).
 The App Store privacy label is "Data Not Collected" for as long as this holds.
 Premium (section 25.4) changes it and needs its own privacy design, label and
 consent before it is built, including the 30-day retention of the user's
-Premium models and performance records (8.10 rule 8). SEC-01 observes network, filesystem and diagnostics
-for egress; LEGAL-01 checks the label against that egress inventory.
+Premium models and performance records (8.10 rule 8). SEC-01 observes
+network, filesystem and diagnostics for egress; LEGAL-01 checks the label against that egress inventory.
 
 ### Sensitive by default
 
@@ -38,7 +38,8 @@ views, and unpolar cannot know in advance what a user will mark
 (REQ-SENSITIVE-BY-DEFAULT, gate PRIV-03). All of it is therefore handled as
 special-category data (political opinions, GDPR art. 9) wherever it is:
 captures, feedback events, criteria revisions, labels, training snapshots,
-personal adapters and their derived heads, and the model-choice record.
+personal adapters and their derived heads, the two model-choice records and
+the performance records of personal models (8.7).
 
 1. **Stays on the user's devices.** Stored with iOS Data Protection
    `complete` (readable only while the device is unlocked) in the App Group
@@ -223,8 +224,8 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
    explains that Safari will warn that the extension can read and change pages
    on the listed sites, and what unpolar does with that access.
 7. **Always reachable in Settings:** the agreement and its version, the
-   consent record, the iCloud sync setting, "delete all collected data",
-   withdrawal and the acknowledgements.
+   consent record, the iCloud sync setting, the Collected data screen (31.7),
+   "delete all collected data", withdrawal and the acknowledgements.
 
 ## 31.6 Documents and store declarations
 
@@ -258,7 +259,40 @@ system: not a prohibited practice or an Annex III high-risk use, and not a
 chatbot, content generator or emotion-recognition system that article 50
 covers. The AI notice is therefore voluntary.
 
-## 31.7 Acceptance
+## 31.7 Collected data: see, remove and count
+
+**[user requirement, 2026-11-12]** (REQ-DATA-VISIBILITY, gate VIEW-01).
+Collection works the same for every user, with or without Premium: one
+agreement (31.5), the same redaction (31.2) and the same store. The containing
+app has one Collected data screen, reachable from Settings:
+
+1. **Rows.** Every collected row, newest first: the redacted text exactly as
+   stored, the site, the date and its status (eligible for training, undone,
+   metadata-only, removed or exported). Nothing stored is left out of the list.
+2. **Remove.** The user removes any row, one at a time or by selection.
+   Removing erases the row's text everywhere it is stored (the device, and
+   iCloud when sync is on), keeps only a non-content tombstone, and keeps the
+   row out of every later export and training run
+   ([section 9](09-data-architecture.md#erasure-retention-and-undo)).
+   **[design choice]** Removal is the only action, so the screen stays simple;
+   there is no separate "exclude but keep".
+3. **Export preview.** Before any export, to a file, a self-hosted endpoint or
+   Premium (after R3), the app shows exactly the rows and fields the export
+   will send, rendered from the snapshot bytes, with the destination. This
+   preview is the per-transfer confirmation (31.5 item 3). The user can remove
+   rows there with the same action, and the preview updates. The export sends
+   only the snapshot of the preview the user confirmed, bound by its digest.
+4. **Statistics.** The number of rows collected, eligible, undone, removed and
+   exported, and a chart of rows collected per week since the first capture,
+   so the user sees how collection grows over time. The device computes them
+   from the event log when the screen opens. They are shown only to the user
+   and never leave the app ("Sensitive by default", item 4).
+
+Rows, removal and statistics ship with local capture in R1; the export preview
+ships with export in R2
+([section 25.4](25-roadmap.md#254-releases-after-bootstrap)).
+
+## 31.8 Acceptance
 
 - PRIV-01 fixtures for Polish and English: every identifier class is removed;
   names are removed in strict mode, and in tagger mode where qualified;
@@ -274,6 +308,11 @@ covers. The AI notice is therefore voluntary.
 - No code path stores, syncs, exports or logs a raw extracted text value; the
   types make it uncompilable.
 - PRIV-02 passes for every evaluation report used in a release.
+- The Collected data screen lists every stored row with its redacted text;
+  removing a row erases its text from the App Group store and the iCloud
+  payload, and no later export contains it. An export sends exactly the rows of
+  the confirmed preview. Statistics equal the counts recomputed from a fixture
+  event log, and computing them sends nothing (VIEW-01, SEC-01).
 - On a fresh install the app shows exactly one agreement, and the app and
   extension do nothing until it is accepted; a changed document shows it again;
   exports and uploads ask for confirmation each time (LEGAL-01).

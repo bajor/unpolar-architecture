@@ -54,7 +54,7 @@ modules:
     kind: feature
     languages: [swift, typescript]
     depends_on: [shared-contracts]
-    requirements: [REQ-MINUS-UNDO, REQ-PII-REDACTION, REQ-NO-COLLECTION, REQ-SENSITIVE-BY-DEFAULT]
+    requirements: [REQ-MINUS-UNDO, REQ-PII-REDACTION, REQ-NO-COLLECTION, REQ-SENSITIVE-BY-DEFAULT, REQ-DATA-VISIBILITY]
     release: R1
     device_perf: false
   - id: device-sync
@@ -62,7 +62,7 @@ modules:
     kind: feature
     languages: [swift]
     depends_on: [shared-contracts, feedback-collection]
-    requirements: [REQ-TRANSFER-CONSENT, REQ-SENSITIVE-BY-DEFAULT]
+    requirements: [REQ-TRANSFER-CONSENT, REQ-SENSITIVE-BY-DEFAULT, REQ-DATA-VISIBILITY]
     release: R2
     device_perf: false
   - id: local-training
