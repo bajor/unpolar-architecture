@@ -179,6 +179,9 @@ A valid signature alone does not prove correct App Groups/Safari permissions.
 It also checks that the archived `Info.plist` files carry exactly the
 `UIRequiredDeviceCapabilities` keys and deployment targets in `distribution`
 and that the macOS executables are arm64-only (DEV-01, [ADR-0026](adr/0026-app-store-device-restriction.md)).
+The same step runs LEGAL-01 on the archive: current legal documents, the
+generated Acknowledgements and the privacy manifests
+([section 31.6](31-privacy-consent-and-legal-notices.md#316-documents-and-store-declarations)).
 The archive is checked rather than the source because Xcode has been
 reported to inject the key itself
 ([Apple Developer Forums](https://developer.apple.com/forums/thread/773044)).

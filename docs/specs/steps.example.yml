@@ -234,7 +234,7 @@ steps:
         agents:
           queue: macos
         timeout_in_minutes: 30
-      - label: "smoke journeys on a fresh install, egress and redaction check (SMK-01 SEC-01 FREE-01 PRIV-01)"
+      - label: "smoke journeys on a fresh install: consent, egress and redaction (SMK-01 SEC-01 FREE-01 PRIV-01 LEGAL-01)"
         command: make apple-smoke
         depends_on:
           - apple-test-ios

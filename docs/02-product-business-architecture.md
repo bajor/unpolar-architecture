@@ -61,6 +61,8 @@ The same pipeline applies to self-hosted and future Premium training.
   no iPhone and iPad version, and how to add one (REQ-MODEL-PAIR).
 - Allow editing criteria, disabling personal adaptation, returning to the selected
   starting model, and switching models without applying an incompatible adapter.
+- Show the Terms of Use and Privacy Policy and require acceptance before the
+  extension does anything; ask for each opt-in separately (section 31.5).
 - Require explicit consent before external training uploads; iCloud sync alone
   never authorizes them. A personal model is never imposed on another user.
 - Expose one minus control and undo; no manual annotation step in the user flow.
@@ -92,6 +94,7 @@ behavior. Release order is in [section 25.4](25-roadmap.md#254-releases-after-bo
 | REQ-TRANSFER-CONSENT | iCloud sync is not consent to external training; each external destination requires explicit authorization. |
 | REQ-PII-REDACTION | Captured content is redacted on the device before it is stored: identifiers and person names are replaced by placeholders, unredacted text exists only in memory, and a capture that cannot be redacted is stored without text. The project's own training corpora pass the same redaction before any run ([section 31](31-privacy-consent-and-legal-notices.md)). |
 | REQ-NO-COLLECTION | The developer receives no user data: no account, analytics, telemetry, crash content or captured text, until a user explicitly opts into Premium. |
+| REQ-INFORMED-CONSENT | Before unpolar reads or stores anything, the user reads and accepts the current Terms of Use and Privacy Policy. Capture, iCloud sync, each export destination, personal training and Premium upload each need their own opt-in, off by default and revocable. The app shows the license notices and states that model results can be wrong ([section 31.5](31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)). |
 | REQ-FREE | unpolar is free to download and use, permanently. Filtering, inference, model choice, model import, self-hosted fine-tuning and derivation never require payment or an account; Premium managed fine-tuning is the only paid offer. |
 | REQ-MODEL-ATOMIC | Switching or rolling back a model activates a compatible model, tokenizer, calibration and runtime tuple atomically; a failed activation keeps the previous tuple. |
 | REQ-ONE-TRAINING | Each starting model and personal adaptation is trained once, on the Mac model. Every iPhone and iPad model is derived from that trained model, records its parent and is never trained on labels itself. |

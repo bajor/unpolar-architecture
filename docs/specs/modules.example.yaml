@@ -78,7 +78,7 @@ modules:
     kind: platform
     languages: [swift]
     depends_on: [content-filtering, feedback-collection, filter-settings, model-management]
-    requirements: [REQ-DEVICE-FLOOR, REQ-OPEN-SOURCE, REQ-NO-COLLECTION]
+    requirements: [REQ-DEVICE-FLOOR, REQ-OPEN-SOURCE, REQ-NO-COLLECTION, REQ-INFORMED-CONSENT]
     release: R1
     device_perf: true
   - id: platform-web-extension

@@ -27,7 +27,7 @@ depend on this: it removes personal data before storage anyway (31.2).
 The App Store privacy label is "Data Not Collected" for as long as this holds.
 Premium (section 25.4) changes it and needs its own privacy design, label and
 consent before it is built. SEC-01 observes network, filesystem and diagnostics
-for egress.
+for egress; LEGAL-01 checks the label against that egress inventory.
 
 ## 31.2 Redaction on the device before storage
 
@@ -124,7 +124,66 @@ under pseudonymous annotator IDs, and appear in reports only as aggregates.
 PRIV-02 refuses an evaluation manifest that records a leaning without a
 consent record.
 
-## 31.5 Acceptance
+## 31.5 Notices and consent before first use
+
+**[design choice]** (REQ-INFORMED-CONSENT, gate LEGAL-01).
+
+1. **Terms first.** The first launch of the containing app shows a short
+   plain-language summary, then the full Terms of Use and Privacy Policy. The
+   user ticks an unticked box and taps "I agree". Until then the Safari
+   extension does nothing: it reads, classifies and stores nothing, and pages
+   stay unchanged.
+2. **Consent record.** The app stores, on the device only, the version and
+   SHA-256 of each accepted document, the time and the app version. A changed
+   document asks again at the next launch; the extension pauses until the user
+   accepts.
+3. **Separate opt-ins.** Each is off by default, explained when it is first
+   needed, revocable in Settings and never bundled with the terms:
+   - capture: minus marks and local storage of redacted examples (31.2);
+   - iCloud sync of captures and settings (R2);
+   - each export destination (REQ-TRANSFER-CONSENT);
+   - personal training on collected examples (R3);
+   - Premium upload, with its own notice (after R3).
+4. **Safari access.** Before sending the user to Safari's settings, the app
+   explains that Safari will warn that the extension can read and change pages
+   on the listed sites, and what unpolar does with that access.
+5. **Always reachable in Settings:** the documents and their versions, the
+   consent record, every opt-in, "delete all captured data", and the
+   acknowledgements.
+
+## 31.6 Documents and store declarations
+
+The project writes the texts; they are versioned Markdown in
+`platform/apple/legal/`, rendered in the app and on the project website. They
+are not lawyer-reviewed (owner decision, section 18), so each states only what
+LEGAL-01 and SEC-01 verify about the system.
+
+| Document | Must state |
+|---|---|
+| Terms of Use | unpolar is free; it is provided as is to the extent applicable law allows, and consumers keep the mandatory rights of their country; the user defines their own filter; model results are probabilities, can be wrong and are not judgments about facts or people; any item can be revealed; unpolar is not a parental-control, safety or moderation tool; imported models and criteria are the user's responsibility; the code is Apache-2.0; Apple's standard EULA governs App Store distribution; how to contact the developer |
+| Privacy Policy | who the developer is and how to contact them; that the developer collects no data (31.1); what the app reads, processes and stores on the device, why and for how long; on-device redaction (31.2); iCloud uses the user's own Apple account; exports go only where the user sends them; how to delete everything and withdraw each consent; the user's rights; no tracking, advertising or sale of data; how changes are announced |
+| Acknowledgements | license texts and notices of everything shipped: pico (Apache-2.0, Qwen attribution), the derived iOS model (e5-small MIT notice and the pico notice), llama.cpp (MIT) and every SwiftPM dependency, generated from `licenses.yaml` and the lock files |
+| AI notice | in onboarding and Settings: unpolar uses machine-learning models on the device; they make mistakes; dimming is a suggestion the user controls |
+
+Store declarations, checked at release:
+
+- **Privacy policy link** in App Store Connect and inside the app
+  (**[verified]** [App Review Guidelines 5.1.1(i)](https://developer.apple.com/app-store/review/guidelines/)).
+- **Privacy label** "Data Not Collected", recorded in
+  `platform/apple/legal/app-privacy.yaml` (31.1).
+- **Privacy manifests** (`PrivacyInfo.xcprivacy`) in the app and the
+  extension: no tracking, no tracking domains, no collected data types, and an
+  approved reason for every required-reason API the code uses. **[verified]**
+  Uploads have needed those reasons since 2024-05-01
+  ([Apple](https://developer.apple.com/news/?id=r1henawx)).
+- **Age rating** answered from the shipped features.
+
+**[assumption]** Under the EU AI Act, unpolar's models are a minimal-risk
+system: not a prohibited practice or an Annex III high-risk use, and not a
+chatbot, content generator or emotion-recognition system that article 50
+covers. The AI notice is therefore voluntary.
+
+## 31.7 Acceptance
 
 - PRIV-01 fixtures for Polish and English: every identifier class is removed;
   names are removed in qualified and strict modes; redaction is idempotent and
@@ -135,3 +194,8 @@ consent record.
 - No code path stores, syncs, exports or logs a raw extracted text value; the
   types make it uncompilable.
 - PRIV-02 passes for every evaluation report used in a release.
+- On a fresh install the extension reads and stores nothing before the terms
+  are accepted; every opt-in starts off; a changed document pauses the
+  extension until accepted (LEGAL-01).
+- Every document and store declaration in 31.6 is in the release archive or
+  App Store Connect and matches the system (LEGAL-01).
