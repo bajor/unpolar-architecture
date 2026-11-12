@@ -29,7 +29,8 @@ always revealable.
   without a confirmation each time (PRIV-03).
 - A change to what unpolar reads, stores, syncs or sends updates the Privacy
   Policy, the privacy label answers and, if needed, the consent screens in the
-  same change (section 31.6, LEGAL-01). Never add an opt-in that starts on.
+  same change (section 31.6, LEGAL-01). Never add a second agreement: a new
+  data use goes into the one agreement, whose new version is shown again.
 - unpolar is free. Never put anything except Premium managed training behind a
   purchase, account or entitlement check (FREE-01), and never make the public
   repository depend on the closed Premium service (OSS-01). Users' own

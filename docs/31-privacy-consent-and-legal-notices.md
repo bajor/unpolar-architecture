@@ -80,7 +80,7 @@ page --> [site adapter] --> {item text} --> [classifier] --> dim or show
                           [redactor] --+--> RedactedText --> [capture store]
                                        |                         |
                                        |                         v
-                                       |                 iCloud (R2, opt-in)
+                                       |                 iCloud (R2, setting)
                                        |                 export (consent)
                                        |
                                        +--> cannot redact --> mark stored
@@ -184,30 +184,46 @@ consent record.
 
 ## 31.5 Notices and consent before first use
 
-**[design choice]** (REQ-INFORMED-CONSENT, gate LEGAL-01).
+**[user requirement, 2026-11-12]** One agreement, mandatory, before the app is
+used (REQ-INFORMED-CONSENT, gate LEGAL-01).
 
-1. **Terms first.** The first launch of the containing app shows a short
-   plain-language summary, then the full Terms of Use and Privacy Policy. The
-   user ticks an unticked box and taps "I agree". Until then the Safari
-   extension does nothing: it reads, classifies and stores nothing, and pages
-   stay unchanged.
-2. **Consent record.** The app stores, on the device only, the version and
-   SHA-256 of each accepted document, the time and the app version. A changed
-   document asks again at the next launch; the extension pauses until the user
-   accepts.
-3. **Separate opt-ins.** Each is off by default, explained when it is first
-   needed, revocable in Settings and never bundled with the terms:
-   - capture: minus marks and local storage of redacted examples (31.2);
-   - iCloud sync of captures and settings (R2);
-   - each export destination (REQ-TRANSFER-CONSENT);
-   - personal training on collected examples (R3);
-   - Premium upload, with its own notice (after R3).
-4. **Safari access.** Before sending the user to Safari's settings, the app
+1. **One agreement before first use.** The first launch of the containing app
+   shows one agreement: a plain-language summary followed by the full Terms of
+   Use and Privacy Policy (31.6). The user ticks one unticked box and taps
+   "I agree". The box reads, in substance: "I have read the Terms of Use and
+   Privacy Policy. I understand that what I mark, the criteria I write and my
+   personal model can reveal my political views, and I agree that unpolar
+   processes them on my devices as described." Until the user agrees, the app
+   shows only the agreement and the Safari extension does nothing: it reads,
+   classifies and stores nothing, and pages stay unchanged.
+2. **The summary states at least:** unpolar reads the text of posts on the
+   listed sites and classifies it on the device; what the user marks with
+   minus is stored on their devices after redaction (31.2); marks, criteria
+   and personal models can reveal political views and are handled as
+   sensitive data (31.1); the developer receives nothing (31.1); captures are
+   not in backups, and a new device starts empty unless iCloud sync is on;
+   exports and Premium uploads ask for confirmation each time; model results
+   can be wrong and any item can be revealed; how to delete everything and how
+   to withdraw.
+3. **No other agreement.** Everything the agreement describes works without
+   another agreement: capture and the settings work at once, and personal
+   training starts when the user chooses it (REQ-PERSONAL-OPTIN). iCloud sync
+   is a setting, off by default. The only later confirmation is per
+   transfer: an export or Premium upload names the destination and asks each
+   time, because REQ-TRANSFER-CONSENT requires it and the data can reveal
+   political views (31.1). That is a confirmation, not a second agreement.
+4. **Consent record.** The app stores, on the device only, the agreement
+   version, the SHA-256 of each document, the time and the app version. A
+   changed document shows the agreement again at the next launch; the app and
+   extension wait until the user accepts.
+5. **Withdrawal.** Withdrawing the agreement in Settings stops the extension
+   and offers to delete all collected data (31.1 item 5).
+6. **Safari access.** Before sending the user to Safari's settings, the app
    explains that Safari will warn that the extension can read and change pages
    on the listed sites, and what unpolar does with that access.
-5. **Always reachable in Settings:** the documents and their versions, the
-   consent record, every opt-in, "delete all captured data", and the
-   acknowledgements.
+7. **Always reachable in Settings:** the agreement and its version, the
+   consent record, the iCloud sync setting, "delete all collected data",
+   withdrawal and the acknowledgements.
 
 ## 31.6 Documents and store declarations
 
@@ -257,8 +273,8 @@ covers. The AI notice is therefore voluntary.
 - No code path stores, syncs, exports or logs a raw extracted text value; the
   types make it uncompilable.
 - PRIV-02 passes for every evaluation report used in a release.
-- On a fresh install the extension reads and stores nothing before the terms
-  are accepted; every opt-in starts off; a changed document pauses the
-  extension until accepted (LEGAL-01).
+- On a fresh install the app shows exactly one agreement, and the app and
+  extension do nothing until it is accepted; a changed document shows it again;
+  exports and uploads ask for confirmation each time (LEGAL-01).
 - Every document and store declaration in 31.6 is in the release archive or
   App Store Connect and matches the system (LEGAL-01).
