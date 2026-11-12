@@ -26,7 +26,8 @@ depend on this: it removes personal data before storage anyway (31.2).
 
 The App Store privacy label is "Data Not Collected" for as long as this holds.
 Premium (section 25.4) changes it and needs its own privacy design, label and
-consent before it is built. SEC-01 observes network, filesystem and diagnostics
+consent before it is built, including the 30-day retention of the user's
+Premium models and performance records (8.10 rule 8). SEC-01 observes network, filesystem and diagnostics
 for egress; LEGAL-01 checks the label against that egress inventory.
 
 ### Sensitive by default

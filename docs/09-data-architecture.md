@@ -20,7 +20,7 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 | Sync state and delivery receipts | device-sync | Account partition, cloud change state, exact acknowledged IDs/digests, retry/consent scope |
 | DatasetSnapshot | device-sync | Exact eligible event IDs/digests, causal projection, criteria/schema/profile versions, sync boundary and split membership |
 | TrainingLabel/report | local-training | Criteria/taxonomy purpose, labeler/prompt/reliability versions, evidence/abstention and accepted/rejected reasons |
-| ModelArtifact | model-management consumes trainer output | Starting model, purpose, runtime/tokenizer/quantization, calibration, dataset/splits/license manifest, signer and content digests; for a derived artifact, `derived_from`, recipe and agreement report digests instead of a training dataset |
+| ModelArtifact | model-management consumes trainer output | Starting model, purpose, runtime/tokenizer/quantization, calibration, dataset/splits/license manifest, signer and content digests; for a derived artifact, `derived_from`, recipe and agreement report digests instead of a training dataset; performance record digest ([section 8.7](08-ml-architecture.md#87-model-release-record)) |
 | Device activation | model-management | Device-local generation and validated complete artifact tuple; user authorization and previous tuple |
 
 ## Capture and synchronization
@@ -64,6 +64,7 @@ and cleared when its ownership scope ends. No cache dump of raw text enters CI.
 | Settings/criteria/revisions | Yes | User configuration sync | Only the required confirmed training revision | Synthetic only |
 | Endpoint secrets and trust keys | Platform secure storage | No content-record copying | Protocol-scoped authentication only | Never |
 | Model choices, one for Mac and one for iPhone and iPad: release digest, model tuple hash, generation ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model) rule 6) | Yes | User configuration sync | No | Synthetic only |
+| Model performance records | Yes, in the model history | With the model choice metadata | Premium keeps each record and model 30 days ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model) rule 8) | Synthetic only |
 | Model weights and fitted calibration | Local artifact store | Metadata only in CloudKit; explicit file transfer separate | Trainer owns authorized input/output | Approved public/synthetic artifacts only |
 | Logs, screenshots, crash dumps, traces | Bounded diagnostic policy | No automatic upload | No automatic upload | Private access, redaction and retention policy |
 

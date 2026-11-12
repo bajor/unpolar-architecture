@@ -70,9 +70,9 @@ lowered (ADR-0023).
 | Release | Modules | Requirements delivered |
 |---|---|---|
 | R1 | `model-management` (bundled profile models), `content-filtering` (small fixed site list), `filter-settings`, `feedback-collection` (local capture with on-device redaction, and undo), `local-training` (`derive` only, run by the project to produce the bundled iOS model from stock pico) | REQ-AGENCY, REQ-REVEAL-PRECEDENCE, REQ-MINUS-UNDO (local capture), REQ-LOCAL-INFERENCE, REQ-EFFICIENCY, REQ-DEVICE-FLOOR, REQ-ONE-TRAINING, REQ-COMMERCIAL-USE, REQ-FREE, REQ-OPEN-SOURCE, REQ-PII-REDACTION, REQ-NO-COLLECTION, REQ-SENSITIVE-BY-DEFAULT, REQ-INFORMED-CONSENT |
-| R2 | `device-sync` (CloudKit, export), `model-management` (dataset-tuned model, validated import of user models, rollback), `local-training` (public fine-tuning and distillation toolkit with `scrub`, `train`, `derive`, `check` and `package`, section 8.11) | REQ-MODEL-CHOICE, REQ-MODEL-ATOMIC, REQ-TRANSFER-CONSENT, REQ-USER-MODELS |
+| R2 | `device-sync` (CloudKit, export), `model-management` (dataset-tuned model, validated import of user models, rollback), `local-training` (public fine-tuning and distillation toolkit with `scrub`, `train`, `derive`, `check`, `compare` and `package`, section 8.11) | REQ-MODEL-CHOICE, REQ-MODEL-ATOMIC, REQ-TRANSFER-CONSENT, REQ-USER-MODELS |
 | R3 | `local-training` (self-hosted personal training) | REQ-PERSONAL-OPTIN, REQ-SYSTEM-LABELING |
-| Premium | Closed Premium service and in-app package in `et/unpolar/unpolar-premium`: managed fine-tuning and derivation of the user's models. Starts only after R1 to R3 are complete | No new requirement; built under REQ-FREE, REQ-OPEN-SOURCE, REQ-TRANSFER-CONSENT and REQ-INFORMED-CONSENT |
+| Premium | Closed Premium service and in-app package in `et/unpolar/unpolar-premium`: managed fine-tuning and derivation of the user's models. Starts only after R1 to R3 are complete | REQ-PREMIUM-BEST; built under REQ-FREE, REQ-OPEN-SOURCE, REQ-TRANSFER-CONSENT and REQ-INFORMED-CONSENT |
 
 **[user requirement, 2026-11-12]** R1 focuses on the apps and on collecting
 data legally: on-device redaction before storage (section 31.2) and consent

@@ -58,7 +58,8 @@ The same pipeline applies to self-hosted and future Premium training.
 - Import a model the user trained or obtained (file, AirDrop, iCloud Drive or
   URL), validate it and activate it; no account, payment or approval from us.
 - Show the Mac model and the iPhone and iPad model separately, each with its
-  provenance, and let the user choose and roll back each one (REQ-USER-MODELS).
+  provenance and performance record, and let the user choose and roll back each
+  one (REQ-USER-MODELS, REQ-PREMIUM-BEST).
 - Allow editing criteria, disabling personal adaptation, returning to the selected
   starting model, and switching models without applying an incompatible adapter.
 - Show one mandatory agreement before first use and do nothing until it is
@@ -103,6 +104,7 @@ behavior. Release order is in [section 25.4](25-roadmap.md#254-releases-after-bo
 | REQ-EFFICIENCY | unpolar does not noticeably drain the battery or slow browsing: inference latency, memory, energy and Safari responsiveness stay within measured per-device budgets ([section 29](29-device-performance.md)). |
 | REQ-DEVICE-FLOOR | The App Store offers unpolar only on Apple silicon Macs and on iPhones and iPads at Apple's gaming performance tier (iPhone 15 Pro class and later, M1 and later iPads), with deployment target 26.0. The restriction is made only through store settings: the app never checks the device or shows a not-supported message after install. Caps and budgets are measured on the floor devices (iPhone Air, iPad Air M3, MacBook Air M4). |
 | REQ-OPEN-SOURCE | All unpolar code is open source under Apache-2.0 except Premium (the managed training service and the in-app Premium package), which is closed. The app built from the public repository is complete without it. |
+| REQ-PREMIUM-BEST | Premium offers a new model for a platform only when it measures better than the model that platform runs, on the same evaluation. The Mac and the iPhone and iPad models are decided separately, so an update may change one platform, the other or both. Premium records the performance of every model it produces or compares, and keeps those models and records for 30 days so the user can roll back to any of them. |
 | REQ-USER-MODELS | Users can fine-tune models themselves with the open-source tools on hardware they control and import their own models into the app. The user chooses the Mac model and the iPhone and iPad model independently; a user's iPhone and iPad model need not be derived from their Mac model. The app accepts any model that passes the same hard checks as the project's models: the decision contract, the profile caps, the manifest and signature checks and the toolkit's model gates ([section 30](30-inference-placement.md), [section 8.11](08-ml-architecture.md#811-public-fine-tuning-and-distillation-toolkit)). |
 
 ## 2.1 The two operating modes
@@ -142,10 +144,12 @@ our infrastructure, and they download and install it, continuing to run inferenc
 deletion of uploaded data.
 
 **[design choice]** Premium fine-tunes the user's Mac model on their consented
-data, then runs a full derivation from that fine-tuned model, so the user also
-receives their own personalized iPhone and iPad model, not only added heads
-([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model)). The
-two artifacts are delivered as one pair. Every input to the Premium pipeline is
+data, then runs a full derivation from that fine-tuned model, so the user can
+also receive their own personalized iPhone and iPad model, not only added heads
+([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model)). Each
+new model is offered only if it measures better than the model the user's device
+runs on that platform (REQ-PREMIUM-BEST, 8.10 rule 8): an update may change
+only the Mac model, only the iPhone and iPad model, or both. Every input to the Premium pipeline is
 approved for commercial use in the license register (REQ-COMMERCIAL-USE).
 
 Premium changes **where training occurs, not where inference occurs**. The
@@ -227,6 +231,9 @@ When Premium exists, it adds an orchestration policy on top of the same contract
 - **Manual trigger**: up to N times per month.
 - **Data-window rollover**: each fine-tune pins a **dataset revision**; after
   training, a fresh collection window opens for the next round (see docs/11).
+- **Only better models**: each platform's candidate is offered only if it beats
+  the model the device runs; models and records are kept 30 days for rollback
+  (REQ-PREMIUM-BEST).
 
 This orchestration is **not** built in V1. V1 is entirely manual (the user presses
 Export, trains, and imports). It is described here only to show that the dataset

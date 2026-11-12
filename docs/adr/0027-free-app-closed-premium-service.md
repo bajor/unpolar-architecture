@@ -43,6 +43,10 @@ that Premium comes last, only after everything else is done.
 
 - REQ-FREE, REQ-OPEN-SOURCE and REQ-USER-MODELS in section 2. Gates FREE-01
   and OSS-01 in section 20.
+- REQ-PREMIUM-BEST: Premium offers each platform's model only when the open
+  `local-training compare` step shows it is better than what the device runs,
+  and keeps the user's models and their records for 30 days for rollback
+  (section 8.10 rule 8, gate PROMO-01).
 - Premium is the only exception to the one-repository rule
   ([ADR-0019](0019-product-monorepo.md)); it depends on the public code,
   never the reverse. Until Premium exists, the public release pipeline ships

@@ -132,6 +132,11 @@ trust, rollback target and user-visible override behavior. Quality and privacy
 reviewers approve release independently of the implementation agent. A failed
 model gate cannot be repaired by changing the benchmark to match model behavior.
 
+Every model also has a **performance record**: quality per metric and slice on a
+named evaluation set, device cost against the budgets (section 29), and any
+comparison with another model on the same set (8.10 rule 8). The release lists
+it by digest, and the app shows it in the model history.
+
 ## 8.8 Personal labeling and training
 
 **[design choice]** The system, not the user, executes this pipeline:
@@ -157,6 +162,8 @@ model gate cannot be repaired by changing the benchmark to match model behavior.
    separate held-out sets. Then run head-only derivation (8.10 rule 4) for
    iPhone and iPad. Write one release with the models that pass their gates:
    both, or only the Mac model when the derivation fails (8.10 rules 4 to 6).
+   Premium offers each platform's model only when it is better than the one
+   the device runs (8.10 rule 8).
 6. Record criteria revision, labeling model/prompt version, reliability policy,
    accepted/rejected counts, split membership and parent artifact in the model card.
    Import is staged; user activation is explicit. Disabling adaptation restores
@@ -308,7 +315,8 @@ Rules:
      new starting-model release, because every starting model must be a
      complete choice on every device (REQ-MODEL-CHOICE). A self-hosted run
      writes a release with only the Mac model and says why the student failed;
-     iPhone and iPad keep the model they run.
+     iPhone and iPad keep the model they run. Premium decides each platform
+     separately (rule 8).
 5. **Independent Mac and iOS models [user requirement, 2026-11-12]
    (REQ-USER-MODELS).** In distillation terms the primary is the *teacher* and
    a derived model is its *student*. The user chooses the Mac model and the
@@ -316,7 +324,9 @@ Rules:
    hard checks as the project's models: `local-training check` (8.11 rule 1)
    and the app's on-device checks (MODEL-03). A user's iPhone and iPad model
    need not be distilled from their Mac model. The project's iPhone and iPad
-   models are always students of a trained Mac model (REQ-ONE-TRAINING).
+   models are always students of a trained Mac model (REQ-ONE-TRAINING), and
+   so are Premium's, though not always of the Mac model the device runs
+   (rule 8).
    - *Mac screen and fallback.* The Mac screens items with an encoder, and
      falls back to it, only when that encoder's agreement report was measured
      against the active Mac model, because the screen threshold comes from the
@@ -378,6 +388,45 @@ Rules:
    once per starting-model release; self-hosted users run head-only
    derivations; Premium runs a full derivation per user and retraining, which
    makes step 2 GPU time the main Premium cost per user **[assumption]**.
+8. **Premium offers only better models [user requirement, 2026-11-12]
+   (REQ-PREMIUM-BEST).** Premium (after R3,
+   [section 25.4](25-roadmap.md#254-releases-after-bootstrap)) holds itself to
+   models that beat what the user runs:
+   1. Each run fine-tunes a Mac candidate and derives an iPhone and iPad
+      candidate from it (full derivation, rule 4).
+   2. `local-training compare` (8.11) evaluates each candidate and the model
+      the user's device runs on that platform on the same evaluation: the
+      run's held-out personal split (8.8 step 4), the public evaluation set
+      (8.9) and device cost against the budgets (section 29).
+   3. A candidate is better only if it passes every hard check, the 95%
+      confidence interval of its improvement in the primary metric lies above
+      zero, and no slice regresses beyond the tolerance. The benchmark steward
+      (8.2) sets the metric and the tolerance **[design choice; values not
+      set]**.
+   4. Each platform is decided separately: Premium offers the Mac model, the
+      iPhone and iPad model, both or neither. Example: the iPhone and iPad
+      candidate beats the current iPhone and iPad model, but the Mac candidate
+      scores worse than the current Mac model, so Premium offers only the
+      iPhone and iPad model and the Mac keeps its model and screen. An offered
+      Mac model brings the student derived from it as its screen (rule 5),
+      whether or not iPhone and iPad take that student.
+   5. When Premium cannot evaluate the model a device runs, such as a user
+      import it does not hold, the candidate's record says it was not
+      compared, and the user decides.
+   6. Every candidate and every compared model gets a performance record
+      (8.7), offered or not, and the app shows the records in its model
+      history.
+   7. Premium keeps every model it produced for the user, with its record, for
+      30 days after it was produced, so the user can roll back to any of them.
+      After 30 days, or on the user's deletion request, it deletes them. The
+      device keeps its previous model for local rollback as before
+      ([section 10](10-critical-data-flows.md#train-validate-activate-and-roll-back)).
+   8. Activating an offered model stays an explicit user action on each
+      device (section 2.0).
+
+   Self-hosted users can run the same `compare` step; Premium must, and adds
+   no model capability that self-hosting lacks
+   ([ADR-0027](adr/0027-free-app-closed-premium-service.md)).
 
 **Why the student is not pruned pico.** The pico Q8_0 file holds about 760
 million parameters **[computed: 811,843,104 bytes at 1.0625 bytes per Q8_0
@@ -405,6 +454,7 @@ internally.
 | `local-training train` | Fine-tunes a Jev-type teacher (LoRA or full) on labeled examples in the decision format and fits calibration (8.10 step 1) | Teacher adapter, calibration, training report |
 | `local-training derive` | Distills, trims, prunes, quantizes and exports the student, full or head-only (8.10 steps 2 to 7, rule 4) | Student artifact and agreement report, or a failure report |
 | `local-training check` | Runs the project's model gates on a release: MODEL-01, MODEL-04, MODEL-05, the agreement gates for a student (8.10 rule 3), the runtime envelope (PERF-08), the host load increment and the public part of the evaluation (8.9: the functional suites and the published evaluation set) against the project's thresholds | Check report bound to the release digest |
+| `local-training compare` | Evaluates a candidate and the model a device runs on the same evaluation set and applies the promotion rule (8.10 rule 8) | Comparison report and a decision per platform |
 | `local-training package` | Writes and signs `release.json` with the user's enrolled key and builds the release file (8.10 rule 6) | One release file to import |
 
 Rules:

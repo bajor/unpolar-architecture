@@ -188,7 +188,7 @@ steps:
       - features/local-training/**
       - shared/contracts/**
     steps:
-      - label: "local-training: python module-check, derivation types, licenses, scrub and export (TYPE-01 TEST-01 PROP-01 MODEL-04 LIC-01 PRIV-01)"
+      - label: "local-training: python module-check, derivation types, licenses, scrub and export (TYPE-01 TEST-01 PROP-01 MODEL-04 LIC-01 PRIV-01 PROMO-01)"
         command: make module-check MODULE=local-training LANG=python
         timeout_in_minutes: 20
         artifact_paths: "build/results/local-training/**/*"

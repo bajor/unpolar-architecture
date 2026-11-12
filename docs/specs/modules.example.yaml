@@ -70,7 +70,7 @@ modules:
     kind: feature
     languages: [python]
     depends_on: [shared-contracts]
-    requirements: [REQ-PERSONAL-OPTIN, REQ-SYSTEM-LABELING, REQ-FREE, REQ-USER-MODELS, REQ-ONE-TRAINING, REQ-COMMERCIAL-USE, REQ-PII-REDACTION]
+    requirements: [REQ-PERSONAL-OPTIN, REQ-SYSTEM-LABELING, REQ-FREE, REQ-USER-MODELS, REQ-ONE-TRAINING, REQ-COMMERCIAL-USE, REQ-PII-REDACTION, REQ-PREMIUM-BEST]
     release: R1
     device_perf: false
   - id: platform-apple
