@@ -195,8 +195,10 @@ jevos is a separate open-source implementation, not evidence of those internals.
   Mac and turns iPhone and iPad filtering off while it is chosen (8.10 rule 5).
   `ArtifactValidation` checks format, profile, caps and contract (MODEL-03);
   the memory guard and governor apply as for bundled models. Users make them
-  with the open-source `local-training train` and `derive` commands on their own
-  hardware, or any tool that produces the same contract. A user's model and
+  with the open-source toolkit (`local-training train`, `derive`, `check` and
+  `package`, section 8.11) on their own hardware, or any tool that produces the
+  same contract; either way the release needs a passing `local-training check`
+  report, the same checks as the project's releases. A user's model and
   data are theirs: the license register governs only what the project ships
   and runs.
 - **[assumption]** A user's Mac model with another architecture than pico has

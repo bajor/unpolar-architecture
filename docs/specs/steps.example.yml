@@ -192,6 +192,11 @@ steps:
         command: make module-check MODULE=local-training LANG=python
         timeout_in_minutes: 20
         artifact_paths: "build/results/local-training/**/*"
+      - label: "local-training: public toolkit example, train to import on a fixture model (TOOL-01)"
+        command: make toolkit-example
+        agents:
+          queue: macos
+        timeout_in_minutes: 30
       - label: "local-training: python mutation on changed files (MUT-01)"
         command: make module-mutation MODULE=local-training LANG=python
         timeout_in_minutes: 30

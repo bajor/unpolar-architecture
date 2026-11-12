@@ -394,3 +394,46 @@ classification quality after structured pruning to 4% of its size
 **[assumption]**. The student is therefore a small pretrained encoder, and
 pruning applies to it (vocabulary and layers). A pruned pico variant can be
 evaluated later as another student through the same gates.
+
+
+## 8.11 Public fine-tuning and distillation toolkit
+
+**[user requirement, 2026-11-12]** Anyone can fine-tune and distill unpolar's
+models themselves, with the same tools and the same checks the project uses
+(REQ-USER-MODELS). The toolkit is `features/local-training`, Apache-2.0, in the
+public repository. The project builds its own releases with it, so there is
+one pipeline, not a public copy of a private one. Users get it in R2
+([section 25.4](25-roadmap.md#254-releases-after-bootstrap)); R1 uses `derive`
+internally.
+
+| Command | What it does | Output |
+|---|---|---|
+| `local-training scrub` | Applies the personal-data rule set to a corpus ([section 31.3](31-privacy-consent-and-legal-notices.md#313-project-training-corpora)) | Scrubbed corpus and scrub record |
+| `local-training train` | Fine-tunes a Jev-type teacher (LoRA or full) on labeled examples in the decision format and fits calibration (8.10 step 1) | Teacher adapter, calibration, training report |
+| `local-training derive` | Distills, trims, prunes, quantizes and exports the student, full or head-only (8.10 steps 2 to 7, rule 4) | Student artifact and agreement report, or a `mac-only` result |
+| `local-training check` | Runs the project's model gates on a release: MODEL-01, MODEL-04, MODEL-05, the agreement gates (8.10 rule 3), the runtime envelope (PERF-08), the host load increment and the public part of the evaluation (8.9: the functional suites and the published evaluation set) against the project's thresholds | Check report bound to the release digest |
+| `local-training package` | Writes and signs `release.json` with the user's enrolled key and builds the release file (8.10 rule 6) | One release file to import |
+
+Rules:
+
+1. **Same checks as ours.** `check` is the code the project's own pipelines
+   call: `make check-models`, `make check-artifact` and the model-artifact
+   pipeline run its subcommands (section 24). It omits only what a user cannot
+   run: the device lab and the private human-labeled holdout. The containing
+   app imports a release only with a passing check report bound to its digest,
+   then repeats its on-device checks, as it does for project releases:
+   signature, caps, contract, numerical validity on bundled fixtures, the load
+   guard and the first-run latency check (MODEL-03).
+2. **Release kinds** follow REQ-MODEL-PAIR (8.10 rule 5): a `paired` release
+   when the student passes, a `mac-only` release when only the teacher does.
+3. **The user's data stays with the user.** The toolkit runs on hardware the
+   user controls, an Apple silicon Mac or a Linux machine with a GPU, and sends
+   nothing anywhere. Examples captured by the app arrive already redacted
+   (31.2).
+4. **Licenses.** LIC-01 governs the project's inputs. For a user run, `check`
+   records every input's declared license in the release manifest; the user is
+   responsible for what they train on (Terms of Use, 31.6).
+5. **Guide.** `features/local-training/README.md` walks through one example
+   end to end: fine-tune stock pico on a small public example set, derive,
+   check, package and import. TOOL-01 runs that example in CI on a tiny
+   fixture model, so the guide cannot go stale.

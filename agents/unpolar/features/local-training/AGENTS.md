@@ -19,6 +19,9 @@ here ships in the signed app; no Apple or browser module may import it.
   an excluded or unlisted model, dataset or corpus; `licenses.yaml` is
   protected. Run the personal-data scrub before any corpus is used and record
   it in the corpus manifest (section 14).
+- The project builds its releases only with the public toolkit commands
+  (`scrub`, `train`, `derive`, `check`, `package`, section 8.11). Never add a
+  private training path or a second implementation of a check (TOOL-01).
 - Only the Mac (primary) model is trained on labels. Never add a training path,
   label input or example-fitted prototype for the iOS model; the iOS model comes
   only from `derive` (MODEL-04).
