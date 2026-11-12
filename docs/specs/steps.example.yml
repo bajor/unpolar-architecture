@@ -144,7 +144,7 @@ steps:
       - features/feedback-collection/**
       - shared/contracts/**
     steps:
-      - label: "feedback-collection: swift module-check (TYPE-01 TEST-01 PROP-01 PRIV-01)"
+      - label: "feedback-collection: swift module-check (TYPE-01 TEST-01 PROP-01 PRIV-01 PRIV-03)"
         command: make module-check MODULE=feedback-collection LANG=swift
         agents:
           queue: macos
@@ -239,7 +239,7 @@ steps:
         agents:
           queue: macos
         timeout_in_minutes: 30
-      - label: "smoke journeys on a fresh install: consent, egress and redaction (SMK-01 SEC-01 FREE-01 PRIV-01 LEGAL-01)"
+      - label: "smoke journeys on a fresh install: consent, egress and redaction (SMK-01 SEC-01 FREE-01 PRIV-01 PRIV-03 LEGAL-01)"
         command: make apple-smoke
         depends_on:
           - apple-test-ios

@@ -67,6 +67,11 @@ and cleared when its ownership scope ends. No cache dump of raw text enters CI.
 | Model weights and fitted calibration | Local artifact store | Metadata only in CloudKit; explicit file transfer separate | Trainer owns authorized input/output | Approved public/synthetic artifacts only |
 | Logs, screenshots, crash dumps, traces | Bounded diagnostic policy | No automatic upload | No automatic upload | Private access, redaction and retention policy |
 
+Captures, events, criteria, labels, snapshots, personal adapters and the model
+choice are special-category data by default: protection `complete`, excluded
+from backups, and off the device only by sync or a confirmed transfer
+([section 31.1](31-privacy-consent-and-legal-notices.md#sensitive-by-default)).
+
 Device-local IPC is transmission between processes; it is not off-device egress.
 No statement that unmarked content is never transmitted should conceal that IPC.
 The privacy gate observes network, filesystem and diagnostics, not only HTTP code.

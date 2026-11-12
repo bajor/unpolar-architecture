@@ -23,6 +23,10 @@ always revealable.
   (section 31.2, PRIV-01). Never add a field, log line or diagnostic that
   carries raw page text, author names, handles or profile links, and never
   send user data to the developer (REQ-NO-COLLECTION).
+- Treat captures, criteria, labels, snapshots, personal models and the model
+  choice as political-opinion data (section 31.1): protection `complete`,
+  excluded from backups, no printable description, and no export or upload
+  without a confirmation each time (PRIV-03).
 - A change to what unpolar reads, stores, syncs or sends updates the Privacy
   Policy, the privacy label answers and, if needed, the consent screens in the
   same change (section 31.6, LEGAL-01). Never add an opt-in that starts on.

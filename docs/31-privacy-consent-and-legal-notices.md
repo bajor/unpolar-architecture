@@ -29,6 +29,40 @@ Premium (section 25.4) changes it and needs its own privacy design, label and
 consent before it is built. SEC-01 observes network, filesystem and diagnostics
 for egress; LEGAL-01 checks the label against that egress inventory.
 
+### Sensitive by default
+
+**[user requirement, 2026-11-12]** What a user marks with minus, the criteria
+they write and the personal model trained from them can reveal their political
+views, and unpolar cannot know in advance what a user will mark
+(REQ-SENSITIVE-BY-DEFAULT, gate PRIV-03). All of it is therefore handled as
+special-category data (political opinions, GDPR art. 9) wherever it is:
+captures, feedback events, criteria revisions, labels, training snapshots,
+personal adapters and their derived heads, and the model-choice record.
+
+1. **Stays on the user's devices.** Stored with iOS Data Protection
+   `complete` (readable only while the device is unlocked) in the App Group
+   container, and in the app sandbox on Mac. Capture happens while the user
+   browses, so the device is unlocked; sync and re-redaction run only then.
+2. **Not in backups.** Every such file is excluded from iCloud Backup and
+   computer backups (`isExcludedFromBackup`), because backups are on by
+   default and would otherwise copy it off the device without the user acting.
+   It reaches the user's iCloud only through iCloud sync, a setting that is
+   off by default (R2). A new device without sync starts empty, and the
+   agreement says so (31.5).
+3. **Leaves only by a confirmed transfer.** An export or a Premium upload asks
+   for confirmation each time, naming the destination and stating that the
+   data can reveal political views (REQ-TRANSFER-CONSENT; explicit consent
+   under art. 9(2)(a) when someone other than the user receives it).
+4. **Never summarized for anyone else.** No statistics, counts or summaries of
+   it leave the app. Logs, diagnostics and crash reports never contain it:
+   these types have no printable description.
+5. **Deletable.** "Delete all collected data" removes captures, events,
+   labels, snapshots and personal adapters together (section 9), and offers
+   to delete personal models.
+6. **Premium** (after R3) would make the developer a recipient of
+   special-category data. Its privacy design must include a data protection
+   impact assessment (GDPR art. 35) before it is built.
+
 ## 31.2 Redaction on the device before storage
 
 **[design choice]** (REQ-PII-REDACTION, gate PRIV-01). Classification reads the
@@ -212,6 +246,9 @@ covers. The AI notice is therefore voluntary.
 - PRIV-01 fixtures for Polish and English: every identifier class is removed;
   names are removed in strict mode, and in tagger mode where qualified;
   redaction is idempotent and leaves no rule-set match.
+- Every file holding collected data has protection `complete` and is excluded
+  from backups; an export or upload without a per-transfer confirmation is
+  impossible (PRIV-03).
 - Redaction meets its budget: p95 at most 1 ms per 2,000-character item on
   the floor iPhone, no model load, at most 1 MB in the handler.
 - A smoke journey marks fixture items that contain every identifier class and
