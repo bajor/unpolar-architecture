@@ -26,8 +26,7 @@ type: Reference
 | Profile | A platform's model, runtime and caps behind the shared `InferencePort`: `ios-encoder` or `macos-decision`. Section 30. |
 | Model cap | Maximum model artifact bytes and peak handler footprint per profile. Section 29.3. |
 | Memory ledger | `perf/memory-ledger.yaml`: every allocation charged to the handler, steady or transient, with its maximum bytes; mapped weight files are recorded but not summed. Section 29.4. |
-| RedactedText | The only form in which captured text can be stored, synced or exported: built by the redactor after identifiers and person names are replaced by placeholders. Section 31.2. |
-| Strict mode | The default name redaction: every capitalized word that does not start a sentence and every all-capitals token becomes `[NAME]`; no model, so it fits the 1 ms redaction budget. Section 31.2. |
+| RedactedText | The only form in which captured text can be stored, synced or exported: built by the redactor after Apple's `NSDataDetector` replaced links, e-mail addresses, phone numbers and postal addresses with placeholders. Section 31.2. |
 | Runtime envelope | The measured runtime settings per profile in `perf/budgets.yaml` (compute units, shapes, llama.cpp options); PERF-08 rejects anything outside it. Section 30.2. |
 | Floor devices | iPhone Air, iPad Air M3 and MacBook Air M4: the tested reference, the required performance devices and the source of every measured number. The App Store also admits weaker Apple silicon devices, which are untested. Section 29.5. |
 | Work-count test | Deterministic test of messages, items, tokens and re-classifications per fixture (PERF-06). Section 29.6. |

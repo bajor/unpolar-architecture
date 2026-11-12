@@ -43,7 +43,7 @@ profiles:
         kind: detector
         charge: steady
         max_bytes: 1000000
-        source: estimate; NSDataDetector and one NSRegularExpression, no model
+        source: estimate; one NSDataDetector, no model
       - id: neural-engine-first-load
         owner_module: model-management
         kind: runtime
@@ -115,4 +115,4 @@ profiles:
         kind: detector
         charge: steady
         max_bytes: 1000000
-        source: estimate; NSDataDetector and one NSRegularExpression, no model
+        source: estimate; one NSDataDetector, no model

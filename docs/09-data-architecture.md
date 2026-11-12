@@ -12,7 +12,7 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 | Entity | Single authoritative owner | Required identity/provenance |
 |---|---|---|
 | Ephemeral content observation | content-filtering | Page/session, native content key or scoped fallback, text revision, selected representation and bounded input digest |
-| CapturedContent | feedback-collection | Capture ID, bounded `RedactedText` or none (metadata-only), redaction rule-set version and per-language mode ([section 31.2](31-privacy-consent-and-legal-notices.md#312-redaction-on-the-device-before-storage)), Unicode/UTF-8 capture profile, source identity, truncation/reason, time and representation hash |
+| CapturedContent | feedback-collection | Capture ID, bounded `RedactedText` or none (metadata-only), detector configuration version ([section 31.2](31-privacy-consent-and-legal-notices.md#312-redaction-on-the-device-before-storage)), Unicode/UTF-8 capture profile, source identity, truncation/reason, time and representation hash |
 | FeedbackEvent | feedback-collection | Event/device/account namespace, capture ref, mark/undo operation, causal predecessor IDs, optional criteria revision |
 | ClassificationObservation | content-filtering | Exact model/base/adapter/calibration/runtime/tokenizer/prompt/profile/input/context revisions; scored/abstained/unavailable |
 | FilterCriteria/UserPreferences | filter-settings | User-confirmed immutable revision, explicit rules/exceptions and enabled settings |

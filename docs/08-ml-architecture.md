@@ -450,7 +450,7 @@ internally.
 
 | Command | What it does | Output |
 |---|---|---|
-| `local-training scrub` | Applies the personal-data rule set to a corpus ([section 31.3](31-privacy-consent-and-legal-notices.md#313-project-training-corpora)) | Scrubbed corpus and scrub record |
+| `local-training scrub` | Removes links, e-mail addresses, phone numbers and postal addresses from a corpus with the app's `NSDataDetector` configuration, through a Swift helper on macOS ([section 31.3](31-privacy-consent-and-legal-notices.md#313-project-training-corpora)) | Scrubbed corpus and scrub record |
 | `local-training train` | Fine-tunes a Jev-type teacher (LoRA or full) on labeled examples in the decision format and fits calibration (8.10 step 1) | Teacher adapter, calibration, training report |
 | `local-training derive` | Distills, trims, prunes, quantizes and exports the student, full or head-only (8.10 steps 2 to 7, rule 4) | Student artifact and agreement report, or a failure report |
 | `local-training check` | Runs the project's model gates on a release: MODEL-01, MODEL-04, MODEL-05, the agreement gates for a student (8.10 rule 3), the runtime envelope (PERF-08), the host load increment and the public part of the evaluation (8.9: the functional suites and the published evaluation set) against the project's thresholds | Check report bound to the release digest |
