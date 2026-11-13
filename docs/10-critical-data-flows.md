@@ -29,7 +29,7 @@ Legend: --> device-local flow; ==> authorized external transfer
 
 ## Extract, classify and present
 
-1. The site adapter identifies the page/content revision and bounded representation.
+1. The site plugin identifies the page/content revision and bounded representation.
    Content script relays to background code, then the native extension. Validate
    origin, schema, size, deadline and correlation at each boundary.
 2. Classification orchestration computes the full semantic cache identity. A hit

@@ -25,7 +25,7 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 
 ## Capture and synchronization
 
-1. The site adapter snapshots only the marked item's bounded body text before DOM
+1. The site plugin snapshots only the marked item's bounded body text before DOM
    reuse, and the redactor removes personal data in memory before anything is
    written (section 31.2). It reuses the event ID on bridge retry.
 2. The capture adapter atomically commits content, event and outbox. A saved receipt

@@ -65,7 +65,7 @@ From the current `bajor/skills` catalog. Each is copied as-is.
 | `blast-radius` | Find what a change can break beyond the diff; complements `make impact` |
 | `correct` | Turn a repeated agent mistake into a check, type or lint |
 | `test-unit-review` | Audit new tests for redundancy and wrong scope |
-| `typescript-best-practices` | TypeScript in site adapters and the web extension |
+| `typescript-best-practices` | TypeScript in site plugins and the web extension |
 | `statechart` | TLA+ checking for activation and capture state machines (FORM-01) |
 | `create-verification-skill` | One-time generation of the local `verify-unpolar` skill once the app runs |
 | `maintain-verification-skill` | Manual periodic refresh of `verify-unpolar`; not a CI bot |
@@ -86,7 +86,7 @@ would crowd agent context), personal and unrelated skills, and
 |---|---|
 | `verify-unpolar` | How to build, run and verify each module: simulators, enabling the Safari extension, journeys, expected results |
 | `add-feature-module` | Ordered steps: registry entry, SwiftPM and pnpm targets, REQ-tagged tests, `make impact` check |
-| `add-site-adapter` | Site adapter under `features/content-filtering/sites/<site>` with fixtures and failure-open behavior |
+| `add-site-plugin` | Site plugin under `features/content-filtering/sites/<site>` with fixtures and failure-open behavior |
 | [`perf-check`](../agents/unpolar/.agents/skills/perf-check/SKILL.md) (draft) | Before finishing any change in `content-filtering`, `model-management`, `local-training`, `perf/` or `platform/apple`: run MODEL-01, LIC-01 and PERF-03 to PERF-08, update the ledger, keep settings inside the envelope, report numbers, never edit caps |
 | [`device-perf`](../agents/unpolar/.agents/skills/device-perf/SKILL.md) (draft) | Run PERF-01, PERF-02, MODEL-05 on device and the sustained run on the floor devices under the section 29.8 protocol: fresh process, kernel peak, 3 completions, kernel termination records |
 | [`model-artifact-check`](../agents/unpolar/.agents/skills/model-artifact-check/SKILL.md) (draft) | Validate a converted or derived model: export rules, MODEL-01, MODEL-04, MODEL-05, LIC-01, load increment against the ledger |

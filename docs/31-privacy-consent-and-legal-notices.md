@@ -75,7 +75,7 @@ stored, synced, exported or logged.
 ```text
 Legend: --> data flow   [ ] component   { } in memory only, never stored
 
-page --> [site adapter] --> {item text} --> [classifier] --> dim or show
+page --> [site plugin] --> {item text} --> [classifier] --> dim or show
                                  |
                                  | minus mark
                                  v
@@ -89,9 +89,9 @@ page --> [site adapter] --> {item text} --> [classifier] --> dim or show
                                                               without text
 ```
 
-1. **Extract less.** The site adapter extracts only the item's body text:
+1. **Extract less.** The site plugin extracts only the item's body text:
    never the author's name, handle, avatar, profile link, reply target,
-   timestamps or engagement counts. Each adapter's golden fixtures assert the
+   timestamps or engagement counts. Each plugin's golden fixtures assert the
    extracted fields.
 2. **Remove what Apple's data detector finds.** **[user decision,
    2026-11-12]** One `NSDataDetector` with the `.link`, `.phoneNumber` and

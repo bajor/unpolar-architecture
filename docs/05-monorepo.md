@@ -13,7 +13,7 @@ has one answer everywhere. Decision record: [ADR-0019](adr/0019-product-monorepo
 
 | Repository | Host | Purpose | Agent instructions |
 |---|---|---|---|
-| `unpolar` | Entire, `et/unpolar/unpolar` | Product: Apple app, Safari extension, site adapters, contracts, training, perf harness, repo tooling, app-specific skills and pipelines | [root template](../agents/unpolar/AGENTS.md) plus nested templates |
+| `unpolar` | Entire, `et/unpolar/unpolar` | Product: Apple app, Safari extension, site plugins, contracts, training, perf harness, repo tooling, app-specific skills and pipelines | [root template](../agents/unpolar/AGENTS.md) plus nested templates |
 | `unpolar-architecture` | Entire, `et/unpolar/unpolar-architecture` | This repository. Architecture under review. Moves to `unpolar/docs/architecture/` in bootstrap PR [1/8], then is archived read-only | [AGENTS.md](../AGENTS.md) |
 | `unpolar-premium` | Entire, `et/unpolar/unpolar-premium`, private | All Premium code, closed: the service (ingest, orchestration, managed compute, delivery, billing) and the in-app Premium Swift package, which plugs in through the public provider contracts. Assembles the Premium App Store build from a public release tag. Runs the public training and derivation pipeline pinned by tag ([ADR-0027](adr/0027-free-app-closed-premium-service.md)). Not created until Premium is built | Its own AGENTS.md |
 | `skills` | GitHub, `github.com/bajor/skills` | Source of truth for generic skills. Copied into `unpolar` with a lock file | Its own repository policy |

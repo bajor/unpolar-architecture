@@ -2,10 +2,10 @@
 type: Architecture View
 status: Proposed
 ---
-# 6. Browser and Safari adapters
+# 6. Site plugins
 
-**[design choice]** Site-specific extraction, fixtures, UI and presentation
-adapters are colocated under `features/content-filtering/adapters/sites/<site>`.
+**[design choice]** Site plugins, one per website, hold extraction, fixtures,
+UI and presentation code under `features/content-filtering/sites/<site>`.
 They are modules inside the product repository, not separate repositories or
 remotely installed code. Native/browser composition manifests enumerate supported
 platforms and sites from `modules.yaml` (section 5.4).
@@ -54,8 +54,8 @@ native invocation, storage access or a model loader to page code.
   available captions/title are text evidence, not audiovisual classification.
 - Bound extraction before constructing a large page string. Apply cross-language
   Unicode and UTF-8 fixtures and the full formatted model-token budget separately.
-- A broken site adapter reports degraded extraction and dims nothing. Other site
-  adapters continue. Do not infer that an empty extraction means the page is safe.
+- A broken site plugin reports degraded extraction and dims nothing. Other site
+  plugins continue. Do not infer that an empty extraction means the page is safe.
 
 ## Compatibility and resilience
 
@@ -68,5 +68,5 @@ scenarios, alongside each site's captured synthetic DOM fixtures.
 
 **Acceptance:** delayed inference cannot re-dim manually revealed or replaced
 content; bridge retries do not duplicate capture; no model/network/persistence
-logic exists in a site adapter; adding a site updates its owning module entry,
+logic exists in a site plugin; adding a site updates its owning module entry,
 fixtures, contracts and map without a new global implementation directory.

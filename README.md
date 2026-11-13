@@ -24,7 +24,7 @@ monorepo `et/unpolar/unpolar` as `docs/architecture/` ([roadmap](docs/25-roadmap
 | Area | Documents |
 |---|---|
 | Product and context | [01](docs/01-executive-summary.md), [02](docs/02-product-business-architecture.md), [03](docs/03-system-context.md) |
-| Structure | [04 features](docs/04-component-architecture.md), [05 monorepo](docs/05-monorepo.md), [06 Safari adapters](docs/06-plugin-architecture.md), [07 contracts](docs/07-module-catalog-contracts.md) |
+| Structure | [04 features](docs/04-component-architecture.md), [05 monorepo](docs/05-monorepo.md), [06 site plugins](docs/06-plugin-architecture.md), [07 contracts](docs/07-module-catalog-contracts.md) |
 | Model and data | [08 model assurance](docs/08-ml-architecture.md), [09 data and privacy](docs/09-data-architecture.md), [31 privacy, consent and legal notices](docs/31-privacy-consent-and-legal-notices.md), [10 flows](docs/10-critical-data-flows.md), [11 versions](docs/11-versioning-architecture.md) |
 | Decisions | [12 technology](docs/12-technology-decisions.md), [14 licensing](docs/14-licensing-strategy.md), [ADRs](docs/adr/) |
 | Agents and verification | [17 Entire](docs/17-entire-architecture.md), [20 enforcement](docs/20-enforcement.md), [21 skills](docs/21-skills.md), [22 Apple tooling](docs/22-apple-verification.md), [23 feature map and formal checks](docs/23-feature-maps-and-formal-verification.md), [24 Buildkite](docs/24-buildkite-automation.md), [27 functional core](docs/27-functional-core-verification.md) |

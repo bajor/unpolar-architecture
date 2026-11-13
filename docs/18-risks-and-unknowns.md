@@ -34,7 +34,7 @@ damage if wrong.
 | Harness hook support outside Claude Code | Codex, Pi and OpenCode hook capabilities unconfirmed | Tooling owner: PR [7/8]; Buildkite stays authoritative |
 | Registry drift from real imports | DEP-01 depends on per-language import extraction | Tooling owner: seeded undeclared import fails in PR [2/8] |
 | Buildkite Entire integration in preview | One aggregate check per pipeline; check name not yet observed | CI owner: `entire trail merge --dry-run` blocked by a failing build before first product merge |
-| Site DOM drift and accessibility | No site adapters yet; markup changes without notice | Feature owner: fixtures per site, failure-open extraction, smoke journeys |
+| Site DOM drift and accessibility | No site plugins yet; markup changes without notice | Feature owner: fixtures per site, failure-open extraction, smoke journeys |
 | CloudKit scheduling and account change (R2) | Not exercised | Sync owner: account change, offline, quota, crash and replay tests |
 | Erasure and exported copies (R2) | Undo is not deletion; exported or trained effects cannot be recalled | Privacy owner: retention and tombstone policy, disclosed limits |
 | Artifact signer trust (R2 import) | Hash or signature alone is not trust | Security owner: trust enrollment and archive limits |

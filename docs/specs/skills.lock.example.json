@@ -22,7 +22,7 @@
   "local_skills": [
     "verify-unpolar",
     "add-feature-module",
-    "add-site-adapter",
+    "add-site-plugin",
     "device-perf",
     "safari-extension-debug"
   ]

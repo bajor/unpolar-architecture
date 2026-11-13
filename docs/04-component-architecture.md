@@ -15,7 +15,7 @@ first-party product languages.
 
 | Functionality | Release | Responsibility and state authority | Private adapters and UI |
 |---|---|---|---|
-| `content-filtering` | R1 | Extraction identity, inference requests, pure presentation policy, ephemeral bounded classification cache and per-page generations | Site DOM adapters, Safari message adapters, dim/reveal UI, inference runtime port |
+| `content-filtering` | R1 | Extraction identity, inference requests, pure presentation policy, ephemeral bounded classification cache and per-page generations | Site plugins, Safari message adapters, dim/reveal UI, inference runtime port |
 | `feedback-collection` | R1 | Bounded captures, mark/undo causal events, transactional local capture/outbox | Minus/undo UI, process-safe App Group persistence, capture validation |
 | `filter-settings` | R1 | User criteria, thresholds, enable/reveal rules and immutable revision transitions | Settings UI, preference persistence port |
 | `model-management` | R1 bundled profile models; R2 import and rollback | Artifact validation, selected starting model, staged activation and device-local rollback generation; the containing app compiles the model into the App Group once, the extension only loads it ([section 30](30-inference-placement.md)) | Model selector, archive reader, compiler/specializer, runtime loader, artifact source |
