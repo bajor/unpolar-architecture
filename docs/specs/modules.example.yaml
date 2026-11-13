@@ -36,9 +36,9 @@ modules:
   - id: filter-settings
     path: features/filter-settings
     kind: feature
-    languages: [swift]
+    languages: [swift, typescript]
     depends_on: [shared-contracts]
-    requirements: [REQ-AGENCY, REQ-SENSITIVE-BY-DEFAULT]
+    requirements: [REQ-AGENCY, REQ-SENSITIVE-BY-DEFAULT, REQ-SITE-CHOICE]
     release: R1
     device_perf: false
   - id: content-filtering
@@ -46,9 +46,20 @@ modules:
     kind: feature
     languages: [swift, typescript]
     depends_on: [shared-contracts, model-management, filter-settings]
-    requirements: [REQ-REVEAL-PRECEDENCE, REQ-LOCAL-INFERENCE, REQ-EFFICIENCY]
+    requirements: [REQ-REVEAL-PRECEDENCE, REQ-LOCAL-INFERENCE, REQ-EFFICIENCY, REQ-SITE-CHOICE]
     release: R1
     device_perf: true
+    sites:
+      - id: x
+        name: X
+        matches: ["https://x.com/*", "https://twitter.com/*"]
+        reads: [post text]
+        release: R1
+      - id: youtube
+        name: YouTube
+        matches: ["https://www.youtube.com/*", "https://m.youtube.com/*"]
+        reads: [video titles, comment text]
+        release: R1
   - id: feedback-collection
     path: features/feedback-collection
     kind: feature
@@ -85,7 +96,7 @@ modules:
     path: platform/web-extension
     kind: platform
     languages: [typescript]
-    depends_on: [content-filtering, feedback-collection]
+    depends_on: [content-filtering, feedback-collection, filter-settings]
     requirements: []
     release: R1
     device_perf: true

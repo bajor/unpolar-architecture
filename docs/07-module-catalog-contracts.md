@@ -39,18 +39,24 @@ that advanced type machinery is required in Swift, TypeScript or Python.
   unauthorized, transient unavailable, resource limit, conflict and integrity error.
   A transient error supplies retry eligibility and bounded backoff metadata;
   authorization/integrity failures never retry as success or silently fall back.
+- `SiteId` names one bundled site plugin. It is constructed only from an entry
+  of the generated site catalog ([section 6](06-plugin-architecture.md#site-plugins)).
+  A site ID in stored or synced preferences that this app version does not
+  know, for example one written by a newer version on another device, is kept
+  unchanged and is inactive here.
 
 ## Important boundaries
 
 | Contract and owner | Typed input and output | Preconditions and postconditions |
 |---|---|---|
-| `SitePlugin`, content-filtering | `PageSession + CapabilitySet -> ContentObservation[]`; generation-bound `PresentationCommand -> Applied | Stale | Unsupported` | Match approved origin; bounded extraction; preserve content/accessibility; no persistence or inference in site code |
+| `SitePlugin`, content-filtering | `PageSession + CapabilitySet -> ContentObservation[]`; generation-bound `PresentationCommand -> Applied | Stale | Unsupported` | Runs only while its site's state is `on` ([section 6](06-plugin-architecture.md#activation-on-a-page)); match approved origin; bounded extraction; preserve content/accessibility; no persistence, inference or settings logic in site code |
 | `InferencePort`, content-filtering | `InferenceRequest(inputDigest, profile, artifactSet, contextRevision, tokenBudget) -> ClassificationObservation` | Validate model/profile compatibility; scores identify exact inputs; no user text in diagnostics; resource failure leaves content revealable |
 | `EvaluatePresentation`, content-filtering | Immutable observation + preferences + optional category membership + page/generation/reveal state -> instruction | Pure; missing/untrusted evidence cannot dim; reveal/disable and current generation take precedence |
 | `Capture`, feedback-collection | `CaptureRequest(eventId, RedactedText or metadata-only, source identity, criteriaRevision?, observationStatus) -> DurableReceipt | CaptureError` | Only the redactor constructs `RedactedText` (31.2); inference-independent; receipt only after atomic content/event/outbox commit; replay of same ID and digest returns same receipt |
 | `FeedbackTransition`, feedback-collection | Immutable causal event set + `MarkUnwanted | Revoke(observedHeads) -> projection + declared effects` | Minus is preference only; undo is not positive feedback; unresolved conflicts/revoked marks excluded from training |
 | `CollectionStatistics`, feedback-collection | Event log + capture statuses + export receipts -> counts by status and rows collected per week | Pure and on device only; the same log gives the same result ([section 31.7](31-privacy-consent-and-legal-notices.md#317-collected-data-see-remove-and-count)) |
-| `PreferencesTransition`, filter-settings | Confirmed criteria/policy command + current revision -> new immutable revision or conflict | Never mutate detector meanings; personal predictions require matching confirmed criteria; conflicts are explicit |
+| `PreferencesTransition`, filter-settings | Confirmed criteria/policy command, `SetFiltering(on | off)` or `SetSiteFiltering(SiteId, on | off)` + current revision + site catalog -> new immutable revision or conflict | Never mutate detector meanings; personal predictions require matching confirmed criteria; a catalog site without a stored choice is off; unknown site IDs are preserved; conflicts are explicit |
+| `SiteStatus`, filter-settings | Preferences revision + site catalog + agreement accepted + per-site Safari access (`granted`, `notGranted` or `unknown`) + current page's plugin health -> one `SiteStatus` per catalog site | Pure; `Paused(agreementMissing | filteringOff)`, `Off`, `NeedsSafariAccess`, `Degraded(reason)` or `On`, decided in that order ([section 6](06-plugin-architecture.md#choosing-sites)); `unknown` access never yields `NeedsSafariAccess` by itself |
 | `SyncPort`, device-sync | Account-scoped pending records + persisted change state -> receipts/change batch | Idempotent IDs; acknowledge content and its event consistently; account switch pauses old queue; no permanent background-process promise |
 | `ExportPreview`, device-sync | `DatasetSnapshot` + destination -> rendered rows and fields + snapshot digest | Renders exactly the snapshot bytes; removing a row erases it and yields a new snapshot; only a confirmed preview's digest can be exported (31.7) |
 | `TrainingExportSink`, device-sync | Consented immutable `DatasetSnapshot` -> durable ingest receipt or error | Snapshot pins exact event set and projection; cloud-first export uses cloud-confirmed records; recheck destination consent |
@@ -89,6 +95,8 @@ Model: absent --> fetched --> validated --> staged --> active(generation)
 Capture: pending --> committed --> cloud-confirmed --> exported --> delivered
             |           |                 |
          rejected    local pending      consent withdrawn: stop delivery
+
+Site on a page: inert --> active(preferences revision) --> inert: reveal all
 ```
 
 | Boundary | State owner / cancellation | Retry and idempotency | Security and privacy |

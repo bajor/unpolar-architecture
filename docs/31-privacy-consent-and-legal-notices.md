@@ -186,8 +186,10 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
    processes them on my devices as described." Until the user agrees, the app
    shows only the agreement and the Safari extension does nothing: it reads,
    classifies and stores nothing, and pages stay unchanged.
-2. **The summary states at least:** unpolar reads the text of posts on the
-   listed sites and classifies it on the device; what the user marks with
+2. **The summary states at least:** unpolar reads the text of items only on
+   the sites the user turns on, each site off until then
+   ([section 6](06-plugin-architecture.md#choosing-sites)), and classifies it
+   on the device; what the user marks with
    minus is stored on their devices after redaction (31.2); marks, criteria
    and personal models can reveal political views and are handled as
    sensitive data (31.1); the developer receives nothing (31.1); captures are
@@ -208,12 +210,16 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
    extension wait until the user accepts.
 5. **Withdrawal.** Withdrawing the agreement in Settings stops the extension
    and offers to delete all collected data (31.1 item 5).
-6. **Safari access.** Before sending the user to Safari's settings, the app
-   explains that Safari will warn that the extension can read and change pages
-   on the listed sites, and what unpolar does with that access.
+6. **Sites and Safari access.** After the agreement, onboarding shows every
+   site plugin, all off, with what unpolar reads on each, and the user turns
+   on the sites they want. Before sending the user to Safari's settings, the
+   app explains that Safari will warn that the extension can read and change
+   pages on the supported sites, that unpolar acts only on the sites the user
+   turned on, and that the user can allow just those sites in Safari.
 7. **Always reachable in Settings:** the agreement and its version, the
-   consent record, the iCloud sync setting, the Collected data screen (31.7),
-   "delete all collected data", withdrawal and the acknowledgements.
+   consent record, the site list with its switches (section 6), the iCloud
+   sync setting, the Collected data screen (31.7), "delete all collected
+   data", withdrawal and the acknowledgements.
 
 ## 31.6 Documents and store declarations
 
@@ -225,7 +231,7 @@ LEGAL-01 and SEC-01 verify about the system.
 | Document | Must state |
 |---|---|
 | Terms of Use | unpolar is free; it is provided as is to the extent applicable law allows, and consumers keep the mandatory rights of their country; the user defines their own filter; model results are probabilities, can be wrong and are not judgments about facts or people; any item can be revealed; unpolar is not a parental-control, safety or moderation tool; imported models and criteria are the user's responsibility; the code is Apache-2.0; Apple's standard EULA governs App Store distribution; how to contact the developer |
-| Privacy Policy | who the developer is and how to contact them; that the developer collects no data (31.1); what the app reads, processes and stores on the device, why and for how long; on-device redaction (31.2); iCloud uses the user's own Apple account; exports go only where the user sends them; how to delete everything and withdraw each consent; the user's rights; no tracking, advertising or sale of data; how changes are announced |
+| Privacy Policy | who the developer is and how to contact them; that the developer collects no data (31.1); what the app reads, processes and stores on the device, why and for how long; that it reads only on the sites the user turns on, with the list of site plugins and what each reads shown in the app from the site catalog, so a new plugin changes neither this policy nor the agreement (section 6); on-device redaction (31.2); iCloud uses the user's own Apple account; exports go only where the user sends them; how to delete everything and withdraw each consent; the user's rights; no tracking, advertising or sale of data; how changes are announced |
 | Acknowledgements | license texts and notices of everything shipped: pico (Apache-2.0, Qwen attribution), the derived iOS model (e5-small MIT notice and the pico notice), llama.cpp (MIT) and every SwiftPM dependency, generated from `licenses.yaml` and the lock files |
 | AI notice | in onboarding and Settings: unpolar uses machine-learning models on the device; they make mistakes; dimming is a suggestion the user controls |
 

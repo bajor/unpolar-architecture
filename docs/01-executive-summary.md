@@ -45,6 +45,7 @@ without a human unblocking the build.
 | Training | Only the Mac model is trained or fine-tuned; the iOS model is distilled, pruned and quantized from it, never trained on labels | [8.10](08-ml-architecture.md#810-one-training-derived-ios-model), [ADR-0025](adr/0025-one-training-derived-ios-model.md) | [30](30-inference-placement.md), [ADR-0022](adr/0022-inference-placement.md) |
 | Price and openness | Free, permanently; Premium managed fine-tuning is the only paid offer. Apache-2.0 open source except all Premium code, which is closed and built only after R1 to R3. Users can fine-tune Jev-type models themselves and import them | [2.1](02-product-business-architecture.md#21-the-two-operating-modes), [30.4](30-inference-placement.md#decision-contract-and-user-imported-models), [ADR-0027](adr/0027-free-app-closed-premium-service.md) |
 | Privacy and consent | The developer receives no user data; captured text is redacted on the device before storage; the user accepts one mandatory agreement before first use that explains everything, including that marks can reveal political views; exports and uploads are confirmed each time | [31](31-privacy-consent-and-legal-notices.md) |
+| Sites | One bundled site plugin per website, X and YouTube first; the user turns each site on or off in the extension popup or the app, every site starts off, and Safari's own per-site access stays separate | [6](06-plugin-architecture.md), [ADR-0028](adr/0028-site-plugins-and-site-choice.md) |
 | Model quality | Independent evaluation is a separate release gate | [8](08-ml-architecture.md) |
 | Licensing | Only inputs approved for commercial use: pico, basal-omni labeler, e5-small, MIT/BSD/Apache tools, CC0 and CC BY data; basal-2.0 (Bielik terms) and non-commercial datasets excluded | [14](14-licensing-strategy.md#commercial-use-register), LIC-01 |
 
@@ -52,7 +53,7 @@ without a human unblocking the build.
 
 | Release | Scope |
 |---|---|
-| R1 | Safari extension on iOS, iPadOS and macOS; small fixed site list; bundled profile models (pico on Mac, its derived encoder on iOS); dim and reveal; thresholds; local minus/undo capture |
+| R1 | Safari extension on iOS, iPadOS and macOS; site plugins for X and YouTube, each turned on or off by the user; bundled profile models (pico on Mac, its derived encoder on iOS); dim and reveal; thresholds; local minus/undo capture |
 | R2 | CloudKit sync, export, dataset-tuned starting model, validated model import and rollback |
 | R3 | Self-hosted personal training against confirmed criteria |
 

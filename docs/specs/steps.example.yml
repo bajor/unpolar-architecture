@@ -2,7 +2,7 @@ agents:
   queue: linux
 
 steps:
-  - label: ":mag: make check-fast (OWN-01 DEP-01 PURE-01 FMT-01 LINT-01 CMT-01 SIZE-01 GEN-01 SKL-01 HYG-01 MODEL-01 MODEL-04 PERF-03 PERF-04 PERF-05 DEV-01 LIC-01 FREE-01 OSS-01)"
+  - label: ":mag: make check-fast (OWN-01 DEP-01 PURE-01 FMT-01 LINT-01 CMT-01 SIZE-01 GEN-01 SKL-01 HYG-01 MODEL-01 MODEL-04 PERF-03 PERF-04 PERF-05 DEV-01 LIC-01 FREE-01 OSS-01 SITE-01)"
     key: repo-checks
     command: make check-fast
     timeout_in_minutes: 10
@@ -100,15 +100,21 @@ steps:
       - features/filter-settings/**
       - shared/contracts/**
     steps:
-      - label: "filter-settings: swift module-check (TYPE-01 TEST-01 PROP-01)"
+      - label: "filter-settings: swift module-check (TYPE-01 TEST-01 PROP-01 SITE-01)"
         command: make module-check MODULE=filter-settings LANG=swift
         agents:
           queue: macos
+        timeout_in_minutes: 20
+      - label: "filter-settings: typescript module-check, popup (TYPE-01 TEST-01)"
+        command: make module-check MODULE=filter-settings LANG=typescript
         timeout_in_minutes: 20
       - label: "filter-settings: swift mutation on changed files (MUT-01)"
         command: make module-mutation MODULE=filter-settings LANG=swift
         agents:
           queue: macos
+        timeout_in_minutes: 30
+      - label: "filter-settings: typescript mutation on changed files (MUT-01)"
+        command: make module-mutation MODULE=filter-settings LANG=typescript
         timeout_in_minutes: 30
 
   - group: ":scissors: content-filtering"
@@ -125,7 +131,7 @@ steps:
           queue: macos
         timeout_in_minutes: 20
         artifact_paths: "build/results/content-filtering/**/*"
-      - label: "content-filtering: typescript module-check (TYPE-01 TEST-01 PROP-01 PERF-06)"
+      - label: "content-filtering: typescript module-check, site plugin fixtures (TYPE-01 TEST-01 PROP-01 PERF-06 SITE-01)"
         command: make module-check MODULE=content-filtering LANG=typescript
         timeout_in_minutes: 20
         artifact_paths: "build/results/content-filtering/**/*"
@@ -239,7 +245,7 @@ steps:
         agents:
           queue: macos
         timeout_in_minutes: 30
-      - label: "smoke journeys on a fresh install: consent, egress, redaction and collected data (SMK-01 SEC-01 FREE-01 PRIV-01 PRIV-03 LEGAL-01 VIEW-01)"
+      - label: "smoke journeys on a fresh install: consent, site choice, egress, redaction and collected data (SMK-01 SEC-01 FREE-01 PRIV-01 PRIV-03 LEGAL-01 VIEW-01 SITE-01)"
         command: make apple-smoke
         depends_on:
           - apple-test-ios

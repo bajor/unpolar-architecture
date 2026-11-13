@@ -51,6 +51,27 @@ or unreliable labels, and fine-tunes only on eligible examples. The authoritativ
 pipeline and quality gates are in [section 8.8](08-ml-architecture.md#88-personal-labeling-and-training).
 The same pipeline applies to self-hosted and future Premium training.
 
+### Sites the user filters
+
+**[user requirement, 2026-11-13]** unpolar filters a website only through a
+site plugin written for it: X and YouTube first, other sites later, one plugin
+each. The user chooses which sites are filtered and turns each one on or off
+separately, in the Safari extension's popup or in the app; one more switch
+turns all filtering off. Turning a site off is as easy as turning it on and
+applies to open pages at once. Design: [section 6](06-plugin-architecture.md#choosing-sites).
+
+Acceptance criteria for the extension and the app:
+
+- The popup shows the current tab's site first with its switch, then every
+  supported site with its switch, its status and what unpolar reads there; the
+  app's Settings shows the same list.
+- On a site that is off, or while filtering is off, unpolar reads, classifies,
+  dims and captures nothing; turning a site off reveals that site's dimmed
+  content on open pages immediately.
+- **[design choice]** Every site starts off until the user turns it on,
+  including a site added by an update.
+- Site plugins are bundled in the signed extension; none is downloaded.
+
 ### Apple app acceptance criteria
 
 - Show starting-model provenance, active criteria revision and personal adaptation.
@@ -93,6 +114,7 @@ behavior. Release order is in [section 25.4](25-roadmap.md#254-releases-after-bo
 | REQ-PERSONAL-OPTIN | Personal adaptation is optional, criteria-bound and reversible. |
 | REQ-MINUS-UNDO | Minus/undo only; minus is a collection preference, never a supplied rhetoric label. |
 | REQ-REVEAL-PRECEDENCE | Content stays revealable; stale results cannot override later reveal/disable decisions. |
+| REQ-SITE-CHOICE | The user chooses which supported sites unpolar filters: each site plugin is turned on or off separately, in the extension popup or the app, and starts off, including a plugin added by an update. On a site that is off, or while filtering is off, unpolar reads, classifies, dims and captures nothing, and turning a site off reveals its dimmed content on open pages immediately. Site plugins are bundled in the signed extension, never downloaded ([section 6](06-plugin-architecture.md#choosing-sites)). |
 | REQ-SYSTEM-LABELING | The system labels against confirmed criteria; unreliable/insufficient data cannot train; no mandatory user annotation. |
 | REQ-LOCAL-INFERENCE | Runtime inference stays on the user's supported device and fails open when unavailable. |
 | REQ-TRANSFER-CONSENT | iCloud sync is not consent to external training; each external destination requires explicit authorization. |
@@ -215,7 +237,7 @@ V1 means "no premium services" (REQ-FREE); it is delivered in releases R1 to R3
 
 | Element | Status |
 |---|---|
-| On-device inference, policy, plugins, sync | **V1 component** |
+| On-device inference, policy, site plugins with per-site choice, sync | **V1 component** |
 | Self-hosted training (labeler + `basal-finetune` on the Mac model) and derivation of the iOS model | **V1 component** |
 | `TrainingExportSink`, `ModelArtifactSource`, model/dataset metadata schema | **V1 interface** (must exist in V1 to preserve future compatibility) |
 | Managed ingest endpoint, managed training pipeline, billing, auth backend | **Future only** (placeholder; not implemented in V1) |

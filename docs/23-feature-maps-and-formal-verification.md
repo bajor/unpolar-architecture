@@ -15,6 +15,7 @@ keep in sync by hand. It is `modules.yaml` plus test tags, and a gate checks it.
 | What does this module depend on? | `modules.yaml` `depends_on` | DEP-01 against real imports |
 | Which requirements does it implement? | `modules.yaml` `requirements` | TRACE-01 |
 | Which tests prove a requirement? | REQ tags on tests (Swift Testing tags, test-name prefix in vitest, pytest markers) | TRACE-01 |
+| Which sites have a plugin? | `sites` in the `content-filtering` entry of `modules.yaml` ([section 6](06-plugin-architecture.md#site-plugins)) | GEN-01, SITE-01 |
 | How do I run and observe it? | Local `verify-unpolar` skill, one section per module | Human review |
 
 TRACE-01 fails when a REQ ID in the [docs/02 table](02-product-business-architecture.md#stable-requirement-references)

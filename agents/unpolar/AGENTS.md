@@ -37,6 +37,12 @@ always revealable.
   Jev-type models must keep importing and running (REQ-USER-MODELS).
 - Domain decisions are written once, in Swift. TypeScript extracts page text,
   applies presentation commands and relays messages. It does not decide.
+- A site plugin lives in `features/content-filtering/sites/<site>` with a
+  `sites` entry in `modules.yaml`. It does nothing until the background says
+  its site is on, and turning a site off reveals what it dimmed (SITE-01).
+  Never add `<all_urls>`, a host outside the site catalog or a second list of
+  sites. A new plugin that reads only item text needs no Privacy Policy
+  change; reading anything else is a change to what unpolar reads (31.6).
 - Use domain types and enums so invalid states cannot be constructed.
 - Write no comments of any kind, including TODO and lint or type suppressions.
   Explain intent with names, types, tests and Markdown in `docs/`.

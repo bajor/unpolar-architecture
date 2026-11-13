@@ -35,6 +35,7 @@ damage if wrong.
 | Registry drift from real imports | DEP-01 depends on per-language import extraction | Tooling owner: seeded undeclared import fails in PR [2/8] |
 | Buildkite Entire integration in preview | One aggregate check per pipeline; check name not yet observed | CI owner: `entire trail merge --dry-run` blocked by a failing build before first product merge |
 | Site DOM drift and accessibility | No site plugins yet; markup changes without notice | Feature owner: fixtures per site, failure-open extraction, smoke journeys |
+| Safari behavior around per-site access | Whether the iOS popup, `permissions.contains`, optional host permissions and persistent registered content scripts work as section 6 assumes is unverified; without optional host permissions Safari may ask for access on sites the user turned off | Web-extension owner: recorded simulator and device check in PR [5/8] ([section 6](06-plugin-architecture.md#activation-on-a-page)) |
 | CloudKit scheduling and account change (R2) | Not exercised | Sync owner: account change, offline, quota, crash and replay tests |
 | Erasure and exported copies (R2) | Undo is not deletion; exported or trained effects cannot be recalled | Privacy owner: retention and tombstone policy, disclosed limits |
 | Artifact signer trust (R2 import) | Hash or signature alone is not trust | Security owner: trust enrollment and archive limits |

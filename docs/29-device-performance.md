@@ -195,8 +195,10 @@ matches the floor devices': it was the same 180 MiB on the 8 GB iPad and the
 | Buildkite PR, `device-lab` | `if_changed` on the perf closure | PERF-01 engine benchmark with kernel peak footprint, on the floor iPhone and floor Mac | About 15 minutes |
 | Nightly and release | Full matrix | PERF-01, PERF-02 scroll session, MODEL-05 on device, energy and sustained runs | Hours |
 
-- **PERF-04:** content and background script bundles have byte caps; the
-  content script is injected into every page.
+- **PERF-04:** content and background script bundles have byte caps; each
+  site plugin's content script has its own cap, because it is injected into
+  every page of its site, including while the site is off
+  ([section 6](06-plugin-architecture.md#activation-on-a-page)).
 - **PERF-05:** lint rules reject `sendNativeMessage` outside the batching
   module, `scroll` event listeners where `IntersectionObserver` applies,
   synchronous model or file reads in the handler (`Data(contentsOf:)` on model

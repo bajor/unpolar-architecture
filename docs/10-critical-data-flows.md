@@ -29,7 +29,9 @@ Legend: --> device-local flow; ==> authorized external transfer
 
 ## Extract, classify and present
 
-1. The site plugin identifies the page/content revision and bounded representation.
+1. A site plugin acts only while its site is on
+   ([section 6](06-plugin-architecture.md#activation-on-a-page)). It identifies
+   the page/content revision and bounded representation.
    Content script relays to background code, then the native extension. Validate
    origin, schema, size, deadline and correlation at each boundary.
 2. Classification orchestration computes the full semantic cache identity. A hit
@@ -47,8 +49,9 @@ Legend: --> device-local flow; ==> authorized external transfer
    invalidates older commands. Content remains accessible and revealable.
 
 **Acceptance:** tests reproduce late inference after navigation/reveal/model change
-and show no stale dimming. Timeouts, process termination and invalid inputs fail
-open with an observable degraded status, not a fabricated classification.
+and after the site or all filtering is turned off, and show no stale dimming.
+Timeouts, process termination and invalid inputs fail open with an observable
+degraded status, not a fabricated classification.
 
 ## Capture, synchronize and export
 
@@ -122,9 +125,15 @@ forces local activation.
 2. Undo changes preference projection. Erasure separately removes captured payloads
    and propagates tombstones through known stores/receipts. Report uncontrolled
    exported-copy and trained-model limitations from section 9.
-3. A new site adds its private adapter/fixtures inside content-filtering, a reviewed
-   capability entry and map scenarios. Generated composition registration updates
-   in the same PR. No runtime plugin download or new repository is necessary.
+3. A new site adds its plugin directory, fixtures and journeys inside
+   content-filtering and a `sites` registry entry, a protected field. The
+   generated site catalog and manifest update in the same PR. The new site
+   starts off for every user. No runtime plugin download or new repository is
+   necessary ([section 6](06-plugin-architecture.md#site-plugins)).
+4. Turning a site off, or all filtering off, commits a new preferences revision.
+   The background tells that site's open tabs; each plugin reveals what it
+   dimmed and stops, and older results are stale. Turning a site on starts a
+   new page session; no earlier result is applied again.
 
 Premium does not participate in these V1 flows. Its future consent, retention and
 provider contracts must pass the same external-transfer and artifact gates.

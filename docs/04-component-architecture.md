@@ -15,9 +15,9 @@ first-party product languages.
 
 | Functionality | Release | Responsibility and state authority | Private adapters and UI |
 |---|---|---|---|
-| `content-filtering` | R1 | Extraction identity, inference requests, pure presentation policy, ephemeral bounded classification cache and per-page generations | Site plugins, Safari message adapters, dim/reveal UI, inference runtime port |
+| `content-filtering` | R1 | Extraction identity, inference requests, pure presentation policy, ephemeral bounded classification cache, per-page generations and site activation per page | Site plugins, one per website ([section 6](06-plugin-architecture.md)), Safari message adapters, dim/reveal UI, inference runtime port |
 | `feedback-collection` | R1 | Bounded captures, mark/undo causal events, transactional local capture/outbox | Minus/undo UI, process-safe App Group persistence, capture validation |
-| `filter-settings` | R1 | User criteria, thresholds, enable/reveal rules and immutable revision transitions | Settings UI, preference persistence port |
+| `filter-settings` | R1 | User criteria, thresholds, enable/reveal rules, filtering on/off, per-site on/off and site status ([section 6](06-plugin-architecture.md#choosing-sites)), and immutable revision transitions | Settings UI in the app, site switches in the extension popup, preference persistence port |
 | `model-management` | R1 bundled profile models; R2 import and rollback | Artifact validation, selected starting model, staged activation and device-local rollback generation; the containing app compiles the model into the App Group once, the extension only loads it ([section 30](30-inference-placement.md)) | Model selector, archive reader, compiler/specializer, runtime loader, artifact source |
 | `device-sync` | R2 | Account-partitioned synchronization, cloud receipts, export snapshots and consent-bound delivery | CloudKit, file/HTTPS sink, sync/export UI, credential access |
 | `local-training` | R1 derivation (project-run, stock model); R3 personal training | Deduplication, automatic labeling, split membership, training of the Mac model only, derivation of the iOS model ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model)), calibration and evaluation records | Local CLI, basal runtime, Core ML conversion, file ingest and artifact production |

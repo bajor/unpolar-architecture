@@ -39,7 +39,7 @@ Legend: --> must merge before.
 | [2/8] Static gates and Buildkite | CMT-01, SIZE-01, DEP-01, GEN-01, HYG-01 via shared plugin tag; MODEL-01, PERF-03, PERF-04, PERF-05 with `perf/budgets.yaml` caps and `perf/memory-ledger.yaml`; `pipeline.yml`, `gen-steps`, generated `steps.yml`, policy gate with block step; Buildkite pipeline connected to Entire | A comment, a 1,001-line file and a stale `steps.yml` each fail locally and in Buildkite; a `.buildkite/` change leaves the build blocked |
 | [3/8] Apple skeleton | `Package.swift`; Xcode project with iOS, iPadOS and macOS app plus Safari Web Extension; Swift 6 strict settings, warnings as errors, SwiftLint; one empty `Domain` target with a property test using the qualified library (section 27) | A warning fails the build; a `Date()` call in `Domain` fails PURE-01; simulator test runs in Buildkite `macos` queue |
 | [4/8] Perf harness and Phase 0 | `perf/` engine benchmark, scroll-session harness and handler probe; device-lab agent; `make perf-engine`, `perf-scroll`, `perf-sustained`, `handler-probe`, `check-artifact`, `artifact-load-delta`; nightly, release and model-artifact pipelines and the `device-perf`, `handler-limit-probe` and `model-artifact-check` skills from their drafts; candidate model and runtime measured on the matrix (section 25.3) | Probe v2 and model loads recorded; `perf/budgets.yaml` and ledger filled with measurements; ADR-0022 and ADR-0023 accepted by a human; seeded slowdown fails PERF-01; a model one byte over the cap fails MODEL-01 |
-| [5/8] Web extension and contracts | pnpm workspace; strict `tsconfig`; ESLint config; vitest and fast-check; `shared/contracts` golden fixtures with Swift and TypeScript round-trip tests | A fixture field rename fails CON-01 on both sides; an inline `eslint-disable` fails |
+| [5/8] Web extension and contracts | pnpm workspace; strict `tsconfig`; ESLint config; vitest and fast-check; `shared/contracts` golden fixtures with Swift and TypeScript round-trip tests; `tools/repo gen-sites` for the site catalog and manifest entries; a recorded simulator and device check of the four Safari assumptions in section 6 (popup on iOS, `permissions.contains`, optional host permissions, persistent registered content scripts) | A fixture field rename fails CON-01 on both sides; an inline `eslint-disable` fails; `<all_urls>` in the manifest fails SITE-01 |
 | [6/8] Skills | `skills.lock.json`; `make skills-sync`; SKL-01; harness links; local `verify-unpolar` and `add-feature-module` skeletons; `perf-check` from its draft | Editing a vendored skill fails; a fresh Claude Code session lists the skills |
 | [7/8] Harness hooks | Claude Code `PreToolUse` deny list and `Stop` hook; Codex, Pi and OpenCode equivalents where supported | `git commit --no-verify` is denied; the agent cannot stop with a failing check |
 | [8/8] Traceability and mutation | TRACE-01 over the REQ table; TINV-01; Stryker incremental and mutmut on changed files; muter qualification for Swift | An untested REQ ID fails; a removed test blocks; a surviving mutant in a changed domain file fails |
@@ -69,7 +69,7 @@ lowered (ADR-0023).
 
 | Release | Modules | Requirements delivered |
 |---|---|---|
-| R1 | `model-management` (bundled profile models), `content-filtering` (small fixed site list), `filter-settings`, `feedback-collection` (local capture with on-device redaction, undo, and the Collected data screen with removal and statistics), `local-training` (`derive` only, run by the project to produce the bundled iOS model from stock pico) | REQ-AGENCY, REQ-REVEAL-PRECEDENCE, REQ-MINUS-UNDO (local capture), REQ-LOCAL-INFERENCE, REQ-EFFICIENCY, REQ-DEVICE-FLOOR, REQ-ONE-TRAINING, REQ-COMMERCIAL-USE, REQ-FREE, REQ-OPEN-SOURCE, REQ-PII-REDACTION, REQ-NO-COLLECTION, REQ-SENSITIVE-BY-DEFAULT, REQ-INFORMED-CONSENT, REQ-DATA-VISIBILITY |
+| R1 | `model-management` (bundled profile models), `content-filtering` (site plugins `x`, then `youtube`), `filter-settings` (including per-site on/off in the popup and the app), `feedback-collection` (local capture with on-device redaction, undo, and the Collected data screen with removal and statistics), `local-training` (`derive` only, run by the project to produce the bundled iOS model from stock pico) | REQ-AGENCY, REQ-REVEAL-PRECEDENCE, REQ-MINUS-UNDO (local capture), REQ-LOCAL-INFERENCE, REQ-EFFICIENCY, REQ-DEVICE-FLOOR, REQ-ONE-TRAINING, REQ-COMMERCIAL-USE, REQ-FREE, REQ-OPEN-SOURCE, REQ-PII-REDACTION, REQ-NO-COLLECTION, REQ-SENSITIVE-BY-DEFAULT, REQ-INFORMED-CONSENT, REQ-DATA-VISIBILITY, REQ-SITE-CHOICE |
 | R2 | `device-sync` (CloudKit, export with preview), `model-management` (dataset-tuned model, validated import of user models, rollback), `local-training` (public fine-tuning and distillation toolkit with `scrub`, `train`, `derive`, `check`, `compare` and `package`, section 8.11) | REQ-MODEL-CHOICE, REQ-MODEL-ATOMIC, REQ-TRANSFER-CONSENT, REQ-USER-MODELS |
 | R3 | `local-training` (self-hosted personal training) | REQ-PERSONAL-OPTIN, REQ-SYSTEM-LABELING |
 | Premium | Closed Premium service and in-app package in `et/unpolar/unpolar-premium`: managed fine-tuning and derivation of the user's models. Starts only after R1 to R3 are complete | REQ-PREMIUM-BEST; built under REQ-FREE, REQ-OPEN-SOURCE, REQ-TRANSFER-CONSENT and REQ-INFORMED-CONSENT |
@@ -78,8 +78,11 @@ lowered (ADR-0023).
 data legally: on-device redaction before storage (section 31.2) and consent
 before first use (section 31.5). Premium comes only after R1 to R3.
 
-**[recommendation]** Start R1 with one site and add sites one at a time, each
-with its own fixtures and journeys. Every requirement in section 2 is kept; this
+**[recommendation]** Start R1 with the `x` plugin and the per-site switches,
+then add `youtube`, and later sites one at a time, each with its own fixtures
+and journeys ([section 6](06-plugin-architecture.md#site-plugins)). The switches
+ship with the first plugin, so adding a site never changes the settings model.
+Every requirement in section 2 is kept; this
 table only orders delivery. User-created topic categories are not scheduled
 until a category-membership producer exists (section 7).
 

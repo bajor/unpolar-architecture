@@ -15,7 +15,7 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 | CapturedContent | feedback-collection | Capture ID, bounded `RedactedText` or none (metadata-only), detector configuration version ([section 31.2](31-privacy-consent-and-legal-notices.md#312-redaction-on-the-device-before-storage)), Unicode/UTF-8 capture profile, source identity, truncation/reason, time and representation hash |
 | FeedbackEvent | feedback-collection | Event/device/account namespace, capture ref, mark/undo operation, causal predecessor IDs, optional criteria revision |
 | ClassificationObservation | content-filtering | Exact model/base/adapter/calibration/runtime/tokenizer/prompt/profile/input/context revisions; scored/abstained/unavailable |
-| FilterCriteria/UserPreferences | filter-settings | User-confirmed immutable revision, explicit rules/exceptions and enabled settings |
+| FilterCriteria/UserPreferences | filter-settings | User-confirmed immutable revision, explicit rules/exceptions, enabled settings, filtering on/off and on/off per `SiteId` ([section 6](06-plugin-architecture.md#choosing-sites)) |
 | CategoryMembership | producing feature contract | Content digest, definition revision, producer and evidence status; no inferred membership from rhetoric scores |
 | Sync state and delivery receipts | device-sync | Account partition, cloud change state, exact acknowledged IDs/digests, retry/consent scope |
 | DatasetSnapshot | device-sync | Exact eligible event IDs/digests, causal projection, criteria/schema/profile versions, sync boundary and split membership |

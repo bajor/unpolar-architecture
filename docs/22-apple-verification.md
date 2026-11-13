@@ -134,7 +134,8 @@ unavailable. [Safari lifecycle guidance](https://developer.apple.com/documentati
 requires nonpersistent iOS backgrounds or service workers.
 
 **[design choice]** Safari smoke scenarios verify enablement/host permissions,
-message validation, background unload/restart, stale replies and containing app
+turning each site on and off from the popup and the app (SITE-01), message
+validation, background unload/restart, stale replies and containing app
 not running. Persist required state; do not assume a continuously running companion
 inference process. Native-extension model-load, memory and execution-lifetime
 feasibility is a Phase 0 measurement ([section 30.5](30-inference-placement.md#309-measurements-and-decisions-still-needed)),

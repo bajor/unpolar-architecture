@@ -8,6 +8,9 @@ type: Reference
 | CI/CD | Continuous integration and continuous delivery: automated checks and authorized release workflows; Buildkite. Section 24. |
 | Module | A directory listed in `modules.yaml` with one owner, languages and declared dependencies. Section 5.4. |
 | Feature | A module of kind `feature`: one user capability with all its code, tests and fixtures under `features/<id>/`. Section 4. |
+| Site plugin | The bundled TypeScript and fixtures for one website (X, YouTube and later others) under `features/content-filtering/sites/<site>`, listed in the registry's `sites` field; it acts only while the user has its site on. Section 6. |
+| Site catalog | `shared/contracts/sites/catalog.json`, generated from the `sites` field: each plugin's `SiteId`, name, match patterns and what it reads. Section 6. |
+| Site status | What the popup and the app show for each site: `Paused`, `Off`, `NeedsSafariAccess`, `Degraded` or `On`, computed by a pure function in `filter-settings`. Section 6. |
 | Module registry | `modules.yaml`, the single source for ownership, dependencies and requirement IDs. Section 5.4. |
 | Affected closure | Changed modules plus every module that depends on them, transitively. Section 5.5. |
 | Root set | Repository-wide files (Makefile, locks, CI and hook configuration) whose change selects every module. Section 5.4. |
