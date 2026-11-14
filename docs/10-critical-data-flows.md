@@ -146,8 +146,12 @@ forces local activation.
    necessary ([section 6](06-plugin-architecture.md#site-plugins)).
 4. Turning a site off, or all filtering off, commits a new preferences revision.
    The background tells that site's open tabs; each plugin reveals what it
-   dimmed and stops, and older results are stale. Turning a site on starts a
-   new page session; no earlier result is applied again.
+   dimmed and stops, and older results are stale. A switch made in the app
+   reaches open pages when they become visible again: the plugin sends its
+   revision, the background checks it against the native store and answers
+   `SiteStateChanged` if it differs ([section 6](06-plugin-architecture.md#activation-on-a-page)).
+   Turning a site on starts a new page session; no earlier result is applied
+   again.
 
 Premium does not participate in these V1 flows. Its future consent, retention and
 provider contracts must pass the same external-transfer and artifact gates.

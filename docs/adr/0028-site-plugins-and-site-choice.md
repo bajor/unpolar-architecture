@@ -31,8 +31,10 @@ away from the page ([section 6](../06-plugin-architecture.md#official-platform-c
   inside the preferences revision. The extension popup and the app's Settings
   both change it. Every site starts off, including a plugin added by an update.
 - A plugin's content script is inert until the background confirms that its
-  site is on. Turning a site off reveals that site's dimmed content on open
-  pages at once.
+  site is on. Turning a site off in the popup reveals that site's dimmed
+  content on open pages at once. A switch made in the app reaches open pages
+  when Safari returns to the foreground, through a revision check on
+  visibility change (section 6), because the app cannot push to the extension.
 - Safari's per-website access stays separate and per device. unpolar shows it
   in the site status and never requests `<all_urls>`.
 
@@ -61,7 +63,7 @@ away from the page ([section 6](../06-plugin-architecture.md#official-platform-c
 - The agreement and the Privacy Policy describe "the sites you turn on", so a
   new plugin changes neither document and does not show the agreement again
   ([section 31.5](../31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)).
-- Four Safari behaviors are assumptions until PR [5/8] checks them (section 6).
+- Five Safari behaviors are assumptions until PR [5/8] checks them (section 6).
 
 ## Verification
 

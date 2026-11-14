@@ -141,15 +141,27 @@ Legend: --> checked next, only when the previous condition holds
 2. The background answers from the site states it reads from the native
    extension when it starts and after every change, so an unloaded background
    loses nothing.
-3. Turning a site off, turning filtering off or withdrawing the agreement makes
-   the background send `SiteStateChanged` to every open tab of the affected
+3. Turning a site off or filtering off in the popup makes the background send `SiteStateChanged` to every open tab of the affected
    sites. The plugin reveals everything it dimmed, stops observing and drops
    pending requests; the new preferences revision makes every older
    presentation command stale (REQ-REVEAL-PRECEDENCE). Turning a site on
    starts a new page session.
-4. On a site that is off, the cost per page load is one small script, within
+4. **Switches and withdrawal made in the app.** The extension cannot be told that the app
+   wrote the store: the containing iOS app is not an RPC server and the
+   background is nonpersistent (see the platform constraints above). The user
+   leaves Safari to reach the app, so every open page becomes hidden and then
+   visible again. When a page becomes visible, its plugin sends the
+   background the preferences revision and consent record version it holds
+   (withdrawing the agreement is also done in the app). The background asks
+   the native extension for the current pair, one small message, and answers
+   `SiteStateChanged` if it differs. Until that answer arrives, a returning
+   page applies no new dimming and captures nothing, and items already dimmed
+   stay as they are. The check runs once per visibility change, never per
+   item.
+5. On a site that is off, the cost per page load is one small script, within
    its PERF-04 byte cap, and one message to the background. No native message
-   is sent once the background holds the site states (PERF-06).
+   is sent once the background holds the site states, except the one revision
+   check per visibility change in step 4 (PERF-06).
 
 **[assumption]** Apple's pages do not state the following Safari behaviors.
 PR [5/8] checks each on the simulator and one device before the first plugin
@@ -165,6 +177,10 @@ merges ([section 25.2](25-roadmap.md#252-prs)):
   and Safari never asks about a site that is off. If not, Safari may show its
   badge on a site that is off, and the popup explains that the user can set
   that site to Deny.
+- Safari fires `visibilitychange` on every open tab when the user returns to
+  Safari from another app, on iPhone and iPad. If it does not, the plugin
+  also listens to `pageshow` and `focus`; if none fires reliably, the app
+  switch applies at the next page load and REQ-SITE-CHOICE is reworded again.
 - Content scripts registered with `scripting.registerContentScripts` stay
   registered after Safari restarts. If they do, the background registers only
   the sites that are on and re-registers from the site states on every start,
