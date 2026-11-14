@@ -28,8 +28,10 @@ or format change without a new device measurement.
 
 1. Manifest: run `make check-models`. MODEL-01 (artifact bytes for all shapes
    together within the cap), MODEL-04 (`derived_from`, recipe and agreement
-   report digests for `ios-encoder`) and LIC-01 (every input approved in
-   `licenses.yaml`) must pass.
+   report digests for `ios-encoder`), PROMPT-02 (a `macos-decision` manifest
+   carries a prompt budget that matches its category list and tokenizer),
+   PROMPT-03 (every budget number cites a measurement) and LIC-01 (every input
+   approved in `licenses.yaml`) must pass.
 2. Numerical validity: run `make check-artifact PROFILE=<profile> ARTIFACT=<path>`
    (MODEL-05).
 
@@ -58,7 +60,7 @@ or format change without a new device measurement.
 | Check | Result |
 |---|---|
 | Artifact bytes (all shapes) against cap | value and cap |
-| MODEL-04 lineage, LIC-01 | pass or fail |
+| MODEL-04 lineage, PROMPT-02, PROMPT-03, LIC-01 | pass or fail |
 | MODEL-05 per compute unit and shape | finite yes or no; max difference |
 | Load increment against ledger | value and entry |
 | Derivation record | present, missing or not applicable |

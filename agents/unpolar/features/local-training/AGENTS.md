@@ -28,6 +28,9 @@ import it.
 - Only the Mac (primary) model is trained on examples. Never add a training
   path, example input or example-fitted prototype for the iOS model; the iOS
   model comes only from `derive` (MODEL-04).
+- Build every training and scoring request with the model's prompt budget,
+  computed from its category list before training, through the same function
+  and golden fixtures as the app (PROMPT-01, PROMPT-02).
 - `derive` scores the corpus with the exact shipped primary tuple (GGUF,
   adapter, prompt contract, pinned llama.cpp), never with training-time float
   weights. Every derived artifact records `derived_from`, the recipe digest and

@@ -94,7 +94,9 @@ page --> [site plugin] --> {item text} --> [classifier] --> dim or show
 1. **Extract less.** The site plugin extracts only the item's body text:
    never the author's name, handle, avatar, profile link, reply target,
    timestamps or engagement counts. Each plugin's golden fixtures assert the
-   extracted fields.
+   extracted fields. It reads at most the item text byte cap of the body
+   ([section 30.10.3](30-inference-placement.md#30103-the-cut-and-the-request)),
+   so a long post is stored only up to that cap and the rest is never read.
 2. **Remove what Apple's data detector finds.** **[user decision,
    2026-11-12]** One `NSDataDetector` with the `.link`, `.phoneNumber` and
    `.address` types, created once per process and reused, finds URLs
@@ -223,7 +225,7 @@ LEGAL-01 and SEC-01 verify about the system.
 | Document | Must state |
 |---|---|
 | Terms of Use | unpolar is free; it is provided as is to the extent applicable law allows, and consumers keep the mandatory rights of their country; the user defines their own filter; model results are probabilities, can be wrong and are not judgments about facts or people; any item can be revealed; unpolar is not a parental-control, safety or moderation tool; imported models are the user's responsibility; the code is Apache-2.0; Apple's standard EULA governs App Store distribution; how to contact the developer |
-| Privacy Policy | who the developer is and how to contact them; that the developer collects no data (31.1); what the app reads, processes and stores on the device, why and for how long; that it reads only on the sites the user turns on, with the list of site plugins and what each reads shown in the app from the site catalog, so a new plugin changes neither this policy nor the agreement (section 6); on-device redaction (31.2); iCloud uses the user's own Apple account; exports go only where the user sends them; how to delete everything and withdraw each consent; the user's rights; no tracking, advertising or sale of data; how changes are announced |
+| Privacy Policy | who the developer is and how to contact them; that the developer collects no data (31.1); what the app reads, processes and stores on the device (for each item only the first part of its text, up to a fixed limit), why and for how long; that it reads only on the sites the user turns on, with the list of site plugins and what each reads shown in the app from the site catalog, so a new plugin changes neither this policy nor the agreement (section 6); on-device redaction (31.2); iCloud uses the user's own Apple account; exports go only where the user sends them; how to delete everything and withdraw each consent; the user's rights; no tracking, advertising or sale of data; how changes are announced |
 | Acknowledgements | license texts and notices of everything shipped: pico (Apache-2.0, Qwen attribution), the derived iOS model (e5-small MIT notice and the pico notice), llama.cpp (MIT) and every SwiftPM dependency, generated from `licenses.yaml` and the lock files |
 | AI notice | in onboarding and Settings: unpolar uses machine-learning models on the device; they make mistakes; dimming is a suggestion the user controls |
 

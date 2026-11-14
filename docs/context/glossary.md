@@ -6,6 +6,9 @@ type: Reference
 | Term | Meaning and authoritative section |
 |---|---|
 | CI/CD | Continuous integration and continuous delivery: automated checks and authorized release workflows; Buildkite. Section 24. |
+| Prompt budget | Per Mac model: post token limit, prompt overhead, request token limit and parallel sequences, bound to its tokenizer, category list and prompt contract; shipped with the model. Section 30.10. |
+| Post token limit | The most tokens of an item's text a model reads; longer text is cut to its first tokens. Section 30.10.2. |
+| Request token limit | The most tokens a complete formatted request (post, rubric and questions) may have. Section 30.10.2. |
 | Module | A directory listed in `modules.yaml` with one owner, languages and declared dependencies. Section 5.4. |
 | Feature | A module of kind `feature`: one user capability with all its code, tests and fixtures under `features/<id>/`. Section 4. |
 | Site plugin | The bundled TypeScript and fixtures for one website (X, YouTube and later others) under `features/content-filtering/sites/<site>`, listed in the registry's `sites` field; it acts only while the user has its site on. Section 6. |

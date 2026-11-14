@@ -66,6 +66,11 @@ always revealable.
   never enable llama.cpp weight repacking or `mlock`, never use Core ML
   `cpuAndGPU` or `all` on iOS. Runtime settings come only from the envelope in
   `perf/budgets.yaml` (PERF-08); a setting outside it needs a new measurement.
+- Never build or send a request outside the model's prompt budget: cut the item
+  text to the post token limit, check the complete formatted request against
+  the request token limit, and never exceed `n_ctx` tokens in a batch
+  (PROMPT-01). Never write a budget number without a measurement record
+  (PROMPT-03).
 - Send page items to native code only through the batching module, visible
   items first. Never one native message per item, never `scroll` listeners.
 - Run the `perf-check` skill when `make impact` reports the perf closure
