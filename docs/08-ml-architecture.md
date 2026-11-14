@@ -154,8 +154,8 @@ app shows it in the model history.
 2. **Cluster.** Remove exact and near duplicates, embed each marked row with
    the student's encoder (`multilingual-e5-small`, 30.3) and cluster the
    embeddings. Clusters below the minimum size are dropped; their pairs train
-   nothing. At most 16 clusters are kept, the largest first; the release
-   record lists the rest (`max_categories`, [section 30.10.2](30-inference-placement.md#30102-the-budget-record)).
+   nothing. Every other cluster is kept; there is no limit on the number of
+   categories ([section 30.10.2](30-inference-placement.md#30102-the-budget-record)).
    The clustering method and minimum size are framework constants,
    the same for every user and for Premium, and recorded in the release
    record **[design choice; values not set]**.

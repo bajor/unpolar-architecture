@@ -89,8 +89,7 @@ request_budget:
 fixed_rules:
   definition: docs/30-inference-placement.md#30102-the-budget-record
   non_post_share_max_exclusive: 0.5
-  max_categories: 16
-  source: user requirement 2026-11-14; the value 16 is a design choice, not a measurement
+  source: user requirement 2026-11-14
 budgets:
   floor-iphone:
     batch8_latency_p95_ms:
