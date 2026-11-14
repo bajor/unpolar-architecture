@@ -44,20 +44,40 @@ captures and their item hashes, feedback events, training snapshots,
 category lists, personal adapters and their derived heads, the two model-choice records and
 the performance records of personal models (8.7).
 
-1. **Stays on the user's devices.** Stored with iOS Data Protection
-   `complete` (readable only while the device is unlocked) in the App Group
-   container, and in the app sandbox on Mac. Capture happens while the user
-   browses, so the device is unlocked; sync and re-redaction run only then.
+1. **Stays under the user's control.** The boundary is who can read the
+   data, not which device holds it: the user's devices and, only if the user
+   turns on iCloud sync, the user's own private iCloud database. Nobody else
+   can read it there, including the developer, because sync stores the
+   sensitive fields as CloudKit encrypted values
+   **[assumption: `CKRecord.encryptedValues` covers every field; verify before
+   R2, and if it cannot be shown, the sync screen says that Apple's iCloud
+   holds the data and this claim is dropped]**.
+   - **iPhone and iPad:** the App Group container, with iOS Data Protection
+     `complete` (readable only while the device is unlocked). Capture happens
+     while the user browses, so the device is unlocked; sync and re-redaction
+     run only then.
+   - **Mac:** the App Group container too, never the app's private sandbox
+     container: the Safari extension is a separate sandboxed process and can
+     reach only the shared container. `complete` exists only on iOS. On Mac
+     the volume's protection is FileVault if the user enabled it, which the
+     app cannot enforce, so the agreement says so (31.5). **[assumption]** The
+     Mac group identifier format (a team ID prefix) and
+     `isExcludedFromBackup` for Time Machine need checking with the
+     entitlements; PRIV-03 runs the journey on a Mac.
 2. **Not in backups.** Every such file is excluded from iCloud Backup and
    computer backups (`isExcludedFromBackup`), because backups are on by
    default and would otherwise copy it off the device without the user acting.
    It reaches the user's iCloud only through iCloud sync, a setting that is
    off by default (R2). A new device without sync starts empty, and the
    agreement says so (31.5).
-3. **Leaves only by a confirmed transfer.** An export or a Premium upload asks
-   for confirmation each time, naming the destination and stating that the
-   data can reveal political views (REQ-TRANSFER-CONSENT; explicit consent
-   under art. 9(2)(a) when someone other than the user receives it).
+3. **Leaves that boundary only by a confirmed transfer.** Turning on iCloud
+   sync is itself a confirmed act: a one-time screen names iCloud, states that
+   the data can reveal political views and says where it will be stored, and
+   sync stays off until the user accepts it. Any transfer to someone else, an
+   export or a Premium upload, asks for confirmation each time, naming the
+   destination and stating the same (REQ-TRANSFER-CONSENT; explicit consent
+   under art. 9(2)(a) when someone other than the user receives it). Sync
+   alone is never consent for an external destination.
 4. **Never summarized for anyone else.** No statistics, counts or summaries of
    it leave the app. Logs, diagnostics and crash reports never contain it:
    these types have no printable description.
@@ -193,7 +213,9 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
    until the user removes it; marks, categories and personal models can reveal
    political views and are handled as
    sensitive data (31.1); the developer receives nothing (31.1); captures are
-   not in backups, and a new device starts empty unless iCloud sync is on;
+   not in backups, and a new device starts empty unless iCloud sync is on, which
+   stores them in the user's own iCloud after a separate confirmation; on a
+   Mac the files are protected by FileVault only if the user turned it on;
    exports and Premium uploads ask for confirmation each time; model results
    can be wrong and any item can be revealed; how to delete everything and how
    to withdraw.
