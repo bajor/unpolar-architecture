@@ -266,7 +266,7 @@ next process:
 | Memory warning or footprint near the cap | Drop caches, then unload the model |
 | Latency over budget | Step down (29.9), then pause |
 | Neural Engine unavailable | Same artifact on CPU |
-| Mac decision model fails or is too slow | `ios-encoder` on Mac; custom categories only through derived heads |
+| Mac decision model fails or is too slow | `ios-encoder` on Mac; personal categories only through derived heads |
 | Handler terminated | Recovery steps above; repeated terminations pause ML until the next page load |
 
 ## 30.7 Fitness for the task

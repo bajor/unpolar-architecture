@@ -26,19 +26,21 @@ depend on this: it removes personal data before storage anyway (31.2).
 
 The App Store privacy label is "Data Not Collected" for as long as this holds.
 Premium (section 25.4) changes it and needs its own privacy design, label and
-consent before it is built, including the 30-day retention of the user's
-Premium models and performance records (8.10 rule 8). SEC-01 observes
+consent before it is built, including why it keeps a user's uploaded data
+and produced models until the user asks for their removal (8.10 rule 8), which
+its DPIA must justify under storage limitation (GDPR art. 5(1)(e))
+**[assumption]**. SEC-01 observes
 network, filesystem and diagnostics for egress; LEGAL-01 checks the label against that egress inventory.
 
 ### Sensitive by default
 
-**[user requirement, 2026-11-12]** What a user marks with minus, the criteria
-they write and the personal model trained from them can reveal their political
-views, and unpolar cannot know in advance what a user will mark
+**[user requirement, 2026-11-12]** What a user marks with minus, the categories
+named from it and the personal model trained from them can reveal their
+political views, and unpolar cannot know in advance what a user will mark
 (REQ-SENSITIVE-BY-DEFAULT, gate PRIV-03). All of it is therefore handled as
 special-category data (political opinions, GDPR art. 9) wherever it is:
-captures, feedback events, criteria revisions, labels, training snapshots,
-personal adapters and their derived heads, the two model-choice records and
+captures, feedback events, training snapshots, category lists, personal
+adapters and their derived heads, the two model-choice records and
 the performance records of personal models (8.7).
 
 1. **Stays on the user's devices.** Stored with iOS Data Protection
@@ -130,7 +132,7 @@ and the same budget. The DataDetection framework added in iOS 26 may replace
 `NSDataDetector` if it passes the same fixtures and budget **[assumption:
 unmeasured]**.
 
-Consequences: personal training (R3), its labeler and every export see
+Consequences: personal training (R3), its naming LLM and every export see
 placeholders for links, e-mail addresses, phone numbers and postal addresses.
 Names and handles inside post text remain; author fields are never extracted
 (step 1).
@@ -139,38 +141,27 @@ Names and handles inside post text remain; author fields are never extracted
 
 The project's own corpora pass the same `NSDataDetector` configuration through
 `local-training scrub`, a small Swift helper the Python toolkit calls on macOS,
-before any training, derivation or evaluation run
+before any training or derivation run
 (PRIV-01; LIC-01 fails a corpus manifest without the scrub record). Civil
 Comments is the only real-world text (section 14).
 
 **Legitimate interest** (GDPR art. 6(1)(f)), assessed by the project itself:
-1. *Interest:* train and evaluate a filter that each user runs on their own
-   device for their own browsing.
-2. *Necessity:* only real comments show quality on real pages, which synthetic
-   text cannot; only Civil Comments is used, and only after the scrub.
+1. *Interest:* train a filter that each user runs on their own device for
+   their own browsing.
+2. *Necessity:* real comments teach the derived model the language of real
+   pages, which synthetic text alone does not; only Civil Comments is used,
+   and only after the scrub.
 3. *Balancing:* the platform's operator published the texts openly, without
    usernames; nothing is redistributed or shipped; the models output scores,
    not text.
 
-Synthetic and annotator-written text contains no real people.
+Synthetic text contains no real people.
 
 ## 31.4 Annotators
 
-Annotators label evaluation data (section 8.9) under a written agreement that
-contains:
-
-1. assignment to the project of the rights in any text they write;
-2. the information notice for their own data (GDPR art. 13): what is stored,
-   why, for how long, and their rights;
-3. a separate, optional consent to record their political leaning, which is
-   special-category data (art. 9(2)(a)). Refusing it does not affect the
-   contract; that annotator's labels are kept without a leaning.
-
-Withdrawn consent removes the leaning from the roster and regenerates the
-affected reports. Leanings are stored only in the restricted evaluation roster,
-under pseudonymous annotator IDs, and appear in reports only as aggregates.
-PRIV-02 refuses an evaluation manifest that records a leaning without a
-consent record.
+Removed on 2026-11-14: nobody labels data, so the project has no annotators
+and records no annotator data
+([ADR-0029](adr/0029-llm-named-clusters-no-evaluation.md)).
 
 ## 31.5 Notices and consent before first use
 
@@ -181,8 +172,8 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
    shows one agreement: a plain-language summary followed by the full Terms of
    Use and Privacy Policy (31.6). The user ticks one unticked box and taps
    "I agree". The box reads, in substance: "I have read the Terms of Use and
-   Privacy Policy. I understand that what I mark, the criteria I write and my
-   personal model can reveal my political views, and I agree that unpolar
+   Privacy Policy. I understand that what I mark, the categories named from it
+   and my personal model can reveal my political views, and I agree that unpolar
    processes them on my devices as described." Until the user agrees, the app
    shows only the agreement and the Safari extension does nothing: it reads,
    classifies and stores nothing, and pages stay unchanged.
@@ -190,8 +181,9 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
    the sites the user turns on, each site off until then
    ([section 6](06-plugin-architecture.md#choosing-sites)), and classifies it
    on the device; what the user marks with
-   minus is stored on their devices after redaction (31.2); marks, criteria
-   and personal models can reveal political views and are handled as
+   minus is stored on their devices after redaction (31.2) and stays until
+   the user removes it; marks, categories and personal models can reveal
+   political views and are handled as
    sensitive data (31.1); the developer receives nothing (31.1); captures are
    not in backups, and a new device starts empty unless iCloud sync is on;
    exports and Premium uploads ask for confirmation each time; model results
@@ -230,7 +222,7 @@ LEGAL-01 and SEC-01 verify about the system.
 
 | Document | Must state |
 |---|---|
-| Terms of Use | unpolar is free; it is provided as is to the extent applicable law allows, and consumers keep the mandatory rights of their country; the user defines their own filter; model results are probabilities, can be wrong and are not judgments about facts or people; any item can be revealed; unpolar is not a parental-control, safety or moderation tool; imported models and criteria are the user's responsibility; the code is Apache-2.0; Apple's standard EULA governs App Store distribution; how to contact the developer |
+| Terms of Use | unpolar is free; it is provided as is to the extent applicable law allows, and consumers keep the mandatory rights of their country; the user defines their own filter; model results are probabilities, can be wrong and are not judgments about facts or people; any item can be revealed; unpolar is not a parental-control, safety or moderation tool; imported models are the user's responsibility; the code is Apache-2.0; Apple's standard EULA governs App Store distribution; how to contact the developer |
 | Privacy Policy | who the developer is and how to contact them; that the developer collects no data (31.1); what the app reads, processes and stores on the device, why and for how long; that it reads only on the sites the user turns on, with the list of site plugins and what each reads shown in the app from the site catalog, so a new plugin changes neither this policy nor the agreement (section 6); on-device redaction (31.2); iCloud uses the user's own Apple account; exports go only where the user sends them; how to delete everything and withdraw each consent; the user's rights; no tracking, advertising or sale of data; how changes are announced |
 | Acknowledgements | license texts and notices of everything shipped: pico (Apache-2.0, Qwen attribution), the derived iOS model (e5-small MIT notice and the pico notice), llama.cpp (MIT) and every SwiftPM dependency, generated from `licenses.yaml` and the lock files |
 | AI notice | in onboarding and Settings: unpolar uses machine-learning models on the device; they make mistakes; dimming is a suggestion the user controls |
@@ -263,7 +255,8 @@ app has one Collected data screen, reachable from Settings:
 1. **Rows.** Every collected row, newest first: the redacted text exactly as
    stored, the site, the date and its status (eligible for training, undone,
    metadata-only, removed or exported). Nothing stored is left out of the list.
-2. **Remove.** The user removes any row, one at a time or by selection.
+2. **Remove.** The user removes any row, one at a time or by selection, or
+   everything at once after a confirmation. Nothing is removed automatically.
    Removing erases the row's text everywhere it is stored (the device, and
    iCloud when sync is on), keeps only a non-content tombstone, and keeps the
    row out of every later export and training run
@@ -281,6 +274,9 @@ app has one Collected data screen, reachable from Settings:
    so the user sees how collection grows over time. The device computes them
    from the event log when the screen opens. They are shown only to the user
    and never leave the app ("Sensitive by default", item 4).
+5. **Premium removal.** A Premium user asks Premium from this screen to remove
+   everything they uploaded; Premium deletes that data and the models it
+   produced for them (REQ-PREMIUM-SAME-TOOLS). Premium is built after R3.
 
 Rows, removal and statistics ship with local capture in R1; the export preview
 ships with export in R2
@@ -302,10 +298,10 @@ ships with export in R2
   iCloud payload or an export.
 - No code path stores, syncs, exports or logs a raw extracted text value; the
   types make it uncompilable.
-- PRIV-02 passes for every evaluation report used in a release.
 - The Collected data screen lists every stored row with its redacted text;
-  removing a row erases its text from the App Group store and the iCloud
-  payload, and no later export contains it. An export sends exactly the rows of
+  removing a row or everything erases the text from the App Group store and
+  the iCloud payload, no later export contains it, and nothing removes a row
+  without the user's command. An export sends exactly the rows of
   the confirmed preview. Statistics equal the counts recomputed from a fixture
   event log, and computing them sends nothing (VIEW-01, SEC-01).
 - On a fresh install the app shows exactly one agreement, and the app and
