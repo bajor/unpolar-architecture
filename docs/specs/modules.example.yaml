@@ -33,11 +33,19 @@ modules:
     requirements: [REQ-MODEL-CHOICE, REQ-MODEL-ATOMIC, REQ-LOCAL-INFERENCE, REQ-ONE-TRAINING, REQ-COMMERCIAL-USE, REQ-USER-MODELS, REQ-FREE, REQ-REQUEST-BUDGET]
     release: R1
     device_perf: true
+  - id: consent
+    path: features/consent
+    kind: feature
+    languages: [swift, typescript]
+    depends_on: [shared-contracts]
+    requirements: [REQ-INFORMED-CONSENT]
+    release: R1
+    device_perf: false
   - id: filter-settings
     path: features/filter-settings
     kind: feature
     languages: [swift, typescript]
-    depends_on: [shared-contracts]
+    depends_on: [shared-contracts, consent]
     requirements: [REQ-AGENCY, REQ-SENSITIVE-BY-DEFAULT, REQ-SITE-CHOICE]
     release: R1
     device_perf: false
@@ -88,15 +96,15 @@ modules:
     path: platform/apple
     kind: platform
     languages: [swift]
-    depends_on: [content-filtering, feedback-collection, filter-settings, model-management]
-    requirements: [REQ-DEVICE-FLOOR, REQ-OPEN-SOURCE, REQ-NO-COLLECTION, REQ-INFORMED-CONSENT]
+    depends_on: [consent, content-filtering, feedback-collection, filter-settings, model-management]
+    requirements: [REQ-DEVICE-FLOOR, REQ-OPEN-SOURCE, REQ-NO-COLLECTION]
     release: R1
     device_perf: true
   - id: platform-web-extension
     path: platform/web-extension
     kind: platform
     languages: [typescript]
-    depends_on: [content-filtering, feedback-collection, filter-settings]
+    depends_on: [consent, content-filtering, feedback-collection, filter-settings]
     requirements: []
     release: R1
     device_perf: true

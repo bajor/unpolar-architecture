@@ -226,7 +226,8 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
    transfer: an export or Premium upload names the destination and asks each
    time, because REQ-TRANSFER-CONSENT requires it and the data can reveal
    political views (31.1). That is a confirmation, not a second agreement.
-4. **Consent record.** The app stores, on the device only, the agreement
+4. **Consent record.** The `consent` module ([section 4](04-component-architecture.md#ownership-and-volatility))
+   owns it. The app stores, on the device only, the agreement
    version, the SHA-256 of each document, the time and the app version. A
    changed document shows the agreement again at the next launch; the app and
    extension wait until the user accepts.

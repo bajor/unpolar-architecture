@@ -94,9 +94,33 @@ steps:
           queue: macos
         timeout_in_minutes: 30
 
+  - group: ":page_facing_up: consent"
+    key: consent
+    if_changed:
+      - features/consent/**
+      - shared/contracts/**
+    steps:
+      - label: "consent: swift module-check, agreement state and record (TYPE-01 TEST-01 PROP-01 LEGAL-01)"
+        command: make module-check MODULE=consent LANG=swift
+        agents:
+          queue: macos
+        timeout_in_minutes: 20
+      - label: "consent: typescript module-check, extension gate (TYPE-01 TEST-01 PROP-01)"
+        command: make module-check MODULE=consent LANG=typescript
+        timeout_in_minutes: 20
+      - label: "consent: swift mutation on changed files (MUT-01)"
+        command: make module-mutation MODULE=consent LANG=swift
+        agents:
+          queue: macos
+        timeout_in_minutes: 30
+      - label: "consent: typescript mutation on changed files (MUT-01)"
+        command: make module-mutation MODULE=consent LANG=typescript
+        timeout_in_minutes: 30
+
   - group: ":sliders: filter-settings"
     key: filter-settings
     if_changed:
+      - features/consent/**
       - features/filter-settings/**
       - shared/contracts/**
     steps:
@@ -122,6 +146,7 @@ steps:
     if_changed:
       - features/content-filtering/**
       - features/model-management/**
+      - features/consent/**
       - features/filter-settings/**
       - shared/contracts/**
     steps:
@@ -216,6 +241,7 @@ steps:
       - features/content-filtering/**
       - features/feedback-collection/**
       - features/model-management/**
+      - features/consent/**
       - features/filter-settings/**
       - shared/contracts/**
     steps:
@@ -230,6 +256,7 @@ steps:
       - platform/web-extension/**
       - features/content-filtering/**
       - features/feedback-collection/**
+      - features/consent/**
       - features/filter-settings/**
       - features/model-management/**
       - shared/contracts/**
@@ -262,6 +289,7 @@ steps:
       - perf/**
       - features/content-filtering/**
       - features/model-management/**
+      - features/consent/**
       - features/filter-settings/**
       - shared/contracts/**
     steps:
@@ -282,6 +310,7 @@ steps:
       - platform/web-extension/**
       - features/content-filtering/**
       - features/feedback-collection/**
+      - features/consent/**
       - features/filter-settings/**
       - features/model-management/**
       - shared/contracts/**
@@ -316,6 +345,7 @@ steps:
       - platform/web-extension/**
       - features/content-filtering/**
       - features/feedback-collection/**
+      - features/consent/**
       - features/filter-settings/**
       - features/model-management/**
       - shared/contracts/**
@@ -337,6 +367,7 @@ steps:
       - platform/web-extension/**
       - features/content-filtering/**
       - features/feedback-collection/**
+      - features/consent/**
       - features/filter-settings/**
       - features/model-management/**
       - shared/contracts/**

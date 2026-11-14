@@ -80,7 +80,7 @@ buildkite-agent pipeline upload --changed-files-path .ci/changed-files.txt
   **perf closure**: every module with `device_perf: true` and every module
   those depend on, transitively. In the example registry that is every module
   except `local-training`, `device-sync` and `docs`; `filter-settings` is in it
-  through `content-filtering`.
+  through `content-filtering`, and `consent` through `filter-settings`.
 - Five steps have no `if_changed` and run on every build: `make check-fast`,
   `make check-repo` (TRACE-01 and TINV-01 read the whole repository), the two
   shared-plugin checks and `policy-gate` (24.4).

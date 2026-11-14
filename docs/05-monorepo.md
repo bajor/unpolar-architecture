@@ -57,7 +57,7 @@ unpolar/
   skills.lock.json               pinned copies of generic skills
   docs/architecture/             this repository's content after PR [1/8]
   features/<id>/
-    swift/{Domain,Application,Adapters,UI,Tests}
+    swift/{Domain,Application,Adapters,UI,Composition,Tests}
     ts/{src,test}                only when the feature has browser code
     python/{src,tests}           only for local-training
     sites/<site>/                content-filtering only: one site plugin each
@@ -74,8 +74,8 @@ unpolar/
 
 SwiftPM requires target sources inside the package root, so `Package.swift` sits
 at the repository root and points each target at its feature directory.
-`platform/*` contain composition only: they wire feature construction entry
-points together and hold no decisions. Domain decisions are written once, in
+`platform/*` contain composition only: they wire each feature's `Composition`
+entry point to the others and hold no decisions. Domain decisions are written once, in
 Swift. TypeScript is a thin adapter for DOM extraction, presentation and
 messaging (section 5.6).
 
@@ -119,8 +119,9 @@ code in several modules read them. A change to the `root` set selects every modu
 Example, using the [example registry](specs/modules.example.yaml): a change to
 `features/filter-settings/` selects `filter-settings`, then `content-filtering`
 (it depends on `filter-settings`), then `platform-apple`, `platform-web-extension`
-and `perf` (they depend on `content-filtering`). It does not select
-`local-training`.
+and `perf` (they depend on `content-filtering`). A change to
+`features/consent/` selects `consent`, then `filter-settings` and everything
+above it. Neither change selects `local-training`.
 
 Agent commands, all defined in the `Makefile`:
 
@@ -133,29 +134,49 @@ Agent commands, all defined in the `Makefile`:
 
 ## 5.6 Allowed dependencies
 
+Each feature has five layers: `Domain`, `Application`, `Adapters`, `UI` and
+`Composition`. In Swift each layer is its own SwiftPM target, so the compiler
+rejects a wrong import. TypeScript and Python use directories of the same names
+under `src`, and DEP-01 checks them.
+
 ```text
 Legend: --> allowed import; anything not drawn is forbidden.
+        "dep Domain" is the Domain of a feature named in `depends_on`.
 
-[platform/apple]  [platform/web-extension]
-        |                  |
-        v                  v
-   [features/<id> construction entry points]
-        |
-        v
+[platform/apple]  [platform/web-extension]  [perf]
+        |                  |                   |
+        +------------------+-------------------+
+                           v
+        [features/<id> Composition]   (only entry point from outside)
+                           |
+                           v
  [Adapters, UI] --> [Application] --> [Domain] --> [shared/contracts]
+        |                 |              |
+        +-----------------+--------------+--> [dep Domain]
 
 [features/local-training] --> [shared/contracts]
-[perf] --> [features/<id> public entry points]
 ```
 
-- A feature imports another feature only through that feature's `Domain`
-  public types, and only when `depends_on` declares it. The feature graph is
-  acyclic.
-- `Domain` and `Application` import only `shared/*` and their own feature's
-  `Domain`. No platform frameworks, IO, clocks or randomness (PURE-01).
+| Importer | May import |
+|---|---|
+| `Domain` | `shared/*` and dep Domain |
+| `Application` | Its own `Domain`, dep Domain and `shared/*` |
+| `Adapters`, `UI` | `Application`, `Domain`, dep Domain, `shared/*`, platform frameworks |
+| `Composition` | Its own feature's layers only |
+| `platform/*`, `perf` | Each feature's `Composition` and `shared/*` |
+| Anything | Never `platform/*` or `perf` |
+
+- A feature never imports another feature's `Application`, `Adapters`, `UI`
+  or `Composition`. It imports another feature's `Domain` only when
+  `depends_on` names it, and only types and pure functions, so PURE-01 still
+  holds ([section 4](04-component-architecture.md#dependency-direction)).
+- A feature defines the ports it needs. The provider that satisfies a port from
+  another feature is wired in `platform/*` through the providing feature's
+  `Composition`.
 - No Apple or browser target depends on `local-training`. Training dependencies
   never enter a signed app (enforced by DEP-01 and the package step).
-- Nothing imports `platform/*` or `perf`.
+- `Domain` and `Application` have no platform frameworks, IO, clocks or
+  randomness (PURE-01). The feature graph is acyclic.
 
 DEP-01 compares declared edges with real imports: SwiftPM target dependencies
 from `swift package describe --type json`, TypeScript imports resolved by the
