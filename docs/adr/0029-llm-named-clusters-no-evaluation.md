@@ -50,11 +50,12 @@ locally as a pinned open-weights model.
   rows, cluster them, drop clusters below a fixed minimum size, and have
   `Remek/basal-omni-1.1-max` (Apache-2.0, already the approved labeler) name
   each remaining cluster on the user's machine.
-- **Yes or no without a threshold [design choice].** A yes-or-no question
-  answers yes when yes is the more probable answer; an intensity question
-  answers yes when its most probable score is above 0. Temperature scaling
-  never changes which answer is the most probable, so no calibration is
-  fitted.
+- **Yes or no without a threshold [design choice].** A category's answer is
+  yes when the model gives the category a probability above one half; for
+  an intensity question that probability is the total of the scores above 0.
+  The rule is fixed in the decision contract, the same on every platform,
+  and nobody tunes it. No calibration is fitted, because fitting one needs
+  labeled held-out data.
 - **"No" examples [design choice].** Collection holds only minus marks, so
   a category's "no" examples are rows from other clusters plus items from
   the framework's bundled synthetic corpus; the naming LLM drops any drawn

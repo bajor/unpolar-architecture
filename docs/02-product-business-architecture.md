@@ -62,7 +62,7 @@ On a page, the active model answers yes or no for each of its categories.
 When any answer is yes, unpolar covers the item (dims or blurs it), and the
 user can reveal it. The app says that the framework exists, where it is
 published and how to use it: export the collected data, run the framework,
-import the release. Pipeline: [section 8.8](08-ml-architecture.md#88-personal-labeling-and-training).
+import the release. Pipeline: [section 8.8](08-ml-architecture.md#88-personal-training-from-llm-named-clusters).
 
 ### Sites the user filters
 
@@ -144,7 +144,7 @@ behavior. Release order is in [section 25.4](25-roadmap.md#254-releases-after-bo
 | REQ-DEVICE-FLOOR | The App Store offers unpolar only on Apple silicon Macs and on iPhones and iPads at Apple's gaming performance tier (iPhone 15 Pro class and later, M1 and later iPads), with deployment target 26.0. The restriction is made only through store settings: the app never checks the device or shows a not-supported message after install. Caps and budgets are measured on the floor devices (iPhone Air, iPad Air M3, MacBook Air M4). |
 | REQ-OPEN-SOURCE | All unpolar code is open source under Apache-2.0 except Premium (the managed training service and the in-app Premium package), which is closed. The app built from the public repository is complete without it. |
 | REQ-PREMIUM-SAME-TOOLS | Premium trains with the same open-source framework and the same device checks as self-hosted training, and delivers the resulting models with their categories; it neither evaluates nor compares models. It keeps the data a user uploaded, and the models it produced for that user, until the user asks from the app for their removal. |
-| REQ-USER-MODELS | Users can fine-tune models themselves with the open-source tools on hardware they control and import their own models into the app. The user chooses the Mac model and the iPhone and iPad model independently; a user's iPhone and iPad model need not be derived from their Mac model. The app accepts any model that passes the same device checks as the project's and Premium's models: the decision contract, the profile caps and runtime envelope, numerical validity, and the manifest and signature checks. The app says that the framework exists and how to use it ([section 30](30-inference-placement.md), [section 8.11](08-ml-architecture.md#811-public-fine-tuning-and-distillation-toolkit)). |
+| REQ-USER-MODELS | Users can fine-tune models themselves with the open-source tools on hardware they control and import their own models into the app. The user chooses the Mac model and the iPhone and iPad model independently; a user's iPhone and iPad model need not be derived from their Mac model. The app accepts any model that passes the same device checks as the project's and Premium's models: the decision contract, the profile caps and runtime envelope, numerical validity, and the manifest and signature checks. The app says that the framework exists and how to use it ([section 30](30-inference-placement.md), [section 8.11](08-ml-architecture.md#811-open-source-training-framework)). |
 
 ## 2.1 The two operating modes
 
@@ -166,9 +166,11 @@ their **own** Apple account, and optionally trains or fine-tunes models on
 to their own devices and run **fully local** inference. They choose sites and
 models and can revert settings and model versions.
 
-Training runs on a private machine or self-hosted server (Linux, CUDA, or any
-appropriate ML stack). It is **not** required to run on an iPhone, iPad, or Mac.
-We impose **no** Apple-specific training technology on the server. Model
+Clustering, naming and training run on a private machine or self-hosted
+server: an Apple silicon Mac, or Linux with a GPU. Training never runs on an
+iPhone or iPad and uses **no** Apple-specific training technology; the device
+checks and packaging need a Mac, because they run Core ML and Apple's data
+detector ([section 8.11](08-ml-architecture.md#811-open-source-training-framework)). Model
 publication and installation may be **manual**. V1 requires **no** account with
 us, **no** commercial backend, and **no** subscription. Users may publish or
 share their models wherever they choose, for example on Hugging Face, and
