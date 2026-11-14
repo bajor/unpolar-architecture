@@ -4,6 +4,12 @@ status: Proposed
 ---
 # ADR-0025: Train the Mac model once; derive the iOS model from it
 
+**Changed on 2026-11-14 by
+[ADR-0029](0029-llm-named-clusters-no-evaluation.md):** the derivation
+pipeline and lineage below stand, but every evaluation, agreement gate,
+human holdout and calibration step mentioned here was removed. A derived
+model passes only the device checks.
+
 ## Context
 
 The two inference profiles (ADR-0022) run different models: a compact encoder
@@ -63,7 +69,6 @@ quality and device gates in section 8.10; they are not separate label-training p
 ## Verification
 
 Specification: [section 8.10](../08-ml-architecture.md#810-one-training-derived-ios-model).
-Gates MODEL-04 and ML-01 in [section 20](../20-enforcement.md). Accepted after
-one full derivation from stock pico passes the agreement and evaluation gates
-and its artifact passes MODEL-01 to MODEL-04 and PERF-01 on the measured iOS
-devices (section 29.5).
+Gate MODEL-04 in [section 20](../20-enforcement.md). Accepted after one full
+derivation from stock pico produces an artifact that passes MODEL-01 to
+MODEL-05 and PERF-01 on the measured iOS devices (section 29.5).

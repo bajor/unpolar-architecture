@@ -23,12 +23,6 @@ steps:
     timeout_in_minutes: 30
     artifact_paths: "build/perf/host/**/*"
 
-  - label: ":dart: ML-01 evaluation, derivation agreement report and PRIV-02"
-    key: quality
-    depends_on: manifest
-    command: buildkite-agent artifact download "build/candidate/**/*" . && make ml-release-eval ARTIFACT=build/candidate && make check-eval-manifest ARTIFACT=build/candidate
-    timeout_in_minutes: 60
-
   - group: ":iphone: device validation"
     key: devices
     depends_on: host-validity
@@ -67,7 +61,6 @@ steps:
     key: summary
     depends_on:
       - devices
-      - quality
     command: buildkite-agent artifact download "build/perf/**/*" . && make perf-summary TIER=model-artifact BASELINE=active-model && buildkite-agent annotate --context model-candidate < build/perf/summary.md
     agents:
       queue: linux

@@ -23,7 +23,7 @@ always revealable.
   (section 31.2, PRIV-01). Never add a field, log line or diagnostic that
   carries raw page text, author names, handles or profile links, and never
   send user data to the developer (REQ-NO-COLLECTION).
-- Treat captures, criteria, labels, snapshots, personal models and the model
+- Treat captures, category lists, snapshots, personal models and the model
   choice as political-opinion data (section 31.1): protection `complete`,
   excluded from backups, no printable description, and no export or upload
   without a confirmation each time (PRIV-03).

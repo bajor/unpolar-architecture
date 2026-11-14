@@ -45,7 +45,7 @@ artifact cap) and MLX on Mac.
 ## Verification
 
 Specification: [section 30](../30-inference-placement.md). Gates MODEL-01 to
-MODEL-03, PERF-01, PERF-03 and ML-01 in [section 20](../20-enforcement.md).
+MODEL-03, PERF-01 and PERF-03 in [section 20](../20-enforcement.md).
 Measured in part by M-2026-11-11 (section 30.9 lists what remains). Accepted
 only after both profile models pass MODEL-01 to MODEL-05, PERF-01 and PERF-08
 on the required devices of section 29.5.

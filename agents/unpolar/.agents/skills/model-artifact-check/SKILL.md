@@ -48,8 +48,8 @@ or format change without a new device measurement.
    on the host. In a fresh process, measure the footprint before and after load.
    The increment must not exceed the ledger entry. An increment close to the
    file size means the weights were copied: reject.
-4. Derived quality: the agreement report meets the thresholds in section 8.10
-   rule 3; for a release, ML-01 has an evaluation report for this digest.
+4. Derivation record: a student's record names its teacher's tuple hash and
+   has a screen level (section 8.10 step 7). There is no quality check.
 5. Device: hand the artifact to the `unpolar-model-artifact` Buildkite pipeline,
    which runs `device-perf` on the floor devices with 3 completions per case.
 
@@ -61,7 +61,7 @@ or format change without a new device measurement.
 | MODEL-04 lineage, LIC-01 | pass or fail |
 | MODEL-05 per compute unit and shape | finite yes or no; max difference |
 | Load increment against ledger | value and entry |
-| Agreement and ML-01 | pass, fail or not applicable |
+| Derivation record | present, missing or not applicable |
 
 ## Never
 

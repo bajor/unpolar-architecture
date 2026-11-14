@@ -125,7 +125,7 @@ steps:
       - features/filter-settings/**
       - shared/contracts/**
     steps:
-      - label: "content-filtering: swift module-check (TYPE-01 TEST-01 PROP-01 PERF-06)"
+      - label: "content-filtering: swift module-check (TYPE-01 TEST-01 PROP-01 PERF-06 CAT-01)"
         command: make module-check MODULE=content-filtering LANG=swift
         agents:
           queue: macos
@@ -194,11 +194,13 @@ steps:
       - features/local-training/**
       - shared/contracts/**
     steps:
-      - label: "local-training: python module-check, derivation types, licenses, scrub and export (TYPE-01 TEST-01 PROP-01 MODEL-04 LIC-01 PRIV-01 PROMO-01)"
+      - label: "local-training: python module-check, cluster and derivation types, licenses, scrub and export (TYPE-01 TEST-01 PROP-01 MODEL-04 LIC-01 PRIV-01 CAT-01)"
         command: make module-check MODULE=local-training LANG=python
+        agents:
+          queue: macos
         timeout_in_minutes: 20
         artifact_paths: "build/results/local-training/**/*"
-      - label: "local-training: public toolkit example, train to import on a fixture model (TOOL-01)"
+      - label: "local-training: public framework example, cluster to import on a fixture model (TOOL-01)"
         command: make toolkit-example
         agents:
           queue: macos
