@@ -1,8 +1,14 @@
 ---
 type: ADR
-status: Proposed
+status: Superseded
+superseded_by: "0031"
 ---
 # ADR-0030: Every Mac model ships with a prompt budget
+
+**Superseded on 2026-11-14 by
+[ADR-0031](0031-baked-classifier-no-prompt.md):** the rubric and questions
+are baked into the model, so a request has no prompt. The budget stays, now as
+a request budget. The text below is kept as the rejected approach.
 
 ## Context
 
@@ -25,7 +31,7 @@ for the post, differ from every other model's.
 - Each Mac model release carries a prompt budget: post token limit, prompt
   overhead, request token limit, parallel sequences and measured pass latency.
   It is part of the model tuple hash and activates and rolls back with the
-  model (REQ-PROMPT-BUDGET, [section 30.10](../30-inference-placement.md#3010-prompt-budget-post-limit-prompt-size-and-parallelism)).
+  model (REQ-REQUEST-BUDGET, [section 30.10](../30-inference-placement.md#3010-request-budget-post-limit-request-size-and-parallelism)).
 - The item text is cut to its first tokens. Training, derivation scoring,
   inference and benchmarks use the same cut, so a model trains on the shape it
   runs on.
@@ -62,6 +68,6 @@ measurement.
 
 ## Verification
 
-Specification: [section 30.10](../30-inference-placement.md#3010-prompt-budget-post-limit-prompt-size-and-parallelism).
+Specification: [section 30.10](../30-inference-placement.md#3010-request-budget-post-limit-request-size-and-parallelism).
 Gates PROMPT-01 to PROMPT-03 in [section 20](../20-enforcement.md); PERF-01
 and MODEL-03 extended there.

@@ -39,9 +39,9 @@ values with the formula shown, **[design choice]** a recommendation, and
 7. **Budgets are protected.** Raising a cap, a budget or the runtime envelope
    needs a new measurement and a maintainer unblock (POL-01).
 8. **Request length is a budget.** The tokens in a formatted request decide
-   latency on the Mac, so each Mac model ships a prompt budget and no number of
-   it is set without a measurement ([section 30.10](30-inference-placement.md#3010-prompt-budget-post-limit-prompt-size-and-parallelism),
-   REQ-PROMPT-BUDGET).
+   latency on the Mac, so each Mac model ships a request budget and no number of
+   it is set without a measurement ([section 30.10](30-inference-placement.md#3010-request-budget-post-limit-request-size-and-parallelism),
+   REQ-REQUEST-BUDGET).
 
 ## 29.2 Measured facts
 
@@ -96,7 +96,7 @@ kernel reports, rounded down to 10 MB.
   pressure. The measured pico peak with 8 sequences (413.8 MB) plus the
   encoder screen fits with about 300 MB to spare. Those peaks come from the
   short synthetic prompts of M-2026-11-11; the peak at a model's request token
-  limit is unmeasured until the prompt-budget spike
+  limit is unmeasured until the request-budget spike
   ([section 30.10.5](30-inference-placement.md#30105-the-spike-measure-first-then-set-numbers)).
 
 **Artifact caps.** Mapped weights barely count against the limit: the 235 MB
@@ -248,7 +248,7 @@ matches the floor devices': it was the same 180 MiB on the 8 GB iPad and the
    the selected model over a fixed corpus of tokenized text in
    `perf/fixtures/`, including the tokenizer, discarding warm-up iterations. On
    the Mac the corpus is complete formatted requests at the model's request
-   token limit and at the median ([section 30.10](30-inference-placement.md#3010-prompt-budget-post-limit-prompt-size-and-parallelism)).
+   token limit and at the median ([section 30.10](30-inference-placement.md#3010-request-budget-post-limit-request-size-and-parallelism)).
 2. **Scroll session (PERF-02):** XCUITest drives Safari through a fixture page
    served on an isolated network, A/B with the extension's own pause setting.
    **[assumption]** Enabling the extension in Safari is a one-time manual
@@ -280,8 +280,9 @@ Lessons from M-2026-11-11 are rules here **[design choice]**:
    state.
 6. **Real inputs.** Release runs use tokenized fixture text and include the
    tokenizer; synthetic token IDs are allowed only in PR-tier runs. Mac runs use
-   complete FORMAT2 requests built by the production request builder, never
-   bare text or another template.
+   complete requests (wrapper and cut post) built by the production request
+   builder and read through the category head, never bare text or another
+   template.
 
 A step fails when the candidate exceeds a hard cap, exceeds a budget's absolute
 `max`, or exceeds the `main` baseline by more than `max_regression_pct` and the

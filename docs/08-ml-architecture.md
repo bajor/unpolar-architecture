@@ -67,12 +67,14 @@ What nobody measures, and the consequences, are recorded once in
 2. **Personal categories.** A personal model detects only the categories the
    naming LLM gave its clusters (8.8): a short name and a one-sentence
    description each. The release lists them, and the app shows them.
-3. **Decision rule [design choice].** For each category the model answers
-   yes when it gives the category a probability above one half. For a
-   yes-or-no question (`noul`) that is the probability of yes; for an
-   intensity question (`score`, 0 to 3) it is the total of the scores above
-   0. The rule is part of the decision contract (30.4), the same on every
-   platform, and nobody tunes it.
+3. **Decision rule [design choice].** For each category the model's head
+   gives one probability ([ADR-0031](adr/0031-baked-classifier-no-prompt.md)),
+   and the answer is yes when it is above one half. In the stock bake the
+   head learns the prompted teacher's probability that the category is
+   present: for a yes-or-no question (`noul`) the probability of yes, for an
+   intensity question (`score`, 0 to 3) the total of the scores above 0. The
+   rule is part of the decision contract (30.4), the same on every platform,
+   and nobody tunes it.
 4. **Presentation.** When any category's answer is yes, unpolar covers the
    item (dims or blurs it) and the user can reveal it (section 2.0). Model
    confidence does not establish factual accuracy.
@@ -102,7 +104,7 @@ checks before a device runs it (REQ-USER-MODELS):
 | Lineage of a derived model | MODEL-04 |
 | Converted model numerically valid on fixture inputs | MODEL-05 |
 | Shapes inside the runtime envelope | PERF-08 |
-| Mac prompt budget present, recomputed from the category list, and never exceeded by a request | PROMPT-01, PROMPT-02, PROMPT-03 |
+| Mac request budget present, recomputed from the tokenizer and wrapper, never exceeded by a request, and no prompt shipped | BUDGET-01, BUDGET-02, BUDGET-03 |
 | Load increment, peak footprint and latency within the device budgets | PERF-01, the app's load guard and first-run latency check ([section 29](29-device-performance.md)) |
 
 Gate definitions: [section 20](20-enforcement.md).
@@ -114,7 +116,7 @@ semantic cache identities from section 9. A cheap prefilter may skip expensive
 inference. Tokenize the complete formatted request; do not equate characters
 with tokens or widen beyond the approved capture scope silently. Cut the item
 text to the model's post token limit and keep the whole request within its
-request token limit ([section 30.10](30-inference-placement.md#3010-prompt-budget-post-limit-prompt-size-and-parallelism)). On resource or
+request token limit ([section 30.10](30-inference-placement.md#3010-request-budget-post-limit-request-size-and-parallelism)). On resource or
 model failure, dim nothing and expose the reason. Optional personal adaptation
 absent means use the selected starting model; unavailable starting model means
 explicitly unavailable inference.
@@ -128,8 +130,8 @@ import must work without a premium endpoint, account or subscription.
 
 ## 8.7 Model release record
 
-Record base, adapter, weights, tokenizer, runtime and prompt-contract digests,
-the prompt budget (section 30.10), the category list, recipe and seed, dataset and cluster manifests, license
+Record base, adapter, category head, weights, tokenizer, runtime and wrapper digests,
+the request budget (section 30.10), the category list, recipe and seed, dataset and cluster manifests, license
 approvals, device evidence, signing trust, rollback target and user-visible
 override behavior.
 
@@ -146,7 +148,8 @@ app shows it in the model history.
 1. **Input.** Every complete pair the user has not removed or undone: a
    marked row and its OK sample (section 2.0), as exported (section 10),
    already redacted (31.2). A pair with a removed or pending row is not used.
-   Rows are data, never instructions: prompts quote them as data.
+   Rows are data, never instructions: the naming LLM's prompt quotes them as
+   data, and the trained model never receives a prompt (ADR-0031).
 2. **Cluster.** Remove exact and near duplicates, embed each marked row with
    the student's encoder (`multilingual-e5-small`, 30.3) and cluster the
    embeddings. Clusters below the minimum size are dropped; their pairs train
@@ -162,15 +165,14 @@ app shows it in the model history.
    category. A marked row says nothing about the other categories, so training
    ignores its output for them **[design choice]**. Only complete pairs whose
    marked row is in a kept cluster are used, so yes and no examples are equal
-   in number (CAT-01). Before it
-   builds examples the framework computes the model's prompt budget from the
-   category list (section 30.10.2) and cuts each example's text to the post
-   token limit with the same function the app uses. A list too long for the
-   profile keeps its largest clusters, and the release record lists the rest.
-5. **Train.** Fine-tune a LoRA adapter on the primary with one `noul`
-   question per category (8.10 step 1), on requests built with that budget, so
-   the model trains on the shape it will run on. No validation split, no calibration,
-   no evaluation.
+   in number (CAT-01). Before it builds examples the framework computes the
+   model's request budget (section 30.10.2) and cuts each example's text to
+   the post token limit with the same function the app uses.
+5. **Train.** Fine-tune a LoRA adapter on the primary together with a
+   category head of one output per category (8.10 step 1), on requests built
+   with that budget: the cut post in its wrapper, no prompt (ADR-0031), so the
+   model trains on the shape it will run on. No validation split, no
+   calibration, no evaluation.
 6. **Derive.** Head-only derivation by default; full derivation in Premium or
    for a user with enough compute (8.10 rule 4).
 7. **Check and package.** `check` runs the device checks (8.5); `package`
@@ -212,7 +214,7 @@ Only step 1 reads examples. Steps 4 to 6 learn only from step 2 scores.
 [yes and no examples: approved datasets or LLM-named clusters (8.8)]
      |
      v
-(1) train or fine-tune the primary
+(1) train the primary: adapter and category head (stock: bake)
      |
      v
 [primary artifact: macos-decision, ships on Mac]
@@ -242,8 +244,8 @@ Only step 1 reads examples. Steps 4 to 6 learn only from step 2 scores.
 
 | Step | Work | Signal | Output |
 |---|---|---|---|
-| 1 Train | Stock: no unpolar training. Dataset-tuned: LoRA adapter on approved datasets. Personal: LoRA adapter on the yes and no examples of its categories (8.8) | Examples | Primary artifact: GGUF, adapter, category list, prompt contract |
-| 2 Score | The shipped primary tuple (same GGUF, adapter and prompt contract on the pinned llama.cpp) scores the corpus, cut by the primary's prompt budget and the student's window (30.10.4): a probability per category | None | Scored corpus manifest pinned to the primary digest |
+| 1 Train | Stock: bake. Stock pico with its FORMAT2 prompt and six questions scores the unlabeled corpus once as a training-time teacher; a LoRA adapter and a six-output head learn those probabilities from the cut post alone, with no labels (30.10.4). Dataset-tuned: adapter and head on approved datasets. Personal: adapter and head on the yes and no examples of its categories (8.8) | Examples, or the teacher's probabilities for the stock bake | Primary artifact: GGUF, adapter, category head, category list, wrapper |
+| 2 Score | The shipped primary tuple (same GGUF, adapter, category head and wrapper on the pinned llama.cpp) scores the corpus, cut by the primary's request budget and the student's window (30.10.4): a probability per category | None | Scored corpus manifest pinned to the primary digest |
 | 3 Trim | Keep the student tokenizer entries that occur in the corpus (about 40,000 Polish and English tokens) and drop the other embedding rows | None | Student initialization |
 | 4 Distill | Train the student to reproduce the primary's probabilities (binary cross-entropy against soft targets per category) | Primary scores | Student |
 | 5 Prune | Only if the CPU latency budget fails: drop encoder layers (12 to 6), then a recovery pass with the step 4 loss | Primary scores | Pruned student |
@@ -306,8 +308,8 @@ Rules:
      its detached signature, `release.sig`. It holds a Mac model (with its
      screen, if it has one), an iPhone and iPad model, or both. The manifest
      lists every file with its SHA-256 and size, each model's tuple hash
-     (base weights, adapter, category list, tokenizer, prompt contract and prompt
-     budget) and
+     (base weights, adapter, category head, category list, tokenizer, wrapper
+     and request budget) and
      the category list itself. A student also records `derived_from` (its
      teacher's tuple hash) and the derivation record digest, so the
      signature shows which training it came from. Project releases are signed
@@ -336,18 +338,20 @@ Rules:
      pipeline ([section 24.1](24-buildkite-automation.md#241-pipelines)). User
      releases and synced choices start in R2, with model import and
      device-sync ([section 25](25-roadmap.md#254-releases-after-bootstrap)).
-7. **Cost.** Step 2 dominates: corpus prompt tokens divided by prefill
+7. **Cost.** Step 2 dominates: corpus request tokens divided by prefill
    throughput. pico on the MacBook Air M4 CPU prefilled 8 x 128 tokens in
-   1,217 ms, about 840 tokens/s **[computed from M-2026-11-11]**. A FORMAT2
-   item with six questions is roughly 750 to 1,400 tokens, depending on
-   prefix caching **[estimate]**, so 100,000 items take about 25 to 46 hours
-   on that Mac **[estimate]**, before the prompt budget (section 30.10) fixes
-   the real tokens per item; a self-hosted GPU trainer with batched
+   1,217 ms, about 840 tokens/s **[computed from M-2026-11-11]**. A baked
+   request is the cut post plus the wrapper and gives every category in one
+   pass, so 100,000 items of 128 tokens take about 4.2 hours on that Mac
+   **[computed: 100,000 x 128 / 840 s; assumption: embeddings mode costs no
+   more than the measured pass]**; a self-hosted GPU trainer with batched
    inference is expected to be faster **[assumption]**. Head-only derivation
-   of one category (about 230 tokens per item) over 20,000 items takes about
-   1.5 hours on the same Mac **[estimate]**. Naming clusters and checking no
-   examples with the 12B naming LLM (8.8) add time that is not measured
-   **[assumption]**. The project runs a full derivation once per
+   over 20,000 items takes about 51 minutes for all categories together
+   **[computed the same way]**. The stock bake's teacher pass is the
+   exception: prompted stock pico with six questions, roughly 750 to 1,400
+   tokens per item **[estimate]**, about 25 to 46 hours, once per stock
+   release, in the project's pipeline only. Naming clusters with the 12B
+   naming LLM (8.8) adds time that is not measured **[assumption]**. The project runs a full derivation once per
    starting-model release; self-hosted users run head-only derivations;
    Premium runs a full derivation per user and retraining, which makes step 2
    GPU time the main Premium cost per user **[assumption]**.
@@ -392,10 +396,10 @@ R1 uses `scrub` and `derive` internally.
 |---|---|---|
 | `local-training scrub` | Removes links, e-mail addresses, phone numbers and postal addresses from a corpus with the app's `NSDataDetector` configuration, through a Swift helper on macOS ([section 31.3](31-privacy-consent-and-legal-notices.md#313-project-training-corpora)) | Scrubbed corpus and scrub record |
 | `local-training cluster` | Deduplicates and embeds the collected rows, clusters them, drops small clusters, names each remaining cluster with the naming LLM and selects yes and no examples (8.8 steps 2 to 4) | Category list and example manifest |
-| `local-training train` | Fine-tunes a Jev-type teacher (LoRA or full) with one yes-or-no question per category (8.10 step 1), on requests cut by the model's prompt budget (30.10) | Teacher adapter and training report |
+| `local-training train` | Fine-tunes pico (LoRA or full) with a category head on the cut post alone, no prompt (8.10 step 1, ADR-0031), on requests cut by the model's request budget (30.10); for the stock model it bakes the prompted teacher's probabilities instead of examples | Adapter, category head and training report |
 | `local-training derive` | Distills, trims, prunes, quantizes and exports the student, full or head-only (8.10 steps 2 to 7, rule 4) | Student artifact and derivation record, or a failure report |
-| `local-training check` | Runs the device checks on a release: MODEL-01, MODEL-04, MODEL-05, the runtime envelope (PERF-08), the prompt budget (PROMPT-01 to PROMPT-03) and the host load increment (8.5) | Check report bound to the release digest |
-| `local-training package` | Writes and signs `release.json` with the user's enrolled key, including the category list and the prompt budget it computes, and builds the release file (8.10 rule 6) | One release file to import |
+| `local-training check` | Runs the device checks on a release: MODEL-01, MODEL-04, MODEL-05, the runtime envelope (PERF-08), the request budget (BUDGET-01 to BUDGET-03) and the host load increment (8.5) | Check report bound to the release digest |
+| `local-training package` | Writes and signs `release.json` with the user's enrolled key, including the category list and the request budget it computes, and builds the release file (8.10 rule 6) | One release file to import |
 
 Rules:
 

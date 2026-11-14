@@ -96,8 +96,10 @@ page --> [site plugin] --> {item text} --> [classifier] --> dim or show
    never the author's name, handle, avatar, profile link, reply target,
    timestamps or engagement counts. Each plugin's golden fixtures assert the
    extracted fields. It reads at most the item text byte cap of the body
-   ([section 30.10.3](30-inference-placement.md#30103-the-cut-and-the-request)),
-   so a long post is stored only up to that cap and the rest is never read.
+   ([section 30.10.3](30-inference-placement.md#30103-the-request-the-cut-and-the-stored-text)),
+   and the stored text is cut further to the active model's post token limit
+   (30.10.3 item 6, BUDGET-04), so a long post is stored only as far as the
+   model reads it and the rest is never read or kept.
 2. **Remove what Apple's data detector finds.** **[user decision,
    2026-11-12]** One `NSDataDetector` with the `.link`, `.phoneNumber` and
    `.address` types, created once per process and reused, finds URLs

@@ -6,9 +6,10 @@ type: Reference
 | Term | Meaning and authoritative section |
 |---|---|
 | CI/CD | Continuous integration and continuous delivery: automated checks and authorized release workflows; Buildkite. Section 24. |
-| Prompt budget | Per Mac model: post token limit, prompt overhead, request token limit and parallel sequences, bound to its tokenizer, category list and prompt contract; shipped with the model. Section 30.10. |
+| Request budget | Per Mac model: post token limit, wrapper tokens, request token limit and parallel sequences, bound to its tokenizer and wrapper; shipped with the model. Section 30.10. |
 | Post token limit | The most tokens of an item's text a model reads; longer text is cut to its first tokens. Section 30.10.2. |
-| Request token limit | The most tokens a complete formatted request (post, rubric and questions) may have. Section 30.10.2. |
+| Request token limit | The most tokens a complete request (wrapper and post; no prompt) may have. Section 30.10.2. |
+| Category head | A matrix of one row per category, applied by the app to the Mac model's last-token hidden state; gives one probability per category. Section 30.10.4, ADR-0031. |
 | Module | A directory listed in `modules.yaml` with one owner, languages and declared dependencies. Section 5.4. |
 | Feature | A module of kind `feature`: one user capability with all its code, tests and fixtures under `features/<id>/`. Section 4. |
 | Site plugin | The bundled TypeScript and fixtures for one website (X, YouTube and later others) under `features/content-filtering/sites/<site>`, listed in the registry's `sites` field; it acts only while the user has its site on. Section 6. |
@@ -47,7 +48,7 @@ type: Reference
 | Derivation record | Written by each derivation: teacher tuple hash, recipe and corpus digests and the Mac screen level. Section 8.10. |
 | Model release | The unit users import: a signed `release.json` listing every file by SHA-256, shipped as one tar file, holding a Mac model, an iPhone and iPad model, or both. Each platform's model is chosen and rolled back separately. Section 8.10 rules 5 and 6. |
 | Head-only derivation | Distilling only new output heads onto the frozen released student backbone, one head per personal category. Premium runs a full derivation instead. Section 8.10. |
-| Jev-type model | A typed-decision model: a state and typed questions (`noul`, `choice`, `score`, `multi`) in, one probability per answer out, nothing generated. basal-omni-pico is one; every Mac model, including user-imported ones, must be. Section 30.4. |
+| Jev-type model | A typed-decision model: a state and typed questions (`noul`, `choice`, `score`, `multi`) in, one probability per answer out, nothing generated. basal-omni-pico is one. unpolar uses this format only as the stock bake's teacher; the app's Mac models are prompt-free (ADR-0031). Section 30.4. |
 | License register | The commercial-use list of approved and excluded models, tools, datasets and corpora (no conditional status: only inputs legal without anybody's approval); LIC-01 checks every run against it. Section 14. |
 | Naming LLM | basal-omni-1.1-max, run locally on user-controlled or Premium hardware; names each cluster of collected rows as a category for personal training. Never shipped. Section 8.8. |
 | Extension handler | The Safari native app extension process that receives `sendNativeMessage` calls and runs inference. Section 30.3. |

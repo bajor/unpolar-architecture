@@ -198,9 +198,9 @@ page code.
   access. Assert behavior rather than a particular color or DOM structure.
 - Missing/ambiguous text yields an explicit unsupported representation. A video's
   available captions/title are text evidence, not audiovisual classification.
-- Bound extraction to the item text byte cap ([section 30.10.3](30-inference-placement.md#30103-the-cut-and-the-request)) before constructing a large page string. Apply cross-language
+- Bound extraction to the item text byte cap ([section 30.10.3](30-inference-placement.md#30103-the-request-the-cut-and-the-stored-text)) before constructing a large page string. Apply cross-language
   Unicode and UTF-8 fixtures and the complete formatted request against the model's request
-  token limit separately (PROMPT-01).
+  token limit separately (BUDGET-01).
 - A broken site plugin reports degraded extraction and dims nothing. Other site
   plugins continue. Do not infer that an empty extraction means the page is safe.
 

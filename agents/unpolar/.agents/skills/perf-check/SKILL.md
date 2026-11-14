@@ -21,10 +21,10 @@ PRs [2/8] and [4/8]; until they exist, report each step as "not available".
 1. Run `make impact`. If it reports no module in the perf closure (every
    module with `device_perf: true` in `modules.yaml` and every module those
    depend on), stop and report "perf-check not applicable".
-2. Run `make check-fast`. MODEL-01, PERF-03, PERF-04, PERF-05, PROMPT-03 and
+2. Run `make check-fast`. MODEL-01, PERF-03, PERF-04, PERF-05, BUDGET-03 and
    LIC-01 must pass.
 3. Run `make check`. PERF-06 (work counts), PERF-08 (runtime envelope) and
-   PROMPT-01 (no request over its model's request token limit) must pass.
+   BUDGET-01 (no request over its model's request token limit) must pass.
 4. Update the ledger. For each new allocation that can live in the handler,
    add an entry to `perf/memory-ledger.yaml`: `kind`, `charge` (`steady` or
    `transient`), `load` (the model load that allocates it, if any; the load
@@ -44,7 +44,7 @@ PRs [2/8] and [4/8]; until they exist, report each step as "not available".
      no model file read into memory; weights stay mapped       (PERF-08)
      shapes only from the envelope                             (PERF-08)
        ios-encoder: batch 1 or 8, 128 tokens
-       macos-decision: the model's prompt budget (sequences times request
+       macos-decision: the model's request budget (sequences times request
        token limit at most n_ctx; request token limit at most n_ubatch)
      off-screen and stale items cancelled before the native call
      every cache is a BoundedCache with a ledger entry         (PERF-03)
@@ -65,8 +65,8 @@ Paste this table into the final message:
 
 | Check | Result |
 |---|---|
-| MODEL-01, PERF-03, PERF-04, PERF-05, PROMPT-03, LIC-01 | pass or fail, with the failing line |
-| PERF-06, PERF-08, PROMPT-01 | pass or fail |
+| MODEL-01, PERF-03, PERF-04, PERF-05, BUDGET-03, LIC-01 | pass or fail, with the failing line |
+| PERF-06, PERF-08, BUDGET-01 | pass or fail |
 | Ledger per profile | steady sum + largest transient, against the cap |
 | Estimates added | entry IDs, or "none" |
 | Device benchmark | ran (link) or not run |

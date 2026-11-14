@@ -64,7 +64,7 @@ conditional status.
 | [`sdadas/mmlw-e5-small`](https://huggingface.co/sdadas/mmlw-e5-small) | Alternative student initialization | Apache-2.0; from multilingual-e5-small, distilled with `BAAI/bge-base-en` as teacher | Approved; keep notices |
 | [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/LICENSE) | Mac runtime and corpus scoring | MIT | Approved |
 | [coremltools](https://github.com/apple/coremltools/blob/main/LICENSE.txt) | iOS export and quantization | BSD-3-Clause | Approved |
-| [basal engine](https://github.com/rkinas/basal/blob/main/LICENSE) | Prompt contract reference and fine-tuning tools | Apache-2.0 | Approved; keep NOTICE |
+| [basal engine](https://github.com/rkinas/basal/blob/main/LICENSE) | Prompt format for the stock bake's teacher, and fine-tuning tools | Apache-2.0 | Approved; keep NOTICE |
 | PyTorch, Hugging Face transformers | Training and derivation (not shipped) | BSD-style; Apache-2.0 | Approved |
 | `Remek/basal-2.0-mini` and `basal-2.0-max` | Former Mac candidate and labeler | Apache-2.0 cards, but fine-tuned from Bielik v3 (`Bielik-1.5B-v3.0-Instruct`, `Bielik-PL-11B-v3.0-Instruct`). Bielik's [Terms of Use](https://bielik.ai/terms/) cover fine-tuned versions, forbid "processing any personal data" and limit use to people aged 18 or over | Excluded: unpolar processes web comments that contain personal data |
 | `Remek/basal-2.0-4.5B` | None | Bielik terms as above, and `Bielik-4.5B-v3` was initialized from `Qwen/Qwen2.5-3B` (Qwen Research License) | Excluded |

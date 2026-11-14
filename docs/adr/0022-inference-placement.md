@@ -4,6 +4,11 @@ status: Proposed
 ---
 # ADR-0022: Two inference profiles in the Safari extension process
 
+**Changed on 2026-11-14 by
+[ADR-0031](0031-baked-classifier-no-prompt.md):** the Mac model receives no
+prompt, so the Swift port of basal's prompt contract below is dropped. The two
+profiles stand.
+
 ## Context
 
 On iOS the containing app is usually not running while Safari is, and an

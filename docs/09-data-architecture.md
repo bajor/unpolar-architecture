@@ -12,9 +12,9 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 | Entity | Single authoritative owner | Required identity/provenance |
 |---|---|---|
 | Ephemeral content observation | content-filtering | Page/session, native content key or scoped fallback, text revision, selected representation and bounded input digest |
-| CapturedContent | feedback-collection | Capture ID, bounded `RedactedText` (at most the item text byte cap, [section 30.10.3](30-inference-placement.md#30103-the-cut-and-the-request)) or none (metadata-only), detector configuration version ([section 31.2](31-privacy-consent-and-legal-notices.md#312-redaction-on-the-device-before-storage)), Unicode/UTF-8 capture profile, source identity, truncation/reason, time and representation hash |
+| CapturedContent | feedback-collection | Capture ID, bounded `RedactedText` (at most the item text byte cap, [section 30.10.3](30-inference-placement.md#30103-the-request-the-cut-and-the-stored-text)) or none (metadata-only), detector configuration version ([section 31.2](31-privacy-consent-and-legal-notices.md#312-redaction-on-the-device-before-storage)), Unicode/UTF-8 capture profile, source identity, truncation/reason, time and representation hash |
 | FeedbackEvent | feedback-collection | Event/device/account namespace, capture ref, mark/undo operation, causal predecessor IDs |
-| ClassificationObservation | content-filtering | Exact model/base/adapter/category-list/runtime/tokenizer/prompt/profile/input/context revisions; answered or unavailable |
+| ClassificationObservation | content-filtering | Exact model/base/adapter/category-head/category-list/runtime/tokenizer/wrapper/profile/input/context revisions; answered or unavailable |
 | UserPreferences | filter-settings | Immutable revision, enable/reveal settings, filtering on/off and on/off per `SiteId` ([section 6](06-plugin-architecture.md#choosing-sites)) |
 | CategoryMembership | producing feature contract | Content digest, definition revision, producer and evidence status; no inferred membership from rhetoric scores |
 | Sync state and delivery receipts | device-sync | Account partition, cloud change state, exact acknowledged IDs/digests, retry/consent scope |
@@ -50,7 +50,7 @@ guarantee. This preserves the useful collection proposal without a sixth repo.
 ## Cache identity and lifetime
 
 Training dedup identity is distinct from inference-cache identity. The latter
-includes exact bounded input/context, normalization, tokenizer, prompt/taxonomy, post and request token limits,
+includes exact bounded input/context, normalization, tokenizer, wrapper, category head, post and request token limits,
 base/adapter/category-list/runtime/quantization revisions. Policy
 instructions additionally bind policy/reveal/page generations and are not reused
 as model results. Changing a model, rollback or context cannot reuse

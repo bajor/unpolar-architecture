@@ -34,7 +34,8 @@ always revealable.
 - unpolar is free. Never put anything except Premium managed training behind a
   purchase, account or entitlement check (FREE-01), and never make the public
   repository depend on the closed Premium service (OSS-01). Users' own
-  Jev-type models must keep importing and running (REQ-USER-MODELS).
+  Mac models that meet the prompt-free contract must keep importing and
+  running (REQ-USER-MODELS).
 - Domain decisions are written once, in Swift. TypeScript extracts page text,
   applies presentation commands and relays messages. It does not decide.
 - A site plugin lives in `features/content-filtering/sites/<site>` with a
@@ -66,11 +67,11 @@ always revealable.
   never enable llama.cpp weight repacking or `mlock`, never use Core ML
   `cpuAndGPU` or `all` on iOS. Runtime settings come only from the envelope in
   `perf/budgets.yaml` (PERF-08); a setting outside it needs a new measurement.
-- Never build or send a request outside the model's prompt budget: cut the item
+- Never build or send a request outside the model's request budget: cut the item
   text to the post token limit, check the complete formatted request against
   the request token limit, and never exceed `n_ctx` tokens in a batch
-  (PROMPT-01). Never write a budget number without a measurement record
-  (PROMPT-03).
+  (BUDGET-01). Never write a budget number without a measurement record
+  (BUDGET-03).
 - Send page items to native code only through the batching module, visible
   items first. Never one native message per item, never `scroll` listeners.
 - Run the `perf-check` skill when `make impact` reports the perf closure

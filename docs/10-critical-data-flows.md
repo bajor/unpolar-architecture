@@ -40,7 +40,7 @@ Legend: --> device-local flow; ==> authorized external transfer
    message; the extension handler runs the platform's prepared profile model
    ([section 30](30-inference-placement.md)). Each item's text is cut to the
    model's post token limit and the whole request is checked against its
-   request token limit before it is sent ([section 30.10](30-inference-placement.md#3010-prompt-budget-post-limit-prompt-size-and-parallelism)). Cancellation or insufficient
+   request token limit before it is sent ([section 30.10](30-inference-placement.md#3010-request-budget-post-limit-request-size-and-parallelism)). Cancellation or insufficient
    evidence returns a typed unavailable result. A heuristic prefilter may skip
    items; a skipped item is not dimmed.
 4. Pure policy combines current preferences and valid observations: it dims

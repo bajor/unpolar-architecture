@@ -10,7 +10,7 @@ steps:
     command: tools/repo fetch-artifact --release-url "$$MODEL_RELEASE_URL" --release-sha256 "$$MODEL_RELEASE_SHA256" --trust-scope project --profile "$$MODEL_PROFILE" --out build/candidate && buildkite-agent artifact upload "build/candidate/**/*"
     timeout_in_minutes: 20
 
-  - label: ":clipboard: MODEL-01, MODEL-04, PROMPT-02, PROMPT-03 and LIC-01 on the manifest"
+  - label: ":clipboard: MODEL-01, MODEL-04, BUDGET-02, BUDGET-03 and LIC-01 on the manifest"
     key: manifest
     depends_on: fetch
     command: buildkite-agent artifact download "build/candidate/**/*" . && make check-models CANDIDATE=build/candidate && make check-licenses CANDIDATE=build/candidate

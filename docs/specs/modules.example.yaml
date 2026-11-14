@@ -30,7 +30,7 @@ modules:
     kind: feature
     languages: [swift]
     depends_on: [shared-contracts]
-    requirements: [REQ-MODEL-CHOICE, REQ-MODEL-ATOMIC, REQ-LOCAL-INFERENCE, REQ-ONE-TRAINING, REQ-COMMERCIAL-USE, REQ-USER-MODELS, REQ-FREE, REQ-PROMPT-BUDGET]
+    requirements: [REQ-MODEL-CHOICE, REQ-MODEL-ATOMIC, REQ-LOCAL-INFERENCE, REQ-ONE-TRAINING, REQ-COMMERCIAL-USE, REQ-USER-MODELS, REQ-FREE, REQ-REQUEST-BUDGET]
     release: R1
     device_perf: true
   - id: filter-settings
@@ -46,7 +46,7 @@ modules:
     kind: feature
     languages: [swift, typescript]
     depends_on: [shared-contracts, model-management, filter-settings]
-    requirements: [REQ-REVEAL-PRECEDENCE, REQ-LOCAL-INFERENCE, REQ-EFFICIENCY, REQ-SITE-CHOICE, REQ-PROMPT-BUDGET]
+    requirements: [REQ-REVEAL-PRECEDENCE, REQ-LOCAL-INFERENCE, REQ-EFFICIENCY, REQ-SITE-CHOICE, REQ-REQUEST-BUDGET]
     release: R1
     device_perf: true
     sites:
@@ -81,7 +81,7 @@ modules:
     kind: feature
     languages: [python]
     depends_on: [shared-contracts]
-    requirements: [REQ-PERSONAL-OPTIN, REQ-SYSTEM-LABELING, REQ-FREE, REQ-USER-MODELS, REQ-ONE-TRAINING, REQ-COMMERCIAL-USE, REQ-PII-REDACTION, REQ-PREMIUM-SAME-TOOLS, REQ-PROMPT-BUDGET]
+    requirements: [REQ-PERSONAL-OPTIN, REQ-SYSTEM-LABELING, REQ-FREE, REQ-USER-MODELS, REQ-ONE-TRAINING, REQ-COMMERCIAL-USE, REQ-PII-REDACTION, REQ-PREMIUM-SAME-TOOLS, REQ-REQUEST-BUDGET]
     release: R1
     device_perf: false
   - id: platform-apple
