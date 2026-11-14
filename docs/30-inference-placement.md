@@ -90,8 +90,26 @@ Legend: --> call or message; [ ] component; { } platform-specific part.
   not from a device list: iOS always uses `ios-encoder`; macOS uses
   `macos-decision` when it loads within the memory guard and passes the
   first-run latency self-check, and otherwise the same `ios-encoder` artifact.
-- **Preparation** follows the [Core ML installation protocol](31-secure-training-model-delivery.md#315-core-ml-preparation-and-recoverable-activation)
-  in the containing app. The handler only maps prepared artifacts.
+- **Preparation** happens in the containing app when it runs: verify digests,
+  compile to `.mlmodelc`, write to the App Group container, run the
+  self-check, and write a **preparation stamp** next to the artifact. The
+  handler only maps prepared artifacts whose stamp matches its own build.
+- **Preparation stamp [design choice].** The stamp holds the artifact digest,
+  the app build number, the `ArtifactValidation` version, the OS build, and the
+  runtime and tokenizer versions. A background App Store or OS update replaces
+  the extension without launching the app, so artifacts prepared and validated
+  by the previous build stay in the App Group container, and without the stamp
+  the new extension would map them with none of the new build's checks.
+  Before mapping, the handler reads the small stamp file, with no hashing of
+  the model, and compares it with constants compiled into its own build. A
+  mismatch is `Unavailable(needsPreparation)`: nothing is mapped, the item is
+  not dimmed (REQ-LOCAL-INFERENCE), and the status says "Open unpolar to finish
+  updating". The app prepares again at its next launch. **[assumption]** A
+  compiled `.mlmodelc` can depend on the OS build; whether a background refresh
+  task could prepare after an update without a launch is unmeasured, so
+  nothing relies on it. The handler never prepares itself: the first Neural
+  Engine load peaked at 101.6 MB and the first pico load took 4.9 s
+  **[measured]** (30.6), too much for the extension.
 - **Concurrency [design choice].** The handler owns each loaded model through
   one serial executor: one load or one batch at a time, never two loads at
   once, and no parallel predictions on one model. The background keeps at most
@@ -230,9 +248,9 @@ consent rules of section 9.
 
 **Lifecycle [design choice, measured where tagged].**
 
-1. The containing app prepares artifacts (30.2). The handler maps a model
-   lazily on the first classification request in a process and keeps it while
-   the process lives.
+1. The containing app prepares artifacts and their stamps (30.2). The handler
+   maps a model lazily on the first classification request in a process, only
+   if the stamp matches its build, and keeps it while the process lives.
 2. Cost of a cold start **[measured]**: encoder on CPU 154 to 228 ms for the
    first load in a process and 4.7 to 31 ms in a later process; pico 4.9 s for
    the first load of a session (cold page cache) and 0.30 s later.
@@ -264,6 +282,7 @@ next process:
 | Condition | Behavior |
 |---|---|
 | Model missing, invalid, over the cap or wrong profile | Never loaded; nothing dimmed; status explains why |
+| Prepared by another build (after an update) | Never mapped; `Unavailable(needsPreparation)`; nothing dimmed; status asks the user to open the app |
 | Not enough memory before load (29.9) | Skip ML for the request; fail open |
 | Memory warning or footprint near the cap | Drop caches, then unload the model |
 | Latency over budget | Step down (29.9), then pause |
