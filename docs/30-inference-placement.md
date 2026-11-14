@@ -14,7 +14,12 @@ is derived from it by distillation, pruning and quantization
 the iOS encoder shape on all three floor devices and pico on the Mac inside the
 handler, with synthetic inputs. Memory and latency below are tagged
 **[measured]** where that run covers them; quality, energy and real tokenized
-text are not measured. The App Store admits Apple silicon Macs and gaming-tier
+text are not measured. **Request length is a performance contract:** the
+number of tokens in every formatted request decides latency and how many items
+run in parallel, so each Mac model ships with a prompt budget, and no budget
+number is set before a measurement spike
+([section 30.10](#3010-prompt-budget-post-limit-prompt-size-and-parallelism),
+REQ-PROMPT-BUDGET). The App Store admits Apple silicon Macs and gaming-tier
 iPhones and iPads; only the floor devices are measured
 ([section 29.5](29-device-performance.md#295-device-coverage)). Caps and validation:
 [section 29](29-device-performance.md). Research record:
@@ -143,11 +148,11 @@ JavaScript inference (non-persistent background).
 | Role | The primary model: the only model trained or fine-tuned, and the source of every `ios-encoder` artifact (8.10) |
 | Why pico | Only commercially usable basal file under the 900 MB artifact cap (basal-2.0 models are excluded by Bielik's terms; basal-omni-1.0-mini is 6,172 MB); Werdykt 65.96% versus 61.84% for basal-2.0-mini; the only variant basal's fine-tuning guide tested on a Mac ([FINETUNE.md](https://github.com/rkinas/basal/blob/6c1bba625bd7df46ef193cb779bc5ba959a8bb10/docs/FINETUNE.md)). Trade-off: worse calibration (ECE 0.138 versus 0.035), which shifts yes-or-no answers near one half; unpolar fits no calibration (8.1), so this is not corrected |
 | Runtime | llama.cpp release `b12110` XCFramework, pinned by SHA-256, CPU backend. A Swift implementation of basal's prompt contract (FORMAT2), checked against its published test vectors, including the escaping that stops page text forging chat turns. Metal only after it is measured on the Mac |
-| Envelope | Memory mapping on, `mlock` off, weight repacking off, `kv_unified` on whenever more than one sequence is used, `n_ctx` 2,048, `n_batch` and `n_ubatch` 512, 4 threads, 1 or 8 sequences, prompts up to 512 tokens per sequence. **[measured]** Repacking on copied 506 MiB of weights into process memory (peak 1,009 to 1,165 MB) and made prefill about 10 times slower; a split KV cache with 8 sequences gave each 256 tokens and `llama_decode` failed |
-| Prompting | The stock model asks its six built-in categories as `noul` or `score` questions; a personal model asks one `noul` question per category (about 105 tokens each); the rubric goes in a cached state prefix shared across items |
+| Envelope | Memory mapping on, `mlock` off, weight repacking off, `kv_unified` on whenever more than one sequence is used, `n_ctx` 2,048, `n_batch` and `n_ubatch` 512, 4 threads. The sequence count (1 or 8, the measured counts) and the prompt length come from the model's prompt budget (30.10): sequences times request token limit at most `n_ctx`, and request token limit at most `n_ubatch`. The measured batch is 8 x 128 tokens; 8 sequences of 512 tokens would need 4,096 slots and do not fit. **[measured]** Repacking on copied 506 MiB of weights into process memory (peak 1,009 to 1,165 MB) and made prefill about 10 times slower; a split KV cache with 8 sequences gave each 256 tokens and `llama_decode` failed |
+| Prompting | The stock model asks its six built-in categories as `noul` or `score` questions; a personal model asks one `noul` question per category (about 105 tokens each **[unmeasured]**), so its prompt differs from every other model's; the rubric goes in a cached state prefix shared across items; the item text is cut to the model's post token limit and the complete request to its request token limit (30.10) |
 | Cascade | The `ios-encoder` artifact derived from this primary screens every item first on CPU (both resident, both in the ledger); pico evaluates only items whose screen probability reaches the screen level, in batches of up to 8 sequences. The screen level is set during derivation from the primary's scores (8.10 step 7) |
 | Memory | 1 sequence: 177 MB after load, peak 234 to 248 MB. 8 sequences: 325 MB after load, peak 390 to 414 MB **[measured]**. Ledger total with the encoder screen 429 MB of the 730 MB cap (29.4) |
-| Latency | Prefill 256 tokens 345 to 358 ms, 512 tokens 626 to 648 ms; 8 x 128 tokens 1,217 ms, about 152 ms per item; first load of a session 4.9 s, later 0.30 s **[measured: MacBook Air M4 on AC power, chat template with synthetic text, not FORMAT2]** |
+| Latency | Prefill 256 tokens 345 to 358 ms, 512 tokens 626 to 648 ms; 8 x 128 tokens 1,217 ms, about 152 ms per item; first load of a session 4.9 s, later 0.30 s **[measured: MacBook Air M4 on AC power, chat template with synthetic text, not FORMAT2]**. Real FORMAT2 requests of 750 to 1,400 tokens are unmeasured. At the measured 730 to 840 tokens per second they would take about 0.9 to 1.9 s each **[computed; linear extrapolation, assumption]**, so the 152 ms figure does not describe real pages until the 30.10 spike replaces it |
 | Process | The handler, model loaded lazily and kept while the process lives. **[measured]** Feasible in the handler on the floor Mac; an `SMAppService` login item over XPC is needed only if macOS enforces its 1,000 MiB limit below the profile's needs (needs user consent under App Review 2.4.5) |
 | Fallback | `ios-encoder` on Mac through Core ML on CPU: when pico misses the latency budget, under memory pressure, on load or decode failure. Only an encoder whose derivation record names the active Mac model; without one the Mac model runs unscreened, with no fallback (8.10 rule 5) |
 
@@ -340,8 +345,164 @@ resident. Still open:
 11. The unscreened Mac mode (a Mac model without a measured screen, 8.10
     rule 5): latency and energy on real pages with pico evaluating every
     visible item.
+12. **The prompt-budget spike (30.10.5), before any budget number is set.**
+    It replaces item 4 for the Mac model and blocks the Mac profile's release
+    until done.
 
 **Acceptance:** each profile's model passes MODEL-01 to MODEL-05, PERF-01 and
 PERF-08 on the required devices of section 29.5, with 3 consecutive
 fresh-process completions (29.8), and recovers as in 30.6 in a
-forced-termination test.
+forced-termination test. Every Mac model also passes PROMPT-01 to PROMPT-03.
+
+## 30.10 Prompt budget: post limit, prompt size and parallelism
+
+**[design choice; every number below is unset until the spike in 30.10.5
+measures it]** (REQ-PROMPT-BUDGET, [ADR-0030](adr/0030-prompt-budget.md)).
+Performance decides whether the Mac model is usable, and request length decides
+performance. This section is the only definition of the prompt budget; other
+documents link here.
+
+### 30.10.1 Why length is a performance contract
+
+1. **The cache is shared.** With `kv_unified` on, all sequences of one pass
+   share `n_ctx` slots. M-2026-11-11 **[measured]**: a split cache gave each of
+   8 sequences 256 tokens and `llama_decode` failed. A pass fits only when the
+   request tokens of all its sequences total at most `n_ctx`.
+2. **A request is more than the post.** The formatted request is the item text
+   plus the rubric prefix, one question per category and the answer markers
+   (30.4, Prompting). For six categories it is estimated at 750 to 1,400
+   tokens **[estimate]** (8.10 item 7).
+3. **Prefill time follows total tokens.** The measured rows give about 730
+   tokens per second for 256 tokens, 800 for 512 and 840 for 8 x 128
+   **[computed from M-2026-11-11; one run per shape]**. Per-item latency is
+   therefore roughly request tokens divided by throughput, and parallel
+   sequences added little throughput in these shapes. The request token limit
+   is the main latency control; the sequence count is secondary.
+4. **A request longer than assumed breaks the plan.** The batch splits into
+   more passes (slower), a single prompt above `n_ubatch` or `n_ctx` fails to
+   decode, or latency passes its budget. The budget makes these states
+   unconstructable instead of tested after the fact.
+
+### 30.10.2 The budget record
+
+Each Mac model release carries one budget per model. It depends on the
+model's own category list, so it is part of the model, not a global constant.
+
+| Field | Meaning | Set by |
+|---|---|---|
+| `post_token_limit` | Most item-text tokens, counted with this model's tokenizer after FORMAT2 escaping; longer text is cut to its first tokens | `package` |
+| `prompt_overhead_tokens` | Tokens of the formatted request without any post: prefix, one question per category, answer markers | Computed from the category list, tokenizer and prompt contract |
+| `request_token_limit` | `prompt_overhead_tokens + post_token_limit` | Derived |
+| `parallel_sequences` | Sequences in one pass: one of the measured counts (1 and 8 today) | Derived |
+| `pass_latency_p95_ms` | Measured p95 of one pass of worst-case requests on the floor Mac | PERF-01 record |
+
+A budget that breaks an invariant cannot be constructed, packaged or
+activated **[design choice]**:
+
+1. `request_token_limit` is at most `n_ubatch`.
+2. `parallel_sequences` times `request_token_limit` is at most `n_ctx`. Until
+   the spike measures prefix sharing, the rubric prefix counts once per
+   request **[assumption, conservative]**.
+3. `post_token_limit` is between `min_post_tokens` and `max_post_tokens`
+   (framework constants, unset).
+4. `pass_latency_p95_ms` is at most `prompt_budget.pass_latency_p95_max_ms`
+   in `perf/budgets.yaml` (29.3). A null budget blocks release (29.8).
+
+`package` picks the largest measured `parallel_sequences` whose
+`post_token_limit` (the room left in `min(n_ctx / sequences, n_ubatch)` after
+the overhead, capped at `max_post_tokens`) is at least `min_post_tokens` and
+meets invariant 4. If none does, the category list is too long. The framework
+then keeps the largest clusters up to `max_categories` (derived, unset),
+records the clusters left out in the release record and never drops one
+silently **[design choice]**.
+
+```text
+Legend: [ ] stored value; ( ) computed step; --> feeds.
+
+[category list] --+
+[tokenizer] ------+--> (count overhead) --> [prompt_overhead_tokens]
+[prompt contract] +                                   |
+[n_ctx, n_ubatch, latency budget,                     v
+ min and max post tokens] ----------> (choose sequences and post limit)
+                                                      |
+                                                      v
+                          [prompt budget in release.json and tuple hash]
+                              |                |                |
+                              v                v                v
+                       training rows    inference cut    batch planner
+```
+
+### 30.10.3 The cut and the request
+
+1. **Bound the extraction.** The site plugin and capture read at most
+   `item_text_byte_cap` UTF-8 bytes of an item (a model-independent upper
+   bound, unset). Nothing beyond it is read, stored, trained on or sent.
+2. **Cut by tokens.** Normalize and escape the text as FORMAT2 requires,
+   tokenize it with the model's tokenizer and keep the first
+   `post_token_limit` tokens, ending on a whole character.
+3. **Check the whole request.** Format the request with the model's questions
+   and tokenize the complete text, because token merges at the joins can
+   change the count (8.6). A request above `request_token_limit` is cut by one
+   more token and rebuilt. If it cannot fit, the item is `Unavailable` and
+   stays visible; nothing over the limit reaches the runtime.
+4. **Plan the batch.** The planner admits requests, visible items first, while
+   the count is at most `parallel_sequences` and the token total is at most
+   `n_ctx`.
+5. **Cache identity.** The post and request token limits are part of the
+   inference-cache key (section 9).
+
+Training, derivation scoring and every benchmark build requests with the same
+function and the model's own budget (8.8, 8.10). One implementation exists per
+language, and both pass the same golden fixtures (PROMPT-01).
+
+### 30.10.4 The budget travels with the model
+
+Personal models have different categories, so their prompts and their room
+for the post differ. A release therefore ships the prompt budget with the
+model, and it is part of the tuple hash with the base weights, adapter,
+category list, tokenizer and prompt contract (8.10 rule 6). Activation
+swaps the tuple atomically (REQ-MODEL-ATOMIC), so the post limit and the
+parallelism always match the model that runs. `ArtifactValidation` recomputes
+the budget and rejects a mismatch (MODEL-03, PROMPT-02). The iPhone and iPad
+encoder keeps its fixed 128-token window (30.3); derivation scores the shorter
+prefix of the two cuts, so the student reproduces the teacher on the text it
+sees **[design choice]**.
+
+### 30.10.5 The spike: measure first, then set numbers
+
+**[design choice]** No budget number is written to `perf/budgets.yaml`, a
+manifest or any document before this spike produces it. Until then, values are
+`null`, release builds fail on `null` (29.8), tests use labeled fixture budgets
+that prove logic and not performance (PROMPT-03), and no document claims that
+8 real requests fit or what they cost. The spike runs on the floor Mac
+(MacBook Air M4, `llama.cpp` `b12110`) under the 29.8 protocol, with the real
+FORMAT2 port, and records device, OS build, runtime and tokenizer digest.
+
+1. **Overhead.** Tokens of the prefix and of one question, for 1, 3, 6, 12 and
+   24 categories, with the pico tokenizer, on English and Polish fixtures.
+   Gives `prompt_overhead_tokens` as a function of category count.
+2. **Prefix sharing.** Whether the rubric prefix is stored once for all
+   sequences in the unified cache, and what that saves in slots and time.
+3. **Latency and parallelism.** Pass latency (p50, p95) for 1, 2, 4 and 8
+   sequences at several request lengths and equal total tokens. Decides
+   whether more than 1 and 8 sequences are allowed and whether parallelism
+   helps at all (30.10.1 item 3).
+4. **Memory.** Peak footprint against the 730 MB cap for those shapes, and for
+   `n_ctx` 2,048 and 4,096; the recurrent state per sequence.
+5. **Bytes per token.** Worst case over Polish diacritics, emoji sequences,
+   placeholders such as `[URL]` and FORMAT2 control strings. Sets
+   `item_text_byte_cap` from `max_post_tokens`.
+6. **Length distribution.** Share of fixture items (Civil Comments, unpolar
+   synthetic text) that each post limit cuts. It describes input length only,
+   not model quality (ADR-0029); real pages may differ **[assumption]**.
+7. **Tokenizer on the host.** Whether the pinned tokenizer loads without model
+   weights, which PROMPT-01 needs on Buildkite hosts (HYG-01 keeps weights out
+   of git).
+8. **Decision.** The per-item latency budget, `min_post_tokens`,
+   `max_post_tokens`, the allowed sequence counts, `max_categories` and
+   `item_text_byte_cap`, each cited to its measurement record.
+
+**Acceptance:** a measurement record under `docs/measurements/` with every
+row repeatable on 3 consecutive fresh-process runs (29.8), every value in
+`perf/budgets.yaml` `prompt_budget` citing that record (PROMPT-03), and a
+maintainer unblock for the protected path (POL-01).

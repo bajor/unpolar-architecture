@@ -17,7 +17,7 @@ failures never reach Buildkite ([section 20](20-enforcement.md)).
 | `unpolar` | Every push to a trail branch and to `main` | `.buildkite/pipeline.yml` then generated `.buildkite/steps.yml` | Affected closure on branches; everything on `main` |
 | `unpolar-nightly` | Schedule, 02:00 UTC | `.buildkite/nightly.yml` | Everything, full mutation, full device matrix, PERF-02 |
 | `unpolar-release` | Manual | `.buildkite/release.yml` | Archive, signing, App Store validation, required device rows, battery sustained runs, human block steps |
-| `unpolar-model-artifact` | Manual, or triggered by a derivation run with the candidate URL, SHA-256 and profile | `.buildkite/model-artifact.yml` | One model candidate: MODEL-01, MODEL-04, MODEL-05, LIC-01, load increment, PERF-01 on the floor devices, approval block |
+| `unpolar-model-artifact` | Manual, or triggered by a derivation run with the candidate URL, SHA-256 and profile | `.buildkite/model-artifact.yml` | One model candidate: MODEL-01, MODEL-04, PROMPT-02, PROMPT-03, MODEL-05, LIC-01, load increment, PERF-01 on the floor devices, approval block |
 
 Drafts that pass the Buildkite schema validator (runtime behavior not
 executed): [PR steps](specs/steps.example.yml), [nightly](specs/nightly.example.yml),

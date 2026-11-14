@@ -89,10 +89,10 @@ policy changes are protected inputs, not a way to skip the consuming modules.
 | SMK-01 | Core journeys work in Safari | XCUITest journeys on simulator | Buildkite step | B N |
 | MODEL-01 | Model artifact within its profile cap (iOS 32 MB, macOS 900 MB; [section 29.3](29-device-performance.md#293-budgets-and-hard-caps)) | `tools/repo check-models` reads each model manifest and `perf/budgets.yaml` | `make check-fast` | C P B |
 | MODEL-02 | The built app contains no model bytes over the cap | Measure model resources in the built `.appex` and app bundle | Buildkite step | B R |
-| MODEL-03 | The app refuses an oversized, wrong-profile or wrong-contract model, bundled or user-imported (REQ-USER-MODELS) | `ArtifactValidation` unit and property tests with over-cap, wrong-profile and wrong-contract manifests and with a user release that lacks a passing `local-training check` report bound to its digest; an import journey in SMK-01 activates a valid fixture model from a file | `make check` | P B |
+| MODEL-03 | The app refuses an oversized, wrong-profile or wrong-contract model, bundled or user-imported (REQ-USER-MODELS) | `ArtifactValidation` unit and property tests with over-cap, wrong-profile, wrong-contract and wrong-prompt-budget manifests (PROMPT-02) and with a user release that lacks a passing `local-training check` report bound to its digest; an import journey in SMK-01 activates a valid fixture model from a file | `make check` | P B |
 | MODEL-04 | The project's pipeline trains only the Mac model and derives every iOS model from it (REQ-ONE-TRAINING); the Mac screens only with an encoder derived from its model (REQ-USER-MODELS) | `tools/repo check-models` fails a project `ios-encoder` manifest without `derived_from`, recipe and derivation record digests, or with a training dataset; the `DerivationRun` input type has no label field (pyright strict); `ArtifactValidation` tests reject a student with missing or unknown lineage; `ActivationTransition` tests run the Mac model unscreened when no encoder's derivation record names it, and change one platform's model without changing the other's | `make check-fast`, `make check` | C P B |
 | MODEL-05 | Converted models are numerically valid | `tools/repo check-artifact` runs each converted model on fixture inputs for every compute unit its profile allows: every output finite, maximum absolute difference from CPU at most 0.01 (M-2026-11-11 measured at most 0.0018) | Buildkite step (host); device lab | B N R |
-| PERF-01 | Inference within device budgets, including peak handler footprint under the profile cap | On-device engine benchmark under the validation protocol ([section 29.8](29-device-performance.md#298-validation-protocol-and-pass-or-fail)): fresh process per case, kernel `ledger_phys_footprint_peak`, 3 consecutive completions, matched kernel record for any termination | Buildkite step | B N R |
+| PERF-01 | Inference within device budgets, including peak handler footprint under the profile cap | On-device engine benchmark under the validation protocol ([section 29.8](29-device-performance.md#298-validation-protocol-and-pass-or-fail)): fresh process per case, kernel `ledger_phys_footprint_peak`, 3 consecutive completions, matched kernel record for any termination. The Mac corpus is complete formatted requests at the model's `request_token_limit` (the worst case) and at the median, in passes of its `parallel_sequences`; the result records `pass_latency_p95_ms` (section 30.10) | Buildkite step | B N R |
 | PERF-02 | Browsing session within energy and responsiveness budgets | Safari scroll session on physical devices | Buildkite step | N R |
 | PERF-03 | Declared memory charge fits the profile cap | Steady entries plus the largest transient entry of `perf/memory-ledger.yaml` at most the cap; mapped file bytes are not summed; caches must use the shared bounded cache type with a ledger entry | `make check-fast` | C P B |
 | PERF-04 | Content and background scripts within byte caps | Bundle size from the build metafile | `make check-fast` | C P B |
@@ -100,6 +100,9 @@ policy changes are protected inputs, not a way to skip the consuming modules.
 | PERF-06 | Work per page stays bounded | Deterministic fixture tests: native messages, items classified, re-classifications, cache hits, tokens per item | `make check` | P B |
 | PERF-07 | No large host-side regressions | XCTest `measure` for tokenizer, model and redactor on the Buildkite Mac against the `main` baseline | Buildkite step | B N |
 | PERF-08 | Runtime settings stay inside the measured envelope; weights are never copied | Typed `RuntimeSettings` per profile built only from the envelope in `perf/budgets.yaml`; unit tests reject Core ML `cpuAndGPU` or `all` on iOS, llama.cpp repacking on, memory mapping off, `mlock` on, a split KV cache with more than one sequence, and shapes or sequence counts outside the envelope ([section 30.2](30-inference-placement.md#302-shared-design)) | `make check` | P B |
+| PROMPT-01 | No formatted request is longer than its model's `request_token_limit`, and no batch is larger than the context it runs in (REQ-PROMPT-BUDGET) | Golden fixtures and property tests, described below the table: Swift (`InferencePort`) and Python (`local-training`) build requests from the same `shared/contracts/prompt` fixtures, get identical token IDs, and stay within the limit and `n_ctx` | `make check` | P B |
+| PROMPT-02 | Every Mac model carries a valid prompt budget bound to its tokenizer, category list and prompt contract (REQ-PROMPT-BUDGET) | `tools/repo check-models` recomputes `prompt_overhead_tokens`, `request_token_limit` and `parallel_sequences` from the manifest and fails on a missing budget, a mismatch, a broken invariant of [section 30.10.2](30-inference-placement.md#30102-the-budget-record) or a category count above `max_categories`; `ArtifactValidation` repeats it before activation (MODEL-03) | `make check` | P B R |
+| PROMPT-03 | No budget number exists without a measurement (REQ-PROMPT-BUDGET) | `tools/repo check-models` fails a non-null `prompt_budget` value in `perf/budgets.yaml` that does not cite an existing record under `docs/measurements/`, and a release build fails on any `null` value (29.8); fixture budgets in tests carry `unmeasured: true` and cannot be used by a release | `make check-fast` | C P B R |
 | DEV-01 | Devices are restricted only by store settings (REQ-DEVICE-FLOOR) | Release verification compares the archive's `UIRequiredDeviceCapabilities`, macOS architectures and deployment targets with `distribution` in `perf/budgets.yaml` ([section 29.5](29-device-performance.md#295-device-coverage)); lint rejects reading the device model, chip name or physical memory in app code outside `perf/` | `make check-fast`; release pipeline | C P B R |
 | PRIV-01 | Personal data is removed on the device before storage and from project corpora before any run (REQ-PII-REDACTION) | The redactor and `local-training scrub` use the same `NSDataDetector` configuration and pass the same golden fixtures in `shared/contracts/pii` (Polish and English links, e-mail addresses, phone numbers and postal addresses, recall reported per class); property tests: redaction is idempotent and leaves no detector match; `CapturedContent` accepts only `RedactedText` and raw extracted text has no persistence encoding (TYPE-01); site-plugin fixtures assert no author fields are extracted; the redaction budget in `perf/budgets.yaml` (p95 at most 1 ms per 2,000-character item on the floor iPhone) is measured by PERF-07 and the device engine cases; an SMK-01 journey finds no fixture link, e-mail address or phone number in the App Group store, iCloud payload or export ([section 31.2](31-privacy-consent-and-legal-notices.md#312-redaction-on-the-device-before-storage)) | `make check`; Buildkite step | P B |
 | CAT-01 | Categories come only from LLM-named clusters, and a model answers yes or no per category (REQ-SYSTEM-LABELING, REQ-PERSONAL-OPTIN) | `ClusterRun` property tests in `local-training`: rows in clusters below the minimum size yield no category, and every category is the naming LLM's output for one surviving cluster; the `ClusterRun`, `TrainingRun` and `DerivationRun` input types have no label, criteria or threshold field (TYPE-01); `EvaluatePresentation` property tests: an item is dimmed exactly when some category's probability is above one half, summing the scores above 0 for an intensity question ([section 8.3](08-ml-architecture.md#83-categories-and-the-yes-or-no-decision)); `ArtifactValidation` rejects a release without a category list | `make check` | P B |
@@ -125,6 +128,31 @@ policy changes are protected inputs, not a way to skip the consuming modules.
 Failure behavior for every gate: nonzero exit, the failing file and rule ID in
 the output, and no automatic retry except for a lost Buildkite agent. An empty
 test selection, a skipped module or a tool that cannot parse a file is a failure.
+
+**PROMPT-01 tests.** Each case builds the complete formatted request for a
+fixture budget and tokenizes the whole text, not the parts. Failure of any
+assertion fails the gate.
+
+| Fixture class | Why it is the worst case |
+|---|---|
+| Longest English post at `item_text_byte_cap` | Most characters |
+| Polish text with diacritics | More bytes per character |
+| Emoji and joined emoji sequences, CJK | Most tokens per byte |
+| Text full of placeholders (`[URL]`, `[EMAIL]`) | Short repeated pieces that tokenize badly |
+| FORMAT2 control strings inside the post | Escaping makes the text longer |
+| Category list at `max_categories` | Largest `prompt_overhead_tokens` |
+| Empty and one-character posts | Cut and format edge cases |
+
+Assertions for each fixture and for random Unicode text up to the byte cap:
+
+1. The complete formatted request has at most `request_token_limit` tokens.
+2. `parallel_sequences` worst-case requests total at most `n_ctx`, and each
+   is at most `n_ubatch`.
+3. The cut keeps the first characters of the post unchanged, ends on a whole
+   character and never adds text.
+4. Swift and Python give the same token IDs for the same input.
+5. A budget that breaks an invariant of section 30.10.2 does not construct,
+   and a seeded change (the limit raised by one token) fails the gate.
 
 ## 20.4 Protected paths
 

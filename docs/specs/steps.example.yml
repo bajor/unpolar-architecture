@@ -2,7 +2,7 @@ agents:
   queue: linux
 
 steps:
-  - label: ":mag: make check-fast (OWN-01 DEP-01 PURE-01 FMT-01 LINT-01 CMT-01 SIZE-01 GEN-01 SKL-01 HYG-01 MODEL-01 MODEL-04 PERF-03 PERF-04 PERF-05 DEV-01 LIC-01 FREE-01 OSS-01 SITE-01)"
+  - label: ":mag: make check-fast (OWN-01 DEP-01 PURE-01 FMT-01 LINT-01 CMT-01 SIZE-01 GEN-01 SKL-01 HYG-01 MODEL-01 MODEL-04 PERF-03 PERF-04 PERF-05 PROMPT-03 DEV-01 LIC-01 FREE-01 OSS-01 SITE-01)"
     key: repo-checks
     command: make check-fast
     timeout_in_minutes: 10
@@ -79,7 +79,7 @@ steps:
       - features/model-management/**
       - shared/contracts/**
     steps:
-      - label: "model-management: swift module-check (TYPE-01 TEST-01 PROP-01 MODEL-03 MODEL-04 PERF-08)"
+      - label: "model-management: swift module-check (TYPE-01 TEST-01 PROP-01 MODEL-03 MODEL-04 PERF-08 PROMPT-02)"
         command: make module-check MODULE=model-management LANG=swift
         agents:
           queue: macos
@@ -125,7 +125,7 @@ steps:
       - features/filter-settings/**
       - shared/contracts/**
     steps:
-      - label: "content-filtering: swift module-check (TYPE-01 TEST-01 PROP-01 PERF-06 CAT-01)"
+      - label: "content-filtering: swift module-check (TYPE-01 TEST-01 PROP-01 PERF-06 CAT-01 PROMPT-01)"
         command: make module-check MODULE=content-filtering LANG=swift
         agents:
           queue: macos
@@ -194,7 +194,7 @@ steps:
       - features/local-training/**
       - shared/contracts/**
     steps:
-      - label: "local-training: python module-check, cluster and derivation types, licenses, scrub and export (TYPE-01 TEST-01 PROP-01 MODEL-04 LIC-01 PRIV-01 CAT-01)"
+      - label: "local-training: python module-check, cluster and derivation types, licenses, scrub and export (TYPE-01 TEST-01 PROP-01 MODEL-04 LIC-01 PRIV-01 CAT-01 PROMPT-01 PROMPT-02)"
         command: make module-check MODULE=local-training LANG=python
         agents:
           queue: macos
