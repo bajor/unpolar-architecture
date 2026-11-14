@@ -83,9 +83,14 @@ request_budget:
   item_text_byte_cap: {value: null, cites: null}
   max_post_tokens: {value: null, cites: null}
   min_post_tokens: {value: null, cites: null}
-  max_categories: {value: null, cites: null}
   allowed_parallel_sequences: {value: [1, 8], cites: docs/measurements/2026-11-11-extension-model-load/index.md}
   pass_latency_p95_max_ms: {value: null, cites: null}
+  screen_pass_share_max: {value: null, cites: null}
+fixed_rules:
+  definition: docs/30-inference-placement.md#30102-the-budget-record
+  non_post_share_max_exclusive: 0.5
+  max_categories: 16
+  source: user requirement 2026-11-14; the value 16 is a design choice, not a measurement
 budgets:
   floor-iphone:
     batch8_latency_p95_ms:

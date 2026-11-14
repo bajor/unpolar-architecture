@@ -53,7 +53,8 @@ the app, to remove the data they uploaded.
 A personal model comes from the open-source training framework, which the
 user runs on their own hardware or Premium runs for them:
 
-1. It clusters the collected rows and drops clusters with too few rows.
+1. It clusters the collected rows, drops clusters with too few rows and
+   keeps at most 16 categories, the largest first.
 2. A local open-weights LLM names each remaining cluster. Each name is a
    category.
 3. It trains the Mac model on complete pairs: each marked row is a yes
@@ -134,7 +135,7 @@ behavior. Release order is in [section 25.4](25-roadmap.md#254-releases-after-bo
 | REQ-MINUS-UNDO | Minus/undo only; minus is a collection preference, never a supplied rhetoric label. Each minus also collects one OK sample, a random item the user scrolled past on the same site without marking it; undo removes both. |
 | REQ-REVEAL-PRECEDENCE | Content stays revealable; stale results cannot override later reveal/disable decisions. |
 | REQ-SITE-CHOICE | The user chooses which supported sites unpolar filters: each site plugin is turned on or off separately, in the extension popup or the app, and starts off, including a plugin added by an update. On a site that is off, or while filtering is off, unpolar reads, classifies, dims and captures nothing, and turning a site off reveals its dimmed content on open pages immediately. Site plugins are bundled in the signed extension, never downloaded ([section 6](06-plugin-architecture.md#choosing-sites)). |
-| REQ-SYSTEM-LABELING | The system, not a person, produces categories: the training framework clusters the collected rows, drops clusters with too few rows and has a local open-weights LLM name each remaining cluster. Training uses complete pairs only: each marked row is a yes example for its category and its OK sample a no example for every category, so yes and no examples are equal in number. Nobody annotates examples, writes criteria or sets thresholds, and no model is evaluated for quality or compared with another. A model answers yes or no per category, and any yes covers the item. |
+| REQ-SYSTEM-LABELING | The system, not a person, produces categories: the training framework clusters the collected rows, drops clusters with too few rows, keeps at most 16, and has a local open-weights LLM name each remaining cluster. Training uses complete pairs only: each marked row is a yes example for its category and its OK sample a no example for every category, so yes and no examples are equal in number. Nobody annotates examples, writes criteria or sets thresholds, and no model is evaluated for quality or compared with another. A model answers yes or no per category, and any yes covers the item. |
 | REQ-LOCAL-INFERENCE | Runtime inference stays on the user's supported device and fails open when unavailable. |
 | REQ-TRANSFER-CONSENT | iCloud sync is not consent to external training; each external destination requires explicit authorization. |
 | REQ-PII-REDACTION | Captured content is redacted on the device before it is stored: links, e-mail addresses, phone numbers and postal addresses found by Apple's data detector are replaced by placeholders, unredacted text exists only in memory, and a capture that cannot be redacted is stored without text. The project's own training corpora pass the same redaction before any run ([section 31](31-privacy-consent-and-legal-notices.md)). |

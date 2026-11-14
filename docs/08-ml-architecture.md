@@ -153,7 +153,9 @@ app shows it in the model history.
 2. **Cluster.** Remove exact and near duplicates, embed each marked row with
    the student's encoder (`multilingual-e5-small`, 30.3) and cluster the
    embeddings. Clusters below the minimum size are dropped; their pairs train
-   nothing. The clustering method and minimum size are framework constants,
+   nothing. At most 16 clusters are kept, the largest first; the release
+   record lists the rest (`max_categories`, [section 30.10.2](30-inference-placement.md#30102-the-budget-record)).
+   The clustering method and minimum size are framework constants,
    the same for every user and for Premium, and recorded in the release
    record **[design choice; values not set]**.
 3. **Name.** The naming LLM, `Remek/basal-omni-1.1-max` pinned by digest and
@@ -250,7 +252,7 @@ Only step 1 reads examples. Steps 4 to 6 learn only from step 2 scores.
 | 4 Distill | Train the student to reproduce the primary's probabilities (binary cross-entropy against soft targets per category) | Primary scores | Student |
 | 5 Prune | Only if the CPU latency budget fails: drop encoder layers (12 to 6), then a recovery pass with the step 4 loss | Primary scores | Pruned student |
 | 6 Quantize | int8 linear weights and a 4-bit palettized embedding table in Core ML, then a quantization-aware recovery pass with the step 4 loss | Primary scores | Core ML artifact |
-| 7 Export and record | Export to Core ML and run the device checks (rule 3). Set the Mac screen level: the student probability that still passes 99% of the primary's yes answers in the scored corpus **[design choice]**. Write the derivation record: teacher tuple hash, recipe digest, corpus manifest digest and screen level | Primary scores | Derived artifact and derivation record |
+| 7 Export and record | Export to Core ML and run the device checks (rule 3). Set the Mac screen level: the student probability that still passes 99% of the primary's yes answers in the scored corpus **[design choice]**. Write the derivation record: teacher tuple hash, recipe digest, corpus manifest digest, screen level and the share of the scored corpus the screen passes to the primary (30.10.2) | Primary scores | Derived artifact and derivation record |
 
 Rules:
 

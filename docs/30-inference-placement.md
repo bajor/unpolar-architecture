@@ -409,6 +409,43 @@ activated **[design choice]**:
    (framework constants, unset).
 4. `pass_latency_p95_ms` is at most `request_budget.pass_latency_p95_max_ms`
    in `perf/budgets.yaml` (29.3). A null budget blocks release (29.8).
+5. **Under half is not post [user requirement, 2026-11-14].** Non-post
+   tokens are fewer than half of every request: `2 * wrapper_tokens` is less
+   than `request_token_limit`, so the post always gets the larger part. With
+   the baked contract the wrapper is a few tokens; the invariant stops a later
+   wrapper or a user's model from turning the request back into a prompt.
+
+**Category cap [user requirement, 2026-11-14; the value 16 is a design
+choice].** `max_categories` is 16 for every model, in `perf/budgets.yaml`
+`fixed_rules` with invariant 5's one half. Its performance accounting with the baked contract:
+
+1. **Request tokens: 0 per category.** A category is a head row, not text.
+   Under the prompted contract one category cost about 105 tokens per request
+   **[unmeasured]**; with 8 sequences a request has 256 tokens and at most 127
+   of them may be non-post (invariant 5), so a prompted model could have
+   carried at most one category per pass. Baking removes that limit.
+2. **Compute per item: one head row.** On Mac, 16 categories cost 16 x 1,024
+   = 16,384 multiply-adds per item; pico's pass over a 128-token request is
+   about 760 million parameters x 128 tokens, roughly 97 billion
+   multiply-adds **[computed; hidden size 1,024 is an assumption, 30.4]**, so
+   the head adds under 0.0001%. On iOS, 16 x 384 = 6,144 multiply-adds per
+   item against an encoder pass measured at 18 to 20.7 ms per 8 items.
+3. **Memory.** The Mac head is 16 x 1,024 x 4 bytes = 64 KiB and the iOS
+   heads 16 x 384 x 4 bytes = 24 KiB, inside the ledgers' margins (29.4).
+4. **What grows with categories: the Mac screen.** Each category's screen
+   head passes its own share of items to pico, and each passed item costs
+   about 152 ms on the floor Mac **[measured: 8 x 128 tokens in 1,217 ms,
+   synthetic text]**. `derive` records the share of the scored corpus that
+   the screen passes (any head at or above its level), and a release whose
+   share is above `screen_pass_share_max` fails BUDGET-02. That bound is
+   `(B - t_screen) / (8 x 152 ms)`, with `B` the per-batch latency budget and
+   `t_screen` the screen's batch time on Mac, both set by the spike.
+
+So the count does not limit the request, compute or memory (items 1 to 3);
+the screen check (item 4) is the performance guard that grows with each
+category. 16 bounds that growth at 16 screen heads and keeps the category
+list readable in the app. `cluster` keeps at most 16 clusters, the largest
+first, and the release record lists the rest (8.8).
 
 `package` picks the largest measured `parallel_sequences` whose
 `post_token_limit` (the room left in `min(n_ctx / sequences, n_ubatch)` after

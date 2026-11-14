@@ -84,7 +84,9 @@ Rejected:
 
 - A request no longer depends on the number of categories: the overhead is
   the wrapper, and every other token is the post. A category costs one head
-  row at inference.
+  row at inference. Non-post tokens must stay under half of every request,
+  and a model has at most 16 categories, with the performance accounting in
+  [section 30.10.2](../30-inference-placement.md#30102-the-budget-record).
 - Derivation scoring reads only the post: about 4.2 hours for 100,000 items
   of 128 tokens instead of 25 to 46 hours **[computed from the measured 840
   tokens/s]**. The stock bake's teacher pass still costs 25 to 46 hours, once
