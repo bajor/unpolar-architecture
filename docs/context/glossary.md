@@ -39,7 +39,7 @@ type: Reference
 | Floor devices | iPhone Air, iPad Air M3 and MacBook Air M4: the tested reference, the required performance devices and the source of every measured number. The App Store also admits weaker Apple silicon devices, which are untested. Section 29.5. |
 | Work-count test | Deterministic test of messages, items, tokens and re-classifications per fixture (PERF-06). Section 29.6. |
 | Primary model | The Mac profile model (`macos-decision`): the only model trained or fine-tuned for a starting model or personal adaptation. Section 8.10. |
-| Derived model | The optimized iPhone and iPad decision model derived from the Jev-type primary; the reference recipe uses an encoder student, pruning and quantization. Not necessarily the same architecture or question interface; never trained on labels. Section 8.10. |
+| Derived model | The optimized iPhone and iPad decision model derived from the primary; the reference recipe uses an encoder student, pruning and quantization. Not necessarily the same architecture or question interface; never trained on labels. Section 8.10. |
 | Distillation | Training a small student model to reproduce a larger model's output scores on unlabeled text. Section 8.10. |
 | Teacher and student | Distillation terms for the primary model (teacher, Mac) and the derived model distilled from it (student, iPhone and iPad). Section 8.10 rule 5. |
 | Collected data screen | The screen in the containing app that lists every collected row, removes rows, previews exports and shows collection statistics. Section 31.7. |

@@ -83,7 +83,7 @@ degraded status, not a fabricated classification.
    the one storage window (30.10.3 item 6), so equal items have equal text;
    the export computes SHA-256 over each row's site ID and stored text,
    removes every OK sample whose hash equals any marked row's hash, including
-   marks synced from other devices, and keeps no hash afterwards. Nothing is
+   marks synced from other devices, and keeps none of these hashes afterwards. Nothing is
    hashed or removed at capture. Rows whose redaction differs, because they
    were captured under another detector version, do not match
    **[assumption: rare]**. A pair that loses its OK sample this way is not
@@ -93,7 +93,7 @@ degraded status, not a fabricated classification.
 6. Before file/user-endpoint delivery, recheck consent, destination and generation.
    At-least-once transfer deduplicates event IDs and validates compressed and
    decompressed limits. A receipt means durable ingest, not completed training.
-   [Section 31](31-secure-training-model-delivery.md) defines the encrypted
+   [Section 32](32-secure-training-model-delivery.md) defines the encrypted
    provider protocol, signed release format and recoverable device installation.
 
 Manual export is the V1 baseline. The earlier proposal's automatic endpoint

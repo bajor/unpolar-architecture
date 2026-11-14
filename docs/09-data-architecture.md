@@ -80,7 +80,7 @@ Device-local IPC is transmission between processes; it is not off-device egress.
 No statement that unmarked content is never transmitted should conceal that IPC.
 The privacy gate observes network, filesystem and diagnostics, not only HTTP code.
 Transport, consent grants, protected staging and provider retention are owned by
-the [secure delivery protocol](31-secure-training-model-delivery.md#312-consent-transport-and-storage).
+the [secure delivery protocol](32-secure-training-model-delivery.md#322-consent-transport-and-storage).
 
 ## Erasure, retention and undo
 

@@ -2,7 +2,7 @@
 type: Architecture View
 status: Proposed
 ---
-# 31. Secure training transfer and Apple model delivery
+# 32. Secure training transfer and Apple model delivery
 
 **[design choice]** This is the authoritative transfer, artifact-authentication
 and installation protocol for REQ-TRANSFER-CONSENT, REQ-ENCRYPTED-TRANSIT and
@@ -12,7 +12,17 @@ Device-sync owns export, local-training owns computation/publication, and
 model-management owns import and local activation. Premium remains future-only.
 Gates below refer to [section 20](20-enforcement.md); none is implemented here.
 
-## 31.1 Apple constraints and evidence
+**[status, 2026-11-14]** Written on 2026-11-11 and brought onto `main` after
+the later decisions, which take precedence where they meet this section: no
+labels, criteria, calibration or evaluation, and categories from LLM-named
+clusters ([ADR-0029](adr/0029-llm-named-clusters-no-evaluation.md)); a prompt-free
+Mac model with a category head and request budget
+([ADR-0031](adr/0031-baked-classifier-no-prompt.md)); marked rows paired with OK
+samples, stored cut to one window, and the export's OK-sample check
+([section 10](10-critical-data-flows.md#capture-synchronize-and-export)); and
+Premium keeping uploaded data until the user asks (REQ-PREMIUM-SAME-TOOLS).
+
+## 32.1 Apple constraints and evidence
 
 **[verified, Apple documentation checked 2026-11-11 UTC]**
 
@@ -33,17 +43,17 @@ functionality or runtime support requires an app release, not a model update.
 Core ML is the encoder runtime, not a requirement on the server or Mac GGUF model.
 These constraints support review; Apple's documentation does not preapprove the app.
 
-## 31.2 Consent, transport and storage
+## 32.2 Consent, transport and storage
 
 **[design choice]** Before each V1 export, the containing app previews selected
 fields, destination HTTPS origin/recipient, personal-training purpose, who can
 read plaintext, retention/deletion terms and the exact snapshot. Record a local
-grant bound to account, snapshot digest, criteria revision, recipient, policy
-revision and consent generation. Minus, website permission, iCloud sync, model
+grant bound to account, snapshot digest, recipient, policy revision and
+consent generation. Minus, website permission, iCloud sync, model
 selection and a subscription never create this grant. No shared-model training,
 advertising or unrelated use is authorized. New recipients/purposes need new consent.
-The recipient list includes subprocessors and any external AI labeler; provider
-workers cannot forward examples to an unapproved recipient.
+The recipient list includes subprocessors; provider workers cannot forward
+examples to an unapproved recipient.
 
 1. Use `URLSession` and HTTPS for dataset, status, receipt, manifest, signature
    and model requests. Require TLS 1.2 minimum, negotiate TLS 1.3 when available,
@@ -56,7 +66,7 @@ workers cannot forward examples to an unapproved recipient.
    A private Hugging Face source needs a resolved, explicitly authorized HTTPS
    origin; do not forward a repository token to another origin or URL query.
 3. Pair an endpoint-scoped bearer credential out of band; store it in Keychain,
-   accessible only to the containing app. Never put credentials, text or criteria
+   accessible only to the containing app. Never put credentials or text
    in URLs/logs. The server derives tenant identity from the credential, checks
    ownership on every resource and encrypts retained data and backups at rest.
 4. Recheck consent/account/erasure generation immediately before each upload or
@@ -81,18 +91,22 @@ end-to-end encryption against the trainer or claim all iCloud storage is end-to-
 encrypted. The [erasure limits](09-data-architecture.md#erasure-retention-and-undo)
 also apply to trained weights. SEC-02 and DATA-01 enforce this section.
 
-## 31.3 Version 1 dataset and provider protocol
+## 32.3 Version 1 dataset and provider protocol
 
 **[design choice]** [The wire schema](specs/secure-delivery.schema.json) owns field
 names and types. Product bootstrap moves it to
 `shared/contracts/secure-delivery.schema.json` and replaces this copy with a link;
 there is no second authoritative schema. UTF-8 JSON rejects duplicate keys, unknown fields and nonfinite
 numbers. Digests are lowercase SHA-256 of exact file bytes, without reserialization.
-The dataset's confirmed criteria document is hashed into `criteria_revision`;
-each example's content hash covers its exact UTF-8 text. Export only effective,
-cloud-confirmed minus records, excluding undone/conflicting/erased captures.
-There are no supplied labels. The trainer deduplicates before labeling/splitting
-under [section 8.8](08-ml-architecture.md#88-personal-labeling-and-training).
+Each example's content digest covers its exact UTF-8 text and travels with it
+as an integrity check; it is not the export's OK-sample check, whose hash is
+neither stored nor exported. Export only effective pairs, a marked row and its
+OK sample, excluding undone, conflicting and erased captures, cut to the
+storage window and after the OK-sample check
+([section 10](10-critical-data-flows.md#capture-synchronize-and-export)); with
+sync on they are cloud-confirmed, with sync off they are this device's rows.
+There are no labels. The framework clusters, names and trains under
+[section 8.8](08-ml-architecture.md#88-personal-training-from-llm-named-clusters).
 `group_id` is a destination-scoped opaque grouping key, not an author or URL.
 
 Client limits are 16 MiB per dataset, 4,096 examples, 64 KiB UTF-8 per text field,
@@ -109,24 +123,24 @@ overlapping exports to the same destination and differ across destinations.
 | `GET /v1/policy` | Authenticated policy: `schema: 1`, `revision`, `recipients`, `purpose: personal-training`, `post_completion_days`, `unfinished_days`, `backup_days`, privacy/deletion terms. Validate limits below and bind its revision to consent. This is a provider commitment, not proof of remote conduct. |
 | `PUT /v1/batches/{batch_id}` | Exact dataset bytes; `Authorization: Bearer`, `Content-Type: application/json`, `Idempotency-Key: {batch_id}`. `201` receipt only after validation and durable storage. Same tenant/key and bytes returns the same `200` receipt; different bytes is `409`. |
 | `GET /v1/batches/{batch_id}` | Receipt: `schema: 1`, `batch_id`, `snapshot_sha256`, `accepted_at` and `delete_after` (UTC RFC 3339). Compare digest/ID before acknowledging locally. `404` does not authorize a changed upload. |
-| `DELETE /v1/batches/{batch_id}` | Idempotent `202` deletion operation; `GET` on its same-origin `Location` returns `pending` or `complete` with batch ID and completion time. Completion means controlled datasets, labels, derived scores and outputs deleted; backup expiry is separately reported. A tombstone prevents late uploads restarting work. |
+| `DELETE /v1/batches/{batch_id}` | Idempotent `202` deletion operation; `GET` on its same-origin `Location` returns `pending` or `complete` with batch ID and completion time. Completion means controlled datasets, cluster names, derived scores and outputs deleted; backup expiry is separately reported. A tombstone prevents late uploads restarting work. |
 | Manual self-hosted run | The user starts the pinned recipe with the accepted snapshot or exported file. App ingestion never starts training implicitly. The same schema and release validation apply without a service account. |
 | `GET /v1/releases/{release_sha256}/{path}` | Immutable `release.json`, `release.sig` or a manifest-listed blob under that release root. Personal releases require tenant authorization; public releases need no credential. Download is staged, never activation. Manual file sources use the same directory layout. |
-| Future `PUT /v1/jobs/{job_id}` | Pins accepted batch digest, criteria revision, starting release and recipe digests. Idempotent within tenant; changed inputs give `409`. Not implemented for V1. |
-| Future `GET /v1/jobs/{job_id}` and `DELETE` | States: `queued`, `labeling`, `training`, `deriving`, `evaluating`, then exactly one of `ready`, `skipped`, `failed`, `canceled`. Responses bind job/input digests and monotonic revision; `ready` alone names a signed release digest. Deletion cancels publication and requests output erasure; a completed publication is reported, never concealed. |
+| Future `PUT /v1/jobs/{job_id}` | Pins accepted batch digest, starting release and recipe digests. Idempotent within tenant; changed inputs give `409`. Not implemented for V1. |
+| Future `GET /v1/jobs/{job_id}` and `DELETE` | States: `queued`, `clustering`, `training`, `deriving`, `checking`, then exactly one of `ready`, `skipped`, `failed`, `canceled`. Responses bind job/input digests and monotonic revision; `ready` alone names a signed release digest. Deletion cancels publication and requests output erasure; a completed publication is reported, never concealed. |
 
 Errors have `schema: 1`, `code`, `request_id`, no input text. `401/403` stop;
 `413/422` reject; only network/`429/5xx` errors permit bounded backoff (at most
 three automatic attempts per user action, honoring `Retry-After`). After response
 loss, query status or retry identical bytes. Never replace the active model on
-any provider error. Providers retain raw/derived training data until completion
-plus at most seven days, and expired/deleted backup copies for at most 30 days;
-unfinished runs expire after 30 days. Display actual policy and block export if
-it is missing or exceeds these defaults. Trained releases retained for the user
+any provider error. Premium keeps raw and derived training data until the user
+asks for its removal (REQ-PREMIUM-SAME-TOOLS), and deleted backup copies for at
+most 30 days; a self-hosted provider states its own retention in its policy.
+Display the actual policy and block export if it is missing. Trained releases retained for the user
 are separate from training data; deletion requests include those outputs.
 CON-02 and DATA-01 cover schemas, ownership, races, receipts and retention.
 
-## 31.4 Signed release and trust
+## 32.4 Signed release and trust
 
 **[design choice]** Publish `release.json` and detached `release.sig`: a 64-byte
 Ed25519 signature over UTF-8 `unpolar-model-release-v1\0` followed by the exact
@@ -144,8 +158,9 @@ new imports and activation, including rollback; active revoked releases become
 unavailable until a trusted tuple is selected. Offline clients cannot know an
 unreceived revocation; disclose that limit instead of promising immediate recall.
 
-The schema binds all blobs, input/output contracts, runtime envelopes, calibration,
-criteria, provenance, evaluation/licenses and Mac/derived lineage. Resolve blob
+The schema binds all blobs, input/output contracts (for the Mac model, the
+wrapper and request budget, 30.10), runtime envelopes, the category list and
+category head, provenance, licenses and Mac/derived lineage. Resolve blob
 paths only under the selected source, with no redirects or manifest-selected
 credentials. Verify exact size/digest before unpacking or invoking a parser.
 Reject absolute/traversing/duplicate paths, links, nested archives, unexpected
@@ -153,13 +168,13 @@ files, over-expansion and unsupported operators. For Core ML, accept `.mlmodel`
 or a bounded ZIP of the complete `.mlpackage`, not remote `.mlmodelc`; GGUF is
 read only by the bundled pinned runtime. A profile's known app-side input/output
 contract and runtime envelope must match, not be redefined by the download.
-Personal releases must match the local owner/filter and criteria revision;
+Personal releases must match the local owner and filter;
 an account scope is checked only when that source uses one. No unpolar account
 is required for imports. An unsigned user model can be packaged locally with
 the open-source tools and a user-owned signing key after explicitly accepting
 its source/hash; that signature asserts local selection, not publisher identity.
-`audience: public` requires null criteria; any other audience is the paired
-opaque owner subject and requires a confirmed criteria digest. A `paired`
+`audience: public` names no owner; any other audience is the paired opaque
+owner subject. A `paired`
 release has one profile of each kind. A `user-import` may instead contain only
 the Mac profile, using the [unscreened import rule](08-ml-architecture.md#810-one-training-derived-ios-model).
 It cannot substitute a different primary's screen/fallback. Every `*_path` names one unique listed blob;
@@ -175,7 +190,7 @@ Persist the highest sequence per signer/audience/filter; reject network replay
 and same-sequence equivocation. Explicit rollback may select a retained trusted
 older release but never lowers that high-water mark. MODEL-06 covers this section.
 
-## 31.5 Core ML preparation and recoverable activation
+## 32.5 Core ML preparation and recoverable activation
 
 **[design choice]** The containing app is the sole installer/writer. The extension
 has no training credentials and never downloads or compiles models.
@@ -212,13 +227,14 @@ has no training credentials and never downloads or compiles models.
    versions. Readers hold shared cross-process leases; deletion needs an exclusive
    lease proving no reader still uses that version.
 
+The preparation stamp in [section 30.2](30-inference-placement.md#302-shared-design)
+is the newer rule for whether the handler may map a prepared version.
 MODEL-07, FORM-01 and PERF-08 enforce this lifecycle. Project training and future
 Premium publish only `paired` releases; failed derivation keeps the old pair.
-This does not prevent explicit user imports or Mac zero-shot criteria on an
-unchanged release. User imports have the same local security/cap checks but no
+This does not prevent explicit user imports. User imports have the same local security/cap checks but no
 project license-register approval requirement (REQ-USER-MODELS).
 
-## 31.6 Release acceptance
+## 32.6 Release acceptance
 
 **[design choice]** APP-01 blocks submission without a privacy policy and App
 Privacy answers matching observed fields/uses, accessible consent withdrawal and
@@ -236,6 +252,6 @@ device security result or runtime implementation is claimed by these documents.
 
 The artifact pipeline's proposed `tools/repo fetch-artifact --release-url URL
 --release-sha256 DIGEST --trust-scope project --profile PROFILE --out DIRECTORY`
-implements section 31.4 before exposing candidate files to later tools. Public
+implements section 32.4 before exposing candidate files to later tools. Public
 CI accepts only project `paired` public/synthetic releases, never personal artifacts;
 self-hosted private validation runs the same checks without uploading user data.

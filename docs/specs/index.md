@@ -15,5 +15,5 @@ deployed. `null` values are filled by the bootstrap PRs in
 - [Memory ledger](memory-ledger.example.yaml): section 29.4; the entries sum to at most each profile's cap.
 - [License register entries](licenses.example.yaml): section 14; read by LIC-01.
 - [Dataset and signed release JSON Schema](secure-delivery.schema.json): normative
-  version 1 wire shapes; protocol and semantic checks in [section 31](../31-secure-training-model-delivery.md).
+  version 1 wire shapes; protocol and semantic checks in [section 32](../32-secure-training-model-delivery.md).
   `model-artifact.example.yml` above is a pipeline, not an artifact manifest.

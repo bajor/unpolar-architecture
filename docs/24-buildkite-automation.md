@@ -84,7 +84,7 @@ buildkite-agent pipeline upload --changed-files-path .ci/changed-files.txt
 - Five steps have no `if_changed` and run on every build: `make check-fast`,
   `make check-repo` (TRACE-01 and TINV-01 read the whole repository), the two
   shared-plugin checks and `policy-gate` (24.4).
-- The secure-delivery group runs the section 31 stage-B gates for the union of
+- The secure-delivery group runs the section 32 stage-B gates for the union of
   the product closure and device-sync/local-training dependency closures.
   Contract/policy/schema changes select the consumers too; GEN-01 checks labels.
 - The generator writes no path list by hand; every list above comes from
@@ -145,7 +145,7 @@ tokens are not members of that team.
 the pinned tag, so HYG-01 behaves identically in hooks and CI. Add a check to
 the shared repository only when a second repository needs it.
 The model artifact bundled in R1 is fetched at build time through the
-[authenticated release protocol](31-secure-training-model-delivery.md#314-signed-release-and-trust);
+[authenticated release protocol](32-secure-training-model-delivery.md#324-signed-release-and-trust);
 it is never committed (HYG-01).
 
 ## 24.6 Settings

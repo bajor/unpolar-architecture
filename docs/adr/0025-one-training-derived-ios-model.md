@@ -23,7 +23,7 @@ model, then distill, prune and optimize it into the iOS model.
 
 **[design choice]** Only the primary model (`macos-decision`) is trained or
 fine-tuned, for every model choice: stock, dataset-tuned and personal. The iOS
-model (`ios-encoder`) is an optimized derivative of that Jev-type primary's
+model (`ios-encoder`) is an optimized derivative of that primary's
 decision behavior through one versioned pipeline. In the current reference
 recipe, the shipped primary scores an unlabeled corpus, the student vocabulary
 is trimmed, the student is distilled on those scores, layers are pruned if latency requires,
@@ -35,8 +35,8 @@ backbone.
 
 Jev-type describes the [decision interface, not a network architecture](../30-inference-placement.md#decision-contract-and-user-imported-models).
 The derived model need not retain the primary's architecture or arbitrary-question
-interface. Other optimization recipes use the same lineage, compatibility,
-quality and device gates in section 8.10; they are not separate label-training paths.
+interface. Other optimization recipes use the same lineage, compatibility
+and device checks in section 8.10; they are not separate label-training paths.
 
 ## Consequences
 
