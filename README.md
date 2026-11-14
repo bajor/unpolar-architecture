@@ -30,6 +30,7 @@ monorepo `et/unpolar/unpolar` as `docs/architecture/` ([roadmap](docs/25-roadmap
 | Agents and verification | [17 Entire](docs/17-entire-architecture.md), [20 enforcement](docs/20-enforcement.md), [21 skills](docs/21-skills.md), [22 Apple tooling](docs/22-apple-verification.md), [23 feature map and formal checks](docs/23-feature-maps-and-formal-verification.md), [24 Buildkite](docs/24-buildkite-automation.md), [27 functional core](docs/27-functional-core-verification.md) |
 | Performance and plan | [30 inference profiles](docs/30-inference-placement.md), [29 performance engineering](docs/29-device-performance.md), measurements [M-2026-11-10](docs/measurements/2026-11-10-extension-memory-probe/index.md) and [M-2026-11-11](docs/measurements/2026-11-11-extension-model-load/index.md), [research](docs/research/2026-11-11-local-inference-profiles.md), [25 roadmap](docs/25-roadmap.md), [18 risks](docs/18-risks-and-unknowns.md) |
 | Reference | [glossary](docs/context/glossary.md), [config examples](docs/specs/index.md) |
+| Reviews | [2026-11-14 architecture review](docs/research/2026-11-14-architecture-review.md): inconsistencies and blocking gaps, open |
 
 Agent instruction templates for the product monorepo are in
 [agents/unpolar/](agents/unpolar/AGENTS.md); their paths mirror where they will
