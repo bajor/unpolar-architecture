@@ -48,7 +48,7 @@ guarantee. This preserves the useful collection proposal without a sixth repo.
 ## Cache identity and lifetime
 
 Training dedup identity is distinct from inference-cache identity. The latter
-includes exact bounded input/context, normalization, tokenizer, prompt/taxonomy,
+includes exact bounded input/context, normalization, tokenizer, prompt/taxonomy, post and request token limits,
 base/adapter/category-list/runtime/quantization revisions. Policy
 instructions additionally bind policy/reveal/page generations and are not reused
 as model results. Changing a model, rollback or context cannot reuse

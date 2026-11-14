@@ -102,6 +102,7 @@ checks before a device runs it (REQ-USER-MODELS):
 | Lineage of a derived model | MODEL-04 |
 | Converted model numerically valid on fixture inputs | MODEL-05 |
 | Shapes inside the runtime envelope | PERF-08 |
+| Mac prompt budget present, recomputed from the category list, and never exceeded by a request | PROMPT-01, PROMPT-02, PROMPT-03 |
 | Load increment, peak footprint and latency within the device budgets | PERF-01, the app's load guard and first-run latency check ([section 29](29-device-performance.md)) |
 
 Gate definitions: [section 20](20-enforcement.md).
@@ -111,7 +112,9 @@ Gate definitions: [section 20](20-enforcement.md).
 Bound requests, prioritize visible content, cancel obsolete work and use full
 semantic cache identities from section 9. A cheap prefilter may skip expensive
 inference. Tokenize the complete formatted request; do not equate characters
-with tokens or widen beyond the approved capture scope silently. On resource or
+with tokens or widen beyond the approved capture scope silently. Cut the item
+text to the model's post token limit and keep the whole request within its
+request token limit ([section 30.10](30-inference-placement.md#3010-prompt-budget-post-limit-prompt-size-and-parallelism)). On resource or
 model failure, dim nothing and expose the reason. Optional personal adaptation
 absent means use the selected starting model; unavailable starting model means
 explicitly unavailable inference.
@@ -126,7 +129,7 @@ import must work without a premium endpoint, account or subscription.
 ## 8.7 Model release record
 
 Record base, adapter, weights, tokenizer, runtime and prompt-contract digests,
-the category list, recipe and seed, dataset and cluster manifests, license
+the prompt budget (section 30.10), the category list, recipe and seed, dataset and cluster manifests, license
 approvals, device evidence, signing trust, rollback target and user-visible
 override behavior.
 
@@ -157,9 +160,14 @@ app shows it in the model history.
    rows. Its no examples are rows of other clusters and items drawn from the
    framework's bundled unpolar synthetic text; the naming LLM drops any no
    example that fits the category. This is needed because collection holds
-   only minus marks, so no row says what the user wanted to keep.
+   only minus marks, so no row says what the user wanted to keep. Before it
+   builds examples the framework computes the model's prompt budget from the
+   category list (section 30.10.2) and cuts each example's text to the post
+   token limit with the same function the app uses. A list too long for the
+   profile keeps its largest clusters, and the release record lists the rest.
 5. **Train.** Fine-tune a LoRA adapter on the primary with one `noul`
-   question per category (8.10 step 1). No validation split, no calibration,
+   question per category (8.10 step 1), on requests built with that budget, so
+   the model trains on the shape it will run on. No validation split, no calibration,
    no evaluation.
 6. **Derive.** Head-only derivation by default; full derivation in Premium or
    for a user with enough compute (8.10 rule 4).
@@ -233,7 +241,7 @@ Only step 1 reads examples. Steps 4 to 6 learn only from step 2 scores.
 | Step | Work | Signal | Output |
 |---|---|---|---|
 | 1 Train | Stock: no unpolar training. Dataset-tuned: LoRA adapter on approved datasets. Personal: LoRA adapter on the yes and no examples of its categories (8.8) | Examples | Primary artifact: GGUF, adapter, category list, prompt contract |
-| 2 Score | The shipped primary tuple (same GGUF, adapter and prompt contract on the pinned llama.cpp) scores the corpus: a probability per category | None | Scored corpus manifest pinned to the primary digest |
+| 2 Score | The shipped primary tuple (same GGUF, adapter and prompt contract on the pinned llama.cpp) scores the corpus, cut by the primary's prompt budget and the student's window (30.10.4): a probability per category | None | Scored corpus manifest pinned to the primary digest |
 | 3 Trim | Keep the student tokenizer entries that occur in the corpus (about 40,000 Polish and English tokens) and drop the other embedding rows | None | Student initialization |
 | 4 Distill | Train the student to reproduce the primary's probabilities (binary cross-entropy against soft targets per category) | Primary scores | Student |
 | 5 Prune | Only if the CPU latency budget fails: drop encoder layers (12 to 6), then a recovery pass with the step 4 loss | Primary scores | Pruned student |
@@ -296,7 +304,8 @@ Rules:
      its detached signature, `release.sig`. It holds a Mac model (with its
      screen, if it has one), an iPhone and iPad model, or both. The manifest
      lists every file with its SHA-256 and size, each model's tuple hash
-     (base weights, adapter, category list, tokenizer and prompt contract) and
+     (base weights, adapter, category list, tokenizer, prompt contract and prompt
+     budget) and
      the category list itself. A student also records `derived_from` (its
      teacher's tuple hash) and the derivation record digest, so the
      signature shows which training it came from. Project releases are signed
@@ -330,7 +339,8 @@ Rules:
    1,217 ms, about 840 tokens/s **[computed from M-2026-11-11]**. A FORMAT2
    item with six questions is roughly 750 to 1,400 tokens, depending on
    prefix caching **[estimate]**, so 100,000 items take about 25 to 46 hours
-   on that Mac **[estimate]**; a self-hosted GPU trainer with batched
+   on that Mac **[estimate]**, before the prompt budget (section 30.10) fixes
+   the real tokens per item; a self-hosted GPU trainer with batched
    inference is expected to be faster **[assumption]**. Head-only derivation
    of one category (about 230 tokens per item) over 20,000 items takes about
    1.5 hours on the same Mac **[estimate]**. Naming clusters and checking no
@@ -380,10 +390,10 @@ R1 uses `scrub` and `derive` internally.
 |---|---|---|
 | `local-training scrub` | Removes links, e-mail addresses, phone numbers and postal addresses from a corpus with the app's `NSDataDetector` configuration, through a Swift helper on macOS ([section 31.3](31-privacy-consent-and-legal-notices.md#313-project-training-corpora)) | Scrubbed corpus and scrub record |
 | `local-training cluster` | Deduplicates and embeds the collected rows, clusters them, drops small clusters, names each remaining cluster with the naming LLM and selects yes and no examples (8.8 steps 2 to 4) | Category list and example manifest |
-| `local-training train` | Fine-tunes a Jev-type teacher (LoRA or full) with one yes-or-no question per category (8.10 step 1) | Teacher adapter and training report |
+| `local-training train` | Fine-tunes a Jev-type teacher (LoRA or full) with one yes-or-no question per category (8.10 step 1), on requests cut by the model's prompt budget (30.10) | Teacher adapter and training report |
 | `local-training derive` | Distills, trims, prunes, quantizes and exports the student, full or head-only (8.10 steps 2 to 7, rule 4) | Student artifact and derivation record, or a failure report |
-| `local-training check` | Runs the device checks on a release: MODEL-01, MODEL-04, MODEL-05, the runtime envelope (PERF-08) and the host load increment (8.5) | Check report bound to the release digest |
-| `local-training package` | Writes and signs `release.json` with the user's enrolled key, including the category list, and builds the release file (8.10 rule 6) | One release file to import |
+| `local-training check` | Runs the device checks on a release: MODEL-01, MODEL-04, MODEL-05, the runtime envelope (PERF-08), the prompt budget (PROMPT-01 to PROMPT-03) and the host load increment (8.5) | Check report bound to the release digest |
+| `local-training package` | Writes and signs `release.json` with the user's enrolled key, including the category list and the prompt budget it computes, and builds the release file (8.10 rule 6) | One release file to import |
 
 Rules:
 
