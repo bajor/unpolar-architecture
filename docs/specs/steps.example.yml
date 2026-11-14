@@ -232,6 +232,8 @@ steps:
         timeout_in_minutes: 30
       - label: "local-training: python mutation on changed files (MUT-01)"
         command: make module-mutation MODULE=local-training LANG=python
+        agents:
+          queue: macos
         timeout_in_minutes: 30
 
   - group: ":globe_with_meridians: platform-web-extension"

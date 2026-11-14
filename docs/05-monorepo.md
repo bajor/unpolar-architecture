@@ -130,7 +130,8 @@ Agent commands, all defined in the `Makefile`:
 | `make impact` | Print affected modules, the dependency path that selected each one, and the tasks that will run |
 | `make check` | Run the pre-push task set for the affected closure: `make check-repo` (TRACE-01, TINV-01) and `make module-check` for each affected module and language (TYPE-01, TEST-01, PROP-01, CON-01 and the module's gate tests). Buildkite runs the same targets as separate steps, plus simulator, device, mutation and formal-model steps |
 | `make check-fast` | Run the pre-commit set (seconds): ownership, graph, format, lint, comments |
-| `make check-all` | Run every module's tasks, as on `main` |
+| `make check-all` | Run every module's tasks, as on `main`. On a Mac this includes the Apple-only `local-training` tasks (pytest marker `apple`); on Linux it runs the portable set and prints the tasks it left out |
+| `make check-all-portable` | Run only the tasks that need no Apple framework: the Linux nightly run |
 
 ## 5.6 Allowed dependencies
 

@@ -5,9 +5,9 @@ agents:
   queue: linux
 
 steps:
-  - label: ":mag: everything on Linux"
+  - label: ":mag: portable tasks on Linux"
     key: check-all-linux
-    command: make check-all
+    command: make check-all-portable
     timeout_in_minutes: 60
 
   - label: ":apple: everything on macOS"

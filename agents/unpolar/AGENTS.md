@@ -95,5 +95,6 @@ always revealable.
 | `make impact` | Show affected modules and tasks for your diff |
 | `make check-fast` | Pre-commit checks (seconds) |
 | `make check` | Pre-push checks for the affected closure |
-| `make check-all` | Everything, as on `main` |
+| `make check-all` | Everything, as on `main`; on Linux the Apple-only `local-training` tasks are listed as left out and run on macOS |
+| `make check-all-portable` | Tasks that need no Apple framework (Linux nightly) |
 | `make skills-sync REF=<commit>` | Update vendored generic skills |

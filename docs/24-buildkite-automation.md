@@ -113,8 +113,8 @@ Buildkite pipeline schema; runtime behavior is not executed).
 
 | Queue | Agents | Runs |
 |---|---|---|
-| `linux` | Buildkite hosted Linux | Repo checks, TypeScript, Python, contracts (TS side), mutation for TS and Python |
-| `macos` | Buildkite hosted macOS or a self-hosted Mac | `swift test`, `xcodebuild` simulator tests, smoke journeys, Swift mutation |
+| `linux` | Buildkite hosted Linux | Repo checks, TypeScript, portable Python (every `local-training` task that needs no Apple framework), contracts (TS side), mutation for TS |
+| `macos` | Buildkite hosted macOS or a self-hosted Mac | `swift test`, `xcodebuild` simulator tests, smoke journeys, Swift mutation, `local-training` Python mutation (its tests include the Apple-only set), and the Apple-only `local-training` tasks: `scrub`, `check`, `package`, the PRIV-01 fixtures and MODEL-05 (pytest marker `apple`) |
 | `device-lab` | One self-hosted Apple silicon Mac with the floor iPhone, iPad and Mac (agent tag `device=floor-iphone`, `floor-ipad`, `floor-mac`); no other device rows (section 29.5) | PERF-01, PERF-02, MODEL-05 on device, sustained runs, handler probes ([section 29](29-device-performance.md)). The agent user may run `sudo log collect --device-udid` and nothing else as root, to collect kernel termination records |
 | `release` | Separate self-hosted Mac with signing access | Archive, sign, validate; never runs PR code |
 

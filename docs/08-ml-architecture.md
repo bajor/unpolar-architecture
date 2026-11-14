@@ -431,7 +431,14 @@ Rules:
    need macOS, because they use Apple's data detector and the Core ML runtime
    **[design choice; assumption: Core ML conversion runs on Linux, prediction
    needs macOS]**. Examples captured by the app arrive already redacted
-   (31.2).
+   (31.2). A user with only a Linux GPU therefore runs the three Linux
+   commands there, then copies the model files, their own data, to a Mac of
+   theirs for `check` and `package`. Premium's pipeline does the same: its
+   Linux GPU runs `cluster`, `train` and `derive`, and a macOS step runs
+   `check` and `package` (REQ-PREMIUM-SAME-TOOLS). The project's CI follows
+   the same split: Apple-only `local-training` tests carry the pytest marker
+   `apple`, run only on the `macos` queue and are excluded from the Linux run
+   (TOOL-01).
 5. **Licenses.** LIC-01 governs the project's inputs, including the naming
    LLM. For a user run, `check` records every input's declared license in the
    release manifest; the user is responsible for what they train on (Terms of
@@ -439,7 +446,8 @@ Rules:
 6. **In the app [user requirement, 2026-11-14].** The app's model screen says
    that the framework exists, links to its public repository and guide, and
    lists the steps: export the collected data (section 10), run `cluster`,
-   `train`, `derive`, `check` and `package`, then import the release.
+   `train`, `derive`, `check` and `package`, then import the release. The
+   guide names the machine each step needs.
 7. **Guide.** `features/local-training/README.md` walks through one example
    end to end: cluster a small public example set, name the clusters,
    fine-tune stock pico, derive, check, package and import. TOOL-01 runs that
