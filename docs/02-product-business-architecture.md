@@ -44,9 +44,10 @@ There is no plus button. The user can undo a mark. **[user requirement,
 item the user scrolled past on the same site without marking it. Both are
 redacted on the device (section 31.2), and undo removes both. No other
 unmarked content is collected. **[user requirement, 2026-11-14]** Every row
-stores a hash of its item. An item taken as an OK sample may later be marked
-by the user, so every export first removes each OK sample whose hash matches
-a marked row.
+is stored cut to one window, the most the model reads, so equal items have
+equal text. An item taken as an OK sample may later be marked by the user, so
+every export hashes the rows and removes each OK sample whose hash matches a
+marked row; nothing is hashed at capture.
 
 Collected data stays until the user removes it. The Collected data screen
 shows every row; the user removes one row at a time or everything at once.
@@ -138,7 +139,7 @@ behavior. Release order is in [section 25.4](25-roadmap.md#254-releases-after-bo
 | REQ-AGENCY | The user controls and can disable their own filter; authors do not impose a universal censor. |
 | REQ-MODEL-CHOICE | Stock and approved dataset-tuned starting models are complete choices without personal training. |
 | REQ-PERSONAL-OPTIN | Personal adaptation is optional, bound to the categories it was trained on, and reversible. |
-| REQ-MINUS-UNDO | Minus/undo only; minus is a collection preference, never a supplied rhetoric label. Each minus also collects one OK sample, a random item the user scrolled past on the same site without marking it; undo removes both. Every row stores a hash of its item, and an export never contains an OK sample whose hash matches a marked row. |
+| REQ-MINUS-UNDO | Minus/undo only; minus is a collection preference, never a supplied rhetoric label. Each minus also collects one OK sample, a random item the user scrolled past on the same site without marking it; undo removes both. An export never contains an OK sample whose text hash matches a marked row's; hashes are computed only during the export. |
 | REQ-REVEAL-PRECEDENCE | Content stays revealable; stale results cannot override later reveal/disable decisions. |
 | REQ-SITE-CHOICE | The user chooses which supported sites unpolar filters: each site plugin is turned on or off separately, in the extension popup or the app, and starts off, including a plugin added by an update. On a site that is off, or while filtering is off, unpolar reads, classifies, dims and captures nothing, and turning a site off reveals its dimmed content on open pages: at once when done in the extension popup, and, when done in the app, before the page next dims or captures anything after Safari returns to the foreground. Site plugins are bundled in the signed extension, never downloaded ([section 6](06-plugin-architecture.md#choosing-sites)). |
 | REQ-SYSTEM-LABELING | The system, not a person, produces categories: the training framework clusters the collected rows, drops clusters with too few rows and has a local open-weights LLM name each remaining cluster; the number of categories is not limited. Training uses complete pairs only: each marked row is a yes example for its category and its OK sample a no example for every category, so yes and no examples are equal in number. Nobody annotates examples, writes criteria or sets thresholds, and no model is evaluated for quality or compared with another. A model answers yes or no per category, and any yes covers the item. |

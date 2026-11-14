@@ -207,16 +207,9 @@ page code.
   mark is stored with its OK sample pending, and the next item scrolled past
   on that site fills it. The list is memory only and is dropped with the page
   session.
-- **Item hash [user requirement, 2026-11-14].** Every marked item and OK
-  sample carries `item_hash`: SHA-256 over the site ID and the item's text
-  normalized (Unicode NFC, whitespace collapsed) and bounded by the item text
-  byte cap, computed in memory before redaction and before the cut, so the
-  same item gives the same hash whichever way it is captured and whatever
-  model is active. The plugin never picks an OK sample whose hash matches a
-  stored marked row. When the user marks an item whose hash matches a stored
-  OK sample, that OK sample is retired and its pair's OK sample becomes
-  pending, filled by the next item scrolled past on that site, so marks and
-  OK samples stay one to one **[design choice]**.
+  The user may mark an item later that was already taken as an OK sample;
+  capture does not check this, and the export removes such OK samples
+  ([section 10](10-critical-data-flows.md#capture-synchronize-and-export)).
 - Reject delayed results after navigation, text edits, reveal, turning the
   site or all filtering off, or a model/policy generation change. Reveal and
   disable take precedence.

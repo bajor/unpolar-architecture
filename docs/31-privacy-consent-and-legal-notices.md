@@ -40,7 +40,7 @@ and the personal model trained from them can reveal their
 political views, and unpolar cannot know in advance what a user will mark
 (REQ-SENSITIVE-BY-DEFAULT, gate PRIV-03). All of it is therefore handled as
 special-category data (political opinions, GDPR art. 9) wherever it is:
-captures and their item hashes, feedback events, training snapshots,
+captures, feedback events, training snapshots,
 category lists, personal adapters and their derived heads, the two model-choice records and
 the performance records of personal models (8.7).
 
@@ -117,9 +117,9 @@ page --> [site plugin] --> {item text} --> [classifier] --> dim or show
    timestamps or engagement counts. Each plugin's golden fixtures assert the
    extracted fields. It reads at most the item text byte cap of the body
    ([section 30.10.3](30-inference-placement.md#30103-the-request-the-cut-and-the-stored-text)),
-   and the stored text is cut further to the active model's post token limit
-   (30.10.3 item 6, BUDGET-04), so a long post is stored only as far as the
-   model reads it and the rest is never read or kept.
+   and the stored text is cut further to the storage window, the stock Mac
+   model's post token limit (30.10.3 item 6, BUDGET-04), so a long post is
+   stored only as far as the model reads it and the rest is never kept.
 2. **Remove what Apple's data detector finds.** **[user decision,
    2026-11-12]** One `NSDataDetector` with the `.link`, `.phoneNumber` and
    `.address` types, created once per process and reused, finds URLs
@@ -305,9 +305,9 @@ app has one Collected data screen, reachable from Settings:
    only the snapshot of the preview the user confirmed, bound by its digest.
    **[user requirement, 2026-11-14]** With iCloud sync off, the preview first
    warns: sync is off, so this export holds only data collected on this
-   device. Before rendering, the export removes every OK sample whose item
-   hash matches a marked row, and the preview states how many it removed
-   and why.
+   device. Before rendering, the export hashes the rows and removes every OK
+   sample whose text hash matches a marked row (section 10), and the preview
+   states how many it removed and why.
 4. **Statistics.** The number of rows collected (marked rows and OK samples
    counted separately), eligible, undone, removed and exported, and a chart of rows collected per week since the first capture,
    so the user sees how collection grows over time. The device computes them

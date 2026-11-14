@@ -77,10 +77,17 @@ degraded status, not a fabricated classification.
    only. **[user requirement, 2026-11-14]** Before a device-local export the
    app warns that sync is off and the export holds only data collected on this
    device (accepted risk, section 18). The app never switches between the two
-   silently. **[user requirement, 2026-11-14]** The first step of every
-   export removes each OK sample whose item hash equals the hash of any
-   marked row, because the user may have marked that item after it was
-   taken as an OK sample. The export preview shows
+   silently. **[user requirement, 2026-11-14]** An item taken as an OK sample
+   may later be marked by the user, so every export, and only the export,
+   removes such OK samples before anything else: every row is already cut to
+   the one storage window (30.10.3 item 6), so equal items have equal text;
+   the export computes SHA-256 over each row's site ID and stored text,
+   removes every OK sample whose hash equals any marked row's hash, including
+   marks synced from other devices, and keeps no hash afterwards. Nothing is
+   hashed or removed at capture. Rows whose redaction differs, because they
+   were captured under another detector version, do not match
+   **[assumption: rare]**. A pair that loses its OK sample this way is not
+   used for training (8.8). The export preview shows
    exactly the rows and fields that will be sent; the user can remove rows, and
    only the confirmed preview's snapshot is exported (section 31.7).
 6. Before file/user-endpoint delivery, recheck consent, destination and generation.

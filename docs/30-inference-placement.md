@@ -506,13 +506,20 @@ Legend: [ ] stored value; ( ) computed step; --> feeds.
    `n_ctx`.
 5. **Cache identity.** The post and request token limits are part of the
    inference-cache key (section 9).
-6. **Store what the model reads.** On a minus tap the redacted text (31.2) is
-   cut with the same function to the active model's post token limit, and only
-   that text is stored, because the model never sees the rest. The row
-   records the limit and the tokenizer digest. With no active model, the text
-   is cut to `item_text_byte_cap`. A later training run cuts stored text again
-   to its own model's limit, so a row stored under a smaller limit trains a
-   model with a larger one on the shorter text.
+6. **Store only what the model reads, in one form [user requirement,
+   2026-11-14].** Every row, a marked item or its OK sample, is stored as its
+   redacted text (31.2) cut with the same function to one storage window on
+   every device: the stock Mac model's post token limit, counted with the pico
+   tokenizer. That is the most any model trained from the rows reads, because
+   only the Mac model is trained (8.10), and it gives equal items equal stored
+   text, which the export relies on (section 10). On Mac the handler cuts at
+   capture with the tokenizer it already runs. The iPhone and iPad handler
+   does not load the pico tokenizer (its ledger, 30.3): it stores the
+   redacted text cut to `item_text_byte_cap`, and the containing app cuts
+   the row to the storage window the next time it runs, and in any case
+   before an export reads it **[design choice]**. The row records the window
+   and the tokenizer digest. A model with a smaller post limit cuts the text
+   again when it trains.
 
 Training, derivation scoring and every benchmark build requests with the same
 function and the model's own budget (8.8, 8.10). One implementation exists per
