@@ -60,7 +60,7 @@ that advanced type machinery is required in Swift, TypeScript or Python.
 | `SiteStatus`, filter-settings | Preferences revision + site catalog + agreement accepted + per-site Safari access (`granted`, `notGranted` or `unknown`) + current page's plugin health -> one `SiteStatus` per catalog site | Pure; `Paused(agreementMissing | filteringOff)`, `Off`, `NeedsSafariAccess`, `Degraded(reason)` or `On`, decided in that order ([section 6](06-plugin-architecture.md#choosing-sites)); `unknown` access never yields `NeedsSafariAccess` by itself |
 | `SyncPort`, device-sync | Account-scoped pending records + persisted change state -> receipts/change batch | Idempotent IDs; acknowledge content and its event consistently; account switch pauses old queue; no permanent background-process promise |
 | `ExportPreview`, device-sync | `DatasetSnapshot` + destination -> rendered rows and fields + snapshot digest | Renders exactly the snapshot bytes; removing a row erases it and yields a new snapshot; only a confirmed preview's digest can be exported (31.7) |
-| `TrainingExportSink`, device-sync | Consented immutable `DatasetSnapshot` -> durable ingest receipt or error | Snapshot pins exact event set and projection; cloud-first export uses cloud-confirmed records; recheck destination consent |
+| `TrainingExportSink`, device-sync | Consented immutable `DatasetSnapshot` -> durable ingest receipt or error | Snapshot pins exact event set and projection; with sync on, export uses cloud-confirmed records; with sync off, only this device's committed records, after the sync-off warning (section 10); recheck destination consent |
 | `ModelArtifactSource`, model-management | User-selected source + bounded fetch budget -> untrusted candidate bytes/metadata | Download is not activation; enforce archive/tensor limits, non-executable formats and explicit trust enrollment |
 | `ArtifactValidation`, model-management | Candidate + signer trust + runtime/device profile -> `ValidatedArtifact | ValidationError` | Validate base, tokenizer, prompt/schema, quantization/runtime, category list, the prompt budget recomputed from it (30.10.2), derived lineage (`derived_from`) when the model is a student, all hashes and signing authority; reject a release without a passing `local-training check` report bound to its digest |
 | `ActivationTransition`, model-management | Current active generation + validated tuple + user command -> staged/active generation or error | Atomic activation; preserve previous validated tuple; rollback includes weights, category list, prompt budget and profile; the Mac model and the iPhone and iPad model are chosen, activated and rolled back separately; on Mac a screen and fallback encoder is used only if its derivation record names the active Mac model, otherwise the Mac model runs unscreened ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model) rules 5 and 6); no sync-forced activation |
@@ -95,6 +95,9 @@ Model: absent --> fetched --> validated --> staged --> active(generation)
 Capture: pending --> committed --> cloud-confirmed --> exported --> delivered
             |           |                 |
          rejected    local pending      consent withdrawn: stop delivery
+
+Capture, sync off: pending --> committed --> exported --> delivered
+                                    (device-local, this device's rows only)
 
 Site on a page: inert --> active(preferences revision) --> inert: reveal all
 ```

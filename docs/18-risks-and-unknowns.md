@@ -41,6 +41,7 @@ damage if wrong.
 | Site DOM drift and accessibility | No site plugins yet; markup changes without notice | Feature owner: fixtures per site, failure-open extraction, smoke journeys |
 | Safari behavior around per-site access | Whether the iOS popup, `permissions.contains`, optional host permissions and persistent registered content scripts work as section 6 assumes is unverified; without optional host permissions Safari may ask for access on sites the user turned off | Web-extension owner: recorded simulator and device check in PR [5/8] ([section 6](06-plugin-architecture.md#activation-on-a-page)) |
 | CloudKit scheduling and account change (R2) | Not exercised | Sync owner: account change, offline, quota, crash and replay tests |
+| Export with sync off (R2) | iCloud sync is off by default, so an export holds only the rows collected on the device that exports; marks made on the user's other devices are missing from training | Accepted by the product owner on 2026-11-14. The app warns before such an export (section 10, 31.7); VIEW-01 journeys check the warning and the rows |
 | Erasure and exported copies (R2) | Undo is not deletion; exported or trained effects cannot be recalled | Privacy owner: tombstone policy and disclosed limits |
 | Artifact signer trust (R2 import) | Hash or signature alone is not trust | Security owner: trust enrollment and archive limits |
 

@@ -68,9 +68,14 @@ degraded status, not a fabricated classification.
 4. Other devices fetch and merge deterministically. Reordering/duplicates/clock
    skew cannot change the projection. Unresolved causal conflicts and undone marks
    are excluded from effective training input.
-5. The user exports a cloud-confirmed snapshot with exact membership and sync
-   boundary. Unsynced offline devices are disclosed. Unavailable iCloud keeps work
-   pending; no silent cloud-first bypass is permitted. The export preview shows
+5. With iCloud sync on, the user exports a cloud-confirmed snapshot with exact
+   membership and sync boundary. Unsynced offline devices are disclosed, and
+   unavailable iCloud keeps that export pending. With sync off (the default),
+   the export is device-local: a snapshot of the rows committed on this device
+   only. **[user requirement, 2026-11-14]** Before a device-local export the
+   app warns that sync is off and the export holds only data collected on this
+   device (accepted risk, section 18). The app never switches between the two
+   silently. The export preview shows
    exactly the rows and fields that will be sent; the user can remove rows, and
    only the confirmed preview's snapshot is exported (section 31.7).
 6. Before file/user-endpoint delivery, recheck consent, destination and generation.

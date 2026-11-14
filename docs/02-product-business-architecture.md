@@ -104,7 +104,8 @@ Acceptance criteria for the extension and the app:
 - Expose one minus control and undo; no manual annotation step in the user flow.
 - Show every collected row and how many rows were collected over time; let the
   user remove one row or everything, and see exactly what an export will send
-  before it is sent (REQ-DATA-VISIBILITY).
+  before it is sent (REQ-DATA-VISIBILITY). With iCloud sync off, warn before
+  an export that it holds only data collected on this device.
 
 ### Stable requirement references
 

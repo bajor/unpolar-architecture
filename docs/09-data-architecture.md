@@ -32,7 +32,9 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
    means durable local persistence. Inference is optional independent enrichment.
    Missing text creates an explicit metadata-only mark, never invented labels.
 3. Sync is partitioned by the user's account. An event and its content must be
-   cloud-confirmed before inclusion in a cloud-first cross-device export.
+   cloud-confirmed before inclusion in a cross-device export. With sync off,
+   export is device-local and holds only this device's committed rows
+   ([section 10](10-critical-data-flows.md#capture-synchronize-and-export)).
 4. Merge event IDs idempotently. Reject ID reuse with a different digest. Causal
    supersession represents undo; wall clocks never choose a winner. Concurrent
    contradictory heads remain unresolved and excluded until an explicit resolution.

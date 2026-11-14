@@ -271,6 +271,9 @@ app has one Collected data screen, reachable from Settings:
    preview is the per-transfer confirmation (31.5 item 3). The user can remove
    rows there with the same action, and the preview updates. The export sends
    only the snapshot of the preview the user confirmed, bound by its digest.
+   **[user requirement, 2026-11-14]** With iCloud sync off, the preview first
+   warns: sync is off, so this export holds only data collected on this
+   device.
 4. **Statistics.** The number of rows collected, eligible, undone, removed and
    exported, and a chart of rows collected per week since the first capture,
    so the user sees how collection grows over time. The device computes them
