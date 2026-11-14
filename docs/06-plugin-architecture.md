@@ -174,7 +174,7 @@ merges ([section 25.2](25-roadmap.md#252-prs)):
 
 The owning contract package exposes capability/version, page matching, bounded
 text-source extraction, identity/revision, lifecycle events, presentation, and
-minus/undo capture requests. A request names page session, content revision,
+minus/undo capture requests, each minus with one OK sample. A request names page session, content revision,
 request ID, deadline, preferences revision and inference/policy generations. No
 method exposes arbitrary native invocation, storage access or a model loader to
 page code.
@@ -182,6 +182,15 @@ page code.
 - Send visible items to native code in bounded batches, one message per batch,
   never one message per item ([section 30.3](30-inference-placement.md#302-shared-design)).
 - Snapshot marked content before a virtualized element can be reused.
+- **OK sample [user requirement, 2026-11-14].** An item is scrolled past when
+  it entered the viewport and left it without a mark. The plugin keeps a
+  bounded in-memory list of scrolled-past items of the current page session,
+  each snapshotted within the item text byte cap. On minus it picks one item
+  from that list uniformly at random and sends it with the mark; the marked
+  item itself and any marked item are never picked. If the list is empty, the
+  mark is stored with its OK sample pending, and the next item scrolled past
+  on that site fills it. The list is memory only and is dropped with the page
+  session.
 - Reject delayed results after navigation, text edits, reveal, turning the
   site or all filtering off, or a model/policy generation change. Reveal and
   disable take precedence.

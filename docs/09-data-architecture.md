@@ -61,7 +61,8 @@ and cleared when its ownership scope ends. No cache dump of raw text enters CI.
 
 | Data | Device persistence | User iCloud | External trainer | Development evidence |
 |---|---|---|---|---|
-| Unmarked browsing text | No; bounded transient memory/IPC only | No | No | Synthetic fixtures only |
+| Unmarked browsing text, except OK samples | No; bounded transient memory/IPC only | No | No | Synthetic fixtures only |
+| OK sample (one per minus mark, redacted, linked to its mark) | Yes | Yes when enabled/account available | Explicit authorized snapshot only | Synthetic/redacted reproduction only |
 | Marked capture (redacted text only, 31.2) + event | Yes | Yes when enabled/account available | Explicit authorized snapshot only | Synthetic/redacted reproduction only |
 | Settings/revisions | Yes | User configuration sync | No | Synthetic only |
 | Endpoint secrets and trust keys | Platform secure storage | No content-record copying | Protocol-scoped authentication only | Never |

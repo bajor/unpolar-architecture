@@ -50,9 +50,9 @@ against the budgets in [section 29](29-device-performance.md).
 |---|---|---|
 | Page to extension | Bounded selected text and minimal identity/context, only from sites the user turned on and Safari allows ([section 6](06-plugin-architecture.md#choosing-sites)) | Treat page content as hostile data; validate origin, size and schema |
 | JavaScript to native extension | Typed bounded request with correlation/generation IDs | Validate again; reject stale or malformed inputs; no arbitrary commands |
-| Extension to App Group | Durable explicitly marked captures and outbox | Process-safe transaction; account partition; one logical write authority |
-| Device to CloudKit | Marked captures, user settings and sync metadata | User account only; account change never reassigns old queued content |
-| Device to trainer | Explicitly authorized immutable export snapshot | Recheck destination consent; never export unmarked browsing |
+| Extension to App Group | Durable marked captures with their OK samples, and outbox | Process-safe transaction; account partition; one logical write authority |
+| Device to CloudKit | Marked captures and OK samples, user settings and sync metadata | User account only; account change never reassigns old queued content |
+| Device to trainer | Explicitly authorized immutable export snapshot | Recheck destination consent; never export unmarked browsing other than the OK samples paired with marks |
 | Trainer to device | Non-executable bounded model artifact and its category list | Trust enrollment, digest, signature, compatibility and resource checks |
 | Development to CI/Entire | Synthetic fixtures, source and permitted evidence | No real user content, credentials or automatic public transcripts |
 

@@ -42,6 +42,7 @@ type: Reference
 | Teacher and student | Distillation terms for the primary model (teacher, Mac) and the derived model distilled from it (student, iPhone and iPad). Section 8.10 rule 5. |
 | Collected data screen | The screen in the containing app that lists every collected row, removes rows, previews exports and shows collection statistics. Section 31.7. |
 | Performance record | A model's device cost against the budgets (artifact bytes, load increment, peak footprint, latency), kept with every model and shown in the model history; no quality numbers. Section 8.7. |
+| OK sample | One random item the user scrolled past without marking it, collected and redacted with each minus mark; the no example paired with that mark in training. Sections 2.0 and 6. |
 | Category | What a model detects, answered yes or no per item: six built-in categories for stock pico, LLM-named clusters for a personal model. Section 8.3. |
 | Derivation record | Written by each derivation: teacher tuple hash, recipe and corpus digests and the Mac screen level. Section 8.10. |
 | Model release | The unit users import: a signed `release.json` listing every file by SHA-256, shipped as one tar file, holding a Mac model, an iPhone and iPad model, or both. Each platform's model is chosen and rolled back separately. Section 8.10 rules 5 and 6. |

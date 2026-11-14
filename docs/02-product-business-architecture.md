@@ -39,8 +39,11 @@ model. The user judges a model by using it
 ([ADR-0029](adr/0029-llm-named-clusters-no-evaluation.md)).
 
 The only content-feedback button is **minus (−), meaning "less of this"**.
-There is no plus button. The user can undo a mark. A minus collects the item,
-redacted on the device (section 31.2); unmarked content is never collected.
+There is no plus button. The user can undo a mark. **[user requirement,
+2026-11-14]** A minus collects the marked item and one OK sample: a random
+item the user scrolled past on the same site without marking it. Both are
+redacted on the device (section 31.2), and undo removes both. No other
+unmarked content is collected.
 
 Collected data stays until the user removes it. The Collected data screen
 shows every row; the user removes one row at a time or everything at once.
@@ -53,8 +56,10 @@ user runs on their own hardware or Premium runs for them:
 1. It clusters the collected rows and drops clusters with too few rows.
 2. A local open-weights LLM names each remaining cluster. Each name is a
    category.
-3. It trains the Mac model to answer yes or no for each category and derives
-   the iPhone and iPad model from it.
+3. It trains the Mac model on complete pairs: each marked row is a yes
+   example for its category, and its OK sample is a no example for every
+   category, so yes and no examples are equal in number. Then it derives the
+   iPhone and iPad model from the Mac model.
 4. The user receives the models and the categories they were trained on.
    There is nothing else to configure.
 
@@ -126,15 +131,15 @@ behavior. Release order is in [section 25.4](25-roadmap.md#254-releases-after-bo
 | REQ-AGENCY | The user controls and can disable their own filter; authors do not impose a universal censor. |
 | REQ-MODEL-CHOICE | Stock and approved dataset-tuned starting models are complete choices without personal training. |
 | REQ-PERSONAL-OPTIN | Personal adaptation is optional, bound to the categories it was trained on, and reversible. |
-| REQ-MINUS-UNDO | Minus/undo only; minus is a collection preference, never a supplied rhetoric label. |
+| REQ-MINUS-UNDO | Minus/undo only; minus is a collection preference, never a supplied rhetoric label. Each minus also collects one OK sample, a random item the user scrolled past on the same site without marking it; undo removes both. |
 | REQ-REVEAL-PRECEDENCE | Content stays revealable; stale results cannot override later reveal/disable decisions. |
 | REQ-SITE-CHOICE | The user chooses which supported sites unpolar filters: each site plugin is turned on or off separately, in the extension popup or the app, and starts off, including a plugin added by an update. On a site that is off, or while filtering is off, unpolar reads, classifies, dims and captures nothing, and turning a site off reveals its dimmed content on open pages immediately. Site plugins are bundled in the signed extension, never downloaded ([section 6](06-plugin-architecture.md#choosing-sites)). |
-| REQ-SYSTEM-LABELING | The system, not a person, produces categories: the training framework clusters the collected rows, drops clusters with too few rows and has a local open-weights LLM name each remaining cluster. Nobody annotates examples, writes criteria or sets thresholds, and no model is evaluated for quality or compared with another. A model answers yes or no per category, and any yes covers the item. |
+| REQ-SYSTEM-LABELING | The system, not a person, produces categories: the training framework clusters the collected rows, drops clusters with too few rows and has a local open-weights LLM name each remaining cluster. Training uses complete pairs only: each marked row is a yes example for its category and its OK sample a no example for every category, so yes and no examples are equal in number. Nobody annotates examples, writes criteria or sets thresholds, and no model is evaluated for quality or compared with another. A model answers yes or no per category, and any yes covers the item. |
 | REQ-LOCAL-INFERENCE | Runtime inference stays on the user's supported device and fails open when unavailable. |
 | REQ-TRANSFER-CONSENT | iCloud sync is not consent to external training; each external destination requires explicit authorization. |
 | REQ-PII-REDACTION | Captured content is redacted on the device before it is stored: links, e-mail addresses, phone numbers and postal addresses found by Apple's data detector are replaced by placeholders, unredacted text exists only in memory, and a capture that cannot be redacted is stored without text. The project's own training corpora pass the same redaction before any run ([section 31](31-privacy-consent-and-legal-notices.md)). |
 | REQ-NO-COLLECTION | The developer receives no user data: no account, analytics, telemetry, crash content or captured text, until a user explicitly opts into Premium. |
-| REQ-SENSITIVE-BY-DEFAULT | Everything a user marks or trains, including the categories of their personal models, is handled as data that can reveal their political opinions: it stays on their devices, is excluded from backups, is never summarized for anyone else, and leaves only by a transfer the user confirms each time ([section 31.1](31-privacy-consent-and-legal-notices.md#sensitive-by-default)). |
+| REQ-SENSITIVE-BY-DEFAULT | Everything a user marks, the OK samples collected with the marks, and what is trained from them, including the categories of their personal models, is handled as data that can reveal their political opinions: it stays on their devices, is excluded from backups, is never summarized for anyone else, and leaves only by a transfer the user confirms each time ([section 31.1](31-privacy-consent-and-legal-notices.md#sensitive-by-default)). |
 | REQ-DATA-VISIBILITY | Every user, with or without Premium, can see each collected row as stored, remove any row before export, and see how many rows were collected and how that number changed over time. An export sends exactly the rows the user last saw in its preview. Collected rows are never removed automatically: only the user removes them, one row at a time or all at once. Collection works the same for every user. |
 | REQ-INFORMED-CONSENT | Before first use the user accepts one mandatory agreement (Terms of Use, Privacy Policy and a plain-language summary) that describes everything the system does, including that what they mark can reveal their political views; until then the app and extension do nothing. There is no other agreement; data leaves the user's devices only by a transfer confirmed each time (REQ-TRANSFER-CONSENT). The app shows the license notices and states that model results can be wrong ([section 31.5](31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)). |
 | REQ-FREE | unpolar is free to download and use, permanently. Filtering, inference, model choice, model import, self-hosted fine-tuning and derivation never require payment or an account; Premium managed fine-tuning is the only paid offer. |

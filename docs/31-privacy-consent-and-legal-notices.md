@@ -34,8 +34,9 @@ network, filesystem and diagnostics for egress; LEGAL-01 checks the label agains
 
 ### Sensitive by default
 
-**[user requirement, 2026-11-12]** What a user marks with minus, the categories
-named from it and the personal model trained from them can reveal their
+**[user requirement, 2026-11-12]** What a user marks with minus, the OK
+samples collected with the marks (section 2.0), the categories named from them
+and the personal model trained from them can reveal their
 political views, and unpolar cannot know in advance what a user will mark
 (REQ-SENSITIVE-BY-DEFAULT, gate PRIV-03). All of it is therefore handled as
 special-category data (political opinions, GDPR art. 9) wherever it is:
@@ -109,8 +110,9 @@ page --> [site plugin] --> {item text} --> [classifier] --> dim or show
    still handled as sensitive data (31.1). **[assumption]** How well the
    detector finds Polish phone numbers and postal addresses is unmeasured;
    PRIV-01's fixtures measure it.
-3. **Budget.** Redaction runs only when the user taps minus, never on items
-   that are just scrolled past, so it is off the classify path. **[design
+3. **Budget.** Redaction runs only when the user taps minus, on the marked
+   item and its OK sample, never on the other items scrolled past, so it is
+   off the classify path. **[design
    choice]** p95 at most 1 ms per item of up to 2,000 characters on the floor
    iPhone, no model load, and at most 1 MB steady in the handler (ledger entry
    `redactor`). **[estimate]** The detector scans a string of that size well
@@ -174,7 +176,8 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
    shows one agreement: a plain-language summary followed by the full Terms of
    Use and Privacy Policy (31.6). The user ticks one unticked box and taps
    "I agree". The box reads, in substance: "I have read the Terms of Use and
-   Privacy Policy. I understand that what I mark, the categories named from it
+   Privacy Policy. I understand that what I mark, the items unpolar keeps with
+   each mark as examples of content I accepted, the categories named from them
    and my personal model can reveal my political views, and I agree that unpolar
    processes them on my devices as described." Until the user agrees, the app
    shows only the agreement and the Safari extension does nothing: it reads,
@@ -183,8 +186,9 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
    the sites the user turns on, each site off until then
    ([section 6](06-plugin-architecture.md#choosing-sites)), and classifies it
    on the device; what the user marks with
-   minus is stored on their devices after redaction (31.2) and stays until
-   the user removes it; marks, categories and personal models can reveal
+   minus is stored on their devices after redaction (31.2), together with one
+   random item they scrolled past without marking (an OK sample), and stays
+   until the user removes it; marks, categories and personal models can reveal
    political views and are handled as
    sensitive data (31.1); the developer receives nothing (31.1); captures are
    not in backups, and a new device starts empty unless iCloud sync is on;
@@ -255,7 +259,8 @@ agreement (31.5), the same redaction (31.2) and the same store. The containing
 app has one Collected data screen, reachable from Settings:
 
 1. **Rows.** Every collected row, newest first: the redacted text exactly as
-   stored, the site, the date and its status (eligible for training, undone,
+   stored, the site, the date, whether it is a marked row or the OK sample
+   shown next to its mark, and its status (eligible for training, undone,
    metadata-only, removed or exported). Nothing stored is left out of the list.
 2. **Remove.** The user removes any row, one at a time or by selection, or
    everything at once after a confirmation. Nothing is removed automatically.
@@ -263,6 +268,8 @@ app has one Collected data screen, reachable from Settings:
    iCloud when sync is on), keeps only a non-content tombstone, and keeps the
    row out of every later export and training run
    ([section 9](09-data-architecture.md#erasure-retention-and-undo)).
+   A pair with one row removed is no longer used for training; the other row
+   stays visible until the user removes it.
    **[design choice]** Removal is the only action, so the screen stays simple;
    there is no separate "exclude but keep".
 3. **Export preview.** Before any export, to a file, a self-hosted endpoint or
@@ -274,8 +281,8 @@ app has one Collected data screen, reachable from Settings:
    **[user requirement, 2026-11-14]** With iCloud sync off, the preview first
    warns: sync is off, so this export holds only data collected on this
    device.
-4. **Statistics.** The number of rows collected, eligible, undone, removed and
-   exported, and a chart of rows collected per week since the first capture,
+4. **Statistics.** The number of rows collected (marked rows and OK samples
+   counted separately), eligible, undone, removed and exported, and a chart of rows collected per week since the first capture,
    so the user sees how collection grows over time. The device computes them
    from the event log when the screen opens. They are shown only to the user
    and never leave the app ("Sensitive by default", item 4).

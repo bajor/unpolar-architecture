@@ -131,7 +131,7 @@ steps:
           queue: macos
         timeout_in_minutes: 20
         artifact_paths: "build/results/content-filtering/**/*"
-      - label: "content-filtering: typescript module-check, site plugin fixtures (TYPE-01 TEST-01 PROP-01 PERF-06 SITE-01)"
+      - label: "content-filtering: typescript module-check, site plugin fixtures (TYPE-01 TEST-01 PROP-01 PERF-06 SITE-01 PAIR-01)"
         command: make module-check MODULE=content-filtering LANG=typescript
         timeout_in_minutes: 20
         artifact_paths: "build/results/content-filtering/**/*"
@@ -150,7 +150,7 @@ steps:
       - features/feedback-collection/**
       - shared/contracts/**
     steps:
-      - label: "feedback-collection: swift module-check (TYPE-01 TEST-01 PROP-01 PRIV-01 PRIV-03 VIEW-01)"
+      - label: "feedback-collection: swift module-check (TYPE-01 TEST-01 PROP-01 PRIV-01 PRIV-03 VIEW-01 PAIR-01)"
         command: make module-check MODULE=feedback-collection LANG=swift
         agents:
           queue: macos
@@ -194,7 +194,7 @@ steps:
       - features/local-training/**
       - shared/contracts/**
     steps:
-      - label: "local-training: python module-check, cluster and derivation types, licenses, scrub and export (TYPE-01 TEST-01 PROP-01 MODEL-04 LIC-01 PRIV-01 CAT-01 PROMPT-01 PROMPT-02)"
+      - label: "local-training: python module-check, cluster and derivation types, licenses, scrub and export (TYPE-01 TEST-01 PROP-01 MODEL-04 LIC-01 PRIV-01 CAT-01 PAIR-01 PROMPT-01 PROMPT-02)"
         command: make module-check MODULE=local-training LANG=python
         agents:
           queue: macos

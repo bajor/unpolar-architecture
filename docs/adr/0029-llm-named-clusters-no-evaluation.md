@@ -56,10 +56,14 @@ locally as a pinned open-weights model.
   The rule is fixed in the decision contract, the same on every platform,
   and nobody tunes it. No calibration is fitted, because fitting one needs
   labeled held-out data.
-- **"No" examples [design choice].** Collection holds only minus marks, so
-  a category's "no" examples are rows from other clusters plus items from
-  the framework's bundled synthetic corpus; the naming LLM drops any drawn
-  item that fits the category.
+- **"No" examples [user requirement, 2026-11-14, revised the same day].**
+  Each minus also collects one OK sample: a random item the user scrolled
+  past without marking it. A marked row is a yes example for its category,
+  its OK sample a no example for every category, and training uses complete
+  pairs only, so yes and no examples are equal in number. This replaces the
+  first version of this decision (rows of other clusters plus synthetic text
+  filtered by the naming LLM), which used no signal from the user about what
+  they accept.
 - **Device checks stay.** Caps, runtime envelope, numerical validity after
   conversion, lineage, signature and the app's load and latency self-checks
   (MODEL-01 to MODEL-05, PERF-08) apply to every model, whoever made it. The

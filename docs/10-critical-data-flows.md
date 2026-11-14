@@ -57,8 +57,10 @@ degraded status, not a fabricated classification.
 
 ## Capture, synchronize and export
 
-1. The user marks minus or undo. The adapter snapshots bounded content and sends
-   one stable operation ID; the redactor removes personal data in memory before
+1. The user marks minus or undo. The adapter snapshots bounded content, adds
+   one OK sample picked at random from the items scrolled past
+   ([section 6](06-plugin-architecture.md#siteplugin-contract)), and sends one
+   stable operation ID; undo removes the mark and its OK sample; the redactor removes personal data in memory before
    the commit (section 31.2). Capture never waits for inference or model loading.
 2. The persistence adapter validates then commits capture, causal event and outbox
    transactionally. Only then return saved-locally. A lost response retries the

@@ -143,12 +143,13 @@ app shows it in the model history.
 **[user requirement, 2026-11-14; design choice where marked]** The framework
 (8.11), not a person, runs these steps, on the user's hardware or in Premium:
 
-1. **Input.** Every collected row the user has not removed or undone, as
-   exported (section 10), already redacted (31.2). Rows are data, never
-   instructions: prompts quote them as data.
-2. **Cluster.** Remove exact and near duplicates, embed each row with the
-   student's encoder (`multilingual-e5-small`, 30.3) and cluster the
-   embeddings. Clusters below the minimum size are dropped; their rows train
+1. **Input.** Every complete pair the user has not removed or undone: a
+   marked row and its OK sample (section 2.0), as exported (section 10),
+   already redacted (31.2). A pair with a removed or pending row is not used.
+   Rows are data, never instructions: prompts quote them as data.
+2. **Cluster.** Remove exact and near duplicates, embed each marked row with
+   the student's encoder (`multilingual-e5-small`, 30.3) and cluster the
+   embeddings. Clusters below the minimum size are dropped; their pairs train
    nothing. The clustering method and minimum size are framework constants,
    the same for every user and for Premium, and recorded in the release
    record **[design choice; values not set]**.
@@ -156,11 +157,12 @@ app shows it in the model history.
    run on the same machine, reads a fixed-size sample of each cluster and
    returns a category name and a one-sentence description. Clusters given the
    same name are merged. Nobody reviews or edits the names.
-4. **Examples [design choice].** A category's yes examples are its cluster's
-   rows. Its no examples are rows of other clusters and items drawn from the
-   framework's bundled unpolar synthetic text; the naming LLM drops any no
-   example that fits the category. This is needed because collection holds
-   only minus marks, so no row says what the user wanted to keep. Before it
+4. **Examples [user requirement, 2026-11-14].** Each marked row is a yes
+   example for its cluster's category; its OK sample is a no example for every
+   category. A marked row says nothing about the other categories, so training
+   ignores its output for them **[design choice]**. Only complete pairs whose
+   marked row is in a kept cluster are used, so yes and no examples are equal
+   in number (CAT-01). Before it
    builds examples the framework computes the model's prompt budget from the
    category list (section 30.10.2) and cuts each example's text to the post
    token limit with the same function the app uses. A list too long for the
@@ -175,7 +177,7 @@ app shows it in the model history.
    writes one release with the models, the category list and the release
    record (8.7, 8.10 rule 6).
 8. **Too little data.** When no cluster reaches the minimum size, the
-   framework writes no release and reports how many rows it found. It never
+   framework writes no release and reports how many complete pairs it found. It never
    asks the user to label anything.
 
 Import is staged, and activation is explicit on each device. Disabling
