@@ -80,7 +80,9 @@ site plugin written for it: X and YouTube first, other sites later, one plugin
 each. The user chooses which sites are filtered and turns each one on or off
 separately, in the Safari extension's popup or in the app; one more switch
 turns all filtering off. Turning a site off is as easy as turning it on and
-applies to open pages at once. Design: [section 6](06-plugin-architecture.md#choosing-sites).
+applies to open pages at once from the popup, and from the app as soon as
+Safari returns to the foreground **[amended 2026-11-14, accepted by the
+owner: the app cannot push to the extension]**. Design: [section 6](06-plugin-architecture.md#choosing-sites).
 
 Acceptance criteria for the extension and the app:
 
@@ -89,7 +91,8 @@ Acceptance criteria for the extension and the app:
   app's Settings shows the same list.
 - On a site that is off, or while filtering is off, unpolar reads, classifies,
   dims and captures nothing; turning a site off reveals that site's dimmed
-  content on open pages immediately.
+  content on open pages at once from the popup, and from the app before the
+  page next dims or captures anything after Safari returns to the foreground.
 - **[design choice]** Every site starts off until the user turns it on,
   including a site added by an update.
 - Site plugins are bundled in the signed extension; none is downloaded.
