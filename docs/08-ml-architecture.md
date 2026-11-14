@@ -146,7 +146,8 @@ app shows it in the model history.
 (8.11), not a person, runs these steps, on the user's hardware or in Premium:
 
 1. **Input.** Every complete pair the user has not removed or undone: a
-   marked row and its OK sample (section 2.0), as exported (section 10),
+   marked row and its OK sample (section 2.0), as exported (section 10, which
+   has already removed every OK sample whose item hash matches a marked row),
    already redacted (31.2). A pair with a removed or pending row is not used.
    Rows are data, never instructions: the naming LLM's prompt quotes them as
    data, and the trained model never receives a prompt (ADR-0031).

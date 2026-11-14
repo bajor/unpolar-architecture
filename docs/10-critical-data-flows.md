@@ -77,7 +77,10 @@ degraded status, not a fabricated classification.
    only. **[user requirement, 2026-11-14]** Before a device-local export the
    app warns that sync is off and the export holds only data collected on this
    device (accepted risk, section 18). The app never switches between the two
-   silently. The export preview shows
+   silently. **[user requirement, 2026-11-14]** The first step of every
+   export removes each OK sample whose item hash equals the hash of any
+   marked row, because the user may have marked that item after it was
+   taken as an OK sample. The export preview shows
    exactly the rows and fields that will be sent; the user can remove rows, and
    only the confirmed preview's snapshot is exported (section 31.7).
 6. Before file/user-endpoint delivery, recheck consent, destination and generation.

@@ -40,8 +40,8 @@ and the personal model trained from them can reveal their
 political views, and unpolar cannot know in advance what a user will mark
 (REQ-SENSITIVE-BY-DEFAULT, gate PRIV-03). All of it is therefore handled as
 special-category data (political opinions, GDPR art. 9) wherever it is:
-captures, feedback events, training snapshots, category lists, personal
-adapters and their derived heads, the two model-choice records and
+captures and their item hashes, feedback events, training snapshots,
+category lists, personal adapters and their derived heads, the two model-choice records and
 the performance records of personal models (8.7).
 
 1. **Stays on the user's devices.** Stored with iOS Data Protection
@@ -282,7 +282,9 @@ app has one Collected data screen, reachable from Settings:
    only the snapshot of the preview the user confirmed, bound by its digest.
    **[user requirement, 2026-11-14]** With iCloud sync off, the preview first
    warns: sync is off, so this export holds only data collected on this
-   device.
+   device. Before rendering, the export removes every OK sample whose item
+   hash matches a marked row, and the preview states how many it removed
+   and why.
 4. **Statistics.** The number of rows collected (marked rows and OK samples
    counted separately), eligible, undone, removed and exported, and a chart of rows collected per week since the first capture,
    so the user sees how collection grows over time. The device computes them
