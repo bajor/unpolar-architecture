@@ -1,9 +1,14 @@
 ---
 type: ADR
-status: Proposed
+status: Superseded
 would_supersede: "0006,0010,0011"
+superseded_by: "0029"
 ---
 # ADR-0018: Independent model evaluation and qualified release claims
+
+**Superseded on 2026-11-14 by
+[ADR-0029](0029-llm-named-clusters-no-evaluation.md):** models are not
+evaluated or compared, and nobody labels data. Only device checks remain.
 
 ## Context
 

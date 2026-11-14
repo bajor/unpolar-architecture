@@ -389,7 +389,7 @@ Rules:
    derivations; Premium runs a full derivation per user and retraining, which
    makes step 2 GPU time the main Premium cost per user **[assumption]**.
 8. **Premium offers only better models [user requirement, 2026-11-12]
-   (REQ-PREMIUM-BEST).** Premium (after R3,
+   (REQ-PREMIUM-SAME-TOOLS).** Premium (after R3,
    [section 25.4](25-roadmap.md#254-releases-after-bootstrap)) holds itself to
    models that beat what the user runs:
    1. Each run fine-tunes a Mac candidate and derives an iPhone and iPad
