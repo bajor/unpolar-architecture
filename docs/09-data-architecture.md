@@ -13,14 +13,14 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 |---|---|---|
 | Ephemeral content observation | content-filtering | Page/session, native content key or scoped fallback, text revision, selected representation and bounded input digest |
 | CapturedContent | feedback-collection | Capture ID, bounded `RedactedText` or none (metadata-only), detector configuration version ([section 31.2](31-privacy-consent-and-legal-notices.md#312-redaction-on-the-device-before-storage)), Unicode/UTF-8 capture profile, source identity, truncation/reason, time and representation hash |
-| FeedbackEvent | feedback-collection | Event/device/account namespace, capture ref, mark/undo operation, causal predecessor IDs, optional criteria revision |
-| ClassificationObservation | content-filtering | Exact model/base/adapter/calibration/runtime/tokenizer/prompt/profile/input/context revisions; scored/abstained/unavailable |
-| FilterCriteria/UserPreferences | filter-settings | User-confirmed immutable revision, explicit rules/exceptions, enabled settings, filtering on/off and on/off per `SiteId` ([section 6](06-plugin-architecture.md#choosing-sites)) |
+| FeedbackEvent | feedback-collection | Event/device/account namespace, capture ref, mark/undo operation, causal predecessor IDs |
+| ClassificationObservation | content-filtering | Exact model/base/adapter/category-list/runtime/tokenizer/prompt/profile/input/context revisions; answered or unavailable |
+| UserPreferences | filter-settings | Immutable revision, enable/reveal settings, filtering on/off and on/off per `SiteId` ([section 6](06-plugin-architecture.md#choosing-sites)) |
 | CategoryMembership | producing feature contract | Content digest, definition revision, producer and evidence status; no inferred membership from rhetoric scores |
 | Sync state and delivery receipts | device-sync | Account partition, cloud change state, exact acknowledged IDs/digests, retry/consent scope |
-| DatasetSnapshot | device-sync | Exact eligible event IDs/digests, causal projection, criteria/schema/profile versions, sync boundary and split membership |
-| TrainingLabel/report | local-training | Criteria/taxonomy purpose, labeler/prompt/reliability versions, evidence/abstention and accepted/rejected reasons |
-| ModelArtifact | model-management consumes trainer output | Starting model, purpose, runtime/tokenizer/quantization, calibration, dataset/splits/license manifest, signer and content digests; for a derived artifact, `derived_from`, recipe and agreement report digests instead of a training dataset; performance record digest ([section 8.7](08-ml-architecture.md#87-model-release-record)) |
+| DatasetSnapshot | device-sync | Exact eligible event IDs/digests, causal projection, schema/profile versions and sync boundary |
+| Category list and example manifest | local-training | Cluster constants, naming LLM and prompt digests, each category's name, description and cluster size, dropped-cluster count, and the yes and no example IDs ([section 8.8](08-ml-architecture.md#88-personal-training-from-llm-named-clusters)) |
+| ModelArtifact | model-management consumes trainer output | Starting model, purpose, runtime/tokenizer/quantization, category list, dataset/license manifest, signer and content digests; for a derived artifact, `derived_from`, recipe and derivation record digests instead of a training dataset; performance record digest ([section 8.7](08-ml-architecture.md#87-model-release-record)) |
 | Device activation | model-management | Device-local generation and validated complete artifact tuple; user authorization and previous tuple |
 
 ## Capture and synchronization
@@ -49,9 +49,9 @@ guarantee. This preserves the useful collection proposal without a sixth repo.
 
 Training dedup identity is distinct from inference-cache identity. The latter
 includes exact bounded input/context, normalization, tokenizer, prompt/taxonomy,
-base/adapter/calibration/runtime/quantization and criteria revisions. Policy
+base/adapter/category-list/runtime/quantization revisions. Policy
 instructions additionally bind policy/reveal/page generations and are not reused
-as model results. Changing a model, rollback, criteria or context cannot reuse
+as model results. Changing a model, rollback or context cannot reuse
 obsolete classifications. Cache is memory-only, bounded by an approved profile,
 and cleared when its ownership scope ends. No cache dump of raw text enters CI.
 
@@ -61,14 +61,14 @@ and cleared when its ownership scope ends. No cache dump of raw text enters CI.
 |---|---|---|---|---|
 | Unmarked browsing text | No; bounded transient memory/IPC only | No | No | Synthetic fixtures only |
 | Marked capture (redacted text only, 31.2) + event | Yes | Yes when enabled/account available | Explicit authorized snapshot only | Synthetic/redacted reproduction only |
-| Settings/criteria/revisions | Yes | User configuration sync | Only the required confirmed training revision | Synthetic only |
+| Settings/revisions | Yes | User configuration sync | No | Synthetic only |
 | Endpoint secrets and trust keys | Platform secure storage | No content-record copying | Protocol-scoped authentication only | Never |
 | Model choices, one for Mac and one for iPhone and iPad: release digest, model tuple hash, generation ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model) rule 6) | Yes | User configuration sync | No | Synthetic only |
-| Model performance records | Yes, in the model history | With the model choice metadata | Premium keeps each record and model 30 days ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model) rule 8) | Synthetic only |
-| Model weights and fitted calibration | Local artifact store | Metadata only in CloudKit; explicit file transfer separate | Trainer owns authorized input/output | Approved public/synthetic artifacts only |
+| Model performance records (device cost only) and category lists | Yes, in the model history | With the model choice metadata | Premium keeps the releases it produced until the user asks for removal ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model) rule 8) | Synthetic only |
+| Model weights | Local artifact store | Metadata only in CloudKit; explicit file transfer separate | Trainer owns authorized input/output | Approved public/synthetic artifacts only |
 | Logs, screenshots, crash dumps, traces | Bounded diagnostic policy | No automatic upload | No automatic upload | Private access, redaction and retention policy |
 
-Captures, events, criteria, labels, snapshots, personal adapters and the model
+Captures, events, snapshots, category lists, personal adapters and the model
 choice are special-category data by default: protection `complete`, excluded
 from backups, and off the device only by sync or a confirmed transfer
 ([section 31.1](31-privacy-consent-and-legal-notices.md#sensitive-by-default)).
@@ -83,18 +83,23 @@ the [secure delivery protocol](31-secure-training-model-delivery.md#312-consent-
 
 Undo changes the effective preference; it is not erasure. Removing a row on the
 Collected data screen ([section 31.7](31-privacy-consent-and-legal-notices.md#317-collected-data-see-remove-and-count))
-erases that row. Store sensitive captured
+erases that row; removing everything erases every row the same way. Store sensitive captured
 text separately from the append-only metadata log so an authorized erasure can
 remove the payload and retain a minimal non-content tombstone. Propagate deletion
 through device/iCloud and known endpoint receipts, purge local caches/snapshots,
 and prevent stale replicas restoring erased content. Account and erasure epochs
-participate in projection. Keep retention policies explicit and user-visible.
+participate in projection.
+
+**Retention [user requirement, 2026-11-14].** Nothing removes collected rows
+automatically: they stay until the user removes them, one row at a time or all
+at once. Premium keeps the data a user uploaded until that user asks from the
+app for its removal (REQ-DATA-VISIBILITY, REQ-PREMIUM-SAME-TOOLS).
 
 No design can recall an exported copy outside its controlled destination or claim
 that deleting examples removes their influence from an already trained model.
 Disclose those limits; allow model deletion/rollback and require retraining without
 erased data where that is the agreed remedy. Backup and offline-device erasure
-latency, endpoint deletion receipts and retention defaults remain acceptance gates,
+latency and endpoint deletion receipts remain acceptance gates,
 not verified product behavior.
 
 **Acceptance:** properties cover duplicate/reordered/undo-before-mark delivery,

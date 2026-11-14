@@ -38,13 +38,14 @@ type: Reference
 | Distillation | Training a small student model to reproduce a larger model's output scores on unlabeled text. Section 8.10. |
 | Teacher and student | Distillation terms for the primary model (teacher, Mac) and the derived model distilled from it (student, iPhone and iPad). Section 8.10 rule 5. |
 | Collected data screen | The screen in the containing app that lists every collected row, removes rows, previews exports and shows collection statistics. Section 31.7. |
-| Performance record | Quality per metric and slice on a named evaluation set, device cost and any comparison, kept with every model and shown in the model history. Sections 8.7 and 8.10 rule 8. |
+| Performance record | A model's device cost against the budgets (artifact bytes, load increment, peak footprint, latency), kept with every model and shown in the model history; no quality numbers. Section 8.7. |
+| Category | What a model detects, answered yes or no per item: six built-in categories for stock pico, LLM-named clusters for a personal model. Section 8.3. |
+| Derivation record | Written by each derivation: teacher tuple hash, recipe and corpus digests and the Mac screen level. Section 8.10. |
 | Model release | The unit users import: a signed `release.json` listing every file by SHA-256, shipped as one tar file, holding a Mac model, an iPhone and iPad model, or both. Each platform's model is chosen and rolled back separately. Section 8.10 rules 5 and 6. |
-| Head-only derivation | Distilling only new output heads onto the frozen released student backbone, for personal adaptations and custom criteria. Premium runs a full derivation instead. Section 8.10. |
-| Jev-type model | Typed-decision behavior, not a network architecture. The Mac contract and its optimized iOS derivative are described in [section 30.4](../30-inference-placement.md#decision-contract-and-user-imported-models). |
-| Transformer | A network architecture, distinct from a model's decision interface or optimization recipe. Candidate architectures are recorded in [section 30.4](../30-inference-placement.md#decision-contract-and-user-imported-models). |
+| Head-only derivation | Distilling only new output heads onto the frozen released student backbone, one head per personal category. Premium runs a full derivation instead. Section 8.10. |
+| Jev-type model | A typed-decision model: a state and typed questions (`noul`, `choice`, `score`, `multi`) in, one probability per answer out, nothing generated. basal-omni-pico is one; every Mac model, including user-imported ones, must be. Section 30.4. |
 | License register | The commercial-use list of approved and excluded models, tools, datasets and corpora (no conditional status: only inputs legal without anybody's approval); LIC-01 checks every run against it. Section 14. |
-| Labeler | basal-omni-1.1-max on user-controlled or Premium hardware; labels collected examples against confirmed criteria for personal training. Never shipped. Section 8.8. |
+| Naming LLM | basal-omni-1.1-max, run locally on user-controlled or Premium hardware; names each cluster of collected rows as a category for personal training. Never shipped. Section 8.8. |
 | Extension handler | The Safari native app extension process that receives `sendNativeMessage` calls and runs inference. Section 30.3. |
 | App Group container | Storage shared by the containing app and its extensions. Section 30.3. |
 | Device coverage | Every device the deployment target supports; none excluded. Section 29.5. |

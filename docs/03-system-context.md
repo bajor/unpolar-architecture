@@ -53,7 +53,7 @@ against the budgets in [section 29](29-device-performance.md).
 | Extension to App Group | Durable explicitly marked captures and outbox | Process-safe transaction; account partition; one logical write authority |
 | Device to CloudKit | Marked captures, user settings and sync metadata | User account only; account change never reassigns old queued content |
 | Device to trainer | Explicitly authorized immutable export snapshot | Recheck destination consent; never export unmarked browsing |
-| Trainer to device | Non-executable bounded model artifact and calibration | Trust enrollment, digest, signature, compatibility and resource checks |
+| Trainer to device | Non-executable bounded model artifact and its category list | Trust enrollment, digest, signature, compatibility and resource checks |
 | Development to CI/Entire | Synthetic fixtures, source and permitted evidence | No real user content, credentials or automatic public transcripts |
 
 Transient unmarked text may cross device-local IPC for inference. It must not be

@@ -37,8 +37,9 @@ Decision records: [ADR-0022](adr/0022-inference-placement.md),
 | "Safari extensions run in the background" (Apple engineer, about Foundation Models rate limits) | **[verified]** [Apple Developer Forums](https://developer.apple.com/forums/thread/789788) | Background restrictions may apply to the handler; with the page visible the Neural Engine worked **[measured]**; hidden and background states are unmeasured |
 | On iOS the containing app is usually not running while its extension runs, and the extension cannot call it | **[verified]** [App Extension Programming Guide](https://developer.apple.com/library/archive/documentation/General/Conceptual/ExtensibilityPG/ExtensionOverview.html) | No app-hosted inference on iOS |
 | Smallest basal file: `basal-omni-pico` Q8_0 GGUF, 811,843,104 bytes, Apache-2.0, base Qwen3.5-0.8B (Apache-2.0), Polish and English. basal-2.0 models descend from Bielik v3, whose terms forbid processing personal data ([register](14-licensing-strategy.md#commercial-use-register)); the next basal-omni size, 1.0-mini, is 6,172 MB at Q6_K | **[verified]** [pico GGUF files](https://huggingface.co/Remek/basal-omni-pico-GGUF/tree/main), [pico card](https://huggingface.co/Remek/basal-omni-pico) | pico is the only commercially usable basal model for the Mac profile |
-| Basal decision API takes free-text criteria per call, one forward pass per prompt, typed answers (`choice`, `noul`, `score`, `multi`) | **[verified]** [basal README at 6c1bba6](https://github.com/rkinas/basal/blob/6c1bba625bd7df46ef193cb779bc5ba959a8bb10/README.md) | Zero-shot user criteria are possible on Mac |
-| Fine-tuned small encoders beat zero-shot LLMs on these classification tasks | **[verified]** [Zhu 2024](https://arxiv.org/abs/2406.08660), [Ziems 2023](https://arxiv.org/abs/2305.03514) | A small encoder is a viable target for the derived model; whether it keeps the primary's quality is measured (8.9, 8.10) |
+| Basal decision API takes free-text criteria per call, one forward pass per prompt, typed answers (`choice`, `noul`, `score`, `multi`) | **[verified]** [basal README at 6c1bba6](https://github.com/rkinas/basal/blob/6c1bba625bd7df46ef193cb779bc5ba959a8bb10/README.md) | On Mac a category is one more question (30.4) |
+| No Polish-capable generative model fits the iOS cap; SmolLM2-135M is English only | **[verified]** model cards in the research record | iOS uses an encoder, not an LLM |
+| Fine-tuned small encoders beat zero-shot LLMs on these classification tasks | **[verified]** [Zhu 2024](https://arxiv.org/abs/2406.08660), [Ziems 2023](https://arxiv.org/abs/2305.03514) | A small encoder is a viable target for the derived model; whether it keeps the primary's quality is not measured (8.2) |
 
 ## 30.2 Shared design
 
@@ -64,14 +65,19 @@ Legend: --> call or message; [ ] component; { } platform-specific part.
        [generation-bound presentation commands] --> [content script]
 ```
 
-- **One interface.** `InferencePort.classify(batch, criteria) -> [ClassificationObservation]`
+- **One interface.** `InferencePort.classify(batch, categories) -> [ClassificationObservation]`
   ([section 7](07-module-catalog-contracts.md)). Policy, presentation,
   caching, capture and the JavaScript side are identical on both platforms.
-- **Profile manifest.** The [signed release schema](31-secure-training-model-delivery.md#314-signed-release-and-trust)
-  binds model bytes, tokenizer, calibration, lineage and the app-known input
-  contract/runtime envelope. The envelope owns capabilities, allowed shapes and
-  ledger charges; a download cannot widen it. MODEL-03/04 reject oversized,
-  wrong-profile or unproven derived models.
+- **Profile manifest.** Each model artifact carries a manifest: `profile`
+  (`ios-encoder` or `macos-decision`), its category list, capabilities
+  (`fixed_dimensions`, `derived_heads`), artifact bytes and digest, the
+  ledger load increment and transient, tokenizer, runtime, and the shapes it
+  supports. An `ios-encoder` manifest also carries `derived_from` (the primary
+  artifact digest), the derivation recipe digest and the derivation record
+  digest (8.10). `ArtifactValidation` rejects a manifest
+  whose bytes exceed the profile cap (MODEL-03), whose profile does not match
+  the platform, or whose derived lineage is missing or names an unknown
+  primary (MODEL-04).
 - **Profile selection** happens at runtime from capability and measurement,
   not from a device list: iOS always uses `ios-encoder`; macOS uses
   `macos-decision` when it loads within the memory guard and passes the
@@ -110,7 +116,7 @@ Engine may use less energy; that is the only open reason to enable it.
 | Training | None of its own. Derived from the active `macos-decision` artifact: the primary scores an unlabeled corpus and the student learns those scores (8.10) |
 | Student initialization | `intfloat/multilingual-e5-small` (MIT, 117,654,272 parameters, Polish listed) **[verified]** [card](https://huggingface.co/intfloat/multilingual-e5-small); compare the `sdadas/mmlw-e5-small` initialization (Apache-2.0) for Polish |
 | Size reduction | Derivation steps 3 to 6: 40,000-row vocabulary, int8 linear weights, 4-bit palettized embeddings. Compiled size 29,498,546 bytes (batch 1) and 30,186,685 bytes (batch 8) **[measured]**, as estimated |
-| Outputs | Optimized derivative of the Jev-type primary: six-dimension multi-label head and one distilled head per custom criterion (30.5). The reference student has fixed outputs, not the primary's arbitrary typed-question interface |
+| Outputs | One yes-or-no output per category, distilled from the primary: six for the stock model, one head per personal category (30.5). Not a Jev-type model: it cannot take free-form questions, because no decoder fits the handler |
 | Runtime | Core ML `mlprogram`, compiled ahead of time, mapped from the App Group container. One artifact holds batch 1 and batch 8 with shared weights so the 32 MB cap covers both **[design choice; size unmeasured]**. Conversion uses a finite additive attention mask: the float32 minimum overflowed in float16 and produced NaN outputs **[measured]** (MODEL-05). Core AI only after the deployment target reaches 27 ([Core AI caching](https://developer.apple.com/documentation/coreai/managing-model-specialization-and-caching)) |
 | Compute | `cpuOnly` by default; `cpuAndNeuralEngine` only after the energy run; never `cpuAndGPU` or `all` (Backend selection, 30.2) |
 | Envelope | Sequence 128 tokens; batch 1 or 8. These are the measured shapes; others need a PERF-01 run before PERF-08 admits them |
@@ -132,18 +138,18 @@ JavaScript inference (non-persistent background).
 
 | Item | Recommendation and evidence |
 |---|---|
-| Contract | Jev-type typed-decision model (30.4 below): state and typed questions in, one calibrated probability per answer out, nothing generated |
+| Contract | Jev-type typed-decision model (30.4 below): state and typed questions in, one probability per answer out, nothing generated; yes or no per category by the rule in 8.3 |
 | Model | `Remek/basal-omni-pico-GGUF`, file `basal-omni-pico-Q8_0.gguf`, 811,843,104 bytes, SHA-256 `f8ef7349c730fca055c01255cdaa5c7b94848285d634b61996bbde5835437354` **[measured]** |
 | Role | The primary model: the only model trained or fine-tuned, and the source of every `ios-encoder` artifact (8.10) |
-| Why pico | Only commercially usable basal file under the 900 MB artifact cap (basal-2.0 models are excluded by Bielik's terms; basal-omni-1.0-mini is 6,172 MB); Werdykt 65.96% versus 61.84% for basal-2.0-mini; the only variant basal's fine-tuning guide tested on a Mac ([FINETUNE.md](https://github.com/rkinas/basal/blob/6c1bba625bd7df46ef193cb779bc5ba959a8bb10/docs/FINETUNE.md)). Trade-off: worse calibration (ECE 0.138 versus 0.035), so refit calibration on unpolar data |
+| Why pico | Only commercially usable basal file under the 900 MB artifact cap (basal-2.0 models are excluded by Bielik's terms; basal-omni-1.0-mini is 6,172 MB); Werdykt 65.96% versus 61.84% for basal-2.0-mini; the only variant basal's fine-tuning guide tested on a Mac ([FINETUNE.md](https://github.com/rkinas/basal/blob/6c1bba625bd7df46ef193cb779bc5ba959a8bb10/docs/FINETUNE.md)). Trade-off: worse calibration (ECE 0.138 versus 0.035), which shifts yes-or-no answers near one half; unpolar fits no calibration (8.1), so this is not corrected |
 | Runtime | llama.cpp release `b12110` XCFramework, pinned by SHA-256, CPU backend. A Swift implementation of basal's prompt contract (FORMAT2), checked against its published test vectors, including the escaping that stops page text forging chat turns. Metal only after it is measured on the Mac |
 | Envelope | Memory mapping on, `mlock` off, weight repacking off, `kv_unified` on whenever more than one sequence is used, `n_ctx` 2,048, `n_batch` and `n_ubatch` 512, 4 threads, 1 or 8 sequences, prompts up to 512 tokens per sequence. **[measured]** Repacking on copied 506 MiB of weights into process memory (peak 1,009 to 1,165 MB) and made prefill about 10 times slower; a split KV cache with 8 sequences gave each 256 tokens and `llama_decode` failed |
-| Prompting | Six built-in dimensions as `noul` or `score` questions; the rubric goes in a cached state prefix shared across items; custom criteria add one question each (about 105 tokens) |
-| Cascade | The `ios-encoder` artifact derived from this primary screens every item first on CPU (both resident, both in the ledger); pico evaluates only items the encoder flags or cannot decide, and custom criteria, in batches of up to 8 sequences. The screen threshold is set from the derivation's recall of primary positives (8.10 rule 3) |
+| Prompting | The stock model asks its six built-in categories as `noul` or `score` questions; a personal model asks one `noul` question per category (about 105 tokens each); the rubric goes in a cached state prefix shared across items |
+| Cascade | The `ios-encoder` artifact derived from this primary screens every item first on CPU (both resident, both in the ledger); pico evaluates only items whose screen probability reaches the screen level, in batches of up to 8 sequences. The screen level is set during derivation from the primary's scores (8.10 step 7) |
 | Memory | 1 sequence: 177 MB after load, peak 234 to 248 MB. 8 sequences: 325 MB after load, peak 390 to 414 MB **[measured]**. Ledger total with the encoder screen 429 MB of the 730 MB cap (29.4) |
 | Latency | Prefill 256 tokens 345 to 358 ms, 512 tokens 626 to 648 ms; 8 x 128 tokens 1,217 ms, about 152 ms per item; first load of a session 4.9 s, later 0.30 s **[measured: MacBook Air M4 on AC power, chat template with synthetic text, not FORMAT2]** |
 | Process | The handler, model loaded lazily and kept while the process lives. **[measured]** Feasible in the handler on the floor Mac; an `SMAppService` login item over XPC is needed only if macOS enforces its 1,000 MiB limit below the profile's needs (needs user consent under App Review 2.4.5) |
-| Fallback | `ios-encoder` on Mac through Core ML on CPU: when pico misses the latency budget, under memory pressure, on load or decode failure. Only an encoder whose agreement report names the active Mac model; without one the Mac model runs unscreened, with no fallback (8.10 rule 5) |
+| Fallback | `ios-encoder` on Mac through Core ML on CPU: when pico misses the latency budget, under memory pressure, on load or decode failure. Only an encoder whose derivation record names the active Mac model; without one the Mac model runs unscreened, with no fallback (8.10 rule 5) |
 
 Rejected for Mac: `basal-2.0-mini` and basal 4.5B (Bielik terms forbid
 processing personal data; the 4.5B base was also initialized from Qwen2.5-3B
@@ -175,21 +181,17 @@ jevos is a separate open-source implementation, not evidence of those internals.
 
 - **Jev-type contract (Mac).** The input is a state (the item text and the
   rubric) and typed questions: `noul` (yes or no), `choice`, `score` and
-  `multi`. The output is a calibrated probability per answer, read from the
+  `multi`. The output is a probability per answer, read from the
   option-code logits at the first answer position; nothing is generated. This
   is basal's prompt format 2 and the question types of the Jev decision API
   **[verified]** ([pico card](https://huggingface.co/Remek/basal-omni-pico),
   [jevos card](https://huggingface.co/feder-cr/jev)). Every primary model,
   replacement or user model on Mac must meet it.
-- **iPhone and iPad.** Run an optimized derivative of the selected Jev-type
-  primary. The [reference derivation](08-ml-architecture.md#810-one-training-derived-ios-model)
-  uses a compact Core ML encoder student; custom criteria reach it as derived
-  heads. The measured pico configuration did not fit the mobile handler (30.3).
-  This is not proof that every Jev-type model or decoder is too large. No
-  arbitrary-question capability is claimed for the fixed-output student.
+- **iPhone and iPad.** No Jev-type model fits the handler (30.3), so the iOS
+  model is the derived encoder; personal categories reach it as derived heads.
 - **User models.** The containing app imports them through
   `ModelArtifactSource` (section 2.2) as a model release (8.10 rule 6) with a
-  Mac model (GGUF and manifest: contract version, tokenizer, calibration,
+  Mac model (GGUF and manifest: contract version, tokenizer, category list,
   SHA-256), an iPhone and iPad model, or both. The user chooses each platform's
   model separately, and the iPhone and iPad model need not be derived from the
   Mac model (8.10 rule 5).
@@ -206,22 +208,21 @@ jevos is a separate open-source implementation, not evidence of those internals.
   model that exceeds them is unloaded, and its own derived encoder takes over
   if it has one; otherwise ML pauses with a status.
 
-## 30.5 Custom categories
+## 30.5 Personal categories
 
-A custom category is defined once, as a criterion for the primary model. iOS
-never learns it from labels or examples; it receives a head distilled from the
-primary's answers (head-only derivation, 8.10 rule 4).
-
-| Kind of category | macOS | iOS and iPadOS |
-|---|---|---|
-| Combinations of built-in dimensions | Supported | Supported |
-| Topical (a person, sports, a brand) or new rhetoric ("condescending") | Zero-shot through pico, with abstention and a short calibration step | After head-only derivation on user hardware: a head of about 3 KB bound to the backbone digest. Until then, or if the head fails its agreement gate, the category is Mac-only and the status says so |
+A personal category comes from an LLM-named cluster of the user's collected
+rows (8.8). The Mac model learns it as one `noul` question in its LoRA
+adapter. iOS never learns it from examples; it receives a head distilled from
+the primary's answers (head-only derivation, 8.10 rule 4), about 3 KB, bound
+to the backbone digest. If that head fails the device checks, the category is
+Mac-only and the iPhone and iPad status says so.
 
 Rejected for iOS: embedding prototypes fitted to user examples and heads
-trained on labels, because each is a second training path whose behavior can
-differ from the Mac model. A category aimed at one political side is a topic
-filter, and the UI labels it that way so rhetoric labels stay neutral. Derived
-heads are user data: they follow the consent rules of section 9.
+trained on examples, because each is a second training path whose behavior can
+differ from the Mac model. A category can be aimed at one political side,
+because the user's own marks define it; it changes only the user's own view
+(section 2.0). Derived heads and category lists are user data: they follow the
+consent rules of section 9.
 
 ## 30.6 Lifecycle, fallback and recovery
 
@@ -276,28 +277,29 @@ next process:
   need outside knowledge (cherry picking, quote mining) are out of scope.
 - Of the six supplied dimensions, us-vs-them, dehumanization and fearmongering
   map to established constructs and datasets. Rage bait, spam and promotion do
-  not, and no Polish data was found for them. **[decision needed]** Ship the
-  three grounded dimensions on by default in R1 and the other three as
-  experimental and off by default until evaluated.
+  not, and no Polish data was found for them. **[decision needed]** Which of
+  the six the stock model asks in R1: all six, or only the three grounded
+  ones. There is no per-category switch (section 2.0), so a category the
+  stock model asks always covers the items it answers yes for.
 - The main documented false positives are quotation and counter-speech (for
   example 15.6% and 18.4% correct for a commercial classifier on counter-speech
   tests ([HateCheck](https://aclanthology.org/2021.acl-long.4/))), satire, news
-  reports about violence, and identity-term bias. Mitigations: abstention,
-  calibration, genre and quote features, and the functional suites in
-  [section 8.9](08-ml-architecture.md#89-evaluation-plan).
-- Personal preference stays separate from rhetoric labels: minus clicks never
-  train the shared model (section 8.8).
+  reports about violence, and identity-term bias. Mitigations: genre and
+  quote features in the prompt contract, and reveal (REQ-REVEAL-PRECEDENCE).
+  With no evaluation their effect is not measured (section 18).
+- Minus marks never train the stock model; they train only the user's
+  personal model (section 8.8).
 
 ## 30.8 Training, derivation and licenses
 
 - Mac: the only training. pico LoRA is possible with basal's tooling (Python,
-  Apple silicon, 16 GB or more, at least 500 training and 300 held-out
-  decisions per question type, calibration refit afterwards); not a shipped
-  in-app feature in R1.
+  Apple silicon, 16 GB or more; basal's guide recommends at least 500
+  training and 300 held-out decisions per question type and a calibration
+  refit, which unpolar does not use, 8.1); not a shipped in-app feature in
+  R1.
 - iOS: no training on labels. Every artifact comes from the derivation
   pipeline in section 8.10; full derivations by the project per starting-model
-  release, head-only derivations on user hardware for personal adaptations and
-  custom criteria.
+  release, head-only derivations on user hardware for personal categories.
 - Licenses: e5-small MIT, mmlw-e5-small Apache-2.0, pico Apache-2.0 (add Qwen
   attribution; basal's NOTICE does not list it).
   The derived model card carries the student's license and the primary's
@@ -331,16 +333,15 @@ resident. Still open:
    design depends on it).
 8. A TestFlight install on the floor iPad with `iphone-performance-gaming-tier`
    before the first submission (29.5).
-9. Quality on the evaluation plan (section 8.9) and one full derivation from
-   stock pico (8.10): agreement per dimension, flips from trimming, pruning
-   and quantization, and step 2 throughput.
-10. Decide: R1 dimensions on by default (30.7); whether head-only derivation
-    for custom categories is in R2; Neural Engine on iOS after item 3.
+9. One full derivation from stock pico (8.10): step 2 throughput and the
+   device checks of the result.
+10. Decide: which stock categories R1 asks (30.7); Neural Engine on iOS after
+    item 3.
 11. The unscreened Mac mode (a Mac model without a measured screen, 8.10
     rule 5): latency and energy on real pages with pico evaluating every
     visible item.
 
 **Acceptance:** each profile's model passes MODEL-01 to MODEL-05, PERF-01 and
 PERF-08 on the required devices of section 29.5, with 3 consecutive
-fresh-process completions (29.8), meets the evaluation thresholds in section
-8.9, and recovers as in 30.6 in a forced-termination test.
+fresh-process completions (29.8), and recovers as in 30.6 in a
+forced-termination test.

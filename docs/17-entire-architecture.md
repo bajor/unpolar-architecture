@@ -64,7 +64,7 @@ An Entire checkpoint ID or transcript contains development history, not a test p
 Architecture/contract/test-quality/security reviewers inspect concrete changed
 source and evidence. Suggested questions: Can an alias evade ownership? Can a
 changed map redefine expected behavior? Were tests/proof bounds weakened? Does a
-model/runtime change invalidate calibration? Can a green pipeline omit a required
+model/runtime change invalidate cached classifications? Can a green pipeline omit a required
 job or replay stale results? Evaluations return file/line, violated rule, concrete
 failure and fix/evidence request. They are advisory supplements to deterministic
 mandatory gates, not a replacement for them.

@@ -35,14 +35,14 @@ Legend: --> device-local flow; ==> authorized external transfer
    Content script relays to background code, then the native extension. Validate
    origin, schema, size, deadline and correlation at each boundary.
 2. Classification orchestration computes the full semantic cache identity. A hit
-   is valid only for the exact input, model/calibration/profile/context revisions.
+   is valid only for the exact input, model/category-list/profile/context revisions.
 3. For a miss, the background script batches visible items into one native
    message; the extension handler runs the platform's prepared profile model
    ([section 30](30-inference-placement.md)). Cancellation or insufficient
-   evidence returns a typed unavailable/abstain result. A heuristic prefilter is
-   part of end-to-end evaluation, including its skipped false negatives.
-4. Pure policy combines current preferences, valid observations and separately
-   typed optional personal/category evidence. Missing evidence never implies safe
+   evidence returns a typed unavailable result. A heuristic prefilter may skip
+   items; a skipped item is not dimmed.
+4. Pure policy combines current preferences and valid observations: it dims
+   when some category's answer is yes (8.3). Missing evidence never implies safe
    content or permission to dim.
 5. The presentation adapter checks page, content and policy/model/reveal generations
    immediately before applying. Navigation, recycling, editing, reveal or disable
@@ -88,30 +88,31 @@ transfer; cloud/account failure does not upload to a different account or endpoi
 
 ## Train, validate, activate and roll back
 
-1. The local trainer verifies snapshot lineage and confirmed criteria. It deduplicates
-   before splitting, labels automatically and rejects unreliable/missing labels.
-2. Separate training, calibration and untouched final evaluation sets. Insufficient
-   retain examples or coverage means skip training, not invent labels or require
-   the user to annotate. Run independent ML assurance gates from section 8.
-3. Produce a bounded non-executable artifact, fitted calibration, compatibility
+1. The framework verifies snapshot lineage, then clusters the rows, drops
+   small clusters and names the rest with the local naming LLM
+   ([section 8.8](08-ml-architecture.md#88-personal-training-from-llm-named-clusters)).
+   Too few rows means no release, never a request to annotate.
+2. It trains the Mac (primary) artifact on the categories' yes and no
+   examples, with no validation split, calibration or evaluation.
+3. Produce a bounded non-executable artifact, category list, compatibility
    manifest, model card, signatures and all provenance digests as one tuple.
-   Only the Mac (primary) artifact is trained. The iPhone and iPad artifact is
-   then derived from it ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model))
-   and records the primary's digest. A release holds the models that pass
-   their gates; if the derivation fails, a self-hosted run writes a release
+   The iPhone and iPad artifact is then derived from the primary
+   ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model))
+   and records the primary's digest. A release holds the models that pass the
+   device checks; if the derivation fails, a self-hosted run writes a release
    with only the Mac model and iPhone and iPad keep theirs (8.10 rules 4 to 6).
 4. Import treats the artifact as hostile until signer trust, size/format limits,
-   base/tokenizer/runtime/quantization, taxonomy, criteria and calibration pass.
+   base/tokenizer/runtime/quantization, contract and category list pass.
    A valid signature from an unknown key is not trusted provenance.
 5. Stage inactive. User activation atomically swaps a complete validated tuple
    against the expected device-local generation. Newer inference work uses it;
    older results are stale. Keep the previous valid tuple recoverable.
 6. Rollback is an explicit local transition that restores the earlier compatible
-   weights, calibration and profile together. Revalidate current compatibility;
+   weights, category list and profile together. Revalidate current compatibility;
    an earlier validation is not perpetual authorization after a runtime change.
 
 **Acceptance:** interruption at every stage leaves a usable previous tuple or an
-explicit unavailable state; bad calibration/base/criteria cannot activate; a failed
+explicit unavailable state; a bad base, contract or category list cannot activate; a failed
 project derivation publishes nothing and leaves the previous release active;
 changing or rolling back the Mac model leaves the iPhone and iPad model unchanged,
 and the reverse; rollback invalidates caches. Another device's sync event never
@@ -119,9 +120,10 @@ forces local activation.
 
 ## Settings, erasure and additional sites
 
-1. A user criteria change creates a new confirmed revision, invalidates incompatible
-   personal predictions and requires new labeling/evaluation for a new adaptation.
-   Renaming an organizational category is not permission to invent membership.
+1. A personal model's categories change only when the framework trains again on
+   the current collected rows; activating the new release invalidates older
+   predictions. Renaming an organizational category is not permission to invent
+   membership.
 2. Undo changes preference projection. Erasure separately removes captured payloads
    and propagates tombstones through known stores/receipts. Report uncontrolled
    exported-copy and trained-model limitations from section 9.

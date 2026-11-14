@@ -13,11 +13,11 @@ framework or use Git/Entire as an application data store.
 | Subject | Version/identity | Recovery and compatibility |
 |---|---|---|
 | Feedback | Immutable operation ID/digest plus observed causal heads | Duplicate delivery is idempotent; undo is explicit; missing predecessor remains pending; conflicts are explicit |
-| Criteria/settings | Confirmed revision with causal predecessor | Pure validation; concurrent incompatible edits require explicit resolution; restore appends a new revision |
+| Settings | Revision with causal predecessor | Pure validation; concurrent incompatible edits require explicit resolution; restore appends a new revision |
 | Category definitions/membership | Stable category ID plus definition revision | Rename retains identity; split/merge requires new membership; absent producer means organization only |
 | Dataset | Exact snapshot membership/digests and projection revision | Reproduce the same input independently; new/unsynced events do not mutate an in-flight snapshot |
-| Model tuple | Base, adapter, tokenizer, runtime/quantization, fitted calibration, profile and purpose digests; derived artifacts add the parent primary digest | Validate as one tuple; preserve previous valid tuple; compatibility rechecked on rollback |
-| Activation | Device-local monotonically advancing generation | [Transactional installation and journal](31-secure-training-model-delivery.md#315-core-ml-preparation-and-recoverable-activation); remote metadata never silently selects active weights |
+| Model tuple | Base, adapter, tokenizer, runtime/quantization, category list, profile and purpose digests; derived artifacts add the parent primary digest | Validate as one tuple; preserve previous valid tuple; compatibility rechecked on rollback |
+| Activation | Device-local monotonically advancing generation | Compare-and-swap and crash journal; remote metadata never silently selects active weights |
 | Contract | Schema + semantic version + golden fixtures per released app version | Tested mixed-version support; additive expand/migrate/remove, because devices update at different times |
 | Shared skills and pipelines | Exact source Git SHA + approved release/payload digests | Reviewable update; no floating branch; local drift or independent edit fails |
 | Verification result | Buildkite build of the exact head commit | A new commit needs a new build; an older green build never carries over |
