@@ -7,6 +7,7 @@ type: Reference
 |---|---|
 | CI/CD | Continuous integration and continuous delivery: automated checks and authorized release workflows; Buildkite. Section 24. |
 | Request budget | Per Mac model: post token limit, wrapper tokens, request token limit and parallel sequences, bound to its tokenizer and wrapper; shipped with the model. Section 30.10. |
+| WASM backend | A candidate runtime for the iOS encoder in the extension's JavaScript (ONNX Runtime Web, CPU `wasm` provider). Not adopted in R1; the spike decides it. Section 30.11, ADR-0032, WASM-01. |
 | Preparation stamp | A small record the app writes next to each prepared model: artifact digest, app build, validation version, OS build, runtime and tokenizer versions. The extension maps the model only when it matches its own build; otherwise the request is unavailable until the app prepares again. Section 30.2. |
 | Post token limit | The most tokens of an item's text a model reads; longer text is cut to its first tokens. Section 30.10.2. |
 | Request token limit | The most tokens a complete request (wrapper and post; no prompt) may have. Section 30.10.2. |

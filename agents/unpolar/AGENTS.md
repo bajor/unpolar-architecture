@@ -67,6 +67,10 @@ always revealable.
   never enable llama.cpp weight repacking or `mlock`, never use Core ML
   `cpuAndGPU` or `all` on iOS. Runtime settings come only from the envelope in
   `perf/budgets.yaml` (PERF-08); a setting outside it needs a new measurement.
+- Tokenization and inference stay in the native handler. Never add WebAssembly,
+  `onnxruntime-web`, a `.wasm` file, a Worker for ML or `wasm-unsafe-eval` to
+  the extension while `wasm_backend.adopted` is false (WASM-01); adoption
+  follows the spike in architecture section 30.11.4.
 - Never build or send a request outside the model's request budget: cut the item
   text to the post token limit, check the complete formatted request against
   the request token limit, and never exceed `n_ctx` tokens in a batch

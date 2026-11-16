@@ -77,6 +77,16 @@ envelope:
     readout: native_category_head
     prompt: none
     screen: ios-encoder-cpuOnly
+wasm_backend:
+  definition: docs/30-inference-placement.md#3011-webassembly-evaluated-not-adopted-in-r1
+  adopted: false
+  record: null
+  spike_status: not_run
+  profiles: [ios-encoder]
+  execution_providers_allowed: [wasm]
+  execution_providers_forbidden: [webgpu, webnn, webgl]
+  js_process_peak_cap_mb: {value: null, cites: null}
+  max_regression_pct: {value: null, cites: null}
 request_budget:
   definition: docs/30-inference-placement.md#3010-request-budget-post-limit-request-size-and-parallelism
   spike_status: not_run

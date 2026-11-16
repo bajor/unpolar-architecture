@@ -128,6 +128,7 @@ From M-2026-11-11; PERF-08 enforces the "forbidden" and envelope entries.
 | Core ML `cpuAndGPU`, `all` | **Forbidden** | Not used | **[measured]** iPad: 124 to 187 MB, slower than CPU, full-size control lost the handler; `all` may choose the GPU |
 | llama.cpp CPU, mapped, repacking off | Not used: pico does not fit | **Default** for pico | **[measured]** Peak 248 MB (1 sequence), 414 MB (8 sequences) |
 | llama.cpp Metal | Not used | Not used until measured | **[measured]** iPad: GPU selected, no first logits; Mac: not measured |
+| ONNX Runtime Web, `wasm` provider, in the extension's JavaScript | Candidate for the encoder only; off until the spike | Not used | Not measured: findings W1 to W10 and spike S1 to S8 in [30.11](#3011-webassembly-evaluated-not-adopted-in-r1) |
 
 **[design choice]** CPU is the iOS default because it already meets any
 interactive budget on the floor devices (8 items in about 20 ms), its peak is
@@ -158,7 +159,7 @@ Polish-only RoBERTa (no English, about 124 MB int8), xlm-roberta-base (about
 117 MB even trimmed), Gemma 3 270M
 (needs trimming; Gemma Terms restrict derivatives), Foundation Models (no
 Polish, Apple Intelligence devices only, rate-limited in Safari extensions),
-JavaScript inference (non-persistent background).
+JavaScript and WebAssembly inference (section 30.11, [ADR-0032](adr/0032-wasm-candidate-backend.md)).
 
 ## 30.4 macOS profile: `macos-decision`
 
@@ -365,6 +366,11 @@ resident. Still open:
 12. **The request-budget spike (30.10.5), before any budget number is set.**
     It replaces item 4 for the Mac model and blocks the Mac profile's release
     until done.
+13. The iOS tokenizer measurement (30.11.5): library choice, footprint, token
+    parity with the training framework and no network access. It replaces
+    item 4 for the iOS encoder and blocks the iOS profile's release.
+14. The WebAssembly spike (30.11.4), only if the owner schedules it. It blocks
+    nothing in R1; WASM-01 keeps WebAssembly out until it is recorded.
 
 **Acceptance:** each profile's model passes MODEL-01 to MODEL-05, PERF-01 and
 PERF-08 on the required devices of section 29.5, with 3 consecutive
@@ -602,3 +608,160 @@ needs an owner decision (docs/18).
 row repeatable on 3 consecutive fresh-process runs (29.8), every value in
 `perf/budgets.yaml` `request_budget` citing that record (BUDGET-03), and a
 maintainer unblock for the protected path (POL-01).
+
+## 30.11 WebAssembly: evaluated, not adopted in R1
+
+**[design choice; evidence tagged]** WebAssembly (WASM) is the only way to run
+an ML runtime or a compiled tokenizer in Safari's JavaScript context. On
+2026-11-16 the owner asked where WASM should carry tokenization or inference.
+This section records what was evaluated, why R1 keeps both native
+([ADR-0032](adr/0032-wasm-candidate-backend.md)), the backend contract that
+applies if a measurement changes the answer, and the spike that decides it.
+WASM-01 keeps WebAssembly out of the shipped extension until
+`perf/budgets.yaml` says it is adopted. Web sources were read on 2026-11-16.
+
+### 30.11.1 Findings
+
+| # | Finding | Consequence |
+|---|---|---|
+| W1 | Domain decisions are written once in Swift (section 4), and Swift runs on the live path only in the handler (30.2). A JavaScript backend still sends its observations to the handler for policy **[design choice, derived from section 4 and 30.2]** | WASM does not remove the native message or a handler launch. It adds a second process that holds a model |
+| W2 | Mapped read-only weights charge under 0.5 MB and copied weights charge their full size **[measured]**. WebAssembly linear memory has no file mapping, and the ONNX Runtime Web documentation does not say whether `InferenceSession.create` copies the model bytes **[assumption; S2 measures it]** | A WASM encoder is expected to charge about its 29.5 MB plus runtime heap, where Core ML charged 3.5 to 4.7 MB. PERF-08 forbids copied weights, so adoption needs a measured exception |
+| W3 | The extension's JavaScript runs in its own sandbox, separate from the handler ([section 3](03-system-context.md)) **[verified]**. No limit for that process is documented or measured **[assumption]**. [WebKit bug 256703](https://bugs.webkit.org/show_bug.cgi?id=256703) records a WebAssembly web app killed on iOS with reason `per_process_limit`; the bug states no limit **[verified]** | The caps in 29.3 rest on a measured handler limit. No cap exists for the JavaScript process, so no WASM entry can be written to the ledger |
+| W4 | iOS backgrounds are nonpersistent ([section 6](06-plugin-architecture.md)) **[verified]**, so an unloaded background keeps no instance, compiled code or model | Every restart pays instantiation and model load again. Core ML's measured cost is 154 to 228 ms for the first load in a process and 4.7 to 31 ms later (30.6) **[measured]**; the WASM cost is unmeasured, and so is whether a Worker outlives the background page |
+| W5 | A Manifest V3 extension compiles WebAssembly only with `'wasm-unsafe-eval'` in `script-src`, for example `script-src 'self' 'wasm-unsafe-eval'` ([MDN, modified 2026-08-06](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/content_security_policy)); the page's Safari compatibility table did not load **[verified]**. Safari 18 rejected that keyword in extension pages; WebKit fixed it in commit 293854@main on 2025-04-18 and names no Safari version. The same report shows `Unexpected response MIME type. Expected 'application/wasm'` for a `.wasm` file in an extension ([bug 290153](https://bugs.webkit.org/show_bug.cgi?id=290153)) **[verified]** | Whether the 26.0 deployment target accepts the keyword, and how a `.wasm` file must be served, are unknown until S1 |
+| W6 | The host page's CSP may apply to content-script WebAssembly, each tab would hold its own instance, and navigation drops it. The CSPs of x.com and youtube.com were not read **[assumption]** | A backend would live in the background script or an extension page, never in a site plugin |
+| W7 | ONNX Runtime Web uses several threads only when `crossOriginIsolated` is enabled; `numThreads` defaults to half of `navigator.hardwareConcurrency` or 4, whichever is smaller, and 1 disables threads. The proxy worker cannot work in a CSP-restricted environment or with WebGPU ([ORT env flags](https://onnxruntime.ai/docs/tutorials/web/env-flags-and-session-options.html)) **[verified]**. Whether a Safari extension page can be cross-origin isolated is unverified | Plan for one thread and no proxy worker. Latency on the floor devices is unmeasured |
+| W8 | ONNX Runtime Web lists WebGPU and WebNN as experimental ([ORT web build](https://onnxruntime.ai/docs/build/web.html)) **[verified]**. Core ML on the GPU was slower and charged 124 to 187 MB on iPad **[measured]** | Only the CPU `wasm` provider is eligible, matching the iOS GPU ban of PERF-08 |
+| W9 | ONNX Runtime Web states a 4 GB WebAssembly memory limit and runs ONNX models, not GGUF ([ORT large models](https://onnxruntime.ai/docs/tutorials/web/large-models.html)) **[verified]**. Pico is 811.8 MB, more than the 730 MB Mac peak cap if copied (29.3) | WASM does not apply to `macos-decision`. The Mac encoder screen uses the iOS artifact and follows the iOS result |
+| W10 | The iOS encoder's tokenizer (XLM-RoBERTa SentencePiece Unigram, trimmed to about 40,000 entries, 8.10) has no chosen Swift library, and the ledger's 5 MB is an estimate (29.4). Candidates: swift-transformers `Tokenizers` (Apache-2.0, release 1.4.0 listed as 02 Nov with no year, BPE, WordPiece and Unigram, iOS 16 and macOS 13 or later; its target depends on `Hub` and `swift-jinja`, and `Hub` pulls `swift-huggingface`, `swift-collections`, `swift-crypto` and `yyjson`) and `@huggingface/tokenizers` (Apache-2.0, pure JavaScript with no WASM, no dependencies, about 8.3 kB gzip; its README lists regex constructs it cannot translate) ([swift-transformers](https://github.com/huggingface/swift-transformers), [tokenizers.js](https://github.com/huggingface/tokenizers.js)) **[verified]** | A compiled WASM tokenizer is not needed: the JavaScript candidate is already pure JavaScript. Using it adds a third tokenizer implementation beside Swift and Python and moves token counting out of the handler that holds the tuple's tokenizer. Rejected. The Swift candidate is measured in 30.11.5 |
+
+### 30.11.2 Decision
+
+1. **[design choice]** In R1 both tokenization and inference stay in the native
+   handler (30.3, 30.4). No WASM runtime, `.wasm` file, Worker or
+   `wasm-unsafe-eval` ships in the extension (WASM-01).
+2. WASM is not used for `macos-decision` (W9).
+3. For `ios-encoder`, WASM stays a candidate backend behind the same interface.
+   30.11.3 fixes its contract so adoption does not change the native
+   interface, and 30.11.4 is the only route to adoption.
+4. Browsers other than Safari on Apple devices are outside V1
+   ([section 3](03-system-context.md)); a WASM backend is the natural runtime
+   for them and is not scheduled.
+
+### 30.11.3 Backend contract if the spike passes
+
+```text
+Legend: --> typed bounded message; [ ] component; ( ) candidate WASM backend.
+
+R1:        [background] --text batch--> [handler: tokenize, classify, policy]
+
+Candidate: [background + (WASM backend: tokenize, classify)]
+                 |  observations: probabilities and tuple digest
+                 v
+           [handler: validate, apply policy]
+```
+
+- **One interface, two implementations.** The native `InferencePort` (30.2)
+  stays the authority for the active tuple. A TypeScript `ClassificationBackend`
+  mirrors it: a batch in, one observation per item out, with the fields of
+  `ClassificationObservation` (section 9). Its message schema lives in
+  `shared/contracts` with golden fixtures that Swift and TypeScript both
+  round-trip (CON-01). The handler rejects observations whose tuple digest is
+  not the active tuple's, whose count differs from the batch, or whose
+  probabilities are not finite (REQ-MODEL-ATOMIC).
+- **No decisions in TypeScript.** The backend returns probabilities. Policy,
+  presentation commands and the cache key stay in Swift (section 4).
+- **UI and DOM stay apart.** The backend is its own TypeScript project built
+  without the DOM library, in `features/content-filtering/ts`. It may not import
+  a site plugin or any DOM type, and `platform/web-extension` only composes it
+  (DEP-01).
+- **Hosting.** An extension page or the background script, with a dedicated
+  Worker only if S8 shows the Worker outlives the background page. Never a
+  content script (W6).
+- **Runtime.** ONNX Runtime Web, `wasm` provider only, pinned to an exact
+  version, with a minimal build and an ORT-format model (its documentation
+  says a minimal build needs ORT format and that the format lowers binary
+  size, start-up time and peak memory **[verified]**). One thread, no proxy
+  worker unless S1 shows `crossOriginIsolated` (W7). All `.wasm` and glue files
+  are bundled in the signed extension, loaded through `wasmPaths` from the same
+  build as the JavaScript, and never downloaded (section 6).
+- **Fallback.** A backend load or batch failure falls back to the native path
+  for the same tuple, then pauses, and fails open (30.6).
+
+| Setting | `ios-encoder` | `macos-decision` |
+|---|---|---|
+| WASM backend | Candidate; adoption by 30.11.4 only | Not applicable (W9) |
+| Artifact | An ORT-format file exported from the same trained student as the Core ML file, one tuple, a new `format` value in the release schema (CON-02, protected path) | None |
+| Tokenizer | The same `tokenizer.json` bytes as the Core ML tuple; identical token IDs (BUDGET-01) | llama.cpp's own tokenizer, unchanged |
+| Envelope | Sequence 128 and batch 1 or 8, the Core ML shapes; others need a PERF-01 run | None |
+| Memory cap | A separate cap for the extension's JavaScript process, set by S2 and `null` until then, so a release build fails (29.8) | None |
+
+Adoption needs these protected changes, each with a maintainer unblock
+(POL-01), because the design as written forbids them: an exception to PERF-08
+for the WASM runtime's copy of the weights, a ledger section and cap for the
+JavaScript process, and a new artifact cap decision. The last is needed because
+the Core ML file (29.5 MB) stays as the Mac fallback and the 32 MB cap covers
+every format the profile ships (29.3), so a second 29.5 MB file does not fit.
+
+**Migration steps if adopted**, in `et/unpolar/unpolar` only (the shared
+`bajor/skills` and `bajor/buildkite-pipelines` repositories need no change):
+
+1. Accept ADR-0032 for adoption and set `wasm_backend.adopted` with its record.
+2. Add the `format` value to the release schema and its CON-02 fixtures.
+3. `local-training derive` exports the ORT file and `check` runs S5 on it.
+4. Add the `ClassificationBackend` contract and fixtures to `shared/contracts`.
+5. Add the TypeScript backend module and its `modules.yaml` entry.
+6. Add the manifest CSP key and the bundled files; unblock WASM-01.
+7. Teach the handler to validate and accept observations.
+8. Add the ledger section, the caps and the budgets; run S1 to S8 on devices.
+
+### 30.11.4 The adoption spike (mandatory before any WASM code)
+
+**[design choice]** No WASM dependency is installed and no WASM benchmark is
+run until the owner schedules this spike. It uses the 29.8 protocol on the three
+floor devices in real Safari: a fresh process per case, 3 consecutive
+completions per device, the same artifact lineage, the same fixture corpus, and
+a native Core ML CPU baseline measured in the same run. It records device, OS
+build, runtime and tokenizer digests in `docs/measurements/`.
+
+| Row | Measured | Fails when |
+|---|---|---|
+| S1 Load path | Instantiation from an extension page and from a Worker on the pinned OS builds; the exact CSP string and how the `.wasm` file is served | It fails on any device or needs a CSP source other than `'self' 'wasm-unsafe-eval'`. A failure ends the spike |
+| S2 Memory | Footprint of the extension's JavaScript process after load, at peak in a batch of 8, after 5 minutes idle and after a background unload, with the handler's footprint in the same case. **[assumption]** Instruments can read that process on an attached device; if not, S2 is blocked and the spike cannot pass | Any termination; the process footprint is above the cap proposed by the spike and confirmed by the owner; the sum of both processes is above the native baseline by more than `max_regression_pct` |
+| S3 Latency | p50 and p95 for batch 1 and 8 at 128 tokens, tokenizer included, warm; and end to end from the background to the presentation command, including the observation message to the handler | Above the device's latency budget in `perf/budgets.yaml`, or above the baseline by more than `max_regression_pct` |
+| S4 Startup | First batch after a background unload, first batch after Safari starts, and background restarts per minute in a PERF-02 scroll session | Above the baseline by more than `max_regression_pct`, or a lost batch |
+| S5 Output parity | Token IDs and category outputs against the Core ML CPU baseline on the same inputs, using the BUDGET-01 fixtures (Polish diacritics, emoji, `[URL]` placeholders, special-token strings; 20.3) and the MODEL-05 comparison | Any token ID differs, any output is not finite, or the maximum absolute difference exceeds MODEL-05's 0.01. A larger difference means a different quantization, which needs its own derivation record (8.10 rule 3), not a looser tolerance |
+| S6 Energy and responsiveness | Power Profiler A/B and frame gaps in the scroll session with each backend (29.7) | Above the baseline by more than `max_regression_pct` |
+| S7 Size | Bytes of runtime, `.wasm`, glue and ORT-format model | Over the extension script cap (PERF-04) or over the artifact cap together with the Core ML file (29.3) |
+| S8 Lifetime | Instance and model state after hidden, locked and background states; whether a Worker outlives the background page | Reported without a pass rule; it informs S4 and the hosting choice |
+
+S5 compares one set of weights across two runtimes. It is not a model
+evaluation or a comparison of models (ADR-0029), and the spike adds no quality
+benchmark.
+
+**Decision rule.** WASM is adopted for `ios-encoder` only when every row passes
+and at least one row shows WASM better than the native baseline by more than
+the run-to-run spread, and the owner names that row as the reason. The owner
+sets `max_regression_pct` and the JavaScript-process cap from the record
+(BUDGET-03 applies the same rule: no number without a record). Otherwise the
+record states the rejection, ADR-0032 becomes Rejected, and `wasm_backend.adopted`
+stays false.
+
+### 30.11.5 iOS tokenizer measurement (R1, independent of WASM)
+
+Before the iOS model ships, measure the chosen Swift tokenizer in the handler
+on the floor devices: footprint after load and at peak, load time and
+throughput on the fixture corpus. Then:
+
+1. Compare token IDs with the training framework's tokenizer on the
+   BUDGET-01 fixtures.
+2. Show with a network-observation test that the `Hub` module makes no
+   request ([section 3](03-system-context.md) acceptance, REQ-LOCAL-INFERENCE).
+3. Review the dependency tree and licenses of the candidate (swift-transformers
+   first) against the commercial-use register and the dependency rule of
+   [section 12](12-technology-decisions.md).
+4. Replace the 5 MB estimate in the ledger by the measurement (PERF-03).
+
+If the candidate fails, the fallback is a Swift Unigram tokenizer for the
+trimmed vocabulary that passes the same fixtures, after the written comparison
+that section 12 requires.
