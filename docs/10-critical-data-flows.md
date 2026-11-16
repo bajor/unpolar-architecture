@@ -60,8 +60,9 @@ degraded status, not a fabricated classification.
 1. The user marks minus or undo. The adapter snapshots bounded content, adds
    one OK sample picked at random from the items scrolled past
    ([section 6](06-plugin-architecture.md#siteplugin-contract)), and sends one
-   stable operation ID; undo removes the mark and its OK sample; the redactor removes personal data in memory before
-   the commit (section 31.2). Capture never waits for inference or model loading.
+   stable operation ID; undo removes the mark and its OK sample; the redactor
+   removes personal data in memory before the commit (section 31.2). Capture
+   never waits for inference or model loading.
 2. The persistence adapter validates then commits capture, causal event and outbox
    transactionally. Only then return saved-locally. A lost response retries the
    same ID; different bytes under an existing ID are rejected.
@@ -70,36 +71,38 @@ degraded status, not a fabricated classification.
 4. Other devices fetch and merge deterministically. Reordering/duplicates/clock
    skew cannot change the projection. Unresolved causal conflicts and undone marks
    are excluded from effective training input.
-5. With iCloud sync on, the user exports a cloud-confirmed snapshot with exact
-   membership and sync boundary. Unsynced offline devices are disclosed, and
-   unavailable iCloud keeps that export pending. With sync off (the default),
-   the export is device-local: a snapshot of the rows committed on this device
-   only. **[user requirement, 2026-11-14]** Before a device-local export the
-   app warns that sync is off and the export holds only data collected on this
-   device (accepted risk, section 18). The app never switches between the two
-   silently. **[user requirement, 2026-11-14]** An item taken as an OK sample
-   may later be marked by the user, so every export, and only the export,
-   removes such OK samples before anything else: every row is already cut to
-   the one storage window (30.10.3 item 6), so equal items have equal text;
-   the export computes SHA-256 over each row's site ID and stored text,
-   removes every OK sample whose hash equals any marked row's hash, including
-   marks synced from other devices, and keeps none of these hashes afterwards. Nothing is
-   hashed or removed at capture. Rows whose redaction differs, because they
-   were captured under another detector version, do not match
-   **[assumption: rare]**. A pair that loses its OK sample this way is not
-   used for training (8.8). The export preview shows
-   exactly the rows and fields that will be sent; the user can remove rows, and
-   only the confirmed preview's snapshot is exported (section 31.7).
+5. The user exports a snapshot:
+   - **Which rows.** With iCloud sync on, the snapshot is cloud-confirmed,
+     with exact membership and sync boundary. Unsynced offline devices are
+     disclosed, and unavailable iCloud keeps that export pending. With sync
+     off (the default), the export is device-local: a snapshot of the rows
+     committed on this device only. **[user requirement, 2026-11-14]** Before
+     a device-local export the app warns that sync is off and the export
+     holds only data collected on this device (accepted risk, section 18).
+     The app never switches between the two silently.
+   - **OK-sample check [user requirement, 2026-11-14].** An item taken as an
+     OK sample may later be marked by the user, so every export, and only the
+     export, removes such OK samples before anything else. Every row is
+     already cut to the one storage window (30.10.3 item 6), so equal items
+     have equal text. The export computes SHA-256 over each row's site ID and
+     stored text, removes every OK sample whose hash equals any marked row's
+     hash, including marks synced from other devices, and keeps none of these
+     hashes afterwards. Nothing is hashed or removed at capture. Rows whose
+     redaction differs, because they were captured under another detector
+     version, do not match **[assumption: rare]**. A pair that loses its OK
+     sample this way is not used for training (8.8).
+   - **Preview.** The export preview shows exactly the rows and fields that
+     will be sent; the user can remove rows, and only the confirmed preview's
+     snapshot is exported (section 31.7).
 6. Before file/user-endpoint delivery, recheck consent, destination and generation.
    At-least-once transfer deduplicates event IDs and validates compressed and
    decompressed limits. A receipt means durable ingest, not completed training.
    [Section 32](32-secure-training-model-delivery.md) defines the encrypted
    provider protocol, signed release format and recoverable device installation.
 
-Manual export is the V1 baseline. The earlier proposal's automatic endpoint
-queue is deferred unless independently approved; its useful durability,
-cloud-confirmation and idempotency requirements remain. Nothing guarantees
-immediate delivery while every Apple process is suspended.
+Manual export is the V1 baseline; an automatic endpoint queue is not part of
+V1. Nothing guarantees immediate delivery while every Apple process is
+suspended.
 
 **Acceptance:** crash after acknowledgement loses no committed mark; overlapping
 two-device exports do not duplicate supervision; withdrawing consent stops unsent
@@ -145,19 +148,14 @@ forces local activation.
 2. Undo changes preference projection. Erasure separately removes captured payloads
    and propagates tombstones through known stores/receipts. Report uncontrolled
    exported-copy and trained-model limitations from section 9.
-3. A new site adds its plugin directory, fixtures and journeys inside
-   content-filtering and a `sites` registry entry, a protected field. The
-   generated site catalog and manifest update in the same PR. The new site
-   starts off for every user. No runtime plugin download or new repository is
-   necessary ([section 6](06-plugin-architecture.md#site-plugins)).
-4. Turning a site off, or all filtering off, commits a new preferences revision.
-   The background tells that site's open tabs; each plugin reveals what it
-   dimmed and stops, and older results are stale. A switch made in the app
-   reaches open pages when they become visible again: the plugin sends its
-   revision, the background checks it against the native store and answers
-   `SiteStateChanged` if it differs ([section 6](06-plugin-architecture.md#activation-on-a-page)).
-   Turning a site on starts a new page session; no earlier result is applied
-   again.
+3. A new site is one PR inside content-filtering and starts off for every
+   user. No runtime plugin download or new repository is necessary
+   ([section 6](06-plugin-architecture.md#site-plugins)).
+4. Turning a site off, or all filtering off, commits a new preferences
+   revision; each plugin reveals what it dimmed and stops, and older results
+   are stale. Turning a site on starts a new page session; no earlier result
+   is applied again. How the switch reaches open pages, from the popup and
+   from the app: [section 6](06-plugin-architecture.md#activation-on-a-page).
 
 Premium does not participate in these V1 flows. Its future consent, retention and
 provider contracts must pass the same external-transfer and artifact gates.

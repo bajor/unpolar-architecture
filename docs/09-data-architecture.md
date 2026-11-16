@@ -24,37 +24,41 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 
 ## Capture and synchronization
 
-1. The site plugin snapshots only the marked item's bounded body text before DOM
-   reuse, and the redactor removes personal data in memory before anything is
-   written (section 31.2). It reuses the event ID on bridge retry.
-2. The capture adapter atomically commits content, event and outbox. A saved receipt
-   means durable local persistence. Inference is optional independent enrichment.
-   Missing text creates an explicit metadata-only mark, never invented labels.
-3. Sync is partitioned by the user's account. An event and its content must be
-   cloud-confirmed before inclusion in a cross-device export. With sync off,
-   export is device-local and holds only this device's committed rows
-   ([section 10](10-critical-data-flows.md#capture-synchronize-and-export)).
-4. Merge event IDs idempotently. Reject ID reuse with a different digest. Causal
-   supersession represents undo; wall clocks never choose a winner. Concurrent
-   contradictory heads remain unresolved and excluded until an explicit resolution.
-5. Export exactly the recorded snapshot. Offline devices may still hold unsynced
-   marks; the UI cannot call the snapshot complete for those devices. iCloud
-   unavailable means local pending, with an explicit status and foreground retry.
+The sequence of steps is in
+[section 10](10-critical-data-flows.md#capture-synchronize-and-export). The
+data rules it relies on:
 
-A Swift package is source code, not a continuously running process. Shared App
-Group storage requires transaction and crash-recovery evidence from the app and
-native extension. Background scheduling is a platform opportunity, not a deadline
-guarantee. This preserves the useful collection proposal without a sixth repo.
+1. **Durable receipt.** The capture adapter commits content, event and outbox
+   in one transaction, and a saved receipt means durable local persistence.
+   Inference is optional independent enrichment. Missing text creates an
+   explicit metadata-only mark, never invented labels.
+2. **Merge.** Event IDs merge idempotently, and reuse of an ID with a
+   different digest is rejected. Causal supersession represents undo; wall
+   clocks never choose a winner. Concurrent contradictory heads remain
+   unresolved and excluded until an explicit resolution.
+3. **Sync boundary.** Sync is partitioned by the user's account. An event and
+   its content must be cloud-confirmed before inclusion in a cross-device
+   export. With sync off, export is device-local and holds only this device's
+   committed rows.
+4. **Snapshot.** Export exactly the recorded snapshot. Offline devices may
+   still hold unsynced marks; the UI cannot call the snapshot complete for
+   those devices. iCloud unavailable means local pending, with an explicit
+   status and foreground retry.
+
+Shared App Group storage requires transaction and crash-recovery evidence from
+the app and the native extension. Background scheduling is a platform
+opportunity, not a deadline guarantee.
 
 ## Cache identity and lifetime
 
 Training dedup identity is distinct from inference-cache identity. The latter
-includes exact bounded input/context, normalization, tokenizer, wrapper, category head, post and request token limits,
-base/adapter/category-list/runtime/quantization revisions. Policy
-instructions additionally bind policy/reveal/page generations and are not reused
-as model results. Changing a model, rollback or context cannot reuse
-obsolete classifications. Cache is memory-only, bounded by an approved profile,
-and cleared when its ownership scope ends. No cache dump of raw text enters CI.
+includes exact bounded input/context, normalization, tokenizer, wrapper,
+category head, post and request token limits, and
+base/adapter/category-list/runtime/quantization revisions. Policy instructions
+additionally bind policy/reveal/page generations and are not reused as model
+results. Changing a model, rollback or context cannot reuse obsolete
+classifications. Cache is memory-only, bounded by an approved profile, and
+cleared when its ownership scope ends. No cache dump of raw text enters CI.
 
 ## Persistence and egress policy
 
@@ -85,8 +89,9 @@ the [secure delivery protocol](32-secure-training-model-delivery.md#322-consent-
 
 Undo changes the effective preference; it is not erasure. Removing a row on the
 Collected data screen ([section 31.7](31-privacy-consent-and-legal-notices.md#317-collected-data-see-remove-and-count))
-erases that row; removing everything erases every row the same way. Store sensitive captured
-text separately from the append-only metadata log so an authorized erasure can
+erases that row; removing everything erases every row the same way. Store
+sensitive captured text separately from the append-only metadata log so an
+authorized erasure can
 remove the payload and retain a minimal non-content tombstone. Propagate deletion
 through device/iCloud and known endpoint receipts, purge local caches/snapshots,
 and prevent stale replicas restoring erased content. Account and erasure epochs
