@@ -6,7 +6,8 @@ status: Proposed
 
 **[design choice]** Entire records intent, checkpoints, Trails and review. It is
 provenance, not proof of software correctness. Only executed Buildkite checks
-and recorded observations satisfy verification requirements.
+and recorded observations satisfy verification requirements. An Entire
+checkpoint ID or transcript contains development history, not a test pass.
 
 ## Settings to preserve
 
@@ -36,38 +37,49 @@ Every feature change links its REQ IDs, the Buildkite build for its head
 commit, perf or debugging artifacts where applicable, review findings and the
 human merge decision. CI uses synthetic fixtures only, so artifacts hold no
 user content.
-An Entire checkpoint ID or transcript contains development history, not a test pass.
 
-## Operational workflow
+## Working rules
 
-1. Inspect git status/remotes, `entire agent-help` and `entire status --json`.
-   Read installed help before unfamiliar operations; do not change setup/auth.
-2. Retrieve relevant recorded intent with scoped search and Graph. Cloud search
-   may lack private/unuploaded history; report missing coverage explicitly.
-3. Reuse the current project Trail for this architecture intent. Cross-repository
-   work uses separate branch changes; hosted GitHub infrastructure keeps GitHub
-   PRs and may be linked by provenance without changing its canonical origin.
-4. After verified local edits, present the actual diff and obtain required commit
-   confirmation. Commits capture the session automatically; no manual checkpoint
-   creation or automatic transcript push is authorized.
-5. Publish confirmed commits using the host's workflow, update the Trail description
-   without losing product requirements, and provide the full change/PR URLs.
-6. Review the exact published revision independently. Post machine feedback as
-   findings, not comments. Resolve only after a verified fix is pushed; do not
-   close an iOS feasibility finding merely by writing a future experiment.
-7. Inspect current host gates and exact candidate evidence. No merges are performed
-   in this task. Future authorized merges must use supported host operations,
-   required gates and the repository's no-merge-commit/no-squash policy.
+The step-by-step workflow for agents is in each repository's `AGENTS.md`
+([this repository](../AGENTS.md), [product template](../agents/unpolar/AGENTS.md)).
+The rules below are the ones that concern Entire:
+
+1. **Read before acting.** Inspect `entire agent-help` and
+   `entire status --json`, and read the installed help before an unfamiliar
+   operation.
+2. **Recorded intent.** Retrieve it with scoped search and Graph. Cloud search
+   may lack private or unuploaded history; report missing coverage explicitly.
+3. **Trails.** Reuse the trail that already holds an intent. Cross-repository
+   work uses separate branch changes. Infrastructure hosted on GitHub keeps its
+   GitHub PRs and may be linked by provenance without changing its canonical
+   origin.
+4. **Checkpoints.** Commits capture the session automatically. No manual
+   checkpoint creation or automatic transcript push is authorized.
+5. **Publication.** Publish commits with the host's workflow, update the trail
+   description without losing product requirements, and give the full change
+   or PR URLs.
+6. **Review.** Review the exact published revision independently. Post machine
+   feedback as findings, not comments. Resolve a finding only after a verified
+   fix is pushed; an iOS feasibility finding is not closed by writing a future
+   experiment.
+7. **Merge.** Inspect the current host gates and the exact candidate's
+   evidence. An authorized merge uses supported host operations, the required
+   gates and the repository's policy of no merge commits and no squash merges.
 
 ## Supplementary evaluations
 
-Architecture/contract/test-quality/security reviewers inspect concrete changed
-source and evidence. Suggested questions: Can an alias evade ownership? Can a
-changed map redefine expected behavior? Were tests/proof bounds weakened? Does a
-model/runtime change invalidate cached classifications? Can a green pipeline omit a required
-job or replay stale results? Evaluations return file/line, violated rule, concrete
-failure and fix/evidence request. They are advisory supplements to deterministic
-mandatory gates, not a replacement for them.
+Architecture, contract, test-quality and security reviewers inspect concrete
+changed source and evidence. Suggested questions:
+
+- Can an alias evade ownership?
+- Can a changed map redefine expected behavior?
+- Were tests or proof bounds weakened?
+- Does a model or runtime change invalidate cached classifications?
+- Can a green pipeline omit a required job or replay stale results?
+
+An evaluation returns file and line, the violated rule, the concrete failure
+and a fix or evidence request. Evaluations are advisory supplements to the
+deterministic mandatory gates, not a replacement for them.
 
 Buildkite integration and its preview limits are in
 [section 24.7](24-buildkite-automation.md#247-entire-integration).
