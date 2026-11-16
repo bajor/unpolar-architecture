@@ -170,7 +170,7 @@ Legend: --> allowed import; anything not drawn is forbidden.
 - A feature never imports another feature's `Application`, `Adapters`, `UI`
   or `Composition`. It imports another feature's `Domain` only when
   `depends_on` names it, and only types and pure functions, so PURE-01 still
-  holds ([section 4](04-component-architecture.md#dependency-direction)).
+  holds.
 - A feature defines the ports it needs. The provider that satisfies a port from
   another feature is wired in `platform/*` through the providing feature's
   `Composition`.

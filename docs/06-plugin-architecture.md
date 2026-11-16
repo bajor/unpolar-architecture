@@ -141,16 +141,16 @@ Legend: --> checked next, only when the previous condition holds
 2. The background answers from the site states it reads from the native
    extension when it starts and after every change, so an unloaded background
    loses nothing.
-3. Turning a site off or filtering off in the popup makes the background send `SiteStateChanged` to every open tab of the affected
-   sites. The plugin reveals everything it dimmed, stops observing and drops
-   pending requests; the new preferences revision makes every older
-   presentation command stale (REQ-REVEAL-PRECEDENCE). Turning a site on
-   starts a new page session.
-4. **Switches and withdrawal made in the app.** The extension cannot be told that the app
-   wrote the store: the containing iOS app is not an RPC server and the
-   background is nonpersistent (see the platform constraints above). The user
-   leaves Safari to reach the app, so every open page becomes hidden and then
-   visible again. When a page becomes visible, its plugin sends the
+3. Turning a site off or filtering off in the popup makes the background send
+   `SiteStateChanged` to every open tab of the affected sites. The plugin
+   reveals everything it dimmed, stops observing and drops pending requests;
+   the new preferences revision makes every older presentation command stale
+   (REQ-REVEAL-PRECEDENCE). Turning a site on starts a new page session.
+4. **Switches and withdrawal made in the app.** The extension cannot be told
+   that the app wrote the store: the containing iOS app is not an RPC server
+   and the background is nonpersistent (see the platform constraints above).
+   The user leaves Safari to reach the app, so every open page becomes hidden
+   and then visible again. When a page becomes visible, its plugin sends the
    background the preferences revision and consent record version it holds
    (withdrawing the agreement is also done in the app). The background asks
    the native extension for the current pair, one small message, and answers
@@ -190,13 +190,13 @@ merges ([section 25.2](25-roadmap.md#252-prs)):
 
 The owning contract package exposes capability/version, page matching, bounded
 text-source extraction, identity/revision, lifecycle events, presentation, and
-minus/undo capture requests, each minus with one OK sample. A request names page session, content revision,
-request ID, deadline, preferences revision and inference/policy generations. No
-method exposes arbitrary native invocation, storage access or a model loader to
-page code.
+minus/undo capture requests, each minus with one OK sample. A request names
+page session, content revision, request ID, deadline, preferences revision and
+inference/policy generations. No method exposes arbitrary native invocation,
+storage access or a model loader to page code.
 
 - Send visible items to native code in bounded batches, one message per batch,
-  never one message per item ([section 30.3](30-inference-placement.md#302-shared-design)).
+  never one message per item ([section 30.2](30-inference-placement.md#302-shared-design)).
 - Snapshot marked content before a virtualized element can be reused.
 - **OK sample [user requirement, 2026-11-14].** An item is scrolled past when
   it entered the viewport and left it without a mark. The plugin keeps a
@@ -217,9 +217,11 @@ page code.
   access. Assert behavior rather than a particular color or DOM structure.
 - Missing/ambiguous text yields an explicit unsupported representation. A video's
   available captions/title are text evidence, not audiovisual classification.
-- Bound extraction to the item text byte cap ([section 30.10.3](30-inference-placement.md#30103-the-request-the-cut-and-the-stored-text)) before constructing a large page string. Apply cross-language
-  Unicode and UTF-8 fixtures and the complete formatted request against the model's request
-  token limit separately (BUDGET-01).
+- Bound extraction to the item text byte cap
+  ([section 30.10.3](30-inference-placement.md#30103-the-request-the-cut-and-the-stored-text))
+  before constructing a large page string. Apply cross-language Unicode and
+  UTF-8 fixtures and the complete formatted request against the model's
+  request token limit separately (BUDGET-01).
 - A broken site plugin reports degraded extraction and dims nothing. Other site
   plugins continue. Do not infer that an empty extraction means the page is safe.
 

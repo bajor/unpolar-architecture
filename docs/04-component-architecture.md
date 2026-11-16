@@ -4,12 +4,12 @@ status: Proposed
 ---
 # 4. Feature ownership and component architecture
 
-All feature-specific implementation lives under exactly one
-`features/<id>/`. Technical layers exist within that feature. Repository layout,
-the `modules.yaml` registry and impact analysis are in [section 5](05-monorepo.md).
-Pure domain functions receive immutable values and return immutable results.
-[Functional-core rules](27-functional-core-verification.md) apply to all
-first-party product languages.
+**[design choice]** All feature-specific implementation lives under exactly
+one `features/<id>/`, with the technical layers inside that feature. This
+section owns which feature is responsible for what. Repository layout, the
+`modules.yaml` registry and allowed imports are in
+[section 5](05-monorepo.md); purity rules for the domain are in
+[section 27](27-functional-core-verification.md).
 
 ## Ownership and volatility
 
@@ -36,32 +36,18 @@ an agent wants to place feature logic outside its root.
 
 ## Dependency direction
 
-```text
-Legend: --> dependency; [ ] compiler-enforced module
+Dependencies point inward: platform composition to a feature's `Composition`,
+adapters and UI to application orchestration, application to pure domain
+transitions, and the domain to immutable shared primitives. The allowed
+imports, their diagram and the one cross-feature exception (the `Domain` of a
+feature named in `depends_on`) are defined once in
+[section 5.6](05-monorepo.md#56-allowed-dependencies).
 
-[platform composition] --> [feature public construction/contracts]
-                                 |
-[feature adapters/UI] --> [application orchestration]
-                                 |
-                                 v
-                         [pure domain transitions]
-                                 |
-                                 v
-                      [immutable shared primitives]
-
-No feature --> another feature implementation
-No domain --> storage/network/UI/clock/RNG/runtime loader
-```
-
-The one exception to "no feature imports another feature" is the `Domain` types
-and pure functions of a feature named in `depends_on`
-([section 5.6](05-monorepo.md#56-allowed-dependencies)). Everything else
-crosses through `Composition`.
-
-A consuming feature defines the port it needs. Composition supplies a conforming
-provider. Message schemas used by more than one language live in
-`shared/contracts` with golden fixtures that every consumer must round-trip (CON-01). A public barrel that re-exports
-private implementation is not a contract boundary.
+A consuming feature defines the port it needs, and composition supplies a
+conforming provider. Message schemas used by more than one language live in
+`shared/contracts` with golden fixtures that every consumer must round-trip
+(CON-01). A public barrel that re-exports private implementation is not a
+contract boundary.
 
 ## Mechanical colocation enforcement
 
