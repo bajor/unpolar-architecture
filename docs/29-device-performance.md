@@ -85,14 +85,12 @@ every gate reads it ([example](specs/budgets.example.yaml)).
 **[computed]** Both peak caps use one rule: 70% of the per-process limit the
 kernel reports, rounded down to 10 MB.
 
-- iOS: 0.70 × 188.74 = 132.1, so 130 MB (value unchanged; the basis is now a
-  measured limit instead of an observed ramp). The 30% margin stays because
+- iOS: 0.70 × 188.74 = 132.1, so 130 MB. The 30% margin is needed because
   sampled peaks missed up to about 30 MB of transient growth, the first
   Neural Engine load peaked at 101.6 MB, and the admitted devices below the
   floor are not measured (29.5).
-- macOS: 0.70 × 1,048.58 = 734.0, so 730 MB. The previous 1,200 MB cap was
-  above the limit the kernel reports, so it is lowered. **[assumption]** macOS
-  may enforce that limit under memory pressure; the 2 GiB ramp ran without
+- macOS: 0.70 × 1,048.58 = 734.0, so 730 MB. **[assumption]** macOS may
+  enforce that limit under memory pressure; the 2 GiB ramp ran without
   pressure. The measured pico peak with 8 sequences (413.8 MB) plus the
   encoder screen fits with about 300 MB to spare. Those peaks come from the
   short synthetic prompts of M-2026-11-11; the peak at a model's request token
@@ -108,9 +106,6 @@ ships together, so batch 1 and batch 8 must share weights in one artifact
 (29.5 + 30.2 MB as two files would fail). **[design choice; size unmeasured]**
 Use one Core ML model with both shapes sharing weights (enumerated shapes or
 multiple functions). The macOS cap holds pico at 811.8 MB.
-
-The former "resident model bytes" cap is replaced by the weight-mapping rule
-in 29.4.
 
 Each cap is checked by: MODEL-01 (declared artifact size, pre-commit), MODEL-02
 (actual bytes in the built product, Buildkite), MODEL-03 (the app's
@@ -202,29 +197,12 @@ matches the floor devices': it was the same 180 MiB on the 8 GB iPad and the
 | Buildkite PR, `device-lab` | `if_changed` on the perf closure | PERF-01 engine benchmark with kernel peak footprint, on the floor iPhone and floor Mac | About 15 minutes |
 | Nightly and release | Full matrix | PERF-01, PERF-02 scroll session, MODEL-05 on device, energy and sustained runs | Hours |
 
-- **PERF-04:** content and background script bundles have byte caps; each
-  site plugin's content script has its own cap, because it is injected into
-  every page of its site, including while the site is off
-  ([section 6](06-plugin-architecture.md#activation-on-a-page)).
-- **PERF-05:** lint rules reject `sendNativeMessage` outside the batching
-  module, `scroll` event listeners where `IntersectionObserver` applies,
-  synchronous model or file reads in the handler (`Data(contentsOf:)` on model
-  paths), unbounded collections named as caches, and `Timer` use in the
-  extension.
-- **PERF-06:** with a fake native bridge and a synthetic 200-item feed, assert
-  maximum native messages, items classified before scrolling (visible plus
-  prefetch window), zero re-classification of unchanged items after DOM
-  mutations, 100% cache hits on revisit, and tokens per item at most the cap.
-- **PERF-07:** XCTest `measure` on the Buildkite Mac for tokenizer and model
-  forward pass on the host, compared with the latest `main` baseline on the
-  same host.
-- **PERF-08:** the runtime envelope in `perf/budgets.yaml` lists the settings
-  that were measured to work (section 30.3 and 30.4); typed settings and unit
-  tests reject anything outside it.
-- Every Buildkite perf step posts a table of candidate against baseline with
-  `buildkite-agent annotate`, so the reviewer sees the numbers.
-- Pipelines that run these layers: [section 24.1](24-buildkite-automation.md#241-pipelines).
-  Skills that agents follow: `perf-check` before finishing a change,
+What each gate checks is defined once in the
+[gate catalog](20-enforcement.md#203-gate-catalog). Related homes:
+
+- Pipelines that run these layers, and the candidate-against-baseline table
+  each perf step posts: [section 24](24-buildkite-automation.md#241-pipelines).
+- Skills that agents follow: `perf-check` before finishing a change,
   `model-artifact-check` for models, `device-perf` and `handler-limit-probe` on
   the device lab ([section 21.5](21-skills.md#215-application-specific-skills-monorepo-only)).
 
