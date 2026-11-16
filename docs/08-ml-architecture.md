@@ -7,10 +7,9 @@ status: Proposed
 **[user requirement, 2026-11-14]** No model is evaluated for quality or
 compared with another model, and nobody labels data
 ([ADR-0029](adr/0029-llm-named-clusters-no-evaluation.md)). A model is
-accepted when it passes the device checks (8.5). Its answers are predictions,
-not objective annotations or factual verdicts. The user judges a model by
-using it and can reveal any covered item, switch models or roll back
-(section 2.0).
+accepted when it passes the device checks (8.5), and the user judges it by
+using it (8.2). Its answers are predictions, not objective annotations or
+factual verdicts.
 
 ## 8.1 Models and evidence limits
 
@@ -426,9 +425,7 @@ Rules:
    `package` refuses a model without a passing check report. Premium uses the
    same commands and limits.
 3. **Release contents** follow 8.10 rules 5 and 6: a release holds the models
-   that pass `check`, the Mac model, the iPhone and iPad model or both, with
-   their categories, and an iPhone and iPad model need not be a student of the
-   Mac model.
+   that pass `check`.
 4. **The user's data stays with the user.** The framework runs on hardware the
    user controls and sends nothing anywhere; the naming LLM runs on the same
    machine. An Apple silicon Mac runs every command. A Linux machine with a

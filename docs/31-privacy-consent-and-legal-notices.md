@@ -135,11 +135,11 @@ page --> [site plugin] --> {item text} --> [classifier] --> dim or show
 3. **Budget.** Redaction runs only when the user taps minus, on the marked
    item and its OK sample, never on the other items scrolled past, so it is
    off the classify path. **[design choice]** p95 at most 1 ms per item of up
-   to 2,000 characters on the floor
-   iPhone, no model load, and at most 1 MB steady in the handler (ledger entry
-   `redactor`). **[estimate]** The detector scans a string of that size well
-   under 1 ms on an A19-class CPU; PERF-07 and the device engine cases measure
-   it. A 20 ms timeout stores the mark without text (step 4).
+   to 2,000 characters on the floor iPhone, no model load, and at most 1 MB
+   steady in the handler (ledger entry `redactor`). **[estimate]** The
+   detector scans a string of that size well under 1 ms on an A19-class CPU;
+   PERF-07 and the device engine cases measure it. A 20 ms timeout stores the
+   mark without text (step 4).
 4. **Fail closed.** The detector scans the result again. A remaining match, a
    detector error or a timeout stores the mark without text, the
    metadata-only mark section 9 already allows.
@@ -328,28 +328,13 @@ ships with export in R2
 
 ## 31.8 Acceptance
 
-- PRIV-01 fixtures for Polish and English: links, e-mail addresses, phone
-  numbers and postal addresses are removed as far as the detector finds them,
-  with the recall per class reported; redaction is idempotent and leaves no
-  detector match.
-- Every file holding collected data has protection `complete` and is excluded
-  from backups; an export or upload without a per-transfer confirmation is
-  impossible (PRIV-03).
-- Redaction meets its budget: p95 at most 1 ms per 2,000-character item on
-  the floor iPhone, no model load, at most 1 MB in the handler.
-- A smoke journey marks fixture items that contain links, e-mail addresses
-  and phone numbers and then finds none of them in the App Group store, the
-  iCloud payload or an export.
-- No code path stores, syncs, exports or logs a raw extracted text value; the
-  types make it uncompilable.
-- The Collected data screen lists every stored row with its redacted text;
-  removing a row or everything erases the text from the App Group store and
-  the iCloud payload, no later export contains it, and nothing removes a row
-  without the user's command. An export sends exactly the rows of
-  the confirmed preview. Statistics equal the counts recomputed from a fixture
-  event log, and computing them sends nothing (VIEW-01, SEC-01).
-- On a fresh install the app shows exactly one agreement, and the app and
-  extension do nothing until it is accepted; a changed document shows it again;
-  exports and uploads ask for confirmation each time (LEGAL-01).
-- Every document and store declaration in 31.6 is in the release archive or
-  App Store Connect and matches the system (LEGAL-01).
+The rules of this section are accepted when their gates pass as defined in
+the [gate catalog](20-enforcement.md#203-gate-catalog):
+
+| Gate | Covers |
+|---|---|
+| PRIV-01 | Redaction fixtures and recall per class, idempotence, the redaction budget (31.2 step 3), the smoke journey that finds no fixture link, e-mail address or phone number in any store, and types that make storing raw text uncompilable |
+| PRIV-03 | Protection `complete`, exclusion from backups, and no export or upload without a per-transfer confirmation |
+| VIEW-01 | The Collected data screen, removal, statistics and the export preview (31.7) |
+| LEGAL-01 | One agreement before first use, shown again when a document changes, and every document and store declaration of 31.6 |
+| SEC-01 | No egress: computing statistics and every other local action sends nothing |
