@@ -8,7 +8,9 @@ status: Proposed
 [ADR-0029](0029-llm-named-clusters-no-evaluation.md):** the derivation
 pipeline and lineage below stand, but every evaluation, agreement gate,
 human holdout and calibration step mentioned here was removed. A derived
-model passes only the device checks.
+model passes only the device checks. The derivation cost and the Mac-only
+consequence below were updated on 2026-11-16 to match
+[ADR-0031](0031-baked-classifier-no-prompt.md) and section 8.10.
 
 ## Context
 
@@ -43,12 +45,13 @@ and device checks in section 8.10; they are not separate label-training paths.
 - One training pipeline, one label set and one calibration source. The derived
   model is evaluated on the same human holdout as the primary and must also
   agree with it.
-- Derivation costs primary inference over the corpus: about 25 to 46 hours for
-  100,000 items on a MacBook Air M4, from measured prefill throughput and
-  estimated prompt lengths **[estimate]**. The project runs full derivations;
-  self-hosted users run head-only derivations of about 1.5 hours.
-- A criterion whose derived head fails its agreement gate is Mac-only, and iOS
-  says so.
+- Derivation costs primary inference over the corpus. Since ADR-0031 scoring
+  reads only the cut post: about 4.2 hours for 100,000 items of 128 tokens on
+  a MacBook Air M4, and about 51 minutes for a head-only derivation over
+  20,000 items **[computed, section 8.10 rule 7]**. The project runs full
+  derivations; self-hosted users run head-only derivations.
+- A category whose derived head fails the device checks is Mac-only, and iOS
+  says so (section 30.5).
 - One training is the rule for the project's own pipeline. Users choose the
   Mac model and the iPhone and iPad model independently and may import models
   that are not derived from each other, if they pass the same checks; the Mac
