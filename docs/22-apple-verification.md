@@ -1,29 +1,25 @@
 ---
 type: Architecture View
-title: Apple tooling and reproducible native verification
-status: proposed
-timestamp: 2026-11-09
+status: Proposed
 ---
-
 # 22. Apple tooling and reproducible native verification
 
 **[design choice]** Every iOS, iPadOS, macOS or Safari-native target uses Apple's
-official tooling wherever it supplies the required capability. These are workflow
-specifications; none has been executed yet.
-Shared-skill selection, licenses and distribution belong in
-[section 21](21-skills.md); the gate catalog
-is in [section 20](20-enforcement.md); performance budgets, caps and device coverage
-are in [section 29](29-device-performance.md). The
-[functional-core specification](27-functional-core-verification.md) owns purity,
-explicit effect/state ownership, property testing and mutation-testing rules.
+official tooling wherever it supplies the required capability. These are
+workflow specifications; none has been executed yet. Related homes: skill
+selection and distribution in [section 21](21-skills.md), the gate catalog in
+[section 20](20-enforcement.md), budgets, caps and device coverage in
+[section 29](29-device-performance.md), and purity, property testing and
+mutation testing in [section 27](27-functional-core-verification.md).
 
 ## 22.1 Official interactive integration and deterministic CI
 
 **[verified]** Apple documents `xcrun mcpbridge` for external agents, Xcode access
 permission in Intelligence settings, and opening the project before prompting.
 Its [external-agent documentation](https://developer.apple.com/documentation/xcode/giving-external-agents-access-to-xcode)
-provides these Claude/Codex examples. Pi and OpenCode document analogous stdio
-MCP configuration; that establishes syntax, not a working connection. See [Pi's pinned MCP documentation](https://github.com/badlogic/pi-mono/blob/c9dd2c530160a2c698959771955a682b2b0c5161/packages/coding-agent/docs/mcp.md)
+provides the Claude and Codex examples below. Pi and OpenCode document analogous
+stdio MCP configuration; that establishes syntax, not a working connection. See
+[Pi's pinned MCP documentation](https://github.com/badlogic/pi-mono/blob/c9dd2c530160a2c698959771955a682b2b0c5161/packages/coding-agent/docs/mcp.md)
 and [OpenCode MCP documentation](https://opencode.ai/docs/mcp-servers/).
 
 ```sh
@@ -33,13 +29,16 @@ pi mcp add --local xcode -- xcrun mcpbridge
 opencode mcp add xcode -- xcrun mcpbridge
 ```
 
-**[design choice]** Bootstrap selects the approved harness version/configuration
-schema, preserving other MCP settings. These setup examples do not authorize
-personal setting changes. Record the effective server executable, Xcode build,
-project/destination and negotiated MCP `tools/list` schemas before an interactive
-workflow. Validate actions against those schemas; never translate third-party
-tool names into invented Apple tool calls. A configured server is not evidence
-of a successful connection. Detect same-name server/skill or Pi-extension overrides.
+**[design choice]** Bootstrap selects the approved harness version and
+configuration schema, preserving other MCP settings. These setup examples do
+not authorize personal setting changes. Before an interactive workflow:
+
+1. Record the effective server executable, Xcode build, project and
+   destination, and the negotiated MCP `tools/list` schemas.
+2. Validate actions against those schemas; never translate third-party tool
+   names into invented Apple tool calls.
+3. Detect same-name server, skill or Pi-extension overrides. A configured
+   server is not evidence of a successful connection.
 
 **[verified]** [Xcode 27 release notes](https://developer.apple.com/documentation/xcode-release-notes/xcode-27-release-notes)
 describe simulator launch/install, touch synthesis, screenshots and new MCP
@@ -48,11 +47,12 @@ release-level statements do not establish every external client's exact tools
 or parameters. A pinned Mac capability canary must demonstrate what is available.
 
 **[design choice]** Prefer supported official MCP capabilities for interactive
-work. Buildkite invokes native CLI commands without an interactive MCP/IDE
-dependency. Do not enable the preview unattended MCP service or unsafe permission
-mode as a substitute. No redundant Xcode server/general CLI wrapper is introduced.
-If official tooling lacks an actual required action, record the gap and require
-a narrow capability/risk decision before selecting a third-party alternative.
+work. Buildkite invokes native CLI commands without an interactive MCP or IDE
+dependency. Do not enable the preview unattended MCP service or unsafe
+permission mode as a substitute. No redundant Xcode server or general CLI
+wrapper is introduced. If official tooling lacks a required action, record the
+gap and require a narrow capability and risk decision before selecting a
+third-party alternative.
 
 ```text
 Legend: --> invokes or produces; each run records its source identity.
@@ -70,12 +70,13 @@ documents `xcodebuild`, `simctl`, `devicectl`, `xcresulttool`, `xctrace` and
 [Apple testing documentation](https://developer.apple.com/documentation/xcode/testing)
 distinguishes Swift Testing, XCTest and UI testing.
 
-**[design choice]** `apple-build-verify` records source/dirty status, approved
-worker image and `DEVELOPER_DIR`, `xcode-select --print-path`,
-`xcodebuild -version`, `xcodebuild -showsdks`, simulator/runtime inventory and
-`xcrun --find` results for required tools. Inspect installed native help before
-version-dependent commands; tool presence alone does not establish functionality.
-Missing SDKs, destinations or incompatible pins block the applicable gate.
+**[design choice]** `apple-build-verify` records source and dirty status, the
+approved worker image and `DEVELOPER_DIR`, `xcode-select --print-path`,
+`xcodebuild -version`, `xcodebuild -showsdks`, the simulator and runtime
+inventory and `xcrun --find` results for required tools. Inspect installed
+native help before version-dependent commands; tool presence alone does not
+establish functionality. Missing SDKs, destinations or incompatible pins block
+the applicable gate.
 
 The following are command recipes requiring Mac qualification. Variables come
 from reviewed target/scenario metadata; paths are unique to the run. Build and
@@ -110,14 +111,19 @@ xcrun simctl launch "$APPLE_UDID" "$APPLE_BUNDLE_ID"
 xcrun simctl io "$APPLE_UDID" screenshot "$APPLE_SCREENSHOT"
 ```
 
-After checking native help, capture scoped OSLog/process output, time-correlated
-crash reports and symbolicated stacks with matched symbols. LLDB and `xcdebug`
-require actual availability/debug permissions; inspect help before attach/run
-operations. Use Instruments for hangs/main-thread blocking and allocations;
-run applicable sanitizer checks for memory/race defects. Inspect actor isolation,
-explicit effect owners and cancellation ordering. Blanket `@MainActor`, unproven
-`@unchecked Sendable` or weakened checks are not repairs. Reproduce the fixed
-scenario and affected regressions at the candidate revision; retain both runs.
+After checking native help:
+
+- Capture scoped OSLog/process output, time-correlated crash reports and
+  symbolicated stacks with matched symbols.
+- LLDB and `xcdebug` require actual availability and debug permissions;
+  inspect help before attach/run operations.
+- Use Instruments for hangs, main-thread blocking and allocations; run the
+  applicable sanitizer checks for memory and race defects.
+- Inspect actor isolation, explicit effect owners and cancellation ordering.
+  Blanket `@MainActor`, unproven `@unchecked Sendable` or weakened checks are
+  not repairs.
+- Reproduce the fixed scenario and affected regressions at the candidate
+  revision; retain both runs.
 
 `apple-smoke-test` uses the feature map's independently specified access path,
 fixtures and expected behavior. XCUITest journeys run through `xcodebuild`; assert
@@ -126,33 +132,35 @@ cancellation and relaunch paths. Interactive exploration may use advertised
 official MCP UI actions. `simctl` is not a generic tap/accessibility-tree API.
 Screenshots and process launch are supporting artifacts, not behavioral assertions.
 
-**[verified]** [Safari native messaging](https://developer.apple.com/documentation/safariservices/messaging-between-the-app-and-javascript-in-a-safari-web-extension)
-separates browser JavaScript, native app extension and containing app into distinct
-sandboxes. Content scripts cannot send native messages directly; a background
-script/extension page mediates them. Containing-iOS-app push to JavaScript is
-unavailable. [Safari lifecycle guidance](https://developer.apple.com/documentation/safariservices/optimizing-your-web-extension-for-safari)
-requires nonpersistent iOS backgrounds or service workers.
-
-**[design choice]** Safari smoke scenarios verify enablement/host permissions,
-turning each site on and off from the popup and the app (SITE-01), message
-validation, background unload/restart, stale replies and containing app
-not running. Persist required state; do not assume a continuously running companion
-inference process. Native-extension model-load, memory and execution-lifetime
-feasibility is a Phase 0 measurement ([section 30.5](30-inference-placement.md#309-measurements-and-decisions-still-needed)),
+**[design choice]** Safari smoke scenarios follow the platform constraints in
+[section 6](06-plugin-architecture.md#official-platform-constraints): separate
+sandboxes, native messages only through the background script, no push from
+the containing iOS app, and a nonpersistent background. They verify
+enablement and host permissions, turning each site on and off from the popup
+and the app (SITE-01), message validation, background unload and restart,
+stale replies and the containing app not running. Persist required state; do
+not assume a continuously running companion inference process.
+Native-extension model-load, memory and execution-lifetime feasibility is a
+Phase 0 measurement
+([section 30.9](30-inference-placement.md#309-measurements-and-decisions-still-needed)),
 not a promise.
 
 ## 22.4 Compatibility matrix and performance decisions
 
 **[design choice]** `apple-device-matrix` compares explicit repository metadata
-with actual targets/entitlements/packages. Record simulator devices/runtimes and
-help-confirmed `devicectl` physical-device inventory. Never substitute latest OS
-or a simulator for a required physical row. PRs run approved fast simulator and
-Mac scenarios. Scheduled/release tiers cover minimum/current supported OS,
-small/large screens, relevant iPhone/iPad orientations, macOS/Safari combinations,
-accessibility/languages and required hardware. Missing required rows block that
-tier. Pairing, Developer Mode, signing and supported host/runtime combinations
-are prerequisites. macOS UI tests need an appropriate GUI session. Serialize
-exclusive devices and isolate fixtures/simulators.
+with actual targets, entitlements and packages:
+
+- Record simulator devices and runtimes and the help-confirmed `devicectl`
+  physical-device inventory. Never substitute the latest OS or a simulator for
+  a required physical row.
+- PRs run approved fast simulator and Mac scenarios. Scheduled and release
+  tiers cover minimum and current supported OS, small and large screens,
+  relevant iPhone and iPad orientations, macOS and Safari combinations,
+  accessibility, languages and required hardware. A missing required row
+  blocks that tier.
+- Pairing, Developer Mode, signing and supported host/runtime combinations are
+  prerequisites. macOS UI tests need an appropriate GUI session. Serialize
+  exclusive devices and isolate fixtures and simulators.
 
 **[design choice]** `apple-performance` is the diagnostic workflow: CPU,
 allocations, launch, hitches and main-thread blocking, model load and inference,
@@ -172,26 +180,31 @@ explains that simulator GPU behavior differs from hardware.
 
 ## 22.5 Release, evidence and acceptance
 
-**[design choice]** `apple-release-verify` checks the exact Release candidate's
-archive/export, bundle IDs, nested signatures, provisioning and entitlements
-against its approved App Store/iOS or Developer ID route. Official `codesign`,
-applicable Gatekeeper assessment and `stapler` validation follow installed help.
-A valid signature alone does not prove correct App Groups/Safari permissions.
-It also checks that the archived `Info.plist` files carry exactly the
-`UIRequiredDeviceCapabilities` keys and deployment targets in `distribution`
-and that the macOS executables are arm64-only (DEV-01, [ADR-0026](adr/0026-app-store-device-restriction.md)).
-The same step runs LEGAL-01 on the archive: current legal documents, the
-generated Acknowledgements and the privacy manifests
-([section 31.6](31-privacy-consent-and-legal-notices.md#316-documents-and-store-declarations)).
-The archive is checked rather than the source because Xcode has been
-reported to inject the key itself
-([Apple Developer Forums](https://developer.apple.com/forums/thread/773044)).
-Bundled models must pass MODEL-02. Device measurements, model checks and the
-upload all use one sealed release payload
-([section 24.1](24-buildkite-automation.md#241-pipelines)), so the evidence
-describes the binary that ships.
-Require release journeys and physical matrix/performance evidence; publishing
-or signing-configuration changes require their own authorization.
+**[design choice]** `apple-release-verify` checks the exact Release candidate:
+
+1. **Signing.** Archive and export, bundle IDs, nested signatures, provisioning
+   and entitlements against the approved App Store/iOS or Developer ID route.
+   Official `codesign`, the applicable Gatekeeper assessment and `stapler`
+   validation follow installed help. A valid signature alone does not prove
+   correct App Groups or Safari permissions.
+2. **Device restriction (DEV-01).** The archived `Info.plist` files carry
+   exactly the `UIRequiredDeviceCapabilities` keys and deployment targets in
+   `distribution`, and the macOS executables are arm64-only
+   ([ADR-0026](adr/0026-app-store-device-restriction.md)). The archive is
+   checked rather than the source because Xcode has been reported to inject
+   the key itself
+   ([Apple Developer Forums](https://developer.apple.com/forums/thread/773044)).
+3. **Legal (LEGAL-01).** The archive holds the current legal documents, the
+   generated Acknowledgements and the privacy manifests
+   ([section 31.6](31-privacy-consent-and-legal-notices.md#316-documents-and-store-declarations)).
+4. **Models.** Bundled models pass MODEL-02.
+5. **One payload.** Device measurements, model checks and the upload all use
+   one sealed release payload
+   ([section 24.1](24-buildkite-automation.md#241-pipelines)), so the evidence
+   describes the binary that ships.
+
+Release journeys and physical matrix and performance evidence are required;
+publishing or signing-configuration changes require their own authorization.
 
 Every run records source/build/policy/skill/scenario identities, device/OS/Xcode,
 model/fixture digests, command arguments, test assertions/results, CI run ID and
@@ -202,9 +215,9 @@ Clean only run-owned resources after collection; quarantine failed cleanup.
 exact commit. Transcripts and configuration cannot prove tool usage or
 correctness; native CI remains required.
 
-Acceptance requires Mac capability canaries, successful expected native tests,
-observable smoke journeys, applicable physical measurements and deliberate-failure
-demonstrations: wrong destination, empty tests, crash, stale screenshot, empty
-trace export and a seeded performance defect must produce nonpassing results.
-None of these has run yet; they are acceptance work for PRs [3/8] and [4/8] in
-[section 25](25-roadmap.md).
+**Acceptance:** Mac capability canaries, successful expected native tests,
+observable smoke journeys, applicable physical measurements and
+deliberate-failure demonstrations: wrong destination, empty tests, crash,
+stale screenshot, empty trace export and a seeded performance defect must
+produce nonpassing results. None of these has run yet; they are acceptance
+work for PRs [3/8] and [4/8] in [section 25](25-roadmap.md).
