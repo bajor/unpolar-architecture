@@ -96,4 +96,4 @@ the old skills home. Recommendation: move the four generic Apple skills to
 `bajor/skills` as new PRs, then close the `tools-configs` drafts. The
 `bajor/buildkite-pipelines` draft PR #15 (request-and-wait verification adapter)
 belongs to the replaced trusted-collector design; close it unless a second use
-appears. None of these were changed by this review.
+appears.
