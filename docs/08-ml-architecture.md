@@ -14,19 +14,16 @@ using it and can reveal any covered item, switch models or roll back
 
 ## 8.1 Models and evidence limits
 
-The prior draft selected basal-2.0-mini for on-device inference. It does not
-fit iOS. **[design choice]** Macs run `basal-omni-pico` (`macos-decision`): the
-primary model, and the only model that is trained or fine-tuned. iPhone and
-iPad run a compact encoder derived from it (`ios-encoder`, section 8.10), which
-is also the Mac's screen and fallback. `basal-omni-1.1-max` runs only on
-user-controlled or Premium hardware, where it names clusters (8.8) and writes
-the project's synthetic text; it never ships. Every model and dataset the
-project uses comes from the commercial-use register
-([section 14](14-licensing-strategy.md#commercial-use-register)); basal-2.0
-models are excluded there because Bielik's terms forbid processing personal
-data. A starting model on iOS is the derived model of the same starting model
-on Mac. Profiles, evidence and rejected options:
-[section 30](30-inference-placement.md).
+**[design choice]** Macs run `basal-omni-pico` (`macos-decision`): the primary
+model, and the only model that is trained or fine-tuned. iPhone and iPad run a
+compact encoder derived from it (`ios-encoder`, 8.10), which is also the Mac's
+screen and fallback. `basal-omni-1.1-max` runs only on user-controlled or
+Premium hardware, where it names clusters (8.8) and writes the project's
+synthetic text; it never ships. Every model and dataset the project uses comes
+from the commercial-use register
+([section 14](14-licensing-strategy.md#commercial-use-register)). A starting
+model on iOS is the derived model of the same starting model on Mac. Profiles,
+evidence and rejected options: [section 30](30-inference-placement.md).
 
 **[verified, upstream documentation only]** The pinned basal fine-tuning guide
 recommends fitted calibration after adaptation and describes target/model paths
@@ -112,29 +109,34 @@ Gate definitions: [section 20](20-enforcement.md).
 
 ## 8.6 Local inference and model distribution
 
-Bound requests, prioritize visible content, cancel obsolete work and use full
-semantic cache identities from section 9. A cheap prefilter may skip expensive
-inference. Tokenize the complete formatted request; do not equate characters
-with tokens or widen beyond the approved capture scope silently. Cut the item
-text to the model's post token limit and keep the whole request within its
-request token limit ([section 30.10](30-inference-placement.md#3010-request-budget-post-limit-request-size-and-parallelism)). On resource or
-model failure, dim nothing and expose the reason. Optional personal adaptation
-absent means use the selected starting model; unavailable starting model means
-explicitly unavailable inference.
+Inference rules have their homes elsewhere: batching, visible-first order and
+cancellation in [section 30.2](30-inference-placement.md#302-shared-design),
+the cut and the request check in
+[section 30.10.3](30-inference-placement.md#30103-the-request-the-cut-and-the-stored-text),
+cache identity in [section 9](09-data-architecture.md#cache-identity-and-lifetime)
+and failure behavior in
+[section 30.6](30-inference-placement.md#306-lifecycle-fallback-and-recovery).
+Four rules belong here:
 
-Distribute models as one release file (8.10 rule 6) by user-selected
-file/AirDrop/iCloud Drive or an approved source. CloudKit synchronizes the Mac
-and iPhone and iPad model choices as metadata, never weights, and never
-activates or stops a model. Device-specific runtime/quantization
-compatibility is rechecked before local activation. Export, local training and
-import must work without a premium endpoint, account or subscription.
+1. A cheap prefilter may skip expensive inference.
+2. Nothing silently widens what is read beyond the approved capture scope.
+3. Without an active personal adaptation, the selected starting model runs.
+4. When the starting model is unavailable, inference is explicitly
+   unavailable and nothing is dimmed.
+
+Models are distributed as one release file by user-selected file, AirDrop,
+iCloud Drive or an approved source. Sync carries the model choices as
+metadata, never weights, and never activates or stops a model (8.10 rule 6).
+Device-specific runtime and quantization compatibility is rechecked before
+local activation. Export, local training and import work without a Premium
+endpoint, account or subscription (REQ-FREE).
 
 ## 8.7 Model release record
 
-Record base, adapter, category head, weights, tokenizer, runtime and wrapper digests,
-the request budget (section 30.10), the category list, recipe and seed, dataset and cluster manifests, license
-approvals, device evidence, signing trust, rollback target and user-visible
-override behavior.
+Record base, adapter, category head, weights, tokenizer, runtime and wrapper
+digests, the request budget (section 30.10), the category list, recipe and
+seed, dataset and cluster manifests, license approvals, device evidence,
+signing trust, rollback target and user-visible override behavior.
 
 Every model also has a **performance record**: its device cost against the
 budgets (section 29): artifact bytes, load increment, peak footprint and
@@ -183,8 +185,8 @@ app shows it in the model history.
    writes one release with the models, the category list and the release
    record (8.7, 8.10 rule 6).
 8. **Too little data.** When no cluster reaches the minimum size, the
-   framework writes no release and reports how many complete pairs it found. It never
-   asks the user to label anything.
+   framework writes no release and reports how many complete pairs it found.
+   It never asks the user to label anything.
 
 Import is staged, and activation is explicit on each device. Disabling
 adaptation restores the starting model. Each run trains on everything
@@ -318,7 +320,8 @@ Rules:
      teacher's tuple hash) and the derivation record digest, so the
      signature shows which training it came from. Project releases are signed
      with the project key; a user signs their own releases with a key they
-     enrolled in the app (8.7).
+     enrolled in the app (8.7). Signature format, trust and the wire schema:
+     [section 32.4](32-secure-training-model-delivery.md#324-signed-release-and-trust).
    - *One file.* For file, AirDrop and iCloud Drive transfer, a release is one
      uncompressed tar file: `release.json` and `release.sig` first, then one
      entry per listed file, named by its SHA-256. The containing app verifies
@@ -355,10 +358,11 @@ Rules:
    exception: prompted stock pico with six questions, roughly 750 to 1,400
    tokens per item **[estimate]**, about 25 to 46 hours, once per stock
    release, in the project's pipeline only. Naming clusters with the 12B
-   naming LLM (8.8) adds time that is not measured **[assumption]**. The project runs a full derivation once per
-   starting-model release; self-hosted users run head-only derivations;
-   Premium runs a full derivation per user and retraining, which makes step 2
-   GPU time the main Premium cost per user **[assumption]**.
+   naming LLM (8.8) adds time that is not measured **[assumption]**. The
+   project runs a full derivation once per starting-model release;
+   self-hosted users run head-only derivations; Premium runs a full
+   derivation per user and retraining, which makes step 2 GPU time the main
+   Premium cost per user **[assumption]**.
 8. **Premium uses the same tools [user requirement, 2026-11-14]
    (REQ-PREMIUM-SAME-TOOLS).** Premium (after R3,
    [section 25.4](25-roadmap.md#254-releases-after-bootstrap)) runs the
