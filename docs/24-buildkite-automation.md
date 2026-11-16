@@ -26,27 +26,33 @@ Each device step runs the `device-perf` protocol; each nightly and release
 device group starts with the `handler-limit-probe` idle reading, so an OS
 update that changes the limit fails before benchmarks run.
 
-**Release payload [design choice].** The release pipeline builds once. The
-`archive` step writes `build/release/`: the signed `.xcarchive`, its App Store
-export, a device-lab export of the same archive, the engine benchmark test
-products built from the same commit (`xcodebuild build-for-testing`), and
-`release-manifest.json` with the SHA-256 of every file and every bundled model
-artifact. `tools/repo release-payload seal` uploads the payload as Buildkite
-artifacts and stores the manifest's SHA-256 in build meta-data. Every later step
-starts with `tools/repo release-payload fetch`, which fails unless the manifest
-matches that digest and every file matches the manifest. Release `make` targets
-take `PAYLOAD=build/release`, use only what it contains and fail instead of
-building. Each perf result records the manifest digest, and `perf-summary`
-fails on a result with another digest or a missing required row. Validation
-and upload send the App Store export from the same payload. **[assumption]**
-The device-lab export differs from the App Store export only in its signature.
-Check this when the release pipeline is built. If it does not hold, the device
-steps install the TestFlight build of the same App Store export instead, which
-moves the upload before device validation and keeps App Store submission behind
-the approval block.
-
 All four live in the monorepo because their steps name unpolar modules,
 devices and budgets. Only generic checks come from the shared plugin.
+
+**Release payload [design choice].** The release pipeline builds once, and
+every later step uses that build:
+
+1. The `archive` step writes `build/release/`: the signed `.xcarchive`, its
+   App Store export, a device-lab export of the same archive, the engine
+   benchmark test products built from the same commit
+   (`xcodebuild build-for-testing`), and `release-manifest.json` with the
+   SHA-256 of every file and every bundled model artifact.
+2. `tools/repo release-payload seal` uploads the payload as Buildkite
+   artifacts and stores the manifest's SHA-256 in build meta-data.
+3. Every later step starts with `tools/repo release-payload fetch`, which
+   fails unless the manifest matches that digest and every file matches the
+   manifest.
+4. Release `make` targets take `PAYLOAD=build/release`, use only what it
+   contains and fail instead of building.
+5. Each perf result records the manifest digest, and `perf-summary` fails on a
+   result with another digest or a missing required row.
+6. Validation and upload send the App Store export from the same payload.
+
+**[assumption]** The device-lab export differs from the App Store export only
+in its signature. Check this when the release pipeline is built. If it does
+not hold, the device steps install the TestFlight build of the same App Store
+export instead, which moves the upload before device validation and keeps App
+Store submission behind the approval block.
 
 ## 24.2 How selection works
 
@@ -106,9 +112,6 @@ trigger steps, not block steps, and a skipped step shows as skipped.
 [Using if_changed](https://buildkite.com/docs/pipelines/configure/dynamic-pipelines/if-changed).
 **[design choice]** Pin agents at 3.117 or later.
 
-Validated example: [steps.example.yml](specs/steps.example.yml) (passes the
-Buildkite pipeline schema; runtime behavior is not executed).
-
 ## 24.3 Queues and hardware
 
 | Queue | Agents | Runs |
@@ -161,7 +164,8 @@ From the shared repository's documented consumer settings, plus:
 - `artifact_paths` keep `.xcresult` bundles, perf JSON and traces for failed
   builds. Perf steps post a candidate-versus-baseline table with
   `buildkite-agent annotate`; baselines come from the latest `main` build on
-  the same device. MODEL-02 runs after the app build on the `macos` queue. Retention follows the Buildkite plan; no private user data is in CI.
+  the same device. MODEL-02 runs after the app build on the `macos` queue.
+  Retention follows the Buildkite plan; no private user data is in CI.
 
 ## 24.7 Entire integration
 

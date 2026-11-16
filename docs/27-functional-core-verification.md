@@ -1,10 +1,7 @@
 ---
 type: Architecture View
-title: Functional core and verification of domain behavior
-status: proposed
-timestamp: 2026-11-09
+status: Proposed
 ---
-
 # 27. Functional core and verification of domain behavior
 
 **[design choice]** First-party domain logic uses pure functions and immutable
@@ -12,6 +9,7 @@ values. Property-based testing and mutation testing are mandatory CI gates for
 meaningful domain behavior. This document specifies future infrastructure; the
 gates themselves (PURE-01, PROP-01, MUT-01, TINV-01) are cataloged in
 [section 20](20-enforcement.md). No product behavior or test result is claimed.
+Linked sources were read on 2026-11-09 UTC.
 
 ## 27.1 Pure transitions and explicit effects
 
@@ -146,8 +144,9 @@ mutants is a failure where the source has mandatory mutation obligations.
 
 Every contract-critical valid mutant must be killed by a relevant behavioral
 failure. A survivor blocks merge. A claimed equivalent mutant needs a human
-approved explanation recorded in a protected exclusions file. Noncritical survivor budgets must be explicitly approved before the run;
-this specification invents no percentage. Report full counts and the changed
+approved explanation recorded in a protected exclusions file. Noncritical
+survivor budgets must be explicitly approved before the run; this
+specification invents no percentage. Report full counts and the changed
 behavior, not only aggregate scores. New or expired exclusions block approval.
 Zero-comment policy prohibits inline mutation/type/linter suppression directives;
 approved exceptions live in protected configuration files, not source comments.
@@ -167,11 +166,13 @@ model quality.
 
 1. The infrastructure author demonstrates pure-target rejection of an aliased
    mutable collection, hidden clock read and re-exported IO call in every language.
-2. The infrastructure author removes the stale-generation guard, consent check and duplicate
-   operation check in isolated candidates. Each defect yields a meaningful failed
-   property/test and a replayable minimal trace; the unmodified baseline passes.
-3. The infrastructure author supplies a compile-invalid Swift mutant and a timed-out worker.
-   Neither counts as killed; unresolved worker failure makes CI nonpassing.
+2. The infrastructure author removes the stale-generation guard, consent check
+   and duplicate operation check in isolated candidates. Each defect yields a
+   meaningful failed property/test and a replayable minimal trace; the
+   unmodified baseline passes.
+3. The infrastructure author supplies a compile-invalid Swift mutant and a
+   timed-out worker. Neither counts as killed; unresolved worker failure makes
+   CI nonpassing.
 4. A reviewer attempts an empty test selector, a source-file exclusion, an
    all-discarded generator and a changed expectation. The gates or the
    protected-path block step stop every attempt.
@@ -181,17 +182,3 @@ model quality.
 Acceptance requires reproducible passing baselines, detection of every prescribed
 defect, replayable failures and a passing Buildkite build of the exact head commit.
 This document records a verification design, not completed implementation.
-
-# References
-
-Primary sources inspected on 2026-11-09 UTC:
-
-- Microsoft. [TypeScript object types](https://www.typescriptlang.org/docs/handbook/2/objects.html).
-- Python Software Foundation. [Dataclasses](https://docs.python.org/3/library/dataclasses.html#frozen-instances).
-- Swift project. [SwiftSyntax](https://github.com/swiftlang/swift-syntax).
-- Dubien, Nicolas. [fast-check introduction](https://fast-check.dev/docs/introduction/).
-- Hypothesis team. [Documentation](https://hypothesis.readthedocs.io/en/latest/) and [stateful tests](https://hypothesis.readthedocs.io/en/latest/stateful.html).
-- x-sheep. [swift-property-based](https://github.com/x-sheep/swift-property-based).
-- Muter maintainers. [muter](https://github.com/muter-mutation-testing/muter).
-- Stryker team. [StrykerJS usage](https://stryker-mutator.io/docs/stryker-js/usage/).
-- Mutmut maintainers. [mutmut documentation](https://mutmut.readthedocs.io/en/latest/).

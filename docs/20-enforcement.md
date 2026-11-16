@@ -11,7 +11,6 @@ The same `make` targets run in the agent harness, in git hooks and in Buildkite,
 so a change that passes locally passes CI unless a CI-only step (simulator,
 physical device, mutation testing or formal model checking) finds a problem.
 AGENTS.md text is guidance; a rule without a gate in this table is not enforced.
-Decision record: [ADR-0020](adr/0020-careless-agent-threat-model.md).
 
 ## 20.1 Threat model
 
@@ -27,10 +26,9 @@ The coding agent is **careless, not malicious**. The failures to prevent:
 
 Out of scope: an agent forging CI results. The mitigation is credentials, not
 custom infrastructure. Agent tokens cannot unblock Buildkite block steps, change
-pipeline settings, approve trails or merge. This replaces the earlier design's
-trusted planner, independent collector, signed evidence manifest and
-request-and-wait backend, which were custom services with no implementation and
-a large bug surface of their own.
+pipeline settings, approve trails or merge. No trusted planner, evidence
+collector or signing service is built
+([ADR-0020](adr/0020-careless-agent-threat-model.md)).
 
 ## 20.2 Layers
 
@@ -184,7 +182,8 @@ removed test. No other file lists these patterns.
 - `AGENTS.md` and nested `AGENTS.md` files, `.claude/settings.json` and other
   harness hook configuration
 - `docs/architecture/02-product-business-architecture.md` (requirements)
-- `platform/apple/legal/**` (Terms of Use, Privacy Policy, privacy label answers) and the privacy manifests
+- `platform/apple/legal/**` (Terms of Use, Privacy Policy, privacy label
+  answers) and the privacy manifests
 - `docs/architecture/32-secure-training-model-delivery.md`,
   `shared/contracts/secure-delivery.schema.json`, `features/model-management/trust/**`
 
@@ -204,7 +203,7 @@ no suppression directives. Names, types, tests and Markdown explain intent.
 - Allowed tool metadata, by exact path and pattern in protected policy: the
   SwiftPM `swift-tools-version` line and executable shebangs. Legal text stays in
   `LICENSE`, `NOTICE` and vendored third-party files, which are not first-party.
-- Belt and braces: ESLint `noInlineConfig: true` and ruff `--ignore-noqa` make
+- Second layer: ESLint `noInlineConfig: true` and ruff `--ignore-noqa` make
   suppression comments ineffective even before CMT-01 rejects them.
 - Fixtures: each grammar has passing literals and failing comments; an unknown
   file extension under a module path fails rather than being skipped.
