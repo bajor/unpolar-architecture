@@ -24,6 +24,12 @@ consequences are reasoning from that text, not measurements. Suggested
 resolutions are **[recommendation]**; none changes a requirement, and the
 owner decides every item that touches section 2.0.
 
+**Fixed since (2026-11-16 UTC).** C01, C03 and C09 are fixed on this review's
+branch, and so is the first part of C05 (docs/17 no longer asks for commit
+confirmation). F01 to F15, C02, C04, C06 to C08 and the second part of C05
+(comments and CMT-01) remain open. The findings below keep their original
+text and cite lines at commit `289e84a`; later edits moved those lines.
+
 **Severity.** High: no implementation can satisfy the documents as written,
 or a product requirement in section 2.0 is broken. Medium: a gap that blocks
 a release or a component until someone decides it. Low: cleanup that
