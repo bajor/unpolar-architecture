@@ -18,6 +18,3 @@ On-device performance and energy benchmarks (section 29 of the architecture).
   sampled maximum), 3 consecutive completions to pass, every output checked
   for finiteness, and a matched kernel `memorystatus` record for any
   termination. One completed run that does not repeat is a failure.
-- The WebAssembly spike (architecture section 30.11.4) runs only when the owner
-  schedules it, in real Safari, with a native Core ML baseline in the same run.
-  If a process footprint cannot be read, report the row as blocked, not passed.
