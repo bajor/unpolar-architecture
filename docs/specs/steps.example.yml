@@ -175,7 +175,7 @@ steps:
       - features/feedback-collection/**
       - shared/contracts/**
     steps:
-      - label: "feedback-collection: swift module-check (TYPE-01 TEST-01 PROP-01 PRIV-01 PRIV-03 VIEW-01 PAIR-01)"
+      - label: "feedback-collection: swift module-check (TYPE-01 TEST-01 PROP-01 PRIV-01 PRIV-03 VIEW-01 PAIR-01 BUDGET-04)"
         command: make module-check MODULE=feedback-collection LANG=swift
         agents:
           queue: macos
