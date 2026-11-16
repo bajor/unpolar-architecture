@@ -150,7 +150,7 @@ steps:
       - features/filter-settings/**
       - shared/contracts/**
     steps:
-      - label: "content-filtering: swift module-check (TYPE-01 TEST-01 PROP-01 PERF-06 CAT-01 BUDGET-01)"
+      - label: "content-filtering: swift module-check (TYPE-01 TEST-01 PROP-01 PERF-06 CAT-01 BUDGET-01 TOK-01)"
         command: make module-check MODULE=content-filtering LANG=swift
         agents:
           queue: macos
@@ -219,7 +219,7 @@ steps:
       - features/local-training/**
       - shared/contracts/**
     steps:
-      - label: "local-training: python module-check, cluster and derivation types, licenses, scrub and export (TYPE-01 TEST-01 PROP-01 MODEL-04 LIC-01 PRIV-01 CAT-01 PAIR-01 BUDGET-01 BUDGET-02)"
+      - label: "local-training: python module-check, cluster and derivation types, licenses, scrub and export (TYPE-01 TEST-01 PROP-01 MODEL-04 LIC-01 PRIV-01 CAT-01 PAIR-01 BUDGET-01 BUDGET-02 TOK-01)"
         command: make module-check MODULE=local-training LANG=python
         agents:
           queue: macos

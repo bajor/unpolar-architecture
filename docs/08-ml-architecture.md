@@ -103,6 +103,7 @@ checks before a device runs it (REQ-USER-MODELS):
 | Right profile, decision contract, manifest and signature; a user release carries a passing check report | MODEL-03 |
 | Lineage of a derived model | MODEL-04 |
 | Converted model numerically valid on fixture inputs | MODEL-05 |
+| The tokenizer used in training, scoring and derivation is the one the model ships and runs with; Swift and Python give the same token IDs | TOK-01 |
 | Shapes inside the runtime envelope | PERF-08 |
 | Mac request budget present, recomputed from the tokenizer and wrapper, never exceeded by a request, and no prompt shipped | BUDGET-01, BUDGET-02, BUDGET-03 |
 | Load increment, peak footprint and latency within the device budgets | PERF-01, the app's load guard and first-run latency check ([section 29](29-device-performance.md)) |
@@ -249,11 +250,11 @@ Only step 1 reads examples. Steps 4 to 6 learn only from step 2 scores.
 |---|---|---|---|
 | 1 Train | Stock: bake. Stock pico with its FORMAT2 prompt and six questions scores the unlabeled corpus once as a training-time teacher; a LoRA adapter and a six-output head learn those probabilities from the cut post alone, with no labels (30.10.4). Dataset-tuned: adapter and head on approved datasets. Personal: adapter and head on the yes and no examples of its categories (8.8) | Examples, or the teacher's probabilities for the stock bake | Primary artifact: GGUF, adapter, category head, category list, wrapper |
 | 2 Score | The shipped primary tuple (same GGUF, adapter, category head and wrapper on the pinned llama.cpp) scores the corpus, cut by the primary's request budget and the student's window (30.10.4): a probability per category | None | Scored corpus manifest pinned to the primary digest |
-| 3 Trim | Keep the student tokenizer entries that occur in the corpus (about 40,000 Polish and English tokens) and drop the other embedding rows | None | Student initialization |
+| 3 Trim | Keep the student tokenizer entries that occur in the corpus (about 40,000 Polish and English tokens) and drop the other embedding rows. This changes the ID mapping, so the trimmed tokenizer is written here and used unchanged by steps 4 to 7 and on the device (30.2) | None | Student initialization and the trimmed tokenizer |
 | 4 Distill | Train the student to reproduce the primary's probabilities (binary cross-entropy against soft targets per category) | Primary scores | Student |
 | 5 Prune | Only if the CPU latency budget fails: drop encoder layers (12 to 6), then a recovery pass with the step 4 loss | Primary scores | Pruned student |
 | 6 Quantize | int8 linear weights and a 4-bit palettized embedding table in Core ML, then a quantization-aware recovery pass with the step 4 loss | Primary scores | Core ML artifact |
-| 7 Export and record | Export to Core ML and run the device checks (rule 3). Set the Mac screen level: the student probability that still passes 99% of the primary's yes answers in the scored corpus **[design choice]**. Write the derivation record: teacher tuple hash, recipe digest, corpus manifest digest, screen level and the share of the scored corpus the screen passes to the primary (30.10.2) | Primary scores | Derived artifact and derivation record |
+| 7 Export and record | Export to Core ML and run the device checks (rule 3). Set the Mac screen level: the student probability that still passes 99% of the primary's yes answers in the scored corpus **[design choice]**. Write the derivation record: teacher tuple hash, recipe digest, corpus manifest digest, student tokenizer digest, screen level and the share of the scored corpus the screen passes to the primary (30.10.2) | Primary scores | Derived artifact and derivation record |
 
 Rules:
 

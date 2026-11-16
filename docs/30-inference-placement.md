@@ -86,6 +86,19 @@ Legend: --> call or message; [ ] component; { } platform-specific part.
   whose bytes exceed the profile cap (MODEL-03), whose profile does not match
   the platform, or whose derived lineage is missing or names an unknown
   primary (MODEL-04).
+- **One tokenizer per tuple [design choice].** The tokenizer files named in
+  the tuple (vocabulary or pieces, merges, normalizer, pre-tokenizer, special
+  tokens and the resulting ID mapping) are the only tokenizer used with that
+  model: in training, derivation scoring, benchmarks and on the device, with
+  the same bytes and the same digest. Only the implementation differs by
+  language (llama.cpp or the iOS tokenizer library on the device, the training
+  framework in Python), and TOK-01 proves identical token IDs. A model
+  trained with another tokenizer or ID mapping than the one it ships is a
+  different model. For `ios-encoder` this is the trimmed tokenizer that
+  derivation step 3 writes, not the starting model's: step 3 drops embedding
+  rows, so the ID mapping changes, and steps 4 to 7 train and export the
+  student on text tokenized with the trimmed one. A head-only derivation
+  keeps its frozen backbone's tokenizer (8.10 rule 4).
 - **Profile selection** happens at runtime from capability and measurement,
   not from a device list: iOS always uses `ios-encoder`; macOS uses
   `macos-decision` when it loads within the memory guard and passes the
@@ -523,7 +536,8 @@ Legend: [ ] stored value; ( ) computed step; --> feeds.
 
 Training, derivation scoring and every benchmark build requests with the same
 function and the model's own budget (8.8, 8.10). One implementation exists per
-language, and both pass the same golden fixtures (BUDGET-01).
+language, and both pass the same golden fixtures (BUDGET-01) and use the same
+tokenizer files (TOK-01, 30.2).
 
 ### 30.10.4 The model carries its questions
 
