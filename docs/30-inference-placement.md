@@ -6,29 +6,29 @@ status: Proposed
 
 **[design choice, partly measured]** Inference runs inside the Safari native
 extension handler on every platform, through one shared interface, with two
-platform profiles: a compact encoder on iPhone and iPad, and a small basal
-decision model on Mac. Only the Mac model is trained; the iPhone and iPad model
-is derived from it by distillation, pruning and quantization
+platform profiles: a compact encoder on iPhone and iPad (30.3), and a small
+basal decision model on Mac (30.4). Only the Mac model is trained; the iPhone
+and iPad model is derived from it
 ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model)).
-[M-2026-11-11](measurements/2026-11-11-extension-model-load/index.md) loaded
-the iOS encoder shape on all three floor devices and pico on the Mac inside the
-handler, with synthetic inputs. Memory and latency below are tagged
+The Mac model ships without a prompt and with a request budget, because
+request length decides latency and parallelism
+([30.10](#3010-request-budget-post-limit-request-size-and-parallelism),
+REQ-REQUEST-BUDGET).
+
+**Evidence.** [M-2026-11-11](measurements/2026-11-11-extension-model-load/index.md)
+loaded the iOS encoder shape on all three floor devices and pico on the Mac
+inside the handler, with synthetic inputs. Memory and latency below are tagged
 **[measured]** where that run covers them; quality, energy and real tokenized
-text are not measured. **Request length is a performance contract:** the
-number of tokens in every request decides latency and how many items run in
-parallel. The Mac model ships without a prompt (its questions are baked in by
-training) and with a request budget, and no budget number is set before a
-measurement spike
-([section 30.10](#3010-request-budget-post-limit-request-size-and-parallelism),
-REQ-REQUEST-BUDGET). The App Store admits Apple silicon Macs and gaming-tier
-iPhones and iPads; only the floor devices are measured
-([section 29.5](29-device-performance.md#295-device-coverage)). Caps and validation:
-[section 29](29-device-performance.md). Research record:
-[2026-11-11 research](research/2026-11-11-local-inference-profiles.md).
+text are not measured. Only the floor devices are measured
+([section 29.5](29-device-performance.md#295-device-coverage)).
+
+**Related.** Caps and validation: [section 29](29-device-performance.md).
+Research record: [2026-11-11 research](research/2026-11-11-local-inference-profiles.md).
 Decision records: [ADR-0022](adr/0022-inference-placement.md),
 [ADR-0023](adr/0023-device-coverage-and-model-caps.md),
+[ADR-0025](adr/0025-one-training-derived-ios-model.md),
 [ADR-0026](adr/0026-app-store-device-restriction.md),
-[ADR-0025](adr/0025-one-training-derived-ios-model.md).
+[ADR-0031](adr/0031-baked-classifier-no-prompt.md).
 
 ## 30.1 Facts that decide it
 
@@ -168,19 +168,19 @@ runtime buffers took the handler to the limit: every iPhone run was killed and
 1 of 10 iPad tuning runs completed, without repeating **[measured]**; smaller
 microbatches and contexts are untested and not pursued), HerBERT and
 Polish-only RoBERTa (no English, about 124 MB int8), xlm-roberta-base (about
-117 MB even trimmed), Gemma 3 270M
-(needs trimming; Gemma Terms restrict derivatives), Foundation Models (no
-Polish, Apple Intelligence devices only, rate-limited in Safari extensions),
-JavaScript inference (non-persistent background).
+117 MB even trimmed), Gemma 3 270M (needs trimming; Gemma Terms restrict
+derivatives), Foundation Models (no Polish, Apple Intelligence devices only,
+rate-limited in Safari extensions), JavaScript inference (non-persistent
+background).
 
 ## 30.4 macOS profile: `macos-decision`
 
 | Item | Recommendation and evidence |
 |---|---|
-| Contract | Prompt-free decision model (30.4 below, [ADR-0031](adr/0031-baked-classifier-no-prompt.md)): the post goes in, one probability per trained category comes out of a category head on the last token's hidden state, nothing is generated; the rubric and questions are baked into the weights by training; yes or no per category by the rule in 8.3 |
+| Contract | Prompt-free decision model ([decision contract](#decision-contract-and-user-imported-models), [ADR-0031](adr/0031-baked-classifier-no-prompt.md)): the post goes in, one probability per trained category comes out of a category head on the last token's hidden state, nothing is generated; the rubric and questions are baked into the weights by training; yes or no per category by the rule in 8.3 |
 | Model | `Remek/basal-omni-pico-GGUF`, file `basal-omni-pico-Q8_0.gguf`, 811,843,104 bytes, SHA-256 `f8ef7349c730fca055c01255cdaa5c7b94848285d634b61996bbde5835437354` **[measured]** |
 | Role | The primary model: the only model trained or fine-tuned, and the source of every `ios-encoder` artifact (8.10) |
-| Why pico | Only commercially usable basal file under the 900 MB artifact cap (basal-2.0 models are excluded by Bielik's terms; basal-omni-1.0-mini is 6,172 MB); Werdykt 65.96% versus 61.84% for basal-2.0-mini; the only variant basal's fine-tuning guide tested on a Mac ([FINETUNE.md](https://github.com/rkinas/basal/blob/6c1bba625bd7df46ef193cb779bc5ba959a8bb10/docs/FINETUNE.md)). Trade-off: worse calibration of its prompted answers (ECE 0.138 versus 0.035), which shifts yes-or-no answers near one half; the stock bake reproduces those answers and unpolar fits no calibration (8.1), so this is not corrected |
+| Why pico | Only commercially usable basal file under the 900 MB artifact cap (30.1); Werdykt 65.96% versus 61.84% for basal-2.0-mini; the only variant basal's fine-tuning guide tested on a Mac ([FINETUNE.md](https://github.com/rkinas/basal/blob/6c1bba625bd7df46ef193cb779bc5ba959a8bb10/docs/FINETUNE.md)). Trade-off: worse calibration of its prompted answers (ECE 0.138 versus 0.035), which shifts yes-or-no answers near one half; the stock bake reproduces those answers and unpolar fits no calibration (8.1), so this is not corrected |
 | Runtime | llama.cpp release `b12110` XCFramework, pinned by SHA-256, CPU backend. Embeddings mode with pooling `last` and the model's LoRA adapter. A Swift request builder (fixed wrapper token IDs and the cut post; 30.10.3), checked against golden token fixtures shared with the training framework (BUDGET-01). The category head (categories times hidden size floats, about 4 KB per category at hidden size 1,024 **[assumption: hidden size from third-party configs of Qwen3.5-0.8B; confirm from the GGUF]**) runs natively with Accelerate. Page text is tokenized with special-token parsing off, so it cannot forge a control token. Metal only after it is measured on the Mac |
 | Envelope | Memory mapping on, `mlock` off, weight repacking off, `kv_unified` on whenever more than one sequence is used, `n_ctx` 2,048, `n_batch` and `n_ubatch` 512, 4 threads. The sequence count (1 or 8, the measured counts) and the request length come from the model's request budget (30.10): sequences times request token limit at most `n_ctx`, and request token limit at most `n_ubatch`. The measured batch is 8 x 128 tokens; 8 sequences of 512 tokens would need 4,096 slots and do not fit. **[measured]** Repacking on copied 506 MiB of weights into process memory (peak 1,009 to 1,165 MB) and made prefill about 10 times slower; a split KV cache with 8 sequences gave each 256 tokens and `llama_decode` failed |
 | Request | Fixed wrapper tokens and the item text cut to the model's post token limit: no rubric, question, category text or instruction. The model learned its categories in training (30.10.4), and all categories come from one pass, so the request length does not depend on the number of categories (30.10) |
@@ -245,10 +245,11 @@ into the model, so the app ships and sends no prompt
 
 A personal category comes from an LLM-named cluster of the user's collected
 rows (8.8). The Mac model learns it as one output of its category head,
-trained with its LoRA adapter. iOS never learns it from examples; it receives a head distilled from
-the primary's answers (head-only derivation, 8.10 rule 4), about 3 KB, bound
-to the backbone digest. If that head fails the device checks, the category is
-Mac-only and the iPhone and iPad status says so.
+trained with its LoRA adapter. iOS never learns it from examples; it receives
+a head distilled from the primary's answers (head-only derivation, 8.10
+rule 4), about 3 KB, bound to the backbone digest. If that head fails the
+device checks, the category is Mac-only and the iPhone and iPad status says
+so.
 
 Rejected for iOS: embedding prototypes fitted to user examples and heads
 trained on examples, because each is a second training path whose behavior can
@@ -327,24 +328,25 @@ next process:
 
 ## 30.8 Training, derivation and licenses
 
-- Mac: the only training. pico LoRA is possible with basal's tooling (Python,
-  Apple silicon, 16 GB or more; basal's guide recommends at least 500
-  training and 300 held-out decisions per question type and a calibration
-  refit, which unpolar does not use, 8.1); not a shipped in-app feature in
-  R1.
-- iOS: no training on labels. Every artifact comes from the derivation
-  pipeline in section 8.10; full derivations by the project per starting-model
-  release, head-only derivations on user hardware for personal categories.
-- Licenses: e5-small MIT, mmlw-e5-small Apache-2.0, pico Apache-2.0 (add Qwen
-  attribution; basal's NOTICE does not list it).
-  The derived model card carries the student's license and the primary's
-  attribution, because the derived weights learned from pico's outputs; whether
-  they are a derivative work of pico is a legal question (section 14). Every
-  model, dataset and corpus must be in the
-  [commercial-use register](14-licensing-strategy.md#commercial-use-register)
-  (LIC-01).
-- Premium: fine-tunes the user's primary and runs a full derivation per user,
-  so the user receives their own derived iOS model (section 2.1, 8.10 rule 4).
+The pipeline is defined in
+[section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model) and
+the license of every input in the
+[commercial-use register](14-licensing-strategy.md#commercial-use-register)
+(LIC-01). What the profiles add:
+
+- **Mac.** The only training. pico LoRA is possible with basal's tooling
+  (Python, Apple silicon, 16 GB or more). basal's guide recommends at least
+  500 training and 300 held-out decisions per question type and a calibration
+  refit, which unpolar does not use (8.1). Training is not a shipped in-app
+  feature in R1.
+- **iOS.** No training on labels: full derivations by the project per
+  starting-model release, head-only derivations on user hardware for personal
+  categories, and a full derivation per user in Premium (8.10 rule 4).
+- **Notices.** pico needs a Qwen attribution that basal's NOTICE does not
+  list. The derived model card carries the student's license and the
+  primary's attribution, because the derived weights learned from pico's
+  outputs; whether they are a derivative work of pico is a legal question
+  (section 14).
 
 ## 30.9 Measurements and decisions still needed
 
@@ -401,8 +403,8 @@ budget; other documents link here.
    8 sequences 256 tokens and `llama_decode` failed. A pass fits only when the
    request tokens of all its sequences total at most `n_ctx`.
 2. **A request is the post plus a few fixed tokens.** It holds the wrapper
-   tokens and the cut post, and no rubric, category text,
-   question text or instruction (30.10.3). A prompted request would repeat
+   tokens and the cut post, and no rubric, category text, question text or
+   instruction (30.10.3). A prompted request would repeat
    them for every item: about 105 tokens per question **[unmeasured]** and
    750 to 1,400 tokens for six categories **[estimate]**. Baking moves that
    cost from every request to training, once (30.10.4).
@@ -452,10 +454,10 @@ any number of categories. With the baked contract a category costs, per
 category:
 
 1. **Request tokens: 0 per category.** A category is a head row, not text.
-   Under the prompted contract one category cost about 105 tokens per request
-   **[unmeasured]**; with 8 sequences a request has 256 tokens and at most 127
-   of them may be non-post (invariant 5), so a prompted model could have
-   carried at most one category per pass. Baking removes that limit.
+   Under a prompted contract each category would cost about 105 request
+   tokens **[unmeasured]**; with 8 sequences a request has 256 tokens and at
+   most 127 of them may be non-post (invariant 5), so a prompted model could
+   carry at most one category per pass.
 2. **Compute per item: one head row.** On Mac, 1,024 multiply-adds per item
    per category; pico's pass over a 128-token request is about 760 million
    parameters x 128 tokens, roughly 97 billion multiply-adds **[computed;
@@ -482,8 +484,7 @@ categories a model has.
 `post_token_limit` (the room left in `min(n_ctx / sequences, n_ubatch)` after
 the wrapper, capped at `max_post_tokens`) is at least `min_post_tokens` and
 meets invariant 4. If none does, the wrapper is too long for the profile and
-the model is rejected. The number of categories does not enter the budget: a
-category is one head row, not request tokens (30.10.4).
+the model is rejected.
 
 ```text
 Legend: [ ] stored value; ( ) computed step; --> feeds.
@@ -510,10 +511,9 @@ Legend: [ ] stored value; ( ) computed step; --> feeds.
    other control token. Keep the longest whole-character prefix whose own tokenization
    has at most `post_token_limit` tokens.
 3. **Build the request.** The builder writes the wrapper token IDs and the
-   post tokens directly, with no
-   instruction text. It counts the result; one above `request_token_limit` is
-   `Unavailable` and the item stays visible, and nothing over the limit reaches
-   the runtime.
+   post tokens directly, with no instruction text. It counts the result; one
+   above `request_token_limit` is `Unavailable` and the item stays visible,
+   and nothing over the limit reaches the runtime.
 4. **Plan the batch.** The planner admits requests, visible items first, while
    the count is at most `parallel_sequences` and the token total is at most
    `n_ctx`.
