@@ -29,20 +29,20 @@ Premium (section 25.4) changes it and needs its own privacy design, label and
 consent before it is built, including why it keeps a user's uploaded data
 and produced models until the user asks for their removal (8.10 rule 8), which
 its DPIA must justify under storage limitation (GDPR art. 5(1)(e))
-**[assumption]**. SEC-01 observes
-network, filesystem and diagnostics for egress; LEGAL-01 checks the label against that egress inventory.
+**[assumption]**. SEC-01 observes network, filesystem and diagnostics for
+egress; LEGAL-01 checks the label against that egress inventory.
 
 ### Sensitive by default
 
 **[user requirement, 2026-11-12]** What a user marks with minus, the OK
 samples collected with the marks (section 2.0), the categories named from them
-and the personal model trained from them can reveal their
-political views, and unpolar cannot know in advance what a user will mark
+and the personal model trained from them can reveal their political views, and
+unpolar cannot know in advance what a user will mark
 (REQ-SENSITIVE-BY-DEFAULT, gate PRIV-03). All of it is therefore handled as
 special-category data (political opinions, GDPR art. 9) wherever it is:
-captures, feedback events, training snapshots,
-category lists, personal adapters and their derived heads, the two model-choice records and
-the performance records of personal models (8.7).
+captures, feedback events, training snapshots, category lists, personal
+adapters and their derived heads, the two model-choice records and the
+performance records of personal models (8.7).
 
 1. **Stays under the user's control.** The boundary is who can read the
    data, not which device holds it: the user's devices and, only if the user
@@ -134,8 +134,8 @@ page --> [site plugin] --> {item text} --> [classifier] --> dim or show
    PRIV-01's fixtures measure it.
 3. **Budget.** Redaction runs only when the user taps minus, on the marked
    item and its OK sample, never on the other items scrolled past, so it is
-   off the classify path. **[design
-   choice]** p95 at most 1 ms per item of up to 2,000 characters on the floor
+   off the classify path. **[design choice]** p95 at most 1 ms per item of up
+   to 2,000 characters on the floor
    iPhone, no model load, and at most 1 MB steady in the handler (ledger entry
    `redactor`). **[estimate]** The detector scans a string of that size well
    under 1 ms on an A19-class CPU; PERF-07 and the device engine cases measure
@@ -204,21 +204,25 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
    processes them on my devices as described." Until the user agrees, the app
    shows only the agreement and the Safari extension does nothing: it reads,
    classifies and stores nothing, and pages stay unchanged.
-2. **The summary states at least:** unpolar reads the text of items only on
-   the sites the user turns on, each site off until then
-   ([section 6](06-plugin-architecture.md#choosing-sites)), and classifies it
-   on the device; what the user marks with
-   minus is stored on their devices after redaction (31.2), together with one
-   random item they scrolled past without marking (an OK sample), and stays
-   until the user removes it; marks, categories and personal models can reveal
-   political views and are handled as
-   sensitive data (31.1); the developer receives nothing (31.1); captures are
-   not in backups, and a new device starts empty unless iCloud sync is on, which
-   stores them in the user's own iCloud after a separate confirmation; on a
-   Mac the files are protected by FileVault only if the user turned it on;
-   exports and Premium uploads ask for confirmation each time; model results
-   can be wrong and any item can be revealed; how to delete everything and how
-   to withdraw.
+2. **The summary states at least:**
+   - unpolar reads the text of items only on the sites the user turns on,
+     each site off until then
+     ([section 6](06-plugin-architecture.md#choosing-sites)), and classifies
+     it on the device;
+   - what the user marks with minus is stored on their devices after
+     redaction (31.2), together with one random item they scrolled past
+     without marking (an OK sample), and stays until the user removes it;
+   - marks, categories and personal models can reveal political views and are
+     handled as sensitive data (31.1);
+   - the developer receives nothing (31.1);
+   - captures are not in backups, and a new device starts empty unless iCloud
+     sync is on, which stores them in the user's own iCloud after a separate
+     confirmation;
+   - on a Mac the files are protected by FileVault only if the user turned it
+     on;
+   - exports and Premium uploads ask for confirmation each time;
+   - model results can be wrong and any item can be revealed;
+   - how to delete everything and how to withdraw.
 3. **No other agreement.** Everything the agreement describes works without
    another agreement: capture and the settings work at once, and personal
    training starts when the user chooses it (REQ-PERSONAL-OPTIN). iCloud sync
@@ -309,8 +313,9 @@ app has one Collected data screen, reachable from Settings:
    sample whose text hash matches a marked row (section 10), and the preview
    states how many it removed and why.
 4. **Statistics.** The number of rows collected (marked rows and OK samples
-   counted separately), eligible, undone, removed and exported, and a chart of rows collected per week since the first capture,
-   so the user sees how collection grows over time. The device computes them
+   counted separately), eligible, undone, removed and exported, and a chart
+   of rows collected per week since the first capture, so the user sees how
+   collection grows over time. The device computes them
    from the event log when the screen opens. They are shown only to the user
    and never leave the app ("Sensitive by default", item 4).
 5. **Premium removal.** A Premium user asks Premium from this screen to remove

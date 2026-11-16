@@ -12,15 +12,18 @@ Device-sync owns export, local-training owns computation/publication, and
 model-management owns import and local activation. Premium remains future-only.
 Gates below refer to [section 20](20-enforcement.md); none is implemented here.
 
-**[status, 2026-11-14]** Written on 2026-11-11 and brought onto `main` after
-the later decisions, which take precedence where they meet this section: no
-labels, criteria, calibration or evaluation, and categories from LLM-named
-clusters ([ADR-0029](adr/0029-llm-named-clusters-no-evaluation.md)); a prompt-free
-Mac model with a category head and request budget
-([ADR-0031](adr/0031-baked-classifier-no-prompt.md)); marked rows paired with OK
-samples, stored cut to one window, and the export's OK-sample check
-([section 10](10-critical-data-flows.md#capture-synchronize-and-export)); and
-Premium keeping uploaded data until the user asks (REQ-PREMIUM-SAME-TOOLS).
+**[status, 2026-11-14]** These later decisions take precedence where they meet
+this section:
+
+- no labels, criteria, calibration or evaluation, and categories from
+  LLM-named clusters
+  ([ADR-0029](adr/0029-llm-named-clusters-no-evaluation.md));
+- a prompt-free Mac model with a category head and request budget
+  ([ADR-0031](adr/0031-baked-classifier-no-prompt.md));
+- marked rows paired with OK samples, stored cut to one window, and the
+  export's OK-sample check
+  ([section 10](10-critical-data-flows.md#capture-synchronize-and-export));
+- Premium keeping uploaded data until the user asks (REQ-PREMIUM-SAME-TOOLS).
 
 ## 32.1 Apple constraints and evidence
 
@@ -149,46 +152,66 @@ manifest bytes (the suffix is one NUL byte). Verify using
 Bound parsing may read `key_id` to find an enrolled key; no manifest field is
 authority until verification. Hashes alone do not authenticate a publisher.
 
-Trust is scoped by publisher, public/personal audience and allowed profiles.
-Project public keys ship in the app. Self-hosted keys require explicit pairing
-and out-of-band fingerprint comparison, never enrollment from a downloaded
-manifest. Rotate through the app or explicit verified re-pairing; never trust a
-replacement because it accompanies new weights. Key removal/revocation blocks
-new imports and activation, including rollback; active revoked releases become
-unavailable until a trusted tuple is selected. Offline clients cannot know an
-unreceived revocation; disclose that limit instead of promising immediate recall.
+**Trust.** Trust is scoped by publisher, public/personal audience and allowed
+profiles. Project public keys ship in the app. Self-hosted keys require
+explicit pairing and out-of-band fingerprint comparison, never enrollment from
+a downloaded manifest. Rotate through the app or explicit verified re-pairing;
+never trust a replacement because it accompanies new weights. Key
+removal/revocation blocks new imports and activation, including rollback;
+active revoked releases become unavailable until a trusted tuple is selected.
+Offline clients cannot know an unreceived revocation; disclose that limit
+instead of promising immediate recall.
 
-The schema binds all blobs, input/output contracts (for the Mac model, the
-wrapper and request budget, 30.10), runtime envelopes, the category list and
-category head, provenance, licenses and Mac/derived lineage. Resolve blob
-paths only under the selected source, with no redirects or manifest-selected
-credentials. Verify exact size/digest before unpacking or invoking a parser.
-Reject absolute/traversing/duplicate paths, links, nested archives, unexpected
-files, over-expansion and unsupported operators. For Core ML, accept `.mlmodel`
-or a bounded ZIP of the complete `.mlpackage`, not remote `.mlmodelc`; GGUF is
-read only by the bundled pinned runtime. A profile's known app-side input/output
-contract and runtime envelope must match, not be redefined by the download.
-Personal releases must match the local owner and filter;
-an account scope is checked only when that source uses one. No unpolar account
-is required for imports. An unsigned user model can be packaged locally with
-the open-source tools and a user-owned signing key after explicitly accepting
-its source/hash; that signature asserts local selection, not publisher identity.
-`audience: public` names no owner; any other audience is the paired opaque
-owner subject. A `paired`
-release has one profile of each kind. A `user-import` may instead contain only
-the Mac profile, using the [unscreened import rule](08-ml-architecture.md#810-one-training-derived-ios-model).
-It cannot substitute a different primary's screen/fallback. Every `*_path` names one unique listed blob;
-the provenance blob contains the [release record](08-ml-architecture.md#87-model-release-record)
-without example text. A profile's `tuple_sha256` hashes the
+**What the manifest binds.** The schema binds all blobs, input/output
+contracts (for the Mac model, the wrapper and request budget, 30.10), runtime
+envelopes, the category list and category head, provenance, licenses and
+Mac/derived lineage. A profile's known app-side input/output contract and
+runtime envelope must match, not be redefined by the download. Every `*_path`
+names one unique listed blob; the provenance blob contains the
+[release record](08-ml-architecture.md#87-model-release-record) without
+example text.
+
+**Blobs and formats.** Resolve blob paths only under the selected source, with
+no redirects or manifest-selected credentials. Verify exact size/digest before
+unpacking or invoking a parser. Reject absolute/traversing/duplicate paths,
+links, nested archives, unexpected files, over-expansion and unsupported
+operators. For Core ML, accept `.mlmodel` or a bounded ZIP of the complete
+`.mlpackage`, not remote `.mlmodelc`; GGUF is read only by the bundled pinned
+runtime.
+
+**Audience and ownership.** `audience: public` names no owner; any other
+audience is the paired opaque owner subject. Personal releases must match the
+local owner and filter; an account scope is checked only when that source uses
+one. No unpolar account is required for imports. An unsigned user model can be
+packaged locally with the open-source tools and a user-owned signing key after
+explicitly accepting its source/hash; that signature asserts local selection,
+not publisher identity.
+
+**Release kinds.** A `paired` release has one profile of each kind. A
+`user-import` may instead contain only the Mac profile, using the
+[unscreened import rule](08-ml-architecture.md#810-one-training-derived-ios-model).
+It cannot substitute a different primary's screen/fallback.
+
+**Tuple hash and lineage.** A profile's `tuple_sha256` hashes the
 [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785) canonical JSON array of that
 profile with `tuple_sha256` omitted as the first element, and the array of its
 directly referenced blob entries sorted by path as the second element.
-Provenance must not reference this hash recursively.
-`derived_from` equals the Mac tuple hash, including any adapter, not only base
-weights. Signed primary metadata suffices to validate lineage on iOS.
-Persist the highest sequence per signer/audience/filter; reject network replay
-and same-sequence equivocation. Explicit rollback may select a retained trusted
-older release but never lowers that high-water mark. MODEL-06 covers this section.
+Provenance must not reference this hash recursively. `derived_from` equals the
+Mac tuple hash, including any adapter, not only base weights. Signed primary
+metadata suffices to validate lineage on iOS.
+
+**Replay.** Persist the highest sequence per signer/audience/filter; reject
+network replay and same-sequence equivocation. Explicit rollback may select a
+retained trusted older release but never lowers that high-water mark.
+
+**Artifact pipeline.** The proposed `tools/repo fetch-artifact --release-url
+URL --release-sha256 DIGEST --trust-scope project --profile PROFILE --out
+DIRECTORY` implements this section before exposing candidate files to later
+tools. Public CI accepts only project `paired` public/synthetic releases,
+never personal artifacts; self-hosted private validation runs the same checks
+without uploading user data.
+
+MODEL-06 covers this section.
 
 ## 32.5 Core ML preparation and recoverable activation
 
@@ -249,9 +272,3 @@ and compatibility gates without a maintainer account or a Premium service.
 untrusted artifact, replay, interrupted install and stale-generation presentation
 fail the mapped gates; the previous release is preserved. No Apple approval,
 device security result or runtime implementation is claimed by these documents.
-
-The artifact pipeline's proposed `tools/repo fetch-artifact --release-url URL
---release-sha256 DIGEST --trust-scope project --profile PROFILE --out DIRECTORY`
-implements section 32.4 before exposing candidate files to later tools. Public
-CI accepts only project `paired` public/synthetic releases, never personal artifacts;
-self-hosted private validation runs the same checks without uploading user data.
