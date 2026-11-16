@@ -30,21 +30,23 @@ Apple device
                               explicit import on each device
 ```
 
-**[verified]** Apple documents separate containing-app, JavaScript and native app
-extension sandboxes. A content script relays through extension background code;
-native messaging reaches the native app extension. This is not a guarantee that
-the containing iOS app can service inference while Safari is running.
-[Apple messaging](https://developer.apple.com/documentation/safariservices/messaging-between-the-app-and-javascript-in-a-safari-web-extension).
+**[verified]** The containing app, the extension's JavaScript and the native
+app extension run in separate sandboxes, and a content script reaches native
+code only through the background script
+([section 6](06-plugin-architecture.md#official-platform-constraints)). This
+does not guarantee that the containing iOS app can serve inference while
+Safari is running.
 
 **[assumption / release blocker]** The chosen native inference runtime, model
 format, request lifecycle, load time and memory budget must work in the actual
-supported process on physical iPhone/iPad hardware. No always-running companion,
-unbounded background execution, or automatic iOS app-to-page push is assumed.
-Inference runs in the native extension process with the platform's prepared
-profile model (a compact encoder on iOS, a small basal model on Mac); the containing app prepares that model and is never on the live path
-([section 30](30-inference-placement.md)). The process ceiling and lifetime are
-measured first, in Phase 0 ([section 25.3](25-roadmap.md#253-phase-0-feasibility-measurement)),
-against the budgets in [section 29](29-device-performance.md).
+supported process on physical iPhone and iPad hardware. No always-running
+companion, unbounded background execution or automatic iOS app-to-page push is
+assumed. Inference runs in the native extension process with the platform's
+prepared profile model; the containing app prepares that model and is never on
+the live path ([section 30](30-inference-placement.md)). The process ceiling
+and lifetime are measured first, in Phase 0
+([section 25.3](25-roadmap.md#253-phase-0-feasibility-measurement)), against
+the budgets in [section 29](29-device-performance.md).
 
 | Boundary | Allowed data | Authority and restrictions |
 |---|---|---|

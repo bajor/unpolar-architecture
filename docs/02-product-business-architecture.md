@@ -4,7 +4,7 @@ type: Requirements
 # 2. Product and Business Architecture
 
 **[design choice]** These are product requirements, not claims of implemented
-capability. The existing product-intent clarification is preserved below.
+capability. Section 2.0 is the product owner's text.
 
 ## 2.0 Product intent and user control
 
@@ -127,7 +127,11 @@ or iPad. The product owner chose one training: each starting model and each
 personal adaptation is trained once, on the Mac model, and the iPhone and iPad
 model is derived from it ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model),
 [ADR-0025](adr/0025-one-training-derived-ios-model.md)). REQ-MODEL-CHOICE's
-"stock basal" therefore means stock pico on Mac and its derived model on iOS. Because the Mac model ships without a prompt, stock pico on Mac runs with a project-made adapter and category head that bake in its six questions ([section 30.10.4](30-inference-placement.md#30104-the-model-carries-its-questions)); the owner confirms this reading ([section 18](18-risks-and-unknowns.md)).
+"stock basal" therefore means stock pico on Mac and its derived model on iOS.
+Because the Mac model ships without a prompt, stock pico on Mac runs with a
+project-made adapter and category head that bake in its six questions
+([section 30.10.4](30-inference-placement.md#30104-the-model-carries-its-questions));
+the owner confirms this reading ([section 18](18-risks-and-unknowns.md)).
 
 This table is the only definition of requirement IDs. Tests carry these IDs as
 tags and the TRACE-01 gate ([section 20](20-enforcement.md)) fails when an ID
@@ -170,9 +174,10 @@ extensions, plugins, ML inference, training and derivation tools,
 synchronization and shared contracts (REQ-OPEN-SOURCE,
 [ADR-0027](adr/0027-free-app-closed-premium-service.md)). All Premium code,
 the service and its in-app part, is closed so it cannot be copied and resold,
-and Premium is built only after releases R1 to R3 are complete. There are two operating modes. The
-application must remain fully usable without our commercial infrastructure, and
-a user who never pays loses nothing except managed training.
+and Premium is built only after releases R1 to R3 are complete. There are two
+operating modes. The application must remain fully usable without our
+commercial infrastructure, and a user who never pays loses nothing except
+managed training.
 
 ### Mode A: Community / Self-Hosted (intended V1)
 
@@ -287,8 +292,8 @@ When Premium exists, it adds an orchestration policy on top of the same contract
   since the last training.
 - **Manual trigger**: up to N times per month.
 - **Dataset revision**: each fine-tune pins the **dataset revision** it used
-  (see docs/11); the next round trains on everything collected so far, so
-  nothing is dropped between rounds.
+  ([section 11](11-versioning-architecture.md)); the next round trains on
+  everything collected so far, so nothing is dropped between rounds.
 - **Same tools, no comparison**: each release is delivered with its
   categories; uploaded data and produced models are kept until the user asks
   for their removal (REQ-PREMIUM-SAME-TOOLS).
