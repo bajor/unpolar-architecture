@@ -14,7 +14,6 @@ framework or use Git/Entire as an application data store.
 |---|---|---|
 | Feedback | Immutable operation ID/digest plus observed causal heads | Duplicate delivery is idempotent; undo is explicit; missing predecessor remains pending; conflicts are explicit |
 | Settings | Revision with causal predecessor | Pure validation; concurrent incompatible edits require explicit resolution; restore appends a new revision |
-| Category definitions/membership | Stable category ID plus definition revision | Rename retains identity; split/merge requires new membership; absent producer means organization only |
 | Dataset | Exact snapshot membership/digests and projection revision | Reproduce the same input independently; new/unsynced events do not mutate an in-flight snapshot |
 | Model tuple | Base, adapter, tokenizer, runtime/quantization, category list, profile and purpose digests; derived artifacts add the parent primary digest | Validate as one tuple; preserve previous valid tuple; compatibility rechecked on rollback |
 | Activation | Device-local monotonically advancing generation | Compare-and-swap and crash journal; remote metadata never silently selects active weights |

@@ -87,9 +87,7 @@ before first use (section 31.5). Premium comes only after R1 to R3.
 then add `youtube`, and later sites one at a time, each with its own fixtures
 and journeys ([section 6](06-plugin-architecture.md#site-plugins)). The switches
 ship with the first plugin, so adding a site never changes the settings model.
-Every requirement in section 2 is kept; this
-table only orders delivery. User-created topic categories are not scheduled
-until a category-membership producer exists (section 7).
+Every requirement in section 2 is kept; this table only orders delivery.
 
 ## 25.5 Existing shared-infrastructure drafts
 

@@ -141,8 +141,7 @@ forces local activation.
 
 1. A personal model's categories change only when the framework trains again on
    the current collected rows; activating the new release invalidates older
-   predictions. Renaming an organizational category is not permission to invent
-   membership.
+   predictions.
 2. Undo changes preference projection. Erasure separately removes captured payloads
    and propagates tombstones through known stores/receipts. Report uncontrolled
    exported-copy and trained-model limitations from section 9.

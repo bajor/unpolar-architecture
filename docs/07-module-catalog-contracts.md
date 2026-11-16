@@ -52,7 +52,7 @@ that advanced type machinery is required in Swift, TypeScript or Python.
 |---|---|---|
 | `SitePlugin`, content-filtering | `PageSession + CapabilitySet -> ContentObservation[]`; generation-bound `PresentationCommand -> Applied | Stale | Unsupported` | Runs only while its site's state is `on` ([section 6](06-plugin-architecture.md#activation-on-a-page)); match approved origin; bounded extraction; preserve content/accessibility; no persistence, inference or settings logic in site code |
 | `InferencePort`, content-filtering | `InferenceRequest(inputDigest, profile, artifactSet, contextRevision, tokenBudget) -> ClassificationObservation` | Validate model/profile compatibility; scores identify exact inputs; no user text in diagnostics; resource failure leaves content revealable; the request is cut to the model's request budget and checked as a whole, an over-limit request is `Unavailable(promptTooLong)` and is never sent, and a batch never exceeds `n_ctx` tokens (30.10.3) |
-| `EvaluatePresentation`, content-filtering | Immutable observation + preferences + optional category membership + page/generation/reveal state -> instruction | Pure; dims only when some category's answer is yes ([section 8.3](08-ml-architecture.md#83-categories-and-the-yes-or-no-decision)); missing/untrusted evidence cannot dim; reveal/disable and current generation take precedence |
+| `EvaluatePresentation`, content-filtering | Immutable observation + preferences + page/generation/reveal state -> instruction | Pure; dims only when some category's answer is yes ([section 8.3](08-ml-architecture.md#83-categories-and-the-yes-or-no-decision)); missing/untrusted evidence cannot dim; reveal/disable and current generation take precedence |
 | `Capture`, feedback-collection | `CaptureRequest(eventId, marked: RedactedText or metadata-only, okSample: RedactedText or pending, source identity, observationStatus) -> DurableReceipt | CaptureError` | Only the redactor constructs `RedactedText` (31.2); the OK sample is an item scrolled past and never marked, on the same site ([section 6](06-plugin-architecture.md#siteplugin-contract)); a pending OK sample is filled by the next item scrolled past; inference-independent; receipt only after atomic content/event/outbox commit; replay of same ID and digest returns same receipt |
 | `FeedbackTransition`, feedback-collection | Immutable causal event set + `MarkUnwanted | Revoke(observedHeads) -> projection + declared effects` | Minus is preference only; undo removes the mark and its OK sample; unresolved conflicts/revoked marks excluded from training |
 | `CollectionStatistics`, feedback-collection | Event log + capture statuses + export receipts -> counts by status and rows collected per week | Pure and on device only; the same log gives the same result ([section 31.7](31-privacy-consent-and-legal-notices.md#317-collected-data-see-remove-and-count)) |
@@ -74,11 +74,6 @@ that advanced type machinery is required in Swift, TypeScript or Python.
 `Unavailable(reason)`. `CategoryAnswers` holds one yes or no per category of the
 model named in the provenance, stock or personal; an answer for a category the
 model does not list cannot be constructed.
-
-`CategoryMembership` identifies content/input digest, category-definition revision,
-producer and confidence/abstention. User-created topic groups are organizational
-until a verified membership producer exists. Merge/split creates new definitions
-and invalidates membership; policy cannot infer topic membership from rhetoric.
 
 `PresentationCommand` binds page session, content identity/revision, DOM binding,
 policy revision, model generation and request generation. The adapter compares
@@ -119,7 +114,8 @@ to execute it indefinitely after consent changes.
 
 ## Compatibility and substitution
 
-1. Version schema, semantic contract, normalization and model-input revisions. SemVer labels describe a change; they do not establish compatibility.
+1. Version schema, semantic contract, normalization and model-input revisions.
+   SemVer labels describe a change; they do not establish compatibility.
 2. Check old producer/new consumer and new producer/old consumer fixtures, strict
    decoding, unknown fields/enum values, defaults, numeric limits and migrations.
 3. Keep golden fixtures from every supported released app version. Persisted
@@ -132,8 +128,10 @@ to execute it indefinitely after consent changes.
 6. Replace an implementation only after the same conformance/state-machine/property
    suite passes, including cancellation, retry, privacy and resource failures.
 
-**Acceptance:** Swift and TypeScript round-trip every golden fixture; malformed values fail at construction; cancellation/commit races are
-observable; mixed-version consumers pass or reject explicitly; seeded stale-cache,
-recycled-DOM, lost-receipt and mismatched-category-list defects fail mandatory gates.
+**Acceptance:** Swift and TypeScript round-trip every golden fixture; malformed
+values fail at construction; cancellation/commit races are observable;
+mixed-version consumers pass or reject explicitly; seeded stale-cache,
+recycled-DOM, lost-receipt and mismatched-category-list defects fail mandatory
+gates.
 See [sections 20](20-enforcement.md) and
 [27](27-functional-core-verification.md) for execution and evidence contracts.

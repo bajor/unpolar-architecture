@@ -16,7 +16,6 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 | FeedbackEvent | feedback-collection | Event/device/account namespace, capture ref, mark/undo operation, causal predecessor IDs |
 | ClassificationObservation | content-filtering | Exact model/base/adapter/category-head/category-list/runtime/tokenizer/wrapper/profile/input/context revisions; answered or unavailable |
 | UserPreferences | filter-settings | Immutable revision, enable/reveal settings, filtering on/off and on/off per `SiteId` ([section 6](06-plugin-architecture.md#choosing-sites)) |
-| CategoryMembership | producing feature contract | Content digest, definition revision, producer and evidence status; no inferred membership from rhetoric scores |
 | Sync state and delivery receipts | device-sync | Account partition, cloud change state, exact acknowledged IDs/digests, retry/consent scope |
 | DatasetSnapshot | device-sync | Exact eligible event IDs/digests, causal projection, schema/profile versions and sync boundary |
 | Category list and example manifest | local-training | Cluster constants, naming LLM and prompt digests, each category's name, description and cluster size, dropped-cluster count, and the yes and no example IDs ([section 8.8](08-ml-architecture.md#88-personal-training-from-llm-named-clusters)) |

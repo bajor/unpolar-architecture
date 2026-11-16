@@ -21,7 +21,7 @@ source for that license, not an agent's summary.
 | Base model/runtime | Exact artifact/source revision, complete upstream license/NOTICE, transitive base lineage, tokenizer/runtime and distribution constraints |
 | Dataset | Immutable source/content revision, actual applicable terms, collection/annotation provenance, permitted uses, attribution and restrictions |
 | Personal capture/export | User-controlled private material, destination consent and retention/deletion contract; not project-owned public training data |
-| Produced model/adaptation | Dataset/base lineage, applicable inherited obligations, evaluation and explicit redistribution approval; no automatic Apache relicensing |
+| Produced model/adaptation | Dataset/base lineage, applicable inherited obligations and explicit redistribution approval; no automatic Apache relicensing |
 | Distillation corpus and derived model | Corpus terms must permit training use. The derived model card lists the student initialization license (e5-small MIT), the primary it learned from (pico, Apache-2.0, with Qwen attribution) and the corpus terms; Apache-2.0 allows distributing them either way, because the card carries the notices ([review, section 5](research/2026-11-11-commercial-use-legal-review.md#5-derived-ios-weights)) |
 
 **[verified, upstream licenses]** Copied skill notices are MIT:
