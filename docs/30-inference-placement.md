@@ -354,7 +354,8 @@ the license of every input in the
 Answered by M-2026-11-11: the mobile limit and its kill reason, how mapped and
 copied weights count, Core ML CPU and Neural Engine on all floor devices, GPU
 behavior on iPad, pico on all three devices, and iPad lifetime with a model
-resident. Still open:
+resident. The inference cases below precede R2; item 8 is due before R1's first
+submission and item 9 belongs to R3 production, not R2 artifact acceptance:
 
 1. iPhone P1: every compute unit with every output checked, and lifetime with
    the encoder resident under iOS 27 rules.
@@ -371,7 +372,7 @@ resident. Still open:
    design depends on it).
 8. A TestFlight install on the floor iPad with `iphone-performance-gaming-tier`
    before the first submission (29.5).
-9. One full derivation from stock pico (8.10): step 2 throughput and the
+9. **R3 only:** one full derivation from stock pico (8.10): step 2 throughput and the
    device checks of the result.
 10. Decide: which stock categories R2 asks (30.7); Neural Engine on iOS after
     item 3.

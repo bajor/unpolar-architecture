@@ -69,7 +69,7 @@ policy changes are protected inputs, not a way to skip the consuming modules.
 
 | First required | Gate cases |
 |---|---|
-| R1 | Repository/build gates; consent, site activation, local capture/undo/removal, BUDGET-04, privacy, storage, licensing of bundled tokenizer assets, collection performance and Apple submission |
+| R1 | Repository/build gates; consent, site activation, local capture/undo/removal, local capture FORM-01, BUDGET-04, privacy, storage, licensing of bundled tokenizer assets, collection performance and Apple submission |
 | R2 | MODEL gates, inference PERF-01/PERF-08 and BUDGET-01 to BUDGET-03; model TOK-01, CAT-01 decision policy, CON-02 model schema and SEC-02 downloads; model activation FORM-01 |
 | R3 | Sync/export cases of PAIR-01, VIEW-01, PRIV and SEC gates; DATA-01, CON-02 datasets, training cases of MODEL-04/TOK-01/CAT-01/BUDGET-01, TOOL-01 and sync FORM-01 |
 

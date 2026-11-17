@@ -45,8 +45,9 @@ Legend: --> must merge before.
 ## 25.3 Phase 0: feasibility measurement
 
 **[design choice]** R1 measures and verifies its collection path, storage window,
-redaction, lifecycle and store eligibility before collection ships. The following
-inference work blocks R2, not R1. The inference questions are owned by
+redaction, lifecycle and store eligibility before collection ships, including the
+floor-iPad TestFlight install in section 29.5. The following inference work blocks
+R2, not R1. The inference questions are owned by
 [section 30.9](30-inference-placement.md#309-measurements-and-decisions-still-needed).
 **Status 2026-11-11:** [M-2026-11-11](measurements/2026-11-11-extension-model-load/index.md)
 measured the real limit, mapped against copied weights, Core ML compute units
@@ -58,9 +59,7 @@ Before R2, add the inference harness, model-artifact pipeline and its skills:
 1. Energy and thermal cost of a scroll session, A/B (section 29.7).
 2. Bundle size of the one encoder artifact with both batch shapes, and of
    pico if bundled.
-3. A TestFlight build with `iphone-performance-gaming-tier` installs on the
-   floor iPad (section 29.5).
-4. **The request-budget spike** ([section 30.10.5](30-inference-placement.md#30105-the-spike-measure-first-then-set-numbers)):
+3. **The request-budget spike** ([section 30.10.5](30-inference-placement.md#30105-the-spike-measure-first-then-set-numbers)):
    last-token pooling with a LoRA adapter, wrapper tokens, latency by sequence
    count and request length, memory, bytes per token and the decision of every
    `request_budget` value. It runs before the Mac profile or any feature that
