@@ -1,8 +1,11 @@
+env:
+  UNPOLAR_RELEASE: R3
+
 agents:
   queue: linux
 
 steps:
-  - label: ":mag: make check-fast (OWN-01 DEP-01 PURE-01 FMT-01 LINT-01 CMT-01 SIZE-01 GEN-01 SKL-01 HYG-01 MODEL-01 MODEL-04 PERF-03 PERF-04 PERF-05 BUDGET-03 DEV-01 LIC-01 FREE-01 OSS-01 SITE-01)"
+  - label: ":mag: make check-fast (OWN-01 DEP-01 PURE-01 FMT-01 LINT-01 CMT-01 SIZE-01 GEN-01 SKL-01 HYG-01 MODEL-01 MODEL-04 PERF-03 PERF-04 PERF-05 BUDGET-03 DEV-01 LIC-01 FREE-01 OSS-01 SITE-01 REL-01)"
     key: repo-checks
     command: make check-fast
     timeout_in_minutes: 10
@@ -217,6 +220,7 @@ steps:
     key: local-training
     if_changed:
       - features/local-training/**
+      - features/model-management/**
       - shared/contracts/**
     steps:
       - label: "local-training: python module-check, cluster and derivation types, licenses, scrub and export (TYPE-01 TEST-01 PROP-01 MODEL-04 LIC-01 PRIV-01 CAT-01 PAIR-01 BUDGET-01 BUDGET-02 TOK-01)"

@@ -76,6 +76,9 @@ which the mapping measurements confirm.
 
 These are the only definitions; `perf/budgets.yaml` holds the same values and
 every gate reads it ([example](specs/budgets.example.yaml)).
+Collection budgets and standalone capture-tokenizer memory are due before R1;
+inference budgets and model checks before R2 ([scope](20-enforcement.md#203-gate-catalog)).
+The example ledger's inference totals do not measure the R1 capture tokenizer.
 
 | Profile | Limit basis | Peak handler footprint cap | Model artifact cap | Measured candidate |
 |---|---|---:|---:|---|
@@ -264,7 +267,7 @@ Lessons from M-2026-11-11 are rules here **[design choice]**:
 
 A step fails when the candidate exceeds a hard cap, exceeds a budget's absolute
 `max`, or exceeds the `main` baseline by more than `max_regression_pct` and the
-excess reproduces on one automatic rerun. A `null` budget blocks release. An
+excess reproduces on one automatic rerun. A `null` applicable budget blocks release. An
 unexecuted required device row blocks the tier it belongs to.
 
 | Tier | Trigger | Devices | Checks |

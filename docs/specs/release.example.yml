@@ -1,5 +1,6 @@
 env:
   UNPOLAR_TIER: release
+  UNPOLAR_RELEASE: R3
 
 agents:
   queue: release
@@ -10,7 +11,7 @@ steps:
     command: make release-archive && tools/repo release-payload seal build/release
     timeout_in_minutes: 60
 
-  - label: ":scales: release verification, MODEL-02 and LEGAL-01 on the payload"
+  - label: ":scales: release verification, REL-01, MODEL-02 and LEGAL-01 on the payload"
     key: release-verify
     depends_on: archive
     command: tools/repo release-payload fetch build/release && make release-verify PAYLOAD=build/release && make model-size-built PAYLOAD=build/release && make legal-verify PAYLOAD=build/release

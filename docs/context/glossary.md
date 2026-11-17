@@ -13,7 +13,7 @@ authoritative; this page is a short reminder.
 | Category | What a model detects, answered yes or no per item: six built-in categories for stock pico, LLM-named clusters for a personal model. Section 8.3. |
 | OK sample | One random item the user scrolled past without marking it, collected and redacted with each minus mark; the no example paired with that mark in training. Sections 2.0 and 6. |
 | RedactedText | The only form in which captured text can be stored, synced or exported: built by the redactor after Apple's `NSDataDetector` replaced links, e-mail addresses, phone numbers and postal addresses with placeholders. Section 31.2. |
-| Storage window | The most text a stored row holds: the stock Mac model's post token limit, counted with the pico tokenizer, the same on every device. Section 30.10.3. |
+| Storage window | The versioned, model-independent maximum stored prefix, identical across devices. [Capture window](../09-data-architecture.md#capture-window). |
 | Text hash | SHA-256 over a row's site ID and stored text, computed only during an export; the export removes OK samples whose hash matches a marked row. Section 10. |
 | Collected data screen | The screen in the containing app that lists every collected row, removes rows, previews exports and shows collection statistics. Section 31.7. |
 | Site plugin | The bundled TypeScript and fixtures for one website (X, YouTube and later others) under `features/content-filtering/sites/<site>`, listed in the registry's `sites` field; it acts only while the user has its site on. Section 6. |

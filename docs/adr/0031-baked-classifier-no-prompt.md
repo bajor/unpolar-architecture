@@ -62,8 +62,9 @@ Evidence **[verified, sources read 2026-11-14]**:
   part of the model tuple hash and swapped with the model
   (REQ-REQUEST-BUDGET). No number is set before the measurement spike
   ([30.10.5](../30-inference-placement.md#30105-the-spike-measure-first-then-set-numbers)).
-- **Store what the model reads.** A captured row holds the redacted text cut
-  to the active model's post token limit, nothing more.
+- **Store one bounded prefix.** **[design choice, amended 2026-11-17]** The
+  [capture window](../09-data-architecture.md#capture-window) is independent of
+  model choice, so R1 collection works before inference exists.
 - **Page text cannot forge control tokens.** Posts are tokenized with
   special-token parsing off; this replaces the FORMAT2 escaping.
 - **iOS** is unchanged: the encoder already reads only the post. Derivation

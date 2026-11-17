@@ -6,7 +6,7 @@ polarizing or unwanted. The user defines the filter; the authors do not.
 [Product requirements](docs/02-product-business-architecture.md#20-product-intent-and-user-control)
 are authoritative.
 
-**Status (2026-11-16 UTC):** proposed architecture, under review. No product
+**Status (2026-11-17 UTC):** proposed architecture, under review. No product
 code exists. After approval this content moves into the product monorepo
 `et/unpolar/unpolar` as `docs/architecture/` ([roadmap](docs/25-roadmap.md)).
 
@@ -17,7 +17,7 @@ code exists. After approval this content moves into the product monorepo
 3. [Monorepo](docs/05-monorepo.md): repositories, layout, module registry, impact analysis.
 4. [Enforcement](docs/20-enforcement.md): every gate, hook and protected path.
 5. [Inference profiles](docs/30-inference-placement.md) and [performance engineering](docs/29-device-performance.md): which model runs where, caps, gates, device coverage.
-6. [Roadmap](docs/25-roadmap.md): Phase 0 measurement and bootstrap PRs.
+6. [Roadmap](docs/25-roadmap.md): R1 local collection, R2 inference with prebuilt defaults and imports, R3 sync/export and training; release-specific prerequisites.
 
 ## Index
 

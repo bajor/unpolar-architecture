@@ -1,5 +1,6 @@
 env:
   UNPOLAR_TIER: model-artifact
+  UNPOLAR_RELEASE: R3
 
 agents:
   queue: macos

@@ -1,5 +1,5 @@
 schema: 1
-status: caps_and_envelope_from_M-2026-11-11_budgets_and_request_budget_null_until_phase_0
+status: caps_from_M-2026-11-11_collection_budgets_due_R1_inference_budgets_due_R2
 measurement: docs/measurements/2026-11-11-extension-model-load/index.md
 devices:
   floor-iphone:
@@ -77,10 +77,14 @@ envelope:
     readout: native_category_head
     prompt: none
     screen: ios-encoder-cpuOnly
+capture_profile:
+  version: 1
+  tokenizer_sha256: null
+  storage_token_limit: {value: null, cites: null}
+  item_text_byte_cap: {value: null, cites: null}
 request_budget:
   definition: docs/30-inference-placement.md#3010-request-budget-post-limit-request-size-and-parallelism
   spike_status: not_run
-  item_text_byte_cap: {value: null, cites: null}
   max_post_tokens: {value: null, cites: null}
   min_post_tokens: {value: null, cites: null}
   allowed_parallel_sequences: {value: [1, 8], cites: docs/measurements/2026-11-11-extension-model-load/index.md}

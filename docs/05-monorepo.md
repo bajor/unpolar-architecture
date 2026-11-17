@@ -84,6 +84,13 @@ messaging (section 5.6).
 `modules.yaml` is the single source for ownership and dependencies. Example:
 [modules.example.yaml](specs/modules.example.yaml).
 
+**[design choice]** The example is the full R3 target, not the R1 bootstrap input.
+Root `target_release` is the protected current milestone (R1, R2 or R3). The live
+registry lists only implemented requirement portions and real imports: R1 has no
+model-management, device-sync or local-training dependency; add those edges only
+when their capability ships. `release` means the module's first functionality,
+not completion of every capability. REL-01 and TRACE-01 enforce this staging.
+
 | Field | Meaning | Rule |
 |---|---|---|
 | `id` | Stable module name | Lowercase kebab case; never reused |

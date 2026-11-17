@@ -54,9 +54,9 @@ without a human unblocking the build.
 
 | Release | Scope |
 |---|---|
-| R1 | Safari extension on iOS, iPadOS and macOS; site plugins for X and YouTube with per-site switches; bundled profile models; dim and reveal; local minus and undo capture |
-| R2 | CloudKit sync, export, dataset-tuned starting model, validated model import and rollback |
-| R3 | Self-hosted personal training: categories from LLM-named clusters of the user's collected rows |
+| R1 | Apps and local collection only: consent, X/YouTube site controls, minus/undo, redaction, storage, viewing, removal and statistics |
+| R2 | Local inference, dim/reveal, compatible prebuilt bundled defaults, validated model import, choice and rollback |
+| R3 | Optional sync, consented export, dataset-tuned models and the complete self-hosted training/derivation framework |
 
 The releases order delivery so that each can be solid before the next starts;
 every requirement in [section 2](02-product-business-architecture.md) is kept.
@@ -64,6 +64,9 @@ Modules and requirements per release:
 [section 25.4](25-roadmap.md#254-releases-after-bootstrap).
 
 ## Top risks
+
+Compatible prebuilt defaults are an unresolved R2 prerequisite, not a reason to
+move training into R1 or R2 ([release boundary](25-roadmap.md#254-releases-after-bootstrap)).
 
 1. Device evidence is partial: both profile models ran in the handler within
    the caps, with synthetic inputs. Follow-up runs, energy and real text remain

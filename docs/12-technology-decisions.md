@@ -22,7 +22,7 @@ a bootstrap PR in [section 25](25-roadmap.md) qualifies it.
 | Cluster naming LLM | basal-omni-1.1-max (Gemma 4 12B, Apache-2.0) run locally on user-controlled or Premium hardware ([section 8.8](08-ml-architecture.md#88-personal-training-from-llm-named-clusters)) | Never shipped in the app; register inputs only ([section 14](14-licensing-strategy.md#commercial-use-register)) |
 | Derivation | `local-training derive`: PyTorch distillation and pruning, `coremltools` quantization and export; corpus scores from the shipped primary GGUF on the pinned llama.cpp | One training (ADR-0025); MODEL-04 lineage gate |
 | Persistence | Process-safe local store in the App Group behind feature-owned ports | Crash, concurrency and erasure tests required |
-| Sync (R2) | Account-partitioned CloudKit private database | Scheduling is opportunistic; local pending state explicit |
+| Sync (R3) | Account-partitioned CloudKit private database | Scheduling is opportunistic; local pending state explicit |
 | Apple interactive tools | Official `xcrun mcpbridge` | Discover the installed tool schema before use |
 | Apple scripted tools | `xcodebuild`, `simctl`, `devicectl`, `xcresulttool`, `xctrace` | Pin Xcode in the CI image; read installed help |
 | Performance | XCTest metrics, Instruments Power Profiler, `xctrace` | Physical devices only; see section 29 |

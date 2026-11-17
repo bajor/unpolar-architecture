@@ -231,8 +231,9 @@ into the model, so the app ships and sends no prompt
   the memory guard and governor apply as for bundled models. Users make them
   with the open-source toolkit (`local-training train`, `derive`, `check` and
   `package`, section 8.11) on their own hardware, or any tool that produces the
-  same contract; either way the release needs a passing `local-training check`
-  report, the same checks as the project's releases. A model that expects its
+  same contract; either way the app runs the same checks as for project releases
+  ([section 8.5](08-ml-architecture.md#85-device-checks)), without a training CLI
+  or report prerequisite. A model that expects its
   rubric and questions in a prompt does not meet the contract until training
   bakes them in. A user's model and data are theirs: the license register
   governs only what the project ships and runs.
@@ -313,7 +314,7 @@ next process:
 - Of the six supplied dimensions, us-vs-them, dehumanization and fearmongering
   map to established constructs and datasets. Rage bait, spam and promotion do
   not, and no Polish data was found for them. **[decision needed]** Which of
-  the six the stock model asks in R1: all six, or only the three grounded
+  the six a stock default asks in R2: all six, or only the three grounded
   ones. There is no per-category switch (section 2.0), so a category the
   stock model asks always covers the items it answers yes for.
 - The main documented false positives are quotation and counter-speech (for
@@ -338,7 +339,7 @@ the license of every input in the
   (Python, Apple silicon, 16 GB or more). basal's guide recommends at least
   500 training and 300 held-out decisions per question type and a calibration
   refit, which unpolar does not use (8.1). Training is not a shipped in-app
-  feature in R1.
+  feature in any app; the external training pipeline starts in R3.
 - **iOS.** No training on labels: full derivations by the project per
   starting-model release, head-only derivations on user hardware for personal
   categories, and a full derivation per user in Premium (8.10 rule 4).
@@ -372,7 +373,7 @@ resident. Still open:
    before the first submission (29.5).
 9. One full derivation from stock pico (8.10): step 2 throughput and the
    device checks of the result.
-10. Decide: which stock categories R1 asks (30.7); Neural Engine on iOS after
+10. Decide: which stock categories R2 asks (30.7); Neural Engine on iOS after
     item 3.
 11. The unscreened Mac mode (a Mac model without a measured screen, 8.10
     rule 5): latency and energy on real pages with pico evaluating every
@@ -519,20 +520,9 @@ Legend: [ ] stored value; ( ) computed step; --> feeds.
    `n_ctx`.
 5. **Cache identity.** The post and request token limits are part of the
    inference-cache key (section 9).
-6. **Store only what the model reads, in one form [user requirement,
-   2026-11-14].** Every row, a marked item or its OK sample, is stored as its
-   redacted text (31.2) cut with the same function to one storage window on
-   every device: the stock Mac model's post token limit, counted with the pico
-   tokenizer. That is the most any model trained from the rows reads, because
-   only the Mac model is trained (8.10), and it gives equal items equal stored
-   text, which the export relies on (section 10). On Mac the handler cuts at
-   capture with the tokenizer it already runs. The iPhone and iPad handler
-   does not load the pico tokenizer (its ledger, 30.3): it stores the
-   redacted text cut to `item_text_byte_cap`, and the containing app cuts
-   the row to the storage window the next time it runs, and in any case
-   before an export reads it **[design choice]**. The row records the window
-   and the tokenizer digest. A model with a smaller post limit cuts the text
-   again when it trains.
+6. **Stored text.** The model-independent [capture window](09-data-architecture.md#capture-window)
+   ships in R1, without model weights. Inference and training may cut the stored
+   prefix further for their own budgets; model choice never changes stored rows.
 
 Training, derivation scoring and every benchmark build requests with the same
 function and the model's own budget (8.8, 8.10). One implementation exists per
@@ -596,7 +586,8 @@ and records device, OS build, runtime and tokenizer digest.
    `n_ctx` 2,048 and 4,096; the recurrent state per sequence.
 4. **Bytes per token.** Worst case over Polish diacritics, emoji sequences,
    placeholders such as `[URL]`, and text that contains special-token strings.
-   Sets `item_text_byte_cap` from `max_post_tokens`.
+   Checks the R1 `capture_profile.item_text_byte_cap` against the candidate's
+   request limits; it does not redefine the stored-text profile.
 5. **Length distribution.** Share of fixture items (Civil Comments, unpolar
    synthetic text) that each post limit cuts. It describes input length only,
    not model quality (ADR-0029); real pages may differ **[assumption]**.
@@ -605,8 +596,7 @@ and records device, OS build, runtime and tokenizer digest.
    of git), and that special-token parsing off keeps page text from producing
    wrapper tokens.
 7. **Decision.** The per-item latency budget, `min_post_tokens`,
-   `max_post_tokens`, the allowed sequence counts and
-   `item_text_byte_cap`, each cited to its measurement record.
+   `max_post_tokens` and allowed sequence counts, each cited to its measurement record.
 
 **Not measured by this spike:** how closely the baked stock adapter reproduces
 the prompted stock model. ADR-0029 forbids comparing models, so measuring it

@@ -7,6 +7,10 @@ status: Proposed
 **[design choice]** Actors execute effects; domain functions only return immutable
 state transitions and effect descriptions. All flows use the typed outcomes in
 [section 7](07-module-catalog-contracts.md). There is no product implementation yet.
+**[design choice]** These are the complete V1 flows: R1 stops after local capture;
+R2 adds inference and imports prebuilt artifacts directly at step 4 of the model
+flow, without training; R3 adds sync/export and training steps 1 to 3
+([release scope](25-roadmap.md#254-releases-after-bootstrap)).
 
 ```text
 Legend: --> device-local flow; ==> authorized external transfer

@@ -2,6 +2,8 @@
 
 This directory composes features into the iOS, iPadOS and macOS app and the
 Safari Web Extension. It holds wiring only: no decisions, no persistence logic.
+R1 wires local collection only; model preparation, inference and import start
+in R2. Never add training or sync/export dependencies before R3 (REL-01).
 
 - Build and test with `make apple-test DESTINATION=ios-simulator` or
   `DESTINATION=macos`. Use the `apple-build-verify`, `apple-debug` and

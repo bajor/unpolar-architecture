@@ -34,6 +34,10 @@ from the Python repository to every weight file.
 
 ## Commercial-use register
 
+**[design choice]** The product register lives at root `licenses.yaml`, independent
+of the R3 training module. It covers R1 tokenizer assets, R2 prebuilt defaults
+and R3 training inputs as each ships (LIC-01).
+
 **[verified 2026-11-11 UTC]** Every model, tool, dataset and corpus the
 architecture names, checked against its license file, model card or dataset
 card. Open legal items were reviewed on 2026-11-11

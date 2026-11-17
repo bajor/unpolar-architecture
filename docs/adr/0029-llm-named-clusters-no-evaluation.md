@@ -36,6 +36,9 @@ The owner also chose: keep the stock pico model and its derived iOS model for
 R1; personal models keep the Mac-then-derive structure
 ([ADR-0025](0025-one-training-derived-ios-model.md)); the naming LLM runs
 locally as a pinned open-weights model.
+**[user requirement, amended 2026-11-17]** Only the timing above is superseded
+by the [release matrix](../25-roadmap.md#254-releases-after-bootstrap): R1 collects,
+R2 consumes prebuilt models and R3 adds the training framework.
 
 ## Decision
 

@@ -30,6 +30,11 @@ confirmation). F01 to F15, C02, C04, C06 to C08 and the second part of C05
 (comments and CMT-01) remain open. The findings below keep their original
 text and cite lines at commit `289e84a`; later edits moved those lines.
 
+**[user requirement, 2026-11-17 UTC]** The [new release matrix](../25-roadmap.md#254-releases-after-bootstrap)
+supersedes this review's old delivery order. F03's R1 model-production premise
+no longer applies; prebuilt-default availability now blocks R2. The historical
+findings below remain unchanged, not evidence that the proposed gates ran.
+
 **Severity.** High: no implementation can satisfy the documents as written,
 or a product requirement in section 2.0 is broken. Medium: a gap that blocks
 a release or a component until someone decides it. Low: cleanup that

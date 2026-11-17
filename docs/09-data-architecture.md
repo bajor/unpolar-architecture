@@ -12,7 +12,7 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 | Entity | Single authoritative owner | Required identity/provenance |
 |---|---|---|
 | Ephemeral content observation | content-filtering | Page/session, native content key or scoped fallback, text revision, selected representation and bounded input digest |
-| CapturedContent | feedback-collection | Capture ID, bounded `RedactedText` (cut to the storage window, [section 30.10.3](30-inference-placement.md#30103-the-request-the-cut-and-the-stored-text) item 6) or none (metadata-only), detector configuration version ([section 31.2](31-privacy-consent-and-legal-notices.md#312-redaction-on-the-device-before-storage)), Unicode/UTF-8 capture profile, source identity, truncation/reason, time, representation hash, kind (marked or OK sample, with its pair), storage window and tokenizer digest; the export's text hash is not stored (section 10) |
+| CapturedContent | feedback-collection | Capture ID, bounded `RedactedText` (cut to the [capture window](#capture-window)) or none (metadata-only), detector configuration version ([section 31.2](31-privacy-consent-and-legal-notices.md#312-redaction-on-the-device-before-storage)), Unicode/UTF-8 capture profile, source identity, truncation/reason, time, representation hash, kind (marked or OK sample, with its pair), storage window and tokenizer digest; the export's text hash is not stored (section 10) |
 | FeedbackEvent | feedback-collection | Event/device/account namespace, capture ref, mark/undo operation, causal predecessor IDs |
 | ClassificationObservation | content-filtering | Exact model/base/adapter/category-head/category-list/runtime/tokenizer/wrapper/profile/input/context revisions; answered or unavailable |
 | UserPreferences | filter-settings | Immutable revision, enable/reveal settings, filtering on/off and on/off per `SiteId` ([section 6](06-plugin-architecture.md#choosing-sites)) |
@@ -48,6 +48,19 @@ data rules it relies on:
 Shared App Group storage requires transaction and crash-recovery evidence from
 the app and the native extension. Background scheduling is a platform
 opportunity, not a deadline guarantee.
+
+## Capture window
+
+**[design choice]** R1 pins a versioned `capture_profile` in `perf/budgets.yaml`:
+the pico tokenizer's digest, `storage_token_limit` and `item_text_byte_cap`, with
+measurement citations for both limits. These are collection assets, not a loaded
+model or an inference runtime. Redact first, then keep the longest whole-character
+prefix within both limits, identically for marks and OK samples on every device.
+The handler must qualify standalone capture tokenization within its ledger before
+R1; missing tokenization yields metadata-only capture, not deferred over-window text.
+Rows record the profile and tokenizer digest. Model choice never rewrites rows.
+R2 inference and R3 training may read a smaller prefix, never more than the stored
+window; their own budgets are measured separately (BUDGET-04).
 
 ## Cache identity and lifetime
 

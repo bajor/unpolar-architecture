@@ -18,9 +18,11 @@ keep in sync by hand. It is `modules.yaml` plus test tags, and a gate checks it.
 | Which sites have a plugin? | `sites` in the `content-filtering` entry of `modules.yaml` ([section 6](06-plugin-architecture.md#site-plugins)) | GEN-01, SITE-01 |
 | How do I run and observe it? | Local `verify-unpolar` skill, one section per module | Human review |
 
-TRACE-01 fails when a REQ ID in the [docs/02 table](02-product-business-architecture.md#stable-requirement-references)
-listed by a released module has no tagged test, when a test tag names an unknown
-REQ ID, or when a module lists a REQ ID that no test in that module covers.
+TRACE-01 checks delivered portions from the [release matrix](25-roadmap.md#254-releases-after-bootstrap)
+against the sole [REQ table](02-product-business-architecture.md#stable-requirement-references)
+and test tags. Missing current coverage or unknown IDs fail; future portions
+cannot substitute for current tests. A module's first release is not completion
+of all its requirements (REL-01).
 
 ## 23.2 Local verification skill
 

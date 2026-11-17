@@ -270,6 +270,8 @@ behind these two contracts. (See [section 7](07-module-catalog-contracts.md).)
 
 V1 means "no premium services" (REQ-FREE); it is delivered in releases R1 to R3
 ([section 25.4](25-roadmap.md#254-releases-after-bootstrap)).
+The table below describes the complete V1 target, not the R1 feature set.
+Requirement portions and their delivery gates follow that release matrix.
 
 | Element | Status |
 |---|---|

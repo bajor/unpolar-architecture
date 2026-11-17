@@ -11,6 +11,10 @@ accepted when it passes the device checks (8.5), and the user judges it by
 using it (8.2). Its answers are predictions, not objective annotations or
 factual verdicts.
 
+**[design choice]** R2 consumes prebuilt artifacts and owns their validation;
+the production recipes below start in R3. The named candidates are not verified
+R2 defaults ([release prerequisite](25-roadmap.md#254-releases-after-bootstrap)).
+
 ## 8.1 Models and evidence limits
 
 **[design choice]** Macs run `basal-omni-pico` (`macos-decision`): the primary
@@ -96,7 +100,7 @@ checks before a device runs it (REQ-USER-MODELS):
 | Check | Gate |
 |---|---|
 | Artifact within its profile cap | MODEL-01, MODEL-02 |
-| Right profile, decision contract, manifest and signature; a user release carries a passing check report | MODEL-03 |
+| Right profile, decision contract, manifest and signature; app-owned validation, not a required producer report | MODEL-03 |
 | Lineage of a derived model | MODEL-04 |
 | Converted model numerically valid on fixture inputs | MODEL-05 |
 | The tokenizer used in training, scoring and derivation is the one the model ships and runs with; Swift and Python give the same token IDs | TOK-01 |
@@ -105,6 +109,10 @@ checks before a device runs it (REQ-USER-MODELS):
 | Load increment, peak footprint and latency within the device budgets | PERF-01, the app's load guard and first-run latency check ([section 29](29-device-performance.md)) |
 
 Gate definitions: [section 20](20-enforcement.md).
+R2 `model-management` owns these checks; `tools/repo check-models` and
+`check-artifact` call them without training code. R3 `local-training check`
+reuses the same implementation and fixtures. A producer report never replaces
+the app's validation, load guard or first-run latency check.
 
 ## 8.6 Local inference and model distribution
 
@@ -290,8 +298,8 @@ Rules:
    (REQ-USER-MODELS).** In distillation terms the primary is the *teacher* and
    a derived model is its *student*. The user chooses the Mac model and the
    iPhone and iPad model separately. Any model is allowed if it passes the
-   device checks (8.5): `local-training check` (8.11 rule 1) and the app's
-   on-device checks (MODEL-03). A user's iPhone and iPad model need not be
+   app-owned device checks (8.5, MODEL-03), also exposed through the R3 toolkit.
+   A user's iPhone and iPad model need not be
    distilled from their Mac model. The project's and Premium's iPhone and
    iPad models are always students of a trained Mac model (REQ-ONE-TRAINING).
    - *Mac screen and fallback.* The Mac screens items with an encoder, and
@@ -340,10 +348,9 @@ Rules:
      sync never activates or stops a model. A device saves a choice only
      against the generation it read; a conflicting save is re-read and shown,
      not overwritten. Without sync, each device keeps its own choices.
-   - *When.* R1 ships one stock release with both models, built by the release
-     pipeline ([section 24.1](24-buildkite-automation.md#241-pipelines)). User
-     releases and synced choices start in R2, with model import and
-     device-sync ([section 25](25-roadmap.md#254-releases-after-bootstrap)).
+   - *When.* Follow [section 25.4](25-roadmap.md#254-releases-after-bootstrap):
+     prebuilt defaults and local user imports in R2; project model production
+     and synced choices in R3. R1 contains no model assets.
 7. **Cost.** Step 2 dominates: corpus request tokens divided by prefill
    throughput. pico on the MacBook Air M4 CPU prefilled 8 x 128 tokens in
    1,217 ms, about 840 tokens/s **[computed from M-2026-11-11]**. A baked
@@ -396,8 +403,9 @@ unpolar models with the same framework and checks the project and Premium use
 `features/local-training`, a Python package under Apache-2.0 in the public
 repository. The project builds its own releases with it and Premium runs it
 pinned by tag, so there is one pipeline, not a public copy of a private one.
-Users get it in R2 ([section 25.4](25-roadmap.md#254-releases-after-bootstrap));
-R1 uses `scrub` and `derive` internally.
+The complete framework starts in R3
+([section 25.4](25-roadmap.md#254-releases-after-bootstrap)); no command runs
+internally for R1 or R2.
 
 | Command | What it does | Output |
 |---|---|---|
@@ -410,14 +418,11 @@ R1 uses `scrub` and `derive` internally.
 
 Rules:
 
-1. **Same checks as ours.** `check` is the code the project's own pipelines
-   call: `make check-models`, `make check-artifact` and the model-artifact
-   pipeline run its subcommands (section 24). It omits only what a user cannot
-   run: the device lab. The containing app imports a release only with a
-   passing check report bound to its digest, then repeats its on-device
-   checks, as it does for project releases: signature, caps, contract,
-   numerical validity on bundled fixtures, the load guard and the first-run
-   latency check (MODEL-03).
+1. **Same checks as ours.** `check` calls the R2 checks owned by model-management
+   (8.5), also used by the project's pipelines. It omits only the device lab,
+   which a user cannot run. Its report is bound to the release digest for R3
+   packaging; importing an artifact never requires the framework or its report
+   and always repeats the app's checks (MODEL-03).
 2. **Device limits built in [user requirement, 2026-11-14].** Every model the
    framework writes fits the devices it targets: `derive` prunes and quantizes
    until the student fits the iOS caps (8.10 steps 5 and 6), `train` keeps

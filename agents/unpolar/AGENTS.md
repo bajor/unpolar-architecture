@@ -4,6 +4,10 @@ unpolar is a privacy-preserving Safari extension and Apple app that lets each
 user filter content they find polarizing. Requirements: `docs/architecture/02-product-business-architecture.md`.
 The user defines the filter; inference runs on the device; filtered content is
 always revealable.
+Release scope is `docs/architecture/25-roadmap.md` section 25.4. R1 collects
+locally without models; R2 adds inference, prebuilt defaults and imports; R3 adds
+sync/export and training. Respect protected `modules.yaml` `target_release` and
+REL-01; never import later-release modules to implement an earlier milestone.
 
 ## Before you change anything
 

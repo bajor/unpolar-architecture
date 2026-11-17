@@ -37,7 +37,7 @@ code only through the background script
 does not guarantee that the containing iOS app can serve inference while
 Safari is running.
 
-**[assumption / release blocker]** The chosen native inference runtime, model
+**[assumption / R2 release blocker]** The chosen native inference runtime, model
 format, request lifecycle, load time and memory budget must work in the actual
 supported process on physical iPhone and iPad hardware. No always-running
 companion, unbounded background execution or automatic iOS app-to-page push is
@@ -47,6 +47,8 @@ the live path ([section 30](30-inference-placement.md)). The process ceiling
 and lifetime are measured first, in Phase 0
 ([section 25.3](25-roadmap.md#253-phase-0-feasibility-measurement)), against
 the budgets in [section 29](29-device-performance.md).
+R1 uses only the local collection boundaries below; inference and external
+boundaries start at their [scheduled releases](25-roadmap.md#254-releases-after-bootstrap).
 
 | Boundary | Allowed data | Authority and restrictions |
 |---|---|---|

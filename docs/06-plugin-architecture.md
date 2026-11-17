@@ -88,6 +88,11 @@ update never starts reading a site the user did not turn on.
 
 ## Choosing sites
 
+**[design choice]** In R1 the existing global and per-site switches enable local
+collection; the UI says collection is on, not that filtering is running. R2 adds
+classification/dimming behind those controls. R1 never loads a model or dims an
+item; minus/undo works without predictions (REL-01).
+
 Four conditions must hold before a plugin does anything on a page. The first
 three are unpolar settings; the fourth belongs to Safari.
 
@@ -121,7 +126,7 @@ Legend: --> checked next, only when the previous condition holds
    through the background script to the native extension, which commits the
    new revision to the App Group store. The popup and the background display
    and relay that revision; they keep no second copy that could disagree.
-4. **Sync.** With iCloud sync on (R2), site choices sync with the other
+4. **Sync.** With iCloud sync on (R3), site choices sync with the other
    settings. Safari's website access is set per device, so a site turned on
    from another device runs on this device only where Safari already allows
    it; otherwise its status is `NeedsSafariAccess`.

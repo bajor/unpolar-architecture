@@ -50,7 +50,7 @@ performance records of personal models (8.7).
    can read it there, including the developer, because sync stores the
    sensitive fields as CloudKit encrypted values
    **[assumption: `CKRecord.encryptedValues` covers every field; verify before
-   R2, and if it cannot be shown, the sync screen says that Apple's iCloud
+   R3, and if it cannot be shown, the sync screen says that Apple's iCloud
    holds the data and this claim is dropped]**.
    - **iPhone and iPad:** the App Group container, with iOS Data Protection
      `complete` (readable only while the device is unlocked). Capture happens
@@ -68,7 +68,7 @@ performance records of personal models (8.7).
    computer backups (`isExcludedFromBackup`), because backups are on by
    default and would otherwise copy it off the device without the user acting.
    It reaches the user's iCloud only through iCloud sync, a setting that is
-   off by default (R2). A new device without sync starts empty, and the
+   off by default (R3). A new device without sync starts empty, and the
    agreement says so (31.5).
 3. **Leaves that boundary only by a confirmed transfer.** Turning on iCloud
    sync is itself a confirmed act: a one-time screen names iCloud, states that
@@ -105,8 +105,8 @@ page --> [site plugin] --> {item text} --> [classifier] --> dim or show
                           [redactor] --+--> RedactedText --> [capture store]
                                        |                         |
                                        |                         v
-                                       |                 iCloud (R2, setting)
-                                       |                 export (consent)
+                                       |                 iCloud (R3, setting)
+                                       |                 export (R3, consent)
                                        |
                                        +--> cannot redact --> mark stored
                                                               without text
@@ -115,11 +115,10 @@ page --> [site plugin] --> {item text} --> [classifier] --> dim or show
 1. **Extract less.** The site plugin extracts only the item's body text:
    never the author's name, handle, avatar, profile link, reply target,
    timestamps or engagement counts. Each plugin's golden fixtures assert the
-   extracted fields. It reads at most the item text byte cap of the body
-   ([section 30.10.3](30-inference-placement.md#30103-the-request-the-cut-and-the-stored-text)),
-   and the stored text is cut further to the storage window, the stock Mac
-   model's post token limit (30.10.3 item 6, BUDGET-04), so a long post is
-   stored only as far as the model reads it and the rest is never kept.
+   extracted fields. Extraction and redacted storage obey the
+   [capture window](09-data-architecture.md#capture-window) (BUDGET-04), without
+   requiring a model. Classification in the diagram starts in R2; R1 has only
+   the local collection path, with sync and export added in R3.
 2. **Remove what Apple's data detector finds.** **[user decision,
    2026-11-12]** One `NSDataDetector` with the `.link`, `.phoneNumber` and
    `.address` types, created once per process and reused, finds URLs
@@ -259,8 +258,8 @@ LEGAL-01 and SEC-01 verify about the system.
 |---|---|
 | Terms of Use | unpolar is free; it is provided as is to the extent applicable law allows, and consumers keep the mandatory rights of their country; the user defines their own filter; model results are probabilities, can be wrong and are not judgments about facts or people; any item can be revealed; unpolar is not a parental-control, safety or moderation tool; imported models are the user's responsibility; the code is Apache-2.0; Apple's standard EULA governs App Store distribution; how to contact the developer |
 | Privacy Policy | who the developer is and how to contact them; that the developer collects no data (31.1); what the app reads, processes and stores on the device (for each item only the first part of its text, up to a fixed limit), why and for how long; that it reads only on the sites the user turns on, with the list of site plugins and what each reads shown in the app from the site catalog, so a new plugin changes neither this policy nor the agreement (section 6); on-device redaction (31.2); iCloud uses the user's own Apple account; exports go only where the user sends them; how to delete everything and withdraw each consent; the user's rights; no tracking, advertising or sale of data; how changes are announced |
-| Acknowledgements | license texts and notices of everything shipped: pico (Apache-2.0, Qwen attribution), the derived iOS model (e5-small MIT notice and the pico notice), llama.cpp (MIT) and every SwiftPM dependency, generated from `licenses.yaml` and the lock files |
-| AI notice | in onboarding and Settings: unpolar uses machine-learning models on the device; they make mistakes; dimming is a suggestion the user controls |
+| Acknowledgements | license texts and notices of the actual shipped assets and dependencies, including the capture tokenizer in R1 and selected model/runtime assets from R2, generated from root `licenses.yaml` and the lock files; model-specific notices follow section 14 |
+| AI notice | from R2, in onboarding and Settings: unpolar uses machine-learning models on the device; they make mistakes; dimming is a suggestion the user controls; R1 states collection only |
 
 Store declarations, checked at release:
 
@@ -323,7 +322,7 @@ app has one Collected data screen, reachable from Settings:
    produced for them (REQ-PREMIUM-SAME-TOOLS). Premium is built after R3.
 
 Rows, removal and statistics ship with local capture in R1; the export preview
-ships with export in R2
+ships with export in R3
 ([section 25.4](25-roadmap.md#254-releases-after-bootstrap)).
 
 ## 31.8 Acceptance

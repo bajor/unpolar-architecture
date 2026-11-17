@@ -1,6 +1,9 @@
 # AGENTS.md: perf
 
 On-device performance and energy benchmarks (section 29 of the architecture).
+Apply the release scope in section 20.3: collection budgets before R1, inference
+and model budgets before R2, training/sync checks before R3. Unmeasured applicable
+budgets fail; future model budgets do not block model-free R1 collection.
 
 - Run benchmarks with the `device-perf` skill on a physical device. Simulator
   numbers are not evidence for latency, memory, energy or thermal behavior.
