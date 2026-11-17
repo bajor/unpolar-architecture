@@ -1,0 +1,42 @@
+---
+id: "016"
+trail: B
+repository: et/unpolar/unpolar
+depends_on: ["015"]
+status: Planned
+---
+# 016. Add requirement traceability and test-inventory protection
+
+**[design choice]** Track actual delivered behavior without duplicating requirements.
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [Feature-map sources](../../23-feature-maps-and-formal-verification.md#231-map-sources)
+- [REQ definitions](../../02-product-business-architecture.md#stable-requirement-references)
+- [TRACE-01 and TINV-01](../../20-enforcement.md#203-gate-catalog)
+
+## Deliver
+
+1. Parse the authoritative requirement definitions and current implemented portions
+   under the approved bootstrap policy. Do not require unshipped R2/R3 tests.
+2. Collect real test tags/inventory and compare removal against the merge base.
+   Make protected changes visible instead of silently accepting a smaller suite.
+3. Expose the maintained repository check used both locally and by the unconditional
+   CI traceability step. Preserve explicit failure on malformed/unreadable inputs.
+
+## Verification and evidence
+
+Seed an unknown REQ tag, an implemented portion without coverage, a removed test
+and a falsely declared future portion. Positive fixtures must exercise actual
+inventory extraction, not a handwritten expected list substituting for the scan.
+
+## Stop conditions
+
+Do not add dummy tests that merely mention an ID or redefine requirements in a
+second table. Ambiguous portion mapping returns to task 001.
+
+## Acceptance
+
+Current coverage cannot disappear unnoticed, future work cannot count as delivered,
+and the repository check fails on each seeded traceability violation.

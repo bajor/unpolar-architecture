@@ -1,0 +1,42 @@
+---
+id: "011"
+trail: B
+repository: et/unpolar/unpolar
+depends_on: ["010"]
+status: Planned
+---
+# 011. Add repository hygiene and licensing checks
+
+**[design choice]** Protect the repository without depending on training code.
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [License register](../../14-licensing-strategy.md#commercial-use-register)
+- [Shared CI code](../../24-buildkite-automation.md#245-shared-and-local-pipeline-code)
+- [HYG-01 and LIC-01](../../20-enforcement.md#203-gate-catalog)
+
+## Deliver
+
+1. Verify a real approved shared-plugin tag and reuse its secrets/hygiene checks
+   locally and in CI. Do not invent a tag from an example.
+2. Establish root `licenses.yaml` and provenance/notice handling for adopted tools
+   and later tokenizer assets. Do not place the register in local-training.
+3. Reject model weights, datasets, credential-shaped fixtures and unapproved inputs.
+   Document safe synthetic secret fixtures and artifact-size handling.
+
+## Verification and evidence
+
+Run the same maintained checks against a clean baseline and isolated seeded
+violations. Use only fake secrets; prove unknown/excluded input status fails.
+Record source revisions and required notices without committing credentials.
+
+## Stop conditions
+
+Missing shared capabilities require an upstream prerequisite PR, not a local fork.
+A license field or public URL alone does not establish commercial-use approval.
+
+## Acceptance
+
+R1 hygiene and license checks work without model/training dependencies, and fail
+on the intended violations rather than a broken test environment.

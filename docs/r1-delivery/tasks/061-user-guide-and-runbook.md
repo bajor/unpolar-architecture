@@ -1,0 +1,42 @@
+---
+id: "061"
+trail: H
+repository: et/unpolar/unpolar
+depends_on: ["060"]
+status: Planned
+---
+# 061. Finish the user guide and agent verification runbook
+
+**[design choice]** Document the actual R1 behavior and a reproducible access path.
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [Local verification skill](../../23-feature-maps-and-formal-verification.md#232-local-verification-skill)
+- [Application-specific skills](../../21-skills.md#215-application-specific-skills-monorepo-only)
+- [R1 scope](../../25-roadmap.md#254-releases-after-bootstrap)
+
+## Deliver
+
+1. Document clean installation, agreement, Safari enablement/access, site choice,
+   minus/undo, paired/incomplete samples, row removal, statistics and withdrawal.
+2. Explain local-only storage, backup exclusion and platform protection limits
+   accurately. Do not present redaction as anonymity or R1 as the full future V1.
+3. Consolidate the existing feature runbook into the local `verify-unpolar` skill:
+   explicit destinations, synthetic fixtures, reset procedure and observable results.
+
+## Verification and evidence
+
+Have an independent actor follow the guide from a clean installation. Record
+every missing step, repair it and repeat the affected journey. Run documentation
+link/format checks; use no private accounts, identifiers or user text in examples.
+
+## Stop conditions
+
+Do not let a bot rewrite expected behavior to match a failure. Unsupported
+functionality must be labeled unsupported, not documented as an available control.
+
+## Acceptance
+
+A reader can reproduce and verify the shipped R1 collection/privacy controls from
+the guide without hidden setup or unshipped model, sync or training capabilities.

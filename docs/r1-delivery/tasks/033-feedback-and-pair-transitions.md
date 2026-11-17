@@ -1,0 +1,43 @@
+---
+id: "033"
+trail: D
+repository: et/unpolar/unpolar
+depends_on: ["032"]
+status: Planned
+---
+# 033. Implement pure feedback and pair transitions
+
+**[design choice]** Represent valid local capture states explicitly and verify them.
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [Feedback contracts](../../07-module-catalog-contracts.md#important-boundaries)
+- [Pure transitions](../../27-functional-core-verification.md#271-pure-transitions-and-explicit-effects)
+- [Pending ownership](004-pending-sample-ownership.md)
+- [Local FORM-01 scope](../../20-enforcement.md#203-gate-catalog)
+
+## Deliver
+
+1. Model mark, pending sample, complete pair, metadata-only result and removal
+   using validated values/sum types. Keep source/session, pair and operation IDs distinct.
+2. Implement pure transitions with explicit time, IDs, random draws, current consent
+   and generations. Rejection leaves prior state unchanged with no unauthorized effect.
+3. Add the real local-capture TLA+ model and corresponding implementation properties,
+   using task 025's qualified checker. Exclude sync, model and training state machines.
+
+## Verification and evidence
+
+Generate duplicate, reordered, pending-fill and undo-before-mark sequences. Check
+one-sample authority, immutable inputs and stale-effect denial. Remove a critical
+guard in an isolated candidate and retain the replayable property/formal counterexample.
+
+## Stop conditions
+
+Unsettled pair/removal semantics block the transition, not an extra boolean flag.
+No rhetoric labels, category assignment or training eligibility computation enters R1.
+
+## Acceptance
+
+The implemented local state machine and bounded formal model preserve the same
+approved invariants across meaningful generated interleavings.

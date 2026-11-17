@@ -1,0 +1,42 @@
+---
+id: "008"
+trail: B
+repository: et/unpolar/unpolar
+depends_on: ["007"]
+status: Planned
+---
+# 008. Implement registry ownership and R1 scope
+
+**[design choice]** Make the live registry describe real source, not future modules.
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [Registry](../../05-monorepo.md#54-module-registry)
+- [Colocation](../../04-component-architecture.md#mechanical-colocation-enforcement)
+- [OWN-01 and REL-01](../../20-enforcement.md#203-gate-catalog)
+
+## Deliver
+
+1. Add `modules.yaml` with protected `target_release: R1`, root-set ownership and
+   only existing module paths/languages. Do not copy the full-R3 registry verbatim.
+2. Validate schema, stable IDs, unique ownership, path traversal, case aliases and
+   symlink escapes. Include tools and documentation in the ownership policy.
+3. Permit only implemented requirement portions and actual imports. Reject unknown
+   IDs/dependencies and R1 edges to model-management, device-sync or local-training.
+
+## Verification and evidence
+
+Introduce the ownership/release checks through `make check-fast`. Use focused
+fixtures for overlapping roots, unowned source, invalid paths and a forbidden
+future dependency. Keep one passing minimal registry as a positive control.
+
+## Stop conditions
+
+Unclear ownership is not permission to add a generic shared directory. Missing
+schema semantics return to task 001 rather than an allow-all fallback.
+
+## Acceptance
+
+Each tracked path has one owner and the registry cannot admit a later-release
+dependency into the R1 product closure unnoticed.

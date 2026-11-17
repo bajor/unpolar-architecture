@@ -1,0 +1,43 @@
+---
+id: "059"
+trail: H
+repository: et/unpolar/unpolar
+depends_on: ["058"]
+status: Planned
+---
+# 059. Qualify complete collection performance
+
+**[design choice]** Measure the complete shipped collection path, not an inference proxy.
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [R1 gate scope](../../20-enforcement.md#203-gate-catalog)
+- [Metrics and protocol](../../29-device-performance.md#297-metrics-and-benchmarks)
+- [Measurement harness](026-collection-measurement-harness.md)
+
+## Deliver
+
+1. Run realistic synthetic X/YouTube scroll and capture workloads, including cold
+   handler starts, repeated transitions and long retained histories, on each floor device.
+2. Measure collection latency, tokenizer/redactor/storage allocations, actual kernel
+   peak, bounded page work, Safari responsiveness and sustained battery/thermal cost.
+3. Complete and cite applicable R1 budgets/ledger entries under protected review.
+   Keep unshipped inference cases out of selection and out of passing claims.
+
+## Verification and evidence
+
+Use the required fresh-process repetitions and matched workload/source identities;
+record charging/thermal conditions. A seeded slowdown/work-count excess must fail
+the maintained check. Demonstrate extension-paused versus active browsing comparisons
+and distinguish physical evidence from host regression measurements.
+
+## Stop conditions
+
+Missing hardware, inconclusive energy capture, unmeasured active limits or an
+exceeded budget blocks release. Do not raise limits or expire user history to pass.
+
+## Acceptance
+
+The full R1 path has repeatable physical performance evidence and measured active
+limits, with no model experiment or automatic data-loss workaround required.

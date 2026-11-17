@@ -1,0 +1,43 @@
+---
+id: "063"
+trail: H
+repository: et/unpolar/unpolar
+depends_on: ["062"]
+status: Planned
+---
+# 063. Implement and qualify the sealed release pipeline
+
+**[design choice]** All release evidence must describe the same verified payload.
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [Release payload](../../24-buildkite-automation.md#241-pipelines)
+- [Native archive verification](../../22-apple-verification.md#225-release-evidence-and-acceptance)
+- [REL-01 scope](../../20-enforcement.md#203-gate-catalog)
+
+## Deliver
+
+1. Build/archive once, seal source and resource digests plus `target_release: R1`,
+   and make later validation/device/upload steps consume that payload without rebuilding.
+2. Select the complete R1 release cases, measured budgets and required device rows,
+   including human approval blocks. Do not copy full-R3 model/training steps.
+3. Inspect actual packaged modules, resources and entitlements for forbidden model,
+   inference, cloud/export, training and Premium dependencies. A shortened registry
+   must not let a missing mandatory R1 capability pass release coverage.
+
+## Verification and evidence
+
+Validate changed Buildkite YAML officially, then seed a mismatched payload/result,
+missing R1 case and forbidden future dependency. Prove each fails. Qualify the
+archive/device-lab/App Store identity assumptions before accepting result reuse.
+
+## Stop conditions
+
+Do not bypass signing access, mix evidence from another build, count a rebuild as
+the same payload or use a second upload route to evade a failed gate.
+
+## Acceptance
+
+Release validation is bound to one immutable R1 payload and rejects mismatched,
+incomplete or out-of-scope candidates before publication is authorized.

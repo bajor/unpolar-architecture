@@ -1,0 +1,42 @@
+---
+id: "036"
+trail: D
+repository: et/unpolar/unpolar
+depends_on: ["035"]
+status: Planned
+---
+# 036. Implement undo and removal atomically
+
+**[design choice]** Erasure takes precedence over replay and pending completion.
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [Approved semantics](002-undo-and-removal-semantics.md)
+- [Erasure rules](../../09-data-architecture.md#erasure-retention-and-undo)
+- [Versioned recovery](../../11-versioning-architecture.md)
+
+## Deliver
+
+1. Implement undo of the pair, single-row removal and confirmed remove-all through
+   the authoritative store transitions, with the approved non-content tombstones.
+2. Invalidate pending fills and obsolete operation generations atomically with
+   removal. Preserve the other row after a single-row removal where specified.
+3. Update actual projections and local capture FORM-01/properties. Do not add
+   cloud deletion, external receipts or automatic retention expiry.
+
+## Verification and evidence
+
+Race deletion with replay, sample fill and two-process capture. Inspect reopened
+store and relevant side files for removed payload reachability under the approved
+erasure contract. Mutate the deletion-generation guard and show the regression fails.
+
+## Stop conditions
+
+Do not promise physical secure erasure from flash/backups beyond observed platform
+capabilities, retain text for an append-only log, or remove unrelated rows silently.
+
+## Acceptance
+
+User removal has the approved durable effect and no stale local request can bring
+removed content back after interruption, retry or process restart.

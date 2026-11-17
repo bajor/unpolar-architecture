@@ -1,0 +1,115 @@
+# Agent execution protocol
+
+**[design choice]** Apply this protocol to one task at a time. It describes how
+to deliver the backlog; it does not define new product requirements or override
+the repository's AGENTS.md. The [index](README.md) owns task order and grouping.
+
+## Authority and scope
+
+- Read [product intent](../02-product-business-architecture.md#20-product-intent-and-user-control),
+  the [release matrix](../25-roadmap.md#254-releases-after-bootstrap) and the
+  task's source sections. Link to their rules; do not redefine REQ IDs.
+- Implement only R1 functionality. Keep model weights, inference runtimes,
+  dimming, model import, sync/export, training and Premium out of the app and
+  its dependency closure. A tokenizer asset is not authorization to add a model.
+- Use [feature ownership and allowed dependencies](../05-monorepo.md#56-allowed-dependencies).
+  Keep decisions in their authoritative feature; use composition for wiring.
+- Prefer native platform capabilities, existing code and maintained dependencies.
+  Do not build generic event sourcing, a scraping framework, a mutation runner,
+  a trusted evidence service or anticipated R2 adapters.
+- Gaps in mandatory rules need a gate in the
+  [catalog](../20-enforcement.md#203-gate-catalog) before implementation relies
+  on them. Proposed task checks are not executed evidence.
+
+## Start a task
+
+1. Verify the target repository, current source, `git status --short --branch`
+   and remotes. Preserve existing work. Task metadata names the eventual target,
+   not a claim that the product repository exists.
+2. Run `entire agent-help` and `entire status --json`. Retrieve scoped intent and
+   use Entire Graph before structural source hunting. Read current source after
+   graph results; historical findings do not establish current behavior.
+3. Resolve `depends_on` through the index. Require accepted, merged prerequisite
+   revisions and their evidence; record their full commit IDs in the handoff.
+   Task 006 also needs explicit architecture/repository-creation approval.
+4. Read nested instructions and inspect CI and maintained check entry points.
+   Run the applicable baseline. Before `make` exists, use the task's direct
+   documented checks; creating a target belongs to its infrastructure task.
+5. State the approach, trade-offs and exact exclusions. Split work that cannot
+   be understood completely in 15 minutes before coding, updating task links.
+
+## Bootstrap without false passes
+
+Task 001 must settle this sequence in the authoritative architecture. Introduce
+checks against real fixture or module behavior before a consuming feature merges.
+The live registry claims only delivered portions. A bootstrap build may validate
+the implemented foundation, but may not claim a complete R1 release pass.
+
+An applicable empty selector, unsupported source form, exhausted generator or
+missing required device result fails. Future model/training cases are not run
+or called passing in R1. The final release gate requires the complete R1 scope,
+not just the subset currently present in the registry. Do not use an environment
+override, optional gate or fake success command to escape this distinction.
+
+## Implementation and checks
+
+1. Use the smallest correct change. Preserve one owner for each rule and store;
+   do not add an abstraction until the current use requires it.
+2. Keep domain decisions pure and inputs immutable. Pass clock values, IDs and
+   random draws explicitly. Keep source free of comments and suppressions under
+   the product policy; explain non-obvious decisions in Markdown and tests.
+3. Treat page messages as hostile data. Raw and redacted sensitive text never
+   enters logs, exceptions, screenshots, CI uploads or Entire transcripts. Use
+   synthetic fixtures and privacy-safe errors.
+4. Add the smallest meaningful behavioral coverage at the failure's boundary.
+   Use property tests for state transitions, integration tests for transactions
+   and process boundaries, and smoke tests for actual user journeys. Follow the
+   selected test-unit-review skill for new tests; avoid repeated assertions.
+5. Seed a representative failure for a new gate. Record why the original case
+   fails, why the corrected case passes, and which exact inputs were checked.
+6. Run the maintained relevant local CI gate, not just a smoke test. Once present,
+   this includes `make check-fast`, `make check`, and the task's native, fixture
+   or performance commands. Every native command uses an explicit destination.
+7. Record unavailable and documented remote-only checks separately. Simulator
+   results never replace the physical evidence required by the task.
+
+## Verification and publication
+
+1. Inspect the actual complete diff. Every changed line must trace to this task.
+   Update the feature verification runbook when its access path changes.
+2. Commit each verified logical change. Fetch and rebase onto the updated base;
+   rerun affected checks when validated inputs change. Do not bypass hooks or
+   push a known local failure hoping CI will fix it.
+3. Publish with the repository host's workflow. Reuse the group's intent trail
+   and create one small branch change per implementation task. Shared GitHub
+   repositories keep their own PR workflow and canonical remotes.
+4. Obtain independent review of the exact published revision. Use native Entire
+   findings, not comments. Resolve findings only after a verified fix is pushed.
+   A rate limit or inaccessible tool is not a review pass; do not change spending
+   or providers to bypass it. Record the blocker and request the permitted review.
+5. Merge only when authorized, through installed-help-confirmed host operations
+   and its required gates. No force, merge commit or squash workaround.
+
+## Handoff evidence
+
+Attach to the task's PR or trail change:
+
+- Task ID, scope, owner/module, applicable REQ portions and gate IDs.
+- Prerequisite revisions, current full source SHA, change URL and exact-head CI URL.
+- Executed commands, tool versions, destinations, results and unavailable checks.
+- Focused failure reproduction or seeded violation and privacy-safe evidence links.
+- Measurement/payload digests when applicable, review findings and their status.
+- Remaining blockers, required owner actions and the next permitted task.
+
+Keep machine paths, signing identities, credentials and device identifiers outside
+shared task records. Completion means the task's acceptance is demonstrated and
+its required review/merge is recorded, not merely that a branch was pushed.
+
+## Stop rather than guess
+
+Stop the affected work for contradictory requirements, missing approval, unavailable
+required hardware/tooling, unsupported Safari behavior, storage-safety uncertainty
+or an unmeasured applicable budget. State the evidence, concrete risk and smallest
+effective control: a source decision, qualified existing tool, focused integration
+or maintained check. Do not silently add a new system, drop a requirement, wipe
+data, change permissions or expand scope. A block is a valid handoff outcome.

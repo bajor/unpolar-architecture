@@ -1,0 +1,43 @@
+---
+id: "039"
+trail: E
+repository: et/unpolar/unpolar
+depends_on: ["038"]
+status: Planned
+---
+# 039. Implement the extension popup
+
+**[design choice]** The popup presents native state and sends typed commands.
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [Popup behavior](../../06-plugin-architecture.md#choosing-sites)
+- [Status contract](../../07-module-catalog-contracts.md#important-boundaries)
+- [Qualified Safari behavior](023-safari-lifecycle-qualification.md)
+
+## Deliver
+
+1. Render the current supported site first, then the generated supported-site list,
+   each site's read scope/status and the global collection control.
+2. Send existing preference commands through the approved background/native route.
+   Display committed revisions, explicit conflicts and required Safari-access guidance.
+3. Use R1 collection language; distinguish unsupported pages and unfinished plugin
+   state. Do not expose model, training, sync or export controls.
+
+## Verification and evidence
+
+Use fixture catalogs for popup command/state checks; the live catalog is still
+empty. Verify popup opening and empty/unsupported-tab behavior in real Safari.
+Cover missing agreement, denied access, failed command and stale response with
+fixtures; task 049 supplies the first real-site switching journey.
+
+## Stop conditions
+
+Do not invent Safari settings links or permission APIs. Use observed task-023
+capabilities and clear recovery instructions when access cannot be queried.
+
+## Acceptance
+
+The user can inspect and change supported-site collection from the popup with
+truthful current status, without independent browser policy or model state.

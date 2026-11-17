@@ -1,0 +1,44 @@
+---
+id: "007"
+trail: B
+repository: et/unpolar/unpolar
+depends_on: ["006"]
+status: Planned
+---
+# 007. Pin the toolchain and reproducible bootstrap
+
+**[design choice]** Make supported local and CI environments reproducible.
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [Technology prerequisites](../../12-technology-decisions.md)
+- [Native preflight](../../22-apple-verification.md#222-native-preflight-builds-and-result-inspection)
+- [CI queues](../../24-buildkite-automation.md#243-queues-and-hardware)
+
+## Deliver
+
+1. Record approved versions of repository tooling, Swift/Xcode and the future
+   TypeScript toolchain. Verify installed capabilities rather than inventing pins.
+2. Add idempotent bootstrap/preflight entry points with actionable missing-tool
+   errors. Distinguish portable checks from Apple-only checks.
+3. Resolve the stdlib-tooling/YAML-parser constraint through an approved maintained
+   parser or qualified existing command; never implement a partial YAML parser.
+4. Pin only currently needed dependencies. Keep training, model conversion and
+   Premium packages out; defer language/runtime installation until it is used.
+
+## Verification and evidence
+
+Run bootstrap twice in supported clean environments and record tool/version output.
+Exercise one missing/incompatible prerequisite and prove it fails before validation
+is reported. Document actual local equivalents for current CI checks.
+
+## Stop conditions
+
+Do not install full Xcode, change system selection, credentials or personal harness
+configuration without authorization. Unsupported required tooling is a blocker.
+
+## Acceptance
+
+The maintained bootstrap is repeatable, minimal and explicit about platform limits;
+it does not require training dependencies to prepare an R1 workspace.

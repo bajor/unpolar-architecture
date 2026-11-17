@@ -1,0 +1,44 @@
+---
+id: "029"
+trail: D
+repository: et/unpolar/unpolar
+depends_on: ["028"]
+status: Planned
+---
+# 029. Measure and pin the capture profile
+
+**[design choice]** Replace R1 collection placeholders with cited measurements.
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [Profile definition](../../09-data-architecture.md#capture-window)
+- [Budgets](../../29-device-performance.md#293-budgets-and-hard-caps)
+- [Validation protocol](../../29-device-performance.md#298-validation-protocol-and-pass-or-fail)
+
+## Deliver
+
+1. Measure the actual redactor and standalone tokenizer using the qualified harness
+   and representative bounded synthetic text on each floor device.
+2. Set the versioned capture profile's tokenizer digest, storage token/byte limits
+   and required collection budgets, each with its measurement citation.
+3. Add real capture-tokenizer, detector and buffer ledger entries; do not reuse
+   inference totals as proof of collection memory. Keep unused R2 budgets separate.
+4. Make BUDGET-04/release validation reject missing, inconsistent or unmeasured
+   applicable profile values; fixture budgets cannot qualify an app release.
+
+## Verification and evidence
+
+Record the required repeated fresh-process results and exact input/tool identities.
+Seed a missing citation, changed tokenizer digest and boundary excess; verify the
+maintained check fails. Submit protected profile changes for the human gate.
+
+## Stop conditions
+
+Missing device rows, an unmet existing limit or inconclusive measurement remains
+a blocker. Do not invent numbers, raise budgets or perform inference experiments.
+
+## Acceptance
+
+R1's capture profile and allocations are measured, reproducible, protected and
+usable without any model-budget decision.

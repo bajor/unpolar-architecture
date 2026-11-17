@@ -1,0 +1,43 @@
+---
+id: "023"
+trail: C
+repository: et/unpolar/unpolar
+depends_on: ["022"]
+status: Planned
+---
+# 023. Qualify Safari lifecycle assumptions on devices
+
+**[design choice]** Test platform assumptions before relying on them for privacy.
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [Safari assumptions](../../06-plugin-architecture.md#activation-on-a-page)
+- [Freshness decision](003-authoritative-state-freshness.md)
+- [Physical matrix](../../29-device-performance.md#295-device-coverage)
+
+## Deliver
+
+1. Use a narrow fixture-only canary to observe popup access, permission reporting,
+   optional host permissions and registration/restart behavior on supported platforms.
+2. Exercise every refresh mechanism task 003 selected, including macOS side-by-side
+   app/Safari, new tabs with a live cached background and mobile return-to-Safari.
+3. Record actual supported APIs/events and negative cases, then update the authoritative
+   contract where assumptions failed. Do not add persistent capture or real-user text.
+
+## Verification and evidence
+
+Attach source/destination/tool identities and reproducible event/request traces
+from simulator and required physical checks. Verify the containing app need not
+run while browsing. Label unobserved matrix rows missing, not implicitly supported.
+
+## Stop conditions
+
+An unreliable event or missing permission API blocks the dependent implementation
+until the contract has a qualified replacement or explicit owner-approved amendment.
+Never substitute constant polling or a broader host grant silently.
+
+## Acceptance
+
+The R1 activation/freshness design rests on observed supported Safari behavior,
+including the previously missed macOS and cached-background cases.

@@ -1,0 +1,42 @@
+---
+id: "012"
+trail: B
+repository: et/unpolar/unpolar
+depends_on: ["011"]
+status: Planned
+---
+# 012. Generate release-aware Buildkite checks
+
+**[design choice]** Generate only current checks while preserving final R1 coverage.
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md#bootstrap-without-false-passes)
+- [Pipeline selection](../../24-buildkite-automation.md#242-how-selection-works)
+- [Gate scope](../../20-enforcement.md#203-gate-catalog)
+
+## Deliver
+
+1. Implement step generation from the live registry, affected closure and approved
+   applicability cases. Labels identify the gates actually executed.
+2. Run current repository checks unconditionally as specified; introduce target
+   jobs when real target/check implementations exist. Do not copy R3 examples.
+3. Fail stale generated files, missing applicable stage-B checks and attempts to
+   lower protected scope with `UNPOLAR_RELEASE`. Final release validation must
+   reject an incomplete R1 even if missing modules would otherwise select no work.
+
+## Verification and evidence
+
+Validate every changed pipeline with the official schema validator. Seed stale
+steps, missing gate selection and a scope mismatch; compare local/CI closures.
+Record a real foundation build without labeling it a complete R1 release pass.
+
+## Stop conditions
+
+An empty suite, success stub or disabled required job is not bootstrap staging.
+Resolve a selection-policy ambiguity in task 001's authoritative rule first.
+
+## Acceptance
+
+Generated CI and local validation agree, cannot silently omit current checks,
+and do not pull future inference/training work into R1.

@@ -31,6 +31,11 @@ Legend: --> must merge before.
 
 ## 25.2 PRs
 
+The [R1 agent backlog](r1-delivery/README.md) proposes review-sized tasks within
+these bootstrap areas and through the R1 release. It is a delivery plan, not
+evidence that a prerequisite is resolved; its first tasks reconcile remaining
+R1 contract and bootstrap-sequencing gaps before implementation.
+
 | PR | Scope | Acceptance (each needs a seeded failure that the new gate catches) |
 |---|---|---|
 | [1/8] Skeleton | Create `et/unpolar/unpolar`; import this repository into `docs/architecture/`; root `AGENTS.md`, `CLAUDE.md`; `Makefile`; empty `modules.yaml`; `tools/repo` with `affected`, `impact`, `changed-files`, ownership check and tests; `.githooks` installed by `make bootstrap` | An unowned file fails `make check-fast`; `make impact` explains a selection; archive `unpolar-architecture` with a pointer |

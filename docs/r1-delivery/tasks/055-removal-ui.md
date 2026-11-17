@@ -1,0 +1,42 @@
+---
+id: "055"
+trail: G
+repository: et/unpolar/unpolar
+depends_on: ["054"]
+status: Planned
+---
+# 055. Implement row removal and remove-all UI
+
+**[design choice]** UI deletion invokes the already verified native removal authority.
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [Removal contract](002-undo-and-removal-semantics.md)
+- [Native commands](036-atomic-undo-and-removal.md)
+- [Collected-data controls](../../31-privacy-consent-and-legal-notices.md#317-collected-data-see-remove-and-count)
+
+## Deliver
+
+1. Add accessible single-row/selection removal as specified, plus confirmed remove-all,
+   using the existing feature commands and current expected generations.
+2. Report durable completion/failure accurately, preserve the required other row
+   after single-row removal and explain the resulting incomplete pair.
+3. Connect withdrawal's approved deletion offer to the same command; do not create
+   UI-specific erasure logic, another agreement or exclude-but-retain action.
+
+## Verification and evidence
+
+Run app journeys that remove one row, cancel/confirm remove-all and relaunch after
+completion. Race a pending sample/retry with removal and inspect actual reopened
+storage. Check accessibility and failure feedback without repeating every store unit test.
+
+## Stop conditions
+
+Optimistic disappearance is not proof of erasure. Do not claim success after a
+queued command or clear unrelated records when one row was selected.
+
+## Acceptance
+
+The user controls durable removal from the real data screen, sees truthful outcomes
+and cannot restore deleted content accidentally through late operations.

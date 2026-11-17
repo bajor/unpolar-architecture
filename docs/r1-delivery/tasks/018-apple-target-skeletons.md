@@ -1,0 +1,42 @@
+---
+id: "018"
+trail: C
+repository: et/unpolar/unpolar
+depends_on: ["017"]
+status: Planned
+---
+# 018. Create the app and native extension skeletons
+
+**[design choice]** Build native targets with inert defaults and no product backend.
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [Feature and platform ownership](../../04-component-architecture.md#ownership-and-volatility)
+- [Apple preflight](../../22-apple-verification.md#222-native-preflight-builds-and-result-inspection)
+- [Distribution settings](../../29-device-performance.md#295-device-coverage)
+
+## Deliver
+
+1. Establish iOS/iPadOS and native macOS app/extension targets, explicit schemes,
+   composition entry points and the root Swift package integration.
+2. Add approved bundle/App Group entitlement structure and deployment settings.
+   Keep private signing identities outside shared files and CI logs.
+3. Make launch/extension activation inert: no page extraction, capture or external
+   traffic. Do not add model resources, cloud entitlements or Premium packages.
+
+## Verification and evidence
+
+Build the declared simulator and macOS destinations with warnings as errors.
+Inspect product membership, nested extensions and entitlements. Record the actual
+toolchain and command outputs; signed device behavior is qualified later.
+
+## Stop conditions
+
+Missing signing access or unknown group-identifier semantics needs owner/platform
+qualification, not an invented identifier, entitlement or broader permission.
+
+## Acceptance
+
+All native skeleton targets build from the public repository and cannot collect
+anything before real consent and site authorization are implemented.

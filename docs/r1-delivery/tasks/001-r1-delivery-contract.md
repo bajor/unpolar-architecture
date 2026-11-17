@@ -1,0 +1,46 @@
+---
+id: "001"
+trail: A
+repository: et/unpolar/unpolar-architecture
+depends_on: []
+status: Planned
+---
+# 001. Define the executable R1 delivery contract
+
+**[design choice]** Define what an agent must prove, without changing product intent.
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [Release scope](../../25-roadmap.md#254-releases-after-bootstrap)
+- [Gate applicability](../../20-enforcement.md#203-gate-catalog)
+- [Module registry](../../05-monorepo.md#54-module-registry)
+
+## Deliver
+
+1. Map each delivered R1 requirement portion to its owner, observable acceptance
+   case and existing gate. Keep requirement definitions only in docs/02.
+2. Specify bootstrap gate introduction: a check precedes its consuming feature;
+   partial foundation builds do not claim full R1 readiness. Final release checks
+   require the complete R1 scope even when an omitted module would select no tests.
+3. Reconcile the eight large bootstrap areas with this task decomposition. State
+   which checks need real targets or physical canaries before they can run.
+4. Clarify R1-only UI states, defaults, performance cases and legal wording; full
+   V1 examples must not cause inference or training dependencies to enter R1.
+
+## Verification and evidence
+
+- Check Markdown links, REQ references and every R1 acceptance-to-task mapping.
+- Walk an early skeleton build and a final release through the selection policy;
+  demonstrate why neither an empty suite nor a missing R1 capability can pass.
+- Record unresolved decisions and measurement gates rather than guessed outcomes.
+
+## Stop conditions
+
+Do not invent requirements, interpret incomplete coverage as complete, or weaken
+release enforcement to solve a bootstrap ordering problem.
+
+## Acceptance
+
+One coherent R1 contract identifies every obligation, task, gate and prerequisite,
+with no R2/R3 implementation required to reach R1.

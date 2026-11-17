@@ -1,0 +1,42 @@
+---
+id: "019"
+trail: C
+repository: et/unpolar/unpolar
+depends_on: ["018"]
+status: Planned
+---
+# 019. Establish the TypeScript workspace and bundles
+
+**[design choice]** Browser code is a thin adapter, not a second business core.
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [Repository layout](../../05-monorepo.md#53-layout)
+- [Purity and typing](../../27-functional-core-verification.md#272-compiler-and-syntax-aware-enforcement)
+- [Plugin constraints](../../06-plugin-architecture.md#official-platform-constraints)
+
+## Deliver
+
+1. Add pinned pnpm/workspace, strict compiler, ESLint and the selected Vitest and
+   fast-check dependencies for current browser targets.
+2. Bundle minimal background, popup and inert content entry points into the signed
+   extension. Do not extract a real site's content yet.
+3. Add build-metafile size reporting and the maintained TypeScript check entry
+   point. Keep domain decisions and storage access out of site/browser adapters.
+
+## Verification and evidence
+
+Build and test a small real adapter/contract behavior. Seed unsafe typing and an
+inline suppression; both fail. Inspect resource membership and reject undeclared
+hosts or unexpected runtime downloads. Keep the no-site state explicit.
+
+## Stop conditions
+
+Do not add a UI/component framework, generic scraper or model client to bootstrap
+the extension. Resolve unsupported Safari manifest behavior through qualification.
+
+## Acceptance
+
+The strict browser workspace produces an inert signed bundle with reproducible
+size output and no duplicate domain implementation.

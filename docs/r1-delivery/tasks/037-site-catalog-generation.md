@@ -1,0 +1,43 @@
+---
+id: "037"
+trail: E
+repository: et/unpolar/unpolar
+depends_on: ["036"]
+status: Planned
+---
+# 037. Implement the site catalog and manifest generator
+
+**[design choice]** One registry entry owns each implemented site's declared scope.
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [Site plugins](../../06-plugin-architecture.md#site-plugins)
+- [Registry fields](../../05-monorepo.md#54-module-registry)
+- [GEN-01 and SITE-01](../../20-enforcement.md#203-gate-catalog)
+
+## Deliver
+
+1. Implement `tools/repo gen-sites` from live `sites` entries into the catalog and
+   manifest. Qualify the generator with an X fixture catalog; the live catalog
+   stays empty until task 045 adds the real plugin. Add YouTube only with task 051.
+2. Validate host patterns, site IDs, plugin ownership and the declared read fields.
+   Do not keep separate manually maintained host/site lists in popup or app code.
+3. Keep the no-implemented-site state explicit during development. Do not add
+   placeholder live hosts or advertise an unfinished plugin as working.
+
+## Verification and evidence
+
+Seed `<all_urls>`, an undeclared host, orphan directory, duplicate ID and stale
+generated output. The maintained fast check must reject each. Verify a future
+catalog addition does not automatically activate that site for existing preferences.
+
+## Stop conditions
+
+Adding hosts widens reading scope and needs protected-path review. Do not use
+runtime plugin downloads or a permissive global content script as a shortcut.
+
+## Acceptance
+
+Catalog and manifest derive from one protected declaration, reject unsafe drift,
+and cannot make an incomplete or newly added site active by default.

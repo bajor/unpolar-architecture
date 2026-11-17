@@ -1,0 +1,41 @@
+---
+id: "009"
+trail: B
+repository: et/unpolar/unpolar
+depends_on: ["008"]
+status: Planned
+---
+# 009. Implement affected-change selection and make impact
+
+**[design choice]** One selection implementation serves local checks and CI.
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [Affected closure](../../05-monorepo.md#55-affected-closure)
+- [CI selection](../../24-buildkite-automation.md#242-how-selection-works)
+
+## Deliver
+
+1. Implement the documented changed-file, ownership and reverse-dependency closure
+   operations in `tools/repo`; include staged and unstaged local changes.
+2. Handle root-set changes, renames/deletions and filenames safely. Preserve the
+   reason each module or always-run check was selected.
+3. Expose `make impact` and the documented structured selection consumed by CI.
+   Do not maintain an independent handwritten path list in the pipeline.
+
+## Verification and evidence
+
+Use small registry/diff fixtures for a shared-contract change, docs-only change,
+root change, transitive dependency and unusual filename. Assert selected behavior
+and explanatory paths, not private implementation structure. Show local/CI parity.
+
+## Stop conditions
+
+Unknown files, unresolved dependencies or a missing merge base fail clearly.
+Never interpret a selection error as no work and a successful check.
+
+## Acceptance
+
+The same changed inputs produce the same explained check closure locally and in
+CI, with no unowned path silently excluded.
