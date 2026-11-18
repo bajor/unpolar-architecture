@@ -58,6 +58,13 @@ advertising or unrelated use is authorized. New recipients/purposes need new con
 The recipient list includes subprocessors; provider workers cannot forward
 examples to an unapproved recipient.
 
+The processing-authority and admission rules in
+[section 31.9](31-privacy-consent-and-legal-notices.md#319-processing-authority-and-external-admission)
+apply before this transfer grant. A grant records what the user authorised;
+it does not prove that every included person's data can lawfully be processed.
+The authenticated destination policy revision binds the approved processing
+record. There is no second authoritative list of lawful inputs in this protocol.
+
 1. Use `URLSession` and HTTPS for dataset, status, receipt, manifest, signature
    and model requests. Require TLS 1.2 minimum, negotiate TLS 1.3 when available,
    retain certificate/hostname validation and forbid weakening ATS exceptions.
