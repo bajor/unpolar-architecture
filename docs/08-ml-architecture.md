@@ -155,8 +155,9 @@ app shows it in the model history.
 **[user requirement, 2026-11-14; design choice where marked]** The framework
 (8.11), not a person, runs these steps, on the user's hardware or in Premium:
 
-1. **Input.** Every complete pair the user has not removed or undone: a
-   marked row and its OK sample (section 2.0), as exported (section 10, which
+1. **Input.** Every complete pair eligible when the snapshot was exported: a
+   marked row and its OK sample (section 2.0), excluding removed, undone or due
+   rows at export time (section 10, which
    has already removed every OK sample whose text hash matches a marked row),
    already redacted (31.2). A pair with a removed or pending row is not used.
    Verify every batch of the [indexed snapshot](32-secure-training-model-delivery.md#323-version-1-dataset-and-provider-protocol)
@@ -200,8 +201,9 @@ app shows it in the model history.
    It never asks the user to label anything.
 
 Import is staged, and activation is explicit on each device. Disabling
-adaptation restores the starting model. Each run trains on everything
-collected so far; a model's categories change only by training again
+adaptation restores the starting model. New exports contain currently retained
+eligible pairs. A run consumes its complete snapshot, not later device changes;
+a model's categories change only by training again
 (REQ-PERSONAL-OPTIN). Self-hosted runs and Premium use the same steps and
 constants (REQ-PREMIUM-SAME-TOOLS).
 

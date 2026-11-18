@@ -143,6 +143,8 @@ separately. Never truncate, sample away rows or require deletion to fit an expor
    confirmation binds the index digest, destination and consent generation. An
    interrupted transfer resumes only missing/unacknowledged batches with identical
    bytes. Changed membership or erasure invalidates the snapshot and confirmation.
+   Before each batch, recheck [retention eligibility](09-data-architecture.md#retention-policy)
+   as well as consent and generations, even if the physical expiry sweep is pending.
 3. Stream the index and batches with bounded buffers and protected disk-backed
    staging/indexes, including deduplication and the global OK-sample check. Neither
    app nor receiver loads the complete history or index into memory. Check available

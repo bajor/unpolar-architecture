@@ -14,6 +14,7 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 | Ephemeral content observation | content-filtering | Page/session, native content key or scoped fallback, text revision, selected representation and bounded input digest |
 | CapturedContent | feedback-collection | Capture ID, bounded `RedactedText` (cut to the [capture window](#capture-window)) or none (metadata-only), detector configuration version ([section 31.2](31-privacy-consent-and-legal-notices.md#312-redaction-on-the-device-before-storage)), Unicode/UTF-8 capture profile, source identity, truncation/reason, time, representation hash, kind (marked or OK sample, with its pair), storage window and tokenizer digest; the export's text hash is not stored (section 10) |
 | FeedbackEvent | feedback-collection | Event/device/account namespace, capture ref, mark/undo operation, causal predecessor IDs |
+| RetentionPolicy | feedback-collection | Revisioned `KeepForever` (default) or `DeleteAfter(days: PositiveDays)`; [expiry authority](#retention-policy) |
 | ClassificationObservation | content-filtering | Exact model/base/adapter/category-head/category-list/runtime/tokenizer/wrapper/profile/input/context revisions; answered or unavailable |
 | UserPreferences | filter-settings | Immutable revision, enable/reveal settings, filtering on/off and on/off per `SiteId` ([section 6](06-plugin-architecture.md#choosing-sites)) |
 | Sync state and delivery receipts | device-sync | Account partition, cloud change state, exact acknowledged IDs/digests, retry/consent scope |
@@ -41,10 +42,9 @@ data rules it relies on:
    export. With sync off, export is device-local and holds only this device's
    committed rows.
 4. **Snapshot.** Export exactly the recorded snapshot across all indexed batches,
-   without a whole-snapshot size cap; a partial receipt never authorizes training.
-   Offline devices may
-   still hold unsynced marks; the UI cannot call the snapshot complete for
-   those devices. iCloud unavailable means local pending, with an explicit
+   without a whole-snapshot size cap. A partial receipt never authorizes training.
+   Offline devices may still hold unsynced marks; the UI cannot call the snapshot
+   complete for those devices. iCloud unavailable means local pending, with an explicit
    status and foreground retry.
 
 Shared App Group storage requires transaction and crash-recovery evidence from
@@ -112,10 +112,41 @@ through device/iCloud and known endpoint receipts, purge local caches/snapshots,
 and prevent stale replicas restoring erased content. Account and erasure epochs
 participate in projection.
 
-**Retention [user requirement, 2026-11-14].** Nothing removes collected rows
-automatically: they stay until the user removes them, one row at a time or all
-at once. Premium keeps the data a user uploaded until that user asks from the
-app for its removal (REQ-DATA-VISIBILITY, REQ-PREMIUM-SAME-TOOLS).
+### Retention policy
+
+**[user requirement, 2026-11-18; design choice for execution]** Automatic removal
+is off by default (REQ-DATA-VISIBILITY). `feedback-collection` owns the policy,
+expiry decisions and erasure. `device-sync` transports the policy and tombstones
+within the same account from R3; R1 is device-local. No other account's policy
+applies, and an unresolved concurrent policy change pauses expiry.
+
+1. Store `KeepForever` or `DeleteAfter(days: PositiveDays)`, not a separate flag
+   and nullable duration. Fresh installs and upgrades without a policy use
+   `KeepForever`. Reject zero, negative, fractional and overflowing durations.
+   Unreadable policy state pauses expiry with an error, never a guessed duration.
+   Enabling removal or shortening its duration previews how many existing rows
+   are due and requires confirmation against the current policy revision.
+2. A day is 24 hours in UTC. The native mark's original commit time anchors its
+   whole pair, including a pending or later-filled OK sample. The pair is due
+   when `now >= marked_at + days * 24 hours`, using checked arithmetic and an
+   injected current time. Retries, sync arrival and sample fill never reset age.
+   For example, a mark at 2026-11-01 12:00 UTC with 7 days expires at
+   2026-11-08 12:00 UTC, with its sample, not a day after the sample arrives.
+3. Run indexed, bounded expiry work on app launch or foreground, protected-data
+   availability and native collection operations. No always-running process or
+   exact background deadline is assumed. Show due rows as pending removal until
+   erased; missing execution, locked storage or offline replicas can delay erasure.
+   Never include due rows in a new export, even while physical removal is pending.
+4. Recheck policy and erasure generations in the deletion transaction. Remove the
+   pair's retained payloads and invalidate pending fills and affected staged
+   snapshots through the existing tombstone path. R3 propagates these tombstones;
+   old replicas and retries cannot restore content. Disabling retention or extending
+   its duration stops newly unauthorized expiry, never restores deleted rows.
+5. Expiry remains authorized after agreement withdrawal; erasure controls remain
+   reachable without authorizing collection. Record expiry separately from manual
+   removal in protected, non-content statistics. Local retention does not change
+   completed external copies or Premium retention, or untrain a model. Invalidated
+   partial transfers follow [32.3](32-secure-training-model-delivery.md#323-version-1-dataset-and-provider-protocol).
 
 No design can recall an exported copy outside its controlled destination or claim
 that deleting examples removes their influence from an already trained model.
@@ -124,7 +155,9 @@ erased data where that is the agreed remedy. Backup and offline-device erasure
 latency and endpoint deletion receipts remain acceptance gates,
 not verified product behavior.
 
-**Acceptance:** properties cover duplicate/reordered/undo-before-mark delivery,
-clock skew, account change, crash after commit, missing inference, lost endpoint
+**Acceptance:** VIEW-01 covers default-off retention, cutoff boundaries, policy
+changes, suspended catch-up and expiry races. Properties also cover duplicate,
+reordered and undo-before-mark delivery, clock skew, account change, crash after
+commit, missing inference, lost endpoint
 acknowledgement and erasure replay. Privacy tests detect unintended persistence,
 logs and egress. No successful receipt is returned before durable commit.

@@ -219,7 +219,9 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
      it on the device;
    - what the user marks with minus is stored on their devices after
      redaction (31.2), together with one random item they scrolled past
-     without marking (an OK sample), and stays until the user removes it;
+     without marking (an OK sample). Data stays until manual removal unless the
+     user enables [automatic retention](09-data-architecture.md#retention-policy),
+     which is off by default;
    - marks, categories and personal models can reveal political views and are
      handled as sensitive data (31.1);
    - the developer receives nothing (31.1);
@@ -234,15 +236,19 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
 3. **No other agreement.** Everything the agreement describes works without
    another agreement: capture and the settings work at once, and personal
    training starts when the user chooses it (REQ-PERSONAL-OPTIN). iCloud sync
-   is a setting, off by default. The only later confirmation is per
-   transfer: an export or Premium upload names the destination and asks each
-   time, because REQ-TRANSFER-CONSENT requires it and the data can reveal
-   political views (31.1). That is a confirmation, not a second agreement.
+   is a setting, off by default. An export or Premium upload names the
+   destination and asks for confirmation each time, because REQ-TRANSFER-CONSENT
+   requires it and the data can reveal
+   political views (31.1). Destructive retention changes also need confirmation
+   (31.7). These confirmations are not additional agreements.
 4. **Consent record.** The `consent` module ([section 4](04-component-architecture.md#ownership-and-volatility))
    owns it. The app stores, on the device only, the agreement
    version, the SHA-256 of each document, the time and the app version. A
    changed document shows the agreement again at the next launch; the app and
-   extension wait until the user accepts.
+   extension wait until the user accepts before reading, filtering, capture or
+   transfer. Existing-data erasure and retention controls remain reachable, and
+   an already confirmed retention policy still authorizes expiry. These operations
+   do not grant collection consent.
 5. **Withdrawal.** Withdrawing the agreement in Settings stops the extension
    and offers to delete all collected data (31.1 item 5).
 6. **Sites and Safari access.** After the agreement, onboarding shows every
@@ -301,15 +307,21 @@ app has one Collected data screen, reachable from Settings:
    shown next to its mark, and its status (eligible for training, undone,
    metadata-only, removed or exported). Nothing stored is left out of the list.
 2. **Remove.** The user removes any row, one at a time or by selection, or
-   everything at once after a confirmation. Nothing is removed automatically.
+   everything at once after a confirmation. Automatic removal follows only the
+   user's [retention policy](09-data-architecture.md#retention-policy).
    Removing erases the row's text everywhere it is stored (the device, and
    iCloud when sync is on), keeps only a non-content tombstone, and keeps the
    row out of every later export and training run
    ([section 9](09-data-architecture.md#erasure-retention-and-undo)).
    A pair with one row removed is no longer used for training; the other row
-   stays visible until the user removes it.
+   stays visible until manual removal or expiry under that policy.
    **[design choice]** Removal is the only action, so the screen stays simple;
-   there is no separate "exclude but keep".
+   there is no separate "exclude but keep". The screen also has **Keep forever**
+   (default) or **Remove after N days**, with an editable positive day count.
+   Confirm enabling or shortening retention with the due-row preview. Show the
+   next expiry time and pending removals. Explain suspended execution, offline
+   replicas and that disabling retention cannot restore deleted data. These
+   controls and manual erasure remain reachable after agreement withdrawal.
 3. **Export preview.** Before any export, to a file, a self-hosted endpoint or
    Premium (after R3), the app shows exactly the rows and fields the export
    will send, rendered from the snapshot bytes, with the destination. This
@@ -322,8 +334,8 @@ app has one Collected data screen, reachable from Settings:
    sample whose text hash matches a marked row (section 10), and the preview
    states how many it removed and why.
 4. **Statistics.** The number of rows collected (marked rows and OK samples
-   counted separately), eligible, undone, removed and exported, and a chart
-   of rows collected per week since the first capture, so the user sees how
+   counted separately), eligible, undone, manually removed, expired and exported,
+   and a chart of rows collected per week since the first capture, so the user sees how
    collection grows over time. The device computes them
    from the event log when the screen opens. They are shown only to the user
    and never leave the app ("Sensitive by default", item 4).
@@ -331,8 +343,8 @@ app has one Collected data screen, reachable from Settings:
    everything they uploaded; Premium deletes that data and the models it
    produced for them (REQ-PREMIUM-SAME-TOOLS). Premium is built after R3.
 
-Rows, removal and statistics ship with local capture in R1; the export preview
-ships with export in R3
+Rows, removal, optional retention and statistics ship with local capture in R1.
+The export preview ships with export in R3
 ([section 25.4](25-roadmap.md#254-releases-after-bootstrap)).
 
 ## 31.8 Acceptance

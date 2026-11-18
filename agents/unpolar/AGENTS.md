@@ -31,6 +31,9 @@ REL-01; never import later-release modules to implement an earlier milestone.
   choice as political-opinion data (section 31.1): protection `complete`,
   excluded from backups, no printable description, and no export or upload
   without a confirmation each time (PRIV-03).
+- Keep collection retention off by default. Only the user's confirmed policy
+  authorizes expiry; use `feedback-collection`'s existing erasure path and
+  `docs/architecture/09-data-architecture.md` section "Retention policy" (VIEW-01).
 - A change to what unpolar reads, stores, syncs or sends updates the Privacy
   Policy, the privacy label answers and, if needed, the consent screens in the
   same change (section 31.6, LEGAL-01). Never add a second agreement: a new

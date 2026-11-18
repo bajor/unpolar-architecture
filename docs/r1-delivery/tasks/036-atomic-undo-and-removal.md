@@ -22,8 +22,11 @@ status: Planned
    the authoritative store transitions, with the approved non-content tombstones.
 2. Invalidate pending fills and obsolete operation generations atomically with
    removal. Preserve the other row after a single-row removal where specified.
-3. Update actual projections and local capture FORM-01/properties. Do not add
-   cloud deletion, external receipts or automatic retention expiry.
+3. Implement the [retention policy](../../09-data-architecture.md#retention-policy)
+   and bounded expiry through the same erasure path, including late fills, policy
+   changes and catch-up. Keep it disabled by default; no extension timer or daemon.
+4. Update actual projections and local capture FORM-01/properties. Do not add
+   cloud deletion or external receipts.
    Update registered FORM-01 inputs and execute the affected MUT-01/FORM-01 CI jobs.
 
 ## Verification and evidence
@@ -31,6 +34,8 @@ status: Planned
 Race deletion with replay, sample fill and two-process capture. Inspect reopened
 store and relevant side files for removed payload reachability under the approved
 erasure contract. Mutate the deletion-generation guard and show the regression fails.
+Cover cutoff equality, default-off, policy disable/extension races, crash recovery
+and stale timestamp replay with explicit time inputs. Expiry never resets pair age.
 
 ## Stop conditions
 

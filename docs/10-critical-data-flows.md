@@ -76,7 +76,10 @@ degraded status, not a fabricated classification.
    skew cannot change the projection. Unresolved causal conflicts and undone marks
    are excluded from effective training input.
 5. The user exports a snapshot:
-   - **Which rows.** With iCloud sync on, the snapshot is cloud-confirmed,
+   - **Which rows.** Exclude pairs due under the [retention policy](09-data-architecture.md#retention-policy).
+     Expiry invalidates any affected confirmed snapshot before another batch is
+     sent; rebuild and confirm again rather than silently shrinking the set.
+     With iCloud sync on, the snapshot is cloud-confirmed,
      with exact membership and sync boundary. Unsynced offline devices are
      disclosed, and unavailable iCloud keeps that export pending. With sync
      off (the default), the export is device-local: a snapshot of the rows

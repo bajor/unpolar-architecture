@@ -91,6 +91,9 @@ V1 remains the complete free product across R1 to R3, not a synonym for R1.
 | R3 | `device-sync` for optional CloudKit and consented export with preview; `local-training` public `scrub`, `cluster`, `train`, `derive`, `check`, `package` and app guide; dataset-tuned starting models and self-hosted personal training | REQ-TRANSFER-CONSENT, REQ-ENCRYPTED-TRANSIT (export), REQ-MINUS-UNDO (export check), REQ-DATA-VISIBILITY (preview), REQ-MODEL-CHOICE (dataset-tuned), REQ-USER-MODELS (framework), REQ-PERSONAL-OPTIN, REQ-SYSTEM-LABELING (category production), REQ-ONE-TRAINING, REQ-PII-REDACTION and REQ-COMMERCIAL-USE (training inputs) |
 | Premium | Closed Premium service and in-app package in `et/unpolar/unpolar-premium`: managed fine-tuning and derivation of the user's models. Starts only after R1 to R3 are complete | REQ-PREMIUM-SAME-TOOLS; built under REQ-FREE, REQ-OPEN-SOURCE, REQ-TRANSFER-CONSENT and REQ-INFORMED-CONSENT |
 
+R1's local removal includes user-controlled [retention](09-data-architecture.md#retention-policy),
+disabled by default. R3 adds the [indexed batch export](32-secure-training-model-delivery.md#323-version-1-dataset-and-provider-protocol).
+
 **[design choice]** Each release retains earlier protections. Partial coverage
 above is not a claim that the complete requirement ships early. R1 has no model
 weights, inference runtime, dimming, model import, sync, export or training code.

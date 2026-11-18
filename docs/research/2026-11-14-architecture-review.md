@@ -223,6 +223,8 @@ now defines an indexed snapshot with no aggregate row/byte cap. Limits apply per
 batch; all batches must verify before training. The schema, CON-02, snapshot flow
 and training input agree. This resolves the specification gap, not a product test.
 The original finding below is historical.
+Optional [retention](../09-data-architecture.md#retention-policy) remains off by
+default and is not required to make an export fit.
 
 **Where.** [32.3](../32-secure-training-model-delivery.md#323-version-1-dataset-and-provider-protocol)
 lines 112 to 115 ("4,096 examples ... Reject oversized transfers; ask for a

@@ -24,6 +24,10 @@ status: Planned
    after single-row removal and explain the resulting incomplete pair.
 3. Connect withdrawal's approved deletion offer to the same command; do not create
    UI-specific erasure logic, another agreement or exclude-but-retain action.
+4. Add the default-off retention choice and editable day count from
+   [section 31.7](../../31-privacy-consent-and-legal-notices.md#317-collected-data-see-remove-and-count).
+   Confirm destructive policy changes and show pending expiry without promising
+   exact background execution. Disabling retention never restores erased rows.
 
 ## Verification and evidence
 

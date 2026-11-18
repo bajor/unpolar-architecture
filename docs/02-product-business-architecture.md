@@ -49,10 +49,13 @@ equal text. An item taken as an OK sample may later be marked by the user, so
 every export hashes the rows and removes each OK sample whose hash matches a
 marked row; nothing is hashed at capture.
 
-Collected data stays until the user removes it. The Collected data screen
-shows every row; the user removes one row at a time or everything at once.
-Nothing is removed automatically. A Premium user can also ask Premium, from
-the app, to remove the data they uploaded.
+**[user requirement, 2026-11-18]** Automatic retention is disabled by default:
+collected data stays until the user removes it. The Collected data screen shows
+every row and lets the user remove one row or everything. The user can instead
+enable automatic removal and choose how many days to keep collected data, or turn
+it off again. Expiry and its limits are defined in
+[section 9](09-data-architecture.md#retention-policy).
+A Premium user can separately ask Premium, from the app, to remove uploaded data.
 
 A personal model comes from the open-source training framework, which the
 user runs on their own hardware or Premium runs for them:
@@ -110,8 +113,9 @@ Acceptance criteria for the extension and the app:
 - Explain the open-source training framework and link to its guide.
 - Allow disabling personal adaptation, returning to the selected starting
   model, and switching models without applying an incompatible adapter.
-- Show one mandatory agreement before first use and do nothing until it is
-  accepted; confirm each export or upload (section 31.5).
+- Show one mandatory agreement before first use and block reading, filtering,
+  capture and transfers until accepted; keep existing-data erasure controls
+  available without new collection consent. Confirm each export or upload (31.5).
 - Require explicit consent before external training uploads; iCloud sync alone
   never authorizes them. A personal model is never imposed on another user.
 - Expose one minus control and undo; no manual annotation step in the user flow.
@@ -153,8 +157,8 @@ behavior. Release order is in [section 25.4](25-roadmap.md#254-releases-after-bo
 | REQ-PII-REDACTION | Captured content is redacted on the device before it is stored: links, e-mail addresses, phone numbers and postal addresses found by Apple's data detector are replaced by placeholders, unredacted text exists only in memory, and a capture that cannot be redacted is stored without text. The project's own training corpora pass the same redaction before any run ([section 31](31-privacy-consent-and-legal-notices.md)). |
 | REQ-NO-COLLECTION | The developer receives no user data: no account, analytics, telemetry, crash content or captured text, until a user explicitly opts into Premium. |
 | REQ-SENSITIVE-BY-DEFAULT | Everything a user marks, the OK samples collected with the marks, and what is trained from them, including the categories of their personal models, is handled as data that can reveal their political opinions: it stays under the user's control, which means on their devices and, only after they turn on iCloud sync, in their own private iCloud database; it is excluded from backups, is never summarized for anyone else, and reaches anyone else, or any place outside that boundary, only by a transfer the user confirms each time ([section 31.1](31-privacy-consent-and-legal-notices.md#sensitive-by-default)). |
-| REQ-DATA-VISIBILITY | Every user, with or without Premium, can see each collected row as stored, remove any row before export, and see how many rows were collected and how that number changed over time. An export sends exactly the rows the user last saw in its preview, without a whole-snapshot row or byte cap; large snapshots use bounded batches without forced deletion or dropped rows. Collected rows are never removed automatically: only the user removes them, one row at a time or all at once. Collection works the same for every user. |
-| REQ-INFORMED-CONSENT | Before first use the user accepts one mandatory agreement (Terms of Use, Privacy Policy and a plain-language summary) that describes everything the system does, including that what they mark can reveal their political views; until then the app and extension do nothing. There is no other agreement; data leaves the user's devices only by a transfer confirmed each time (REQ-TRANSFER-CONSENT). The app shows the license notices and states that model results can be wrong ([section 31.5](31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)). |
+| REQ-DATA-VISIBILITY | Every user, with or without Premium, can see each collected row as stored, remove any row before export, and see how many rows were collected and how that number changed over time. An export sends exactly the rows the user last saw in its preview, without a whole-snapshot row or byte cap; large snapshots use bounded batches without forced deletion or dropped rows. Automatic retention is off by default. The user may enable removal after a chosen positive number of days, change that duration or disable it; manual removal remains available. Collection works the same for every user. |
+| REQ-INFORMED-CONSENT | Before first use the user accepts one mandatory agreement (Terms of Use, Privacy Policy and a plain-language summary) that describes everything the system does, including that what they mark can reveal their political views. Missing, outdated or withdrawn acceptance blocks reading, filtering, capture and transfers, not existing-data erasure or retention controls. There is no other agreement; data leaves the user's devices only by a transfer confirmed each time (REQ-TRANSFER-CONSENT). The app shows the license notices and states that model results can be wrong ([section 31.5](31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)). |
 | REQ-FREE | unpolar is free to download and use, permanently. Filtering, inference, model choice, model import, self-hosted fine-tuning and derivation never require payment or an account; Premium managed fine-tuning is the only paid offer. |
 | REQ-MODEL-ATOMIC | Switching or rolling back a model activates a compatible model, tokenizer, category list and runtime tuple atomically; a failed activation keeps the previous tuple. |
 | REQ-ONE-TRAINING | Each starting model and personal adaptation that unpolar's pipeline produces is trained once, on the Mac model. Every iPhone and iPad model that pipeline produces is derived from a trained Mac model, records its parent and is never trained on labels itself. |
@@ -294,8 +298,10 @@ When Premium exists, it adds an orchestration policy on top of the same contract
   since the last training.
 - **Manual trigger**: up to N times per month.
 - **Dataset revision**: each fine-tune pins the **dataset revision** it used
-  ([section 11](11-versioning-architecture.md)); the next round trains on
-  everything collected so far, so nothing is dropped between rounds.
+  ([section 11](11-versioning-architecture.md)); the next round trains on the
+  provider's retained eligible uploads, excluding provider-confirmed deletions.
+  Local retention does not recall completed uploads
+  ([section 9](09-data-architecture.md#retention-policy)).
 - **Same tools, no comparison**: each release is delivered with its
   categories; uploaded data and produced models are kept until the user asks
   for their removal (REQ-PREMIUM-SAME-TOOLS).

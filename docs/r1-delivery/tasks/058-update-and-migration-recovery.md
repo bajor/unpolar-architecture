@@ -24,6 +24,8 @@ status: Planned
    changed consent documents and required monotonic re-redaction.
 3. Keep profile provenance and current erasure generations authoritative. Use
    bounded migration work without raw temporary copies or model-driven row rewriting.
+   An upgrade with no retention policy preserves `KeepForever`; it never opts users
+   into deletion. Corrupt policy state is an explicit error, not a guessed duration.
 
 ## Verification and evidence
 

@@ -9,9 +9,9 @@ After approval, this content moves to `unpolar/docs/architecture/` (section 25).
 1. Product intent in `docs/02-product-business-architecture.md` section 2.0 is
    the user's. Keep it: the user defines their own filter, model choice and
    personal training are independent and optional, minus/undo only, no manual
-   annotation, no model evaluation or comparison, collected data kept until
-   the user removes it, explicit consent for external transfer, local
-   inference.
+   annotation, no model evaluation or comparison, collection retention off by
+   default and enabled only for the user's chosen number of days, explicit
+   consent for external transfer and local inference.
 2. Requirement IDs are defined once, in the docs/02 REQ table. Other documents
    reference them; they never define new ones.
 3. Each fact has one home. Link to it instead of restating it. Update every

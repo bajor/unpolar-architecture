@@ -19,7 +19,8 @@ status: Planned
 ## Deliver
 
 1. Document clean installation, agreement, Safari enablement/access, site choice,
-   minus/undo, paired/incomplete samples, row removal, statistics and withdrawal.
+   minus/undo, paired/incomplete samples, row removal, optional retention,
+   statistics and withdrawal. Explain the default-off policy and erasure delays.
 2. Explain local-only storage, backup exclusion and platform protection limits
    accurately. Do not present redaction as anonymity or R1 as the full future V1.
 3. Consolidate the existing feature runbook into the local `verify-unpolar` skill:

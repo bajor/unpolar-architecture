@@ -24,6 +24,7 @@ status: Planned
 2. Implement pure transitions with explicit time, IDs, random draws, current consent
    and generations. Rejection leaves prior state unchanged with no unauthorized effect.
 3. Add the real local-capture TLA+ model and corresponding implementation properties,
+   including `RetentionTransition` and its final policy/erasure-generation checks,
    using task 025's qualified checker. Exclude sync, model and training state machines.
    Register this model with the generated FORM-01 job and the real transition
    targets with applicable MUT-01 jobs; demonstrate failure through CI, not only locally.

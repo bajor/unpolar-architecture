@@ -20,6 +20,7 @@ status: Planned
 
 1. Implement counts by approved current R1 status and separate marked/sample totals,
    plus the specified weekly history using explicit time/calendar inputs.
+   Distinguish policy expiry from manual removal without retaining deleted text.
 2. Query the authoritative local history with bounded/indexed operations. Prefer
    recomputable queries over a second independently updated materialized store.
 3. Compose a simple native chart/readout with accessible text alternatives. Keep

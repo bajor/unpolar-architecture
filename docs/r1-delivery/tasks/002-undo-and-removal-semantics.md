@@ -27,6 +27,8 @@ status: Planned
    merely to erase data. Seek an owner decision where intent does not settle it.
 4. Update the authoritative data rules, VIEW-01/PAIR-01 cases and UI references
    together; keep historical review text as history with a current resolution.
+5. Include the [retention policy](../../09-data-architecture.md#retention-policy):
+   default-off expiry is user-authorized removal, with separate expired counts.
 
 ## Verification and evidence
 
