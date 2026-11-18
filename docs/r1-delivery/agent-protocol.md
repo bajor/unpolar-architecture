@@ -51,6 +51,12 @@ or called passing in R1. The final release gate requires the complete R1 scope,
 not just the subset currently present in the registry. Do not use an environment
 override, optional gate or fake success command to escape this distinction.
 
+Task 006 establishes the real foundation pipeline, required host check and
+POL-01/PKG-01 maintainer block before the first product merge. Later foundation
+tasks extend those same mechanisms. Architecture-only tasks record CI as not
+applicable when that repository has no pipeline; they still run its documentation
+checks. A missing product pipeline is blocked, never an architecture-style exception.
+
 ## Implementation and checks
 
 1. Use the smallest correct change. Preserve one owner for each rule and store;
@@ -96,6 +102,7 @@ Attach to the task's PR or trail change:
 
 - Task ID, scope, owner/module, applicable REQ portions and gate IDs.
 - Prerequisite revisions, current full source SHA, change URL and exact-head CI URL.
+  For architecture-only work without CI, state that fact instead of inventing a URL.
 - Executed commands, tool versions, destinations, results and unavailable checks.
 - Focused failure reproduction or seeded violation and privacy-safe evidence links.
 - Measurement/payload digests when applicable, review findings and their status.

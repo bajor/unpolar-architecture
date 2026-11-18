@@ -24,12 +24,16 @@ status: Planned
    metadata exceptions. Preserve upstream legal notices and vendored source.
 3. Reject suppressions, unsupported first-party source and unresolved parse cases.
    Wire the actual checks into `make check-fast`; do not return success for stubs.
+4. Implement FREE-01's StoreKit/Premium banned-import and API checks with DEP-01;
+   extend each language's actual import scan when its targets arrive.
 
 ## Verification and evidence
 
 Seed a comment, a 1,001-line file, an inline disable and malformed source. Also
 verify allowed literal URLs/comment-like strings do not fail. Keep fixtures small
 and audit new tests for redundant checks.
+Seed StoreKit and a Premium API dependency; FREE-01 rejects both without relying
+only on a textual policy. Positive fixtures still compile without purchases.
 
 ## Stop conditions
 

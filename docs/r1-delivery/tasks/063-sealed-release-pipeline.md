@@ -25,6 +25,9 @@ status: Planned
 3. Inspect actual packaged modules, resources and entitlements for forbidden model,
    inference, cloud/export, training and Premium dependencies. A shortened registry
    must not let a missing mandatory R1 capability pass release coverage.
+4. Revalidate FREE-01/OSS-01 against actual dependencies/build inputs, PKG-01
+   approval for dependency changes, and task 020a's fixture-host/resource exclusion
+   against the sealed payload. Require task 017a's isolated signing-worker readiness.
 
 ## Verification and evidence
 

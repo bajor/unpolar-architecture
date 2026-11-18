@@ -15,6 +15,7 @@ status: Planned
 - [Collection prerequisites](../../25-roadmap.md#253-phase-0-feasibility-measurement)
 - [Metrics](../../29-device-performance.md#297-metrics-and-benchmarks)
 - [Measurement protocol](../../29-device-performance.md#298-validation-protocol-and-pass-or-fail)
+- [Qualified lab readiness](017a-device-lab-readiness.md)
 
 ## Deliver
 

@@ -145,6 +145,16 @@ Phase 0 measurement
 ([section 30.9](30-inference-placement.md#309-measurements-and-decisions-still-needed)),
 not a promise.
 
+**[design choice]** Before the first Safari canary,
+[task 020a](r1-delivery/tasks/020a-safari-fixture-route.md) qualifies a signed,
+isolated test configuration and controlled fixture host. Its catalog/manifest are
+fixture inputs, not the live site catalog. The route uses no personal account or
+user text, adds no production consent bypass, and is checked for exclusion from
+Release under SITE-01/REL-01. All synthetic Safari journeys use this route. Final
+release evidence still describes the sealed release payload: a test-variant result
+cannot stand in for a release result. Qualify a release-compatible fixture route
+before claiming the corresponding release journey, or report it blocked.
+
 ## 22.4 Compatibility matrix and performance decisions
 
 **[design choice]** `apple-device-matrix` compares explicit repository metadata

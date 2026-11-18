@@ -78,6 +78,13 @@ selection use the same scope; future cases are not reported as passing. All
 applicable budgets must be measured; unused inference budgets may remain null
 in R1. A scope change needs the protected-path review, not an environment override.
 
+**[design choice]** The protected bootstrap introduction plan from task 001 maps
+current checks to actual source/targets. Foundation validation is not full R1
+readiness; adding a consuming target introduces its gates before that target
+merges. GEN-01 covers every currently applicable stage-B case, and the release
+gate independently requires complete R1 coverage. The first merge already has
+connected CI and human protection ([section 24.7](24-buildkite-automation.md#247-entire-integration)).
+
 | ID | Rule | Mechanism | Command | Stage |
 |---|---|---|---|---|
 | OWN-01 | Each tracked file has exactly one owning module | Registry prefix match (section 5.5) | `make check-fast` | C P B |
@@ -144,6 +151,10 @@ in R1. A scope change needs the protected-path review, not an environment overri
 Failure behavior for every gate: nonzero exit, the failing file and rule ID in
 the output, and no automatic retry except for a lost Buildkite agent. An empty
 test selection, a skipped module or a tool that cannot parse a file is a failure.
+
+SITE-01/REL-01 also reject test-only fixture hosts, routing and resources in the
+Release product. Qualification and release-compatible fixture access are owned by
+[section 22.3](22-apple-verification.md#223-debugging-and-observable-smoke-verification).
 
 **BUDGET-01 tests.** Each case builds the complete request for a fixture
 budget with the production builder and counts its tokens. Failure of any

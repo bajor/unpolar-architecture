@@ -24,12 +24,16 @@ status: Planned
    symlink escapes. Include tools and documentation in the ownership policy.
 3. Permit only implemented requirement portions and actual imports. Reject unknown
    IDs/dependencies and R1 edges to model-management, device-sync or local-training.
+4. Implement OSS-01's `tools/repo check-open-source`: require Apache-2.0 and reject
+   private Premium repository/credential references in modules, locks and pipelines.
 
 ## Verification and evidence
 
 Introduce the ownership/release checks through `make check-fast`. Use focused
 fixtures for overlapping roots, unowned source, invalid paths and a forbidden
 future dependency. Keep one passing minimal registry as a positive control.
+Seed a wrong license and private repository reference; both fail OSS-01. Task 018
+adds the actual public app-build proof without Premium secrets.
 
 ## Stop conditions
 

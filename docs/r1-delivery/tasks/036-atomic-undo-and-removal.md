@@ -24,6 +24,7 @@ status: Planned
    removal. Preserve the other row after a single-row removal where specified.
 3. Update actual projections and local capture FORM-01/properties. Do not add
    cloud deletion, external receipts or automatic retention expiry.
+   Update registered FORM-01 inputs and execute the affected MUT-01/FORM-01 CI jobs.
 
 ## Verification and evidence
 

@@ -2,7 +2,7 @@
 id: "018"
 trail: C
 repository: et/unpolar/unpolar
-depends_on: ["017"]
+depends_on: ["017a"]
 status: Planned
 ---
 # 018. Create the app and native extension skeletons
@@ -15,6 +15,7 @@ status: Planned
 - [Feature and platform ownership](../../04-component-architecture.md#ownership-and-volatility)
 - [Apple preflight](../../22-apple-verification.md#222-native-preflight-builds-and-result-inspection)
 - [Distribution settings](../../29-device-performance.md#295-device-coverage)
+- [Qualified lab readiness](017a-device-lab-readiness.md)
 
 ## Deliver
 
@@ -30,6 +31,8 @@ status: Planned
 Build the declared simulator and macOS destinations with warnings as errors.
 Inspect product membership, nested extensions and entitlements. Record the actual
 toolchain and command outputs; signed device behavior is qualified later.
+Verify OSS-01's actual app build needs no Premium secrets and FREE-01's shipped
+functionality needs no purchase/account. Do not claim future model journeys.
 
 ## Stop conditions
 

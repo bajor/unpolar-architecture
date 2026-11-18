@@ -134,6 +134,12 @@ Device steps use `concurrency: 1` with a `concurrency_group` per physical device
 so two builds never share a device. Release signing credentials exist only on
 the `release` queue.
 
+**[design choice]** The product owner supplies hardware, signing and authorized
+worker access; the executor of [task 017a](r1-delivery/tasks/017a-device-lab-readiness.md)
+verifies observed queue/tag/device readiness before app/device consumers. A missing
+worker, required device, GUI session, signing route or authorized diagnostic access
+blocks its consuming gate. The signing worker never executes unreviewed PR code.
+
 ## 24.4 Protected-path block
 
 The `policy-gate` step runs on every build and has no `if_changed`: a second
@@ -185,6 +191,12 @@ integration is in preview and reports one aggregate check per pipeline.
 Before the first product merge, record the check name from a real run, make it
 required for trail merges, and confirm with `entire trail merge --dry-run --json`
 that a failing, blocked or missing build prevents the merge.
+
+[Task 006](r1-delivery/tasks/006-product-skeleton.md) owns this initial connection,
+unconditional foundation checks and the protected-path block, including PKG-01.
+Tasks 012/013 extend and qualify the same pipeline; they do not defer protection
+until after earlier foundation merges. Task 001 records staged gate applicability;
+the first build runs real current checks, not empty future suites.
 
 **Acceptance:** `tools/repo` selection fixtures show that a contract-only change
 runs `shared-contracts` and every module that depends on it, transitively; a

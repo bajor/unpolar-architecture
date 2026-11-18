@@ -3,7 +3,7 @@
 **[design choice, 2026-11-17 UTC]** This is an executable planning backlog,
 not evidence of completed work or authorization to create the product repository,
 change account settings, merge, archive a repository or submit an app.
-All 65 tasks are planned. The source reviewed when drafting is architecture
+All 67 tasks are planned. The source reviewed when drafting is architecture
 commit `0de279a79b9e118512fb25a0dafd426f2ec1b4e5`.
 
 The [release matrix](../25-roadmap.md#254-releases-after-bootstrap) owns scope;
@@ -22,7 +22,7 @@ Publishing this backlog does not resolve those disagreements.
 3. Produce one review-sized change per task. If it exceeds a 15-minute complete
    review, split it into explicitly linked subtasks before implementation; keep
    the original ID and update downstream prerequisites. Do not compress code or
-   omit tests to fit. The 65 cards are a starting decomposition, not a PR quota.
+   omit tests to fit. The cards are a starting decomposition, not a PR quota.
 4. Record real change URLs, exact source revisions and check results in the task
    handoff. Do not mark a task accepted from a promise, checkpoint or screenshot.
 5. Do not start a later task merely to work around a blocked prerequisite.
@@ -77,10 +77,15 @@ designed to remain valid under `docs/architecture/r1-delivery/`.
 
 ### C. Platform foundations
 
+Suffixed IDs insert prerequisites without renumbering existing cards. The index
+gives reading order; `depends_on` remains the execution authority.
+
 - [017 Swift targets and property testing](tasks/017-swift-targets-and-properties.md)
+- [017a Device-lab and signing-worker readiness](tasks/017a-device-lab-readiness.md)
 - [018 App and extension skeletons](tasks/018-apple-target-skeletons.md)
 - [019 TypeScript workspace](tasks/019-typescript-workspace.md)
 - [020 Message contracts](tasks/020-r1-message-contracts.md)
+- [020a Isolated Safari fixture access](tasks/020a-safari-fixture-route.md)
 - [021 Native bridge](tasks/021-native-bridge.md)
 - [022 Apple build and smoke jobs](tasks/022-apple-build-and-smoke-jobs.md)
 - [023 Safari lifecycle qualification](tasks/023-safari-lifecycle-qualification.md)

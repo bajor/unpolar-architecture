@@ -25,6 +25,9 @@ status: Planned
    Do not keep separate manually maintained host/site lists in popup or app code.
 3. Keep the no-implemented-site state explicit during development. Do not add
    placeholder live hosts or advertise an unfinished plugin as working.
+   Preserve task 020a's isolated fixture route: fixture manifests/catalogs are
+   test inputs, never additional production hosts or release resources. Qualify
+   the generator against both configurations without duplicating production lists.
 
 ## Verification and evidence
 

@@ -18,7 +18,7 @@ code exists. After approval this content moves into the product monorepo
 4. [Enforcement](docs/20-enforcement.md): every gate, hook and protected path.
 5. [Inference profiles](docs/30-inference-placement.md) and [performance engineering](docs/29-device-performance.md): which model runs where, caps, gates, device coverage.
 6. [Roadmap](docs/25-roadmap.md): R1 local collection, R2 inference with prebuilt defaults and imports, R3 sync/export and training; release-specific prerequisites.
-7. [R1 agent backlog](docs/r1-delivery/README.md): 65 ordered task cards grouped into small trail changes, from architecture prerequisites to release.
+7. [R1 agent backlog](docs/r1-delivery/README.md): ordered task cards grouped into small trail changes, from architecture prerequisites to release.
 
 ## Index
 

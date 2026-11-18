@@ -18,10 +18,11 @@ status: Planned
 
 ## Deliver
 
-1. Implement one authoritative protected-path policy, including release/requirement
-   scope and test-removal protection. Generate the maintainer block from it.
-2. Arrange the authorized pipeline/repository connection and required check using
-   its actual observed identity; keep secrets and settings out of source.
+1. Extend task 006's authoritative protected-path policy and existing maintainer
+   block, including release/requirement scope and every lockfile (POL-01, PKG-01).
+   Task 016 connects actual test-removal inventory when that implementation exists.
+2. Recheck the already-connected pipeline and required check using their observed
+   identities. Do not postpone initial connection or approval protection to this task.
 3. Verify the installed Entire merge dry-run operation against failed, blocked and
    missing checks, without performing a merge or granting agent approval powers.
 
@@ -30,6 +31,8 @@ status: Planned
 Use isolated candidate changes for protected paths and removed tests. Record the
 exact-head build URL and dry-run results; demonstrate that the agent cannot unblock
 the maintainer step. Reconcile configured permissions with the documented policy.
+Seed each protected pattern and a dependency lockfile change; PKG-01 must block.
+Task 016 supplies the real inventory-removal case, not a fabricated early inventory.
 
 ## Stop conditions
 

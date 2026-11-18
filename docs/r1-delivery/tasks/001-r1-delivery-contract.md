@@ -25,6 +25,9 @@ status: Planned
    require the complete R1 scope even when an omitted module would select no tests.
 3. Reconcile the eight large bootstrap areas with this task decomposition. State
    which checks need real targets or physical canaries before they can run.
+   Task 006 owns the first connected, protected foundation merge; task 013 extends
+   and qualifies it, not its initial installation. Architecture-only handoffs
+   identify CI as not applicable when no architecture pipeline exists.
 4. Clarify R1-only UI states, defaults, performance cases and legal wording; full
    V1 examples must not cause inference or training dependencies to enter R1.
 

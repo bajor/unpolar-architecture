@@ -24,12 +24,17 @@ status: Planned
    fixture and a real counterexample. Do not build a custom checker or runner.
 3. Record tool versions, replay artifacts, invalid mutants, worker failures and
    proof bounds. Training-language mutation is not introduced for a nonexistent R1 feature.
+4. Integrate the qualified MUT-01 and FORM-01 runners into generated CI and nightly
+   selection, with nonempty real target/model registration and correct failure
+   propagation. Follow Swift's documented qualification policy, not a success stub.
 
 ## Verification and evidence
 
 Show a meaningful behavioral mutant is detected by its assertion, a compile-invalid
 mutant is not counted as killed, and a timeout makes required validation nonpassing.
 Zero explored formal states must fail. These canaries do not prove future capture code.
+Run the actual generated jobs on these canaries; removing an applicable step fails
+GEN-01. Tasks 033/036 register and execute their real local-capture models afterward.
 
 ## Stop conditions
 
