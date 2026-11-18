@@ -2,7 +2,7 @@
 id: "P04"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P03"]
+depends_on: ["P03a"]
 status: Planned
 ---
 # P04. Add architecture-drift skills to the feature and contract components
@@ -23,6 +23,7 @@ feature components and `shared-contracts`; task P05 covers the rest.
 
 - P02: component folders and OWN-01.
 - P03: vendored `create-verification-skill` and component-folder discovery.
+- P03a: SKL-02. Add each new skill's path to `verification_skills`.
 
 ## Deliver
 

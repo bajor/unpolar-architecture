@@ -97,6 +97,7 @@ connected CI and human protection ([section 24.7](24-buildkite-automation.md#247
 | SIZE-01 | Hand-written files at most 1,000 lines | Line count over owned files | `make check-fast` | C P B |
 | GEN-01 | Generated files match their generator; every applicable gate with stage B has a PR step | Regenerate and diff (`steps.yml`, harness links, the site catalog and the manifest's content-script entries from `tools/repo gen-sites`, [section 6](06-plugin-architecture.md#site-plugins)). `tools/repo gen-steps` reads this table and release scope, writes the gate IDs each step runs into its label, and fails when an applicable stage-B gate has no step | `make check-fast` | C P B |
 | SKL-01 | Vendored skills match `skills.lock.json` | Tree hash per skill ([section 21](21-skills.md)) | `make check-fast` | C P B |
+| SKL-02 | A change does not modify, delete or rename an existing verification skill; a skill edit is a skill-only change | `tools/repo check-verification-skills` against the `verification_skills` patterns; staged diff in pre-commit, merge base elsewhere | `make check-fast` | C P B |
 | HYG-01 | No secrets, model weights or datasets in git | Shared plugin `secrets` and `repo-hygiene` checks | `make check-fast` | C P B |
 | TEST-01 | Unit and integration tests pass for the affected closure | `swift test`, `vitest`, `pytest` per module | `make check` | P B |
 | PROP-01 | Domain transitions satisfy their properties | Property tests ([section 27](27-functional-core-verification.md)) | `make check` | P B N |
@@ -203,6 +204,7 @@ removed test. No other file lists these patterns.
 - Lint, format and compiler configuration (`.swiftlint.yml`, `eslint.config.*`,
   `tsconfig*.json`, `pyproject.toml` tool sections, Swift settings in `Package.swift`)
 - Lock files: `Package.resolved`, `pnpm-lock.yaml`, `uv.lock`, `skills.lock.json`
+- Verification skills: the `verification_skills` patterns (SKL-02)
 - `licenses.yaml` (license register)
 - `perf/budgets.yaml`, `perf/memory-ledger.yaml`, model manifests, mutation and
   property budget files, test inventory baseline

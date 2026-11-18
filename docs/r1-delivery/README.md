@@ -3,7 +3,7 @@
 **[design choice, 2026-11-17 UTC]** This is an executable planning backlog,
 not evidence of completed work or authorization to create the product repository,
 change account settings, merge, archive a repository or submit an app.
-All 82 active tasks are planned. Cards 006, 014, 024 and 026b are merged into
+All 83 active tasks are planned. Cards 006, 014, 024 and 026b are merged into
 group P and remain only as redirects. The source reviewed when drafting is
 architecture commit `0de279a79b9e118512fb25a0dafd426f2ec1b4e5`; group P was
 added from commit `e08ce921743713c47750868bd38fe517172aa9e2`.
@@ -45,7 +45,7 @@ group. Use the installed Entire help for publication and authorization rules.
 
 | Group | Intent | Tasks | Target repository |
 |---|---|---|---|
-| P | Monorepo, verification workflow and delivery | P01 to P17, with 007, 017a and 018 moved here | `et/unpolar/unpolar` after authorization; P06 also needs a `bajor/skills` PR |
+| P | Monorepo, verification workflow and delivery | P01 to P17 and P03a, with 007, 017a and 018 moved here | `et/unpolar/unpolar` after authorization; P06 also needs a `bajor/skills` PR |
 | A | Make the R1 contract implementable | 001 to 005 | `et/unpolar/unpolar`, in `docs/architecture/` |
 | B | Repository and verification foundation | 008 to 013, 015, 016 | `et/unpolar/unpolar` |
 | C | Apple/Safari foundations and qualification | 017, 019 to 023, 025 to 026a | `et/unpolar/unpolar` |
@@ -66,7 +66,7 @@ designed to remain valid under `docs/architecture/r1-delivery/`.
 ```text
 Legend: --> must merge before. Each box is one task card.
 
-[P01]-->[P02]-->[P03]-->[P04]-->[P05]-->[P06]-->[P07]-->[P08]
+[P01]-->[P02]-->[P03]-->[P03a]-->[P04]-->[P05]-->[P06]-->[P07]-->[P08]
                                                           |
    +------------------------------------------------------+
    v
@@ -87,6 +87,7 @@ P14, 024 into P17, 026b into P09, and the skill sync of 015 into P03.
 - [P01 Monorepo, architecture import and protected first merge](tasks/P01-monorepo-and-architecture-import.md)
 - [P02 R1 component layout and owners](tasks/P02-r1-component-layout.md)
 - [P03 Locked generic skills and discovery](tasks/P03-skill-lock-and-discovery.md)
+- [P03a Verification skills cannot be changed by their own change](tasks/P03a-verification-skill-immutability.md)
 - [P04 Drift skills for feature and contract components](tasks/P04-feature-drift-skills.md)
 - [P05 Drift skills for platform and performance components](tasks/P05-platform-drift-skills.md)
 - [P06 Root readability and complexity review](tasks/P06-readability-review-skill.md)
