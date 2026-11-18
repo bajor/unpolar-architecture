@@ -17,7 +17,7 @@ status: Planned
 
 ## Deliver
 
-1. Extend task 006's maintained changed-file operation with documented ownership
+1. Extend task P01's maintained changed-file operation with documented ownership
    and reverse-dependency closure in `tools/repo`; include staged/unstaged changes.
 2. Handle root-set changes, renames/deletions and filenames safely. Preserve the
    reason each module or always-run check was selected.

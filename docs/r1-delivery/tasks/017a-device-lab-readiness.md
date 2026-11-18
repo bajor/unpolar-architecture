@@ -1,8 +1,8 @@
 ---
 id: "017a"
-trail: C
+trail: P
 repository: et/unpolar/unpolar
-depends_on: ["017"]
+depends_on: ["007"]
 status: Planned
 ---
 # 017a. Verify owner-supplied device-lab and signing-worker readiness
@@ -23,11 +23,13 @@ status: Planned
    its next owner action. Reported availability is not an executed device check.
 2. Verify actual device connections, OS/SDK compatibility, pairing, Developer Mode,
    GUI session, observed Buildkite queue/tags and exclusive device scheduling.
+   **[verified]** On 2026-11-18 the organization had only hosted `macos-*` and
+   `linux-*` queues (Buildkite MCP); `device-lab` and `release` did not exist.
 3. Verify the isolated release worker's authorized signing route, with no signing
    secrets on PR workers. Check narrowly permitted kernel-log collection without
    changing privileges, credentials or personal device settings implicitly.
 4. Use non-product platform canaries now; task 018 adds real app measurements and
-   task 024 proves Store eligibility. Keep identifiers/secrets out of shared evidence.
+   task P17 proves Store eligibility. Keep identifiers/secrets out of shared evidence.
 5. Qualify the pre-publication executor path to run on the lab Mac as the approved
    agent user, locally or through already-authorized access. Native runs and CI must
    acquire the same per-device OS lock on that host; Buildkite concurrency alone
@@ -52,6 +54,6 @@ broaden root access, expose signing credentials or change the supported devices.
 
 Accept when every required device, development-signing and pre-publication execution
 prerequisite for task 018 is ready. Record the independent release-signing-worker
-status even if blocked; that blocker stops tasks 024/063, not development-only app
+status even if blocked; that blocker stops tasks P17/063, not development-only app
 work. Those tasks refresh signing/worker checks on their actual candidates instead
 of treating this early inventory as current release evidence.

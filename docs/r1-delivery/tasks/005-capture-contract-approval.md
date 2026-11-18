@@ -1,7 +1,7 @@
 ---
 id: "005"
 trail: A
-repository: et/unpolar/unpolar-architecture
+repository: et/unpolar/unpolar
 depends_on: ["004"]
 status: Planned
 ---
@@ -26,12 +26,8 @@ status: Planned
    durable encoding. Keep profile identity stable and model-independent.
 3. Separate decided behavior from measurements still due in tasks 023 and 027 to
    029. Keep R1 statuses and notices truthful about missing inference/export.
-4. Record the owner's architecture and product-repository-creation approval,
-   including migration scope. Do not infer permission to archive or submit.
-5. Select the approved minimal Python/make/Buildkite runtime pins and maintained
-   YAML parser under section 5.3 for task 006's first CI/policy gate. Record the
-   parser license/dependency approval now; task 006 qualifies this bootstrap before
-   merging, while task 007 later adds the broader Apple/browser toolchain.
+4. Record the owner's architecture approval for product work. Task P01 already
+   created the repository; do not infer permission to archive or submit.
 
 ## Verification and evidence
 
@@ -41,10 +37,11 @@ No document edit closes a required device or performance experiment.
 
 ## Stop conditions
 
-Without explicit approval, task 006 is blocked. Remaining R1 semantic conflicts
-must be reported; unrelated R2/R3 findings do not expand this task.
+Without explicit approval, task 008 and later product tasks are blocked.
+Remaining R1 semantic conflicts must be reported; unrelated R2/R3 findings do
+not expand this task.
 
 ## Acceptance
 
 The approved R1 contract has no conflicting capture rules, and the next actor has
-documented authorization to create the product repository and import the plan.
+documented architecture approval for product work.

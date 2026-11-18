@@ -24,8 +24,8 @@ status: Planned
    peak, bounded page work, Safari responsiveness and sustained battery/thermal cost.
 3. Complete and cite applicable R1 budgets/ledger entries under protected review.
    Keep unshipped inference cases out of selection and out of passing claims.
-4. Audit PERF-09 evidence and the qualified task-026b skill against the complete
-   shipped workload inventory, including retained-history, lifecycle and indirect
+4. Audit PERF-09 evidence and task P09's qualified `perf-check` skill against the
+   complete shipped workload inventory, including retained-history, lifecycle and indirect
    regressions. Preserve the earlier per-change comparisons; this release task
    is not the first time performance is checked.
    Qualify task 020a's declared release-compatible fixture workloads against the

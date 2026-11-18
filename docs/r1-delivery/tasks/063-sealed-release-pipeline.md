@@ -5,7 +5,7 @@ repository: et/unpolar/unpolar
 depends_on: ["062"]
 status: Planned
 ---
-# 063. Implement and qualify the sealed release pipeline
+# 063. Add R1 release-scope validation to the delivery pipelines
 
 **[design choice]** All release evidence must describe the same verified payload.
 
@@ -18,8 +18,8 @@ status: Planned
 
 ## Deliver
 
-1. Build/archive once, seal source and resource digests plus `target_release: R1`,
-   and make later validation/device/upload steps consume that payload without rebuilding.
+1. Extend task P17's sealed delivery payloads with `target_release: R1` and the
+   R1 release case. Do not build a second release pipeline or rebuild a payload.
 2. Select the complete R1 release cases, measured budgets and required device rows,
    including human approval blocks. Do not copy full-R3 model/training steps.
 3. Inspect actual packaged modules, resources and entitlements for forbidden model,

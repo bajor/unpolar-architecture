@@ -20,6 +20,7 @@ status: Planned
 
 1. Add the root Swift package and only the feature-layer targets currently needed.
    Use Swift 6 strict concurrency and warnings as errors under the approved Xcode.
+   Integrate the package with task 018's existing app and extension targets.
 2. Qualify and pin the selected property library with a small real value invariant,
    reproducible generation/shrinking and a replayable seeded failure.
 3. Wire compiler target restrictions and pure-source checks into native validation.

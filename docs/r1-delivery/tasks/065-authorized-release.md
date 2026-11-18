@@ -21,8 +21,9 @@ status: Planned
 1. Verify explicit owner release authorization, required maintainer blocks, exact
    candidate evidence and the authorized Store/signing access. The backlog itself
    grants none of these permissions.
-2. Submit/upload only the verified payload through the documented native workflow;
-   do not alter the binary, signing route, metadata or privacy claims silently.
+2. Submit only the verified payload through task P17's delivery pipeline and its
+   owner block; do not alter the binary, signing route, metadata or privacy
+   claims silently.
 3. Record release identity, actual external review/publication state, supported
    configuration and follow-up ownership. Provide the user the real outcome and URLs.
 

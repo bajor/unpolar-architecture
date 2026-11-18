@@ -1,0 +1,67 @@
+---
+id: "P17"
+trail: P
+repository: et/unpolar/unpolar
+depends_on: ["P16"]
+status: Planned
+---
+# P17. Deliver the iOS and macOS apps through independent Buildkite pipelines
+
+**[user requirement, 2026-11-18]** iOS and macOS have independent Buildkite
+delivery pipelines with triggers, signing and publishing. This task absorbs
+task 024 and the build-once part of task 063.
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [Release payload](../../24-buildkite-automation.md#241-pipelines)
+- [Queues and hardware](../../24-buildkite-automation.md#243-queues-and-hardware)
+- [Release evidence](../../22-apple-verification.md#225-release-evidence-and-acceptance)
+- [Store decision](../../adr/0026-app-store-device-restriction.md)
+
+## Dependencies
+
+- 017a: the isolated release queue and signing route. 018: the app targets.
+- P16: manifest and release notes. P15: the passing PR gates on `main`.
+- Owner authorization for signing, App Store Connect records and TestFlight.
+
+## Deliver
+
+1. Add `unpolar-ios-delivery` and `unpolar-macos-delivery`, replacing the single
+   release pipeline of section 24.1 in the architecture. Each triggers on a
+   merge to `main` that affects its app and on a manual release build; neither
+   runs unmerged code.
+2. Build once per section 24.1: archive, export, write the task P16 manifest,
+   seal, and verify the sealed payload at the start of every later step.
+   Signing runs only on the release queue; PR workers hold no signing material.
+3. Publish the sealed export to TestFlight with the task P16 notes. App Store
+   submission sits behind an owner block step and runs only in task 065.
+4. First submission (from task 024): before the first iOS upload, compare the
+   archive's `UIRequiredDeviceCapabilities`, deployment targets and arm64-only
+   Mac build with `distribution`. A later update can relax a capability key but
+   never add one.
+5. Validate both pipelines with `validate_pipeline` and record their observed
+   state through the Buildkite MCP.
+
+## Verification and evidence
+
+Merge changes owned only by the iOS app, only by the macOS app and by both, and
+record which pipelines ran. Seed a payload digest mismatch and a capability-key
+mismatch. Install the TestFlight builds of the shells on the floor iPhone, iPad
+and Mac.
+
+## Stop conditions
+
+Missing signing access, App Store Connect records or an unavailable floor device
+blocks this task. Do not change account permissions or raise the device floor.
+
+## Acceptance
+
+- The iOS-only change runs only the iOS pipeline, the macOS-only change only
+  the macOS pipeline, and the shared change both.
+- The digest mismatch fails the step that consumes the payload, and the key
+  mismatch fails before upload.
+- Both apps reach TestFlight from sealed payloads with manifest and notes, and
+  install on the three floor devices; the floor iPad install proves the
+  capability key admits it.
+- No App Store submission happens in this task.

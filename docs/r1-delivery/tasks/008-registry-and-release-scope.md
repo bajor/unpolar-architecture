@@ -2,7 +2,7 @@
 id: "008"
 trail: B
 repository: et/unpolar/unpolar
-depends_on: ["007"]
+depends_on: ["005"]
 status: Planned
 ---
 # 008. Implement registry ownership and R1 scope
@@ -18,8 +18,9 @@ status: Planned
 
 ## Deliver
 
-1. Add `modules.yaml` with protected `target_release: R1`, root-set ownership and
-   only existing module paths/languages. Do not copy the full-R3 registry verbatim.
+1. Extend task P02's `modules.yaml` and OWN-01 check. Keep protected
+   `target_release: R1`, root-set ownership and only existing module paths and
+   languages. Do not copy the full-R3 registry verbatim.
 2. Validate schema, stable IDs, unique ownership, path traversal, case aliases and
    symlink escapes. Include tools and documentation in the ownership policy.
 3. Permit only implemented requirement portions and actual imports. Reject unknown
@@ -32,8 +33,8 @@ status: Planned
 Introduce the ownership/release checks through `make check-fast`. Use focused
 fixtures for overlapping roots, unowned source, invalid paths and a forbidden
 future dependency. Keep one passing minimal registry as a positive control.
-Seed a wrong license and private repository reference; both fail OSS-01. Task 018
-adds the actual public app-build proof without Premium secrets.
+Seed a wrong license and private repository reference; both fail OSS-01. Run
+OSS-01 against task 018's existing app targets as well.
 
 ## Stop conditions
 

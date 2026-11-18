@@ -18,7 +18,7 @@ status: Planned
 
 ## Deliver
 
-1. Extend task 006's authoritative protected-path policy and existing maintainer
+1. Extend task P01's authoritative protected-path policy and existing maintainer
    block, including release/requirement scope and every lockfile (POL-01, PKG-01).
    Task 016 connects actual test-removal inventory when that implementation exists.
 2. Recheck the already-connected pipeline and required check using their observed

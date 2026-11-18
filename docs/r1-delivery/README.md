@@ -3,15 +3,23 @@
 **[design choice, 2026-11-17 UTC]** This is an executable planning backlog,
 not evidence of completed work or authorization to create the product repository,
 change account settings, merge, archive a repository or submit an app.
-All 69 tasks are planned. The source reviewed when drafting is architecture
-commit `0de279a79b9e118512fb25a0dafd426f2ec1b4e5`.
+All 82 active tasks are planned. Cards 006, 014, 024 and 026b are merged into
+group P and remain only as redirects. The source reviewed when drafting is
+architecture commit `0de279a79b9e118512fb25a0dafd426f2ec1b4e5`; group P was
+added from commit `e08ce921743713c47750868bd38fe517172aa9e2`.
+
+**[user requirement, 2026-11-18 UTC]** Group P runs first. It creates the
+monorepo, the verification workflow and the delivery pipelines with inert apps;
+the other groups then continue in their existing order. Group P encodes no R1
+product behavior, so it does not wait for tasks 001 to 005. Each group P gate
+applies to every trail created after the task that introduces it merges.
 
 The [release matrix](../25-roadmap.md#254-releases-after-bootstrap) owns scope;
 the [requirements](../02-product-business-architecture.md#stable-requirement-references)
 own REQ definitions; the [gate catalog](../20-enforcement.md#203-gate-catalog)
 owns enforcement. Task IDs below are work identifiers, not requirements.
-Where sources disagree, complete tasks 001 to 005 before encoding a choice.
-Publishing this backlog does not resolve those disagreements.
+Where sources disagree about R1 behavior, complete tasks 001 to 005 before
+encoding a choice. Publishing this backlog does not resolve those disagreements.
 
 ## How to execute
 
@@ -19,6 +27,7 @@ Publishing this backlog does not resolve those disagreements.
 2. Use each file's `depends_on` field as the dependency authority. The default
    is deliberately sequential: the preceding task must be accepted and merged
    through the authorized workflow. An implementation PR being open is not enough.
+   Each group P card also lists the earlier outputs it actually uses.
 3. Produce one review-sized change per task. If it exceeds a 15-minute complete
    review, split it into explicitly linked subtasks before implementation; keep
    the original ID and update downstream prerequisites. Do not compress code or
@@ -36,9 +45,10 @@ group. Use the installed Entire help for publication and authorization rules.
 
 | Group | Intent | Tasks | Target repository |
 |---|---|---|---|
-| A | Make the R1 contract implementable | 001 to 005 | `et/unpolar/unpolar-architecture`, existing architecture intent |
-| B | Repository and verification foundation | 006 to 016 | `et/unpolar/unpolar` after approval |
-| C | Apple/Safari foundations and qualification | 017 to 026 | `et/unpolar/unpolar` |
+| P | Monorepo, verification workflow and delivery | P01 to P17, with 007, 017a and 018 moved here | `et/unpolar/unpolar` after authorization; P06 also needs a `bajor/skills` PR |
+| A | Make the R1 contract implementable | 001 to 005 | `et/unpolar/unpolar`, in `docs/architecture/` |
+| B | Repository and verification foundation | 008 to 013, 015, 016 | `et/unpolar/unpolar` |
+| C | Apple/Safari foundations and qualification | 017, 019 to 023, 025 to 026a | `et/unpolar/unpolar` |
 | D | Privacy-preserving local collection core | 027 to 036 | `et/unpolar/unpolar` |
 | E | Consent and site controls end to end | 037 to 043 | `et/unpolar/unpolar` |
 | F | Complete X collection path | 044 to 050 | `et/unpolar/unpolar` |
@@ -48,12 +58,56 @@ group. Use the installed Entire help for publication and authorization rules.
 If a selected generic skill or shared CI check needs a change, make a small
 prerequisite PR in its canonical GitHub repository and record its URL on the
 blocked task. Do not fork it locally, rewrite a vendored copy or invent a tag.
-Import this folder with the architecture in task 006; its relative links are
+Import this folder with the architecture in task P01; its relative links are
 designed to remain valid under `docs/architecture/r1-delivery/`.
 
 ## Ordered tasks
 
+```text
+Legend: --> must merge before. Each box is one task card.
+
+[P01]-->[P02]-->[P03]-->[P04]-->[P05]-->[P06]-->[P07]-->[P08]
+                                                          |
+   +------------------------------------------------------+
+   v
+[007]-->[017a]-->[018]-->[P09]-->[P10]-->[P11]-->[P12]-->[P13]
+                                                          |
+   +------------------------------------------------------+
+   v
+[P14]-->[P15]-->[P16]-->[P17]-->[001] ... [005]-->[008] ... [065]
+```
+
+### P. Monorepo, verification workflow and delivery
+
+Tasks P09, P10, P12 and P17 need a runnable app, the physical devices and
+signing, so the toolchain (007), device-lab (017a) and app-shell (018) cards
+move into this group before them. Merged duplicates: 006 into P01, 014 into
+P14, 024 into P17, 026b into P09, and the skill sync of 015 into P03.
+
+- [P01 Monorepo, architecture import and protected first merge](tasks/P01-monorepo-and-architecture-import.md)
+- [P02 R1 component layout and owners](tasks/P02-r1-component-layout.md)
+- [P03 Locked generic skills and discovery](tasks/P03-skill-lock-and-discovery.md)
+- [P04 Drift skills for feature and contract components](tasks/P04-feature-drift-skills.md)
+- [P05 Drift skills for platform and performance components](tasks/P05-platform-drift-skills.md)
+- [P06 Root readability and complexity review](tasks/P06-readability-review-skill.md)
+- [P07 Component changelogs](tasks/P07-component-changelogs.md)
+- [P08 Changelog-to-scenario coverage](tasks/P08-changelog-scenario-coverage.md)
+- [007 Reproducible bootstrap](tasks/007-reproducible-bootstrap.md)
+- [017a Device-lab and signing-worker readiness](tasks/017a-device-lab-readiness.md)
+- [018 App and extension skeletons](tasks/018-apple-target-skeletons.md)
+- [P09 Device performance history](tasks/P09-device-performance-history.md)
+- [P10 Per-app UX verification](tasks/P10-per-app-ux-verification.md)
+- [P11 Typography tokens and visual-check](tasks/P11-typography-tokens-and-visual-check.md)
+- [P12 Per-app visual review](tasks/P12-per-app-visual-review.md)
+- [P13 Trail verification gate](tasks/P13-trail-verification-gate.md)
+- [P14 Shared checks and hooks](tasks/P14-shared-checks-and-hooks.md)
+- [P15 Buildkite evidence gates](tasks/P15-buildkite-evidence-gates.md)
+- [P16 Release manifest and notes](tasks/P16-release-manifest-and-notes.md)
+- [P17 iOS and macOS delivery pipelines](tasks/P17-ios-and-macos-delivery.md)
+
 ### A. Architecture prerequisites
+
+These run in the product repository after group P and edit `docs/architecture/`.
 
 - [001 R1 delivery contract](tasks/001-r1-delivery-contract.md)
 - [002 Undo, removal and statistics](tasks/002-undo-and-removal-semantics.md)
@@ -63,16 +117,13 @@ designed to remain valid under `docs/architecture/r1-delivery/`.
 
 ### B. Repository foundation
 
-- [006 Approved product skeleton](tasks/006-product-skeleton.md)
-- [007 Reproducible bootstrap](tasks/007-reproducible-bootstrap.md)
 - [008 Registry and R1 scope](tasks/008-registry-and-release-scope.md)
 - [009 Affected-change selection](tasks/009-affected-change-selection.md)
 - [010 Source-quality gates](tasks/010-source-quality-gates.md)
 - [011 Hygiene and licensing](tasks/011-hygiene-and-licensing.md)
 - [012 Release-aware CI planning](tasks/012-release-aware-ci.md)
 - [013 Protected paths and merge safeguards](tasks/013-protected-paths-and-merge-gates.md)
-- [014 Local validation hooks](tasks/014-local-validation-hooks.md)
-- [015 Skills and harness safeguards](tasks/015-skills-and-harness-safeguards.md)
+- [015 Agent-harness safeguards](tasks/015-skills-and-harness-safeguards.md)
 - [016 Requirement traceability and test inventory](tasks/016-traceability-and-test-inventory.md)
 
 ### C. Platform foundations
@@ -81,24 +132,21 @@ Suffixed IDs insert prerequisites without renumbering existing cards. The index
 gives reading order; `depends_on` remains the execution authority.
 
 - [017 Swift targets and property testing](tasks/017-swift-targets-and-properties.md)
-- [017a Device-lab and signing-worker readiness](tasks/017a-device-lab-readiness.md)
-- [018 App and extension skeletons](tasks/018-apple-target-skeletons.md)
 - [019 TypeScript workspace](tasks/019-typescript-workspace.md)
 - [020 Message contracts](tasks/020-r1-message-contracts.md)
 - [020a Isolated Safari fixture access](tasks/020a-safari-fixture-route.md)
 - [021 Native bridge](tasks/021-native-bridge.md)
 - [022 Apple build and smoke jobs](tasks/022-apple-build-and-smoke-jobs.md)
 - [023 Safari lifecycle qualification](tasks/023-safari-lifecycle-qualification.md)
-- [024 First-submission eligibility](tasks/024-store-device-eligibility.md)
 - [025 Mutation and formal tooling](tasks/025-mutation-and-formal-tooling.md)
 - [026 Collection measurement harness](tasks/026-collection-measurement-harness.md)
 - [026a Pre-publication performance comparison](tasks/026a-prepublication-performance-comparison.md)
-- [026b Create and qualify the R1 performance skill](tasks/026b-r1-performance-verification-skill.md)
 
 Performance is checked from the first runnable app in task 018 under
 [section 29.8.1](../29-device-performance.md#2981-r1-pre-publication-regression-check),
-not first at the release task. Cards 026a/026b extend and qualify that procedure
-and its product-local skill before collection-core work proceeds.
+not first at the release task. Task P09 adds the device history, the
+every-trail rule and the root `perf-check` skill; card 026a extends the
+comparisons to collection workloads before collection-core work proceeds.
 
 ### D. Collection core
 
@@ -150,7 +198,7 @@ and its product-local skill before collection-core work proceeds.
 - [060 Accessibility and compatibility](tasks/060-accessibility-and-compatibility.md)
 - [061 User guide and verification runbook](tasks/061-user-guide-and-runbook.md)
 - [062 Legal and store declarations](tasks/062-legal-and-store-declarations.md)
-- [063 Sealed release pipeline](tasks/063-sealed-release-pipeline.md)
+- [063 R1 release-scope validation](tasks/063-sealed-release-pipeline.md)
 - [064 Exact-candidate review](tasks/064-exact-candidate-review.md)
 - [065 Authorized release](tasks/065-authorized-release.md)
 

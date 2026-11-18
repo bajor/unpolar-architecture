@@ -1,0 +1,61 @@
+---
+id: "P08"
+trail: P
+repository: et/unpolar/unpolar
+depends_on: ["P07"]
+status: Planned
+---
+# P08. Link each changelog entry to a passing Gherkin scenario
+
+**[user requirement, 2026-11-18]** A root skill maps each new changelog entry to
+a passing BDD/Gherkin scenario that exercises the described behavior. The link
+is explicit and machine-checkable.
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [Map sources](../../23-feature-maps-and-formal-verification.md#231-map-sources)
+- [TRACE-01 and TEST-01](../../20-enforcement.md#203-gate-catalog)
+
+## Dependencies
+
+- P07: changelog entry IDs and `check-changelog`.
+
+## Deliver
+
+1. Qualify a maintained Gherkin runner for Python, the language of
+   `tools/repo`, and record its license and the maintainer's dependency approval
+   (PKG-01). Swift and TypeScript runners are qualified by the first task whose
+   new entry needs a scenario in that language; until then the check fails.
+2. Link: a scenario carries a tag equal to the entry ID. An entry may link
+   several scenarios; each new entry needs at least one. Document the rule next
+   to the changelog format.
+3. Add `make check-scenarios` and `tools/repo check-scenarios`. For each entry
+   new against the merge base, run its tagged scenarios on the exact commit,
+   write results that name that commit, and fail on: no scenario, a scenario
+   not run, a failed, skipped, pending or undefined step, a tag naming an
+   unknown entry, or results from another commit.
+4. Add the root skill `.agents/skills/scenario-coverage/SKILL.md`. It checks
+   that each linked scenario drives the behavior its entry describes through a
+   public interface or external boundary, not an internal call or a mock of an
+   internal collaborator, and reports entry, scenario and result.
+5. Add the gate row to the catalog.
+
+## Verification and evidence
+
+Use fixtures: an entry with no scenario; a scenario with an undefined step; a
+failing step; a passing scenario; results copied from the parent commit. Seed a
+scenario that asserts on a mock of an internal collaborator; the skill reports
+it.
+
+## Stop conditions
+
+Do not add scenarios that only mention an ID, and do not mark steps pending to
+pass. A behavior that has no public observation point is reported, not faked.
+
+## Acceptance
+
+- Each fixture case except the passing one fails with entry ID and reason.
+- The passing scenario passes only with results for the exact commit.
+- The skill rejects the mock-only scenario and accepts one that drives the
+  public interface.

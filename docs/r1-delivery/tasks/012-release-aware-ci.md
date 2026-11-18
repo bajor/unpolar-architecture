@@ -19,8 +19,9 @@ status: Planned
 
 1. Implement step generation from the live registry, affected closure and approved
    applicability cases. Labels identify the gates actually executed.
-   Extend task 006's already-connected pipeline; keep its unconditional validation
-   and POL-01/PKG-01 block active while adding generated module jobs.
+   Extend task P01's already-connected pipeline; keep its unconditional validation,
+   POL-01/PKG-01 block and task P15's evidence steps active while adding
+   generated module jobs.
 2. Run current repository checks unconditionally as specified; introduce target
    jobs when real target/check implementations exist. Do not copy R3 examples.
 3. Fail stale generated files, missing applicable stage-B checks and attempts to

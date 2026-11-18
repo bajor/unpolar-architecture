@@ -1,7 +1,7 @@
 ---
 id: "002"
 trail: A
-repository: et/unpolar/unpolar-architecture
+repository: et/unpolar/unpolar
 depends_on: ["001"]
 status: Planned
 ---

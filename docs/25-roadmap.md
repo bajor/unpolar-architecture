@@ -33,10 +33,11 @@ Legend: --> must merge before.
 
 The [R1 agent backlog](r1-delivery/README.md) proposes review-sized tasks within
 these bootstrap areas and through the R1 release. It is a delivery plan, not
-evidence that a prerequisite is resolved; its first tasks reconcile remaining
-R1 contract and bootstrap-sequencing gaps before implementation.
-Its suffixed prerequisite cards include lab readiness, isolated Safari fixture
-access and R1 pre-publication performance comparison/skill qualification. The
+evidence that a prerequisite is resolved. Its first group sets up the monorepo,
+the verification workflow and the delivery pipelines; the R1 contract gaps are
+reconciled next, before feature implementation. Its suffixed prerequisite cards
+include isolated Safari fixture access and R1 pre-publication performance
+comparison. The
 performance rule is owned by [section 29.8.1](29-device-performance.md#2981-r1-pre-publication-regression-check).
 
 | PR | Scope | Acceptance (each needs a seeded failure that the new gate catches) |

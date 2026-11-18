@@ -1,0 +1,61 @@
+---
+id: "P03"
+trail: P
+repository: et/unpolar/unpolar
+depends_on: ["P02"]
+status: Planned
+---
+# P03. Vendor locked generic skills and qualify skill discovery
+
+**[design choice]** The verification skills of tasks P04 to P12 need a locked,
+discoverable `create-verification-skill` first. This moves the skill-sync and
+discovery part of task 015 forward; task 015 keeps the harness safeguards.
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [Skill rules](../../21-skills.md#211-rules)
+- [Distribution](../../21-skills.md#212-distribution)
+- [Harness discovery](../../21-skills.md#213-harness-discovery)
+- [SKL-01 and GEN-01](../../20-enforcement.md#203-gate-catalog)
+
+## Dependencies
+
+- P02: component folders, where tasks P04, P05, P10 and P12 place skills.
+
+## Deliver
+
+1. Add `skills.lock.json`, `make skills-sync REF=<commit>` and
+   `tools/repo check-skills` (SKL-01) in `make check-fast`. The lock is a
+   protected path.
+2. Vendor from `bajor/skills` only `create-verification-skill` and
+   `maintain-verification-skill`. Verify catalog provenance, notices and the
+   exact source commit. Vendor other skills when a task needs them.
+3. Generate discovery links for the root `.agents/skills/` and for every
+   component folder's `.agents/skills/`: `.claude/skills` and the path each
+   installed harness (Codex, Pi, OpenCode) documents in its help. GEN-01 fails
+   on a stale or missing link.
+4. Record in `docs/architecture/21-skills.md` that an application-specific
+   skill may live in a component folder's `.agents/skills/`, scoped to that
+   component.
+
+## Verification and evidence
+
+Edit one byte of a vendored skill and change the lock on disposable branches.
+Start fresh sessions in each installed harness at the root and in a component
+folder that holds a fixture skill; record what each lists.
+
+## Stop conditions
+
+Missing upstream content needs a `bajor/skills` PR, not a local edit. Do not
+change personal harness settings, MCP configuration or permissions.
+
+## Acceptance
+
+- SKL-01 fails on the one-byte edit with the skill and file name, locally and
+  in Buildkite.
+- The lock change leaves the build blocked until a maintainer unblocks it.
+- A fresh Claude Code session lists the vendored skills at the root and the
+  fixture skill in its component folder. Each other harness has an observed
+  result or a recorded limitation.
+- A removed discovery link fails GEN-01.

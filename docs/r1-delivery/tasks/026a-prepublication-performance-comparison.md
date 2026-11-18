@@ -18,14 +18,15 @@ status: Planned
 
 ## Deliver
 
-1. Extend tasks 018/026's native commands and performance artifacts to compare
+1. Extend tasks 018/026's native commands and task P09's history to compare
    pinned main/candidate builds across the required physical rows. Qualify only
    delivered launch/idle, inert extension and synthetic bridge/workload cases now;
    each later feature adds its real cases before its own publication.
 2. Measure noise/repeatability and protect applicable absolute/regression budgets.
    Keep synthetic fixtures, workload, OS/tool, power and build/source identities
    explicit. Initial new-workload baselines do not substitute for existing comparisons.
-3. Extend task 018's existing pre-push and generated PERF-09 device-job integration.
+3. Extend the PERF-09 runs that tasks P14 and P15 already make from the pre-push
+   hook and the Buildkite device step.
    Validate outcome, required rows, comparison identities and exploratory evidence;
    reject app-affecting missing/inconclusive inputs. No custom evidence service.
 4. Exercise an indirect-risk scenario beyond a named timing benchmark, such as

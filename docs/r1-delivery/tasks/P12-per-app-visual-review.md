@@ -1,0 +1,57 @@
+---
+id: "P12"
+trail: P
+repository: et/unpolar/unpolar
+depends_on: ["P11"]
+status: Planned
+---
+# P12. Add visual review of each app's screenshots
+
+**[user requirement, 2026-11-18]** Review screenshots for hierarchy through
+weight and contrast, grouping through spacing, restrained saturated color, and
+borders only where spacing leaves grouping unclear. Use the squint test.
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [Observable smoke verification](../../22-apple-verification.md#223-debugging-and-observable-smoke-verification)
+- [Compatibility matrix](../../22-apple-verification.md#224-compatibility-matrix-and-performance-decisions)
+
+## Dependencies
+
+- P10: the per-app capture route.
+- P11: tokens and `make visual-check`.
+
+## Deliver
+
+1. Generate one skill per app with `create-verification-skill`:
+   `platform/apple/ios/.agents/skills/ios-app-visual/` and
+   `platform/apple/macos/.agents/skills/macos-app-visual/`.
+2. Capture every existing R1 screen and the extension popup: iPhone and iPad
+   for iOS, the Mac for macOS; light and dark; default and largest
+   accessibility text size.
+3. Run `make visual-check` first; a failure stops the review.
+4. Review each screenshot for: hierarchy through weight and contrast, not color
+   alone; grouping through spacing; saturated color only for state or one
+   primary action; borders only where spacing leaves grouping unclear; and the
+   squint test on a blurred copy, where the primary action and groups must stay
+   identifiable. Each finding names screenshot, region, criterion and a concrete
+   change.
+5. Output one visual report per app. Task P13 stores it.
+
+## Verification and evidence
+
+On a disposable branch, seed views with hierarchy by color only, a border around
+every row, a saturated background, and text truncated at the largest
+accessibility size. Run each skill in a fresh session.
+
+## Stop conditions
+
+Screenshots support the review; they do not replace task P10's behavior checks.
+Do not invent style rules beyond the criteria above.
+
+## Acceptance
+
+- Each app folder holds its visual skill, discovered in a fresh session there.
+- Each seeded problem is reported with screenshot, region and criterion.
+- The unmodified shells pass, and each report lists every screenshot reviewed.

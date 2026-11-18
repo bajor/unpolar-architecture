@@ -31,14 +31,14 @@ the repository's AGENTS.md. The [index](README.md) owns task order and grouping.
    graph results; historical findings do not establish current behavior.
 3. Resolve `depends_on` through the index. Require accepted, merged prerequisite
    revisions and their evidence; record their full commit IDs in the handoff.
-   Task 006 also needs explicit architecture/repository-creation approval.
+   Task P01 also needs explicit repository-creation and import authorization.
 4. Read nested instructions and inspect CI and maintained check entry points.
    Run the applicable baseline. Before `make` exists, use the task's direct
    documented checks; creating a target belongs to its infrastructure task.
 5. State the approach, trade-offs and exact exclusions. Split work that cannot
    be understood completely in 15 minutes before coding, updating task links.
 6. Apply [R1 performance scope and baseline selection](../29-device-performance.md#2981-r1-pre-publication-regression-check)
-   before editing. Once task 026b qualifies the product-local `perf-check` skill,
+   before editing. Once task P09 qualifies the root `perf-check` skill,
    use it; before then the same authoritative procedure and native commands apply.
 
 ## Bootstrap without false passes
@@ -54,11 +54,11 @@ or called passing in R1. The final release gate requires the complete R1 scope,
 not just the subset currently present in the registry. Do not use an environment
 override, optional gate or fake success command to escape this distinction.
 
-Task 006 establishes the real foundation pipeline, required host check and
+Task P01 establishes the real foundation pipeline, required host check and
 POL-01/PKG-01 maintainer block before the first product merge. Later foundation
-tasks extend those same mechanisms. Architecture-only tasks record CI as not
-applicable when that repository has no pipeline; they still run its documentation
-checks. A missing product pipeline is blocked, never an architecture-style exception.
+tasks extend those same mechanisms. Architecture tasks 001 to 005 run in the
+product repository after task P01, so they use its pipeline and documentation
+checks. A missing product pipeline is blocked, never an exception.
 
 ## Implementation and checks
 
@@ -95,6 +95,9 @@ checks. A missing product pipeline is blocked, never an architecture-style excep
    Before creating the trail/change or pushing an update, record PERF-09's outcome
    under section 29.8.1. Existing open trails are not an exemption. Missing physical
    evidence for an app-affecting change blocks publication, not merely release.
+   Task P09 extends this to every trail while a runnable app exists. From task
+   P13 on, also run the pre-trail skills the root `AGENTS.md` lists and record
+   them under `verification/history/`.
 4. Obtain independent review of the exact published revision. Use native Entire
    findings, not comments. Resolve findings only after a verified fix is pushed.
    A rate limit or inaccessible tool is not a review pass; do not change spending
@@ -114,6 +117,8 @@ Attach to the task's PR or trail change:
 - Measurement/payload digests when applicable, review findings and their status.
 - PERF-09 scope outcome, baseline/candidate comparisons and indirect-risk evidence
   under section 29.8.1; a pre-app/docs-only exclusion includes its actual reason.
+- Changelog entry IDs with their linked scenarios (tasks P07, P08) and the
+  `verification/history/` record (task P13), once those tasks have merged.
 - Remaining blockers, required owner actions and the next permitted task.
 
 Keep machine paths, signing identities, credentials and device identifiers outside
