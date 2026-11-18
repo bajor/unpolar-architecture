@@ -26,7 +26,8 @@ typography tokens and preserves accessibility text scaling.
 ## Deliver
 
 1. Add one typography token source in a new shared component, registered in
-   `modules.yaml` with its changelog and drift skill. It defines at most three
+   `modules.yaml` with its changelog and drift skill, whose path goes into
+   `verification_skills` (SKL-02, task P03a). It defines at most three
    base sizes, each bound to a platform text style so it follows the user's
    text size: Dynamic Type on iPhone and iPad, the system text size on Mac,
    and relative CSS units in extension pages. Generate the Swift and CSS forms

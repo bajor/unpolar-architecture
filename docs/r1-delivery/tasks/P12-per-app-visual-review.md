@@ -38,6 +38,7 @@ borders only where spacing leaves grouping unclear. Use the squint test.
    identifiable. Each finding names screenshot, region, criterion and a concrete
    change.
 5. Output one visual report per app. Task P13 stores it.
+6. Add each skill's path to `verification_skills` (SKL-02, task P03a).
 
 ## Verification and evidence
 
@@ -52,6 +53,7 @@ Do not invent style rules beyond the criteria above.
 
 ## Acceptance
 
-- Each app folder holds its visual skill, discovered in a fresh session there.
+- Each app folder holds its visual skill, discovered in a fresh session there,
+  and both paths are in `verification_skills`.
 - Each seeded problem is reported with screenshot, region and criterion.
 - The unmodified shells pass, and each report lists every screenshot reviewed.

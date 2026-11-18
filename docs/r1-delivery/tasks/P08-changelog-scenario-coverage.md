@@ -38,7 +38,8 @@ is explicit and machine-checkable.
 4. Add the root skill `.agents/skills/scenario-coverage/SKILL.md`. It checks
    that each linked scenario drives the behavior its entry describes through a
    public interface or external boundary, not an internal call or a mock of an
-   internal collaborator, and reports entry, scenario and result.
+   internal collaborator, and reports entry, scenario and result. Add its path
+   to `verification_skills` (SKL-02, task P03a).
 5. Add the gate row to the catalog.
 
 ## Verification and evidence

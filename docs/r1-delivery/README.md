@@ -65,16 +65,19 @@ designed to remain valid under `docs/architecture/r1-delivery/`.
 
 ```text
 Legend: --> must merge before. Each box is one task card.
+        P17 is a parallel branch: 001 waits for P16, and 063 for P17.
 
 [P01]-->[P02]-->[P03]-->[P03a]-->[P04]-->[P05]-->[P06]-->[P07]-->[P08]
-                                                          |
-   +------------------------------------------------------+
+                                                                   |
+   +---------------------------------------------------------------+
    v
 [007]-->[017a]-->[018]-->[P09]-->[P10]-->[P11]-->[P12]-->[P13]
-                                                          |
-   +------------------------------------------------------+
+                                                           |
+   +-------------------------------------------------------+
    v
-[P14]-->[P15]-->[P16]-->[P17]-->[001] ... [005]-->[008] ... [065]
+[P14]-->[P15]-->[P16]-->[001] ... [005]-->[008] ... [062]-->[063] ... [065]
+                  |                                           ^
+                  +-->[P17]-----------------------------------+
 ```
 
 ### P. Monorepo, verification workflow and delivery
@@ -83,6 +86,8 @@ Tasks P09, P10, P12 and P17 need a runnable app, the physical devices and
 signing, so the toolchain (007), device-lab (017a) and app-shell (018) cards
 move into this group before them. Merged duplicates: 006 into P01, 014 into
 P14, 024 into P17, 026b into P09, and the skill sync of 015 into P03.
+P17 is the one parallel branch: task 001 depends on P16, so a missing signing
+route blocks only P17 and task 063, which depends on it.
 
 - [P01 Monorepo, architecture import and protected first merge](tasks/P01-monorepo-and-architecture-import.md)
 - [P02 R1 component layout and owners](tasks/P02-r1-component-layout.md)

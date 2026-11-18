@@ -50,6 +50,7 @@ to the code tested, and blocks trail creation when a result is missing.
    benchmarks, write records, compare, run section 29.8.1's bounded indirect-risk
    exploration and report. Drop the full-V1 model prerequisites and the option
    to defer devices to CI. It never reports pass for a missing measurement.
+   Add its path to `verification_skills` (SKL-02, task P03a).
 
 ## Verification and evidence
 

@@ -34,7 +34,7 @@ reports for each affected app.
    `macos-*` and `linux-*` queues.
 2. Add steps to the existing `unpolar` pipeline that call the task P14 targets:
    changelog check; linked scenarios run on the exact commit; verification
-   record present, passing and bound to this change and its code; device
+   record present, passing and naming this branch and its code (task P13); device
    records from all three devices for that code; and, for each affected app,
    a passing UX report, visual report and `visual-check`.
 3. Add a device-lab step that repeats the delivered workload cases on the

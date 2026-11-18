@@ -21,7 +21,8 @@ code for readability and unnecessary complexity before a trail is created.
 - P03: the lock and `make skills-sync`.
 - A merged pull request in `github.com/bajor/skills`. The skill names no
   unpolar module, so it is generic and has its source there (rule 21.1).
-  **[verified]** Its `catalog.json` had no such skill on 2026-11-18.
+  **[verified]** Its [catalog](https://github.com/bajor/skills/blob/main/catalog.json)
+  had no such skill on 2026-11-18, read through the GitHub API.
 
 ## Deliver
 
@@ -36,7 +37,7 @@ code for readability and unnecessary complexity before a trail is created.
    report lists every file reviewed; an unreadable file is blocked, not passed.
    A dismissed finding keeps its reason.
 4. Vendor it into the root `.agents/skills/` with `make skills-sync` (a
-   protected lock change).
+   protected lock change). List its path in `verification_skills` (SKL-02).
 
 ## Verification and evidence
 
@@ -48,7 +49,8 @@ in fresh sessions and compare its findings with the seeded list.
 ## Stop conditions
 
 Do not put unpolar thresholds into the generic skill; it reads them from the
-root `AGENTS.md`. A false positive or miss is fixed upstream and re-synced.
+root `AGENTS.md`. A false positive or miss is fixed upstream and re-synced in
+a skill-only change (SKL-02, task P03a).
 
 ## Acceptance
 

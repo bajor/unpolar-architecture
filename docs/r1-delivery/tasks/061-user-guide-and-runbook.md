@@ -24,6 +24,7 @@ status: Planned
    accurately. Do not present redaction as anonymity or R1 as the full future V1.
 3. Consolidate the existing feature runbook into the local `verify-unpolar` skill:
    explicit destinations, synthetic fixtures, reset procedure and observable results.
+   Edit the skill in a skill-only change (SKL-02, task P03a).
 
 ## Verification and evidence
 

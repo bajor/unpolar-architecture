@@ -25,7 +25,8 @@ Task P03 already vendors the locked skills and generates their discovery links.
    pre-tool safeguard that runs task P13's verification check before
    `entire trail create`, for each harness that can intercept the command.
 3. Add local R1 verification guidance only for existing commands; later features
-   extend it. Full-model performance skill drafts are not R1 prerequisites.
+   extend it in skill-only changes (SKL-02, task P03a). Full-model performance
+   skill drafts are not R1 prerequisites.
 
 ## Verification and evidence
 

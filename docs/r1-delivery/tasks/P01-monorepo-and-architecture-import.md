@@ -40,7 +40,10 @@ protection.
    policy and review budget exclude. `docs/architecture/README.md` names the
    pinned commit; the history stays readable in the archived repository.
 4. Add root `AGENTS.md` and `CLAUDE.md` from the `agents/unpolar/` templates,
-   Apache-2.0 `LICENSE` and a `Makefile` with `bootstrap` and `check-fast`.
+   Apache-2.0 `LICENSE` and a `Makefile` with `bootstrap`, `check-fast` and
+   `check`. `make bootstrap` installs executable pre-commit (`make check-fast`)
+   and pre-push (`make check`) hooks from `.githooks/`, chained with Entire's
+   capture hooks. Task P14 extends them.
 5. Select the minimal Python, make and Buildkite runtime pins and the one
    maintained YAML parser of section 5.3. Record the owner's dependency approval
    and qualify the pins through `make bootstrap`. Task 007 later adds the
@@ -77,7 +80,8 @@ settings. A split subtask may not merge before the first-merge safeguards exist.
 - `et/unpolar/unpolar` exists once, and `docs/architecture/` equals the pinned
   source commit except for the path move.
 - A seeded broken relative link and a seeded undefined REQ ID each fail
-  `make check-fast` and the Buildkite check.
+  `make check-fast` and the Buildkite check, and the pre-commit hook refuses
+  the commit that stages them.
 - A seeded lockfile change leaves the build blocked until a maintainer unblocks
   it, and `entire trail merge --dry-run --json` reports the change unmergeable
   while the check fails or is blocked.

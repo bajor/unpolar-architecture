@@ -44,7 +44,7 @@ feature components and `shared-contracts`; task P05 covers the rest.
 4. Add two rules to the root `AGENTS.md`: a new component lands with its drift
    skill, and a task that adds a mechanical gate for a component (for example
    tasks 008, 010, 017 and 019) adds that gate to the component's drift skill
-   in the same change.
+   in a skill-only follow-up change (SKL-02, task P03a) before it is accepted.
 
 ## Verification and evidence
 

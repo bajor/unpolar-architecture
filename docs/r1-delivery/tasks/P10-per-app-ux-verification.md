@@ -45,6 +45,7 @@ focus preservation, discoverability and shared interactions for related needs.
    same need across the app and its extension UI.
 5. Output one UX report per app with pass or fail per check, screen, element,
    rule and evidence. Task P13 stores it.
+6. Add each skill's path to `verification_skills` (SKL-02, task P03a).
 
 ## Verification and evidence
 
@@ -59,7 +60,8 @@ a screen yet is reported as not present, not as passing.
 
 ## Acceptance
 
-- Each app folder holds its UX skill, discovered in a fresh session there.
+- Each app folder holds its UX skill, discovered in a fresh session there,
+  and both paths are in `verification_skills`.
 - Each seeded problem is reported in the right app's report with screen,
   element and rule.
 - The justified custom control and the unmodified shells pass.

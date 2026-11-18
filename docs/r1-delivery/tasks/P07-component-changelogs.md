@@ -34,13 +34,14 @@ it changes before a trail is created.
    requires a new entry for every module whose owned files changed, or a
    no-behavior-change declaration naming the module and a reason in one
    location the check reads. It rejects malformed entries, duplicate IDs and
-   edits to released sections. A module's own Markdown, changelog and skills
-   need no entry; that exemption list is tested.
+   edits to released sections. A module's own Markdown, changelog and skills,
+   and every file of a `docs` module, including the evidence modules of tasks
+   P09 and P13, need no entry; that exemption list is tested.
 3. Add the root skill `.agents/skills/changelog-entry/SKILL.md`. Before a
    trail, it names the capability, finds every component whose behavior
    changes (owned changed files, plus dependents whose behavior changes, from
    `make impact` once task 009 provides it), writes the entries, runs the check
-   and reports.
+   and reports. Add its path to `verification_skills` (SKL-02, task P03a).
 4. Add to the root `AGENTS.md`: a new component lands with its changelog. Add
    the rule's gate row (mechanism, command, stages, failure) to the catalog.
 

@@ -34,6 +34,7 @@ started in task P04 for `platform-apple`, `platform-apple-ios`,
    imports only feature `Composition` entry points and `shared/*`.
 3. Run the existing mechanical gates and review the rest, with the report shape
    of task P04.
+4. Add each skill's path to `verification_skills` (SKL-02, task P03a).
 
 ## Verification and evidence
 
@@ -54,4 +55,4 @@ each app's skill with its source, never merged into one guess.
 - Each seeded drift is reported with file, rule and architecture link, and the
   same skill reports pass on the unchanged component.
 - Together with task P04, every module in `modules.yaml` except `docs` has a
-  drift skill.
+  drift skill, and every drift skill path is in `verification_skills`.

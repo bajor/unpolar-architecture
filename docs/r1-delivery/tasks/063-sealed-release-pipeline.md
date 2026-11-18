@@ -2,7 +2,7 @@
 id: "063"
 trail: H
 repository: et/unpolar/unpolar
-depends_on: ["062"]
+depends_on: ["062", "P17"]
 status: Planned
 ---
 # 063. Add R1 release-scope validation to the delivery pipelines

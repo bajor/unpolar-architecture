@@ -30,7 +30,9 @@ bound to the trail and the exact code tested. Failures are fixed first.
    list of required skills: every root skill, the drift skill of each affected
    component and, for each affected app, its UX and visual skills. Affected
    means owning a changed file; a `root` set change affects all; task 009 adds
-   dependents. Skills do not repeat the list.
+   dependents. Skills do not repeat the list. For a skill-only change (task
+   P03a), run the base revision of each modified skill, never the edited one;
+   the maintainer block reviews the edit.
 2. Create `verification/history/`, registered as a `docs` evidence module. One
    directory per run, named by date and tested commit, holds a machine-readable
    summary (skills and their locked versions, outcomes, findings with
@@ -39,8 +41,9 @@ bound to the trail and the exact code tested. Failures are fixed first.
 3. Commit evidence in evidence-only commits after the tested commit. After
    `entire trail create`, an evidence-only commit adds the trail and change URL.
 4. Add `tools/repo check-verification` to `make check`: fail when the required
-   set is incomplete, an outcome is not pass, a dismissal has no reason, the
-   record names other code, or, once bound, another trail change.
+   set is incomplete, an outcome is not pass, a dismissal has no reason, or the
+   record names another branch or other code. Once the record holds a change
+   URL, it must be the change for this branch.
 5. Add the gate row to the catalog.
 
 ## Verification and evidence

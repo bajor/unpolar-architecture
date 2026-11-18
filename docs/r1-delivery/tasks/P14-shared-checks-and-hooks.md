@@ -25,11 +25,9 @@ practical so failures are caught before a Buildkite run. This task absorbs task
 
 ## Deliver
 
-1. Inspect existing hooks and chain Entire's capture hooks rather than replace
-   them. Install executable pre-commit (`make check-fast`) and pre-push
-   (`make check`, including the performance and verification checks for the
-   pushed commit) hooks through `make bootstrap`. A second install changes
-   nothing.
+1. Extend task P01's pre-commit and pre-push hooks, which already chain
+   Entire's capture hooks: pre-push also runs the performance and verification
+   checks for the pushed commit. A second `make bootstrap` changes nothing.
 2. Every check is one script called through a `make` target. Hooks and
    Buildkite steps call the same targets; no check logic lives in hook files or
    pipeline YAML.
