@@ -122,24 +122,56 @@ There are no labels. The framework clusters, names and trains under
 [section 8.8](08-ml-architecture.md#88-personal-training-from-llm-named-clusters).
 `group_id` is a destination-scoped opaque grouping key, not an author or URL.
 
-Client limits are 16 MiB per dataset, 4,096 examples, 64 KiB UTF-8 per text field,
-256 KiB per release manifest and 1,024 archive entries **[design choice, not
-measured throughput limits]**. Enforce existing capture/profile caps when smaller.
-Reject oversized transfers; ask for a smaller snapshot rather than truncating it.
-Source, expanded and compiled model limits come from [section 29](29-device-performance.md).
-These are decoder/resource limits as well as schema checks; JSON Schema string
-length counts characters, not UTF-8 bytes. IDs/grouping keys remain stable across
-overlapping exports to the same destination and differ across destinations.
+**Large snapshots [user requirement, 2026-11-18; design choice for framing].**
+There is no whole-snapshot row or byte cap. Keep the decoder limits of 16 MiB
+and 4,096 examples **per batch**, and 64 KiB UTF-8 per text field or index line.
+These are resource limits, not measured throughput limits; smaller capture caps
+still apply. Split at complete-pair boundaries before either batch limit is hit.
+The OK-sample check covers the entire snapshot before batching, not each batch
+separately. Never truncate, sample away rows or require deletion to fit an export.
+
+1. Write `snapshot.jsonl`: one `dataset-index` header followed by one
+   `dataset-part` record per batch, in zero-based `batch_index` order. The wire
+   schema defines both records. Each part binds its batch ID, exact encoded byte
+   count, example count and SHA-256. Indices are contiguous; IDs are unique; header
+   counts equal the actual totals. The snapshot digest hashes the exact index
+   bytes, including LF after every record. Batch JSON names the same snapshot,
+   index and count, with `batch_index < batch_count`; its capture/sync metadata is
+   preserved. Batch IDs belong to one snapshot. No batch embeds the
+   index digest, so hashing is not circular.
+2. Preview the indexed snapshot through paged reads, with all rows reachable;
+   confirmation binds the index digest, destination and consent generation. An
+   interrupted transfer resumes only missing/unacknowledged batches with identical
+   bytes. Changed membership or erasure invalidates the snapshot and confirmation.
+3. Stream the index and batches with bounded buffers and protected disk-backed
+   staging/indexes, including deduplication and the global OK-sample check. Neither
+   app nor receiver loads the complete history or index into memory. Check available
+   storage and recipient capacity; a resource failure is explicit, never permission
+   to drop rows. Training is permitted only after every indexed batch verifies and
+   the complete snapshot is `ready`; receipt of one batch is not snapshot completion.
+4. File export is one streamed, uncompressed tar: `snapshot.jsonl` first, then
+   `batches/{batch_id}.json` in index order. Validate exact membership/digests;
+   reject links, traversal, duplicate or unlisted entries. The file may exceed
+   16 MiB and contain more than 1,024 entries. The framework reads the same complete
+   snapshot, whether received as a file or through HTTPS.
+
+The separate limits of 256 KiB per release manifest and 1,024 model-archive entries
+do not apply to datasets. Model limits come from [section 29](29-device-performance.md).
+JSON Schema string length counts characters, not UTF-8 bytes. IDs/grouping keys
+stay stable across overlapping exports to one destination and differ across destinations.
 
 | Operation, relative to paired HTTPS origin | Request and durable outcome |
 |---|---|
 | `GET /v1/policy` | Authenticated policy: `schema: 1`, `revision`, `recipients`, `purpose: personal-training`, `post_completion_days`, `unfinished_days`, `backup_days`, privacy/deletion terms. Validate limits below and bind its revision to consent. This is a provider commitment, not proof of remote conduct. |
+| `PUT /v1/snapshots/{snapshot_id}` | Exact index bytes, `Content-Type: application/x-ndjson`, bearer authorization and the snapshot ID as idempotency key. Persist the validated index before accepting batches; same ID/digest resumes, changed bytes give `409`. Capacity failure rejects explicitly. |
 | `PUT /v1/batches/{batch_id}` | Exact dataset bytes; `Authorization: Bearer`, `Content-Type: application/json`, `Idempotency-Key: {batch_id}`. `201` receipt only after validation and durable storage. Same tenant/key and bytes returns the same `200` receipt; different bytes is `409`. |
-| `GET /v1/batches/{batch_id}` | Receipt: `schema: 1`, `batch_id`, `snapshot_sha256`, `accepted_at` and `delete_after` (UTC RFC 3339). Compare digest/ID before acknowledging locally. `404` does not authorize a changed upload. |
+| `GET /v1/batches/{batch_id}` | Receipt: `schema: 1`, `batch_id`, `batch_sha256`, `snapshot_sha256`, `accepted_at` and `delete_after` (UTC RFC 3339). Compare both digests/ID with the confirmed index before acknowledging locally. `404` does not authorize a changed upload. |
+| `GET /v1/snapshots/{snapshot_id}` | Receipt binds the index digest, accepted batch/example counts and `incomplete` or `ready`. `ready` requires all indexed bytes and global identity/pair checks; retries never duplicate examples. |
+| `DELETE /v1/snapshots/{snapshot_id}` | Idempotent deletion operation covering every indexed batch and controlled derived output, with the completion/backup rules below. Tombstone the snapshot against late batches. Local invalidation cancels unsent work and requests deletion of already delivered batches. |
 | `DELETE /v1/batches/{batch_id}` | Idempotent `202` deletion operation; `GET` on its same-origin `Location` returns `pending` or `complete` with batch ID and completion time. Completion means controlled datasets, cluster names, derived scores and outputs deleted; backup expiry is separately reported. A tombstone prevents late uploads restarting work. |
 | Manual self-hosted run | The user starts the pinned recipe with the accepted snapshot or exported file. App ingestion never starts training implicitly. The same schema and release validation apply without a service account. |
 | `GET /v1/releases/{release_sha256}/{path}` | Immutable `release.json`, `release.sig` or a manifest-listed blob under that release root. Personal releases require tenant authorization; public releases need no credential. Download is staged, never activation. Manual file sources use the same directory layout. |
-| Future `PUT /v1/jobs/{job_id}` | Pins accepted batch digest, starting release and recipe digests. Idempotent within tenant; changed inputs give `409`. Not implemented for V1. |
+| Future `PUT /v1/jobs/{job_id}` | Pins the complete ready snapshot's index digest, starting release and recipe digests. Idempotent within tenant; changed inputs give `409`. Not implemented for V1. |
 | Future `GET /v1/jobs/{job_id}` and `DELETE` | States: `queued`, `clustering`, `training`, `deriving`, `checking`, then exactly one of `ready`, `skipped`, `failed`, `canceled`. Responses bind job/input digests and monotonic revision; `ready` alone names a signed release digest. Deletion cancels publication and requests output erasure; a completed publication is reported, never concealed. |
 
 Errors have `schema: 1`, `code`, `request_id`, no input text. `401/403` stop;

@@ -27,7 +27,8 @@ owner decides every item that touches section 2.0.
 **Fixed since (2026-11-16 UTC).** C01, C03 and C09 are fixed on this review's
 branch, and so is the first part of C05 (docs/17 no longer asks for commit
 confirmation). F01 to F15, C02, C04, C06 to C08 and the second part of C05
-(comments and CMT-01) remain open. The findings below keep their original
+(comments and CMT-01) remain open, except the F06 architecture resolution below.
+The findings below keep their original
 text and cite lines at commit `289e84a`; later edits moved those lines.
 
 **[user requirement, 2026-11-17 UTC]** The [new release matrix](../25-roadmap.md#254-releases-after-bootstrap)
@@ -215,6 +216,13 @@ of the release's categories, in head-row order), which also resolves F04
 item 2.
 
 ### F06. The export cap forces erasure
+
+**Architecture resolution [design choice, 2026-11-18].**
+[32.3](../32-secure-training-model-delivery.md#323-version-1-dataset-and-provider-protocol)
+now defines an indexed snapshot with no aggregate row/byte cap. Limits apply per
+batch; all batches must verify before training. The schema, CON-02, snapshot flow
+and training input agree. This resolves the specification gap, not a product test.
+The original finding below is historical.
 
 **Where.** [32.3](../32-secure-training-model-delivery.md#323-version-1-dataset-and-provider-protocol)
 lines 112 to 115 ("4,096 examples ... Reject oversized transfers; ask for a

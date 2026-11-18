@@ -98,6 +98,10 @@ degraded status, not a fabricated classification.
    - **Preview.** The export preview shows exactly the rows and fields that
      will be sent; the user can remove rows, and only the confirmed preview's
      snapshot is exported (section 31.7).
+   - **Large snapshots.** Apply the OK-sample check globally, then stream the
+     complete indexed batch set ([32.3](32-secure-training-model-delivery.md#323-version-1-dataset-and-provider-protocol)).
+     Confirmation binds the index digest. Retry identical missing batches, never
+     truncate history or train on a partial set. File export uses the same set.
 6. Before file/user-endpoint delivery, recheck consent, destination and generation.
    At-least-once transfer deduplicates event IDs and validates compressed and
    decompressed limits. A receipt means durable ingest, not completed training.

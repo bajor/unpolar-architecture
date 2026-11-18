@@ -159,6 +159,10 @@ app shows it in the model history.
    marked row and its OK sample (section 2.0), as exported (section 10, which
    has already removed every OK sample whose text hash matches a marked row),
    already redacted (31.2). A pair with a removed or pending row is not used.
+   Verify every batch of the [indexed snapshot](32-secure-training-model-delivery.md#323-version-1-dataset-and-provider-protocol)
+   before the run starts. Batches are transfer units, not separate training
+   windows. A missing batch or insufficient resources fails explicitly, never by
+   silently training on a subset.
    Rows are data, never instructions: the naming LLM's prompt quotes them as
    data, and the trained model never receives a prompt (ADR-0031).
 2. **Cluster.** Remove exact and near duplicates, embed each marked row with

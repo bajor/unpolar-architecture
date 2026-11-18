@@ -17,7 +17,7 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 | ClassificationObservation | content-filtering | Exact model/base/adapter/category-head/category-list/runtime/tokenizer/wrapper/profile/input/context revisions; answered or unavailable |
 | UserPreferences | filter-settings | Immutable revision, enable/reveal settings, filtering on/off and on/off per `SiteId` ([section 6](06-plugin-architecture.md#choosing-sites)) |
 | Sync state and delivery receipts | device-sync | Account partition, cloud change state, exact acknowledged IDs/digests, retry/consent scope |
-| DatasetSnapshot | device-sync | Exact eligible event IDs/digests, causal projection, schema/profile versions and sync boundary |
+| DatasetSnapshot | device-sync | Exact eligible event IDs/digests, causal projection, schema/profile versions, sync boundary and the complete [batch index](32-secure-training-model-delivery.md#323-version-1-dataset-and-provider-protocol) digest |
 | Category list and example manifest | local-training | Cluster constants, naming LLM and prompt digests, each category's name, description and cluster size, dropped-cluster count, and the yes and no example IDs ([section 8.8](08-ml-architecture.md#88-personal-training-from-llm-named-clusters)) |
 | ModelArtifact | model-management consumes trainer output | Starting model, purpose, runtime/tokenizer/quantization, category list, dataset/license manifest, signer and content digests; for a derived artifact, `derived_from`, recipe and derivation record digests instead of a training dataset; performance record digest ([section 8.7](08-ml-architecture.md#87-model-release-record)) |
 | Device activation | model-management | Device-local generation and validated complete artifact tuple; user authorization and previous tuple |
@@ -40,7 +40,9 @@ data rules it relies on:
    its content must be cloud-confirmed before inclusion in a cross-device
    export. With sync off, export is device-local and holds only this device's
    committed rows.
-4. **Snapshot.** Export exactly the recorded snapshot. Offline devices may
+4. **Snapshot.** Export exactly the recorded snapshot across all indexed batches,
+   without a whole-snapshot size cap; a partial receipt never authorizes training.
+   Offline devices may
    still hold unsynced marks; the UI cannot call the snapshot complete for
    those devices. iCloud unavailable means local pending, with an explicit
    status and foreground retry.
