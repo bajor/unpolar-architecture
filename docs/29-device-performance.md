@@ -203,8 +203,8 @@ matches the floor devices': it was the same 180 MiB on the 8 GB iPad and the
 | Pre-push | `make check` | PERF-06 deterministic work counts; PERF-08 runtime settings inside the measured envelope | Under a minute |
 | R1 before trail publication or update | `make check-r1-performance` | PERF-09 physical baseline comparison and scoped exploration (29.8.1) | Measured by workload; not assumed fast |
 | Buildkite PR, `linux` and `macos` | Affected modules | MODEL-02 built-product size; MODEL-05 numerical validity of converted models on the host; PERF-07 host benchmarks against the `main` baseline | Minutes |
-| Buildkite PR, `device-lab` | `if_changed` on the perf closure | PERF-01 engine benchmark with kernel peak footprint, on the floor iPhone and floor Mac | About 15 minutes |
-| Nightly and release | Full matrix | PERF-01, PERF-02 scroll session, MODEL-05 on device, energy and sustained runs | Hours |
+| Buildkite PR, `device-lab` | Applicable product/perf closure | PERF-09 on all required devices; from R2, PERF-01 engine cases on floor iPhone/Mac | Measured by workload |
+| Nightly and release | Full matrix | PERF-09; applicable PERF-01, PERF-02, MODEL-05, energy and sustained runs | Hours |
 
 What each gate checks is defined once in the
 [gate catalog](20-enforcement.md#203-gate-catalog). Related homes:
@@ -274,16 +274,18 @@ Lessons from M-2026-11-11 are rules here **[design choice]**:
    builder and read through the category head, never bare text or another
    template.
 
-A step fails when the candidate exceeds a hard cap, exceeds a budget's absolute
-`max`, or exceeds the `main` baseline by more than `max_regression_pct` and the
-excess reproduces on one automatic rerun. A `null` applicable budget blocks release. An
-unexecuted required device row blocks the tier it belongs to.
+A step fails when the candidate exceeds a hard cap, a budget's absolute `max`, or
+the baseline by more than its measured `max_regression_pct`. There is no automatic
+retry of a failing check. An executor may record a manual diagnostic confirmation,
+but it does not erase the failure; investigate/correct the cause, then rerun the
+complete affected gate. A `null` applicable budget blocks release (and R1
+publication under 29.8.1). A missing required device row blocks its tier.
 
 | Tier | Trigger | Devices | Checks |
 |---|---|---|---|
-| PR | `if_changed` on the perf closure ([section 24.2](24-buildkite-automation.md#242-how-selection-works)) | Floor iPhone, floor Mac | PERF-01 |
-| Nightly | Schedule | Required rows (29.5) | PERF-01, PERF-02, MODEL-05 |
-| Release | Release pipeline | Required rows | PERF-01, PERF-02, MODEL-05, sustained run, human Power Profiler review |
+| PR | Applicable product/perf closure ([section 24.2](24-buildkite-automation.md#242-how-selection-works)) | All required rows for PERF-09; floor iPhone/Mac for R2 PERF-01 | PERF-09; applicable PERF-01 |
+| Nightly | Schedule | Required rows (29.5) | PERF-09; applicable PERF-01, PERF-02, MODEL-05 |
+| Release | Release pipeline | Required rows | PERF-09; applicable PERF-01, PERF-02, MODEL-05, sustained run, human Power Profiler review |
 
 ### 29.8.1 R1 pre-publication regression check
 

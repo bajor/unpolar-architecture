@@ -24,8 +24,11 @@ status: Planned
    metadata exceptions. Preserve upstream legal notices and vendored source.
 3. Reject suppressions, unsupported first-party source and unresolved parse cases.
    Wire the actual checks into `make check-fast`; do not return success for stubs.
-4. Implement FREE-01's StoreKit/Premium banned-import and API checks with DEP-01;
-   extend each language's actual import scan when its targets arrive.
+4. Own `tools/repo check-graph` (DEP-01), including current tooling imports, declared
+   edges, forbidden layers and cycles; qualify supported source forms with fixtures.
+   Implement FREE-01's StoreKit/Premium banned imports/APIs there, not in a second
+   scanner. Tasks 017/019 add real SwiftPM/TypeScript metadata before those targets
+   merge. Split implementation by language if needed to meet the review budget.
 
 ## Verification and evidence
 

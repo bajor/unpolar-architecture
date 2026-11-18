@@ -22,8 +22,9 @@ status: Planned
    TypeScript toolchain. Verify installed capabilities rather than inventing pins.
 2. Add idempotent bootstrap/preflight entry points with actionable missing-tool
    errors. Distinguish portable checks from Apple-only checks.
-3. Resolve the stdlib-tooling/YAML-parser constraint through an approved maintained
-   parser or qualified existing command; never implement a partial YAML parser.
+3. Verify and reuse task 006's already-qualified foundation bootstrap and task 005's
+   approved YAML parser. Extend tool coverage, not the parser dependency boundary;
+   never introduce a second or partial YAML parser.
 4. Pin only currently needed dependencies. Keep training, model conversion and
    Premium packages out; defer language/runtime installation until it is used.
 

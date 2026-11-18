@@ -22,6 +22,9 @@ status: Planned
    create/adapt `.agents/skills/perf-check/SKILL.md` using the approved generic
    verification-skill workflow. Keep the name and local ownership; do not edit
    pinned generic skills or create a competing performance skill in this repository.
+   Verify the approved `create-verification-skill` version is present; if absent,
+   sync it through the existing protected lock/update workflow before use. A needed
+   maintainer unblock is an explicit prerequisite, not permission to edit a copy.
 2. Trigger before every R1 trail/change publication or update, including indirect
    dependency/resource changes. Link to section 29.8.1 instead of copying its
    budgets/device list. Run maintained native commands and actual app access paths;

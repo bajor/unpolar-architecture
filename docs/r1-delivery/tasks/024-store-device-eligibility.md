@@ -22,6 +22,8 @@ status: Planned
    deployment targets, arm64 macOS and the exact capability key.
 2. Arrange owner-authorized signing and a narrow TestFlight eligibility canary on
    the floor iPad. Keep provisioning/account identity outside public evidence.
+   Refresh task 017a's release-worker/signing readiness against this candidate's
+   actual OS/Xcode, identities and route; a recorded earlier blocker must be closed.
 3. Record the actual Store/TestFlight acceptance and installation result; make
    required human/Apple steps explicit rather than assuming automation can do them.
 

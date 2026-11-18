@@ -150,10 +150,14 @@ not a promise.
 isolated test configuration and controlled fixture host. Its catalog/manifest are
 fixture inputs, not the live site catalog. The route uses no personal account or
 user text, adds no production consent bypass, and is checked for exclusion from
-Release under SITE-01/REL-01. All synthetic Safari journeys use this route. Final
-release evidence still describes the sealed release payload: a test-variant result
-cannot stand in for a release result. Qualify a release-compatible fixture route
-before claiming the corresponding release journey, or report it blocked.
+Release under SITE-01/REL-01. Synthetic DOM journeys use this test route. Sealed
+release journeys instead use owner-approved synthetic posts/titles/comments on
+the real permitted X/YouTube sites, with recorded navigation and expected results.
+The owner supplies or explicitly authorizes that content; the agent does not create
+accounts or publish it implicitly. No DNS spoofing, proxy or app permission change
+is needed. Tasks 049/053/059 qualify these real-site journeys, including workload
+repeatability. If suitable content/access is unavailable, their release evidence is
+blocked. A test-variant result cannot stand in for a sealed-payload result.
 
 ## 22.4 Compatibility matrix and performance decisions
 

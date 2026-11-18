@@ -24,6 +24,9 @@ status: Planned
    Pin the imported source revision and preserve licenses and relative links.
 3. Add root instruction entry points and the minimal documented command/layout
    skeleton. Do not add empty future feature implementations or success stubs.
+   Qualify task 005's approved foundation runtime/parser pins through the maintained
+   bootstrap before running policy YAML. Do not wait for task 007 or implement a
+   partial parser; the initial dependency lock also needs the maintainer block.
 4. Establish the durable unconditional foundation pipeline and real documentation/
    repository checks. Install the single protected-path policy and maintainer block,
    including lockfiles (POL-01, PKG-01), before any product merge. The owner connects

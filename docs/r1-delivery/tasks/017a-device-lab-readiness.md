@@ -28,10 +28,17 @@ status: Planned
    changing privileges, credentials or personal device settings implicitly.
 4. Use non-product platform canaries now; task 018 adds real app measurements and
    task 024 proves Store eligibility. Keep identifiers/secrets out of shared evidence.
+5. Qualify the pre-publication executor path to run on the lab Mac as the approved
+   agent user, locally or through already-authorized access. Native runs and CI must
+   acquire the same per-device OS lock on that host; Buildkite concurrency alone
+   cannot exclude a local run. Confirm this identity has the narrowly approved log
+   access. Missing remote/local access is blocked, not permission to set it up.
 
 ## Verification and evidence
 
 Record preflight results for every required row and demonstrate scheduler exclusion.
+Race a local canary with a CI canary and prove they cannot use the same device
+concurrently. Record the qualified invocation and lock ownership, without secrets.
 Missing access/device rows fail the consuming APL-01, DEV-01 or performance gate;
 an unverified signing worker blocks archive/submission. No substitute simulator
 or different device can fill a required physical row.
@@ -43,6 +50,8 @@ broaden root access, expose signing credentials or change the supported devices.
 
 ## Acceptance
 
-Each required device and worker prerequisite has actual readiness evidence or an
-explicit blocker. Accept only when the prerequisites for task 018 are ready;
-later Store/device gates still require their own exact-build evidence.
+Accept when every required device, development-signing and pre-publication execution
+prerequisite for task 018 is ready. Record the independent release-signing-worker
+status even if blocked; that blocker stops tasks 024/063, not development-only app
+work. Those tasks refresh signing/worker checks on their actual candidates instead
+of treating this early inventory as current release evidence.

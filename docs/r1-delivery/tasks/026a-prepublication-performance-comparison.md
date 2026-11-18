@@ -25,7 +25,7 @@ status: Planned
 2. Measure noise/repeatability and protect applicable absolute/regression budgets.
    Keep synthetic fixtures, workload, OS/tool, power and build/source identities
    explicit. Initial new-workload baselines do not substitute for existing comparisons.
-3. Wire `make check-r1-performance` into pre-push and generated PERF-09 device jobs.
+3. Extend task 018's existing pre-push and generated PERF-09 device-job integration.
    Validate outcome, required rows, comparison identities and exploratory evidence;
    reject app-affecting missing/inconclusive inputs. No custom evidence service.
 4. Exercise an indirect-risk scenario beyond a named timing benchmark, such as

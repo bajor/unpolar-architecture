@@ -9,6 +9,12 @@ Draft for the unpolar monorepo. Rules come from `docs/architecture/29-device-per
 and `30-inference-placement.md`. The `make` targets are proposed in bootstrap
 PRs [2/8] and [4/8]; until they exist, report each step as "not available".
 
+This is the full-V1 draft, not the qualified R1 skill. For R1, follow section
+29.8.1 and PERF-09 before trail creation/publication/update, including all required
+physical evidence. The not-applicable and CI-deferral steps below cannot waive
+that rule. Task 026b adapts and exercises the product-local version; until then,
+use the authoritative native procedure, not a claim that this draft was qualified.
+
 ## Hardware constraints this skill protects
 
 | Profile | Peak handler footprint cap | Model artifact cap | Measured basis |

@@ -28,6 +28,10 @@ status: Planned
    029. Keep R1 statuses and notices truthful about missing inference/export.
 4. Record the owner's architecture and product-repository-creation approval,
    including migration scope. Do not infer permission to archive or submit.
+5. Select the approved minimal Python/make/Buildkite runtime pins and maintained
+   YAML parser under section 5.3 for task 006's first CI/policy gate. Record the
+   parser license/dependency approval now; task 006 qualifies this bootstrap before
+   merging, while task 007 later adds the broader Apple/browser toolchain.
 
 ## Verification and evidence
 

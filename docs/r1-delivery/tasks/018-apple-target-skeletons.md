@@ -31,6 +31,10 @@ status: Planned
    [section 29.8.1](../../29-device-performance.md#2981-r1-pre-publication-regression-check).
    No earlier app exists to compare: report initial baseline, not no regression.
    Subsequent tasks compare existing cases; 026/026a extend the same commands.
+   Connect the command to the pre-push hook and generated launch/idle device jobs
+   now, including scope, source/build identities, all three rows and exploratory
+   evidence validation. Missing applicable evidence must fail mechanically here,
+   not first in task 026a. Use task 017a's executor and shared device locks.
 
 ## Verification and evidence
 

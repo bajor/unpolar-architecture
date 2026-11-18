@@ -66,11 +66,17 @@ unpolar/
   platform/web-extension/        manifest, background, content and popup entries
   shared/contracts/              message schemas, golden fixtures, site catalog
   perf/                          device benchmarks, fixture pages, budgets
-  tools/repo/                    repository CLI (stdlib Python)
+  tools/repo/                    Python CLI; YAML boundary exception below
   .agents/skills/                vendored generic skills and local skills
   .buildkite/                    pipeline.yml, steps.yml (generated), others
   .githooks/                     pre-commit, pre-push
 ```
+
+**[design choice]** Repository tooling uses the Python standard library except
+for one approved, pinned maintained YAML parser at the configuration boundary.
+Task 005 selects the parser and minimum foundation runtime pins; task 006 qualifies
+them before its first policy-gated merge. Do not write a partial YAML parser.
+Task 007 extends the same bootstrap to Apple/browser tools, not a second parser.
 
 SwiftPM requires target sources inside the package root, so `Package.swift` sits
 at the repository root and points each target at its feature directory.
