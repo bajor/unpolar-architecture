@@ -37,6 +37,9 @@ the repository's AGENTS.md. The [index](README.md) owns task order and grouping.
    documented checks; creating a target belongs to its infrastructure task.
 5. State the approach, trade-offs and exact exclusions. Split work that cannot
    be understood completely in 15 minutes before coding, updating task links.
+6. Apply [R1 performance scope and baseline selection](../29-device-performance.md#2981-r1-pre-publication-regression-check)
+   before editing. Once task 026b qualifies the product-local `perf-check` skill,
+   use it; before then the same authoritative procedure and native commands apply.
 
 ## Bootstrap without false passes
 
@@ -89,6 +92,9 @@ checks. A missing product pipeline is blocked, never an architecture-style excep
 3. Publish with the repository host's workflow. Reuse the group's intent trail
    and create one small branch change per implementation task. Shared GitHub
    repositories keep their own PR workflow and canonical remotes.
+   Before creating the trail/change or pushing an update, record PERF-09's outcome
+   under section 29.8.1. Existing open trails are not an exemption. Missing physical
+   evidence for an app-affecting change blocks publication, not merely release.
 4. Obtain independent review of the exact published revision. Use native Entire
    findings, not comments. Resolve findings only after a verified fix is pushed.
    A rate limit or inaccessible tool is not a review pass; do not change spending
@@ -106,6 +112,8 @@ Attach to the task's PR or trail change:
 - Executed commands, tool versions, destinations, results and unavailable checks.
 - Focused failure reproduction or seeded violation and privacy-safe evidence links.
 - Measurement/payload digests when applicable, review findings and their status.
+- PERF-09 scope outcome, baseline/candidate comparisons and indirect-risk evidence
+  under section 29.8.1; a pre-app/docs-only exclusion includes its actual reason.
 - Remaining blockers, required owner actions and the next permitted task.
 
 Keep machine paths, signing identities, credentials and device identifiers outside

@@ -28,8 +28,9 @@ status: Planned
    resources in Release. Task 037 later qualifies the site generator against this
    established route, rather than replacing it with a second production host list.
 4. Record how tasks 021-023, 042-044, 049, 053 and 059 use the fixture route.
-   Qualify a release-compatible route before task 063/064 release journeys;
-   a differently configured test build cannot prove sealed-payload behavior.
+   Assign release-compatible route qualification to the actual X/YouTube journeys
+   in tasks 049/053 and performance task 059, before release tasks 063/064 consume
+   their evidence. A test build cannot prove sealed-payload behavior.
 
 ## Verification and evidence
 

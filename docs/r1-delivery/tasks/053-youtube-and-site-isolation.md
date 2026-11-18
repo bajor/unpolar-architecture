@@ -24,6 +24,9 @@ status: Planned
    and app/popup updates through the qualified refresh mechanism.
 3. Reproduce degraded extraction on one site while the other remains usable.
    Reuse actual shared mechanisms where demonstrated; do not duplicate the X suite.
+4. Qualify task 020a's declared release-compatible fixture access for YouTube,
+   preserving actual Release permissions/routing. Unsupported access blocks its
+   release evidence rather than substituting a differently configured test build.
 
 ## Verification and evidence
 

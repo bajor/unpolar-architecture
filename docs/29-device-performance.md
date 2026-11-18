@@ -179,6 +179,11 @@ from these:
 | Floor iPad | iPad Air M3 | `iPad15,3`, iPadOS 26.6.2 | Required; measured (iPadOS 26, so no iOS 27 Neural Engine rules) |
 | Floor Mac | MacBook Air M4 16 GB | `Mac16,12` | Required; measured |
 
+**[assumption, owner report, 2026-11-18]** These three physical devices
+will be available for R1 verification. Historical measured identities above are
+not a current connection, OS, signing or worker-readiness check; task 017a performs
+that qualification. No new device floor or substitute simulator is introduced.
+
 **Admitted but untested** (accepted by the product owner on 2026-11-12).
 iPhone 15 Pro and iPhone 16 models, M1 and M2 iPads, iPad mini (A17 Pro)
 **[assumption]** and every M1 to M3 Mac, including 8 GB models, can install
@@ -196,6 +201,7 @@ matches the floor devices': it was the same 180 MiB on the 8 GB iPad and the
 |---|---|---|---|
 | Harness `Stop` hook and pre-commit | `make check-fast` | MODEL-01 artifact caps; PERF-03 ledger; PERF-04 script bundle size; PERF-05 hot-path lint | Seconds |
 | Pre-push | `make check` | PERF-06 deterministic work counts; PERF-08 runtime settings inside the measured envelope | Under a minute |
+| R1 before trail publication or update | `make check-r1-performance` | PERF-09 physical baseline comparison and scoped exploration (29.8.1) | Measured by workload; not assumed fast |
 | Buildkite PR, `linux` and `macos` | Affected modules | MODEL-02 built-product size; MODEL-05 numerical validity of converted models on the host; PERF-07 host benchmarks against the `main` baseline | Minutes |
 | Buildkite PR, `device-lab` | `if_changed` on the perf closure | PERF-01 engine benchmark with kernel peak footprint, on the floor iPhone and floor Mac | About 15 minutes |
 | Nightly and release | Full matrix | PERF-01, PERF-02 scroll session, MODEL-05 on device, energy and sustained runs | Hours |
@@ -208,6 +214,9 @@ What each gate checks is defined once in the
 - Skills that agents follow: `perf-check` before finishing a change,
   `model-artifact-check` for models, `device-perf` and `handler-limit-probe` on
   the device lab ([section 21.5](21-skills.md#215-application-specific-skills-monorepo-only)).
+
+For R1, the pre-publication rule below takes precedence over the full-V1 draft
+skill's option to leave device checks to later CI. It adds no inference workload.
 
 ## 29.7 Metrics and benchmarks
 
@@ -275,6 +284,58 @@ unexecuted required device row blocks the tier it belongs to.
 | PR | `if_changed` on the perf closure ([section 24.2](24-buildkite-automation.md#242-how-selection-works)) | Floor iPhone, floor Mac | PERF-01 |
 | Nightly | Schedule | Required rows (29.5) | PERF-01, PERF-02, MODEL-05 |
 | Release | Release pipeline | Required rows | PERF-01, PERF-02, MODEL-05, sustained run, human Power Profiler review |
+
+### 29.8.1 R1 pre-publication regression check
+
+**[user requirement, 2026-11-18]** Before creating an R1 implementation trail,
+publishing a new branch change in an existing trail, or pushing an updated
+candidate, the executor records PERF-09's outcome. Every change gets a scope
+decision: app-affecting code, resources, dependencies or build/policy inputs
+require physical checks on all three required devices. A docs-only or pre-app
+foundation change may record not applicable with its actual affected-path evidence;
+missing tools or results for an app-affecting change are blocked, not not applicable.
+
+**[design choice]** Use the existing native Apple measurement tools, performance
+JSON/artifacts and `make check-r1-performance`, not a new evidence service:
+
+1. Before editing, pin the fetched `origin/main` baseline and relevant workload,
+   budget and tool identities. Before publication compare the final candidate
+   against that baseline on the same devices, OS/tool versions and controlled
+   power/thermal/network conditions. Record both source and build digests; candidate
+   binaries naturally differ from baseline binaries. Refresh after a changed base.
+   Nightly/main builds use a pinned earlier accepted main baseline, not themselves.
+2. Run shipped workload cases: app launch/idle and extension-inert behavior first;
+   add bridge, capture, scrolling, settings and retained-data UI cases as delivered.
+   Check latency, CPU, kernel peak, message/work counts, file growth, responsiveness,
+   energy and thermal behavior where applicable. Do not infer energy from simulator
+   timing or claim yet-unshipped cases passed.
+3. Apply 29.8's repetition and failure protocol and measured protected absolute and
+   `max_regression_pct` budgets. Passing a hard cap does not excuse a regression.
+   Task 018 records the first physical app baseline and repeatability/budgets before
+   publication; task 026a expands them. A genuinely new workload records an initial
+   baseline, not a comparison pass; existing comparable cases still run. Missing
+   applicable budgets or inconclusive comparisons block publication. Never replace
+   a failing baseline with the candidate or adjust tolerances merely to pass.
+4. Inspect the diff for an indirect risk beyond the named benchmark: for example,
+   repeated site switching retaining observers, list paging scanning all history,
+   or retries causing excess wakeups. Specify a bounded exploratory case and its
+   expected result before running it. Record observations and promote a confirmed
+   defect to a maintained regression case. This cannot prove absence of every
+   unforeseen regression; unexplained slowdown/growth is investigated, not waived.
+5. Report scope, baseline/candidate identities, per-device comparisons, exploratory
+   evidence and pass/fail/blocked/not-applicable status before publication. CI repeats
+   applicable cases on the exact pushed revision. Any later source, dependency,
+   base or relevant environment change invalidates affected evidence.
+
+The procedure applies from the first runnable app in task 018, using maintained
+native commands. Tasks 026/026a extend those commands rather than postpone checks.
+Task 026b creates and qualifies the local `perf-check` skill in the product
+repository to guide the same procedure. The skill is not a measurement result or
+a replacement for PERF-09's mechanical checks. Full release evidence additionally
+obeys the sealed-payload rules in section 22.5.
+Per-device CI invocations use `DEVICE_CLASS`; the default command requires all
+rows and their aggregate outcome. Release mode takes `PAYLOAD`, consumes the sealed
+candidate without rebuilding it, and uses separately identified baseline artifacts.
 
 ## 29.9 Runtime governor
 

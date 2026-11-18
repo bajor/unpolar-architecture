@@ -3,7 +3,7 @@
 **[design choice, 2026-11-17 UTC]** This is an executable planning backlog,
 not evidence of completed work or authorization to create the product repository,
 change account settings, merge, archive a repository or submit an app.
-All 67 tasks are planned. The source reviewed when drafting is architecture
+All 69 tasks are planned. The source reviewed when drafting is architecture
 commit `0de279a79b9e118512fb25a0dafd426f2ec1b4e5`.
 
 The [release matrix](../25-roadmap.md#254-releases-after-bootstrap) owns scope;
@@ -92,6 +92,13 @@ gives reading order; `depends_on` remains the execution authority.
 - [024 First-submission eligibility](tasks/024-store-device-eligibility.md)
 - [025 Mutation and formal tooling](tasks/025-mutation-and-formal-tooling.md)
 - [026 Collection measurement harness](tasks/026-collection-measurement-harness.md)
+- [026a Pre-publication performance comparison](tasks/026a-prepublication-performance-comparison.md)
+- [026b Create and qualify the R1 performance skill](tasks/026b-r1-performance-verification-skill.md)
+
+Performance is checked from the first runnable app in task 018 under
+[section 29.8.1](../29-device-performance.md#2981-r1-pre-publication-regression-check),
+not first at the release task. Cards 026a/026b extend and qualify that procedure
+and its product-local skill before collection-core work proceeds.
 
 ### D. Collection core
 

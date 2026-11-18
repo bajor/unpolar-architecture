@@ -342,6 +342,48 @@ steps:
         timeout_in_minutes: 20
         artifact_paths: "build/perf/host/**/*"
 
+  - group: ":bar_chart: retained collection regression checks (PERF-09)"
+    key: collection-regression
+    if_changed:
+      - perf/**
+      - platform/apple/**
+      - platform/web-extension/**
+      - features/content-filtering/**
+      - features/feedback-collection/**
+      - features/consent/**
+      - features/filter-settings/**
+      - features/model-management/**
+      - features/device-sync/**
+      - shared/contracts/**
+    steps:
+      - label: "floor iPhone: baseline and candidate (PERF-09)"
+        command: make check-r1-performance DEVICE_CLASS=floor-iphone
+        agents:
+          queue: device-lab
+          device: floor-iphone
+        concurrency: 1
+        concurrency_group: unpolar/device-lab/floor-iphone
+        timeout_in_minutes: 60
+        artifact_paths: "build/perf/floor-iphone/**/*"
+      - label: "floor iPad: baseline and candidate (PERF-09)"
+        command: make check-r1-performance DEVICE_CLASS=floor-ipad
+        agents:
+          queue: device-lab
+          device: floor-ipad
+        concurrency: 1
+        concurrency_group: unpolar/device-lab/floor-ipad
+        timeout_in_minutes: 60
+        artifact_paths: "build/perf/floor-ipad/**/*"
+      - label: "floor Mac: baseline and candidate (PERF-09)"
+        command: make check-r1-performance DEVICE_CLASS=floor-mac
+        agents:
+          queue: device-lab
+          device: floor-mac
+        concurrency: 1
+        concurrency_group: unpolar/device-lab/floor-mac
+        timeout_in_minutes: 60
+        artifact_paths: "build/perf/floor-mac/**/*"
+
   - label: ":iphone: floor iPhone (PERF-01)"
     key: perf-engine-floor-iphone
     depends_on: perf-host

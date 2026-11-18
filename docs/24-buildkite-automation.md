@@ -114,6 +114,12 @@ buildkite-agent pipeline upload --changed-files-path .ci/changed-files.txt
   runs. A change to the `root` set (section 5.4) also produces the full list.
 - Docs-only changes select only the `docs` module: link and format checks.
 
+PERF-09 selects on the product/performance closure, including indirect build,
+resource and dependency inputs, and runs all required device rows. Before a trail
+is created or updated, the executor runs the same comparison locally through
+approved device-lab access ([section 29.8.1](29-device-performance.md#2981-r1-pre-publication-regression-check));
+the exact-head CI rerun is not permission to publish missing or failing evidence.
+
 **[verified, Buildkite documentation, 2026-11-10]** `if_changed` is applied
 during `buildkite-agent pipeline upload` by default from agent 3.103; glob lists
 need 3.109; `--changed-files-path` needs 3.115. It works on command, group and

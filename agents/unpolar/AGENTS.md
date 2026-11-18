@@ -81,14 +81,19 @@ REL-01; never import later-release modules to implement an earlier milestone.
 - Run the `perf-check` skill when `make impact` reports the perf closure
   (modules with `device_perf: true` and their dependencies). A cap or budget
   that blocks you is a finding to report, not a number to change.
+- Before creating an R1 trail/change or pushing an update, follow section 29.8.1
+  and PERF-09. Use the qualified local `perf-check` skill; before it exists, run
+  the same maintained native procedure. App-affecting changes need physical
+  baseline/candidate evidence, not a promise that CI will measure later.
 
 ## Before you say you are done
 
 1. `make check` passes. It runs every Buildkite PR task except simulator,
    device, mutation and formal-model steps, which only CI runs.
 2. You ran the behavior you changed, using the `verify-unpolar` skill.
-3. For changes in the perf closure, say whether the device benchmark ran; if
-   not, say so.
+3. Record PERF-09's performance outcome before publication. An app-affecting
+   change with missing/inconclusive required evidence is blocked; docs-only or
+   pre-app non-applicability needs affected-path evidence (section 29.8.1).
 4. Report what you did not verify. Never use `--no-verify`.
 
 ## Commands
@@ -99,6 +104,7 @@ REL-01; never import later-release modules to implement an earlier milestone.
 | `make impact` | Show affected modules and tasks for your diff |
 | `make check-fast` | Pre-commit checks (seconds) |
 | `make check` | Pre-push checks for the affected closure |
+| `make check-r1-performance` | PERF-09 physical comparisons and scoped exploration before R1 publication |
 | `make check-all` | Everything, as on `main`; on Linux the Apple-only `local-training` tasks are listed as left out and run on macOS |
 | `make check-all-portable` | Tasks that need no Apple framework (Linux nightly) |
 | `make skills-sync REF=<commit>` | Update vendored generic skills |

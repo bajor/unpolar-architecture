@@ -24,6 +24,9 @@ status: Planned
    when the app is reopened; use a minimal test/query surface until the final data UI.
 3. Undo through the real control, restart and inspect the store. Extend the local
    verification runbook with exact steps and expected visible/durable outcomes.
+4. Qualify task 020a's declared release-compatible fixture access for X without
+   altering Release permissions or routing. If it cannot be demonstrated, report
+   the release journey blocked; test-configuration success is not release evidence.
 
 ## Verification and evidence
 

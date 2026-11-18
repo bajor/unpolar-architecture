@@ -30,6 +30,8 @@ status: Planned
    Buildkite, requires its observed check and confirms failed/blocked/missing runs
    prevent merge. Task 012 adds generated module jobs to this same pipeline; task
    013 expands its protection fixtures. Do not create a disposable second pipeline.
+   Introduce the maintained changed-file operation needed by this policy now;
+   task 009 extends it with registry closure selection, not a second diff algorithm.
 5. Record ownership of the migration. Archive the old repository only after a
    validated product import is merged and the owner explicitly authorizes archival.
 

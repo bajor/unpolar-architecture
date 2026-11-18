@@ -21,6 +21,8 @@ status: Planned
 
 1. Add narrowly scoped host/device harness entry points for synthetic collection
    operations and Safari fixture workloads. Reuse maintained Apple tooling.
+   Extend task 018's maintained measurements and PERF-09 command, not a second
+   runner. Preserve pre-publication comparisons while adding collection cases.
 2. Record source, OS/tool versions, workload/profile identity, timing, kernel peak
    and process lifetime. Isolate runs and device concurrency correctly.
 3. Support collection redaction/tokenizer/storage cases as those implementations

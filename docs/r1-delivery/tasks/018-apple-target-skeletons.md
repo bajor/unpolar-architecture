@@ -25,12 +25,20 @@ status: Planned
    Keep private signing identities outside shared files and CI logs.
 3. Make launch/extension activation inert: no page extraction, capture or external
    traffic. Do not add model resources, cloud entitlements or Premium packages.
+4. Introduce maintained native launch/idle measurements and `make check-r1-performance`
+   (PERF-09) for these first runnable targets. Record the initial physical app
+   baseline, measured repeatability/budgets and evidence before publication under
+   [section 29.8.1](../../29-device-performance.md#2981-r1-pre-publication-regression-check).
+   No earlier app exists to compare: report initial baseline, not no regression.
+   Subsequent tasks compare existing cases; 026/026a extend the same commands.
 
 ## Verification and evidence
 
 Build the declared simulator and macOS destinations with warnings as errors.
 Inspect product membership, nested extensions and entitlements. Record the actual
 toolchain and command outputs; signed device behavior is qualified later.
+Physical development-build measurements here use task 017a's approved route;
+task 024's separate Store qualification is not a prerequisite for those runs.
 Verify OSS-01's actual app build needs no Premium secrets and FREE-01's shipped
 functionality needs no purchase/account. Do not claim future model journeys.
 

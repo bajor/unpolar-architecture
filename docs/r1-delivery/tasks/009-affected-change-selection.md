@@ -17,8 +17,8 @@ status: Planned
 
 ## Deliver
 
-1. Implement the documented changed-file, ownership and reverse-dependency closure
-   operations in `tools/repo`; include staged and unstaged local changes.
+1. Extend task 006's maintained changed-file operation with documented ownership
+   and reverse-dependency closure in `tools/repo`; include staged/unstaged changes.
 2. Handle root-set changes, renames/deletions and filenames safely. Preserve the
    reason each module or always-run check was selected.
 3. Expose `make impact` and the documented structured selection consumed by CI.

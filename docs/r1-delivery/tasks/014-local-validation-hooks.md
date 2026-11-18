@@ -23,6 +23,9 @@ status: Planned
    invoking the same real `make check-fast` and `make check` targets as CI.
 3. Make repeated installation idempotent and document recovery from interrupted
    setup. Preserve exit statuses and unsupported existing-hook conflicts.
+4. Require a performance scope outcome before publication; task 018 connects the
+   real PERF-09 command when the app exists. Earlier no-app outcomes are explicit,
+   not missing-command successes. App-affecting missing device results block push.
 
 ## Verification and evidence
 

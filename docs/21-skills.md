@@ -67,7 +67,7 @@ From the current `bajor/skills` catalog. Each is copied as-is.
 | `test-unit-review` | Audit new tests for redundancy and wrong scope |
 | `typescript-best-practices` | TypeScript in site plugins and the web extension |
 | `statechart` | TLA+ checking for activation and capture state machines (FORM-01) |
-| `create-verification-skill` | One-time generation of the local `verify-unpolar` skill once the app runs |
+| `create-verification-skill` | Generate local verification skills once their real access paths exist: `verify-unpolar` and the R1 `perf-check` qualification in task 026b |
 | `maintain-verification-skill` | Manual periodic refresh of `verify-unpolar`; not a CI bot |
 | `tdd` | Regression tests for bug fixes |
 
@@ -87,7 +87,7 @@ would crowd agent context), personal and unrelated skills, and
 | `verify-unpolar` | How to build, run and verify each module: simulators, enabling the Safari extension, journeys, expected results |
 | `add-feature-module` | Ordered steps: registry entry, SwiftPM and pnpm targets, REQ-tagged tests, `make impact` check |
 | `add-site-plugin` | Site plugin under `features/content-filtering/sites/<site>`: its `sites` registry entry, fixtures, journeys, regenerated catalog and manifest, inert until its site is on, failure-open behavior ([section 6](06-plugin-architecture.md#site-plugins)) |
-| [`perf-check`](../agents/unpolar/.agents/skills/perf-check/SKILL.md) (draft) | Before finishing any change in `content-filtering`, `model-management`, `local-training`, `perf/` or `platform/apple`: run MODEL-01, LIC-01 and PERF-03 to PERF-08, update the ledger, keep settings inside the envelope, report numbers, never edit caps |
+| [`perf-check`](../agents/unpolar/.agents/skills/perf-check/SKILL.md) (full-V1 draft) | Task 026b creates/qualifies the R1 version in `unpolar/.agents/skills/perf-check/SKILL.md`: before trail creation/publication/update, run PERF-09 under [section 29.8.1](29-device-performance.md#2981-r1-pre-publication-regression-check), including physical comparisons and indirect-risk exploration; later releases add their applicable model cases |
 | [`device-perf`](../agents/unpolar/.agents/skills/device-perf/SKILL.md) (draft) | Run PERF-01, PERF-02, MODEL-05 on device and the sustained run on the floor devices under the section 29.8 protocol: fresh process, kernel peak, 3 completions, kernel termination records |
 | [`model-artifact-check`](../agents/unpolar/.agents/skills/model-artifact-check/SKILL.md) (draft) | Validate a converted or derived model: export rules, MODEL-01, MODEL-04, MODEL-05, LIC-01, load increment against the ledger |
 | [`handler-limit-probe`](../agents/unpolar/.agents/skills/handler-limit-probe/SKILL.md) (draft) | Re-measure the handler limit and memory charging after an OS update or on a new device class; check caps against 70% of the limit |
@@ -96,6 +96,8 @@ would crowd agent context), personal and unrelated skills, and
 The four performance skills are drafts stored at their target path under
 [`agents/unpolar/.agents/skills/`](../agents/unpolar/.agents/skills/); bootstrap
 PRs [4/8] and [6/8] copy them into the monorepo once their `make` targets exist.
+Do not copy the full-V1 `perf-check` unchanged into R1: task 026b removes future
+model prerequisites and the option to defer required physical checks until CI.
 
 **Acceptance:** editing a vendored skill fails SKL-01; `make skills-sync` with
 a new commit produces a lock diff that blocks on POL-01 until approved; Claude

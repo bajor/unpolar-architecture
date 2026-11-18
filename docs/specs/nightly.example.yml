@@ -57,9 +57,9 @@ steps:
         concurrency_group: unpolar/device-lab/floor-iphone
         timeout_in_minutes: 60
         artifact_paths: "build/perf/floor-iphone/**/*"
-      - label: "PERF-02 Safari scroll session"
+      - label: "PERF-02 Safari scroll session and PERF-09 comparison"
         depends_on: probe-floor-iphone
-        command: make perf-scroll DEVICE_CLASS=floor-iphone
+        command: make perf-scroll DEVICE_CLASS=floor-iphone && make check-r1-performance DEVICE_CLASS=floor-iphone
         agents:
           queue: device-lab
           device: floor-iphone
@@ -91,9 +91,9 @@ steps:
         concurrency_group: unpolar/device-lab/floor-ipad
         timeout_in_minutes: 60
         artifact_paths: "build/perf/floor-ipad/**/*"
-      - label: "PERF-02 Safari scroll session"
+      - label: "PERF-02 Safari scroll session and PERF-09 comparison"
         depends_on: probe-floor-ipad
-        command: make perf-scroll DEVICE_CLASS=floor-ipad
+        command: make perf-scroll DEVICE_CLASS=floor-ipad && make check-r1-performance DEVICE_CLASS=floor-ipad
         agents:
           queue: device-lab
           device: floor-ipad
@@ -125,9 +125,9 @@ steps:
         concurrency_group: unpolar/device-lab/floor-mac
         timeout_in_minutes: 60
         artifact_paths: "build/perf/floor-mac/**/*"
-      - label: "PERF-02 Safari scroll session"
+      - label: "PERF-02 Safari scroll session and PERF-09 comparison"
         depends_on: probe-floor-mac
-        command: make perf-scroll DEVICE_CLASS=floor-mac
+        command: make perf-scroll DEVICE_CLASS=floor-mac && make check-r1-performance DEVICE_CLASS=floor-mac
         agents:
           queue: device-lab
           device: floor-mac
