@@ -3,13 +3,14 @@
 **[design choice, 2026-11-17 UTC]** This is an executable planning backlog,
 not evidence of completed work or authorization to create the product repository,
 change account settings, merge, archive a repository or submit an app.
-All 83 active tasks are planned. Cards 006, 014, 024 and 026b are merged into
+All 84 active tasks are planned. Cards 006, 014, 024 and 026b are merged into
 group P and remain only as redirects. The source reviewed when drafting is
 architecture commit `0de279a79b9e118512fb25a0dafd426f2ec1b4e5`; group P was
 added from commit `e08ce921743713c47750868bd38fe517172aa9e2`.
 
 **[user requirement, 2026-11-18 UTC]** Group P runs first. It creates the
-monorepo, the verification workflow and the delivery pipelines with inert apps;
+generic simplicity and reuse skill first, then the monorepo, verification
+workflow and delivery pipelines with inert apps;
 the other groups then continue in their existing order. Group P encodes no R1
 product behavior, so it does not wait for tasks 001 to 005. Each group P gate
 applies to every trail created after the task that introduces it merges.
@@ -45,7 +46,7 @@ group. Use the installed Entire help for publication and authorization rules.
 
 | Group | Intent | Tasks | Target repository |
 |---|---|---|---|
-| P | Monorepo, verification workflow and delivery | P01 to P17 and P03a, with 007, 017a and 018 moved here | `et/unpolar/unpolar` after authorization; P06 also needs a `bajor/skills` PR |
+| P | Monorepo, verification workflow and delivery | P00 to P17 and P03a, with 007, 017a and 018 moved here | P00 in `bajor/skills`; remaining tasks in `et/unpolar/unpolar` after authorization; P06 also needs a `bajor/skills` PR |
 | A | Make the R1 contract implementable | 001 to 005 | `et/unpolar/unpolar`, in `docs/architecture/` |
 | B | Repository and verification foundation | 008 to 013, 015, 016 | `et/unpolar/unpolar` |
 | C | Apple/Safari foundations and qualification | 017, 019 to 023, 025 to 026a | `et/unpolar/unpolar` |
@@ -67,6 +68,9 @@ designed to remain valid under `docs/architecture/r1-delivery/`.
 Legend: --> must merge before. Each box is one task card.
         P17 is a parallel branch: 001 waits for P16, and 063 for P17.
 
+[P00]
+  |
+  v
 [P01]-->[P02]-->[P03]-->[P03a]-->[P04]-->[P05]-->[P06]-->[P07]-->[P08]
                                                                    |
    +---------------------------------------------------------------+
@@ -89,6 +93,7 @@ P14, 024 into P17, 026b into P09, and the skill sync of 015 into P03.
 P17 is the one parallel branch: task 001 depends on P16, so a missing signing
 route blocks only P17 and task 063, which depends on it.
 
+- [P00 Simplicity and reuse verification skill](tasks/P00-simplicity-and-reuse-verification.md)
 - [P01 Monorepo, architecture import and protected first merge](tasks/P01-monorepo-and-architecture-import.md)
 - [P02 R1 component layout and owners](tasks/P02-r1-component-layout.md)
 - [P03 Locked generic skills and discovery](tasks/P03-skill-lock-and-discovery.md)

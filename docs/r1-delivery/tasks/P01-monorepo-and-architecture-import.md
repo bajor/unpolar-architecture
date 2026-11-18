@@ -2,14 +2,14 @@
 id: "P01"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: []
+depends_on: ["P00"]
 status: Planned
 ---
 # P01. Create the monorepo, import the architecture and protect the first merge
 
 **[user requirement, 2026-11-18]** Merge `unpolar-architecture` into the product
-repository before any other R1 work. The first merge already has CI and human
-protection.
+repository before other product-repository work. The first merge already has
+CI and human protection.
 
 ## Read first
 
@@ -21,7 +21,9 @@ protection.
 
 ## Dependencies
 
-- None in the backlog. This task replaces task 006 and takes task 005's
+- [P00 simplicity and reuse verification](P00-simplicity-and-reuse-verification.md):
+  use its pinned upstream skill before creating this task's trail.
+- This task replaces task 006 and takes task 005's
   repository-creation approval and foundation pins, because tasks 001 to 005 now
   run after it, inside the monorepo.
 - The owner's explicit authorization to create `et/unpolar/unpolar` and import
