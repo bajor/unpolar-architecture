@@ -4,12 +4,14 @@ status: Proposed
 ---
 # 31. Privacy, consent and legal notices
 
-**[user requirement, 2026-11-12]** unpolar is legal from the start without a
-lawyer's approval (section 14): the developer receives no user data, personal
-data is removed on the device before anything is stored, and the user knows
-and agrees to everything the system does before it does it. This section is
-the only home for those rules; section 9 owns storage and sync, section 20 the
-gates. It is an engineering design, not legal advice.
+**[design choice]** Keep local inference, on-device cleaning and the agreement
+in 31.5. Cleaning reduces exposure. It does not prove anonymity or lawfulness.
+**[verified]** GDPR requires lawful processing, data minimisation and appropriate
+safeguards, not a particular PII detector or universally anonymous training data
+([Articles 5, 6, 9, 25 and 32](https://eur-lex.europa.eu/eli/reg/2016/679/oj)).
+This chapter owns the privacy rules. Section 9 owns storage and sync, section 32
+owns secure transfer, and section 20 owns the gates. This is a proposed design,
+not legal clearance.
 
 ## 31.1 What the developer receives
 
@@ -19,12 +21,14 @@ captured text reaches the developer. Every byte unpolar reads or stores stays on
 the user's devices and, when the user enables it, in the user's own iCloud
 account or an export destination the user chooses.
 
-**[assumption]** Processing that a person does on their own devices for their
-own browsing falls under the GDPR's household exemption (art. 2(2)(c)), and a
-developer that receives no personal data processes none. The design does not
-depend on this: it removes personal data before storage anyway (31.2).
+**[assumption]** The developer's controller role needs an operation-specific
+assessment. No developer receipt does not itself settle that role. The user's
+household exemption is not a blanket developer exemption. Redaction does not
+settle either question. Section 31.9 defines the processing-authority check.
 
-The App Store privacy label is "Data Not Collected" for as long as this holds.
+**[design choice]** Use "Data Not Collected" only while the shipped edition meets
+[Apple's collection definition](https://developer.apple.com/app-store/app-privacy-details/),
+including SDK behavior. This label is not a GDPR exemption.
 Premium (section 25.4) changes it and needs its own privacy design, label and
 consent before it is built, including why it keeps a user's uploaded data
 and produced models until the user asks for their removal (8.10 rule 8), which
@@ -75,25 +79,27 @@ performance records of personal models (8.7).
    the data can reveal political views and says where it will be stored, and
    sync stays off until the user accepts it. Any transfer to someone else, an
    export or a Premium upload, asks for confirmation each time, naming the
-   destination and stating the same (REQ-TRANSFER-CONSENT; explicit consent
-   under art. 9(2)(a) when someone other than the user receives it). Sync
-   alone is never consent for an external destination.
+   destination and stating the same (REQ-TRANSFER-CONSENT). When Article 9
+   consent is the established condition for the customer's data, the confirmation
+   records explicit consent for that purpose. It does not authorise another
+   person's sensitive data (31.9). Sync alone never authorises an external destination.
 4. **Never summarized for anyone else.** No statistics, counts or summaries of
    it leave the app. Logs, diagnostics and crash reports never contain it:
    these types have no printable description.
 5. **Deletable.** "Delete all collected data" removes captures, events,
    labels, snapshots and personal adapters together (section 9), and offers
    to delete personal models.
-6. **Premium** (after R3) would make the developer a recipient of
-   special-category data. Its privacy design must include a data protection
-   impact assessment (GDPR art. 35) before it is built.
+6. **Premium** (after R3) makes the developer a recipient of sensitive data.
+   Section 31.9 owns the processing assessment required before that use.
 
 ## 31.2 Redaction on the device before storage
 
-**[design choice]** (REQ-PII-REDACTION, gate PRIV-01). Classification reads the
-item's text in memory only. When the user marks an item with minus, its text
-is redacted in memory before the first write, so no unredacted text is ever
-stored, synced, exported or logged.
+**[design choice]** PII means personally identifiable information here, not a
+separate GDPR exemption. REQ-PII-REDACTION and PRIV-01 require the chosen cleaning
+step before storage. Classification reads item text only in memory. Captures
+pass through the detector before the first write; raw input has no storage,
+sync, export or diagnostic path. `RedactedText` proves that the detector ran,
+not that all personal data was removed. The limitations below still apply.
 
 ```text
 Legend: --> data flow   [ ] component   { } in memory only, never stored
@@ -135,9 +141,9 @@ page --> [site plugin] --> {item text} --> [classifier] --> dim or show
    item and its OK sample, never on the other items scrolled past, so it is
    off the classify path. **[design choice]** p95 at most 1 ms per item of up
    to 2,000 characters on the floor iPhone, no model load, and at most 1 MB
-   steady in the handler (ledger entry `redactor`). **[estimate]** The
-   detector scans a string of that size well under 1 ms on an A19-class CPU;
-   PERF-07 and the device engine cases measure it. A 20 ms timeout stores the
+   steady in the handler (ledger entry `redactor`). **[assumption]** Detector
+   latency and footprint are unmeasured; PERF-07 and the device engine cases
+   must establish whether these targets are feasible. A 20 ms timeout stores the
    mark without text (step 4).
 4. **Fail closed.** The detector scans the result again. A remaining match, a
    detector error or a timeout stores the mark without text, the
@@ -170,7 +176,8 @@ before any training or derivation run
 (PRIV-01; LIC-01 fails a corpus manifest without the scrub record). Civil
 Comments is the only real-world text (section 14).
 
-**Legitimate interest** (GDPR art. 6(1)(f)), assessed by the project itself:
+**[assumption]** Article 6(1)(f) is a candidate, not established permission.
+The project must substantiate this proposed legitimate-interest assessment:
 1. *Interest:* train a filter that each user runs on their own device for
    their own browsing.
 2. *Necessity:* real comments teach the derived model the language of real
@@ -180,7 +187,9 @@ Comments is the only real-world text (section 14).
    usernames; nothing is redistributed or shipped; the models output scores,
    not text.
 
-Synthetic text contains no real people.
+Publication, a licence and a scrub do not establish an Article 9 condition.
+Synthetic text must avoid actual identifiable people; its name alone does not
+establish that fact. Section 31.9 governs admission independently of LIC-01.
 
 ## 31.4 Annotators
 
@@ -251,8 +260,9 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
 
 The project writes the texts; they are versioned Markdown in
 `platform/apple/legal/`, rendered in the app and on the project website. They
-are not lawyer-reviewed (owner decision, section 18), so each states only what
-LEGAL-01 and SEC-01 verify about the system.
+are drafted by the project under the owner's no-lawyer decision. That decision
+is not evidence of lawfulness. LEGAL-01 and SEC-01 check behavior and declarations;
+the processing assessment in 31.9 addresses authority, not technical tests alone.
 
 | Document | Must state |
 |---|---|
@@ -265,10 +275,10 @@ Store declarations, checked at release:
 
 - **Privacy policy link** in App Store Connect and inside the app
   (**[verified]** [App Review Guidelines 5.1.1(i)](https://developer.apple.com/app-store/review/guidelines/)).
-- **Privacy label** "Data Not Collected", recorded in
+- **Privacy label** matching the shipped edition under 31.1, recorded in
   `platform/apple/legal/app-privacy.yaml` (31.1).
 - **Privacy manifests** (`PrivacyInfo.xcprivacy`) in the app and the
-  extension: no tracking, no tracking domains, no collected data types, and an
+  extension: no tracking or tracking domains, accurate data declarations, and an
   approved reason for every required-reason API the code uses. **[verified]**
   Uploads have needed those reasons since 2024-05-01
   ([Apple](https://developer.apple.com/news/?id=r1henawx)).
@@ -337,3 +347,44 @@ the [gate catalog](20-enforcement.md#203-gate-catalog):
 | VIEW-01 | The Collected data screen, removal, statistics and the export preview (31.7) |
 | LEGAL-01 | One agreement before first use, shown again when a document changes, and every document and store declaration of 31.6 |
 | SEC-01 | No egress: computing statistics and every other local action sends nothing |
+| DATA-01 | Processing authority and external admission under 31.9, separately from detector results and transfer confirmation |
+
+## 31.9 Processing authority and external admission
+
+**[verified]** Where GDPR applies, processing special-category personal data
+needs both an Article 6 basis and an Article 9 condition. The subscriber cannot consent
+on behalf of people mentioned in posts. Article 9(2)(e) concerns information
+manifestly made public by that same subject, not anything available online
+([GDPR Articles 6 and 9](https://eur-lex.europa.eu/eli/reg/2016/679/oj)).
+A political topic is not automatically a person's political opinion. Conversely,
+names, distinctive quotations, feedback, categories and models can reveal personal
+or sensitive information after cleaning. Treat them under 31.1's safeguards.
+
+**[design choice]** Before project corpus use or release of an affected feature,
+the privacy owner records the operation's roles, subjects, purpose,
+fields, Article 6 basis and any Article 9 condition or Article 10 authority.
+The record covers earlier local processing where the developer is a controller,
+not only upload. It also covers notices, rights, recipients, subprocessors,
+international access and justified retention. Article 28 contracts and any
+Chapter V transfer safeguards must match actual access, not only the hosting region.
+Premium requires a completed DPIA before personal-data experiments or launch.
+Assess Article 36 consultation if high residual risk remains.
+
+Keep the single onboarding agreement and per-transfer confirmation in 31.5.
+Where consent is relied on, assess whether the actual choice is specific,
+informed, freely given and withdrawable. Terms acceptance is not that assessment.
+No detector result, licence or subscriber assurance replaces processing authority.
+
+DATA-01 binds the approved processing record to the corpus or destination policy
+revision. Before transfer, the app checks the snapshot's fields and provenance
+against the approved input classes. Detector output cannot establish whose
+information remains or supply a legal basis. Missing or uncertain admission denies
+upload, with no raw-text fallback. The backend checks the current policy before
+training or publication. Restrict eligible material or postpone the affected
+processing when authority is unresolved. Premium training remains on the backend;
+runtime inference remains local. Embeddings and derived features are not assumed
+anonymous.
+
+**Acceptance:** LEGAL-01 checks the scoped release assessment. DATA-01 checks
+that admission and revocation rules are enforced. Free needs no live Premium
+backend; passing Free checks cannot authorise Premium processing.

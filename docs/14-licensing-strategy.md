@@ -99,9 +99,10 @@ corpus comes from unpolar synthetic text. How well that transfers to real
 Polish pages is not measured (section 18). A new input is added
 to this register, with its source link and status, before any run reads it.
 
-**Personal data.** Civil Comments texts can mention real people. The scrub
-before every run and the legitimate-interest assessment are defined in [section 31](31-privacy-consent-and-legal-notices.md#313-project-training-corpora);
-LIC-01 fails a corpus manifest without the scrub record.
+**Personal data.** Copyright approval is not privacy approval. Civil Comments
+texts can mention real people. [Section 31.3](31-privacy-consent-and-legal-notices.md#313-project-training-corpora)
+owns the scrub and candidate lawful basis. LIC-01 checks the scrub record;
+DATA-01 separately checks processing authority under section 31.9.
 
 Before an input is admitted, the trainer's manifest must identify its exact
 revision/terms, jurisdictional/content constraints, redistribution status,

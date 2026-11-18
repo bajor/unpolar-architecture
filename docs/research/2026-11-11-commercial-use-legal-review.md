@@ -145,6 +145,12 @@ are covered.
 
 ## 6. Personal data in training text
 
+**[design choice, correction 2026-11-18]** The historical assessment below is
+not complete processing authority. Article 6 legitimate interests does not
+establish an Article 9 condition, and a scrub does not prove anonymity.
+[Section 31.9](../31-privacy-consent-and-legal-notices.md#319-processing-authority-and-external-admission)
+owns current admission rules. The licensing decisions below remain separate.
+
 Web comments name and describe people, so building a training corpus from
 FineWeb-2 or Civil Comments processes personal data under the GDPR. The
 EDPB's [Opinion 28/2024](https://www.edpb.europa.eu/system/files/2024-12/edpb_opinion_202428_ai-models_en.pdf)

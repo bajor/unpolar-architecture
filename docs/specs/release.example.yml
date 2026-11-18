@@ -30,6 +30,7 @@ steps:
     depends_on:
       - release-verify
       - release-models
+      - release-privacy
     steps:
       - label: "floor iPhone: probe, PERF-01, MODEL-05, PERF-02, PERF-09"
         command: tools/repo release-payload fetch build/release && make handler-probe MODE=idle DEVICE_CLASS=floor-iphone && make perf-engine DEVICE_CLASS=floor-iphone RUNS=3 PAYLOAD=build/release && make perf-scroll DEVICE_CLASS=floor-iphone PAYLOAD=build/release && make check-r1-performance DEVICE_CLASS=floor-iphone PAYLOAD=build/release
@@ -58,6 +59,14 @@ steps:
         concurrency_group: unpolar/device-lab/floor-mac
         timeout_in_minutes: 120
         artifact_paths: "build/perf/floor-mac/**/*"
+
+  - label: ":lock: processing admission and lifecycle on the payload (DATA-01)"
+    key: release-privacy
+    depends_on: archive
+    command: tools/repo release-payload fetch build/release && make check-training-privacy PAYLOAD=build/release
+    agents:
+      queue: macos
+    timeout_in_minutes: 30
 
   - block: ":battery: Disconnect chargers and connect the floor devices by wireless debugging"
     key: unplug
