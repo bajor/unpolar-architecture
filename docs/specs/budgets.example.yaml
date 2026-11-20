@@ -61,7 +61,7 @@ envelope:
     weight_repacking: false
     kv_unified: true
     sequences_per_decode: 1
-    n_seq_max: 2
+    n_seq_max: {value: null, cites: null, design_target: 2}
     n_ctx: {value: null, cites: null}
     n_ubatch: {value: null, cites: null}
     n_threads: {value: null, cites: null}
@@ -77,11 +77,11 @@ envelope:
     weight_repacking: false
     kv_unified: true
     sequences_per_decode: 1
-    n_seq_max: 2
-    n_ctx: 2048
-    n_batch: 512
-    n_ubatch: 512
-    n_threads: 4
+    n_seq_max: {value: null, cites: null, design_target: 2, measured_counts: [1, 8]}
+    n_ctx: {value: 2048, cites: docs/measurements/2026-11-11-extension-model-load/index.md}
+    n_batch: {value: 512, cites: docs/measurements/2026-11-11-extension-model-load/index.md}
+    n_ubatch: {value: 512, cites: docs/measurements/2026-11-11-extension-model-load/index.md}
+    n_threads: {value: 4, cites: docs/measurements/2026-11-11-extension-model-load/index.md}
     contract: basal-format-2
     option_orders: from_calibration_file
 capture_profile:

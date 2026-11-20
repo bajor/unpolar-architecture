@@ -123,7 +123,10 @@ OK sample, excluding undone, conflicting and erased captures, cut to the
 storage window and after the OK-sample check
 ([section 10](10-critical-data-flows.md#capture-synchronize-and-export)); with
 sync on they are cloud-confirmed, with sync off they are this device's rows.
-There are no labels. The framework clusters, names and trains under
+There are no labels. The `dataset-index` header carries the filter revision the
+user confirmed in the preview: every filter's question, answers, hiding answers,
+threshold, position, active flag and origin, and only the filters the user left
+in. The framework clusters, matches clusters to these filters and trains under
 [section 8.8](08-ml-architecture.md#88-personal-training-from-clustered-marks).
 `group_id` is a destination-scoped opaque grouping key, not an author or URL.
 

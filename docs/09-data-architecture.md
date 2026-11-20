@@ -67,6 +67,12 @@ window's text as the format-2 state, never more and never a shorter cut for
 speed (REQ-RUNTIME-PROMPTS, BUDGET-04); each model counts its own tokens only to
 check that a prompt fits its context
 ([section 30.5](30-inference-placement.md#305-filters-at-inference)).
+**[design choice, 2026-11-20; pending owner confirmation, section 18]** Because
+the stored window is the most of an item any model reads, R1 sets
+`storage_token_limit` from collection measurements, and from R2 every profile's
+`n_ctx` must hold the template, a state at that limit, the longest allowed
+filter and the prefill (DEC-02). A model that cannot is not activated; the
+window is never shortened to fit a model.
 
 ## Cache identity and lifetime
 

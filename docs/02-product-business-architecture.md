@@ -144,8 +144,8 @@ Acceptance criteria for the extension and the app:
 
 ### Stable requirement references
 
-**[design choice, 2026-11-20]** `basal-omni-pico` does not fit the iPhone and
-iPad handler as published ([section 30.3](30-inference-placement.md#303-ios-and-ipados-profile-ios-decision)).
+**[design choice, 2026-11-20; pending owner confirmation, section 18]**
+`basal-omni-pico` does not fit the iPhone and iPad handler as published ([section 30.3](30-inference-placement.md#303-ios-and-ipados-profile-ios-decision)).
 The product owner chose one training: each starting model and each personal
 adaptation is trained once, on the Mac model, and the iPhone and iPad model
 is derived from it, keeping pico's architecture: the Mac model's weights

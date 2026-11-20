@@ -192,7 +192,7 @@ in Safari extensions), JavaScript inference (non-persistent background).
 | Role | The primary model: the only model trained or fine-tuned, and the parent of every `ios-decision` artifact (8.10) |
 | Why pico | Only commercially usable basal file under the 900 MB artifact cap (30.1); Werdykt 0.660 against 0.618 for basal-2.0-mini **[verified, basal README]**; the model basal's fine-tuning guide tested end to end on a Mac. Trade-off: out of domain its calibrated answers are overconfident (ECE 0.138 on Werdykt **[verified, pico card]**); the user's thresholds apply to these probabilities (30.5) |
 | Runtime | llama.cpp release `b12110` XCFramework, pinned by SHA-256, CPU backend, through `BasalRuntime` (30.2). Temperatures from the model's `CALIBRATION.json` (the GGUF repository's `CALIBRATION.gguf.json` holds the same temperatures **[verified]**), one option order as the file states. Metal only after it is measured on the Mac |
-| Envelope | Memory mapping on, `mlock` off, weight repacking off, `kv_unified` on, `n_ctx` 2,048, `n_batch` and `n_ubatch` 512, 4 threads, `n_seq_max` 2, one sequence per `llama_decode` **[design choice; the measured shapes are 1 and 8 sequences]** |
+| Envelope | Memory mapping on, `mlock` off, weight repacking off, `kv_unified` on, `n_ctx` 2,048, `n_batch` and `n_ubatch` 512 and 4 threads **[measured configuration, M-2026-11-11]**; `n_seq_max` 2 and one sequence per `llama_decode` **[design choice; the measured counts are 1 and 8 sequences, so 2 is set by the spike]** |
 | Request | One format-2 prompt per asked filter: the template and system message, the item text as the state, the filter's question and options, and the prefill `{"answer": "` (30.5) |
 | Memory | 1 sequence: 177 MB after load, peak 234 to 248 MB. 8 sequences: 325 MB after load, peak 390 to 414 MB **[measured]**. 2 sequences are unmeasured and bounded by those rows; ledger in 29.4 |
 | Latency | Prefill 256 tokens 345 to 358 ms, 512 tokens 626 to 648 ms; first load of a session 4.9 s, later 0.30 s **[measured: MacBook Air M4 on AC power, chat template with synthetic text]**, about 730 to 800 tokens per second. Per item: the state plus each asked filter's question (30.5) |
@@ -453,10 +453,12 @@ forced-termination test.
 
 ## 30.10 The decision-runtime spike
 
-**[design choice]** No inference number (`n_ctx`, `n_ubatch`, threads,
-`max_active_filters`, `item_latency_p95_max_ms`) is written to
+**[design choice]** No new inference number (`n_ctx`, `n_ubatch`, threads,
+sequences, `max_active_filters`, `item_latency_p95_max_ms`) is written to
 `perf/budgets.yaml`, a manifest or any document before this spike produces
-it. Until then values are `null`, release builds fail on `null` (29.8),
+it. The Mac envelope values measured in M-2026-11-11 (`n_ctx` 2,048,
+`n_batch` and `n_ubatch` 512, 4 threads) cite that record and are rechecked
+here with format-2 prompts. Until then values are `null`, release builds fail on `null` (29.8),
 tests use labeled fixture values that prove logic and not performance
 (BUDGET-03), and no document claims what a filter costs on a device. The
 spike runs under the 29.8 protocol on the three floor devices with the real
