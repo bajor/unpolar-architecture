@@ -24,7 +24,8 @@ precedence where they meet this section:
   clusters matched to them by basal decisions
   ([ADR-0033](adr/0033-user-filters-with-gates.md));
 - only basal decision models in GGUF, asked at run time, with no category
-  head or request budget, and personal adapters with refit calibration
+  head or request budget, and personal models fused from adapters with
+  refit calibration
   ([ADR-0032](adr/0032-basal-runtime-prompts.md));
 - marked rows paired with OK samples, stored cut to one window, and the
   export's OK-sample check
@@ -224,9 +225,10 @@ example text.
 no redirects or manifest-selected credentials. Verify exact size/digest before
 unpacking or invoking a parser. Reject absolute/traversing/duplicate paths,
 links, nested archives, unexpected files, over-expansion and unsupported
-operators. Models are GGUF files and LoRA adapters in GGUF, read only by the
-bundled pinned runtime; the basal directory files are bounded JSON, Jinja and
-tokenizer files, never executed beyond the runtime's own template rendering.
+operators. Models are complete GGUF files, with any adapter fused in before
+export, read only by the bundled pinned runtime; the basal directory files are
+bounded JSON, Jinja and tokenizer files, never executed beyond the runtime's
+own template rendering.
 
 **Audience and ownership.** `audience: public` names no owner; any other
 audience is the paired opaque owner subject. Personal releases must match the
@@ -245,7 +247,7 @@ not publisher identity.
 profile with `tuple_sha256` omitted as the first element, and the array of its
 directly referenced blob entries sorted by path as the second element.
 Provenance must not reference this hash recursively. `derived_from` equals the
-Mac tuple hash, including any adapter, not only base weights. Signed primary
+Mac tuple hash, including any fused adapter, not only base weights. Signed primary
 metadata suffices to validate lineage on iOS.
 
 **Replay.** Persist the highest sequence per signer/audience/stream; reject

@@ -41,9 +41,13 @@ changes how confident the model is", and recommends refitting it with
 `basal-calibrate` on the held-out lines; it was tested end to end only with
 basal-omni-pico on a Mac
 ([FINETUNE.md at `50ce7997`](https://github.com/rkinas/basal/blob/50ce7997520b336e214d6f916aa3e0e4ed83cdc7/docs/FINETUNE.md)).
-**[design choice]** unpolar follows that route, because the user's thresholds
-compare against these probabilities (8.3), and reads none of its accuracy
-reports (8.2).
+basal's GGUF engines refuse an adapter at run time: the adapter is fused into
+the weights with `basal-fuse-adapter` and converted with `basal-export-gguf`
+([SERVING.md at `50ce7997`](https://github.com/rkinas/basal/blob/50ce7997520b336e214d6f916aa3e0e4ed83cdc7/docs/SERVING.md)).
+**[design choice]** unpolar follows that route, fuses and exports every
+adapter before any device runs it, refits the temperatures on the exported
+model because the user's thresholds compare against these probabilities (8.3),
+and reads none of the accuracy reports (8.2).
 
 Each profile model's on-device runtime (llama.cpp through `BasalRuntime`)
 must be demonstrated on device; a Python, MLX or GGUF release alone does not
@@ -93,7 +97,7 @@ What nobody measures, and the consequences, are recorded once in
    the model gives a calibrated probability per answer; the filter covers the
    item when the probabilities of its hiding answers add up to more than its
    threshold. The temperatures come from the model's calibration file; a
-   personal adapter carries its own refit file (8.8). The rule is part of
+   personal model carries its own refit file (8.8). The rule is part of
    the decision contract (30.4) and the same on every platform.
 5. **Presentation.** When any filter covers an item, unpolar covers it
    (dims or blurs it), shows which filter covered it, and the user can
@@ -148,10 +152,9 @@ failure behavior in
 Four rules belong here:
 
 1. No heuristic answers for the model: every active filter is asked about
-   an item until one covers it, except for an item without readable text,
-   which stays visible.
+   every item, except an item without readable text, which stays visible.
 2. Nothing silently widens what is read beyond the approved capture scope.
-3. Without an active personal adapter, the selected starting model runs.
+3. Without an active personal model, the selected starting model runs.
 4. When the starting model is unavailable, inference is explicitly
    unavailable and nothing is dimmed.
 
@@ -164,9 +167,10 @@ endpoint, account or subscription (REQ-FREE).
 
 ## 8.7 Model release record
 
-Record base GGUF, adapter, tokenizer, chat template, calibration file and
-runtime digests, the basal lineage, the trained filters (each question the
-adapter was trained on, with its count of pairs), the suggested filters,
+Record the model GGUF, tokenizer, chat template, calibration file and runtime
+digests, the basal lineage (the base GGUF and, for a fused model, the adapter
+fused into it), the trained filters (each question the adapter was trained on,
+with its count of pairs), the suggested filters,
 recipe and seed, dataset and cluster manifests, license approvals, device
 evidence, signing trust, rollback target and user-visible override behavior.
 
@@ -229,9 +233,13 @@ hardware or in Premium:
    split by pair. No category head and nothing baked: the question stays in
    every prompt, so the adapter improves answers to the user's questions and
    the model can still be asked new ones.
-7. **Calibrate [design choice].** `basal-calibrate` on the held-out quarter
-   refits the temperatures, and the release ships that file. Its accuracy
-   and threshold reports are discarded (8.2).
+7. **Fuse, export and calibrate [design choice].** `basal-fuse-adapter`
+   merges the adapter into the starting model's weights and `basal-export-gguf`
+   writes the Mac GGUF, because basal's GGUF engines refuse an unfused adapter
+   (8.1). `basal-calibrate` then refits the temperatures on the held-out
+   quarter against that GGUF served by `basal-serve --mode gguf`, and the
+   release ships that file. Its accuracy and threshold reports are discarded
+   (8.2).
 8. **Derive.** The iPhone and iPad model follows 8.10.
 9. **Check and package.** `check` runs the device checks (8.5); `package`
    writes one release with the models, the trained and suggested filters and
@@ -270,10 +278,9 @@ a gold answer. The spike (30.10) chooses one of two kinds once:
 - **Trim (first choice).** `pico-t` keeps the tokens of the approved trim
   corpus, every byte token, the 255 format-2 codes and the chat template's
   control tokens, and drops the other embedding rows and the BPE merges that
-  produce or consume a dropped token. It runs once per basal base, not per
-  user. An adapter trained on the Mac model applies to `pico-t` unchanged,
-  because a LoRA on the decoder's linear layers does not touch the embedding
-  rows **[assumption, checked by DEC-01 with fixture adapters]**.
+  produce or consume a dropped token. It runs once per primary: once for the
+  stock base, and once for each dataset-tuned or personal Mac model, whose
+  fused weights it trims the same way. No training runs for iOS.
 - **Distill (fallback).** When `pico-t` misses the iPhone budgets: a student
   with fewer layers of pico's architecture (keeping the 3:1 ratio of
   linear-attention to attention layers), initialized from pico's layers and
@@ -287,18 +294,19 @@ Only step 1 reads gold answers. Step 4 learns only from step 3 answers.
 [labelled format-2 decisions: approved datasets or matched clusters (8.8)]
      |
      v
-(1) train the primary: basal-finetune, basal-calibrate (stock: none)
+(1) train the primary: basal-finetune, fuse, export, calibrate
+    (stock: none)
      |
      v
-[primary: stock pico GGUF + adapter + calibration file, ships on Mac]
+[primary: stock or fused pico GGUF + calibration file, ships on Mac]
      |
      +-----------------------------+
      v                             v
 (2) trim the vocabulary       (3) the primary answers a question bank
-    (once per basal base)         over an unlabeled corpus
+    (once per primary)            over an unlabeled corpus
      |                            (only when a student is needed)
      v                             v
-[pico-t, the same adapter]    (4) distill the student on those answers,
+[pico-t of the primary]       (4) distill the student on those answers,
      |                            then prune and quantize if needed
      |                             |
      +-------------+---------------+
@@ -311,7 +319,7 @@ Only step 1 reads gold answers. Step 4 learns only from step 3 answers.
 
 | Step | Work | Signal | Output |
 |---|---|---|---|
-| 1 Train | Stock: none, stock pico. Dataset-tuned: `basal-finetune` on approved labelled datasets. Personal: `basal-finetune` on the matched pairs (8.8). Then `basal-calibrate` on the held-out split | Gold answers | Adapter and calibration file |
+| 1 Train | Stock: none, stock pico. Dataset-tuned: `basal-finetune` on approved labelled datasets. Personal: `basal-finetune` on the matched pairs (8.8). Then `basal-fuse-adapter`, `basal-export-gguf` and `basal-calibrate` against the exported GGUF on the held-out split | Gold answers | Fused Mac GGUF and calibration file |
 | 2 Trim | Count the tokens of the trim corpus with pico's tokenizer; keep those, the byte tokens, the codes and the control tokens; rewrite the tokenizer and the GGUF embedding; once per basal base | None | `pico-t` GGUF and its trimmed tokenizer |
 | 3 Answer | Student only. The shipped primary tuple answers a question bank over the corpus: for a personal derivation the user's trained and suggested filters, plus the starter library and generic decision questions **[design choice]** | None | Answer corpus manifest pinned to the primary digest |
 | 4 Distill | Student only. Train the student to reproduce the primary's code distributions per prompt (KL divergence), then prune layers if over the latency budget and quantize to Q8_0, each with a recovery pass on the same loss | Primary answers | Student GGUF |
@@ -320,10 +328,10 @@ Only step 1 reads gold answers. Step 4 learns only from step 3 answers.
 Rules:
 
 1. **Answer with the shipped artifact.** Step 3 runs the exact Mac tuple
-   (GGUF, adapter, calibration file) through `basal-serve --mode gguf`, not
-   training-time float weights, so the student reproduces what Mac users
-   see. An answer corpus whose primary digest differs from the declared
-   parent is rejected.
+   (the exported GGUF and its calibration file) through
+   `basal-serve --mode gguf`, not training-time float weights, so the student
+   reproduces what Mac users see. An answer corpus whose primary digest
+   differs from the declared parent is rejected.
 2. **Corpora.** Unlabeled Polish and English text approved in the license
    register ([section 14](14-licensing-strategy.md#commercial-use-register)):
    Civil Comments for English and unpolar synthetic text for both languages,
@@ -337,11 +345,11 @@ Rules:
    A student is not evaluated against labels or compared with its teacher for
    quality, and no threshold gates it.
 4. **Personal derivation.**
-   - *With `pico-t`* (default): none. The release lists the Mac adapter for
-     both platforms, bound to the `pico-t` digest, after the device checks.
+   - *With `pico-t`* (default): step 2 trims the user's fused Mac GGUF. No
+     training runs; the trimmed file passes the device checks before release.
    - *With a student*: steps 3 and 4 distill a student adapter from the
-     user's primary over the user's rows and filters, under the same iOS
-     caps.
+     user's fused primary over the user's rows and filters; it is fused into
+     the student and exported before release, under the same iOS caps.
 
    A derivation that fails the device checks produces no iOS model. A
    self-hosted or Premium run then writes a release with only the Mac model
@@ -363,7 +371,7 @@ Rules:
    - *Manifest and signature.* A release is one manifest, `release.json`, and
      its detached signature, `release.sig`. It holds a Mac model, an iPhone
      and iPad model, or both. The manifest lists every file with its SHA-256
-     and size, each model's tuple hash (base GGUF, adapter, tokenizer, chat
+     and size, each model's tuple hash (model GGUF, tokenizer, chat
      template, calibration file and runtime), the basal lineage, and the
      trained and suggested filters. A derived model also records
      `derived_from` (its teacher's tuple hash) and the derivation record
@@ -378,11 +386,12 @@ Rules:
      the signature before it reads anything else, then extracts only its own
      platform's entries and checks each digest. An entry that is not listed, a
      duplicate or a link fails the import. An iPhone never stores the Mac
-     weights. Base weights the apps already ship (stock pico on Mac, `pico-t`
-     on iPhone and iPad) are listed by digest and not repeated, so a personal
-     release holds the adapter, its calibration file and the filter lists:
-     basal reports an adapter of "a few tens of MB" **[verified,
-     FINETUNE.md; size for our pairs unmeasured]**.
+     weights. Model files the apps already ship (stock pico on Mac, `pico-t`
+     on iPhone and iPad) are listed by digest and not repeated. A personal or
+     dataset-tuned release holds full fused files: a Mac GGUF of about 812 MB
+     and an iPhone and iPad GGUF of about 585 MB **[computed from the Q8_0
+     sizes; assumption: the trimmed size]**, and each device keeps its active
+     and previous models.
    - *Model choices.* The Mac choice and the iPhone and iPad choice are two
      settings in the user's private iCloud configuration sync: release digest,
      model tuple hash and a generation, metadata only, never weights
@@ -396,15 +405,18 @@ Rules:
    - *When.* Follow [section 25.4](25-roadmap.md#254-releases-after-bootstrap):
      prebuilt defaults and local user imports in R2; project model production
      and synced choices in R3. R1 contains no model assets.
-7. **Cost.** With `pico-t` the iOS side of a personal model costs nothing
-   beyond packaging. Training is `basal-finetune` on pico, which basal ran
-   on a Mac in about 4 GB of unified memory **[verified, FINETUNE.md]**; its
-   time for a user's pair count is unmeasured. A student distillation is
-   dominated by step 3: 100,000 items with 5 questions each, a 150-token
-   state read once and 40-token questions, are 35 million prompt tokens,
-   about 11.6 hours at the 840 tokens per second the floor Mac CPU prefilled
-   **[computed from M-2026-11-11; assumption: lengths and question count]**;
-   a self-hosted GPU is expected to be faster **[assumption]**. The 12B
+7. **Cost.** With `pico-t` the iOS side of a personal model is a
+   vocabulary trim of its fused weights, with no training **[assumption: a
+   conversion of minutes]**. Training is `basal-finetune` on pico, which
+   basal ran on a Mac in about 4 GB of unified memory **[verified,
+   FINETUNE.md]**; its time for a user's pair count is unmeasured. A student
+   distillation is dominated by step 3. `basal-serve --mode gguf` decodes
+   each pico prompt from its first token (30.1), so 100,000 items with 5
+   questions each, of 40 template tokens, a 150-token state and a 40-token
+   question, are 115 million prompt tokens: about 40 hours at the roughly
+   800 tokens per second the floor Mac CPU prefilled with one sequence
+   **[computed from M-2026-11-11; assumption: lengths and question count]**.
+   A self-hosted GPU is expected to be faster **[assumption]**. The 12B
    naming pass of the previous design is gone. Premium runs the same steps;
    only a student makes derivation a per-user cost **[assumption]**.
 8. **Premium uses the same tools [user requirement, 2026-11-14]
@@ -449,8 +461,8 @@ default `pico-t` (8.10).
 |---|---|---|
 | `local-training scrub` | Removes links, e-mail addresses, phone numbers and postal addresses from a corpus with the app's `NSDataDetector` configuration, through a Swift helper on macOS ([section 31.3](31-privacy-consent-and-legal-notices.md#313-project-training-corpora)) | Scrubbed corpus and scrub record |
 | `local-training cluster` | Deduplicates and embeds the marked rows, clusters them, drops small clusters, matches each kept cluster to one of the exported filters or writes a suggested filter by basal decisions, and writes the labelled format-2 decisions (8.8 steps 2 to 5) | Labelled decisions, trained and suggested filter lists, cluster manifest |
-| `local-training train` | Runs `basal-finetune` on the labelled decisions from the starting model and `basal-calibrate` on its held-out split (8.8 steps 6 and 7); for a dataset-tuned starting model the same on approved datasets | Adapter, calibration file and training record |
-| `local-training derive` | Trims the vocabulary of a basal base (once per base), or distills a student, full or as a student adapter (8.10) | Derived artifact and derivation record, or a failure report |
+| `local-training train` | Runs `basal-finetune` on the labelled decisions from the starting model, then `basal-fuse-adapter`, `basal-export-gguf` and `basal-calibrate` against the exported GGUF on the held-out split (8.8 steps 6 and 7); for a dataset-tuned starting model the same on approved datasets | Fused Mac GGUF, calibration file and training record |
+| `local-training derive` | Trims the vocabulary of a primary (the stock base once, and each fused primary), or distills a student, full or as a student adapter fused before export (8.10) | Derived artifact and derivation record, or a failure report |
 | `local-training check` | Runs the device checks on a release: MODEL-01, MODEL-04, MODEL-05, DEC-01 and DEC-02 through the app's runtime built for macOS, the runtime envelope (PERF-08) and the host load increment (8.5) | Check report bound to the release digest |
 | `local-training package` | Writes and signs `release.json` with the user's enrolled key, including the trained and suggested filters, and builds the release file (8.10 rule 6) | One release file to import |
 
@@ -463,8 +475,8 @@ Rules:
    and always repeats the app's checks (MODEL-03).
 2. **Device limits built in [user requirement, 2026-11-14].** Every model the
    framework writes fits the devices it targets: `derive` trims, prunes and
-   quantizes until the iOS model fits the iOS caps (8.10), `train` writes an
-   adapter only for a basal base whose profile envelope is measured, and
+   quantizes until the iOS model fits the iOS caps (8.10), `train` writes a
+   fused model only for a basal base whose profile envelope is measured, and
    `package` refuses a model without a passing check report. Premium uses the
    same commands and limits.
 3. **Release contents** follow 8.10 rules 5 and 6: a release holds the models

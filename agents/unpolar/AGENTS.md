@@ -86,7 +86,7 @@ REL-01; never import later-release modules to implement an earlier milestone.
 - Never shorten the item text below the storage window, skip a filter or
   shorten a question to save time (REQ-RUNTIME-PROMPTS); speed comes from
   visible-first scheduling, the probability cache, reading the state once and
-  stopping at the first filter that covers (DEC-02, PERF-06). Never write a
+  covering an item as soon as one filter hides it (DEC-02, PERF-06). Never write a
   budget number without a measurement record (BUDGET-03).
 - Send page items to native code only through the batching module, visible
   items first. Never one native message per item, never `scroll` listeners.

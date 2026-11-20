@@ -47,9 +47,10 @@ Legend: --> device-local flow; ==> authorized external transfer
 3. For a miss, the background script batches visible items into one native
    message; the extension handler runs the platform's prepared profile model
    ([section 30](30-inference-placement.md)). For each item the runtime reads
-   the state (the item text cut only to the storage window) once and asks the
-   active filters in the user's order, one format-2 prompt each, until one
-   covers the item ([section 30.5](30-inference-placement.md#305-filters-at-inference)).
+   the state (the item text cut only to the storage window) once and asks
+   every active filter in the user's order, one format-2 prompt each; the item
+   is covered as soon as one filter gate fires
+   ([section 30.5](30-inference-placement.md#305-filters-at-inference)).
    Cancellation or insufficient evidence returns a typed unavailable result.
    Only an item without readable text skips inference; it is not dimmed.
 4. Pure policy combines the current filter revision, preferences and valid
@@ -139,8 +140,10 @@ transfer; cloud/account failure does not upload to a different account or endpoi
    ([section 8.8](08-ml-architecture.md#88-personal-training-from-clustered-marks)).
    Too few rows means no release, never a request to annotate.
 2. It trains a LoRA adapter for the Mac (primary) model on the yes and no
-   decisions with `basal-finetune` and refits its temperatures with
-   `basal-calibrate` on the held-out quarter, with no evaluation.
+   decisions with `basal-finetune`, fuses it into the weights and exports a
+   GGUF with `basal-fuse-adapter` and `basal-export-gguf`, and refits the
+   temperatures with `basal-calibrate` against that GGUF on the held-out
+   quarter, with no evaluation.
 3. Produce a bounded non-executable artifact, its trained and suggested
    filters, compatibility manifest, model card, signatures and all provenance
    digests as one tuple.
@@ -150,14 +153,14 @@ transfer; cloud/account failure does not upload to a different account or endpoi
    device checks; if the derivation fails, a self-hosted run writes a release
    with only the Mac model and iPhone and iPad keep theirs (8.10 rules 4 to 6).
 4. Import treats the artifact as hostile until signer trust, size/format limits,
-   base/adapter/tokenizer/calibration/runtime/quantization, basal contract and
+   weights/tokenizer/calibration/runtime/quantization, basal contract and
    lineage pass.
    A valid signature from an unknown key is not trusted provenance.
 5. Stage inactive. User activation atomically swaps a complete validated tuple
    against the expected device-local generation. Newer inference work uses it;
    older results are stale. Keep the previous valid tuple recoverable.
 6. Rollback is an explicit local transition that restores the earlier compatible
-   weights, adapter, calibration file and profile together. Revalidate current compatibility;
+   weights, calibration file and profile together. Revalidate current compatibility;
    an earlier validation is not perpetual authorization after a runtime change.
 
 **Acceptance:** interruption at every stage leaves a usable previous tuple or an

@@ -320,7 +320,7 @@ prefill rates, about 800 tokens per second on the MacBook Air M4 and about
 did not repeat), that is about 0.7 s and 1.1 s per post with reuse, and 2.9 s
 and 4.3 s without **[computed]**. Latency is set by the filters the user
 writes. It is managed by scheduling (visible items first, cancellation, a
-result cache, stopping at the first filter that hides the item) and by a
+probability cache, covering an item as soon as one filter hides it) and by a
 measured maximum number of active filters, not by cutting the post.
 
 ### 5.3 Reusing the state on llama.cpp
@@ -369,14 +369,22 @@ because "the adapter changes how confident the model is". `basal-calibrate`
 on the held-out lines refits the temperatures. The route was tested end to
 end on a Mac with basal-omni-pico and needed about 4 GB of unified memory.
 
-**Applied [design choice].** A personal model is pico plus a LoRA adapter
+**[verified, SERVING.md]** basal's `gguf`, `ollama` and `llamacpp` engines
+refuse `--adapter`: "`basal-fuse-adapter --model M --adapter DIR --out FUSED`
+writes the merged checkpoint, then `basal-export-gguf`", and the adapter's
+calibration files are copied naming the merged model
+([SERVING.md at `50ce7997`](https://github.com/rkinas/basal/blob/50ce7997520b336e214d6f916aa3e0e4ed83cdc7/docs/SERVING.md)). For its vLLM and SGLang engines basal also
+serves the fused copy, because "a native LoRA adds its product apart and
+cannot equal the merged weights".
+
+**Applied [design choice].** A personal model is pico with a LoRA adapter
 trained by `basal-finetune` on the user's pairs, asked with the user's own
-filters as the questions, plus a calibration file from `basal-calibrate`. The
-question stays in the prompt, so the adapter improves the answers to the
-user's questions without removing the ability to ask new ones. A LoRA on
-the decoder's linear layers does not touch the embedding rows, so the same
-adapter applies to `pico-t` on iPhone and iPad **[assumption: to be shown by
-DEC-01 on the adapter]**.
+filters as the questions, then fused and exported to GGUF with basal's tools
+and calibrated with `basal-calibrate` against that GGUF. The question stays
+in the prompt, so the adapter improves the answers to the user's questions
+without removing the ability to ask new ones. Its iPhone and iPad model is
+the same vocabulary trim of the fused weights. A personal release therefore
+holds full model files, not an adapter.
 
 **Cluster naming.** The old pipeline had `basal-omni-1.1-max` write a name
 for each cluster. basal models are not text generators (section 2), so a

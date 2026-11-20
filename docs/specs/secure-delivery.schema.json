@@ -104,7 +104,7 @@
         "format": { "const": "gguf" },
         "tuple_sha256": { "$ref": "#/$defs/digest" },
         "model_path": { "$ref": "#/$defs/path" },
-        "adapter_path": { "$ref": "#/$defs/path" },
+        "fused_adapter_sha256": { "$ref": "#/$defs/digest" },
         "tokenizer_path": { "$ref": "#/$defs/path" },
         "basal_json_path": { "$ref": "#/$defs/path" },
         "chat_template_path": { "$ref": "#/$defs/path" },

@@ -34,14 +34,14 @@ authoritative; this page is a short reminder.
 | Prompt format 2 | basal's runtime contract: the chat template, `State:`, `Question:`, `Options:` with one code per option, the prefill `{"answer": "`, the code readout and the calibration file. Section 30.2. |
 | State | The text a basal question is asked about: the item's text cut to the storage window. Section 30.5. |
 | Option code | The single token that stands for one answer (`A` to `Z`, then two-character codes, 255 in all); the answer is read from these codes' logits. Section 30.2. |
-| Calibration file | `CALIBRATION.json` of a basal model: temperatures per question type and option count; a personal adapter carries its own refit file. Sections 8.8 and 30.4. |
+| Calibration file | `CALIBRATION.json` of a basal model: temperatures per question type and option count; a personal model carries its own refit file. Sections 8.8 and 30.4. |
 | `BasalRuntime` | The app's Swift implementation of prompt format 2 over llama.cpp, in `model-management`, verified against the basal engine (DEC-01). Section 30.2. |
 | Primary model | The Mac profile model (`macos-decision`): the only model trained or fine-tuned for a starting model or personal adaptation. Section 8.10. |
 | `pico-t` | basal-omni-pico with its vocabulary trimmed to the tokens of an approved corpus, the codes and the control tokens; the first-choice iPhone and iPad model. Sections 8.10 and 30.3. |
-| Derived model | The iPhone and iPad model derived from the primary, keeping its architecture: `pico-t` with the same adapter, or a distilled student. Never trained on labels. Section 8.10. |
+| Derived model | The iPhone and iPad model derived from the primary, keeping its architecture: the trim of its weights (`pico-t`), or a distilled student. Never trained on labels. Section 8.10. |
 | Distillation | Training a smaller student model to reproduce a larger model's answer distributions on unlabeled prompts. Section 8.10. |
 | Teacher and student | Distillation terms for the primary model (teacher, Mac) and the derived model distilled from it (student, iPhone and iPad). Section 8.10 rule 5. |
-| Adapter | A LoRA adapter trained by `basal-finetune` on format-2 decisions with the question in the prompt; it applies to its base on Mac and, unchanged, to `pico-t`. Section 8.8. |
+| Adapter | A LoRA adapter trained by `basal-finetune` on format-2 decisions with the question in the prompt; it is fused into its base's weights with `basal-fuse-adapter` and exported to GGUF before any device runs it. Section 8.8. |
 | Derivation record | Written by each derivation: teacher tuple hash, recipe digest, trim or answer corpus digest and tokenizer digest. Section 8.10. |
 | Model release | The unit users import: a signed `release.json` listing every file by SHA-256, shipped as one tar file, holding a Mac model, an iPhone and iPad model, or both. Each platform's model is chosen and rolled back separately. Section 8.10 rules 5 and 6. |
 | Preparation stamp | A small record the app writes next to each prepared model. The extension maps the model only when the stamp matches its own build; otherwise the request is unavailable until the app prepares again. Section 30.2. |

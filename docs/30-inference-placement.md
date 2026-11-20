@@ -99,9 +99,9 @@ Legend: --> call or message; [ ] component; { } platform-specific part.
 - **Profile manifest.** Each model artifact carries a manifest: `profile`
   (`ios-decision` or `macos-decision`), the basal directory files
   (`basal.json` with `"prompt": 2`, tokenizer, chat template, calibration
-  file with its option orders), the base GGUF digest, an optional LoRA
-  adapter digest, the lineage (`basal_base_sha256`, and for a derived model
-  `derived_from` and its derivation record digest), artifact bytes and
+  file with its option orders), the model GGUF digest, the lineage
+  (`basal_base_sha256`, the digest of any adapter fused into the weights, and
+  for a derived model `derived_from` and its derivation record digest), artifact bytes and
   digest, the ledger load increment, runtime and the envelope shapes it
   supports. `ArtifactValidation` rejects a manifest whose bytes exceed the
   profile cap (MODEL-03), whose profile does not match the platform, whose
@@ -165,7 +165,7 @@ From M-2026-11-11 and basal's own measurement; PERF-08 enforces the
 | Item | Recommendation and evidence |
 |---|---|
 | Model | **[design choice]** `pico-t`: the `basal-omni-pico` Q8_0 weights with the vocabulary trimmed to the tokens of an approved Polish and English corpus, every byte token, the 255 format-2 codes and the chat template's control tokens. If `pico-t` misses the iPhone budgets in the spike (30.10), a smaller student of pico's architecture distilled from the Mac model (8.10). A published basal model that fits replaces both after the same checks |
-| Training | None of its own. Derived from the active `macos-decision` model: the same adapter on `pico-t`, or a student that learns the Mac model's answers (8.10) |
+| Training | None of its own. Derived from the active `macos-decision` model: the vocabulary trim of its weights (stock or fused), or a student that learns its answers (8.10) |
 | Contract | The basal decision contract of 30.4, the same on both platforms |
 | Tokenizer | pico's tokenizer trimmed by the trim step: text whose tokens were all kept tokenizes as before, other text falls back to shorter pieces; every code stays a single token (DEC-01, TOK-01) |
 | Size | About 585 MB at Q8_0 for 40,000 kept tokens **[computed; assumption: 40,000 kept tokens, `token_embd` stored at Q8_0]**, under the 600 MB cap (29.3) |
@@ -220,7 +220,9 @@ user's filters at run time and uses only basal models
 - **The contract (both platforms).** A model is a basal model directory:
   GGUF weights, `basal.json` with `"prompt": 2` and its code readout,
   tokenizer, chat template, a calibration file with `"prompt": 2` and its
-  option orders, an optional LoRA adapter in GGUF, and the manifest (30.2).
+  option orders, and the manifest (30.2). An adapter is fused into the
+  weights before export; no adapter is loaded at run time, because basal's
+  GGUF engines refuse one (8.1).
   The input is one format-2 prompt per question; the output is a calibrated
   probability for each option of that question; nothing is generated. Every
   option code must be a single token of the model's tokenizer, checked at
@@ -229,11 +231,12 @@ user's filters at run time and uses only basal models
 - **Lineage (REQ-BASAL-MODELS).** The manifest names its basal base by
   digest, and the base must be in the app's register of basal bases
   (`features/model-management/basal-register`). Each derivation step (an
-  adapter, a vocabulary trim, a distillation) names its parent digest. A
+  adapter fused by `basal-fuse-adapter`, a vocabulary trim, a distillation)
+  names its parent digest. A
   model whose chain does not end at a registered base is refused (MODEL-03).
 - **iPhone and iPad.** The same contract; the model is `pico-t` or a
-  distilled student (30.3), and a personal adapter reaches it as the same
-  adapter or as a derived one (8.10).
+  distilled student (30.3), and a personal model reaches it as the trim of
+  its fused weights or as a distilled student (8.10).
 - **User models.** The containing app imports them through
   `ModelArtifactSource` (section 2.2) as a model release (8.10 rule 6) with a
   Mac model, an iPhone and iPad model, or both. The user chooses each
@@ -242,8 +245,9 @@ user's filters at run time and uses only basal models
   format, profile, caps, contract and lineage (MODEL-03, DEC-02); the memory
   guard and governor apply as for bundled models. Users make them with the
   open-source toolkit (`local-training train`, `derive`, `check` and
-  `package`, section 8.11), or directly with `basal-finetune` and
-  `basal-calibrate` and then `package`; either way the app runs the same
+  `package`, section 8.11), or directly with basal's own `basal-finetune`,
+  `basal-fuse-adapter`, `basal-export-gguf` and `basal-calibrate` and then
+  `package`; either way the app runs the same
   checks as for project releases
   ([section 8.5](08-ml-architecture.md#85-device-checks)), without a training
   CLI or report prerequisite. A user's model and data are theirs: the license
@@ -275,10 +279,11 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    the filter: `noul` for yes/no, `choice` for yes/no/maybe and categories,
    `score` for a scale, in one option order. Polish or English is chosen by
    the format's own rule from the state and the question.
-4. **Order and stopping.** Filters are asked in the user's order. When a
-   filter gate fires, the item is covered and the remaining filters are not
-   asked for it (`NotAsked(coveredBy)`); they are asked later only if a
-   threshold or filter change makes that necessary.
+4. **Every filter is asked [user requirement, 2026-11-20].** Every active
+   filter is asked about every item, in the user's order. The item is
+   covered as soon as one filter gate fires, and the remaining filters are
+   still asked, so a later threshold or hiding-answer change applies from the
+   cache without inference.
 5. **The state once.** The runtime decodes the template, system message and
    state once per item and continues each question from that point (30.2).
    The template and system message are the same for every item of one
@@ -298,12 +303,12 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    (FILTER-01) and when a model is activated (DEC-02). A filter that cannot
    fit is not saved; a state is never cut further to make room.
 9. **Limits [design choice].** `max_active_filters` lives in
-   `perf/budgets.yaml` and is set by the spike so that an item with every
-   filter asked meets `item_latency_p95_max_ms` on the floor iPhone; the
+   `perf/budgets.yaml` and is set by the spike so that an item asked every
+   active filter meets `item_latency_p95_max_ms` on the floor iPhone; the
    design target is 10. A question has at most 300 characters; categories
    have 2 to 10 answers of at most 60 characters each.
-10. **Cost.** Per item: the state once, plus one question for each filter
-    asked; the formula and an example are in
+10. **Cost.** Per item: the state once, plus one question for each active
+    filter; the formula and an example are in
     [research 2026-11-20, 5.2](research/2026-11-20-basal-on-apple-devices.md#52-cost-model).
     Ten filters of 40 tokens over a 150-token state are about 590 tokens:
     about 0.7 s on the floor Mac CPU and 1.1 s on the iPad CPU
@@ -376,18 +381,18 @@ next process:
   reports about violence, and identity-term bias. Mitigations: the user can
   word the question to exclude them (for example "Does the post itself use
   dehumanizing language, rather than quote or criticize it?"), "Try it" on
-  their own rows, reveal (REQ-REVEAL-PRECEDENCE), and personal adapters.
+  their own rows, reveal (REQ-REVEAL-PRECEDENCE), and personal models.
   With no evaluation their effect is not measured (section 18).
 - Fine-tuned small encoders beat zero-shot LLMs on such classification tasks
   ([Zhu 2024](https://arxiv.org/abs/2406.08660),
   [Ziems 2023](https://arxiv.org/abs/2305.03514)) **[verified]**. A run-time
-  question is zero-shot until a personal adapter is trained on it (8.8);
+  question is zero-shot until a personal model is trained on it (8.8);
   the owner accepts that trade-off for questions the user can write.
 - A post can be written to push the model toward "no" (evasion); special
   tokens in page text are neutralized and the answer is read only from the
   option codes, so it cannot make the model act (section 18).
 - Minus marks never train the stock model; they train only the user's
-  personal adapter (section 8.8).
+  personal model (section 8.8).
 
 ## 30.8 Training, derivation and licenses
 
@@ -397,20 +402,23 @@ the license of every input in the
 [commercial-use register](14-licensing-strategy.md#commercial-use-register)
 (LIC-01). What the profiles add:
 
-- **Mac.** The only training: a LoRA adapter on pico with `basal-finetune`
-  and its temperatures refit with `basal-calibrate` (8.8). basal reports
+- **Mac.** The only training: a LoRA adapter on pico with `basal-finetune`,
+  fused and exported with `basal-fuse-adapter` and `basal-export-gguf`, and
+  its temperatures refit with `basal-calibrate` against the exported GGUF
+  (8.8). basal reports
   about 4 GB of unified memory for training pico on a Mac **[verified,
   FINETUNE.md]**, and its guide recommends at least 500 training and 300
   held-out decisions per question type; unpolar trains with the pairs the
   user has and writes no release below the framework's minimum (8.8).
   Training is not a shipped in-app feature in any app; the external training
   pipeline starts in R3.
-- **iOS.** No training on labels: the vocabulary trim is a conversion, a
-  personal adapter is reused on `pico-t`, and a student learns only the Mac
+- **iOS.** No training on labels: the vocabulary trim is a conversion of the
+  Mac model's weights, stock or fused, and a student learns only the Mac
   model's answers (8.10).
 - **Notices.** pico needs a Qwen attribution that basal's NOTICE does not
-  list. `pico-t`, a student and every adapter are derivatives of pico under
-  Apache-2.0 and carry its notices and the Qwen attribution (section 14).
+  list. `pico-t`, a student and every fused model are derivatives of pico
+  under Apache-2.0 and carry its notices and the Qwen attribution
+  (section 14).
 
 ## 30.9 Measurements and decisions still needed
 

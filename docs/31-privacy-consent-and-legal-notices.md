@@ -47,7 +47,7 @@ cannot know in advance what a user will mark or write (REQ-SENSITIVE-BY-DEFAULT,
 gate PRIV-03). All of it is therefore handled as special-category data
 (political opinions, GDPR art. 9) wherever it is: captures, feedback events,
 training snapshots, filter revisions, trained and suggested filter lists,
-personal adapters and their calibration files, the two model-choice records and
+personal models and their calibration files, the two model-choice records and
 the performance records of personal models (8.7).
 
 1. **Stays under the user's control.** The boundary is who can read the

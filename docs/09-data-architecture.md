@@ -15,13 +15,13 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 | CapturedContent | feedback-collection | Capture ID, bounded `RedactedText` (cut to the [capture window](#capture-window)) or none (metadata-only), detector configuration version ([section 31.2](31-privacy-consent-and-legal-notices.md#312-redaction-on-the-device-before-storage)), Unicode/UTF-8 capture profile, source identity, truncation/reason, time, representation hash, kind (marked or OK sample, with its pair), storage window and tokenizer digest; the export's text hash is not stored (section 10) |
 | FeedbackEvent | feedback-collection | Event/device/account namespace, capture ref, mark/undo operation, causal predecessor IDs |
 | RetentionPolicy | feedback-collection | Revisioned `KeepForever` (default) or `DeleteAfter(days: PositiveDays)`; [expiry authority](#retention-policy) |
-| FilterObservation | content-filtering | Exact base/adapter/tokenizer/calibration/runtime/profile revisions, item input digest, filter question digest and context revision; answered with probabilities, not asked, or unavailable ([section 7](07-module-catalog-contracts.md)) |
+| FilterObservation | content-filtering | Exact weights/tokenizer/calibration/runtime/profile revisions, item input digest, filter question digest and context revision; answered with probabilities or unavailable ([section 7](07-module-catalog-contracts.md)) |
 | UserPreferences | filter-settings | Immutable revision, enable/reveal settings, filtering on/off and on/off per `SiteId` ([section 6](06-plugin-architecture.md#choosing-sites)) |
 | FilterRevision | filter-settings | Immutable revision of the user's filters: each `FilterId`, question, answer type and answers, hiding answers, threshold, active flag, position and origin (written by the user, added from an example, added from a suggestion with its release digest); at most `max_active_filters` active ([ADR-0033](adr/0033-user-filters-with-gates.md)) |
 | Sync state and delivery receipts | device-sync | Account partition, cloud change state, exact acknowledged IDs/digests, retry/consent scope |
 | DatasetSnapshot | device-sync | Exact eligible event IDs/digests, causal projection, schema/profile versions, sync boundary and the complete [batch index](32-secure-training-model-delivery.md#323-version-1-dataset-and-provider-protocol) digest |
 | Labelled decisions and filter lists | local-training | Cluster constants, the Mac model tuple digest, the filter revision used, each kept cluster's size and its matched filter or suggestion, dropped-cluster count, and the yes and no example IDs ([section 8.8](08-ml-architecture.md#88-personal-training-from-clustered-marks)) |
-| ModelArtifact | model-management consumes trainer output | Starting model, purpose, basal lineage, runtime/tokenizer/quantization, adapter and calibration file, trained and suggested filters, dataset/license manifest, signer and content digests; for a derived artifact, `derived_from`, recipe and derivation record digests instead of a training dataset; performance record digest ([section 8.7](08-ml-architecture.md#87-model-release-record)) |
+| ModelArtifact | model-management consumes trainer output | Starting model, purpose, basal lineage (base and any fused adapter), runtime/tokenizer/quantization, calibration file, trained and suggested filters, dataset/license manifest, signer and content digests; for a derived artifact, `derived_from`, recipe and derivation record digests instead of a training dataset; performance record digest ([section 8.7](08-ml-architecture.md#87-model-release-record)) |
 | Device activation | model-management | Device-local generation and validated complete artifact tuple; user authorization and previous tuple |
 
 ## Capture and synchronization
@@ -73,7 +73,7 @@ check that a prompt fits its context
 Training dedup identity is distinct from inference-cache identity. The latter
 includes the exact bounded input (the stored-window text and site), context,
 normalization, the filter's question digest (type, question and answers as
-rendered), language, and base/adapter/tokenizer/calibration/runtime/quantization
+rendered), language, and weights/tokenizer/calibration/runtime/quantization
 revisions. Its value is the calibrated probabilities, never a cover decision:
 hiding answers and thresholds are applied by policy and are not part of the key,
 so a threshold change needs no inference. Policy instructions additionally bind
@@ -97,7 +97,7 @@ cleared when its ownership scope ends. No cache dump of raw text or filter text 
 | Logs, screenshots, crash dumps, traces | Bounded diagnostic policy | No automatic upload | No automatic upload | Private access, redaction and retention policy |
 
 Captures, events, snapshots, filters, trained and suggested filter lists,
-personal adapters and the model choice are special-category data by default: protection `complete`, excluded
+personal models and the model choice are special-category data by default: protection `complete`, excluded
 from backups, and off the device only by sync or a confirmed transfer
 ([section 31.1](31-privacy-consent-and-legal-notices.md#sensitive-by-default)).
 

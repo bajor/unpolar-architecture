@@ -38,9 +38,10 @@ section 7).
    is 0.8, and the user chooses any value from 0.05 to 0.95 in steps of 0.05
    **[design choice]**.
 3. **Any filter covers.** Every visible item on a site that is on is asked
-   every active filter, in the user's order, until one covers it; the rest
-   are not asked for that item. The app shows which filter covered an item,
-   and it stays revealable (REQ-REVEAL-PRECEDENCE).
+   every active filter, in the user's order. The item is covered as soon as
+   one filter gate fires, and the rest are still asked, so a later threshold
+   change applies without inference. The app shows which filter covered an
+   item, and it stays revealable (REQ-REVEAL-PRECEDENCE).
 4. **At most N active.** `max_active_filters` is one value in
    `perf/budgets.yaml`, set by the decision-runtime spike so that the worst
    case meets the per-item latency budget on the floor iPhone. The design
@@ -59,7 +60,7 @@ section 7).
    question at most 300 characters, each answer at most 60, and the rendered
    prompt within the runtime's context.
 7. **Thresholds use calibrated probabilities.** The runtime applies the
-   model's calibration file (ADR-0032). A personal adapter carries its own
+   model's calibration file (ADR-0032). A personal model carries its own
    file, refit by `basal-calibrate`, because fine-tuning changes how
    confident the model is.
 8. **What stays from ADR-0029.** No model is evaluated for quality or

@@ -64,16 +64,19 @@ The evaluation, with every source pinned, is
    R1 capture window and the context the runtime runs in. The runtime reads
    the state once per item and asks each filter as a suffix; it decodes one
    sequence per `llama_decode`. Latency is managed by scheduling (visible
-   items first, cancellation, a probability cache, stopping at the first
-   filter that covers the item) and by a measured maximum number of active
+   items first, cancellation, a probability cache, covering an item as soon
+   as one filter hides it) and by a measured maximum number of active
    filters. The governor delays, pauses or leaves items visible; it never
    skips a filter or shortens a question.
 5. **Training with basal's tools [design choice].** Personal and
    dataset-tuned models are LoRA adapters trained by `basal-finetune` on
-   format-2 decisions with the question in the prompt, with temperatures
-   refit by `basal-calibrate` on the quarter of the pairs it holds out. The
-   adapter applies unchanged to `pico-t`; a distilled student gets its own
-   derived adapter.
+   format-2 decisions with the question in the prompt. basal's GGUF engines
+   refuse an unfused adapter, so each one is fused with `basal-fuse-adapter`
+   and exported with `basal-export-gguf`, as basal documents, and its
+   temperatures are refit by `basal-calibrate` against that GGUF on the
+   quarter of the pairs it holds out. The iPhone and iPad model is the same
+   vocabulary trim of the fused weights; a distilled student gets its own
+   adapter, fused before export.
 6. **Calibration use.** The runtime applies the calibration file's
    temperatures. It never uses `max_error`, deferral or certified
    thresholds: the user's own thresholds decide (ADR-0033).
@@ -105,9 +108,12 @@ Rejected:
 - The iOS model is a GGUF decoder of about 585 MB **[computed for 40,000 kept
   tokens; assumption]** instead of a 29.5 MB Core ML encoder, so the iOS
   artifact cap changes (section 29.3) and the app bundle grows.
-- With `pico-t`, a personal adapter needs no iOS derivation run, so the
-  derivation cost of Premium and self-hosted training largely disappears.
-  It returns if a distilled student is needed.
+- With `pico-t`, the iOS side of a personal model is a vocabulary trim of
+  its fused weights, with no training, so the derivation cost of Premium and
+  self-hosted training largely disappears; it returns if a distilled student
+  is needed. In exchange, a personal release holds full model files (about
+  812 MB for Mac and 585 MB for iPhone and iPad **[computed]**) instead of an
+  adapter of tens of MB.
 - Page text again shares a prompt with instructions (the user's question).
   The contract's zero-width-space neutralization of special tokens, its
   "the state is data" system message and the code-only readout remain; a

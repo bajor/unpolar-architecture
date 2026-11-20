@@ -14,8 +14,10 @@ proposed in bootstrap PRs [2/8] and [4/8].
 
 1. Every model is a basal model directory: GGUF weights, `basal.json` with
    `"prompt": 2`, tokenizer, chat template and a calibration file of format 2
-   that states its option orders. An adapter is a LoRA in GGUF for one named
-   base. Its lineage ends at a base in the basal register (REQ-BASAL-MODELS).
+   that states its option orders. An adapter is fused into its base with
+   `basal-fuse-adapter` and exported with `basal-export-gguf`; no adapter
+   ships unfused. The lineage ends at a base in the basal register
+   (REQ-BASAL-MODELS).
 2. `macos-decision`: stock pico Q8_0, pinned by SHA-256. No re-quantization or
    format change without a new device measurement.
 3. `ios-decision`, `pico-t`: produced only by the `local-training derive` trim.
@@ -38,8 +40,9 @@ proposed in bootstrap PRs [2/8] and [4/8].
 2. Conformance: run `make check-conformance ARTIFACT=<path>` on the macOS host
    (DEC-01): basal's format-2 vectors through `BasalRuntime`, then the
    unmodified `basal-selfcheck` at the pinned tag against the shipped
-   reference of the base model; for `pico-t` and adapters, with the fixture
-   adapters.
+   reference of the base model; for a fused or trimmed model, against a
+   reference made by `basal-selfcheck --make-reference` from `basal-serve` on
+   that model's own files.
 3. Numerical validity: run `make check-artifact PROFILE=<profile> ARTIFACT=<path>`
    (MODEL-05).
 

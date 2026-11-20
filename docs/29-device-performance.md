@@ -39,7 +39,7 @@ values with the formula shown, **[design choice]** a recommendation, and
 7. **Budgets are protected.** Raising a cap, a budget or the runtime envelope
    needs a new measurement and a maintainer unblock (POL-01).
 8. **Filters set the work; nothing is cut for speed.** Each item costs its
-   state once plus one question per filter asked
+   state once plus one question per active filter
    ([section 30.5](30-inference-placement.md#305-filters-at-inference)). The
    item text is not shortened and no filter is skipped to save time
    (REQ-RUNTIME-PROMPTS); the measured `max_active_filters` and per-item

@@ -21,9 +21,9 @@ signed app; no Apple or browser module may import it.
   release; never ask the user to annotate.
 - Run basal's tools only at the pinned basal tag. Use only basal models and
   models derived from them (REQ-BASAL-MODELS).
-- Every artifact carries base, adapter, tokenizer, calibration file, runtime,
-  quantization, basal lineage, trained and suggested filters and dataset
-  lineage.
+- Every artifact carries base, fused adapter, tokenizer, calibration file,
+  runtime, quantization, basal lineage, trained and suggested filters and
+  dataset lineage.
 - Read only inputs that are `approved` in root `licenses.yaml` (LIC-01). Never add
   an excluded or unlisted model, dataset or corpus; `licenses.yaml` is
   protected. Run the personal-data scrub before any corpus is used and record
@@ -42,8 +42,10 @@ signed app; no Apple or browser module may import it.
   window, never cut further (REQ-RUNTIME-PROMPTS, DEC-02). Never bake a
   question into weights or add a category head (ADR-0032).
 - `derive` trims the vocabulary once per basal base, or distills a student on
-  answers from the exact shipped primary tuple (GGUF, adapter, calibration file,
-  `basal-serve --mode gguf`), never from training-time float weights. Every
+  answers from the exact shipped primary tuple (the exported GGUF and its
+  calibration file, `basal-serve --mode gguf`), never from training-time float
+  weights. Fuse every adapter with `basal-fuse-adapter` and export it with
+  `basal-export-gguf` before release; never ship an unfused adapter. Every
   derived artifact records `derived_from`, the recipe digest and its derivation
   record, and keeps pico's architecture (MODEL-04).
 - Report no metric you did not measure. CI uses synthetic fixtures only.
