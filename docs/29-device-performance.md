@@ -39,7 +39,8 @@ values with the formula shown, **[design choice]** a recommendation, and
 7. **Budgets are protected.** Raising a cap, a budget or the runtime envelope
    needs a new measurement and a maintainer unblock (POL-01).
 8. **Filters set the work; nothing is cut for speed.** Each item costs its
-   state once plus one question per active filter
+   state once (once per filter without state reuse, 30.5) plus one question
+   per active filter
    ([section 30.5](30-inference-placement.md#305-filters-at-inference)). The
    item text is not shortened and no filter is skipped to save time
    (REQ-RUNTIME-PROMPTS); the measured `max_active_filters` and per-item
@@ -137,7 +138,9 @@ handler's limit, per profile ([example](specs/memory-ledger.example.yaml)):
 | `source` | `measured` with the measurement ID, or `estimate` |
 
 **Rule (PERF-03).** The sum of `steady` entries plus the largest `transient`
-entry must not exceed the profile's peak cap. A Swift type in an extension
+entry must not exceed the profile's peak cap. A `null` entry is reported as
+unmeasured and blocks release like a `null` budget (29.8); the known entries
+must fit the cap at every stage. A Swift type in an extension
 target that holds a cache must use the shared bounded cache type and have a
 ledger entry. Estimates are replaced by measurements before release.
 
@@ -150,11 +153,13 @@ from 177 MB to 977 MB and the peak from 248 MB to 1,009 MB. A weight entry whose
 approaches its `mapped_file_bytes` indicates a copy and fails review.
 
 Ledger totals (example file: M-2026-11-11 measurements plus the entries marked
-`estimate`: the trimmed compute buffer, tokenizer, result cache and redactor):
+`estimate` or `null`: the mapped `pico-t` file and its output buffer, its
+runtime residue and prefill growth (`null`), the result cache and the
+redactor):
 
 | Profile | Steady entries | Largest transient | Total | Cap |
 |---|---:|---:|---:|---:|
-| `ios-decision`, `pico-t` with 2 sequences | Not computable: the runtime residue and the prefill growth of `pico-t` are unmeasured (`null`), so PERF-03 fails until the spike. With pico's measured values the sum is 208.4 to 245.7 MB **[computed]** | none measured | unknown | 130 MB |
+| `ios-decision`, `pico-t` with 2 sequences | Not computable: the runtime residue and the prefill growth of `pico-t` are unmeasured (`null`), so the ledger blocks release until the spike. With pico's measured values (including its 2.0 MB two-sequence output) the sum is 208.5 to 245.8 MB **[computed]** | none measured | unknown | 130 MB |
 | `macos-decision`, pico with 2 sequences | 290.6 MB: 287.6 MB measured or computed from measurements, 3.0 MB estimates | none measured | 290.6 MB | 730 MB |
 
 ## 29.5 Device coverage

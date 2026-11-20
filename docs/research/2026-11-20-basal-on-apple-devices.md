@@ -161,8 +161,9 @@ and calibration from the model directory, so its token IDs equal the other
 engines'. For Qwen3.5 models (GGUF architecture `qwen35`, pico), "on the CPU
 llama.cpp returned non-finite logits whenever several sequences shared one
 `llama_decode` (the 0.8B pico's Q8_0: 300 of 300 held-out prompts at 16 per
-decode, 0 of 300 at one)", so basal decodes one prompt per `llama_decode`
-for such models.
+decode, 0 of 300 at one)", so for such models basal "decodes one prompt per
+`llama_decode`, from its first token", and the state is computed again for
+each question and option order.
 
 **[verified, `basal/selfcheck.py`]** `basal-selfcheck` sends a shipped set
 of reference requests to any server that speaks `/v1/systemone` and passes
@@ -292,7 +293,7 @@ abstract]**). Estimates for 40,000 kept tokens **[assumption]**:
   **[computed]**;
 - footprint: unknown. Under the 130 MB cap, the idle handler (3.0 MB), the
   KV cache at `n_ctx` 2,048 (25.2 MB), two recurrent states (40.4 MB) and
-  the output (0.3 MB) leave 61.1 MB (73.6 MB at `n_ctx` 1,024) for the
+  the output (0.3 MB) leave 61.1 MB (73.7 MB at `n_ctx` 1,024) for the
   residue and the prefill growth, which were 87.4 to 124.7 MB and 45.5 MB
   for pico **[computed]**. `pico-t` fits only if the trim removes most of
   that memory **[assumption]**; otherwise option D is needed.
@@ -395,7 +396,8 @@ items stay revealable, and an evaded filter fails open.
 16, the decoder's linear layers) "on the prompt `basal-serve` builds, in the
 model's own format, with the loss on the option codes at the answer
 position", shows each example in both option orders, holds out 25% of the
-lines by group, writes the adapter on its own and drops the calibration,
+lines by group, writes a complete merged model next to the adapter
+(`my-pico/` and `my-pico/lora/`) and drops the calibration,
 because "the adapter changes how confident the model is". `basal-calibrate`
 on the held-out lines refits the temperatures. The route was tested end to
 end on a Mac with basal-omni-pico and needed about 4 GB of unified memory.

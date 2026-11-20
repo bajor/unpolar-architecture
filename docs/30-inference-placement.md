@@ -143,8 +143,8 @@ Legend: --> call or message; [ ] component; { } platform-specific part.
   through one serial executor: one load or one item at a time, never two
   loads at once, and one sequence per `llama_decode` (30.1). The state of an
   item is decoded once and reused for each filter's question by copying its
-  sequence or restoring a saved sequence state (30.5); which of the two is
-  exact on pico is decided by the spike (30.10). The background keeps at
+  sequence or restoring a saved sequence state; which of the two is exact on
+  pico, or neither, is decided by the spike (30.5 item 5, 30.10). The background keeps at
   most one request in flight per tab and drops items that left the viewport
   before sending.
 
@@ -288,7 +288,10 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
 5. **The state once.** The runtime decodes the template, system message and
    state once per item and continues each question from that point (30.2).
    The template and system message are the same for every item of one
-   language and may be kept between items.
+   language and may be kept between items. If the spike finds that neither a
+   sequence copy nor a saved state is exact on the model
+   (`state_reuse: none`), each prompt is decoded from its first token
+   instead, as basal's GGUF mode does, at the higher cost of item 10.
 6. **The filter gate, in pure policy.** The answer is a calibrated probability per
    option. `EvaluatePresentation` sums the probabilities of the filter's
    hiding answers (for a scale, of the levels at or above the chosen level)
@@ -298,11 +301,12 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    hash, never the cover decision ([section 9](09-data-architecture.md#cache-identity-and-lifetime)).
    A threshold or hiding-answer change applies at once without inference; a
    changed question or option is a new digest.
-8. **Fit [design choice].** The longest prompt (template, system message, a
-   state at the storage window, the longest allowed question and options,
-   prefill) must fit `n_ctx`. The app checks it when a filter is saved
-   (FILTER-01) and when a model is activated (DEC-02). A filter that cannot
-   fit is not saved; a state is never cut further to make room.
+8. **Fit [design choice].** The limits of item 9 give the longest allowed
+   prompt (template, system message, a state at the storage window, the
+   longest allowed question and options, prefill) a fixed bound, and a model
+   whose `n_ctx` cannot hold it is not activated (DEC-02). So every filter
+   within the limits fits every active model; a state is never cut further
+   to make room.
 9. **Limits [design choice].** `max_active_filters` lives in
    `perf/budgets.yaml` and is set by the spike so that an item asked every
    active filter meets `item_latency_p95_max_ms` on the floor iPhone; the
@@ -441,9 +445,10 @@ production, not R2 artifact acceptance:
    design depends on it).
 7. A TestFlight install on the floor iPad with `iphone-performance-gaming-tier`
    before the first submission (29.5).
-8. **R3 only:** one personal training run (`basal-finetune` and
-   `basal-calibrate` on fixture pairs) and, if the spike chose a student, one
-   distillation, each with the device checks of the result.
+8. **R3 only:** one personal training run (`basal-finetune`,
+   `basal-export-gguf --outtype q8_0` and `basal-calibrate` on fixture pairs)
+   and, if the spike chose a student, one distillation, each with the device
+   checks of the result.
 9. Decide (owner): the example filters of the starter library (30.7).
 
 **Acceptance:** each profile's model passes MODEL-01 to MODEL-05, DEC-01,
@@ -488,11 +493,11 @@ digests.
    model weights on Buildkite hosts (TOK-01; HYG-01 keeps weights out of
    git), and page text with special-token strings yields only ordinary
    tokens after neutralization.
-7. **Decision.** `n_ctx`, `n_ubatch`, threads, `max_active_filters`,
-   `item_latency_p95_max_ms`, and `pico-t` or a distilled student for iOS,
-   each cited to its measurement record.
+7. **Decision.** `n_ctx`, `n_ubatch`, threads, `n_seq_max`, `state_reuse`,
+   `max_active_filters`, `item_latency_p95_max_ms`, and `pico-t` or a
+   distilled student for iOS, each cited to its measurement record.
 
 **Acceptance:** a measurement record under `docs/measurements/` with every
-row repeatable on 3 consecutive fresh-process runs (29.8), every value in
-`perf/budgets.yaml` `decision_runtime` citing that record (BUDGET-03), and
-a maintainer unblock for the protected path (POL-01).
+row repeatable on 3 consecutive fresh-process runs (29.8), every value it
+sets in `perf/budgets.yaml` `decision_runtime` and `envelope` citing that
+record (BUDGET-03), and a maintainer unblock for the protected path (POL-01).

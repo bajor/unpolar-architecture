@@ -55,7 +55,8 @@ proposed in bootstrap PRs [2/8] and [4/8].
      require all(isfinite(x) for x in p)
      if artifact.kind == "trim" and uses_only_kept_merges(prompt):
        require max_abs_diff(p, readout(parent, prompt)) <= 0.01
-     require max_abs_diff(readout_reused_state(artifact, prompt), p) <= 0.01
+     if envelope.state_reuse != "none":
+       require max_abs_diff(readout_reused_state(artifact, prompt), p) <= 0.01
    ```
 
 4. Load charge: run `make artifact-load-delta PROFILE=<profile> ARTIFACT=<path>`

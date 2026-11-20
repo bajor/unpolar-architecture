@@ -42,7 +42,7 @@ authoritative; this page is a short reminder.
 | Distillation | Training a smaller student model to reproduce a larger model's answer distributions on unlabeled prompts. Section 8.10. |
 | Teacher and student | Distillation terms for the primary model (teacher, Mac) and the derived model distilled from it (student, iPhone and iPad). Section 8.10 rule 5. |
 | Adapter | A LoRA adapter trained by `basal-finetune` on format-2 decisions with the question in the prompt; it is fused into its base's weights with `basal-fuse-adapter` and exported to GGUF before any device runs it. Section 8.8. |
-| Derivation record | Written by each derivation: teacher tuple hash, recipe digest, trim or answer corpus digest and tokenizer digest. Section 8.10. |
+| Derivation record | Written by each derivation: teacher tuple hash, recipe digest, trim rule version or answer corpus digest, tokenizer digest and the digest of the calibration file it ships. Section 8.10. |
 | Model release | The unit users import: a signed `release.json` listing every file by SHA-256, shipped as one tar file, holding a Mac model, an iPhone and iPad model, or both. Each platform's model is chosen and rolled back separately. Section 8.10 rules 5 and 6. |
 | Preparation stamp | A small record the app writes next to each prepared model. The extension maps the model only when the stamp matches its own build; otherwise the request is unavailable until the app prepares again. Section 30.2. |
 | Performance record | A model's device cost against the budgets (artifact bytes, load increment, peak footprint, latency), kept with every model and shown in the model history; no quality numbers. Section 8.7. |

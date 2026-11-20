@@ -64,9 +64,9 @@ The evaluation, with every source pinned, is
    the model's calibration file in one option order (REQ-RUNTIME-PROMPTS).
    No model carries a question, rubric, category head or baked adapter.
 4. **Nothing is shortened for speed.** The item text is bounded only by the
-   R1 capture window and the context the runtime runs in. The runtime reads
-   the state once per item and asks each filter as a suffix; it decodes one
-   sequence per `llama_decode`. Latency is managed by scheduling (visible
+   R1 capture window. The runtime reads the state once per item where the
+   spike shows that reuse is exact, and asks each filter as a suffix; it
+   decodes one sequence per `llama_decode`. Latency is managed by scheduling (visible
    items first, cancellation, a probability cache, covering an item as soon
    as one filter hides it) and by a measured maximum number of active
    filters. The governor delays, pauses or leaves items visible; it never

@@ -17,7 +17,7 @@ inputs:
     tag: v2.8.1
     license: Apache-2.0
     status: approved
-    uses: [format-2 conformance vectors, basal-selfcheck reference, basal-finetune, basal-calibrate, basal-serve]
+    uses: [format-2 vector request bodies, basal-selfcheck reference, basal-finetune, basal-fuse-adapter, basal-export-gguf, basal-calibrate, basal-serve]
     notices: [Apache-2.0 NOTICE]
   - id: civil-comments
     kind: dataset

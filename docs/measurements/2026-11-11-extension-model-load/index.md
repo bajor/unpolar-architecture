@@ -43,6 +43,12 @@ spike folder below.
 | pico with 8 sequences and a split KV cache | Each sequence received 256 tokens of context and `llama_decode` failed on a 512-token prompt | REPORT.md section 6 |
 | Lifetime with a model resident (iPad) | Core ML `A-target` stayed loaded in the same process across sequential idle gaps of 1, 5, 15, 30, 60, 120 and 300 s with the page visible. Not a lifetime guarantee | REPORT.md section 7 |
 
+**Correction, 2026-11-20 UTC.** Two summary rows above understate REPORT.md
+section 6: the iPad footprint after load ranged from 136.8 MB (the completed
+run at microbatch 128) to 176.4 MB, and repacking replaced 506 MiB of mapped
+weights with a 761.88 MiB `CPU_REPACK` buffer. REPORT.md and its evidence are
+unchanged.
+
 ## Not measured
 
 Mac terminating ceiling; Mac Metal; iPhone P1 compute units and lifetime;

@@ -57,8 +57,9 @@ section 7).
    shows each row with its probability so the user can choose the
    threshold. No basal model writes text, so the app helps with templates
    and examples, not with generated wording. Limits checked while typing:
-   question at most 300 characters, each answer at most 60, and the rendered
-   prompt within the runtime's context.
+   question at most 300 characters and each answer at most 60. Every model
+   that can be activated holds the longest allowed prompt (DEC-02), so a
+   filter within the limits always fits.
 7. **Thresholds use calibrated probabilities.** The runtime applies the
    model's calibration file (ADR-0032). A personal model carries its own
    file, refit by `basal-calibrate`, because fine-tuning changes how

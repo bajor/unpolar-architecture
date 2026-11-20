@@ -47,8 +47,9 @@ Legend: --> device-local flow; ==> authorized external transfer
 3. For a miss, the background script batches visible items into one native
    message; the extension handler runs the platform's prepared profile model
    ([section 30](30-inference-placement.md)). For each item the runtime reads
-   the state (the item text cut only to the storage window) once and asks
-   every active filter in the user's order, one format-2 prompt each; the item
+   the state (the item text cut only to the storage window) once where state
+   reuse is exact, and asks every active filter in the user's order, one
+   format-2 prompt each; the item
    is covered as soon as one filter gate fires
    ([section 30.5](30-inference-placement.md#305-filters-at-inference)).
    Cancellation or insufficient evidence returns a typed unavailable result.
@@ -140,8 +141,8 @@ transfer; cloud/account failure does not upload to a different account or endpoi
    ([section 8.8](08-ml-architecture.md#88-personal-training-from-clustered-marks)).
    Too few rows means no release, never a request to annotate.
 2. It trains a LoRA adapter for the Mac (primary) model on the yes and no
-   decisions with `basal-finetune`, fuses it into the weights and exports a
-   GGUF with `basal-fuse-adapter` and `basal-export-gguf`, and refits the
+   decisions with `basal-finetune`, which also writes the merged weights,
+   exports them to a Q8_0 GGUF with `basal-export-gguf`, and refits the
    temperatures with `basal-calibrate` against that GGUF on the held-out
    quarter, with no evaluation.
 3. Produce a bounded non-executable artifact, its trained and suggested

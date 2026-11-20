@@ -41,7 +41,7 @@ signed app; no Apple or browser module may import it.
   filter's question in it, built by basal's own tools; the state is the stored
   window, never cut further (REQ-RUNTIME-PROMPTS, DEC-02). Never bake a
   question into weights or add a category head (ADR-0032).
-- `derive` trims the vocabulary once per basal base, or distills a student on
+- `derive` trims the vocabulary once per primary, or distills a student on
   answers from the exact shipped primary tuple (the exported GGUF and its
   calibration file, `basal-serve --mode gguf`), never from training-time float
   weights. Fuse every adapter with `basal-fuse-adapter` and export it with

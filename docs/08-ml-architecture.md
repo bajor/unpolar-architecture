@@ -233,10 +233,13 @@ hardware or in Premium:
    split by pair. No category head and nothing baked: the question stays in
    every prompt, so the adapter improves answers to the user's questions and
    the model can still be asked new ones.
-7. **Fuse, export and calibrate [design choice].** `basal-fuse-adapter`
-   merges the adapter into the starting model's weights and `basal-export-gguf`
-   writes the Mac GGUF, because basal's GGUF engines refuse an unfused adapter
-   (8.1). `basal-calibrate` then refits the temperatures on the held-out
+7. **Fuse, export and calibrate [design choice].** `basal-finetune` already
+   writes the merged weights next to the adapter (`basal-fuse-adapter` does
+   the same for an adapter that arrives alone), and basal's GGUF engines
+   refuse an unfused adapter (8.1). `basal-export-gguf --outtype q8_0` writes
+   the Mac GGUF from those merged weights; its default F16 output would be
+   about 1.5 GB **[computed: 811.8 MB / 1.0625 x 2 bytes]**, over the 900 MB
+   Mac cap. `fused_adapter_sha256` records the adapter that was merged. `basal-calibrate` then refits the temperatures on the held-out
    quarter against that GGUF served by `basal-serve --mode gguf`, and the
    release ships that file. Its accuracy and threshold reports are discarded
    (8.2).
@@ -289,8 +292,12 @@ a gold answer. The spike (30.10) chooses one of two kinds once:
 - **Distill (fallback).** When `pico-t` misses the iPhone budgets: a student
   with fewer layers of pico's architecture (keeping the 3:1 ratio of
   linear-attention to attention layers), initialized from pico's layers and
-  the trimmed embedding, trained to reproduce the Mac model's calibrated code
-  distributions on format-2 prompts.
+  the trimmed embedding, trained to reproduce the Mac model's raw code
+  distributions (before its temperatures) on format-2 prompts. It ships the
+  teacher's calibration file, so the temperatures are applied once.
+- **Calibration of a trim.** `pico-t` ships its primary's calibration file;
+  MODEL-05 bounds how far its probabilities move on prompts whose
+  tokenization uses only kept merges.
 
 ```text
 Legend: --> produces or feeds; [ ] artifact or data; ( ) pipeline step.
@@ -324,11 +331,11 @@ Only step 1 reads gold answers. Step 4 learns only from step 3 answers.
 
 | Step | Work | Signal | Output |
 |---|---|---|---|
-| 1 Train | Stock: none, stock pico. Dataset-tuned: `basal-finetune` on approved labelled datasets. Personal: `basal-finetune` on the matched pairs (8.8). Then `basal-fuse-adapter`, `basal-export-gguf` and `basal-calibrate` against the exported GGUF on the held-out split | Gold answers | Fused Mac GGUF and calibration file |
-| 2 Trim | Apply the trim rule above to the primary's tokenizer, close the kept set under its merges, and rewrite the tokenizer and the GGUF embedding; once per basal base | None | `pico-t` GGUF and its trimmed tokenizer |
+| 1 Train | Stock: none, stock pico. Dataset-tuned: `basal-finetune` on approved labelled datasets. Personal: `basal-finetune` on the matched pairs (8.8). Then `basal-export-gguf --outtype q8_0` on the merged weights and `basal-calibrate` against that GGUF on the held-out split | Gold answers | Fused Mac GGUF and calibration file |
+| 2 Trim | Apply the trim rule above to the primary's tokenizer, close the kept set under its merges, and rewrite the tokenizer and the GGUF embedding; once per primary | None | `pico-t` GGUF and its trimmed tokenizer |
 | 3 Answer | Student only. The shipped primary tuple answers a question bank over the corpus: for a personal derivation the user's trained and suggested filters, plus the starter library and generic decision questions **[design choice]** | None | Answer corpus manifest pinned to the primary digest |
-| 4 Distill | Student only. Train the student to reproduce the primary's code distributions per prompt (KL divergence), then prune layers if over the latency budget and quantize to Q8_0, each with a recovery pass on the same loss | Primary answers | Student GGUF |
-| 5 Export and record | Run the device checks (rule 3). Write the derivation record: parent tuple hash, recipe digest, trim rule version or answer corpus digest and tokenizer digest | None | Derived artifact and derivation record |
+| 4 Distill | Student only. Train the student to reproduce the primary's raw code distributions per prompt (KL divergence, before temperatures), then prune layers if over the latency budget and quantize to Q8_0, each with a recovery pass on the same loss | Primary answers | Student GGUF |
+| 5 Export and record | Run the device checks (rule 3). Write the derivation record: parent tuple hash, recipe digest, trim rule version or answer corpus digest, tokenizer digest and the digest of the calibration file it ships | None | Derived artifact and derivation record |
 
 Rules:
 
@@ -420,7 +427,9 @@ Rules:
    basal ran on a Mac in about 4 GB of unified memory **[verified,
    FINETUNE.md]**; its time for a user's pair count is unmeasured. A student
    distillation is dominated by step 3. `basal-serve --mode gguf` decodes
-   each pico prompt from its first token (30.1), so 100,000 items with 5
+   each pico prompt from its first token (basal `engine.py`, `GGUFBackend`;
+   [research 2026-11-20, 3.4](research/2026-11-20-basal-on-apple-devices.md#34-what-can-run-the-runtime-contract)),
+   so 100,000 items with 5
    questions each, of 40 template tokens, a 150-token state and a 40-token
    question, are 115 million prompt tokens: about 40 hours at the roughly
    800 tokens per second the floor Mac CPU prefilled with one sequence
@@ -470,7 +479,7 @@ default `pico-t` (8.10).
 |---|---|---|
 | `local-training scrub` | Removes links, e-mail addresses, phone numbers and postal addresses from a corpus with the app's `NSDataDetector` configuration, through a Swift helper on macOS ([section 31.3](31-privacy-consent-and-legal-notices.md#313-project-training-corpora)) | Scrubbed corpus and scrub record |
 | `local-training cluster` | Deduplicates and embeds the marked rows, clusters them, drops small clusters, matches each kept cluster to one of the exported filters or writes a suggested filter by basal decisions, and writes the labelled format-2 decisions (8.8 steps 2 to 5) | Labelled decisions, trained and suggested filter lists, cluster manifest |
-| `local-training train` | Runs `basal-finetune` on the labelled decisions from the starting model, then `basal-fuse-adapter`, `basal-export-gguf` and `basal-calibrate` against the exported GGUF on the held-out split (8.8 steps 6 and 7); for a dataset-tuned starting model the same on approved datasets | Fused Mac GGUF, calibration file and training record |
+| `local-training train` | Runs `basal-finetune` on the labelled decisions from the starting model, then `basal-export-gguf --outtype q8_0` on its merged weights and `basal-calibrate` against that GGUF on the held-out split (8.8 steps 6 and 7); for a dataset-tuned starting model the same on approved datasets | Fused Mac GGUF, calibration file and training record |
 | `local-training derive` | Trims the vocabulary of a primary (the stock base once, and each fused primary), or distills a student, full or as a student adapter fused before export (8.10) | Derived artifact and derivation record, or a failure report |
 | `local-training check` | Runs the device checks on a release: MODEL-01, MODEL-04, MODEL-05, DEC-01 and DEC-02 through the app's runtime built for macOS, the runtime envelope (PERF-08) and the host load increment (8.5) | Check report bound to the release digest |
 | `local-training package` | Writes and signs `release.json` with the user's enrolled key, including the trained and suggested filters, and builds the release file (8.10 rule 6) | One release file to import |

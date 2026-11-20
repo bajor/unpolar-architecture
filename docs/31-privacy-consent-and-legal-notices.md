@@ -89,8 +89,8 @@ the performance records of personal models (8.7).
    it leave the app. Logs, diagnostics and crash reports never contain it:
    these types have no printable description.
 5. **Deletable.** "Delete all collected data" removes captures, events,
-   labels, snapshots and personal adapters together (section 9), and offers
-   to delete personal models.
+   labels and snapshots together (section 9), and offers to delete personal
+   models and the user's filters.
 6. **Premium** (after R3) makes the developer a recipient of sensitive data.
    Section 31.9 owns the processing assessment required before that use.
 
