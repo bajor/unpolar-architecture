@@ -40,8 +40,8 @@ Decision records: [ADR-0022](adr/0022-inference-placement.md),
 |---|---|---|
 | The mobile handler limit is 188.7 MB (180 MiB), enforced by `per-process-limit` kills; the Mac kernel reports 1,048.6 MB but did not kill at 2,152 MB | **[measured]** [M-2026-11-11](measurements/2026-11-11-extension-model-load/index.md), [M-2026-11-10](measurements/2026-11-10-extension-memory-probe/index.md) | Caps in section 29.3: iOS 130 MB, macOS 730 MB |
 | Read-only mapped weights charge under 0.5 MB, even for the 812 MB pico file; copied weights charge their full size | **[measured]** M-2026-11-11 | Weights are always mapped (29.4); model file size is not the memory problem |
-| Runtime buffers decide fit: llama.cpp's compute buffer (497 MiB at `n_ubatch` 512, 124 MiB at 128), KV cache (24 MiB at `n_ctx` 2,048) and recurrent state (19.27 MiB per sequence). Every iPhone pico run was killed; iPad runs sat at 157 to 176 MB right after load, also at `n_ubatch` 128 and `n_ctx` 1,024 | **[measured]** M-2026-11-11 | pico as published does not fit iOS |
-| The compute buffer is the worst-case logits of a micro-batch over pico's 248,320-token vocabulary: 128 × 248,320 × 4 bytes = 121.25 MiB of the 124.01 MiB | **[computed]** from the measured buffers ([research, 4.3](research/2026-11-20-basal-on-apple-devices.md#43-iphone-and-ipad-why-pico-as-published-fails)) | A basal readout needs at most 255 codes, so the iOS model trims the vocabulary (30.3) |
+| pico as published does not fit iOS: every iPhone run was killed; iPad runs sat at 137 to 176 MB right after load in every configuration tried (`n_ubatch` 128 to 512, `n_ctx` 1,024 and 2,048), and the one completed run grew to 182 MB in prefill. llama.cpp logged a compute buffer of 497 MiB at `n_ubatch` 512 and 124 MiB at 128, a 24 MiB KV cache at `n_ctx` 2,048 and 19.27 MiB of recurrent state per sequence | **[measured]** M-2026-11-11 | pico as published does not fit iOS |
+| The logged buffers do not explain the footprint: cutting the compute reservation to a quarter did not lower it, and 87 to 125 MB after load is unexplained; the reservation itself is sized for full-vocabulary logits (128 × 248,320 × 4 bytes = 121.25 of 124.01 MiB) | **[computed]** from the measured rows ([research, 4.3](research/2026-11-20-basal-on-apple-devices.md#43-iphone-and-ipad-why-pico-as-published-fails)) | The iOS model must shrink what grows with pico, and the spike breaks the footprint down by step (30.10) |
 | GPU paths on iPad: Core ML GPU units reached 124 to 187 MB and ran slower than CPU; llama.cpp Metal selected the GPU but returned no first logits | **[measured]** M-2026-11-11 | GPU is forbidden on iOS (PERF-08) |
 | "Safari extensions run in the background" (Apple engineer, about Foundation Models rate limits) | **[verified]** [Apple Developer Forums](https://developer.apple.com/forums/thread/789788) | Background restrictions may apply to the handler; every request must work after a cold start (30.6) |
 | On iOS the containing app is usually not running while its extension runs, and the extension cannot call it | **[verified]** [App Extension Programming Guide](https://developer.apple.com/library/archive/documentation/General/Conceptual/ExtensibilityPG/ExtensionOverview.html) | No app-hosted inference on iOS |
@@ -86,8 +86,9 @@ Legend: --> call or message; [ ] component; { } platform-specific part.
   caching, capture and the JavaScript side are identical on both platforms.
 - **One runtime [design choice].** `BasalRuntime` implements basal's
   prompt format 2 ([FORMAT2.md at `50ce7997`](https://github.com/rkinas/basal/blob/50ce7997520b336e214d6f916aa3e0e4ed83cdc7/docs/FORMAT2.md))
-  over the pinned llama.cpp XCFramework: the chat template and system
-  message, the language rule, the zero-width-space neutralization of special
+  over the pinned llama.cpp XCFramework: the model's own chat template (for
+  pico, no BOS token and an empty think block after the assistant header)
+  and system message, the language rule, the zero-width-space neutralization of special
   tokens, the option codes and their single-token check at load, the float32
   readout of the codes at the last position, the temperatures of the
   calibration file and the `noul`, `choice` and `score` answers. It is the
@@ -157,20 +158,20 @@ From M-2026-11-11 and basal's own measurement; PERF-08 enforces the
 | llama.cpp CPU, mapped, repacking off, one sequence per decode | **Default** | **Default** | **[measured]** Mac pico peak 248 MB with one sequence, 414 MB with 8; iOS: pico as published did not fit, `pico-t` unmeasured |
 | llama.cpp Metal | **Forbidden** | Not used until measured | **[measured]** iPad: GPU selected, no first logits; Mac: not measured |
 | Several sequences in one `llama_decode` | **Forbidden** | **Forbidden** | **[verified]** non-finite logits for pico (30.1) |
-| llama.cpp weight repacking, `mlock`, memory mapping off | **Forbidden** | **Forbidden** | **[measured]** repacking copied 506 MiB of pico into process memory (peak 1,009 to 1,165 MB) and made prefill about 10 times slower |
+| llama.cpp weight repacking, `mlock`, memory mapping off | **Forbidden** | **Forbidden** | **[measured]** repacking replaced 506 MiB of mapped weights with a 761.88 MiB copy in process memory (977 MB after load instead of 177 MB, peak 1,009 to 1,165 MB) and made prefill about 10 times slower |
 | Core ML, any compute unit | Not used | Not used | No basal model ships a Core ML export; the encoder rows of M-2026-11-11 stay as history |
 
 ## 30.3 iOS and iPadOS profile: `ios-decision`
 
 | Item | Recommendation and evidence |
 |---|---|
-| Model | **[design choice]** `pico-t`: the `basal-omni-pico` Q8_0 weights with the vocabulary trimmed to the tokens of an approved Polish and English corpus, every byte token, the 255 format-2 codes and the chat template's control tokens. If `pico-t` misses the iPhone budgets in the spike (30.10), a smaller student of pico's architecture distilled from the Mac model (8.10). A published basal model that fits replaces both after the same checks |
+| Model | **[design choice]** `pico-t`: the `basal-omni-pico` Q8_0 weights with the vocabulary trimmed by the rule of 8.10 (Latin-script tokens up to a merge-rank cut-off, closed under their merges, plus every byte token, the 255 format-2 codes and the chat template's control tokens; no corpus). If `pico-t` misses the iPhone budgets in the spike (30.10), a smaller student of pico's architecture distilled from the Mac model (8.10). A published basal model that fits replaces both after the same checks |
 | Training | None of its own. Derived from the active `macos-decision` model: the vocabulary trim of its weights (stock or fused), or a student that learns its answers (8.10) |
 | Contract | The basal decision contract of 30.4, the same on both platforms |
-| Tokenizer | pico's tokenizer trimmed by the trim step: text whose tokens were all kept tokenizes as before, other text falls back to shorter pieces; every code stays a single token (DEC-01, TOK-01) |
+| Tokenizer | pico's tokenizer trimmed by the trim step: text whose tokenization uses only kept merges tokenizes as before, other text falls back to shorter pieces; every code stays a single token (DEC-01, TOK-01) |
 | Size | About 585 MB at Q8_0 for 40,000 kept tokens **[computed; assumption: 40,000 kept tokens, `token_embd` stored at Q8_0]**, under the 600 MB cap (29.3) |
 | Runtime | llama.cpp `b12110` XCFramework, CPU, weights mapped from the App Group container, `mlock` off, repacking off, `kv_unified` on, `n_seq_max` 2 (the state and one question), one sequence per `llama_decode` **[design choice]**. `n_ctx`, `n_ubatch` and threads are set by the spike |
-| Memory | 92.3 MB after load plus the tokenizer and runtime state (3.0 MB idle handler, 25.2 MB KV at `n_ctx` 2,048, 2 × 20.2 MB recurrent state, 0.3 MB output, 23.4 MB compute at `n_ubatch` 128) **[computed from measured buffer sizes; assumption: unmeasured parts below 37.7 MB]**, against the 130 MB cap; ledger in 29.4 |
+| Memory | Unknown. Under the 130 MB cap, the idle handler (3.0 MB), the KV cache at `n_ctx` 2,048 (25.2 MB), two recurrent states (40.4 MB) and the output (0.3 MB) leave 61.1 MB for everything else, including prefill growth **[computed]**. For pico that was 87.4 to 124.7 MB after load plus 45.5 MB in prefill **[measured; computed]**, so `pico-t` fits only if the trim removes most of it **[assumption]**; otherwise a distilled student is needed. Ledger in 29.4 |
 | Latency | pico prefilled 256 tokens in 473 ms and 512 in 937 ms on the iPad Air M3 CPU, about 540 tokens per second **[measured, one run that did not repeat]**. Per item: the state plus each asked filter's question (30.5). iPhone unmeasured |
 | Fallback inside the profile | None: there is no second model. The governor shrinks the prefetch window, then pauses, and items stay visible (29.9) |
 
@@ -462,15 +463,20 @@ spike runs under the 29.8 protocol on the three floor devices with the real
 `BasalRuntime`, and records device, OS build, runtime, model and tokenizer
 digests.
 
-1. **Conformance.** `BasalRuntime` on the floor Mac reproduces every prompt
-   of `format2_vectors.jsonl` and passes the unmodified `basal-selfcheck`
-   against the shipped pico Q8_0 reference (DEC-01).
+1. **Conformance.** `BasalRuntime` on the floor Mac reproduces the supported
+   requests of `format2_vectors.jsonl` and the pico golden prompts, and passes
+   the unmodified `basal-selfcheck` against the shipped pico Q8_0 reference
+   (DEC-01).
 2. **Trim.** Produce `pico-t`; record the kept-token count and file size;
-   on fixture prompts whose tokens were all kept, its probabilities match
+   on fixture prompts whose tokenization uses only kept merges, its
+   probabilities match
    pico's within the MODEL-05 tolerance.
-3. **Memory.** After-load and peak footprint of `pico-t` on iPhone Air and
-   iPad Air M3 at `n_ctx` 1,024 and 2,048 and `n_ubatch` 32, 64 and 128 with
-   2 sequences; pico on the Mac with 2 sequences.
+3. **Memory.** A footprint breakdown by step (tokenizer only, model load,
+   context creation, first decode) for pico and `pico-t`, then after-load and
+   peak footprint of `pico-t` on iPhone Air and iPad Air M3 at `n_ctx` 1,024
+   and 2,048 and `n_ubatch` 32, 64 and 128 with 2 sequences; pico on the Mac
+   with 2 sequences. If `pico-t` cannot fit, the same for a distilled
+   student.
 4. **State reuse.** Sequence copy and saved sequence state on pico and
    `pico-t`: the probabilities equal those of prompts decoded from their
    first token within the MODEL-05 tolerance; cost of each.

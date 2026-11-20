@@ -64,7 +64,7 @@ Sources: [M-2026-11-10](measurements/2026-11-10-extension-memory-probe/index.md)
 | Copied weights | A heap copy or written private mapping charges the full file size (33.6 MB for 32 MiB, 134.3 MB for 128 MiB); the 812 MB copy could not complete on mobile | **[measured]** |
 | Accelerator buffers | A Metal no-copy buffer over a mapping charged 14 to 40 MB during first use and 1.1 to 2.0 MB after 60 s | **[measured]** |
 | Neural Engine memory | iPhone (iOS 27.2) recorded 43.0 MB as `neural_nofootprint` for the full-size encoder, not in `phys_footprint`; the first Neural Engine load of the target encoder still raised the process peak to 100.4 to 101.6 MB. No basal model uses the Neural Engine, so this row is history | **[measured]** |
-| llama.cpp buffers for pico | Compute buffer 497.03 MiB at `n_ubatch` 512 and 124.01 MiB at 128, KV cache 24 MiB at `n_ctx` 2,048, recurrent state 19.27 MiB per sequence, output 0.95 MiB; the compute buffer is the full-vocabulary logits of one micro-batch ([section 30.1](30-inference-placement.md#301-facts-that-decide-it)) | **[measured]**, split **[computed]** |
+| llama.cpp buffers for pico | Compute buffer 497.03 MiB at `n_ubatch` 512 and 124.01 MiB at 128, KV cache 24 MiB at `n_ctx` 2,048, recurrent state 19.27 MiB per sequence, output 0.95 MiB. The footprint after load (137 to 176 MB on the iPad) did not follow the compute reservation, and 87 to 125 MB of it is not explained by these buffers ([section 30.1](30-inference-placement.md#301-facts-that-decide-it)) | **[measured]**; residue **[computed]** |
 | Sampling error | Last 5 ms sample before an iPhone kill: 158.0 MB; kernel footprint at the kill: 187,938 KB. Sampled maxima understate peaks by up to about 30 MB | **[measured]** |
 
 **[verified]** iOS 27 restricts background Neural Engine access "similar to GPU
@@ -86,7 +86,7 @@ The example ledger's inference totals do not measure the R1 capture tokenizer.
 
 | Profile | Limit basis | Peak handler footprint cap | Model artifact cap | Measured candidate |
 |---|---|---:|---:|---|
-| iOS and iPadOS (`ios-decision`) | 188.7 MB, enforced | **130 MB** | **600 MB** | None yet: pico as published was killed on iPhone and sat at 157 to 176 MB after load on iPad; `pico-t` is estimated at about 585 MB and 92.3 MB plus unmeasured parts after load (30.3) |
+| iOS and iPadOS (`ios-decision`) | 188.7 MB, enforced | **130 MB** | **600 MB** | None yet: pico as published was killed on iPhone and sat at 137 to 176 MB after load on iPad; `pico-t` (about 585 MB **[computed]**) is unmeasured and its fit unproven (30.3) |
 | macOS (`macos-decision`) | 1,048.6 MB, reported, enforcement unknown | **730 MB** | **900 MB** | pico 811.8 MB; peak 248 MB with 1 sequence, 414 MB with 8 |
 
 **[computed]** Both peak caps use one rule: 70% of the per-process limit the
@@ -144,8 +144,9 @@ ledger entry. Estimates are replaced by measurements before release.
 **Weight mapping (PERF-08).** Model weights are loaded only through a
 read-only file mapping: llama.cpp with memory mapping on, `mlock` off and
 weight repacking off, on both platforms. **[measured]** With
-repacking on, llama.cpp moved 506 MiB of pico's weights into process memory
-and the peak rose from 248 MB to 1,009 MB. A weight entry whose `max_bytes`
+repacking on, llama.cpp replaced 506 MiB of mapped pico weights with a
+761.88 MiB repacked copy in process memory, the footprint after load rose
+from 177 MB to 977 MB and the peak from 248 MB to 1,009 MB. A weight entry whose `max_bytes`
 approaches its `mapped_file_bytes` indicates a copy and fails review.
 
 Ledger totals (example file: M-2026-11-11 measurements plus the entries marked
@@ -153,8 +154,8 @@ Ledger totals (example file: M-2026-11-11 measurements plus the entries marked
 
 | Profile | Steady entries | Largest transient | Total | Cap |
 |---|---:|---:|---:|---:|
-| `ios-decision`, `pico-t` with 2 sequences | 112.3 MB: 69.6 MB from measured buffer sizes, 42.7 MB estimates | none measured | 112.3 MB | 130 MB |
-| `macos-decision`, pico with 2 sequences | 305.6 MB: 287.6 MB measured or computed from measurements, 18.0 MB estimates | none measured | 305.6 MB | 730 MB |
+| `ios-decision`, `pico-t` with 2 sequences | Not computable: the runtime residue and the prefill growth of `pico-t` are unmeasured (`null`), so PERF-03 fails until the spike. With pico's measured values the sum is 208.4 to 245.7 MB **[computed]** | none measured | unknown | 130 MB |
+| `macos-decision`, pico with 2 sequences | 290.6 MB: 287.6 MB measured or computed from measurements, 3.0 MB estimates | none measured | 290.6 MB | 730 MB |
 
 ## 29.5 Device coverage
 
@@ -365,11 +366,10 @@ increments and transients come from the ledger.
 that are not already resident, plus the largest `transient` entry that can be
 live during the load. Steady entries count because a load allocates them; a
 guard that counted only transients would reserve nothing for pico. Example
-**[computed from the example ledger]**: loading pico reserves 298.6 MB (six
-steady entries, no transient), so the load needs at least 388.1 MB available
-and a current footprint of at most 431.4 MB; loading `pico-t` reserves
-105.3 MB, so it needs at least 136.9 MB available and a current footprint of
-at most 24.7 MB.
+**[computed from the example ledger]**: loading pico reserves 283.6 MB (five
+steady entries, no transient), so the load needs at least 368.6 MB available
+and a current footprint of at most 446.4 MB. The reservation of `pico-t`
+cannot be computed until its `null` entries are measured.
 
 Visible-first classification, batching of at most 8 items per native message,
 cancellation of off-screen and stale requests, and a per-minute classification

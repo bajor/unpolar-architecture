@@ -1,5 +1,5 @@
 schema: 1
-status: measured_M-2026-11-11_except_entries_marked_estimate
+status: measured_M-2026-11-11_except_entries_marked_estimate_or_null
 rule: sum(steady) + max(transient) <= peak_cap_mb; mapped_file_bytes is never summed
 profiles:
   ios-decision:
@@ -40,20 +40,20 @@ profiles:
         load: pico-t
         max_bytes: 320000
         source: estimate; 2 rows of 40,000 logits of 4 bytes
-      - id: llama-compute-ubatch128-trimmed
+      - id: llama-runtime-residue-after-load
         owner_module: model-management
         kind: runtime
         charge: steady
         load: pico-t
-        max_bytes: 23400000
-        source: estimate; 128 x 40,000 x 4 bytes plus the 2.76 MiB of measured non-logits compute at n_ubatch 128
-      - id: tokenizer-and-runtime-state
-        owner_module: content-filtering
-        kind: tokenizer
+        max_bytes: null
+        source: unmeasured for pico-t; pico measured 87.4 to 124.7 MB after load not explained by the logged buffers (M-2026-11-11 iPad rows); decision-runtime spike item 3
+      - id: llama-prefill-growth
+        owner_module: model-management
+        kind: runtime
         charge: steady
         load: pico-t
-        max_bytes: 15000000
-        source: estimate; unmeasured until the decision-runtime spike
+        max_bytes: null
+        source: unmeasured for pico-t; pico grew 45.5 MB during prefill in the one completed iPad run at n_ubatch 128 (M-2026-11-11)
       - id: result-cache
         owner_module: content-filtering
         kind: cache
@@ -111,13 +111,6 @@ profiles:
         load: pico
         max_bytes: 215000000
         source: measured M-2026-11-11 peak 413.8 MB minus the other 8-sequence entries; 521 MB reserved, not all touched
-      - id: tokenizer-and-runtime-state
-        owner_module: content-filtering
-        kind: tokenizer
-        charge: steady
-        load: pico
-        max_bytes: 15000000
-        source: estimate; unmeasured until the decision-runtime spike
       - id: result-cache
         owner_module: content-filtering
         kind: cache

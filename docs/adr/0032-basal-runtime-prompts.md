@@ -24,9 +24,9 @@ The evaluation, with every source pinned, is
   extension handler; its prompt-format-2 contract can, with test vectors
   and `basal-selfcheck` to verify a runtime against it **[verified]**.
 - Stock `basal-omni-pico` fits the Mac handler **[measured]**. It does not
-  fit the iOS handler as published, because llama.cpp reserves full-vocabulary
-  logits for a whole micro-batch (121.25 of 124.01 MiB at `n_ubatch` 128)
-  **[computed from measured buffers]**.
+  fit the iOS handler as published: 137 to 176 MB after load against a
+  130 MB cap, of which 87 to 125 MB is not explained by llama.cpp's logged
+  buffers **[measured; computed]**.
 - In format 2 the state comes before the question, so one post is read once
   and each further question adds only its own tokens **[verified]**.
 - For pico on llama.cpp, several sequences in one `llama_decode` gave
@@ -42,15 +42,17 @@ The evaluation, with every source pinned, is
    distilled student, whose lineage names its basal base (REQ-BASAL-MODELS).
    - Mac (`macos-decision`): stock `basal-omni-pico` Q8_0 GGUF, unchanged.
    - iPhone and iPad (`ios-decision`) **[design choice]**: `pico-t`, pico
-     with its vocabulary trimmed to an approved Polish and English corpus
-     plus every format-2 code and control token; if `pico-t` misses the
+     with its vocabulary trimmed by a corpus-free rule that is closed under
+     its BPE merges and keeps every format-2 code and control token (8.10);
+     if `pico-t` misses the
      iPhone budgets in the spike, a smaller student of pico's architecture
      distilled from the Mac model's answers. A published basal model that
      fits (basal announces a 2.0 nano) replaces it after the same checks.
 2. **One runtime, verified against the engine [design choice].**
    `BasalRuntime`, a Swift implementation of the format-2 contract over the
-   pinned llama.cpp XCFramework on CPU, serves both profiles. It must render
-   every prompt of basal's `format2_vectors.jsonl` byte for byte, give the
+   pinned llama.cpp XCFramework on CPU, serves both profiles. It must
+   reproduce the supported requests of basal's `format2_vectors.jsonl` and
+   golden prompts that basal's own code renders with pico's files, give the
    Hugging Face tokenizer's token IDs (TOK-01), and pass the unmodified
    `basal-selfcheck` against the shipped pico reference (DEC-01). The basal
    engine itself is the training, calibration and conformance tool.
@@ -107,7 +109,10 @@ Rejected:
   sets the filter limit and the latency budget before R2.
 - The iOS model is a GGUF decoder of about 585 MB **[computed for 40,000 kept
   tokens; assumption]** instead of a 29.5 MB Core ML encoder, so the iOS
-  artifact cap changes (section 29.3) and the app bundle grows.
+  artifact cap changes (section 29.3) and the app bundle grows. Whether
+  `pico-t` fits the iOS handler is unproven; pico's unexplained residue makes
+  a distilled student the likelier outcome **[assumption]**, and if neither
+  fits, iPhone and iPad have no basal model to run.
 - With `pico-t`, the iOS side of a personal model is a vocabulary trim of
   its fused weights, with no training, so the derivation cost of Premium and
   self-hosted training largely disappears; it returns if a distilled student

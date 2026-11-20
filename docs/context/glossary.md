@@ -37,7 +37,7 @@ authoritative; this page is a short reminder.
 | Calibration file | `CALIBRATION.json` of a basal model: temperatures per question type and option count; a personal model carries its own refit file. Sections 8.8 and 30.4. |
 | `BasalRuntime` | The app's Swift implementation of prompt format 2 over llama.cpp, in `model-management`, verified against the basal engine (DEC-01). Section 30.2. |
 | Primary model | The Mac profile model (`macos-decision`): the only model trained or fine-tuned for a starting model or personal adaptation. Section 8.10. |
-| `pico-t` | basal-omni-pico with its vocabulary trimmed to the tokens of an approved corpus, the codes and the control tokens; the first-choice iPhone and iPad model. Sections 8.10 and 30.3. |
+| `pico-t` | basal-omni-pico with its vocabulary trimmed by a corpus-free rule closed under its BPE merges, keeping the codes and the control tokens; the first-choice iPhone and iPad model, its fit unproven. Sections 8.10 and 30.3. |
 | Derived model | The iPhone and iPad model derived from the primary, keeping its architecture: the trim of its weights (`pico-t`), or a distilled student. Never trained on labels. Section 8.10. |
 | Distillation | Training a smaller student model to reproduce a larger model's answer distributions on unlabeled prompts. Section 8.10. |
 | Teacher and student | Distillation terms for the primary model (teacher, Mac) and the derived model distilled from it (student, iPhone and iPad). Section 8.10 rule 5. |

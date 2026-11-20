@@ -22,9 +22,10 @@ proposed in bootstrap PRs [2/8] and [4/8].
    format change without a new device measurement.
 3. `ios-decision`, `pico-t`: produced only by the `local-training derive` trim.
    It keeps the byte tokens, every format-2 code as a single token, the chat
-   template's control tokens and the tokens of the approved trim corpus, drops
-   the other embedding rows and the merges that produce or consume them, and
-   stays Q8_0 like its parent.
+   template's control tokens and the Latin-script tokens up to the merge-rank
+   cut-off, adds every token and merge on the merge chain of each kept token,
+   drops the other embedding rows and merges, and stays Q8_0 like its
+   parent.
 4. `ios-decision`, student: pico's architecture with fewer layers and the
    trimmed tokenizer, distilled only on answers of the shipped primary tuple.
 5. No file or manifest carries a category head, a question list or prompt text
@@ -38,7 +39,8 @@ proposed in bootstrap PRs [2/8] and [4/8].
    no baked task), BUDGET-03 (every budget number cites a measurement) and
    LIC-01 (every input approved in `licenses.yaml`) must pass.
 2. Conformance: run `make check-conformance ARTIFACT=<path>` on the macOS host
-   (DEC-01): basal's format-2 vectors through `BasalRuntime`, then the
+   (DEC-01): the supported format-2 vectors and the model's golden prompts
+   through `BasalRuntime`, then the
    unmodified `basal-selfcheck` at the pinned tag against the shipped
    reference of the base model; for a fused or trimmed model, against a
    reference made by `basal-selfcheck --make-reference` from `basal-serve` on
@@ -51,7 +53,7 @@ proposed in bootstrap PRs [2/8] and [4/8].
    for prompt in fixtures:
      p = readout(artifact, prompt)          # calibrated, one option order
      require all(isfinite(x) for x in p)
-     if artifact.kind == "trim" and all_tokens_kept(prompt):
+     if artifact.kind == "trim" and uses_only_kept_merges(prompt):
        require max_abs_diff(p, readout(parent, prompt)) <= 0.01
      require max_abs_diff(readout_reused_state(artifact, prompt), p) <= 0.01
    ```
@@ -61,7 +63,7 @@ proposed in bootstrap PRs [2/8] and [4/8].
    The increment must not exceed the ledger entry. An increment close to the
    file size means the weights were copied: reject.
 5. Derivation record: it names its teacher's tuple hash, the recipe digest,
-   the trim or answer corpus digest and the tokenizer digest. There is no
+   the trim rule version or answer corpus digest and the tokenizer digest. There is no
    quality check.
 6. Device: hand the artifact to the `unpolar-model-artifact` Buildkite pipeline,
    which runs `device-perf` on the floor devices with 3 completions per case.

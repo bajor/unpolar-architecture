@@ -24,14 +24,16 @@ answers that hide an item, and a threshold)?
 2. **Only basal models is possible on Mac today and on iPhone and iPad only
    as a model derived from basal pico** (section 4). Stock
    `basal-omni-pico` fits the Mac handler **[measured]**. As published it
-   does not fit the iOS handler **[measured]**, and the cause is computed
-   below: llama.cpp reserves the logits of every token of a micro-batch over
-   pico's 248,320-token vocabulary. A basal answer needs at most 255 option
-   codes at one position, so the iOS model is pico with a trimmed vocabulary
-   (same architecture and weights, no training), or, if that misses the
-   iPhone budgets, a smaller student of the same architecture distilled from
-   the Mac model. Basal announces a 2.0 nano size for later; none exists
-   today **[verified]**.
+   does not fit the iOS handler **[measured]**: it sat at 137 to 176 MB
+   right after load against the 130 MB cap, and 87 to 125 MB of that is not
+   explained by the buffers llama.cpp logs **[computed]**. The iOS model
+   must therefore be smaller in the parts that grow with pico: first pico
+   with a trimmed vocabulary (same architecture and weights, no training),
+   which shrinks everything that scales with its 248,320 tokens; if that
+   misses the iPhone budgets, a smaller student of the same architecture
+   distilled from the Mac model. Whether either fits is unproven until the
+   spike. Basal announces a 2.0 nano size for later; none exists today
+   **[verified]**.
 3. **Asking at run time is what basal is built for** (section 5): the state
    (the post) comes first in every prompt and the question is a suffix, so a
    post is read once and each filter adds only its own question. No question
@@ -80,8 +82,10 @@ anything unmeasured. MB = 1,000,000 bytes; MiB = 1,048,576 bytes.
   same `/v1/systemone` wire format (`state` plus named `questions`). jevos-v4
   is an MIT-licensed local alternative, English only. It is not a candidate:
   unpolar needs Polish, and the owner chose basal models only.
-- **Not a text generator [verified, pico card].** The pico card lists
-  "writing text or chatting" under "Not for". The engine serves decisions;
+- **Not a text generator [verified, pico and basal-omni-1.1-max cards].**
+  The pico card lists "writing text or chatting" under "Not for", and the
+  basal-omni-1.1-max card says "Like every basal model it does not write
+  text". The engine serves decisions;
   its only generation path is the thinking mode of basal-2.0 (4.5B) through
   a separate vLLM process (THINKING.md).
 
@@ -170,13 +174,23 @@ engine ships a reference made with llama.cpp on CPU for
 Swift (`BasalRuntime`) over the pinned llama.cpp XCFramework on both
 platforms. It is verified against the basal engine, not trusted:
 
-- the renderer reproduces every prompt string of `format2_vectors.jsonl`
-  byte for byte;
+- the renderer reproduces the prompt strings and token IDs of the 26
+  `format2_vectors.jsonl` requests that use only `noul`, `choice` and
+  `score`, with the basal-1.5 tokenizer and chat template the vectors were
+  made with (FORMAT2.md section 2), and of golden prompts that basal's own
+  `basal/prompt.py` renders with pico's files, special-token text included;
 - the tokenizer gives the token IDs of the model's Hugging Face tokenizer
   (TOK-01);
-- a macOS host command exposes the Swift runtime as `/v1/systemone` on
-  `127.0.0.1`, and the unmodified `basal-selfcheck` runs the shipped pico
-  reference against it with its default gate (DEC-01).
+- a macOS host command exposes the Swift runtime as `GET /v1/models` and
+  `POST /v1/systemone` on `127.0.0.1`, and the unmodified `basal-selfcheck`
+  runs the shipped pico reference against it with its default gate (DEC-01).
+
+**[verified, pico `tokenizer_config.json` and `chat_template.jinja` at
+`f5984597`]** pico has no BOS token, and its template with
+`enable_thinking=False` adds an empty `<think>` block after the assistant
+header, so pico's prompts differ from the vectors in those two places. 17 of
+the 43 vector requests use `multi`, `tool` or `act`, and none contains
+special-token text.
 
 ## 4. Can only basal models run on the devices?
 
@@ -209,10 +223,11 @@ under the same checks.
 
 ### 4.3 iPhone and iPad: why pico as published fails
 
-Every iPhone pico run was killed by `per-process-limit`; iPad runs reached
-157 to 176 MB right after load, above the 130 MB cap, including the
-configurations with `n_ctx` 1,024 and `n_ubatch` 128 **[measured]**.
-llama.cpp printed these buffers **[measured]**:
+Every iPhone pico run was killed by `per-process-limit`. iPad runs sat at
+136.8 to 176.4 MB right after load, above the 130 MB cap, in every
+configuration tried (`n_ubatch` 128, 256 and 512; `n_ctx` 1,024 and 2,048),
+and the one run that completed grew from 136.8 to 182.2 MB during prefill
+**[measured]**. llama.cpp printed these buffers **[measured]**:
 
 | Buffer | `n_ubatch` 512, `n_ctx` 2,048 | `n_ubatch` 128, `n_ctx` 1,024 |
 |---|---:|---:|
@@ -221,18 +236,25 @@ llama.cpp printed these buffers **[measured]**:
 | Recurrent state, one sequence | 19.27 MiB | 19.27 MiB |
 | Compute buffer | 497.03 MiB | 124.01 MiB |
 
-**[computed]** The compute buffer is the worst-case logits of a whole
-micro-batch over the full vocabulary:
+**[computed]** The logged buffers do not explain the footprint:
 
-- one row: 248,320 × 4 bytes = 993,280 bytes = 0.947 MiB, the output buffer;
-- `n_ubatch` 128: 128 × 993,280 = 127,139,840 bytes = 121.25 MiB of the
-  124.01 MiB (2.76 MiB is everything else);
-- `n_ubatch` 512: 512 × 993,280 = 508,559,360 bytes = 485.00 MiB of the
-  497.03 MiB (12.03 MiB is everything else).
+- The compute reservation is sized for the logits of a whole micro-batch
+  over the full vocabulary: 128 × 248,320 × 4 bytes = 121.25 MiB of the
+  124.01 MiB, and 485.00 of the 497.03 MiB at `n_ubatch` 512. But cutting it
+  to a quarter did not lower the footprint after load (157.5 MB at
+  `n_ubatch` 512 against 158.5 to 161.5 MB at 128 and `n_ctx` 1,024), so
+  most of it is reserved, not resident.
+- After load, the footprint minus the idle handler (3.0 MB), the KV cache,
+  one recurrent state (20.2 MB) and the output (1.0 MB) leaves 87.4 to
+  124.7 MB that no logged buffer explains.
+- During prefill the completed run grew a further 45.5 MB.
 
-A basal readout needs the logits of at most 255 codes at one position per
-prompt (3.4). The reservation is therefore set by the vocabulary, not by the
-task, and lowering `n_ubatch` alone moves it only in proportion.
+What that residue is, is not measured. Candidates **[assumption]**:
+llama.cpp's in-memory vocabulary and merge tables for 248,320 tokens, the
+GGUF metadata, and the touched part of the compute buffer. A vocabulary trim
+shrinks the first and the last; a smaller student shrinks every part. The
+spike breaks the footprint down by step: tokenizer only, model load, context
+creation and first decode (30.10).
 
 ### 4.4 Options for iOS
 
@@ -245,28 +267,34 @@ task, and lowering `n_ubatch` alone moves it only in proportion.
 | E. A future basal nano | Yes (basal) | None by us | Announced for later **[verified]**; preferred when it exists and passes the device checks |
 | F. The previous derived encoder | No | Distillation | Rejected by the owner: another architecture with fixed outputs, which cannot be asked new questions |
 
-**C. Vocabulary trim [design choice].** Keep the tokenizer entries that
-occur in an approved Polish and English corpus, every byte token, every
-format-2 code and every control token of the chat template; drop the other
-rows of the tied embedding matrix and the BPE merges that produce or consume
-a dropped token. Text whose tokens were all kept tokenizes exactly as before;
-other text falls back to shorter pieces. Vocabulary trimming is a published
-compression method for multilingual models
+**C. Vocabulary trim [design choice].** No Polish corpus is approved, and
+basal models do not write text (section 2), so the trim needs no corpus. Keep
+every byte token, every control token of the chat template, the 255 format-2
+codes, and every token whose text uses only Latin letters (Polish
+diacritics included), digits, punctuation, whitespace or emoji and whose BPE
+merge rank is at most a cut-off; then add every token and merge on the merge
+chain of each kept token, so the kept set is closed under its merges. Drop
+the other rows of the tied embedding matrix and the other merges. Text whose
+tokenization uses only kept merges tokenizes exactly as before; other text
+falls back to shorter pieces. The cut-off is set for a kept set of about
+40,000 tokens, the size of the earlier encoder trim **[assumption: merge
+rank follows frequency well enough for Polish]**. Vocabulary trimming is a
+published compression method for multilingual models
 ([Ushio et al. 2023](https://arxiv.org/abs/2305.15020), **[verified,
-abstract]**). Estimates for 40,000 kept tokens, the size of the earlier
-encoder trim **[assumption]**:
+abstract]**). Estimates for 40,000 kept tokens **[assumption]**:
 
 - file: the tied embedding is 248,320 × 1,024 = 254,279,680 weights, at
   1.0625 bytes per Q8_0 weight 270.2 MB of the 811.8 MB file; 40,000 rows
   are 43.5 MB, so `pico-t` is about 585 MB **[computed; assumption:
   `token_embd` is stored at Q8_0]**;
-- compute buffer at `n_ubatch` 128: 128 × 40,000 × 4 = 20.5 MB plus about
-  2.9 MB (2.76 MiB) for everything else, 23.4 MB **[computed]**;
-- footprint after load, two sequences (3.0 MB idle handler, 25.2 MB KV at
-  `n_ctx` 2,048, 2 × 20.2 MB recurrent state, 0.3 MB output, 23.4 MB
-  compute): 92.3 MB plus the tokenizer and llama.cpp state, which are
-  unmeasured **[computed; assumption]**. Under the 130 MB cap if those stay
-  below 37.7 MB.
+- logits reservation at `n_ubatch` 128: 128 × 40,000 × 4 = 20.5 MB
+  **[computed]**;
+- footprint: unknown. Under the 130 MB cap, the idle handler (3.0 MB), the
+  KV cache at `n_ctx` 2,048 (25.2 MB), two recurrent states (40.4 MB) and
+  the output (0.3 MB) leave 61.1 MB (73.6 MB at `n_ctx` 1,024) for the
+  residue and the prefill growth, which were 87.4 to 124.7 MB and 45.5 MB
+  for pico **[computed]**. `pico-t` fits only if the trim removes most of
+  that memory **[assumption]**; otherwise option D is needed.
 
 **D. Distilled student [design choice].** Initialize from pico by removing
 layers (keeping the 3:1 ratio of linear-attention to attention layers) and,
@@ -284,9 +312,11 @@ the layer counts]**, and prefill time **[assumption: prefill time follows
 non-embedding weights]**.
 
 **Verdict.** "Only basal models" holds on Mac with stock pico. On iPhone and
-iPad it holds as a basal-derived model of the same architecture, contract
-and tokenizer family: `pico-t` first, a distilled student if `pico-t` fails
-the spike (section 9). No published basal model fits the iOS handler today.
+iPad it can hold only as a basal-derived model of the same architecture,
+contract and tokenizer family: `pico-t` first, a distilled student if
+`pico-t` fails the spike (section 9). Neither is shown to fit; pico's
+measured residue makes the student the likelier outcome **[assumption]**.
+No published basal model fits the iOS handler today.
 
 ## 5. Asking at run time instead of baking
 
@@ -342,7 +372,7 @@ token, as basal's GGUF mode does, at the higher cost of 5.2.
 
 pico's calibration file sets `noul` T = 1.565, `choice` T = 1.106 for 2 to
 10 options and `score` T = 1.756 **[verified]**. Its certified `noul`
-thresholds at 1% and 5% error are null **[verified]**, and on the
+threshold is null at 1% error and 0.931 at 5% **[verified]**, and on the
 out-of-domain Werdykt set the model is overconfident (ECE 0.138)
 **[verified, pico card]**. unpolar applies the temperatures and lets the
 user choose each filter's threshold. It never uses `max_error`, deferral or
@@ -431,9 +461,10 @@ prompt per label, which the user gets by writing separate filters.
 
 Recorded as the decision-runtime spike in
 [section 30.10](../30-inference-placement.md#3010-the-decision-runtime-spike):
-`pico-t` footprint and latency on the three floor devices, state reuse on
-pico (5.3), Metal on the Mac, the maximum number of active filters, and
-DEC-01 against the pico reference.
+a footprint breakdown of pico and `pico-t` by step (tokenizer only, model
+load, context creation, first decode), `pico-t` footprint and latency on the
+three floor devices, state reuse on pico (5.3), Metal on the Mac, the
+maximum number of active filters, and DEC-01 against the pico reference.
 
 ## 10. Status
 

@@ -127,7 +127,7 @@ checks before a device runs it (REQ-USER-MODELS):
 | Artifact within its profile cap | MODEL-01, MODEL-02 |
 | Right profile, basal contract (`basal.json` format 2, single-token option codes, calibration file), manifest, lineage to a registered basal base and signature; app-owned validation, not a required producer report | MODEL-03, DEC-02 |
 | Lineage of a derived model | MODEL-04 |
-| Converted model numerically valid on fixture inputs; a trimmed model matches its source on prompts whose tokens were all kept | MODEL-05 |
+| Converted model numerically valid on fixture inputs; a trimmed model matches its source on prompts whose tokenization uses only kept merges | MODEL-05 |
 | The app's runtime renders basal's prompts and gives basal's answers | DEC-01 |
 | The tokenizer used in training, distillation and on the device is the one the model ships; Swift and Python give the same token IDs | TOK-01 |
 | Shapes inside the runtime envelope; one sequence per `llama_decode` | PERF-08 |
@@ -275,10 +275,15 @@ tokenizer family and format-2 contract, so it is asked the same filters
 [ADR-0032](adr/0032-basal-runtime-prompts.md)). The derived model never reads
 a gold answer. The spike (30.10) chooses one of two kinds once:
 
-- **Trim (first choice).** `pico-t` keeps the tokens of the approved trim
-  corpus, every byte token, the 255 format-2 codes and the chat template's
-  control tokens, and drops the other embedding rows and the BPE merges that
-  produce or consume a dropped token. It runs once per primary: once for the
+- **Trim (first choice).** No corpus is needed. `pico-t` keeps every byte
+  token, the chat template's control tokens, the 255 format-2 codes and every
+  token whose text uses only Latin letters (Polish diacritics included),
+  digits, punctuation, whitespace or emoji and whose BPE merge rank is at
+  most a cut-off set for about 40,000 kept tokens **[assumption]**; it then
+  adds every token and merge on the merge chain of each kept token, so the
+  kept set is closed under its merges, and drops the other embedding rows
+  and merges. Text whose tokenization uses only kept merges tokenizes exactly
+  as before; other text falls back to shorter pieces. It runs once per primary: once for the
   stock base, and once for each dataset-tuned or personal Mac model, whose
   fused weights it trims the same way. No training runs for iOS.
 - **Distill (fallback).** When `pico-t` misses the iPhone budgets: a student
@@ -320,10 +325,10 @@ Only step 1 reads gold answers. Step 4 learns only from step 3 answers.
 | Step | Work | Signal | Output |
 |---|---|---|---|
 | 1 Train | Stock: none, stock pico. Dataset-tuned: `basal-finetune` on approved labelled datasets. Personal: `basal-finetune` on the matched pairs (8.8). Then `basal-fuse-adapter`, `basal-export-gguf` and `basal-calibrate` against the exported GGUF on the held-out split | Gold answers | Fused Mac GGUF and calibration file |
-| 2 Trim | Count the tokens of the trim corpus with pico's tokenizer; keep those, the byte tokens, the codes and the control tokens; rewrite the tokenizer and the GGUF embedding; once per basal base | None | `pico-t` GGUF and its trimmed tokenizer |
+| 2 Trim | Apply the trim rule above to the primary's tokenizer, close the kept set under its merges, and rewrite the tokenizer and the GGUF embedding; once per basal base | None | `pico-t` GGUF and its trimmed tokenizer |
 | 3 Answer | Student only. The shipped primary tuple answers a question bank over the corpus: for a personal derivation the user's trained and suggested filters, plus the starter library and generic decision questions **[design choice]** | None | Answer corpus manifest pinned to the primary digest |
 | 4 Distill | Student only. Train the student to reproduce the primary's code distributions per prompt (KL divergence), then prune layers if over the latency budget and quantize to Q8_0, each with a recovery pass on the same loss | Primary answers | Student GGUF |
-| 5 Export and record | Run the device checks (rule 3). Write the derivation record: parent tuple hash, recipe digest, trim or answer corpus digest and tokenizer digest | None | Derived artifact and derivation record |
+| 5 Export and record | Run the device checks (rule 3). Write the derivation record: parent tuple hash, recipe digest, trim rule version or answer corpus digest and tokenizer digest | None | Derived artifact and derivation record |
 
 Rules:
 
@@ -332,16 +337,18 @@ Rules:
    `basal-serve --mode gguf`, not training-time float weights, so the student
    reproduces what Mac users see. An answer corpus whose primary digest
    differs from the declared parent is rejected.
-2. **Corpora.** Unlabeled Polish and English text approved in the license
-   register ([section 14](14-licensing-strategy.md#commercial-use-register)):
-   Civil Comments for English and unpolar synthetic text for both languages,
-   scrubbed of personal data and stratified by genre and political side. The
-   same corpus sets the trim. Personal derivation adds the user's collected
-   rows, which stay on user hardware or in Premium. Start at 100,000 items
-   **[assumption]**.
+2. **Corpora.** Only a student needs a corpus. It is unlabeled text approved
+   in the license register
+   ([section 14](14-licensing-strategy.md#commercial-use-register)): Civil
+   Comments for English, scrubbed of personal data. No approved Polish source
+   exists, and the synthetic corpus cannot be produced because basal models
+   do not write text (section 14). A personal derivation adds the user's own
+   collected rows, which stay on user hardware or in Premium. Start at
+   100,000 items **[assumption]**.
 3. **Device checks only.** A derived artifact passes the device checks (8.5)
    and records its lineage (MODEL-04). `pico-t` must also match pico on
-   prompts whose tokens were all kept (MODEL-05), which is a conversion check.
+   prompts whose tokenization uses only kept merges (MODEL-05), which is a
+   conversion check.
    A student is not evaluated against labels or compared with its teacher for
    quality, and no threshold gates it.
 4. **Personal derivation.**
