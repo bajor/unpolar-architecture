@@ -51,8 +51,9 @@ The evaluation, with every source pinned, is
 2. **One runtime, verified against the engine [design choice].**
    `BasalRuntime`, a Swift implementation of the format-2 contract over the
    pinned llama.cpp XCFramework on CPU, serves both profiles. It must
-   reproduce the supported requests of basal's `format2_vectors.jsonl` and
-   golden prompts that basal's own code renders with pico's files, give the
+   reproduce the prompts and token IDs that basal's own code renders with
+   pico's files for the supported vector requests and special-token cases,
+   give the
    Hugging Face tokenizer's token IDs (TOK-01), and pass the unmodified
    `basal-selfcheck` against the shipped pico reference (DEC-01). The basal
    engine itself is the training, calibration and conformance tool.

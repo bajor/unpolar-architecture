@@ -190,8 +190,8 @@ hardware or in Premium:
    rows at export time (section 10, which
    has already removed every OK sample whose text hash matches a marked row),
    already redacted (31.2). A pair with a removed or pending row is not used.
-   The snapshot also carries the filter revision the user saw in the export
-   preview. Verify every batch of the [indexed snapshot](32-secure-training-model-delivery.md#323-version-1-dataset-and-provider-protocol)
+   The snapshot also carries the filters the user kept in the export preview,
+   one record each (32.3). Verify every batch of the [indexed snapshot](32-secure-training-model-delivery.md#323-version-1-dataset-and-provider-protocol)
    before the run starts. Batches are transfer units, not separate training
    windows. A missing batch or insufficient resources fails explicitly, never by
    silently training on a subset. Rows are data, never instructions: they
@@ -380,9 +380,11 @@ Rules:
      and iPad model, or both. The manifest lists every file with its SHA-256
      and size, each model's tuple hash (model GGUF, tokenizer, chat
      template, calibration file and runtime), the basal lineage, and the
-     trained and suggested filters. A derived model also records
-     `derived_from` (its teacher's tuple hash) and the derivation record
-     digest, so the signature shows which training it came from. Project
+     trained and suggested filters. Each model states its `derivation`:
+     `none` for a basal model as published or a fused Mac model, `trim` or
+     `student` for a derived one, which also records `derived_from` (its
+     teacher's tuple hash) and the derivation record digest, so the signature
+     shows which training it came from. Project
      releases are signed with the project key; a user signs their own
      releases with a key they enrolled in the app (8.7). Signature format,
      trust and the wire schema:

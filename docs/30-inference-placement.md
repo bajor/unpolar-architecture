@@ -465,10 +465,9 @@ spike runs under the 29.8 protocol on the three floor devices with the real
 `BasalRuntime`, and records device, OS build, runtime, model and tokenizer
 digests.
 
-1. **Conformance.** `BasalRuntime` on the floor Mac reproduces the supported
-   requests of `format2_vectors.jsonl` and the pico golden prompts, and passes
-   the unmodified `basal-selfcheck` against the shipped pico Q8_0 reference
-   (DEC-01).
+1. **Conformance.** `BasalRuntime` on the floor Mac reproduces the DEC-01
+   golden prompts and passes the unmodified `basal-selfcheck` against the
+   shipped pico Q8_0 reference (DEC-01).
 2. **Trim.** Produce `pico-t`; record the kept-token count and file size;
    on fixture prompts whose tokenization uses only kept merges, its
    probabilities match

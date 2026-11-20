@@ -39,8 +39,8 @@ proposed in bootstrap PRs [2/8] and [4/8].
    no baked task), BUDGET-03 (every budget number cites a measurement) and
    LIC-01 (every input approved in `licenses.yaml`) must pass.
 2. Conformance: run `make check-conformance ARTIFACT=<path>` on the macOS host
-   (DEC-01): the supported format-2 vectors and the model's golden prompts
-   through `BasalRuntime`, then the
+   (DEC-01): the model's DEC-01 golden prompts through `BasalRuntime`, then
+   the
    unmodified `basal-selfcheck` at the pinned tag against the shipped
    reference of the base model; for a fused or trimmed model, against a
    reference made by `basal-selfcheck --make-reference` from `basal-serve` on

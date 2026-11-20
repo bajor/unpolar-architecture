@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:unpolar:secure-delivery:1",
   "title": "unpolar dataset batches, snapshot index records and signed releases, version 1",
-  "oneOf": [{ "$ref": "#/$defs/dataset" }, { "$ref": "#/$defs/snapshotHeader" }, { "$ref": "#/$defs/snapshotPart" }, { "$ref": "#/$defs/release" }],
+  "oneOf": [{ "$ref": "#/$defs/dataset" }, { "$ref": "#/$defs/snapshotHeader" }, { "$ref": "#/$defs/snapshotPart" }, { "$ref": "#/$defs/snapshotFilter" }, { "$ref": "#/$defs/release" }],
   "$defs": {
     "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
     "id": { "type": "string", "pattern": "^[a-zA-Z0-9_-]{1,128}$" },
@@ -10,13 +10,22 @@
     "count": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
     "snapshotHeader": {
       "type": "object", "additionalProperties": false,
-      "required": ["schema", "kind", "snapshot_id", "batch_count", "example_count", "filter_revision_id", "filters"],
+      "required": ["schema", "kind", "snapshot_id", "batch_count", "example_count", "filter_revision_id", "filter_count"],
       "properties": {
         "schema": { "const": 1 }, "kind": { "const": "dataset-index" },
         "snapshot_id": { "$ref": "#/$defs/id" },
         "batch_count": { "$ref": "#/$defs/count" }, "example_count": { "$ref": "#/$defs/count" },
         "filter_revision_id": { "$ref": "#/$defs/id" },
-        "filters": { "type": "array", "minItems": 0, "maxItems": 1024, "items": { "$ref": "#/$defs/filterDefinition" } }
+        "filter_count": { "type": "integer", "minimum": 0, "maximum": 1024 }
+      }
+    },
+    "snapshotFilter": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema", "kind", "snapshot_id", "filter"],
+      "properties": {
+        "schema": { "const": 1 }, "kind": { "const": "dataset-filter" },
+        "snapshot_id": { "$ref": "#/$defs/id" },
+        "filter": { "$ref": "#/$defs/filterDefinition" }
       }
     },
     "filterDefinition": {
@@ -31,8 +40,12 @@
         "answers": { "type": "array", "minItems": 2, "maxItems": 10, "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 60 } },
         "hiding_answers": { "type": "array", "minItems": 1, "maxItems": 9, "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 60 } },
         "threshold": { "type": "number", "minimum": 0.05, "maximum": 0.95 },
-        "origin": { "enum": ["written", "example", "suggestion"] }
-      }
+        "origin": { "enum": ["written", "example", "suggestion"] },
+        "suggestion_release_sha256": { "$ref": "#/$defs/digest" }
+      },
+      "if": { "properties": { "origin": { "const": "suggestion" } } },
+      "then": { "required": ["suggestion_release_sha256"] },
+      "else": { "properties": { "suggestion_release_sha256": false } }
     },
     "snapshotPart": {
       "type": "object", "additionalProperties": false,
@@ -115,10 +128,11 @@
     },
     "profile": {
       "type": "object", "additionalProperties": false,
-      "required": ["profile", "format", "tuple_sha256", "model_path", "tokenizer_path", "basal_json_path", "chat_template_path", "calibration_path", "basal_base_sha256", "input_contract_sha256", "runtime_envelope_sha256", "min_app_version", "min_os_versions", "provenance_path"],
+      "required": ["profile", "format", "derivation", "tuple_sha256", "model_path", "tokenizer_path", "basal_json_path", "chat_template_path", "calibration_path", "basal_base_sha256", "input_contract_sha256", "runtime_envelope_sha256", "min_app_version", "min_os_versions", "provenance_path"],
       "properties": {
         "profile": { "enum": ["macos-decision", "ios-decision"] },
         "format": { "const": "gguf" },
+        "derivation": { "enum": ["none", "trim", "student"] },
         "tuple_sha256": { "$ref": "#/$defs/digest" },
         "model_path": { "$ref": "#/$defs/path" },
         "fused_adapter_sha256": { "$ref": "#/$defs/digest" },
@@ -137,17 +151,18 @@
         "derivation_record_sha256": { "$ref": "#/$defs/digest" },
         "training_dataset_sha256": { "$ref": "#/$defs/digest" }
       },
-      "if": { "properties": { "profile": { "const": "ios-decision" } } },
-      "then": {
-        "required": ["derived_from", "derivation_recipe_sha256", "derivation_record_sha256"],
-        "properties": {
-          "training_dataset_sha256": false,
-          "min_os_versions": { "required": ["ios", "ipados", "macos"] }
+      "allOf": [
+        {
+          "if": { "properties": { "derivation": { "enum": ["trim", "student"] } } },
+          "then": { "required": ["derived_from", "derivation_recipe_sha256", "derivation_record_sha256"], "properties": { "training_dataset_sha256": false } },
+          "else": { "properties": { "derived_from": false, "derivation_recipe_sha256": false, "derivation_record_sha256": false } }
+        },
+        {
+          "if": { "properties": { "profile": { "const": "ios-decision" } } },
+          "then": { "properties": { "min_os_versions": { "required": ["ios", "ipados", "macos"] } } },
+          "else": { "properties": { "derivation": { "const": "none" } } }
         }
-      },
-      "else": {
-        "properties": { "derived_from": false, "derivation_recipe_sha256": false, "derivation_record_sha256": false }
-      }
+      ]
     },
     "release": {
       "type": "object", "additionalProperties": false,
@@ -165,7 +180,10 @@
         "blobs": { "type": "array", "minItems": 1, "maxItems": 1024, "items": { "$ref": "#/$defs/blob" } },
         "profiles": {
           "type": "array", "minItems": 1, "maxItems": 2, "items": { "$ref": "#/$defs/profile" },
-          "contains": { "properties": { "profile": { "const": "macos-decision" } } }, "minContains": 1, "maxContains": 1
+          "allOf": [
+            { "contains": { "properties": { "profile": { "const": "macos-decision" } } }, "minContains": 0, "maxContains": 1 },
+            { "contains": { "properties": { "profile": { "const": "ios-decision" } } }, "minContains": 0, "maxContains": 1 }
+          ]
         }
       },
       "allOf": [

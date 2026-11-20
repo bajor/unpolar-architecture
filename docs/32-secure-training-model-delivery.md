@@ -123,10 +123,11 @@ OK sample, excluding undone, conflicting and erased captures, cut to the
 storage window and after the OK-sample check
 ([section 10](10-critical-data-flows.md#capture-synchronize-and-export)); with
 sync on they are cloud-confirmed, with sync off they are this device's rows.
-There are no labels. The `dataset-index` header carries the filter revision the
-user confirmed in the preview: every filter's question, answers, hiding answers,
-threshold, position, active flag and origin, and only the filters the user left
-in. The framework clusters, matches clusters to these filters and trains under
+There are no labels. The `dataset-index` header names the filter revision the
+export was taken from and how many filters it carries; one `dataset-filter`
+record per filter the user kept in the preview follows the part records, with
+its question, answers, hiding answers, threshold, position, active flag and
+origin (a suggestion also names its release digest). The framework clusters, matches clusters to these filters and trains under
 [section 8.8](08-ml-architecture.md#88-personal-training-from-clustered-marks).
 `group_id` is a destination-scoped opaque grouping key, not an author or URL.
 
@@ -139,7 +140,8 @@ The OK-sample check covers the entire snapshot before batching, not each batch
 separately. Never truncate, sample away rows or require deletion to fit an export.
 
 1. Write `snapshot.jsonl`: one `dataset-index` header followed by one
-   `dataset-part` record per batch, in zero-based `batch_index` order. The wire
+   `dataset-part` record per batch, in zero-based `batch_index` order, then one
+   `dataset-filter` record per exported filter, in position order. The wire
    schema defines both records. Each part binds its batch ID, exact encoded byte
    count, example count and SHA-256. Indices are contiguous; IDs are unique; header
    counts equal the actual totals. The snapshot digest hashes the exact index

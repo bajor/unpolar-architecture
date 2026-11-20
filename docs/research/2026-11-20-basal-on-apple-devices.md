@@ -174,11 +174,12 @@ engine ships a reference made with llama.cpp on CPU for
 Swift (`BasalRuntime`) over the pinned llama.cpp XCFramework on both
 platforms. It is verified against the basal engine, not trusted:
 
-- the renderer reproduces the prompt strings and token IDs of the 26
+- the renderer reproduces the prompt strings and token IDs that basal's own
+  `basal/prompt.py` renders with pico's files for the 26
   `format2_vectors.jsonl` requests that use only `noul`, `choice` and
-  `score`, with the basal-1.5 tokenizer and chat template the vectors were
-  made with (FORMAT2.md section 2), and of golden prompts that basal's own
-  `basal/prompt.py` renders with pico's files, special-token text included;
+  `score`, and for added special-token cases. The vectors' own token IDs come
+  from the basal-1.5 tokenizer (FORMAT2.md section 2), a Bielik-family file
+  the register excludes, so they are not used;
 - the tokenizer gives the token IDs of the model's Hugging Face tokenizer
   (TOK-01);
 - a macOS host command exposes the Swift runtime as `GET /v1/models` and
