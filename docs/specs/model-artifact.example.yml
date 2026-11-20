@@ -11,16 +11,16 @@ steps:
     command: tools/repo fetch-artifact --release-url "$$MODEL_RELEASE_URL" --release-sha256 "$$MODEL_RELEASE_SHA256" --trust-scope project --profile "$$MODEL_PROFILE" --out build/candidate && buildkite-agent artifact upload "build/candidate/**/*"
     timeout_in_minutes: 20
 
-  - label: ":clipboard: MODEL-01, MODEL-04, BUDGET-02, BUDGET-03 and LIC-01 on the manifest"
+  - label: ":clipboard: MODEL-01, MODEL-04, DEC-02, BUDGET-03 and LIC-01 on the manifest"
     key: manifest
     depends_on: fetch
     command: buildkite-agent artifact download "build/candidate/**/*" . && make check-models CANDIDATE=build/candidate && make check-licenses CANDIDATE=build/candidate
     timeout_in_minutes: 10
 
-  - label: ":1234: MODEL-05 and load increment on host"
+  - label: ":1234: MODEL-05, DEC-01 and load increment on host"
     key: host-validity
     depends_on: manifest
-    command: buildkite-agent artifact download "build/candidate/**/*" . && make check-artifact PROFILE="$$MODEL_PROFILE" ARTIFACT=build/candidate && make artifact-load-delta PROFILE="$$MODEL_PROFILE" ARTIFACT=build/candidate
+    command: buildkite-agent artifact download "build/candidate/**/*" . && make check-artifact PROFILE="$$MODEL_PROFILE" ARTIFACT=build/candidate && make check-conformance ARTIFACT=build/candidate && make artifact-load-delta PROFILE="$$MODEL_PROFILE" ARTIFACT=build/candidate
     timeout_in_minutes: 30
     artifact_paths: "build/perf/host/**/*"
 
@@ -29,7 +29,7 @@ steps:
     depends_on: host-validity
     steps:
       - label: "floor iPhone: PERF-01 and MODEL-05, 3 fresh-process runs"
-        if: build.env("MODEL_PROFILE") == "ios-encoder"
+        if: build.env("MODEL_PROFILE") == "ios-decision"
         command: buildkite-agent artifact download "build/candidate/**/*" . && make perf-engine DEVICE_CLASS=floor-iphone RUNS=3 ARTIFACT=build/candidate
         agents:
           queue: device-lab
@@ -39,7 +39,7 @@ steps:
         timeout_in_minutes: 60
         artifact_paths: "build/perf/floor-iphone/**/*"
       - label: "floor iPad: PERF-01 and MODEL-05, 3 fresh-process runs"
-        if: build.env("MODEL_PROFILE") == "ios-encoder"
+        if: build.env("MODEL_PROFILE") == "ios-decision"
         command: buildkite-agent artifact download "build/candidate/**/*" . && make perf-engine DEVICE_CLASS=floor-ipad RUNS=3 ARTIFACT=build/candidate
         agents:
           queue: device-lab

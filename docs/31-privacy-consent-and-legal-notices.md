@@ -38,15 +38,17 @@ egress; LEGAL-01 checks the label against that egress inventory.
 
 ### Sensitive by default
 
-**[user requirement, 2026-11-12]** What a user marks with minus, the OK
-samples collected with the marks (section 2.0), the categories named from them
-and the personal model trained from them can reveal their political views, and
-unpolar cannot know in advance what a user will mark
-(REQ-SENSITIVE-BY-DEFAULT, gate PRIV-03). All of it is therefore handled as
-special-category data (political opinions, GDPR art. 9) wherever it is:
-captures, feedback events, training snapshots, category lists, personal
-adapters and their derived heads, the two model-choice records and the
-performance records of personal models (8.7).
+**[user requirement, 2026-11-12, extended 2026-11-20]** What a user marks with
+minus, the OK samples collected with the marks (section 2.0), the filters the
+user writes (a question such as "Is this Russian propaganda?" says what they
+want to avoid), the filters and suggestions trained from their marks, and the
+personal model trained from them can reveal their political views, and unpolar
+cannot know in advance what a user will mark or write (REQ-SENSITIVE-BY-DEFAULT,
+gate PRIV-03). All of it is therefore handled as special-category data
+(political opinions, GDPR art. 9) wherever it is: captures, feedback events,
+training snapshots, filter revisions, trained and suggested filter lists,
+personal adapters and their calibration files, the two model-choice records and
+the performance records of personal models (8.7).
 
 1. **Stays under the user's control.** The boundary is who can read the
    data, not which device holds it: the user's devices and, only if the user
@@ -163,7 +165,7 @@ and the same budget. The DataDetection framework added in iOS 26 may replace
 `NSDataDetector` if it passes the same fixtures and budget **[assumption:
 unmeasured]**.
 
-Consequences: personal training (R3), its naming LLM and every export see
+Consequences: personal training (R3), the basal model it runs and every export see
 placeholders for links, e-mail addresses, phone numbers and postal addresses.
 Names and handles inside post text remain; author fields are never extracted
 (step 1).
@@ -207,8 +209,8 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
    Use and Privacy Policy (31.6). The user ticks one unticked box and taps
    "I agree". The box reads, in substance: "I have read the Terms of Use and
    Privacy Policy. I understand that what I mark, the items unpolar keeps with
-   each mark as examples of content I accepted, the categories named from them
-   and my personal model can reveal my political views, and I agree that unpolar
+   each mark as examples of content I accepted, the filters I write and my
+   personal model can reveal my political views, and I agree that unpolar
    processes them on my devices as described." Until the user agrees, the app
    shows only the agreement and the Safari extension does nothing: it reads,
    classifies and stores nothing, and pages stay unchanged.
@@ -222,8 +224,10 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
      without marking (an OK sample). Data stays until manual removal unless the
      user enables [automatic retention](09-data-architecture.md#retention-policy),
      which is off by default;
-   - marks, categories and personal models can reveal political views and are
+   - marks, filters and personal models can reveal political views and are
      handled as sensitive data (31.1);
+   - the user writes the filters; unpolar sets none, and each covered item
+     shows which filter covered it;
    - the developer receives nothing (31.1);
    - captures are not in backups, and a new device starts empty unless iCloud
      sync is on, which stores them in the user's own iCloud after a separate
@@ -272,7 +276,7 @@ the processing assessment in 31.9 addresses authority, not technical tests alone
 
 | Document | Must state |
 |---|---|
-| Terms of Use | unpolar is free; it is provided as is to the extent applicable law allows, and consumers keep the mandatory rights of their country; the user defines their own filter; model results are probabilities, can be wrong and are not judgments about facts or people; any item can be revealed; unpolar is not a parental-control, safety or moderation tool; imported models are the user's responsibility; the code is Apache-2.0; Apple's standard EULA governs App Store distribution; how to contact the developer |
+| Terms of Use | unpolar is free; it is provided as is to the extent applicable law allows, and consumers keep the mandatory rights of their country; the user writes their own filters and thresholds; model results are probabilities, can be wrong and are not judgments about facts or people; any item can be revealed; unpolar is not a parental-control, safety or moderation tool; imported models are the user's responsibility; the code is Apache-2.0; Apple's standard EULA governs App Store distribution; how to contact the developer |
 | Privacy Policy | who the developer is and how to contact them; that the developer collects no data (31.1); what the app reads, processes and stores on the device (for each item only the first part of its text, up to a fixed limit), why and for how long; that it reads only on the sites the user turns on, with the list of site plugins and what each reads shown in the app from the site catalog, so a new plugin changes neither this policy nor the agreement (section 6); on-device redaction (31.2); iCloud uses the user's own Apple account; exports go only where the user sends them; how to delete everything and withdraw each consent; the user's rights; no tracking, advertising or sale of data; how changes are announced |
 | Acknowledgements | license texts and notices of the actual shipped assets and dependencies, including the capture tokenizer in R1 and selected model/runtime assets from R2, generated from root `licenses.yaml` and the lock files; model-specific notices follow section 14 |
 | AI notice | from R2, in onboarding and Settings: unpolar uses machine-learning models on the device; they make mistakes; dimming is a suggestion the user controls; R1 states collection only |
@@ -369,7 +373,7 @@ on behalf of people mentioned in posts. Article 9(2)(e) concerns information
 manifestly made public by that same subject, not anything available online
 ([GDPR Articles 6 and 9](https://eur-lex.europa.eu/eli/reg/2016/679/oj)).
 A political topic is not automatically a person's political opinion. Conversely,
-names, distinctive quotations, feedback, categories and models can reveal personal
+names, distinctive quotations, feedback, filters and models can reveal personal
 or sensitive information after cleaning. Treat them under 31.1's safeguards.
 
 **[design choice]** Before project corpus use or release of an affected feature,

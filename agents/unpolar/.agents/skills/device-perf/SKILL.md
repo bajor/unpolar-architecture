@@ -57,10 +57,10 @@ footprint. Energy only on battery over wireless debugging.
 
 ## Sustained run (release tier)
 
-On battery: 300 s of continuous batches at the profile's default settings.
-Record items per second per 30 s window, thermal state transitions and battery
-level at start and end. Run the Neural Engine variant only when deciding
-whether to enable it (architecture section 30.9 item 3).
+On battery: 300 s of continuous items at the profile's default settings, each
+asked a fixture filter set of `max_active_filters` filters. Record items per
+second per 30 s window, thermal state transitions and battery level at start
+and end (architecture section 30.9 item 4).
 
 ## Outputs
 

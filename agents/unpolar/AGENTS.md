@@ -2,8 +2,9 @@
 
 unpolar is a privacy-preserving Safari extension and Apple app that lets each
 user filter content they find polarizing. Requirements: `docs/architecture/02-product-business-architecture.md`.
-The user defines the filter; inference runs on the device; filtered content is
-always revealable.
+The user writes the filters (a question, the answers that hide an item and a
+threshold); only basal decision models run, on the device, asked at run time;
+filtered content is always revealable.
 Release scope is `docs/architecture/25-roadmap.md` section 25.4. R1 collects
 locally without models; R2 adds inference, prebuilt defaults and imports; R3 adds
 sync/export and training. Respect protected `modules.yaml` `target_release` and
@@ -21,14 +22,21 @@ REL-01; never import later-release modules to implement an earlier milestone.
 - Domain and Application targets are pure: immutable values in, new values and
   effect descriptions out. No clocks, randomness, IO, singletons or platform
   frameworks there. Effects run only in Adapters.
+- Only basal models run (REQ-BASAL-MODELS): stock pico on Mac and its derived
+  model on iPhone and iPad. Never add a non-basal model, a category head or a
+  question baked into weights; every question comes from the user's filters at
+  run time through `BasalRuntime` (REQ-RUNTIME-PROMPTS, DEC-02).
 - Only the Mac model is trained. The iPhone and iPad model is derived from it
   by `local-training derive`; never add a separate iOS training path.
+- Filters belong to the user (REQ-USER-FILTERS). Never preset, enable or edit a
+  filter for the user, and compare a probability with a threshold only in
+  `FilterGate.covers` (FILTER-01).
 - Captured text is stored, synced, exported and logged only as `RedactedText`
   (section 31.2, PRIV-01). Never add a field, log line or diagnostic that
   carries raw page text, author names, handles or profile links, and never
   send user data to the developer (REQ-NO-COLLECTION).
-- Treat captures, category lists, snapshots, personal models and the model
-  choice as political-opinion data (section 31.1): protection `complete`,
+- Treat captures, filters, trained and suggested filter lists, snapshots,
+  personal models and the model choice as political-opinion data (section 31.1): protection `complete`,
   excluded from backups, no printable description, and no export or upload
   without a confirmation each time (PRIV-03).
 - Keep collection retention off by default. Only the user's confirmed policy
@@ -41,7 +49,7 @@ REL-01; never import later-release modules to implement an earlier milestone.
 - unpolar is free. Never put anything except Premium managed training behind a
   purchase, account or entitlement check (FREE-01), and never make the public
   repository depend on the closed Premium service (OSS-01). Users' own
-  Mac models that meet the prompt-free contract must keep importing and
+  basal-derived models that meet the decision contract must keep importing and
   running (REQ-USER-MODELS).
 - Domain decisions are written once, in Swift. TypeScript extracts page text,
   applies presentation commands and relays messages. It does not decide.
@@ -67,18 +75,19 @@ REL-01; never import later-release modules to implement an earlier milestone.
 ## Performance is correctness
 
 - Every byte charged to the Safari extension handler counts against a hard
-  cap: iOS 130 MB peak and 32 MB model, macOS 730 MB peak and 900 MB model
+  cap: iOS 130 MB peak and 600 MB model, macOS 730 MB peak and 900 MB model
   (`perf/budgets.yaml`). Add a `perf/memory-ledger.yaml` entry for every new
   allocation; caches use the shared bounded cache type.
 - Model weights are only mapped read-only. Never read a model file into memory,
-  never enable llama.cpp weight repacking or `mlock`, never use Core ML
-  `cpuAndGPU` or `all` on iOS. Runtime settings come only from the envelope in
-  `perf/budgets.yaml` (PERF-08); a setting outside it needs a new measurement.
-- Never build or send a request outside the model's request budget: cut the item
-  text to the post token limit, check the complete formatted request against
-  the request token limit, and never exceed `n_ctx` tokens in a batch
-  (BUDGET-01). Never write a budget number without a measurement record
-  (BUDGET-03).
+  never enable llama.cpp weight repacking or `mlock`, never use Metal on iOS,
+  and never put more than one sequence in one `llama_decode`. Runtime settings
+  come only from the envelope in `perf/budgets.yaml` (PERF-08); a setting
+  outside it needs a new measurement.
+- Never shorten the item text below the storage window, skip a filter or
+  shorten a question to save time (REQ-RUNTIME-PROMPTS); speed comes from
+  visible-first scheduling, the probability cache, reading the state once and
+  stopping at the first filter that covers (DEC-02, PERF-06). Never write a
+  budget number without a measurement record (BUDGET-03).
 - Send page items to native code only through the batching module, visible
   items first. Never one native message per item, never `scroll` listeners.
 - Run the `perf-check` skill when `make impact` reports the perf closure

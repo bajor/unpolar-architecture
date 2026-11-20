@@ -38,10 +38,13 @@ values with the formula shown, **[design choice]** a recommendation, and
    less and fails open; it is not excluded.
 7. **Budgets are protected.** Raising a cap, a budget or the runtime envelope
    needs a new measurement and a maintainer unblock (POL-01).
-8. **Request length is a budget.** The tokens in a formatted request decide
-   latency on the Mac, so each Mac model ships a request budget and no number of
-   it is set without a measurement ([section 30.10](30-inference-placement.md#3010-request-budget-post-limit-request-size-and-parallelism),
-   REQ-REQUEST-BUDGET).
+8. **Filters set the work; nothing is cut for speed.** Each item costs its
+   state once plus one question per filter asked
+   ([section 30.5](30-inference-placement.md#305-filters-at-inference)). The
+   item text is not shortened and no filter is skipped to save time
+   (REQ-RUNTIME-PROMPTS); the measured `max_active_filters` and per-item
+   latency budget bound the work, and no number of them is set without a
+   measurement ([section 30.10](30-inference-placement.md#3010-the-decision-runtime-spike)).
 
 ## 29.2 Measured facts
 
@@ -60,7 +63,8 @@ Sources: [M-2026-11-10](measurements/2026-11-10-extension-memory-probe/index.md)
 | Read-only mapped weights | Mapping the 812 MB pico file and touching every page charged 0.39 to 0.48 MB; with it mapped, anonymous memory still reached 184.5 MB (iPhone) and 185.6 MB (iPad) | **[measured]** |
 | Copied weights | A heap copy or written private mapping charges the full file size (33.6 MB for 32 MiB, 134.3 MB for 128 MiB); the 812 MB copy could not complete on mobile | **[measured]** |
 | Accelerator buffers | A Metal no-copy buffer over a mapping charged 14 to 40 MB during first use and 1.1 to 2.0 MB after 60 s | **[measured]** |
-| Neural Engine memory | iPhone (iOS 27.2) recorded 43.0 MB as `neural_nofootprint` for the full-size encoder, not in `phys_footprint`; the first Neural Engine load of the target encoder still raised the process peak to 100.4 to 101.6 MB | **[measured]** |
+| Neural Engine memory | iPhone (iOS 27.2) recorded 43.0 MB as `neural_nofootprint` for the full-size encoder, not in `phys_footprint`; the first Neural Engine load of the target encoder still raised the process peak to 100.4 to 101.6 MB. No basal model uses the Neural Engine, so this row is history | **[measured]** |
+| llama.cpp buffers for pico | Compute buffer 497.03 MiB at `n_ubatch` 512 and 124.01 MiB at 128, KV cache 24 MiB at `n_ctx` 2,048, recurrent state 19.27 MiB per sequence, output 0.95 MiB; the compute buffer is the full-vocabulary logits of one micro-batch ([section 30.1](30-inference-placement.md#301-facts-that-decide-it)) | **[measured]**, split **[computed]** |
 | Sampling error | Last 5 ms sample before an iPhone kill: 158.0 MB; kernel footprint at the kill: 187,938 KB. Sampled maxima understate peaks by up to about 30 MB | **[measured]** |
 
 **[verified]** iOS 27 restricts background Neural Engine access "similar to GPU
@@ -82,33 +86,34 @@ The example ledger's inference totals do not measure the R1 capture tokenizer.
 
 | Profile | Limit basis | Peak handler footprint cap | Model artifact cap | Measured candidate |
 |---|---|---:|---:|---|
-| iOS and iPadOS (`ios-encoder`) | 188.7 MB, enforced | **130 MB** | **32 MB**, all shapes together | Target encoder 29.5 MB (batch 1) and 30.2 MB (batch 8); peak 11.7 MB on CPU, 101.6 MB during the first Neural Engine load |
+| iOS and iPadOS (`ios-decision`) | 188.7 MB, enforced | **130 MB** | **600 MB** | None yet: pico as published was killed on iPhone and sat at 157 to 176 MB after load on iPad; `pico-t` is estimated at about 585 MB and 92.3 MB plus unmeasured parts after load (30.3) |
 | macOS (`macos-decision`) | 1,048.6 MB, reported, enforcement unknown | **730 MB** | **900 MB** | pico 811.8 MB; peak 248 MB with 1 sequence, 414 MB with 8 |
 
 **[computed]** Both peak caps use one rule: 70% of the per-process limit the
 kernel reports, rounded down to 10 MB.
 
 - iOS: 0.70 × 188.74 = 132.1, so 130 MB. The 30% margin is needed because
-  sampled peaks missed up to about 30 MB of transient growth, the first
-  Neural Engine load peaked at 101.6 MB, and the admitted devices below the
-  floor are not measured (29.5).
+  sampled peaks missed up to about 30 MB of transient growth and the admitted
+  devices below the floor are not measured (29.5).
 - macOS: 0.70 × 1,048.58 = 734.0, so 730 MB. **[assumption]** macOS may
   enforce that limit under memory pressure; the 2 GiB ramp ran without
-  pressure. The measured pico peak with 8 sequences (413.8 MB) plus the
-  encoder screen fits with about 300 MB to spare. Those peaks come from the
-  short synthetic prompts of M-2026-11-11; the peak at a model's request token
-  limit is unmeasured until the request-budget spike
-  ([section 30.10.5](30-inference-placement.md#30105-the-spike-measure-first-then-set-numbers)).
+  pressure. The measured pico peak with 8 sequences (413.8 MB) fits with about
+  300 MB to spare, and the 2-sequence envelope of 30.4 needs less. Those peaks
+  come from the short synthetic prompts of M-2026-11-11; the peak with a state
+  at the storage window and the maximum filter set is unmeasured until the
+  decision-runtime spike
+  ([section 30.10](30-inference-placement.md#3010-the-decision-runtime-spike)).
 
-**Artifact caps.** Mapped weights barely count against the limit: the 235 MB
-float16 encoder control loaded at no more than 11.7 MB on CPU and Neural
-Engine **[measured]**. The peak cap therefore protects memory; the artifact
-caps bound download and storage size, page-cache pressure and per-user
-Premium models. The iOS cap applies to every function and shape the profile
-ships together, so batch 1 and batch 8 must share weights in one artifact
-(29.5 + 30.2 MB as two files would fail). **[design choice; size unmeasured]**
-Use one Core ML model with both shapes sharing weights (enumerated shapes or
-multiple functions). The macOS cap holds pico at 811.8 MB.
+**Artifact caps.** Mapped weights barely count against the limit: mapping
+the 812 MB pico file and touching every page charged 0.39 to 0.48 MB
+**[measured]**. The peak cap therefore protects memory; the artifact caps
+bound download and storage size, page-cache pressure and per-user Premium
+models. **[design choice, 2026-11-20]** The iOS cap is 600 MB, the size that
+holds `pico-t` at Q8_0 (about 585 MB for 40,000 kept tokens **[computed;
+assumption]**); the earlier 32 MB cap belonged to the Core ML encoder. The
+spike (30.10) may lower it, for example when a distilled student is chosen;
+page-cache pressure of a 585 MB mapping on the floor iPhone is unmeasured
+**[assumption]**. The macOS cap holds pico at 811.8 MB.
 
 Each cap is checked by: MODEL-01 (declared artifact size, pre-commit), MODEL-02
 (actual bytes in the built product, Buildkite), MODEL-03 (the app's
@@ -125,8 +130,8 @@ handler's limit, per profile ([example](specs/memory-ledger.example.yaml)):
 |---|---|
 | `id`, `owner_module` | Ledger entry and the module that owns the allocation |
 | `kind` | `model`, `runtime`, `tokenizer`, `cache`, `buffer`, `code` |
-| `charge` | `steady` (held while the model is loaded) or `transient` (only during one operation, such as the first Neural Engine load) |
-| `load` | The model load that allocates the entry (`encoder`, `pico`); absent for allocations that exist without a loaded model |
+| `charge` | `steady` (held while the model is loaded) or `transient` (only during one operation, such as a first load) |
+| `load` | The model load that allocates the entry (`pico`, `pico-t`); absent for allocations that exist without a loaded model |
 | `max_bytes` | Upper bound on the footprint charge; for mapped weights, the measured load increment, not the file size |
 | `mapped_file_bytes` | Size of a read-only mapped file; recorded, never summed |
 | `source` | `measured` with the measurement ID, or `estimate` |
@@ -137,19 +142,19 @@ target that holds a cache must use the shared bounded cache type and have a
 ledger entry. Estimates are replaced by measurements before release.
 
 **Weight mapping (PERF-08).** Model weights are loaded only through a
-read-only file mapping: a compiled `.mlmodelc` for Core ML, and llama.cpp with
-memory mapping on, `mlock` off and weight repacking off. **[measured]** With
+read-only file mapping: llama.cpp with memory mapping on, `mlock` off and
+weight repacking off, on both platforms. **[measured]** With
 repacking on, llama.cpp moved 506 MiB of pico's weights into process memory
 and the peak rose from 248 MB to 1,009 MB. A weight entry whose `max_bytes`
 approaches its `mapped_file_bytes` indicates a copy and fails review.
 
 Ledger totals (example file: M-2026-11-11 measurements plus the entries marked
-`estimate`: tokenizer, result cache and redactor):
+`estimate`: the trimmed compute buffer, tokenizer, result cache and redactor):
 
 | Profile | Steady entries | Largest transient | Total | Cap |
 |---|---:|---:|---:|---:|
-| `ios-encoder`, CPU path | 23 MB | 98 MB (first Neural Engine load, only if enabled) | 121 MB | 130 MB |
-| `macos-decision`, pico with 8 sequences plus encoder screen | 429 MB | none measured | 429 MB | 730 MB |
+| `ios-decision`, `pico-t` with 2 sequences | 112.3 MB: 69.6 MB from measured buffer sizes, 42.7 MB estimates | none measured | 112.3 MB | 130 MB |
+| `macos-decision`, pico with 2 sequences | 305.6 MB: 287.6 MB measured or computed from measurements, 18.0 MB estimates | none measured | 305.6 MB | 730 MB |
 
 ## 29.5 Device coverage
 
@@ -188,9 +193,9 @@ that qualification. No new device floor or substitute simulator is introduced.
 iPhone 15 Pro and iPhone 16 models, M1 and M2 iPads, iPad mini (A17 Pro)
 **[assumption]** and every M1 to M3 Mac, including 8 GB models, can install
 and run unpolar. None is measured and the device lab has none.
-They run under the same caps, envelope and runtime governor (29.9); on Mac the
-encoder takes over when pico misses its latency budget or under memory
-pressure (30.4); every failure fails open. **[assumption]** Their handler limit
+They run under the same caps, envelope and runtime governor (29.9); when the
+model misses its latency budget or memory is short, the governor shrinks the
+prefetch window and then pauses (30.4); every failure fails open. **[assumption]** Their handler limit
 matches the floor devices': it was the same 180 MiB on the 8 GB iPad and the
 12 GB iPhone. To test one, put it in the lab, run `handler-limit-probe` and
 `device-perf`, and add it as a required row.
@@ -226,8 +231,8 @@ skill's option to leave device checks to later CI. It adds no inference workload
 | First load in a process and load in a new process | `XCTClockMetric`; footprint before and after load | Engine benchmark on device |
 | Peak handler footprint | Kernel `ledger_phys_footprint_peak` read at the end of each case in the same process ([xnu task_info.h](https://github.com/apple-oss-distributions/xnu/blob/main/osfmk/mach/task_info.h)); sampled maxima are diagnostics only | Engine benchmark and scroll session |
 | Terminations | Kernel `memorystatus` records matched by PID and time; collecting them from an attached device needs root on the device-lab Mac (non-root collection failed in M-2026-11-11); MetricKit `MemoryExceptionDiagnostic` on iOS 27 | Device lab |
-| Compute unit | `MLComputePlan` planned counts plus neural and graphics ledger deltas; a plan is not proof of execution | Engine benchmark on device |
-| Numerical validity | Every output finite; maximum absolute difference from CPU | Engine benchmark (MODEL-05) |
+| Runtime settings | llama.cpp backend, threads, `n_ctx`, `n_ubatch` and sequences as recorded by the runtime, never only as configured | Engine benchmark on device |
+| Numerical validity | Every readout finite; a trimmed or reused-state readout within the MODEL-05 tolerance of its reference | Engine benchmark (MODEL-05) |
 | CPU time per 100 items | `XCTCPUMetric` | Engine benchmark on device |
 | Energy | Instruments Power Profiler A/B (reads 0 while charging; use wireless debugging) ([Apple](https://developer.apple.com/documentation/xcode/measuring-your-app-s-power-use-with-power-profiler)) | Scroll session and sustained run |
 | Thermal state | `ProcessInfo.thermalState` in perf builds | Scroll session and sustained run |
@@ -235,10 +240,11 @@ skill's option to leave device checks to later CI. It adds no inference workload
 | Handler relaunches per minute | Perf-build signpost on process start and model load | Scroll session on device |
 
 1. **Engine benchmark (PERF-01):** an XCTest bundle on a physical device runs
-   the selected model over a fixed corpus of tokenized text in
-   `perf/fixtures/`, including the tokenizer, discarding warm-up iterations. On
-   the Mac the corpus is complete formatted requests at the model's request
-   token limit and at the median ([section 30.10](30-inference-placement.md#3010-request-budget-post-limit-request-size-and-parallelism)).
+   the selected model over a fixed corpus of fixture items in
+   `perf/fixtures/`, including the tokenizer, discarding warm-up iterations.
+   Each item is asked a fixture filter set of `max_active_filters` filters at
+   their longest allowed questions, with the state at the storage window and
+   at the median length ([section 30.5](30-inference-placement.md#305-filters-at-inference)).
 2. **Scroll session (PERF-02):** XCUITest drives Safari through a fixture page
    served on an isolated network, A/B with the extension's own pause setting.
    **[assumption]** Enabling the extension in Safari is a one-time manual
@@ -269,10 +275,10 @@ Lessons from M-2026-11-11 are rules here **[design choice]**:
    artifact digest, runtime version, workload, compute settings and power
    state.
 6. **Real inputs.** Release runs use tokenized fixture text and include the
-   tokenizer; synthetic token IDs are allowed only in PR-tier runs. Mac runs use
-   complete requests (wrapper and cut post) built by the production request
-   builder and read through the category head, never bare text or another
-   template.
+   tokenizer; synthetic token IDs are allowed only in PR-tier runs. Runs use
+   complete format-2 prompts rendered by the production `BasalRuntime` from
+   fixture filter sets and read from the option codes, never bare text or
+   another template.
 
 A step fails when the candidate exceeds a hard cap, a budget's absolute `max`, or
 the baseline by more than its measured `max_regression_pct`. There is no automatic
@@ -348,12 +354,10 @@ increments and transients come from the ledger.
 | Signal | Action |
 |---|---|
 | Before a model load: available memory (`os_proc_available_memory()` on iOS, `limit_bytes_remaining` on macOS) below 1.3 times the load reservation, or the current footprint plus the reservation above the profile cap | Skip ML for this request; report "paused: memory" |
-| First Neural Engine load in a process (only where enabled, 30.3) | Only when no other model or batch is in memory; otherwise run on CPU |
 | Footprint above 80% of the profile cap | Drop the result cache |
 | Footprint above 90% of the profile cap, or a memory warning | Unload the model |
-| A new process finds the in-flight marker of a process that died during inference (30.6) | Step down one level: Neural Engine to CPU, then batch 8 to 1; two such deaths within 60 s pause ML for the page |
-| Per-batch latency above budget for N consecutive batches | Step down one level as above; then pause |
-| Neural Engine unavailable (iOS background restriction) | Run the same artifact on CPU |
+| A new process finds the in-flight marker of a process that died during inference (30.6) | Step down one level: prefetch window to visible items only, then one item per native message; two such deaths within 60 s pause ML for the page |
+| Per-item latency above budget for N consecutive items | Step down one level as above; then pause. Never skip a filter, shorten a question or cut the state (30.5) |
 | Thermal state serious or critical; Low Power Mode on | Pause inference (user can opt back in for Low Power Mode) |
 | Model larger than the profile cap | `ArtifactValidation` rejects it; never loaded (MODEL-03) |
 
@@ -361,9 +365,11 @@ increments and transients come from the ledger.
 that are not already resident, plus the largest `transient` entry that can be
 live during the load. Steady entries count because a load allocates them; a
 guard that counted only transients would reserve nothing for pico. Example
-**[computed from the example ledger]**: loading pico with the encoder screen
-resident reserves 410.7 MB (five steady entries, no transient), so the load
-needs at least 534 MB available and a current footprint of at most 319 MB.
+**[computed from the example ledger]**: loading pico reserves 298.6 MB (six
+steady entries, no transient), so the load needs at least 388.1 MB available
+and a current footprint of at most 431.4 MB; loading `pico-t` reserves
+105.3 MB, so it needs at least 136.9 MB available and a current footprint of
+at most 24.7 MB.
 
 Visible-first classification, batching of at most 8 items per native message,
 cancellation of off-screen and stale requests, and a per-minute classification
@@ -381,7 +387,7 @@ be shown on a local diagnostics screen; they are not uploaded.
 MODEL-02 in Buildkite and MODEL-03 in a unit test; a ledger over the cap fails
 PERF-03; the load guard refuses the pico load when available memory is below
 1.3 times its steady load charge, although pico has no transient entry, and
-when footprint plus reservation exceeds 730 MB; repacking or a GPU compute unit
-on iOS fails PERF-08; a NaN output fails MODEL-05; a per-item native message
+when footprint plus reservation exceeds 730 MB; repacking, Metal on iOS or two
+sequences in one `llama_decode` fail PERF-08; a NaN readout fails MODEL-05; a per-item native message
 fails PERF-05 and PERF-06; a seeded slowdown fails PERF-01 on the floor iPhone;
 no required device row is skipped silently.

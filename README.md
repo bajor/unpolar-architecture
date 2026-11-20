@@ -6,9 +6,14 @@ polarizing or unwanted. The user defines the filter; the authors do not.
 [Product requirements](docs/02-product-business-architecture.md#20-product-intent-and-user-control)
 are authoritative.
 
-**Status (2026-11-17 UTC):** proposed architecture, under review. No product
-code exists. After approval this content moves into the product monorepo
-`et/unpolar/unpolar` as `docs/architecture/` ([roadmap](docs/25-roadmap.md)).
+**Status (2026-11-20 UTC):** proposed architecture, under review. No product
+code exists. Since 2026-11-20 only basal decision models run, asked the
+user's own filters at run time
+([ADR-0032](docs/adr/0032-basal-runtime-prompts.md),
+[ADR-0033](docs/adr/0033-user-filters-with-gates.md),
+[evaluation](docs/research/2026-11-20-basal-on-apple-devices.md)). After
+approval this content moves into the product monorepo `et/unpolar/unpolar` as
+`docs/architecture/` ([roadmap](docs/25-roadmap.md)).
 
 ## Start here
 

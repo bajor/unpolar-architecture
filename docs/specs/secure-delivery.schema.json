@@ -74,17 +74,42 @@
         "sha256": { "$ref": "#/$defs/digest" }
       }
     },
+    "filterSpec": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "question", "answer_type", "answers"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "question": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "answer_type": { "enum": ["yes_no_maybe", "yes_no", "categories", "scale"] },
+        "answers": { "type": "array", "minItems": 2, "maxItems": 10, "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 60 } }
+      }
+    },
+    "trainedFilter": {
+      "type": "object", "additionalProperties": false, "required": ["filter", "pairs"],
+      "properties": { "filter": { "$ref": "#/$defs/filterSpec" }, "pairs": { "$ref": "#/$defs/count" } }
+    },
+    "suggestedFilter": {
+      "type": "object", "additionalProperties": false, "required": ["filter", "hiding_answers", "cluster_size"],
+      "properties": {
+        "filter": { "$ref": "#/$defs/filterSpec" },
+        "hiding_answers": { "type": "array", "minItems": 1, "maxItems": 9, "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 60 } },
+        "cluster_size": { "$ref": "#/$defs/count" }
+      }
+    },
     "profile": {
       "type": "object", "additionalProperties": false,
-      "required": ["profile", "format", "tuple_sha256", "model_path", "tokenizer_path", "input_contract_sha256", "runtime_envelope_sha256", "min_app_version", "min_os_versions", "provenance_path"],
+      "required": ["profile", "format", "tuple_sha256", "model_path", "tokenizer_path", "basal_json_path", "chat_template_path", "calibration_path", "basal_base_sha256", "input_contract_sha256", "runtime_envelope_sha256", "min_app_version", "min_os_versions", "provenance_path"],
       "properties": {
-        "profile": { "enum": ["macos-decision", "ios-encoder"] },
-        "format": { "enum": ["gguf", "mlmodel", "mlpackage-zip"] },
+        "profile": { "enum": ["macos-decision", "ios-decision"] },
+        "format": { "const": "gguf" },
         "tuple_sha256": { "$ref": "#/$defs/digest" },
         "model_path": { "$ref": "#/$defs/path" },
         "adapter_path": { "$ref": "#/$defs/path" },
         "tokenizer_path": { "$ref": "#/$defs/path" },
-        "category_head_path": { "$ref": "#/$defs/path" },
+        "basal_json_path": { "$ref": "#/$defs/path" },
+        "chat_template_path": { "$ref": "#/$defs/path" },
+        "calibration_path": { "$ref": "#/$defs/path" },
+        "basal_base_sha256": { "$ref": "#/$defs/digest" },
         "provenance_path": { "$ref": "#/$defs/path" },
         "input_contract_sha256": { "$ref": "#/$defs/digest" },
         "runtime_envelope_sha256": { "$ref": "#/$defs/digest" },
@@ -95,22 +120,21 @@
         "derivation_record_sha256": { "$ref": "#/$defs/digest" },
         "training_dataset_sha256": { "$ref": "#/$defs/digest" }
       },
-      "if": { "properties": { "profile": { "const": "ios-encoder" } } },
+      "if": { "properties": { "profile": { "const": "ios-decision" } } },
       "then": {
         "required": ["derived_from", "derivation_recipe_sha256", "derivation_record_sha256"],
         "properties": {
-          "format": { "enum": ["mlmodel", "mlpackage-zip"] }, "training_dataset_sha256": false, "adapter_path": false,
+          "training_dataset_sha256": false,
           "min_os_versions": { "required": ["ios", "ipados", "macos"] }
         }
       },
       "else": {
-        "required": ["category_head_path"],
-        "properties": { "format": { "const": "gguf" }, "derived_from": false, "derivation_recipe_sha256": false, "derivation_record_sha256": false }
+        "properties": { "derived_from": false, "derivation_recipe_sha256": false, "derivation_record_sha256": false }
       }
     },
     "release": {
       "type": "object", "additionalProperties": false,
-      "required": ["schema", "kind", "release_kind", "release_id", "sequence", "key_id", "audience", "filter_id", "categories", "blobs", "profiles"],
+      "required": ["schema", "kind", "release_kind", "release_id", "sequence", "key_id", "audience", "stream_id", "trained_filters", "blobs", "profiles"],
       "properties": {
         "schema": { "const": 1 }, "kind": { "const": "release" },
         "release_kind": { "enum": ["paired", "user-import"] },
@@ -118,14 +142,9 @@
         "sequence": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
         "key_id": { "$ref": "#/$defs/id" },
         "audience": { "$ref": "#/$defs/id" },
-        "filter_id": { "$ref": "#/$defs/id" },
-        "categories": {
-          "type": "array", "minItems": 1,
-          "items": {
-            "type": "object", "additionalProperties": false, "required": ["id", "name", "description"],
-            "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "type": "string", "minLength": 1, "maxLength": 128 }, "description": { "type": "string", "maxLength": 1024 } }
-          }
-        },
+        "stream_id": { "$ref": "#/$defs/id" },
+        "trained_filters": { "type": "array", "minItems": 0, "maxItems": 1024, "items": { "$ref": "#/$defs/trainedFilter" } },
+        "suggested_filters": { "type": "array", "minItems": 0, "maxItems": 1024, "items": { "$ref": "#/$defs/suggestedFilter" } },
         "blobs": { "type": "array", "minItems": 1, "maxItems": 1024, "items": { "$ref": "#/$defs/blob" } },
         "profiles": {
           "type": "array", "minItems": 1, "maxItems": 2, "items": { "$ref": "#/$defs/profile" },

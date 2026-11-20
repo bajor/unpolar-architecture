@@ -18,7 +18,8 @@ without a human unblocking the build.
 
 ## Core principles
 
-1. **The user defines the filter.** Content stays revealable
+1. **The user writes the filters.** Each filter is a question for the model,
+   the answers that hide an item and a threshold; content stays revealable
    ([section 2.0](02-product-business-architecture.md#20-product-intent-and-user-control)).
 2. **Local and private.** No browsing data leaves the device without explicit
    consent ([section 31](31-privacy-consent-and-legal-notices.md)).
@@ -41,10 +42,11 @@ without a human unblocking the build.
 | Code style | Feature colocation; pure immutable domain in Swift; thin TypeScript adapters; zero source comments | [4](04-component-architecture.md), [27](27-functional-core-verification.md) |
 | Performance | Hard caps, a memory ledger, deterministic work counts, host and device benchmarks, a runtime governor | [29](29-device-performance.md), [ADR-0024](adr/0024-performance-as-correctness.md) |
 | Devices | Restricted only by App Store settings, to Apple silicon Macs and gaming-tier iPhones and iPads; no in-app device check. Tested on iPhone Air, iPad Air M3 and MacBook Air M4 | [29.5](29-device-performance.md#295-device-coverage), [ADR-0026](adr/0026-app-store-device-restriction.md) |
-| Inference profiles | Both run in the Safari extension handler with weights mapped read-only. iPhone and iPad: a compact multilingual encoder on Core ML CPU. Mac: basal-omni-pico on llama.cpp CPU, with the encoder as screen and fallback | [30](30-inference-placement.md), caps in [29.3](29-device-performance.md#293-budgets-and-hard-caps), [ADR-0022](adr/0022-inference-placement.md) |
-| Request budget | The Mac model receives no prompt: training bakes its task in. Each Mac model ships a request budget, and no budget number is set before a measurement spike | [30.10](30-inference-placement.md#3010-request-budget-post-limit-request-size-and-parallelism), [ADR-0031](adr/0031-baked-classifier-no-prompt.md) |
-| Training | Only the Mac model is trained or fine-tuned; the iPhone and iPad model is distilled, pruned and quantized from it, never trained on labels | [8.10](08-ml-architecture.md#810-one-training-derived-ios-model), [ADR-0025](adr/0025-one-training-derived-ios-model.md) |
-| Model quality | Not evaluated or compared, and nobody labels data; every model passes the same device checks, and the user can reveal, roll back or remove it | [8.2](08-ml-architecture.md#82-what-replaces-evaluation), [ADR-0029](adr/0029-llm-named-clusters-no-evaluation.md) |
+| Models and engine | Only basal models. The basal engine is a Python server and cannot run in the Safari extension, so the app runs basal's prompt-format-2 contract in its own Swift runtime over llama.cpp, verified against the engine; the engine itself fine-tunes, calibrates and checks | [30](30-inference-placement.md), [research 2026-11-20](research/2026-11-20-basal-on-apple-devices.md), [ADR-0032](adr/0032-basal-runtime-prompts.md) |
+| Inference profiles | Both run in the Safari extension handler with weights mapped read-only, on llama.cpp CPU. Mac: stock basal-omni-pico. iPhone and iPad: pico with a trimmed vocabulary, or a distilled student of pico's architecture if the spike requires it | [30](30-inference-placement.md), caps in [29.3](29-device-performance.md#293-budgets-and-hard-caps), [ADR-0022](adr/0022-inference-placement.md) |
+| Filters and prompts | The user writes up to a measured number of filters; each item is asked every active filter at run time in basal's format, the post read once, until one covers it. No prompt is baked into a model and nothing is shortened for speed | [30.5](30-inference-placement.md#305-filters-at-inference), [ADR-0033](adr/0033-user-filters-with-gates.md) |
+| Training | Only the Mac model is trained, with basal's own `basal-finetune` and `basal-calibrate`, keeping the question in the prompt; the iPhone and iPad model is derived from it with the same architecture, never trained on labels | [8.10](08-ml-architecture.md#810-one-training-derived-ios-model), [ADR-0025](adr/0025-one-training-derived-ios-model.md) |
+| Model quality | Not evaluated or compared, and nobody labels collected data; every model passes the same device checks, and the user can reveal, roll back or remove it | [8.2](08-ml-architecture.md#82-what-replaces-evaluation), [ADR-0029](adr/0029-llm-named-clusters-no-evaluation.md) |
 | Price and openness | Free, permanently; Premium managed fine-tuning is the only paid offer. Apache-2.0 except Premium code, which is closed and built only after R1 to R3. Users can train models themselves and import them | [2.1](02-product-business-architecture.md#21-the-two-operating-modes), [ADR-0027](adr/0027-free-app-closed-premium-service.md) |
 | Privacy and consent | The developer receives no user data; captured text is redacted on the device before storage; one mandatory agreement before first use; every export and upload is confirmed | [31](31-privacy-consent-and-legal-notices.md) |
 | Sites | One bundled site plugin per website, X and YouTube first; every site starts off and the user turns each one on or off in the extension popup or the app | [6](06-plugin-architecture.md), [ADR-0028](adr/0028-site-plugins-and-site-choice.md) |
@@ -55,7 +57,7 @@ without a human unblocking the build.
 | Release | Scope |
 |---|---|
 | R1 | Apps and local collection only: consent, X/YouTube site controls, minus/undo, redaction, storage, viewing, removal and statistics |
-| R2 | Local inference, dim/reveal, compatible prebuilt bundled defaults, validated model import, choice and rollback |
+| R2 | Local inference, user filters with their filter gates, dim/reveal, compatible prebuilt bundled defaults, validated model import, choice and rollback |
 | R3 | Optional sync, consented export, dataset-tuned models and the complete self-hosted training/derivation framework |
 
 The releases order delivery so that each can be solid before the next starts;
@@ -68,13 +70,17 @@ Modules and requirements per release:
 Compatible prebuilt defaults are an unresolved R2 prerequisite, not a reason to
 move training into R1 or R2 ([release boundary](25-roadmap.md#254-releases-after-bootstrap)).
 
-1. Device evidence is partial: both profile models ran in the handler within
-   the caps, with synthetic inputs. Follow-up runs, energy and real text remain
-   ([section 30.9](30-inference-placement.md#309-measurements-and-decisions-still-needed)).
-2. macOS reports a handler memory limit that it did not enforce in the test;
+1. Device evidence is partial: pico ran in the Mac handler within the caps
+   with synthetic inputs, and did not fit iPhone or iPad as published. The iOS
+   model, per-item latency with the user's filters, energy and real text are
+   unmeasured until the decision-runtime spike
+   ([section 30.10](30-inference-placement.md#3010-the-decision-runtime-spike)).
+2. Each active filter adds a question per item, so CPU latency on the floor
+   devices limits how many filters can be active (30.5).
+3. macOS reports a handler memory limit that it did not enforce in the test;
    the Mac cap assumes it can be enforced.
-3. Model quality is never measured, by the owner's decision.
-4. The App Store also admits Apple silicon devices weaker than the tested
+4. Model quality is never measured, by the owner's decision.
+5. The App Store also admits Apple silicon devices weaker than the tested
    ones. They are unmeasured and rely on the caps, the governor and fail-open
    behavior ([section 29.5](29-device-performance.md#295-device-coverage)).
 

@@ -13,9 +13,9 @@ framework or use Git/Entire as an application data store.
 | Subject | Version/identity | Recovery and compatibility |
 |---|---|---|
 | Feedback | Immutable operation ID/digest plus observed causal heads | Duplicate delivery is idempotent; undo is explicit; missing predecessor remains pending; conflicts are explicit |
-| Settings | Revision with causal predecessor | Pure validation; concurrent incompatible edits require explicit resolution; restore appends a new revision |
+| Settings and filters | Revision with causal predecessor; each filter keeps a stable `FilterId` and a question digest | Pure validation; concurrent incompatible edits require explicit resolution; restore appends a new revision; a changed question makes its cached probabilities stale |
 | Dataset | Exact snapshot membership/digests and projection revision | Reproduce the same input independently; new/unsynced events do not mutate an in-flight snapshot |
-| Model tuple | Base, adapter, tokenizer, runtime/quantization, category list, profile and purpose digests; derived artifacts add the parent primary digest | Validate as one tuple; preserve previous valid tuple; compatibility rechecked on rollback |
+| Model tuple | Base, adapter, tokenizer, chat template, calibration file, runtime/quantization, profile and purpose digests and the basal lineage; derived artifacts add the parent primary digest | Validate as one tuple; preserve previous valid tuple; compatibility rechecked on rollback |
 | Activation | Device-local monotonically advancing generation | Compare-and-swap and crash journal; remote metadata never silently selects active weights |
 | Contract | Schema + semantic version + golden fixtures per released app version | Tested mixed-version support; additive expand/migrate/remove, because devices update at different times |
 | Shared skills and pipelines | Exact source Git SHA + approved release/payload digests | Reviewable update; no floating branch; local drift or independent edit fails |

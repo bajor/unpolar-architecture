@@ -13,7 +13,7 @@ status: Planned
 
 - [Agent protocol](../agent-protocol.md)
 - [Capture window](../../09-data-architecture.md#capture-window)
-- [Feedback intent](../../02-product-business-architecture.md#collected-data-categories-and-the-single-feedback-action)
+- [Feedback intent](../../02-product-business-architecture.md#collected-data-filters-and-the-single-feedback-action)
 - [Redaction](../../31-privacy-consent-and-legal-notices.md#312-redaction-on-the-device-before-storage)
 - [Migration rules](../../11-versioning-architecture.md#migration-protocol)
 

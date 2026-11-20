@@ -10,7 +10,11 @@ authoritative; this page is a short reminder.
 
 | Term | Meaning and authoritative section |
 |---|---|
-| Category | What a model detects, answered yes or no per item: six built-in categories for stock pico, LLM-named clusters for a personal model. Section 8.3. |
+| Filter | A question the user writes for the model, its answers (yes/no/maybe, yes/no, the user's categories or a scale), the answers that hide an item and a threshold. At most `max_active_filters` are active. Sections 8.3 and 30.5, [ADR-0033](../adr/0033-user-filters-with-gates.md). |
+| Filter gate | A filter's rule for covering an item: the sum of the probabilities of its hiding answers is above its threshold; `FilterGate.covers` is its only implementation. Section 7. |
+| Starter library | Example filters the app offers as editable templates, none active by default. Section 8.3. |
+| Suggested filter | A filter that personal training proposes from a cluster of marks that matches none of the user's filters; active only after the user adds it. Section 8.8. |
+| Try it | The filter editor's preview: it runs a filter on the user's own collected rows, on the device, and shows each row's probability. Section 2.0. |
 | OK sample | One random item the user scrolled past without marking it, collected and redacted with each minus mark; the no example paired with that mark in training. Sections 2.0 and 6. |
 | RedactedText | The only form in which captured text can be stored, synced or exported: built by the redactor after Apple's `NSDataDetector` replaced links, e-mail addresses, phone numbers and postal addresses with placeholders. Section 31.2. |
 | Storage window | The versioned, model-independent maximum stored prefix, identical across devices. [Capture window](../09-data-architecture.md#capture-window). |
@@ -24,16 +28,21 @@ authoritative; this page is a short reminder.
 
 | Term | Meaning and authoritative section |
 |---|---|
-| Profile | A platform's model, runtime and caps behind the shared `InferencePort`: `ios-encoder` or `macos-decision`. Section 30. |
+| Profile | A platform's model, runtime and caps behind the shared `InferencePort`: `ios-decision` or `macos-decision`. Section 30. |
+| basal | Typed-decision models and their Python engine (`rkinas/basal`); the only model family unpolar uses (REQ-BASAL-MODELS). Section 30, [research 2026-11-20](../research/2026-11-20-basal-on-apple-devices.md). |
+| Jev-type model | A typed-decision model: a state and typed questions (`noul`, `choice`, `score`, `multi`) in, one probability per answer out, nothing generated. basal models are Jev-type; the app asks them the user's filters at run time. Section 30.4. |
+| Prompt format 2 | basal's runtime contract: the chat template, `State:`, `Question:`, `Options:` with one code per option, the prefill `{"answer": "`, the code readout and the calibration file. Section 30.2. |
+| State | The text a basal question is asked about: the item's text cut to the storage window. Section 30.5. |
+| Option code | The single token that stands for one answer (`A` to `Z`, then two-character codes, 255 in all); the answer is read from these codes' logits. Section 30.2. |
+| Calibration file | `CALIBRATION.json` of a basal model: temperatures per question type and option count; a personal adapter carries its own refit file. Sections 8.8 and 30.4. |
+| `BasalRuntime` | The app's Swift implementation of prompt format 2 over llama.cpp, in `model-management`, verified against the basal engine (DEC-01). Section 30.2. |
 | Primary model | The Mac profile model (`macos-decision`): the only model trained or fine-tuned for a starting model or personal adaptation. Section 8.10. |
-| Derived model | The iPhone and iPad model derived from the primary; the reference recipe uses an encoder student, pruning and quantization. It need not keep the primary's architecture and is never trained on labels. Section 8.10. |
-| Distillation | Training a small student model to reproduce a larger model's output scores on unlabeled text. Section 8.10. |
+| `pico-t` | basal-omni-pico with its vocabulary trimmed to the tokens of an approved corpus, the codes and the control tokens; the first-choice iPhone and iPad model. Sections 8.10 and 30.3. |
+| Derived model | The iPhone and iPad model derived from the primary, keeping its architecture: `pico-t` with the same adapter, or a distilled student. Never trained on labels. Section 8.10. |
+| Distillation | Training a smaller student model to reproduce a larger model's answer distributions on unlabeled prompts. Section 8.10. |
 | Teacher and student | Distillation terms for the primary model (teacher, Mac) and the derived model distilled from it (student, iPhone and iPad). Section 8.10 rule 5. |
-| Head-only derivation | Distilling only new output heads onto the frozen released student backbone, one head per personal category. Premium runs a full derivation instead. Section 8.10 rule 4. |
-| Derivation record | Written by each derivation: teacher tuple hash, recipe and corpus digests and the Mac screen level. Section 8.10. |
-| Category head | A matrix of one row per category, applied by the app to the Mac model's last-token hidden state; gives one probability per category. Section 30.10.4. |
-| Jev-type model | A typed-decision model: a state and typed questions (`noul`, `choice`, `score`, `multi`) in, one probability per answer out, nothing generated. basal-omni-pico is one. unpolar uses this format only as the stock bake's teacher; the app's Mac models are prompt-free. Section 30.4. |
-| Naming LLM | basal-omni-1.1-max, run locally on user-controlled or Premium hardware; names each cluster of collected rows as a category for personal training. Never shipped. Section 8.8. |
+| Adapter | A LoRA adapter trained by `basal-finetune` on format-2 decisions with the question in the prompt; it applies to its base on Mac and, unchanged, to `pico-t`. Section 8.8. |
+| Derivation record | Written by each derivation: teacher tuple hash, recipe digest, trim or answer corpus digest and tokenizer digest. Section 8.10. |
 | Model release | The unit users import: a signed `release.json` listing every file by SHA-256, shipped as one tar file, holding a Mac model, an iPhone and iPad model, or both. Each platform's model is chosen and rolled back separately. Section 8.10 rules 5 and 6. |
 | Preparation stamp | A small record the app writes next to each prepared model. The extension maps the model only when the stamp matches its own build; otherwise the request is unavailable until the app prepares again. Section 30.2. |
 | Performance record | A model's device cost against the budgets (artifact bytes, load increment, peak footprint, latency), kept with every model and shown in the model history; no quality numbers. Section 8.7. |
@@ -43,14 +52,13 @@ authoritative; this page is a short reminder.
 
 | Term | Meaning and authoritative section |
 |---|---|
-| Request budget | Per Mac model: post token limit, wrapper tokens, request token limit and parallel sequences, bound to its tokenizer and wrapper; shipped with the model. Section 30.10.2. |
-| Post token limit | The most tokens of an item's text a model reads; longer text is cut to its first tokens. Section 30.10.2. |
-| Request token limit | The most tokens a complete request (wrapper and post; no prompt) may have. Section 30.10.2. |
+| Active-filter limit | `max_active_filters` in `perf/budgets.yaml`: how many filters can be on at once, set by the decision-runtime spike. Section 30.5. |
+| State reuse | Reading an item's state once and asking each filter's question from that point, by copying its llama.cpp sequence or restoring a saved sequence state. Section 30.5. |
 | Budget | A per-device maximum for latency, memory, energy or responsiveness in `perf/budgets.yaml`. Section 29.3. |
 | Model cap | Maximum model artifact bytes and peak handler footprint per profile. Section 29.3. |
 | Memory ledger | `perf/memory-ledger.yaml`: every allocation charged to the handler, steady or transient, with its maximum bytes; mapped weight files are recorded but not summed. Section 29.4. |
-| Runtime envelope | The measured runtime settings per profile in `perf/budgets.yaml` (compute units, shapes, llama.cpp options); PERF-08 rejects anything outside it. Sections 30.3 and 30.4. |
-| Work-count test | Deterministic test of messages, items, tokens and re-classifications per fixture (PERF-06). Section 29.6. |
+| Runtime envelope | The measured runtime settings per profile in `perf/budgets.yaml` (backend, context, micro-batch, threads and sequences of llama.cpp); PERF-08 rejects anything outside it. Sections 30.3 and 30.4. |
+| Work-count test | Deterministic test of messages, items, prompts and re-classifications per fixture (PERF-06). Section 29.6. |
 | Extension handler | The Safari native app extension process that receives `sendNativeMessage` calls and runs inference. Section 30.2. |
 | App Group container | Storage shared by the containing app and its extensions; it holds the prepared models and the collected data. Sections 30.2 and 31.1. |
 | Floor devices | iPhone Air, iPad Air M3 and MacBook Air M4: the tested reference, the required performance devices and the source of every measured number. Section 29.5. |

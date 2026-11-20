@@ -15,14 +15,17 @@ Gates below refer to [section 20](20-enforcement.md); none is implemented here.
 R2; dataset transfer and training apply from R3. R1 has neither external path
 ([release scope](25-roadmap.md#254-releases-after-bootstrap)).
 
-**[status, 2026-11-14]** These later decisions take precedence where they meet
-this section:
+**[status, 2026-11-14, updated 2026-11-20]** These later decisions take
+precedence where they meet this section:
 
-- no labels, criteria, calibration or evaluation, and categories from
-  LLM-named clusters
+- no annotation of collected rows and no evaluation
   ([ADR-0029](adr/0029-llm-named-clusters-no-evaluation.md));
-- a prompt-free Mac model with a category head and request budget
-  ([ADR-0031](adr/0031-baked-classifier-no-prompt.md));
+- user-written filters, which an export carries and its preview shows, and
+  clusters matched to them by basal decisions
+  ([ADR-0033](adr/0033-user-filters-with-gates.md));
+- only basal decision models in GGUF, asked at run time, with no category
+  head or request budget, and personal adapters with refit calibration
+  ([ADR-0032](adr/0032-basal-runtime-prompts.md));
 - marked rows paired with OK samples, stored cut to one window, and the
   export's OK-sample check
   ([section 10](10-critical-data-flows.md#capture-synchronize-and-export));
@@ -44,9 +47,10 @@ this section:
 **[design choice]** Ship all executable runtimes, supported operators, extraction
 and policy logic in the reviewed app. Downloads contain only allowlisted model
 assets and declarative metadata for the existing filtering feature. Reject
-scripts, libraries, custom Core ML layers and runtime/plugin downloads. New app
+scripts, libraries, custom runtime layers and runtime/plugin downloads. New app
 functionality or runtime support requires an app release, not a model update.
-Core ML is the encoder runtime, not a requirement on the server or Mac GGUF model.
+Since 2026-11-20 every model is GGUF read by the bundled pinned llama.cpp; the
+Core ML rows above are kept as platform evidence, not as a runtime choice.
 These constraints support review; Apple's documentation does not preapprove the app.
 
 ## 32.2 Consent, transport and storage
@@ -119,7 +123,7 @@ storage window and after the OK-sample check
 ([section 10](10-critical-data-flows.md#capture-synchronize-and-export)); with
 sync on they are cloud-confirmed, with sync off they are this device's rows.
 There are no labels. The framework clusters, names and trains under
-[section 8.8](08-ml-architecture.md#88-personal-training-from-llm-named-clusters).
+[section 8.8](08-ml-architecture.md#88-personal-training-from-clustered-marks).
 `group_id` is a destination-scoped opaque grouping key, not an author or URL.
 
 **Large snapshots [user requirement, 2026-11-18; design choice for framing].**
@@ -206,10 +210,11 @@ active revoked releases become unavailable until a trusted tuple is selected.
 Offline clients cannot know an unreceived revocation; disclose that limit
 instead of promising immediate recall.
 
-**What the manifest binds.** The schema binds all blobs, input/output
-contracts (for the Mac model, the wrapper and request budget, 30.10), runtime
-envelopes, the category list and category head, provenance, licenses and
-Mac/derived lineage. A profile's known app-side input/output contract and
+**What the manifest binds.** The schema binds all blobs, the basal decision
+contract (`basal.json` format 2, tokenizer, chat template and calibration file,
+[section 30.4](30-inference-placement.md#decision-contract-and-user-imported-models)),
+runtime envelopes, the trained and suggested filters, provenance, licenses, the
+basal lineage and Mac/derived lineage. A profile's known app-side input/output contract and
 runtime envelope must match, not be redefined by the download. Every `*_path`
 names one unique listed blob; the provenance blob contains the
 [release record](08-ml-architecture.md#87-model-release-record) without
@@ -219,22 +224,21 @@ example text.
 no redirects or manifest-selected credentials. Verify exact size/digest before
 unpacking or invoking a parser. Reject absolute/traversing/duplicate paths,
 links, nested archives, unexpected files, over-expansion and unsupported
-operators. For Core ML, accept `.mlmodel` or a bounded ZIP of the complete
-`.mlpackage`, not remote `.mlmodelc`; GGUF is read only by the bundled pinned
-runtime.
+operators. Models are GGUF files and LoRA adapters in GGUF, read only by the
+bundled pinned runtime; the basal directory files are bounded JSON, Jinja and
+tokenizer files, never executed beyond the runtime's own template rendering.
 
 **Audience and ownership.** `audience: public` names no owner; any other
 audience is the paired opaque owner subject. Personal releases must match the
-local owner and filter; an account scope is checked only when that source uses
+local owner and release stream (`stream_id`); an account scope is checked only when that source uses
 one. No unpolar account is required for imports. An unsigned user model can be
 packaged locally with the open-source tools and a user-owned signing key after
 explicitly accepting its source/hash; that signature asserts local selection,
 not publisher identity.
 
 **Release kinds.** A `paired` release has one profile of each kind. A
-`user-import` may instead contain only the Mac profile, using the
-[unscreened import rule](08-ml-architecture.md#810-one-training-derived-ios-model).
-It cannot substitute a different primary's screen/fallback.
+`user-import` may instead contain only one profile
+([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model) rule 5).
 
 **Tuple hash and lineage.** A profile's `tuple_sha256` hashes the
 [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785) canonical JSON array of that
@@ -244,7 +248,7 @@ Provenance must not reference this hash recursively. `derived_from` equals the
 Mac tuple hash, including any adapter, not only base weights. Signed primary
 metadata suffices to validate lineage on iOS.
 
-**Replay.** Persist the highest sequence per signer/audience/filter; reject
+**Replay.** Persist the highest sequence per signer/audience/stream; reject
 network replay and same-sequence equivocation. Explicit rollback may select a
 retained trusted older release but never lowers that high-water mark.
 
@@ -257,28 +261,25 @@ without uploading user data.
 
 MODEL-06 covers this section.
 
-## 32.5 Core ML preparation and recoverable activation
+## 32.5 Preparation and recoverable activation
 
 **[design choice]** The containing app is the sole installer/writer. The extension
-has no training credentials and never downloads or compiles models.
+has no training credentials and never downloads or prepares models.
 
 1. Stage verified source files in an immutable version directory in App Group
    `Library/Application Support/Models/{release_digest}/`. Materialize only the
    current platform's blobs; iOS verifies signed primary provenance without
-   downloading Mac weights. A `paired` release requires the primary and matching
-   encoder on Mac; a primary-only `user-import` is explicitly unscreened.
-2. Use asynchronous `MLModel.compileModel(at:)` on verified Core ML source,
-   not the deprecated synchronous overload. Move its temporary output to the
-   final version directory before async `MLModel.load(contentsOf:configuration:)`
-   and self-test. Use the allowed compute
-   configuration and synthetic finite-output/input-contract fixtures, with disk
-   and memory admission checks. Failed compilation/loading does not activate.
-   CI's ahead-of-time compilation is validation, not a portable downloaded binary.
+   downloading Mac weights.
+2. Prepare without compiling: GGUF weights are mapped as they are. Load the
+   tuple once through `BasalRuntime` off the main thread, run the option-code
+   check and synthetic finite-readout fixtures, then check that the longest
+   prompt of the saved filters fits the profile's context (DEC-02), with disk
+   and memory admission checks. A failed load or check does not activate.
 3. Keep selected/previous releases outside purgeable Caches. Exclude reproducible
-   downloads/compiled output from backup; disclose this and retain a verified
-   source/re-download path for OS/runtime re-preparation. Do not exclude the only
-   copy of a personal source without a recoverable user export. Apple may purge
-   specialization caches; an OS/runtime change requires revalidation, not blind reuse.
+   downloads from backup; disclose this and retain a verified source/re-download
+   path for OS/runtime re-preparation. Do not exclude the only copy of a personal
+   source without a recoverable user export. An OS or runtime change requires
+   revalidation through the preparation stamp, not blind reuse.
 4. For an explicit user activation, coordinate app/extension access with the same
    cross-process transaction store. A durable SQLite transaction checks expected
    generation and commits `active_release`, `previous_release`, new generation

@@ -15,13 +15,13 @@ section owns which feature is responsible for what. Repository layout, the
 
 | Functionality | Release | Responsibility and state authority | Private adapters and UI |
 |---|---|---|---|
-| `content-filtering` | R1 extraction/site controls; R2 inference/presentation | Extraction identity, inference requests, pure presentation policy, ephemeral bounded classification cache, per-page generations and site activation per page | Site plugins, one per website ([section 6](06-plugin-architecture.md)), Safari message adapters, dim/reveal UI, inference runtime port |
+| `content-filtering` | R1 extraction/site controls; R2 inference/presentation | Extraction identity, inference requests built from the active filters, the filter gate rule (`FilterGate.covers`) and pure presentation policy, ephemeral bounded probability cache, per-page generations and site activation per page | Site plugins, one per website ([section 6](06-plugin-architecture.md)), Safari message adapters, dim/reveal UI with the covering filter's name, the `InferencePort` it defines and composition fills from `model-management` |
 | `feedback-collection` | R1 | Bounded captures, mark/undo causal events, transactional local capture/outbox, [retention policy and expiry](09-data-architecture.md#retention-policy) | Minus/undo and retention UI, process-safe App Group persistence, capture validation |
 | `consent` | R1 | The mandatory agreement: document set with versions and SHA-256 digests, the device-local consent record, and the pure `AgreementState` (`missing`, `current` or `outdated`) that the app, the extension and `filter-settings` read; withdrawal ([section 31.5](31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)) | Agreement screen, document reader, App Group persistence of the record (never synced, so each device accepts for itself) |
-| `filter-settings` | R1 activation/site controls; R2 reveal policy | Enable/reveal rules, filtering on/off, per-site on/off and site status ([section 6](06-plugin-architecture.md#choosing-sites)), and immutable revision transitions | Settings UI in the app, site switches in the extension popup, preference persistence port |
-| `model-management` | R2 | Artifact validation, selected starting model, staged activation and device-local rollback generation; the containing app compiles the model into the App Group once, the extension only loads it ([section 30](30-inference-placement.md)) | Model selector, archive reader, compiler/specializer, runtime loader, artifact source |
+| `filter-settings` | R1 activation/site controls; R2 reveal policy and user filters | Enable/reveal rules, filtering on/off, per-site on/off and site status ([section 6](06-plugin-architecture.md#choosing-sites)), the user's filters (`FilterDefinition`, order, active flags, the starter library and added suggestions; [ADR-0033](adr/0033-user-filters-with-gates.md)) and immutable revision transitions | Settings UI and the filter editor with "Try it" in the app, which uses a `FilterPreviewPort` that composition supplies from `content-filtering`; site switches in the extension popup; preference persistence port |
+| `model-management` | R2 | Artifact validation, the register of basal bases, selected starting model, staged activation and device-local rollback generation, and `BasalRuntime`: the format-2 rules as pure Domain functions (rendering, neutralization, language, calibration, answers); the containing app prepares the model in the App Group once, the extension only loads it ([section 30](30-inference-placement.md)) | Model selector, archive reader, preparation and self-check, the llama.cpp adapter of `BasalRuntime` that provides `InferencePort` and `FilterPreviewPort`, the macOS host command for DEC-01, artifact source |
 | `device-sync` | R3 | Account-partitioned synchronization, cloud receipts, export snapshots and consent-bound delivery | CloudKit, file/HTTPS sink, sync/export UI, credential access |
-| `local-training` | R3, including project stock bake/derivation | Deduplication, clustering, cluster naming with the local naming LLM, training of the Mac model only, derivation of the iOS model ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model)), reuse of model-management device checks and release packaging | Local CLI, basal runtime, naming LLM runtime, Core ML conversion, file ingest and artifact production |
+| `local-training` | R3; the vocabulary trim of the R2 default before R2 | Deduplication, clustering, matching clusters to the user's filters and suggestions by basal decisions, training of the Mac model only with `basal-finetune` and `basal-calibrate`, derivation of the iOS model by vocabulary trim or distillation ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model)), reuse of model-management device checks and release packaging | Local CLI, the basal engine pinned by tag, GGUF trim and export, file ingest and artifact production |
 
 The authority column identifies the single owner of each persistent entity or
 runtime state machine. It does not permit mutable domain objects. State is data;
@@ -30,7 +30,11 @@ persists them and executes declared effects. The app and extension must coordina
 one transactional store, not keep unsynchronized mutable singleton copies.
 
 Genuinely reusable mechanisms such as bounded decoding, content digests and wire
-protocol primitives may live in `shared/<module>`. Each needs an explicit owner,
+protocol primitives may live in `shared/<module>`. The model runtime is not one
+of them: `shared/*` may be imported by any `Domain`, so effectful code such as
+llama.cpp stays in `model-management`'s adapters and reaches other features only
+through ports that composition fills
+([section 30.2](30-inference-placement.md#302-shared-design)). Each needs an explicit owner,
 consumer list and permitted dependency edges. A file is not shared merely because
 an agent wants to place feature logic outside its root.
 

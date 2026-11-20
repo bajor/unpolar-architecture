@@ -32,7 +32,7 @@ modules:
     kind: feature
     languages: [swift]
     depends_on: [shared-contracts]
-    requirements: [REQ-MODEL-CHOICE, REQ-MODEL-ATOMIC, REQ-LOCAL-INFERENCE, REQ-ONE-TRAINING, REQ-COMMERCIAL-USE, REQ-USER-MODELS, REQ-FREE, REQ-REQUEST-BUDGET, REQ-ENCRYPTED-TRANSIT]
+    requirements: [REQ-MODEL-CHOICE, REQ-MODEL-ATOMIC, REQ-LOCAL-INFERENCE, REQ-ONE-TRAINING, REQ-COMMERCIAL-USE, REQ-USER-MODELS, REQ-FREE, REQ-BASAL-MODELS, REQ-RUNTIME-PROMPTS, REQ-ENCRYPTED-TRANSIT]
     release: R2
     device_perf: true
   - id: consent
@@ -48,7 +48,7 @@ modules:
     kind: feature
     languages: [swift, typescript]
     depends_on: [shared-contracts, consent]
-    requirements: [REQ-AGENCY, REQ-SENSITIVE-BY-DEFAULT, REQ-SITE-CHOICE]
+    requirements: [REQ-AGENCY, REQ-SENSITIVE-BY-DEFAULT, REQ-SITE-CHOICE, REQ-USER-FILTERS]
     release: R1
     device_perf: false
   - id: content-filtering
@@ -56,7 +56,7 @@ modules:
     kind: feature
     languages: [swift, typescript]
     depends_on: [shared-contracts, model-management, filter-settings]
-    requirements: [REQ-REVEAL-PRECEDENCE, REQ-LOCAL-INFERENCE, REQ-EFFICIENCY, REQ-SITE-CHOICE, REQ-REQUEST-BUDGET]
+    requirements: [REQ-REVEAL-PRECEDENCE, REQ-LOCAL-INFERENCE, REQ-EFFICIENCY, REQ-SITE-CHOICE, REQ-RUNTIME-PROMPTS, REQ-USER-FILTERS]
     release: R1
     device_perf: true
     sites:
@@ -91,7 +91,7 @@ modules:
     kind: feature
     languages: [python]
     depends_on: [shared-contracts, model-management]
-    requirements: [REQ-PERSONAL-OPTIN, REQ-SYSTEM-LABELING, REQ-FREE, REQ-USER-MODELS, REQ-ONE-TRAINING, REQ-COMMERCIAL-USE, REQ-PII-REDACTION, REQ-PREMIUM-SAME-TOOLS, REQ-REQUEST-BUDGET]
+    requirements: [REQ-PERSONAL-OPTIN, REQ-SYSTEM-LABELING, REQ-FREE, REQ-USER-MODELS, REQ-ONE-TRAINING, REQ-COMMERCIAL-USE, REQ-PII-REDACTION, REQ-PREMIUM-SAME-TOOLS, REQ-BASAL-MODELS]
     release: R3
     device_perf: false
   - id: platform-apple

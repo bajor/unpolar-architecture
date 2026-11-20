@@ -1,6 +1,6 @@
 ---
 type: Research
-status: Evaluation for the owner's request of 2026-11-20; not yet applied
+status: Applied to sections 2, 8, 29 and 30 on 2026-11-20
 ---
 # Research: the basal engine and basal models on iPhone, iPad and Mac (2026-11-20)
 
@@ -42,9 +42,12 @@ answers that hide an item, and a threshold)?
    A filter hides an item when the probability of its hiding answers is above
    its threshold.
 
-This record is evidence only. The architecture views still describe the
-baked classifier of [ADR-0031](../adr/0031-baked-classifier-no-prompt.md)
-until a decision applies it.
+Applied in [section 2](../02-product-business-architecture.md),
+[section 8](../08-ml-architecture.md),
+[section 29](../29-device-performance.md) and
+[section 30](../30-inference-placement.md); decisions in
+[ADR-0032](../adr/0032-basal-runtime-prompts.md) and
+[ADR-0033](../adr/0033-user-filters-with-gates.md).
 
 Tags: **[verified]** read at the pinned source below, **[measured]** from
 [M-2026-11-11](../measurements/2026-11-11-extension-model-load/index.md),
@@ -173,7 +176,7 @@ platforms. It is verified against the basal engine, not trusted:
   (TOK-01);
 - a macOS host command exposes the Swift runtime as `/v1/systemone` on
   `127.0.0.1`, and the unmodified `basal-selfcheck` runs the shipped pico
-  reference against it with its default gate (a new conformance gate).
+  reference against it with its default gate (DEC-01).
 
 ## 4. Can only basal models run on the devices?
 
@@ -260,10 +263,10 @@ encoder trim **[assumption]**:
 - compute buffer at `n_ubatch` 128: 128 × 40,000 × 4 = 20.5 MB plus about
   2.9 MB (2.76 MiB) for everything else, 23.4 MB **[computed]**;
 - footprint after load, two sequences (3.0 MB idle handler, 25.2 MB KV at
-  `n_ctx` 2,048, 2 × 20.2 MB recurrent state, 0.2 MB output, 23.4 MB
-  compute): 92.2 MB plus the tokenizer and llama.cpp state, which are
+  `n_ctx` 2,048, 2 × 20.2 MB recurrent state, 0.3 MB output, 23.4 MB
+  compute): 92.3 MB plus the tokenizer and llama.cpp state, which are
   unmeasured **[computed; assumption]**. Under the 130 MB cap if those stay
-  below 37.8 MB.
+  below 37.7 MB.
 
 **D. Distilled student [design choice].** Initialize from pico by removing
 layers (keeping the 3:1 ratio of linear-attention to attention layers) and,
@@ -373,7 +376,7 @@ question stays in the prompt, so the adapter improves the answers to the
 user's questions without removing the ability to ask new ones. A LoRA on
 the decoder's linear layers does not touch the embedding rows, so the same
 adapter applies to `pico-t` on iPhone and iPad **[assumption: to be shown by
-the conformance gate on the adapter]**.
+DEC-01 on the adapter]**.
 
 **Cluster naming.** The old pipeline had `basal-omni-1.1-max` write a name
 for each cluster. basal models are not text generators (section 2), so a
@@ -393,8 +396,8 @@ abstract]**) by another `choice` question. No generative model is used.
 | Categories the user names (2 to 10 in the app) | `choice` | Sum of P over the categories the user marks as hiding |
 | A scale of levels | `score` | Sum of P over the levels at or above the level the user chooses |
 
-A filter's gate fires when its hiding probability is above its threshold;
-an item is covered when any active filter's gate fires. The probabilities
+A filter gate fires when its hiding probability is above its threshold;
+an item is covered when the filter gate of any active filter fires. The probabilities
 are cached, not the decision, so a changed threshold applies at once without
 inference. `multi`, `act` and `tool` are not used: `multi` is one `noul`
 prompt per label, which the user gets by writing separate filters.
@@ -418,16 +421,16 @@ prompt per label, which the user gets by writing separate filters.
 
 ## 9. Open measurements
 
-To be recorded as a measurement spike in
-[section 30](../30-inference-placement.md) when this is applied: `pico-t`
-footprint and latency on the three floor devices, state reuse on pico (5.3),
-Metal on the Mac, the maximum number of active filters, and the conformance
-gate against the pico reference.
+Recorded as the decision-runtime spike in
+[section 30.10](../30-inference-placement.md#3010-the-decision-runtime-spike):
+`pico-t` footprint and latency on the three floor devices, state reuse on
+pico (5.3), Metal on the Mac, the maximum number of active filters, and
+DEC-01 against the pico reference.
 
 ## 10. Status
 
-Evaluation complete; not applied. Applying it supersedes
-[ADR-0031](../adr/0031-baked-classifier-no-prompt.md) and amends
+Applied on 2026-11-20 in ADR-0032 and ADR-0033, which supersede
+[ADR-0031](../adr/0031-baked-classifier-no-prompt.md) and amend
 [ADR-0022](../adr/0022-inference-placement.md),
 [ADR-0025](../adr/0025-one-training-derived-ios-model.md) and
 [ADR-0029](../adr/0029-llm-named-clusters-no-evaluation.md).

@@ -8,7 +8,9 @@ superseded_by: "0031"
 **Superseded on 2026-11-14 by
 [ADR-0031](0031-baked-classifier-no-prompt.md):** the rubric and questions
 are baked into the model, so a request has no prompt. The budget stays, now as
-a request budget. The text below is kept as the rejected approach.
+a request budget. The text below is kept as the rejected approach. ADR-0031 was itself superseded on 2026-11-20 by
+[ADR-0032](0032-basal-runtime-prompts.md): questions are asked at run time
+and the request budget is removed.
 
 ## Context
 
@@ -31,7 +33,7 @@ for the post, differ from every other model's.
 - Each Mac model release carries a prompt budget: post token limit, prompt
   overhead, request token limit, parallel sequences and measured pass latency.
   It is part of the model tuple hash and activates and rolls back with the
-  model (REQ-REQUEST-BUDGET, [section 30.10](../30-inference-placement.md#3010-request-budget-post-limit-request-size-and-parallelism)).
+  model (the request-budget requirement, removed on 2026-11-20, [section 30.10](../30-inference-placement.md)).
 - The item text is cut to its first tokens. Training, derivation scoring,
   inference and benchmarks use the same cut, so a model trains on the shape it
   runs on.
@@ -42,7 +44,7 @@ for the post, differ from every other model's.
   A list too long for the profile keeps its largest clusters, and the release
   record lists the rest **[design choice]**.
 - No budget number is set before a measurement spike
-  ([section 30.10.5](../30-inference-placement.md#30105-the-spike-measure-first-then-set-numbers)).
+  ([section 30.10.5](../30-inference-placement.md)).
   Until then values are null and release builds fail.
 - Capture and extraction read at most a byte cap of each item, which also
   stores less of the user's text **[design choice]**.
@@ -68,6 +70,6 @@ measurement.
 
 ## Verification
 
-Specification: [section 30.10](../30-inference-placement.md#3010-request-budget-post-limit-request-size-and-parallelism).
+Specification: [section 30.10](../30-inference-placement.md).
 Gates PROMPT-01 to PROMPT-03 in [section 20](../20-enforcement.md); PERF-01
 and MODEL-03 extended there.

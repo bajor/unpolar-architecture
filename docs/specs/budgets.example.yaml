@@ -1,5 +1,5 @@
 schema: 1
-status: caps_from_M-2026-11-11_collection_budgets_due_R1_inference_budgets_due_R2
+status: caps_from_M-2026-11-11_and_ADR-0032_collection_budgets_due_R1_inference_budgets_due_R2
 measurement: docs/measurements/2026-11-11-extension-model-load/index.md
 devices:
   floor-iphone:
@@ -40,73 +40,87 @@ native_batch:
   max_items: 8
   max_bytes: null
 caps:
-  ios-encoder:
+  ios-decision:
     limit_bytes_measured: 188743680
     peak_handler_footprint_mb: 130
-    model_artifact_mb: 32
-    artifact_cap_scope: all_shapes_and_functions
+    model_artifact_mb: 600
+    artifact_cap_basis: design choice 2026-11-20, holds pico-t at Q8_0 for 40,000 kept tokens; lowered by the spike if a student is chosen
   macos-decision:
     limit_bytes_reported: 1048576000
     limit_enforced: unknown
     peak_handler_footprint_mb: 730
     model_artifact_mb: 900
 envelope:
-  ios-encoder:
-    runtime: coreml
-    compute_units_allowed: [cpuOnly, cpuAndNeuralEngine]
-    compute_units_forbidden: [cpuAndGPU, all]
-    compute_unit_default: cpuOnly
-    neural_engine_enabled: false
-    sequence_tokens: [128]
-    batch_sizes: [1, 8]
-    weights: mapped_compiled_mlmodelc
+  ios-decision:
+    runtime: llama.cpp
+    runtime_version: b12110
+    backend: cpu
+    metal: forbidden
+    use_mmap: true
+    use_mlock: false
+    weight_repacking: false
+    kv_unified: true
+    sequences_per_decode: 1
+    n_seq_max: 2
+    n_ctx: {value: null, cites: null}
+    n_ubatch: {value: null, cites: null}
+    n_threads: {value: null, cites: null}
+    contract: basal-format-2
+    option_orders: from_calibration_file
   macos-decision:
     runtime: llama.cpp
     runtime_version: b12110
     backend: cpu
+    metal: not_measured
     use_mmap: true
     use_mlock: false
     weight_repacking: false
-    kv_unified_when_sequences_gt_1: true
+    kv_unified: true
+    sequences_per_decode: 1
+    n_seq_max: 2
     n_ctx: 2048
     n_batch: 512
     n_ubatch: 512
     n_threads: 4
-    n_seq_max: [1, 8]
-    pooling: last
-    readout: native_category_head
-    prompt: none
-    screen: ios-encoder-cpuOnly
+    contract: basal-format-2
+    option_orders: from_calibration_file
 capture_profile:
   version: 1
   tokenizer_sha256: null
   storage_token_limit: {value: null, cites: null}
   item_text_byte_cap: {value: null, cites: null}
-request_budget:
-  definition: docs/30-inference-placement.md#3010-request-budget-post-limit-request-size-and-parallelism
+decision_runtime:
+  definition: docs/30-inference-placement.md#305-filters-at-inference
+  spike: docs/30-inference-placement.md#3010-the-decision-runtime-spike
   spike_status: not_run
-  max_post_tokens: {value: null, cites: null}
-  min_post_tokens: {value: null, cites: null}
-  allowed_parallel_sequences: {value: [1, 8], cites: docs/measurements/2026-11-11-extension-model-load/index.md}
-  pass_latency_p95_max_ms: {value: null, cites: null}
-  screen_pass_share_max: {value: null, cites: null}
-fixed_rules:
-  definition: docs/30-inference-placement.md#30102-the-budget-record
-  non_post_share_max_exclusive: 0.5
-  source: user requirement 2026-11-14
+  max_active_filters: {value: null, cites: null, design_target: 10}
+  item_latency_p95_max_ms: {value: null, cites: null}
+  state_reuse: {value: null, cites: null, candidates: [sequence_copy, saved_sequence_state, none]}
+  ios_model: {value: null, cites: null, candidates: [pico-t, distilled_student]}
+filter_limits:
+  definition: docs/07-module-catalog-contracts.md#common-contract-vocabulary
+  source: design choice 2026-11-20 (ADR-0033)
+  question_chars_max: 300
+  answers_min: 2
+  answers_max: 10
+  answer_chars_max: 60
+  threshold_default: 0.8
+  threshold_min: 0.05
+  threshold_max: 0.95
+  threshold_step: 0.05
 budgets:
   floor-iphone:
-    batch8_latency_p95_ms:
+    item_latency_p95_ms:
       max: null
       max_regression_pct: null
-      measured_reference_ms: 24.2
+      filters: max_active_filters
     model_load_ms:
       max: null
       max_regression_pct: null
     extension_peak_memory_mb:
       max: 130
       max_regression_pct: null
-      measured_reference_mb: 11.7
+      measured_reference_mb: null
     handler_cold_loads_per_minute:
       max: null
       max_regression_pct: null

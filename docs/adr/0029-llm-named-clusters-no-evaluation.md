@@ -5,6 +5,15 @@ supersedes: "0018"
 ---
 # ADR-0029: Categories from LLM-named clusters; no model evaluation
 
+**Changed on 2026-11-20 by [ADR-0033](0033-user-filters-with-gates.md):**
+users write filters (a question, the answers that hide an item and a
+threshold), so "nobody writes criteria or sets thresholds", the six stock
+categories and the yes-above-one-half rule below are replaced. Clusters are
+matched to the user's filters or offered as suggested filters by basal
+decisions instead of being named by an LLM, and a personal adapter refits
+its calibration ([ADR-0032](0032-basal-runtime-prompts.md)). No quality
+evaluation, no model comparison and no annotation of collected rows stand.
+
 ## Context
 
 Section 8 required an independent benchmark steward, three annotators per

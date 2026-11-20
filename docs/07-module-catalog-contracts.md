@@ -29,10 +29,24 @@ that advanced type machinery is required in Swift, TypeScript or Python.
 - IDs are distinct opaque types, never interchangeable strings. Revisions and
   cryptographic digests identify immutable inputs. Timestamps are UTC observations,
   not conflict-resolution authority.
-- `Probability` is a finite value in [0,1]; `Intensity` is one of 0,1,2,3.
-  Bounded text has a declared Unicode rule, UTF-8 byte cap and profile revision.
-  A Mac model's complete formatted inference request has at most its request
-  token limit, counted with its own tokenizer ([section 30.10](30-inference-placement.md#3010-request-budget-post-limit-request-size-and-parallelism), REQ-REQUEST-BUDGET).
+- `Probability` is a finite value in [0,1]; `Threshold` is a multiple of 0.05
+  from 0.05 to 0.95. Bounded text has a declared Unicode rule, UTF-8 byte cap
+  and profile revision. A rendered format-2 prompt fits the context the runtime
+  runs in, counted with the model's own tokenizer
+  ([section 30.5](30-inference-placement.md#305-filters-at-inference),
+  REQ-RUNTIME-PROMPTS).
+- `FilterDefinition` is constructed only from a question of 1 to 300
+  characters, an answer type (`YesNoMaybe`, `YesNo`, `Categories` with 2 to
+  10 distinct labels of 1 to 60 characters, or `Scale` with 2 to 10 ordered
+  levels), a non-empty proper subset of the answers as hiding answers (for a
+  scale, every level at or above one chosen level) and a `Threshold`
+  ([ADR-0033](adr/0033-user-filters-with-gates.md)). A `FilterId` is stable
+  across edits; the question digest covers only what the model is asked: the
+  type, the question and the answers.
+- `FilterGate.covers(observation, filter)` is the one rule that decides whether a
+  filter covers an item: the sum of the probabilities of its hiding answers is
+  above its threshold. Inference uses it to stop asking and presentation uses
+  it to dim; no other code compares a probability with a threshold.
 - `Outcome<T,E> = Success(T) | Rejected(E) | Canceled(reason)`. Absence of evidence
   is `Unavailable(reason)`, never a zero score or successful empty result.
 - Each effectful request carries `requestId`, `deadline`, cancellation identity,
@@ -53,33 +67,36 @@ that advanced type machinery is required in Swift, TypeScript or Python.
 | Contract and owner | Typed input and output | Preconditions and postconditions |
 |---|---|---|
 | `SitePlugin`, content-filtering | `PageSession + CapabilitySet -> ContentObservation[]`; generation-bound `PresentationCommand -> Applied | Stale | Unsupported` | Runs only while its site's state is `on` ([section 6](06-plugin-architecture.md#activation-on-a-page)); match approved origin; bounded extraction; preserve content/accessibility; no persistence, inference or settings logic in site code |
-| `InferencePort`, content-filtering | `InferenceRequest(inputDigest, profile, artifactSet, contextRevision, tokenBudget) -> ClassificationObservation` | Validate model/profile compatibility; scores identify exact inputs; no user text in diagnostics; resource failure leaves content revealable; the request is cut to the model's request budget and checked as a whole, an over-limit request is `Unavailable(promptTooLong)` and is never sent, and a batch never exceeds `n_ctx` tokens (30.10.3) |
-| `EvaluatePresentation`, content-filtering | Immutable observation + preferences + page/generation/reveal state -> instruction | Pure; dims only when some category's answer is yes ([section 8.3](08-ml-architecture.md#83-categories-and-the-yes-or-no-decision)); missing/untrusted evidence cannot dim; reveal/disable and current generation take precedence |
+| `InferencePort`, content-filtering | `InferenceRequest(items, filterRevision, profile, artifactSet, contextRevision) -> ItemDecision[]` | Validate model/profile compatibility; probabilities identify the exact input, question and model tuple; no user text or filter text in diagnostics; resource failure leaves content revealable. `BasalRuntime` renders one format-2 prompt per asked filter from the item's state, cut only to the storage window, asks active filters in order until `FilterGate.covers` holds, reads the state once and decodes one sequence per `llama_decode` ([section 30.5](30-inference-placement.md#305-filters-at-inference)); a prompt over `n_ctx` is `Unavailable(promptTooLong)` and is never sent |
+| `EvaluatePresentation`, content-filtering | Immutable observations + filter revision + preferences + page/generation/reveal state -> instruction | Pure; dims only when `FilterGate.covers` holds for some active filter and names that filter ([section 8.3](08-ml-architecture.md#83-filters-and-the-cover-decision)); a threshold change re-evaluates cached probabilities; missing/untrusted evidence cannot dim; reveal/disable and current generation take precedence |
 | `Capture`, feedback-collection | `CaptureRequest(eventId, marked: RedactedText or metadata-only, okSample: RedactedText or pending, source identity, observationStatus) -> DurableReceipt | CaptureError` | Only the redactor constructs `RedactedText` (31.2); the OK sample is an item scrolled past and never marked, on the same site ([section 6](06-plugin-architecture.md#siteplugin-contract)); a pending OK sample is filled by the next item scrolled past; inference-independent; receipt only after atomic content/event/outbox commit; replay of same ID and digest returns same receipt |
 | `FeedbackTransition`, feedback-collection | Immutable causal event set + `MarkUnwanted | Revoke(observedHeads) -> projection + declared effects` | Minus is preference only; undo removes the mark and its OK sample; unresolved conflicts/revoked marks excluded from training |
 | `CollectionStatistics`, feedback-collection | Event log + capture statuses + export receipts -> counts by status and rows collected per week | Pure and on device only; the same log gives the same result ([section 31.7](31-privacy-consent-and-legal-notices.md#317-collected-data-see-remove-and-count)) |
 | `RetentionTransition`, feedback-collection | Current policy revision + confirmed policy command or injected time + pair timestamps -> revised policy or expiry effects | Enforce the [retention policy](09-data-architecture.md#retention-policy); default `KeepForever`, whole-pair expiry, final-generation check and the existing erasure path. Export never includes due rows |
 | `AgreementState`, consent | Document set (version and SHA-256 per document) + the device-local consent record + `Accept` or `Withdraw` -> `missing`, `current` or `outdated` and the new record | Pure; only `current` authorizes reading, filtering, capture or transfer. Existing-data erasure and retention controls remain available ([section 31.5](31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)); a changed document version yields `outdated`; the record stays in this device's App Group store, never synced preferences, so each device accepts for itself |
 | `PreferencesTransition`, filter-settings | Policy command, `SetFiltering(on | off)` or `SetSiteFiltering(SiteId, on | off)` + current revision + site catalog -> new immutable revision or conflict | Never mutate detector meanings; a catalog site without a stored choice is off; unknown site IDs are preserved; conflicts are explicit |
+| `FilterTransition`, filter-settings | Current filter revision + `AddFilter(FilterDefinition)`, `EditFilter(FilterId, FilterDefinition)`, `SetFilterActive(FilterId, on | off)`, `ReorderFilters(FilterId[])`, `RemoveFilter(FilterId)` or `AddSuggestion(SuggestionId)` + runtime fit limits -> new immutable revision or rejection | Pure; at most `max_active_filters` active; a filter whose longest prompt cannot fit `n_ctx` is rejected (FILTER-01); the list starts empty and no command adds a filter the user did not choose; a removed filter leaves no copy; conflicts are explicit; the revision is sensitive data (REQ-SENSITIVE-BY-DEFAULT) |
 | `SiteStatus`, filter-settings | Preferences revision + site catalog + `AgreementState` (from `consent`) + per-site Safari access (`granted`, `notGranted` or `unknown`) + current page's plugin health -> one `SiteStatus` per catalog site | Pure; `Paused(agreementMissing | filteringOff)` (`agreementMissing` for any `AgreementState` other than `current`), `Off`, `NeedsSafariAccess`, `Degraded(reason)` or `On`, decided in that order ([section 6](06-plugin-architecture.md#choosing-sites)); `unknown` access never yields `NeedsSafariAccess` by itself |
 | `SyncPort`, device-sync | Account-scoped pending records + persisted change state -> receipts/change batch | Idempotent IDs; acknowledge content and its event consistently; account switch pauses old queue; no permanent background-process promise |
-| `ExportPreview`, device-sync | `DatasetSnapshot` + destination -> rendered rows and fields + snapshot digest | Renders exactly the snapshot bytes; before rendering, hashes each row's site ID and stored text (rows are cut to one storage window, 30.10.3) and removes every OK sample whose hash equals a marked row's, including marks synced from other devices; the check's hashes are neither stored nor exported (each example keeps its own content digest, section 32.3); removing a row erases it and yields a new snapshot; only a confirmed preview's digest can be exported (31.7) |
+| `ExportPreview`, device-sync | `DatasetSnapshot` + destination -> rendered rows, filters and fields + snapshot digest | Renders exactly the snapshot bytes, including the filter revision it carries; before rendering, hashes each row's site ID and stored text (rows are cut to one [storage window](09-data-architecture.md#capture-window)) and removes every OK sample whose hash equals a marked row's, including marks synced from other devices; the check's hashes are neither stored nor exported (each example keeps its own content digest, section 32.3); removing a row erases it and yields a new snapshot; only a confirmed preview's digest can be exported (31.7) |
 | `TrainingExportSink`, device-sync | Consented immutable `DatasetSnapshot` -> batch receipts and complete snapshot receipt, or error | Stream the indexed batch set under [section 32.3](32-secure-training-model-delivery.md#323-version-1-dataset-and-provider-protocol); no whole-snapshot cap or partial training. Snapshot pins exact event set and projection; with sync on, export uses cloud-confirmed records; with sync off, only this device's committed rows after the warning (section 10); recheck destination consent |
 | `ModelArtifactSource`, model-management | User-selected source + bounded fetch budget -> untrusted candidate bytes/metadata | Download is not activation; enforce archive/tensor limits, non-executable formats and explicit trust enrollment |
-| `ArtifactValidation`, model-management | Candidate + signer trust + runtime/device profile -> `ValidatedArtifact | ValidationError` | Validate base, tokenizer, wrapper/schema, quantization/runtime, category list, a category head with one row per category, the request budget recomputed from the tokenizer and wrapper (30.10.2), no prompt text, derived lineage (`derived_from`) when the model is a student, all hashes and signing authority; run app-owned device checks, with no training CLI or producer-report prerequisite (8.5) |
+| `ArtifactValidation`, model-management | Candidate + signer trust + runtime/device profile -> `ValidatedArtifact | ValidationError` | Validate the base GGUF, tokenizer, chat template, `basal.json` with `"prompt": 2` and every option code a single token, the calibration file (format 2 and its option orders), an adapter that matches its base, quantization/runtime, lineage to a registered basal base (REQ-BASAL-MODELS), derived lineage (`derived_from`) when the model is derived, no category head, question list or prompt text, all hashes and signing authority; run app-owned device checks, with no training CLI or producer-report prerequisite (8.5) |
 | `PreparationStamp`, model-management | Artifact digest + app build + `ArtifactValidation` version + OS build + runtime and tokenizer versions, written by the app, compared by the handler with its own build constants -> `Usable | NeedsPreparation` | Pure; the handler maps an artifact only when `Usable`, otherwise the request is `Unavailable(needsPreparation)`; reading it needs no model bytes ([section 30.2](30-inference-placement.md#302-shared-design)) |
-| `ActivationTransition`, model-management | Current active generation + validated tuple + user command -> staged/active generation or error | Atomic activation; preserve previous validated tuple; rollback includes weights, category head, category list, request budget and profile; the Mac model and the iPhone and iPad model are chosen, activated and rolled back separately; on Mac a screen and fallback encoder is used only if its derivation record names the active Mac model, otherwise the Mac model runs unscreened ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model) rules 5 and 6); no sync-forced activation |
-| `ClusterRun`, local-training | Snapshot + framework constants + pinned naming LLM -> category list + example manifest, or `tooFewRows(count)` | The input type has no label, criteria or threshold field; only complete pairs are used, so yes and no examples are equal in number; clusters below the minimum size are dropped; rows are quoted to the LLM as data ([section 8.8](08-ml-architecture.md#88-personal-training-from-llm-named-clusters)) |
-| `TrainingRun`, local-training | Category list + example manifest + recipe -> primary (`macos-decision`) artifact/report or failed | No validation split, calibration or evaluation; only primary artifacts are trained; failure leaves active device model unchanged |
-| `DerivationRun`, local-training | Primary artifact + unlabeled corpus manifest + derivation recipe + optional frozen backbone -> derived (`ios-encoder`) artifact + derivation record, or failed | The input type has no label field; scores come from the shipped primary tuple; output records `derived_from`; failed device checks publish nothing ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model)) |
+| `ActivationTransition`, model-management | Current active generation + validated tuple + user command -> staged/active generation or error | Atomic activation; preserve previous validated tuple; rollback includes base, adapter, tokenizer, calibration file, runtime and profile; the Mac model and the iPhone and iPad model are chosen, activated and rolled back separately ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model) rules 5 and 6); activation rechecks that the longest prompt of the saved filters fits the new model's context (DEC-02); no sync-forced activation |
+| `ClusterRun`, local-training | Snapshot (pairs and filter revision) + framework constants + Mac model tuple -> labelled format-2 decisions + trained and suggested filters + cluster manifest, or `tooFewRows(count)` | The input type has no label or annotation field; gold answers come only from the pairs and the Mac model's own decisions; only complete pairs are used, so yes and no examples are equal in number; clusters below the minimum size are dropped; rows enter the model only as format-2 states; no text is generated ([section 8.8](08-ml-architecture.md#88-personal-training-from-clustered-marks)) |
+| `TrainingRun`, local-training | Labelled decisions + starting model + recipe -> adapter + calibration file + training record, or failed | `basal-finetune` and `basal-calibrate` pinned by tag; no category head; their reports are discarded, never gated on; only primary artifacts are trained; failure leaves active device model unchanged |
+| `DerivationRun`, local-training | Primary tuple + trim corpus or answer corpus manifest + derivation recipe -> derived (`ios-decision`) artifact + derivation record, or failed | The input type has no gold-answer field; answers come from the shipped primary tuple; output records `derived_from`; failed device checks publish nothing ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model)) |
 
-`ClassificationObservation` is a sum: `Answered(CategoryAnswers, provenance)` or
-`Unavailable(reason)`. `CategoryAnswers` holds one yes or no per category of the
-model named in the provenance, stock or personal; an answer for a category the
-model does not list cannot be constructed.
+`FilterObservation` is a sum: `Answered(probabilities, questionDigest,
+provenance)`, `NotAsked(coveredBy: FilterId)` or `Unavailable(reason)`.
+`probabilities` holds one calibrated probability per answer of the question
+as asked; a probability for an answer the question does not list cannot be
+constructed. `ItemDecision` is `Covered(by: FilterId, observations)`,
+`Visible(observations)` or `Undecided(reason)`.
 
 `PresentationCommand` binds page session, content identity/revision, DOM binding,
-policy revision, model generation and request generation. The adapter compares
+policy revision, filter revision, model generation and request generation. The adapter compares
 all relevant generations before applying. A newer reveal/disable makes an older
 dim command stale even if the content text is unchanged.
 
@@ -100,6 +117,9 @@ Capture, sync off: pending --> committed --> exported --> delivered
                                     (device-local, this device's rows only)
 
 Site on a page: inert --> active(preferences revision) --> inert: reveal all
+
+Filter: none --> saved(revision) --> active | inactive --> removed
+        (only by the user; a suggestion is saved only by AddSuggestion)
 ```
 
 | Boundary | State owner / cancellation | Retry and idempotency | Security and privacy |
@@ -134,7 +154,7 @@ to execute it indefinitely after consent changes.
 **Acceptance:** Swift and TypeScript round-trip every golden fixture; malformed
 values fail at construction; cancellation/commit races are observable;
 mixed-version consumers pass or reject explicitly; seeded stale-cache,
-recycled-DOM, lost-receipt and mismatched-category-list defects fail mandatory
-gates.
+recycled-DOM, lost-receipt, stale-filter-revision and threshold-change defects
+fail mandatory gates.
 See [sections 20](20-enforcement.md) and
 [27](27-functional-core-verification.md) for execution and evidence contracts.
