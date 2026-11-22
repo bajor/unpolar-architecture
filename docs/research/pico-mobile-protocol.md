@@ -5,6 +5,15 @@ mobile default for R2. Collection in R1 runs independently. Test local stock
 Pico in a native Safari Web Extension handler on a physical iPhone and iPad.
 A launch in the containing app, a simulator or a Mac cannot establish a pass.
 
+**[design choice]** The experiment evaluates the proposed replacement for
+ADR-0031: questions arrive at runtime. All settings, fixture counts and pass
+criteria below are protocol choices. The 130 MB cap retains the existing
+70% mobile headroom rule; even a successful prefill above it fails.
+
+**[verified]** Use [basal at 6c1bba6](https://github.com/rkinas/basal/tree/6c1bba625bd7df46ef193cb779bc5ba959a8bb10),
+specifically basal/prompt.py, basal/readout.py and docs/format2_vectors.jsonl.
+The runtime and weight pins come from the [probe report](../measurements/2026-11-11-extension-model-load/REPORT.md).
+
 ## Inputs and preparation
 
 1. On the device-lab Mac locate the existing probe, tools, raw logs and
@@ -37,7 +46,7 @@ A launch in the containing app, a simulator or a Mac cannot establish a pass.
    The Mac reference validates numeric and serialization parity only.
 2. Start at n_ctx=256, n_batch=32, n_ubatch=8. Try contexts 256, 512 and
    1024 with microbatches 8, 16 and 32. Record requested and actual runtime
-   settings and every buffer size. Keep the logical batch at 32, submit long
+   settings and every buffer size. For coverage freeze at least one complete PL and EN fixture per type. Any failed attempt invalidates that configuration; never retry until it passes. Keep the logical batch at 32, submit long
    prompts in successive chunks on the same sequence, request logits at each
    required readout position and clear sequence state between independent
    prompts. Count usable text tokens after the full FORMAT2 overhead. Skip an
@@ -81,7 +90,7 @@ AGENTS.md, this protocol, the current inference decision and the linked prior
 measurement. Locate or reconstruct the probe outside the architecture repo.
 Run the protocol on the physical devices, retain every failure and report
 missing prerequisites without inferring results. Write the dated evidence
-record, update the architecture and machine-readable examples to match the
+record in a first reviewed change. In a second change update the architecture and machine-readable examples to match the
 observed envelope, validate links, requirement IDs and specs, then submit the
 verified changes in an Entire trail for review. Report the trail, evidence
 paths, device verdicts and remaining R2 gates.

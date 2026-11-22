@@ -10,6 +10,8 @@ are authoritative.
 code exists. After approval this content moves into the product monorepo
 `et/unpolar/unpolar` as `docs/architecture/` ([roadmap](docs/25-roadmap.md)).
 
+Proposed R2 experiment: [Pico with dynamic questions on physical iOS devices](docs/research/pico-mobile-protocol.md).
+
 ## Start here
 
 1. [Executive summary](docs/01-executive-summary.md): decisions, releases, top risks.
