@@ -62,14 +62,14 @@ prefix within both limits, identically for marks and OK samples on every device.
 The handler must qualify standalone capture tokenization within its ledger before
 R1; missing tokenization yields metadata-only capture, not deferred over-window text.
 Rows record the profile and tokenizer digest. Model choice never rewrites rows.
-**[user requirement, 2026-11-20]** R2 inference and R3 training use the stored
+**[user requirement, 2026-11-20]** R1 inference and R3 training use the stored
 window's text as the format-2 state, never more and never a shorter cut for
 speed (REQ-RUNTIME-PROMPTS, BUDGET-04); each model counts its own tokens only to
 check that a prompt fits its context
 ([section 30.5](30-inference-placement.md#305-filters-at-inference)).
 **[design choice, 2026-11-20; pending owner confirmation, section 18]** Because
 the stored window is the most of an item any model reads, R1 sets
-`storage_token_limit` from collection measurements, and from R2 every profile's
+`storage_token_limit` from collection measurements, and every profile's
 `n_ctx` must hold the template, a state at that limit, the longest allowed
 filter and the prefill (DEC-02). A model that cannot is not activated; the
 window is never shortened to fit a model.

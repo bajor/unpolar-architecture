@@ -211,8 +211,9 @@ explains that simulator GPU behavior differs from hardware.
 3. **Legal (LEGAL-01).** The archive holds the current legal documents, the
    generated Acknowledgements and the privacy manifests
    ([section 31.6](31-privacy-consent-and-legal-notices.md#316-documents-and-store-declarations)).
-4. **Release scope.** REL-01 proves R1 has no model assets/runtime; R2 onward
-   validates bundled models with MODEL-02 and the applicable model gates.
+4. **Release scope.** REL-01 proves R1 has no training, sync or export code;
+   R1 also validates its bundled models with MODEL-02 and the applicable model
+   gates ([ADR-0034](adr/0034-inference-ships-in-r1.md)).
 5. **One payload.** Device measurements, model checks and the upload all use
    one sealed release payload
    ([section 24.1](24-buildkite-automation.md#241-pipelines)), so the evidence

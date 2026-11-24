@@ -26,7 +26,7 @@ Legend: --> must merge before.
                                             [8/8 traceability + mutation]
                                                            |
                                                            v
-                                 R1 collection --> R2 inference --> R3 training
+                         R1 collection + inference --> R3 sync, export, training
 ```
 
 ## 25.2 PRs
@@ -55,8 +55,9 @@ performance rule is owned by [section 29.8.1](29-device-performance.md#2981-r1-p
 
 **[design choice]** R1 measures and verifies its collection path, storage window,
 redaction, lifecycle and store eligibility before collection ships, including the
-floor-iPad TestFlight install in section 29.5. The following inference work blocks
-R2, not R1. The inference questions are owned by
+floor-iPad TestFlight install in section 29.5. Since
+[ADR-0034](adr/0034-inference-ships-in-r1.md) the inference work below blocks
+R1 as well, because inference ships in it. The inference questions are owned by
 [section 30.9](30-inference-placement.md#309-measurements-and-decisions-still-needed).
 **Status 2026-11-11:** [M-2026-11-11](measurements/2026-11-11-extension-model-load/index.md)
 measured the real limit, mapped against copied weights, Core ML compute units
@@ -64,14 +65,20 @@ and pico in the handler on the three floor devices, and set the caps and the
 runtime envelope (sections 29.3 and 30.2). **Status 2026-11-20:** the owner
 chose basal models only, asked at run time
 ([ADR-0032](adr/0032-basal-runtime-prompts.md)); pico as published does not fit
-iOS, and its iOS model is not measured. Still open: iPhone and Mac follow-up
-runs, energy and real tokenized text. No quality evaluation is added. Before R2,
+iOS, and its iOS model is not measured. **Status 2026-11-24:** the feasibility
+tier of the spike ran on the floor Mac and the floor iPad
+([M-2026-11-24](measurements/2026-11-24-decision-runtime-spike/index.md)):
+`pico-t` exists and fits the iOS cap, and that answer is why inference moved
+into R1 (ADR-0034). Still open: the floor iPhone, the extension handler, the
+production runtime, energy and the qualifying tier. No quality evaluation is
+added. Before R1 ships inference,
 add the inference harness, model-artifact pipeline and its skills:
 
 1. Energy and thermal cost of a scroll session with the maximum filter set,
    A/B (section 29.7).
-2. The vocabulary trim that produces `pico-t`, the R2 iOS default (8.10), and
-   the app bundle size with it.
+2. The vocabulary trim that produces `pico-t`, the iOS default (8.10), and
+   the app bundle size with it. **[measured 2026-11-24]** The trim is done and
+   the artifact is 575,619,136 bytes; the bundle size with it is unmeasured.
 3. **The decision-runtime spike**
    ([section 30.10](30-inference-placement.md#3010-the-decision-runtime-spike)):
    conformance with the basal engine, `pico-t` memory and latency on the floor
@@ -91,8 +98,8 @@ V1 remains the complete free product across R1 to R3, not a synonym for R1.
 
 | Release | Scope | Requirement coverage added |
 |---|---|---|
-| R1 | Apple apps and Safari extension; `consent`, `filter-settings`, `content-filtering` for extraction and site controls (`x`, then `youtube`), `feedback-collection` for local minus/undo with paired OK samples, redaction, durable storage, viewing, removal and statistics | REQ-AGENCY and REQ-SITE-CHOICE (collection controls), REQ-MINUS-UNDO (capture), REQ-DATA-VISIBILITY (local), REQ-RUNTIME-PROMPTS (storage window), REQ-EFFICIENCY (collection), REQ-DEVICE-FLOOR, REQ-PII-REDACTION (capture), REQ-NO-COLLECTION, REQ-SENSITIVE-BY-DEFAULT, REQ-INFORMED-CONSENT, REQ-FREE and REQ-OPEN-SOURCE for shipped functionality |
-| R2 | `content-filtering` inference and dim/reveal; `filter-settings` user filters with the editor, "Try it" and the starter library; `model-management` with `BasalRuntime`, bundled prebuilt platform defaults (stock pico, `pico-t`), provenance, validated user imports, independent platform choice, atomic activation and rollback | REQ-LOCAL-INFERENCE, REQ-REVEAL-PRECEDENCE, REQ-USER-FILTERS, REQ-AGENCY (filters), REQ-MODEL-ATOMIC, REQ-USER-MODELS (import), REQ-MODEL-CHOICE (prebuilt defaults), REQ-BASAL-MODELS, REQ-RUNTIME-PROMPTS and REQ-EFFICIENCY (inference), REQ-SENSITIVE-BY-DEFAULT (filters), REQ-COMMERCIAL-USE (bundled assets), REQ-ENCRYPTED-TRANSIT (model delivery) |
+| R1 | **Collection:** Apple apps and Safari extension; `consent`, `filter-settings`, `content-filtering` for extraction and site controls (`x`, then `youtube`), `feedback-collection` for local minus/undo with paired OK samples, redaction, durable storage, viewing, removal and statistics. **Inference ([ADR-0034](adr/0034-inference-ships-in-r1.md)):** `content-filtering` inference and dim/reveal; `filter-settings` user filters with the editor, "Try it" and the starter library; `model-management` with `BasalRuntime`, bundled prebuilt platform defaults (stock pico, `pico-t`), provenance, validated user imports, independent platform choice, atomic activation and rollback | REQ-AGENCY and REQ-SITE-CHOICE (collection controls), REQ-MINUS-UNDO (capture), REQ-DATA-VISIBILITY (local), REQ-EFFICIENCY, REQ-DEVICE-FLOOR, REQ-PII-REDACTION (capture), REQ-NO-COLLECTION, REQ-SENSITIVE-BY-DEFAULT, REQ-INFORMED-CONSENT, REQ-FREE and REQ-OPEN-SOURCE for shipped functionality, REQ-LOCAL-INFERENCE, REQ-REVEAL-PRECEDENCE, REQ-USER-FILTERS, REQ-AGENCY (filters), REQ-MODEL-ATOMIC, REQ-USER-MODELS (import), REQ-MODEL-CHOICE (prebuilt defaults), REQ-BASAL-MODELS, REQ-RUNTIME-PROMPTS (storage window and inference), REQ-COMMERCIAL-USE (bundled assets), REQ-ENCRYPTED-TRANSIT (model delivery) |
+| R2 | **Retired on 2026-11-24** (ADR-0034). Its whole scope moved into R1 once the feasibility tier of the decision-runtime spike showed that `pico-t` fits the iOS cap. The stage is not renumbered: R3 keeps its number, so an earlier document, ADR or trail that says "R2" means the inference, filter and model-management scope now listed under R1, and one that says "R3" is unchanged | None of its own |
 | R3 | `device-sync` for optional CloudKit (settings and filters included) and consented export with preview; `local-training` public `scrub`, `cluster`, `train`, `derive`, `check`, `package` and app guide; dataset-tuned starting models, self-hosted personal training and suggested filters | REQ-TRANSFER-CONSENT, REQ-ENCRYPTED-TRANSIT (export), REQ-MINUS-UNDO (export check), REQ-DATA-VISIBILITY (preview), REQ-MODEL-CHOICE (dataset-tuned), REQ-USER-MODELS (framework), REQ-PERSONAL-OPTIN, REQ-SYSTEM-LABELING (matching and suggestions), REQ-ONE-TRAINING, REQ-BASAL-MODELS (training), REQ-PII-REDACTION and REQ-COMMERCIAL-USE (training inputs) |
 | Premium | Closed Premium service and in-app package in `et/unpolar/unpolar-premium`: managed fine-tuning and derivation of the user's models. Starts only after R1 to R3 are complete | REQ-PREMIUM-SAME-TOOLS; built under REQ-FREE, REQ-OPEN-SOURCE, REQ-TRANSFER-CONSENT and REQ-INFORMED-CONSENT |
 
@@ -100,19 +107,24 @@ R1's local removal includes user-controlled [retention](09-data-architecture.md#
 disabled by default. R3 adds the [indexed batch export](32-secure-training-model-delivery.md#323-version-1-dataset-and-provider-protocol).
 
 **[design choice]** Each release retains earlier protections. Partial coverage
-above is not a claim that the complete requirement ships early. R1 has no model
-weights, inference runtime, dimming, model import, sync, export or training code.
-R2 adds no training, distillation, dataset tuning, sync or export. Runtime
+above is not a claim that the complete requirement ships early. R1 has no sync,
+export, training, distillation or dataset-tuning code, and no clustering or
+suggested filters. Runtime
 preparation of a prebuilt artifact is not training, and neither is the
-project's one-time vocabulary trim of pico that produces the iOS default.
+project's one-time vocabulary trim of pico that produces the iOS default, which
+runs outside the app.
 
-**[assumption / R2 blocker]** Compatible prebuilt defaults exist for both profiles.
-The Mac default is stock pico. The iOS default `pico-t` must be trimmed and pass
-the device checks and the spike before R2 ships. If it fails, the iOS default is
+**[assumption / R1 blocker]** Compatible prebuilt defaults exist for both profiles.
+The Mac default is stock pico. The iOS default `pico-t` is trimmed, and its
+artifact and footprint are measured
+([M-2026-11-24](measurements/2026-11-24-decision-runtime-spike/index.md)), but it
+must still pass the device checks and the qualifying tier of the spike before R1
+ships inference. If it fails, the iOS default is
 a distilled student: that is an early training step, which needs a product-owner
 decision before it is built; do not build it silently or relax the import
-contract to make the milestone pass. The R3 pipeline may later produce defaults.
-R2 validation owns its checks; R3 training tools reuse them, not the reverse.
+contract to make the milestone pass, and until then iPhone and iPad ship
+collection without inference. The R3 pipeline may later produce defaults.
+R1 validation owns its checks; R3 training tools reuse them, not the reverse.
 Release boundaries are enforced by REL-01 in [section 20](20-enforcement.md).
 
 **[recommendation]** Start R1 with the `x` plugin and the per-site switches,

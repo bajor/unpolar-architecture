@@ -12,9 +12,10 @@ the filters the model is asked
 it passes the device checks (8.5), and the user judges it by using it (8.2).
 Its answers are predictions, not objective annotations or factual verdicts.
 
-**[design choice]** R2 consumes prebuilt artifacts and owns their validation;
+**[design choice]** R1 consumes prebuilt artifacts and owns their validation
+([ADR-0034](adr/0034-inference-ships-in-r1.md));
 the production recipes below start in R3. The named candidates are not verified
-R2 defaults ([release prerequisite](25-roadmap.md#254-releases-after-bootstrap)).
+R1 defaults ([release prerequisite](25-roadmap.md#254-releases-after-bootstrap)).
 
 ## 8.1 Models and evidence limits
 
@@ -135,7 +136,7 @@ checks before a device runs it (REQ-USER-MODELS):
 | Load increment, peak footprint and latency within the device budgets | PERF-01, the app's load guard and first-run latency check ([section 29](29-device-performance.md)) |
 
 Gate definitions: [section 20](20-enforcement.md).
-R2 `model-management` owns these checks; `tools/repo check-models` and
+R1 `model-management` owns these checks; `tools/repo check-models` and
 `check-artifact` call them without training code. R3 `local-training check`
 reuses the same implementation and fixtures. A producer report never replaces
 the app's validation, load guard or first-run latency check.
@@ -440,8 +441,8 @@ Rules:
      against the generation it read; a conflicting save is re-read and shown,
      not overwritten. Without sync, each device keeps its own choices.
    - *When.* Follow [section 25.4](25-roadmap.md#254-releases-after-bootstrap):
-     prebuilt defaults and local user imports in R2; project model production
-     and synced choices in R3. R1 contains no model assets.
+     prebuilt defaults and local user imports in R1; project model production
+     and synced choices in R3.
 7. **Cost.** With `pico-t` the iOS side of a personal model is a
    vocabulary trim of its fused weights, with no training **[assumption: a
    conversion of minutes]**. Training is `basal-finetune` on pico, which
@@ -493,8 +494,8 @@ the public repository, which calls the basal engine's own `basal-finetune`,
 releases with it and Premium runs it pinned by tag, so there is one pipeline,
 not a public copy of a private one. The complete framework starts in R3
 ([section 25.4](25-roadmap.md#254-releases-after-bootstrap)); no command runs
-internally for R1 or R2, except the vocabulary trim that produces the R2
-default `pico-t` (8.10).
+internally for R1, except the vocabulary trim that produces the iOS
+default `pico-t` (8.10), which runs outside the app.
 
 | Command | What it does | Output |
 |---|---|---|
@@ -507,7 +508,7 @@ default `pico-t` (8.10).
 
 Rules:
 
-1. **Same checks as ours.** `check` calls the R2 checks owned by model-management
+1. **Same checks as ours.** `check` calls the R1 checks owned by model-management
    (8.5), also used by the project's pipelines. It omits only the device lab,
    which a user cannot run. Its report is bound to the release digest for R3
    packaging; importing an artifact never requires the framework or its report

@@ -18,7 +18,7 @@ failures never reach Buildkite ([section 20](20-enforcement.md)).
 `release-verify` runs REL-01 and all applicable release gates, including BUDGET-04.
 Examples below show the full R3 target, not R1 bootstrap files. Earlier releases
 omit future steps/dependencies rather than run empty suites; R1 still measures
-collection and browsing performance. Provision model-artifact validation in R2,
+collection and browsing performance. Provision model-artifact validation in R1,
 not model training; provision the training framework in R3 (REL-01).
 
 | Buildkite pipeline | Trigger | Steps file | Scope |
@@ -171,7 +171,7 @@ tokens are not members of that team.
 `make check-fast` runs the same shared scripts locally from a cached checkout of
 the pinned tag, so HYG-01 behaves identically in hooks and CI. Add a check to
 the shared repository only when a second repository needs it.
-The prebuilt model artifacts bundled from R2 are fetched at build time through the
+The prebuilt model artifacts bundled from R1 are fetched at build time through the
 [authenticated release protocol](32-secure-training-model-delivery.md#324-signed-release-and-trust);
 they are never committed (HYG-01).
 

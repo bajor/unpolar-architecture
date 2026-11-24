@@ -15,7 +15,7 @@ user's own filters at run time
 approval this content moves into the product monorepo `et/unpolar/unpolar` as
 `docs/architecture/` ([roadmap](docs/25-roadmap.md)).
 
-R2 gate: the [decision-runtime spike](docs/30-inference-placement.md#3010-the-decision-runtime-spike)
+R1 inference gate: the [decision-runtime spike](docs/30-inference-placement.md#3010-the-decision-runtime-spike)
 and its [physical-device protocol](docs/research/pico-mobile-protocol.md) for basal models inside Safari.
 Its feasibility tier has run on the floor Mac and the floor iPad
 ([M-2026-11-24](docs/measurements/2026-11-24-decision-runtime-spike/index.md)):
@@ -31,7 +31,7 @@ still open.
 3. [Monorepo](docs/05-monorepo.md): repositories, layout, module registry, impact analysis.
 4. [Enforcement](docs/20-enforcement.md): every gate, hook and protected path.
 5. [Inference profiles](docs/30-inference-placement.md) and [performance engineering](docs/29-device-performance.md): which model runs where, caps, gates, device coverage.
-6. [Roadmap](docs/25-roadmap.md): R1 local collection, R2 inference with prebuilt defaults and imports, R3 sync/export and training; release-specific prerequisites.
+6. [Roadmap](docs/25-roadmap.md): R1 local collection and inference with prebuilt defaults and imports ([ADR-0034](docs/adr/0034-inference-ships-in-r1.md)), R3 sync/export and training; release-specific prerequisites.
 7. [R1 agent backlog](docs/r1-delivery/README.md): ordered task cards grouped into small trail changes, from the monorepo and verification workflow to release.
 
 ## Index

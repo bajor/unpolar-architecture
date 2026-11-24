@@ -12,7 +12,7 @@ Device-sync owns export, local-training owns computation/publication, and
 model-management owns import and local activation. Premium remains future-only.
 Gates below refer to [section 20](20-enforcement.md); none is implemented here.
 **[design choice]** Model import/trust/install and download security apply from
-R2; dataset transfer and training apply from R3. R1 has neither external path
+R1; dataset transfer and training apply from R3. R1 has no dataset path
 ([release scope](25-roadmap.md#254-releases-after-bootstrap)).
 
 **[status, 2026-11-14, updated 2026-11-20]** These later decisions take

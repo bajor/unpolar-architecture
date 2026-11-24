@@ -91,9 +91,12 @@ messaging (section 5.6).
 [modules.example.yaml](specs/modules.example.yaml).
 
 **[design choice]** The example is the full R3 target, not the R1 bootstrap input.
-Root `target_release` is the protected current milestone (R1, R2 or R3). The live
+Root `target_release` is the protected current milestone (R1 or R3; R2 is retired,
+[ADR-0034](adr/0034-inference-ships-in-r1.md)). The live
 registry lists only implemented requirement portions and real imports: R1 has no
-model-management, device-sync or local-training dependency; add those edges only
+device-sync or local-training dependency, and its `model-management` edge appears
+only when inference ships ([ADR-0034](adr/0034-inference-ships-in-r1.md)); add
+those edges only
 when their capability ships. `release` means the module's first functionality,
 not completion of every capability. REL-01 and TRACE-01 enforce this staging.
 
@@ -105,7 +108,7 @@ not completion of every capability. REL-01 and TRACE-01 enforce this staging.
 | `languages` | Subset of `swift`, `typescript`, `python` | Decides which tasks run. Modules cannot pick their own gates |
 | `depends_on` | Module IDs this module imports | Must equal real imports (DEP-01) |
 | `requirements` | REQ IDs this module implements | Each needs at least one tagged test (TRACE-01) |
-| `release` | `R1`, `R2` or `R3` | Unreleased modules may exist only as empty skeletons |
+| `release` | `R1` or `R3` | Unreleased modules may exist only as empty skeletons; `R2` is retired and no module may declare it (ADR-0034) |
 | `device_perf` | `true` when changes can affect on-device cost | Adds device benchmark steps (section 29) |
 | `sites` | Site plugins, only on `content-filtering`: `id`, `name`, `matches`, `reads`, `release`; each plugin's directory is `sites/<id>` inside the module | Generates the site catalog and the manifest's content-script entries (GEN-01); protected (section 20.4); no `<all_urls>` (SITE-01); [section 6](06-plugin-architecture.md#site-plugins) |
 

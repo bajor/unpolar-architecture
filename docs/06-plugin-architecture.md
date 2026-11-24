@@ -88,10 +88,11 @@ update never starts reading a site the user did not turn on.
 
 ## Choosing sites
 
-**[design choice]** In R1 the existing global and per-site switches enable local
-collection; the UI says collection is on, not that filtering is running. R2 adds
-classification/dimming behind those controls. R1 never loads a model or dims an
-item; minus/undo works without predictions (REL-01).
+**[design choice]** The same global and per-site switches enable local collection
+and, behind them, classification and dimming. Until a model is activated the UI
+says collection is on, not that filtering is running, and minus/undo works
+without predictions; on a platform whose model does not qualify, collection
+ships without dimming ([ADR-0034](adr/0034-inference-ships-in-r1.md), REL-01).
 
 Four conditions must hold before a plugin does anything on a page. The first
 three are unpolar settings; the fourth belongs to Safari.

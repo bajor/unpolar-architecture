@@ -33,7 +33,7 @@ modules:
     languages: [swift]
     depends_on: [shared-contracts]
     requirements: [REQ-MODEL-CHOICE, REQ-MODEL-ATOMIC, REQ-LOCAL-INFERENCE, REQ-ONE-TRAINING, REQ-COMMERCIAL-USE, REQ-USER-MODELS, REQ-FREE, REQ-BASAL-MODELS, REQ-RUNTIME-PROMPTS, REQ-ENCRYPTED-TRANSIT]
-    release: R2
+    release: R1
     device_perf: true
   - id: consent
     path: features/consent

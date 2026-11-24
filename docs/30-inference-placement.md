@@ -484,8 +484,8 @@ and iPad lifetime with a model resident. Answered by M-2026-11-24 on the Mac
 and the iPad: where the footprint goes, `pico-t`'s size and fit, state reuse,
 the cost model and the tokenizer, all in the feasibility tier of 30.10. The
 inference cases below precede
-R2; item 7 is due before R1's first submission and item 8 belongs to R3
-production, not R2 artifact acceptance:
+R1's inference scope; item 7 is due before R1's first submission and item 8
+belongs to R3 production, not R1 artifact acceptance:
 
 1. **The decision-runtime spike (30.10)**, before any inference number is
    set. It blocks the release of both profiles.
@@ -530,8 +530,9 @@ the fixtures, watchdog, Mac reference and per-device verdicts.
 protocol are the **qualifying tier**: the production runtime, the extension
 handler, every floor device, three fresh processes per shape. It alone admits
 a model or writes a value. A **feasibility tier** is allowed before the
-production runtime exists, because `BasalRuntime` is R2 code while the choice
-between `pico-t` and a student has to be made before R2 is written. A
+production runtime exists, because the choice between `pico-t` and a student had
+to be made before `BasalRuntime` was written, which is what moved inference into
+R1 ([ADR-0034](adr/0034-inference-ships-in-r1.md)). A
 feasibility run may use a harness and an app process, must record both
 deviations, may set no value in `perf/budgets.yaml` and qualifies nothing;
 its purpose is to choose between candidates and to size the work.

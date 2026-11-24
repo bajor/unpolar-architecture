@@ -37,7 +37,7 @@ code only through the background script
 does not guarantee that the containing iOS app can serve inference while
 Safari is running.
 
-**[assumption / R2 release blocker]** The chosen native inference runtime, model
+**[assumption / R1 release blocker]** The chosen native inference runtime, model
 format, request lifecycle, load time and memory budget must work in the actual
 supported process on physical iPhone and iPad hardware. No always-running
 companion, unbounded background execution or automatic iOS app-to-page push is

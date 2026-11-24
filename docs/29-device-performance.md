@@ -94,7 +94,8 @@ which the mapping measurements confirm.
 These are the only definitions; `perf/budgets.yaml` holds the same values and
 every gate reads it ([example](specs/budgets.example.yaml)).
 Collection budgets and standalone capture-tokenizer memory are due before R1;
-inference budgets and model checks before R2 ([scope](20-enforcement.md#203-gate-catalog)).
+inference budgets and model checks before R1 ships inference
+([ADR-0034](adr/0034-inference-ships-in-r1.md), [scope](20-enforcement.md#203-gate-catalog)).
 The example ledger's inference totals do not measure the R1 capture tokenizer.
 
 | Profile | Limit basis | Peak handler footprint cap | Model artifact cap | Measured candidate |
@@ -244,7 +245,7 @@ matches the floor devices': it was the same 180 MiB on the 8 GB iPad and the
 | Pre-push | `make check` | PERF-06 deterministic work counts; PERF-08 runtime settings inside the measured envelope | Under a minute |
 | R1 before trail publication or update | `make check-r1-performance` | PERF-09 physical baseline comparison and scoped exploration (29.8.1) | Measured by workload; not assumed fast |
 | Buildkite PR, `linux` and `macos` | Affected modules | MODEL-02 built-product size; MODEL-05 numerical validity of converted models on the host; PERF-07 host benchmarks against the `main` baseline | Minutes |
-| Buildkite PR, `device-lab` | Applicable product/perf closure | PERF-09 on all required devices; from R2, PERF-01 engine cases on floor iPhone/Mac | Measured by workload |
+| Buildkite PR, `device-lab` | Applicable product/perf closure | PERF-09 on all required devices; once inference ships, PERF-01 engine cases on floor iPhone/Mac | Measured by workload |
 | Nightly and release | Full matrix | PERF-09; applicable PERF-01, PERF-02, MODEL-05, energy and sustained runs | Hours |
 
 What each gate checks is defined once in the
@@ -257,7 +258,9 @@ What each gate checks is defined once in the
   the device lab ([section 21.5](21-skills.md#215-application-specific-skills-monorepo-only)).
 
 For R1, the pre-publication rule below takes precedence over the full-V1 draft
-skill's option to leave device checks to later CI. It adds no inference workload.
+skill's option to leave device checks to later CI. The rule itself runs no
+inference workload: inference has its own gates, PERF-01 and PERF-08, and the
+spike of section 30.10 ahead of them.
 
 ## 29.7 Metrics and benchmarks
 
@@ -325,7 +328,7 @@ publication under 29.8.1). A missing required device row blocks its tier.
 
 | Tier | Trigger | Devices | Checks |
 |---|---|---|---|
-| PR | Applicable product/perf closure ([section 24.2](24-buildkite-automation.md#242-how-selection-works)) | All required rows for PERF-09; floor iPhone/Mac for R2 PERF-01 | PERF-09; applicable PERF-01 |
+| PR | Applicable product/perf closure ([section 24.2](24-buildkite-automation.md#242-how-selection-works)) | All required rows for PERF-09; floor iPhone/Mac for inference PERF-01 | PERF-09; applicable PERF-01 |
 | Nightly | Schedule | Required rows (29.5) | PERF-09; applicable PERF-01, PERF-02, MODEL-05 |
 | Release | Release pipeline | Required rows | PERF-09; applicable PERF-01, PERF-02, MODEL-05, sustained run, human Power Profiler review |
 

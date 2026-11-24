@@ -125,8 +125,9 @@ page --> [site plugin] --> {item text} --> [classifier] --> dim or show
    timestamps or engagement counts. Each plugin's golden fixtures assert the
    extracted fields. Extraction and redacted storage obey the
    [capture window](09-data-architecture.md#capture-window) (BUDGET-04), without
-   requiring a model. Classification in the diagram starts in R2; R1 has only
-   the local collection path, with sync and export added in R3.
+   requiring a model. R1 has the local collection path and classification
+   beside it ([ADR-0034](adr/0034-inference-ships-in-r1.md)), with sync and
+   export added in R3.
 2. **Remove what Apple's data detector finds.** **[user decision,
    2026-11-12]** One `NSDataDetector` with the `.link`, `.phoneNumber` and
    `.address` types, created once per process and reused, finds URLs
@@ -278,8 +279,8 @@ the processing assessment in 31.9 addresses authority, not technical tests alone
 |---|---|
 | Terms of Use | unpolar is free; it is provided as is to the extent applicable law allows, and consumers keep the mandatory rights of their country; the user writes their own filters and thresholds; model results are probabilities, can be wrong and are not judgments about facts or people; any item can be revealed; unpolar is not a parental-control, safety or moderation tool; imported models are the user's responsibility; the code is Apache-2.0; Apple's standard EULA governs App Store distribution; how to contact the developer |
 | Privacy Policy | who the developer is and how to contact them; that the developer collects no data (31.1); what the app reads, processes and stores on the device (for each item only the first part of its text, up to a fixed limit), why and for how long; that it reads only on the sites the user turns on, with the list of site plugins and what each reads shown in the app from the site catalog, so a new plugin changes neither this policy nor the agreement (section 6); on-device redaction (31.2); iCloud uses the user's own Apple account; exports go only where the user sends them; how to delete everything and withdraw each consent; the user's rights; no tracking, advertising or sale of data; how changes are announced |
-| Acknowledgements | license texts and notices of the actual shipped assets and dependencies, including the capture tokenizer in R1 and selected model/runtime assets from R2, generated from root `licenses.yaml` and the lock files; model-specific notices follow section 14 |
-| AI notice | from R2, in onboarding and Settings: unpolar uses machine-learning models on the device; they make mistakes; dimming is a suggestion the user controls; R1 states collection only |
+| Acknowledgements | license texts and notices of the actual shipped assets and dependencies, including the capture tokenizer and the selected model and runtime assets in R1, generated from root `licenses.yaml` and the lock files; model-specific notices follow section 14 |
+| AI notice | from the release that ships inference, which is R1 ([ADR-0034](adr/0034-inference-ships-in-r1.md)), in onboarding and Settings: unpolar uses machine-learning models on the device; they make mistakes; dimming is a suggestion the user controls. On a platform whose model has not qualified, the notice states collection only |
 
 Store declarations, checked at release:
 

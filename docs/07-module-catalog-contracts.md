@@ -16,7 +16,8 @@ Invariants are enforced at construction in every language.
 The [secure delivery protocol](32-secure-training-model-delivery.md) owns export
 wire schemas, provider authentication, signed release trust and installation.
 Contracts apply at their [scheduled release](25-roadmap.md#254-releases-after-bootstrap):
-R1 collection is independent of R2 model handling and R3 transfer/training.
+R1 collection is independent of the model handling that ships beside it in R1,
+and both are independent of R3 transfer and training.
 
 The design uses domain-specific types, validated construction and separation of
 pure decisions from effect interpretation, consistent with suitable ideas in

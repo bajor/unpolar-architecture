@@ -54,7 +54,7 @@ damage if wrong.
 | Mac shared store identifiers | The Mac group identifier format and `isExcludedFromBackup` for Time Machine are not checked; FileVault cannot be enforced by the app **[assumption]** | Platform owner: entitlements check in PR [5/8]; PRIV-03 Mac journey |
 | Export with sync off (R3) | iCloud sync is off by default, so an export holds only the rows collected on the device that exports; marks made on the user's other devices are missing from training | Accepted by the product owner on 2026-11-14. The app warns before such an export (section 10, 31.7); VIEW-01 journeys check the warning and the rows |
 | Erasure and exported copies (R3) | Undo is not deletion; exported or trained effects cannot be recalled | Privacy owner: tombstone policy and disclosed limits; local removal already ships in R1 |
-| Artifact signer trust (R2 import) | Hash or signature alone is not trust | Security owner: trust enrollment and archive limits |
+| Artifact signer trust (R1 import) | Hash or signature alone is not trust | Security owner: trust enrollment and archive limits |
 
 **Acceptance:** each row closes only with the named evidence. A document-only
 mitigation, missing hardware or an inconclusive measurement leaves it open.

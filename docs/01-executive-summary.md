@@ -56,8 +56,8 @@ without a human unblocking the build.
 
 | Release | Scope |
 |---|---|
-| R1 | Apps and local collection only: consent, X/YouTube site controls, minus/undo, redaction, storage, viewing, removal and statistics |
-| R2 | Local inference, user filters with their filter gates, dim/reveal, compatible prebuilt bundled defaults, validated model import, choice and rollback |
+| R1 | Apps, local collection and local filtering: consent, X/YouTube site controls, minus/undo, redaction, storage, viewing, removal and statistics; local inference, user filters with their filter gates, dim/reveal, compatible prebuilt bundled defaults, validated model import, choice and rollback ([ADR-0034](adr/0034-inference-ships-in-r1.md)) |
+| R2 | Retired on 2026-11-24: its scope is in R1, and R3 keeps its number |
 | R3 | Optional sync, consented export, dataset-tuned models and the complete self-hosted training/derivation framework |
 
 The releases order delivery so that each can be solid before the next starts;
@@ -67,8 +67,8 @@ Modules and requirements per release:
 
 ## Top risks
 
-Compatible prebuilt defaults are an unresolved R2 prerequisite, not a reason to
-move training into R1 or R2 ([release boundary](25-roadmap.md#254-releases-after-bootstrap)).
+Compatible prebuilt defaults are an unresolved R1 prerequisite, not a reason to
+move training into R1 ([release boundary](25-roadmap.md#254-releases-after-bootstrap)).
 
 1. Device evidence is partial: pico ran in the Mac handler within the caps
    with synthetic inputs, and did not fit iPhone or iPad as published. The iOS

@@ -11,7 +11,7 @@ qualifying tier, unchanged. It is the physical-device
 procedure for the device rows of the
 [decision-runtime spike](../30-inference-placement.md#3010-the-decision-runtime-spike)
 under [ADR-0032](../adr/0032-basal-runtime-prompts.md), and its result gates
-both R2 profiles. Collection in R1 runs independently. Run each candidate in a
+both R1 inference profiles. Collection runs independently of them. Run each candidate in a
 native Safari Web Extension handler on a physical iPhone, iPad and floor Mac.
 A launch in the containing app or a simulator cannot establish a pass, and a
 Mac result qualifies only the `macos-decision` profile.
@@ -173,4 +173,4 @@ inferring results. Write the dated evidence record in a first reviewed
 change. In a second change update the architecture and machine-readable
 examples to match the observed envelope, validate links, requirement IDs and
 specs, then submit the verified changes in an Entire trail for review. Report
-the trail, evidence paths, device verdicts and remaining R2 gates.
+the trail, evidence paths, device verdicts and remaining R1 inference gates.
