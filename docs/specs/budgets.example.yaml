@@ -44,7 +44,7 @@ caps:
     limit_bytes_measured: 188743680
     peak_handler_footprint_mb: 130
     model_artifact_mb: 600
-    artifact_cap_basis: design choice 2026-11-20, holds pico-t at Q8_0 for 40,000 kept tokens; lowered by the spike if a student is chosen
+    artifact_cap_basis: design choice 2026-11-20, holds pico-t at Q8_0 (575619136 bytes measured, M-2026-11-24); also bounds the trim cut-off from above, since a 100,000-token trim is 643051712 bytes; lowered by the spike if a student is chosen
   macos-decision:
     limit_bytes_reported: 1048576000
     limit_enforced: unknown
@@ -54,29 +54,57 @@ envelope:
   ios-decision:
     runtime: llama.cpp
     runtime_version: b12110
+    # The build decides most of the footprint, so it is part of the envelope
+    # (section 30.2). Metal cannot be excluded at run time in an app extension.
+    build:
+      source: tag b12110, built for this product
+      ggml_metal: false
+      ggml_blas: apple
+      binary_sha256: null
+      cites: docs/measurements/2026-11-24-decision-runtime-spike/index.md
     backend: cpu
     metal: forbidden
-    use_mmap: true
-    use_mlock: false
-    weight_repacking: false
+    load_mode: mmap
+    use_extra_bufts: false
     kv_unified: true
     sequences_per_decode: 1
+    n_rs_seq: 0
     n_seq_max: {value: null, cites: null, design_target: 2}
     n_ctx: {value: null, cites: null}
     n_ubatch: {value: null, cites: null}
+    n_outputs_max: {value: null, cites: null, design_target: 2, must_be_at_least: n_seq_max}
     n_threads: {value: null, cites: null}
+    # Shapes from the feasibility tier (section 30.10): the floor iPad in an
+    # app process. They choose the candidate and may not become values.
+    feasibility:
+      cites: docs/measurements/2026-11-24-decision-runtime-spike/index.md
+      n_ctx: 1024
+      n_ubatch: 64
+      n_outputs_max: 2
+      n_seq_max: 2
+      n_threads: 4
+      peak_mb_ipad: 118.3
     contract: basal-format-2
     option_orders: from_calibration_file
   macos-decision:
     runtime: llama.cpp
     runtime_version: b12110
+    build:
+      source: tag b12110, built for this product
+      ggml_metal: false
+      ggml_blas: apple
+      binary_sha256: null
+      cites: docs/measurements/2026-11-24-decision-runtime-spike/index.md
     backend: cpu
-    metal: not_measured
-    use_mmap: true
-    use_mlock: false
-    weight_repacking: false
+    # Partly measured: linking Metal costs 74 to 76 MB and gives 1.5 times the
+    # speed; the M-2026-11-11 rows were taken with it linked (section 30.4).
+    metal: partly_measured
+    load_mode: mmap
+    use_extra_bufts: false
     kv_unified: true
     sequences_per_decode: 1
+    n_rs_seq: 0
+    n_outputs_max: {value: null, cites: null, design_target: 2, must_be_at_least: n_seq_max}
     n_seq_max: {value: null, cites: null, design_target: 2, measured_counts: [1, 8]}
     n_ctx: {value: 2048, cites: docs/measurements/2026-11-11-extension-model-load/index.md}
     n_batch: {value: 512, cites: docs/measurements/2026-11-11-extension-model-load/index.md}
@@ -92,11 +120,21 @@ capture_profile:
 decision_runtime:
   definition: docs/30-inference-placement.md#305-filters-at-inference
   spike: docs/30-inference-placement.md#3010-the-decision-runtime-spike
-  spike_status: not_run
+  spike_status: feasibility_tier_run_2026-11-24, qualifying_tier_not_run
   max_active_filters: {value: null, cites: null, design_target: 10}
   item_latency_p95_max_ms: {value: null, cites: null}
   state_reuse: {value: null, cites: null, candidates: [sequence_copy, saved_sequence_state, none]}
   ios_model: {value: null, cites: null, candidates: [pico-t, distilled_student]}
+  # Feasibility tier only (section 30.10): chooses candidates, sets nothing.
+  feasibility:
+    cites: docs/measurements/2026-11-24-decision-runtime-spike/index.md
+    devices: [MacBook Air M4, iPad Air 11-inch M3]
+    state_reuse: sequence_copy
+    ios_model: pico-t
+    ios_model_bytes: 575619136
+    item_ms_ten_filters_ipad: 2930
+    per_question_ms: 170
+    cost_model: state_prefill(S) + N * per_question_ms
 filter_limits:
   definition: docs/07-module-catalog-contracts.md#common-contract-vocabulary
   source: design choice 2026-11-20 (ADR-0033)

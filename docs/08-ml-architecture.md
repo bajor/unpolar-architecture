@@ -282,11 +282,17 @@ a gold answer. The spike (30.10) chooses one of two kinds once:
   token, the chat template's control tokens, the 255 format-2 codes and every
   token whose text uses only Latin letters (Polish diacritics included),
   digits, punctuation, whitespace or emoji and whose BPE merge rank is at
-  most a cut-off set for about 40,000 kept tokens **[assumption]**; it then
+  most a cut-off set for about 40,000 kept tokens; it then
   adds every token and merge on the merge chain of each kept token, so the
   kept set is closed under its merges, and drops the other embedding rows
-  and merges. Text whose tokenization uses only kept merges tokenizes exactly
-  as before; other text falls back to shorter pieces. It runs once per primary: once for the
+  and merges. **[measured, M-2026-11-24]** Applied to stock pico the rule
+  keeps 40,000 of 248,320 tokens and 39,433 of 247,587 merges at cut-off
+  merge rank 39,905, with all 256 byte tokens, all 33 control and
+  user-defined tokens and all 255 option codes, and writes a 575,619,136-byte
+  artifact. Q8_0 stores 1,088 bytes per 1,024-value row, so whole rows of the
+  tied `token_embd.weight` are sliced without requantizing, and the two models
+  return bit-identical probabilities when they are fed the same token pieces.
+  It runs once per primary: once for the
   stock base, and once for each dataset-tuned or personal Mac model, whose
   fused weights it trims the same way. No training runs for iOS.
 - **Distill (fallback).** When `pico-t` misses the iPhone budgets: a student
@@ -295,9 +301,24 @@ a gold answer. The spike (30.10) chooses one of two kinds once:
   the trimmed embedding, trained to reproduce the Mac model's raw code
   distributions (before its temperatures) on format-2 prompts. It ships the
   teacher's calibration file, so the temperatures are applied once.
-- **Calibration of a trim.** `pico-t` ships its primary's calibration file;
-  MODEL-05 bounds how far its probabilities move on prompts whose
-  tokenization uses only kept merges.
+- **A trim preserves answers only where the pieces survive [measured,
+  M-2026-11-24].** The arithmetic is exact, and the segmentation is not. At a
+  40,000-token cut-off no realistic prompt tokenizes identically: none of ten
+  Polish and none of ten English fixtures, because Polish needs 1.39 to 1.45
+  times more tokens and English 1.027 times. On those prompts the calibrated
+  probabilities move by up to 0.320 (Polish) and 0.384 (English), so the
+  derived model answers the user's own filters differently from the primary it
+  came from. A larger kept set narrows the gap (100,000 tokens cuts the Polish
+  inflation to 1.16 times) and does not fit the caps
+  ([section 29.3](29-device-performance.md#293-budgets-and-hard-caps)).
+- **Calibration of a trim.** Because of the row above, `pico-t` carries its
+  own calibration file, refit against its own GGUF, rather than its primary's,
+  and its derivation record names that file's digest. MODEL-05 keeps the
+  exact-pieces check as a correctness test of the trim and reports the
+  divergence over the fixture corpus as each model tokenizes it
+  ([section 20](20-enforcement.md#203-gate-catalog)); the product owner sets
+  the divergence that is acceptable, since no model is evaluated
+  ([ADR-0029](adr/0029-llm-named-clusters-no-evaluation.md)).
 
 ```text
 Legend: --> produces or feeds; [ ] artifact or data; ( ) pipeline step.

@@ -50,10 +50,19 @@ values with the formula shown, **[design choice]** a recommendation, and
 ## 29.2 Measured facts
 
 Sources: [M-2026-11-10](measurements/2026-11-10-extension-memory-probe/index.md)
-(no ML runtime) and [M-2026-11-11](measurements/2026-11-11-extension-model-load/index.md)
-(model loads), both audited against their raw evidence. Devices: iPhone Air
+(no ML runtime), [M-2026-11-11](measurements/2026-11-11-extension-model-load/index.md)
+(model loads), both audited against their raw evidence, and
+[M-2026-11-24](measurements/2026-11-24-decision-runtime-spike/index.md)
+(format-2 decisions). Devices: iPhone Air
 (iOS 27.2), iPad Air 11-inch M3 (iPadOS 26.6.2), MacBook Air M4 16 GiB
 (macOS 26.5.2).
+
+**[design choice]** M-2026-11-24 ran in an app process through a feasibility
+harness, not in the extension handler through `BasalRuntime`, and it has no
+floor-iPhone row. Its rows below are therefore evidence for choosing a model
+and an envelope, and none of them sets a value in `perf/budgets.yaml`
+(BUDGET-03) or qualifies a profile
+([section 30.10](30-inference-placement.md#3010-the-decision-runtime-spike)).
 
 | Fact | Value | Tag |
 |---|---|---|
@@ -65,7 +74,10 @@ Sources: [M-2026-11-10](measurements/2026-11-10-extension-memory-probe/index.md)
 | Copied weights | A heap copy or written private mapping charges the full file size (33.6 MB for 32 MiB, 134.3 MB for 128 MiB); the 812 MB copy could not complete on mobile | **[measured]** |
 | Accelerator buffers | A Metal no-copy buffer over a mapping charged 14 to 40 MB during first use and 1.1 to 2.0 MB after 60 s | **[measured]** |
 | Neural Engine memory | iPhone (iOS 27.2) recorded 43.0 MB as `neural_nofootprint` for the full-size encoder, not in `phys_footprint`; the first Neural Engine load of the target encoder still raised the process peak to 100.4 to 101.6 MB. No basal model uses the Neural Engine, so this row is history | **[measured]** |
-| llama.cpp buffers for pico | Compute buffer 497.03 MiB at `n_ubatch` 512 and 124.01 MiB at 128, KV cache 24 MiB at `n_ctx` 2,048, recurrent state 19.27 MiB per sequence, output 0.95 MiB. The footprint after load (137 to 176 MB on the iPad) did not follow the compute reservation, and 87 to 125 MB of it is not explained by these buffers ([section 30.1](30-inference-placement.md#301-facts-that-decide-it)) | **[measured]**; residue **[computed]** |
+| llama.cpp buffers for pico | Compute buffer 497.03 MiB at `n_ubatch` 512 and 124.01 MiB at 128, KV cache 24 MiB at `n_ctx` 2,048, recurrent state 19.27 MiB per sequence, output 0.95 MiB. The footprint after load (137 to 176 MB on the iPad) did not follow the compute reservation | **[measured]** |
+| What the footprint after load actually is | Two charges that llama.cpp does not log as buffers: the **Metal backend 74 to 76 MB** and the **vocabulary about 0.28 KB per kept token**, which is 72 MB for pico's 248,320 tokens and 14.7 MB for `pico-t`'s 40,000. Loading only pico's vocabulary with the pinned prebuilt XCFramework costs 150.4 MB, above the whole iOS cap, before a weight is mapped or a context exists. This replaces the earlier unexplained residue of 87 to 125 MB | **[measured]** [M-2026-11-24](measurements/2026-11-24-decision-runtime-spike/index.md) |
+| How the Metal charge is avoided | Only by building llama.cpp without it. `GGML_METAL=OFF` and the run-time `GGML_METAL_DEVICES=0` both avoid it; a `llama_model_params.devices` list holding only the CPU device does not, and an app extension cannot set environment variables. `n_gpu_layers` 0 does not exclude the GPU backend: the prebuilt framework still assigns part of the graph to Metal and logs a 30.1 MiB `MTL0` buffer | **[measured]** M-2026-11-24 |
+| The compute reservation is controlled by `n_outputs_max` | It defaults to `n_batch`, which sizes the reservation for a whole micro-batch of full-vocabulary logits (503.0 MiB at `n_ubatch` 512). Set to `n_seq_max` it falls to 60.0 MiB with no change to the measured peak and no change to any probability. Set below `n_seq_max` it aborts the process with SIGABRT during context creation | **[measured]** M-2026-11-24 |
 | Sampling error | Last 5 ms sample before an iPhone kill: 158.0 MB; kernel footprint at the kill: 187,938 KB. Sampled maxima understate peaks by up to about 30 MB | **[measured]** |
 
 **[verified]** iOS 27 restricts background Neural Engine access "similar to GPU
@@ -87,7 +99,7 @@ The example ledger's inference totals do not measure the R1 capture tokenizer.
 
 | Profile | Limit basis | Peak handler footprint cap | Model artifact cap | Measured candidate |
 |---|---|---:|---:|---|
-| iOS and iPadOS (`ios-decision`) | 188.7 MB, enforced | **130 MB** | **600 MB** | None yet: pico as published was killed on iPhone and sat at 137 to 176 MB after load on iPad; `pico-t` (about 585 MB **[computed]**) is unmeasured and its fit unproven (30.3) |
+| iOS and iPadOS (`ios-decision`) | 188.7 MB, enforced | **130 MB** | **600 MB** | `pico-t`, 575,619,136 bytes, peak 118.3 MB on the floor iPad in an app process with the envelope of 30.3, repeated over three fresh processes (118.28, 118.44, 118.31 MB) **[measured, M-2026-11-24]**. Stock pico peaked at 178.0 MB there and does not fit in any configuration measured. The handler itself is unmeasured (30.10) |
 | macOS (`macos-decision`) | 1,048.6 MB, reported, enforcement unknown | **730 MB** | **900 MB** | pico 811.8 MB; peak 248 MB with 1 sequence, 414 MB with 8 |
 
 **[computed]** Both peak caps use one rule: 70% of the per-process limit the
@@ -110,11 +122,25 @@ the 812 MB pico file and touching every page charged 0.39 to 0.48 MB
 **[measured]**. The peak cap therefore protects memory; the artifact caps
 bound download and storage size, page-cache pressure and per-user Premium
 models. **[design choice, 2026-11-20]** The iOS cap is 600 MB, the size that
-holds `pico-t` at Q8_0 (about 585 MB for 40,000 kept tokens **[computed;
-assumption]**); the earlier 32 MB cap belonged to the Core ML encoder. The
-spike (30.10) may lower it, for example when a distilled student is chosen;
-page-cache pressure of a 585 MB mapping on the floor iPhone is unmeasured
-**[assumption]**. The macOS cap holds pico at 811.8 MB.
+holds `pico-t` at Q8_0: 575,619,136 bytes for 40,000 kept tokens
+**[measured, M-2026-11-24]**; the earlier 32 MB cap belonged to the Core ML
+encoder. The spike (30.10) may lower it, for example when a distilled student
+is chosen; page-cache pressure of a 576 MB mapping on the floor iPhone is
+unmeasured **[assumption]**. The macOS cap holds pico at 811.8 MB.
+
+**[measured, M-2026-11-24]** The artifact cap also bounds the vocabulary trim
+from above. A 100,000-token trim, which would cut the Polish token inflation
+from 1.40 to 1.16 times and reduce how far the derived model's answers move
+([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model)), is
+643,051,712 bytes, over this cap, and peaked at 138.3 MB, over the peak cap.
+The two caps together fix the cut-off at roughly 40,000 to 60,000 kept tokens.
+
+**[measured, M-2026-11-24]** The peak cap's own margin and the measured
+margin inside it are different things and are not added. The cap is 70% of
+the reported limit; the measured iPad peak of the 30.3 envelope is 118.3 MB,
+which leaves 11.7 MB, about 9% of the cap, for an admitted device that is not
+measured. The recurrent state for two sequences is 38.5 MiB of that total and
+is fixed by the model's architecture.
 
 Each cap is checked by: MODEL-01 (declared artifact size, pre-commit), MODEL-02
 (actual bytes in the built product, Buildkite), MODEL-03 (the app's
@@ -145,21 +171,25 @@ target that holds a cache must use the shared bounded cache type and have a
 ledger entry. Estimates are replaced by measurements before release.
 
 **Weight mapping (PERF-08).** Model weights are loaded only through a
-read-only file mapping: llama.cpp with memory mapping on, `mlock` off and
-weight repacking off, on both platforms. **[measured]** With
+read-only file mapping. In the pinned llama.cpp `b12110` that is
+`load_mode = LLAMA_LOAD_MODE_MMAP` and `use_extra_bufts = false`, on both
+platforms: the boolean `use_mmap` and `use_mlock` parameters the earlier
+envelope named no longer exist, and the default `LLAMA_LOAD_MODE_AUTO` is not
+a fixed shape and is not accepted **[verified, the pinned header]**. **[measured]** With
 repacking on, llama.cpp replaced 506 MiB of mapped pico weights with a
 761.88 MiB repacked copy in process memory, the footprint after load rose
 from 177 MB to 977 MB and the peak from 248 MB to 1,009 MB. A weight entry whose `max_bytes`
 approaches its `mapped_file_bytes` indicates a copy and fails review.
 
-Ledger totals (example file: M-2026-11-11 measurements plus the entries marked
-`estimate` or `null`: the mapped `pico-t` file and its output buffer, its
-runtime residue and prefill growth (`null`), the result cache and the
-redactor):
+Ledger totals (example file: M-2026-11-24 measurements for `ios-decision` and
+M-2026-11-11 for `macos-decision`, with the result cache and the redactor
+still estimates). The `ios-decision` entries that were `null` until the
+feasibility run, its runtime residue and its prefill growth, are measured and
+named now, so that profile's ledger no longer blocks a release on a `null`:
 
 | Profile | Steady entries | Largest transient | Total | Cap |
 |---|---:|---:|---:|---:|
-| `ios-decision`, `pico-t` with 2 sequences | Not computable: the runtime residue and the prefill growth of `pico-t` are unmeasured (`null`), so the ledger blocks release until the spike. With pico's measured values (including its 2.0 MB two-sequence output) the sum is 208.5 to 245.8 MB **[computed]** | none measured | unknown | 130 MB |
+| `ios-decision`, `pico-t` with 2 sequences at `n_ctx` 1,024 and `n_ubatch` 64 | 95.9 MB: recurrent state 40.4, vocabulary 14.7, KV cache 12.6, compute buffer 9.9, allocator overhead 10.0, handler baseline 4.0, result cache 2.0, redactor 1.0, mapped weights 1.0, output 0.3 **[measured, M-2026-11-24, except the cache and redactor estimates]** | Accelerate BLAS scratch during a decode, 26.9 MB **[measured as the difference between builds with and without it]** | 122.8 MB | 130 MB |
 | `macos-decision`, pico with 2 sequences | 290.6 MB: 287.6 MB measured or computed from measurements, 3.0 MB estimates | none measured | 290.6 MB | 730 MB |
 
 ## 29.5 Device coverage

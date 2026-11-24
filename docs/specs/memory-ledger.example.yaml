@@ -1,5 +1,5 @@
 schema: 1
-status: measured_M-2026-11-11_except_entries_marked_estimate_or_null
+status: ios-decision measured M-2026-11-24 (feasibility tier, app process, floor iPad); macos-decision measured M-2026-11-11; entries marked estimate or null are neither
 rule: sum(steady) + max(transient) <= peak_cap_mb; mapped_file_bytes is never summed
 profiles:
   ios-decision:
@@ -17,15 +17,28 @@ profiles:
         charge: steady
         load: pico-t
         max_bytes: 1000000
-        mapped_file_bytes: 585000000
-        source: estimate; file size computed for 40,000 kept tokens; mapping charge measured M-2026-11-11 for pico 0.39 to 0.48 MB
-      - id: pico-t-kv-cache-ctx2048
+        mapped_file_bytes: 575619136
+        source: measured M-2026-11-24 artifact bytes; mapping charge measured M-2026-11-11 for pico 0.39 to 0.48 MB
+      - id: pico-t-vocabulary
+        owner_module: model-management
+        kind: tokenizer
+        charge: steady
+        load: pico-t
+        max_bytes: 14700000
+        source: measured M-2026-11-24; 40,000 kept tokens at about 0.28 KB each, the same on the Mac and the floor iPad; pico's 248,320 tokens cost 72 MB here
+      - id: llama-gpu-backend
+        owner_module: model-management
+        kind: code
+        charge: steady
+        max_bytes: 0
+        source: measured M-2026-11-24; linking Metal charges 74 to 76 MB even at n_gpu_layers 0, so the iOS runtime is built with GGML_METAL off and this entry is 0 by construction; a build that registers a GPU backend fails PERF-08
+      - id: pico-t-kv-cache-ctx1024
         owner_module: model-management
         kind: buffer
         charge: steady
         load: pico-t
-        max_bytes: 25165824
-        source: measured M-2026-11-11 pico llama.cpp log 24.00 MiB; the trim does not change attention layers
+        max_bytes: 12582912
+        source: measured M-2026-11-24 llama.cpp log 12.00 MiB at the feasibility n_ctx of 1,024; 24.00 MiB at 2,048, which does not fit the cap
       - id: pico-t-recurrent-state-2-sequences
         owner_module: model-management
         kind: buffer
@@ -38,22 +51,29 @@ profiles:
         kind: buffer
         charge: steady
         load: pico-t
-        max_bytes: 320000
-        source: estimate; 2 rows of 40,000 logits of 4 bytes
-      - id: llama-runtime-residue-after-load
+        max_bytes: 325000
+        source: measured M-2026-11-24 llama.cpp log 0.31 MiB; 2 rows of 40,000 logits of 4 bytes
+      - id: pico-t-compute-buffer-ubatch64
+        owner_module: model-management
+        kind: buffer
+        charge: steady
+        load: pico-t
+        max_bytes: 9856614
+        source: measured M-2026-11-24 llama.cpp log 9.4 MiB at n_ubatch 64 with n_outputs_max 2; 15.7 MiB at 128, and 503.0 MiB at 512 when n_outputs_max is left at its default
+      - id: blas-scratch-during-decode
+        owner_module: model-management
+        kind: buffer
+        charge: transient
+        load: pico-t
+        max_bytes: 26900000
+        source: measured M-2026-11-24 as the difference between builds with and without Accelerate BLAS on the floor iPad (118.3 against 91.6 MB peak); BLAS is kept because it gives 1.9 to 2.8 times the speed
+      - id: allocator-overhead-not-attributed
         owner_module: model-management
         kind: runtime
         charge: steady
         load: pico-t
-        max_bytes: null
-        source: unmeasured for pico-t; pico measured 87.4 to 124.7 MB after load not explained by the logged buffers (M-2026-11-11 iPad rows); decision-runtime spike item 3
-      - id: llama-prefill-growth
-        owner_module: model-management
-        kind: runtime
-        charge: steady
-        load: pico-t
-        max_bytes: null
-        source: unmeasured for pico-t; pico grew 45.5 MB during prefill in the one completed iPad run at n_ubatch 128 (M-2026-11-11)
+        max_bytes: 10000000
+        source: measured M-2026-11-24 as the gap between the declared entries and the 118.3 MB peak on the floor iPad in an app process; the handler is unmeasured, so this entry is re-measured by the qualifying tier
       - id: result-cache
         owner_module: content-filtering
         kind: cache

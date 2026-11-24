@@ -41,7 +41,8 @@ Decision records: [ADR-0022](adr/0022-inference-placement.md),
 | The mobile handler limit is 188.7 MB (180 MiB), enforced by `per-process-limit` kills; the Mac kernel reports 1,048.6 MB but did not kill at 2,152 MB | **[measured]** [M-2026-11-11](measurements/2026-11-11-extension-model-load/index.md), [M-2026-11-10](measurements/2026-11-10-extension-memory-probe/index.md) | Caps in section 29.3: iOS 130 MB, macOS 730 MB |
 | Read-only mapped weights charge under 0.5 MB, even for the 812 MB pico file; copied weights charge their full size | **[measured]** M-2026-11-11 | Weights are always mapped (29.4); model file size is not the memory problem |
 | pico as published does not fit iOS: every iPhone run was killed; iPad runs sat at 137 to 176 MB right after load in every configuration tried (`n_ubatch` 128 to 512, `n_ctx` 1,024 and 2,048), and the one completed run grew to 182 MB in prefill. llama.cpp logged a compute buffer of 497 MiB at `n_ubatch` 512 and 124 MiB at 128, a 24 MiB KV cache at `n_ctx` 2,048 and 19.27 MiB of recurrent state per sequence | **[measured]** M-2026-11-11 | pico as published does not fit iOS |
-| The logged buffers do not explain the footprint: cutting the compute reservation to a quarter did not lower it, and 87 to 125 MB after load is unexplained; the reservation itself is sized for full-vocabulary logits (128 × 248,320 × 4 bytes = 121.25 of 124.01 MiB) | **[computed]** from the measured rows ([research, 4.3](research/2026-11-20-basal-on-apple-devices.md#43-iphone-and-ipad-why-pico-as-published-fails)) | The iOS model must shrink what grows with pico, and the spike breaks the footprint down by step (30.10) |
+| The footprint after load is the Metal backend plus the vocabulary, not a logged buffer. Metal charges 74 to 76 MB even at `n_gpu_layers` 0 and is removable only by building llama.cpp without it; the vocabulary charges about 0.28 KB per kept token, so 72 MB for pico and 14.7 MB for `pico-t`. Loading only pico's vocabulary costs 150.4 MB, above the 130 MB iOS cap by itself | **[measured]** [M-2026-11-24](measurements/2026-11-24-decision-runtime-spike/index.md) | The iOS profile needs both a Metal-free build (30.2) and a smaller vocabulary (30.3); this supersedes the earlier unexplained residue |
+| The compute reservation is sized for a whole micro-batch of full-vocabulary logits and is controlled by `n_outputs_max`, which defaults to `n_batch`: 503.0 MiB at `n_ubatch` 512, and 60.0 MiB when it is set to `n_seq_max`. The reservation is virtual, so cutting it did not move the measured peak, and a value below `n_seq_max` aborts the process | **[measured]** M-2026-11-24 | `n_outputs_max` is part of the envelope (30.2), and PERF-08 rejects a value below `n_seq_max` |
 | GPU paths on iPad: Core ML GPU units reached 124 to 187 MB and ran slower than CPU; llama.cpp Metal selected the GPU but returned no first logits | **[measured]** M-2026-11-11 | GPU is forbidden on iOS (PERF-08) |
 | "Safari extensions run in the background" (Apple engineer, about Foundation Models rate limits) | **[verified]** [Apple Developer Forums](https://developer.apple.com/forums/thread/789788) | Background restrictions may apply to the handler; every request must work after a cold start (30.6) |
 | On iOS the containing app is usually not running while its extension runs, and the extension cannot call it | **[verified]** [App Extension Programming Guide](https://developer.apple.com/library/archive/documentation/General/Conceptual/ExtensibilityPG/ExtensionOverview.html) | No app-hosted inference on iOS |
@@ -142,9 +143,10 @@ Legend: --> call or message; [ ] component; { } platform-specific part.
 - **Concurrency [design choice].** The handler owns each loaded model
   through one serial executor: one load or one item at a time, never two
   loads at once, and one sequence per `llama_decode` (30.1). The state of an
-  item is decoded once and reused for each filter's question by copying its
-  sequence or restoring a saved sequence state; which of the two is exact on
-  pico, or neither, is decided by the spike (30.5 item 5, 30.10). The background keeps at
+  item is decoded once and each filter's question continues from it by
+  **copying the sequence** (`llama_memory_seq_cp`), which M-2026-11-24
+  measured as exact and as the cheapest of the three mechanisms tried
+  (30.5 item 5). The background keeps at
   most one request in flight per tab and drops items that left the viewport
   before sending.
 
@@ -155,11 +157,31 @@ From M-2026-11-11 and basal's own measurement; PERF-08 enforces the
 
 | Backend | iOS and iPadOS | macOS | Evidence |
 |---|---|---|---|
-| llama.cpp CPU, mapped, repacking off, one sequence per decode | **Default** | **Default** | **[measured]** Mac pico peak 248 MB with one sequence, 414 MB with 8; iOS: pico as published did not fit, `pico-t` unmeasured |
-| llama.cpp Metal | **Forbidden** | Not used until measured | **[measured]** iPad: GPU selected, no first logits; Mac: not measured |
+| llama.cpp CPU, mapped, repacking off, one sequence per decode | **Default** | **Default** | **[measured]** Mac pico peak 248 MB with one sequence, 414 MB with 8; iOS `pico-t` peak 118.3 MB with the 30.3 envelope (M-2026-11-24) |
+| llama.cpp Metal | **Forbidden, and excluded from the build** | Not used until measured; the measured Mac rows of M-2026-11-11 and M-2026-11-24 were taken with it linked | **[measured]** iPad: GPU selected, no first logits (M-2026-11-11). `n_gpu_layers` 0 does not exclude it: the prebuilt framework assigns part of the graph to Metal, logs a 30.1 MiB `MTL0` buffer, charges 74 to 76 MB and runs 1.5 times faster than the same release built without it (M-2026-11-24) |
+| Accelerate BLAS (`GGML_BLAS` with the Apple vendor) | **On** | **On** | **[measured]** M-2026-11-24: on the floor iPad it costs about 27 MB of peak and gives 1.9 to 2.8 times the speed, so `pico-t` is 118.3 MB and 2,930 ms per item with it against 91.6 MB and 5,427 ms without |
 | Several sequences in one `llama_decode` | **Forbidden** | **Forbidden** | **[verified]** non-finite logits for pico (30.1) |
 | llama.cpp weight repacking, `mlock`, memory mapping off | **Forbidden** | **Forbidden** | **[measured]** repacking replaced 506 MiB of mapped weights with a 761.88 MiB copy in process memory (977 MB after load instead of 177 MB, peak 1,009 to 1,165 MB) and made prefill about 10 times slower |
 | Core ML, any compute unit | Not used | Not used | No basal model ships a Core ML export; the encoder rows of M-2026-11-11 stay as history |
+
+### The llama.cpp build is part of the envelope
+
+**[design choice, measured]** Two settings that decide most of the handler's
+footprint are chosen when llama.cpp is built, not when it is configured, so
+the release tag alone does not identify the runtime. The extension targets of
+both platforms build their own XCFramework from the pinned `b12110` source
+with `GGML_METAL=OFF` and `GGML_BLAS=ON` (Apple vendor), and the envelope
+records the resulting binary's digest beside the tag.
+
+The reason is that nothing a running handler can do removes the Metal charge.
+A `llama_model_params.devices` list holding only the CPU device does not
+**[measured]**, `n_gpu_layers` 0 does not, and an app extension cannot set the
+environment variable that would. Leaving Metal linked spends 74 to 76 MB of
+the 130 MB iOS cap on a backend this profile forbids
+([section 29.2](29-device-performance.md#292-measured-facts)). PERF-08
+therefore checks the built product and not only a settings value: the runtime
+reports its registered backends at start-up, and a registered GPU backend
+fails the check on iOS.
 
 ## 30.3 iOS and iPadOS profile: `ios-decision`
 
@@ -169,14 +191,17 @@ From M-2026-11-11 and basal's own measurement; PERF-08 enforces the
 | Training | None of its own. Derived from the active `macos-decision` model: the vocabulary trim of its weights (stock or fused), or a student that learns its answers (8.10) |
 | Contract | The basal decision contract of 30.4, the same on both platforms |
 | Tokenizer | pico's tokenizer trimmed by the trim step: text whose tokenization uses only kept merges tokenizes as before, other text falls back to shorter pieces; every code stays a single token (DEC-01, TOK-01) |
-| Size | About 585 MB at Q8_0 for 40,000 kept tokens **[computed; assumption: 40,000 kept tokens, `token_embd` stored at Q8_0]**, under the 600 MB cap (29.3) |
-| Runtime | llama.cpp `b12110` XCFramework, CPU, weights mapped from the App Group container, `mlock` off, repacking off, `kv_unified` on, `n_seq_max` 2 (the state and one question), one sequence per `llama_decode` **[design choice]**. `n_ctx`, `n_ubatch` and threads are set by the spike |
-| Memory | Unknown. Under the 130 MB cap, the idle handler (3.0 MB), the KV cache at `n_ctx` 2,048 (25.2 MB), two recurrent states (40.4 MB) and the output (0.3 MB) leave 61.1 MB for everything else, including prefill growth **[computed]**. For pico that was 87.4 to 124.7 MB after load plus 45.5 MB in prefill **[measured; computed]**, so `pico-t` fits only if the trim removes most of it **[assumption]**; otherwise a distilled student is needed. Ledger in 29.4 |
-| Latency | pico prefilled 256 tokens in 473 ms and 512 in 937 ms on the iPad Air M3 CPU, about 540 tokens per second **[measured, one run that did not repeat]**. Per item: the state plus each asked filter's question (30.5). iPhone unmeasured |
+| Size | 575,619,136 bytes at Q8_0 for 40,000 kept tokens **[measured, M-2026-11-24]**, under the 600 MB cap, which also bounds the cut-off from above (29.3) |
+| Runtime | llama.cpp `b12110` built from source with `GGML_METAL=OFF` and `GGML_BLAS=ON` (30.2), CPU, weights mapped from the App Group container (`load_mode = MMAP`), `use_extra_bufts = false`, `kv_unified` on, `n_seq_max` 2 (the state and one question), `n_outputs_max` 2, `n_rs_seq` 0, one sequence per `llama_decode`. Measured shapes: `n_ctx` 1,024 with `n_ubatch` 64 or 128, 4 threads **[measured, M-2026-11-24]**; the qualifying run sets the values that reach `perf/budgets.yaml` |
+| Memory | Peak **118.3 MB** on the floor iPad with `n_ctx` 1,024, `n_ubatch` 64 and ten active filters over a 358-token state, repeated over three fresh processes, against the 130 MB cap; 112.1 MB at `n_ctx` 512 with `n_ubatch` 64, 125.5 MB at `n_ctx` 1,024 with `n_ubatch` 128, and 138.9 MB at `n_ctx` 2,048 with `n_ubatch` 128, which is over the cap **[measured, M-2026-11-24, app process]**. Of the total, the vocabulary is 14.7 MB and the two recurrent states are 40.4 MB. Ledger in 29.4 |
+| Latency | Per item, ten real Polish filters with the state read once: **2,930 ms** at `n_ctx` 1,024 and `n_ubatch` 64 and 2,846 ms at `n_ubatch` 128 over a 358-token state, 2,077 ms over a 231-token state **[measured, M-2026-11-24, floor iPad]**. A question costs 164 to 196 ms whatever the state length, so the cost is the state prefill once plus a constant per filter (30.5 item 10). iPhone unmeasured |
 | Fallback inside the profile | None: there is no second model. The governor shrinks the prefetch window, then pauses, and items stay visible (29.9) |
 
 Rejected for iOS: pico as published (every iPhone run killed and iPad runs
-over the cap after load **[measured]**), the derived multilingual-e5-small
+over the cap after load **[measured]**; with Metal excluded from the build and
+the smallest shapes measured it still peaked at 178.0 MB on the iPad and
+163.5 MB on the Mac, so no configuration fits **[measured, M-2026-11-24]**),
+the derived multilingual-e5-small
 encoder (another architecture with fixed outputs that cannot be asked a new
 question; rejected by the owner on 2026-11-20), GPU compute (30.2),
 non-basal small decoders such as SmolLM2-135M, Qwen3-0.6B and Gemma 3 270M
@@ -191,8 +216,8 @@ in Safari extensions), JavaScript inference (non-persistent background).
 | Model | `Remek/basal-omni-pico-GGUF`, file `basal-omni-pico-Q8_0.gguf`, 811,843,104 bytes, SHA-256 `f8ef7349c730fca055c01255cdaa5c7b94848285d634b61996bbde5835437354` **[measured; verified unchanged at revision `f13a8cd5`]**, unchanged: no adapter, head or question is baked into the stock model |
 | Role | The primary model: the only model trained or fine-tuned, and the parent of every `ios-decision` artifact (8.10) |
 | Why pico | Only commercially usable basal file under the 900 MB artifact cap (30.1); Werdykt 0.660 against 0.618 for basal-2.0-mini **[verified, basal README]**; the model basal's fine-tuning guide tested end to end on a Mac. Trade-off: out of domain its calibrated answers are overconfident (ECE 0.138 on Werdykt **[verified, pico card]**); the user's thresholds apply to these probabilities (30.5) |
-| Runtime | llama.cpp release `b12110` XCFramework, pinned by SHA-256, CPU backend, through `BasalRuntime` (30.2). Temperatures from the model's `CALIBRATION.json` (the GGUF repository's `CALIBRATION.gguf.json` holds the same temperatures **[verified]**), one option order as the file states. Metal only after it is measured on the Mac |
-| Envelope | Memory mapping on, `mlock` off, weight repacking off, `kv_unified` on, `n_ctx` 2,048, `n_batch` and `n_ubatch` 512 and 4 threads **[measured configuration, M-2026-11-11]**; `n_seq_max` 2 and one sequence per `llama_decode` **[design choice; the measured counts are 1 and 8 sequences, so 2 is set by the spike]** |
+| Runtime | llama.cpp release `b12110`, built from source with `GGML_BLAS=ON` and pinned by the binary's SHA-256, CPU backend, through `BasalRuntime` (30.2). Temperatures from the model's `CALIBRATION.json` (the GGUF repository's `CALIBRATION.gguf.json` holds the same temperatures **[verified]**), one option order as the file states. Metal is partly measured: linking it costs 74 to 76 MB of footprint, which the 730 MB Mac cap can afford, and gives 1.5 times the speed on the same prompts **[measured, M-2026-11-24]**; whether the Mac profile takes that trade is still open (30.9 item 3) |
+| Envelope | `load_mode = MMAP`, `use_extra_bufts = false`, `kv_unified` on, `n_ctx` 2,048, `n_batch` and `n_ubatch` 512 and 4 threads **[measured configuration, M-2026-11-11]**; `n_seq_max` 2, `n_outputs_max` 2 and one sequence per `llama_decode` **[measured, M-2026-11-24]**. The M-2026-11-11 rows and the Mac rows of M-2026-11-24 were taken with the prebuilt XCFramework, which links Metal and assigns part of the graph to it even at `n_gpu_layers` 0, so they are not CPU-only rows (30.2) |
 | Request | One format-2 prompt per asked filter: the template and system message, the item text as the state, the filter's question and options, and the prefill `{"answer": "` (30.5) |
 | Memory | 1 sequence: 177 MB after load, peak 234 to 248 MB. 8 sequences: 325 MB after load, peak 390 to 414 MB **[measured]**. 2 sequences are unmeasured and bounded by those rows; ledger in 29.4 |
 | Latency | Prefill 256 tokens 345 to 358 ms, 512 tokens 626 to 648 ms; first load of a session 4.9 s, later 0.30 s **[measured: MacBook Air M4 on AC power, chat template with synthetic text]**, about 730 to 800 tokens per second. Per item: the state plus each asked filter's question (30.5) |
@@ -286,12 +311,19 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    still asked, so a later threshold or hiding-answer change applies from the
    cache without inference.
 5. **The state once.** The runtime decodes the template, system message and
-   state once per item and continues each question from that point (30.2).
-   The template and system message are the same for every item of one
-   language and may be kept between items. If the spike finds that neither a
-   sequence copy nor a saved state is exact on the model
-   (`state_reuse: none`), each prompt is decoded from its first token
-   instead, as basal's GGUF mode does, at the higher cost of item 10.
+   state once per item and continues each question from that point by copying
+   the sequence (30.2). The template and system message are the same for every
+   item of one language and may be kept between items. **[measured,
+   M-2026-11-24]** Of the three mechanisms tried, the sequence copy is exact
+   (its probabilities matched prompts decoded from their first token to
+   0.000e+00 on the Mac and 3.6e-03 on the iPad, inside MODEL-05's 0.01) and
+   the cheapest; a saved sequence state is also exact but allocates 25.2 MB,
+   which takes the iPad peak to 151.0 MB and over the cap; rolling a sequence
+   back by a partial removal is refused by the recurrent memory, and
+   `n_rs_seq` does not enable it and doubles the recurrent buffer, so it stays
+   0. If a later model supports none of them (`state_reuse: none`), each
+   prompt is decoded from its first token instead, as basal's GGUF mode does,
+   at the higher cost of item 10.
 6. **The filter gate, in pure policy.** The answer is a calibrated probability per
    option. `EvaluatePresentation` sums the probabilities of the filter's
    hiding answers (for a scale, of the levels at or above the chosen level)
@@ -310,14 +342,33 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
 9. **Limits [design choice].** `max_active_filters` lives in
    `perf/budgets.yaml` and is set by the spike so that an item asked every
    active filter meets `item_latency_p95_max_ms` on the floor iPhone; the
-   design target is 10. A question has at most 300 characters; categories
+   design target is 10. **[measured, M-2026-11-24]** The target costs at least
+   `10 x c`, about 1.7 s per item on top of the state prefill, on the faster
+   of the two devices measured. If a per-item p95 near 2 s is wanted, the
+   measured ceiling on the floor iPad is about 6 filters at a 407-token state
+   and about 9 at a 231-token state **[computed from item 10]**. The floor
+   iPhone is unmeasured and decides the value. A question has at most 300 characters; categories
    have 2 to 10 answers of at most 60 characters each.
 10. **Cost.** Per item: the state once, plus one question for each active
-    filter; the formula and an example are in
-    [research 2026-11-20, 5.2](research/2026-11-20-basal-on-apple-devices.md#52-cost-model).
-    Ten filters of 40 tokens over a 150-token state are about 590 tokens:
-    about 0.7 s on the floor Mac CPU and 1.1 s on the iPad CPU
-    **[computed from measured prefill rates; assumption: lengths]**.
+    filter. **[measured, M-2026-11-24]** The cost is not proportional to the
+    total token count, because a question costs the same whatever the state
+    length (164 to 196 ms on the floor iPad for states of 142 to 762 tokens,
+    about 172 ms on the floor Mac):
+
+    ```text
+    item_ms  =  state_prefill(S)  +  N x c
+    Legend: S = state tokens, N = active filters,
+            c = per-question constant, about 170 ms on both measured devices.
+    ```
+
+    Measured sizes: the template, system message and `State:` prefix are 37
+    tokens, and one filter's question, options and prefill are 45 to 80 tokens
+    in Polish, so ten filters are 605 tokens and not the 400 that
+    [research 2026-11-20, 5.2](research/2026-11-20-basal-on-apple-devices.md#52-cost-model)
+    assumed. Ten real Polish filters took 2,007 ms on the floor Mac over a
+    128-token state and 2,077 ms on the floor iPad, against the 0.7 s and
+    1.1 s that research computed, and 2,846 ms on the iPad over a 407-token
+    state.
 11. **When it is slow.** The governor (29.9) classifies visible items first,
     shrinks the prefetch window and then pauses. It never skips a filter,
     shortens a question or cuts the state; an item that is not yet decided
@@ -429,7 +480,10 @@ the license of every input in the
 
 Answered by M-2026-11-11: the mobile limit and its kill reason, how mapped
 and copied weights count, GPU behavior on iPad, pico on all three devices,
-and iPad lifetime with a model resident. The inference cases below precede
+and iPad lifetime with a model resident. Answered by M-2026-11-24 on the Mac
+and the iPad: where the footprint goes, `pico-t`'s size and fit, state reuse,
+the cost model and the tokenizer, all in the feasibility tier of 30.10. The
+inference cases below precede
 R2; item 7 is due before R1's first submission and item 8 belongs to R3
 production, not R2 artifact acceptance:
 
@@ -471,6 +525,30 @@ spike runs under the 29.8 protocol on the three floor devices with the real
 digests. Device rows run inside Safari under the
 [physical-device protocol](research/pico-mobile-protocol.md), which defines
 the fixtures, watchdog, Mac reference and per-device verdicts.
+
+**Two tiers [design choice, 2026-11-24].** The paragraph above and the
+protocol are the **qualifying tier**: the production runtime, the extension
+handler, every floor device, three fresh processes per shape. It alone admits
+a model or writes a value. A **feasibility tier** is allowed before the
+production runtime exists, because `BasalRuntime` is R2 code while the choice
+between `pico-t` and a student has to be made before R2 is written. A
+feasibility run may use a harness and an app process, must record both
+deviations, may set no value in `perf/budgets.yaml` and qualifies nothing;
+its purpose is to choose between candidates and to size the work.
+
+**What the feasibility run of 2026-11-24 settled**
+([M-2026-11-24](measurements/2026-11-24-decision-runtime-spike/index.md)), on
+the floor Mac and the floor iPad only:
+
+| Step | Outcome |
+|---|---|
+| 1 Conformance | Open. `basal-selfcheck` needs the Swift runtime. Prompts and reference token IDs did come from basal's own code at the pinned revision, and llama.cpp reproduced its token IDs exactly for every fixture, on both devices |
+| 2 Trim | Done. `pico-t` exists: 40,000 kept tokens, 39,433 merges, 575,619,136 bytes. Fed identical token pieces it matches pico bit for bit; fed the same text it does not, because no realistic prompt tokenizes identically, and the answers move by up to 0.38 (8.10) |
+| 3 Memory | Answered for the Mac and the iPad, and the breakdown by step found that the unexplained footprint is the Metal backend and the vocabulary (30.1). The floor iPhone and the handler stay open |
+| 4 State reuse | Answered: the sequence copy is exact and cheapest (30.5 item 5) |
+| 5 Latency | Answered for 1 and 10 filters on the Mac and the iPad, with the corrected cost model (30.5 item 10). The floor iPhone, the 5 and 15 filter points and Metal on the Mac stay open |
+| 6 Tokenizer on the host | Answered: the full and the trimmed tokenizer load without weights and give llama.cpp's token IDs |
+| 7 Decision | Open. `pico-t` is the candidate to qualify; every value stays `null` until the qualifying tier runs |
 
 1. **Conformance.** `BasalRuntime` on the floor Mac reproduces the DEC-01
    golden prompts and passes the unmodified `basal-selfcheck` against the

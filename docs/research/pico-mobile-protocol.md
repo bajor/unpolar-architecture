@@ -1,6 +1,13 @@
 # Basal typed decisions inside Safari on physical devices
 
-**[design choice]** This is an unexecuted protocol. It is the physical-device
+**[design choice]** This protocol is unexecuted. Its **feasibility tier**
+([section 30.10](../30-inference-placement.md#3010-the-decision-runtime-spike))
+has run, on the floor Mac and the floor iPad, outside Safari and without
+`BasalRuntime`:
+[M-2026-11-24](../measurements/2026-11-24-decision-runtime-spike/index.md)
+chose `pico-t` as the candidate, measured where the footprint goes, settled
+state reuse and corrected the cost model, and set nothing. What follows is the
+qualifying tier, unchanged. It is the physical-device
 procedure for the device rows of the
 [decision-runtime spike](../30-inference-placement.md#3010-the-decision-runtime-spike)
 under [ADR-0032](../adr/0032-basal-runtime-prompts.md), and its result gates
@@ -39,7 +46,12 @@ the GitHub API on 2026-11-24 UTC).
    the existing probe harness, tools, raw logs and artifact pins via the
    [previous measurement](../measurements/2026-11-11-extension-model-load/index.md).
    Record clean source revisions or source snapshots, OS builds, Xcode, signing
-   and device class. Run the limit probe if an OS build changed. Missing
+   and device class, and the llama.cpp build flags and binary digest, which
+   decide most of the footprint
+   ([section 30.2](../30-inference-placement.md#302-shared-design)). Each
+   device must be unlocked and stay awake: a locked device refuses every
+   launch, which is why M-2026-11-24 has no floor-iPhone row. Run the limit
+   probe if an OS build changed. Missing
    hardware, signing or kernel evidence makes that device's result incomplete.
 2. Use llama.cpp b12110 with the candidate's mapped Q8_0 GGUF, CPU except the
    Mac Metal row of spike step 5, and no repack or mlock. Verify stock pico's
