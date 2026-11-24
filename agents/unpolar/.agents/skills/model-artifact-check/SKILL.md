@@ -1,76 +1,90 @@
 ---
 name: model-artifact-check
-description: Use when producing or changing a model artifact or its export code in features/local-training or features/model-management - the derived ios-encoder Core ML model, its heads, the macos-decision GGUF or a model manifest. Validates size caps, lineage, licenses, numerical validity, allowed shapes and the load-time memory charge before the artifact can ship.
+description: Use when producing or changing a model artifact or its export code in features/local-training or features/model-management - the macos-decision basal GGUF, the derived ios-decision GGUF (pico-t or a distilled student), a LoRA adapter, a calibration file or a model manifest. Validates size caps, the basal contract and lineage, licenses, conformance with the basal engine, numerical validity and the load-time memory charge before the artifact can ship.
 ---
 
 # model-artifact-check (draft)
 
 Draft for the unpolar monorepo. Rules: `docs/architecture/08-ml-architecture.md`
-section 8.10 and `29-device-performance.md` sections 29.3 and 29.4. The `make`
-targets are proposed in bootstrap PRs [2/8] and [4/8].
+section 8.10, `30-inference-placement.md` sections 30.2 to 30.4 and
+`29-device-performance.md` sections 29.3 and 29.4. The `make` targets are
+proposed in bootstrap PRs [2/8] and [4/8].
 
-## Export rules for `ios-encoder`
+## Export rules
 
-1. Pinned `coremltools` version from `uv.lock`; `mlprogram`; float16 compute.
-2. Attention mask: a finite additive mask. The float32 minimum overflows in
-   float16 and produced NaN outputs in M-2026-11-11.
-3. int8 linear weights; 4-bit palettized embedding table; vocabulary trimmed
-   to the derivation corpus.
-4. One artifact holds batch 1 and batch 8, 128 tokens, with shared weights
-   (enumerated shapes or multiple functions). Only shapes in the envelope.
-5. Compile ahead of time with `xcrun coremlcompiler compile`. The handler never
-   compiles.
-
-For `macos-decision`: the GGUF file is pinned by SHA-256. No re-quantization
-or format change without a new device measurement.
+1. Every model is a basal model directory: GGUF weights, `basal.json` with
+   `"prompt": 2`, tokenizer, chat template and a calibration file of format 2
+   that states its option orders. An adapter is fused into its base with
+   `basal-fuse-adapter` and exported with `basal-export-gguf`; no adapter
+   ships unfused. The lineage ends at a base in the basal register
+   (REQ-BASAL-MODELS).
+2. `macos-decision`: stock pico Q8_0, pinned by SHA-256. No re-quantization or
+   format change without a new device measurement.
+3. `ios-decision`, `pico-t`: produced only by the `local-training derive` trim.
+   It keeps the byte tokens, every format-2 code as a single token, the chat
+   template's control tokens and the Latin-script tokens up to the merge-rank
+   cut-off, adds every token and merge on the merge chain of each kept token,
+   drops the other embedding rows and merges, and stays Q8_0 like its
+   parent.
+4. `ios-decision`, student: pico's architecture with fewer layers and the
+   trimmed tokenizer, distilled only on answers of the shipped primary tuple.
+5. No file or manifest carries a category head, a question list or prompt text
+   (DEC-02).
 
 ## Steps
 
-1. Manifest: run `make check-models`. MODEL-01 (artifact bytes for all shapes
-   together within the cap), MODEL-04 (`derived_from`, recipe and derivation
-   record digests for `ios-encoder`), BUDGET-02 (a `macos-decision` manifest
-   carries a request budget that matches its tokenizer and wrapper, a category
-   head with one row per category, and no prompt text),
-   BUDGET-03 (every budget number cites a measurement) and LIC-01 (every input
-   approved in `licenses.yaml`) must pass.
-2. Numerical validity: run `make check-artifact PROFILE=<profile> ARTIFACT=<path>`
+1. Manifest: run `make check-models`. MODEL-01 (artifact bytes within the
+   cap), MODEL-04 (`derived_from`, recipe and derivation record digests for
+   `ios-decision`, the parent's architecture), DEC-02 (the basal contract and
+   no baked task), BUDGET-03 (every budget number cites a measurement) and
+   LIC-01 (every input approved in `licenses.yaml`) must pass.
+2. Conformance: run `make check-conformance ARTIFACT=<path>` on the macOS host
+   (DEC-01): the model's DEC-01 golden prompts through `BasalRuntime`, then
+   the
+   unmodified `basal-selfcheck` at the pinned tag against the shipped
+   reference of the base model; for a fused or trimmed model, against a
+   reference made by `basal-selfcheck --make-reference` from `basal-serve` on
+   that model's own files.
+3. Numerical validity: run `make check-artifact PROFILE=<profile> ARTIFACT=<path>`
    (MODEL-05).
 
    ```text
-   # ios-encoder units: cpuOnly, cpuAndNeuralEngine; macos-decision: CPU
-   fixtures = "perf/fixtures/model-inputs-v1.jsonl"
-   for shape in artifact.shapes:
-     reference = predict(artifact, cpuOnly, shape, fixtures)
-     for unit in envelope.compute_units_allowed(profile):
-       outputs = predict(artifact, unit, shape, fixtures)
-       require all(isfinite(x) for x in every output)
-       require max_abs_diff(outputs, reference) <= 0.01
+   fixtures = "perf/fixtures/decision-prompts-v1.jsonl"
+   for prompt in fixtures:
+     p = readout(artifact, prompt)          # calibrated, one option order
+     require all(isfinite(x) for x in p)
+     if artifact.kind == "trim" and uses_only_kept_merges(prompt):
+       require max_abs_diff(p, readout(parent, prompt)) <= 0.01
+     if envelope.state_reuse != "none":
+       require max_abs_diff(readout_reused_state(artifact, prompt), p) <= 0.01
    ```
 
-3. Load charge: run `make artifact-load-delta PROFILE=<profile> ARTIFACT=<path>`
+4. Load charge: run `make artifact-load-delta PROFILE=<profile> ARTIFACT=<path>`
    on the host. In a fresh process, measure the footprint before and after load.
    The increment must not exceed the ledger entry. An increment close to the
    file size means the weights were copied: reject.
-4. Derivation record: a student's record names its teacher's tuple hash and
-   has a screen level (section 8.10 step 7). There is no quality check.
-5. Device: hand the artifact to the `unpolar-model-artifact` Buildkite pipeline,
+5. Derivation record: it names its teacher's tuple hash, the recipe digest,
+   the trim rule version or answer corpus digest and the tokenizer digest. There is no
+   quality check.
+6. Device: hand the artifact to the `unpolar-model-artifact` Buildkite pipeline,
    which runs `device-perf` on the floor devices with 3 completions per case.
 
 ## Report
 
 | Check | Result |
 |---|---|
-| Artifact bytes (all shapes) against cap | value and cap |
-| MODEL-04 lineage, BUDGET-02, BUDGET-03, LIC-01 | pass or fail |
-| MODEL-05 per compute unit and shape | finite yes or no; max difference |
+| Artifact bytes against cap | value and cap |
+| MODEL-04 lineage, DEC-02, BUDGET-03, LIC-01 | pass or fail |
+| DEC-01 vectors and `basal-selfcheck` | pass or fail; agreement outside near ties |
+| MODEL-05 readouts, trim and reused state | finite yes or no; max difference |
 | Load increment against ledger | value and entry |
 | Derivation record | present, missing or not applicable |
 
 ## Never
 
-- Ship two copies of the weights for two shapes.
-- Train the iOS model on labels or add example-fitted prototypes; it comes
-  only from `derive` (MODEL-04).
+- Ship a model whose lineage does not end at a registered basal base.
+- Bake a question into weights or add a category head (ADR-0032).
+- Train the iOS model on labels; it comes only from `derive` (MODEL-04).
 - Change the envelope, cap or ledger values in the same change as the artifact.
 
 ## Acceptance

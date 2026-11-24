@@ -6,9 +6,14 @@ polarizing or unwanted. The user defines the filter; the authors do not.
 [Product requirements](docs/02-product-business-architecture.md#20-product-intent-and-user-control)
 are authoritative.
 
-**Status (2026-11-17 UTC):** proposed architecture, under review. No product
-code exists. After approval this content moves into the product monorepo
-`et/unpolar/unpolar` as `docs/architecture/` ([roadmap](docs/25-roadmap.md)).
+**Status (2026-11-20 UTC):** proposed architecture, under review. No product
+code exists. Since 2026-11-20 only basal decision models run, asked the
+user's own filters at run time
+([ADR-0032](docs/adr/0032-basal-runtime-prompts.md),
+[ADR-0033](docs/adr/0033-user-filters-with-gates.md),
+[evaluation](docs/research/2026-11-20-basal-on-apple-devices.md)). After
+approval this content moves into the product monorepo `et/unpolar/unpolar` as
+`docs/architecture/` ([roadmap](docs/25-roadmap.md)).
 
 Proposed R2 experiment: [Pico with dynamic questions on physical iOS devices](docs/research/pico-mobile-protocol.md).
 
@@ -32,7 +37,7 @@ Proposed R2 experiment: [Pico with dynamic questions on physical iOS devices](do
 | Decisions | [12 technology](docs/12-technology-decisions.md), [14 licensing](docs/14-licensing-strategy.md), [ADRs](docs/adr/) |
 | Agents and verification | [17 Entire](docs/17-entire-architecture.md), [20 enforcement](docs/20-enforcement.md), [21 skills](docs/21-skills.md), [22 Apple tooling](docs/22-apple-verification.md), [23 feature map and formal checks](docs/23-feature-maps-and-formal-verification.md), [24 Buildkite](docs/24-buildkite-automation.md), [27 functional core](docs/27-functional-core-verification.md) |
 | Performance and plan | [29 performance engineering](docs/29-device-performance.md), [30 inference profiles](docs/30-inference-placement.md), [18 risks](docs/18-risks-and-unknowns.md), [25 roadmap](docs/25-roadmap.md) |
-| Evidence | Measurements [M-2026-11-10](docs/measurements/2026-11-10-extension-memory-probe/index.md) and [M-2026-11-11](docs/measurements/2026-11-11-extension-model-load/index.md); research on [inference profiles](docs/research/2026-11-11-local-inference-profiles.md) and [commercial use](docs/research/2026-11-11-commercial-use-legal-review.md) |
+| Evidence | Measurements [M-2026-11-10](docs/measurements/2026-11-10-extension-memory-probe/index.md) and [M-2026-11-11](docs/measurements/2026-11-11-extension-model-load/index.md); research on [inference profiles](docs/research/2026-11-11-local-inference-profiles.md), [commercial use](docs/research/2026-11-11-commercial-use-legal-review.md) and [basal on Apple devices](docs/research/2026-11-20-basal-on-apple-devices.md) |
 | Reference | [glossary](docs/context/glossary.md), [config examples](docs/specs/index.md) |
 | Reviews | [2026-11-14 architecture review](docs/research/2026-11-14-architecture-review.md): inconsistencies and blocking gaps, open |
 

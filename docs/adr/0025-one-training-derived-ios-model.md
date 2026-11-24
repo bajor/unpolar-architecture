@@ -4,6 +4,16 @@ status: Proposed
 ---
 # ADR-0025: Train the Mac model once; derive the iOS model from it
 
+**Changed on 2026-11-20 by [ADR-0032](0032-basal-runtime-prompts.md):** the
+derived iOS model keeps pico's architecture and its run-time questions: the
+Mac model's weights (stock, or with the personal adapter fused in) with a
+trimmed vocabulary, or a student of pico's architecture distilled from the
+Mac model's answers. The
+multilingual-e5-small student, head-only derivation and the Mac screen below
+are replaced, and the sentence that the derived model need not keep the
+primary's architecture or arbitrary-question interface is reversed by the
+owner. One training and the lineage rule stand.
+
 **Changed on 2026-11-14 by
 [ADR-0029](0029-llm-named-clusters-no-evaluation.md):** the derivation
 pipeline and lineage below stand, but every evaluation, agreement gate,

@@ -15,12 +15,13 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 | CapturedContent | feedback-collection | Capture ID, bounded `RedactedText` (cut to the [capture window](#capture-window)) or none (metadata-only), detector configuration version ([section 31.2](31-privacy-consent-and-legal-notices.md#312-redaction-on-the-device-before-storage)), Unicode/UTF-8 capture profile, source identity, truncation/reason, time, representation hash, kind (marked or OK sample, with its pair), storage window and tokenizer digest; the export's text hash is not stored (section 10) |
 | FeedbackEvent | feedback-collection | Event/device/account namespace, capture ref, mark/undo operation, causal predecessor IDs |
 | RetentionPolicy | feedback-collection | Revisioned `KeepForever` (default) or `DeleteAfter(days: PositiveDays)`; [expiry authority](#retention-policy) |
-| ClassificationObservation | content-filtering | Exact model/base/adapter/category-head/category-list/runtime/tokenizer/wrapper/profile/input/context revisions; answered or unavailable |
+| FilterObservation | content-filtering | Exact weights/tokenizer/calibration/runtime/profile revisions, item input digest, filter question digest and context revision; answered with probabilities or unavailable ([section 7](07-module-catalog-contracts.md)) |
 | UserPreferences | filter-settings | Immutable revision, enable/reveal settings, filtering on/off and on/off per `SiteId` ([section 6](06-plugin-architecture.md#choosing-sites)) |
+| FilterRevision | filter-settings | Immutable revision of the user's filters: each `FilterId`, question, answer type and answers, hiding answers, threshold, active flag, position and origin (written by the user, added from an example, added from a suggestion with its release digest); at most `max_active_filters` active ([ADR-0033](adr/0033-user-filters-with-gates.md)) |
 | Sync state and delivery receipts | device-sync | Account partition, cloud change state, exact acknowledged IDs/digests, retry/consent scope |
 | DatasetSnapshot | device-sync | Exact eligible event IDs/digests, causal projection, schema/profile versions, sync boundary and the complete [batch index](32-secure-training-model-delivery.md#323-version-1-dataset-and-provider-protocol) digest |
-| Category list and example manifest | local-training | Cluster constants, naming LLM and prompt digests, each category's name, description and cluster size, dropped-cluster count, and the yes and no example IDs ([section 8.8](08-ml-architecture.md#88-personal-training-from-llm-named-clusters)) |
-| ModelArtifact | model-management consumes trainer output | Starting model, purpose, runtime/tokenizer/quantization, category list, dataset/license manifest, signer and content digests; for a derived artifact, `derived_from`, recipe and derivation record digests instead of a training dataset; performance record digest ([section 8.7](08-ml-architecture.md#87-model-release-record)) |
+| Labelled decisions and filter lists | local-training | Cluster constants, the Mac model tuple digest, the filter revision used, each kept cluster's size and its matched filter or suggestion, dropped-cluster count, and the yes and no example IDs ([section 8.8](08-ml-architecture.md#88-personal-training-from-clustered-marks)) |
+| ModelArtifact | model-management consumes trainer output | Starting model, purpose, basal lineage (base and any fused adapter), runtime/tokenizer/quantization, calibration file, trained and suggested filters, dataset/license manifest, signer and content digests; for a derived artifact, `derived_from`, recipe and derivation record digests instead of a training dataset; performance record digest ([section 8.7](08-ml-architecture.md#87-model-release-record)) |
 | Device activation | model-management | Device-local generation and validated complete artifact tuple; user authorization and previous tuple |
 
 ## Capture and synchronization
@@ -61,19 +62,30 @@ prefix within both limits, identically for marks and OK samples on every device.
 The handler must qualify standalone capture tokenization within its ledger before
 R1; missing tokenization yields metadata-only capture, not deferred over-window text.
 Rows record the profile and tokenizer digest. Model choice never rewrites rows.
-R2 inference and R3 training may read a smaller prefix, never more than the stored
-window; their own budgets are measured separately (BUDGET-04).
+**[user requirement, 2026-11-20]** R2 inference and R3 training use the stored
+window's text as the format-2 state, never more and never a shorter cut for
+speed (REQ-RUNTIME-PROMPTS, BUDGET-04); each model counts its own tokens only to
+check that a prompt fits its context
+([section 30.5](30-inference-placement.md#305-filters-at-inference)).
+**[design choice, 2026-11-20; pending owner confirmation, section 18]** Because
+the stored window is the most of an item any model reads, R1 sets
+`storage_token_limit` from collection measurements, and from R2 every profile's
+`n_ctx` must hold the template, a state at that limit, the longest allowed
+filter and the prefill (DEC-02). A model that cannot is not activated; the
+window is never shortened to fit a model.
 
 ## Cache identity and lifetime
 
 Training dedup identity is distinct from inference-cache identity. The latter
-includes exact bounded input/context, normalization, tokenizer, wrapper,
-category head, post and request token limits, and
-base/adapter/category-list/runtime/quantization revisions. Policy instructions
-additionally bind policy/reveal/page generations and are not reused as model
-results. Changing a model, rollback or context cannot reuse obsolete
+includes the exact bounded input (the stored-window text and site), context,
+normalization, the filter's question digest (type, question and answers as
+rendered), language, and weights/tokenizer/calibration/runtime/quantization
+revisions. Its value is the calibrated probabilities, never a cover decision:
+hiding answers and thresholds are applied by policy and are not part of the key,
+so a threshold change needs no inference. Policy instructions additionally bind
+filter/policy/reveal/page generations and are not reused as model results. Changing a model, rollback or context cannot reuse obsolete
 classifications. Cache is memory-only, bounded by an approved profile, and
-cleared when its ownership scope ends. No cache dump of raw text enters CI.
+cleared when its ownership scope ends. No cache dump of raw text or filter text enters CI.
 
 ## Persistence and egress policy
 
@@ -83,14 +95,15 @@ cleared when its ownership scope ends. No cache dump of raw text enters CI.
 | OK sample (one per minus mark, redacted, linked to its mark) | Yes | Yes when enabled/account available | Explicit authorized snapshot only | Synthetic/redacted reproduction only |
 | Marked capture (redacted text only, 31.2) + event | Yes | Yes when enabled/account available | Explicit authorized snapshot only | Synthetic/redacted reproduction only |
 | Settings/revisions | Yes | User configuration sync | No | Synthetic only |
+| Filters (questions, answers, filter gates, origin) | Yes | User configuration sync, sensitive fields as encrypted values (R3) | Explicit authorized snapshot only, shown in its preview | Synthetic only |
 | Endpoint secrets and trust keys | Platform secure storage | No content-record copying | Protocol-scoped authentication only | Never |
 | Model choices, one for Mac and one for iPhone and iPad: release digest, model tuple hash, generation ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model) rule 6) | Yes | User configuration sync | No | Synthetic only |
-| Model performance records (device cost only) and category lists | Yes, in the model history | With the model choice metadata | Premium keeps the releases it produced until the user asks for removal ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model) rule 8) | Synthetic only |
+| Model performance records (device cost only) and trained and suggested filter lists | Yes, in the model history | With the model choice metadata | Premium keeps the releases it produced until the user asks for removal ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model) rule 8) | Synthetic only |
 | Model weights | Local artifact store | Metadata only in CloudKit; explicit file transfer separate | Trainer owns authorized input/output | Approved public/synthetic artifacts only |
 | Logs, screenshots, crash dumps, traces | Bounded diagnostic policy | No automatic upload | No automatic upload | Private access, redaction and retention policy |
 
-Captures, events, snapshots, category lists, personal adapters and the model
-choice are special-category data by default: protection `complete`, excluded
+Captures, events, snapshots, filters, trained and suggested filter lists,
+personal models and the model choice are special-category data by default: protection `complete`, excluded
 from backups, and off the device only by sync or a confirmed transfer
 ([section 31.1](31-privacy-consent-and-legal-notices.md#sensitive-by-default)).
 

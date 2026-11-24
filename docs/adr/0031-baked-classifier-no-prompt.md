@@ -1,9 +1,18 @@
 ---
 type: ADR
-status: Proposed
+status: Superseded
+superseded_by: "0032"
 supersedes: "0030; the Jev-type inference contract of section 30.4 (2026-11-11); the Swift prompt port in ADR-0022"
 ---
 # ADR-0031: Bake the task into the Mac model; send only the post
+
+**Superseded on 2026-11-20 by [ADR-0032](0032-basal-runtime-prompts.md):**
+the model is asked the user's own filters at run time in basal's prompt
+format 2 ([ADR-0033](0033-user-filters-with-gates.md)), so no question,
+adapter or category head is baked into it, the post is not cut to a
+performance budget, and the request budget and its gates are removed. The
+text below is kept as the rejected approach; links to the sections it
+specified now lead to the current views, which replace them.
 
 ## Context
 
@@ -45,7 +54,7 @@ Evidence **[verified, sources read 2026-11-14]**:
 - **No prompt ships.** A request is the model's fixed wrapper tokens and the
   post cut to its first tokens. It holds no rubric, question, category text
   or instruction
-  ([section 30.10](../30-inference-placement.md#3010-request-budget-post-limit-request-size-and-parallelism)).
+  ([section 30.10](../30-inference-placement.md)).
 - **Readout: a category head on the last token [design choice].** llama.cpp
   returns the hidden state at the request's last token (pooling `last`); the
   app multiplies it by the model's category head, a matrix of categories
@@ -60,8 +69,8 @@ Evidence **[verified, sources read 2026-11-14]**:
 - **The budget stays, as a request budget.** Post token limit, wrapper
   tokens, request token limit, parallel sequences and measured pass latency,
   part of the model tuple hash and swapped with the model
-  (REQ-REQUEST-BUDGET). No number is set before the measurement spike
-  ([30.10.5](../30-inference-placement.md#30105-the-spike-measure-first-then-set-numbers)).
+  (the request-budget requirement, removed on 2026-11-20). No number is set before the measurement spike
+  ([30.10.5](../30-inference-placement.md)).
 - **Store one bounded prefix.** **[design choice, amended 2026-11-17]** The
   [capture window](../09-data-architecture.md#capture-window) is independent of
   model choice, so R1 collection works before inference exists.
@@ -87,7 +96,7 @@ Rejected:
   the wrapper, and every other token is the post. A category costs one head
   row at inference, so the number of categories is not limited. Non-post
   tokens must stay under half of every request. The per-category accounting
-  is in [section 30.10.2](../30-inference-placement.md#30102-the-budget-record).
+  is in [section 30.10.2](../30-inference-placement.md).
 - Derivation scoring reads only the post: about 4.2 hours for 100,000 items
   of 128 tokens instead of 25 to 46 hours **[computed from the measured 840
   tokens/s]**. The stock bake's teacher pass still costs 25 to 46 hours, once
@@ -113,7 +122,7 @@ Rejected:
 
 ## Verification
 
-Specification: [section 30.10](../30-inference-placement.md#3010-request-budget-post-limit-request-size-and-parallelism).
+Specification: [section 30.10](../30-inference-placement.md).
 Gates BUDGET-01 to BUDGET-04 in [section 20](../20-enforcement.md); MODEL-03
 rejects a Mac model whose head, template and category list disagree;
 MODEL-05 checks that the native head reproduces the framework's head outputs

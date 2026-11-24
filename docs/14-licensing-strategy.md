@@ -22,7 +22,7 @@ source for that license, not an agent's summary.
 | Dataset | Immutable source/content revision, actual applicable terms, collection/annotation provenance, permitted uses, attribution and restrictions |
 | Personal capture/export | User-controlled private material, destination consent and retention/deletion contract; not project-owned public training data |
 | Produced model/adaptation | Dataset/base lineage, applicable inherited obligations and explicit redistribution approval; no automatic Apache relicensing |
-| Distillation corpus and derived model | Corpus terms must permit training use. The derived model card lists the student initialization license (e5-small MIT), the primary it learned from (pico, Apache-2.0, with Qwen attribution) and the corpus terms; Apache-2.0 allows distributing them either way, because the card carries the notices ([review, section 5](research/2026-11-11-commercial-use-legal-review.md#5-derived-ios-weights)) |
+| Distillation corpus and derived model | A student's corpus terms must permit training use; the vocabulary trim reads no corpus. The derived model card (`pico-t` or a student) lists pico (Apache-2.0, with Qwen attribution) as its parent and initialization, and the corpus terms; Apache-2.0 allows distributing it because the card carries the notices ([review, section 5](research/2026-11-11-commercial-use-legal-review.md#5-derived-ios-weights)) |
 
 **[verified, upstream licenses]** Copied skill notices are MIT:
 [pstack](https://github.com/backnotprop/pstack/blob/4161d4ef5051574e825ffe70e2f43a2e49e4b3db/LICENSE)
@@ -62,13 +62,10 @@ conditional status.
 
 | Item | Role | License and lineage | Status |
 |---|---|---|---|
-| [`Remek/basal-omni-pico`](https://huggingface.co/Remek/basal-omni-pico), `-GGUF` | Primary model (Mac) and distillation teacher | Apache-2.0. Full fine-tune of [`Qwen/Qwen3.5-0.8B-Base`](https://huggingface.co/Qwen/Qwen3.5-0.8B-Base) (Apache-2.0); distillation targets from basal-omni-1.0-ultra (Gemma 4 31B, Apache-2.0) | Approved; keep Apache-2.0 notice and Qwen attribution. Its manifest names no original text sources; like Qwen3.5 and Gemma 4, it is used on the strength of its published license ([review, section 2](research/2026-11-11-commercial-use-legal-review.md#2-pico-training-mix)) |
-| [`Remek/basal-omni-1.1-max`](https://huggingface.co/Remek/basal-omni-1.1-max) (12B; [`basal-omni-1.0-max-GGUF`](https://huggingface.co/Remek/basal-omni-1.0-max-GGUF) for llama.cpp, 9,786 MB at Q6_K) | Cluster naming LLM (8.8) and synthetic-text generator; never shipped | Apache-2.0; base `google/gemma-4-12B-it`, Apache-2.0 ([Gemma 4 license](https://ai.google.dev/gemma/docs/gemma_4_license)) | Approved. Google's Prohibited Use Policy binds only models under the Gemma Terms of Use, which exclude Gemma 4 ([review, section 1](research/2026-11-11-commercial-use-legal-review.md#1-gemma-4-and-googles-prohibited-use-policy)) |
-| [`intfloat/multilingual-e5-small`](https://huggingface.co/intfloat/multilingual-e5-small) | Student initialization (iOS) | MIT; initialized from Multilingual-MiniLM-L12-H384 | Approved; keep MIT notice |
-| [`sdadas/mmlw-e5-small`](https://huggingface.co/sdadas/mmlw-e5-small) | Alternative student initialization | Apache-2.0; from multilingual-e5-small, distilled with `BAAI/bge-base-en` as teacher | Approved; keep notices |
-| [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/LICENSE) | Mac runtime and corpus scoring | MIT | Approved |
-| [coremltools](https://github.com/apple/coremltools/blob/main/LICENSE.txt) | iOS export and quantization | BSD-3-Clause | Approved |
-| [basal engine](https://github.com/rkinas/basal/blob/main/LICENSE) | Prompt format for the stock bake's teacher, and fine-tuning tools | Apache-2.0 | Approved; keep NOTICE |
+| [`Remek/basal-omni-pico`](https://huggingface.co/Remek/basal-omni-pico), `-GGUF` | Primary model (Mac), parent of `pico-t` and distillation teacher | Apache-2.0. Full fine-tune of [`Qwen/Qwen3.5-0.8B-Base`](https://huggingface.co/Qwen/Qwen3.5-0.8B-Base) (Apache-2.0); distillation targets from basal-omni-1.0-ultra (Gemma 4 31B, Apache-2.0) | Approved; keep Apache-2.0 notice and Qwen attribution. Its manifest names no original text sources; like Qwen3.5 and Gemma 4, it is used on the strength of its published license ([review, section 2](research/2026-11-11-commercial-use-legal-review.md#2-pico-training-mix)) |
+| [`Remek/basal-omni-1.1-max`](https://huggingface.co/Remek/basal-omni-1.1-max) (12B; [`basal-omni-1.0-max-GGUF`](https://huggingface.co/Remek/basal-omni-1.0-max-GGUF) for llama.cpp, 9,786 MB at Q6_K) | None since 2026-11-20. It was planned as the cluster-naming LLM and the generator of the project's synthetic text, but its card says "Like every basal model it does not write text" **[verified, [card at `7413e576`](https://huggingface.co/Remek/basal-omni-1.1-max/blob/7413e576df591a990770a2c29d97b005378e44a3/README.md)]**, so it can do neither | Apache-2.0; base `google/gemma-4-12B-it`, Apache-2.0 ([Gemma 4 license](https://ai.google.dev/gemma/docs/gemma_4_license)) | Approved. Google's Prohibited Use Policy binds only models under the Gemma Terms of Use, which exclude Gemma 4 ([review, section 1](research/2026-11-11-commercial-use-legal-review.md#1-gemma-4-and-googles-prohibited-use-policy)) |
+| [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/LICENSE) | Runtime on both platforms, the vocabulary trim, GGUF export and corpus answers | MIT | Approved |
+| [basal engine](https://github.com/rkinas/basal/blob/main/LICENSE) | Prompt format 2 (the runtime contract and the vendored conformance fixtures), `basal-finetune`, `basal-fuse-adapter`, `basal-export-gguf`, `basal-calibrate`, `basal-serve` and `basal-selfcheck` off the device | Apache-2.0 | Approved; keep NOTICE |
 | PyTorch, Hugging Face transformers | Training and derivation (not shipped) | BSD-style; Apache-2.0 | Approved |
 | `Remek/basal-2.0-mini` and `basal-2.0-max` | Former Mac candidate and labeler | Apache-2.0 cards, but fine-tuned from Bielik v3 (`Bielik-1.5B-v3.0-Instruct`, `Bielik-PL-11B-v3.0-Instruct`). Bielik's [Terms of Use](https://bielik.ai/terms/) cover fine-tuned versions, forbid "processing any personal data" and limit use to people aged 18 or over | Excluded: unpolar processes web comments that contain personal data |
 | `Remek/basal-2.0-4.5B` | None | Bielik terms as above, and `Bielik-4.5B-v3` was initialized from `Qwen/Qwen2.5-3B` (Qwen Research License) | Excluded |
@@ -79,7 +76,7 @@ conditional status.
 |---|---|---|---|
 | [Civil Comments](https://huggingface.co/datasets/google/civil_comments) | English training; distillation corpus | CC0-1.0; released by the platform's operator | Approved |
 | [Multilingual HateCheck](https://github.com/rewire-online/multilingual-hatecheck), Polish and English | None since 2026-11-14 (no evaluation, ADR-0029) | CC BY 4.0; test cases written by the authors | Approved; not used |
-| unpolar synthetic text | Polish and English source text for the dataset-tuned model and the distillation corpus (8.10) | Generated by `Remek/basal-omni-1.1-max` (Apache-2.0, built on Gemma 4, Apache-2.0; neither restricts outputs); prompts name no real person; versioned with prompt and model digests | Approved |
+| unpolar synthetic text | None: it cannot be produced | Was to be generated by `Remek/basal-omni-1.1-max`, which does not write text (row above); only basal models may be used (REQ-BASAL-MODELS) | Not used |
 | Annotator-written text | None since 2026-11-14 (no annotators, ADR-0029) | Would be written by contracted annotators who assign their rights to the project | Not used |
 | [FineWeb-2](https://huggingface.co/datasets/HuggingFaceFW/fineweb-2), Polish subset | None | ODC-By 1.0 covers the compilation only; the pages are usable only through the Polish text-and-data-mining exception (art. 26³), which needs per-site opt-out checks, and Common Crawl's terms put third-party rights risk on the user | Excluded ([review, section 3](research/2026-11-11-commercial-use-legal-review.md#3-fineweb-2-polish-subset)) |
 | [Measuring Hate Speech](https://huggingface.co/datasets/ucberkeley-dlab/measuring-hate-speech) | None | CC BY 4.0 covers the researchers' annotations; the texts are YouTube, Reddit and Twitter comments that the researchers do not own | Excluded ([review, section 4](research/2026-11-11-commercial-use-legal-review.md#4-measuring-hate-speech-and-social-bias-frames)) |
@@ -94,8 +91,12 @@ conditional status.
 
 **Consequence.** No commercially usable Polish labeled rhetoric dataset or
 Polish web corpus was found. English real-world text is Civil Comments only.
-The Polish side of the dataset-tuned starting model and the distillation
-corpus comes from unpolar synthetic text. How well that transfers to real
+No approved Polish text exists, and the synthetic corpus cannot be produced,
+because basal models do not write text. The vocabulary trim needs no corpus
+(8.10). A dataset-tuned starting model and the Polish side of a student's
+distillation corpus need an approved Polish source, for example text the
+project commissions with the rights assigned to it, which the status rule
+above admits; none exists yet **[assumption]**. How well that transfers to real
 Polish pages is not measured (section 18). A new input is added
 to this register, with its source link and status, before any run reads it.
 

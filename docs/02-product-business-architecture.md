@@ -14,32 +14,43 @@ consider polarizing or unwanted and what to limit in their own browsing. Their
 choices affect their own view, not other people's access to the same content.
 Reducing polarization is a personal goal, not a universal editorial rule.
 
-The user can change or disable filtering and reveal covered content. The stock
-model's six built-in categories are a starting point, not a mandatory
-judgment, and no model has thresholds or other settings to tune. A model's
-answers are predictions, not objective annotations or factual verification.
+**[user requirement, 2026-11-20]** The user writes their own filters. A
+filter is a question for the model in the user's words, the answers it may
+give, the answers that hide an item and how sure the model must be (a
+threshold): for example "Is this Russian propaganda?" with the answers yes,
+no and maybe, hiding the post when the probability of yes is above 0.8. The app
+starts with no filter and offers example filters only as templates the user
+can add and edit. The user can change, reorder, switch off or delete any
+filter, turn filtering off and reveal covered content. A model's answers are
+predictions, not objective annotations or factual verification.
 
 ### Two independent model choices
 
-1. **Starting model:** stock basal without additional unpolar fine-tuning, a
-   basal variant trained on openly licensed datasets with a public datasheet and
-   model card, or a model the user fine-tuned or obtained themselves and
-   imported. Stock basal is already pretrained; no choice is neutral or free of
-   prior assumptions. All are first-class choices, not fallback modes.
+1. **Starting model:** stock basal without additional unpolar fine-tuning
+   (`basal-omni-pico` on Mac and its derived model on iPhone and iPad), a
+   basal model tuned on openly licensed datasets with a public datasheet and
+   model card, or a basal-derived model the user fine-tuned or obtained
+   themselves and imported. Stock basal is already pretrained; no choice is
+   neutral or free of prior assumptions. All are first-class choices, not
+   fallback modes. Every model is a basal model or derived from one
+   (REQ-BASAL-MODELS).
 2. **Personal training:** keep that starting model unchanged, or train a
    personal model from the data the user collected (below). Self-hosted
    training is available in V1; Premium is a future managed provider. Neither
    personal training nor a subscription is required to use a starting model.
 
-### Collected data, categories and the single feedback action
+### Collected data, filters and the single feedback action
 
-**[user requirement, 2026-11-14]** Nobody labels data, writes criteria or sets
-thresholds, and no model is evaluated for quality or compared with another
-model. The user judges a model by using it
-([ADR-0029](adr/0029-llm-named-clusters-no-evaluation.md)).
+**[user requirement, 2026-11-14, amended 2026-11-20]** Nobody labels
+collected data, and no model is evaluated for quality or compared with
+another model. The user writes the filters and their thresholds, and nobody
+else does. The user judges a model by using it
+([ADR-0029](adr/0029-llm-named-clusters-no-evaluation.md),
+[ADR-0033](adr/0033-user-filters-with-gates.md)).
 
 The only content-feedback button is **minus (−), meaning "less of this"**.
-There is no plus button. The user can undo a mark. **[user requirement,
+There is no plus button. The user can undo a mark. A minus never creates or
+changes a filter. **[user requirement,
 2026-11-14]** A minus collects the marked item and one OK sample: a random
 item the user scrolled past on the same site without marking it. Both are
 redacted on the device (section 31.2), and undo removes both. No other
@@ -60,22 +71,26 @@ A Premium user can separately ask Premium, from the app, to remove uploaded data
 A personal model comes from the open-source training framework, which the
 user runs on their own hardware or Premium runs for them:
 
-1. It clusters the collected rows and drops clusters with too few rows.
-   There is no limit on the number of categories.
-2. A local open-weights LLM names each remaining cluster. Each name is a
-   category.
-3. It trains the Mac model on complete pairs: each marked row is a yes
-   example for its category, and its OK sample is a no example for every
-   category, so yes and no examples are equal in number. Then it derives the
+1. It clusters the marked rows and drops clusters with too few rows. There
+   is no limit on the number of clusters.
+2. The basal model decides, for each remaining cluster, which of the user's
+   filters it fits. A cluster that fits none becomes a suggested filter,
+   worded from the cluster's own phrases. No model writes text.
+3. It fine-tunes the Mac model with basal's tools on complete pairs, with
+   the filter's question in every prompt: each marked row is a yes example
+   for its cluster's filter, and its OK sample is a no example for the same
+   filter, so yes and no examples are equal in number. Then it derives the
    iPhone and iPad model from the Mac model.
-4. The user receives the models and the categories they were trained on.
-   There is nothing else to configure.
+4. The user receives the models, the filters they were trained on and the
+   suggested filters. A suggestion is active only after the user adds it.
 
-On a page, the active model answers yes or no for each of its categories.
-When any answer is yes, unpolar covers the item (dims or blurs it), and the
-user can reveal it. The app says that the framework exists, where it is
-published and how to use it: export the collected data, run the framework,
-import the release. Pipeline: [section 8.8](08-ml-architecture.md#88-personal-training-from-llm-named-clusters).
+On a page, the active model is asked every active filter's question about
+each visible item. As soon as the probability of one filter's hiding answers
+is above its threshold, unpolar covers the item (dims or blurs it), says which
+filter covered it, and the user can reveal it. The app says that the
+framework exists, where it is published and how to use it: export the
+collected data and filters, run the framework, import the release.
+Pipeline: [section 8.8](08-ml-architecture.md#88-personal-training-from-clustered-marks).
 
 ### Sites the user filters
 
@@ -103,13 +118,16 @@ Acceptance criteria for the extension and the app:
 
 ### Apple app acceptance criteria
 
-- Show each active model's provenance and the categories it detects.
+- Let the user write, edit, reorder, switch on or off and delete filters,
+  up to the active-filter limit, try a filter on their own collected rows
+  before saving it, and see which filter covered an item (REQ-USER-FILTERS).
+- Show each active model's provenance and the filters it was trained on.
 - Allow either starting model without personal training or a Premium account.
 - Import a model the user trained or obtained (file, AirDrop, iCloud Drive or
   URL), validate it and activate it; no account, payment or approval from us.
 - Show the Mac model and the iPhone and iPad model separately, each with its
-  provenance and categories, and let the user choose and roll back each one
-  (REQ-USER-MODELS).
+  provenance and trained filters, and let the user choose and roll back each
+  one (REQ-USER-MODELS).
 - Explain the open-source training framework and link to its guide.
 - Allow disabling personal adaptation, returning to the selected starting
   model, and switching models without applying an incompatible adapter.
@@ -126,16 +144,19 @@ Acceptance criteria for the extension and the app:
 
 ### Stable requirement references
 
-**[design choice, 2026-11-11]** The basal starting models cannot run on iPhone
-or iPad. The product owner chose one training: each starting model and each
-personal adaptation is trained once, on the Mac model, and the iPhone and iPad
-model is derived from it ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model),
-[ADR-0025](adr/0025-one-training-derived-ios-model.md)). REQ-MODEL-CHOICE's
-"stock basal" therefore means stock pico on Mac and its derived model on iOS.
-Because the Mac model ships without a prompt, stock pico on Mac runs with a
-project-made adapter and category head that bake in its six questions
-([section 30.10.4](30-inference-placement.md#30104-the-model-carries-its-questions));
-the owner confirms this reading ([section 18](18-risks-and-unknowns.md)).
+**[design choice, 2026-11-20; pending owner confirmation, section 18]**
+`basal-omni-pico` does not fit the iPhone and iPad handler as published ([section 30.3](30-inference-placement.md#303-ios-and-ipados-profile-ios-decision)).
+The product owner chose one training: each starting model and each personal
+adaptation is trained once, on the Mac model, and the iPhone and iPad model
+is derived from it, keeping pico's architecture: the Mac model's weights
+(stock or with the personal adapter fused in) with a trimmed vocabulary, or a
+student distilled from the Mac model
+([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model),
+[ADR-0025](adr/0025-one-training-derived-ios-model.md),
+[ADR-0032](adr/0032-basal-runtime-prompts.md)). REQ-MODEL-CHOICE's "stock
+basal" therefore means stock pico on Mac and its derived model on iOS. The
+Mac stock model is pico unchanged: the app asks it the user's filters at run
+time, so no question, adapter or head is baked into it.
 
 This table is the only definition of requirement IDs. Tests carry these IDs as
 tags and the TRACE-01 gate ([section 20](20-enforcement.md)) fails when an ID
@@ -144,31 +165,33 @@ behavior. Release order is in [section 25.4](25-roadmap.md#254-releases-after-bo
 
 | ID | Required behavior |
 |---|---|
-| REQ-AGENCY | The user controls and can disable their own filter; authors do not impose a universal censor. |
-| REQ-MODEL-CHOICE | Stock and approved dataset-tuned starting models are complete choices without personal training. |
-| REQ-PERSONAL-OPTIN | Personal adaptation is optional, bound to the categories it was trained on, and reversible. |
-| REQ-MINUS-UNDO | Minus/undo only; minus is a collection preference, never a supplied rhetoric label. Each minus also collects one OK sample, a random item the user scrolled past on the same site without marking it; undo removes both. An export never contains an OK sample whose text hash matches a marked row's; hashes are computed only during the export. |
+| REQ-AGENCY | The user controls and can disable their own filters; the authors impose no universal censor and preset no filter. |
+| REQ-MODEL-CHOICE | Stock and approved dataset-tuned basal starting models are complete choices without personal training. |
+| REQ-PERSONAL-OPTIN | Personal adaptation is optional and reversible. An adapter changes how the model answers, never which filters exist or are active, and it records the filters it was trained on. |
+| REQ-MINUS-UNDO | Minus/undo only; minus is a collection preference, never a supplied rhetoric label, and it never creates or changes a filter. Each minus also collects one OK sample, a random item the user scrolled past on the same site without marking it; undo removes both. An export never contains an OK sample whose text hash matches a marked row's; hashes are computed only during the export. |
 | REQ-REVEAL-PRECEDENCE | Content stays revealable; stale results cannot override later reveal/disable decisions. |
 | REQ-SITE-CHOICE | The user chooses which supported sites unpolar filters: each site plugin is turned on or off separately, in the extension popup or the app, and starts off, including a plugin added by an update. On a site that is off, or while filtering is off, unpolar reads, classifies, dims and captures nothing, and turning a site off reveals its dimmed content on open pages: at once when done in the extension popup, and, when done in the app, before the page next dims or captures anything after Safari returns to the foreground. Site plugins are bundled in the signed extension, never downloaded ([section 6](06-plugin-architecture.md#choosing-sites)). |
-| REQ-SYSTEM-LABELING | The system, not a person, produces categories: the training framework clusters the collected rows, drops clusters with too few rows and has a local open-weights LLM name each remaining cluster; the number of categories is not limited. Training uses complete pairs only: each marked row is a yes example for its category and its OK sample a no example for every category, so yes and no examples are equal in number. Nobody annotates examples, writes criteria or sets thresholds, and no model is evaluated for quality or compared with another. A model answers yes or no per category, and any yes covers the item. |
+| REQ-SYSTEM-LABELING | The system, not a person, turns collected rows into training examples: the training framework clusters the marked rows, drops clusters with too few rows and asks the basal model whether each remaining cluster fits one of the user's filters; a cluster that fits none becomes a suggested filter worded from the cluster's own phrases, and no text is generated. Training uses complete pairs only: each marked row is a yes example for its cluster's filter and its OK sample a no example for the same filter, so yes and no examples are equal in number. Nobody annotates examples, and no model is evaluated for quality or compared with another. A suggested filter is active only after the user adds it. |
+| REQ-USER-FILTERS | The user writes their own filters, at most `max_active_filters` active at once ([section 30.5](30-inference-placement.md#305-filters-at-inference)): each a question with typed answers (yes/no/maybe by default, yes/no, the user's own categories or a scale), the answers that hide an item and a threshold. Every visible item on a site that is on is asked every active filter, and it is covered as soon as one filter's probability for its hiding answers is above that filter's threshold; the app shows which filter covered it. The filter list starts empty; the app presets and imposes no filter and offers example filters only as editable templates. A threshold change applies without new inference ([ADR-0033](adr/0033-user-filters-with-gates.md)). |
 | REQ-LOCAL-INFERENCE | Runtime inference stays on the user's supported device and fails open when unavailable. |
 | REQ-ENCRYPTED-TRANSIT | App-controlled training exports, provider traffic and model delivery are encrypted in transit without plaintext fallback; file handoffs disclose the boundary of app control ([section 32](32-secure-training-model-delivery.md)). |
 | REQ-TRANSFER-CONSENT | iCloud sync is not consent to external training; each external destination requires explicit authorization. |
 | REQ-PII-REDACTION | Captured content is redacted on the device before it is stored: links, e-mail addresses, phone numbers and postal addresses found by Apple's data detector are replaced by placeholders, unredacted text exists only in memory, and a capture that cannot be redacted is stored without text. The project's own training corpora pass the same redaction before any run ([section 31](31-privacy-consent-and-legal-notices.md)). |
 | REQ-NO-COLLECTION | The developer receives no user data: no account, analytics, telemetry, crash content or captured text, until a user explicitly opts into Premium. |
-| REQ-SENSITIVE-BY-DEFAULT | Everything a user marks, the OK samples collected with the marks, and what is trained from them, including the categories of their personal models, is handled as data that can reveal their political opinions: it stays under the user's control, which means on their devices and, only after they turn on iCloud sync, in their own private iCloud database; it is excluded from backups, is never summarized for anyone else, and reaches anyone else, or any place outside that boundary, only by a transfer the user confirms each time ([section 31.1](31-privacy-consent-and-legal-notices.md#sensitive-by-default)). |
-| REQ-DATA-VISIBILITY | Every user, with or without Premium, can see each collected row as stored, remove any row before export, and see how many rows were collected and how that number changed over time. An export sends exactly the rows the user last saw in its preview, without a whole-snapshot row or byte cap; large snapshots use bounded batches without forced deletion or dropped rows. Automatic retention is off by default. The user may enable removal after a chosen positive number of days, change that duration or disable it; manual removal remains available. Collection works the same for every user. |
-| REQ-INFORMED-CONSENT | Before first use the user accepts one mandatory agreement (Terms of Use, Privacy Policy and a plain-language summary) that describes everything the system does, including that what they mark can reveal their political views. Missing, outdated or withdrawn acceptance blocks reading, filtering, capture and transfers, not existing-data erasure or retention controls. There is no other agreement; data leaves the user's devices only by a transfer confirmed each time (REQ-TRANSFER-CONSENT). The app shows the license notices and states that model results can be wrong ([section 31.5](31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)). |
+| REQ-SENSITIVE-BY-DEFAULT | Everything a user marks, the OK samples collected with the marks, the filters the user writes, and what is trained from them, including the trained and suggested filters of their personal models, is handled as data that can reveal their political opinions: it stays under the user's control, which means on their devices and, only after they turn on iCloud sync, in their own private iCloud database; it is excluded from backups, is never summarized for anyone else, and reaches anyone else, or any place outside that boundary, only by a transfer the user confirms each time ([section 31.1](31-privacy-consent-and-legal-notices.md#sensitive-by-default)). |
+| REQ-DATA-VISIBILITY | Every user, with or without Premium, can see each collected row as stored, remove any row before export, and see how many rows were collected and how that number changed over time. An export sends exactly the rows and filters the user last saw in its preview, without a whole-snapshot row or byte cap; large snapshots use bounded batches without forced deletion or dropped rows. Automatic retention is off by default. The user may enable removal after a chosen positive number of days, change that duration or disable it; manual removal remains available. Collection works the same for every user. |
+| REQ-INFORMED-CONSENT | Before first use the user accepts one mandatory agreement (Terms of Use, Privacy Policy and a plain-language summary) that describes everything the system does, including that what they mark and the filters they write can reveal their political views. Missing, outdated or withdrawn acceptance blocks reading, filtering, capture and transfers, not existing-data erasure or retention controls. There is no other agreement; data leaves the user's devices only by a transfer confirmed each time (REQ-TRANSFER-CONSENT). The app shows the license notices and states that model results can be wrong ([section 31.5](31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)). |
 | REQ-FREE | unpolar is free to download and use, permanently. Filtering, inference, model choice, model import, self-hosted fine-tuning and derivation never require payment or an account; Premium managed fine-tuning is the only paid offer. |
-| REQ-MODEL-ATOMIC | Switching or rolling back a model activates a compatible model, tokenizer, category list and runtime tuple atomically; a failed activation keeps the previous tuple. |
-| REQ-ONE-TRAINING | Each starting model and personal adaptation that unpolar's pipeline produces is trained once, on the Mac model. Every iPhone and iPad model that pipeline produces is derived from a trained Mac model, records its parent and is never trained on labels itself. |
+| REQ-MODEL-ATOMIC | Switching or rolling back a model activates a compatible model weights file, tokenizer, calibration file and runtime tuple atomically; a failed activation keeps the previous tuple. |
+| REQ-ONE-TRAINING | Each starting model and personal adaptation that unpolar's pipeline produces is trained once, on the Mac model. Every iPhone and iPad model that pipeline produces is derived from a trained Mac model and keeps its architecture: the same decoder weights with a trimmed vocabulary, or a student distilled from the Mac model's answers. It records its parent and is never trained on labels itself. |
 | REQ-COMMERCIAL-USE | Every model, dataset and corpus that the app ships, or that the project's training or derivation runs read, is usable commercially as published, with nobody's approval, and is approved in the license register ([section 14](14-licensing-strategy.md#commercial-use-register)). Anything that would need a legal opinion, a third party's statement or a conditional statutory exception is excluded. |
-| REQ-EFFICIENCY | unpolar does not noticeably drain the battery or slow browsing: inference latency, memory, energy and Safari responsiveness stay within measured per-device budgets ([section 29](29-device-performance.md)). |
-| REQ-REQUEST-BUDGET | The Mac model ships without a prompt: its rubric and questions are baked in by training. Every Mac model carries a request budget bound to its tokenizer and wrapper, and a category head with one row per category ([section 30.10](30-inference-placement.md#3010-request-budget-post-limit-request-size-and-parallelism)): the item text is cut to its first post-token-limit tokens, the complete request never exceeds the request token limit, and a batch never exceeds the context the model runs in. Training, inference, stored rows and every benchmark use the same cut. No budget number is set without a measurement. |
+| REQ-EFFICIENCY | unpolar does not noticeably drain the battery or slow browsing: per-item latency for the active filters, memory, energy and Safari responsiveness stay within measured per-device budgets ([section 29](29-device-performance.md)). |
+| REQ-RUNTIME-PROMPTS | No model carries a baked task: every request is built at run time from the active filters in basal's prompt format 2, with the item text as the state and one filter's question and answer options, and the answer is read from the option codes. The item text is bounded only by the capture window, never shortened for speed, and every model that can be activated holds the longest allowed filter's prompt with a state at that window, so no filter is ever cut to fit. When the device is slow, unpolar delays, pauses or leaves items visible; it never skips a filter or shortens a question ([section 30.5](30-inference-placement.md#305-filters-at-inference)). |
+| REQ-BASAL-MODELS | unpolar ships, runs, fine-tunes and derives only basal models: basal models as published, and models derived from one with the same architecture, tokenizer family and prompt format (an adapter fused into its weights, a trimmed vocabulary or a distilled student) whose lineage names its basal base. On the device the app runs basal's prompt-format-2 contract in its own Swift runtime, verified against the basal engine; off the device, fine-tuning and calibration use the basal engine's own tools ([ADR-0032](adr/0032-basal-runtime-prompts.md)). |
 | REQ-DEVICE-FLOOR | The App Store offers unpolar only on Apple silicon Macs and on iPhones and iPads at Apple's gaming performance tier (iPhone 15 Pro class and later, M1 and later iPads), with deployment target 26.0. The restriction is made only through store settings: the app never checks the device or shows a not-supported message after install. Caps and budgets are measured on the floor devices (iPhone Air, iPad Air M3, MacBook Air M4). |
 | REQ-OPEN-SOURCE | All unpolar code is open source under Apache-2.0 except Premium (the managed training service and the in-app Premium package), which is closed. The app built from the public repository is complete without it. |
-| REQ-PREMIUM-SAME-TOOLS | Premium trains with the same open-source framework and the same device checks as self-hosted training, and delivers the resulting models with their categories; it neither evaluates nor compares models. It keeps the data a user uploaded, and the models it produced for that user, until the user asks from the app for their removal. |
-| REQ-USER-MODELS | Users can fine-tune models themselves with the open-source tools on hardware they control and import their own models into the app. The user chooses the Mac model and the iPhone and iPad model independently; a user's iPhone and iPad model need not be derived from their Mac model. The app accepts any model that passes the same device checks as the project's and Premium's models: the decision contract, the profile caps and runtime envelope, numerical validity, and the manifest and signature checks. The app says that the framework exists and how to use it ([section 30](30-inference-placement.md), [section 8.11](08-ml-architecture.md#811-open-source-training-framework)). |
+| REQ-PREMIUM-SAME-TOOLS | Premium trains with the same open-source framework and the same device checks as self-hosted training, and delivers the resulting models with their trained and suggested filters; it neither evaluates nor compares models. It keeps the data a user uploaded, and the models it produced for that user, until the user asks from the app for their removal. |
+| REQ-USER-MODELS | Users can fine-tune basal models themselves with the open-source tools on hardware they control and import their own basal-derived models into the app. The user chooses the Mac model and the iPhone and iPad model independently; a user's iPhone and iPad model need not be derived from their Mac model. The app accepts any model that passes the same device checks as the project's and Premium's models: the basal decision contract and its conformance fixtures (REQ-BASAL-MODELS), the profile caps and runtime envelope, numerical validity, and the manifest and signature checks. The app says that the framework exists and how to use it ([section 30](30-inference-placement.md), [section 8.11](08-ml-architecture.md#811-open-source-training-framework)). |
 
 ## 2.1 The two operating modes
 
@@ -188,14 +211,14 @@ managed training.
 The user installs the app and extension, collects their own feedback, syncs with
 their **own** Apple account, and optionally trains or fine-tunes models on
 **hardware they control**, following section 2.0. They transfer trained artifacts
-to their own devices and run **fully local** inference. They choose sites and
-models and can revert settings and model versions.
+to their own devices and run **fully local** inference. They write filters,
+choose sites and models, and can revert settings and model versions.
 
-Clustering, naming and training run on a private machine or self-hosted
+Clustering, matching and training run on a private machine or self-hosted
 server: an Apple silicon Mac, or Linux with a GPU. Training never runs on an
 iPhone or iPad and uses **no** Apple-specific training technology; the device
-checks and packaging need a Mac, because they run Core ML and Apple's data
-detector ([section 8.11](08-ml-architecture.md#811-open-source-training-framework)). Model
+checks and packaging need a Mac, because they run the app's own decision
+runtime and Apple's data detector ([section 8.11](08-ml-architecture.md#811-open-source-training-framework)). Model
 publication and installation may be **manual**. V1 requires **no** account with
 us, **no** commercial backend, and **no** subscription. Users may publish or
 share their models wherever they choose, for example on Hugging Face, and
@@ -210,12 +233,12 @@ our infrastructure, and they download and install it, continuing to run inferenc
 deletion of uploaded data.
 
 **[design choice]** Premium fine-tunes the user's Mac model on their consented
-data, then runs a full derivation from that fine-tuned model, so the user can
-also receive their own personalized iPhone and iPad model, not only added heads
+data and filters, then derives the iPhone and iPad model from that fine-tuned
+model, so the user receives a personalized model on every device
 ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model)). Each
-release is delivered with its categories, without evaluation or comparison,
-and the user activates it explicitly on each device (REQ-PREMIUM-SAME-TOOLS,
-8.10 rule 8). Every input to the Premium pipeline is approved for commercial
+release is delivered with its trained and suggested filters, without
+evaluation or comparison, and the user activates it explicitly on each device
+(REQ-PREMIUM-SAME-TOOLS, 8.10 rule 8). Every input to the Premium pipeline is approved for commercial
 use in the license register (REQ-COMMERCIAL-USE).
 
 Premium changes **where training occurs, not where inference occurs**. The
@@ -279,8 +302,8 @@ Requirement portions and their delivery gates follow that release matrix.
 
 | Element | Status |
 |---|---|
-| On-device inference, policy, site plugins with per-site choice, sync | **V1 component** |
-| Self-hosted training (the open-source framework: clustering, LLM naming, fine-tuning of the Mac model) and derivation of the iOS model | **V1 component** |
+| On-device inference, user filters and their filter gates, policy, site plugins with per-site choice, sync | **V1 component** |
+| Self-hosted training (the open-source framework: clustering, matching clusters to filters, basal fine-tuning and calibration of the Mac model) and derivation of the iOS model | **V1 component** |
 | `TrainingExportSink`, `ModelArtifactSource`, model/dataset metadata schema | **V1 interface** (must exist in V1 to preserve future compatibility) |
 | Managed ingest endpoint, managed training pipeline, billing, auth backend | **Future only** (placeholder; not implemented in V1) |
 | Automatic retrain triggers, data-window rollover orchestration | **Future only** (Premium) |
@@ -302,9 +325,9 @@ When Premium exists, it adds an orchestration policy on top of the same contract
   provider's retained eligible uploads, excluding provider-confirmed deletions.
   Local retention does not recall completed uploads
   ([section 9](09-data-architecture.md#retention-policy)).
-- **Same tools, no comparison**: each release is delivered with its
-  categories; uploaded data and produced models are kept until the user asks
-  for their removal (REQ-PREMIUM-SAME-TOOLS).
+- **Same tools, no comparison**: each release is delivered with its trained
+  and suggested filters; uploaded data and produced models are kept until the
+  user asks for their removal (REQ-PREMIUM-SAME-TOOLS).
 
 This orchestration is **not** built in V1. V1 is entirely manual (the user presses
 Export, trains, and imports). It is described here only to show that the dataset

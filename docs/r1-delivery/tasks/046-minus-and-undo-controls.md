@@ -12,7 +12,7 @@ status: Planned
 ## Read first
 
 - [Agent protocol](../agent-protocol.md)
-- [Only feedback action](../../02-product-business-architecture.md#collected-data-categories-and-the-single-feedback-action)
+- [Only feedback action](../../02-product-business-architecture.md#collected-data-filters-and-the-single-feedback-action)
 - [SitePlugin lifecycle](../../06-plugin-architecture.md#siteplugin-contract)
 - [Durable receipt](034-durable-capture-transaction.md)
 

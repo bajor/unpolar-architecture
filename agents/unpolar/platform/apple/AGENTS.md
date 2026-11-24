@@ -17,7 +17,7 @@ in R2. Never add training or sync/export dependencies before R3 (REL-01).
   user browses. Do not route inference or capture through it.
 - Live inference runs only in the native extension handler, with the
   platform's profile model that the containing app already verified and
-  compiled into the App Group container. The handler never downloads, compiles
+  prepared in the App Group container. The handler never downloads, prepares
   or validates models. Load lazily, unload on memory warning, stay inside
   `perf/budgets.yaml` and `perf/memory-ledger.yaml`.
 - Background script batches items; never send one native message per item.
@@ -27,11 +27,11 @@ in R2. Never add training or sync/export dependencies before R3 (REL-01).
   measurement. Never add an in-app device check, a device allowlist or a
   not-supported screen (DEV-01); a slower admitted device gets the governor's
   step-down and fails open.
-- The iOS model runs on Core ML `cpuOnly` by default and must meet its budget
-  there: iOS 27 restricts background Neural Engine use. The Neural Engine stays
-  off until the energy run enables it; GPU compute units are forbidden
-  (they used up to 187 MB and lost the handler in M-2026-11-11).
-- One serial executor owns each loaded model: one load or batch at a time.
-  Write the in-flight marker before each batch and step down when a new process
+- Both profiles run basal models through `BasalRuntime` on llama.cpp CPU and
+  must meet their budgets there. Metal is forbidden on iOS (no first logits on
+  the iPad in M-2026-11-11) and unused on the Mac until measured; never put
+  more than one sequence in one `llama_decode` (architecture section 30.2).
+- One serial executor owns each loaded model: one load or item at a time.
+  Write the in-flight marker before each item and step down when a new process
   finds a stale one (architecture section 30.6).
 - Signing, entitlements and App Group identifiers change only in release tasks.

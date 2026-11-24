@@ -22,8 +22,8 @@ steps:
   - group: ":straight_ruler: performance on host"
     key: perf-host
     steps:
-      - label: "MODEL-02 and MODEL-05 for both profiles"
-        command: make model-size-built && make check-artifact PROFILE=ios-encoder && make check-artifact PROFILE=macos-decision
+      - label: "MODEL-02, MODEL-05 and DEC-01 for both profiles"
+        command: make model-size-built && make check-artifact PROFILE=ios-decision && make check-artifact PROFILE=macos-decision && make check-conformance
         agents:
           queue: macos
         timeout_in_minutes: 40

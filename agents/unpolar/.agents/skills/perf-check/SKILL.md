@@ -19,7 +19,7 @@ use the authoritative native procedure, not a claim that this draft was qualifie
 
 | Profile | Peak handler footprint cap | Model artifact cap | Measured basis |
 |---|---:|---:|---|
-| `ios-encoder` (iPhone, iPad) | 130 MB | 32 MB, all shapes together | Limit 188.7 MB, enforced by kernel kills |
+| `ios-decision` (iPhone, iPad) | 130 MB | 600 MB | Limit 188.7 MB, enforced by kernel kills |
 | `macos-decision` (Mac) | 730 MB | 900 MB | Kernel-reported limit 1,048.6 MB |
 
 ## Steps
@@ -30,7 +30,8 @@ use the authoritative native procedure, not a claim that this draft was qualifie
 2. Run `make check-fast`. MODEL-01, PERF-03, PERF-04, PERF-05, BUDGET-03 and
    LIC-01 must pass.
 3. Run `make check`. PERF-06 (work counts), PERF-08 (runtime envelope) and
-   BUDGET-01 (no request over its model's request token limit) must pass.
+   DEC-02 (requests built from the filters, nothing cut below the storage
+   window, no filter skipped) must pass.
 4. Update the ledger. For each new allocation that can live in the handler,
    add an entry to `perf/memory-ledger.yaml`: `kind`, `charge` (`steady` or
    `transient`), `load` (the model load that allocates it, if any; the load
@@ -39,8 +40,8 @@ use the authoritative native procedure, not a claim that this draft was qualifie
    mapped file, set `mapped_file_bytes` and set `max_bytes` to the load
    increment only.
 5. Build runtime settings only through `RuntimeSettings.fromEnvelope(profile)`.
-   If the change needs anything outside the envelope (another shape, compute
-   unit, context size, thread count or sequence count), stop. It needs a
+   If the change needs anything outside the envelope (another shape, backend,
+   context size, micro-batch, thread count or sequence count), stop. It needs a
    `device-perf` run and a protected change to `perf/budgets.yaml`.
 6. Review the hot path with this checklist:
 
@@ -49,13 +50,14 @@ use the authoritative native procedure, not a claim that this draft was qualifie
      no sendNativeMessage outside the batching module          (PERF-05)
      no model file read into memory; weights stay mapped       (PERF-08)
      shapes only from the envelope                             (PERF-08)
-       ios-encoder: batch 1 or 8, 128 tokens
-       macos-decision: the model's request budget (sequences times request
-       token limit at most n_ctx; request token limit at most n_ubatch)
+       one sequence per llama_decode; n_ctx, n_ubatch from the envelope
+     the state read once per item, one question per asked filter
+     no filter skipped, no question shortened, no state cut     (DEC-02)
      off-screen and stale items cancelled before the native call
      every cache is a BoundedCache with a ledger entry         (PERF-03)
-     one serial model executor; no parallel loads or batches
-     in-flight marker written before and removed after a batch
+     the cache holds probabilities, never cover decisions      (FILTER-01)
+     one serial model executor; no parallel loads or decodes
+     in-flight marker written before and removed after an item
    ```
 
 7. If a model artifact or its export code changed, run the
@@ -72,7 +74,7 @@ Paste this table into the final message:
 | Check | Result |
 |---|---|
 | MODEL-01, PERF-03, PERF-04, PERF-05, BUDGET-03, LIC-01 | pass or fail, with the failing line |
-| PERF-06, PERF-08, BUDGET-01 | pass or fail |
+| PERF-06, PERF-08, DEC-02 | pass or fail |
 | Ledger per profile | steady sum + largest transient, against the cap |
 | Estimates added | entry IDs, or "none" |
 | Device benchmark | ran (link) or not run |
@@ -81,8 +83,8 @@ Paste this table into the final message:
 
 - Change a cap, budget, envelope value, ledger cap or test to make a check
   pass. Report the conflict instead.
-- Use Core ML `cpuAndGPU` or `all` on iOS, llama.cpp weight repacking or
-  `mlock`, or read a model file into memory.
+- Use Metal on iOS, more than one sequence in one `llama_decode`, llama.cpp
+  weight repacking or `mlock`, or read a model file into memory.
 - Report a sampled footprint maximum as a peak.
 
 ## Acceptance

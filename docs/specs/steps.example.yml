@@ -82,7 +82,7 @@ steps:
       - features/model-management/**
       - shared/contracts/**
     steps:
-      - label: "model-management: swift module-check (TYPE-01 TEST-01 PROP-01 MODEL-03 MODEL-04 PERF-08 BUDGET-02)"
+      - label: "model-management: swift module-check, basal runtime vectors (TYPE-01 TEST-01 PROP-01 MODEL-03 MODEL-04 PERF-08 DEC-01 DEC-02 TOK-01)"
         command: make module-check MODULE=model-management LANG=swift
         agents:
           queue: macos
@@ -127,7 +127,7 @@ steps:
       - features/filter-settings/**
       - shared/contracts/**
     steps:
-      - label: "filter-settings: swift module-check (TYPE-01 TEST-01 PROP-01 SITE-01)"
+      - label: "filter-settings: swift module-check, filter definitions and transitions (TYPE-01 TEST-01 PROP-01 SITE-01 FILTER-01)"
         command: make module-check MODULE=filter-settings LANG=swift
         agents:
           queue: macos
@@ -153,7 +153,7 @@ steps:
       - features/filter-settings/**
       - shared/contracts/**
     steps:
-      - label: "content-filtering: swift module-check (TYPE-01 TEST-01 PROP-01 PERF-06 CAT-01 BUDGET-01 TOK-01)"
+      - label: "content-filtering: swift module-check, filter gates and presentation (TYPE-01 TEST-01 PROP-01 PERF-06 FILTER-01 DEC-02 BUDGET-04)"
         command: make module-check MODULE=content-filtering LANG=swift
         agents:
           queue: macos
@@ -223,7 +223,7 @@ steps:
       - features/model-management/**
       - shared/contracts/**
     steps:
-      - label: "local-training: python module-check, cluster and derivation types, licenses, scrub and export (TYPE-01 TEST-01 PROP-01 MODEL-04 LIC-01 PRIV-01 CAT-01 PAIR-01 BUDGET-01 BUDGET-02 TOK-01)"
+      - label: "local-training: python module-check, cluster and derivation types, licenses, scrub and export (TYPE-01 TEST-01 PROP-01 MODEL-04 LIC-01 PRIV-01 CAT-01 PAIR-01 DEC-02 TOK-01)"
         command: make module-check MODULE=local-training LANG=python
         agents:
           queue: macos
@@ -327,9 +327,9 @@ steps:
         agents:
           queue: macos
         timeout_in_minutes: 30
-      - label: "numerical validity on host, both profiles (MODEL-05)"
+      - label: "numerical validity and basal conformance on host, both profiles (MODEL-05 DEC-01)"
         key: check-artifact-host
-        command: make check-artifact PROFILE=ios-encoder && make check-artifact PROFILE=macos-decision
+        command: make check-artifact PROFILE=ios-decision && make check-artifact PROFILE=macos-decision && make check-conformance
         agents:
           queue: macos
         timeout_in_minutes: 20

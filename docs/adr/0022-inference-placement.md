@@ -4,6 +4,13 @@ status: Proposed
 ---
 # ADR-0022: Two inference profiles in the Safari extension process
 
+**Changed on 2026-11-20 by [ADR-0032](0032-basal-runtime-prompts.md):** both
+profiles run a basal decision model through one Swift runtime of basal's
+prompt format 2 on llama.cpp: stock pico on Mac (`macos-decision`) and pico
+with a trimmed vocabulary, or a student of pico's architecture, on iPhone
+and iPad (`ios-decision`). The derived encoder, its Core ML runtime and the
+Mac screen and fallback below are replaced. The handler placement stands.
+
 **Changed on 2026-11-14 by
 [ADR-0031](0031-baked-classifier-no-prompt.md):** the Mac model receives no
 prompt, so the Swift port of basal's prompt contract below is dropped. The two
@@ -19,7 +26,7 @@ measured a 188.7 MB per-process limit on iPhone Air and iPad Air M3 and a
 0.5 MB, but llama.cpp's runtime buffers took pico to the mobile limit, while
 the target encoder ran at 11.7 MB on CPU. iOS 27 restricts background Neural
 Engine access. Candidate evidence and its limits are recorded in
-[section 30.3](../30-inference-placement.md#303-ios-and-ipados-profile-ios-encoder).
+[section 30.3](../30-inference-placement.md#303-ios-and-ipados-profile-ios-decision).
 Foundation Models is rate-limited for Safari extensions on battery and does not
 support Polish.
 

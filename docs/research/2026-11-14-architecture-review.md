@@ -4,6 +4,12 @@ status: Open; every item is also posted as an Entire finding on this review's tr
 ---
 # Architecture review: inconsistencies and blocking gaps (2026-11-14)
 
+**Links updated on 2026-11-20.** Sections that
+[ADR-0032](../adr/0032-basal-runtime-prompts.md) and
+[ADR-0033](../adr/0033-user-filters-with-gates.md) replaced are linked to
+their successor, or to [ADR-0031](../adr/0031-baked-classifier-no-prompt.md),
+which records the replaced design. The findings themselves are unchanged.
+
 **Scope.** The whole architecture on `main` at commit `289e84a`: every
 document under `docs/`, the ADRs and the drafts under `docs/specs/`. The
 question was where the documents contradict each other, and where an
@@ -66,7 +72,7 @@ misleads readers or tools.
 
 ### F01. Undo: removal or exclusion
 
-**Where.** [Section 2.0](../02-product-business-architecture.md#collected-data-categories-and-the-single-feedback-action)
+**Where.** [Section 2.0](../02-product-business-architecture.md#collected-data-filters-and-the-single-feedback-action)
 line 45 and REQ-MINUS-UNDO (docs/02 line 142): "undo removes both".
 [Section 10](../10-critical-data-flows.md#capture-synchronize-and-export)
 step 1, line 63: "undo removes the mark and its OK sample". Against that:
@@ -195,7 +201,7 @@ CON-02 fixtures for all three.
 
 **Where.** [`secure-delivery.schema.json`](../specs/secure-delivery.schema.json)
 lines 99 and 107 to 109; [8.10](../08-ml-architecture.md#810-one-training-derived-ios-model)
-rules 5 and 6; [30.5](../30-inference-placement.md#305-personal-categories).
+rules 5 and 6; [30.5](../30-inference-placement.md#305-filters-at-inference).
 
 **Problem.** `profiles` requires exactly one `macos-decision` profile, and
 `categories` is one list for the whole release. Two documented cases cannot
@@ -233,7 +239,7 @@ smaller snapshot rather than truncating it"); schema line 42
 
 **Problem.** Rows are never removed automatically (section 9), and every run
 trains on everything collected so far
-([8.8](../08-ml-architecture.md#88-personal-training-from-llm-named-clusters)
+([8.8](../08-ml-architecture.md#88-personal-training-from-clustered-marks)
 line 190; [2.4](../02-product-business-architecture.md#24-premium-orchestration-future-context-only)
 lines 290 to 291, "nothing is dropped between rounds"). A user who marks 20
 items a day reaches 2,048 pairs, 4,096 examples, in about 100 days. After
@@ -271,7 +277,7 @@ there.
 
 ### F08. Many categories make the Mac slower, not faster
 
-**Where.** [30.10.2](../30-inference-placement.md#30102-the-budget-record)
+**Where.** [30.10.2](../adr/0031-baked-classifier-no-prompt.md)
 item 4, lines 454 to 466; BUDGET-02;
 [8.10](../08-ml-architecture.md#810-one-training-derived-ios-model) rules 4
 and 5.
@@ -294,7 +300,7 @@ touches the "no thresholds" rule in 2.0, so the owner decides.
 
 ### F09. Mac-only releases from project and Premium runs
 
-**Where.** [32.5](../32-secure-training-model-delivery.md#325-core-ml-preparation-and-recoverable-activation)
+**Where.** [32.5](../32-secure-training-model-delivery.md#325-preparation-and-recoverable-activation)
 line 233: "Project training and future Premium publish only `paired`
 releases; failed derivation keeps the old pair." Against that,
 [8.10](../08-ml-architecture.md#810-one-training-derived-ios-model) rule 4,
@@ -315,7 +321,7 @@ failure.
 
 **Where.** [ADR-0031](../adr/0031-baked-classifier-no-prompt.md) line 66:
 rows are cut to "the active model's post token limit".
-[30.10.3](../30-inference-placement.md#30103-the-request-the-cut-and-the-stored-text)
+[30.10.3](../adr/0031-baked-classifier-no-prompt.md)
 item 6, lines 509 to 523: "the stock Mac model's post token limit, counted
 with the pico tokenizer". BUDGET-04; the dataset schema's single
 `storage_window_tokens`.
@@ -384,8 +390,8 @@ high-water mark.
 
 ### F13. Per-category yes and no examples are unbalanced
 
-**Where.** [8.8](../08-ml-architecture.md#88-personal-training-from-llm-named-clusters)
-steps 2 and 4, lines 154 to 172; [8.3](../08-ml-architecture.md#83-categories-and-the-yes-or-no-decision)
+**Where.** [8.8](../08-ml-architecture.md#88-personal-training-from-clustered-marks)
+steps 2 and 4, lines 154 to 172; [8.3](../08-ml-architecture.md#83-filters-and-the-cover-decision)
 line 72; CAT-01 and PAIR-01.
 
 **Problem.** Each marked row is a yes example for its own category only, and

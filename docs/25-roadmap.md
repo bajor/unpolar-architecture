@@ -61,18 +61,23 @@ R2, not R1. The inference questions are owned by
 **Status 2026-11-11:** [M-2026-11-11](measurements/2026-11-11-extension-model-load/index.md)
 measured the real limit, mapped against copied weights, Core ML compute units
 and pico in the handler on the three floor devices, and set the caps and the
-runtime envelope (sections 29.3 and 30.2). Still open: iPhone and Mac
-follow-up runs, energy and real tokenized text. No quality evaluation is added.
-Before R2, add the inference harness, model-artifact pipeline and its skills:
+runtime envelope (sections 29.3 and 30.2). **Status 2026-11-20:** the owner
+chose basal models only, asked at run time
+([ADR-0032](adr/0032-basal-runtime-prompts.md)); pico as published does not fit
+iOS, and its iOS model is not measured. Still open: iPhone and Mac follow-up
+runs, energy and real tokenized text. No quality evaluation is added. Before R2,
+add the inference harness, model-artifact pipeline and its skills:
 
-1. Energy and thermal cost of a scroll session, A/B (section 29.7).
-2. Bundle size of the one encoder artifact with both batch shapes, and of
-   pico if bundled.
-3. **The request-budget spike** ([section 30.10.5](30-inference-placement.md#30105-the-spike-measure-first-then-set-numbers)):
-   last-token pooling with a LoRA adapter, wrapper tokens, latency by sequence
-   count and request length, memory, bytes per token and the decision of every
-   `request_budget` value. It runs before the Mac profile or any feature that
-   depends on a request length, and it is a release blocker for the Mac model.
+1. Energy and thermal cost of a scroll session with the maximum filter set,
+   A/B (section 29.7).
+2. The vocabulary trim that produces `pico-t`, the R2 iOS default (8.10), and
+   the app bundle size with it.
+3. **The decision-runtime spike**
+   ([section 30.10](30-inference-placement.md#3010-the-decision-runtime-spike)):
+   conformance with the basal engine, `pico-t` memory and latency on the floor
+   devices, state reuse on pico, per-item latency by number of filters, and
+   the decision of `n_ctx`, `n_ubatch`, `max_active_filters` and the latency
+   budget. It is a release blocker for both profiles.
 
 Output: `perf/budgets.yaml` (caps, envelope, budgets) and
 `perf/memory-ledger.yaml` from measurements under the section 29.8 protocol,
@@ -86,9 +91,9 @@ V1 remains the complete free product across R1 to R3, not a synonym for R1.
 
 | Release | Scope | Requirement coverage added |
 |---|---|---|
-| R1 | Apple apps and Safari extension; `consent`, `filter-settings`, `content-filtering` for extraction and site controls (`x`, then `youtube`), `feedback-collection` for local minus/undo with paired OK samples, redaction, durable storage, viewing, removal and statistics | REQ-AGENCY and REQ-SITE-CHOICE (collection controls), REQ-MINUS-UNDO (capture), REQ-DATA-VISIBILITY (local), REQ-REQUEST-BUDGET (storage window), REQ-EFFICIENCY (collection), REQ-DEVICE-FLOOR, REQ-PII-REDACTION (capture), REQ-NO-COLLECTION, REQ-SENSITIVE-BY-DEFAULT, REQ-INFORMED-CONSENT, REQ-FREE and REQ-OPEN-SOURCE for shipped functionality |
-| R2 | `content-filtering` inference and dim/reveal; `model-management` with bundled prebuilt platform defaults, provenance/categories, validated user imports, independent platform choice, atomic activation and rollback | REQ-LOCAL-INFERENCE, REQ-REVEAL-PRECEDENCE, REQ-MODEL-ATOMIC, REQ-USER-MODELS (import), REQ-MODEL-CHOICE (prebuilt defaults), REQ-SYSTEM-LABELING (decision contract), REQ-REQUEST-BUDGET and REQ-EFFICIENCY (inference), REQ-COMMERCIAL-USE (bundled assets), REQ-ENCRYPTED-TRANSIT (model delivery) |
-| R3 | `device-sync` for optional CloudKit and consented export with preview; `local-training` public `scrub`, `cluster`, `train`, `derive`, `check`, `package` and app guide; dataset-tuned starting models and self-hosted personal training | REQ-TRANSFER-CONSENT, REQ-ENCRYPTED-TRANSIT (export), REQ-MINUS-UNDO (export check), REQ-DATA-VISIBILITY (preview), REQ-MODEL-CHOICE (dataset-tuned), REQ-USER-MODELS (framework), REQ-PERSONAL-OPTIN, REQ-SYSTEM-LABELING (category production), REQ-ONE-TRAINING, REQ-PII-REDACTION and REQ-COMMERCIAL-USE (training inputs) |
+| R1 | Apple apps and Safari extension; `consent`, `filter-settings`, `content-filtering` for extraction and site controls (`x`, then `youtube`), `feedback-collection` for local minus/undo with paired OK samples, redaction, durable storage, viewing, removal and statistics | REQ-AGENCY and REQ-SITE-CHOICE (collection controls), REQ-MINUS-UNDO (capture), REQ-DATA-VISIBILITY (local), REQ-RUNTIME-PROMPTS (storage window), REQ-EFFICIENCY (collection), REQ-DEVICE-FLOOR, REQ-PII-REDACTION (capture), REQ-NO-COLLECTION, REQ-SENSITIVE-BY-DEFAULT, REQ-INFORMED-CONSENT, REQ-FREE and REQ-OPEN-SOURCE for shipped functionality |
+| R2 | `content-filtering` inference and dim/reveal; `filter-settings` user filters with the editor, "Try it" and the starter library; `model-management` with `BasalRuntime`, bundled prebuilt platform defaults (stock pico, `pico-t`), provenance, validated user imports, independent platform choice, atomic activation and rollback | REQ-LOCAL-INFERENCE, REQ-REVEAL-PRECEDENCE, REQ-USER-FILTERS, REQ-AGENCY (filters), REQ-MODEL-ATOMIC, REQ-USER-MODELS (import), REQ-MODEL-CHOICE (prebuilt defaults), REQ-BASAL-MODELS, REQ-RUNTIME-PROMPTS and REQ-EFFICIENCY (inference), REQ-SENSITIVE-BY-DEFAULT (filters), REQ-COMMERCIAL-USE (bundled assets), REQ-ENCRYPTED-TRANSIT (model delivery) |
+| R3 | `device-sync` for optional CloudKit (settings and filters included) and consented export with preview; `local-training` public `scrub`, `cluster`, `train`, `derive`, `check`, `package` and app guide; dataset-tuned starting models, self-hosted personal training and suggested filters | REQ-TRANSFER-CONSENT, REQ-ENCRYPTED-TRANSIT (export), REQ-MINUS-UNDO (export check), REQ-DATA-VISIBILITY (preview), REQ-MODEL-CHOICE (dataset-tuned), REQ-USER-MODELS (framework), REQ-PERSONAL-OPTIN, REQ-SYSTEM-LABELING (matching and suggestions), REQ-ONE-TRAINING, REQ-BASAL-MODELS (training), REQ-PII-REDACTION and REQ-COMMERCIAL-USE (training inputs) |
 | Premium | Closed Premium service and in-app package in `et/unpolar/unpolar-premium`: managed fine-tuning and derivation of the user's models. Starts only after R1 to R3 are complete | REQ-PREMIUM-SAME-TOOLS; built under REQ-FREE, REQ-OPEN-SOURCE, REQ-TRANSFER-CONSENT and REQ-INFORMED-CONSENT |
 
 R1's local removal includes user-controlled [retention](09-data-architecture.md#retention-policy),
@@ -97,13 +102,15 @@ disabled by default. R3 adds the [indexed batch export](32-secure-training-model
 **[design choice]** Each release retains earlier protections. Partial coverage
 above is not a claim that the complete requirement ships early. R1 has no model
 weights, inference runtime, dimming, model import, sync, export or training code.
-R2 adds no training, stock bake, derivation, dataset tuning, sync or export.
-Runtime preparation/compilation of a prebuilt artifact is not training.
+R2 adds no training, distillation, dataset tuning, sync or export. Runtime
+preparation of a prebuilt artifact is not training, and neither is the
+project's one-time vocabulary trim of pico that produces the iOS default.
 
 **[assumption / R2 blocker]** Compatible prebuilt defaults exist for both profiles.
-The model owner must identify immutable artifacts, licenses and passing device
-checks before R2 ships. Current pico/student candidates are not verified defaults;
-do not generate them through an early training pipeline or relax the import
+The Mac default is stock pico. The iOS default `pico-t` must be trimmed and pass
+the device checks and the spike before R2 ships. If it fails, the iOS default is
+a distilled student: that is an early training step, which needs a product-owner
+decision before it is built; do not build it silently or relax the import
 contract to make the milestone pass. The R3 pipeline may later produce defaults.
 R2 validation owns its checks; R3 training tools reuse them, not the reverse.
 Release boundaries are enforced by REL-01 in [section 20](20-enforcement.md).

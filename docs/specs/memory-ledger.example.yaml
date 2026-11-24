@@ -1,8 +1,8 @@
 schema: 1
-status: measured_M-2026-11-11_except_entries_marked_estimate
+status: measured_M-2026-11-11_except_entries_marked_estimate_or_null
 rule: sum(steady) + max(transient) <= peak_cap_mb; mapped_file_bytes is never summed
 profiles:
-  ios-encoder:
+  ios-decision:
     peak_cap_mb: 130
     entries:
       - id: handler-baseline
@@ -11,46 +11,61 @@ profiles:
         charge: steady
         max_bytes: 4000000
         source: measured M-2026-11-11 idle 2.3 to 3.1 MB
-      - id: encoder-weights-mapped
+      - id: pico-t-weights-mapped
         owner_module: model-management
         kind: model
         charge: steady
-        load: encoder
-        max_bytes: 3000000
-        mapped_file_bytes: 30186685
-        source: measured M-2026-11-11 after-load footprint at most 4.7 MB including baseline
-      - id: coreml-prediction-batch8
+        load: pico-t
+        max_bytes: 1000000
+        mapped_file_bytes: 585000000
+        source: estimate; file size computed for 40,000 kept tokens; mapping charge measured M-2026-11-11 for pico 0.39 to 0.48 MB
+      - id: pico-t-kv-cache-ctx2048
         owner_module: model-management
         kind: buffer
         charge: steady
-        load: encoder
-        max_bytes: 8000000
-        source: measured M-2026-11-11 CPU predict peak at most 11.7 MB including load
-      - id: tokenizer
-        owner_module: content-filtering
-        kind: tokenizer
+        load: pico-t
+        max_bytes: 25165824
+        source: measured M-2026-11-11 pico llama.cpp log 24.00 MiB; the trim does not change attention layers
+      - id: pico-t-recurrent-state-2-sequences
+        owner_module: model-management
+        kind: buffer
         charge: steady
-        max_bytes: 5000000
-        source: estimate
+        load: pico-t
+        max_bytes: 40412120
+        source: computed from measured M-2026-11-11 19.27 MiB per sequence, 2 sequences
+      - id: pico-t-output-2-sequences
+        owner_module: model-management
+        kind: buffer
+        charge: steady
+        load: pico-t
+        max_bytes: 320000
+        source: estimate; 2 rows of 40,000 logits of 4 bytes
+      - id: llama-runtime-residue-after-load
+        owner_module: model-management
+        kind: runtime
+        charge: steady
+        load: pico-t
+        max_bytes: null
+        source: unmeasured for pico-t; pico measured 87.4 to 124.7 MB after load not explained by the logged buffers (M-2026-11-11 iPad rows); decision-runtime spike item 3
+      - id: llama-prefill-growth
+        owner_module: model-management
+        kind: runtime
+        charge: steady
+        load: pico-t
+        max_bytes: null
+        source: unmeasured for pico-t; pico grew 45.5 MB during prefill in the one completed iPad run at n_ubatch 128 (M-2026-11-11)
       - id: result-cache
         owner_module: content-filtering
         kind: cache
         charge: steady
         max_bytes: 2000000
-        source: estimate
+        source: estimate; probabilities per item, question and model
       - id: redactor
         owner_module: feedback-collection
         kind: detector
         charge: steady
         max_bytes: 1000000
         source: estimate; one NSDataDetector, no model
-      - id: neural-engine-first-load
-        owner_module: model-management
-        kind: runtime
-        charge: transient
-        load: encoder
-        max_bytes: 98000000
-        source: measured M-2026-11-11 process peak 101.6 MB minus after-load footprint; only when the Neural Engine is enabled
   macos-decision:
     peak_cap_mb: 730
     entries:
@@ -75,41 +90,33 @@ profiles:
         load: pico
         max_bytes: 25165824
         source: measured M-2026-11-11 llama.cpp log 24.00 MiB
-      - id: pico-recurrent-state-8-sequences
+      - id: pico-recurrent-state-2-sequences
         owner_module: model-management
         kind: buffer
         charge: steady
         load: pico
-        max_bytes: 161606533
-        source: measured M-2026-11-11 llama.cpp log 154.12 MiB
-      - id: pico-output-8-sequences
+        max_bytes: 40412120
+        source: computed from measured M-2026-11-11 19.27 MiB per sequence, 2 sequences
+      - id: pico-output-2-sequences
         owner_module: model-management
         kind: buffer
         charge: steady
         load: pico
-        max_bytes: 7948206
-        source: measured M-2026-11-11 llama.cpp log 7.58 MiB
+        max_bytes: 1986560
+        source: computed from measured M-2026-11-11 0.95 MiB per sequence, 2 sequences
       - id: llama-compute-and-runtime-ubatch512
         owner_module: model-management
         kind: runtime
         charge: steady
         load: pico
         max_bytes: 215000000
-        source: measured M-2026-11-11 peak 413.8 MB minus the entries above; 521 MB reserved, not all touched
-      - id: encoder-screen-cpu
-        owner_module: model-management
-        kind: model
-        charge: steady
-        load: encoder
-        max_bytes: 11000000
-        mapped_file_bytes: 30186685
-        source: measured M-2026-11-11 encoder CPU peak on Mac
+        source: measured M-2026-11-11 peak 413.8 MB minus the other 8-sequence entries; 521 MB reserved, not all touched
       - id: result-cache
         owner_module: content-filtering
         kind: cache
         charge: steady
         max_bytes: 2000000
-        source: estimate
+        source: estimate; probabilities per item, question and model
       - id: redactor
         owner_module: feedback-collection
         kind: detector

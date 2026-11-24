@@ -12,7 +12,7 @@ status: Planned
 ## Read first
 
 - [Agent protocol](../agent-protocol.md)
-- [Product feedback intent](../../02-product-business-architecture.md#collected-data-categories-and-the-single-feedback-action)
+- [Product feedback intent](../../02-product-business-architecture.md#collected-data-filters-and-the-single-feedback-action)
 - [Erasure rules](../../09-data-architecture.md#erasure-retention-and-undo)
 - [Data screen](../../31-privacy-consent-and-legal-notices.md#317-collected-data-see-remove-and-count)
 - [F01](../../research/2026-11-14-architecture-review.md#f01-undo-removal-or-exclusion)
