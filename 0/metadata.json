@@ -1,0 +1,130 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01M87PTYTNMTZRRR739DJPDDJT",
+  "session_id": "67325331-94a2-423a-936c-735e0384192e",
+  "strategy": "manual-commit",
+  "created_at": "2026-11-24T21:19:25.486658Z",
+  "branch": "docs/inference-in-r1",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "docs/r1-delivery/README.md",
+    "docs/r1-delivery/agent-protocol.md",
+    "docs/r1-delivery/tasks/001-r1-delivery-contract.md",
+    "docs/r1-delivery/tasks/005-capture-contract-approval.md",
+    "docs/r1-delivery/tasks/016-traceability-and-test-inventory.md",
+    "docs/r1-delivery/tasks/029-measured-capture-profile.md",
+    "docs/r1-delivery/tasks/057-storage-and-privacy-audit.md",
+    "docs/r1-delivery/tasks/059-collection-performance-qualification.md",
+    "docs/r1-delivery/tasks/064-exact-candidate-review.md",
+    "docs/r1-delivery/tasks/066-model-artifact-contract.md",
+    "docs/r1-delivery/tasks/067-format2-runtime-and-readout.md",
+    "docs/r1-delivery/tasks/068-tokenizer-binding.md",
+    "docs/r1-delivery/tasks/069-runtime-build-and-envelope.md",
+    "docs/r1-delivery/tasks/070-artifact-preparation-and-stamp.md",
+    "docs/r1-delivery/tasks/071-ios-default-derivation.md",
+    "docs/r1-delivery/tasks/072-inference-port-and-state-reuse.md",
+    "docs/r1-delivery/tasks/073-filters-and-filter-gates.md",
+    "docs/r1-delivery/tasks/074-filter-editor-and-try-it.md",
+    "docs/r1-delivery/tasks/075-dim-reveal-and-presentation.md",
+    "docs/r1-delivery/tasks/076-memory-guard-and-governor.md",
+    "docs/r1-delivery/tasks/077-model-import-and-rollback.md",
+    "docs/r1-delivery/tasks/078-decision-runtime-qualification.md",
+    "docs/r1-delivery/tasks/079-inference-performance-qualification.md",
+    "docs/r1-delivery/tasks/P02-r1-component-layout.md"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-opus-5",
+  "turn_id": "87cdfc7fee3a",
+  "checkpoint_transcript_start": 3032,
+  "transcript_lines_at_start": 3032,
+  "compact_transcript_start": 326,
+  "token_usage": {
+    "input_tokens": 14,
+    "cache_creation_tokens": 19903,
+    "cache_read_tokens": 4962902,
+    "output_tokens": 17592,
+    "api_call_count": 7
+  },
+  "redaction": {
+    "replacements": 8,
+    "layers": {
+      "betterleaks": 6,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 2,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "skill_events_version": 1,
+  "skill_events": [
+    {
+      "id": "claude-skill-toolu_01EvcX21RBfPATgLWJxaV4iS",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "superpowers:brainstorming"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "4d85b6bea0b0",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 180,
+        "end": 181,
+        "entry_ids": [
+          "048d1464-9e9f-4a89-a22c-61cd42df8fe9"
+        ],
+        "tool_use_id": "toolu_01EvcX21RBfPATgLWJxaV4iS"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_01EvcX21RBfPATgLWJxaV4iS"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: superpowers:brainstorming",
+        "default_collapsed": true
+      }
+    },
+    {
+      "id": "claude-skill-toolu_01YcGNBSWxy5od8nmShH8cjS",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "apple-development-workflow"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "4d85b6bea0b0",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 274,
+        "end": 275,
+        "entry_ids": [
+          "09317e65-8ecc-474a-8146-15392ea30a59"
+        ],
+        "tool_use_id": "toolu_01YcGNBSWxy5od8nmShH8cjS"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_01YcGNBSWxy5od8nmShH8cjS"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: apple-development-workflow",
+        "default_collapsed": true
+      }
+    }
+  ],
+  "session_metrics": {
+    "turn_count": 1
+  }
+}
