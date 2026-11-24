@@ -468,7 +468,9 @@ tests use labeled fixture values that prove logic and not performance
 (BUDGET-03), and no document claims what a filter costs on a device. The
 spike runs under the 29.8 protocol on the three floor devices with the real
 `BasalRuntime`, and records device, OS build, runtime, model and tokenizer
-digests.
+digests. Device rows run inside Safari under the
+[physical-device protocol](research/pico-mobile-protocol.md), which defines
+the fixtures, watchdog, Mac reference and per-device verdicts.
 
 1. **Conformance.** `BasalRuntime` on the floor Mac reproduces the DEC-01
    golden prompts and passes the unmodified `basal-selfcheck` against the

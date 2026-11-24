@@ -15,7 +15,8 @@ user's own filters at run time
 approval this content moves into the product monorepo `et/unpolar/unpolar` as
 `docs/architecture/` ([roadmap](docs/25-roadmap.md)).
 
-Proposed R2 experiment: [Pico with dynamic questions on physical iOS devices](docs/research/pico-mobile-protocol.md).
+R2 gate: the [decision-runtime spike](docs/30-inference-placement.md#3010-the-decision-runtime-spike)
+and its [physical-device protocol](docs/research/pico-mobile-protocol.md) for basal models inside Safari.
 
 ## Start here
 
