@@ -38,7 +38,7 @@ No document edit closes a required device or performance experiment.
 ## Stop conditions
 
 Without explicit approval, task 008 and later product tasks are blocked.
-Remaining R1 semantic conflicts must be reported; unrelated R2/R3 findings do
+Remaining R1 semantic conflicts must be reported; unrelated R3 findings do
 not expand this task.
 
 ## Acceptance

@@ -23,7 +23,7 @@ status: Planned
 2. Set the versioned capture profile's tokenizer digest, storage token/byte limits
    and required collection budgets, each with its measurement citation.
 3. Add real capture-tokenizer, detector and buffer ledger entries; do not reuse
-   inference totals as proof of collection memory. Keep unused R2 budgets separate.
+   inference totals as proof of collection memory. Keep inference budgets separate.
 4. Make BUDGET-04/release validation reject missing, inconsistent or unmeasured
    applicable profile values; fixture budgets cannot qualify an app release.
 

@@ -1,0 +1,44 @@
+---
+id: "078"
+trail: I
+repository: et/unpolar/unpolar
+depends_on: ["077"]
+status: Planned
+---
+# 078. Run the qualifying tier of the decision-runtime spike
+
+**[design choice]** The numbers that reach the budgets come from the production runtime in the extension handler on the required devices, and from nothing else.
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [Release scope](../../25-roadmap.md#254-releases-after-bootstrap) and [ADR-0034](../../adr/0034-inference-ships-in-r1.md)
+- [The decision-runtime spike](../../30-inference-placement.md#3010-the-decision-runtime-spike)
+- [Physical-device protocol](../../research/pico-mobile-protocol.md)
+- [Validation protocol](../../29-device-performance.md#298-validation-protocol-and-pass-or-fail)
+- [M-2026-11-24](../../measurements/2026-11-24-decision-runtime-spike/index.md), the feasibility tier
+
+## Deliver
+
+1. Run the protocol through `BasalRuntime` inside the Safari extension handler on
+   the floor iPhone, the floor iPad and the floor Mac, with a fresh process per
+   case and three consecutive completions per shape.
+2. Record the footprint by step, the kernel peak, per-item latency against the
+   number of active filters, state reuse, the tokenizer rows and every failure,
+   and write the dated measurement record.
+3. In a separate reviewed change, write the values the spike sets into
+   `perf/budgets.yaml` with their citations: `n_ctx`, `n_ubatch`, threads,
+   `n_seq_max`, `n_outputs_max`, `state_reuse`, `max_active_filters`,
+   `item_latency_p95_max_ms` and the chosen `ios_model`.
+
+## Verification and evidence
+
+BUDGET-03 fails any value that does not cite an existing record. The feasibility tier of M-2026-11-24 is the expected shape of the result, not a substitute for it: an app process and a harness qualify nothing.
+
+## Stop conditions
+
+A locked device, a missing kernel record, a watchdog timeout, a kill or a cap breach stops that configuration. Do not retry a configuration until it passes, and do not raise a cap.
+
+## Acceptance
+
+Each required device has a passing configuration recorded through the production runtime in the handler, or it stays unavailable, and every written budget cites it.

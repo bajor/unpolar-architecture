@@ -1,0 +1,41 @@
+---
+id: "076"
+trail: I
+repository: et/unpolar/unpolar
+depends_on: ["075"]
+status: Planned
+---
+# 076. Guard memory and degrade without blocking
+
+**[design choice]** A slow or constrained device classifies less and fails open; it is never excluded and never blocks browsing.
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [Release scope](../../25-roadmap.md#254-releases-after-bootstrap) and [ADR-0034](../../adr/0034-inference-ships-in-r1.md)
+- [Runtime governor](../../29-device-performance.md#299-runtime-governor)
+- [Lifecycle, fallback and recovery](../../30-inference-placement.md#306-lifecycle-fallback-and-recovery)
+- [Memory ledger](../../29-device-performance.md#294-memory-ledger-and-weight-mapping)
+
+## Deliver
+
+1. Implement the load guard from the ledger's load reservation, the cache drop at
+   80 percent of the cap, the unload at 90 percent or on a memory warning, and
+   the thermal and Low Power Mode pauses.
+2. Implement the in-flight marker and the step-down levels so a new process that
+   finds another PID's marker treats it as a termination during inference, and
+   two within 60 s pause ML for the page.
+3. Fail an item open on a decode failure or a non-finite readout, clear the
+   context, and retry once at the next level.
+
+## Verification and evidence
+
+PERF-03 keeps the ledger within the cap; governor tests prove no step-down removes a filter or shortens a question; a forced-termination test shows recovery in the next process.
+
+## Stop conditions
+
+Do not raise a cap or a budget to avoid a step-down, and do not let a step-down change what is asked.
+
+## Acceptance
+
+Every memory and latency pressure path degrades coverage, keeps content visible and explains itself.

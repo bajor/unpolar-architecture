@@ -1,0 +1,39 @@
+---
+id: "075"
+trail: I
+repository: et/unpolar/unpolar
+depends_on: ["074"]
+status: Planned
+---
+# 075. Dim and reveal under the user's control
+
+**[design choice]** Dimming is a suggestion the user can always undo, and an undecided item stays visible.
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [Release scope](../../25-roadmap.md#254-releases-after-bootstrap) and [ADR-0034](../../adr/0034-inference-ships-in-r1.md)
+- [Shared design](../../30-inference-placement.md#302-shared-design)
+- [Plugin activation](../../06-plugin-architecture.md#activation-on-a-page)
+- [Privacy notices](../../31-privacy-consent-and-legal-notices.md)
+
+## Deliver
+
+1. Send generation-bound presentation commands from the policy to the content
+   script, with stale items dropped and one request in flight per tab.
+2. Dim a covered item with the name of the filter that covered it, and make every
+   covered item revealable (REQ-REVEAL-PRECEDENCE).
+3. Add the AI notice to onboarding and Settings, and keep the collection-only
+   wording on a platform whose model has not qualified.
+
+## Verification and evidence
+
+Journeys on both sites: an item covered by a named filter, revealed, and still revealed after a reload within the session; an undecided or unavailable item is never dimmed. PERF-06 counts the native messages per fixture.
+
+## Stop conditions
+
+Never hide an item without a way to reveal it, and never dim while a decision is missing, stale or unavailable.
+
+## Acceptance
+
+Covered items are dimmed with their reason and can be revealed, and nothing is hidden without a decision.

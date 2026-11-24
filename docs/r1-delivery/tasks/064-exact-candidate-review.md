@@ -21,7 +21,7 @@ status: Planned
 1. Produce the sealed release candidate and run all applicable local and exact-head
    CI gates, required physical rows and real user journeys against its payload.
 2. Review current R1 findings and trace every delivered requirement portion to
-   behavior, checks and evidence. Keep unrelated R2/R3 issues outside this release.
+   behavior, checks and evidence. Keep unrelated R3 issues outside this release.
 3. Obtain independent source/privacy/behavior review of the exact revision. Post
    native findings, fix them in focused changes and regenerate/reverify affected
    payload evidence after source, dependency or environment changes.

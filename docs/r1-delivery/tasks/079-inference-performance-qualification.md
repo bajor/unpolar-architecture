@@ -1,0 +1,42 @@
+---
+id: "079"
+trail: I
+repository: et/unpolar/unpolar
+depends_on: ["078"]
+status: Planned
+---
+# 079. Qualify inference performance and the scroll session
+
+**[design choice]** Performance is a correctness property, so the shipped inference path is measured as the user browses, not as a benchmark in isolation.
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [Release scope](../../25-roadmap.md#254-releases-after-bootstrap) and [ADR-0034](../../adr/0034-inference-ships-in-r1.md)
+- [Metrics and benchmarks](../../29-device-performance.md#297-metrics-and-benchmarks)
+- [PERF gates](../../20-enforcement.md#203-gate-catalog)
+- [Collection qualification](059-collection-performance-qualification.md)
+
+## Deliver
+
+1. Run PERF-01 on the required devices with the fixture filter set at
+   `max_active_filters`, the longest allowed questions and states at the storage
+   window and at the median length.
+2. Run PERF-02's scroll session for 300 s on battery against the paused
+   extension, including stale replies, cancellation, tab hide and reopen, lock
+   and unlock, and memory pressure.
+3. Record energy, thermal state, handler restarts, coverage and item latency,
+   and complete the applicable budgets and `max_regression_pct` values under
+   protected review.
+
+## Verification and evidence
+
+The repetition and failure rules of section 29.8 apply; a seeded slowdown must fail PERF-01 on the floor iPhone. Keep the collection comparisons of task 059 intact and separate.
+
+## Stop conditions
+
+Missing hardware, inconclusive energy capture or an exceeded budget blocks the release. Do not infer energy from host timing and do not lower a budget to pass.
+
+## Acceptance
+
+The shipped inference path has repeatable physical evidence on every required device, with measured budgets and no waived gate.

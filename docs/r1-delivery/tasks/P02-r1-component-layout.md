@@ -48,7 +48,7 @@ architecture, so later tasks can give each one its own checks and changelog.
    verification and delivery pipeline, so each needs its own owned path.
 3. `local-training` is the training pipeline. R1 ships no training code
    (REL-01, section 25.4), so in R1 the folder holds only documentation, its
-   changelog and its drift skill. Do not lay out `model-management` (R2) or
+   changelog and its drift skill. Do not lay out `model-management` (group I) or
    `device-sync` (R3).
 4. Add `modules.yaml` with protected `target_release: R1` and one entry per
    folder above, with empty `depends_on` and `requirements` until code exists.

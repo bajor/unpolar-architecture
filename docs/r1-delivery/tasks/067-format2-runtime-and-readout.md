@@ -1,0 +1,43 @@
+---
+id: "067"
+trail: I
+repository: et/unpolar/unpolar
+depends_on: ["066"]
+status: Planned
+---
+# 067. Implement the format-2 runtime and its readout
+
+**[design choice]** The runtime reproduces basal's contract and is verified against the engine, not trusted.
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [Release scope](../../25-roadmap.md#254-releases-after-bootstrap) and [ADR-0034](../../adr/0034-inference-ships-in-r1.md)
+- [Shared design](../../30-inference-placement.md#302-shared-design)
+- [DEC-01 in the gate catalog](../../20-enforcement.md#203-gate-catalog)
+- [basal evaluation, section 3.4](../../research/2026-11-20-basal-on-apple-devices.md#3-can-the-basal-engine-run-on-the-devices)
+
+## Deliver
+
+1. Implement `BasalRuntime` in `model-management`: the chat template and system
+   message, the language rule, the zero-width-space neutralization of special
+   tokens, the option codes and their single-token check at load, the float32
+   readout of the code logits at the last position, the calibration temperatures,
+   and the `noul`, `choice` and `score` answers. Format-2 rules are pure
+   functions; the llama.cpp calls are an adapter.
+2. Vendor the DEC-01 golden prompts from the pinned basal tag and add the
+   special-token, Polish NFD and both-language cases.
+3. Expose the macOS host command that serves `GET /v1/models` and
+   `POST /v1/systemone` on `127.0.0.1` for `basal-selfcheck`.
+
+## Verification and evidence
+
+DEC-01: the golden prompts match basal's own renderer exactly for each shipped model's files, and the unmodified `basal-selfcheck` at the pinned tag passes with its default gate against the shipped pico reference. Calibration and answer assembly have unit tests against FORMAT2 sections 5 to 7.
+
+## Stop conditions
+
+A prompt that differs from basal's by one token fails the task. Do not adjust the golden files to match the implementation.
+
+## Acceptance
+
+`BasalRuntime` reproduces basal's prompts and answers on the floor Mac, proven by the golden prompts and by `basal-selfcheck`.

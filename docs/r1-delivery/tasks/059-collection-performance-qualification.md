@@ -23,7 +23,8 @@ status: Planned
 2. Measure collection latency, tokenizer/redactor/storage allocations, actual kernel
    peak, bounded page work, Safari responsiveness and sustained battery/thermal cost.
 3. Complete and cite applicable R1 budgets/ledger entries under protected review.
-   Keep unshipped inference cases out of selection and out of passing claims.
+   Keep the inference cases of task 079 separate: this task qualifies collection,
+   and neither set of evidence stands in for the other.
 4. Audit PERF-09 evidence and task P09's qualified `perf-check` skill against the
    complete shipped workload inventory, including retained-history, lifecycle and indirect
    regressions. Preserve the earlier per-change comparisons; this release task

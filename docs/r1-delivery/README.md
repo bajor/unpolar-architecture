@@ -3,10 +3,12 @@
 **[design choice, 2026-11-17 UTC]** This is an executable planning backlog,
 not evidence of completed work or authorization to create the product repository,
 change account settings, merge, archive a repository or submit an app.
-All 84 active tasks are planned. Cards 006, 014, 024 and 026b are merged into
+All 98 active tasks are planned. Cards 006, 014, 024 and 026b are merged into
 group P and remain only as redirects. The source reviewed when drafting is
 architecture commit `0de279a79b9e118512fb25a0dafd426f2ec1b4e5`; group P was
-added from commit `e08ce921743713c47750868bd38fe517172aa9e2`.
+added from commit `e08ce921743713c47750868bd38fe517172aa9e2`; group I was added
+from commit `0d6e0f4`, when [ADR-0034](../adr/0034-inference-ships-in-r1.md)
+moved inference into R1.
 
 **[user requirement, 2026-11-18 UTC]** Group P runs first. It creates the
 generic simplicity and reuse skill first, then the monorepo, verification
@@ -54,6 +56,7 @@ group. Use the installed Entire help for publication and authorization rules.
 | E | Consent and site controls end to end | 037 to 043 | `et/unpolar/unpolar` |
 | F | Complete X collection path | 044 to 050 | `et/unpolar/unpolar` |
 | G | YouTube and collected-data interface | 051 to 056 | `et/unpolar/unpolar` |
+| I | Local inference, user filters and model management | 066 to 079 | `et/unpolar/unpolar` |
 | H | Release evidence and authorized publication | 057 to 065 | `et/unpolar/unpolar` |
 
 If a selected generic skill or shared CI check needs a change, make a small
@@ -79,9 +82,13 @@ Legend: --> must merge before. Each box is one task card.
                                                            |
    +-------------------------------------------------------+
    v
-[P14]-->[P15]-->[P16]-->[001] ... [005]-->[008] ... [062]-->[063] ... [065]
-                  |                                           ^
-                  +-->[P17]-----------------------------------+
+[P14]-->[P15]-->[P16]-->[001] ... [005]-->[008] ... [056]
+                  |                                      |
+                  |       +------------------------------+
+                  |       v
+                  |  [066] ... [079]-->[057] ... [062]-->[063] ... [065]
+                  |                                        ^
+                  +-->[P17]-------------------------------+
 ```
 
 ### P. Monorepo, verification workflow and delivery
@@ -220,4 +227,4 @@ and its [applicable gates](../20-enforcement.md#203-gate-catalog), not a second
 definition here. Tasks 064 and 065 distinguish a verified candidate from an
 actually authorized and completed release. Missing hardware, unresolved R1
 behavior, unavailable mandatory checks or missing owner approval leave the
-relevant task blocked. R2/R3 findings do not become R1 work by proximity.
+relevant task blocked. R3 findings do not become R1 work by proximity.
