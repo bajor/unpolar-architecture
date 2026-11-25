@@ -192,7 +192,7 @@ fails the check on iOS.
 | Contract | The basal decision contract of 30.4, the same on both platforms |
 | Tokenizer | pico's tokenizer trimmed by the trim step: text whose tokenization uses only kept merges tokenizes as before, other text falls back to shorter pieces; every code stays a single token (DEC-01, TOK-01) |
 | Size | 575,619,136 bytes at Q8_0 for 40,000 kept tokens **[measured, M-2026-11-24]**, under the 600 MB cap, which also bounds the cut-off from above (29.3) |
-| Runtime | llama.cpp `b12110` built from source with `GGML_METAL=OFF` and `GGML_BLAS=ON` (30.2), CPU, weights mapped from the App Group container (`load_mode = MMAP`), `use_extra_bufts = false`, `kv_unified` on, `n_seq_max` 2 (the state and one question), `n_outputs_max` 2, `n_rs_seq` 0, one sequence per `llama_decode`. Measured shapes: `n_ctx` 1,024 with `n_ubatch` 64 or 128, 4 threads **[measured, M-2026-11-24]**; the qualifying run sets the values that reach `perf/budgets.yaml` |
+| Runtime | llama.cpp `b12110` built from source with `GGML_METAL=OFF` and `GGML_BLAS=ON` (30.2), CPU, weights mapped from the App Group container (`load_mode = MMAP`), `use_extra_bufts = false`, `kv_unified` on, `n_seq_max` 2 (the state and one question), `n_outputs_max` 2, `n_rs_seq` 0, one sequence per `llama_decode`. Measured shapes: `n_ctx` 1,024 with `n_batch` 512 and `n_ubatch` 64 or 128, 4 threads **[measured, M-2026-11-24]**; the qualifying run sets the values that reach `perf/budgets.yaml` |
 | Memory | Peak **118.3 MB** on the floor iPad with `n_ctx` 1,024, `n_ubatch` 64 and ten active filters over a 358-token state, repeated over three fresh processes, against the 130 MB cap; 112.1 MB at `n_ctx` 512 with `n_ubatch` 64, 125.5 MB at `n_ctx` 1,024 with `n_ubatch` 128, and 138.9 MB at `n_ctx` 2,048 with `n_ubatch` 128, which is over the cap **[measured, M-2026-11-24, app process]**. Of the total, the vocabulary is 14.7 MB and the two recurrent states are 40.4 MB. Ledger in 29.4 |
 | Latency | Per item, ten real Polish filters with the state read once: **2,930 ms** at `n_ctx` 1,024 and `n_ubatch` 64 and 2,846 ms at `n_ubatch` 128 over a 358-token state, 2,077 ms over a 231-token state **[measured, M-2026-11-24, floor iPad]**. A question costs 164 to 196 ms whatever the state length, so the cost is the state prefill once plus a constant per filter (30.5 item 10). iPhone unmeasured |
 | Fallback inside the profile | None: there is no second model. The governor shrinks the prefetch window, then pauses, and items stay visible (29.9) |
@@ -574,9 +574,10 @@ the floor Mac and the floor iPad only:
    model weights on Buildkite hosts (TOK-01; HYG-01 keeps weights out of
    git), and page text with special-token strings yields only ordinary
    tokens after neutralization.
-7. **Decision.** `n_ctx`, `n_ubatch`, threads, `n_seq_max`, `state_reuse`,
-   `max_active_filters`, `item_latency_p95_max_ms`, and `pico-t` or a
-   distilled student for iOS, each cited to its measurement record.
+7. **Decision.** `n_ctx`, `n_batch`, `n_ubatch`, threads, `n_seq_max`,
+   `state_reuse`, `max_active_filters`, `item_latency_p95_max_ms`, and
+   `pico-t` or a distilled student for iOS, each cited to its measurement
+   record.
 
 **Acceptance:** a measurement record under `docs/measurements/` with every
 row repeatable on 3 consecutive fresh-process runs (29.8), every value it

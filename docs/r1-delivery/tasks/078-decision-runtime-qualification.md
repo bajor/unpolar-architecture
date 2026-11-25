@@ -27,9 +27,10 @@ status: Planned
    number of active filters, state reuse, the tokenizer rows and every failure,
    and write the dated measurement record.
 3. In a separate reviewed change, write the values the spike sets into
-   `perf/budgets.yaml` with their citations: `n_ctx`, `n_ubatch`, threads,
-   `n_seq_max`, `n_outputs_max`, `state_reuse`, `max_active_filters`,
-   `item_latency_p95_max_ms` and the chosen `ios_model`.
+   `perf/budgets.yaml` with their citations: `n_ctx`, `n_batch`,
+   `n_ubatch`, threads, `n_seq_max`, `n_outputs_max`, `state_reuse`,
+   `max_active_filters`, `item_latency_p95_max_ms` and the chosen
+   `ios_model`.
 
 ## Verification and evidence
 
