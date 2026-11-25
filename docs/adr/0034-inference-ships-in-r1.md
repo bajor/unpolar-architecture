@@ -50,7 +50,7 @@ deliver inference in the first release rather than after it.
    ([section 30.10](../30-inference-placement.md#3010-the-decision-runtime-spike))
    still gates both profiles, now inside R1. Every inference gate that was
    scheduled for R2 is scheduled for R1 at the same strength: MODEL-01 to
-   MODEL-05, DEC-01, DEC-02, FILTER-01, TOK-01, inference PERF-01 and
+   MODEL-07, DEC-01, DEC-02, FILTER-01, TOK-01, inference PERF-01 and
    PERF-08, BUDGET-03, the model schema of CON-02, SEC-02 and the model
    activation case of FORM-01. A release with a `null` applicable budget
    still fails (section 29.8).
