@@ -1,0 +1,69 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01M89HNAKN350R4W5N2NP835DB",
+  "strategy": "manual-commit",
+  "branch": "docs/imported-site-plugins",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "README.md",
+    "docs/01-executive-summary.md",
+    "docs/02-product-business-architecture.md",
+    "docs/04-component-architecture.md",
+    "docs/05-monorepo.md",
+    "docs/06-plugin-architecture.md",
+    "docs/07-module-catalog-contracts.md",
+    "docs/09-data-architecture.md",
+    "docs/10-critical-data-flows.md",
+    "docs/18-risks-and-unknowns.md",
+    "docs/20-enforcement.md",
+    "docs/25-roadmap.md",
+    "docs/31-privacy-consent-and-legal-notices.md",
+    "docs/adr/0035-imported-site-plugins.md",
+    "docs/context/glossary.md",
+    "docs/r1-delivery/README.md",
+    "docs/r1-delivery/tasks/057-storage-and-privacy-audit.md",
+    "docs/r1-delivery/tasks/080-site-document-contract.md",
+    "docs/r1-delivery/tasks/081-site-import-and-list.md",
+    "docs/r1-delivery/tasks/082-site-document-engine.md",
+    "docs/r1-delivery/tasks/P04-feature-drift-skills.md",
+    "docs/specs/index.md",
+    "docs/specs/site-document.example.json"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 102,
+    "cache_creation_tokens": 303760,
+    "cache_read_tokens": 11369988,
+    "output_tokens": 107679,
+    "api_call_count": 51,
+    "subagent_tokens": {
+      "input_tokens": 6,
+      "cache_creation_tokens": 80651,
+      "cache_read_tokens": 59566,
+      "output_tokens": 21593,
+      "api_call_count": 3
+    }
+  },
+  "redaction": {
+    "replacements": 0,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

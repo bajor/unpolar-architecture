@@ -1,0 +1,11 @@
+<pasted_content id="0ecd">
+Niech ta srchitrktura odprocz defaultowych stron do filtrowania - dodaje mozliwosc uzytnikownikowi zdefiniowania tych filtrow w apliqkacji - poprzed wskazanie pliku/skryptu z filtrem gdzies w internecie.  Podajesz linka z kodem raw, just text - apka cslkduje czy to spelnia kryteria filtra i importuje 
+
+Samo repo do finetuningu niech bedzie wydzielone jako osobne repo - ale z pelnymi ofraniczeniami do modlei ktore moga byc importowane. Modele musza spelniac kontrakt lub cos podobnego inporttu i apka musi pozwalac inportowac modele od R1 i te implrty filtrow rowniez od R1.
+
+Zrefsktoruj pod te zakozenia zrob trail.
+</pasted_content id="0ecd">
+
+---
+
+to jest ok bedziemy pokazywali link gdzie jest skrypt - ltory bedzie raz importowany itrzymany - jakies ui  gdzie nazywamy te importy i z linka lub z reki (moze tylko z reki bez tych linkow) kopioujemy i wklejamy skrypt ktory jest zpisywany i mozemy wylaczyc wlozyc ten filtr - niexh bedzie walidacja i bez zmianiania nszwy - nazwa derrived z skryptu
