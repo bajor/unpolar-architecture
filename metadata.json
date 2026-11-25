@@ -1,0 +1,78 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01M89M0NJMWH8TVX2Q61W2D9TE",
+  "strategy": "manual-commit",
+  "branch": "docs/separate-training-repository",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "README.md",
+    "agents/unpolar-training/AGENTS.md",
+    "agents/unpolar/.agents/skills/model-artifact-check/SKILL.md",
+    "agents/unpolar/.agents/skills/perf-check/SKILL.md",
+    "agents/unpolar/AGENTS.md",
+    "agents/unpolar/features/local-training/AGENTS.md",
+    "docs/01-executive-summary.md",
+    "docs/02-product-business-architecture.md",
+    "docs/04-component-architecture.md",
+    "docs/05-monorepo.md",
+    "docs/07-module-catalog-contracts.md",
+    "docs/08-ml-architecture.md",
+    "docs/09-data-architecture.md",
+    "docs/12-technology-decisions.md",
+    "docs/14-licensing-strategy.md",
+    "docs/20-enforcement.md",
+    "docs/21-skills.md",
+    "docs/24-buildkite-automation.md",
+    "docs/25-roadmap.md",
+    "docs/27-functional-core-verification.md",
+    "docs/30-inference-placement.md",
+    "docs/31-privacy-consent-and-legal-notices.md",
+    "docs/32-secure-training-model-delivery.md",
+    "docs/adr/0036-separate-training-repository.md",
+    "docs/context/glossary.md",
+    "docs/r1-delivery/README.md",
+    "docs/r1-delivery/tasks/008-registry-and-release-scope.md",
+    "docs/r1-delivery/tasks/011-hygiene-and-licensing.md",
+    "docs/r1-delivery/tasks/066a-published-model-import-contract.md",
+    "docs/r1-delivery/tasks/066b-training-repository-and-pin.md",
+    "docs/r1-delivery/tasks/071-ios-default-derivation.md",
+    "docs/r1-delivery/tasks/P02-r1-component-layout.md",
+    "docs/r1-delivery/tasks/P04-feature-drift-skills.md",
+    "docs/r1-delivery/tasks/P07-component-changelogs.md",
+    "docs/r1-delivery/tasks/P16-release-manifest-and-notes.md",
+    "docs/specs/licenses.example.yaml",
+    "docs/specs/modules.example.yaml",
+    "docs/specs/release.example.yml",
+    "docs/specs/steps.example.yml"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": ""
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 4,
+    "cache_creation_tokens": 1849,
+    "cache_read_tokens": 1034866,
+    "output_tokens": 1723,
+    "api_call_count": 2
+  },
+  "redaction": {
+    "replacements": 0,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
