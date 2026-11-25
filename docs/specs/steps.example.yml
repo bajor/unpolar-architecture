@@ -251,7 +251,7 @@ steps:
       - features/filter-settings/**
       - shared/contracts/**
     steps:
-      - label: "platform-web-extension: typescript module-check (TYPE-01 TEST-01)"
+      - label: "platform-web-extension: typescript module-check, site-document engine registration and host requests (TYPE-01 TEST-01 SITE-02)"
         command: make module-check MODULE=platform-web-extension LANG=typescript
         timeout_in_minutes: 20
 
@@ -280,7 +280,7 @@ steps:
         agents:
           queue: macos
         timeout_in_minutes: 30
-      - label: "smoke journeys on a fresh install: consent, site choice, egress, redaction and collected data (SMK-01 SEC-01 FREE-01 PRIV-01 PRIV-03 LEGAL-01 VIEW-01 SITE-01)"
+      - label: "smoke journeys on a fresh install: consent, site choice, imported sites, egress, redaction and collected data (SMK-01 SEC-01 FREE-01 PRIV-01 PRIV-03 LEGAL-01 VIEW-01 SITE-01 SITE-02)"
         command: make apple-smoke
         depends_on:
           - apple-test-ios

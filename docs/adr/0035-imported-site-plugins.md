@@ -89,14 +89,22 @@ code already inside the signed extension reads.
    with the same byte cap, storage window, redaction and paired OK sample, and
    revealed by the same precedence rules. The document changes which page
    elements are read, nothing else.
-8. **The project publishes no catalog of documents [design choice].** It
-   publishes the format, the limits and a fixture example. It does not host,
-   review, rank or recommend anyone's document, because an endorsed list of
-   filters is the authors' filter, which section 2.0 forbids (REQ-AGENCY). The
-   app states that unpolar did not review an imported document.
+8. **The project publishes no catalog of documents [design choice, pending
+   the owner's confirmation].** Section 2.0 says the app shows a link to where
+   site filters are published. The project publishes the format, the limits and
+   a fixture example at that link, and nothing else: it does not host, review,
+   rank or recommend anyone's document, because an endorsed list of filters is
+   the authors' filter, which section 2.0 itself forbids (REQ-AGENCY). Anyone
+   else publishes their document where they like. A curated list is a separate
+   decision, with its own review and its own liability; section 18 tracks it.
+   The app states that unpolar did not review an imported document.
 9. **Imported documents are the user's sensitive data.** What a user filters
-   can reveal their opinions, so the imported-site revision is stored, synced
-   and exported like the filter revision (REQ-SENSITIVE-BY-DEFAULT).
+   can reveal their opinions, so the imported-site revision is stored and
+   protected exactly like the filter revision: the App Group container, out of
+   backups, iOS protection `complete` (REQ-SENSITIVE-BY-DEFAULT, PRIV-03).
+   Whether it also syncs is an R3 question, listed in section 18: the R3 sync
+   line covers settings and filters, and until the owner adds documents to it
+   a document stays on the device where it was pasted.
 10. **It ships in R1** with the rest of filtering
     ([section 25.4](../25-roadmap.md#254-releases-after-bootstrap)).
 
@@ -132,8 +140,11 @@ Rejected:
   longer says that every site plugin is bundled, and REQ-SENSITIVE-BY-DEFAULT,
   which adds imported documents.
 - The extension's manifest must declare optional host access, one
-  `https://*/*` entry, because a requested origin has to be declared in
-  advance. SITE-01 now reads: no `<all_urls>` and no host outside the catalog
+  `https://*/*` entry in Manifest V3's `optional_host_permissions` (the MDN
+  page quoted below names Manifest V2's `optional_permissions`; section 6
+  already treats the Safari behaviour of the V3 key as an assumption to
+  check), because a requested origin has to be declared in advance. SITE-01
+  now reads: no `<all_urls>` and no host outside the catalog
   in the *required* host permissions, and no optional entry other than that
   one. It grants nothing by itself: Safari asks the user per website, and the
   extension requests only the patterns of a document the user saved and turned
@@ -146,9 +157,14 @@ Rejected:
 - `filter-settings` owns the imported-site revision next to the preferences and
   filter revisions; `content-filtering` owns the engine; the site catalog stays
   generated from the registry and covers bundled plugins only (GEN-01).
-- A badly written document reads the wrong elements. It cannot read more text
-  per item, store more, send anything or run anything, and the site status shows
-  degraded extraction. The app says that results can be wrong (section 31.5).
+- A badly written document reads the wrong elements, and a hostile one reads
+  elements the user did not expect: redaction removes links, addresses, e-mail
+  addresses and numbers, not names, so a document can put a person's name in a
+  stored row. It cannot read more text per item, store more, send anything or
+  run anything, and the site status shows degraded extraction. The preview
+  states what the document reads before it is saved (section 6), the rows stay
+  the user's own sensitive data (PRIV-01, PRIV-03), and the app says that
+  results can be wrong (section 31.5).
 - **[assumption]** Apple's review accepts a pasted declarative document
   interpreted by bundled code. Nothing is downloaded and no logic is added, but
   section 6 already requires the real current guidelines to be applied rather

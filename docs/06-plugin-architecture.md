@@ -162,6 +162,10 @@ At most 32 documents are saved at once. Two imported documents, or an imported
 document and a bundled plugin, may not have overlapping match patterns: the
 import is refused and names the plugin it collides with, because one page
 belongs to one plugin, with one dim, one minus control and one capture path.
+A later update can add a bundled plugin for a host a saved document already
+names. The bundled plugin wins, because it is reviewed code: the document is
+switched off and marked superseded, the user is told and can remove it, and the
+engine registers for no host a bundled plugin matches. Nothing runs both.
 
 ## Importing a site
 
@@ -189,8 +193,11 @@ Legend: --> next step; [ ] what the user sees; ( ) what the app does
 2. **The preview is the document.** The app shows the name, every match
    pattern, every selector and the digest, because the document carries no
    prose of its own that could describe it falsely. It states that unpolar did
-   not review it and that what it reads there is stored when the user presses
-   minus.
+   not review it, that its selectors decide which elements are read and can
+   name any text on the page, including a person's name, since redaction
+   removes links, addresses, e-mail addresses and numbers and not names
+   ([section 31.2](31-privacy-consent-and-legal-notices.md#312-redaction-on-the-device-before-storage)),
+   and that what it reads there is stored when the user presses minus.
 3. **Saved off.** A confirmed import commits a new imported-site revision
    holding the document, its digest and the time, with the site off. Turning it
    on is the same act as for a bundled site.
@@ -247,8 +254,8 @@ keep listing bundled plugins only (GEN-01).
    means the page is safe.
 6. **Its own caps.** The engine carries one PERF-04 content-script byte cap,
    like a bundled plugin, and PERF-06's bounded work per page is measured with
-   the worst allowed document, 8 rules of 4 selectors, over the synthetic
-   200-item feed.
+   the worst allowed document: 8 rules of one container and four text
+   selectors, so 40 queries per pass, over the synthetic 200-item feed.
 
 ## Choosing sites
 
@@ -408,8 +415,9 @@ new producers/consumers and capability negotiation with real generated bindings.
 Unknown required capability means unsupported, not guessed behavior. A site ID
 this app version does not know follows the rule in
 [section 7](07-module-catalog-contracts.md#common-contract-vocabulary). A saved
-document whose `format` this version does not read is unsupported, not guessed:
-its site cannot be turned on, and the app says which version it needs. Platform
+document whose `format` this version does not read, for example one stored by a
+newer version of the app, is unsupported, not guessed: its site cannot be
+turned on, and the app says which version it needs. Platform
 permission loss, private browsing/profile separation, service-worker unload,
 request cancellation, app-not-running and native extension termination are required
 scenarios, alongside each site's captured synthetic DOM fixtures.
