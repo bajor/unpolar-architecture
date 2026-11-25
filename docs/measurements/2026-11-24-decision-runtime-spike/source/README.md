@@ -15,6 +15,29 @@ location, and [REPORT.md](../REPORT.md) section 11 gives the commands.
 | `compare_models.py` | Per prompt, whether two tokenizers produce the same sequence of pieces, and the largest probability difference between the two models |
 | `equivalence_fixture.py` | Writes a fixture pair that feeds both models the identical piece sequence, which separates the trim's arithmetic from its effect on tokenization |
 
+## Limits of these tools [verified]
+
+These files are the archived copy and stay unchanged, so fix the live
+harness in the spike workspace before the qualifying run
+([section 30.10](../../../30-inference-placement.md#3010-the-decision-runtime-spike)).
+
+- `probe.c` treats a missing or unreadable `--fixtures` file exactly like
+  no `--fixtures` at all: it prints the full footprint rows, one
+  `no-fixtures` event and exit status 0, which reads as a passing
+  configuration. On a device the path resolves inside the app container,
+  so a wrong path is easy to produce.
+- `probe.c` skips any fixture row with fewer than 12 tab-separated fields
+  without a diagnostic, and stops reading at 64 rows. One fixture file
+  holds 20 rows, so no table here was truncated; a concatenated file
+  would be.
+- `probe.c` opens `--out` in append mode, so reusing one output file
+  across configurations accumulates them in that file.
+- `compare_models.py` keys rows by filter id alone and ignores the case
+  and item columns, so on an accumulated evidence file it compares the
+  last row per filter. No table here comes from it: the probability
+  differences in REPORT.md come from `summarize.py`, which keys by item,
+  filter and repeat.
+
 The harness needs the llama.cpp headers and libraries of the pinned release.
 `probe.c` takes its paths relative to the process container when they are not
 absolute, so the same arguments work on the Mac and on a device.

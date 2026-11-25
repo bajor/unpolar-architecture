@@ -579,6 +579,19 @@ the floor Mac and the floor iPad only:
    `pico-t` or a distilled student for iOS, each cited to its measurement
    record.
 
+**Before the qualifying run: three harness defects [verified].** The
+feasibility harness is kept unchanged and pinned by digest
+([M-2026-11-24](measurements/2026-11-24-decision-runtime-spike/index.md)),
+so these are fixed in the live harness, not in the archived copy. It
+reports a missing or unreadable `--fixtures` file exactly as it reports no
+`--fixtures` at all: the full footprint rows, one `no-fixtures` event and
+exit status 0, which reads as a passing configuration. It skips a fixture
+row with fewer than 12 fields without a diagnostic. It stops reading at 64
+rows, which is above the 20 one fixture file holds today and below a
+concatenated one. The qualifying run must fail loudly in all three cases
+before it writes a row
+([harness limits](measurements/2026-11-24-decision-runtime-spike/source/README.md)).
+
 **Acceptance:** a measurement record under `docs/measurements/` with every
 row repeatable on 3 consecutive fresh-process runs (29.8), every value it
 sets in `perf/budgets.yaml` `decision_runtime` and `envelope` citing that
