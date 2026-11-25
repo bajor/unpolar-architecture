@@ -1,0 +1,67 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01M88V98M9K928X2VD6NRCQRMM",
+  "session_id": "648c4437-36d6-47f9-8bb5-ffa7ea510ecc",
+  "strategy": "manual-commit",
+  "created_at": "2026-11-25T07:56:22.799148Z",
+  "branch": "docs/inference-in-r1",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "docs/adr/0034-inference-ships-in-r1.md"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-opus-5",
+  "turn_id": "9616d1a95c1d",
+  "checkpoint_transcript_start": 437,
+  "transcript_lines_at_start": 437,
+  "compact_transcript_start": 47,
+  "token_usage": {
+    "input_tokens": 4,
+    "cache_creation_tokens": 4237,
+    "cache_read_tokens": 395520,
+    "output_tokens": 4490,
+    "api_call_count": 2
+  },
+  "redaction": {
+    "replacements": 0,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "skill_events_version": 1,
+  "skill_events": [
+    {
+      "id": "prompt-skill-claude-code-review-2026-11-24T21:25:20.780157Z",
+      "event_type": "prompt_invocation",
+      "skill": {
+        "name": "review"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "prompt_slash_command",
+        "confidence": "explicit"
+      },
+      "turn_id": "ae018b9d4d70",
+      "timestamp": "2026-11-24T21:25:20.780157Z",
+      "native": {
+        "command": "/review"
+      },
+      "collapse": {
+        "target": "user_message",
+        "label": "/review",
+        "default_collapsed": true
+      }
+    }
+  ],
+  "session_metrics": {
+    "turn_count": 1
+  }
+}
