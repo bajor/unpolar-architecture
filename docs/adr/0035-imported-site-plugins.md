@@ -131,10 +131,13 @@ Rejected:
 - Section 2 adds REQ-IMPORTED-SITES and rewords REQ-SITE-CHOICE, which no
   longer says that every site plugin is bundled, and REQ-SENSITIVE-BY-DEFAULT,
   which adds imported documents.
-- The extension's manifest must declare optional host access, which the user
-  grants per site, so SITE-01 now reads: no `<all_urls>` and no host outside
-  the catalog in the *required* host permissions; optional host access is
-  requested only for a document's own patterns.
+- The extension's manifest must declare optional host access, one
+  `https://*/*` entry, because a requested origin has to be declared in
+  advance. SITE-01 now reads: no `<all_urls>` and no host outside the catalog
+  in the *required* host permissions, and no optional entry other than that
+  one. It grants nothing by itself: Safari asks the user per website, and the
+  extension requests only the patterns of a document the user saved and turned
+  on (SITE-02). The widening is real and bounded there, not in the manifest.
   **[verified, MDN, 2026-11-25]** "The permissions requested must be listed in
   the extension's `optional_permissions` key" and "The extension can only make
   the request inside the handler for a user action"

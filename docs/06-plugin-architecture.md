@@ -235,6 +235,12 @@ keep listing bundled plugins only (GEN-01).
    handler, which is where the API allows it (platform constraints above). The
    app cannot ask, so an imported site turned on in the app stays
    `NeedsSafariAccess` until the user uses the popup or Safari's settings.
+   Because a requested origin must already be declared, the manifest's optional
+   host access is exactly one entry, `https://*/*`, and nothing else: no
+   `http`, and no required host outside the catalog (SITE-01). It is optional,
+   so it grants nothing until the user agrees in Safari, and the extension
+   requests only the patterns of a saved imported document the user has just
+   turned on, never a wider pattern and never a pattern of its own (SITE-02).
 5. **Degraded, not guessed.** A rule that matches no element, or an element
    with no text, makes the engine report degraded extraction for that page: it
    dims nothing there, other plugins continue, and an empty extraction never
