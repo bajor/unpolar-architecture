@@ -103,6 +103,15 @@ applies to open pages at once from the popup, and from the app as soon as
 Safari returns to the foreground **[amended 2026-11-14, accepted by the
 owner: the app cannot push to the extension]**. Design: [section 6](06-plugin-architecture.md#choosing-sites).
 
+**[user requirement, 2026-11-25]** Besides the sites unpolar ships a plugin
+for, the user can add a site themselves. unpolar shows a link to where site
+filters are published; the user copies the text and pastes it into the app,
+which checks that it meets the format and keeps it. The import is named by the
+text itself and cannot be renamed, the user switches it on and off like any
+other site, and the app never fetches or updates it. Design:
+[section 6](06-plugin-architecture.md#the-site-document),
+[ADR-0035](adr/0035-imported-site-plugins.md).
+
 Acceptance criteria for the extension and the app:
 
 - The popup shows the current tab's site first with its switch, then every
@@ -113,8 +122,13 @@ Acceptance criteria for the extension and the app:
   content on open pages at once from the popup, and from the app before the
   page next dims or captures anything after Safari returns to the foreground.
 - **[design choice]** Every site starts off until the user turns it on,
-  including a site added by an update.
-- Site plugins are bundled in the signed extension; none is downloaded.
+  including a site added by an update and a site just imported.
+- A bundled site plugin is reviewed code in the signed extension; an imported
+  one is a declarative document the user pastes. The app downloads neither, and
+  no imported text is executed as code.
+- Let the user paste, validate, preview, switch on or off and remove an
+  imported site document, with its name taken from the document and no rename
+  (REQ-IMPORTED-SITES).
 
 ### Apple app acceptance criteria
 
@@ -170,7 +184,8 @@ behavior. Release order is in [section 25.4](25-roadmap.md#254-releases-after-bo
 | REQ-PERSONAL-OPTIN | Personal adaptation is optional and reversible. An adapter changes how the model answers, never which filters exist or are active, and it records the filters it was trained on. |
 | REQ-MINUS-UNDO | Minus/undo only; minus is a collection preference, never a supplied rhetoric label, and it never creates or changes a filter. Each minus also collects one OK sample, a random item the user scrolled past on the same site without marking it; undo removes both. An export never contains an OK sample whose text hash matches a marked row's; hashes are computed only during the export. |
 | REQ-REVEAL-PRECEDENCE | Content stays revealable; stale results cannot override later reveal/disable decisions. |
-| REQ-SITE-CHOICE | The user chooses which supported sites unpolar filters: each site plugin is turned on or off separately, in the extension popup or the app, and starts off, including a plugin added by an update. On a site that is off, or while filtering is off, unpolar reads, classifies, dims and captures nothing, and turning a site off reveals its dimmed content on open pages: at once when done in the extension popup, and, when done in the app, before the page next dims or captures anything after Safari returns to the foreground. Site plugins are bundled in the signed extension, never downloaded ([section 6](06-plugin-architecture.md#choosing-sites)). |
+| REQ-SITE-CHOICE | The user chooses which supported sites unpolar filters: each site plugin is turned on or off separately, in the extension popup or the app, and starts off, including a plugin added by an update and a site just imported. On a site that is off, or while filtering is off, unpolar reads, classifies, dims and captures nothing, and turning a site off reveals its dimmed content on open pages: at once when done in the extension popup, and, when done in the app, before the page next dims or captures anything after Safari returns to the foreground. A bundled site plugin is reviewed code in the signed extension; an imported one is a document the user pastes (REQ-IMPORTED-SITES). The app downloads neither ([section 6](06-plugin-architecture.md#choosing-sites)). |
+| REQ-IMPORTED-SITES | The user can add a site unpolar ships no plugin for by pasting one declarative site document into the app, and in no other way: the app fetches nothing, updates nothing, keeps no index of documents, and no imported text is evaluated, compiled or injected as code; bundled code in the extension interprets it. The app decodes the document strictly, enforces the fields, limits and selector grammar of [section 6](06-plugin-architecture.md#the-site-document), refuses patterns that overlap another plugin's, shows the name, every pattern, every selector and the digest with the statement that unpolar did not review it, and saves it only after the user confirms. The name comes from the document and the user cannot change it; identity is the document's SHA-256, so changed text is a different site. An imported site starts off, needs Safari's access for its own hosts, and is then read, filtered and captured exactly like a bundled one. Removing it reveals what it dimmed and leaves its collected rows removable ([ADR-0035](adr/0035-imported-site-plugins.md)). |
 | REQ-SYSTEM-LABELING | The system, not a person, turns collected rows into training examples: the training framework clusters the marked rows, drops clusters with too few rows and asks the basal model whether each remaining cluster fits one of the user's filters; a cluster that fits none becomes a suggested filter worded from the cluster's own phrases, and no text is generated. Training uses complete pairs only: each marked row is a yes example for its cluster's filter and its OK sample a no example for the same filter, so yes and no examples are equal in number. Nobody annotates examples, and no model is evaluated for quality or compared with another. A suggested filter is active only after the user adds it. |
 | REQ-USER-FILTERS | The user writes their own filters, at most `max_active_filters` active at once ([section 30.5](30-inference-placement.md#305-filters-at-inference)): each a question with typed answers (yes/no/maybe by default, yes/no, the user's own categories or a scale), the answers that hide an item and a threshold. Every visible item on a site that is on is asked every active filter, and it is covered as soon as one filter's probability for its hiding answers is above that filter's threshold; the app shows which filter covered it. The filter list starts empty; the app presets and imposes no filter and offers example filters only as editable templates. A threshold change applies without new inference ([ADR-0033](adr/0033-user-filters-with-gates.md)). |
 | REQ-LOCAL-INFERENCE | Runtime inference stays on the user's supported device and fails open when unavailable. |
@@ -178,7 +193,7 @@ behavior. Release order is in [section 25.4](25-roadmap.md#254-releases-after-bo
 | REQ-TRANSFER-CONSENT | iCloud sync is not consent to external training; each external destination requires explicit authorization. |
 | REQ-PII-REDACTION | Captured content is redacted on the device before it is stored: links, e-mail addresses, phone numbers and postal addresses found by Apple's data detector are replaced by placeholders, unredacted text exists only in memory, and a capture that cannot be redacted is stored without text. The project's own training corpora pass the same redaction before any run ([section 31](31-privacy-consent-and-legal-notices.md)). |
 | REQ-NO-COLLECTION | The developer receives no user data: no account, analytics, telemetry, crash content or captured text, until a user explicitly opts into Premium. |
-| REQ-SENSITIVE-BY-DEFAULT | Everything a user marks, the OK samples collected with the marks, the filters the user writes, and what is trained from them, including the trained and suggested filters of their personal models, is handled as data that can reveal their political opinions: it stays under the user's control, which means on their devices and, only after they turn on iCloud sync, in their own private iCloud database; it is excluded from backups, is never summarized for anyone else, and reaches anyone else, or any place outside that boundary, only by a transfer the user confirms each time ([section 31.1](31-privacy-consent-and-legal-notices.md#sensitive-by-default)). |
+| REQ-SENSITIVE-BY-DEFAULT | Everything a user marks, the OK samples collected with the marks, the filters the user writes, the site documents they import, and what is trained from them, including the trained and suggested filters of their personal models, is handled as data that can reveal their political opinions: it stays under the user's control, which means on their devices and, only after they turn on iCloud sync, in their own private iCloud database; it is excluded from backups, is never summarized for anyone else, and reaches anyone else, or any place outside that boundary, only by a transfer the user confirms each time ([section 31.1](31-privacy-consent-and-legal-notices.md#sensitive-by-default)). |
 | REQ-DATA-VISIBILITY | Every user, with or without Premium, can see each collected row as stored, remove any row before export, and see how many rows were collected and how that number changed over time. An export sends exactly the rows and filters the user last saw in its preview, without a whole-snapshot row or byte cap; large snapshots use bounded batches without forced deletion or dropped rows. Automatic retention is off by default. The user may enable removal after a chosen positive number of days, change that duration or disable it; manual removal remains available. Collection works the same for every user. |
 | REQ-INFORMED-CONSENT | Before first use the user accepts one mandatory agreement (Terms of Use, Privacy Policy and a plain-language summary) that describes everything the system does, including that what they mark and the filters they write can reveal their political views. Missing, outdated or withdrawn acceptance blocks reading, filtering, capture and transfers, not existing-data erasure or retention controls. There is no other agreement; data leaves the user's devices only by a transfer confirmed each time (REQ-TRANSFER-CONSENT). The app shows the license notices and states that model results can be wrong ([section 31.5](31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)). |
 | REQ-FREE | unpolar is free to download and use, permanently. Filtering, inference, model choice, model import, self-hosted fine-tuning and derivation never require payment or an account; Premium managed fine-tuning is the only paid offer. |
@@ -302,7 +317,7 @@ Requirement portions and their delivery gates follow that release matrix.
 
 | Element | Status |
 |---|---|
-| On-device inference, user filters and their filter gates, policy, site plugins with per-site choice, sync | **V1 component** |
+| On-device inference, user filters and their filter gates, policy, bundled and imported site plugins with per-site choice, sync | **V1 component** |
 | Self-hosted training (the open-source framework: clustering, matching clusters to filters, basal fine-tuning and calibration of the Mac model) and derivation of the iOS model | **V1 component** |
 | `TrainingExportSink`, `ModelArtifactSource`, model/dataset metadata schema | **V1 interface** (must exist in V1 to preserve future compatibility) |
 | Managed ingest endpoint, managed training pipeline, billing, auth backend | **Future only** (placeholder; not implemented in V1) |

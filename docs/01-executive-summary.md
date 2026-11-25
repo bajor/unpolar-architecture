@@ -49,14 +49,14 @@ without a human unblocking the build.
 | Model quality | Not evaluated or compared, and nobody labels collected data; every model passes the same device checks, and the user can reveal, roll back or remove it | [8.2](08-ml-architecture.md#82-what-replaces-evaluation), [ADR-0029](adr/0029-llm-named-clusters-no-evaluation.md) |
 | Price and openness | Free, permanently; Premium managed fine-tuning is the only paid offer. Apache-2.0 except Premium code, which is closed and built only after R1 to R3. Users can train models themselves and import them | [2.1](02-product-business-architecture.md#21-the-two-operating-modes), [ADR-0027](adr/0027-free-app-closed-premium-service.md) |
 | Privacy and consent | The developer receives no user data; captured text is redacted on the device before storage; one mandatory agreement before first use; every export and upload is confirmed | [31](31-privacy-consent-and-legal-notices.md) |
-| Sites | One bundled site plugin per website, X and YouTube first; every site starts off and the user turns each one on or off in the extension popup or the app | [6](06-plugin-architecture.md), [ADR-0028](adr/0028-site-plugins-and-site-choice.md) |
+| Sites | One bundled site plugin per website, X and YouTube first. The user can add a site unpolar does not ship by pasting one declarative site document, which bundled code interprets; the app downloads and executes nothing. Every site starts off and the user turns each one on or off in the extension popup or the app | [6](06-plugin-architecture.md), [ADR-0028](adr/0028-site-plugins-and-site-choice.md), [ADR-0035](adr/0035-imported-site-plugins.md) |
 | Licensing | Only inputs usable commercially without anybody's approval | [14](14-licensing-strategy.md#commercial-use-register) |
 
 ## Releases
 
 | Release | Scope |
 |---|---|
-| R1 | Apps, local collection and local filtering: consent, X/YouTube site controls, minus/undo, redaction, storage, viewing, removal and statistics; local inference, user filters with their filter gates, dim/reveal, compatible prebuilt bundled defaults, validated model import, choice and rollback ([ADR-0034](adr/0034-inference-ships-in-r1.md)) |
+| R1 | Apps, local collection and local filtering: consent, X/YouTube site controls, imported site documents, minus/undo, redaction, storage, viewing, removal and statistics; local inference, user filters with their filter gates, dim/reveal, compatible prebuilt bundled defaults, validated model import, choice and rollback ([ADR-0034](adr/0034-inference-ships-in-r1.md), [ADR-0035](adr/0035-imported-site-plugins.md)) |
 | R2 | Retired on 2026-11-24: its scope is in R1, and R3 keeps its number |
 | R3 | Optional sync, consented export, dataset-tuned models and the complete self-hosted training/derivation framework |
 

@@ -4,16 +4,26 @@ status: Proposed
 ---
 # 6. Site plugins and site choice
 
-**[design choice]** unpolar acts on a website only through a site plugin
-written for that website: one plugin for X, one for YouTube and, later, one
-for each further site. The user chooses which plugins run and turns each one
-on or off in the extension popup or in the app (REQ-SITE-CHOICE). Plugins live
-under `features/content-filtering/sites/<site>` ([layout](05-monorepo.md#53-layout)),
-are owned by the `content-filtering` module and are listed in the `sites`
-field of its registry entry ([section 5.4](05-monorepo.md#54-module-registry)).
-They are reviewed code bundled in the signed extension, not separate
-repositories or remotely installed code. Decision record:
-[ADR-0028](adr/0028-site-plugins-and-site-choice.md).
+**[design choice]** unpolar acts on a website only through a site plugin for
+that website, and a plugin is one of two kinds.
+
+| Kind | What it is | Who writes it | Where it lives |
+|---|---|---|---|
+| Bundled | TypeScript and fixtures, reviewed and signed with the extension | The project | `features/content-filtering/sites/<site>`, listed in the registry's `sites` field |
+| Imported | One JSON site document, read by the bundled site-document engine | Anyone; the user pastes the text into the app | The imported-site revision in the App Group store |
+
+A bundled plugin is reviewed code: one for X, one for YouTube and, later, one
+for each further site the project writes
+([layout](05-monorepo.md#53-layout),
+[section 5.4](05-monorepo.md#54-module-registry)). No plugin code is
+downloaded or remotely installed, in either kind. An imported plugin adds a
+site the project did not write, and it is data, not code: the user pastes a
+document, the app validates it, and one bundled engine reads it. The user
+chooses which plugins of either kind run and turns each one on or off in the
+extension popup or in the app, and every site starts off (REQ-SITE-CHOICE,
+REQ-IMPORTED-SITES). Decision records:
+[ADR-0028](adr/0028-site-plugins-and-site-choice.md) and
+[ADR-0035](adr/0035-imported-site-plugins.md).
 
 ## Official platform constraints
 
@@ -39,8 +49,30 @@ and its companion methods, and `storage.session`, are supported from Safari
 16.4, below the 26.0 deployment target.
 [Apple compatibility](https://developer.apple.com/documentation/safariservices/assessing-your-safari-web-extension-s-browser-compatibility).
 
+**[verified, MDN, 2026-11-25]** A content script registered at run time runs
+only packaged code: the `js` property of a registered content script is an
+"Array of path to JavaScript files in the extension package to inject into
+matching pages", and no property takes inline code
+([RegisteredContentScript](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/scripting/RegisteredContentScript)).
+Manifest V3 removes the other routes: "all of your extension's logic must be
+part of the extension package", "You can no longer execute external logic using
+`executeScript()`, `eval()`, and `new Function()`", and `script-src` in the
+`extension_pages` content security policy admits only `self`, `none` and
+`wasm-unsafe-eval`
+([Chrome documentation, 2026-11-25](https://developer.chrome.com/docs/extensions/develop/migrate/improve-security)).
+
+**[verified, MDN, 2026-11-25]** Optional access is requested from the
+extension, by a user action: "The permissions requested must be listed in the
+extension's `optional_permissions` key of its manifest.json file for `origins`
+and `permissions`" and "The extension can only make the request inside the
+handler for a user action"
+([permissions.request](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/permissions/request)).
+
 **[design choice]** Bundle reviewed site code in the signed extension. Do not
-fetch executable plugin updates. Distribution review must apply the actual current
+fetch executable plugin updates, and keep every imported document data that
+bundled code reads (the two rules above, and guideline 2.5.2 quoted in
+[ADR-0035](adr/0035-imported-site-plugins.md)). Distribution review must apply
+the actual current
 [App Store guidelines](https://developer.apple.com/app-store/review/guidelines/)
 and platform-specific packaging rules, rather than assume that a model weight
 or downloaded data is automatically approved executable functionality.
@@ -69,7 +101,10 @@ control for its site, synthetic DOM fixtures and Safari journeys. It
 implements the [SitePlugin contract](#siteplugin-contract) and makes no
 decisions: no inference, policy, persistence or settings logic.
 
-The `sites` entry is the only place a plugin's identity is written.
+An imported plugin has no row above and no `sites` entry: its patterns and the
+elements it reads come from its own document.
+
+The `sites` entry is the only place a bundled plugin's identity is written.
 `tools/repo gen-sites` generates two files from it, and GEN-01 fails when
 either differs from the registry:
 
@@ -85,6 +120,129 @@ and journeys, and the regenerated files. `sites` is a protected registry field
 ([section 20.4](20-enforcement.md#204-protected-paths)) because it widens what
 the extension can read. A new plugin starts off for every user, so an app
 update never starts reading a site the user did not turn on.
+
+## The site document
+
+**[design choice]** An imported plugin is one JSON document. The app decodes it
+strictly: an unknown key, a duplicate key, a wrong type, a missing field or any
+limit below fails the import and names the field that failed. This table is the
+only definition of its shape. Example:
+[site-document.example.json](specs/site-document.example.json).
+
+| Field | Type | Limits |
+|---|---|---|
+| `format` | integer | Exactly 1, the version the engine reads. A newer document is refused as unsupported, never guessed |
+| `name` | string | 1 to 60 characters after NFC normalization, from letters, digits, spaces and `.,:;!?()&'+/-`; no control, formatting or bidirectional character; no leading, trailing or repeated space |
+| `matches` | array of strings | 1 to 4 patterns, each `https://<host>/<path>`: a literal lowercase host of 4 to 253 characters with at least one dot and no wildcard, port, credentials or IP literal, and a path whose only wildcard is a final `*` |
+| `items` | array of objects | 1 to 8 rules, each `{"container": <selector>, "text": [<selector>, ...]}` with 1 to 4 text selectors |
+
+The whole document is at most 8,192 UTF-8 bytes. A selector is 1 to 120
+characters of this grammar and nothing else:
+
+```text
+Legend: | is a choice; [ ] is optional; { }0,3 repeats zero to three times.
+
+selector   = simple { (" " | " > ") simple }0,3
+simple     = [type] { class | id | attribute }0,3   (never empty)
+type       = 1 to 16 lowercase letters or digits, starting with a letter
+class      = "." name
+id         = "#" name
+attribute  = "[" attrname "=" quoted "]"
+attrname   = 1 to 32 characters of a-z and "-"
+quoted     = a double-quoted value of 1 to 64 characters, with no quote,
+             backslash or control character
+name       = 1 to 64 characters of letters, digits, "_" and "-"
+```
+
+No `*`, pseudo-class, pseudo-element, sibling combinator or comma is allowed, so
+one selector names one kind of element and the work per page stays bounded
+(PERF-06). An attribute is matched for equality only.
+
+At most 32 documents are saved at once. Two imported documents, or an imported
+document and a bundled plugin, may not have overlapping match patterns: the
+import is refused and names the plugin it collides with, because one page
+belongs to one plugin, with one dim, one minus control and one capture path.
+
+## Importing a site
+
+**[user requirement, 2026-11-25]** The containing app imports; the extension
+never does. The app has no downloader: it shows a link to the document format's
+guide in the public repository, and the user pastes the text
+([ADR-0035](adr/0035-imported-site-plugins.md)).
+
+```text
+Legend: --> next step; [ ] what the user sees; ( ) what the app does
+
+[guide link] --> [paste box] --> (decode and validate)
+                                      |         |
+                     refused: the field         v
+                     and the limit that    [preview: name, patterns,
+                     failed                 selectors, digest, and that
+                                            unpolar did not review it]
+                                                |
+                                                v
+                                            [confirm] --> (save, site off)
+```
+
+1. **Validation refuses, it never repairs.** A document that fails any rule is
+   not saved, and nothing partial is stored.
+2. **The preview is the document.** The app shows the name, every match
+   pattern, every selector and the digest, because the document carries no
+   prose of its own that could describe it falsely. It states that unpolar did
+   not review it and that what it reads there is stored when the user presses
+   minus.
+3. **Saved off.** A confirmed import commits a new imported-site revision
+   holding the document, its digest and the time, with the site off. Turning it
+   on is the same act as for a bundled site.
+4. **One import, kept.** Nothing re-reads the source, so an imported site
+   cannot change behind the user. Text pasted again with any change is a
+   different site, because identity is the document's SHA-256; it is saved off,
+   and the user removes the old one if they want it gone.
+5. **Removal.** Removing an imported site commits a revision without it, the
+   engine is unregistered and everything it dimmed is revealed. The rows
+   collected on that site stay, with their site ID, until the user removes them
+   on the Collected data screen
+   ([section 31.7](31-privacy-consent-and-legal-notices.md#317-collected-data-see-remove-and-count)).
+6. **The name is not the user's.** The app shows the document's `name` with its
+   digest prefix and offers no rename (ADR-0035 item 4).
+
+## The site-document engine
+
+**[design choice]** One bundled content script in `content-filtering` reads
+every imported document. It is part of that feature's TypeScript, not a
+`sites/<id>` directory, so the `sites` registry field and the generated catalog
+keep listing bundled plugins only (GEN-01).
+
+1. **The same contract.** The engine implements the
+   [SitePlugin contract](#siteplugin-contract) exactly as a bundled plugin
+   does: inert until the background confirms its site is on, bounded
+   extraction, a snapshot before a virtualized element is reused, the minus
+   control with one OK sample, dim and reveal without deleting content, and the
+   identity and generation checks.
+2. **The document decides only what to read.** For each `items` rule the engine
+   takes the elements its `container` selector names, and inside each of them
+   the text its `text` selectors name, in order, joined with one newline and
+   bounded by `item_text_byte_cap` before any large page string is built
+   ([capture window](09-data-architecture.md#capture-window)). Item identity,
+   the minus control, dimming, capture and inference are the engine's, never
+   the document's.
+3. **Registration.** The background registers the engine with
+   `scripting.registerContentScripts` for the patterns of each imported site
+   that is on and whose host access is granted, and unregisters it when that
+   site goes off or is removed, so a site that is off loads no unpolar code.
+4. **Host access.** Turning an imported site on in the popup asks Safari for
+   that document's patterns with `permissions.request`, inside the switch's own
+   handler, which is where the API allows it (platform constraints above). The
+   app cannot ask, so an imported site turned on in the app stays
+   `NeedsSafariAccess` until the user uses the popup or Safari's settings.
+5. **Degraded, not guessed.** A rule that matches no element, or an element
+   with no text, makes the engine report degraded extraction for that page: it
+   dims nothing there, other plugins continue, and an empty extraction never
+   means the page is safe.
+6. **Its own caps.** The engine carries one PERF-04 content-script byte cap,
+   like a bundled plugin, and PERF-06's bounded work per page is measured with
+   the worst allowed document, 8 rules of 4 selectors, over the synthetic
+   200-item feed.
 
 ## Choosing sites
 
@@ -110,18 +268,22 @@ Legend: --> checked next, only when the previous condition holds
 ```
 
 1. **Where the user chooses.** The extension popup shows the current tab's
-   site first with one switch, then every plugin in the catalog with its
-   switch, its status and the items it reads, and a switch for all filtering.
-   The app's Settings shows the same list. After the agreement
+   site first with one switch, then every plugin with its switch, its status
+   and what it reads, and a switch for all filtering. The bundled plugins come
+   from the catalog with the items they read; the imported ones come from the
+   imported-site revision with their patterns and selectors and the statement
+   that unpolar did not review them. The app's Settings shows the same list and
+   is also where a document is pasted and removed. After the agreement
    ([section 31.5](31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)),
    onboarding shows the list with every site off, asks the user to turn on the
    sites they want, and then explains how to allow exactly those sites in
    Safari.
 2. **Default.** **[design choice]** Every site starts off, including a plugin
-   added by a later update; the popup and the app mark it as new until the
-   user has seen it in the list.
+   added by a later update and a document the user has just imported; the popup
+   and the app mark it as new until the user has seen it in the list.
 3. **Ownership.** `filter-settings` owns the choices: one on/off value for all
-   filtering and one per `SiteId`, inside the immutable preferences revision
+   filtering and one per `SiteId`, inside the immutable preferences revision,
+   and it owns the imported-site revision that holds the documents themselves
    ([section 7](07-module-catalog-contracts.md#important-boundaries)). A switch
    sends `SetSiteFiltering(siteId, on | off, expectedRevision)` from the popup
    through the background script to the native extension, which commits the
@@ -131,8 +293,8 @@ Legend: --> checked next, only when the previous condition holds
    settings. Safari's website access is set per device, so a site turned on
    from another device runs on this device only where Safari already allows
    it; otherwise its status is `NeedsSafariAccess`.
-5. **Status.** The native extension computes one `SiteStatus` per plugin with
-   a pure function in `filter-settings`; the popup and the app only display
+5. **Status.** The native extension computes one `SiteStatus` per plugin of
+   either kind with a pure function in `filter-settings`; the popup and the app only display
    it. `SiteStatus` is `Paused(agreementMissing | filteringOff)`, `Off`,
    `NeedsSafariAccess`, `Degraded(reason)` or `On`, decided in that order.
    `Degraded` means the plugin reported broken extraction on the current page;
@@ -143,7 +305,8 @@ Legend: --> checked next, only when the previous condition holds
 1. A plugin's content script starts inert. Its first act is one message
    asking the background for its site's state; until the answer is `on`, it
    does not read the page, observe changes, dim anything or show the minus
-   control.
+   control. For the site-document engine that answer also carries the document
+   of the imported site it was registered for.
 2. The background answers from the site states it reads from the native
    extension when it starts and after every change, so an unloaded background
    loses nothing.
@@ -194,8 +357,9 @@ merges ([section 25.2](25-roadmap.md#252-prs)):
 
 ## SitePlugin contract
 
-The owning contract package exposes capability/version, page matching, bounded
-text-source extraction, identity/revision, lifecycle events, presentation, and
+Both kinds of plugin implement this contract, the bundled ones directly and
+every imported document through the engine. The owning contract package exposes
+capability/version, page matching, bounded text-source extraction, identity/revision, lifecycle events, presentation, and
 minus/undo capture requests, each minus with one OK sample. A request names
 page session, content revision, request ID, deadline, preferences revision and
 inference/policy generations. No method exposes arbitrary native invocation,
@@ -237,15 +401,28 @@ A new enum case or optional field is not automatically compatible. Test old and
 new producers/consumers and capability negotiation with real generated bindings.
 Unknown required capability means unsupported, not guessed behavior. A site ID
 this app version does not know follows the rule in
-[section 7](07-module-catalog-contracts.md#common-contract-vocabulary). Platform
+[section 7](07-module-catalog-contracts.md#common-contract-vocabulary). A saved
+document whose `format` this version does not read is unsupported, not guessed:
+its site cannot be turned on, and the app says which version it needs. Platform
 permission loss, private browsing/profile separation, service-worker unload,
 request cancellation, app-not-running and native extension termination are required
 scenarios, alongside each site's captured synthetic DOM fixtures.
 
 **Acceptance:** delayed inference cannot re-dim manually revealed or replaced
 content; bridge retries do not duplicate capture; no model/network/persistence
-logic exists in a site plugin; on a site that is off, a plugin reads, sends,
-dims and captures nothing; turning a site off on an open page reveals its
-dimmed items and no late result re-dims them; adding a site changes only its
-plugin directory, its `sites` entry, its fixtures and journeys, and the
-generated catalog and manifest, without a new global implementation directory.
+logic exists in a site plugin; on a site that is off, a plugin of either kind
+reads, sends, dims and captures nothing; turning a site off on an open page
+reveals its dimmed items and no late result re-dims them; adding a bundled site
+changes only its plugin directory, its `sites` entry, its fixtures and
+journeys, and the generated catalog and manifest, without a new global
+implementation directory.
+
+For imported sites: a document that breaks any rule of
+[the shape above](#the-site-document) is refused with the field that failed and
+nothing is stored; a document whose patterns overlap another plugin's is
+refused; a confirmed import is saved off and reads nothing until the user turns
+it on and Safari grants its hosts; the same text always gives the same site and
+changed text gives a different one; no code path evaluates, compiles or injects
+a document's text; the app issues no request to import; and removing an
+imported site reveals its dimmed items and leaves its collected rows
+removable.

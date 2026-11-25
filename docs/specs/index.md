@@ -13,6 +13,9 @@ and rejects copying these full-target examples unchanged into R1.
 - [Nightly pipeline](nightly.example.yml), [release pipeline](release.example.yml)
   and [model-artifact pipeline](model-artifact.example.yml): section 24.1;
   each passes the Buildkite pipeline schema validator.
+- [Site document](site-document.example.json): the shape a user pastes to
+  import a site, [section 6](../06-plugin-architecture.md#the-site-document).
+  The app decodes it strictly, so a real document carries no other key.
 - [Skills lock](skills.lock.example.json): section 21.
 - [Performance budgets and caps](budgets.example.yaml): section 29.3.
 - [Memory ledger](memory-ledger.example.yaml): section 29.4; the entries sum to at most each profile's cap.

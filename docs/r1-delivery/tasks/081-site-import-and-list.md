@@ -1,0 +1,43 @@
+---
+id: "081"
+trail: J
+repository: et/unpolar/unpolar
+depends_on: ["080"]
+status: Planned
+---
+# 081. Paste, preview and manage imported sites in the app
+
+**[design choice]** The user sees exactly what the document says before it is saved, and the app never renames it, fetches it or turns it on by itself.
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [Importing a site](../../06-plugin-architecture.md#importing-a-site) and [ADR-0035](../../adr/0035-imported-site-plugins.md)
+- [Product intent](../../02-product-business-architecture.md#20-product-intent-and-user-control), REQ-IMPORTED-SITES
+- [Sensitive by default](../../31-privacy-consent-and-legal-notices.md#sensitive-by-default) and [notices](../../31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)
+- [SITE-02 and PRIV-03 in the gate catalog](../../20-enforcement.md#203-gate-catalog)
+
+## Deliver
+
+1. Build the import screen in the containing app: the link to the document
+   guide, the paste box, the refusal with its field and limit, and the preview
+   that shows the name, every pattern, every selector and the digest with the
+   statement that unpolar did not review it, then the confirmation.
+2. Persist the imported-site revision in the App Group store under PRIV-03's
+   protection class and backup exclusion, and list imported sites in the app's
+   Settings and in the popup beside the bundled ones, each with its switch,
+   status and removal.
+3. Extend the onboarding site list and the agreement summary text to imported
+   sites ([section 31.5](../../31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)).
+
+## Verification and evidence
+
+SITE-02's journey: paste a fixture document, read the preview, confirm, find the site off in both lists, remove it. PRIV-03 file-protection and backup-flag checks for the new store. Per-app UX and visual checks of tasks P10 and P12. Observation evidence that no network request is made on any import path.
+
+## Stop conditions
+
+Do not offer a rename, an update-from-source action, a document index, a rating or a recommendation. Do not activate an import, pre-tick anything or store a document before the user confirms.
+
+## Acceptance
+
+A user pastes a document, sees exactly what it declares, confirms it, finds the site off everywhere it is listed, and can remove it without touching their collected rows.

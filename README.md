@@ -6,12 +6,15 @@ polarizing or unwanted. The user defines the filter; the authors do not.
 [Product requirements](docs/02-product-business-architecture.md#20-product-intent-and-user-control)
 are authoritative.
 
-**Status (2026-11-24 UTC):** proposed architecture, under review. No product
+**Status (2026-11-25 UTC):** proposed architecture, under review. No product
 code exists. Since 2026-11-20 only basal decision models run, asked the
 user's own filters at run time
 ([ADR-0032](docs/adr/0032-basal-runtime-prompts.md),
 [ADR-0033](docs/adr/0033-user-filters-with-gates.md),
-[evaluation](docs/research/2026-11-20-basal-on-apple-devices.md)). After
+[evaluation](docs/research/2026-11-20-basal-on-apple-devices.md)). Since
+2026-11-25 the user can also add a site unpolar ships no plugin for, by
+pasting one declarative site document
+([ADR-0035](docs/adr/0035-imported-site-plugins.md)). After
 approval this content moves into the product monorepo `et/unpolar/unpolar` as
 `docs/architecture/` ([roadmap](docs/25-roadmap.md)).
 

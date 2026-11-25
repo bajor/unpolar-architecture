@@ -41,12 +41,14 @@ egress; LEGAL-01 checks the label against that egress inventory.
 **[user requirement, 2026-11-12, extended 2026-11-20]** What a user marks with
 minus, the OK samples collected with the marks (section 2.0), the filters the
 user writes (a question such as "Is this Russian propaganda?" says what they
-want to avoid), the filters and suggestions trained from their marks, and the
+want to avoid), the site documents they import (which sites they chose to
+filter), the filters and suggestions trained from their marks, and the
 personal model trained from them can reveal their political views, and unpolar
 cannot know in advance what a user will mark or write (REQ-SENSITIVE-BY-DEFAULT,
 gate PRIV-03). All of it is therefore handled as special-category data
 (political opinions, GDPR art. 9) wherever it is: captures, feedback events,
-training snapshots, filter revisions, trained and suggested filter lists,
+training snapshots, filter revisions, imported-site revisions, trained and
+suggested filter lists,
 personal models and their calibration files, the two model-choice records and
 the performance records of personal models (8.7).
 
@@ -229,6 +231,10 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
      handled as sensitive data (31.1);
    - the user writes the filters; unpolar sets none, and each covered item
      shows which filter covered it;
+   - the user may add a site unpolar does not support by pasting a site
+     document; unpolar does not review it, reads only the hosts written in it
+     after the user allows them in Safari, and never fetches or updates it
+     ([section 6](06-plugin-architecture.md#importing-a-site));
    - the developer receives nothing (31.1);
    - captures are not in backups, and a new device starts empty unless iCloud
      sync is on, which stores them in the user's own iCloud after a separate
@@ -258,7 +264,9 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
    and offers to delete all collected data (31.1 item 5).
 6. **Sites and Safari access.** After the agreement, onboarding shows every
    site plugin, all off, with what unpolar reads on each, and the user turns
-   on the sites they want. Before sending the user to Safari's settings, the
+   on the sites they want. An imported site is shown the same way, with its
+   patterns and selectors instead of a description, and turning it on asks
+   Safari for its hosts. Before sending the user to Safari's settings, the
    app explains that Safari will warn that the extension can read and change
    pages on the supported sites, that unpolar acts only on the sites the user
    turned on, and that the user can allow just those sites in Safari.

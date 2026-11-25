@@ -60,7 +60,7 @@ unpolar/
     swift/{Domain,Application,Adapters,UI,Composition,Tests}
     ts/{src,test}                only when the feature has browser code
     python/{src,tests}           only for local-training
-    sites/<site>/                content-filtering only: one site plugin each
+    sites/<site>/                content-filtering only: one bundled plugin each
     fixtures/
   platform/apple/                Xcode project: app and Safari extension
   platform/web-extension/        manifest, background, content and popup entries
@@ -110,7 +110,7 @@ not completion of every capability. REL-01 and TRACE-01 enforce this staging.
 | `requirements` | REQ IDs this module implements | Each needs at least one tagged test (TRACE-01) |
 | `release` | `R1` or `R3` | Unreleased modules may exist only as empty skeletons; `R2` is retired and no module may declare it (ADR-0034) |
 | `device_perf` | `true` when changes can affect on-device cost | Adds device benchmark steps (section 29) |
-| `sites` | Site plugins, only on `content-filtering`: `id`, `name`, `matches`, `reads`, `release`; each plugin's directory is `sites/<id>` inside the module | Generates the site catalog and the manifest's content-script entries (GEN-01); protected (section 20.4); no `<all_urls>` (SITE-01); [section 6](06-plugin-architecture.md#site-plugins) |
+| `sites` | Bundled site plugins, only on `content-filtering`: `id`, `name`, `matches`, `reads`, `release`; each plugin's directory is `sites/<id>` inside the module. Imported sites are not registry entries ([ADR-0035](adr/0035-imported-site-plugins.md)) | Generates the site catalog and the manifest's content-script entries (GEN-01); protected (section 20.4); no `<all_urls>` (SITE-01); [section 6](06-plugin-architecture.md#site-plugins) |
 
 Files outside every module path belong to the `root` set: `Makefile`,
 `modules.yaml`, lock files, lint and compiler configuration, `tools/repo/**`,

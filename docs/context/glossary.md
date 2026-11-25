@@ -20,8 +20,12 @@ authoritative; this page is a short reminder.
 | Storage window | The versioned, model-independent maximum stored prefix, identical across devices. [Capture window](../09-data-architecture.md#capture-window). |
 | Text hash | SHA-256 over a row's site ID and stored text, computed only during an export; the export removes OK samples whose hash matches a marked row. Section 10. |
 | Collected data screen | The screen in the containing app that lists every collected row, removes rows, previews exports and shows collection statistics. Section 31.7. |
-| Site plugin | The bundled TypeScript and fixtures for one website (X, YouTube and later others) under `features/content-filtering/sites/<site>`, listed in the registry's `sites` field; it acts only while the user has its site on. Section 6. |
-| Site catalog | `shared/contracts/sites/catalog.json`, generated from the `sites` field: each plugin's `SiteId`, name, match patterns and what it reads. Section 6. |
+| Site plugin | How unpolar acts on one website, in one of two kinds, bundled or imported; either way it acts only while the user has that site on. Section 6. |
+| Bundled site plugin | The TypeScript and fixtures the project writes for one website (X, YouTube and later others) under `features/content-filtering/sites/<site>`, listed in the registry's `sites` field and signed with the extension. Section 6. |
+| Site document | The JSON document an imported plugin is: at most 8,192 bytes declaring a format version, a name, up to 4 `https` match patterns and up to 8 item rules of validated selectors. It is data that bundled code reads, never code. [Section 6](../06-plugin-architecture.md#the-site-document). |
+| Imported site | A site the user added by pasting a site document into the app: named by the document, identified by the document's SHA-256, saved off, never fetched or updated, and not renameable. Sections 2.0 and 6, [ADR-0035](../adr/0035-imported-site-plugins.md). |
+| Site-document engine | The single bundled content script that reads every imported site document and implements the SitePlugin contract for it. [Section 6](../06-plugin-architecture.md#the-site-document-engine). |
+| Site catalog | `shared/contracts/sites/catalog.json`, generated from the `sites` field: each bundled plugin's `SiteId`, name, match patterns and what it reads. Imported sites are not in it. Section 6. |
 | Site status | What the popup and the app show for each site: `Paused`, `Off`, `NeedsSafariAccess`, `Degraded` or `On`, computed by a pure function in `filter-settings`. Section 6. |
 
 ## Models and training

@@ -181,9 +181,13 @@ forces local activation.
 2. Undo changes preference projection. Erasure separately removes captured payloads
    and propagates tombstones through known stores/receipts. Report uncontrolled
    exported-copy and trained-model limitations from section 9.
-3. A new site is one PR inside content-filtering and starts off for every
-   user. No runtime plugin download or new repository is necessary
-   ([section 6](06-plugin-architecture.md#site-plugins)).
+3. A new bundled site is one PR inside content-filtering and starts off for
+   every user. The user adds a site themselves by pasting a site document into
+   the app, which validates it and saves it off; nothing is downloaded at run
+   time and no plugin repository exists
+   ([section 6](06-plugin-architecture.md#importing-a-site)). Removing an
+   imported site reveals what it dimmed and leaves its collected rows for the
+   Collected data screen to remove.
 4. Turning a site off, or all filtering off, commits a new preferences
    revision; each plugin reveals what it dimmed and stops, and older results
    are stale. Turning a site on starts a new page session; no earlier result

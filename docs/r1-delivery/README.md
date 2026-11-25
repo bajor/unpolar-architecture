@@ -3,12 +3,14 @@
 **[design choice, 2026-11-17 UTC]** This is an executable planning backlog,
 not evidence of completed work or authorization to create the product repository,
 change account settings, merge, archive a repository or submit an app.
-All 98 active tasks are planned. Cards 006, 014, 024 and 026b are merged into
+All 101 active tasks are planned. Cards 006, 014, 024 and 026b are merged into
 group P and remain only as redirects. The source reviewed when drafting is
 architecture commit `0de279a79b9e118512fb25a0dafd426f2ec1b4e5`; group P was
 added from commit `e08ce921743713c47750868bd38fe517172aa9e2`; group I was added
 from commit `0d6e0f4`, when [ADR-0034](../adr/0034-inference-ships-in-r1.md)
-moved inference into R1.
+moved inference into R1; group J was added on 2026-11-25 UTC, when
+[ADR-0035](../adr/0035-imported-site-plugins.md) let the user import a site.
+Group I's cards were listed only in the diagram until group J was added.
 
 **[user requirement, 2026-11-18 UTC]** Group P runs first. It creates the
 generic simplicity and reuse skill first, then the monorepo, verification
@@ -57,6 +59,7 @@ group. Use the installed Entire help for publication and authorization rules.
 | F | Complete X collection path | 044 to 050 | `et/unpolar/unpolar` |
 | G | YouTube and collected-data interface | 051 to 056 | `et/unpolar/unpolar` |
 | I | Local inference, user filters and model management | 066 to 079 | `et/unpolar/unpolar` |
+| J | Imported sites | 080 to 082 | `et/unpolar/unpolar` |
 | H | Release evidence and authorized publication | 057 to 065 | `et/unpolar/unpolar` |
 
 If a selected generic skill or shared CI check needs a change, make a small
@@ -86,9 +89,13 @@ Legend: --> must merge before. Each box is one task card.
                   |                                      |
                   |       +------------------------------+
                   |       v
-                  |  [066] ... [079]-->[057] ... [062]-->[063] ... [065]
-                  |                                        ^
-                  +-->[P17]-------------------------------+
+                  |  [066] ... [079]-->[080] ... [082]
+                  |                                |
+                  |       +------------------------+
+                  |       v
+                  |  [057] ... [062]-->[063] ... [065]
+                  |                      ^
+                  +-->[P17]--------------+
 ```
 
 ### P. Monorepo, verification workflow and delivery
@@ -207,6 +214,33 @@ comparisons to collection workloads before collection-core work proceeds.
 - [054 Collected-row list](tasks/054-collected-row-list.md)
 - [055 Removal UI](tasks/055-removal-ui.md)
 - [056 Local statistics](tasks/056-local-statistics.md)
+
+### I. Inference, filters and models
+
+- [066 Model artifact contract](tasks/066-model-artifact-contract.md)
+- [067 Format-2 runtime and readout](tasks/067-format2-runtime-and-readout.md)
+- [068 Tokenizer binding](tasks/068-tokenizer-binding.md)
+- [069 Runtime build and envelope](tasks/069-runtime-build-and-envelope.md)
+- [070 Artifact preparation and stamp](tasks/070-artifact-preparation-and-stamp.md)
+- [071 iOS default and its divergence](tasks/071-ios-default-derivation.md)
+- [072 Inference port and state reuse](tasks/072-inference-port-and-state-reuse.md)
+- [073 Filters, their limits and the filter gate](tasks/073-filters-and-filter-gates.md)
+- [074 Filter editor, starter library and Try it](tasks/074-filter-editor-and-try-it.md)
+- [075 Dim and reveal under the user's control](tasks/075-dim-reveal-and-presentation.md)
+- [076 Memory guard and governor](tasks/076-memory-guard-and-governor.md)
+- [077 Model import, choice and rollback](tasks/077-model-import-and-rollback.md)
+- [078 Qualifying tier of the decision-runtime spike](tasks/078-decision-runtime-qualification.md)
+- [079 Inference performance and the scroll session](tasks/079-inference-performance-qualification.md)
+
+### J. Imported sites
+
+Imported sites come after both bundled plugins and the inference path, because
+the site-document engine implements the contract they establish
+([ADR-0035](../adr/0035-imported-site-plugins.md)).
+
+- [080 Site document contract and validation](tasks/080-site-document-contract.md)
+- [081 Paste, preview and manage imported sites](tasks/081-site-import-and-list.md)
+- [082 The site-document engine and its activation](tasks/082-site-document-engine.md)
 
 ### H. Release
 

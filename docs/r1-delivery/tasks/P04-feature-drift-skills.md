@@ -36,8 +36,10 @@ feature components and `shared-contracts`; task P05 covers the rest.
    architecture sections. Each skill states this.
 2. Each skill links, rather than copies, the rules for its component: owned
    responsibility, allowed layers and dependencies, purity, R1 release scope
-   (REL-01) and component rules, such as site plugins only under
-   `content-filtering/sites/` and no source code in `local-training` before R3.
+   (REL-01) and component rules, such as bundled site plugins only under
+   `content-filtering/sites/`, the site-document engine outside it
+   ([section 6](../../06-plugin-architecture.md#the-site-document-engine)) and
+   no source code in `local-training` before R3.
 3. Each skill runs the mechanical gates that exist for the component (OWN-01
    now) and reviews the diff for rules no gate covers yet. It reports pass,
    fail or blocked per rule, with file, line and architecture link.
@@ -49,7 +51,7 @@ feature components and `shared-contracts`; task P05 covers the rest.
 ## Verification and evidence
 
 For each component, on a disposable branch, seed one drift: a `consent` file
-importing `filter-settings` UI, a site plugin outside `sites/`, a clock read in
+importing `filter-settings` UI, a bundled site plugin outside `sites/`, a clock read in
 a `feedback-collection` Domain file, a Python file in `local-training`, a
 contract fixture without its schema. Run each skill in a fresh session and
 inspect the commands it actually ran, not only its summary.
