@@ -69,7 +69,7 @@ policy changes are protected inputs, not a way to skip the consuming modules.
 
 | First required | Gate cases |
 |---|---|
-| R1 | Repository/build gates; consent, site activation, local capture/undo/removal, local capture FORM-01, BUDGET-04, privacy, storage, licensing of bundled tokenizer assets, collection performance including PERF-09 and Apple submission. Since [ADR-0034](adr/0034-inference-ships-in-r1.md) also the inference cases: MODEL gates, DEC-01, DEC-02, FILTER-01, inference PERF-01/PERF-08 and BUDGET-03; model TOK-01, CON-02 model schema and SEC-02 downloads; model activation FORM-01 |
+| R1 | Repository/build gates; consent, site activation, local capture/undo/removal, local capture FORM-01, BUDGET-04, privacy, storage, licensing of bundled tokenizer and model assets (LIC-01), collection performance including PERF-09 and Apple submission. Since [ADR-0034](adr/0034-inference-ships-in-r1.md) also the inference cases: MODEL gates, DEC-01, DEC-02, FILTER-01, inference PERF-01/PERF-08 and BUDGET-03; model TOK-01, CON-02 model schema and SEC-02 downloads; model activation FORM-01 |
 | R2 | Retired on 2026-11-24; its cases are listed under R1 |
 | R3 | Sync/export cases of PAIR-01, VIEW-01, FILTER-01, PRIV and SEC gates; DATA-01, CON-02 datasets, training cases of MODEL-04/TOK-01/DEC-01, CAT-01, TOOL-01 and sync FORM-01 |
 

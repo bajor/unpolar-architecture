@@ -10,6 +10,21 @@ inputs:
     lineage: [Qwen/Qwen3.5-0.8B-Base]
     status: approved
     notices: [Apache-2.0 NOTICE, Qwen attribution]
+  # Bundled in R1 as the iOS prebuilt default. Derived here, so it has no
+  # upstream source or revision; LIC-01 still requires a row.
+  - id: pico-t
+    kind: model
+    derived_from: basal-omni-pico-q8_0
+    license: Apache-2.0
+    lineage: [Remek/basal-omni-pico, Qwen/Qwen3.5-0.8B-Base]
+    status: approved
+    notices: [Apache-2.0 NOTICE, Qwen attribution]
+  - id: pico-t-tokenizer
+    kind: tokenizer
+    derived_from: basal-omni-pico-q8_0
+    license: Apache-2.0
+    status: approved
+    notices: [Apache-2.0 NOTICE, Qwen attribution]
   - id: basal-engine
     kind: tool
     source: https://github.com/rkinas/basal
