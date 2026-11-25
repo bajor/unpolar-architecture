@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01LD7VXqkrDXw8bLVjMUYMij",
+  "agent_id": "adad6b36f172193c8",
+  "subagent_type": "general-purpose",
+  "task_description": "Angle C cross-file tracer",
+  "token_usage": {
+    "input_tokens": 54,
+    "cache_creation_tokens": 215757,
+    "cache_read_tokens": 3809614,
+    "output_tokens": 41917,
+    "api_call_count": 27
+  },
+  "started_at": "2026-11-24T22:27:04.374031+01:00",
+  "completed_at": "2026-11-24T22:36:06.210534+01:00"
+}

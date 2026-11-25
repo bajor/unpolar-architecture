@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01Y4ijR7kvqqFYDvHSQi6BUp",
+  "agent_id": "a056dc55358120d95",
+  "subagent_type": "general-purpose",
+  "task_description": "Efficiency angle",
+  "token_usage": {
+    "input_tokens": 18,
+    "cache_creation_tokens": 123595,
+    "cache_read_tokens": 858291,
+    "output_tokens": 22974,
+    "api_call_count": 9
+  },
+  "started_at": "2026-11-24T22:28:34.848588+01:00",
+  "completed_at": "2026-11-24T22:33:30.85078+01:00"
+}

@@ -1,0 +1,62 @@
+/review
+
+---
+
+<task-notification>
+<task-id>a58d042ccc9d5396c</task-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/648c4437-36d6-47f9-8bb5-ffa7ea510ecc/tasks/a58d042ccc9d5396c.output</output-file>
+<status>completed</status>
+<summary>Agent "/code-review" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>The gap sweep's candidates are verified. Six are confirmed real and belong in the same severity band as items 13-15 of the delivered list; the 15-item cap is what excluded them, not their strength.
+
+```json
+[
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/specs/budgets.example.yaml",
+    "line": 74,
+    "summary": "The `ios-decision` envelope has no `n_batch` entry at all, yet task 069 requires `RuntimeSettings` to be built only from the envelope including `n_batch`, and `n_outputs_max` defaults to `n_batch` - the shape responsible for the 503 MiB compute reservation.",
+    "failure_scenario": "`grep -n \"n_batch\" docs/specs/budgets.example.yaml` returns one line, 110, inside `macos-decision`. The `ios-decision` block (lines 54-88) carries `n_seq_max`, `n_ctx`, `n_ubatch`, `n_outputs_max` and `n_threads` as `{value: null, cites: null}` and lists `n_ctx`, `n_ubatch`, `n_outputs_max`, `n_seq_max`, `n_threads` under `feasibility:` - no `n_batch`, measured or null. Task 069 Deliver 2 says \"Build the typed `RuntimeSettings` per profile only from the envelope: `load_mode`, `use_extra_bufts`, `kv_unified`, `n_ctx`, `n_batch`, `n_ubatch`, `n_seq_max`, `n_outputs_max`, `n_rs_seq`, threads\", so the implementer either cannot construct the type or must invent a value, which PERF-08 is written to reject as \"outside the envelope\". The iOS `n_batch` then becomes whatever llama.cpp defaults to, and docs/30:45 records that `n_outputs_max` \"defaults to `n_batch`: 503.0 MiB at `n_ubatch` 512\" - so the one parameter that caused the half-gigabyte reservation this diff exists to bound is the one the iOS envelope leaves unbounded. Task 078 Deliver 3's list of values to write also omits `n_batch`, so the qualifying run will not set it either."
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/specs/licenses.example.yaml",
+    "line": 5,
+    "summary": "R1 now bundles `pico-t` and its trimmed tokenizer, but neither has a commercial-use register entry, and the R1 gate-case row still scopes licensing to \"bundled tokenizer assets\" while no task in group I adds the entries.",
+    "failure_scenario": "LIC-01 (docs/20:146) fails unless \"every bundled tokenizer/model asset ... is `approved` in root `licenses.yaml`; `excluded` or unknown fails\". `grep -n \"id:\" docs/specs/licenses.example.yaml` returns seven inputs - basal-omni-pico-q8_0, basal-engine, basal-2.0-mini, civil-comments, unpolar-synthetic-v1, fineweb-2-pol, measuring-hate-speech - and `grep -n \"pico-t|llama\" docs/specs/licenses.example.yaml` returns nothing. ADR-0034 item 1 puts \"the bundled prebuilt platform defaults\" in R1, so the archive now carries a 575,619,136-byte derived model and a separately-digested trimmed tokenizer (TOK-01 pins its SHA-256) with no register row. The only card touching the register is task 011, whose Deliver 2 covers \"adopted tools and later tokenizer assets\" and whose acceptance is \"R1 hygiene and license checks work without model/training dependencies\"; `grep -rn \"LIC-01|licenses.yaml\" docs/r1-delivery/tasks/` hits only 011. docs/20:72's R1 row still reads \"licensing of bundled tokenizer assets\" before its \"Since ADR-0034 also the inference cases\" clause, which lists MODEL, DEC, FILTER, PERF and BUDGET gates but not LIC-01. So either LIC-01 fails late on unknown bundled assets and blocks the release, or it is read as out of R1 scope and 576 MB of weights ship with no provenance row and no generated Acknowledgements entry (LEGAL-01)."
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/specs/modules.example.yaml",
+    "line": 95,
+    "summary": "The diff gives `local-training` R1 work (the vocabulary trim that produces the iOS default) but leaves the module at `release: R3`, while task P02 says its folder holds only documentation in R1 and REL-01 rejects training code before R3, so task 071's trim has no module home.",
+    "failure_scenario": "docs/04-component-architecture.md:24, changed by this diff, now reads \"| `local-training` | R3; the vocabulary trim of the iOS default before R1 ships inference |\", and docs/12:24 calls the step `local-training derive`. But modules.example.yaml:89-95 keeps `- id: local-training / path: features/local-training / ... / release: R3`, docs/05 defines `release` as \"the module's first functionality\", task P02 Deliver 3 (also edited here) still says \"R1 ships no training code (REL-01, section 25.4), so in R1 the folder holds only documentation, its changelog and its drift skill\", and REL-01's fixtures \"reject ... training code in any release before R3\". An agent executing task 071 (\"Implement the trim as a reproducible step outside the app\") has no module path, no `modules.yaml` entry, no CI selection closure and no Python target: putting it in `features/local-training/` trips REL-01 and P02's \"Add no source files\", and putting it in `model-management` contradicts ADR-0034 item 4's \"it runs outside the app\". The card is either blocked or produces an unowned script no gate selects."
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/measurements/2026-11-24-decision-runtime-spike/source/compare_models.py",
+    "line": 45,
+    "summary": "Both readers key rows by the filter id alone, discarding the `case` and `item` dimensions that probe.c emits, while probe.c opens its `--out` file in append mode, so an evidence file holding more than one configuration silently compares the last of each.",
+    "failure_scenario": "`read_fixtures` does `rows[fields[1]] = dict(item=fields[0], ...)` - it stores `item` but never keys on it - and `read_probabilities` does `result[row[\"filter\"]] = row[\"p\"]`, ignoring the `case` and `item` fields probe.c's print_probabilities writes. probe.c:486 opens the output with `fopen(output_path, \"a\")`, so running the REPORT.md section 11 sweep (several `--case` values and several `fixtures-s&lt;N&gt;.tsv` files) into one `--out` accumulates every configuration and last-write-wins per filter id. Concretely, with an evidence file holding both the 512-token-state and the 1,024-token-state cases, `max |dp|` is computed between one model's 512-token-state probabilities and the other's 1,024-token-state probabilities, and the script prints a difference - or a spurious `0.000e+00` - with nothing indicating the rows came from different configurations. This is the script behind the 0.320 Polish and 0.384 English divergence figures that docs/08 section 8.10, docs/18:35 and the rewritten MODEL-05 all now rest on."
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/measurements/2026-11-24-decision-runtime-spike/source/probe.c",
+    "line": 222,
+    "summary": "load_fixtures silently caps at 64 rows and silently drops any line with fewer than 12 fields, and main folds a missing fixtures file into the same `have_fixtures` false as \"none given\", so a mistyped device path yields a complete-looking footprint run that exits 0.",
+    "failure_scenario": "Three silent paths in the harness that produced every number in REPORT.md. (a) `while ((length = getline(...)) &gt; 0 &amp;&amp; g_fixture_count &lt; MAX_FIXTURES)` with `#define MAX_FIXTURES 64` truncates a larger set with no event: make_fixtures.py writes 10 filters over STATE_TOKEN_SIZES = (64, 128, 256, 512, 1024), so each language set is 50 rows, but any concatenated Polish-plus-English file is cut to 64 and `item-complete` then reports `\"filters\":64` as if that were the whole item. (b) `if (field_count &lt; 12) { continue; }` at line 241 skips a row whose tab count changed with no diagnostic, so a per-item latency is reported over fewer filters than the file holds. (c) `bool have_fixtures = fixtures_path != NULL &amp;&amp; load_fixtures(fixtures_path);` collapses \"no --fixtures given\", \"fopen failed\" and \"zero usable rows\" into one false; on a device, where paths resolve against the app container, a wrong `Documents/...` path produces full `model-loaded` and `context-created` footprint rows, a single `no-fixtures` event and exit status 0 - which reads as a passing configuration."
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/adr/0034-inference-ships-in-r1.md",
+    "line": 52,
+    "summary": "ADR-0034 enumerates the gates moving to R1 as \"MODEL-01 to MODEL-05\" and omits MODEL-06 and MODEL-07, the signed-release-trust and recoverable-installation gates that the same diff moved into R1 through docs/32.",
+    "failure_scenario": "The ADR asserts \"Every inference gate that was scheduled for R2 is scheduled for R1 at the same strength: MODEL-01 to MODEL-05, DEC-01, DEC-02, FILTER-01, TOK-01, inference PERF-01 and PERF-08, BUDGET-03, the model schema of CON-02, SEC-02 and the model activation case of FORM-01\", and `grep -c \"MODEL-06|MODEL-07\" docs/adr/0034-inference-ships-in-r1.md` returns 0. The retired R2 row said \"MODEL gates\", which is MODEL-01 through MODEL-07. This diff changed docs/32:15 from \"Model import/trust/install and download security apply from R2\" to \"... from R1\", and MODEL-06 (\"Authenticated, compatible releases only\", section 32.4) and MODEL-07 (\"Installation is recoverable and stays within the runtime envelope\", section 32.5) are exactly what task 077 delivers - yet 077's Verification cites only MODEL-03, SEC-02 and FORM-01. docs/20:72's R1 row does say \"MODEL gates\", so the gates do move; the defect is that the ADR, which implementers read as the authority for R1 inference scope, under-enumerates by two. An import signed by an untrusted signer, or an activation that leaves the App Group half-written, then ships with no gate claiming it while 077's acceptance reads as met."
+  }
+]
+```
+
+**Dispositions on the sweep's other two candidates.** `docs/r1-delivery/tasks/075-dim-reveal-and-presentation.md:26` (the AI notice in onboarding and Settings has no matching verification, no gate reference and no acceptance criterion) is plausible: the card's acceptance covers only dimming and reveal, and LEGAL-01's mechanism checks document digests and Acknowledgements rather than the notice's presence, so an iPhone build shipping collection-only could carry inference wording or none at all. I did not confirm it to the standard of the six above. `docs/specs/budgets.example.yaml:2` (`status: ..._inference_budgets_due_R2`) is confirmed but is the same R2-leftover class already reported in the prose notes alongside the four `agents/unpolar/**/AGENTS.md` templates and `docs/18:15` — add it to that sweep.
+
+**Net result of the full review:** 21 confirmed findings plus one plausible, from 10 finder angles and a gap sweep, every one verified by me against `REPORT.md`, the gate catalog in `docs/20-enforcement.md`, or executed arithmetic. The two highest-value classes were (1) `[measured]`-tagged figures that the measurement record does not support — the "1.5 times faster" Metal claim, the Mac-measured 138.3 MB cited against the iOS cap, and the 2,846 ms state-length misattribution — and (2) defects in the spike's own source that would silently produce plausible-looking evidence: the unbounded `logits[codes[index]]` index, the p95-that-is-p90, the incomplete token-id remap, the unasserted tied-embedding assumption, and the comparator that reads missing data as exact agreement. The repo's own mechanical checks (links, anchors, REQ IDs, YAML parse, em-dashes, Mermaid, 80-column diagrams, 1,000-line files) all pass.</result>
+<usage><subagent_tokens>341583</subagent_tokens><tool_uses>69</tool_uses><duration_ms>1810896</duration_ms></usage>
+</task-notification>
+
+---
+
+do all suggested fixes merge

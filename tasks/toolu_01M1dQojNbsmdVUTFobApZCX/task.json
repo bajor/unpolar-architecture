@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01M1dQojNbsmdVUTFobApZCX",
+  "agent_id": "ac33efb7fa1918d44",
+  "subagent_type": "general-purpose",
+  "task_description": "Angle E wrapper correctness",
+  "token_usage": {
+    "input_tokens": 42,
+    "cache_creation_tokens": 151276,
+    "cache_read_tokens": 2523003,
+    "output_tokens": 50265,
+    "api_call_count": 21
+  },
+  "started_at": "2026-11-24T22:27:47.022796+01:00",
+  "completed_at": "2026-11-24T22:38:29.761621+01:00"
+}

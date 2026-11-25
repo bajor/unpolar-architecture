@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01PtHvdr4tiFEJAcYXiCrKxd",
+  "agent_id": "ab6e8176ab48e08b4",
+  "subagent_type": "general-purpose",
+  "task_description": "Reuse angle",
+  "token_usage": {
+    "input_tokens": 84,
+    "cache_creation_tokens": 190039,
+    "cache_read_tokens": 5997560,
+    "output_tokens": 33871,
+    "api_call_count": 42
+  },
+  "started_at": "2026-11-24T22:28:04.078718+01:00",
+  "completed_at": "2026-11-24T22:35:31.215943+01:00"
+}

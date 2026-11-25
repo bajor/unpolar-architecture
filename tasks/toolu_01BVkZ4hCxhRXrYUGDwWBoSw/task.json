@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01BVkZ4hCxhRXrYUGDwWBoSw",
+  "agent_id": "a804406e0f02a87bb",
+  "subagent_type": "general-purpose",
+  "task_description": "Altitude angle",
+  "token_usage": {
+    "input_tokens": 46,
+    "cache_creation_tokens": 158561,
+    "cache_read_tokens": 2837913,
+    "output_tokens": 35927,
+    "api_call_count": 23
+  },
+  "started_at": "2026-11-24T22:28:55.670124+01:00",
+  "completed_at": "2026-11-24T22:36:57.287374+01:00"
+}
