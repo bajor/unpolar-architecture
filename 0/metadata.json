@@ -104,6 +104,37 @@
         "label": "Skill: superpowers:brainstorming",
         "default_collapsed": true
       }
+    },
+    {
+      "id": "claude-skill-toolu_01DMaLkPjkSWfC1n2W45BACG",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "code-review"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "9b449396fb45",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 1198,
+        "end": 1199,
+        "entry_ids": [
+          "73754060-a1a3-483e-a2b7-50f716001310"
+        ],
+        "tool_use_id": "toolu_01DMaLkPjkSWfC1n2W45BACG"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_01DMaLkPjkSWfC1n2W45BACG"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: code-review",
+        "default_collapsed": true
+      }
     }
   ],
   "session_metrics": {
