@@ -5,7 +5,7 @@ agents:
   queue: linux
 
 steps:
-  - label: ":mag: make check-fast (OWN-01 DEP-01 PURE-01 FMT-01 LINT-01 CMT-01 SIZE-01 GEN-01 SKL-01 HYG-01 MODEL-01 MODEL-04 PERF-03 PERF-04 PERF-05 BUDGET-03 DEV-01 LIC-01 FREE-01 OSS-01 SITE-01 REL-01)"
+  - label: ":mag: make check-fast (OWN-01 DEP-01 PURE-01 FMT-01 LINT-01 CMT-01 SIZE-01 GEN-01 SKL-01 HYG-01 MODEL-01 MODEL-04 PERF-03 PERF-04 PERF-05 BUDGET-03 DEV-01 LIC-01 FREE-01 OSS-01 SITE-01 SITE-02 MODEL-08 REL-01)"
     key: repo-checks
     command: make check-fast
     timeout_in_minutes: 10
@@ -62,7 +62,6 @@ steps:
       - features/model-management/**
       - features/device-sync/**
       - features/feedback-collection/**
-      - features/local-training/**
       - shared/contracts/**
     steps:
       - label: "delivery contracts and provider privacy (CON-02 DATA-01)"
@@ -127,7 +126,7 @@ steps:
       - features/filter-settings/**
       - shared/contracts/**
     steps:
-      - label: "filter-settings: swift module-check, filter definitions and transitions (TYPE-01 TEST-01 PROP-01 SITE-01 FILTER-01)"
+      - label: "filter-settings: swift module-check, filter definitions and transitions (TYPE-01 TEST-01 PROP-01 SITE-01 SITE-02 FILTER-01)"
         command: make module-check MODULE=filter-settings LANG=swift
         agents:
           queue: macos
@@ -159,7 +158,7 @@ steps:
           queue: macos
         timeout_in_minutes: 20
         artifact_paths: "build/results/content-filtering/**/*"
-      - label: "content-filtering: typescript module-check, site plugin fixtures (TYPE-01 TEST-01 PROP-01 PERF-06 SITE-01 PAIR-01)"
+      - label: "content-filtering: typescript module-check, site plugin fixtures (TYPE-01 TEST-01 PROP-01 PERF-06 SITE-01 SITE-02 PAIR-01)"
         command: make module-check MODULE=content-filtering LANG=typescript
         timeout_in_minutes: 20
         artifact_paths: "build/results/content-filtering/**/*"
@@ -212,30 +211,6 @@ steps:
         timeout_in_minutes: 20
       - label: "device-sync: swift mutation on changed files (MUT-01)"
         command: make module-mutation MODULE=device-sync LANG=swift
-        agents:
-          queue: macos
-        timeout_in_minutes: 30
-
-  - group: ":brain: local-training"
-    key: local-training
-    if_changed:
-      - features/local-training/**
-      - features/model-management/**
-      - shared/contracts/**
-    steps:
-      - label: "local-training: python module-check, cluster and derivation types, licenses, scrub and export (TYPE-01 TEST-01 PROP-01 MODEL-04 LIC-01 PRIV-01 CAT-01 PAIR-01 DEC-02 TOK-01)"
-        command: make module-check MODULE=local-training LANG=python
-        agents:
-          queue: macos
-        timeout_in_minutes: 20
-        artifact_paths: "build/results/local-training/**/*"
-      - label: "local-training: public framework example, cluster to import on a fixture model (TOOL-01)"
-        command: make toolkit-example
-        agents:
-          queue: macos
-        timeout_in_minutes: 30
-      - label: "local-training: python mutation on changed files (MUT-01)"
-        command: make module-mutation MODULE=local-training LANG=python
         agents:
           queue: macos
         timeout_in_minutes: 30

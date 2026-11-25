@@ -269,8 +269,12 @@ user's filters at run time and uses only basal models
   platform's model separately, and the iPhone and iPad model need not be
   derived from the Mac model (8.10 rule 5). `ArtifactValidation` checks
   format, profile, caps, contract and lineage (MODEL-03, DEC-02); the memory
-  guard and governor apply as for bundled models. Users make them with the
-  open-source toolkit (`local-training train`, `derive`, `check` and
+  guard and governor apply as for bundled models. The contract above, its conformance fixtures, the
+  profile caps and the register of basal bases are published as one versioned
+  package in the product repository and are the only authority on what a device
+  accepts; the training repository pins that package and cannot widen it
+  ([ADR-0036](adr/0036-separate-training-repository.md)). Users make models
+  with the open-source toolkit (`local-training train`, `derive`, `check` and
   `package`, section 8.11), or directly with basal's own `basal-finetune`,
   `basal-fuse-adapter`, `basal-export-gguf` and `basal-calibrate` and then
   `package`; either way the app runs the same
@@ -467,7 +471,9 @@ the license of every input in the
   held-out decisions per question type; unpolar trains with the pairs the
   user has and writes no release below the framework's minimum (8.8).
   Training is not a shipped in-app feature in any app; the external training
-  pipeline starts in R3.
+  pipeline is its own repository and starts in R3
+  ([ADR-0036](adr/0036-separate-training-repository.md)), except the trim that
+  produces the R1 iOS default.
 - **iOS.** No training on labels: the vocabulary trim is a conversion of the
   Mac model's weights, stock or fused, and a student learns only the Mac
   model's answers (8.10).

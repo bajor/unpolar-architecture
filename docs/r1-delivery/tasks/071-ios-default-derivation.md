@@ -1,8 +1,8 @@
 ---
 id: "071"
 trail: I
-repository: et/unpolar/unpolar
-depends_on: ["070"]
+repository: et/unpolar/unpolar-training
+depends_on: ["070", "066b"]
 status: Planned
 ---
 # 071. Produce the iOS default and report its divergence
@@ -19,9 +19,10 @@ status: Planned
 
 ## Deliver
 
-1. Implement the trim as a reproducible step outside the app: the rule of 8.10
-   over the primary's tokenizer and its tied Q8_0 embedding rows, with the
-   trimmed tokenizer and the derivation record it writes.
+1. Implement the trim in the training repository as a reproducible step
+   outside the app: the rule of 8.10 over the primary's tokenizer and its tied
+   Q8_0 embedding rows, with the trimmed tokenizer and the derivation record it
+   writes.
 2. Produce `pico-t` from stock pico and record its digests, kept-token count,
    kept merges and cut-off, matching the measured reference: 40,000 tokens,
    39,433 merges, 575,619,136 bytes.

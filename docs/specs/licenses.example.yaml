@@ -1,5 +1,7 @@
-# Shape of features/local-training/licenses.yaml. The full register is
-# docs/14-licensing-strategy.md; LIC-01 reads this file. Only approved inputs
+# Shape of a licenses.yaml register: root licenses.yaml in the product
+# repository for what the app ships, and the training repository's own for what
+# training and derivation read (ADR-0036). The full register is
+# docs/14-licensing-strategy.md; LIC-01 reads these files. Only approved inputs
 # may be read; there is no conditional status.
 inputs:
   - id: basal-omni-pico-q8_0

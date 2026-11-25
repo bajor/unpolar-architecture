@@ -21,7 +21,9 @@ status: Planned
 1. Verify a real approved shared-plugin tag and reuse its secrets/hygiene checks
    locally and in CI. Do not invent a tag from an example.
 2. Establish root `licenses.yaml` and provenance/notice handling for adopted tools
-   and later tokenizer assets. Do not place the register in local-training.
+   and later tokenizer assets. It covers what the app ships; the training
+   repository keeps its own register in the same shape
+   ([section 14](../../14-licensing-strategy.md#commercial-use-register)).
 3. Reject model weights, datasets, credential-shaped fixtures and unapproved inputs.
    Document safe synthetic secret fixtures and artifact-size handling.
 

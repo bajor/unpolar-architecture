@@ -1,6 +1,6 @@
 ---
 name: model-artifact-check
-description: Use when producing or changing a model artifact or its export code in features/local-training or features/model-management - the macos-decision basal GGUF, the derived ios-decision GGUF (pico-t or a distilled student), a LoRA adapter, a calibration file or a model manifest. Validates size caps, the basal contract and lineage, licenses, conformance with the basal engine, numerical validity and the load-time memory charge before the artifact can ship.
+description: Use when producing or changing a model artifact or its export code in features/model-management - the macos-decision basal GGUF, the derived ios-decision GGUF (pico-t or a distilled student), a LoRA adapter, a calibration file or a model manifest. Validates size caps, the basal contract and lineage, licenses, conformance with the basal engine, numerical validity and the load-time memory charge before the artifact can ship.
 ---
 
 # model-artifact-check (draft)
@@ -20,7 +20,8 @@ proposed in bootstrap PRs [2/8] and [4/8].
    (REQ-BASAL-MODELS).
 2. `macos-decision`: stock pico Q8_0, pinned by SHA-256. No re-quantization or
    format change without a new device measurement.
-3. `ios-decision`, `pico-t`: produced only by the `local-training derive` trim.
+3. `ios-decision`, `pico-t`: produced only by the `local-training derive` trim
+   in `et/unpolar/unpolar-training`, against the pinned import contract.
    It keeps the byte tokens, every format-2 code as a single token, the chat
    template's control tokens and the Latin-script tokens up to the merge-rank
    cut-off, adds every token and merge on the merge chain of each kept token,

@@ -8,8 +8,10 @@ status: Proposed
 and installation protocol for REQ-TRANSFER-CONSENT, REQ-ENCRYPTED-TRANSIT and
 REQ-MODEL-ATOMIC. It refines the [contracts](07-module-catalog-contracts.md),
 not the [product intent](02-product-business-architecture.md#20-product-intent-and-user-control).
-Device-sync owns export, local-training owns computation/publication, and
-model-management owns import and local activation. Premium remains future-only.
+Device-sync owns export, `local-training` owns computation and publication in
+its own repository ([ADR-0036](adr/0036-separate-training-repository.md)), and
+model-management owns import, the published import contract and local
+activation. Premium remains future-only.
 Gates below refer to [section 20](20-enforcement.md); none is implemented here.
 **[design choice]** Model import/trust/install and download security apply from
 R1; dataset transfer and training apply from R3. R1 has no dataset path

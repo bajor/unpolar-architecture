@@ -14,7 +14,10 @@ user's own filters at run time
 [evaluation](docs/research/2026-11-20-basal-on-apple-devices.md)). Since
 2026-11-25 the user can also add a site unpolar ships no plugin for, by
 pasting one declarative site document
-([ADR-0035](docs/adr/0035-imported-site-plugins.md)). After
+([ADR-0035](docs/adr/0035-imported-site-plugins.md)), and the training
+framework is its own repository, pinned to the product repository's published
+model import contract
+([ADR-0036](docs/adr/0036-separate-training-repository.md)). After
 approval this content moves into the product monorepo `et/unpolar/unpolar` as
 `docs/architecture/` ([roadmap](docs/25-roadmap.md)).
 
@@ -31,7 +34,7 @@ still open.
 
 1. [Executive summary](docs/01-executive-summary.md): decisions, releases, top risks.
 2. [Product requirements](docs/02-product-business-architecture.md): REQ IDs.
-3. [Monorepo](docs/05-monorepo.md): repositories, layout, module registry, impact analysis.
+3. [Repositories](docs/05-monorepo.md): the repository set, layout, module registry, impact analysis.
 4. [Enforcement](docs/20-enforcement.md): every gate, hook and protected path.
 5. [Inference profiles](docs/30-inference-placement.md) and [performance engineering](docs/29-device-performance.md): which model runs where, caps, gates, device coverage.
 6. [Roadmap](docs/25-roadmap.md): R1 local collection and inference with prebuilt defaults and imports ([ADR-0034](docs/adr/0034-inference-ships-in-r1.md)), R3 sync/export and training; release-specific prerequisites.
@@ -51,9 +54,11 @@ still open.
 | Reference | [glossary](docs/context/glossary.md), [config examples](docs/specs/index.md) |
 | Reviews | [2026-11-14 architecture review](docs/research/2026-11-14-architecture-review.md): inconsistencies and blocking gaps, open. [2026-11-24 review](docs/research/2026-11-24-architecture-review.md): the decision runtime against measurement, open |
 
-Agent instruction templates for the product monorepo are in
-[agents/unpolar/](agents/unpolar/AGENTS.md); their paths mirror where they will
-live in `unpolar`.
+Agent instruction templates are in [agents/unpolar/](agents/unpolar/AGENTS.md)
+for the product monorepo and
+[agents/unpolar-training/](agents/unpolar-training/AGENTS.md) for the training
+repository ([ADR-0036](docs/adr/0036-separate-training-repository.md)); their
+paths mirror where they will live.
 
 ## Conventions
 

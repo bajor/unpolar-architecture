@@ -86,16 +86,12 @@ modules:
     requirements: [REQ-TRANSFER-CONSENT, REQ-SENSITIVE-BY-DEFAULT, REQ-DATA-VISIBILITY, REQ-ENCRYPTED-TRANSIT]
     release: R3
     device_perf: false
-  - id: local-training
-    path: features/local-training
-    kind: feature
-    languages: [python]
-    depends_on: [shared-contracts, model-management]
-    requirements: [REQ-PERSONAL-OPTIN, REQ-SYSTEM-LABELING, REQ-FREE, REQ-USER-MODELS, REQ-ONE-TRAINING, REQ-COMMERCIAL-USE, REQ-PII-REDACTION, REQ-PREMIUM-SAME-TOOLS, REQ-BASAL-MODELS]
-    # First functionality is the derivation trim, which ships in R1
-    # (ADR-0034 item 4). The training pipeline stays R3.
-    release: R1
-    device_perf: false
+  # No training module: the framework is et/unpolar/unpolar-training, pinned to
+  # this repository's model import contract (ADR-0036). REQ-PERSONAL-OPTIN,
+  # REQ-SYSTEM-LABELING and REQ-PREMIUM-SAME-TOOLS are
+  # covered by that repository's tagged tests against the REQ table of its
+  # pinned commit (TRACE-01, MODEL-08); the other requirement IDs it used to
+  # list are still claimed by modules here.
   - id: platform-apple
     path: platform/apple
     kind: platform

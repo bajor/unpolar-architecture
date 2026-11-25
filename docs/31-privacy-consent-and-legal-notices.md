@@ -176,7 +176,8 @@ Names and handles inside post text remain; author fields are never extracted
 ## 31.3 Project training corpora
 
 The project's own corpora pass the same `NSDataDetector` configuration through
-`local-training scrub`, a small Swift helper the Python toolkit calls on macOS,
+`local-training scrub`, a small Swift helper that the Python toolkit builds from
+its pinned product commit and calls on macOS ([ADR-0036](adr/0036-separate-training-repository.md)),
 before any training or derivation run
 (PRIV-01; LIC-01 fails a corpus manifest without the scrub record). Civil
 Comments is the only real-world text (section 14).

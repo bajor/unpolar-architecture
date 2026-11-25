@@ -43,6 +43,9 @@ Legend: --> copies or reads; [ ] repository or file.
   and CI. Drift fails with the skill name and the differing file.
 - Copies instead of a submodule or install-time fetch: files are present
   offline, updates are reviewable diffs, and agents read them as normal files.
+- The training repository vendors the generic skills it uses the same way, with
+  its own `skills.lock.json` and the same SKL-01 check
+  ([section 20.7](20-enforcement.md#207-the-training-repository)).
 - `bajor/skills/catalog.json` keeps upstream provenance and licenses; copies
   keep the upstream license files unchanged ([section 14](14-licensing-strategy.md)).
 
@@ -92,6 +95,11 @@ would crowd agent context), personal and unrelated skills, and
 | [`model-artifact-check`](../agents/unpolar/.agents/skills/model-artifact-check/SKILL.md) (draft) | Validate a basal model, a fused model or a derived model: export rules, MODEL-01, MODEL-04, DEC-01, DEC-02, MODEL-05, LIC-01, load increment against the ledger |
 | [`handler-limit-probe`](../agents/unpolar/.agents/skills/handler-limit-probe/SKILL.md) (draft) | Re-measure the handler limit and memory charging after an OS update or on a new device class; check caps against 70% of the limit |
 | `safari-extension-debug` | Attach to the extension process, read logs, reproduce message-path failures |
+
+The training repository keeps its own local skills under its own
+`.agents/skills/`, by these same rules. No local skill is shared between the
+two repositories: each is application-specific to the repository that holds it
+([ADR-0036](adr/0036-separate-training-repository.md)).
 
 The four performance skills are drafts stored at their target path under
 [`agents/unpolar/.agents/skills/`](../agents/unpolar/.agents/skills/); bootstrap

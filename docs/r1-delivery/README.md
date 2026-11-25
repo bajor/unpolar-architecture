@@ -3,14 +3,17 @@
 **[design choice, 2026-11-17 UTC]** This is an executable planning backlog,
 not evidence of completed work or authorization to create the product repository,
 change account settings, merge, archive a repository or submit an app.
-All 101 active tasks are planned. Cards 006, 014, 024 and 026b are merged into
+All 103 active tasks are planned. Cards 006, 014, 024 and 026b are merged into
 group P and remain only as redirects. The source reviewed when drafting is
 architecture commit `0de279a79b9e118512fb25a0dafd426f2ec1b4e5`; group P was
 added from commit `e08ce921743713c47750868bd38fe517172aa9e2`; group I was added
 from commit `0d6e0f4`, when [ADR-0034](../adr/0034-inference-ships-in-r1.md)
 moved inference into R1; group J was added on 2026-11-25 UTC, when
-[ADR-0035](../adr/0035-imported-site-plugins.md) let the user import a site.
-Group I's cards were listed only in the diagram until group J was added.
+[ADR-0035](../adr/0035-imported-site-plugins.md) let the user import a site,
+and cards 066a and 066b on the same day, when
+[ADR-0036](../adr/0036-separate-training-repository.md) moved the training
+framework into its own repository. Group I's cards were listed only in the
+diagram until group J was added.
 
 **[user requirement, 2026-11-18 UTC]** Group P runs first. It creates the
 generic simplicity and reuse skill first, then the monorepo, verification
@@ -58,7 +61,7 @@ group. Use the installed Entire help for publication and authorization rules.
 | E | Consent and site controls end to end | 037 to 043 | `et/unpolar/unpolar` |
 | F | Complete X collection path | 044 to 050 | `et/unpolar/unpolar` |
 | G | YouTube and collected-data interface | 051 to 056 | `et/unpolar/unpolar` |
-| I | Local inference, user filters and model management | 066 to 079 | `et/unpolar/unpolar` |
+| I | Local inference, user filters and model management | 066 to 079, with 066a and 066b | `et/unpolar/unpolar`; 066b and 071 in `et/unpolar/unpolar-training` |
 | J | Imported sites | 080 to 082 | `et/unpolar/unpolar` |
 | H | Release evidence and authorized publication | 057 to 065 | `et/unpolar/unpolar` |
 
@@ -218,11 +221,13 @@ comparisons to collection workloads before collection-core work proceeds.
 ### I. Inference, filters and models
 
 - [066 Model artifact contract](tasks/066-model-artifact-contract.md)
+- [066a Published model import contract](tasks/066a-published-model-import-contract.md)
+- [066b Training repository and its pin](tasks/066b-training-repository-and-pin.md)
 - [067 Format-2 runtime and readout](tasks/067-format2-runtime-and-readout.md)
 - [068 Tokenizer binding](tasks/068-tokenizer-binding.md)
 - [069 Runtime build and envelope](tasks/069-runtime-build-and-envelope.md)
 - [070 Artifact preparation and stamp](tasks/070-artifact-preparation-and-stamp.md)
-- [071 iOS default and its divergence](tasks/071-ios-default-derivation.md)
+- [071 iOS default and its divergence](tasks/071-ios-default-derivation.md), in the training repository
 - [072 Inference port and state reuse](tasks/072-inference-port-and-state-reuse.md)
 - [073 Filters, their limits and the filter gate](tasks/073-filters-and-filter-gates.md)
 - [074 Filter editor, starter library and Try it](tasks/074-filter-editor-and-try-it.md)

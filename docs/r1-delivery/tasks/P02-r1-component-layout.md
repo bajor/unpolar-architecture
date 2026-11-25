@@ -35,7 +35,6 @@ architecture, so later tasks can give each one its own checks and changelog.
    | `filter-settings` | `features/filter-settings/` | feature |
    | `content-filtering` | `features/content-filtering/` (plugins in `sites/`) | feature |
    | `feedback-collection` | `features/feedback-collection/` | feature |
-   | `local-training` | `features/local-training/` | feature, release R1 (derivation only; training R3) |
    | `platform-apple` | `platform/apple/` (files both apps share) | platform |
    | `platform-apple-ios` | `platform/apple/ios/` (iPhone and iPad app and its extension) | platform |
    | `platform-apple-macos` | `platform/apple/macos/` (Mac app and its extension) | platform |
@@ -46,13 +45,13 @@ architecture, so later tasks can give each one its own checks and changelog.
 2. Record the iOS and macOS app split in `docs/architecture/05-monorepo.md`
    section 5.3. Later tasks give each app its own changelog, UX and visual
    verification and delivery pipeline, so each needs its own owned path.
-3. `local-training` owns the training pipeline (R3) and the one-time
-   derivation trim that produces the iOS default, which is a conversion of
-   published weights and not training
-   ([ADR-0034](../../adr/0034-inference-ships-in-r1.md) item 4). R1 ships
-   no training, sync or export code (REL-01, section 25.4), so this task
-   adds only the folder, its documentation, changelog and drift skill;
-   task 071 adds the derivation step. Do not lay out `model-management`
+3. There is no training module here: `local-training` owns the training
+   pipeline (R3) and the one-time derivation trim that produces the iOS
+   default in `et/unpolar/unpolar-training`
+   ([ADR-0034](../../adr/0034-inference-ships-in-r1.md) item 4,
+   [ADR-0036](../../adr/0036-separate-training-repository.md)). R1 ships no
+   training, sync or export code (REL-01, section 25.4). Do not lay out
+   `model-management`
    (group I) or `device-sync` (R3).
 4. Add `modules.yaml` with protected `target_release: R1` and one entry per
    folder above, with empty `depends_on` and `requirements` until code exists.
@@ -78,4 +77,4 @@ the architecture does not name needs an architecture change first.
   lists exactly these modules with `target_release: R1`.
 - OWN-01 fails on the two seeded cases, locally and in Buildkite, and passes on
   the clean layout.
-- `features/local-training/` and the platform folders contain no source code.
+- The platform folders contain no source code, and no folder holds training code.

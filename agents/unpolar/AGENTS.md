@@ -27,7 +27,10 @@ REL-01; never import later-release modules to implement an earlier milestone.
   question baked into weights; every question comes from the user's filters at
   run time through `BasalRuntime` (REQ-RUNTIME-PROMPTS, DEC-02).
 - Only the Mac model is trained. The iPhone and iPad model is derived from it
-  by `local-training derive`; never add a separate iOS training path.
+  by `local-training derive` in `et/unpolar/unpolar-training`; never add a
+  separate iOS training path and never add training code to this repository
+  (ADR-0036). The model import contract in `shared/contracts/model-import/`
+  is protected and decides what any device may run (MODEL-08).
 - Filters belong to the user (REQ-USER-FILTERS). Never preset, enable or edit a
   filter for the user, and compare a probability with a threshold only in
   `FilterGate.covers` (FILTER-01).
@@ -117,6 +120,6 @@ REL-01; never import later-release modules to implement an earlier milestone.
 | `make check-fast` | Pre-commit checks (seconds) |
 | `make check` | Pre-push checks for the affected closure |
 | `make check-r1-performance` | PERF-09 physical comparisons and scoped exploration before R1 publication |
-| `make check-all` | Everything, as on `main`; on Linux the Apple-only `local-training` tasks are listed as left out and run on macOS |
+| `make check-all` | Everything, as on `main`; on Linux the Apple-only tasks are listed as left out and run on macOS |
 | `make check-all-portable` | Tasks that need no Apple framework (Linux nightly) |
 | `make skills-sync REF=<commit>` | Update vendored generic skills |

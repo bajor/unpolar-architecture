@@ -8,8 +8,9 @@ status: Planned
 # P04. Add architecture-drift skills to the feature and contract components
 
 **[user requirement, 2026-11-18]** Use `create-verification-skill` to add an
-architecture-drift check in each R1 component folder. This task covers the five
-feature components and `shared-contracts`; task P05 covers the rest.
+architecture-drift check in each R1 component folder. This task covers the four
+feature components this repository lays out and `shared-contracts`; task P05
+covers the rest.
 
 ## Read first
 
@@ -28,8 +29,8 @@ feature components and `shared-contracts`; task P05 covers the rest.
 ## Deliver
 
 1. Follow `create-verification-skill` once for each of `consent`,
-   `filter-settings`, `content-filtering`, `feedback-collection`,
-   `local-training` and `shared-contracts`. Write
+   `filter-settings`, `content-filtering`, `feedback-collection` and
+   `shared-contracts`. Write
    `<component path>/.agents/skills/<module ID>-architecture-drift/SKILL.md`.
    The generator assumes a running app; here the surface it drives is the
    repository: `make` targets, `tools/repo`, Entire Graph and the component's
@@ -39,7 +40,8 @@ feature components and `shared-contracts`; task P05 covers the rest.
    (REL-01) and component rules, such as bundled site plugins only under
    `content-filtering/sites/`, the site-document engine outside it
    ([section 6](../../06-plugin-architecture.md#the-site-document-engine)) and
-   no source code in `local-training` before R3.
+   no training code at all, since the framework is its own repository
+   ([ADR-0036](../../adr/0036-separate-training-repository.md)).
 3. Each skill runs the mechanical gates that exist for the component (OWN-01
    now) and reviews the diff for rules no gate covers yet. It reports pass,
    fail or blocked per rule, with file, line and architecture link.
@@ -51,9 +53,9 @@ feature components and `shared-contracts`; task P05 covers the rest.
 ## Verification and evidence
 
 For each component, on a disposable branch, seed one drift: a `consent` file
-importing `filter-settings` UI, a bundled site plugin outside `sites/`, a clock read in
-a `feedback-collection` Domain file, a Python file in `local-training`, a
-contract fixture without its schema. Run each skill in a fresh session and
+importing `filter-settings` UI, a `filter-settings` Domain file reading the
+clock, a bundled site plugin outside `sites/`, a `feedback-collection` capture
+that stores unredacted text, a contract fixture without its schema. Run each skill in a fresh session and
 inspect the commands it actually ran, not only its summary.
 
 ## Stop conditions
@@ -64,7 +66,7 @@ section, not into the skill as a new rule.
 
 ## Acceptance
 
-- Each of the six folders holds one drift skill, discovered by a fresh session
+- Each of the five folders holds one drift skill, discovered by a fresh session
   working in that folder.
 - Each seeded drift is reported with file, rule and architecture link, and the
   same skill reports pass on the unchanged component.

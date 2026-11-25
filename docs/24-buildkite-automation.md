@@ -26,7 +26,7 @@ not model training; provision the training framework in R3 (REL-01).
 | `unpolar` | Every push to a trail branch and to `main` | `.buildkite/pipeline.yml` then generated `.buildkite/steps.yml` | Affected closure on branches, including PERF-09 on all required devices; everything on `main` |
 | `unpolar-nightly` | Schedule, 02:00 UTC | `.buildkite/nightly.yml` | Everything, full mutation, full device matrix, PERF-02 and PERF-09 |
 | `unpolar-release` | Manual | `.buildkite/release.yml` | Archive, signing, App Store validation, required device rows including PERF-09, battery sustained runs, human block steps |
-| `unpolar-model-artifact` | Manual, or triggered by a derivation run with the candidate URL, SHA-256 and profile | `.buildkite/model-artifact.yml` | One model candidate: MODEL-01, MODEL-04, DEC-02, BUDGET-03, DEC-01, MODEL-05, LIC-01, load increment, PERF-01 on the floor devices, approval block |
+| `unpolar-model-artifact` | Manual, or triggered by a derivation run in the training repository with the candidate URL, SHA-256 and profile | `.buildkite/model-artifact.yml` | One model candidate: MODEL-01, MODEL-04, DEC-02, BUDGET-03, DEC-01, MODEL-05, LIC-01, load increment, PERF-01 on the floor devices, approval block |
 
 Drafts that pass the Buildkite schema validator (runtime behavior not
 executed): [PR steps](specs/steps.example.yml), [nightly](specs/nightly.example.yml),
@@ -36,7 +36,12 @@ device group starts with the `handler-limit-probe` idle reading, so an OS
 update that changes the limit fails before benchmarks run.
 
 All four live in the monorepo because their steps name unpolar modules,
-devices and budgets. Only generic checks come from the shared plugin.
+devices and budgets. Only generic checks come from the shared plugin. The
+training repository has its own pipeline, with its Python, license, privacy and
+TOOL-01 steps on the `linux` and `macos` queues and its MODEL-08 pin check; it
+never runs this repository's device or release steps
+([section 20.7](20-enforcement.md#207-the-training-repository),
+[ADR-0036](adr/0036-separate-training-repository.md)).
 
 **Release payload [design choice].** The release pipeline builds once, and
 every later step uses that build:
@@ -94,13 +99,13 @@ buildkite-agent pipeline upload --changed-files-path .ci/changed-files.txt
 - Performance steps (MODEL-02, MODEL-05, PERF-07, PERF-01) select on the
   **perf closure**: every module with `device_perf: true` and every module
   those depend on, transitively. In the example registry that is every module
-  except `local-training`, `device-sync` and `docs`; `filter-settings` is in it
-  through `content-filtering`, and `consent` through `filter-settings`.
+  except `device-sync` and `docs`; `filter-settings` is in it through
+  `content-filtering`, and `consent` through `filter-settings`.
 - Five steps have no `if_changed` and run on every build: `make check-fast`,
   `make check-repo` (TRACE-01 and TINV-01 read the whole repository), the two
   shared-plugin checks and `policy-gate` (24.4).
 - The secure-delivery group runs the section 32 stage-B gates for the union of
-  the product closure and device-sync/local-training dependency closures.
+  the product closure and the device-sync dependency closure.
   Contract/policy/schema changes select the consumers too; GEN-01 checks labels.
 - The generator writes no path list by hand; every list above comes from
   `modules.yaml`. GEN-01 also fails when a gate with stage B in
@@ -131,8 +136,8 @@ trigger steps, not block steps, and a skipped step shows as skipped.
 
 | Queue | Agents | Runs |
 |---|---|---|
-| `linux` | Buildkite hosted Linux | Repo checks, TypeScript, portable Python (every `local-training` task that needs no Apple framework), contracts (TS side), mutation for TS |
-| `macos` | Buildkite hosted macOS or a self-hosted Mac | `swift test`, `xcodebuild` simulator tests, smoke journeys, Swift mutation, `local-training` Python mutation (its tests include the Apple-only set), and the Apple-only `local-training` tasks: `scrub`, `check`, `package`, the PRIV-01 fixtures and MODEL-05 (pytest marker `apple`) |
+| `linux` | Buildkite hosted Linux | Repo checks, TypeScript, portable Python (`tools/repo`), contracts (TS side), mutation for TS |
+| `macos` | Buildkite hosted macOS or a self-hosted Mac | `swift test`, `xcodebuild` simulator tests, smoke journeys, Swift mutation, MODEL-05 and the host checker of the model import contract |
 | `device-lab` | One self-hosted Apple silicon Mac with the floor iPhone, iPad and Mac (agent tag `device=floor-iphone`, `floor-ipad`, `floor-mac`); no other device rows (section 29.5) | PERF-01, PERF-02, MODEL-05 on device, sustained runs, handler probes ([section 29](29-device-performance.md)). The agent user may run `sudo log collect --device-udid` and nothing else as root, to collect kernel termination records |
 | `release` | Separate self-hosted Mac with signing access | Archive, sign, validate; never runs PR code |
 

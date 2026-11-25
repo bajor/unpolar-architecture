@@ -24,7 +24,11 @@ status: Planned
 2. Validate schema, stable IDs, unique ownership, path traversal, case aliases and
    symlink escapes. Include tools and documentation in the ownership policy.
 3. Permit only implemented requirement portions and actual imports. Reject unknown
-   IDs/dependencies and R1 edges to model-management, device-sync or local-training.
+   IDs/dependencies, an R1 edge to device-sync and any training module, which
+   belongs to `et/unpolar/unpolar-training`
+   ([ADR-0036](../../adr/0036-separate-training-repository.md)). Record the
+   requirement portions that repository delivers, with the commit it pins,
+   instead of claiming them here (TRACE-01).
 4. Implement OSS-01's `tools/repo check-open-source`: require Apache-2.0 and reject
    private Premium repository/credential references in modules, locks and pipelines.
 

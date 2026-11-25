@@ -50,7 +50,9 @@ authoritative; this page is a short reminder.
 | Model release | The unit users import: a signed `release.json` listing every file by SHA-256, shipped as one tar file, holding a Mac model, an iPhone and iPad model, or both. Each platform's model is chosen and rolled back separately. Section 8.10 rules 5 and 6. |
 | Preparation stamp | A small record the app writes next to each prepared model. The extension maps the model only when the stamp matches its own build; otherwise the request is unavailable until the app prepares again. Section 30.2. |
 | Performance record | A model's device cost against the budgets (artifact bytes, load increment, peak footprint, latency), kept with every model and shown in the model history; no quality numbers. Section 8.7. |
-| License register | The commercial-use list of approved and excluded models, tools, datasets and corpora, with no conditional status; LIC-01 checks every run against it. Section 14. |
+| License register | The commercial-use list of approved and excluded models, tools, datasets and corpora, with no conditional status; LIC-01 checks every run against it. One register per repository, with the rules defined only in section 14. |
+| Model import contract | The versioned package in the product repository that decides which models a device may run: the manifest and release schema, the profile caps, the allowed derivations, the register rules and the format-2 conformance fixtures. The training repository pins it and cannot widen it. Sections 8.5 and 30.4, [ADR-0036](../adr/0036-separate-training-repository.md). |
+| Training repository | `et/unpolar/unpolar-training`: the public `local-training` framework, pinned to a product commit in `model-import.lock.json`. The app never needs it. [Section 5.1](../05-monorepo.md#51-repository-set). |
 
 ## Requests and performance
 

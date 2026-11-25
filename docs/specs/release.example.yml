@@ -17,10 +17,10 @@ steps:
     command: tools/repo release-payload fetch build/release && make release-verify PAYLOAD=build/release && make model-size-built PAYLOAD=build/release && make legal-verify PAYLOAD=build/release
     timeout_in_minutes: 30
 
-  - label: ":page_facing_up: LIC-01 release mode and MODEL-04 on the payload's models"
+  - label: ":page_facing_up: LIC-01 release mode, MODEL-04 and MODEL-08 on the payload's models"
     key: release-models
     depends_on: archive
-    command: tools/repo release-payload fetch build/release && make check-licenses MODE=release PAYLOAD=build/release && make check-models MODE=release PAYLOAD=build/release
+    command: tools/repo release-payload fetch build/release && make check-licenses MODE=release PAYLOAD=build/release && make check-models MODE=release PAYLOAD=build/release && make check-contract-version MODE=release PAYLOAD=build/release
     agents:
       queue: macos
     timeout_in_minutes: 30

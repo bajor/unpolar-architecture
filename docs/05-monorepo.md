@@ -4,8 +4,11 @@ status: Proposed
 ---
 # 5. Repositories and the product monorepo
 
-**[design choice]** All product code lives in one monorepo, `et/unpolar/unpolar`.
-One module registry describes every module and its dependencies. Git hooks,
+**[design choice]** All product code lives in one monorepo, `et/unpolar/unpolar`,
+except the training framework, which is its own repository pinned to the
+product repository's model import contract
+([ADR-0036](adr/0036-separate-training-repository.md)). One module registry
+describes every module of the monorepo and its dependencies. Git hooks,
 Buildkite and agents all read that registry, so "what does this change break?"
 has one answer everywhere. Decision record: [ADR-0019](adr/0019-product-monorepo.md).
 
@@ -13,7 +16,8 @@ has one answer everywhere. Decision record: [ADR-0019](adr/0019-product-monorepo
 
 | Repository | Host | Purpose | Agent instructions |
 |---|---|---|---|
-| `unpolar` | Entire, `et/unpolar/unpolar` | Product: Apple app, Safari extension, site plugins, contracts, training, perf harness, repo tooling, app-specific skills and pipelines | [root template](../agents/unpolar/AGENTS.md) plus nested templates |
+| `unpolar` | Entire, `et/unpolar/unpolar` | Product: Apple app, Safari extension, site plugins, contracts, the model import contract, perf harness, repo tooling, app-specific skills and pipelines. No training code | [root template](../agents/unpolar/AGENTS.md) plus nested templates |
+| `unpolar-training` | Entire, `et/unpolar/unpolar-training` | The open-source training framework, `local-training`: `scrub`, `cluster`, `train`, `derive`, `check`, `package`, their fixtures, guide and pipelines. Pins `unpolar` in `model-import.lock.json` and runs its checks (MODEL-08, TOOL-01). Produces the R1 iOS default and, from R3, personal models ([ADR-0036](adr/0036-separate-training-repository.md)) | [template](../agents/unpolar-training/AGENTS.md) |
 | `unpolar-architecture` | Entire, `et/unpolar/unpolar-architecture` | This repository. Architecture under review. Moves to `unpolar/docs/architecture/` in bootstrap PR [1/8], then is archived read-only | [AGENTS.md](../AGENTS.md) |
 | `unpolar-premium` | Entire, `et/unpolar/unpolar-premium`, private | All Premium code, closed: the service (ingest, orchestration, managed compute, delivery, billing) and the in-app Premium Swift package, which plugs in through the public provider contracts. Assembles the Premium App Store build from a public release tag. Runs the public training and derivation pipeline pinned by tag ([ADR-0027](adr/0027-free-app-closed-premium-service.md)). Not created until Premium is built | Its own AGENTS.md |
 | `skills` | GitHub, `github.com/bajor/skills` | Source of truth for generic skills. Copied into `unpolar` with a lock file | Its own repository policy |
@@ -29,6 +33,10 @@ Why the architecture moves into the monorepo: requirement IDs in
 traceability gate (TRACE-01 in [section 20](20-enforcement.md)). The check is a
 local file read when both live in one tree. Across repositories it needs a pinned
 cross-repository fetch and can silently test against an old requirement set.
+`unpolar-training` is the one repository that pays that cost, and it pays it
+explicitly: its protected `model-import.lock.json` names the product commit
+whose REQ table and contract it was checked against, and MODEL-08 fails a
+missing, stale or edited pin ([ADR-0036](adr/0036-separate-training-repository.md)).
 
 ## 5.2 Why one repository
 
@@ -42,6 +50,19 @@ cross-repository fetch and can silently test against an old requirement set.
 The monorepo cost is CI selection. Sections 5.5 and [24](24-buildkite-automation.md)
 solve it with the registry and Buildkite `if_changed`.
 
+The training framework sits outside this table, row by row. **Contract change:**
+none of its own crosses Swift and TypeScript, and no module of either
+repository imports the other at run time. **"What does this break?":** it
+crosses the pin, because `check` and `scrub` build the app's own checker and
+redactor from the product commit its lock names, so a contract change here is
+answered on that repository's next build (MODEL-08), not by a registry query.
+**Agent context:** it gets its own root instructions,
+[agents/unpolar-training/AGENTS.md](../agents/unpolar-training/AGENTS.md),
+instead of a nested template, which is why the path-scoped rules no longer have
+to cover Python training inside the app's tree. **CI cost:** its build is its
+own and selects nothing here
+([section 20.7](20-enforcement.md#207-the-training-repository), ADR-0036).
+
 ## 5.3 Layout
 
 ```text
@@ -53,18 +74,18 @@ unpolar/
   modules.yaml                   module registry (section 5.4)
   Package.swift                  SwiftPM targets for every Swift module
   package.json  pnpm-workspace.yaml   TypeScript workspace
-  pyproject.toml  uv.lock        Python workspace (training, tooling deps)
+  pyproject.toml  uv.lock        Python workspace (tooling deps only)
   skills.lock.json               pinned copies of generic skills
   docs/architecture/             this repository's content after PR [1/8]
   features/<id>/
     swift/{Domain,Application,Adapters,UI,Composition,Tests}
     ts/{src,test}                only when the feature has browser code
-    python/{src,tests}           only for local-training
     sites/<site>/                content-filtering only: one bundled plugin each
     fixtures/
   platform/apple/                Xcode project: app and Safari extension
   platform/web-extension/        manifest, background, content and popup entries
-  shared/contracts/              message schemas, golden fixtures, site catalog
+  shared/contracts/              message schemas, golden fixtures, site catalog,
+                                 site-document schema, model import contract
   perf/                          device benchmarks, fixture pages, budgets
   tools/repo/                    Python CLI; YAML boundary exception below
   .agents/skills/                vendored generic skills and local skills
@@ -94,7 +115,9 @@ messaging (section 5.6).
 Root `target_release` is the protected current milestone (R1 or R3; R2 is retired,
 [ADR-0034](adr/0034-inference-ships-in-r1.md)). The live
 registry lists only implemented requirement portions and real imports: R1 has no
-device-sync or local-training dependency, and its `model-management` edge appears
+device-sync dependency and no training module at all
+([ADR-0036](adr/0036-separate-training-repository.md)), and its
+`model-management` edge appears
 only when inference ships ([ADR-0034](adr/0034-inference-ships-in-r1.md)); add
 those edges only
 when their capability ships. `release` means the module's first functionality,
@@ -137,7 +160,10 @@ Example, using the [example registry](specs/modules.example.yaml): a change to
 (it depends on `filter-settings`), then `platform-apple`, `platform-web-extension`
 and `perf` (they depend on `content-filtering`). A change to
 `features/consent/` selects `consent`, then `filter-settings` and everything
-above it. Neither change selects `local-training`.
+above it. A change under `shared/contracts/model-import/` selects
+`model-management` here and nothing in the training repository: that repository
+sees it on its own next build, through the pin, and MODEL-08 is what fails
+there if the pin no longer matches (section 5.2).
 
 Agent commands, all defined in the `Makefile`:
 
@@ -146,7 +172,7 @@ Agent commands, all defined in the `Makefile`:
 | `make impact` | Print affected modules, the dependency path that selected each one, and the tasks that will run |
 | `make check` | Run the pre-push task set for the affected closure: `make check-repo` (TRACE-01, TINV-01) and `make module-check` for each affected module and language (TYPE-01, TEST-01, PROP-01, CON-01 and the module's gate tests). Buildkite runs the same targets as separate steps, plus simulator, device, mutation and formal-model steps |
 | `make check-fast` | Run the pre-commit set (seconds): ownership, graph, format, lint, comments |
-| `make check-all` | Run every module's tasks, as on `main`. On a Mac this includes the Apple-only `local-training` tasks (pytest marker `apple`); on Linux it runs the portable set and prints the tasks it left out |
+| `make check-all` | Run every module's tasks, as on `main`. On a Mac this includes the Apple-only tasks; on Linux it runs the portable set and prints the tasks it left out |
 | `make check-all-portable` | Run only the tasks that need no Apple framework: the Linux nightly run |
 
 ## 5.6 Allowed dependencies
@@ -170,8 +196,6 @@ Legend: --> allowed import; anything not drawn is forbidden.
  [Adapters, UI] --> [Application] --> [Domain] --> [shared/contracts]
         |                 |              |
         +-----------------+--------------+--> [dep Domain]
-
-[features/local-training] --> [shared/contracts]
 ```
 
 | Importer | May import |
@@ -190,8 +214,9 @@ Legend: --> allowed import; anything not drawn is forbidden.
 - A feature defines the ports it needs. The provider that satisfies a port from
   another feature is wired in `platform/*` through the providing feature's
   `Composition`.
-- No Apple or browser target depends on `local-training`. Training dependencies
-  never enter a signed app (enforced by DEP-01 and the package step).
+- No training code or training dependency exists in this repository
+  ([ADR-0036](adr/0036-separate-training-repository.md)). DEP-01 and the
+  package step still fail any training dependency reaching a signed app.
 - `Domain` and `Application` have no platform frameworks, IO, clocks or
   randomness (PURE-01). The feature graph is acyclic.
 

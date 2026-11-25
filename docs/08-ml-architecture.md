@@ -137,9 +137,13 @@ checks before a device runs it (REQ-USER-MODELS):
 
 Gate definitions: [section 20](20-enforcement.md).
 R1 `model-management` owns these checks; `tools/repo check-models` and
-`check-artifact` call them without training code. R3 `local-training check`
-reuses the same implementation and fixtures. A producer report never replaces
-the app's validation, load guard or first-run latency check.
+`check-artifact` call them without training code. They are published as the
+versioned model import contract, `shared/contracts/model-import/`, which the
+training repository pins and runs; `local-training check` reuses that
+implementation and those fixtures and never reimplements them (TOOL-01,
+MODEL-08, [ADR-0036](adr/0036-separate-training-repository.md)). A producer
+report never replaces the app's validation, load guard or first-run latency
+check, and importing a model requires no report at all.
 
 ## 8.6 Local inference and model distribution
 
@@ -485,17 +489,19 @@ pruning with distillation is the published route when more must go
 
 ## 8.11 Open-source training framework
 
-**[user requirement, 2026-11-12, 2026-11-14 and 2026-11-20]** Anyone can
-train and derive unpolar models with the same framework and checks the
-project and Premium use (REQ-USER-MODELS, REQ-PREMIUM-SAME-TOOLS). The
-framework is `features/local-training`, a Python package under Apache-2.0 in
-the public repository, which calls the basal engine's own `basal-finetune`,
-`basal-calibrate` and `basal-serve` pinned by tag. The project builds its own
-releases with it and Premium runs it pinned by tag, so there is one pipeline,
-not a public copy of a private one. The complete framework starts in R3
-([section 25.4](25-roadmap.md#254-releases-after-bootstrap)); no command runs
-internally for R1, except the vocabulary trim that produces the iOS
-default `pico-t` (8.10), which runs outside the app.
+**[user requirement, 2026-11-12, 2026-11-14, 2026-11-20 and 2026-11-25]**
+Anyone can train and derive unpolar models with the same framework and checks
+the project and Premium use (REQ-USER-MODELS, REQ-PREMIUM-SAME-TOOLS). The
+framework is `local-training`, a Python package under Apache-2.0 in its own
+public repository, `et/unpolar/unpolar-training`
+([ADR-0036](adr/0036-separate-training-repository.md)), which calls the basal
+engine's own `basal-finetune`, `basal-calibrate` and `basal-serve` pinned by
+tag. The project builds its own releases with it and Premium runs it pinned by
+tag, so there is one pipeline, not a public copy of a private one. The complete
+framework starts in R3
+([section 25.4](25-roadmap.md#254-releases-after-bootstrap)); for R1 it runs
+only the vocabulary trim that produces the iOS default `pico-t` (8.10), with
+`check` and `package`, outside the app and outside the product repository.
 
 | Command | What it does | Output |
 |---|---|---|
@@ -503,16 +509,21 @@ default `pico-t` (8.10), which runs outside the app.
 | `local-training cluster` | Deduplicates and embeds the marked rows, clusters them, drops small clusters, matches each kept cluster to one of the exported filters or writes a suggested filter by basal decisions, and writes the labelled format-2 decisions (8.8 steps 2 to 5) | Labelled decisions, trained and suggested filter lists, cluster manifest |
 | `local-training train` | Runs `basal-finetune` on the labelled decisions from the starting model, then `basal-export-gguf --outtype q8_0` on its merged weights and `basal-calibrate` against that GGUF on the held-out split (8.8 steps 6 and 7); for a dataset-tuned starting model the same on approved datasets | Fused Mac GGUF, calibration file and training record |
 | `local-training derive` | Trims the vocabulary of a primary (the stock base once, and each fused primary), or distills a student, full or as a student adapter fused before export (8.10) | Derived artifact and derivation record, or a failure report |
-| `local-training check` | Runs the device checks on a release: MODEL-01, MODEL-04, MODEL-05, DEC-01 and DEC-02 through the app's runtime built for macOS, the runtime envelope (PERF-08) and the host load increment (8.5) | Check report bound to the release digest |
+| `local-training check` | Runs the device checks on a release: MODEL-01, MODEL-04, MODEL-05, TOK-01, DEC-01 and DEC-02 through the app's runtime built for macOS from the pinned product commit, the runtime envelope (PERF-08) and the host load increment (8.5) | Check report bound to the release digest and the contract version |
 | `local-training package` | Writes and signs `release.json` with the user's enrolled key, including the trained and suggested filters, and builds the release file (8.10 rule 6) | One release file to import |
 
 Rules:
 
-1. **Same checks as ours.** `check` calls the R1 checks owned by model-management
-   (8.5), also used by the project's pipelines. It omits only the device lab,
-   which a user cannot run. Its report is bound to the release digest for R3
-   packaging; importing an artifact never requires the framework or its report
-   and always repeats the app's checks (MODEL-03).
+1. **Same checks as ours, pinned.** `check` calls the R1 checks owned by
+   model-management (8.5), also used by the project's pipelines, from the
+   product commit recorded in `model-import.lock.json`: the lock names that
+   commit, the contract `VERSION` and a tree hash per contract path, `check`
+   builds the host checker from a checkout at that commit, and `package`
+   refuses a release without a passing report from it. MODEL-08 fails a
+   missing, stale or edited pin, so a run cannot be checked against an old
+   contract or requirement set. `check` omits only the device lab, which a user
+   cannot run. Importing an artifact never requires the framework, the lock or
+   a report, and always repeats the app's own checks (MODEL-03).
 2. **Device limits built in [user requirement, 2026-11-14].** Every model the
    framework writes fits the devices it targets: `derive` trims, prunes and
    quantizes until the iOS model fits the iOS caps (8.10), `train` writes a
@@ -523,20 +534,22 @@ Rules:
    that pass `check`.
 4. **The user's data stays with the user.** The framework runs on hardware the
    user controls and sends nothing anywhere; basal's tools run on the same
-   machine. An Apple silicon Mac runs every command. A Linux machine with a
-   GPU runs `cluster`, `train` and `derive`; `scrub`, `check` and `package`
-   need macOS, because they use Apple's data detector and the app's own
+   machine. An Apple silicon Mac runs every command, with a checkout of the
+   pinned product commit beside the framework for `check` and `package`. A
+   Linux machine with a GPU runs `cluster`, `train` and `derive`; `scrub`,
+   `check` and `package` need macOS, because they use Apple's data detector and the app's own
    runtime built for macOS **[design choice]**. Examples captured by the app
    arrive already redacted (31.2). A user with only a Linux GPU therefore runs
    the three Linux commands there, then copies the model files, their own
    data, to a Mac of theirs for `check` and `package`. Premium's pipeline does
    the same: its Linux GPU runs `cluster`, `train` and `derive`, and a macOS
-   step runs `check` and `package` (REQ-PREMIUM-SAME-TOOLS). The project's CI
-   follows the same split: Apple-only `local-training` tests carry the pytest
-   marker `apple`, run only on the `macos` queue and are excluded from the
-   Linux run (TOOL-01).
+   step runs `check` and `package` (REQ-PREMIUM-SAME-TOOLS). The training
+   repository's own CI follows the same split: its Apple-only tests carry the
+   pytest marker `apple`, run only on the `macos` queue and are excluded from
+   the Linux run (TOOL-01, [section 20.7](20-enforcement.md#207-the-training-repository)).
 5. **Licenses.** LIC-01 governs the project's inputs, including the basal
-   engine and the basal base models. For a user run, `check` records every
+   engine and the basal base models, over each repository's own register
+   (section 14). For a user run, `check` records every
    input's declared license in the release manifest; the user is responsible
    for what they train on (Terms of Use, 31.6).
 6. **In the app [user requirement, 2026-11-14].** The app's model screen says
@@ -545,8 +558,10 @@ Rules:
    `cluster`, `train`, `check` and `package` (and `derive` when the iOS model
    is a student), then import the release. The guide names the machine each
    step needs.
-7. **Guide.** `features/local-training/README.md` walks through one example
+7. **Guide.** The training repository's `README.md` walks through one example
    end to end: cluster a small public example set against fixture filters,
    match and suggest, fine-tune and calibrate stock pico, check, package and
-   import. TOOL-01 runs that example in CI on a tiny fixture model in basal's
-   format, so the guide cannot go stale.
+   import. TOOL-01 runs that example in that repository's CI on a tiny fixture
+   model in basal's format, so the guide cannot go stale. It states that the
+   whole pipeline needs both repositories and a Mac, and that importing a model
+   needs neither.

@@ -31,8 +31,10 @@ the release notes.
 2. Extend `release-manifest.json` of section 24.1 to one manifest per release:
    the app and its version and build, every component in the release with its
    version, source commit and whether it changed since that app's previous
-   release, and every artifact with its SHA-256. A changed `local-training`
-   is listed; in R1 it has no artifact, because REL-01 keeps training code out.
+   release, and every artifact with its SHA-256. The manifest also records the
+   model import contract `VERSION` the release was built against and the
+   training-repository tag that produced each bundled model artifact
+   ([ADR-0036](../../adr/0036-separate-training-repository.md)).
 3. Add `tools/repo release-manifest` and `tools/repo release-notes`. Notes
    combine the new entries of the changed components, grouped by component.
    The same inputs give byte-identical output.
@@ -41,8 +43,8 @@ the release notes.
 ## Verification and evidence
 
 Use fixtures: three components with two changed; a second release in which one
-component did not change; an artifact without a digest; a changed
-`local-training` with documentation only.
+component did not change; an artifact without a digest; an artifact whose
+training-repository tag or contract version is missing.
 
 ## Stop conditions
 
@@ -57,4 +59,4 @@ changelog sections to make notes fit.
   notes.
 - A missing artifact digest fails, and two runs on the same inputs give
   identical files.
-- The changed `local-training` appears in the manifest without an artifact.
+- An artifact without its contract version or producing tag fails.

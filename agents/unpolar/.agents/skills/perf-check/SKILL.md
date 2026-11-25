@@ -1,6 +1,6 @@
 ---
 name: perf-check
-description: Use before finishing any change under features/content-filtering, features/model-management, features/local-training (model export), perf/ or platform/apple, or any change that adds a cache, buffer, model, runtime setting, native message, timer or listener to the Safari extension. Runs the static and deterministic performance gates, keeps the memory ledger and runtime envelope honest, and reports the numbers. Never edits caps, budgets or the envelope.
+description: Use before finishing any change under features/content-filtering, features/model-management, perf/ or platform/apple, or any change that adds a cache, buffer, model, runtime setting, native message, timer or listener to the Safari extension. Runs the static and deterministic performance gates, keeps the memory ledger and runtime envelope honest, and reports the numbers. Never edits caps, budgets or the envelope.
 ---
 
 # perf-check (draft)

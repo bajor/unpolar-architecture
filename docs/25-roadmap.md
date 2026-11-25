@@ -100,7 +100,7 @@ V1 remains the complete free product across R1 to R3, not a synonym for R1.
 |---|---|---|
 | R1 | **Collection:** Apple apps and Safari extension; `consent`, `filter-settings`, `content-filtering` for extraction and site controls (`x`, then `youtube`), imported site documents with the site-document engine ([ADR-0035](adr/0035-imported-site-plugins.md)), `feedback-collection` for local minus/undo with paired OK samples, redaction, durable storage, viewing, removal and statistics. **Inference ([ADR-0034](adr/0034-inference-ships-in-r1.md)):** `content-filtering` inference and dim/reveal; `filter-settings` user filters with the editor, "Try it" and the starter library; `model-management` with `BasalRuntime`, bundled prebuilt platform defaults (stock pico, `pico-t`), provenance, validated user imports, independent platform choice, atomic activation and rollback | REQ-AGENCY and REQ-SITE-CHOICE (collection controls), REQ-IMPORTED-SITES, REQ-MINUS-UNDO (capture), REQ-DATA-VISIBILITY (local), REQ-EFFICIENCY, REQ-DEVICE-FLOOR, REQ-PII-REDACTION (capture), REQ-NO-COLLECTION, REQ-SENSITIVE-BY-DEFAULT, REQ-INFORMED-CONSENT, REQ-FREE and REQ-OPEN-SOURCE for shipped functionality, REQ-LOCAL-INFERENCE, REQ-REVEAL-PRECEDENCE, REQ-USER-FILTERS, REQ-AGENCY (filters), REQ-MODEL-ATOMIC, REQ-USER-MODELS (import), REQ-MODEL-CHOICE (prebuilt defaults), REQ-BASAL-MODELS, REQ-RUNTIME-PROMPTS (storage window and inference), REQ-COMMERCIAL-USE (bundled assets), REQ-ENCRYPTED-TRANSIT (model delivery) |
 | R2 | **Retired on 2026-11-24** (ADR-0034). Its whole scope moved into R1 once the feasibility tier of the decision-runtime spike showed that `pico-t` fits the iOS cap. The stage is not renumbered: R3 keeps its number, so an earlier document, ADR or trail that says "R2" means the inference, filter and model-management scope now listed under R1, and one that says "R3" is unchanged | None of its own |
-| R3 | `device-sync` for optional CloudKit (settings and filters included) and consented export with preview; `local-training` public `scrub`, `cluster`, `train`, `derive`, `check`, `package` and app guide; dataset-tuned starting models, self-hosted personal training and suggested filters | REQ-TRANSFER-CONSENT, REQ-ENCRYPTED-TRANSIT (export), REQ-MINUS-UNDO (export check), REQ-DATA-VISIBILITY (preview), REQ-MODEL-CHOICE (dataset-tuned), REQ-USER-MODELS (framework), REQ-PERSONAL-OPTIN, REQ-SYSTEM-LABELING (matching and suggestions), REQ-ONE-TRAINING, REQ-BASAL-MODELS (training), REQ-PII-REDACTION and REQ-COMMERCIAL-USE (training inputs) |
+| R3 | `device-sync` for optional CloudKit (settings and filters included) and consented export with preview; in `et/unpolar/unpolar-training` ([ADR-0036](adr/0036-separate-training-repository.md)) the public `scrub`, `cluster`, `train`, `derive`, `check`, `package` and the app guide that links them; dataset-tuned starting models, self-hosted personal training and suggested filters | REQ-TRANSFER-CONSENT, REQ-ENCRYPTED-TRANSIT (export), REQ-MINUS-UNDO (export check), REQ-DATA-VISIBILITY (preview), REQ-MODEL-CHOICE (dataset-tuned), REQ-USER-MODELS (framework), REQ-PERSONAL-OPTIN, REQ-SYSTEM-LABELING (matching and suggestions), REQ-ONE-TRAINING, REQ-BASAL-MODELS (training), REQ-PII-REDACTION and REQ-COMMERCIAL-USE (training inputs) |
 | Premium | Closed Premium service and in-app package in `et/unpolar/unpolar-premium`: managed fine-tuning and derivation of the user's models. Starts only after R1 to R3 are complete | REQ-PREMIUM-SAME-TOOLS; built under REQ-FREE, REQ-OPEN-SOURCE, REQ-TRANSFER-CONSENT and REQ-INFORMED-CONSENT |
 
 R1's local removal includes user-controlled [retention](09-data-architecture.md#retention-policy),
@@ -109,10 +109,13 @@ disabled by default. R3 adds the [indexed batch export](32-secure-training-model
 **[design choice]** Each release retains earlier protections. Partial coverage
 above is not a claim that the complete requirement ships early. R1 has no sync,
 export, training, distillation or dataset-tuning code, and no clustering or
-suggested filters. Runtime
-preparation of a prebuilt artifact is not training, and neither is the
-project's one-time vocabulary trim of pico that produces the iOS default, which
-runs outside the app.
+suggested filters. Runtime preparation of a prebuilt artifact is not training,
+and neither is the project's one-time vocabulary trim of pico that produces the
+iOS default, which runs outside the app and, since
+[ADR-0036](adr/0036-separate-training-repository.md), outside the product
+repository: the training repository produces that artifact for R1 with
+`derive`, `check` and `package`, the model-artifact pipeline validates it, and
+it is referenced by digest, never committed (HYG-01).
 
 **[assumption / R1 blocker]** Compatible prebuilt defaults exist for both profiles.
 The Mac default is stock pico. The iOS default `pico-t` is trimmed, and its

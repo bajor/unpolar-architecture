@@ -1,12 +1,14 @@
-# AGENTS.md: features/local-training
+# AGENTS.md: et/unpolar/unpolar-training
 
-The open-source training framework (architecture sections 8.8, 8.10 and
-8.11): clustering of collected rows, matching clusters to the user's filters,
-training of the Mac model with basal's tools and derivation of the iOS model.
-All commands start in R3, except the project's one-time vocabulary trim that
-produces the R2 iOS default; R1 and R2 apps never depend on this module. R3 training runs
-on hardware the user controls, or later in Premium. Nothing here ships in the
-signed app; no Apple or browser module may import it.
+This repository is the open-source training framework, `local-training`
+(architecture sections 8.8, 8.10 and 8.11, ADR-0036): clustering of collected
+rows, matching clusters to the user's filters, training of the Mac model with
+basal's tools and derivation of the iOS model. All commands start in R3,
+except the project's one-time vocabulary trim that produces the R1 iOS
+default, with `check` and `package`. Training runs on hardware the user
+controls, or later in Premium. Nothing here ships in the signed app, the
+product repository never depends on this one, and importing a model into the
+app needs neither this framework nor its reports.
 
 - Python with uv, pyright strict and ruff. Pure functions for deduplication,
   clustering decisions and lineage; files, GPUs and models only in adapters.
@@ -24,16 +26,23 @@ signed app; no Apple or browser module may import it.
 - Every artifact carries base, fused adapter, tokenizer, calibration file,
   runtime, quantization, basal lineage, trained and suggested filters and
   dataset lineage.
-- Read only inputs that are `approved` in root `licenses.yaml` (LIC-01). Never add
-  an excluded or unlisted model, dataset or corpus; `licenses.yaml` is
-  protected. Run the personal-data scrub before any corpus is used and record
+- Read only inputs that are `approved` in this repository's `licenses.yaml`
+  (LIC-01, architecture section 14). Never add an excluded or unlisted model,
+  dataset or corpus; `licenses.yaml` is protected. Run the personal-data scrub before any corpus is used and record
   it in the corpus manifest (section 14).
 - The project and Premium build releases only with the public framework
   commands (`scrub`, `cluster`, `train`, `derive`, `check`, `package`, section
   8.11). Never add a private training path or a second implementation of a
   check (TOOL-01).
-- `check` reuses the app-owned model-management validation introduced in R2;
-  never make app import depend on the training CLI or its producer report.
+- `check` reuses the app-owned model-management validation, built from the
+  product commit recorded in `model-import.lock.json`; never reimplement a
+  check, loosen the pinned contract or make app import depend on this CLI or
+  its report (TOOL-01, MODEL-08).
+- `model-import.lock.json` is protected: it names the product commit, the
+  contract `VERSION` and a tree hash per contract path. Update it in its own
+  change, with the checker rerun, and never point it at an untagged or edited
+  commit. What a device may import is defined in the product repository
+  (architecture sections 8.5 and 30.4); this repository cannot widen it.
 - Only the Mac (primary) model is trained on examples. Never add a training
   path, example input or example-fitted prototype for the iOS model; the iOS
   model comes only from `derive` (MODEL-04).

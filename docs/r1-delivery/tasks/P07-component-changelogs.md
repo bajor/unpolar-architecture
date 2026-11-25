@@ -61,8 +61,7 @@ whose owned files it also changes.
 ## Acceptance
 
 - Every module folder except `docs` has a `CHANGELOG.md` in the documented
-  format, including `platform/apple/ios/`, `platform/apple/macos/` and
-  `features/local-training/`.
+  format, including `platform/apple/ios/` and `platform/apple/macos/`.
 - `check-changelog` fails on a missing entry (naming the module), a duplicate
   ID and a malformed entry; it passes with entries or a declaration, and the
   declaration appears in its output.

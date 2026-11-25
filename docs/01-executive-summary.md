@@ -35,7 +35,7 @@ without a human unblocking the build.
 
 | Decision | Result | Where |
 |---|---|---|
-| Repository structure | One product monorepo `et/unpolar/unpolar`; generic skills and CI checks pinned from two shared GitHub repositories | [5](05-monorepo.md), [ADR-0019](adr/0019-product-monorepo.md) |
+| Repository structure | One product monorepo `et/unpolar/unpolar`, with the training framework in `et/unpolar/unpolar-training` pinned to the product repository's published model import contract; generic skills and CI checks pinned from two shared GitHub repositories | [5](05-monorepo.md), [ADR-0019](adr/0019-product-monorepo.md), [ADR-0036](adr/0036-separate-training-repository.md) |
 | Impact analysis | The `modules.yaml` registry drives `make impact`, git hooks and Buildkite `if_changed` | [5.5](05-monorepo.md#55-affected-closure), [24](24-buildkite-automation.md) |
 | Threat model | Agents are careless, not malicious: standard gates plus protected paths that a human unblocks | [20](20-enforcement.md), [ADR-0020](adr/0020-careless-agent-threat-model.md) |
 | Local and CI parity | The same `make` targets run in harness hooks, pre-commit, pre-push and Buildkite | [20.2](20-enforcement.md#202-layers) |
@@ -58,7 +58,7 @@ without a human unblocking the build.
 |---|---|
 | R1 | Apps, local collection and local filtering: consent, X/YouTube site controls, imported site documents, minus/undo, redaction, storage, viewing, removal and statistics; local inference, user filters with their filter gates, dim/reveal, compatible prebuilt bundled defaults, validated model import, choice and rollback ([ADR-0034](adr/0034-inference-ships-in-r1.md), [ADR-0035](adr/0035-imported-site-plugins.md)) |
 | R2 | Retired on 2026-11-24: its scope is in R1, and R3 keeps its number |
-| R3 | Optional sync, consented export, dataset-tuned models and the complete self-hosted training/derivation framework |
+| R3 | Optional sync, consented export, dataset-tuned models and the complete self-hosted training/derivation framework in `et/unpolar/unpolar-training` |
 
 The releases order delivery so that each can be solid before the next starts;
 every requirement in [section 2](02-product-business-architecture.md) is kept.

@@ -204,17 +204,19 @@ behavior. Release order is in [section 25.4](25-roadmap.md#254-releases-after-bo
 | REQ-RUNTIME-PROMPTS | No model carries a baked task: every request is built at run time from the active filters in basal's prompt format 2, with the item text as the state and one filter's question and answer options, and the answer is read from the option codes. The item text is bounded only by the capture window, never shortened for speed, and every model that can be activated holds the longest allowed filter's prompt with a state at that window, so no filter is ever cut to fit. When the device is slow, unpolar delays, pauses or leaves items visible; it never skips a filter or shortens a question ([section 30.5](30-inference-placement.md#305-filters-at-inference)). |
 | REQ-BASAL-MODELS | unpolar ships, runs, fine-tunes and derives only basal models: basal models as published, and models derived from one with the same architecture, tokenizer family and prompt format (an adapter fused into its weights, a trimmed vocabulary or a distilled student) whose lineage names its basal base. On the device the app runs basal's prompt-format-2 contract in its own Swift runtime, verified against the basal engine; off the device, fine-tuning and calibration use the basal engine's own tools ([ADR-0032](adr/0032-basal-runtime-prompts.md)). |
 | REQ-DEVICE-FLOOR | The App Store offers unpolar only on Apple silicon Macs and on iPhones and iPads at Apple's gaming performance tier (iPhone 15 Pro class and later, M1 and later iPads), with deployment target 26.0. The restriction is made only through store settings: the app never checks the device or shows a not-supported message after install. Caps and budgets are measured on the floor devices (iPhone Air, iPad Air M3, MacBook Air M4). |
-| REQ-OPEN-SOURCE | All unpolar code is open source under Apache-2.0 except Premium (the managed training service and the in-app Premium package), which is closed. The app built from the public repository is complete without it. |
+| REQ-OPEN-SOURCE | All unpolar code is open source under Apache-2.0, in the product repository and in the training repository, except Premium (the managed training service and the in-app Premium package), which is closed. The app built from the product repository is complete without Premium and without the training repository ([ADR-0036](adr/0036-separate-training-repository.md)). |
 | REQ-PREMIUM-SAME-TOOLS | Premium trains with the same open-source framework and the same device checks as self-hosted training, and delivers the resulting models with their trained and suggested filters; it neither evaluates nor compares models. It keeps the data a user uploaded, and the models it produced for that user, until the user asks from the app for their removal. |
-| REQ-USER-MODELS | Users can fine-tune basal models themselves with the open-source tools on hardware they control and import their own basal-derived models into the app. The user chooses the Mac model and the iPhone and iPad model independently; a user's iPhone and iPad model need not be derived from their Mac model. The app accepts any model that passes the same device checks as the project's and Premium's models: the basal decision contract and its conformance fixtures (REQ-BASAL-MODELS), the profile caps and runtime envelope, numerical validity, and the manifest and signature checks. The app says that the framework exists and how to use it ([section 30](30-inference-placement.md), [section 8.11](08-ml-architecture.md#811-open-source-training-framework)). |
+| REQ-USER-MODELS | Users can fine-tune basal models themselves with the open-source tools on hardware they control and import their own basal-derived models into the app. The user chooses the Mac model and the iPhone and iPad model independently; a user's iPhone and iPad model need not be derived from their Mac model. The app accepts any model that passes the same device checks as the project's and Premium's models: the basal decision contract and its conformance fixtures (REQ-BASAL-MODELS), the profile caps and runtime envelope, numerical validity, and the manifest and signature checks. Those checks are published as one versioned model import contract in the product repository, which the separate training repository pins and runs; the app repeats every check on the device, so no producer, fork or report widens what a device accepts ([ADR-0036](adr/0036-separate-training-repository.md)). The app says that the framework exists and how to use it ([section 30](30-inference-placement.md), [section 8.11](08-ml-architecture.md#811-open-source-training-framework)). |
 
 ## 2.1 The two operating modes
 
 **[user requirement, 2026-11-11]** unpolar is free, permanently (REQ-FREE).
 Everything except Premium is open source under Apache-2.0: Apple apps, Safari
-extensions, plugins, ML inference, training and derivation tools,
-synchronization and shared contracts (REQ-OPEN-SOURCE,
-[ADR-0027](adr/0027-free-app-closed-premium-service.md)). All Premium code,
+extensions, plugins, ML inference, synchronization and shared contracts in
+`et/unpolar/unpolar`, and the training and derivation tools in
+`et/unpolar/unpolar-training` (REQ-OPEN-SOURCE,
+[ADR-0027](adr/0027-free-app-closed-premium-service.md),
+[ADR-0036](adr/0036-separate-training-repository.md)). All Premium code,
 the service and its in-app part, is closed so it cannot be copied and resold,
 and Premium is built only after releases R1 to R3 are complete. There are two
 operating modes. The application must remain fully usable without our
@@ -230,10 +232,14 @@ to their own devices and run **fully local** inference. They write filters,
 choose sites and models, and can revert settings and model versions.
 
 Clustering, matching and training run on a private machine or self-hosted
-server: an Apple silicon Mac, or Linux with a GPU. Training never runs on an
-iPhone or iPad and uses **no** Apple-specific training technology; the device
-checks and packaging need a Mac, because they run the app's own decision
-runtime and Apple's data detector ([section 8.11](08-ml-architecture.md#811-open-source-training-framework)). Model
+server: an Apple silicon Mac, or Linux with a GPU. The framework is its own
+public repository, `et/unpolar/unpolar-training`, pinned to the product
+repository's model import contract
+([ADR-0036](adr/0036-separate-training-repository.md)). Training never runs on
+an iPhone or iPad and uses **no** Apple-specific training technology; the
+device checks and packaging need a Mac and a checkout of the pinned commit,
+because they run the app's own decision runtime and Apple's data detector
+([section 8.11](08-ml-architecture.md#811-open-source-training-framework)). Model
 publication and installation may be **manual**. V1 requires **no** account with
 us, **no** commercial backend, and **no** subscription. Users may publish or
 share their models wherever they choose, for example on Hugging Face, and
@@ -318,7 +324,7 @@ Requirement portions and their delivery gates follow that release matrix.
 | Element | Status |
 |---|---|
 | On-device inference, user filters and their filter gates, policy, bundled and imported site plugins with per-site choice, sync | **V1 component** |
-| Self-hosted training (the open-source framework: clustering, matching clusters to filters, basal fine-tuning and calibration of the Mac model) and derivation of the iOS model | **V1 component** |
+| Self-hosted training (the open-source framework in `et/unpolar/unpolar-training`: clustering, matching clusters to filters, basal fine-tuning and calibration of the Mac model) and derivation of the iOS model | **V1 component**, in its own repository |
 | `TrainingExportSink`, `ModelArtifactSource`, model/dataset metadata schema | **V1 interface** (must exist in V1 to preserve future compatibility) |
 | Managed ingest endpoint, managed training pipeline, billing, auth backend | **Future only** (placeholder; not implemented in V1) |
 | Automatic retrain triggers, data-window rollover orchestration | **Future only** (Premium) |
