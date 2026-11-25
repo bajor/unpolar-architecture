@@ -1,0 +1,46 @@
+<task-notification>
+<task-id>a2c4dd24bd207b0af</task-id>
+<tool-use-id>toolu_01DMaLkPjkSWfC1n2W45BACG</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/01f12486-3fb3-4ae5-bf72-50201d8dae76/tasks/a2c4dd24bd207b0af.output</output-file>
+<status>completed</status>
+<summary>Agent "/code-review high docs/separate-training-reposito…" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>Up to 32 findings can be reported here; I found 14.
+
+The `ReportFindings` tool is not available in this session (ToolSearch returns no such tool), so the findings are below in full rather than submitted through it.
+
+**Scope:** `git diff main...HEAD` (commits `c77ab88`, `676eb58`), 46 files. Working tree clean. Docs-only repo, so "correctness" means internal consistency of the specification and its gates. Checks I ran: relative-link and anchor validation across all Markdown (0 broken), every `REQ-*` ID used anywhere is defined in the docs/02 table (0 undefined), `docs/specs/*.json` parse (PyYAML unavailable, so the YAML specs were not machine-validated — reported as unrun).
+
+### Findings
+
+1. `docs/20-enforcement.md:132` — PRIV-01 (and LIC-01:152, OSS-01:154, MUT-01:111) gained training-repository behavior in their Mechanism column, and 20.7 lists them as gates that run there, but their Stage column was not given the new `T`. The legend added at line 61 says "All commands are proposed `make` targets in the product repository, except those with stage T". So PRIV-01's `scrub` fixtures, LIC-01 over the training register, and the training repo's OSS-01/MUT-01 cases have a command that only exists in the other repository and no stage that says where they run — the gate rows no longer describe a runnable gate, which is exactly what AGENTS.md rule 4 requires.
+
+2. `docs/20-enforcement.md:149` — TOOL-01's stage became `T N`. `N` is nightly, and §24.2 says all four pipelines (including `unpolar-nightly`) live in the product monorepo, whose `docs/specs/nightly.example.yml` steps are generic "portable tasks on Linux"/"everything on macOS" over this repository. §24.3 gives the training repository exactly one pipeline, no nightly. So TOOL-01's nightly stage names a pipeline that no longer contains any training code, and the training repository has no nightly to run it.
+
+3. `docs/20-enforcement.md:122` — PERF-04 now justifies the site-document engine's own byte cap "because each is injected into every page of its sites, including while the site is off". That contradicts `docs/06-plugin-architecture.md:231`, where the engine is registered with `scripting.registerContentScripts` only while an imported site is on and unregistered when it goes off, "so a site that is off loads no unpolar code". The stated reason for the engine's cap is false under the design in the same change.
+
+4. `docs/07-module-catalog-contracts.md:87` — `SiteStatus`'s input gained "the imported-site revision", but its output is still "one `SiteStatus` per catalog site", and §6/the glossary both state imported sites are *not* in the generated catalog. As written the contract produces no status for any imported site, while `docs/06-plugin-architecture.md` item 5 requires "one `SiteStatus` per plugin of either kind" and task 081 requires listing imported sites "each with its switch, status and removal".
+
+5. `docs/07-module-catalog-contracts.md:82` — `PreferencesTransition` was not updated: its inputs are still "current revision + site catalog", with the precondition "a catalog site without a stored choice is off; unknown site IDs are preserved". An imported `SiteId` is not in the catalog, so `SetSiteFiltering(importedSiteId, on)` is indistinguishable from the unknown-ID case and would be "preserved and inactive" — the user cannot turn an imported site on through the only command §6 item 3 defines for the switch.
+
+6. `docs/specs/modules.example.yaml:51` — REQ-IMPORTED-SITES is added to the docs/02 table and assigned to R1 in §25.4, but no module in the example registry claims it (`filter-settings` and `content-filtering` were left unchanged). TRACE-01 "parses the sole REQ table, roadmap release portions, current module requirements and test tags"; an R1 portion with no claiming module is the failure TRACE-01 exists to catch. (I verified the six REQ IDs the comment says are "still claimed by modules here" — all six are on `model-management`, so that part of the comment is correct.)
+
+7. `docs/r1-delivery/tasks/P04-feature-drift-skills.md:32` — the component list swapped `local-training` for `model-management`, and P04's acceptance requires a drift skill in "each of the six folders". But P04 depends on P02 for "component folders", and `P02-r1-component-layout.md:50` explicitly says "Do not lay out `model-management` (group I)". P04 would have to create a folder P02 forbids, or it cannot write `features/model-management/.agents/skills/…`.
+
+8. `docs/r1-delivery/tasks/P04-feature-drift-skills.md:56` — the seeded-drift list replaced "a Python file in `local-training`" with "a training dependency in `pyproject.toml`". `pyproject.toml` is in the `root` set (§5.4), owned by no feature component, so no component's drift skill owns that rule; and the newly added component, `model-management`, now has no seeded drift at all, although the task says "For each component … seed one drift".
+
+9. `docs/05-monorepo.md:53` — "The training framework is the exception to this table, because none of its rows applies to it: it has no contract that crosses languages, no import from or into the app". Both halves are contradicted inside this same change: `docs/05-monorepo.md:36` says `unpolar-training` "is the one repository that pays that cost" (row 2, "What does this break?"), and ADR-0036's rejected-vendoring bullet says "The checker is Swift and needs the app's own targets", i.e. `check` and `scrub` do import the app's source from the pinned checkout.
+
+10. `docs/06-plugin-architecture.md:161` + `docs/20-enforcement.md:146` — an imported document may name any `https` host, and MDN (quoted at `docs/06:66`) requires every requested origin to be pre-declared in the manifest's optional-permissions key. Nothing in the change says what that optional origin set is, and SITE-01 was simultaneously narrowed to "no `&lt;all_urls&gt;` and no host outside the catalog in the manifest's **required** `host_permissions` or `content_scripts`". The practical consequence is a manifest-wide optional wildcard origin that no gate now bounds — the `&lt;all_urls&gt;` prohibition no longer covers the set that imported sites actually need.
+
+11. `docs/27-functional-core-verification.md:100` — the "Site choice" property row still reads "every catalog site starts off; a site ID unknown to this version is preserved and stays inactive", with no imported-site properties, even though §7 adds a new `Imported site: pasted → validated → saved(off) → on | off → removed` state machine and SITE-02 asserts `ImportedSiteTransition` property tests. PROP-01 (stage P B N) sources its properties from §27, so the new transitions have no PROP-01 coverage.
+
+12. `docs/27-functional-core-verification.md:97` — the "Clustering" row still specifies `ClusterRun` properties as product-repository properties, but CAT-01 was moved to stage `T` only and 20.7 says it runs in the training repository "and nowhere else". §27 was not touched by this change, so PROP-01 in the product repo still claims a transition that no longer exists here.
+
+13. `agents/unpolar/.agents/skills/model-artifact-check/SKILL.md:3` — the description was widened to "or in the training repository `et/unpolar/unpolar-training`", but this is an app-specific skill vendored into the product repository, and this repo's own AGENTS.md rule 6 says "App-specific skills and pipelines live only in the product repo". §20.7 and task 066b list the training repository's gates and skills and do not include this one, and §21's addition covers only *generic* skills. The skill claims a scope in a repository that has, and is given, no copy of it.
+
+14. `docs/20-enforcement.md:133` — CAT-01's mechanism text lost its sentence boundary when it was rewritten: "In the training repository (20.7): `ClusterRun` property tests rows in clusters below the minimum size yield no example". The original read "`ClusterRun` property tests in `local-training`: rows in clusters…". As it stands the first assertion of a required gate does not parse.
+
+Lower-confidence items I checked and am *not* reporting as findings: `docs/05-monorepo.md:155` ("a change under `shared/contracts/model-import/` selects … through the pin, the training repository's own build") describes a cross-repository selection with no trigger mechanism anywhere in §24, but MODEL-08's stale-pin check does catch the condition on the training repo's next build; and `docs/specs/release.example.yml` was not given a MODEL-08 step despite MODEL-08 carrying stage `R`, which GEN-01 does not enforce (it covers stage B only).</result>
+<usage><subagent_tokens>207328</subagent_tokens><tool_uses>41</tool_uses><duration_ms>376614</duration_ms></usage>
+</task-notification>
