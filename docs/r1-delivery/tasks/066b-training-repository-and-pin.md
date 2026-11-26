@@ -7,12 +7,12 @@ status: Planned
 ---
 # 066b. Create the training repository pinned to the contract
 
-**[design choice]** The framework is a separate repository that runs the app's own checks from a pinned commit, and never its own copy of them.
+**[design choice]** The framework is a separate repository that runs the published checks from a pinned tag, and never its own copy of them.
 
 ## Read first
 
 - [Agent protocol](../agent-protocol.md)
-- [ADR-0036](../../adr/0036-separate-training-repository.md) and [the repository set](../../05-monorepo.md#51-repository-set)
+- [ADR-0036](../../adr/0036-separate-training-repository.md), [ADR-0037](../../adr/0037-inference-repository.md) and [the repository set](../../05-monorepo.md#51-repository-set)
 - [The open-source training framework](../../08-ml-architecture.md#811-open-source-training-framework)
 - [The training repository's gates](../../20-enforcement.md#207-the-training-repository)
 - Its agent template, `agents/unpolar-training/AGENTS.md` in the architecture
@@ -24,14 +24,15 @@ status: Planned
    `CLAUDE.md`, the `local-training` Python package skeleton, its own
    `licenses.yaml`, hooks, `Makefile` and Buildkite pipeline with the linux and
    macOS queues, and its pinned generic skills with their lock.
-2. Add `model-import.lock.json` with the product commit, the contract
-   `VERSION` and a tree hash per contract path, and the MODEL-08 check that
-   fails a missing, stale or edited pin, a lock on an untagged commit, and a
-   `package` run whose report comes from another commit.
+2. Add `model-import.lock.json` with the inference tag, the contract `VERSION`
+   and a tree hash per contract path, and `product.lock.json` with the product
+   commit whose REQ table its tests are checked against. Add the MODEL-08 check
+   that fails a missing, stale or edited pin, a lock on an untagged revision,
+   and a `package` run whose report comes from another tag.
 3. Implement `derive`, `check` and `package` for the R1 iOS default only:
-   `check` builds the host checker from a checkout at the pinned commit, and
-   `package` refuses a release without its passing report. Leave `scrub`,
-   `cluster` and `train` to R3.
+   `check` builds `decisions` from the pinned inference tag and runs
+   `decisions check`, and `package` refuses a release without its passing
+   report. Leave `scrub`, `cluster` and `train` to R3.
 
 ## Verification and evidence
 
@@ -43,4 +44,4 @@ This task needs the owner's explicit authorization to create a repository, like 
 
 ## Acceptance
 
-The repository exists, its lock names a tagged contract version, `check` runs the product repository's own checks from that commit, and `package` cannot write a release without them.
+The repository exists, its lock names a tagged contract version, `check` runs the inference repository's own checks from that tag, and `package` cannot write a release without them.

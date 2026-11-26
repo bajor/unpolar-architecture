@@ -2,7 +2,7 @@
 id: "037"
 trail: E
 repository: et/unpolar/unpolar
-depends_on: ["036"]
+depends_on: ["036", "036a"]
 status: Planned
 ---
 # 037. Implement the site catalog and manifest generator
@@ -18,9 +18,11 @@ status: Planned
 
 ## Deliver
 
-1. Implement `tools/repo gen-sites` from live `sites` entries into the catalog and
-   manifest. Qualify the generator with an X fixture catalog; the live catalog
-   stays empty until task 045 adds the real plugin. Add YouTube only with task 051.
+1. Implement `tools/repo gen-sites` from live `sites` entries and the pinned
+   plugins' `plugin.json` files into the catalog and manifest
+   ([ADR-0038](../../adr/0038-site-plugins-repository.md)). Qualify the
+   generator with a fixture `plugin.json`; the live catalog stays empty until
+   task 045a bundles the real plugin. Add YouTube only with task 051a.
 2. Validate host patterns, site IDs, plugin ownership and the declared read fields.
    Do not keep separate manually maintained host/site lists in popup or app code.
 3. Keep the no-implemented-site state explicit during development. Do not add

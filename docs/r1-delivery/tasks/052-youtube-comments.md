@@ -1,7 +1,7 @@
 ---
 id: "052"
 trail: G
-repository: et/unpolar/unpolar
+repository: et/unpolar/unpolar-sites
 depends_on: ["051"]
 status: Planned
 ---
@@ -20,8 +20,9 @@ status: Planned
 
 1. Add bounded comment extraction/identity to the same YouTube plugin, including
    lazy-loaded, nested and recycled comment structures actually supported by fixtures.
-2. Reuse shared controls/pool/bridge behavior and update the declared catalog read
-   scope and generated outputs with the protected change.
+2. Rely on the host's controls, pool and bridge, and declare the comment read
+   scope in `plugin.json` with the protected change; task 053 moves the
+   product's pin and regenerates its catalog.
 3. Keep title/comment identity distinct so one representation's mutation cannot
    attach pending work to another. Do not extract authors, dates or reaction counts.
 

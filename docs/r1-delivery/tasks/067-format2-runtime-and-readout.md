@@ -1,7 +1,7 @@
 ---
 id: "067"
 trail: I
-repository: et/unpolar/unpolar
+repository: et/unpolar/unpolar-inference
 depends_on: ["066"]
 status: Planned
 ---
@@ -12,23 +12,25 @@ status: Planned
 ## Read first
 
 - [Agent protocol](../agent-protocol.md)
-- [Release scope](../../25-roadmap.md#254-releases-after-bootstrap) and [ADR-0034](../../adr/0034-inference-ships-in-r1.md)
+- [Release scope](../../25-roadmap.md#254-releases-after-bootstrap), [ADR-0034](../../adr/0034-inference-ships-in-r1.md) and [ADR-0037](../../adr/0037-inference-repository.md)
 - [Shared design](../../30-inference-placement.md#302-shared-design)
 - [DEC-01 in the gate catalog](../../20-enforcement.md#203-gate-catalog)
 - [basal evaluation, section 3.4](../../research/2026-11-20-basal-on-apple-devices.md#3-can-the-basal-engine-run-on-the-devices)
 
 ## Deliver
 
-1. Implement `BasalRuntime` in `model-management`: the chat template and system
+1. Implement `BasalRuntime` in DecisionKit: the chat template and system
    message, the language rule, the zero-width-space neutralization of special
    tokens, the option codes and their single-token check at load, the float32
    readout of the code logits at the last position, the calibration temperatures,
    and the `noul`, `choice` and `score` answers. Format-2 rules are pure
    functions; the llama.cpp calls are an adapter.
-2. Vendor the DEC-01 golden prompts from the pinned basal tag and add the
+2. Vendor the DEC-01 golden prompts from the pinned basal tag into
+   `contract/basal-format2/` and add the
    special-token, Polish NFD and both-language cases.
-3. Expose the macOS host command that serves `GET /v1/models` and
-   `POST /v1/systemone` on `127.0.0.1` for `basal-selfcheck`.
+3. Implement `decisions serve`, the macOS command that serves
+   `GET /v1/models` and `POST /v1/systemone` on `127.0.0.1` for
+   `basal-selfcheck`.
 
 ## Verification and evidence
 

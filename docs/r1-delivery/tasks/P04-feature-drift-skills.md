@@ -37,11 +37,13 @@ covers the rest.
    architecture sections. Each skill states this.
 2. Each skill links, rather than copies, the rules for its component: owned
    responsibility, allowed layers and dependencies, purity, R1 release scope
-   (REL-01) and component rules, such as bundled site plugins only under
-   `content-filtering/sites/`, the site-document engine outside it
-   ([section 6](../../06-plugin-architecture.md#the-site-document-engine)) and
-   no training code at all, since the framework is its own repository
-   ([ADR-0036](../../adr/0036-separate-training-repository.md)).
+   (REL-01) and component rules, such as no plugin code, no decision runtime
+   and no training code in this repository, since the site plugins with the
+   site-document engine, the engine and the training framework are their own
+   repositories ([section 6](../../06-plugin-architecture.md#the-site-document-engine),
+   [ADR-0036](../../adr/0036-separate-training-repository.md),
+   [ADR-0037](../../adr/0037-inference-repository.md),
+   [ADR-0038](../../adr/0038-site-plugins-repository.md)).
 3. Each skill runs the mechanical gates that exist for the component (OWN-01
    now) and reviews the diff for rules no gate covers yet. It reports pass,
    fail or blocked per rule, with file, line and architecture link.
@@ -54,7 +56,7 @@ covers the rest.
 
 For each component, on a disposable branch, seed one drift: a `consent` file
 importing `filter-settings` UI, a `filter-settings` Domain file reading the
-clock, a bundled site plugin outside `sites/`, a `feedback-collection` capture
+clock, plugin extraction code added under `content-filtering`, a `feedback-collection` capture
 that stores unredacted text, a contract fixture without its schema. Run each skill in a fresh session and
 inspect the commands it actually ran, not only its summary.
 

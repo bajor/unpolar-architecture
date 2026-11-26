@@ -2,7 +2,7 @@
 id: "071"
 trail: I
 repository: et/unpolar/unpolar-training
-depends_on: ["070", "066b"]
+depends_on: ["066b", "072"]
 status: Planned
 ---
 # 071. Produce the iOS default and report its divergence
@@ -33,7 +33,7 @@ status: Planned
 
 ## Verification and evidence
 
-MODEL-05 and TOK-01 on the exact tuple. **[measured, M-2026-11-24]** Expect 0.000e+00 on identical pieces and up to 0.320 in Polish and 0.384 in English over realistic prompts; a different result means the trim changed and must be explained.
+MODEL-05 and TOK-01 on the exact tuple, run by `decisions check` from the inference tag the lock pins. **[measured, M-2026-11-24]** Expect 0.000e+00 on identical pieces and up to 0.320 in Polish and 0.384 in English over realistic prompts; a different result means the trim changed and must be explained.
 
 ## Stop conditions
 

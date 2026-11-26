@@ -1,7 +1,7 @@
 ---
 id: "069"
 trail: I
-repository: et/unpolar/unpolar
+repository: et/unpolar/unpolar-inference
 depends_on: ["068"]
 status: Planned
 ---
@@ -19,9 +19,11 @@ status: Planned
 
 ## Deliver
 
-1. Build the pinned llama.cpp release from source for the extension targets of
-   both platforms with `GGML_METAL` off and Accelerate BLAS on, and record the
-   resulting binary's digest in `perf/budgets.yaml` beside the tag.
+1. Build the pinned llama.cpp release from source for both platforms with
+   `GGML_METAL` off and Accelerate BLAS on, link it into DecisionKit, and
+   record the resulting binary's digest in `contract/profiles.yaml` beside the
+   tag. R1 builds the Mac without Metal too
+   ([ADR-0037](../../adr/0037-inference-repository.md) decision 2).
 2. Build the typed `RuntimeSettings` per profile only from the envelope:
    `load_mode`, `use_extra_bufts`, `kv_unified`, `n_ctx`, `n_batch`, `n_ubatch`,
    `n_seq_max`, `n_outputs_max`, `n_rs_seq`, threads and one sequence per
@@ -31,7 +33,7 @@ status: Planned
 
 ## Verification and evidence
 
-PERF-08 rejects a registered GPU backend on iOS, a `load_mode` other than mmap, `use_extra_bufts` on, `n_rs_seq` other than 0, `n_outputs_max` below `n_seq_max`, more than one sequence per decode, and any shape outside the envelope. A binary whose digest differs from the envelope fails.
+PERF-08 rejects a registered GPU backend on iOS and, in R1, on macOS, a `load_mode` other than mmap, `use_extra_bufts` on, `n_rs_seq` other than 0, `n_outputs_max` below `n_seq_max`, more than one sequence per decode, and any shape outside the envelope. A binary whose digest differs from the envelope fails.
 
 ## Stop conditions
 
@@ -39,4 +41,4 @@ Do not use a prebuilt XCFramework that links Metal for an extension target: **[m
 
 ## Acceptance
 
-Both extension targets link a Metal-free runtime of the pinned release, the envelope names its digest, and PERF-08 fails every setting and build outside it.
+DecisionKit links a Metal-free runtime of the pinned release for both platforms, the contract's envelope names its digest, and PERF-08 fails every setting and build outside it.

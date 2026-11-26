@@ -1,8 +1,8 @@
 ---
 id: "045"
 trail: F
-repository: et/unpolar/unpolar
-depends_on: ["044"]
+repository: et/unpolar/unpolar-sites
+depends_on: ["036a"]
 status: Planned
 ---
 # 045. Implement X text extraction and identity
@@ -18,14 +18,16 @@ status: Planned
 
 ## Deliver
 
-1. Implement `features/content-filtering/sites/x` extraction/identity through the
-   existing adapter contract, with fixture-confirmed approved match/read declarations.
+1. Implement `plugins/x` extraction/identity through the `SitePlugin` contract,
+   with its `plugin.json` and fixture-confirmed approved match/read declarations
+   ([ADR-0038](../../adr/0038-site-plugins-repository.md)).
 2. Bound body-text extraction before constructing a large string. Exclude author,
    handle, avatar, timestamp, engagement and unrelated thread/post fields.
 3. Distinguish missing/ambiguous representation from supported empty text. Bind
    snapshots to stable source/session and content revisions without prohibited hashes.
-4. Update live catalog/plugin health and regenerate outputs as required; do not
-   leave the incomplete skeleton advertised as a working extractor.
+4. Supply the presentation anchors for the dim and the minus control; the host
+   renders both. Task 045a bundles the plugin in the product; do not advertise
+   an incomplete plugin as a working extractor.
 
 ## Verification and evidence
 

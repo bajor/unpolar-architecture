@@ -2,7 +2,7 @@
 id: "081"
 trail: J
 repository: et/unpolar/unpolar
-depends_on: ["080"]
+depends_on: ["080a"]
 status: Planned
 ---
 # 081. Paste, preview and manage imported sites in the app
@@ -19,10 +19,12 @@ status: Planned
 
 ## Deliver
 
-1. Build the import screen in the containing app: the link to the document
-   guide, the paste box, the refusal with its field and limit, and the preview
-   that shows the name, every pattern, every selector and the digest with the
-   statement that unpolar did not review it, then the confirmation.
+1. Build the import screen in the containing app: the link to the published
+   documents and the format guide in the sites repository on entire.com, the
+   paste box, the refusal with its field and limit, and the preview that shows
+   the name, every pattern, every selector and the digest with the statement
+   that the app checked the document's format and not where it came from, then
+   the confirmation ([ADR-0038](../../adr/0038-site-plugins-repository.md)).
 2. Persist the imported-site revision in the App Group store under PRIV-03's
    protection class and backup exclusion, and list imported sites in the app's
    Settings and in the popup beside the bundled ones, each with its switch,

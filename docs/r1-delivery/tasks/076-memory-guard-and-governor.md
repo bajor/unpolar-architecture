@@ -19,7 +19,8 @@ status: Planned
 
 ## Deliver
 
-1. Implement the load guard from the ledger's load reservation, the cache drop at
+1. Implement the load guard from the load reservation of the pinned contract's
+   engine ledger and the product ledger, the cache drop at
    80 percent of the cap, the unload at 90 percent or on a memory warning, and
    the thermal and Low Power Mode pauses.
 2. Implement the in-flight marker and the step-down levels so a new process that

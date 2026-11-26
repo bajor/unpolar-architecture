@@ -1,7 +1,7 @@
 ---
 id: "068"
 trail: I
-repository: et/unpolar/unpolar
+repository: et/unpolar/unpolar-inference
 depends_on: ["067"]
 status: Planned
 ---

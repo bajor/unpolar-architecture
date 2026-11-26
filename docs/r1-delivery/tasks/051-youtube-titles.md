@@ -1,8 +1,8 @@
 ---
 id: "051"
 trail: G
-repository: et/unpolar/unpolar
-depends_on: ["050"]
+repository: et/unpolar/unpolar-sites
+depends_on: ["045"]
 status: Planned
 ---
 # 051. Add YouTube video-title collection
@@ -18,10 +18,12 @@ status: Planned
 
 ## Deliver
 
-1. Add the YouTube plugin and synthetic title fixtures under content-filtering,
-   reusing actual existing observation, bridge and feedback-control mechanisms.
-2. Add the protected registry entry and regenerate catalog/manifest for the read
-   scope actually implemented at this step. Every existing user's new site stays off.
+1. Add the YouTube plugin, `plugins/youtube`, with its `plugin.json` and
+   synthetic title fixtures, supplying DOM knowledge only; the host's
+   observation, bridge and feedback controls are reused unchanged.
+2. Declare in `plugin.json` only the read scope actually implemented at this
+   step. Task 051a bundles it in the product, where every existing user's new
+   site stays off.
 3. Extract bounded video-title text with correct item/revision identity; do not
    read captions, audio, images, channel identity or engagement metadata.
 

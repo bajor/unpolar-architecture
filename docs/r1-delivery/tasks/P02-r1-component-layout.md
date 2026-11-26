@@ -33,7 +33,7 @@ architecture, so later tasks can give each one its own checks and changelog.
    |---|---|---|
    | `consent` | `features/consent/` | feature |
    | `filter-settings` | `features/filter-settings/` | feature |
-   | `content-filtering` | `features/content-filtering/` (plugins in `sites/`) | feature |
+   | `content-filtering` | `features/content-filtering/` (the plugin host; plugins come from `et/unpolar/unpolar-sites`) | feature |
    | `feedback-collection` | `features/feedback-collection/` | feature |
    | `platform-apple` | `platform/apple/` (files both apps share) | platform |
    | `platform-apple-ios` | `platform/apple/ios/` (iPhone and iPad app and its extension) | platform |
@@ -50,7 +50,12 @@ architecture, so later tasks can give each one its own checks and changelog.
    default in `et/unpolar/unpolar-training`
    ([ADR-0034](../../adr/0034-inference-ships-in-r1.md) item 4,
    [ADR-0036](../../adr/0036-separate-training-repository.md)). R1 ships no
-   training, sync or export code (REL-01, section 25.4). Do not lay out
+   training, sync or export code (REL-01, section 25.4). There is no decision
+   runtime or plugin module either: the engine is
+   `et/unpolar/unpolar-inference` and the site plugins are
+   `et/unpolar/unpolar-sites`, both pinned later
+   ([ADR-0037](../../adr/0037-inference-repository.md),
+   [ADR-0038](../../adr/0038-site-plugins-repository.md)). Do not lay out
    `model-management`
    (group I) or `device-sync` (R3).
 4. Add `modules.yaml` with protected `target_release: R1` and one entry per

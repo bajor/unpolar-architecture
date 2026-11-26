@@ -32,9 +32,14 @@ the release notes.
    the app and its version and build, every component in the release with its
    version, source commit and whether it changed since that app's previous
    release, and every artifact with its SHA-256. The manifest also records the
-   model import contract `VERSION` the release was built against and the
-   training-repository tag that produced each bundled model artifact
-   ([ADR-0036](../../adr/0036-separate-training-repository.md)).
+   DecisionKit tag and model import contract `VERSION` and the sites tag the
+   release was built against, and the source of each bundled model artifact:
+   the training-repository tag that produced a derived artifact such as
+   `pico-t`, or the upstream repository, revision and digest of a model used as
+   published, such as stock pico
+   ([ADR-0036](../../adr/0036-separate-training-repository.md),
+   [ADR-0037](../../adr/0037-inference-repository.md),
+   [ADR-0038](../../adr/0038-site-plugins-repository.md)).
 3. Add `tools/repo release-manifest` and `tools/repo release-notes`. Notes
    combine the new entries of the changed components, grouped by component.
    The same inputs give byte-identical output.
@@ -44,7 +49,7 @@ the release notes.
 
 Use fixtures: three components with two changed; a second release in which one
 component did not change; an artifact without a digest; an artifact whose
-training-repository tag or contract version is missing.
+pinned tag, contract version or model artifact source is missing.
 
 ## Stop conditions
 

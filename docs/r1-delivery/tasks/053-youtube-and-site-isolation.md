@@ -2,7 +2,7 @@
 id: "053"
 trail: G
 repository: et/unpolar/unpolar
-depends_on: ["052"]
+depends_on: ["051a", "052"]
 status: Planned
 ---
 # 053. Verify YouTube and cross-site isolation
@@ -18,8 +18,10 @@ status: Planned
 
 ## Deliver
 
-1. Add the real YouTube title/comment mark, paired sample and undo journey with
-   the containing app closed during browsing and no model installed.
+1. Move the sites pin to the release that adds comments and regenerate the
+   catalog and manifest in a protected change, then add the real YouTube
+   title/comment mark, paired sample and undo journey with the containing app
+   closed during browsing and no model installed.
 2. Exercise independent X/YouTube switches, global disablement, multiple open tabs
    and app/popup updates through the qualified refresh mechanism.
 3. Reproduce degraded extraction on one site while the other remains usable.

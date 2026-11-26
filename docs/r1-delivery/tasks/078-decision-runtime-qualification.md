@@ -1,18 +1,18 @@
 ---
 id: "078"
 trail: I
-repository: et/unpolar/unpolar
-depends_on: ["077"]
+repository: et/unpolar/unpolar-inference
+depends_on: ["071", "072"]
 status: Planned
 ---
 # 078. Run the qualifying tier of the decision-runtime spike
 
-**[design choice]** The numbers that reach the budgets come from the production runtime in the extension handler on the required devices, and from nothing else.
+**[design choice]** The engine numbers that reach the contract come from the production runtime in a real extension handler process on the required devices, and from nothing else.
 
 ## Read first
 
 - [Agent protocol](../agent-protocol.md)
-- [Release scope](../../25-roadmap.md#254-releases-after-bootstrap) and [ADR-0034](../../adr/0034-inference-ships-in-r1.md)
+- [Release scope](../../25-roadmap.md#254-releases-after-bootstrap), [ADR-0034](../../adr/0034-inference-ships-in-r1.md) and [ADR-0037](../../adr/0037-inference-repository.md)
 - [The decision-runtime spike](../../30-inference-placement.md#3010-the-decision-runtime-spike)
 - [Physical-device protocol](../../research/pico-mobile-protocol.md)
 - [Validation protocol](../../29-device-performance.md#298-validation-protocol-and-pass-or-fail)
@@ -20,21 +20,23 @@ status: Planned
 
 ## Deliver
 
-1. Run the protocol through `BasalRuntime` inside the Safari extension handler on
-   the floor iPhone, the floor iPad and the floor Mac, with a fresh process per
-   case and three consecutive completions per shape.
+1. Fix the three harness defects of section 30.10 in `bench/` so that a missing
+   fixture file, a short row and a truncated file each fail loudly, then run the
+   protocol through `BasalRuntime` inside the harness's Safari extension
+   handler on the floor iPhone, the floor iPad and the floor Mac, with a fresh
+   process per case and three consecutive completions per shape.
 2. Record the footprint by step, the kernel peak, per-item latency against the
    number of active filters, state reuse, the tokenizer rows and every failure,
    and write the dated measurement record.
 3. In a separate reviewed change, write the values the spike sets into
-   `perf/budgets.yaml` with their citations: `n_ctx`, `n_batch`,
-   `n_ubatch`, threads, `n_seq_max`, `n_outputs_max`, `state_reuse`,
-   `max_active_filters`, `item_latency_p95_max_ms` and the chosen
-   `ios_model`.
+   `contract/profiles.yaml` with their citations: `n_ctx`, `n_batch`,
+   `n_ubatch`, threads, `n_seq_max`, `n_outputs_max`, `state_reuse`, the
+   engine peak and the chosen iOS `model`, and record the per-item cost by
+   number of filters for task 079.
 
 ## Verification and evidence
 
-BUDGET-03 fails any value that does not cite an existing record. The feasibility tier of M-2026-11-24 is the expected shape of the result, not a substitute for it: an app process and a harness qualify nothing.
+BUDGET-03 fails any value that does not cite an existing record. The feasibility tier of M-2026-11-24 is the expected shape of the result, not a substitute for it: an app process qualifies nothing, and a harness counts only when it runs the engine in a real extension handler process.
 
 ## Stop conditions
 
@@ -42,4 +44,4 @@ A locked device, a missing kernel record, a watchdog timeout, a kill or a cap br
 
 ## Acceptance
 
-Each required device has a passing configuration recorded through the production runtime in the handler, or it stays unavailable, and every written budget cites it.
+Each required device has a passing configuration recorded through the production runtime in an extension handler process, or it stays unavailable, and every written contract value cites it.

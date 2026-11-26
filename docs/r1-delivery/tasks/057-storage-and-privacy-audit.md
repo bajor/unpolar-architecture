@@ -2,7 +2,7 @@
 id: "057"
 trail: H
 repository: et/unpolar/unpolar
-depends_on: ["082"]
+depends_on: ["082a"]
 status: Planned
 ---
 # 057. Audit storage, diagnostics and privacy lifecycle

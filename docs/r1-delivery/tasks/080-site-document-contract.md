@@ -1,44 +1,42 @@
 ---
 id: "080"
 trail: J
-repository: et/unpolar/unpolar
-depends_on: ["079"]
+repository: et/unpolar/unpolar-sites
+depends_on: ["052"]
 status: Planned
 ---
-# 080. Define and validate the site document
+# 080. Define the site document format, its validator and its fixtures
 
-**[design choice]** A pasted document is either completely valid and saved off, or refused with the field that failed; nothing partial is stored and nothing is repaired.
+**[design choice]** A pasted document is either completely valid or refused with the field that failed, and one fixture set holds every validator to that rule.
 
 ## Read first
 
 - [Agent protocol](../agent-protocol.md)
-- [Release scope](../../25-roadmap.md#254-releases-after-bootstrap) and [ADR-0035](../../adr/0035-imported-site-plugins.md)
+- [Release scope](../../25-roadmap.md#254-releases-after-bootstrap), [ADR-0035](../../adr/0035-imported-site-plugins.md) and [ADR-0038](../../adr/0038-site-plugins-repository.md)
 - [The site document](../../06-plugin-architecture.md#the-site-document) and [importing a site](../../06-plugin-architecture.md#importing-a-site)
-- [`SiteDocument` and `ImportedSiteTransition`](../../07-module-catalog-contracts.md#important-boundaries)
-- [SITE-02 in the gate catalog](../../20-enforcement.md#203-gate-catalog)
+- [SITE-02 and the sites repository's gates](../../20-enforcement.md#209-the-sites-repository)
+- [Site document example](../../specs/site-document.example.json)
 
 ## Deliver
 
-1. Add `shared/contracts/site-document/` with the document schema, the selector
-   grammar and golden fixtures: the valid example of
-   [section 6](../../06-plugin-architecture.md#the-site-document) and one
-   fixture per rejection rule. Swift and TypeScript round-trip them (CON-01).
-2. Implement `SiteDocument` construction in `filter-settings` Domain: strict
-   decoding, every field limit, the selector grammar, the overlap check against
-   the generated catalog and the current revision, the SHA-256 identity and the
-   imported `SiteId` namespace, which nothing else constructs.
-3. Implement `ImportedSiteTransition`: at most 32 saved, every import saved
-   off, identical bytes idempotent, and removal that leaves no copy and deletes
-   no collected row.
+1. Add the machine-readable format: the schema, the limits and the selector
+   grammar of [section 6](../../06-plugin-architecture.md#the-site-document),
+   with conformance fixtures holding the valid example and one refusal per rule,
+   each naming the field and the limit it breaks.
+2. Implement the TypeScript validator as a pure function that passes every
+   fixture: strict decoding, every field limit and the grammar.
+3. Add `documents/` with the format guide and the fixture example document,
+   each document with a synthetic fixture page from which it extracts at least
+   one item, and the check that runs on every document there.
 
 ## Verification and evidence
 
-SITE-02's construction and property cases, with one seeded violation per rule recorded with the input that failed; CON-01 round-trips every fixture in both languages; `SiteStatus` property tests cover a saved document whose `format` this version does not read.
+SITE-02's validator cases, with one seeded violation per rule recorded with the input that failed; the published-document check fails a document that does not validate or extracts nothing from its fixture page.
 
 ## Stop conditions
 
-Do not add a fetch, a rename command, a repair or default-filling path, or a second place that parses or re-validates a document. Do not relax a limit to admit a fixture.
+Do not loosen a limit to admit a document, add a field the section 6 table does not define, or publish a document that carries a question, an answer, a threshold or prose beyond its name.
 
 ## Acceptance
 
-Every rule of section 6 is enforced at construction, each rejection names its field and limit, and an imported `SiteId` exists only for a document the user confirmed.
+The format, its validator and its fixtures exist in one versioned place, every rule has a refusal fixture, and the documents folder holds only validated documents.

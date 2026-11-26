@@ -2,7 +2,7 @@
 id: "046"
 trail: F
 repository: et/unpolar/unpolar
-depends_on: ["045"]
+depends_on: ["045a"]
 status: Planned
 ---
 # 046. Implement accessible minus and undo controls

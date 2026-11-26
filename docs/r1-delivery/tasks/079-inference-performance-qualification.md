@@ -2,7 +2,7 @@
 id: "079"
 trail: I
 repository: et/unpolar/unpolar
-depends_on: ["078"]
+depends_on: ["077", "078"]
 status: Planned
 ---
 # 079. Qualify inference performance and the scroll session
@@ -19,9 +19,11 @@ status: Planned
 
 ## Deliver
 
-1. Run PERF-01 on the required devices with the fixture filter set at
-   `max_active_filters`, the longest allowed questions and states at the storage
-   window and at the median length.
+1. Derive `max_active_filters` and `item_latency_p95_max_ms` from task 078's
+   per-item cost and the owner's per-item latency target, then run PERF-01 in
+   this product's handler with the pinned engine on the required devices, with
+   the fixture filter set at `max_active_filters`, the longest allowed
+   questions and states at the storage window and at the median length.
 2. Run PERF-02's scroll session for 300 s on battery against the paused
    extension, including stale replies, cancellation, tab hide and reopen, lock
    and unlock, and memory pressure.
@@ -35,7 +37,7 @@ The repetition and failure rules of section 29.8 apply; a seeded slowdown must f
 
 ## Stop conditions
 
-Missing hardware, inconclusive energy capture or an exceeded budget blocks the release. Do not infer energy from host timing and do not lower a budget to pass.
+Missing hardware, inconclusive energy capture or an exceeded budget blocks the release. Without the owner's per-item latency target, stop: the budget is a product decision, and a measurement alone does not set it. Do not infer energy from host timing and do not lower a budget to pass.
 
 ## Acceptance
 

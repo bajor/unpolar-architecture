@@ -3,7 +3,7 @@
 **[design choice, 2026-11-17 UTC]** This is an executable planning backlog,
 not evidence of completed work or authorization to create the product repository,
 change account settings, merge, archive a repository or submit an app.
-All 103 active tasks are planned. Cards 006, 014, 024 and 026b are merged into
+All 110 active tasks are planned. Cards 006, 014, 024 and 026b are merged into
 group P and remain only as redirects. The source reviewed when drafting is
 architecture commit `0de279a79b9e118512fb25a0dafd426f2ec1b4e5`; group P was
 added from commit `e08ce921743713c47750868bd38fe517172aa9e2`; group I was added
@@ -13,7 +13,11 @@ moved inference into R1; group J was added on 2026-11-25 UTC, when
 and cards 066a and 066b on the same day, when
 [ADR-0036](../adr/0036-separate-training-repository.md) moved the training
 framework into its own repository. Group I's cards were listed only in the
-diagram until group J was added.
+diagram until group J was added. On 2026-11-26 UTC cards 036a, 045a, 051a,
+066c, 072a, 080a and 082a were added and others moved repository, when
+[ADR-0037](../adr/0037-inference-repository.md) and
+[ADR-0038](../adr/0038-site-plugins-repository.md) gave the decision engine
+and the site plugins their own repositories.
 
 **[user requirement, 2026-11-18 UTC]** Group P runs first. It creates the
 generic simplicity and reuse skill first, then the monorepo, verification
@@ -35,6 +39,9 @@ encoding a choice. Publishing this backlog does not resolve those disagreements.
 2. Use each file's `depends_on` field as the dependency authority. The default
    is deliberately sequential: the preceding task must be accepted and merged
    through the authorized workflow. An implementation PR being open is not enough.
+   The exceptions are the branches that start after P16 in another repository
+   (036a, 066c) or with other hardware (P17); they run beside the main chain
+   and join it where a card's `depends_on` names them.
    Each group P card also lists the earlier outputs it actually uses.
 3. Produce one review-sized change per task. If it exceeds a 15-minute complete
    review, split it into explicitly linked subtasks before implementation; keep
@@ -58,11 +65,11 @@ group. Use the installed Entire help for publication and authorization rules.
 | B | Repository and verification foundation | 008 to 013, 015, 016 | `et/unpolar/unpolar` |
 | C | Apple/Safari foundations and qualification | 017, 019 to 023, 025 to 026a | `et/unpolar/unpolar` |
 | D | Privacy-preserving local collection core | 027 to 036 | `et/unpolar/unpolar` |
-| E | Consent and site controls end to end | 037 to 043 | `et/unpolar/unpolar` |
-| F | Complete X collection path | 044 to 050 | `et/unpolar/unpolar` |
-| G | YouTube and collected-data interface | 051 to 056 | `et/unpolar/unpolar` |
-| I | Local inference, user filters and model management | 066 to 079, with 066a and 066b | `et/unpolar/unpolar`; 066b and 071 in `et/unpolar/unpolar-training` |
-| J | Imported sites | 080 to 082 | `et/unpolar/unpolar` |
+| E | Consent and site controls end to end | 036a, 037 to 043 | `et/unpolar/unpolar`; 036a in `et/unpolar/unpolar-sites` |
+| F | Complete X collection path | 044 to 050, with 045a | `et/unpolar/unpolar`; 045 in `et/unpolar/unpolar-sites` |
+| G | YouTube and collected-data interface | 051 to 056, with 051a | `et/unpolar/unpolar`; 051 and 052 in `et/unpolar/unpolar-sites` |
+| I | Local inference, user filters and model management | 066 to 079, with 066a, 066b, 066c and 072a | `et/unpolar/unpolar-inference` for 066, 066a, 066c, 067 to 070, 072 and 078; `et/unpolar/unpolar-training` for 066b and 071; `et/unpolar/unpolar` for 072a, 073 to 077 and 079 |
+| J | Imported sites | 080 to 082, with 080a and 082a | `et/unpolar/unpolar-sites` for 080 and 082; `et/unpolar/unpolar` for 080a, 081 and 082a |
 | H | Release evidence and authorized publication | 057 to 065 | `et/unpolar/unpolar` |
 
 If a selected generic skill or shared CI check needs a change, make a small
@@ -74,8 +81,11 @@ designed to remain valid under `docs/architecture/r1-delivery/`.
 ## Ordered tasks
 
 ```text
-Legend: --> must merge before. Each box is one task card.
-        P17 is a parallel branch: 001 waits for P16, and 063 for P17.
+Legend: --> must merge before. Each box is one task card. (sites) and
+        (inference) mark cards in et/unpolar/unpolar-sites and
+        et/unpolar/unpolar-inference; 066b and 071 are in the training
+        repository. Three branches start after P16 beside the main chain:
+        P17, 036a and 066c.
 
 [P00]
   |
@@ -90,15 +100,23 @@ Legend: --> must merge before. Each box is one task card.
    v
 [P14]-->[P15]-->[P16]-->[001] ... [005]-->[008] ... [056]
                   |                                      |
+                  +-->[036a]-->[045]-->[051]-->[052]     |
+                  |   (sites)                            |
+                  +-->[066c]-->[066] ... [072]-->[078]   |
+                  |   (inference, with 066b, 071)        |
                   |       +------------------------------+
                   |       v
-                  |  [066] ... [079]-->[080] ... [082]
-                  |                                |
-                  |       +------------------------+
+                  |  [072a] ... [079]-->[080a] ... [082a]
+                  |                                  |
+                  |       +--------------------------+
                   |       v
                   |  [057] ... [062]-->[063] ... [065]
                   |                      ^
                   +-->[P17]--------------+
+
+Cross-branch edges, each named in the later card's depends_on: 037 waits for
+036a, 045a for 045, 051a for 051, 053 for 052, 072a for 072, 079 for 078,
+080 for 052, 080a for 080 and 082a for 082.
 ```
 
 ### P. Monorepo, verification workflow and delivery
@@ -191,6 +209,7 @@ comparisons to collection workloads before collection-core work proceeds.
 
 ### E. Controls
 
+- [036a Sites repository and the SitePlugin contract](tasks/036a-sites-repository.md), in the sites repository
 - [037 Site catalog generation](tasks/037-site-catalog-generation.md)
 - [038 Preference revisions and status](tasks/038-preference-revisions-and-status.md)
 - [039 Extension popup](tasks/039-extension-popup.md)
@@ -202,7 +221,8 @@ comparisons to collection workloads before collection-core work proceeds.
 ### F. X
 
 - [044 Bounded observation](tasks/044-bounded-browser-observation.md)
-- [045 X extraction and identity](tasks/045-x-extraction-and-identity.md)
+- [045 X extraction and identity](tasks/045-x-extraction-and-identity.md), in the sites repository
+- [045a Bundle the X plugin](tasks/045a-bundle-x-plugin.md)
 - [046 Minus and undo controls](tasks/046-minus-and-undo-controls.md)
 - [047 OK-sample candidate pool](tasks/047-ok-sample-candidate-pool.md)
 - [048 Pending-sample completion](tasks/048-pending-sample-completion.md)
@@ -211,8 +231,9 @@ comparisons to collection workloads before collection-core work proceeds.
 
 ### G. YouTube and data UI
 
-- [051 YouTube titles](tasks/051-youtube-titles.md)
-- [052 YouTube comments](tasks/052-youtube-comments.md)
+- [051 YouTube titles](tasks/051-youtube-titles.md), in the sites repository
+- [051a Bundle the YouTube plugin](tasks/051a-bundle-youtube-plugin.md)
+- [052 YouTube comments](tasks/052-youtube-comments.md), in the sites repository
 - [053 YouTube and site isolation](tasks/053-youtube-and-site-isolation.md)
 - [054 Collected-row list](tasks/054-collected-row-list.md)
 - [055 Removal UI](tasks/055-removal-ui.md)
@@ -220,32 +241,38 @@ comparisons to collection workloads before collection-core work proceeds.
 
 ### I. Inference, filters and models
 
-- [066 Model artifact contract](tasks/066-model-artifact-contract.md)
-- [066a Published model import contract](tasks/066a-published-model-import-contract.md)
-- [066b Training repository and its pin](tasks/066b-training-repository-and-pin.md)
-- [067 Format-2 runtime and readout](tasks/067-format2-runtime-and-readout.md)
-- [068 Tokenizer binding](tasks/068-tokenizer-binding.md)
-- [069 Runtime build and envelope](tasks/069-runtime-build-and-envelope.md)
-- [070 Artifact preparation and stamp](tasks/070-artifact-preparation-and-stamp.md)
+- [066c Inference repository and its pipeline](tasks/066c-inference-repository.md), in the inference repository
+- [066 Model artifact contract](tasks/066-model-artifact-contract.md), in the inference repository
+- [066a Published and tagged model import contract](tasks/066a-published-model-import-contract.md), in the inference repository
+- [066b Training repository and its pin](tasks/066b-training-repository-and-pin.md), in the training repository
+- [067 Format-2 runtime and readout](tasks/067-format2-runtime-and-readout.md), in the inference repository
+- [068 Tokenizer binding](tasks/068-tokenizer-binding.md), in the inference repository
+- [069 Runtime build and envelope](tasks/069-runtime-build-and-envelope.md), in the inference repository
+- [070 Artifact preparation and the stamp](tasks/070-artifact-preparation-and-stamp.md), in the inference repository
 - [071 iOS default and its divergence](tasks/071-ios-default-derivation.md), in the training repository
-- [072 Inference port and state reuse](tasks/072-inference-port-and-state-reuse.md)
+- [072 Engine decisions and state reuse](tasks/072-inference-port-and-state-reuse.md), in the inference repository
+- [072a Pin the engine and serve the port](tasks/072a-pin-engine-and-serve-port.md)
 - [073 Filters, their limits and the filter gate](tasks/073-filters-and-filter-gates.md)
 - [074 Filter editor, starter library and Try it](tasks/074-filter-editor-and-try-it.md)
 - [075 Dim and reveal under the user's control](tasks/075-dim-reveal-and-presentation.md)
 - [076 Memory guard and governor](tasks/076-memory-guard-and-governor.md)
 - [077 Model import, choice and rollback](tasks/077-model-import-and-rollback.md)
-- [078 Qualifying tier of the decision-runtime spike](tasks/078-decision-runtime-qualification.md)
+- [078 Qualifying tier of the decision-runtime spike](tasks/078-decision-runtime-qualification.md), in the inference repository
 - [079 Inference performance and the scroll session](tasks/079-inference-performance-qualification.md)
 
 ### J. Imported sites
 
-Imported sites come after both bundled plugins and the inference path, because
-the site-document engine implements the contract they establish
-([ADR-0035](../adr/0035-imported-site-plugins.md)).
+The format and the engine come after both bundled plugins in the sites
+repository, because the engine implements the contract they establish; the
+app's import cards come after the inference path
+([ADR-0035](../adr/0035-imported-site-plugins.md),
+[ADR-0038](../adr/0038-site-plugins-repository.md)).
 
-- [080 Site document contract and validation](tasks/080-site-document-contract.md)
+- [080 Site document format, validator and fixtures](tasks/080-site-document-contract.md), in the sites repository
+- [080a Validate site documents in the app](tasks/080a-site-document-in-the-app.md)
 - [081 Paste, preview and manage imported sites](tasks/081-site-import-and-list.md)
-- [082 The site-document engine and its activation](tasks/082-site-document-engine.md)
+- [082 The site-document engine](tasks/082-site-document-engine.md), in the sites repository
+- [082a Run imported sites through the pinned engine](tasks/082a-run-imported-sites.md)
 
 ### H. Release
 

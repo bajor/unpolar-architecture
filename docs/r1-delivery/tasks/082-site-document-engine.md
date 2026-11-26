@@ -1,45 +1,41 @@
 ---
 id: "082"
 trail: J
-repository: et/unpolar/unpolar
-depends_on: ["081"]
+repository: et/unpolar/unpolar-sites
+depends_on: ["080"]
 status: Planned
 ---
-# 082. Run imported sites with the site-document engine
+# 082. Build the site-document engine
 
-**[design choice]** One bundled content script reads every document; the document supplies selectors and nothing else.
+**[design choice]** One content script reads every document; the document supplies selectors and nothing else, and the engine is a plugin like any other.
 
 ## Read first
 
 - [Agent protocol](../agent-protocol.md)
-- [The site-document engine](../../06-plugin-architecture.md#the-site-document-engine) and [ADR-0035](../../adr/0035-imported-site-plugins.md)
-- [Platform constraints and activation](../../06-plugin-architecture.md#official-platform-constraints)
+- [The site-document engine](../../06-plugin-architecture.md#the-site-document-engine), [ADR-0035](../../adr/0035-imported-site-plugins.md) and [ADR-0038](../../adr/0038-site-plugins-repository.md)
 - [SitePlugin contract](../../06-plugin-architecture.md#siteplugin-contract)
-- [SITE-01, SITE-02, PERF-04, PERF-06 and BUDGET-04](../../20-enforcement.md#203-gate-catalog)
+- [SITE-02 and the sites repository's gates](../../20-enforcement.md#209-the-sites-repository)
 
 ## Deliver
 
-1. Implement the engine in `content-filtering` as one content script that
-   satisfies the SitePlugin contract for any valid document: container and text
-   extraction bounded by `item_text_byte_cap`, item identity, the minus control
-   with one OK sample, dim and reveal, generation checks, and `Degraded` when a
-   rule matches no element.
-2. Register and unregister the engine with `scripting.registerContentScripts`
-   for each imported site that is on and granted, and request that document's
-   host access inside the popup switch's own handler.
-3. Record the Safari behaviour checks for the request route and for
-   registration surviving a restart, as
-   [section 6](../../06-plugin-architecture.md#activation-on-a-page) requires
-   for the bundled path, with one fixture document.
+1. Implement the engine as one `SitePlugin` that, for any valid document,
+   discovers items by its `container` selectors, extracts the text of its
+   `text` selectors in order, joined with one newline and bounded by
+   `item_text_byte_cap`, gives each item an identity, and supplies the
+   presentation anchors.
+2. Report `Degraded` when a rule matches no element or an element has no text;
+   never report an empty extraction as a safe page.
+3. Re-validate a document with the task 080 validator before it reaches any DOM
+   query.
 
 ## Verification and evidence
 
-Engine fixture tests with the worst allowed document (8 rules of 4 selectors) over the synthetic 200-item feed: PERF-06 work counts, PERF-04 byte cap, SITE-01's off-site zero-extraction cases, BUDGET-04 equal stored text, PAIR-01's single OK sample. SITE-02's lint and build inspection for evaluated or injected document text. An SMK-01 journey dims, marks, reveals and removes on a fixture page.
+Engine fixture tests with the worst allowed document (8 rules of 4 selectors) over a synthetic 200-item feed: 40 queries per pass, bounded extraction, `Degraded` on a rule that matches nothing, and selectors outside the grammar never reaching a query. SITE-02's lint finds no `eval`, `new Function`, `Blob` or `data:` script URL, or dynamic import of document text.
 
 ## Stop conditions
 
-Do not evaluate, compile, inject or dynamically import a document's text. Do not let a document widen a cap, name an address, reach storage or choose a model. Do not register for a host without the user's grant, and do not fall back to a broader pattern than the document declares.
+Do not evaluate, compile, inject or dynamically import a document's text. Do not let a document widen a cap, name an address, reach storage or choose a model. Do not add messaging or presentation to the engine; the host owns them.
 
 ## Acceptance
 
-An imported fixture document dims and captures on a fixture page exactly as a bundled plugin does, loads no code while its site is off, and reports degraded extraction instead of guessing.
+The engine extracts items from any valid document within the caps, reports degraded extraction instead of guessing, and holds no host behavior.

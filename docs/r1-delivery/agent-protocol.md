@@ -34,7 +34,8 @@ the repository's AGENTS.md. The [index](README.md) owns task order and grouping.
    graph results; historical findings do not establish current behavior.
 3. Resolve `depends_on` through the index. Require accepted, merged prerequisite
    revisions and their evidence; record their full commit IDs in the handoff.
-   Task P01 also needs explicit repository-creation and import authorization.
+   Tasks P01, 036a, 066b and 066c also need explicit repository-creation
+   authorization, and P01 import authorization.
 4. Read nested instructions and inspect CI and maintained check entry points.
    Run the applicable baseline. Before `make` exists, use the task's direct
    documented checks; creating a target belongs to its infrastructure task.

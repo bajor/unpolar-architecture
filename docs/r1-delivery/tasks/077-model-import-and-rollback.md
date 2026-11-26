@@ -20,8 +20,9 @@ status: Planned
 ## Deliver
 
 1. Implement `ModelArtifactSource` import of a signed model release, with the
-   same `ArtifactValidation`, caps, contract and lineage checks as a bundled
-   artifact and no training CLI or producer report required.
+   pinned DecisionKit's `ArtifactValidation`, caps, contract and lineage checks,
+   the same as for a bundled artifact, and no training CLI or producer report
+   required; trust and key enrollment stay in this repository (section 32.4).
 2. Let the user choose each platform's model independently, activate atomically
    and roll back to the previous tuple or the starting model per device.
 3. Apply the download and trust rules of section 32 to a fetched release.
