@@ -1,0 +1,191 @@
+<pasted_content id="3dd5">
+│ Commit  │                                                                                            Change                                                                                            │
+├─────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ a4d7a92 │ Stale R1 scope fixed. The agent protocol, the agent templates, tasks 001, 012, 057 and 060 to 064, P05, the roadmap and sections 18 and 20 now describe R1 with inference, prebuilt defaults │
+│         │  and imports. Task 063 would otherwise have failed the release on the bundled models.                                                                                                        │
+├─────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ dfb5b74 │ ADR-0037: et/unpolar/unpolar-inference. It holds DecisionKit (contract, validation, the R1 engine BasalRuntime, preparation), the model import contract with its own version tags, a         │
+│         │ decisions command and a device harness. The app pins a tag; the training repository pins one too and no longer checks out the product.                                                       │
+├─────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 7736d00 │ ADR-0038: et/unpolar/unpolar-sites. It holds the plugin contract, the X and YouTube plugins, the site-document format with its engine, and published documents that the app links to on      │
+│         │ entire.com.                                                                                                                                                                                  │
+├─────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 155afc6 │ Backlog regrouped by repository: 110 cards, 7 of them new, each card one change in one repository.                                                                                           │
+├─────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 39c9220 │ Section 33, the experiments listed below.                                                                                                                                                    │
+└─────────┴──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+Model: basal-omni-pico on the Mac and its trim pico-t on iPhone and iPad. On 2026-11-26 it is still the only basal model that meets both the size caps and the license rule.
+
+Apple-native inference: nothing Apple ships can run a basal model in the extension today. pico has no Core ML or MLX export, and Foundation Models isn't basal and doesn't support Polish. So R1 uses the simplest working setup: llama.cpp on the CPU with Apple's Accelerate math library, and no GPU (Metal) on either platform. Core ML, MLX or Metal can be added later as a new engine without changing the app.
+
+Plugins: a plugin now only knows the page: which elements are items, their text, their identity and where to dim them. Activation, the OK sample, the minus control, dimming and messaging stay in the app.
+
+Go/no-go scheduling: the engine qualification card (078) now has about 30 prerequisite cards instead of about 90. This addresses the review's concern that the floor iPhone would be measured last.
+
+Julia-1 in the extension's JavaScript
+
+Not for R1:
+- iOS unloads the extension's background script when idle, and a JavaScript engine must reload the whole model into memory after every unload. The native handler maps the weights read-only for under 0.5 MB.
+- Nobody has shown WebGPU working inside a Safari extension.
+- On the floor iPad, GPU paths ran slower than the CPU and used more memory.
+
+Julia-1 itself is worth testing: it matches the decision contract (typed questions, a probability per answer) and accepts up to 8,192 tokens, which would remove the prompt-fit problem. The route that makes sense is Core ML in the native handler as a second engine. It isn't basal, though, so it needs your decision to lift REQ-BASAL-MODELS for iPhone and iPad. Its training data and Polish coverage aren't stated, and its probabilities aren't calibrated. pico-t stays the default until experiment 33.16 runs.
+
+Experiments to run (section 33)
+
+Stage 1:
+- 33.3: pico-t on the floor iPhone, which has never been measured: memory and time per item for 1 to 15 filters.
+- 33.7: on a Mac only, which storage window and filter limits fit the iPhone model's 1,024-token context.
+
+Stage 2:
+- 33.4: the engine inside a real Safari extension handler on iPhone and iPad.
+- 33.5: the full pico tokenizer, which capture needs, loaded beside the engine. This is the review's main memory risk.
+
+Stage 3:
+- 33.6: how many items scroll past per minute, counts only.
+- 33.8: battery cost of 5 minutes of inference.
+- 33.9: how long the handler keeps the model loaded.
+- 33.10: whether the OS version changes the model's answers, which decides whether an OS update must pause dimming.
+
+Any time:
+- 33.11: the five Safari behaviors the site switches assume.
+- 33.12: the TestFlight device-capability key on the floor iPad.
+- 33.13: whether macOS enforces its memory limit under pressure.
+- 33.14: whether the documents page on entire.com opens without an Entire account.
+- 33.15: whether the device lab runs unattended.
+- 33.17: Apple's beta review of the paste-import screen.
+- 33.18: redaction speed and Polish detection.
+
+Optional: 33.16, Julia-1 on Core ML.
+
+Each experiment states what changes in R1 if it fails. None evaluates answer quality.
+
+What could break
+
+- The memory check is split. The product now adds the engine's memory figure from the pinned contract to its own allocations. That figure is null until qualification, and a release fails on it.
+- REQ-IMPORTED-SITES has new wording. The preview now says the app checked the document's format, not where it came from, because the project will publish documents itself.
+- Entire account access is unknown. If reading the documents page needs an Entire account, the app's link must point elsewhere (33.14).
+- Open trail change. Trail change 16 from earlier is still open.
+- Checkpoint push. The pushes don't include Entire session checkpoints; uploading those is manual in this setup, and I didn't change that.
+
+Sources:
+- basal models by the author, basal README, pico GGUF files
+- Apple Intelligence languages, Foundation Models rate limits in extensions, language restriction thread
+- Julia-1 model card, mmBERT-small
+- WebKit: Safari 26.0, ONNX Runtime service worker issue
+</pasted_content id="3dd5">
+
+
+
+i connected ipad to this compueter, run all experinemts dont asm mey anythign jsut run them use this mac space i know externa store is not conected just make sureall experimets are run and we can proceed witth this architecture finlize it ad we know we won't hit th wall   ,. you have ipad unlocked connected run epxeiments there sna on this mac spand ass much tinea syo need
+
+---
+
+<task-notification>
+<task-id>b19j2ahaf</task-id>
+<tool-use-id>toolu_01Xiqt6qKNicybKACMtum9eH</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/847aa92e-ec8e-4876-b34d-2a28dd3a92c4/tasks/b19j2ahaf.output</output-file>
+<status>completed</status>
+<summary>Background command "Start macOS llama.cpp build in background" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>bdh1xzqrx</task-id>
+<tool-use-id>toolu_016GvcEzyFatxt8VHkv4PUBK</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/847aa92e-ec8e-4876-b34d-2a28dd3a92c4/tasks/bdh1xzqrx.output</output-file>
+<status>completed</status>
+<summary>Background command "Start pico-t trim and check mac build log" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>bxug9sqdp</task-id>
+<tool-use-id>toolu_01PGKHdWg45YPbJDSgfEGbN9</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/847aa92e-ec8e-4876-b34d-2a28dd3a92c4/tasks/bxug9sqdp.output</output-file>
+<status>completed</status>
+<summary>Background command "Start iOS cross-build of llama.cpp" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>b7xsqt479</task-id>
+<tool-use-id>toolu_01UbfroURmnBwtJjCGx9XDD1</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/847aa92e-ec8e-4876-b34d-2a28dd3a92c4/tasks/b7xsqt479.output</output-file>
+<status>completed</status>
+<summary>Background command "Render the four fixture sets" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>bv057a7dm</task-id>
+<tool-use-id>toolu_01VspdLUMyqruP6SqxQdzVsS</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/847aa92e-ec8e-4876-b34d-2a28dd3a92c4/tasks/bv057a7dm.output</output-file>
+<status>completed</status>
+<summary>Background command "Remove bad tokenizer file and restart fixture render" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>ba6fchrw5</task-id>
+<tool-use-id>toolu_01BCM1HkA7EcE5cormkkmrgy</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/847aa92e-ec8e-4876-b34d-2a28dd3a92c4/tasks/ba6fchrw5.output</output-file>
+<status>completed</status>
+<summary>Background command "Restart fixture render with chat template present" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>bvfz5d643</task-id>
+<tool-use-id>toolu_01QsLfHgvF5eskYUi4uswdiA</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/847aa92e-ec8e-4876-b34d-2a28dd3a92c4/tasks/bvfz5d643.output</output-file>
+<status>completed</status>
+<summary>Background command "Install app and push model to the iPhone" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>bpvb8cl6m</task-id>
+<tool-use-id>toolu_01Hzv5Yc52sjzBqMHE7CumcQ</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/847aa92e-ec8e-4876-b34d-2a28dd3a92c4/tasks/bpvb8cl6m.output</output-file>
+<status>completed</status>
+<summary>Background command "Install on iPad and push model and fixtures" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>b0litz4lp</task-id>
+<tool-use-id>toolu_017FG1uuAfojFBHcYacSkDbP</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/847aa92e-ec8e-4876-b34d-2a28dd3a92c4/tasks/b0litz4lp.output</output-file>
+<status>completed</status>
+<summary>Background command "Run the full case matrix on the iPad" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>bzmlfsn35</task-id>
+<tool-use-id>toolu_01E7n712V11dojShHoDvHNQQ</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/847aa92e-ec8e-4876-b34d-2a28dd3a92c4/tasks/bzmlfsn35.output</output-file>
+<status>failed</status>
+<summary>Background command "Rebuild openurl mode and check whether Safari accepted the URL" failed with exit code 144</summary>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>b9406c3xg</task-id>
+<tool-use-id>toolu_01M9R5faGPXUqdeAXiqTVSwp</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/847aa92e-ec8e-4876-b34d-2a28dd3a92c4/tasks/b9406c3xg.output</output-file>
+<status>completed</status>
+<summary>Background command "Build llama.cpp for the iOS simulator" completed (exit code 0)</summary>
+</task-notification>

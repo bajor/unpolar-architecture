@@ -1,0 +1,47 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01M8D21HP3VFMA56NZDM5PPW50",
+  "strategy": "manual-commit",
+  "branch": "docs/section-33-run-2026-11-26",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "docs/measurements/2026-11-26-33-10-readouts-across-devices/index.md",
+    "docs/measurements/2026-11-26-33-14-documents-page/index.md",
+    "docs/measurements/2026-11-26-33-18-redaction/index.md",
+    "docs/measurements/2026-11-26-33-3-picot-on-device/index.md",
+    "docs/measurements/2026-11-26-33-5-capture-tokenizer/index.md",
+    "docs/measurements/2026-11-26-33-7-prompt-fit/index.md",
+    "docs/measurements/2026-11-26-section-33-harness/index.md",
+    "docs/measurements/2026-11-26-section-33-not-run/index.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 390,
+    "cache_creation_tokens": 514506,
+    "cache_read_tokens": 63526962,
+    "output_tokens": 272470,
+    "api_call_count": 195
+  },
+  "redaction": {
+    "replacements": 23,
+    "layers": {
+      "betterleaks": 6,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 17,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
