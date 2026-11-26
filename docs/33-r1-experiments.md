@@ -67,24 +67,24 @@ Stages 1 and 2 decide whether R1 ships inference on iPhone and iPad with
 depend on the model and can run beside them. Experiment 33.16 is the owner's
 alternative for iPhone and iPad.
 
-| ID | Question | What it decides | Devices |
-|---|---|---|---|
-| 33.3 | Does `pico-t` fit and how slow is it on the floor iPhone? | iPhone inference in R1 | iPhone Air |
-| 33.4 | Is a Safari handler process heavier than the app process? | The ledger and the cap | iPhone Air, iPad Air M3 |
-| 33.5 | Can capture tokenize beside the engine? | The capture window's unit | iPhone Air |
-| 33.6 | How fast do items arrive while scrolling? | `max_active_filters`, prefetch | iPhone Air |
-| 33.7 | Which window and filter limits fit `n_ctx` 1,024? | Task 029's bound, filter limits | Mac host |
-| 33.8 | What does a 5-minute inference session cost in battery? | The energy budget, the lab method | All three |
-| 33.9 | How long does the handler keep the model? | Reload cost, prefetch | iPhone Air, MacBook Air M4 |
-| 33.10 | Does the OS build change the readouts? | The preparation stamp | All three |
-| 33.11 | Do the five Safari behaviors of section 6 hold? | Site switches, imported sites | Simulator, iPhone Air, Mac |
-| 33.12 | Does the gaming-tier key admit the floor iPad? | Store settings before submission | iPad Air M3, iPhone Air |
-| 33.13 | Does macOS enforce the handler limit under pressure? | The Mac cap, a helper process | MacBook Air M4 |
-| 33.14 | Can the documents page be read without an Entire account? | The app's documents link | Any, logged out |
-| 33.15 | Can the lab run the release rows unattended? | Release gates, task 017a | Lab Mac and all three |
-| 33.16 | Can Julia-1 run on Core ML in the handler? | A second iOS engine | iPhone Air, iPad Air M3 |
-| 33.17 | Does beta review accept the paste-import screen? | Imported sites in R1 | TestFlight |
-| 33.18 | Is redaction fast enough, and what does it detect in Polish? | The redaction budget | iPhone Air |
+| ID | Question | What it decides | Devices | 2026-11-26 |
+|---|---|---|---|---|
+| 33.3 | Does `pico-t` fit and how slow is it on the floor iPhone? | iPhone inference in R1 | iPhone Air | [part](measurements/2026-11-26-33-3-picot-on-device/index.md): iPad passes, iPhone locked |
+| 33.4 | Is a Safari handler process heavier than the app process? | The ledger and the cap | iPhone Air, iPad Air M3 | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
+| 33.5 | Can capture tokenize beside the engine? | The capture window's unit | iPhone Air | [fail](measurements/2026-11-26-33-5-capture-tokenizer/index.md) |
+| 33.6 | How fast do items arrive while scrolling? | `max_active_filters`, prefetch | iPhone Air | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
+| 33.7 | Which window and filter limits fit `n_ctx` 1,024? | Task 029's bound, filter limits | Mac host | [fail](measurements/2026-11-26-33-7-prompt-fit/index.md) |
+| 33.8 | What does a 5-minute inference session cost in battery? | The energy budget, the lab method | All three | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
+| 33.9 | How long does the handler keep the model? | Reload cost, prefetch | iPhone Air, MacBook Air M4 | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
+| 33.10 | Does the OS build change the readouts? | The preparation stamp | All three | [part](measurements/2026-11-26-33-10-readouts-across-devices/index.md): 2 of 3 devices |
+| 33.11 | Do the five Safari behaviors of section 6 hold? | Site switches, imported sites | Simulator, iPhone Air, Mac | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
+| 33.12 | Does the gaming-tier key admit the floor iPad? | Store settings before submission | iPad Air M3, iPhone Air | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
+| 33.13 | Does macOS enforce the handler limit under pressure? | The Mac cap, a helper process | MacBook Air M4 | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
+| 33.14 | Can the documents page be read without an Entire account? | The app's documents link | Any, logged out | [part](measurements/2026-11-26-33-14-documents-page/index.md) |
+| 33.15 | Can the lab run the release rows unattended? | Release gates, task 017a | Lab Mac and all three | [part](measurements/2026-11-26-section-33-not-run/index.md) |
+| 33.16 | Can Julia-1 run on Core ML in the handler? | A second iOS engine | iPhone Air, iPad Air M3 | [not started](measurements/2026-11-26-section-33-not-run/index.md) |
+| 33.17 | Does beta review accept the paste-import screen? | Imported sites in R1 | TestFlight | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
+| 33.18 | Is redaction fast enough, and what does it detect in Polish? | The redaction budget | iPhone Air | [fail on time, pass on recall](measurements/2026-11-26-33-18-redaction/index.md) |
 
 ## 33.3 `pico-t` on the floor iPhone
 
@@ -358,6 +358,43 @@ alternative for iPhone and iPad.
   2026-11-12 what redaction leaves.
 - **If slower.** The budget changes with the measurement before task 027, or
   redaction leaves the per-item path for capture only.
+
+## 33.19 The run of 2026-11-26
+
+**[verified]** Every experiment above was attempted on 2026-11-26 UTC on the
+floor Mac, the floor iPad, the floor iPhone and an iOS 26.2 simulator, from a
+harness rebuilt on local disk with the spike volume unmounted. The harness,
+its pinned inputs and its digests are
+[M-2026-11-26](measurements/2026-11-26-section-33-harness/index.md); the nine
+experiments that could not run, and the single action that unblocks each, are
+in [the not-run record](measurements/2026-11-26-section-33-not-run/index.md).
+
+What the results change, in the order the owner should read them:
+
+1. **33.7 fails and moves a number the backlog depends on.** With `n_ctx`
+   1,024 and the current filter limits, the largest storage window that fits
+   is **192 pico tokens** for Polish and 640 for English, and Ukrainian,
+   Chinese and emoji-dense filters do not fit at any window, including none at
+   all. REQ-RUNTIME-PROMPTS needs the decision 33.7 names before task 029.
+2. **33.5 fails on memory, not on correctness.** pico's vocabulary costs
+   68 MB beside the loaded engine, taking an app process to 181 MB against a
+   130 MB cap, so the capture window cannot count pico tokens with a run-time
+   tokenizer. The compact structures a tokenizer actually needs are about
+   8.5 MB, so a prebuilt mapped vocabulary is the candidate the owner has not
+   yet rejected.
+3. **33.18 fails its budget and passes its detection.** Redaction of a
+   2,000-character item costs 2.3 to 10.4 ms p95 on the floor iPad, against a
+   1 ms budget, and replaced 51 of 51 planted values including every Polish
+   phone and address format tested.
+4. **33.10 does not support dropping the OS build from the stamp**, and adds
+   `n_ubatch` to the preparation identity.
+5. **33.3 still has no iPhone row**, which keeps iOS inference in R1 resting
+   on an unmeasured device, and the iPad reproduced M-2026-11-24 within
+   0.4 MB from published inputs alone.
+6. **Stage 2 is one manual step away.** The signed app and its Safari
+   extension are installed on the iPad with the model staged beside them, and
+   a page runs the whole suite from a URL hash; switching the extension on in
+   Settings cannot be automated, on a device or in the simulator.
 
 **Acceptance:** each experiment has a dated measurement record with its rows
 and its pass or fail result; a failed experiment names the R1 change or the
