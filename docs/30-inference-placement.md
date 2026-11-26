@@ -15,6 +15,12 @@ into a model, and the item text is not shortened for speed
 (REQ-RUNTIME-PROMPTS, REQ-BASAL-MODELS, [ADR-0032](adr/0032-basal-runtime-prompts.md)).
 Only the Mac model is trained; the iPhone and iPad model is derived from it
 ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model)).
+**[user requirement, 2026-11-26; design choice]** The runtime and the model
+import contract live in their own repository, `et/unpolar/unpolar-inference`,
+as the `DecisionKit` package that the app and the training repository pin by
+tag; R1 starts with the simplest engine that runs the chosen model, and other
+engines plug in later behind the same interface
+([ADR-0037](adr/0037-inference-repository.md)).
 
 **Evidence.** [M-2026-11-11](measurements/2026-11-11-extension-model-load/index.md)
 loaded pico on all three floor devices inside the handler, with synthetic
@@ -32,7 +38,8 @@ Decision records: [ADR-0022](adr/0022-inference-placement.md),
 [ADR-0025](adr/0025-one-training-derived-ios-model.md),
 [ADR-0026](adr/0026-app-store-device-restriction.md),
 [ADR-0032](adr/0032-basal-runtime-prompts.md),
-[ADR-0033](adr/0033-user-filters-with-gates.md).
+[ADR-0033](adr/0033-user-filters-with-gates.md),
+[ADR-0037](adr/0037-inference-repository.md).
 
 ## 30.1 Facts that decide it
 
@@ -44,7 +51,7 @@ Decision records: [ADR-0022](adr/0022-inference-placement.md),
 | The footprint after load is the Metal backend plus the vocabulary, not a logged buffer. Metal charges 74 to 76 MB even at `n_gpu_layers` 0 and is removable only by building llama.cpp without it; the vocabulary charges about 0.28 KB per kept token, so 72 MB for pico and 14.7 MB for `pico-t`. Loading only pico's vocabulary costs 150.4 MB, above the 130 MB iOS cap by itself | **[measured]** [M-2026-11-24](measurements/2026-11-24-decision-runtime-spike/index.md) | The iOS profile needs both a Metal-free build (30.2) and a smaller vocabulary (30.3); this supersedes the earlier unexplained residue |
 | The compute reservation is sized for a whole micro-batch of full-vocabulary logits and is controlled by `n_outputs_max`, which defaults to `n_batch`: 503.0 MiB at `n_ubatch` 512, and 60.0 MiB when it is set to `n_seq_max`. The reservation is virtual, so cutting it did not move the measured peak, and a value below `n_seq_max` aborts the process | **[measured]** M-2026-11-24 | `n_outputs_max` is part of the envelope (30.2), and PERF-08 rejects a value below `n_seq_max` |
 | GPU paths on iPad: Core ML GPU units reached 124 to 187 MB and ran slower than CPU; llama.cpp Metal selected the GPU but returned no first logits | **[measured]** M-2026-11-11 | GPU is forbidden on iOS (PERF-08) |
-| "Safari extensions run in the background" (Apple engineer, about Foundation Models rate limits) | **[verified]** [Apple Developer Forums](https://developer.apple.com/forums/thread/789788) | Background restrictions may apply to the handler; every request must work after a cold start (30.6) |
+| "Safari extensions run in the background" (Apple engineer, about Foundation Models rate limits, which apply while the device is on battery and the process runs in the background) | **[verified]** [Apple Developer Forums](https://developer.apple.com/forums/thread/789788) | Background restrictions may apply to the handler; every request must work after a cold start (30.6). Foundation Models would be rate-limited in the handler on battery |
 | On iOS the containing app is usually not running while its extension runs, and the extension cannot call it | **[verified]** [App Extension Programming Guide](https://developer.apple.com/library/archive/documentation/General/Conceptual/ExtensibilityPG/ExtensionOverview.html) | No app-hosted inference on iOS |
 | `basal-omni-pico`: Q8_0 GGUF 811,843,104 bytes, Apache-2.0, base Qwen3.5-0.8B-Base (Apache-2.0), Polish and English; 24 layers (18 Gated DeltaNet, 6 attention), hidden size 1,024, tied embeddings, `"prompt": 2`. basal-2.0 models descend from Bielik v3, whose terms forbid processing personal data ([register](14-licensing-strategy.md#commercial-use-register)); the next basal-omni size, 1.0-mini, is 6,172 MB at Q6_K | **[verified]** [pico at `f5984597`](https://huggingface.co/Remek/basal-omni-pico/tree/f598459767ba6c7a1a911ba839011fe49f10957f), [pico GGUF at `f13a8cd5`](https://huggingface.co/Remek/basal-omni-pico-GGUF/tree/f13a8cd528e446dc705131373371e0755e3ad1cf) | pico is the only commercially usable basal model for the Mac cap, and the parent of the iOS model |
 | A basal model answers questions and answer options written in the request, per call, with a probability per option; the state comes before the question, so the prompts of several questions share the state's tokens | **[verified]** [basal README and FORMAT2.md at `50ce7997`](https://github.com/rkinas/basal/blob/50ce7997520b336e214d6f916aa3e0e4ed83cdc7/docs/FORMAT2.md) | The app asks the user's filters at run time and reads the state once per item (30.5) |
@@ -52,18 +59,26 @@ Decision records: [ADR-0022](adr/0022-inference-placement.md),
 | For pico on llama.cpp, several sequences in one `llama_decode` returned non-finite logits (300 of 300 prompts at 16 per decode, 0 of 300 at one) | **[verified]** basal `engine.py`, `GGUFBackend` | One sequence per `llama_decode` (PERF-08) |
 | basal breaks every special token written in request text with a zero-width space, so page text cannot close the user turn | **[verified]** basal WHATS_NEW 2.5.4 and `prompt.py` | The Swift renderer does the same (DEC-01) |
 | No published basal model fits the iOS handler; basal announces a 2.0 nano for later | **[verified]** basal README | The iOS model is derived from pico until a basal model fits (30.3) |
+| On 2026-11-26 the author publishes 53 basal model repositories, and the smallest is still `basal-omni-pico` at 0.8B parameters; the README plans "the final 2.0 family nano / mini / max / ultra" for later. The basal-1.x and basal-2.0 models are fine-tuned from Bielik, and the basal-omni mini models are about 6 GB | **[verified, 2026-11-26]** [author's model list](https://huggingface.co/models?author=Remek&search=basal) and [basal README](https://github.com/rkinas/basal) at v2.8.1 | pico is still the only basal model that meets both the size caps and the license rule, and the owner chose it on 2026-11-26 ([ADR-0037](adr/0037-inference-repository.md)) |
+| pico is published as safetensors and one Q8_0 GGUF file, `basal-omni-pico-Q8_0.gguf`, plus a copy with LM Studio metadata; the author publishes MLX exports only for larger basal models and no Core ML export of any | **[verified, 2026-11-26]** [pico GGUF files at `f13a8cd5`](https://huggingface.co/Remek/basal-omni-pico-GGUF/tree/f13a8cd528e446dc705131373371e0755e3ad1cf), basal README | No Apple-native runtime can load a published pico file; R1 runs llama.cpp with Apple's Accelerate BLAS (30.2) |
+| `SupersonicLabs/Julia-1`, published 2026-09-25: a 144.3M-parameter decision model, not a text generator, built on `jhu-clsp/mmBERT-small` (MIT, a ModernBERT encoder of 22 layers, hidden size 384 and a 256,000-token Gemma 2 vocabulary, trained on "over 1800 languages") with a two-layer decision head. It takes a state and typed questions, `noul`, `choice` or `score` with 2 to 20 options of at most 48 tokens, supplied at run time, and returns "full softmax probabilities"; the card states no calibration, names no training data and does not list Polish. Weights Apache-2.0, 577 MB at float32; an ONNX export in a separate repository is said to run on ONNX Runtime WebGPU; no Core ML export; an 8,192-token combined input limit | **[verified, 2026-11-26]** [card at `9c4e0c58`](https://huggingface.co/SupersonicLabs/Julia-1/tree/9c4e0c5870f7841fb74a23033eab723b3fea7bd7), [mmBERT-small card](https://huggingface.co/jhu-clsp/mmBERT-small); its `provenance.json` and the ONNX repository are unread | A Jev-type candidate for a second iPhone and iPad engine on Core ML (30.3); not basal (REQ-BASAL-MODELS) |
+| WebGPU shipped in Safari 26 on macOS, iOS, iPadOS and visionOS; no source states that it is available to a Safari web extension's background or service worker on iOS, and ONNX Runtime reports its WebGPU and WebAssembly backends unavailable in a Chrome extension service worker | **[verified]** [WebKit, Safari 26.0](https://webkit.org/blog/17333/webkit-features-in-safari-26-0/), [onnxruntime issue 20876](https://github.com/microsoft/onnxruntime/issues/20876); the Safari extension case is **[assumption]** | Inference in the extension's JavaScript is not an R1 route (30.3) |
+| Apple Intelligence, which Foundation Models needs, supports English, Danish, Dutch, French, German, Italian, Norwegian, Portuguese, Spanish, Swedish, Turkish, Vietnamese, Chinese (simplified and traditional), Japanese and Korean, with the device and Siri language set to the same one; Polish is not listed | **[verified, page dated 2026-11-05]** [Apple support](https://support.apple.com/en-us/121115) | Foundation Models cannot answer Polish filters, and it is not a basal model |
 
 ## 30.2 Shared design
 
 ```text
-Legend: --> call or message; [ ] component; { } platform-specific part.
+Legend: --> call or message; [ ] component; { } platform-specific part;
+        everything between the two ==== lines comes from the pinned
+        DecisionKit tag of et/unpolar/unpolar-inference (ADR-0037).
 
 [content script] --> [background: visible-first queue, one request
                       in flight per tab, stale items dropped]
                           |  sendNativeMessage (bounded batch of items)
                           v
      [native handler: InferencePort on one serial model executor]
-                          |
+                          |  model-management calls a DecisionEngine
+==========================|=========================================
                           v
      [BasalRuntime: format-2 prompt per active filter, the state read
       once per item, one sequence per llama_decode]
@@ -71,9 +86,10 @@ Legend: --> call or message; [ ] component; { } platform-specific part.
             +-------------+--------------+
             v                            v
  {iOS: ios-decision model,      {macOS: macos-decision model,
-  llama.cpp on CPU}              llama.cpp on CPU}
+  llama.cpp CPU, Accelerate}     llama.cpp CPU, Accelerate}
             |                            |
             +-------------+--------------+
+==========================|=========================================
                           v
       [FilterObservation per item and filter] --> [pure Swift policy:
                           |                        filter gates, reveal]
@@ -94,10 +110,21 @@ Legend: --> call or message; [ ] component; { } platform-specific part.
   readout of the codes at the last position, the temperatures of the
   calibration file and the `noul`, `choice` and `score` answers. It is the
   same Swift code on both platforms and is verified against the basal
-  engine (DEC-01). It belongs to `model-management`: the format-2 rules are
-  pure Domain functions and the llama.cpp calls are an adapter, which
-  composition supplies as `content-filtering`'s `InferencePort`
+  engine (DEC-01). It is part of DecisionKit in the inference repository:
+  the format-2 rules are pure functions and the llama.cpp calls are an
+  adapter. `model-management` adapts DecisionKit's `DecisionEngine` to
+  `content-filtering`'s `InferencePort`, and composition wires it
   ([section 4](04-component-architecture.md)).
+- **Engines plug in [design choice, 2026-11-26].** `DecisionEngine` is the
+  only interface the app calls: load a prepared tuple within its envelope,
+  decide one item's typed questions, report the footprint, and unload. R1 has
+  one engine, `BasalRuntime` on llama.cpp. A model's manifest names its
+  `runtime`, and the app refuses a runtime that its pinned DecisionKit does
+  not contain (MODEL-03). A later engine, for example Core ML or MLX once a
+  basal export or a measured conversion exists, or Metal on the Mac, arrives
+  as a DecisionKit release with its own envelope, ledger and device
+  measurement, and the app takes it by moving its pin
+  ([ADR-0037](adr/0037-inference-repository.md)).
 - **Profile manifest.** Each model artifact carries a manifest: `profile`
   (`ios-decision` or `macos-decision`), the basal directory files
   (`basal.json` with `"prompt": 2`, tokenizer, chat template, calibration
@@ -105,7 +132,8 @@ Legend: --> call or message; [ ] component; { } platform-specific part.
   (`basal_base_sha256`, the digest of any adapter fused into the weights, and
   for a derived model `derived_from` and its derivation record digest), artifact bytes and
   digest, the ledger load increment, runtime and the envelope shapes it
-  supports. `ArtifactValidation` rejects a manifest whose bytes exceed the
+  supports. `ArtifactValidation`, in DecisionKit's `ModelAdmission`, rejects
+  a manifest whose bytes exceed the
   profile cap (MODEL-03), whose profile does not match the platform, whose
   lineage does not end at a registered basal base, or whose contract fields
   are missing or contradict the files (MODEL-03, MODEL-04, DEC-02).
@@ -121,7 +149,8 @@ Legend: --> call or message; [ ] component; { } platform-specific part.
   `macos-decision` when it loads within the memory guard and passes the
   first-run latency self-check, and otherwise ML pauses with a status. There
   is no second model.
-- **Preparation** happens in the containing app when it runs: verify
+- **Preparation** happens in the containing app when it runs, through
+  DecisionKit's `ModelPreparation`: verify
   digests, write the artifacts to the App Group container, run the
   self-check (load, the option-code check, one fixture decision) and write a
   **preparation stamp** next to the artifact. GGUF weights need no
@@ -158,20 +187,23 @@ From M-2026-11-11 and basal's own measurement; PERF-08 enforces the
 | Backend | iOS and iPadOS | macOS | Evidence |
 |---|---|---|---|
 | llama.cpp CPU, mapped, repacking off, one sequence per decode | **Default** | **Default** | **[measured]** Mac pico peak 248 MB with one sequence, 414 MB with 8; iOS `pico-t` peak 118.3 MB with the 30.3 envelope (M-2026-11-24) |
-| llama.cpp Metal | **Forbidden, and excluded from the build** | Not used until measured; the measured Mac rows of M-2026-11-11 and M-2026-11-24 were taken with it linked | **[measured]** iPad: GPU selected, no first logits (M-2026-11-11). `n_gpu_layers` 0 does not exclude it: the prebuilt framework assigns part of the graph to Metal, logs a 30.1 MiB `MTL0` buffer, charges 74 to 76 MB and runs 1.5 times faster than the same release built without it (M-2026-11-24) |
+| llama.cpp Metal | **Forbidden, and excluded from the build** | **Not in R1:** both platforms build without it ([ADR-0037](adr/0037-inference-repository.md) decision 2); the measured Mac rows of M-2026-11-11 and M-2026-11-24 were taken with it linked | **[measured]** iPad: GPU selected, no first logits (M-2026-11-11). `n_gpu_layers` 0 does not exclude it: the prebuilt framework assigns part of the graph to Metal, logs a 30.1 MiB `MTL0` buffer, charges 74 to 76 MB and runs 1.5 times faster than the same release built without it (M-2026-11-24) |
 | Accelerate BLAS (`GGML_BLAS` with the Apple vendor) | **On** | **On** | **[measured]** M-2026-11-24: on the floor iPad it costs about 27 MB of peak and gives 1.9 to 2.8 times the speed, so `pico-t` is 118.3 MB and 2,930 ms per item with it against 91.6 MB and 5,427 ms without |
 | Several sequences in one `llama_decode` | **Forbidden** | **Forbidden** | **[verified]** non-finite logits for pico (30.1) |
 | llama.cpp weight repacking, `mlock`, memory mapping off | **Forbidden** | **Forbidden** | **[measured]** repacking replaced 506 MiB of mapped weights with a 761.88 MiB copy in process memory (977 MB after load instead of 177 MB, peak 1,009 to 1,165 MB) and made prefill about 10 times slower |
-| Core ML, any compute unit | Not used | Not used | No basal model ships a Core ML export; the encoder rows of M-2026-11-11 stay as history |
+| Core ML, any compute unit | Not used | Not used | No basal model ships a Core ML export, which was still true on 2026-11-26 (30.1); the encoder rows of M-2026-11-11 stay as history. A measured conversion of pico would be a later engine (ADR-0037) |
+| MLX | Not used | Not used | The author publishes no MLX export of pico (30.1); on the Mac MLX was rejected because it wires weights that cannot be swapped (30.4) |
+| Foundation Models | Not used | Not used | Not a basal model, and Polish is not a supported language (30.1) |
 
 ### The llama.cpp build is part of the envelope
 
 **[design choice, measured]** Two settings that decide most of the handler's
 footprint are chosen when llama.cpp is built, not when it is configured, so
-the release tag alone does not identify the runtime. The extension targets of
-both platforms build their own XCFramework from the pinned `b12110` source
-with `GGML_METAL=OFF` and `GGML_BLAS=ON` (Apple vendor), and the envelope
-records the resulting binary's digest beside the tag.
+the release tag alone does not identify the runtime. The inference repository
+builds one XCFramework per platform from the pinned `b12110` source with
+`GGML_METAL=OFF` and `GGML_BLAS=ON` (Apple vendor), DecisionKit links it, and
+the envelope in its contract records the resulting binary's digest beside the
+tag ([ADR-0037](adr/0037-inference-repository.md)).
 
 The reason is that nothing a running handler can do removes the Metal charge.
 A `llama_model_params.devices` list holding only the CPU device does not
@@ -206,7 +238,41 @@ encoder (another architecture with fixed outputs that cannot be asked a new
 question; rejected by the owner on 2026-11-20), GPU compute (30.2),
 non-basal small decoders such as SmolLM2-135M, Qwen3-0.6B and Gemma 3 270M
 (REQ-BASAL-MODELS), Foundation Models (no Polish, not basal, rate-limited
-in Safari extensions), JavaScript inference (non-persistent background).
+in Safari extensions), JavaScript inference in the extension, including the
+owner's 2026-11-26 question about Julia-1 on ONNX Runtime WebGPU (below).
+
+**Inference in the extension's JavaScript [design choice, 2026-11-26].**
+Rejected for R1, for four reasons. The iOS background is non-persistent
+([section 6](06-plugin-architecture.md#official-platform-constraints)), and a
+JavaScript engine holds its weights in its own memory, so every unload means
+reading and uploading the whole model again, where the handler maps them
+read-only for under 0.5 MB (30.1). WebGPU inside a Safari web extension context
+is unverified (30.1). On the floor iPad the GPU paths were slower than the CPU
+and cost more memory **[measured, M-2026-11-11]**, and iOS 27 restricts
+background accelerator use ([section 29.2](29-device-performance.md#292-measured-facts)).
+And it would move inference out of the native handler, where the memory guard,
+the governor and recovery live (29.9, 30.6), into TypeScript, which is a thin
+adapter here ([section 5.3](05-monorepo.md#53-layout)).
+
+**Julia-1 as a second engine [design choice, 2026-11-26; owner decision
+needed].** The model itself fits the decision contract closely on iPhone and
+iPad: typed questions asked at run time, a probability per option, a combined
+input limit of 8,192 tokens, and an encoder of the width M-2026-11-11
+measured in the handler under Core ML (a 29.5 MB compiled encoder peaked at
+4.5 to 11.7 MB and took 3.2 to 3.6 ms per 128 tokens on the CPU
+**[measured]**; Julia-1 has 22 layers to that encoder's 12). Its one tighter
+limit is 48 tokens per option, which a 60-character answer can exceed in
+scripts that tokenize badly **[assumption]**, so TOK-01's worst-case fixtures
+would decide it. The route that makes sense is Core ML in the handler, as a second DecisionKit
+engine behind `DecisionEngine`
+([ADR-0037](adr/0037-inference-repository.md) decision 4), not JavaScript.
+It is not an R1 default: it is not basal (REQ-BASAL-MODELS) and has another
+architecture than the Mac model (REQ-ONE-TRAINING), which only the owner can
+change, its conversion to Core ML is unbuilt and unmeasured **[assumption]**,
+its probabilities are uncalibrated, its training data and its Polish coverage
+are not stated, and the register has no entry for it (LIC-01). `pico-t` stays
+the iPhone and iPad default until those are settled; the measurable ones are
+30.9 item 10.
 
 ## 30.4 macOS profile: `macos-decision`
 
@@ -216,7 +282,7 @@ in Safari extensions), JavaScript inference (non-persistent background).
 | Model | `Remek/basal-omni-pico-GGUF`, file `basal-omni-pico-Q8_0.gguf`, 811,843,104 bytes, SHA-256 `f8ef7349c730fca055c01255cdaa5c7b94848285d634b61996bbde5835437354` **[measured; verified unchanged at revision `f13a8cd5`]**, unchanged: no adapter, head or question is baked into the stock model |
 | Role | The primary model: the only model trained or fine-tuned, and the parent of every `ios-decision` artifact (8.10) |
 | Why pico | Only commercially usable basal file under the 900 MB artifact cap (30.1); Werdykt 0.660 against 0.618 for basal-2.0-mini **[verified, basal README]**; the model basal's fine-tuning guide tested end to end on a Mac. Trade-off: out of domain its calibrated answers are overconfident (ECE 0.138 on Werdykt **[verified, pico card]**); the user's thresholds apply to these probabilities (30.5) |
-| Runtime | llama.cpp release `b12110`, built from source with `GGML_BLAS=ON` and pinned by the binary's SHA-256, CPU backend, through `BasalRuntime` (30.2). Temperatures from the model's `CALIBRATION.json` (the GGUF repository's `CALIBRATION.gguf.json` holds the same temperatures **[verified]**), one option order as the file states. Metal is partly measured: linking it costs 74 to 76 MB of footprint, which the 730 MB Mac cap can afford, and gives 1.5 times the speed on the same prompts **[measured, M-2026-11-24]**; whether the Mac profile takes that trade is still open (30.9 item 3) |
+| Runtime | llama.cpp release `b12110`, built from source with `GGML_BLAS=ON` and pinned by the binary's SHA-256, CPU backend, through `BasalRuntime` (30.2). Temperatures from the model's `CALIBRATION.json` (the GGUF repository's `CALIBRATION.gguf.json` holds the same temperatures **[verified]**), one option order as the file states. Metal is partly measured: linking it costs 74 to 76 MB of footprint, which the 730 MB Mac cap can afford, and gives 1.5 times the speed on the same prompts **[measured, M-2026-11-24]**. R1 does not take that trade: the Mac uses the same Metal-free CPU build as iOS, and Metal can return as a Mac engine variant after its own measurement ([ADR-0037](adr/0037-inference-repository.md) decision 2) |
 | Envelope | `load_mode = MMAP`, `use_extra_bufts = false`, `kv_unified` on, `n_ctx` 2,048, `n_batch` and `n_ubatch` 512 and 4 threads **[measured configuration, M-2026-11-11]**; `n_seq_max` 2, `n_outputs_max` 2 and one sequence per `llama_decode` **[measured, M-2026-11-24]**. The M-2026-11-11 rows and the Mac rows of M-2026-11-24 were taken with the prebuilt XCFramework, which links Metal and assigns part of the graph to it even at `n_gpu_layers` 0, so they are not CPU-only rows (30.2) |
 | Request | One format-2 prompt per asked filter: the template and system message, the item text as the state, the filter's question and options, and the prefill `{"answer": "` (30.5) |
 | Memory | 1 sequence: 177 MB after load, peak 234 to 248 MB. 8 sequences: 325 MB after load, peak 390 to 414 MB **[measured]**. 2 sequences are unmeasured and bounded by those rows; ledger in 29.4 |
@@ -255,8 +321,9 @@ user's filters at run time and uses only basal models
   validation and at load. A model or manifest with a category head, a fixed
   question list or prompt text of its own is refused (DEC-02).
 - **Lineage (REQ-BASAL-MODELS).** The manifest names its basal base by
-  digest, and the base must be in the app's register of basal bases
-  (`features/model-management/basal-register`). Each derivation step (an
+  digest, and the base must be in the register of basal bases that the
+  inference repository's contract holds, in the version the app was built
+  with ([ADR-0037](adr/0037-inference-repository.md)). Each derivation step (an
   adapter fused by `basal-fuse-adapter`, a vocabulary trim, a distillation)
   names its parent digest. A
   model whose chain does not end at a registered base is refused (MODEL-03).
@@ -269,11 +336,14 @@ user's filters at run time and uses only basal models
   platform's model separately, and the iPhone and iPad model need not be
   derived from the Mac model (8.10 rule 5). `ArtifactValidation` checks
   format, profile, caps, contract and lineage (MODEL-03, DEC-02); the memory
-  guard and governor apply as for bundled models. The contract above, its conformance fixtures, the
-  profile caps and the register of basal bases are published as one versioned
-  package in the product repository and are the only authority on what a device
-  accepts; the training repository pins that package and cannot widen it
-  ([ADR-0036](adr/0036-separate-training-repository.md)). Users make models
+  guard and governor apply as for bundled models. The contract above, its
+  conformance fixtures, the profile caps and envelopes and the register of
+  basal bases are published as one versioned package by the inference
+  repository, `et/unpolar/unpolar-inference`, and the copy the app was built
+  with is the only authority on what a device accepts. The product and the
+  training repository pin that package by tag and cannot widen it
+  ([ADR-0036](adr/0036-separate-training-repository.md),
+  [ADR-0037](adr/0037-inference-repository.md)). Users make models
   with the open-source toolkit (`local-training train`, `derive`, `check` and
   `package`, section 8.11), or directly with basal's own `basal-finetune`,
   `basal-fuse-adapter`, `basal-export-gguf` and `basal-calibrate` and then
@@ -496,8 +566,9 @@ belongs to R3 production, not R1 artifact acceptance:
 1. **The decision-runtime spike (30.10)**, before any inference number is
    set. It blocks the release of both profiles.
 2. iPhone P1: lifetime with the model resident under iOS 27 rules.
-3. Mac P1: lifetime with pico resident, Metal, and whether macOS enforces its
-   1,000 MiB ledger limit under memory pressure.
+3. Mac P1: lifetime with pico resident, and whether macOS enforces its
+   1,000 MiB ledger limit under memory pressure. Metal is out of R1
+   ([ADR-0037](adr/0037-inference-repository.md) decision 2).
 4. Energy: a 5-minute battery run with the maximum number of active filters
    on each floor device.
 5. Hidden-page, background and locked states; handler lifetime beyond 300 s.
@@ -510,6 +581,15 @@ belongs to R3 production, not R1 artifact acceptance:
    and, if the spike chose a student, one distillation, each with the device
    checks of the result.
 9. Decide (owner): the example filters of the starter library (30.7).
+10. Julia-1 as a second iPhone and iPad engine (30.3): read its
+    `provenance.json` and enter it in the register or exclude it (LIC-01);
+    convert it to Core ML and match its Python reference within MODEL-05's
+    tolerance; measure the handler footprint, the tokenizer's resident cost,
+    Polish tokens per character and per-item latency for 1, 5, 10 and 15
+    filters on the floor iPhone and iPad. Then the owner decides whether a
+    non-basal model may run on iPhone and iPad (REQ-BASAL-MODELS,
+    REQ-ONE-TRAINING); nothing is evaluated for quality or compared with
+    `pico-t` ([ADR-0029](adr/0029-llm-named-clusters-no-evaluation.md)).
 
 **Acceptance:** each profile's model passes MODEL-01 to MODEL-05, DEC-01,
 DEC-02, PERF-01 and PERF-08 on the required devices of section 29.5, with 3
@@ -520,15 +600,17 @@ forced-termination test.
 
 **[design choice]** No new inference number (`n_ctx`, `n_ubatch`, threads,
 sequences, `max_active_filters`, `item_latency_p95_max_ms`) is written to
-`perf/budgets.yaml`, a manifest or any document before this spike produces
-it. The Mac envelope values measured in M-2026-11-11 (`n_ctx` 2,048,
+the inference contract's `profiles.yaml`, the product's `perf/budgets.yaml`, a
+manifest or any document before this spike produces it. The Mac envelope values measured in M-2026-11-11 (`n_ctx` 2,048,
 `n_batch` and `n_ubatch` 512, 4 threads) cite that record and are rechecked
 here with format-2 prompts. Until then values are `null`, release builds fail on `null` (29.8),
 tests use labeled fixture values that prove logic and not performance
 (BUDGET-03), and no document claims what a filter costs on a device. The
 spike runs under the 29.8 protocol on the three floor devices with the real
-`BasalRuntime`, and records device, OS build, runtime, model and tokenizer
-digests. Device rows run inside Safari under the
+`BasalRuntime`, in the inference repository's `bench/` harness, whose minimal
+containing app and Safari extension run the engine in a real extension
+handler process ([ADR-0037](adr/0037-inference-repository.md)), and records
+device, OS build, runtime, model and tokenizer digests. Device rows run inside Safari under the
 [physical-device protocol](research/pico-mobile-protocol.md), which defines
 the fixtures, watchdog, Mac reference and per-device verdicts.
 
@@ -553,7 +635,7 @@ the floor Mac and the floor iPad only:
 | 2 Trim | Done. `pico-t` exists: 40,000 kept tokens, 39,433 merges, 575,619,136 bytes. Fed identical token pieces it matches pico bit for bit; fed the same text it does not, because no realistic prompt tokenizes identically, and the answers move by up to 0.38 (8.10) |
 | 3 Memory | Answered for the Mac and the iPad, and the breakdown by step found that the unexplained footprint is the Metal backend and the vocabulary (30.1). The floor iPhone and the handler stay open |
 | 4 State reuse | Answered: the sequence copy is exact and cheapest (30.5 item 5) |
-| 5 Latency | Answered for 1 and 10 filters on the Mac and the iPad, with the corrected cost model (30.5 item 10). The floor iPhone, the 5 and 15 filter points and Metal on the Mac stay open |
+| 5 Latency | Answered for 1 and 10 filters on the Mac and the iPad, with the corrected cost model (30.5 item 10). The floor iPhone and the 5 and 15 filter points stay open; Metal on the Mac left R1 on 2026-11-26 (ADR-0037) |
 | 6 Tokenizer on the host | Answered: the full and the trimmed tokenizer load without weights and give llama.cpp's token IDs |
 | 7 Decision | Open. `pico-t` is the candidate to qualify; every value stays `null` until the qualifying tier runs |
 
@@ -575,20 +657,25 @@ the floor Mac and the floor iPad only:
    first token within the MODEL-05 tolerance; cost of each.
 5. **Latency.** Per-item p50 and p95 for 1, 5, 10 and 15 active filters,
    with the state at the storage window and at the median fixture length, on
-   all three devices; Metal on the Mac.
+   all three devices, with the R1 build that has no Metal.
 6. **Tokenizer on the host.** The full and trimmed tokenizers load without
    model weights on Buildkite hosts (TOK-01; HYG-01 keeps weights out of
    git), and page text with special-token strings yields only ordinary
    tokens after neutralization.
 7. **Decision.** `n_ctx`, `n_batch`, `n_ubatch`, threads, `n_seq_max`,
-   `state_reuse`, `max_active_filters`, `item_latency_p95_max_ms`, and
-   `pico-t` or a distilled student for iOS, each cited to its measurement
-   record.
+   `state_reuse`, the engine peak, and `pico-t` or a distilled student for
+   iOS, written to the inference contract's `profiles.yaml`; the per-item cost
+   by number of filters, written to the measurement record. The product
+   derives `max_active_filters` and `item_latency_p95_max_ms` in its own
+   `perf/budgets.yaml` from that record and confirms them with PERF-01 in its
+   own handler. Each value cites its measurement record.
 
 **Before the qualifying run: three harness defects [verified].** The
 feasibility harness is kept unchanged and pinned by digest
 ([M-2026-11-24](measurements/2026-11-24-decision-runtime-spike/index.md)),
-so these are fixed in the live harness, not in the archived copy. It
+so these are fixed in the inference repository's `bench/`, which becomes the
+live harness's versioned home, and not in the archived copy
+([ADR-0037](adr/0037-inference-repository.md)). It
 reports a missing or unreadable `--fixtures` file exactly as it reports no
 `--fixtures` at all: the full footprint rows, one `no-fixtures` event and
 exit status 0, which reads as a passing configuration. It skips a fixture
@@ -598,7 +685,8 @@ concatenated one. The qualifying run must fail loudly in all three cases
 before it writes a row
 ([harness limits](measurements/2026-11-24-decision-runtime-spike/source/README.md)).
 
-**Acceptance:** a measurement record under `docs/measurements/` with every
+**Acceptance:** a measurement record in the inference repository with every
 row repeatable on 3 consecutive fresh-process runs (29.8), every value it
-sets in `perf/budgets.yaml` `decision_runtime` and `envelope` citing that
-record (BUDGET-03), and a maintainer unblock for the protected path (POL-01).
+sets in the contract's `profiles.yaml` and in the product's
+`perf/budgets.yaml` `decision_runtime` citing that record (BUDGET-03), and a
+maintainer unblock for the protected path in each repository (POL-01).

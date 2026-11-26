@@ -27,10 +27,11 @@ Never add training or sync/export dependencies before R3 (REL-01).
   measurement. Never add an in-app device check, a device allowlist or a
   not-supported screen (DEV-01); a slower admitted device gets the governor's
   step-down and fails open.
-- Both profiles run basal models through `BasalRuntime` on llama.cpp CPU and
-  must meet their budgets there. Metal is forbidden on iOS (no first logits on
-  the iPad in M-2026-11-11) and unused on the Mac until measured; never put
-  more than one sequence in one `llama_decode` (architecture section 30.2).
+- Both profiles run basal models through the pinned DecisionKit engine,
+  `BasalRuntime` on llama.cpp CPU, and must meet their budgets there. R1 builds
+  it without Metal on both platforms (ADR-0037); the engine owns its settings,
+  so never configure llama.cpp or link another runtime from this directory
+  (architecture section 30.2).
 - One serial executor owns each loaded model: one load or item at a time.
   Write the in-flight marker before each item and step down when a new process
   finds a stale one (architecture section 30.6).

@@ -9,9 +9,11 @@ and installation protocol for REQ-TRANSFER-CONSENT, REQ-ENCRYPTED-TRANSIT and
 REQ-MODEL-ATOMIC. It refines the [contracts](07-module-catalog-contracts.md),
 not the [product intent](02-product-business-architecture.md#20-product-intent-and-user-control).
 Device-sync owns export, `local-training` owns computation and publication in
-its own repository ([ADR-0036](adr/0036-separate-training-repository.md)), and
-model-management owns import, the published import contract and local
-activation. Premium remains future-only.
+its own repository ([ADR-0036](adr/0036-separate-training-repository.md)),
+the inference repository publishes the import contract, the release schema and
+the signature check in DecisionKit
+([ADR-0037](adr/0037-inference-repository.md)), and model-management owns
+import, trust and local activation. Premium remains future-only.
 Gates below refer to [section 20](20-enforcement.md); none is implemented here.
 **[design choice]** Model import/trust/install and download security apply from
 R1; dataset transfer and training apply from R3. R1 has no dataset path
@@ -280,7 +282,8 @@ has no training credentials and never downloads or prepares models.
    current platform's blobs; iOS verifies signed primary provenance without
    downloading Mac weights.
 2. Prepare without compiling: GGUF weights are mapped as they are. Load the
-   tuple once through `BasalRuntime` off the main thread, run the option-code
+   tuple once through DecisionKit's `ModelPreparation` and the pinned
+   `BasalRuntime` off the main thread, run the option-code
    check and synthetic finite-readout fixtures, then check that the longest
    prompt of the saved filters fits the profile's context (DEC-02), with disk
    and memory admission checks. A failed load or check does not activate.

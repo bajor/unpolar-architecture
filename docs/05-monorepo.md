@@ -5,8 +5,11 @@ status: Proposed
 # 5. Repositories and the product monorepo
 
 **[design choice]** All product code lives in one monorepo, `et/unpolar/unpolar`,
-except the training framework, which is its own repository pinned to the
-product repository's model import contract
+except the parts that change for their own reasons and plug in through a
+published, pinned contract: the decision engine and the model import contract
+in `et/unpolar/unpolar-inference`
+([ADR-0037](adr/0037-inference-repository.md)), and the training framework,
+which pins that contract
 ([ADR-0036](adr/0036-separate-training-repository.md)). One module registry
 describes every module of the monorepo and its dependencies. Git hooks,
 Buildkite and agents all read that registry, so "what does this change break?"
@@ -16,8 +19,9 @@ has one answer everywhere. Decision record: [ADR-0019](adr/0019-product-monorepo
 
 | Repository | Host | Purpose | Agent instructions |
 |---|---|---|---|
-| `unpolar` | Entire, `et/unpolar/unpolar` | Product: Apple app, Safari extension, site plugins, contracts, the model import contract, perf harness, repo tooling, app-specific skills and pipelines. No training code | [root template](../agents/unpolar/AGENTS.md) plus nested templates |
-| `unpolar-training` | Entire, `et/unpolar/unpolar-training` | The open-source training framework, `local-training`: `scrub`, `cluster`, `train`, `derive`, `check`, `package`, their fixtures, guide and pipelines. Pins `unpolar` in `model-import.lock.json` and runs its checks (MODEL-08, TOOL-01). Produces the R1 iOS default and, from R3, personal models ([ADR-0036](adr/0036-separate-training-repository.md)) | [template](../agents/unpolar-training/AGENTS.md) |
+| `unpolar` | Entire, `et/unpolar/unpolar` | Product: Apple app, Safari extension, site plugins, contracts, perf harness, repo tooling, app-specific skills and pipelines. Pins `unpolar-inference` by tag in `Package.resolved`. No decision runtime, no model import contract and no training code | [root template](../agents/unpolar/AGENTS.md) plus nested templates |
+| `unpolar-inference` | Entire, `et/unpolar/unpolar-inference` | The decision engine for iOS and macOS as the Swift package `DecisionKit` (`DecisionContract`, `ModelAdmission`, `BasalRuntime` over the pinned llama.cpp source, `ModelPreparation`), the versioned model import contract in `contract/` with the profile caps, envelopes and engine ledger, the `decisions` command for macOS, and the device harness `bench/` with the engine's measurement records. Tags its own contract versions (MODEL-08) ([ADR-0037](adr/0037-inference-repository.md)) | [template](../agents/unpolar-inference/AGENTS.md) |
+| `unpolar-training` | Entire, `et/unpolar/unpolar-training` | The open-source training framework, `local-training`: `scrub`, `cluster`, `train`, `derive`, `check`, `package`, their fixtures, guide and pipelines. Pins `unpolar-inference` in `model-import.lock.json` and runs its checks (MODEL-08, TOOL-01), and pins the product commit whose REQ table it is checked against, and from R3 whose redactor and dataset schema it uses, in `product.lock.json`. Produces the R1 iOS default and, from R3, personal models ([ADR-0036](adr/0036-separate-training-repository.md)) | [template](../agents/unpolar-training/AGENTS.md) |
 | `unpolar-architecture` | Entire, `et/unpolar/unpolar-architecture` | This repository. Architecture under review. Moves to `unpolar/docs/architecture/` in bootstrap PR [1/8], then is archived read-only | [AGENTS.md](../AGENTS.md) |
 | `unpolar-premium` | Entire, `et/unpolar/unpolar-premium`, private | All Premium code, closed: the service (ingest, orchestration, managed compute, delivery, billing) and the in-app Premium Swift package, which plugs in through the public provider contracts. Assembles the Premium App Store build from a public release tag. Runs the public training and derivation pipeline pinned by tag ([ADR-0027](adr/0027-free-app-closed-premium-service.md)). Not created until Premium is built | Its own AGENTS.md |
 | `skills` | GitHub, `github.com/bajor/skills` | Source of truth for generic skills. Copied into `unpolar` with a lock file | Its own repository policy |
@@ -33,10 +37,15 @@ Why the architecture moves into the monorepo: requirement IDs in
 traceability gate (TRACE-01 in [section 20](20-enforcement.md)). The check is a
 local file read when both live in one tree. Across repositories it needs a pinned
 cross-repository fetch and can silently test against an old requirement set.
-`unpolar-training` is the one repository that pays that cost, and it pays it
-explicitly: its protected `model-import.lock.json` names the product commit
-whose REQ table and contract it was checked against, and MODEL-08 fails a
-missing, stale or edited pin ([ADR-0036](adr/0036-separate-training-repository.md)).
+The two repositories outside the monorepo pay that cost explicitly. This
+repository's TRACE-01 reads the REQ tags of `unpolar-inference` at the
+revision `Package.resolved` pins and checks them against its own REQ table, so
+the inference repository needs no product pin
+([ADR-0037](adr/0037-inference-repository.md)). `unpolar-training`, which this
+repository never pins, names the product commit whose REQ table it was checked
+against in its protected `product.lock.json`, and its MODEL-08 and TRACE-01
+checks fail a missing, stale or edited pin
+([ADR-0036](adr/0036-separate-training-repository.md)).
 
 ## 5.2 Why one repository
 
@@ -53,15 +62,30 @@ solve it with the registry and Buildkite `if_changed`.
 The training framework sits outside this table, row by row. **Contract change:**
 none of its own crosses Swift and TypeScript, and no module of either
 repository imports the other at run time. **"What does this break?":** it
-crosses the pin, because `check` and `scrub` build the app's own checker and
-redactor from the product commit its lock names, so a contract change here is
-answered on that repository's next build (MODEL-08), not by a registry query.
+crosses the pins, because `check` builds `decisions` from the inference tag
+its `model-import.lock.json` pins and, from R3, `scrub` builds the app's
+redactor from the product commit its `product.lock.json` pins, so a change in
+either repository is answered on the training repository's next build
+(MODEL-08, PRIV-01), not by a registry query.
 **Agent context:** it gets its own root instructions,
 [agents/unpolar-training/AGENTS.md](../agents/unpolar-training/AGENTS.md),
 instead of a nested template, which is why the path-scoped rules no longer have
 to cover Python training inside the app's tree. **CI cost:** its build is its
 own and selects nothing here
 ([section 20.7](20-enforcement.md#207-the-training-repository), ADR-0036).
+
+The inference repository answers the same four rows. **Contract change:** its
+boundary with the product is the Swift API of `DecisionKit`, so no contract of
+its own crosses Swift and TypeScript. **"What does this break?":** it crosses
+the pin. A change there selects nothing here until the product moves its tag
+in `Package.resolved`, which is in the root set and so selects every module
+(5.4), and the moved pin reruns the pinned `decisions check` on the bundled
+defaults. **Agent context:** its own root instructions,
+[agents/unpolar-inference/AGENTS.md](../agents/unpolar-inference/AGENTS.md).
+**CI cost:** its build is its own; its device harness shares the device lab's
+per-device locks with this repository
+([section 20.8](20-enforcement.md#208-the-inference-repository),
+[ADR-0037](adr/0037-inference-repository.md)).
 
 ## 5.3 Layout
 
@@ -85,7 +109,7 @@ unpolar/
   platform/apple/                Xcode project: app and Safari extension
   platform/web-extension/        manifest, background, content and popup entries
   shared/contracts/              message schemas, golden fixtures, site catalog,
-                                 site-document schema, model import contract
+                                 site-document schema
   perf/                          device benchmarks, fixture pages, budgets
   tools/repo/                    Python CLI; YAML boundary exception below
   .agents/skills/                vendored generic skills and local skills
@@ -160,10 +184,11 @@ Example, using the [example registry](specs/modules.example.yaml): a change to
 (it depends on `filter-settings`), then `platform-apple`, `platform-web-extension`
 and `perf` (they depend on `content-filtering`). A change to
 `features/consent/` selects `consent`, then `filter-settings` and everything
-above it. A change under `shared/contracts/model-import/` selects
-`model-management` here and nothing in the training repository: that repository
-sees it on its own next build, through the pin, and MODEL-08 is what fails
-there if the pin no longer matches (section 5.2).
+above it. A change in `unpolar-inference` selects nothing here and nothing in
+the training repository: each repository sees it only when it moves its own
+pin, the product through `Package.resolved` (a root-set file, so every module)
+and the training repository through `model-import.lock.json`, where MODEL-08
+fails a pin that no longer matches (section 5.2).
 
 Agent commands, all defined in the `Makefile`:
 
@@ -217,6 +242,14 @@ Legend: --> allowed import; anything not drawn is forbidden.
 - No training code or training dependency exists in this repository
   ([ADR-0036](adr/0036-separate-training-repository.md)). DEP-01 and the
   package step still fail any training dependency reaching a signed app.
+- No decision runtime exists in this repository: no llama.cpp, no format-2
+  rule and no copy of the model import contract
+  ([ADR-0037](adr/0037-inference-repository.md)). `DecisionKit` is an external
+  package that only `model-management` imports: its `Domain` may import the
+  pure products `DecisionContract` and `ModelAdmission`, which the inference
+  repository keeps pure under its own PURE-01, and only its `Adapters` and
+  `Composition` import `BasalRuntime` and `ModelPreparation`. DEP-01 fails any
+  other importer.
 - `Domain` and `Application` have no platform frameworks, IO, clocks or
   randomness (PURE-01). The feature graph is acyclic.
 

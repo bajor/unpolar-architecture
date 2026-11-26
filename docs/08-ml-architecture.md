@@ -50,9 +50,10 @@ adapter before any device runs it, refits the temperatures on the exported
 model because the user's thresholds compare against these probabilities (8.3),
 and reads none of the accuracy reports (8.2).
 
-Each profile model's on-device runtime (llama.cpp through `BasalRuntime`)
-must be demonstrated on device; a Python, MLX or GGUF release alone does not
-prove iOS support.
+Each profile model's on-device runtime (llama.cpp through `BasalRuntime`, from
+the pinned inference repository,
+[ADR-0037](adr/0037-inference-repository.md)) must be demonstrated on device;
+a Python, MLX or GGUF release alone does not prove iOS support.
 
 ## 8.2 What replaces evaluation
 
@@ -126,7 +127,7 @@ checks before a device runs it (REQ-USER-MODELS):
 | Check | Gate |
 |---|---|
 | Artifact within its profile cap | MODEL-01, MODEL-02 |
-| Right profile, basal contract (`basal.json` format 2, single-token option codes, calibration file), manifest, lineage to a registered basal base and signature; app-owned validation, not a required producer report | MODEL-03, DEC-02 |
+| Right profile, basal contract (`basal.json` format 2, single-token option codes, calibration file), manifest, lineage to a registered basal base and signature; validation the app runs on the device from its pinned contract, not a required producer report | MODEL-03, DEC-02 |
 | Lineage of a derived model | MODEL-04 |
 | Converted model numerically valid on fixture inputs; a trimmed model matches its source on prompts whose tokenization uses only kept merges | MODEL-05 |
 | The app's runtime renders basal's prompts and gives basal's answers | DEC-01 |
@@ -136,14 +137,17 @@ checks before a device runs it (REQ-USER-MODELS):
 | Load increment, peak footprint and latency within the device budgets | PERF-01, the app's load guard and first-run latency check ([section 29](29-device-performance.md)) |
 
 Gate definitions: [section 20](20-enforcement.md).
-R1 `model-management` owns these checks; `tools/repo check-models` and
-`check-artifact` call them without training code. They are published as the
-versioned model import contract, `shared/contracts/model-import/`, which the
-training repository pins and runs; `local-training check` reuses that
-implementation and those fixtures and never reimplements them (TOOL-01,
-MODEL-08, [ADR-0036](adr/0036-separate-training-repository.md)). A producer
-report never replaces the app's validation, load guard or first-run latency
-check, and importing a model requires no report at all.
+The inference repository owns these checks and publishes them as the
+versioned model import contract in its `contract/` directory, with the
+`decisions check` command that runs them
+([ADR-0037](adr/0037-inference-repository.md)). The product's
+`tools/repo check-models` and `check-artifact` and the training repository's
+`local-training check` all run `decisions check` from the tag they pin and
+never reimplement it (TOOL-01, MODEL-08,
+[ADR-0036](adr/0036-separate-training-repository.md)). The app runs the same
+`ModelAdmission` on the device, from the DecisionKit version it was built
+with. A producer report never replaces the app's validation, load guard or
+first-run latency check, and importing a model requires no report at all.
 
 ## 8.6 Local inference and model distribution
 
@@ -509,17 +513,18 @@ only the vocabulary trim that produces the iOS default `pico-t` (8.10), with
 | `local-training cluster` | Deduplicates and embeds the marked rows, clusters them, drops small clusters, matches each kept cluster to one of the exported filters or writes a suggested filter by basal decisions, and writes the labelled format-2 decisions (8.8 steps 2 to 5) | Labelled decisions, trained and suggested filter lists, cluster manifest |
 | `local-training train` | Runs `basal-finetune` on the labelled decisions from the starting model, then `basal-export-gguf --outtype q8_0` on its merged weights and `basal-calibrate` against that GGUF on the held-out split (8.8 steps 6 and 7); for a dataset-tuned starting model the same on approved datasets | Fused Mac GGUF, calibration file and training record |
 | `local-training derive` | Trims the vocabulary of a primary (the stock base once, and each fused primary), or distills a student, full or as a student adapter fused before export (8.10) | Derived artifact and derivation record, or a failure report |
-| `local-training check` | Runs the device checks on a release: MODEL-01, MODEL-04, MODEL-05, TOK-01, DEC-01 and DEC-02 through the app's runtime built for macOS from the pinned product commit, the runtime envelope (PERF-08) and the host load increment (8.5) | Check report bound to the release digest and the contract version |
+| `local-training check` | Runs the device checks on a release: MODEL-01, MODEL-04, MODEL-05, TOK-01, DEC-01 and DEC-02 through `decisions check`, built for macOS from the inference tag the lock pins, with the runtime envelope (PERF-08) and the host load increment (8.5) | Check report bound to the release's tuple hashes and the contract version |
 | `local-training package` | Writes and signs `release.json` with the user's enrolled key, including the trained and suggested filters, and builds the release file (8.10 rule 6) | One release file to import |
 
 Rules:
 
-1. **Same checks as ours, pinned.** `check` calls the R1 checks owned by
-   model-management (8.5), also used by the project's pipelines, from the
-   product commit recorded in `model-import.lock.json`: the lock names that
-   commit, the contract `VERSION` and a tree hash per contract path, `check`
-   builds the host checker from a checkout at that commit, and `package`
-   refuses a release without a passing report from it. MODEL-08 fails a
+1. **Same checks as ours, pinned.** `check` runs the checks the inference
+   repository publishes (8.5), which the project's pipelines also run, from
+   the tag recorded in `model-import.lock.json`: the lock names that tag, the
+   contract `VERSION` and a tree hash per contract path, `check` builds
+   `decisions` from it, and `package` refuses a release without a passing
+   report from it. The REQ table the framework's own tests are checked against
+   comes from the product commit in `product.lock.json`. MODEL-08 fails a
    missing, stale or edited pin, so a run cannot be checked against an old
    contract or requirement set. `check` omits only the device lab, which a user
    cannot run. Importing an artifact never requires the framework, the lock or
@@ -534,11 +539,11 @@ Rules:
    that pass `check`.
 4. **The user's data stays with the user.** The framework runs on hardware the
    user controls and sends nothing anywhere; basal's tools run on the same
-   machine. An Apple silicon Mac runs every command, with a checkout of the
-   pinned product commit beside the framework for `check` and `package`. A
-   Linux machine with a GPU runs `cluster`, `train` and `derive`; `scrub`,
-   `check` and `package` need macOS, because they use Apple's data detector and the app's own
-   runtime built for macOS **[design choice]**. Examples captured by the app
+   machine. An Apple silicon Mac runs every command; `check` and `package`
+   build the pinned inference repository, which Swift Package Manager fetches.
+   A Linux machine with a GPU runs `cluster`, `train` and `derive`; `scrub`,
+   `check` and `package` need macOS, because they use Apple's data detector and
+   the same decision runtime as the app, built for macOS **[design choice]**. Examples captured by the app
    arrive already redacted (31.2). A user with only a Linux GPU therefore runs
    the three Linux commands there, then copies the model files, their own
    data, to a Mac of theirs for `check` and `package`. Premium's pipeline does
@@ -563,5 +568,5 @@ Rules:
    match and suggest, fine-tune and calibrate stock pico, check, package and
    import. TOOL-01 runs that example in that repository's CI on a tiny fixture
    model in basal's format, so the guide cannot go stale. It states that the
-   whole pipeline needs both repositories and a Mac, and that importing a model
-   needs neither.
+   whole pipeline needs this repository, the pinned inference repository and a
+   Mac, and that importing a model needs neither.

@@ -26,12 +26,16 @@ REL-01; never import later-release modules to implement an earlier milestone.
 - Only basal models run (REQ-BASAL-MODELS): stock pico on Mac and its derived
   model on iPhone and iPad. Never add a non-basal model, a category head or a
   question baked into weights; every question comes from the user's filters at
-  run time through `BasalRuntime` (REQ-RUNTIME-PROMPTS, DEC-02).
+  run time through the pinned DecisionKit engine (REQ-RUNTIME-PROMPTS, DEC-02).
 - Only the Mac model is trained. The iPhone and iPad model is derived from it
   by `local-training derive` in `et/unpolar/unpolar-training`; never add a
   separate iOS training path and never add training code to this repository
-  (ADR-0036). The model import contract in `shared/contracts/model-import/`
-  is protected and decides what any device may run (MODEL-08).
+  (ADR-0036).
+- The decision engine and the model import contract come from
+  `et/unpolar/unpolar-inference`, pinned by tag in `Package.resolved`
+  (ADR-0037). Never add llama.cpp, a format-2 rule or a copy of the contract
+  here. Move the pin only in its own reviewed change, which reruns the pinned
+  `decisions check` on the bundled defaults (MODEL-08).
 - Filters belong to the user (REQ-USER-FILTERS). Never preset, enable or edit a
   filter for the user, and compare a probability with a threshold only in
   `FilterGate.covers` (FILTER-01).
@@ -79,14 +83,17 @@ REL-01; never import later-release modules to implement an earlier milestone.
 ## Performance is correctness
 
 - Every byte charged to the Safari extension handler counts against a hard
-  cap: iOS 130 MB peak and 600 MB model, macOS 730 MB peak and 900 MB model
-  (`perf/budgets.yaml`). Add a `perf/memory-ledger.yaml` entry for every new
-  allocation; caches use the shared bounded cache type.
-- Model weights are only mapped read-only. Never read a model file into memory,
-  never enable llama.cpp weight repacking or `mlock`, never use Metal on iOS,
-  and never put more than one sequence in one `llama_decode`. Runtime settings
-  come only from the envelope in `perf/budgets.yaml` (PERF-08); a setting
-  outside it needs a new measurement.
+  cap: iOS 130 MB and macOS 730 MB peak handler footprint
+  (`perf/budgets.yaml`), with the engine's share and the model artifact caps
+  (iOS 600 MB, macOS 900 MB) taken from the pinned contract. Add a
+  `perf/memory-ledger.yaml` entry for every new allocation outside the engine;
+  caches use the shared bounded cache type.
+- Model weights are only mapped read-only: never read a model file into memory
+  in app code (PERF-05). The engine's settings (no repacking, no `mlock`, no
+  Metal in R1, one sequence per `llama_decode`) come only from the pinned
+  contract's envelope and are enforced in the inference repository (PERF-08);
+  never pass the engine a setting from anywhere else, and a setting outside the
+  envelope needs a measurement there.
 - Never shorten the item text below the storage window, skip a filter or
   shorten a question to save time (REQ-RUNTIME-PROMPTS); speed comes from
   visible-first scheduling, the probability cache, reading the state once and

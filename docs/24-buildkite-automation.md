@@ -26,7 +26,7 @@ not model training; provision the training framework in R3 (REL-01).
 | `unpolar` | Every push to a trail branch and to `main` | `.buildkite/pipeline.yml` then generated `.buildkite/steps.yml` | Affected closure on branches, including PERF-09 on all required devices; everything on `main` |
 | `unpolar-nightly` | Schedule, 02:00 UTC | `.buildkite/nightly.yml` | Everything, full mutation, full device matrix, PERF-02 and PERF-09 |
 | `unpolar-release` | Manual | `.buildkite/release.yml` | Archive, signing, App Store validation, required device rows including PERF-09, battery sustained runs, human block steps |
-| `unpolar-model-artifact` | Manual, or triggered by a derivation run in the training repository with the candidate URL, SHA-256 and profile | `.buildkite/model-artifact.yml` | One model candidate: MODEL-01, MODEL-04, DEC-02, BUDGET-03, DEC-01, MODEL-05, LIC-01, load increment, PERF-01 on the floor devices, approval block |
+| `unpolar-model-artifact` | Manual, or triggered by a derivation run in the training repository with the candidate URL, SHA-256 and profile | `.buildkite/model-artifact.yml` | One model candidate: the pinned `decisions check` (MODEL-01, MODEL-04, DEC-02, DEC-01, MODEL-05, TOK-01), BUDGET-03, LIC-01, load increment, PERF-01 on the floor devices in this product's handler, approval block |
 
 Drafts that pass the Buildkite schema validator (runtime behavior not
 executed): [PR steps](specs/steps.example.yml), [nightly](specs/nightly.example.yml),
@@ -41,7 +41,15 @@ training repository has its own pipeline, with its Python, license, privacy and
 TOOL-01 steps on the `linux` and `macos` queues and its MODEL-08 pin check; it
 never runs this repository's device or release steps
 ([section 20.7](20-enforcement.md#207-the-training-repository),
-[ADR-0036](adr/0036-separate-training-repository.md)).
+[ADR-0036](adr/0036-separate-training-repository.md)). The inference repository
+has its own pipeline too: its Swift checks and `decisions check` on the
+`macos` queue, DEC-01 against `basal-selfcheck`, its device harness on the
+`device-lab` queue under the per-device locks of 24.3, and the step that tags a
+new contract version when a `VERSION` raise merges to its `main`
+([section 20.8](20-enforcement.md#208-the-inference-repository),
+[ADR-0037](adr/0037-inference-repository.md)). It never runs this
+repository's steps; this repository reruns its checks only through the pinned
+command.
 
 **Release payload [design choice].** The release pipeline builds once, and
 every later step uses that build:
@@ -137,8 +145,8 @@ trigger steps, not block steps, and a skipped step shows as skipped.
 | Queue | Agents | Runs |
 |---|---|---|
 | `linux` | Buildkite hosted Linux | Repo checks, TypeScript, portable Python (`tools/repo`), contracts (TS side), mutation for TS |
-| `macos` | Buildkite hosted macOS or a self-hosted Mac | `swift test`, `xcodebuild` simulator tests, smoke journeys, Swift mutation, MODEL-05 and the host checker of the model import contract |
-| `device-lab` | One self-hosted Apple silicon Mac with the floor iPhone, iPad and Mac (agent tag `device=floor-iphone`, `floor-ipad`, `floor-mac`); no other device rows (section 29.5) | PERF-01, PERF-02, MODEL-05 on device, sustained runs, handler probes ([section 29](29-device-performance.md)). The agent user may run `sudo log collect --device-udid` and nothing else as root, to collect kernel termination records |
+| `macos` | Buildkite hosted macOS or a self-hosted Mac | `swift test`, `xcodebuild` simulator tests, smoke journeys, Swift mutation, MODEL-05 and DEC-01 through the pinned `decisions check` of the model import contract |
+| `device-lab` | One self-hosted Apple silicon Mac with the floor iPhone, iPad and Mac (agent tag `device=floor-iphone`, `floor-ipad`, `floor-mac`); no other device rows (section 29.5) | PERF-01, PERF-02, MODEL-05 on device, sustained runs, handler probes ([section 29](29-device-performance.md)), and the inference repository's harness runs, which take the same per-device locks. The agent user may run `sudo log collect --device-udid` and nothing else as root, to collect kernel termination records |
 | `release` | Separate self-hosted Mac with signing access | Archive, sign, validate; never runs PR code |
 
 Device steps use `concurrency: 1` with a `concurrency_group` per physical device

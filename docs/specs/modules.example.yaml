@@ -35,6 +35,13 @@ modules:
     requirements: [REQ-MODEL-CHOICE, REQ-MODEL-ATOMIC, REQ-LOCAL-INFERENCE, REQ-ONE-TRAINING, REQ-COMMERCIAL-USE, REQ-USER-MODELS, REQ-FREE, REQ-BASAL-MODELS, REQ-RUNTIME-PROMPTS, REQ-ENCRYPTED-TRANSIT]
     release: R1
     device_perf: true
+  # No decision runtime module: the engine and the model import contract are
+  # DecisionKit in et/unpolar/unpolar-inference, pinned by tag in
+  # Package.resolved (ADR-0037). The format-2 rendering of REQ-RUNTIME-PROMPTS,
+  # the lineage check of REQ-BASAL-MODELS and the published contract of
+  # REQ-USER-MODELS are covered by that repository's tagged tests, which
+  # TRACE-01 reads at the pinned revision; model-management keeps the app-side
+  # portions: import, trust, activation, rollback and the InferencePort adapter.
   - id: consent
     path: features/consent
     kind: feature

@@ -38,11 +38,14 @@ use the authoritative native procedure, not a claim that this draft was qualifie
    guard reserves these entries), `max_bytes`, `source`. Without a
    measurement, write `source: estimate` and say so in the report. For a
    mapped file, set `mapped_file_bytes` and set `max_bytes` to the load
-   increment only.
+   increment only. An allocation inside the decision engine belongs to the
+   engine ledger of the inference contract in `et/unpolar/unpolar-inference`,
+   not here (ADR-0037).
 5. Build runtime settings only through `RuntimeSettings.fromEnvelope(profile)`.
    If the change needs anything outside the envelope (another shape, backend,
    context size, micro-batch, thread count or sequence count), stop. It needs a
-   `device-perf` run and a protected change to `perf/budgets.yaml`.
+   device run in the inference repository's harness and a protected change to
+   its `contract/profiles.yaml`, which this repository takes by moving its pin.
 6. Review the hot path with this checklist:
 
    ```text

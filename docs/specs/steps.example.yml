@@ -81,7 +81,7 @@ steps:
       - features/model-management/**
       - shared/contracts/**
     steps:
-      - label: "model-management: swift module-check, basal runtime vectors (TYPE-01 TEST-01 PROP-01 MODEL-03 MODEL-04 PERF-08 DEC-01 DEC-02 TOK-01)"
+      - label: "model-management: swift module-check, admission, activation and the pinned engine binary (TYPE-01 TEST-01 PROP-01 MODEL-03 MODEL-04 PERF-08 DEC-02)"
         command: make module-check MODULE=model-management LANG=swift
         agents:
           queue: macos
@@ -302,7 +302,7 @@ steps:
         agents:
           queue: macos
         timeout_in_minutes: 30
-      - label: "numerical validity and basal conformance on host, both profiles (MODEL-05 DEC-01)"
+      - label: "numerical validity, basal conformance and tokenizer parity on host through the pinned decisions check, both profiles (MODEL-05 DEC-01 TOK-01)"
         key: check-artifact-host
         command: make check-artifact PROFILE=ios-decision && make check-artifact PROFILE=macos-decision && make check-conformance
         agents:

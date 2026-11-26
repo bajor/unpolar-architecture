@@ -1,6 +1,6 @@
 ---
 name: model-artifact-check
-description: Use when producing or changing a model artifact or its export code in features/model-management - the macos-decision basal GGUF, the derived ios-decision GGUF (pico-t or a distilled student), a LoRA adapter, a calibration file or a model manifest. Validates size caps, the basal contract and lineage, licenses, conformance with the basal engine, numerical validity and the load-time memory charge before the artifact can ship.
+description: Use when a model artifact becomes a bundled default or a release candidate of this app - the macos-decision basal GGUF, the derived ios-decision GGUF (pico-t or a distilled student), a calibration file or a model manifest. Runs the pinned decisions check of et/unpolar/unpolar-inference through this repository's make targets to validate size caps, the basal contract and lineage, conformance with the basal engine and numerical validity, then licenses and the load-time memory charge, before the artifact can ship.
 ---
 
 # model-artifact-check (draft)
@@ -8,7 +8,10 @@ description: Use when producing or changing a model artifact or its export code 
 Draft for the unpolar monorepo. Rules: `docs/architecture/08-ml-architecture.md`
 section 8.10, `30-inference-placement.md` sections 30.2 to 30.4 and
 `29-device-performance.md` sections 29.3 and 29.4. The `make` targets are
-proposed in bootstrap PRs [2/8] and [4/8].
+proposed in bootstrap PRs [2/8] and [4/8]. The checks are the inference
+repository's (ADR-0037): `check-models`, `check-conformance` and
+`check-artifact` run `decisions check` from the tag `Package.resolved` pins and
+never reimplement it.
 
 ## Export rules
 
@@ -86,7 +89,10 @@ proposed in bootstrap PRs [2/8] and [4/8].
 - Ship a model whose lineage does not end at a registered basal base.
 - Bake a question into weights or add a category head (ADR-0032).
 - Train the iOS model on labels; it comes only from `derive` (MODEL-04).
-- Change the envelope, cap or ledger values in the same change as the artifact.
+- Change the envelope, a model cap or an engine ledger value here: they belong
+  to the inference contract and change there, in their own reviewed change,
+  which this repository takes by moving its pin. Never in the same change as
+  the artifact.
 
 ## Acceptance
 

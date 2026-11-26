@@ -34,15 +34,19 @@ app needs neither this framework nor its reports.
   commands (`scrub`, `cluster`, `train`, `derive`, `check`, `package`, section
   8.11). Never add a private training path or a second implementation of a
   check (TOOL-01).
-- `check` reuses the app-owned model-management validation, built from the
-  product commit recorded in `model-import.lock.json`; never reimplement a
-  check, loosen the pinned contract or make app import depend on this CLI or
-  its report (TOOL-01, MODEL-08).
-- `model-import.lock.json` is protected: it names the product commit, the
-  contract `VERSION` and a tree hash per contract path. Update it in its own
-  change, with the checker rerun, and never point it at an untagged or edited
-  commit. What a device may import is defined in the product repository
-  (architecture sections 8.5 and 30.4); this repository cannot widen it.
+- `check` runs `decisions check` from `et/unpolar/unpolar-inference`, built
+  from the tag recorded in `model-import.lock.json` (ADR-0037); never
+  reimplement a check, loosen the pinned contract or make app import depend on
+  this CLI or its report (TOOL-01, MODEL-08).
+- `model-import.lock.json` is protected: it names the inference tag, the
+  contract `VERSION` and a tree hash per contract path. `product.lock.json` is
+  protected too: it names the product commit whose REQ table the tests are
+  checked against and, from R3, whose redactor and dataset schema `scrub` and
+  the importer use. Update each in its own change, with the checks rerun, and
+  never point either at an untagged or edited revision. What a device may
+  import is defined by the contract the inference repository publishes and the
+  app pins (architecture sections 8.5 and 30.4); this repository cannot widen
+  it.
 - Only the Mac (primary) model is trained on examples. Never add a training
   path, example input or example-fitted prototype for the iOS model; the iOS
   model comes only from `derive` (MODEL-04).

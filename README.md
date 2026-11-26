@@ -6,7 +6,7 @@ polarizing or unwanted. The user defines the filter; the authors do not.
 [Product requirements](docs/02-product-business-architecture.md#20-product-intent-and-user-control)
 are authoritative.
 
-**Status (2026-11-25 UTC):** proposed architecture, under review. No product
+**Status (2026-11-26 UTC):** proposed architecture, under review. No product
 code exists. Since 2026-11-20 only basal decision models run, asked the
 user's own filters at run time
 ([ADR-0032](docs/adr/0032-basal-runtime-prompts.md),
@@ -17,7 +17,13 @@ pasting one declarative site document
 ([ADR-0035](docs/adr/0035-imported-site-plugins.md)), and the training
 framework is its own repository, pinned to the product repository's published
 model import contract
-([ADR-0036](docs/adr/0036-separate-training-repository.md)). After
+([ADR-0036](docs/adr/0036-separate-training-repository.md)). Since 2026-11-26
+the decision engine and that contract are their own repository,
+`et/unpolar/unpolar-inference`, which the app pins by tag; the model is still
+basal pico, the one basal model that fits the size caps and the license rule,
+and R1 runs it on llama.cpp with Apple's Accelerate and no Metal, because no
+Apple-native runtime can run a basal model yet
+([ADR-0037](docs/adr/0037-inference-repository.md)). After
 approval this content moves into the product monorepo `et/unpolar/unpolar` as
 `docs/architecture/` ([roadmap](docs/25-roadmap.md)).
 
@@ -55,7 +61,9 @@ still open.
 | Reviews | [2026-11-14 architecture review](docs/research/2026-11-14-architecture-review.md): inconsistencies and blocking gaps, open. [2026-11-24 review](docs/research/2026-11-24-architecture-review.md): the decision runtime against measurement, open |
 
 Agent instruction templates are in [agents/unpolar/](agents/unpolar/AGENTS.md)
-for the product monorepo and
+for the product monorepo,
+[agents/unpolar-inference/](agents/unpolar-inference/AGENTS.md) for the
+inference repository ([ADR-0037](docs/adr/0037-inference-repository.md)) and
 [agents/unpolar-training/](agents/unpolar-training/AGENTS.md) for the training
 repository ([ADR-0036](docs/adr/0036-separate-training-repository.md)); their
 paths mirror where they will live.

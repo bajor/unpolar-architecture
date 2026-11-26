@@ -1,0 +1,189 @@
+schema: 1
+# contract/profiles.yaml of et/unpolar/unpolar-inference (ADR-0037).
+# The model artifact caps, runtime envelopes and engine ledger of each
+# profile. The product's perf/budgets.yaml and perf/memory-ledger.yaml read
+# this file at the tag Package.resolved pins; the training repository reads
+# it at the tag model-import.lock.json pins. Values are defined in section 29.3
+# and 30.3 to 30.4 of the architecture; a change here raises contract/VERSION
+# (MODEL-08).
+contract_version: null
+status: ios-decision engine entries measured M-2026-11-24 (feasibility tier, app process, floor iPad); macos-decision measured M-2026-11-11; engine peaks null until the qualifying tier
+rule: sum(engine steady) + max(engine transient) <= engine_peak_mb; mapped_file_bytes is never summed; until engine_peak_mb is measured, consumers check the ledger sum in its place and a release fails on the null
+profiles:
+  ios-decision:
+    model_artifact_mb: 600
+    artifact_cap_basis: design choice 2026-11-20, holds pico-t at Q8_0 (575619136 bytes measured, M-2026-11-24); also bounds the trim cut-off from above, since a 100,000-token trim is 643051712 bytes; lowered by the spike if a student is chosen
+    engine_peak_mb: {value: null, cites: null, ledger_sum_mb: 115.8}
+    envelope:
+      runtime: llama.cpp
+      runtime_version: b12110
+      # The build decides most of the footprint, so it is part of the envelope
+      # (section 30.2). Metal cannot be excluded at run time in an app extension.
+      build:
+        source: tag b12110, built by this repository
+        ggml_metal: false
+        ggml_blas: apple
+        binary_sha256: null
+        cites: docs/measurements/2026-11-24-decision-runtime-spike/index.md
+      backend: cpu
+      metal: forbidden
+      load_mode: mmap
+      use_extra_bufts: false
+      kv_unified: true
+      sequences_per_decode: 1
+      n_rs_seq: 0
+      n_seq_max: {value: null, cites: null, design_target: 2}
+      n_ctx: {value: null, cites: null}
+      n_batch: {value: null, cites: null}
+      n_ubatch: {value: null, cites: null}
+      n_outputs_max: {value: null, cites: null, design_target: 2, must_be_at_least: n_seq_max}
+      n_threads: {value: null, cites: null}
+      state_reuse: {value: null, cites: null, candidates: [sequence_copy, saved_sequence_state, none]}
+      # Shapes from the feasibility tier (section 30.10): the floor iPad in an
+      # app process. They choose the candidate and may not become values.
+      feasibility:
+        cites: docs/measurements/2026-11-24-decision-runtime-spike/index.md
+        n_ctx: 1024
+        n_batch: 512
+        n_ubatch: 64
+        n_outputs_max: 2
+        n_seq_max: 2
+        n_threads: 4
+        state_reuse: sequence_copy
+        peak_mb_ipad: 118.3
+      contract: basal-format-2
+      option_orders: from_calibration_file
+    model: {value: null, cites: null, candidates: [pico-t, distilled_student]}
+    engine_ledger:
+      - id: pico-t-weights-mapped
+        owner: BasalRuntime
+        kind: model
+        charge: steady
+        load: pico-t
+        max_bytes: 1000000
+        mapped_file_bytes: 575619136
+        source: measured M-2026-11-24 artifact bytes; mapping charge measured M-2026-11-11 for pico 0.39 to 0.48 MB
+      - id: pico-t-vocabulary
+        owner: BasalRuntime
+        kind: tokenizer
+        charge: steady
+        load: pico-t
+        max_bytes: 14700000
+        source: measured M-2026-11-24; 40,000 kept tokens at about 0.28 KB each, the same on the Mac and the floor iPad; pico's 248,320 tokens cost 72 MB here
+      - id: llama-gpu-backend
+        owner: BasalRuntime
+        kind: code
+        charge: steady
+        max_bytes: 0
+        source: measured M-2026-11-24; linking Metal charges 74 to 76 MB even at n_gpu_layers 0, so the runtime is built with GGML_METAL off and this entry is 0 by construction; a build that registers a GPU backend fails PERF-08
+      - id: pico-t-kv-cache-ctx1024
+        owner: BasalRuntime
+        kind: buffer
+        charge: steady
+        load: pico-t
+        max_bytes: 12582912
+        source: measured M-2026-11-24 llama.cpp log 12.00 MiB at the feasibility n_ctx of 1,024; 24.00 MiB at 2,048, which does not fit the cap
+      - id: pico-t-recurrent-state-2-sequences
+        owner: BasalRuntime
+        kind: buffer
+        charge: steady
+        load: pico-t
+        max_bytes: 40412120
+        source: computed from measured M-2026-11-11 19.27 MiB per sequence, 2 sequences
+      - id: pico-t-output-2-sequences
+        owner: BasalRuntime
+        kind: buffer
+        charge: steady
+        load: pico-t
+        max_bytes: 325000
+        source: measured M-2026-11-24 llama.cpp log 0.31 MiB; 2 rows of 40,000 logits of 4 bytes
+      - id: pico-t-compute-buffer-ubatch64
+        owner: BasalRuntime
+        kind: buffer
+        charge: steady
+        load: pico-t
+        max_bytes: 9856614
+        source: measured M-2026-11-24 llama.cpp log 9.4 MiB at n_ubatch 64 with n_outputs_max 2; 15.7 MiB at 128, and 503.0 MiB at 512 when n_outputs_max is left at its default
+      - id: blas-scratch-during-decode
+        owner: BasalRuntime
+        kind: buffer
+        charge: transient
+        load: pico-t
+        max_bytes: 26900000
+        source: measured M-2026-11-24 as the difference between builds with and without Accelerate BLAS on the floor iPad (118.3 against 91.6 MB peak); BLAS is kept because it gives 1.9 to 2.8 times the speed
+      - id: allocator-overhead-not-attributed
+        owner: BasalRuntime
+        kind: runtime
+        charge: steady
+        load: pico-t
+        max_bytes: 10000000
+        source: measured M-2026-11-24 as the gap between the declared entries and the 118.3 MB peak on the floor iPad in an app process; the handler is unmeasured, so this entry is re-measured by the qualifying tier
+  macos-decision:
+    model_artifact_mb: 900
+    engine_peak_mb: {value: null, cites: null, ledger_sum_mb: 283.6}
+    envelope:
+      runtime: llama.cpp
+      runtime_version: b12110
+      build:
+        source: tag b12110, built by this repository
+        ggml_metal: false
+        ggml_blas: apple
+        binary_sha256: null
+        cites: docs/measurements/2026-11-24-decision-runtime-spike/index.md
+      backend: cpu
+      # Partly measured: linking Metal costs 74 to 76 MB and gives 1.5 times the
+      # speed. R1 builds the Mac without it, like iOS (ADR-0037 decision 2); the
+      # M-2026-11-11 rows were taken with it linked (section 30.4).
+      metal: not_in_r1
+      load_mode: mmap
+      use_extra_bufts: false
+      kv_unified: true
+      sequences_per_decode: 1
+      n_rs_seq: 0
+      n_outputs_max: {value: null, cites: null, design_target: 2, must_be_at_least: n_seq_max}
+      n_seq_max: {value: null, cites: null, design_target: 2, measured_counts: [1, 8]}
+      n_ctx: {value: 2048, cites: docs/measurements/2026-11-11-extension-model-load/index.md}
+      n_batch: {value: 512, cites: docs/measurements/2026-11-11-extension-model-load/index.md}
+      n_ubatch: {value: 512, cites: docs/measurements/2026-11-11-extension-model-load/index.md}
+      n_threads: {value: 4, cites: docs/measurements/2026-11-11-extension-model-load/index.md}
+      state_reuse: {value: null, cites: null, candidates: [sequence_copy, saved_sequence_state, none]}
+      contract: basal-format-2
+      option_orders: from_calibration_file
+    model: {value: basal-omni-pico-Q8_0, sha256: f8ef7349c730fca055c01255cdaa5c7b94848285d634b61996bbde5835437354, cites: docs/measurements/2026-11-11-extension-model-load/index.md}
+    engine_ledger:
+      - id: pico-weights-mapped
+        owner: BasalRuntime
+        kind: model
+        charge: steady
+        load: pico
+        max_bytes: 1000000
+        mapped_file_bytes: 811843104
+        source: measured M-2026-11-11 read-only mapping 0.39 to 0.48 MB
+      - id: pico-kv-cache-ctx2048
+        owner: BasalRuntime
+        kind: buffer
+        charge: steady
+        load: pico
+        max_bytes: 25165824
+        source: measured M-2026-11-11 llama.cpp log 24.00 MiB
+      - id: pico-recurrent-state-2-sequences
+        owner: BasalRuntime
+        kind: buffer
+        charge: steady
+        load: pico
+        max_bytes: 40412120
+        source: computed from measured M-2026-11-11 19.27 MiB per sequence, 2 sequences
+      - id: pico-output-2-sequences
+        owner: BasalRuntime
+        kind: buffer
+        charge: steady
+        load: pico
+        max_bytes: 1986560
+        source: computed from measured M-2026-11-11 0.95 MiB per sequence, 2 sequences
+      - id: llama-compute-and-runtime-ubatch512
+        owner: BasalRuntime
+        kind: runtime
+        charge: steady
+        load: pico
+        max_bytes: 215000000
+        source: measured M-2026-11-11 peak 413.8 MB minus the other 8-sequence entries; 521 MB reserved, not all touched

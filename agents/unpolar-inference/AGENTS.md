@@ -1,0 +1,58 @@
+# AGENTS.md: et/unpolar/unpolar-inference
+
+This repository is the decision engine for iOS and macOS (architecture
+sections 30.2 to 30.6, ADR-0037): the Swift package `DecisionKit`, the
+versioned model import contract in `contract/`, the `decisions` command for
+macOS and the device harness `bench/`. The app pins a tag of it in
+`Package.resolved`, and the training repository pins one in
+`model-import.lock.json`; this repository depends on neither. It ships in R1.
+
+- Swift 6, complete strict concurrency, warnings are errors. `DecisionContract`
+  and `ModelAdmission` are pure: immutable values in, values out, no clocks,
+  randomness, IO or platform frameworks (PURE-01), because the product's
+  `model-management` Domain imports them. Files, llama.cpp and devices appear
+  only in `BasalRuntime`'s adapter, `ModelPreparation` and the `decisions`
+  command.
+- Only basal models run (REQ-BASAL-MODELS): stock pico on Mac and its derived
+  model on iPhone and iPad. A model or manifest with a category head, a fixed
+  question list or prompt text of its own is refused (DEC-02), and a lineage
+  that does not end at a base in the basal register is refused (MODEL-03).
+- `BasalRuntime` renders basal's prompt format 2 exactly as basal's own
+  renderer does and reads the answer only from the option codes. Verify it
+  against the basal engine with the vendored golden prompts and the unmodified
+  `basal-selfcheck` through `decisions serve` (DEC-01); never edit a golden
+  file to match the implementation.
+- One engine in R1: llama.cpp `b12110` built from source with `GGML_METAL` off
+  and Accelerate BLAS on, for both platforms, recorded by binary digest in the
+  envelope (PERF-08). Never link a prebuilt framework that links Metal, never
+  enable weight repacking or `mlock`, never put more than one sequence in one
+  `llama_decode`, and build every runtime setting from `contract/profiles.yaml`.
+  Another engine (Core ML, MLX, Metal on the Mac) arrives only behind
+  `DecisionEngine`, with its own envelope, engine ledger and device
+  measurement, in its own reviewed change.
+- `contract/**` is protected and versioned. Any change to it, or to a format-2
+  rule, raises `contract/VERSION`; the pipeline tags the version when that
+  change merges to `main` (MODEL-08). Never widen what a device accepts to
+  admit a fixture, and never add a producer report, account or tool as a
+  precondition of import.
+- Every engine value in `contract/profiles.yaml` (envelope shapes, engine
+  peak, the iOS model) cites a measurement record in `docs/measurements/`
+  (BUDGET-03); there is no number without one. The engine ledger's steady
+  entries plus its largest transient fit the declared engine peak (PERF-03).
+- Measure on physical devices with `bench/`, inside a real Safari extension
+  handler process, under the validation protocol (architecture section 29.8):
+  a fresh process per case, the kernel peak, 3 consecutive completions and a
+  kernel record for any termination. Take the device lab's per-device lock;
+  the product's device steps use the same devices. A harness run that cannot
+  read its fixtures fails loudly; it never reports a configuration as passing.
+- No model weights enter git (HYG-01). Fixtures are synthetic, or tiny fixture
+  models in basal's format.
+- Read only inputs that are `approved` in this repository's `licenses.yaml`
+  (LIC-01, architecture section 14): the llama.cpp source and the vendored
+  basal fixtures. The register is protected.
+- No model is evaluated for quality or compared with another (ADR-0029). The
+  checks here decide whether a model can run, never whether it is good.
+- Write no comments of any kind, including TODO and lint or type
+  suppressions. Tag every test that covers a requirement with its REQ ID; the
+  product's TRACE-01 reads those tags at the pinned revision.
+- Report no metric you did not measure, and report what you did not verify.

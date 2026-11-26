@@ -91,8 +91,15 @@ which the mapping measurements confirm.
 
 ## 29.3 Budgets and hard caps
 
-These are the only definitions; `perf/budgets.yaml` holds the same values and
-every gate reads it ([example](specs/budgets.example.yaml)).
+These are the only definitions. Two files hold the values, because two
+repositories own them ([ADR-0037](adr/0037-inference-repository.md)
+decision 6). The product's `perf/budgets.yaml` holds the peak handler
+footprint caps, which cover the product's own allocations as well as the
+engine's ([example](specs/budgets.example.yaml)). The inference repository's
+`contract/profiles.yaml` holds the model artifact caps, the runtime envelope,
+the engine's ledger entries and its measured engine peak
+([example](specs/decision-profiles.example.yaml)). Every gate reads the file
+that owns its value; the product reads the inference file at the tag it pins.
 Collection budgets and standalone capture-tokenizer memory are due before R1;
 inference budgets and model checks before R1 ships inference
 ([ADR-0034](adr/0034-inference-ships-in-r1.md), [scope](20-enforcement.md#203-gate-catalog)).
@@ -151,8 +158,13 @@ Each cap is checked by: MODEL-01 (declared artifact size, pre-commit), MODEL-02
 
 ## 29.4 Memory ledger and weight mapping
 
-`perf/memory-ledger.yaml` declares every allocation that counts against the
-handler's limit, per profile ([example](specs/memory-ledger.example.yaml)):
+Two ledgers together declare every allocation that counts against the
+handler's limit, per profile. The inference repository's `contract/profiles.yaml`
+lists the engine's entries: weights, vocabulary, caches, buffers and runtime
+residue ([example](specs/decision-profiles.example.yaml)). The product's
+`perf/memory-ledger.yaml` lists its own entries and one `decision-engine` entry
+per profile, whose `max_bytes` is the engine peak of the contract it pins
+([example](specs/memory-ledger.example.yaml)). Both use these fields:
 
 | Field | Meaning |
 |---|---|
@@ -164,15 +176,22 @@ handler's limit, per profile ([example](specs/memory-ledger.example.yaml)):
 | `mapped_file_bytes` | Size of a read-only mapped file; recorded, never summed |
 | `source` | `measured` with the measurement ID, or `estimate` |
 
-**Rule (PERF-03).** The sum of `steady` entries plus the largest `transient`
-entry must not exceed the profile's peak cap. A `null` entry is reported as
+**Rule (PERF-03).** In the inference repository, the sum of the engine's
+`steady` entries plus its largest `transient` entry must not exceed the engine
+peak the contract declares. In the product, the sum of its own `steady`
+entries, the pinned engine peak and its own largest `transient` entry must not
+exceed the profile's peak handler footprint cap. Until the qualifying tier
+measures an engine peak, the product charges the sum of that profile's engine
+ledger in its place, and a release build fails on the `null` peak. A `null`
+entry is reported as
 unmeasured and blocks release like a `null` budget (29.8); the known entries
 must fit the cap at every stage. A Swift type in an extension
 target that holds a cache must use the shared bounded cache type and have a
 ledger entry. Estimates are replaced by measurements before release.
 
 **Weight mapping (PERF-08).** Model weights are loaded only through a
-read-only file mapping. In the pinned llama.cpp `b12110` that is
+read-only file mapping; the inference repository enforces it in its engine. In
+the pinned llama.cpp `b12110` that is
 `load_mode = LLAMA_LOAD_MODE_MMAP` and `use_extra_bufts = false`, on both
 platforms: the boolean `use_mmap` and `use_mlock` parameters the earlier
 envelope named no longer exist, and the default `LLAMA_LOAD_MODE_AUTO` is not
@@ -182,16 +201,18 @@ repacking on, llama.cpp replaced 506 MiB of mapped pico weights with a
 from 177 MB to 977 MB and the peak from 248 MB to 1,009 MB. A weight entry whose `max_bytes`
 approaches its `mapped_file_bytes` indicates a copy and fails review.
 
-Ledger totals (example file: M-2026-11-24 measurements for `ios-decision` and
+Ledger totals (example files: M-2026-11-24 measurements for `ios-decision` and
 M-2026-11-11 for `macos-decision`, with the result cache and the redactor
 still estimates). The `ios-decision` entries that were `null` until the
 feasibility run, its runtime residue and its prefill growth, are measured and
-named now, so that profile's ledger no longer blocks a release on a `null`:
+named now, so that profile's ledger no longer blocks a release on a `null`.
+The engine part is the inference contract's; the product part is this
+repository's **[computed from the example files]**:
 
-| Profile | Steady entries | Largest transient | Total | Cap |
-|---|---:|---:|---:|---:|
-| `ios-decision`, `pico-t` with 2 sequences at `n_ctx` 1,024 and `n_ubatch` 64 | 95.9 MB: recurrent state 40.4, vocabulary 14.7, KV cache 12.6, compute buffer 9.9, allocator overhead 10.0, handler baseline 4.0, result cache 2.0, redactor 1.0, mapped weights 1.0, output 0.3 **[measured, M-2026-11-24, except the cache and redactor estimates]** | Accelerate BLAS scratch during a decode, 26.9 MB **[measured as the difference between builds with and without it]** | 122.8 MB | 130 MB |
-| `macos-decision`, pico with 2 sequences | 290.6 MB: 287.6 MB measured or computed from measurements, 3.0 MB estimates | none measured | 290.6 MB | 730 MB |
+| Profile | Engine part (inference contract) | Product part | Total | Cap |
+|---|---|---|---:|---:|
+| `ios-decision`, `pico-t` with 2 sequences at `n_ctx` 1,024 and `n_ubatch` 64 | 115.8 MB: steady 88.9 (recurrent state 40.4, vocabulary 14.7, KV cache 12.6, allocator overhead 10.0, compute buffer 9.9, mapped weights 1.0, output 0.3) plus the Accelerate BLAS scratch during a decode, 26.9, the largest transient **[measured, M-2026-11-24; the scratch as the difference between builds with and without it]** | 7.0 MB steady: handler baseline 4.0 **[measured]**, result cache 2.0 and redactor 1.0 **[estimates]**; no transient | 122.8 MB | 130 MB |
+| `macos-decision`, pico with 2 sequences | 283.6 MB steady, measured or computed from measurements; no transient measured | 7.0 MB steady, of which 3.0 MB estimates | 290.6 MB | 730 MB |
 
 ## 29.5 Device coverage
 
@@ -388,7 +409,8 @@ candidate without rebuilding it, and uses separately identified baseline artifac
 
 Specified for the `content-filtering` and `model-management` effect shells. All
 actions fail open: content stays visible and the extension shows why. Load
-increments and transients come from the ledger.
+increments and transients come from the engine ledger of the pinned contract
+and from the product ledger.
 
 | Signal | Action |
 |---|---|
@@ -404,10 +426,12 @@ increments and transients come from the ledger.
 that are not already resident, plus the largest `transient` entry that can be
 live during the load. Steady entries count because a load allocates them; a
 guard that counted only transients would reserve nothing for pico. Example
-**[computed from the example ledger]**: loading pico reserves 283.6 MB (five
+**[computed from the example ledgers]**: loading pico reserves 283.6 MB (five
 steady entries, no transient), so the load needs at least 368.6 MB available
-and a current footprint of at most 446.4 MB. The reservation of `pico-t`
-cannot be computed until its `null` entries are measured.
+and a current footprint of at most 446.4 MB. Loading `pico-t` reserves
+115.8 MB (seven steady entries and the 26.9 MB BLAS scratch), so it needs at
+least 150.5 MB available and a current footprint of at most 14.2 MB, which the
+product's 7.0 MB of steady entries meets.
 
 Visible-first classification, batching of at most 8 items per native message,
 cancellation of off-screen and stale requests, and a per-minute classification
@@ -420,8 +444,10 @@ energy, hang and launch reports from users who opted in to share analytics with
 developers through Apple. MetricKit payloads, including memory exceptions, may
 be shown on a local diagnostics screen; they are not uploaded.
 
-**Acceptance:** caps, envelope and ledger exist in `perf/budgets.yaml` and
-`perf/memory-ledger.yaml`; a model one byte over a cap fails MODEL-01 locally,
+**Acceptance:** the handler caps and the product ledger exist in
+`perf/budgets.yaml` and `perf/memory-ledger.yaml`, and the model caps,
+envelope and engine ledger in the pinned contract's `profiles.yaml`; a model
+one byte over a cap fails MODEL-01 locally,
 MODEL-02 in Buildkite and MODEL-03 in a unit test; a ledger over the cap fails
 PERF-03; the load guard refuses the pico load when available memory is below
 1.3 times its steady load charge, although pico has no transient entry, and

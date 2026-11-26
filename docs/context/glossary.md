@@ -39,7 +39,10 @@ authoritative; this page is a short reminder.
 | State | The text a basal question is asked about: the item's text cut to the storage window. Section 30.5. |
 | Option code | The single token that stands for one answer (`A` to `Z`, then two-character codes, 255 in all); the answer is read from these codes' logits. Section 30.2. |
 | Calibration file | `CALIBRATION.json` of a basal model: temperatures per question type and option count; a personal model carries its own refit file. Sections 8.8 and 30.4. |
-| `BasalRuntime` | The app's Swift implementation of prompt format 2 over llama.cpp, in `model-management`, verified against the basal engine (DEC-01). Section 30.2. |
+| `BasalRuntime` | The Swift implementation of prompt format 2 over llama.cpp, the R1 engine of `DecisionKit` in the inference repository, verified against the basal engine (DEC-01). Section 30.2, [ADR-0037](../adr/0037-inference-repository.md). |
+| Inference repository | `et/unpolar/unpolar-inference`: `DecisionKit`, the model import contract, the `decisions` command and the device harness `bench/`. The app and the training repository pin it by tag. [Section 5.1](../05-monorepo.md#51-repository-set). |
+| `DecisionKit` | The inference repository's Swift package: the pure `DecisionContract` and `ModelAdmission`, and the effectful `BasalRuntime` and `ModelPreparation`. Only `model-management` imports it. Sections 5.6 and 30.2. |
+| Decision engine | An implementation of DecisionKit's `DecisionEngine` interface: load a prepared tuple within its envelope, decide one item's typed questions, report the footprint, unload. R1 has one, `BasalRuntime`. Section 30.2. |
 | Primary model | The Mac profile model (`macos-decision`): the only model trained or fine-tuned for a starting model or personal adaptation. Section 8.10. |
 | `pico-t` | basal-omni-pico with its vocabulary trimmed by a corpus-free rule closed under its BPE merges, keeping the codes and the control tokens; the first-choice iPhone and iPad model, its fit unproven. Sections 8.10 and 30.3. |
 | Derived model | The iPhone and iPad model derived from the primary, keeping its architecture: the trim of its weights (`pico-t`), or a distilled student. Never trained on labels. Section 8.10. |
@@ -51,8 +54,8 @@ authoritative; this page is a short reminder.
 | Preparation stamp | A small record the app writes next to each prepared model. The extension maps the model only when the stamp matches its own build; otherwise the request is unavailable until the app prepares again. Section 30.2. |
 | Performance record | A model's device cost against the budgets (artifact bytes, load increment, peak footprint, latency), kept with every model and shown in the model history; no quality numbers. Section 8.7. |
 | License register | The commercial-use list of approved and excluded models, tools, datasets and corpora, with no conditional status; LIC-01 checks every run against it. One register per repository, with the rules defined only in section 14. |
-| Model import contract | The versioned package in the product repository that decides which models a device may run: the manifest and release schema, the profile caps, the allowed derivations, the register rules and the format-2 conformance fixtures. The training repository pins it and cannot widen it. Sections 8.5 and 30.4, [ADR-0036](../adr/0036-separate-training-repository.md). |
-| Training repository | `et/unpolar/unpolar-training`: the public `local-training` framework, pinned to a product commit in `model-import.lock.json`. The app never needs it. [Section 5.1](../05-monorepo.md#51-repository-set). |
+| Model import contract | The versioned package the inference repository publishes in `contract/`, which decides which models a device may run: the manifest and release schema, the profile caps, envelopes and engine ledger, the allowed derivations, the register rules and the format-2 conformance fixtures. The product and the training repository pin it and cannot widen it. Sections 8.5 and 30.4, [ADR-0036](../adr/0036-separate-training-repository.md), [ADR-0037](../adr/0037-inference-repository.md). |
+| Training repository | `et/unpolar/unpolar-training`: the public `local-training` framework, pinned to an inference tag in `model-import.lock.json` and to a product commit in `product.lock.json`. The app never needs it. [Section 5.1](../05-monorepo.md#51-repository-set). |
 
 ## Requests and performance
 
@@ -62,8 +65,8 @@ authoritative; this page is a short reminder.
 | State reuse | Reading an item's state once and asking each filter's question from that point, by copying its llama.cpp sequence or restoring a saved sequence state. Section 30.5. |
 | Budget | A per-device maximum for latency, memory, energy or responsiveness in `perf/budgets.yaml`. Section 29.3. |
 | Model cap | Maximum model artifact bytes and peak handler footprint per profile. Section 29.3. |
-| Memory ledger | `perf/memory-ledger.yaml`: every allocation charged to the handler, steady or transient, with its maximum bytes; mapped weight files are recorded but not summed. Section 29.4. |
-| Runtime envelope | The measured runtime settings per profile in `perf/budgets.yaml` (backend, context, micro-batch, threads and sequences of llama.cpp); PERF-08 rejects anything outside it. Sections 30.3 and 30.4. |
+| Memory ledger | Every allocation charged to the handler, steady or transient, with its maximum bytes, in two parts: the engine's entries in the inference contract's `profiles.yaml` and the product's in `perf/memory-ledger.yaml`; mapped weight files are recorded but not summed. Section 29.4. |
+| Runtime envelope | The measured runtime settings per profile in the inference contract's `profiles.yaml` (backend, build, context, micro-batch, threads, sequences and state reuse of llama.cpp); PERF-08 rejects anything outside it. Sections 30.3 and 30.4. |
 | Work-count test | Deterministic test of messages, items, prompts and re-classifications per fixture (PERF-06). Section 29.6. |
 | Extension handler | The Safari native app extension process that receives `sendNativeMessage` calls and runs inference. Section 30.2. |
 | App Group container | Storage shared by the containing app and its extensions; it holds the prepared models and the collected data. Sections 30.2 and 31.1. |
