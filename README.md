@@ -47,6 +47,7 @@ still open.
 5. [Inference profiles](docs/30-inference-placement.md) and [performance engineering](docs/29-device-performance.md): which model runs where, caps, gates, device coverage.
 6. [Roadmap](docs/25-roadmap.md): R1 local collection and inference with prebuilt defaults and imports ([ADR-0034](docs/adr/0034-inference-ships-in-r1.md)), R3 sync/export and training; release-specific prerequisites.
 7. [R1 agent backlog](docs/r1-delivery/README.md): ordered task cards grouped into small trail changes, from the monorepo and verification workflow to release.
+8. [R1 experiments](docs/33-r1-experiments.md): what to measure before the backlog builds on it, and what each failure changes in R1.
 
 ## Index
 
@@ -57,7 +58,7 @@ still open.
 | Model and data | [08 models and training](docs/08-ml-architecture.md), [09 data and privacy](docs/09-data-architecture.md), [10 flows](docs/10-critical-data-flows.md), [11 versions](docs/11-versioning-architecture.md), [31 privacy, consent and legal notices](docs/31-privacy-consent-and-legal-notices.md), [32 secure training transfer and model delivery](docs/32-secure-training-model-delivery.md) |
 | Decisions | [12 technology](docs/12-technology-decisions.md), [14 licensing](docs/14-licensing-strategy.md), [ADRs](docs/adr/) |
 | Agents and verification | [17 Entire](docs/17-entire-architecture.md), [20 enforcement](docs/20-enforcement.md), [21 skills](docs/21-skills.md), [22 Apple tooling](docs/22-apple-verification.md), [23 feature map and formal checks](docs/23-feature-maps-and-formal-verification.md), [24 Buildkite](docs/24-buildkite-automation.md), [27 functional core](docs/27-functional-core-verification.md) |
-| Performance and plan | [29 performance engineering](docs/29-device-performance.md), [30 inference profiles](docs/30-inference-placement.md), [18 risks](docs/18-risks-and-unknowns.md), [25 roadmap](docs/25-roadmap.md) |
+| Performance and plan | [29 performance engineering](docs/29-device-performance.md), [30 inference profiles](docs/30-inference-placement.md), [18 risks](docs/18-risks-and-unknowns.md), [25 roadmap](docs/25-roadmap.md), [33 R1 experiments](docs/33-r1-experiments.md) |
 | Evidence | Measurements [M-2026-11-10](docs/measurements/2026-11-10-extension-memory-probe/index.md), [M-2026-11-11](docs/measurements/2026-11-11-extension-model-load/index.md) and [M-2026-11-24](docs/measurements/2026-11-24-decision-runtime-spike/index.md); research on [inference profiles](docs/research/2026-11-11-local-inference-profiles.md), [commercial use](docs/research/2026-11-11-commercial-use-legal-review.md) and [basal on Apple devices](docs/research/2026-11-20-basal-on-apple-devices.md) |
 | Reference | [glossary](docs/context/glossary.md), [config examples](docs/specs/index.md) |
 | Reviews | [2026-11-14 architecture review](docs/research/2026-11-14-architecture-review.md): inconsistencies and blocking gaps, open. [2026-11-24 review](docs/research/2026-11-24-architecture-review.md): the decision runtime against measurement, open |

@@ -86,8 +86,12 @@ add the inference harness, model-artifact pipeline and its skills:
    the decision of `n_ctx`, `n_ubatch`, `max_active_filters` and the latency
    budget. It is a release blocker for both profiles.
 
-Output: `perf/budgets.yaml` (caps, envelope, budgets) and
-`perf/memory-ledger.yaml` from measurements under the section 29.8 protocol,
+The experiments to run first, and what each failure changes in R1, are in
+[section 33](33-r1-experiments.md).
+
+Output: `perf/budgets.yaml` and `perf/memory-ledger.yaml` here, and the
+inference contract's `profiles.yaml` (caps, envelope, engine ledger), from
+measurements under the section 29.8 protocol,
 the confirmed profile models and runtimes (ADR-0022), and caps confirmed or
 lowered (ADR-0023).
 

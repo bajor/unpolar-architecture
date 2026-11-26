@@ -1,0 +1,364 @@
+---
+type: Plan
+status: Proposed
+---
+# 33. Experiments that confirm the R1 scope
+
+**[design choice, 2026-11-26]** These experiments run before the R1 backlog
+builds what depends on them. Each answers one question that the architecture
+now carries as an assumption, and each names what changes in R1 if the answer
+is no. They are the measurable half of the open items in
+[section 18](18-risks-and-unknowns.md) and
+[section 30.9](30-inference-placement.md#309-measurements-and-decisions-still-needed);
+the owner decisions they lead to come after the results.
+
+## 33.1 Rules for every experiment
+
+1. **Feasibility, not qualification.** A result chooses between options and
+   sizes the work. It writes no value into `perf/budgets.yaml` or the inference
+   contract's `profiles.yaml` and qualifies nothing; the qualifying tier of
+   [section 30.10](30-inference-placement.md#3010-the-decision-runtime-spike)
+   and the backlog's gates do that later (BUDGET-03).
+2. **No quality evaluation.** No experiment measures how good a model's
+   answers are or compares two models
+   ([ADR-0029](adr/0029-llm-named-clusters-no-evaluation.md)). Experiments
+   measure memory, time, energy, numerical equality, token counts and platform
+   behavior.
+3. **The device protocol.** Every device measurement follows
+   [section 29.8](29-device-performance.md#298-validation-protocol-and-pass-or-fail):
+   a fresh process per case, the kernel `ledger_phys_footprint_peak` and not a
+   sampled maximum, 3 consecutive completions, and a kernel `memorystatus`
+   record for any termination. Device identity, OS build, harness digest, model
+   and tokenizer digests are recorded with every row.
+4. **Synthetic inputs, no user content.** Fixtures are synthetic or come from
+   approved sources. Experiment 33.6 runs on real pages and records counts
+   only, never text.
+5. **One record per experiment.** Each result is a dated measurement record,
+   `docs/measurements/<date>-<slug>/index.md`, in this repository until the
+   product, inference and sites repositories exist, then in the repository that
+   owns the fact (ADR-0037 decision 6).
+6. **The archived harness has known defects.** Until the inference
+   repository's `bench/` fixes them (30.10), the operator confirms before each
+   run with the archived M-2026-11-24 harness that its fixture file loaded all
+   20 rows and that its output holds decision rows, not only footprint rows.
+
+## 33.2 Order
+
+```text
+Legend: --> must finish before; brackets on one line can run in parallel.
+
+Stage 1   [33.3 pico-t on iPhone]   [33.7 prompt fit, host only]
+               |
+               v
+Stage 2   [33.4 Safari handler] --> [33.5 capture tokenizer]
+               |
+               v
+Stage 3   [33.6 arrival] [33.8 energy] [33.9 lifetime] [33.10 OS builds]
+
+Any time  [33.11 Safari] [33.12 gaming tier] [33.13 Mac pressure]
+          [33.14 entire.com] [33.15 lab] [33.17 beta review]
+          [33.18 redaction]
+
+When stage 1 or 2 leaves doubt about pico-t: [33.16 Julia-1 on Core ML]
+```
+
+Stages 1 and 2 decide whether R1 ships inference on iPhone and iPad with
+`pico-t`; 33.7 needs no device. The experiments marked "any time" do not
+depend on the model and can run beside them. Experiment 33.16 is the owner's
+alternative for iPhone and iPad.
+
+| ID | Question | What it decides | Devices |
+|---|---|---|---|
+| 33.3 | Does `pico-t` fit and how slow is it on the floor iPhone? | iPhone inference in R1 | iPhone Air |
+| 33.4 | Is a Safari handler process heavier than the app process? | The ledger and the cap | iPhone Air, iPad Air M3 |
+| 33.5 | Can capture tokenize beside the engine? | The capture window's unit | iPhone Air |
+| 33.6 | How fast do items arrive while scrolling? | `max_active_filters`, prefetch | iPhone Air |
+| 33.7 | Which window and filter limits fit `n_ctx` 1,024? | Task 029's bound, filter limits | Mac host |
+| 33.8 | What does a 5-minute inference session cost in battery? | The energy budget, the lab method | All three |
+| 33.9 | How long does the handler keep the model? | Reload cost, prefetch | iPhone Air, MacBook Air M4 |
+| 33.10 | Does the OS build change the readouts? | The preparation stamp | All three |
+| 33.11 | Do the five Safari behaviors of section 6 hold? | Site switches, imported sites | Simulator, iPhone Air, Mac |
+| 33.12 | Does the gaming-tier key admit the floor iPad? | Store settings before submission | iPad Air M3, iPhone Air |
+| 33.13 | Does macOS enforce the handler limit under pressure? | The Mac cap, a helper process | MacBook Air M4 |
+| 33.14 | Can the documents page be read without an Entire account? | The app's documents link | Any, logged out |
+| 33.15 | Can the lab run the release rows unattended? | Release gates, task 017a | Lab Mac and all three |
+| 33.16 | Can Julia-1 run on Core ML in the handler? | A second iOS engine | iPhone Air, iPad Air M3 |
+| 33.17 | Does beta review accept the paste-import screen? | Imported sites in R1 | TestFlight |
+| 33.18 | Is redaction fast enough, and what does it detect in Polish? | The redaction budget | iPhone Air |
+
+## 33.3 `pico-t` on the floor iPhone
+
+- **Question.** Does `pico-t` stay under the 130 MB iOS cap on the floor
+  iPhone, and what does one item cost there?
+- **Why.** The iPhone is the device that decides iOS inference and has never
+  been measured: it was locked during
+  [M-2026-11-24](measurements/2026-11-24-decision-runtime-spike/index.md).
+  The iPad peak was 118.3 MB, 11.7 MB under the cap.
+- **Method.** The archived feasibility harness, Metal-free with Accelerate
+  BLAS, on an unlocked iPhone Air: `n_ctx` 1,024, `n_batch` 512, `n_ubatch` 64
+  and 128, `n_seq_max` 2, `n_outputs_max` 2, 4 threads. The footprint by step
+  (tokenizer only, model load, context creation, first decode), then items of
+  1, 5, 10 and 15 Polish fixture filters over the 231-, 358- and 407-token
+  fixture states, three fresh processes per shape.
+- **Record.** Kernel peak per step and per shape, per-item p50 and p95 by
+  number of filters, terminations with their kernel records.
+- **Pass.** At least one shape completes three consecutive fresh processes
+  with a kernel peak at most 130 MB. Latency has no pass rule until the owner
+  sets the per-item target.
+- **If it fails.** `pico-t` cannot be the iPhone default. In R1 the iPhone and
+  iPad then ship collection without inference
+  ([ADR-0034](adr/0034-inference-ships-in-r1.md) consequence 3), and the owner
+  chooses between a distilled student, which needs a Polish corpus that does
+  not exist ([section 18](18-risks-and-unknowns.md)), and Julia-1 (33.16).
+
+## 33.4 The engine in a Safari extension handler
+
+- **Question.** Does the extension handler process charge more than the app
+  process the feasibility tier used?
+- **Why.** Every R1 number must come from the handler (30.10). The ledger's
+  10 MB allocator entry was measured as the gap in an app process (29.4).
+- **Method.** A minimal containing app and Safari web extension whose native
+  handler loads `pico-t` through the same harness code when a synthetic page
+  sends a message, on iPhone Air and iPad Air M3. Idle footprint and
+  `limit_bytes_remaining` first, then the 33.3 shapes, three fresh processes
+  each, and the cold load time of the first item.
+- **Record.** As 33.3, plus the idle handler footprint and the cold load.
+- **Pass.** The handler's kernel peak is at most 130 MB, and at most the
+  app-process peak plus the idle handler footprint within the sampling noise of
+  section 29.2.
+- **If it fails.** The difference becomes a ledger entry; if it pushes the
+  total over the cap, 33.3's failure branch applies. This harness is the seed of
+  the inference repository's `bench/` (ADR-0037).
+
+## 33.5 The capture tokenizer beside the engine
+
+- **Question.** Can the handler cut captures to the storage window with the
+  full pico tokenizer while `pico-t` is loaded, inside 130 MB?
+- **Why.** Live items are cut with the capture function
+  ([section 30.5](30-inference-placement.md#305-filters-at-inference) item 2),
+  the window counts pico tokens
+  ([capture window](09-data-architecture.md#capture-window)), llama.cpp
+  charges 72 MB for pico's 248,320-token vocabulary (30.1), and the declared
+  ledger leaves about 7 MB (29.4).
+- **Method.** In the 33.4 handler, with `pico-t` loaded and one 10-filter item
+  decoded, load each candidate standalone tokenizer for pico's vocabulary: the
+  llama.cpp vocabulary-only load as the known baseline, and a Swift BPE
+  tokenizer built from pico's `tokenizer.json`. Check that each candidate gives
+  the Hugging Face tokenizer's token counts on the TOK-01 fixtures.
+- **Record.** Resident bytes of each candidate with the engine loaded, and the
+  kernel peak.
+- **Pass.** A candidate gives identical counts and keeps the kernel peak at
+  most 130 MB with `pico-t` loaded.
+- **If it fails.** The owner chooses: count the storage window in Unicode
+  characters or bytes, which needs no tokenizer and stays model-independent,
+  or count it with `pico-t`'s tokenizer, which ties the window to the iOS
+  model. Either changes the capture profile before task 029.
+
+## 33.6 Item arrival rate while scrolling
+
+- **Question.** How many items enter the viewport per minute, and for how long
+  does each stay, in ordinary scrolling on X and YouTube on an iPhone?
+- **Why.** The feasibility tier measured 2.1 to 2.9 s per item for ten filters
+  on the iPad (30.5 item 10). If items arrive faster than that, most scroll past
+  undecided, and `classification_cap_per_minute`, the scroll interval and the
+  sustained rate are still `null` in `perf/budgets.yaml`.
+- **Method.** A counting-only content script on the owner's iPhone Air that
+  records, per minute, how many items enter the viewport and their dwell times,
+  and nothing else: no text, no identifiers. Three 5-minute sessions per site.
+- **Record.** Items per minute and dwell-time percentiles per site.
+- **Pass.** None. Together with 33.3 it gives the share of items decided before
+  they leave the viewport for each number of filters, which is the input to the
+  owner's per-item latency target and `max_active_filters`.
+- **If the share is low.** The owner chooses fewer active filters, a lower
+  design target than 10, or accepts that undecided items stay visible
+  (REQ-LOCAL-INFERENCE).
+
+## 33.7 Prompt fit for the storage window and the filter limits
+
+- **Question.** Which storage window and which filter limits fit `pico-t`'s
+  `n_ctx` 1,024 in the worst case?
+- **Why.** `n_ctx` 2,048 is over the cap on the iPad (30.3), `pico-t` needs
+  1.39 to 1.45 times the tokens of pico for Polish (8.10), the window is never
+  shortened to fit a model (owner decision 7 in section 18), and the filter
+  limits are in characters while scripts that fall back to byte tokens can take
+  several tokens per character.
+- **Method.** On a Mac with the full and the trimmed tokenizers and no device:
+  render the longest allowed prompt with the production template (37 tokens),
+  a state at candidate windows from 128 to 768 pico tokens, and the longest
+  allowed filter (a 300-character question and 10 answers of 60 characters) in
+  Polish, English, Ukrainian, Chinese and emoji fixtures, and count `pico-t`
+  tokens.
+- **Record.** The largest window that fits 1,024 for each script, and the
+  worst tokens per character for questions and answers.
+- **Pass.** A window and limits exist that fit 1,024 for every fixture script;
+  they become the upper bound task 029 must respect.
+- **If some scripts do not fit.** The owner chooses between limits counted in
+  bytes or in tokens of the most inflating shipped tokenizer, and rejecting a
+  filter that does not fit when it is saved (TOK-01 assertion 3), and
+  REQ-RUNTIME-PROMPTS says which.
+
+## 33.8 Energy of a sustained inference session
+
+- **Question.** What does five minutes of inference with ten filters cost in
+  battery on each floor device, and can it be measured without a person?
+- **Why.** REQ-EFFICIENCY, and the release tiers need energy rows
+  (29.8); Power Profiler reads 0 while charging (29.7).
+- **Method.** The harness loops items at the 33.6 arrival rate on battery,
+  with wireless debugging, three runs per device, recording battery level,
+  Power Profiler energy and `ProcessInfo.thermalState`; one run also tries an
+  unattended `xctrace` capture.
+- **Record.** Battery delta per run, energy impact, the highest thermal state,
+  and whether the unattended capture produced readings.
+- **Pass.** Three repeatable runs per device. The numbers are the draft energy
+  budget, which the owner accepts or rejects.
+- **If unattended capture fails.** Human Power Profiler review becomes the
+  release method, recorded in task 017a.
+
+## 33.9 Handler lifetime with the model resident
+
+- **Question.** How long does the handler keep `pico-t` (iPhone) and pico
+  (Mac) loaded across idle gaps, a hidden page, Safari in the background and a
+  locked device?
+- **Why.** M-2026-11-11 measured lifetime only for a Core ML encoder on the
+  iPad up to 300 s (30.6); each reload costs a cold load.
+- **Method.** The 33.4 handler; gaps of 1, 5, 15, 30, 60, 120, 300 and 600 s
+  with the page visible, then with the tab hidden, Safari in the background and
+  the device locked. Record whether the next request finds the same PID with
+  the model loaded, and the load time when it does not.
+- **Record.** Survival per gap and state, and cold load times.
+- **Pass.** None: recovery (30.6) keeps correctness independent of lifetime.
+  The data sets the prefetch window and the energy expectation.
+
+## 33.10 The same readouts across OS builds
+
+- **Question.** Does the OS build change the probabilities of a prepared
+  artifact?
+- **Why.** The preparation stamp includes the OS build (30.2), so every OS
+  update stops dimming until the user opens the app. If the readouts do not
+  depend on the OS build, the stamp can drop it.
+- **Method.** The same harness build and artifact on the three floor devices,
+  which run three different OS builds (29.5): probabilities on the DEC-01
+  fixture prompts.
+- **Record.** The largest difference per device pair.
+- **Pass.** Every difference within MODEL-05's 0.01. The devices also differ in
+  chip, so equal readouts support dropping the OS build from the stamp without
+  proving it **[assumption]**; a second run on one device across an OS update
+  confirms it when an update is available.
+- **If not.** The OS build stays in the stamp, and section 18 records that an
+  OS update pauses dimming until the app runs.
+
+## 33.11 The Safari behaviors behind site switches
+
+- **Question.** Do the five behaviors that
+  [section 6](06-plugin-architecture.md#activation-on-a-page) assumes hold: the
+  popup on iOS and iPadOS, `permissions.contains` reporting Safari's per-site
+  grant, `optional_host_permissions` with `permissions.request` from the popup,
+  `visibilitychange` on every tab when the user returns to Safari, and content
+  scripts registered at run time surviving a Safari restart?
+- **Method.** A minimal extension on the simulator, the floor iPhone and the
+  floor Mac, with one imported fixture document requesting its host.
+- **Record.** Works or does not, per behavior and platform.
+- **If one does not.** The fallback section 6 lists for it applies, and the
+  affected requirement wording changes before the site-switch tasks start.
+
+## 33.12 The gaming-tier key on the floor iPad
+
+- **Question.** Does a TestFlight build with `iphone-performance-gaming-tier`
+  install on the iPad Air M3 and the iPhone Air?
+- **Why.** An update can relax capability keys but never add one, so they are
+  fixed before the first submission
+  ([section 29.5](29-device-performance.md#295-device-coverage)).
+- **Method.** A minimal app with the key through TestFlight internal testing.
+- **Pass.** It installs on both floor devices.
+- **If not.** The `distribution` settings change, in a protected change,
+  before the first submission.
+
+## 33.13 macOS limit enforcement under memory pressure
+
+- **Question.** Does macOS kill the extension handler at its reported
+  1,000 MiB limit when the system is under memory pressure?
+- **Why.** M-2026-11-11 ramped to 2,152 MB without a kill, but without
+  pressure; the 730 MB Mac cap assumes the limit can be enforced (29.3).
+- **Method.** pico loaded in the Mac handler, another process creating memory
+  pressure, and the handler ramped past 1,000 MiB; kernel records collected.
+- **Record.** The footprint at any kill, or none.
+- **If it is enforced below what the profile needs.** The design needs an
+  `SMAppService` helper over XPC, which needs user consent under App Review
+  2.4.5 (30.4); that is a larger Mac change the owner decides.
+
+## 33.14 The documents page without an Entire account
+
+- **Question.** Can a person without an Entire account open a public Entire
+  repository's file page in Safari and copy a document's text?
+- **Why.** The app's link for imported sites points there
+  ([ADR-0038](adr/0038-site-plugins-repository.md) decision 5), and Entire
+  needs authentication for `git clone` even of public repositories (5.1).
+- **Method.** A public test repository with one JSON file, opened logged out in
+  a private window on the floor iPhone and Mac.
+- **Pass.** The text can be read and copied without logging in.
+- **If not.** The owner chooses a page that needs no account for the link.
+
+## 33.15 An unattended device lab
+
+- **Question.** Can the lab run PERF-01, PERF-02 and the energy rows on the
+  three floor devices with nobody present?
+- **Why.** Tasks 059, 078 and 079 block the release on these rows, and a
+  passcode-protected device stays locked after the nightly reboot of 29.7.
+- **Method.** One scripted overnight run: reboot, check lock state, drive
+  Safari with XCUITest with the extension enabled, collect kernel termination
+  records with the lab Mac's permitted root command (24.3), and capture energy.
+- **Pass.** Every required row completes, or each gap has a written manual
+  procedure that task 017a adopts.
+
+## 33.16 Julia-1 on Core ML in the handler
+
+- **Question.** Can Julia-1 run as a Core ML engine in the extension handler
+  within the iOS cap, and at what cost?
+- **Why.** It is the owner's alternative for iPhone and iPad
+  ([section 30.3](30-inference-placement.md#303-ios-and-ipados-profile-ios-decision)),
+  and the measurements of 30.9 item 10 come before the owner's decision on
+  REQ-BASAL-MODELS.
+- **Method.** Read its `provenance.json` and record the register status it
+  supports. Convert the encoder and decision head to Core ML with an int8 or
+  palettized variant, and compare its outputs with the published PyTorch
+  runtime on fixture requests. In the 33.4 handler, on the CPU, measure the
+  footprint, the load time and the per-item latency for 1, 5, 10 and 15
+  filters, the resident cost of its 256,000-token tokenizer and its Polish
+  tokens per character, and whether the longest allowed answers of 33.7 fit its
+  48-token option limit.
+- **Record.** As 33.3, plus conversion parity and the tokenizer rows.
+- **Pass.** Outputs within MODEL-05's 0.01 of the reference, and a kernel peak
+  at most 130 MB in three fresh processes. No answer is compared with
+  `pico-t`'s.
+- **If it fails.** Julia-1 stays out, and `pico-t` remains the default.
+
+## 33.17 Beta review of the paste-import screen
+
+- **Question.** Does Apple's review accept a pasted declarative site document
+  that bundled code reads?
+- **Why.** It is an assumption until a review answers it (section 18), and
+  imported sites ship in R1.
+- **Method.** A minimal build with the import screen and review notes that
+  describe it, submitted for TestFlight external testing, whose Beta App Review
+  is the earliest answer available. Only the App Store submission is final.
+- **If refused.** Imported sites leave R1 and REQ-IMPORTED-SITES is reworded;
+  bundled plugins are unaffected.
+
+## 33.18 Redaction speed and what it finds in Polish
+
+- **Question.** Does the redactor meet its 1 ms p95 per 2,000-character item on
+  the floor iPhone, and which Polish phone numbers and postal addresses does it
+  replace?
+- **Why.** The budget is an estimate, and Polish detection is unmeasured
+  ([section 31.2](31-privacy-consent-and-legal-notices.md#312-redaction-on-the-device-before-storage)).
+- **Method.** XCTest `measure` over synthetic Polish and English fixtures with
+  the app's `NSDataDetector` configuration; recall per class over the PRIV-01
+  fixture set.
+- **Pass.** p95 at most 1 ms. Recall is recorded; the owner accepted on
+  2026-11-12 what redaction leaves.
+- **If slower.** The budget changes with the measurement before task 027, or
+  redaction leaves the per-item path for capture only.
+
+**Acceptance:** each experiment has a dated measurement record with its rows
+and its pass or fail result; a failed experiment names the R1 change or the
+owner decision it leads to; and no record sets a budget or contract value.

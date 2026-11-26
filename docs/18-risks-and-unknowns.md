@@ -6,7 +6,8 @@ status: Proposed
 
 **[design choice]** An unknown budget or an unavailable check blocks the
 release that depends on it. It never becomes green by omission. Ordered by the
-damage if wrong.
+damage if wrong. The experiments that answer the measurable rows before R1 work
+relies on them are in [section 33](33-r1-experiments.md).
 
 | Risk or open decision | Current evidence | Owner and closing evidence |
 |---|---|---|

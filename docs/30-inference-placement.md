@@ -561,7 +561,9 @@ and the iPad: where the footprint goes, `pico-t`'s size and fit, state reuse,
 the cost model and the tokenizer, all in the feasibility tier of 30.10. The
 inference cases below precede
 R1's inference scope; item 7 is due before R1's first submission and item 8
-belongs to R3 production, not R1 artifact acceptance:
+belongs to R3 production, not R1 artifact acceptance. The experiments that
+answer the measurable items before the backlog builds on them are defined in
+[section 33](33-r1-experiments.md):
 
 1. **The decision-runtime spike (30.10)**, before any inference number is
    set. It blocks the release of both profiles.
@@ -590,6 +592,7 @@ belongs to R3 production, not R1 artifact acceptance:
     non-basal model may run on iPhone and iPad (REQ-BASAL-MODELS,
     REQ-ONE-TRAINING); nothing is evaluated for quality or compared with
     `pico-t` ([ADR-0029](adr/0029-llm-named-clusters-no-evaluation.md)).
+    Experiment 33.16.
 
 **Acceptance:** each profile's model passes MODEL-01 to MODEL-05, DEC-01,
 DEC-02, PERF-01 and PERF-08 on the required devices of section 29.5, with 3
