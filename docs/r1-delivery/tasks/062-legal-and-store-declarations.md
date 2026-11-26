@@ -24,8 +24,10 @@ status: Planned
    privacy manifests, age-rating answers and the current App Privacy record.
 3. Arrange the required public privacy-policy URL through the owner-authorized
    hosting workflow. Keep publishing/access needs explicit and outside app data flow.
-4. Remove claims that R1 already classifies, imports models, syncs, exports or trains.
-   Keep existing owner decisions about legal review explicit, not claimed legal assurance.
+4. Describe R1's local classification, user filters, model import and imported
+   sites as shipped ([ADR-0034](../../adr/0034-inference-ships-in-r1.md)), and
+   remove any claim that R1 syncs, exports or trains. Keep existing owner
+   decisions about legal review explicit, not claimed legal assurance.
 
 ## Verification and evidence
 

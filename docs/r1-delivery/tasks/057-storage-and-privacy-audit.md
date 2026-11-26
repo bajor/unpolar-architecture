@@ -19,11 +19,19 @@ status: Planned
 ## Deliver
 
 1. Audit actual app/extension files, database sidecars, temporary paths, logs,
-   diagnostic attachments and backup flags through representative collection/removal.
+   diagnostic attachments and backup flags through representative collection and
+   removal, and through the R1 inference scope
+   ([ADR-0034](../../adr/0034-inference-ships-in-r1.md)): filter editing and
+   "Try it", model import, preparation, activation and rollback, prepared
+   artifacts and their stamps, the in-flight marker, and imported site documents.
+   Filters, imported documents and the model choice are sensitive data (PRIV-03).
 2. Exercise locked/unavailable protected storage and failure paths. Verify no
-   fallback location or crash/error description contains selected or candidate text.
+   fallback location or crash/error description contains selected or candidate
+   text, a filter question or a probability.
 3. Observe product-originated network traffic separately from normal website loading.
-   Include agreement, settings, data listing, statistics and removal actions.
+   Include agreement, settings, data listing, statistics and removal actions, the
+   filter editor, and a model import from a URL, which is the only R1 download
+   path (SEC-02).
 
 ## Verification and evidence
 
@@ -40,4 +48,6 @@ anonymous, or infer no egress from the absence of a particular HTTP client API.
 ## Acceptance
 
 Observed R1 storage, diagnostics and traffic respect the approved local protected
-boundary, with no raw/unselected persistence and no browsing-data egress.
+boundary for captures, filters, imported documents and models, with no
+raw/unselected persistence, no browsing-data egress and no download other than a
+user-started model import.

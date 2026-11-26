@@ -6,8 +6,9 @@ The user writes the filters (a question, the answers that hide an item and a
 threshold); only basal decision models run, on the device, asked at run time;
 filtered content is always revealable.
 Release scope is `docs/architecture/25-roadmap.md` section 25.4. R1 collects
-locally without models; R2 adds inference, prebuilt defaults and imports; R3 adds
-sync/export and training. Respect protected `modules.yaml` `target_release` and
+locally and filters with local inference, the prebuilt defaults and validated
+imports (ADR-0034); R2 is retired; R3 adds sync/export and training. Respect
+protected `modules.yaml` `target_release` and
 REL-01; never import later-release modules to implement an earlier milestone.
 
 ## Before you change anything

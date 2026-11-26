@@ -79,8 +79,10 @@ policy changes are protected inputs, not a way to skip the consuming modules.
 
 Mixed gates run their shipped cases, not empty placeholder suites. Local and CI
 selection use the same scope; future cases are not reported as passing. All
-applicable budgets must be measured; unused inference budgets may remain null
-in R1. A scope change needs the protected-path review, not an environment override.
+applicable budgets must be measured. An inference budget may remain null only
+for a platform that ships R1 without inference
+([ADR-0034](adr/0034-inference-ships-in-r1.md), consequence 3). A scope change
+needs the protected-path review, not an environment override.
 
 **[design choice]** The protected bootstrap introduction plan from task 001 maps
 current checks to actual source/targets. Foundation validation is not full R1

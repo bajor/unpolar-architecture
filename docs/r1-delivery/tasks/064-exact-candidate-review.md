@@ -30,7 +30,10 @@ status: Planned
 
 Attach full source/payload identities, current build and review URLs, physical
 records and required owner signoffs. Verify missing/outdated consent, all-off sites,
-paired capture, crash/retry, removal and app-not-running behavior without models.
+paired capture, crash/retry, removal and app-not-running behavior, both with no
+model activated and with the prebuilt defaults active, and the R1 inference scope
+([ADR-0034](../../adr/0034-inference-ships-in-r1.md)): filters and "Try it", dim
+and reveal, model import, choice and rollback, and imported sites.
 
 ## Stop conditions
 

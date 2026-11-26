@@ -9,9 +9,12 @@ the repository's AGENTS.md. The [index](README.md) owns task order and grouping.
 - Read [product intent](../02-product-business-architecture.md#20-product-intent-and-user-control),
   the [release matrix](../25-roadmap.md#254-releases-after-bootstrap) and the
   task's source sections. Link to their rules; do not redefine REQ IDs.
-- Implement only R1 functionality. Keep model weights, inference runtimes,
-  dimming, model import, sync/export, training and Premium out of the app and
-  its dependency closure. A tokenizer asset is not authorization to add a model.
+- Implement only R1 functionality. Since
+  [ADR-0034](../adr/0034-inference-ships-in-r1.md) R1 includes inference,
+  dimming, user filters and validated model import, and its only bundled model
+  assets are the scheduled prebuilt defaults. Keep sync/export, training,
+  distillation and Premium out of the app and its dependency closure, and add
+  no other model asset (REL-01).
 - Use [feature ownership and allowed dependencies](../05-monorepo.md#56-allowed-dependencies).
   Keep decisions in their authoritative feature; use composition for wiring.
 - Prefer native platform capabilities, existing code and maintained dependencies.

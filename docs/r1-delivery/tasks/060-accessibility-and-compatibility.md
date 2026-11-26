@@ -21,7 +21,10 @@ status: Planned
 1. Run the declared minimum/current OS and Safari combinations, required iPhone,
    iPad orientations and native Mac cases with recorded supported destinations.
 2. Verify VoiceOver, keyboard operation, text scaling, agreed locales and Polish/
-   Unicode content handling across agreement, popup, feedback and data controls.
+   Unicode content handling across agreement, popup, feedback and data controls,
+   and across the R1 inference scope: a dimmed item, its covering filter's name
+   and its reveal action; the filter editor and "Try it"; the model screen with
+   import, choice and rollback; and the site import screen with its preview.
 3. Include permission denial/recovery, long content, error status and destructive
    confirmation, repairing the owning implementation rather than adding UI exceptions.
 

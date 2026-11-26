@@ -21,6 +21,12 @@ status: Planned
 1. Document clean installation, agreement, Safari enablement/access, site choice,
    minus/undo, paired/incomplete samples, row removal, optional retention,
    statistics and withdrawal. Explain the default-off policy and erasure delays.
+   Document the R1 inference scope as shipped
+   ([ADR-0034](../../adr/0034-inference-ships-in-r1.md)): writing, trying,
+   ordering and switching off filters and their thresholds, the starter
+   templates, dim and reveal with the covering filter's name, the statement
+   that results can be wrong, choosing, importing and rolling back each
+   platform's model, and adding, switching and removing an imported site.
 2. Explain local-only storage, backup exclusion and platform protection limits
    accurately. Do not present redaction as anonymity or R1 as the full future V1.
 3. Consolidate the existing feature runbook into the local `verify-unpolar` skill:
@@ -40,5 +46,6 @@ functionality must be labeled unsupported, not documented as an available contro
 
 ## Acceptance
 
-A reader can reproduce and verify the shipped R1 collection/privacy controls from
-the guide without hidden setup or unshipped model, sync or training capabilities.
+A reader can reproduce and verify the shipped R1 collection, privacy, filter,
+model and imported-site controls from the guide without hidden setup, and the
+guide claims no sync, export or training capability.

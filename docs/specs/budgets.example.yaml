@@ -1,5 +1,5 @@
 schema: 1
-status: caps_from_M-2026-11-11_and_ADR-0032_collection_budgets_due_R1_inference_budgets_due_R2
+status: caps_from_M-2026-11-11_and_ADR-0032_collection_and_inference_budgets_due_R1_per_ADR-0034
 measurement: docs/measurements/2026-11-11-extension-model-load/index.md
 devices:
   floor-iphone:
