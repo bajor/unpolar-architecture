@@ -66,16 +66,16 @@ modules:
     requirements: [REQ-REVEAL-PRECEDENCE, REQ-LOCAL-INFERENCE, REQ-EFFICIENCY, REQ-SITE-CHOICE, REQ-IMPORTED-SITES, REQ-RUNTIME-PROMPTS, REQ-USER-FILTERS]
     release: R1
     device_perf: true
+    # Which plugins of the pinned et/unpolar/unpolar-sites package this
+    # product bundles (ADR-0038). Each plugin's name, match patterns and reads
+    # live in its plugin.json there, for example x: X, https://x.com/* and
+    # https://twitter.com/*, post text; youtube: YouTube,
+    # https://www.youtube.com/* and https://m.youtube.com/*, video titles and
+    # comment text. gen-sites reads them at the pinned commit (GEN-01).
     sites:
       - id: x
-        name: X
-        matches: ["https://x.com/*", "https://twitter.com/*"]
-        reads: [post text]
         release: R1
       - id: youtube
-        name: YouTube
-        matches: ["https://www.youtube.com/*", "https://m.youtube.com/*"]
-        reads: [video titles, comment text]
         release: R1
   - id: feedback-collection
     path: features/feedback-collection

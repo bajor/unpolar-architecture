@@ -19,7 +19,9 @@ framework is its own repository, pinned to the product repository's published
 model import contract
 ([ADR-0036](docs/adr/0036-separate-training-repository.md)). Since 2026-11-26
 the decision engine and that contract are their own repository,
-`et/unpolar/unpolar-inference`, which the app pins by tag; the model is still
+`et/unpolar/unpolar-inference`, and the site plugins and published site
+documents are `et/unpolar/unpolar-sites`, both pinned by the app by tag
+([ADR-0038](docs/adr/0038-site-plugins-repository.md)); the model is still
 basal pico, the one basal model that fits the size caps and the license rule,
 and R1 runs it on llama.cpp with Apple's Accelerate and no Metal, because no
 Apple-native runtime can run a basal model yet
@@ -63,7 +65,9 @@ still open.
 Agent instruction templates are in [agents/unpolar/](agents/unpolar/AGENTS.md)
 for the product monorepo,
 [agents/unpolar-inference/](agents/unpolar-inference/AGENTS.md) for the
-inference repository ([ADR-0037](docs/adr/0037-inference-repository.md)) and
+inference repository ([ADR-0037](docs/adr/0037-inference-repository.md)),
+[agents/unpolar-sites/](agents/unpolar-sites/AGENTS.md) for the sites
+repository ([ADR-0038](docs/adr/0038-site-plugins-repository.md)) and
 [agents/unpolar-training/](agents/unpolar-training/AGENTS.md) for the training
 repository ([ADR-0036](docs/adr/0036-separate-training-repository.md)); their
 paths mirror where they will live.

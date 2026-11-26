@@ -9,12 +9,13 @@ that website, and a plugin is one of two kinds.
 
 | Kind | What it is | Who writes it | Where it lives |
 |---|---|---|---|
-| Bundled | TypeScript and fixtures, reviewed and signed with the extension | The project | `features/content-filtering/sites/<site>`, listed in the registry's `sites` field |
-| Imported | One JSON site document, read by the bundled site-document engine | Anyone; the user pastes the text into the app | The imported-site revision in the App Group store |
+| Bundled | TypeScript and fixtures, reviewed in the sites repository and signed with the extension | The project | `plugins/<site>` in `et/unpolar/unpolar-sites`, pinned by the product and listed in the registry's `sites` field ([ADR-0038](adr/0038-site-plugins-repository.md)) |
+| Imported | One JSON site document, read by the bundled site-document engine | Anyone, including the project, which publishes documents in the sites repository; the user pastes the text into the app | The imported-site revision in the App Group store |
 
 A bundled plugin is reviewed code: one for X, one for YouTube and, later, one
-for each further site the project writes
-([layout](05-monorepo.md#53-layout),
+for each further site the project writes, in the sites repository, which the
+product pins and builds into the extension
+([section 5.1](05-monorepo.md#51-repository-set),
 [section 5.4](05-monorepo.md#54-module-registry)). No plugin code is
 downloaded or remotely installed, in either kind. An imported plugin adds a
 site the project did not write, and it is data, not code: the user pastes a
@@ -22,8 +23,9 @@ document, the app validates it, and one bundled engine reads it. The user
 chooses which plugins of either kind run and turns each one on or off in the
 extension popup or in the app, and every site starts off (REQ-SITE-CHOICE,
 REQ-IMPORTED-SITES). Decision records:
-[ADR-0028](adr/0028-site-plugins-and-site-choice.md) and
-[ADR-0035](adr/0035-imported-site-plugins.md).
+[ADR-0028](adr/0028-site-plugins-and-site-choice.md),
+[ADR-0035](adr/0035-imported-site-plugins.md) and
+[ADR-0038](adr/0038-site-plugins-repository.md).
 
 ## Official platform constraints
 
@@ -95,18 +97,24 @@ Legend: --> bounded typed message; [ ] adapter or process
 | Each later site | Declared in its `sites` entry | Declared in its `sites` entry | After R1, one at a time |
 
 **[design choice]** The match patterns and item lists above are proposals that
-each plugin's own PR confirms against its fixtures. A plugin is one directory
-of TypeScript and fixtures: extraction, presentation and the minus/undo
-control for its site, synthetic DOM fixtures and Safari journeys. It
-implements the [SitePlugin contract](#siteplugin-contract) and makes no
-decisions: no inference, policy, persistence or settings logic.
+each plugin's own change confirms against its fixtures. A plugin is one
+directory in the sites repository: its `plugin.json`, its TypeScript and its
+synthetic DOM fixtures. Through the [SitePlugin contract](#siteplugin-contract)
+it supplies DOM knowledge only: which elements are items, their bounded text,
+their identity, and where the host dims each one and places its minus control.
+The host in `content-filtering` renders the controls and the dimming and owns
+every behavior, and the Safari journeys run in the product against the pinned
+plugins ([ADR-0038](adr/0038-site-plugins-repository.md)). A plugin makes no
+decisions: no inference, policy, persistence, presentation or settings logic.
 
 An imported plugin has no row above and no `sites` entry: its patterns and the
 elements it reads come from its own document.
 
-The `sites` entry is the only place a bundled plugin's identity is written.
-`tools/repo gen-sites` generates two files from it, and GEN-01 fails when
-either differs from the registry:
+A bundled plugin's identity is written once, in its `plugin.json`. The `sites`
+entry lists which plugins this product bundles and in which release.
+`tools/repo gen-sites` reads the listed plugins' `plugin.json` files at the
+commit `pnpm-lock.yaml` pins and generates two files, and GEN-01 fails when
+either differs from them:
 
 1. `shared/contracts/sites/catalog.json`: each plugin's `SiteId`, display
    name, match patterns and the items it reads. The popup, the app's Settings
@@ -115,10 +123,12 @@ either differs from the registry:
    only that plugin's patterns. The manifest has no `<all_urls>` and no host
    outside the catalog (SITE-01).
 
-Adding a site is one PR: the plugin directory, its `sites` entry, its fixtures
-and journeys, and the regenerated files. `sites` is a protected registry field
-([section 20.4](20-enforcement.md#204-protected-paths)) because it widens what
-the extension can read. A new plugin starts off for every user, so an app
+Adding a site is one trail with two changes: in the sites repository the
+plugin directory, its `plugin.json` and its fixtures; here the moved pin, the
+`sites` entry, the journeys and the regenerated files. The `sites` field and
+`pnpm-lock.yaml` are protected
+([section 20.4](20-enforcement.md#204-protected-paths)) because each widens
+what the extension can read. A new plugin starts off for every user, so an app
 update never starts reading a site the user did not turn on.
 
 ## The site document
@@ -169,31 +179,35 @@ engine registers for no host a bundled plugin matches. Nothing runs both.
 
 ## Importing a site
 
-**[user requirement, 2026-11-25]** The containing app imports; the extension
-never does. The app has no downloader: it shows a link to the document format's
-guide in the public repository, and the user pastes the text
-([ADR-0035](adr/0035-imported-site-plugins.md)).
+**[user requirement, 2026-11-25, amended 2026-11-26]** The containing app
+imports; the extension never does. The app has no downloader: it shows a link
+to the published documents and the format guide in the sites repository on
+entire.com, and the user pastes the text
+([ADR-0035](adr/0035-imported-site-plugins.md),
+[ADR-0038](adr/0038-site-plugins-repository.md)).
 
 ```text
 Legend: --> next step; [ ] what the user sees; ( ) what the app does
 
-[guide link] --> [paste box] --> (decode and validate)
-                                      |         |
-                     refused: the field         v
-                     and the limit that    [preview: name, patterns,
-                     failed                 selectors, digest, and that
-                                            unpolar did not review it]
-                                                |
-                                                v
-                                            [confirm] --> (save, site off)
+[documents link] --> [paste box] --> (decode and validate)
+                                          |         |
+                         refused: the field         v
+                         and the limit that    [preview: name, patterns,
+                         failed                 selectors, digest, and that
+                                                the app checked only its
+                                                format]
+                                                    |
+                                                    v
+                                                [confirm] --> (save, site off)
 ```
 
 1. **Validation refuses, it never repairs.** A document that fails any rule is
    not saved, and nothing partial is stored.
 2. **The preview is the document.** The app shows the name, every match
    pattern, every selector and the digest, because the document carries no
-   prose of its own that could describe it falsely. It states that unpolar did
-   not review it, that its selectors decide which elements are read and can
+   prose of its own that could describe it falsely. It states that the app
+   checked the document's format and not where it came from, that its selectors
+   decide which elements are read and can
    name any text on the page, including a person's name, since redaction
    removes links, addresses, e-mail addresses and numbers and not names
    ([section 31.2](31-privacy-consent-and-legal-notices.md#312-redaction-on-the-device-before-storage)),
@@ -215,24 +229,25 @@ Legend: --> next step; [ ] what the user sees; ( ) what the app does
 
 ## The site-document engine
 
-**[design choice]** One bundled content script in `content-filtering` reads
-every imported document. It is part of that feature's TypeScript, not a
-`sites/<id>` directory, so the `sites` registry field and the generated catalog
-keep listing bundled plugins only (GEN-01).
+**[design choice]** One bundled content script reads every imported document.
+It comes from the sites repository with the plugins, at the same pinned commit,
+and it is not a plugin directory, so the `sites` registry field and the
+generated catalog keep listing bundled plugins only (GEN-01,
+[ADR-0038](adr/0038-site-plugins-repository.md)).
 
 1. **The same contract.** The engine implements the
    [SitePlugin contract](#siteplugin-contract) exactly as a bundled plugin
-   does: inert until the background confirms its site is on, bounded
-   extraction, a snapshot before a virtualized element is reused, the minus
-   control with one OK sample, dim and reveal without deleting content, and the
-   identity and generation checks.
+   does, so the host gives an imported site the same inert start, bounded
+   extraction, snapshot before a virtualized element is reused, minus control
+   with one OK sample, dim and reveal without deleting content, and identity
+   and generation checks.
 2. **The document decides only what to read.** For each `items` rule the engine
    takes the elements its `container` selector names, and inside each of them
    the text its `text` selectors name, in order, joined with one newline and
    bounded by `item_text_byte_cap` before any large page string is built
-   ([capture window](09-data-architecture.md#capture-window)). Item identity,
-   the minus control, dimming, capture and inference are the engine's, never
-   the document's.
+   ([capture window](09-data-architecture.md#capture-window)). Item identity
+   is the engine's; the minus control, dimming, capture and inference are the
+   host's; none of them is the document's.
 3. **Registration.** The background registers the engine with
    `scripting.registerContentScripts` for the patterns of each imported site
    that is on and whose host access is granted, and unregisters it when that
@@ -285,7 +300,7 @@ Legend: --> checked next, only when the previous condition holds
    and what it reads, and a switch for all filtering. The bundled plugins come
    from the catalog with the items they read; the imported ones come from the
    imported-site revision with their patterns and selectors and the statement
-   that unpolar did not review them. The app's Settings shows the same list and
+   that the app checked only their format. The app's Settings shows the same list and
    is also where a document is pasted and removed. After the agreement
    ([section 31.5](31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)),
    onboarding shows the list with every site off, asks the user to turn on the
@@ -371,18 +386,23 @@ merges ([section 25.2](25-roadmap.md#252-prs)):
 ## SitePlugin contract
 
 Both kinds of plugin implement this contract, the bundled ones directly and
-every imported document through the engine. The owning contract package exposes
-capability/version, page matching, bounded text-source extraction, identity/revision, lifecycle events, presentation, and
+every imported document through the engine. It is a versioned TypeScript
+package in the sites repository
+([ADR-0038](adr/0038-site-plugins-repository.md)). A plugin provides
+capability/version, page matching, item discovery, bounded text-source
+extraction, identity/revision, a snapshot hook for virtualized elements, and
+the presentation anchors where the host dims an item and places its minus
+control. The host calls it and owns lifecycle events, presentation, and the
 minus/undo capture requests, each minus with one OK sample. A request names
 page session, content revision, request ID, deadline, preferences revision and
-inference/policy generations. No method exposes arbitrary native invocation,
-storage access or a model loader to page code.
+inference/policy generations. No method exposes messaging, arbitrary native
+invocation, storage access or a model loader to plugin code.
 
 - Send visible items to native code in bounded batches, one message per batch,
   never one message per item ([section 30.2](30-inference-placement.md#302-shared-design)).
 - Snapshot marked content before a virtualized element can be reused.
 - **OK sample [user requirement, 2026-11-14].** An item is scrolled past when
-  it entered the viewport and left it without a mark. The plugin keeps a
+  it entered the viewport and left it without a mark. The host keeps a
   bounded in-memory list of scrolled-past items of the current page session,
   each snapshotted within the item text byte cap. On minus it picks one item
   from that list uniformly at random and sends it with the mark; the marked
@@ -427,9 +447,9 @@ content; bridge retries do not duplicate capture; no model/network/persistence
 logic exists in a site plugin; on a site that is off, a plugin of either kind
 reads, sends, dims and captures nothing; turning a site off on an open page
 reveals its dimmed items and no late result re-dims them; adding a bundled site
-changes only its plugin directory, its `sites` entry, its fixtures and
-journeys, and the generated catalog and manifest, without a new global
-implementation directory.
+changes only its plugin directory, `plugin.json` and fixtures in the sites
+repository, and here the pin, its `sites` entry, its journeys and the generated
+catalog and manifest, without a new global implementation directory.
 
 For imported sites: a document that breaks any rule of
 [the shape above](#the-site-document) is refused with the field that failed and

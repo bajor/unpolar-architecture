@@ -49,7 +49,11 @@ new contract version when a `VERSION` raise merges to its `main`
 ([section 20.8](20-enforcement.md#208-the-inference-repository),
 [ADR-0037](adr/0037-inference-repository.md)). It never runs this
 repository's steps; this repository reruns its checks only through the pinned
-command.
+command. The sites repository's pipeline runs its TypeScript checks, the
+plugin and engine fixture tests and the published-document checks on the
+`linux` queue; the Safari journeys that use its plugins run here
+([section 20.9](20-enforcement.md#209-the-sites-repository),
+[ADR-0038](adr/0038-site-plugins-repository.md)).
 
 **Release payload [design choice].** The release pipeline builds once, and
 every later step uses that build:

@@ -11,7 +11,7 @@ a bootstrap PR in [section 25](25-roadmap.md) qualifies it.
 | Concern | Selection | Trade-off and required proof |
 |---|---|---|
 | Apple application | Swift 6 and SwiftUI, feature-local SwiftPM targets, complete strict concurrency, warnings as errors | Strong value types and compiler isolation; physical lifecycle tests still required |
-| Browser extension and site plugins | TypeScript `strict` with `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`; ESLint `typescript-eslint` strict-type-checked, `eslint-plugin-functional` in pure code, `noInlineConfig` | Kept thin: extraction, presentation, messaging; no domain decisions |
+| Browser extension and site plugins | TypeScript `strict` with `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`; ESLint `typescript-eslint` strict-type-checked, `eslint-plugin-functional` in pure code, `noInlineConfig` | Kept thin: extraction, presentation, messaging; no domain decisions. Site plugins are their own repository, `et/unpolar/unpolar-sites`, pinned through pnpm ([ADR-0038](adr/0038-site-plugins-repository.md)) |
 | Self-hosted training | Python with uv, pyright strict, ruff | Training dependencies excluded from app builds by DEP-01 |
 | Contracts | Versioned schemas and golden JSON fixtures in `shared/contracts`; hand-written Swift and TypeScript types | CON-01 round-trip; code generation only if fixtures prove insufficient |
 | Repository tooling | `tools/repo` (stdlib Python), `Makefile`, plain git hooks in `.githooks` | No hook framework dependency; one implementation shared by hooks and CI |

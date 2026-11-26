@@ -8,8 +8,10 @@ status: Proposed
 except the parts that change for their own reasons and plug in through a
 published, pinned contract: the decision engine and the model import contract
 in `et/unpolar/unpolar-inference`
-([ADR-0037](adr/0037-inference-repository.md)), and the training framework,
-which pins that contract
+([ADR-0037](adr/0037-inference-repository.md)), the site plugins and the
+published site documents in `et/unpolar/unpolar-sites`
+([ADR-0038](adr/0038-site-plugins-repository.md)), and the training framework,
+which pins the import contract
 ([ADR-0036](adr/0036-separate-training-repository.md)). One module registry
 describes every module of the monorepo and its dependencies. Git hooks,
 Buildkite and agents all read that registry, so "what does this change break?"
@@ -19,7 +21,8 @@ has one answer everywhere. Decision record: [ADR-0019](adr/0019-product-monorepo
 
 | Repository | Host | Purpose | Agent instructions |
 |---|---|---|---|
-| `unpolar` | Entire, `et/unpolar/unpolar` | Product: Apple app, Safari extension, site plugins, contracts, perf harness, repo tooling, app-specific skills and pipelines. Pins `unpolar-inference` by tag in `Package.resolved`. No decision runtime, no model import contract and no training code | [root template](../agents/unpolar/AGENTS.md) plus nested templates |
+| `unpolar` | Entire, `et/unpolar/unpolar` | Product: Apple app, Safari extension and the host for the site plugins, contracts, perf harness, repo tooling, app-specific skills and pipelines. Pins `unpolar-inference` by tag in `Package.resolved` and `unpolar-sites` by tag in `pnpm-lock.yaml`. No decision runtime, no model import contract, no plugin code and no training code | [root template](../agents/unpolar/AGENTS.md) plus nested templates |
+| `unpolar-sites` | Entire, `et/unpolar/unpolar-sites` | The `SitePlugin` contract, the bundled plugins (`x`, `youtube`, later sites) with their `plugin.json`, the site-document format with its validator, conformance fixtures and engine, and the published site documents that the app links to on entire.com ([ADR-0038](adr/0038-site-plugins-repository.md)) | [template](../agents/unpolar-sites/AGENTS.md) |
 | `unpolar-inference` | Entire, `et/unpolar/unpolar-inference` | The decision engine for iOS and macOS as the Swift package `DecisionKit` (`DecisionContract`, `ModelAdmission`, `BasalRuntime` over the pinned llama.cpp source, `ModelPreparation`), the versioned model import contract in `contract/` with the profile caps, envelopes and engine ledger, the `decisions` command for macOS, and the device harness `bench/` with the engine's measurement records. Tags its own contract versions (MODEL-08) ([ADR-0037](adr/0037-inference-repository.md)) | [template](../agents/unpolar-inference/AGENTS.md) |
 | `unpolar-training` | Entire, `et/unpolar/unpolar-training` | The open-source training framework, `local-training`: `scrub`, `cluster`, `train`, `derive`, `check`, `package`, their fixtures, guide and pipelines. Pins `unpolar-inference` in `model-import.lock.json` and runs its checks (MODEL-08, TOOL-01), and pins the product commit whose REQ table it is checked against, and from R3 whose redactor and dataset schema it uses, in `product.lock.json`. Produces the R1 iOS default and, from R3, personal models ([ADR-0036](adr/0036-separate-training-repository.md)) | [template](../agents/unpolar-training/AGENTS.md) |
 | `unpolar-architecture` | Entire, `et/unpolar/unpolar-architecture` | This repository. Architecture under review. Moves to `unpolar/docs/architecture/` in bootstrap PR [1/8], then is archived read-only | [AGENTS.md](../AGENTS.md) |
@@ -37,11 +40,12 @@ Why the architecture moves into the monorepo: requirement IDs in
 traceability gate (TRACE-01 in [section 20](20-enforcement.md)). The check is a
 local file read when both live in one tree. Across repositories it needs a pinned
 cross-repository fetch and can silently test against an old requirement set.
-The two repositories outside the monorepo pay that cost explicitly. This
-repository's TRACE-01 reads the REQ tags of `unpolar-inference` at the
-revision `Package.resolved` pins and checks them against its own REQ table, so
-the inference repository needs no product pin
-([ADR-0037](adr/0037-inference-repository.md)). `unpolar-training`, which this
+The three repositories outside the monorepo pay that cost explicitly. This
+repository's TRACE-01 reads the REQ tags of `unpolar-inference` and
+`unpolar-sites` at the revisions `Package.resolved` and `pnpm-lock.yaml` pin
+and checks them against its own REQ table, so neither needs a product pin
+([ADR-0037](adr/0037-inference-repository.md),
+[ADR-0038](adr/0038-site-plugins-repository.md)). `unpolar-training`, which this
 repository never pins, names the product commit whose REQ table it was checked
 against in its protected `product.lock.json`, and its MODEL-08 and TRACE-01
 checks fail a missing, stale or edited pin
@@ -87,6 +91,22 @@ per-device locks with this repository
 ([section 20.8](20-enforcement.md#208-the-inference-repository),
 [ADR-0037](adr/0037-inference-repository.md)).
 
+The sites repository is the one place a contract crosses the pin in
+TypeScript, and it does so on one side only. **Contract change:** the
+`SitePlugin` contract is page-side TypeScript between a plugin and the host;
+every message from the host to the background and the native extension stays
+in `shared/contracts` here, so the Swift and TypeScript pair that ADR-0019
+protects never splits. **"What does this break?":** a change there selects
+nothing here until the pin in `pnpm-lock.yaml` moves; that file is in the root
+set, so the moved pin selects every module, regenerates the site catalog and
+the manifest from the pinned `plugin.json` files (GEN-01) and reruns the
+Safari journeys. **Agent context:** its own root instructions,
+[agents/unpolar-sites/AGENTS.md](../agents/unpolar-sites/AGENTS.md).
+**CI cost:** its build runs plugin and engine fixture tests without a browser;
+the Safari journeys stay here
+([section 20.9](20-enforcement.md#209-the-sites-repository),
+[ADR-0038](adr/0038-site-plugins-repository.md)).
+
 ## 5.3 Layout
 
 ```text
@@ -103,13 +123,13 @@ unpolar/
   docs/architecture/             this repository's content after PR [1/8]
   features/<id>/
     swift/{Domain,Application,Adapters,UI,Composition,Tests}
-    ts/{src,test}                only when the feature has browser code
-    sites/<site>/                content-filtering only: one bundled plugin each
+    ts/{src,test}                only when the feature has browser code;
+                                 content-filtering's holds the plugin host
     fixtures/
   platform/apple/                Xcode project: app and Safari extension
   platform/web-extension/        manifest, background, content and popup entries
-  shared/contracts/              message schemas, golden fixtures, site catalog,
-                                 site-document schema
+  shared/contracts/              message schemas, golden fixtures, the site
+                                 catalog generated from the pinned plugins
   perf/                          device benchmarks, fixture pages, budgets
   tools/repo/                    Python CLI; YAML boundary exception below
   .agents/skills/                vendored generic skills and local skills
@@ -157,7 +177,7 @@ not completion of every capability. REL-01 and TRACE-01 enforce this staging.
 | `requirements` | REQ IDs this module implements | Each needs at least one tagged test (TRACE-01) |
 | `release` | `R1` or `R3` | Unreleased modules may exist only as empty skeletons; `R2` is retired and no module may declare it (ADR-0034) |
 | `device_perf` | `true` when changes can affect on-device cost | Adds device benchmark steps (section 29) |
-| `sites` | Bundled site plugins, only on `content-filtering`: `id`, `name`, `matches`, `reads`, `release`; each plugin's directory is `sites/<id>` inside the module. Imported sites are not registry entries ([ADR-0035](adr/0035-imported-site-plugins.md)) | Generates the site catalog and the manifest's content-script entries (GEN-01); protected (section 20.4); no `<all_urls>` (SITE-01); [section 6](06-plugin-architecture.md#site-plugins) |
+| `sites` | Bundled site plugins, only on `content-filtering`: the `id` of each plugin of the pinned sites package that this product bundles, and its `release`. Name, patterns and reads come from that plugin's `plugin.json` ([ADR-0038](adr/0038-site-plugins-repository.md)); imported sites are not registry entries ([ADR-0035](adr/0035-imported-site-plugins.md)) | Generates the site catalog and the manifest's content-script entries with the pinned `plugin.json` files (GEN-01); protected (section 20.4); no `<all_urls>` (SITE-01); [section 6](06-plugin-architecture.md#site-plugins) |
 
 Files outside every module path belong to the `root` set: `Makefile`,
 `modules.yaml`, lock files, lint and compiler configuration, `tools/repo/**`,

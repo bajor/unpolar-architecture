@@ -158,7 +158,7 @@ steps:
           queue: macos
         timeout_in_minutes: 20
         artifact_paths: "build/results/content-filtering/**/*"
-      - label: "content-filtering: typescript module-check, site plugin fixtures (TYPE-01 TEST-01 PROP-01 PERF-06 SITE-01 SITE-02 PAIR-01)"
+      - label: "content-filtering: typescript module-check, plugin host fixtures with the pinned plugins and engine (TYPE-01 TEST-01 PROP-01 PERF-06 SITE-01 SITE-02 PAIR-01)"
         command: make module-check MODULE=content-filtering LANG=typescript
         timeout_in_minutes: 20
         artifact_paths: "build/results/content-filtering/**/*"

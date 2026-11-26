@@ -89,16 +89,16 @@ would crowd agent context), personal and unrelated skills, and
 |---|---|
 | `verify-unpolar` | How to build, run and verify each module: simulators, enabling the Safari extension, journeys, expected results |
 | `add-feature-module` | Ordered steps: registry entry, SwiftPM and pnpm targets, REQ-tagged tests, `make impact` check |
-| `add-site-plugin` | Site plugin under `features/content-filtering/sites/<site>`: its `sites` registry entry, fixtures, journeys, regenerated catalog and manifest, inert until its site is on, failure-open behavior ([section 6](06-plugin-architecture.md#site-plugins)) |
+| `add-site-plugin` | Bundle a plugin of the pinned sites package: move the pin, add its `sites` registry entry, regenerate the catalog and manifest, add its Safari journeys, and check it stays inert until its site is on and fails open ([section 6](06-plugin-architecture.md#site-plugins)). The plugin itself is written in the sites repository with that repository's own skill ([ADR-0038](adr/0038-site-plugins-repository.md)) |
 | [`perf-check`](../agents/unpolar/.agents/skills/perf-check/SKILL.md) (full-V1 draft) | Task 026b creates/qualifies the R1 version in `unpolar/.agents/skills/perf-check/SKILL.md`: before trail creation/publication/update, run PERF-09 under [section 29.8.1](29-device-performance.md#2981-r1-pre-publication-regression-check), including physical comparisons and indirect-risk exploration; later releases add their applicable model cases |
 | [`device-perf`](../agents/unpolar/.agents/skills/device-perf/SKILL.md) (draft) | Run PERF-01, PERF-02, MODEL-05 on device and the sustained run on the floor devices under the section 29.8 protocol: fresh process, kernel peak, 3 completions, kernel termination records |
 | [`model-artifact-check`](../agents/unpolar/.agents/skills/model-artifact-check/SKILL.md) (draft) | Validate a bundled default or release candidate (a basal model, a fused model or a derived model) through the pinned `decisions check`: export rules, MODEL-01, MODEL-04, DEC-01, DEC-02, MODEL-05, then LIC-01 and the load increment against the ledger |
 | [`handler-limit-probe`](../agents/unpolar/.agents/skills/handler-limit-probe/SKILL.md) (draft) | Re-measure the handler limit and memory charging after an OS update or on a new device class; check caps against 70% of the limit |
 | `safari-extension-debug` | Attach to the extension process, read logs, reproduce message-path failures |
 
-The training and inference repositories keep their own local skills under
-their own `.agents/skills/`, by these same rules, and vendor generic skills
-with their own locks. No local skill is shared between repositories: each is
+The training, inference and sites repositories keep their own local skills
+under their own `.agents/skills/`, by these same rules, and vendor generic
+skills with their own locks. No local skill is shared between repositories: each is
 application-specific to the repository that holds it
 ([ADR-0036](adr/0036-separate-training-repository.md),
 [ADR-0037](adr/0037-inference-repository.md)). The inference repository's
