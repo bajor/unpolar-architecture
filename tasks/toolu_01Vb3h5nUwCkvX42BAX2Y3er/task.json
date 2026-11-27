@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01Vb3h5nUwCkvX42BAX2Y3er",
+  "agent_id": "ace42c270c23bb77e",
+  "subagent_type": "general-purpose",
+  "task_description": "Application-test ipad-review-import skill",
+  "token_usage": {
+    "input_tokens": 28,
+    "cache_creation_tokens": 88236,
+    "cache_read_tokens": 933785,
+    "output_tokens": 14711,
+    "api_call_count": 14
+  },
+  "started_at": "2026-11-27T17:47:05.97953+01:00",
+  "completed_at": "2026-11-27T17:50:21.071439+01:00"
+}

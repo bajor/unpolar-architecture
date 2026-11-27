@@ -1,0 +1,156 @@
+[Image #1] create me a skill for agents that creates pdf with the summary of the changes or plan or architecture and create notes like this in pdf i can easily read and make notes on ipad with apple pendil. then create me another skill that reads pdf wth the corrections and starts working on the things i addressed on that pdf with my apple pendil /all edits chagnes i ask for etc 
+
+
+then add these two skills here, they should start with prefix ipad-    create pr here and merge them to main https://github.com/bajor/skills
+
+then install these skills for claudecode opnecode and codex on this comptuer
+
+
+these skills need to export pdf to ipad from macbook as last step of first skill and import pdf from ipad to macbook as first step of second skilll
+
+---
+
+<task-notification>
+<task-id>ace42c270c23bb77e</task-id>
+<tool-use-id>toolu_01Vb3h5nUwCkvX42BAX2Y3er</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/010d2de6-a508-45b0-8e8c-2ce28923f247/tasks/ace42c270c23bb77e.output</output-file>
+<status>completed</status>
+<summary>Agent "Application-test ipad-review-import skill" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>Workflow complete. Nothing was changed in any repository or document (step 6 stopped as instructed); the processed PDF is archived at `/Users/m/Library/Mobile Documents/com~apple~CloudDocs/iPad Review/processed/2026-11-27-1745-ipad-review-loop-TEST.pdf`.
+
+## 1. Findings (step 5 format)
+
+Processed file: `2026-11-27-1745-ipad-review-loop-TEST.pdf` (2 pages, "iPad review loop: two skills for Pencil-annotated PDFs"). `info` found 3 Ink annotations, all on page 1; `diff` against the archived clean copy confirmed only page 1 changed. Both pages read at 150 dpi; page 1 re-read at 300 dpi. Page 2 carries no ink: all three ruled answer spaces under "Questions for you" are empty.
+
+1. Page 1 — anchor: "Two **new skills close a review loop between the MacBook** and the iPad." (Summary, line 1). Verbatim transcription: wavy underline stroke only, no handwritten words. Interpretation: the contract defines "underline or circle **plus a margin note**"; there is no note, so there is no stated change — `[unclear]`. Disposition I would take: question to the user ("What should change in this underlined phrase?"), no edit.
+
+2. Page 1 — anchor: "...drops it into an iCloud **Drive** folder..." (Summary, line 2, right edge). Verbatim transcription: a wavy stroke passing over the end of "Drive" and continuing into the right margin; no words. (This stroke and finding 1's underline sit in one ink annotation object, rect [87, 222.5, 567, 252].) Interpretation: could be a cross-out of "Drive" (reject/delete) or a stray/emphasis mark; no margin note — `[unclear]`. Disposition: question to the user, no edit.
+
+3. Page 1 — anchor: "**A print pipeline with no new dependencies.**" ("What shipped", item 1; rect [54, 380, 90, 420]). Verbatim transcription: a checkmark in the left margin, no words. Interpretation: ✓ next to an item — approved as is. Disposition: record the approval, change nothing (this is the one finding that is fully actionable and requires no action).
+
+4. Page 1 — anchor: "**the questions at the end on the iPad to give the import side its first live run.**" (Summary, last line; rect [87, 307.5, 427, 328.5]). Verbatim transcription: long wavy underline, no words. Interpretation: underline without a margin note — `[unclear]`. Context fact, not an inference I would act on: the page-2 questions this sentence points at (keep the "iPad Review" folder name, summary-only export default, typography changes) were left unanswered. Disposition: question to the user ("The underline has no note and the ruled spaces on page 2 are blank — did you mean to send answers?"), no edit.
+
+Step 6, as instructed, was not executed; the dispositions above are what I would do. No repository, plan, or document was edited.
+
+## 2. Ambiguities, defects, and failures in SKILL.md
+
+- "take the file the user named, otherwise the newest" (step 1): the inbox held two same-stem PDFs, `...-loop.pdf` (115,034 B, the clean export that also synced to the inbox) and `...-loop-TEST.pdf` (120,414 B, annotated, newer mtime). "Newest" picked the right one, but only because sync timestamps cooperated; the skill says nothing about duplicate/clean copies of the same document sitting in the inbox.
+- "skip it when the archive has no matching file" (step 3): "matching" is undefined. The archive held `2026-11-27-1745-ipad-review-loop.pdf`, not my file's exact name (`...-TEST.pdf`). Strict name-matching would skip the diff; I matched by document stem and the diff ran usefully. The skill should define the match rule.
+- `"$PY" scripts/pdf_pages.py info ...` (step 3): the script path is relative and the skill never states the working directory or the skill's install location. I knew `scripts/` was relative to the skill directory only from the test constraints, not from the skill. Run from any other cwd, the command as written fails.
+- `$SCRATCH` is used in the step 3 and 4 commands but is not defined in the Constants block (which defines only `INBOX`, `ARCHIVE`, `VENV`, `PY`). Step 1 says "a scratch directory" without naming the variable.
+- The annotation contract (step 5) has no entry for an underline or squiggle **without** a margin note, which is what three of the four marks were. The `[unclear]`-to-question rule absorbs this, but the common Pencil emphasis-underline always dead-ends in a question.
+- "one entry per mark" (step 5) vs the script's per-annotation output: one Ink annotation object contained two visually separate strokes (findings 1 and 2). I split by visible mark; the skill does not say which granularity wins.
+- Step 7 command failed in the sandbox: `mkdir: .../iPad Review/processed: Operation not permitted` (iCloud Drive is outside the sandbox write allowlist). The rerun with the sandbox disabled succeeded, as the test constraints anticipated; the skill itself does not warn that the iCloud folder write may need unsandboxed execution. The user can manage restrictions with `/sandbox`.
+- Step 7 moves only the processed file, so the clean duplicate `2026-11-27-1745-ipad-review-loop.pdf` still sits in the inbox; the stated goal "keeps the inbox to unprocessed documents only" is not met when the export's clean copy syncs there. I left it alone ("Do not delete anything", and the move command names only `&lt;file&gt;.pdf`).
+- Step 2 behaved correctly (venv existed, bootstrap skipped). Minor: the venv's PyMuPDF imports as `fitz` with a FutureWarning; the bundled script already handles both module names.
+
+## 3. Completable without outside information?
+
+Almost, with three exceptions: (a) resolving the relative `scripts/` path needed the skill's own directory, which the skill never names — that came from the test prompt; (b) the sandbox-failure recovery for the iCloud write came from the test constraints, not the skill; (c) running the diff despite the archive name mismatch was my judgment beyond the skill text (a strict reading says skip it). Everything else — inbox location, venv, script subcommands, rendering, the reading contract, archiving — was self-contained.
+
+Artifacts kept in scratch: the processed copy and rendered pages under `/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/010d2de6-a508-45b0-8e8c-2ce28923f247/scratchpad/` (`pages/page-01.png`, `pages/page-02.png`, `pages300/page-01.png`).</result>
+<usage><subagent_tokens>92747</subagent_tokens><tool_uses>17</tool_uses><duration_ms>195196</duration_ms></usage>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>a749f42ee47934f5a</task-id>
+<tool-use-id>toolu_01F7ehSuYiCsMhFFmfVMT6VH</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/010d2de6-a508-45b0-8e8c-2ce28923f247/tasks/a749f42ee47934f5a.output</output-file>
+<status>completed</status>
+<summary>Agent "/code-review high /Users/m/repos/current/skills -…" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>All 8 angles run. Phase 2 dedup done (the `review.html`/`$NAME` pair kept as distinct defects; archive-name matching flagged once though it affects both the matching rule and the step-3 diff command). Findings, most severe first:
+
+```json
+[
+  {
+    "file": "skills/ipad-review-export/SKILL.md",
+    "line": 84,
+    "summary": "Step 6 runs `mkdir -p \"$INBOX\"` before the iCloud check, which silently creates the whole `com~apple~CloudDocs/iPad Review` chain as plain local folders when iCloud Drive is off, so the documented 'CloudDocs does not exist' failure can never fire",
+    "failure_scenario": "Mac with iCloud Drive disabled: `mkdir -p` creates a local, non-syncing `~/Library/Mobile Documents/com~apple~CloudDocs/iPad Review`, `cp` and `ls -la` both succeed, the agent reports the PDF is on the iPad, and it never arrives; the skill's own stop condition (directory missing) is masked by its own command. The existence check must precede the mkdir and test the CloudDocs root, not $INBOX."
+  },
+  {
+    "file": "skills/ipad-review-import/SKILL.md",
+    "line": 59,
+    "summary": "The archive-matching rule 'the archived name that is the longest prefix of it' can never match an iCloud conflict copy, because iCloud inserts the suffix before the extension ('name 2.pdf'), and 'name.pdf' is not a string prefix of 'name 2.pdf'",
+    "failure_scenario": "Export creates `2026-11-27-0930-plan.pdf`; iCloud produces conflict copy `2026-11-27-0930-plan 2.pdf`; the stated rule finds no archived prefix of that name, the diff is skipped per 'Skip the diff when neither exists', and marked-page detection silently degrades to reading everything or missing flattened-ink pages. The rule must compare stems (filename without `.pdf`), which also breaks the step-3 command's `\"$ARCHIVE/&lt;file&gt;.pdf\"` assumption of identical names."
+  },
+  {
+    "file": "skills/ipad-review-import/SKILL.md",
+    "line": 31,
+    "summary": "Step 1's 'otherwise the newest' selection picks the most recently exported clean PDF instead of the annotated one whenever a second export happened before the first import",
+    "failure_scenario": "User exports doc A, annotates it on the iPad, then exports doc B, then says 'get my notes from the iPad': `ls -t` ranks B (just written, unannotated) newest; the agent diffs B against its own clean archive, finds zero marks, and either reports no annotations or reads every page of the wrong document. Needs a guard: prefer the file whose diff shows changed pages, or ask when several PDFs are present."
+  },
+  {
+    "file": "skills/ipad-review-import/scripts/pdf_pages.py",
+    "line": 75,
+    "summary": "cmd_diff reports extra pages only when the annotated PDF is longer; pages deleted from the annotated copy (clean longer than annotated) are neither compared nor reported",
+    "failure_scenario": "Reviewer deletes a page in an iPad PDF app (or iCloud syncs a truncated file): `range(clean.page_count + 1, annotated.page_count + 1)` is empty when annotated is shorter, `changed_pages` lists nothing about the missing pages, and the agent treats a truncated document as unmarked. The tail range should start from `min(clean.page_count, annotated.page_count) + 1` and extend to the longer document, or the page-count mismatch should be reported explicitly."
+  },
+  {
+    "file": "skills/ipad-review-export/SKILL.md",
+    "line": 58,
+    "summary": "The step-3 command hardcodes the input `file://$SCRATCH/review.html`, but step 2 never instructs naming the HTML file `review.html`",
+    "failure_scenario": "An agent following step 2 literally copies `assets/template.html` into `$SCRATCH` as `template.html` and edits it; step 3's Chrome command then loads a nonexistent `review.html`, producing an error page or a one-page error PDF that `qlmanage` renders as garbage, and the run fails or ships a broken PDF. Step 2 must name the output file."
+  },
+  {
+    "file": "skills/ipad-review-import/SKILL.md",
+    "line": 40,
+    "summary": "The bootstrap gate 'Only if $PY is missing' wedges a half-bootstrapped venv: if `python3 -m venv` succeeds but `pip install pymupdf` fails, $PY exists and step 2 is skipped on every later run even though pymupdf was never installed",
+    "failure_scenario": "First run has no network: venv is created, pip fails, skill stops as documented; on the next run (network restored) step 2 is skipped because $PY exists, step 3 exits with the script's 'pymupdf is not installed' message, and the skill never self-heals. Gate on a successful `\"$PY\" -c 'import pymupdf'` instead of $PY's existence."
+  },
+  {
+    "file": "skills/ipad-review-export/SKILL.md",
+    "line": 112,
+    "summary": "Acceptance criterion 'A PDF under 6 pages' contradicts step 2's 'Target 2 to 6 pages': a 6-page PDF satisfies the authoring target but fails acceptance",
+    "failure_scenario": "Agent produces a 6-page review exactly as step 2 allows, then the acceptance checklist deems the run failed (or the agent trims valid content to 5 pages to satisfy it); one of the two bounds must change ('at most 6 pages')."
+  },
+  {
+    "file": "skills/ipad-review-export/SKILL.md",
+    "line": 57,
+    "summary": "`$NAME` is used in the step-3 command before any instruction defines it; the naming rule appears only in prose after the command and $NAME is absent from the Constants block",
+    "failure_scenario": "A literal execution of the fenced command with $NAME unset writes `--print-to-pdf=\"$SCRATCH/.pdf\"`, a hidden dotfile that the subsequent qlmanage/cp steps (also using $NAME) then miss entirely. Define NAME in Constants next to INBOX/ARCHIVE/CHROME."
+  },
+  {
+    "file": "skills/ipad-review-export/SKILL.md",
+    "line": 68,
+    "summary": "Step 4's layout check renders only page 1 (qlmanage -t produces a single first-page thumbnail) while the check's stated targets — orphan headings, clipped code blocks — occur on any page of a 2-6 page document",
+    "failure_scenario": "A code block clipped at the page-3 boundary passes the first-page-only check, the acceptance criterion 'the first-page render was visually checked' is satisfied, and the user receives a broken PDF on the iPad. Render every page (e.g. Chrome a second time per page range, or a pdftoppm/PyMuPDF render) rather than page 1 only."
+  },
+  {
+    "file": "skills/ipad-review-import/SKILL.md",
+    "line": 66,
+    "summary": "Step 4's render command rasterizes every page at 150 dpi even for documents over 12 pages, where the skill then reads only the marked pages; the script's --pages flag, built for exactly this, goes unused",
+    "failure_scenario": "A 40-page document with 3 marked pages: the documented command renders 40 PNGs, 36 of which are never read — wasted CPU and scratch space on each run. Pass `--pages &lt;marked,1&gt;` from step 3's output for large documents."
+  },
+  {
+    "file": "skills/ipad-review-import/scripts/pdf_pages.py",
+    "line": 51,
+    "summary": "parse_pages silently misreads open-ended ranges and crashes on leading-dash input: '3-' renders only page 3 (int(hi or lo) reuses lo) and '-5' raises ValueError on int('')",
+    "failure_scenario": "Agent re-rendering 'pages 3 to the end' passes `--pages 3-`; the script quietly renders page 3 alone, and marked pages 4-6 are never read — findings on them are dropped without any error. A reversed range like '7-5' is likewise silently empty."
+  },
+  {
+    "file": "skills/ipad-review-import/SKILL.md",
+    "line": 81,
+    "summary": "The annotation contract is restated verbatim in three places (export SKILL.md 'Annotation contract', template.html legend, import SKILL.md step 5), violating ~/.claude/CLAUDE.md: 'Keep each rule in one authoritative place. Consolidate duplication that the task touches.'",
+    "failure_scenario": "A future edit to one copy (e.g. adding a new mark type to the import interpreter) desynchronizes the printed legend from the interpretation contract — the reader annotates under one contract and the agent interprets under another; export SKILL.md line 102 even freezes the legend wording while the import copy can drift independently. Cleanup: name one copy authoritative (the template legend, since it is what the reader sees) and have the other two reference it."
+  },
+  {
+    "file": "skills/ipad-review-import/scripts/pdf_pages.py",
+    "line": 33,
+    "summary": "`page.annots() or []` is dead code: annots() returns a generator, which is always truthy even when it yields nothing, so the `or []` branch can never be taken",
+    "failure_scenario": "No runtime failure; the guard suggests annots() can return None, misleading maintainers. Cleanup: `for annot in page.annots():`."
+  }
+]
+```
+
+Checks run and notes outside the diff scope:
+
+- Verified both new `catalog.json` SHA-256 values by recomputing them with the README's documented algorithm (path NUL bytes NUL per file, sorted): both match, and the algorithm description itself is accurate (it also reproduces the pre-existing `ketchup` hash). Catalog entry ordering and schema are consistent with existing entries.
+- Pre-existing, not introduced by this diff: `catalog.json` lists `skills/zadania-mira-a4-current-task` but no such directory exists in `skills/` (88 directories vs 89 catalog entries). Reported, not counted as a finding.
+- No repo-root CLAUDE.md exists; the conventions angle used `/Users/m/.claude/CLAUDE.md`.</result>
+<usage><subagent_tokens>95069</subagent_tokens><tool_uses>11</tool_uses><duration_ms>235602</duration_ms></usage>
+</task-notification>
