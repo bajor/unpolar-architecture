@@ -71,7 +71,7 @@ alternative for iPhone and iPad.
 |---|---|---|---|---|
 | 33.3 | Does `pico-t` fit and how slow is it on the floor iPhone? | iPhone inference in R1 | iPhone Air | [part](measurements/2026-11-26-33-3-picot-on-device/index.md): iPad passes, iPhone locked |
 | 33.4 | Is a Safari handler process heavier than the app process? | The ledger and the cap | iPhone Air, iPad Air M3 | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
-| 33.5 | Can capture tokenize beside the engine? | The capture window's unit | iPhone Air | [fail](measurements/2026-11-26-33-5-capture-tokenizer/index.md) |
+| 33.5 | Can capture tokenize beside the engine? | The capture window's unit | iPhone Air | [fail](measurements/2026-11-26-33-5-capture-tokenizer/index.md) for three run-time candidates, [pass](measurements/2026-11-27-33-5-mapped-vocabulary/index.md) for a prebuilt mapped vocabulary at 0.16 MB (2026-11-27) |
 | 33.6 | How fast do items arrive while scrolling? | `max_active_filters`, prefetch | iPhone Air | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.7 | Which window and filter limits fit `n_ctx` 1,024? | Task 029's bound, filter limits | Mac host | [fail](measurements/2026-11-26-33-7-prompt-fit/index.md) |
 | 33.8 | What does a 5-minute inference session cost in battery? | The energy budget, the lab method | All three | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
@@ -379,12 +379,14 @@ What the results change, in the order the owner should read them:
    is **192 pico tokens** for Polish and 640 for English, and Ukrainian,
    Chinese and emoji-dense filters do not fit at any window, including none at
    all. REQ-RUNTIME-PROMPTS needs the decision 33.7 names before task 029.
-2. **33.5 fails on memory, not on correctness.** pico's vocabulary costs
-   68 MB beside the loaded engine, taking an app process to 181 MB against a
-   130 MB cap, so the capture window cannot count pico tokens with a run-time
-   tokenizer. The compact structures a tokenizer actually needs are about
-   8.5 MB, so a prebuilt mapped vocabulary is the candidate the owner has not
-   yet rejected.
+2. **33.5 fails on memory for three candidates, and the fourth passes.**
+   pico's vocabulary costs 68 MB beside the loaded engine, taking an app
+   process to 181 MB against a 130 MB cap, so the capture window cannot count
+   pico tokens with a tokenizer built at run time. Building it **offline** and
+   mapping it costs 0.16 MB, measured on 2026-11-27 over three fresh iPad
+   processes with exact id parity, so the capture window **can** count pico
+   tokens on the device
+   ([M-2026-11-27](measurements/2026-11-27-33-5-mapped-vocabulary/index.md)).
 3. **33.18 fails its budget and passes its detection.** Redaction of a
    2,000-character item costs 2.3 to 10.4 ms p95 on the floor iPad, against a
    1 ms budget, and replaced 47 of 47 planted values including every Polish

@@ -4,7 +4,11 @@
 Can the handler cut captures to the storage window with the full pico
 tokenizer while `pico-t` is loaded, inside 130 MB?
 
-**Result: fail, with every candidate measured.** With `pico-t` loaded and one
+**Result: fail for all three candidates measured here, and superseded in
+part.** A fourth candidate, the same vocabulary prebuilt and mapped, was
+measured on 2026-11-27 and **passes** at 0.16 MB:
+[M-2026-11-27](../2026-11-27-33-5-mapped-vocabulary/index.md). What follows
+stands as the record of why the three run-time candidates fail. With `pico-t` loaded and one
 item decoded, adding pico's 248,320-token vocabulary costs 68.1 MB on the iPad
 and 68.2 MB on the Mac, taking the process to **180.9 MB**, 50.9 MB over the
 cap. Building the same vocabulary in the app from `tokenizer.json` is worse at
@@ -79,12 +83,14 @@ Candidate C's finished structures are small: 3,111,730 bytes of token text,
    cap and candidates B and C are worse at their peak, so the branch
    [33.5](../../33-r1-experiments.md#335-the-capture-tokenizer-beside-the-engine)
    describes is now the live one, and the owner chooses.
-2. **A fourth option exists that 33.5 did not list, and the numbers support
-   it.** Because the finished compact form is about 8.5 MB, a prebuilt binary
-   vocabulary shipped in the app and mapped, rather than a JSON file parsed on
-   the device, would fit the ledger's roughly 7 MB with little to spare
-   **[assumption]**: nothing here measured a mapped prebuilt file, only the
-   size of the structures it would contain.
+2. **A fourth option exists that 33.5 did not list, and it was measured the
+   next day and passes.** Because the finished compact form is about 8.5 MB,
+   a prebuilt binary vocabulary shipped in the app and mapped, rather than a
+   JSON file parsed on the device, should fit. It does, with far more room
+   than expected: 0.15 to 0.16 MB of footprint, because a clean mapping is
+   not charged to the process. See
+   [M-2026-11-27 candidate D](../2026-11-27-33-5-mapped-vocabulary/index.md)
+   **[measured]**.
 3. The ledger entry in [section 29.4](../../29-device-performance.md) that
    leaves about 7 MB for capture tokenization is confirmed as the binding
    constraint. The 68 MB candidate was never compatible with it.
@@ -92,6 +98,8 @@ Candidate C's finished structures are small: 3,111,730 bytes of token text,
    all, because the engine's own vocabulary is already resident, but it ties
    the stored window to the iOS model, which is what
    [section 9](../../09-data-architecture.md#capture-window) forbids today.
+   Candidate D removes the need for that trade: it counts pico tokens for
+   0.16 MB.
 
 **No value here is written into `perf/budgets.yaml` or the capture profile.**
 
