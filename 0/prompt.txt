@@ -1,0 +1,72 @@
+<pasted_content id="e308">
+Priority    Fix    Why it matters
+1    Add a blocking decision card before 027/029 for the redaction budget, fail-closed timeout, and storage-token limit.    The floor iPhone measured 8.24 ms p95 against a 1 ms budget. The separate 20 ms timeout has no authoritative definition, and the storage limit must agree with what DEC-02 accepts.
+2    Record English as the R1 target in docs/02 and qualify the filter count before 074 sets the editor limit.    Ten filters took 4.17–4.40 s at 256 tokens against a ~2 s target. Four or five filters is still an estimate. Test at the intended English input length.
+3    Fix the contracts in 070/072a.    Pin n_ubatch or include it in PreparationStamp so a change triggers revalidation. Use the catalog’s InferenceRequest so profile, artifact identity, and context revision reach inference explicitly.
+</pasted_content id="e308">
+
+
+
+fix these tigsb in architecture comit push to main
+
+---
+
+<task-notification>
+<task-id>a4500e1115882e039</task-id>
+<tool-use-id>toolu_0198T67LbyB6GYMJcWfQZxLR</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/19d81ec3-8964-4efa-9bc0-761d516520e9/tasks/a4500e1115882e039.output</output-file>
+<status>completed</status>
+<summary>Agent "/code-review medium docs/review-collection-decisi…" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>Review complete. All eight angles were run over the diff `main...docs/review-collection-decisions` (12 files, docs-only), with the enclosing sections, the measurement records, the gate catalog, the task dependency chain and the cross-file references checked in the branch worktree. Link validation on every changed file found zero broken files or anchors; the 117-task count matches the checklist; the 026c dependency rewiring (026a → 026c → 027 → 028 → 029) does chain the whole of group D; the 22.75 ms "worst first call" wording, the 4,170–4,400 ms fresh-process rows and the 2,241 ms warm five-filter row all match the measurement records.
+
+```json
+[
+  {
+    "file": "docs/r1-delivery/tasks/026c-collection-decisions.md",
+    "line": 36,
+    "summary": "The decision card states the storage-window bound in the wrong token unit: 'at most 640 pico-t tokens' where the measured bound is 640 pico tokens.",
+    "failure_scenario": "The measurement record (docs/measurements/2026-11-26-33-7-prompt-fit/index.md lines 25-27, 45-60) and 33.19 item 1 define the window in pico tokens — the state is cut to W pico tokens and the rendered prompt is counted in pico-t tokens (957 pico-t for the 640-pico English window). 33.7 itself records that pico-t needs 1.39 to 1.45 times the tokens of pico for Polish. An owner following this card records a 640 pico-t-token window, which is a materially smaller window than measured for English (and the '192 for Polish' line inherits the same wrong unit, ~40% off), so task 029 pins a storage_token_limit that does not match the evidence the card cites, in the exact card whose purpose is to fix the counting rule."
+  },
+  {
+    "file": "docs/30-inference-placement.md",
+    "line": 100,
+    "summary": "Section 30.2 'One interface' still states the old signature `InferencePort.decide(items, filterSet) -&gt; [ItemDecision]`, contradicting the catalog's `InferenceRequest(items, filterRevision, profile, artifactSet, contextRevision) -&gt; ItemDecision[]` that this PR makes task 072a cite as authoritative.",
+    "failure_scenario": "The PR's own commit ('use the catalog's InferenceRequest') updates task 072a to the docs/07 line 78 signature but leaves docs/30 line 100 on the old one. An implementer of 072a reads its 'Read first' architecture (section 30) and sees a different port shape than the task body; per repo AGENTS.md rule 3 ('Each fact has one home. Link to it instead of restating it.') the restated stale signature is exactly the drift that rule exists to prevent."
+  },
+  {
+    "file": "docs/02-product-business-architecture.md",
+    "line": 28,
+    "summary": "The new user-requirement paragraph claims 'the latency targets are decided at English input lengths' and cites only section 33.7, which covers the storage window and filter limits, not latency.",
+    "failure_scenario": "33.7 is a Mac tokenizer prompt-fit experiment; the latency targets (max_active_filters, item_latency_p95_max_ms) are decided by the 30.10 item 7 qualifying run / task 079. A reader of the authoritative product-intent section follows the link to verify the latency claim and finds nothing about latency, and the one place that does decide it is uncited; under this repo's rule 5 (claims tagged with a source), the latency third of this user-requirement sentence has no supporting home."
+  },
+  {
+    "file": "docs/r1-delivery/README.md",
+    "line": 26,
+    "summary": "The README attributes all three open decisions, including the storage window, to 'the floor-iPhone measurements', but the storage-window bound came from the 33.7 prompt-fit run of 2026-11-26 on the Mac with no device at all.",
+    "failure_scenario": "M-2026-11-26-33-7-prompt-fit was executed 'On a Mac with the full and the trimmed tokenizers and no device' (33.7 method); only the redaction budget/timeout rest partly on the 2026-11-27 floor-iPhone rows. An owner triaging 026c from the README looks to the iPhone record for the storage-window evidence and does not find it; the provenance of a blocking decision is recorded wrongly in the backlog's top-level summary."
+  },
+  {
+    "file": "docs/30-inference-placement.md",
+    "line": 433,
+    "summary": "Stale sentence in 30.5 item 9: 'on the faster of the two devices measured' survives directly above the new paragraph stating the floor iPhone now has rows, leaving the item saying both that two and that three devices are measured.",
+    "failure_scenario": "A reader of item 9 is told the 1.7 s/item figure comes from 'the faster of the two devices measured' and two sentences later that a third, slower device is measured and decides the value; the unqualified 'two devices' now reads as a contradiction rather than a dated M-2026-11-24 scope, the same class of staleness this PR fixed by deleting 'The floor iPhone is unmeasured'."
+  },
+  {
+    "file": "docs/30-inference-placement.md",
+    "line": 439,
+    "summary": "The floor-iPhone 4,170–4,400 ms rows are restated verbatim in two new places in the same file (30.3 Latency table at line 242 and 30.5 item 9) on top of their existing homes in 33.19, 29.x and 18.",
+    "failure_scenario": "Repo AGENTS.md rule 3: 'Each fact has one home. Link to it instead of restating it.' The diff adds the same measured numbers twice within docs/30 instead of stating them once and linking from the other; the next measurement update (e.g. the qualifying run superseding the Polish-fixture rows) must now be edited in five places, and a missed one leaves contradictory measured claims."
+  },
+  {
+    "file": "docs/30-inference-placement.md",
+    "line": 169,
+    "summary": "The rewritten stamp paragraph breaks the file's wrap style with a 96-character prose line ('...revalidate instead of being trusted. A background App Store or OS update'), mid-paragraph.",
+    "failure_scenario": "The edit replaced wrapped lines with one overlong line and left the continuation lines short, so the paragraph no longer matches the surrounding hand-wrapped prose (user CLAUDE.md: 'Match the surrounding style'); purely cosmetic, lowest severity, flagged for recall."
+  }
+]
+```
+
+The highest-severity finding is the pico vs pico-t unit error in the new 026c card at /Users/m/repos/current/unpolar-architecture (branch worktree at /private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/19d81ec3-8964-4efa-9bc0-761d516520e9/scratchpad/wt), file docs/r1-delivery/tasks/026c-collection-decisions.md — it misstates the one number the card exists to record. Checks run: relative-link and anchor validation on all changed files (clean), REQ/gate ID existence (clean), task-count and dependency-chain verification (clean), measurement-value cross-checks against docs/measurements (clean except as reported).</result>
+<usage><subagent_tokens>113050</subagent_tokens><tool_uses>15</tool_uses><duration_ms>313191</duration_ms></usage>
+</task-notification>
