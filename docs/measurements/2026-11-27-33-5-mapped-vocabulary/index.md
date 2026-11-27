@@ -6,10 +6,13 @@ vocabulary while `pico-t` is loaded, inside 130 MB?
 
 **Result: pass, for the one candidate the architecture had left.** pico's
 248,044-entry vocabulary, built once offline and used straight from a
-read-only mapping, costs **0.15 to 0.16 MB** of process footprint on the
+read-only mapping, costs **0.15 to 0.18 MB** of process footprint on the
 floor iPad and 0.13 MB on the floor Mac. The process ends at **112.9 to
-113.0 MB** against the 130 MB cap, with about 17 MB to spare, and every
-sampled token looked up by its text returned the reference id.
+113.0 MB** against the 130 MB cap at `n_ubatch` 64, and at 121.3 MB at
+`n_ubatch` 128, so what is left is 17.0 MB in the cheaper context and
+8.7 MB in the dearer one. Every sampled token looked up by its text returned
+the reference id. The margin, not the mapping, is what the handler has to be
+measured against: the mapping itself is a rounding error either way.
 
 This answers the `[assumption]` that
 [M-2026-11-26 experiment 33.5](../2026-11-26-33-5-capture-tokenizer/index.md)
@@ -62,6 +65,29 @@ building an index, which is the whole point of the candidate.
 Three consecutive fresh processes completed on the iPad, which is what
 protocol 29.8 asks for.
 
+### At a heavier engine shape
+
+**[measured]** The three runs above use `n_ubatch` 64. A fourth iPad run read
+the 15-filter fixture at `n_ubatch` 128, which is the more expensive context
+of the two 33.3 measured:
+
+| Step | iPad, `n_ubatch` 128 |
+|---|---:|
+| One item decoded | 121.08 MB |
+| Vocabulary mapped and used | **121.32 MB** |
+| The mapping's own cost | 0.18 MB |
+| Headroom under the 130 MB cap | **8.68 MB** |
+
+Parity was again 2,000 of 2,000.
+
+**[assumption]** This run decodes one item, as every candidate run does. The
+heaviest engine case
+[33.3](../2026-11-26-33-3-picot-on-device/index.md) actually measured is
+125.85 MB, ten filters at `n_ubatch` 128 with every filter decoded. Adding
+this candidate's 0.18 MB to that case projects about **126.0 MB**, roughly
+4 MB inside the cap. That is arithmetic on two measurements, not a measured
+run, and it is the number to re-measure in the handler.
+
 ### Against the other candidates
 
 **[measured]** All four in the same app-process shape, on the floor iPad.
@@ -78,7 +104,11 @@ protocol 29.8 asks for.
 **[verified]** 2,000 of 2,000 sampled tokens, spread evenly across the sorted
 vocabulary, were found by binary search and returned exactly the id pico's
 `tokenizer.json` gives. The same held on all three iPad runs and on the Mac.
-14,563 merge ranks were read across the whole table without error.
+14,563 merge ranks were read across the whole table without error, and they
+sum to 1,804,327,056, a mean of 123,898 against the 123,793 an even sample of
+ranks 0 to 247,586 should give, a ratio of 1.0008. That is a check that the
+merge index was really parsed and not read as misaligned bytes, which would
+not produce an evenly distributed mean.
 
 **[limitation] The file holds `model.vocab` only.** pico's
 `tokenizer.json` also carries 33 `added_tokens`, none of which appear in
@@ -102,14 +132,19 @@ established that pico's vocabulary produces the reference ids.
 
 ## 4. Why it is nearly free
 
-**[verified]** The mapping is clean, file-backed memory, so its pages do not
-count against `phys_footprint`; only the handful of pages dirtied by the
-process do. This is the same mechanism that makes `pico-t` cost 17.3 MB of
-footprint while its file is 549 MB, which
+**[measured]** A 10,430,112-byte file was mapped, 2,000 tokens scattered
+across it were looked up and 14,563 merge entries were read, and the
+footprint moved by 0.16 MB. That is the observation; a tokenizer that walks
+the whole table therefore stays far inside the ledger.
+
+**[design note, not separately measured]** The explanation is that a clean
+file-backed mapping is not charged to `phys_footprint`, so only the pages the
+process dirties count. Nothing here inspected page state directly, with
+`vmmap` or otherwise; the inference rests on the number above and on
+`pico-t`, which costs 17.3 MB of footprint while its file is 549 MB, a ratio
 [the harness record](../2026-11-26-section-33-harness/index.md) already
-depends on. Touching 2,000 scattered tokens and 14,563 merge entries moved
-the footprint by 0.16 MB, so even a tokenizer that walks the whole table
-stays far inside the ledger.
+depends on. If the inference were wrong the measurement would still stand,
+because the cap is set on footprint.
 
 Two costs that are real and belong elsewhere:
 
@@ -163,8 +198,8 @@ python3 source/build_mapped_vocab.py \
 
 ## Evidence
 
-[`evidence/`](evidence/) holds the event stream of the three iPad runs and
-the Mac run. [`source/`](source/) holds the builder and the measuring source.
+[`evidence/`](evidence/) holds the event stream of the three iPad runs, the
+`n_ubatch` 128 run and the Mac run. [`source/`](source/) holds the builder and the measuring source.
 
 [`source/tokbeside.m`](source/tokbeside.m) is
 [the 2026-11-26 file](../2026-11-26-section-33-harness/source/tokbeside.m)
