@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01D2nHv7VbFLVLzo5sPz28iE",
+  "agent_id": "a13998639c6574b1a",
+  "subagent_type": "general-purpose",
+  "task_description": "Angle I altitude",
+  "token_usage": {
+    "input_tokens": 62,
+    "cache_creation_tokens": 191048,
+    "cache_read_tokens": 4636710,
+    "output_tokens": 30201,
+    "api_call_count": 31
+  },
+  "started_at": "2026-11-25T19:23:16.171665+01:00",
+  "completed_at": "2026-11-25T19:30:27.736976+01:00"
+}

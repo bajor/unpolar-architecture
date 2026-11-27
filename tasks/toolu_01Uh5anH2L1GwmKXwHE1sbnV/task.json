@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01Uh5anH2L1GwmKXwHE1sbnV",
+  "agent_id": "a94d35670801479c6",
+  "subagent_type": "general-purpose",
+  "task_description": "Angle B removed-behavior auditor",
+  "token_usage": {
+    "input_tokens": 148,
+    "cache_creation_tokens": 216226,
+    "cache_read_tokens": 11575696,
+    "output_tokens": 54708,
+    "api_call_count": 74
+  },
+  "started_at": "2026-11-25T19:20:39.574461+01:00",
+  "completed_at": "2026-11-25T19:33:05.059039+01:00"
+}

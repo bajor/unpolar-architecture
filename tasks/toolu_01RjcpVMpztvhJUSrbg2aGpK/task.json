@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01RjcpVMpztvhJUSrbg2aGpK",
+  "agent_id": "ac7996a46009a4cff",
+  "subagent_type": "general-purpose",
+  "task_description": "Verify remaining candidates",
+  "token_usage": {
+    "input_tokens": 90,
+    "cache_creation_tokens": 173362,
+    "cache_read_tokens": 5927405,
+    "output_tokens": 44882,
+    "api_call_count": 45
+  },
+  "started_at": "2026-11-25T19:36:20.770272+01:00",
+  "completed_at": "2026-11-25T19:46:57.832112+01:00"
+}

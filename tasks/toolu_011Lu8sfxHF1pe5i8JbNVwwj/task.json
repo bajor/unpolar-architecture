@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_011Lu8sfxHF1pe5i8JbNVwwj",
+  "agent_id": "aeccf74234c014048",
+  "subagent_type": "general-purpose",
+  "task_description": "Angle H efficiency and wasted work",
+  "token_usage": {
+    "input_tokens": 42,
+    "cache_creation_tokens": 180354,
+    "cache_read_tokens": 2855153,
+    "output_tokens": 32217,
+    "api_call_count": 21
+  },
+  "started_at": "2026-11-25T19:22:53.16533+01:00",
+  "completed_at": "2026-11-25T19:30:17.827744+01:00"
+}

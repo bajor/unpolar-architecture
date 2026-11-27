@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_0114ZpRMTJUU8ugCbCVxhZrj",
+  "agent_id": "a8ddfbd66ef5bae4d",
+  "subagent_type": "general-purpose",
+  "task_description": "Phase 3 sweep for gaps",
+  "token_usage": {
+    "input_tokens": 90,
+    "cache_creation_tokens": 247049,
+    "cache_read_tokens": 8561130,
+    "output_tokens": 63828,
+    "api_call_count": 45
+  },
+  "started_at": "2026-11-25T19:35:37.954614+01:00",
+  "completed_at": "2026-11-25T19:50:15.542495+01:00"
+}

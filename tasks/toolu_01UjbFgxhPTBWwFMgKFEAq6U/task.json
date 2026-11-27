@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01UjbFgxhPTBWwFMgKFEAq6U",
+  "agent_id": "a1be2113b442b7285",
+  "subagent_type": "general-purpose",
+  "task_description": "Angle D format and platform-fact pitfalls",
+  "token_usage": {
+    "input_tokens": 60,
+    "cache_creation_tokens": 156923,
+    "cache_read_tokens": 3584883,
+    "output_tokens": 43965,
+    "api_call_count": 30
+  },
+  "started_at": "2026-11-25T19:21:31.356812+01:00",
+  "completed_at": "2026-11-25T19:40:30.115776+01:00"
+}

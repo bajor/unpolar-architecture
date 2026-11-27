@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01CUUPRKprySM7mVKc9y4LY9",
+  "agent_id": "a5b6f63cf4d606b09",
+  "subagent_type": "general-purpose",
+  "task_description": "Angle E engine and pin indirection",
+  "token_usage": {
+    "input_tokens": 76,
+    "cache_creation_tokens": 199025,
+    "cache_read_tokens": 5332171,
+    "output_tokens": 45794,
+    "api_call_count": 38
+  },
+  "started_at": "2026-11-25T19:21:58.479463+01:00",
+  "completed_at": "2026-11-25T19:33:09.792901+01:00"
+}

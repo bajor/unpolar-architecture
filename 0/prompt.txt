@@ -1,0 +1,341 @@
+/review architecture, trail to main
+
+---
+
+contniue
+
+---
+
+<task-notification>
+<task-id>a46b186adad63c0aa</task-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/dc4ebdac-dc23-47a7-8024-e39eaf17d0b9/tasks/a46b186adad63c0aa.output</output-file>
+<status>completed</status>
+<summary>Agent "/code-review architecture, trail to main" is waiting on its own background work</summary>
+<note>This agent stopped with background work of its own still running. It may resume on its own when that work completes or reports, and the same task-id notifies again if it does; the result below may be interim.</note>
+<result>Sweep #7 is refuted (SITE-02 does have steps at change 1 — lines 254 and 283 — so GEN-01 would not fail; only the `check-fast` and two module labels gain it via change 2). Sweep #1 is confirmed and severe: the renamed template is 60 lines with **zero** occurrences of "REQ ID", "no-verify", "make check", "Do not edit them" or "weaken a test", all present in the root template it used to inherit from.
+
+**Final findings — this is the definitive list and supersedes all earlier blocks.**
+
+```json
+[
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/06-plugin-architecture.md",
+    "line": 366,
+    "summary": "The engine's re-registration plan inverts script persistence and, as written, always fails: re-registering persisted IDs rejects and registers nothing.",
+    "failure_scenario": "\"Content scripts registered with `scripting.registerContentScripts` stay registered after Safari restarts. If they do, the background ... re-registers from the site states on every start, so a site that is off loads no unpolar code at all.\" I fetched both MDN pages: `persistAcrossSessions` \"Defaults to `true`\", and `registerContentScripts` says \"Errors can occur during script parsing and file validation or if the IDs specified exist. When an error occurs, no scripts are registered.\" Grep confirms `persistAcrossSessions`, `unregisterContentScripts` and `getRegisteredContentScripts` appear NOWHERE in the tree. Scenario: three imported sites are on; Safari restarts; registrations persisted by default; the background re-registers the same IDs, the promise rejects, and no scripts register at all, so all three sites silently stop filtering. Persistence is also the dangerous case, not the safe one: a persisted registration injects on page load before the nonpersistent background has run, so \"a site that is off loads no unpolar code at all\" is false for any site turned off or removed while the extension was not running."
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/06-plugin-architecture.md",
+    "line": 251,
+    "summary": "Degraded extraction is triggered per rule but scoped per page, so one non-matching rule stops the engine dimming anything on that page.",
+    "failure_scenario": "\"A rule that matches no element, or an element with no text, makes the engine report degraded extraction for that page: it dims nothing there\"; :313 confirms page scope. The shipped docs/specs/site-document.example.json declares `article.thread` and `li.comment`, so it degrades on any forum index (threads, no comments) and on any comment page with no thread element - the pages it exists for. The second clause degrades a 200-item feed on one image-only or deleted item. SITE-02 and task 082 fix the same semantics. Contrast :408, where a bundled plugin's own site-specific code judges it broken; the engine's trigger is mechanically \"any one of up to 8 declarative rules found nothing\"."
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/06-plugin-architecture.md",
+    "line": 336,
+    "summary": "Removing or switching off an imported site in the app cannot reach the extension: the only app-to-extension channel compares the preferences revision and consent version, and removal changes neither.",
+    "failure_scenario": ":331-336 \"The extension cannot be told that the app wrote the store ... its plugin sends the background the preferences revision and consent record version it holds\", and the background \"answers `SiteStateChanged` if it differs\". Removal commits only a new imported-site revision (:208), a third piece of state owned separately (:299), and `PreferencesTransition` has no removal command (docs/07:82). Scenario: site S is on with 20 items dimmed on an open page; the user removes the document in the app and returns to Safari; both handshake values are unchanged, so the engine keeps its document, keeps dimming, and a minus writes a capture row for a SiteId no revision holds. Compounded by finding 1: the persisted registration keeps injecting the engine on that host, since `unregisterContentScripts` is callable only from the extension and the app \"is not an arbitrary RPC server\" (:30-33)."
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/06-plugin-architecture.md",
+    "line": 208,
+    "summary": "The Safari host grant has no teardown, so it outlives the document that justified it and silently authorizes the next document for the same host.",
+    "failure_scenario": "Every other resource gets an explicit teardown; the grant does not: \"5. **Removal.** Removing an imported site commits a revision without it, the engine is unregistered and everything it dimmed is revealed.\" There is no `permissions.remove`, no statement that the grant is kept, and SITE-02 constrains only *requests* (\"no pattern absent from a saved document\") - nothing compares the held optional origins against the saved revision. Scenario: the user imports A for `forum.example.com`, turns it on (Safari grants \"Always allow on this website\"), then removes A. Safari's settings still show unpolar with access to that site with no document behind it, against the onboarding promise at docs/31:265-269 that \"the user can allow just those sites in Safari\". Then the user pastes a different document B for the same host and turns it on: access is already granted, so `permissions.request` resolves with no Safari prompt and the engine registers B immediately - A's grant authorizes B, and the user never consents to host access for B."
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/07-module-catalog-contracts.md",
+    "line": 82,
+    "summary": "Re-importing previously removed bytes revives the preserved on/off choice, so the site starts filtering without the user turning it on.",
+    "failure_scenario": "A SiteId is the document's SHA-256 (docs/07:61-64), content-derived and stable across remove/re-import, while the on/off value lives in the preferences revision, which removal preserves: \"a `SiteId` in neither the catalog nor the imported-site revision is preserved and stays inactive\". Scenario: the user imports D, turns it on in the popup, removes D in the app, later pastes the same text; `ImportedSiteTransition` saves it off but writes nothing to preferences, so `SiteStatus` sees stored choice `on` + access granted + filtering on + agreement current and returns `On`. It reads, dims and captures immediately, contradicting docs/02:126 (\"Every site starts off until the user turns it on, including ... a site just imported\") and docs/27:100. R3 settings sync (docs/06:305) makes the revival reachable across devices."
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/06-plugin-architecture.md",
+    "line": 162,
+    "summary": "The pattern-overlap refusal makes the documented \"paste an updated document\" path impossible, and three documents promise that path.",
+    "failure_scenario": "\"Two imported documents, or an imported document and a bundled plugin, may not have overlapping match patterns: the import is refused and names the plugin it collides with\", and `SiteDocument` validation takes \"the current imported-site revision\" as input (docs/07:85). Scenario: the user holds the example document for `https://forum.example.com/*`; the author publishes a fixed selector; the user pastes it. Different bytes means a different SiteId, so it is \"another imported document\" with identical `matches` and is refused - naming the user's own earlier import, with the same display name. But :204-207 says \"Text pasted again with any change is a different site ... it is saved off, and the user removes the old one if they want it gone\", as do ADR-0035 item 3 and docs/27:101. No replace command exists and task 081 forbids an update-from-source action. Same root cause: re-pasting identical text with CRLF endings or a UTF-8 BOM yields a different digest and is refused as colliding with itself."
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/07-module-catalog-contracts.md",
+    "line": 86,
+    "summary": "The \"one page, one plugin\" invariant is checked only during validation, never at commit, and ImportedSiteTransition is the one revision transition with no expected-revision argument.",
+    "failure_scenario": "docs/06:162 states the invariant \"because one page belongs to one plugin, with one dim, one minus control and one capture path\", and the check lives only in `SiteDocument`, computed against \"the current imported-site revision\" at validation time (docs/07:85). `ImportedSiteTransition` takes \"Current imported-site revision + `ImportConfirmed(ImportedSite)` ... -&gt; new immutable revision or rejection\" with no expected-revision argument, re-checks the 32-document cap but not overlap, and is the only revision transition in the catalog whose postconditions omit \"conflicts are explicit\" - compare `PreferencesTransition` (docs/07:82) and `FilterTransition` (docs/07:84) in the same module. docs/27:101's property row lists no non-overlap property either. Scenario: on the Mac the user opens two windows, pastes A (`https://forum.example.com/*`) in one and B (same host, different selectors) in the other, both validated against the pre-A revision, and confirms both; both commit, and the engine registers two documents for one page - two dims, two minus controls, two capture paths."
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/06-plugin-architecture.md",
+    "line": 157,
+    "summary": "The selector grammar does not bound per-page work, and PERF-06's worst case is wrong in both dimension and arithmetic.",
+    "failure_scenario": "\"No `*`, pseudo-class, pseudo-element, sibling combinator or comma is allowed, so one selector names one kind of element and the work per page stays bounded (PERF-06)\" does not follow: `simple = [type] { class | id | attribute }0,3 (never empty)` admits a bare type selector, so `{\"container\": \"div\", \"text\": [\"span\",\"p\",\"a\",\"b\"]}` is valid, as is `div div div span`. Nothing caps matched items; `item_text_byte_cap` caps bytes per item only. Scenario: 8 such rules on a page with ~40,000 divs - 40 querySelectorAll calls each returning tens of thousands of nodes, plus per-element extraction and identity work, re-run on every observed mutation. The gate cannot fail, because docs/20:124 defines the worst allowed document by RULE COUNT over a synthetic 200-item fixture. That figure is also arithmetically wrong: text selectors run \"inside each of\" the matched containers (:229-231), so 8 x (1+4) = \"40 queries per pass\" should be 8 + 4 x (containers matched) - 808 on the 200-item feed, ~6,408 for the worst document. Fixing the number without fixing selectivity leaves PERF-06 unable to fail."
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/adr/0036-separate-training-repository.md",
+    "line": 53,
+    "summary": "`check` and `scrub` must build from a checkout of the Entire-hosted product repository, which the same architecture states requires authentication even when public.",
+    "failure_scenario": "ADR-0036:53 \"`check` builds the host checker from a checkout at that commit\", repeated at docs/08:521 and PRIV-01. But docs/05:26-28 records as a verified constraint: \"Buildkite agents fetch plugins with plain `git clone`, and Entire requires authentication even for public repositories\" - the stated reason `skills` and `buildkite-pipelines` live on GitHub. Scenario: a user with a Mac, a GPU box and no Entire account clones `unpolar-training` and runs `local-training check`; it cannot fetch the pinned product commit, so it cannot build the checker, and `package` \"refuses a release without a passing report\" - they cannot produce an importable model at all, against REQ-USER-MODELS and section 2.1's \"V1 requires no account with us\". No credential route, mirror, [assumption] tag or section 18 row covers this; ADR-0036:89 instead claims the pin is \"verifiable offline\"."
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/06-plugin-architecture.md",
+    "line": 167,
+    "summary": "\"Switched off and marked superseded\" is unconstructable: no status case, no stored field, and no transition an app update may invoke.",
+    "failure_scenario": ":165-168 \"The bundled plugin wins ... the document is switched off and marked superseded, the user is told and can remove it\", and SITE-02 tests it. But `SiteStatus` is exhaustively \"`Paused(agreementMissing | filteringOff)`, `Off`, `NeedsSafariAccess`, `Degraded(reason)` or `On`\" (docs/07:87, docs/06:311-312, glossary:29); `ImportedSiteRevision` stores only bytes, digest, name, patterns, selectors and import time (docs/09:21); `ImportedSiteTransition` accepts only `ImportConfirmed`/`RemoveImportedSite` and asserts \"only a user command changes the revision\" (docs/07:86); `PreferencesTransition` accepts only `SetFiltering`/`SetSiteFiltering`. Supersession happens on an app update, not a user command. Scenario: an update ships a bundled plugin for a host D names; nothing can switch D off or record the mark, preferences still say `on`, so `SiteStatus` returns `On` for a document the engine registers nowhere, and the user is never told."
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/06-plugin-architecture.md",
+    "line": 237,
+    "summary": "Nothing re-registers the engine when Safari host access is granted outside the popup, although the spec tells the user to grant it there.",
+    "failure_scenario": "The background registers the engine \"for the patterns of each imported site that is on and whose host access is granted, and unregisters it when that site goes off or is removed\", recomputed only on a site-state change or background start. :243-244 then says \"an imported site turned on in the app stays `NeedsSafariAccess` until the user uses the popup or Safari's settings.\" No `permissions.onAdded` or access-change trigger appears anywhere in the diff. Scenario: the user turns S on in the app's Settings, then sets the host to Allow in Safari's own settings; no unpolar code runs during the grant, no content script is registered for that host so no page handshake can fire, yet `SiteStatus` now computes `On` - popup and app show the site filtering while the engine is injected nowhere. Bundled plugins have no such hole because their `content_scripts` are static manifest entries."
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/agents/unpolar/AGENTS.md",
+    "line": 59,
+    "summary": "The protected root agent template still states the bundled-only site rule and forbids the three things change 1 requires; change 1 touched no file under agents/.",
+    "failure_scenario": "\"A site plugin lives in `features/content-filtering/sites/&lt;site&gt;` with a `sites` entry in `modules.yaml` ... Never add `&lt;all_urls&gt;`, a host outside the site catalog or a second list of sites\" (:59-64). Change 1 requires all three: the engine \"is part of that feature's TypeScript, not a `sites/&lt;id&gt;` directory\" (docs/06:219-221), an imported plugin \"has no row above and no `sites` entry\" (docs/06:104), the manifest's optional host access is \"exactly one entry, `https://*/*`\" outside the catalog (docs/06:245-247, SITE-01), and the imported-site revision is a second list of sites (docs/09:21). The file is a protected path (docs/20:225) and becomes the product repository's live root AGENTS.md via task P01, so an agent assigned task 081 or 082 reads an instruction forbidding the work. Its \"a new plugin that reads only item text needs no Privacy Policy change\" is also now false, since an imported document's selectors \"can name any element\" (PRIV-01)."
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/agents/unpolar-training/AGENTS.md",
+    "line": 60,
+    "summary": "The renamed template lost every generic rule it used to inherit, including REQ tagging, and TRACE-01 has no stage T - so the coverage it delegates has neither an instruction to produce it nor a gate to check it.",
+    "failure_scenario": "The file was a nested template under agents/unpolar/, so the root template's rules applied; as a standalone root template for a new repository the diff carried over only the training-specific bullets. I verified by count: in 60 lines it contains zero occurrences of \"REQ ID\", \"no-verify\", \"make check\", \"Do not edit them\", \"Before you say you are done\" and \"weaken a test\", all of which the product root template has - including agents/unpolar/AGENTS.md:68 \"Tag every test that covers a requirement with its REQ ID\", :73 \"Never delete or weaken a test, property, budget or check to make a build pass\", :75 \"Generic skills in `.agents/skills/` are pinned copies. Do not edit them\" and :112 \"Never use `--no-verify`\". Meanwhile TRACE-01 now delegates coverage (\"A portion the release matrix assigns to the training repository is covered there, by that repository's tagged tests\") but its stage column is still `P B`, and both of 20.7's enumerations omit TRACE-01 and TINV-01. Scenario: R3 ships with REQ-SYSTEM-LABELING and REQ-PERSONAL-OPTIN marked delivered elsewhere, while no instruction tells that repository to tag tests with REQ IDs, no gate there verifies one exists, and no TINV-01 stops tests being deleted."
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/20-enforcement.md",
+    "line": 293,
+    "summary": "PERF-03 and the load-increment review are left out of the split: the iOS tokenizer's ledger entry is now determined by a trim in the other repository, with no gate and no skill linking them.",
+    "failure_scenario": "20.7's \"not reimplemented there at all: `check` runs this repository's implementation from the pinned commit\" list is MODEL-01, MODEL-04, MODEL-05, TOK-01, DEC-01, DEC-02 and PERF-08 - PERF-03 is absent. But the product repository's ledger holds `pico-t-vocabulary`, `max_bytes: 14700000`, \"source: measured M-2026-11-24; 40,000 kept tokens at about 0.28 KB each\" (docs/specs/memory-ledger.example.yaml:23-28), a figure set entirely by the trim's merge-rank cut-off, which `local-training derive` in the other repository now decides. PERF-03 reads that ledger in the product repository only. Meanwhile the one skill covering \"load increment\" lost its trigger: model-artifact-check/SKILL.md:3 dropped `features/local-training`, perf-check/SKILL.md:3 dropped `features/local-training (model export)`, and docs/21:99-101 forbids sharing a local skill between repositories while naming no counterpart; task 066b's deliverables list only vendored generic skills. Scenario: the cut-off rises to 60,000 kept tokens; the real tokenizer charge rises ~5.6 MB against an `ios-decision` ledger already at 122.8 MB of a 130 MB cap; PERF-03 keeps asserting 14,700,000 because no product-side change occurred, and no gate or skill in either repository connects the two."
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/20-enforcement.md",
+    "line": 132,
+    "summary": "The split moved three shared invariants - the PII redactor fixtures, the licence register, and LIC-01's dataset/corpus clause - outside the pinned contract paths and outside any gate that can see drift.",
+    "failure_scenario": "PRIV-01 now claims the redactor and `local-training scrub` \"use the same `NSDataDetector` configuration and pass the same golden fixtures in `shared/contracts/pii` ... which `scrub` builds and reads from the product commit its lock pins\" - the pin clause is new; before the split both lived in one tree and sameness was structural. `shared/contracts/pii` is absent from MODEL-08's raise list (`shared/contracts/model-import/**`, `shared/contracts/basal-format2/**`, `features/model-management/basal-register/**`), from ADR-0036 item 3's contract contents, and from the protected-path list, and staleness is defined only as the pinned VERSION being \"behind the latest tagged contract\" - so adding a detector type raises nothing and leaves `scrub` on the superseded configuration, with no on-device backstop for a corpus scrub. Two more: docs/14:39-44 says the approved list is \"defined only here\" while governing a register in another repository that docs/14 is not hashed against, and LIC-01 only checks an input is `approved` in that repository's own register, so `fineweb-2: approved` passes although docs/14:87 marks FineWeb-2 Excluded. And main's LIC-01 clause \"every dataset or corpus named in a training/derivation recipe or answer corpus manifest\" was moved out of the product side, while docs/specs/model-artifact.example.yml:14 and docs/24:29 still run LIC-01 on the candidate manifest - so the R1 `pico-t` candidate's derivation inputs now have no rule in the pipeline that checks them."
+  }
+]
+```
+
+Closing notes, so nothing is lost or wrongly actioned.
+
+**Refuted — do not action** (I reported the first three in earlier blocks): PERF-04's "nonexistent engine byte cap", plus the missing ledger entry and PERF-09 case — no per-script cap value exists for bundled plugins either, `docs/specs/index.md:3-5` says these examples "are not deployed" and nulls are filled by bootstrap PRs, the ledger charges handler-limit allocations, and the PERF-09 list is explicitly open-ended. The popup gesture-token problem — the popup already renders every saved document's patterns on open (`docs/06:285-288`), and "no second copy" (`:301-304`) is about the preferences revision, with `expectedRevision` as the concurrency token. The site-document format "having no migration path" — `docs/11:20` and `:55` already impose "additive expand/migrate/remove" and "persisted data must stay readable by every supported app version"; the on/off value and the rows' site ID both survive. Also refuted: the `ImportedSiteRevision` bytes-plus-decoded-copy "duplication" (the decoded value *is* the single validating constructor's output, and the revision is immutable), and the sweep's claim that change 1 leaves SITE-02 out of the example pipeline (it has steps at lines 254 and 283 of the change-1-only file; my stage-B coverage check there shows only the pre-existing SKL-02 gap — the real residue is only that the `check-fast` and two module labels gain SITE-02 via change 2).
+
+**Confirmed but below the cap**, roughly by severity: MODEL-08's staleness arm needing the product repo's tag list (not offline, blocks a self-hosted `package`, and "never reddens a build that changed nothing" is the opposite of refusing to run); pattern overlap having no defined comparison and the host grammar never requiring ASCII (punycode/IDN equivalents never collide, homograph hosts pass the preview the safety case rests on, `/forum*` vs `/*` undefined); CAT-01 keeping stage B with no pipeline step after the diff deleted its only label, which GEN-01 is specified to fail (verified mechanically as newly missing); the training repository's protected paths — including `model-import.lock.json` — having no gate, since POL-01 is stage B only and 20.4 says no other file lists those patterns; TOOL-01 losing stage N while `docs/08:564` still claims "TOOL-01 runs that example in that repository's CI ... so the guide cannot go stale", and its mechanism requiring `cluster`/`train` that task 066b defers to R3 while listing TOOL-01 as its own evidence; the selector grammar admitting invalid CSS identifiers (`div.2col`, `.-2col`, `#3`, `[-="x"]`) that throw in `querySelectorAll` with no defined failure path; `docs/31:126/173/290`'s un-amended author-field and Privacy-Policy-from-the-catalog claims, which LEGAL-01 checks against the system; the Collected data screen's required "site" column collapsing to a bare SHA-256 after removal; the engine's item identity being asserted as the engine's but defined nowhere while `container` granularity is unconstrained (PLAUSIBLE); `shared/contracts/site-document/**` being protected but carrying no `VERSION`, so the grammar and limits can change while `format` stays 1; `REQ-SENSITIVE-BY-DEFAULT` listing imported documents among data reaching the private iCloud database while `docs/18:24` says they never sync; `docs/21`'s "monorepo only" heading and rules contradicting its own new paragraph, plus repo `AGENTS.md` rule 6; the stale `platform/apple` and `perf` templates; `docs/23:18`; DEP-01 and the undefined "package step"; `docs/06:116`'s missing "required" qualifier; and the `script-src` **[verified]** claim omitting the localhost allowance, the `object-src`/`worker-src` scope and the sandboxed-iframe exception.
+
+**Clean**: 0 broken links or anchors (final state and change-1-only), 0 em/en dashes, no file over 1,000 lines, all `docs/specs` JSON and YAML parse, both changed Buildkite examples pass the schema validator, every REQ ID defined exactly once in the docs/02 table with none unused, no change-2 identifier leaking into change 1, and the task graph sound (the four unindexed cards are documented merges).</result>
+<usage><subagent_tokens>390121</subagent_tokens><tool_uses>77</tool_uses><duration_ms>2055841</duration_ms></usage>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>a46b186adad63c0aa</task-id>
+<tool-use-id>toolu_01PSzVJy4bfstb44c36qKznj</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/dc4ebdac-dc23-47a7-8024-e39eaf17d0b9/tasks/a46b186adad63c0aa.output</output-file>
+<status>completed</status>
+<summary>Agent "/code-review architecture, trail to main" is waiting on its own background work</summary>
+<note>This agent stopped with background work of its own still running. It may resume on its own when that work completes or reports, and the same task-id notifies again if it does; the result below may be interim.</note>
+<result>Emitting the below-cap confirmed findings. These are written against the current heads (change 1 at `8b70882`, change 2 at `661d16c`), with nothing re-derived — each is an item I verified during the review. I split five prose entries that bundled two distinct defects, and I note the drops at the end.
+
+```json
+[
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/20-enforcement.md",
+    "line": 142,
+    "summary": "MODEL-08's staleness arm requires the product repository's tag list, so it is not offline-checkable, it blocks a self-hosted `package` run, and its stated consequence is the opposite of its mechanism.",
+    "failure_scenario": "\"`check` and `package` refuse to write a release when the pinned `VERSION` is behind the latest tagged contract or when the report comes from another commit, so an unrelated product tag never reddens a build that changed nothing.\" The halves conflict: the build stays green only because the tool refuses to run, and TOOL-01's example calls `check` and `package` on every training-repo build (docs/20:149, 20.7:287). \"Behind the latest tagged contract\" cannot be evaluated from the lock alone, contradicting 8.11 rule 4 (\"sends nothing anywhere\", docs/08:536) and ADR-0036:89 (\"the lock and a checkout at a recorded commit are explicit and verifiable offline\"). Scenario: a user trains offline under REQ-FREE/REQ-USER-MODELS; the project tags contract VERSION 4 for an unrelated field; `package` refuses with no local way to tell it is behind, and the only remedy is a new lock, itself a protected-path change in a repository they may have forked. Task 066b also requires the lock to point at a tagged commit, so between contract releases there is no commit the training repository may legally advance its pin to.",
+    "verdict": "CONFIRMED"
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/20-enforcement.md",
+    "line": 142,
+    "summary": "MODEL-08's pin covers only three contract path globs, not the docs/02 REQ table, so a reworded requirement leaves the pin valid and non-stale.",
+    "failure_scenario": "`check-contract-version` \"fails a change under `shared/contracts/model-import/**`, `shared/contracts/basal-format2/**` or `features/model-management/basal-register/**` that does not raise `shared/contracts/model-import/VERSION`\". The REQ table is in none of those paths and raises no VERSION. Scenario: REQ-USER-MODELS gains a portion assigned to the training repository; no contract path changes, so no VERSION raise and no new contract tag; the lock stays fresh indefinitely and that repository's tagged tests run against a REQ table predating the portion, while product-side TRACE-01 records it as \"delivered elsewhere with that commit\" and passes. This is verbatim the risk docs/05:35 names (\"can silently test against an old requirement set\") and that docs/05:36-39, docs/08:522-524 and ADR-0036:103 all claim MODEL-08 closes.",
+    "verdict": "CONFIRMED"
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/06-plugin-architecture.md",
+    "line": 162,
+    "summary": "No document defines how pattern overlap is decided, so equivalent hosts and overlapping path prefixes escape the collision check that the \"one page, one plugin\" invariant depends on.",
+    "failure_scenario": "The invariant is stated absolutely - \"may not have overlapping match patterns ... because one page belongs to one plugin, with one dim, one minus control and one capture path\" - and SITE-02's fixtures say only \"patterns overlapping a bundled plugin's or another document's\". I grepped docs/06, docs/07 and docs/20: there is no definition of the comparison, and no ASCII, punycode, IDN or prefix rule anywhere. Two concrete escapes: `https://xn--e1afmkfd.com/*` and `https://\u043f\u0440\u0438\u043c\u0435\u0440.com/*` are the same effective host but unequal strings, so both save and both register, giving two dims and two capture paths on one page and an ambiguous URL-to-document lookup; and `https://example.com/forum*` versus `https://example.com/*`, or `/a*` versus `/ab*`, overlap while comparing unequal. A string-equality implementation satisfies every stated test and still breaks the invariant.",
+    "verdict": "CONFIRMED"
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/06-plugin-architecture.md",
+    "line": 136,
+    "summary": "The `matches` host grammar never requires ASCII, so a homograph host passes the preview on which the entire safety argument rests.",
+    "failure_scenario": "The rule is \"a literal lowercase host of 4 to 253 characters with at least one dot and no wildcard, port, credentials or IP literal\" - nothing restricts the script. The safety case is :191-200, \"**The preview is the document.** The app shows the name, every match pattern, every selector and the digest, because the document carries no prose of its own that could describe it falsely.\" Scenario: a document whose host uses a Cyrillic `\u0430` renders in the preview as `https://\u0430pple.com/*`; the user reads it as Apple's domain and confirms. Chromium-family match patterns also require ASCII hosts, so such a document validates and saves but can fail at `permissions.request`/`registerContentScripts` time - a state `SiteStatus` (docs/07:87) has no case for. One NFC/IDNA-to-ASCII clause in the `matches` row, mirroring the NFC normalization already required for `name` at :135, would close both this and the IDN-equivalence escape above.",
+    "verdict": "CONFIRMED"
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/20-enforcement.md",
+    "line": 297,
+    "summary": "The training repository's protected paths, including MODEL-08's only integrity anchor, have no gate anywhere.",
+    "failure_scenario": "20.7 declares \"Protected there: `model-import.lock.json`, its pipelines, hooks, `Makefile`, lock files, license register and the basal tag it calls\", but POL-01 (\"Protected paths (20.4) insert a block step\") stays stage `B` only (docs/20:156), 20.7's \"hold there under the same rules\" list names ten hygiene gates and omits POL-01 and PKG-01, 20.7 ends \"The product repository's gates are unchanged\", and 20.4 states \"It reads the patterns from one file, `tools/repo/protected-paths.yaml` ... No other file lists these patterns.\" Previously the training register and `uv.lock` were covered by the product repo's POL-01 entries. Scenario (ADR-0020's careless agent): an agent widens the derivation trim and in the same change repoints `model-import.lock.json` at a newer commit so the checkout matches; MODEL-08 only compares checkout against lock, so it passes, and no block step exists there for a maintainer to see the contract version the release was validated against changed. Repo AGENTS.md rule 4 makes the protection guidance only.",
+    "verdict": "CONFIRMED"
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/20-enforcement.md",
+    "line": 149,
+    "summary": "TOOL-01 silently lost stage N, so nothing scheduled or product-side can catch a stale guide, while docs/08 still claims its CI prevents exactly that.",
+    "failure_scenario": "TOOL-01's stage went from `P B N` on main to `T`, and 20.7:286-287 adds \"Its build runs on every change to it; no nightly or release pipeline is defined there.\" But docs/08:564 still asserts \"TOOL-01 runs that example in that repository's CI on a tiny fixture model, so the guide cannot go stale.\" The example spans both repositories (\"cluster, match and suggest, train ..., check, package, import\") and docs/05:60 says the training repository's \"build is its own and selects nothing here\". Scenario: a product-side change to `shared/contracts/model-import/`, the host checker entry point or the conformance fixtures breaks the guide's end-to-end example; the product build runs nothing for it, the training repository builds only on changes to itself, and no nightly exists anywhere - so the staleness, and the now-behind pin, surfaces only when someone happens to touch the training repository, possibly months later.",
+    "verdict": "CONFIRMED"
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/r1-delivery/tasks/066b-training-repository-and-pin.md",
+    "line": 38,
+    "summary": "TOOL-01's mechanism requires commands task 066b deliberately defers to R3, and that same task lists TOOL-01 as its own verification evidence.",
+    "failure_scenario": "TOOL-01 lost its \"R3\" qualifier and now requires \"the guide's example (cluster, match and suggest, train with `basal-finetune`, export with `basal-export-gguf` and calibrate with `basal-calibrate`, check, package, import) runs end to end on a tiny fixture model\" (docs/20:149). Task 066b:34 says \"Leave `scrub`, `cluster` and `train` to R3\" and :42 says \"do not add R3 commands\", yet :38 lists as that task's evidence \"TOOL-01 on the guide's example with a tiny fixture model\". No release qualifier reaches stage T: `target_release` belongs to the product repository's protected registry (docs/20:72-74), 20.7's protected list for the training repository names no registry, and 20.7:286 says its build runs on every change. Scenario: 066b lands the repository at R1; its first build runs TOOL-01, whose example starts with `local-training cluster`, a command 066b did not implement - so the build fails on every change until R3, or the gate is skipped, which repo AGENTS.md section 7 forbids (\"Never omit a check silently\") and which leaves REQ-PREMIUM-SAME-TOOLS ungated for the whole R1 period.",
+    "verdict": "CONFIRMED"
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/specs/steps.example.yml",
+    "line": 215,
+    "summary": "Change 2 deleted the only pipeline step carrying CAT-01 while leaving CAT-01 at stage B, which GEN-01 is specified to fail.",
+    "failure_scenario": "GEN-01 \"fails when an applicable stage-B gate has no step\" (docs/20:102), and docs/20:62-63 confirms stage B means a step in this repository's PR build. CAT-01 keeps stage `P B T` (docs/20:133) with an explicit product-side half (\"Here: `ArtifactValidation` rejects a release without its trained-filter list, which no other gate asserts\"), but the diff removed the `:brain: local-training` group whose label was main's only CAT-01 occurrence, and CAT-01 now appears in no label under docs/specs. I verified mechanically on both revisions by comparing stage-B gates against step labels: CAT-01 is newly missing, while SITE-02 and MODEL-08 were missing on main and are now present, and SKL-02 is a pre-existing gap. Running `make check-fast` on the committed example pipeline with `target_release: R3` fails GEN-01; the correct home is the `model-management` step label at docs/specs/steps.example.yml:84, which was not updated.",
+    "verdict": "CONFIRMED"
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/06-plugin-architecture.md",
+    "line": 154,
+    "summary": "The selector grammar admits identifiers that are not valid CSS, so a validated selector throws at query time with no defined failure path.",
+    "failure_scenario": "`name = 1 to 64 characters of letters, digits, \"_\" and \"-\"` has no leading-character restriction, although :147 restricts `type` to \"1 to 16 lowercase letters or digits, starting with a letter\" - the issue was handled for one production and not the other. `{\"container\": \"div.2col\"}` is inside the grammar but not a valid CSS identifier (an ident cannot start with a digit, nor `-` plus a digit, and a lone `-` is not an ident), so `querySelectorAll` throws SyntaxError; `.-2col`, `#3` and `.-` are the same case, and `attrname = 1 to 32 characters of a-z and \"-\"` at :151 admits `[-=\"x\"]`. Nothing anywhere requires CSS validity, and SITE-02 promises only that \"selectors outside the grammar never reach the DOM query\", which these are not. The engine's named failure case at :251 covers \"a rule that matches no element, or an element with no text\", not a throwing query, so this is an undefined state on every page load of that site. Fix: one leading-character clause in the grammar, or state that validation runs each selector through the CSS parser or `CSS.escape`.",
+    "verdict": "CONFIRMED"
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/31-privacy-consent-and-legal-notices.md",
+    "line": 126,
+    "summary": "Section 31.2's absolute claim that author fields are never extracted was not amended for imported documents, and PRIV-01 in the same diff says the opposite.",
+    "failure_scenario": ":126 still reads unconditionally \"never the author's name, handle, avatar, profile link, reply target, timestamps or engagement counts\", and :173 \"Names and handles inside post text remain; author fields are never extracted\". The diff's own PRIV-01 row carves the opposite out: \"bundled site-plugin fixtures assert no author fields are extracted, while an imported document's selectors are the user's own choice and can name any element\" (docs/20:132), and docs/06:196-198 warns the user the selectors \"can name any text on the page, including a person's name\". Scenario: a user pastes a document whose `text` selector names the author element; the engine extracts it, redaction removes links and numbers but not names, and the row is stored - while 31.2, the one home for what the app reads, states this cannot happen. The rule's authoritative home was not amended, so 31.2 and its consequence paragraph now contradict docs/20:132 and docs/06.",
+    "verdict": "CONFIRMED"
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/31-privacy-consent-and-legal-notices.md",
+    "line": 290,
+    "summary": "The Privacy Policy content specification still describes a bundled-only site list sourced from the catalog, and LEGAL-01 checks that document against the system.",
+    "failure_scenario": "The row requires the policy to say \"it reads only on the sites the user turns on, with the list of site plugins and what each reads shown in the app from the site catalog, so a new plugin changes neither this policy nor the agreement (section 6)\". But imported sites are not in the catalog (glossary:28 \"Imported sites are not in it\"; docs/06:220-221), and what an imported document reads is the user's own unbounded selector choice. Change 1 did amend 31.1 and 31.5 items 3 and 6 of this file, and task 081:30-31 extends only \"the onboarding site list and the agreement summary text\" - nothing extends 31.6. LEGAL-01 (docs/20:148) requires \"every document and store declaration matches the system\", so the shipped Privacy Policy would assert a complete, catalog-derived reads list that the app does not have.",
+    "verdict": "CONFIRMED"
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/06-plugin-architecture.md",
+    "line": 209,
+    "summary": "Collected rows outlive the imported document that names their site, so the Collected data screen's required site column can only show a bare digest.",
+    "failure_scenario": "docs/31:320 requires per row \"the redacted text exactly as stored, the site, the date, whether it is a marked row or the OK sample\" and \"Nothing stored is left out of the list.\" The only source of an imported site's label is the document - docs/06:213-214 \"The app shows the document's `name` with its digest prefix and offers no rename\" - and removal destroys it: docs/07:86 \"removal leaves no copy and does not touch collected rows\", docs/06:209-210 \"The rows collected on that site stay, with their site ID\". Nothing retains the name or maps a digest to a label. Scenario: the user imports \"Example News\", collects 40 rows over a month, removes the document, then opens Collected data to clean up - the site column can only be a 64-character SHA-256, so they cannot tell which site the rows came from. The rows remain visible and removable, so \"see and remove\" is not defeated, only the attribution; and the tension is genuine rather than an oversight, since retaining the name would contradict \"leaves no copy\" for data ADR-0035 item 9 classifies as sensitive.",
+    "verdict": "CONFIRMED"
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/05-monorepo.md",
+    "line": 126,
+    "summary": "TRACE-01's \"recorded as delivered elsewhere with that commit\" has no data home: the registry field table defines no such field and the example records it as a YAML comment with no commit.",
+    "failure_scenario": "TRACE-01 (docs/20:109) promises \"here it is recorded as delivered elsewhere with that commit\", and tasks 008 and 066a:29-31 both instruct implementing the record. But docs/05 section 5.4's field table defines exactly `id`, `path`, `kind`, `languages`, `depends_on`, `requirements`, `release`, `device_perf` and `sites` - no field for a portion delivered in another repository at a commit - and docs/20.4's protected-paths list adds none. The only actual record is a YAML comment at docs/specs/modules.example.yaml:89-94 naming three REQ IDs and no commit, which `tools/repo` cannot read as data. I verified that REQ-PERSONAL-OPTIN, REQ-SYSTEM-LABELING and REQ-PREMIUM-SAME-TOOLS are now claimed by no module in the example registry. Scenario: `make check` runs TRACE-01 on the R3 registry; three REQ IDs in the sole REQ table have no module and no machine-readable delegation entry, so TRACE-01 either fails on three unowned portions or silently treats \"no module claims it\" as \"not delivered here\", losing the coverage obligation in both repositories - the exact failure the clause was added to prevent.",
+    "verdict": "CONFIRMED"
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/02-product-business-architecture.md",
+    "line": 196,
+    "summary": "REQ-SENSITIVE-BY-DEFAULT now lists imported site documents among data that reaches the user's private iCloud database, which the design explicitly withholds.",
+    "failure_scenario": "The requirement reads \"Everything a user marks, the OK samples ..., the filters the user writes, the site documents they import, and what is trained from them ... stays under the user's control, which means on their devices and, only after they turn on iCloud sync, in their own private iCloud database\". docs/18:24 states the opposite as a design choice: \"A document is stored and protected like the filter revision, but the R3 sync line covers settings and filters only, so a document stays on the device that imported it ... until then REQ-IMPORTED-SITES claims no synced portion (TRACE-01)\", and docs/25:103's R3 row covers \"settings and filters included\". Since docs/02 is the sole authoritative REQ table under repo AGENTS.md rule 2, the authoritative statement is the wrong one. Scenario: an implementer reads REQ-SENSITIVE-BY-DEFAULT and builds a CloudKit record type for imported-site revisions in R3, or a reviewer reads docs/18 and does not - and TRACE-01 is asked to cover a synced portion the design does not deliver.",
+    "verdict": "CONFIRMED"
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/07-module-catalog-contracts.md",
+    "line": 87,
+    "summary": "`permissions.request` grants all requested origins or none, but `SiteStatus` carries one access value per plugin, so a multi-host document cannot represent Safari's per-website settings.",
+    "failure_scenario": "I fetched the MDN `permissions.request` page: \"The browser makes one request for all requested permissions: either all are granted, or none are.\" A document may hold up to 4 patterns (docs/06:136), and docs/06:249-250 says the extension \"requests only the patterns of a saved imported document the user has just turned on\". But `SiteStatus` takes \"per-site Safari access (`granted`, `notGranted` or `unknown`)\" - a single value per plugin - and docs/06:42-44 records that Safari's access is genuinely per website. Scenario: a document names four hosts; the user grants the request, then later sets the second host to Deny in Safari's settings; the plugin-level access value is still `granted`, so `SiteStatus` returns `On` and the popup shows the site filtering, while the engine reads nothing on that one host and reports no `Degraded`. Either the access value needs to be per pattern, or the spec must state that a document's hosts are all-or-nothing and what happens when Safari diverges.",
+    "verdict": "CONFIRMED"
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/06-plugin-architecture.md",
+    "line": 233,
+    "summary": "The engine's item identity is asserted to be the engine's but is defined nowhere, while the document's `container` granularity is unconstrained.",
+    "failure_scenario": ":233-235 asserts \"Item identity, the minus control, dimming, capture and inference are the engine's, never the document's\", and docs/07:74 says the engine \"satisfies the same contract for every imported site\". Nothing says what the engine derives identity from - the only vocabulary is docs/09:14's \"native content key or scoped fallback\", and task 082:24 merely requires item identity to be implemented. `container` may be any grammar-legal selector, so `div#feed` yields one \"item\" per page holding the whole feed's text joined and truncated at `item_text_byte_cap`: dimming covers the entire feed, one minus stores that mixed row, and the paired OK sample cannot exist on that page. ADR-0035:128-130 concedes the expressiveness problem when rejecting documents for bundled plugins: \"X and YouTube need snapshotting of virtualized items and site-specific identity work that a selector list cannot express.\" Marked PLAUSIBLE rather than CONFIRMED because PERF-06 does name the engine fixture precisely and a generic bounded text digest could satisfy its behavioural assertions and PAIR-01 without site knowledge; what would confirm it is a stated identity source, or a stated constraint or accepted consequence for a container that names a feed wrapper.",
+    "verdict": "PLAUSIBLE"
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/20-enforcement.md",
+    "line": 220,
+    "summary": "`shared/contracts/site-document/**` is a protected path with no VERSION file and no version gate, so its grammar and limits can change while `format` stays 1.",
+    "failure_scenario": "The site document's `format` is \"Exactly 1, the version the engine reads\" (docs/06:134), and the contract directory is protected, but it carries no `VERSION` and `check-contract-version` covers only `shared/contracts/model-import/**`, `shared/contracts/basal-format2/**` and `features/model-management/basal-register/**` (docs/20:142) - the same change that built a full version regime for the model import contract gave the site-document contract none. Saved documents are also never re-validated, since \"Nothing re-reads the source\" (docs/06:204) and validation happens only at import. Scenario: a later release tightens the selector grammar or lowers the 8,192-byte cap without touching `format`; already-saved documents that violate the new rules keep running in the engine, and nothing in either repository fails, so the contract's effective version and the documents in the field drift apart silently.",
+    "verdict": "CONFIRMED"
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/21-skills.md",
+    "line": 86,
+    "summary": "docs/21 now contradicts itself three times over, and the governing repo rule that app-specific skills and pipelines live only in the product repo was not updated.",
+    "failure_scenario": "New text at :99-102 says \"The training repository keeps its own local skills under its own `.agents/skills/`, by these same rules. No local skill is shared between the two repositories\", and :46-48 gives it its own `skills.lock.json`. Unchanged and now false in the same file: :9-10 \"Application-specific skills exist only in the monorepo\", :17-19 rule 2 \"An application-specific skill ... lives only in `unpolar/.agents/skills/`\", and the :86 heading \"## 21.5 Application-specific skills (monorepo only)\" - whose slug is linked from four files (docs/23:30, docs/29:258, tasks P09 and 061), so renaming the heading breaks those links too. Separately, /Users/m/repos/current/unpolar-architecture/AGENTS.md:26 states \"App-specific skills and pipelines live only in the product repo\", which both docs/21:99 and docs/24:40-45 (\"The training repository has its own pipeline, with its Python, license, privacy and TOOL-01 steps\") now violate; the diff did not amend rule 6. Fixing this is one decision - admit a second repository in rule 6, docs/21's three statements and the heading, updating the four inbound links - so it should be made before the sections are rewritten.",
+    "verdict": "CONFIRMED"
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/agents/unpolar/platform/apple/AGENTS.md",
+    "line": 6,
+    "summary": "The nested Apple and perf templates still say training and sync arrive at R3 and inference at R2, which change 2 makes permanently false for this repository.",
+    "failure_scenario": "The diff rewrote the root template's model line to \"never add training code to this repository (ADR-0036)\" but touched neither sibling: `agents/unpolar/platform/apple/AGENTS.md:6` still reads \"in R2. Never add training or sync/export dependencies before R3 (REL-01)\", and `agents/unpolar/perf/AGENTS.md:5` \"and model budgets before R2, training/sync checks before R3\". `agents/unpolar/AGENTS.md:9-10` is also left self-contradictory: \"R2 adds inference, prebuilt defaults and imports; R3 adds sync/export and training\" sits twenty lines above the new \"never add training code to this repository\". Scenario: in R3 an agent reads the Apple template's \"Never add training or sync/export dependencies before R3\", concludes training dependencies are permitted now, and adds one - which ADR-0036 and the rewritten REL-01 (\"any training code or training dependency at all\") forbid at every release, forever. These files are a protected path and become the product repository's live templates, so the agent builds on a false premise and the gate catches it only afterwards. The R2 references are pre-existing since ADR-0034 retired R2, but the training claim is newly wrong because of this change.",
+    "verdict": "CONFIRMED"
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/05-monorepo.md",
+    "line": 217,
+    "summary": "The rule that training dependencies never enter a signed app is now attributed to DEP-01, which has no training subject left, and to a \"package step\" defined nowhere.",
+    "failure_scenario": "The diff replaced \"No Apple or browser target depends on `local-training`. Training dependencies never enter a signed app (enforced by DEP-01 and the package step).\" with \"No training code or training dependency exists in this repository ... DEP-01 and the package step still fail any training dependency reaching a signed app.\" DEP-01's row (docs/20:95) is byte-identical to main - declared deps equal real imports, the section 5.6 allowed edges and layers, no cycles - with no training concept and no training fixture, and the node it compared against is gone from both the 5.6 diagram and the example registry. I grepped the final tree for \"package step\": the only hit is docs/05:219 itself. The mechanism that does cover it is REL-01 (docs/20:158, rewritten to reject \"any training code or training dependency at all\"), which neither docs/05 nor docs/12:15 (\"Training dependencies excluded from app builds by DEP-01\") points to. Scenario: a PR adds `torch` to the product repository's `pyproject.toml` for a quick export helper under `tools/repo`; ask which gate fails - DEP-01 checks module edges and layers and no module declares Python, and \"the package step\" cannot be looked up. Only REL-01 catches it, and nothing directs a reader or an agent there.",
+    "verdict": "CONFIRMED"
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/06-plugin-architecture.md",
+    "line": 116,
+    "summary": "Two sentences in one section disagree about whether the manifest may name a host outside the catalog, because only one gained the \"required\" qualifier.",
+    "failure_scenario": ":116 states without qualification \"The manifest has no `&lt;all_urls&gt;` and no host outside the catalog (SITE-01).\" :245-247 adds \"the manifest's optional host access is exactly one entry, `https://*/*`, and nothing else: no `http`, and no required host outside the catalog (SITE-01).\" Only the gate row was corrected to scope the rule to the required permissions - docs/20:146 reads \"a host outside the catalog in the manifest's required `host_permissions` or `content_scripts`\" - and ADR-0035:147-148 records the rewording, but :116 was left as the unqualified absolute. Scenario: an implementer or reviewer reading the Site plugins section at :116 concludes the single `https://*/*` optional entry that the engine requires is forbidden, and either omits it, breaking imported sites entirely, or files the gate as violated. One word fixes it.",
+    "verdict": "CONFIRMED"
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/06-plugin-architecture.md",
+    "line": 357,
+    "summary": "An unchanged open assumption plans to move bundled hosts into optional_host_permissions, which the diff's amended SITE-01 now rejects outright.",
+    "failure_scenario": "The pre-existing assumption at :357-359 reads \"`optional_host_permissions` with `permissions.request` lets the popup ask for a site's access when the user turns it on. If it does, hosts move there and Safari never asks about a site that is off. If not, Safari may show its badge on a site that is off, and the popup explains that the user can set that site to Deny.\" The diff's SITE-01 now fails \"optional host access other than the single `https://*/*` entry that imported sites need\" (docs/20:146). Scenario: the PR [5/8] checks that this section schedules resolve favourably - the request route works - and the team moves the catalog hosts into `optional_host_permissions` as planned, which is also what would finally make the \"every site starts off\" promise true for X and YouTube. `make check-fast` now fails SITE-01, so adopting the outcome of the project's own assumption requires a POL-01-gated gate change rather than a configuration move, and nothing in the diff records that the plan and the gate have diverged.",
+    "verdict": "CONFIRMED"
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/23-feature-maps-and-formal-verification.md",
+    "line": 18,
+    "summary": "The feature map's answer to \"Which sites have a plugin?\" still points only at the registry field and omits SITE-02; docs/23 was touched by neither change.",
+    "failure_scenario": "The row reads \"| Which sites have a plugin? | `sites` in the `content-filtering` entry of `modules.yaml` ([section 6](06-plugin-architecture.md#site-plugins)) | GEN-01, SITE-01 |\". The changed authority says the opposite: docs/05:136 \"`sites` | Bundled site plugins ... Imported sites are not registry entries\", docs/06:104 \"An imported plugin has no row above and no `sites` entry\", glossary:28 \"Imported sites are not in it\". docs/23 is the map a reader or agent consults to find where a fact lives and which gates hold it, so it now sends them to a source that cannot answer the question and omits the gate that does (SITE-02). The parallel un-amended absolute in ADR-0028:27-28 (\"The `sites` field ... is the only list of plugins\") is covered by ADR-0035's `amends: \"0028 (site plugins are bundled code only)\"` frontmatter, which I verified; docs/23 has no such convention protecting it.",
+    "verdict": "CONFIRMED"
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/06-plugin-architecture.md",
+    "line": 59,
+    "summary": "The [verified] Manifest V3 security claim overstates its cited source on three points.",
+    "failure_scenario": "The claim reads \"Manifest V3 removes the other routes: 'all of your extension's logic must be part of the extension package', 'You can no longer execute external logic using `executeScript()`, `eval()`, and `new Function()`', and `script-src` in the `extension_pages` content security policy admits only `self`, `none` and `wasm-unsafe-eval`.\" I fetched the cited Chrome page: the CSP list has a fourth allowance, \"Unpacked extensions only: any localhost source (`http://localhost`, `http://127.0.0.1`, or any port on those domains)\"; the same restriction governs `object-src` and `worker-src`, not `script-src` alone; and the `eval` sentence is qualified on that page by \"Use a sandboxed iframe: `eval` and `new Function(...)` are still supported in sandboxed iframes\", with three further cases where \"executing arbitrary strings is still possible\". The design's conclusion (an imported document is data that bundled code reads) still holds, so this is an accuracy defect in a load-bearing **[verified]** claim rather than a design break - but repo AGENTS.md rule 5 requires **[verified]** to match its source, and the same quotes are duplicated into ADR-0035:26-46, so both copies need the correction.",
+    "verdict": "CONFIRMED"
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/06-plugin-architecture.md",
+    "line": 64,
+    "summary": "Section 6's platform-constraints block, the stated one home for verified platform facts, never names the Manifest V3 key the design depends on.",
+    "failure_scenario": "The block quotes MDN naming `optional_permissions` (\"The permissions requested must be listed in the extension's `optional_permissions` key of its manifest.json file for `origins` and `permissions`\"), and :245-247 then asserts \"the manifest's optional host access is exactly one entry, `https://*/*`\" without naming any key. Only ADR-0035:142-146 carries the correction, and it carries it well: \"one `https://*/*` entry in Manifest V3's `optional_host_permissions` (the MDN page quoted below names Manifest V2's `optional_permissions`; section 6 already treats the Safari behaviour of the V3 key as an assumption to check)\". My own fetch of that MDN page confirms it names only `optional_permissions` and never mentions `optional_host_permissions`. Scenario: an implementer working from section 6 - which tasks 082 and the PR [5/8] check list point at, and which docs/06:73 establishes as the home for these rules - declares `optional_permissions` instead of `optional_host_permissions` and the MV3 manifest is wrong. The V3 key and the V2 caveat belong in the section 6 block, with the ADR linking to it rather than re-quoting.",
+    "verdict": "CONFIRMED"
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/24-buildkite-automation.md",
+    "line": 139,
+    "summary": "The linux queue is described as running module-scoped Python after the change left the product repository with no Python module.",
+    "failure_scenario": "The row was rewritten to \"Repo checks, TypeScript, portable Python (`tools/repo`), contracts (TS side), mutation for TS\". But the same change deleted the only `languages: [python]` entry from docs/specs/modules.example.yaml - I verified no module declares Python any more - and `tools/repo` sits in docs/05's `root` set, owned by no module, while the per-module Python steps were deleted with the `local-training` group. Scenario: `make module-check MODULE=&lt;x&gt; LANG=python` has no module to select, so the Python half of FMT-01, LINT-01, TYPE-01, TEST-01 and MUT-01 - whose rows still name `ruff format --check`, `ruff`, pyright strict, `pytest` per module and `mutmut (Python)` - has no subject in this repository, although `tools/repo` implements `check-graph`, `check-models`, `check-licenses`, `gen-sites`, `check-contract-version` and `policy-gate` and plainly needs those checks. The related residue: docs/05:182's layer rule (\"TypeScript and Python use directories of the same names under `src`, and DEP-01 checks them\") and PURE-01's ruff banned-api clause now describe a Python feature layout that no longer exists.",
+    "verdict": "CONFIRMED"
+  },
+  {
+    "file": "/Users/m/repos/current/unpolar-architecture/docs/20-enforcement.md",
+    "line": 139,
+    "summary": "Two gate rows the change edited are left malformed: DATA-01's command cell names no target and CAT-01's mechanism cell ends in a dangling clause.",
+    "failure_scenario": "DATA-01's Command cell reads \"`make check-training-privacy`; its own\" - \"its own\" names no target, whereas every other stage-T row names one (LIC-01 \"its `make check-fast`\", TOOL-01 \"its `make check` and its build\", OSS-01 \"its `make check-fast`\"). Repo AGENTS.md rule 4 requires every gate to state mechanism, command, stage and failure, so the training-repository half of DATA-01 has no runnable command. Separately CAT-01's mechanism cell ends \"...a release's trained filters are a subset of the exported filter revision plus its suggestions;\" - a trailing semicolon with no following clause, left over from moving the `ArtifactValidation` sentence into the \"Here:\" half. Both are in rows this change rewrote, and both sit in docs/20-enforcement.md, so they are cheapest to fix in the same pass as the other gate-row work.",
+    "verdict": "CONFIRMED"
+  }
+]
+```
+
+Three things I am dropping rather than emitting, so the list is not padded with anything I did not verify at item level:
+
+- **The reuse, simplification, altitude and efficiency cluster** (one-home duplication of the document limits across docs/06, SITE-02, docs/07, docs/09, docs/27 and the task cards; the lock pinning three things the commit already determines; the generated caps copy; the bundled/imported distinction leaking through 14 documents; the ADR-0019 "all product code" and "nested AGENTS.md" consequences not being retracted by ADR-0036's `amends` line). These came from the cleanup and altitude angles and I never put them through per-item verification — they are quality judgements, not defects I confirmed, and several would be resolved incidentally by the fixes above. The one I would keep an eye on is the duplication of the numeric limits, because three of the findings above require editing those same limits and the copies will drift if only one is touched.
+- **The Apple-review assumption sitting on the release critical path** (task 057's dependency moving from 079 to 082, so release evidence now follows the imported-sites group). I did not verify the 057 frontmatter change myself, so I am not asserting it.
+- **Sweep #7 on SITE-02's pipeline labels**, which I refuted: SITE-02 does have steps at change 1 (lines 254 and 283 of the change-1-only `steps.example.yml`), and my stage-B coverage check there shows only the pre-existing SKL-02 gap. The residue is cosmetic — the `check-fast` label and the `filter-settings`/`content-filtering` module labels gain SITE-02 only via change 2 — so if the two changes are reordered or change 2 is dropped, those three labels understate what change 1 runs. Not a gate failure.
+
+On sequencing, since the point of this request was to avoid two editing passes: 11 of these 27 are in `docs/06-plugin-architecture.md`, 7 in `docs/20-enforcement.md`, and the `docs/06` ones concentrate in three places — the site-document table and grammar (the ASCII/IDN rule, the CSS-identifier rule, the overlap comparison), the "Importing a site" steps (the grant teardown and removal, already in the delivered 15), and the engine section plus its platform-constraints block (the V3 key, the CSP claim, the `:116` qualifier, the `:357` assumption). The `docs/20` ones are all gate rows: CAT-01, DATA-01, MODEL-08, TOOL-01, TRACE-01, POL-01's scope and the site-document contract path.</result>
+<usage><subagent_tokens>410363</subagent_tokens><tool_uses>77</tool_uses><duration_ms>2514307</duration_ms></usage>
+</task-notification>
+
+---
+
+and clear constracts forcing constrains between modules
