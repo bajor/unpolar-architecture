@@ -324,9 +324,14 @@ spike of section 30.10 ahead of them.
    throughput per 30 s window, thermal state and battery level.
    **[measured, 2026-11-27]** Five minutes is too short to read a battery
    delta: `UIDevice.batteryLevel` moves in 5-point steps, about one step per
-   9.5 minutes under this load, so a run of at least twenty minutes is needed
-   and the rate divided down. The measured rate on the floor iPhone is 27.2
-   points per hour with the screen on, so five minutes costs about 2.3 points
+   9.5 to 10 minutes under this load. Two rules follow. A session must be
+   long enough to contain **at least two steps**, so thirty-five minutes
+   rather than twenty at this load; and the rate must be counted **from the
+   first step to the last**, never as an endpoint delta, which is biased low
+   by however much of the first and last step fell outside the run. On the
+   floor iPhone the endpoint estimate is 27.2 points per hour and the
+   step-to-step estimate **30.8**, so five minutes costs about 2.6 points
+   with the screen on and the engine saturated
    ([M-2026-11-27](measurements/2026-11-27-33-8-energy/index.md)). The
    unattended `xctrace` capture that 29.8 and 33.8 assume **fails** on a
    network-paired device, so human Power Profiler review is the release

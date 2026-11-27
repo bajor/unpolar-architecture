@@ -1,10 +1,15 @@
-// The iOS harness app: one bundle, three modes, so one signed bundle serves
+// The iOS harness app: one bundle, four modes, so one signed bundle serves
 // every device experiment of section 33.
 //   --mode engine     (default) forwards the remaining arguments to the
 //                     archived probe.c measurement harness (33.3, 33.10)
 //   --mode redaction  NSDataDetector redaction speed and recall (33.18)
 //   --mode openurl    opens a URL in Safari, which drives the extension
 //                     handler's content script unattended (33.4, 33.9)
+//   --mode energy     the same engine case with battery and thermal samples
+//                     around it (33.8). It is the ONLY mode that carries a
+//                     window, because battery monitoring needs a live
+//                     UIApplication, so no footprint it reports may be
+//                     quoted as a peak: the window costs about 9.8 MB.
 // A foreground UIApplication with the idle timer disabled keeps a case alive:
 // the UI-less build of M-2026-11-24 was suspended after 20 to 30 seconds.
 #import <UIKit/UIKit.h>
@@ -137,18 +142,25 @@ static FILE *g_energy_out = NULL;
 static void EnergySample(NSString *phase, int sampleIndex) {
     UIDevice *device = UIDevice.currentDevice;
     NSProcessInfo *process = NSProcessInfo.processInfo;
-    static const char *thermalNames[] = {"nominal", "fair", "serious", "critical"};
+    static const char *thermalNames[] = {"nominal", "fair", "serious", "unknown"};
     static const char *stateNames[] = {"unknown", "unplugged", "charging", "full"};
     NSInteger thermal = process.thermalState;
     NSInteger batteryState = device.batteryState;
     if (g_energy_out == NULL) return;
+    // batteryLevel is -1.0 when monitoring is off or the level is unknown.
+    // Writing it as a level would turn a failure into a 180-point delta, so
+    // it is emitted as null and the reader must treat the sample as missing.
+    float level = device.batteryLevel;
+    char levelText[32];
+    if (level < 0.0f) snprintf(levelText, sizeof(levelText), "null");
+    else snprintf(levelText, sizeof(levelText), "%.4f", level);
     fprintf(g_energy_out,
             "{\"event\":\"energy-sample\",\"phase\":\"%s\",\"sample\":%d,"
-            "\"battery_level\":%.4f,\"battery_state\":\"%s\",\"thermal_state\":\"%s\","
+            "\"battery_level\":%s,\"battery_state\":\"%s\",\"thermal_state\":\"%s\","
             "\"low_power_mode\":%s,\"uptime_s\":%.1f}\n",
-            phase.UTF8String, sampleIndex, device.batteryLevel,
+            phase.UTF8String, sampleIndex, levelText,
             stateNames[(batteryState >= 0 && batteryState <= 3) ? batteryState : 0],
-            thermalNames[(thermal >= 0 && thermal <= 3) ? thermal : 0],
+            thermalNames[(thermal >= 0 && thermal <= 3) ? thermal : 3],
             process.isLowPowerModeEnabled ? "true" : "false",
             process.systemUptime);
     fflush(g_energy_out);
@@ -157,29 +169,45 @@ static void EnergySample(NSString *phase, int sampleIndex) {
 static void RunEnergy(NSArray<NSString *> *arguments) {
     NSString *out = ResolveInContainer(ArgumentValue(arguments, @"--energy-out", @"Documents/energy.jsonl"));
     g_energy_out = fopen(out.UTF8String, "w");
+    if (g_energy_out == NULL) {
+        printf("{\"event\":\"energy-out-unwritable\",\"path\":\"%s\"}\n", out.UTF8String);
+        fflush(stdout);
+        exit(2);  // a 33-minute case that writes no sample is worse than no run
+    }
+    NSString *intervalText = ArgumentValue(arguments, @"--sample-seconds", @"15");
+    double interval = intervalText.doubleValue;
+    if (interval <= 0) {
+        printf("{\"event\":\"bad-sample-seconds\",\"value\":\"%s\"}\n", intervalText.UTF8String);
+        fflush(stdout);
+        exit(2);  // 0 would arm a timer that fires as fast as it can
+    }
     UIDevice.currentDevice.batteryMonitoringEnabled = YES;
-    double interval = [ArgumentValue(arguments, @"--sample-seconds", @"15") doubleValue];
+    // Battery monitoring reports -1.0 until the run loop has turned once, so
+    // the first sample is taken from the timer rather than inline.
 
     EnergySample(@"before", 0);
     __block int sampleIndex = 1;
-    __block BOOL running = YES;
     dispatch_source_t timer = dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER, 0, 0,
                                                      dispatch_get_main_queue());
     dispatch_source_set_timer(timer, dispatch_time(DISPATCH_TIME_NOW, (int64_t)(interval * NSEC_PER_SEC)),
                               (uint64_t)(interval * NSEC_PER_SEC), (uint64_t)(NSEC_PER_SEC / 10));
+    // The main queue is serial and the cancel below orders behind any
+    // queued firing, so no extra flag is needed to stop sampling.
     dispatch_source_set_event_handler(timer, ^{
-        if (running) EnergySample(@"during", sampleIndex++);
+        EnergySample(@"during", sampleIndex++);
     });
     dispatch_resume(timer);
 
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
-        RunEngineCase(arguments);
-        running = NO;
+        // probe_main returns non-zero on bad arguments and on load or fixture
+        // failures. Exiting 0 regardless would hand an unattended lab the
+        // false success this experiment's own section 6 warns about.
+        int status = RunEngineCase(arguments);
         dispatch_async(dispatch_get_main_queue(), ^{
             dispatch_source_cancel(timer);
             EnergySample(@"after", sampleIndex);
             if (g_energy_out) fclose(g_energy_out);
-            exit(0);
+            exit(status);
         });
     });
 }

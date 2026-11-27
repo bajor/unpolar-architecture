@@ -5,8 +5,8 @@ What does five minutes of inference with ten filters cost in battery on each
 floor device, and can it be measured without a person?
 
 **Result: measured on the floor iPhone, and the method needs two changes.**
-A sustained session costs **27.2 battery points per hour**, so the five
-minutes 33.8 asks about cost about **2.3 points**. The unattended capture
+A saturated session costs **30.8 battery points per hour**, so the five
+minutes 33.8 asks about cost about **2.6 points**. The unattended capture
 the method names **fails**. Two findings matter more than the energy number:
 sustained per-item latency settles **1.30 to 1.37 times** higher than the
 isolated measurement, and `ProcessInfo.thermalState` **lags that by ten minutes**, so
@@ -43,21 +43,40 @@ could not meet.
 |---|---|
 | Battery at start | 95.0 % |
 | Battery at end | 80.0 % |
-| Delta | **15.0 points over 33.1 min** |
-| Rate | **27.2 points per hour** |
-| Five minutes, derived | **about 2.3 points** |
+| Steps observed | 95 to 90 at 390 s, 90 to 85 at 990 s, 85 to 80 at 1,560 s |
+| Rate, step to step | **30.8 points per hour** |
+| Five minutes, derived | **about 2.6 points** |
+
+**The rate is counted between steps, not across the run.** The counter moves
+in 5-point steps, so the endpoint delta of 15.0 points over 1,986 s, which
+gives 27.2 points per hour, is biased low: 390 s before the first step and
+426 s after the last, **816 s of 1,986**, contain consumption that no step
+counts. Measuring from the first step to the last removes both partial
+windows: 10 points over 1,170 s, 30.8 per hour, which agrees with the
+observed cadence of one step per 9.5 to 10 minutes. The earlier version of
+this record published the 27.2 figure; review caught it.
 
 **[limitation] `UIDevice.batteryLevel` moves in 5-point steps.** Session 1
 read exactly 95.0 % at all 27 samples across 6.3 minutes, so it produced no
-energy reading at all. The steps in session 2 fall at 390 s, 990 s and
-1,560 s, about one step per 9.5 minutes. **A five-minute run cannot be
-measured this way**, which is what 33.8 asks for: the rate has to come from a
-run of at least twenty minutes and be divided down.
+energy reading at all. **A five-minute run cannot be measured this way**,
+which is what 33.8 asks for. Nor is "run longer and divide" enough on its
+own: a run must be long enough to contain **at least two steps**, and the
+rate must be counted from the first step to the last. A twenty-minute run
+holds two steps at this load, which is one interval and therefore a single
+measurement with no spread; thirty-five minutes holds three.
+
+**[limitation] The load is saturated, not the one the budget is for.**
+33.8's method says the harness "loops items at the 33.6 arrival rate", and
+33.6 has not run. These sessions looped back to back at 10.6 items per
+minute, a 100 per cent duty cycle, so 30.8 points per hour is the cost of
+**continuous** inference. Real scrolling is intermittent, so this is a
+ceiling for the draft energy budget and not the figure to adopt.
 
 **[limitation] The screen was on.** Battery monitoring needs a live
 `UIApplication`, so this mode carries a window and the display is lit for the
-whole session. The 27.2 points per hour therefore includes the display and is
-an **upper bound** on what inference alone costs. The production handler has
+whole session. The 30.8 points per hour therefore includes the display and is
+a second reason the figure is an **upper bound** on what inference alone
+costs. The production handler has
 no UI. Isolating the two needs Power Profiler, which section 3 could not run.
 
 ## 3. The unattended capture fails
@@ -157,10 +176,14 @@ after each case, not the exit code, and to retry on a short run. The harness
 checks this for device engine cases already; the energy mode now needs the
 same check.
 
-**[limitation]** Session 3 also began with the device already at `serious`,
-inherited from session 2, so even had it run it would not have been
-comparable to session 2, which began at `nominal`. A repeat needs a cooldown
-first.
+**[limitation]** Session 3 also began hot, inherited from session 2, so even
+had it run it would not have been comparable to session 2, which began at
+`nominal`. A repeat needs a cooldown first.
+
+**[measured] And `thermalState` is not monotonic.** Session 3 read `serious`
+at t=0, **`fair` at t=30 s**, then `serious` from t=60 s on an already-hot
+device. A governor using it even for corroboration, as section 5 proposes,
+can be told the device has recovered when it has not.
 
 ## 7. Against the pass rule
 
@@ -173,7 +196,8 @@ devices. What this record has:
 | Floor iPad | **Not run.** It is wired, so Power Profiler reads 0 and the battery does not discharge (29.7) |
 | Floor Mac | **Not run**, same reason |
 | Power Profiler energy | **Not captured**, section 3 |
-| Battery delta | Measured, with the display included |
+| Battery delta | Measured, with the display included and at a 100 per cent duty cycle |
+| The 33.6 arrival rate the method prescribes | **Not used**, because 33.6 has not run |
 | Highest thermal state | `serious`, at 31.5 minutes |
 
 So **33.8 is not passed**. It has its first real energy number and two
@@ -188,3 +212,12 @@ sessions and the per-item times, including the aborted one. [`source/main.m`](so
 harness with the `energy` mode: it samples around the same engine case every
 other mode runs, and it is the only mode that carries a window, so **no
 footprint from it may be quoted as a peak**.
+
+**Changed after these runs, by review.** The mode discarded the engine's
+status and exited 0 regardless, which is the same false success section 6
+warns the lab about; it did not check that the sample file opened; it wrote
+`batteryLevel`'s -1.0 sentinel as a level; it mapped an unknown thermal state
+to `nominal`; and a non-numeric `--sample-seconds` armed a timer with no
+interval. None of these affected the sessions above, whose engine returned 0,
+whose files opened, whose levels and thermal states were all in range and
+whose interval parsed. They are fixed for the next run.
