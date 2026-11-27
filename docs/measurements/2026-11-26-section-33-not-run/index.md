@@ -109,7 +109,7 @@ this run did not establish either way.
 | [33.4](../../33-r1-experiments.md#334-the-engine-in-a-safari-extension-handler) handler footprint | Handler built, signed, installed, model staged in the app group; `handler.m` runs the archived `probe.c` inside the appex and writes the same JSONL | Blocker B | Switch the extension on, then open `#probe-engine` |
 | [33.5](../2026-11-26-33-5-capture-tokenizer/index.md) handler rows | Measured in an app process instead, which is a lower bound and already fails the cap | Blocker B for the handler row itself | As 33.4 |
 | [33.6](../../33-r1-experiments.md#336-item-arrival-rate-while-scrolling) arrival rate | Nothing beyond the extension | Blocker B, and it needs the owner's own X and YouTube sessions and five minutes of ordinary scrolling per site | Owner runs it on the iPhone, which is now unlocked |
-| [33.8](../../33-r1-experiments.md#338-energy-of-a-sustained-inference-session) energy | The engine suite runs unattended, and the iPhone now has the app and the model staged | The device must be **off the cable**: both floor devices were wired on 2026-11-27, so Power Profiler reads 0 (29.7) | Unplug the iPhone, leave it paired over Wi-Fi, run the loop |
+| [33.8](../../33-r1-experiments.md#338-energy-of-a-sustained-inference-session) energy | Ran on the floor iPhone on 2026-11-27 once it was unplugged: [M-2026-11-27](../2026-11-27-33-8-energy/index.md) | Not passed. The iPad and the Mac are wired, so they do not discharge and Power Profiler reads 0 (29.7); the unattended `xctrace` capture fails on a network-paired device | For the other two devices, a capture that does not charge them. For a second iPhone rate, a cooldown and about 15 battery points |
 | [33.9](../../33-r1-experiments.md#339-handler-lifetime-with-the-model-resident) lifetime | The gap series 1 to 600 s is written and auto-starts from `#probe-lifetime` | Blocker B | As 33.4 |
 | [33.11](../../33-r1-experiments.md#3311-the-safari-behaviors-behind-site-switches) Safari behaviours | A manifest v3 extension that checks all five behaviours and mirrors every observation into the handler's evidence file ([`web-mv3/`](../2026-11-26-section-33-harness/source/web-mv3/)); installed in the iOS 26.2 simulator and recognized by Safari. **Only the simulator bundle carries it:** [`build-sim-app.sh`](../2026-11-26-section-33-harness/source/build-sim-app.sh) copies `web-mv3/`, while [`build-ios-appex.sh`](../2026-11-26-section-33-harness/source/build-ios-appex.sh) copies the manifest v2 handler probe `web/` into the device appex | Blocker B on the simulator and on the iPhone, which is unlocked since 2026-11-27; blocker A's Mac half and blocker B on the Mac | Switch it on in the simulator, then open `https://example.com/#behaviours`. **On a device the appex must first be rebuilt with `web-mv3/`**, or switching the extension on runs the footprint probe instead |
 | [33.12](../../33-r1-experiments.md#3312-the-gaming-tier-key-on-the-floor-ipad) gaming tier | Nothing; it needs a TestFlight build | Blocker C | Owner supplies an App Store Connect API key, or submits the build |
@@ -126,6 +126,14 @@ tooling here can perform. It is a **one-time** step per device and it survives
 app reinstalls, so the cost is one manual setup per device and per OS reinstall,
 not one per run. Task 017a should record it as the written manual procedure
 that 33.15's pass rule allows.
+
+**[verified] A dropped wireless tunnel kills the case and the host still
+exits 0.** One of two long unattended runs on 2026-11-27 ended after three
+minutes with `com.apple.Mercury.error 1001`, because
+`devicectl device process launch --console` holds the process and the tunnel
+carries it. The host command returned 0 thirty-four minutes later. An
+unattended lab must check the evidence file after each case, never the exit
+code ([M-2026-11-27](../2026-11-27-33-8-energy/index.md) section 6).
 
 **[verified]** A locked device blocks installs as well as launches: the
 developer disk image cannot mount, so the nightly reboot of
