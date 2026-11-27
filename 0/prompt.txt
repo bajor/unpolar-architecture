@@ -1,0 +1,10 @@
+<pasted_content id="e308">
+Priority    Fix    Why it matters
+1    Add a blocking decision card before 027/029 for the redaction budget, fail-closed timeout, and storage-token limit.    The floor iPhone measured 8.24 ms p95 against a 1 ms budget. The separate 20 ms timeout has no authoritative definition, and the storage limit must agree with what DEC-02 accepts.
+2    Record English as the R1 target in docs/02 and qualify the filter count before 074 sets the editor limit.    Ten filters took 4.17–4.40 s at 256 tokens against a ~2 s target. Four or five filters is still an estimate. Test at the intended English input length.
+3    Fix the contracts in 070/072a.    Pin n_ubatch or include it in PreparationStamp so a change triggers revalidation. Use the catalog’s InferenceRequest so profile, artifact identity, and context revision reach inference explicitly.
+</pasted_content id="e308">
+
+
+
+fix these tigsb in architecture comit push to main
