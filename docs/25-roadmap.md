@@ -39,15 +39,18 @@ reconciled next, before feature implementation. Its suffixed prerequisite cards
 include isolated Safari fixture access and R1 pre-publication performance
 comparison. The
 performance rule is owned by [section 29.8.1](29-device-performance.md#2981-r1-pre-publication-regression-check).
+The backlog's cards are the authoritative decomposition of this work: where a
+row below disagrees with a card, the card governs, and a PR label below names
+a bootstrap area, not a separate unit of work.
 
 | PR | Scope | Acceptance (each needs a seeded failure that the new gate catches) |
 |---|---|---|
-| [1/8] Skeleton | Create `et/unpolar/unpolar`; import this repository into `docs/architecture/`; root `AGENTS.md`, `CLAUDE.md`; `Makefile`; empty `modules.yaml`; `tools/repo` with `affected`, `impact`, `changed-files`, ownership check and tests; `.githooks` installed by `make bootstrap` | An unowned file fails `make check-fast`; `make impact` explains a selection; archive `unpolar-architecture` with a pointer |
+| [1/8] Skeleton | Create `et/unpolar/unpolar`; import this repository into `docs/architecture/`; root `AGENTS.md`, `CLAUDE.md`; `Makefile`; empty `modules.yaml`; `tools/repo` with `affected`, `impact`, `changed-files`, ownership check and tests; `.githooks` installed by `make bootstrap` | An unowned file fails `make check-fast`; `make impact` explains a selection; archiving `unpolar-architecture` needs the owner's separate authorization, which task 005 and the backlog do not grant |
 | [2/8] Static gates and Buildkite | CMT-01, SIZE-01, DEP-01, GEN-01, HYG-01 via shared plugin tag; collection PERF-03, PERF-04, PERF-05 and BUDGET-04; `pipeline.yml`, `gen-steps`, generated `steps.yml`, protected release scope and policy gate; Buildkite connected to Entire | A comment, a 1,001-line file and stale steps fail; R1 cannot select sync, export or training dependencies; a `.buildkite/` change leaves the build blocked |
 | [3/8] Apple skeleton | `Package.swift`; Xcode project with iOS, iPadOS and macOS app plus Safari Web Extension; Swift 6 strict settings, warnings as errors, SwiftLint; one empty `Domain` target with a property test using the qualified library (section 27) | A warning fails the build; a `Date()` call in `Domain` fails PURE-01; simulator test runs in Buildkite `macos` queue |
 | [4/8] Collection performance baseline | Device-lab agent, capture tokenizer/window, redaction and storage benchmarks, Safari scroll and battery harness; R1 nightly and release checks | Measure collection memory, latency, responsiveness and energy on the floor devices; close BUDGET-04, PRIV-01 and applicable collection PERF gates. This baseline needs no model asset or inference runtime; inference baselines come with group I of the [R1 backlog](r1-delivery/README.md) |
-| [5/8] Web extension and contracts | pnpm workspace; strict `tsconfig`; ESLint config; vitest and fast-check; `shared/contracts` golden fixtures with Swift and TypeScript round-trip tests; `tools/repo gen-sites` for the site catalog and manifest entries; a recorded simulator and device check of the five Safari assumptions in section 6 (popup on iOS, `permissions.contains`, optional host permissions, `visibilitychange` on return to Safari, persistent registered content scripts) | A fixture field rename fails CON-01 on both sides; an inline `eslint-disable` fails; `<all_urls>` in the manifest fails SITE-01 |
-| [6/8] Skills | `skills.lock.json`; `make skills-sync`; SKL-01; harness links; local `verify-unpolar` and `add-feature-module` skeletons; R1 `perf-check` adapted and qualified in task 026b, not copied unchanged from the full-V1 draft | Editing a vendored skill fails; a fresh session discovers the skills; R1 performance qualification rejects missing/degraded physical evidence |
+| [5/8] Web extension and contracts | pnpm workspace; strict `tsconfig`; ESLint config; vitest and fast-check; `shared/contracts` golden fixtures with Swift and TypeScript round-trip tests; `tools/repo gen-sites` for the site catalog and manifest entries; a recorded simulator and device check of the five Safari assumptions in section 6 (popup on iOS, `permissions.contains`, optional host permissions, `visibilitychange` on return to Safari, persistent registered content scripts), owned by backlog cards 020a and 023 | A fixture field rename fails CON-01 on both sides; an inline `eslint-disable` fails; `<all_urls>` in the manifest fails SITE-01 |
+| [6/8] Skills | `skills.lock.json`; `make skills-sync`; SKL-01; harness links; local `verify-unpolar` and `add-feature-module` skeletons; R1 `perf-check` adapted and qualified in task P09, which absorbed task 026b, not copied unchanged from the full-V1 draft | Editing a vendored skill fails; a fresh session discovers the skills; R1 performance qualification rejects missing/degraded physical evidence |
 | [7/8] Harness hooks | Claude Code `PreToolUse` deny list and `Stop` hook; Codex, OpenCode and Antigravity CLI equivalents where supported | `git commit --no-verify` is denied; the agent cannot stop with a failing check |
 | [8/8] Traceability and mutation | TRACE-01 over the REQ table; TINV-01; Stryker incremental and mutmut on changed files; muter qualification for Swift | An untested REQ ID fails; a removed test blocks; a surviving mutant in a changed domain file fails |
 
@@ -69,7 +72,9 @@ iOS, and its iOS model is not measured. **Status 2026-11-24:** the feasibility
 tier of the spike ran on the floor Mac and the floor iPad
 ([M-2026-11-24](measurements/2026-11-24-decision-runtime-spike/index.md)):
 `pico-t` exists and fits the iOS cap, and that answer is why inference moved
-into R1 (ADR-0034). Still open: the floor iPhone, the extension handler, the
+into R1 (ADR-0034). **Status 2026-11-27:** the floor iPhone ran
+([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)), so every
+floor device has engine rows. Still open: the extension handler, the
 production runtime, energy and the qualifying tier. No quality evaluation is
 added. Before R1 ships inference,
 add the inference harness, model-artifact pipeline and its skills:

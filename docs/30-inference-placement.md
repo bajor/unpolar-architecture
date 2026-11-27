@@ -26,8 +26,11 @@ engines plug in later behind the same interface
 loaded pico on all three floor devices inside the handler, with synthetic
 inputs: it ran on the Mac and did not fit iPhone or iPad. The evaluation of
 the basal engine and models is
-[research 2026-11-20](research/2026-11-20-basal-on-apple-devices.md). No
-format-2 request has been measured on a device; the spike in 30.10 does it.
+[research 2026-11-20](research/2026-11-20-basal-on-apple-devices.md).
+Format-2 requests have since run on all three floor devices, in app
+processes ([M-2026-11-24](measurements/2026-11-24-decision-runtime-spike/index.md),
+[M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)); the extension
+handler and the production runtime wait for the spike in 30.10.
 Only the floor devices are measured
 ([section 29.5](29-device-performance.md#295-device-coverage)).
 
@@ -662,9 +665,9 @@ the floor Mac and the floor iPad only:
 |---|---|
 | 1 Conformance | Open. `basal-selfcheck` needs the Swift runtime. Prompts and reference token IDs did come from basal's own code at the pinned revision, and llama.cpp reproduced its token IDs exactly for every fixture, on both devices |
 | 2 Trim | Done. `pico-t` exists: 40,000 kept tokens, 39,433 merges, 575,619,136 bytes. Fed identical token pieces it matches pico bit for bit; fed the same text it does not, because no realistic prompt tokenizes identically, and the answers move by up to 0.38 (8.10) |
-| 3 Memory | Answered for the Mac and the iPad, and the breakdown by step found that the unexplained footprint is the Metal backend and the vocabulary (30.1). The floor iPhone and the handler stay open |
+| 3 Memory | Answered for the Mac and the iPad, and the breakdown by step found that the unexplained footprint is the Metal backend and the vocabulary (30.1). The floor iPhone followed on 2026-11-27 ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)); the handler stays open |
 | 4 State reuse | Answered: the sequence copy is exact and cheapest (30.5 item 5) |
-| 5 Latency | Answered for 1 and 10 filters on the Mac and the iPad, with the corrected cost model (30.5 item 10). The floor iPhone and the 5 and 15 filter points stay open; Metal on the Mac left R1 on 2026-11-26 (ADR-0037) |
+| 5 Latency | Answered for 1 and 10 filters on the Mac and the iPad, with the corrected cost model (30.5 item 10), and for 1, 5, 10 and 15 filters on the floor iPhone on 2026-11-27 ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)). The Mac and iPad 5 and 15 filter points stay open; Metal on the Mac left R1 on 2026-11-26 (ADR-0037) |
 | 6 Tokenizer on the host | Answered: the full and the trimmed tokenizer load without weights and give llama.cpp's token IDs |
 | 7 Decision | Open. `pico-t` is the candidate to qualify; every value stays `null` until the qualifying tier runs |
 

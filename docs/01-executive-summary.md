@@ -70,10 +70,12 @@ Modules and requirements per release:
 Compatible prebuilt defaults are an unresolved R1 prerequisite, not a reason to
 move training into R1 ([release boundary](25-roadmap.md#254-releases-after-bootstrap)).
 
-1. Device evidence is partial: pico ran in the Mac handler within the caps
-   with synthetic inputs, and did not fit iPhone or iPad as published. The iOS
-   model, per-item latency with the user's filters, energy and real text are
-   unmeasured until the decision-runtime spike
+1. Device evidence is partial: every floor device has engine rows for the
+   chosen models, including the floor iPhone
+   ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)), but the
+   iOS rows come from app processes. The Safari extension handler, the
+   production runtime, energy and the qualifying tier are unmeasured until
+   the decision-runtime spike
    ([section 30.10](30-inference-placement.md#3010-the-decision-runtime-spike)).
 2. Each active filter adds a question per item, so CPU latency on the floor
    devices limits how many filters can be active (30.5).

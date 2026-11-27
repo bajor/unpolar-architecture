@@ -422,8 +422,8 @@ JSON/artifacts and `make check-r1-performance`, not a new evidence service:
 
 The procedure applies from the first runnable app in task 018, using maintained
 native commands. Tasks 026/026a extend those commands rather than postpone checks.
-Task 026b creates and qualifies the local `perf-check` skill in the product
-repository to guide the same procedure. The skill is not a measurement result or
+Task P09, which absorbed task 026b, creates and qualifies the local
+`perf-check` skill in the product repository to guide the same procedure. The skill is not a measurement result or
 a replacement for PERF-09's mechanical checks. Full release evidence additionally
 obeys the sealed-payload rules in section 22.5.
 Per-device CI invocations use `DEVICE_CLASS`; the default command requires all
