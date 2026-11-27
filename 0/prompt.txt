@@ -1,0 +1,295 @@
+continiue
+
+---
+
+<task-notification>
+<task-id>a8fdbc05c11a6034e</task-id>
+<tool-use-id>toolu_018kepf7MST4y1yz2CtCEL4B</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/847aa92e-ec8e-4876-b34d-2a28dd3a92c4/tasks/a8fdbc05c11a6034e.output</output-file>
+<status>completed</status>
+<summary>Agent "/code-review high docs/section-33-run-2026-11-26 …" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>No `ReportFindings` tool exists in this session (I searched for it; only Greptile/GitHub review tools are available, and this repo's origin is `entire://…/et/unpolar/unpolar-architecture`, where AGENTS.md says feedback goes through `entire trail finding`, not `gh`). So the findings are below in full rather than submitted through a tool — that is the only part of the task I could not complete as written.
+
+**This review reports at most 32 findings, so the limit is 32 here.**
+
+Scope reviewed: `git diff main...HEAD` (58 files, +6,673) plus the uncommitted edit to `docs/measurements/2026-11-26-section-33-not-run/index.md`. Repo checks I ran: 0 broken relative links, 0 REQ IDs used but undefined in docs/02, all 14 evidence JSON/JSONL files parse.
+
+## Findings
+
+**Evidence does not support the claim**
+
+1. `/Users/m/repos/current/unpolar-architecture/docs/measurements/2026-11-26-33-18-redaction/index.md:66` — **high.** "51 of 51 planted values were replaced" (also line 26, "51 planted values in all"). `priv-fixtures.json` contains **47** planted values (10+10+4+6+6+0+11), and both `redaction-ipad.json` and `redaction-mac.json` record 47 recall rows, all removed: `[PHONE]` 18, `[ADDRESS]` 21, `[EMAIL]` 4, `[URL]` 4. The recall is 47 of 47.
+2. `/Users/m/repos/current/unpolar-architecture/docs/measurements/2026-11-26-33-18-redaction/index.md:71` — **medium.** The class table sums to 45, matching neither 47 nor the stated 51. The Polish phone row says 14; the evidence has 16 Polish phones (10 in `pl-phones`, 2 in `pl-mixed`, 4 in `pl-dense`), 18 phones in all.
+3. `/Users/m/repos/current/unpolar-architecture/docs/18-risks-and-unknowns.md:39` — **medium.** The risk row repeats "51 of 51" (should be 47 of 47) and says "ten Polish phone formats and ten address formats with and without diacritics"; `PL_ADDRESSES_DIACRITIC` holds only **4** formats, so 4 of the 10 address formats were tested with diacritics, not all ten. A reader closing PRIV-01 on this row would record a recall denominator that no evidence file contains.
+4. `/Users/m/repos/current/unpolar-architecture/docs/33-r1-experiments.md:387` — **medium.** Section 33.19 item 3 repeats "replaced 51 of 51 planted values". Same root error, third location.
+5. `/Users/m/repos/current/unpolar-architecture/docs/measurements/2026-11-26-33-5-capture-tokenizer/index.md:69` — **medium.** The Mac column for candidate C prints 247.24 MB, duplicating the iPad value. `33-5-candidate-c.jsonl` records `248235040` bytes = **248.24 MB** on the Mac (iPad: `247235720` = 247.24). The headline at line 12 and the risk row at `docs/18-risks-and-unknowns.md:14` ("230 to 247 MB") therefore understate the worst measured peak; the true range is 230.46 to 248.24 MB.
+6. `/Users/m/repos/current/unpolar-architecture/docs/measurements/2026-11-26-33-3-picot-on-device/index.md:96` — **medium.** "The app process reported 5,256 to 5,367 MB of `limit_bytes_remaining`". The committed evidence holds 15 values, 14 of them 5,367 MB and one 5,362 MB; 5,256 appears nowhere. Since the record states at line 114 that "The full JSONL stays outside version control", the stated lower bound cannot be checked against anything in the repository.
+7. `/Users/m/repos/current/unpolar-architecture/docs/33-r1-experiments.md:364` — **medium.** "**[verified]** Every experiment above was attempted on 2026-11-26 UTC" is contradicted by the table four lines above, which marks 33.16 "[not started]", and by the not-run record, which says 33.16 has "Nothing" ready and needs an owner decision plus an uninstalled Core ML toolchain, and that 33.12/33.17 need credentials that do not exist on the machine. Under AGENTS.md rule 5 this is a `[verified]` tag on an unexecuted check.
+8. `/Users/m/repos/current/unpolar-architecture/docs/measurements/2026-11-26-section-33-not-run/index.md:3` — **low.** "the nine experiments" — the blocker diagram in §1 lists ten IDs (33.3, 33.8, 33.6, 33.4, 33.5, 33.9, 33.11, 33.13, 33.12, 33.17) and the §2 table has eleven rows. A record whose purpose is to enumerate what did not run gives three different counts.
+
+**The rule-6 conformance check never runs**
+
+9. `/Users/m/repos/current/unpolar-architecture/docs/measurements/2026-11-26-section-33-harness/source/case_summary.py:43` — **high.** `tokenizer_check` and `code_check` read the keys `mismatches` and `equal`, which `probe.c` never emits: `check_tokenizer` emits `match`, `reference_tokens`, `llama_tokens`, `first_difference` (probe.c:369) and `check_codes` emits `codes`, `single_token`, `agree_with_reference` (probe.c:404). Both fields are consequently `null` in **every** committed row of `ipad-cases.json` and `mac-cases.json`, yet §5 of the 33.3 record states "**[verified]** … `first_difference` -1 in every row, and every option code was a single token … (TOK-01)". A device returning `match: false` would still summarize as `tokenizer_check: null`, `failures: []`, and the committed evidence would look identical to a clean run.
+10. `/Users/m/repos/current/unpolar-architecture/docs/measurements/2026-11-26-section-33-harness/source/case_summary.py:32` — **medium.** `checks = {e["event"]: e for e in events if …}` keys by event name, so only the **last** of the ten per-filter `tokenizer-check` rows and the last `code-check` row survive. Even after fixing finding 9, a mismatch on filters 1 through 9 would be invisible whenever filter 10 matched.
+11. `/Users/m/repos/current/unpolar-architecture/docs/measurements/2026-11-26-section-33-harness/source/run-mac-cases.sh:16` — **high.** The comment "33.1 rule 6: confirm the fixture file loaded every row and decisions exist" is followed by six bare `true` statements (lines 17-22, plus 27 and 31). Nothing is confirmed. `expected` is computed at line 11 and never used, the probe's output is discarded with `&gt; /dev/null 2&gt;&amp;1`, and the script has no `set -e`, so a case that fails to open its fixture file, fails to load the model, or crashes produces no console signal and the script still prints `MAC-CASES-DONE`. The harness record at §4 item 4 nonetheless presents this as "Every case is checked before it is read."
+12. `/Users/m/repos/current/unpolar-architecture/docs/measurements/2026-11-26-section-33-harness/source/case_summary.py:33` — **medium.** `limit = next((e.get("limit_bytes_remaining") for e in events if e.get("limit_bytes_remaining")), 0)` takes the **first** non-zero sample — the `start` event, before the model is mapped — rather than the minimum across the run. The one number the summary keeps is the one that cannot show how close the process came to its limit, which is precisely the claim it is cited for (finding 6). The truthy filter also skips a genuine `0` remaining, the case that matters most.
+
+**Harness can report success on a failed run**
+
+13. `/Users/m/repos/current/unpolar-architecture/docs/measurements/2026-11-26-section-33-harness/source/run-device-cases.sh:13` — **high.** `launch` never removes the on-device `Documents/$name.jsonl` before launching. The probe truncates the file only if it starts; if the launch fails — the locked-iPhone case this run actually hit — the subsequent `devicectl device copy from` succeeds against the **previous** run's file and the script prints `  $name ok (N events)`. The console log is the only place the failure appears, and it is a separate file. Re-running `run-device-cases.sh iphone` after an earlier successful run would silently republish stale rows under the new label.
+14. `/Users/m/repos/current/unpolar-architecture/docs/measurements/2026-11-26-section-33-harness/source/run-device-cases.sh:44` — **medium.** This pulls `Documents/redaction.json`, but `launch redaction redaction …` passed `--out Documents/redaction.jsonl` (line 15), which is what `RunRedaction` honours. Nothing writes `redaction.json`, so with `&gt;/dev/null 2&gt;&amp;1` the copy fails silently and prints nothing — or, on a device where an earlier run used the built-in default path, pulls a stale `redaction.json` and prints "redaction.json pulled".
+15. `/Users/m/repos/current/unpolar-architecture/docs/measurements/2026-11-26-section-33-harness/source/main.m:77` — **medium.** A failed evidence write only prints `{"write_error":…}`; line 83 then runs `exit(data ? 0 : 1)`, which ignores the write result, so the process exits 0 with no file on disk. `mac_main.m:26` has the same shape and `return 0` at line 30. The harness record §6 states that `writeToFile:atomically:YES` fails silently in this sandbox and that "the harness writes evidence with `options:0` and reports the error" — it reports it to stdout only, so `run-device-cases.sh` and `run-mac-cases.sh`, which discard stdout, cannot tell a written run from an unwritten one.
+16. `/Users/m/repos/current/unpolar-architecture/docs/measurements/2026-11-26-section-33-harness/source/make-picot.sh:8` — **low.** The script prints `shasum -a 256` output and an adjacent `echo "expected &lt;digest&gt;"` (lines 8-9, 19-22) but never compares them. Despite `set -e` it exits 0 and prints `TRIM-DONE` when a digest differs, so the "pinned inputs" that the harness record §2 calls **[verified]** depend on someone reading the log. A `shasum -c` against a checksum file would fail the run instead.
+
+**Measurement-code defects**
+
+17. `/Users/m/repos/current/unpolar-architecture/docs/measurements/2026-11-26-section-33-harness/source/redaction.m:90` — **low.** Recall is `[redacted rangeOfString:value].location == NSNotFound`, so a *partial* replacement scores as a removal. Several planted phone numbers are substrings of others — `601 234 567` sits inside `+48 601 234 567`, `22 123 45 67` relates to `(22) 123 45 67` — so a detector that replaced only the inner span, leaving `+48 ` in the stored text, would still report 100 per cent recall, and the fail-closed rescan would not flag the residue either. This run is independently corroborated (per-item `placeholders` counts equal the planted counts), so the published number is right; the check that produced it cannot distinguish the two outcomes.
+18. `/Users/m/repos/current/unpolar-architecture/docs/measurements/2026-11-26-section-33-harness/source/redaction.m:57` — **low.** `peak` is the maximum of `Footprint()` samples, and `Footprint()` returns `info.phys_footprint`, not `info.ledger_phys_footprint_peak`; it is sampled only between repeats (line 80), so any transient inside `RedactOnce` is missed. `tokbeside.m:31` and `handler.m:54` use the ledger peak and say in comments that 29.8 requires it. The 33.18 record reports the value as "Peak process footprint was 8.9 MB", alongside sibling records that label their numbers "Kernel peak" — two different quantities under similar names.
+19. `/Users/m/repos/current/unpolar-architecture/docs/measurements/2026-11-26-section-33-harness/source/redaction.m:43` — **low.** `[@"fixtures unreadable: " stringByAppendingString:fixturesPath]` raises `NSInvalidArgumentException` when `fixturesPath` is nil. That is reachable: `mac_main.m:15` passes `fixtures` straight through, and it stays nil when `--fixtures` is omitted (or when the only argument given is in last position, since the parse loop at `mac_main.m:10` stops at `index + 1 &lt; argc`). The error path crashes instead of printing the error it was written to print.
+20. `/Users/m/repos/current/unpolar-architecture/docs/measurements/2026-11-26-section-33-harness/source/compare_probabilities.py:24` — **medium.** `rows[key] = event["p"]` silently overwrites a duplicate `(item, filter, repeat)`. The docstring claims the keying means "a missing or duplicated row cannot hide behind an aggregate", but a device that emits the same readout twice with different values keeps only the last, `len(left)`/`len(right)` still count it once, and the "rows only on one side" check at line 52 still balances — so a duplicated or re-emitted readout is exactly what this tool cannot see. Detecting it needs a collision check on insert.
+21. `/Users/m/repos/current/unpolar-architecture/docs/measurements/2026-11-26-section-33-harness/source/prompt_fit_limits.py:60` — **low.** `q300 if window == 0 else q300` evaluates to the same expression in both branches, so the `max_answer_chars_at_300_char_question` search always holds the 300-character question. Whatever window-dependent question the conditional was written for was lost; as it stands the branch is dead code that makes the column's meaning look conditional when it is not.
+22. `/Users/m/repos/current/unpolar-architecture/docs/measurements/2026-11-26-section-33-harness/source/tokbeside.m:276` — **low.** Candidate C's merge blob is budgeted at `merges.count * 32` bytes and the copy loop `break`s when a pair would overflow, emitting nothing. `merge_bytes` would then silently understate the compact form, and 33.5's conclusion that "the compact structures … are about 8.5 MB, so a prebuilt mapped vocabulary is the one candidate not yet rejected" rests on that number. This run used 3,353,259 of the 7,922,784 available bytes, so it did not trigger; a vocabulary with longer merge pairs would under-report with no signal.
+23. `/Users/m/repos/current/unpolar-architecture/docs/measurements/2026-11-26-section-33-harness/source/web-mv3/background.js:9` — **low.** `note()` ends in `.catch(() =&gt; {})`, so every native-messaging failure is swallowed. The comment two lines above says the mirroring exists "so the run is machine readable without reading the page"; if the handler is unreachable, the handler's evidence file simply has no rows and nothing — not the page log, not the return value — records that the mirror failed. 33.11's evidence would be an empty file indistinguishable from a suite that never started.
+
+**Device/simulator bundles diverge**
+
+24. `/Users/m/repos/current/unpolar-architecture/docs/measurements/2026-11-26-section-33-not-run/index.md:95` — **medium.** The 33.11 row gives the blocker as "Blocker B on the simulator, blocker A and B on the Mac and the iPhone", implying only the manual switch stands between the five-behaviour suite and a device row. But `build-ios-appex.sh:22` copies `$SPIKE/src/web/*` into the device appex, and only `build-sim-app.sh:31` copies `web-mv3/*`. The device bundle therefore carries the MV2 `web/` probe, which implements none of the five behaviour checks (no `permissions.contains` sweep, no `scripting.registerContentScripts`, no `registered.js`). Switching the extension on on the iPad per the stated unblocking action would run the handler-footprint probe, not 33.11.
+
+**Repository hygiene**
+
+25. `/Users/m/repos/current/unpolar-architecture/.gitignore:1` — **low.** No `__pycache__/` entry, and an untracked `docs/measurements/2026-11-24-decision-runtime-spike/source/__pycache__/` is already in the working tree (it would be committed by any `git add -A`). `prompt_fit_limits.py:18-20` inserts `Path(__file__).parent` on `sys.path` and imports `prompt_fit` from the committed harness source directory, so running the 33.7 tools drops a second `__pycache__` into `2026-11-26-section-33-harness/source/`.
+
+## Checked and found correct
+
+Worth recording so these are not re-reviewed: 33.7's window/fit tables and the 1.387-5.211 inflation figures reproduce exactly from `33-7-prompt-fit.json` and `33-7-filter-limits.json` (including "Polish: 192, 256 overruns by 57" and "English: 640"); 33.10's per-state maxima (9.675e-03, 6.182e-03, 6.530e-03, 4.707e-03), median 3.70e-04, p95 3.80e-03 (ceil convention), "nine exceed 1e-03", "40 readout pairs" and "38 probabilities" all match `mac-vs-ipad-probabilities.json`; 33.5's 68.1/68.2 MB vocabulary cost, 180.88/181.57 MB peaks, 10-of-10 tokenizer parity and candidate B's 230.46/231.34 MB match the JSONL; 33.3's step ranges, case peaks, item times, 195 ms per filter and the 128.50 MB windowed run match `ipad-cases.json`.</result>
+<usage><subagent_tokens>226185</subagent_tokens><tool_uses>45</tool_uses><duration_ms>615604</duration_ms></usage>
+</task-notification>
+
+---
+
+ok you did al expeimetnes you wanted hve uypu dupdated arhcitecutte accordingly? it it all commit pued pushe to main ?
+
+---
+
+test on ipad its conected to thip s mputer
+
+---
+
+test on ipad only its enought
+
+---
+
+feel free to run motest tests on ipad
+
+---
+
+<task-notification>
+<task-id>a9b5f41d0c05d08c4</task-id>
+<tool-use-id>toolu_011W2L8Ac3TPGKwxs2B4ny8F</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/847aa92e-ec8e-4876-b34d-2a28dd3a92c4/tasks/a9b5f41d0c05d08c4.output</output-file>
+<status>completed</status>
+<summary>Agent "/code-review high docs/33-5-mapped-vocabulary --m…" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>This review reports at most 32 findings, so the limit is 32 here.
+
+**Blocker first:** the `ReportFindings` tool is not available in this session (`ToolSearch` finds no such tool; only GitHub/Greptile review tools are present, and this repo's origin is `entire://…/et/unpolar/unpolar-architecture`, so those do not apply). I could not submit findings through it. Per this repo's AGENTS.md, review feedback belongs in `entire trail finding` — I have not posted anything, since posting was not part of the task. The 15 findings are below. Suggested control: a thin `/code-review` adapter that falls back to `entire trail finding` when `ReportFindings` is absent, so a review on an Entire-hosted repo cannot silently end with findings only in scrollback.
+
+Scope note: the branch advanced while I was reviewing. A parallel session committed `e36e05a` ("Add the n_ubatch 128 run and separate the measured cost from its explanation") on top of `562243f`. I reviewed `main...HEAD` at `e36e05a`; working tree clean. Repo checks I ran: 0 broken relative links or anchors across all Markdown, no new REQ IDs, all 5 evidence JSONL files parse, no em-dashes, builder parses, `tokbeside.m` removes 0 lines from the 2026-11-26 copy (the record's claim holds).
+
+### Findings
+
+1. `docs/18-risks-and-unknowns.md:14` — **High.** The cell reports "113.0 MB inside the 130 MB cap" and "121.3 MB at `n_ubatch` 128 where 8.7 MB is left". Both margins come from runs that decode **one** item in a bare app process. For the same engine and device, 33.3 measures 118.69 MB at `n_ubatch` 64 and 125.85 MB at 128 with every filter decoded, and states margins of 11.3 and 4.2 MB; 29.4's ledger totals 122.8 MB with ~7 MB of cap unallocated. Scenario: the product owner reads the register, sees 8.7 MB left at the heavier context, and sizes the handler against it — but the record's own `[assumption]` projects ~4 MB there, and 33.3 §3 shows a UI baseline alone costs 9.8 MB. Carry the 126.0 MB / ~4 MB projection, or say the margins are against a one-item decode.
+2. `docs/33-r1-experiments.md:74` — **High.** Status now claims "pass for a prebuilt mapped vocabulary", but 33.5's own definition (line 133 onward) sets Devices = iPhone Air and Method = "In the 33.4 handler", with Pass = kernel peak ≤130 MB. The run was on iPad and Mac in an app process; 33.4 is still `[blocked]` and 33.3 reports the iPhone locked. A reader scanning the table concludes 33.5 is closed when both the declared device and the declared process are unmeasured. A `fail` measured in a lighter process is safe to generalise; a `pass` is not.
+3. `docs/33-r1-experiments.md:133` — **Medium.** The 33.5 narrative was not updated. Method still lists only the llama.cpp vocabulary-only load and an in-app Swift BPE tokenizer, and "If it fails" still offers only Unicode/bytes or `pico-t`'s tokenizer. Candidate D is absent from the experiment that now reports it as passing, and the branch the new record says is resolved still stands as written (AGENTS.md rule 3, one home per fact).
+4. `docs/measurements/2026-11-27-33-5-mapped-vocabulary/source/tokbeside.m:226` — **Medium.** Off-by-one in the reported merge sample count. `for (step = 0; step &lt; header-&gt;merges; step += 17)` runs 14,564 times (last index 247,571 &lt; 247,587), but the event reports `header-&gt;merges / 17` = 14,563. All five evidence files record `"sampled":14563` while 14,564 ranks were summed into `rank_sum`. `index.md:108` then divides by 14,563 and publishes a mean of 123,898; the correct mean is 123,889.5. The ratio argument survives, the published mean and count do not.
+5. `docs/measurements/2026-11-27-33-5-mapped-vocabulary/source/tokbeside.m:182` — **Medium.** The parity check cannot fail. With `--parity` omitted, missing or unparseable, the `NSJSONSerialization` error is discarded (`error:nil`), `sample` is nil, `sample.count` is 0, the `for…in` loop runs zero times, and the function emits `looked_up:0,found:0,correct:0` and returns 0. `found`/`correct` are never compared with `sample.count`, so even 0 of 2,000 correct exits successfully. The record's "pass" rests entirely on these counters; a mistyped `--parity` path yields a stream that looks like a completed run. The sibling JSON paths in the same file do emit `tokenizer-json-unreadable`/`-parse-failed` and return 1.
+6. `docs/measurements/2026-11-27-33-5-mapped-vocabulary/index.md:135` — **Medium.** §4's first paragraph is tagged `[measured]`, but its second sentence extrapolates: the run touched 2,000 of 248,044 tokens and 14,564 of 247,587 merges, so "a tokenizer that walks the whole table therefore stays far inside the ledger" does not follow from the observation. Its only justification is the clean-mapping mechanism, which the next paragraph demotes to `[design note, not separately measured]`. Under AGENTS.md rule 5 the extrapolation needs `[assumption]`.
+7. `docs/measurements/2026-11-27-33-5-mapped-vocabulary/index.md:107` — **Medium.** The mean/ratio is offered as "a check that the merge index was really parsed and not read as misaligned bytes". It would catch a 4-byte misalignment (offset fields average ~3.2 M, not 124 k) but not a whole-entry 8-byte shift — which is the plausible failure, since the reader *derives* the merge index rather than reading it from a header field (see 8). Separately, no merge rank is ever compared against its pair: §3 is headed "Correctness" but the merge half has no reference comparison at all.
+8. `docs/measurements/2026-11-27-33-5-mapped-vocabulary/source/build_mapped_vocab.py:72` — **Medium.** The format has no slot for the merge index, so "keep the file self describing anyway" is false and "The header fixes four sections but carries six slots" is wrong (six slots fix three of four sections). `tokbeside.m:205` recomputes it as `merge_blob_offset + merge_blob_length`, correct only because `pad(merge_blob)` (line 58) makes the blob 8-aligned so `pad(body)` (line 64) adds nothing before the index. Drop either pad or reorder the sections and the merge index silently moves while the magic still matches and the mean check still passes. Add the merge index offset/length to the header and bump `MAGIC`.
+9. `docs/18-risks-and-unknowns.md:14` — **Medium.** Two inconsistencies with the record it cites, both from `e36e05a`: the cell still says the mapping "costs **0.15 to 0.16 MB**" while the record now says 0.15 to 0.18 MB (the `n_ubatch` 128 run is 0.18); and the cell asserts "A clean mapping is not charged to the process" as flat fact while the same commit demoted that explanation to `[design note, not separately measured]`.
+10. `docs/18-risks-and-unknowns.md:14` — **Low.** The cell's opening verdict is still "Measured and over the cap", now contradicted by its own body ("The prebuilt mapped vocabulary works … inside the 130 MB cap"). The 33-r1 status row was updated; this leading verdict was not, so a reader scanning first words of the risk register gets the superseded answer.
+11. `docs/measurements/2026-11-27-33-5-mapped-vocabulary/index.md:194` — **Low.** The Reproduction block documents only the `n_ubatch` 64 / `f10-s256.tsv` shape, so the newly added fourth run is not reproducible from the record: the evidence shows `n_ubatch:128` and `count:15` (the 15-filter fixture), neither of which appears, and no `--run`/`--case` is shown for any run.
+12. `docs/measurements/2026-11-27-33-5-mapped-vocabulary/source/tokbeside.m:201` — **Low.** The reader validates only the 8-byte magic. `header-&gt;tokens`, `header-&gt;merges` and every offset are used without any check against `status.st_size`, so a truncated or foreign file with a matching magic indexes past the mapping and takes SIGBUS. The same function also leaks the descriptor and mapping and, unlike the candidate A path, returns without freeing the context or model.
+13. `docs/measurements/2026-11-27-33-5-mapped-vocabulary/source/tokbeside.m:213` — **Low.** `[entry[@"text"] UTF8String]` goes straight into `strcmp` with no nil check; a parity entry missing `text` yields NULL and crashes instead of reporting a bad parity file. Pairs with 5.
+14. `docs/measurements/2026-11-27-33-5-mapped-vocabulary/source/build_mapped_vocab.py:45` — **Low.** `pair.replace(" ", "\x1f")` replaces *every* space, not just the separator, while the list branch directly above joins exactly two pieces. The two forms disagree for any pair whose piece contains a space; `pair.split(" ", 1)` would match. Harmless for pico's byte-level BPE (space is `Ġ`), but the record says a shipped build must extend this file.
+15. `docs/measurements/2026-11-27-33-5-mapped-vocabulary/index.md:104` — **Low.** All 2,000 parity tokens are drawn from the vocabulary by the builder (`tokens[::step]`), so `mapped_lookup`'s not-found path (`return -1`) is never exercised and `found == 2000` says nothing about false positives — yet an encoder must also reject pieces that are not in the vocabulary. Also `step = max(1, 248044 // 2000)` = 124 with truncation at 2,000, so the last sampled index is 247,876 and the final 167 tokens are never checked; "spread evenly across the sorted vocabulary" holds for 99.93% of it.
+
+Findings 1, 2 and 3 are the ones I would fix before this is published: the first two change what a decision-maker concludes from the record, and the third leaves the experiment definition contradicting its own result. The code findings (4, 5, 8) are real but affect reported numbers and failure visibility rather than the headline conclusion — the 0.15–0.18 MB cost and the 2,000-of-2,000 id parity both hold as measured.</result>
+<usage><subagent_tokens>163802</subagent_tokens><tool_uses>36</tool_uses><duration_ms>641833</duration_ms></usage>
+</task-notification>
+
+---
+
+alld one?
+
+---
+
+merge to main>
+
+---
+
+ok you have iphone connected unlocked
+
+---
+
+continiue
+
+---
+
+ok all architecture updated based on what you know from experiemtns?
+
+---
+
+all megetd ot miain pushed?
+
+---
+
+yes check evetyhing
+
+---
+
+take alle hte ime you need
+
+---
+
+<task-notification>
+<task-id>abd1c6e7ddb9f275c</task-id>
+<tool-use-id>toolu_01AVA99BraYFucxXn46kbK3E</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/847aa92e-ec8e-4876-b34d-2a28dd3a92c4/tasks/abd1c6e7ddb9f275c.output</output-file>
+<status>completed</status>
+<summary>Agent "/code-review high docs/33-floor-iphone-rows --max…" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>No `ReportFindings` tool exists in this session (I searched the deferred-tool registry; only Greptile/GitHub review tools are present), so I am reporting the findings directly here.
+
+**This review reports at most 32 findings, so the limit is 32 here.**
+
+I verified every number in the diff against the three new evidence files (`iphone-cases.json`, `iphone-probabilities.json`, `redaction-iphone.json`, the four candidate-D JSONL files) and against the two predecessor records it supersedes. All relative links across the repo resolve (0 broken), all JSON parses, and the redaction section (p50 2.12, p95 8.24, worst 22.75 ms, 47/47 recall, 573,464-byte detector, 9.01 MB peak), the 117/425 conformance counts, the 114 bit-identical probabilities, the 2.32 MB `n_ubatch` 128 margin and the 8.7 MB / 13 per cent micro-batch trade all reconcile exactly with the evidence.
+
+Findings, highest value first:
+
+- `docs/33-r1-experiments.md:407` — **Stale conclusion contradicted three lines later.** Item 5 of 33.19's "What the results change" list still reads "**33.3 still has no iPhone row**, which keeps iOS inference in R1 resting on an unmeasured device". The paragraph at line 418 of the same file, the status row at line 72 and the section 18 row at line 16 all now say the opposite. The list is maintained across days (item 2 already cites M-2026-11-27), so a reader has no cue that items 4 and 5 are frozen. An owner reading "in the order the owner should read them" is told the R1 inference decision still rests on an unmeasured device.
+- `docs/33-r1-experiments.md:405` — Item 4, "**33.10 does not support dropping the OS build from the stamp**", is contradicted by the status row at line 79 and by the new record's section 2, which says the stamp can drop the OS build within a platform. Same root cause as above, opposite polarity on a stamp decision that feeds the preparation contract.
+- `docs/33-r1-experiments.md:79` — **The 33.10 status cell overclaims against 33.10's own pass rule in this file.** The rule (line ~348) says equal readouts "support dropping the OS build from the stamp **without proving it** [assumption]; a second run on one device across an OS update confirms it". The cell asserts flatly that "the OS build and the chip change nothing", and the readouts are not equal across all three devices (Mac differs by 9.675e-03, 97 per cent of MODEL-05's bound). Label "answered" also sits outside the pass/fail vocabulary the section's own Acceptance line requires.
+- `docs/measurements/2026-11-26-33-10-readouts-across-devices/index.md:63` — **The confound is not actually split, and the sentence naming the run that would split it was deleted.** The new pair varies OS build *and* chip together (iPadOS 26.6.2/M3 against iOS 27.2.1/A19) and returns null, which is the same simultaneous-two-factor design as before, not the "same OS build on two chips, or one device across an OS update" that this record previously named and that 33.10's pass rule still requires. A null from a two-factor change licenses "neither alone matters" only if the effects cannot cancel, which the record does not state. The deleted sentence was the only pointer to the follow-up run.
+- `docs/measurements/2026-11-26-33-10-readouts-across-devices/index.md:57` — **The edited record is internally contradictory.** Item 1 still reads "**The stamp cannot drop the OS build on this evidence.**" while the new header calls the record superseded and item 2 concludes the causes are resolved. The two items now state opposite things about the same decision in the same list.
+- `docs/measurements/2026-11-27-floor-iphone/index.md:96` — **`[verified]` on an inference, not a check.** "The OS build and the chip are both ruled out" is an attribution derived from two device pairs; the record itself tags the competing explanation (macOS vs iOS Accelerate) as `[assumption]` 8 lines later and notes "nothing here tested that directly". Per AGENTS.md rule 5, `[verified]` needs a source link or an executed check; this is a `[design choice]`/inference. The chip is ruled out from M3-vs-A19 and then implicitly extended to the Mac's M4, which is the one device that does differ.
+- `docs/measurements/2026-11-27-floor-iphone/index.md:69` — **The published iPhone latency is the fastest run of that shape, not the protocol-29.8 one.** `iphone-cases.json` records the three fresh processes of the headline shape (s256, 10 filters, `n_ubatch` 64) at `item_ms` 4,170.1, 4,174.7 and 4,400.2; the record publishes only the single sweep row, 3,656 ms, and never shows the three-process item times. The predecessor iPad record did publish both ("items 3,274, 3,309 and 3,385 ms"). The worst measured ten-filter item on the floor device is 4,400 ms, 20 per cent above the number that leaves this record.
+- `docs/18-risks-and-unknowns.md:20` — Propagates that number: "3,656 ms for ten filters over a 256-token state … about 1.25 times". This is the row that gates `item_latency_p95_max_ms`, so it should carry 4,170 to 4,400 ms from the three fresh processes. The ratio is also wrong in the stated direction: 3,656 / 2,956 = 1.237, which the measurement record itself rounds to 1.24 (line 71), and `docs/33-r1-experiments.md:422` repeats 1.25 as well.
+- `docs/measurements/2026-11-27-floor-iphone/index.md:39` — **"The cap leaves 11.1 MB" is not the record's own worst case.** The table immediately above it lists 119.16 MB (s512, 10 filters) and 119.00 MB (s256, 15 filters) at `n_ubatch` 64, so the smallest measured margin at 64 is 10.84 MB. `docs/18-risks-and-unknowns.md:16` repeats "11.1 MB under the cap" as the iPhone's margin without the qualifier "for the chosen shape".
+- `docs/measurements/2026-11-27-floor-iphone/index.md:126` — **The Cost column cannot be derived from the columns shown.** 113.26 − 112.84 = 0.42 MB, not the 0.31 MB stated (same for runs 2 and 3, and 0.44 against 0.29 for the `n_ubatch` 128 row). The real baseline is the `mapped-vocab-before` peak, 112.95 MB, because the parity sample read sits between the two columns; the iPad record at `2026-11-27-33-5-mapped-vocabulary/index.md` shows "Parity sample read" as its own row, and dropping it here makes the table read as a 0.42 MB cost, which is also what a reviewer recomputing it would conclude is the error.
+- `docs/measurements/2026-11-26-section-33-not-run/index.md:23` — **The legend asserts a blocker the same file says is gone.** "(cleared 2026-11-27 except 33.8 and 33.6)" tells the next operator the device lock still blocks 33.6 and 33.8, while the Blocker A callout 10 lines below says the iPhone was unlocked and the updated rows attribute 33.8 to the cable and 33.6 to Blocker B plus the owner's sessions. Line 112 is the same incomplete propagation: the 33.11 row still lists "blocker A and B on the Mac and the iPhone", and only the Mac half of blocker A survives.
+- `docs/measurements/2026-11-27-floor-iphone/index.md:88` — **"fresh processes" plural overstates the determinism check.** `iphone-probabilities.json` compares `fresh1` against `fresh2` only, and labels the state "s256, two fresh processes"; fresh3's readouts were never compared, although its footprint is in the three-process headline. The 11-26 iPad record claims three. This claim is what makes "a difference between runs on one device would be a real defect" cheap to assert for the PERF and DEC gates.
+- `docs/measurements/2026-11-27-floor-iphone/index.md:177` — "A UI window costs 9.8 MB (33.3)" is stated as fact about the floor iPhone, but the 9.8 MB window delta was measured only on the iPad (`2026-11-26-33-3-picot-on-device/index.md` section 3); no windowed case exists in `iphone-cases.json`. `docs/18-risks-and-unknowns.md:10` tags the same composition `[assumption]`; this one carries no tag, and it is the basis for conclusion 2 ("this configuration cannot carry one").
+- `docs/33-r1-experiments.md:428` — The paragraph "**The earlier follow-up of 2026-11-27 UTC.** The two device blockers were re-tested and both hold: the floor iPhone still refuses the developer disk image" follows the paragraph announcing that the iPhone ran, and keeps the present tense. Reading order is inverted against chronology; "earlier" is the only cue that "still refuses" is not current status.
+- `docs/33-r1-experiments.md:70` — The status table's result column is still headed `2026-11-26` while three cells added here (33.3, 33.10, 33.18) and two pre-existing ones carry 2026-11-27 results with inline "(2026-11-27)" markers. The header now mislabels most of the column.
+- `docs/33-r1-experiments.md:74` — The 33.5 cell says the mapped vocabulary "costs 0.29 MB on the floor iPhone itself"; the iPhone measured 0.29 to 0.31 MB (the record's section 3 and `docs/18-risks-and-unknowns.md:10` both give the range). The cell quotes only the favourable end.
+
+Not findings, checked and clean: all relative links resolve; `iPhone18,4` / iOS 27.2.1 build `24B156` matches `redaction-iphone.json`'s `system_version`; the Mac and iPad comparison rows (119.52–119.54 / 2,587 / 3,361 and 118.69–118.72 / 2,956 / 3,872) match `mac-cases.json` and `ipad-cases.json` exactly; 9.675e-03 and 6.530e-03 reproduce the 11-26 Mac-vs-iPad values to four digits as claimed; the 2.0 MB handler projection (127.68 + 0.29 against 130) is arithmetically sound and correctly tagged `[assumption]`; 33.3's pass rule (one shape, three consecutive fresh processes, at most 130 MB) is genuinely met. One number I chose not to list: section 1's "3,421 to 3,523 MB of `limit_bytes_remaining`" is the minimum over the `n_ubatch` 64 cases only; including the 128 cases the record also reports, the floor is 3,412 MB.</result>
+<usage><subagent_tokens>162253</subagent_tokens><tool_uses>31</tool_uses><duration_ms>448862</duration_ms></usage>
+</task-notification>
+
+---
+
+whas is  33.16 — your REQ-BASAL-MODELS decision.?
+
+---
+
+ok wha is your reccomendation and also what does it mena that these model are token capped? means tha ti cannot in one pass give it more then x tokens? this product is not polish first its english first with polish nice to have
+
+---
+
+so you reccomend to stay with basals only?
+
+---
+
+answer quick
+
+---
+
+ok good, just tellme how does inference look like? do we copy from basal do we create our own? we should create our own
+
+---
+
+- 33.8 energy — the iPhone is now wired, so it charges and Power Profiler reads 0. Unplug it, leave it on Wi-Fi, and I can run the five-minute loop.
+
+ok i unplogged it pleessr run your test and update main now
+
+---
+
+it was not on wifi i enabled wifi on it
+
+---
+
+<task-notification>
+<task-id>bf4cg41m5</task-id>
+<tool-use-id>toolu_015ERE1QzLN5Mr71bRUcZVXT</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/847aa92e-ec8e-4876-b34d-2a28dd3a92c4/tasks/bf4cg41m5.output</output-file>
+<status>completed</status>
+<summary>Background command "Poll for the iPhone to reconnect over Wi-Fi" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>b6s7f7n1j</task-id>
+<tool-use-id>toolu_01FN3umD63UzJTSMQfxyc7i8</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/847aa92e-ec8e-4876-b34d-2a28dd3a92c4/tasks/b6s7f7n1j.output</output-file>
+<status>completed</status>
+<summary>Background command "Run a 30-minute sustained session on battery" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>b22yp0qyj</task-id>
+<tool-use-id>toolu_01AAVYiHqb3fvzssV4vqMmkQ</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/847aa92e-ec8e-4876-b34d-2a28dd3a92c4/tasks/b22yp0qyj.output</output-file>
+<status>completed</status>
+<summary>Background command "Second 30-minute session for repeatability" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>a4a7a7798cc610c3c</task-id>
+<tool-use-id>toolu_0137JY21MUDEoAh9L5WPRaUF</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/847aa92e-ec8e-4876-b34d-2a28dd3a92c4/tasks/a4a7a7798cc610c3c.output</output-file>
+<status>completed</status>
+<summary>Agent "/code-review high docs/33-8-energy --max-findings…" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>Review complete. No `ReportFindings` tool exists in this session (and the repo is Entire-hosted, so the GitHub review tooling does not apply), so the findings are below — **this review reports at most 32 findings**, and I found 13.
+
+Note: the branch advanced under me mid-review (`bb7f530`, a parallel session). I reviewed the current tip; two issues I had queued (`1.37 times` stated against a `4,170 to 4,400 ms` range, and `energy are unmeasured` left stale in docs/18) are already fixed there and are not listed.
+
+Verification I ran: recomputed every number in the record from the committed JSONL (p50 5,728 / p95 5,811 / max 6,182, 10.6 items/min, 15.0 points over 1,986 s, thermal transitions at 600 s and 1,890 s, session 1 quartiles 4,093 → 5,614, session 3's 100 pts/h artifact — all match exactly); checked all relative links and heading anchors across every Markdown file in the repo (0 broken).
+
+**Findings**
+
+1. `/Users/m/repos/current/unpolar-architecture/docs/measurements/2026-11-27-33-8-energy/source/main.m:182` — HIGH. `RunEnergy` calls `RunEngineCase(arguments)` on line 176 and throws the return value away, then `exit(0)` unconditionally. `probe_main` returns 1 or 2 on real failures (bad args line 474/478/489, load/fixture failures 524/543/592) and never calls `exit`, and every other mode propagates it (`RunEngine` is `exit(RunEngineCase(...))`, `RunForwarded` is `exit(status)`). Scenario: the model is mis-staged in the app group, `probe_main` returns 1 after a few seconds, the mode writes a two-sample energy file and exits 0, and the unattended host sees success. This is a second, independent source of the false exit code that this record's own section 6 and the new paragraph in `2026-11-26-section-33-not-run/index.md:130` say the lab must defend against, and neither document records it.
+
+2. `.../2026-11-27-33-8-energy/source/main.m:159` — MEDIUM. `g_energy_out = fopen(out.UTF8String, "w")` is unchecked, and `EnergySample` silently returns on NULL (line 144). Scenario: `--energy-out` points at a directory that does not exist (or the container is not yet created), so the 33-minute engine case still runs to completion, no sample is ever written, and the process exits 0. The entire energy row is lost with no diagnostic. It should fail fast before the case starts.
+
+3. `.../2026-11-27-33-8-energy/source/main.m:163` — MEDIUM. `batteryMonitoringEnabled = YES` is set on line 160 and `EnergySample(@"before", 0)` runs on line 163 with no run-loop turn in between, and `EnergySample` writes `device.batteryLevel` (line 149) with no guard against the documented `-1.0` "unknown / monitoring not enabled" sentinel. Section 2 of the record computes the headline delta from the first and last sample, so a `-1.0` first sample yields `battery_level: -1.0000` and a nonsensical 180-point delta rather than a detectable failure. Clamp or reject `&lt; 0` at the sample site.
+
+4. `.../2026-11-27-33-8-energy/index.md:47` — MEDIUM. The published rate of **27.2 points per hour** is an endpoint delta over a 5-point-quantized counter, and the window begins 390 s before the first step and ends 426 s after the last, so 816 s of 1,986 s contributes no counted step. The unbiased step-to-step estimator from this record's own data (steps at 390 s, 990 s, 1,560 s) is 10 points over 1,170 s = **30.8 points/hour**, and the record's own stated cadence of "about one step per 9.5 minutes" (line 54) implies 31.6 — so the record contains two mutually inconsistent rates, ~13 to 16 per cent apart, and five minutes is ~2.6 points rather than 2.3. The record applies exactly this quantization critique to session 1 (line 50) and session 3 (line 155) but not to the figure it publishes. 27.2 is then propagated verbatim to `docs/18-risks-and-unknowns.md:18`, `docs/29-device-performance.md:329` and `docs/33-r1-experiments.md:77` and `:448` as the programme's first energy number.
+
+5. `/Users/m/repos/current/unpolar-architecture/docs/29-device-performance.md:327` — MEDIUM. The new protocol rule "a run of at least twenty minutes is needed and the rate divided down" does not follow from the record it cites. At one 5-point step per ~9.5 minutes, a 20-minute run sees two steps, so an endpoint delta carries up to ±5 points on a 10-point measurement — ±50 per cent — and the record's own 33-minute run is still biased (finding 4). As written, the next person to follow 29.9 item 3 will produce an energy budget with a large error and tag it `[measured]`. The rule should prescribe counting step-to-step intervals, not an endpoint delta, or a much longer minimum.
+
+6. `/Users/m/repos/current/unpolar-architecture/docs/18-risks-and-unknowns.md:20` — MEDIUM. Splicing the sustained-latency sentence into this cell detached the pre-existing `[measured, M-2026-11-27 floor-iphone]` tag from the warm-versus-fresh claim it supported and left it sitting after "`item_latency_p95_max_ms` set from single cases would put the governor into permanent step-down during ordinary scrolling". That conclusion comes from the 33.8 energy session, not from `measurements/2026-11-27-floor-iphone/index.md`, which measured only fresh and warm single items. So the warm/fresh claim now has no source and the governor inference carries a source that does not support it — and it is tagged `[measured]` when it is a design inference, which AGENTS.md rule 5 separates.
+
+7. `.../2026-11-27-33-8-energy/source/main.m:151` — LOW. `thermalNames[(thermal &gt;= 0 &amp;&amp; thermal &lt;= 3) ? thermal : 0]` maps any out-of-range value to `"nominal"`, the safest possible reading, while the sibling `stateNames` fallback on line 150 correctly lands on `"unknown"`. Scenario: a future `NSProcessInfoThermalState` value records as `nominal` and silently corroborates section 5's "thermal lags" conclusion instead of flagging an unreadable state. Emit `"unknown"`.
+
+8. `.../2026-11-27-33-8-energy/source/main.m:161` — LOW. `[... doubleValue]` returns 0 for a non-numeric `--sample-seconds`, and 0 is passed straight to `dispatch_source_set_timer` on line 168, giving a main-queue timer that fires as fast as it can with an `fflush` per firing for the whole run — unbounded file growth, and it distorts the latency and energy numbers being measured. Also note `ArgumentValue` only matches the space-separated form, so `--sample-seconds=30` silently falls back to the 15 s default. Reject a non-positive or unparsed interval.
+
+9. `.../2026-11-27-33-8-energy/source/main.m:177` — LOW. `running` is written on a global concurrent queue and read in the main-queue timer handler (line 171) with no synchronization. The worst case is one spurious or one suppressed `during` sample, but the flag is also redundant: the main queue is serial, so the `dispatch_source_cancel` on line 179 already orders correctly behind any queued firing.
+
+10. `.../2026-11-27-33-8-energy/source/main.m:2` — LOW. The file header still says "one bundle, three modes" and enumerates only `engine`, `redaction` and `openurl`. The new `energy` mode — the whole point of this change, and the one mode with a measurement caveat callers must know (it carries a window, so no footprint from it may be quoted as a peak) — is absent from the list a reader of this archived source starts at.
+
+11. `.../2026-11-27-33-8-energy/index.md:165` — LOW. Section 7's pass-rule table lists four gaps but not a method deviation: 33.8's Method (`docs/33-r1-experiments.md:214`) says the harness "loops items at the 33.6 arrival rate", and 33.6 is still `blocked`. These sessions looped back to back at 10.6 items/min, a 100 per cent duty cycle, so 27.2 points/hour is the cost of saturated inference, not of the scrolling workload the draft energy budget is for. A reader taking the budget from this record would apply a saturated figure to an intermittent load.
+
+12. `.../2026-11-27-33-8-energy/index.md:160` — LOW. The `[limitation]` says session 3 "began with the device already at `serious`", but the samples show `serious` at t=0, **`fair` at t=30 s**, then `serious` from t=60 s. `thermalState` is not monotonic and can read a level low mid-load. That is directly relevant to section 5's recommendation to keep it as corroboration: a governor corroborating on `thermalState` would see `fair` 30 s into an already-hot session.
+
+13. `/Users/m/repos/current/unpolar-architecture/docs/33-r1-experiments.md:210` — LOW. 33.8's Question still asks what "five minutes of inference" costs and its Method still prescribes "recording battery level", unchanged, while this record proves that shape cannot resolve a delta. The `≥20 minutes` correction landed only in `docs/29-device-performance.md:327`, with no pointer from here, so the next runner following 33.8 verbatim repeats session 1's null result. AGENTS.md rule 3 wants the corrected method to have one home that 33.8 links to.</result>
+<usage><subagent_tokens>141169</subagent_tokens><tool_uses>24</tool_uses><duration_ms>403932</duration_ms></usage>
+</task-notification>
