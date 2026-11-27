@@ -139,17 +139,31 @@ page --> [site plugin] --> {item text} --> [classifier] --> dim or show
    [email as mailto](https://nshipster.com/nsdatadetector/)). The pure
    redactor writes the placeholders in one pass. Nothing else is removed:
    names, handles and ID numbers in the post text stay, and the stored text is
-   still handled as sensitive data (31.1). **[assumption]** How well the
-   detector finds Polish phone numbers and postal addresses is unmeasured;
-   PRIV-01's fixtures measure it.
+   still handled as sensitive data (31.1). **[measured]** How well the
+   detector finds Polish phone numbers and postal addresses is now known:
+   47 of 47 planted values were replaced on all three floor devices,
+   including ten Polish phone formats, ten addresses without diacritics and
+   four rewritten with them, with no remainder after the rescan
+   ([M-2026-11-26](measurements/2026-11-26-33-18-redaction/index.md),
+   [M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)). PRIV-01's
+   fixtures keep measuring it per class.
 3. **Budget.** Redaction runs only when the user taps minus, on the marked
    item and its OK sample, never on the other items scrolled past, so it is
    off the classify path. **[design choice]** p95 at most 1 ms per item of up
    to 2,000 characters on the floor iPhone, no model load, and at most 1 MB
-   steady in the handler (ledger entry `redactor`). **[assumption]** Detector
-   latency and footprint are unmeasured; PERF-07 and the device engine cases
-   must establish whether these targets are feasible. A 20 ms timeout stores the
-   mark without text (step 4).
+   steady in the handler (ledger entry `redactor`). **The 1 ms target is not
+   feasible and must change before R1.** **[measured]** p95 for one
+   2,000-character item is 8.24 ms on the floor iPhone, which this budget
+   names, 2.3 to 10.4 ms on the floor iPad and 2.0 to 9.1 ms on the floor
+   Mac, and an item with **no** personal data still costs about 2 ms because
+   the rescan runs regardless
+   ([M-2026-11-26](measurements/2026-11-26-33-18-redaction/index.md),
+   [M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)). The
+   footprint target holds: the detector costs 573,464 bytes on the iPhone and
+   704,560 on the iPad, inside the 1 MB `redactor` entry. The 20 ms timeout
+   of step 4 is above every p95 measured but below the 22.75 ms worst single
+   call seen on the iPhone, so a first call can hit it. Owner: set a budget
+   the measured devices meet, or move redaction off the tap path.
 4. **Fail closed.** The detector scans the result again. A remaining match, a
    detector error or a timeout stores the mark without text, the
    metadata-only mark section 9 already allows.

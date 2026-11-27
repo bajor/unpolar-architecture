@@ -67,16 +67,16 @@ Stages 1 and 2 decide whether R1 ships inference on iPhone and iPad with
 depend on the model and can run beside them. Experiment 33.16 is the owner's
 alternative for iPhone and iPad.
 
-| ID | Question | What it decides | Devices | 2026-11-26 |
+| ID | Question | What it decides | Devices | Result, 2026-11-26 unless dated |
 |---|---|---|---|---|
 | 33.3 | Does `pico-t` fit and how slow is it on the floor iPhone? | iPhone inference in R1 | iPhone Air | **[pass](measurements/2026-11-27-floor-iphone/index.md)**: 118.88 to 118.93 MB over three fresh processes on the floor iPhone, the slowest of the three devices (2026-11-27) |
 | 33.4 | Is a Safari handler process heavier than the app process? | The ledger and the cap | iPhone Air, iPad Air M3 | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
-| 33.5 | Can capture tokenize beside the engine? | The capture window's unit | iPhone Air | [fail](measurements/2026-11-26-33-5-capture-tokenizer/index.md) for three run-time candidates; a prebuilt mapped vocabulary costs 0.29 MB on the floor iPhone itself, but in an app process and not in the 33.4 handler, so [part](measurements/2026-11-27-33-5-mapped-vocabulary/index.md) (2026-11-27) |
+| 33.5 | Can capture tokenize beside the engine? | The capture window's unit | iPhone Air | [fail](measurements/2026-11-26-33-5-capture-tokenizer/index.md) for three run-time candidates; a prebuilt mapped vocabulary costs 0.29 to 0.31 MB on the floor iPhone itself, but in an app process and not in the 33.4 handler, so [part](measurements/2026-11-27-33-5-mapped-vocabulary/index.md) (2026-11-27) |
 | 33.6 | How fast do items arrive while scrolling? | `max_active_filters`, prefetch | iPhone Air | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.7 | Which window and filter limits fit `n_ctx` 1,024? | Task 029's bound, filter limits | Mac host | [fail](measurements/2026-11-26-33-7-prompt-fit/index.md) |
 | 33.8 | What does a 5-minute inference session cost in battery? | The energy budget, the lab method | All three | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.9 | How long does the handler keep the model? | Reload cost, prefetch | iPhone Air, MacBook Air M4 | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
-| 33.10 | Does the OS build change the readouts? | The preparation stamp | All three | **[answered](measurements/2026-11-27-floor-iphone/index.md)**: all three devices; the OS build and the chip change nothing, the platform does (2026-11-27) |
+| 33.10 | Does the OS build change the readouts? | The preparation stamp | All three | [part](measurements/2026-11-27-floor-iphone/index.md): all three devices ran; no OS build or chip difference moved a readout and the platform did, but that still rests on two-factor pairs, so the clean run this experiment names is not replaced (2026-11-27) |
 | 33.11 | Do the five Safari behaviors of section 6 hold? | Site switches, imported sites | Simulator, iPhone Air, Mac | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.12 | Does the gaming-tier key admit the floor iPad? | Store settings before submission | iPad Air M3, iPhone Air | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.13 | Does macOS enforce the handler limit under pressure? | The Mac cap, a helper process | MacBook Air M4 | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
@@ -402,11 +402,12 @@ What the results change, in the order the owner should read them:
    2,000-character item costs 2.3 to 10.4 ms p95 on the floor iPad, against a
    1 ms budget, and replaced 47 of 47 planted values including every Polish
    phone and address format tested.
-4. **33.10 does not support dropping the OS build from the stamp**, and adds
-   `n_ubatch` to the preparation identity.
-5. **33.3 still has no iPhone row**, which keeps iOS inference in R1 resting
-   on an unmeasured device, and the iPad reproduced M-2026-11-24 within
-   0.4 MB from published inputs alone.
+4. **33.10, as of 2026-11-27, does support dropping the OS build within a
+   platform**, and adds `n_ubatch` to the preparation identity. The
+   two-device run of 2026-11-26 could not: see the follow-up below.
+5. **33.3 had no iPhone row on 2026-11-26**, and the iPad reproduced
+   M-2026-11-24 within 0.4 MB from published inputs alone. The iPhone rows
+   were taken on 2026-11-27 and pass: see the follow-up below.
 6. **Stage 2 is one manual step away.** The signed app and its Safari
    extension are installed on the iPad with the model staged beside them, and
    a page runs the whole suite from a URL hash; switching the extension on in
@@ -417,7 +418,9 @@ and every row it had blocked was taken
 ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)). **33.3
 passes** at 118.88 to 118.93 MB over three fresh processes, so iOS inference
 in R1 no longer rests on an unmeasured device, and the iPhone is the slowest
-of the three by about 1.25 times. **33.10 is answered**: the iPhone and the
+of the three: on the three fresh processes protocol 29.8 requires it takes
+4,170 to 4,400 ms per item against the iPad's 3,274 to 3,385, about 1.26 to
+1.30 times. **33.10 is answered**: the iPhone and the
 iPad are bit-identical across three states although they differ in OS build
 and in chip, so neither moves a readout and only the platform does, which the
 two-device run could not tell apart. **33.18 fails on the device its budget
@@ -425,11 +428,13 @@ names**, at p95 8.24 ms against 1 ms, with recall 47 of 47. The tightest
 margin anywhere in this programme is the floor iPhone at `n_ubatch` 128:
 127.68 MB, **2.32 MB** under the cap, which a UI window alone would exhaust.
 
-**The earlier follow-up of 2026-11-27 UTC.** The two device blockers were re-tested
-and both hold: the floor iPhone still refuses the developer disk image with
-`kAMDMobileImageMounterDeviceLocked`, although developer mode is enabled on
-it, and the iPad's group container still holds only the staged files, with no
-handler evidence, after Safari was sent to the probe URL again. One result
+**Earlier on 2026-11-27 UTC, before the iPhone was unlocked.** Both device
+blockers were re-tested that morning and both held: the iPhone refused the
+developer disk image with `kAMDMobileImageMounterDeviceLocked`, although
+developer mode was enabled on it, and the iPad's group container still held
+only the staged files, with no handler evidence, after Safari was sent to the
+probe URL again. The iPhone half was cleared later that day; the Safari half
+still stands. One result
 moved: **33.14** now has its browser, and a logged-out Safari renders a whole
 repository file, so the app's documents link can point at a file page. The
 Mac's screen is no longer locked, but Safari there still cannot be driven,

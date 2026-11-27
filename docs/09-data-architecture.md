@@ -62,6 +62,14 @@ model or an inference runtime. Redact first, then keep the longest whole-charact
 prefix within both limits, identically for marks and OK samples on every device.
 The handler must qualify standalone capture tokenization within its ledger before
 R1; missing tokenization yields metadata-only capture, not deferred over-window text.
+**[measured, 2026-11-27]** That qualification now looks affordable rather than
+doubtful: loading pico's vocabulary at run time costs 68.1 MB and does not fit,
+but the same vocabulary prebuilt and used from a read-only mapping costs
+**0.29 MB** beside the loaded engine on all three floor devices, with exact id
+parity
+([M-2026-11-27](measurements/2026-11-27-33-5-mapped-vocabulary/index.md)). It
+was measured in an app process, not in the handler, so the ledger entry is not
+yet qualified and the metadata-only fallback above still stands.
 Rows record the profile and tokenizer digest. Model choice never rewrites rows.
 **[user requirement, 2026-11-20]** R1 inference and R3 training use the stored
 window's text as the format-2 state, never more and never a shorter cut for

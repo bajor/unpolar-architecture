@@ -54,7 +54,8 @@ one exceeds 5e-03.
 
 ## 3. What this changes
 
-1. **The stamp cannot drop the OS build on this evidence.** 33.10's pass rule
+1. **The stamp cannot drop the OS build on this evidence** (superseded on
+   2026-11-27 by item 2)**.** 33.10's pass rule
    is met in the sense that every difference is within 0.01, but the rule's
    reading, that equal readouts support dropping the OS build, is not: the
    readouts are not equal, and 9.675e-03 leaves 3.25e-04 of headroom. One
@@ -68,7 +69,10 @@ one exceeds 5e-03.
    neither the OS build nor the chip moves a readout; the Mac does, by the
    same amounts it differs from the iPad. See
    [M-2026-11-27 the floor iPhone](../2026-11-27-floor-iphone/index.md)
-   section 2.
+   section 2. That pair still varies two factors at once, so the clean run
+   this record named, **the same OS build on two chips, or one device across
+   an OS update**, is still the one that would prove it rather than infer
+   it.
 3. **A device is deterministic.** Three fresh processes on the iPad produced
    bit-identical readouts, and so did the same case run inside a window. A
    difference between runs on one device would therefore be a real defect, not

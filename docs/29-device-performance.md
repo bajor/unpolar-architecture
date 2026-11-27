@@ -103,11 +103,16 @@ that owns its value; the product reads the inference file at the tag it pins.
 Collection budgets and standalone capture-tokenizer memory are due before R1;
 inference budgets and model checks before R1 ships inference
 ([ADR-0034](adr/0034-inference-ships-in-r1.md), [scope](20-enforcement.md#203-gate-catalog)).
-The example ledger's inference totals do not measure the R1 capture tokenizer.
+The example ledger's inference totals do not measure the R1 capture
+tokenizer. **[measured]** It need not cost much: pico's vocabulary prebuilt
+and used from a read-only mapping adds 0.29 MB beside the loaded engine on
+all three floor devices, against 68.1 MB when llama.cpp loads it
+([M-2026-11-27](measurements/2026-11-27-33-5-mapped-vocabulary/index.md)).
+That is an app process, not the handler.
 
 | Profile | Limit basis | Peak handler footprint cap | Model artifact cap | Measured candidate |
 |---|---|---:|---:|---|
-| iOS and iPadOS (`ios-decision`) | 188.7 MB, enforced | **130 MB** | **600 MB** | `pico-t`, 575,619,136 bytes, peak 118.3 MB on the floor iPad in an app process with the envelope of 30.3, repeated over three fresh processes (118.28, 118.44, 118.31 MB) **[measured, M-2026-11-24]**. Stock pico peaked at 178.0 MB there and does not fit in any configuration measured. The handler itself is unmeasured (30.10) |
+| iOS and iPadOS (`ios-decision`) | 188.7 MB, enforced | **130 MB** | **600 MB** | `pico-t`, 575,619,136 bytes, peak 118.3 MB on the floor iPad in an app process with the envelope of 30.3, repeated over three fresh processes (118.28, 118.44, 118.31 MB) **[measured, M-2026-11-24]**, and reproduced on the floor **iPhone** on 2026-11-27 at 118.88 to 118.93 MB over three fresh processes, 11.1 MB under the cap ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)). At `n_ubatch` 128 the same iPhone peaks at 127.68 MB, **2.32 MB** under the cap, which a UI window alone (9.8 MB) would exhaust. Stock pico peaked at 178.0 MB there and does not fit in any configuration measured. The handler itself is unmeasured (30.10) |
 | macOS (`macos-decision`) | 1,048.6 MB, reported, enforcement unknown | **730 MB** | **900 MB** | pico 811.8 MB; peak 248 MB with 1 sequence, 414 MB with 8 |
 
 **[computed]** Both peak caps use one rule: 70% of the per-process limit the
@@ -133,7 +138,10 @@ models. **[design choice, 2026-11-20]** The iOS cap is 600 MB, the size that
 holds `pico-t` at Q8_0: 575,619,136 bytes for 40,000 kept tokens
 **[measured, M-2026-11-24]**; the earlier 32 MB cap belonged to the Core ML
 encoder. The spike (30.10) may lower it, for example when a distilled student
-is chosen; page-cache pressure of a 576 MB mapping on the floor iPhone is
+is chosen; the mapping now runs on the floor iPhone, 14 engine cases
+with a peak of 118.9 MB and 3.4 GB of reported headroom
+([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md))
+**[measured]**; how those pages behave under a memory warning is still
 unmeasured **[assumption]**. The macOS cap holds pico at 811.8 MB.
 
 **[measured, M-2026-11-24]** The artifact cap also bounds the vocabulary trim
@@ -307,8 +315,11 @@ spike of section 30.10 ahead of them.
    at the median length ([section 30.5](30-inference-placement.md#305-filters-at-inference)).
 2. **Scroll session (PERF-02):** XCUITest drives Safari through a fixture page
    served on an isolated network, A/B with the extension's own pause setting.
-   **[assumption]** Enabling the extension in Safari is a one-time manual
-   device-lab step, documented in the `device-perf` skill.
+   **[verified]** Enabling the extension in Safari is a one-time manual
+   device-lab step, documented in the `device-perf` skill: it survives app
+   reinstalls, and no automation available here can perform it, on a device,
+   in the simulator or on an unlocked Mac
+   ([the not-run record](measurements/2026-11-26-section-33-not-run/index.md)).
 3. **Sustained run:** 5 minutes of continuous batches on battery power, with
    throughput per 30 s window, thermal state and battery level.
 

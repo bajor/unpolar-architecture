@@ -35,8 +35,14 @@ protocol 29.8, a fresh process per case.
 | s512, 10 filters | 119.16 MB | 4,965 ms |
 
 **Three consecutive fresh processes**, the headline shape of s256 with ten
-filters: **118.90, 118.93, 118.88 MB**, which is what protocol 29.8 asks for.
-The cap leaves **11.1 MB**.
+filters: **118.90, 118.93, 118.88 MB**, which is what protocol 29.8 asks for,
+and **4,170, 4,175 and 4,400 ms** per item. Those are the numbers to quote:
+the 3,656 ms in the table above is the same shape measured during the warm
+sweep, when the model's pages were already resident, and it is 14 per cent
+faster than the slowest fresh process.
+
+The cap leaves 11.1 MB in that shape. **The smallest margin measured at
+`n_ubatch` 64 is 10.84 MB**, at s512 with ten filters (119.16 MB).
 
 **[measured] `n_ubatch` 128 costs 8.7 MB and buys 13 per cent.**
 
@@ -53,24 +59,31 @@ number that should govern whether the profile may raise the micro-batch.
 **[verified] Conformance, rule 6 of 33.1.** 14 of 14 cases readable: every
 fixture row loaded, a decision per filter, 117 `tokenizer-check` rows with no
 mismatch and 425 option codes all single-token and agreeing with the
-reference (TOK-01). The app process reported 3,421 to 3,523 MB of
+reference (TOK-01). The app process reported **3,412 to 3,538 MB** of
 `limit_bytes_remaining`, well below the iPad's 5,240 to 5,367 MB, as a phone
-should.
+should. Nothing in this record approaches an app-process limit; the
+handler's much lower one is 33.4, which did not run.
 
 ### Against the other two devices
 
 **[measured]** Same artifact, same fixtures, same build flags.
 
-| Device | Three-process peak | s256, 10 filters | s256, 15 filters |
-|---|---:|---:|---:|
-| MacBook Air M4 | 119.52 to 119.54 MB | 2,587 ms | 3,361 ms |
-| iPad Air M3 | 118.69 to 118.72 MB | 2,956 ms | 3,872 ms |
-| **iPhone Air** | **118.88 to 118.93 MB** | **3,656 ms** | **5,006 ms** |
+| Device | Three-process peak | Three-process item time | Warm sweep, 10 filters | Warm sweep, 15 filters |
+|---|---:|---:|---:|---:|
+| MacBook Air M4 | 119.52 to 119.54 MB | 2,572 to 2,578 ms | 2,587 ms | 3,361 ms |
+| iPad Air M3 | 118.69 to 118.72 MB | 3,274 to 3,385 ms | 2,956 ms | 3,872 ms |
+| **iPhone Air** | **118.88 to 118.93 MB** | **4,170 to 4,400 ms** | **3,656 ms** | **5,006 ms** |
 
 The three devices agree on footprint within 0.9 MB, and the iPhone is the
-slowest of the three, by 1.24 times the iPad at ten filters and 1.29 times at
-fifteen. It is the floor device for latency as well as for memory, so a
-budget met on the iPad is not met here.
+slowest of the three: on the fresh processes that protocol 29.8 requires it
+takes **1.26 to 1.30 times** the iPad and about 1.65 times the Mac. It is the
+floor device for latency as well as for memory, so a budget met on the iPad
+is not met here.
+
+Note that a fresh process is slower than a warm one on both iOS devices, by
+about 14 per cent on the iPhone and 12 per cent on the iPad, while the Mac
+barely moves. A budget written against warm numbers would be missed on the
+first item after a handler starts.
 
 ## 2. 33.10: the third device, and the confound resolved
 
@@ -84,16 +97,30 @@ budget met on the iPad is not met here.
 | **iPad against iPhone** | s512 | **0.000e+00** |
 | Mac against iPhone | s64 | 9.675e-03 |
 | Mac against iPhone | s256 | 6.530e-03 |
-| iPhone against itself, fresh processes | s256 | 0.000e+00 |
+| iPhone against itself, all three fresh processes pairwise | s256 | 0.000e+00 |
 | iPhone, `n_ubatch` 64 against 128 | s256 | 1.781e-03 |
 
-**[verified] The OS build and the chip are both ruled out.** The 2026-11-26
+**[verified] The bit-identity is not an artifact of comparing a file with
+itself.** The two files carry different `run` and `case` fields, different
+pids (3504 and 2754) and different checksums, and the first readout of
+`f01-my-oni` prints `0.611564684` in both to all nine decimals.
+
+**[design choice, inferred from two pairs] The OS build and the chip are
+each ruled out, unless two effects cancel exactly.** The 2026-11-26
 record said the two causes were confounded, because macOS 26.5.2 on M4
 against iPadOS 26.6.2 on M3 differs in OS build, chip generation and kernel
 page size at once. The iPhone separates them: **iPadOS 26.6.2 on M3 and
 iOS 27.2.1 on A19 differ in OS build and in chip generation, and their
 readouts are bit-identical across 114 probabilities in three states.**
-Neither the OS build nor the chip changes the arithmetic.
+
+That is still a two-factor change returning a null, as the Mac against iPad
+pair was. It licenses "neither alone matters" only if an OS-build effect and
+a chip effect cannot cancel, and nothing here rules that out; cancellation to
+**exactly** zero across 114 probabilities is implausible but untested. The
+clean experiment 33.10 names is still the one to run: the same OS build on
+two chips, or one device across an OS update. The chip is ruled out between
+M3 and A19, not between those and the Mac's M4, which is the device that
+does differ.
 
 What differs is the Mac, by exactly the amounts it differed from the iPad:
 9.675e-03 at s64 and 6.530e-03 at s256, the same values to four digits. Both
@@ -115,12 +142,16 @@ the iPhone reproduces the iPad's 1.781e-03 exactly.
 [M-2026-11-27](../2026-11-27-33-5-mapped-vocabulary/index.md), now on the
 floor iPhone.
 
-| Run | One item decoded | Vocabulary mapped and used | Cost | Under the cap |
-|---|---:|---:|---:|---:|
-| Run 1, `n_ubatch` 64 | 112.84 MB | 113.26 MB | 0.31 MB | 16.74 MB |
-| Run 2, `n_ubatch` 64 | 112.87 MB | 113.28 MB | 0.31 MB | 16.72 MB |
-| Run 3, `n_ubatch` 64 | 112.82 MB | 113.25 MB | 0.29 MB | 16.75 MB |
-| 15 filters, `n_ubatch` 128 | 121.31 MB | 121.75 MB | 0.29 MB | 8.25 MB |
+| Run | One item decoded | Parity sample read | Vocabulary mapped and used | The mapping's cost | Under the cap |
+|---|---:|---:|---:|---:|---:|
+| Run 1, `n_ubatch` 64 | 112.84 MB | 112.95 MB | 113.26 MB | 0.31 MB | 16.74 MB |
+| Run 2, `n_ubatch` 64 | 112.87 MB | 112.97 MB | 113.28 MB | 0.31 MB | 16.72 MB |
+| Run 3, `n_ubatch` 64 | 112.82 MB | 112.95 MB | 113.25 MB | 0.29 MB | 16.75 MB |
+| 15 filters, `n_ubatch` 128 | 121.31 MB | 121.46 MB | 121.75 MB | 0.29 MB | 8.25 MB |
+
+The cost is measured from the parity read, not from the decode: reading the
+parity sample is the harness's own cost and is deliberately paid before the
+measurement starts.
 
 **[verified]** 2,000 of 2,000 sampled tokens returned pico's own id, 0 of 50
 absent strings were found, and 0 entries were malformed, on all four runs.
@@ -168,8 +199,9 @@ still 8 times over budget. The budget cannot be met by choosing a device.
    [section 18](../../18-risks-and-unknowns.md) carried, that iOS inference
    in R1 rested on a device nobody had run, is closed for the engine.
 2. **`n_ubatch` 128 is the decision to watch, not the model.** 127.68 MB
-   leaves 2.32 MB on the floor iPhone. A UI window costs 9.8 MB (33.3), so
-   this configuration cannot carry one.
+   leaves 2.32 MB on the floor iPhone. A UI window cost 9.8 MB **on the
+   iPad** (33.3 section 3) and no windowed case was run on the iPhone, so
+   **[assumption]** this configuration cannot carry one.
 3. **The preparation stamp can drop the OS build within a platform**, and
    must keep the platform and `n_ubatch`.
 4. **The redaction budget is not reachable.** It now fails on all three floor
