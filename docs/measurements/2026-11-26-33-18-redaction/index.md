@@ -66,6 +66,11 @@ process size around the measured calls and not a true peak.
 
 ## 3. What the detector found
 
+**The floor iPhone, which the budget names, was measured on 2026-11-27** and
+also fails: p95 8.24 ms, worst call 22.75 ms, recall 47 of 47
+([M-2026-11-27](../2026-11-27-floor-iphone/index.md) section 4). The budget
+is now missed on all three floor devices.
+
 **[measured]** 47 of 47 planted values were replaced, and the fail-closed
 rescan found no remaining match in any item on either platform. The table
 below is the fixture file and the recall rows of both evidence files, which

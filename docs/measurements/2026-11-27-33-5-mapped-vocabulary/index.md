@@ -13,9 +13,13 @@ it. Every one of 2,000 sampled tokens returned pico's own id, and none of 50
 absent strings was found.
 
 **This is not yet a pass of 33.5 as written.** 33.5 names the **floor iPhone**
-and the **33.4 handler process**; this ran on the iPad and the Mac in an app
-process, because the iPhone is locked and the handler needs a Safari switch
-only a person can flip
+and the **33.4 handler process**. The iPhone was unlocked later the same day
+and the candidate was measured there too, at 0.29 to 0.31 MB with the same
+exact parity
+([M-2026-11-27 the floor iPhone](../2026-11-27-floor-iphone/index.md)
+section 3), so the device is no longer the gap. The **process** still is:
+every run here is an app process, and 33.5's method says the 33.4 handler,
+which needs a Safari switch only a person can flip
 ([the not-run record](../2026-11-26-section-33-not-run/index.md)). A *fail*
 measured in a lighter process generalizes upward, which is why the three
 candidates of 2026-11-26 are conclusive; a *pass* does not. What is settled

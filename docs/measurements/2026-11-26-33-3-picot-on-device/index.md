@@ -89,6 +89,12 @@ item 10, which computes about 1.1 s for ten filters on the iPad, the measured
 
 ## 5. Conformance checked on the device
 
+**The iPhone rows were taken on 2026-11-27**, after the device was unlocked:
+three fresh processes at 118.88 to 118.93 MB, 14 of 14 cases readable, and
+the slowest latency of the three devices. See
+[M-2026-11-27 the floor iPhone](../2026-11-27-floor-iphone/index.md). What
+follows is the 2026-11-26 run, in which the iPhone was locked throughout.
+
 **[verified]** With `--checks`, llama.cpp's token ids equalled the Hugging
 Face reference ids in **117 of 117** `tokenizer-check` rows per device, with
 `first_difference` -1 in every row, and all **425** option codes per device

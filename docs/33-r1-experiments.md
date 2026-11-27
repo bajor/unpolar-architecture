@@ -69,14 +69,14 @@ alternative for iPhone and iPad.
 
 | ID | Question | What it decides | Devices | 2026-11-26 |
 |---|---|---|---|---|
-| 33.3 | Does `pico-t` fit and how slow is it on the floor iPhone? | iPhone inference in R1 | iPhone Air | [part](measurements/2026-11-26-33-3-picot-on-device/index.md): iPad passes, iPhone locked |
+| 33.3 | Does `pico-t` fit and how slow is it on the floor iPhone? | iPhone inference in R1 | iPhone Air | **[pass](measurements/2026-11-27-floor-iphone/index.md)**: 118.88 to 118.93 MB over three fresh processes on the floor iPhone, the slowest of the three devices (2026-11-27) |
 | 33.4 | Is a Safari handler process heavier than the app process? | The ledger and the cap | iPhone Air, iPad Air M3 | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
-| 33.5 | Can capture tokenize beside the engine? | The capture window's unit | iPhone Air | [fail](measurements/2026-11-26-33-5-capture-tokenizer/index.md) for three run-time candidates; a prebuilt mapped vocabulary costs 0.29 MB but was measured in an app process on the iPad, not in the handler on the iPhone, so [part](measurements/2026-11-27-33-5-mapped-vocabulary/index.md) (2026-11-27) |
+| 33.5 | Can capture tokenize beside the engine? | The capture window's unit | iPhone Air | [fail](measurements/2026-11-26-33-5-capture-tokenizer/index.md) for three run-time candidates; a prebuilt mapped vocabulary costs 0.29 MB on the floor iPhone itself, but in an app process and not in the 33.4 handler, so [part](measurements/2026-11-27-33-5-mapped-vocabulary/index.md) (2026-11-27) |
 | 33.6 | How fast do items arrive while scrolling? | `max_active_filters`, prefetch | iPhone Air | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.7 | Which window and filter limits fit `n_ctx` 1,024? | Task 029's bound, filter limits | Mac host | [fail](measurements/2026-11-26-33-7-prompt-fit/index.md) |
 | 33.8 | What does a 5-minute inference session cost in battery? | The energy budget, the lab method | All three | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.9 | How long does the handler keep the model? | Reload cost, prefetch | iPhone Air, MacBook Air M4 | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
-| 33.10 | Does the OS build change the readouts? | The preparation stamp | All three | [part](measurements/2026-11-26-33-10-readouts-across-devices/index.md): 2 of 3 devices |
+| 33.10 | Does the OS build change the readouts? | The preparation stamp | All three | **[answered](measurements/2026-11-27-floor-iphone/index.md)**: all three devices; the OS build and the chip change nothing, the platform does (2026-11-27) |
 | 33.11 | Do the five Safari behaviors of section 6 hold? | Site switches, imported sites | Simulator, iPhone Air, Mac | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.12 | Does the gaming-tier key admit the floor iPad? | Store settings before submission | iPad Air M3, iPhone Air | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.13 | Does macOS enforce the handler limit under pressure? | The Mac cap, a helper process | MacBook Air M4 | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
@@ -84,7 +84,7 @@ alternative for iPhone and iPad.
 | 33.15 | Can the lab run the release rows unattended? | Release gates, task 017a | Lab Mac and all three | [part](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.16 | Can Julia-1 run on Core ML in the handler? | A second iOS engine | iPhone Air, iPad Air M3 | [not started](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.17 | Does beta review accept the paste-import screen? | Imported sites in R1 | TestFlight | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
-| 33.18 | Is redaction fast enough, and what does it detect in Polish? | The redaction budget | iPhone Air | [fail on time, pass on recall](measurements/2026-11-26-33-18-redaction/index.md) |
+| 33.18 | Is redaction fast enough, and what does it detect in Polish? | The redaction budget | iPhone Air | [fail on time, pass on recall](measurements/2026-11-26-33-18-redaction/index.md), confirmed on the floor iPhone at p95 8.24 ms (2026-11-27) |
 
 ## 33.3 `pico-t` on the floor iPhone
 
@@ -412,7 +412,20 @@ What the results change, in the order the owner should read them:
    a page runs the whole suite from a URL hash; switching the extension on in
    Settings cannot be automated, on a device or in the simulator.
 
-**The follow-up of 2026-11-27 UTC.** The two device blockers were re-tested
+**The floor iPhone, 2026-11-27 UTC.** The device was unlocked later that day
+and every row it had blocked was taken
+([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)). **33.3
+passes** at 118.88 to 118.93 MB over three fresh processes, so iOS inference
+in R1 no longer rests on an unmeasured device, and the iPhone is the slowest
+of the three by about 1.25 times. **33.10 is answered**: the iPhone and the
+iPad are bit-identical across three states although they differ in OS build
+and in chip, so neither moves a readout and only the platform does, which the
+two-device run could not tell apart. **33.18 fails on the device its budget
+names**, at p95 8.24 ms against 1 ms, with recall 47 of 47. The tightest
+margin anywhere in this programme is the floor iPhone at `n_ubatch` 128:
+127.68 MB, **2.32 MB** under the cap, which a UI window alone would exhaust.
+
+**The earlier follow-up of 2026-11-27 UTC.** The two device blockers were re-tested
 and both hold: the floor iPhone still refuses the developer disk image with
 `kAMDMobileImageMounterDeviceLocked`, although developer mode is enabled on
 it, and the iPad's group container still holds only the staged files, with no

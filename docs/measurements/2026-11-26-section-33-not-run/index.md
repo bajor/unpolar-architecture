@@ -20,12 +20,23 @@ Captured 2026-11-26 UTC. Inputs and tools:
 Legend: [ ] blocker   --> blocks
 
 [A device is locked]       --> 33.3 iPhone rows, 33.8, 33.6
+                               (cleared 2026-11-27 except 33.8 and 33.6)
 [A Safari extension must
  be switched on by hand]   --> 33.4, 33.5 handler rows, 33.9, 33.11, 33.13
 [App Store Connect]        --> 33.12, 33.17
 ```
 
 ### Blocker A: the floor iPhone was locked, the Mac's screen was locked
+
+> **Cleared on 2026-11-27.** The iPhone was unlocked and every row it blocked
+> except energy was taken:
+> [M-2026-11-27 the floor iPhone](../2026-11-27-floor-iphone/index.md). 33.8
+> is still not measurable there, for a different reason: the device is now
+> **wired**, so it charges from this Mac and Power Profiler reads 0, which is
+> what [29.7](../../29-device-performance.md) warns about. Energy needs it
+> unplugged and on Wi-Fi. 33.6 is also still open, because it needs the
+> owner's own X and YouTube sessions. The rest of this section is the state
+> during the 2026-11-26 run.
 
 **[verified]** Every `devicectl` install on the iPhone Air failed with
 `kAMDMobileImageMounterDeviceLocked`. On the Mac, screen capture and UI
@@ -95,8 +106,8 @@ this run did not establish either way.
 |---|---|---|---|
 | [33.4](../../33-r1-experiments.md#334-the-engine-in-a-safari-extension-handler) handler footprint | Handler built, signed, installed, model staged in the app group; `handler.m` runs the archived `probe.c` inside the appex and writes the same JSONL | Blocker B | Switch the extension on, then open `#probe-engine` |
 | [33.5](../2026-11-26-33-5-capture-tokenizer/index.md) handler rows | Measured in an app process instead, which is a lower bound and already fails the cap | Blocker B for the handler row itself | As 33.4 |
-| [33.6](../../33-r1-experiments.md#336-item-arrival-rate-while-scrolling) arrival rate | Nothing beyond the extension | Blocker A and B, and it needs the owner's own X and YouTube sessions and five minutes of ordinary scrolling per site | Owner runs it on the unlocked iPhone |
-| [33.8](../../33-r1-experiments.md#338-energy-of-a-sustained-inference-session) energy | The engine suite runs unattended | Blocker A. Also the iPad is the cabled device, so Power Profiler reads 0 there (29.7); the iPhone is paired over the network and is **not** charging from this Mac, so it is the right device | Unlock the iPhone, leave it on Wi-Fi, run the loop |
+| [33.6](../../33-r1-experiments.md#336-item-arrival-rate-while-scrolling) arrival rate | Nothing beyond the extension | Blocker B, and it needs the owner's own X and YouTube sessions and five minutes of ordinary scrolling per site | Owner runs it on the iPhone, which is now unlocked |
+| [33.8](../../33-r1-experiments.md#338-energy-of-a-sustained-inference-session) energy | The engine suite runs unattended, and the iPhone now has the app and the model staged | The device must be **off the cable**: both floor devices were wired on 2026-11-27, so Power Profiler reads 0 (29.7) | Unplug the iPhone, leave it paired over Wi-Fi, run the loop |
 | [33.9](../../33-r1-experiments.md#339-handler-lifetime-with-the-model-resident) lifetime | The gap series 1 to 600 s is written and auto-starts from `#probe-lifetime` | Blocker B | As 33.4 |
 | [33.11](../../33-r1-experiments.md#3311-the-safari-behaviors-behind-site-switches) Safari behaviours | A manifest v3 extension that checks all five behaviours and mirrors every observation into the handler's evidence file ([`web-mv3/`](../2026-11-26-section-33-harness/source/web-mv3/)); installed in the iOS 26.2 simulator and recognized by Safari. **Only the simulator bundle carries it:** [`build-sim-app.sh`](../2026-11-26-section-33-harness/source/build-sim-app.sh) copies `web-mv3/`, while [`build-ios-appex.sh`](../2026-11-26-section-33-harness/source/build-ios-appex.sh) copies the manifest v2 handler probe `web/` into the device appex | Blocker B on the simulator, blocker A and B on the Mac and the iPhone | Switch it on in the simulator, then open `https://example.com/#behaviours`. **On a device the appex must first be rebuilt with `web-mv3/`**, or switching the extension on runs the footprint probe instead |
 | [33.12](../../33-r1-experiments.md#3312-the-gaming-tier-key-on-the-floor-ipad) gaming tier | Nothing; it needs a TestFlight build | Blocker C | Owner supplies an App Store Connect API key, or submits the build |

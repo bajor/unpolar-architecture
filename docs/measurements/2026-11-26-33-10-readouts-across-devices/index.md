@@ -3,8 +3,13 @@
 **Experiment:** [33.10](../../33-r1-experiments.md#3310-the-same-readouts-across-os-builds).
 Does the OS build change the probabilities of a prepared artifact?
 
-**Result: partial, and it does not support dropping the OS build from the
-stamp.** Two of the three floor devices ran. Their readouts differ by up to
+**Result: partial, and superseded on 2026-11-27.** The third device was
+measured the next day and changes the reading of this record: see
+[M-2026-11-27 the floor iPhone](../2026-11-27-floor-iphone/index.md)
+section 2. What follows is the two-device run.
+
+**Result as recorded on 2026-11-26: partial, and it does not support
+dropping the OS build from the stamp.** Two of the three floor devices ran. Their readouts differ by up to
 **9.675e-03**, which is inside MODEL-05's 0.01 but uses 97 per cent of it, and
 the two devices differ in chip as well as OS build, so neither cause is
 isolated. A third finding is new: `n_ubatch` alone moves a readout by
@@ -19,7 +24,7 @@ Captured 2026-11-26 UTC. Inputs and tools:
 |---|---|---|---|
 | MacBook Air M4 | macOS 26.5.2 (`25F84`) | M4 | yes |
 | iPad Air 11-inch M3 | iPadOS 26.6.2 | M3 | yes |
-| iPhone Air | iOS 27.2.1 | A19-class | **no, locked** (see [33.3](../2026-11-26-33-3-picot-on-device/index.md)) |
+| iPhone Air | iOS 27.2.1 | A19-class | not in this run, locked; **run on 2026-11-27**, see [M-2026-11-27](../2026-11-27-floor-iphone/index.md) |
 
 The same `pico-t` artifact, the same ten Polish fixture filters and the same
 engine build ran on both machines, Metal excluded, Accelerate on, `n_ctx`
@@ -55,10 +60,15 @@ one exceeds 5e-03.
    readouts are not equal, and 9.675e-03 leaves 3.25e-04 of headroom. One
    shorter state, one more aggressive quantization or one compiler change
    could cross the bound.
-2. **The two causes are confounded.** macOS 26.5.2 on M4 against iPadOS 26.6.2
-   on M3 differs in OS build, chip generation and kernel page size at once.
-   Separating them needs the same OS build on two chips, or one device across
-   an OS update, which is the second run 33.10 already describes.
+2. **The two causes were confounded, and are no longer.** macOS 26.5.2 on M4
+   against iPadOS 26.6.2 on M3 differs in OS build, chip generation and
+   kernel page size at once. The floor iPhone, measured on 2026-11-27, splits
+   them: iOS 27.2.1 on A19 against iPadOS 26.6.2 on M3 differs in OS build
+   **and** chip, and the two are **bit-identical** across three states. So
+   neither the OS build nor the chip moves a readout; the Mac does, by the
+   same amounts it differs from the iPad. See
+   [M-2026-11-27 the floor iPhone](../2026-11-27-floor-iphone/index.md)
+   section 2.
 3. **A device is deterministic.** Three fresh processes on the iPad produced
    bit-identical readouts, and so did the same case run inside a window. A
    difference between runs on one device would therefore be a real defect, not
