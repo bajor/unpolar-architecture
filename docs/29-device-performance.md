@@ -445,7 +445,7 @@ and from the product ledger.
 **[measured, 2026-11-27] The latency trigger is the right one, and its
 budget must be the sustained figure.** On the floor iPhone a continuous
 session settles at 5,728 ms per item against the 4,170 to 4,400 ms the same
-shape takes in a fresh process, 1.37 times, and it gets there within about
+shape takes in a fresh process, 1.30 to 1.37 times, and it gets there in about
 three minutes and then stays flat for thirty
 ([M-2026-11-27](measurements/2026-11-27-33-8-energy/index.md)). If
 `item_latency_p95_max_ms` is set from single-case runs, **every item in

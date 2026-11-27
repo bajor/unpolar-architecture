@@ -448,7 +448,7 @@ Wi-Fi, 33.8 has its first rows
 ten-filter session costs **27.2 battery points per hour**, so the five
 minutes 33.8 asks about cost about 2.3 points, measured with the screen on
 and therefore an upper bound for inference alone. Two findings outrank the
-number. **Sustained per-item latency settles at 5,728 ms, 1.37 times the
+number. **Sustained per-item latency settles at 5,728 ms, 1.30 to 1.37 times the
 4,170 to 4,400 ms of a fresh single-item process**, reaching that within
 three minutes and holding it for thirty, so a latency budget taken from
 single cases would put the runtime governor into permanent step-down during

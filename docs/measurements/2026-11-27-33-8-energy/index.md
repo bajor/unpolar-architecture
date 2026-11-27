@@ -8,8 +8,8 @@ floor device, and can it be measured without a person?
 A sustained session costs **27.2 battery points per hour**, so the five
 minutes 33.8 asks about cost about **2.3 points**. The unattended capture
 the method names **fails**. Two findings matter more than the energy number:
-sustained per-item latency settles **1.37 times** higher than the isolated
-measurement, and `ProcessInfo.thermalState` **lags that by ten minutes**, so
+sustained per-item latency settles **1.30 to 1.37 times** higher than the
+isolated measurement, and `ProcessInfo.thermalState` **lags that by ten minutes**, so
 it cannot be the governor's early warning.
 
 Captured 2026-11-27 UTC on iPhone Air (`iPhone18,4`), iOS 27.2.1 build
@@ -101,7 +101,8 @@ minutes and is then flat for thirty, at 1.12 times the first tenth. The
 steady state is **5,728 ms against the 4,170 to 4,400 ms** the same shape
 takes in a fresh single-item process
 ([M-2026-11-27](../2026-11-27-floor-iphone/index.md) section 1), so
-**sustained cost is about 1.37 times the isolated measurement**.
+**sustained cost is 1.30 to 1.37 times the isolated measurement**, against
+the slowest and the fastest of those three fresh processes.
 
 Session 1 shows the same ramp inside its 6.3 minutes: first quarter 4,093 ms,
 last quarter 5,614 ms, 1.37 times.
