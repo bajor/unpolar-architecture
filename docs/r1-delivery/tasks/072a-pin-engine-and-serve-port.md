@@ -24,11 +24,14 @@ status: Planned
    `check-models` and `check-artifact` run the pinned `decisions check` on
    every bundled default. Add the `decision-engine` entries to
    `perf/memory-ledger.yaml` so PERF-03 adds the pinned engine peak.
-2. In `model-management`, provide `content-filtering`'s
-   `InferencePort.decide(items, filterSet) -> [ItemDecision]` over the pinned
-   `DecisionEngine` on one serial executor in the handler, and key the
-   probability cache by item digest, question digest and model tuple hash,
-   never the cover decision.
+2. In `model-management`, provide `content-filtering`'s `InferencePort` with
+   the catalog's
+   `InferenceRequest(items, filterRevision, profile, artifactSet, contextRevision) -> ItemDecision[]`
+   ([section 7](../../07-module-catalog-contracts.md#important-boundaries))
+   over the pinned `DecisionEngine` on one serial executor in the handler,
+   so the profile, the artifact identity and the context revision reach
+   inference explicitly, and key the probability cache by item digest,
+   question digest and model tuple hash, never the cover decision.
 3. Prepare in the containing app at launch through `ModelPreparation`, writing
    to the App Group container; in the handler compare the stamp with the
    build's constants before mapping, and on `NeedsPreparation` map nothing,

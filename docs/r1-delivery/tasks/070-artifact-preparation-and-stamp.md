@@ -22,9 +22,11 @@ status: Planned
    container directory the caller names, run the self-check (load, the
    option-code check, one fixture decision) and write the preparation stamp.
 2. Make `PreparationStamp` hold the artifact digest, the app build number, the
-   `ArtifactValidation` version, the OS build and the runtime and tokenizer
-   versions, with a pure comparison against the caller's compiled constants
-   that needs no model bytes.
+   `ArtifactValidation` version, the OS build, the runtime and tokenizer
+   versions and `n_ubatch`, which moves the readouts
+   ([section 30.2](../../30-inference-placement.md#302-shared-design)), with
+   a pure comparison against the caller's compiled constants that needs no
+   model bytes.
 3. Return `NeedsPreparation` on any mismatch, so that a caller can refuse to
    map the artifact.
 

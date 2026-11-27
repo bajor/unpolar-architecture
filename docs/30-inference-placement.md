@@ -157,8 +157,8 @@ Legend: --> call or message; [ ] component; { } platform-specific part;
   compilation. The handler only maps prepared artifacts whose stamp matches
   its own build.
 - **Preparation stamp [design choice].** The stamp holds the artifact digest,
-  the app build number, the `ArtifactValidation` version, the OS build, and
-  the runtime and tokenizer versions.
+  the app build number, the `ArtifactValidation` version, the OS build, the
+  runtime and tokenizer versions, and `n_ubatch`.
   **[measured, 2026-11-27]** Two of those entries can now be checked against
   evidence. No difference in OS build or chip moved a readout: the floor iPad
   on iPadOS 26.6.2 and the floor iPhone on iOS 27.2.1, different chips as
@@ -166,12 +166,12 @@ Legend: --> call or message; [ ] component; { } platform-specific part;
   ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)). The
   **platform** does move them, by up to 9.675e-03 between macOS and iOS, and
   so does **`n_ubatch`**, by 1.781e-03 on both iOS devices. The stamp records
-  the OS build, which numerical identity does not require within a platform,
-  and does **not** record `n_ubatch`, which numerical identity does require
-  unless the profile pins it. The stamp exists for revalidation after a
-  background update as well as for arithmetic, so dropping the OS build is
-  the owner's call, but adding `n_ubatch`, or pinning it in the profile, is
-  not optional. A background App Store or OS update
+  the OS build, which numerical identity does not require within a platform;
+  the stamp exists for revalidation after a background update as well as for
+  arithmetic, so dropping the OS build is the owner's call. `n_ubatch`,
+  which numerical identity does require, is in the stamp for that reason:
+  the qualifying run pins it in the profile (30.10 item 7), and the stamp
+  makes a changed value revalidate instead of being trusted. A background App Store or OS update
   replaces the extension without launching the app, so artifacts prepared and
   validated by the previous build stay in the App Group container, and
   without the stamp the new extension would map them with none of the new
