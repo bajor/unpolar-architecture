@@ -1,0 +1,111 @@
+/review architecture before implmenetation - are all task for the R1 defined and do they match archtiecture? do you see cases where I might hit the wall? do you see inconsidtencies or contradiciotns? please review architecture
+
+---
+
+<task-notification>
+<task-id>ab933f64d9759934d</task-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/5592638b-6039-4a6d-aff2-1657602cf1bb/tasks/ab933f64d9759934d.output</output-file>
+<status>completed</status>
+<summary>Agent "/code-review architecture before implmenetation -…" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>The review is complete. All ten angles were run across the architecture docs and the 110-card backlog; the mechanical checks (1,862 relative links, REQ table, 65 gate IDs, 12 spec files) all pass, the dependency graph matches the diagram, repository fields match the group table, and the R1 release matrix is fully covered by cards. The real findings are where the last three days of measurements (M-2026-11-26/27) moved the architecture but not the backlog or sibling docs.
+
+```json
+[
+  {
+    "file": "docs/r1-delivery/tasks/029-measured-capture-profile.md",
+    "line": 44,
+    "summary": "The backlog has no card for the owner decisions that three completed experiments now require before existing cards can run, and the affected cards still encode the pre-experiment state: 33.7 failed (storage window caps at 640 pico tokens for English, 192 for Polish, and a maximal Ukrainian/Chinese/emoji filter fits no window at all), 33.18 failed (the 1 ms redaction budget is infeasible on all three floor devices), and 33.5 is only part-answered (the capture-window unit may change). docs/18 says each decision is due 'before task 029' / 'before task 027', yet card 029's acceptance says the profile must be 'usable without any model-budget decision' while its real upper bound is now derived from pico-t's n_ctx 1,024, and cards 027/073/074 still read as if the ADR-0033 limits and the 1 ms budget stand.",
+    "failure_scenario": "An agent reaches task 027 or 029 (both deep in group D), hits the contradiction between the card and docs/18 rows 14/31/39, and must stop per the agent protocol — or worse, encodes the stale 1 ms budget or a storage_token_limit above 640 that DEC-02 then refuses to activate any model against. The decision has no card, no depends_on edge, and tasks 001-005 (drafted at commit 0de279a, before the experiments) do not name it."
+  },
+  {
+    "file": "docs/r1-delivery/README.md",
+    "line": 109,
+    "summary": "ADR-0034 consequence 3 ('iPhone and iPad can ship collection without inference if pico-t does not qualify... not a delay of the whole release') has no executable path in the backlog: the entire release group H starts at 057, which depends on 082a -&gt; 081 -&gt; 080a -&gt; 079 -&gt; 077/078, so every release card sits behind the inference qualifying tier, and imported sites (a collection feature per ADR-0035) also wait behind 079.",
+    "failure_scenario": "The qualifying tier (078) rejects pico-t on the iPhone, or the owner's latency target cannot be met. The documented fallback is a smaller iOS release, but the task graph offers no branch: 057-065 and the whole J group are unreachable until inference qualifies, so the collection-only release ADR-0034 promises is blocked by the very failure it was designed to survive. Same shape if 33.17 (beta review) rejects the paste-import screen: 057's depends_on dangles on a withdrawn feature."
+  },
+  {
+    "file": "docs/30-inference-placement.md",
+    "line": 437,
+    "summary": "Four claims in docs/30 (lines 242 'iPhone unmeasured', 437 'The floor iPhone is unmeasured and decides the value', 652 and 654 'the floor iPhone ... stay[s] open'), plus docs/25-roadmap.md line 72 ('Still open: the floor iPhone...') and docs/01 top-risk 1 ('per-item latency ... unmeasured'), contradict M-2026-11-27 and the already-updated docs/29.3, docs/18 and docs/33.19, which record the floor iPhone measured at 118.88-118.93 MB and 4,170-4,400 ms per 10-filter item across 1/5/10/15 filters.",
+    "failure_scenario": "An agent scoping group I or the spike reads 30.5 item 9 / 30.10's feasibility table and plans or re-runs iPhone feasibility work that is done, or derives max_active_filters from the iPad ceiling ('about 6 filters at 2 s') when the slower measured iPhone decides it. Two sets of docs now disagree on what remains open (only the handler, the production runtime, energy and the qualifying tier), violating the repo rule that each fact has one home."
+  },
+  {
+    "file": "docs/20-enforcement.md",
+    "line": 137,
+    "summary": "PRIV-01's mechanism hardcodes 'the redaction budget in perf/budgets.yaml (p95 at most 1 ms per 2,000-character item on the floor iPhone)' while docs/31.2 step 3 and docs/18 row 39 now state the 1 ms target 'is not feasible and must change before R1' (measured p95 8.24 ms on the device the budget names).",
+    "failure_scenario": "Task 027's executor wires the budget from the gate catalog (its named source for PRIV-01) and the gate fails on every floor device with no passing value possible; the two authoritative homes for one protected budget value disagree, which is exactly the drift AGENTS.md rule 3 forbids."
+  },
+  {
+    "file": "docs/30-inference-placement.md",
+    "line": 432,
+    "summary": "Capacity wall: the design target of 10 active filters is incompatible with any ~2 s per-item p95 on the floor iPhone — measured fresh-process cost is 4,170-4,400 ms for 10 filters over a 256-token state (and the English decision pushes states toward 640 tokens, i.e. higher prefill), so the real ceiling at 2 s is roughly 4-5 filters on the slowest required device; meanwhile 33.6 (item arrival rate), the input to the owner's target, is blocked.",
+    "failure_scenario": "Task 079 stops by its own rule ('Without the owner's per-item latency target, stop') at the end of group I, after the editor (074) has surfaced an active-filter limit UI built around the target of 10; max_active_filters lands at 4-6, the starter-library and UX assumptions shift late, and most items scroll past undecided at ordinary feed speeds — a product-shape decision discovered at the release gate instead of before group I."
+  },
+  {
+    "file": "docs/r1-delivery/tasks/070-artifact-preparation-and-stamp.md",
+    "line": 24,
+    "summary": "Card 070's PreparationStamp field list (artifact digest, app build number, ArtifactValidation version, OS build, runtime and tokenizer versions) omits n_ubatch, which docs/30.2's 2026-11-27 amendment says is 'not optional' to add to the stamp or pin in the profile, because n_ubatch moves readouts by 1.781e-03 while the OS build (which the card keeps) provably does not.",
+    "failure_scenario": "The agent implements the stamp exactly as the card lists it; a later envelope change to n_ubatch within one app build revalidates nothing, and prepared-artifact readouts silently differ from the validation-time probabilities — the exact gap the measurement was run to close. 30.3's envelope still allows 'n_ubatch 64 or 128', so the profile does not pin it either."
+  },
+  {
+    "file": "docs/r1-delivery/tasks/P09-device-performance-history.md",
+    "line": 42,
+    "summary": "Throughput wall: P09 requires fresh benchmark runs on all three physical devices before every trail creation AND every pushed update, and removes the docs-only exemption — while the measured state of the lab is that it cannot run unattended (33.15 blocked: passcode lock survives the nightly reboot, the Safari extension enable and driving Safari on the Mac need a person, and the floor iPhone was locked for a full day on 2026-11-26 blocking four experiments).",
+    "failure_scenario": "From task 018 onward, roughly 90 serial cards each need attended three-device runs per trail and per update; one locked device halts every card (observed on 2026-11-26). The combination of a deliberately serial backlog, a per-update physical gate, and a lab with no qualified unattended path makes wall-clock delivery dominated by a human standing at the device lab, and invites exactly the stale-evidence shortcuts the gate exists to prevent."
+  },
+  {
+    "file": "docs/r1-delivery/tasks/066b-training-repository-and-pin.md",
+    "line": 39,
+    "summary": "Card 066b's verification requires 'TOOL-01 on the guide's example with a tiny fixture model', but TOOL-01 as defined in docs/20 runs the guide's example end to end including cluster, match-and-suggest and basal-finetune — commands the same card's deliverable 3 and stop conditions explicitly defer to R3 and forbid adding.",
+    "failure_scenario": "The agent on 066b either violates its own stop condition by implementing cluster/train to satisfy TOOL-01, or reports TOOL-01 passing over only derive/check/package — a partial gate pass that docs/20's 'mixed gates run their shipped cases' rule might tolerate but the card never scopes, so the handoff claims a gate result its inputs cannot support."
+  },
+  {
+    "file": "docs/02-product-business-architecture.md",
+    "line": 9,
+    "summary": "The owner's 2026-11-27 decision that R1 is built for English (Polish 'nice-to-have') is recorded only inside a risk row (docs/18 line 31) and an experiment write-up (docs/33.19); docs/02 section 2.0 — per AGENTS.md rule 1 the home of product intent — and the REQ table say nothing about language, while the architecture's model choice, measured limits and starter-library discussion remain Polish-first (pico chosen as a Polish-capable basal model, latency measured with 'ten real Polish filters', 30.7's Polish dataset concerns).",
+    "failure_scenario": "A later card (029 window, 073/074 filter limits, the starter-library decision in 30.9 item 9) is implemented against the Polish-first reading that dominates the architecture text, because the English decision is not where product intent is defined; or REQ-RUNTIME-PROMPTS limits get set for English and a Polish user's 192-token window ships undocumented in the requirement."
+  },
+  {
+    "file": "docs/31-privacy-consent-and-legal-notices.md",
+    "line": 163,
+    "summary": "Step 3 of 31.2 references 'The 20 ms timeout of step 4', but step 4 defines no timeout value and '20 ms' appears nowhere else in the repository — a budget-relevant constant with no home.",
+    "failure_scenario": "Task 027 implements the fail-closed timeout with an unspecified value (step 4 only says 'a timeout'); the claim that a first call can exceed it (worst call 22.75 ms measured) cannot be checked against any defined number, and PRIV-01's deterministic deadline-injection tests have no authoritative constant to assert."
+  },
+  {
+    "file": "docs/29-device-performance.md",
+    "line": 411,
+    "summary": "docs/29.8.1 ('Task 026b creates and qualifies the local perf-check skill'), docs/25.2 row [6/8] and three places in docs/21 still attribute perf-check creation to task 026b, whose card is a redirect stating 'Merged into P09... Do not execute this card'.",
+    "failure_scenario": "An agent following 29.8.1 or 21.5 lands on a card that forbids execution and has to reconcile the contradiction itself; the architecture and the backlog name different actors for the same deliverable, which the backlog's own merge note (026b -&gt; P09) resolved but the architecture docs were not updated to match."
+  },
+  {
+    "file": "docs/25-roadmap.md",
+    "line": 45,
+    "summary": "The PR [1/8]-[8/8] bootstrap table remains a second, partially diverging decomposition of work the backlog now owns: [1/8]'s acceptance includes 'archive unpolar-architecture with a pointer' although task 005 says 'do not infer permission to archive' and the backlog README withholds archive authorization; [5/8] owns the five Safari checks that cards 020a/023 now own; docs/18 rows still name 'PR [2/8]...[8/8]' as closing-evidence owners.",
+    "failure_scenario": "An executor follows 25.2's [1/8] acceptance and archives this repository without the owner authorization the backlog requires, or closes an 18-row against a 'PR [5/8]' that no longer exists as a unit of work; two homes for the delivery plan have already drifted (026b, archive authorization) and will keep drifting."
+  },
+  {
+    "file": "docs/07-module-catalog-contracts.md",
+    "line": 78,
+    "summary": "The InferencePort signature differs between the contract catalog, which 'owns API semantics' (InferenceRequest(items, filterRevision, profile, artifactSet, contextRevision) -&gt; ItemDecision[]), and docs/30.2 plus card 072a, which both state InferencePort.decide(items, filterSet) -&gt; [ItemDecision].",
+    "failure_scenario": "Task 072a implements the two-argument shape it quotes from 30.2; profile selection, artifact-set identity and the context revision that the cache key and staleness rules depend on arrive as ad-hoc side channels instead of request fields, diverging from the catalog that TRACE-01 and the module contracts are written against."
+  }
+]
+```
+
+**Direct answers to the review questions.** (1) *Are all R1 tasks defined and do they match the architecture?* Structurally yes: 110 active cards cover every REQ portion in the R1 release matrix, the dependency graph matches the README diagram, repository targets match the group table, and all links/REQ/gate IDs resolve. The mismatch is temporal: the backlog was drafted before the 2026-11-26/27 experiment runs, and findings 1, 6 and the stale-doc findings are where measured results changed the architecture without reaching the cards. (2) *Walls:* findings 2, 5 and 7 — the no-fallback release chain behind inference qualification, the 10-filter target vs measured iPhone latency, and the attended-device-lab gate on every trail. (3) *Contradictions:* findings 3, 4, 8, 10–13.</result>
+<usage><subagent_tokens>306050</subagent_tokens><tool_uses>52</tool_uses><duration_ms>773864</duration_ms></usage>
+</task-notification>
+
+---
+
+Inconsistencies and contradictions: mostly drift from the same experiment campaign — docs/30, 25 and 01 still call the floor iPhone unmeasured while docs/29/18/33.19 record the numbers; PRIV-01 hardcodes the 1 ms redaction budget that docs/31 now declares infeasible; a "20 ms timeout" is referenced but defined nowhere; the English-first decision isn't in docs/02 section 2.0, which your own rules make the home of product intent; the roadmap's PR [1/8]–[8/8] table diverges from the backlog (including an archive step the backlog explicitly withholds authorization for); and InferencePort's signature differs between the contract catalog and docs/30.2/card 072a.
+  so fix these driftx 
+
+
+2. The 10-filter product target vs. the measured floor iPhone. 4,170–4,400 ms for a 10-filter item means the real ceiling at a ~2 s p95 is about 4–5 filters, and the English decision pushes prompt states larger, not smaller. As written, this gets discovered by task 079's stop rule at the release gate, after the filter-editor UI is built around 10.
+regarding this add to R1 tickets/backtlog to create such metric and CI check that reads measures metric in some file (we have perofmacne measurement maybe extend that) - and create CI check that fails if we have 10 filters. cap for ios 10 filters as max.
+
+also refactor architecture so we have filters attached to given website - we add given website - it must have its own plugin we import or use default, then we can add up to 10 filters to given page. infrerence on given page only furns filters for that page.
+
+update archtiecture commit push to main

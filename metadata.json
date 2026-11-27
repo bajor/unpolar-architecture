@@ -1,0 +1,48 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01M8EB040KQJWJ36AG38RDDJJS",
+  "strategy": "manual-commit",
+  "branch": "wt-drift-and-per-site",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "docs/01-executive-summary.md",
+    "docs/02-product-business-architecture.md",
+    "docs/18-risks-and-unknowns.md",
+    "docs/20-enforcement.md",
+    "docs/21-skills.md",
+    "docs/25-roadmap.md",
+    "docs/29-device-performance.md",
+    "docs/30-inference-placement.md",
+    "docs/31-privacy-consent-and-legal-notices.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 54,
+    "cache_creation_tokens": 370850,
+    "cache_read_tokens": 4659782,
+    "output_tokens": 70363,
+    "api_call_count": 27
+  },
+  "redaction": {
+    "replacements": 3,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 3,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
