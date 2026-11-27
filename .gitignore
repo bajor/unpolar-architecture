@@ -3,3 +3,4 @@
 .entire/settings.local.json
 node_modules/
 *.log
+__pycache__/

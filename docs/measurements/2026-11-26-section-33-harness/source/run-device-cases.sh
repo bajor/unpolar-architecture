@@ -10,14 +10,30 @@ BID=org.unpolar.HandlerMemoryProbe
 launch() {  # name, mode, then probe arguments
   local name=$1; shift
   local mode=$1; shift
+  # Overwrite any evidence left on the device by an earlier run. Without this a
+  # launch that fails, as every launch on a locked device does, still pulls the
+  # previous file and reports it as this run's result.
+  : > $OUT/.empty
+  /usr/bin/xcrun devicectl device copy to --device $UDID --domain-type appDataContainer \
+    --domain-identifier $BID --source $OUT/.empty --destination Documents/$name.jsonl \
+    > /dev/null 2>&1
   /usr/bin/xcrun devicectl device process launch --console --terminate-existing \
     --device $UDID $BID --mode $mode --case $LABEL-$name --run $LABEL \
     --out Documents/$name.jsonl "$@" > $OUT/$name.console 2>&1
+  local launched=$?
   /usr/bin/xcrun devicectl device copy from --device $UDID --domain-type appDataContainer \
     --domain-identifier $BID --source Documents/$name.jsonl \
-    --destination $OUT/$name.jsonl > /dev/null 2>&1 \
-    && echo "  $name ok ($(wc -l < $OUT/$name.jsonl | tr -d ' ') events)" \
-    || echo "  $name NO EVIDENCE"
+    --destination $OUT/$name.jsonl > /dev/null 2>&1
+  local pulled=$?
+  local events=0
+  [ -f $OUT/$name.jsonl ] && events=$(wc -l < $OUT/$name.jsonl | tr -d ' ')
+  if [ $launched -ne 0 ]; then
+    echo "  $name LAUNCH FAILED (see $name.console)"
+  elif [ $pulled -ne 0 ] || [ "$events" -eq 0 ]; then
+    echo "  $name NO EVIDENCE"
+  else
+    echo "  $name ok ($events events)"
+  fi
 }
 engine() {  # name, fixtures, extra
   local name=$1; local fixtures=$2; shift 2
@@ -41,7 +57,4 @@ launch s256-f10-u64-ui engine-ui --model Documents/pico-t-Q8_0.gguf \
   --n-seq-max 2 --n-outputs-max 2 --threads 4 --reuse seqcp --repeats 1
 echo "=== $LABEL: redaction (33.18) ==="
 launch redaction redaction --fixtures Documents/priv-fixtures.json --repeats 200
-/usr/bin/xcrun devicectl device copy from --device $UDID --domain-type appDataContainer \
-  --domain-identifier $BID --source Documents/redaction.json \
-  --destination $OUT/redaction.json >/dev/null 2>&1 && echo "  redaction.json pulled"
 echo "DEVICE-CASES-DONE-$LABEL"

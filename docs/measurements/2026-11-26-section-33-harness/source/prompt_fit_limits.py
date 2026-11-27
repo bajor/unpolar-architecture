@@ -56,8 +56,7 @@ def main() -> int:
             base = whole(picot, state, q300, a60)
             max_q = largest(lambda n: whole(picot, state, exact_chars(QUESTION_SEED[script], n, pad), a60) <= N_CTX,
                             1, 300)
-            max_a = largest(lambda n: whole(picot, state,
-                                            q300 if window == 0 else q300,
+            max_a = largest(lambda n: whole(picot, state, q300,
                                             [exact_chars(a, n, pad) for a in ANSWER_SEED[script]][:ANSWER_COUNT]) <= N_CTX,
                             1, 60)
             # with both question and answers scaled together

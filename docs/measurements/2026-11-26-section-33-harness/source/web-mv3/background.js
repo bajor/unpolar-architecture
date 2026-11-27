@@ -5,8 +5,12 @@ const note = (entry) => {
     log.push({...entry, at: Date.now()});
     // Mirror every observation into the handler's evidence file, so the run is
     // machine readable without reading the page.
+    // A swallowed failure here would leave an empty evidence file that looks
+    // exactly like a suite that never started, so record it in the page log.
     browser.runtime.sendNativeMessage("org.unpolar.HandlerMemoryProbe",
-        {command: "note", run: "behaviours", entry: {...entry, at: Date.now()}}).catch(() => {});
+        {command: "note", run: "behaviours", entry: {...entry, at: Date.now()}})
+        .catch((error) => log.push({event: "mirror-failed", of: entry.event,
+                                    message: String(error), at: Date.now()}));
 };
 note({event: "background-started"});
 

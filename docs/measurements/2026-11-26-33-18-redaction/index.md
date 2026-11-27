@@ -23,7 +23,7 @@ in one pass, then the fail-closed rescan of
 [section 31.2](../../31-privacy-consent-and-legal-notices.md#312-redaction-on-the-device-before-storage)
 step 4. Seven synthetic items of exactly 2,000 characters each
 ([`redaction_fixtures.py`](../2026-11-26-section-33-harness/source/redaction_fixtures.py)),
-with 51 planted values in all; no real person's data. 300 repeats per item on
+with 47 planted values in all; no real person's data. 300 repeats per item on
 the Mac, 200 on the iPad, in an app process
 ([`redaction.m`](../2026-11-26-section-33-harness/source/redaction.m)).
 
@@ -59,21 +59,35 @@ Three readings matter more than the spread:
 
 Footprint: the detector costs 704,560 bytes on the iPad and 852,040 bytes on
 the Mac, inside the 1 MB `redactor` ledger entry **[measured]**. Peak process
-footprint was 8.9 MB on the iPad.
+footprint was 8.9 MB on the iPad. **[limitation]** Unlike the engine
+records, this one samples `phys_footprint` between repeats rather than the
+kernel's `ledger_phys_footprint_peak` that protocol 29.8 names, so it is the
+process size around the measured calls and not a true peak.
 
 ## 3. What the detector found
 
-**[measured]** 51 of 51 planted values were replaced, and the fail-closed
-rescan found no remaining match in any item on either platform.
+**[measured]** 47 of 47 planted values were replaced, and the fail-closed
+rescan found no remaining match in any item on either platform. The table
+below is the fixture file and the recall rows of both evidence files, which
+agree exactly.
 
-| Class | Planted | Replaced |
-|---|---:|---:|
-| Polish phone numbers, ten formats including `+48 601 234 567`, `601-234-567`, `(22) 123 45 67`, `221234567`, `800 120 226` | 14 | 14 |
-| Polish postal addresses, ten formats including `ul. Marszalkowska 12/34, 00-001 Warszawa`, `os. Piastowskie 23, 61-148 Poznan`, `Krakow, ul. Florianska 3` | 15 | 15 |
-| Polish addresses written with diacritics (`ul. Świętokrzyska 31/33`, `90-926 Łódź`) | 4 | 4 |
-| English phone numbers and addresses | 4 | 4 |
-| URLs, including a bare `www.example.pl` | 4 | 4 |
-| E-mail addresses, returned by the detector as `mailto:` links | 4 | 4 |
+| Item | What it plants | Planted | Replaced |
+|---|---|---:|---:|
+| `pl-phones` | Ten Polish phone formats, including `+48 601 234 567`, `+48601234567`, `601-234-567`, `(22) 123 45 67`, `221234567` | 10 | 10 |
+| `pl-addresses` | Ten Polish postal addresses without diacritics, including `ul. Marszalkowska 12/34, 00-001 Warszawa` | 10 | 10 |
+| `pl-addresses-diacritics` | Four of those addresses rewritten with diacritics, `ul. Świętokrzyska 31/33`, `ul. Długa 7 lok. 12`, `os. Piastowskie 23, 61-148 Poznań` | 4 | 4 |
+| `pl-mixed` | A Polish post mixing two phones, two addresses, one URL, one e-mail | 6 | 6 |
+| `en-mixed` | The same shape in English | 6 | 6 |
+| `pl-plain` | Polish prose with nothing planted, to price the no-match case | 0 | 0 |
+| `pl-dense` | Four phones, three addresses, two URLs, two e-mails in one item | 11 | 11 |
+
+By placeholder that is `[PHONE]` 18, `[ADDRESS]` 21, `[EMAIL]` 4 and `[URL]` 4
+on both the iPad and the Mac.
+
+**A correction.** Until 2026-11-27 this record, the risk register and section
+33.19 all said 51 of 51. The fixture file plants 47 and both evidence files
+carry 47 recall rows, so the recall is 47 of 47; the denominator was wrong,
+never the result, which is complete recall in both runs.
 
 The Mac ran under locale `en_PL`. The iPad's locale was not recorded by this
 build **[limitation]**; `NSDataDetector` address parsing is locale sensitive,

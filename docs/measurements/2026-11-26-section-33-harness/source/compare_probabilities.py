@@ -21,6 +21,11 @@ def readouts(path: Path) -> dict:
         if event.get("event") != "probabilities":
             continue
         key = (event["item"], event["filter"], event.get("repeat", 0))
+        # A second row under one key would otherwise replace the first and
+        # leave the counts balanced, which is exactly the case this keying
+        # exists to catch.
+        if key in rows and rows[key] != event["p"]:
+            raise SystemExit(f"{path}: two different readouts for {key}")
         rows[key] = event["p"]
     return rows
 

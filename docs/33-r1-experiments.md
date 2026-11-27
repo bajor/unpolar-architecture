@@ -80,7 +80,7 @@ alternative for iPhone and iPad.
 | 33.11 | Do the five Safari behaviors of section 6 hold? | Site switches, imported sites | Simulator, iPhone Air, Mac | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.12 | Does the gaming-tier key admit the floor iPad? | Store settings before submission | iPad Air M3, iPhone Air | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.13 | Does macOS enforce the handler limit under pressure? | The Mac cap, a helper process | MacBook Air M4 | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
-| 33.14 | Can the documents page be read without an Entire account? | The app's documents link | Any, logged out | [part](measurements/2026-11-26-33-14-documents-page/index.md) |
+| 33.14 | Can the documents page be read without an Entire account? | The app's documents link | Any, logged out | [part](measurements/2026-11-26-33-14-documents-page/index.md): reads logged out, copy not exercised (2026-11-27) |
 | 33.15 | Can the lab run the release rows unattended? | Release gates, task 017a | Lab Mac and all three | [part](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.16 | Can Julia-1 run on Core ML in the handler? | A second iOS engine | iPhone Air, iPad Air M3 | [not started](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.17 | Does beta review accept the paste-import screen? | Imported sites in R1 | TestFlight | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
@@ -361,9 +361,12 @@ alternative for iPhone and iPad.
 
 ## 33.19 The run of 2026-11-26
 
-**[verified]** Every experiment above was attempted on 2026-11-26 UTC on the
-floor Mac, the floor iPad, the floor iPhone and an iOS 26.2 simulator, from a
-harness rebuilt on local disk with the spike volume unmounted. The harness,
+**[verified]** Every experiment above except 33.16 was attempted on
+2026-11-26 UTC on the floor Mac, the floor iPad, the floor iPhone and an
+iOS 26.2 simulator, from a harness rebuilt on local disk with the spike
+volume unmounted. 33.16 was not started: it is optional by its own
+definition, it waits on an owner decision about REQ-BASAL-MODELS, and the
+Core ML conversion toolchain it needs is not installed here. The harness,
 its pinned inputs and its digests are
 [M-2026-11-26](measurements/2026-11-26-section-33-harness/index.md); the nine
 experiments that could not run, and the single action that unblocks each, are
@@ -384,7 +387,7 @@ What the results change, in the order the owner should read them:
    yet rejected.
 3. **33.18 fails its budget and passes its detection.** Redaction of a
    2,000-character item costs 2.3 to 10.4 ms p95 on the floor iPad, against a
-   1 ms budget, and replaced 51 of 51 planted values including every Polish
+   1 ms budget, and replaced 47 of 47 planted values including every Polish
    phone and address format tested.
 4. **33.10 does not support dropping the OS build from the stamp**, and adds
    `n_ubatch` to the preparation identity.
@@ -395,6 +398,17 @@ What the results change, in the order the owner should read them:
    extension are installed on the iPad with the model staged beside them, and
    a page runs the whole suite from a URL hash; switching the extension on in
    Settings cannot be automated, on a device or in the simulator.
+
+**The follow-up of 2026-11-27 UTC.** The two device blockers were re-tested
+and both hold: the floor iPhone still refuses the developer disk image with
+`kAMDMobileImageMounterDeviceLocked`, although developer mode is enabled on
+it, and the iPad's group container still holds only the staged files, with no
+handler evidence, after Safari was sent to the probe URL again. One result
+moved: **33.14** now has its browser, and a logged-out Safari renders a whole
+repository file, so the app's documents link can point at a file page. The
+Mac's screen is no longer locked, but Safari there still cannot be driven,
+because keystrokes need keyboard focus and the automation available is
+background-only; that replaces blocker A's Mac half rather than clearing it.
 
 **Acceptance:** each experiment has a dated measurement record with its rows
 and its pass or fail result; a failed experiment names the R1 change or the

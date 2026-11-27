@@ -92,12 +92,19 @@ Three facts shape what that can mean:
    The app cannot tell where pasted text came from, so its preview states that
    the app checked the document's format and not its origin, instead of saying
    that unpolar did not review it.
-5. **Access without an account [assumption].** Whether a person without an
-   Entire account can open the documents page and copy a document is
-   unverified; Entire requires authentication for `git clone` even of public
-   repositories ([section 5.1](../05-monorepo.md#51-repository-set)). If a
-   page needs an account, the app's link must point to a page that needs none,
-   and the owner chooses it ([section 18](../18-risks-and-unknowns.md)).
+5. **Access without an account [verified for reading].** A logged-out Safari
+   renders a repository file page in full, including a whole site document,
+   measured on 2026-11-27 in
+   [M-2026-11-26 experiment 33.14](../measurements/2026-11-26-33-14-documents-page/index.md).
+   Two constraints come with it. The link must be a **file page**, whose path
+   is `/<project>/<repo>/files/<path>`, and never a trail page, because a
+   trail page redirects an anonymous client to `/login`. Copying the text was
+   not exercised, so the second half of the pass rule stays **[assumption]**.
+   This is separate from `git clone`, which still needs authentication even
+   for a public repository ([section 5.1](../05-monorepo.md#51-repository-set)).
+   The fallback stays available: if a page turns out to need an account, the
+   app's link must point to one that does not, and the owner chooses it
+   ([section 18](../18-risks-and-unknowns.md)).
 6. **Contributions.** A new document or a plugin change is proposed as an
    Entire trail in that repository; when a plugin needs a host change, one
    trail spans both repositories with one change each

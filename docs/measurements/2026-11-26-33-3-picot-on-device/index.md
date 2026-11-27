@@ -89,12 +89,25 @@ item 10, which computes about 1.1 s for ten filters on the iPad, the measured
 
 ## 5. Conformance checked on the device
 
-**[verified]** With `--checks`, llama.cpp's token ids equalled the Hugging Face
-reference ids for all ten Polish filters at s256 on the iPad, with
-`first_difference` -1 in every row, and every option code was a single token at
-the answer position agreeing with the reference (TOK-01). The app process
-reported 5,256 to 5,367 MB of `limit_bytes_remaining`, so nothing in this
-record approaches an app-process limit; the handler's much lower limit is
+**[verified]** With `--checks`, llama.cpp's token ids equalled the Hugging
+Face reference ids in **117 of 117** `tokenizer-check` rows per device, with
+`first_difference` -1 in every row, and all **425** option codes per device
+were a single token at the answer position agreeing with the reference
+(TOK-01). Those counts are now in every row of the evidence files, as
+`tokenizer_check` and `code_check`.
+
+**A correction.** Until 2026-11-27 both fields were null in every committed
+row, because [`case_summary.py`](../2026-11-26-section-33-harness/source/case_summary.py)
+read two keys the probe never emits and kept only the last check row of each
+kind. The claim above was true, and the raw runs prove it, but the published
+evidence could not show it and the tool could not have failed a bad run. The
+tool was fixed, the summaries were regenerated from the same raw runs, and
+every footprint in this record is unchanged. The tool now also exits non-zero
+and names the case when a rule 6 check fails.
+
+The app process reported **5,240 to 5,367 MB** of `limit_bytes_remaining` on
+the iPad, so nothing in this record approaches an app-process limit; macOS
+reported no limit to the process at all. The handler's much lower limit is
 [33.4](../2026-11-26-section-33-not-run/index.md), which did not run.
 
 ## 6. What this changes
@@ -111,4 +124,4 @@ record approaches an app-process limit; the handler's much lower limit is
 
 ## Evidence
 
-[`evidence/`](evidence/) holds the distilled case tables, `ipad-cases.json` and `mac-cases.json`, one row per case with rows loaded, decisions, step footprints and item times. The full JSONL stays outside version control.
+[`evidence/`](evidence/) holds the distilled case tables, `ipad-cases.json` and `mac-cases.json`, one row per case with rows loaded, decisions, step footprints, item times, the tokenizer and option-code check counts, and the smallest and largest `limit_bytes_remaining` seen during the run. The full JSONL stays outside version control.

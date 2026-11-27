@@ -8,7 +8,7 @@ tokenizer while `pico-t` is loaded, inside 130 MB?
 item decoded, adding pico's 248,320-token vocabulary costs 68.1 MB on the iPad
 and 68.2 MB on the Mac, taking the process to **180.9 MB**, 50.9 MB over the
 cap. Building the same vocabulary in the app from `tokenizer.json` is worse at
-its peak: 230.5 MB with Foundation containers and 247.2 MB while a compact
+its peak: 230.5 MB with Foundation containers and 248.2 MB while a compact
 form is built, because the JSON parse itself costs about 62 MB.
 
 The candidate that fails is only the **memory**: token ids matched the Hugging
@@ -66,7 +66,7 @@ already loaded and one item decoded. **[measured]**
 | `tokenizer.json` read into memory | 133.22 MB | about 133 MB |
 | Parsed with `NSJSONSerialization` | 175.49 MB | 174.65 MB |
 | B: Foundation maps kept, parse released | **231.34 MB** | **230.46 MB** |
-| C: compact UTF-8 blob and merge table built | **247.24 MB** | 247.24 MB |
+| C: compact UTF-8 blob and merge table built | **248.24 MB** | 247.24 MB |
 
 Candidate C's finished structures are small: 3,111,730 bytes of token text,
 3,353,259 bytes of merge text and about 2.0 MB of offsets and ids, so about
