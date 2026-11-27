@@ -21,7 +21,8 @@ status: Planned
 1. Measure the actual redactor and standalone tokenizer using the qualified harness
    and representative bounded synthetic text on each floor device.
 2. Set the versioned capture profile's tokenizer digest, storage token/byte limits
-   and required collection budgets, each with its measurement citation.
+   and required collection budgets, each with its measurement citation, inside
+   the bounds and counting rule card 026c records.
 3. Add real capture-tokenizer, detector and buffer ledger entries; do not reuse
    inference totals as proof of collection memory. Keep inference budgets separate.
 4. Make BUDGET-04/release validation reject missing, inconsistent or unmeasured

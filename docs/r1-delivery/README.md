@@ -3,7 +3,7 @@
 **[design choice, 2026-11-17 UTC]** This is an executable planning backlog,
 not evidence of completed work or authorization to create the product repository,
 change account settings, merge, archive a repository or submit an app.
-All 116 active tasks are planned. Cards 006, 014, 024 and 026b are merged into
+All 117 active tasks are planned. Cards 006, 014, 024 and 026b are merged into
 group P and remain only as redirects. The source reviewed when drafting is
 architecture commit `0de279a79b9e118512fb25a0dafd426f2ec1b4e5`; group P was
 added from commit `e08ce921743713c47750868bd38fe517172aa9e2`; group I was added
@@ -21,7 +21,10 @@ and the site plugins their own repositories. On 2026-11-27 UTC cards P03b,
 036b, 066d and 066e added each repository's architecture-diagram
 verification skill after its repository-creation card, and cards 066f and
 069a added the training and inference metrics-history skills (DIAG-01,
-HIST-01).
+HIST-01). Card 026c, added the same day, blocks group D until the owner
+decides the redaction budget, the fail-closed timeout and the storage
+window that the floor-iPhone measurements left open
+([section 33.19](../33-r1-experiments.md#3319-the-run-of-2026-11-26)).
 
 **[user requirement, 2026-11-18 UTC]** Group P runs first. It creates the
 generic simplicity and reuse skill first, then the monorepo, verification
@@ -68,7 +71,7 @@ group. Use the installed Entire help for publication and authorization rules.
 | A | Make the R1 contract implementable | 001 to 005 | `et/unpolar/unpolar`, in `docs/architecture/` |
 | B | Repository and verification foundation | 008 to 013, 015, 016 | `et/unpolar/unpolar` |
 | C | Apple/Safari foundations and qualification | 017, 019 to 023, 025 to 026a | `et/unpolar/unpolar` |
-| D | Privacy-preserving local collection core | 027 to 036 | `et/unpolar/unpolar` |
+| D | Privacy-preserving local collection core | 026c, 027 to 036 | `et/unpolar/unpolar` |
 | E | Consent and site controls end to end | 036a, 036b, 037 to 043 | `et/unpolar/unpolar`; 036a and 036b in `et/unpolar/unpolar-sites` |
 | F | Complete X collection path | 044 to 050, with 045a | `et/unpolar/unpolar`; 045 in `et/unpolar/unpolar-sites` |
 | G | YouTube and collected-data interface | 051 to 056, with 051a | `et/unpolar/unpolar`; 051 and 052 in `et/unpolar/unpolar-sites` |
@@ -205,6 +208,7 @@ comparisons to collection workloads before collection-core work proceeds.
 
 ### D. Collection core
 
+- [026c Redaction budget, timeout and storage window](tasks/026c-collection-decisions.md)
 - [027 Native redaction](tasks/027-native-redaction.md)
 - [028 Standalone capture tokenizer](tasks/028-standalone-capture-tokenizer.md)
 - [029 Measured capture profile](tasks/029-measured-capture-profile.md)

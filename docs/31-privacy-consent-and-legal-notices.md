@@ -161,12 +161,17 @@ page --> [site plugin] --> {item text} --> [classifier] --> dim or show
    [M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)). The
    footprint target holds: the detector costs 573,464 bytes on the iPhone and
    704,560 on the iPad, inside the 1 MB `redactor` entry. The 20 ms timeout
-   of step 4 is above every p95 measured but below the 22.75 ms worst single
-   call seen on the iPhone, so a first call can hit it. Owner: set a budget
-   the measured devices meet, or move redaction off the tap path.
+   the measurement harness used for step 4 is above every p95 measured but
+   below the 22.75 ms worst single call seen on the iPhone, so a first call
+   can hit it. Owner: set a budget the measured devices meet, or move
+   redaction off the tap path, and decide step 4's timeout with it.
+   [Task 026c](r1-delivery/tasks/026c-collection-decisions.md) records both
+   decisions and blocks collection work until they exist.
 4. **Fail closed.** The detector scans the result again. A remaining match, a
    detector error or a timeout stores the mark without text, the
-   metadata-only mark section 9 already allows.
+   metadata-only mark section 9 already allows. The timeout is a per-call
+   deadline whose value the owner decides with the step 3 budget (task
+   026c); only the measurement harness's 20 ms exists today.
 5. **Only redacted text is storable.** Raw extracted text is a type with no
    persistence encoding. `CapturedContent` holds `RedactedText`, which only the
    redactor constructs, together with the detector configuration version (the
