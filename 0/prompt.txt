@@ -1,0 +1,12 @@
+add tasks for R1 after creating each of the repo to create verificton skill with this https://github.com/cursor/plugins/blob/main/pstack/skills/create-verification-skill/SKILL.md skill and update AGENTD md to run all verifiacitons skill you can see in given repo before pushing. 
+
+
+so create verifiacton skill that puts in some directory what is build currently as an architecture in svg. make sure that diagram that draws current architcture matches what we have in code, if not udpate that atchturecute before push
+
+---
+
+commit to man push after you update backog/takss for R1
+
+---
+
+also do we have a verification skill for traiing and inference that before push records with time and commit current metrics? we should have such file, if we dont have creation of these verifiacton skills add them to the backlog in the correct place
