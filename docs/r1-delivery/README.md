@@ -3,7 +3,7 @@
 **[design choice, 2026-11-17 UTC]** This is an executable planning backlog,
 not evidence of completed work or authorization to create the product repository,
 change account settings, merge, archive a repository or submit an app.
-All 117 active tasks are planned. Cards 006, 014, 024 and 026b are merged into
+All 118 active tasks are planned. Cards 006, 014, 024 and 026b are merged into
 group P and remain only as redirects. The source reviewed when drafting is
 architecture commit `0de279a79b9e118512fb25a0dafd426f2ec1b4e5`; group P was
 added from commit `e08ce921743713c47750868bd38fe517172aa9e2`; group I was added
@@ -24,7 +24,11 @@ verification skill after its repository-creation card, and cards 066f and
 HIST-01). Card 026c, added the same day, blocks group D until the owner
 decides the redaction budget and fail-closed timeout the floor-iPhone
 measurements left open, and the storage window the prompt-fit run bounds
-([section 33.19](../33-r1-experiments.md#3319-the-run-of-2026-11-26)).
+([section 33.19](../33-r1-experiments.md#3319-the-run-of-2026-11-26)). Card
+073a, added the same day, carries the per-site filter cap and its latency
+metric gates (FILTER-02, PERF-10), when
+[ADR-0039](../adr/0039-filters-attach-to-sites.md) attached filters to
+sites.
 
 **[user requirement, 2026-11-18 UTC]** Group P runs first. It creates the
 generic simplicity and reuse skill first, then the monorepo, verification
@@ -75,7 +79,7 @@ group. Use the installed Entire help for publication and authorization rules.
 | E | Consent and site controls end to end | 036a, 036b, 037 to 043 | `et/unpolar/unpolar`; 036a and 036b in `et/unpolar/unpolar-sites` |
 | F | Complete X collection path | 044 to 050, with 045a | `et/unpolar/unpolar`; 045 in `et/unpolar/unpolar-sites` |
 | G | YouTube and collected-data interface | 051 to 056, with 051a | `et/unpolar/unpolar`; 051 and 052 in `et/unpolar/unpolar-sites` |
-| I | Local inference, user filters and model management | 066 to 079, with 066a to 066f, 069a and 072a | `et/unpolar/unpolar-inference` for 066, 066a, 066c, 066d, 067 to 070, 069a, 072 and 078; `et/unpolar/unpolar-training` for 066b, 066e, 066f and 071; `et/unpolar/unpolar` for 072a, 073 to 077 and 079 |
+| I | Local inference, user filters and model management | 066 to 079, with 066a to 066f, 069a, 072a and 073a | `et/unpolar/unpolar-inference` for 066, 066a, 066c, 066d, 067 to 070, 069a, 072 and 078; `et/unpolar/unpolar-training` for 066b, 066e, 066f and 071; `et/unpolar/unpolar` for 072a, 073, 073a, 074 to 077 and 079 |
 | J | Imported sites | 080 to 082, with 080a and 082a | `et/unpolar/unpolar-sites` for 080 and 082; `et/unpolar/unpolar` for 080a, 081 and 082a |
 | H | Release evidence and authorized publication | 057 to 065 | `et/unpolar/unpolar` |
 
@@ -122,8 +126,8 @@ Legend: --> must merge before. Each box is one task card. (sites) and
                   +-->[P17]--------------+
 
 Cross-branch edges, each named in the later card's depends_on: 037 waits for
-036a, 045a for 045, 051a for 051, 053 for 052, 072a for 072, 079 for 078,
-080 for 052, 080a for 080 and 082a for 082.
+036a, 045a for 045, 051a for 051, 053 for 052, 072a for 072, 074 for 073a,
+079 for 078, 080 for 052, 080a for 080 and 082a for 082.
 
 Not drawn: the skill cards P03b, 036b, 066d, 066e, 066f and 069a. Each
 starts after the card its depends_on names (P03a, 036a, 066c, 066b, 066b
@@ -271,6 +275,7 @@ comparisons to collection workloads before collection-core work proceeds.
 - [072 Engine decisions and state reuse](tasks/072-inference-port-and-state-reuse.md), in the inference repository
 - [072a Pin the engine and serve the port](tasks/072a-pin-engine-and-serve-port.md)
 - [073 Filters, their limits and the filter gate](tasks/073-filters-and-filter-gates.md)
+- [073a Per-site filter cap and latency metric](tasks/073a-filter-cap-and-latency-metric.md)
 - [074 Filter editor, starter library and Try it](tasks/074-filter-editor-and-try-it.md)
 - [075 Dim and reveal under the user's control](tasks/075-dim-reveal-and-presentation.md)
 - [076 Memory guard and governor](tasks/076-memory-guard-and-governor.md)

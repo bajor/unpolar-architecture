@@ -83,7 +83,7 @@ Legend: --> call or message; [ ] component; { } platform-specific part;
                           |  model-management calls a DecisionEngine
 ==========================|=========================================
                           v
-     [BasalRuntime: format-2 prompt per active filter, the state read
+     [BasalRuntime: format-2 prompt per asked filter, the state read
       once per item, one sequence per llama_decode]
                           |
             +-------------+--------------+
@@ -100,11 +100,13 @@ Legend: --> call or message; [ ] component; { } platform-specific part;
        [generation-bound presentation commands] --> [content script]
 ```
 
-- **One interface.** `InferencePort`, whose request is the catalog's
-  `InferenceRequest(items, filterRevision, profile, artifactSet, contextRevision) -> ItemDecision[]`
-  ([section 7](07-module-catalog-contracts.md#important-boundaries)). Policy,
-  presentation, caching, capture and the JavaScript side are identical on
-  both platforms.
+- **One interface.** `InferencePort`, with the signature
+  [section 7](07-module-catalog-contracts.md#important-boundaries) owns:
+  `InferenceRequest(items, siteId, filterRevision, profile, artifactSet,
+  contextRevision) -> ItemDecision[]`. The asked filters are the current
+  filter revision's active filters attached to the request's site
+  ([ADR-0039](adr/0039-filters-attach-to-sites.md)). Policy, presentation,
+  caching, capture and the JavaScript side are identical on both platforms.
 - **One runtime [design choice].** `BasalRuntime` implements basal's
   prompt format 2 ([FORMAT2.md at `50ce7997`](https://github.com/rkinas/basal/blob/50ce7997520b336e214d6f916aa3e0e4ed83cdc7/docs/FORMAT2.md))
   over the pinned llama.cpp XCFramework: the model's own chat template (for
@@ -382,8 +384,10 @@ user's filters at run time and uses only basal models
 This section is the only definition of how filters become requests; filter
 definitions are owned by `filter-settings` ([section 7](07-module-catalog-contracts.md)).
 
-1. **The filter set.** The active filters of the current filter revision, at
-   most `max_active_filters`, in the user's order. Each filter has a type
+1. **The filter set.** The active filters of the current filter revision
+   that are attached to the page's site, at most `max_filters_per_site`
+   (10, [ADR-0039](adr/0039-filters-attach-to-sites.md)), in the user's
+   order. Each filter has a type
    (yes/no/maybe, yes/no, categories, scale), its question, its answer
    options, its hiding answers and its threshold. Only the type, question and
    options reach the model; the hiding answers and the threshold stay in the
@@ -397,8 +401,9 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    the filter: `noul` for yes/no, `choice` for yes/no/maybe and categories,
    `score` for a scale, in one option order. Polish or English is chosen by
    the format's own rule from the state and the question.
-4. **Every filter is asked [user requirement, 2026-11-20].** Every active
-   filter is asked about every item, in the user's order. The item is
+4. **Every filter is asked [user requirement, 2026-11-20; scoped to the
+   page's site on 2026-11-27, ADR-0039].** Every active filter attached to
+   the page's site is asked about every item, in the user's order. The item is
    covered as soon as one filter gate fires, and the remaining filters are
    still asked, so a later threshold or hiding-answer change applies from the
    cache without inference.
@@ -431,26 +436,26 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    whose `n_ctx` cannot hold it is not activated (DEC-02). So every filter
    within the limits fits every active model; a state is never cut further
    to make room.
-9. **Limits [design choice].** `max_active_filters` lives in
-   `perf/budgets.yaml` and is set by the spike so that an item asked every
-   active filter meets `item_latency_p95_max_ms` on the floor iPhone; the
-   design target is 10. **[measured, M-2026-11-24]** The target costs at least
-   `10 x c`, about 1.7 s per item on top of the state prefill, on the faster
-   of the two devices M-2026-11-24 measured. If a per-item p95 near 2 s is wanted, the
-   measured ceiling on the floor iPad is about 6 filters at a 407-token state
-   and about 9 at a 231-token state **[computed from item 10]**.
-   **[measured, M-2026-11-27]** The floor iPhone, which decides the value,
-   now has rows: ten Polish filters over a 256-token state cost the
-   fresh-process times of 30.3 per item, and five filters 2,241 ms in the
-   warm sweep
-   ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)), and a
+9. **Limits.** **[user requirement, 2026-11-27]** At most
+   `max_filters_per_site` filters are attached to one site, and the value
+   is 10 on every platform: a product cap in `filter_limits` in
+   `perf/budgets.yaml`, protected like every budget, enforced by FILTER-02
+   and not derived from a latency target
+   ([ADR-0039](adr/0039-filters-attach-to-sites.md)). What the cap costs is
+   measured, not assumed: **[measured]** ten filters over a 256-token state
+   take 4,170 to 4,400 ms per item on the floor iPhone, the slowest device,
+   and five filters 2,241 ms in its warm sweep
+   ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)); the
+   cost is the state prefill plus about 170 ms per filter (item 10), and a
    sustained session settles at 1.30 to 1.37 times the fresh-process time
-   ([M-2026-11-27](measurements/2026-11-27-33-8-energy/index.md)). Near 2 s
-   that leaves about four or five filters in a warm process, fewer
-   sustained **[computed estimate, Polish fixtures]**; the qualifying run
-   sets the value at the English input lengths R1 targets
-   ([section 2.0](02-product-business-architecture.md#20-product-intent-and-user-control))
-   before task 074's editor surfaces it. A question has at most 300 characters; categories
+   ([M-2026-11-27](measurements/2026-11-27-33-8-energy/index.md)). PERF-10
+   records the per-item p95 at 1, 5 and `max_filters_per_site` filters
+   with every device run and fails a measured value over
+   `item_latency_p95_max_ms`, which stays the owner's latency decision:
+   the qualifying run measures it at the English input lengths R1 targets
+   ([section 2.0](02-product-business-architecture.md#20-product-intent-and-user-control)),
+   informed by [33.6](33-r1-experiments.md#336-item-arrival-rate-while-scrolling).
+   **[design choice]** A question has at most 300 characters; categories
    have 2 to 10 answers of at most 60 characters each.
 10. **Cost.** Per item: the state once, plus one question for each active
     filter. **[measured, M-2026-11-24]** The cost is not proportional to the
@@ -631,7 +636,7 @@ forced-termination test.
 ## 30.10 The decision-runtime spike
 
 **[design choice]** No new inference number (`n_ctx`, `n_ubatch`, threads,
-sequences, `max_active_filters`, `item_latency_p95_max_ms`) is written to
+sequences, `item_latency_p95_max_ms`) is written to
 the inference contract's `profiles.yaml`, the product's `perf/budgets.yaml`, a
 manifest or any document before this spike produces it. The Mac envelope values measured in M-2026-11-11 (`n_ctx` 2,048,
 `n_batch` and `n_ubatch` 512, 4 threads) cite that record and are rechecked
@@ -698,9 +703,11 @@ the floor Mac and the floor iPad only:
    `state_reuse`, the engine peak, and `pico-t` or a distilled student for
    iOS, written to the inference contract's `profiles.yaml`; the per-item cost
    by number of filters, written to the measurement record. The product
-   derives `max_active_filters` and `item_latency_p95_max_ms` in its own
-   `perf/budgets.yaml` from that record and confirms them with PERF-01 in its
-   own handler. Each value cites its measurement record.
+   derives `item_latency_p95_max_ms` in its own `perf/budgets.yaml` from
+   that record and the owner's latency decision, and confirms it with
+   PERF-01 in its own handler; `max_filters_per_site` is the owner's fixed
+   cap (30.5 item 9) and is not set here. Each value cites its measurement
+   record.
 
 **Before the qualifying run: three harness defects [verified].** The
 feasibility harness is kept unchanged and pinned by digest

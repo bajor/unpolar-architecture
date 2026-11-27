@@ -72,7 +72,7 @@ alternative for iPhone and iPad.
 | 33.3 | Does `pico-t` fit and how slow is it on the floor iPhone? | iPhone inference in R1 | iPhone Air | **[pass](measurements/2026-11-27-floor-iphone/index.md)**: 118.88 to 118.93 MB over three fresh processes on the floor iPhone, the slowest of the three devices (2026-11-27) |
 | 33.4 | Is a Safari handler process heavier than the app process? | The ledger and the cap | iPhone Air, iPad Air M3 | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.5 | Can capture tokenize beside the engine? | The capture window's unit | iPhone Air | [fail](measurements/2026-11-26-33-5-capture-tokenizer/index.md) for three run-time candidates; a prebuilt mapped vocabulary costs 0.29 to 0.31 MB on the floor iPhone itself, but in an app process and not in the 33.4 handler, so [part](measurements/2026-11-27-33-5-mapped-vocabulary/index.md) (2026-11-27) |
-| 33.6 | How fast do items arrive while scrolling? | `max_active_filters`, prefetch | iPhone Air | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
+| 33.6 | How fast do items arrive while scrolling? | `item_latency_p95_max_ms`, prefetch | iPhone Air | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.7 | Which window and filter limits fit `n_ctx` 1,024? | Task 029's bound, filter limits | Mac host | [fail](measurements/2026-11-26-33-7-prompt-fit/index.md) |
 | 33.8 | What does a 5-minute inference session cost in battery? | The energy budget, the lab method | All three | [part](measurements/2026-11-27-33-8-energy/index.md): floor iPhone only, 30.8 battery points per hour saturated, so about 2.6 for five minutes; unattended capture fails; the iPad and Mac are wired and cannot discharge (2026-11-27) |
 | 33.9 | How long does the handler keep the model? | Reload cost, prefetch | iPhone Air, MacBook Air M4 | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
@@ -177,10 +177,11 @@ alternative for iPhone and iPad.
 - **Record.** Items per minute and dwell-time percentiles per site.
 - **Pass.** None. Together with 33.3 it gives the share of items decided before
   they leave the viewport for each number of filters, which is the input to the
-  owner's per-item latency target and `max_active_filters`.
-- **If the share is low.** The owner chooses fewer active filters, a lower
-  design target than 10, or accepts that undecided items stay visible
-  (REQ-LOCAL-INFERENCE).
+  owner's per-item latency target, `item_latency_p95_max_ms`; the per-site
+  filter cap is fixed at 10 ([ADR-0039](adr/0039-filters-attach-to-sites.md)).
+- **If the share is low.** The owner lowers the per-site cap below 10 (a
+  protected change, FILTER-02), sets a latency budget that pauses sooner, or
+  accepts that undecided items stay visible (REQ-LOCAL-INFERENCE).
 
 ## 33.7 Prompt fit for the storage window and the filter limits
 

@@ -24,6 +24,14 @@ can add and edit. The user can change, reorder, switch off or delete any
 filter, turn filtering off and reveal covered content. A model's answers are
 predictions, not objective annotations or factual verification.
 
+**[user requirement, 2026-11-27]** Filters belong to the sites they run on.
+The user adds a website by choosing its plugin, the bundled default the
+project ships for that site or a site document they import, and attaches up
+to 10 of their filters to it. On a page, inference asks only the filters
+attached to that page's site; a filter can be attached to several sites,
+and detaching it from one site stops it there without deleting it
+([ADR-0039](adr/0039-filters-attach-to-sites.md)).
+
 **[user requirement, 2026-11-27]** R1 is built for English content: the
 storage window and the filter limits are decided at English input lengths
 ([section 33.7](33-r1-experiments.md#337-prompt-fit-for-the-storage-window-and-the-filter-limits)),
@@ -91,8 +99,8 @@ user runs on their own hardware or Premium runs for them:
 4. The user receives the models, the filters they were trained on and the
    suggested filters. A suggestion is active only after the user adds it.
 
-On a page, the active model is asked every active filter's question about
-each visible item. As soon as the probability of one filter's hiding answers
+On a page, the active model is asked, about each visible item, the question
+of every active filter attached to that page's site. As soon as the probability of one filter's hiding answers
 is above its threshold, unpolar covers the item (dims or blurs it), says which
 filter covered it, and the user can reveal it. The app says that the
 framework exists, where it is published and how to use it: export the
@@ -140,8 +148,9 @@ Acceptance criteria for the extension and the app:
 ### Apple app acceptance criteria
 
 - Let the user write, edit, reorder, switch on or off and delete filters,
-  up to the active-filter limit, try a filter on their own collected rows
-  before saving it, and see which filter covered an item (REQ-USER-FILTERS).
+  attach up to 10 of them to each site and detach them, try a filter on
+  their own collected rows before saving it, and see which filter covered
+  an item (REQ-USER-FILTERS).
 - Show each active model's provenance and the filters it was trained on.
 - Allow either starting model without personal training or a Premium account.
 - Import a model the user trained or obtained (file, AirDrop, iCloud Drive or
@@ -194,7 +203,7 @@ behavior. Release order is in [section 25.4](25-roadmap.md#254-releases-after-bo
 | REQ-SITE-CHOICE | The user chooses which supported sites unpolar filters: each site plugin is turned on or off separately, in the extension popup or the app, and starts off, including a plugin added by an update and a site just imported. On a site that is off, or while filtering is off, unpolar reads, classifies, dims and captures nothing, and turning a site off reveals its dimmed content on open pages: at once when done in the extension popup, and, when done in the app, before the page next dims or captures anything after Safari returns to the foreground. A bundled site plugin is reviewed code in the signed extension; an imported one is a document the user pastes (REQ-IMPORTED-SITES). The app downloads neither ([section 6](06-plugin-architecture.md#choosing-sites)). |
 | REQ-IMPORTED-SITES | The user can add a site unpolar ships no plugin for by pasting one declarative site document into the app, and in no other way: the app fetches nothing, updates nothing, keeps no index of documents, and no imported text is evaluated, compiled or injected as code; bundled code in the extension interprets it. The app decodes the document strictly, enforces the fields, limits and selector grammar of [section 6](06-plugin-architecture.md#the-site-document), refuses patterns that overlap another plugin's, shows the name, every pattern, every selector and the digest with the statement that the app checked the document's format and not where it came from, and saves it only after the user confirms. The name comes from the document and the user cannot change it; identity is the document's SHA-256, so changed text is a different site. An imported site starts off, needs Safari's access for its own hosts, and is then read, filtered and captured exactly like a bundled one. Removing it reveals what it dimmed and leaves its collected rows removable. The project publishes site documents in its sites repository, where the app's link points; publishing one presets no filter, because a document only says which page elements are read ([ADR-0035](adr/0035-imported-site-plugins.md), [ADR-0038](adr/0038-site-plugins-repository.md)). |
 | REQ-SYSTEM-LABELING | The system, not a person, turns collected rows into training examples: the training framework clusters the marked rows, drops clusters with too few rows and asks the basal model whether each remaining cluster fits one of the user's filters; a cluster that fits none becomes a suggested filter worded from the cluster's own phrases, and no text is generated. Training uses complete pairs only: each marked row is a yes example for its cluster's filter and its OK sample a no example for the same filter, so yes and no examples are equal in number. Nobody annotates examples, and no model is evaluated for quality or compared with another. A suggested filter is active only after the user adds it. |
-| REQ-USER-FILTERS | The user writes their own filters, at most `max_active_filters` active at once ([section 30.5](30-inference-placement.md#305-filters-at-inference)): each a question with typed answers (yes/no/maybe by default, yes/no, the user's own categories or a scale), the answers that hide an item and a threshold. Every visible item on a site that is on is asked every active filter, and it is covered as soon as one filter's probability for its hiding answers is above that filter's threshold; the app shows which filter covered it. The filter list starts empty; the app presets and imposes no filter and offers example filters only as editable templates. A threshold change applies without new inference ([ADR-0033](adr/0033-user-filters-with-gates.md)). |
+| REQ-USER-FILTERS | The user writes their own filters and attaches them to sites, at most `max_filters_per_site` (10, the owner's 2026-11-27 cap) attached to one site on every platform ([section 30.5](30-inference-placement.md#305-filters-at-inference), [ADR-0039](adr/0039-filters-attach-to-sites.md)): each a question with typed answers (yes/no/maybe by default, yes/no, the user's own categories or a scale), the answers that hide an item and a threshold. Every visible item on a site that is on is asked every active filter attached to that site, and it is covered as soon as one filter's probability for its hiding answers is above that filter's threshold; the app shows which filter covered it. The filter list starts empty; the app presets and imposes no filter and offers example filters only as editable templates. A threshold change applies without new inference ([ADR-0033](adr/0033-user-filters-with-gates.md)). |
 | REQ-LOCAL-INFERENCE | Runtime inference stays on the user's supported device and fails open when unavailable. |
 | REQ-ENCRYPTED-TRANSIT | App-controlled training exports, provider traffic and model delivery are encrypted in transit without plaintext fallback; file handoffs disclose the boundary of app control ([section 32](32-secure-training-model-delivery.md)). |
 | REQ-TRANSFER-CONSENT | iCloud sync is not consent to external training; each external destination requires explicit authorization. |

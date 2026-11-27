@@ -279,6 +279,10 @@ and, behind them, classification and dimming. Until a model is activated the UI
 says collection is on, not that filtering is running, and minus/undo works
 without predictions; on a platform whose model does not qualify, collection
 ships without dimming ([ADR-0034](adr/0034-inference-ships-in-r1.md), REL-01).
+Filters attach per site: the app's site settings and the filter editor show
+which of the user's filters run on each site, at most 10
+([section 30.5](30-inference-placement.md#305-filters-at-inference),
+[ADR-0039](adr/0039-filters-attach-to-sites.md)).
 
 Four conditions must hold before a plugin does anything on a page. The first
 three are unpolar settings; the fourth belongs to Safari.

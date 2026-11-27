@@ -88,8 +88,9 @@ add the inference harness, model-artifact pipeline and its skills:
    ([section 30.10](30-inference-placement.md#3010-the-decision-runtime-spike)):
    conformance with the basal engine, `pico-t` memory and latency on the floor
    devices, state reuse on pico, per-item latency by number of filters, and
-   the decision of `n_ctx`, `n_ubatch`, `max_active_filters` and the latency
-   budget. It is a release blocker for both profiles.
+   the decision of `n_ctx`, `n_ubatch` and the latency budget (the per-site
+   filter cap is fixed at 10, [ADR-0039](adr/0039-filters-attach-to-sites.md)).
+   It is a release blocker for both profiles.
 
 The experiments to run first, and what each failure changes in R1, are in
 [section 33](33-r1-experiments.md).

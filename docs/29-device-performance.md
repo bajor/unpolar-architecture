@@ -43,9 +43,10 @@ values with the formula shown, **[design choice]** a recommendation, and
    per active filter
    ([section 30.5](30-inference-placement.md#305-filters-at-inference)). The
    item text is not shortened and no filter is skipped to save time
-   (REQ-RUNTIME-PROMPTS); the measured `max_active_filters` and per-item
-   latency budget bound the work, and no number of them is set without a
-   measurement ([section 30.10](30-inference-placement.md#3010-the-decision-runtime-spike)).
+   (REQ-RUNTIME-PROMPTS); the fixed `max_filters_per_site` cap
+   ([ADR-0039](adr/0039-filters-attach-to-sites.md)) and the measured
+   per-item latency budget bound the work, and no latency number is set
+   without a measurement ([section 30.10](30-inference-placement.md#3010-the-decision-runtime-spike)).
 
 ## 29.2 Measured facts
 
@@ -296,6 +297,7 @@ spike of section 30.10 ahead of them.
 | Metric | Tool | Where |
 |---|---|---|
 | Per-batch latency p50 and p95 | XCTest `XCTClockMetric`, `XCTOSSignpostMetric` | Engine benchmark on device |
+| Per-item latency by filter count (1, 5 and `max_filters_per_site`) | Engine benchmark rows recorded in the task P09 history (PERF-10) | Engine benchmark on device |
 | First load in a process and load in a new process | `XCTClockMetric`; footprint before and after load | Engine benchmark on device |
 | Peak handler footprint | Kernel `ledger_phys_footprint_peak` read at the end of each case in the same process ([xnu task_info.h](https://github.com/apple-oss-distributions/xnu/blob/main/osfmk/mach/task_info.h)); sampled maxima are diagnostics only | Engine benchmark and scroll session |
 | Terminations | Kernel `memorystatus` records matched by PID and time; collecting them from an attached device needs root on the device-lab Mac (non-root collection failed in M-2026-11-11); MetricKit `MemoryExceptionDiagnostic` on iOS 27 | Device lab |
@@ -310,9 +312,10 @@ spike of section 30.10 ahead of them.
 1. **Engine benchmark (PERF-01):** an XCTest bundle on a physical device runs
    the selected model over a fixed corpus of fixture items in
    `perf/fixtures/`, including the tokenizer, discarding warm-up iterations.
-   Each item is asked a fixture filter set of `max_active_filters` filters at
+   Each item is asked a fixture filter set of `max_filters_per_site` filters at
    their longest allowed questions, with the state at the storage window and
-   at the median length ([section 30.5](30-inference-placement.md#305-filters-at-inference)).
+   at the median length, and the run also records the per-item p95 at 1 and
+   5 filters for PERF-10 ([section 30.5](30-inference-placement.md#305-filters-at-inference)).
 2. **Scroll session (PERF-02):** XCUITest drives Safari through a fixture page
    served on an isolated network, A/B with the extension's own pause setting.
    **[verified]** Enabling the extension in Safari is a one-time manual

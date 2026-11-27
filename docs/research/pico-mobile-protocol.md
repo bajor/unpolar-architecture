@@ -119,9 +119,11 @@ the GitHub API on 2026-11-24 UTC).
    a peak or a pass.
 4. Run the latency rows of spike step 5 by the same procedure on all three
    devices, including the Mac Metal row, so that spike step 7 can set
-   `max_active_filters` and `item_latency_p95_max_ms`.
-5. After spike step 7 sets `max_active_filters`, run a 300 s scroll on
-   battery with that many filters against the paused extension control.
+   `item_latency_p95_max_ms` (the per-site filter cap is fixed at 10,
+   ADR-0039).
+5. After spike step 7 sets the latency budget, run a 300 s scroll on
+   battery with `max_filters_per_site` filters against the paused extension
+   control.
    Include stale replies, cancellation, tab hide and reopen, lock and unlock,
    and memory pressure. Record stalls, energy, coverage, timeouts, handler
    restarts and item latency across all filters. Verify unavailable and stale
