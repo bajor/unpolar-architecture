@@ -4,9 +4,18 @@
 Which storage window and which filter limits fit `pico-t`'s `n_ctx` 1,024 in
 the worst case? Host only, no device.
 
-**Result: fail.** No window and no current filter limit fit 1,024 `pico-t`
-tokens for every fixture script. Polish and English fit; Ukrainian, Chinese and
-an emoji-heavy post do not fit at any window, including a window of zero.
+**Result: fail for a single limit that serves every script, pass for
+English.** No window and no current filter limit fit 1,024 `pico-t` tokens
+for every fixture script. **English fits comfortably: a 640-token window with
+the longest allowed filter, or the full 300-character question and
+60-character answers at a 448-token window.** Polish fits at 192. Ukrainian,
+Chinese and an emoji-heavy post do not fit at any window, including a window
+of zero.
+
+**[owner, 2026-11-27]** The product is English first, with Polish a
+nice-to-have, so the English row governs R1 and the Polish row is the cost of
+the nice-to-have. The non-Latin rows are informational: no shipped filter set
+targets those scripts.
 
 Captured 2026-11-26 UTC on the floor Mac. Inputs, tools and digests:
 [M-2026-11-26 harness](../2026-11-26-section-33-harness/index.md).
@@ -102,9 +111,15 @@ template, system message and `State:` prefix alone **[measured]**.
 
 ## 5. What this changes
 
-1. **The window that section 30.5 and task 029 may assume is 192 pico tokens,
-   not a number between 128 and 768.** With the current character limits and
-   `n_ctx` 1,024, Polish is the binding shipped language.
+1. **The window that section 30.5 and task 029 may assume depends on which
+   language has to fit at the longest filter.** With the current character
+   limits and `n_ctx` 1,024 it is **640 pico tokens for English** and
+   **192 for Polish**, not a number between 128 and 768 chosen in advance.
+   **[owner, 2026-11-27]** The product is English first with Polish as a
+   nice-to-have, so 640 is the planning number and 192 is the number a
+   Polish post costs. A single budget that serves both is 192; a budget that
+   serves English and degrades gracefully in Polish is 640 with a saving-time
+   check, which is the third option in item 2.
 2. **REQ-RUNTIME-PROMPTS needs the owner decision that 33.7 names.** Limits in
    characters cannot bound a prompt whose tokenizer drops the script. The
    choices the experiment lists are: limits counted in bytes, limits counted in

@@ -385,7 +385,8 @@ What the results change, in the order the owner should read them:
 
 1. **33.7 fails and moves a number the backlog depends on.** With `n_ctx`
    1,024 and the current filter limits, the largest storage window that fits
-   is **192 pico tokens** for Polish and 640 for English, and Ukrainian,
+   is **640 pico tokens for English**, the language the owner confirmed on
+   2026-11-27 that R1 is built for, and **192 for Polish**, and Ukrainian,
    Chinese and emoji-dense filters do not fit at any window, including none at
    all. REQ-RUNTIME-PROMPTS needs the decision 33.7 names before task 029.
 2. **33.5 fails on memory for three candidates, and the fourth removes the
