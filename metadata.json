@@ -1,0 +1,45 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01M8DZ5TZ3R8MCEDRBCKFAYFPW",
+  "strategy": "manual-commit",
+  "branch": "docs/33-5-mapped-vocabulary",
+  "checkpoints_count": 1,
+  "files_touched": null,
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 48,
+    "cache_creation_tokens": 42133,
+    "cache_read_tokens": 9034201,
+    "output_tokens": 34114,
+    "api_call_count": 24,
+    "subagent_tokens": {
+      "input_tokens": 6,
+      "cache_creation_tokens": 8826,
+      "cache_read_tokens": 321862,
+      "output_tokens": 5555,
+      "api_call_count": 3
+    }
+  },
+  "redaction": {
+    "replacements": 31,
+    "layers": {
+      "betterleaks": 8,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 4,
+      "credentialed_uri": 0,
+      "entropy": 19,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
