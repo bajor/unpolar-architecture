@@ -24,6 +24,12 @@ can add and edit. The user can change, reorder, switch off or delete any
 filter, turn filtering off and reveal covered content. A model's answers are
 predictions, not objective annotations or factual verification.
 
+**[user requirement, 2026-11-27]** R1 is built for English content: the
+storage window, the filter limits and the latency targets are decided at
+English input lengths
+([section 33.7](33-r1-experiments.md#337-prompt-fit-for-the-storage-window-and-the-filter-limits)).
+Other languages are not blocked, but no R1 limit is sized for them.
+
 ### Two independent model choices
 
 1. **Starting model:** stock basal without additional unpolar fine-tuning

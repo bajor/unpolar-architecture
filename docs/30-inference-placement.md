@@ -239,7 +239,7 @@ fails the check on iOS.
 | Size | 575,619,136 bytes at Q8_0 for 40,000 kept tokens **[measured, M-2026-11-24]**, under the 600 MB cap, which also bounds the cut-off from above (29.3) |
 | Runtime | llama.cpp `b12110` built from source with `GGML_METAL=OFF` and `GGML_BLAS=ON` (30.2), CPU, weights mapped from the App Group container (`load_mode = MMAP`), `use_extra_bufts = false`, `kv_unified` on, `n_seq_max` 2 (the state and one question), `n_outputs_max` 2, `n_rs_seq` 0, one sequence per `llama_decode`. Measured shapes: `n_ctx` 1,024 with `n_batch` 512 and `n_ubatch` 64 or 128, 4 threads **[measured, M-2026-11-24]**; the qualifying run sets the values that reach `perf/budgets.yaml` |
 | Memory | Peak **118.3 MB** on the floor iPad with `n_ctx` 1,024, `n_ubatch` 64 and ten active filters over a 358-token state, repeated over three fresh processes, against the 130 MB cap; 112.1 MB at `n_ctx` 512 with `n_ubatch` 64, 125.5 MB at `n_ctx` 1,024 with `n_ubatch` 128, and 138.9 MB at `n_ctx` 2,048 with `n_ubatch` 128, which is over the cap **[measured, M-2026-11-24, app process]**. Of the total, the vocabulary is 14.7 MB and the two recurrent states are 40.4 MB. Ledger in 29.4 |
-| Latency | Per item, ten real Polish filters with the state read once: **2,930 ms** at `n_ctx` 1,024 and `n_ubatch` 64 and 2,846 ms at `n_ubatch` 128 over a 358-token state, 2,077 ms over a 231-token state **[measured, M-2026-11-24, floor iPad]**. A question costs 164 to 196 ms whatever the state length, so the cost is the state prefill once plus a constant per filter (30.5 item 10). iPhone unmeasured |
+| Latency | Per item, ten real Polish filters with the state read once: **2,930 ms** at `n_ctx` 1,024 and `n_ubatch` 64 and 2,846 ms at `n_ubatch` 128 over a 358-token state, 2,077 ms over a 231-token state **[measured, M-2026-11-24, floor iPad]**. A question costs 164 to 196 ms whatever the state length, so the cost is the state prefill once plus a constant per filter (30.5 item 10). The floor iPhone, measured 2026-11-27, takes **4,170 to 4,400 ms** per item for ten Polish filters over a 256-token state in three fresh processes ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)) |
 | Fallback inside the profile | None: there is no second model. The governor shrinks the prefetch window, then pauses, and items stay visible (29.9) |
 
 Rejected for iOS: pico as published (every iPhone run killed and iPad runs
@@ -433,8 +433,19 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    `10 x c`, about 1.7 s per item on top of the state prefill, on the faster
    of the two devices measured. If a per-item p95 near 2 s is wanted, the
    measured ceiling on the floor iPad is about 6 filters at a 407-token state
-   and about 9 at a 231-token state **[computed from item 10]**. The floor
-   iPhone is unmeasured and decides the value. A question has at most 300 characters; categories
+   and about 9 at a 231-token state **[computed from item 10]**.
+   **[measured, M-2026-11-27]** The floor iPhone, which decides the value,
+   now has rows: ten Polish filters over a 256-token state cost 4,170 to
+   4,400 ms per item in three fresh processes and 2,241 ms for five filters
+   in the warm sweep
+   ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)), and a
+   sustained session settles at 1.30 to 1.37 times the fresh-process time
+   ([M-2026-11-27](measurements/2026-11-27-33-8-energy/index.md)). Near 2 s
+   that leaves about four or five filters in a warm process, fewer
+   sustained **[computed estimate, Polish fixtures]**; the qualifying run
+   sets the value at the English input lengths R1 targets
+   ([section 2.0](02-product-business-architecture.md#20-product-intent-and-user-control))
+   before task 074's editor surfaces it. A question has at most 300 characters; categories
    have 2 to 10 answers of at most 60 characters each.
 10. **Cost.** Per item: the state once, plus one question for each active
     filter. **[measured, M-2026-11-24]** The cost is not proportional to the
