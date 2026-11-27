@@ -17,15 +17,15 @@ mutation testing in [section 27](27-functional-core-verification.md).
 **[verified]** Apple documents `xcrun mcpbridge` for external agents, Xcode access
 permission in Intelligence settings, and opening the project before prompting.
 Its [external-agent documentation](https://developer.apple.com/documentation/xcode/giving-external-agents-access-to-xcode)
-provides the Claude and Codex examples below. Pi and OpenCode document analogous
+provides the Claude and Codex examples below. OpenCode documents analogous
 stdio MCP configuration; that establishes syntax, not a working connection. See
-[Pi's pinned MCP documentation](https://github.com/badlogic/pi-mono/blob/c9dd2c530160a2c698959771955a682b2b0c5161/packages/coding-agent/docs/mcp.md)
-and [OpenCode MCP documentation](https://opencode.ai/docs/mcp-servers/).
+[OpenCode MCP documentation](https://opencode.ai/docs/mcp-servers/).
+**[assumption]** The Antigravity CLI configures an equivalent stdio MCP
+server; qualify it with the other harnesses in PR [6/8] and record any gap.
 
 ```sh
 claude mcp add --transport stdio xcode -- xcrun mcpbridge
 codex mcp add xcode -- xcrun mcpbridge
-pi mcp add --local xcode -- xcrun mcpbridge
 opencode mcp add xcode -- xcrun mcpbridge
 ```
 
@@ -37,7 +37,7 @@ not authorize personal setting changes. Before an interactive workflow:
    destination, and the negotiated MCP `tools/list` schemas.
 2. Validate actions against those schemas; never translate third-party tool
    names into invented Apple tool calls.
-3. Detect same-name server, skill or Pi-extension overrides. A configured
+3. Detect same-name server, skill or harness-extension overrides. A configured
    server is not evidence of a successful connection.
 
 **[verified]** [Xcode 27 release notes](https://developer.apple.com/documentation/xcode-release-notes/xcode-27-release-notes)

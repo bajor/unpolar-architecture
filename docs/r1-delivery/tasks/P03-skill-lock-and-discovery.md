@@ -33,7 +33,8 @@ discovery part of task 015 forward; task 015 keeps the harness safeguards.
    exact source commit. Vendor other skills when a task needs them.
 3. Generate discovery links for the root `.agents/skills/` and for every
    component folder's `.agents/skills/`: `.claude/skills` and the path each
-   installed harness (Codex, Pi, OpenCode) documents in its help. GEN-01 fails
+   installed harness (Codex, OpenCode, the Antigravity CLI) documents in its
+   help. GEN-01 fails
    on a stale or missing link.
 4. Record in `docs/architecture/21-skills.md` that an application-specific
    skill may live in a component folder's `.agents/skills/`, scoped to that

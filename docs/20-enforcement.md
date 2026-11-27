@@ -273,7 +273,7 @@ In the product repository (configuration is a protected path):
    exits 2 with the failure output, so the agent continues until it passes.
 2. `CLAUDE.md` contains `@AGENTS.md`, so Claude Code and AGENTS.md-reading
    harnesses get one instruction source.
-3. Codex, Pi and OpenCode: configure the equivalent hook through each harness's
+3. Codex, OpenCode and the Antigravity CLI: configure the equivalent hook through each harness's
    installed hook or extension mechanism in PR [7/8]. **[assumption]** Each
    harness supports a pre-tool and end-of-turn hook; record any gap. Buildkite
    remains the authority when a harness has no hook.

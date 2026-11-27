@@ -24,9 +24,8 @@ one.
 
 - 066c: the repository, `Package.swift` with the `DecisionKit` targets, the
   `decisions` executable, `Makefile`, hooks and locked generic skills,
-  including `create-verification-skill` (catalog origin `pstack`; reference
-  copy:
-  [cursor/plugins `pstack/skills/create-verification-skill`](https://github.com/cursor/plugins/blob/main/pstack/skills/create-verification-skill/SKILL.md)).
+  including `create-verification-skill` (catalog origin
+  [`backnotprop/pstack`](https://github.com/backnotprop/pstack)).
 
 ## Deliver
 

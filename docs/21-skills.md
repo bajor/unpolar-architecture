@@ -57,15 +57,15 @@ harnesses that look elsewhere; GEN-01 checks the links are current.
 | Harness | Discovery path | Status |
 |---|---|---|
 | Claude Code | `.claude/skills` link to `.agents/skills` | **[design choice]** |
-| Codex, Pi, OpenCode | Path per installed help | **[assumption]** Qualify in PR [6/8]; add a generated link per harness |
+| Codex, OpenCode, Antigravity CLI | Path per installed help | **[assumption]** Qualify in PR [6/8]; add a generated link per harness |
 
 ## 21.4 Selected generic skills
 
 From the current `bajor/skills` catalog. Each is copied as-is.
 **[verified, 2026-11-27 UTC]** The catalog records
-`create-verification-skill`'s origin as the `pstack` project; the reference
-copy the owner named is
-[cursor/plugins `pstack/skills/create-verification-skill`](https://github.com/cursor/plugins/blob/main/pstack/skills/create-verification-skill/SKILL.md).
+`create-verification-skill`'s origin as
+[`backnotprop/pstack`](https://github.com/backnotprop/pstack)
+(`skills/create-verification-skill`), with the exact pinned revision.
 
 | Skill | Use in unpolar |
 |---|---|

@@ -24,8 +24,7 @@ one.
 
 - 066b: the repository, the `local-training` package skeleton, `Makefile`,
   hooks and pinned generic skills, including `create-verification-skill`
-  (catalog origin `pstack`; reference copy:
-  [cursor/plugins `pstack/skills/create-verification-skill`](https://github.com/cursor/plugins/blob/main/pstack/skills/create-verification-skill/SKILL.md)).
+  (catalog origin [`backnotprop/pstack`](https://github.com/backnotprop/pstack)).
 
 ## Deliver
 

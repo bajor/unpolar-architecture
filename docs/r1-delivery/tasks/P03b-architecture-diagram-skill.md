@@ -27,10 +27,9 @@ repositories. No other card waits for this one.
 ## Dependencies
 
 - P01: the repository, `modules.yaml` and the `make` targets.
-- P03: the vendored `create-verification-skill`. Its catalog origin is the
-  `pstack` project; the reference copy the owner named is
-  [cursor/plugins `pstack/skills/create-verification-skill`](https://github.com/cursor/plugins/blob/main/pstack/skills/create-verification-skill/SKILL.md)
-  **[verified, 2026-11-27 UTC]**.
+- P03: the vendored `create-verification-skill`. Its catalog origin is
+  [`backnotprop/pstack`](https://github.com/backnotprop/pstack)
+  `skills/create-verification-skill` **[verified, 2026-11-27 UTC]**.
 - P03a: SKL-02. Add the new skill's path to `verification_skills`.
 
 ## Deliver

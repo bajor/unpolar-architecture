@@ -24,8 +24,7 @@ one.
 
 - 036a: the repository, its TypeScript workspace, `Makefile`, hooks and
   locked generic skills, including `create-verification-skill` (catalog
-  origin `pstack`; reference copy:
-  [cursor/plugins `pstack/skills/create-verification-skill`](https://github.com/cursor/plugins/blob/main/pstack/skills/create-verification-skill/SKILL.md)).
+  origin [`backnotprop/pstack`](https://github.com/backnotprop/pstack)).
 
 ## Deliver
 
