@@ -158,6 +158,7 @@ typedef struct {
     uint64_t token_blob_offset, token_blob_length;
     uint64_t token_index_offset, token_index_length;
     uint64_t merge_blob_offset, merge_blob_length;
+    uint64_t merge_index_offset, merge_index_length;
 } mapped_header;
 #pragma pack(pop)
 
@@ -177,15 +178,28 @@ static int64_t mapped_lookup(const char *base, const mapped_header *header,
     return -1;
 }
 
+// Every section must lie inside the mapping, or a truncated or foreign file
+// with the right magic would be indexed past its end and take SIGBUS.
+static bool section_fits(uint64_t offset, uint64_t length, uint64_t file_bytes) {
+    return offset <= file_bytes && length <= file_bytes - offset;
+}
+
 static int measure_mapped_vocab(const char *path, const char *parity_path) {
     // Read the parity sample first, so its cost is outside the measurement.
-    NSArray *sample = nil;
-    if (parity_path != NULL) {
-        NSData *data = [NSData dataWithContentsOfFile:@(parity_path)];
-        NSDictionary *parsed = data ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
-        sample = parsed[@"tokens"];
-        emit("parity-sample-read", "\"tokens\":%lu", (unsigned long)sample.count);
-    }
+    // A missing or broken parity file fails the run: a check that cannot fail
+    // is worth nothing, which review of the 2026-11-26 harness established.
+    NSArray *sample = nil, *absent = nil;
+    if (parity_path == NULL) { emit("parity-missing", NULL); return 1; }
+    NSError *parity_error = nil;
+    NSData *parity_data = [NSData dataWithContentsOfFile:@(parity_path)];
+    if (parity_data == nil) { emit("parity-unreadable", NULL); return 1; }
+    NSDictionary *parity = [NSJSONSerialization JSONObjectWithData:parity_data
+                                                           options:0 error:&parity_error];
+    sample = parity[@"tokens"];
+    absent = parity[@"absent"];
+    if (sample.count == 0) { emit("parity-empty", NULL); return 1; }
+    emit("parity-sample-read", "\"tokens\":%lu,\"absent\":%lu",
+         (unsigned long)sample.count, (unsigned long)absent.count);
 
     int descriptor = open(path, O_RDONLY);
     struct stat status;
@@ -198,36 +212,66 @@ static int measure_mapped_vocab(const char *path, const char *parity_path) {
                                           MAP_FILE | MAP_PRIVATE, descriptor, 0);
     if (base == MAP_FAILED) { emit("mapped-vocab-map-failed", NULL); return 1; }
     const mapped_header *header = (const mapped_header *)base;
-    if (memcmp(header->magic, "UPVOCAB1", 8) != 0) { emit("mapped-vocab-bad-magic", NULL); return 1; }
+    uint64_t file_bytes = (uint64_t)status.st_size;
+    if (file_bytes < sizeof(mapped_header) ||
+        memcmp(header->magic, "UPVOCAB2", 8) != 0) { emit("mapped-vocab-bad-magic", NULL); return 1; }
+    if (!section_fits(header->token_blob_offset, header->token_blob_length, file_bytes) ||
+        !section_fits(header->token_index_offset, header->token_index_length, file_bytes) ||
+        !section_fits(header->merge_blob_offset, header->merge_blob_length, file_bytes) ||
+        !section_fits(header->merge_index_offset, header->merge_index_length, file_bytes) ||
+        header->token_index_length < (uint64_t)header->tokens * sizeof(mapped_entry) ||
+        header->merge_index_length < (uint64_t)header->merges * sizeof(mapped_entry)) {
+        emit("mapped-vocab-bad-sections", NULL);
+        return 1;
+    }
     emit("mapped-vocab-mapped", "\"tokens\":%u,\"merges\":%u", header->tokens, header->merges);
 
     const mapped_entry *index = (const mapped_entry *)(base + header->token_index_offset);
-    const mapped_entry *merge_index =
-        (const mapped_entry *)(base + header->merge_blob_offset + header->merge_blob_length);
+    const mapped_entry *merge_index = (const mapped_entry *)(base + header->merge_index_offset);
 
     // Exercise it the way a tokenizer would: look every sampled token up by
     // its text, which walks the whole sorted blob, then read merge ranks.
-    uint32_t found = 0, correct = 0;
+    uint32_t found = 0, correct = 0, malformed = 0;
     double started = now_ms();
     for (NSDictionary *entry in sample) {
-        const char *text = [entry[@"text"] UTF8String];
-        int64_t identifier = mapped_lookup(base, header, index, header->tokens, text);
+        NSString *text = entry[@"text"];
+        if (![text isKindOfClass:NSString.class] || text.UTF8String == NULL) { malformed++; continue; }
+        int64_t identifier = mapped_lookup(base, header, index, header->tokens, text.UTF8String);
         if (identifier >= 0) {
             found++;
             if (identifier == [entry[@"id"] longLongValue]) correct++;
         }
     }
     double lookup_ms = now_ms() - started;
-    emit("mapped-vocab-parity", "\"looked_up\":%lu,\"found\":%u,\"correct\":%u,\"ms\":%.3f",
-         (unsigned long)sample.count, found, correct, lookup_ms);
+    // Strings that are not in the vocabulary must not be found, or "found"
+    // would say nothing: a lookup that always succeeds proves nothing.
+    uint32_t false_positives = 0;
+    for (NSString *text in absent)
+        if (mapped_lookup(base, header, index, header->tokens, text.UTF8String) >= 0) false_positives++;
+    emit("mapped-vocab-parity",
+         "\"looked_up\":%lu,\"found\":%u,\"correct\":%u,\"malformed\":%u,"
+         "\"absent_tried\":%lu,\"false_positives\":%u,\"ms\":%.3f",
+         (unsigned long)sample.count, found, correct, malformed,
+         (unsigned long)absent.count, false_positives, lookup_ms);
+    if (correct != sample.count || found != sample.count || malformed != 0 || false_positives != 0) {
+        emit("mapped-vocab-parity-failed", NULL);
+        munmap((void *)base, (size_t)status.st_size);
+        close(descriptor);
+        return 1;
+    }
 
     // Touch the merge table across its whole range, as a merge loop would.
     uint64_t rank_sum = 0;
-    for (uint32_t step = 0; step < header->merges; step += 17)
+    uint32_t sampled = 0;
+    for (uint32_t step = 0; step < header->merges; step += 17) {
         rank_sum += merge_index[step].value;
+        sampled++;  // counted, not computed: merges/17 is one short
+    }
     emit("mapped-vocab-merges-touched", "\"sampled\":%u,\"rank_sum\":%llu",
-         header->merges / 17, (unsigned long long)rank_sum);
+         sampled, (unsigned long long)rank_sum);
     emit("mapped-vocab-resident", "\"file_bytes\":%lld", (long long)status.st_size);
+    munmap((void *)base, (size_t)status.st_size);
+    close(descriptor);
     return 0;
 }
 

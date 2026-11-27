@@ -24,8 +24,8 @@ import json
 import struct
 from pathlib import Path
 
-MAGIC = b"UPVOCAB1"
-HEADER = struct.Struct("<8sII6Q")
+MAGIC = b"UPVOCAB2"
+HEADER = struct.Struct("<8sII8Q")
 SEPARATOR = b"\x1f"
 
 
@@ -41,8 +41,10 @@ def build(tokenizer_json: Path, out: Path, parity_out: Path, parity_count: int) 
 
     tokens = sorted((token.encode("utf-8"), identifier)
                     for token, identifier in vocabulary.items())
-    pairs = sorted((SEPARATOR.join(p.encode("utf-8") for p in pair) if isinstance(pair, list)
-                    else pair.replace(" ", "\x1f").encode("utf-8"), rank)
+    # A pair is either ["left", "right"] or "left right". Split once: a piece
+    # may itself contain a space, and replacing every space would corrupt it.
+    pairs = sorted((SEPARATOR.join(piece.encode("utf-8") for piece in
+                    (pair if isinstance(pair, list) else pair.split(" ", 1))), rank)
                    for rank, pair in enumerate(merges))
 
     token_blob, token_index = bytearray(), bytearray()
@@ -66,20 +68,25 @@ def build(tokenizer_json: Path, out: Path, parity_out: Path, parity_count: int) 
         body += part
 
     header = HEADER.pack(MAGIC, len(tokens), len(pairs),
-                         places["token_blob"][0], places["token_blob"][1],
-                         places["token_index"][0], places["token_index"][1],
-                         places["merge_blob"][0], places["merge_blob"][1])
-    # The header fixes four sections but carries six slots, so the merge index
-    # is found from the merge blob; keep the file self describing anyway.
+                         *places["token_blob"], *places["token_index"],
+                         *places["merge_blob"], *places["merge_index"])
     out.write_bytes(header + bytes(body))
 
-    step = max(1, len(tokens) // parity_count)
-    sample = [{"text": text.decode("utf-8"), "id": identifier}
-              for text, identifier in tokens[::step]][:parity_count]
-    parity_out.write_text(json.dumps({"tokens": sample}, ensure_ascii=False))
+    # Sample evenly and always include the last token, so no tail is skipped.
+    picks = sorted({round(i * (len(tokens) - 1) / (parity_count - 1))
+                    for i in range(parity_count)})
+    sample = [{"text": tokens[i][0].decode("utf-8"), "id": tokens[i][1]} for i in picks]
+    # Strings that must NOT be found, so the not-found path is exercised too.
+    # They have to survive a C string: a leading NUL would make every one of
+    # them the empty string and the check would prove nothing.
+    absent = ["zzz-absent-token-%d-not-in-any-bpe-vocabulary" % n for n in range(50)]
+    assert not ({a.encode("utf-8") for a in absent} & {text for text, _ in tokens})
+    parity_out.write_text(json.dumps({"tokens": sample, "absent": absent},
+                                     ensure_ascii=False))
     return dict(path=str(out), bytes=out.stat().st_size, tokens=len(tokens),
                 merges=len(pairs), token_blob=len(token_blob), merge_blob=len(merge_blob),
-                parity_samples=len(sample))
+                parity_samples=len(sample), absent_samples=len(absent),
+                last_token_sampled=picks[-1] == len(tokens) - 1)
 
 
 if __name__ == "__main__":
