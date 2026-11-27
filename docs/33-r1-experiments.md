@@ -74,7 +74,7 @@ alternative for iPhone and iPad.
 | 33.5 | Can capture tokenize beside the engine? | The capture window's unit | iPhone Air | [fail](measurements/2026-11-26-33-5-capture-tokenizer/index.md) for three run-time candidates; a prebuilt mapped vocabulary costs 0.29 to 0.31 MB on the floor iPhone itself, but in an app process and not in the 33.4 handler, so [part](measurements/2026-11-27-33-5-mapped-vocabulary/index.md) (2026-11-27) |
 | 33.6 | How fast do items arrive while scrolling? | `max_active_filters`, prefetch | iPhone Air | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.7 | Which window and filter limits fit `n_ctx` 1,024? | Task 029's bound, filter limits | Mac host | [fail](measurements/2026-11-26-33-7-prompt-fit/index.md) |
-| 33.8 | What does a 5-minute inference session cost in battery? | The energy budget, the lab method | All three | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
+| 33.8 | What does a 5-minute inference session cost in battery? | The energy budget, the lab method | All three | [part](measurements/2026-11-27-33-8-energy/index.md): floor iPhone only, 30.8 battery points per hour saturated, so about 2.6 for five minutes; unattended capture fails; the iPad and Mac are wired and cannot discharge (2026-11-27) |
 | 33.9 | How long does the handler keep the model? | Reload cost, prefetch | iPhone Air, MacBook Air M4 | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.10 | Does the OS build change the readouts? | The preparation stamp | All three | [part](measurements/2026-11-27-floor-iphone/index.md): all three devices ran; no OS build or chip difference moved a readout and the platform did, but that still rests on two-factor pairs, so the clean run this experiment names is not replaced (2026-11-27) |
 | 33.11 | Do the five Safari behaviors of section 6 hold? | Site switches, imported sites | Simulator, iPhone Air, Mac | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
@@ -218,6 +218,13 @@ alternative for iPhone and iPad.
   unattended `xctrace` capture.
 - **Record.** Battery delta per run, energy impact, the highest thermal state,
   and whether the unattended capture produced readings.
+- **Correction to this method [measured, 2026-11-27].** Five minutes cannot
+  be read: `UIDevice.batteryLevel` moves in 5-point steps, about one per 9.5
+  to 10 minutes under this load. A session must contain at least two steps,
+  so about thirty-five minutes, and the rate must be counted from the first
+  step to the last rather than as an endpoint delta
+  ([M-2026-11-27](measurements/2026-11-27-33-8-energy/index.md),
+  [29.7](29-device-performance.md)).
 - **Pass.** Three repeatable runs per device. The numbers are the draft energy
   budget, which the owner accepts or rejects.
 - **If unattended capture fails.** Human Power Profiler review becomes the
@@ -441,6 +448,27 @@ repository file, so the app's documents link can point at a file page. The
 Mac's screen is no longer locked, but Safari there still cannot be driven,
 because keystrokes need keyboard focus and the automation available is
 background-only; that replaces blocker A's Mac half rather than clearing it.
+
+**Energy, 2026-11-27 UTC.** With the floor iPhone unplugged and paired over
+Wi-Fi, 33.8 has its first rows
+([M-2026-11-27](measurements/2026-11-27-33-8-energy/index.md)). A continuous
+saturated ten-filter session costs **30.8 battery points per hour**, counted
+between battery steps, so the five minutes 33.8 asks about cost about 2.6
+points. That is an upper bound twice over: the screen is on, and the loop is
+continuous rather than at the scrolling rate 33.6 would give. Two findings outrank the
+number. **Sustained per-item latency settles at 5,728 ms, 1.30 to 1.37 times the
+4,170 to 4,400 ms of a fresh single-item process**, reaching that within
+three minutes and holding it for thirty, so a latency budget taken from
+single cases would put the runtime governor into permanent step-down during
+ordinary scrolling. And **`thermalState` lags**: it first moved at ten
+minutes and reached `serious` at thirty-one, while the throughput loss was
+complete at three, so it cannot be the governor's trigger. The unattended
+`xctrace` capture fails on a network-paired device, which is 33.8's own
+branch to human Power Profiler review. The experiment is not passed: only
+one of three sessions yielded a usable rate, and the iPad and the Mac are
+wired and cannot discharge. One session died after three minutes when the
+wireless tunnel dropped, while the host command still exited 0, which
+33.15's unattended lab has to allow for.
 
 **Acceptance:** each experiment has a dated measurement record with its rows
 and its pass or fail result; a failed experiment names the R1 change or the

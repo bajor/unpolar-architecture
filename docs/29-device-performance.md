@@ -322,6 +322,20 @@ spike of section 30.10 ahead of them.
    ([the not-run record](measurements/2026-11-26-section-33-not-run/index.md)).
 3. **Sustained run:** 5 minutes of continuous batches on battery power, with
    throughput per 30 s window, thermal state and battery level.
+   **[measured, 2026-11-27]** Five minutes is too short to read a battery
+   delta: `UIDevice.batteryLevel` moves in 5-point steps, about one step per
+   9.5 to 10 minutes under this load. Two rules follow. A session must be
+   long enough to contain **at least two steps**, so thirty-five minutes
+   rather than twenty at this load; and the rate must be counted **from the
+   first step to the last**, never as an endpoint delta, which is biased low
+   by however much of the first and last step fell outside the run. On the
+   floor iPhone the endpoint estimate is 27.2 points per hour and the
+   step-to-step estimate **30.8**, so five minutes costs about 2.6 points
+   with the screen on and the engine saturated
+   ([M-2026-11-27](measurements/2026-11-27-33-8-energy/index.md)). The
+   unattended `xctrace` capture that 29.8 and 33.8 assume **fails** on a
+   network-paired device, so human Power Profiler review is the release
+   method until a cabled capture that does not charge the device is found.
 
 Noise control: same OS build, Low Power Mode off, fixed brightness, other apps
 closed, thermal state nominal before start, fixed network, nightly reboot;
@@ -432,6 +446,23 @@ and from the product ledger.
 | Per-item latency above budget for N consecutive items | Step down one level as above; then pause. Never skip a filter, shorten a question or cut the state (30.5) |
 | Thermal state serious or critical; Low Power Mode on | Pause inference (user can opt back in for Low Power Mode) |
 | Model larger than the profile cap | `ArtifactValidation` rejects it; never loaded (MODEL-03) |
+
+**[measured, 2026-11-27] The latency trigger is the right one, and its
+budget must be the sustained figure.** On the floor iPhone a continuous
+session settles at 5,728 ms per item against the 4,170 to 4,400 ms the same
+shape takes in a fresh process, 1.30 to 1.37 times, and it gets there in about
+three minutes and then stays flat for thirty
+([M-2026-11-27](measurements/2026-11-27-33-8-energy/index.md)). If
+`item_latency_p95_max_ms` is set from single-case runs, **every item in
+normal sustained use is above budget**, and this governor steps down and then
+pauses ML during ordinary scrolling. The budget belongs to the steady state.
+
+**[measured, 2026-11-27] Thermal state is corroboration, not a trigger.**
+The same session reached `fair` only at ten minutes and `serious` at
+thirty-one, while the throughput loss was complete at three. A five-minute
+session never leaves `nominal`. The row above that pauses on `serious` is
+still worth keeping, because thirty minutes of inference does reach it, but
+nothing should wait for it.
 
 **Load reservation.** The sum of the `steady` ledger entries with this `load`
 that are not already resident, plus the largest `transient` entry that can be
