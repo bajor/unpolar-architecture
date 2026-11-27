@@ -62,6 +62,10 @@ harnesses that look elsewhere; GEN-01 checks the links are current.
 ## 21.4 Selected generic skills
 
 From the current `bajor/skills` catalog. Each is copied as-is.
+**[verified, 2026-11-27 UTC]** The catalog records
+`create-verification-skill`'s origin as the `pstack` project; the reference
+copy the owner named is
+[cursor/plugins `pstack/skills/create-verification-skill`](https://github.com/cursor/plugins/blob/main/pstack/skills/create-verification-skill/SKILL.md).
 
 | Skill | Use in unpolar |
 |---|---|
@@ -70,7 +74,7 @@ From the current `bajor/skills` catalog. Each is copied as-is.
 | `test-unit-review` | Audit new tests for redundancy and wrong scope |
 | `typescript-best-practices` | TypeScript in site plugins and the web extension |
 | `statechart` | TLA+ checking for activation and capture state machines (FORM-01) |
-| `create-verification-skill` | Generate local verification skills once their real access paths exist: `verify-unpolar` and the R1 `perf-check` qualification in task 026b |
+| `create-verification-skill` | Generate local verification skills once their real access paths exist: `verify-unpolar` and the R1 `perf-check` qualification in task 026b; the per-repository `architecture-diagram` skills (tasks P03b, 036b, 066d and 066e) and the `metrics-history` skills (tasks 066f and 069a) |
 | `maintain-verification-skill` | Manual periodic refresh of `verify-unpolar`; not a CI bot |
 | `tdd` | Regression tests for bug fixes |
 
@@ -95,10 +99,16 @@ would crowd agent context), personal and unrelated skills, and
 | [`model-artifact-check`](../agents/unpolar/.agents/skills/model-artifact-check/SKILL.md) (draft) | Validate a bundled default or release candidate (a basal model, a fused model or a derived model) through the pinned `decisions check`: export rules, MODEL-01, MODEL-04, DEC-01, DEC-02, MODEL-05, then LIC-01 and the load increment against the ledger |
 | [`handler-limit-probe`](../agents/unpolar/.agents/skills/handler-limit-probe/SKILL.md) (draft) | Re-measure the handler limit and memory charging after an OS update or on a new device class; check caps against 70% of the limit |
 | `safari-extension-debug` | Attach to the extension process, read logs, reproduce message-path failures |
+| `architecture-diagram` | Regenerate `docs/architecture/diagrams/architecture.svg` from the build manifests and commit the updated diagram in the same change when it differs (DIAG-01); task P03b creates it with `create-verification-skill` |
 
 The training, inference and sites repositories keep their own local skills
 under their own `.agents/skills/`, by these same rules, and vendor generic
-skills with their own locks. No local skill is shared between repositories: each is
+skills with their own locks. Each also holds its own `architecture-diagram`
+skill over its own manifests and `docs/diagrams/` (tasks 036b, 066d and
+066e), and the training and inference repositories hold a `metrics-history`
+skill recording the current metrics with the UTC time and the measured
+commit before every push (HIST-01, tasks 066f and 069a). No local skill is
+shared between repositories: each is
 application-specific to the repository that holds it
 ([ADR-0036](adr/0036-separate-training-repository.md),
 [ADR-0037](adr/0037-inference-repository.md)). The inference repository's

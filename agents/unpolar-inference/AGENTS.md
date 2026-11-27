@@ -55,4 +55,10 @@ macOS and the device harness `bench/`. The app pins a tag of it in
 - Write no comments of any kind, including TODO and lint or type
   suppressions. Tag every test that covers a requirement with its REQ ID; the
   product's TRACE-01 reads those tags at the pinned revision.
+- Before any push, run every verification skill in `.agents/skills/`. The
+  `architecture-diagram` skill re-renders `docs/diagrams/architecture.svg`
+  from `Package.swift`; commit the regenerated diagram in the same change
+  when it differs (DIAG-01). The `metrics-history` skill records the current
+  metrics with the UTC time and the measured commit under
+  `docs/measurements/history/` (HIST-01); never hand-edit either output.
 - Report no metric you did not measure, and report what you did not verify.

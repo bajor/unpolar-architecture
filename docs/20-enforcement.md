@@ -107,6 +107,8 @@ connected CI and human protection ([section 24.7](24-buildkite-automation.md#247
 | GEN-01 | Generated files match their generator; every applicable gate with stage B has a PR step | Regenerate and diff (`steps.yml`, harness links, the site catalog and the manifest's content-script entries that `tools/repo gen-sites` writes from the `sites` entries and the pinned plugins' `plugin.json` files, [section 6](06-plugin-architecture.md#site-plugins)). `tools/repo gen-steps` reads this table and release scope, writes the gate IDs each step runs into its label, and fails when an applicable stage-B gate has no step | `make check-fast` | C P B |
 | SKL-01 | Vendored skills match `skills.lock.json` | Tree hash per skill ([section 21](21-skills.md)) | `make check-fast` | C P B |
 | SKL-02 | A change that modifies, deletes or renames an existing verification skill touches only skill files and the lock, and passes only after a maintainer approves it | `tools/repo check-verification-skills` against the `verification_skills` patterns fails a mixed change; staged diff in pre-commit, merge base elsewhere; the protected-path block holds a skill-only change for a maintainer | `make check-fast` | C P B |
+| DIAG-01 | The committed architecture diagram equals a fresh render of what the repository currently builds | `tools/repo gen-arch-diagram` renders the modules and declared dependency edges DEP-01 reads (`modules.yaml`, SwiftPM, TypeScript and Python manifests) into `docs/architecture/diagrams/architecture.svg`, deterministically (stable ordering, no timestamps), and fails on any byte difference from the committed file; the diagram is updated by regenerating, never by hand; the training, inference and sites repositories run their own copy over their own build manifests into `docs/diagrams/architecture.svg` (20.7 to 20.9; tasks P03b, 036b, 066d and 066e) | `make check-fast` | C P B |
+| HIST-01 | Before every push, the training and inference repositories record their current metrics with the UTC time and the measured commit; runnability and performance numbers only, never model quality ([ADR-0029](adr/0029-llm-named-clusters-no-evaluation.md)) | The `metrics-history` skill appends one entry under each repository's `docs/measurements/history/`: UTC time, full measured commit, tool versions and each value with its source. Their `make check` fails when the newest entry does not name the measured commit, when a measured path changed after it or when a value lacks its source; evidence-only commits after the measured commit keep the entry valid (tasks 066f and 069a) | their own `make check` | T I |
 | HYG-01 | No secrets, model weights or datasets in git | Shared plugin `secrets` and `repo-hygiene` checks | `make check-fast` | C P B |
 | TEST-01 | Unit and integration tests pass for the affected closure | `swift test`, `vitest`, `pytest` per module | `make check` | P B |
 | PROP-01 | Domain transitions satisfy their properties | Property tests ([section 27](27-functional-core-verification.md)) | `make check` | P B N |
@@ -294,12 +296,13 @@ repository: TOOL-01, which runs there and nowhere else; the clustering half of
 CAT-01, whose release assertion stays here; MODEL-04's `DerivationRun` type;
 the training half of MODEL-08;
 PRIV-01's `scrub` fixtures; DATA-01's corpus half; LIC-01 over its own
-register; and OSS-01 over its own `LICENSE` and locks. Its build runs on every
+register; HIST-01 over its own metrics history; and OSS-01 over its own
+`LICENSE` and locks. Its build runs on every
 change to it; no nightly or release pipeline is defined there.
 
 The source-quality and hygiene gates that every repository needs (FMT-01,
-LINT-01, TYPE-01, TEST-01, PROP-01, MUT-01, SIZE-01, CMT-01, HYG-01 and
-SKL-01) hold there under the same rules, with its own hooks and build over its
+LINT-01, TYPE-01, TEST-01, PROP-01, MUT-01, SIZE-01, CMT-01, HYG-01,
+SKL-01 and DIAG-01) hold there under the same rules, with its own hooks and build over its
 own files; their rows describe this repository and are not restated for it.
 MODEL-01, MODEL-04, MODEL-05, TOK-01, DEC-01, DEC-02 and PERF-08 are not
 reimplemented there at all: `check` runs the inference repository's
@@ -322,11 +325,12 @@ tagging half of MODEL-08; DEC-01, with `decisions serve` and the vendored
 format-2 fixtures; TOK-01; PERF-08's envelope and build checks; the contract
 cases of MODEL-01, MODEL-03, MODEL-04, MODEL-05, MODEL-06 and DEC-02; PERF-03
 over the engine ledger; BUDGET-03 over `contract/profiles.yaml`; LIC-01 over
-its own register; and OSS-01 over its own `LICENSE` and locks.
+its own register; HIST-01 over its own metrics history; and OSS-01 over its
+own `LICENSE` and locks.
 
 The source-quality and hygiene gates that every repository needs (FMT-01,
-LINT-01, TYPE-01, PURE-01, TEST-01, PROP-01, MUT-01, SIZE-01, CMT-01, HYG-01
-and SKL-01) hold there under the same rules, over its own files.
+LINT-01, TYPE-01, PURE-01, TEST-01, PROP-01, MUT-01, SIZE-01, CMT-01, HYG-01,
+SKL-01 and DIAG-01) hold there under the same rules, over its own files.
 `DecisionContract` and `ModelAdmission` are pure under its PURE-01, which is
 what lets the product's `model-management` Domain import them
 ([section 5.6](05-monorepo.md#56-allowed-dependencies)). No model weights enter
@@ -360,8 +364,8 @@ PERF-04's byte caps are measured here, on the built extension that bundles the
 pinned plugins.
 
 The source-quality and hygiene gates that every repository needs (FMT-01,
-LINT-01, TYPE-01, PURE-01, TEST-01, PROP-01, MUT-01, SIZE-01, CMT-01, HYG-01
-and SKL-01) hold there under the same rules, over its own files. Its tests run
+LINT-01, TYPE-01, PURE-01, TEST-01, PROP-01, MUT-01, SIZE-01, CMT-01, HYG-01,
+SKL-01 and DIAG-01) hold there under the same rules, over its own files. Its tests run
 plugins and the engine over synthetic DOM fixtures without a browser; the
 Safari journeys (SMK-01) and the host cases of SITE-01, SITE-02, PERF-04,
 PERF-06 and PAIR-01 run here, against the pinned commit. Its fixtures and

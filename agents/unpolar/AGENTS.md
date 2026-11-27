@@ -116,10 +116,15 @@ REL-01; never import later-release modules to implement an earlier milestone.
 1. `make check` passes. It runs every Buildkite PR task except simulator,
    device, mutation and formal-model steps, which only CI runs.
 2. You ran the behavior you changed, using the `verify-unpolar` skill.
-3. Record PERF-09's performance outcome before publication. An app-affecting
+3. Before any push, you ran every verification skill in `.agents/skills/`
+   that covers this change: the root skills always, and each affected
+   component's skills. `architecture-diagram` regenerates
+   `docs/architecture/diagrams/architecture.svg`; commit the regenerated
+   diagram in the same change when it differs (DIAG-01).
+4. Record PERF-09's performance outcome before publication. An app-affecting
    change with missing/inconclusive required evidence is blocked; docs-only or
    pre-app non-applicability needs affected-path evidence (section 29.8.1).
-4. Report what you did not verify. Never use `--no-verify`.
+5. Report what you did not verify. Never use `--no-verify`.
 
 ## Commands
 

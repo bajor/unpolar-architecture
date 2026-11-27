@@ -42,5 +42,9 @@ no other unpolar repository. It ships in R1.
 - Write no comments of any kind, including TODO and lint suppressions. Tag
   every test that covers a requirement with its REQ ID; the product's TRACE-01
   reads those tags at the pinned commit.
+- Before any push, run every verification skill in `.agents/skills/`. The
+  `architecture-diagram` skill re-renders `docs/diagrams/architecture.svg`
+  from the workspace manifests; commit the regenerated diagram in the same
+  change when it differs (DIAG-01). Never hand-edit the SVG.
 - Report what you did not verify. The Safari journeys run in the product, so a
   plugin change is not verified in Safari until the product moves its pin.

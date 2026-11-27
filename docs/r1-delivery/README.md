@@ -3,7 +3,7 @@
 **[design choice, 2026-11-17 UTC]** This is an executable planning backlog,
 not evidence of completed work or authorization to create the product repository,
 change account settings, merge, archive a repository or submit an app.
-All 110 active tasks are planned. Cards 006, 014, 024 and 026b are merged into
+All 116 active tasks are planned. Cards 006, 014, 024 and 026b are merged into
 group P and remain only as redirects. The source reviewed when drafting is
 architecture commit `0de279a79b9e118512fb25a0dafd426f2ec1b4e5`; group P was
 added from commit `e08ce921743713c47750868bd38fe517172aa9e2`; group I was added
@@ -17,7 +17,11 @@ diagram until group J was added. On 2026-11-26 UTC cards 036a, 045a, 051a,
 066c, 072a, 080a and 082a were added and others moved repository, when
 [ADR-0037](../adr/0037-inference-repository.md) and
 [ADR-0038](../adr/0038-site-plugins-repository.md) gave the decision engine
-and the site plugins their own repositories.
+and the site plugins their own repositories. On 2026-11-27 UTC cards P03b,
+036b, 066d and 066e added each repository's architecture-diagram
+verification skill after its repository-creation card, and cards 066f and
+069a added the training and inference metrics-history skills (DIAG-01,
+HIST-01).
 
 **[user requirement, 2026-11-18 UTC]** Group P runs first. It creates the
 generic simplicity and reuse skill first, then the monorepo, verification
@@ -60,15 +64,15 @@ group. Use the installed Entire help for publication and authorization rules.
 
 | Group | Intent | Tasks | Target repository |
 |---|---|---|---|
-| P | Monorepo, verification workflow and delivery | P00 to P17 and P03a, with 007, 017a and 018 moved here | P00 in `bajor/skills`; remaining tasks in `et/unpolar/unpolar` after authorization; P06 also needs a `bajor/skills` PR |
+| P | Monorepo, verification workflow and delivery | P00 to P17, P03a and P03b, with 007, 017a and 018 moved here | P00 in `bajor/skills`; remaining tasks in `et/unpolar/unpolar` after authorization; P06 also needs a `bajor/skills` PR |
 | A | Make the R1 contract implementable | 001 to 005 | `et/unpolar/unpolar`, in `docs/architecture/` |
 | B | Repository and verification foundation | 008 to 013, 015, 016 | `et/unpolar/unpolar` |
 | C | Apple/Safari foundations and qualification | 017, 019 to 023, 025 to 026a | `et/unpolar/unpolar` |
 | D | Privacy-preserving local collection core | 027 to 036 | `et/unpolar/unpolar` |
-| E | Consent and site controls end to end | 036a, 037 to 043 | `et/unpolar/unpolar`; 036a in `et/unpolar/unpolar-sites` |
+| E | Consent and site controls end to end | 036a, 036b, 037 to 043 | `et/unpolar/unpolar`; 036a and 036b in `et/unpolar/unpolar-sites` |
 | F | Complete X collection path | 044 to 050, with 045a | `et/unpolar/unpolar`; 045 in `et/unpolar/unpolar-sites` |
 | G | YouTube and collected-data interface | 051 to 056, with 051a | `et/unpolar/unpolar`; 051 and 052 in `et/unpolar/unpolar-sites` |
-| I | Local inference, user filters and model management | 066 to 079, with 066a, 066b, 066c and 072a | `et/unpolar/unpolar-inference` for 066, 066a, 066c, 067 to 070, 072 and 078; `et/unpolar/unpolar-training` for 066b and 071; `et/unpolar/unpolar` for 072a, 073 to 077 and 079 |
+| I | Local inference, user filters and model management | 066 to 079, with 066a to 066f, 069a and 072a | `et/unpolar/unpolar-inference` for 066, 066a, 066c, 066d, 067 to 070, 069a, 072 and 078; `et/unpolar/unpolar-training` for 066b, 066e, 066f and 071; `et/unpolar/unpolar` for 072a, 073 to 077 and 079 |
 | J | Imported sites | 080 to 082, with 080a and 082a | `et/unpolar/unpolar-sites` for 080 and 082; `et/unpolar/unpolar` for 080a, 081 and 082a |
 | H | Release evidence and authorized publication | 057 to 065 | `et/unpolar/unpolar` |
 
@@ -117,6 +121,10 @@ Legend: --> must merge before. Each box is one task card. (sites) and
 Cross-branch edges, each named in the later card's depends_on: 037 waits for
 036a, 045a for 045, 051a for 051, 053 for 052, 072a for 072, 079 for 078,
 080 for 052, 080a for 080 and 082a for 082.
+
+Not drawn: the skill cards P03b, 036b, 066d, 066e, 066f and 069a. Each
+starts after the card its depends_on names (P03a, 036a, 066c, 066b, 066b
+and 069) and no other card waits for one.
 ```
 
 ### P. Monorepo, verification workflow and delivery
@@ -133,6 +141,7 @@ route blocks only P17 and task 063, which depends on it.
 - [P02 R1 component layout and owners](tasks/P02-r1-component-layout.md)
 - [P03 Locked generic skills and discovery](tasks/P03-skill-lock-and-discovery.md)
 - [P03a Verification skills cannot be changed by their own change](tasks/P03a-verification-skill-immutability.md)
+- [P03b Architecture-diagram verification skill](tasks/P03b-architecture-diagram-skill.md)
 - [P04 Drift skills for feature and contract components](tasks/P04-feature-drift-skills.md)
 - [P05 Drift skills for platform and performance components](tasks/P05-platform-drift-skills.md)
 - [P06 Root readability and complexity review](tasks/P06-readability-review-skill.md)
@@ -210,6 +219,7 @@ comparisons to collection workloads before collection-core work proceeds.
 ### E. Controls
 
 - [036a Sites repository and the SitePlugin contract](tasks/036a-sites-repository.md), in the sites repository
+- [036b Sites architecture-diagram skill](tasks/036b-sites-architecture-diagram-skill.md), in the sites repository
 - [037 Site catalog generation](tasks/037-site-catalog-generation.md)
 - [038 Preference revisions and status](tasks/038-preference-revisions-and-status.md)
 - [039 Extension popup](tasks/039-extension-popup.md)
@@ -242,12 +252,16 @@ comparisons to collection workloads before collection-core work proceeds.
 ### I. Inference, filters and models
 
 - [066c Inference repository and its pipeline](tasks/066c-inference-repository.md), in the inference repository
+- [066d Inference architecture-diagram skill](tasks/066d-inference-architecture-diagram-skill.md), in the inference repository
 - [066 Model artifact contract](tasks/066-model-artifact-contract.md), in the inference repository
 - [066a Published and tagged model import contract](tasks/066a-published-model-import-contract.md), in the inference repository
 - [066b Training repository and its pin](tasks/066b-training-repository-and-pin.md), in the training repository
+- [066e Training architecture-diagram skill](tasks/066e-training-architecture-diagram-skill.md), in the training repository
+- [066f Training metrics history](tasks/066f-training-metrics-history.md), in the training repository
 - [067 Format-2 runtime and readout](tasks/067-format2-runtime-and-readout.md), in the inference repository
 - [068 Tokenizer binding](tasks/068-tokenizer-binding.md), in the inference repository
 - [069 Runtime build and envelope](tasks/069-runtime-build-and-envelope.md), in the inference repository
+- [069a Inference metrics history](tasks/069a-inference-metrics-history.md), in the inference repository
 - [070 Artifact preparation and the stamp](tasks/070-artifact-preparation-and-stamp.md), in the inference repository
 - [071 iOS default and its divergence](tasks/071-ios-default-derivation.md), in the training repository
 - [072 Engine decisions and state reuse](tasks/072-inference-port-and-state-reuse.md), in the inference repository

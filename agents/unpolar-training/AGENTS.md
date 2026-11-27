@@ -61,4 +61,10 @@ app needs neither this framework nor its reports.
   `basal-export-gguf` before release; never ship an unfused adapter. Every
   derived artifact records `derived_from`, the recipe digest and its derivation
   record, and keeps pico's architecture (MODEL-04).
+- Before any push, run every verification skill in `.agents/skills/`. The
+  `architecture-diagram` skill re-renders `docs/diagrams/architecture.svg`
+  from the package manifests; commit the regenerated diagram in the same
+  change when it differs (DIAG-01). The `metrics-history` skill records the
+  current metrics with the UTC time and the measured commit under
+  `docs/measurements/history/` (HIST-01); never hand-edit either output.
 - Report no metric you did not measure. CI uses synthetic fixtures only.

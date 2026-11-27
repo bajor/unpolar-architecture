@@ -1,0 +1,78 @@
+---
+id: "P03b"
+trail: P
+repository: et/unpolar/unpolar
+depends_on: ["P03a"]
+status: Planned
+---
+# P03b. Architecture-diagram verification skill for the product repository
+
+**[user requirement, 2026-11-27 UTC]** Every created repository gets a
+verification skill, generated with `create-verification-skill`, that renders
+what the repository currently builds as an SVG and keeps that committed
+diagram equal to the code before every push (DIAG-01). The repository itself
+is created in task P01; this card runs after P03a because it needs the
+vendored generator (P03) and the `verification_skills` registration (P03a).
+Cards 036b, 066d and 066e do the same for the sites, inference and training
+repositories. No other card waits for this one.
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [Skill rules](../../21-skills.md#211-rules) and
+  [application-specific skills](../../21-skills.md#215-application-specific-skills-monorepo-only)
+- [DIAG-01](../../20-enforcement.md#203-gate-catalog)
+- [Allowed dependencies](../../05-monorepo.md#56-allowed-dependencies)
+
+## Dependencies
+
+- P01: the repository, `modules.yaml` and the `make` targets.
+- P03: the vendored `create-verification-skill`. Its catalog origin is the
+  `pstack` project; the reference copy the owner named is
+  [cursor/plugins `pstack/skills/create-verification-skill`](https://github.com/cursor/plugins/blob/main/pstack/skills/create-verification-skill/SKILL.md)
+  **[verified, 2026-11-27 UTC]**.
+- P03a: SKL-02. Add the new skill's path to `verification_skills`.
+
+## Deliver
+
+1. Add `tools/repo gen-arch-diagram`: render the modules and declared
+   dependency edges that DEP-01 already reads (`modules.yaml`, SwiftPM
+   targets, TypeScript and Python import manifests) into
+   `docs/architecture/diagrams/architecture.svg`, grouped by layer. The
+   output is deterministic: stable ordering, no timestamps, no randomness,
+   so a byte comparison is meaningful.
+2. Follow `create-verification-skill` once to write
+   `.agents/skills/architecture-diagram/SKILL.md`. The surface it drives is
+   the repository, not a running app: the generator, the diff and the
+   committed SVG. The skill says so, and instructs: regenerate, compare with
+   the committed diagram, and when they differ commit the regenerated
+   diagram in the same change before pushing. Never hand-edit the SVG and
+   never change the generator to make a difference disappear.
+3. Add DIAG-01 to `make check-fast`: regenerate and fail on any byte
+   difference, naming the differing file.
+4. Register the skill path in `verification_skills` (SKL-02). The root
+   `AGENTS.md` template already names the skill in its pre-push skill runs;
+   keep that line true in the imported root `AGENTS.md`.
+
+## Verification and evidence
+
+On a disposable branch, add a module to `modules.yaml` and a declared
+dependency edge without regenerating; DIAG-01 must fail in pre-commit and in
+Buildkite with the file named. Regenerate, and the same change passes.
+Rendering twice from one tree gives identical bytes, on the agent host and on
+the Buildkite host.
+
+## Stop conditions
+
+Do not edit the vendored generator (P03 rules) and do not draw the diagram by
+hand: a hand-maintained diagram cannot fail mechanically. A layout engine
+whose output is not reproducible across runs or machines is rejected here,
+not worked around with a comparison tolerance.
+
+## Acceptance
+
+- `docs/architecture/diagrams/architecture.svg` is committed, regenerating it
+  on an unchanged tree is a no-op, and the seeded module and edge each fail
+  DIAG-01 until the diagram is regenerated.
+- A fresh session discovers `architecture-diagram` at the root, and the skill
+  names the generator command and the committed path.

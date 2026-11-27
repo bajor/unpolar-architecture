@@ -1,0 +1,73 @@
+---
+id: "066f"
+trail: I
+repository: et/unpolar/unpolar-training
+depends_on: ["066b"]
+status: Planned
+---
+# 066f. Record training metrics with time and commit before every push
+
+**[user requirement, 2026-11-27 UTC]** The training repository has a
+verification skill that, before every push, records the current metrics with
+the UTC time and the measured commit, so the repository carries its own
+metrics history the way the product's `performance/measurements/` does
+([task P09](P09-device-performance-history.md)). It records runnability and
+performance numbers only, never model quality
+([ADR-0029](../../adr/0029-llm-named-clusters-no-evaluation.md)). No other
+card waits for this one.
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [HIST-01](../../20-enforcement.md#203-gate-catalog) and
+  [the training repository](../../20-enforcement.md#207-the-training-repository)
+- [The open-source training framework](../../08-ml-architecture.md#811-open-source-training-framework)
+
+## Dependencies
+
+- 066b: the repository, its pinned generic skills including
+  `create-verification-skill`, the locks and the R1 `derive`, `check` and
+  `package` commands whose runs produce the metrics.
+
+## Deliver
+
+1. Create `docs/measurements/history/` in the repository. One entry per run:
+   the UTC time, the full measured commit, the pinned inference tag from
+   `model-import.lock.json`, tool versions, and the current metrics: wall
+   time and peak memory of `derive` and `check` on the tiny fixture model,
+   the sizes of what `package` writes, and the divergence numbers the pinned
+   `decisions check` reports for the derived fixture (MODEL-05 reporting,
+   not a quality judgment).
+2. Follow `create-verification-skill` once to write
+   `.agents/skills/metrics-history/SKILL.md`: before any push, run the
+   commands that produce the metrics, append the entry and commit it with
+   the push. A metric that cannot be measured is recorded as blocked, never
+   invented.
+3. Add HIST-01 to this repository's `make check`, under the stage-T rules of
+   section 20.7: fail when the newest entry does not name the measured
+   commit, when a measured path changed after it, or when a value lacks its
+   source. Evidence-only commits after the measured commit keep the entry
+   valid.
+
+## Verification and evidence
+
+Seed: a push with no entry for the current commit; an entry naming another
+commit; a value without a source; a measured-path change after the newest
+entry. Each fails HIST-01 with the entry and field named. The history entry
+for one commit is reproducible: two runs record the same commit and sources,
+with their own times and timings.
+
+## Stop conditions
+
+No quality metric, no model comparison and no annotation-derived number
+(ADR-0029). CI measures synthetic fixtures only, and no model weights enter
+git (HYG-01). R3 commands get history fields only when they exist.
+
+## Acceptance
+
+- `docs/measurements/history/` holds this task's first entry, naming the UTC
+  time, the measured commit, the pinned inference tag and each value's
+  source.
+- Each seeded fixture fails HIST-01 until a fresh entry is recorded.
+- A fresh session discovers `metrics-history`, and the skill names the entry
+  path and the command that produces each metric.
