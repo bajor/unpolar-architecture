@@ -22,8 +22,8 @@ and the site plugins their own repositories. On 2026-11-27 UTC cards P03b,
 verification skill after its repository-creation card, and cards 066f and
 069a added the training and inference metrics-history skills (DIAG-01,
 HIST-01). Card 026c, added the same day, blocks group D until the owner
-decides the redaction budget, the fail-closed timeout and the storage
-window that the floor-iPhone measurements left open
+decides the redaction budget and fail-closed timeout the floor-iPhone
+measurements left open, and the storage window the prompt-fit run bounds
 ([section 33.19](../33-r1-experiments.md#3319-the-run-of-2026-11-26)).
 
 **[user requirement, 2026-11-18 UTC]** Group P runs first. It creates the

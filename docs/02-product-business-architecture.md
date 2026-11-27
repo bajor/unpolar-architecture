@@ -25,9 +25,10 @@ filter, turn filtering off and reveal covered content. A model's answers are
 predictions, not objective annotations or factual verification.
 
 **[user requirement, 2026-11-27]** R1 is built for English content: the
-storage window, the filter limits and the latency targets are decided at
-English input lengths
-([section 33.7](33-r1-experiments.md#337-prompt-fit-for-the-storage-window-and-the-filter-limits)).
+storage window and the filter limits are decided at English input lengths
+([section 33.7](33-r1-experiments.md#337-prompt-fit-for-the-storage-window-and-the-filter-limits)),
+and the qualifying run measures the latency targets at them
+([section 30.5](30-inference-placement.md#305-filters-at-inference)).
 Other languages are not blocked, but no R1 limit is sized for them.
 
 ### Two independent model choices

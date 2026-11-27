@@ -97,10 +97,11 @@ Legend: --> call or message; [ ] component; { } platform-specific part;
        [generation-bound presentation commands] --> [content script]
 ```
 
-- **One interface.** `InferencePort.decide(items, filterSet) -> [ItemDecision]`,
-  with the filters fixed by the user's current filter revision
-  ([section 7](07-module-catalog-contracts.md)). Policy, presentation,
-  caching, capture and the JavaScript side are identical on both platforms.
+- **One interface.** `InferencePort`, whose request is the catalog's
+  `InferenceRequest(items, filterRevision, profile, artifactSet, contextRevision) -> ItemDecision[]`
+  ([section 7](07-module-catalog-contracts.md#important-boundaries)). Policy,
+  presentation, caching, capture and the JavaScript side are identical on
+  both platforms.
 - **One runtime [design choice].** `BasalRuntime` implements basal's
   prompt format 2 ([FORMAT2.md at `50ce7997`](https://github.com/rkinas/basal/blob/50ce7997520b336e214d6f916aa3e0e4ed83cdc7/docs/FORMAT2.md))
   over the pinned llama.cpp XCFramework: the model's own chat template (for
@@ -171,7 +172,8 @@ Legend: --> call or message; [ ] component; { } platform-specific part;
   arithmetic, so dropping the OS build is the owner's call. `n_ubatch`,
   which numerical identity does require, is in the stamp for that reason:
   the qualifying run pins it in the profile (30.10 item 7), and the stamp
-  makes a changed value revalidate instead of being trusted. A background App Store or OS update
+  makes a changed value revalidate instead of being trusted. A background
+  App Store or OS update
   replaces the extension without launching the app, so artifacts prepared and
   validated by the previous build stay in the App Group container, and
   without the stamp the new extension would map them with none of the new
@@ -431,13 +433,13 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    active filter meets `item_latency_p95_max_ms` on the floor iPhone; the
    design target is 10. **[measured, M-2026-11-24]** The target costs at least
    `10 x c`, about 1.7 s per item on top of the state prefill, on the faster
-   of the two devices measured. If a per-item p95 near 2 s is wanted, the
+   of the two devices M-2026-11-24 measured. If a per-item p95 near 2 s is wanted, the
    measured ceiling on the floor iPad is about 6 filters at a 407-token state
    and about 9 at a 231-token state **[computed from item 10]**.
    **[measured, M-2026-11-27]** The floor iPhone, which decides the value,
-   now has rows: ten Polish filters over a 256-token state cost 4,170 to
-   4,400 ms per item in three fresh processes and 2,241 ms for five filters
-   in the warm sweep
+   now has rows: ten Polish filters over a 256-token state cost the
+   fresh-process times of 30.3 per item, and five filters 2,241 ms in the
+   warm sweep
    ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)), and a
    sustained session settles at 1.30 to 1.37 times the fresh-process time
    ([M-2026-11-27](measurements/2026-11-27-33-8-energy/index.md)). Near 2 s
