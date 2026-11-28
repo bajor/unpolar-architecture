@@ -58,7 +58,7 @@ without a human unblocking the build.
 |---|---|
 | R1 | Apps, local collection and local filtering: consent, X/YouTube site controls, imported site documents, minus/undo, redaction, storage, viewing, removal and statistics; local inference, user filters with their filter gates, dim/reveal, compatible prebuilt bundled defaults, validated model import, choice and rollback ([ADR-0034](adr/0034-inference-ships-in-r1.md), [ADR-0035](adr/0035-imported-site-plugins.md)) |
 | R2 | Retired on 2026-11-24: its scope is in R1, and R3 keeps its number |
-| R3 | Optional sync, consented export, dataset-tuned models and the complete self-hosted training/derivation framework in `et/unpolar/unpolar-training` |
+| R3 | iCloud sync, on by default with an off switch, consented export, dataset-tuned models and the complete self-hosted training/derivation framework in `et/unpolar/unpolar-training` |
 
 The releases order delivery so that each can be solid before the next starts;
 every requirement in [section 2](02-product-business-architecture.md) is kept.

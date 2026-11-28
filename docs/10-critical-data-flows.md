@@ -89,11 +89,12 @@ degraded status, not a fabricated classification.
    - **Which rows.** Exclude pairs due under the [retention policy](09-data-architecture.md#retention-policy).
      Expiry invalidates any affected confirmed snapshot before another batch is
      sent; rebuild and confirm again rather than silently shrinking the set.
-     With iCloud sync on, the snapshot is cloud-confirmed,
+     With iCloud sync on (the default), the snapshot is cloud-confirmed,
      with exact membership and sync boundary. Unsynced offline devices are
      disclosed, and unavailable iCloud keeps that export pending. With sync
-     off (the default), the export is device-local: a snapshot of the rows
-     committed on this device only. **[user requirement, 2026-11-14]** Before
+     turned off by the user, the export falls back to device-local: a
+     snapshot of the rows committed on this device only.
+     **[user requirement, 2026-11-14]** Before
      a device-local export the app warns that sync is off and the export
      holds only data collected on this device (accepted risk, section 18).
      The app never switches between the two silently.

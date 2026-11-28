@@ -126,7 +126,8 @@ neither stored nor exported. Export only effective pairs, a marked row and its
 OK sample, excluding undone, conflicting and erased captures, cut to the
 storage window and after the OK-sample check
 ([section 10](10-critical-data-flows.md#capture-synchronize-and-export)); with
-sync on they are cloud-confirmed, with sync off they are this device's rows.
+sync on (the default) they are cloud-confirmed, with sync turned off they are
+this device's rows.
 There are no labels. The `dataset-index` header names the filter revision the
 export was taken from and how many filters it carries; one `dataset-filter`
 record per filter the user kept in the preview follows the part records, with

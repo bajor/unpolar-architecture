@@ -18,8 +18,9 @@ not legal clearance.
 **Nothing, in releases R1 to R3** (REQ-NO-COLLECTION). No account, analytics,
 telemetry, advertising identifier, crash payload with content, model upload or
 captured text reaches the developer. Every byte unpolar reads or stores stays on
-the user's devices and, when the user enables it, in the user's own iCloud
-account or an export destination the user chooses.
+the user's devices, in the user's own iCloud account (iCloud sync, on by
+default from R3, with an off switch), or in an export destination the user
+chooses.
 
 **[assumption]** The developer's controller role needs an operation-specific
 assessment. No developer receipt does not itself settle that role. The user's
@@ -53,8 +54,9 @@ personal models and their calibration files, the two model-choice records and
 the performance records of personal models (8.7).
 
 1. **Stays under the user's control.** The boundary is who can read the
-   data, not which device holds it: the user's devices and, only if the user
-   turns on iCloud sync, the user's own private iCloud database. Nobody else
+   data, not which device holds it: the user's devices and, while iCloud
+   sync is on (on by default from R3), the user's own private iCloud
+   database. Nobody else
    can read it there, including the developer, because sync stores the
    sensitive fields as CloudKit encrypted values
    **[assumption: `CKRecord.encryptedValues` covers every field; verify before
@@ -76,12 +78,15 @@ the performance records of personal models (8.7).
    computer backups (`isExcludedFromBackup`), because backups are on by
    default and would otherwise copy it off the device without the user acting.
    It reaches the user's iCloud only through iCloud sync, a setting that is
-   off by default (R3). A new device without sync starts empty, and the
-   agreement says so (31.5).
-3. **Leaves that boundary only by a confirmed transfer.** Turning on iCloud
-   sync is itself a confirmed act: a one-time screen names iCloud, states that
-   the data can reveal political views and says where it will be stored, and
-   sync stays off until the user accepts it. Any transfer to someone else, an
+   on by default from R3 and disclosed in the first-use agreement; the user
+   can turn it off (31.5). A new device with sync turned off starts empty,
+   and the agreement says so (31.5).
+3. **Leaves that boundary only by a confirmed transfer.** iCloud sync is on
+   by default, and the confirmed act covering it is the mandatory first-use
+   agreement: it names iCloud, states that the data can reveal political
+   views and says where it will be stored, and nothing is captured or synced
+   until the user accepts it (31.5) **[user requirement, 2026-11-28]**. The
+   sync setting turns it off at any time. Any transfer to someone else, an
    export or a Premium upload, asks for confirmation each time, naming the
    destination and stating the same (REQ-TRANSFER-CONSENT). When Article 9
    consent is the established condition for the customer's data, the confirmation
@@ -115,7 +120,7 @@ page --> [site plugin] --> {item text} --> [classifier] --> dim or show
                           [redactor] --+--> RedactedText --> [capture store]
                                        |                         |
                                        |                         v
-                                       |                 iCloud (R3, setting)
+                                       |                 iCloud (R3, default on)
                                        |                 export (R3, consent)
                                        |
                                        +--> cannot redact --> mark stored
@@ -256,9 +261,9 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
      after the user allows them in Safari, and never fetches or updates it
      ([section 6](06-plugin-architecture.md#importing-a-site));
    - the developer receives nothing (31.1);
-   - captures are not in backups, and a new device starts empty unless iCloud
-     sync is on, which stores them in the user's own iCloud after a separate
-     confirmation;
+   - captures are not in backups; iCloud sync, on by default, stores them in
+     the user's own iCloud, this agreement is the confirmation for it, the
+     user can turn sync off, and a new device with sync off starts empty;
    - on a Mac the files are protected by FileVault only if the user turned it
      on;
    - exports and Premium uploads ask for confirmation each time;
@@ -267,7 +272,10 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
 3. **No other agreement.** Everything the agreement describes works without
    another agreement: capture and the settings work at once, and personal
    training starts when the user chooses it (REQ-PERSONAL-OPTIN). iCloud sync
-   is a setting, off by default. An export or Premium upload names the
+   is a setting, on by default; this agreement discloses it, and the user can
+   turn it off. Adding sync in R3 changes the agreement, so an upgrading user
+   accepts the new version before sync first runs (item 4). An export or
+   Premium upload names the
    destination and asks for confirmation each time, because REQ-TRANSFER-CONSENT
    requires it and the data can reveal
    political views (31.1). Destructive retention changes also need confirmation

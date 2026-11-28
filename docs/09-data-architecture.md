@@ -39,10 +39,15 @@ data rules it relies on:
    different digest is rejected. Causal supersession represents undo; wall
    clocks never choose a winner. Concurrent contradictory heads remain
    unresolved and excluded until an explicit resolution.
-3. **Sync boundary.** Sync is partitioned by the user's account. An event and
-   its content must be cloud-confirmed before inclusion in a cross-device
-   export. With sync off, export is device-local and holds only this device's
-   committed rows.
+3. **Sync boundary.** Sync is partitioned by the user's account. iCloud sync
+   is on by default from R3; the first-use agreement discloses it and the
+   user can turn it off in Settings
+   ([section 31.5](31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use))
+   **[user requirement, 2026-11-28]**. An event and its content must be
+   cloud-confirmed before inclusion in a cross-device export. The export
+   reads the cloud-confirmed snapshot, covering every synced device; with
+   sync turned off, export falls back to device-local and holds only this
+   device's committed rows.
 4. **Snapshot.** Export exactly the recorded snapshot across all indexed batches,
    without a whole-snapshot size cap. A partial receipt never authorizes training.
    Offline devices may still hold unsynced marks; the UI cannot call the snapshot
