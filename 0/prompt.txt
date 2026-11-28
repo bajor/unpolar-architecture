@@ -1,0 +1,13 @@
+does this architexture still assumes user collects its dsta in clouddrive amd later exports it for trainig midel?
+
+---
+
+just tell me
+
+---
+
+sync should be on by defsult change it everywhere   and when exporting we should export from icloud drive with fallback to local when icloud sync off
+
+---
+
+commit to main push when refsctored
