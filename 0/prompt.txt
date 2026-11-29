@@ -1,0 +1,14 @@
+<pasted_content id="0990">
+Revise REQ-SITE-CHOICE so each supported website resolves to one effective
+plugin, enabled by default in Unpolar. Apply this to bundled sites, sites
+introduced by an update and successfully imported sites. Preserve an explicit
+user choice to turn a site off, including when a bundled plugin replaces an
+imported one.
+
+Keep the agreement, global filtering switch and Safari’s per-site permission
+as activation gates. An enabled site with zero questions dims nothing.
+Update the activation diagram, import flow, popup wording and acceptance
+cases for fresh installs, denied permission and upgrades.
+</pasted_content id="0990">
+
+ commit push to mainn when done
