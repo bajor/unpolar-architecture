@@ -1,0 +1,129 @@
+<pasted_content id="2f4e">
+Refactor the R1 filter contract. Each website/plugin has an ordered set of
+0–10 questions. Each question has 2–5 editable answer choices. The user can
+edit the question and select which answers should dim an item, including
+multiple answers.
+
+Evaluate every active question assigned to the item’s site. Changing the
+hiding answers or threshold should reuse cached probabilities. Changing the
+question text or answer choices requires fresh inference. Reordering answers
+must preserve which ones the user selected.
+
+Update the editor, runtime contract, ADR-0039 references and delivery tasks.
+Cover 10 questions on X plus 10 on YouTube, rejection of an 11th on either
+site, and acceptance of exactly 2 or 5 choices with rejection of 1 or 6.
+</pasted_content id="2f4e">
+
+
+
+commit push to main when done
+
+---
+
+push
+
+---
+
+<task-notification>
+<task-id>a5c86556328d954cb</task-id>
+<tool-use-id>toolu_015fk2oH1yBsVV3wwTaNCudo</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/57cdb582-367b-4443-8971-6a0a6e45df59/tasks/a5c86556328d954cb.output</output-file>
+<status>completed</status>
+<summary>Agent "/code-review high --max-findings all docs/r1-filt…" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>I reviewed commit a6999d8 (the diff origin/main..docs/r1-filter-questions) and found 13 issues. The top three are real design gaps:
+
+1. A sync merge can leave filters on an imported site that was removed.
+2. Filters on an imported site are stranded when a bundled plugin replaces that site.
+3. Personal training cannot tell which filter a cluster matches when two sites share one question.
+
+The rest are missing gates, ADR bookkeeping, a user-requirement edit, and smaller accuracy points.
+
+**Checks I ran on a6999d8:** no broken relative links or anchors in the changed Markdown files; the schema JSON and `budgets.example.yaml` parse. Not run: the REQ-ID check across all documents and Buildkite `validate_pipeline`, because this commit has no pipeline YAML.
+
+**The branch moved while I reviewed it.** A parallel session amended the commit to 204959f. That version already fixes the `30-inference-placement.md` line 723 wording (finding 12) and nothing else in this list.
+
+```json
+[
+  {
+    "file": "docs/09-data-architecture.md",
+    "line": 130,
+    "summary": "The merge keeps filters for an imported site that the other device removed. There is no rule that drops filters whose SiteId's document is missing from the merged revision; only stored site choices are dropped.",
+    "failure_scenario": "Offline, the Mac removes imported site S (RemoveImportedSite plus RemoveSiteFilters) while the iPhone edits filter F on S or adds a filter to S. Rule 4 keeps the edited filter ('an edit and a removal of the same filter keep the edited filter') and keeps every addition ('every addition ... is in the revision'). 'A removed document stays removed', so the merged revision holds a filter list for a SiteId with no document. That list stays inactive as an unknown SiteId, counts toward the limits, and comes back live if the user re-imports the same bytes, because the SiteId is the document's SHA-256. The ConfigurationMerge row in section 7 (line 96) has the same gap, and no command or merge rule rejects AddFilter or AddSuggestion on a SiteId that is not in the catalog or the saved imports."
+  },
+  {
+    "file": "docs/adr/0042-site-filters-with-answer-choices.md",
+    "line": 65,
+    "summary": "When a bundled plugin supersedes an imported document, that document's filters stay on its superseded SiteId and never run. There is no migration or notice, and ADR-0039's attach-to-another-site path that used to cover this is removed.",
+    "failure_scenario": "The user imports a document for example.com and writes 8 filters on it. A later update ships a bundled plugin for example.com (ADR-0041 supersession). The document becomes Superseded and never runs, and its 8 filters are bound to the document's SiteId. The bundled site starts with 0 filters, so nothing is dimmed. The popup's Superseded line tells the user to remove the document, and removal now deletes the 8 filters (section 6 line 246). The user silently loses their filters, where under ADR-0039 they could attach the same filters to the bundled site."
+  },
+  {
+    "file": "docs/08-ml-architecture.md",
+    "line": 218,
+    "summary": "Personal training's match step lists each distinct question once. When the same question exists as two filters (X and YouTube) with different answers, hiding sets or thresholds, the matched option maps to two FilterIds, and the training labels and the trained-filter record are undefined.",
+    "failure_scenario": "X has 'Is this propaganda?' with answers yes/no/maybe and hiding {yes}. YouTube has the same question with answers yes/no and hiding {yes}. A cluster matches that option. Rule 5 needs 'the filter's question and options in the prompt' and a gold answer from 'its hiding answers', but the two filters differ in both, and CAT-01 requires 'exactly one matched filter' per cluster. The framework must pick one arbitrarily, or train on options that one of the filters does not have. The release's trainedFilter then names one FilterId while the other site's filter is reported as untrained."
+  },
+  {
+    "file": "docs/20-enforcement.md",
+    "line": 157,
+    "summary": "New mandatory rules have no gate (AGENTS.md rule 4). Nothing tests that removing an imported site removes its filters in the same revision, or that the confirmation states their count. Nothing tests that ReorderFilters accepts only a permutation, or that EditFilter keeps the filter's site, position and active flag.",
+    "failure_scenario": "AGENTS.md rule 4: 'Every mandatory rule needs a gate in docs/20-enforcement.md (mechanism, command, stage, failure). A rule without a gate is guidance only.' SITE-02's ImportedSiteTransition tests still check only that 'removal leaves no copy and no row deleted'. FILTER-01 tests RemoveSiteFilters only on its own. Section 7 line 90 ('ReorderFilters accepts only a permutation of that list, and EditFilter keeps the filter's site, position and active flag') and section 6 line 246 ('the confirmation says how many') are covered by no gate. An implementation that leaves orphan filters on removal, or lets EditFilter move a filter to another site, passes CI."
+  },
+  {
+    "file": "docs/adr/0039-filters-attach-to-sites.md",
+    "line": 1,
+    "summary": "ADR-0042 amends ADR-0033, ADR-0039 and ADR-0040, but none of the three gets the amended_by front matter or the 'Amended on ... by' note that the repository uses (ADR-0028 and ADR-0035 carry them for ADR-0041).",
+    "failure_scenario": "A reader or agent that opens ADR-0039 sees 'A filter can be attached to several sites' with nothing saying it has been superseded. ADR-0033 still presents four answer types and up to 10 answers, and ADR-0040 still describes merging attachments. Implementers following those ADRs build the retired model, which the repository convention was meant to prevent."
+  },
+  {
+    "file": "docs/adr/0042-site-filters-with-answer-choices.md",
+    "line": 66,
+    "summary": "ADR-0042 contradicts itself. The front matter says it amends 'the order for all sites in decision 3' of ADR-0039, but decision 1 says 'ADR-0039 decisions 2 to 4 are unchanged'.",
+    "failure_scenario": "ADR-0039 decision 3 says filters are asked 'in the user's order', one order shared by all sites. ADR-0042 decision 6 replaces that with each site's own order. A reader trusting decision 1's 'unchanged' keeps the global order, and a reader trusting the front matter uses per-site order, so the two are inconsistent."
+  },
+  {
+    "file": "docs/02-product-business-architecture.md",
+    "line": 27,
+    "summary": "A recorded user requirement in section 2.0 is rewritten based on the agent's reading of the owner's words. The sentences 'a filter can be attached to several sites, and detaching it from one site stops it there without deleting it', tagged user requirement 2026-11-27, are deleted under an 'amended 2026-11-29' tag.",
+    "failure_scenario": "AGENTS.md rule 1: 'Product intent in docs/02-product-business-architecture.md section 2.0 is the user's. Keep it.' The commit message says sharing filters across sites was ADR-0039's elaboration and that 2.0 'now reads as the owner asked'. That is an inference from a checkpoint quote, not an owner instruction to delete the text. If the owner did not ask for the removal, a user-owned requirement was changed by the agent."
+  },
+  {
+    "file": "docs/18-risks-and-unknowns.md",
+    "line": 64,
+    "summary": "With 10 filters per site, at most 32 imported sites and a small bundled catalog, 1,024 saved filters can no longer be reached. The history size estimate 'at every limit' still assumes 1,024 filters, and the 1,024 limit and CON-02's 1,024-filter fixture describe a state that cannot be built.",
+    "failure_scenario": "The real maximum is about 10 x (2 bundled + 32 imported) = 340 filters. The 2.6 MiB figure is therefore about 3 times too high for the stated 'one configuration at every limit'. FILTER-01, ConfigurationMerge and CON-02 keep testing a 1,024 cap that can never bind; CON-02's fixture needs at least 103 synthetic site_ids, because position is capped at 9. Either drop or derive the 1,024 limit, or state that it only bounds lists for unknown SiteIds."
+  },
+  {
+    "file": "docs/specs/secure-delivery.schema.json",
+    "line": 41,
+    "summary": "The export and release records still identify hiding answers by text and carry no AnswerIds, while ADR-0042 rejects text as the selection key. No document says how AnswerId sets map to exported texts, or how a suggestion's text hiding answers become AnswerIds.",
+    "failure_scenario": "ADR-0042 lists 'Hiding answers stored by position or by text' as rejected. In the export, the selection is written as texts; in a release (line 124), a suggestion's hiding_answers are texts that AddSuggestion has to turn into new AnswerIds. With no stated rule, two implementations (Swift export, Python framework) can disagree, for example on Unicode normalization: section 7 makes answers distinct under the bounded-text Unicode rule, but the schema's uniqueItems compares exact strings. CON-02 fixtures then pass or fail differently across languages."
+  },
+  {
+    "file": "docs/30-inference-placement.md",
+    "line": 633,
+    "summary": "Item 3 says rendering answers in one order is what the calibration file's '\"orders\": 1' requires. That holds only for stock pico; section 8.8 item 6 trains personal models on 'both option orders' and refits their calibration.",
+    "failure_scenario": "A personal model's refit calibration file may record more than one order. The stated reason for 'in that order only', and ADR-0042's reason for asking again after an answer reorder ('pico's calibration was fitted with one option order'), then do not hold for that model. Implementers may wrongly treat a calibration file with more than one order as invalid."
+  },
+  {
+    "file": "docs/02-product-business-architecture.md",
+    "line": 246,
+    "summary": "REQ-USER-FILTERS cites only ADR-0033 for its last sentence, which ADR-0042 introduces: an answer reorder keeps the hiding answers, and an answer change is asked again.",
+    "failure_scenario": "A reader following the REQ table's link for the reorder and fresh-inference rule reaches ADR-0033, which has neither rule and still describes answer types. The authoritative source of the rule is hidden (AGENTS.md rule 3: link to the fact's home)."
+  },
+  {
+    "file": "docs/30-inference-placement.md",
+    "line": 723,
+    "summary": "Item 10 in a6999d8 calls all the measured filter shapes ones 'ADR-0042 no longer allows', but `choice` filters of three and five options are still allowed. 204959f already rewords this.",
+    "failure_scenario": "In a6999d8 the text implies the feasibility-tier per-question cost says nothing about allowed filters. In fact the 3- and 5-option `choice` filters it measured are exactly the allowed shape, so readers would discard valid measurement evidence."
+  },
+  {
+    "file": "docs/adr/0042-site-filters-with-answer-choices.md",
+    "line": 147,
+    "summary": "ADR-0042's Verification names FILTER-01, FILTER-02 and PERF-06 but not CFG-01 or CON-02, although this change rewrites both: the conflict for a filter added past a site's cap after a merge, and export records that carry the site and position and must not repeat one site and position.",
+    "failure_scenario": "Someone checking ADR-0042 against its gates skips CFG-01's new rule that a filter past the cap after a merge stays out of the revision and is kept whole in a conflict, and CON-02's new record checks. A regression in either is not traced back to this decision."
+  }
+]
+```</result>
+<usage><subagent_tokens>194816</subagent_tokens><tool_uses>35</tool_uses><duration_ms>365840</duration_ms></usage>
+</task-notification>

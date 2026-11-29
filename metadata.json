@@ -1,0 +1,48 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01M8M58KMW0Z3VCCTQXKVW2HDR",
+  "strategy": "manual-commit",
+  "branch": "docs/r1-filter-questions",
+  "checkpoints_count": 2,
+  "files_touched": [
+    "docs/07-module-catalog-contracts.md",
+    "docs/30-inference-placement.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 92,
+    "cache_creation_tokens": 82325,
+    "cache_read_tokens": 22803255,
+    "output_tokens": 57096,
+    "api_call_count": 44,
+    "subagent_tokens": {
+      "input_tokens": 64,
+      "cache_creation_tokens": 183864,
+      "cache_read_tokens": 4408675,
+      "output_tokens": 19412,
+      "api_call_count": 32
+    }
+  },
+  "redaction": {
+    "replacements": 2,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 2,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
