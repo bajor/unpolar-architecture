@@ -16,9 +16,10 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 | FeedbackEvent | feedback-collection | Event/device/account namespace, capture ref, mark/undo operation, causal predecessor IDs |
 | RetentionPolicy | feedback-collection | Revisioned `KeepForever` (default) or `DeleteAfter(days: PositiveDays)`; [expiry authority](#retention-policy) |
 | FilterObservation | content-filtering | Exact weights/tokenizer/calibration/runtime/profile revisions, item input digest, filter question digest and context revision; answered with probabilities or unavailable ([section 7](07-module-catalog-contracts.md)) |
-| UserPreferences | filter-settings | Immutable revision, enable/reveal settings, filtering on/off and on/off per `SiteId` ([section 6](06-plugin-architecture.md#choosing-sites)) |
+| UserPreferences | filter-settings | Immutable revision, enable/reveal settings, filtering on/off, the user's explicit on/off per `SiteId` (a site without one is on) ([section 6](06-plugin-architecture.md#choosing-sites)) |
 | FilterRevision | filter-settings | Immutable revision of the user's filters: each `FilterId`, question, answer type and answers, hiding answers, threshold, active flag, position, origin (written by the user, added from an example, added from a suggestion with its release digest) and the `SiteId`s it is attached to; at most `max_filters_per_site` attached to one site ([ADR-0033](adr/0033-user-filters-with-gates.md), [ADR-0039](adr/0039-filters-attach-to-sites.md)) |
 | ImportedSiteRevision | filter-settings | Immutable revision of the site documents the user pasted: each document's exact bytes, its SHA-256 (which is its `SiteId`), and the name, patterns and selectors decoded from it, with the time of the import; at most 32 ([section 6](06-plugin-architecture.md#the-site-document)) |
+| DeviceSiteState | filter-settings, per device and never synced | The supersession pairs (imported document, bundled plugin) `AdoptCatalog` recorded on this device and the `SiteId`s the user has seen listed ([section 6](06-plugin-architecture.md#choosing-sites)) |
 | ConfigurationRevision | filter-settings; device-sync stores the history | Immutable combination of one `UserPreferences`, one `FilterRevision` and one `ImportedSiteRevision`, its parent revision IDs, committing device and display time; ID is the SHA-256 of its canonical encoding ([configuration sync](#configuration-sync-and-restorable-history)) |
 | ConfigurationConflict | filter-settings | Merge revision ID, element (`FilterId`, `SiteId` or document digest), both values, both devices and the rule that chose; what a merge could not apply, with its full content |
 | Sync state and delivery receipts | device-sync | Account partition, cloud change state, exact acknowledged IDs/digests, retry/consent scope |
@@ -71,8 +72,10 @@ rules, all **[design choice]** unless marked:
 
 1. **What the configuration holds.** One `ConfigurationRevision` combines the
    three `filter-settings` revisions of the entity table:
-   - `UserPreferences`: the all-filtering switch, and each `SiteId` with its
-     on/off value, for bundled and imported sites alike;
+   - `UserPreferences`: the all-filtering switch, and each `SiteId` the user
+     switched with its on/off value, for bundled and imported sites alike (a
+     site without one is on,
+     [section 6](06-plugin-architecture.md#choosing-sites));
    - `ImportedSiteRevision`: each imported document's exact bytes, so its
      name, patterns and selectors decode again on every device;
    - `FilterRevision`: each filter's question and answer text, answer type,
@@ -83,8 +86,10 @@ rules, all **[design choice]** unless marked:
    events, statistics, filter-preview results, snapshots and exports. Captures
    sync as their own records ([above](#capture-and-synchronization)); erasing
    a row never touches the configuration, and restoring a configuration never
-   brings back a row. Also outside it: Safari's website access and the
-   consent record, which each device grants and records itself
+   brings back a row. Also outside it: Safari's website access, the
+   `DeviceSiteState` (supersession pairs and the sites seen in the list, which
+   depend on this device's catalog), and the consent record, which each
+   device grants and records itself
    ([section 6](06-plugin-architecture.md#choosing-sites) item 4, LEGAL-01);
    the model choices, which sync as their own settings
    ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model))
@@ -112,7 +117,11 @@ rules, all **[design choice]** unless marked:
      document, because its identity is its bytes;
    - a switch (all filtering, a site or a filter's active flag) changed to
      different values ends off, so unpolar reads and covers less until the
-     user turns it back on;
+     user turns it back on. A site switch is compared by its effective value,
+     a site without a stored choice counting as on, so one device's default
+     and another's explicit on are the same value and merge to on. A stored
+     choice for an imported `SiteId` whose document the merged revision does
+     not hold is dropped;
    - a filter definition (question, answers, hiding answers and threshold,
      merged as one value so no mix of two edits makes an invalid filter)
      changed differently on both sides keeps the value of the head with the
@@ -148,7 +157,8 @@ rules, all **[design choice]** unless marked:
    and the definitions and documents no kept revision refers to, by the same
    rule, so pruning converges too. Settings lists the kept revisions with
    their time, device and changes. **Restore** previews how the chosen
-   revision differs from the current one, including each site it turns on,
+   revision differs from the current one, including each site it turns on
+   (a site without a stored choice counts as on),
    and after the user confirms commits a new revision with the chosen content
    as a child of the current head. It never rewinds or deletes history, so a
    restore can itself be undone by restoring the revision before it. The

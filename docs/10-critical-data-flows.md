@@ -189,9 +189,11 @@ forces local activation.
 2. Undo changes preference projection. Erasure separately removes captured payloads
    and propagates tombstones through known stores/receipts. Report uncontrolled
    exported-copy and trained-model limitations from section 9.
-3. A new bundled site is one PR inside content-filtering and starts off for
-   every user. The user adds a site themselves by pasting a site document into
-   the app, which validates it and saves it off; nothing is downloaded at run
+3. A new bundled site is one PR inside content-filtering and starts on for
+   every user who has not turned that site off, reading nothing until Safari
+   allows it ([section 6](06-plugin-architecture.md#choosing-sites)). The user
+   adds a site themselves by pasting a site document into the app, which
+   validates it and saves it on; nothing is downloaded at run
    time and no plugin repository exists
    ([section 6](06-plugin-architecture.md#importing-a-site)). Removing an
    imported site reveals what it dimmed and leaves its collected rows for the

@@ -1,8 +1,11 @@
 ---
 type: ADR
 status: Proposed
+amended_by: "0041 (every site is on by default)"
 ---
 # ADR-0028: Site plugins and per-site choice
+
+**Amended on 2026-11-29 by [ADR-0041](0041-sites-on-by-default.md):** every supported site is now on by default, including a plugin added by an update; an explicit off is kept. The text below is kept as decided then.
 
 ## Context
 

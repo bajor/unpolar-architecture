@@ -24,10 +24,10 @@ authoritative; this page is a short reminder.
 | Bundled site plugin | The TypeScript, `plugin.json` and fixtures the project writes for one website (X, YouTube and later others) in the sites repository, listed in the registry's `sites` field and signed with the extension. It supplies DOM knowledge only; the host in `content-filtering` owns every behavior. Section 6, [ADR-0038](../adr/0038-site-plugins-repository.md). |
 | Sites repository | `et/unpolar/unpolar-sites`: the `SitePlugin` contract, the bundled plugins, the site-document format with its validator, fixtures and engine, and the published site documents the app links to on entire.com. The product pins it through pnpm. [Section 5.1](../05-monorepo.md#51-repository-set). |
 | Site document | The JSON document an imported plugin is: at most 8,192 bytes declaring a format version, a name, up to 4 `https` match patterns and up to 8 item rules of validated selectors. It is data that bundled code reads, never code. [Section 6](../06-plugin-architecture.md#the-site-document). |
-| Imported site | A site the user added by pasting a site document into the app: named by the document, identified by the document's SHA-256, saved off, never fetched or updated, and not renameable. Sections 2.0 and 6, [ADR-0035](../adr/0035-imported-site-plugins.md). |
+| Imported site | A site the user added by pasting a site document into the app: named by the document, identified by the document's SHA-256, saved on, never fetched or updated, and not renameable. Sections 2.0 and 6, [ADR-0035](../adr/0035-imported-site-plugins.md). |
 | Site-document engine | The single bundled content script, from the sites repository, that reads every imported site document and implements the SitePlugin contract for it. [Section 6](../06-plugin-architecture.md#the-site-document-engine). |
 | Site catalog | `shared/contracts/sites/catalog.json`, generated from the `sites` field and the pinned plugins' `plugin.json` files: each bundled plugin's `SiteId`, name, match patterns and what it reads. Imported sites are not in it. Section 6. |
-| Site status | What the popup and the app show for each site: `Paused`, `Off`, `NeedsSafariAccess`, `Degraded` or `On`, computed by a pure function in `filter-settings`. Section 6. |
+| Site status | What the popup and the app show for each site: `Superseded`, `Unsupported`, `Paused`, `Off`, `NeedsSafariAccess`, `Degraded` or `On`, computed by a pure function in `filter-settings`. Section 6. |
 
 ## Models and training
 

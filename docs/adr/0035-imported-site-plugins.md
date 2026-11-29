@@ -2,8 +2,11 @@
 type: ADR
 status: Proposed
 amends: "0028 (site plugins are bundled code only)"
+amended_by: "0041 (an import is saved on; supersession keeps choices)"
 ---
 # ADR-0035: An imported site plugin is a document the user pastes
+
+**Amended on 2026-11-29 by [ADR-0041](0041-sites-on-by-default.md):** a confirmed import is now saved on, and a document a bundled plugin replaces keeps the user's choice. The text below is kept as decided then.
 
 ## Context
 

@@ -52,7 +52,7 @@ boundaries start at their [scheduled releases](25-roadmap.md#254-releases-after-
 
 | Boundary | Allowed data | Authority and restrictions |
 |---|---|---|
-| Page to extension | Bounded selected text and minimal identity/context, only from sites the user turned on and Safari allows ([section 6](06-plugin-architecture.md#choosing-sites)) | Treat page content as hostile data; validate origin, size and schema |
+| Page to extension | Bounded selected text and minimal identity/context, only from sites that are on and that Safari allows ([section 6](06-plugin-architecture.md#choosing-sites)) | Treat page content as hostile data; validate origin, size and schema |
 | JavaScript to native extension | Typed bounded request with correlation/generation IDs | Validate again; reject stale or malformed inputs; no arbitrary commands |
 | Extension to App Group | Durable marked captures with their OK samples, and outbox | Process-safe transaction; account partition; one logical write authority |
 | Device to CloudKit | Marked captures and OK samples, the configuration (site switches, imported site documents and filters) with its revision history, and sync metadata | User account only; account change never reassigns old queued content |

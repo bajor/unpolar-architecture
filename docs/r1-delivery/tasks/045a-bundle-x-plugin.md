@@ -7,7 +7,7 @@ status: Planned
 ---
 # 045a. Bundle the X plugin
 
-**[design choice]** A plugin reaches users only through a protected pin and a protected `sites` entry in the product, and starts off for everyone.
+**[design choice]** A plugin reaches users only through a protected pin and a protected `sites` entry in the product, and starts on for everyone who has not turned it off.
 
 ## Read first
 
@@ -29,7 +29,7 @@ status: Planned
 
 ## Verification and evidence
 
-SITE-01: the regenerated manifest has no `<all_urls>` and no host outside the catalog; a `sites` entry for a plugin the pinned package lacks fails. A fresh profile and an existing one both show X off. The policy-gate block holds the change for a maintainer.
+SITE-01: the regenerated manifest has no `<all_urls>` and no host outside the catalog; a `sites` entry for a plugin the pinned package lacks fails. A fresh profile shows X on, reading nothing until Safari allows x.com; with Safari denying it, X shows `NeedsSafariAccess` and its switch stays on. The policy-gate block holds the change for a maintainer.
 
 ## Stop conditions
 

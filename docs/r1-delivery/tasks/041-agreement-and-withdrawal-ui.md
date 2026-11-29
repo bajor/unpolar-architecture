@@ -22,7 +22,7 @@ status: Planned
    with one initially unticked acceptance control bound to their exact digests.
 2. Compose existing consent transitions for first use, changed documents and
    withdrawal. Follow task 002's deletion path without implicit data erasure.
-3. Show the generated all-off site onboarding and qualified Safari access guidance.
+3. Show the generated all-on site onboarding, where the user turns off any site, and qualified Safari access guidance.
    Explain paired samples, sensitivity and backup limitations without anonymity claims.
 4. Exclude active model, sync, export and training controls or notices suggesting
    those capabilities already work. Task 062 later audits the completed behavior.

@@ -23,7 +23,7 @@ status: Planned
    control with one OK sample, dim and reveal, and generation checks.
 2. Register and unregister the engine with `scripting.registerContentScripts`
    for each imported site that is on and granted, and request that document's
-   host access inside the popup switch's own handler.
+   host access inside the handler of the popup's Allow button or switch.
 3. Record the Safari behaviour checks for the request route and for
    registration surviving a restart, as
    [section 6](../../06-plugin-architecture.md#activation-on-a-page) requires

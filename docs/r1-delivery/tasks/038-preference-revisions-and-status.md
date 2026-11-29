@@ -19,7 +19,9 @@ status: Planned
 ## Deliver
 
 1. Implement pure global/per-site commands with expected revisions, catalog-derived
-   IDs, approved defaults and explicit conflicts. Persist through the protected store.
+   IDs, the on-by-default rule (a site without a stored choice is on), `AdoptCatalog`
+   and explicit conflicts ([ADR-0041](../../adr/0041-sites-on-by-default.md)).
+   Persist through the protected store.
 2. Compute status from current consent, activation choices, available Safari access
    information and plugin health. Preserve unknown future IDs as inactive.
 3. Keep R1 collection status independent of model presence; there is no loader,
@@ -27,8 +29,10 @@ status: Planned
 
 ## Verification and evidence
 
-Generate catalog additions/removals, unknown IDs and concurrent commands. Show
-every new site starts off and stale revisions cannot overwrite newer choices.
+Generate catalog additions/removals, superseded documents, unknown IDs and
+concurrent commands. Show every new site starts on, a stored off survives every
+catalog change and moves to a superseding bundled plugin, and stale revisions
+cannot overwrite newer choices.
 Verify status precedence against the approved native contract, including unknown access.
 
 ## Stop conditions
@@ -39,4 +43,4 @@ availability as the R1 enablement condition. Unspecified defaults return to task
 ## Acceptance
 
 One revisioned state determines collection activation consistently for both UIs,
-with explicit stale-write handling and no accidental site activation.
+with explicit stale-write handling, every site on by default and no lost explicit off.

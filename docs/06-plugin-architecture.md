@@ -19,13 +19,14 @@ product pins and builds into the extension
 [section 5.4](05-monorepo.md#54-module-registry)). No plugin code is
 downloaded or remotely installed, in either kind. An imported plugin adds a
 site the project did not write, and it is data, not code: the user pastes a
-document, the app validates it, and one bundled engine reads it. The user
-chooses which plugins of either kind run and turns each one on or off in the
-extension popup or in the app, and every site starts off (REQ-SITE-CHOICE,
-REQ-IMPORTED-SITES). Decision records:
-[ADR-0028](adr/0028-site-plugins-and-site-choice.md),
-[ADR-0035](adr/0035-imported-site-plugins.md) and
-[ADR-0038](adr/0038-site-plugins-repository.md).
+document, the app validates it, and one bundled engine reads it. Each
+supported website resolves to one effective plugin of either kind. The user
+turns each one on or off in the extension popup or in the app, and every site
+is on until the user turns it off (REQ-SITE-CHOICE, REQ-IMPORTED-SITES).
+Decision records: [ADR-0028](adr/0028-site-plugins-and-site-choice.md),
+[ADR-0035](adr/0035-imported-site-plugins.md),
+[ADR-0038](adr/0038-site-plugins-repository.md) and
+[ADR-0041](adr/0041-sites-on-by-default.md).
 
 ## Official platform constraints
 
@@ -128,8 +129,9 @@ plugin directory, its `plugin.json` and its fixtures; here the moved pin, the
 `sites` entry, the journeys and the regenerated files. The `sites` field and
 `pnpm-lock.yaml` are protected
 ([section 20.4](20-enforcement.md#204-protected-paths)) because each widens
-what the extension can read. A new plugin starts off for every user, so an app
-update never starts reading a site the user did not turn on.
+what the extension can read. A new plugin starts on for every user who has
+not turned that site off, and it reads nothing until Safari allows unpolar on
+the site ([Choosing sites](#choosing-sites)).
 
 ## The site document
 
@@ -173,9 +175,18 @@ document and a bundled plugin, may not have overlapping match patterns: the
 import is refused and names the plugin it collides with, because one page
 belongs to one plugin, with one dim, one minus control and one capture path.
 A later update can add a bundled plugin for a host a saved document already
-names. The bundled plugin wins, because it is reviewed code: the document is
-switched off and marked superseded, the user is told and can remove it, and the
-engine registers for no host a bundled plugin matches. Nothing runs both.
+names. The bundled plugin wins, because it is reviewed code, and becomes the
+effective plugin for those hosts. **[design choice]** A document is superseded
+as a whole when a bundled plugin matches any of its patterns, because one
+document is one site with one choice: it is kept with status `Superseded`, the
+engine is not registered for it, and nothing runs both. The user is told,
+including which of the document's hosts no bundled plugin covers, so they can
+remove it and import a document for those hosts only. On a device that
+recorded the supersession, the document stays superseded even if a later
+catalog drops that plugin; the user's off moves to
+the bundled plugin, and the document's own switch is disabled
+([Choosing sites](#choosing-sites) item 3,
+[ADR-0041](adr/0041-sites-on-by-default.md)).
 
 ## Importing a site
 
@@ -198,7 +209,11 @@ Legend: --> next step; [ ] what the user sees; ( ) what the app does
                                                 format]
                                                     |
                                                     v
-                                                [confirm] --> (save, site off)
+                                                [confirm] --> (save, site on)
+                                                                  |
+                                                                  v
+                                         [site listed On; reads nothing until
+                                          Safari allows its hosts]
 ```
 
 1. **Validation refuses, it never repairs.** A document that fails any rule is
@@ -212,13 +227,20 @@ Legend: --> next step; [ ] what the user sees; ( ) what the app does
    removes links, addresses, e-mail addresses and numbers and not names
    ([section 31.2](31-privacy-consent-and-legal-notices.md#312-redaction-on-the-device-before-storage)),
    and that what it reads there is stored when the user presses minus.
-3. **Saved off.** A confirmed import commits a new imported-site revision
-   holding the document, its digest and the time, with the site off. Turning it
-   on is the same act as for a bundled site.
+3. **Saved on.** A confirmed import commits a new imported-site revision
+   holding the document, its digest and the time. No site choice is written,
+   so the new site is on (REQ-SITE-CHOICE). It reads nothing until Safari
+   allows its hosts, which the app cannot request: the confirmation screen
+   says to allow them with the popup's Allow button or in Safari's settings
+   ([the engine](#the-site-document-engine), item 4), and the site's row
+   shows its status line from the wording table
+   ([Choosing sites](#choosing-sites) item 6). Turning it off is the same act
+   as for a bundled site.
 4. **One import, kept.** Nothing re-reads the source, so an imported site
    cannot change behind the user. Text pasted again with any change is a
-   different site, because identity is the document's SHA-256; it is saved off,
-   and the user removes the old one if they want it gone.
+   different site, because identity is the document's SHA-256. If its patterns
+   overlap the old document's, the import is refused until the user removes the
+   old one; otherwise it is saved on as a separate site.
 5. **Removal.** Removing an imported site commits a revision without it, the
    engine is unregistered and everything it dimmed is revealed. The rows
    collected on that site stay, with their site ID, until the user removes them
@@ -252,17 +274,20 @@ generated catalog keep listing bundled plugins only (GEN-01,
    `scripting.registerContentScripts` for the patterns of each imported site
    that is on and whose host access is granted, and unregisters it when that
    site goes off or is removed, so a site that is off loads no unpolar code.
-4. **Host access.** Turning an imported site on in the popup asks Safari for
-   that document's patterns with `permissions.request`, inside the switch's own
-   handler, which is where the API allows it (platform constraints above). The
-   app cannot ask, so an imported site turned on in the app stays
-   `NeedsSafariAccess` until the user uses the popup or Safari's settings.
+4. **Host access.** An imported site that is on and `NeedsSafariAccess` shows
+   an Allow button in the popup. Pressing it, or turning the site back on in
+   the popup, asks Safari for that document's patterns with
+   `permissions.request` inside that control's own handler, which is where the
+   API allows it (platform constraints above). The app cannot ask, so an
+   imported site stays `NeedsSafariAccess` after its import, and after the user
+   turns it on in the app, until the user uses the popup or Safari's settings.
    Because a requested origin must already be declared, the manifest's optional
    host access is exactly one entry, `https://*/*`, and nothing else: no
    `http`, and no required host outside the catalog (SITE-01). It is optional,
    so it grants nothing until the user agrees in Safari, and the extension
-   requests only the patterns of a saved imported document the user has just
-   turned on, never a wider pattern and never a pattern of its own (SITE-02).
+   requests only the patterns of a saved imported document that is on, from
+   the user's press in the popup, never a wider pattern and never a pattern of
+   its own (SITE-02).
 5. **Degraded, not guessed.** A rule that matches no element, or an element
    with no text, makes the engine report degraded extraction for that page: it
    dims nothing there, other plugins continue, and an empty extraction never
@@ -284,19 +309,29 @@ which of the user's filters run on each site, at most 10
 ([section 30.5](30-inference-placement.md#305-filters-at-inference),
 [ADR-0039](adr/0039-filters-attach-to-sites.md)).
 
-Four conditions must hold before a plugin does anything on a page. The first
-three are unpolar settings; the fourth belongs to Safari.
+The effective plugin for a page is the bundled plugin that matches it,
+otherwise the one saved imported document that matches it and is not
+superseded ([the site document](#the-site-document) refuses overlaps;
+REQ-SITE-CHOICE). Four conditions must hold before the
+effective plugin does anything on a page. The first three are unpolar
+settings; the fourth belongs to Safari. On a fresh install, the agreement and
+Safari's access are the only ones that do not yet hold.
 
 ```text
 Legend: --> checked next, only when the previous condition holds
-        [ ] condition; below it, where the user changes it
+        [ ] condition; below it, its default and where the user changes it
 
 [agreement accepted] --> [filtering on] --> [site on] --> [Safari allows site]
- app, first launch       popup or app      popup or app     Safari settings
-                                                                   |
-                                                                   v
-                                                  plugin reads the page, dims
-                                                  and shows the minus control
+ not accepted; app,       on; popup or       on; popup     Safari's choice;
+ first launch             app                or app        Safari settings
+                                                           or popup Allow
+                                                                 |
+                                                                 v
+                                          plugin reads the page and shows the
+                                          minus control; it dims an item only
+                                          when an active filter attached to
+                                          the site covers it; no filter
+                                          attached: nothing is dimmed
 ```
 
 1. **Where the user chooses.** The extension popup shows the current tab's
@@ -307,33 +342,82 @@ Legend: --> checked next, only when the previous condition holds
    that the app checked only their format. The app's Settings shows the same list and
    is also where a document is pasted and removed. After the agreement
    ([section 31.5](31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)),
-   onboarding shows the list with every site off, asks the user to turn on the
-   sites they want, and then explains how to allow exactly those sites in
+   onboarding shows the list with every site on, lets the user turn off any
+   site they do not want, and then explains how to allow the sites left on in
    Safari.
-2. **Default.** **[design choice]** Every site starts off, including a plugin
-   added by a later update and a document the user has just imported; the popup
-   and the app mark it as new until the user has seen it in the list.
+2. **Default.** Every effective plugin is on until the user turns it off: each
+   bundled site on a fresh install, a plugin added by a later update and a
+   document the user has just imported. The switch for all filtering is also
+   on by default **[design choice]**. The popup and the app mark a site added
+   by an update or an import as new until the user has seen it in the list:
+   this device's `DeviceSiteState` records the `SiteId`s the user has seen
+   listed, outside the synced configuration, and onboarding's list records
+   every catalog site, so on a fresh install no
+   site is marked new. An explicit off is kept through every update (item 3).
 3. **Ownership.** `filter-settings` owns the choices: one on/off value for all
-   filtering and one per `SiteId`, inside the immutable preferences revision,
-   and it owns the imported-site revision that holds the documents themselves
+   filtering and, per `SiteId`, the user's explicit choice, inside the
+   immutable preferences revision; a site with no stored choice is on. It
+   also owns the imported-site revision that holds the documents themselves
    ([section 7](07-module-catalog-contracts.md#important-boundaries)). A switch
    sends `SetSiteFiltering(siteId, on | off, expectedRevision)` from the popup
    through the background script to the native extension, which commits the
-   new revision to the App Group store. The popup and the background display
-   and relay that revision; they keep no second copy that could disagree.
+   new revision to the App Group store. Whenever the native extension or the
+   app opens the store or receives a synced revision while the catalog
+   matches any saved document, it runs `AdoptCatalog`, whose rule
+   [section 7](07-module-catalog-contracts.md#important-boundaries) owns: it
+   records the supersession in this device's `DeviceSiteState` and moves an
+   explicit off, including one that syncs in later, to the bundled plugin.
+   Until it first commits, that bundled plugin is
+   `Paused(settingsPending)`, so a conflict (retried on the new revision) or
+   a failed write never lets it read
+   ([ADR-0041](adr/0041-sites-on-by-default.md)). Removing an imported
+   document also drops its stored choice, so pasting the same text again
+   gives a new site that is on.
+   The popup and the background
+   display and relay that revision; they keep no second copy that could
+   disagree.
 4. **Sync.** With iCloud sync on (R3), site choices and imported documents
    sync with the filters as one configuration
    ([section 9](09-data-architecture.md#configuration-sync-and-restorable-history)),
-   so a site imported on one device appears on the others with its switch.
+   so a site imported on one device appears on the others with its switch. A
+   site choice merges by its effective value (section 9 item 4).
    Safari's website access is set per device and never synced, so a site
    turned on from another device runs on this device only where Safari
    already allows it; otherwise its status is `NeedsSafariAccess`.
 5. **Status.** The native extension computes one `SiteStatus` per plugin of
    either kind with a pure function in `filter-settings`; the popup and the app only display
-   it. `SiteStatus` is `Paused(agreementMissing | filteringOff)`, `Off`,
-   `NeedsSafariAccess`, `Degraded(reason)` or `On`, decided in that order.
-   `Degraded` means the plugin reported broken extraction on the current page;
-   it dims nothing there.
+   it. `SiteStatus` is `Superseded(SiteId)`, `Unsupported(format)`,
+   `Paused(agreementMissing | filteringOff | settingsPending)`, `Off`, `NeedsSafariAccess`,
+   `Degraded(reason)` or `On`, decided in that order. `Unsupported` is a
+   saved document whose `format` this version does not read. `Degraded` means the plugin reported broken
+   extraction on the current page; it dims nothing there. Safari denying
+   access yields `NeedsSafariAccess` and never changes the stored choice.
+   With each status the native extension sends the number of active filters
+   attached to the site, so the popup can say when nothing will be dimmed.
+6. **Popup and app wording [design choice].** Each status has one line, the
+   same in the popup and in the app's site list. The text is the R1 English
+   source string; collection wording applies until a model is active
+   ([ADR-0034](adr/0034-inference-ships-in-r1.md)). The first matching row
+   applies, so a site with no model active shows the collection line whatever
+   its filters.
+
+| Status | Line shown under the site's switch |
+|---|---|
+| `On`, Safari's access `unknown` and no plugin report from the current tab | "On where Safari allows unpolar." |
+| `On`, no model active | "On. Collecting: minus saves what you mark." |
+| `On`, no filter attached | "On. No filters for this site, so nothing is dimmed. Minus still saves." |
+| `On`, at least one filter attached | "On. Filters here: 3." (the count) |
+| `NeedsSafariAccess` | "On, but Safari has not allowed unpolar here. Allow it in Safari to start." The popup adds an Allow button for an imported site and a link to Safari's settings for a bundled one |
+| `Off` | "Off. unpolar reads nothing here." |
+| `Paused(filteringOff)` | "Paused: all filtering is off." |
+| `Paused(agreementMissing)` | "Paused: accept the agreement in the unpolar app." |
+| `Paused(settingsPending)` | "Paused while unpolar updates this site's settings." |
+| `Degraded(reason)` | "On, but unpolar cannot read this page. Nothing is dimmed." |
+| `Superseded(SiteId)` | "No longer runs: a built-in plugin took over this site. Remove it before importing a document for the hosts the built-in plugin does not cover." |
+| `Unsupported(format)` | "Needs a newer unpolar to read this site document." |
+
+A site added by an update or an import also shows "New" beside its name until
+the user has seen it in the list.
 
 ### Activation on a page
 
@@ -366,6 +450,12 @@ Legend: --> checked next, only when the previous condition holds
    its PERF-04 byte cap, and one message to the background. No native message
    is sent once the background holds the site states, except the one revision
    check per visibility change in step 4 (PERF-06).
+6. **On, with no filter.** On a site that is on with no active filter
+   attached, the host sends no item to inference and dims nothing. It still
+   shows the minus control and keeps the scrolled-past list for OK samples,
+   because collection does not depend on filters (REQ-MINUS-UNDO). Attaching
+   the first filter takes effect at the next filter revision, like any
+   attachment ([section 30.5](30-inference-placement.md#305-filters-at-inference)).
 
 **[assumption]** Apple's pages do not state the following Safari behaviors.
 PR [5/8] checks each on the simulator and one device before the first plugin
@@ -377,8 +467,9 @@ merges ([section 25.2](25-roadmap.md#252-prs)):
   popup shows `NeedsSafariAccess` for the current tab only when the plugin's
   content script did not report there, and links to Safari's settings.
 - `optional_host_permissions` with `permissions.request` lets the popup ask
-  for a site's access when the user turns it on. If it does, hosts move there
-  and Safari never asks about a site that is off. If not, Safari may show its
+  for a site's access when the user presses Allow or turns the site on. If it
+  does, bundled hosts move there too, every site gets the Allow button, and
+  Safari never asks about a site that is off. If not, Safari may show its
   badge on a site that is off, and the popup explains that the user can set
   that site to Deny.
 - Safari fires `visibilitychange` on every open tab when the user returns to
@@ -447,8 +538,8 @@ Unknown required capability means unsupported, not guessed behavior. A site ID
 this app version does not know follows the rule in
 [section 7](07-module-catalog-contracts.md#common-contract-vocabulary). A saved
 document whose `format` this version does not read, for example one stored by a
-newer version of the app, is unsupported, not guessed: its site cannot be
-turned on, and the app says which version it needs. Platform
+newer version of the app, is unsupported, not guessed: its status is
+`Unsupported(format)` and it does not run even while its switch is on. Platform
 permission loss, private browsing/profile separation, service-worker unload,
 request cancellation, app-not-running and native extension termination are required
 scenarios, alongside each site's captured synthetic DOM fixtures.
@@ -462,11 +553,34 @@ changes only its plugin directory, `plugin.json` and fixtures in the sites
 repository, and here the pin, its `sites` entry, its journeys and the generated
 catalog and manifest, without a new global implementation directory.
 
+For defaults (REQ-SITE-CHOICE, [ADR-0041](adr/0041-sites-on-by-default.md)),
+each case gives the starting state, the event and the expected result:
+
+| Case | Given | When | Then |
+|---|---|---|---|
+| Fresh install | No stored preferences; X and YouTube in the catalog | The user accepts the agreement and opens the popup | Filtering is on, both sites are on and not marked new, and each shows `NeedsSafariAccess` (or "On where Safari allows unpolar." while Safari's access is `unknown`) and reads nothing until Safari allows it |
+| Fresh install, allowed | As above, Safari allows x.com, no filter attached | A feed loads on x.com | The plugin reads items and shows the minus control, sends nothing to inference and dims nothing; the popup shows the no-filter line |
+| Agreement missing | Fresh install, agreement not accepted | A page loads on x.com | `Paused(agreementMissing)`; zero extracted items, native messages and minus controls |
+| Filtering off | Both sites on | The user turns all filtering off | Both show `Paused(filteringOff)`; dimmed items are revealed; the site switches stay on |
+| Denied permission | YouTube on; Safari set to Deny for youtube.com | A page loads on youtube.com | `NeedsSafariAccess`; no unpolar code reads the page; the stored choice is unchanged, and allowing it in Safari later starts the site without another unpolar switch |
+| Denied import access | A confirmed import, the user declines Safari's prompt from Allow | A page loads on the document's host | `NeedsSafariAccess`; the engine is not registered; the switch stays on |
+| Upgrade, new site | The user turned YouTube off; an update adds plugin Z | The updated extension first answers site state | Z is on and marked new; YouTube stays off; X is unchanged |
+| Upgrade, Safari allows all websites | Safari set to allow the extension on every website; an update adds plugin Z | The first page loads on Z's site | Z reads the page at once, before the user has seen its "New" marker; the run records that first load ([section 18](18-risks-and-unknowns.md)) |
+| Upgrade, replacement of an off import | A saved document for host h, turned off; an update adds a bundled plugin for h | The updated app or extension first opens the store | `AdoptCatalog` records off for the bundled plugin; the document is `Superseded` and nothing runs on h; removing the document leaves the bundled plugin off |
+| Upgrade, replacement of an on import | As above, but the document had no stored choice | Same | The bundled plugin is on; the document is `Superseded`; only the bundled plugin runs on h |
+| Upgrade, already chosen | The bundled plugin's `SiteId` already has a stored choice from a synced device | Same | `AdoptCatalog` keeps the stored choice |
+| Upgrade, settings write fails | As in the off-import case, but the App Group store cannot be written | The updated extension answers site state | The bundled plugin is `Paused(settingsPending)` and reads nothing until `AdoptCatalog` commits |
+| Removal and re-import | An imported site the user turned off, then removed | The user pastes the same text again and confirms | Its stored off was dropped with it, so the site is on |
+| Upgrade, off arrives by sync | A saved document for host h, turned off on another device; an update adds a bundled plugin for h before that off syncs | The synced revision arrives | `AdoptCatalog` runs again, although the pair is already recorded, and records off for the bundled plugin, unless the user has since chosen for it; until then the bundled plugin reads h (section 18) |
+| Upgrade, partial overlap | A saved document for h1 and h2, on; an update adds a bundled plugin for h1 only | Same | The document is `Superseded` as a whole; the bundled plugin runs on h1; the app says h2 is no longer covered and offers removal |
+| Later removal of the bundled plugin | A superseded document; a later catalog drops its bundled plugin | Same | On this device the recorded pair keeps the document `Superseded`; nothing runs on its hosts until the user removes it; pasting the same text again then gives a new site that is on |
+| Downgrade or older device | A synced choice names a `SiteId` this version does not know | Any | The choice is preserved and inactive, and no site runs for it |
+
 For imported sites: a document that breaks any rule of
 [the shape above](#the-site-document) is refused with the field that failed and
 nothing is stored; a document whose patterns overlap another plugin's is
-refused; a confirmed import is saved off and reads nothing until the user turns
-it on and Safari grants its hosts; the same text always gives the same site and
+refused; a confirmed import is saved on and reads nothing until Safari grants
+its hosts; the same text always gives the same site and
 changed text gives a different one; no code path evaluates, compiles or injects
 a document's text; the app issues no request to import; and removing an
 imported site reveals its dimmed items and leaves its collected rows

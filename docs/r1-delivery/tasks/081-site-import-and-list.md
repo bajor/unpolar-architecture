@@ -7,7 +7,7 @@ status: Planned
 ---
 # 081. Paste, preview and manage imported sites in the app
 
-**[design choice]** The user sees exactly what the document says before it is saved, and the app never renames it, fetches it or turns it on by itself.
+**[design choice]** The user sees exactly what the document says before it is saved, and the app never renames it or fetches it; a confirmed import is on, like every site.
 
 ## Read first
 
@@ -34,12 +34,12 @@ status: Planned
 
 ## Verification and evidence
 
-SITE-02's journey: paste a fixture document, read the preview, confirm, find the site off in both lists, remove it. PRIV-03 file-protection and backup-flag checks for the new store. Per-app UX and visual checks of tasks P10 and P12. Observation evidence that no network request is made on any import path.
+SITE-02's journey: paste a fixture document, read the preview, confirm, find the site on and reading nothing until Safari allows it, in both lists, turn it off and on, remove it. PRIV-03 file-protection and backup-flag checks for the new store. Per-app UX and visual checks of tasks P10 and P12. Observation evidence that no network request is made on any import path.
 
 ## Stop conditions
 
-Do not offer a rename, an update-from-source action, a document index, a rating or a recommendation. Do not activate an import, pre-tick anything or store a document before the user confirms.
+Do not offer a rename, an update-from-source action, a document index, a rating or a recommendation. Do not pre-tick anything, store a document before the user confirms, or request Safari access from the app.
 
 ## Acceptance
 
-A user pastes a document, sees exactly what it declares, confirms it, finds the site off everywhere it is listed, and can remove it without touching their collected rows.
+A user pastes a document, sees exactly what it declares, confirms it, finds the site on everywhere it is listed, with the Safari access it still needs, and can remove it without touching their collected rows.

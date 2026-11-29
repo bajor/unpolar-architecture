@@ -252,10 +252,13 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
    shows only the agreement and the Safari extension does nothing: it reads,
    classifies and stores nothing, and pages stay unchanged.
 2. **The summary states at least:**
-   - unpolar reads the text of items only on the sites the user turns on,
-     each site off until then
-     ([section 6](06-plugin-architecture.md#choosing-sites)), and classifies
-     it on the device;
+   - unpolar reads the text of items only on supported sites that are on and
+     that the user allows in Safari; every supported site is on until the user
+     turns it off, including a site added by an update and a site the user
+     imports, and a site turned off stays off
+     ([section 6](06-plugin-architecture.md#choosing-sites)); unpolar
+     classifies the text on the device, and on a site with no filter attached
+     it dims nothing;
    - what the user marks with minus is stored on their devices after
      redaction (31.2), together with one random item they scrolled past
      without marking (an OK sample). Data stays until manual removal unless the
@@ -306,13 +309,14 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
 5. **Withdrawal.** Withdrawing the agreement in Settings stops the extension
    and offers to delete all collected data (31.1 item 5).
 6. **Sites and Safari access.** After the agreement, onboarding shows every
-   site plugin, all off, with what unpolar reads on each, and the user turns
-   on the sites they want. An imported site is shown the same way, with its
-   patterns and selectors instead of a description, and turning it on asks
-   Safari for its hosts. Before sending the user to Safari's settings, the
-   app explains that Safari will warn that the extension can read and change
-   pages on the supported sites, that unpolar acts only on the sites the user
-   turned on, and that the user can allow just those sites in Safari.
+   site plugin, all on, with what unpolar reads on each, and the user turns
+   off any site they do not want. An imported site is shown the same way,
+   with its patterns and selectors instead of a description, and the popup's
+   Allow button asks Safari for its hosts. Before sending the user to
+   Safari's settings, the app explains that Safari will warn that the
+   extension can read and change pages on the supported sites, that unpolar
+   acts only on the sites left on, and that the user can allow just those
+   sites in Safari.
 7. **Always reachable in Settings:** the agreement and its version, the
    consent record, the site list with its switches (section 6), the iCloud
    sync setting, the configuration history with restore and its deletion
@@ -330,7 +334,7 @@ the processing assessment in 31.9 addresses authority, not technical tests alone
 | Document | Must state |
 |---|---|
 | Terms of Use | unpolar is free; it is provided as is to the extent applicable law allows, and consumers keep the mandatory rights of their country; the user writes their own filters and thresholds; model results are probabilities, can be wrong and are not judgments about facts or people; any item can be revealed; unpolar is not a parental-control, safety or moderation tool; imported models are the user's responsibility; the code is Apache-2.0; Apple's standard EULA governs App Store distribution; how to contact the developer |
-| Privacy Policy | who the developer is and how to contact them; that the developer collects no data (31.1); what the app reads, processes and stores on the device (for each item only the first part of its text, up to a fixed limit), why and for how long; that it reads only on the sites the user turns on, with the list of site plugins and what each reads shown in the app from the site catalog, so a new plugin changes neither this policy nor the agreement (section 6); on-device redaction (31.2); iCloud uses the user's own Apple account and keeps the 100 most recent configurations of sites and filters until the user deletes them (section 9); exports go only where the user sends them; how to delete everything and withdraw each consent; the user's rights; no tracking, advertising or sale of data; how changes are announced |
+| Privacy Policy | who the developer is and how to contact them; that the developer collects no data (31.1); what the app reads, processes and stores on the device (for each item only the first part of its text, up to a fixed limit), why and for how long; that it reads only on supported sites that are on, every one on until the user turns it off, with the list of site plugins and what each reads shown in the app from the site catalog, so a new plugin changes neither this policy nor the agreement (section 6); on-device redaction (31.2); iCloud uses the user's own Apple account and keeps the 100 most recent configurations of sites and filters until the user deletes them (section 9); exports go only where the user sends them; how to delete everything and withdraw each consent; the user's rights; no tracking, advertising or sale of data; how changes are announced |
 | Acknowledgements | license texts and notices of the actual shipped assets and dependencies, including the capture tokenizer and the selected model and runtime assets in R1, generated from root `licenses.yaml` and the lock files; model-specific notices follow section 14 |
 | AI notice | from the release that ships inference, which is R1 ([ADR-0034](adr/0034-inference-ships-in-r1.md)), in onboarding and Settings: unpolar uses machine-learning models on the device; they make mistakes; dimming is a suggestion the user controls. On a platform whose model has not qualified, the notice states collection only |
 
