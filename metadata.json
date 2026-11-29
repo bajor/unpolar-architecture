@@ -1,0 +1,57 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01M8M39XJH3GZWAW06J4E7D9ME",
+  "strategy": "manual-commit",
+  "branch": "site-default-on",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "docs/02-product-business-architecture.md",
+    "docs/06-plugin-architecture.md",
+    "docs/07-module-catalog-contracts.md",
+    "docs/09-data-architecture.md",
+    "docs/18-risks-and-unknowns.md",
+    "docs/20-enforcement.md",
+    "docs/27-functional-core-verification.md",
+    "docs/adr/0028-site-plugins-and-site-choice.md",
+    "docs/adr/0035-imported-site-plugins.md",
+    "docs/adr/0040-sites-on-by-default.md",
+    "docs/context/glossary.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 22,
+    "cache_creation_tokens": 20244,
+    "cache_read_tokens": 1783205,
+    "output_tokens": 13059,
+    "api_call_count": 10,
+    "subagent_tokens": {
+      "input_tokens": 4,
+      "cache_creation_tokens": 65176,
+      "cache_read_tokens": 54597,
+      "output_tokens": 181,
+      "api_call_count": 2
+    }
+  },
+  "redaction": {
+    "replacements": 0,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
