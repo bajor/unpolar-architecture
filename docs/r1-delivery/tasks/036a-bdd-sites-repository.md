@@ -24,9 +24,10 @@ declarations, under the [follow-up protocol](../bdd-follow-ups.md).
 This is the first follow-up in `et/unpolar/unpolar-sites`. Before writing
 scenarios, qualify a maintained Gherkin runner for this repository the way
 task P08 step 1 did: record its license and the maintainer's dependency
-approval, and add `make check-scenarios`, with P08's failure rules and
-BDD-01's `@task-` rule, to this repository's hooks and build. Later
-follow-ups in this repository reuse it.
+approval, and add `make check-scenarios`, with P08's failure rules, to this
+repository's hooks and build. The product checks this repository's `@task-`
+tags at the revision it pins (BDD-01). Later follow-ups in this repository
+reuse it.
 
 ## Behavior scenarios
 
@@ -53,10 +54,10 @@ Every scenario carries `@task-036a`; B1 and B2 also carry `@REQ-SITE-CHOICE`.
 - **A1.** Given the repository's manifests and lock file, when its
   dependencies are listed, then none is another unpolar repository
   ([ADR-0038](../../adr/0038-site-plugins-repository.md)).
-- **A2.** Given a violation of each gate existing at this commit whose stage
-  list includes C, when the pre-commit hook runs, then it fails naming the
-  gate and file; for each other gate this repository runs locally, the
-  command its row names fails the same way.
+- **A2.** Given a violation of each stage-S gate and each gate section 20.9
+  says holds there, existing at the commit under test, when the pre-commit
+  hook and `make check` run on it, then each fails naming the gate and file
+  in the hook or target that runs it.
 - **A3.** Given the repository root, when OSS-01 runs over it, then it finds
   Apache-2.0 in `LICENSE` and no private Premium reference
   (REQ-OPEN-SOURCE).

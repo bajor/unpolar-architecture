@@ -27,9 +27,9 @@ Every scenario carries `@task-049`; B1 to B3 also carry `@REQ-MINUS-UNDO`
 and `@REQ-PII-REDACTION`, and B4 `@REQ-NO-COLLECTION`.
 
 - **B1.** Given a fresh install, when the user accepts the agreement, grants
-  Safari access, turns X on, closes the containing app and marks a synthetic
-  X post, then reopening the app shows a stored pair whose mark and sample
-  are redacted and cut to the storage window.
+  Safari access, leaves X on by default, closes the containing app and marks
+  a synthetic X post, then reopening the app shows a stored pair whose mark
+  and sample are redacted and cut to the storage window.
 - **B2.** Given that pair, when the user undoes it through the real control
   and the device restarts, then the store holds neither the mark nor its
   sample.

@@ -11,9 +11,10 @@ status: Planned
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [080a](080a-site-document-in-the-app.md) enforces every rule of
 the site document at construction in the app, agrees with the sites
-repository's validator on the pinned fixtures, and saves imported sites off,
-under the [follow-up protocol](../bdd-follow-ups.md). The import screen
-arrives with task 081, so these scenarios drive `SiteDocument` and
+repository's validator on the pinned fixtures, and saves an imported site
+with no site choice, so it is on, under the
+[follow-up protocol](../bdd-follow-ups.md). The import screen arrives with
+task 081, so these scenarios drive `SiteDocument` and
 `ImportedSiteTransition` through the module's public API.
 
 ## Read first
@@ -24,7 +25,8 @@ arrives with task 081, so these scenarios drive `SiteDocument` and
 
 ## Behavior scenarios
 
-Every scenario carries `@task-080a` and `@REQ-IMPORTED-SITES`.
+Every scenario carries `@task-080a` and `@REQ-IMPORTED-SITES`; B6 also
+carries `@REQ-SITE-CHOICE`.
 
 - **B1.** Given each conformance fixture at the pinned sites tag, when a
   `SiteDocument` is constructed from its bytes, then the valid example is
@@ -39,11 +41,16 @@ Every scenario carries `@task-080a` and `@REQ-IMPORTED-SITES`.
   limit, and the 32 stay unchanged.
 - **B4.** Given a valid document saved twice with identical bytes, when the
   saved sites are listed, then one imported site exists, with one `SiteId`,
-  and it is off; given the same document with one changed byte, then a
-  second site exists with a different `SiteId`, also off.
+  and it is on, because the import wrote no site choice; given the same
+  document with one changed byte, saved once the first is removed, then it
+  has a different `SiteId` and is also on.
 - **B5.** Given a saved imported site and fixture collected rows that carry
   its `SiteId`, when the site is removed through `ImportedSiteTransition`,
   then no copy of the document remains and every one of those rows remains.
+- **B6.** Given a saved imported document turned off and a fixture catalog
+  that gains a bundled plugin matching one of its patterns, when
+  `AdoptCatalog` runs, then the bundled plugin is off and the document is
+  `Superseded`, and removing the document leaves the bundled plugin off.
 
 ## Architecture scenarios
 
@@ -66,10 +73,11 @@ On disposable branches:
 
 - Accept a document of 8,193 bytes: B1 fails.
 - Skip the overlap check against the generated catalog: B2 fails.
-- Save a new import on: B4 fails.
+- Write an off choice for a new import: B4 fails.
 - Delete the site's collected rows on removal: B5 fails.
+- Derive the bundled plugin's off from the document, not commit it: B6 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B5, A1 to A4 and the deviations above.
+B6, A1 to A4 and the deviations above.

@@ -40,7 +40,7 @@ Every scenario carries `@task-076`; B1 to B4 also carry
   an item is decided, then it fails open and stays visible, the context is
   cleared and the item is retried once at the next level.
 - **B5.** Given each step-down level, when items are decided, then every
-  active filter attached to the site is still asked with its whole question.
+  active filter of the site is still asked with its whole question.
 - **B6.** Given a fixture per-item latency budget, when N consecutive items
   exceed it and later items keep exceeding it, then the governor steps down
   one level and then pauses, items stay visible and the extension shows why.

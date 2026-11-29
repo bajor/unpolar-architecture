@@ -38,8 +38,9 @@ reports for each affected app.
    records from all three devices for that code; and, for each affected app,
    a passing UX report, visual report and `visual-check`.
 3. Add a device-lab step that repeats the delivered workload cases and reruns
-   the `@device` scenarios of the affected closure (BDD-01) on the pushed
-   revision for each affected app, under task 017a's per-device locks.
+   the `@device` scenarios of the affected closure that carry neither `@agent`
+   nor `@release` (BDD-01) on the pushed revision for each affected app,
+   under task 017a's per-device locks.
 4. No `soft_fail`. Each failure names the rule and file. Validate the YAML with
    `validate_pipeline`.
 

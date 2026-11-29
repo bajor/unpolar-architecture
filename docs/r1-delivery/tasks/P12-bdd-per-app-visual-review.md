@@ -60,4 +60,8 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B4, A1, A2 and the deviations above.
+B4, A1, A2 and the deviations above. Task P12 seeds text truncated at the
+largest accessibility size, but its step 4 lists no criterion for it; until
+the owner adds one or drops the seed
+([failure policy](../bdd-follow-ups.md#when-a-scenario-fails), item 4), the
+handoff records that case as blocked.

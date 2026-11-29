@@ -57,7 +57,7 @@ Every scenario carries `@task-063`.
 - **A3.** Given PERF-09's release cases run against the sealed candidate,
   when their results are checked, then every result names the sealed
   payload's digest, and a result from task 020a's test build is rejected
-  (`@device`).
+  (`@device`, `@release`).
 
 ## Seeded deviations
 

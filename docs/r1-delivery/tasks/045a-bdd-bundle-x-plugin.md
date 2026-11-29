@@ -10,10 +10,10 @@ status: Planned
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [045a](045a-bundle-x-plugin.md) bundles the X plugin only from
-the pinned sites tag and one protected `sites` entry, keeps X off for every
-profile until the user turns it on, and reports broken extraction as
-`Degraded`, under the [follow-up protocol](../bdd-follow-ups.md). Journeys
-run in Safari on task 020a's isolated fixture route.
+the pinned sites tag and one protected `sites` entry, starts X on for every
+profile, reading nothing until Safari allows x.com, and reports broken
+extraction as `Degraded`, under the [follow-up protocol](../bdd-follow-ups.md).
+Journeys run in Safari on task 020a's isolated fixture route.
 
 ## Read first
 
@@ -22,11 +22,12 @@ run in Safari on task 020a's isolated fixture route.
 
 ## Behavior scenarios
 
-Every scenario carries `@task-045a`; B1 to B3 also carry `@REQ-SITE-CHOICE`.
+Every scenario carries `@task-045a`; B1 to B3 and B5 also carry
+`@REQ-SITE-CHOICE`.
 
 - **B1.** Given a fresh profile, and a profile saved before this change, when
-  the popup and the app's site settings open, then both list X and show it
-  off.
+  the popup and the app's site settings open, then both list X with its
+  switch on.
 - **B2.** Given X off, when a synthetic X fixture page loads and the user
   scrolls, then the extension reads no post text and adds no control to the
   page.
@@ -34,6 +35,10 @@ Every scenario carries `@task-045a`; B1 to B3 also carry `@REQ-SITE-CHOICE`.
   read, when the page loads, then the popup shows X as `Degraded`.
 - **B4.** Given X on and a supported fixture page, when the page loads, then
   the popup shows X as `On`, not `Degraded`.
+- **B5.** Given a fresh profile with the agreement accepted, while Safari
+  does not allow unpolar on the fixture X host, when a fixture page loads,
+  then the popup shows X as `NeedsSafariAccess` with its switch on, and no
+  post text is read.
 
 ## Architecture scenarios
 
@@ -52,8 +57,9 @@ Every scenario carries `@task-045a`; B1 to B3 also carry `@REQ-SITE-CHOICE`.
 
 On disposable branches:
 
-- Start X on for profiles saved before the change: B1 fails.
+- Store off for X in profiles saved before the change: B1 fails.
 - Report `On` while the plugin finds no post: B3 fails.
+- Turn X off when Safari does not allow its host: B5 fails.
 - Add a host to the manifest by hand: A1 fails.
 - Drop SITE-01's check that the pinned package contains each `sites`
   entry's plugin: A2 fails.
@@ -61,4 +67,4 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B4, A1 to A4 and the deviations above.
+B5, A1 to A4 and the deviations above.

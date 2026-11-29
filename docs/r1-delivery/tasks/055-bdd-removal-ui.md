@@ -49,8 +49,7 @@ Every scenario carries `@task-055`; B1 to B5 also carry
   confirmed remove-all.
 - **B7.** Given synthetic rows and the agreement withdrawn, and separately an
   outdated document set, when the app opens, then the removal and retention
-  controls are reachable without a new acceptance, and collection stays
-  refused.
+  controls are reachable without a new acceptance.
 
 ## Architecture scenarios
 

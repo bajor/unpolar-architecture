@@ -88,8 +88,10 @@ Each scenario carries:
   [REQ table](../02-product-business-architecture.md#stable-requirement-references).
   TRACE-01 counts them (task 016). A scenario that only reads documents
   observes no portion and carries none.
-- `@device` when it needs a physical device, and `@agent` when it needs a
-  fresh agent session ([runs](#runs)).
+- `@device` when it needs a physical device, `@agent` when it needs a fresh
+  agent session, and `@release` when it needs a release artifact, such as
+  the sealed candidate or a TestFlight or Store build, or the owner's release
+  authorization ([runs](#runs)).
 
 ## What the scenarios check
 
@@ -144,7 +146,7 @@ for each rule below that the source card touches:
   behavior that only an external service shows, such as a Buildkite build,
   App Store Connect, TestFlight or the Store, is checked through its local
   equivalent where one exists, such as the pipeline file or the policy check;
-  otherwise in a `@device` scenario run under the source card's
+  otherwise in a `@release` scenario run under the source card's
   authorization, such as installing a TestFlight or Store build; and
   otherwise once, as recorded evidence in the handoff.
 - No failed, skipped, pending or undefined step, and no scenario that only
@@ -156,7 +158,8 @@ for each rule below that the source card touches:
   empty site catalog before task 045a, is asserted in a form that stays true
   ("no fixture site is listed") or recorded once in the handoff. A later card
   that changes a verified behavior on purpose updates the scenario in its own
-  change, and that card's follow-up checks the update.
+  change and names the card text that requires it, and that card's follow-up
+  checks the update.
 - Do not restate the source task's own tests. Where a source scenario or test
   already observes an outcome through the same public interface, cite it and
   prove it with a seeded deviation instead of writing a second one.
@@ -169,21 +172,27 @@ for each rule below that the source card touches:
 
 **[design choice]**
 
-- Plain scenarios, those tagged neither `@device` nor `@agent`, run in
-  `make check-scenarios` on the exact commit, from the pre-push hook (task
-  P14) and in the Buildkite build (task P15). After the follow-up merges they
-  keep running there as regression tests (BDD-01).
+- Plain scenarios, those tagged none of `@device`, `@agent` and `@release`,
+  run in `make check-scenarios` on the exact commit, from the pre-push hook
+  (task P14) and in the Buildkite build (task P15). After the follow-up
+  merges they keep running there as regression tests (BDD-01).
 - `@device` scenarios run on the floor iPhone, iPad and Mac through task
-  017a's executor and per-device locks, and from task P15 on in its
-  device-lab step, which reruns those of the affected closure. A missing
-  device fails the run, and a simulator never stands in for a device.
+  017a's executor and per-device locks. From task P15 on, its device-lab step
+  reruns those of the affected closure that carry neither `@agent` nor
+  `@release`. A missing device fails the run, and a simulator never stands in
+  for a device.
 - `@agent` scenarios start a fresh harness session on a disposable fixture
   branch, as the source card's qualification does. They run when the
-  follow-up runs and again whenever a skill-only change edits the skill they
-  verify, not in every build, because each run is a model-backed session and
-  model spend is the owner's setting. The record names the harness and its
-  version, the skill's revision and the fixture revision, and the maintainer
-  who unblocks the skill-only change checks it (SKL-02).
+  follow-up runs and again in any change that edits the skill or document
+  they verify, not in every build, because each run is a model-backed session
+  and model spend is the owner's setting. The record names the harness and
+  its version, the skill's or document's revision and the fixture revision,
+  and the reviewer who approves that change checks it; for a skill-only
+  change that is the maintainer who unblocks it (SKL-02).
+- `@release` scenarios run under the source card's authorization on the
+  artifact they name, when the follow-up runs and again for each later
+  release candidate under that release's authorization. No pull-request
+  build or device-lab step runs them, and each run is recorded.
 
 ## Evidence
 
@@ -195,15 +204,16 @@ Record in the follow-up's handoff ([agent protocol](agent-protocol.md#handoff-ev
 - each source scenario cited instead of a new one, each behavior with no
   observation point and each blocked run;
 - the session that wrote the scenarios and the session that implemented the
-  source task, which must differ.
+  source task.
 
 Every follow-up change carries `check-changelog`'s no-behavior-change
 declaration (task P07) wherever that check runs, with the follow-up card as
 its reason, because it adds scenarios and no behavior. `make check-scenarios`
 then fails a file it changes outside the scenario folders, unless the file is
-a protected path a maintainer approves, such as a runner's lock entry
-(BDD-01). From task P13 on, the run is recorded in `verification/history/`
-like any other.
+a protected path a maintainer approves, such as a runner's lock entry, or, in
+the change that adds a runner, that runner's dependency entry in a package
+manifest (BDD-01). From task P13 on, the run is recorded in
+`verification/history/` like any other.
 
 ## When a scenario fails
 
@@ -252,9 +262,8 @@ reruns and passes, and only then may task 028 start.
   first needs a Swift or TypeScript step adds that runner.
 - A follow-up never edits a scenario, marks a step pending or changes a
   fixture to make a run pass. A failing scenario changes only under items 4
-  and 5 of [When a scenario fails](#when-a-scenario-fails), or in a later
-  card's change that alters the verified behavior on purpose and names the
-  card text that requires it ([scenario rules](#scenario-rules)).
+  and 5 of [When a scenario fails](#when-a-scenario-fails), or under the
+  later-card rule of the [scenario rules](#scenario-rules).
 - A missing device, owner action, authorization or runner blocks the
   follow-up. Record it and stop; a blocked follow-up blocks the cards that
   wait for it.
@@ -267,8 +276,8 @@ A follow-up is accepted when:
    cites the source scenario that already observes it.
 2. Every plain scenario passes in `make check-scenarios` on the exact commit,
    locally and, from task P15 on, in the Buildkite build; every `@device`
-   scenario passes on the three floor devices; and every `@agent` scenario
-   has a recorded passing run.
+   scenario passes on the three floor devices; and every `@agent` and
+   `@release` scenario has a recorded passing run.
 3. Each seeded deviation, applied on a disposable branch, fails the scenario
    the card names, and the unmodified commit passes.
 4. Each scenario drives a public interface or an external boundary: the

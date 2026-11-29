@@ -45,12 +45,15 @@ fixture repository.
   interface, when a fresh session runs `scenario-coverage`, then it reports
   the first two with their entry or task, scenario and reason, and accepts the
   third (`@agent`).
-- **B7.** Given a `@device` and an `@agent` scenario in the affected closure
-  beside a plain `@task-` scenario, when the check runs, then it runs only the
-  plain one and reports neither of the others as skipped.
+- **B7.** Given a `@device`, an `@agent` and a `@release` scenario in the
+  affected closure beside a plain `@task-` scenario, when the check runs, then
+  it runs only the plain one and reports none of the others as skipped.
 - **B8.** Given a change whose no-behavior-change declaration names a
   follow-up card and that also edits a product source file, when the check
   runs, then it fails naming the file.
+- **B9.** Given a fixture pin of another repository whose `@task-` tag names
+  no card, when the check runs, then it fails naming the tag and the pinned
+  repository.
 
 ## Architecture scenarios
 
@@ -78,4 +81,4 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B8, A1 to A3 and the deviations above.
+B9, A1 to A3 and the deviations above.

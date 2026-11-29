@@ -10,8 +10,8 @@ status: Planned
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [037](037-site-catalog-generation.md) derives the catalog and the
-manifest from one protected declaration, rejects unsafe drift and cannot
-make an incomplete or newly added site active, under the
+manifest from one protected declaration, rejects unsafe drift, cannot make
+an incomplete site active and holds no site's on or off choice, under the
 [follow-up protocol](../bdd-follow-ups.md).
 
 ## Read first
@@ -37,7 +37,7 @@ Every scenario carries `@task-037`; B1 to B5 also carry `@REQ-SITE-CHOICE`.
   (SITE-01, GEN-01).
 - **B4.** Given a catalog that gains a fixture site, when the regenerated
   entry is read, then it declares scope only and carries no activation
-  state, so the site's activation can come only from the user's choice.
+  state or default, because `filter-settings` alone owns the site choice.
 - **B5.** Given the generated manifest, when its content scripts are read,
   then none matches every site and none loads code from outside the bundle.
 

@@ -10,8 +10,9 @@ status: Planned
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [075](075-dim-reveal-and-presentation.md) dims a covered item
-with the name of the filter that covered it, keeps every covered item
-revealable, and never dims without a current decision, under the
+with the name of the first filter in its site's order that covers it, keeps
+every covered item revealable, never dims without a current decision and
+takes work only from the active tab, under the
 [follow-up protocol](../bdd-follow-ups.md).
 
 ## Read first
@@ -23,7 +24,8 @@ revealable, and never dims without a current decision, under the
 ## Behavior scenarios
 
 Every scenario carries `@task-075`; B1 to B4 also carry
-`@REQ-REVEAL-PRECEDENCE`.
+`@REQ-REVEAL-PRECEDENCE`, B5, B7 and B8 `@REQ-EFFICIENCY`, and B9
+`@REQ-USER-FILTERS`.
 
 - **B1.** Given an item covered by a named filter on each bundled site, when
   the page shows it, then it is dimmed with that filter's name and a reveal
@@ -35,11 +37,26 @@ Every scenario carries `@task-075`; B1 to B4 also carry
 - **B4.** Given a presentation command for an older generation that arrives
   after a newer one, when the content script receives it, then it is
   dropped, and a later reveal or site disable is not overridden.
-- **B5.** Given a tab with a presentation request in flight, when another
-  becomes ready, then it waits until the first completes.
+- **B5.** Given two tabs in one window and a second window, when tabs and
+  windows are activated in turn, then a fake native bridge receives items
+  only from the focused window's active tab while its page is visible, and
+  never more than `max_outstanding_per_activation` messages of the current
+  activation or `max_outstanding_total` in all.
 - **B6.** Given onboarding and Settings, when they are opened, then they show
   the AI notice, and on a platform whose model has not qualified they show
   the collection-only wording.
+- **B7.** Given tab A active with two messages outstanding, when the user
+  activates tab B and then A again before they are answered, then their
+  replies present nothing and none of their items is retried, because they
+  carry the earlier activation token.
+- **B8.** Given the same switches replayed against the handler with a fake
+  `DecisionEngine` at the pinned package's boundary, when it serves them,
+  then no waiting item of the earlier activation reaches the engine, the
+  item running at the switch is decoded once and later served from the
+  cache, and a cached item is answered without waiting for the executor.
+- **B9.** Given an item that two active filters of its site cover, when the
+  page shows it, then it is dimmed with the name of the first of them in the
+  site's order.
 
 ## Architecture scenarios
 
@@ -57,8 +74,13 @@ On disposable branches:
 - Hide a covered item without a reveal control: B1 fails.
 - Dim an item whose decision is stale: B3 fails.
 - Apply presentation commands without checking their generation: B4 fails.
+- Accept item messages from a tab that is not active: B5 fails.
+- Apply a reply whose tab is active again under a newer token: B7 fails.
+- Decode the waiting items of an earlier activation: B8 fails.
+- Name the last covering filter in the site's order: B9 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B6, A1, A2 and the deviations above.
+B9, A1, A2 and the deviations above. B8 checks task 072a's handler rules,
+which have no observation point before this task sends activation tokens.

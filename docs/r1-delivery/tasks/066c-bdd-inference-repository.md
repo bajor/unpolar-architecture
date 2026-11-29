@@ -26,9 +26,10 @@ version on its own, under the [follow-up protocol](../bdd-follow-ups.md).
 This is the first follow-up in `et/unpolar/unpolar-inference`. Before writing
 scenarios, qualify a maintained Gherkin runner for this repository the way
 task P08 step 1 did: record its license and the maintainer's dependency
-approval, and add `make check-scenarios`, with P08's failure rules and
-BDD-01's `@task-` rule, to this repository's hooks and build. Later
-follow-ups in this repository reuse it.
+approval, and add `make check-scenarios`, with P08's failure rules, to this
+repository's hooks and build. The product checks this repository's `@task-`
+tags at the revision it pins (BDD-01). Later follow-ups in this repository
+reuse it.
 
 ## Behavior scenarios
 
@@ -55,11 +56,10 @@ Every scenario carries `@task-066c`.
   dependencies are listed, then neither the product nor the training
   repository is among them
   ([ADR-0037](../../adr/0037-inference-repository.md)).
-- **A2.** Given a tree that violates each stage-I gate existing at this
-  commit, when the hooks and the build run on it, then each gate that
-  `make check-fast` runs fails in the pre-commit hook and in the build with
-  the same gate and file, and a gate the catalog lists only at a later stage
-  fails at that stage.
+- **A2.** Given a violation of each stage-I gate and each gate section 20.8
+  says holds there, existing at the commit under test, when the pre-commit
+  hook and `make check` run on it, then each fails naming the gate and file
+  in the hook or target that runs it.
 - **A3.** Given the repository root, when OSS-01 and LIC-01 run over it,
   then `LICENSE` is Apache-2.0 and the register they read is this
   repository's own `licenses.yaml` (REQ-OPEN-SOURCE).

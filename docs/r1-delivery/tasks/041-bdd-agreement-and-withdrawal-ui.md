@@ -23,13 +23,14 @@ declined, outdated or withdrawn authorization, under the
 
 ## Behavior scenarios
 
-Every scenario carries `@task-041` and `@REQ-INFORMED-CONSENT`. Journeys
-drive the app through the accessibility tree and read authorization from
-the extension's native handler.
+Every scenario carries `@task-041` and `@REQ-INFORMED-CONSENT`, and B8 also
+`@REQ-SITE-CHOICE`. Journeys drive the app through the accessibility tree
+and read authorization from the extension's native handler.
 
 - **B1.** Given a fresh install, when the app opens, then it shows exactly
   one agreement with its full texts, its summary and one acceptance control
-  that is not ticked, and the extension reports every site off.
+  that is not ticked, and the extension reports every site
+  `Paused(agreementMissing)`.
 - **B2.** Given the user declines, when the extension asks for
   authorization, then it is refused.
 - **B3.** Given the user accepts, when the consent record is read, then it
@@ -41,12 +42,19 @@ the extension's native handler.
   user withdraws, then collection is refused and no row is erased unless the
   user chooses erasure.
 - **B6.** Given the onboarding, when its site list and texts are read, then
-  every site is off, no text claims anonymity and no control concerns
+  every site is on, no text claims anonymity and no control concerns
   models, sync, export or training.
 - **B7.** Given synthetic rows and the agreement withdrawn, and separately an
   outdated document set, when the app opens, then the approved deletion
   controls are reachable without a new acceptance, and collection stays
   refused.
+- **B8.** Given the onboarding over a fixture catalog of two sites, when the
+  user turns one off and continues, then the extension reports it `Off`
+  with the other's switch still on, and the Safari access guidance names
+  only the site left on.
+- **B9.** Given the packaged summary, when its sites bullet is read, then it
+  says that every supported site, including one an update adds, is on until
+  the user turns it off, and that a site turned off stays off.
 
 ## Architecture scenarios
 
@@ -65,11 +73,13 @@ On disposable branches:
 - Show the acceptance control ticked: B1 fails.
 - Bind acceptance to a version without its digests: B3 fails.
 - Erase collected rows on withdrawal: B5 fails.
+- Keep the onboarding's off on screen without committing it: B8 fails.
+- Package a summary whose sites bullet says every site starts off: B9 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B7, A1 to A3 and the deviations above. Task 062 audits the completed legal
+B9, A1 to A3 and the deviations above. Task 062 audits the completed legal
 behavior later; these scenarios assert authorization and consent identity,
 not styling. The retention controls arrive with task 055, and 055-bdd checks
 that they stay reachable without a new acceptance.

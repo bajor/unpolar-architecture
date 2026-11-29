@@ -46,7 +46,7 @@ Every scenario carries `@task-P17`; B2 and B3 also carry
 - **B5.** Given the owner's recorded TestFlight authorization and the
   TestFlight builds of both apps, when they are installed on the floor
   iPhone, iPad and Mac, then each installs and launches, and the floor iPad
-  install shows the capability key admits it (`@device`).
+  install shows the capability key admits it (`@device`, `@release`).
 - **B6.** Given fixture merges to `main` that touch only
   `platform/apple/ios/`, only `platform/apple/macos/`, and a
   `platform/apple/` file both apps share, when each delivery pipeline's

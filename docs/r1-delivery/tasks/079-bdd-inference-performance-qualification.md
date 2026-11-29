@@ -36,7 +36,9 @@ Every scenario carries `@task-079` and `@REQ-EFFICIENCY`; B1 also carries
   thermal state, handler restarts, coverage and item latency (`@device`).
 - **B3.** Given `item_latency_p95_max_ms` derived from task 078's per-item
   cost and the owner's target, when PERF-10 runs on each required device,
-  then the row at the cap stays within it (`@device`).
+  then the newest record of each device holds `item_latency_p95_ms` at 1, 5
+  and `max_filters_per_site` filters for the measured commit, and the row at
+  the cap stays within that budget (`@device`).
 - **B4.** Given a run whose energy figure from the human Power Profiler
   review is missing or inconclusive, when the run ends, then the result is
   blocked, not passed, and no energy figure comes from host timing

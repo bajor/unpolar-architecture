@@ -44,13 +44,17 @@ is explicit and machine-checkable.
    reports the entry or task, the scenario and the result. Add its path to
    `verification_skills` (SKL-02, task P03a).
 5. Make the same command run BDD-01: every plain scenario of the affected
-   closure tagged `@task-<ID>`, one tagged neither `@device` nor `@agent`,
-   runs on the exact commit under the failure rules of step 3, and a `@task-`
-   tag naming no active card fails, so the scenarios of a merged
-   [follow-up card](../bdd-follow-ups.md) stay regression tests. A change
-   whose no-behavior-change declaration (task P07) names a follow-up card
-   fails when it changes a file outside the scenario folders of step 2,
-   unless the file is a protected path a maintainer approves. Keep the
+   closure tagged `@task-<ID>`, one tagged none of `@device`, `@agent` and
+   `@release`, runs on the exact commit under the failure rules of step 3,
+   and a `@task-` tag naming no active card fails, so the scenarios of a
+   merged [follow-up card](../bdd-follow-ups.md) stay regression tests. A
+   change whose no-behavior-change declaration (task P07) names a follow-up
+   card fails when it changes a file outside the scenario folders of step 2,
+   unless the file is a protected path a maintainer approves or, in the
+   change that adds a runner, that runner's dependency entry. Once the
+   product pins the sites or inference repository, the command also reads
+   that repository's `@task-` tags at the pinned revision, as TRACE-01 reads
+   its REQ tags, and fails a tag there that names no active card. Keep the
    plain-scenario part of the BDD-01 row true to what the command does; task
    P15 owns its device-lab part.
 6. Add the gate row to the catalog.
@@ -60,9 +64,11 @@ is explicit and machine-checkable.
 Use fixtures: an entry with no scenario; a scenario with an undefined step; a
 failing step; a passing scenario; results copied from the parent commit; a
 failing `@task-` scenario whose entry is not new; a `@task-` tag that names no
-card; a `@device` and an `@agent` scenario in the affected closure; a change
-declared as a follow-up that also edits a product file. Seed a scenario that
-asserts on a mock of an internal collaborator; the skill reports it.
+card; a `@device`, an `@agent` and a `@release` scenario in the affected
+closure; a change declared as a follow-up that also edits a product file; a
+fixture pin of another repository whose `@task-` tag names no card. Seed a
+linked scenario and a `@task-` scenario that each assert on a mock of an
+internal collaborator; the skill reports both.
 
 ## Stop conditions
 
@@ -71,11 +77,14 @@ pass. A behavior that has no public observation point is reported, not faked.
 
 ## Acceptance
 
-- Each fixture case except the passing one fails with entry ID and reason.
+- Each fixture case except the passing one and the `@device`, `@agent` and
+  `@release` scenarios fails, naming the entry ID, the tag or the file, and
+  the reason.
 - The passing scenario passes only with results for the exact commit.
 - The failing `@task-` scenario fails the check although its entry is not
   new, and the `@task-` tag that names no card fails with the tag named.
-- The check runs neither the `@device` nor the `@agent` scenario, and the
-  follow-up change that edits a product file fails with the file named.
-- The skill rejects the mock-only scenario and accepts one that drives the
+- The check runs none of the `@device`, `@agent` and `@release` scenarios,
+  and the follow-up change that edits a product file fails with the file
+  named.
+- The skill rejects both mock-only scenarios and accepts one that drives the
   public interface.

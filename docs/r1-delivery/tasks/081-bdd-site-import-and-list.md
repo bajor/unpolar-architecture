@@ -10,7 +10,7 @@ status: Planned
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [081](081-site-import-and-list.md) shows the user exactly what a
-pasted document declares before anything is saved, saves it off, and lists
+pasted document declares before anything is saved, saves it on, and lists
 and removes it beside the bundled sites without touching collected rows,
 under the [follow-up protocol](../bdd-follow-ups.md). The scenarios drive
 the containing app and the popup through the accessibility tree.
@@ -23,8 +23,8 @@ the containing app and the popup through the accessibility tree.
 
 ## Behavior scenarios
 
-Every scenario carries `@task-081` and `@REQ-IMPORTED-SITES`; B3 also
-carries `@REQ-SITE-CHOICE`, and B6 `@REQ-INFORMED-CONSENT`.
+Every scenario carries `@task-081` and `@REQ-IMPORTED-SITES`; B3, B7 and B8
+also carry `@REQ-SITE-CHOICE`, and B6 `@REQ-INFORMED-CONSENT`.
 
 - **B1.** Given a valid fixture document, when the user pastes it into the
   import screen, then the preview shows its name, every match pattern, every
@@ -36,8 +36,8 @@ carries `@REQ-SITE-CHOICE`, and B6 `@REQ-INFORMED-CONSENT`.
   limit, offers no confirmation and stores nothing.
 - **B3.** Given a confirmed import, when the user opens the app's site
   settings and the extension popup, then the site is listed in both beside
-  the bundled sites, off, with its switch and its status, and its removal is
-  offered in the app's Settings.
+  the bundled sites, with its switch on and the status line of its Safari
+  access, and its removal is offered in the app's Settings.
 - **B4.** Given an imported site and fixture collected rows that carry its
   `SiteId`, when the user removes the site, then it is gone from both lists
   and the rows remain on the Collected data screen.
@@ -51,6 +51,12 @@ carries `@REQ-SITE-CHOICE`, and B6 `@REQ-INFORMED-CONSENT`.
   allows them and never fetches or updates, as
   [section 31.5](../../31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)
   requires.
+- **B7.** Given a confirmed import, when the user turns it off and on again
+  in the app's Settings, then both lists show it off and then on, still
+  needing Safari's access, and the app makes no Safari access request.
+- **B8.** Given an imported site the user turned off and then removed, when
+  the user pastes and confirms the same text again, then the site is on,
+  because its stored off was removed with it.
 
 ## Architecture scenarios
 
@@ -70,11 +76,13 @@ carries `@REQ-SITE-CHOICE`, and B6 `@REQ-INFORMED-CONSENT`.
 On disposable branches:
 
 - Store the document when it is pasted, before confirmation: B1 fails.
-- Save a confirmed import on: B3 fails.
+- Write an off choice for a confirmed import: B3 fails.
 - Delete the site's rows when it is removed: B4 fails.
+- Ask Safari for access from the app when the site is turned on: B7 fails.
+- Keep a removed site's stored off: B8 fails.
 - Write the revision outside the App Group container: A1 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B6, A1 to A3 and the deviations above.
+B8, A1 to A3 and the deviations above.

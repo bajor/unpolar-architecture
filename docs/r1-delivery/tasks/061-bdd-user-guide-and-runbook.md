@@ -40,6 +40,13 @@ Every scenario carries `@task-061`.
   (`@agent`).
 - **B4.** Given the examples in the guide and in the runbook, when they are
   scanned, then they hold no private account, identifier or user text.
+- **B5.** Given the guide, when its site-choice steps are read, then they say
+  that every supported site, including one an update adds or the user
+  imports, is on until the user turns it off, and reads nothing until Safari
+  allows it.
+- **B6.** Given the guide, when its filter steps are read, then they describe
+  each site's own ordered filters, each a question with 2 to 5 answers the
+  user edits, one or several of which hide an item.
 
 ## Architecture scenarios
 
@@ -53,14 +60,16 @@ Every scenario carries `@task-061`.
 
 On disposable branches:
 
-- Remove the step that turns a site on from the guide: B1 fails.
+- Remove the guide's step that writes a site's first filter: B1 fails.
 - Describe redaction as anonymization in the guide: B2 fails.
 - Add a real account name to an example: B4 fails.
+- Tell the reader to turn each site on before use: B5 fails.
+- Describe one filter as shared by every site: B6 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B4, A1, A2 and the deviations above. The guide's Safari enablement and
+B6, A1, A2 and the deviations above. The guide's Safari enablement and
 website-access steps are the one-time manual device-lab step that no
 automation can perform
 ([section 29.7](../../29-device-performance.md#297-metrics-and-benchmarks)),

@@ -21,8 +21,8 @@ prepared, under the [follow-up protocol](../bdd-follow-ups.md).
 
 ## Behavior scenarios
 
-Every scenario carries `@task-072a`; B3 also carries `@REQ-USER-FILTERS`,
-and B4 carries `@REQ-LOCAL-INFERENCE`.
+Every scenario carries `@task-072a`; B3 also carries
+`@REQ-LOCAL-INFERENCE`.
 
 - **B1.** Given a `Package.resolved` that pins DecisionKit at a revision
   that is not a tag, when `tools/repo check-pins` runs, then it fails naming
@@ -30,10 +30,7 @@ and B4 carries `@REQ-LOCAL-INFERENCE`.
 - **B2.** Given each bundled default, when `check-models` and
   `check-artifact` run, then each runs the pinned `decisions check` on it
   and fails when that check fails.
-- **B3.** Given an item already decided, when the same item and question are
-  requested again with the same model tuple, then the cached probability is
-  returned without inference; with another tuple, then inference runs again.
-- **B4.** Given build N prepared and build N+1 installed without launching
+- **B3.** Given build N prepared and build N+1 installed without launching
   the app, when a fixture page loads in Safari, then the page is unchanged,
   nothing is dimmed and the status asks the user to open the app; after
   launch, the status no longer asks to open the app and the handler maps the
@@ -59,14 +56,16 @@ and B4 carries `@REQ-LOCAL-INFERENCE`.
 
 On disposable branches:
 
-- Leave the model tuple hash out of the cache key: B3 fails.
-- Prepare the artifact in the handler on `NeedsPreparation`: B4 fails.
+- Prepare the artifact in the handler on `NeedsPreparation`: B3 fails.
 - Import DecisionKit from `content-filtering`: A1 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B4, A1 to A4 and the deviations above. The rule that the port asks only the
-active filters attached to the request's site has no observation point here,
-because filters and their site attachments arrive with task 073, whose
-follow-up checks it in 073-bdd B7.
+B3, A1 to A4 and the deviations above. The port's rules that only the
+active filters of the request's site are asked, in that site's order, and
+that the probability cache is keyed by the model tuple have no observation
+point here, because a question exists only inside a filter, which arrives
+with task 073; 073-bdd B7 and B9 check them. The handler rules of
+active-tab scheduling also need the activation tokens of task 075, and
+075-bdd B8 checks them.

@@ -48,8 +48,9 @@ Every scenario carries `@task-P15`.
   (`@device`).
 - **B6.** Given fixture changes to a module that has a `@device` scenario and
   to one that has none, when the device-lab step's target lists what it will
-  run, then it lists that module's `@device` scenarios and no scenario of an
-  unaffected module (BDD-01).
+  run, then it lists that module's `@device` scenarios other than those
+  tagged `@agent` or `@release`, and no scenario of an unaffected module
+  (BDD-01).
 
 ## Architecture scenarios
 

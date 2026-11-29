@@ -10,8 +10,9 @@ status: Planned
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [069](069-runtime-build-and-envelope.md) links a Metal-free
-llama.cpp build whose digest the envelope names, and that PERF-08 refuses
-every setting and build outside the envelope, under the
+llama.cpp build on iPhone and iPad and a Metal build on the Mac, whose
+digests the contract names with the CPU reference's, and that PERF-08
+refuses every setting and build outside the envelope, under the
 [follow-up protocol](../bdd-follow-ups.md).
 
 ## Read first
@@ -22,10 +23,11 @@ every setting and build outside the envelope, under the
 
 ## Behavior scenarios
 
-Every scenario carries `@task-069`; B1 to B4 also carry `@REQ-EFFICIENCY`.
+Every scenario carries `@task-069`; B1 to B4 and B6 to B8 also carry
+`@REQ-EFFICIENCY`.
 
-- **B1.** Given the built runtime for iOS and for macOS, when it starts,
-  then it reports its registered backends, and none is a GPU backend.
+- **B1.** Given the built runtime for iOS, when it starts, then it reports
+  its registered backends, and they are only the CPU and BLAS backends.
 - **B2.** Given envelopes with `load_mode` other than mmap,
   `use_extra_bufts` on, `n_rs_seq` other than 0 or `n_outputs_max` below
   `n_seq_max`, one per fixture, when `RuntimeSettings` are built from each,
@@ -37,25 +39,47 @@ Every scenario carries `@task-069`; B1 to B4 also carry `@REQ-EFFICIENCY`.
   `contract/profiles.yaml` records, when PERF-08 runs, then it fails.
 - **B5.** Given a valid envelope, when `RuntimeSettings` are built for each
   profile, then every setting equals the envelope's value.
+- **B6.** Given `macos-decision` envelopes whose `gpu_offload` names a
+  device other than the Metal device, sets `n_gpu_layers` other than -1 or
+  turns `offload_kqv` off, one per fixture, when `RuntimeSettings` are built
+  from each, then each is refused (PERF-08).
+- **B7.** Given the Mac runtime and a fake llama.cpp boundary whose device
+  list holds no Metal device, when a tiny fixture model is loaded, then the
+  load is refused and the boundary receives no model load, so no layer runs
+  on the CPU.
+- **B8.** Given the iOS slices, and fixture iOS bundles of which one links
+  `Metal.framework` and one holds a `.metallib` file, when the no-Metal
+  linkage check runs on each, then the slices pass and each bundle fails
+  naming the framework or the file; run on the Mac slice, the same symbol
+  check fails, so it can see Metal.
 
 ## Architecture scenarios
 
 - **A1.** Given `contract/profiles.yaml` at the commit under test, when its
-  build entry is read, then it names the pinned llama.cpp tag and, beside it,
-  the digest of the binary the build produced.
-- **A2.** Given the iOS and the macOS builds, when the linked binaries'
-  dependencies are listed, then neither links Metal
+  build entries are read, then they name the pinned llama.cpp tag and,
+  beside it, the digest of each slice the build produced: both iOS slices,
+  the Mac slice and the CPU reference.
+- **A2.** Given the package's products, when the libraries each one links
+  are listed, then DecisionKit links the Metal-free build on iOS and the
+  Metal build on macOS, the CPU reference reaches no DecisionKit product,
+  and no executable links both Mac builds
   ([ADR-0037](../../adr/0037-inference-repository.md) decision 2).
 
 ## Seeded deviations
 
 On disposable branches:
 
-- Register the Metal backend in the macOS build: B1 fails.
+- Drop the explicit `GGML_METAL=OFF` from the iOS build: B1 fails.
 - Accept `n_outputs_max` below `n_seq_max`: B2 fails.
 - Skip the binary digest comparison: B4 fails.
+- Accept a `gpu_offload` block with `offload_kqv` off: B6 fails.
+- Load on the CPU backends when no Metal device is found: B7 fails.
+- Leave `.metallib` files out of the bundle check: B8 fails.
+- Link the CPU reference into DecisionKit on macOS: A2 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B5, A1, A2 and the deviations above.
+B8, A1, A2 and the deviations above. The `cb_eval` placement probe has no
+observation point here, because `bench/`, which installs it, is repaired
+only by task 078; 078-bdd B8 checks it on the floor Mac.

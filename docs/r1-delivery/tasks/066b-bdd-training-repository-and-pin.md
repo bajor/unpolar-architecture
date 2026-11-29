@@ -27,7 +27,8 @@ This is the first follow-up in `et/unpolar/unpolar-training`. Before writing
 scenarios, qualify a maintained Gherkin runner for this repository the way
 task P08 step 1 did: record its license and the maintainer's dependency
 approval, and add `make check-scenarios`, with P08's failure rules and
-BDD-01's `@task-` rule, to this repository's hooks and build. Later
+BDD-01's `@task-` rule against the cards of the product commit
+`product.lock.json` records, to this repository's hooks and build. Later
 follow-ups in this repository reuse it.
 
 ## Behavior scenarios

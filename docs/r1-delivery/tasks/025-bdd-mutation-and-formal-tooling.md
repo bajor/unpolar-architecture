@@ -35,8 +35,9 @@ targets and the bounded state-machine fixture.
 - **B4.** Given the state-machine fixture with an invariant violation, when
   FORM-01 runs, then it reports a counterexample; given a model that explores
   zero states, then FORM-01 fails.
-- **B5.** Given the generated CI and nightly selection, when the MUT-01 or
-  FORM-01 step of a registered canary is removed, then GEN-01 fails.
+- **B5.** Given the generated CI and nightly selection, when the committed
+  `steps.yml` drops the MUT-01 or FORM-01 step of a registered canary, then
+  GEN-01 fails naming the step a fresh generation writes.
 
 ## Architecture scenarios
 
@@ -54,7 +55,8 @@ On disposable branches:
 
 - Count a compile error as a kill: B2 fails.
 - Let a run with zero explored states pass: B4 fails.
-- Let GEN-01 accept a stage-B gate that has no step: B5 fails.
+- Make GEN-01 skip comparing the committed `steps.yml` with a fresh
+  generation: B5 fails.
 
 ## Acceptance
 

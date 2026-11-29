@@ -27,8 +27,8 @@ Every scenario carries `@task-082a` and `@REQ-IMPORTED-SITES`; B2 and B4
 also carry `@REQ-SITE-CHOICE`, B1 `@REQ-REVEAL-PRECEDENCE` and B3
 `@REQ-MINUS-UNDO`.
 
-- **B1.** Given an imported fixture document that is on and granted, with a
-  fixture filter attached to its site, when its fixture page loads, then an
+- **B1.** Given an imported fixture document that is on and granted, with an
+  active fixture filter of its site, when its fixture page loads, then an
   item the filter covers is dimmed with the filter's name, and revealing it
   shows the item.
 - **B2.** Given the same imported site turned off, when its fixture page
@@ -40,10 +40,11 @@ also carry `@REQ-SITE-CHOICE`, B1 `@REQ-REVEAL-PRECEDENCE` and B3
   collected, from an item that left the viewport unmarked, and the stored
   text equals what a bundled plugin stores for the same text (PAIR-01,
   BUDGET-04).
-- **B4.** Given the user turns an imported site on in the popup, when the
-  switch's handler runs, then Safari is asked for exactly that document's
-  patterns; when access is denied, the site stays `NeedsSafariAccess` and
-  the engine is not registered.
+- **B4.** Given a confirmed import that is on and `NeedsSafariAccess`, when
+  the user presses its Allow button in the popup, and in another run turns
+  it off and on there, then each handler asks Safari for exactly that
+  document's patterns; when access is denied, the site stays
+  `NeedsSafariAccess` with its switch on and the engine is not registered.
 - **B5.** Given an imported document whose rule matches nothing on its
   fixture page, when the page loads, then the site's status shows
   `Degraded` and nothing on the page is dimmed.
@@ -73,6 +74,7 @@ On disposable branches:
 - Register the engine for an imported site that is off: B2 fails.
 - Collect a second OK sample for one mark: B3 fails.
 - Request the manifest's whole optional host pattern: B4 fails.
+- Turn the site off when Safari's prompt is declined: B4 fails.
 - Treat the engine's `Degraded` report as a healthy page: B5 fails.
 
 ## Acceptance

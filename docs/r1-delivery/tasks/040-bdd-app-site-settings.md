@@ -26,7 +26,7 @@ Every scenario carries `@task-040` and `@REQ-SITE-CHOICE`. They use a shared
 fixture catalog and store and drive the iOS and macOS apps through the
 accessibility tree.
 
-- **B1.** Given a site turned on in the app's Settings, when the popup
+- **B1.** Given a site turned off in the app's Settings, when the popup
   opens, then it shows the same committed revision and status.
 - **B2.** Given a change made in the popup, when the app relaunches, then
   its Settings show that change.

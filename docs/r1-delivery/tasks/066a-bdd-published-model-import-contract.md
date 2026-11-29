@@ -35,8 +35,9 @@ Every scenario carries `@task-066a`; B5 also carries `@REQ-USER-MODELS`.
   `vMAJOR.MINOR.PATCH` of that version with no product step involved; given
   a merge without a raise, then it creates no tag.
 - **B4.** Given `contract/profiles.yaml`, when it is read, then every
-  profile has a model artifact cap, and each envelope value, engine ledger
-  entry and engine peak is either `null` or names a measurement record.
+  profile has a model artifact cap, and each `{value, cites}` envelope
+  value, engine ledger entry and engine peak is either `null` or names a
+  measurement record.
 - **B5.** Given a checkout of a contract tag, when `decisions check` runs on
   a valid and on an invalid fixture manifest, then it passes the first and
   fails the second with its refusal reason.

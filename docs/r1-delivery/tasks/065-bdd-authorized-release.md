@@ -26,19 +26,20 @@ record are preconditions. This card ends the backlog
 ## Behavior scenarios
 
 Every scenario carries `@task-065`; B2 also carries `@REQ-FREE`, and B3
-`@REQ-DEVICE-FLOOR`.
+`@REQ-DEVICE-FLOOR`. B1 to B3 and A1 need the release itself, so they carry
+`@release` ([runs](../bdd-follow-ups.md#runs)).
 
 - **B1.** Given the published App Store build, when it is installed from the
   Store on the floor iPhone, iPad and Mac, then its version, build and
-  digests match task 064's candidate (`@device`).
+  digests match task 064's candidate (`@device`, `@release`).
 - **B2.** Given that released install on each floor device, when the R1
   core journeys run with no purchase and no account, then they reach the
   results task 064 recorded, with no model activated and with the prebuilt
-  defaults active (`@device`).
+  defaults active (`@device`, `@release`).
 - **B3.** Given the sealed archive of task 063's payload, when DEV-01's
   release verification runs on it, then its `UIRequiredDeviceCapabilities`
   keys and deployment targets equal `distribution` in `perf/budgets.yaml`,
-  and its macOS executables are arm64-only (DEV-01).
+  and its macOS executables are arm64-only (DEV-01, `@release`).
 - **B4.** Given an upload that is started, queued for review or awaiting
   approval, when the release record is checked, then it reports the release
   pending with its next owner action, never as published.
@@ -50,7 +51,7 @@ Every scenario carries `@task-065`; B2 also carries `@REQ-FREE`, and B3
 
 - **A1.** Given the release record, when the binary identifiers and digests
   it names are compared with the sealed manifest of task 063's payload, then
-  they are equal.
+  they are equal (`@release`).
 - **A2.** Given the release record, when it is scanned, then it holds no
   credential, signing identity, review access detail or device identifier.
 

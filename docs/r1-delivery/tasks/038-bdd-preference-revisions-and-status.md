@@ -10,8 +10,9 @@ status: Planned
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [038](038-preference-revisions-and-status.md) keeps one
-revisioned state that starts every site off, refuses stale writes and
-computes the same status for both interfaces, under the
+revisioned state in which every site is on until the user turns it off and
+an explicit off survives catalog changes, refuses stale writes and computes
+the same status for both interfaces, under the
 [follow-up protocol](../bdd-follow-ups.md).
 
 ## Read first
@@ -27,8 +28,9 @@ Every scenario carries `@task-038` and `@REQ-SITE-CHOICE`. Commands go
 through the feature's public API against the protected store, with a
 fixture catalog.
 
-- **B1.** Given fresh preferences and a catalog of two fixture sites, when
-  status is read, then both sites are off.
+- **B1.** Given fresh preferences, current consent, granted access and a
+  catalog of two fixture sites, when status is read, then filtering is on
+  and both sites are `On`, with no site choice stored.
 - **B2.** Given preferences at a revision, when a command carries an older
   expected revision, then it is rejected with an explicit conflict and the
   stored state is unchanged.
@@ -42,11 +44,16 @@ fixture catalog.
 - **B6.** Given the app and extension processes committing conflicting
   commands with their clocks an hour apart, when both commit, then one
   succeeds and the other gets a conflict, whatever the clocks say.
+- **B7.** Given one fixture site stored off, when the catalog gains a new
+  site, drops the stored-off site and later lists it again, then the new
+  site is on, the returning site is still off, and no catalog change wrote a
+  revision.
 
 ## Architecture scenarios
 
 - **A1.** Given SITE-01's property tests, when they run, then they pass, and
-  a fixture catalog site that starts on fails them.
+  a fixture catalog site that starts off fails them, as does a stored off
+  that a catalog change drops.
 - **A2.** Given the browser workspace, when it is scanned for preference
   storage, then none exists, and the extension reads state only through the
   native route.
@@ -57,11 +64,14 @@ fixture catalog.
 
 On disposable branches:
 
-- Start a new site on: B1 fails.
+- Start a site without a stored choice off: B1 fails.
 - Let the later wall-clock write win: B6 fails.
 - Require a model before a site can be `On`: B5 fails.
+- Drop a stored off when its site leaves the catalog: B7 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B6, A1 to A3 and the deviations above.
+B7, A1 to A3 and the deviations above. A stored off that moves to a
+superseding bundled plugin needs a saved imported document, which task 080a
+first delivers, so 080a-bdd's B6 verifies it.

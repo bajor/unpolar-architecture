@@ -43,9 +43,9 @@ Every scenario carries `@task-060`; B2 also carries
 - **B5.** Given Polish text and other Unicode content in an item, a filter
   question and a site document's name, when they are shown and announced,
   then they are rendered and read without loss.
-- **B6.** Given an imported site turned on in the app while Safari has not
-  granted its patterns, when the user follows the app's guidance to switch
-  it on in the popup and a fake `permissions.request` at the Safari boundary
+- **B6.** Given a confirmed imported site, on while Safari has not granted
+  its patterns, when the user follows the app's guidance to press its Allow
+  button in the popup and a fake `permissions.request` at the Safari boundary
   grants them, then the site's status changes from `NeedsSafariAccess` to
   `On`.
 

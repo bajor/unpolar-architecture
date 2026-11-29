@@ -13,8 +13,8 @@ merged task [026c](026c-collection-decisions.md) recorded the redaction
 budget, the fail-closed timeout and the storage window as owner decisions
 that cite their measurements and agree in every file that uses them, under
 the [follow-up protocol](../bdd-follow-ups.md). The task changed documents
-and gate values only, so every scenario reads the repository at the merge
-commit.
+and gate values only, so every scenario reads the repository at the commit
+under test.
 
 ## Read first
 
@@ -26,8 +26,8 @@ commit.
 
 ## Behavior scenarios
 
-Every scenario carries `@task-026c`; B1 to B3 also carry
-`@REQ-PII-REDACTION`, and B4 carries `@REQ-RUNTIME-PROMPTS`.
+Every scenario carries `@task-026c`. They only read documents and gate
+values, so they carry no REQ tag.
 
 - **B1.** Given section 31.2 step 3, when the redaction budget is read, then
   it is either one value that cites an existing measurement record or the

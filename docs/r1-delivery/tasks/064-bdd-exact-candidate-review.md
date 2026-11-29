@@ -25,16 +25,16 @@ evidence or an unresolved finding blocks readiness, under the
 ## Behavior scenarios
 
 Every scenario carries `@task-064`; B1 also carries `@REQ-INFORMED-CONSENT`,
-B2 `@REQ-SITE-CHOICE`, B9 and B10 `@REQ-USER-FILTERS`, B11
-`@REQ-USER-MODELS` and B12 `@REQ-IMPORTED-SITES`. B1, B2 and B6 to B12 are
-journeys of the sealed candidate on the floor devices (`@device`); B1, B2
-and B6 to B8 run once with no model activated and once with the prebuilt
-defaults active, and B9 to B12 run with the prebuilt defaults active.
+B2 and B13 `@REQ-SITE-CHOICE`, B9 and B10 `@REQ-USER-FILTERS`, B11
+`@REQ-USER-MODELS` and B12 `@REQ-IMPORTED-SITES`. B1, B2 and B6 to B13 are
+sealed-candidate journeys on the floor devices (`@device`, `@release`); B1,
+B2, B6 to B8 and B13 run once with no model activated and once with the
+prebuilt defaults active, and B9 to B12 run with the prebuilt defaults active.
 
 - **B1.** Given a missing and then an outdated agreement, when a journey
   starts, then nothing is read or collected.
-- **B2.** Given a fresh install, when the user opens the site list, then
-  every site is off.
+- **B2.** Given a fresh install, when the agreement is accepted and the site
+  list opens, then filtering and every site are on and none is marked new.
 - **B3.** Given every delivered R1 requirement portion, when TRACE-01 runs
   on the candidate's exact commit, then each portion has tagged coverage,
   the follow-up scenarios included, and no R3 portion counts as delivered.
@@ -58,9 +58,11 @@ defaults active, and B9 to B12 run with the prebuilt defaults active.
 - **B11.** Given a valid fixture model release, when the user imports it,
   activates it for one platform and rolls it back, then each step is atomic
   and the other platform's model is unchanged.
-- **B12.** Given a confirmed fixture site document, when the user turns the
-  site on and opens its fixture page, then the page is read and filtered as
-  a bundled site's page is.
+- **B12.** Given a confirmed fixture site document, when the user allows its
+  hosts with the popup's Allow button and opens its fixture page, then the
+  page is read and filtered as a bundled site's page is.
+- **B13.** Given a site the user turned off, when its fixture page loads
+  before and after a restart, then nothing is read there and it stays off.
 
 ## Architecture scenarios
 
@@ -83,5 +85,5 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B12, A1, A2 and the deviations above. The independent review itself stays a
+B13, A1, A2 and the deviations above. The independent review itself stays a
 recorded review of the exact revision; a scenario does not replace it.
