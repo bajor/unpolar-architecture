@@ -1,0 +1,115 @@
+do we anonimze data in runtime before stoying it with nsdatadectedctor fo rlinks email phoens postal addresse but no names and handles? if so anonimze names and handles also refacto rarchitecture commit ot main push
+
+---
+
+<task-notification>
+<task-id>a4054af246efd2a86</task-id>
+<tool-use-id>toolu_01QypriARTaNsuJpWxyzP2SM</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/57cdb582-367b-4443-8971-6a0a6e45df59/tasks/a4054af246efd2a86.output</output-file>
+<status>completed</status>
+<summary>Agent "/code-review high --max-findings all /private/tmp…" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>I found 15 issues in commits db3f21c..7c8827d. All 8 angles ran in this context, and no verifier pass ran, as requested.
+
+The four most serious:
+- **Redaction depends on the device.** The stored redaction version does not record which name schemes the device holds or the OS model version, so two devices can redact the same text differently under the same version.
+- **The idempotence test can fail.** PRIV-01's idempotence property test assumes a rule-based redactor, but `NLTagger` is a statistical model.
+- **The overlap rule can leak names.** It never says how partly overlapping ranges merge, and the name tagger has no stated precedence.
+- **The memory reading is overstated.** The "tagger alone ~1.5 MB" figure contradicts the measurement's own stated limitation and omits the 2.1 MB reading taken after more calls.
+
+```json
+[
+  {
+    "file": "docs/31-privacy-consent-and-legal-notices.md",
+    "line": 223,
+    "summary": "The stored redaction configuration version covers detector types, handle pattern and name scheme/options, but not which language name schemes the device holds or the OS NL model version, so redaction output is device- and OS-dependent under one version and step 6 re-redaction never fires when that changes.",
+    "failure_scenario": "The same post is captured on an iPhone without a German scheme and on the floor Mac, which gained de/fr NameType when the M-2026-11-29 probe called requestAssets. Both rows carry the same configuration version but different text, so the OK-sample hash match of section 10 misses and a marked item stays in training as an OK sample. The same gap affects an OS update that changes the tagger model or adds a scheme: stored captures are never re-redacted, and the scrub on a developer Mac can differ from the iOS app, although PRIV-01 claims they use the same configuration."
+  },
+  {
+    "file": "docs/10-critical-data-flows.md",
+    "line": 116,
+    "summary": "'Rows whose redaction differs ... because they were captured under another redaction configuration, do not match [assumption: rare]' is now incomplete and the 'rare' assumption is unsupported: NLTagger output varies with device scheme set, OS model and surrounding context, not only with the configuration version.",
+    "failure_scenario": "A user marks on the Mac an item that the iPhone stored as an OK sample. The Mac tags a name in it that the iPhone did not (or the reverse), so the SHA-256 values differ, the OK sample is not removed, and the export holds one item labeled both marked and OK. The 'rare' tag hides this."
+  },
+  {
+    "file": "docs/20-enforcement.md",
+    "line": 140,
+    "summary": "PRIV-01 requires the property tests 'redaction is idempotent and leaves no match of any of the three', but NLTagger is a statistical, context-sensitive model: replacing names with [NAME] changes context, and a rescan or second pass can tag a word the first pass did not, so the property does not hold in general and the golden fixtures depend on the CI macOS version.",
+    "failure_scenario": "A generated input 'John Kowalski said...' gives '[NAME] Kowalski said...' (the tagger joined only 'John'). On the second pass the tagger tags 'Kowalski', so redact(redact(x)) != redact(x) and the property test fails or flakes in make check. In production the same effect makes the fail-closed rescan of step 4 store metadata only for affected items. The only evidence is one sentence in M-2026-11-29."
+  },
+  {
+    "file": "docs/31-privacy-consent-and-legal-notices.md",
+    "line": 177,
+    "summary": "The overlap rule gives precedence only to the data detector, then the handle, and leaves the name tagger out. It also does not say whether merging takes the union of partly overlapping ranges or drops the lower-priority range, so a partly overlapping name can leak.",
+    "failure_scenario": "For '@John Smith', the handle range '@John' and the name range 'John Smith' overlap. If merging keeps the higher-priority range and drops the other, the output is '[HANDLE] Smith' and the surname is stored. The rescan may not tag a lone 'Smith', so the leak passes fail-closed. ADR-0043 decision 4 (line 53) has the same gap."
+  },
+  {
+    "file": "docs/18-risks-and-unknowns.md",
+    "line": 39,
+    "summary": "This row, 31.2 step 3 ('The name tagger alone exceeds it on the Mac', line 202), task 026c and both ledger sources say the tagger alone grew the process by about 1.5 MB. The measurement's own limitation says the delta includes the probe's strings and NLLanguageRecognizer and is not a ledger value. The 2.1 MB steady growth after 400 more calls is left out.",
+    "failure_scenario": "The owner sets the redactor entry in task 026c from '1.5 MB for the tagger alone'. The probe's 'before' sample was taken after availableTagSchemes had already loaded framework parts, and the delta includes the recognizer and test strings, so the attribution is wrong in both directions. The steady reading after 400 more calls is 2.08 to 2.11 MB, not 1.5 MB, so an entry sized from the cited number can be too small. A [measured] claim also contradicts its own [limitation], against AGENTS.md rule 5."
+  },
+  {
+    "file": "docs/measurements/2026-11-29-name-tagger-probe/source/name_assets_probe.swift",
+    "line": 19,
+    "summary": "When a request times out, the probe goes on with the same semaphore. A late completion from the timed-out language then signals 'done' during the next language's wait, so that wait returns early and its 'schemes after' line is read before its own request finishes.",
+    "failure_scenario": "The documented reproduce command runs 'pl de fr en'. Polish times out at 300 s, and if its callback arrives later, German's wait returns on Polish's signal. 'schemes[de] after' then prints before German's assets load and may show none, and each later language's result shifts by one. The 'After the request' column cannot be trusted for any language that follows a timeout. The stored run 'fr pl' avoided this only because Polish was last."
+  },
+  {
+    "file": "docs/31-privacy-consent-and-legal-notices.md",
+    "line": 169,
+    "summary": "'[verified, floor Mac] English has one ... the tagger found English names' is tagged as verified for the Mac, but the probe ran as a plain CLI process. The measurement itself found that a sandboxed process does not see schemes outside the built-in set, and the Safari handler is sandboxed.",
+    "failure_scenario": "A reader takes name redaction in the Mac handler as verified. The handler's sandbox could change which schemes it sees or how the tagger behaves (the measurement saw XPC lookup error 159 under the agent's sandbox). Then English names reach the store while the docs say this is verified. The tag should read 'outside the handler', as step 3's timing tag does."
+  },
+  {
+    "file": "docs/adr/0043-redact-handles-and-names.md",
+    "line": 40,
+    "summary": "ADR-0043 decision 2 gives the NLTagger options as `.joinNames` only, while section 31.2 step 2 and the probe use `.omitWhitespace`, `.omitPunctuation` and `.joinNames`. The ADR also repeats the handle definition instead of linking to 31.2, which is the rule's single home.",
+    "failure_scenario": "Task 027 implements from the ADR and passes `.joinNames` only. Whitespace and punctuation tokens are then enumerated, the ranges differ from the measured configuration, and the configuration version ('the name scheme with its options') disagrees between the scrub and the app. This breaks AGENTS.md rule 3: 'Each fact has one home. Link to it instead of restating it.'"
+  },
+  {
+    "file": "docs/measurements/2026-11-29-name-tagger-probe/index.md",
+    "line": 61,
+    "summary": "The probe called requestAssets on the floor Mac and loaded German and French name schemes onto that reference device. Nothing says how to undo this, and the 33.18 re-run, which 'lists NLTagger.availableTagSchemes', will start from this changed state.",
+    "failure_scenario": "On the floor Mac, the 33.18 re-run and any scrub run now see NameType for de and fr, which a fresh user device does not have. Recall per language and scheme lists recorded there no longer describe a floor device, and the app and scrub fixtures diverge for German and French names."
+  },
+  {
+    "file": "docs/measurements/2026-11-29-name-tagger-probe/index.md",
+    "line": 57,
+    "summary": "The Polish row of the requestAssets table says 'no answer in 120 s, then none in 300 s', while the summary (line 11) and ADR-0043 say 'no answer in 300 seconds'. 'None' could mean a notAvailable answer or a timeout, and the two mean different things.",
+    "failure_scenario": "A reader cannot tell whether Apple answered notAvailable or simply did not answer, which matters for the ADR's claim that 'Polish ... gained no scheme on request'. A timeout leaves open that the scheme exists and loads slowly or needs network access."
+  },
+  {
+    "file": "docs/adr/0043-redact-handles-and-names.md",
+    "line": 99,
+    "summary": "The consequence 'An imported document can still put a person's name in a stored row, but no longer a handle' links to section 6 '#the-site-document', but the text this commit changed is in '## Importing a site' (preview rule 2, around line 229).",
+    "failure_scenario": "A reader following the link lands on the document-format section, which does not mention redaction or names, and misses the import preview wording this ADR changed."
+  },
+  {
+    "file": "docs/r1-delivery/README.md",
+    "line": 31,
+    "summary": "The task README records which cards changed when each ADR landed ('on 2026-11-29 UTC cards ... changed when ADR-0042 ...'). ADR-0043 changes cards 026c and 027, but the README has no entry for them.",
+    "failure_scenario": "A reader of the delivery plan sees no record that 026c's acceptance now needs a redactor ledger entry and the 33.18 re-run, or that 027 now builds the handle and name adapters. This also misses AGENTS.md rule 3, 'Update every link', for the delivery index."
+  },
+  {
+    "file": "docs/18-risks-and-unknowns.md",
+    "line": 39,
+    "summary": "One '[verified on the floor Mac, M-2026-11-29]' tag covers 'names in Polish text stay ... with the names it misses and ID numbers', but M-2026-11-29 did not test ID numbers.",
+    "failure_scenario": "The tag presents ID-number survival as measured when it is only a design consequence. AGENTS.md rule 5 says: 'Tag claims: [verified] with a source link or an executed check ... [assumption] for anything unmeasured.'"
+  },
+  {
+    "file": "docs/31-privacy-consent-and-legal-notices.md",
+    "line": 241,
+    "summary": "The new consequence says classification reads the unredacted text, so the model sees names, while personal training sees only [NAME] and [HANDLE]. This guarantees a mismatch between training and inference: the token is common in training rows and never appears at inference.",
+    "failure_scenario": "Personal training learns weights on '[NAME]' and '[HANDLE]' tokens that never appear in live inputs (section 20, line 190, already lists 'text full of placeholders' as a known problem). A filter about a person never learns that person, and placeholder-heavy rows skew training. Running classification on redacted text, or noting the mismatch as a risk row, would fix the root cause rather than only describing the symptom."
+  },
+  {
+    "file": "docs/06-plugin-architecture.md",
+    "line": 230,
+    "summary": "The import preview text states as fact that redaction removes a name 'never in Polish text'. That holds only for the measured floor Mac, and iOS scheme availability is tagged [assumption: unmeasured] in 31.2.",
+    "failure_scenario": "The app's user-facing preview would carry a claim derived from one Mac. If iOS ships a Polish scheme or lacks the English one, the notice is wrong in either direction. The preview should point to 31.2's tagged statement rather than state the behavior as settled."
+  }
+]
+```</result>
+<usage><subagent_tokens>121946</subagent_tokens><tool_uses>19</tool_uses><duration_ms>250540</duration_ms></usage>
+</task-notification>
