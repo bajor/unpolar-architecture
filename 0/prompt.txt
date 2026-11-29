@@ -1,0 +1,16 @@
+<pasted_content id="8315">
+Specify iCloud sync and recoverable backup for plugin and filter settings.
+Include site identities and enabled states, imported site definitions,
+question and answer text, selected hiding answers, thresholds, per-site
+assignments and order. Safari permissions are granted on each device.
+
+Update the R3 data flows, consent, erasure and backup rules. Define how
+offline edits or concurrent additions converge within the ten-question
+cap. Keep captured browsing content outside the configuration backup.
+
+Write two acceptance scenarios. First, edit a filter on Mac and observe
+the same configuration on iPhone. Second, let an accidental overwrite
+sync to both devices, then restore the earlier configuration from iCloud.
+</pasted_content id="8315">
+
+ commit push to main when done
