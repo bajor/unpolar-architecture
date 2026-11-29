@@ -2,7 +2,7 @@
 id: "054"
 trail: G
 repository: et/unpolar/unpolar
-depends_on: ["053"]
+depends_on: ["050"]
 status: Planned
 ---
 # 054. Implement the collected-row list

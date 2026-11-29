@@ -121,9 +121,11 @@ Pipeline: [section 8.8](08-ml-architecture.md#88-personal-training-from-clustere
 ### Sites the user filters
 
 **[user requirement, 2026-11-13]** unpolar filters a website only through a
-site plugin written for it: X and YouTube first, other sites later, one plugin
-each. The user chooses which sites are filtered and turns each one on or off
-separately, in the Safari extension's popup or in the app; one more switch
+site plugin written for it, one plugin each. **[user requirement, 2026-11-29]**
+R1 bundles only X; YouTube and other sites come later
+([ADR-0044](adr/0044-r1-bundles-only-x.md)). The user chooses which sites are
+filtered and turns each one on or off separately, in the Safari extension's
+popup or in the app; one more switch
 turns all filtering off. Turning a site off is as easy as turning it on and
 applies to open pages at once from the popup, and from the app as soon as
 Safari returns to the foreground **[amended 2026-11-14, accepted by the

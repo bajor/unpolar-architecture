@@ -1,11 +1,13 @@
 ---
 type: ADR
 status: Proposed
-amended_by: "0041 (every site is on by default)"
+amended_by: "0041 (every site is on by default) and 0044 (R1 bundles only x)"
 ---
 # ADR-0028: Site plugins and per-site choice
 
-**Amended on 2026-11-29 by [ADR-0041](0041-sites-on-by-default.md):** every supported site is now on by default, including a plugin added by an update; an explicit off is kept. The text below is kept as decided then.
+**Amended on 2026-11-29 by [ADR-0041](0041-sites-on-by-default.md):** every supported site is now on by default, including a plugin added by an update; an explicit off is kept.
+
+**Amended on 2026-11-29 by [ADR-0044](0044-r1-bundles-only-x.md):** R1 bundles only the `x` plugin; YouTube is a later site with no release scheduled. The text below is kept as decided then.
 
 ## Context
 

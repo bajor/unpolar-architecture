@@ -2,8 +2,11 @@
 type: ADR
 status: Proposed
 amends: "0033 (answer types, the scale rule and the answer limit), 0039 (decision 1, one filter attached to several sites, and the order for all sites in decision 3) and 0040 (how the configuration merge orders filters and applies the cap, section 9 rules 4 and 5)"
+amended_by: "0044 (R1 bundles only x)"
 ---
 # ADR-0042: Each site has its own ordered filters, each a question with 2 to 5 answers
+
+**Amended on 2026-11-29 by [ADR-0044](0044-r1-bundles-only-x.md):** R1 bundles only X, so the two-site examples below, X and YouTube, are checked with X and a second, fixture site. The text below is kept as decided then.
 
 ## Context
 

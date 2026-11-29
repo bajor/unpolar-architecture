@@ -32,7 +32,7 @@ status: Planned
 
 ## Verification and evidence
 
-Journeys on both sites: an item covered by a named filter, revealed, and still revealed after a reload within the session; an undecided or unavailable item is never dimmed. PERF-06 counts the native messages per fixture.
+Journeys on X: an item covered by a named filter, revealed, and still revealed after a reload within the session; an undecided or unavailable item is never dimmed. PERF-06 counts the native messages per fixture.
 
 ## Stop conditions
 

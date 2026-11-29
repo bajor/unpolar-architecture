@@ -236,19 +236,20 @@ R1, with iCloud sync on. The rules each step relies on are in
 
 - *Given* a Mac and an iPhone signed in to one iCloud account, both with the
   current agreement and sync on, X turned on and allowed in Safari on both,
-  YouTube allowed in Safari on the Mac only, and one filter "Is this Russian
-  propaganda?" (answers yes, no and maybe, hiding yes, threshold 0.50) on X;
+  and one filter "Is this Russian propaganda?" (answers yes, no and maybe,
+  hiding yes, threshold 0.50) on X;
 - *when* the user, on the Mac, rewords the question, sets the threshold to
-  0.70, adds maybe to the hiding answers, moves maybe before no, writes the
-  same question as a filter on YouTube and turns YouTube on, and then opens
-  unpolar on the iPhone;
+  0.70, adds maybe to the hiding answers, moves maybe before no, imports the
+  [example site document](specs/site-document.example.json) for
+  forum.example.com, allows it in Safari on the Mac, writes the same
+  question as a filter on it, and then opens unpolar on the iPhone;
 - *then* after sync the iPhone holds a configuration revision with the same
   ID as the Mac's: the filter editor shows X's filter with the new question,
   the answers in their new order with yes and maybe still selected and the
-  threshold, and YouTube's filter; the site list shows X `On` and
-  YouTube `NeedsSafariAccess` until the user allows YouTube in Safari on the
-  iPhone; and the next item covered on an X fixture page in iPhone Safari
-  names the reworded filter.
+  threshold, and the forum's filter; the site list shows X `On` and the
+  forum `NeedsSafariAccess` until the user allows forum.example.com in
+  Safari on the iPhone; and the next item covered on an X fixture page in
+  iPhone Safari names the reworded filter.
 - *And* no configuration record in iCloud holds a capture, OK sample, event or
   consent record. Any differing field, a configuration that never arrives
   while both devices are online, or such a record fails CFG-01.

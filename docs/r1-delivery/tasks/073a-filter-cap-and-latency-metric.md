@@ -37,7 +37,7 @@ A seeded `max_filters_per_site: 11` fails FILTER-02 at pre-commit; a history
 record without the cap row fails PERF-10 and names the device; with a fixture
 budget marked `unmeasured: true`, a seeded over-budget cap row fails; the
 FILTER-02 property tests of task 073 reject an 11th filter on X or on
-YouTube while each holds 10.
+the second, fixture site while each holds 10.
 
 ## Stop conditions
 

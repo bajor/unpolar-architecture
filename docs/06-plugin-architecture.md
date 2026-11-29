@@ -12,9 +12,10 @@ that website, and a plugin is one of two kinds.
 | Bundled | TypeScript and fixtures, reviewed in the sites repository and signed with the extension | The project | `plugins/<site>` in `et/unpolar/unpolar-sites`, pinned by the product and listed in the registry's `sites` field ([ADR-0038](adr/0038-site-plugins-repository.md)) |
 | Imported | One JSON site document, read by the bundled site-document engine | Anyone, including the project, which publishes documents in the sites repository; the user pastes the text into the app | The imported-site revision in the App Group store |
 
-A bundled plugin is reviewed code: one for X, one for YouTube and, later, one
-for each further site the project writes, in the sites repository, which the
-product pins and builds into the extension
+A bundled plugin is reviewed code: one for X in R1
+([ADR-0044](adr/0044-r1-bundles-only-x.md)) and, later, one for each further
+site the project writes, in the sites repository, which the product pins
+and builds into the extension
 ([section 5.1](05-monorepo.md#51-repository-set),
 [section 5.4](05-monorepo.md#54-module-registry)). No plugin code is
 downloaded or remotely installed, in either kind. An imported plugin adds a
@@ -93,8 +94,8 @@ Legend: --> bounded typed message; [ ] adapter or process
 
 | Plugin | Matches | Items it reads | Release |
 |---|---|---|---|
-| `x` | `https://x.com/*`, `https://twitter.com/*` | Post text | R1, built first |
-| `youtube` | `https://www.youtube.com/*`, `https://m.youtube.com/*` | Video titles and comment text | R1, built second |
+| `x` | `https://x.com/*`, `https://twitter.com/*` | Post text | R1, the only bundled plugin |
+| `youtube` | `https://www.youtube.com/*`, `https://m.youtube.com/*` | Video titles and comment text | After R1, no release scheduled ([ADR-0044](adr/0044-r1-bundles-only-x.md)) |
 | Each later site | Declared in its `sites` entry | Declared in its `sites` entry | After R1, one at a time |
 
 **[design choice]** The match patterns and item lists above are proposals that
@@ -570,13 +571,13 @@ each case gives the starting state, the event and the expected result:
 
 | Case | Given | When | Then |
 |---|---|---|---|
-| Fresh install | No stored preferences; X and YouTube in the catalog | The user accepts the agreement and opens the popup | Filtering is on, both sites are on and not marked new, and each shows `NeedsSafariAccess` (or "On where Safari allows unpolar." while Safari's access is `unknown`) and reads nothing until Safari allows it |
+| Fresh install | No stored preferences; X in the catalog | The user accepts the agreement and opens the popup | Filtering is on, X is on and not marked new, and it shows `NeedsSafariAccess` (or "On where Safari allows unpolar." while Safari's access is `unknown`) and reads nothing until Safari allows it |
 | Fresh install, allowed | As above, Safari allows x.com, no filter on x.com | A feed loads on x.com | The plugin reads items and shows the minus control, sends nothing to inference and dims nothing; the popup shows the no-filter line |
 | Agreement missing | Fresh install, agreement not accepted | A page loads on x.com | `Paused(agreementMissing)`; zero extracted items, native messages and minus controls |
-| Filtering off | Both sites on | The user turns all filtering off | Both show `Paused(filteringOff)`; dimmed items are revealed; the site switches stay on |
-| Denied permission | YouTube on; Safari set to Deny for youtube.com | A page loads on youtube.com | `NeedsSafariAccess`; no unpolar code reads the page; the stored choice is unchanged, and allowing it in Safari later starts the site without another unpolar switch |
+| Filtering off | X on | The user turns all filtering off | X shows `Paused(filteringOff)`; dimmed items are revealed; the site switches stay on |
+| Denied permission | X on; Safari set to Deny for x.com | A page loads on x.com | `NeedsSafariAccess`; no unpolar code reads the page; the stored choice is unchanged, and allowing it in Safari later starts the site without another unpolar switch |
 | Denied import access | A confirmed import, the user declines Safari's prompt from Allow | A page loads on the document's host | `NeedsSafariAccess`; the engine is not registered; the switch stays on |
-| Upgrade, new site | The user turned YouTube off; an update adds plugin Z | The updated extension first answers site state | Z is on and marked new; YouTube stays off; X is unchanged |
+| Upgrade, new site | The user turned X off; an update adds plugin Z | The updated extension first answers site state | Z is on and marked new; X stays off |
 | Upgrade, Safari allows all websites | Safari set to allow the extension on every website; an update adds plugin Z | The first page loads on Z's site | Z reads the page at once, before the user has seen its "New" marker; the run records that first load ([section 18](18-risks-and-unknowns.md)) |
 | Upgrade, replacement of an off import | A saved document for host h, turned off; an update adds a bundled plugin for h | The updated app or extension first opens the store | `AdoptCatalog` records off for the bundled plugin; the document is `Superseded` and nothing runs on h; removing the document leaves the bundled plugin off |
 | Upgrade, replacement of an on import | As above, but the document had no stored choice | Same | The bundled plugin is on; the document is `Superseded`; only the bundled plugin runs on h |

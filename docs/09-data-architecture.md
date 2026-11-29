@@ -149,10 +149,10 @@ rules, all **[design choice]** unless marked:
    FILTER-02 and SITE-02 enforce on one device hold for every merge, so no
    device runs an 11th filter on a site, even for one page. The ancestor's
    filters of a site that both sides kept stay first, and the added ones
-   follow in the merged order. Example: youtube.com has 7 filters; offline,
+   follow in the merged order. Example: x.com has 7 filters; offline,
    the Mac adds 2 more and the iPhone 3. The merge keeps the 7 and the first
    3 of the 5 additions in the merged order; the other 2 are not saved on
-   youtube.com, and the conflict that keeps them names the cap. Additions
+   x.com, and the conflict that keeps them names the cap. Additions
    past any of the three limits are not saved in the revision; the conflict
    keeps their full definitions or documents until the user adds them after
    removing others or dismisses them.

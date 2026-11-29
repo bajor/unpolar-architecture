@@ -22,7 +22,8 @@ status: Planned
    plugins' `plugin.json` files into the catalog and manifest
    ([ADR-0038](../../adr/0038-site-plugins-repository.md)). Qualify the
    generator with a fixture `plugin.json`; the live catalog stays empty until
-   task 045a bundles the real plugin. Add YouTube only with task 051a.
+   task 045a bundles the real plugin, the only one in R1
+   ([ADR-0044](../../adr/0044-r1-bundles-only-x.md)).
 2. Validate host patterns, site IDs, plugin ownership and the declared read fields.
    Do not keep separate manually maintained host/site lists in popup or app code.
 3. Keep the no-implemented-site state explicit during development. Do not add

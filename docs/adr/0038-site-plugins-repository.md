@@ -2,8 +2,11 @@
 type: ADR
 status: Proposed
 amends: "0019 (all product code in one monorepo), 0028 (where bundled plugins live and where their identity is written) and 0035 (item 8, publishing no documents, and where the site-document engine lives)"
+amended_by: "0044 (R1 bundles only x)"
 ---
 # ADR-0038: Site plugins are their own repository, published on entire.com
+
+**Amended on 2026-11-29 by [ADR-0044](0044-r1-bundles-only-x.md):** R1 bundles only `plugins/x`; `plugins/youtube` is a later site with no release scheduled. The text below is kept as decided then.
 
 ## Context
 

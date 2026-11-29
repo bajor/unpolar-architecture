@@ -18,7 +18,7 @@ status: Planned
 
 ## Deliver
 
-1. Run realistic synthetic X/YouTube scroll and capture workloads, including cold
+1. Run realistic synthetic X scroll and capture workloads, including cold
    handler starts, repeated transitions and long retained histories, on each floor device.
 2. Measure collection latency, tokenizer/redactor/storage allocations, actual kernel
    peak, bounded page work, Safari responsiveness and sustained battery/thermal cost.

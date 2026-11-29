@@ -40,7 +40,7 @@ status: Planned
 
 ## Verification and evidence
 
-Per-app UX and visual checks of task P10 and P12. Journeys: write a filter, preview it on collected rows, activate it and see the item covered; write 10 filters on X and 10 on YouTube and find an 11th refused on each with the cap as the reason; the answer controls offer no removal at 2 answers and no addition at 5; reordering the answers keeps the selected ones selected; in "Try it", moving the threshold or changing the selection runs no inference, and editing the question or an answer runs it again. No network call is made by the editor or the preview.
+Per-app UX and visual checks of task P10 and P12. Journeys: write a filter, preview it on collected rows, activate it and see the item covered; write 10 filters on X and find an 11th refused with the cap as the reason; the answer controls offer no removal at 2 answers and no addition at 5; reordering the answers keeps the selected ones selected; in "Try it", moving the threshold or changing the selection runs no inference, and editing the question or an answer runs it again. No network call is made by the editor or the preview.
 
 ## Stop conditions
 

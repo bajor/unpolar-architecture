@@ -3,7 +3,7 @@
 **[design choice, 2026-11-17 UTC]** This is an executable planning backlog,
 not evidence of completed work or authorization to create the product repository,
 change account settings, merge, archive a repository or submit an app.
-All 122 active tasks are planned. Cards 006, 014, 024 and 026b are merged into
+All 118 active tasks are planned. Cards 006, 014, 024 and 026b are merged into
 group P and remain only as redirects. The source reviewed when drafting is
 architecture commit `0de279a79b9e118512fb25a0dafd426f2ec1b4e5`; group P was
 added from commit `e08ce921743713c47750868bd38fe517172aa9e2`; group I was added
@@ -35,7 +35,9 @@ the zero-comment rule has its own pre-commit and Buildkite acceptance on the
 shared `comments` check; card 011 now waits for it. Group K, cards 083 to
 085, was added on 2026-11-29 UTC, when
 [ADR-0043](../adr/0043-icloud-sync-ships-in-r1.md) moved iCloud sync into R1;
-card 057 now waits for 085.
+card 057 now waits for 085. On the same day cards 051, 051a, 052 and 053
+were removed when [ADR-0044](../adr/0044-r1-bundles-only-x.md) took YouTube
+out of R1; card 082a took over the cross-site isolation checks of 053.
 
 **[user requirement, 2026-11-18 UTC]** Group P runs first. It creates the
 generic simplicity and reuse skill first, then the monorepo, verification
@@ -85,7 +87,7 @@ group. Use the installed Entire help for publication and authorization rules.
 | D | Privacy-preserving local collection core | 026c, 027 to 036 | `et/unpolar/unpolar` |
 | E | Consent and site controls end to end | 036a, 036b, 037 to 043 | `et/unpolar/unpolar`; 036a and 036b in `et/unpolar/unpolar-sites` |
 | F | Complete X collection path | 044 to 050, with 045a | `et/unpolar/unpolar`; 045 in `et/unpolar/unpolar-sites` |
-| G | YouTube and collected-data interface | 051 to 056, with 051a | `et/unpolar/unpolar`; 051 and 052 in `et/unpolar/unpolar-sites` |
+| G | Collected-data interface | 054 to 056 | `et/unpolar/unpolar` |
 | I | Local inference, user filters and model management | 066 to 079, with 066a to 066f, 069a, 072a and 073a | `et/unpolar/unpolar-inference` for 066, 066a, 066c, 066d, 067 to 070, 069a, 072 and 078; `et/unpolar/unpolar-training` for 066b, 066e, 066f and 071; `et/unpolar/unpolar` for 072a, 073, 073a, 074 to 077 and 079 |
 | J | Imported sites | 080 to 082, with 080a and 082a | `et/unpolar/unpolar-sites` for 080 and 082; `et/unpolar/unpolar` for 080a, 081 and 082a |
 | K | iCloud sync | 083 to 085 | `et/unpolar/unpolar` |
@@ -119,7 +121,7 @@ Legend: --> must merge before. Each box is one task card. (sites) and
    v
 [P14]-->[P15]-->[P16]-->[001] ... [005]-->[008] ... [056]
                   |                                      |
-                  +-->[036a]-->[045]-->[051]-->[052]     |
+                  +-->[036a]-->[045]                     |
                   |   (sites)                            |
                   +-->[066c]-->[066] ... [072]-->[078]   |
                   |   (inference, with 066b, 071)        |
@@ -138,8 +140,8 @@ Legend: --> must merge before. Each box is one task card. (sites) and
                   +-->[P17]--------------+
 
 Cross-branch edges, each named in the later card's depends_on: 037 waits for
-036a, 045a for 045, 051a for 051, 053 for 052, 072a for 072, 074 for 073a,
-079 for 078, 080 for 052, 080a for 080 and 082a for 082.
+036a, 045a for 045, 072a for 072, 074 for 073a, 079 for 078, 080 for 045,
+080a for 080 and 082a for 082.
 
 Not drawn: the skill cards P03b, 036b, 066d, 066e, 066f and 069a. Each
 starts after the card its depends_on names (P03a, 036a, 066c, 066b, 066b
@@ -260,12 +262,8 @@ comparisons to collection workloads before collection-core work proceeds.
 - [049 X vertical journey](tasks/049-x-vertical-journey.md)
 - [050 X failure behavior](tasks/050-x-lifecycle-failures.md)
 
-### G. YouTube and data UI
+### G. Data UI
 
-- [051 YouTube titles](tasks/051-youtube-titles.md), in the sites repository
-- [051a Bundle the YouTube plugin](tasks/051a-bundle-youtube-plugin.md)
-- [052 YouTube comments](tasks/052-youtube-comments.md), in the sites repository
-- [053 YouTube and site isolation](tasks/053-youtube-and-site-isolation.md)
 - [054 Collected-row list](tasks/054-collected-row-list.md)
 - [055 Removal UI](tasks/055-removal-ui.md)
 - [056 Local statistics](tasks/056-local-statistics.md)
@@ -298,8 +296,8 @@ comparisons to collection workloads before collection-core work proceeds.
 
 ### J. Imported sites
 
-The format and the engine come after both bundled plugins in the sites
-repository, because the engine implements the contract they establish; the
+The format and the engine come after the X plugin in the sites
+repository, because the engine implements the contract it establishes; the
 app's import cards come after the inference path
 ([ADR-0035](../adr/0035-imported-site-plugins.md),
 [ADR-0038](../adr/0038-site-plugins-repository.md)).

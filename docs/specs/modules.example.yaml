@@ -69,13 +69,10 @@ modules:
     # Which plugins of the pinned et/unpolar/unpolar-sites package this
     # product bundles (ADR-0038). Each plugin's name, match patterns and reads
     # live in its plugin.json there, for example x: X, https://x.com/* and
-    # https://twitter.com/*, post text; youtube: YouTube,
-    # https://www.youtube.com/* and https://m.youtube.com/*, video titles and
-    # comment text. gen-sites reads them at the pinned commit (GEN-01).
+    # https://twitter.com/*, post text. R1 bundles only x (ADR-0044).
+    # gen-sites reads them at the pinned commit (GEN-01).
     sites:
       - id: x
-        release: R1
-      - id: youtube
         release: R1
   - id: feedback-collection
     path: features/feedback-collection

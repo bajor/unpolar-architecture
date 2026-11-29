@@ -2,11 +2,13 @@
 type: ADR
 status: Proposed
 amends: "0028 (site plugins are bundled code only)"
-amended_by: "0041 (an import is saved on; supersession keeps choices)"
+amended_by: "0041 (an import is saved on; supersession keeps choices) and 0044 (R1 bundles only x)"
 ---
 # ADR-0035: An imported site plugin is a document the user pastes
 
-**Amended on 2026-11-29 by [ADR-0041](0041-sites-on-by-default.md):** a confirmed import is now saved on, and a document a bundled plugin replaces keeps the user's choice. The text below is kept as decided then.
+**Amended on 2026-11-29 by [ADR-0041](0041-sites-on-by-default.md):** a confirmed import is now saved on, and a document a bundled plugin replaces keeps the user's choice.
+
+**Amended on 2026-11-29 by [ADR-0044](0044-r1-bundles-only-x.md):** R1 bundles only the `x` plugin; YouTube is a later site with no release scheduled. The text below is kept as decided then.
 
 ## Context
 
