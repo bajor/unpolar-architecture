@@ -1,0 +1,73 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01M8M7A76DB7X16BC6R7GMBDTP",
+  "strategy": "manual-commit",
+  "branch": "docs/r1-x-only",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "docs/01-executive-summary.md",
+    "docs/02-product-business-architecture.md",
+    "docs/04-component-architecture.md",
+    "docs/05-monorepo.md",
+    "docs/06-plugin-architecture.md",
+    "docs/09-data-architecture.md",
+    "docs/10-critical-data-flows.md",
+    "docs/18-risks-and-unknowns.md",
+    "docs/20-enforcement.md",
+    "docs/22-apple-verification.md",
+    "docs/25-roadmap.md",
+    "docs/33-r1-experiments.md",
+    "docs/adr/0028-site-plugins-and-site-choice.md",
+    "docs/adr/0035-imported-site-plugins.md",
+    "docs/adr/0038-site-plugins-repository.md",
+    "docs/adr/0042-site-filters-with-answer-choices.md",
+    "docs/adr/0043-r1-bundles-only-x.md",
+    "docs/context/glossary.md",
+    "docs/r1-delivery/README.md",
+    "docs/r1-delivery/tasks/020a-safari-fixture-route.md",
+    "docs/r1-delivery/tasks/037-site-catalog-generation.md",
+    "docs/r1-delivery/tasks/051-youtube-titles.md",
+    "docs/r1-delivery/tasks/051a-bundle-youtube-plugin.md",
+    "docs/r1-delivery/tasks/052-youtube-comments.md",
+    "docs/r1-delivery/tasks/053-youtube-and-site-isolation.md",
+    "docs/r1-delivery/tasks/054-collected-row-list.md",
+    "docs/r1-delivery/tasks/059-collection-performance-qualification.md",
+    "docs/r1-delivery/tasks/073-filters-and-filter-gates.md",
+    "docs/r1-delivery/tasks/073a-filter-cap-and-latency-metric.md",
+    "docs/r1-delivery/tasks/074-filter-editor-and-try-it.md",
+    "docs/r1-delivery/tasks/075-dim-reveal-and-presentation.md",
+    "docs/r1-delivery/tasks/080-site-document-contract.md",
+    "docs/r1-delivery/tasks/082a-run-imported-sites.md",
+    "docs/specs/modules.example.yaml"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 76,
+    "cache_creation_tokens": 144800,
+    "cache_read_tokens": 4422291,
+    "output_tokens": 44073,
+    "api_call_count": 38
+  },
+  "redaction": {
+    "replacements": 0,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
