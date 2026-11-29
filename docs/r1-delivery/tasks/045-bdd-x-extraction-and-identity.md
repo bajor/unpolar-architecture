@@ -50,7 +50,7 @@ A3 `@REQ-MINUS-UNDO`.
 
 ## Architecture scenarios
 
-- **A1.** Given the merge commit, when the repository's gates run, then
+- **A1.** Given the commit under test, when the repository's gates run, then
   `plugins/x` imports only the `SitePlugin` contract and no messaging,
   storage or presentation API.
 - **A2.** Given `plugins/x/plugin.json`, when the `plugin.json` check runs,

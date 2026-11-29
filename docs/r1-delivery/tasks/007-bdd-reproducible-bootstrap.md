@@ -47,7 +47,10 @@ Every scenario carries `@task-007`.
   `make` targets are searched for it, then a current check uses it.
 - **A3.** Given each current CI step under `.buildkite/`, when its command
   is read, then it calls a `make` target that the documentation lists as
-  its local equivalent.
+  its local equivalent, is a shared-check plugin step at the pinned tag
+  whose local equivalent the documentation names, or is the `policy-gate`
+  step, which uploads the protected-path block and runs only in Buildkite
+  ([section 24.4](../../24-buildkite-automation.md#244-protected-path-block)).
 
 ## Seeded deviations
 

@@ -25,11 +25,12 @@ ship, under the [follow-up protocol](../bdd-follow-ups.md).
 
 Every scenario carries `@task-061`.
 
-- **B1.** Given a clean installation on each floor device, when a fresh
-  session follows the guide step by step, then every journey it documents,
-  from the agreement through filters, models and imported sites to
-  withdrawal, reaches the result the guide states, with no missing step
-  (`@agent`, `@device`).
+- **B1.** Given a clean installation on each floor device whose Safari
+  already runs the extension and allows it on the sites the guide uses,
+  when a fresh session follows every other step of the guide in order, then
+  every journey it documents, from the agreement through site choice,
+  filters, models and imported sites to withdrawal, reaches the result the
+  guide states, with no missing step (`@agent`, `@device`).
 - **B2.** Given the guide, when it is searched for sync, export, training
   and anonymity, then every mention of the first three is labeled
   unsupported in R1, and redaction is never called anonymization.
@@ -45,18 +46,23 @@ Every scenario carries `@task-061`.
 - **A1.** Given a change that edits `verify-unpolar` together with a product
   file, when SKL-02 runs, then it fails naming the skill, because the
   runbook skill changes only in skill-only changes.
-- **A2.** Given the merge commit, when the documentation checks run, then
+- **A2.** Given the commit under test, when the documentation checks run, then
   the guide and the runbook have no broken link or anchor.
 
 ## Seeded deviations
 
 On disposable branches:
 
-- Remove the step that grants Safari access from the guide: B1 fails.
+- Remove the step that turns a site on from the guide: B1 fails.
 - Describe redaction as anonymization in the guide: B2 fails.
 - Add a real account name to an example: B4 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B4, A1, A2 and the deviations above.
+B4, A1, A2 and the deviations above. The guide's Safari enablement and
+website-access steps are the one-time manual device-lab step that no
+automation can perform
+([section 29.7](../../29-device-performance.md#297-metrics-and-benchmarks)),
+so a person, as task 061's independent actor, follows them by hand from a
+clean installation, and the handoff records the result once.

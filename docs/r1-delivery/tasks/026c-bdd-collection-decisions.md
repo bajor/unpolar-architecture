@@ -48,7 +48,7 @@ Every scenario carries `@task-026c`; B1 to B3 also carry
 
 ## Architecture scenarios
 
-- **A1.** Given the merge commit, when `make check-fast` runs its
+- **A1.** Given the commit under test, when `make check-fast` runs its
   documentation checks, then no link, anchor or REQ reference is broken.
 - **A2.** Given each value the change records, when its citation is
   followed, then it resolves to a record under

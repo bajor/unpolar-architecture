@@ -69,7 +69,8 @@ On disposable branches:
 - Vendor and lock a copy of the skill that skips the search for existing
   code: B1 fails.
 - Edit the vendored copy without changing the lock: A1 fails.
-- Edit the vendored copy together with a product file: A2 fails.
+- Remove the pattern that matches `simplicity-and-reuse` from
+  `verification_skills`: A2 fails.
 
 ## Acceptance
 

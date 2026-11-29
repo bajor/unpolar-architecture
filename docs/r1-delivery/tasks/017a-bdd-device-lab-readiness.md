@@ -33,9 +33,10 @@ Every scenario carries `@task-017a`; B1 and B3 also carry
   canary started through the executor's CI entry point requests the same
   device, then it waits or fails, and the two never run on that device at
   the same time (`@device`).
-- **B3.** Given a required device that is disconnected, when the preflight
-  runs, then that row is blocked, and no simulator or other device fills it
-  (`@device`).
+- **B3.** Given a fake device listing at the device-connection boundary that
+  omits the floor iPad and lists an iPad simulator, when the preflight runs,
+  then the iPad row is blocked with its next owner action, and no simulator
+  or other device fills it.
 - **B4.** Given the approved agent user on the lab Mac, when the executor
   collects a canary's kernel record, then the record exists, and the user's
   privileges are the same before and after (`@device`).
@@ -53,10 +54,12 @@ Every scenario carries `@task-017a`; B1 and B3 also carry
 On disposable branches:
 
 - Let a canary started through the CI entry point skip the lock: B2 fails.
-- Fill a disconnected device's row with a simulator result: B3 fails.
+- Fill a missing device's row with a simulator result: B3 fails.
 - Write a device identifier into a shared record: A1 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B4, A1, A2 and the deviations above.
+B4, A1, A2 and the deviations above. A missing device fails a `@device` run,
+so the handoff records once a preflight run with a floor device really
+disconnected.

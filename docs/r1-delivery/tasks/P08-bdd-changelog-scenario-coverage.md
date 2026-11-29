@@ -40,10 +40,17 @@ fixture repository.
   step now fails, when the check runs for a change in its affected closure,
   then it fails; given a `@task-` tag that names no card, then it fails
   naming the tag (BDD-01).
-- **B6.** Given a fixture scenario that asserts on a mock of an internal
-  collaborator and one that drives the public interface, when a fresh session
-  runs `scenario-coverage`, then it reports the first with entry, scenario
-  and reason, and accepts the second (`@agent`).
+- **B6.** Given a linked scenario and a `@task-` scenario that each assert on
+  a mock of an internal collaborator, and one that drives the public
+  interface, when a fresh session runs `scenario-coverage`, then it reports
+  the first two with their entry or task, scenario and reason, and accepts the
+  third (`@agent`).
+- **B7.** Given a `@device` and an `@agent` scenario in the affected closure
+  beside a plain `@task-` scenario, when the check runs, then it runs only the
+  plain one and reports neither of the others as skipped.
+- **B8.** Given a change whose no-behavior-change declaration names a
+  follow-up card and that also edits a product source file, when the check
+  runs, then it fails naming the file.
 
 ## Architecture scenarios
 
@@ -53,9 +60,10 @@ fixture repository.
 - **A2.** Given a change that edits `.agents/skills/scenario-coverage/`
   together with a product file, when SKL-02 runs, then it fails naming the
   skill, because its path is in `verification_skills`.
-- **A3.** Given the merge commit, when the documentation checks run, then the
-  tag rule is stated once, next to the changelog format in section 11, and
-  the catalog's BDD-01 row names `make check-scenarios` as its command.
+- **A3.** Given the commit under test, when the documentation checks run,
+  then the tag rule and the scenario folder are stated once, next to the
+  changelog format in section 11, and the catalog's BDD-01 row names
+  `make check-scenarios` as its command.
 
 ## Seeded deviations
 
@@ -64,8 +72,10 @@ On disposable branches:
 - Let a pending step pass: B2 fails.
 - Accept results that name the parent commit: B3 fails.
 - Select only the scenarios of new entries: B5 fails.
+- Run `@device` scenarios in `make check-scenarios`: B7 fails.
+- Let a change declared as a follow-up edit a product file: B8 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B6, A1 to A3 and the deviations above.
+B8, A1 to A3 and the deviations above.

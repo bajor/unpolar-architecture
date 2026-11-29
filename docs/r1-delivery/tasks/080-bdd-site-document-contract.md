@@ -46,7 +46,7 @@ Every scenario carries `@task-080` and `@REQ-IMPORTED-SITES`.
 
 ## Architecture scenarios
 
-- **A1.** Given the merge commit, when PURE-01 runs, then the validator
+- **A1.** Given the commit under test, when PURE-01 runs, then the validator
   imports no DOM, network, storage or clock API, so the same bytes always
   give the same result.
 - **A2.** Given a document that the validator refuses, when the

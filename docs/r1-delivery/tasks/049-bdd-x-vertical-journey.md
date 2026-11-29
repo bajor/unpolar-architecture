@@ -39,17 +39,15 @@ and `@REQ-PII-REDACTION`, and B4 `@REQ-NO-COLLECTION`.
   network request beyond loading the fixture page.
 - **B5.** Given an unchanged Release configuration, when the X journey runs
   through task 020a's declared release-compatible fixture access, then it
-  completes; where that access cannot be shown, the release journey is
-  recorded as blocked, never as passed by a test build (`@device`).
+  completes (`@device`).
 
 ## Architecture scenarios
 
 - **A1.** Given the Release configuration, when its resources and
   entitlements are inspected, then the journey's test query surface and the
   fixture host are absent (SITE-01, REL-01).
-- **A2.** Given the journey's Buildkite artifacts and handoff record, when
-  they are searched for the fixture post's text, then none holds it; they
-  hold the assertions' outcomes only.
+- **A2.** Given the files the journey writes for upload and its logs, when
+  they are searched for the fixture post's text, then none holds it.
 - **A3.** Given the local verification runbook's X steps, when a fresh
   session follows them from a clean install, then it reaches the stored and
   removed states of B1 and B2 (`@agent`).
@@ -65,4 +63,6 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B5, A1 to A3 and the deviations above.
+B5, A1 to A3 and the deviations above. Only the Buildkite build holds the
+uploaded artifacts, so the handoff records their search for the fixture
+post's text once.

@@ -23,7 +23,7 @@ removed content back, under the [follow-up protocol](../bdd-follow-ups.md).
 ## Behavior scenarios
 
 Every scenario carries `@task-036`; B1 and B3 also carry `@REQ-MINUS-UNDO`,
-and B2, B5 and B6 carry `@REQ-DATA-VISIBILITY`. Commands go through the
+and B2 and B5 to B8 carry `@REQ-DATA-VISIBILITY`. Commands go through the
 feature's public API against the real store, with injected time.
 
 - **B1.** Given a complete pair, when the user's undo commits, then after
@@ -38,19 +38,26 @@ feature's public API against the real store, with injected time.
   reachable from the store or its side files.
 - **B5.** Given the default policy, when injected time passes, then nothing
   expires; given a confirmed policy of a positive number of days, when the
-  injected time reaches the cutoff exactly, then the whole pair expires
+  injected time is one second before the cutoff, then the pair is still
+  stored, and when it reaches the cutoff exactly, then the whole pair expires
   through the erasure path and is recorded as expired, apart from manual
   removals.
 - **B6.** Given an expired pair, when a stale replay with its original
   timestamp arrives, then the pair stays erased and its age is not reset.
+- **B7.** Given a due pair under a confirmed `DeleteAfter` policy, when the
+  policy is changed to `KeepForever`, or to a `DeleteAfter` longer than the
+  pair's age, before expiry runs, then expiry leaves the pair stored.
+- **B8.** Given a day count of 0, -1, 1.5 or one that overflows, when it is
+  submitted as a `DeleteAfter` policy, then it is rejected and the stored
+  policy is unchanged.
 
 ## Architecture scenarios
 
-- **A1.** Given the generated CI at the merge commit, when its jobs are
-  listed, then the updated local-capture model runs in the FORM-01 job and
-  the erasure targets in MUT-01 jobs, and each ran on that commit.
-- **A2.** Given the merge commit, when PERF-05 runs, then the extension uses
-  no `Timer`, so expiry needs no extension timer or daemon.
+- **A1.** Given the generated `steps.yml`, when its steps are listed, then a
+  FORM-01 step names the local-capture model and MUT-01 steps name the
+  erasure targets (GEN-01).
+- **A2.** Given the commit under test, when PERF-05 runs, then the extension
+  uses no `Timer`, so expiry needs no extension timer or daemon.
 - **A3.** Given one pair erased by undo, by removing both rows, by
   remove-all and by expiry, when the store is reopened, then each leaves only
   non-content tombstones and no payload, because one erasure path serves all
@@ -67,5 +74,7 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B6, A1 to A3 and the deviations above. The scenarios observe reachability
+B8, A1 to A3 and the deviations above. The scenarios observe reachability
 through the store and its files, not physical erasure from flash or backups.
+Only the Buildkite build shows the FORM-01 and MUT-01 runs on the merge
+commit, so the handoff records that run once.

@@ -63,8 +63,8 @@ On disposable branches:
 
 - In a skill-only change, remove the dependency rule from
   `consent-architecture-drift`: B1 fails.
-- In a skill-only change, make one drift skill report without running
-  OWN-01: B4 fails.
+- In a skill-only change, make one drift skill report OWN-01 as passed
+  without running it: B4 fails.
 - Remove one drift skill's path from `verification_skills`: A1 fails.
 
 ## Acceptance

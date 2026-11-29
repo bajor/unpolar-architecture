@@ -48,8 +48,8 @@ B1 to B3 and B6 use fixture pages and a fake native bridge.
 - **A1.** Given a synthetic feed, when native messages are counted, then
   they stay within the bounds of SITE-01 and PERF-06, with no per-item
   status message.
-- **A2.** Given the merge commit, when PERF-05 runs, then the extension uses
-  no `Timer` and no `scroll` listener.
+- **A2.** Given the commit under test, when PERF-05 runs, then the extension
+  uses no `Timer` and no `scroll` listener.
 - **A3.** Given the content script's imports, when DEP-01 runs, then it
   imports only the shared contracts and the extension's adapters, so the
   activation decision stays native.

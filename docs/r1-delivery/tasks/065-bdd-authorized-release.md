@@ -35,9 +35,10 @@ Every scenario carries `@task-065`; B2 also carries `@REQ-FREE`, and B3
   core journeys run with no purchase and no account, then they reach the
   results task 064 recorded, with no model activated and with the prebuilt
   defaults active (`@device`).
-- **B3.** Given the published App Store record, when its device
-  requirements are compared with `distribution` in `perf/budgets.yaml`, then
-  they match, so the store alone restricts devices (DEV-01).
+- **B3.** Given the sealed archive of task 063's payload, when DEV-01's
+  release verification runs on it, then its `UIRequiredDeviceCapabilities`
+  keys and deployment targets equal `distribution` in `perf/budgets.yaml`,
+  and its macOS executables are arm64-only (DEV-01).
 - **B4.** Given an upload that is started, queued for review or awaiting
   approval, when the release record is checked, then it reports the release
   pending with its next owner action, never as published.
@@ -47,14 +48,11 @@ Every scenario carries `@task-065`; B2 also carries `@REQ-FREE`, and B3
 
 ## Architecture scenarios
 
-- **A1.** Given the submitted binary, when its identifiers and digests are
-  compared with the sealed payload of task 063, then they are equal, and
-  the submission ran through task P17's delivery pipeline behind its owner
-  block, with no second upload route.
+- **A1.** Given the release record, when the binary identifiers and digests
+  it names are compared with the sealed manifest of task 063's payload, then
+  they are equal.
 - **A2.** Given the release record, when it is scanned, then it holds no
   credential, signing identity, review access detail or device identifier.
-- **A3.** Given the published privacy claims and metadata, when they are
-  compared with task 062's reconciled declarations, then they are unchanged.
 
 ## Seeded deviations
 
@@ -67,4 +65,10 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B5, A1 to A3 and the deviations above.
+B5, A1, A2 and the deviations above. The handoff cites P17-bdd A3 and
+063-bdd A1, which read the owner block and the single upload route from the
+pipeline files. It records once the submission's run through task P17's
+pipeline and the published App Store record, with its device requirements
+against `distribution` and its privacy claims and metadata against task
+062's reconciled declarations, because a plain scenario reads neither the
+hosted build nor the Store.

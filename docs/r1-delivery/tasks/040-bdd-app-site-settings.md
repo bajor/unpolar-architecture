@@ -44,7 +44,7 @@ accessibility tree.
   then it holds no private copy of the preferences.
 - **A2.** Given the app closed, when the popup changes a site, then the
   change commits and no helper process of the app is running.
-- **A3.** Given the merge commit, when DEP-01 runs, then the app targets
+- **A3.** Given the commit under test, when DEP-01 runs, then the app targets
   import `filter-settings` only through its `Composition` entry point.
 
 ## Seeded deviations

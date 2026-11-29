@@ -53,7 +53,7 @@ Every scenario carries `@task-036b`.
 
 On disposable branches:
 
-- Write a timestamp into the rendered SVG: B2 fails.
+- Write a timestamp into the rendered SVG: B1 fails.
 - Read packages from a hand-kept list instead of the manifests: B3 fails.
 - Drop DIAG-01 from the pre-commit hook: A3 fails.
 

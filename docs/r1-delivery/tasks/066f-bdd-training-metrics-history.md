@@ -43,11 +43,12 @@ Every scenario carries `@task-066f`.
 ## Architecture scenarios
 
 - **A1.** Given an entry, when its fields are read, then it holds wall time,
-  peak memory, package sizes and the divergence numbers the pinned
-  `decisions check` reports, and no quality score, model comparison or
+  peak memory, package sizes and either the divergence numbers the pinned
+  `decisions check` reports or, while the pinned tag reports none, the
+  divergence recorded as blocked, and no quality score, model comparison or
   annotation-derived number
   ([ADR-0029](../../adr/0029-llm-named-clusters-no-evaluation.md)).
-- **A2.** Given the divergence values of an entry, when their source is
+- **A2.** Given an entry that holds divergence values, when their source is
   read, then it is the `decisions check` of the tag in
   `model-import.lock.json`, not a computation of this repository.
 - **A3.** Given a fresh session in this repository, when it lists its

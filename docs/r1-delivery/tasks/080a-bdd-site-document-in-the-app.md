@@ -47,7 +47,7 @@ Every scenario carries `@task-080a` and `@REQ-IMPORTED-SITES`.
 
 ## Architecture scenarios
 
-- **A1.** Given the merge commit, when DEP-01 and PURE-01 run, then
+- **A1.** Given the commit under test, when DEP-01 and PURE-01 run, then
   `SiteDocument` and `ImportedSiteTransition` live in the `filter-settings`
   Domain and import no platform, network, storage or clock API.
 - **A2.** Given a fixture source file in another module that constructs an

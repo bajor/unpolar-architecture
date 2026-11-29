@@ -34,13 +34,9 @@ B2 carries `@REQ-FREE` and `@REQ-NO-COLLECTION`.
   request.
 - **B3.** Given the archive's products, when membership, nested extensions
   and entitlements are inspected, then they hold the approved App Group
-  structure and no model resource, cloud entitlement or Premium package
-  (REL-01).
-- **B4.** Given the floor iPhone, iPad and Mac, when
-  `make check-r1-performance` runs on the skeletons, then it records launch
-  and idle results for every row as the initial baseline, not as "no
-  regression" (PERF-09) (`@device`).
-- **B5.** Given a candidate record set without the iPad row, when
+  structure, no model resource other than the scheduled prebuilt defaults,
+  and no cloud entitlement or Premium package (REL-01).
+- **B4.** Given a candidate record set without the iPad row, when
   `make check-r1-performance` validates it, then it fails naming the
   missing row.
 
@@ -56,11 +52,15 @@ B2 carries `@REQ-FREE` and `@REQ-NO-COLLECTION`.
 
 On disposable branches:
 
-- Add a model resource to the extension target: B3 fails.
-- Let the command accept a record set with a missing row: B5 fails.
+- Add a model resource that is not a scheduled prebuilt default to the
+  extension target: B3 fails.
+- Let the command accept a record set with a missing row: B4 fails.
 - Commit a signing identity to a shared build setting: A1 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B5, A1, A2 and the deviations above.
+B4, A1, A2 and the deviations above. Task P09 imports this task's record as
+the first baseline, so later runs compare with it; the handoff records once
+that `make check-r1-performance` on the floor iPhone, iPad and Mac reported
+launch and idle as the initial baseline, not as no regression (PERF-09).

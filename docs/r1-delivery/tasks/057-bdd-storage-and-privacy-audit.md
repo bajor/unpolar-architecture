@@ -26,7 +26,8 @@ synthetic text.
 ## Behavior scenarios
 
 Every scenario carries `@task-057`; B1 to B3 also carry
-`@REQ-SENSITIVE-BY-DEFAULT`, and B4 and B5 `@REQ-NO-COLLECTION`.
+`@REQ-SENSITIVE-BY-DEFAULT`, B4 and B5 `@REQ-NO-COLLECTION`, and B6
+`@REQ-PII-REDACTION` and `@REQ-MINUS-UNDO`.
 
 - **B1.** Given synthetic items marked with their OK samples and then
   removed, a filter written and tried with "Try it", and an imported site
@@ -41,7 +42,8 @@ Every scenario carries `@task-057`; B1 to B3 also carry
 - **B3.** Given protected storage that is locked or unavailable, when the
   user marks an item and when a store write fails, then nothing is written
   to a fallback location, and no crash report or error description holds
-  selected or candidate text, a filter question or a probability.
+  selected or candidate text, a filter question or a probability
+  (`@device`).
 - **B4.** Given the agreement, settings, data listing, statistics, removal
   and filter-editor actions, when product-originated traffic is observed
   apart from the website's own loading, then the product sends no request
@@ -49,6 +51,9 @@ Every scenario carries `@task-057`; B1 to B3 also carry
 - **B5.** Given a model import the user starts from a URL, when traffic is
   observed, then that download is the only product-originated request, and
   it meets SEC-02's transit rules.
+- **B6.** Given every file B1 lists, when the files are scanned for the
+  unredacted fixture values and for the text of unmarked items other than
+  the OK samples, then none holds them (`@device`).
 
 ## Architecture scenarios
 
@@ -71,6 +76,6 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B5, A1, A2 and the deviations above. Observations that no tool on a
+B6, A1, A2 and the deviations above. Observations that no tool on a
 required platform can make, such as a full backup-exclusion experiment, are
 listed in the handoff as having no observation point.

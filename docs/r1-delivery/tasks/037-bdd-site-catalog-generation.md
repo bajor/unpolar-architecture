@@ -43,9 +43,9 @@ Every scenario carries `@task-037`; B1 to B5 also carry `@REQ-SITE-CHOICE`.
 
 ## Architecture scenarios
 
-- **A1.** Given the extension and app sources at the merge commit, when they
-  are scanned for match patterns and site IDs, then each one they use comes
-  from the generated catalog.
+- **A1.** Given the extension and app sources at the commit under test, when
+  they are scanned for match patterns and site IDs, then each one they use
+  comes from the generated catalog.
 - **A2.** Given a change that adds a host to a `sites` entry, when the
   protected-path policy check runs on it, then the build waits for a
   maintainer (POL-01).

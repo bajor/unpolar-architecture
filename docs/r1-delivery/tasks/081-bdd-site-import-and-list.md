@@ -36,7 +36,8 @@ carries `@REQ-SITE-CHOICE`, and B6 `@REQ-INFORMED-CONSENT`.
   limit, offers no confirmation and stores nothing.
 - **B3.** Given a confirmed import, when the user opens the app's site
   settings and the extension popup, then the site is listed in both beside
-  the bundled sites, off, with its switch, its status and its removal.
+  the bundled sites, off, with its switch and its status, and its removal is
+  offered in the app's Settings.
 - **B4.** Given an imported site and fixture collected rows that carry its
   `SiteId`, when the user removes the site, then it is gone from both lists
   and the rows remain on the Collected data screen.

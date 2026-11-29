@@ -43,8 +43,13 @@ Every scenario carries `@task-P15`.
 - **B4.** Given a clean change, when every new step's target runs on it,
   then each passes.
 - **B5.** Given the device-lab step's target, when it runs the delivered
-  workload cases on the lab Mac, then it holds task 017a's per-device lock
-  for each device it uses (`@device`).
+  workload cases and the `@device` scenarios of the affected closure on the
+  lab Mac, then it holds task 017a's per-device lock for each device it uses
+  (`@device`).
+- **B6.** Given fixture changes to a module that has a `@device` scenario and
+  to one that has none, when the device-lab step's target lists what it will
+  run, then it lists that module's `@device` scenarios and no scenario of an
+  unaffected module (BDD-01).
 
 ## Architecture scenarios
 
@@ -61,8 +66,9 @@ On disposable branches:
 - Set `soft_fail` on the scenario step: B1 fails.
 - Inline the changelog check in the pipeline file: A1 fails.
 - Let the device-record target accept a missing iPad record: B3 fails.
+- Make the device-lab step run the workload cases only: B6 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B5, A1, A2 and the deviations above.
+B6, A1, A2 and the deviations above.

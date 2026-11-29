@@ -26,8 +26,10 @@ Every scenario carries `@task-019`; B2 also carries `@REQ-SITE-CHOICE`.
   with an inline lint suppression, when the TypeScript check entry point
   runs, then each fails naming the file (TYPE-01, LINT-01).
 - **B2.** Given an extension built with an empty site catalog, when its
-  manifest is read, then it declares no host and no content script for a
-  site, and the no-site state is explicit.
+  manifest is read, then it declares no required host permission, no
+  content script for a site and no optional host entry other than the
+  single `https://*/*` that imported sites need, and the no-site state is
+  explicit.
 - **B3.** Given the same source built twice, when the two metafile size
   reports are compared, then they are identical.
 - **B4.** Given the built signed extension, when its resources are listed,

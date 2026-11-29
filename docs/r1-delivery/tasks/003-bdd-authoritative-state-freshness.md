@@ -13,7 +13,7 @@ merged task [003](003-authoritative-state-freshness.md) gave every lifecycle
 case a bounded refresh mechanism, and that no cached browser state can
 authorize collection after durable authorization changes, under the
 [follow-up protocol](../bdd-follow-ups.md). The task changed documents only,
-so every scenario reads `docs/architecture/` at the merge commit.
+so every scenario reads `docs/architecture/` at the commit under test.
 
 ## Read first
 
@@ -23,8 +23,7 @@ so every scenario reads `docs/architecture/` at the merge commit.
 
 ## Behavior scenarios
 
-Every scenario carries `@task-003`; B2 and B3 also carry `@REQ-SITE-CHOICE`
-and `@REQ-INFORMED-CONSENT`.
+Every scenario carries `@task-003`.
 
 - **B1.** Given the lifecycle cases of task 003 (an app-side change while
   Safari stays visible on macOS, a new tab with a cached background, a return
@@ -51,7 +50,7 @@ and `@REQ-INFORMED-CONSENT`.
 - **A2.** Given each Safari assumption the contract lists for task 023, when
   it is read, then it is either marked unverified or cites the task 023
   observation that verified it.
-- **A3.** Given the merge commit, when `make check-fast` runs its
+- **A3.** Given the commit under test, when `make check-fast` runs its
   documentation checks, then no link, anchor or REQ reference is broken.
 
 ## Seeded deviations

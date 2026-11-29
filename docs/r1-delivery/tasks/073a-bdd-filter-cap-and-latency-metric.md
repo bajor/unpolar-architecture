@@ -28,9 +28,9 @@ and B2 to B4 carry `@REQ-EFFICIENCY`.
 - **B1.** Given `perf/budgets.yaml` with `max_filters_per_site: 11`, and
   another without the value, when the pre-commit hook runs, then FILTER-02
   refuses each commit.
-- **B2.** Given a run on each required device, when its history record is
-  written, then it holds `item_latency_p95_ms` at 1, 5 and
-  `max_filters_per_site` filters, tied to the measured commit (`@device`).
+- **B2.** Given a fixture device record that holds `item_latency_p95_ms` at
+  1 and `max_filters_per_site` filters but not at 5, when it is validated
+  against the task P09 record schema, then it fails naming the missing row.
 - **B3.** Given a newest history record that misses the row at the cap for
   one device, and one that belongs to other code, when
   `make check-filter-latency` runs, then PERF-10 fails each, naming the
@@ -63,4 +63,5 @@ On disposable branches:
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
 B5, A1, A2 and the deviations above. No scenario sets
 `item_latency_p95_max_ms`: that value is the owner's, and task 079 derives
-it.
+it. Real device rows are left to 079-bdd B3, where PERF-01 and PERF-10 first
+run in this product's handler on the required devices.

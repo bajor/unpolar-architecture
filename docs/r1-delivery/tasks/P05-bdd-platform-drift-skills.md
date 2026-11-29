@@ -29,7 +29,7 @@ in the original order of group P, and P06-bdd waits for it
 
 ## Behavior scenarios
 
-Every scenario carries `@task-P05`; B2 also carries `@REQ-DEVICE-FLOOR`.
+Every scenario carries `@task-P05`.
 
 - **B1.** Given a disposable branch with a business decision in a
   `platform/apple/ios/` file, when a fresh session in that folder runs

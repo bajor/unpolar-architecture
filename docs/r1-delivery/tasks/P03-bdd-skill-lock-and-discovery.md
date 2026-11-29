@@ -60,7 +60,7 @@ Every scenario carries `@task-P03`.
 
 On disposable branches:
 
-- Leave one vendored file out of the tree hash: B1 fails.
+- Leave the file that B1 edits out of the tree hash: B1 fails.
 - Hand-edit the target of one discovery link: A1 fails.
 - Remove `skills.lock.json` from the protected patterns: B2 fails.
 

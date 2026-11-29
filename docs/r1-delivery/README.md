@@ -47,8 +47,8 @@ Cards 026c and 027 changed the same day when
 to redaction: 026c now waits for the 33.18 re-run and also decides the
 `redactor` entry, and 027 builds the handle and name finders. On the same day
 every active card got a follow-up card, `<ID>-bdd`, that verifies the merged
-task with Gherkin scenarios before the cards that depended on it start; the
-redirect cards get none ([follow-up protocol](bdd-follow-ups.md)).
+task with Gherkin scenarios; the [follow-up protocol](bdd-follow-ups.md#order)
+sets which cards wait for it, and the redirect cards get none.
 
 **[user requirement, 2026-11-18 UTC]** Group P runs first. It creates the
 generic simplicity and reuse skill first, then the monorepo, verification
@@ -67,15 +67,16 @@ encoding a choice. Publishing this backlog does not resolve those disagreements.
 ## How to execute
 
 1. Read the [agent protocol](agent-protocol.md), then the next task file. For
-   a follow-up card, also read the [follow-up protocol](bdd-follow-ups.md).
+   a follow-up card, or a change that edits a `@task-` scenario, also read
+   the [follow-up protocol](bdd-follow-ups.md).
 2. Use each file's `depends_on` field as the dependency authority. The default
    is deliberately sequential: the preceding task must be accepted and merged
    through the authorized workflow. An implementation PR being open is not enough.
    The exceptions are the branches that start after P16-bdd in another
    repository (036a, 066c) or with other hardware (P17); they run beside the
    main chain and join it where a card's `depends_on` names them. A follow-up
-   card waits for its source, and the cards that depended on the source wait
-   for the follow-up ([order](bdd-follow-ups.md#order)).
+   card waits for its source; the [follow-up protocol](bdd-follow-ups.md#order)
+   sets which cards wait for the follow-up.
    Each group P card also lists the earlier outputs it actually uses.
 3. Produce one review-sized change per task. If it exceeds a 15-minute complete
    review, split it into explicitly linked subtasks before implementation; keep
@@ -108,7 +109,7 @@ group. Use the installed Entire help for publication and authorization rules.
 | H | Release evidence and authorized publication | 057 to 065 | `et/unpolar/unpolar` |
 
 A follow-up card joins its source's group, trail and repository, except
-P00-bdd and P06-bdd, which run in `et/unpolar/unpolar`
+P00-bdd, which runs in `et/unpolar/unpolar`
 ([card shape](bdd-follow-ups.md#card-shape)).
 
 If a selected generic skill or shared CI check needs a change, make a small
@@ -182,8 +183,8 @@ signing, so the toolchain (007), device-lab (017a) and app-shell (018) cards
 move into this group before them. Merged duplicates: 006 into P01, 014 into
 P14, 024 into P17, 026b into P09, and the skill sync of 015 into P03.
 P17 is the one parallel branch: task 001 depends on P16-bdd, so a missing
-signing route blocks only P17, P17-bdd and task 063, which depends on
-P17-bdd.
+signing route blocks only P17, P17-bdd, task 063, which depends on P17-bdd,
+and the cards after 063.
 
 - [P00 Simplicity and reuse verification skill](tasks/P00-simplicity-and-reuse-verification.md); follow-up [P00-bdd](tasks/P00-bdd-simplicity-and-reuse-verification.md)
 - [P01 Monorepo, architecture import and protected first merge](tasks/P01-monorepo-and-architecture-import.md); follow-up [P01-bdd](tasks/P01-bdd-monorepo-and-architecture-import.md)

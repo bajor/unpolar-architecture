@@ -55,7 +55,7 @@ Every scenario carries `@task-P03a`.
   searched for verification-skill path patterns, then `verification_skills`
   in `tools/repo/protected-paths.yaml` is the only list, and GEN-01 reports
   no second copy.
-- **A2.** Given the skills that tasks P03b to P08 created, when
+- **A2.** Given the skills that tasks P04 to P08 created, when
   `verification_skills` is read, then the path of each matches one of its
   patterns.
 

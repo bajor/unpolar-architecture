@@ -27,10 +27,9 @@ Every scenario carries `@task-P12`.
 - **B1.** Given a disposable branch with a view whose hierarchy uses color
   only, when a fresh session runs each app's visual skill, then the report
   names the screenshot, the region and the hierarchy criterion (`@agent`).
-- **B2.** Given a border around every row, a saturated background and text
-  truncated at the largest accessibility size, when the skill runs, then
-  each is reported with screenshot, region, criterion and a concrete change
-  (`@agent`).
+- **B2.** Given a border around every row and a saturated background, when
+  the skill runs, then each is reported with screenshot, region, criterion
+  and a concrete change (`@agent`).
 - **B3.** Given a failing `make visual-check`, when the visual skill starts,
   then it stops before reviewing any screenshot and reports the failure
   (`@agent`).

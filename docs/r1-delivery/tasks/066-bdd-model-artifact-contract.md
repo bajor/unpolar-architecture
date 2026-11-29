@@ -49,8 +49,9 @@ Every scenario carries `@task-066`; B1, B2 and B5 also carry
 - **A2.** Given the package manifest, when the dependencies of
   `ModelAdmission` are listed, then `BasalRuntime` is not among them, so
   validation needs no runtime.
-- **A3.** Given the merge commit, when PURE-01 runs, then `DecisionContract`
-  and `ModelAdmission` import no clock, IO or platform framework.
+- **A3.** Given the commit under test, when PURE-01 runs, then
+  `DecisionContract` and `ModelAdmission` import no clock, IO or platform
+  framework.
 
 ## Seeded deviations
 

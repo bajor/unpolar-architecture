@@ -26,7 +26,7 @@ inconsistent values, under the [follow-up protocol](../bdd-follow-ups.md).
 Every scenario carries `@task-029`; B1, B2 and B6 also carry
 `@REQ-EFFICIENCY`, and B3 and B4 carry `@REQ-RUNTIME-PROMPTS`.
 
-- **B1.** Given the capture profile at the merge commit, when each value is
+- **B1.** Given the capture profile at the commit under test, when each value is
   read, then the tokenizer digest, the storage token and byte limits and each
   collection budget has a value that cites an existing floor-device record,
   inside the bounds and counting rule card 026c recorded.
@@ -57,8 +57,8 @@ Every scenario carries `@task-029`; B1, B2 and B6 also carry
 
 On disposable branches:
 
-- Remove one value's citation: B2 fails.
-- Raise the storage limit above the recorded bound: B4 fails.
+- Make BUDGET-03 accept a `capture_profile` value with no citation: B2 fails.
+- Make BUDGET-04 skip the bound card 026c recorded: B4 fails.
 - Charge the tokenizer from an inference ledger total: A1 fails.
 
 ## Acceptance

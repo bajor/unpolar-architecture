@@ -30,8 +30,9 @@ Every scenario carries `@task-010` and runs on fixture files; B4 also carries
   file, when the linters and formatters run as `make check-fast` runs them,
   then each fails naming the file and the rule, and the malformed file is not
   skipped.
-- **B3.** Given a vendored third-party file of 1,001 lines that keeps its
-  upstream legal notice, when `make check-fast` runs, then it passes with the
+- **B3.** Given a vendored third-party file of 1,001 lines, marked
+  `linguist-vendored` in `.gitattributes`, that keeps its upstream legal
+  notice, when `make check-fast` runs, then it passes with the
   notice unchanged, because SIZE-01 counts owned hand-written files only.
 - **B4.** Given a fixture that imports StoreKit, and another that depends on
   a Premium API, when `tools/repo check-graph` runs, then FREE-01 rejects both

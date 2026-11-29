@@ -38,8 +38,9 @@ Every scenario carries `@task-P10`.
 - **B4.** Given a justified custom control with its `UX-DECISIONS.md`
   entry, and the unmodified shells, when the skills run, then both pass
   (`@agent`).
-- **B5.** Given an R1 need that has no screen yet, when the skill runs, then
-  the report lists it as not present, never as passing (`@agent`).
+- **B5.** Given a disposable branch without the statistics screen, when the
+  skill runs, then the report lists statistics as not present, never as
+  passing (`@agent`).
 
 ## Architecture scenarios
 
@@ -48,8 +49,8 @@ Every scenario carries `@task-P10`.
   SKL-02 run, then each has its discovery links and matches a
   `verification_skills` pattern.
 - **A2.** Given each report from B1 to B4, when it is read, then each check
-  has pass or fail with screen, element, rule and evidence, in the one
-  report per app that task P13 stores (`@agent`).
+  has pass or fail with screen, element, rule and evidence, in one UX
+  report per app (`@agent`).
 
 ## Seeded deviations
 

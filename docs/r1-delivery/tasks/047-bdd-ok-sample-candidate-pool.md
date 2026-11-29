@@ -24,7 +24,7 @@ repeated random runs.
 
 ## Behavior scenarios
 
-Every scenario carries `@task-047`; B1, B2 and B6 also carry
+Every scenario carries `@task-047`; B1, B2, B5 and B6 also carry
 `@REQ-MINUS-UNDO`.
 
 - **B1.** Given a viewport trace in which several items enter and leave
@@ -39,8 +39,11 @@ Every scenario carries `@task-047`; B1, B2 and B6 also carry
 - **B4.** Given an empty eligible pool, when the user marks an item, then the
   mark is stored as a pending pair with no sample.
 - **B5.** Given an item stored earlier as an OK sample, when the user marks
-  it, then the store holds the outcome task 004 approved and no duplicate row
-  for that item.
+  it, then the store holds a new marked row for it, the earlier OK-sample row
+  is unchanged, and no file holds a hash of either text, because only an
+  export removes the matching OK sample
+  ([section 10](../../10-critical-data-flows.md#capture-synchronize-and-export),
+  PAIR-01).
 - **B6.** Given unselected candidates of a session, when the mark commits and
   the page is torn down, then no store file, log or error description holds
   an unselected candidate's text.
@@ -53,7 +56,7 @@ Every scenario carries `@task-047`; B1, B2 and B6 also carry
 - **A2.** Given the synthetic feed and the fake bridge, when the user scrolls
   past many items, then the bridge counts no per-item native status query
   (PERF-06).
-- **A3.** Given the merge commit, when PURE-01 and DEP-01 run, then the
+- **A3.** Given the commit under test, when PURE-01 and DEP-01 run, then the
   selection takes the draw as an input and reads no clock or random source
   itself, and the candidate pool imports no storage API.
 
@@ -62,8 +65,9 @@ Every scenario carries `@task-047`; B1, B2 and B6 also carry
 On disposable branches:
 
 - Let the marked item enter the pool: B2 fails.
+- Remove the earlier OK-sample row when its item is marked: B5 fails.
 - Write the pool to the store: B6 fails.
-- Draw from a random source inside the pool: A1 fails.
+- Let the selection read a random source, not the injected draw: A3 fails.
 - Send a native status query per candidate: A2 fails.
 
 ## Acceptance

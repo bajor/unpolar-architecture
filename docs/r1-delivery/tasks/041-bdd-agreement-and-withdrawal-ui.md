@@ -43,13 +43,18 @@ the extension's native handler.
 - **B6.** Given the onboarding, when its site list and texts are read, then
   every site is off, no text claims anonymity and no control concerns
   models, sync, export or training.
+- **B7.** Given synthetic rows and the agreement withdrawn, and separately an
+  outdated document set, when the app opens, then the approved deletion
+  controls are reachable without a new acceptance, and collection stays
+  refused.
 
 ## Architecture scenarios
 
 - **A1.** Given the packaged documents, when their digests are compared with
   those the agreement binds, then they match (LEGAL-01).
-- **A2.** Given the merge commit, when DEP-01 runs, then the screens compose
-  the consent transitions of task 032 and define no second consent state.
+- **A2.** Given the commit under test, when DEP-01 runs, then the screens
+  compose the consent transitions of task 032 and define no second consent
+  state.
 - **A3.** Given each agreement screen, when its accessibility tree is read,
   then every document and the acceptance control are labeled and reachable.
 
@@ -64,6 +69,7 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B6, A1 to A3 and the deviations above. Task 062 audits the completed legal
+B7, A1 to A3 and the deviations above. Task 062 audits the completed legal
 behavior later; these scenarios assert authorization and consent identity,
-not styling.
+not styling. The retention controls arrive with task 055, and 055-bdd checks
+that they stay reachable without a new acceptance.

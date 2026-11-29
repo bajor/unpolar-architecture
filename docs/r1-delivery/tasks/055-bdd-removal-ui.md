@@ -24,7 +24,7 @@ app through the accessibility tree and inspect the reopened store.
 ## Behavior scenarios
 
 Every scenario carries `@task-055`; B1 to B5 also carry
-`@REQ-DATA-VISIBILITY`, and B6 `@REQ-INFORMED-CONSENT`.
+`@REQ-DATA-VISIBILITY`, and B6 and B7 `@REQ-INFORMED-CONSENT`.
 
 - **B1.** Given a complete pair, when the user removes the mark's row and the
   app relaunches, then the store no longer holds that row, keeps the pair's
@@ -39,12 +39,18 @@ Every scenario carries `@task-055`; B1 to B5 also carry
 - **B4.** Given a pending sample fill and a retry racing a removal, when the
   store reopens, then the removed row stays removed.
 - **B5.** Given retention off on a new install, when the user enables it with
-  a day count and confirms, then the screen shows the pending expiry without
-  an exact time; when the user disables it, then rows already erased stay
-  erased.
+  a day count, then the screen previews the rows due and nothing changes
+  until the user confirms; after the user confirms, it shows the next expiry
+  time and the pending removals and explains that execution can be delayed;
+  when the user shortens the day count, it asks for the same confirmation;
+  when the user disables retention, rows already erased stay erased.
 - **B6.** Given the agreement withdrawn and the deletion offer accepted, when
   the deletion completes, then the store holds the same state as after a
   confirmed remove-all.
+- **B7.** Given synthetic rows and the agreement withdrawn, and separately an
+  outdated document set, when the app opens, then the removal and retention
+  controls are reachable without a new acceptance, and collection stays
+  refused.
 
 ## Architecture scenarios
 
@@ -71,4 +77,4 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B6, A1 to A3 and the deviations above.
+B7, A1 to A3 and the deviations above.

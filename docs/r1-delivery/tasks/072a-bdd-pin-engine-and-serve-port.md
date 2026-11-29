@@ -10,9 +10,8 @@ status: Planned
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [072a](072a-pin-engine-and-serve-port.md) runs inference only
-through the pinned engine, asks only the filters attached to the request's
-site, and maps in the handler only what its own build prepared, under the
-[follow-up protocol](../bdd-follow-ups.md).
+through the pinned engine and maps in the handler only what its own build
+prepared, under the [follow-up protocol](../bdd-follow-ups.md).
 
 ## Read first
 
@@ -22,8 +21,8 @@ site, and maps in the handler only what its own build prepared, under the
 
 ## Behavior scenarios
 
-Every scenario carries `@task-072a`; B3 and B4 also carry
-`@REQ-USER-FILTERS`, and B5 carries `@REQ-LOCAL-INFERENCE`.
+Every scenario carries `@task-072a`; B3 also carries `@REQ-USER-FILTERS`,
+and B4 carries `@REQ-LOCAL-INFERENCE`.
 
 - **B1.** Given a `Package.resolved` that pins DecisionKit at a revision
   that is not a tag, when `tools/repo check-pins` runs, then it fails naming
@@ -31,18 +30,14 @@ Every scenario carries `@task-072a`; B3 and B4 also carry
 - **B2.** Given each bundled default, when `check-models` and
   `check-artifact` run, then each runs the pinned `decisions check` on it
   and fails when that check fails.
-- **B3.** Given a request for a site with three active attached filters and
-  a fourth filter attached only to another site, when the handler serves the
-  `InferencePort`, then a fake `DecisionEngine` at the pinned package's
-  boundary receives exactly the three attached filters' questions per item,
-  with the request's site, profile, artifact identity and context revision.
-- **B4.** Given an item already decided, when the same item and question are
+- **B3.** Given an item already decided, when the same item and question are
   requested again with the same model tuple, then the cached probability is
   returned without inference; with another tuple, then inference runs again.
-- **B5.** Given build N prepared and build N+1 installed without launching
+- **B4.** Given build N prepared and build N+1 installed without launching
   the app, when a fixture page loads in Safari, then the page is unchanged,
-  nothing is dimmed and the status asks the user to open the app; after the
-  app is launched, classification resumes (SMK-01, MODEL-03).
+  nothing is dimmed and the status asks the user to open the app; after
+  launch, the status no longer asks to open the app and the handler maps the
+  prepared artifact (SMK-01, MODEL-03).
 
 ## Architecture scenarios
 
@@ -64,12 +59,14 @@ Every scenario carries `@task-072a`; B3 and B4 also carry
 
 On disposable branches:
 
-- Ask every active filter instead of those attached to the site: B3 fails.
-- Leave the model tuple hash out of the cache key: B4 fails.
-- Prepare the artifact in the handler on `NeedsPreparation`: B5 fails.
+- Leave the model tuple hash out of the cache key: B3 fails.
+- Prepare the artifact in the handler on `NeedsPreparation`: B4 fails.
 - Import DecisionKit from `content-filtering`: A1 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B5, A1 to A4 and the deviations above.
+B4, A1 to A4 and the deviations above. The rule that the port asks only the
+active filters attached to the request's site has no observation point here,
+because filters and their site attachments arrive with task 073, whose
+follow-up checks it in 073-bdd B7.

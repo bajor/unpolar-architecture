@@ -25,8 +25,8 @@ task 024 and the build-once part of task 063.
 - P16: manifest and release notes. P15: the passing PR gates on `main`.
 - Owner authorization for signing, App Store Connect records and TestFlight.
 - Parallel branch: task 001 depends on P16-bdd, not on this task, so a
-  missing signing route blocks only this task, P17-bdd and task 063, which
-  depends on P17-bdd.
+  missing signing route blocks only this task, P17-bdd, task 063, which
+  depends on P17-bdd, and the cards after 063.
 
 ## Deliver
 

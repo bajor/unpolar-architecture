@@ -37,8 +37,9 @@ reports for each affected app.
    record present, passing and naming this branch and its code (task P13); device
    records from all three devices for that code; and, for each affected app,
    a passing UX report, visual report and `visual-check`.
-3. Add a device-lab step that repeats the delivered workload cases on the
-   pushed revision for each affected app, under task 017a's per-device locks.
+3. Add a device-lab step that repeats the delivered workload cases and reruns
+   the `@device` scenarios of the affected closure (BDD-01) on the pushed
+   revision for each affected app, under task 017a's per-device locks.
 4. No `soft_fail`. Each failure names the rule and file. Validate the YAML with
    `validate_pipeline`.
 
@@ -46,7 +47,8 @@ reports for each affected app.
 
 Push seeded changes: a missing changelog entry, a linked scenario that fails,
 code changed after the evidence record, a record bound to another change, a
-missing iPad record and a missing visual report. Push one clean change.
+missing iPad record, a missing visual report and a failing `@device`
+scenario in the affected closure. Push one clean change.
 
 ## Stop conditions
 

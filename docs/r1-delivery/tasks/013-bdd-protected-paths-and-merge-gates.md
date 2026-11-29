@@ -43,9 +43,10 @@ on a fixture diff.
   policy check runs on a diff under it, then the file is reported with no
   change to the pipeline, because the step reads only
   `tools/repo/protected-paths.yaml`.
-- **A2.** Given the paths that
-  [section 20.4](../../20-enforcement.md#204-protected-paths) lists, when
-  each is looked up in the policy file, then it is a pattern there.
+- **A2.** Given each path of
+  [section 20.4](../../20-enforcement.md#204-protected-paths) that exists at
+  the commit under test, when it is looked up in the policy file, then a
+  pattern there matches it.
 
 ## Seeded deviations
 

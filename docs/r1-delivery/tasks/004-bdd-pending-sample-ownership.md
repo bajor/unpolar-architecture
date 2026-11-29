@@ -12,7 +12,7 @@ status: Planned
 merged task [004](004-pending-sample-ownership.md) gave each pending pair one
 durable owner, one completion policy and bounded transient memory, under the
 [follow-up protocol](../bdd-follow-ups.md). The task changed documents only,
-so every scenario reads `docs/architecture/` at the merge commit.
+so every scenario reads `docs/architecture/` at the commit under test.
 
 ## Read first
 
@@ -22,7 +22,7 @@ so every scenario reads `docs/architecture/` at the merge commit.
 
 ## Behavior scenarios
 
-Every scenario carries `@task-004`; B1 and B4 also carry `@REQ-MINUS-UNDO`.
+Every scenario carries `@task-004`.
 
 - **B1.** Given the traces of task 004 (an empty pool, several pending marks,
   a duplicate completion and an undo before the fill), when each is read,
@@ -51,7 +51,7 @@ Every scenario carries `@task-004`; B1 and B4 also carry `@REQ-MINUS-UNDO`.
   uniform over the bounded eligible pool, the pure Swift policy makes it, and
   the browser adapter only holds the transient pool
   ([section 27.1](../../27-functional-core-verification.md#271-pure-transitions-and-explicit-effects)).
-- **A3.** Given the merge commit, when `make check-fast` runs its
+- **A3.** Given the commit under test, when `make check-fast` runs its
   documentation checks, then no link, anchor or REQ reference is broken.
 
 ## Seeded deviations

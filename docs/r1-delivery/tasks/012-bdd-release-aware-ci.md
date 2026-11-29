@@ -53,7 +53,7 @@ diff.
 
 On disposable branches:
 
-- Leave `steps.yml` stale: B2 fails.
+- Make GEN-01 skip `steps.yml` when it compares regenerated files: B2 fails.
 - Let `UNPOLAR_RELEASE` lower the scope: B3 fails.
 - Let a registry without an R1 module pass release validation: B4 fails.
 

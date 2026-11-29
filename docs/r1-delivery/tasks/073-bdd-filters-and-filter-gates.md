@@ -43,13 +43,25 @@ carry `@REQ-AGENCY`.
   hiding answer, then coverage changes from the cached probabilities with no
   new inference; when the user changes the question, then it gets a new
   digest and is asked again.
+- **B6.** Given, one per case, an empty question and one of 301 characters,
+  one and eleven `Categories` answers, two identical answers, an answer of
+  61 characters, an empty and a complete hiding set, and thresholds of 0.00,
+  1.00 and 0.83, when each is built into the `FilterDefinition` of an
+  `AddFilter` command, then the construction is refused naming its limit,
+  and the filter revision is unchanged.
+- **B7.** Given a site with three active attached filters and a fourth
+  filter attached only to another site, when the handler serves task 072a's
+  `InferencePort` for that site, then a fake `DecisionEngine` at the pinned
+  package's boundary receives exactly the three attached filters' questions
+  per item, with the request's site, profile, artifact identity and context
+  revision.
 
 ## Architecture scenarios
 
 - **A1.** Given a fixture file outside `FilterGate.covers` that compares a
-  probability with a threshold, when `make check-fast` runs, then
-  FILTER-01's lint fails naming the file.
-- **A2.** Given the merge commit, when PURE-01 runs, then `FilterGate`,
+  probability with a threshold, when `make check` runs, then FILTER-01's
+  lint fails naming the file.
+- **A2.** Given the commit under test, when PURE-01 runs, then `FilterGate`,
   `FilterTransition` and `EvaluatePresentation` sit in Domain or Application
   targets, which import no clock, IO or platform framework.
 - **A3.** Given a new filter state to which no user command was applied,
@@ -67,4 +79,9 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B5, A1 to A3 and the deviations above.
+B7, A1 to A3 and the deviations above. B6 takes its limits from
+[ADR-0033](../../adr/0033-user-filters-with-gates.md) and the
+`FilterDefinition` entry of
+[section 7](../../07-module-catalog-contracts.md#common-contract-vocabulary).
+B7 checks task 072a's port, which has no observation point before this task
+adds filters and their site attachments.

@@ -21,7 +21,8 @@ status: Planned
 1. Parse the authoritative requirement definitions and current implemented portions
    under the approved bootstrap policy. Do not require unshipped R3 tests, or
    inference tests before group I ships them.
-2. Collect real test tags/inventory and compare removal against the merge base.
+2. Collect real test tags/inventory, Gherkin scenarios included (BDD-01), and
+   compare removal against the merge base.
    Make protected changes visible instead of silently accepting a smaller suite.
    Connect removed-test results to task 013's existing POL-01 block and verify
    an actual removed test requires maintainer approval.

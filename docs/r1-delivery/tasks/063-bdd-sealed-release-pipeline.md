@@ -27,9 +27,9 @@ follow-up is blocked.
 
 Every scenario carries `@task-063`.
 
-- **B1.** Given a sealed R1 payload, when a later release step fetches it
-  with `tools/repo release-payload fetch`, then the step fails unless the
-  manifest matches the sealed digest and every file matches the manifest.
+- **B1.** Given a payload whose `target_release` differs from the
+  registry's, and separately one whose value differs from `UNPOLAR_RELEASE`,
+  when `make release-verify` runs on each, then it fails naming both values.
 - **B2.** Given a device result that names another payload's digest, when
   `perf-summary` runs, then it fails naming the result.
 - **B3.** Given a registry shortened so that a mandatory R1 capability has
@@ -71,4 +71,5 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B5, A1 to A3 and the deviations above.
+B5, A1 to A3 and the deviations above. The check that a later step fetches
+only the sealed payload is P17-bdd B1's, which the handoff cites.

@@ -40,8 +40,10 @@ Every scenario carries `@task-074` and `@REQ-USER-FILTERS`; B1 also carries
 - **B5.** Given synthetic collected rows, when the user runs Try it on the
   filter being edited, then each row shows its probability, and no collected
   row or filter revision is written.
-- **B6.** Given that filter activated, when a fixture page with a matching
-  item loads, then the item is covered.
+- **B6.** Given that filter active and a fake `DecisionEngine` at the pinned
+  package's boundary that returns a probability above its threshold for an
+  item of the attached site, when the item is evaluated, then
+  `EvaluatePresentation` returns it covered, naming the filter.
 
 ## Architecture scenarios
 
@@ -64,4 +66,6 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B6, A1 to A3 and the deviations above.
+B6, A1 to A3 and the deviations above. The covered item is dimmed on the
+page only from task 075, which sends the presentation commands, and 075-bdd
+B1 checks that dim.

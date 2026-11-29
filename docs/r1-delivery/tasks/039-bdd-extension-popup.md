@@ -45,9 +45,9 @@ tree.
 
 ## Architecture scenarios
 
-- **A1.** Given a fake background that returns a status the fixture state
-  would not produce, when the popup opens, then it shows that status,
-  because the popup decides nothing itself.
+- **A1.** Given a fake native bridge that returns a status the fixture state
+  would not produce, when the popup opens through the real background, then
+  it shows that status, because the popup decides nothing itself.
 - **A2.** Given the popup and the extension in use, when browser storage is
   inspected, then it holds no preference.
 - **A3.** Given the commands the popup sends, when CON-01 runs, then Swift

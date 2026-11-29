@@ -46,7 +46,7 @@ versions, digests, times and the app version are injected.
 - **A1.** Given the stored consent record, when the store and every
   preference store are inspected, then the record is only in the protected
   shared store.
-- **A2.** Given the merge commit, when PURE-01 runs, then the consent
+- **A2.** Given the commit under test, when PURE-01 runs, then the consent
   transitions pass it and take time and the app version only as inputs.
 - **A3.** Given the consent-status messages of task 020, when CON-01 runs,
   then Swift and TypeScript agree on `missing`, `current` and `outdated`.

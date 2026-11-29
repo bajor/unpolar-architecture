@@ -47,6 +47,12 @@ Every scenario carries `@task-P17`; B2 and B3 also carry
   TestFlight builds of both apps, when they are installed on the floor
   iPhone, iPad and Mac, then each installs and launches, and the floor iPad
   install shows the capability key admits it (`@device`).
+- **B6.** Given fixture merges to `main` that touch only
+  `platform/apple/ios/`, only `platform/apple/macos/`, and a
+  `platform/apple/` file both apps share, when each delivery pipeline's
+  trigger conditions are evaluated, then the first selects only
+  `unpolar-ios-delivery`, the second only `unpolar-macos-delivery` and the
+  third both, and no trigger fires for an unmerged branch.
 
 ## Architecture scenarios
 
@@ -70,4 +76,4 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B5, A1 to A3 and the deviations above.
+B6, A1 to A3 and the deviations above.

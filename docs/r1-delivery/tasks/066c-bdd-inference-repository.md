@@ -41,7 +41,7 @@ Every scenario carries `@task-066c`.
   PURE-01 fails naming the file and the call.
 - **B3.** Given a committed model weight file, when the hygiene check runs,
   then HYG-01 fails naming the file.
-- **B4.** Given the package at the merge commit, when it is built, then it
+- **B4.** Given the package at the commit under test, when it is built, then it
   provides the `DecisionContract`, `ModelAdmission`, `BasalRuntime` and
   `ModelPreparation` targets and the `decisions` executable.
 - **B5.** Given a fixture history in which a merge to `main` raises
@@ -56,8 +56,10 @@ Every scenario carries `@task-066c`.
   repository is among them
   ([ADR-0037](../../adr/0037-inference-repository.md)).
 - **A2.** Given a tree that violates each stage-I gate existing at this
-  commit, when the pre-commit hook and `make check` run on it, then both fail
-  with the same gate and file, because both call the same `make` targets.
+  commit, when the hooks and the build run on it, then each gate that
+  `make check-fast` runs fails in the pre-commit hook and in the build with
+  the same gate and file, and a gate the catalog lists only at a later stage
+  fails at that stage.
 - **A3.** Given the repository root, when OSS-01 and LIC-01 run over it,
   then `LICENSE` is Apache-2.0 and the register they read is this
   repository's own `licenses.yaml` (REQ-OPEN-SOURCE).

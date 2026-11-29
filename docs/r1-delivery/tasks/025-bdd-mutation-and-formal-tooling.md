@@ -54,7 +54,7 @@ On disposable branches:
 
 - Count a compile error as a kill: B2 fails.
 - Let a run with zero explored states pass: B4 fails.
-- Remove the FORM-01 canary step from the generated selection: B5 fails.
+- Let GEN-01 accept a stage-B gate that has no step: B5 fails.
 
 ## Acceptance
 

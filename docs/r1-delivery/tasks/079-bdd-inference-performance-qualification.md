@@ -33,16 +33,18 @@ Every scenario carries `@task-079` and `@REQ-EFFICIENCY`; B1 also carries
 - **B2.** Given the 300 s scroll session on battery against the paused
   extension, with stale replies, cancellation, tab hide and reopen, lock and
   unlock and memory pressure, when PERF-02 runs, then its record holds
-  energy, thermal state, handler restarts, coverage and item latency
-  (`@device`).
+  thermal state, handler restarts, coverage and item latency (`@device`).
 - **B3.** Given `item_latency_p95_max_ms` derived from task 078's per-item
   cost and the owner's target, when PERF-10 runs on each required device,
   then the row at the cap stays within it (`@device`).
-- **B4.** Given an energy capture that is inconclusive, when the run ends,
-  then the result is blocked, not passed, and no energy figure comes from
-  host timing (`@device`).
-- **B5.** Given each budget and `max_regression_pct` the task completed,
-  when BUDGET-03 runs, then each cites a measurement record.
+- **B4.** Given a run whose energy figure from the human Power Profiler
+  review is missing or inconclusive, when the run ends, then the result is
+  blocked, not passed, and no energy figure comes from host timing
+  (`@device`).
+- **B5.** Given `item_latency_p95_max_ms`, the `decision_runtime` entry the
+  task completed, when BUDGET-03 runs, then its value cites an existing
+  measurement record, and a per-device budget or `max_regression_pct` still
+  null blocks `make check-r1-performance` in release mode.
 
 ## Architecture scenarios
 
@@ -59,9 +61,12 @@ On disposable branches:
 
 - Add a fixed delay to each decision: B1 fails on the floor iPhone.
 - Count a run with inconclusive energy capture as passed: B4 fails.
-- Write a budget without its measurement citation: B5 fails.
+- Write `item_latency_p95_max_ms` without a measurement citation: B5 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B5, A1, A2 and the deviations above.
+B5, A1, A2 and the deviations above. The energy figure comes from the human
+Power Profiler review that
+[section 29.7](../../29-device-performance.md#297-metrics-and-benchmarks)
+makes the release method, and the handoff records it once.

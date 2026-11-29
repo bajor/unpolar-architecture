@@ -53,7 +53,7 @@ also carry `@REQ-SITE-CHOICE`, B1 `@REQ-REVEAL-PRECEDENCE` and B3
 
 ## Architecture scenarios
 
-- **A1.** Given the merge commit, when DEP-01 runs, then only the
+- **A1.** Given the commit under test, when DEP-01 runs, then only the
   `content-filtering` host imports the site-document engine, and only from
   the sites package at the pinned tag.
 - **A2.** Given the built extension, when PERF-04 measures it, then the

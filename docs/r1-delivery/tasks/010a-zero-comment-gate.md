@@ -23,9 +23,12 @@ never a warning.
 ## Deliver
 
 1. Run the shared `comments` check at the `bajor/buildkite-pipelines` tag the
-   repository pins (`v1.5.0` or later) from `make check-fast`, through the
-   cached checkout of that tag. The `pre-commit` hook already calls
-   `make check-fast`, so a staged comment stops the commit.
+   repository pins from `make check-fast`, through the cached checkout of that
+   tag. Pin the first tag, `v1.5.0` or later, whose check also reads Gherkin
+   `.feature` files, the scenarios of task P08 and of the follow-up cards. If
+   no tag reads them, first add Gherkin to the check there, with passing and
+   failing cases in `tests/comments.bats`, and tag a release. The `pre-commit`
+   hook already calls `make check-fast`, so a staged comment stops the commit.
 2. Add the Buildkite step that runs the same tag with `check: comments`,
    written by `tools/repo gen-steps` with CMT-01 in its label and no
    `soft_fail`. GEN-01 fails when the step is missing.
@@ -48,6 +51,8 @@ never a warning.
 - In a clone without the hooks, commit a seeded comment on a trail branch and
   push it: the Buildkite step fails. Record the build URL.
 - A first-party `.rb` file under a module path fails the language check.
+- Stage a `.feature` file with a `#` comment line: the commit fails. Without
+  that line it succeeds.
 - A change to `.gitattributes` leaves the build blocked until a maintainer
   unblocks it.
 
@@ -62,8 +67,9 @@ release and pin it; do not work around it here.
 
 ## Acceptance
 
-A comment in any staged first-party Swift, TypeScript, JavaScript, Python or
-shell file fails `git commit` and the Buildkite build with file, line and rule.
+A comment in any staged first-party Swift, TypeScript, JavaScript, Python,
+shell or Gherkin file fails `git commit` and the Buildkite build with file,
+line and rule.
 Comment markers inside strings, a leading shebang with an absolute interpreter
 path, the `swift-tools-version` line and upstream notices in vendored files
 pass. A first-party file the check

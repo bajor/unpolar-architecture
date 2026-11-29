@@ -53,9 +53,10 @@ Every scenario carries `@task-036a`; B1 and B2 also carry `@REQ-SITE-CHOICE`.
 - **A1.** Given the repository's manifests and lock file, when its
   dependencies are listed, then none is another unpolar repository
   ([ADR-0038](../../adr/0038-site-plugins-repository.md)).
-- **A2.** Given a tree that violates each stage-S gate existing at this
-  commit, when the pre-commit hook and `make check` run on it, then both fail
-  with the same gate and file, because both call the same `make` targets.
+- **A2.** Given a violation of each gate existing at this commit whose stage
+  list includes C, when the pre-commit hook runs, then it fails naming the
+  gate and file; for each other gate this repository runs locally, the
+  command its row names fails the same way.
 - **A3.** Given the repository root, when OSS-01 runs over it, then it finds
   Apache-2.0 in `LICENSE` and no private Premium reference
   (REQ-OPEN-SOURCE).

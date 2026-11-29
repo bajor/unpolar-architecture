@@ -13,7 +13,7 @@ merged task [005](005-capture-contract-approval.md) left an R1 capture
 contract with no conflicting rules, no capture-time hashing and a clear line
 between decided behavior and measurements still due, under the
 [follow-up protocol](../bdd-follow-ups.md). The task changed documents only,
-so every scenario reads `docs/architecture/` at the merge commit.
+so every scenario reads `docs/architecture/` at the commit under test.
 
 ## Read first
 
@@ -23,8 +23,7 @@ so every scenario reads `docs/architecture/` at the merge commit.
 
 ## Behavior scenarios
 
-Every scenario carries `@task-005`; B1 also carries `@REQ-MINUS-UNDO`, and B2
-`@REQ-PII-REDACTION`.
+Every scenario carries `@task-005`.
 
 - **B1.** Given the capture contract, when its replay-integrity comparison is
   read, then it names a permitted comparison method, and no capture-time step
@@ -45,7 +44,7 @@ Every scenario carries `@task-005`; B1 also carries `@REQ-MINUS-UNDO`, and B2
 
 - **A1.** Given each capture rule, when it is looked up, then one section
   states it and the others link to that section.
-- **A2.** Given the merge commit, when `make check-fast` runs its
+- **A2.** Given the commit under test, when `make check-fast` runs its
   documentation checks, then no link, anchor or REQ reference is broken.
 
 ## Seeded deviations

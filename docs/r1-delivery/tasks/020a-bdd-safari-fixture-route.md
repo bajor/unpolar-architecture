@@ -54,7 +54,8 @@ Every scenario carries `@task-020a`; B2 to B4 also carry `@REQ-SITE-CHOICE`.
 
 On disposable branches:
 
-- Leak the fixture host into the Release manifest: B2 fails.
+- Let the SITE-01 check accept a fixture host permission in a Release
+  manifest: B2 fails.
 - Add a fixture site to the live catalog: B3 fails.
 - Request `<all_urls>` in the test configuration: B4 fails.
 

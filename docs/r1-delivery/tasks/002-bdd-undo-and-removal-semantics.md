@@ -12,7 +12,8 @@ status: Planned
 merged task [002](002-undo-and-removal-semantics.md) left one set of undo,
 removal and statistics rules that every document states the same way, under
 the [follow-up protocol](../bdd-follow-ups.md). The task changed documents
-only, so every scenario reads `docs/architecture/` at the merge commit.
+only, so every scenario reads `docs/architecture/` at the commit under
+test.
 
 ## Read first
 
@@ -22,8 +23,7 @@ only, so every scenario reads `docs/architecture/` at the merge commit.
 
 ## Behavior scenarios
 
-Every scenario carries `@task-002`; B1 and B2 also carry `@REQ-MINUS-UNDO`,
-B4 and B6 carry `@REQ-DATA-VISIBILITY`, and B5 `@REQ-INFORMED-CONSENT`.
+Every scenario carries `@task-002`.
 
 - **B1.** Given the trace of task 002 (mark, sample fill, undo, replay, new
   mark, remove one row, remove-all), when each step's payload, pair and
@@ -56,7 +56,7 @@ B4 and B6 carry `@REQ-DATA-VISIBILITY`, and B5 `@REQ-INFORMED-CONSENT`.
   [2026-11-14 review](../../research/2026-11-14-architecture-review.md#f01-undo-removal-or-exclusion),
   when it is read, then its historical text is kept and it links to its
   current resolution.
-- **A3.** Given the merge commit, when `make check-fast` runs its
+- **A3.** Given the commit under test, when `make check-fast` runs its
   documentation checks, then no link, anchor or REQ reference is broken.
 
 ## Seeded deviations

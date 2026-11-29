@@ -39,9 +39,9 @@ and B5 `@REQ-NO-COLLECTION` and `@REQ-FREE`.
 - **B3.** Given the generated Acknowledgements, when they are compared with
   root `licenses.yaml` and the lock files, then every shipped asset and
   dependency has its license text and notice, and a missing notice fails.
-- **B4.** Given the owner's authorized hosting and the App Store Connect
-  record, when the privacy-policy URL in the app and in the record is
-  requested, then both serve the policy version the app packages.
+- **B4.** Given the release build, when the privacy-policy URL it carries
+  is compared with the URL and the policy version recorded in
+  `platform/apple/legal/`, then they match.
 - **B5.** Given the observed storage and traffic evidence of task 057, when
   the shipped documents and store declarations are compared with it, then
   they declare no data the developer collects, no account and no purchase.
@@ -72,4 +72,7 @@ On disposable branches:
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
 B6, A1, A2 and the deviations above. The scenarios check agreement between
-declarations and observed behavior; they establish no legal conclusion.
+declarations and observed behavior; they establish no legal conclusion. The
+live fetch of the hosted policy and the policy link in the App Store Connect
+record are recorded once in the handoff, because a plain scenario reaches
+neither service.

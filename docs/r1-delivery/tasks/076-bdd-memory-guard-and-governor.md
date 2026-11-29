@@ -23,14 +23,15 @@ no step-down changes what is asked, under the
 ## Behavior scenarios
 
 Every scenario carries `@task-076`; B1 to B4 also carry
-`@REQ-LOCAL-INFERENCE`, and B5 carries `@REQ-RUNTIME-PROMPTS`.
+`@REQ-LOCAL-INFERENCE`, and B5 and B6 carry `@REQ-RUNTIME-PROMPTS`.
 
-- **B1.** Given a fake memory reading at 80 percent of the cap, when the
-  governor runs, then it drops the probability cache; at 90 percent or on a
-  memory warning, then it unloads the model, and content stays visible.
-- **B2.** Given a thermal-state signal, and separately Low Power Mode, when
-  each arrives, then inference pauses, items stay visible and the status
-  explains the pause.
+- **B1.** Given a fake memory reading just above 80 percent of the cap, when
+  the governor runs, then it drops the probability cache, and at exactly 80
+  percent it drops nothing; just above 90 percent or on a memory warning,
+  then it unloads the model, and content stays visible.
+- **B2.** Given thermal state serious or critical, and separately Low Power
+  Mode, when each arrives, then inference pauses, items stay visible and the
+  status explains the pause.
 - **B3.** Given an in-flight marker left by another process ID, when a new
   process starts, then it treats it as a termination during inference and
   steps down; given two such terminations within 60 s, then ML pauses for
@@ -40,13 +41,17 @@ Every scenario carries `@task-076`; B1 to B4 also carry
   cleared and the item is retried once at the next level.
 - **B5.** Given each step-down level, when items are decided, then every
   active filter attached to the site is still asked with its whole question.
+- **B6.** Given a fixture per-item latency budget, when N consecutive items
+  exceed it and later items keep exceeding it, then the governor steps down
+  one level and then pauses, items stay visible and the extension shows why.
 
 ## Architecture scenarios
 
 - **A1.** Given fixture ledgers whose load reservation exceeds the profile
-  cap, when a load is requested, then the guard refuses it and items stay
-  visible, because the reservation comes from the pinned engine ledger and
-  `perf/memory-ledger.yaml` (PERF-03).
+  cap, when a load is requested, then the guard refuses it, because the
+  reservation comes from the pinned engine ledger and
+  `perf/memory-ledger.yaml` (PERF-03); items stay visible and the status
+  reports "paused: memory".
 - **A2.** Given a step-down at each level, when the caps, the budgets and the
   filter revision are read afterwards, then none has changed (DEC-02).
 
@@ -61,4 +66,6 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B5, A1, A2 and the deviations above.
+B6, A1, A2 and the deviations above. N is the governor's consecutive-item
+count in
+[section 29.9](../../29-device-performance.md#299-runtime-governor).

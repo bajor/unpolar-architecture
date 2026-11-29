@@ -40,9 +40,9 @@ Every scenario carries `@task-069`; B1 to B4 also carry `@REQ-EFFICIENCY`.
 
 ## Architecture scenarios
 
-- **A1.** Given `contract/profiles.yaml` at the merge commit, when its build
-  entry is read, then it names the pinned llama.cpp tag and, beside it, the
-  digest of the binary the build produced.
+- **A1.** Given `contract/profiles.yaml` at the commit under test, when its
+  build entry is read, then it names the pinned llama.cpp tag and, beside it,
+  the digest of the binary the build produced.
 - **A2.** Given the iOS and the macOS builds, when the linked binaries'
   dependencies are listed, then neither links Metal
   ([ADR-0037](../../adr/0037-inference-repository.md) decision 2).

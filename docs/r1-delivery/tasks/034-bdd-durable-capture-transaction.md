@@ -39,7 +39,9 @@ no model installed.
   returned; given it killed after the commit, then the operation is whole.
 - **B5.** Given a selection longer than the storage window, when it is
   captured, then the stored text is cut before encoding, and the whole
-  selection is never stored.
+  selection is never stored; and, separately, with the capture tokenizer
+  unavailable, the mark is stored metadata-only and no row holds the whole
+  selection.
 - **B6.** Given a capture cancelled before its commit, and another cancelled
   after it, when each command returns, then its typed outcome states whether
   the effect committed, and the store agrees.
@@ -49,7 +51,7 @@ no model installed.
 - **A1.** Given the store after B1 to B6, when every file, journal and
   sidecar is searched for the synthetic raw text, then none holds it
   (PRIV-01).
-- **A2.** Given the merge commit, when DEP-01 runs, then the capture path
+- **A2.** Given the commit under test, when DEP-01 runs, then the capture path
   uses the redactor of task 027 and the cut of task 028, defines neither
   again, and depends on no inference, sync or export module (REL-01).
 - **A3.** Given an active profile value marked unmeasured, when BUDGET-04

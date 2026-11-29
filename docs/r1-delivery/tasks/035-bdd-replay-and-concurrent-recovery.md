@@ -11,8 +11,8 @@ status: Planned
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [035](035-replay-and-concurrent-recovery.md) keeps every
 acknowledged operation exactly once across lost replies, killed processes
-and concurrent writers, without duplicating, falsely acknowledging or
-restoring data, under the [follow-up protocol](../bdd-follow-ups.md).
+and concurrent writers, without duplicating or falsely acknowledging data,
+under the [follow-up protocol](../bdd-follow-ups.md).
 
 ## Read first
 
@@ -40,8 +40,6 @@ runs the real app and extension processes against the real store.
   no partial row remains and the store is not wiped.
 - **B5.** Given a retry that keeps failing, when it reaches its bound, then
   it stops with a typed exhausted outcome.
-- **B6.** Given an operation removed after it committed, when a stale replay
-  of it arrives, then nothing is restored.
 
 ## Architecture scenarios
 
@@ -52,8 +50,8 @@ runs the real app and extension processes against the real store.
   conflicting operations, then the outcome equals the one with equal clocks,
   because no wall-clock rule resolves a conflict.
 - **A3.** Given the App Group container after recovery, when its files are
-  listed, then it holds only the store task 030 qualified and no second
-  payload store.
+  listed, then every capture payload is in the store task 030 qualified and
+  no second payload store exists.
 
 ## Seeded deviations
 
@@ -66,4 +64,6 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B6, A1 to A3 and the deviations above.
+B5, A1 to A3 and the deviations above. Removal arrives with task 036, so
+removal authority over old operations has no observation point here;
+036-bdd checks that no stale replay restores removed content.

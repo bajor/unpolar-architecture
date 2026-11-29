@@ -19,14 +19,15 @@ the dependency authority ([agent protocol](agent-protocol.md)). BDD-01 in the
 - ID `<source ID>-bdd` and file `tasks/<source ID>-bdd-<source slug>.md`, for
   example `tasks/027-bdd-native-redaction.md`.
 - Frontmatter: the source's `trail`; `repository`, where the scenarios live,
-  which is the source's repository except for P00 and P06, whose generic
-  skills are verified as vendored and locked in `et/unpolar/unpolar` (tasks
-  P03 and P06);
+  which is the source's repository except for P00, whose generic skill is
+  verified as vendored and locked in `et/unpolar/unpolar` (task P03);
   `depends_on` ([order](#order)); `verifies`, the source ID; and `status`.
-- Sections: Read first, Behavior scenarios, Architecture scenarios, Seeded
-  deviations and Acceptance. Each scenario is one Given, When, Then sentence
-  with a label (B1, B2 and so on for behavior, A1, A2 for architecture), so a
-  deviation can name the scenario it must fail.
+- Sections: Read first; a Runner section in a follow-up that adds a runner,
+  or a Dependencies section in one that waits for more than its source;
+  Behavior scenarios; Architecture scenarios; Seeded deviations; and
+  Acceptance. Each scenario is one Given, When, Then sentence with a label
+  (B1, B2 and so on for behavior, A1, A2 for architecture), so a deviation can
+  name the scenario it must fail.
 - The redirect cards 006, 014, 024 and 026b get no follow-up. The follow-up of
   the card each was merged into (P01, P14, P17 and P09) covers its behavior.
 
@@ -44,8 +45,9 @@ Exceptions:
    runner. The follow-ups of P00 to P07 then run in the original order: each
    depends on its source and on the follow-up of its source's prerequisite,
    P00-bdd depends on P08-bdd, and task 007 waits for P07-bdd.
-2. No card waits for P03b, 036b, 066d, 066e, 066f or 069a, and none waits for
-   their follow-ups. P03b-bdd depends on P08-bdd as well, for the runner.
+2. Only its own follow-up waits for each of P03b, 036b, 066d, 066e, 066f and
+   069a, and no card waits for those follow-ups. P03b-bdd depends on P08-bdd
+   as well, for the runner.
 3. Card 065-bdd verifies the released install and ends the backlog.
 
 ## Where scenarios live and which runner runs them
@@ -53,19 +55,20 @@ Exceptions:
 **[design choice]**
 
 - In the product repository a scenario lives in the module that owns the
-  behavior it verifies (OWN-01), at the location task P08 documents next to
-  the changelog format, and runs on the runner P08 qualified. A behavior of
-  the `root` set, such as `tools/repo`, a hook or the `Makefile`, lives in the
-  root set.
+  behavior it verifies (OWN-01), in the scenario folder task P08 documents
+  next to the changelog format, and runs on the runner qualified for its
+  language under P08 step 1. A behavior of the `root` set, such as
+  `tools/repo`, a hook or the `Makefile`, lives in the root set.
 - A scenario drives the highest public interface that observes the behavior:
   a repository command (`make`, `tools/repo`) for a gate or a pipeline; the
   app and its extension through the accessibility tree, as SMK-01 and task
   P10 do, for a user journey; a module's public API for a domain rule; and a
   command line or HTTP interface, such as `decisions`, for an executable.
-- A step that needs Swift or TypeScript uses a runner in that language,
-  qualified under P08 step 1's rule by the first follow-up that needs it.
+- A step that needs Swift or TypeScript uses a runner in that language. The
+  first card, implementation or follow-up, that needs such a step qualifies
+  the runner under P08 step 1's rule and adds it to `make check-scenarios`.
   **[assumption]** A maintained Gherkin runner exists for Swift and for
-  TypeScript; no qualification has run. If none qualifies, that follow-up is
+  TypeScript; no qualification has run. If none qualifies, that card is
   blocked and the owner decides. It does not relabel unit tests as scenarios.
 - The sites, inference and training repositories get their runner from their
   first follow-up (036a-bdd, 066c-bdd and 066b-bdd), qualified the same way,
@@ -83,7 +86,8 @@ Each scenario carries:
   repository without changelogs has no entry IDs to carry.
 - The REQ IDs whose portion the scenario observes, taken only from the
   [REQ table](../02-product-business-architecture.md#stable-requirement-references).
-  TRACE-01 counts them (task 016).
+  TRACE-01 counts them (task 016). A scenario that only reads documents
+  observes no portion and carries none.
 - `@device` when it needs a physical device, and `@agent` when it needs a
   fresh agent session ([runs](#runs)).
 
@@ -111,12 +115,12 @@ for each rule below that the source card touches:
 2. Contracts: messages, types and states match
    [section 7](../07-module-catalog-contracts.md#important-boundaries) and the
    shared fixtures (CON-01).
-3. Scope: nothing outside R1 enters the product closure, such as sync,
-   export, training, Premium, or a model asset other than the scheduled
-   prebuilt defaults (REL-01).
-4. Privacy: no raw or redacted user text reaches a log, an error, a
-   screenshot, a CI upload or an Entire transcript, and fixtures are
-   synthetic.
+3. Scope: nothing outside R1 enters the product closure, under the
+   [agent protocol's scope rule](agent-protocol.md#authority-and-scope)
+   (REL-01).
+4. Privacy: the task's paths keep the agent protocol's
+   [privacy rule](agent-protocol.md#implementation-and-checks) (item 3), and
+   fixtures are synthetic.
 5. One home: the rule the card implements exists once. A second
    implementation, list or copy of it fails a scenario wherever the
    repository can observe one.
@@ -156,32 +160,30 @@ for each rule below that the source card touches:
 - Do not restate the source task's own tests. Where a source scenario or test
   already observes an outcome through the same public interface, cite it and
   prove it with a seeded deviation instead of writing a second one.
-- A feature file is first-party source, so CMT-01 applies to it: it holds no
-  `#` comment line, and the feature and scenario names and the steps carry
-  the intent.
-  **[verified, [README at `v1.5.0`](https://github.com/bajor/buildkite-pipelines/blob/v1.5.0/README.md#comments), read 2026-11-29 UTC]**
-  The shared `comments` check does not read Gherkin, so task 010a's
-  language check fails every `.feature` file under a module path until the
-  pinned tag reads it; 010a-bdd checks that it does.
+- A feature file is first-party source, so CMT-01 applies to it
+  ([section 20.5](../20-enforcement.md#205-zero-comment-rule-cmt-01)): it
+  holds no `#` comment line, and the feature and scenario names and the steps
+  carry the intent.
 
 ## Runs
 
 **[design choice]**
 
-- Plain scenarios run in `make check-scenarios` on the exact commit, from the
-  pre-push hook (task P14) and in the Buildkite build (task P15). After the
-  follow-up merges they keep running there as regression tests (BDD-01).
+- Plain scenarios, those tagged neither `@device` nor `@agent`, run in
+  `make check-scenarios` on the exact commit, from the pre-push hook (task
+  P14) and in the Buildkite build (task P15). After the follow-up merges they
+  keep running there as regression tests (BDD-01).
 - `@device` scenarios run on the floor iPhone, iPad and Mac through task
   017a's executor and per-device locks, and from task P15 on in its
-  device-lab step. A missing device fails the run, and a simulator never
-  stands in for a device.
+  device-lab step, which reruns those of the affected closure. A missing
+  device fails the run, and a simulator never stands in for a device.
 - `@agent` scenarios start a fresh harness session on a disposable fixture
   branch, as the source card's qualification does. They run when the
-  follow-up runs and again whenever the skill they verify changes in a
-  skill-only change (SKL-02), not in every build, because each run is a
-  model-backed session and model spend is the owner's setting. The record
-  names the harness and its version, the skill's revision and the fixture
-  revision.
+  follow-up runs and again whenever a skill-only change edits the skill they
+  verify, not in every build, because each run is a model-backed session and
+  model spend is the owner's setting. The record names the harness and its
+  version, the skill's revision and the fixture revision, and the maintainer
+  who unblocks the skill-only change checks it (SKL-02).
 
 ## Evidence
 
@@ -191,11 +193,17 @@ Record in the follow-up's handoff ([agent protocol](agent-protocol.md#handoff-ev
 - each scenario, its tags and its result on the exact commit;
 - each seeded deviation, its disposable branch and the scenario that failed;
 - each source scenario cited instead of a new one, each behavior with no
-  observation point and each blocked run.
+  observation point and each blocked run;
+- the session that wrote the scenarios and the session that implemented the
+  source task, which must differ.
 
-From task P07 on, the change carries `check-changelog`'s no-behavior-change
-declaration, because it adds scenarios and no behavior. From task P13 on, the
-run is recorded in `verification/history/` like any other.
+Every follow-up change carries `check-changelog`'s no-behavior-change
+declaration (task P07) wherever that check runs, with the follow-up card as
+its reason, because it adds scenarios and no behavior. `make check-scenarios`
+then fails a file it changes outside the scenario folders, unless the file is
+a protected path a maintainer approves, such as a runner's lock entry
+(BDD-01). From task P13 on, the run is recorded in `verification/history/`
+like any other.
 
 ## When a scenario fails
 
@@ -211,10 +219,11 @@ that wait for the follow-up do meanwhile.
 2. The follow-up's agent records each failure as an `entire trail finding` on
    the source task's change, with the scenario, the exact commit, the
    observed result and the card or architecture text the scenario checks.
-3. When the code differs from that text, a fix change on the source task's
-   trail repairs the owning module, adds the missed case at the source's own
-   test level and meets the source card's acceptance again. The follow-up
-   then rebases onto the fix and reruns every scenario.
+3. When the code differs from that text, a session other than the
+   follow-up's writes a fix change on the source task's trail. It repairs the
+   owning module, adds the missed case at the source's own test level and
+   meets the source card's acceptance again. The follow-up then rebases onto
+   the fix and reruns every scenario.
 4. When the text itself is wrong or ambiguous, the owner amends it first,
    through the protected-path review where it applies, and the scenario
    follows the amended text and cites the amendment.
@@ -223,11 +232,15 @@ that wait for the follow-up do meanwhile.
    fail.
 6. The finding is resolved only after the fix or amendment is pushed and the
    follow-up passes on the exact commit.
+7. For a generic skill of `bajor/skills` (tasks P00 and P06), the finding is
+   recorded on the follow-up's change, and the fix lands as a pull request in
+   `bajor/skills`; a skill-only change here then updates the vendored copy
+   and its lock (SKL-01, SKL-02) before the follow-up reruns.
 
-Example: scenario B2 of 027-bdd fails because the redactor stores raw text
-after a detector error. The finding goes on task 027's change, a fix change
-for 027 adds the detector-error case to 027's own tests, 027-bdd reruns and
-passes, and only then may task 028 start.
+Example: scenario B2 of 027-bdd fails because the redactor returns the raw
+text after a detector error. The finding goes on task 027's change, a fix
+change for 027 adds the detector-error case to 027's own tests, 027-bdd
+reruns and passes, and only then may task 028 start.
 
 ## Stop conditions
 
@@ -235,10 +248,13 @@ passes, and only then may task 028 start.
   no product, plugin, engine or training source, no verification skill
   (SKL-02), and no gate, budget, tolerance or card acceptance. The first
   follow-up in the sites, inference and training repositories also adds that
-  repository's runner and its `make check-scenarios`.
-- Never edit a scenario, mark a step pending or change a fixture to make a run
-  pass. A failing scenario changes only under items 4 and 5 of
-  [When a scenario fails](#when-a-scenario-fails).
+  repository's runner and its `make check-scenarios`, and the follow-up that
+  first needs a Swift or TypeScript step adds that runner.
+- A follow-up never edits a scenario, marks a step pending or changes a
+  fixture to make a run pass. A failing scenario changes only under items 4
+  and 5 of [When a scenario fails](#when-a-scenario-fails), or in a later
+  card's change that alters the verified behavior on purpose and names the
+  card text that requires it ([scenario rules](#scenario-rules)).
 - A missing device, owner action, authorization or runner blocks the
   follow-up. Record it and stop; a blocked follow-up blocks the cards that
   wait for it.
@@ -250,9 +266,9 @@ A follow-up is accepted when:
 1. Each scenario its card lists exists with the tags above, or the handoff
    cites the source scenario that already observes it.
 2. Every plain scenario passes in `make check-scenarios` on the exact commit,
-   locally and in the Buildkite build; every `@device` scenario passes on the
-   three floor devices; and every `@agent` scenario has a recorded passing
-   run.
+   locally and, from task P15 on, in the Buildkite build; every `@device`
+   scenario passes on the three floor devices; and every `@agent` scenario
+   has a recorded passing run.
 3. Each seeded deviation, applied on a disposable branch, fails the scenario
    the card names, and the unmodified commit passes.
 4. Each scenario drives a public interface or an external boundary: the
@@ -263,20 +279,22 @@ A follow-up is accepted when:
 
 ## Example
 
-**[design choice]** One scenario of card 027-bdd, as it would be written:
+**[design choice]** One scenario of card 027-bdd, as it would be written. It
+also carries the entry IDs of task 027's changelog entries, left out here
+because they do not exist yet:
 
 ```gherkin
 @task-027 @REQ-PII-REDACTION
 Feature: Redaction before storage
 
-  Scenario: A capture whose detector fails stores no text
+  Scenario: A redaction whose detector fails returns no text
     Given the detector fails for the next item
     And a synthetic English post that holds a fixture e-mail address
-    When the user marks the post
-    Then the store holds one metadata-only row for the mark
-    And no store file, log or error description holds the fixture address
+    When the redactor runs on the post
+    Then it returns the metadata-only outcome
+    And no log or error description holds the fixture address
 ```
 
 Result: it passes on a correct build. On a disposable branch whose redactor
-stores the raw text after a detector error, the first Then step fails, which
+returns the raw text after a detector error, the first Then step fails, which
 is that card's seeded deviation.

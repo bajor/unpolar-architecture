@@ -25,7 +25,8 @@ successful wrapper command, under the
 Every scenario carries `@task-022`; B4 also carries `@REQ-INFORMED-CONSENT`.
 
 - **B1.** Given a seeded compiler warning, when the APL-01 job builds the iOS
-  simulator and native macOS destinations, then it fails naming the file.
+  simulator and native macOS destinations, then the build of each
+  destination fails naming the file.
 - **B2.** Given a failing smoke assertion, when the SMK-01 job runs, then it
   fails, and its exit status, raw output and `.xcresult` identity name the
   exact commit.

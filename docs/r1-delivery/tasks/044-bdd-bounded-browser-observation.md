@@ -49,10 +49,10 @@ B6 `@REQ-SITE-CHOICE`.
 
 ## Architecture scenarios
 
-- **A1.** Given the merge commit, when PERF-05 runs over the extension, then
-  the observation adapters register no `scroll` listener, start no `Timer`
-  and call `sendNativeMessage` only through the batching module.
-- **A2.** Given the merge commit, when OWN-01 and DEP-01 run, then the
+- **A1.** Given the commit under test, when PERF-05 runs over the extension,
+  then the observation adapters register no `scroll` listener, start no
+  `Timer` and call `sendNativeMessage` only through the batching module.
+- **A2.** Given the commit under test, when OWN-01 and DEP-01 run, then the
   observation adapters belong to `content-filtering` and import no storage
   API.
 - **A3.** Given B1 to B5 running with the extension's console and error

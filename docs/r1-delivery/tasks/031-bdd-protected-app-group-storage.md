@@ -40,16 +40,16 @@ Every scenario carries `@task-031`; B1 to B4 also carry
   container, when a write is attempted, then it returns a typed locked or
   unavailable outcome, and no file appears in the app's private container,
   its caches or its logs (`@device`).
-- **B5.** Given a value of a sensitive type, when code that prints or logs
-  it is compiled, then the build fails, because the type has no printable
+- **B5.** Given a value of a sensitive type, when code that logs it is
+  compiled, then the build fails, because the type has no printable
   description.
 
 ## Architecture scenarios
 
 - **A1.** Given a fixture store placed in the app's private container, when
   PRIV-03 runs, then it fails naming the store.
-- **A2.** Given the merge commit, when PURE-01 and DEP-01 run, then the file
-  protection and backup APIs are used only in adapter targets.
+- **A2.** Given the commit under test, when PURE-01 and DEP-01 run, then the
+  file protection and backup APIs are used only in adapter targets.
 - **A3.** Given the diagnostics produced during B4, when they are read, then
   they hold no synthetic record text.
 

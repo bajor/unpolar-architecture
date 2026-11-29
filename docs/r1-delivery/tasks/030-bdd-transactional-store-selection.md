@@ -43,8 +43,8 @@ which share one App Group container.
 
 ## Architecture scenarios
 
-- **A1.** Given the merge commit, when OWN-01 and DEP-01 run, then the store
-  adapter belongs to its feature, and no generic repository or event
+- **A1.** Given the commit under test, when OWN-01 and DEP-01 run, then the
+  store adapter belongs to its feature, and no generic repository or event
   framework module exists.
 - **A2.** Given the store mechanism's dependencies, when they are listed,
   then each is a system framework or a lock entry that the protected-path
@@ -58,7 +58,8 @@ On disposable branches:
 
 - Serialize writers with an in-process lock only: B1 fails.
 - Acknowledge a record before its commit is durable: B2 fails.
-- Write to the app's private container when the group is missing: B4 fails.
+- Write the record outside the protected store when protected storage is
+  unavailable: B4 fails.
 
 ## Acceptance
 

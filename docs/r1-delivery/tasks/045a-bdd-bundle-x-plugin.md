@@ -41,7 +41,7 @@ Every scenario carries `@task-045a`; B1 to B3 also carry `@REQ-SITE-CHOICE`.
   `<all_urls>` and no host outside the site catalog.
 - **A2.** Given a `sites` entry naming a plugin that the pinned package
   lacks, when `make check-fast` runs, then SITE-01 fails naming the entry.
-- **A3.** Given the merge commit, when GEN-01 regenerates the site catalog
+- **A3.** Given the commit under test, when GEN-01 regenerates the site catalog
   and the manifest's content-script entries, then they equal the committed
   files, and X's entries come from the pinned `plugin.json` alone.
 - **A4.** Given the change's diff, when the protected-path policy check runs
@@ -55,7 +55,8 @@ On disposable branches:
 - Start X on for profiles saved before the change: B1 fails.
 - Report `On` while the plugin finds no post: B3 fails.
 - Add a host to the manifest by hand: A1 fails.
-- Add the `sites` entry without moving the pin: A2 fails.
+- Drop SITE-01's check that the pinned package contains each `sites`
+  entry's plugin: A2 fails.
 
 ## Acceptance
 

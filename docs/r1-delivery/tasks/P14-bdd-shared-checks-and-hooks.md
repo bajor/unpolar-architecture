@@ -40,8 +40,11 @@ Every scenario carries `@task-P14`.
 ## Architecture scenarios
 
 - **A1.** Given the hook files and the pipeline files, when the commands
-  they run are listed, then each is a `make` target, and none holds check
-  logic of its own.
+  they run are listed, then each is a `make` target, a shared-check plugin
+  step at the pinned tag whose local equivalent the documentation names, or
+  the `policy-gate` step that uploads the protected-path block
+  ([section 24.4](../../24-buildkite-automation.md#244-protected-path-block)),
+  and none holds check logic of its own.
 - **A2.** Given every rule in the root and nested `AGENTS.md` files, when
   the catalog list is read, then each rule appears once with one
   classification: automated with gate, command and stage; automated by a

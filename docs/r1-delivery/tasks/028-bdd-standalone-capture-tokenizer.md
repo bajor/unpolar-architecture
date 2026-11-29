@@ -46,16 +46,18 @@ feature's public API.
 
 ## Architecture scenarios
 
-- **A1.** Given the built app and extension, when their resources are
-  listed, then the only tokenizer assets are the approved ones, each matching
-  its recorded digest and listed in the license register, and no model
-  weights or inference runtime is present (LIC-01, HYG-01, REL-01).
-- **A2.** Given the merge commit, when DEP-01 and PURE-01 run, then the
+- **A1.** Given the built app and extension, when their resources and the
+  capture tokenizer's closure are listed, then every tokenizer asset is
+  approved, matches its recorded digest and is in the license register, the
+  capture tokenizer's closure holds no model weights or inference runtime,
+  and no model asset other than a scheduled prebuilt default is bundled
+  (LIC-01, HYG-01, REL-01).
+- **A2.** Given the commit under test, when DEP-01 and PURE-01 run, then the
   tokenizer is reached only from an adapter of its owning feature and the
   cut rule itself is pure.
 - **A3.** Given the import data DEP-01 reads, when the callers of the prefix
-  cut are listed, then every capture path uses the same cut and no second
-  tokenizer is linked into the app or the extension.
+  cut are listed, then every capture path uses the same cut and the same
+  capture tokenizer.
 
 ## Seeded deviations
 

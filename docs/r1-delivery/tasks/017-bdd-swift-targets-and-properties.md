@@ -43,7 +43,7 @@ fixture target.
 ## Architecture scenarios
 
 - **A1.** Given the root Swift package, when its targets are listed, then
-  each is a feature-layer target a delivered feature uses, and none is a
+  each target belongs to a module in `modules.yaml`, and none is a
   training, sync or export target (REL-01).
 - **A2.** Given task 018's app and extension targets with the package
   integrated, when they are built, then they build under Swift 6 strict

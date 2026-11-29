@@ -34,9 +34,10 @@ B3 `@REQ-MODEL-CHOICE`, and B4 and B5 `@REQ-MODEL-ATOMIC`.
 - **B3.** Given a chosen Mac model and a chosen iPhone and iPad model, when
   the user changes one platform's model, then the other platform's choice is
   unchanged.
-- **B4.** Given an activation interrupted after the new tuple is written,
-  when the app restarts, then the previous tuple is still active and usable
-  (FORM-01).
+- **B4.** Given an activation interrupted once before and once after its
+  commit, when the app restarts each time, then the first keeps the previous
+  tuple active and usable, the second activates the new one, and no mixed
+  tuple is ever active (FORM-01).
 - **B5.** Given an activated imported model, when the user rolls back to the
   previous tuple, and then to the starting model, then each activates
   atomically on that device.
@@ -61,7 +62,7 @@ On disposable branches:
 
 - Admit an unsigned release: B2 fails.
 - Apply one platform's model change to both platforms: B3 fails.
-- Write the new weights file and tokenizer in two separate steps: B4 fails.
+- Overwrite the active version's tokenizer in place before the commit: B4 fails.
 
 ## Acceptance
 

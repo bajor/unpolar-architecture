@@ -24,18 +24,17 @@ evidence or an unresolved finding blocks readiness, under the
 
 ## Behavior scenarios
 
-Every scenario carries `@task-064`; B1 also carries `@REQ-INFORMED-CONSENT`
-and `@REQ-SITE-CHOICE`, and B2 `@REQ-USER-FILTERS` and `@REQ-USER-MODELS`.
+Every scenario carries `@task-064`; B1 also carries `@REQ-INFORMED-CONSENT`,
+B2 `@REQ-SITE-CHOICE`, B9 and B10 `@REQ-USER-FILTERS`, B11
+`@REQ-USER-MODELS` and B12 `@REQ-IMPORTED-SITES`. B1, B2 and B6 to B12 are
+journeys of the sealed candidate on the floor devices (`@device`); B1, B2
+and B6 to B8 run once with no model activated and once with the prebuilt
+defaults active, and B9 to B12 run with the prebuilt defaults active.
 
-- **B1.** Given the sealed candidate with no model activated, when its
-  journeys run on the floor devices, then missing and outdated consent block
-  collection, every site starts off, a mark collects a paired sample with
-  the app closed, a crash and retry duplicate nothing, and a removed row
-  stays removed (`@device`).
-- **B2.** Given the same candidate with the prebuilt defaults active, when
-  the journeys run again, then they give the same outcomes, and filters
-  with "Try it", dim and reveal, model import, choice and rollback, and an
-  imported site work as the R1 scope states (`@device`).
+- **B1.** Given a missing and then an outdated agreement, when a journey
+  starts, then nothing is read or collected.
+- **B2.** Given a fresh install, when the user opens the site list, then
+  every site is off.
 - **B3.** Given every delivered R1 requirement portion, when TRACE-01 runs
   on the candidate's exact commit, then each portion has tagged coverage,
   the follow-up scenarios included, and no R3 portion counts as delivered.
@@ -45,6 +44,23 @@ and `@REQ-SITE-CHOICE`, and B2 `@REQ-USER-FILTERS` and `@REQ-USER-MODELS`.
 - **B5.** Given the candidate's record in `verification/history/`, when
   `tools/repo check-verification` runs, then it passes only when every
   required skill passed and every dismissal has a reason.
+- **B6.** Given the containing app closed, when the user marks an item, then
+  the mark and its OK sample are stored as one pair.
+- **B7.** Given a crash before a capture's receipt, when the capture is
+  retried, then the store holds one pair and no duplicate.
+- **B8.** Given a row the user removed, when the app restarts, then the row
+  is still removed.
+- **B9.** Given a filter written in the editor, when the user runs "Try it"
+  on collected rows and saves it, then each row shows its probability and
+  the filter is saved as written.
+- **B10.** Given that filter active on a site, when an item it covers loads,
+  then the item is dimmed with the filter's name and can be revealed.
+- **B11.** Given a valid fixture model release, when the user imports it,
+  activates it for one platform and rolls it back, then each step is atomic
+  and the other platform's model is unchanged.
+- **B12.** Given a confirmed fixture site document, when the user turns the
+  site on and opens its fixture page, then the page is read and filtered as
+  a bundled site's page is.
 
 ## Architecture scenarios
 
@@ -67,5 +83,5 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B5, A1, A2 and the deviations above. The independent review itself stays a
+B12, A1, A2 and the deviations above. The independent review itself stays a
 recorded review of the exact revision; a scenario does not replace it.

@@ -41,9 +41,6 @@ Every scenario carries `@task-P16`.
   published, when the manifest is written, then the first names the
   training-repository tag that produced it, and the second its upstream
   repository, revision and digest.
-- **B6.** Given the release step on a fixture, when it runs, then each
-  changed component's `Unreleased` entries move under the new version
-  heading, and released sections stay unchanged.
 
 ## Architecture scenarios
 
@@ -65,4 +62,6 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B6, A1, A2 and the deviations above.
+B5, A1, A2 and the deviations above. Task P16 adds no command that moves
+`Unreleased` entries under the new version heading, so the handoff records
+that release step as having no observation point yet.

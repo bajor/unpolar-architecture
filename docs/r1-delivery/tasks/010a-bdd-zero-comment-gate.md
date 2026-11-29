@@ -52,10 +52,15 @@ Every scenario carries `@task-010a`.
   and no `soft_fail`; with that step removed, GEN-01 fails.
 - **B8.** Given a diff that changes `.gitattributes`, when the protected-path
   policy check runs on it, then it reports the file as protected (POL-01).
+- **B9.** Given a staged `.feature` file under a module path, when
+  `git commit` runs, then the commit fails if the file holds a `#` comment
+  line and succeeds once that line is removed, because scenarios are
+  first-party source
+  ([section 20.5](../../20-enforcement.md#205-zero-comment-rule-cmt-01)).
 
 ## Architecture scenarios
 
-- **A1.** Given the merge commit, when the CMT-01 commands are read, then
+- **A1.** Given the commit under test, when the CMT-01 commands are read, then
   `make check-fast` and the Buildkite step run the same pinned tag, and the
   only CMT-01 part in `tools/repo` is the language check
   ([section 20.5](../../20-enforcement.md#205-zero-comment-rule-cmt-01)).
@@ -63,10 +68,6 @@ Every scenario carries `@task-010a`.
   the repository, then each `linguist-generated` path is a file GEN-01
   regenerates, and each `linguist-vendored` path is third-party source that
   keeps its upstream license.
-- **A3.** Given a staged `.feature` file under a module path, when
-  `git commit` runs, then the commit fails if the file holds a `#` comment
-  line and succeeds once that line is removed, because scenarios are
-  first-party source ([scenario rules](../bdd-follow-ups.md#scenario-rules)).
 
 ## Seeded deviations
 
@@ -76,8 +77,9 @@ On disposable branches:
 - Skip files of a language the shared check does not read: B6 fails.
 - Set `soft_fail` on the comments step: B7 fails.
 - Mark a first-party module path `linguist-vendored`: A2 fails.
+- Pin a tag whose check does not read Gherkin: B9 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B8, A1 to A3 and the deviations above.
+B9, A1, A2 and the deviations above.

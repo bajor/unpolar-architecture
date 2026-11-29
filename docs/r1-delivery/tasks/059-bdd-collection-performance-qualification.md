@@ -30,20 +30,22 @@ Every scenario carries `@task-059` and `@REQ-EFFICIENCY`.
   with cold handler starts, repeated transitions and a long retained
   history, when they run on the floor iPhone, iPad and Mac, then each run
   records collection latency, allocations, kernel peak, page work, Safari
-  responsiveness, energy and thermal state, with matched workload and
-  source identities (`@device`).
+  responsiveness and thermal state, with matched workload and source
+  identities (`@device`).
 - **B2.** Given a seeded collection slowdown, and separately a page-work
   count over its PERF-06 bound, when `make check-r1-performance` runs, then
   each fails naming the device and the metric (`@device`).
 - **B3.** Given the extension paused and then active on the same scroll
   workload, when the two runs are compared, then the comparison is recorded
   per device, apart from the host regression measurements (`@device`).
-- **B4.** Given each applicable R1 collection budget in `perf/budgets.yaml`,
-  when BUDGET-03 runs, then its value cites an existing measurement record,
-  and a release build fails on any applicable value that is still null.
-- **B5.** Given a missing device row or an inconclusive energy capture, when
-  PERF-09's release case runs, then it reports blocked, never pass, and the
-  retained history holds the same rows before and after the run.
+- **B4.** Given each `capture_profile` entry in `perf/budgets.yaml`, when
+  BUDGET-03 runs, then each non-null value cites an existing measurement
+  record, and an applicable per-device collection budget still null blocks
+  `make check-r1-performance` in release mode.
+- **B5.** Given a missing device row, or no conclusive energy figure from
+  the human Power Profiler review, when PERF-09's release case runs, then it
+  reports blocked, never pass, and the retained history holds the same rows
+  before and after the run.
 
 ## Architecture scenarios
 
@@ -63,10 +65,13 @@ Every scenario carries `@task-059` and `@REQ-EFFICIENCY`.
 On disposable branches:
 
 - Make `make check-r1-performance` ignore the page-work count: B2 fails.
-- Cite a budget value without a measurement record: B4 fails.
+- Give a `capture_profile` value no measurement record: B4 fails.
 - Let PERF-09 pass with the floor iPad row missing: B5 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B5, A1 to A3 and the deviations above.
+B5, A1 to A3 and the deviations above. The energy figure comes from the
+human Power Profiler review that
+[section 29.7](../../29-device-performance.md#297-metrics-and-benchmarks)
+makes the release method, and the handoff records it once.

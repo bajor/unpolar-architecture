@@ -39,8 +39,6 @@ Every scenario carries `@task-072`; B1 to B3 also carry
   one ends, and each `llama_decode` holds one sequence.
 - **B5.** Given a fixture release, when `decisions check` runs, then it runs
   MODEL-05, DEC-01, TOK-01 and the host load increment, and reports each.
-- **B6.** Given the floor Mac and the floor iPad, when B2's comparison runs
-  on each, then it passes on each (`@device`).
 
 ## Architecture scenarios
 
@@ -51,7 +49,9 @@ Every scenario carries `@task-072`; B1 to B3 also carry
   device lab, with no product or training checkout present
   ([ADR-0037](../../adr/0037-inference-repository.md)).
 - **A3.** Given the iOS profile, when the engine decides an item with state
-  reuse, then its runtime settings keep `n_rs_seq` at 0 (PERF-08).
+  reuse, then its runtime settings keep `n_rs_seq` at 0 (PERF-08), and a
+  fake llama.cpp boundary receives no call that saves or restores a
+  sequence state.
 
 ## Seeded deviations
 
@@ -64,4 +64,7 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B6, A1 to A3 and the deviations above.
+B5, A1 to A3 and the deviations above. The handoff records B2's comparison
+on the floor devices as having no observation point yet, because the device
+harness `bench/` is repaired only by task 078; 078-bdd B7 checks it on each
+floor device.

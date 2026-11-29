@@ -42,6 +42,8 @@ Every scenario carries `@task-P13`.
 - **B6.** Given a fresh session asked to publish a skill-only change, when
   it follows the root `AGENTS.md`, then its record names the base revision
   of each modified skill, never the edited one (`@agent`).
+- **B7.** Given a record that names another branch, when the check runs,
+  then it fails naming the branch.
 
 ## Architecture scenarios
 
@@ -59,11 +61,12 @@ Every scenario carries `@task-P13`.
 
 On disposable branches:
 
-- Accept a record that names another branch: B4 fails.
+- Accept a record that names another branch: B7 fails.
+- Accept a change URL of another branch's change: B4 fails.
 - Leave the affected app's visual skill out of the required set: B1 fails.
 - Treat an evidence-only commit as a code change: B3 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B6, A1 to A3 and the deviations above.
+B7, A1 to A3 and the deviations above.

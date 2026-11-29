@@ -43,9 +43,11 @@ Every scenario carries `@task-060`; B2 also carries
 - **B5.** Given Polish text and other Unicode content in an item, a filter
   question and a site document's name, when they are shown and announced,
   then they are rendered and read without loss.
-- **B6.** Given a site the user turned on while Safari access is denied,
-  when the user follows the app's recovery guidance and grants access, then
-  the site's status changes from `NeedsSafariAccess` to `On`.
+- **B6.** Given an imported site turned on in the app while Safari has not
+  granted its patterns, when the user follows the app's guidance to switch
+  it on in the popup and a fake `permissions.request` at the Safari boundary
+  grants them, then the site's status changes from `NeedsSafariAccess` to
+  `On`.
 
 ## Architecture scenarios
 
@@ -71,3 +73,8 @@ On disposable branches:
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
 B6, A1 to A3 and the deviations above. The human assistive checks that task
 060 requires stay recorded human checks; a scenario does not replace them.
+Granting access in Safari's own settings after a denial
+([section 6](../../06-plugin-architecture.md#official-platform-constraints))
+is one of them, recorded once in the handoff, because no automation reaches
+those settings
+([the not-run record](../../measurements/2026-11-26-section-33-not-run/index.md)).

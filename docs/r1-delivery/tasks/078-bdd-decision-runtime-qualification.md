@@ -22,7 +22,8 @@ cites its record, under the [follow-up protocol](../bdd-follow-ups.md).
 
 ## Behavior scenarios
 
-Every scenario carries `@task-078`; B2 to B4 also carry `@REQ-EFFICIENCY`.
+Every scenario carries `@task-078`; B2 to B4 also carry `@REQ-EFFICIENCY`,
+and B7 `@REQ-RUNTIME-PROMPTS`.
 
 - **B1.** Given a missing fixture file, a short row and a truncated file,
   one per run, when `bench/` runs, then each run fails loudly naming the
@@ -46,6 +47,10 @@ Every scenario carries `@task-078`; B2 to B4 also carry `@REQ-EFFICIENCY`.
   digest, when the production runtime in the harness's extension handler
   loads it on each floor device, then the load is refused, as task 068
   requires on the device (`@device`).
+- **B7.** Given each floor device, when the production runtime in the
+  harness's extension handler decides a fixture item from a reused state and
+  again from each prompt's first token, then each filter's probabilities
+  differ by at most 0.01, as MODEL-05 and task 072 require (`@device`).
 
 ## Architecture scenarios
 
@@ -66,5 +71,5 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B6, A1, A2 and the deviations above. A required device that stays
+B7, A1, A2 and the deviations above. A required device that stays
 unavailable is recorded as unavailable, never as passed.

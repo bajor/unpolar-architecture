@@ -47,9 +47,10 @@ native handler and store, and the app runs in its own process.
 - **A2.** Given a rejected request, when the store's journal and side files
   are read, then no row of it was ever written, so nothing is persisted and
   then erased.
-- **A3.** Given a fake bridge that skips the page's own state check, when a
-  stale request is sent, then the native side still rejects it, because the
-  final write boundary does not trust page or background state.
+- **A3.** Given a request sent straight to the real native handler with the
+  content script's state check bypassed, when its generation is stale, then
+  the handler rejects it, because the final write boundary does not trust
+  page or background state.
 
 ## Seeded deviations
 

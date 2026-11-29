@@ -46,7 +46,7 @@ Every scenario carries `@task-066e`.
 - **A1.** Given a hand edit of the committed SVG on an unchanged tree, when
   DIAG-01 runs, then it fails, because the file differs from a fresh render.
 - **A2.** Given the vendored `create-verification-skill`, when SKL-01 runs
-  at the merge commit, then its files match the lock, so the vendored
+  at the commit under test, then its files match the lock, so the vendored
   generator skill was not edited to fit.
 - **A3.** Given a fresh session in this repository, when it lists its
   skills, then it discovers `architecture-diagram`, which names the

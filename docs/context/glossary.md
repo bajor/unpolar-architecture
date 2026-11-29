@@ -97,7 +97,7 @@ authoritative; this page is a short reminder.
 | Generic skill | Reusable agent workflow whose source is `github.com/bajor/skills`, copied with a lock. Section 21. |
 | Local skill | Application-specific workflow that exists only in the product repository. Section 21.5. |
 | Trail and change | Entire project work item and one repository branch in it; provenance, not proof. Section 17. |
-| Follow-up card | Card `<ID>-bdd` of the R1 backlog: after task `<ID>` merges, it writes and runs Gherkin scenarios showing the task behaves as intended and is coherent with the architecture; the cards that waited for the task wait for it. [Follow-up protocol](../r1-delivery/bdd-follow-ups.md), BDD-01. |
+| Follow-up card | Card `<ID>-bdd` of the R1 backlog: after task `<ID>` merges, it writes and runs Gherkin scenarios showing the task behaves as intended and is coherent with the architecture; the [order](../r1-delivery/bdd-follow-ups.md#order) sets which cards wait for it. [Follow-up protocol](../r1-delivery/bdd-follow-ups.md), BDD-01. |
 
 ## Abbreviations and tools
 

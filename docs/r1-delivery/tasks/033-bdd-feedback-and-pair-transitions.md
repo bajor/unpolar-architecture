@@ -11,8 +11,8 @@ status: Planned
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [033](033-feedback-and-pair-transitions.md) gives each mark at
 most one sample and rejects every stale or unauthorized command without
-changing state, and that the formal model checks the same invariants, under
-the [follow-up protocol](../bdd-follow-ups.md).
+changing state, and that its local-capture formal model is registered with
+FORM-01, under the [follow-up protocol](../bdd-follow-ups.md).
 
 ## Read first
 
@@ -44,11 +44,10 @@ consent and generations are inputs to the feature's public transitions.
 
 ## Architecture scenarios
 
-- **A1.** Given the generated CI at the merge commit, when its jobs are
-  listed, then the local-capture TLA+ model is registered with the FORM-01
-  job and the transition targets with MUT-01 jobs, and each ran on that
-  commit (GEN-01).
-- **A2.** Given the merge commit, when PURE-01 runs, then the transitions
+- **A1.** Given the generated `steps.yml`, when its steps are listed, then a
+  FORM-01 step names the local-capture model and MUT-01 steps name the
+  transition targets (GEN-01).
+- **A2.** Given the commit under test, when PURE-01 runs, then the transitions
   read no clock, randomness or IO.
 - **A3.** Given the model and the transitions, when their states are listed,
   then none is a sync, model, training, rhetoric-label or category state
@@ -58,11 +57,13 @@ consent and generations are inputs to the feature's public transitions.
 
 On disposable branches:
 
-- Remove the one-sample guard: B2 fails, and FORM-01 shows a counterexample.
+- Remove the one-sample guard from the transition: B2 fails.
 - Accept a fill after undo: B3 fails.
 - Read the clock inside a transition: A2 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B6, A1 to A3 and the deviations above.
+B6, A1 to A3 and the deviations above. Only the Buildkite build shows the
+FORM-01 and MUT-01 runs on the merge commit, so the handoff records that run
+once.
