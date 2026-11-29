@@ -22,9 +22,12 @@ status: Planned
 1. Model the filter revision in `filter-settings` as one immutable ordered
    list per `SiteId`. Each entry holds id, question, 2 to 5 answers with
    their `AnswerId`s, hiding `AnswerId`s, threshold, active flag and origin.
-   Enforce the `FilterDefinition` limits of section 7 at construction and at
-   most `max_filters_per_site` filters on one site (ADR-0039) in
-   `FilterTransition`.
+   Enforce the `FilterDefinition` limits of section 7 at construction, and
+   implement every `FilterTransition` command of section 7, with the site
+   catalog and the imported-site revision as inputs and at most
+   `max_filters_per_site` filters on one site (ADR-0039). Fixture revisions
+   supply imported and unknown `SiteId`s until card 080a constructs them
+   from documents.
 2. Implement `FilterGate.covers` as the only place the gate rule lives: the
    sum of the hiding answers' probabilities above the threshold, with each
    probability matched to its `AnswerId` only through the filter whose
@@ -36,7 +39,7 @@ status: Planned
 
 ## Verification and evidence
 
-FILTER-01 construction tests: exactly 2 and exactly 5 answers are accepted and 1 and 6 are rejected, as are duplicate answers and an empty or complete hiding set. FILTER-01 and FILTER-02 property tests: no path other than a user command changes a revision; X and YouTube each take 10 filters, and an 11th on either is rejected naming the cap and leaves both sites unchanged; a filter of another site is never asked; reorders accept only a permutation, an edit keeps the filter's site, position and active flag, and an add or a move to an unknown site, or a move past the cap, is rejected; reordering a filter's answers keeps its hiding answers; a changed threshold or hiding set changes coverage without a new inference; a changed question, answer text, answer count or answer order is a new digest.
+FILTER-01 construction tests: exactly 2 and exactly 5 answers are accepted and 1 and 6 are rejected, as are duplicate answers and an empty or complete hiding set. FILTER-01 and FILTER-02 property tests: no path other than a user command changes a revision; X and YouTube each take 10 filters, and an 11th on either is rejected naming the cap and leaves both sites unchanged; a filter of another site is never asked; reorders accept only a permutation, an edit keeps the filter's site, position and active flag, an add to an unknown site is rejected, and a suggestion whose hiding texts select no answer or every answer is rejected; reordering a filter's answers keeps its hiding answers; a changed threshold or hiding set changes coverage without a new inference; a changed question, answer text, answer count or answer order is a new digest.
 
 ## Stop conditions
 

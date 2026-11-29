@@ -182,9 +182,9 @@ document is one site with one choice: it is kept with status `Superseded`, the
 engine is not registered for it, and nothing runs both. The user is told,
 including which of the document's hosts no bundled plugin covers, so they can
 remove it and import a document for those hosts only. The document's filters
-stay on its `SiteId`, where they do not run. The app offers one action that
-moves them to the bundled plugin's list, refused naming the cap when the two
-lists hold more than 10 together, and removing the document without it
+stay listed with it, where they do not run: the editor offers no new filter
+there, and each listed filter can be copied to a site the user picks, which
+the per-site cap governs like any added filter; removing the document
 removes them after the confirmation says how many
 ([ADR-0042](adr/0042-site-filters-with-answer-choices.md)). On a device that
 recorded the supersession, the document stays superseded even if a later
@@ -315,7 +315,10 @@ Each site has its own ordered filters: the app's site settings and the
 filter editor show each site's list, at most 10
 ([section 30.5](30-inference-placement.md#305-filters-at-inference),
 [ADR-0039](adr/0039-filters-attach-to-sites.md),
-[ADR-0042](adr/0042-site-filters-with-answer-choices.md)).
+[ADR-0042](adr/0042-site-filters-with-answer-choices.md)). The filters of a
+site this version does not know, such as a bundled plugin a later catalog
+dropped, are listed under "Not available in this version", where they never
+run and the user can delete them or copy one to a listed site.
 
 The effective plugin for a page is the bundled plugin that matches it,
 otherwise the one saved imported document that matches it and is not

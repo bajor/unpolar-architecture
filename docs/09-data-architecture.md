@@ -132,12 +132,15 @@ rules, all **[design choice]** unless marked:
    - when the merged revision does not hold an imported document, the
      filters of its `SiteId`, including ones edited or added on either side,
      leave the revision for a conflict that keeps their full definitions, so
-     a removed site keeps no hidden filters
+     a removed site keeps no hidden filters; this rule wins over the edit
+     and removal rule above, and the conflict's action copies a filter to a
+     site the user picks
      ([ADR-0042](adr/0042-site-filters-with-answer-choices.md));
    - a site's order comes from the side that changed it (the head with the
      lower revision ID when both did), without removed filters, followed by
-     the filters the other side added to that site, in that side's order; a
-     filter stays on the site it was added to
+     the filters the other side added to that site, in that side's order; no
+     command moves a filter between sites, so a filter stays on the site it
+     was added to
      ([ADR-0042](adr/0042-site-filters-with-answer-choices.md)).
 5. **The cap after a merge.** A merge never yields more than
    `max_filters_per_site` (10) filters on one site, more than 1,024 saved
@@ -167,7 +170,8 @@ rules, all **[design choice]** unless marked:
    as a child of the current head. It never rewinds or deletes history, so a
    restore can itself be undone by restoring the revision before it. The
    restored content passes the current construction limits again; a filter
-   or document this version rejects is listed and not restored. A restored
+   or document this version rejects is listed and not restored, and so is a
+   filter whose imported document is not restored. A restored
    site that is on needs Safari's access on each device and shows
    `NeedsSafariAccess` until the user allows it there; a `SiteId` this
    version does not know stays inactive

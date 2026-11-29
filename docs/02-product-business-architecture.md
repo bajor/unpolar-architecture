@@ -30,12 +30,9 @@ bundled default the project ships for that site or a site document they
 import, and gives it up to 10 filters. On a page, inference asks only the
 filters of that page's site
 ([ADR-0039](adr/0039-filters-attach-to-sites.md)). Until 2026-11-29 this
-paragraph also said that one filter could be attached to several sites and
-detached from one without being deleted. That came from ADR-0039, not from
-the owner's words that day, "add up to 10 filters to given page" (Entire
-checkpoint `01M8EBCGQFNYG29QDHKVVE9TRZ`), and the requirement below gives
-each site its own set instead
-([ADR-0042](adr/0042-site-filters-with-answer-choices.md)).
+paragraph also let one filter be attached to several sites; the requirement
+below replaces that, and
+[ADR-0042](adr/0042-site-filters-with-answer-choices.md) records why.
 
 **[user requirement, 2026-11-29]** Each site has its own ordered set of 0 to
 10 questions. Each question has 2 to 5 answer choices, which the user can

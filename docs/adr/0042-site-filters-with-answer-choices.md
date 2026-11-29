@@ -61,14 +61,16 @@ Facts that decide the shape:
    refused, naming the cap, whatever other sites hold: X and YouTube can hold
    10 each, 20 in all. The cap counts every filter of the site, on or off, so
    switching one on never exceeds it. **[design choice]** The list of a
-   `SiteId` this app version does not know is kept unchanged and inactive, as
-   ADR-0039 kept attachments, but a filter is added or moved only to a site
-   of the catalog or a saved import. Removing an imported site removes its
-   list, and the confirmation says how many filters go with it. A document
-   that a bundled plugin supersedes keeps its filters on its own `SiteId`,
-   where they do not run, and the app offers to move them to the bundled
-   plugin's list within the cap (`MoveSiteFilters`), where ADR-0039 would
-   have attached them. ADR-0039 decisions 2 and 4 are unchanged, the fixed
+   catalog `SiteId` this app version does not know is kept unchanged and
+   inactive, as ADR-0039 kept attachments, and the editor lists it as not
+   available in this version, where the user can delete a filter or copy it
+   to a listed site; a filter is added only to a site of the catalog or a
+   saved import. Removing an imported site removes its list, and the
+   confirmation says how many filters go with it. A document that a bundled
+   plugin supersedes keeps its filters listed with it, where they do not run,
+   and the user copies the ones they want to the bundled plugin or any other
+   site, where ADR-0039 would have attached them; a copy is an `AddFilter` of
+   the same definition, within that site's cap. ADR-0039 decisions 2 and 4 are unchanged, the fixed
    cap in `perf/budgets.yaml` and the latency metric at the cap, and so is
    decision 3's scope, inference on the page's site only; its single order
    for every site becomes each site's own order (decision 6 below).
@@ -113,12 +115,17 @@ Rejected:
 - Keeping yes/no (`noul`) and scales (`score`) beside `choice`: two to five
   editable answers express both, with one prompt shape and one calibration
   temperature.
+- A command that moves a site's filters to another site, for a superseded
+  document: a move needs its own merge, cap and target rules, and one
+  document can be superseded by more than one bundled plugin. A copy is an
+  `AddFilter`, which the cap and the merge already cover, and the user picks
+  each filter's site.
 - Hiding answers stored by position or by text: a reorder or a rename would
   move or drop the user's selection.
-- Reusing cached probabilities after the answers are reordered: the rendered
-  prompts, and so the probabilities, depend on the answer order on every
-  model, and stock pico's calibration file was fitted with that one order
-  (`"orders": 1`).
+- Reusing cached probabilities after the answers are reordered: the runtime
+  asks one option order, the user's, so a reorder changes the prompt the
+  probabilities belong to; stock pico's calibration file was fitted with one
+  order (`"orders": 1`).
 - Up to 10 answers (ADR-0033): the owner set 5.
 
 ## Consequences
@@ -127,8 +134,8 @@ Rejected:
   bounds. In section 7, `FilterDefinition` holds the question, the answers
   with their `AnswerId`s, the hiding set and the threshold; `FilterTransition`
   loses `AttachFilter` and `DetachFilter`, `AddFilter`, `ReorderFilters` and
-  `AddSuggestion` name a `SiteId`, `RemoveSiteFilters` goes with an imported
-  site's removal and `MoveSiteFilters` keeps a superseded document's filters.
+  `AddSuggestion` name a `SiteId`, and `RemoveSiteFilters` goes with an
+  imported site's removal.
   The export's filter record names its site and drops the answer type, and
   its hiding answers stay texts, which name one answer each because a
   filter's answer texts are distinct
@@ -163,19 +170,22 @@ Gates in [section 20](../20-enforcement.md#203-gate-catalog):
 - FILTER-01: construction accepts exactly 2 and exactly 5 answers and rejects
   1 and 6; an answer reorder keeps the hiding set; a threshold or
   hiding-answer change runs zero inference, and a question or answer change
-  makes a new digest; reorders, edits, moves and adds to unknown sites
-  behave as section 7 states.
-- FILTER-02: X and YouTube each take 10 filters and an 11th on either, or a
-  move past the cap, is rejected.
+  makes a new digest; reorders, edits, suggestions and adds to unknown sites
+  behave as section 7 states; filters of a site this version does not know
+  are listed and can be deleted or copied.
+- FILTER-02: X and YouTube each take 10 filters and an 11th on either is
+  rejected.
 - PERF-06: zero inference after a threshold or hiding-answer change.
 - SITE-02: removing an imported site removes its filters in the same
-  revision, after a confirmation that names their count.
+  revision, after a confirmation that names their count; a superseded
+  document's filters stay listed and can be copied.
 - CFG-01: a merge holds filters past a site's cap, and filters of an
-  imported site it no longer holds, in a conflict.
+  imported site it no longer holds, in a conflict; a restore leaves out the
+  filters of a document it does not restore.
 - CON-02: export records name their site and position once each, with
   distinct answer texts.
 - CAT-01 and PAIR-01: a matched question trains every filter that asks it.
 
 Contracts `FilterDefinition`, `FilterTransition`, `FilterPreviewPort`,
-`EvaluatePresentation` and `ConfigurationMerge` in
-[section 7](../07-module-catalog-contracts.md).
+`EvaluatePresentation`, `ImportedSiteTransition`, `ConfigurationMerge` and
+`ConfigurationRestore` in [section 7](../07-module-catalog-contracts.md).
