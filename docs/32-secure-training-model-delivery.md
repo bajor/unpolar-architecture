@@ -133,7 +133,11 @@ export was taken from and how many filters it carries; one `dataset-filter`
 record per filter the user kept in the preview follows the part records, with
 its site, its position in that site's list, its question, answers in order,
 hiding answers, threshold, active flag and origin (a suggestion also names
-its release digest). The framework clusters, matches clusters to these filters and trains under
+its release digest). Answers travel as their texts and hiding answers as the
+texts of the hiding `AnswerId`s: a filter's answer texts are distinct under
+the bounded-text Unicode rule, so each text names exactly one answer, and a
+release's suggestion is mapped back the same way by `AddSuggestion`
+([section 7](07-module-catalog-contracts.md#important-boundaries)). The framework clusters, matches clusters to these filters and trains under
 [section 8.8](08-ml-architecture.md#88-personal-training-from-clustered-marks).
 `group_id` is a destination-scoped opaque grouping key, not an author or URL.
 

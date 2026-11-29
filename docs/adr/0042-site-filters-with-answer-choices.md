@@ -62,10 +62,16 @@ Facts that decide the shape:
    10 each, 20 in all. The cap counts every filter of the site, on or off, so
    switching one on never exceeds it. **[design choice]** The list of a
    `SiteId` this app version does not know is kept unchanged and inactive, as
-   ADR-0039 kept attachments; removing an imported site removes its list, and
-   the confirmation says how many filters go with it. ADR-0039 decisions 2 to
-   4 are unchanged: the fixed cap in `perf/budgets.yaml`, inference scoped to
-   the page's site, and the latency metric at the cap.
+   ADR-0039 kept attachments, but a filter is added or moved only to a site
+   of the catalog or a saved import. Removing an imported site removes its
+   list, and the confirmation says how many filters go with it. A document
+   that a bundled plugin supersedes keeps its filters on its own `SiteId`,
+   where they do not run, and the app offers to move them to the bundled
+   plugin's list within the cap (`MoveSiteFilters`), where ADR-0039 would
+   have attached them. ADR-0039 decisions 2 and 4 are unchanged, the fixed
+   cap in `perf/budgets.yaml` and the latency metric at the cap, and so is
+   decision 3's scope, inference on the page's site only; its single order
+   for every site becomes each site's own order (decision 6 below).
 2. **A filter is one question with 2 to 5 answers.** The user writes the
    question (1 to 300 characters) and 2 to 5 distinct answers (1 to 60
    characters each), and can edit, add, remove and reorder the answers within
@@ -109,9 +115,10 @@ Rejected:
   temperature.
 - Hiding answers stored by position or by text: a reorder or a rename would
   move or drop the user's selection.
-- Reusing cached probabilities after the answers are reordered: the model was
-  calibrated with one option order, so the probabilities belong to the order
-  they were asked in.
+- Reusing cached probabilities after the answers are reordered: the rendered
+  prompts, and so the probabilities, depend on the answer order on every
+  model, and stock pico's calibration file was fitted with that one order
+  (`"orders": 1`).
 - Up to 10 answers (ADR-0033): the owner set 5.
 
 ## Consequences
@@ -120,10 +127,16 @@ Rejected:
   bounds. In section 7, `FilterDefinition` holds the question, the answers
   with their `AnswerId`s, the hiding set and the threshold; `FilterTransition`
   loses `AttachFilter` and `DetachFilter`, `AddFilter`, `ReorderFilters` and
-  `AddSuggestion` name a `SiteId`, and `RemoveSiteFilters` goes with an
-  imported site's removal. The export's filter record names its site and
-  drops the answer type
+  `AddSuggestion` name a `SiteId`, `RemoveSiteFilters` goes with an imported
+  site's removal and `MoveSiteFilters` keeps a superseded document's filters.
+  The export's filter record names its site and drops the answer type, and
+  its hiding answers stay texts, which name one answer each because a
+  filter's answer texts are distinct
   ([section 32.3](../32-secure-training-model-delivery.md#323-version-1-dataset-and-provider-protocol)).
+- Personal training asks each distinct question once when it matches a
+  cluster, and a matched question trains every filter that asks it, each with
+  its own answers and hiding answers
+  ([section 8.8](../08-ml-architecture.md#88-personal-training-from-clustered-marks)).
 - The longest allowed filter is shorter: five 60-character answers instead of
   ten. How that bears on the storage window is stated once, in
   [section 30.5](../30-inference-placement.md#305-filters-at-inference) item 9.
@@ -132,23 +145,37 @@ Rejected:
   allowed question and answers, now measures five-answer `choice` filters.
 - A question wanted on X and on YouTube is written twice.
 - The configuration merge of [ADR-0040](0040-configuration-sync-and-history.md)
-  merges each site's list and order instead of attachments, and a filter a
-  merge would add past a site's cap is not saved in the revision: its
-  conflict keeps the full definition, as for additions past the other limits
+  merges each site's list and order instead of attachments. A filter a merge
+  would add past a site's cap, or one of an imported site the merged revision
+  no longer holds, is not saved in the revision: its conflict keeps the full
+  definition, as for additions past the other limits
   ([section 9](../09-data-architecture.md#configuration-sync-and-restorable-history)
-  rule 5).
+  rules 4 and 5).
 - The engine still implements `noul` and `score`: DEC-01's golden prompts and
   `basal-selfcheck` cover basal's whole format-2 contract, while filters use
   only `choice`.
-- Cards 026c, 061, 072a, 073, 073a, 074 and 075 change.
+- Cards 026c, 061, 072a, 073, 073a, 074, 075 and 081 change.
 
 ## Verification
 
-Gates FILTER-01, FILTER-02 and PERF-06 in
-[section 20](../20-enforcement.md#203-gate-catalog): construction accepts
-exactly 2 and exactly 5 answers and rejects 1 and 6; X and YouTube each take
-10 filters and an 11th on either is rejected; an answer reorder keeps the
-hiding set; a threshold or hiding-answer change runs zero inference, and a
-question or answer change makes a new digest. Contracts `FilterDefinition`,
-`FilterTransition`, `FilterPreviewPort` and `EvaluatePresentation` in
+Gates in [section 20](../20-enforcement.md#203-gate-catalog):
+
+- FILTER-01: construction accepts exactly 2 and exactly 5 answers and rejects
+  1 and 6; an answer reorder keeps the hiding set; a threshold or
+  hiding-answer change runs zero inference, and a question or answer change
+  makes a new digest; reorders, edits, moves and adds to unknown sites
+  behave as section 7 states.
+- FILTER-02: X and YouTube each take 10 filters and an 11th on either, or a
+  move past the cap, is rejected.
+- PERF-06: zero inference after a threshold or hiding-answer change.
+- SITE-02: removing an imported site removes its filters in the same
+  revision, after a confirmation that names their count.
+- CFG-01: a merge holds filters past a site's cap, and filters of an
+  imported site it no longer holds, in a conflict.
+- CON-02: export records name their site and position once each, with
+  distinct answer texts.
+- CAT-01 and PAIR-01: a matched question trains every filter that asks it.
+
+Contracts `FilterDefinition`, `FilterTransition`, `FilterPreviewPort`,
+`EvaluatePresentation` and `ConfigurationMerge` in
 [section 7](../07-module-catalog-contracts.md).

@@ -2,8 +2,11 @@
 type: ADR
 status: Proposed
 amends: "0033 (site scope of filters and the active-filter limit)"
+amended_by: "0042 (each site owns its filters, asked in its own order)"
 ---
 # ADR-0039: Filters attach to sites, at most 10 per site
+
+**Amended on 2026-11-29 by [ADR-0042](0042-site-filters-with-answer-choices.md):** a filter now belongs to one site's ordered list instead of being attached to several sites, and each site is asked in its own order; the cap of 10, inference scoped to the page's site and the latency metric are unchanged. The text below is kept as decided then.
 
 ## Context
 

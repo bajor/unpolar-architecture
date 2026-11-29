@@ -28,13 +28,18 @@ status: Planned
 2. Persist the imported-site revision in the App Group store under PRIV-03's
    protection class and backup exclusion, and list imported sites in the app's
    Settings and in the popup beside the bundled ones, each with its switch,
-   status and removal.
+   status and removal. The removal's confirmation says how many of the
+   site's filters go with it, and the same configuration revision removes
+   them. For a document a bundled plugin superseded, offer one action that
+   moves its filters to the bundled plugin's list (`MoveSiteFilters`),
+   refused naming the cap when the two lists hold more than 10 together
+   ([ADR-0042](../../adr/0042-site-filters-with-answer-choices.md)).
 3. Extend the onboarding site list and the agreement summary text to imported
    sites ([section 31.5](../../31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)).
 
 ## Verification and evidence
 
-SITE-02's journey: paste a fixture document, read the preview, confirm, find the site on and reading nothing until Safari allows it, in both lists, turn it off and on, remove it. PRIV-03 file-protection and backup-flag checks for the new store. Per-app UX and visual checks of tasks P10 and P12. Observation evidence that no network request is made on any import path.
+SITE-02's journey: paste a fixture document, read the preview, confirm, find the site on and reading nothing until Safari allows it, in both lists, turn it off and on, write two filters for it, and remove it after a confirmation that names the two filters, which are gone afterwards. A journey with a fixture catalog that supersedes a saved document moves the document's filters to the bundled plugin, and a move past the cap is refused naming it. PRIV-03 file-protection and backup-flag checks for the new store. Per-app UX and visual checks of tasks P10 and P12. Observation evidence that no network request is made on any import path.
 
 ## Stop conditions
 

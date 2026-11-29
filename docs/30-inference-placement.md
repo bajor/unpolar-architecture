@@ -629,10 +629,12 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    shortens it.
 3. **One prompt per filter.** The runtime renders the format-2 prompt for
    the filter as one `choice` question whose options are the filter's
-   answers, in the order the user set them and in that order only, as the
-   calibration file's single option order (`"orders": 1`) requires. Polish or
-   English is chosen by the format's own rule from the state and the
-   question.
+   answers, starting from the order the user set them. The model's
+   calibration file states the option orders it was fitted with, one for
+   stock pico (`"orders": 1`), and the runtime asks in those orders as format
+   2 defines; on every model the rendered prompts depend on the answer order,
+   so a reorder is a new question digest (item 7). Polish or English is
+   chosen by the format's own rule from the state and the question.
 4. **Every filter is asked [user requirement, 2026-11-20; scoped to the
    page's site on 2026-11-27, ADR-0039; ordered per site on 2026-11-29,
    ADR-0042].** Every active filter of the page's site is asked about every

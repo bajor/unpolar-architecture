@@ -36,7 +36,7 @@ status: Planned
 
 ## Verification and evidence
 
-FILTER-01 construction tests: exactly 2 and exactly 5 answers are accepted and 1 and 6 are rejected, as are duplicate answers and an empty or complete hiding set. FILTER-01 and FILTER-02 property tests: no path other than a user command changes a revision; X and YouTube each take 10 filters, and an 11th on either is rejected naming the cap and leaves both sites unchanged; a filter of another site is never asked; reordering a filter's answers keeps its hiding answers; a changed threshold or hiding set changes coverage without a new inference; a changed question, answer text, answer count or answer order is a new digest.
+FILTER-01 construction tests: exactly 2 and exactly 5 answers are accepted and 1 and 6 are rejected, as are duplicate answers and an empty or complete hiding set. FILTER-01 and FILTER-02 property tests: no path other than a user command changes a revision; X and YouTube each take 10 filters, and an 11th on either is rejected naming the cap and leaves both sites unchanged; a filter of another site is never asked; reorders accept only a permutation, an edit keeps the filter's site, position and active flag, and an add or a move to an unknown site, or a move past the cap, is rejected; reordering a filter's answers keeps its hiding answers; a changed threshold or hiding set changes coverage without a new inference; a changed question, answer text, answer count or answer order is a new digest.
 
 ## Stop conditions
 

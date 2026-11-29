@@ -218,7 +218,9 @@ hardware or in Premium:
    which of the user's filters these posts match, with each distinct
    question as one option, so a question the user wrote for two sites is
    asked once, and "none of these" as the last. The most probable option
-   wins.
+   wins, and the cluster's filters are every filter that asks that question,
+   each with its own answers and hiding answers
+   ([ADR-0042](adr/0042-site-filters-with-answer-choices.md)).
 4. **Suggest [design choice].** A cluster that matches no filter becomes a
    suggested filter. Its candidate phrases are the cluster's highest-scoring
    n-grams by class-based TF-IDF
@@ -228,11 +230,12 @@ hardware or in Premium:
    phrase?" with the yes/no/maybe answers and the default threshold. No model
    writes text, and nobody reviews suggestions before the user sees them.
 5. **Examples [user requirement, 2026-11-14, adapted 2026-11-20].** Each
-   marked row in a kept cluster is a yes example for its cluster's filter
-   (matched or suggested), and its OK sample is a no example for the same
-   filter. Only complete pairs are used, so yes and no examples are equal in
-   number (CAT-01, PAIR-01). Each example is one labelled format-2 decision
-   in basal's JSONL, with the filter's question and options in the prompt.
+   marked row in a kept cluster is a yes example for each of its cluster's
+   filters (matched or suggested), and its OK sample is a no example for the
+   same filters. Only complete pairs are used, so yes and no examples are
+   equal in number for every filter (CAT-01, PAIR-01). Each example is one
+   labelled format-2 decision in basal's JSONL, with that filter's question
+   and options in the prompt.
    The gold answer of a yes example is the hiding answer the Mac model finds
    most probable for that row, and of a no example the non-hiding answer it
    finds most probable for its OK sample **[design choice]**; for a

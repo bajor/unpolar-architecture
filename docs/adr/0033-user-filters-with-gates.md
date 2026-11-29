@@ -2,8 +2,11 @@
 type: ADR
 status: Proposed
 amends: "0029 (criteria, thresholds, categories and cluster naming)"
+amended_by: "0039 (site scope and the filter limit), 0042 (answer types, the scale rule and the answer limit)"
 ---
 # ADR-0033: Users write filters: a question, hiding answers and a threshold
+
+**Amended on 2026-11-27 by [ADR-0039](0039-filters-attach-to-sites.md) and on 2026-11-29 by [ADR-0042](0042-site-filters-with-answer-choices.md):** filters belong to sites, at most 10 per site, and each filter is now one question with 2 to 5 answers the user edits, asked as one basal `choice` question; the answer types and the scale rule below are removed. The text below is kept as decided then.
 
 ## Context
 

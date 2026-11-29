@@ -129,6 +129,11 @@ rules, all **[design choice]** unless marked:
      `ConfigurationConflict`;
    - an edit and a removal of the same filter keep the edited filter and
      record the removal as a conflict; a removed document stays removed;
+   - when the merged revision does not hold an imported document, the
+     filters of its `SiteId`, including ones edited or added on either side,
+     leave the revision for a conflict that keeps their full definitions, so
+     a removed site keeps no hidden filters
+     ([ADR-0042](adr/0042-site-filters-with-answer-choices.md));
    - a site's order comes from the side that changed it (the head with the
      lower revision ID when both did), without removed filters, followed by
      the filters the other side added to that site, in that side's order; a

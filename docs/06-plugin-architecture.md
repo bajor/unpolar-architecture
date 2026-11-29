@@ -181,7 +181,12 @@ as a whole when a bundled plugin matches any of its patterns, because one
 document is one site with one choice: it is kept with status `Superseded`, the
 engine is not registered for it, and nothing runs both. The user is told,
 including which of the document's hosts no bundled plugin covers, so they can
-remove it and import a document for those hosts only. On a device that
+remove it and import a document for those hosts only. The document's filters
+stay on its `SiteId`, where they do not run. The app offers one action that
+moves them to the bundled plugin's list, refused naming the cap when the two
+lists hold more than 10 together, and removing the document without it
+removes them after the confirmation says how many
+([ADR-0042](adr/0042-site-filters-with-answer-choices.md)). On a device that
 recorded the supersession, the document stays superseded even if a later
 catalog drops that plugin; the user's off moves to
 the bundled plugin, and the document's own switch is disabled
