@@ -1,0 +1,167 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01M8M3XXPPJZGJ2DJQJMJBQS5X",
+  "session_id": "3b102213-1cbf-4555-8a82-573fe19328a0",
+  "strategy": "manual-commit",
+  "created_at": "2026-11-29T16:59:07.376163Z",
+  "branch": "site-default-on",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "docs/01-executive-summary.md",
+    "docs/02-product-business-architecture.md",
+    "docs/03-system-context.md",
+    "docs/06-plugin-architecture.md",
+    "docs/07-module-catalog-contracts.md",
+    "docs/09-data-architecture.md",
+    "docs/10-critical-data-flows.md",
+    "docs/18-risks-and-unknowns.md",
+    "docs/20-enforcement.md",
+    "docs/27-functional-core-verification.md",
+    "docs/31-privacy-consent-and-legal-notices.md",
+    "docs/adr/0028-site-plugins-and-site-choice.md",
+    "docs/adr/0035-imported-site-plugins.md",
+    "docs/adr/0041-sites-on-by-default.md",
+    "docs/context/glossary.md",
+    "docs/r1-delivery/tasks/038-preference-revisions-and-status.md",
+    "docs/r1-delivery/tasks/039-extension-popup.md",
+    "docs/r1-delivery/tasks/041-agreement-and-withdrawal-ui.md",
+    "docs/r1-delivery/tasks/045a-bundle-x-plugin.md",
+    "docs/r1-delivery/tasks/051a-bundle-youtube-plugin.md",
+    "docs/r1-delivery/tasks/064-exact-candidate-review.md",
+    "docs/r1-delivery/tasks/081-site-import-and-list.md",
+    "docs/r1-delivery/tasks/082a-run-imported-sites.md"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-opus-5-5",
+  "turn_id": "0ce1da0a3a96",
+  "checkpoint_transcript_start": 610,
+  "transcript_lines_at_start": 610,
+  "compact_transcript_start": 87,
+  "token_usage": {
+    "input_tokens": 16,
+    "cache_creation_tokens": 17480,
+    "cache_read_tokens": 1631791,
+    "output_tokens": 10935,
+    "api_call_count": 7,
+    "subagent_tokens": {
+      "input_tokens": 30,
+      "cache_creation_tokens": 107985,
+      "cache_read_tokens": 1377798,
+      "output_tokens": 13625,
+      "api_call_count": 15
+    }
+  },
+  "redaction": {
+    "replacements": 0,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "skill_events_version": 1,
+  "skill_events": [
+    {
+      "id": "claude-skill-toolu_01Jf4RJdGcNwDViTkNSv4HZS",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "code-review"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "5da9f2345108",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 403,
+        "end": 404,
+        "entry_ids": [
+          "7f9ebfd3-0004-45af-8940-3b87cf84cd81"
+        ],
+        "tool_use_id": "toolu_01Jf4RJdGcNwDViTkNSv4HZS"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_01Jf4RJdGcNwDViTkNSv4HZS"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: code-review",
+        "default_collapsed": true
+      }
+    },
+    {
+      "id": "claude-skill-toolu_01Ns8q9ictJLxhnc4JWBe9wb",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "code-review"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "934a8522e17e",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 476,
+        "end": 477,
+        "entry_ids": [
+          "22f30780-1497-4327-9a17-3e1386e0bc6c"
+        ],
+        "tool_use_id": "toolu_01Ns8q9ictJLxhnc4JWBe9wb"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_01Ns8q9ictJLxhnc4JWBe9wb"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: code-review",
+        "default_collapsed": true
+      }
+    },
+    {
+      "id": "claude-skill-toolu_0141rgR6k7JcgDUrLtCaAr4f",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "code-review"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "dbd43350a062",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 606,
+        "end": 607,
+        "entry_ids": [
+          "ecbbfc66-79b1-4a2f-a744-eaeeb2e947b4"
+        ],
+        "tool_use_id": "toolu_0141rgR6k7JcgDUrLtCaAr4f"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_0141rgR6k7JcgDUrLtCaAr4f"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: code-review",
+        "default_collapsed": true
+      }
+    }
+  ],
+  "session_metrics": {
+    "turn_count": 3
+  }
+}

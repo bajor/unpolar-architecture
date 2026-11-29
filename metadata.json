@@ -1,0 +1,69 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01M8M3XXPPJZGJ2DJQJMJBQS5X",
+  "strategy": "manual-commit",
+  "branch": "site-default-on",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "docs/01-executive-summary.md",
+    "docs/02-product-business-architecture.md",
+    "docs/03-system-context.md",
+    "docs/06-plugin-architecture.md",
+    "docs/07-module-catalog-contracts.md",
+    "docs/09-data-architecture.md",
+    "docs/10-critical-data-flows.md",
+    "docs/18-risks-and-unknowns.md",
+    "docs/20-enforcement.md",
+    "docs/27-functional-core-verification.md",
+    "docs/31-privacy-consent-and-legal-notices.md",
+    "docs/adr/0028-site-plugins-and-site-choice.md",
+    "docs/adr/0035-imported-site-plugins.md",
+    "docs/adr/0041-sites-on-by-default.md",
+    "docs/context/glossary.md",
+    "docs/r1-delivery/tasks/038-preference-revisions-and-status.md",
+    "docs/r1-delivery/tasks/039-extension-popup.md",
+    "docs/r1-delivery/tasks/041-agreement-and-withdrawal-ui.md",
+    "docs/r1-delivery/tasks/045a-bundle-x-plugin.md",
+    "docs/r1-delivery/tasks/051a-bundle-youtube-plugin.md",
+    "docs/r1-delivery/tasks/064-exact-candidate-review.md",
+    "docs/r1-delivery/tasks/081-site-import-and-list.md",
+    "docs/r1-delivery/tasks/082a-run-imported-sites.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 16,
+    "cache_creation_tokens": 17480,
+    "cache_read_tokens": 1631791,
+    "output_tokens": 10935,
+    "api_call_count": 7,
+    "subagent_tokens": {
+      "input_tokens": 30,
+      "cache_creation_tokens": 107985,
+      "cache_read_tokens": 1377798,
+      "output_tokens": 13625,
+      "api_call_count": 15
+    }
+  },
+  "redaction": {
+    "replacements": 0,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
