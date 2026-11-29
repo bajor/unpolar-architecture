@@ -24,7 +24,8 @@ the containing app and the popup through the accessibility tree.
 ## Behavior scenarios
 
 Every scenario carries `@task-081` and `@REQ-IMPORTED-SITES`; B3, B7 and B8
-also carry `@REQ-SITE-CHOICE`, and B6 `@REQ-INFORMED-CONSENT`.
+also carry `@REQ-SITE-CHOICE`, B6 `@REQ-INFORMED-CONSENT`, and B9 and B10
+`@REQ-USER-FILTERS`.
 
 - **B1.** Given a valid fixture document, when the user pastes it into the
   import screen, then the preview shows its name, every match pattern, every
@@ -57,6 +58,14 @@ also carry `@REQ-SITE-CHOICE`, and B6 `@REQ-INFORMED-CONSENT`.
 - **B8.** Given an imported site the user turned off and then removed, when
   the user pastes and confirms the same text again, then the site is on,
   because its stored off was removed with it.
+- **B9.** Given an imported site with two filters, when the user removes the
+  site, then the confirmation names the two filters, and after confirming,
+  the site and both filters are gone in one configuration revision.
+- **B10.** Given a fixture catalog whose bundled plugin supersedes a saved
+  document with filters, when the user opens that site in the app, then its
+  filters stay listed with it and no new filter can be added there; a filter
+  the user copies to the bundled plugin is then asked about that site's
+  items.
 
 ## Architecture scenarios
 
@@ -80,9 +89,11 @@ On disposable branches:
 - Delete the site's rows when it is removed: B4 fails.
 - Ask Safari for access from the app when the site is turned on: B7 fails.
 - Keep a removed site's stored off: B8 fails.
+- Remove the site but keep its filters: B9 fails.
+- Offer a new filter on a superseded document: B10 fails.
 - Write the revision outside the App Group container: A1 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B8, A1 to A3 and the deviations above.
+B10, A1 to A3 and the deviations above.

@@ -31,8 +31,9 @@ carry `@REQ-AGENCY`.
   fourth, when an item is decided, then it is covered only when the
   probabilities of those two answers sum to more than the threshold.
 - **B3.** Given X and YouTube each holding 10 filters, one of each switched
-  off, when the user adds an 11th to either, then `FilterTransition` refuses
-  it naming `max_filters_per_site`, and neither site's list changes.
+  off, when the user adds an 11th to either, or one to a fixture site in
+  neither the catalog nor the saved imports, then `FilterTransition` refuses
+  it naming `max_filters_per_site` or the site, and no site's list changes.
 - **B4.** Given a page on a site, when its items are evaluated, then only the
   site's active filters are asked, in its order, all of them even after one
   gate fires, and a covered item names the first of them whose gate fires.
@@ -66,9 +67,8 @@ carry `@REQ-AGENCY`.
 - **A2.** Given the commit under test, when PURE-01 runs, then `FilterGate`,
   `FilterTransition` and `EvaluatePresentation` sit in Domain or Application
   targets, which import no clock, IO or platform framework.
-- **A3.** Given a new filter state to which no user command was applied,
-  when its filters are listed, then the list is empty, so the app presets no
-  filter (FILTER-01).
+- **A3.** Given a new filter state no user command changed, when its filters
+  are listed, then the list is empty, so the app presets none (FILTER-01).
 
 ## Seeded deviations
 
@@ -78,6 +78,8 @@ On disposable branches:
 - Evaluate a page with the active filters of every site: B4 fails.
 - Run inference again after a threshold change: B5 fails.
 - Let the port ask the active filters of every site: B7 fails.
+- Accept an add to a site in neither the catalog nor the saved imports: B3
+  fails.
 - Keep the hiding answers by position: B8 fails.
 - Leave the model tuple hash out of the cache key: B9 fails.
 
@@ -85,6 +87,5 @@ On disposable branches:
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
 B9, A1 to A3 and the deviations above. B6 takes its limits from
-[section 7](../../07-module-catalog-contracts.md#common-contract-vocabulary),
-and B7 and B9 check task 072a's port, which has no observation point before
-this task adds filters.
+[section 7](../../07-module-catalog-contracts.md#common-contract-vocabulary);
+B7 and B9 check task 072a's port, unobservable before this task adds filters.
