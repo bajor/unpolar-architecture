@@ -479,6 +479,8 @@ least 150.5 MB available and a current footprint of at most 14.2 MB, which the
 product's 7.0 MB of steady entries meets.
 
 Visible-first classification, batching of at most 8 items per native message,
+the active-tab queue bounds
+([section 30.2](30-inference-placement.md#active-tab-scheduling)),
 cancellation of off-screen and stale requests, and a per-minute classification
 cap come from `perf/budgets.yaml`.
 

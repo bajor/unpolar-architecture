@@ -401,12 +401,15 @@ extraction, identity/revision, a snapshot hook for virtualized elements, and
 the presentation anchors where the host dims an item and places its minus
 control. The host calls it and owns lifecycle events, presentation, and the
 minus/undo capture requests, each minus with one OK sample. A request names
-page session, content revision, request ID, deadline, preferences revision and
-inference/policy generations. No method exposes messaging, arbitrary native
-invocation, storage access or a model loader to plugin code.
+page session, content revision, request ID, deadline, preferences revision,
+inference/policy generations and the activation token of the active tab. No
+method exposes messaging, arbitrary native invocation, storage access or a
+model loader to plugin code.
 
 - Send visible items to native code in bounded batches, one message per batch,
-  never one message per item ([section 30.2](30-inference-placement.md#302-shared-design)).
+  never one message per item, and only from the foreground active tab
+  ([active-tab scheduling](30-inference-placement.md#active-tab-scheduling)
+  owns the queue bounds, the switch and the token rules).
 - Snapshot marked content before a virtualized element can be reused.
 - **OK sample [user requirement, 2026-11-14].** An item is scrolled past when
   it entered the viewport and left it without a mark. The host keeps a
@@ -421,8 +424,9 @@ invocation, storage access or a model loader to plugin code.
   capture does not check this, and the export removes such OK samples
   ([section 10](10-critical-data-flows.md#capture-synchronize-and-export)).
 - Reject delayed results after navigation, text edits, reveal, turning the
-  site or all filtering off, or a model/policy generation change. Reveal and
-  disable take precedence.
+  site or all filtering off, a model/policy generation change, or a change of
+  the active tab, including a return to the same tab. Reveal and disable take
+  precedence.
 - Render dim/reveal without deleting content or breaking keyboard/accessibility
   access. Assert behavior rather than a particular color or DOM structure.
 - Missing/ambiguous text yields an explicit unsupported representation. A video's

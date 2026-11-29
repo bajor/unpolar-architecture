@@ -39,6 +39,12 @@ classification_cap_per_minute: null
 native_batch:
   max_items: 8
   max_bytes: null
+# Active-tab scheduling (docs/30-inference-placement.md#active-tab-scheduling):
+# design-choice bounds, checked by PERF-06, not measured budgets.
+scheduler:
+  max_pending_items: 32
+  max_outstanding_per_activation: 2
+  max_outstanding_total: 4
 caps:
   # Peak handler footprint caps: the product's own allocations plus the
   # engine peak of the pinned contract (section 29.3, ADR-0037 decision 6).

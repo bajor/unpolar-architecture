@@ -75,11 +75,16 @@ Legend: --> call or message; [ ] component; { } platform-specific part;
         everything between the two ==== lines comes from the pinned
         DecisionKit tag of et/unpolar/unpolar-inference (ADR-0037).
 
-[content script] --> [background: visible-first queue, one request
-                      in flight per tab, stale items dropped]
-                          |  sendNativeMessage (bounded batch of items)
+[content script of the active tab, page visible]
+                          |  items with the activation token
                           v
-     [native handler: InferencePort on one serial model executor]
+[background: active-tab scheduler, bounded visible-first queue, at most
+ 2 messages outstanding per activation, Supersede on every tab switch,
+ replies of an earlier activation discarded]
+                          |  sendNativeMessage (bounded batch, token)
+                          v
+     [native handler: InferencePort on one serial model executor;
+      cached items answered at once, earlier-activation items skipped]
                           |  model-management calls a DecisionEngine
 ==========================|=========================================
                           v
@@ -195,9 +200,135 @@ Legend: --> call or message; [ ] component; { } platform-specific part;
   item is decoded once and each filter's question continues from it by
   **copying the sequence** (`llama_memory_seq_cp`), which M-2026-11-24
   measured as exact and as the cheapest of the three mechanisms tried
-  (30.5 item 5). The background keeps at
-  most one request in flight per tab and drops items that left the viewport
-  before sending.
+  (30.5 item 5). Only the foreground active Safari tab submits work, through
+  the bounded queue of [active-tab scheduling](#active-tab-scheduling).
+
+### Active-tab scheduling
+
+**[design choice, 2026-11-29]** Only the foreground active Safari tab submits
+inference work. It may have several native messages outstanding, within the
+bounds below, and the handler still decodes one item at a time. A tab that is
+not active submits nothing; its items already dimmed stay as they are.
+
+**Which tab is active.** The background owns two values: the focused
+window's id, and `ActiveTab`, which is `none` or `(windowId, tabId, token)`.
+Safari
+supplies the inputs: `tabs.onActivated` gives the tab that became active and
+its window, `windows.onFocusChanged` gives the newly focused window or
+`windows.WINDOW_ID_NONE` when every Safari window lost focus, and
+`sender.tab` gives the tab and window of each content-script message
+**[verified]** ([MDN `tabs.onActivated`](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/tabs/onActivated),
+[MDN `windows.onFocusChanged`](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/windows/onFocusChanged);
+[browser-compat-data](https://github.com/mdn/browser-compat-data/tree/main/webextensions/api)
+lists Safari 14 and Safari on iOS 15 for these, and
+`MessageSender.windowId` only for Safari Technology Preview, so the
+background reads `sender.tab.windowId`).
+
+| Event | Focused window | `ActiveTab` |
+|---|---|---|
+| Background start, first and after every unload | the last focused window | its active tab from `tabs.query({active: true, lastFocusedWindow: true})` |
+| `windows.onFocusChanged(w)`, `w` a Safari window | `w` | the active tab of `w` from `tabs.query({active: true, windowId: w})` |
+| `windows.onFocusChanged(WINDOW_ID_NONE)` | none | `none` |
+| `tabs.onActivated(tabId, windowId)` in the focused window | unchanged | `(windowId, tabId)` |
+| `tabs.onActivated` in another window | unchanged | unchanged |
+| `tabs.onRemoved` of the active tab | unchanged | `none` until the next `tabs.onActivated` |
+
+1. Every change of `ActiveTab` makes a new **activation token**, also a
+   return to a tab that was active before. The token is the background
+   instance's random ID and a counter. The background and the content script
+   compare tokens for equality only, so a token from an unloaded background
+   never matches.
+2. The background sends `Activated(token)` to the content script of the new
+   active tab. The content script answers with one bounded message of its
+   items, visible first, and every later item message from it carries the
+   token.
+3. A content script submits only while its page is visible
+   (`document.visibilityState` is `visible`). This covers a background that
+   starts while Safari is not in front, which `tabs.query` cannot tell, and
+   rests on the `visibilitychange` behavior that
+   [section 6](06-plugin-architecture.md#activation-on-a-page) checks.
+4. The background accepts an item message only when `sender.tab.id`,
+   `sender.tab.windowId` and the token all match `ActiveTab`, and drops any
+   other.
+
+So a Safari window gets no new decisions while another app or another Safari
+window has focus, on the Mac and on an iPad with several windows, until it is
+focused again. **[assumption]** The sources read do not state whether
+Safari on iOS and iPadOS reports `WINDOW_ID_NONE` when the user leaves
+Safari; rule 3 does not depend on it.
+
+**Queue contract.** All bounds come from `scheduler` and `native_batch` in
+`perf/budgets.yaml` ([example](specs/budgets.example.yaml)).
+
+1. **Pending.** The background holds only the active tab's unsent items:
+   visible items first, then the prefetch window, at most
+   `max_pending_items` (32). It drops an item that left the viewport and the
+   prefetch window before sending, and when the queue is full it drops the
+   item furthest from the viewport.
+2. **Outstanding.** At most `max_outstanding_per_activation` (2) native
+   messages of the current token, each of at most `native_batch.max_items`
+   (8) items, and at most `max_outstanding_total` (4) messages of any token.
+   With two, the next batch is already at the handler when the executor
+   finishes the previous one **[assumption: the message round trip is
+   unmeasured]**; the total bounds what earlier activations leave behind.
+3. **Switch.** On every token change the background drops the pending queue,
+   marks every outstanding message stale (it stays counted in the total
+   until its reply arrives), sends one `Supersede(token)` native message,
+   which carries no items and is answered at once, and sends `Activated` to
+   the new tab. A change to `none` does all but the last step.
+4. **Reply.** The handler answers a message once all its items are resolved.
+   The background applies a reply only when its token is the current one,
+   and turns it into generation-bound presentation commands that carry the
+   token. A reply of an earlier token is discarded whole, even when its tab
+   is active again: nothing is presented and none of its items is retried
+   (30.6).
+5. **Presentation.** The content script applies a command only when its
+   token equals the last `Activated` token it received, in addition to the
+   identity and generation checks of
+   [section 6](06-plugin-architecture.md#siteplugin-contract).
+
+**Handler rules.**
+
+1. The handler keeps the newest token it received in any message; a token of
+   the same background instance with a lower counter does not replace it.
+2. Before starting an item, the executor looks up the probability cache and
+   then the token. A cached item is answered without a decode. An item whose
+   token is not the newest is answered `superseded` without a decode and
+   writes no in-flight marker (30.6).
+3. The item running when `Supersede` arrives finishes, because a decode is not
+   interrupted, and its probabilities enter the cache. The cache key holds the
+   item, question and model digests and no tab or token, so a later request
+   for the same item is a hit.
+4. An item already cached when its message arrives is answered without
+   waiting for the executor. **[assumption]** This needs Safari to deliver a
+   native message while an earlier one is still running (30.9 item 11). If it
+   does not, a cached item waits for the running item, at most one item's
+   latency.
+5. Correctness rests on the background's and the content script's token
+   checks. The handler's checks only save decodes and latency.
+
+**Trace [design choice, example].** One Safari window `W` on the floor
+iPhone, about 4.3 s per item with ten filters
+([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)). Tab A is
+active under token t1, with a1 to a4 visible and a5, a6 in the prefetch
+window. Tab B was active earlier, and its visible items b1, b2 are in the
+probability cache.
+
+| s | Event | Background | Handler | Result |
+|---|---|---|---|---|
+| 0.0 | A active, t1 | sends m1 (a1, a2) and m2 (a3, a4) with t1, the per-activation bound; a5, a6 stay pending | starts a1 | A has two outstanding messages |
+| 1.0 | `tabs.onActivated(B, W)` | token t2; drops a5, a6; marks m1, m2 stale; sends `Supersede(t2)` and `Activated(t2)` to B | newest token t2; a1 keeps running | |
+| 1.1 | B sends b1, b2 with t2 | sends m3 (b1, b2) with t2; 3 outstanding in all | b1, b2 cached: m3 answered at once | m3's token is current: B is served while active |
+| 3.0 | `tabs.onActivated(A, W)` | token t3; sends `Supersede(t3)` and `Activated(t3)` to A | newest token t3 | |
+| 3.1 | A sends a1 to a6 with t3 | sends m4 (a1, a2) and m5 (a3, a4) with t3, 4 outstanding in all; a5, a6 stay pending | m4 and m5 wait behind a1 | |
+| 4.3 | a1 of m1 finishes | | a1 enters the cache; a2 of m1 and a3, a4 of m2 carry t1 and are answered `superseded`; m1 and m2 answered | m1 and m2 arrive while tab A is active again: same tab, token t1, not t3, so both are discarded and nothing is retried |
+| 4.3 | | | a1 of m4: cache hit; a2 of m4 starts | |
+| 8.6 | a2 of m4 finishes | m4 is current: A gets commands for a1, a2; sends m6 (a5, a6) | m4 answered; a3 of m5 starts | a1 was decoded once, for t1, and served under t3 from the cache |
+
+If Safari does not deliver m3 while a1 runs (handler rule 4), B is served at
+4.3 s instead, still while active. A visit shorter than the running item,
+with nothing cached, gets no new decision: that is the cost of a decode that
+is not interrupted.
 
 ### Backend selection
 
@@ -510,7 +641,9 @@ next process:
    terminations within 60 s pause ML for the page; the level resets after 10
    minutes without a termination.
 3. The background treats a native request without a reply as undecided,
-   fails open and retries that item at most once, at the next level.
+   fails open and retries that item at most once, at the next level. A
+   request of an earlier activation token is never retried
+   ([active-tab scheduling](#active-tab-scheduling)).
 4. A llama.cpp decode failure or a non-finite readout fails the item open and
    clears the context before the next item.
 
@@ -627,6 +760,10 @@ answer the measurable items before the backlog builds on them are defined in
     REQ-ONE-TRAINING); nothing is evaluated for quality or compared with
     `pico-t` ([ADR-0029](adr/0029-llm-named-clusters-no-evaluation.md)).
     Experiment 33.16.
+11. Active-tab scheduling (30.2): whether Safari delivers a native message to
+    the handler while an earlier one is still running, and whether Safari on
+    iOS and iPadOS reports `windows.WINDOW_ID_NONE` when the user leaves
+    Safari. Checked on the floor iPhone, iPad and Mac before task 075 merges.
 
 **Acceptance:** each profile's model passes MODEL-01 to MODEL-05, DEC-01,
 DEC-02, PERF-01 and PERF-08 on the required devices of section 29.5, with 3

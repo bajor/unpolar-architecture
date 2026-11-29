@@ -33,7 +33,10 @@ status: Planned
    explicitly and only the active filters attached to the request's site
    are asked ([ADR-0039](../../adr/0039-filters-attach-to-sites.md)), and
    key the probability cache by item digest, question digest and model
-   tuple hash, never the cover decision.
+   tuple hash, never the cover decision. Follow the handler rules of
+   [active-tab scheduling](../../30-inference-placement.md#active-tab-scheduling):
+   skip items of an earlier activation token and answer cached items
+   without the executor.
 3. Prepare in the containing app at launch through `ModelPreparation`, writing
    to the App Group container; in the handler compare the stamp with the
    build's constants before mapping, and on `NeedsPreparation` map nothing,
