@@ -55,16 +55,16 @@ Legend: --> device-local flow; ==> authorized external transfer
    message; the extension handler runs the platform's prepared profile model
    ([section 30](30-inference-placement.md)). For each item the runtime reads
    the state (the item text cut only to the storage window) once where state
-   reuse is exact, and asks every active filter in the user's order, one
-   format-2 prompt each; the item
+   reuse is exact, and asks every active filter of the page's site in that
+   site's order, one format-2 prompt each; the item
    is covered as soon as one filter gate fires
    ([section 30.5](30-inference-placement.md#305-filters-at-inference)).
    Cancellation or insufficient evidence returns a typed unavailable result.
    Only an item without readable text skips inference; it is not dimmed.
 4. Pure policy combines the current filter revision, preferences and valid
    observations: it dims when some active filter's hiding probability is above
-   its threshold (8.3) and names that filter. A threshold change re-applies the
-   cached probabilities without inference. Missing evidence never implies safe
+   its threshold (8.3) and names that filter. A threshold or hiding-answer
+   change re-applies the cached probabilities without inference. Missing evidence never implies safe
    content or permission to dim.
 5. The presentation adapter checks page, content and policy/model/reveal generations
    immediately before applying. Navigation, recycling, editing, reveal or disable
@@ -237,14 +237,15 @@ R3, with iCloud sync on. The rules each step relies on are in
 - *Given* a Mac and an iPhone signed in to one iCloud account, both with the
   current agreement and sync on, X turned on and allowed in Safari on both,
   YouTube allowed in Safari on the Mac only, and one filter "Is this Russian
-  propaganda?" (yes/no/maybe, hiding yes, threshold 0.50) attached to X;
+  propaganda?" (answers yes, no and maybe, hiding yes, threshold 0.50) on X;
 - *when* the user, on the Mac, rewords the question, sets the threshold to
-  0.70, adds maybe to the hiding answers, attaches the filter to YouTube,
-  turns YouTube on and moves the filter first in the order, and then opens
+  0.70, adds maybe to the hiding answers, moves maybe before no, writes the
+  same question as a filter on YouTube and turns YouTube on, and then opens
   unpolar on the iPhone;
 - *then* after sync the iPhone holds a configuration revision with the same
-  ID as the Mac's: the filter editor shows the new question, answers, hiding
-  answers, threshold, attachments and order; the site list shows X `On` and
+  ID as the Mac's: the filter editor shows X's filter with the new question,
+  the answers in their new order with yes and maybe still selected and the
+  threshold, and YouTube's filter; the site list shows X `On` and
   YouTube `NeedsSafariAccess` until the user allows YouTube in Safari on the
   iPhone; and the next item covered on an X fixture page in iPhone Safari
   names the reworded filter.
@@ -254,8 +255,7 @@ R3, with iCloud sync on. The rules each step relies on are in
 
 **Acceptance scenario 2: an accidental overwrite is restored.**
 
-- *Given* both devices synced at revision A, with three filters attached to
-  X;
+- *Given* both devices synced at revision A, with three filters on X;
 - *when* the user, on the iPhone, deletes two of the filters by mistake and
   replaces the third's hiding answers (revision B), and B syncs so both
   devices show it;
@@ -263,15 +263,15 @@ R3, with iCloud sync on. The rules each step relies on are in
   sees the preview list the two filters that return and the hiding answers
   that change back, and confirms;
 - *then* the Mac commits revision C whose content equals A's and whose parent
-  is B; after sync both devices show C with all three filters attached to X;
+  is B; after sync both devices show C with all three filters on X;
   A and B stay in the history, so restoring B would undo the restore.
 - *And* the overwrite and the restore add, remove or change no collected row:
   the Collected data screen's counts are equal before and after on both
   devices. A device left at B, a C that differs from A, or a changed row
   count fails CFG-01.
 
-**Acceptance (edges):** two offline devices that each edit and attach
-filters converge to one revision ID after reconnecting, whatever order they
+**Acceptance (edges):** two offline devices that each edit and add
+filters on one site converge to one revision ID after reconnecting, whatever order they
 reconnect in, with no site over 10 filters and every addition either applied
 or shown as a conflict ([section 9](09-data-architecture.md#configuration-sync-and-restorable-history)
 rule 5); a revision that comes from before a configuration erasure is

@@ -10,7 +10,7 @@ authoritative; this page is a short reminder.
 
 | Term | Meaning and authoritative section |
 |---|---|
-| Filter | A question the user writes for the model, its answers (yes/no/maybe, yes/no, the user's categories or a scale), the answers that hide an item and a threshold, attached to the sites it runs on; at most `max_filters_per_site` (10) attached to one site. Sections 8.3 and 30.5, [ADR-0033](../adr/0033-user-filters-with-gates.md), [ADR-0039](../adr/0039-filters-attach-to-sites.md). |
+| Filter | A question the user writes for the model on one site, its 2 to 5 answers, which the user edits, the answers that hide an item (one or several, never all) and a threshold; each site has its own ordered list of at most `max_filters_per_site` (10). Sections 7, 8.3 and 30.5, [ADR-0033](../adr/0033-user-filters-with-gates.md), [ADR-0039](../adr/0039-filters-attach-to-sites.md), [ADR-0042](../adr/0042-site-filters-with-answer-choices.md). |
 | Filter gate | A filter's rule for covering an item: the sum of the probabilities of its hiding answers is above its threshold; `FilterGate.covers` is its only implementation. Section 7. |
 | Starter library | Example filters the app offers as editable templates, none active by default. Section 8.3. |
 | Suggested filter | A filter that personal training proposes from a cluster of marks that matches none of the user's filters; active only after the user adds it. Section 8.8. |
@@ -62,7 +62,7 @@ authoritative; this page is a short reminder.
 
 | Term | Meaning and authoritative section |
 |---|---|
-| Per-site filter cap | `max_filters_per_site` in `perf/budgets.yaml`: at most 10 filters attached to one site, the owner's 2026-11-27 decision, enforced by FILTER-02; PERF-10 tracks the measured per-item latency at the cap. Section 30.5, [ADR-0039](../adr/0039-filters-attach-to-sites.md). |
+| Per-site filter cap | `max_filters_per_site` in `perf/budgets.yaml`: at most 10 filters on one site, on or off, the owner's 2026-11-27 decision, enforced by FILTER-02; PERF-10 tracks the measured per-item latency at the cap. Section 30.5, [ADR-0039](../adr/0039-filters-attach-to-sites.md). |
 | State reuse | Reading an item's state once and asking each filter's question from that point, by copying its llama.cpp sequence or restoring a saved sequence state. Section 30.5. |
 | Budget | A per-device maximum for latency, memory, energy or responsiveness in `perf/budgets.yaml`. Section 29.3. |
 | Model cap | Maximum model artifact bytes and peak handler footprint per profile. Section 29.3. |

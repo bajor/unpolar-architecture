@@ -30,15 +30,15 @@
     },
     "filterDefinition": {
       "type": "object", "additionalProperties": false,
-      "required": ["id", "position", "active", "question", "answer_type", "answers", "hiding_answers", "threshold", "origin"],
+      "required": ["id", "site_id", "position", "active", "question", "answers", "hiding_answers", "threshold", "origin"],
       "properties": {
         "id": { "$ref": "#/$defs/id" },
-        "position": { "type": "integer", "minimum": 0, "maximum": 1023 },
+        "site_id": { "$ref": "#/$defs/id" },
+        "position": { "type": "integer", "minimum": 0, "maximum": 9 },
         "active": { "type": "boolean" },
         "question": { "type": "string", "minLength": 1, "maxLength": 300 },
-        "answer_type": { "enum": ["yes_no_maybe", "yes_no", "categories", "scale"] },
-        "answers": { "type": "array", "minItems": 2, "maxItems": 10, "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 60 } },
-        "hiding_answers": { "type": "array", "minItems": 1, "maxItems": 9, "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 60 } },
+        "answers": { "type": "array", "minItems": 2, "maxItems": 5, "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 60 } },
+        "hiding_answers": { "type": "array", "minItems": 1, "maxItems": 4, "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 60 } },
         "threshold": { "type": "number", "minimum": 0.05, "maximum": 0.95 },
         "origin": { "enum": ["written", "example", "suggestion"] },
         "suggestion_release_sha256": { "$ref": "#/$defs/digest" }
@@ -106,12 +106,11 @@
     },
     "filterSpec": {
       "type": "object", "additionalProperties": false,
-      "required": ["id", "question", "answer_type", "answers"],
+      "required": ["id", "question", "answers"],
       "properties": {
         "id": { "$ref": "#/$defs/id" },
         "question": { "type": "string", "minLength": 1, "maxLength": 300 },
-        "answer_type": { "enum": ["yes_no_maybe", "yes_no", "categories", "scale"] },
-        "answers": { "type": "array", "minItems": 2, "maxItems": 10, "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 60 } }
+        "answers": { "type": "array", "minItems": 2, "maxItems": 5, "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 60 } }
       }
     },
     "trainedFilter": {
@@ -122,7 +121,7 @@
       "type": "object", "additionalProperties": false, "required": ["filter", "hiding_answers", "cluster_size"],
       "properties": {
         "filter": { "$ref": "#/$defs/filterSpec" },
-        "hiding_answers": { "type": "array", "minItems": 1, "maxItems": 9, "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 60 } },
+        "hiding_answers": { "type": "array", "minItems": 1, "maxItems": 4, "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 60 } },
         "cluster_size": { "$ref": "#/$defs/count" }
       }
     },

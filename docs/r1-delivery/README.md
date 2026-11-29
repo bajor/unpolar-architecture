@@ -27,8 +27,10 @@ measurements left open, and the storage window the prompt-fit run bounds
 ([section 33.19](../33-r1-experiments.md#3319-the-run-of-2026-11-26)). Card
 073a, added the same day, carries the per-site filter cap and its latency
 metric gates (FILTER-02, PERF-10), when
-[ADR-0039](../adr/0039-filters-attach-to-sites.md) attached filters to
-sites. Card 010a, added on 2026-11-29 UTC, takes CMT-01 out of card 010 so
+[ADR-0039](../adr/0039-filters-attach-to-sites.md) scoped filters to
+sites; on 2026-11-29 UTC cards 026c, 061, 072a, 073, 073a, 074 and 075
+changed when [ADR-0042](../adr/0042-site-filters-with-answer-choices.md)
+gave each site its own ordered filters of 2 to 5 answers. Card 010a, added on 2026-11-29 UTC, takes CMT-01 out of card 010 so
 the zero-comment rule has its own pre-commit and Buildkite acceptance on the
 shared `comments` check; card 011 now waits for it.
 

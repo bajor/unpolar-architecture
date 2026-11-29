@@ -91,14 +91,14 @@ decision_runtime:
     cost_model: state_prefill(S) + N * per_question_ms
 filter_limits:
   definition: docs/07-module-catalog-contracts.md#common-contract-vocabulary
-  source: design choice 2026-11-20 (ADR-0033); per-site cap 2026-11-27 (ADR-0039)
+  source: design choice 2026-11-20 (ADR-0033); per-site cap 2026-11-27 (ADR-0039); 2 to 5 answers 2026-11-29 (ADR-0042)
   # Product cap, owner's decision: not derived from a latency budget.
   # FILTER-02 fails a missing or raised value; PERF-10 tracks the measured
   # per-item latency at the cap.
   max_filters_per_site: 10
   question_chars_max: 300
   answers_min: 2
-  answers_max: 10
+  answers_max: 5
   answer_chars_max: 60
   threshold_default: 0.8
   threshold_min: 0.05

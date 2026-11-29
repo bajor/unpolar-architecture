@@ -17,7 +17,7 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 | RetentionPolicy | feedback-collection | Revisioned `KeepForever` (default) or `DeleteAfter(days: PositiveDays)`; [expiry authority](#retention-policy) |
 | FilterObservation | content-filtering | Exact weights/tokenizer/calibration/runtime/profile revisions, item input digest, filter question digest and context revision; answered with probabilities or unavailable ([section 7](07-module-catalog-contracts.md)) |
 | UserPreferences | filter-settings | Immutable revision, enable/reveal settings, filtering on/off, the user's explicit on/off per `SiteId` (a site without one is on) ([section 6](06-plugin-architecture.md#choosing-sites)) |
-| FilterRevision | filter-settings | Immutable revision of the user's filters: each `FilterId`, question, answer type and answers, hiding answers, threshold, active flag, position, origin (written by the user, added from an example, added from a suggestion with its release digest) and the `SiteId`s it is attached to; at most `max_filters_per_site` attached to one site ([ADR-0033](adr/0033-user-filters-with-gates.md), [ADR-0039](adr/0039-filters-attach-to-sites.md)) |
+| FilterRevision | filter-settings | Immutable revision of the user's filters: for each `SiteId`, one ordered list of 0 to `max_filters_per_site` filters, each with its `FilterId`, question, 2 to 5 answers (each an `AnswerId` and its text, in order), hiding `AnswerId`s, threshold, active flag and origin (written by the user, added from an example, added from a suggestion with its release digest); a list whose `SiteId` this app version does not know is kept unchanged and inactive ([ADR-0033](adr/0033-user-filters-with-gates.md), [ADR-0039](adr/0039-filters-attach-to-sites.md), [ADR-0042](adr/0042-site-filters-with-answer-choices.md)) |
 | ImportedSiteRevision | filter-settings | Immutable revision of the site documents the user pasted: each document's exact bytes, its SHA-256 (which is its `SiteId`), and the name, patterns and selectors decoded from it, with the time of the import; at most 32 ([section 6](06-plugin-architecture.md#the-site-document)) |
 | DeviceSiteState | filter-settings, per device and never synced | The supersession pairs (imported document, bundled plugin) `AdoptCatalog` recorded on this device and the `SiteId`s the user has seen listed ([section 6](06-plugin-architecture.md#choosing-sites)) |
 | ConfigurationRevision | filter-settings; device-sync stores the history | Immutable combination of one `UserPreferences`, one `FilterRevision` and one `ImportedSiteRevision`, its parent revision IDs, committing device and display time; ID is the SHA-256 of its canonical encoding ([configuration sync](#configuration-sync-and-restorable-history)) |
@@ -78,9 +78,9 @@ rules, all **[design choice]** unless marked:
      [section 6](06-plugin-architecture.md#choosing-sites));
    - `ImportedSiteRevision`: each imported document's exact bytes, so its
      name, patterns and selectors decode again on every device;
-   - `FilterRevision`: each filter's question and answer text, answer type,
-     hiding answers, threshold, active flag, origin, the `SiteId`s it is
-     attached to and its position in the user's order.
+   - `FilterRevision`: each site's ordered list of filters, and for each
+     filter its question, its answers with their `AnswerId`s and texts, its
+     hiding answers, threshold, active flag and origin.
 2. **What it never holds.** Captured browsing content stays outside the
    configuration and its history: marked captures, OK samples, feedback
    events, statistics, filter-preview results, snapshots and exports. Captures
@@ -129,24 +129,23 @@ rules, all **[design choice]** unless marked:
      `ConfigurationConflict`;
    - an edit and a removal of the same filter keep the edited filter and
      record the removal as a conflict; a removed document stays removed;
-   - the user's order comes from the side that changed it (the head with the
+   - a site's order comes from the side that changed it (the head with the
      lower revision ID when both did), without removed filters, followed by
-     the filters the other side added, in that side's order;
-   - a site's attachments are the common ancestor's, minus those either side
-     detached, plus those either side added.
+     the filters the other side added to that site, in that side's order; a
+     filter stays on the site it was added to
+     ([ADR-0042](adr/0042-site-filters-with-answer-choices.md)).
 5. **The cap after a merge.** A merge never yields more than
-   `max_filters_per_site` (10) filters attached to one site, more than 1,024
-   saved filters or more than 32 imported documents: the limits FILTER-01,
+   `max_filters_per_site` (10) filters on one site, more than 1,024 saved
+   filters or more than 32 imported documents: the limits FILTER-01,
    FILTER-02 and SITE-02 enforce on one device hold for every merge, so no
    device runs an 11th filter on a site, even for one page. The ancestor's
-   attachments that both sides kept stay first; the added attachments follow
-   in the merged order, and those past the cap stay saved, detached from that
-   site, in a conflict that names the cap. Example: youtube.com has 7 filters;
-   offline, the Mac attaches 2 more and the iPhone 3. The merge keeps the 7,
-   attaches the first 3 of the 5 additions in the user's order, leaves the
-   other 2 saved and detached from youtube.com, and shows why. Additions past
-   the 1,024 or 32 limit are not saved in the revision; the conflict keeps
-   their full definitions or documents until the user adds them after
+   filters of a site that both sides kept stay first, and the added ones
+   follow in the merged order. Example: youtube.com has 7 filters; offline,
+   the Mac adds 2 more and the iPhone 3. The merge keeps the 7 and the first
+   3 of the 5 additions in the merged order; the other 2 are not saved on
+   youtube.com, and the conflict that keeps them names the cap. Additions
+   past any of the three limits are not saved in the revision; the conflict
+   keeps their full definitions or documents until the user adds them after
    removing others or dismisses them.
 6. **Conflicts are shown, never silent.** The filter editor and Settings show
    each conflict until the user dismisses it, with one action that applies
@@ -216,11 +215,14 @@ window is never shortened to fit a model.
 
 Training dedup identity is distinct from inference-cache identity. The latter
 includes the exact bounded input (the stored-window text and site), context,
-normalization, the filter's question digest (type, question and answers as
-rendered), language, and weights/tokenizer/calibration/runtime/quantization
-revisions. Its value is the calibrated probabilities, never a cover decision:
-hiding answers and thresholds are applied by policy and are not part of the key,
-so a threshold change needs no inference. Policy instructions additionally bind
+normalization, the filter's question digest (the question and the answer
+texts in their order, as rendered), language, and
+weights/tokenizer/calibration/runtime/quantization revisions. Its value is the
+calibrated probabilities, never a cover decision: hiding answers and
+thresholds are applied by policy and are not part of the key, so changing
+them needs no inference, while a changed question, answer text, answer count
+or answer order is a new key and is asked again
+([ADR-0042](adr/0042-site-filters-with-answer-choices.md)). Policy instructions additionally bind
 filter/policy/reveal/page generations and are not reused as model results. Changing a model, rollback or context cannot reuse obsolete
 classifications. Cache is memory-only, bounded by an approved profile, and
 cleared when its ownership scope ends. No cache dump of raw text or filter text enters CI.
@@ -233,7 +235,7 @@ cleared when its ownership scope ends. No cache dump of raw text or filter text 
 | OK sample (one per minus mark, redacted, linked to its mark) | Yes | Yes when enabled/account available | Explicit authorized snapshot only | Synthetic/redacted reproduction only |
 | Marked capture (redacted text only, 31.2) + event | Yes | Yes when enabled/account available | Explicit authorized snapshot only | Synthetic/redacted reproduction only |
 | Settings/revisions (filtering and site switches) | Yes | Configuration sync and its 100-revision history (R3) | No | Synthetic only |
-| Filters (questions, answers, filter gates, attachments, order, origin) | Yes | Configuration sync and its history, sensitive fields as encrypted values (R3) | Explicit authorized snapshot only, shown in its preview | Synthetic only |
+| Filters (each site's list and order, questions, answers, filter gates, origin) | Yes | Configuration sync and its history, sensitive fields as encrypted values (R3) | Explicit authorized snapshot only, shown in its preview | Synthetic only |
 | Imported site documents | Yes | Configuration sync and its history, document bytes as encrypted values (R3) | No | Published or synthetic documents only |
 | Safari website access, consent record | Safari and the device store, per device | No | No | Synthetic only |
 | Endpoint secrets and trust keys | Platform secure storage | No content-record copying | Protocol-scoped authentication only | Never |

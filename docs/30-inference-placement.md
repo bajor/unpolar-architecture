@@ -109,8 +109,9 @@ Legend: --> call or message; [ ] component; { } platform-specific part;
   [section 7](07-module-catalog-contracts.md#important-boundaries) owns:
   `InferenceRequest(items, siteId, filterRevision, profile, artifactSet,
   contextRevision) -> ItemDecision[]`. The asked filters are the current
-  filter revision's active filters attached to the request's site
-  ([ADR-0039](adr/0039-filters-attach-to-sites.md)). Policy, presentation,
+  filter revision's active filters of the request's site, in that site's
+  order ([ADR-0039](adr/0039-filters-attach-to-sites.md),
+  [ADR-0042](adr/0042-site-filters-with-answer-choices.md)). Policy, presentation,
   caching, capture and the JavaScript side are identical on both platforms.
 - **One runtime [design choice].** `BasalRuntime` implements basal's
   prompt format 2 ([FORMAT2.md at `50ce7997`](https://github.com/rkinas/basal/blob/50ce7997520b336e214d6f916aa3e0e4ed83cdc7/docs/FORMAT2.md))
@@ -609,17 +610,17 @@ user's filters at run time and uses only basal models
 ## 30.5 Filters at inference
 
 **[user requirement, 2026-11-20; design choice where marked]**
-(REQ-USER-FILTERS, REQ-RUNTIME-PROMPTS, [ADR-0033](adr/0033-user-filters-with-gates.md)).
+(REQ-USER-FILTERS, REQ-RUNTIME-PROMPTS, [ADR-0033](adr/0033-user-filters-with-gates.md),
+[ADR-0042](adr/0042-site-filters-with-answer-choices.md)).
 This section is the only definition of how filters become requests; filter
 definitions are owned by `filter-settings` ([section 7](07-module-catalog-contracts.md)).
 
-1. **The filter set.** The active filters of the current filter revision
-   that are attached to the page's site, at most `max_filters_per_site`
-   (10, [ADR-0039](adr/0039-filters-attach-to-sites.md)), in the user's
-   order. Each filter has a type
-   (yes/no/maybe, yes/no, categories, scale), its question, its answer
-   options, its hiding answers and its threshold. Only the type, question and
-   options reach the model; the hiding answers and the threshold stay in the
+1. **The filter set.** The active filters of the page's site in the current
+   filter revision, at most `max_filters_per_site`
+   (10, [ADR-0039](adr/0039-filters-attach-to-sites.md)), in that site's
+   order. Each filter has its question, its 2 to 5 answers, its hiding
+   answers and its threshold. Only the question and the answers, in their
+   order, reach the model; the hiding answers and the threshold stay in the
    policy.
 2. **The state.** The item's extracted text, bounded by
    `item_text_byte_cap` and then cut to the R1 storage window with the same
@@ -627,15 +628,17 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    so a live item and its stored row give the same prompt. Nothing else
    shortens it.
 3. **One prompt per filter.** The runtime renders the format-2 prompt for
-   the filter: `noul` for yes/no, `choice` for yes/no/maybe and categories,
-   `score` for a scale, in one option order. Polish or English is chosen by
-   the format's own rule from the state and the question.
+   the filter as one `choice` question whose options are the filter's
+   answers, in the order the user set them and in that order only, as the
+   calibration file's single option order (`"orders": 1`) requires. Polish or
+   English is chosen by the format's own rule from the state and the
+   question.
 4. **Every filter is asked [user requirement, 2026-11-20; scoped to the
-   page's site on 2026-11-27, ADR-0039].** Every active filter attached to
-   the page's site is asked about every item, in the user's order. The item is
-   covered as soon as one filter gate fires, and the remaining filters are
-   still asked, so a later threshold or hiding-answer change applies from the
-   cache without inference.
+   page's site on 2026-11-27, ADR-0039; ordered per site on 2026-11-29,
+   ADR-0042].** Every active filter of the page's site is asked about every
+   item, in the site's order. The item is covered as soon as one filter gate
+   fires, and the remaining filters are still asked, so a later threshold or
+   hiding-answer change applies from the cache without inference.
 5. **The state once.** The runtime decodes the template, system message and
    state once per item and continues each question from that point by copying
    the sequence (30.2). The template and system message are the same for every
@@ -652,21 +655,25 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    at the higher cost of item 10.
 6. **The filter gate, in pure policy.** The answer is a calibrated probability per
    option. `EvaluatePresentation` sums the probabilities of the filter's
-   hiding answers (for a scale, of the levels at or above the chosen level)
-   and covers the item when the sum is above the threshold.
+   hiding answers, one or several, and covers the item when the sum is above
+   the threshold; it names the first filter in the site's order that covers
+   it.
 7. **Cache.** The cache holds probabilities keyed by the item digest, the
-   filter's question digest (type, question, options) and the model tuple
-   hash, never the cover decision ([section 9](09-data-architecture.md#cache-identity-and-lifetime)).
-   A threshold or hiding-answer change applies at once without inference; a
-   changed question or option is a new digest.
+   filter's question digest (the question and the answer texts in their
+   order) and the model tuple hash, never the cover decision ([section 9](09-data-architecture.md#cache-identity-and-lifetime)).
+   A threshold or hiding-answer change applies at once without inference. A
+   changed question, answer text, number of answers or answer order is a new
+   digest and is asked again, because the probabilities belong to the
+   prompt in that order; the hiding answers are kept by `AnswerId`, so a
+   reorder keeps them.
 8. **Fit [design choice].** The limits of item 9 give the longest allowed
    prompt (template, system message, a state at the storage window, the
    longest allowed question and options, prefill) a fixed bound, and a model
    whose `n_ctx` cannot hold it is not activated (DEC-02). So every filter
    within the limits fits every active model; a state is never cut further
    to make room.
-9. **Limits.** **[user requirement, 2026-11-27]** At most
-   `max_filters_per_site` filters are attached to one site, and the value
+9. **Limits.** **[user requirement, 2026-11-27]** A site has at most
+   `max_filters_per_site` filters, on or off, and the value
    is 10 on every platform: a product cap in `filter_limits` in
    `perf/budgets.yaml`, protected like every budget, enforced by FILTER-02
    and not derived from a latency target
@@ -684,8 +691,13 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    the qualifying run measures it at the English input lengths R1 targets
    ([section 2.0](02-product-business-architecture.md#20-product-intent-and-user-control)),
    informed by [33.6](33-r1-experiments.md#336-item-arrival-rate-while-scrolling).
-   **[design choice]** A question has at most 300 characters; categories
-   have 2 to 10 answers of at most 60 characters each.
+   **[user requirement, 2026-11-29]** A filter has 2 to 5 answers
+   ([ADR-0042](adr/0042-site-filters-with-answer-choices.md)).
+   **[design choice]** A question has at most 300 characters and an answer
+   at most 60. 33.7 measured the fit with ten such answers, the limit before
+   ADR-0042; at five, every window it found to fit still fits **[assumption:
+   fewer option lines never cost more tokens]**, and the larger window five
+   answers allow is unmeasured until 33.7 runs at five.
 10. **Cost.** Per item: the state once, plus one question for each active
     filter. **[measured, M-2026-11-24]** The cost is not proportional to the
     total token count, because a question costs the same whatever the state
@@ -705,7 +717,11 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
     assumed. Ten real Polish filters took 2,007 ms on the floor Mac over a
     128-token state and 2,077 ms on the floor iPad, against the 0.7 s and
     1.1 s that research computed, and 2,846 ms on the iPad over a 407-token
-    state.
+    state. Those ten filters mixed `choice` of three, five and seven options
+    with `noul` and `score`
+    ([M-2026-11-24](measurements/2026-11-24-decision-runtime-spike/REPORT.md),
+    section 2); ADR-0042 no longer allows `noul`, `score` or seven answers,
+    so PERF-01's fixture set measures `choice` filters of five answers.
 11. **When it is slow.** The governor (29.9) classifies visible items first,
     shrinks the prefetch window and then pauses. It never skips a filter,
     shortens a question or cuts the state; an item that is not yet decided

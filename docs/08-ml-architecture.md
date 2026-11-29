@@ -93,8 +93,8 @@ What nobody measures, and the consequences, are recorded once in
    not an example: the model sees only the post.
 3. **Suggested filters.** Personal training (8.8) may return suggestions:
    a question, the cluster size behind it and the release it came from. A
-   suggestion is active only after the user adds it, and the user may edit
-   it first.
+   suggestion is active only after the user adds it to a site, and the user
+   may edit it first.
 4. **Decision rule [user requirement, 2026-11-20].** For each asked filter
    the model gives a calibrated probability per answer; the filter covers the
    item when the probabilities of its hiding answers add up to more than its
@@ -215,8 +215,9 @@ hardware or in Premium:
    set]**.
 3. **Match [design choice].** For each kept cluster the Mac model answers one
    `choice` question with a fixed-size sample of the cluster as the state:
-   which of the user's filters these posts match, with each filter's question
-   as an option and "none of these" as the last. The most probable option
+   which of the user's filters these posts match, with each distinct
+   question as one option, so a question the user wrote for two sites is
+   asked once, and "none of these" as the last. The most probable option
    wins.
 4. **Suggest [design choice].** A cluster that matches no filter becomes a
    suggested filter. Its candidate phrases are the cluster's highest-scoring

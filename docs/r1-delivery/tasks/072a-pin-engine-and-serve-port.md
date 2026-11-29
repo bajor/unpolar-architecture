@@ -30,10 +30,12 @@ status: Planned
    artifactSet, contextRevision) -> ItemDecision[]`, over the pinned
    `DecisionEngine` on one serial executor in the handler, so the site, the
    profile, the artifact identity and the context revision reach inference
-   explicitly and only the active filters attached to the request's site
-   are asked ([ADR-0039](../../adr/0039-filters-attach-to-sites.md)), and
-   key the probability cache by item digest, question digest and model
-   tuple hash, never the cover decision. Follow the handler rules of
+   explicitly and only the active filters of the request's site are asked,
+   in that site's order ([ADR-0039](../../adr/0039-filters-attach-to-sites.md),
+   [ADR-0042](../../adr/0042-site-filters-with-answer-choices.md)), and key
+   the probability cache by item digest, question digest (the question and
+   the answer texts in their order) and model tuple hash, never the cover
+   decision. Follow the handler rules of
    [active-tab scheduling](../../30-inference-placement.md#active-tab-scheduling):
    skip items of an earlier activation token and answer cached items
    without the executor.

@@ -195,7 +195,9 @@ alternative for iPhone and iPad.
 - **Method.** On a Mac with the full and the trimmed tokenizers and no device:
   render the longest allowed prompt with the production template (37 tokens),
   a state at candidate windows from 128 to 768 pico tokens, and the longest
-  allowed filter (a 300-character question and 10 answers of 60 characters) in
+  allowed filter (a 300-character question and the most answers of 60
+  characters: ten in the 2026-11-26 run, five since
+  [ADR-0042](adr/0042-site-filters-with-answer-choices.md)) in
   Polish, English, Ukrainian, Chinese and emoji fixtures, and count `pico-t`
   tokens.
 - **Record.** The largest window that fits 1,024 for each script, and the

@@ -257,7 +257,7 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
      turns it off, including a site added by an update and a site the user
      imports, and a site turned off stays off
      ([section 6](06-plugin-architecture.md#choosing-sites)); unpolar
-     classifies the text on the device, and on a site with no filter attached
+     classifies the text on the device, and on a site with no active filter
      it dims nothing;
    - what the user marks with minus is stored on their devices after
      redaction (31.2), together with one random item they scrolled past

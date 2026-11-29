@@ -242,7 +242,9 @@ Legend: --> next step; [ ] what the user sees; ( ) what the app does
    overlap the old document's, the import is refused until the user removes the
    old one; otherwise it is saved on as a separate site.
 5. **Removal.** Removing an imported site commits a revision without it, the
-   engine is unregistered and everything it dimmed is revealed. The rows
+   engine is unregistered and everything it dimmed is revealed. Its filters
+   are removed with it, and the confirmation says how many
+   ([ADR-0042](adr/0042-site-filters-with-answer-choices.md)). The rows
    collected on that site stay, with their site ID, until the user removes them
    on the Collected data screen
    ([section 31.7](31-privacy-consent-and-legal-notices.md#317-collected-data-see-remove-and-count)).
@@ -304,10 +306,11 @@ and, behind them, classification and dimming. Until a model is activated the UI
 says collection is on, not that filtering is running, and minus/undo works
 without predictions; on a platform whose model does not qualify, collection
 ships without dimming ([ADR-0034](adr/0034-inference-ships-in-r1.md), REL-01).
-Filters attach per site: the app's site settings and the filter editor show
-which of the user's filters run on each site, at most 10
+Each site has its own ordered filters: the app's site settings and the
+filter editor show each site's list, at most 10
 ([section 30.5](30-inference-placement.md#305-filters-at-inference),
-[ADR-0039](adr/0039-filters-attach-to-sites.md)).
+[ADR-0039](adr/0039-filters-attach-to-sites.md),
+[ADR-0042](adr/0042-site-filters-with-answer-choices.md)).
 
 The effective plugin for a page is the bundled plugin that matches it,
 otherwise the one saved imported document that matches it and is not
@@ -329,9 +332,9 @@ Legend: --> checked next, only when the previous condition holds
                                                                  v
                                           plugin reads the page and shows the
                                           minus control; it dims an item only
-                                          when an active filter attached to
-                                          the site covers it; no filter
-                                          attached: nothing is dimmed
+                                          when an active filter of the site
+                                          covers it; with no active filter
+                                          nothing is dimmed
 ```
 
 1. **Where the user chooses.** The extension popup shows the current tab's
@@ -392,8 +395,8 @@ Legend: --> checked next, only when the previous condition holds
    saved document whose `format` this version does not read. `Degraded` means the plugin reported broken
    extraction on the current page; it dims nothing there. Safari denying
    access yields `NeedsSafariAccess` and never changes the stored choice.
-   With each status the native extension sends the number of active filters
-   attached to the site, so the popup can say when nothing will be dimmed.
+   With each status the native extension sends the number of the site's
+   active filters, so the popup can say when nothing will be dimmed.
 6. **Popup and app wording [design choice].** Each status has one line, the
    same in the popup and in the app's site list. The text is the R1 English
    source string; collection wording applies until a model is active
@@ -405,8 +408,8 @@ Legend: --> checked next, only when the previous condition holds
 |---|---|
 | `On`, Safari's access `unknown` and no plugin report from the current tab | "On where Safari allows unpolar." |
 | `On`, no model active | "On. Collecting: minus saves what you mark." |
-| `On`, no filter attached | "On. No filters for this site, so nothing is dimmed. Minus still saves." |
-| `On`, at least one filter attached | "On. Filters here: 3." (the count) |
+| `On`, no active filter | "On. No active filters for this site, so nothing is dimmed. Minus still saves." |
+| `On`, at least one active filter | "On. Filters here: 3." (the count) |
 | `NeedsSafariAccess` | "On, but Safari has not allowed unpolar here. Allow it in Safari to start." The popup adds an Allow button for an imported site and a link to Safari's settings for a bundled one |
 | `Off` | "Off. unpolar reads nothing here." |
 | `Paused(filteringOff)` | "Paused: all filtering is off." |
@@ -450,12 +453,13 @@ the user has seen it in the list.
    its PERF-04 byte cap, and one message to the background. No native message
    is sent once the background holds the site states, except the one revision
    check per visibility change in step 4 (PERF-06).
-6. **On, with no filter.** On a site that is on with no active filter
-   attached, the host sends no item to inference and dims nothing. It still
-   shows the minus control and keeps the scrolled-past list for OK samples,
-   because collection does not depend on filters (REQ-MINUS-UNDO). Attaching
-   the first filter takes effect at the next filter revision, like any
-   attachment ([section 30.5](30-inference-placement.md#305-filters-at-inference)).
+6. **On, with no filter.** On a site that is on with no active filter, the
+   host sends no item to inference and dims nothing. It still shows the
+   minus control and keeps the scrolled-past list for OK samples, because
+   collection does not depend on filters (REQ-MINUS-UNDO). Adding or
+   switching on the site's first filter takes effect at the next filter
+   revision, like any filter change
+   ([section 30.5](30-inference-placement.md#305-filters-at-inference)).
 
 **[assumption]** Apple's pages do not state the following Safari behaviors.
 PR [5/8] checks each on the simulator and one device before the first plugin
@@ -559,7 +563,7 @@ each case gives the starting state, the event and the expected result:
 | Case | Given | When | Then |
 |---|---|---|---|
 | Fresh install | No stored preferences; X and YouTube in the catalog | The user accepts the agreement and opens the popup | Filtering is on, both sites are on and not marked new, and each shows `NeedsSafariAccess` (or "On where Safari allows unpolar." while Safari's access is `unknown`) and reads nothing until Safari allows it |
-| Fresh install, allowed | As above, Safari allows x.com, no filter attached | A feed loads on x.com | The plugin reads items and shows the minus control, sends nothing to inference and dims nothing; the popup shows the no-filter line |
+| Fresh install, allowed | As above, Safari allows x.com, no filter on x.com | A feed loads on x.com | The plugin reads items and shows the minus control, sends nothing to inference and dims nothing; the popup shows the no-filter line |
 | Agreement missing | Fresh install, agreement not accepted | A page loads on x.com | `Paused(agreementMissing)`; zero extracted items, native messages and minus controls |
 | Filtering off | Both sites on | The user turns all filtering off | Both show `Paused(filteringOff)`; dimmed items are revealed; the site switches stay on |
 | Denied permission | YouTube on; Safari set to Deny for youtube.com | A page loads on youtube.com | `NeedsSafariAccess`; no unpolar code reads the page; the stored choice is unchanged, and allowing it in Safari later starts the site without another unpolar switch |

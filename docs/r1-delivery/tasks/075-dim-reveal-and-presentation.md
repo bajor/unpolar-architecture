@@ -24,8 +24,9 @@ status: Planned
    [active-tab scheduler](../../30-inference-placement.md#active-tab-scheduling):
    only the foreground active tab submits, through its bounded queue, and a
    reply of an earlier activation token is discarded.
-2. Dim a covered item with the name of the filter that covered it, and make every
-   covered item revealable (REQ-REVEAL-PRECEDENCE).
+2. Dim a covered item with the name of the first filter in its site's order
+   that covers it, and make every covered item revealable
+   (REQ-REVEAL-PRECEDENCE).
 3. Add the AI notice to onboarding and Settings, and keep the collection-only
    wording on a platform whose model has not qualified.
 

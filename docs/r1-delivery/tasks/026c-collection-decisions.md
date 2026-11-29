@@ -34,8 +34,10 @@ the decisions before any collection code encodes a placeholder.
    first tap can store a mark without text.
 3. Record the owner's `storage_token_limit` and counting rule for the capture
    profile within the measured bound: at most 640 pico tokens for the
-   English input R1 targets, 192 for Polish, at the current filter limits
-   (33.7). The chosen window must keep DEC-02 satisfiable, and
+   English input R1 targets, 192 for Polish, measured at ten answers per
+   filter (33.7); a filter now has at most five, and
+   [30.5](../../30-inference-placement.md#305-filters-at-inference) item 9
+   says what that changes. The chosen window must keep DEC-02 satisfiable, and
    REQ-RUNTIME-PROMPTS states the counting rule.
 
 ## Verification and evidence
