@@ -1,0 +1,125 @@
+<pasted_content id="1a78">
+Revise ADR-0037 decision 2 so R1 uses Metal for inference on supported
+Macs. Build the macOS llama.cpp XCFramework with GGML_METAL=ON and
+configure BasalRuntime to dispatch model work to the GPU. Keep the
+iPhone/iPad build Metal-free with GGML_METAL=OFF.
+
+Update the platform build contracts, binary digests, memory ledgers and
+PERF-08. Require evidence of actual GPU execution on Mac and verify that
+the mobile binary has no Metal linkage.
+
+Treat the reported 1.5× speedup and 74–76 MB overhead as feasibility
+measurements. Specify real Safari handler checks for latency, peak memory
+and numerical agreement with the CPU reference. Use the existing 730 MB
+Mac and 130 MB mobile footprint caps.
+</pasted_content id="1a78">
+
+ commit push to main when done
+
+---
+
+<task-notification>
+<task-id>a78edea5d2b4fcee1</task-id>
+<tool-use-id>toolu_01NwXoKiEuE8b6DGezSmVCfe</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/27f76a32-5e74-48c6-83eb-d4349cbb1b07/tasks/a78edea5d2b4fcee1.output</output-file>
+<status>completed</status>
+<summary>Agent "/code-review medium --max-findings all adr37-mac-…" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>The diff on `adr37-mac-metal` (commit c2e457c, 16 files, documentation only) produced 15 findings after dedup. I ran no verify pass, as the recipe asks. Both YAML specs under `docs/specs/` parse with ruby, and the added lines contain no em-dashes and no undefined REQ IDs. I did not run a full broken-link sweep; I only checked the two new anchors by hand.
+
+```json
+[
+  {
+    "file": "docs/30-inference-placement.md",
+    "line": 399,
+    "summary": "The claim that the Mac never falls back to the CPU 'because the app does not link the CPU reference' is wrong: the GGML_METAL=ON build still contains the ggml CPU and BLAS backends, so a missing Metal device can silently produce an all-CPU model.",
+    "failure_scenario": "On a Mac where no Metal device is found (or a VM), the code builds `llama_model_params.devices` from a null Metal lookup. The list ends up empty, llama.cpp places every layer on the CPU backend inside the Metal build, and inference runs on the CPU at the wrong latency. Nothing in the documented load path fails, because the safeguard relies on the CPU reference not being linked rather than on an explicit check that the Metal device is non-null and registered before the load."
+  },
+  {
+    "file": "docs/30-inference-placement.md",
+    "line": 533,
+    "summary": "The Metal-versus-CPU agreement check reuses MODEL-05's 0.01 tolerance, but existing evidence shows CPU-only builds on two devices already differ by 9.675e-03 (97 per cent of 0.01), and `n_ubatch` alone moves a readout by 1.78e-03.",
+    "failure_scenario": "M-2026-11-26 33.10 measured a 9.675e-03 difference between identical Metal-free builds on the Mac and the iPad. A build with every layer on the GPU uses different kernels and a different reduction order, so it can plausibly exceed 0.01 on some probability. The agreement row then fails and stops the Mac release for a numerical difference that is expected. The section does not cite this evidence or tag the 0.01 headroom as an [assumption]."
+  },
+  {
+    "file": "docs/30-inference-placement.md",
+    "line": 530,
+    "summary": "The GPU-execution probe installs a `cb_eval` callback in `bench/`, but nothing says the latency, footprint and agreement cases run without it. In llama.cpp the eval callback makes the scheduler split and synchronize the graph per node.",
+    "failure_scenario": "`bench/` runs each Metal case once with the callback installed and records p95 latency and peak footprint from the same run. The forced per-node synchronization inflates GPU latency, so 'Metal p95 lower than the CPU reference' fails, or the recorded numbers do not describe the production handler, which has no callback. The spec needs the placement probe to run separately from the timed and measured runs."
+  },
+  {
+    "file": "docs/30-inference-placement.md",
+    "line": 356,
+    "summary": "Static XCFrameworks (`BUILD_SHARED_LIBS=OFF`) clash with two parts of the design: the shared `decisions` command and `bench/` must link both the Metal build and the CPU reference build, which have the same symbols, and PERF-08 checks 'each linked runtime's SHA-256'.",
+    "failure_scenario": "A single `decisions` executable serves DEC-01 on the Metal build (`serve`) and compares against the CPU reference (`check`). Linking two static libraries of the same llama.cpp source gives duplicate `llama_*` and `ggml_*` symbols, so the link fails. Separately, after static linking the extension binary contains no separate runtime file to hash, so the 'linked runtime digest equals envelope' check (line 404, PERF-08) cannot be computed on the built product."
+  },
+  {
+    "file": "docs/20-enforcement.md",
+    "line": 133,
+    "summary": "PERF-08 now requires Safari-handler GPU-execution evidence on the floor Mac, but its stages stay 'P B I' and its command stays '`make check`; its own', with no device-lab (N) stage or device command.",
+    "failure_scenario": "A pipeline generated from the gate catalog schedules PERF-08 only on pre-push, Buildkite host and the inference repository. The GPU-execution row that is supposed to block a silently CPU-bound Mac build has no stage that runs it on the floor Mac, so the gate passes without the evidence. This conflicts with AGENTS.md rule 4: every mandatory rule needs a gate with a mechanism, command and stage."
+  },
+  {
+    "file": "docs/30-inference-placement.md",
+    "line": 536,
+    "summary": "The new requirement that 'the Buildkite Mac that runs DEC-01 must expose a Metal device' has no gate in docs/20 and is not reflected in the queue table of section 24.3, which still allows 'Buildkite hosted macOS'.",
+    "failure_scenario": "DEC-01 runs on a hosted macOS VM without paravirtualized Metal. `decisions serve` on the Metal build either fails to load (by design) or runs on the CPU (see the first finding), so the selfcheck is red or validates a build that does not ship. Nothing catches the host mismatch, and AGENTS.md rule 4 makes this guidance only."
+  },
+  {
+    "file": "docs/30-inference-placement.md",
+    "line": 398,
+    "summary": "The text says 'If the Metal device cannot be created, the load fails and the governor's fail-open path applies (29.9)', but section 29.9's governor table has no signal or action for a failed model load.",
+    "failure_scenario": "An implementer looks up the cited 29.9 path for a Metal device failure and finds only memory, latency, thermal and stale-marker rows. The handler's behaviour on that failure (which status is shown, whether the load is retried each item) is undefined, and there is no gate that tests it."
+  },
+  {
+    "file": "docs/30-inference-placement.md",
+    "line": 531,
+    "summary": "The peak row's pass condition 'at most the contract's engine peak plus the product entries (PERF-03)' is circular: `engine_peak_mb` is null and task 078 writes it from this same qualifying run.",
+    "failure_scenario": "While the engine peak is null, the comparison is undefined. Once task 078 writes the peak from this measurement, the check compares the measurement with itself and always passes. The row should bound the peak by the engine ledger sum (321.7 MB) or the 730 MB cap instead."
+  },
+  {
+    "file": "docs/30-inference-placement.md",
+    "line": 531,
+    "summary": "The wired-memory check uses the system-wide wired page count from `host_statistics64` as a per-process signal, with a threshold equal to the 283.6 MB of steady entries.",
+    "failure_scenario": "On the floor Mac, Safari, WindowServer and other GPU clients change system wired memory by tens to hundreds of MB between readings. A real partial wiring of the weights can be hidden by other processes releasing memory, or a clean run can fail because another process wired memory. The check that 'decides the residency question' is not deterministic, and nothing requires a controlled baseline."
+  },
+  {
+    "file": "docs/r1-delivery/tasks/069-runtime-build-and-envelope.md",
+    "line": 26,
+    "summary": "Task 069 records every binary digest per slice, but the profiles spec status (docs/specs/decision-profiles.example.yaml line 10) says binary digests stay null until the qualifying tier, which is task 078.",
+    "failure_scenario": "One agent following task 069 writes the digests. Another follows the spec status and leaves them null until 078, and task 078 step 3 does not list digests among the values it writes. PERF-08's digest check then has no value to compare against, or reviewers disagree about which task owns it."
+  },
+  {
+    "file": "docs/30-inference-placement.md",
+    "line": 340,
+    "summary": "The macOS CPU-backend cell says the CPU reference is what `decisions check` compares against, but MODEL-05 runs `decisions check` 'on each backend its profile allows', and the Mac profile allows only `backend: metal` (`metal: required`).",
+    "failure_scenario": "The `decisions check` implementation follows the profile and never runs the CPU reference on the host, so the host-side Metal-versus-CPU comparison promised here never happens. Alternatively it runs the reference against a profile that forbids it. Either way the contract and the CPU-backend cell disagree about who runs the reference."
+  },
+  {
+    "file": "docs/30-inference-placement.md",
+    "line": 340,
+    "summary": "The macOS cell now presents the CPU backend as the 'CPU reference', but the evidence column still cites the Mac pico peaks of 248 and 414 MB as CPU evidence. The same change says those rows were taken with Metal linked and part of the graph on the GPU.",
+    "failure_scenario": "A reader or BUDGET-03 reviewer takes 248 and 414 MB as the CPU reference's measured footprint. Those numbers include the 74 to 76 MB Metal charge, which contradicts the Envelope row (line 488), so the reference build has no real measurement behind it."
+  },
+  {
+    "file": "docs/specs/decision-profiles.example.yaml",
+    "line": 192,
+    "summary": "The Mac ledger takes the 38.1 MB first-use peak of the Metal no-copy buffer as a transient but drops the measured 1.95 MB that stays after 60 s. It also counts a first-decode GPU transient as live 'during the load' in the load reservation (29.9).",
+    "failure_scenario": "The 1.95 MB residual is charged nowhere, so the steady sum understates the post-first-use footprint. The load guard's reservation formula ('largest transient that can be live during the load') also mislabels a transient that occurs at first decode, so its arithmetic (418.2 MB available, 408.3 MB footprint) depends on a definition the entry does not meet."
+  },
+  {
+    "file": "docs/30-inference-placement.md",
+    "line": 532,
+    "summary": "The latency row records the cold load time and the Metal library compile time, but gives neither a pass condition, although embedding the shader source (`GGML_METAL_EMBED_LIBRARY=ON`) makes every fresh handler process compile the Metal library before its first item.",
+    "failure_scenario": "Each Safari relaunch or handler restart pays the 37.7 MB library compile and its latency before the first decision. A regression in cold-start time, which the 29.8 fresh-process protocol makes the common case, cannot fail any check."
+  },
+  {
+    "file": "docs/29-device-performance.md",
+    "line": 214,
+    "summary": "A rewrapped prose line in the ledger-totals paragraph is about 120 columns long, unlike the surrounding text that wraps at 80.",
+    "failure_scenario": "The diff for this paragraph is harder to read and later edits produce noisy rewraps. This is cosmetic: AGENTS.md sets the 80-column limit for diagrams, not prose, so it is a style inconsistency rather than a rule violation."
+  }
+]
+```</result>
+<usage><subagent_tokens>150090</subagent_tokens><tool_uses>22</tool_uses><duration_ms>253632</duration_ms></usage>
+</task-notification>

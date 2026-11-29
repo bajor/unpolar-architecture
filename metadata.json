@@ -1,0 +1,62 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01M8M3MEFZ1F62B21V74FWH20H",
+  "strategy": "manual-commit",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "README.md",
+    "agents/unpolar-inference/AGENTS.md",
+    "agents/unpolar/AGENTS.md",
+    "agents/unpolar/platform/apple/AGENTS.md",
+    "docs/01-executive-summary.md",
+    "docs/04-component-architecture.md",
+    "docs/12-technology-decisions.md",
+    "docs/18-risks-and-unknowns.md",
+    "docs/20-enforcement.md",
+    "docs/24-buildkite-automation.md",
+    "docs/29-device-performance.md",
+    "docs/30-inference-placement.md",
+    "docs/adr/0037-inference-repository.md",
+    "docs/r1-delivery/tasks/069-runtime-build-and-envelope.md",
+    "docs/r1-delivery/tasks/078-decision-runtime-qualification.md",
+    "docs/specs/decision-profiles.example.yaml",
+    "docs/specs/memory-ledger.example.yaml"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 20,
+    "cache_creation_tokens": 17620,
+    "cache_read_tokens": 2099411,
+    "output_tokens": 11855,
+    "api_call_count": 9,
+    "subagent_tokens": {
+      "input_tokens": 6,
+      "cache_creation_tokens": 47447,
+      "cache_read_tokens": 138331,
+      "output_tokens": 448,
+      "api_call_count": 3
+    }
+  },
+  "redaction": {
+    "replacements": 0,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
