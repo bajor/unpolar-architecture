@@ -1,0 +1,17 @@
+<pasted_content id="1a78">
+Revise ADR-0037 decision 2 so R1 uses Metal for inference on supported
+Macs. Build the macOS llama.cpp XCFramework with GGML_METAL=ON and
+configure BasalRuntime to dispatch model work to the GPU. Keep the
+iPhone/iPad build Metal-free with GGML_METAL=OFF.
+
+Update the platform build contracts, binary digests, memory ledgers and
+PERF-08. Require evidence of actual GPU execution on Mac and verify that
+the mobile binary has no Metal linkage.
+
+Treat the reported 1.5× speedup and 74–76 MB overhead as feasibility
+measurements. Specify real Safari handler checks for latency, peak memory
+and numerical agreement with the CPU reference. Use the existing 730 MB
+Mac and 130 MB mobile footprint caps.
+</pasted_content id="1a78">
+
+ commit push to main when done
