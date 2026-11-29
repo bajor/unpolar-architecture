@@ -26,7 +26,7 @@ regression or a missing row cannot pass, under the
 
 Every scenario carries `@task-059` and `@REQ-EFFICIENCY`.
 
-- **B1.** Given the synthetic X and YouTube scroll and capture workloads,
+- **B1.** Given the synthetic X scroll and capture workloads,
   with cold handler starts, repeated transitions and a long retained
   history, when they run on the floor iPhone, iPad and Mac, then each run
   records collection latency, allocations, kernel peak, page work, Safari

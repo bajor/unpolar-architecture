@@ -29,11 +29,12 @@ Every scenario carries `@task-061`.
   already runs the extension and allows it on the sites the guide uses,
   when a fresh session follows every other step of the guide in order, then
   every journey it documents, from the agreement through site choice,
-  filters, models and imported sites to withdrawal, reaches the result the
-  guide states, with no missing step (`@agent`, `@device`).
-- **B2.** Given the guide, when it is searched for sync, export, training
-  and anonymity, then every mention of the first three is labeled
-  unsupported in R1, and redaction is never called anonymization.
+  filters, models, imported sites and iCloud sync with the configuration
+  history to withdrawal, reaches the result the guide states, with no
+  missing step (`@agent`, `@device`).
+- **B2.** Given the guide, when it is searched for export, training and
+  anonymity, then every mention of the first two is labeled unsupported in
+  R1, and redaction is never called anonymization.
 - **B3.** Given the `verify-unpolar` skill, when a fresh session runs it for
   each module, then each section uses an explicit destination, synthetic
   fixtures and its reset procedure, and observes the result it states
@@ -45,8 +46,14 @@ Every scenario carries `@task-061`.
   imports, is on until the user turns it off, and reads nothing until Safari
   allows it.
 - **B6.** Given the guide, when its filter steps are read, then they describe
-  each site's own ordered filters, each a question with 2 to 5 answers the
-  user edits, one or several of which hide an item.
+  one filter for each domain, a question with 2 to 5 answers the user edits,
+  one or several of which hide an item, and a new filter for a domain that
+  replaces the old one only after the user confirms.
+- **B7.** Given the guide, when its sync steps are read, then they say that
+  sync is on by default after the agreement and is turned off in Settings,
+  that the agreement and Safari's website access stay on each device, and
+  how to restore an earlier configuration and delete the configuration
+  with its history.
 
 ## Architecture scenarios
 
@@ -64,12 +71,13 @@ On disposable branches:
 - Describe redaction as anonymization in the guide: B2 fails.
 - Add a real account name to an example: B4 fails.
 - Tell the reader to turn each site on before use: B5 fails.
-- Describe one filter as shared by every site: B6 fails.
+- Describe two filters for one domain: B6 fails.
+- Say that the agreement syncs to the user's other devices: B7 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B6, A1, A2 and the deviations above. The guide's Safari enablement and
+B7, A1, A2 and the deviations above. The guide's Safari enablement and
 website-access steps are the one-time manual device-lab step that no
 automation can perform
 ([section 29.7](../../29-device-performance.md#297-metrics-and-benchmarks)),

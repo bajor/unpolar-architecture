@@ -35,11 +35,11 @@ Every scenario carries `@task-063`.
 - **B3.** Given a registry shortened so that a mandatory R1 capability has
   no module, when release validation runs, then it fails naming the missing
   R1 case instead of selecting no work.
-- **B4.** Given a payload that holds a sync, export, training or Premium
-  dependency, or a model asset other than the scheduled prebuilt defaults,
-  when `tools/repo check-release` inspects it, then it fails naming the
-  module or asset, while the decision runtime and the prebuilt defaults
-  pass (REL-01).
+- **B4.** Given a payload that holds a `training-export`, training or
+  Premium dependency, or a model asset other than the scheduled prebuilt
+  defaults, when `tools/repo check-release` inspects it, then it fails
+  naming the module or asset, while `device-sync`, the decision runtime and
+  the prebuilt defaults pass (REL-01).
 - **B5.** Given the sealed payload, and a copy with a fixture host added to
   its manifest, when task 020a's fixture-host and resource exclusion runs on
   both, then the payload passes and the copy fails naming the host.
@@ -66,6 +66,7 @@ On disposable branches:
 - Let `perf-summary` accept a result with another digest: B2 fails.
 - Let release validation pass when a module is missing: B3 fails.
 - Let `tools/repo check-release` ignore training dependencies: B4 fails.
+- Let `tools/repo check-release` reject the `device-sync` module: B4 fails.
 - Skip the fixture-host exclusion for the sealed payload: B5 fails.
 
 ## Acceptance

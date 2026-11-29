@@ -23,9 +23,10 @@ declined, outdated or withdrawn authorization, under the
 
 ## Behavior scenarios
 
-Every scenario carries `@task-041` and `@REQ-INFORMED-CONSENT`, and B8 also
-`@REQ-SITE-CHOICE`. Journeys drive the app through the accessibility tree
-and read authorization from the extension's native handler.
+Every scenario carries `@task-041` and `@REQ-INFORMED-CONSENT`, B8 also
+`@REQ-SITE-CHOICE` and B10 `@REQ-SENSITIVE-BY-DEFAULT`. Journeys drive the
+app through the accessibility tree and read authorization from the
+extension's native handler.
 
 - **B1.** Given a fresh install, when the app opens, then it shows exactly
   one agreement with its full texts, its summary and one acceptance control
@@ -43,7 +44,7 @@ and read authorization from the extension's native handler.
   user chooses erasure.
 - **B6.** Given the onboarding, when its site list and texts are read, then
   every site is on, no text claims anonymity and no control concerns
-  models, sync, export or training.
+  models, export or training, and no text says they already work.
 - **B7.** Given synthetic rows and the agreement withdrawn, and separately an
   outdated document set, when the app opens, then the approved deletion
   controls are reachable without a new acceptance, and collection stays
@@ -55,6 +56,11 @@ and read authorization from the extension's native handler.
 - **B9.** Given the packaged summary, when its sites bullet is read, then it
   says that every supported site, including one an update adds, is on until
   the user turns it off, and that a site turned off stays off.
+- **B10.** Given the packaged summary, when its iCloud bullet is read, then
+  it says that sync is on by default, stores captures in the user's own
+  iCloud, is confirmed by this agreement and can be turned off, and that
+  with sync on the sites, imported site documents and filters are the same
+  on every device and the 100 most recent versions can be restored.
 
 ## Architecture scenarios
 
@@ -75,11 +81,12 @@ On disposable branches:
 - Erase collected rows on withdrawal: B5 fails.
 - Keep the onboarding's off on screen without committing it: B8 fails.
 - Package a summary whose sites bullet says every site starts off: B9 fails.
+- Package a summary without the iCloud bullet: B10 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B9, A1 to A3 and the deviations above. Task 062 audits the completed legal
+B10, A1 to A3 and the deviations above. Task 062 audits the completed legal
 behavior later; these scenarios assert authorization and consent identity,
 not styling. The retention controls arrive with task 055, and 055-bdd checks
 that they stay reachable without a new acceptance.

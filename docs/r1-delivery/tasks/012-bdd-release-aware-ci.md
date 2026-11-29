@@ -10,7 +10,7 @@ status: Planned
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [012](012-release-aware-ci.md) generates CI that agrees with
-local validation, cannot silently omit a current check and pulls no sync,
+local validation, cannot silently omit a current check and pulls no future
 export or training work into R1, under the
 [follow-up protocol](../bdd-follow-ups.md).
 
@@ -47,7 +47,9 @@ diff.
   P01's unconditional validation, the POL-01 and PKG-01 block and task P15's
   evidence steps are still present.
 - **A3.** Given the R1 registry, when steps are generated, then no step runs
-  a sync, export or training case (REL-01).
+  an export or training case (REL-01). R1's sync cases are scheduled
+  ([ADR-0043](../../adr/0043-icloud-sync-ships-in-r1.md)), so this scenario
+  does not treat them as future work.
 
 ## Seeded deviations
 

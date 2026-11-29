@@ -11,8 +11,9 @@ status: Planned
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 R1 storage, diagnostics and traffic the merged task
 [057](057-storage-and-privacy-audit.md) audited stay inside the protected
-local boundary, so that the audit repeats on every later candidate instead
-of standing as a one-time report, under the
+boundary of the user's devices and, while sync is on, their private CloudKit
+database, so that the audit repeats on every later candidate instead of
+standing as a one-time report, under the
 [follow-up protocol](../bdd-follow-ups.md). Every scenario uses recognizable
 synthetic text.
 
@@ -25,7 +26,7 @@ synthetic text.
 
 ## Behavior scenarios
 
-Every scenario carries `@task-057`; B1 to B3 also carry
+Every scenario carries `@task-057`; B1 to B3, B7 and B8 also carry
 `@REQ-SENSITIVE-BY-DEFAULT`, B4 and B5 `@REQ-NO-COLLECTION`, and B6
 `@REQ-PII-REDACTION` and `@REQ-MINUS-UNDO`.
 
@@ -44,16 +45,24 @@ Every scenario carries `@task-057`; B1 to B3 also carry
   to a fallback location, and no crash report or error description holds
   selected or candidate text, a filter question or a probability
   (`@device`).
-- **B4.** Given the agreement, settings, data listing, statistics, removal
-  and filter-editor actions, when product-originated traffic is observed
-  apart from the website's own loading, then the product sends no request
-  (`@device`).
-- **B5.** Given a model import the user starts from a URL, when traffic is
-  observed, then that download is the only product-originated request, and
-  it meets SEC-02's transit rules.
+- **B4.** Given iCloud sync turned off, and the agreement, settings, data
+  listing, statistics, removal and filter-editor actions, when
+  product-originated traffic is observed apart from the website's own
+  loading, then the product sends no request and reaches no CloudKit
+  endpoint (`@device`).
+- **B5.** Given iCloud sync turned off and a model import the user starts
+  from a URL, when traffic is observed, then that download is the only
+  product-originated request, and it meets SEC-02's transit rules.
 - **B6.** Given every file B1 lists, when the files are scanned for the
   unredacted fixture values and for the text of unmarked items other than
   the OK samples, then none holds them (`@device`).
+- **B7.** Given iCloud sync on, with captures, a removal and a configuration
+  edit synced, when the same files are listed, then the sync change state,
+  its outbox and the stored configuration follow the rule of B1
+  (`@device`).
+- **B8.** Given iCloud sync on and the actions of B4, when product-originated
+  traffic is observed, then it reaches only the user's private CloudKit
+  database (SEC-01, `@device`).
 
 ## Architecture scenarios
 
@@ -72,10 +81,15 @@ On disposable branches:
 - Write a capture's temporary file to the app's private container: B1 fails.
 - Put the filter question in an error description: B3 fails.
 - Send a request when the statistics screen opens: B4 fails.
+- Write the sync outbox to the app's private container: B7 fails.
+- Send synced records to an endpoint other than the private database: B8
+  fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B6, A1, A2 and the deviations above. Observations that no tool on a
-required platform can make, such as a full backup-exclusion experiment, are
-listed in the handoff as having no observation point.
+B8, A1, A2 and the deviations above. The handoff cites 083-bdd A3 and 084-bdd
+A2, which read the sensitive fields as encrypted values in the CloudKit
+fake. Observations that no tool on a required platform can make, such as a
+full backup-exclusion experiment, are listed in the handoff as having no
+observation point.

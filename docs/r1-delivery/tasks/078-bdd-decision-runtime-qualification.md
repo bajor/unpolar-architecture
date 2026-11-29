@@ -60,8 +60,8 @@ Every scenario carries `@task-078`; B2 to B4, B8 and B9 also carry
   item and not while idle, on the CPU reference neither signal appears, and
   no latency, footprint or agreement row comes from a probe case (`@device`).
 - **B9.** Given fixture Mac records with a missing GPU-execution signal, a
-  Metal p95 at the cap not lower than the CPU reference's, and a probability
-  more than 0.01 from the reference's, one per record, when the
+  Metal p95 with the one filter not lower than the CPU reference's, and a
+  probability more than 0.01 from the reference's, one per record, when the
   qualification reads each, then it stops the Mac release for the owner's
   choice, and `contract/profiles.yaml` still names the Metal build.
 

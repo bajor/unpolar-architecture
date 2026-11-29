@@ -10,8 +10,9 @@ status: Planned
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [073](073-filters-and-filter-gates.md) keeps filters immutable
-and user-owned, decides coverage in one pure gate and asks each item only its
-site's active filters, under the [follow-up protocol](../bdd-follow-ups.md).
+and user-owned, holds at most one filter per registrable domain, decides
+coverage in one pure gate and asks each item only the active filter of its
+page's domain, under the [follow-up protocol](../bdd-follow-ups.md).
 
 ## Read first
 
@@ -30,13 +31,16 @@ carry `@REQ-AGENCY`.
 - **B2.** Given a filter of five answers that hides on the second and the
   fourth, when an item is decided, then it is covered only when the
   probabilities of those two answers sum to more than the threshold.
-- **B3.** Given X and YouTube each holding 10 filters, one of each switched
-  off, when the user adds an 11th to either, or one to a fixture site in
-  neither the catalog nor the saved imports, then `FilterTransition` refuses
-  it naming `max_filters_per_site` or the site, and no site's list changes.
-- **B4.** Given a page on a site, when its items are evaluated, then only the
-  site's active filters are asked, in its order, all of them even after one
-  gate fires, and a covered item names the first of them whose gate fires.
+- **B3.** Given a filter for `example.com`, when the user adds another from
+  a page on `www.example.com`, or one for a domain no pattern of a catalog
+  site or saved import names, then `FilterTransition` refuses it naming the
+  held filter or the domain and changes nothing; an add for a second
+  fixture site's domain is accepted.
+- **B4.** Given a page on `www.example.com`, with active filters for
+  `example.com` and for another domain, when its items are evaluated, then
+  only the `example.com` filter is asked, one question per item, and a
+  covered item names it; a second fixture site on `example.com` asks the
+  same filter.
 - **B5.** Given a covered item, when the user changes the threshold or the
   hiding answers, then coverage changes from the cached probabilities with no
   new inference; when the user changes the question or an answer's text, the
@@ -47,17 +51,21 @@ carry `@REQ-AGENCY`.
   and thresholds of 0.00, 1.00 and 0.83, when each is built into the
   `FilterDefinition` of an `AddFilter` command, then the construction is
   refused naming its limit, and the filter revision is unchanged.
-- **B7.** Given a site with three active filters and one switched off, and an
-  active filter of another site, when the handler serves task 072a's
-  `InferencePort` for that site, then a fake `DecisionEngine` at the pinned
-  package's boundary gets per item exactly those three questions, in order,
-  with the request's site, profile, artifact identity and context revision.
+- **B7.** Given X with an active filter for `x.com` and a switched-off one
+  for `twitter.com`, when the handler serves task 072a's `InferencePort`
+  for a page on `x.com`, then a fake `DecisionEngine` at the pinned
+  package's boundary gets per item only the `x.com` question, with the
+  request's site, domain, profile, artifact identity and context revision,
+  and for a page on `twitter.com` no request.
 - **B8.** Given a filter with the answers yes, no and maybe that hides on
   maybe, when an `EditFilter` command moves maybe to the first place and
   changes its text, then that answer is still the only hiding answer.
 - **B9.** Given an item decided through task 072a's `InferencePort`, when the
   same item and filter are requested again with the same model tuple, then the
   cache answers with no engine call; with another tuple, the engine is asked.
+- **B10.** Given a filter for `example.com`, when `ReplaceFilter` names it,
+  then only the new filter, with a new `FilterId`, is on `example.com`; a
+  replace naming a filter the domain no longer holds is refused as stale.
 
 ## Architecture scenarios
 
@@ -75,17 +83,18 @@ carry `@REQ-AGENCY`.
 On disposable branches:
 
 - Cover an item whose sum equals the threshold: B1 fails.
-- Evaluate a page with the active filters of every site: B4 fails.
+- Ask a page every active filter, whatever its domain: B4 fails.
 - Run inference again after a threshold change: B5 fails.
-- Let the port ask the active filters of every site: B7 fails.
-- Accept an add to a site in neither the catalog nor the saved imports: B3
-  fails.
+- Let the port ask an item more than one question: B7 fails.
+- Accept a second filter for `example.com` from `www.example.com`: B3 fails.
+- Accept an add for a domain no site names: B3 fails.
+- Keep the old filter beside the new one on a replace: B10 fails.
 - Keep the hiding answers by position: B8 fails.
 - Leave the model tuple hash out of the cache key: B9 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B9, A1 to A3 and the deviations above. B6 takes its limits from
+B10, A1 to A3 and the deviations above. B6 takes its limits from
 [section 7](../../07-module-catalog-contracts.md#common-contract-vocabulary);
 B7 and B9 check task 072a's port, unobservable before this task adds filters.

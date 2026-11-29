@@ -30,9 +30,9 @@ Every scenario carries `@task-055`; B1 to B5 also carry
   app relaunches, then the store no longer holds that row, keeps the pair's
   other row as task 002 specifies, and the list explains the now incomplete
   pair.
-- **B2.** Given rows on two sites, when the user cancels remove-all, then no
-  row is removed; when the user confirms it and the app relaunches, then the
-  store holds no row.
+- **B2.** Given rows on X and on a fixture catalog site, when the user
+  cancels remove-all, then no row is removed; when the user confirms it and
+  the app relaunches, then the store holds no row.
 - **B3.** Given a removal whose command fails, and one still queued, when the
   screen updates, then it shows failure or pending, never success, and the
   row stays listed until the durable completion.

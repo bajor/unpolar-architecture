@@ -49,9 +49,10 @@ consent and generations are inputs to the feature's public transitions.
   transition targets (GEN-01).
 - **A2.** Given the commit under test, when PURE-01 runs, then the transitions
   read no clock, randomness or IO.
-- **A3.** Given the model and the transitions, when their states are listed,
-  then none is a sync, model, training, rhetoric-label or category state
-  (REL-01).
+- **A3.** Given the local-capture model and the transitions, when their
+  states are listed, then none is a sync, model, training, rhetoric-label or
+  category state, as task 033 excludes them; sync gets its own FORM-01
+  model in task 083.
 
 ## Seeded deviations
 

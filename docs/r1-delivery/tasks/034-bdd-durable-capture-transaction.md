@@ -53,7 +53,8 @@ no model installed.
   (PRIV-01).
 - **A2.** Given the commit under test, when DEP-01 runs, then the capture path
   uses the redactor of task 027 and the cut of task 028, defines neither
-  again, and depends on no inference, sync or export module (REL-01).
+  again, and depends on no inference, sync or export module, as the
+  registry's `feedback-collection` edges declare.
 - **A3.** Given an active profile value marked unmeasured, when BUDGET-04
   runs and a capture is attempted, then both fail and nothing is committed.
 

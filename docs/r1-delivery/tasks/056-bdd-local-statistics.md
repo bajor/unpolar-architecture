@@ -38,7 +38,8 @@ Every scenario carries `@task-056`; B1 to B4 also carry
 - **B4.** Given the chart, when it is read through the accessibility tree,
   then its text alternative states the same counts as the chart.
 - **B5.** Given the statistics opening and updating, when the device's
-  network traffic is observed, then the app sends no request.
+  network traffic is observed, then the app sends no request other than
+  sync's requests to the user's private CloudKit database.
 
 ## Architecture scenarios
 
@@ -50,7 +51,7 @@ Every scenario carries `@task-056`; B1 to B4 also carry
   complete and every row is still stored afterwards, because statistics
   expire nothing.
 - **A3.** Given the statistics screen, when its statuses are read, then none
-  is an exported, synced or training status (REL-01).
+  is an exported or training status (REL-01).
 
 ## Seeded deviations
 

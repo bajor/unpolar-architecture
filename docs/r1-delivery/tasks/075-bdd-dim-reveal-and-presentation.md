@@ -10,7 +10,7 @@ status: Planned
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [075](075-dim-reveal-and-presentation.md) dims a covered item
-with the name of the first filter in its site's order that covers it, keeps
+with the name of its page's domain's filter that covers it, keeps
 every covered item revealable, never dims without a current decision and
 takes work only from the active tab, under the
 [follow-up protocol](../bdd-follow-ups.md).
@@ -27,7 +27,7 @@ Every scenario carries `@task-075`; B1 to B4 also carry
 `@REQ-REVEAL-PRECEDENCE`, B5, B7 and B8 `@REQ-EFFICIENCY`, and B9
 `@REQ-USER-FILTERS`.
 
-- **B1.** Given an item covered by a named filter on each bundled site, when
+- **B1.** Given an item covered by a named filter on an X fixture page, when
   the page shows it, then it is dimmed with that filter's name and a reveal
   control.
 - **B2.** Given a dimmed item, when the user reveals it and reloads the page
@@ -54,9 +54,9 @@ Every scenario carries `@task-075`; B1 to B4 also carry
   then no waiting item of the earlier activation reaches the engine, the
   item running at the switch is decoded once and later served from the
   cache, and a cached item is answered without waiting for the executor.
-- **B9.** Given an item that two active filters of its site cover, when the
-  page shows it, then it is dimmed with the name of the first of them in the
-  site's order.
+- **B9.** Given X fixture pages on `x.com` and on `twitter.com`, each domain
+  with its own active filter that covers the same synthetic item, when each
+  page shows it, then it is dimmed with the name of its own domain's filter.
 
 ## Architecture scenarios
 
@@ -77,7 +77,7 @@ On disposable branches:
 - Accept item messages from a tab that is not active: B5 fails.
 - Apply a reply whose tab is active again under a newer token: B7 fails.
 - Decode the waiting items of an earlier activation: B8 fails.
-- Name the last covering filter in the site's order: B9 fails.
+- Name the filter of X's first domain on every X page: B9 fails.
 
 ## Acceptance
 

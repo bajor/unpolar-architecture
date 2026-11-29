@@ -10,9 +10,9 @@ status: Planned
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [082a](082a-run-imported-sites.md) runs an imported site through
-the same host as a bundled plugin, only while the site is on and granted,
-and never for a broader pattern than its document declares, under the
-[follow-up protocol](../bdd-follow-ups.md).
+the bundled plugins' host only while it is on and granted, for no broader
+pattern than its document declares, and apart from X's activation, sampling
+and failures, under the [follow-up protocol](../bdd-follow-ups.md).
 
 ## Read first
 
@@ -23,9 +23,9 @@ and never for a broader pattern than its document declares, under the
 
 ## Behavior scenarios
 
-Every scenario carries `@task-082a` and `@REQ-IMPORTED-SITES`; B2 and B4
-also carry `@REQ-SITE-CHOICE`, B1 `@REQ-REVEAL-PRECEDENCE` and B3
-`@REQ-MINUS-UNDO`.
+Every scenario carries `@task-082a` and `@REQ-IMPORTED-SITES`; B2, B4 and
+B8 also carry `@REQ-SITE-CHOICE`, B1 `@REQ-REVEAL-PRECEDENCE`, and B3 and
+B7 `@REQ-MINUS-UNDO`.
 
 - **B1.** Given an imported fixture document that is on and granted, with an
   active fixture filter of its site, when its fixture page loads, then an
@@ -46,11 +46,20 @@ also carry `@REQ-SITE-CHOICE`, B1 `@REQ-REVEAL-PRECEDENCE` and B3
   document's patterns; when access is denied, the site stays
   `NeedsSafariAccess` with its switch on and the engine is not registered.
 - **B5.** Given an imported document whose rule matches nothing on its
-  fixture page, when the page loads, then the site's status shows
-  `Degraded` and nothing on the page is dimmed.
+  fixture page, beside an open X page, when both load, then the imported
+  site shows `Degraded` and dims nothing while X keeps collecting; with X's
+  markup broken instead, X shows `Degraded` and the imported site collects.
 - **B6.** Given the engine registered for an imported site that is on, when
   Safari restarts, then the registration survives, and a site turned off
   before the restart stays unregistered (`@device`).
+- **B7.** Given pending marks on X and on the imported site, when items
+  scroll past on each and the store reopens after a replay and a restart,
+  then each mark's OK sample comes from, and stays with, its own site and
+  page session.
+- **B8.** Given X on with the imported site off, then the reverse, then all
+  filtering off, with fixture pages of both open in several tabs, when each
+  change is made in the popup or the app, then it reaches the open tabs, and
+  a site that is off reads nothing and shows no control.
 
 ## Architecture scenarios
 
@@ -66,6 +75,10 @@ also carry `@REQ-SITE-CHOICE`, B1 `@REQ-REVEAL-PRECEDENCE` and B3
   inspection run, then they find no `eval`, `new Function`, `Blob` or
   `data:` script URL, no `scripting.executeScript` with imported text and no
   dynamic import of stored text.
+- **A5.** Given B5's failing imported page and captures on both sites, when
+  the pages close and the extension's storage and diagnostics are searched,
+  then no item of the failing page was extracted by any extractor, and no
+  raw text of either site remains outside the stored pairs.
 
 ## Seeded deviations
 
@@ -76,8 +89,12 @@ On disposable branches:
 - Request the manifest's whole optional host pattern: B4 fails.
 - Turn the site off when Safari's prompt is declined: B4 fails.
 - Treat the engine's `Degraded` report as a healthy page: B5 fails.
+- Let the OK-sample pool span both sites: B7 fails.
+- Pause all collection when one site degrades: B5 fails.
+- Fall back to a generic extractor for a broken site: A5 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B6, A1 to A4 and the deviations above.
+B8, A1 to A5 and the deviations above; B5, B7, B8 and A5 carry card 053's
+isolation checks.

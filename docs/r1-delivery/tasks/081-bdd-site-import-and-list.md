@@ -12,8 +12,8 @@ status: Planned
 merged task [081](081-site-import-and-list.md) shows the user exactly what a
 pasted document declares before anything is saved, saves it on, and lists
 and removes it beside the bundled sites without touching collected rows,
-under the [follow-up protocol](../bdd-follow-ups.md). The scenarios drive
-the containing app and the popup through the accessibility tree.
+under the [follow-up protocol](../bdd-follow-ups.md), through the
+accessibility trees of the containing app and the popup.
 
 ## Read first
 
@@ -29,12 +29,13 @@ also carry `@REQ-SITE-CHOICE`, B6 `@REQ-INFORMED-CONSENT`, and B9 and B10
 
 - **B1.** Given a valid fixture document, when the user pastes it into the
   import screen, then the preview shows its name, every match pattern, every
-  selector and its digest, with the statement that the app checked the
-  document's format and not where it came from, and nothing is stored
-  before the user confirms.
-- **B2.** Given a fixture document that breaks one rule, when the user
-  pastes it, then the screen shows the refusal with the field and the
-  limit, offers no confirmation and stores nothing.
+  selector and its digest, with the statements that the app checked the
+  document's format and not where it came from, and that its selectors can
+  name any text, including a person's name, which redaction does not always
+  remove; nothing is stored before the user confirms.
+- **B2.** Given a fixture document that breaks one rule, when it is pasted,
+  then the refusal names the field and the limit, no confirmation is offered
+  and nothing is stored.
 - **B3.** Given a confirmed import, when the user opens the app's site
   settings and the extension popup, then the site is listed in both beside
   the bundled sites, with its switch on and the status line of its Safari
@@ -58,14 +59,14 @@ also carry `@REQ-SITE-CHOICE`, B6 `@REQ-INFORMED-CONSENT`, and B9 and B10
 - **B8.** Given an imported site the user turned off and then removed, when
   the user pastes and confirms the same text again, then the site is on,
   because its stored off was removed with it.
-- **B9.** Given an imported site with two filters, when the user removes the
-  site, then the confirmation names the two filters, and after confirming,
-  the site and both filters are gone in one configuration revision.
-- **B10.** Given a fixture catalog whose bundled plugin supersedes a saved
-  document with filters, when the user opens that site in the app, then its
-  filters stay listed with it and no new filter can be added there; a filter
-  the user copies to the bundled plugin is then asked about that site's
-  items.
+- **B9.** Given an imported site whose domain holds a filter, when the user
+  removes it, then the confirmation names the filter, and the site and the
+  filter go in one configuration revision; with a second saved document on
+  that domain, no filter is named and the filter stays.
+- **B10.** Given a bundled fixture plugin that supersedes a saved document
+  on its domain, with filters for that domain and for one only the document
+  named, when the plugin's fixture page loads, then the first covers an item
+  there and the second is listed inactive under "No site covers this domain".
 
 ## Architecture scenarios
 
@@ -89,8 +90,8 @@ On disposable branches:
 - Delete the site's rows when it is removed: B4 fails.
 - Ask Safari for access from the app when the site is turned on: B7 fails.
 - Keep a removed site's stored off: B8 fails.
-- Remove the site but keep its filters: B9 fails.
-- Offer a new filter on a superseded document: B10 fails.
+- Keep an uncovered domain's filter, or drop a covered one: B9 fails.
+- Drop the filters of a superseded document's domains: B10 fails.
 - Write the revision outside the App Group container: A1 fails.
 
 ## Acceptance

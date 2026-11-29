@@ -47,8 +47,11 @@ and B5 `@REQ-NO-COLLECTION` and `@REQ-FREE`.
   they declare no data the developer collects, no account and no purchase.
 - **B6.** Given the shipped Terms, Privacy Policy and summary, when they are
   compared with the R1 scope, then they describe local classification, user
-  filters, model import and imported sites as shipped, and claim no sync,
-  export or training.
+  filters, model import, imported sites and iCloud sync, on by default, as
+  shipped, and claim no export or training.
+- **B7.** Given `platform/apple/legal/app-privacy.yaml`, when it is read,
+  then it states the iCloud storage of the synced data, as the App Privacy
+  record must.
 
 ## Architecture scenarios
 
@@ -67,11 +70,14 @@ On disposable branches:
 - Package a document that differs from its recorded digest: B1 fails.
 - Remove the reason of one required-reason API: B2 fails.
 - Drop the capture tokenizer's notice from the Acknowledgements: B3 fails.
+- Describe iCloud sync in the summary as off until the user turns it on: B6
+  fails.
+- Remove the iCloud storage from `app-privacy.yaml`: B7 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B6, A1, A2 and the deviations above. The scenarios check agreement between
+B7, A1, A2 and the deviations above. The scenarios check agreement between
 declarations and observed behavior; they establish no legal conclusion. The
 live fetch of the hosted policy and the policy link in the App Store Connect
 record are recorded once in the handoff, because a plain scenario reaches

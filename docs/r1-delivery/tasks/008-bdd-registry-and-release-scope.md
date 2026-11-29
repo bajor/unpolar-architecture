@@ -31,9 +31,11 @@ registries.
 - **B2.** Given a path that leaves the repository, a path that differs from
   another only by case, and a symlink that escapes its module, when the
   registry check runs, then each fails naming the path and the rule.
-- **B3.** Given an R1 module that depends on `device-sync`, and a registry
-  that declares a training module, when the registry check runs, then each
-  fails naming the forbidden entry (REL-01).
+- **B3.** Given an R1 module that depends on `training-export`, and a
+  registry that declares a training module, when the registry check runs,
+  then each fails naming the forbidden entry, and the same R1 module
+  depending on `device-sync` instead passes (REL-01,
+  [ADR-0043](../../adr/0043-icloud-sync-ships-in-r1.md)).
 - **B4.** Given an unknown requirement ID, and a dependency on a module ID
   that does not exist, when the registry check runs, then each fails naming
   the ID.
@@ -61,7 +63,8 @@ registries.
 On disposable branches:
 
 - Treat a case alias as a distinct path: B2 fails.
-- Allow an R1 edge to `device-sync`: B3 fails.
+- Allow an R1 edge to `training-export`: B3 fails.
+- Reject an R1 edge to `device-sync`: B3 fails.
 - Accept a license other than Apache-2.0: B5 fails.
 
 ## Acceptance

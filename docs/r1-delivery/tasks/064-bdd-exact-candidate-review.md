@@ -53,8 +53,8 @@ prebuilt defaults active, and B9 to B12 run with the prebuilt defaults active.
 - **B9.** Given a filter written in the editor, when the user runs "Try it"
   on collected rows and saves it, then each row shows its probability and
   the filter is saved as written.
-- **B10.** Given that filter active on a site, when an item it covers loads,
-  then the item is dimmed with the filter's name and can be revealed.
+- **B10.** Given that filter active for its domain, when an item it covers
+  loads, then the item is dimmed with the filter's name and can be revealed.
 - **B11.** Given a valid fixture model release, when the user imports it,
   activates it for one platform and rolls it back, then each step is atomic
   and the other platform's model is unchanged.

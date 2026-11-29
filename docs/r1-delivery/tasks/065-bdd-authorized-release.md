@@ -33,9 +33,9 @@ Every scenario carries `@task-065`; B2 also carries `@REQ-FREE`, and B3
   Store on the floor iPhone, iPad and Mac, then its version, build and
   digests match task 064's candidate (`@device`, `@release`).
 - **B2.** Given that released install on each floor device, when the R1
-  core journeys run with no purchase and no account, then they reach the
-  results task 064 recorded, with no model activated and with the prebuilt
-  defaults active (`@device`, `@release`).
+  core journeys run with no purchase and no unpolar account, then they reach
+  the results task 064 recorded, with no model activated and with the
+  prebuilt defaults active (`@device`, `@release`).
 - **B3.** Given the sealed archive of task 063's payload, when DEV-01's
   release verification runs on it, then its `UIRequiredDeviceCapabilities`
   keys and deployment targets equal `distribution` in `perf/budgets.yaml`,

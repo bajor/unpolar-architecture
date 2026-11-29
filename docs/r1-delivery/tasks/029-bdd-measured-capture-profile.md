@@ -45,8 +45,9 @@ Every scenario carries `@task-029`; B1, B2 and B6 also carry
 ## Architecture scenarios
 
 - **A1.** Given `perf/memory-ledger.yaml`, when PERF-03 runs, then the
-  capture tokenizer, the detector and the buffers have their own measured
-  entries, and no inference total stands in for them.
+  capture tokenizer, the `redactor` with all three of its finders and the
+  buffers have their own measured entries, and no inference total stands in
+  for them.
 - **A2.** Given a change to the capture profile, when the protected-path
   policy check runs on it, then the build waits for a maintainer (POL-01).
 - **A3.** Given every inference budget left `null`, when BUDGET-04 runs,

@@ -51,8 +51,8 @@ Every scenario carries `@task-054`; B1 to B5 also carry
   removal command, then the refreshed list no longer shows it, because the
   list keeps no copy of the store.
 - **A3.** Given the list, when the accessibility tree is read, then no row
-  offers a model category, an export or a sync control, and no row limit is
-  stated or applied (REL-01).
+  offers a model category or an export control, and no row limit is stated
+  or applied (REL-01).
 - **A4.** Given B4's failures with the app's logs captured, when the logs are
   searched, then they hold no stored row text.
 

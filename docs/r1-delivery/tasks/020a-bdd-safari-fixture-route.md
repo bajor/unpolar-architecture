@@ -43,9 +43,11 @@ Every scenario carries `@task-020a`; B2 to B4 also carry `@REQ-SITE-CHOICE`.
 
 - **A1.** Given the fixture catalog and manifest, when OWN-01 runs, then they
   are owned as test inputs, and the live site entries do not list them.
-- **A2.** Given the route record, when tasks 021 to 023, 042 to 044, 049,
-  053 and 059 are looked up in it, then each names how it uses the route,
-  and 049, 053 and 059 carry the release-compatible qualification.
+- **A2.** Given the route record, when tasks 021 to 023, 042 to 044, 049
+  and 059 are looked up in it, then each names how it uses the route, and
+  the X journeys of 049 and the performance runs of 059 carry the
+  release-compatible qualification
+  ([ADR-0044](../../adr/0044-r1-bundles-only-x.md)).
 - **A3.** Given the test and Release configurations, when both are built,
   then they use the same native build tooling, and only the test
   configuration holds the fixture declarations.

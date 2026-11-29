@@ -44,7 +44,9 @@ fixture target.
 
 - **A1.** Given the root Swift package, when its targets are listed, then
   each target belongs to a module in `modules.yaml`, and none is a
-  training, sync or export target (REL-01).
+  training or export target (REL-01). R1's `device-sync` target arrives
+  with task 083 ([ADR-0043](../../adr/0043-icloud-sync-ships-in-r1.md)),
+  so this scenario does not assert that it is absent.
 - **A2.** Given task 018's app and extension targets with the package
   integrated, when they are built, then they build under Swift 6 strict
   concurrency with warnings as errors.
