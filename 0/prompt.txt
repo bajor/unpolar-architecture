@@ -1,0 +1,14 @@
+<pasted_content id="5375">
+Replace Figure 3’s “one request in flight per tab” rule. Only the foreground
+active Safari tab may submit inference work. Allow multiple outstanding
+requests from that tab through a bounded queue. The native executor can
+still process one item at a time.
+
+Define how the scheduler identifies the active tab across windows. On a
+switch, discard queued work for the old tab and invalidate late responses.
+Update the queue contract, IPC rules and diagram. Include a trace where A
+has two outstanding requests, the user switches A → B → A, B receives
+service while active, and the original A response is discarded on return.
+</pasted_content id="5375">
+
+ commit push to main when done
