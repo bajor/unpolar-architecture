@@ -1,0 +1,139 @@
+<task-notification>
+<task-id>a5730c7323bfc83f1</task-id>
+<tool-use-id>toolu_01GnQntbAWUWUQaXPMLd2CBx</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/57cdb582-367b-4443-8971-6a0a6e45df59/tasks/a5730c7323bfc83f1.output</output-file>
+<status>completed</status>
+<summary>Agent "/code-review high --max-findings all (review only…" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>```json
+[
+  {
+    "file": "docs/09-data-architecture.md",
+    "line": 140,
+    "summary": "The new MoveSiteFilters changes which site a filter belongs to, but the merge rules still say \"a filter stays on the site it was added to\" and have no rule for a moved filter.",
+    "failure_scenario": "Device A runs MoveSiteFilters(D, x.com) on filter F, which keeps its FilterId. Offline, device B edits F on D, or removes D with RemoveSiteFilters, or adds 3 filters to x.com. ConfigurationMerge then has to choose F's site. Rule 4 says F stays on D, A's head says x.com, and the cap check on x.com does not count the moved filters. The result breaks \"a filter belongs to exactly one list\" or the cap, and CFG-01 has no generated history that includes a move."
+  },
+  {
+    "file": "docs/30-inference-placement.md",
+    "line": 630,
+    "summary": "Item 3 now makes the runtime ask a filter once for each option order in the model's calibration file, but its heading still says \"One prompt per filter\", and the cost model, the per-item bound and PERF-10 still assume one question per filter.",
+    "failure_scenario": "A personal model from basal-finetune is trained on both option orders and refit by basal-calibrate (research section 6), so its calibration can state 2 orders. Each filter then costs 2 x about 170 ms. Ten filters take about twice item 10's `N x c`, ADR-0039 decision 3's \"10 questions plus the state\" no longer holds, and no gate fails, because DEC-02 and PERF-10 measure stock pico with `\"orders\": 1`."
+  },
+  {
+    "file": "docs/09-data-architecture.md",
+    "line": 130,
+    "summary": "The new rule that moves the filters of a removed imported site into a conflict contradicts the bullet just above it (an edit and a removal keep the edited filter), and neither says which one wins.",
+    "failure_scenario": "Head A removes document D and its filters. Head B edits filter F on D. Under the edit-vs-removal bullet, F stays in the merged revision on a SiteId with no document. Under the new bullet, F leaves for a conflict. Two implementations that pick different rules give different merged revision IDs, which breaks the requirement that every device computes the same merge."
+  },
+  {
+    "file": "docs/09-data-architecture.md",
+    "line": 156,
+    "summary": "A conflict offers \"one action that applies the other value as a new revision\", but for a filter of a removed imported site that action is an add to a SiteId that FilterTransition now rejects, so the conflict cannot be applied.",
+    "failure_scenario": "After the merge above, the user opens the conflict holding F and presses apply. FilterTransition rejects an add to a SiteId in neither the catalog nor the imported-site revision. The only working choice is dismiss. Section 9 does not say what the action is, or whether F can go to another site, and CFG-01 does not test it."
+  },
+  {
+    "file": "docs/09-data-architecture.md",
+    "line": 170,
+    "summary": "The restore path was not updated: a restore that leaves out a rejected document can still restore that document's filters, which puts hidden filters on a site that does not exist, the exact state the new merge rule prevents.",
+    "failure_scenario": "A kept revision holds imported document D and 5 filters on it. The current head already holds 32 documents, or this version rejects D. Restore lists D and does not restore it, but each of the 5 filters passes its own FilterDefinition limits and is restored on D's SiteId. They stay inactive and invisible, nothing removes them, and no ConfigurationRestore test in CFG-01 checks this."
+  },
+  {
+    "file": "docs/07-module-catalog-contracts.md",
+    "line": 91,
+    "summary": "The MoveSiteFilters cap check uses the literal 10 (\"more than 10 together\") instead of `max_filters_per_site`, and FILTER-02 allows that value to be lowered.",
+    "failure_scenario": "FILTER-02's check-models fails only when `max_filters_per_site` is missing or above 10, so a maintainer can set it to 8. A move of 4 filters onto a site that holds 6 gives 10, which is not \"more than 10\", so it is accepted and the site holds and runs 10 filters against a cap of 8. The same literal appears in section 6, card 081 and \"binds only beyond 102 sites\"."
+  },
+  {
+    "file": "docs/07-module-catalog-contracts.md",
+    "line": 91,
+    "summary": "AddFilter, AddSuggestion and MoveSiteFilters accept any SiteId in the imported-site revision, and a superseded document is still in it, so the user can add or move filters onto a site that never runs them.",
+    "failure_scenario": "Document D is superseded by the bundled x.com plugin. In the editor the user adds a filter to D, or moves x.com's filters to D. The command succeeds, the filters never run because D's engine is not registered, and x.com loses its filters. Nothing rejects a superseded target, and FILTER-01 tests only unknown sites."
+  },
+  {
+    "file": "docs/06-plugin-architecture.md",
+    "line": 186,
+    "summary": "\"Moves them to the bundled plugin's list\" assumes one superseding plugin, but a document with up to 4 patterns can be superseded by several bundled plugins, and DeviceSiteState records one pair per matching plugin.",
+    "failure_scenario": "Document D has patterns for x.com and youtube.com. Both bundled plugins match it, so two supersession pairs are recorded. The app's \"one action\" has no defined target, and MoveSiteFilters moves all of D's filters to a single site, so filters the user wrote for YouTube content end up on X or are lost."
+  },
+  {
+    "file": "docs/07-module-catalog-contracts.md",
+    "line": 91,
+    "summary": "MoveSiteFilters does not define what happens when from == to, or when the source is a SiteId this version does not know.",
+    "failure_scenario": "MoveSiteFilters(x.com, x.com) with 5 filters on x.com counts 10 together, which passes the cap, and then appends x.com's list to itself. The result either duplicates FilterIds, which breaks \"a filter belongs to exactly one list\", or is a silent no-op. Whether a move from an unknown SiteId (a preserved list) is allowed is also not stated."
+  },
+  {
+    "file": "docs/32-secure-training-model-delivery.md",
+    "line": 136,
+    "summary": "AddSuggestion maps a release's hiding texts back to AnswerIds by text equality, but nothing says what happens when the texts match no answer or every answer, which gives an invalid hiding set.",
+    "failure_scenario": "A release from another framework version spells its hiding answer \"Yes\" while the template answer is \"yes\", so no text matches and the hiding set is empty. Or every answer text matches, and the set is complete. FilterDefinition rejects both, but AddSuggestion's result is not specified, and FILTER-01 tests only the selection when texts do match."
+  },
+  {
+    "file": "docs/20-enforcement.md",
+    "line": 142,
+    "summary": "The export now relies on answer texts being distinct under the bounded-text Unicode rule, but FILTER-01's construction test still rejects only \"duplicate answers\", with no Unicode-equivalent case.",
+    "failure_scenario": "FilterDefinition is implemented with byte equality and accepts the answers \"wiecej\" written with \"ę\" in NFC and in NFD. FILTER-01 passes. CON-02 or the export mapping then finds two answers with the same text, and the hiding text no longer names exactly one AnswerId. The fault surfaces only at export time, not when the filter is saved."
+  },
+  {
+    "file": "docs/r1-delivery/tasks/073-filters-and-filter-gates.md",
+    "line": 39,
+    "summary": "Card 073's verification now requires move and unknown-site rejection tests, but its Deliver list never mentions MoveSiteFilters, RemoveSiteFilters or the catalog and imported-site inputs, and the card does not depend on 080a, which alone constructs imported SiteIds.",
+    "failure_scenario": "An agent working on card 073 implements only what the Deliver list states. It cannot build a superseded-document SiteId, because the imported namespace arrives in 080a, which comes later, so the move case that card 081 relies on is either left untested in 073 or built without its real input type."
+  },
+  {
+    "file": "docs/07-module-catalog-contracts.md",
+    "line": 96,
+    "summary": "ConfigurationMerge now removes the filters of an imported SiteId whose document the merged revision lacks, but the SiteId vocabulary and FilterTransition still say that an unknown SiteId, including \"an import this device does not hold\", is kept unchanged and inactive.",
+    "failure_scenario": "One rule keeps the list of an imported SiteId whose document is absent, and the other evicts it to a conflict. A FilterTransition property test that preserves such a list and a ConfigurationMerge test that evicts it encode contradictory invariants for the same state."
+  },
+  {
+    "file": "docs/09-data-architecture.md",
+    "line": 134,
+    "summary": "The new conflict keeps full copies of filters on a site the user removed after confirming, which conflicts with \"a removed filter leaves no copy\" and ImportedSiteTransition's \"removal leaves no copy\".",
+    "failure_scenario": "The user removes imported site D after the confirmation \"3 filters go with it\". A late merge with another device's edits puts those filters' definitions back into a stored, synced conflict record. That is sensitive data the user chose to delete, and it persists until the user dismisses it."
+  },
+  {
+    "file": "docs/r1-delivery/tasks/081-site-import-and-list.md",
+    "line": 42,
+    "summary": "The superseded-document move journey added to card 081 has no matching SMK-01 journey in SITE-02 (or any other gate) in section 20.",
+    "failure_scenario": "AGENTS.md rule 4 says \"Every mandatory rule needs a gate in docs/20-enforcement.md ... A rule without a gate is guidance only\". The app action offered in section 6 is therefore enforced only by a card's evidence list, and the UI path can regress without any gate failing."
+  },
+  {
+    "file": "docs/02-product-business-architecture.md",
+    "line": 32,
+    "summary": "The new section 2.0 sentences restate the checkpoint quote and its history, which ADR-0042 already holds, and leave the claim untagged.",
+    "failure_scenario": "This breaks AGENTS.md rule 3, \"Each fact has one home. Link to it instead of restating it.\", and rule 5, \"Tag claims: **[verified]** with a source link or an executed check\". ADR-0042 tags the same quote [verified, Entire checkpoint ...] and section 2.0 does not, so the two copies can drift apart."
+  },
+  {
+    "file": "docs/30-inference-placement.md",
+    "line": 635,
+    "summary": "\"On every model the rendered prompts depend on the answer order\" is untagged, and it does not hold for a model calibrated with more than one order on 2-answer filters.",
+    "failure_scenario": "With `\"orders\": 2` and the answers [A, B], the asked set is {AB, BA} whichever order the user chose, so a reorder makes a new digest and wasted inference for identical probabilities. This breaks AGENTS.md rule 5, \"Tag claims ... **[assumption]** for anything unmeasured\"."
+  },
+  {
+    "file": "docs/07-module-catalog-contracts.md",
+    "line": 91,
+    "summary": "The MoveSiteFilters cap rule is written out in four places (section 6, section 7, card 081 and ADR-0042) instead of living in section 7 with links from the others.",
+    "failure_scenario": "This breaks AGENTS.md rule 3, \"Each fact has one home. Link to it instead of restating it.\" A later change to the move semantics, for example a partial move or using `max_filters_per_site`, has to edit four texts, and they already differ in wording (\"within the cap\" against \"more than 10 together\")."
+  },
+  {
+    "file": "docs/18-risks-and-unknowns.md",
+    "line": 64,
+    "summary": "The R3 history-size risk uses \"the 34 sites R1 can hold (2 bundled, 32 imported)\", which leaves out the bundled plugins later releases add and the preserved lists of unknown SiteIds.",
+    "failure_scenario": "By R3, when sync ships, the catalog may hold more than 2 bundled plugins, and lists written by newer versions are kept. A real configuration can then exceed the 1.0 MiB estimate that the sync owner sizes CloudKit records against."
+  },
+  {
+    "file": "docs/adr/0042-site-filters-with-answer-choices.md",
+    "line": 179,
+    "summary": "The Verification list of changed contracts omits ImportedSiteTransition, whose removal now also removes the site's filters with RemoveSiteFilters in the same revision.",
+    "failure_scenario": "A reader or agent who follows the ADR's contract list to find what to re-verify skips ImportedSiteTransition, although SITE-02 now requires it to leave no filter of the removed site."
+  },
+  {
+    "file": "docs/06-plugin-architecture.md",
+    "line": 187,
+    "summary": "After filters are moved to the superseding bundled plugin, a later catalog that drops that plugin leaves them on an unknown SiteId with no way back, because the document stays superseded and a move needs a known site.",
+    "failure_scenario": "The user moves D's 4 filters to plugin P. Update N+1 drops P. The filters sit inactive on P's now-unknown SiteId, D stays superseded per section 6 and runs nothing, and MoveSiteFilters from or to the unknown SiteId is rejected, so the user's filters are stranded without notice."
+  }
+]
+```</result>
+<usage><subagent_tokens>148536</subagent_tokens><tool_uses>20</tool_uses><duration_ms>307552</duration_ms></usage>
+</task-notification>
