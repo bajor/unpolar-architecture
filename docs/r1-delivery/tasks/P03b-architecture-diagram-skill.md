@@ -14,7 +14,7 @@ diagram equal to the code before every push (DIAG-01). The repository itself
 is created in task P01; this card runs after P03a because it needs the
 vendored generator (P03) and the `verification_skills` registration (P03a).
 Cards 036b, 066d and 066e do the same for the sites, inference and training
-repositories. No other card waits for this one.
+repositories. Only its follow-up card waits for this one.
 
 ## Read first
 

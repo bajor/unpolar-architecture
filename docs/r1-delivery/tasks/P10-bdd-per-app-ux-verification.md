@@ -1,0 +1,67 @@
+---
+id: "P10-bdd"
+trail: P
+repository: et/unpolar/unpolar
+depends_on: ["P10"]
+verifies: "P10"
+status: Planned
+---
+# P10-bdd. Gherkin scenarios for P10: Per-app UX verification
+
+**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+merged task [P10](P10-per-app-ux-verification.md) gave each app a UX skill
+that fails unjustified custom controls, lost focus, hidden actions and
+divergent interactions in the right app's report, under the
+[follow-up protocol](../bdd-follow-ups.md).
+
+## Read first
+
+- [Follow-up protocol](../bdd-follow-ups.md)
+- [Task P10](P10-per-app-ux-verification.md) and the sources its Read first
+  lists
+
+## Behavior scenarios
+
+Every scenario carries `@task-P10`.
+
+- **B1.** Given a disposable branch with a custom toggle that has no
+  `UX-DECISIONS.md` entry, when a fresh session runs `ios-app-ux` and
+  `macos-app-ux`, then each app's report fails it with screen, element and
+  rule (`@agent`).
+- **B2.** Given a seeded view that loses focus after a row is removed, and
+  one with a swipe-only delete, when each app's UX skill runs, then its
+  report names the screen, the element and the focus or reachability rule
+  (`@agent`).
+- **B3.** Given a site switch built differently in the popup and in the
+  app, when the skill runs, then the report fails the rule of one
+  interaction for one need (`@agent`).
+- **B4.** Given a justified custom control with its `UX-DECISIONS.md`
+  entry, and the unmodified shells, when the skills run, then both pass
+  (`@agent`).
+- **B5.** Given an R1 need that has no screen yet, when the skill runs, then
+  the report lists it as not present, never as passing (`@agent`).
+
+## Architecture scenarios
+
+- **A1.** Given `platform/apple/ios/.agents/skills/ios-app-ux/` and
+  `platform/apple/macos/.agents/skills/macos-app-ux/`, when GEN-01 and
+  SKL-02 run, then each has its discovery links and matches a
+  `verification_skills` pattern.
+- **A2.** Given each report from B1 to B4, when it is read, then each check
+  has pass or fail with screen, element, rule and evidence, in the one
+  report per app that task P13 stores (`@agent`).
+
+## Seeded deviations
+
+On disposable branches:
+
+- In a skill-only change, make `ios-app-ux` ignore `UX-DECISIONS.md`:
+  B1 fails.
+- Remove `macos-app-ux` from `verification_skills`: A1 fails.
+- In a skill-only change, report a need without a screen as passing:
+  B5 fails.
+
+## Acceptance
+
+The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
+B5, A1, A2 and the deviations above.

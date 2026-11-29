@@ -13,8 +13,8 @@ the UTC time and the measured commit, so the repository carries its own
 metrics history the way the product's `performance/measurements/` does
 ([task P09](P09-device-performance-history.md)). It records runnability and
 performance numbers only, never model quality
-([ADR-0029](../../adr/0029-llm-named-clusters-no-evaluation.md)). No other
-card waits for this one.
+([ADR-0029](../../adr/0029-llm-named-clusters-no-evaluation.md)). Only its
+follow-up card waits for this one.
 
 ## Read first
 

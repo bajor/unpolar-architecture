@@ -1,0 +1,63 @@
+---
+id: "019-bdd"
+trail: C
+repository: et/unpolar/unpolar
+depends_on: ["019"]
+verifies: "019"
+status: Planned
+---
+# 019-bdd. Gherkin scenarios for 019: TypeScript workspace
+
+**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+merged task [019](019-typescript-workspace.md) produces a strict browser
+workspace and an inert signed bundle with reproducible size output, under
+the [follow-up protocol](../bdd-follow-ups.md).
+
+## Read first
+
+- [Follow-up protocol](../bdd-follow-ups.md)
+- [Task 019](019-typescript-workspace.md) and the sources its Read first lists
+
+## Behavior scenarios
+
+Every scenario carries `@task-019`; B2 also carries `@REQ-SITE-CHOICE`.
+
+- **B1.** Given a fixture TypeScript file with unsafe typing, and another
+  with an inline lint suppression, when the TypeScript check entry point
+  runs, then each fails naming the file (TYPE-01, LINT-01).
+- **B2.** Given an extension built with an empty site catalog, when its
+  manifest is read, then it declares no host and no content script for a
+  site, and the no-site state is explicit.
+- **B3.** Given the same source built twice, when the two metafile size
+  reports are compared, then they are identical.
+- **B4.** Given the built signed extension, when its resources are listed,
+  then every resource is declared, and none is a remote script or a download
+  at run time.
+- **B5.** Given a fixture adapter that reads browser storage, when the
+  TypeScript check runs, then it fails naming the access.
+
+## Architecture scenarios
+
+- **A1.** Given the workspace dependencies, when they are listed, then each
+  is pinned in `pnpm-lock.yaml`, and none is a UI or component framework, a
+  scraper or a model client.
+- **A2.** Given a diff that edits `pnpm-lock.yaml` or a `tsconfig` file,
+  when the protected-path policy check runs on it, then it reports the file
+  as protected (POL-01, PKG-01).
+- **A3.** Given the size report, when it is read, then it names the byte
+  size of each background, popup and content entry point that PERF-04 reads.
+
+## Seeded deviations
+
+On disposable branches:
+
+- Allow an inline `eslint-disable`: B1 fails.
+- Reference a remote script from the bundle: B4 fails.
+- Add a component framework dependency: A1 fails.
+
+## Acceptance
+
+The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
+B5, A1 to A3 and the deviations above. Beyond B5, that no domain decision
+is duplicated in a browser adapter has no mechanical observation point, so
+the handoff records the review that checked it.

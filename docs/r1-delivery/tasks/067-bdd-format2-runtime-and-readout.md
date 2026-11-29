@@ -1,0 +1,66 @@
+---
+id: "067-bdd"
+trail: I
+repository: et/unpolar/unpolar-inference
+depends_on: ["067"]
+verifies: "067"
+status: Planned
+---
+# 067-bdd. Gherkin scenarios for 067: Format-2 runtime and readout
+
+**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+merged task [067](067-format2-runtime-and-readout.md) renders basal's
+prompts token for token and gives basal's answers, proven against basal's
+own renderer and `basal-selfcheck`, under the
+[follow-up protocol](../bdd-follow-ups.md).
+
+## Read first
+
+- [Follow-up protocol](../bdd-follow-ups.md)
+- [Task 067](067-format2-runtime-and-readout.md) and the sources its Read
+  first lists
+
+## Behavior scenarios
+
+Every scenario carries `@task-067`; B1 to B4 also carry `@REQ-BASAL-MODELS`,
+and B2 carries `@REQ-RUNTIME-PROMPTS`.
+
+- **B1.** Given each vendored DEC-01 golden prompt, when `BasalRuntime`
+  renders the same request with that model's files, then its prompt string
+  and token IDs equal the golden rendering exactly.
+- **B2.** Given a state, a question and an answer that each hold a
+  special-token string, when the request is rendered, then it yields only
+  ordinary tokens after the zero-width-space neutralization, and it equals
+  basal's rendering of the same request.
+- **B3.** Given Polish text in NFD, and a request in each language, when each
+  is rendered, then it equals its vendored golden case.
+- **B4.** Given `decisions serve` running with the shipped pico reference on
+  the floor Mac, when the unmodified `basal-selfcheck` at the pinned tag runs
+  against it, then it passes with its default gate (`@device`).
+- **B5.** Given a model whose option code is not a single token of its
+  tokenizer, when `BasalRuntime` loads it, then the load is refused with that
+  reason.
+
+## Architecture scenarios
+
+- **A1.** Given the golden files under `contract/basal-format2/`, when they
+  are compared with the output of basal's own renderer at the pinned tag,
+  then they are identical, so no golden file was adjusted to the
+  implementation.
+- **A2.** Given `decisions serve` started with a tiny fixture model, when its
+  listening sockets and routes are listed, then it listens only on
+  `127.0.0.1` and serves only `GET /v1/models` and `POST /v1/systemone`
+  (REQ-LOCAL-INFERENCE).
+
+## Seeded deviations
+
+On disposable branches:
+
+- Drop the zero-width-space neutralization: B2 fails.
+- Edit one golden prompt to match the runtime's output: A1 fails.
+- Bind `decisions serve` to every network interface: A2 fails.
+
+## Acceptance
+
+The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
+B5, A1, A2 and the deviations above.

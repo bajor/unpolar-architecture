@@ -3,7 +3,8 @@
 **[design choice, 2026-11-17 UTC]** This is an executable planning backlog,
 not evidence of completed work or authorization to create the product repository,
 change account settings, merge, archive a repository or submit an app.
-All 118 active tasks are planned. Cards 006, 014, 024 and 026b are merged into
+All 236 active tasks are planned: 118 implementation cards and their 118
+follow-up cards. Cards 006, 014, 024 and 026b are merged into
 group P and remain only as redirects. The source reviewed when drafting is
 architecture commit `0de279a79b9e118512fb25a0dafd426f2ec1b4e5`; group P was
 added from commit `e08ce921743713c47750868bd38fe517172aa9e2`; group I was added
@@ -44,7 +45,10 @@ out of R1; card 082a took over the cross-site isolation checks of 053.
 Cards 026c and 027 changed the same day when
 [ADR-0046](../adr/0046-redact-handles-and-names.md) added handles and names
 to redaction: 026c now waits for the 33.18 re-run and also decides the
-`redactor` entry, and 027 builds the handle and name finders.
+`redactor` entry, and 027 builds the handle and name finders. On the same day
+every active card got a follow-up card, `<ID>-bdd`, that verifies the merged
+task with Gherkin scenarios before the cards that depended on it start; the
+redirect cards get none ([follow-up protocol](bdd-follow-ups.md)).
 
 **[user requirement, 2026-11-18 UTC]** Group P runs first. It creates the
 generic simplicity and reuse skill first, then the monorepo, verification
@@ -62,7 +66,8 @@ encoding a choice. Publishing this backlog does not resolve those disagreements.
 
 ## How to execute
 
-1. Read the [agent protocol](agent-protocol.md), then the next task file.
+1. Read the [agent protocol](agent-protocol.md), then the next task file. For
+   a follow-up card, also read the [follow-up protocol](bdd-follow-ups.md).
 2. Use each file's `depends_on` field as the dependency authority. The default
    is deliberately sequential: the preceding task must be accepted and merged
    through the authorized workflow. An implementation PR being open is not enough.
@@ -99,6 +104,10 @@ group. Use the installed Entire help for publication and authorization rules.
 | J | Imported sites | 080 to 082, with 080a and 082a | `et/unpolar/unpolar-sites` for 080 and 082; `et/unpolar/unpolar` for 080a, 081 and 082a |
 | K | iCloud sync | 083 to 085 | `et/unpolar/unpolar` |
 | H | Release evidence and authorized publication | 057 to 065 | `et/unpolar/unpolar` |
+
+A follow-up card joins its source's group, trail and repository, except
+P00-bdd and P06-bdd, which run in `et/unpolar/unpolar`
+([card shape](bdd-follow-ups.md#card-shape)).
 
 If a selected generic skill or shared CI check needs a change, make a small
 prerequisite PR in its canonical GitHub repository and record its URL on the
@@ -164,67 +173,67 @@ P14, 024 into P17, 026b into P09, and the skill sync of 015 into P03.
 P17 is the one parallel branch: task 001 depends on P16, so a missing signing
 route blocks only P17 and task 063, which depends on it.
 
-- [P00 Simplicity and reuse verification skill](tasks/P00-simplicity-and-reuse-verification.md)
-- [P01 Monorepo, architecture import and protected first merge](tasks/P01-monorepo-and-architecture-import.md)
-- [P02 R1 component layout and owners](tasks/P02-r1-component-layout.md)
-- [P03 Locked generic skills and discovery](tasks/P03-skill-lock-and-discovery.md)
-- [P03a Verification skills cannot be changed by their own change](tasks/P03a-verification-skill-immutability.md)
-- [P03b Architecture-diagram verification skill](tasks/P03b-architecture-diagram-skill.md)
-- [P04 Drift skills for feature and contract components](tasks/P04-feature-drift-skills.md)
-- [P05 Drift skills for platform and performance components](tasks/P05-platform-drift-skills.md)
-- [P06 Root readability and complexity review](tasks/P06-readability-review-skill.md)
-- [P07 Component changelogs](tasks/P07-component-changelogs.md)
-- [P08 Changelog-to-scenario coverage](tasks/P08-changelog-scenario-coverage.md)
-- [007 Reproducible bootstrap](tasks/007-reproducible-bootstrap.md)
-- [017a Device-lab and signing-worker readiness](tasks/017a-device-lab-readiness.md)
-- [018 App and extension skeletons](tasks/018-apple-target-skeletons.md)
-- [P09 Device performance history](tasks/P09-device-performance-history.md)
-- [P10 Per-app UX verification](tasks/P10-per-app-ux-verification.md)
-- [P11 Typography tokens and visual-check](tasks/P11-typography-tokens-and-visual-check.md)
-- [P12 Per-app visual review](tasks/P12-per-app-visual-review.md)
-- [P13 Trail verification gate](tasks/P13-trail-verification-gate.md)
-- [P14 Shared checks and hooks](tasks/P14-shared-checks-and-hooks.md)
-- [P15 Buildkite evidence gates](tasks/P15-buildkite-evidence-gates.md)
-- [P16 Release manifest and notes](tasks/P16-release-manifest-and-notes.md)
-- [P17 iOS and macOS delivery pipelines](tasks/P17-ios-and-macos-delivery.md)
+- [P00 Simplicity and reuse verification skill](tasks/P00-simplicity-and-reuse-verification.md); follow-up [P00-bdd](tasks/P00-bdd-simplicity-and-reuse-verification.md)
+- [P01 Monorepo, architecture import and protected first merge](tasks/P01-monorepo-and-architecture-import.md); follow-up [P01-bdd](tasks/P01-bdd-monorepo-and-architecture-import.md)
+- [P02 R1 component layout and owners](tasks/P02-r1-component-layout.md); follow-up [P02-bdd](tasks/P02-bdd-r1-component-layout.md)
+- [P03 Locked generic skills and discovery](tasks/P03-skill-lock-and-discovery.md); follow-up [P03-bdd](tasks/P03-bdd-skill-lock-and-discovery.md)
+- [P03a Verification skills cannot be changed by their own change](tasks/P03a-verification-skill-immutability.md); follow-up [P03a-bdd](tasks/P03a-bdd-verification-skill-immutability.md)
+- [P03b Architecture-diagram verification skill](tasks/P03b-architecture-diagram-skill.md); follow-up [P03b-bdd](tasks/P03b-bdd-architecture-diagram-skill.md)
+- [P04 Drift skills for feature and contract components](tasks/P04-feature-drift-skills.md); follow-up [P04-bdd](tasks/P04-bdd-feature-drift-skills.md)
+- [P05 Drift skills for platform and performance components](tasks/P05-platform-drift-skills.md); follow-up [P05-bdd](tasks/P05-bdd-platform-drift-skills.md)
+- [P06 Root readability and complexity review](tasks/P06-readability-review-skill.md); follow-up [P06-bdd](tasks/P06-bdd-readability-review-skill.md)
+- [P07 Component changelogs](tasks/P07-component-changelogs.md); follow-up [P07-bdd](tasks/P07-bdd-component-changelogs.md)
+- [P08 Changelog-to-scenario coverage](tasks/P08-changelog-scenario-coverage.md); follow-up [P08-bdd](tasks/P08-bdd-changelog-scenario-coverage.md)
+- [007 Reproducible bootstrap](tasks/007-reproducible-bootstrap.md); follow-up [007-bdd](tasks/007-bdd-reproducible-bootstrap.md)
+- [017a Device-lab and signing-worker readiness](tasks/017a-device-lab-readiness.md); follow-up [017a-bdd](tasks/017a-bdd-device-lab-readiness.md)
+- [018 App and extension skeletons](tasks/018-apple-target-skeletons.md); follow-up [018-bdd](tasks/018-bdd-apple-target-skeletons.md)
+- [P09 Device performance history](tasks/P09-device-performance-history.md); follow-up [P09-bdd](tasks/P09-bdd-device-performance-history.md)
+- [P10 Per-app UX verification](tasks/P10-per-app-ux-verification.md); follow-up [P10-bdd](tasks/P10-bdd-per-app-ux-verification.md)
+- [P11 Typography tokens and visual-check](tasks/P11-typography-tokens-and-visual-check.md); follow-up [P11-bdd](tasks/P11-bdd-typography-tokens-and-visual-check.md)
+- [P12 Per-app visual review](tasks/P12-per-app-visual-review.md); follow-up [P12-bdd](tasks/P12-bdd-per-app-visual-review.md)
+- [P13 Trail verification gate](tasks/P13-trail-verification-gate.md); follow-up [P13-bdd](tasks/P13-bdd-trail-verification-gate.md)
+- [P14 Shared checks and hooks](tasks/P14-shared-checks-and-hooks.md); follow-up [P14-bdd](tasks/P14-bdd-shared-checks-and-hooks.md)
+- [P15 Buildkite evidence gates](tasks/P15-buildkite-evidence-gates.md); follow-up [P15-bdd](tasks/P15-bdd-buildkite-evidence-gates.md)
+- [P16 Release manifest and notes](tasks/P16-release-manifest-and-notes.md); follow-up [P16-bdd](tasks/P16-bdd-release-manifest-and-notes.md)
+- [P17 iOS and macOS delivery pipelines](tasks/P17-ios-and-macos-delivery.md); follow-up [P17-bdd](tasks/P17-bdd-ios-and-macos-delivery.md)
 
 ### A. Architecture prerequisites
 
 These run in the product repository after group P and edit `docs/architecture/`.
 
-- [001 R1 delivery contract](tasks/001-r1-delivery-contract.md)
-- [002 Undo, removal and statistics](tasks/002-undo-and-removal-semantics.md)
-- [003 Consent and site-state freshness](tasks/003-authoritative-state-freshness.md)
-- [004 Pending OK-sample ownership](tasks/004-pending-sample-ownership.md)
-- [005 Capture contract and architecture approval](tasks/005-capture-contract-approval.md)
+- [001 R1 delivery contract](tasks/001-r1-delivery-contract.md); follow-up [001-bdd](tasks/001-bdd-r1-delivery-contract.md)
+- [002 Undo, removal and statistics](tasks/002-undo-and-removal-semantics.md); follow-up [002-bdd](tasks/002-bdd-undo-and-removal-semantics.md)
+- [003 Consent and site-state freshness](tasks/003-authoritative-state-freshness.md); follow-up [003-bdd](tasks/003-bdd-authoritative-state-freshness.md)
+- [004 Pending OK-sample ownership](tasks/004-pending-sample-ownership.md); follow-up [004-bdd](tasks/004-bdd-pending-sample-ownership.md)
+- [005 Capture contract and architecture approval](tasks/005-capture-contract-approval.md); follow-up [005-bdd](tasks/005-bdd-capture-contract-approval.md)
 
 ### B. Repository foundation
 
-- [008 Registry and R1 scope](tasks/008-registry-and-release-scope.md)
-- [009 Affected-change selection](tasks/009-affected-change-selection.md)
-- [010 Source-quality gates](tasks/010-source-quality-gates.md)
-- [010a Zero-comment gate](tasks/010a-zero-comment-gate.md)
-- [011 Hygiene and licensing](tasks/011-hygiene-and-licensing.md)
-- [012 Release-aware CI planning](tasks/012-release-aware-ci.md)
-- [013 Protected paths and merge safeguards](tasks/013-protected-paths-and-merge-gates.md)
-- [015 Agent-harness safeguards](tasks/015-skills-and-harness-safeguards.md)
-- [016 Requirement traceability and test inventory](tasks/016-traceability-and-test-inventory.md)
+- [008 Registry and R1 scope](tasks/008-registry-and-release-scope.md); follow-up [008-bdd](tasks/008-bdd-registry-and-release-scope.md)
+- [009 Affected-change selection](tasks/009-affected-change-selection.md); follow-up [009-bdd](tasks/009-bdd-affected-change-selection.md)
+- [010 Source-quality gates](tasks/010-source-quality-gates.md); follow-up [010-bdd](tasks/010-bdd-source-quality-gates.md)
+- [010a Zero-comment gate](tasks/010a-zero-comment-gate.md); follow-up [010a-bdd](tasks/010a-bdd-zero-comment-gate.md)
+- [011 Hygiene and licensing](tasks/011-hygiene-and-licensing.md); follow-up [011-bdd](tasks/011-bdd-hygiene-and-licensing.md)
+- [012 Release-aware CI planning](tasks/012-release-aware-ci.md); follow-up [012-bdd](tasks/012-bdd-release-aware-ci.md)
+- [013 Protected paths and merge safeguards](tasks/013-protected-paths-and-merge-gates.md); follow-up [013-bdd](tasks/013-bdd-protected-paths-and-merge-gates.md)
+- [015 Agent-harness safeguards](tasks/015-skills-and-harness-safeguards.md); follow-up [015-bdd](tasks/015-bdd-skills-and-harness-safeguards.md)
+- [016 Requirement traceability and test inventory](tasks/016-traceability-and-test-inventory.md); follow-up [016-bdd](tasks/016-bdd-traceability-and-test-inventory.md)
 
 ### C. Platform foundations
 
 Suffixed IDs insert prerequisites without renumbering existing cards. The index
 gives reading order; `depends_on` remains the execution authority.
 
-- [017 Swift targets and property testing](tasks/017-swift-targets-and-properties.md)
-- [019 TypeScript workspace](tasks/019-typescript-workspace.md)
-- [020 Message contracts](tasks/020-r1-message-contracts.md)
-- [020a Isolated Safari fixture access](tasks/020a-safari-fixture-route.md)
-- [021 Native bridge](tasks/021-native-bridge.md)
-- [022 Apple build and smoke jobs](tasks/022-apple-build-and-smoke-jobs.md)
-- [023 Safari lifecycle qualification](tasks/023-safari-lifecycle-qualification.md)
-- [025 Mutation and formal tooling](tasks/025-mutation-and-formal-tooling.md)
-- [026 Collection measurement harness](tasks/026-collection-measurement-harness.md)
-- [026a Pre-publication performance comparison](tasks/026a-prepublication-performance-comparison.md)
+- [017 Swift targets and property testing](tasks/017-swift-targets-and-properties.md); follow-up [017-bdd](tasks/017-bdd-swift-targets-and-properties.md)
+- [019 TypeScript workspace](tasks/019-typescript-workspace.md); follow-up [019-bdd](tasks/019-bdd-typescript-workspace.md)
+- [020 Message contracts](tasks/020-r1-message-contracts.md); follow-up [020-bdd](tasks/020-bdd-r1-message-contracts.md)
+- [020a Isolated Safari fixture access](tasks/020a-safari-fixture-route.md); follow-up [020a-bdd](tasks/020a-bdd-safari-fixture-route.md)
+- [021 Native bridge](tasks/021-native-bridge.md); follow-up [021-bdd](tasks/021-bdd-native-bridge.md)
+- [022 Apple build and smoke jobs](tasks/022-apple-build-and-smoke-jobs.md); follow-up [022-bdd](tasks/022-bdd-apple-build-and-smoke-jobs.md)
+- [023 Safari lifecycle qualification](tasks/023-safari-lifecycle-qualification.md); follow-up [023-bdd](tasks/023-bdd-safari-lifecycle-qualification.md)
+- [025 Mutation and formal tooling](tasks/025-mutation-and-formal-tooling.md); follow-up [025-bdd](tasks/025-bdd-mutation-and-formal-tooling.md)
+- [026 Collection measurement harness](tasks/026-collection-measurement-harness.md); follow-up [026-bdd](tasks/026-bdd-collection-measurement-harness.md)
+- [026a Pre-publication performance comparison](tasks/026a-prepublication-performance-comparison.md); follow-up [026a-bdd](tasks/026a-bdd-prepublication-performance-comparison.md)
 
 Performance is checked from the first runnable app in task 018 under
 [section 29.8.1](../29-device-performance.md#2981-r1-pre-publication-regression-check),
@@ -234,72 +243,72 @@ comparisons to collection workloads before collection-core work proceeds.
 
 ### D. Collection core
 
-- [026c Redaction budget, timeout and storage window](tasks/026c-collection-decisions.md)
-- [027 Native redaction](tasks/027-native-redaction.md)
-- [028 Standalone capture tokenizer](tasks/028-standalone-capture-tokenizer.md)
-- [029 Measured capture profile](tasks/029-measured-capture-profile.md)
-- [030 Transactional store selection](tasks/030-transactional-store-selection.md)
-- [031 Protected App Group storage](tasks/031-protected-app-group-storage.md)
-- [032 Consent state and record](tasks/032-consent-state-and-record.md)
-- [033 Feedback and pair transitions](tasks/033-feedback-and-pair-transitions.md)
-- [034 Durable capture transaction](tasks/034-durable-capture-transaction.md)
-- [035 Replay and concurrent recovery](tasks/035-replay-and-concurrent-recovery.md)
-- [036 Atomic undo and removal](tasks/036-atomic-undo-and-removal.md)
+- [026c Redaction budget, timeout and storage window](tasks/026c-collection-decisions.md); follow-up [026c-bdd](tasks/026c-bdd-collection-decisions.md)
+- [027 Native redaction](tasks/027-native-redaction.md); follow-up [027-bdd](tasks/027-bdd-native-redaction.md)
+- [028 Standalone capture tokenizer](tasks/028-standalone-capture-tokenizer.md); follow-up [028-bdd](tasks/028-bdd-standalone-capture-tokenizer.md)
+- [029 Measured capture profile](tasks/029-measured-capture-profile.md); follow-up [029-bdd](tasks/029-bdd-measured-capture-profile.md)
+- [030 Transactional store selection](tasks/030-transactional-store-selection.md); follow-up [030-bdd](tasks/030-bdd-transactional-store-selection.md)
+- [031 Protected App Group storage](tasks/031-protected-app-group-storage.md); follow-up [031-bdd](tasks/031-bdd-protected-app-group-storage.md)
+- [032 Consent state and record](tasks/032-consent-state-and-record.md); follow-up [032-bdd](tasks/032-bdd-consent-state-and-record.md)
+- [033 Feedback and pair transitions](tasks/033-feedback-and-pair-transitions.md); follow-up [033-bdd](tasks/033-bdd-feedback-and-pair-transitions.md)
+- [034 Durable capture transaction](tasks/034-durable-capture-transaction.md); follow-up [034-bdd](tasks/034-bdd-durable-capture-transaction.md)
+- [035 Replay and concurrent recovery](tasks/035-replay-and-concurrent-recovery.md); follow-up [035-bdd](tasks/035-bdd-replay-and-concurrent-recovery.md)
+- [036 Atomic undo and removal](tasks/036-atomic-undo-and-removal.md); follow-up [036-bdd](tasks/036-bdd-atomic-undo-and-removal.md)
 
 ### E. Controls
 
-- [036a Sites repository and the SitePlugin contract](tasks/036a-sites-repository.md), in the sites repository
-- [036b Sites architecture-diagram skill](tasks/036b-sites-architecture-diagram-skill.md), in the sites repository
-- [037 Site catalog generation](tasks/037-site-catalog-generation.md)
-- [038 Preference revisions and status](tasks/038-preference-revisions-and-status.md)
-- [039 Extension popup](tasks/039-extension-popup.md)
-- [040 App site settings](tasks/040-app-site-settings.md)
-- [041 Agreement and withdrawal UI](tasks/041-agreement-and-withdrawal-ui.md)
-- [042 Page activation and refresh](tasks/042-page-activation-and-refresh.md)
-- [043 Native write authorization](tasks/043-native-write-authorization.md)
+- [036a Sites repository and the SitePlugin contract](tasks/036a-sites-repository.md), in the sites repository; follow-up [036a-bdd](tasks/036a-bdd-sites-repository.md)
+- [036b Sites architecture-diagram skill](tasks/036b-sites-architecture-diagram-skill.md), in the sites repository; follow-up [036b-bdd](tasks/036b-bdd-sites-architecture-diagram-skill.md)
+- [037 Site catalog generation](tasks/037-site-catalog-generation.md); follow-up [037-bdd](tasks/037-bdd-site-catalog-generation.md)
+- [038 Preference revisions and status](tasks/038-preference-revisions-and-status.md); follow-up [038-bdd](tasks/038-bdd-preference-revisions-and-status.md)
+- [039 Extension popup](tasks/039-extension-popup.md); follow-up [039-bdd](tasks/039-bdd-extension-popup.md)
+- [040 App site settings](tasks/040-app-site-settings.md); follow-up [040-bdd](tasks/040-bdd-app-site-settings.md)
+- [041 Agreement and withdrawal UI](tasks/041-agreement-and-withdrawal-ui.md); follow-up [041-bdd](tasks/041-bdd-agreement-and-withdrawal-ui.md)
+- [042 Page activation and refresh](tasks/042-page-activation-and-refresh.md); follow-up [042-bdd](tasks/042-bdd-page-activation-and-refresh.md)
+- [043 Native write authorization](tasks/043-native-write-authorization.md); follow-up [043-bdd](tasks/043-bdd-native-write-authorization.md)
 
 ### F. X
 
-- [044 Bounded observation](tasks/044-bounded-browser-observation.md)
-- [045 X extraction and identity](tasks/045-x-extraction-and-identity.md), in the sites repository
-- [045a Bundle the X plugin](tasks/045a-bundle-x-plugin.md)
-- [046 Minus and undo controls](tasks/046-minus-and-undo-controls.md)
-- [047 OK-sample candidate pool](tasks/047-ok-sample-candidate-pool.md)
-- [048 Pending-sample completion](tasks/048-pending-sample-completion.md)
-- [049 X vertical journey](tasks/049-x-vertical-journey.md)
-- [050 X failure behavior](tasks/050-x-lifecycle-failures.md)
+- [044 Bounded observation](tasks/044-bounded-browser-observation.md); follow-up [044-bdd](tasks/044-bdd-bounded-browser-observation.md)
+- [045 X extraction and identity](tasks/045-x-extraction-and-identity.md), in the sites repository; follow-up [045-bdd](tasks/045-bdd-x-extraction-and-identity.md)
+- [045a Bundle the X plugin](tasks/045a-bundle-x-plugin.md); follow-up [045a-bdd](tasks/045a-bdd-bundle-x-plugin.md)
+- [046 Minus and undo controls](tasks/046-minus-and-undo-controls.md); follow-up [046-bdd](tasks/046-bdd-minus-and-undo-controls.md)
+- [047 OK-sample candidate pool](tasks/047-ok-sample-candidate-pool.md); follow-up [047-bdd](tasks/047-bdd-ok-sample-candidate-pool.md)
+- [048 Pending-sample completion](tasks/048-pending-sample-completion.md); follow-up [048-bdd](tasks/048-bdd-pending-sample-completion.md)
+- [049 X vertical journey](tasks/049-x-vertical-journey.md); follow-up [049-bdd](tasks/049-bdd-x-vertical-journey.md)
+- [050 X failure behavior](tasks/050-x-lifecycle-failures.md); follow-up [050-bdd](tasks/050-bdd-x-lifecycle-failures.md)
 
 ### G. Data UI
 
-- [054 Collected-row list](tasks/054-collected-row-list.md)
-- [055 Removal UI](tasks/055-removal-ui.md)
-- [056 Local statistics](tasks/056-local-statistics.md)
+- [054 Collected-row list](tasks/054-collected-row-list.md); follow-up [054-bdd](tasks/054-bdd-collected-row-list.md)
+- [055 Removal UI](tasks/055-removal-ui.md); follow-up [055-bdd](tasks/055-bdd-removal-ui.md)
+- [056 Local statistics](tasks/056-local-statistics.md); follow-up [056-bdd](tasks/056-bdd-local-statistics.md)
 
 ### I. Inference, filters and models
 
-- [066c Inference repository and its pipeline](tasks/066c-inference-repository.md), in the inference repository
-- [066d Inference architecture-diagram skill](tasks/066d-inference-architecture-diagram-skill.md), in the inference repository
-- [066 Model artifact contract](tasks/066-model-artifact-contract.md), in the inference repository
-- [066a Published and tagged model import contract](tasks/066a-published-model-import-contract.md), in the inference repository
-- [066b Training repository and its pin](tasks/066b-training-repository-and-pin.md), in the training repository
-- [066e Training architecture-diagram skill](tasks/066e-training-architecture-diagram-skill.md), in the training repository
-- [066f Training metrics history](tasks/066f-training-metrics-history.md), in the training repository
-- [067 Format-2 runtime and readout](tasks/067-format2-runtime-and-readout.md), in the inference repository
-- [068 Tokenizer binding](tasks/068-tokenizer-binding.md), in the inference repository
-- [069 Runtime build and envelope](tasks/069-runtime-build-and-envelope.md), in the inference repository
-- [069a Inference metrics history](tasks/069a-inference-metrics-history.md), in the inference repository
-- [070 Artifact preparation and the stamp](tasks/070-artifact-preparation-and-stamp.md), in the inference repository
-- [071 iOS default and its divergence](tasks/071-ios-default-derivation.md), in the training repository
-- [072 Engine decisions and state reuse](tasks/072-inference-port-and-state-reuse.md), in the inference repository
-- [072a Pin the engine and serve the port](tasks/072a-pin-engine-and-serve-port.md)
-- [073 Filters, their limits and the filter gate](tasks/073-filters-and-filter-gates.md)
-- [073a One filter per domain and latency metric](tasks/073a-filter-cap-and-latency-metric.md)
-- [074 Filter editor, starter library and Try it](tasks/074-filter-editor-and-try-it.md)
-- [075 Dim and reveal under the user's control](tasks/075-dim-reveal-and-presentation.md)
-- [076 Memory guard and governor](tasks/076-memory-guard-and-governor.md)
-- [077 Model import, choice and rollback](tasks/077-model-import-and-rollback.md)
-- [078 Qualifying tier of the decision-runtime spike](tasks/078-decision-runtime-qualification.md), in the inference repository
-- [079 Inference performance and the scroll session](tasks/079-inference-performance-qualification.md)
+- [066c Inference repository and its pipeline](tasks/066c-inference-repository.md), in the inference repository; follow-up [066c-bdd](tasks/066c-bdd-inference-repository.md)
+- [066d Inference architecture-diagram skill](tasks/066d-inference-architecture-diagram-skill.md), in the inference repository; follow-up [066d-bdd](tasks/066d-bdd-inference-architecture-diagram-skill.md)
+- [066 Model artifact contract](tasks/066-model-artifact-contract.md), in the inference repository; follow-up [066-bdd](tasks/066-bdd-model-artifact-contract.md)
+- [066a Published and tagged model import contract](tasks/066a-published-model-import-contract.md), in the inference repository; follow-up [066a-bdd](tasks/066a-bdd-published-model-import-contract.md)
+- [066b Training repository and its pin](tasks/066b-training-repository-and-pin.md), in the training repository; follow-up [066b-bdd](tasks/066b-bdd-training-repository-and-pin.md)
+- [066e Training architecture-diagram skill](tasks/066e-training-architecture-diagram-skill.md), in the training repository; follow-up [066e-bdd](tasks/066e-bdd-training-architecture-diagram-skill.md)
+- [066f Training metrics history](tasks/066f-training-metrics-history.md), in the training repository; follow-up [066f-bdd](tasks/066f-bdd-training-metrics-history.md)
+- [067 Format-2 runtime and readout](tasks/067-format2-runtime-and-readout.md), in the inference repository; follow-up [067-bdd](tasks/067-bdd-format2-runtime-and-readout.md)
+- [068 Tokenizer binding](tasks/068-tokenizer-binding.md), in the inference repository; follow-up [068-bdd](tasks/068-bdd-tokenizer-binding.md)
+- [069 Runtime build and envelope](tasks/069-runtime-build-and-envelope.md), in the inference repository; follow-up [069-bdd](tasks/069-bdd-runtime-build-and-envelope.md)
+- [069a Inference metrics history](tasks/069a-inference-metrics-history.md), in the inference repository; follow-up [069a-bdd](tasks/069a-bdd-inference-metrics-history.md)
+- [070 Artifact preparation and the stamp](tasks/070-artifact-preparation-and-stamp.md), in the inference repository; follow-up [070-bdd](tasks/070-bdd-artifact-preparation-and-stamp.md)
+- [071 iOS default and its divergence](tasks/071-ios-default-derivation.md), in the training repository; follow-up [071-bdd](tasks/071-bdd-ios-default-derivation.md)
+- [072 Engine decisions and state reuse](tasks/072-inference-port-and-state-reuse.md), in the inference repository; follow-up [072-bdd](tasks/072-bdd-inference-port-and-state-reuse.md)
+- [072a Pin the engine and serve the port](tasks/072a-pin-engine-and-serve-port.md); follow-up [072a-bdd](tasks/072a-bdd-pin-engine-and-serve-port.md)
+- [073 Filters, their limits and the filter gate](tasks/073-filters-and-filter-gates.md); follow-up [073-bdd](tasks/073-bdd-filters-and-filter-gates.md)
+- [073a One filter per domain and latency metric](tasks/073a-filter-cap-and-latency-metric.md); follow-up [073a-bdd](tasks/073a-bdd-filter-cap-and-latency-metric.md)
+- [074 Filter editor, starter library and Try it](tasks/074-filter-editor-and-try-it.md); follow-up [074-bdd](tasks/074-bdd-filter-editor-and-try-it.md)
+- [075 Dim and reveal under the user's control](tasks/075-dim-reveal-and-presentation.md); follow-up [075-bdd](tasks/075-bdd-dim-reveal-and-presentation.md)
+- [076 Memory guard and governor](tasks/076-memory-guard-and-governor.md); follow-up [076-bdd](tasks/076-bdd-memory-guard-and-governor.md)
+- [077 Model import, choice and rollback](tasks/077-model-import-and-rollback.md); follow-up [077-bdd](tasks/077-bdd-model-import-and-rollback.md)
+- [078 Qualifying tier of the decision-runtime spike](tasks/078-decision-runtime-qualification.md), in the inference repository; follow-up [078-bdd](tasks/078-bdd-decision-runtime-qualification.md)
+- [079 Inference performance and the scroll session](tasks/079-inference-performance-qualification.md); follow-up [079-bdd](tasks/079-bdd-inference-performance-qualification.md)
 
 ### J. Imported sites
 
@@ -309,11 +318,11 @@ app's import cards come after the inference path
 ([ADR-0035](../adr/0035-imported-site-plugins.md),
 [ADR-0038](../adr/0038-site-plugins-repository.md)).
 
-- [080 Site document format, validator and fixtures](tasks/080-site-document-contract.md), in the sites repository
-- [080a Validate site documents in the app](tasks/080a-site-document-in-the-app.md)
-- [081 Paste, preview and manage imported sites](tasks/081-site-import-and-list.md)
-- [082 The site-document engine](tasks/082-site-document-engine.md), in the sites repository
-- [082a Run imported sites through the pinned engine](tasks/082a-run-imported-sites.md)
+- [080 Site document format, validator and fixtures](tasks/080-site-document-contract.md), in the sites repository; follow-up [080-bdd](tasks/080-bdd-site-document-contract.md)
+- [080a Validate site documents in the app](tasks/080a-site-document-in-the-app.md); follow-up [080a-bdd](tasks/080a-bdd-site-document-in-the-app.md)
+- [081 Paste, preview and manage imported sites](tasks/081-site-import-and-list.md); follow-up [081-bdd](tasks/081-bdd-site-import-and-list.md)
+- [082 The site-document engine](tasks/082-site-document-engine.md), in the sites repository; follow-up [082-bdd](tasks/082-bdd-site-document-engine.md)
+- [082a Run imported sites through the pinned engine](tasks/082a-run-imported-sites.md); follow-up [082a-bdd](tasks/082a-bdd-run-imported-sites.md)
 
 ### K. iCloud sync
 
@@ -321,27 +330,28 @@ Sync comes after the imported-site cards, because the configuration it
 carries includes the imported documents, and before the release cards, which
 audit it ([ADR-0043](../adr/0043-icloud-sync-ships-in-r1.md)).
 
-- [083 Sync port, CloudKit adapter and the sync setting](tasks/083-sync-port-and-cloudkit.md)
-- [084 Configuration merge, history and restore](tasks/084-configuration-merge-and-history.md)
-- [085 Sync settings, configuration history UI and the two-device journeys](tasks/085-sync-settings-and-two-device-journeys.md)
+- [083 Sync port, CloudKit adapter and the sync setting](tasks/083-sync-port-and-cloudkit.md); follow-up [083-bdd](tasks/083-bdd-sync-port-and-cloudkit.md)
+- [084 Configuration merge, history and restore](tasks/084-configuration-merge-and-history.md); follow-up [084-bdd](tasks/084-bdd-configuration-merge-and-history.md)
+- [085 Sync settings, configuration history UI and the two-device journeys](tasks/085-sync-settings-and-two-device-journeys.md); follow-up [085-bdd](tasks/085-bdd-sync-settings-and-two-device-journeys.md)
 
 ### H. Release
 
-- [057 Storage and privacy audit](tasks/057-storage-and-privacy-audit.md)
-- [058 Update and migration recovery](tasks/058-update-and-migration-recovery.md)
-- [059 Collection performance qualification](tasks/059-collection-performance-qualification.md)
-- [060 Accessibility and compatibility](tasks/060-accessibility-and-compatibility.md)
-- [061 User guide and verification runbook](tasks/061-user-guide-and-runbook.md)
-- [062 Legal and store declarations](tasks/062-legal-and-store-declarations.md)
-- [063 R1 release-scope validation](tasks/063-sealed-release-pipeline.md)
-- [064 Exact-candidate review](tasks/064-exact-candidate-review.md)
-- [065 Authorized release](tasks/065-authorized-release.md)
+- [057 Storage and privacy audit](tasks/057-storage-and-privacy-audit.md); follow-up [057-bdd](tasks/057-bdd-storage-and-privacy-audit.md)
+- [058 Update and migration recovery](tasks/058-update-and-migration-recovery.md); follow-up [058-bdd](tasks/058-bdd-update-and-migration-recovery.md)
+- [059 Collection performance qualification](tasks/059-collection-performance-qualification.md); follow-up [059-bdd](tasks/059-bdd-collection-performance-qualification.md)
+- [060 Accessibility and compatibility](tasks/060-accessibility-and-compatibility.md); follow-up [060-bdd](tasks/060-bdd-accessibility-and-compatibility.md)
+- [061 User guide and verification runbook](tasks/061-user-guide-and-runbook.md); follow-up [061-bdd](tasks/061-bdd-user-guide-and-runbook.md)
+- [062 Legal and store declarations](tasks/062-legal-and-store-declarations.md); follow-up [062-bdd](tasks/062-bdd-legal-and-store-declarations.md)
+- [063 R1 release-scope validation](tasks/063-sealed-release-pipeline.md); follow-up [063-bdd](tasks/063-bdd-sealed-release-pipeline.md)
+- [064 Exact-candidate review](tasks/064-exact-candidate-review.md); follow-up [064-bdd](tasks/064-bdd-exact-candidate-review.md)
+- [065 Authorized release](tasks/065-authorized-release.md); follow-up [065-bdd](tasks/065-bdd-authorized-release.md)
 
 ## R1 completion
 
 Use the authoritative [R1 scope](../25-roadmap.md#254-releases-after-bootstrap)
 and its [applicable gates](../20-enforcement.md#203-gate-catalog), not a second
 definition here. Tasks 064 and 065 distinguish a verified candidate from an
-actually authorized and completed release. Missing hardware, unresolved R1
+actually authorized and completed release. Card 065-bdd, the last card,
+then verifies the released install with Gherkin scenarios. Missing hardware, unresolved R1
 behavior, unavailable mandatory checks or missing owner approval leave the
 relevant task blocked. R3 findings do not become R1 work by proximity.

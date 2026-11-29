@@ -1,0 +1,68 @@
+---
+id: "039-bdd"
+trail: E
+repository: et/unpolar/unpolar
+depends_on: ["039"]
+verifies: "039"
+status: Planned
+---
+# 039-bdd. Gherkin scenarios for 039: Extension popup
+
+**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+merged task [039](039-extension-popup.md) shows truthful site status from the
+native state and changes it only through typed commands, with no browser
+policy or model state of its own, under the
+[follow-up protocol](../bdd-follow-ups.md).
+
+## Read first
+
+- [Follow-up protocol](../bdd-follow-ups.md)
+- [Task 039](039-extension-popup.md) and the sources its Read first lists
+- [Choosing sites](../../06-plugin-architecture.md#choosing-sites)
+
+## Behavior scenarios
+
+Every scenario carries `@task-039`; B1 to B5 also carry `@REQ-SITE-CHOICE`.
+B1 to B4 use fixture catalogs and drive the popup through the accessibility
+tree.
+
+- **B1.** Given a tab on a fixture site, when the popup opens, then the
+  current site comes first, then the other catalog sites, each with its read
+  scope and status, and then the global collection control.
+- **B2.** Given the popup, when the user turns a site on with its labeled
+  switch, then the popup shows the revision the native store committed.
+- **B3.** Given a stale response, and separately a conflicting revision,
+  when the user switches a site, then the popup shows the conflict and the
+  committed state, not the requested one.
+- **B4.** Given a missing agreement, and separately denied Safari access,
+  when the popup opens, then it shows the matching guidance and no site as
+  `On`.
+- **B5.** Given a tab whose page no live catalog site matches, when the popup
+  opens in real Safari, then it says the page is unsupported and shows no
+  current-site entry for it (`@device`).
+- **B6.** Given the popup, when its controls are listed through the
+  accessibility tree, then none concerns models, training, sync or export.
+
+## Architecture scenarios
+
+- **A1.** Given a fake background that returns a status the fixture state
+  would not produce, when the popup opens, then it shows that status,
+  because the popup decides nothing itself.
+- **A2.** Given the popup and the extension in use, when browser storage is
+  inspected, then it holds no preference.
+- **A3.** Given the commands the popup sends, when CON-01 runs, then Swift
+  decodes each as the preference message of task 020.
+
+## Seeded deviations
+
+On disposable branches:
+
+- Show the requested state before the native reply: B3 fails.
+- Add a model control to the popup: B6 fails.
+- Cache preferences in browser storage: A2 fails.
+
+## Acceptance
+
+The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
+B6, A1 to A3 and the deviations above. Real-site switching is verified by
+task 049, not here.

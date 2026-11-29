@@ -1,0 +1,62 @@
+---
+id: "040-bdd"
+trail: E
+repository: et/unpolar/unpolar
+depends_on: ["040"]
+verifies: "040"
+status: Planned
+---
+# 040-bdd. Gherkin scenarios for 040: App site settings
+
+**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+merged task [040](040-app-site-settings.md) lets the app and the popup change
+the same native settings with the same scopes and states, without a copy of
+the policy or a companion that must keep running, under the
+[follow-up protocol](../bdd-follow-ups.md).
+
+## Read first
+
+- [Follow-up protocol](../bdd-follow-ups.md)
+- [Task 040](040-app-site-settings.md) and the sources its Read first lists
+- [Freshness contract](003-authoritative-state-freshness.md)
+
+## Behavior scenarios
+
+Every scenario carries `@task-040` and `@REQ-SITE-CHOICE`. They use a shared
+fixture catalog and store and drive the iOS and macOS apps through the
+accessibility tree.
+
+- **B1.** Given a site turned on in the app's Settings, when the popup
+  opens, then it shows the same committed revision and status.
+- **B2.** Given a change made in the popup, when the app relaunches, then
+  its Settings show that change.
+- **B3.** Given the app and the popup saving conflicting changes, when both
+  commit, then one succeeds and the other shows the conflict with the
+  committed state.
+- **B4.** Given denied, and separately unknown, Safari access, when Settings
+  open, then they show the same guidance and status as the popup.
+- **B5.** Given a site turned off in Settings, when the screen describes the
+  effect, then no text promises that open pages change at once.
+
+## Architecture scenarios
+
+- **A1.** Given the app after B1 and B2, when its containers are inspected,
+  then it holds no private copy of the preferences.
+- **A2.** Given the app closed, when the popup changes a site, then the
+  change commits and no helper process of the app is running.
+- **A3.** Given the merge commit, when DEP-01 runs, then the app targets
+  import `filter-settings` only through its `Composition` entry point.
+
+## Seeded deviations
+
+On disposable branches:
+
+- Keep an app-private copy of the preferences: A1 fails.
+- Show the requested state before the store commits: B3 fails.
+- Import `filter-settings` Domain from the app target: A3 fails.
+
+## Acceptance
+
+The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
+B5, A1 to A3 and the deviations above. Page refresh and native rejection
+belong to tasks 042 and 043, and real X switching to task 049.

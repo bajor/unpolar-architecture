@@ -1,0 +1,69 @@
+---
+id: "041-bdd"
+trail: E
+repository: et/unpolar/unpolar
+depends_on: ["041"]
+verifies: "041"
+status: Planned
+---
+# 041-bdd. Gherkin scenarios for 041: Agreement and withdrawal UI
+
+**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+merged task [041](041-agreement-and-withdrawal-ui.md) presents one agreement
+bound to the packaged documents, and that nothing collects under missing,
+declined, outdated or withdrawn authorization, under the
+[follow-up protocol](../bdd-follow-ups.md).
+
+## Read first
+
+- [Follow-up protocol](../bdd-follow-ups.md)
+- [Task 041](041-agreement-and-withdrawal-ui.md) and the sources its Read
+  first lists
+- [Agreement flow](../../31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)
+
+## Behavior scenarios
+
+Every scenario carries `@task-041` and `@REQ-INFORMED-CONSENT`. Journeys
+drive the app through the accessibility tree and read authorization from
+the extension's native handler.
+
+- **B1.** Given a fresh install, when the app opens, then it shows exactly
+  one agreement with its full texts, its summary and one acceptance control
+  that is not ticked, and the extension reports every site off.
+- **B2.** Given the user declines, when the extension asks for
+  authorization, then it is refused.
+- **B3.** Given the user accepts, when the consent record is read, then it
+  names the exact digests of the packaged documents.
+- **B4.** Given a packaged document whose version changed, when the app
+  opens, then the agreement is shown again and collection stays refused
+  until the user accepts it.
+- **B5.** Given an accepted agreement and synthetic collected rows, when the
+  user withdraws, then collection is refused and no row is erased unless the
+  user chooses erasure.
+- **B6.** Given the onboarding, when its site list and texts are read, then
+  every site is off, no text claims anonymity and no control concerns
+  models, sync, export or training.
+
+## Architecture scenarios
+
+- **A1.** Given the packaged documents, when their digests are compared with
+  those the agreement binds, then they match (LEGAL-01).
+- **A2.** Given the merge commit, when DEP-01 runs, then the screens compose
+  the consent transitions of task 032 and define no second consent state.
+- **A3.** Given each agreement screen, when its accessibility tree is read,
+  then every document and the acceptance control are labeled and reachable.
+
+## Seeded deviations
+
+On disposable branches:
+
+- Show the acceptance control ticked: B1 fails.
+- Bind acceptance to a version without its digests: B3 fails.
+- Erase collected rows on withdrawal: B5 fails.
+
+## Acceptance
+
+The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
+B6, A1 to A3 and the deviations above. Task 062 audits the completed legal
+behavior later; these scenarios assert authorization and consent identity,
+not styling.

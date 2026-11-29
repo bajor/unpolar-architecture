@@ -1,0 +1,64 @@
+---
+id: "076-bdd"
+trail: I
+repository: et/unpolar/unpolar
+depends_on: ["076"]
+verifies: "076"
+status: Planned
+---
+# 076-bdd. Gherkin scenarios for 076: Memory guard and governor
+
+**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+merged task [076](076-memory-guard-and-governor.md) degrades coverage under
+memory, thermal and latency pressure while content stays visible, and that
+no step-down changes what is asked, under the
+[follow-up protocol](../bdd-follow-ups.md).
+
+## Read first
+
+- [Follow-up protocol](../bdd-follow-ups.md)
+- [Task 076](076-memory-guard-and-governor.md) and the sources its Read
+  first lists
+
+## Behavior scenarios
+
+Every scenario carries `@task-076`; B1 to B4 also carry
+`@REQ-LOCAL-INFERENCE`, and B5 carries `@REQ-RUNTIME-PROMPTS`.
+
+- **B1.** Given a fake memory reading at 80 percent of the cap, when the
+  governor runs, then it drops the probability cache; at 90 percent or on a
+  memory warning, then it unloads the model, and content stays visible.
+- **B2.** Given a thermal-state signal, and separately Low Power Mode, when
+  each arrives, then inference pauses, items stay visible and the status
+  explains the pause.
+- **B3.** Given an in-flight marker left by another process ID, when a new
+  process starts, then it treats it as a termination during inference and
+  steps down; given two such terminations within 60 s, then ML pauses for
+  that page.
+- **B4.** Given a decode failure, and separately a non-finite readout, when
+  an item is decided, then it fails open and stays visible, the context is
+  cleared and the item is retried once at the next level.
+- **B5.** Given each step-down level, when items are decided, then every
+  active filter attached to the site is still asked with its whole question.
+
+## Architecture scenarios
+
+- **A1.** Given fixture ledgers whose load reservation exceeds the profile
+  cap, when a load is requested, then the guard refuses it and items stay
+  visible, because the reservation comes from the pinned engine ledger and
+  `perf/memory-ledger.yaml` (PERF-03).
+- **A2.** Given a step-down at each level, when the caps, the budgets and the
+  filter revision are read afterwards, then none has changed (DEC-02).
+
+## Seeded deviations
+
+On disposable branches:
+
+- Ignore another process's in-flight marker: B3 fails.
+- Dim an item after a non-finite readout: B4 fails.
+- Shorten a question at the lowest level: B5 fails.
+
+## Acceptance
+
+The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
+B5, A1, A2 and the deviations above.

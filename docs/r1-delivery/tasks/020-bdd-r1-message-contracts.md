@@ -1,0 +1,62 @@
+---
+id: "020-bdd"
+trail: C
+repository: et/unpolar/unpolar
+depends_on: ["020"]
+verifies: "020"
+status: Planned
+---
+# 020-bdd. Gherkin scenarios for 020: Message contracts
+
+**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+merged task [020](020-r1-message-contracts.md) makes Swift and TypeScript
+agree on every allowed R1 message, and reject invalid or incompatible input
+explicitly, under the [follow-up protocol](../bdd-follow-ups.md).
+
+## Read first
+
+- [Follow-up protocol](../bdd-follow-ups.md)
+- [Task 020](020-r1-message-contracts.md) and the sources its Read first lists
+
+## Behavior scenarios
+
+Every scenario carries `@task-020` and runs CON-01's two consumers of
+`shared/contracts` on fixture messages.
+
+- **B1.** Given each golden fixture, when the Swift and TypeScript decoders
+  decode and re-encode it, then both yield the same values and the same
+  bytes (CON-01).
+- **B2.** Given a fixture whose field was renamed in an isolated candidate,
+  when CON-01 runs, then both consumers reject it as incompatible.
+- **B3.** Given a malformed enum value, a malformed number, a string over its
+  UTF-8 byte bound and a string cut inside a multi-byte character, when each
+  language decodes them, then both return the same explicit rejection.
+- **B4.** Given a message that requires an unknown capability, and one with
+  an unsupported version, when each language decodes it, then both reject it
+  explicitly, with no permissive fallback.
+- **B5.** Given a limit marked fixture-only, when a release build
+  configuration resolves it, then the build fails naming the limit.
+
+## Architecture scenarios
+
+- **A1.** Given the R1 message shapes, when their fields are listed, then
+  none is an export-provider or a training field (REL-01).
+- **A2.** Given a fixture that wraps an operation in a generic command
+  envelope, when both decoders read it, then both reject it, because only
+  the typed R1 operations decode.
+- **A3.** Given each message shape, when it is looked up, then it is defined
+  once in `shared/contracts`, and both languages read the same golden
+  fixtures.
+
+## Seeded deviations
+
+On disposable branches:
+
+- Let the TypeScript decoder coerce a numeric string: B3 fails.
+- Accept an unknown required capability: B4 fails.
+- Add an export-provider field to a collection message: A1 fails.
+
+## Acceptance
+
+The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
+B5, A1 to A3 and the deviations above.

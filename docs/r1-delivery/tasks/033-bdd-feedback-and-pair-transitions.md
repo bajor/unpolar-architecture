@@ -1,0 +1,68 @@
+---
+id: "033-bdd"
+trail: D
+repository: et/unpolar/unpolar
+depends_on: ["033"]
+verifies: "033"
+status: Planned
+---
+# 033-bdd. Gherkin scenarios for 033: Feedback and pair transitions
+
+**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+merged task [033](033-feedback-and-pair-transitions.md) gives each mark at
+most one sample and rejects every stale or unauthorized command without
+changing state, and that the formal model checks the same invariants, under
+the [follow-up protocol](../bdd-follow-ups.md).
+
+## Read first
+
+- [Follow-up protocol](../bdd-follow-ups.md)
+- [Task 033](033-feedback-and-pair-transitions.md) and the sources its Read
+  first lists
+- [Pure transitions](../../27-functional-core-verification.md#271-pure-transitions-and-explicit-effects)
+
+## Behavior scenarios
+
+Every scenario carries `@task-033`; B1 to B4 also carry `@REQ-MINUS-UNDO`,
+and B6 carries `@REQ-DATA-VISIBILITY`. Time, identifiers, random draws,
+consent and generations are inputs to the feature's public transitions.
+
+- **B1.** Given a mark and an injected sample draw, when the sample fills,
+  then the pair is complete with exactly one sample.
+- **B2.** Given a complete pair, when a second fill arrives, then it is
+  rejected and the state is unchanged.
+- **B3.** Given a mark undone before its sample fills, when the late fill
+  arrives, then it is rejected and no sample attaches.
+- **B4.** Given the same mark delivered twice, and two marks delivered in
+  reverse order, when they are applied, then each mark exists once with its
+  own pair.
+- **B5.** Given a command carrying outdated consent or an old generation,
+  when it is applied, then it is rejected, the prior state is unchanged and
+  no effect is described.
+- **B6.** Given the default `KeepForever` retention policy and a later
+  injected time, when retention is evaluated, then no row is due for expiry.
+
+## Architecture scenarios
+
+- **A1.** Given the generated CI at the merge commit, when its jobs are
+  listed, then the local-capture TLA+ model is registered with the FORM-01
+  job and the transition targets with MUT-01 jobs, and each ran on that
+  commit (GEN-01).
+- **A2.** Given the merge commit, when PURE-01 runs, then the transitions
+  read no clock, randomness or IO.
+- **A3.** Given the model and the transitions, when their states are listed,
+  then none is a sync, model, training, rhetoric-label or category state
+  (REL-01).
+
+## Seeded deviations
+
+On disposable branches:
+
+- Remove the one-sample guard: B2 fails, and FORM-01 shows a counterexample.
+- Accept a fill after undo: B3 fails.
+- Read the clock inside a transition: A2 fails.
+
+## Acceptance
+
+The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
+B6, A1 to A3 and the deviations above.

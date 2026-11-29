@@ -1,0 +1,72 @@
+---
+id: "059-bdd"
+trail: H
+repository: et/unpolar/unpolar
+depends_on: ["059"]
+verifies: "059"
+status: Planned
+---
+# 059-bdd. Gherkin scenarios for 059: Collection performance qualification
+
+**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+complete shipped collection path the merged task
+[059](059-collection-performance-qualification.md) qualified has repeatable
+physical evidence and measured limits on every floor device, and that a
+regression or a missing row cannot pass, under the
+[follow-up protocol](../bdd-follow-ups.md).
+
+## Read first
+
+- [Follow-up protocol](../bdd-follow-ups.md)
+- [Task 059](059-collection-performance-qualification.md) and the sources
+  its Read first lists
+- [R1 pre-publication check](../../29-device-performance.md#2981-r1-pre-publication-regression-check)
+
+## Behavior scenarios
+
+Every scenario carries `@task-059` and `@REQ-EFFICIENCY`.
+
+- **B1.** Given the synthetic X and YouTube scroll and capture workloads,
+  with cold handler starts, repeated transitions and a long retained
+  history, when they run on the floor iPhone, iPad and Mac, then each run
+  records collection latency, allocations, kernel peak, page work, Safari
+  responsiveness, energy and thermal state, with matched workload and
+  source identities (`@device`).
+- **B2.** Given a seeded collection slowdown, and separately a page-work
+  count over its PERF-06 bound, when `make check-r1-performance` runs, then
+  each fails naming the device and the metric (`@device`).
+- **B3.** Given the extension paused and then active on the same scroll
+  workload, when the two runs are compared, then the comparison is recorded
+  per device, apart from the host regression measurements (`@device`).
+- **B4.** Given each applicable R1 collection budget in `perf/budgets.yaml`,
+  when BUDGET-03 runs, then its value cites an existing measurement record,
+  and a release build fails on any applicable value that is still null.
+- **B5.** Given a missing device row or an inconclusive energy capture, when
+  PERF-09's release case runs, then it reports blocked, never pass, and the
+  retained history holds the same rows before and after the run.
+
+## Architecture scenarios
+
+- **A1.** Given this task's collection results and task 079's inference
+  results, when the release evidence is assembled, then the two sets stay
+  apart and neither is counted for the other.
+- **A2.** Given task 020a's release-compatible fixture workloads, when the
+  release configuration they ran against is inspected, then it holds no
+  fixture host, test routing or test resource (SITE-01, REL-01).
+- **A3.** Given the complete shipped workload inventory, when PERF-09's
+  records for the candidate are compared with it, then every workload,
+  including the retained-history and lifecycle cases, has a baseline and
+  candidate comparison on each floor device.
+
+## Seeded deviations
+
+On disposable branches:
+
+- Make `make check-r1-performance` ignore the page-work count: B2 fails.
+- Cite a budget value without a measurement record: B4 fails.
+- Let PERF-09 pass with the floor iPad row missing: B5 fails.
+
+## Acceptance
+
+The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
+B5, A1 to A3 and the deviations above.

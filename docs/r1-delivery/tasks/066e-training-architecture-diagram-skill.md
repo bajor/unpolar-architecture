@@ -10,8 +10,8 @@ status: Planned
 **[user requirement, 2026-11-27 UTC]** Right after the repository is created,
 generate its architecture-diagram verification skill with the vendored
 `create-verification-skill`, so every later push keeps the committed SVG
-equal to what the repository builds (DIAG-01). No other card waits for this
-one.
+equal to what the repository builds (DIAG-01). Only its follow-up card waits
+for this one.
 
 ## Read first
 

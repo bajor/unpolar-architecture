@@ -1,0 +1,63 @@
+---
+id: "007-bdd"
+trail: P
+repository: et/unpolar/unpolar
+depends_on: ["007"]
+verifies: "007"
+status: Planned
+---
+# 007-bdd. Gherkin scenarios for 007: Reproducible bootstrap
+
+**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+merged task [007](007-reproducible-bootstrap.md) prepares a supported
+environment repeatably with only the tools R1 needs, and stops with an
+actionable error before any check passes when a prerequisite is missing,
+under the [follow-up protocol](../bdd-follow-ups.md).
+
+## Read first
+
+- [Follow-up protocol](../bdd-follow-ups.md)
+- [Task 007](007-reproducible-bootstrap.md) and the sources its Read first
+  lists
+
+## Behavior scenarios
+
+Every scenario carries `@task-007`.
+
+- **B1.** Given a supported clean environment, when `make bootstrap` runs
+  twice, then the second run changes nothing, and both report the same tool
+  versions.
+- **B2.** Given a missing required tool, and separately one at an
+  incompatible version, when the bootstrap preflight runs, then it fails
+  with a message that names the tool and the expected version, before any
+  validation is reported as passing.
+- **B3.** Given a Linux environment without Xcode, when the preflight runs,
+  then it runs the portable checks and lists the Apple-only checks as not
+  available on this platform, never as passed.
+- **B4.** Given a clean environment, when `make bootstrap` runs, then it
+  installs no training, model-conversion or Premium package (REL-01), and
+  the global Git configuration, the selected Xcode and the personal harness
+  configuration are unchanged.
+
+## Architecture scenarios
+
+- **A1.** Given the tooling lock, when its YAML parsers are listed, then
+  there is exactly one, the parser that task P01 approved (section 5.3).
+- **A2.** Given each pinned dependency, when the repository's sources and
+  `make` targets are searched for it, then a current check uses it.
+- **A3.** Given each current CI step under `.buildkite/`, when its command
+  is read, then it calls a `make` target that the documentation lists as
+  its local equivalent.
+
+## Seeded deviations
+
+On disposable branches:
+
+- Report validation before the preflight checks tool versions: B2 fails.
+- Pin a model-conversion package: B4 fails.
+- Add a second YAML parser dependency: A1 fails.
+
+## Acceptance
+
+The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
+B4, A1 to A3 and the deviations above.

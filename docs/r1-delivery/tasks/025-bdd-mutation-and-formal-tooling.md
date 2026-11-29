@@ -1,0 +1,63 @@
+---
+id: "025-bdd"
+trail: C
+repository: et/unpolar/unpolar
+depends_on: ["025"]
+verifies: "025"
+status: Planned
+---
+# 025-bdd. Gherkin scenarios for 025: Mutation and formal tooling
+
+**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+merged task [025](025-mutation-and-formal-tooling.md) gives the selected
+mutation and formal tools reproducible success and failure evidence, wired
+into generated CI with real failure propagation, under the
+[follow-up protocol](../bdd-follow-ups.md).
+
+## Read first
+
+- [Follow-up protocol](../bdd-follow-ups.md)
+- [Task 025](025-mutation-and-formal-tooling.md) and the sources its Read
+  first lists
+
+## Behavior scenarios
+
+Every scenario carries `@task-025` and runs on the small nonempty fixture
+targets and the bounded state-machine fixture.
+
+- **B1.** Given a TypeScript and a Swift fixture target, each with a
+  behavioral mutant that its assertion detects, when MUT-01 runs, then each
+  mutant is reported killed by that assertion.
+- **B2.** Given a compile-invalid mutant, when MUT-01 runs, then it is not
+  counted as killed.
+- **B3.** Given a mutation run that times out, when the required validation
+  runs, then it does not pass.
+- **B4.** Given the state-machine fixture with an invariant violation, when
+  FORM-01 runs, then it reports a counterexample; given a model that explores
+  zero states, then FORM-01 fails.
+- **B5.** Given the generated CI and nightly selection, when the MUT-01 or
+  FORM-01 step of a registered canary is removed, then GEN-01 fails.
+
+## Architecture scenarios
+
+- **A1.** Given the recorded qualification, when its tool versions are
+  compared with the pins the bootstrap installs, then they are the same
+  versions.
+- **A2.** Given the recorded qualification, when it is compared with
+  [section 27.4](../../27-functional-core-verification.md#274-mandatory-mutation-testing)
+  and the MUT-01 and FORM-01 rows of the catalog, then the tools, bounds and
+  stages agree.
+
+## Seeded deviations
+
+On disposable branches:
+
+- Count a compile error as a kill: B2 fails.
+- Let a run with zero explored states pass: B4 fails.
+- Remove the FORM-01 canary step from the generated selection: B5 fails.
+
+## Acceptance
+
+The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
+B5, A1, A2 and the deviations above. These canaries prove the tools, not
+the local-capture model that task 033 registers later.

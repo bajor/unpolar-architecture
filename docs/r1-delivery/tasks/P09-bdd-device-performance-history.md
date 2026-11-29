@@ -1,0 +1,71 @@
+---
+id: "P09-bdd"
+trail: P
+repository: et/unpolar/unpolar
+depends_on: ["P09"]
+verifies: "P09"
+status: Planned
+---
+# P09-bdd. Gherkin scenarios for P09: Device performance history
+
+**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+merged task [P09](P09-device-performance-history.md) blocks a trail
+without fresh records for the exact code on all three floor devices,
+compares each record with a matching baseline, and that its `perf-check`
+skill never reports a missing measurement as passed, under the
+[follow-up protocol](../bdd-follow-ups.md). This card also covers redirect
+card 026b, the `perf-check` skill that P09 absorbed.
+
+## Read first
+
+- [Follow-up protocol](../bdd-follow-ups.md)
+- [Task P09](P09-device-performance-history.md) and the sources its Read
+  first lists
+
+## Behavior scenarios
+
+Every scenario carries `@task-P09`; B1 and B3 also carry `@REQ-EFFICIENCY`.
+
+- **B1.** Given records for all three floor devices for the exact commit,
+  when `make check-r1-performance` runs, then it passes, and each record
+  names the full commit, the tree hash, the build digest and its delta
+  against the device's baseline.
+- **B2.** Given one device's record deleted, and separately a record for
+  other code and a missing baseline, when the check runs, then each fails,
+  and the deleted-record failure names the device.
+- **B3.** Given a seeded launch slowdown measured on the floor devices,
+  when the check compares it with the baseline, then it fails on the
+  regression past `max_regression_pct` (`@device`).
+- **B4.** Given an evidence-only commit after the tested commit, when the
+  check runs, then it passes; given a docs-only change while a runnable app
+  exists, then it requires fresh device runs.
+- **B5.** Given a candidate whose OS or tool version differs from the
+  baseline's, when the check runs, then it records a new baseline
+  explicitly and reports no comparison.
+- **B6.** Given a fresh session asked to create a trail with one device
+  unavailable, when it follows `perf-check`, then it reports blocked and
+  creates no trail (`@agent`).
+
+## Architecture scenarios
+
+- **A1.** Given the records under `performance/measurements/`, when they
+  are searched, then none holds a device identifier.
+- **A2.** Given `performance/measurements/`, when OWN-01 and
+  `check-changelog` classify it, then it is a `docs` evidence module whose
+  files need no changelog entry.
+- **A3.** Given section 29.8.1, the PERF-09 row of the catalog and the root
+  `AGENTS.md`, when they are read, then none keeps the docs-only
+  not-applicable outcome, and each states the every-trail rule.
+
+## Seeded deviations
+
+On disposable branches:
+
+- Compare a candidate with a baseline from another OS version: B5 fails.
+- Accept a record whose tree hash names other code: B2 fails.
+- Keep the docs-only not-applicable outcome in the check: B4 fails.
+
+## Acceptance
+
+The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
+B6, A1 to A3 and the deviations above.

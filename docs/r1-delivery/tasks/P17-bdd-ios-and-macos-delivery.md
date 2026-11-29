@@ -1,0 +1,73 @@
+---
+id: "P17-bdd"
+trail: P
+repository: et/unpolar/unpolar
+depends_on: ["P17"]
+verifies: "P17"
+status: Planned
+---
+# P17-bdd. Gherkin scenarios for P17: iOS and macOS delivery pipelines
+
+**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+merged task [P17](P17-ios-and-macos-delivery.md) delivers each app from one
+sealed payload that every later step verifies, signs only on the release
+queue, and refuses an archive whose device settings differ from
+`distribution`, under the [follow-up protocol](../bdd-follow-ups.md). This
+card also covers redirect card 024, the first-submission device eligibility
+that P17 absorbed. The scenarios run the pipelines' commands on fixtures
+and read the pipeline files; installing the TestFlight builds is a
+`@device` scenario under the owner's authorization, and the hosted runs
+and uploads stay recorded evidence of task P17
+([scenario rules](../bdd-follow-ups.md#scenario-rules)).
+
+## Read first
+
+- [Follow-up protocol](../bdd-follow-ups.md)
+- [Task P17](P17-ios-and-macos-delivery.md) and the sources its Read first
+  lists
+
+## Behavior scenarios
+
+Every scenario carries `@task-P17`; B2 and B3 also carry
+`@REQ-DEVICE-FLOOR`.
+
+- **B1.** Given a sealed fixture payload whose digest differs from its
+  seal, when the payload verification that starts each later step runs,
+  then it fails before the step uses the payload.
+- **B2.** Given a fixture archive whose `UIRequiredDeviceCapabilities` adds
+  a key that `distribution` lacks, and one whose deployment target or Mac
+  architecture differs, when the first-submission comparison runs, then
+  each fails before upload (DEV-01).
+- **B3.** Given a later update that relaxes a capability key, and one that
+  adds a key, when the comparison runs, then the first passes and the
+  second fails.
+- **B4.** Given an unchanged sealed payload, when it is verified twice, then
+  both verifications pass and name the same digest.
+- **B5.** Given the owner's recorded TestFlight authorization and the
+  TestFlight builds of both apps, when they are installed on the floor
+  iPhone, iPad and Mac, then each installs and launches, and the floor iPad
+  install shows the capability key admits it (`@device`).
+
+## Architecture scenarios
+
+- **A1.** Given `unpolar-ios-delivery` and `unpolar-macos-delivery`, when
+  their steps are read, then signing runs only on the release queue, and no
+  step of the PR pipeline references signing material.
+- **A2.** Given both pipelines, when their steps are read, then the archive
+  is built once, the manifest and the notes come from task P16's commands,
+  and every step after the seal starts with the payload verification of B1.
+- **A3.** Given both pipelines, when the App Store submission step is read,
+  then it sits behind an owner block step, and no other step submits.
+
+## Seeded deviations
+
+On disposable branches:
+
+- Let the payload verification accept a digest mismatch: B1 fails.
+- Allow an update to add a capability key: B3 fails.
+- Move the submission step out from behind the owner block: A3 fails.
+
+## Acceptance
+
+The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
+B5, A1 to A3 and the deviations above.

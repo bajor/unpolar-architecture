@@ -1,0 +1,67 @@
+---
+id: "038-bdd"
+trail: E
+repository: et/unpolar/unpolar
+depends_on: ["038"]
+verifies: "038"
+status: Planned
+---
+# 038-bdd. Gherkin scenarios for 038: Preference revisions and status
+
+**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+merged task [038](038-preference-revisions-and-status.md) keeps one
+revisioned state that starts every site off, refuses stale writes and
+computes the same status for both interfaces, under the
+[follow-up protocol](../bdd-follow-ups.md).
+
+## Read first
+
+- [Follow-up protocol](../bdd-follow-ups.md)
+- [Task 038](038-preference-revisions-and-status.md) and the sources its Read
+  first lists
+- [Choosing sites](../../06-plugin-architecture.md#choosing-sites)
+
+## Behavior scenarios
+
+Every scenario carries `@task-038` and `@REQ-SITE-CHOICE`. Commands go
+through the feature's public API against the protected store, with a
+fixture catalog.
+
+- **B1.** Given fresh preferences and a catalog of two fixture sites, when
+  status is read, then both sites are off.
+- **B2.** Given preferences at a revision, when a command carries an older
+  expected revision, then it is rejected with an explicit conflict and the
+  stored state is unchanged.
+- **B3.** Given a stored choice for a site ID this version does not know,
+  when the catalog loads, then the ID is kept and stays inactive.
+- **B4.** Given each combination of consent, global switch, site switch,
+  Safari access (granted, denied, unknown) and plugin health, when status is
+  computed, then it follows the order of section 6.
+- **B5.** Given no model installed, current consent, granted access and a
+  site switched on, when status is computed, then it is `On`.
+- **B6.** Given the app and extension processes committing conflicting
+  commands with their clocks an hour apart, when both commit, then one
+  succeeds and the other gets a conflict, whatever the clocks say.
+
+## Architecture scenarios
+
+- **A1.** Given SITE-01's property tests, when they run, then they pass, and
+  a fixture catalog site that starts on fails them.
+- **A2.** Given the browser workspace, when it is scanned for preference
+  storage, then none exists, and the extension reads state only through the
+  native route.
+- **A3.** Given the stored preferences, when their location is inspected,
+  then they are in the protected App Group store of task 031.
+
+## Seeded deviations
+
+On disposable branches:
+
+- Start a new site on: B1 fails.
+- Let the later wall-clock write win: B6 fails.
+- Require a model before a site can be `On`: B5 fails.
+
+## Acceptance
+
+The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
+B6, A1 to A3 and the deviations above.

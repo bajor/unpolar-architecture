@@ -1,0 +1,75 @@
+---
+id: "026c-bdd"
+trail: D
+repository: et/unpolar/unpolar
+depends_on: ["026c"]
+verifies: "026c"
+status: Planned
+---
+# 026c-bdd. Gherkin scenarios for 026c: Redaction budget, timeout and storage window
+
+**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+merged task [026c](026c-collection-decisions.md) recorded the redaction
+budget, the fail-closed timeout and the storage window as owner decisions
+that cite their measurements and agree in every file that uses them, under
+the [follow-up protocol](../bdd-follow-ups.md). The task changed documents
+and gate values only, so every scenario reads the repository at the merge
+commit.
+
+## Read first
+
+- [Follow-up protocol](../bdd-follow-ups.md)
+- [Task 026c](026c-collection-decisions.md) and the sources its Read first
+  lists
+- [Redaction contract](../../31-privacy-consent-and-legal-notices.md#312-redaction-on-the-device-before-storage)
+- [Prompt fit](../../33-r1-experiments.md#337-prompt-fit-for-the-storage-window-and-the-filter-limits)
+
+## Behavior scenarios
+
+Every scenario carries `@task-026c`; B1 to B3 also carry
+`@REQ-PII-REDACTION`, and B4 carries `@REQ-RUNTIME-PROMPTS`.
+
+- **B1.** Given section 31.2 step 3, when the redaction budget is read, then
+  it is either one value that cites an existing measurement record or the
+  statement that redaction leaves the tap path.
+- **B2.** Given the budget is a value, when the records it cites are read
+  for the floor iPhone, iPad and Mac, then each device's recorded p95 per
+  item is within it.
+- **B3.** Given section 31.2 step 4, when the fail-closed timeout is read,
+  then it has one authoritative value, decided with the budget, that each
+  floor device's recorded worst single call is within, or the section moves
+  redaction off the tap path.
+- **B4.** Given the capture profile, when `storage_token_limit` and its
+  counting rule are read, then both are recorded, the limit is within the
+  bound section 33.7 measured for the English input R1 targets, and the
+  REQ-RUNTIME-PROMPTS row states the same counting rule.
+- **B5.** Given a value the owner has not decided, when it is read, then it
+  is marked undecided and carries no placeholder number.
+
+## Architecture scenarios
+
+- **A1.** Given the merge commit, when `make check-fast` runs its
+  documentation checks, then no link, anchor or REQ reference is broken.
+- **A2.** Given each value the change records, when its citation is
+  followed, then it resolves to a record under
+  `docs/architecture/measurements/`.
+- **A3.** Given each of the three decisions, when the files that use it are
+  read (section 31.2, PRIV-01's `redaction_p95_ms_per_item` in
+  `perf/budgets.yaml`, the PERF-07 fixtures and the capture profile), then
+  they hold the same value, and every other document links to its home
+  instead of stating it.
+
+## Seeded deviations
+
+On disposable branches:
+
+- Replace the budget's citation with an uncited number: B1 fails.
+- Change the budget in `perf/budgets.yaml` only: A3 fails.
+- Set `storage_token_limit` above the bound of section 33.7: B4 fails.
+
+## Acceptance
+
+The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
+B5, A1 to A3 and the deviations above. The owner's decision identity and
+date are recorded on the change, which no step reads; the handoff lists them
+as having no observation point in the repository.

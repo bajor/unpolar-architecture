@@ -1,0 +1,67 @@
+---
+id: "037-bdd"
+trail: E
+repository: et/unpolar/unpolar
+depends_on: ["037"]
+verifies: "037"
+status: Planned
+---
+# 037-bdd. Gherkin scenarios for 037: Site catalog generation
+
+**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+merged task [037](037-site-catalog-generation.md) derives the catalog and the
+manifest from one protected declaration, rejects unsafe drift and cannot
+make an incomplete or newly added site active, under the
+[follow-up protocol](../bdd-follow-ups.md).
+
+## Read first
+
+- [Follow-up protocol](../bdd-follow-ups.md)
+- [Task 037](037-site-catalog-generation.md) and the sources its Read first
+  lists
+- [Site plugins](../../06-plugin-architecture.md#site-plugins)
+
+## Behavior scenarios
+
+Every scenario carries `@task-037`; B1 to B5 also carry `@REQ-SITE-CHOICE`.
+
+- **B1.** Given the live `sites` entries, when `tools/repo gen-sites` runs,
+  then the catalog lists exactly the sites those entries name, which before
+  task 045a is none, and the manifest holds no host outside them.
+- **B2.** Given a fixture `plugin.json` in the fixture configuration, when
+  the generator runs, then the fixture catalog lists its `SiteId`, name,
+  match patterns and declared reads, and the release catalog is unchanged.
+- **B3.** Given in turn `<all_urls>`, an undeclared host, an orphan plugin
+  directory, a duplicate site ID and a stale generated file, when
+  `make check-fast` runs, then each fails naming the file and the rule
+  (SITE-01, GEN-01).
+- **B4.** Given a catalog that gains a fixture site, when the regenerated
+  entry is read, then it declares scope only and carries no activation
+  state, so the site's activation can come only from the user's choice.
+- **B5.** Given the generated manifest, when its content scripts are read,
+  then none matches every site and none loads code from outside the bundle.
+
+## Architecture scenarios
+
+- **A1.** Given the extension and app sources at the merge commit, when they
+  are scanned for match patterns and site IDs, then each one they use comes
+  from the generated catalog.
+- **A2.** Given a change that adds a host to a `sites` entry, when the
+  protected-path policy check runs on it, then the build waits for a
+  maintainer (POL-01).
+- **A3.** Given the release configuration, when its manifest and resources
+  are inspected, then they hold no fixture host, fixture catalog or test
+  route of task 020a (REL-01).
+
+## Seeded deviations
+
+On disposable branches:
+
+- Hand-write a host in the popup source: A1 fails.
+- Skip the stale-output comparison: B3 fails.
+- Generate the fixture catalog into the release configuration: A3 fails.
+
+## Acceptance
+
+The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
+B5, A1 to A3 and the deviations above.

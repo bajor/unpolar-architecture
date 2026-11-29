@@ -15,7 +15,7 @@ metrics history the way the product's `performance/measurements/` does
 performance numbers only, never model quality
 ([ADR-0029](../../adr/0029-llm-named-clusters-no-evaluation.md)). It runs
 after task 069 because the envelope and build produce the first real
-numbers. No other card waits for this one.
+numbers. Only its follow-up card waits for this one.
 
 ## Read first
 

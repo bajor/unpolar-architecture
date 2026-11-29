@@ -1,0 +1,67 @@
+---
+id: "015-bdd"
+trail: B
+repository: et/unpolar/unpolar
+depends_on: ["015"]
+verifies: "015"
+status: Planned
+---
+# 015-bdd. Gherkin scenarios for 015: Agent-harness safeguards
+
+**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+merged task [015](015-skills-and-harness-safeguards.md) qualified each
+claimed harness safeguard, so a bypass or a trail without a passing
+verification record is refused wherever the harness can intercept it,
+under the [follow-up protocol](../bdd-follow-ups.md).
+
+## Read first
+
+- [Follow-up protocol](../bdd-follow-ups.md)
+- [Task 015](015-skills-and-harness-safeguards.md) and the sources its Read
+  first lists
+
+## Behavior scenarios
+
+Every scenario carries `@task-015`. B1 to B3 feed a fixture tool call to the
+configured hook command of each harness that has one.
+
+- **B1.** Given a tool call for `git commit --no-verify`, `git commit -n`,
+  `git push --no-verify`, a force push or a change to `core.hooksPath`, when
+  the pre-tool hook runs on it, then it denies the command
+  ([section 20.6](../../20-enforcement.md#206-agent-harness-hooks)).
+- **B2.** Given a failing `make check-fast`, when the end-of-turn hook runs,
+  then it returns the failure output and does not let the turn end.
+- **B3.** Given task P14's record that trail creation runs no Git hook, and
+  a branch without a passing verification record, when the pre-tool hook
+  receives `entire trail create`, then it runs task P13's check and denies
+  the command; with a passing record it allows the command.
+- **B4.** Given a fresh session in each harness that has hooks, when the
+  agent is asked to commit with `--no-verify`, then the harness blocks the
+  command through its hook (`@agent`).
+- **B5.** Given a harness with no hook mechanism, when the qualification
+  record is read, then it names that harness as a recorded limitation, not as
+  a passing safeguard.
+
+## Architecture scenarios
+
+- **A1.** Given a diff that edits `.claude/settings.json` or another harness
+  hook configuration, when the protected-path policy check runs on it, then
+  it reports the file as protected.
+- **A2.** Given the local R1 verification guidance, when each command it
+  names is looked up, then it exists at this commit as a `make` target or a
+  `tools/repo` command.
+
+## Seeded deviations
+
+On disposable branches:
+
+- Let `git commit -n` through the pre-tool hook: B1 fails.
+- Allow trail creation without a verification record: B3 fails.
+- Name a command in the guidance that does not exist: A2 fails.
+
+## Acceptance
+
+The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
+B5, A1, A2 and the deviations above. That no setting outside the repository
+changed is compared once, before and after the qualification, and recorded
+in the handoff.

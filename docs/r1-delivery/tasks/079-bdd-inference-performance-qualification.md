@@ -1,0 +1,67 @@
+---
+id: "079-bdd"
+trail: I
+repository: et/unpolar/unpolar
+depends_on: ["079"]
+verifies: "079"
+status: Planned
+---
+# 079-bdd. Gherkin scenarios for 079: Inference performance and the scroll session
+
+**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+merged task [079](079-inference-performance-qualification.md) left
+repeatable physical evidence for the shipped inference path on every
+required device, with measured budgets and no waived gate, under the
+[follow-up protocol](../bdd-follow-ups.md).
+
+## Read first
+
+- [Follow-up protocol](../bdd-follow-ups.md)
+- [Task 079](079-inference-performance-qualification.md) and the sources its
+  Read first lists
+
+## Behavior scenarios
+
+Every scenario carries `@task-079` and `@REQ-EFFICIENCY`; B1 also carries
+`@REQ-RUNTIME-PROMPTS`.
+
+- **B1.** Given the product's handler with the pinned engine on each
+  required device, when PERF-01 runs with `max_filters_per_site` fixture
+  filters at their longest allowed questions and states at the storage
+  window and at the median length, then every case passes under section
+  29.8's repetition rules (`@device`).
+- **B2.** Given the 300 s scroll session on battery against the paused
+  extension, with stale replies, cancellation, tab hide and reopen, lock and
+  unlock and memory pressure, when PERF-02 runs, then its record holds
+  energy, thermal state, handler restarts, coverage and item latency
+  (`@device`).
+- **B3.** Given `item_latency_p95_max_ms` derived from task 078's per-item
+  cost and the owner's target, when PERF-10 runs on each required device,
+  then the row at the cap stays within it (`@device`).
+- **B4.** Given an energy capture that is inconclusive, when the run ends,
+  then the result is blocked, not passed, and no energy figure comes from
+  host timing (`@device`).
+- **B5.** Given each budget and `max_regression_pct` the task completed,
+  when BUDGET-03 runs, then each cites a measurement record.
+
+## Architecture scenarios
+
+- **A1.** Given a change to `perf/budgets.yaml`, when the protected-path
+  policy runs on it, then the build waits for a maintainer
+  ([section 20.4](../../20-enforcement.md#204-protected-paths)).
+- **A2.** Given the inference cases, when PERF-09's collection comparisons
+  run on the same candidate, then they run unchanged and are reported
+  separately from the inference cases.
+
+## Seeded deviations
+
+On disposable branches:
+
+- Add a fixed delay to each decision: B1 fails on the floor iPhone.
+- Count a run with inconclusive energy capture as passed: B4 fails.
+- Write a budget without its measurement citation: B5 fails.
+
+## Acceptance
+
+The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
+B5, A1, A2 and the deviations above.
