@@ -210,9 +210,9 @@ repacking on, llama.cpp replaced 506 MiB of mapped pico weights with a
 from 177 MB to 977 MB and the peak from 248 MB to 1,009 MB. A weight entry whose `max_bytes`
 approaches its `mapped_file_bytes` indicates a copy and fails review.
 
-Ledger totals (example files: M-2026-11-24 measurements for `ios-decision` and
-M-2026-11-11 for `macos-decision`, with the result cache and the redactor
-still estimates). The `ios-decision` entries that were `null` until the
+Ledger totals (example files: M-2026-11-24 measurements for `ios-decision`
+and M-2026-11-11 for `macos-decision`, with the Mac's Metal backend from
+M-2026-11-24 and the result cache and the redactor still estimates). The `ios-decision` entries that were `null` until the
 feasibility run, its runtime residue and its prefill growth, are measured and
 named now, so that profile's ledger no longer blocks a release on a `null`.
 The engine part is the inference contract's; the product part is this
@@ -221,7 +221,7 @@ repository's **[computed from the example files]**:
 | Profile | Engine part (inference contract) | Product part | Total | Cap |
 |---|---|---|---:|---:|
 | `ios-decision`, `pico-t` with 2 sequences at `n_ctx` 1,024 and `n_ubatch` 64 | 115.8 MB: steady 88.9 (recurrent state 40.4, vocabulary 14.7, KV cache 12.6, allocator overhead 10.0, compute buffer 9.9, mapped weights 1.0, output 0.3) plus the Accelerate BLAS scratch during a decode, 26.9, the largest transient **[measured, M-2026-11-24; the scratch as the difference between builds with and without it]** | 7.0 MB steady: handler baseline 4.0 **[measured]**, result cache 2.0 and redactor 1.0 **[estimates]**; no transient | 122.8 MB | 130 MB |
-| `macos-decision`, pico with 2 sequences | 283.6 MB steady, measured or computed from measurements; no transient measured | 7.0 MB steady, of which 3.0 MB estimates | 290.6 MB | 730 MB |
+| `macos-decision`, pico with 2 sequences on the Metal build | 323.6 MB: steady 285.5, the exact byte sum of the rounded parts (compute and runtime 139.0, Metal backend 76.0, recurrent state 40.4, KV cache 25.2, output 2.0, Metal buffer over the mapped weights after first use 2.0, mapped weights 1.0) plus that buffer's first use, 38.1, the largest transient **[measured, M-2026-11-11 and M-2026-11-24, feasibility; the compute entry computed as the measured 215 MB less the Metal backend that run linked]** | 7.0 MB steady, of which 3.0 MB estimates | 330.6 MB | 730 MB |
 
 ## 29.5 Device coverage
 
@@ -471,9 +471,12 @@ nothing should wait for it.
 that are not already resident, plus the largest `transient` entry that can be
 live during the load. Steady entries count because a load allocates them; a
 guard that counted only transients would reserve nothing for pico. Example
-**[computed from the example ledgers]**: loading pico reserves 283.6 MB (five
-steady entries, no transient), so the load needs at least 368.6 MB available
-and a current footprint of at most 446.4 MB. Loading `pico-t` reserves
+**[computed from the example ledgers]**: loading pico reserves 323.6 MB (seven
+steady entries and the 38.1 MB first use of the weight mapping by the GPU),
+so the load needs at least 420.7 MB available and a current footprint of at
+most 406.4 MB. That transient is charged at the first decode, not inside the
+load call, and the guard still counts it, because the first decode follows
+the load in the same request. Loading `pico-t` reserves
 115.8 MB (seven steady entries and the 26.9 MB BLAS scratch), so it needs at
 least 150.5 MB available and a current footprint of at most 14.2 MB, which the
 product's 7.0 MB of steady entries meets.
@@ -497,8 +500,9 @@ envelope and engine ledger in the pinned contract's `profiles.yaml`; a model
 one byte over a cap fails MODEL-01 locally,
 MODEL-02 in Buildkite and MODEL-03 in a unit test; a ledger over the cap fails
 PERF-03; the load guard refuses the pico load when available memory is below
-1.3 times its steady load charge, although pico has no transient entry, and
-when footprint plus reservation exceeds 730 MB; repacking, Metal on iOS or two
-sequences in one `llama_decode` fail PERF-08; a NaN readout fails MODEL-05; a per-item native message
+1.3 times its load reservation, including the Metal first-use transient, and
+when footprint plus reservation exceeds 730 MB; repacking, Metal on iOS, a
+Mac item without GPU execution evidence or two sequences in one
+`llama_decode` fail PERF-08; a NaN readout fails MODEL-05; a per-item native message
 fails PERF-05 and PERF-06; a seeded slowdown fails PERF-01 on the floor iPhone;
 no required device row is skipped silently.

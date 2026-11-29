@@ -92,8 +92,9 @@ REL-01; never import later-release modules to implement an earlier milestone.
   caches use the shared bounded cache type.
 - Model weights are only mapped read-only: never read a model file into memory
   in app code (PERF-05). The engine's settings (no repacking, no `mlock`, no
-  Metal in R1, one sequence per `llama_decode`) come only from the pinned
-  contract's envelope and are enforced in the inference repository (PERF-08);
+  Metal on iPhone and iPad, every layer on the GPU on the Mac, one sequence
+  per `llama_decode`) come only from the pinned contract's envelope and are
+  enforced in the inference repository (PERF-08);
   never pass the engine a setting from anywhere else, and a setting outside the
   envelope needs a measurement there.
 - Never shorten the item text below the storage window, skip a filter or

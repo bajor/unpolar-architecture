@@ -19,26 +19,36 @@ status: Planned
 
 ## Deliver
 
-1. Build the pinned llama.cpp release from source for both platforms with
-   `GGML_METAL` off and Accelerate BLAS on, link it into DecisionKit, and
-   record the resulting binary's digest in `contract/profiles.yaml` beside the
-   tag. R1 builds the Mac without Metal too
-   ([ADR-0037](../../adr/0037-inference-repository.md) decision 2).
+1. Build the pinned llama.cpp release from source, with Accelerate BLAS on,
+   as the three XCFrameworks of
+   [the build table](../../30-inference-placement.md#the-llamacpp-build-is-part-of-the-envelope):
+   iPhone and iPad with `GGML_METAL=OFF` set explicitly, the Mac with
+   `GGML_METAL=ON` and `GGML_METAL_EMBED_LIBRARY=ON`, and the Metal-free Mac
+   CPU reference that only `decisions check` and `bench/` link
+   ([ADR-0037](../../adr/0037-inference-repository.md) decision 2). Link the
+   first two into DecisionKit and record every binary's digest, per slice, in
+   `contract/profiles.yaml` beside the tag.
 2. Build the typed `RuntimeSettings` per profile only from the envelope:
    `load_mode`, `use_extra_bufts`, `kv_unified`, `n_ctx`, `n_batch`, `n_ubatch`,
    `n_seq_max`, `n_outputs_max`, `n_rs_seq`, threads and one sequence per
-   `llama_decode`.
+   `llama_decode`, and on the Mac the `gpu_offload` block: only the Metal
+   device, `n_gpu_layers` -1, `split_mode` none, `main_gpu` 0, `offload_kqv`
+   and `op_offload` on.
 3. Report the registered backends at start-up so a build can be checked, not
    only a setting.
+4. Add the no-Metal linkage check for the iOS slices and bundles (`nm`,
+   `otool -L`, no `.metallib`) with its negative control on the Mac slice, and
+   the `cb_eval` placement probe that `bench/` installs for the GPU-execution
+   check of section 30.4.
 
 ## Verification and evidence
 
-PERF-08 rejects a registered GPU backend on iOS and, in R1, on macOS, a `load_mode` other than mmap, `use_extra_bufts` on, `n_rs_seq` other than 0, `n_outputs_max` below `n_seq_max`, more than one sequence per decode, and any shape outside the envelope. A binary whose digest differs from the envelope fails.
+PERF-08 rejects Metal linkage or a registered GPU backend on iOS, a Mac `RuntimeSettings` that leaves a layer or the KV cache off the Metal device, a `load_mode` other than mmap, `use_extra_bufts` on, `n_rs_seq` other than 0, `n_outputs_max` below `n_seq_max`, more than one sequence per decode, and any shape outside the envelope. A binary whose digest differs from the envelope fails. GPU execution on the Mac is proved in the handler by task 078, not here.
 
 ## Stop conditions
 
-Do not use a prebuilt XCFramework that links Metal for an extension target: **[measured]** it charges 74 to 76 MB of the 130 MB iOS cap and no run-time setting removes it.
+Do not use a prebuilt XCFramework for an extension target: **[measured]** on iOS its Metal backend charges 74 to 76 MB of the 130 MB cap and no run-time setting removes it, and on the Mac it runs only part of the graph on Metal and has no digest of this repository's flags. Do not let the Mac fall back to the CPU reference when the Metal device is missing: fail the load.
 
 ## Acceptance
 
-DecisionKit links a Metal-free runtime of the pinned release for both platforms, the contract's envelope names its digest, and PERF-08 fails every setting and build outside it.
+DecisionKit links the Metal-free runtime on iPhone and iPad and the Metal runtime on the Mac, both of the pinned release, the contract names the digest of every slice and of the CPU reference, and PERF-08 fails every setting and build outside it.

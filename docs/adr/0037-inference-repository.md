@@ -1,7 +1,7 @@
 ---
 type: ADR
 status: Proposed
-amends: "0019 (all product code in one monorepo), 0022 and 0032 (where the decision runtime lives) and 0036 (where the model import contract lives and what the training repository pins)"
+amends: "0019 (all product code in one monorepo), 0022 and 0032 (where the decision runtime lives and, for the Mac, 0022's CPU backend and 0032's rejection of Metal before measurement) and 0036 (where the model import contract lives and what the training repository pins)"
 ---
 # ADR-0037: Inference is its own repository, a decision engine the app plugs in
 
@@ -48,6 +48,13 @@ decision model, should run on iOS inside the extension's own JavaScript on
 ONNX Runtime WebGPU. Its facts are in section 30.1 and the evaluation in
 [section 30.3](../30-inference-placement.md#303-ios-and-ipados-profile-ios-decision).
 
+**[user requirement, 2026-11-29]** The owner revised decision 2: R1 uses
+Metal for inference on supported Macs, which are every Apple silicon Mac the
+store admits ([ADR-0026](0026-app-store-device-restriction.md)), and keeps the
+iPhone and iPad build Metal-free. The measured speed-up and footprint are
+feasibility numbers, and the Mac build must pass real Safari handler checks
+within the existing 730 MB Mac and 130 MB mobile footprint caps.
+
 ## Decision
 
 **[user requirement, 2026-11-26; design choice where marked]**
@@ -56,17 +63,35 @@ ONNX Runtime WebGPU. Its facts are in section 30.1 and the evaluation in
    iPhone and iPad run its vocabulary trim `pico-t`
    ([section 8.10](../08-ml-architecture.md#810-one-training-derived-ios-model)).
    REQ-BASAL-MODELS is unchanged.
-2. **Simple inference first [design choice].** R1 runs one engine on both
-   platforms: `BasalRuntime` over llama.cpp on the CPU with Accelerate BLAS,
-   built from source without Metal, one sequence per decode and the item's
-   state read once by copying the sequence
-   ([section 30.2](../30-inference-placement.md#302-shared-design)). Metal on
-   the Mac, Core ML and MLX are not in R1. Each can be added later as another
-   engine behind the same interface, once it runs a basal model, passes the
-   same checks and has its own device measurement. This closes the open
-   question whether the R1 Mac profile takes Metal: it does not. The first
-   candidate for such an engine is Julia-1 on Core ML for iPhone and iPad,
-   which also needs the owner's decision on REQ-BASAL-MODELS (30.3).
+2. **Simple inference first, with Metal on the Mac [design choice; Metal on
+   the Mac: user requirement, 2026-11-29].** R1 runs one engine on both
+   platforms: `BasalRuntime` over llama.cpp `b12110`, built from source with
+   Accelerate BLAS, one sequence per decode and the item's state read once by
+   copying the sequence
+   ([section 30.2](../30-inference-placement.md#302-shared-design)). It is
+   built once per platform:
+   - **macOS:** `GGML_METAL=ON`, and `BasalRuntime` places every layer, the
+     KV cache and the graph's operations on the Metal device, so the model
+     work runs on the GPU.
+   - **iPhone and iPad:** `GGML_METAL=OFF`, on the CPU. The Metal backend
+     charges 74 to 76 MB of the 130 MB cap, and the iPad GPU path returned no
+     first logits (30.1).
+
+   The case for Metal on the Mac, 1.5 times the speed for 74 to 76 MB more
+   footprint, is a feasibility measurement: the prebuilt XCFramework at
+   `n_gpu_layers` 0, with only part of the graph on Metal
+   ([M-2026-11-24](../measurements/2026-11-24-decision-runtime-spike/index.md)).
+   It chooses the build and qualifies nothing. The Mac build qualifies only
+   through the Safari handler checks of
+   [section 30.4](../30-inference-placement.md#the-metal-build-in-the-safari-handler):
+   GPU execution, peak footprint under the 730 MB cap, latency, and
+   agreement with a Metal-free CPU reference build of the same source. This
+   replaces the 2026-11-26 answer that the Mac takes no Metal in R1. Core ML
+   and MLX are not in R1. Each can be added later as another engine behind
+   the same interface, once it runs a basal model, passes the same checks and
+   has its own device measurement. The first candidate for such an engine is
+   Julia-1 on Core ML for iPhone and iPad, which also needs the owner's
+   decision on REQ-BASAL-MODELS (30.3).
 3. **The repository [design choice].** `et/unpolar/unpolar-inference`, on
    Entire, public, Apache-2.0, in Swift with the pinned llama.cpp source. It
    holds:
@@ -159,10 +184,14 @@ Rejected:
   context is unverified, the GPU paths were slower than the CPU on the floor
   iPad, and the memory guard, governor and recovery live in the native handler
   (30.3). Julia-1 itself stays a candidate, on Core ML in the handler.
-- **Metal on the Mac in R1.** It is partly measured: 1.5 times the speed for
-  74 to 76 MB more footprint. A second build for one platform is not the
-  simple start the owner asked for; it can return as a Mac engine variant
-  after its own measurement.
+- **A Metal-free Mac in R1**, the 2026-11-26 version of decision 2. One build
+  for both platforms was simpler, but the owner chose Metal on the Mac on
+  2026-11-29, and the 730 MB Mac cap holds the 74 to 76 MB the backend
+  charges. The Metal-free Mac build stays as the CPU reference that the Metal
+  build must agree with.
+- **Metal on iPhone and iPad.** Its fixed charge alone is 74 to 76 MB of the
+  130 MB cap, and on the floor iPad the GPU path returned no first logits
+  (30.1).
 - **Publishing DecisionKit as a signed binary.** New signing and distribution
   work for one package, when a source pin works for Swift Package Manager in
   the product and for `swift build` in the training repository.
@@ -185,6 +214,15 @@ Rejected:
   pinned `decisions check` on its bundled defaults whenever the pin moves.
 - The memory ledger is split in two, and the product's `perf/budgets.yaml`
   no longer holds the envelope or the model caps (section 29).
+- The inference repository builds three runtimes from the one source pin and
+  records each binary's digest in the contract: the Mac Metal build and the
+  iOS Metal-free build, which ship, and a Metal-free Mac build that only
+  `decisions check` runs as the CPU reference (30.2). The Mac engine ledger
+  gains the Metal backend and the first use of the weight mapping by the GPU
+  (29.4).
+- The pinned Metal backend keeps the mapped weights in a residency set after
+  each decode, and whether that wires them, which is why MLX was rejected, is
+  unmeasured (30.2). The wired-memory row of the 30.4 checks decides it.
 - A requirement portion delivered by the inference repository is covered by
   its tagged tests. The product's TRACE-01 reads those tags at the revision
   `Package.resolved` pins and checks them against its own REQ table, so the
@@ -199,7 +237,7 @@ Rejected:
 ## Verification
 
 Gates MODEL-08 (rewritten), MODEL-01, MODEL-03, MODEL-05, DEC-01, DEC-02,
-TOK-01, PERF-03, PERF-08, BUDGET-03, TRACE-01, LIC-01 and OSS-01 in
+TOK-01, PERF-01, PERF-03, PERF-08, BUDGET-03, TRACE-01, LIC-01 and OSS-01 in
 [section 20](../20-enforcement.md#203-gate-catalog). Specification:
 [section 5.1](../05-monorepo.md#51-repository-set),
 [section 30.2](../30-inference-placement.md#302-shared-design) and

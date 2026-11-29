@@ -23,8 +23,9 @@ the decision engine and that contract are their own repository,
 documents are `et/unpolar/unpolar-sites`, both pinned by the app by tag
 ([ADR-0038](docs/adr/0038-site-plugins-repository.md)); the model is still
 basal pico, the one basal model that fits the size caps and the license rule,
-and R1 runs it on llama.cpp with Apple's Accelerate and no Metal, because no
-Apple-native runtime can run a basal model yet
+and R1 runs it on llama.cpp with Apple's Accelerate, with Metal on the Mac and
+none on iPhone and iPad, because no Apple-native runtime can run a basal
+model yet
 ([ADR-0037](docs/adr/0037-inference-repository.md)). After
 approval this content moves into the product monorepo `et/unpolar/unpolar` as
 `docs/architecture/` ([roadmap](docs/25-roadmap.md)).

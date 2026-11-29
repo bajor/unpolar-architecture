@@ -28,10 +28,10 @@ Never add training or sync/export dependencies before R3 (REL-01).
   not-supported screen (DEV-01); a slower admitted device gets the governor's
   step-down and fails open.
 - Both profiles run basal models through the pinned DecisionKit engine,
-  `BasalRuntime` on llama.cpp CPU, and must meet their budgets there. R1 builds
-  it without Metal on both platforms (ADR-0037); the engine owns its settings,
-  so never configure llama.cpp or link another runtime from this directory
-  (architecture section 30.2).
+  `BasalRuntime` on llama.cpp, and must meet their budgets there. R1 builds it
+  with Metal on the Mac and without it on iPhone and iPad (ADR-0037); the
+  engine owns its settings, so never configure llama.cpp or link another
+  runtime from this directory (architecture section 30.2).
 - One serial executor owns each loaded model: one load or item at a time.
   Write the in-flight marker before each item and step down when a new process
   finds a stale one (architecture section 30.6).

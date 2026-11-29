@@ -94,7 +94,7 @@ Legend: --> call or message; [ ] component; { } platform-specific part;
             +-------------+--------------+
             v                            v
  {iOS: ios-decision model,      {macOS: macos-decision model,
-  llama.cpp CPU, Accelerate}     llama.cpp CPU, Accelerate}
+  llama.cpp CPU, Accelerate}     llama.cpp Metal GPU, Accelerate}
             |                            |
             +-------------+--------------+
 ==========================|=========================================
@@ -132,7 +132,7 @@ Legend: --> call or message; [ ] component; { } platform-specific part;
   one engine, `BasalRuntime` on llama.cpp. A model's manifest names its
   `runtime`, and the app refuses a runtime that its pinned DecisionKit does
   not contain (MODEL-03). A later engine, for example Core ML or MLX once a
-  basal export or a measured conversion exists, or Metal on the Mac, arrives
+  basal export or a measured conversion exists, arrives
   as a DecisionKit release with its own envelope, ledger and device
   measurement, and the app takes it by moving its pin
   ([ADR-0037](adr/0037-inference-repository.md)).
@@ -337,9 +337,9 @@ From M-2026-11-11 and basal's own measurement; PERF-08 enforces the
 
 | Backend | iOS and iPadOS | macOS | Evidence |
 |---|---|---|---|
-| llama.cpp CPU, mapped, repacking off, one sequence per decode | **Default** | **Default** | **[measured]** Mac pico peak 248 MB with one sequence, 414 MB with 8; iOS `pico-t` peak 118.3 MB with the 30.3 envelope (M-2026-11-24) |
-| llama.cpp Metal | **Forbidden, and excluded from the build** | **Not in R1:** both platforms build without it ([ADR-0037](adr/0037-inference-repository.md) decision 2); the measured Mac rows of M-2026-11-11 and M-2026-11-24 were taken with it linked | **[measured]** iPad: GPU selected, no first logits (M-2026-11-11). `n_gpu_layers` 0 does not exclude it: the prebuilt framework assigns part of the graph to Metal, logs a 30.1 MiB `MTL0` buffer, charges 74 to 76 MB and runs 1.5 times faster than the same release built without it (M-2026-11-24) |
-| Accelerate BLAS (`GGML_BLAS` with the Apple vendor) | **On** | **On** | **[measured]** M-2026-11-24: on the floor iPad it costs about 27 MB of peak and gives 1.9 to 2.8 times the speed, so `pico-t` is 118.3 MB and 2,930 ms per item with it against 91.6 MB and 5,427 ms without |
+| llama.cpp CPU, mapped, repacking off, one sequence per decode | **Default** | **Not a profile backend.** The Metal-free Mac build is the CPU reference that `decisions check` and `bench/` run beside the Metal build for comparison only; the app never links it (30.4) | **[measured]** iOS `pico-t` peak 118.3 MB with the 30.3 envelope (M-2026-11-24). The Mac pico peaks of 248 MB with one sequence and 414 MB with 8 were taken with Metal linked (30.4), so the CPU reference itself is unmeasured |
+| llama.cpp Metal | **Forbidden, and excluded from the build** | **Default:** built with `GGML_METAL=ON`, every layer and the KV cache on the GPU ([ADR-0037](adr/0037-inference-repository.md) decision 2), qualified only by the handler checks of 30.4 | **[measured]** iPad: GPU selected, no first logits (M-2026-11-11). **[measured, feasibility]** `n_gpu_layers` 0 does not exclude it: the prebuilt framework assigns part of the graph to Metal, logs a 30.1 MiB `MTL0` buffer, charges 74 to 76 MB and runs 1.5 times faster than the same release built without it (M-2026-11-24). Every layer on the GPU is unmeasured |
+| Accelerate BLAS (`GGML_BLAS` with the Apple vendor) | **On** | **On**, for any operation left on the CPU and in the CPU reference | **[measured]** M-2026-11-24: on the floor iPad it costs about 27 MB of peak and gives 1.9 to 2.8 times the speed, so `pico-t` is 118.3 MB and 2,930 ms per item with it against 91.6 MB and 5,427 ms without |
 | Several sequences in one `llama_decode` | **Forbidden** | **Forbidden** | **[verified]** non-finite logits for pico (30.1) |
 | llama.cpp weight repacking, `mlock`, memory mapping off | **Forbidden** | **Forbidden** | **[measured]** repacking replaced 506 MiB of mapped weights with a 761.88 MiB copy in process memory (977 MB after load instead of 177 MB, peak 1,009 to 1,165 MB) and made prefill about 10 times slower |
 | Core ML, any compute unit | Not used | Not used | No basal model ships a Core ML export, which was still true on 2026-11-26 (30.1); the encoder rows of M-2026-11-11 stay as history. A measured conversion of pico would be a later engine (ADR-0037) |
@@ -348,23 +348,80 @@ From M-2026-11-11 and basal's own measurement; PERF-08 enforces the
 
 ### The llama.cpp build is part of the envelope
 
-**[design choice, measured]** Two settings that decide most of the handler's
-footprint are chosen when llama.cpp is built, not when it is configured, so
-the release tag alone does not identify the runtime. The inference repository
-builds one XCFramework per platform from the pinned `b12110` source with
-`GGML_METAL=OFF` and `GGML_BLAS=ON` (Apple vendor), DecisionKit links it, and
-the envelope in its contract records the resulting binary's digest beside the
-tag ([ADR-0037](adr/0037-inference-repository.md)).
+**[design choice, measured; the Mac build: user requirement, 2026-11-29]**
+The settings that decide most of the handler's footprint are chosen when
+llama.cpp is built, not when it is configured, so the release tag alone does
+not identify the runtime. The inference repository builds three static
+XCFrameworks from the pinned `b12110` source, all with `GGML_BLAS=ON` (Apple
+vendor) and `BUILD_SHARED_LIBS=OFF`, and its contract records the SHA-256 of
+each slice's static library beside the tag
+([ADR-0037](adr/0037-inference-repository.md) decision 2):
 
-The reason is that nothing a running handler can do removes the Metal charge.
-A `llama_model_params.devices` list holding only the CPU device does not
-**[measured]**, `n_gpu_layers` 0 does not, and an app extension cannot set the
-environment variable that would. Leaving Metal linked spends 74 to 76 MB of
-the 130 MB iOS cap on a backend this profile forbids
-([section 29.2](29-device-performance.md#292-measured-facts)). PERF-08
-therefore checks the built product and not only a settings value: the runtime
-reports its registered backends at start-up, and a registered GPU backend
-fails the check on iOS.
+| Build | Metal flags | Slices | Linked by | Digest in `contract/profiles.yaml` |
+|---|---|---|---|---|
+| iPhone and iPad | `GGML_METAL=OFF` | `ios-arm64`, `ios-arm64-simulator` | DecisionKit on iOS and iPadOS | `ios-decision` `build.binary_sha256`, one per slice |
+| Mac | `GGML_METAL=ON`, `GGML_METAL_EMBED_LIBRARY=ON` | `macos-arm64` | DecisionKit on macOS | `macos-decision` `build.binary_sha256` |
+| CPU reference | `GGML_METAL=OFF` | `macos-arm64` | Its own executables only, `decisions-reference` and the `bench/` reference handler, never the app | `macos-decision` `reference_build.binary_sha256` |
+
+**[verified, the pinned `ggml/CMakeLists.txt`]** On Apple platforms
+`GGML_METAL` defaults to on, and `GGML_METAL_EMBED_LIBRARY` defaults to the
+value of `GGML_METAL`. So a build that omits the flag links Metal, the iOS
+build sets it off explicitly, and the linkage check below catches an
+omission. The two Mac builds define the same `llama_*` and `ggml_*` symbols,
+so no executable links both: `decisions check` runs the reference as the
+separate `decisions-reference` process and compares the two outputs. Embedding
+puts the Metal shader source in the Mac binary, so the
+extension bundle carries no separate Metal library file and the digest covers
+the shaders.
+
+**Why iPhone and iPad are Metal-free.** Nothing a running handler can do
+removes the Metal charge. A `llama_model_params.devices` list holding only
+the CPU device does not **[measured]**, `n_gpu_layers` 0 does not, and an app
+extension cannot set the environment variable that would. Leaving Metal
+linked spends 74 to 76 MB of the 130 MB iOS cap on a backend this profile
+forbids ([section 29.2](29-device-performance.md#292-measured-facts)).
+
+**How the Mac runtime dispatches to the GPU [design choice].** The
+`macos-decision` envelope's `gpu_offload` block builds these
+`RuntimeSettings`, and nothing else sets them: `llama_model_params.devices`
+holds only the Metal device, `n_gpu_layers` is -1, which the pinned header
+defines as all layers, `split_mode` is `LLAMA_SPLIT_MODE_NONE` with
+`main_gpu` 0, and the context sets `offload_kqv` and `op_offload` on
+**[verified, the pinned `llama.h`]**. `load_mode` stays `MMAP` and
+`use_extra_bufts` false. The pinned Metal backend supports buffers from a
+host pointer, so it wraps the mapped file in no-copy Metal buffers instead of
+copying the weights **[verified, the pinned `ggml-metal` source]**; that the
+footprint then stays as small as on the CPU is **[assumption]** until the
+30.4 checks measure it. On macOS 15 and later the same backend adds those
+buffers to a Metal residency set and, by its own comment, keeps them "wired"
+for 180 s after the last graph computation, changeable only by environment
+variables **[verified, the pinned `ggml-metal-device.m`]**. Whether that
+wires the 812 MB of file pages, which is why MLX was rejected for admitted
+8 GB Macs (30.4), is **[assumption]** until the wired-memory row of the 30.4
+checks measures it. The Metal build still contains the CPU and BLAS
+backends, so an empty or missing device list would put every layer on the CPU
+inside the shipping build. `BasalRuntime` therefore looks up the Metal device
+before the load and refuses to load without it, with the lifecycle row of
+30.6. The GPU-execution check of 30.4 catches a CPU run that gets past it.
+
+**Build checks (PERF-08).**
+
+1. **Digests.** Each linked runtime's SHA-256 equals its platform's digest in
+   the envelope, and the product's extension links only the pinned
+   DecisionKit build.
+2. **No Metal on iPhone and iPad.** On each iOS slice of the XCFramework,
+   `nm` finds no defined `ggml_backend_metal` symbol and no undefined Metal
+   symbol (`_MTLCreateSystemDefaultDevice`, `_OBJC_CLASS_$_MTL*`). On the
+   built iOS `.appex` and app, `otool -L` lists no `Metal.framework`,
+   `MetalKit.framework` or `MetalPerformanceShaders.framework`, which also
+   catches a framework added by the package manifest, and the bundle holds no
+   `.metallib` file. At start-up the runtime reports its registered backends,
+   and anything other than the CPU and BLAS backends fails. The same symbol
+   check run on the Mac slice must fail, which shows the check can see Metal.
+3. **GPU execution on the Mac.** A registered Metal backend is necessary but
+   proves nothing: the prebuilt framework registered it and still ran most of
+   the graph on the CPU (M-2026-11-24). The evidence is the GPU-execution row
+   of the [Safari handler checks](#the-metal-build-in-the-safari-handler).
 
 ## 30.3 iOS and iPadOS profile: `ios-decision`
 
@@ -433,10 +490,10 @@ the iPhone and iPad default until those are settled; the measurable ones are
 | Model | `Remek/basal-omni-pico-GGUF`, file `basal-omni-pico-Q8_0.gguf`, 811,843,104 bytes, SHA-256 `f8ef7349c730fca055c01255cdaa5c7b94848285d634b61996bbde5835437354` **[measured; verified unchanged at revision `f13a8cd5`]**, unchanged: no adapter, head or question is baked into the stock model |
 | Role | The primary model: the only model trained or fine-tuned, and the parent of every `ios-decision` artifact (8.10) |
 | Why pico | Only commercially usable basal file under the 900 MB artifact cap (30.1); Werdykt 0.660 against 0.618 for basal-2.0-mini **[verified, basal README]**; the model basal's fine-tuning guide tested end to end on a Mac. Trade-off: out of domain its calibrated answers are overconfident (ECE 0.138 on Werdykt **[verified, pico card]**); the user's thresholds apply to these probabilities (30.5) |
-| Runtime | llama.cpp release `b12110`, built from source with `GGML_BLAS=ON` and pinned by the binary's SHA-256, CPU backend, through `BasalRuntime` (30.2). Temperatures from the model's `CALIBRATION.json` (the GGUF repository's `CALIBRATION.gguf.json` holds the same temperatures **[verified]**), one option order as the file states. Metal is partly measured: linking it costs 74 to 76 MB of footprint, which the 730 MB Mac cap can afford, and gives 1.5 times the speed on the same prompts **[measured, M-2026-11-24]**. R1 does not take that trade: the Mac uses the same Metal-free CPU build as iOS, and Metal can return as a Mac engine variant after its own measurement ([ADR-0037](adr/0037-inference-repository.md) decision 2) |
-| Envelope | `load_mode = MMAP`, `use_extra_bufts = false`, `kv_unified` on, `n_ctx` 2,048, `n_batch` and `n_ubatch` 512 and 4 threads **[measured configuration, M-2026-11-11]**; `n_seq_max` 2, `n_outputs_max` 2 and one sequence per `llama_decode` **[measured, M-2026-11-24]**. The M-2026-11-11 rows and the Mac rows of M-2026-11-24 were taken with the prebuilt XCFramework, which links Metal and assigns part of the graph to it even at `n_gpu_layers` 0, so they are not CPU-only rows (30.2) |
+| Runtime | llama.cpp release `b12110`, built from source with `GGML_METAL=ON` and `GGML_BLAS=ON` and pinned by the binary's SHA-256, every layer and the KV cache on the Metal device, through `BasalRuntime` (30.2) ([ADR-0037](adr/0037-inference-repository.md) decision 2). Temperatures from the model's `CALIBRATION.json` (the GGUF repository's `CALIBRATION.gguf.json` holds the same temperatures **[verified]**), one option order as the file states. Why Metal: linking it costs 74 to 76 MB of footprint, which the 730 MB Mac cap can afford, and gave 1.5 times the speed on the same prompts with only part of the graph on the GPU **[measured, feasibility, M-2026-11-24]**. Those two numbers choose the build; [the handler checks below](#the-metal-build-in-the-safari-handler) qualify it |
+| Envelope | `load_mode = MMAP`, `use_extra_bufts = false`, `kv_unified` on, `n_ctx` 2,048, `n_batch` and `n_ubatch` 512 and 4 threads **[measured configuration, M-2026-11-11]**; `n_seq_max` 2, `n_outputs_max` 2 and one sequence per `llama_decode` **[measured, M-2026-11-24]**; the `gpu_offload` settings of 30.2 **[design choice]**. The M-2026-11-11 rows and the Mac rows of M-2026-11-24 were taken with the prebuilt XCFramework, which links Metal and assigns part of the graph to it even at `n_gpu_layers` 0, so they are neither CPU-only rows nor rows of the R1 build, and the qualifying tier re-measures every Mac value on the R1 build (30.10) |
 | Request | One format-2 prompt per asked filter: the template and system message, the item text as the state, the filter's question and options, and the prefill `{"answer": "` (30.5) |
-| Memory | 1 sequence: 177 MB after load, peak 234 to 248 MB. 8 sequences: 325 MB after load, peak 390 to 414 MB **[measured]**. 2 sequences are unmeasured and bounded by those rows; ledger in 29.4 |
+| Memory | 1 sequence: 177 MB after load, peak 234 to 248 MB. 8 sequences: 325 MB after load, peak 390 to 414 MB **[measured, with Metal linked at `n_gpu_layers` 0]**. 2 sequences and every layer on the GPU are unmeasured; the ledger in 29.4 adds the Metal backend and the GPU's use of the weight mapping and totals 330.6 MB against the 730 MB cap |
 | Latency | Prefill 256 tokens 345 to 358 ms, 512 tokens 626 to 648 ms; first load of a session 4.9 s, later 0.30 s **[measured: MacBook Air M4 on AC power, chat template with synthetic text]**, about 730 to 800 tokens per second. Per item: the state plus each asked filter's question (30.5) |
 | Process | The handler, model loaded lazily and kept while the process lives. **[measured]** Feasible in the handler on the floor Mac; an `SMAppService` login item over XPC is needed only if macOS enforces its 1,000 MiB limit below the profile's needs (needs user consent under App Review 2.4.5) |
 | Fallback | None: when pico misses the latency budget or memory is short, the governor shrinks the prefetch window, then pauses; items stay visible (29.9) |
@@ -450,6 +507,47 @@ helper process (a second engine, PyTorch and transformers in a sandboxed
 app), MLX (wires weights that cannot be swapped, which matters on admitted
 8 GB Macs), the derived encoder as screen and fallback (removed with the
 encoder), general LLMs (not basal, REQ-BASAL-MODELS).
+
+### The Metal build in the Safari handler
+
+**[design choice, 2026-11-29]** The 1.5 times speed-up and the 74 to 76 MB
+charge are feasibility measurements: a harness in an app process, the
+prebuilt XCFramework, `n_gpu_layers` 0 and only part of the graph on Metal
+([M-2026-11-24](measurements/2026-11-24-decision-runtime-spike/index.md)).
+They chose the build. They write no value and qualify nothing (30.10,
+BUDGET-03).
+
+The Mac build qualifies through these checks. The inference repository's
+`bench/` runs them through the production `BasalRuntime` in a real Safari
+extension handler process on the floor Mac, a MacBook Air M4, under the
+protocol of [section 29.8](29-device-performance.md#298-validation-protocol-and-pass-or-fail):
+a fresh process per case, the kernel `ledger_phys_footprint_peak`, three
+consecutive completions, on AC power with the power state recorded. Every
+case runs twice, once on the pinned Metal build and once, in its own fresh
+process with the same fixtures, on the CPU reference build (30.2). The
+fixtures are those of PERF-01: items asked 1, 5 and `max_filters_per_site`
+Polish fixture filters at their longest allowed questions, with the state at
+the storage window and at the median fixture length, plus the DEC-01 golden
+prompts and the MODEL-05 fixture prompts.
+
+| Check | Records | Passes when | Gate |
+|---|---|---|---|
+| GPU execution | Two signals per item: (1) placement, from a `cb_eval` callback (the pinned context parameter) that `bench/` installs and the production handler does not, giving the buffer type of every tensor computed in the decode, in placement cases of their own, because the callback makes the scheduler stop at every node, so no latency, footprint or agreement number comes from a run with it; (2) the handler process's own GPU time across the item and across an idle second, from `task_info` with `TASK_POWER_INFO_V2` (**[assumption]** that macOS fills its GPU field for an extension process; if it does not, the first run records that and this check fails until another per-process source replaces it) | On the Metal build, every weight matrix multiplication of every layer and of the output is computed in an `MTL0` buffer, the Metal device's name in the pinned logs, and the process's GPU time rises during each item and not while idle. On the CPU reference build neither signal appears, which shows the signals can tell the two apart. A missing signal fails | PERF-08 |
+| Peak footprint | Kernel peak per case, the footprint by step (Metal device and library, model load, context creation, first decode), and the system's wired pages from `host_statistics64` before the load, after the first item and 200 s after the last item | The peak is at most 730 MB in every case, including the first item after a cold load. A peak above the 29.4 ledger total of 330.6 MB means the ledger misses an allocation, which becomes an entry before the engine peak is written (PERF-03). The footprint after load minus the idle handler is at most the engine ledger's steady entries, so the weights were not copied. Wired pages are system-wide, so they are read on an otherwise idle floor Mac with only Safari open, and the CPU reference's rise in the same case is the baseline: the Metal build's rise minus the reference's, after the first item, is at most the engine ledger's steady entries in each of the three runs, so the 812 MB of mapped weights are not wired; this decides the residency question of 30.2, and the 200 s reading records whether the wiring ends with the residency window | PERF-01, PERF-03 |
+| Latency | Per-item p50 and p95 for both builds at each filter count and state length, the cold load time of the first item, and the Metal library compile time inside it | At the filter cap, at both state lengths, the Metal build's p95 is lower than the CPU reference's; a Metal build that is not faster spends 74 to 76 MB for nothing. Once `item_latency_p95_max_ms` is set, the Metal p95 at the cap is within it (PERF-10). The cold load, which compiles the embedded shaders in every fresh handler process, is within the floor Mac's `model_load_ms` budget, and a `null` budget blocks release (29.8) | PERF-01 |
+| Numerical agreement | Every option probability of every fixture prompt from both builds, with the state read fresh and by sequence copy | Every readout is finite. Each probability from the Metal build is within 0.01 of the CPU reference's, MODEL-05's tolerance **[design choice]**. The headroom is small: CPU builds already differ by up to 9.675e-03 between macOS and iOS and by 1.781e-03 between two `n_ubatch` values (30.2), and GPU kernels add their own reduction order, so a miss is plausible **[assumption]**; it stops the release like any other miss, and the owner, not the agent, may change the tolerance. Every fixture filter's `FilterGate` decision is the same on both builds, except where the reference's hiding sum is within 0.01 of the threshold, which is reported and does not fail | MODEL-05 |
+
+`decisions serve` runs the Metal build, so DEC-01's `basal-selfcheck` checks
+the build that ships. On a host without a Metal device the runtime refuses to
+load (30.2), so DEC-01 fails there instead of passing on a CPU run, and its
+step runs on an Apple silicon Mac of the `macos` queue that exposes one
+([section 24.3](24-buildkite-automation.md#243-queues-and-hardware)).
+
+A failure stops the Mac release. The owner then chooses between a fixed Metal
+build and shipping the CPU reference, which these same checks have already
+measured; that choice is a contract change (MODEL-08). An agent never
+switches the shipped build, lowers a threshold or raises the 730 MB cap to
+make a check pass.
 
 ### Decision contract and user-imported models
 
@@ -652,6 +750,7 @@ next process:
 | Model missing, invalid, over the cap, wrong profile or wrong contract | Never loaded; nothing dimmed; status explains why |
 | Prepared by another build (after an update) | Never mapped; `Unavailable(needsPreparation)`; nothing dimmed; status asks the user to open the app |
 | Not enough memory before load (29.9) | Skip ML for the request; fail open |
+| Mac: no Metal device at load (30.2) | Never loaded on the CPU; nothing dimmed; status explains why; the load is tried again only in a new handler process |
 | Memory warning or footprint near the cap | Drop caches, then unload the model |
 | Latency over budget | Step down (29.9), then pause |
 | Decode failure or non-finite readout | Fail the item open, clear the context, retry once at the next level |
@@ -736,8 +835,7 @@ answer the measurable items before the backlog builds on them are defined in
    set. It blocks the release of both profiles.
 2. iPhone P1: lifetime with the model resident under iOS 27 rules.
 3. Mac P1: lifetime with pico resident, and whether macOS enforces its
-   1,000 MiB ledger limit under memory pressure. Metal is out of R1
-   ([ADR-0037](adr/0037-inference-repository.md) decision 2).
+   1,000 MiB ledger limit under memory pressure.
 4. Energy: a 5-minute battery run with the maximum number of active filters
    on each floor device.
 5. Hidden-page, background and locked states; handler lifetime beyond 300 s.
@@ -764,6 +862,11 @@ answer the measurable items before the backlog builds on them are defined in
     the handler while an earlier one is still running, and whether Safari on
     iOS and iPadOS reports `windows.WINDOW_ID_NONE` when the user leaves
     Safari. Checked on the floor iPhone, iPad and Mac before task 075 merges.
+12. The Mac Metal build's checks in the Safari handler (30.4): GPU
+    execution, peak footprint, latency against the CPU reference and
+    numerical agreement, in the qualifying tier on the R1 build. The
+    wired-memory row also answers whether the Metal backend's residency set
+    wires the mapped weights (30.2).
 
 **Acceptance:** each profile's model passes MODEL-01 to MODEL-05, DEC-01,
 DEC-02, PERF-01 and PERF-08 on the required devices of section 29.5, with 3
@@ -809,7 +912,7 @@ the floor Mac and the floor iPad only:
 | 2 Trim | Done. `pico-t` exists: 40,000 kept tokens, 39,433 merges, 575,619,136 bytes. Fed identical token pieces it matches pico bit for bit; fed the same text it does not, because no realistic prompt tokenizes identically, and the answers move by up to 0.38 (8.10) |
 | 3 Memory | Answered for the Mac and the iPad, and the breakdown by step found that the unexplained footprint is the Metal backend and the vocabulary (30.1). The floor iPhone followed on 2026-11-27 ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)); the handler stays open |
 | 4 State reuse | Answered: the sequence copy is exact and cheapest (30.5 item 5) |
-| 5 Latency | Answered for 1 and 10 filters on the Mac and the iPad, with the corrected cost model (30.5 item 10), and for 1, 5, 10 and 15 filters on the floor iPhone on 2026-11-27 ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)). The Mac and iPad 5 and 15 filter points stay open; Metal on the Mac left R1 on 2026-11-26 (ADR-0037) |
+| 5 Latency | Answered for 1 and 10 filters on the Mac and the iPad, with the corrected cost model (30.5 item 10), and for 1, 5, 10 and 15 filters on the floor iPhone on 2026-11-27 ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)). The Mac and iPad 5 and 15 filter points stay open. On 2026-11-29 the Mac build took Metal (ADR-0037 decision 2), so every Mac row is re-measured on that build |
 | 6 Tokenizer on the host | Answered: the full and the trimmed tokenizer load without weights and give llama.cpp's token IDs |
 | 7 Decision | Open. `pico-t` is the candidate to qualify; every value stays `null` until the qualifying tier runs |
 
@@ -831,7 +934,8 @@ the floor Mac and the floor iPad only:
    first token within the MODEL-05 tolerance; cost of each.
 5. **Latency.** Per-item p50 and p95 for 1, 5, 10 and 15 active filters,
    with the state at the storage window and at the median fixture length, on
-   all three devices, with the R1 build that has no Metal.
+   all three devices, with the R1 builds of 30.2: Metal on the Mac, with
+   the CPU reference beside it (30.4), and no Metal on iPhone and iPad.
 6. **Tokenizer on the host.** The full and trimmed tokenizers load without
    model weights on Buildkite hosts (TOK-01; HYG-01 keeps weights out of
    git), and page text with special-token strings yields only ordinary

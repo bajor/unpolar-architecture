@@ -149,7 +149,7 @@ trigger steps, not block steps, and a skipped step shows as skipped.
 | Queue | Agents | Runs |
 |---|---|---|
 | `linux` | Buildkite hosted Linux | Repo checks, TypeScript, portable Python (`tools/repo`), contracts (TS side), mutation for TS |
-| `macos` | Buildkite hosted macOS or a self-hosted Mac | `swift test`, `xcodebuild` simulator tests, smoke journeys, Swift mutation, MODEL-05 and DEC-01 through the pinned `decisions check` of the model import contract |
+| `macos` | Buildkite hosted macOS or a self-hosted Mac | `swift test`, `xcodebuild` simulator tests, smoke journeys, Swift mutation, MODEL-05 and DEC-01 through the pinned `decisions check` of the model import contract, which need a Metal device in the process (30.4) |
 | `device-lab` | One self-hosted Apple silicon Mac with the floor iPhone, iPad and Mac (agent tag `device=floor-iphone`, `floor-ipad`, `floor-mac`); no other device rows (section 29.5) | PERF-01, PERF-02, MODEL-05 on device, sustained runs, handler probes ([section 29](29-device-performance.md)), and the inference repository's harness runs, which take the same per-device locks. The agent user may run `sudo log collect --device-udid` and nothing else as root, to collect kernel termination records |
 | `release` | Separate self-hosted Mac with signing access | Archive, sign, validate; never runs PR code |
 

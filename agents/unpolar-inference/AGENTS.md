@@ -22,12 +22,17 @@ macOS and the device harness `bench/`. The app pins a tag of it in
   against the basal engine with the vendored golden prompts and the unmodified
   `basal-selfcheck` through `decisions serve` (DEC-01); never edit a golden
   file to match the implementation.
-- One engine in R1: llama.cpp `b12110` built from source with `GGML_METAL` off
-  and Accelerate BLAS on, for both platforms, recorded by binary digest in the
-  envelope (PERF-08). Never link a prebuilt framework that links Metal, never
-  enable weight repacking or `mlock`, never put more than one sequence in one
+- One engine in R1: llama.cpp `b12110` built from source with Accelerate BLAS
+  on, `GGML_METAL=ON` with every layer on the GPU for the Mac, and
+  `GGML_METAL=OFF` set explicitly for iPhone and iPad, each slice and the Mac
+  CPU reference recorded by binary digest in the envelope (PERF-08). Never
+  link a prebuilt framework, never let Metal into an iOS slice or bundle,
+  never let the Mac fall back to the CPU reference, never enable weight
+  repacking or `mlock`, never put more than one sequence in one
   `llama_decode`, and build every runtime setting from `contract/profiles.yaml`.
-  Another engine (Core ML, MLX, Metal on the Mac) arrives only behind
+  The Mac build counts as qualified only after the Safari handler checks of
+  architecture section 30.4 pass on the floor Mac.
+  Another engine (Core ML, MLX) arrives only behind
   `DecisionEngine`, with its own envelope, engine ledger and device
   measurement, in its own reviewed change.
 - `contract/**` is protected and versioned. Any change to it, or to a format-2
