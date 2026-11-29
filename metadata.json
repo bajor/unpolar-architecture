@@ -21,7 +21,7 @@
     "docs/adr/0035-imported-site-plugins.md",
     "docs/adr/0038-site-plugins-repository.md",
     "docs/adr/0042-site-filters-with-answer-choices.md",
-    "docs/adr/0043-r1-bundles-only-x.md",
+    "docs/adr/0044-r1-bundles-only-x.md",
     "docs/context/glossary.md",
     "docs/r1-delivery/README.md",
     "docs/r1-delivery/tasks/020a-safari-fixture-route.md",
@@ -50,11 +50,11 @@
     }
   ],
   "token_usage": {
-    "input_tokens": 76,
-    "cache_creation_tokens": 144800,
-    "cache_read_tokens": 4422291,
-    "output_tokens": 44073,
-    "api_call_count": 38
+    "input_tokens": 6,
+    "cache_creation_tokens": 6311,
+    "cache_read_tokens": 522738,
+    "output_tokens": 2016,
+    "api_call_count": 3
   },
   "redaction": {
     "replacements": 0,

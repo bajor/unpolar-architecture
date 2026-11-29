@@ -3,7 +3,7 @@
   "checkpoint_id": "01M8M7A76DB7X16BC6R7GMBDTP",
   "session_id": "98ea9fbd-bf74-4223-8037-ae5b6159aa2a",
   "strategy": "manual-commit",
-  "created_at": "2026-11-29T17:58:16.011398Z",
+  "created_at": "2026-11-29T17:58:43.26145Z",
   "branch": "docs/r1-x-only",
   "checkpoints_count": 1,
   "files_touched": [
@@ -23,7 +23,7 @@
     "docs/adr/0035-imported-site-plugins.md",
     "docs/adr/0038-site-plugins-repository.md",
     "docs/adr/0042-site-filters-with-answer-choices.md",
-    "docs/adr/0043-r1-bundles-only-x.md",
+    "docs/adr/0044-r1-bundles-only-x.md",
     "docs/context/glossary.md",
     "docs/r1-delivery/README.md",
     "docs/r1-delivery/tasks/020a-safari-fixture-route.md",
@@ -45,13 +45,15 @@
   "agent": "Claude Code",
   "model": "claude-opus-5-5",
   "turn_id": "5d51b920f0d6",
-  "compact_transcript_start": 0,
+  "checkpoint_transcript_start": 313,
+  "transcript_lines_at_start": 313,
+  "compact_transcript_start": 40,
   "token_usage": {
-    "input_tokens": 76,
-    "cache_creation_tokens": 144800,
-    "cache_read_tokens": 4422291,
-    "output_tokens": 44073,
-    "api_call_count": 38
+    "input_tokens": 6,
+    "cache_creation_tokens": 6311,
+    "cache_read_tokens": 522738,
+    "output_tokens": 2016,
+    "api_call_count": 3
   },
   "redaction": {
     "replacements": 0,
