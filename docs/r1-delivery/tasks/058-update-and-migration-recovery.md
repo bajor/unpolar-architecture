@@ -2,7 +2,7 @@
 id: "058"
 trail: H
 repository: et/unpolar/unpolar
-depends_on: ["057"]
+depends_on: ["057-bdd"]
 status: Planned
 ---
 # 058. Verify update and migration recovery

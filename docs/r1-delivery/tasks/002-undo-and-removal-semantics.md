@@ -2,7 +2,7 @@
 id: "002"
 trail: A
 repository: et/unpolar/unpolar
-depends_on: ["001"]
+depends_on: ["001-bdd"]
 status: Planned
 ---
 # 002. Reconcile undo, removal and statistics

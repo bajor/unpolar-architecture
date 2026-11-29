@@ -2,7 +2,7 @@
 id: "P15"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P14"]
+depends_on: ["P14-bdd"]
 status: Planned
 ---
 # P15. Enforce changelog, scenario, trail and device evidence in Buildkite

@@ -2,7 +2,7 @@
 id: "059"
 trail: H
 repository: et/unpolar/unpolar
-depends_on: ["058"]
+depends_on: ["058-bdd"]
 status: Planned
 ---
 # 059. Qualify complete collection performance

@@ -2,7 +2,7 @@
 id: "P13"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P12"]
+depends_on: ["P12-bdd"]
 status: Planned
 ---
 # P13. Gate trail creation on recorded verification

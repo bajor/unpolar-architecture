@@ -2,7 +2,7 @@
 id: "076"
 trail: I
 repository: et/unpolar/unpolar
-depends_on: ["075"]
+depends_on: ["075-bdd"]
 status: Planned
 ---
 # 076. Guard memory and degrade without blocking

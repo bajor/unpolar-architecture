@@ -2,7 +2,7 @@
 id: "021"
 trail: C
 repository: et/unpolar/unpolar
-depends_on: ["020a"]
+depends_on: ["020a-bdd"]
 status: Planned
 ---
 # 021. Implement the native bridge adapters

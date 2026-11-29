@@ -2,7 +2,7 @@
 id: "065"
 trail: H
 repository: et/unpolar/unpolar
-depends_on: ["064"]
+depends_on: ["064-bdd"]
 status: Planned
 ---
 # 065. Perform the explicitly authorized release

@@ -2,7 +2,7 @@
 id: "022"
 trail: C
 repository: et/unpolar/unpolar
-depends_on: ["021"]
+depends_on: ["021-bdd"]
 status: Planned
 ---
 # 022. Add actual Apple build and smoke jobs

@@ -2,7 +2,7 @@
 id: "043"
 trail: E
 repository: et/unpolar/unpolar
-depends_on: ["042"]
+depends_on: ["042-bdd"]
 status: Planned
 ---
 # 043. Enforce authorization at the final native write boundary

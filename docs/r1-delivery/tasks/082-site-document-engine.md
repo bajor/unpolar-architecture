@@ -2,7 +2,7 @@
 id: "082"
 trail: J
 repository: et/unpolar/unpolar-sites
-depends_on: ["080"]
+depends_on: ["080-bdd"]
 status: Planned
 ---
 # 082. Build the site-document engine

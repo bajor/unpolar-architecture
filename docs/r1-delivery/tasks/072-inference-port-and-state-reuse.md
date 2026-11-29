@@ -2,7 +2,7 @@
 id: "072"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["070"]
+depends_on: ["070-bdd"]
 status: Planned
 ---
 # 072. Decide items through the engine and reuse the state

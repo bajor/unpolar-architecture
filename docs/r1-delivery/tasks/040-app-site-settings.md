@@ -2,7 +2,7 @@
 id: "040"
 trail: E
 repository: et/unpolar/unpolar
-depends_on: ["039"]
+depends_on: ["039-bdd"]
 status: Planned
 ---
 # 040. Implement app-side site settings

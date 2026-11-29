@@ -2,7 +2,7 @@
 id: "P11"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P10"]
+depends_on: ["P10-bdd"]
 status: Planned
 ---
 # P11. Add shared typography tokens and the visual-check gate

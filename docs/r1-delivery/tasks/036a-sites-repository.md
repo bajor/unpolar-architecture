@@ -2,7 +2,7 @@
 id: "036a"
 trail: E
 repository: et/unpolar/unpolar-sites
-depends_on: ["P16"]
+depends_on: ["P16-bdd"]
 status: Planned
 ---
 # 036a. Create the sites repository and the SitePlugin contract

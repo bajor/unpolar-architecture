@@ -2,7 +2,7 @@
 id: "047"
 trail: F
 repository: et/unpolar/unpolar
-depends_on: ["046"]
+depends_on: ["046-bdd"]
 status: Planned
 ---
 # 047. Implement the bounded OK-sample candidate pool

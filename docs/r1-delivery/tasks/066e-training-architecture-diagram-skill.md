@@ -2,7 +2,7 @@
 id: "066e"
 trail: I
 repository: et/unpolar/unpolar-training
-depends_on: ["066b"]
+depends_on: ["066b-bdd"]
 status: Planned
 ---
 # 066e. Architecture-diagram verification skill for the training repository

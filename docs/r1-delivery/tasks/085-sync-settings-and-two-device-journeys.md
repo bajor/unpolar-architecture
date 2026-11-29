@@ -2,7 +2,7 @@
 id: "085"
 trail: K
 repository: et/unpolar/unpolar
-depends_on: ["084"]
+depends_on: ["084-bdd"]
 status: Planned
 ---
 # 085. Sync settings, configuration history UI and the two-device journeys

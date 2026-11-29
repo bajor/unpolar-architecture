@@ -2,7 +2,7 @@
 id: "036b"
 trail: E
 repository: et/unpolar/unpolar-sites
-depends_on: ["036a"]
+depends_on: ["036a-bdd"]
 status: Planned
 ---
 # 036b. Architecture-diagram verification skill for the sites repository

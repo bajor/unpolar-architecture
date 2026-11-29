@@ -2,7 +2,7 @@
 id: "071"
 trail: I
 repository: et/unpolar/unpolar-training
-depends_on: ["066b", "072"]
+depends_on: ["066b-bdd", "072-bdd"]
 status: Planned
 ---
 # 071. Produce the iOS default and report its divergence

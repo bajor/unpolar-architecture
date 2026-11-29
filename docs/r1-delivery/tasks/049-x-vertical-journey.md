@@ -2,7 +2,7 @@
 id: "049"
 trail: F
 repository: et/unpolar/unpolar
-depends_on: ["048"]
+depends_on: ["048-bdd"]
 status: Planned
 ---
 # 049. Prove the X vertical collection journey

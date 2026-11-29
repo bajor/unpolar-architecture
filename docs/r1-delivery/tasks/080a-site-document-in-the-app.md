@@ -2,7 +2,7 @@
 id: "080a"
 trail: J
 repository: et/unpolar/unpolar
-depends_on: ["079", "080"]
+depends_on: ["079-bdd", "080-bdd"]
 status: Planned
 ---
 # 080a. Validate site documents in the app and keep their revision

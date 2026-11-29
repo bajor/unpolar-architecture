@@ -2,7 +2,7 @@
 id: "066f"
 trail: I
 repository: et/unpolar/unpolar-training
-depends_on: ["066b"]
+depends_on: ["066b-bdd"]
 status: Planned
 ---
 # 066f. Record training metrics with time and commit before every push

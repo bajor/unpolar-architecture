@@ -2,7 +2,7 @@
 id: "035"
 trail: D
 repository: et/unpolar/unpolar
-depends_on: ["034"]
+depends_on: ["034-bdd"]
 status: Planned
 ---
 # 035. Implement replay and concurrent-write recovery

@@ -2,7 +2,7 @@
 id: "074"
 trail: I
 repository: et/unpolar/unpolar
-depends_on: ["073", "073a"]
+depends_on: ["073-bdd", "073a-bdd"]
 status: Planned
 ---
 # 074. Ship the filter editor, the starter library and Try it

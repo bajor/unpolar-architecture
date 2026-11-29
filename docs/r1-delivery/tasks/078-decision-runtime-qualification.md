@@ -2,7 +2,7 @@
 id: "078"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["071", "072"]
+depends_on: ["071-bdd", "072-bdd"]
 status: Planned
 ---
 # 078. Run the qualifying tier of the decision-runtime spike

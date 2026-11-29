@@ -2,7 +2,7 @@
 id: "P17"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P16"]
+depends_on: ["P16-bdd"]
 status: Planned
 ---
 # P17. Deliver the iOS and macOS apps through independent Buildkite pipelines
@@ -24,8 +24,9 @@ task 024 and the build-once part of task 063.
 - 017a: the isolated release queue and signing route. 018: the app targets.
 - P16: manifest and release notes. P15: the passing PR gates on `main`.
 - Owner authorization for signing, App Store Connect records and TestFlight.
-- Parallel branch: task 001 depends on P16, not on this task, so a missing
-  signing route blocks only this task and task 063, which depends on it.
+- Parallel branch: task 001 depends on P16-bdd, not on this task, so a
+  missing signing route blocks only this task, P17-bdd and task 063, which
+  depends on P17-bdd.
 
 ## Deliver
 

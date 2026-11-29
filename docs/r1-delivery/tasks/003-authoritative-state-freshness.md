@@ -2,7 +2,7 @@
 id: "003"
 trail: A
 repository: et/unpolar/unpolar
-depends_on: ["002"]
+depends_on: ["002-bdd"]
 status: Planned
 ---
 # 003. Specify authoritative consent and site-state freshness

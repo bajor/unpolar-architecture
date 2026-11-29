@@ -2,7 +2,7 @@
 id: "080"
 trail: J
 repository: et/unpolar/unpolar-sites
-depends_on: ["045"]
+depends_on: ["045-bdd"]
 status: Planned
 ---
 # 080. Define the site document format, its validator and its fixtures

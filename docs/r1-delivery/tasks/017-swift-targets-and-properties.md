@@ -2,7 +2,7 @@
 id: "017"
 trail: C
 repository: et/unpolar/unpolar
-depends_on: ["016"]
+depends_on: ["016-bdd"]
 status: Planned
 ---
 # 017. Establish Swift targets and property-test support

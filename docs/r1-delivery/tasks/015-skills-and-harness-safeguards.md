@@ -2,7 +2,7 @@
 id: "015"
 trail: B
 repository: et/unpolar/unpolar
-depends_on: ["013"]
+depends_on: ["013-bdd"]
 status: Planned
 ---
 # 015. Qualify agent-harness safeguards

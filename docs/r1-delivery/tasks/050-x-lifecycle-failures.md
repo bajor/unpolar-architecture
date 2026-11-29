@@ -2,7 +2,7 @@
 id: "050"
 trail: F
 repository: et/unpolar/unpolar
-depends_on: ["049"]
+depends_on: ["049-bdd"]
 status: Planned
 ---
 # 050. Harden X lifecycle and failure behavior

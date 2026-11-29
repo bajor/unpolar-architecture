@@ -2,7 +2,7 @@
 id: "013"
 trail: B
 repository: et/unpolar/unpolar
-depends_on: ["012"]
+depends_on: ["012-bdd"]
 status: Planned
 ---
 # 013. Establish protected-path and merge safeguards

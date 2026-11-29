@@ -2,7 +2,7 @@
 id: "066c"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["P16"]
+depends_on: ["P16-bdd"]
 status: Planned
 ---
 # 066c. Create the inference repository and its pipeline

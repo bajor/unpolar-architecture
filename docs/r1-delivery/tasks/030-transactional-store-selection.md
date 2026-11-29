@@ -2,7 +2,7 @@
 id: "030"
 trail: D
 repository: et/unpolar/unpolar
-depends_on: ["029"]
+depends_on: ["029-bdd"]
 status: Planned
 ---
 # 030. Select and qualify one transactional local store

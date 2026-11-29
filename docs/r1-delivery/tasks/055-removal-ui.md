@@ -2,7 +2,7 @@
 id: "055"
 trail: G
 repository: et/unpolar/unpolar
-depends_on: ["054"]
+depends_on: ["054-bdd"]
 status: Planned
 ---
 # 055. Implement row removal and remove-all UI

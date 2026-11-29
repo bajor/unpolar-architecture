@@ -2,7 +2,7 @@
 id: "009"
 trail: B
 repository: et/unpolar/unpolar
-depends_on: ["008"]
+depends_on: ["008-bdd"]
 status: Planned
 ---
 # 009. Implement affected-change selection and make impact

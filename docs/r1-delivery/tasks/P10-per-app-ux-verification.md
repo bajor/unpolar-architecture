@@ -2,7 +2,7 @@
 id: "P10"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P09"]
+depends_on: ["P09-bdd"]
 status: Planned
 ---
 # P10. Add UX verification for each app

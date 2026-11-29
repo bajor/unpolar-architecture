@@ -2,7 +2,7 @@
 id: "001"
 trail: A
 repository: et/unpolar/unpolar
-depends_on: ["P16"]
+depends_on: ["P16-bdd"]
 status: Planned
 ---
 # 001. Define the executable R1 delivery contract

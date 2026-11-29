@@ -2,7 +2,7 @@
 id: "P09"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["018"]
+depends_on: ["018-bdd"]
 status: Planned
 ---
 # P09. Record device performance history before every trail

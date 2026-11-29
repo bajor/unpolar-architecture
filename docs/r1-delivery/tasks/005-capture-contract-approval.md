@@ -2,7 +2,7 @@
 id: "005"
 trail: A
 repository: et/unpolar/unpolar
-depends_on: ["004"]
+depends_on: ["004-bdd"]
 status: Planned
 ---
 # 005. Close capture-contract ambiguities and obtain architecture approval

@@ -2,7 +2,7 @@
 id: "083"
 trail: K
 repository: et/unpolar/unpolar
-depends_on: ["082a"]
+depends_on: ["082a-bdd"]
 status: Planned
 ---
 # 083. Sync port, CloudKit adapter and the sync setting

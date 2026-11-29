@@ -2,7 +2,7 @@
 id: "036"
 trail: D
 repository: et/unpolar/unpolar
-depends_on: ["035"]
+depends_on: ["035-bdd"]
 status: Planned
 ---
 # 036. Implement undo and removal atomically

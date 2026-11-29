@@ -2,7 +2,7 @@
 id: "029"
 trail: D
 repository: et/unpolar/unpolar
-depends_on: ["028"]
+depends_on: ["028-bdd"]
 status: Planned
 ---
 # 029. Measure and pin the capture profile

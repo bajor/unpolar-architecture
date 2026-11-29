@@ -71,9 +71,11 @@ encoding a choice. Publishing this backlog does not resolve those disagreements.
 2. Use each file's `depends_on` field as the dependency authority. The default
    is deliberately sequential: the preceding task must be accepted and merged
    through the authorized workflow. An implementation PR being open is not enough.
-   The exceptions are the branches that start after P16 in another repository
-   (036a, 066c) or with other hardware (P17); they run beside the main chain
-   and join it where a card's `depends_on` names them.
+   The exceptions are the branches that start after P16-bdd in another
+   repository (036a, 066c) or with other hardware (P17); they run beside the
+   main chain and join it where a card's `depends_on` names them. A follow-up
+   card waits for its source, and the cards that depended on the source wait
+   for the follow-up ([order](bdd-follow-ups.md#order)).
    Each group P card also lists the earlier outputs it actually uses.
 3. Produce one review-sized change per task. If it exceeds a 15-minute complete
    review, split it into explicitly linked subtasks before implementation; keep
@@ -118,11 +120,15 @@ designed to remain valid under `docs/architecture/r1-delivery/`.
 ## Ordered tasks
 
 ```text
-Legend: --> must merge before. Each box is one task card. (sites) and
-        (inference) mark cards in et/unpolar/unpolar-sites and
-        et/unpolar/unpolar-inference; 066b and 071 are in the training
-        repository. Three branches start after P16 beside the main chain:
-        P17, 036a and 066c.
+Legend: --> must merge before. Each box [X] is task card X followed by
+        its follow-up card X-bdd: an arrow leaves the box only after
+        X-bdd merges. No Gherkin runner exists before P08, so in the
+        P00 to P08 rows an arrow leaves the card itself. {X-bdd} is a
+        follow-up drawn on its own. (sites) and (inference) mark cards
+        in et/unpolar/unpolar-sites and et/unpolar/unpolar-inference;
+        066b and 071 are in the training repository. Three branches
+        start after the [P16] box beside the main chain: P17, 036a and
+        066c.
 
 [P00]
   |
@@ -130,6 +136,10 @@ Legend: --> must merge before. Each box is one task card. (sites) and
 [P01]-->[P02]-->[P03]-->[P03a]-->[P04]-->[P05]-->[P06]-->[P07]-->[P08]
                                                                    |
    +---------------------------------------------------------------+
+   v
+{P08-bdd}-->{P00-bdd} ... {P07-bdd}
+                              |
+   +--------------------------+
    v
 [007]-->[017a]-->[018]-->[P09]-->[P10]-->[P11]-->[P12]-->[P13]
                                                            |
@@ -155,13 +165,14 @@ Legend: --> must merge before. Each box is one task card. (sites) and
                   |                      ^
                   +-->[P17]--------------+
 
-Cross-branch edges, each named in the later card's depends_on: 037 waits for
-036a, 045a for 045, 072a for 072, 074 for 073a, 079 for 078, 080 for 045,
-080a for 080 and 082a for 082.
+Cross-branch edges, each named in the later card's depends_on as the
+earlier card's follow-up: 037 waits for 036a, 045a for 045, 072a for 072,
+074 for 073a, 079 for 078, 080 for 045, 080a for 080 and 082a for 082.
 
-Not drawn: the skill cards P03b, 036b, 066d, 066e, 066f and 069a. Each
-starts after the card its depends_on names (P03a, 036a, 066c, 066b, 066b
-and 069) and no other card waits for one.
+Not drawn: the skill cards P03b, 036b, 066d, 066e, 066f and 069a. P03b
+starts after P03a; each other starts after the follow-up of the card its
+depends_on names (036a, 066c, 066b, 066b and 069). Only its own follow-up
+waits for one.
 ```
 
 ### P. Monorepo, verification workflow and delivery
@@ -170,8 +181,9 @@ Tasks P09, P10, P12 and P17 need a runnable app, the physical devices and
 signing, so the toolchain (007), device-lab (017a) and app-shell (018) cards
 move into this group before them. Merged duplicates: 006 into P01, 014 into
 P14, 024 into P17, 026b into P09, and the skill sync of 015 into P03.
-P17 is the one parallel branch: task 001 depends on P16, so a missing signing
-route blocks only P17 and task 063, which depends on it.
+P17 is the one parallel branch: task 001 depends on P16-bdd, so a missing
+signing route blocks only P17, P17-bdd and task 063, which depends on
+P17-bdd.
 
 - [P00 Simplicity and reuse verification skill](tasks/P00-simplicity-and-reuse-verification.md); follow-up [P00-bdd](tasks/P00-bdd-simplicity-and-reuse-verification.md)
 - [P01 Monorepo, architecture import and protected first merge](tasks/P01-monorepo-and-architecture-import.md); follow-up [P01-bdd](tasks/P01-bdd-monorepo-and-architecture-import.md)

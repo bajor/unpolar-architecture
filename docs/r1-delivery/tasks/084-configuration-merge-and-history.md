@@ -2,7 +2,7 @@
 id: "084"
 trail: K
 repository: et/unpolar/unpolar
-depends_on: ["083"]
+depends_on: ["083-bdd"]
 status: Planned
 ---
 # 084. Configuration merge, history and restore

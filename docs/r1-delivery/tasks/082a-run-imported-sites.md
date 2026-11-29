@@ -2,7 +2,7 @@
 id: "082a"
 trail: J
 repository: et/unpolar/unpolar
-depends_on: ["081", "082"]
+depends_on: ["081-bdd", "082-bdd"]
 status: Planned
 ---
 # 082a. Run imported sites through the pinned engine

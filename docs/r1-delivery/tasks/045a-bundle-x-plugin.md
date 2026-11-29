@@ -2,7 +2,7 @@
 id: "045a"
 trail: F
 repository: et/unpolar/unpolar
-depends_on: ["044", "045"]
+depends_on: ["044-bdd", "045-bdd"]
 status: Planned
 ---
 # 045a. Bundle the X plugin

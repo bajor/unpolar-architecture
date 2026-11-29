@@ -2,7 +2,7 @@
 id: "032"
 trail: D
 repository: et/unpolar/unpolar
-depends_on: ["031"]
+depends_on: ["031-bdd"]
 status: Planned
 ---
 # 032. Implement consent state and its local record

@@ -2,7 +2,7 @@
 id: "048"
 trail: F
 repository: et/unpolar/unpolar
-depends_on: ["047"]
+depends_on: ["047-bdd"]
 status: Planned
 ---
 # 048. Implement pending-sample completion

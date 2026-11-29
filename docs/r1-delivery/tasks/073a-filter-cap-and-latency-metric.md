@@ -2,7 +2,7 @@
 id: "073a"
 trail: I
 repository: et/unpolar/unpolar
-depends_on: ["073"]
+depends_on: ["073-bdd"]
 status: Planned
 ---
 # 073a. Enforce one filter per domain and record the latency metric

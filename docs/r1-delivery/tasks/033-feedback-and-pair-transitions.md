@@ -2,7 +2,7 @@
 id: "033"
 trail: D
 repository: et/unpolar/unpolar
-depends_on: ["032"]
+depends_on: ["032-bdd"]
 status: Planned
 ---
 # 033. Implement pure feedback and pair transitions

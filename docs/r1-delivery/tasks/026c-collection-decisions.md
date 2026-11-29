@@ -2,7 +2,7 @@
 id: "026c"
 trail: D
 repository: et/unpolar/unpolar
-depends_on: ["026a"]
+depends_on: ["026a-bdd"]
 status: Planned
 ---
 # 026c. Decide the redaction budget, the fail-closed timeout and the storage window

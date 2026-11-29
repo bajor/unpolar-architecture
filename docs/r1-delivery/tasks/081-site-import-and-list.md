@@ -2,7 +2,7 @@
 id: "081"
 trail: J
 repository: et/unpolar/unpolar
-depends_on: ["080a"]
+depends_on: ["080a-bdd"]
 status: Planned
 ---
 # 081. Paste, preview and manage imported sites in the app

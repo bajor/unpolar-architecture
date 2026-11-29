@@ -2,7 +2,7 @@
 id: "038"
 trail: E
 repository: et/unpolar/unpolar
-depends_on: ["037"]
+depends_on: ["037-bdd"]
 status: Planned
 ---
 # 038. Implement preference revisions and site status

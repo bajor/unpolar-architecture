@@ -2,7 +2,7 @@
 id: "011"
 trail: B
 repository: et/unpolar/unpolar
-depends_on: ["010a"]
+depends_on: ["010a-bdd"]
 status: Planned
 ---
 # 011. Add repository hygiene and licensing checks

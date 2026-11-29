@@ -2,7 +2,7 @@
 id: "066d"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["066c"]
+depends_on: ["066c-bdd"]
 status: Planned
 ---
 # 066d. Architecture-diagram verification skill for the inference repository

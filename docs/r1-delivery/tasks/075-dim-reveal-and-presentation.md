@@ -2,7 +2,7 @@
 id: "075"
 trail: I
 repository: et/unpolar/unpolar
-depends_on: ["074"]
+depends_on: ["074-bdd"]
 status: Planned
 ---
 # 075. Dim and reveal under the user's control

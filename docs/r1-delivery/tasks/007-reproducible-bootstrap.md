@@ -2,7 +2,7 @@
 id: "007"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P08"]
+depends_on: ["P07-bdd"]
 status: Planned
 ---
 # 007. Pin the toolchain and reproducible bootstrap

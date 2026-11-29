@@ -2,7 +2,7 @@
 id: "031"
 trail: D
 repository: et/unpolar/unpolar
-depends_on: ["030"]
+depends_on: ["030-bdd"]
 status: Planned
 ---
 # 031. Implement protected App Group storage

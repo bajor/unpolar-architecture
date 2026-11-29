@@ -2,7 +2,7 @@
 id: "018"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["017a"]
+depends_on: ["017a-bdd"]
 status: Planned
 ---
 # 018. Create the app and native extension skeletons

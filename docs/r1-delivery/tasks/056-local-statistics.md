@@ -2,7 +2,7 @@
 id: "056"
 trail: G
 repository: et/unpolar/unpolar
-depends_on: ["055"]
+depends_on: ["055-bdd"]
 status: Planned
 ---
 # 056. Implement local collection statistics

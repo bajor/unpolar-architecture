@@ -2,7 +2,7 @@
 id: "060"
 trail: H
 repository: et/unpolar/unpolar
-depends_on: ["059"]
+depends_on: ["059-bdd"]
 status: Planned
 ---
 # 060. Complete accessibility and compatibility verification

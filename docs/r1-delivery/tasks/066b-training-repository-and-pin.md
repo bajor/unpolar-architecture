@@ -2,7 +2,7 @@
 id: "066b"
 trail: I
 repository: et/unpolar/unpolar-training
-depends_on: ["066a"]
+depends_on: ["066a-bdd"]
 status: Planned
 ---
 # 066b. Create the training repository pinned to the contract

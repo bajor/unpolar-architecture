@@ -2,7 +2,7 @@
 id: "041"
 trail: E
 repository: et/unpolar/unpolar
-depends_on: ["040"]
+depends_on: ["040-bdd"]
 status: Planned
 ---
 # 041. Implement agreement and withdrawal UI

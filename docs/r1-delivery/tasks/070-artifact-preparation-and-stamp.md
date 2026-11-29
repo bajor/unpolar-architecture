@@ -2,7 +2,7 @@
 id: "070"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["069"]
+depends_on: ["069-bdd"]
 status: Planned
 ---
 # 070. Provide artifact preparation and the stamp

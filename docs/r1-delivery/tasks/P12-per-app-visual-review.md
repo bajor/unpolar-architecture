@@ -2,7 +2,7 @@
 id: "P12"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P11"]
+depends_on: ["P11-bdd"]
 status: Planned
 ---
 # P12. Add visual review of each app's screenshots

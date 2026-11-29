@@ -2,7 +2,7 @@
 id: "P14"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P13"]
+depends_on: ["P13-bdd"]
 status: Planned
 ---
 # P14. Share check scripts and install pre-commit and pre-push hooks

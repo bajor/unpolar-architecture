@@ -2,7 +2,7 @@
 id: "068"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["067"]
+depends_on: ["067-bdd"]
 status: Planned
 ---
 # 068. Bind one tokenizer to each model tuple

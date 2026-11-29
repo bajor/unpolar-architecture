@@ -2,7 +2,7 @@
 id: "028"
 trail: D
 repository: et/unpolar/unpolar
-depends_on: ["027"]
+depends_on: ["027-bdd"]
 status: Planned
 ---
 # 028. Implement standalone capture tokenization

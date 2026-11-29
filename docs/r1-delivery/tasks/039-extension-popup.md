@@ -2,7 +2,7 @@
 id: "039"
 trail: E
 repository: et/unpolar/unpolar
-depends_on: ["038"]
+depends_on: ["038-bdd"]
 status: Planned
 ---
 # 039. Implement the extension popup

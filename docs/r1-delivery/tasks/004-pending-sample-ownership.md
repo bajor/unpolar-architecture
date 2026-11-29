@@ -2,7 +2,7 @@
 id: "004"
 trail: A
 repository: et/unpolar/unpolar
-depends_on: ["003"]
+depends_on: ["003-bdd"]
 status: Planned
 ---
 # 004. Define pending OK-sample ownership

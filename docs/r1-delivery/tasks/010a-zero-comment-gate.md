@@ -2,7 +2,7 @@
 id: "010a"
 trail: B
 repository: et/unpolar/unpolar
-depends_on: ["010"]
+depends_on: ["010-bdd"]
 status: Planned
 ---
 # 010a. Fail every commit and build that adds a comment (CMT-01)

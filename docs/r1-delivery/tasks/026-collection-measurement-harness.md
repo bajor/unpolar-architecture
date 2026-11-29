@@ -2,7 +2,7 @@
 id: "026"
 trail: C
 repository: et/unpolar/unpolar
-depends_on: ["025"]
+depends_on: ["025-bdd"]
 status: Planned
 ---
 # 026. Add the collection measurement harness

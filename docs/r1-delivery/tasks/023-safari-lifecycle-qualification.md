@@ -2,7 +2,7 @@
 id: "023"
 trail: C
 repository: et/unpolar/unpolar
-depends_on: ["022"]
+depends_on: ["022-bdd"]
 status: Planned
 ---
 # 023. Qualify Safari lifecycle assumptions on devices

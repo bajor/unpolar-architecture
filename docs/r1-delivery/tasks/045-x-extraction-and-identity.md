@@ -2,7 +2,7 @@
 id: "045"
 trail: F
 repository: et/unpolar/unpolar-sites
-depends_on: ["036a"]
+depends_on: ["036a-bdd"]
 status: Planned
 ---
 # 045. Implement X text extraction and identity
