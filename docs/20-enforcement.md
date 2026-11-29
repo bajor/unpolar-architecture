@@ -115,6 +115,7 @@ connected CI and human protection ([section 24.7](24-buildkite-automation.md#247
 | CON-01 | Swift and TypeScript agree on every message | Both decode and re-encode every golden fixture in `shared/contracts` | `make check` | P B |
 | TRACE-01 | Every delivered requirement portion has tagged coverage; no unknown REQ tags | Parse the sole REQ table, roadmap release portions, current module requirements and test tags; future portions cannot satisfy current coverage. A portion the release matrix assigns to another repository is covered there, by that repository's tagged tests. For the inference and sites repositories, this check reads those tags at the revisions `Package.resolved` and `pnpm-lock.yaml` pin and checks them against this REQ table ([ADR-0037](adr/0037-inference-repository.md), [ADR-0038](adr/0038-site-plugins-repository.md)). For the training repository, its tests are checked against the REQ table of the product commit its `product.lock.json` records, and here the portion is recorded as delivered elsewhere with that commit; MODEL-08 fails a stale pin, so no portion is counted twice or lost ([ADR-0036](adr/0036-separate-training-repository.md)) | `make check` | P B |
 | TINV-01 | Tests are not silently removed | Compare test inventory with merge base; removal is a protected change | `make check` | P B |
+| BDD-01 | Each active R1 implementation card is verified by the Gherkin scenarios of its follow-up card, and they keep passing after it merges ([follow-up protocol](r1-delivery/bdd-follow-ups.md)) | The runner task P08 qualifies runs every scenario tagged `@task-<ID>` in the affected closure on the exact commit under P08's failure rules: a failed, skipped, pending or undefined step, results that name another commit, or a `@task-` tag naming no active card fails. `@device` scenarios run in the device-lab step under task 017a's locks, where a missing device fails; `@agent` scenarios are recorded runs, repeated when the skill they verify changes (SKL-02). The TINV-01 inventory includes these scenarios, so removing one is a protected change. The training, inference and sites repositories run their own copy, on the runner their first follow-up qualifies (20.7 to 20.9) | `make check-scenarios`; device-lab step; their own | P B R T I S |
 | MUT-01 | Tests detect behavior changes | Mutation on changed domain files: Stryker incremental (TS), mutmut (Python), muter (Swift, after qualification) | Buildkite step | B N |
 | APL-01 | App and extension build and pass tests | `xcodebuild build test` on simulator destinations | Buildkite step | B |
 | SMK-01 | Core journeys work in Safari | XCUITest journeys on simulator | Buildkite step | B N |
@@ -320,7 +321,8 @@ repository: TOOL-01, which runs there and nowhere else; the clustering half of
 CAT-01, whose release assertion stays here; MODEL-04's `DerivationRun` type;
 the training half of MODEL-08;
 PRIV-01's `scrub` fixtures; DATA-01's corpus half; LIC-01 over its own
-register; HIST-01 over its own metrics history; and OSS-01 over its own
+register; HIST-01 over its own metrics history; BDD-01 over its own
+scenarios, on the runner task 066b-bdd qualifies; and OSS-01 over its own
 `LICENSE` and locks. Its build runs on every
 change to it; no nightly or release pipeline is defined there.
 
@@ -350,8 +352,9 @@ format-2 fixtures; TOK-01; PERF-08's envelope and build checks; PERF-01's
 comparison of the Mac Metal build with its CPU reference; the contract
 cases of MODEL-01, MODEL-03, MODEL-04, MODEL-05, MODEL-06 and DEC-02; PERF-03
 over the engine ledger; BUDGET-03 over `contract/profiles.yaml`; LIC-01 over
-its own register; HIST-01 over its own metrics history; and OSS-01 over its
-own `LICENSE` and locks.
+its own register; HIST-01 over its own metrics history; BDD-01 over its own
+scenarios, on the runner task 066c-bdd qualifies; and OSS-01 over its own
+`LICENSE` and locks.
 
 The source-quality and hygiene gates that every repository needs (FMT-01,
 LINT-01, TYPE-01, PURE-01, TEST-01, PROP-01, MUT-01, SIZE-01, CMT-01, HYG-01,
@@ -384,7 +387,8 @@ table, with its own hooks, `make` targets and a Buildkite build that is the
 merge authority. A row of the gate catalog carries stage `S` where its
 mechanism describes work there: the `plugin.json` checks of SITE-01; the
 validator, engine and published-document cases of SITE-02; PRIV-01's
-no-author-field plugin fixtures; and OSS-01 over its own `LICENSE` and locks.
+no-author-field plugin fixtures; BDD-01 over its own scenarios, on the runner
+task 036a-bdd qualifies; and OSS-01 over its own `LICENSE` and locks.
 PERF-04's byte caps are measured here, on the built extension that bundles the
 pinned plugins.
 

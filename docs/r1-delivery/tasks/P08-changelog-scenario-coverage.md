@@ -40,14 +40,20 @@ is explicit and machine-checkable.
    public interface or external boundary, not an internal call or a mock of an
    internal collaborator, and reports entry, scenario and result. Add its path
    to `verification_skills` (SKL-02, task P03a).
-5. Add the gate row to the catalog.
+5. Make the same command run BDD-01: every scenario of the affected closure
+   tagged `@task-<ID>` runs on the exact commit under the failure rules of
+   step 3, and a `@task-` tag naming no active card fails, so the scenarios
+   of a merged [follow-up card](../bdd-follow-ups.md) stay regression tests.
+   Keep the BDD-01 row of the catalog true to what the command does.
+6. Add the gate row to the catalog.
 
 ## Verification and evidence
 
 Use fixtures: an entry with no scenario; a scenario with an undefined step; a
-failing step; a passing scenario; results copied from the parent commit. Seed a
-scenario that asserts on a mock of an internal collaborator; the skill reports
-it.
+failing step; a passing scenario; results copied from the parent commit; a
+failing `@task-` scenario whose entry is not new; a `@task-` tag that names no
+card. Seed a scenario that asserts on a mock of an internal collaborator; the
+skill reports it.
 
 ## Stop conditions
 
@@ -58,5 +64,7 @@ pass. A behavior that has no public observation point is reported, not faked.
 
 - Each fixture case except the passing one fails with entry ID and reason.
 - The passing scenario passes only with results for the exact commit.
+- The failing `@task-` scenario fails the check although its entry is not
+  new, and the `@task-` tag that names no card fails with the tag named.
 - The skill rejects the mock-only scenario and accepts one that drives the
   public interface.

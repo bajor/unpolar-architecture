@@ -23,6 +23,10 @@ the repository's AGENTS.md. The [index](README.md) owns task order and grouping.
 - Gaps in mandatory rules need a gate in the
   [catalog](../20-enforcement.md#203-gate-catalog) before implementation relies
   on them. Proposed task checks are not executed evidence.
+- Each implementation card is followed by its BDD follow-up card, which
+  verifies the merged task with Gherkin scenarios before the cards that
+  depended on the task start ([follow-up protocol](bdd-follow-ups.md)). A
+  follow-up applies this protocol like any other card.
 
 ## Start a task
 
