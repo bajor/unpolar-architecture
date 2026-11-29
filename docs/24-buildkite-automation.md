@@ -181,7 +181,7 @@ tokens are not members of that team.
 
 | Lives in | Contents |
 |---|---|
-| `bajor/buildkite-pipelines` (pinned tag, for example `v1.4.0`) | Generic checks used as plugin steps: `secrets`, `repo-hygiene` (no weights, datasets or files over 5 MiB in git) |
+| `bajor/buildkite-pipelines` (pinned tag, for example `v1.5.0`) | Generic checks used as plugin steps: `secrets`, `repo-hygiene` (no weights, datasets or files over 5 MiB in git), `comments` (CMT-01, [section 20.5](20-enforcement.md#205-zero-comment-rule-cmt-01)) |
 | `unpolar/.buildkite/` | `pipeline.yml`, generated `steps.yml`, `nightly.yml`, `release.yml` |
 | `unpolar/tools/repo/` | `changed-files`, `gen-steps`, `policy-gate` with `protected-paths.yaml`, `release-payload` and the check commands |
 

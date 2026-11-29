@@ -102,7 +102,7 @@ connected CI and human protection ([section 24.7](24-buildkite-automation.md#247
 | FMT-01 | Formatting | `swift-format`, Prettier, `ruff format --check` | `make check-fast` | C P B |
 | LINT-01 | Strict lint, no inline disables | SwiftLint strict; ESLint `typescript-eslint` strict-type-checked with `noInlineConfig`; ruff with `--ignore-noqa` | `make check-fast` | C P B |
 | TYPE-01 | Strict compile, zero warnings | Swift 6 mode, complete strict concurrency, warnings as errors; `tsc --strict` plus `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`; pyright strict | `make check` | P B |
-| CMT-01 | Zero first-party comments and suppressions | Section 20.5 checker | `make check-fast` | C P B |
+| CMT-01 | Zero first-party comments and suppressions | The shared `comments` check at the pinned tag and the `tools/repo` language check (section 20.5) | `make check-fast` | C P B |
 | SIZE-01 | Hand-written files at most 1,000 lines | Line count over owned files | `make check-fast` | C P B |
 | GEN-01 | Generated files match their generator; every applicable gate with stage B has a PR step | Regenerate and diff (`steps.yml`, harness links, the site catalog and the manifest's content-script entries that `tools/repo gen-sites` writes from the `sites` entries and the pinned plugins' `plugin.json` files, [section 6](06-plugin-architecture.md#site-plugins)). `tools/repo gen-steps` reads this table and release scope, writes the gate IDs each step runs into its label, and fails when an applicable stage-B gate has no step | `make check-fast` | C P B |
 | SKL-01 | Vendored skills match `skills.lock.json` | Tree hash per skill ([section 21](21-skills.md)) | `make check-fast` | C P B |
@@ -216,6 +216,8 @@ The step runs on every build. It reads the patterns from one file,
 removed test. No other file lists these patterns.
 
 - `.buildkite/**`, `.githooks/**`, `tools/repo/**`, `Makefile`
+- `.gitattributes`, because marking a path vendored or generated removes it
+  from CMT-01 (section 20.5)
 - `modules.yaml` fields `target_release`, `release`, `requirements`, `depends_on`, `languages`, `kind`, `sites` (a new
   site widens what the extension can read, [section 6](06-plugin-architecture.md#site-plugins))
 - Lint, format and compiler configuration (`.swiftlint.yml`, `eslint.config.*`,
@@ -252,18 +254,37 @@ The block step shows the protected files that changed. Example:
 **[design choice, user requirement]** First-party source has no comments: no
 line, block or documentation comments, no TODO/FIXME, no commented-out code and
 no suppression directives. Names, types, tests and Markdown explain intent.
+A comment fails the commit in `pre-commit` and fails the Buildkite build
+([task 010a](r1-delivery/tasks/010a-zero-comment-gate.md)). CMT-01 wins over
+any instruction that asks for a comment, such as a `ponytail` shortcut marker.
 
-- Checker: one Python tool in `tools/repo` using pinned tree-sitter grammars for
-  Swift, TypeScript and Python, which expose comments as explicit syntax nodes.
-  Python docstrings (first-statement string literals) are flagged by AST check.
-  Strings and URLs that contain comment markers are not violations.
-- Allowed tool metadata, by exact path and pattern in protected policy: the
-  SwiftPM `swift-tools-version` line and executable shebangs. Legal text stays in
-  `LICENSE`, `NOTICE` and vendored third-party files, which are not first-party.
+- Checker: the `comments` check of `bajor/buildkite-pipelines` from `v1.5.0`,
+  pinned by tag. `make check-fast` runs it from the cached checkout of the tag,
+  and Buildkite runs it as a `check: comments` plugin step. It parses Swift,
+  TypeScript, JavaScript, Python and shell with the tree-sitter grammars of a
+  pinned ast-grep, flags Python docstrings, and reads the staged bytes of each
+  file, so `pre-commit` checks exactly what the commit contains. A file the
+  grammars cannot read, such as one that is not UTF-8, fails. Comment markers
+  inside strings, regular expressions and heredocs are not violations.
+- Allowed tool metadata, fixed in the shared check: a shebang with an
+  absolute interpreter path that starts a file, and a `// swift-tools-version:`
+  first line of `Package.swift` that holds only the version. Legal text stays
+  in `LICENSE`, `NOTICE` and vendored third-party files, which a staged
+  `.gitattributes` file marks `linguist-vendored` and the check skips, as it
+  skips `linguist-generated` files. Attributes from any other source, such as
+  `.git/info/attributes`, are ignored.
+- Coverage: `tools/repo` fails a first-party file under a module path whose
+  language the shared check does not read, so a new language cannot bypass
+  CMT-01.
 - Second layer: ESLint `noInlineConfig: true` and ruff `--ignore-noqa` make
   suppression comments ineffective even before CMT-01 rejects them.
-- Fixtures: each grammar has passing literals and failing comments; an unknown
-  file extension under a module path fails rather than being skipped.
+- Fixtures: the shared repository's `tests/comments.bats` has passing literals
+  and failing comments for every supported file type.
+- **[verified, executed check, 2026-11-29]** Parse errors do not fail CMT-01.
+  The grammars mark valid Swift `for try await` and TypeScript variance
+  annotations as errors, yet still report every comment in and around them;
+  TYPE-01 checks syntax
+  ([bajor/buildkite-pipelines#16](https://github.com/bajor/buildkite-pipelines/pull/16)).
 
 ## 20.6 Agent harness hooks
 

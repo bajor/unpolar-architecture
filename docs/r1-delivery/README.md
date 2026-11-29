@@ -3,7 +3,7 @@
 **[design choice, 2026-11-17 UTC]** This is an executable planning backlog,
 not evidence of completed work or authorization to create the product repository,
 change account settings, merge, archive a repository or submit an app.
-All 118 active tasks are planned. Cards 006, 014, 024 and 026b are merged into
+All 119 active tasks are planned. Cards 006, 014, 024 and 026b are merged into
 group P and remain only as redirects. The source reviewed when drafting is
 architecture commit `0de279a79b9e118512fb25a0dafd426f2ec1b4e5`; group P was
 added from commit `e08ce921743713c47750868bd38fe517172aa9e2`; group I was added
@@ -28,7 +28,9 @@ measurements left open, and the storage window the prompt-fit run bounds
 073a, added the same day, carries the per-site filter cap and its latency
 metric gates (FILTER-02, PERF-10), when
 [ADR-0039](../adr/0039-filters-attach-to-sites.md) attached filters to
-sites.
+sites. Card 010a, added on 2026-11-29 UTC, takes CMT-01 out of card 010 so
+the zero-comment rule has its own pre-commit and Buildkite acceptance on the
+shared `comments` check; card 011 now waits for it.
 
 **[user requirement, 2026-11-18 UTC]** Group P runs first. It creates the
 generic simplicity and reuse skill first, then the monorepo, verification
@@ -73,7 +75,7 @@ group. Use the installed Entire help for publication and authorization rules.
 |---|---|---|---|
 | P | Monorepo, verification workflow and delivery | P00 to P17, P03a and P03b, with 007, 017a and 018 moved here | P00 in `bajor/skills`; remaining tasks in `et/unpolar/unpolar` after authorization; P06 also needs a `bajor/skills` PR |
 | A | Make the R1 contract implementable | 001 to 005 | `et/unpolar/unpolar`, in `docs/architecture/` |
-| B | Repository and verification foundation | 008 to 013, 015, 016 | `et/unpolar/unpolar` |
+| B | Repository and verification foundation | 008 to 013, with 010a, 015, 016 | `et/unpolar/unpolar` |
 | C | Apple/Safari foundations and qualification | 017, 019 to 023, 025 to 026a | `et/unpolar/unpolar` |
 | D | Privacy-preserving local collection core | 026c, 027 to 036 | `et/unpolar/unpolar` |
 | E | Consent and site controls end to end | 036a, 036b, 037 to 043 | `et/unpolar/unpolar`; 036a and 036b in `et/unpolar/unpolar-sites` |
@@ -182,6 +184,7 @@ These run in the product repository after group P and edit `docs/architecture/`.
 - [008 Registry and R1 scope](tasks/008-registry-and-release-scope.md)
 - [009 Affected-change selection](tasks/009-affected-change-selection.md)
 - [010 Source-quality gates](tasks/010-source-quality-gates.md)
+- [010a Zero-comment gate](tasks/010a-zero-comment-gate.md)
 - [011 Hygiene and licensing](tasks/011-hygiene-and-licensing.md)
 - [012 Release-aware CI planning](tasks/012-release-aware-ci.md)
 - [013 Protected paths and merge safeguards](tasks/013-protected-paths-and-merge-gates.md)
