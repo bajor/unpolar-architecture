@@ -513,7 +513,7 @@ only the vocabulary trim that produces the iOS default `pico-t` (8.10), with
 
 | Command | What it does | Output |
 |---|---|---|
-| `local-training scrub` | Removes links, e-mail addresses, phone numbers and postal addresses from a corpus with the app's `NSDataDetector` configuration, through a Swift helper on macOS ([section 31.3](31-privacy-consent-and-legal-notices.md#313-project-training-corpora)) | Scrubbed corpus and scrub record |
+| `local-training scrub` | Removes links, e-mail addresses, phone numbers, postal addresses, handles and the personal names Apple's name tagger finds from a corpus with the app's redaction configuration (`NSDataDetector`, the handle pattern and `NLTagger`), through a Swift helper on macOS ([section 31.3](31-privacy-consent-and-legal-notices.md#313-project-training-corpora)) | Scrubbed corpus and scrub record |
 | `local-training cluster` | Deduplicates and embeds the marked rows, clusters them, drops small clusters, matches each kept cluster to one of the exported filters or writes a suggested filter by basal decisions, and writes the labelled format-2 decisions (8.8 steps 2 to 5) | Labelled decisions, trained and suggested filter lists, cluster manifest |
 | `local-training train` | Runs `basal-finetune` on the labelled decisions from the starting model, then `basal-export-gguf --outtype q8_0` on its merged weights and `basal-calibrate` against that GGUF on the held-out split (8.8 steps 6 and 7); for a dataset-tuned starting model the same on approved datasets | Fused Mac GGUF, calibration file and training record |
 | `local-training derive` | Trims the vocabulary of a primary (the stock base once, and each fused primary), or distills a student, full or as a student adapter fused before export (8.10) | Derived artifact and derivation record, or a failure report |
@@ -547,7 +547,7 @@ Rules:
    build the pinned inference repository, which Swift Package Manager fetches.
    A Linux machine with a GPU runs `cluster`, `train` and `derive`; `scrub`,
    `check` and `package` need macOS, because they use Apple's data detector and
-   the same decision runtime as the app, built for macOS **[design choice]**. Examples captured by the app
+   name tagger and the same decision runtime as the app, built for macOS **[design choice]**. Examples captured by the app
    arrive already redacted (31.2). A user with only a Linux GPU therefore runs
    the three Linux commands there, then copies the model files, their own
    data, to a Mac of theirs for `check` and `package`. Premium's pipeline does

@@ -25,9 +25,15 @@ the decisions before any collection code encodes a placeholder.
    the failed 1 ms: the measured p95 per 2,000-character item is 8.24 ms on
    the floor iPhone the budget names, 2.3 to 10.4 ms on the floor iPad and
    2.0 to 9.1 ms on the floor Mac, with a 22.75 ms worst single call
-   **[measured, M-2026-11-26, M-2026-11-27]**. Either set a budget those
-   devices meet or move redaction off the tap path. Update PRIV-01's budget
-   value and the PERF-07 fixtures to the decision.
+   **[measured, M-2026-11-26, M-2026-11-27]**. Those runs timed the data
+   detector alone, so decide on the 33.18 re-run that adds the handle pattern
+   and the name tagger ([ADR-0046](../../adr/0046-redact-handles-and-names.md)).
+   Either set a budget those devices meet or move redaction off the tap path.
+   Set the `redactor` ledger entry with it: its 1 MB was sized for the data
+   detector, and a floor Mac probe process grew by 1.5 to 2.1 MB with the
+   name tagger **[measured outside the handler, M-2026-11-29; not a ledger
+   value]**. Update PRIV-01's budget value and the PERF-07 fixtures to the
+   decision.
 2. Give the fail-closed timeout of section 31.2 step 4 an authoritative value,
    decided together with the budget. Today only the measurement harness's
    20 ms exists, and the 22.75 ms worst first call exceeds it, so a cold
@@ -50,10 +56,13 @@ decision identity and date on the change.
 
 Do not invent a number, run a new measurement or raise a cap to make a value
 fit. A value the owner has not decided stays undecided and blocks task 027.
+Until the 33.18 re-run with all three finders exists, the redaction budget,
+the timeout and the `redactor` entry stay undecided.
 
 ## Acceptance
 
-Section 31.2 names a redaction budget and a timeout the measured floor devices
-meet, or moves redaction off the tap path; the capture profile's storage-token
+Section 31.2 names a redaction budget, a timeout and a `redactor` entry that
+the floor devices meet with all three finders, or moves redaction off the tap
+path; the capture profile's storage-token
 limit and counting rule are recorded and DEC-02 can accept them; tasks 027 and
 029 implement decided values, not placeholders.

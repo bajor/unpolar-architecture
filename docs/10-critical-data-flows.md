@@ -113,9 +113,12 @@ degraded status, not a fabricated classification.
      stored text, removes every OK sample whose hash equals any marked row's
      hash, including marks synced from other devices, and keeps none of these
      hashes afterwards. Nothing is hashed or removed at capture. Rows whose
-     redaction differs, because they were captured under another detector
-     version, do not match **[assumption: rare]**. A pair that loses its OK
-     sample this way is not used for training (8.8).
+     redaction differs, because they were captured under another redaction
+     configuration, which includes another OS build or another set of name
+     schemes on a different device (31.2 step 5), do not match, and such an OK
+     sample stays in the export **[assumption: rare on one device, unmeasured
+     across devices]**. A pair that loses its OK sample to the hash match is
+     not used for training (8.8).
    - **Filters.** The snapshot carries the current filter revision, because
      personal training asks the user's own questions (8.8). The preview shows
      every filter it sends, and the user can leave filters out.

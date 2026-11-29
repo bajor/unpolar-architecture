@@ -84,7 +84,7 @@ alternative for iPhone and iPad.
 | 33.15 | Can the lab run the release rows unattended? | Release gates, task 017a | Lab Mac and all three | [part](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.16 | Can Julia-1 run on Core ML in the handler? | A second iOS engine | iPhone Air, iPad Air M3 | [not started](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.17 | Does beta review accept the paste-import screen? | Imported sites in R1 | TestFlight | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
-| 33.18 | Is redaction fast enough, and what does it detect in Polish? | The redaction budget | iPhone Air | [fail on time, pass on recall](measurements/2026-11-26-33-18-redaction/index.md), confirmed on the floor iPhone at p95 8.24 ms (2026-11-27) |
+| 33.18 | Is redaction fast enough, and what does it detect in Polish? | The redaction budget | iPhone Air | [fail on time, pass on recall](measurements/2026-11-26-33-18-redaction/index.md), confirmed on the floor iPhone at p95 8.24 ms (2026-11-27); data detector only, to run again with handles and names ([ADR-0046](adr/0046-redact-handles-and-names.md)) |
 | 33.20 | Do CloudKit encrypted values, the history size and two-device CI work for the synced types? | iCloud sync in R1 | Simulator, iPhone Air, MacBook Air M4 | Not started; added 2026-11-29 |
 
 ## 33.3 `pico-t` on the floor iPhone
@@ -376,9 +376,20 @@ alternative for iPhone and iPad.
   the app's `NSDataDetector` configuration; recall per class over the PRIV-01
   fixture set.
 - **Pass.** p95 at most 1 ms. Recall is recorded; the owner accepted on
-  2026-11-12 what redaction leaves.
+  2026-11-12 what the data detector leaves.
 - **If slower.** The budget changes with the measurement before task 027, or
   redaction leaves the per-item path for capture only.
+- **Run again for handles and names.** The runs of 2026-11-26 and 2026-11-27
+  timed the data detector alone; [ADR-0046](adr/0046-redact-handles-and-names.md)
+  then added the handle pattern and `NLTagger`'s name scheme. The re-run times
+  all three finders with the rescan in the handler on each floor device,
+  reads the handler footprint against the `redactor` ledger entry, lists
+  `NLTagger.availableTagSchemes` for English and Polish, adds English and
+  Polish handles and names to the PRIV-01 fixtures with recall per class and
+  language, and counts the marks the rescan stores without text. A floor Mac
+  probe outside the handler is its starting point, and it left German and
+  French name assets on that Mac
+  ([M-2026-11-29](measurements/2026-11-29-name-tagger-probe/index.md)).
 
 ## 33.19 The run of 2026-11-26
 

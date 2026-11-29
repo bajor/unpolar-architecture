@@ -18,24 +18,30 @@ status: Planned
 
 ## Deliver
 
-1. Implement the specified reusable `NSDataDetector` adapter under feedback-collection
-   and the native replacement pipeline for the approved detector classes only.
+1. Implement the specified reusable `NSDataDetector` adapter, the handle
+   pattern and the `NLTagger` name adapter under feedback-collection, and the
+   native replacement pipeline for the approved classes only (section 31.2
+   step 2, [ADR-0046](../../adr/0046-redact-handles-and-names.md)).
 2. Make raw text non-persistable; only the redactor constructs the restricted
    storable text. Sensitive types have no accidental logging/debug descriptions.
-3. Rescan output and handle matches, detector error and deadline failure as explicit
-   metadata-only capture. Bound work without unbounded workers or extension timers.
+3. Rescan the output with all three finders, and store a remaining match, a
+   finder error or a deadline failure as an explicit metadata-only capture.
+   Bound work without unbounded workers or extension timers.
 
 ## Verification and evidence
 
-Use focused English/Polish fixtures for each detector class, placeholders and
-idempotence; report actual per-class coverage without claiming anonymity. Inject
-errors/deadlines deterministically. Compile a negative raw-persistence fixture and
-measure native performance separately through task 026's harness.
+Use focused English/Polish fixtures for each class, handles and names included,
+placeholders and idempotence; report actual coverage per class and language,
+including the Polish names the tagger does not find, without claiming
+anonymity. Inject errors/deadlines deterministically. Compile a negative
+raw-persistence fixture and measure native performance separately through task
+026's harness.
 
 ## Stop conditions
 
-Do not add handle/name/ID regexes, a classifier, an external service or a new
-agreement. Failed redaction never falls back to storing raw text.
+Do not add ID-number patterns, name lists, capitalization rules, a classifier,
+a call that loads language assets, an external service or a new agreement.
+Failed redaction never falls back to storing raw text.
 
 ## Acceptance
 

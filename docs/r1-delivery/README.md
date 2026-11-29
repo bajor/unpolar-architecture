@@ -41,6 +41,10 @@ shared `comments` check; card 011 now waits for it. Group K, cards 083 to
 card 057 now waits for 085. On the same day cards 051, 051a, 052 and 053
 were removed when [ADR-0044](../adr/0044-r1-bundles-only-x.md) took YouTube
 out of R1; card 082a took over the cross-site isolation checks of 053.
+Cards 026c and 027 changed the same day when
+[ADR-0046](../adr/0046-redact-handles-and-names.md) added handles and names
+to redaction: 026c now waits for the 33.18 re-run and also decides the
+`redactor` entry, and 027 builds the handle and name finders.
 
 **[user requirement, 2026-11-18 UTC]** Group P runs first. It creates the
 generic simplicity and reuse skill first, then the monorepo, verification

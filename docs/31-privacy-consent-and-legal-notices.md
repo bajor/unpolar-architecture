@@ -115,8 +115,8 @@ the performance records of personal models (8.7).
 **[design choice]** PII means personally identifiable information here, not a
 separate GDPR exemption. REQ-PII-REDACTION and PRIV-01 require the chosen cleaning
 step before storage. Classification reads item text only in memory. Captures
-pass through the detector before the first write; raw input has no storage,
-sync, export or diagnostic path. `RedactedText` proves that the detector ran,
+pass through the redactor before the first write; raw input has no storage,
+sync, export or diagnostic path. `RedactedText` proves that the redactor ran,
 not that all personal data was removed. The limitations below still apply.
 
 ```text
@@ -145,72 +145,125 @@ page --> [site plugin] --> {item text} --> [classifier] --> dim or show
    beside it ([ADR-0034](adr/0034-inference-ships-in-r1.md)) and iCloud sync
    ([ADR-0043](adr/0043-icloud-sync-ships-in-r1.md)), with export added in
    R3.
-2. **Remove what Apple's data detector finds.** **[user decision,
-   2026-11-12]** One `NSDataDetector` with the `.link`, `.phoneNumber` and
-   `.address` types, created once per process and reused, finds URLs
-   (`[URL]`), e-mail addresses, which it returns as `mailto:` links
-   (`[EMAIL]`), phone numbers (`[PHONE]`) and postal addresses (`[ADDRESS]`)
-   (**[verified]** [NSDataDetector](https://developer.apple.com/documentation/foundation/nsdatadetector),
-   [email as mailto](https://nshipster.com/nsdatadetector/)). The pure
-   redactor writes the placeholders in one pass. Nothing else is removed:
-   names, handles and ID numbers in the post text stay, and the stored text is
-   still handled as sensitive data (31.1). **[measured]** How well the
-   detector finds Polish phone numbers and postal addresses is now known:
-   47 of 47 planted values were replaced on all three floor devices,
-   including ten Polish phone formats, ten addresses without diacritics and
-   four rewritten with them, with no remainder after the rescan
+2. **Remove what Apple's data detector and name tagger find, and handles.**
+   **[user decision, 2026-11-12; handles and names added on 2026-11-29,
+   [ADR-0046](adr/0046-redact-handles-and-names.md)]** Three finders run over
+   the item text, each created once per process and reused:
+   - One `NSDataDetector` with the `.link`, `.phoneNumber` and `.address`
+     types finds URLs (`[URL]`), e-mail addresses, which it returns as
+     `mailto:` links (`[EMAIL]`), phone numbers (`[PHONE]`) and postal
+     addresses (`[ADDRESS]`)
+     (**[verified]** [NSDataDetector](https://developer.apple.com/documentation/foundation/nsdatadetector),
+     [email as mailto](https://nshipster.com/nsdatadetector/)).
+   - One pattern finds handles (`[HANDLE]`): an `@` that does not follow a
+     letter, digit or `_`, then letters, digits and `_`, with single `.` or
+     `-` between them, written
+     `(?<![\p{L}\p{N}_])@[\p{L}\p{N}_]+(?:[.\-][\p{L}\p{N}_]+)*`
+     **[design choice]**. It matches `@jan_kowalski`, `@Ola.Nowak-1`,
+     `@Zażółć` and the `@jack` of `.@jack`, and nothing in
+     `jan@example.com` (**[verified]**
+     [M-2026-11-29](measurements/2026-11-29-name-tagger-probe/index.md)).
+   - One `NLTagger` with the `.nameType` scheme and the `.omitWhitespace`,
+     `.omitPunctuation` and `.joinNames` options finds personal names
+     (`[NAME]`); organization and place names stay **[design choice]**. The
+     app never calls `requestAssets`, so the tagger finds names only in a
+     language whose scheme the device already holds. **[verified, floor
+     Mac, a command-line process outside the handler]** English had a
+     scheme; Polish had none, and none arrived within 300 seconds of a
+     request. The tagger found English names in running text and on their
+     own, missed lowercase ones such as `elon musk`, found nothing in Polish
+     and did not tag `[NAME]`
+     ([M-2026-11-29](measurements/2026-11-29-name-tagger-probe/index.md)).
+     **[assumption: unmeasured]** The Safari handler and iOS and iPadOS see
+     the English scheme too; the 33.18 re-run reads it in the handler on
+     the floor devices.
+
+   The pure redactor merges overlapping ranges into their union, which takes
+   the placeholder of the first of its classes in the order data detector,
+   handle, name, so no part of an overlapping match survives: in
+   `@John Smith` the handle `@John` and the name `John Smith` become one
+   `[HANDLE]` **[design choice]**. It writes the placeholders in one pass.
+   Nothing else is removed: ID numbers, names in Polish text and names the
+   tagger misses stay, and the stored text is still handled as sensitive
+   data (31.1).
+   **[measured]** How well the data detector finds Polish phone numbers and
+   postal addresses is now known: 47 of 47 planted values were replaced on
+   all three floor devices, including ten Polish phone formats, ten addresses
+   without diacritics and four rewritten with them, with no remainder after
+   the rescan
    ([M-2026-11-26](measurements/2026-11-26-33-18-redaction/index.md),
    [M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)). PRIV-01's
-   fixtures keep measuring it per class.
+   fixtures keep measuring every class, per language.
 3. **Budget.** Redaction runs only when the user taps minus, on the marked
    item and its OK sample, never on the other items scrolled past, so it is
    off the classify path. **[design choice]** p95 at most 1 ms per item of up
-   to 2,000 characters on the floor iPhone, no model load, and at most 1 MB
-   steady in the handler (ledger entry `redactor`). **The 1 ms target is not
-   feasible and must change before R1.** **[measured]** p95 for one
-   2,000-character item is 8.24 ms on the floor iPhone, which this budget
-   names, 2.3 to 10.4 ms on the floor iPad and 2.0 to 9.1 ms on the floor
-   Mac, and an item with **no** personal data still costs about 2 ms because
-   the rescan runs regardless
+   to 2,000 characters on the floor iPhone, no model shipped by the app, and
+   at most 1 MB steady in the handler (ledger entry `redactor`). **The 1 ms
+   target is not feasible and must change before R1.** **[measured, data
+   detector only]** p95 for one 2,000-character item is 8.24 ms on the floor
+   iPhone, which this budget names, 2.3 to 10.4 ms on the floor iPad and 2.0
+   to 9.1 ms on the floor Mac, and an item with **no** personal data still
+   costs about 2 ms because the rescan runs regardless
    ([M-2026-11-26](measurements/2026-11-26-33-18-redaction/index.md),
-   [M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)). The
-   footprint target holds: the detector costs 573,464 bytes on the iPhone and
-   704,560 on the iPad, inside the 1 MB `redactor` entry. The 20 ms timeout
+   [M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)). The data
+   detector alone fits the footprint target: 573,464 bytes on the iPhone and
+   704,560 on the iPad. **With the name tagger it probably does not
+   [assumption].** **[measured, floor Mac, outside the handler]** A probe
+   process grew by
+   1.54 to 1.56 MB over its first tagging calls and by 2.08 to 2.11 MB after
+   400 more, and the tagger cost 0.25 to 0.30 ms p95 per 2,000-character
+   English item
+   ([M-2026-11-29](measurements/2026-11-29-name-tagger-probe/index.md)).
+   Those readings include the probe's own language recognizer, strings and
+   unreleased objects, so they are not a ledger value.
+   Experiment [33.18](33-r1-experiments.md#3318-redaction-speed-and-what-it-finds-in-polish)
+   runs again with all three finders in the handler. The 20 ms timeout
    the measurement harness used for step 4 is above every p95 measured but
    below the 22.75 ms worst single call seen on the iPhone, so a first call
-   can hit it. Owner: set a budget the measured devices meet, or move
-   redaction off the tap path, and decide step 4's timeout with it.
-   [Task 026c](r1-delivery/tasks/026c-collection-decisions.md) records both
+   can hit it. Owner: on that run, set a budget the measured devices meet,
+   or move redaction off the tap path, and decide step 4's timeout and the
+   `redactor` entry with it.
+   [Task 026c](r1-delivery/tasks/026c-collection-decisions.md) records the
    decisions and blocks collection work until they exist.
-4. **Fail closed.** The detector scans the result again. A remaining match, a
-   detector error or a timeout stores the mark without text, the
-   metadata-only mark section 9 already allows. The timeout is a per-call
-   deadline whose value the owner decides with the step 3 budget (task
-   026c); only the measurement harness's 20 ms exists today.
+4. **Fail closed.** All three finders scan the result again. A remaining
+   match, a finder error or a timeout stores the mark without text, the
+   metadata-only mark section 9 already allows. The name tagger reads
+   context, so replacing one name can let it find another; such a result is
+   never stored, which also keeps redaction idempotent. The timeout is a
+   per-call deadline whose value the owner decides with the step 3 budget
+   (task 026c); only the measurement harness's 20 ms exists today.
 5. **Only redacted text is storable.** Raw extracted text is a type with no
    persistence encoding. `CapturedContent` holds `RedactedText`, which only the
-   redactor constructs, together with the detector configuration version (the
-   list of detector types). Logs, diagnostics and crash reports contain
-   neither type.
-6. **A new detector configuration** re-redacts stored captures at the next
-   launch. Redaction only ever removes more; it never restores text.
+   redactor constructs, together with the redaction configuration version: the
+   detector types, the handle pattern, the name scheme with its options, and,
+   because the name tagger is a model the OS supplies, the OS build and the
+   languages whose name scheme the device held. Logs, diagnostics and crash
+   reports contain neither type.
+6. **A new redaction configuration**, including a new OS build or a newly
+   available name scheme, re-redacts stored captures at the next launch.
+   Redaction only ever removes more; it never restores text.
 
-Kept out on purpose, to stay simple: regular expressions for handles and ID
-numbers, name rules, `NLTagger`, Foundation Models, custom models and
-server-side tools. Any of them can be added later through PRIV-01's fixtures
-and the same budget. The DataDetection framework added in iOS 26 may replace
+Kept out on purpose, to stay simple: patterns for ID numbers, name lists,
+capitalization rules, loading other languages' name schemes, Foundation
+Models, custom models and server-side tools
+([ADR-0046](adr/0046-redact-handles-and-names.md) gives the reasons for
+names). Any of them can be added later through PRIV-01's fixtures and the
+same budget. The DataDetection framework added in iOS 26 may replace
 `NSDataDetector` if it passes the same fixtures and budget **[assumption:
 unmeasured]**.
 
-Consequences: personal training (R3), the basal model it runs and every export see
-placeholders for links, e-mail addresses, phone numbers and postal addresses.
-Names and handles inside post text remain; author fields are never extracted
-(step 1).
+Consequences: personal training (R3), the basal model it runs and every export
+see placeholders for links, e-mail addresses, phone numbers, postal addresses,
+handles and the names the tagger finds, including the names of public figures.
+Classification reads the unredacted text in memory, so the model still sees
+names when it decides, but personal training sees only `[NAME]` and cannot
+learn which person a post names. Names in Polish text, names the tagger misses
+and ID numbers remain; author fields are never extracted (step 1).
 
 ## 31.3 Project training corpora
 
-The project's own corpora pass the same `NSDataDetector` configuration through
-`local-training scrub`, a small Swift helper that the Python toolkit builds from
+The project's own corpora pass the same redaction configuration (31.2 step 2)
+through `local-training scrub`, a small Swift helper that the Python toolkit builds from
 its pinned product commit and calls on macOS ([ADR-0036](adr/0036-separate-training-repository.md)),
 before any training or derivation run
 (PRIV-01; LIC-01 fails a corpus manifest without the scrub record). Civil
@@ -416,7 +469,7 @@ the [gate catalog](20-enforcement.md#203-gate-catalog):
 
 | Gate | Covers |
 |---|---|
-| PRIV-01 | Redaction fixtures and recall per class, idempotence, the redaction budget (31.2 step 3), the smoke journey that finds no fixture link, e-mail address or phone number in any store, and types that make storing raw text uncompilable |
+| PRIV-01 | Redaction fixtures and recall per class and language, idempotence, the redaction budget (31.2 step 3), the smoke journey that finds no fixture link, e-mail address, phone number, handle or English name in any store, no call that loads language assets, and types that make storing raw text uncompilable |
 | PRIV-03 | Protection `complete`, exclusion from backups, and no export or upload without a per-transfer confirmation |
 | CFG-01 | The configuration history holds no captured content, stays in the private iCloud database and is erased with the filters and sites |
 | VIEW-01 | The Collected data screen, removal, statistics and the export preview (31.7) |

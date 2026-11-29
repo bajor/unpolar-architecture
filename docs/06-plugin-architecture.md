@@ -232,8 +232,8 @@ Legend: --> next step; [ ] what the user sees; ( ) what the app does
    prose of its own that could describe it falsely. It states that the app
    checked the document's format and not where it came from, that its selectors
    decide which elements are read and can
-   name any text on the page, including a person's name, since redaction
-   removes links, addresses, e-mail addresses and numbers and not names
+   name any text on the page, including a person's name, which redaction
+   does not always remove
    ([section 31.2](31-privacy-consent-and-legal-notices.md#312-redaction-on-the-device-before-storage)),
    and that what it reads there is stored when the user presses minus.
 3. **Saved on.** A confirmed import commits a new imported-site revision
