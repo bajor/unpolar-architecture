@@ -9,7 +9,8 @@ state transitions and effect descriptions. All flows use the typed outcomes in
 [section 7](07-module-catalog-contracts.md). There is no product implementation yet.
 **[design choice]** These are the complete V1 flows: R1 captures locally, infers
 and imports prebuilt artifacts directly at step 4 of the model
-flow, without training; R3 adds sync/export and training steps 1 to 3
+flow, without training; R3 adds sync/export, configuration sync and
+training steps 1 to 3
 ([release scope](25-roadmap.md#254-releases-after-bootstrap)).
 
 ```text
@@ -31,6 +32,12 @@ Legend: --> device-local flow; ==> authorized external transfer
                                     trained Mac artifact + derived iOS artifact
                                                        |
                                     [validate --> stage --> user activation]
+
+[sites, imported documents, filters]
+   |
+   +--> [configuration revision] ==> [private CloudKit: head + 100 revisions]
+                                         |                 |
+                                  other devices merge   restore = new revision
 ```
 
 ## Extract, classify and present
@@ -194,6 +201,80 @@ forces local activation.
    are stale. Turning a site on starts a new page session; no earlier result
    is applied again. How the switch reaches open pages, from the popup and
    from the app: [section 6](06-plugin-architecture.md#activation-on-a-page).
+
+## Configuration sync and restore
+
+R3, with iCloud sync on. The rules each step relies on are in
+[section 9](09-data-architecture.md#configuration-sync-and-restorable-history).
+
+1. A user command in the app or the extension popup commits a new
+   configuration revision in the App Group store
+   ([section 6](06-plugin-architecture.md#choosing-sites) item 3) and applies
+   on this device at once. Offline, revisions wait in the outbox.
+2. Device-sync uploads the revision and the filter definitions and documents
+   it adds, sensitive fields as encrypted values, only while the agreement is
+   current and sync is on (PRIV-03). A receipt means CloudKit stored all of
+   them.
+3. Another device fetches the change. If it holds a different head, it
+   computes the merge, uploads it (the same record on every device) and shows
+   any conflict. The cap holds in the merged revision itself, never by a later
+   correction.
+4. The device applies the new head as it would a local change (settings flow
+   below): results for a changed question are stale, a site turned off
+   reveals what it dimmed, and a site turned on starts a new page session
+   where Safari allows it on this device and otherwise shows
+   `NeedsSafariAccess`. Safari pages learn of it when they next become
+   visible ([section 6](06-plugin-architecture.md#activation-on-a-page) item
+   4).
+5. Restore: the user opens the configuration history in Settings, chooses a
+   kept revision, reads the preview of what changes, and confirms. The new
+   revision syncs through steps 2 to 4.
+
+**Acceptance scenario 1: an edit on the Mac appears on the iPhone.**
+
+- *Given* a Mac and an iPhone signed in to one iCloud account, both with the
+  current agreement and sync on, X turned on and allowed in Safari on both,
+  YouTube allowed in Safari on the Mac only, and one filter "Is this Russian
+  propaganda?" (yes/no/maybe, hiding yes, threshold 0.50) attached to X;
+- *when* the user, on the Mac, rewords the question, sets the threshold to
+  0.70, adds maybe to the hiding answers, attaches the filter to YouTube,
+  turns YouTube on and moves the filter first in the order, and then opens
+  unpolar on the iPhone;
+- *then* after sync the iPhone holds a configuration revision with the same
+  ID as the Mac's: the filter editor shows the new question, answers, hiding
+  answers, threshold, attachments and order; the site list shows X `On` and
+  YouTube `NeedsSafariAccess` until the user allows YouTube in Safari on the
+  iPhone; and the next item covered on an X fixture page in iPhone Safari
+  names the reworded filter.
+- *And* no configuration record in iCloud holds a capture, OK sample, event or
+  consent record. Any differing field, a configuration that never arrives
+  while both devices are online, or such a record fails CFG-01.
+
+**Acceptance scenario 2: an accidental overwrite is restored.**
+
+- *Given* both devices synced at revision A, with three filters attached to
+  X;
+- *when* the user, on the iPhone, deletes two of the filters by mistake and
+  replaces the third's hiding answers (revision B), and B syncs so both
+  devices show it;
+- *and* the user, on the Mac, opens the configuration history, chooses A,
+  sees the preview list the two filters that return and the hiding answers
+  that change back, and confirms;
+- *then* the Mac commits revision C whose content equals A's and whose parent
+  is B; after sync both devices show C with all three filters attached to X;
+  A and B stay in the history, so restoring B would undo the restore.
+- *And* the overwrite and the restore add, remove or change no collected row:
+  the Collected data screen's counts are equal before and after on both
+  devices. A device left at B, a C that differs from A, or a changed row
+  count fails CFG-01.
+
+**Acceptance (edges):** two offline devices that each edit and attach
+filters converge to one revision ID after reconnecting, whatever order they
+reconnect in, with no site over 10 filters and every addition either applied
+or shown as a conflict ([section 9](09-data-architecture.md#configuration-sync-and-restorable-history)
+rule 5); a revision that comes from before a configuration erasure is
+discarded; an account change applies neither account's configuration until
+the user chooses.
 
 Premium does not participate in these V1 flows. Its future consent, retention and
 provider contracts must pass the same external-transfer and artifact gates.

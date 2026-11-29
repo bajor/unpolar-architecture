@@ -19,6 +19,8 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 | UserPreferences | filter-settings | Immutable revision, enable/reveal settings, filtering on/off and on/off per `SiteId` ([section 6](06-plugin-architecture.md#choosing-sites)) |
 | FilterRevision | filter-settings | Immutable revision of the user's filters: each `FilterId`, question, answer type and answers, hiding answers, threshold, active flag, position, origin (written by the user, added from an example, added from a suggestion with its release digest) and the `SiteId`s it is attached to; at most `max_filters_per_site` attached to one site ([ADR-0033](adr/0033-user-filters-with-gates.md), [ADR-0039](adr/0039-filters-attach-to-sites.md)) |
 | ImportedSiteRevision | filter-settings | Immutable revision of the site documents the user pasted: each document's exact bytes, its SHA-256 (which is its `SiteId`), and the name, patterns and selectors decoded from it, with the time of the import; at most 32 ([section 6](06-plugin-architecture.md#the-site-document)) |
+| ConfigurationRevision | filter-settings; device-sync stores the history | Immutable combination of one `UserPreferences`, one `FilterRevision` and one `ImportedSiteRevision`, its parent revision IDs, committing device and display time; ID is the SHA-256 of its canonical encoding ([configuration sync](#configuration-sync-and-restorable-history)) |
+| ConfigurationConflict | filter-settings | Merge revision ID, element (`FilterId`, `SiteId` or document digest), both values, both devices and the rule that chose; what a merge could not apply, with its full content |
 | Sync state and delivery receipts | device-sync | Account partition, cloud change state, exact acknowledged IDs/digests, retry/consent scope |
 | DatasetSnapshot | device-sync | Exact eligible event IDs/digests, causal projection, schema/profile versions, sync boundary and the complete [batch index](32-secure-training-model-delivery.md#323-version-1-dataset-and-provider-protocol) digest |
 | Labelled decisions and filter lists | local-training, outside the product repository ([ADR-0036](adr/0036-separate-training-repository.md)) | Cluster constants, the Mac model tuple digest, the filter revision used, each kept cluster's size and its matched filter or suggestion, dropped-cluster count, and the yes and no example IDs ([section 8.8](08-ml-architecture.md#88-personal-training-from-clustered-marks)) |
@@ -57,6 +59,118 @@ data rules it relies on:
 Shared App Group storage requires transaction and crash-recovery evidence from
 the app and the native extension. Background scheduling is a platform
 opportunity, not a deadline guarantee.
+
+## Configuration sync and restorable history
+
+**[user requirement, 2026-11-29]** From R3 the user's plugin and filter
+settings sync between their devices through iCloud, and an earlier
+configuration can be restored from iCloud (REQ-CONFIG-SYNC). The steps and
+the acceptance scenarios are in
+[section 10](10-critical-data-flows.md#configuration-sync-and-restore). The
+rules, all **[design choice]** unless marked:
+
+1. **What the configuration holds.** One `ConfigurationRevision` combines the
+   three `filter-settings` revisions of the entity table:
+   - `UserPreferences`: the all-filtering switch, and each `SiteId` with its
+     on/off value, for bundled and imported sites alike;
+   - `ImportedSiteRevision`: each imported document's exact bytes, so its
+     name, patterns and selectors decode again on every device;
+   - `FilterRevision`: each filter's question and answer text, answer type,
+     hiding answers, threshold, active flag, origin, the `SiteId`s it is
+     attached to and its position in the user's order.
+2. **What it never holds.** Captured browsing content stays outside the
+   configuration and its history: marked captures, OK samples, feedback
+   events, statistics, filter-preview results, snapshots and exports. Captures
+   sync as their own records ([above](#capture-and-synchronization)); erasing
+   a row never touches the configuration, and restoring a configuration never
+   brings back a row. Also outside it: Safari's website access and the
+   consent record, which each device grants and records itself
+   ([section 6](06-plugin-architecture.md#choosing-sites) item 4, LEGAL-01);
+   the model choices, which sync as their own settings
+   ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model))
+   and are not restored, so a restore never changes which model runs; and
+   endpoint secrets.
+3. **Revisions.** Every user command commits a new revision on the device
+   first, offline included, and applies there at once; sync never blocks an
+   edit. A revision names its parent (two for a merge), the device that
+   committed it and a display time. The time is shown to the user only; it
+   never orders revisions or chooses a merge. The history stores each filter
+   definition and each imported document once, under its SHA-256, and a
+   revision lists those digests, so an edit adds one revision record and only
+   the definitions it changed.
+4. **Merge.** A device that holds two heads computes `ConfigurationMerge`
+   over them and their nearest common ancestor
+   ([section 7](07-module-catalog-contracts.md#important-boundaries)). The
+   function is pure and returns the same revision on every device, whichever
+   head arrived first; the merge's ID derives from its content and its sorted
+   parents, so two devices merging the same heads write the same record, and
+   the second write is an idempotent receipt. More than two heads merge in
+   pairs, in ascending revision ID order. Per element, a filter by
+   `FilterId`, a site switch by `SiteId` and a document by its digest:
+   - a field changed on one side takes that side's value, and the same change
+     on both sides is that value. A document imported on both sides is one
+     document, because its identity is its bytes;
+   - a switch (all filtering, a site or a filter's active flag) changed to
+     different values ends off, so unpolar reads and covers less until the
+     user turns it back on;
+   - a filter definition (question, answers, hiding answers and threshold,
+     merged as one value so no mix of two edits makes an invalid filter)
+     changed differently on both sides keeps the value of the head with the
+     lower revision ID, and the other value goes into a
+     `ConfigurationConflict`;
+   - an edit and a removal of the same filter keep the edited filter and
+     record the removal as a conflict; a removed document stays removed;
+   - the user's order comes from the side that changed it (the head with the
+     lower revision ID when both did), without removed filters, followed by
+     the filters the other side added, in that side's order;
+   - a site's attachments are the common ancestor's, minus those either side
+     detached, plus those either side added.
+5. **The cap after a merge.** A merge never yields more than
+   `max_filters_per_site` (10) filters attached to one site, more than 1,024
+   saved filters or more than 32 imported documents: the limits FILTER-01,
+   FILTER-02 and SITE-02 enforce on one device hold for every merge, so no
+   device runs an 11th filter on a site, even for one page. The ancestor's
+   attachments that both sides kept stay first; the added attachments follow
+   in the merged order, and those past the cap stay saved, detached from that
+   site, in a conflict that names the cap. Example: youtube.com has 7 filters;
+   offline, the Mac attaches 2 more and the iPhone 3. The merge keeps the 7,
+   attaches the first 3 of the 5 additions in the user's order, leaves the
+   other 2 saved and detached from youtube.com, and shows why. Additions past
+   the 1,024 or 32 limit are not saved in the revision; the conflict keeps
+   their full definitions or documents until the user adds them after
+   removing others or dismisses them.
+6. **Conflicts are shown, never silent.** The filter editor and Settings show
+   each conflict until the user dismisses it, with one action that applies
+   the other value as a new revision. The merged revision is complete and
+   active without an answer, so a conflict never stops filtering.
+7. **Restorable history.** The user's private CloudKit database keeps the
+   100 most recent revisions in causal order; every device prunes older ones,
+   and the definitions and documents no kept revision refers to, by the same
+   rule, so pruning converges too. Settings lists the kept revisions with
+   their time, device and changes. **Restore** previews how the chosen
+   revision differs from the current one, including each site it turns on,
+   and after the user confirms commits a new revision with the chosen content
+   as a child of the current head. It never rewinds or deletes history, so a
+   restore can itself be undone by restoring the revision before it. The
+   restored content passes the current construction limits again; a filter
+   or document this version rejects is listed and not restored. A restored
+   site that is on needs Safari's access on each device and shows
+   `NeedsSafariAccess` until the user allows it there; a `SiteId` this
+   version does not know stays inactive
+   ([section 7](07-module-catalog-contracts.md#common-contract-vocabulary)).
+8. **Not a device backup.** Configuration files stay excluded from iCloud
+   Backup and computer backups
+   ([section 31.1](31-privacy-consent-and-legal-notices.md#sensitive-by-default)
+   item 2). The history exists only in the private CloudKit database, with
+   question and answer text, document bytes and site identities as encrypted
+   values (31.1 item 1), and only while sync is on: with sync off a device
+   keeps its current revision, writes nothing to iCloud and offers no
+   restore. Turning sync off leaves the iCloud copy for the user's other
+   devices; Settings deletes it separately (erasure below).
+9. **Account change.** The configuration is partitioned by account like the
+   captures: after the user signs in to another iCloud account, the device
+   neither uploads its current configuration into the new account nor applies
+   that account's configuration until the user chooses one of the two.
 
 ## Capture window
 
@@ -108,15 +222,18 @@ cleared when its ownership scope ends. No cache dump of raw text or filter text 
 | Unmarked browsing text, except OK samples | No; bounded transient memory/IPC only | No | No | Synthetic fixtures only |
 | OK sample (one per minus mark, redacted, linked to its mark) | Yes | Yes when enabled/account available | Explicit authorized snapshot only | Synthetic/redacted reproduction only |
 | Marked capture (redacted text only, 31.2) + event | Yes | Yes when enabled/account available | Explicit authorized snapshot only | Synthetic/redacted reproduction only |
-| Settings/revisions | Yes | User configuration sync | No | Synthetic only |
-| Filters (questions, answers, filter gates, origin) | Yes | User configuration sync, sensitive fields as encrypted values (R3) | Explicit authorized snapshot only, shown in its preview | Synthetic only |
+| Settings/revisions (filtering and site switches) | Yes | Configuration sync and its 100-revision history (R3) | No | Synthetic only |
+| Filters (questions, answers, filter gates, attachments, order, origin) | Yes | Configuration sync and its history, sensitive fields as encrypted values (R3) | Explicit authorized snapshot only, shown in its preview | Synthetic only |
+| Imported site documents | Yes | Configuration sync and its history, document bytes as encrypted values (R3) | No | Published or synthetic documents only |
+| Safari website access, consent record | Safari and the device store, per device | No | No | Synthetic only |
 | Endpoint secrets and trust keys | Platform secure storage | No content-record copying | Protocol-scoped authentication only | Never |
 | Model choices, one for Mac and one for iPhone and iPad: release digest, model tuple hash, generation ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model) rule 6) | Yes | User configuration sync | No | Synthetic only |
 | Model performance records (device cost only) and trained and suggested filter lists | Yes, in the model history | With the model choice metadata | Premium keeps the releases it produced until the user asks for removal ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model) rule 8) | Synthetic only |
 | Model weights | Local artifact store | Metadata only in CloudKit; explicit file transfer separate | Trainer owns authorized input/output | Approved public/synthetic artifacts only |
 | Logs, screenshots, crash dumps, traces | Bounded diagnostic policy | No automatic upload | No automatic upload | Private access, redaction and retention policy |
 
-Captures, events, snapshots, filters, trained and suggested filter lists,
+Captures, events, snapshots, filters, imported site documents, the
+configuration history, trained and suggested filter lists,
 personal models and the model choice are special-category data by default: protection `complete`, excluded
 from backups, and off the device only by sync or a confirmed transfer
 ([section 31.1](31-privacy-consent-and-legal-notices.md#sensitive-by-default)).
@@ -138,6 +255,19 @@ remove the payload and retain a minimal non-content tombstone. Propagate deletio
 through device/iCloud and known endpoint receipts, purge local caches/snapshots,
 and prevent stale replicas restoring erased content. Account and erasure epochs
 participate in projection.
+
+**[design choice, R3]** Configuration has the same split. Removing a filter or
+an imported site in the editor is an edit: the earlier revisions keep it, so a
+restore brings it back until the 100-revision history prunes it. Erasure is
+separate: deleting the filters and sites from Settings, or accepting that
+offer in "delete all collected data" or withdrawal
+([section 31.1](31-privacy-consent-and-legal-notices.md#sensitive-by-default)
+item 5), removes the current configuration and every kept revision,
+definition, document and conflict from the device and the private CloudKit
+database, and leaves a non-content tombstone with a new configuration erasure
+epoch. A device that was offline then discards its unsynced revisions from
+before that epoch, says so, and starts from the empty configuration; no
+replica or restore can bring the erased content back.
 
 ### Retention policy
 

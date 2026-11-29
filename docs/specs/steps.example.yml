@@ -126,7 +126,7 @@ steps:
       - features/filter-settings/**
       - shared/contracts/**
     steps:
-      - label: "filter-settings: swift module-check, filter definitions and transitions (TYPE-01 TEST-01 PROP-01 SITE-01 SITE-02 FILTER-01)"
+      - label: "filter-settings: swift module-check, filter definitions, transitions and configuration merge (TYPE-01 TEST-01 PROP-01 SITE-01 SITE-02 FILTER-01 CFG-01)"
         command: make module-check MODULE=filter-settings LANG=swift
         agents:
           queue: macos
@@ -202,13 +202,17 @@ steps:
     if_changed:
       - features/device-sync/**
       - features/feedback-collection/**
+      - features/filter-settings/**
       - shared/contracts/**
     steps:
-      - label: "device-sync: swift module-check (TYPE-01 TEST-01 PROP-01 VIEW-01)"
+      - label: "device-sync: swift module-check, two stores against the CloudKit fake (TYPE-01 TEST-01 PROP-01 VIEW-01 CFG-01)"
         command: make module-check MODULE=device-sync LANG=swift
         agents:
           queue: macos
         timeout_in_minutes: 20
+      - label: "device-sync: configuration sync model (FORM-01 CFG-01)"
+        command: make module-formal MODULE=device-sync
+        timeout_in_minutes: 30
       - label: "device-sync: swift mutation on changed files (MUT-01)"
         command: make module-mutation MODULE=device-sync LANG=swift
         agents:
@@ -240,6 +244,7 @@ steps:
       - features/consent/**
       - features/filter-settings/**
       - features/model-management/**
+      - features/device-sync/**
       - shared/contracts/**
     steps:
       - label: "xcodebuild test: iOS simulator, no Premium secrets (APL-01 OSS-01)"
@@ -262,6 +267,14 @@ steps:
         agents:
           queue: macos
         artifact_paths: "build/smoke/**/*"
+        timeout_in_minutes: 30
+      - label: "two-device configuration sync and restore journeys (SMK-01 CFG-01 SEC-01)"
+        command: make apple-smoke-config-sync
+        depends_on:
+          - apple-test-ios
+        agents:
+          queue: macos
+        artifact_paths: "build/smoke-config-sync/**/*"
         timeout_in_minutes: 30
 
   - group: ":stopwatch: perf"

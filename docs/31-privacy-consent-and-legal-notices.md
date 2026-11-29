@@ -48,8 +48,9 @@ personal model trained from them can reveal their political views, and unpolar
 cannot know in advance what a user will mark or write (REQ-SENSITIVE-BY-DEFAULT,
 gate PRIV-03). All of it is therefore handled as special-category data
 (political opinions, GDPR art. 9) wherever it is: captures, feedback events,
-training snapshots, filter revisions, imported-site revisions, trained and
-suggested filter lists,
+training snapshots, filter revisions, imported-site revisions, the
+configuration history in iCloud (section 9), trained and suggested filter
+lists,
 personal models and their calibration files, the two model-choice records and
 the performance records of personal models (8.7).
 
@@ -80,7 +81,12 @@ the performance records of personal models (8.7).
    It reaches the user's iCloud only through iCloud sync, a setting that is
    on by default from R3 and disclosed in the first-use agreement; the user
    can turn it off (31.5). A new device with sync turned off starts empty,
-   and the agreement says so (31.5).
+   and the agreement says so (31.5). The configuration history that lets the
+   user restore earlier sites and filters
+   ([section 9](09-data-architecture.md#configuration-sync-and-restorable-history))
+   is not a backup in this sense: it exists only in the user's private
+   iCloud database while sync is on, holds no captured content, and keeps
+   its sensitive fields as encrypted values (item 1).
 3. **Leaves that boundary only by a confirmed transfer.** iCloud sync is on
    by default, and the confirmed act covering it is the mandatory first-use
    agreement: it names iCloud, states that the data can reveal political
@@ -97,7 +103,10 @@ the performance records of personal models (8.7).
    these types have no printable description.
 5. **Deletable.** "Delete all collected data" removes captures, events,
    labels and snapshots together (section 9), and offers to delete personal
-   models and the user's filters.
+   models and the user's filters and sites. Deleting the filters and sites,
+   there or on its own in Settings, also erases every earlier configuration
+   kept in iCloud, so no restore brings them back
+   ([section 9](09-data-architecture.md#erasure-retention-and-undo)).
 6. **Premium** (after R3) makes the developer a recipient of sensitive data.
    Section 31.9 owns the processing assessment required before that use.
 
@@ -264,6 +273,12 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
    - captures are not in backups; iCloud sync, on by default, stores them in
      the user's own iCloud, this agreement is the confirmation for it, the
      user can turn sync off, and a new device with sync off starts empty;
+   - with sync on, the sites, imported site documents and filters are the
+     same on every device; the user's iCloud keeps the 100 most recent
+     versions so an earlier one can be restored, which means a filter
+     removed in the editor can come back until 100 newer versions replace it
+     or the user deletes the filters and sites in Settings; Safari's access to each site and this agreement
+     are given on each device;
    - on a Mac the files are protected by FileVault only if the user turned it
      on;
    - exports and Premium uploads ask for confirmation each time;
@@ -300,7 +315,8 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
    turned on, and that the user can allow just those sites in Safari.
 7. **Always reachable in Settings:** the agreement and its version, the
    consent record, the site list with its switches (section 6), the iCloud
-   sync setting, the Collected data screen (31.7), "delete all collected
+   sync setting, the configuration history with restore and its deletion
+   (section 9), the Collected data screen (31.7), "delete all collected
    data", withdrawal and the acknowledgements.
 
 ## 31.6 Documents and store declarations
@@ -314,7 +330,7 @@ the processing assessment in 31.9 addresses authority, not technical tests alone
 | Document | Must state |
 |---|---|
 | Terms of Use | unpolar is free; it is provided as is to the extent applicable law allows, and consumers keep the mandatory rights of their country; the user writes their own filters and thresholds; model results are probabilities, can be wrong and are not judgments about facts or people; any item can be revealed; unpolar is not a parental-control, safety or moderation tool; imported models are the user's responsibility; the code is Apache-2.0; Apple's standard EULA governs App Store distribution; how to contact the developer |
-| Privacy Policy | who the developer is and how to contact them; that the developer collects no data (31.1); what the app reads, processes and stores on the device (for each item only the first part of its text, up to a fixed limit), why and for how long; that it reads only on the sites the user turns on, with the list of site plugins and what each reads shown in the app from the site catalog, so a new plugin changes neither this policy nor the agreement (section 6); on-device redaction (31.2); iCloud uses the user's own Apple account; exports go only where the user sends them; how to delete everything and withdraw each consent; the user's rights; no tracking, advertising or sale of data; how changes are announced |
+| Privacy Policy | who the developer is and how to contact them; that the developer collects no data (31.1); what the app reads, processes and stores on the device (for each item only the first part of its text, up to a fixed limit), why and for how long; that it reads only on the sites the user turns on, with the list of site plugins and what each reads shown in the app from the site catalog, so a new plugin changes neither this policy nor the agreement (section 6); on-device redaction (31.2); iCloud uses the user's own Apple account and keeps the 100 most recent configurations of sites and filters until the user deletes them (section 9); exports go only where the user sends them; how to delete everything and withdraw each consent; the user's rights; no tracking, advertising or sale of data; how changes are announced |
 | Acknowledgements | license texts and notices of the actual shipped assets and dependencies, including the capture tokenizer and the selected model and runtime assets in R1, generated from root `licenses.yaml` and the lock files; model-specific notices follow section 14 |
 | AI notice | from the release that ships inference, which is R1 ([ADR-0034](adr/0034-inference-ships-in-r1.md)), in onboarding and Settings: unpolar uses machine-learning models on the device; they make mistakes; dimming is a suggestion the user controls. On a platform whose model has not qualified, the notice states collection only |
 
@@ -397,6 +413,7 @@ the [gate catalog](20-enforcement.md#203-gate-catalog):
 |---|---|
 | PRIV-01 | Redaction fixtures and recall per class, idempotence, the redaction budget (31.2 step 3), the smoke journey that finds no fixture link, e-mail address or phone number in any store, and types that make storing raw text uncompilable |
 | PRIV-03 | Protection `complete`, exclusion from backups, and no export or upload without a per-transfer confirmation |
+| CFG-01 | The configuration history holds no captured content, stays in the private iCloud database and is erased with the filters and sites |
 | VIEW-01 | The Collected data screen, removal, statistics and the export preview (31.7) |
 | LEGAL-01 | One agreement before first use, shown again when a document changes, and every document and store declaration of 31.6 |
 | SEC-01 | No egress: computing statistics and every other local action sends nothing |

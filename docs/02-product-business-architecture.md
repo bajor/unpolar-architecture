@@ -145,6 +145,21 @@ Acceptance criteria for the extension and the app:
   imported site document, with its name taken from the document and no rename
   (REQ-IMPORTED-SITES).
 
+### Settings on every device
+
+**[user requirement, 2026-11-29]** From R3, with iCloud sync on, the user's
+sites and filters are the same on every device they use: which sites exist
+and which are on, the site documents they imported, and each filter's
+question and answers, hiding answers, threshold, the sites it is attached to
+and its order. Safari's permission to read a site is given on each device.
+Edits made offline or on two devices at once end the same everywhere,
+still with at most 10 filters on one site, and the user sees anything a
+merge could not apply. The user's iCloud keeps earlier configurations, so a
+mistake that has already reached every device can be undone by restoring an
+earlier one. What the user browsed and marked is never part of it.
+Design: [section 9](09-data-architecture.md#configuration-sync-and-restorable-history),
+[ADR-0040](adr/0040-configuration-sync-and-history.md).
+
 ### Apple app acceptance criteria
 
 - Let the user write, edit, reorder, switch on or off and delete filters,
@@ -171,6 +186,9 @@ Acceptance criteria for the extension and the app:
   user remove one row or everything, and see exactly what an export will send
   before it is sent (REQ-DATA-VISIBILITY). With iCloud sync off, warn before
   an export that it holds only data collected on this device.
+- With iCloud sync on, show the same sites, imported documents and filters on
+  every device, show conflicts a merge resolved, and list the configuration
+  history with a preview and a restore (REQ-CONFIG-SYNC).
 
 ### Stable requirement references
 
@@ -204,6 +222,7 @@ behavior. Release order is in [section 25.4](25-roadmap.md#254-releases-after-bo
 | REQ-IMPORTED-SITES | The user can add a site unpolar ships no plugin for by pasting one declarative site document into the app, and in no other way: the app fetches nothing, updates nothing, keeps no index of documents, and no imported text is evaluated, compiled or injected as code; bundled code in the extension interprets it. The app decodes the document strictly, enforces the fields, limits and selector grammar of [section 6](06-plugin-architecture.md#the-site-document), refuses patterns that overlap another plugin's, shows the name, every pattern, every selector and the digest with the statement that the app checked the document's format and not where it came from, and saves it only after the user confirms. The name comes from the document and the user cannot change it; identity is the document's SHA-256, so changed text is a different site. An imported site starts off, needs Safari's access for its own hosts, and is then read, filtered and captured exactly like a bundled one. Removing it reveals what it dimmed and leaves its collected rows removable. The project publishes site documents in its sites repository, where the app's link points; publishing one presets no filter, because a document only says which page elements are read ([ADR-0035](adr/0035-imported-site-plugins.md), [ADR-0038](adr/0038-site-plugins-repository.md)). |
 | REQ-SYSTEM-LABELING | The system, not a person, turns collected rows into training examples: the training framework clusters the marked rows, drops clusters with too few rows and asks the basal model whether each remaining cluster fits one of the user's filters; a cluster that fits none becomes a suggested filter worded from the cluster's own phrases, and no text is generated. Training uses complete pairs only: each marked row is a yes example for its cluster's filter and its OK sample a no example for the same filter, so yes and no examples are equal in number. Nobody annotates examples, and no model is evaluated for quality or compared with another. A suggested filter is active only after the user adds it. |
 | REQ-USER-FILTERS | The user writes their own filters and attaches them to sites, at most `max_filters_per_site` (10, the owner's 2026-11-27 cap) attached to one site on every platform ([section 30.5](30-inference-placement.md#305-filters-at-inference), [ADR-0039](adr/0039-filters-attach-to-sites.md)): each a question with typed answers (yes/no/maybe by default, yes/no, the user's own categories or a scale), the answers that hide an item and a threshold. Every visible item on a site that is on is asked every active filter attached to that site, and it is covered as soon as one filter's probability for its hiding answers is above that filter's threshold; the app shows which filter covered it. The filter list starts empty; the app presets and imposes no filter and offers example filters only as editable templates. A threshold change applies without new inference ([ADR-0033](adr/0033-user-filters-with-gates.md)). |
+| REQ-CONFIG-SYNC | From R3, while iCloud sync is on, the user's configuration (each site's identity and on/off value, the imported site documents, and each filter's question and answer text, answer type, hiding answers, threshold, active flag, site attachments and order) becomes the same on all their devices after sync, without the user repeating it on each device; Safari's website access and the agreement are given on each device. Offline and concurrent edits converge to one configuration on every device, never with more than `max_filters_per_site` filters attached to one site, and a merge loses nothing silently: what it could not apply is shown to the user. The user's private iCloud keeps the 100 most recent configurations; the user can preview and restore any of them, and the restore reaches every device as a new change. Captured browsing content is never part of the configuration or its history, and erasing the configuration erases its history ([section 9](09-data-architecture.md#configuration-sync-and-restorable-history)). |
 | REQ-LOCAL-INFERENCE | Runtime inference stays on the user's supported device and fails open when unavailable. |
 | REQ-ENCRYPTED-TRANSIT | App-controlled training exports, provider traffic and model delivery are encrypted in transit without plaintext fallback; file handoffs disclose the boundary of app control ([section 32](32-secure-training-model-delivery.md)). |
 | REQ-TRANSFER-CONSENT | iCloud sync is not consent to external training; each external destination requires explicit authorization. |
