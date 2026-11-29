@@ -17,8 +17,8 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 | RetentionPolicy | feedback-collection | Revisioned `KeepForever` (default) or `DeleteAfter(days: PositiveDays)`; [expiry authority](#retention-policy) |
 | FilterObservation | content-filtering | Exact weights/tokenizer/calibration/runtime/profile revisions, item input digest, filter question digest and context revision; answered with probabilities or unavailable ([section 7](07-module-catalog-contracts.md)) |
 | UserPreferences | filter-settings | Immutable revision, enable/reveal settings, filtering on/off, the user's explicit on/off per `SiteId` (a site without one is on) ([section 6](06-plugin-architecture.md#choosing-sites)) |
-| FilterRevision | filter-settings | Immutable revision of the user's filters: for each `SiteId`, one ordered list of 0 to `max_filters_per_site` filters, each with its `FilterId`, question, 2 to 5 answers (each an `AnswerId` and its text, in order), hiding `AnswerId`s, threshold, active flag and origin (written by the user, added from an example, added from a suggestion with its release digest); a list whose `SiteId` this app version does not know is kept unchanged and inactive ([ADR-0033](adr/0033-user-filters-with-gates.md), [ADR-0039](adr/0039-filters-attach-to-sites.md), [ADR-0042](adr/0042-site-filters-with-answer-choices.md)) |
-| ImportedSiteRevision | filter-settings | Immutable revision of the site documents the user pasted: each document's exact bytes, its SHA-256 (which is its `SiteId`), and the name, patterns and selectors decoded from it, with the time of the import; at most 32 ([section 6](06-plugin-architecture.md#the-site-document)) |
+| FilterRevision | filter-settings | Immutable revision of the user's filters: for each `RegistrableDomain`, at most one filter, with its `FilterId`, question, 2 to 5 answers (each an `AnswerId` and its text, in order), hiding `AnswerId`s, threshold, active flag and origin (written by the user, added from an example, added from a suggestion with its release digest); a filter whose domain no site of this app version covers is kept unchanged and inactive ([ADR-0033](adr/0033-user-filters-with-gates.md), [ADR-0042](adr/0042-site-filters-with-answer-choices.md), [ADR-0045](adr/0045-one-filter-per-domain.md)) |
+| ImportedSiteRevision | filter-settings | Immutable revision of the site documents the user pasted: each document's exact bytes, its SHA-256 (which is its `SiteId`), and the name, patterns, each pattern's `RegistrableDomain` and selectors decoded from it, with the time of the import; at most 32 ([section 6](06-plugin-architecture.md#the-site-document)) |
 | DeviceSiteState | filter-settings, per device and never synced | The supersession pairs (imported document, bundled plugin) `AdoptCatalog` recorded on this device and the `SiteId`s the user has seen listed ([section 6](06-plugin-architecture.md#choosing-sites)) |
 | ConfigurationRevision | filter-settings; device-sync stores the history | Immutable combination of one `UserPreferences`, one `FilterRevision` and one `ImportedSiteRevision`, its parent revision IDs, committing device and display time; ID is the SHA-256 of its canonical encoding ([configuration sync](#configuration-sync-and-restorable-history)) |
 | ConfigurationConflict | filter-settings | Merge revision ID, element (`FilterId`, `SiteId` or document digest), both values, both devices and the rule that chose; what a merge could not apply, with its full content |
@@ -79,8 +79,8 @@ rules, all **[design choice]** unless marked:
      [section 6](06-plugin-architecture.md#choosing-sites));
    - `ImportedSiteRevision`: each imported document's exact bytes, so its
      name, patterns and selectors decode again on every device;
-   - `FilterRevision`: each site's ordered list of filters, and for each
-     filter its question, its answers with their `AnswerId`s and texts, its
+   - `FilterRevision`: each domain's filter, and for each filter its
+     question, its answers with their `AnswerId`s and texts, its
      hiding answers, threshold, active flag and origin.
 2. **What it never holds.** Captured browsing content stays outside the
    configuration and its history: marked captures, OK samples, feedback
@@ -130,32 +130,28 @@ rules, all **[design choice]** unless marked:
      `ConfigurationConflict`;
    - an edit and a removal of the same filter keep the edited filter and
      record the removal as a conflict; a removed document stays removed;
-   - when the merged revision does not hold an imported document, the
-     filters of its `SiteId`, including ones edited or added on either side,
-     leave the revision for a conflict that keeps their full definitions, so
-     a removed site keeps no hidden filters; this rule wins over the edit
-     and removal rule above, and the conflict's action copies a filter to a
-     site the user picks
-     ([ADR-0042](adr/0042-site-filters-with-answer-choices.md));
-   - a site's order comes from the side that changed it (the head with the
-     lower revision ID when both did), without removed filters, followed by
-     the filters the other side added to that site, in that side's order; no
-     command moves a filter between sites, so a filter stays on the site it
-     was added to
-     ([ADR-0042](adr/0042-site-filters-with-answer-choices.md)).
-5. **The cap after a merge.** A merge never yields more than
-   `max_filters_per_site` (10) filters on one site, more than 1,024 saved
-   filters or more than 32 imported documents: the limits FILTER-01,
-   FILTER-02 and SITE-02 enforce on one device hold for every merge, so no
-   device runs an 11th filter on a site, even for one page. The ancestor's
-   filters of a site that both sides kept stay first, and the added ones
-   follow in the merged order. Example: x.com has 7 filters; offline,
-   the Mac adds 2 more and the iPhone 3. The merge keeps the 7 and the first
-   3 of the 5 additions in the merged order; the other 2 are not saved on
-   x.com, and the conflict that keeps them names the cap. Additions
-   past any of the three limits are not saved in the revision; the conflict
-   keeps their full definitions or documents until the user adds them after
-   removing others or dismisses them.
+   - a filter keeps the domain it was added to, because no command moves
+     one. A merge never removes a filter because no site covers its domain,
+     including after one side removed the imported document that covered
+     it: coverage depends on each device's catalog, and the merge must give
+     the same revision on every device. Such a filter is kept inactive and
+     listed under "No site covers this domain"
+     ([ADR-0045](adr/0045-one-filter-per-domain.md)).
+5. **The limits after a merge.** A merge never yields two filters for one
+   domain, more than 1,024 saved filters or more than 32 imported documents:
+   the limits FILTER-01, FILTER-02 and SITE-02 enforce on one device hold for
+   every merge, so no device runs two filters on one domain, even for one
+   page. After the rules of item 4, a domain that would hold two filters
+   keeps the one the head with the lower revision ID holds, and the other
+   goes into a conflict that keeps its full definition and names the rule;
+   the conflict's action replaces the kept filter with it. Example:
+   x.com has no filter; offline, the Mac adds one and the iPhone
+   another. The merge keeps the one of the head with the lower revision ID,
+   and the other waits in a conflict until the user replaces the kept one
+   with it or dismisses it. Additions past the other two limits are not
+   saved in the revision either; the conflict keeps their full definitions
+   or documents until the user adds them after removing others or
+   dismisses them.
 6. **Conflicts are shown, never silent.** The filter editor and Settings show
    each conflict until the user dismisses it, with one action that applies
    the other value as a new revision. The merged revision is complete and
@@ -171,8 +167,9 @@ rules, all **[design choice]** unless marked:
    as a child of the current head. It never rewinds or deletes history, so a
    restore can itself be undone by restoring the revision before it. The
    restored content passes the current construction limits again; a filter
-   or document this version rejects is listed and not restored, and so is a
-   filter whose imported document is not restored. A restored
+   or document this version rejects is listed and not restored. A restored
+   filter whose domain no restored site covers is restored inactive and
+   listed as in item 4. A restored
    site that is on needs Safari's access on each device and shows
    `NeedsSafariAccess` until the user allows it there; a `SiteId` this
    version does not know stays inactive
@@ -245,7 +242,7 @@ cleared when its ownership scope ends. No cache dump of raw text or filter text 
 | OK sample (one per minus mark, redacted, linked to its mark) | Yes | Yes when enabled/account available | Explicit authorized snapshot only | Synthetic/redacted reproduction only |
 | Marked capture (redacted text only, 31.2) + event | Yes | Yes when enabled/account available | Explicit authorized snapshot only | Synthetic/redacted reproduction only |
 | Settings/revisions (filtering and site switches) | Yes | Configuration sync and its 100-revision history (R1) | No | Synthetic only |
-| Filters (each site's list and order, questions, answers, filter gates, origin) | Yes | Configuration sync and its history, sensitive fields as encrypted values (R1) | Explicit authorized snapshot only, shown in its preview | Synthetic only |
+| Filters (each domain's filter, its question, answers, filter gate and origin) | Yes | Configuration sync and its history, sensitive fields as encrypted values (R1) | Explicit authorized snapshot only, shown in its preview | Synthetic only |
 | Imported site documents | Yes | Configuration sync and its history, document bytes as encrypted values (R1) | No | Published or synthetic documents only |
 | Safari website access, consent record | Safari and the device store, per device | No | No | Synthetic only |
 | Endpoint secrets and trust keys | Platform secure storage | No content-record copying | Protocol-scoped authentication only | Never |

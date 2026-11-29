@@ -30,7 +30,10 @@ metric gates (FILTER-02, PERF-10), when
 [ADR-0039](../adr/0039-filters-attach-to-sites.md) scoped filters to
 sites; on 2026-11-29 UTC cards 026c, 061, 072a, 073, 073a, 074, 075 and
 081 changed when [ADR-0042](../adr/0042-site-filters-with-answer-choices.md)
-gave each site its own ordered filters of 2 to 5 answers. Card 010a, added on 2026-11-29 UTC, takes CMT-01 out of card 010 so
+gave each site its own ordered filters of 2 to 5 answers, and cards 061, 072a,
+073, 073a, 074, 075, 079, 081 and 084 changed again the same day when
+[ADR-0045](../adr/0045-one-filter-per-domain.md) replaced the per-site cap
+with one filter per registrable domain. Card 010a, added on 2026-11-29 UTC, takes CMT-01 out of card 010 so
 the zero-comment rule has its own pre-commit and Buildkite acceptance on the
 shared `comments` check; card 011 now waits for it. Group K, cards 083 to
 085, was added on 2026-11-29 UTC, when
@@ -286,7 +289,7 @@ comparisons to collection workloads before collection-core work proceeds.
 - [072 Engine decisions and state reuse](tasks/072-inference-port-and-state-reuse.md), in the inference repository
 - [072a Pin the engine and serve the port](tasks/072a-pin-engine-and-serve-port.md)
 - [073 Filters, their limits and the filter gate](tasks/073-filters-and-filter-gates.md)
-- [073a Per-site filter cap and latency metric](tasks/073a-filter-cap-and-latency-metric.md)
+- [073a One filter per domain and latency metric](tasks/073a-filter-cap-and-latency-metric.md)
 - [074 Filter editor, starter library and Try it](tasks/074-filter-editor-and-try-it.md)
 - [075 Dim and reveal under the user's control](tasks/075-dim-reveal-and-presentation.md)
 - [076 Memory guard and governor](tasks/076-memory-guard-and-governor.md)

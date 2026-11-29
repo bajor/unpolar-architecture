@@ -10,7 +10,7 @@ authoritative; this page is a short reminder.
 
 | Term | Meaning and authoritative section |
 |---|---|
-| Filter | A question the user writes for the model on one site, its 2 to 5 answers, which the user edits, the answers that hide an item (one or several, never all) and a threshold; each site has its own ordered list of at most `max_filters_per_site` (10). Sections 7, 8.3 and 30.5, [ADR-0033](../adr/0033-user-filters-with-gates.md), [ADR-0039](../adr/0039-filters-attach-to-sites.md), [ADR-0042](../adr/0042-site-filters-with-answer-choices.md). |
+| Filter | A question the user writes for the model on one registrable domain, its 2 to 5 answers, which the user edits, the answers that hide an item (one or several, never all) and a threshold; a domain has at most one, which a new filter can only replace. Sections 7, 8.3 and 30.5, [ADR-0033](../adr/0033-user-filters-with-gates.md), [ADR-0042](../adr/0042-site-filters-with-answer-choices.md), [ADR-0045](../adr/0045-one-filter-per-domain.md). |
 | Filter gate | A filter's rule for covering an item: the sum of the probabilities of its hiding answers is above its threshold; `FilterGate.covers` is its only implementation. Section 7. |
 | Starter library | Example filters the app offers as editable templates, none active by default. Section 8.3. |
 | Suggested filter | A filter that personal training proposes from a cluster of marks that matches none of the user's filters; active only after the user adds it. Section 8.8. |
@@ -26,7 +26,8 @@ authoritative; this page is a short reminder.
 | Site document | The JSON document an imported plugin is: at most 8,192 bytes declaring a format version, a name, up to 4 `https` match patterns and up to 8 item rules of validated selectors. It is data that bundled code reads, never code. [Section 6](../06-plugin-architecture.md#the-site-document). |
 | Imported site | A site the user added by pasting a site document into the app: named by the document, identified by the document's SHA-256, saved on, never fetched or updated, and not renameable. Sections 2.0 and 6, [ADR-0035](../adr/0035-imported-site-plugins.md). |
 | Site-document engine | The single bundled content script, from the sites repository, that reads every imported site document and implements the SitePlugin contract for it. [Section 6](../06-plugin-architecture.md#the-site-document-engine). |
-| Site catalog | `shared/contracts/sites/catalog.json`, generated from the `sites` field and the pinned plugins' `plugin.json` files: each bundled plugin's `SiteId`, name, match patterns and what it reads. Imported sites are not in it. Section 6. |
+| Site catalog | `shared/contracts/sites/catalog.json`, generated from the `sites` field and the pinned plugins' `plugin.json` files: each bundled plugin's `SiteId`, name, match patterns with each pattern's registrable domain, and what it reads. Imported sites are not in it. Section 6. |
+| Registrable domain | A host's public suffix plus one label under the Public Suffix List snapshot the app pins: `www.example.com` gives `example.com`. It keys the one filter a domain may hold, and every site on that domain asks it. Section 7, [ADR-0045](../adr/0045-one-filter-per-domain.md). |
 | Site status | What the popup and the app show for each site: `Superseded`, `Unsupported`, `Paused`, `Off`, `NeedsSafariAccess`, `Degraded` or `On`, computed by a pure function in `filter-settings`. Section 6. |
 
 ## Models and training
@@ -62,8 +63,7 @@ authoritative; this page is a short reminder.
 
 | Term | Meaning and authoritative section |
 |---|---|
-| Per-site filter cap | `max_filters_per_site` in `perf/budgets.yaml`: at most 10 filters on one site, on or off, the owner's 2026-11-27 decision, enforced by FILTER-02; PERF-10 tracks the measured per-item latency at the cap. Section 30.5, [ADR-0039](../adr/0039-filters-attach-to-sites.md). |
-| State reuse | Reading an item's state once and asking each filter's question from that point, by copying its llama.cpp sequence or restoring a saved sequence state. Section 30.5. |
+| State reuse | Reading an item's state once and asking the filter's question from that point, by copying its llama.cpp sequence or restoring a saved sequence state. Section 30.5. |
 | Budget | A per-device maximum for latency, memory, energy or responsiveness in `perf/budgets.yaml`. Section 29.3. |
 | Model cap | Maximum model artifact bytes and peak handler footprint per profile. Section 29.3. |
 | Memory ledger | Every allocation charged to the handler, steady or transient, with its maximum bytes, in two parts: the engine's entries in the inference contract's `profiles.yaml` and the product's in `perf/memory-ledger.yaml`; mapped weight files are recorded but not summed. Section 29.4. |

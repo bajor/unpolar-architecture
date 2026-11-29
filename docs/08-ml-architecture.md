@@ -93,8 +93,8 @@ What nobody measures, and the consequences, are recorded once in
    not an example: the model sees only the post.
 3. **Suggested filters.** Personal training (8.8) may return suggestions:
    a question, the cluster size behind it and the release it came from. A
-   suggestion is active only after the user adds it to a site, and the user
-   may edit it first.
+   suggestion is active only after the user adds it to a domain, or replaces
+   that domain's filter with it, and the user may edit it first.
 4. **Decision rule [user requirement, 2026-11-20].** For each asked filter
    the model gives a calibrated probability per answer; the filter covers the
    item when the probabilities of its hiding answers add up to more than its
@@ -160,8 +160,8 @@ failure behavior in
 [section 30.6](30-inference-placement.md#306-lifecycle-fallback-and-recovery).
 Four rules belong here:
 
-1. No heuristic answers for the model: every active filter is asked about
-   every item, except an item without readable text, which stays visible.
+1. No heuristic answers for the model: the active filter of the item's
+   domain is asked about every item, except an item without readable text, which stays visible.
 2. Nothing silently widens what is read beyond the approved capture scope.
 3. Without an active personal model, the selected starting model runs.
 4. When the starting model is unavailable, inference is explicitly
@@ -216,7 +216,7 @@ hardware or in Premium:
 3. **Match [design choice].** For each kept cluster the Mac model answers one
    `choice` question with a fixed-size sample of the cluster as the state:
    which of the user's filters these posts match, with each distinct
-   question as one option, so a question the user wrote for two sites is
+   question as one option, so a question the user wrote for two domains is
    asked once, and "none of these" as the last. The most probable option
    wins, and the cluster's filters are every filter that asks that question,
    each with its own answers and hiding answers

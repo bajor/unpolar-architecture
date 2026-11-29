@@ -178,12 +178,12 @@ alternative for iPhone and iPad.
   and nothing else: no text, no identifiers. Three 5-minute sessions.
 - **Record.** Items per minute and dwell-time percentiles.
 - **Pass.** None. Together with 33.3 it gives the share of items decided before
-  they leave the viewport for each number of filters, which is the input to the
-  owner's per-item latency target, `item_latency_p95_max_ms`; the per-site
-  filter cap is fixed at 10 ([ADR-0039](adr/0039-filters-attach-to-sites.md)).
-- **If the share is low.** The owner lowers the per-site cap below 10 (a
-  protected change, FILTER-02), sets a latency budget that pauses sooner, or
-  accepts that undecided items stay visible (REQ-LOCAL-INFERENCE).
+  they leave the viewport with the one filter a page asks
+  ([ADR-0045](adr/0045-one-filter-per-domain.md)), which is the input to the
+  owner's per-item latency target, `item_latency_p95_max_ms`.
+- **If the share is low.** The owner sets a latency budget that pauses
+  sooner, or accepts that undecided items stay visible
+  (REQ-LOCAL-INFERENCE).
 
 ## 33.7 Prompt fit for the storage window and the filter limits
 

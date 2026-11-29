@@ -39,12 +39,11 @@ values with the formula shown, **[design choice]** a recommendation, and
 7. **Budgets are protected.** Raising a cap, a budget or the runtime envelope
    needs a new measurement and a maintainer unblock (POL-01).
 8. **Filters set the work; nothing is cut for speed.** Each item costs its
-   state once (once per filter without state reuse, 30.5) plus one question
-   per active filter
+   state once plus one question when its page's domain has an active filter
    ([section 30.5](30-inference-placement.md#305-filters-at-inference)). The
-   item text is not shortened and no filter is skipped to save time
-   (REQ-RUNTIME-PROMPTS); the fixed `max_filters_per_site` cap
-   ([ADR-0039](adr/0039-filters-attach-to-sites.md)) and the measured
+   item text is not shortened and the filter is never skipped to save time
+   (REQ-RUNTIME-PROMPTS); one filter per domain
+   ([ADR-0045](adr/0045-one-filter-per-domain.md)) and the measured
    per-item latency budget bound the work, and no latency number is set
    without a measurement ([section 30.10](30-inference-placement.md#3010-the-decision-runtime-spike)).
 
@@ -297,7 +296,7 @@ spike of section 30.10 ahead of them.
 | Metric | Tool | Where |
 |---|---|---|
 | Per-batch latency p50 and p95 | XCTest `XCTClockMetric`, `XCTOSSignpostMetric` | Engine benchmark on device |
-| Per-item latency by filter count (1, 5 and `max_filters_per_site`) | Engine benchmark rows recorded in the task P09 history (PERF-10) | Engine benchmark on device |
+| Per-item latency with the one filter a page asks | Engine benchmark rows recorded in the task P09 history (PERF-10) | Engine benchmark on device |
 | First load in a process and load in a new process | `XCTClockMetric`; footprint before and after load | Engine benchmark on device |
 | Peak handler footprint | Kernel `ledger_phys_footprint_peak` read at the end of each case in the same process ([xnu task_info.h](https://github.com/apple-oss-distributions/xnu/blob/main/osfmk/mach/task_info.h)); sampled maxima are diagnostics only | Engine benchmark and scroll session |
 | Terminations | Kernel `memorystatus` records matched by PID and time; collecting them from an attached device needs root on the device-lab Mac (non-root collection failed in M-2026-11-11); MetricKit `MemoryExceptionDiagnostic` on iOS 27 | Device lab |
@@ -312,10 +311,9 @@ spike of section 30.10 ahead of them.
 1. **Engine benchmark (PERF-01):** an XCTest bundle on a physical device runs
    the selected model over a fixed corpus of fixture items in
    `perf/fixtures/`, including the tokenizer, discarding warm-up iterations.
-   Each item is asked a fixture filter set of `max_filters_per_site` filters at
-   their longest allowed questions, with the state at the storage window and
-   at the median length, and the run also records the per-item p95 at 1 and
-   5 filters for PERF-10 ([section 30.5](30-inference-placement.md#305-filters-at-inference)).
+   Each item is asked one fixture filter at the longest allowed question and
+   answers, with the state at the storage window and at the median length,
+   and the run records the per-item p95 for PERF-10 ([section 30.5](30-inference-placement.md#305-filters-at-inference)).
 2. **Scroll session (PERF-02):** XCUITest drives Safari through a fixture page
    served on an isolated network, A/B with the extension's own pause setting.
    **[verified]** Enabling the extension in Safari is a one-time manual

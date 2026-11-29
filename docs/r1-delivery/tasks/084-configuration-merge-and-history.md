@@ -7,7 +7,7 @@ status: Planned
 ---
 # 084. Configuration merge, history and restore
 
-**[design choice]** The sites, imported documents and filters converge as one configuration, and the user's iCloud keeps the 100 most recent revisions ([ADR-0040](../../adr/0040-configuration-sync-and-history.md), [ADR-0042](../../adr/0042-site-filters-with-answer-choices.md)).
+**[design choice]** The sites, imported documents and filters converge as one configuration, and the user's iCloud keeps the 100 most recent revisions ([ADR-0040](../../adr/0040-configuration-sync-and-history.md), [ADR-0042](../../adr/0042-site-filters-with-answer-choices.md), [ADR-0045](../../adr/0045-one-filter-per-domain.md)).
 
 ## Read first
 
@@ -46,6 +46,6 @@ answers.
 ## Acceptance
 
 Any arrival order of the same edits gives one head with the same ID on every
-store, never more than `max_filters_per_site` filters on one site, every
-addition is in the revision or in a shown conflict, and a restore adds a
+store, never two filters for one registrable domain and never a filter
+dropped because no site covers its domain, every addition is in the revision or in a shown conflict, and a restore adds a
 revision without removing one.

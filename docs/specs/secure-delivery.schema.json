@@ -30,11 +30,10 @@
     },
     "filterDefinition": {
       "type": "object", "additionalProperties": false,
-      "required": ["id", "site_id", "position", "active", "question", "answers", "hiding_answers", "threshold", "origin"],
+      "required": ["id", "domain", "active", "question", "answers", "hiding_answers", "threshold", "origin"],
       "properties": {
         "id": { "$ref": "#/$defs/id" },
-        "site_id": { "$ref": "#/$defs/id" },
-        "position": { "type": "integer", "minimum": 0, "maximum": 9 },
+        "domain": { "type": "string", "minLength": 3, "maxLength": 253 },
         "active": { "type": "boolean" },
         "question": { "type": "string", "minLength": 1, "maxLength": 300 },
         "answers": { "type": "array", "minItems": 2, "maxItems": 5, "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 60 } },

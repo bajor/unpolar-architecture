@@ -119,7 +119,9 @@ commit `pnpm-lock.yaml` pins and generates two files, and GEN-01 fails when
 either differs from them:
 
 1. `shared/contracts/sites/catalog.json`: each plugin's `SiteId`, display
-   name, match patterns and the items it reads. The popup, the app's Settings
+   name, match patterns with each pattern's registrable domain under the
+   app's pinned Public Suffix List snapshot
+   ([ADR-0045](adr/0045-one-filter-per-domain.md)), and the items it reads. The popup, the app's Settings
    and the `filter-settings` domain read this catalog; none keeps its own list.
 2. The extension manifest's `content_scripts`: one entry per plugin, matching
    only that plugin's patterns. The manifest has no `<all_urls>` and no host
@@ -146,7 +148,7 @@ only definition of its shape. Example:
 |---|---|---|
 | `format` | integer | Exactly 1, the version the engine reads. A newer document is refused as unsupported, never guessed |
 | `name` | string | 1 to 60 characters after NFC normalization, from letters, digits, spaces and `.,:;!?()&'+/-`; no control, formatting or bidirectional character; no leading, trailing or repeated space |
-| `matches` | array of strings | 1 to 4 patterns, each `https://<host>/<path>`: a literal lowercase host of 4 to 253 characters with at least one dot and no wildcard, port, credentials or IP literal, and a path whose only wildcard is a final `*` |
+| `matches` | array of strings | 1 to 4 patterns, each `https://<host>/<path>`: a literal lowercase host of 4 to 253 characters with at least one dot, a registrable domain under the pinned Public Suffix List (so `co.uk` or `github.io` alone is refused) and no wildcard, port, credentials or IP literal, and a path whose only wildcard is a final `*` |
 | `items` | array of objects | 1 to 8 rules, each `{"container": <selector>, "text": [<selector>, ...]}` with 1 to 4 text selectors |
 
 The whole document is at most 8,192 UTF-8 bytes. A selector is 1 to 120
@@ -182,12 +184,13 @@ as a whole when a bundled plugin matches any of its patterns, because one
 document is one site with one choice: it is kept with status `Superseded`, the
 engine is not registered for it, and nothing runs both. The user is told,
 including which of the document's hosts no bundled plugin covers, so they can
-remove it and import a document for those hosts only. The document's filters
-stay listed with it, where they do not run: the editor offers no new filter
-there, and each listed filter can be copied to a site the user picks, which
-the per-site cap governs like any added filter; removing the document
-removes them after the confirmation says how many
-([ADR-0042](adr/0042-site-filters-with-answer-choices.md)). On a device that
+remove it and import a document for those hosts only. Filters belong to
+domains, not to the document: on a domain the bundled plugin now serves,
+its pages run that domain's filter, and the filter of a domain no other site
+covers stays, inactive, under "No site covers this domain" until the user
+imports a site for it or deletes it; removing the document removes those
+after the confirmation names them
+([ADR-0045](adr/0045-one-filter-per-domain.md)). On a device that
 recorded the supersession, the document stays superseded even if a later
 catalog drops that plugin; the user's off moves to
 the bundled plugin, and the document's own switch is disabled
@@ -248,9 +251,10 @@ Legend: --> next step; [ ] what the user sees; ( ) what the app does
    overlap the old document's, the import is refused until the user removes the
    old one; otherwise it is saved on as a separate site.
 5. **Removal.** Removing an imported site commits a revision without it, the
-   engine is unregistered and everything it dimmed is revealed. Its filters
-   are removed with it, and the confirmation says how many
-   ([ADR-0042](adr/0042-site-filters-with-answer-choices.md)). The rows
+   engine is unregistered and everything it dimmed is revealed. The filters
+   of its domains that no other site covers are removed with it, and the
+   confirmation names them
+   ([ADR-0045](adr/0045-one-filter-per-domain.md)). The rows
    collected on that site stay, with their site ID, until the user removes them
    on the Collected data screen
    ([section 31.7](31-privacy-consent-and-legal-notices.md#317-collected-data-see-remove-and-count)).
@@ -312,14 +316,14 @@ and, behind them, classification and dimming. Until a model is activated the UI
 says collection is on, not that filtering is running, and minus/undo works
 without predictions; on a platform whose model does not qualify, collection
 ships without dimming ([ADR-0034](adr/0034-inference-ships-in-r1.md), REL-01).
-Each site has its own ordered filters: the app's site settings and the
-filter editor show each site's list, at most 10
+Each registrable domain has at most one filter: the app's site settings and
+the filter editor show, for each site, the filter of each of its domains,
+and adding a filter for a domain that has one offers to replace it
 ([section 30.5](30-inference-placement.md#305-filters-at-inference),
-[ADR-0039](adr/0039-filters-attach-to-sites.md),
-[ADR-0042](adr/0042-site-filters-with-answer-choices.md)). The filters of a
-site this version does not know, such as a bundled plugin a later catalog
-dropped, are listed under "Not available in this version", where they never
-run and the user can delete them or copy one to a listed site.
+[ADR-0045](adr/0045-one-filter-per-domain.md)). The filter of a domain no
+site of this version covers, such as one a later catalog's plugin names, is
+listed under "No site covers this domain", where it never runs and the user
+can delete it.
 
 The effective plugin for a page is the bundled plugin that matches it,
 otherwise the one saved imported document that matches it and is not
@@ -341,9 +345,9 @@ Legend: --> checked next, only when the previous condition holds
                                                                  v
                                           plugin reads the page and shows the
                                           minus control; it dims an item only
-                                          when an active filter of the site
-                                          covers it; with no active filter
-                                          nothing is dimmed
+                                          when the active filter of the page's
+                                          domain covers it; with no active
+                                          filter nothing is dimmed
 ```
 
 1. **Where the user chooses.** The extension popup shows the current tab's
@@ -418,7 +422,7 @@ Legend: --> checked next, only when the previous condition holds
 | `On`, Safari's access `unknown` and no plugin report from the current tab | "On where Safari allows unpolar." |
 | `On`, no model active | "On. Collecting: minus saves what you mark." |
 | `On`, no active filter | "On. No active filters for this site, so nothing is dimmed. Minus still saves." |
-| `On`, at least one active filter | "On. Filters here: 3." (the count) |
+| `On`, at least one active filter | "On. Filters here: 1." (the count, one per domain of the site) |
 | `NeedsSafariAccess` | "On, but Safari has not allowed unpolar here. Allow it in Safari to start." The popup adds an Allow button for an imported site and a link to Safari's settings for a bundled one |
 | `Off` | "Off. unpolar reads nothing here." |
 | `Paused(filteringOff)` | "Paused: all filtering is off." |
@@ -466,7 +470,7 @@ the user has seen it in the list.
    host sends no item to inference and dims nothing. It still shows the
    minus control and keeps the scrolled-past list for OK samples, because
    collection does not depend on filters (REQ-MINUS-UNDO). Adding or
-   switching on the site's first filter takes effect at the next filter
+   switching on the filter of the page's domain takes effect at the next filter
    revision, like any filter change
    ([section 30.5](30-inference-placement.md#305-filters-at-inference)).
 

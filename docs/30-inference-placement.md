@@ -107,11 +107,10 @@ Legend: --> call or message; [ ] component; { } platform-specific part;
 
 - **One interface.** `InferencePort`, with the signature
   [section 7](07-module-catalog-contracts.md#important-boundaries) owns:
-  `InferenceRequest(items, siteId, filterRevision, profile, artifactSet,
-  contextRevision) -> ItemDecision[]`. The asked filters are the current
-  filter revision's active filters of the request's site, in that site's
-  order ([ADR-0039](adr/0039-filters-attach-to-sites.md),
-  [ADR-0042](adr/0042-site-filters-with-answer-choices.md)). Policy, presentation,
+  `InferenceRequest(items, siteId, domain, filterRevision, profile,
+  artifactSet, contextRevision) -> ItemDecision[]`. The asked filter is the
+  current filter revision's active filter of the request's domain, if any
+  ([ADR-0045](adr/0045-one-filter-per-domain.md)). Policy, presentation,
   caching, capture and the JavaScript side are identical on both platforms.
 - **One runtime [design choice].** `BasalRuntime` implements basal's
   prompt format 2 ([FORMAT2.md at `50ce7997`](https://github.com/rkinas/basal/blob/50ce7997520b336e214d6f916aa3e0e4ed83cdc7/docs/FORMAT2.md))
@@ -526,8 +525,8 @@ a fresh process per case, the kernel `ledger_phys_footprint_peak`, three
 consecutive completions, on AC power with the power state recorded. Every
 case runs twice, once on the pinned Metal build and once, in its own fresh
 process with the same fixtures, on the CPU reference build (30.2). The
-fixtures are those of PERF-01: items asked 1, 5 and `max_filters_per_site`
-Polish fixture filters at their longest allowed questions, with the state at
+fixtures are those of PERF-01: items asked one Polish fixture filter at the
+longest allowed question and answers, with the state at
 the storage window and at the median fixture length, plus the DEC-01 golden
 prompts and the MODEL-05 fixture prompts.
 
@@ -535,7 +534,7 @@ prompts and the MODEL-05 fixture prompts.
 |---|---|---|---|
 | GPU execution | Two signals per item: (1) placement, from a `cb_eval` callback (the pinned context parameter) that `bench/` installs and the production handler does not, giving the buffer type of every tensor computed in the decode, in placement cases of their own, because the callback makes the scheduler stop at every node, so no latency, footprint or agreement number comes from a run with it; (2) the handler process's own GPU time across the item and across an idle second, from `task_info` with `TASK_POWER_INFO_V2` (**[assumption]** that macOS fills its GPU field for an extension process; if it does not, the first run records that and this check fails until another per-process source replaces it) | On the Metal build, every weight matrix multiplication of every layer and of the output is computed in an `MTL0` buffer, the Metal device's name in the pinned logs, and the process's GPU time rises during each item and not while idle. On the CPU reference build neither signal appears, which shows the signals can tell the two apart. A missing signal fails | PERF-08 |
 | Peak footprint | Kernel peak per case, the footprint by step (Metal device and library, model load, context creation, first decode), and the system's wired pages from `host_statistics64` before the load, after the first item and 200 s after the last item | The peak is at most 730 MB in every case, including the first item after a cold load. A peak above the 29.4 ledger total of 330.6 MB means the ledger misses an allocation, which becomes an entry before the engine peak is written (PERF-03). The footprint after load minus the idle handler is at most the engine ledger's steady entries, so the weights were not copied. Wired pages are system-wide, so they are read on an otherwise idle floor Mac with only Safari open, and the CPU reference's rise in the same case is the baseline: the Metal build's rise minus the reference's, after the first item, is at most the engine ledger's steady entries in each of the three runs, so the 812 MB of mapped weights are not wired; this decides the residency question of 30.2, and the 200 s reading records whether the wiring ends with the residency window | PERF-01, PERF-03 |
-| Latency | Per-item p50 and p95 for both builds at each filter count and state length, the cold load time of the first item, and the Metal library compile time inside it | At the filter cap, at both state lengths, the Metal build's p95 is lower than the CPU reference's; a Metal build that is not faster spends 74 to 76 MB for nothing. Once `item_latency_p95_max_ms` is set, the Metal p95 at the cap is within it (PERF-10). The cold load, which compiles the embedded shaders in every fresh handler process, is within the floor Mac's `model_load_ms` budget, and a `null` budget blocks release (29.8) | PERF-01 |
+| Latency | Per-item p50 and p95 for both builds at each filter count and state length, the cold load time of the first item, and the Metal library compile time inside it | With the one filter, at both state lengths, the Metal build's p95 is lower than the CPU reference's; a Metal build that is not faster spends 74 to 76 MB for nothing. Once `item_latency_p95_max_ms` is set, the Metal p95 is within it (PERF-10). The cold load, which compiles the embedded shaders in every fresh handler process, is within the floor Mac's `model_load_ms` budget, and a `null` budget blocks release (29.8) | PERF-01 |
 | Numerical agreement | Every option probability of every fixture prompt from both builds, with the state read fresh and by sequence copy | Every readout is finite. Each probability from the Metal build is within 0.01 of the CPU reference's, MODEL-05's tolerance **[design choice]**. The headroom is small: CPU builds already differ by up to 9.675e-03 between macOS and iOS and by 1.781e-03 between two `n_ubatch` values (30.2), and GPU kernels add their own reduction order, so a miss is plausible **[assumption]**; it stops the release like any other miss, and the owner, not the agent, may change the tolerance. Every fixture filter's `FilterGate` decision is the same on both builds, except where the reference's hiding sum is within 0.01 of the threshold, which is reported and does not fail | MODEL-05 |
 
 `decisions serve` runs the Metal build, so DEC-01's `basal-selfcheck` checks
@@ -611,14 +610,16 @@ user's filters at run time and uses only basal models
 
 **[user requirement, 2026-11-20; design choice where marked]**
 (REQ-USER-FILTERS, REQ-RUNTIME-PROMPTS, [ADR-0033](adr/0033-user-filters-with-gates.md),
-[ADR-0042](adr/0042-site-filters-with-answer-choices.md)).
+[ADR-0042](adr/0042-site-filters-with-answer-choices.md),
+[ADR-0045](adr/0045-one-filter-per-domain.md)).
 This section is the only definition of how filters become requests; filter
 definitions are owned by `filter-settings` ([section 7](07-module-catalog-contracts.md)).
 
-1. **The filter set.** The active filters of the page's site in the current
-   filter revision, at most `max_filters_per_site`
-   (10, [ADR-0039](adr/0039-filters-attach-to-sites.md)), in that site's
-   order. Each filter has its question, its 2 to 5 answers, its hiding
+1. **The filter.** The filter of the page's domain in the current filter
+   revision, when it is on: none or one, because a domain holds at most one
+   ([ADR-0045](adr/0045-one-filter-per-domain.md)). The domain is the
+   `RegistrableDomain` the page's site recorded for the pattern the page
+   matched. Each filter has its question, its 2 to 5 answers, its hiding
    answers and its threshold. Only the question and the answers, in their
    order, reach the model; the hiding answers and the threshold stay in the
    policy.
@@ -635,15 +636,16 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    answers changes the prompt, so a reorder is a new question digest
    (item 7). Polish or English is chosen by the format's own rule from the
    state and the question.
-4. **Every filter is asked [user requirement, 2026-11-20; scoped to the
-   page's site on 2026-11-27, ADR-0039; ordered per site on 2026-11-29,
-   ADR-0042].** Every active filter of the page's site is asked about every
-   item, in the site's order. The item is covered as soon as one filter gate
-   fires, and the remaining filters are still asked, so a later threshold or
-   hiding-answer change applies from the cache without inference.
+4. **The filter is asked [user requirement, 2026-11-20; scoped to the
+   page's site on 2026-11-27, ADR-0039; one per domain on 2026-11-29,
+   ADR-0045].** The domain's active filter is asked about every item, and
+   its probabilities are cached whether or not its gate fires, so a later
+   threshold or hiding-answer change applies from the cache without
+   inference.
 5. **The state once.** The runtime decodes the template, system message and
-   state once per item and continues each question from that point by copying
-   the sequence (30.2). The template and system message are the same for every
+   state once per item and continues the question from that point by copying
+   the sequence (30.2); with one question per item, the copy saves work only
+   on the template and system message kept between items. The template and system message are the same for every
    item of one language and may be kept between items. **[measured,
    M-2026-11-24]** Of the three mechanisms tried, the sequence copy is exact
    (its probabilities matched prompts decoded from their first token to
@@ -658,8 +660,7 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
 6. **The filter gate, in pure policy.** The answer is a calibrated probability per
    option. `EvaluatePresentation` sums the probabilities of the filter's
    hiding answers, one or several, and covers the item when the sum is above
-   the threshold; it names the first filter in the site's order that covers
-   it.
+   the threshold; it names the filter.
 7. **Cache.** The cache holds probabilities keyed by the item digest, the
    filter's question digest (the question and the answer texts in their
    order) and the model tuple hash, never the cover decision ([section 9](09-data-architecture.md#cache-identity-and-lifetime)).
@@ -674,22 +675,20 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    whose `n_ctx` cannot hold it is not activated (DEC-02). So every filter
    within the limits fits every active model; a state is never cut further
    to make room.
-9. **Limits.** **[user requirement, 2026-11-27]** A site has at most
-   `max_filters_per_site` filters, on or off, and the value
-   is 10 on every platform: a product cap in `filter_limits` in
-   `perf/budgets.yaml`, protected like every budget, enforced by FILTER-02
-   and not derived from a latency target
-   ([ADR-0039](adr/0039-filters-attach-to-sites.md)). What the cap costs is
-   measured, not assumed: **[measured]** ten filters over a 256-token state
-   take 4,170 to 4,400 ms per item on the floor iPhone, the slowest device,
-   and five filters 2,241 ms in its warm sweep
+9. **Limits.** **[user requirement, 2026-11-29]** A registrable domain has
+   at most one filter, on or off, on every platform. The limit is the shape
+   of the filter revision, a map from domain to one filter, not a budget
+   value, and FILTER-02 enforces it
+   ([ADR-0045](adr/0045-one-filter-per-domain.md)). What one filter costs is
+   measured, not assumed: **[measured]** one filter over a 256-token state
+   takes 1,339 ms per item on the floor iPhone, the slowest device, in a
+   fresh process
    ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)); the
-   cost is the state prefill plus about 170 ms per filter (item 10), and a
-   sustained session settles at 1.30 to 1.37 times the fresh-process time
-   ([M-2026-11-27](measurements/2026-11-27-33-8-energy/index.md)). PERF-10
-   records the per-item p95 at 1, 5 and `max_filters_per_site` filters
-   with every device run and fails a measured value over
-   `item_latency_p95_max_ms`, which stays the owner's latency decision:
+   cost is the state prefill plus about 170 ms for the question (item 10),
+   and a sustained session settles at 1.30 to 1.37 times the fresh-process
+   time ([M-2026-11-27](measurements/2026-11-27-33-8-energy/index.md)).
+   PERF-10 records the per-item p95 with one filter in every device run
+   and fails a measured value over `item_latency_p95_max_ms`, which stays the owner's latency decision:
    the qualifying run measures it at the English input lengths R1 targets
    ([section 2.0](02-product-business-architecture.md#20-product-intent-and-user-control)),
    informed by [33.6](33-r1-experiments.md#336-item-arrival-rate-while-scrolling).
@@ -700,15 +699,15 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    ADR-0042; at five, every window it found to fit still fits **[assumption:
    fewer option lines never cost more tokens]**, and the larger window five
    answers allow is unmeasured until 33.7 runs at five.
-10. **Cost.** Per item: the state once, plus one question for each active
-    filter. **[measured, M-2026-11-24]** The cost is not proportional to the
+10. **Cost.** Per item: the state once, plus one question when the
+    domain's filter is on. **[measured, M-2026-11-24]** The cost is not proportional to the
     total token count, because a question costs the same whatever the state
     length (164 to 196 ms on the floor iPad for states of 142 to 762 tokens,
     about 172 ms on the floor Mac):
 
     ```text
     item_ms  =  state_prefill(S)  +  N x c
-    Legend: S = state tokens, N = active filters,
+    Legend: S = state tokens, N = questions asked (0 or 1 on a page),
             c = per-question constant, about 170 ms on both measured devices.
     ```
 
@@ -723,9 +722,9 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
     with `noul` and `score`
     ([M-2026-11-24](measurements/2026-11-24-decision-runtime-spike/REPORT.md),
     section 2); ADR-0042 no longer allows `noul`, `score` or seven answers,
-    so PERF-01's fixture set measures `choice` filters of five answers.
+    so PERF-01's fixture filter is a `choice` filter of five answers.
 11. **When it is slow.** The governor (29.9) classifies visible items first,
-    shrinks the prefetch window and then pauses. It never skips a filter,
+    shrinks the prefetch window and then pauses. It never skips the filter,
     shortens a question or cuts the state; an item that is not yet decided
     stays visible (REQ-LOCAL-INFERENCE).
 
@@ -964,8 +963,8 @@ the floor Mac and the floor iPad only:
    by number of filters, written to the measurement record. The product
    derives `item_latency_p95_max_ms` in its own `perf/budgets.yaml` from
    that record and the owner's latency decision, and confirms it with
-   PERF-01 in its own handler; `max_filters_per_site` is the owner's fixed
-   cap (30.5 item 9) and is not set here. Each value cites its measurement
+   PERF-01 in its own handler; one filter per domain is the owner's
+   requirement (30.5 item 9) and is not set here. Each value cites its measurement
    record.
 
 **Before the qualifying run: three harness defects [verified].** The

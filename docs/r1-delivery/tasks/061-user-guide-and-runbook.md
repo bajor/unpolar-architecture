@@ -22,9 +22,9 @@ status: Planned
    minus/undo, paired/incomplete samples, row removal, optional retention,
    statistics and withdrawal. Explain the default-off policy and erasure delays.
    Document the R1 inference scope as shipped
-   ([ADR-0034](../../adr/0034-inference-ships-in-r1.md)): writing each
-   site's filters, with their 2 to 5 answers and the ones that hide, and
-   trying, ordering and switching them off and their thresholds, the starter
+   ([ADR-0034](../../adr/0034-inference-ships-in-r1.md)): writing the
+   one filter of each domain, with its 2 to 5 answers and the ones that
+   hide, replacing it, and trying and switching it off and its threshold, the starter
    templates, dim and reveal with the covering filter's name, the statement
    that results can be wrong, choosing, importing and rolling back each
    platform's model, and adding, switching and removing an imported site.

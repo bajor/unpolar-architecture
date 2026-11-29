@@ -131,7 +131,7 @@ this device's rows.
 There are no labels. The `dataset-index` header names the filter revision the
 export was taken from and how many filters it carries; one `dataset-filter`
 record per filter the user kept in the preview follows the part records, with
-its site, its position in that site's list, its question, answers in order,
+its registrable domain, its question, answers in order,
 hiding answers, threshold, active flag and origin (a suggestion also names
 its release digest). Answers travel as their texts and hiding answers as the
 texts of the hiding `AnswerId`s: a filter's answer texts are distinct under

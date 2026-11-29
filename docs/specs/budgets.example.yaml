@@ -76,11 +76,11 @@ decision_runtime:
   # confirmed by PERF-01 in this product's handler. The envelope, state reuse
   # and the iOS model are the pinned contract's (decision-profiles.example.yaml).
   item_latency_p95_max_ms: {value: null, cites: null}
-  # PERF-10: every required device run records the per-item p95 at these
-  # filter counts in the task P09 history; the cap count is filter_limits'.
+  # PERF-10: every required device run records the per-item p95 with the
+  # one filter a page asks (ADR-0045) in the task P09 history.
   item_latency_by_filter_count:
     gate: PERF-10
-    filter_counts: [1, 5, 10]
+    filter_counts: [1]
     history: performance/measurements
   # Feasibility tier only (section 30.10): chooses candidates, sets nothing.
   feasibility:
@@ -91,11 +91,9 @@ decision_runtime:
     cost_model: state_prefill(S) + N * per_question_ms
 filter_limits:
   definition: docs/07-module-catalog-contracts.md#common-contract-vocabulary
-  source: design choice 2026-11-20 (ADR-0033); per-site cap 2026-11-27 (ADR-0039); 2 to 5 answers 2026-11-29 (ADR-0042)
-  # Product cap, owner's decision: not derived from a latency budget.
-  # FILTER-02 fails a missing or raised value; PERF-10 tracks the measured
-  # per-item latency at the cap.
-  max_filters_per_site: 10
+  source: design choice 2026-11-20 (ADR-0033); 2 to 5 answers 2026-11-29 (ADR-0042); one filter per registrable domain 2026-11-29 (ADR-0045)
+  # One filter per registrable domain is the shape of the filter revision,
+  # not a value here; FILTER-02 enforces it.
   question_chars_max: 300
   answers_min: 2
   answers_max: 5
@@ -109,7 +107,7 @@ budgets:
     item_latency_p95_ms:
       max: null
       max_regression_pct: null
-      filters: max_filters_per_site
+      filters: 1
     model_load_ms:
       max: null
       max_regression_pct: null

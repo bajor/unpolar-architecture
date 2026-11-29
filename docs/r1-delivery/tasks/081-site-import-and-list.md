@@ -28,18 +28,19 @@ status: Planned
 2. Persist the imported-site revision in the App Group store under PRIV-03's
    protection class and backup exclusion, and list imported sites in the app's
    Settings and in the popup beside the bundled ones, each with its switch,
-   status and removal. The removal's confirmation says how many of the
-   site's filters go with it, and the same configuration revision removes
-   them. For a document a bundled plugin superseded, list its filters with
-   it, offer no new filter there, and let the user copy each one to a site
-   they pick, as [section 6](../../06-plugin-architecture.md#the-site-document)
-   describes ([ADR-0042](../../adr/0042-site-filters-with-answer-choices.md)).
+   status and removal. The removal's confirmation names the filters of
+   the site's domains that no other site covers, and the same configuration
+   revision removes them. For a document a bundled plugin superseded, its
+   domains' filters run on the bundled plugin's pages, and a filter of a
+   domain no other site covers is listed under "No site covers this domain",
+   as [section 6](../../06-plugin-architecture.md#the-site-document)
+   describes ([ADR-0045](../../adr/0045-one-filter-per-domain.md)).
 3. Extend the onboarding site list and the agreement summary text to imported
    sites ([section 31.5](../../31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)).
 
 ## Verification and evidence
 
-SITE-02's journey: paste a fixture document, read the preview, confirm, find the site on and reading nothing until Safari allows it, in both lists, turn it off and on, write two filters for it, and remove it after a confirmation that names the two filters, which are gone afterwards. SITE-02's supersession journey: with a fixture catalog that supersedes a saved document, its filters stay listed with it, no new filter can be added there, and one copied to the bundled plugin runs there. PRIV-03 file-protection and backup-flag checks for the new store. Per-app UX and visual checks of tasks P10 and P12. Observation evidence that no network request is made on any import path.
+SITE-02's journey: paste a fixture document, read the preview, confirm, find the site on and reading nothing until Safari allows it, in both lists, turn it off and on, write a filter for its domain, find a second one for that domain refused, and remove it after a confirmation that names the filter, which is gone afterwards; with a second saved document on the same domain, the removal keeps the filter. SITE-02's supersession journey: with a fixture catalog whose bundled plugin supersedes a saved document on the same domain, the domain's filter covers an item on the bundled plugin's fixture page, and the filter of a domain only the document named is listed under "No site covers this domain". PRIV-03 file-protection and backup-flag checks for the new store. Per-app UX and visual checks of tasks P10 and P12. Observation evidence that no network request is made on any import path.
 
 ## Stop conditions
 

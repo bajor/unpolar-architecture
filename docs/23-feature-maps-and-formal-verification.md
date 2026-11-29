@@ -44,7 +44,7 @@ machines qualify:
 |---|---|
 | Model activation and rollback (`model-management`) | Never activate an unvalidated or mismatched tuple, including one whose context cannot hold the saved filters' longest prompt; at most one active generation; an interrupted swap leaves the previous tuple usable |
 | Capture and sync (`feedback-collection`, `device-sync`) | Replay is idempotent; duplicates and reordering converge; undo is never lost; no upload without current consent; no cross-account reassignment |
-| Configuration sync (`filter-settings`, `device-sync`), R1 | Devices that edit offline and reconnect in any order reach one head; no reachable state holds more than `max_filters_per_site` filters on one site; every addition is applied or held in a conflict; a restore never removes a revision; nothing from before a configuration erasure epoch returns ([section 9](09-data-architecture.md#configuration-sync-and-restorable-history)) |
+| Configuration sync (`filter-settings`, `device-sync`), R1 | Devices that edit offline and reconnect in any order reach one head; no reachable state holds two filters for one registrable domain; every addition is applied or held in a conflict; a restore never removes a revision; nothing from before a configuration erasure epoch returns ([section 9](09-data-architecture.md#configuration-sync-and-restorable-history)) |
 
 Each model is TLA+, checked with the `statechart` skill's checker at a pinned
 version, and stored in the owning feature's directory. A model run records its
