@@ -1,0 +1,326 @@
+<pasted_content id="0990">
+Revise REQ-SITE-CHOICE so each supported website resolves to one effective
+plugin, enabled by default in Unpolar. Apply this to bundled sites, sites
+introduced by an update and successfully imported sites. Preserve an explicit
+user choice to turn a site off, including when a bundled plugin replaces an
+imported one.
+
+Keep the agreement, global filtering switch and Safari’s per-site permission
+as activation gates. An enabled site with zero questions dims nothing.
+Update the activation diagram, import flow, popup wording and acceptance
+cases for fresh installs, denied permission and upgrades.
+</pasted_content id="0990">
+
+ commit push to mainn when done
+
+---
+
+<task-notification>
+<task-id>a3074dfe12e1eb568</task-id>
+<tool-use-id>toolu_01Jf4RJdGcNwDViTkNSv4HZS</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/3b102213-1cbf-4555-8a82-573fe19328a0/tasks/a3074dfe12e1eb568.output</output-file>
+<status>completed</status>
+<summary>Agent "/code-review medium --max-findings all site-defau…" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>```json
+[
+  {
+    "file": "docs/07-module-catalog-contracts.md",
+    "line": 400,
+    "summary": "A document becomes `Superseded` as a whole when a catalog plugin matches any of its patterns, and a superseded document is never effective, so hosts that only the document covered stop running without anyone turning them off.",
+    "failure_scenario": "A saved document has patterns for h1 and h2. An update adds a bundled plugin for h1 only. SiteStatus returns `Superseded` for the whole document, its switch is disabled, and ADR-0040 item 1 makes it never effective. h2 then has no effective plugin, and nothing is read or dimmed there, although no bundled plugin covers h2 and the user never turned it off. Section 6 says only that the engine 'registers for no host a bundled plugin matches', which implies h2 should keep running. The documents disagree on whether supersession is per host or per document."
+  },
+  {
+    "file": "docs/06-plugin-architecture.md",
+    "line": 368,
+    "summary": "`AdoptCatalog` runs once, 'the first time' the store is opened with the new catalog, so an off for the superseded document that arrives by sync after that run is never carried to the bundled plugin.",
+    "failure_scenario": "iCloud sync is now on by default. On device B the user turns imported document D (host h) off. Device A updates, opens the store before that off has synced, sees D with no stored choice, and leaves the bundled plugin for h on. D's off then syncs to A, but `AdoptCatalog` has already run and does not run again. The bundled plugin reads h on both devices although the user turned h off, which breaks 'an explicit off is kept, including when a bundled plugin replaces an imported one'."
+  },
+  {
+    "file": "docs/06-plugin-architecture.md",
+    "line": 368,
+    "summary": "There is no failure path for when the `AdoptCatalog` commit conflicts or fails, even though site state must not be answered before it commits.",
+    "failure_scenario": "The native extension and the app both open the store after an update. Both submit `AdoptCatalog` with the same expectedRevision, and one gets an explicit conflict. Alternatively, the App Group store write fails. The docs do not say whether the extension retries, answers every site as off, or answers with the default. If an implementer falls back to the 'no stored choice means on' default, the bundled plugin reads a host whose superseded document the user turned off."
+  },
+  {
+    "file": "docs/20-enforcement.md",
+    "line": 156,
+    "summary": "The SITE-02 gate still asserts the old behavior: a superseded document 'is switched off and marked superseded'.",
+    "failure_scenario": "Under ADR-0040, a superseded document's stored choice is left alone and its switch is disabled, and section 7 says `AdoptCatalog` 'records off and nothing else' and only for the bundled plugin. A test written from SITE-02 asserts that the document's choice becomes off. Either that test fails against the new design, or someone implements a write to the document's choice. That write would then become the user's stored off and would change which choice moves to the bundled plugin."
+  },
+  {
+    "file": "docs/27-functional-core-verification.md",
+    "line": 101,
+    "summary": "The 'Imported sites' property row still says a document is saved 'always off', which contradicts the edited 'Site choice' row just above it and REQ-IMPORTED-SITES.",
+    "failure_scenario": "Someone writes property tests from section 27. They generate imports and assert the saved site is off. That test fails against ADR-0040, where a confirmed import writes no choice and is on, or it pushes an implementation that writes an off for every import."
+  },
+  {
+    "file": "docs/06-plugin-architecture.md",
+    "line": 536,
+    "summary": "The Fresh install case says both sites are 'marked new', but item 2 marks as new only a site added by an update or an import.",
+    "failure_scenario": "On a fresh install, an implementation that follows item 2 shows no 'New' badge, and the SMK-01 fresh-install journey written from the case table fails. An implementation that follows the table contradicts item 2. One of the two must change."
+  },
+  {
+    "file": "docs/context/glossary.md",
+    "line": 30,
+    "summary": "The 'Site status' glossary entry still lists only `Paused`, `Off`, `NeedsSafariAccess`, `Degraded` and `On`, and leaves out the new `Superseded(SiteId)`.",
+    "failure_scenario": "A reader or agent who uses the glossary as the short reference builds a status enum without `Superseded`. Superseded documents then have no status to display, and the popup's 'Replaced by unpolar's built-in plugin' row is never reached. Under AGENTS.md rule 3, every reference must follow a changed fact."
+  },
+  {
+    "file": "docs/06-plugin-architecture.md",
+    "line": 129,
+    "summary": "The diff removes the stated invariant that 'an app update never starts reading a site the user did not turn on'. Its replacement rests on Safari's access as the only remaining gate, and that gate is open for users who allowed unpolar on every website.",
+    "failure_scenario": "A user allowed unpolar on all websites in Safari. An update adds plugin Z. Z starts extracting text on Z's site at once, before the user has seen the 'New' marker. ADR-0040 tags this [assumption], but section 18 has no risk row and no gate checks the agreement wording against this case. A Privacy Policy that says a new plugin changes neither the policy nor the agreement then depends on an unverified assumption."
+  },
+  {
+    "file": "docs/06-plugin-architecture.md",
+    "line": 300,
+    "summary": "The new popup and app status table, the no-filter line and the 'New' marker are required behavior (docs/02 2.0: 'the popup says so'), but no gate checks them.",
+    "failure_scenario": "AGENTS.md rule 4 says: 'Every mandatory rule needs a gate in docs/20-enforcement.md ... A rule without a gate is guidance only.' SITE-01 checks zero inference and zero dimming with no filter attached, but no SITE-01 or SITE-02 check asserts the no-filter line, the NeedsSafariAccess wording with its Allow button or link, or the 'New' marker. A popup that shows a plain 'On' for a site where nothing will be dimmed passes every gate."
+  },
+  {
+    "file": "docs/07-module-catalog-contracts.md",
+    "line": 393,
+    "summary": "Supersession is computed from the current catalog, so if a bundled plugin later leaves the catalog, the old document becomes effective again with its own stale choice, and the user's choice for the bundled plugin no longer applies.",
+    "failure_scenario": "A document for h is superseded and has no stored choice. The user turns the bundled plugin for h off. A later release drops that bundled plugin. The document is no longer superseded, has no stored choice, and is therefore on. unpolar starts reading h again, although the user's last explicit choice for h was off."
+  },
+  {
+    "file": "docs/09-data-architecture.md",
+    "line": 19,
+    "summary": "The `UserPreferences` entry still describes 'on/off per SiteId'. The new model stores an explicit choice only when the user makes one, and absence means on.",
+    "failure_scenario": "Someone designs the data schema from section 9 and stores a non-optional boolean per SiteId. That reintroduces the 'stored on/off value for every site' approach that ADR-0040 rejects, and it needs migrations on every catalog change. This is a stale single home for the fact (AGENTS.md rule 3)."
+  },
+  {
+    "file": "docs/adr/0035-imported-site-plugins.md",
+    "line": 74,
+    "summary": "ADR-0035 items 4 and 5 still say a changed document 'starts off like any other new site' and is 'saved off'. ADR-0028 line 32 still says 'Every site starts off'. Neither ADR points to ADR-0040.",
+    "failure_scenario": "A reader who opens ADR-0035 or ADR-0028 from section 6's links reads the old default stated as decided, and nothing in those files tells them it was reversed. Repository precedent is a `superseded_by` field in the frontmatter (for example ADR-0030 and ADR-0018), but neither file has an amended-by marker."
+  },
+  {
+    "file": "docs/02-product-business-architecture.md",
+    "line": 22,
+    "summary": "The same '[user requirement, 2026-11-29]' paragraph appears almost word for word in docs/02 section 2.0, docs/06 'Choosing sites', the ADR-0040 Context, the REQ-SITE-CHOICE row and the new acceptance bullets.",
+    "failure_scenario": "AGENTS.md rule 3 says: 'Each fact has one home. Link to it instead of restating it.' Five copies of the effective-plugin and explicit-off rule must be kept in step. This diff already shows them drifting: the 'switched off' wording in SITE-02 and 'always off' in section 27."
+  },
+  {
+    "file": "docs/06-plugin-architecture.md",
+    "line": 536,
+    "summary": "The Fresh install case accepts `On` status 'while Safari's access is unknown' and also says the site 'reads nothing until Safari allows it'. The status table's `On` line then tells the user 'Minus still saves' or that filters run.",
+    "failure_scenario": "On a fresh install where `permissions.contains` returns unknown and Safari has not yet allowed the site, the popup shows 'On. No filters for this site, so nothing is dimmed. Minus still saves.' No content script runs and no minus control appears, so the status line claims behavior that is not happening."
+  }
+]
+```
+
+I reviewed commit 67123c7 on branch `site-default-on` in the worktree at `/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/3b102213-1cbf-4555-8a82-573fe19328a0/scratchpad/wt`. I did not touch the main checkout, which has an uncommitted change to `docs/30-inference-placement.md`.
+
+The two most serious findings are design gaps. A document can be superseded as a whole when a bundled plugin covers only part of it, so a host the user never turned off goes dark. And because `AdoptCatalog` runs only once, a user's off that arrives later by iCloud sync is never applied, so a host they turned off gets read anyway.
+
+I checked that the new section links resolve and that the new diagrams stay within 80 columns. I did not run the full set of AGENTS.md checks (all relative links, REQ IDs, YAML parsing).</result>
+<usage><subagent_tokens>120677</subagent_tokens><tool_uses>12</tool_uses><duration_ms>150547</duration_ms></usage>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>aba5fcac571473d26</task-id>
+<tool-use-id>toolu_01Ns8q9ictJLxhnc4JWBe9wb</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/3b102213-1cbf-4555-8a82-573fe19328a0/tasks/aba5fcac571473d26.output</output-file>
+<status>completed</status>
+<summary>Agent "/code-review medium --max-findings all site-defau…" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>```json
+[
+  {
+    "file": "docs/adr/0040-sites-on-by-default.md",
+    "line": 1,
+    "summary": "The branch adds ADR-0040, but main already has ADR-0040 (docs/adr/0040-configuration-sync-and-history.md, from commit b781af0). The number is taken twice.",
+    "failure_scenario": "After a rebase onto main there are two ADR-0040 files. Every [ADR-0040](adr/0040-...) link in the branch (docs/02, 06, 07, 18, 20, task 038, the amended_by frontmatter of ADR-0028 and ADR-0035) points at one of two different decisions, and main's own references to 'ADR-0040' (configuration sync) become ambiguous. The ADR has to be renumbered (for example 0041) and every link updated."
+  },
+  {
+    "file": "docs/06-plugin-architecture.md",
+    "line": 361,
+    "summary": "The branch is based on 5613c3e and does not account for main's configuration-sync merge rules (docs/09 section 'Merge'). Those rules compare stored site switches and say a switch changed to different values ends off, which does not fit the new rule that a missing choice means on, and they do not cover AdoptCatalog's supersession pairs.",
+    "failure_scenario": "Device A has no stored choice for X, so X is on. Device B explicitly sets X on. The stored values differ (absent vs on), so the three-way merge can treat X as 'changed to different values' and end it off, although both devices mean on. Supersession pairs written by AdoptCatalog on two devices also have no merge rule. Main's restore preview ('each site it turns on') also has to treat a missing choice as on, and nothing on the branch says so."
+  },
+  {
+    "file": "docs/07-module-catalog-contracts.md",
+    "line": 43,
+    "summary": "A saved document whose format this version cannot read now keeps its default 'on', but SiteStatus has no state for an unsupported format, so the pure status function reports On or NeedsSafariAccess for a site that never runs.",
+    "failure_scenario": "A document with format 2 is synced to a device running an older app, or stored by a newer version. It has no stored choice, so it is on. Section 6 now says 'its site does not run even while its switch is on', but SiteStatus returns `On` and the popup shows 'On. 3 filters run here.' while nothing runs. Before this change the site could not be turned on, so it showed Off. SITE-01/SITE-02 do not test this case."
+  },
+  {
+    "file": "docs/06-plugin-architecture.md",
+    "line": 237,
+    "summary": "Right after an import the app does not know Safari's access, which is `unknown`, and `unknown` never yields NeedsSafariAccess. Yet the import step, the diagram, task 081 and the SITE-02 journey all say the new site shows NeedsSafariAccess.",
+    "failure_scenario": "The user confirms an import in the app. The SiteStatus contract maps `unknown` access to `On`, and the wording table's first row gives 'On where Safari allows unpolar.' The spec instead promises 'On. Allow unpolar on these sites in Safari to start' and the SITE-02 journey expects to 'find the site on and NeedsSafariAccess'. Either the journey fails or the status rule is quietly broken."
+  },
+  {
+    "file": "docs/06-plugin-architecture.md",
+    "line": 233,
+    "summary": "The import step and the import diagram give a status string that is not in the wording table, which states that each status has exactly one line, the same in the popup and the app.",
+    "failure_scenario": "Item 3 says the site's row reads 'On. Allow unpolar on these sites in Safari to start'. The diagram says '[site listed On, needs Safari access; Allow in the popup or Safari settings]'. The table's NeedsSafariAccess row reads 'On, but Safari has not allowed unpolar here. Allow it in Safari to start.' Popup fixture tests in SITE-01 cannot meet all three, and the app and the popup may show different text."
+  },
+  {
+    "file": "docs/06-plugin-architecture.md",
+    "line": 290,
+    "summary": "The Superseded status line says the document was replaced by unpolar's built-in plugin. That becomes false in the case the branch itself defines, where a later catalog drops that plugin and the recorded pair keeps the document superseded.",
+    "failure_scenario": "'Later removal of the bundled plugin' row: the catalog drops plugin Z, and the document stays `Superseded` because of the recorded pair. The popup still says 'Replaced by unpolar's built-in plugin for this site', but no built-in plugin exists any more. Nothing runs on those hosts, the document's switch is disabled, and the user is told something untrue about why."
+  },
+  {
+    "file": "docs/06-plugin-architecture.md",
+    "line": 179,
+    "summary": "Superseding a whole document when it overlaps on only some patterns turns off filtering on the hosts no bundled plugin covers, without the user turning them off. That contradicts the new REQ-SITE-CHOICE: an imported site is on unless the user turns it off.",
+    "failure_scenario": "'Upgrade, partial overlap' row: a document for h1 and h2 is on, and an update adds a bundled plugin for h1. The whole document becomes `Superseded`, so h2 has no effective plugin and nothing runs there, although the user never chose off. The user must remove the document and re-import one for h2, and an import that overlaps the old document's h2 pattern is refused until the old one is removed. The REQ text and section 2.0 do not mention this exception."
+  },
+  {
+    "file": "docs/07-module-catalog-contracts.md",
+    "line": 43,
+    "summary": "Section 6 and ADR-0040 require a bundled plugin to be 'answered as off' until AdoptCatalog commits or after its write fails. The SiteStatus contract has no input or rule for this, so the pure function cannot produce that off.",
+    "failure_scenario": "The bundled plugin has no stored choice and its superseded document is stored off. The AdoptCatalog write conflicts or fails. SiteStatus takes only the preferences revision, catalog, imported-site revision and so on, sees no stored choice and returns `On`. The extension then reads a host the user turned off, unless the native extension adds an override outside the 'pure function in filter-settings' that section 6 item 5 says is the only source of status."
+  },
+  {
+    "file": "docs/06-plugin-architecture.md",
+    "line": 228,
+    "summary": "'On a fresh install no site is marked new', while sites added by an update are, needs stored state about which catalog sites the user has already seen. UserPreferences (docs/09) and the PreferencesTransition contract model no such state, and ADR-0040 claims the defaults need no write and no migration.",
+    "failure_scenario": "Without a stored seen-set, the extension cannot tell a fresh install (X and YouTube not new) from an upgrade that adds YouTube (YouTube new). The SITE-01 popup fixture test for the 'New' marker, and task 051a's 'YouTube on and marked new', have no data model to read from."
+  },
+  {
+    "file": "docs/18-risks-and-unknowns.md",
+    "line": 87,
+    "summary": "The new risk row names an SMK-01 journey (a profile that allows all websites records the first page load after an update adds a fixture plugin) as mitigation, but no gate in docs/20 includes that journey.",
+    "failure_scenario": "AGENTS.md rule 4: 'Every mandatory rule needs a gate in docs/20-enforcement.md ... A rule without a gate is guidance only.' SITE-01 runs 'the fresh-install, denied-permission and upgrade cases of section 6', and the section 6 table has no allow-all-websites case. The promised mitigation is therefore never enforced."
+  },
+  {
+    "file": "docs/06-plugin-architecture.md",
+    "line": 345,
+    "summary": "The newly synced off is still read until the sync arrives. 'Upgrade, off arrives by sync' accepts that the bundled plugin runs on a host the user turned off on another device until that revision arrives.",
+    "failure_scenario": "The user turns document D (host h) off on device A. Device B updates first, AdoptCatalog finds D with no stored choice, and the bundled plugin for h starts on and reads h on B until A's revision syncs. That can take hours offline. This breaks 'a bundled plugin that replaces an imported site the user turned off starts off' in REQ-SITE-CHOICE, and the gap is not listed as a risk."
+  },
+  {
+    "file": "docs/adr/0035-imported-site-plugins.md",
+    "line": 75,
+    "summary": "ADR-0028 and ADR-0035 gain only amended_by frontmatter. Their decision text still says 'Every site starts off' (0028 line 33) and an import 'starts off like any' and 'is saved off' (0035 lines 75 and 81), with no note in the body.",
+    "failure_scenario": "A reader or agent who opens ADR-0035 directly reads the old off-by-default rule as the current decision, because the amendment is visible only in YAML frontmatter. Grepping for the default returns conflicting statements."
+  },
+  {
+    "file": "docs/02-product-business-architecture.md",
+    "line": 130,
+    "summary": "The new section 2.0 paragraph and the ADR-0040 Context restate the REQ-SITE-CHOICE rule almost word for word. The AdoptCatalog rule is written out in full in five places: 06 item 3, 06 'The site document', ADR-0040 decision 3, the 07 PreferencesTransition row and the SITE-01 gate.",
+    "failure_scenario": "AGENTS.md rule 3: 'Each fact has one home. Link to it instead of restating it.' The five copies already differ in wording ('such a bundled plugin' vs 'that bundled plugin', 'any document' vs 'its superseded document'), so a later change to one copy will leave the others contradicting it."
+  },
+  {
+    "file": "docs/07-module-catalog-contracts.md",
+    "line": 43,
+    "summary": "SiteStatus decides Superseded both from a live pattern match against the catalog and from the recorded supersession pair. After AdoptCatalog commits, the pattern-match check is redundant.",
+    "failure_scenario": "Two ways to derive the same status must stay consistent in every implementation and every property test, and they can disagree in the window before AdoptCatalog commits. A single rule (the recorded pair, with the pre-commit case handled once) would be simpler to specify and test."
+  }
+]
+```</result>
+<usage><subagent_tokens>130729</subagent_tokens><tool_uses>14</tool_uses><duration_ms>162014</duration_ms></usage>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>a1b6ce13efad9edfe</task-id>
+<tool-use-id>toolu_0141rgR6k7JcgDUrLtCaAr4f</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/3b102213-1cbf-4555-8a82-573fe19328a0/tasks/a1b6ce13efad9edfe.output</output-file>
+<status>completed</status>
+<summary>Agent "/code-review medium --max-findings all site-defau…" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>I found 12 issues on `site-default-on` (one commit, 568557d, 23 Markdown files). This was a single pass with no verification step, as the recipe asks. I ran none of the AGENTS.md checks (links, REQ IDs, spec parsing). Three findings are design bugs: two make an imported site that was removed and pasted back come back superseded or off, and one means the trigger for `AdoptCatalog` never fires for an off that arrives later by sync.
+
+```json
+[
+  {
+    "file": "docs/06-plugin-architecture.md",
+    "line": 567,
+    "summary": "Supersession pairs can never be removed (pairs merge as a union, and removing a document does not clear its pair), and pasting identical bytes again gives the same SiteId, so 'remove it and import again' restores a document that is still Superseded.",
+    "failure_scenario": "A document D for host h is superseded, then a later catalog drops the bundled plugin. The user removes D and pastes the same text again. SiteDocument gives the same SHA-256 SiteId, the recorded pair (D, bundled) is still in UserPreferences, and SiteStatus returns Superseded(SiteId). h stays unfiltered forever, unless the user edits a byte. This contradicts the test row's expected result and the ADR's 'one site, one choice' reasoning."
+  },
+  {
+    "file": "docs/06-plugin-architecture.md",
+    "line": 365,
+    "summary": "The AdoptCatalog trigger in section 6 item 3 ('while the catalog matches a saved document with no recorded supersession') never fires again once the pair exists, so the 'off arrives by sync' case and ADR-0041 item 3 cannot happen.",
+    "failure_scenario": "Device A updates, opens the store, and AdoptCatalog records pair (D, Z) with no choice for Z because D was on. Later a synced revision arrives in which device B turned D off. The pair is already recorded, so the trigger condition is false, AdoptCatalog does not run, and Z stays on and reads h. The user's explicit off is lost, which violates REQ-SITE-CHOICE. ADR-0041 states a different trigger ('while the catalog supersedes a saved document'), so the one rule has two disagreeing homes."
+  },
+  {
+    "file": "docs/07-module-catalog-contracts.md",
+    "line": 89,
+    "summary": "'An import writes no site choice, so its site is on' is false when the same bytes are imported again after removal, because the old stored off for that SiteId is preserved (unknown SiteIds are kept, not deleted).",
+    "failure_scenario": "The user imports D, turns it off, removes it, and later pastes the same text. Its SiteId equals the preserved stored off, so the confirmed import appears Off. That contradicts SITE-02's property 'a confirmed import ... its site is on', task 081's journey ('find the site on'), and the import flow diagram '[site listed On]'. Either the property test fails or the spec must define what happens to a stored choice when a document is removed."
+  },
+  {
+    "file": "docs/06-plugin-architecture.md",
+    "line": 409,
+    "summary": "The Superseded status line tells the user to 'Remove it, or import a document for the hosts it still lists', but that import is refused while the superseded document is saved, because its patterns overlap.",
+    "failure_scenario": "Document D for h1+h2 is superseded by a bundled plugin for h1. The user follows the UI text and pastes a document for h2 without removing D. The overlap check against saved documents (superseded ones included) refuses it. Section 6 line 184 says 'remove it and import', so the user-facing string contradicts the design and leads to a refusal."
+  },
+  {
+    "file": "docs/09-data-architecture.md",
+    "line": 121,
+    "summary": "The seen-sites set lives in the synced UserPreferences, so every MarkSeen creates a new ConfigurationRevision. Viewing the list then spends the 100-revision restorable history and adds native writes from the popup.",
+    "failure_scenario": "Each time the user opens the popup or Settings after an update or import, MarkSeen commits a new preferences revision. That syncs over CloudKit (R3) and becomes one of the 100 kept configurations, pushing out real filter or site edits the user may want to restore. It also adds a write that PERF-06's 'no native message except one revision check' budget does not count."
+  },
+  {
+    "file": "docs/09-data-architecture.md",
+    "line": 158,
+    "summary": "Restore commits the kept revision's UserPreferences, which now includes supersession pairs and seen sites, while merge treats both as grow-only unions. Restore and merge therefore disagree, and the stated invariants break.",
+    "failure_scenario": "Restoring a revision from before a supersession drops the pair. If the catalog has since dropped the bundled plugin, the old document becomes effective again and reads its hosts. If the catalog still has it, AdoptCatalog re-adds the pair at once, so the content differs from the kept revision and CFG-01's 'new revision's content equals the kept one's' fails. Concurrently, a union merge with another device's head brings the pair back. Seen markers also reappear as 'New'."
+  },
+  {
+    "file": "docs/18-risks-and-unknowns.md",
+    "line": 62,
+    "summary": "The risk row's mitigation says 'LEGAL-01 checks the shipped text' for the statement that new sites are on by default, but the LEGAL-01 gate in section 20 checks only document digests and the single-agreement journey, not what the summary says.",
+    "failure_scenario": "A release ships an agreement summary that omits the on-by-default disclosure. LEGAL-01 still passes, because it verifies digests and flow, not summary content. The mandatory disclosure in 31.5 item 2 then has no gate, which breaks AGENTS.md rule 4 ('Every mandatory rule needs a gate ... A rule without a gate is guidance only')."
+  },
+  {
+    "file": "docs/02-product-business-architecture.md",
+    "line": 234,
+    "summary": "REQ-SITE-CHOICE makes 'a bundled plugin that replaces an imported site the user turned off starts off' an absolute requirement, but the design admits a window where it starts on and reads the host.",
+    "failure_scenario": "Section 18's new risk row and the 'off arrives by sync' test case both concede that the bundled plugin can read h until the other device's off syncs. The REQ table, the authoritative definition, states no exception, so a SITE-01 property test written from the REQ cannot pass under the design."
+  },
+  {
+    "file": "docs/07-module-catalog-contracts.md",
+    "line": 90,
+    "summary": "While AdoptCatalog has not committed, or keeps failing, SiteStatus reports the bundled plugin as plain `Off`. The UI then shows 'Off. unpolar reads nothing here.' for a site the user never turned off, with nothing to say why.",
+    "failure_scenario": "After an update, a persistent store write failure or a repeated conflict keeps AdoptCatalog from committing. The new bundled plugin shows 'Off', so the user believes they turned it off and the true cause is hidden. The wording table has no row for this pending state."
+  },
+  {
+    "file": "docs/06-plugin-architecture.md",
+    "line": 403,
+    "summary": "The status string 'On. 3 filters run here.' with '(the count)' substituted gives the ungrammatical 'On. 1 filters run here.' for a single filter, because there is no singular form.",
+    "failure_scenario": "A site with exactly one active filter attached shows 'On. 1 filters run here.' in both the popup and the app. SITE-01's popup fixture tests, which assert each row's line, would lock in the wrong string."
+  },
+  {
+    "file": "docs/02-product-business-architecture.md",
+    "line": 234,
+    "summary": "REQ-SITE-CHOICE says the app 'names the hosts the document no longer covers', but supersession is whole-document, so the document covers none of its hosts. Section 6 and the wording table mean the hosts no bundled plugin covers.",
+    "failure_scenario": "Read literally, the app lists every host of the superseded document. With partial overlap (h1 covered by the bundled plugin, h2 not), the user is not told that h2 specifically is now unfiltered, which is the point of the notice."
+  },
+  {
+    "file": "docs/adr/0041-sites-on-by-default.md",
+    "line": 41,
+    "summary": "The ADR tags 'An explicit off survives replacement' as **[design choice]**, but the same rule is the owner's **[user requirement, 2026-11-29]** in docs/02 and in the ADR's own Context. It also lists only SITE-01 as changing, although this diff rewrites SITE-02 too.",
+    "failure_scenario": "Under AGENTS.md rule 5 (tag claims), a reviewer could treat a user requirement as a revisable proposal. The Consequences section also omits a changed gate (SITE-02), so rule-to-gate traceability is incomplete."
+  }
+]
+```</result>
+<usage><subagent_tokens>137666</subagent_tokens><tool_uses>19</tool_uses><duration_ms>180083</duration_ms></usage>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>a5f758e957153aad1</task-id>
+<tool-use-id>toolu_0137z2M341BLka1vLjbkf9ef</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/3b102213-1cbf-4555-8a82-573fe19328a0/tasks/a5f758e957153aad1.output</output-file>
+<status>completed</status>
+<summary>Agent "/code-review low --max-findings all site-default-…" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>I found 2 findings in the `site-default-on` docs diff. This was one diff pass with no verification; I scanned the 112 KB diff for on/off-default wording and did not read every hunk in full.
+
+1. `docs/27-functional-core-verification.md:553` — The diff deletes the "Imported sites" property row and adds a "Site choice" row in its place, instead of next to it. That drops the imported-site invariants: whole-document save only on a user command, the same bytes giving the same `SiteId`, the 32-document cap, removal leaving no copy and deleting no rows, and an unsupported `format` never being active. Nothing in the doc now requires generated tests for those rules, even though `ImportedSiteTransition` in docs/07 still states them. Only "saved off" should have changed.
+2. `docs/02-product-business-architecture.md:234` — REQ-SITE-CHOICE says a superseding bundled plugin "starts off on every device that off has reached". The new upgrade rows in `docs/06-plugin-architecture.md` (lines 388 and 393 of the diff) say otherwise: until the synced off arrives and `AdoptCatalog` commits, the bundled plugin is on and reads the host, or is `Paused(settingsPending)`. The requirement doesn't state that window, so the requirement table and the section 6 behaviour disagree on what happens before the off syncs.</result>
+<usage><subagent_tokens>75073</subagent_tokens><tool_uses>3</tool_uses><duration_ms>22854</duration_ms></usage>
+</task-notification>
