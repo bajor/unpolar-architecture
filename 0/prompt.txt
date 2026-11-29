@@ -1,0 +1,1 @@
+there should be enforeced check to have only one filter per top level domain www.example.com should have only 1 filter, if you want new filter and have one - you can replace it, but you cannot have 2 for example.com refactor architecture commit to main push
