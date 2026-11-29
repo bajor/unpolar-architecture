@@ -1,0 +1,78 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01M8M71ZW0R1DS4MEGDFBXCK6N",
+  "strategy": "manual-commit",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "agents/unpolar/AGENTS.md",
+    "agents/unpolar/perf/AGENTS.md",
+    "agents/unpolar/platform/apple/AGENTS.md",
+    "docs/01-executive-summary.md",
+    "docs/02-product-business-architecture.md",
+    "docs/03-system-context.md",
+    "docs/04-component-architecture.md",
+    "docs/05-monorepo.md",
+    "docs/06-plugin-architecture.md",
+    "docs/07-module-catalog-contracts.md",
+    "docs/08-ml-architecture.md",
+    "docs/09-data-architecture.md",
+    "docs/10-critical-data-flows.md",
+    "docs/12-technology-decisions.md",
+    "docs/18-risks-and-unknowns.md",
+    "docs/20-enforcement.md",
+    "docs/22-apple-verification.md",
+    "docs/23-feature-maps-and-formal-verification.md",
+    "docs/24-buildkite-automation.md",
+    "docs/25-roadmap.md",
+    "docs/31-privacy-consent-and-legal-notices.md",
+    "docs/33-r1-experiments.md",
+    "docs/adr/0034-inference-ships-in-r1.md",
+    "docs/adr/0040-configuration-sync-and-history.md",
+    "docs/adr/0043-icloud-sync-ships-in-r1.md",
+    "docs/r1-delivery/README.md",
+    "docs/r1-delivery/tasks/001-r1-delivery-contract.md",
+    "docs/r1-delivery/tasks/008-registry-and-release-scope.md",
+    "docs/r1-delivery/tasks/012-release-aware-ci.md",
+    "docs/r1-delivery/tasks/041-agreement-and-withdrawal-ui.md",
+    "docs/r1-delivery/tasks/057-storage-and-privacy-audit.md",
+    "docs/r1-delivery/tasks/061-user-guide-and-runbook.md",
+    "docs/r1-delivery/tasks/062-legal-and-store-declarations.md",
+    "docs/r1-delivery/tasks/083-sync-port-and-cloudkit.md",
+    "docs/r1-delivery/tasks/084-configuration-merge-and-history.md",
+    "docs/r1-delivery/tasks/085-sync-settings-and-two-device-journeys.md",
+    "docs/r1-delivery/tasks/P02-r1-component-layout.md",
+    "docs/r1-delivery/tasks/P05-platform-drift-skills.md",
+    "docs/specs/modules.example.yaml",
+    "docs/specs/steps.example.yml"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 168,
+    "cache_creation_tokens": 214616,
+    "cache_read_tokens": 13112641,
+    "output_tokens": 62133,
+    "api_call_count": 83
+  },
+  "redaction": {
+    "replacements": 0,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
