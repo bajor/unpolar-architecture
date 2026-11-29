@@ -51,8 +51,8 @@ values, so they carry no REQ tag.
 - **B6.** Given the `redactor` entry in `perf/memory-ledger.yaml`, when it
   is read, then it is either marked undecided or a value decided with the
   budget that cites a 33.18 record with all three finders in the handler,
-  and it never cites the M-2026-11-29 probe, which ran outside the
-  handler.
+  and its value never comes from the M-2026-11-29 probe, which ran outside
+  the handler.
 
 ## Architecture scenarios
 
@@ -63,8 +63,7 @@ values, so they carry no REQ tag.
   `docs/architecture/measurements/`.
 - **A3.** Given each of the three decisions, when the files that use it are
   read (section 31.2, PRIV-01's `redaction_p95_ms_per_item` in
-  `perf/budgets.yaml`, the `redactor` entry in `perf/memory-ledger.yaml`,
-  the PERF-07 fixtures and the capture profile), then
+  `perf/budgets.yaml`, the PERF-07 fixtures and the capture profile), then
   they hold the same value, and every other document links to its home
   instead of stating it.
 

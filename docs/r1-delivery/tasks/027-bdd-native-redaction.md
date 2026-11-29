@@ -65,9 +65,10 @@ Every scenario carries `@task-027`; B1 to B4, B7 and B8 also carry
   redactor constructs the storable-text type (TYPE-01).
 - **A3.** Given redaction of a fixture corpus, when the redactor's network
   traffic is observed, then it makes no request (REQ-NO-COLLECTION).
-- **A4.** Given the commit under test, when its sources are searched, then
-  no code calls `requestAssets`, and no name list, capitalization rule or
-  identifier pattern exists (the card's stop conditions).
+- **A4.** Given the commit under test, when the redactor's sources are
+  searched, then no code calls `requestAssets`, and no name list,
+  capitalization rule or ID-number pattern exists (the card's stop
+  conditions).
 
 ## Seeded deviations
 

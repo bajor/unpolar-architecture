@@ -29,12 +29,12 @@ with task 085, so no scenario here drives them.
 ## Behavior scenarios
 
 Every scenario carries `@task-084` and `@REQ-CONFIG-SYNC`; B3 also carries
-`@REQ-IMPORTED-SITES`, B2, B3 and B5 `@REQ-USER-FILTERS`, and A1 and A2
+`@REQ-IMPORTED-SITES`, B2, B3, B5 and B10 `@REQ-USER-FILTERS`, and A1 and A2
 `@REQ-SENSITIVE-BY-DEFAULT`.
 
-- **B1.** Given two heads with edits on both sides and swapped display
-  times, when the same edits arrive at two stores in every order, then both
-  stores hold one head with the same content and the same revision ID.
+- **B1.** Given three heads with edits on each, when the same edits arrive
+  at two stores in every order, then both stores hold one head with the same
+  content and the same revision ID.
 - **B2.** Given two offline stores that each add a filter for x.com, when
   they reconnect in either order, then the merged revision holds the filter
   of the head with the lower revision ID, and a conflict that names the rule
@@ -57,9 +57,11 @@ Every scenario carries `@task-084` and `@REQ-CONFIG-SYNC`; B3 also carries
   stay in the history, a restored filter whose domain no restored site covers
   is restored inactive, and content the current limits reject is listed and not
   restored; a restore against a stale head is a conflict.
-- **B7.** Given 150 committed revisions spread over two stores, when both
-  have synced, then each keeps the same 100 most recent revisions and no
-  definition or document that no kept revision refers to.
+- **B7.** Given 150 committed revisions spread over two stores, where one
+  of the 100 most recent in causal order has a display time earlier than
+  that of a revision outside them, when both have synced, then each keeps
+  the same 100 most recent revisions in causal order and no definition or
+  document that no kept revision refers to.
 - **B8.** Given a configuration erasure on one store while the other is
   offline with unsynced revisions, when the offline store reconnects, then
   every revision, definition, document and conflict from before the erasure
@@ -67,6 +69,10 @@ Every scenario carries `@task-084` and `@REQ-CONFIG-SYNC`; B3 also carries
 - **B9.** Given a revision whose new filter definition fails to store in the
   fake, when sync resumes, then the revision is not acknowledged, and the
   other store does not apply it until the definition is stored.
+- **B10.** Given a filter whose definition two heads edit differently, the
+  head with the higher revision ID having the later display time, when they
+  merge, then the merged revision keeps the whole definition of the head
+  with the lower revision ID, and a conflict holds the other whole.
 
 ## Architecture scenarios
 
@@ -75,7 +81,9 @@ Every scenario carries `@task-084` and `@REQ-CONFIG-SYNC`; B3 also carries
   none holds capture text, an OK sample, an event, a statistic, a consent
   record, Safari's website access or model weights.
 - **A2.** Given the same records, when they are read, then each question and
-  answer text, document's bytes and site identity is an encrypted value.
+  answer text, document's bytes and site identity is an encrypted value,
+  except a field the experiment 33.20 record names as refused, which the
+  agreement's sync disclosure then names.
 - **A3.** Given the commit under test, when PURE-01 runs, then the domain
   target of `filter-settings` imports no time API and no CloudKit API.
 - **A4.** Given the commit under test, when the repository is searched for
@@ -88,7 +96,9 @@ Every scenario carries `@task-084` and `@REQ-CONFIG-SYNC`; B3 also carries
 
 On disposable branches:
 
-- Choose the winning filter by display time: B1 fails.
+- Merge three heads in arrival order: B1 fails.
+- Choose the winning definition by the later display time: B10 fails.
+- Merge two definitions field by field: B10 fails.
 - Keep the filter of the head with the higher revision ID: B2 fails.
 - Drop a filter whose domain no site covers: B3 fails.
 - End a switch changed both ways on: B4 fails.
@@ -102,4 +112,4 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B9, A1 to A5 and the deviations above.
+B10, A1 to A5 and the deviations above.

@@ -29,13 +29,14 @@ writing a second one.
 ## Behavior scenarios
 
 Every scenario carries `@task-083`; B1 and B2 also carry `@REQ-MINUS-UNDO`,
-B3 `@REQ-DATA-VISIBILITY`, and B4 to B7 `@REQ-SENSITIVE-BY-DEFAULT`; B4 and
-B5 also carry `@REQ-INFORMED-CONSENT`.
+B3 and B6 `@REQ-DATA-VISIBILITY`, B4, B5 and B7
+`@REQ-SENSITIVE-BY-DEFAULT`, and B4 and B5 `@REQ-INFORMED-CONSENT`.
 
 - **B1.** Given two device stores of one account with marks and undos
-  committed on each, when they sync while the fake delivers duplicate,
-  reordered and late batches and the two clocks disagree, then both stores
-  hold the same captures and events, and no undone mark is active on either.
+  committed on each, and the device that undoes a mark has a clock behind
+  the device that made it, when they sync while the fake delivers duplicate,
+  reordered and late batches, then both stores hold the same captures and
+  events, and no undone mark is active on either.
 - **B2.** Given a capture whose content the fake stored while its event
   failed to store, when sync resumes, then the capture is not acknowledged
   until both are stored, and the other store never holds the content
@@ -43,10 +44,10 @@ B5 also carry `@REQ-INFORMED-CONSENT`.
 - **B3.** Given a row removed on one device after it synced, when the other
   device syncs, and a stale copy of the row's record then arrives, then the
   row stays removed on both devices.
-- **B4.** Given a fresh install that has not accepted the agreement, when
-  the app launches and the user then accepts the current agreement, then the
-  fake receives no record before the acceptance and receives the device's
-  records after it, with the sync setting on.
+- **B4.** Given records waiting in the outbox and an app update that
+  changes the agreement's version, when the port gets a lifecycle
+  opportunity before the user accepts the new version, then the fake
+  receives no record, and after the acceptance it receives them.
 - **B5.** Given records waiting in the outbox, when the user withdraws the
   agreement, and in another run turns sync off, and the port then gets a
   lifecycle opportunity, then the fake receives no record, and the records
@@ -67,11 +68,10 @@ B5 also carry `@REQ-INFORMED-CONSENT`.
   `device-sync` (REL-01, the card's stop condition).
 - **A3.** Given every record type the port writes, when the fake's stored
   records are read, then each field that section 31.1 lists as sensitive is
-  an encrypted value, and no record holds the consent record or Safari's
-  website access (PRIV-03).
-- **A4.** Given an SMK-01 journey with sync turned off, when SEC-01 observes
-  the network, then it records no CloudKit traffic (`@device`).
-- **A5.** Given the commit under test, when FORM-01 runs, then the capture
+  an encrypted value, except a field the experiment 33.20 record names as
+  refused, which the agreement's sync disclosure then names, and no record
+  holds the consent record or Safari's website access (PRIV-03).
+- **A4.** Given the commit under test, when FORM-01 runs, then the capture
   and sync model holds its invariants.
 
 ## Seeded deviations
@@ -81,16 +81,20 @@ On disposable branches:
 - Let the later wall-clock time win a merge of two events: B1 fails.
 - Acknowledge a capture when only its content is stored: B2 fails.
 - Drop the removal tombstone after the first sync: B3 fails.
-- Start the port before the agreement is recorded: B4 fails.
+- Run the port while the recorded agreement is outdated: B4 fails.
 - Upload the outbox after sync is turned off: B5 fails.
 - Upload the old queue to the new account: B7 fails.
 - Write one sensitive field as a plain value: A3 fails.
-- Let a removal in the capture and sync model be superseded by a stale
-  record: A5 fails.
+- Let the capture and sync model upload after consent is withdrawn: A4
+  fails.
+- Leave sync off after the agreement is accepted: task 083's SMK-01 journey
+  fails.
+- Send one record with sync off: task 083's SEC-01 journey fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B7, A1 to A5 and the deviations above. The handoff cites task 083's SMK-01
+B7, A1 to A4 and the deviations above. The handoff cites task 083's SMK-01
 journey, which shows a fresh install's sync on after acceptance and off after
-the user turns it off, and the experiment 33.20 record.
+the user turns it off, its SEC-01 journey, which observes no CloudKit traffic
+with sync off, and the experiment 33.20 record.

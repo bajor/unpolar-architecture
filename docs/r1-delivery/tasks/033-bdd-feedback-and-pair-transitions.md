@@ -45,14 +45,13 @@ consent and generations are inputs to the feature's public transitions.
 ## Architecture scenarios
 
 - **A1.** Given the generated `steps.yml`, when its steps are listed, then a
-  FORM-01 step names the local-capture model and MUT-01 steps name the
-  transition targets (GEN-01).
+  FORM-01 step checks the model task 033 registered and MUT-01 steps name
+  the transition targets (GEN-01).
 - **A2.** Given the commit under test, when PURE-01 runs, then the transitions
   read no clock, randomness or IO.
-- **A3.** Given the local-capture model and the transitions, when their
-  states are listed, then none is a sync, model, training, rhetoric-label or
-  category state, as task 033 excludes them; sync gets its own FORM-01
-  model in task 083.
+- **A3.** Given the transitions task 033 adds, when their states are
+  listed, then none is a sync, model, training, rhetoric-label or category
+  state, as task 033 excludes them.
 
 ## Seeded deviations
 

@@ -65,7 +65,8 @@ Every scenario carries `@task-074` and `@REQ-USER-FILTERS`; B1 also carries
 ## Architecture scenarios
 
 - **A1.** Given B2 to B5, B7 and B8, when the network traffic of the editor
-  and of Try it is observed, then they make no request (REQ-LOCAL-INFERENCE).
+  and of Try it is observed, then they make no request other than sync's
+  uploads to the user's private CloudKit database (REQ-LOCAL-INFERENCE).
 - **A2.** Given each starter template, when its wording is looked up in
   section 30.7, then it is wording the owner decided there.
 - **A3.** Given the editor and Try it screens, when the app's UX and visual

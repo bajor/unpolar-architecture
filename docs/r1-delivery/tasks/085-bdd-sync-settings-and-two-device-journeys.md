@@ -46,10 +46,13 @@ B5 `@REQ-DATA-VISIBILITY` and B4 `@REQ-SENSITIVE-BY-DEFAULT`.
   revision.
 - **B4.** Given sync turned off in Settings, when the user edits a filter and
   opens the history, then the edit applies on the device, the CloudKit fake
-  receives no record and no restore is offered.
-- **B5.** Given a restore and, in another run, a deletion of the
-  configuration with its history, when each completes, then the Collected
-  data screen shows the same rows and counts as before.
+  receives no record and no restore is offered; when the user turns sync on
+  again, the fake receives the edit.
+- **B5.** Given the configuration deleted with its history from Settings,
+  when the deletion completes, then the history lists no revision, the fake
+  holds no revision, definition, document or conflict, only the erasure
+  tombstone, and the Collected data screen shows the same rows and counts
+  as before.
 - **B6.** Given the history measurement record, when it is read, then it
   covers 1,024 filters and 32 documents on the floor devices, names the
   devices and the commit, and the section 18 row cites it.
@@ -73,6 +76,8 @@ On disposable branches:
 - Leave the site a restore turns on out of the preview: B2 fails.
 - Dismiss a conflict when the editor closes: B3 fails.
 - Offer restore while sync is off: B4 fails.
+- Stay off after the user turns sync on: B4 fails.
+- Leave the kept revisions in iCloud after the deletion: B5 fails.
 - Remove the collected rows with the configuration: B5 fails.
 - Log the restored filter's question: A2 fails.
 
@@ -80,5 +85,6 @@ On disposable branches:
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
 B6, A1 to A3 and the deviations above. The handoff cites task 085's SMK-01
-journeys for section 10's two acceptance scenarios and its SEC-01 check,
-which finds no fixture capture text in any configuration record.
+journeys for section 10's two acceptance scenarios, the second of which
+shows that a restore changes no collected row, and its SEC-01 check, which
+finds no fixture capture text in any configuration record.

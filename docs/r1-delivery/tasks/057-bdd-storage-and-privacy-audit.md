@@ -57,8 +57,8 @@ Every scenario carries `@task-057`; B1 to B3, B7 and B8 also carry
   unredacted fixture values and for the text of unmarked items other than
   the OK samples, then none holds them (`@device`).
 - **B7.** Given iCloud sync on, with captures, a removal and a configuration
-  edit synced, when the same files are listed, then the sync change state,
-  its outbox and the stored configuration follow the rule of B1
+  edit synced, when the same files are listed, then the sync outbox and
+  the stored configuration follow the rule of B1
   (`@device`).
 - **B8.** Given iCloud sync on and the actions of B4, when product-originated
   traffic is observed, then it reaches only the user's private CloudKit

@@ -76,7 +76,8 @@ also carry `@REQ-SITE-CHOICE`, B6 `@REQ-INFORMED-CONSENT`, and B9 and B10
   REQ-SENSITIVE-BY-DEFAULT).
 - **A2.** Given every import path, from pasting through confirming to
   removing, when the app's network traffic is observed, then it makes no
-  request (SEC-01).
+  request other than sync's uploads to the user's private CloudKit database
+  (SEC-01).
 - **A3.** Given an imported site removed in the app, when the popup is
   opened, then the site is absent there too, because both lists read the one
   imported-site revision in the store and keep no copy.
