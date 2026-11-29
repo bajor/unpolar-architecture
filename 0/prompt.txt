@@ -1,0 +1,1 @@
+do we anonimze data in runtime before stoying it with nsdatadectedctor fo rlinks email phoens postal addresse but no names and handles? if so anonimze names and handles also refacto rarchitecture commit ot main push
