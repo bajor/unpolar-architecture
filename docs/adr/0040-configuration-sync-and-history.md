@@ -1,11 +1,13 @@
 ---
 type: ADR
 status: Proposed
-amended_by: "0042 (the merge works on each site's list and holds filters it cannot place in a conflict)"
+amended_by: "0042 (the merge works on each site's list and holds filters it cannot place in a conflict), 0043 (ships in R1)"
 ---
 # ADR-0040: Configuration sync with a restorable history
 
-**Amended on 2026-11-29 by [ADR-0042](0042-site-filters-with-answer-choices.md):** the merge now merges each site's list and order instead of attachments, and a filter it would add past a site's cap, or one of an imported site the merged revision no longer holds, stays out of the revision in a conflict that keeps its full definition (section 9 rules 4 and 5). The text below is kept as decided then.
+**Amended on 2026-11-29 by [ADR-0042](0042-site-filters-with-answer-choices.md):** the merge now merges each site's list and order instead of attachments, and a filter it would add past a site's cap, or one of an imported site the merged revision no longer holds, stays out of the revision in a conflict that keeps its full definition (section 9 rules 4 and 5).
+
+**Amended on 2026-11-29 by [ADR-0043](0043-icloud-sync-ships-in-r1.md):** the configuration sync and its history ship in R1 instead of R3; the design is unchanged. The text below is kept as decided then.
 
 ## Context
 

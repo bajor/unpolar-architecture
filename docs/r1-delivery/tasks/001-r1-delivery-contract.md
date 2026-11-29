@@ -29,7 +29,8 @@ status: Planned
    and qualifies it, not its initial installation. Group P's verification
    gates already apply to this task's own changes.
 4. Clarify R1-only UI states, defaults, performance cases and legal wording; full
-   V1 examples must not cause sync, export or training dependencies to enter R1,
+   V1 examples must not cause export or training dependencies to enter R1, R1's
+   sync stays the scheduled `device-sync` scope ([ADR-0043](../../adr/0043-icloud-sync-ships-in-r1.md)),
    and R1's inference stays limited to the scheduled prebuilt defaults and
    validated imports ([ADR-0034](../../adr/0034-inference-ships-in-r1.md)).
 

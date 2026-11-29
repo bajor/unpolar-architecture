@@ -3,7 +3,7 @@
 **[design choice, 2026-11-17 UTC]** This is an executable planning backlog,
 not evidence of completed work or authorization to create the product repository,
 change account settings, merge, archive a repository or submit an app.
-All 119 active tasks are planned. Cards 006, 014, 024 and 026b are merged into
+All 122 active tasks are planned. Cards 006, 014, 024 and 026b are merged into
 group P and remain only as redirects. The source reviewed when drafting is
 architecture commit `0de279a79b9e118512fb25a0dafd426f2ec1b4e5`; group P was
 added from commit `e08ce921743713c47750868bd38fe517172aa9e2`; group I was added
@@ -32,7 +32,10 @@ sites; on 2026-11-29 UTC cards 026c, 061, 072a, 073, 073a, 074, 075 and
 081 changed when [ADR-0042](../adr/0042-site-filters-with-answer-choices.md)
 gave each site its own ordered filters of 2 to 5 answers. Card 010a, added on 2026-11-29 UTC, takes CMT-01 out of card 010 so
 the zero-comment rule has its own pre-commit and Buildkite acceptance on the
-shared `comments` check; card 011 now waits for it.
+shared `comments` check; card 011 now waits for it. Group K, cards 083 to
+085, was added on 2026-11-29 UTC, when
+[ADR-0043](../adr/0043-icloud-sync-ships-in-r1.md) moved iCloud sync into R1;
+card 057 now waits for 085.
 
 **[user requirement, 2026-11-18 UTC]** Group P runs first. It creates the
 generic simplicity and reuse skill first, then the monorepo, verification
@@ -85,6 +88,7 @@ group. Use the installed Entire help for publication and authorization rules.
 | G | YouTube and collected-data interface | 051 to 056, with 051a | `et/unpolar/unpolar`; 051 and 052 in `et/unpolar/unpolar-sites` |
 | I | Local inference, user filters and model management | 066 to 079, with 066a to 066f, 069a, 072a and 073a | `et/unpolar/unpolar-inference` for 066, 066a, 066c, 066d, 067 to 070, 069a, 072 and 078; `et/unpolar/unpolar-training` for 066b, 066e, 066f and 071; `et/unpolar/unpolar` for 072a, 073, 073a, 074 to 077 and 079 |
 | J | Imported sites | 080 to 082, with 080a and 082a | `et/unpolar/unpolar-sites` for 080 and 082; `et/unpolar/unpolar` for 080a, 081 and 082a |
+| K | iCloud sync | 083 to 085 | `et/unpolar/unpolar` |
 | H | Release evidence and authorized publication | 057 to 065 | `et/unpolar/unpolar` |
 
 If a selected generic skill or shared CI check needs a change, make a small
@@ -124,6 +128,10 @@ Legend: --> must merge before. Each box is one task card. (sites) and
                   |  [072a] ... [079]-->[080a] ... [082a]
                   |                                  |
                   |       +--------------------------+
+                  |       v
+                  |  [083]-->[084]-->[085]
+                  |                    |
+                  |       +------------+
                   |       v
                   |  [057] ... [062]-->[063] ... [065]
                   |                      ^
@@ -301,6 +309,16 @@ app's import cards come after the inference path
 - [081 Paste, preview and manage imported sites](tasks/081-site-import-and-list.md)
 - [082 The site-document engine](tasks/082-site-document-engine.md), in the sites repository
 - [082a Run imported sites through the pinned engine](tasks/082a-run-imported-sites.md)
+
+### K. iCloud sync
+
+Sync comes after the imported-site cards, because the configuration it
+carries includes the imported documents, and before the release cards, which
+audit it ([ADR-0043](../adr/0043-icloud-sync-ships-in-r1.md)).
+
+- [083 Sync port, CloudKit adapter and the sync setting](tasks/083-sync-port-and-cloudkit.md)
+- [084 Configuration merge, history and restore](tasks/084-configuration-merge-and-history.md)
+- [085 Sync settings, configuration history UI and the two-device journeys](tasks/085-sync-settings-and-two-device-journeys.md)
 
 ### H. Release
 

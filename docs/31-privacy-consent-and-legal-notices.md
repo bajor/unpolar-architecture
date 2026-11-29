@@ -19,7 +19,7 @@ not legal clearance.
 telemetry, advertising identifier, crash payload with content, model upload or
 captured text reaches the developer. Every byte unpolar reads or stores stays on
 the user's devices, in the user's own iCloud account (iCloud sync, on by
-default from R3, with an off switch), or in an export destination the user
+default from R1, with an off switch), or in an export destination the user
 chooses.
 
 **[assumption]** The developer's controller role needs an operation-specific
@@ -56,12 +56,12 @@ the performance records of personal models (8.7).
 
 1. **Stays under the user's control.** The boundary is who can read the
    data, not which device holds it: the user's devices and, while iCloud
-   sync is on (on by default from R3), the user's own private iCloud
+   sync is on (on by default from R1), the user's own private iCloud
    database. Nobody else
    can read it there, including the developer, because sync stores the
    sensitive fields as CloudKit encrypted values
    **[assumption: `CKRecord.encryptedValues` covers every field; verify before
-   R3, and if it cannot be shown, the sync screen says that Apple's iCloud
+   R1 ships, and if it cannot be shown, the sync screen says that Apple's iCloud
    holds the data and this claim is dropped]**.
    - **iPhone and iPad:** the App Group container, with iOS Data Protection
      `complete` (readable only while the device is unlocked). Capture happens
@@ -79,7 +79,7 @@ the performance records of personal models (8.7).
    computer backups (`isExcludedFromBackup`), because backups are on by
    default and would otherwise copy it off the device without the user acting.
    It reaches the user's iCloud only through iCloud sync, a setting that is
-   on by default from R3 and disclosed in the first-use agreement; the user
+   on by default from R1 and disclosed in the first-use agreement; the user
    can turn it off (31.5). A new device with sync turned off starts empty,
    and the agreement says so (31.5). The configuration history that lets the
    user restore earlier sites and filters
@@ -129,7 +129,7 @@ page --> [site plugin] --> {item text} --> [classifier] --> dim or show
                           [redactor] --+--> RedactedText --> [capture store]
                                        |                         |
                                        |                         v
-                                       |                 iCloud (R3, default on)
+                                       |                 iCloud (R1, default on)
                                        |                 export (R3, consent)
                                        |
                                        +--> cannot redact --> mark stored
@@ -142,8 +142,9 @@ page --> [site plugin] --> {item text} --> [classifier] --> dim or show
    extracted fields. Extraction and redacted storage obey the
    [capture window](09-data-architecture.md#capture-window) (BUDGET-04), without
    requiring a model. R1 has the local collection path and classification
-   beside it ([ADR-0034](adr/0034-inference-ships-in-r1.md)), with sync and
-   export added in R3.
+   beside it ([ADR-0034](adr/0034-inference-ships-in-r1.md)) and iCloud sync
+   ([ADR-0043](adr/0043-icloud-sync-ships-in-r1.md)), with export added in
+   R3.
 2. **Remove what Apple's data detector finds.** **[user decision,
    2026-11-12]** One `NSDataDetector` with the `.link`, `.phoneNumber` and
    `.address` types, created once per process and reused, finds URLs
@@ -291,8 +292,8 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
    another agreement: capture and the settings work at once, and personal
    training starts when the user chooses it (REQ-PERSONAL-OPTIN). iCloud sync
    is a setting, on by default; this agreement discloses it, and the user can
-   turn it off. Adding sync in R3 changes the agreement, so an upgrading user
-   accepts the new version before sync first runs (item 4). An export or
+   turn it off. R1's first agreement version already names iCloud, so no
+   upgrade has to accept a changed agreement for sync. An export or
    Premium upload names the
    destination and asks for confirmation each time, because REQ-TRANSFER-CONSENT
    requires it and the data can reveal

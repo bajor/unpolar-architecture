@@ -111,13 +111,14 @@ buildkite-agent pipeline upload --changed-files-path .ci/changed-files.txt
 - Performance steps (MODEL-02, MODEL-05, PERF-07, PERF-01) select on the
   **perf closure**: every module with `device_perf: true` and every module
   those depend on, transitively. In the example registry that is every module
-  except `device-sync` and `docs`; `filter-settings` is in it through
-  `content-filtering`, and `consent` through `filter-settings`.
+  except `docs`; `device-sync` and `training-export` are in it through
+  `platform-apple`, `filter-settings` through `content-filtering`, and
+  `consent` through `filter-settings`.
 - Five steps have no `if_changed` and run on every build: `make check-fast`,
   `make check-repo` (TRACE-01 and TINV-01 read the whole repository), the two
   shared-plugin checks and `policy-gate` (24.4).
 - The secure-delivery group runs the section 32 stage-B gates for the union of
-  the product closure and the device-sync dependency closure.
+  the product closure and the training-export dependency closure.
   Contract/policy/schema changes select the consumers too; GEN-01 checks labels.
 - The generator writes no path list by hand; every list above comes from
   `modules.yaml`. GEN-01 also fails when a gate with stage B in

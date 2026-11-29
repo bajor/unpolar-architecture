@@ -24,7 +24,9 @@ status: Planned
    withdrawal. Follow task 002's deletion path without implicit data erasure.
 3. Show the generated all-on site onboarding, where the user turns off any site, and qualified Safari access guidance.
    Explain paired samples, sensitivity and backup limitations without anonymity claims.
-4. Exclude active model, sync, export and training controls or notices suggesting
+4. Include the iCloud sync disclosure of section 31.5, because sync ships in R1
+   ([ADR-0043](../../adr/0043-icloud-sync-ships-in-r1.md)); its setting and history come in task 085.
+   Exclude active model, export and training controls or notices suggesting
    those capabilities already work. Task 062 later audits the completed behavior.
 
 ## Verification and evidence

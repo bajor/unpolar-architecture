@@ -90,6 +90,16 @@ modules:
     kind: feature
     languages: [swift]
     depends_on: [shared-contracts, feedback-collection]
+    requirements: [REQ-CONFIG-SYNC, REQ-SENSITIVE-BY-DEFAULT, REQ-DATA-VISIBILITY]
+    release: R1
+    device_perf: false
+  # Export left device-sync so that REL-01 can keep it out of R1 by module
+  # edge alone (ADR-0043).
+  - id: training-export
+    path: features/training-export
+    kind: feature
+    languages: [swift]
+    depends_on: [shared-contracts, device-sync]
     requirements: [REQ-TRANSFER-CONSENT, REQ-SENSITIVE-BY-DEFAULT, REQ-DATA-VISIBILITY, REQ-ENCRYPTED-TRANSIT]
     release: R3
     device_perf: false
@@ -103,7 +113,7 @@ modules:
     path: platform/apple
     kind: platform
     languages: [swift]
-    depends_on: [consent, content-filtering, feedback-collection, filter-settings, model-management]
+    depends_on: [consent, content-filtering, device-sync, feedback-collection, filter-settings, model-management, training-export]
     requirements: [REQ-DEVICE-FLOOR, REQ-OPEN-SOURCE, REQ-NO-COLLECTION]
     release: R1
     device_perf: true

@@ -7,10 +7,10 @@ status: Proposed
 **[design choice]** Actors execute effects; domain functions only return immutable
 state transitions and effect descriptions. All flows use the typed outcomes in
 [section 7](07-module-catalog-contracts.md). There is no product implementation yet.
-**[design choice]** These are the complete V1 flows: R1 captures locally, infers
-and imports prebuilt artifacts directly at step 4 of the model
-flow, without training; R3 adds sync/export, configuration sync and
-training steps 1 to 3
+**[design choice]** These are the complete V1 flows: R1 captures, infers,
+syncs the captures and the configuration, and imports prebuilt artifacts
+directly at step 4 of the model flow, without training; R3 adds the export
+(step 5 of the capture flow) and training steps 1 to 3
 ([release scope](25-roadmap.md#254-releases-after-bootstrap)).
 
 ```text
@@ -87,12 +87,12 @@ degraded status, not a fabricated classification.
 2. The persistence adapter validates then commits capture, causal event and outbox
    transactionally. Only then return saved-locally. A lost response retries the
    same ID; different bytes under an existing ID are rejected.
-3. Device-sync resumes during supported lifecycle opportunities. Cloud receipt
+3. Device-sync (R1) resumes during supported lifecycle opportunities. Cloud receipt
    confirms both content and event. Account change suspends the old partition.
 4. Other devices fetch and merge deterministically. Reordering/duplicates/clock
    skew cannot change the projection. Unresolved causal conflicts and undone marks
    are excluded from effective training input.
-5. The user exports a snapshot:
+5. The user exports a snapshot (R3, `training-export`):
    - **Which rows.** Exclude pairs due under the [retention policy](09-data-architecture.md#retention-policy).
      Expiry invalidates any affected confirmed snapshot before another batch is
      sent; rebuild and confirm again rather than silently shrinking the set.
@@ -206,7 +206,7 @@ forces local activation.
 
 ## Configuration sync and restore
 
-R3, with iCloud sync on. The rules each step relies on are in
+R1, with iCloud sync on. The rules each step relies on are in
 [section 9](09-data-architecture.md#configuration-sync-and-restorable-history).
 
 1. A user command in the app or the extension popup commits a new

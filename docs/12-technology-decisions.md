@@ -23,7 +23,7 @@ a bootstrap PR in [section 25](25-roadmap.md) qualifies it.
 | Fine-tuning and calibration | `basal-finetune` (LoRA), `basal-fuse-adapter`, `basal-export-gguf` and `basal-calibrate` from the basal engine pinned by tag, called by `local-training` in `et/unpolar/unpolar-training` on user-controlled or Premium hardware ([section 8.8](08-ml-architecture.md#88-personal-training-from-clustered-marks), [ADR-0036](adr/0036-separate-training-repository.md)) | Never shipped in the app; register inputs only ([section 14](14-licensing-strategy.md#commercial-use-register)) |
 | Derivation | `local-training derive`: a GGUF vocabulary trim once per primary (the stock base and each fused primary); if needed, PyTorch distillation and pruning of a student of pico's architecture on answers from the shipped primary GGUF | One training (ADR-0025); MODEL-04 lineage gate, MODEL-05 conversion check |
 | Persistence | Process-safe local store in the App Group behind feature-owned ports | Crash, concurrency and erasure tests required |
-| Sync (R3) | Account-partitioned CloudKit private database | Scheduling is opportunistic; local pending state explicit |
+| Sync (R1, [ADR-0043](adr/0043-icloud-sync-ships-in-r1.md)) | Account-partitioned CloudKit private database | Scheduling is opportunistic; local pending state explicit |
 | Apple interactive tools | Official `xcrun mcpbridge` | Discover the installed tool schema before use |
 | Apple scripted tools | `xcodebuild`, `simctl`, `devicectl`, `xcresulttool`, `xctrace` | Pin Xcode in the CI image; read installed help |
 | Performance | XCTest metrics, Instruments Power Profiler, `xctrace` | Physical devices only; see section 29 |

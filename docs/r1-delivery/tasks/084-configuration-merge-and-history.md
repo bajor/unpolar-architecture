@@ -1,0 +1,51 @@
+---
+id: "084"
+trail: K
+repository: et/unpolar/unpolar
+depends_on: ["083"]
+status: Planned
+---
+# 084. Configuration merge, history and restore
+
+**[design choice]** The sites, imported documents and filters converge as one configuration, and the user's iCloud keeps the 100 most recent revisions ([ADR-0040](../../adr/0040-configuration-sync-and-history.md), [ADR-0042](../../adr/0042-site-filters-with-answer-choices.md)).
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [Configuration sync and restorable history](../../09-data-architecture.md#configuration-sync-and-restorable-history) and [erasure](../../09-data-architecture.md#erasure-retention-and-undo)
+- [`ConfigurationMerge` and `ConfigurationRestore`](../../07-module-catalog-contracts.md#important-boundaries)
+- [CFG-01 and FORM-01](../../20-enforcement.md#203-gate-catalog)
+
+## Deliver
+
+1. Add `ConfigurationRevision`, `ConfigurationConflict`, `ConfigurationMerge`
+   and `ConfigurationRestore` to `filter-settings` as pure transitions over
+   the existing preference, filter and imported-site revisions.
+2. Store the revisions through `SyncPort`, acknowledging a revision only with
+   every definition and document it adds, and prune to the 100 most recent.
+3. Implement the configuration erasure epoch: the Settings erasure removes
+   the configuration and its history, and a device that was offline discards
+   its revisions from before the epoch.
+4. Add the configuration model of
+   [FORM-01](../../23-feature-maps-and-formal-verification.md#233-formal-checks-form-01).
+
+## Verification and evidence
+
+CFG-01's property tests over generated histories, its type tests that a
+`ConfigurationRevision` holds no capture, OK sample, event, consent record,
+Safari access or model weights, and the two-store integration tests against
+the CloudKit fake. FORM-01 checks the configuration model.
+
+## Stop conditions
+
+If experiment 33.20 shows the history does not fit at the limits, stop: the
+100 revisions are a REQ-CONFIG-SYNC number the owner decides. Do not resolve a
+conflict by wall-clock time or leave a configuration inactive until the user
+answers.
+
+## Acceptance
+
+Any arrival order of the same edits gives one head with the same ID on every
+store, never more than `max_filters_per_site` filters on one site, every
+addition is in the revision or in a shown conflict, and a restore adds a
+revision without removing one.

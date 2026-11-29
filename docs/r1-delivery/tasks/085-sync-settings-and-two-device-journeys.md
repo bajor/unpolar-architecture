@@ -1,0 +1,48 @@
+---
+id: "085"
+trail: K
+repository: et/unpolar/unpolar
+depends_on: ["084"]
+status: Planned
+---
+# 085. Sync settings, configuration history UI and the two-device journeys
+
+**[user requirement, 2026-11-29]** The user sees the same sites, imported documents and filters on every device, the conflicts a merge resolved, and the earlier configurations to restore (REQ-CONFIG-SYNC).
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [Configuration sync and restore](../../10-critical-data-flows.md#configuration-sync-and-restore), with its two acceptance scenarios
+- [Always reachable in Settings](../../31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use), item 7
+- [CFG-01 and SMK-01](../../20-enforcement.md#203-gate-catalog)
+- [Per-app UX verification](P10-per-app-ux-verification.md)
+
+## Deliver
+
+1. Add to Settings in both apps: the iCloud sync setting, the configuration
+   history with a preview of the differences and restore, the conflicts a
+   merge resolved, and the deletion of the filters and sites with their
+   history.
+2. Add SMK-01 journeys for both acceptance scenarios of section 10 on two
+   devices signed in to one test iCloud account.
+3. Measure the history at the 1,024-filter and 32-document limits on the
+   floor devices and record it against the
+   [section 18](../../18-risks-and-unknowns.md) row.
+
+## Verification and evidence
+
+Both section 10 scenarios pass on two devices: a Mac edit appears on the
+iPhone, and an overwrite synced to both devices is restored on both. A SEC-01
+check finds no fixture capture text in any configuration record. Record the
+history measurement with its devices and commit.
+
+## Stop conditions
+
+If two simulators cannot share one test account, run the journeys on
+physical devices in the release pipeline; never skip them.
+
+## Acceptance
+
+A user can turn sync off and on, see and restore an earlier configuration on
+either device, and see every conflict a merge resolved, and both CFG-01
+scenarios pass on two devices.

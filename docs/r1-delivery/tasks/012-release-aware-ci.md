@@ -42,4 +42,4 @@ Resolve a selection-policy ambiguity in task 001's authoritative rule first.
 ## Acceptance
 
 Generated CI and local validation agree, cannot silently omit current checks,
-and do not pull future sync, export or training work into R1.
+and do not pull future export or training work into R1.

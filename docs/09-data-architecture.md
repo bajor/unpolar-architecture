@@ -23,7 +23,7 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 | ConfigurationRevision | filter-settings; device-sync stores the history | Immutable combination of one `UserPreferences`, one `FilterRevision` and one `ImportedSiteRevision`, its parent revision IDs, committing device and display time; ID is the SHA-256 of its canonical encoding ([configuration sync](#configuration-sync-and-restorable-history)) |
 | ConfigurationConflict | filter-settings | Merge revision ID, element (`FilterId`, `SiteId` or document digest), both values, both devices and the rule that chose; what a merge could not apply, with its full content |
 | Sync state and delivery receipts | device-sync | Account partition, cloud change state, exact acknowledged IDs/digests, retry/consent scope |
-| DatasetSnapshot | device-sync | Exact eligible event IDs/digests, causal projection, schema/profile versions, sync boundary and the complete [batch index](32-secure-training-model-delivery.md#323-version-1-dataset-and-provider-protocol) digest |
+| DatasetSnapshot | training-export (R3), from the sync boundary device-sync reports | Exact eligible event IDs/digests, causal projection, schema/profile versions, sync boundary and the complete [batch index](32-secure-training-model-delivery.md#323-version-1-dataset-and-provider-protocol) digest |
 | Labelled decisions and filter lists | local-training, outside the product repository ([ADR-0036](adr/0036-separate-training-repository.md)) | Cluster constants, the Mac model tuple digest, the filter revision used, each kept cluster's size and its matched filter or suggestion, dropped-cluster count, and the yes and no example IDs ([section 8.8](08-ml-architecture.md#88-personal-training-from-clustered-marks)) |
 | ModelArtifact | model-management consumes trainer output | Starting model, purpose, basal lineage (base and any fused adapter), runtime/tokenizer/quantization, calibration file, trained and suggested filters, dataset/license manifest, signer and content digests; for a derived artifact, `derived_from`, recipe and derivation record digests instead of a training dataset; performance record digest ([section 8.7](08-ml-architecture.md#87-model-release-record)) |
 | Device activation | model-management | Device-local generation and validated complete artifact tuple; user authorization and previous tuple |
@@ -43,11 +43,12 @@ data rules it relies on:
    clocks never choose a winner. Concurrent contradictory heads remain
    unresolved and excluded until an explicit resolution.
 3. **Sync boundary.** Sync is partitioned by the user's account. iCloud sync
-   is on by default from R3; the first-use agreement discloses it and the
+   is on by default from R1
+   ([ADR-0043](adr/0043-icloud-sync-ships-in-r1.md)); the first-use agreement discloses it and the
    user can turn it off in Settings
    ([section 31.5](31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use))
    **[user requirement, 2026-11-28]**. An event and its content must be
-   cloud-confirmed before inclusion in a cross-device export. The export
+   cloud-confirmed before inclusion in a cross-device export. The R3 export
    reads the cloud-confirmed snapshot, covering every synced device; with
    sync turned off, export falls back to device-local and holds only this
    device's committed rows.
@@ -63,7 +64,7 @@ opportunity, not a deadline guarantee.
 
 ## Configuration sync and restorable history
 
-**[user requirement, 2026-11-29]** From R3 the user's plugin and filter
+**[user requirement, 2026-11-29]** From R1 the user's plugin and filter
 settings sync between their devices through iCloud, and an earlier
 configuration can be restored from iCloud (REQ-CONFIG-SYNC). The steps and
 the acceptance scenarios are in
@@ -243,9 +244,9 @@ cleared when its ownership scope ends. No cache dump of raw text or filter text 
 | Unmarked browsing text, except OK samples | No; bounded transient memory/IPC only | No | No | Synthetic fixtures only |
 | OK sample (one per minus mark, redacted, linked to its mark) | Yes | Yes when enabled/account available | Explicit authorized snapshot only | Synthetic/redacted reproduction only |
 | Marked capture (redacted text only, 31.2) + event | Yes | Yes when enabled/account available | Explicit authorized snapshot only | Synthetic/redacted reproduction only |
-| Settings/revisions (filtering and site switches) | Yes | Configuration sync and its 100-revision history (R3) | No | Synthetic only |
-| Filters (each site's list and order, questions, answers, filter gates, origin) | Yes | Configuration sync and its history, sensitive fields as encrypted values (R3) | Explicit authorized snapshot only, shown in its preview | Synthetic only |
-| Imported site documents | Yes | Configuration sync and its history, document bytes as encrypted values (R3) | No | Published or synthetic documents only |
+| Settings/revisions (filtering and site switches) | Yes | Configuration sync and its 100-revision history (R1) | No | Synthetic only |
+| Filters (each site's list and order, questions, answers, filter gates, origin) | Yes | Configuration sync and its history, sensitive fields as encrypted values (R1) | Explicit authorized snapshot only, shown in its preview | Synthetic only |
+| Imported site documents | Yes | Configuration sync and its history, document bytes as encrypted values (R1) | No | Published or synthetic documents only |
 | Safari website access, consent record | Safari and the device store, per device | No | No | Synthetic only |
 | Endpoint secrets and trust keys | Platform secure storage | No content-record copying | Protocol-scoped authentication only | Never |
 | Model choices, one for Mac and one for iPhone and iPad: release digest, model tuple hash, generation ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model) rule 6) | Yes | User configuration sync | No | Synthetic only |
@@ -277,7 +278,7 @@ through device/iCloud and known endpoint receipts, purge local caches/snapshots,
 and prevent stale replicas restoring erased content. Account and erasure epochs
 participate in projection.
 
-**[design choice, R3]** Configuration has the same split. Removing a filter or
+**[design choice, R1]** Configuration has the same split. Removing a filter or
 an imported site in the editor is an edit: the earlier revisions keep it, so a
 restore brings it back until the 100-revision history prunes it. Erasure is
 separate: deleting the filters and sites from Settings, or accepting that
@@ -295,7 +296,8 @@ replica or restore can bring the erased content back.
 **[user requirement, 2026-11-18; design choice for execution]** Automatic removal
 is off by default (REQ-DATA-VISIBILITY). `feedback-collection` owns the policy,
 expiry decisions and erasure. `device-sync` transports the policy and tombstones
-within the same account from R3; R1 is device-local. No other account's policy
+within the same account from R1, while sync is on; with sync off they stay on
+the device. No other account's policy
 applies, and an unresolved concurrent policy change pauses expiry.
 
 1. Store `KeepForever` or `DeleteAfter(days: PositiveDays)`, not a separate flag
@@ -317,7 +319,7 @@ applies, and an unresolved concurrent policy change pauses expiry.
    Never include due rows in a new export, even while physical removal is pending.
 4. Recheck policy and erasure generations in the deletion transaction. Remove the
    pair's retained payloads and invalidate pending fills and affected staged
-   snapshots through the existing tombstone path. R3 propagates these tombstones;
+   snapshots through the existing tombstone path. Sync propagates these tombstones;
    old replicas and retries cannot restore content. Disabling retention or extending
    its duration stops newly unauthorized expiry, never restores deleted rows.
 5. Expiry remains authorized after agreement withdrawal; erasure controls remain

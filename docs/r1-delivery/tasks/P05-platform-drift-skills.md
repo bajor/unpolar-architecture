@@ -28,7 +28,7 @@ started in task P04 for `platform-apple`, `platform-apple-ios`,
 1. Generate the five skills the same way as task P04, at
    `<component path>/.agents/skills/<module ID>-architecture-drift/SKILL.md`.
 2. Link the component rules: `platform/*` holds composition only and no
-   decisions; the apps carry no in-app device check (DEV-01), no sync, export
+   decisions; the apps carry no in-app device check (DEV-01), no export
    or training dependency in R1 and no model asset other than a scheduled
    prebuilt default (REL-01); the web extension is
    a thin adapter with no decisions and no `<all_urls>` (SITE-01); `perf`

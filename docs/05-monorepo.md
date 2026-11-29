@@ -159,8 +159,9 @@ messaging (section 5.6).
 Root `target_release` is the protected current milestone (R1 or R3; R2 is retired,
 [ADR-0034](adr/0034-inference-ships-in-r1.md)). The live
 registry lists only implemented requirement portions and real imports: R1 has no
-device-sync dependency and no training module at all
-([ADR-0036](adr/0036-separate-training-repository.md)), and its
+`training-export` dependency and no training module at all
+([ADR-0036](adr/0036-separate-training-repository.md),
+[ADR-0043](adr/0043-icloud-sync-ships-in-r1.md)), and its
 `model-management` edge appears
 only when inference ships ([ADR-0034](adr/0034-inference-ships-in-r1.md)); add
 those edges only

@@ -387,7 +387,7 @@ Legend: --> checked next, only when the previous condition holds
    The popup and the background
    display and relay that revision; they keep no second copy that could
    disagree.
-4. **Sync.** With iCloud sync on (R3), site choices and imported documents
+4. **Sync.** With iCloud sync on (from R1), site choices and imported documents
    sync with the filters as one configuration
    ([section 9](09-data-architecture.md#configuration-sync-and-restorable-history)),
    so a site imported on one device appears on the others with its switch. A

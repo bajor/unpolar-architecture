@@ -26,7 +26,9 @@ status: Planned
    hosting workflow. Keep publishing/access needs explicit and outside app data flow.
 4. Describe R1's local classification, user filters, model import and imported
    sites as shipped ([ADR-0034](../../adr/0034-inference-ships-in-r1.md)), and
-   remove any claim that R1 syncs, exports or trains. Keep existing owner
+   iCloud sync, on by default, as shipped ([ADR-0043](../../adr/0043-icloud-sync-ships-in-r1.md)), including the
+   iCloud storage in the App Privacy record; remove any claim that R1 exports
+   or trains. Keep existing owner
    decisions about legal review explicit, not claimed legal assurance.
 
 ## Verification and evidence

@@ -57,7 +57,7 @@ Stage 3   [33.6 arrival] [33.8 energy] [33.9 lifetime] [33.10 OS builds]
 
 Any time  [33.11 Safari] [33.12 gaming tier] [33.13 Mac pressure]
           [33.14 entire.com] [33.15 lab] [33.17 beta review]
-          [33.18 redaction]
+          [33.18 redaction] [33.20 CloudKit]
 
 When stage 1 or 2 leaves doubt about pico-t: [33.16 Julia-1 on Core ML]
 ```
@@ -85,6 +85,7 @@ alternative for iPhone and iPad.
 | 33.16 | Can Julia-1 run on Core ML in the handler? | A second iOS engine | iPhone Air, iPad Air M3 | [not started](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.17 | Does beta review accept the paste-import screen? | Imported sites in R1 | TestFlight | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.18 | Is redaction fast enough, and what does it detect in Polish? | The redaction budget | iPhone Air | [fail on time, pass on recall](measurements/2026-11-26-33-18-redaction/index.md), confirmed on the floor iPhone at p95 8.24 ms (2026-11-27) |
+| 33.20 | Do CloudKit encrypted values, the history size and two-device CI work for the synced types? | iCloud sync in R1 | Simulator, iPhone Air, MacBook Air M4 | Not started; added 2026-11-29 |
 
 ## 33.3 `pico-t` on the floor iPhone
 
@@ -474,6 +475,34 @@ one of three sessions yielded a usable rate, and the iPad and the Mac are
 wired and cannot discharge. One session died after three minutes when the
 wireless tunnel dropped, while the host command still exited 0, which
 33.15's unattended lab has to allow for.
+
+## 33.20 CloudKit for the synced types
+
+- **Question.** Does the private CloudKit database take every sensitive
+  field of the synced types (captures, OK samples, events, filter and
+  document revisions) as `CKRecord.encryptedValues`, what does the
+  100-revision configuration history weigh at the filter and document
+  limits, and can CI sign two simulators in to one test iCloud account?
+- **Why.** Since [ADR-0043](adr/0043-icloud-sync-ships-in-r1.md) iCloud sync
+  ships in R1. The claim in
+  [section 31.1](31-privacy-consent-and-legal-notices.md#sensitive-by-default)
+  that nobody else can read the synced data rests on encrypted values, and
+  CFG-01's two acceptance scenarios need two devices on one account
+  ([section 18](18-risks-and-unknowns.md)).
+- **Method.** A minimal app on the simulator, the floor iPhone and the floor
+  Mac writes one record of each synced type with every sensitive field as an
+  encrypted value, then commits one configuration at 1,024 filters and 32
+  documents 100 times with one small edit each; then two simulators sign in
+  to one test account.
+- **Record.** Per field type, accepted or refused as an encrypted value; the
+  history's bytes, record sizes and any record-size or quota error; whether
+  two simulators share the account.
+- **If one fails.** A field that cannot be encrypted: the sync disclosure in
+  the agreement says that Apple's iCloud holds it, and the claim in
+  section 31.1 is dropped, as that section requires. A history that does not
+  fit: the 100 revisions are a REQ-CONFIG-SYNC number, so the owner decides
+  before task 084 starts. Two simulators cannot share an account: CFG-01's
+  journeys run on physical devices in the release pipeline, never skipped.
 
 **Acceptance:** each experiment has a dated measurement record with its rows
 and its pass or fail result; a failed experiment names the R1 change or the

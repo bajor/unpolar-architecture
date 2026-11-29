@@ -24,8 +24,8 @@ status: Planned
 2. Validate schema, stable IDs, unique ownership, path traversal, case aliases and
    symlink escapes. Include tools and documentation in the ownership policy.
 3. Permit only implemented requirement portions and actual imports. Reject unknown
-   IDs/dependencies, an R1 edge to device-sync and any training module, which
-   belongs to `et/unpolar/unpolar-training`
+   IDs/dependencies, an R1 edge to `training-export` ([ADR-0043](../../adr/0043-icloud-sync-ships-in-r1.md)) and any
+   training module, which belongs to `et/unpolar/unpolar-training`
    ([ADR-0036](../../adr/0036-separate-training-repository.md)). Record the
    requirement portions that repository delivers, with the commit it pins,
    instead of claiming them here (TRACE-01).

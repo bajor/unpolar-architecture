@@ -413,7 +413,7 @@ Rules:
    the R3 toolkit. A user's iPhone and iPad model need not be derived from
    their Mac model. The project's and Premium's iPhone and iPad models are
    always derived from a trained Mac model (REQ-ONE-TRAINING). Both devices
-   ask the same filters (synced from R3); a Mac model and an iPhone and iPad
+   ask the same filters (synced from R1); a Mac model and an iPhone and iPad
    model chosen separately answer them separately.
 6. **Release file and model choices [design choice].**
    - *Manifest and signature.* A release is one manifest, `release.json`, and
@@ -453,8 +453,8 @@ Rules:
      against the generation it read; a conflicting save is re-read and shown,
      not overwritten. Without sync, each device keeps its own choices.
    - *When.* Follow [section 25.4](25-roadmap.md#254-releases-after-bootstrap):
-     prebuilt defaults and local user imports in R1; project model production
-     and synced choices in R3.
+     prebuilt defaults, local user imports and synced choices in R1; project
+     model production in R3.
 7. **Cost.** With `pico-t` the iOS side of a personal model is a
    vocabulary trim of its fused weights, with no training **[assumption: a
    conversion of minutes]**. Training is `basal-finetune` on pico, which

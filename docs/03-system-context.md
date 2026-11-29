@@ -47,8 +47,10 @@ the live path ([section 30](30-inference-placement.md)). The process ceiling
 and lifetime are measured first, in Phase 0
 ([section 25.3](25-roadmap.md#253-phase-0-feasibility-measurement)), against
 the budgets in [section 29](29-device-performance.md).
-R1 uses only the local collection boundaries below; inference and external
-boundaries start at their [scheduled releases](25-roadmap.md#254-releases-after-bootstrap).
+R1 uses the local collection boundaries below and, since
+[ADR-0043](adr/0043-icloud-sync-ships-in-r1.md), the CloudKit one; inference
+and the other external boundaries start at their
+[scheduled releases](25-roadmap.md#254-releases-after-bootstrap).
 
 | Boundary | Allowed data | Authority and restrictions |
 |---|---|---|

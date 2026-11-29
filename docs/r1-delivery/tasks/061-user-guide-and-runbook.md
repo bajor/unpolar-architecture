@@ -28,7 +28,10 @@ status: Planned
    templates, dim and reveal with the covering filter's name, the statement
    that results can be wrong, choosing, importing and rolling back each
    platform's model, and adding, switching and removing an imported site.
-2. Explain local-only storage, backup exclusion and platform protection limits
+   Document iCloud sync as shipped ([ADR-0043](../../adr/0043-icloud-sync-ships-in-r1.md)): on by default after the
+   agreement, the off switch, what syncs and what stays on each device, and
+   the configuration history with restore and its deletion.
+2. Explain device and private iCloud storage, backup exclusion and platform protection limits
    accurately. Do not present redaction as anonymity or R1 as the full future V1.
 3. Consolidate the existing feature runbook into the local `verify-unpolar` skill:
    explicit destinations, synthetic fixtures, reset procedure and observable results.
@@ -48,5 +51,5 @@ functionality must be labeled unsupported, not documented as an available contro
 ## Acceptance
 
 A reader can reproduce and verify the shipped R1 collection, privacy, filter,
-model and imported-site controls from the guide without hidden setup, and the
-guide claims no sync, export or training capability.
+model, imported-site and sync controls from the guide without hidden setup, and
+the guide claims no export or training capability.

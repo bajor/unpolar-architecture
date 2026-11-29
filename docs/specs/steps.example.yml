@@ -61,6 +61,7 @@ steps:
       - features/filter-settings/**
       - features/model-management/**
       - features/device-sync/**
+      - features/training-export/**
       - features/feedback-collection/**
       - shared/contracts/**
     steps:
@@ -219,6 +220,26 @@ steps:
           queue: macos
         timeout_in_minutes: 30
 
+  - group: ":outbox_tray: training-export"
+    key: training-export
+    if_changed:
+      - features/training-export/**
+      - features/device-sync/**
+      - features/feedback-collection/**
+      - features/filter-settings/**
+      - shared/contracts/**
+    steps:
+      - label: "training-export: swift module-check, export preview and snapshot (TYPE-01 TEST-01 PROP-01 VIEW-01 PAIR-01)"
+        command: make module-check MODULE=training-export LANG=swift
+        agents:
+          queue: macos
+        timeout_in_minutes: 20
+      - label: "training-export: swift mutation on changed files (MUT-01)"
+        command: make module-mutation MODULE=training-export LANG=swift
+        agents:
+          queue: macos
+        timeout_in_minutes: 30
+
   - group: ":globe_with_meridians: platform-web-extension"
     key: platform-web-extension
     if_changed:
@@ -245,6 +266,7 @@ steps:
       - features/filter-settings/**
       - features/model-management/**
       - features/device-sync/**
+      - features/training-export/**
       - shared/contracts/**
     steps:
       - label: "xcodebuild test: iOS simulator, no Premium secrets (APL-01 OSS-01)"
@@ -307,6 +329,8 @@ steps:
       - features/consent/**
       - features/filter-settings/**
       - features/model-management/**
+      - features/device-sync/**
+      - features/training-export/**
       - shared/contracts/**
     steps:
       - label: "model bytes in the built extension (MODEL-02)"
@@ -342,6 +366,7 @@ steps:
       - features/filter-settings/**
       - features/model-management/**
       - features/device-sync/**
+      - features/training-export/**
       - shared/contracts/**
     steps:
       - label: "floor iPhone: baseline and candidate (PERF-09)"
@@ -384,6 +409,8 @@ steps:
       - features/consent/**
       - features/filter-settings/**
       - features/model-management/**
+      - features/device-sync/**
+      - features/training-export/**
       - shared/contracts/**
     command: make perf-engine DEVICE_CLASS=floor-iphone RUNS=3 && buildkite-agent annotate --context perf-floor-iphone < build/perf/floor-iphone/annotation.md
     agents:
@@ -406,6 +433,8 @@ steps:
       - features/consent/**
       - features/filter-settings/**
       - features/model-management/**
+      - features/device-sync/**
+      - features/training-export/**
       - shared/contracts/**
     command: make perf-engine DEVICE_CLASS=floor-mac RUNS=3 && buildkite-agent annotate --context perf-floor-mac < build/perf/floor-mac/annotation.md
     agents:

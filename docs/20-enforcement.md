@@ -66,7 +66,7 @@ sites repository's own hooks and build
 repository's PR build only for a gate with stage B.
 All commands are proposed `make` targets in the product repository, except
 those with stage T, I or S, which are those repositories' own.
-`make check` selects the section 32 targets below for device-sync,
+`make check` selects the section 32 targets below for training-export,
 model-management, Apple adapters and shared-contract changes and their affected
 closure. Release mode runs applicable section 32 gates, including APP-01. Schema and
 policy changes are protected inputs, not a way to skip the consuming modules.
@@ -76,9 +76,9 @@ policy changes are protected inputs, not a way to skip the consuming modules.
 
 | First required | Gate cases |
 |---|---|
-| R1 | Repository/build gates; consent, site activation, local capture/undo/removal, local capture FORM-01, BUDGET-04, privacy, storage, licensing of bundled tokenizer and model assets (LIC-01), collection performance including PERF-09 and Apple submission. Since [ADR-0034](adr/0034-inference-ships-in-r1.md) also the inference cases: MODEL gates, DEC-01, DEC-02, FILTER-01, FILTER-02, inference PERF-01/PERF-08/PERF-10 and BUDGET-03; model TOK-01, CON-02 model schema and SEC-02 downloads; model activation FORM-01. Imported sites add SITE-02 and the imported cases of SITE-01, PERF-04, PERF-06, PRIV-01, PRIV-03 and BUDGET-04 ([ADR-0035](adr/0035-imported-site-plugins.md)) |
+| R1 | Repository/build gates; consent, site activation, local capture/undo/removal, local capture FORM-01, BUDGET-04, privacy, storage, licensing of bundled tokenizer and model assets (LIC-01), collection performance including PERF-09 and Apple submission. Since [ADR-0034](adr/0034-inference-ships-in-r1.md) also the inference cases: MODEL gates, DEC-01, DEC-02, FILTER-01, FILTER-02, inference PERF-01/PERF-08/PERF-10 and BUDGET-03; model TOK-01, CON-02 model schema and SEC-02 downloads; model activation FORM-01. Imported sites add SITE-02 and the imported cases of SITE-01, PERF-04, PERF-06, PRIV-01, PRIV-03 and BUDGET-04 ([ADR-0035](adr/0035-imported-site-plugins.md)). Since [ADR-0043](adr/0043-icloud-sync-ships-in-r1.md) also the sync cases: CFG-01, the sync cases of PAIR-01, VIEW-01, PRIV-03 and SEC-01, and the sync and configuration models of FORM-01 |
 | R2 | Retired on 2026-11-24; its cases are listed under R1 |
-| R3 | Sync/export cases of PAIR-01, VIEW-01, FILTER-01, PRIV and SEC gates; CFG-01; DATA-01, CON-02 datasets, training cases of MODEL-04/TOK-01/DEC-01, CAT-01, TOOL-01 and sync and configuration FORM-01 |
+| R3 | Export cases of PAIR-01, VIEW-01, FILTER-01, PRIV and SEC gates; DATA-01, CON-02 datasets, training cases of MODEL-04/TOK-01/DEC-01, CAT-01 and TOOL-01 |
 
 Mixed gates run their shipped cases, not empty placeholder suites. Local and CI
 selection use the same scope; future cases are not reported as passing. All
@@ -165,7 +165,7 @@ connected CI and human protection ([section 24.7](24-buildkite-automation.md#247
 | SEC-01 | No browsing-data egress or persistence without consent | Network, filesystem and diagnostic observation in smoke journeys, including a journey with iCloud sync off that observes no CloudKit traffic; fail text, filter questions, probabilities or vectors in diagnostic output | Buildkite step | B R |
 | POL-01 | Gate configuration changes need a human | Protected paths (20.4) insert a block step | Buildkite step | B |
 | PKG-01 | New third-party dependency needs a human | Lock file is a protected path | Buildkite step | B |
-| REL-01 | Releases contain only their scheduled capabilities and retain prior protections | `tools/repo check-release` compares registry `target_release`, real imports, generated steps and sealed payload scope; fixtures reject an R1 sync or export dependency, any training code or training dependency at all ([ADR-0036](adr/0036-separate-training-repository.md)), a model asset that is not a scheduled prebuilt default, a lowered scope and a missing current gate; SMK-01 proves R1 captures with no model activated and imports with no training CLI | `make check-fast`, `make check`; release pipeline | C P B R |
+| REL-01 | Releases contain only their scheduled capabilities and retain prior protections | `tools/repo check-release` compares registry `target_release`, real imports, generated steps and sealed payload scope; fixtures accept an R1 `device-sync` edge and reject an R1 `training-export` dependency ([ADR-0043](adr/0043-icloud-sync-ships-in-r1.md)), any training code or training dependency at all ([ADR-0036](adr/0036-separate-training-repository.md)), a model asset that is not a scheduled prebuilt default, a lowered scope and a missing current gate; SMK-01 proves R1 captures with no model activated and imports with no training CLI | `make check-fast`, `make check`; release pipeline | C P B R |
 
 Failure behavior for every gate: nonzero exit, the failing file and rule ID in
 the output, and no automatic retry except for a lost Buildkite agent. An empty
