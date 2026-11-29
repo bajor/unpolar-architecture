@@ -1,0 +1,19 @@
+<pasted_content id="2f4e">
+Refactor the R1 filter contract. Each website/plugin has an ordered set of
+0–10 questions. Each question has 2–5 editable answer choices. The user can
+edit the question and select which answers should dim an item, including
+multiple answers.
+
+Evaluate every active question assigned to the item’s site. Changing the
+hiding answers or threshold should reuse cached probabilities. Changing the
+question text or answer choices requires fresh inference. Reordering answers
+must preserve which ones the user selected.
+
+Update the editor, runtime contract, ADR-0039 references and delivery tasks.
+Cover 10 questions on X plus 10 on YouTube, rejection of an 11th on either
+site, and acceptance of exactly 2 or 5 choices with rejection of 1 or 6.
+</pasted_content id="2f4e">
+
+
+
+commit push to main when done
