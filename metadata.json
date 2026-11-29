@@ -25,7 +25,7 @@
     "docs/adr/0039-filters-attach-to-sites.md",
     "docs/adr/0040-configuration-sync-and-history.md",
     "docs/adr/0042-site-filters-with-answer-choices.md",
-    "docs/adr/0044-one-filter-per-domain.md",
+    "docs/adr/0045-one-filter-per-domain.md",
     "docs/context/glossary.md",
     "docs/r1-delivery/README.md",
     "docs/r1-delivery/tasks/061-user-guide-and-runbook.md",
@@ -36,6 +36,7 @@
     "docs/r1-delivery/tasks/075-dim-reveal-and-presentation.md",
     "docs/r1-delivery/tasks/079-inference-performance-qualification.md",
     "docs/r1-delivery/tasks/081-site-import-and-list.md",
+    "docs/r1-delivery/tasks/084-configuration-merge-and-history.md",
     "docs/specs/budgets.example.yaml",
     "docs/specs/licenses.example.yaml",
     "docs/specs/secure-delivery.schema.json"
@@ -50,11 +51,11 @@
     }
   ],
   "token_usage": {
-    "input_tokens": 178,
-    "cache_creation_tokens": 212711,
-    "cache_read_tokens": 15413850,
-    "output_tokens": 80168,
-    "api_call_count": 89
+    "input_tokens": 46,
+    "cache_creation_tokens": 36515,
+    "cache_read_tokens": 5985594,
+    "output_tokens": 14497,
+    "api_call_count": 23
   },
   "redaction": {
     "replacements": 0,
