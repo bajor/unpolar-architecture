@@ -46,7 +46,7 @@ without a human unblocking the build.
 | Inference profiles | Both run in the Safari extension handler with weights mapped read-only, on llama.cpp with Accelerate: Metal on the Mac, CPU only on iPhone and iPad. Mac: stock basal-omni-pico. iPhone and iPad: pico with a trimmed vocabulary, or a distilled student of pico's architecture if the spike requires it; Julia-1 on Core ML is a candidate second engine that needs the owner's decision (30.3) | [30](30-inference-placement.md), caps in [29.3](29-device-performance.md#293-budgets-and-hard-caps), [ADR-0022](adr/0022-inference-placement.md) |
 | Filters and prompts | The user writes at most one filter for each registrable domain (`www.example.com` and `example.com` share one), and a new one replaces it; each filter is a question with 2 to 5 answers they edit, one or several of which hide an item; each item is asked, at run time in basal's format, the active filter of its page's domain. No prompt is baked into a model and nothing is shortened for speed | [30.5](30-inference-placement.md#305-filters-at-inference), [ADR-0033](adr/0033-user-filters-with-gates.md), [ADR-0042](adr/0042-site-filters-with-answer-choices.md), [ADR-0045](adr/0045-one-filter-per-domain.md) |
 | Training | Only the Mac model is trained, with basal's own `basal-finetune`, `basal-export-gguf` and `basal-calibrate`, keeping the question in the prompt; the iPhone and iPad model is derived from it with the same architecture, never trained on labels | [8.10](08-ml-architecture.md#810-one-training-derived-ios-model), [ADR-0025](adr/0025-one-training-derived-ios-model.md) |
-| Model quality | Not evaluated or compared, and nobody labels collected data; every model passes the same device checks, and the user can reveal, roll back or remove it | [8.2](08-ml-architecture.md#82-what-replaces-evaluation), [ADR-0029](adr/0029-llm-named-clusters-no-evaluation.md) |
+| Model quality | Nobody labels collected data. From R3 the pipeline measures every model it trains against the original it was trained from, on the user's own held-out marks and a public test suite, and releases only a model it can show to be no worse; a Premium user can go back to any release Premium delivered. Every model passes the same device checks, and the user can reveal, roll back or remove it | [8.9](08-ml-architecture.md#89-measurement-against-the-original), [ADR-0047](adr/0047-measured-training-and-premium-model-history.md), [ADR-0029](adr/0029-llm-named-clusters-no-evaluation.md) |
 | Price and openness | Free, permanently; Premium managed fine-tuning is the only paid offer. Apache-2.0 except Premium code, which is closed and built only after R1 to R3. Users can train models themselves and import them | [2.1](02-product-business-architecture.md#21-the-two-operating-modes), [ADR-0027](adr/0027-free-app-closed-premium-service.md) |
 | Privacy and consent | The developer receives no user data; captured text is redacted on the device before storage; one mandatory agreement before first use; every export and upload is confirmed | [31](31-privacy-consent-and-legal-notices.md) |
 | Sites | One bundled site plugin per website, only X in R1 ([ADR-0044](adr/0044-r1-bundles-only-x.md)), written in `et/unpolar/unpolar-sites` and built into the signed extension; that repository also publishes site documents for users to paste. The user can add a site unpolar does not ship by pasting one declarative site document, which bundled code interprets; the app downloads and executes nothing. Every supported site is on by default, including sites added by updates and imported sites, and the user turns each one off or on in the extension popup or the app; an explicit off is kept, and Safari's per-site access still gates each one | [6](06-plugin-architecture.md), [ADR-0028](adr/0028-site-plugins-and-site-choice.md), [ADR-0035](adr/0035-imported-site-plugins.md), [ADR-0038](adr/0038-site-plugins-repository.md), [ADR-0041](adr/0041-sites-on-by-default.md) |
@@ -58,7 +58,7 @@ without a human unblocking the build.
 |---|---|
 | R1 | Apps, local collection and local filtering: consent, X site controls, imported site documents, minus/undo, redaction, storage, viewing, removal and statistics; local inference, user filters with their filter gates, dim/reveal, compatible prebuilt bundled defaults, validated model import, choice and rollback; iCloud sync, on by default with an off switch, including the sites and filters with a restorable history ([ADR-0034](adr/0034-inference-ships-in-r1.md), [ADR-0035](adr/0035-imported-site-plugins.md), [ADR-0043](adr/0043-icloud-sync-ships-in-r1.md)) |
 | R2 | Retired on 2026-11-24: its scope is in R1, and R3 keeps its number |
-| R3 | Consented export, dataset-tuned models and the complete self-hosted training/derivation framework in `et/unpolar/unpolar-training` |
+| R3 | Consented export, dataset-tuned models and the complete self-hosted training, derivation and measurement framework in `et/unpolar/unpolar-training` |
 
 The releases order delivery so that each can be solid before the next starts;
 every requirement in [section 2](02-product-business-architecture.md) is kept.
@@ -83,7 +83,11 @@ move training into R1 ([release boundary](25-roadmap.md#254-releases-after-boots
    budget that 33.6 informs (30.5, [ADR-0039](adr/0039-filters-attach-to-sites.md)).
 3. macOS reports a handler memory limit that it did not enforce in the test;
    the Mac cap assumes it can be enforced.
-4. Model quality is never measured, by the owner's decision.
+4. The stock models' answer quality is not measured. From R3 a trained
+   model is measured against its original, but the margins
+   that define "worse" and the minimum number of test pairs are not set, and
+   a user with little data may get no release
+   ([8.9](08-ml-architecture.md#89-measurement-against-the-original)).
 5. The App Store also admits Apple silicon devices weaker than the tested
    ones. They are unmeasured and rely on the caps, the governor and fail-open
    behavior ([section 29.5](29-device-performance.md#295-device-coverage)).

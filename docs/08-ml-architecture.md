@@ -4,13 +4,17 @@ status: Proposed
 ---
 # 8. Models: filters, training and device checks
 
-**[user requirement, 2026-11-14, amended 2026-11-20]** No model is evaluated
-for quality or compared with another model, and nobody labels collected data
+**[user requirement, 2026-11-14, amended 2026-11-20 and 2026-11-30]** Nobody
+labels collected data
 ([ADR-0029](adr/0029-llm-named-clusters-no-evaluation.md)). The user writes
 the filters the model is asked
-([ADR-0033](adr/0033-user-filters-with-gates.md)). A model is accepted when
-it passes the device checks (8.5), and the user judges it by using it (8.2).
-Its answers are predictions, not objective annotations or factual verdicts.
+([ADR-0033](adr/0033-user-filters-with-gates.md)). The pipeline measures
+every model it trains against the original it was trained from and releases
+only a model that passes that measurement (8.9, REQ-MEASURED-RELEASE,
+[ADR-0047](adr/0047-measured-training-and-premium-model-history.md)). A
+device accepts a model when it passes the device checks (8.5), whoever made
+it, and the user judges it by using it (8.2). Its answers are predictions,
+not objective annotations or factual verdicts.
 
 **[design choice]** R1 consumes prebuilt artifacts and owns their validation
 ([ADR-0034](adr/0034-inference-ships-in-r1.md));
@@ -48,34 +52,45 @@ the weights with `basal-fuse-adapter` and converted with `basal-export-gguf`
 **[design choice]** unpolar follows that route, fuses and exports every
 adapter before any device runs it, refits the temperatures on the exported
 model because the user's thresholds compare against these probabilities (8.3),
-and reads none of the accuracy reports (8.2).
+and measures the exported model itself rather than reading those tools'
+accuracy reports (8.9).
 
 Each profile model's on-device runtime (llama.cpp through `BasalRuntime`, from
 the pinned inference repository,
 [ADR-0037](adr/0037-inference-repository.md)) must be demonstrated on device;
 a Python, MLX or GGUF release alone does not prove iOS support.
 
-## 8.2 What replaces evaluation
+## 8.2 What decides whether a model is used
 
-**[user requirement, 2026-11-14, kept on 2026-11-20]** There is no benchmark
-steward, no annotator, no human-labeled holdout, no quality threshold, no
-quality metric and no comparison between models. What remains is mechanical:
+**[user requirement, 2026-11-14, amended 2026-11-30]** There is still no
+benchmark steward, no annotator and no human-labeled holdout: nobody labels
+anything for unpolar. Three things decide, each with its own owner:
 
 - **Device checks** (8.5) decide whether a model can run: size, memory,
   runtime envelope, conformance with basal's contract, numerical validity
-  after conversion, lineage and signature.
+  after conversion, lineage and signature. The app runs them on every model,
+  whoever made it.
+- **The measurement** (8.9) decides whether the pipeline releases a model it
+  trained: it must be shown to be no worse than its original on pairs kept
+  out of training and on a public test suite. The framework runs it, for the
+  project, a self-hosted user and Premium alike. Import validates the digest
+  and shape of a record a release lists, like any listed blob, and the app
+  shows it; a model is never admitted or refused for a record's values or
+  for lacking one (REQ-USER-MODELS).
 - **The user decides** whether a model and a filter are useful: a covered
   item can always be revealed (REQ-REVEAL-PRECEDENCE), the app says which
   filter covered it, "Try it" shows a filter's answers on the user's own
   collected rows before the filter is saved, and each device can roll back
   or return to its starting model (section 10).
-- **The app is honest about it:** it shows the filters a model was trained
-  on (8.7) and says that results can be wrong (section 31.5).
-- **Reports are not used.** `basal-finetune` prints held-out accuracy before
-  and after training and `basal-calibrate` prints its own figures; the
-  framework neither stores, shows, compares nor gates on them (8.8).
 
-What nobody measures, and the consequences, are recorded once in
+The app is honest about all three: it shows the filters a model was trained
+on and its measurement record (8.7), and says that results can be wrong
+(section 31.5). `basal-finetune` and `basal-calibrate` print accuracy figures
+of their own; the framework does not gate on them, because they are computed
+on the part that fits the temperatures and before the model is exported
+(8.8, 8.9).
+
+What the measurement cannot show, and the consequences, are recorded once in
 [section 18](18-risks-and-unknowns.md).
 
 ## 8.3 Filters and the cover decision
@@ -188,6 +203,24 @@ budgets (section 29): artifact bytes, load increment, peak footprint and
 per-item latency for a fixture filter set. It holds no quality numbers. The
 release lists it by digest, and the app shows it in the model history.
 
+Every model the pipeline trained also has a **measurement record** (8.9),
+which the release lists by digest and the app shows next to the performance
+record. It holds numbers and digests only, never a row's text or a model's
+answer to one row:
+
+| Part | Content |
+|---|---|
+| Identity | Metrics version, the candidate's and the original's tuple hashes, the profile, the framework tag and the basal tag |
+| Inputs | Snapshot digest, test split digest, the count of test pairs per trained filter, the count of pairs kept out with the test pairs, and the retention suite's digest and case counts |
+| Constants | Test share, minimum test pairs, confidence level, resample count, seed and each margin, as the run used them, and the digest of the constants file they came from |
+| Statistics | For each gated statistic, overall and per trained filter or language: the original's value, the candidate's value, the difference, its lower bound and the margin |
+| Diagnostics | Cover shares, Brier score and calibration error of both models (8.9), not gated |
+| Verdict | `noWorse`, or `unproven` with the statistics that failed |
+
+A model nobody measured (a basal model as published, `pico-t` of the stock
+base, or a user's import without a record) has none, and the app shows it as
+not measured.
+
 ## 8.8 Personal training from clustered marks
 
 **[user requirement, 2026-11-14 and 2026-11-20; design choice where
@@ -206,14 +239,19 @@ hardware or in Premium:
    silently training on a subset. Rows are data, never instructions: they
    enter a model only as a format-2 state, which the contract treats as data
    (30.4).
-2. **Cluster.** Remove exact and near duplicates, embed each marked row with
+2. **Split [design choice].** Before anything else reads the rows, the
+   framework sets the test pairs aside (8.9). A test pair takes no part in
+   clustering, matching, the wording of a suggestion, training, the
+   temperature refit or a distillation. Which pairs are test pairs depends
+   only on their own identifiers, never on a seed or on the run.
+3. **Cluster.** Remove exact and near duplicates, embed each marked row with
    the Mac model (the mean of its last hidden layer over the state's tokens
    **[design choice]**) and cluster the embeddings. Clusters below the
    minimum size are dropped; their pairs train nothing. The clustering method
    and minimum size are framework constants, the same for every user and for
    Premium, and recorded in the release record **[design choice; values not
    set]**.
-3. **Match [design choice].** For each kept cluster the Mac model answers one
+4. **Match [design choice].** For each kept cluster the Mac model answers one
    `choice` question with a fixed-size sample of the cluster as the state:
    which of the user's filters these posts match, with each distinct
    question as one option, so a question the user wrote for two domains is
@@ -221,7 +259,7 @@ hardware or in Premium:
    wins, and the cluster's filters are every filter that asks that question,
    each with its own answers and hiding answers
    ([ADR-0042](adr/0042-site-filters-with-answer-choices.md)).
-4. **Suggest [design choice].** A cluster that matches no filter becomes a
+5. **Suggest [design choice].** A cluster that matches no filter becomes a
    suggested filter. Its candidate phrases are the cluster's highest-scoring
    n-grams by class-based TF-IDF
    ([Grootendorst 2022](https://arxiv.org/abs/2203.05794)), and the Mac model
@@ -229,7 +267,7 @@ hardware or in Premium:
    names what the posts share. The suggestion is "Does this post contain: the
    phrase?" with the yes/no/maybe answers and the default threshold. No model
    writes text, and nobody reviews suggestions before the user sees them.
-5. **Examples [user requirement, 2026-11-14, adapted 2026-11-20].** Each
+6. **Examples [user requirement, 2026-11-14, adapted 2026-11-20].** Each
    marked row in a kept cluster is a yes example for each of its cluster's
    filters (matched or suggested), and its OK sample is a no example for the
    same filters. Only complete pairs are used, so yes and no examples are
@@ -240,13 +278,19 @@ hardware or in Premium:
    most probable for that row, and of a no example the non-hiding answer it
    finds most probable for its OK sample **[design choice]**; for a
    yes/no/maybe filter that is yes, and no or maybe.
-6. **Train.** `basal-finetune` on the examples, starting from the user's
-   starting model: a LoRA adapter on the decoder's linear layers, the loss
-   on the option codes, both option orders, and its default held-out quarter
-   split by pair. No category head and nothing baked: the question stays in
-   every prompt, so the adapter improves answers to the user's questions and
-   the model can still be asked new ones.
-7. **Fuse, export and calibrate [design choice].** `basal-finetune` already
+   Each test pair is then given a cluster by the clustering method's own rule
+   for a row it did not cluster **[design choice]**. A test pair of a kept
+   cluster becomes test decisions for that cluster's filters: the same
+   prompts, with no gold answer, labelled only by which row of the pair was
+   marked. A test pair that is given no cluster, or a dropped one, is not
+   measured.
+7. **Train.** `basal-finetune` on the examples of step 6, starting from the
+   user's starting model: a LoRA adapter on the decoder's linear layers, the
+   loss on the option codes, both option orders, and its default held-out
+   quarter split by pair, which is the calibration part. No category head and
+   nothing baked: the question stays in every prompt, so the adapter improves
+   answers to the user's questions and the model can still be asked new ones.
+8. **Fuse, export and calibrate [design choice].** `basal-finetune` already
    writes the merged weights next to the adapter (`basal-fuse-adapter` does
    the same for an adapter that arrives alone), and basal's GGUF engines
    refuse an unfused adapter (8.1). `basal-export-gguf --outtype q8_0` writes
@@ -254,17 +298,21 @@ hardware or in Premium:
    about 1.5 GB **[computed: 811.8 MB / 1.0625 x 2 bytes]**, over the 900 MB
    Mac cap. `fused_adapter_sha256` records the adapter that was merged. `basal-calibrate` then refits the temperatures on the held-out
    quarter against that GGUF served by `basal-serve --mode gguf`, and the
-   release ships that file. Its accuracy and threshold reports are discarded
-   (8.2).
-8. **Derive.** The iPhone and iPad model follows 8.10.
-9. **Check and package.** `check` runs the device checks (8.5); `package`
-   writes one release with the models, the trained and suggested filters and
-   the release record (8.7, 8.10 rule 6).
-10. **Too little data.** When no cluster reaches the minimum size, or the
+   release ships that file. Its accuracy and threshold reports are not the
+   measurement and are discarded (8.2).
+9. **Derive.** The iPhone and iPad model follows 8.10.
+10. **Measure.** `measure` asks each trained model and its original the test
+    pairs and the retention suite, and writes each model's measurement record
+    and verdict (8.9). Only a model whose verdict is `noWorse` is released.
+11. **Check and package.** `check` runs the device checks (8.5); `package`
+    writes one release with the models that passed both, the trained and
+    suggested filters and the release record (8.7, 8.10 rule 6).
+12. **Too little data.** When no cluster reaches the minimum size, the
     held-out quarter is below the framework's minimum for refitting
-    temperatures **[design choice; value not set]**, the framework writes no
-    release and reports how many complete pairs it found. It never asks the
-    user to label anything.
+    temperatures, or the test pairs are below the minimum for measuring
+    **[design choice; values not set]**, the framework writes no release and
+    reports how many complete pairs it found. It never asks the user to label
+    anything.
 
 Import is staged, and activation is explicit on each device. Disabling
 adaptation restores the starting model. New exports contain currently retained
@@ -274,11 +322,214 @@ training again, and it can still be asked any filter (REQ-PERSONAL-OPTIN).
 Self-hosted runs and Premium use the same steps and constants
 (REQ-PREMIUM-SAME-TOOLS).
 
-## 8.9 Evaluation plan
+## 8.9 Measurement against the original
 
-This section was removed on 2026-11-14 with every quality evaluation
-([ADR-0029](adr/0029-llm-named-clusters-no-evaluation.md)). Device cost is
-measured as before (8.5, [section 29](29-device-performance.md)).
+**[user requirement, 2026-11-30; design choice where marked]** Every model
+the pipeline trains is measured against its original before release, and
+only a model shown to be no worse is released (REQ-MEASURED-RELEASE,
+[ADR-0047](adr/0047-measured-training-and-premium-model-history.md)). The
+sources behind each choice, and the options rejected, are in the
+[research note of 2026-11-30](research/2026-11-30-measuring-trained-models.md).
+Device cost is measured separately, as before (8.5,
+[section 29](29-device-performance.md)).
+
+**Terms.**
+
+- *Candidate*: a model the run trained, as the tuple a release would ship:
+  the exported GGUF with its own calibration file.
+- *Original*: the starting model the run trained from, on the same profile.
+  The Mac candidate's original is the starting Mac tuple, and the iPhone and
+  iPad candidate's original is the iPhone and iPad tuple of the same starting
+  release: for stock basal, pico and `pico-t`. When the starting release
+  holds no iPhone and iPad tuple, as a user's imported Mac model may not, the
+  original is the model the run's own derivation recipe makes from the
+  starting Mac tuple, calibrated the same way as the candidate. An original
+  is not gated, because nothing was trained to produce it.
+- *Passes the measurement*: has the verdict `noWorse` (below). A model that
+  fails it is *withheld*: it is in no release.
+- *Objective*: computed by a fixed, published procedure from labels that
+  existed before the run and that no person and no model assigned for it.
+- *Hide probability*: for one item and one filter, the sum of the calibrated
+  probabilities of the filter's hiding answers, the number the cover decision
+  compares with the threshold (8.3).
+
+Both tuples answer through `basal-serve --mode gguf` with their own
+calibration files, so the measurement reads the probabilities a device would
+compare with the user's threshold, not training-time weights (8.10 rule 1).
+
+**Statistics [design choice].**
+
+| Statistic | Asked on | What it says | Gates a release |
+|---|---|---|---|
+| Separation | Test pairs | The chance that the model gives a marked row a higher hide probability than an OK sample of the same filter, which is the area under the ROC curve; a tie counts half | Yes |
+| Decision at the user's settings | Test pairs | With the filter's hiding answers and threshold as exported, or a suggested filter's own hiding answers and the default threshold: the mean of the share of marked rows covered and the share of OK samples left visible (balanced accuracy) | Yes |
+| Retention | Retention suite | Separation on a public test suite that nothing is trained on, against the suite's published labels | Yes |
+| Diagnostics | Test pairs | Share of marked rows covered, share of OK samples covered, Brier score of the hide probability and expected calibration error in 10 bins | No |
+
+Separation does not depend on the threshold, which the user can change
+without training again; the decision statistic is what the user sees at the
+settings they exported. Both keep the order of two models, in expectation,
+when some OK samples are items the user would have marked had they read
+them; precision has no such guarantee (research note, section 3). Each is
+computed for every trained filter and averaged over the filters, weighted by
+their test pairs.
+
+**Test pairs [design choice].**
+
+1. The unit is the group: all pairs whose marked rows carry one `group_id`
+   ([section 32.3](32-secure-training-model-delivery.md#323-version-1-dataset-and-provider-protocol)).
+   A group is a test group when a hash of that `group_id` and the
+   framework's fixed salt falls below the test share, and its pairs are the
+   test pairs. The rule reads no seed, no other row and nothing about the
+   run, so a test pair of one snapshot is a test pair of every later
+   snapshot to the same destination that still holds it, and no later model
+   of that user trains on it. A whole group is on one side, so nothing is
+   lost by keeping a group together.
+2. Kept out with the test pairs, and not measured: every other pair that
+   holds a row with the `group_id` of a test pair's OK sample, and every
+   other pair that holds a row whose stored text is an exact or near
+   duplicate of a test pair's row, marked row or OK sample, by the duplicate
+   rule of 8.8 step 3. No test row has a group member or a copy among the
+   rows a model learns from. The record counts the pairs kept out this way.
+3. Test pairs and the pairs of item 2 reach neither clustering,
+   `basal-finetune`, `basal-calibrate` nor a distillation (8.10 rule 2).
+   `basal-finetune` divides the rest into the training part and its held-out
+   quarter, which refits the temperatures (8.8 steps 7 and 8). The parts are
+   disjoint.
+4. Each test pair is asked the filters of the cluster it is given (8.8 step
+   6). A test pair that is given no cluster, or a dropped one, is not
+   measured. A trained filter that no test pair is asked is not measured
+   either, and the record says so.
+
+How even the split is, and how many pairs item 2 keeps out, depends on what
+the export puts under one `group_id`. Section 32.3 calls it an opaque
+grouping key and does not say; it has to before R3
+([section 18](18-risks-and-unknowns.md)).
+
+**Dataset-tuned starting models.** The same statistics apply to held-out
+items of the approved datasets such a model is tuned on, with the datasets'
+published labels in place of the marks. How those labels become examples,
+which identifier the split hashes, and which retention suite is independent
+of the tuning data belong to the dataset-tuned recipe, which is not
+specified yet ([section 18](18-risks-and-unknowns.md)). Until it is, the
+pipeline releases no dataset-tuned model.
+
+**Retention suite [design choice].** The English HateCheck functional tests
+(3,728 cases) and the Polish tests of Multilingual HateCheck (3,815 cases):
+sentences their authors wrote for testing, each with a published label,
+hateful or non-hateful, under CC BY 4.0 **[verified, 2026-11-30]**
+([register](14-licensing-strategy.md#commercial-use-register); research
+note, section 4). Each case is asked one fixed yes or no question in its own
+language, and the statistic is the mean of the two languages' separation.
+The question texts and the suite's digests are part of the metrics version.
+Only `measure` reads the suite: it never trains or calibrates a model
+(MEAS-01). Its authors describe it as a diagnostic that complements tests on
+real posts. Here a drop shows that training damaged an ability the original
+had; a pass does not show that the model answers other questions well.
+
+**Verdict [design choice].** For each gated statistic the framework takes the
+difference, candidate minus original, on the same items, and the one-sided
+95% lower bound of that difference from a paired bootstrap. It draws the
+test groups with replacement, all pairs of a group together and each pair
+keeping every filter it is asked. For the suite it draws templates within
+each language, all cases of a template together and a case without a
+template on its own, because cases of one template are not independent. It
+recomputes both models' statistic on every draw and takes the 5th percentile
+of the differences. A model's verdict is one of:
+
+- `noWorse`: every gated statistic's lower bound is at or above minus
+  that statistic's margin.
+- `unproven`: at least one lower bound is below it; the verdict names which.
+  The model may have measured lower or higher than its original: what failed
+  is the proof.
+
+A run that cannot be measured (8.8 step 12) ends as too little data, with no
+verdict and no record. The three statistics must all pass, each at the 95%
+level, and that needs no correction for testing three times, because the
+release requires every one of them (research note, section 5). The burden of
+proof is on the candidate.
+With few test pairs the bound is wide, so the candidate must measure clearly
+better to pass. With many, it passes unless it lost more than the margin.
+
+Example **[computed, with a normal approximation in place of the bootstrap;
+hypothetical inputs]**: a run has 200 test pairs. Against the original, the
+candidate decides 50 pairs better by one row and 10 pairs worse by one row,
+so the decision statistic rises by 0.100 with a standard error of 0.018, and
+the lower bound is +0.070: the model passes with any margin. Had it decided
+15 pairs better and 13 worse, the rise would be 0.005 and the lower bound
+-0.017: the model passes with a margin of 0.02 and is withheld with a margin
+of 0.01.
+
+**Constants [design choice].** The same for every user, the project and
+Premium, protected in the training repository and copied into every record:
+
+| Constant | Value |
+|---|---|
+| Metrics version | 1 |
+| Confidence of each lower bound | 95%, one-sided, the level basal's own tools use for their bounds |
+| Bootstrap resamples and seed | 10,000 and one fixed seed |
+| Test share | One fifth of the groups. When groups are alike in size, at most three fifths of the pairs train and one fifth refits the temperatures **[computed: 0.8 x 0.75 and 0.8 x 0.25]**, less the pairs kept out with the test pairs |
+| Minimum test pairs of a run | Not set |
+| Margin of each gated statistic | Not set |
+
+The unset values come from the constants study (research note, section 7),
+which the ML owner runs on approved public data before R3 ships. `measure`
+reads the constants only from the protected constants file of its own tag
+and refuses to run while one is unset. The command has no option, input or
+environment variable for a constant, the split or the seed, so a run cannot
+be repeated with other settings until it passes. Every record carries the
+digest of the constants and suite it was computed with, and `package`
+refuses a record whose digest is not that of the protected file. Tests pass
+fixture constants and a synthetic fixture suite to the function the command
+wraps, and their records cannot be packaged (MEAS-01).
+
+**Outcome.**
+
+| Mac model | iPhone and iPad model | Release |
+|---|---|---|
+| Passes the measurement and the device checks | Passes both | Both models |
+| Passes both | Fails either | What 8.10 rule 4 decides for a missing iPhone and iPad model. A starting model is not released, because it must be complete on every device (REQ-MODEL-CHOICE) |
+| Fails either | Any | None |
+
+Every run writes a run report: the measurement record of each model it
+measured, passed or failed, or the reason it ended as too little data. A
+release lists only the records of the models it holds.
+
+The framework has no override: the release of a run never holds a withheld
+model. A user whose model was withheld keeps the model they run and can train
+again after collecting more. What a device accepts is unchanged (8.5):
+admission at import never depends on a record's values or on its presence
+(MEAS-02). Weights a user made outside the pipeline have no record, and the
+app shows them as not measured.
+
+**What the measurement does not show.**
+
+- It measures agreement with what the user marked and scrolled past, not
+  whether an answer is true (8.3).
+- An OK sample is an item the user did not mark, not one they approved. The
+  more OK samples the user would have marked, the more a measured difference
+  understates the true one, so a margin stands for a larger true loss
+  (research note, section 3).
+- It compares with the original and sets no floor: a model that is no worse
+  than an original which answers the filter badly passes.
+- With few test pairs the bootstrap bound is itself less reliable, which is
+  why a minimum is a constant and the constants study checks the bound at
+  that minimum (research note, sections 5 and 7).
+- The filter a test pair is asked comes from the cluster it is given and
+  from the Mac model's own match of that cluster (8.8 steps 4 and 6). Pairs
+  of dropped clusters, and filters no test pair is asked, are not measured.
+- The verdict is for the model as a whole. One filter can lose while the
+  mean over the filters holds; the record shows each filter's values.
+- Stored rows hold placeholders where the live model reads names (31.2), so
+  a measured value is not the value on a live page.
+- The retention suite asks one kind of question in templated sentences.
+- Each bound holds for one run, and every run of a user is tested on the
+  same growing set of test pairs. Over many runs, as when Premium trains
+  again and again or a self-hosted user trains twice on one snapshot, the
+  chance that some run passes by luck grows. Premium runs one job for one
+  snapshot and recipe (32.3); nothing limits the number of snapshots.
+
+These limits are accepted in [section 18](18-risks-and-unknowns.md).
 
 ## 8.10 One training, derived iOS model
 
@@ -330,8 +581,11 @@ a gold answer. The spike (30.10) chooses one of two kinds once:
   exact-pieces check as a correctness test of the trim and reports the
   divergence over the fixture corpus as each model tokenizes it
   ([section 20](20-enforcement.md#203-gate-catalog)); the product owner sets
-  the divergence that is acceptable, since no model is evaluated
-  ([ADR-0029](adr/0029-llm-named-clusters-no-evaluation.md)).
+  the divergence that is acceptable for `pico-t` of the stock base, which is
+  an original and is not gated by 8.9. A `pico-t` of a trained primary is
+  also measured against the original iPhone and iPad model (8.9). From R3
+  every record holds the originals' own values on the retention suite, which
+  shows what the trim costs there; that number gates nothing in R1.
 
 ```text
 Legend: --> produces or feeds; [ ] artifact or data; ( ) pipeline step.
@@ -384,14 +638,17 @@ Rules:
    Comments for English, scrubbed of personal data. No approved Polish source
    exists, and the synthetic corpus cannot be produced because basal models
    do not write text (section 14). A personal derivation adds the user's own
-   collected rows, which stay on user hardware or in Premium. Start at
+   collected rows, except the test pairs and the pairs kept out with them
+   (8.9), which stay on user hardware or in Premium. Start at
    100,000 items **[assumption]**.
-3. **Device checks only.** A derived artifact passes the device checks (8.5)
-   and records its lineage (MODEL-04). `pico-t` must also match pico on
-   prompts whose tokenization uses only kept merges (MODEL-05), which is a
-   conversion check.
-   A student is not evaluated against labels or compared with its teacher for
-   quality, and no threshold gates it.
+3. **Device checks and measurement.** A derived artifact passes the device
+   checks (8.5) and records its lineage (MODEL-04). `pico-t` must also match
+   pico on prompts whose tokenization uses only kept merges (MODEL-05), which
+   is a conversion check.
+   A model derived from a trained primary is measured like that primary: on
+   the same test pairs and retention suite, against the original of its own
+   profile (8.9). It is not measured against its teacher; how far it moved
+   from the teacher is MODEL-05's report.
 4. **Personal derivation.**
    - *With `pico-t`* (default): step 2 trims the user's fused Mac GGUF. No
      training runs; the trimmed file passes the device checks before release.
@@ -399,7 +656,9 @@ Rules:
      user's fused primary over the user's rows and filters; it is fused into
      the student and exported before release, under the same iOS caps.
 
-   A derivation that fails the device checks produces no iOS model. A
+   A derivation that fails the device checks, or whose model fails the
+   measurement against the original iPhone and iPad model (8.9), produces no
+   iOS model. A
    self-hosted or Premium run then writes a release with only the Mac model
    and says why; iPhone and iPad keep the model they run. For a new starting
    model (stock or dataset-tuned) the project ships no release, because every
@@ -471,22 +730,41 @@ Rules:
    A self-hosted GPU is expected to be faster **[assumption]**. The 12B
    naming pass of the previous design is gone. Premium runs the same steps;
    only a student makes derivation a per-user cost **[assumption]**.
-8. **Premium uses the same tools [user requirement, 2026-11-14]
-   (REQ-PREMIUM-SAME-TOOLS).** Premium (after R3,
+8. **Premium uses the same tools and keeps a model history [user
+   requirement, 2026-11-14, amended 2026-11-30] (REQ-PREMIUM-SAME-TOOLS,
+   REQ-PREMIUM-MODEL-HISTORY).** Premium (after R3,
    [section 25.4](25-roadmap.md#254-releases-after-bootstrap)) runs the
-   framework (8.11) pinned by tag, with the same steps, constants and device
-   checks as a self-hosted run:
-   1. Each run trains on everything the user uploaded so far (8.8) and
-      derives the iPhone and iPad model (rule 4).
-   2. Premium delivers the release and its trained and suggested filters
-      without evaluating or comparing it. The user activates it explicitly on
-      each device (section 2.0) and can roll back on the device as before
+   framework (8.11) pinned by tag, with the same steps, constants,
+   measurement and device checks as a self-hosted run:
+   1. Each run trains on everything the user uploaded so far (8.8), derives
+      the iPhone and iPad model (rule 4) and measures both against the
+      original (8.9).
+   2. Premium delivers a release only with models that passed the
+      measurement, with its trained and suggested filters and its
+      measurement records. When the Mac model is withheld, the run delivers
+      nothing: Premium deletes the withheld weights when the run ends and
+      keeps the run report, which the app shows with the reason. Premium adds
+      no measurement, margin or override of its own.
+   3. The user activates a delivered release explicitly on each device
+      (section 2.0) and can roll back on the device as before
       ([section 10](10-critical-data-flows.md#train-validate-activate-and-roll-back)).
-   3. Premium keeps the data a user uploaded, and the releases it produced
-      for that user, until the user asks from the app for their removal.
+   4. Premium keeps the data a user uploaded, the releases it delivered to
+      that user and the reports of its runs, until the user asks from the
+      app for their removal.
+   5. **Model history.** The app lists every release Premium delivered to
+      the user and still keeps, newest first, each with its date, trained
+      filters and measurement records. The user can download and activate
+      any of them on each device, including one that measured lower than
+      another or than the model the device runs, and can remove one release
+      or all of them. Premium and the app never rank, recommend, activate or
+      hide a delivered release by its measurements. Records of two runs were
+      measured on different test pairs, and the app says so next to them
+      **[design choice]**. A withheld model was never delivered and is not
+      in the history.
 
    Premium adds no model capability that self-hosting lacks
-   ([ADR-0027](adr/0027-free-app-closed-premium-service.md)).
+   ([ADR-0027](adr/0027-free-app-closed-premium-service.md)): a self-hosted
+   user keeps their own release files and imports any of them again.
 
 **Why the iOS model keeps pico's architecture.** The owner requires the same
 architecture on every device and questions asked at run time (ADR-0032).
@@ -497,9 +775,11 @@ pruning with distillation is the published route when more must go
 
 ## 8.11 Open-source training framework
 
-**[user requirement, 2026-11-12, 2026-11-14, 2026-11-20 and 2026-11-25]**
-Anyone can train and derive unpolar models with the same framework and checks
-the project and Premium use (REQ-USER-MODELS, REQ-PREMIUM-SAME-TOOLS). The
+**[user requirement, 2026-11-12, 2026-11-14, 2026-11-20, 2026-11-25 and
+2026-11-30]** Anyone can train and derive unpolar models with the same
+framework and checks the project and Premium use, including the measurement
+against the original (REQ-USER-MODELS, REQ-MEASURED-RELEASE,
+REQ-PREMIUM-SAME-TOOLS). The
 framework is `local-training`, a Python package under Apache-2.0 in its own
 public repository, `et/unpolar/unpolar-training`
 ([ADR-0036](adr/0036-separate-training-repository.md)), which calls the basal
@@ -514,11 +794,12 @@ only the vocabulary trim that produces the iOS default `pico-t` (8.10), with
 | Command | What it does | Output |
 |---|---|---|
 | `local-training scrub` | Removes links, e-mail addresses, phone numbers, postal addresses, handles and the personal names Apple's name tagger finds from a corpus with the app's redaction configuration (`NSDataDetector`, the handle pattern and `NLTagger`), through a Swift helper on macOS ([section 31.3](31-privacy-consent-and-legal-notices.md#313-project-training-corpora)) | Scrubbed corpus and scrub record |
-| `local-training cluster` | Deduplicates and embeds the marked rows, clusters them, drops small clusters, matches each kept cluster to one of the exported filters or writes a suggested filter by basal decisions, and writes the labelled format-2 decisions (8.8 steps 2 to 5) | Labelled decisions, trained and suggested filter lists, cluster manifest |
-| `local-training train` | Runs `basal-finetune` on the labelled decisions from the starting model, then `basal-export-gguf --outtype q8_0` on its merged weights and `basal-calibrate` against that GGUF on the held-out split (8.8 steps 6 and 7); for a dataset-tuned starting model the same on approved datasets | Fused Mac GGUF, calibration file and training record |
+| `local-training cluster` | Sets the test pairs aside, deduplicates and embeds the remaining marked rows, clusters them, drops small clusters, matches each kept cluster to one of the exported filters or writes a suggested filter by basal decisions, writes the labelled format-2 decisions, and gives each test pair its cluster (8.8 steps 2 to 6) | Labelled decisions for training, the test decisions, trained and suggested filter lists, cluster manifest |
+| `local-training train` | Runs `basal-finetune` on the labelled decisions for training from the starting model, then `basal-export-gguf --outtype q8_0` on its merged weights and `basal-calibrate` against that GGUF on the held-out split (8.8 steps 7 and 8); for a dataset-tuned starting model the same on approved datasets | Fused Mac GGUF, calibration file and training record |
 | `local-training derive` | Trims the vocabulary of a primary (the stock base once, and each fused primary), or distills a student, full or as a student adapter fused before export (8.10) | Derived artifact and derivation record, or a failure report |
+| `local-training measure` | Serves each trained model and its original with `basal-serve --mode gguf`, asks both the test decisions and the retention suite, and computes the statistics, lower bounds and verdict (8.9); it reads no other input and has no setting | The run report, with one measurement record per trained model, bound to both tuple hashes |
 | `local-training check` | Runs the device checks on a release: MODEL-01, MODEL-04, MODEL-05, TOK-01, DEC-01 and DEC-02 through `decisions check`, built for macOS from the inference tag the lock pins, with the runtime envelope (PERF-08) and the host load increment (8.5) | Check report bound to the release's tuple hashes and the contract version |
-| `local-training package` | Writes and signs `release.json` with the user's enrolled key, including the trained and suggested filters, and builds the release file (8.10 rule 6) | One release file to import |
+| `local-training package` | Writes and signs `release.json` with the user's enrolled key, including the trained and suggested filters and each trained model's measurement record digest, and builds the release file (8.10 rule 6); it refuses a model that `train` produced, or that `derive` made from one, without a `noWorse` record for its tuple and its original's, computed with the protected constants | One release file to import |
 
 Rules:
 
@@ -540,19 +821,23 @@ Rules:
    `package` refuses a model without a passing check report. Premium uses the
    same commands and limits.
 3. **Release contents** follow 8.10 rules 5 and 6: a release holds the models
-   that pass `check`.
+   that pass `check` and, when they were trained, `measure` (8.9). A model
+   the framework did not train, such as `pico-t` of the stock base, needs no
+   record. The app never requires one to import a model (MODEL-03).
 4. **The user's data stays with the user.** The framework runs on hardware the
    user controls and sends nothing anywhere; basal's tools run on the same
    machine. An Apple silicon Mac runs every command; `check` and `package`
    build the pinned inference repository, which Swift Package Manager fetches.
-   A Linux machine with a GPU runs `cluster`, `train` and `derive`; `scrub`,
-   `check` and `package` need macOS, because they use Apple's data detector and
+   A Linux machine with a GPU runs `cluster`, `train`, `derive` and `measure`;
+   `scrub`, `check` and `package` need macOS, because they use Apple's data
+   detector and
    name tagger and the same decision runtime as the app, built for macOS **[design choice]**. Examples captured by the app
    arrive already redacted (31.2). A user with only a Linux GPU therefore runs
-   the three Linux commands there, then copies the model files, their own
-   data, to a Mac of theirs for `check` and `package`. Premium's pipeline does
-   the same: its Linux GPU runs `cluster`, `train` and `derive`, and a macOS
-   step runs `check` and `package` (REQ-PREMIUM-SAME-TOOLS). The training
+   the four Linux commands there, then copies the model files and
+   measurement records, their own data, to a Mac of theirs for `check` and
+   `package`. Premium's pipeline does the same: its Linux GPU runs `cluster`,
+   `train`, `derive` and `measure`, and a macOS step runs `check` and
+   `package` (REQ-PREMIUM-SAME-TOOLS). The training
    repository's own CI follows the same split: its Apple-only tests carry the
    pytest marker `apple`, run only on the `macos` queue and are excluded from
    the Linux run (TOOL-01, [section 20.7](20-enforcement.md#207-the-training-repository)).
@@ -564,13 +849,18 @@ Rules:
 6. **In the app [user requirement, 2026-11-14].** The app's model screen says
    that the framework exists, links to its public repository and guide, and
    lists the steps: export the collected data and filters (section 10), run
-   `cluster`, `train`, `check` and `package` (and `derive` when the iOS model
-   is a student), then import the release. The guide names the machine each
+   `cluster`, `train`, `measure`, `check` and `package` (and `derive` when
+   the iOS model is a student), then import the release. It also says that
+   the framework releases a model only when the measurement shows it is no
+   worse than the original. The guide names the machine each
    step needs.
 7. **Guide.** The training repository's `README.md` walks through one example
    end to end: cluster a small public example set against fixture filters,
-   match and suggest, fine-tune and calibrate stock pico, check, package and
-   import. TOOL-01 runs that example in that repository's CI on a tiny fixture
-   model in basal's format, so the guide cannot go stale. It states that the
+   match and suggest, fine-tune and calibrate stock pico, measure, check,
+   package and import. TOOL-01 runs that example in that repository's CI on a
+   tiny fixture model in basal's format, so the guide cannot go stale. Its
+   measurement step runs with fixture constants through the function the
+   `measure` command wraps; a separate test covers the command itself
+   (MEAS-01). It states that the
    whole pipeline needs this repository, the pinned inference repository and a
    Mac, and that importing a model needs neither.

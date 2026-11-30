@@ -52,6 +52,24 @@ inputs:
     license: CC0-1.0
     status: approved
     personal_data_scrub: required
+  # The retention suite of the measurement (section 8.9, ADR-0047): read by
+  # `measure` only; MEAS-01 fails a run that trains or calibrates on them.
+  - id: hatecheck-english
+    kind: dataset
+    source: https://github.com/paul-rottger/hatecheck-data
+    revision: 3490854f969111a32c55c05f0d9788b471337fa9
+    license: CC-BY-4.0
+    status: approved
+    uses: [retention suite of the measurement]
+    notices: [CC BY 4.0 attribution]
+  - id: multilingual-hatecheck-polish
+    kind: dataset
+    source: https://github.com/rewire-online/multilingual-hatecheck
+    revision: a03f2caf2023a402d85064bda243e46d280408f0
+    license: CC-BY-4.0
+    status: approved
+    uses: [retention suite of the measurement]
+    notices: [CC BY 4.0 attribution]
   - id: unpolar-synthetic-v1
     kind: corpus
     generated_by: Remek/basal-omni-1.1-max

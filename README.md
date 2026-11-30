@@ -26,7 +26,12 @@ basal pico, the one basal model that fits the size caps and the license rule,
 and R1 runs it on llama.cpp with Apple's Accelerate, with Metal on the Mac and
 none on iPhone and iPad, because no Apple-native runtime can run a basal
 model yet
-([ADR-0037](docs/adr/0037-inference-repository.md)). After
+([ADR-0037](docs/adr/0037-inference-repository.md)). Since 2026-11-30 the
+training pipeline measures every model it trains against the original it was
+trained from and releases only a model it can show to be no worse, and a
+Premium user can go back to any release Premium delivered
+([ADR-0047](docs/adr/0047-measured-training-and-premium-model-history.md),
+[research](docs/research/2026-11-30-measuring-trained-models.md)). After
 approval this content moves into the product monorepo `et/unpolar/unpolar` as
 `docs/architecture/` ([roadmap](docs/25-roadmap.md)).
 
@@ -60,7 +65,7 @@ still open.
 | Decisions | [12 technology](docs/12-technology-decisions.md), [14 licensing](docs/14-licensing-strategy.md), [ADRs](docs/adr/) |
 | Agents and verification | [17 Entire](docs/17-entire-architecture.md), [20 enforcement](docs/20-enforcement.md), [21 skills](docs/21-skills.md), [22 Apple tooling](docs/22-apple-verification.md), [23 feature map and formal checks](docs/23-feature-maps-and-formal-verification.md), [24 Buildkite](docs/24-buildkite-automation.md), [27 functional core](docs/27-functional-core-verification.md) |
 | Performance and plan | [29 performance engineering](docs/29-device-performance.md), [30 inference profiles](docs/30-inference-placement.md), [18 risks](docs/18-risks-and-unknowns.md), [25 roadmap](docs/25-roadmap.md), [33 R1 experiments](docs/33-r1-experiments.md) |
-| Evidence | Measurements [M-2026-11-10](docs/measurements/2026-11-10-extension-memory-probe/index.md), [M-2026-11-11](docs/measurements/2026-11-11-extension-model-load/index.md) and [M-2026-11-24](docs/measurements/2026-11-24-decision-runtime-spike/index.md); research on [inference profiles](docs/research/2026-11-11-local-inference-profiles.md), [commercial use](docs/research/2026-11-11-commercial-use-legal-review.md) and [basal on Apple devices](docs/research/2026-11-20-basal-on-apple-devices.md) |
+| Evidence | Measurements [M-2026-11-10](docs/measurements/2026-11-10-extension-memory-probe/index.md), [M-2026-11-11](docs/measurements/2026-11-11-extension-model-load/index.md) and [M-2026-11-24](docs/measurements/2026-11-24-decision-runtime-spike/index.md); research on [inference profiles](docs/research/2026-11-11-local-inference-profiles.md), [commercial use](docs/research/2026-11-11-commercial-use-legal-review.md), [basal on Apple devices](docs/research/2026-11-20-basal-on-apple-devices.md) and [measuring trained models](docs/research/2026-11-30-measuring-trained-models.md) |
 | Reference | [glossary](docs/context/glossary.md), [config examples](docs/specs/index.md) |
 | Reviews | [2026-11-14 architecture review](docs/research/2026-11-14-architecture-review.md): inconsistencies and blocking gaps, open. [2026-11-24 review](docs/research/2026-11-24-architecture-review.md): the decision runtime against measurement, open |
 
