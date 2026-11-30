@@ -57,7 +57,7 @@ macOS and the device harness `bench/`. The app pins a tag of it in
   basal fixtures. The register is protected.
 - This repository measures no model's answer quality and compares no two
   models' answers: that is the training framework's measurement
-  (architecture section 8.9, ADR-0047). The checks here decide whether a
+  (architecture section 8.9, ADR-0047, ADR-0048). The checks here decide whether a
   model can run, never whether it is good. `ModelAdmission` checks the digest
   and shape of a measurement record a release lists, and its result never
   depends on the record's values or on whether one is present (MEAS-02).

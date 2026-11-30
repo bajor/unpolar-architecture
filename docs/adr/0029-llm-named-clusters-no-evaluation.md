@@ -21,8 +21,12 @@ is released only when the measurement shows it is no worse. "No quality evaluati
 Decision below, the clause "no quality gate" of the derivation record and
 the consequence "a model can be wrong in ways nobody measures" are replaced
 for trained models. What stands: nobody labels data, no benchmark steward,
-annotator or human-labeled holdout exists, no model is compared with the
-model a device runs, and the stock models are not measured.
+annotator or human-labeled holdout exists, no release depends on a
+comparison with the model a device runs, and the stock models are not
+measured. Since [ADR-0048](0048-compare-with-earlier-releases.md) the
+pipeline also compares a new model with the user's earlier releases, one of
+which may be the model a device runs, and reports the result; that
+comparison decides nothing.
 
 ## Context
 

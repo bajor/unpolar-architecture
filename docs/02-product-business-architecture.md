@@ -95,6 +95,17 @@ public test suite
 ([section 8.9](08-ml-architecture.md#89-measurement-against-the-original)).
 The user still judges a model by using it.
 
+**[user requirement, 2026-11-30]** The pipeline also tests whether a newly
+trained model performs better than the user's previous one or their best
+one. It measures the earlier models and the new one on the same test pairs
+and reports, for each statistic, whether the new model is better, worse or
+not distinguishable. The owner chose on 2026-11-30 that this comparison is
+reported and never blocks a release: the release rule stays the comparison
+with the original, and a model that measured lower than an earlier one stays
+available
+([ADR-0048](adr/0048-compare-with-earlier-releases.md),
+[section 8.9](08-ml-architecture.md#89-measurement-against-the-original)).
+
 The only content-feedback button is **minus (−), meaning "less of this"**.
 There is no plus button. The user can undo a mark. A minus never creates or
 changes a filter. **[user requirement,
@@ -131,9 +142,10 @@ user runs on their own hardware or Premium runs for them:
    iPhone and iPad model from the Mac model.
 4. It measures each trained model against the original on pairs it kept out
    of training, and releases a model only when the measurement shows it is no
-   worse.
-5. The user receives the models, their measurement records, the filters they
-   were trained on and the suggested filters. A suggestion is active only
+   worse. On the same pairs it compares the new model with the user's earlier
+   releases, which decides nothing.
+5. The user receives the models, their measurement records with that
+   comparison, the filters they were trained on and the suggested filters. A suggestion is active only
    after the user adds it.
 
 On a page, the active model is asked, about each visible item, the question
@@ -223,7 +235,9 @@ Design: [section 9](09-data-architecture.md#configuration-sync-and-restorable-hi
   (REQ-USER-FILTERS).
 - Show each active model's provenance, the filters it was trained on and,
   when its release carries one, its measurement record
-  (REQ-MEASURED-RELEASE); a model without a record is shown as not measured.
+  (REQ-MEASURED-RELEASE), including how the model compares with the user's
+  earlier releases (REQ-MODEL-COMPARISON); a model without a record is shown
+  as not measured.
 - Allow either starting model without personal training or a Premium account.
 - Import a model the user trained or obtained (file, AirDrop, iCloud Drive or
   URL), validate it and activate it; no account, payment or approval from us.
@@ -292,6 +306,7 @@ behavior. Release order is in [section 25.4](25-roadmap.md#254-releases-after-bo
 | REQ-MODEL-ATOMIC | Switching or rolling back a model activates a compatible model weights file, tokenizer, calibration file and runtime tuple atomically; a failed activation keeps the previous tuple. |
 | REQ-ONE-TRAINING | Each starting model and personal adaptation that unpolar's pipeline produces is trained once, on the Mac model. Every iPhone and iPad model that pipeline produces is derived from a trained Mac model and keeps its architecture: the same decoder weights with a trimmed vocabulary, or a student distilled from the Mac model's answers. It records its parent and is never trained on labels itself. |
 | REQ-MEASURED-RELEASE | Every model that unpolar's training pipeline trains (a dataset-tuned starting model, a personal model, and the iPhone and iPad model derived from either) is measured before release against its original: the starting model the run trained from, on the same profile. The measurement uses only labels that exist before the run and that nobody assigns for it: examples kept out of training and calibration (for a personal model, complete pairs of the user's own marks and the OK samples collected with them), and the published labels of an approved public test suite that no model is trained on. The pipeline releases a trained model only when the measurement shows, at a fixed confidence and within a fixed margin, that it is no worse than its original; it writes no release for a model that fails that test or that it could not measure, says which statistic failed, and has no override. This holds for the project's runs, self-hosted runs and Premium alike. Each released model carries its measurement record, which the app shows; importing a model never requires one (REQ-USER-MODELS), and a model's answers remain predictions ([section 8.9](08-ml-architecture.md#89-measurement-against-the-original), [ADR-0047](adr/0047-measured-training-and-premium-model-history.md)). |
+| REQ-MODEL-COMPARISON | A training run that is given earlier releases the same pipeline trained for the same user (in Premium, every release it delivered to that user and still keeps; in a self-hosted run, the release files the user passes) measures each of them that qualifies (section 8.9) and the new model on the same test examples and the same public test suite, and reports for each gated statistic whether the new model is better, worse or not distinguishable at a fixed confidence. A release that does not qualify, or cannot be measured, is reported as not compared and never stops the run. It names the previous release and the earlier release that measured best. The comparison is written into the measurement record and the run report, which the app shows. It never decides whether a model is released (REQ-MEASURED-RELEASE), imported (REQ-USER-MODELS) or activated (REQ-PREMIUM-MODEL-HISTORY) ([section 8.9](08-ml-architecture.md#89-measurement-against-the-original), [ADR-0048](adr/0048-compare-with-earlier-releases.md)). |
 | REQ-COMMERCIAL-USE | Every model, dataset and corpus that the app ships, or that the project's training or derivation runs read, is usable commercially as published, with nobody's approval, and is approved in the license register ([section 14](14-licensing-strategy.md#commercial-use-register)). Anything that would need a legal opinion, a third party's statement or a conditional statutory exception is excluded. |
 | REQ-EFFICIENCY | unpolar does not noticeably drain the battery or slow browsing: per-item latency for the active filters, memory, energy and Safari responsiveness stay within measured per-device budgets ([section 29](29-device-performance.md)). |
 | REQ-RUNTIME-PROMPTS | No model carries a baked task: every request is built at run time from the active filters in basal's prompt format 2, with the item text as the state and one filter's question and answer options, and the answer is read from the option codes. The item text is bounded only by the capture window, never shortened for speed, and every model that can be activated holds the longest allowed filter's prompt with a state at that window, so no filter is ever cut to fit. When the device is slow, unpolar delays, pauses or leaves items visible; it never skips a filter or shortens a question ([section 30.5](30-inference-placement.md#305-filters-at-inference)). |
@@ -299,7 +314,7 @@ behavior. Release order is in [section 25.4](25-roadmap.md#254-releases-after-bo
 | REQ-DEVICE-FLOOR | The App Store offers unpolar only on Apple silicon Macs and on iPhones and iPads at Apple's gaming performance tier (iPhone 15 Pro class and later, M1 and later iPads), with deployment target 26.0. The restriction is made only through store settings: the app never checks the device or shows a not-supported message after install. Caps and budgets are measured on the floor devices (iPhone Air, iPad Air M3, MacBook Air M4). |
 | REQ-OPEN-SOURCE | All unpolar code is open source under Apache-2.0, in the product, inference, sites and training repositories, except Premium (the managed training service and the in-app Premium package), which is closed. The app built from the product repository and the inference and sites repositories it pins is complete without Premium and without the training repository ([ADR-0036](adr/0036-separate-training-repository.md), [ADR-0037](adr/0037-inference-repository.md), [ADR-0038](adr/0038-site-plugins-repository.md)). |
 | REQ-PREMIUM-SAME-TOOLS | Premium trains with the same open-source framework, the same measurement against the original (REQ-MEASURED-RELEASE) and the same device checks as self-hosted training, and delivers the resulting models with their trained and suggested filters and their measurement records; it adds no measurement, margin or model choice of its own. It keeps the data a user uploaded, the releases it delivered to that user and the reports of its runs, until the user asks from the app for their removal; the weights of a model it withheld are deleted when the run ends. |
-| REQ-PREMIUM-MODEL-HISTORY | A Premium user sees in the app every model release Premium delivered to them and still keeps, each with its date, trained filters and measurement record, and can activate any of them on each device, including one that measured lower than another or than the model the device runs. Premium neither activates nor withholds a delivered release because of how it measured against another delivered release; activation stays explicit, per device and atomic (REQ-MODEL-ATOMIC). A model withheld under REQ-MEASURED-RELEASE was never delivered and is not in the history. The user can remove one release or all of them ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model) rule 8). |
+| REQ-PREMIUM-MODEL-HISTORY | A Premium user sees in the app every model release Premium delivered to them and still keeps, each with its date, trained filters and measurement record, and can activate any of them on each device, including one that measured lower than another or than the model the device runs. The app also shows, from the newest run, how each kept release measured on the same test examples as the newest model, and which earlier release is the previous and which measured best (REQ-MODEL-COMPARISON). Premium neither activates nor withholds a delivered release because of how it measured against another delivered release; activation stays explicit, per device and atomic (REQ-MODEL-ATOMIC). A model withheld under REQ-MEASURED-RELEASE was never delivered and is not in the history. The user can remove one release or all of them; the digest and values that later records hold about a removed release stay until those are removed too ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model) rule 8). |
 | REQ-USER-MODELS | Users can fine-tune basal models themselves with the open-source tools on hardware they control and import their own basal-derived models into the app. The user chooses the Mac model and the iPhone and iPad model independently; a user's iPhone and iPad model need not be derived from their Mac model. The app accepts any model that passes the same device checks as the project's and Premium's models: the basal decision contract and its conformance fixtures (REQ-BASAL-MODELS), the profile caps and runtime envelope, numerical validity, and the manifest and signature checks. Those checks are published as one versioned model import contract by the inference repository, which the product and the separate training repository pin and run; the app repeats every check on the device, so no producer, fork or report widens what a device accepts ([ADR-0036](adr/0036-separate-training-repository.md), [ADR-0037](adr/0037-inference-repository.md)). The app says that the framework exists and how to use it ([section 30](30-inference-placement.md), [section 8.11](08-ml-architecture.md#811-open-source-training-framework)). |
 
 ## 2.1 The two operating modes
@@ -362,7 +377,9 @@ run uses, and is delivered only when it passes that measurement
 filters and its measurement records, and the user activates it explicitly on
 each device (REQ-PREMIUM-SAME-TOOLS, 8.10 rule 8). Premium keeps every release
 it delivered, and the user can activate any of them again, including one that
-measured lower than another (REQ-PREMIUM-MODEL-HISTORY). Every input to the
+measured lower than another (REQ-PREMIUM-MODEL-HISTORY). Each run compares
+the new model with every kept release on the same test pairs and reports the
+result; the comparison decides nothing (REQ-MODEL-COMPARISON). Every input to the
 Premium pipeline is approved for commercial use in the license register
 (REQ-COMMERCIAL-USE).
 
@@ -430,7 +447,7 @@ Requirement portions and their delivery gates follow that release matrix.
 | Element | Status |
 |---|---|
 | On-device inference, user filters and their filter gates, policy, bundled and imported site plugins with per-site choice, sync | **V1 component** |
-| Self-hosted training (the open-source framework in `et/unpolar/unpolar-training`: clustering, matching clusters to filters, basal fine-tuning and calibration of the Mac model), derivation of the iOS model and measurement of both against the original | **V1 component**, in its own repository |
+| Self-hosted training (the open-source framework in `et/unpolar/unpolar-training`: clustering, matching clusters to filters, basal fine-tuning and calibration of the Mac model), derivation of the iOS model, measurement of both against the original and their comparison with the user's earlier releases | **V1 component**, in its own repository |
 | `TrainingExportSink`, `ModelArtifactSource`, model/dataset metadata schema | **V1 interface** (must exist in V1 to preserve future compatibility) |
 | Managed ingest endpoint, managed training pipeline, billing, auth backend | **Future only** (placeholder; not implemented in V1) |
 | Automatic retrain triggers, data-window rollover orchestration, the history of delivered releases | **Future only** (Premium) |
@@ -461,6 +478,10 @@ When Premium exists, it adds an orchestration policy on top of the same contract
 - **Model history**: the app lists every release Premium delivered and still
   keeps, and the user can activate any of them on each device
   (REQ-PREMIUM-MODEL-HISTORY).
+- **Comparison with earlier releases**: each run reports whether the new
+  model is better, worse or not distinguishable from the previous release
+  and from the one that measured best, on the same test pairs
+  (REQ-MODEL-COMPARISON).
 
 This orchestration is **not** built in V1. V1 is entirely manual (the user presses
 Export, trains, and imports). It is described here only to show that the dataset

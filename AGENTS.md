@@ -10,8 +10,9 @@ After approval, this content moves to `unpolar/docs/architecture/` (section 25).
    the user's. Keep it: the user defines their own filter, model choice and
    personal training are independent and optional, minus/undo only, no manual
    annotation, every trained model measured against its original and
-   released only when shown to be no worse, a Premium user free to go back to
-   any delivered model, collection retention off by
+   released only when shown to be no worse, its comparison with the user's
+   earlier models reported and never deciding, a Premium user free to go
+   back to any delivered model, collection retention off by
    default and enabled only for the user's chosen number of days, explicit
    consent for external transfer and local inference.
 2. Requirement IDs are defined once, in the docs/02 REQ table. Other documents

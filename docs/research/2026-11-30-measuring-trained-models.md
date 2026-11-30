@@ -32,6 +32,12 @@ without bringing back annotators?
 6. **Two constants cannot be taken from the literature:** the margins and
    the minimum number of test pairs. A study on approved public data sets
    them before R3 (section 7). No value is invented here.
+7. **The same test pairs can compare a new model with the user's earlier
+   ones.** The owner asked for that after reading the first six answers.
+   The split fixes test pairs by their own identifiers, so no earlier model
+   trained from an export to the same destination trained on today's test
+   pairs, and each statistic gets one of three labels: better, worse or
+   cannot tell (section 9).
 
 Tags: **[verified]** means the source was opened on 2026-11-30 and says
 this; **[computed]** shows its formula or the equations it follows from;
@@ -440,9 +446,11 @@ annotators who assigned an attribute, and the retention suite. No user data.
 1. Build pairs the way the app does: a positive is a comment above a fixed
    share for one attribute, and its OK sample is a comment drawn at random,
    so some OK samples are positives, as in real collection.
-2. Train three kinds of run with the pinned recipe: a run on the real
+2. Train four kinds of run with the pinned recipe: a run on the real
    pairs, a run on pairs with the two sides swapped, which must be withheld,
-   and a run that changes nothing, whose candidate equals its original.
+   a run that changes nothing, whose candidate equals its original, and two
+   runs on two random halves of the real training pairs, which give two
+   models of equal expected quality with different answers.
 3. For each run, compute the three statistics on many test sets of each
    size in a grid, drawn from a large held-out pool, with each candidate
    margin. Take the difference measured on the whole pool as the true one,
@@ -457,8 +465,11 @@ annotators who assigned an attribute, and the retention suite. No user data.
 pass rate of each kind of run and the coverage of the bound at each size and
 margin; the smallest test set at which the bound holds and the swapped run
 is released at most 5 times in 100; the margins at which the unchanged run
-and the real run pass at the rates the owner accepts; and the constants file
-of the training repository.
+and the real run pass at the rates the owner accepts; how often the
+comparison of section 9 gives a label between the two half runs, which
+should be about 10 in 100 for one statistic, and how often it labels the
+real run `better` against its original, at each size; and the constants
+file of the training repository.
 
 **What a failure changes.** If no margin gives an acceptable pass rate for
 the real run at the sizes users are expected to have, the owner chooses
@@ -487,19 +498,97 @@ differences that come from unpolar's data: the baseline is the starting
 model rather than the last release, and the decision uses an interval,
 because a user's test set is far smaller than a production one.
 
-## 9. Options rejected
+## 9. Comparing with a user's earlier releases
+
+**Question (product owner, 2026-11-30, after the first result).** "We need
+some metrics to test whether the fine-tuned model performs better than the
+previous one or the best one."
+
+**What the gate gives and lacks.** The gate compares with the starting
+model, and every run trains from it again, so no number says how a new
+model stands against the one trained before. The records of two runs cannot
+be subtracted: they are measured on different test pairs, and section 5
+shows why a comparison has to use the same items.
+
+**What makes the comparison possible.** The split of section 6 reads only a
+pair's own identifiers, which stay the same across exports to one
+destination. A pair that is a test pair today was a test pair, or did not
+exist, when an earlier model was trained from an export to that
+destination. Such a release can therefore answer today's test pairs without
+having trained on them, and the paired bootstrap of section 5 applies
+unchanged to the difference between the new model and each earlier one.
+Identifiers differ across destinations, so a release trained from an export
+to another destination may have trained on today's test pairs, and a
+snapshot carries nothing by which `measure` could tell.
+
+**What is not exact.** An earlier run kept out only the pairs linked to the
+test pairs it had. A pair that trained an earlier model can be linked to a
+test pair collected later, through its OK sample's group or a copy. That
+earlier model then trained on a group mate or a copy of a row it is now
+tested on, which the sources of section 6 show inflates a result. The
+opposite also happens: a row that trained an earlier model as an OK sample
+can be marked by the user later and return as the marked row of a test
+pair, which counts against that model. The error usually favours the
+earlier model and can go the other way **[assumption: size unmeasured]**.
+
+**Three labels [design choice].** Between two trained models neither side
+is a reference that the other must be shown to match, so one bound is not
+enough. The design reads both ends of the bootstrap distribution of the
+difference: `better` when the 5th percentile is above zero, `worse` when
+the 95th is below zero, `cannotTell` otherwise. When two models are equal
+on a statistic, each end excludes zero for about 5 test sets in 100, so
+some label appears for about 10 **[computed: 0.05 + 0.05]**. When one model
+is in truth better, the opposite label appears for fewer than 5. A
+two-sided 95% interval would halve these rates and give `cannotTell` more
+often. Tests with three outcomes of this kind are attributed to Jones and
+Tukey (Psychological Methods 5(4), 2000) and reviewed by Rice and Krakauer
+(Annual Review of Statistics and Its Application, 2023). Neither could be
+opened on 2026-11-30, so nothing here rests on them **[not verified]**.
+
+**Many labels.** A run makes one test for each earlier release, statistic
+and profile: 4 earlier releases give 4 x 3 x 2 = 24 labels **[computed]**.
+Nothing corrects for their number. If every model were equal and the tests
+independent, which they are not, about 2 of the 24 would carry a label by
+chance **[computed: 24 x 0.10]**. The labels are therefore reported and
+decide nothing.
+
+**The best of several.** "Best" is the earlier release with the highest
+measured separation, and the highest of several noisy values overstates.
+For k equally good releases whose measured values are independent with
+standard error s, the expected highest lies above the true value by 0.56 s
+for k = 2, 0.85 s for 3, 1.16 s for 5 and 1.54 s for 10 **[computed: the
+expected maximum of k standard normal values, by numerical integration]**.
+Values measured on the same test pairs move together, which makes the
+effect smaller **[assumption]**. The comparison with the best therefore
+leans against the new model, and more with a longer history.
+
+**Why the comparison does not gate.** The owner was offered both and chose
+to report it. A rule that releases only a model shown to be better than the
+last one is the fourth row of the table in section 5: with few test pairs
+it withholds nearly everything, and it withholds a model that merely held
+its ground. It would also leave no model that measured lower than an
+earlier one, which the owner asked to keep available in Premium.
+
+**Which statistic names the best [owner's choice, 2026-11-30].**
+Separation on the user's own test pairs. It does not depend on the
+threshold, which the user can change after training, and it is measured on
+the user's data, not on the suite.
+
+## 10. Options rejected
 
 Annotators or a human-labeled holdout, `basal-finetune`'s own accuracy,
 comparison with the model a device runs, precision, a closed-form interval
 for each statistic, k-fold cross-validation and a gate at import are
-rejected in ADR-0047, which records the reasons with the decision.
+rejected in ADR-0047, which records the reasons with the decision. The
+options rejected for the comparison of section 9 are in ADR-0048.
 
-## 10. Open items
+## 11. Open items
 
 1. The constants study (section 7).
 2. The fixed question texts for the retention suite in English and Polish.
 3. Whether a split by time should replace the hash split once drift in real
    data can be observed.
-4. The owner's confirmation of the readings listed in ADR-0047.
+4. The owner's confirmation of the readings listed in ADR-0047 and of the
+   design choices listed in ADR-0048.
 5. The measurement of dataset-tuned starting models, including a retention
    suite that is independent of their tuning data.

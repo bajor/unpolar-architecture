@@ -19,14 +19,22 @@ app needs neither this framework nor its reports.
   verdict `noWorse` (REQ-MEASURED-RELEASE, 8.9, ADR-0047, MEAS-01). The
   statistics, the split rule, the seed, the margins and the retention suite
   are protected constants. Never add a flag, file or environment variable
-  that changes them, an override that releases a withheld model, a second
-  comparison (for example with the model a device runs), or a path by which
+  that changes them, an override that releases a withheld model, a
+  comparison that changes a verdict, or a path by which
   a test pair, a pair kept out with one or a retention-suite case reaches
   clustering, `basal-finetune`, `basal-calibrate` or a distillation. Set the
   test pairs aside before anything else reads the rows. `measure` refuses to
   run while a constant is unset; never fill one in to make a run pass. Tests
   pass fixture constants and a synthetic fixture suite to the function the
   command wraps.
+- `measure` also asks the earlier releases it is given the same items and
+  writes one label per gated statistic into the record: `better`, `worse`
+  or `cannotTell` (REQ-MODEL-COMPARISON, 8.9, ADR-0048, MEAS-03). The
+  verdict, the gated statistics and what `package` accepts must be the same
+  for any set of earlier releases, including none. Compute the verdict
+  first. Never serve a release whose record names another split rule, and
+  never let a failure to read or serve an earlier release fail the run:
+  list it as not compared.
 - `basal-finetune` and `basal-calibrate` accuracy reports are discarded; only
   the refit temperatures are kept (8.8). They are not the measurement.
 - Training examples come only from `cluster`: drop clusters below the minimum

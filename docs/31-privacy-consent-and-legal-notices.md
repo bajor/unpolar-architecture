@@ -35,7 +35,10 @@ consent before it is built, including why it keeps a user's uploaded data,
 the releases it delivered (the model history) and the reports of its runs
 until the user asks for their removal (8.10 rule 8), which
 its DPIA must justify under storage limitation (GDPR art. 5(1)(e))
-**[assumption]**. SEC-01 observes network, filesystem and diagnostics for
+**[assumption]**. The DPIA also has to cover measuring those kept releases
+again in each later run, on data Premium already keeps (8.9), and the digest
+and measured values that later records keep about a release the user
+removed. SEC-01 observes network, filesystem and diagnostics for
 egress; LEGAL-01 checks the label against that egress inventory.
 
 ### Sensitive by default
@@ -459,7 +462,9 @@ app has one Collected data screen, reachable from Settings:
    everything they uploaded; Premium deletes that data, the releases it
    delivered to them and the reports of its runs (REQ-PREMIUM-SAME-TOOLS). A
    single release can also be removed from the model history
-   (REQ-PREMIUM-MODEL-HISTORY). Premium is built after R3.
+   (REQ-PREMIUM-MODEL-HISTORY); the records of later releases and runs keep
+   its digest and the values they measured for it until they are removed
+   too, and removing everything removes them. Premium is built after R3.
 
 Rows, removal, optional retention and statistics ship with local capture in R1.
 The export preview ships with export in R3

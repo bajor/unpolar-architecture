@@ -9,8 +9,11 @@ Premium no longer delivers a release "without comparing it". It runs the
 open framework's measurement of each trained model against its original,
 delivers only a model that passes it, and lists every release it
 delivered so the user can activate any of them again
-(REQ-PREMIUM-MODEL-HISTORY). The rule that Premium adds no model capability
-that self-hosting lacks stands.
+(REQ-PREMIUM-MODEL-HISTORY). Since
+[ADR-0048](0048-compare-with-earlier-releases.md) it also reports how each
+new model compares with every release it keeps, with the open framework's
+own comparison. The rule that Premium adds no model capability that
+self-hosting lacks stands.
 
 ## Context
 

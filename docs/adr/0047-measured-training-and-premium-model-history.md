@@ -2,8 +2,24 @@
 type: ADR
 status: Proposed
 amends: "0029 (no evaluation of trained models), 0027 (Premium delivers without comparing), 0033 (decision 8), 0025 (a derived model passes only the device checks), 0036 (the framework's command list)"
+amended_by: "0048 (comparison with the user's earlier releases)"
 ---
 # ADR-0047: Measure trained models against their original; Premium keeps a model history
+
+**Changed on 2026-11-30 by [ADR-0048](0048-compare-with-earlier-releases.md):**
+the owner also wants to know whether a new model performs better than the
+user's previous one or their best one. `measure` now measures the user's
+earlier releases on the same test pairs and reports, for each statistic,
+whether the new model is better, worse or not distinguishable. Three
+statements below are replaced. In decision 7, "never rank, recommend"
+becomes "never activate, preselect, hide, remove or withhold" a delivered
+release, and "without ranking" in Verification goes with it: the app shows
+the comparison and marks the previous and the best release. In the table of
+readings, "ranks nothing" no longer holds, and the reading of "the original
+one" stands for the release rule by the owner's choice. Among the rejected
+options, "measuring every kept release again on the newest test pairs" is
+adopted. The release rule, the statistics, the split and the constants
+stand.
 
 ## Context
 

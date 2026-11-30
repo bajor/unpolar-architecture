@@ -34,9 +34,12 @@ REL-01; never import later-release modules to implement an earlier milestone.
   (ADR-0036).
 - A release may carry a measurement record for a model the training pipeline
   trained (architecture section 8.9, ADR-0047). Show it, and show a model
-  without one as not measured. Never accept, refuse, rank, recommend or
-  activate a model because of a record's values or its absence (MEAS-02,
-  REQ-USER-MODELS).
+  without one as not measured. A record may hold a comparison with earlier
+  releases (ADR-0048): show its labels and its previous and best marks as
+  the record states them, and keep model lists ordered by date. Never
+  accept, refuse, activate, preselect, hide or remove a model because of a
+  record's values, a label, a mark or a record's absence (MEAS-02,
+  REQ-USER-MODELS, REQ-MODEL-COMPARISON).
 - The decision engine and the model import contract come from
   `et/unpolar/unpolar-inference`, pinned by tag in `Package.resolved`
   (ADR-0037). Never add llama.cpp, a format-2 rule or a copy of the contract

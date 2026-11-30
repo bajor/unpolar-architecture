@@ -11,7 +11,10 @@ the filters the model is asked
 ([ADR-0033](adr/0033-user-filters-with-gates.md)). The pipeline measures
 every model it trains against the original it was trained from and releases
 only a model that passes that measurement (8.9, REQ-MEASURED-RELEASE,
-[ADR-0047](adr/0047-measured-training-and-premium-model-history.md)). A
+[ADR-0047](adr/0047-measured-training-and-premium-model-history.md)). On the
+same test pairs it compares the new model with the user's earlier releases
+and reports the result, which decides nothing (REQ-MODEL-COMPARISON,
+[ADR-0048](adr/0048-compare-with-earlier-releases.md)). A
 device accepts a model when it passes the device checks (8.5), whoever made
 it, and the user judges it by using it (8.2). Its answers are predictions,
 not objective annotations or factual verdicts.
@@ -212,10 +215,11 @@ answer to one row:
 |---|---|
 | Identity | Metrics version, the candidate's and the original's tuple hashes, the profile, the framework tag and the basal tag |
 | Inputs | Snapshot digest, test split digest, the count of test pairs per trained filter, the count of pairs kept out with the test pairs, and the retention suite's digest and case counts |
-| Constants | Test share, minimum test pairs, confidence level, resample count, seed and each margin, as the run used them, and the digest of the constants file they came from |
+| Constants | Test share, minimum test pairs, confidence level, resample count, seed and each margin, as the run used them, the digest of the constants file they came from and the digest of the split rule |
 | Statistics | For each gated statistic, overall and per trained filter or language: the original's value, the candidate's value, the difference, its lower bound and the margin |
 | Diagnostics | Cover shares, Brier score and calibration error of both models (8.9), not gated |
 | Verdict | `noWorse`, or `unproven` with the statistics that failed |
+| Comparisons | For each earlier release the run was given (8.9): its release digest and creation time; when it was compared, its tuple hash, its value on each gated statistic, the difference, the 5th and 95th percentiles and the label `better`, `worse` or `cannotTell`, with the previous release and the best earlier release marked; otherwise the reason it was not compared. Not gated |
 
 A model nobody measured (a basal model as published, `pico-t` of the stock
 base, or a user's import without a record) has none, and the app shows it as
@@ -304,6 +308,8 @@ hardware or in Premium:
 10. **Measure.** `measure` asks each trained model and its original the test
     pairs and the retention suite, and writes each model's measurement record
     and verdict (8.9). Only a model whose verdict is `noWorse` is released.
+    It asks the earlier releases it was given the same items and writes the
+    comparison into the record, which changes no verdict.
 11. **Check and package.** `check` runs the device checks (8.5); `package`
     writes one release with the models that passed both, the trained and
     suggested filters and the release record (8.7, 8.10 rule 6).
@@ -469,6 +475,7 @@ Premium, protected in the training repository and copied into every record:
 | Confidence of each lower bound | 95%, one-sided, the level basal's own tools use for their bounds |
 | Bootstrap resamples and seed | 10,000 and one fixed seed |
 | Test share | One fifth of the groups. When groups are alike in size, at most three fifths of the pairs train and one fifth refits the temperatures **[computed: 0.8 x 0.75 and 0.8 x 0.25]**, less the pairs kept out with the test pairs |
+| Split rule | The hash function, the salt and the test share. Its digest is in every record, and a release whose record names another split rule is not compared with a new model (below) |
 | Minimum test pairs of a run | Not set |
 | Margin of each gated statistic | Not set |
 
@@ -501,6 +508,100 @@ again after collecting more. What a device accepts is unchanged (8.5):
 admission at import never depends on a record's values or on its presence
 (MEAS-02). Weights a user made outside the pipeline have no record, and the
 app shows them as not measured.
+
+**Comparison with the user's earlier releases [user requirement,
+2026-11-30; design choice where marked].** The owner also wants to know
+whether a new model performs better than the user's previous one or their
+best one (REQ-MODEL-COMPARISON,
+[ADR-0048](adr/0048-compare-with-earlier-releases.md)). The verdict does not
+say that: every run trains from the starting model again (8.8 step 7), so
+the original is never the model trained before. The owner chose on
+2026-11-30 that the comparison is reported and decides nothing.
+
+1. **Earlier releases.** `measure` takes zero or more earlier releases of
+   the same user: in Premium every delivered release it still keeps, in a
+   self-hosted run the release files the user passes. It checks each one's
+   blobs against the digests its manifest lists and does not verify its
+   signature. A release is compared, for a profile, when it holds a model of
+   that profile whose measurement record names the split rule of this run.
+   Any other is listed as not compared, with one reason of a fixed set:
+   `noRecord`, `otherSplitRule`, `noModelOfProfile`, `blobMismatch` or
+   `notServed` **[design choice]**.
+2. **After the verdict.** `measure` computes the verdict first and compares
+   afterwards, newest release first. A release that cannot be read or
+   served, or whose model leaves an item unanswered, is `notServed`. No
+   failure in this step fails `measure` or changes anything in the record
+   outside its Comparisons part, and that part is computed the same way
+   whatever the verdict.
+3. **Same items [design choice].** Each compared model answers the test
+   decisions and the retention suite of this run through `basal-serve
+   --mode gguf` with its own calibration file, like the candidate. The Mac
+   candidate is compared with Mac tuples and the iPhone and iPad candidate
+   with iPhone and iPad tuples. The questions are the filters of this
+   snapshot, which is what the user would get by activating that release
+   today.
+4. **Label [design choice].** For each gated statistic the framework takes
+   the difference, candidate minus earlier release, on the bootstrap draws
+   of the verdict and reads its 5th and 95th percentiles. The label is
+   `better` when the 5th percentile is above zero, `worse` when the 95th is
+   below zero, and `cannotTell` otherwise. There is no margin. The
+   percentile rule is symmetric, so exchanging the two models exchanges
+   `better` and `worse`.
+5. **Previous and best.** The *previous release* is the compared release
+   with the latest creation time in its manifest. The *best earlier
+   release* is the compared release with the highest separation on this
+   run's test pairs, and the newer one on a tie **[the statistic: owner's
+   choice, 2026-11-30; the rest: design choice]**. Releases with equal
+   creation times are ordered by release digest. Both are per profile. The
+   framework does not check that a passed release is older than the run.
+6. **Record.** Every measurement record has a Comparisons part (8.7), empty
+   when the run was given no earlier release. The run report holds it for a
+   withheld candidate too.
+7. **No effect.** The verdict, the gated statistics and what `package`
+   accepts are the same for any set of earlier releases, including none
+   (MEAS-03). A model that is `worse` than its previous release on every
+   statistic is still released when its verdict is `noWorse`, and the app
+   shows both facts.
+
+Example **[computed, with a normal approximation in place of the bootstrap;
+hypothetical inputs]**: with the 200 test pairs of the example above, a
+candidate that decides 50 pairs better and 10 worse than the previous
+release has percentiles of +0.070 and +0.130 on the decision statistic and
+is `better`. With 15 better and 13 worse they are -0.017 and +0.027, so
+`cannotTell`. With 10 better and 50 worse they are -0.130 and -0.070, so
+`worse`.
+
+What the comparison does not show:
+
+- Each direction is tested one-sided at 95%, like the verdict. When two
+  models are equal on a statistic, each wrong label appears in about 5 runs
+  in 100 and one of the two in about 10 **[computed from the rule]**. A run
+  with several earlier releases, three statistics and two profiles makes
+  many such tests and nothing corrects for their number, so some labels are
+  wrong by chance. They inform and decide nothing.
+- A release trained from an export to the same destination, with this split
+  rule, never trained on a test pair of this run, because test pairs are
+  fixed by their own identifiers. It may have trained on a row linked to a
+  newer test pair: a pair that the newer test pair now keeps out (item 2 of
+  the test pairs), or an OK sample the user marked later. That usually
+  raises the earlier release's values and can lower them **[assumption:
+  size unmeasured]**.
+- `group_id` values differ across destinations (32.3). A release trained
+  from an export to another destination, or on other data, may have trained
+  on today's test pairs. `measure` cannot detect either, because a snapshot
+  carries no identifier of its destination scope
+  ([section 18](18-risks-and-unknowns.md)).
+- The best earlier release is the highest of several measured values, and
+  the highest of several noisy values overstates. The comparison with the
+  best therefore leans against the candidate, more so with more releases
+  (research note, section 9).
+- An earlier release trained before a filter existed, or before its wording
+  changed, is asked a question it was not trained on.
+- With few test pairs most labels are `cannotTell` **[assumption]**. Two
+  earlier releases are shown with their values and no label between them:
+  only the candidate is compared with each.
+- Every compared release is served again in every run, so the cost of
+  `measure` grows with the history **[assumption: unmeasured]**.
 
 **What the measurement does not show.**
 
@@ -737,8 +838,9 @@ Rules:
    framework (8.11) pinned by tag, with the same steps, constants,
    measurement and device checks as a self-hosted run:
    1. Each run trains on everything the user uploaded so far (8.8), derives
-      the iPhone and iPad model (rule 4) and measures both against the
-      original (8.9).
+      the iPhone and iPad model (rule 4), measures both against the
+      original and compares both with every delivered release Premium still
+      keeps (8.9).
    2. Premium delivers a release only with models that passed the
       measurement, with its trained and suggested filters and its
       measurement records. When the Mac model is withheld, the run delivers
@@ -753,14 +855,22 @@ Rules:
       app for their removal.
    5. **Model history.** The app lists every release Premium delivered to
       the user and still keeps, newest first, each with its date, trained
-      filters and measurement records. The user can download and activate
-      any of them on each device, including one that measured lower than
-      another or than the model the device runs, and can remove one release
-      or all of them. Premium and the app never rank, recommend, activate or
-      hide a delivered release by its measurements. Records of two runs were
-      measured on different test pairs, and the app says so next to them
-      **[design choice]**. A withheld model was never delivered and is not
-      in the history.
+      filters and measurement records. From the report of the newest run
+      that measured a model it also shows, for each profile, how each kept
+      release measured on that run's test pairs, which earlier release is
+      the previous and which measured best, and the label of that run's
+      model, delivered or withheld, against each (8.9,
+      REQ-MODEL-COMPARISON). The user can download and activate any of them
+      on each device, including one that measured lower than another or
+      than the model the device runs, and can remove one release or all of
+      them. Removing one release leaves the digest and values that later
+      records and run reports hold about it, until those are removed too.
+      Premium and the app never activate, preselect, hide, remove or
+      withhold a delivered release by a measurement or a comparison, and
+      the list stays ordered by date. Values from the records of two
+      different runs were measured on different test pairs, and the app
+      says so next to them **[design choice]**. A withheld model was never
+      delivered and is not in the history.
 
    Premium adds no model capability that self-hosting lacks
    ([ADR-0027](adr/0027-free-app-closed-premium-service.md)): a self-hosted
@@ -797,7 +907,7 @@ only the vocabulary trim that produces the iOS default `pico-t` (8.10), with
 | `local-training cluster` | Sets the test pairs aside, deduplicates and embeds the remaining marked rows, clusters them, drops small clusters, matches each kept cluster to one of the exported filters or writes a suggested filter by basal decisions, writes the labelled format-2 decisions, and gives each test pair its cluster (8.8 steps 2 to 6) | Labelled decisions for training, the test decisions, trained and suggested filter lists, cluster manifest |
 | `local-training train` | Runs `basal-finetune` on the labelled decisions for training from the starting model, then `basal-export-gguf --outtype q8_0` on its merged weights and `basal-calibrate` against that GGUF on the held-out split (8.8 steps 7 and 8); for a dataset-tuned starting model the same on approved datasets | Fused Mac GGUF, calibration file and training record |
 | `local-training derive` | Trims the vocabulary of a primary (the stock base once, and each fused primary), or distills a student, full or as a student adapter fused before export (8.10) | Derived artifact and derivation record, or a failure report |
-| `local-training measure` | Serves each trained model and its original with `basal-serve --mode gguf`, asks both the test decisions and the retention suite, and computes the statistics, lower bounds and verdict (8.9); it reads no other input and has no setting | The run report, with one measurement record per trained model, bound to both tuple hashes |
+| `local-training measure` | Serves each trained model and its original with `basal-serve --mode gguf`, asks both the test decisions and the retention suite, and computes the statistics, lower bounds and verdict (8.9); it serves the earlier releases it is given in the same way and writes the comparison with each, which changes no verdict; it reads no other input and has no setting | The run report, with one measurement record per trained model, bound to both tuple hashes and holding the comparison |
 | `local-training check` | Runs the device checks on a release: MODEL-01, MODEL-04, MODEL-05, TOK-01, DEC-01 and DEC-02 through `decisions check`, built for macOS from the inference tag the lock pins, with the runtime envelope (PERF-08) and the host load increment (8.5) | Check report bound to the release's tuple hashes and the contract version |
 | `local-training package` | Writes and signs `release.json` with the user's enrolled key, including the trained and suggested filters and each trained model's measurement record digest, and builds the release file (8.10 rule 6); it refuses a model that `train` produced, or that `derive` made from one, without a `noWorse` record for its tuple and its original's, computed with the protected constants | One release file to import |
 
@@ -861,6 +971,7 @@ Rules:
    tiny fixture model in basal's format, so the guide cannot go stale. Its
    measurement step runs with fixture constants through the function the
    `measure` command wraps; a separate test covers the command itself
-   (MEAS-01). It states that the
+   (MEAS-01). A second run of the example passes the first run's release to
+   that step and shows the comparison (MEAS-03). It states that the
    whole pipeline needs this repository, the pinned inference repository and a
    Mac, and that importing a model needs neither.

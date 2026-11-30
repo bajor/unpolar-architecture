@@ -163,7 +163,8 @@ transfer; cloud/account failure does not upload to a different account or endpoi
    ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model))
    and records the primary's digest.
 4. It measures each trained model against its original on the test pairs and
-   the retention suite
+   the retention suite, and compares it on the same items with the earlier
+   releases it was given, which decides nothing
    ([section 8.9](08-ml-architecture.md#89-measurement-against-the-original)).
    A release holds the models that pass the measurement and the device
    checks. When the Mac model fails either there is no release. When only

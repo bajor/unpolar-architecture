@@ -31,7 +31,10 @@ training pipeline measures every model it trains against the original it was
 trained from and releases only a model it can show to be no worse, and a
 Premium user can go back to any release Premium delivered
 ([ADR-0047](docs/adr/0047-measured-training-and-premium-model-history.md),
-[research](docs/research/2026-11-30-measuring-trained-models.md)). After
+[research](docs/research/2026-11-30-measuring-trained-models.md)). On the
+same test pairs it reports whether a new model is better, worse or not
+distinguishable from the user's previous and best earlier release
+([ADR-0048](docs/adr/0048-compare-with-earlier-releases.md)). After
 approval this content moves into the product monorepo `et/unpolar/unpolar` as
 `docs/architecture/` ([roadmap](docs/25-roadmap.md)).
 
