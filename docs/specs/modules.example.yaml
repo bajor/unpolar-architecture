@@ -32,7 +32,7 @@ modules:
     kind: feature
     languages: [swift]
     depends_on: [shared-contracts]
-    requirements: [REQ-MODEL-CHOICE, REQ-MODEL-ATOMIC, REQ-LOCAL-INFERENCE, REQ-ONE-TRAINING, REQ-COMMERCIAL-USE, REQ-USER-MODELS, REQ-FREE, REQ-BASAL-MODELS, REQ-RUNTIME-PROMPTS, REQ-ENCRYPTED-TRANSIT]
+    requirements: [REQ-MODEL-CHOICE, REQ-MODEL-ATOMIC, REQ-LOCAL-INFERENCE, REQ-ONE-TRAINING, REQ-COMMERCIAL-USE, REQ-USER-MODELS, REQ-FREE, REQ-BASAL-MODELS, REQ-RUNTIME-PROMPTS, REQ-ENCRYPTED-TRANSIT, REQ-MEASURED-RELEASE]
     release: R1
     device_perf: true
   # No decision runtime module: the engine and the model import contract are
@@ -102,10 +102,12 @@ modules:
     device_perf: false
   # No training module: the framework is et/unpolar/unpolar-training, pinned to
   # this repository's model import contract (ADR-0036). REQ-PERSONAL-OPTIN,
-  # REQ-SYSTEM-LABELING and REQ-PREMIUM-SAME-TOOLS are
+  # REQ-SYSTEM-LABELING, REQ-MEASURED-RELEASE and REQ-PREMIUM-SAME-TOOLS are
   # covered by that repository's tagged tests against the REQ table of its
   # pinned commit (TRACE-01, MODEL-08); the other requirement IDs it used to
-  # list are still claimed by modules here.
+  # list are still claimed by modules here. model-management claims only the
+  # display of a measurement record (MEAS-02). REQ-PREMIUM-MODEL-HISTORY is
+  # covered in the private Premium repository when it exists.
   - id: platform-apple
     path: platform/apple
     kind: platform

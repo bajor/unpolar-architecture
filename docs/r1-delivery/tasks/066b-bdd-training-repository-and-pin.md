@@ -47,7 +47,7 @@ Every scenario carries `@task-066b`; B2 and B3 also carry `@REQ-USER-MODELS`.
   no release and names the missing or mismatched report.
 - **B4.** Given the R1 command set, when `local-training` lists its
   commands, then `derive`, `check` and `package` exist and `scrub`,
-  `cluster` and `train` do not.
+  `cluster`, `train` and `measure` do not.
 - **B5.** Given a staged comment, a 1,001-line file and a model weight file,
   when the pre-commit hook runs, then CMT-01, SIZE-01 and HYG-01 refuse the
   commit naming each file.

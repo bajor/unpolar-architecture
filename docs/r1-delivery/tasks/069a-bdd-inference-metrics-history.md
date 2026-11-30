@@ -45,7 +45,7 @@ Every scenario carries `@task-069a`.
 - **A1.** Given an entry, when its fields are read, then it names a host or
   device class and no device identifier, and holds runnability and
   performance numbers only, with no quality score and no comparison between
-  models ([ADR-0029](../../adr/0029-llm-named-clusters-no-evaluation.md)).
+  models (HIST-01, [section 20](../../20-enforcement.md#203-gate-catalog)).
 - **A2.** Given each envelope value an entry records, when its source is
   read, then it is the measurement record that `contract/profiles.yaml`
   cites for that value (BUDGET-03).

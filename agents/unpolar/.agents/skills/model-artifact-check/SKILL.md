@@ -40,8 +40,10 @@ never reimplement it.
 1. Manifest: run `make check-models`. MODEL-01 (artifact bytes within the
    cap), MODEL-04 (`derived_from`, recipe and derivation record digests for
    `ios-decision`, the parent's architecture), DEC-02 (the basal contract and
-   no baked task), BUDGET-03 (every budget number cites a measurement) and
-   LIC-01 (every input approved in `licenses.yaml`) must pass.
+   no baked task), MEAS-01 (a model with a fused adapter, or derived from
+   one, lists a `noWorse` measurement record), BUDGET-03 (every budget number
+   cites a measurement) and LIC-01 (every input approved in `licenses.yaml`)
+   must pass.
 2. Conformance: run `make check-conformance ARTIFACT=<path>` on the macOS host
    (DEC-01): the model's DEC-01 golden prompts through `BasalRuntime`, then
    the
@@ -68,8 +70,9 @@ never reimplement it.
    The increment must not exceed the ledger entry. An increment close to the
    file size means the weights were copied: reject.
 5. Derivation record: it names its teacher's tuple hash, the recipe digest,
-   the trim rule version or answer corpus digest and the tokenizer digest. There is no
-   quality check.
+   the trim rule version or answer corpus digest and the tokenizer digest. It holds no
+   quality number: a trained model's quality is in its measurement record
+   (step 1), which this skill checks for presence and never recomputes.
 6. Device: hand the artifact to the `unpolar-model-artifact` Buildkite pipeline,
    which runs `device-perf` on the floor devices with 3 completions per case.
 

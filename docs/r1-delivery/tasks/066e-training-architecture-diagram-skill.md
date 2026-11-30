@@ -51,8 +51,8 @@ renders of one tree are byte-identical.
 ## Stop conditions
 
 Do not hand-edit the SVG or the vendored generator. The diagram shows R1's
-commands only; do not draw the R3 commands (`scrub`, `cluster`, `train`)
-before they exist.
+commands only; do not draw the R3 commands (`scrub`, `cluster`, `train`,
+`measure`) before they exist.
 
 ## Acceptance
 

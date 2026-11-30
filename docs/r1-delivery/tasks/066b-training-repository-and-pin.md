@@ -32,7 +32,7 @@ status: Planned
 3. Implement `derive`, `check` and `package` for the R1 iOS default only:
    `check` builds `decisions` from the pinned inference tag and runs
    `decisions check`, and `package` refuses a release without its passing
-   report. Leave `scrub`, `cluster` and `train` to R3.
+   report. Leave `scrub`, `cluster`, `train` and `measure` to R3.
 
 ## Verification and evidence
 

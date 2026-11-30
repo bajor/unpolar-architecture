@@ -9,8 +9,8 @@ state transitions and effect descriptions. All flows use the typed outcomes in
 [section 7](07-module-catalog-contracts.md). There is no product implementation yet.
 **[design choice]** These are the complete V1 flows: R1 captures, infers,
 syncs the captures and the configuration, and imports prebuilt artifacts
-directly at step 4 of the model flow, without training; R3 adds the export
-(step 5 of the capture flow) and training steps 1 to 3
+directly at step 5 of the model flow, without training; R3 adds the export
+(step 5 of the capture flow) and training steps 1 to 4
 ([release scope](25-roadmap.md#254-releases-after-bootstrap)).
 
 ```text
@@ -145,38 +145,53 @@ transfer; cloud/account failure does not upload to a different account or endpoi
 
 ## Train, validate, activate and roll back
 
-1. The framework verifies snapshot lineage, then clusters the marked rows,
-   drops small clusters, matches the rest to the user's filters or turns them
-   into suggested filters by basal decisions
+1. The framework verifies snapshot lineage and sets the test pairs aside.
+   Then it clusters the remaining marked rows, drops small clusters, matches
+   the rest to the user's filters or turns them into suggested filters by
+   basal decisions
    ([section 8.8](08-ml-architecture.md#88-personal-training-from-clustered-marks)).
    Too few rows means no release, never a request to annotate.
-2. It trains a LoRA adapter for the Mac (primary) model on the yes and no
-   decisions with `basal-finetune`, which also writes the merged weights,
-   exports them to a Q8_0 GGUF with `basal-export-gguf`, and refits the
-   temperatures with `basal-calibrate` against that GGUF on the held-out
-   quarter, with no evaluation.
+2. It trains a LoRA adapter for the Mac (primary) model on the remaining yes
+   and no decisions with `basal-finetune`, which also writes the merged
+   weights, exports them to a Q8_0 GGUF with `basal-export-gguf`, and refits
+   the temperatures with `basal-calibrate` against that GGUF on the held-out
+   quarter.
 3. Produce a bounded non-executable artifact, its trained and suggested
    filters, compatibility manifest, model card, signatures and all provenance
    digests as one tuple.
    The iPhone and iPad artifact is then derived from the primary
    ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model))
-   and records the primary's digest. A release holds the models that pass the
-   device checks; if the derivation fails, a self-hosted run writes a release
-   with only the Mac model and iPhone and iPad keep theirs (8.10 rules 4 to 6).
-4. Import treats the artifact as hostile until signer trust, size/format limits,
+   and records the primary's digest.
+4. It measures each trained model against its original on the test pairs and
+   the retention suite
+   ([section 8.9](08-ml-architecture.md#89-measurement-against-the-original)).
+   A release holds the models that pass the measurement and the device
+   checks. When the Mac model fails either there is no release. When only
+   the iPhone and iPad model fails the measurement, or its derivation fails,
+   a self-hosted run writes a release with only the Mac model and iPhone and
+   iPad keep theirs (8.10 rules 4 to 6).
+5. Import treats the artifact as hostile until signer trust, size/format limits,
    weights/tokenizer/calibration/runtime/quantization, basal contract and
    lineage pass.
-   A valid signature from an unknown key is not trusted provenance.
-5. Stage inactive. User activation atomically swaps a complete validated tuple
+   A valid signature from an unknown key is not trusted provenance. Import
+   shows a measurement record when the release carries one and never
+   requires or judges it.
+6. Stage inactive. User activation atomically swaps a complete validated tuple
    against the expected device-local generation. Newer inference work uses it;
    older results are stale. Keep the previous valid tuple recoverable.
-6. Rollback is an explicit local transition that restores the earlier compatible
+7. Rollback is an explicit local transition that restores the earlier compatible
    weights, calibration file and profile together. Revalidate current compatibility;
    an earlier validation is not perpetual authorization after a runtime change.
+8. A Premium user who picks an older release from the model history
+   ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model)
+   rule 8) downloads it again when the device no longer holds it; it then
+   passes steps 5 and 6 like any release, as an explicit choice of that release
+   and never as an update.
 
 **Acceptance:** interruption at every stage leaves a usable previous tuple or an
 explicit unavailable state; a bad base, contract, calibration file or lineage cannot activate; a failed
-project derivation publishes nothing and leaves the previous release active;
+project derivation, or a project model that fails the measurement against
+its original, publishes nothing and leaves the previous release active;
 changing or rolling back the Mac model leaves the iPhone and iPad model unchanged,
 and the reverse; rollback invalidates caches. Another device's sync event never
 forces local activation.

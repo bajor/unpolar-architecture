@@ -593,8 +593,8 @@ user's filters at run time and uses only basal models
   training repository pin that package by tag and cannot widen it
   ([ADR-0036](adr/0036-separate-training-repository.md),
   [ADR-0037](adr/0037-inference-repository.md)). Users make models
-  with the open-source toolkit (`local-training train`, `derive`, `check` and
-  `package`, section 8.11), or directly with basal's own `basal-finetune`,
+  with the open-source toolkit (`local-training train`, `derive`, `measure`,
+  `check` and `package`, section 8.11), or directly with basal's own `basal-finetune`,
   `basal-fuse-adapter`, `basal-export-gguf` and `basal-calibrate` and then
   `package`; either way the app runs the same
   checks as for project releases
@@ -795,7 +795,8 @@ next process:
   word the question to exclude them (for example "Does the post itself use
   dehumanizing language, rather than quote or criticize it?"), "Try it" on
   their own rows, reveal (REQ-REVEAL-PRECEDENCE), and personal models.
-  With no evaluation their effect is not measured (section 18).
+  Only the effect of a personal model is measured, from R3, against the
+  user's own marks (8.9); the others are not (section 18).
 - Fine-tuned small encoders beat zero-shot LLMs on such classification tasks
   ([Zhu 2024](https://arxiv.org/abs/2406.08660),
   [Ziems 2023](https://arxiv.org/abs/2305.03514)) **[verified]**. A run-time
@@ -872,8 +873,9 @@ answer the measurable items before the backlog builds on them are defined in
     Polish tokens per character and per-item latency for 1, 5, 10 and 15
     filters on the floor iPhone and iPad. Then the owner decides whether a
     non-basal model may run on iPhone and iPad (REQ-BASAL-MODELS,
-    REQ-ONE-TRAINING); nothing is evaluated for quality or compared with
-    `pico-t` ([ADR-0029](adr/0029-llm-named-clusters-no-evaluation.md)).
+    REQ-ONE-TRAINING); this experiment measures device cost only. Answer
+    quality is measured only by the training pipeline, for the models it
+    trains (8.9).
     Experiment 33.16.
 11. Active-tab scheduling (30.2): whether Safari delivers a native message to
     the handler while an earlier one is still running, and whether Safari on

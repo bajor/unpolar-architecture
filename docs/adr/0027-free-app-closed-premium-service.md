@@ -4,6 +4,14 @@ status: Proposed
 ---
 # ADR-0027: Free app, open source except all Premium code
 
+**Changed on 2026-11-30 by [ADR-0047](0047-measured-training-and-premium-model-history.md):**
+Premium no longer delivers a release "without comparing it". It runs the
+open framework's measurement of each trained model against its original,
+delivers only a model that passes it, and lists every release it
+delivered so the user can activate any of them again
+(REQ-PREMIUM-MODEL-HISTORY). The rule that Premium adds no model capability
+that self-hosting lacks stands.
+
 ## Context
 
 Section 2.1 said the entire codebase, including the future managed training

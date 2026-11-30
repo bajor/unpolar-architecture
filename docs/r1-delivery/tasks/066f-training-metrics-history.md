@@ -13,7 +13,7 @@ the UTC time and the measured commit, so the repository carries its own
 metrics history the way the product's `performance/measurements/` does
 ([task P09](P09-device-performance-history.md)). It records runnability and
 performance numbers only, never model quality
-([ADR-0029](../../adr/0029-llm-named-clusters-no-evaluation.md)). Only its
+(HIST-01, [section 20](../../20-enforcement.md#203-gate-catalog)). Only its
 follow-up card waits for this one.
 
 ## Read first
@@ -60,7 +60,8 @@ with their own times and timings.
 ## Stop conditions
 
 No quality metric, no model comparison and no annotation-derived number
-(ADR-0029). CI measures synthetic fixtures only, and no model weights enter
+(HIST-01): a measurement record belongs to one release and never enters
+this history. CI measures synthetic fixtures only, and no model weights enter
 git (HYG-01). R3 commands get history fields only when they exist.
 
 ## Acceptance

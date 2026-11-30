@@ -147,7 +147,8 @@
         "derived_from": { "$ref": "#/$defs/digest" },
         "derivation_recipe_sha256": { "$ref": "#/$defs/digest" },
         "derivation_record_sha256": { "$ref": "#/$defs/digest" },
-        "training_dataset_sha256": { "$ref": "#/$defs/digest" }
+        "training_dataset_sha256": { "$ref": "#/$defs/digest" },
+        "measurement_record_sha256": { "$ref": "#/$defs/digest" }
       },
       "allOf": [
         {

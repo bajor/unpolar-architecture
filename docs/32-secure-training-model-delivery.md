@@ -19,11 +19,14 @@ Gates below refer to [section 20](20-enforcement.md); none is implemented here.
 R1; dataset transfer and training apply from R3. R1 has no dataset path
 ([release scope](25-roadmap.md#254-releases-after-bootstrap)).
 
-**[status, 2026-11-14, updated 2026-11-20]** These later decisions take
-precedence where they meet this section:
+**[status, 2026-11-14, updated 2026-11-20 and 2026-11-30]** These later
+decisions take precedence where they meet this section:
 
-- no annotation of collected rows and no evaluation
+- no annotation of collected rows
   ([ADR-0029](adr/0029-llm-named-clusters-no-evaluation.md));
+- measurement of every trained model against its original before release,
+  and the Premium model history
+  ([ADR-0047](adr/0047-measured-training-and-premium-model-history.md));
 - user-written filters, which an export carries and its preview shows, and
   clusters matched to them by basal decisions
   ([ADR-0033](adr/0033-user-filters-with-gates.md));
@@ -195,7 +198,8 @@ stay stable across overlapping exports to one destination and differ across dest
 | Manual self-hosted run | The user starts the pinned recipe with the accepted snapshot or exported file. App ingestion never starts training implicitly. The same schema and release validation apply without a service account. |
 | `GET /v1/releases/{release_sha256}/{path}` | Immutable `release.json`, `release.sig` or a manifest-listed blob under that release root. Personal releases require tenant authorization; public releases need no credential. Download is staged, never activation. Manual file sources use the same directory layout. |
 | Future `PUT /v1/jobs/{job_id}` | Pins the complete ready snapshot's index digest, starting release and recipe digests. Idempotent within tenant; changed inputs give `409`. Not implemented for V1. |
-| Future `GET /v1/jobs/{job_id}` and `DELETE` | States: `queued`, `clustering`, `training`, `deriving`, `checking`, then exactly one of `ready`, `skipped`, `failed`, `canceled`. Responses bind job/input digests and monotonic revision; `ready` alone names a signed release digest. Deletion cancels publication and requests output erasure; a completed publication is reported, never concealed. |
+| Future `GET /v1/jobs/{job_id}` and `DELETE` | States: `queued`, `clustering`, `training`, `deriving`, `measuring`, `checking`, then exactly one of `ready`, `withheld`, `skipped`, `failed`, `canceled`. Responses bind job/input digests and monotonic revision; `ready` alone names a signed release digest. `withheld` means the Mac model failed the measurement against its original ([section 8.9](08-ml-architecture.md#89-measurement-against-the-original)): no release exists and the withheld weights are deleted when the job ends. `skipped` covers a run that ended as too little data, including too few test pairs. Every terminal state except `canceled` carries the run report. Deletion cancels publication and requests output erasure; a completed publication is reported, never concealed. |
+| Future `GET /v1/releases` and `DELETE /v1/releases/{release_sha256}` | The model history (REQ-PREMIUM-MODEL-HISTORY): every release delivered to the tenant that the provider still keeps, newest first, each with its release digest, sequence, creation time and signed manifest, from which the app reads the trained filters and fetches the measurement records. It lists no withheld model and takes no ordering or filter by measurement. `DELETE` is an idempotent removal of one release and its blobs. Not implemented for V1. |
 
 Errors have `schema: 1`, `code`, `request_id`, no input text. `401/403` stop;
 `413/422` reject; only network/`429/5xx` errors permit bounded backoff (at most
@@ -205,7 +209,8 @@ any provider error. Premium keeps raw and derived training data until the user
 asks for its removal (REQ-PREMIUM-SAME-TOOLS), and deleted backup copies for at
 most 30 days; a self-hosted provider states its own retention in its policy.
 Display the actual policy and block export if it is missing. Trained releases retained for the user
-are separate from training data; deletion requests include those outputs.
+are separate from training data; deletion requests include those outputs and
+the reports of the provider's runs.
 CON-02 and DATA-01 cover schemas, ownership, races, receipts and retention.
 
 ## 32.4 Signed release and trust
@@ -231,11 +236,16 @@ instead of promising immediate recall.
 contract (`basal.json` format 2, tokenizer, chat template and calibration file,
 [section 30.4](30-inference-placement.md#decision-contract-and-user-imported-models)),
 runtime envelopes, the trained and suggested filters, provenance, licenses, the
-basal lineage and Mac/derived lineage. A profile's known app-side input/output contract and
+basal lineage and Mac/derived lineage, and, for a model the pipeline trained,
+its measurement record. A profile's known app-side input/output contract and
 runtime envelope must match, not be redefined by the download. Every `*_path`
 names one unique listed blob; the provenance blob contains the
 [release record](08-ml-architecture.md#87-model-release-record) without
-example text.
+example text. A profile's optional `measurement_record_sha256` is the digest
+of the measurement record in that blob. Import validates that digest and the
+record's shape like any listed blob, and the app shows the record; whether a
+release is admitted never depends on the record's values or on its presence
+(MEAS-02). A release of either kind may list one.
 
 **Blobs and formats.** Resolve blob paths only under the selected source, with
 no redirects or manifest-selected credentials. Verify exact size/digest before
@@ -268,7 +278,10 @@ metadata suffices to validate lineage on iOS.
 
 **Replay.** Persist the highest sequence per signer/audience/stream; reject
 network replay and same-sequence equivocation. Explicit rollback may select a
-retained trusted older release but never lowers that high-water mark.
+retained trusted older release but never lowers that high-water mark. An
+older release that a Premium user picks from the model history and downloads
+again is accepted the same way: only as the user's explicit choice of that
+release digest, never as an update, and without lowering the mark.
 
 **Artifact pipeline.** The proposed `tools/repo fetch-artifact --release-url
 URL --release-sha256 DIGEST --trust-scope project --profile PROFILE --out

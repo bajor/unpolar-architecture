@@ -19,11 +19,13 @@ the owner decisions they lead to come after the results.
    contract's `profiles.yaml` and qualifies nothing; the qualifying tier of
    [section 30.10](30-inference-placement.md#3010-the-decision-runtime-spike)
    and the backlog's gates do that later (BUDGET-03).
-2. **No quality evaluation.** No experiment measures how good a model's
-   answers are or compares two models
-   ([ADR-0029](adr/0029-llm-named-clusters-no-evaluation.md)). Experiments
-   measure memory, time, energy, numerical equality, token counts and platform
-   behavior.
+2. **No quality measurement in R1.** No experiment here measures how good a
+   model's answers are or compares two models' answers. Only the training
+   pipeline measures answer quality, for the models it trains and from R3;
+   the stock models R1 ships are originals and are not measured
+   ([section 8.9](08-ml-architecture.md#89-measurement-against-the-original)).
+   Experiments measure memory, time, energy, numerical equality, token counts
+   and platform behavior.
 3. **The device protocol.** Every device measurement follows
    [section 29.8](29-device-performance.md#298-validation-protocol-and-pass-or-fail):
    a fresh process per case, the kernel `ledger_phys_footprint_peak` and not a

@@ -24,8 +24,8 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 | ConfigurationConflict | filter-settings | Merge revision ID, element (`FilterId`, `SiteId` or document digest), both values, both devices and the rule that chose; what a merge could not apply, with its full content |
 | Sync state and delivery receipts | device-sync | Account partition, cloud change state, exact acknowledged IDs/digests, retry/consent scope |
 | DatasetSnapshot | training-export (R3), from the sync boundary device-sync reports | Exact eligible event IDs/digests, causal projection, schema/profile versions, sync boundary and the complete [batch index](32-secure-training-model-delivery.md#323-version-1-dataset-and-provider-protocol) digest |
-| Labelled decisions and filter lists | local-training, outside the product repository ([ADR-0036](adr/0036-separate-training-repository.md)) | Cluster constants, the Mac model tuple digest, the filter revision used, each kept cluster's size and its matched filter or suggestion, dropped-cluster count, and the yes and no example IDs ([section 8.8](08-ml-architecture.md#88-personal-training-from-clustered-marks)) |
-| ModelArtifact | model-management consumes trainer output | Starting model, purpose, basal lineage (base and any fused adapter), runtime/tokenizer/quantization, calibration file, trained and suggested filters, dataset/license manifest, signer and content digests; for a derived artifact, `derived_from`, recipe and derivation record digests instead of a training dataset; performance record digest ([section 8.7](08-ml-architecture.md#87-model-release-record)) |
+| Labelled decisions and filter lists | local-training, outside the product repository ([ADR-0036](adr/0036-separate-training-repository.md)) | Cluster constants, the Mac model tuple digest, the filter revision used, each kept cluster's size and its matched filter or suggestion, dropped-cluster count, the yes and no example IDs, which pairs are test pairs and which pairs are kept out with them ([section 8.8](08-ml-architecture.md#88-personal-training-from-clustered-marks), [8.9](08-ml-architecture.md#89-measurement-against-the-original)) |
+| ModelArtifact | model-management consumes trainer output | Starting model, purpose, basal lineage (base and any fused adapter), runtime/tokenizer/quantization, calibration file, trained and suggested filters, dataset/license manifest, signer and content digests; for a derived artifact, `derived_from`, recipe and derivation record digests instead of a training dataset; performance record digest and, for a model the pipeline trained, measurement record digest ([section 8.7](08-ml-architecture.md#87-model-release-record)) |
 | Device activation | model-management | Device-local generation and validated complete artifact tuple; user authorization and previous tuple |
 
 ## Capture and synchronization
@@ -247,13 +247,14 @@ cleared when its ownership scope ends. No cache dump of raw text or filter text 
 | Safari website access, consent record | Safari and the device store, per device | No | No | Synthetic only |
 | Endpoint secrets and trust keys | Platform secure storage | No content-record copying | Protocol-scoped authentication only | Never |
 | Model choices, one for Mac and one for iPhone and iPad: release digest, model tuple hash, generation ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model) rule 6) | Yes | User configuration sync | No | Synthetic only |
-| Model performance records (device cost only) and trained and suggested filter lists | Yes, in the model history | With the model choice metadata | Premium keeps the releases it produced until the user asks for removal ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model) rule 8) | Synthetic only |
+| Model performance records (device cost only) and trained and suggested filter lists | Yes, in the model history | With the model choice metadata | Premium keeps the releases it delivered until the user asks for removal ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model) rule 8) | Synthetic only |
+| Measurement records (numbers and digests, no row text) | Yes, with the release they belong to | No: a record travels inside its release | Premium keeps them with the releases it delivered and in the reports of its runs until the user asks for removal (8.10 rule 8) | Synthetic only |
 | Model weights | Local artifact store | Metadata only in CloudKit; explicit file transfer separate | Trainer owns authorized input/output | Approved public/synthetic artifacts only |
 | Logs, screenshots, crash dumps, traces | Bounded diagnostic policy | No automatic upload | No automatic upload | Private access, redaction and retention policy |
 
 Captures, events, snapshots, filters, imported site documents, the
-configuration history, trained and suggested filter lists,
-personal models and the model choice are special-category data by default: protection `complete`, excluded
+configuration history, trained and suggested filter lists, measurement
+records, personal models and the model choice are special-category data by default: protection `complete`, excluded
 from backups, and off the device only by sync or a confirmed transfer
 ([section 31.1](31-privacy-consent-and-legal-notices.md#sensitive-by-default)).
 

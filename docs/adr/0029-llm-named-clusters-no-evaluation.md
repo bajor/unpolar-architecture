@@ -14,6 +14,16 @@ decisions instead of being named by an LLM, and a personal adapter refits
 its calibration ([ADR-0032](0032-basal-runtime-prompts.md)). No quality
 evaluation, no model comparison and no annotation of collected rows stand.
 
+**Changed on 2026-11-30 by [ADR-0047](0047-measured-training-and-premium-model-history.md):**
+the owner reversed "no evaluation of a new model" for the models the pipeline
+trains. Each is measured against the starting model it was trained from, and
+is released only when the measurement shows it is no worse. "No quality evaluation" in the
+Decision below, the clause "no quality gate" of the derivation record and
+the consequence "a model can be wrong in ways nobody measures" are replaced
+for trained models. What stands: nobody labels data, no benchmark steward,
+annotator or human-labeled holdout exists, no model is compared with the
+model a device runs, and the stock models are not measured.
+
 ## Context
 
 Section 8 required an independent benchmark steward, three annotators per

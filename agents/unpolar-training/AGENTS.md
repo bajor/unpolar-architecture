@@ -3,7 +3,8 @@
 This repository is the open-source training framework, `local-training`
 (architecture sections 8.8, 8.10 and 8.11, ADR-0036): clustering of collected
 rows, matching clusters to the user's filters, training of the Mac model with
-basal's tools and derivation of the iOS model. All commands start in R3,
+basal's tools, derivation of the iOS model and measurement of both against
+the original (8.9, ADR-0047). All commands start in R3,
 except the project's one-time vocabulary trim that produces the R1 iOS
 default, with `check` and `package`. Training runs on hardware the user
 controls, or later in Premium. Nothing here ships in the signed app, the
@@ -12,10 +13,22 @@ app needs neither this framework nor its reports.
 
 - Python with uv, pyright strict and ruff. Pure functions for deduplication,
   clustering decisions and lineage; files, GPUs and models only in adapters.
-- Nobody annotates collected rows and no model is evaluated or compared
-  (ADR-0029). Never add an annotation input, a quality metric or a model
-  comparison. `basal-finetune` and `basal-calibrate` reports are discarded;
-  only the refit temperatures are kept (8.8).
+- Nobody annotates collected rows (ADR-0029). Never add an annotation input.
+- Every model `train` produces, and every model `derive` makes from one, is
+  measured against its original by `measure` and is released only with the
+  verdict `noWorse` (REQ-MEASURED-RELEASE, 8.9, ADR-0047, MEAS-01). The
+  statistics, the split rule, the seed, the margins and the retention suite
+  are protected constants. Never add a flag, file or environment variable
+  that changes them, an override that releases a withheld model, a second
+  comparison (for example with the model a device runs), or a path by which
+  a test pair, a pair kept out with one or a retention-suite case reaches
+  clustering, `basal-finetune`, `basal-calibrate` or a distillation. Set the
+  test pairs aside before anything else reads the rows. `measure` refuses to
+  run while a constant is unset; never fill one in to make a run pass. Tests
+  pass fixture constants and a synthetic fixture suite to the function the
+  command wraps.
+- `basal-finetune` and `basal-calibrate` accuracy reports are discarded; only
+  the refit temperatures are kept (8.8). They are not the measurement.
 - Training examples come only from `cluster`: drop clusters below the minimum
   size, match each kept cluster to one of the user's exported filters or a
   suggested filter by basal decisions, and pass rows to a model only as a
@@ -25,14 +38,15 @@ app needs neither this framework nor its reports.
   models derived from them (REQ-BASAL-MODELS).
 - Every artifact carries base, fused adapter, tokenizer, calibration file,
   runtime, quantization, basal lineage, trained and suggested filters and
-  dataset lineage.
+  dataset lineage, and a trained model its measurement record. A record
+  holds numbers and digests only, never row text or one row's answer.
 - Read only inputs that are `approved` in this repository's `licenses.yaml`
   (LIC-01, architecture section 14). Never add an excluded or unlisted model,
   dataset or corpus; `licenses.yaml` is protected. Run the personal-data scrub before any corpus is used and record
   it in the corpus manifest (section 14).
 - The project and Premium build releases only with the public framework
-  commands (`scrub`, `cluster`, `train`, `derive`, `check`, `package`, section
-  8.11). Never add a private training path or a second implementation of a
+  commands (`scrub`, `cluster`, `train`, `derive`, `measure`, `check`,
+  `package`, section 8.11). Never add a private training path or a second implementation of a
   check (TOOL-01).
 - `check` runs `decisions check` from `et/unpolar/unpolar-inference`, built
   from the tag recorded in `model-import.lock.json` (ADR-0037); never
@@ -67,4 +81,6 @@ app needs neither this framework nor its reports.
   change when it differs (DIAG-01). The `metrics-history` skill records the
   current metrics with the UTC time and the measured commit under
   `docs/measurements/history/` (HIST-01); never hand-edit either output.
-- Report no metric you did not measure. CI uses synthetic fixtures only.
+- Report no metric you did not measure. CI uses synthetic fixtures only, and
+  no user's measurement record enters this repository or its metrics history
+  (HIST-01).

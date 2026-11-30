@@ -5,6 +5,11 @@ amends: "0019 (all product code in one monorepo)"
 ---
 # ADR-0036: The training framework is its own repository, pinned to the model import contract
 
+**Changed on 2026-11-30 by [ADR-0047](0047-measured-training-and-premium-model-history.md):**
+the framework gains a seventh command, `measure`, between `derive` and
+`check`, and `package` refuses a trained model that did not pass it. The
+command lists below are kept as decided then.
+
 ## Context
 
 [ADR-0019](0019-product-monorepo.md) put all product code in

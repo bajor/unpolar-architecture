@@ -22,6 +22,12 @@ model passes only the device checks. The derivation cost and the Mac-only
 consequence below were updated on 2026-11-16 to match
 [ADR-0031](0031-baked-classifier-no-prompt.md) and section 8.10.
 
+**Changed on 2026-11-30 by [ADR-0047](0047-measured-training-and-premium-model-history.md):**
+a model derived from a trained primary is measured again, though not as
+described below: against the original iPhone and iPad model, on the test
+pairs and the retention suite, with no human holdout. A derived model of the
+stock base still passes only the device checks.
+
 ## Context
 
 The two inference profiles (ADR-0022) run different models: a compact encoder

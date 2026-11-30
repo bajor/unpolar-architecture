@@ -47,7 +47,7 @@ Every scenario carries `@task-066f`.
   `decisions check` reports or, while the pinned tag reports none, the
   divergence recorded as blocked, and no quality score, model comparison or
   annotation-derived number
-  ([ADR-0029](../../adr/0029-llm-named-clusters-no-evaluation.md)).
+  (HIST-01, [section 20](../../20-enforcement.md#203-gate-catalog)).
 - **A2.** Given an entry that holds divergence values, when their source is
   read, then it is the `decisions check` of the tag in
   `model-import.lock.json`, not a computation of this repository.

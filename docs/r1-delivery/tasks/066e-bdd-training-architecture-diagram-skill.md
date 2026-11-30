@@ -34,8 +34,8 @@ Every scenario carries `@task-066e`.
   pre-commit hook runs, then DIAG-01 refuses the commit naming the file.
 - **B4.** Given the rendered diagram, when its groups are read, then the
   pure core is drawn apart from the adapters and from the `derive`, `check`
-  and `package` commands, and no `scrub`, `cluster` or `train` command
-  appears.
+  and `package` commands, and no `scrub`, `cluster`, `train` or `measure`
+  command appears.
 - **B5.** Given a change to an import edge with a stale diagram, when a
   fresh session follows `architecture-diagram` before a push, then it
   regenerates the diagram and commits it in the same change, and neither

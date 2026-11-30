@@ -13,7 +13,7 @@ the UTC time and the measured commit, so the repository carries its own
 metrics history the way the product's `performance/measurements/` does
 ([task P09](P09-device-performance-history.md)). It records runnability and
 performance numbers only, never model quality
-([ADR-0029](../../adr/0029-llm-named-clusters-no-evaluation.md)). It runs
+(HIST-01, [section 20](../../20-enforcement.md#203-gate-catalog)). It runs
 after task 069 because the envelope and build produce the first real
 numbers. Only its follow-up card waits for this one.
 
@@ -61,7 +61,7 @@ commit append two entries and both remain valid history.
 
 ## Stop conditions
 
-No quality metric and no comparison between models (ADR-0029): the history
+No quality metric and no comparison between models (HIST-01): the history
 records whether and how fast models run, never how good they are. Do not
 invent a number for an unavailable device; record blocked and stop.
 

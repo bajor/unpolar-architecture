@@ -32,6 +32,11 @@ REL-01; never import later-release modules to implement an earlier milestone.
   by `local-training derive` in `et/unpolar/unpolar-training`; never add a
   separate iOS training path and never add training code to this repository
   (ADR-0036).
+- A release may carry a measurement record for a model the training pipeline
+  trained (architecture section 8.9, ADR-0047). Show it, and show a model
+  without one as not measured. Never accept, refuse, rank, recommend or
+  activate a model because of a record's values or its absence (MEAS-02,
+  REQ-USER-MODELS).
 - The decision engine and the model import contract come from
   `et/unpolar/unpolar-inference`, pinned by tag in `Package.resolved`
   (ADR-0037). Never add llama.cpp, a format-2 rule or a copy of the contract

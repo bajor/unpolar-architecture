@@ -55,8 +55,12 @@ macOS and the device harness `bench/`. The app pins a tag of it in
 - Read only inputs that are `approved` in this repository's `licenses.yaml`
   (LIC-01, architecture section 14): the llama.cpp source and the vendored
   basal fixtures. The register is protected.
-- No model is evaluated for quality or compared with another (ADR-0029). The
-  checks here decide whether a model can run, never whether it is good.
+- This repository measures no model's answer quality and compares no two
+  models' answers: that is the training framework's measurement
+  (architecture section 8.9, ADR-0047). The checks here decide whether a
+  model can run, never whether it is good. `ModelAdmission` checks the digest
+  and shape of a measurement record a release lists, and its result never
+  depends on the record's values or on whether one is present (MEAS-02).
 - Write no comments of any kind, including TODO and lint or type
   suppressions. Tag every test that covers a requirement with its REQ ID; the
   product's TRACE-01 reads those tags at the pinned revision.

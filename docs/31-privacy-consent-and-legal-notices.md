@@ -31,8 +31,9 @@ settle either question. Section 31.9 defines the processing-authority check.
 [Apple's collection definition](https://developer.apple.com/app-store/app-privacy-details/),
 including SDK behavior. This label is not a GDPR exemption.
 Premium (section 25.4) changes it and needs its own privacy design, label and
-consent before it is built, including why it keeps a user's uploaded data
-and produced models until the user asks for their removal (8.10 rule 8), which
+consent before it is built, including why it keeps a user's uploaded data,
+the releases it delivered (the model history) and the reports of its runs
+until the user asks for their removal (8.10 rule 8), which
 its DPIA must justify under storage limitation (GDPR art. 5(1)(e))
 **[assumption]**. SEC-01 observes network, filesystem and diagnostics for
 egress; LEGAL-01 checks the label against that egress inventory.
@@ -52,7 +53,7 @@ training snapshots, filter revisions, imported-site revisions, the
 configuration history in iCloud (section 9), trained and suggested filter
 lists,
 personal models and their calibration files, the two model-choice records and
-the performance records of personal models (8.7).
+the performance and measurement records of personal models (8.7).
 
 1. **Stays under the user's control.** The boundary is who can read the
    data, not which device holds it: the user's devices and, while iCloud
@@ -455,8 +456,10 @@ app has one Collected data screen, reachable from Settings:
    from the event log when the screen opens. They are shown only to the user
    and never leave the app ("Sensitive by default", item 4).
 5. **Premium removal.** A Premium user asks Premium from this screen to remove
-   everything they uploaded; Premium deletes that data and the models it
-   produced for them (REQ-PREMIUM-SAME-TOOLS). Premium is built after R3.
+   everything they uploaded; Premium deletes that data, the releases it
+   delivered to them and the reports of its runs (REQ-PREMIUM-SAME-TOOLS). A
+   single release can also be removed from the model history
+   (REQ-PREMIUM-MODEL-HISTORY). Premium is built after R3.
 
 Rows, removal, optional retention and statistics ship with local capture in R1.
 The export preview ships with export in R3
