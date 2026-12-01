@@ -56,8 +56,15 @@ harnesses that look elsewhere; GEN-01 checks the links are current.
 
 | Harness | Discovery path | Status |
 |---|---|---|
-| Claude Code | `.claude/skills` link to `.agents/skills` | **[design choice]** |
-| Codex, OpenCode, Antigravity CLI | Path per installed help | **[assumption]** Qualify in PR [6/8]; add a generated link per harness |
+| Claude Code | `.claude/skills` link to `.agents/skills` | **[design choice]**; **[verified, 2026-12-01]** Claude Code 2.1.333 listed a probe skill through that link and did not list it from `.agents/skills` alone |
+| Codex | `.agents/skills` itself | **[verified, 2026-12-01]** Codex 0.167.0 listed a probe skill from there in `codex debug prompt-input` |
+| Pi | `.agents/skills` itself | **[verified, 2026-12-01]** Pi 1.5.0's installed `docs/skills.md` names project `.agents/skills/` |
+| Gemini CLI | `.agents/skills` itself, an alias of `.gemini/skills` | **[verified, 2026-12-01]** [Gemini CLI skills page](https://geminicli.com/docs/cli/skills/), last updated 2026-04-30; not installed here, so not run |
+| OpenCode | `.agents/skills` or `.claude/skills` | **[assumption]** OpenCode 2.2.0's binary names `.claude` and `.agents` as skill roots; not run |
+| Antigravity CLI | Path per installed help | **[assumption]** Qualify in PR [6/8]; add a generated link if it needs one |
+
+PR [6/8] re-checks these rows for the versions it pins. The architecture
+repository already uses this layout for its own skills.
 
 ## 21.4 Selected generic skills
 

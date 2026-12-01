@@ -56,6 +56,7 @@ which fails when the record does not reach the pushed commit. It is a workflow
 rule of this repository, not a product rule, so `docs/20-enforcement.md` does
 not list it.
 
-This repository's skills live in `.agents/skills/`, which Codex, OpenCode, Pi
-and Gemini CLI read. `.claude/skills` is a link to it for Claude Code. Edit a
-skill only under `.agents/skills/`.
+This repository's skills live in `.agents/skills/`, and `.claude/skills` is a
+link to it for Claude Code. Which harness reads which path, and the evidence,
+is in [section 21.3](docs/21-skills.md#213-harness-discovery). Edit a skill
+only under `.agents/skills/`.
