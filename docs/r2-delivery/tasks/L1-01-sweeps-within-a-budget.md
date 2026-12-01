@@ -22,7 +22,7 @@ resumes after an interruption without repeating finished runs.
 
 1. A sweep file: run manifests, or one manifest template with a parameter
    grid; a total GPU-hour budget; and a cap on pods that run at once. Each
-   run names an image digest that the protected image lock lists, so runs
+   run names an image digest that the image lock on `main` lists, so runs
    with different framework settings come from different commits (L0-05).
 2. `ops/runpod sweep <file>`: start runs up to the cap; start no run whose
    own budget is more than what remains; retry a run whose pod was lost once

@@ -123,8 +123,9 @@ releases, R1 and R2 ([ADR-0049](adr/0049-training-ships-in-r2.md)). The name
 R2 first held inference, user filters and model management, which moved into
 R1 on 2026-11-24 ([ADR-0034](adr/0034-inference-ships-in-r1.md)); the export
 and training scope was then called R3, and it is R2 since 2026-12-01.
-**[design choice]** In ADR-0001 to ADR-0048, and in a document or trail
-dated before 2026-12-01, "R2" therefore means scope now listed under R1, and
+**[design choice]** In ADR-0001 to ADR-0048, apart from amendment notes
+dated 2026-12-01 or later, and in a document or trail dated before
+2026-12-01, "R2" therefore means scope now listed under R1, and
 "R3" means scope now listed under R2, except iCloud sync, which
 [ADR-0043](adr/0043-icloud-sync-ships-in-r1.md) moved into R1 on 2026-11-29.
 These records keep their text; this paragraph is how to read them.

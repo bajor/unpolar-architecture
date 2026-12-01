@@ -46,8 +46,9 @@ R3 into R2.
    `docs/research/` say R2 where they said R3. ADRs, dated research notes and
    measurements record what was decided or measured on their date, and they
    are not rewritten, as ADR-0034 did for the records before it. The roadmap
-   states how to read them: in ADR-0001 to ADR-0048, and in a record or
-   trail dated before 2026-12-01, "R2" means scope now listed under R1, and
+   states how to read them: in ADR-0001 to ADR-0048, apart from amendment
+   notes dated 2026-12-01 or later, and in a record or trail dated before
+   2026-12-01, "R2" means scope now listed under R1, and
    "R3" means scope now listed under R2, except iCloud sync, which
    [ADR-0043](0043-icloud-sync-ships-in-r1.md) moved into R1 on 2026-11-29.
 

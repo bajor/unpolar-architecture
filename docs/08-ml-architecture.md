@@ -420,7 +420,10 @@ published labels in place of the marks. How those labels become examples,
 which identifier the split hashes, and which retention suite is independent
 of the tuning data belong to the dataset-tuned recipe, which is not
 specified yet ([section 18](18-risks-and-unknowns.md)). Until it is, the
-pipeline releases no dataset-tuned model.
+pipeline releases no dataset-tuned model. **[design choice]** The constants
+study trains the same way, on pairs built from Civil Comments' published
+labels ([research note, section 7](research/2026-11-30-measuring-trained-models.md#7-the-constants-study)).
+Neither path reads a user's rows, and CAT-01 governs only a user's examples.
 
 **Retention suite [design choice].** The English HateCheck functional tests
 (3,728 cases) and the Polish tests of Multilingual HateCheck (3,815 cases):

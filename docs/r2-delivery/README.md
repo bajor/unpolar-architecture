@@ -124,8 +124,8 @@ repository. Reuse an existing trail with the same intent.
 
 | Loop | Tasks | Target repository |
 |---|---|---|
-| L0 | L0-01 to L0-09 | `et/unpolar/unpolar-training`; L0-06 also writes a measurement page in `et/unpolar/unpolar`, `docs/architecture/measurements/` |
-| L1 | L1-01 to L1-05 | `et/unpolar/unpolar-training`; L1-04 also writes a measurement page in `et/unpolar/unpolar` |
+| L0 | L0-01 to L0-09 | `et/unpolar/unpolar-training`. In `et/unpolar/unpolar`, under `docs/architecture/`: L0-02 has two R1 follow-up scenarios amended, and L0-06 writes a measurement page and updates section 18 |
+| L1 | L1-01 to L1-05 | `et/unpolar/unpolar-training`. In `et/unpolar/unpolar`, under `docs/architecture/`: L1-04 writes a measurement page and updates section 18 |
 
 ## Ordered tasks
 
@@ -153,7 +153,7 @@ builds from.
 - [L0-01 Name RunPod and Hugging Face in the corpus processing record](tasks/L0-01-corpus-processing-record.md)
 - [L0-02 Scrub the Civil Comments corpus on the Mac](tasks/L0-02-scrub-civil-comments.md)
 - [L0-03 Study pairs from the scrubbed corpus](tasks/L0-03-study-pairs.md)
-- [L0-04 Run public commands on a RunPod pod](tasks/L0-04-runpod-runner.md)
+- [L0-04 Run the framework on a RunPod pod](tasks/L0-04-runpod-runner.md)
 - [L0-05 Train, export and calibrate the Mac model](tasks/L0-05-train-command.md)
 - [L0-06 Qualify training on a pod against the Mac](tasks/L0-06-cuda-qualification.md)
 - [L0-07 Answers and point statistics](tasks/L0-07-answers-and-point-statistics.md)

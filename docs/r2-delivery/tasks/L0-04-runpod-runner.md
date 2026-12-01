@@ -5,11 +5,11 @@ repository: et/unpolar/unpolar-training
 depends_on: ["L0-01-bdd"]
 status: Planned
 ---
-# L0-04. Run public commands on a RunPod pod
+# L0-04. Run the framework on a RunPod pod
 
-**[design choice]** The runner moves files and runs the public commands on a
-rented GPU, and nothing else. It gives the pod no credential and always
-terminates it ([ADR-0050](../../adr/0050-runpod-training-and-device-tests.md),
+**[design choice]** The runner moves files and runs the public commands or
+the study's evaluation on a rented GPU, and nothing else. It gives the pod
+no credential and always terminates it ([ADR-0050](../../adr/0050-runpod-training-and-device-tests.md),
 RUN-01).
 
 ## Read first
@@ -28,8 +28,9 @@ RUN-01).
 1. The pod image: the training repository at one commit with the basal
    engine at its pinned tag and the CUDA libraries it needs, pushed to a
    registry the owner chooses. The protected `ops/runpod/image.lock.json`
-   lists each allowed image by digest, so adding an image for another
-   commit is a protected change.
+   lists each allowed image by digest, and the runner reads it from the
+   repository's `main`, never from the working tree, so only a reviewed
+   change can add an image.
 2. `ops/runpod run <manifest>`. Before any pod starts it validates the
    manifest: inputs with digests, a listed image digest, GPU type, cloud
    type, GPU-hour budget, the output store, and one public `local-training`
@@ -45,12 +46,14 @@ RUN-01).
    of the repository.
 4. RUN-01's pod cases against a fake RunPod API: inputs, processors, budget,
    image, command, environment and termination. An import-graph test fails
-   when a `local-training` module imports `ops`, or when `ops` imports a
-   numerical library. The ledger, evaluation, comparison and publication
-   cases come with L0-07, L0-08, L1-03, L1-05 and L2.
-5. For each run, the facts the ledger row needs (L0-08): pod ID, GPU type,
-   cloud type, start and termination times, the hourly price the API
-   reports and the GPU-hours.
+   when a `local-training` module imports `ops`, or when `ops` imports
+   numpy, scipy, pandas, torch or scikit-learn. The ledger, evaluation,
+   comparison and publication cases come with L0-07, L0-08, L1-03, L1-05
+   and L2.
+5. For each run, in every outcome, the facts the ledger row needs (L0-08):
+   the outcome (finished, failed, timed out, budget spent, pod lost or
+   interrupted), pod ID, GPU type, cloud type, start and termination times,
+   the hourly price the API reports and the GPU-hours.
 
 ## Verification and evidence
 
@@ -62,7 +65,8 @@ fixture model and shows the pod terminated afterwards.
 
 Never create or change the RunPod account, its keys, billing or spending
 limits; ask the owner. Never add a training step to `ops`, and never
-implement a statistic there.
+implement a measurement statistic, bound, verdict or label there; `ops`
+only counts and tabulates the framework's results.
 
 ## Acceptance
 

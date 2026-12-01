@@ -20,8 +20,8 @@ This card unlocks `measure`.
   [section 7](../../research/2026-11-30-measuring-trained-models.md#7-the-constants-study)
   and [section 9](../../research/2026-11-30-measuring-trained-models.md#9-comparing-with-a-users-earlier-releases)
 - The rows "Measurement constants are unset", "The gate withholds good
-  models on little data" and "What a `group_id` groups" in
-  [section 18](../../18-risks-and-unknowns.md)
+  models on little data", "Comparison with earlier releases" and "What a
+  `group_id` groups" in [section 18](../../18-risks-and-unknowns.md)
 
 ## Deliver
 
@@ -33,7 +33,9 @@ This card unlocks `measure`.
    grid, drawn from a large held-out pool, with each candidate margin: the
    bound's coverage at each size, the pass rate of each kind of run, and the
    label rates between the half runs and of the real run against its
-   original. Then the note's step 4, with a higher and a lower share of
+   original. The bounds, verdicts and labels come from the framework's
+   functions (L1-02, L1-03); `ops/study` only counts them into these rates
+   (RUN-01). Then the note's step 4, with a higher and a lower share of
    positives among OK samples.
 4. The share of pairs that trains when pairs are grouped, as section 18
    asks. The corpus has no groups, so the study assigns group sizes and the
@@ -47,7 +49,7 @@ This card unlocks `measure`.
    through `cluster` before the first personal release.
 6. After the owner's approval, the constants file of the training repository
    changes through its protected-path review, and `measure` runs with it on
-   a fixture. Section 18's three rows take the result.
+   a fixture. Section 18's four rows take the result.
 
 ## Verification and evidence
 

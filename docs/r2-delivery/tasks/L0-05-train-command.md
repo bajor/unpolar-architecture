@@ -38,8 +38,9 @@ runs, so two runs with different settings are two commits, never a flag.
    constants file of the training repository (20.7). `train` has no flag,
    file or environment variable that changes them, and TOOL-01's fixture
    that passes one fails. An experiment with other settings runs from a
-   commit that changes the file, with its own image in the protected image
-   lock, and the ledger records that commit (L1).
+   commit that changes the file. Its image is listed in the image lock on
+   `main` through the protected review, although the commit itself need not
+   merge, and the ledger records that commit (L1).
 3. A run of `train` on the tiny fixture model in basal's format, on the
    Linux queue, and its wall time and peak memory in the HIST-01 entry.
 

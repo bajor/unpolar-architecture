@@ -45,25 +45,27 @@ and we will test on the Mac, the iPhone and the iPad".
    the floor devices of
    [section 29.5](../29-device-performance.md#295-device-coverage); no device
    is added.
-3. **The runner moves files and runs the public commands, nothing else
-   [design choice].** It lives in the training repository as `ops/runpod/`.
-   It starts a pod from an image that the protected
-   `ops/runpod/image.lock.json` lists by digest, which holds the framework at
-   one commit and the basal engine at its pinned tag. It uploads only the
-   inputs a run manifest names and runs a public `local-training` command or
-   the study's evaluation, `ops/study evaluate`, which calls the framework's
-   answering and statistics functions and computes no statistic itself. It
-   pulls the outputs with their digests and terminates the pod in every
-   outcome: a stopped pod keeps its volume disk and is billed for it
+3. **The runner moves files and runs the public commands or the study's
+   evaluation, nothing else [design choice].** It lives in the training
+   repository as `ops/runpod/`. It starts a pod from an image that the
+   protected `ops/runpod/image.lock.json` on the repository's `main` lists by
+   digest; each image holds the framework at one commit and the basal engine
+   at its pinned tag. It uploads only the inputs a run manifest names and
+   runs a public `local-training` command or the study's evaluation,
+   `ops/study evaluate`, which calls the framework's answering and statistics
+   functions and computes no measurement statistic itself; `ops` only counts
+   and tabulates the framework's results. It pulls the outputs with their
+   digests and terminates the pod in every outcome: a stopped pod keeps its
+   volume disk and is billed for it
    **[verified, [RunPod storage types](https://docs.runpod.io/pods/storage/types),
    2026-12-01]**. `local-training` never imports `ops` and runs the same way
    without it, so the project still has no private training path (TOOL-01,
    REQ-USER-MODELS).
 4. **A pod receives no user data and no write credential [design choice].**
-   It receives approved corpora with their scrub records (LIC-01), study
-   inputs built on the Mac from such a corpus, whose manifest names it,
-   published weights, fixtures and outputs of the same study's earlier runs,
-   by digest. The project never receives a user's data
+   It receives approved corpora with their scrub records (LIC-01), inputs
+   built on the Mac from such a corpus whose manifest names it (study pairs,
+   and a dataset-tuned recipe's examples once that recipe exists), published
+   weights, fixtures and outputs of the project's earlier runs, by digest. The project never receives a user's data
    ([section 31.1](../31-privacy-consent-and-legal-notices.md#311-what-the-developer-receives)),
    so no export or snapshot can reach a pod. Publication happens from the
    Mac, after `check`, so a pod holds no token that can write anywhere.

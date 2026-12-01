@@ -42,9 +42,10 @@ app needs neither this framework nor its reports.
   the minimum size, match each kept cluster to one of the user's exported
   filters or a suggested filter by basal decisions, and pass rows to a model
   only as a format-2 state (CAT-01). No model writes text. With too few rows,
-  write no release; never ask the user to annotate. The project's study and
-  dataset-tuned examples come from a recorded recipe over approved public
-  data (8.11, ADR-0050), never from a user's rows.
+  write no release; never ask the user to annotate. The project's own runs
+  on approved public data, the constants study and dataset-tuned starting
+  models, build examples from the data's published labels (8.9), never from
+  a user's rows.
 - `train` takes the settings it passes to basal's tools only from the
   protected constants file; never add a flag, file or environment variable
   that changes them (TOOL-01).
@@ -64,11 +65,12 @@ app needs neither this framework nor its reports.
   check (TOOL-01).
 - `ops/` is the project's run tooling (ADR-0050, RUN-01). On a pod it runs
   only a public command or `ops/study evaluate`, which calls the framework's
-  functions and computes no statistic itself; `ops` imports no numerical
-  library. Upload only what the run manifest names: approved, scrubbed
-  corpora, study inputs built from them, published weights, fixtures and the
-  same study's earlier outputs, never a snapshot or export. Use only an
-  image the protected `ops/runpod/image.lock.json` lists. Build the pod
+  functions and computes no measurement statistic itself; `ops` only counts
+  and tabulates results and imports none of numpy, scipy, pandas, torch or
+  scikit-learn. Upload only what the run manifest names: approved, scrubbed
+  corpora, inputs built from them on the Mac, published weights, fixtures
+  and earlier project runs' outputs, never a snapshot or export. Use only an
+  image that `ops/runpod/image.lock.json` on `main` lists. Build the pod
   environment from the allowlist; never pass a write credential. Terminate
   the pod in every outcome, because a stopped pod keeps its volume and its
   bill, and respect the GPU-hour budget. `local-training` never imports

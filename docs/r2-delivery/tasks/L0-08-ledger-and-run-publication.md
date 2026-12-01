@@ -26,7 +26,8 @@ the Mac, so any two runs can be found and compared later
    private model repository under `runs/<run-id>/`, and append one row to the
    private dataset repository that holds the ledger. The owner creates both
    repositories.
-2. The ledger row's JSON schema, one row per run: run ID, UTC times,
+2. The ledger row's JSON schema, one row per run in every outcome, so a
+   failed or lost run is recorded too: run ID, outcome, UTC times,
    framework commit, image digest, basal tag, constants file digest, study
    manifest digest, input digests, GPU type, cloud type, GPU-hours, hourly
    price, cost, output digests with the repository revision, the run report's
