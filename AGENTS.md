@@ -48,9 +48,13 @@ Commit and push verified work without waiting for confirmation, then walk the
 user through the diff.
 
 Before every push, run the verification skill
-[`verify-dss-journey`](.claude/skills/verify-dss-journey/SKILL.md). It records
+[`verify-dss-journey`](.agents/skills/verify-dss-journey/SKILL.md). It records
 the pushed range in `et/unpolar/unpolar-dss`, the journey behind a Data Science
 Summit talk. Its check is `scripts/check.py --covers <SHA>` in that repository,
 which fails when the record does not reach the pushed commit. It is a workflow
 rule of this repository, not a product rule, so `docs/20-enforcement.md` does
 not list it.
+
+This repository's skills live in `.agents/skills/`, which Codex, OpenCode, Pi
+and Gemini CLI read. `.claude/skills` is a link to it for Claude Code. Edit a
+skill only under `.agents/skills/`.

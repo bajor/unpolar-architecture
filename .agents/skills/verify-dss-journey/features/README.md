@@ -10,13 +10,13 @@ matching feature file as the recipe.
 - unpolar-architecture is checked out, with the commits to push already made.
 - The journey repository is checked out at `~/unpolar-dss` (or `$DSS_DIR`) and
   fast-forwarded to `origin/main`.
-- `python3 .claude/skills/verify-dss-journey/scripts/doctor.py` exits 0 and
+- `python3 .agents/skills/verify-dss-journey/scripts/doctor.py` exits 0 and
   prints the next range.
 
 ## Driving conventions
 
 - Run every command from the root of unpolar-architecture unless a step says
-  otherwise. `$S` stands for `.claude/skills/verify-dss-journey/scripts`.
+  otherwise. `$S` stands for `.agents/skills/verify-dss-journey/scripts`.
 - `<from>` and `<to>` are the full SHAs the doctor printed.
 - Write to the journey repository only. Never edit unpolar-architecture while
   recording; the range would no longer match.

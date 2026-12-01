@@ -36,7 +36,7 @@ Preconditions:
   the architecture commit.
 - **Output PNG.** Pipe the output:
   `git log --oneline --graph -20 | python3 $S/snap.py text - ~/unpolar-dss/assets/slides/<name>.png "<title>"`.
-- **Proof.** Open each new PNG with the Read tool and check that nothing is
+- **Proof.** Open each new PNG as an image and check that nothing is
   clipped, overlapping or unreadable. Then link it from the entry and run
   `python3 ~/unpolar-dss/scripts/check.py`.
 

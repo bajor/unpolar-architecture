@@ -55,7 +55,7 @@ may be recording.
 Run from the root of unpolar-architecture:
 
 ```sh
-python3 .claude/skills/verify-dss-journey/scripts/doctor.py
+python3 .agents/skills/verify-dss-journey/scripts/doctor.py
 ```
 
 It changes nothing. It prints one `ok` or `FAIL` line per check (Python
@@ -104,8 +104,8 @@ Proof standards for every entry and register item:
   transcripts, e-mail addresses, credentials or tokens. The journey
   repository is private, but the talk is public.
 - Images are committed under `assets/` of the journey repository: SVG for the
-  Entire viewer, PNG for slides. Look at every new PNG (open it with the Read
-  tool) before linking it.
+  Entire viewer, PNG for slides. Look at every new PNG (open the image in your
+  agent harness) before linking it.
 - The proof of a run is the journey commit itself: the entry, the register
   changes and the assets, plus `check.py --covers` exiting 0.
 
@@ -125,10 +125,10 @@ All helpers use the Python standard library only and live in `scripts/`.
 
 | Helper | Invocation | Output |
 |---|---|---|
-| `doctor.py` | `python3 .claude/skills/verify-dss-journey/scripts/doctor.py` | readiness lines and the next range; exit 1 on failure |
-| `facts.py` | `python3 .claude/skills/verify-dss-journey/scripts/facts.py . <from>..<to> --tokens` | Markdown fact sheet: commits, file changes, new ADRs and measurements, checkpoints, token usage, keyword hints |
-| `charts.py` | `python3 .claude/skills/verify-dss-journey/scripts/charts.py . ~/unpolar-dss/assets/charts` | three SVG charts and `history.csv` |
-| `snap.py` | `python3 .claude/skills/verify-dss-journey/scripts/snap.py svg\|block\|text ...` | PNG slide images; run without arguments for usage |
+| `doctor.py` | `python3 .agents/skills/verify-dss-journey/scripts/doctor.py` | readiness lines and the next range; exit 1 on failure |
+| `facts.py` | `python3 .agents/skills/verify-dss-journey/scripts/facts.py . <from>..<to> --tokens` | Markdown fact sheet: commits, file changes, new ADRs and measurements, checkpoints, token usage, keyword hints |
+| `charts.py` | `python3 .agents/skills/verify-dss-journey/scripts/charts.py . ~/unpolar-dss/assets/charts` | three SVG charts and `history.csv` |
+| `snap.py` | `python3 .agents/skills/verify-dss-journey/scripts/snap.py svg\|block\|text ...` | PNG slide images; run without arguments for usage |
 | `check.py` | `python3 ~/unpolar-dss/scripts/check.py [--covers <sha>\|--last-end]` | the journey repository's own gate; lives there |
 
 ## Gotchas
