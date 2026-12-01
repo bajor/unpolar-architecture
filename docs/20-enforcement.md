@@ -108,6 +108,7 @@ connected CI and human protection ([section 24.7](24-buildkite-automation.md#247
 | SKL-02 | A change that modifies, deletes or renames an existing verification skill touches only skill files and the lock, and passes only after a maintainer approves it | `tools/repo check-verification-skills` against the `verification_skills` patterns fails a mixed change; staged diff in pre-commit, merge base elsewhere; the protected-path block holds a skill-only change for a maintainer | `make check-fast` | C P B |
 | DIAG-01 | The committed architecture diagram equals a fresh render of what the repository currently builds | `tools/repo gen-arch-diagram` renders the modules and declared dependency edges DEP-01 reads (`modules.yaml`, SwiftPM, TypeScript and Python manifests) into `docs/architecture/diagrams/architecture.svg`, deterministically (stable ordering, no timestamps), and fails on any byte difference from the committed file; the diagram is updated by regenerating, never by hand; the training, inference and sites repositories run their own copy over their own build manifests into `docs/diagrams/architecture.svg` (20.7 to 20.9; tasks P03b, 036b, 066d and 066e) | `make check-fast` | C P B |
 | HIST-01 | Before every push, the training and inference repositories record their current metrics with the UTC time and the measured commit; runnability and performance numbers only, never a model's measured quality: a measurement record belongs to one release and stays with it ([section 8.9](08-ml-architecture.md#89-measurement-against-the-original)), and these builds measure synthetic fixtures only | The `metrics-history` skill appends one entry under each repository's `docs/measurements/history/`: UTC time, full measured commit, tool versions and each value with its source. Their `make check` fails when the newest entry does not name the measured commit, when a measured path changed after it or when a value lacks its source; evidence-only commits after the measured commit keep the entry valid (tasks 066f and 069a) | their own `make check` | T I |
+| JRN-01 | Before every push, each unpolar repository's pushed range is recorded in the journey repository `et/unpolar/unpolar-dss` with a row of objective metrics; it is talk material, not a product rule, and performance values are the performance skills' own results, never measured again | Each repository's `verify-dss-journey` skill writes the entry and its metrics row through the journey's helpers; a performance value cites the record `perf-check` or `device-perf` wrote under `performance/measurements/` (task P09) or the `metrics-history` entry (HIST-01) by its path. `make check-journey` runs the journey's `scripts/check.py --covers <repo> <sha>`, which fails on a gap in that repository's chain, an entry without its metrics row, a value with neither its source nor `blocked` with a reason, or a performance value without its record path. It needs a journey checkout, so only the pre-push hook runs it, never Buildkite (tasks P01a, P03c, 036c, 066g and 066h) | `make check-journey` in each repository's pre-push hook | P S I T |
 | HYG-01 | No secrets, model weights or datasets in git | Shared plugin `secrets` and `repo-hygiene` checks | `make check-fast` | C P B |
 | TEST-01 | Unit and integration tests pass for the affected closure | `swift test`, `vitest`, `pytest` per module | `make check` | P B |
 | PROP-01 | Domain transitions satisfy their properties | Property tests ([section 27](27-functional-core-verification.md)) | `make check` | P B N |
@@ -330,8 +331,8 @@ check of project releases, which runs here; MEAS-03; the clustering half of CAT-
 whose release assertion stays here; MODEL-04's `DerivationRun` type;
 the training half of MODEL-08;
 PRIV-01's `scrub` fixtures; DATA-01's corpus half; LIC-01 over its own
-register; HIST-01 over its own metrics history; BDD-01 over its own
-scenarios, on the runner task 066b-bdd qualifies; RUN-01 over its run
+register; HIST-01 over its own metrics history; JRN-01 over its own journey
+chain; BDD-01 over its own scenarios, on the runner task 066b-bdd qualifies; RUN-01 over its run
 tooling in `ops/`; and OSS-01 over its own `LICENSE` and locks. Its build runs on every
 change to it; no nightly or release pipeline is defined there.
 
@@ -363,8 +364,9 @@ format-2 fixtures; TOK-01; PERF-08's envelope and build checks; PERF-01's
 comparison of the Mac Metal build with its CPU reference; the contract
 cases of MODEL-01, MODEL-03, MODEL-04, MODEL-05, MODEL-06, MEAS-02 and DEC-02; PERF-03
 over the engine ledger; BUDGET-03 over `contract/profiles.yaml`; LIC-01 over
-its own register; HIST-01 over its own metrics history; BDD-01 over its own
-scenarios, on the runner task 066c-bdd qualifies; and OSS-01 over its own
+its own register; HIST-01 over its own metrics history; JRN-01 over its own
+journey chain; BDD-01 over its own scenarios, on the runner task 066c-bdd
+qualifies; and OSS-01 over its own
 `LICENSE` and locks.
 
 The source-quality and hygiene gates that every repository needs (FMT-01,
@@ -398,8 +400,8 @@ table, with its own hooks, `make` targets and a Buildkite build that is the
 merge authority. A row of the gate catalog carries stage `S` where its
 mechanism describes work there: the `plugin.json` checks of SITE-01; the
 validator, engine and published-document cases of SITE-02; PRIV-01's
-no-author-field plugin fixtures; BDD-01 over its own scenarios, on the runner
-task 036a-bdd qualifies; and OSS-01 over its own `LICENSE` and locks.
+no-author-field plugin fixtures; JRN-01 over its own journey chain; BDD-01
+over its own scenarios, on the runner task 036a-bdd qualifies; and OSS-01 over its own `LICENSE` and locks.
 PERF-04's byte caps are measured here, on the built extension that bundles the
 pinned plugins.
 

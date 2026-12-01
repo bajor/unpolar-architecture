@@ -1,0 +1,64 @@
+---
+id: "066h-bdd"
+trail: I
+repository: et/unpolar/unpolar-training
+depends_on: ["066h"]
+verifies: "066h"
+status: Planned
+---
+# 066h-bdd. Gherkin scenarios for 066h: Journey skill for the training
+repository
+
+**[user requirement, 2026-12-01 UTC]** Show with Gherkin scenarios that the
+merged task [066h](066h-training-journey-skill.md) records each push of the
+training repository in the
+journey with a metrics row, that its performance values cite the
+performance skills' results, and that JRN-01 blocks an unrecorded push,
+under the [follow-up protocol](../bdd-follow-ups.md).
+
+## Read first
+
+- [Follow-up protocol](../bdd-follow-ups.md)
+- [Task 066h](066h-training-journey-skill.md) and the sources its Read first
+  lists
+
+## Behavior scenarios
+
+Every scenario carries `@task-066h`.
+
+- **B1.** Given a pushed commit with no journey entry for `unpolar-training`,
+  when the pre-push hook runs, then JRN-01 fails naming the repository and
+  the commit.
+- **B2.** Given the skill run for that range, when `make check-journey` runs,
+  then it passes, and the newest metrics row names the range's last commit.
+- **B3.** Given a `metrics-history` entry that names the pushed commit, when
+  the skill records the range, then the performance cells hold the entry's
+  path and values, and no benchmark ran.
+- **B4.** Given no history entry for the pushed commit, when the skill records
+  the range, then the performance cells hold `blocked` with the reason, and
+  `make check-journey` passes.
+- **B5.** Given a metrics row with a value that lacks its source, when `make
+  check-journey` runs, then it fails naming the row and the column.
+
+## Architecture scenarios
+
+- **A1.** Given this repository's tree, when it is searched, then it holds
+  no copy of the journey's helpers, and the skill calls them with
+  `--repo unpolar-training`.
+- **A2.** Given this repository's Buildkite pipeline, when it is read, then
+  no step runs `check-journey`.
+- **A3.** Given a fresh session in this repository, when it lists its
+  skills, then it discovers `verify-dss-journey` (`@agent`).
+
+## Seeded deviations
+
+On disposable branches:
+
+- Leave JRN-01 out of the pre-push hook: B1 fails.
+- Run a benchmark in the skill instead of citing a result: B3 fails.
+- Accept a value without a source: B5 fails.
+
+## Acceptance
+
+The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
+B5, A1 to A3 and the deviations above.
