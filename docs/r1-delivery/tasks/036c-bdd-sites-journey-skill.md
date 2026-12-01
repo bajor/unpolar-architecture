@@ -22,7 +22,9 @@ under the [follow-up protocol](../bdd-follow-ups.md).
 
 ## Behavior scenarios
 
-Every scenario carries `@task-036c`.
+Every scenario carries `@task-036c`; B1 to B5 and A3 also carry
+`@agent`, because they need the journey checkout that a local session has and
+the Buildkite build does not.
 
 - **B1.** Given a pushed commit with no journey entry for `unpolar-sites`,
   when the pre-push hook runs, then JRN-01 fails naming the repository and

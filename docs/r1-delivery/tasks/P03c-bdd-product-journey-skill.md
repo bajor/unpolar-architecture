@@ -30,19 +30,21 @@ runs after P01a-bdd, which runs after P08-bdd, and no card waits for it
 
 ## Behavior scenarios
 
-Every scenario carries `@task-P03c`.
+Every scenario carries `@task-P03c`; B1 to B5 and A3 also carry
+`@agent`, because they need the journey checkout that a local session has and
+the Buildkite build does not.
 
 - **B1.** Given a pushed commit with no journey entry for `unpolar`,
   when the pre-push hook runs, then JRN-01 fails naming the repository and
   the commit.
 - **B2.** Given the skill run for that range, when `make check-journey` runs,
   then it passes, and the newest metrics row names the range's last commit.
-- **B3.** Given a `perf-check` record under `performance/measurements/` for
-  the pushed commit, when the skill records the range, then the performance
-  cells hold the record's path, outcome and delta, and no benchmark ran.
-- **B4.** Given no performance record for the pushed commit, when the skill
-  records the range, then the performance cells hold `blocked` with the
-  reason, and `make check-journey` passes.
+- **B3.** Given a `perf-check` record that PERF-09 accepts for the pushed
+  commit, when the skill records the range, then the performance cells hold
+  the record's path, outcome and delta, and no benchmark ran.
+- **B4.** Given no performance record that PERF-09 accepts for the pushed
+  commit, when the skill records the range, then the performance cells hold
+  `blocked` with the reason, and `make check-journey` passes.
 - **B5.** Given a metrics row with a value that lacks its source, when `make
   check-journey` runs, then it fails naming the row and the column.
 

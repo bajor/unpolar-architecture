@@ -46,13 +46,14 @@ for the four repositories. Only its follow-up card waits for this one.
    `unpolar-sites`.
 3. Metrics this repository adds to P01a's common columns: the number of
    bundled plugins and of published site documents, read from the workspace.
-4. Performance: this repository has no performance skill, because the
-   product's `perf-check` measures the plugins it pins. The cells hold
-   `blocked: measured by the product's perf-check` and no number.
+4. Performance: declare the source `none`: this repository has no performance
+   skill, because the product's `perf-check` measures the plugins it pins. The
+   cells hold `blocked: measured by the product's perf-check` and no number,
+   and P01a's check fails on any number there.
 5. Add `make check-journey`, which runs the journey's `scripts/check.py
-   --covers unpolar-sites <HEAD>`, to this repository's pre-push hook, never
-   to its Buildkite build, which has no journey checkout. Run it under the
-   stage-S rules of [section
+   --covers unpolar-sites <HEAD> --source .`, to this repository's pre-push
+   hook, never to its Buildkite build, which has no journey checkout. Run it
+   under the stage-S rules of [section
    20.9](../../20-enforcement.md#209-the-sites-repository).
 
 ## Verification and evidence

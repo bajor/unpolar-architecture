@@ -35,19 +35,20 @@ for this card, and 036c, 066g and 066h wait for its follow-up.
 
 ## Dependencies
 
-- P01: the product repository holds the imported architecture, so
-  `unpolar-architecture` receives no further pushes and its chain can close.
+- P01: the product repository and its imported architecture. The
+  `unpolar-architecture` repository keeps its pushes, and its chain, until the
+  owner authorizes its archival there.
 
 ## Deliver
 
 1. **One chain per repository.** A new entry is
    `journey/<YYYY-MM-DD>-<repo>-<to7>.md`, its Range line names the
    repository, and `journey/README.md` lists entries by repository. Existing
-   entries keep their names and form the `unpolar-architecture` chain, which
-   closes at its last recorded commit with one entry saying the architecture
-   moved into the product repository in task P01.
+   entries keep their names and form the `unpolar-architecture` chain.
    `scripts/check.py --covers <repo> <sha>` and `--last-end <repo>` read one
-   repository's chain.
+   repository's chain; without a repository they keep meaning
+   `unpolar-architecture`, so that repository's skill keeps working. When the
+   owner archives it (task P01), its chain closes with one entry saying so.
 2. **Objective metrics.** One row per entry in `metrics/<repo>.csv`, written
    by a helper, never by hand. Each value is a number with the command that
    produced it, or `blocked` with its reason. Common columns:
@@ -57,22 +58,31 @@ for this card, and 036c, 066g and 066h wait for its follow-up.
      and removed;
    - size at `to`: tracked lines per file extension;
    - gates at `to`: the `make check` outcome and wall time, test cases and
-     Gherkin scenarios counted by the repository's own inventory;
+     Gherkin scenarios counted by the repository's own inventory, `blocked`
+     while it has none;
    - review: findings posted and resolved on the trail changes of the range
      (`entire trail finding`);
    - agent cost: tokens of the main sessions and of subagents as separate
      columns, and how many of the referenced checkpoints have data;
-   - performance: for each record the repository's performance skills wrote
-     for `to`, the record path and the values it states (outcome, and delta
-     against its baseline where the record has one). A repository adds
-     columns only through its own card.
+   - performance: each repository's skill declares its performance source,
+     a record path or `none`; the row holds the path and stated values
+     (outcome, and delta against its baseline where the record has one) of
+     each record that repository's own gate accepts for `to`, PERF-09 or
+     HIST-01. A repository adds columns only through its own card.
+
+   Values that change over time (wall time, token data, review findings)
+   also record when they were read.
 3. **Shared helpers.** Move the facts, charts, slide-image and metrics
    helpers into this repository's `scripts/`, each taking `--repo`, so every
    repository's skill calls them and carries no copy. Charts get one series
    per repository.
 4. **Check.** `check.py` also fails when an entry has no metrics row, a value
-   has neither a source nor `blocked` with a reason, a performance value
-   names no record path, or a row names a commit its chain does not reach.
+   has neither a source nor `blocked` with a reason, or a row names a commit
+   its chain does not reach. With `--source <checkout>` it also recomputes
+   the git and size columns from that checkout and fails on a difference,
+   and fails when a cited performance record is missing at `to`, holds other
+   values, or the repository declared `none`. That is the mechanism behind
+   "written by a helper" and "never measured again".
 5. Back-fill `metrics/unpolar-architecture.csv` with one row per existing
    entry, from the helpers; a value git history can no longer give is
    `blocked`.
@@ -86,15 +96,19 @@ reason passes. The existing architecture entries pass unchanged.
 
 ## Stop conditions
 
-No value a command cannot reproduce, no estimate and no performance number
-measured by the journey: a performance value only cites a record the
+No estimate, and no value without the command that produced it; a value
+that cannot be read is `blocked`. No performance number measured by the
+journey: a performance value only cites a record the
 performance skills wrote. No rewrite of existing entries or register IDs
 (the journey's rule 5). No product code.
 
 ## Acceptance
 
-- `check.py --covers unpolar-architecture <last recorded commit>` passes, and
-  `--covers <other repo> <unrecorded commit>` fails naming the repository.
+- `check.py --covers <sha>` and `--covers unpolar-architecture <sha>` pass
+  for the architecture's last recorded commit, and `--covers <other repo>
+  <unrecorded commit>` fails naming the repository.
+- With `--source`, a hand-edited git column and a performance value that
+  differs from its record each fail.
 - `metrics/unpolar-architecture.csv` holds one row per existing entry.
 - The helpers run with `--repo` from another repository's checkout and write
   only into the journey repository.

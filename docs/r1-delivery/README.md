@@ -180,9 +180,10 @@ Not drawn: the skill cards P03b, 036b, 066d, 066e, 066f and 069a. P03b
 starts after P03a; each other starts after the follow-up of the card its
 depends_on names (036a, 066c, 066b, 066b and 069). Only its own follow-up
 waits for one. Also not drawn: the journey cards. P01a, in the journey
-repository, starts after P01; P03c after P03a and P01a; 036c, 066g and
-066h after P01a-bdd and the follow-up of 036a, 066c and 066b. Only its own
-follow-up waits for each of P03c, 036c, 066g and 066h.
+repository, starts after P01; P03c after P03a and P01a; P01a-bdd after
+P08-bdd; P03c-bdd after P01a-bdd; 036c, 066g and 066h after P01a-bdd and
+the follow-up of 036a, 066c and 066b. Only its own follow-up waits for each
+of P03c, 036c, 066g and 066h.
 ```
 
 ### P. Monorepo, verification workflow and delivery

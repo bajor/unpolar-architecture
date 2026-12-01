@@ -30,8 +30,10 @@ wait for it.
 
 ## Behavior scenarios
 
-Every scenario carries `@task-P01a`. Each runs `scripts/check.py` of the
-journey checkout on a fixture journey with two repositories.
+Every scenario carries `@task-P01a` and `@agent`, because each needs the
+journey checkout that a local session has and the Buildkite build does not.
+Each runs that checkout's `scripts/check.py` on a fixture journey with two
+repositories.
 
 - **B1.** Given a gap in repository A's chain, when `--covers A <sha>` and
   `--covers B <sha>` run, then only A's check fails, naming the gap.
@@ -43,8 +45,13 @@ journey checkout on a fixture journey with two repositories.
 - **B4.** Given a value `blocked` with a reason, when the check runs, then it
   passes.
 - **B5.** Given the journey's entries recorded before P01a, when the check
-  runs, then they pass unchanged as the `unpolar-architecture` chain, and
-  each has a back-filled metrics row.
+  runs with and without the repository argument, then they pass unchanged
+  as the `unpolar-architecture` chain, and each has a back-filled metrics
+  row.
+- **B6.** Given a fixture checkout, a metrics row with one git column edited
+  by hand, a performance value that differs from its cited record, and a
+  number for a repository that declared `none`, when the check runs with
+  `--source`, then each fails naming the row and the column.
 
 ## Architecture scenarios
 
@@ -61,8 +68,9 @@ On disposable branches of the journey repository:
 - Check every repository against one chain: B1 fails.
 - Accept an entry without a metrics row: B2 fails.
 - Accept a performance number without a record path: B3 fails.
+- Skip the comparison with the checkout: B6 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B5, A1, A2 and the deviations above.
+B6, A1, A2 and the deviations above.

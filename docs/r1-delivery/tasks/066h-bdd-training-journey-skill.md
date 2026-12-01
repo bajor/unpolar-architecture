@@ -24,19 +24,21 @@ under the [follow-up protocol](../bdd-follow-ups.md).
 
 ## Behavior scenarios
 
-Every scenario carries `@task-066h`.
+Every scenario carries `@task-066h`; B1 to B5 and A3 also carry
+`@agent`, because they need the journey checkout that a local session has and
+the Buildkite build does not.
 
 - **B1.** Given a pushed commit with no journey entry for `unpolar-training`,
   when the pre-push hook runs, then JRN-01 fails naming the repository and
   the commit.
 - **B2.** Given the skill run for that range, when `make check-journey` runs,
   then it passes, and the newest metrics row names the range's last commit.
-- **B3.** Given a `metrics-history` entry that names the pushed commit, when
-  the skill records the range, then the performance cells hold the entry's
-  path and values, and no benchmark ran.
-- **B4.** Given no history entry for the pushed commit, when the skill records
-  the range, then the performance cells hold `blocked` with the reason, and
-  `make check-journey` passes.
+- **B3.** Given a `metrics-history` entry that HIST-01 accepts for the pushed
+  commit, when the skill records the range, then the performance cells hold
+  the entry's path and values, and no benchmark ran.
+- **B4.** Given no history entry that HIST-01 accepts for the pushed commit,
+  when the skill records the range, then the performance cells hold `blocked`
+  with the reason, and `make check-journey` passes.
 - **B5.** Given a metrics row with a value that lacks its source, when `make
   check-journey` runs, then it fails naming the row and the column.
 

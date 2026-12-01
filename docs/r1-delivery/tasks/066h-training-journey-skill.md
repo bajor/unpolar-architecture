@@ -45,14 +45,16 @@ for the four repositories. Only its follow-up card waits for this one.
    `unpolar-training`.
 3. Metrics this repository adds to P01a's common columns: the inference tag
    pinned in `model-import.lock.json` at `to`.
-4. Performance: cite the newest `metrics-history` entry under
-   `docs/measurements/history/` that names the pushed commit (HIST-01, [task
-   066f](066f-training-metrics-history.md)): its path and values. Until 066f
-   writes the history, the cells are `blocked: no metrics history yet`.
+4. Performance: declare `docs/measurements/history/` as the source and cite
+   the entry that HIST-01 accepts for `to` ([task
+   066f](066f-training-metrics-history.md)): its path and values. The skill
+   runs after `metrics-history` in the pre-push skill order, so the entry
+   exists. Until 066f writes the history, the cells are `blocked: no metrics
+   history yet`.
 5. Add `make check-journey`, which runs the journey's `scripts/check.py
-   --covers unpolar-training <HEAD>`, to this repository's pre-push hook,
-   never to its Buildkite build, which has no journey checkout. Run it under
-   the stage-T rules of [section
+   --covers unpolar-training <HEAD> --source .`, to this repository's pre-push
+   hook, never to its Buildkite build, which has no journey checkout. Run it
+   under the stage-T rules of [section
    20.7](../../20-enforcement.md#207-the-training-repository).
 
 ## Verification and evidence
