@@ -37,7 +37,7 @@ prebuilt defaults active, and B9 to B12 run with the prebuilt defaults active.
   list opens, then filtering and every site are on and none is marked new.
 - **B3.** Given every delivered R1 requirement portion, when TRACE-01 runs
   on the candidate's exact commit, then each portion has tagged coverage,
-  the follow-up scenarios included, and no R3 portion counts as delivered.
+  the follow-up scenarios included, and no R2 portion counts as delivered.
 - **B4.** Given the candidate's evidence records, when their source and
   payload identities are compared with the candidate, then every record
   names it, and a record from an earlier revision is reported stale.

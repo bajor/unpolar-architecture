@@ -20,7 +20,7 @@ status: Planned
 
 1. Extend task P02's `modules.yaml` and OWN-01 check. Keep protected
    `target_release: R1`, root-set ownership and only existing module paths and
-   languages. Do not copy the full-R3 registry verbatim.
+   languages. Do not copy the full-R2 registry verbatim.
 2. Validate schema, stable IDs, unique ownership, path traversal, case aliases and
    symlink escapes. Include tools and documentation in the ownership policy.
 3. Permit only implemented requirement portions and actual imports. Reject unknown

@@ -1,6 +1,6 @@
 env:
   UNPOLAR_TIER: nightly
-  UNPOLAR_RELEASE: R3
+  UNPOLAR_RELEASE: R2
 
 agents:
   queue: linux

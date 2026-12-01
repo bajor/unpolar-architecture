@@ -4,7 +4,7 @@ This repository is the open-source training framework, `local-training`
 (architecture sections 8.8, 8.10 and 8.11, ADR-0036): clustering of collected
 rows, matching clusters to the user's filters, training of the Mac model with
 basal's tools, derivation of the iOS model and measurement of both against
-the original (8.9, ADR-0047). All commands start in R3,
+the original (8.9, ADR-0047). All commands start in R2,
 except the project's one-time vocabulary trim that produces the R1 iOS
 default, with `check` and `package`. Training runs on hardware the user
 controls, or later in Premium. Nothing here ships in the signed app, the
@@ -63,7 +63,7 @@ app needs neither this framework nor its reports.
 - `model-import.lock.json` is protected: it names the inference tag, the
   contract `VERSION` and a tree hash per contract path. `product.lock.json` is
   protected too: it names the product commit whose REQ table the tests are
-  checked against and, from R3, whose redactor and dataset schema `scrub` and
+  checked against and, from R2, whose redactor and dataset schema `scrub` and
   the importer use. Update each in its own change, with the checks rerun, and
   never point either at an untagged or edited revision. What a device may
   import is defined by the contract the inference repository publishes and the

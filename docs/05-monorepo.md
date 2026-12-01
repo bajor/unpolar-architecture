@@ -24,7 +24,7 @@ has one answer everywhere. Decision record: [ADR-0019](adr/0019-product-monorepo
 | `unpolar` | Entire, `et/unpolar/unpolar` | Product: Apple app, Safari extension and the host for the site plugins, contracts, perf harness, repo tooling, app-specific skills and pipelines. Pins `unpolar-inference` by tag in `Package.resolved` and `unpolar-sites` by tag in `pnpm-lock.yaml`. No decision runtime, no model import contract, no plugin code and no training code | [root template](../agents/unpolar/AGENTS.md) plus nested templates |
 | `unpolar-sites` | Entire, `et/unpolar/unpolar-sites` | The `SitePlugin` contract, the bundled plugins (`x` in R1, later sites) with their `plugin.json`, the site-document format with its validator, conformance fixtures and engine, and the published site documents that the app links to on entire.com ([ADR-0038](adr/0038-site-plugins-repository.md)) | [template](../agents/unpolar-sites/AGENTS.md) |
 | `unpolar-inference` | Entire, `et/unpolar/unpolar-inference` | The decision engine for iOS and macOS as the Swift package `DecisionKit` (`DecisionContract`, `ModelAdmission`, `BasalRuntime` over the pinned llama.cpp source, `ModelPreparation`), the versioned model import contract in `contract/` with the profile caps, envelopes and engine ledger, the `decisions` command for macOS, and the device harness `bench/` with the engine's measurement records. Tags its own contract versions (MODEL-08) ([ADR-0037](adr/0037-inference-repository.md)) | [template](../agents/unpolar-inference/AGENTS.md) |
-| `unpolar-training` | Entire, `et/unpolar/unpolar-training` | The open-source training framework, `local-training`: `scrub`, `cluster`, `train`, `derive`, `measure`, `check`, `package`, their fixtures, guide and pipelines. Pins `unpolar-inference` in `model-import.lock.json` and runs its checks (MODEL-08, TOOL-01), and pins the product commit whose REQ table it is checked against, and from R3 whose redactor and dataset schema it uses, in `product.lock.json`. Produces the R1 iOS default and, from R3, personal models ([ADR-0036](adr/0036-separate-training-repository.md)) | [template](../agents/unpolar-training/AGENTS.md) |
+| `unpolar-training` | Entire, `et/unpolar/unpolar-training` | The open-source training framework, `local-training`: `scrub`, `cluster`, `train`, `derive`, `measure`, `check`, `package`, their fixtures, guide and pipelines. Pins `unpolar-inference` in `model-import.lock.json` and runs its checks (MODEL-08, TOOL-01), and pins the product commit whose REQ table it is checked against, and from R2 whose redactor and dataset schema it uses, in `product.lock.json`. Produces the R1 iOS default and, from R2, personal models ([ADR-0036](adr/0036-separate-training-repository.md)) | [template](../agents/unpolar-training/AGENTS.md) |
 | `unpolar-architecture` | Entire, `et/unpolar/unpolar-architecture` | This repository. Architecture under review. Moves to `unpolar/docs/architecture/` in bootstrap PR [1/8], then is archived read-only | [AGENTS.md](../AGENTS.md) |
 | `unpolar-premium` | Entire, `et/unpolar/unpolar-premium`, private | All Premium code, closed: the service (ingest, orchestration, managed compute, delivery, billing) and the in-app Premium Swift package, which plugs in through the public provider contracts. Assembles the Premium App Store build from a public release tag. Runs the public training and derivation pipeline pinned by tag ([ADR-0027](adr/0027-free-app-closed-premium-service.md)). Not created until Premium is built | Its own AGENTS.md |
 | `skills` | GitHub, `github.com/bajor/skills` | Source of truth for generic skills. Copied into `unpolar` with a lock file | Its own repository policy |
@@ -67,7 +67,7 @@ The training framework sits outside this table, row by row. **Contract change:**
 none of its own crosses Swift and TypeScript, and no module of either
 repository imports the other at run time. **"What does this break?":** it
 crosses the pins, because `check` builds `decisions` from the inference tag
-its `model-import.lock.json` pins and, from R3, `scrub` builds the app's
+its `model-import.lock.json` pins and, from R2, `scrub` builds the app's
 redactor from the product commit its `product.lock.json` pins, so a change in
 either repository is answered on the training repository's next build
 (MODEL-08, PRIV-01), not by a registry query.
@@ -155,9 +155,9 @@ messaging (section 5.6).
 `modules.yaml` is the single source for ownership and dependencies. Example:
 [modules.example.yaml](specs/modules.example.yaml).
 
-**[design choice]** The example is the full R3 target, not the R1 bootstrap input.
-Root `target_release` is the protected current milestone (R1 or R3; R2 is retired,
-[ADR-0034](adr/0034-inference-ships-in-r1.md)). The live
+**[design choice]** The example is the full R2 target, not the R1 bootstrap input.
+Root `target_release` is the protected current milestone (R1 or R2; R3 merged
+into R2, [ADR-0049](adr/0049-training-ships-in-r2.md)). The live
 registry lists only implemented requirement portions and real imports: R1 has no
 `training-export` dependency and no training module at all
 ([ADR-0036](adr/0036-separate-training-repository.md),
@@ -176,7 +176,7 @@ not completion of every capability. REL-01 and TRACE-01 enforce this staging.
 | `languages` | Subset of `swift`, `typescript`, `python` | Decides which tasks run. Modules cannot pick their own gates |
 | `depends_on` | Module IDs this module imports | Must equal real imports (DEP-01) |
 | `requirements` | REQ IDs this module implements | Each needs at least one tagged test (TRACE-01) |
-| `release` | `R1` or `R3` | Unreleased modules may exist only as empty skeletons; `R2` is retired and no module may declare it (ADR-0034) |
+| `release` | `R1` or `R2` | Unreleased modules may exist only as empty skeletons; `R3` merged into `R2` and no module may declare it ([ADR-0049](adr/0049-training-ships-in-r2.md)) |
 | `device_perf` | `true` when changes can affect on-device cost | Adds device benchmark steps (section 29) |
 | `sites` | Bundled site plugins, only on `content-filtering`: the `id` of each plugin of the pinned sites package that this product bundles, and its `release`. Name, patterns and reads come from that plugin's `plugin.json` ([ADR-0038](adr/0038-site-plugins-repository.md)); imported sites are not registry entries ([ADR-0035](adr/0035-imported-site-plugins.md)) | Generates the site catalog and the manifest's content-script entries with the pinned `plugin.json` files (GEN-01); protected (section 20.4); no `<all_urls>` (SITE-01); [section 6](06-plugin-architecture.md#site-plugins) |
 

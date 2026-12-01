@@ -331,7 +331,7 @@ in `et/unpolar/unpolar-sites`, and the training and derivation tools in
 [ADR-0037](adr/0037-inference-repository.md),
 [ADR-0038](adr/0038-site-plugins-repository.md)). All Premium code,
 the service and its in-app part, is closed so it cannot be copied and resold,
-and Premium is built only after releases R1 to R3 are complete. There are two
+and Premium is built only after releases R1 and R2 are complete. There are two
 operating modes. The application must remain fully usable without our
 commercial infrastructure, and a user who never pays loses nothing except
 managed training.
@@ -359,7 +359,7 @@ us, **no** commercial backend, and **no** subscription. Users may publish or
 share their models wherever they choose, for example on Hugging Face, and
 import any model that meets the contract in section 30 (REQ-USER-MODELS).
 
-### Mode B: Managed Premium (after R1 to R3, closed source)
+### Mode B: Managed Premium (after R1 and R2, closed source)
 
 Later, a user may **opt in** to buy managed training: they explicitly send
 selected training data to our cloud, we train or fine-tune a personalized model on
@@ -439,7 +439,7 @@ behind these two contracts. (See [section 7](07-module-catalog-contracts.md).)
 
 ## 2.3 What is V1, an interface, or future-only
 
-V1 means "no premium services" (REQ-FREE); it is delivered in releases R1 to R3
+V1 means "no premium services" (REQ-FREE); it is delivered in releases R1 and R2
 ([section 25.4](25-roadmap.md#254-releases-after-bootstrap)).
 The table below describes the complete V1 target, not the R1 feature set.
 Requirement portions and their delivery gates follow that release matrix.

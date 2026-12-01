@@ -62,7 +62,7 @@ with their own times and timings.
 No quality metric, no model comparison and no annotation-derived number
 (HIST-01): a measurement record belongs to one release and never enters
 this history. CI measures synthetic fixtures only, and no model weights enter
-git (HYG-01). R3 commands get history fields only when they exist.
+git (HYG-01). R2 commands get history fields only when they exist.
 
 ## Acceptance
 

@@ -4,7 +4,7 @@ This directory composes features into the iOS, iPadOS and macOS app and the
 Safari Web Extension. It holds wiring only: no decisions, no persistence logic.
 R1 wires local collection, model preparation, inference and import (ADR-0034),
 and iCloud sync through `device-sync` (ADR-0043). Never add training or
-`training-export` dependencies before R3 (REL-01).
+`training-export` dependencies before R2 (REL-01).
 
 - Build and test with `make apple-test DESTINATION=ios-simulator` or
   `DESTINATION=macos`. Use the `apple-build-verify`, `apple-debug` and

@@ -21,7 +21,7 @@ status: Planned
 1. Extend task P17's sealed delivery payloads with `target_release: R1` and the
    R1 release case. Do not build a second release pipeline or rebuild a payload.
 2. Select the complete R1 release cases, measured budgets and required device rows,
-   including human approval blocks. Do not copy full-R3 model/training steps.
+   including human approval blocks. Do not copy full-R2 model/training steps.
 3. Inspect actual packaged modules, resources and entitlements for forbidden
    cloud/export, training and Premium dependencies, and for any model asset other
    than the scheduled prebuilt defaults; the decision runtime and those defaults

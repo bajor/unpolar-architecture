@@ -2,11 +2,13 @@
 type: ADR
 status: Proposed
 amends: "0025, 0029, 0032 (release timing only, not their design decisions)"
-amended_by: "0043 (iCloud sync ships in R1)"
+amended_by: "0043 (iCloud sync ships in R1), 0049 (export and training ship in R2)"
 ---
 # ADR-0034: Inference, user filters and model management ship in R1
 
 **Amended on 2026-11-29 by [ADR-0043](0043-icloud-sync-ships-in-r1.md):** iCloud sync and the configuration history ship in R1, and R3 keeps the export and the training framework; REL-01 rejects an R1 export or training dependency instead of a sync one. The text below is kept as decided then.
+
+**Amended on 2026-12-01 by [ADR-0049](0049-training-ships-in-r2.md):** the owner merged R2 and R3 into R2, so the release this record calls R3 is now R2, and decision 2's choice to keep the number R3 no longer holds. The text below is kept as decided then.
 
 ## Context
 

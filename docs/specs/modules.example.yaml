@@ -1,5 +1,5 @@
 schema: 1
-target_release: R3
+target_release: R2
 root_set:
   - Makefile
   - modules.yaml
@@ -98,7 +98,7 @@ modules:
     languages: [swift]
     depends_on: [shared-contracts, device-sync]
     requirements: [REQ-TRANSFER-CONSENT, REQ-SENSITIVE-BY-DEFAULT, REQ-DATA-VISIBILITY, REQ-ENCRYPTED-TRANSIT]
-    release: R3
+    release: R2
     device_perf: false
   # No training module: the framework is et/unpolar/unpolar-training, pinned to
   # this repository's model import contract (ADR-0036). REQ-PERSONAL-OPTIN,

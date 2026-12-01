@@ -46,7 +46,7 @@ architecture, so later tasks can give each one its own checks and changelog.
    section 5.3. Later tasks give each app its own changelog, UX and visual
    verification and delivery pipeline, so each needs its own owned path.
 3. There is no training module here: `local-training` owns the training
-   pipeline (R3) and the one-time derivation trim that produces the iOS
+   pipeline (R2) and the one-time derivation trim that produces the iOS
    default in `et/unpolar/unpolar-training`
    ([ADR-0034](../../adr/0034-inference-ships-in-r1.md) item 4,
    [ADR-0036](../../adr/0036-separate-training-repository.md)). R1 ships no

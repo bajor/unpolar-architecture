@@ -367,4 +367,4 @@ definition here. Tasks 064 and 065 distinguish a verified candidate from an
 actually authorized and completed release. Card 065-bdd, the last card,
 then verifies the released install with Gherkin scenarios. Missing hardware, unresolved R1
 behavior, unavailable mandatory checks or missing owner approval leave the
-relevant task blocked. R3 findings do not become R1 work by proximity.
+relevant task blocked. R2 findings do not become R1 work by proximity.

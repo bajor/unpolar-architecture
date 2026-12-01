@@ -49,5 +49,5 @@ release enforcement to solve a bootstrap ordering problem.
 ## Acceptance
 
 One coherent R1 contract identifies every obligation, task, gate and prerequisite,
-with no R3 implementation required to reach R1, and with the inference scope of
+with no R2 implementation required to reach R1, and with the inference scope of
 group I kept separate from the collection contract.

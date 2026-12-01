@@ -23,7 +23,7 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 | ConfigurationRevision | filter-settings; device-sync stores the history | Immutable combination of one `UserPreferences`, one `FilterRevision` and one `ImportedSiteRevision`, its parent revision IDs, committing device and display time; ID is the SHA-256 of its canonical encoding ([configuration sync](#configuration-sync-and-restorable-history)) |
 | ConfigurationConflict | filter-settings | Merge revision ID, element (`FilterId`, `SiteId` or document digest), both values, both devices and the rule that chose; what a merge could not apply, with its full content |
 | Sync state and delivery receipts | device-sync | Account partition, cloud change state, exact acknowledged IDs/digests, retry/consent scope |
-| DatasetSnapshot | training-export (R3), from the sync boundary device-sync reports | Exact eligible event IDs/digests, causal projection, schema/profile versions, sync boundary and the complete [batch index](32-secure-training-model-delivery.md#323-version-1-dataset-and-provider-protocol) digest |
+| DatasetSnapshot | training-export (R2), from the sync boundary device-sync reports | Exact eligible event IDs/digests, causal projection, schema/profile versions, sync boundary and the complete [batch index](32-secure-training-model-delivery.md#323-version-1-dataset-and-provider-protocol) digest |
 | Labelled decisions and filter lists | local-training, outside the product repository ([ADR-0036](adr/0036-separate-training-repository.md)) | Cluster constants, the Mac model tuple digest, the filter revision used, each kept cluster's size and its matched filter or suggestion, dropped-cluster count, the yes and no example IDs, which pairs are test pairs and which pairs are kept out with them ([section 8.8](08-ml-architecture.md#88-personal-training-from-clustered-marks), [8.9](08-ml-architecture.md#89-measurement-against-the-original)) |
 | ModelArtifact | model-management consumes trainer output | Starting model, purpose, basal lineage (base and any fused adapter), runtime/tokenizer/quantization, calibration file, trained and suggested filters, dataset/license manifest, signer and content digests; for a derived artifact, `derived_from`, recipe and derivation record digests instead of a training dataset; performance record digest and, for a model the pipeline trained, measurement record digest ([section 8.7](08-ml-architecture.md#87-model-release-record)) |
 | Device activation | model-management | Device-local generation and validated complete artifact tuple; user authorization and previous tuple |
@@ -48,7 +48,7 @@ data rules it relies on:
    user can turn it off in Settings
    ([section 31.5](31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use))
    **[user requirement, 2026-11-28]**. An event and its content must be
-   cloud-confirmed before inclusion in a cross-device export. The R3 export
+   cloud-confirmed before inclusion in a cross-device export. The R2 export
    reads the cloud-confirmed snapshot, covering every synced device; with
    sync turned off, export falls back to device-local and holds only this
    device's committed rows.
@@ -206,7 +206,7 @@ parity
 was measured in an app process, not in the handler, so the ledger entry is not
 yet qualified and the metadata-only fallback above still stands.
 Rows record the profile and tokenizer digest. Model choice never rewrites rows.
-**[user requirement, 2026-11-20]** R1 inference and R3 training use the stored
+**[user requirement, 2026-11-20]** R1 inference and R2 training use the stored
 window's text as the format-2 state, never more and never a shorter cut for
 speed (REQ-RUNTIME-PROMPTS, BUDGET-04); each model counts its own tokens only to
 check that a prompt fits its context

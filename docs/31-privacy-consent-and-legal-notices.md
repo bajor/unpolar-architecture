@@ -15,7 +15,7 @@ not legal clearance.
 
 ## 31.1 What the developer receives
 
-**Nothing, in releases R1 to R3** (REQ-NO-COLLECTION). No account, analytics,
+**Nothing, in releases R1 and R2** (REQ-NO-COLLECTION). No account, analytics,
 telemetry, advertising identifier, crash payload with content, model upload or
 captured text reaches the developer. Every byte unpolar reads or stores stays on
 the user's devices, in the user's own iCloud account (iCloud sync, on by
@@ -111,7 +111,7 @@ the performance and measurement records of personal models (8.7).
    there or on its own in Settings, also erases every earlier configuration
    kept in iCloud, so no restore brings them back
    ([section 9](09-data-architecture.md#erasure-retention-and-undo)).
-6. **Premium** (after R3) makes the developer a recipient of sensitive data.
+6. **Premium** (after R2) makes the developer a recipient of sensitive data.
    Section 31.9 owns the processing assessment required before that use.
 
 ## 31.2 Redaction on the device before storage
@@ -134,7 +134,7 @@ page --> [site plugin] --> {item text} --> [classifier] --> dim or show
                                        |                         |
                                        |                         v
                                        |                 iCloud (R1, default on)
-                                       |                 export (R3, consent)
+                                       |                 export (R2, consent)
                                        |
                                        +--> cannot redact --> mark stored
                                                               without text
@@ -148,7 +148,7 @@ page --> [site plugin] --> {item text} --> [classifier] --> dim or show
    requiring a model. R1 has the local collection path and classification
    beside it ([ADR-0034](adr/0034-inference-ships-in-r1.md)) and iCloud sync
    ([ADR-0043](adr/0043-icloud-sync-ships-in-r1.md)), with export added in
-   R3.
+   R2.
 2. **Remove what Apple's data detector and name tagger find, and handles.**
    **[user decision, 2026-11-12; handles and names added on 2026-11-29,
    [ADR-0046](adr/0046-redact-handles-and-names.md)]** Three finders run over
@@ -256,7 +256,7 @@ same budget. The DataDetection framework added in iOS 26 may replace
 `NSDataDetector` if it passes the same fixtures and budget **[assumption:
 unmeasured]**.
 
-Consequences: personal training (R3), the basal model it runs and every export
+Consequences: personal training (R2), the basal model it runs and every export
 see placeholders for links, e-mail addresses, phone numbers, postal addresses,
 handles and the names the tagger finds, including the names of public figures.
 Classification reads the unredacted text in memory, so the model still sees
@@ -442,7 +442,7 @@ app has one Collected data screen, reachable from Settings:
    replicas and that disabling retention cannot restore deleted data. These
    controls and manual erasure remain reachable after agreement withdrawal.
 3. **Export preview.** Before any export, to a file, a self-hosted endpoint or
-   Premium (after R3), the app shows exactly the rows and fields the export
+   Premium (after R2), the app shows exactly the rows and fields the export
    will send, rendered from the snapshot bytes, with the destination. This
    preview is the per-transfer confirmation (31.5 item 3). The user can remove
    rows there with the same action, and the preview updates. The export sends
@@ -464,10 +464,10 @@ app has one Collected data screen, reachable from Settings:
    single release can also be removed from the model history
    (REQ-PREMIUM-MODEL-HISTORY); the records of later releases and runs keep
    its digest and the values they measured for it until they are removed
-   too, and removing everything removes them. Premium is built after R3.
+   too, and removing everything removes them. Premium is built after R2.
 
 Rows, removal, optional retention and statistics ship with local capture in R1.
-The export preview ships with export in R3
+The export preview ships with export in R2
 ([section 25.4](25-roadmap.md#254-releases-after-bootstrap)).
 
 ## 31.8 Acceptance

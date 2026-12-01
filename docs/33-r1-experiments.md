@@ -21,7 +21,7 @@ the owner decisions they lead to come after the results.
    and the backlog's gates do that later (BUDGET-03).
 2. **No quality measurement in R1.** No experiment here measures how good a
    model's answers are or compares two models' answers. Only the training
-   pipeline measures answer quality, for the models it trains and from R3;
+   pipeline measures answer quality, for the models it trains and from R2;
    the stock models R1 ships are originals and are not measured
    ([section 8.9](08-ml-architecture.md#89-measurement-against-the-original)).
    Experiments measure memory, time, energy, numerical equality, token counts

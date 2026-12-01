@@ -3,7 +3,7 @@
 These files show the shape of product-repository configuration. They are not
 deployed. `null` values are filled by the bootstrap PRs in
 [section 25](../25-roadmap.md).
-The registry and pipeline examples show the full R3 target. Bootstrap starts with
+The registry and pipeline examples show the full R2 target. Bootstrap starts with
 R1 scope; REL-01 requires generated steps and imports to match `target_release`,
 and rejects copying these full-target examples unchanged into R1.
 

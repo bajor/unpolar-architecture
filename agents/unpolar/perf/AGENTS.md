@@ -2,7 +2,7 @@
 
 On-device performance and energy benchmarks (section 29 of the architecture).
 Apply the release scope in section 20.3: collection, inference and model budgets
-before R1 (ADR-0034), training/export checks before R3. Unmeasured applicable
+before R1 (ADR-0034), training/export checks before R2. Unmeasured applicable
 budgets fail; only a platform that ships R1 without inference leaves its
 inference budgets unset.
 

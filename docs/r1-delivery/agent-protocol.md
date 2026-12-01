@@ -19,7 +19,7 @@ the repository's AGENTS.md. The [index](README.md) owns task order and grouping.
   Keep decisions in their authoritative feature; use composition for wiring.
 - Prefer native platform capabilities, existing code and maintained dependencies.
   Do not build generic event sourcing, a scraping framework, a mutation runner,
-  a trusted evidence service or anticipated R3 adapters.
+  a trusted evidence service or anticipated R2 adapters.
 - Gaps in mandatory rules need a gate in the
   [catalog](../20-enforcement.md#203-gate-catalog) before implementation relies
   on them. Proposed task checks are not executed evidence.

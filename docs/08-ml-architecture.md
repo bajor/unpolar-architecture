@@ -21,7 +21,7 @@ not objective annotations or factual verdicts.
 
 **[design choice]** R1 consumes prebuilt artifacts and owns their validation
 ([ADR-0034](adr/0034-inference-ships-in-r1.md));
-the production recipes below start in R3. The named candidates are not verified
+the production recipes below start in R2. The named candidates are not verified
 R1 defaults ([release prerequisite](25-roadmap.md#254-releases-after-bootstrap)).
 
 ## 8.1 Models and evidence limits
@@ -409,7 +409,7 @@ their test pairs.
 
 How even the split is, and how many pairs item 2 keeps out, depends on what
 the export puts under one `group_id`. Section 32.3 calls it an opaque
-grouping key and does not say; it has to before R3
+grouping key and does not say; it has to before R2
 ([section 18](18-risks-and-unknowns.md)).
 
 **Dataset-tuned starting models.** The same statistics apply to held-out
@@ -480,7 +480,7 @@ Premium, protected in the training repository and copied into every record:
 | Margin of each gated statistic | Not set |
 
 The unset values come from the constants study (research note, section 7),
-which the ML owner runs on approved public data before R3 ships. `measure`
+which the ML owner runs on approved public data before R2 ships. `measure`
 reads the constants only from the protected constants file of its own tag
 and refuses to run while one is unset. The command has no option, input or
 environment variable for a constant, the split or the seed, so a run cannot
@@ -684,7 +684,7 @@ a gold answer. The spike (30.10) chooses one of two kinds once:
   ([section 20](20-enforcement.md#203-gate-catalog)); the product owner sets
   the divergence that is acceptable for `pico-t` of the stock base, which is
   an original and is not gated by 8.9. A `pico-t` of a trained primary is
-  also measured against the original iPhone and iPad model (8.9). From R3
+  also measured against the original iPhone and iPad model (8.9). From R2
   every record holds the originals' own values on the retention suite, which
   shows what the trim costs there; that number gates nothing in R1.
 
@@ -770,7 +770,7 @@ Rules:
    a derived model is its *student*. The user chooses the Mac model and the
    iPhone and iPad model separately. Any basal-derived model is allowed if it
    passes the app-owned device checks (8.5, MODEL-03), also exposed through
-   the R3 toolkit. A user's iPhone and iPad model need not be derived from
+   the R2 toolkit. A user's iPhone and iPad model need not be derived from
    their Mac model. The project's and Premium's iPhone and iPad models are
    always derived from a trained Mac model (REQ-ONE-TRAINING). Both devices
    ask the same filters (synced from R1); a Mac model and an iPhone and iPad
@@ -814,7 +814,7 @@ Rules:
      not overwritten. Without sync, each device keeps its own choices.
    - *When.* Follow [section 25.4](25-roadmap.md#254-releases-after-bootstrap):
      prebuilt defaults, local user imports and synced choices in R1; project
-     model production in R3.
+     model production in R2.
 7. **Cost.** With `pico-t` the iOS side of a personal model is a
    vocabulary trim of its fused weights, with no training **[assumption: a
    conversion of minutes]**. Training is `basal-finetune` on pico, which
@@ -833,7 +833,7 @@ Rules:
    only a student makes derivation a per-user cost **[assumption]**.
 8. **Premium uses the same tools and keeps a model history [user
    requirement, 2026-11-14, amended 2026-11-30] (REQ-PREMIUM-SAME-TOOLS,
-   REQ-PREMIUM-MODEL-HISTORY).** Premium (after R3,
+   REQ-PREMIUM-MODEL-HISTORY).** Premium (after R2,
    [section 25.4](25-roadmap.md#254-releases-after-bootstrap)) runs the
    framework (8.11) pinned by tag, with the same steps, constants,
    measurement and device checks as a self-hosted run:
@@ -896,7 +896,7 @@ public repository, `et/unpolar/unpolar-training`
 engine's own `basal-finetune`, `basal-calibrate` and `basal-serve` pinned by
 tag. The project builds its own releases with it and Premium runs it pinned by
 tag, so there is one pipeline, not a public copy of a private one. The complete
-framework starts in R3
+framework starts in R2
 ([section 25.4](25-roadmap.md#254-releases-after-bootstrap)); for R1 it runs
 only the vocabulary trim that produces the iOS default `pico-t` (8.10), with
 `check` and `package`, outside the app and outside the product repository.

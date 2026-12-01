@@ -16,10 +16,10 @@ failures never reach Buildkite ([section 20](20-enforcement.md)).
 `target_release` and the [applicable gate cases](20-enforcement.md#203-gate-catalog).
 `UNPOLAR_RELEASE` and the sealed payload must match that registry value;
 `release-verify` runs REL-01 and all applicable release gates, including BUDGET-04.
-Examples below show the full R3 target, not R1 bootstrap files. Earlier releases
+Examples below show the full R2 target, not R1 bootstrap files. Earlier releases
 omit future steps/dependencies rather than run empty suites; R1 still measures
 collection and browsing performance. Provision model-artifact validation in R1,
-not model training; provision the training framework in R3 (REL-01).
+not model training; provision the training framework in R2 (REL-01).
 
 | Buildkite pipeline | Trigger | Steps file | Scope |
 |---|---|---|---|

@@ -45,7 +45,7 @@ off observes no CloudKit traffic. Attach the experiment 33.20 record.
 
 If experiment 33.20 finds a sensitive field CloudKit will not encrypt, apply
 that experiment's branch before this card is accepted. Add no export
-snapshot, preview or delivery code; that is `training-export` in R3.
+snapshot, preview or delivery code; that is `training-export` in R2.
 
 ## Acceptance
 

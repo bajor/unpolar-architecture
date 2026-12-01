@@ -795,7 +795,7 @@ next process:
   word the question to exclude them (for example "Does the post itself use
   dehumanizing language, rather than quote or criticize it?"), "Try it" on
   their own rows, reveal (REQ-REVEAL-PRECEDENCE), and personal models.
-  Only the effect of a personal model is measured, from R3, against the
+  Only the effect of a personal model is measured, from R2, against the
   user's own marks (8.9); the others are not (section 18).
 - Fine-tuned small encoders beat zero-shot LLMs on such classification tasks
   ([Zhu 2024](https://arxiv.org/abs/2406.08660),
@@ -825,7 +825,7 @@ the license of every input in the
   held-out decisions per question type; unpolar trains with the pairs the
   user has and writes no release below the framework's minimum (8.8).
   Training is not a shipped in-app feature in any app; the external training
-  pipeline is its own repository and starts in R3
+  pipeline is its own repository and starts in R2
   ([ADR-0036](adr/0036-separate-training-repository.md)), except the trim that
   produces the R1 iOS default.
 - **iOS.** No training on labels: the vocabulary trim is a conversion of the
@@ -845,7 +845,7 @@ and the iPad: where the footprint goes, `pico-t`'s size and fit, state reuse,
 the cost model and the tokenizer, all in the feasibility tier of 30.10. The
 inference cases below precede
 R1's inference scope; item 7 is due before R1's first submission and item 8
-belongs to R3 production, not R1 artifact acceptance. The experiments that
+belongs to R2 production, not R1 artifact acceptance. The experiments that
 answer the measurable items before the backlog builds on them are defined in
 [section 33](33-r1-experiments.md):
 
@@ -861,7 +861,7 @@ answer the measurable items before the backlog builds on them are defined in
    design depends on it).
 7. A TestFlight install on the floor iPad with `iphone-performance-gaming-tier`
    before the first submission (29.5).
-8. **R3 only:** one personal training run (`basal-finetune`,
+8. **R2 only:** one personal training run (`basal-finetune`,
    `basal-export-gguf --outtype q8_0` and `basal-calibrate` on fixture pairs)
    and, if the spike chose a student, one distillation, each with the device
    checks of the result.

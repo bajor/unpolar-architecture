@@ -29,7 +29,7 @@ check on fixture tests and registries.
   file.
 - **B2.** Given an implemented portion that no tagged test covers, when the
   check runs, then TRACE-01 fails naming the portion.
-- **B3.** Given an R3 portion and a group I portion that are not yet
+- **B3.** Given an R2 portion and a group I portion that are not yet
   delivered, when the check runs, then neither needs a test, and declaring
   either one delivered fails naming the portion.
 - **B4.** Given a change that removes a test, when the check runs against the

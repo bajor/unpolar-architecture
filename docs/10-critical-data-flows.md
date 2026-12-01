@@ -9,7 +9,7 @@ state transitions and effect descriptions. All flows use the typed outcomes in
 [section 7](07-module-catalog-contracts.md). There is no product implementation yet.
 **[design choice]** These are the complete V1 flows: R1 captures, infers,
 syncs the captures and the configuration, and imports prebuilt artifacts
-directly at step 5 of the model flow, without training; R3 adds the export
+directly at step 5 of the model flow, without training; R2 adds the export
 (step 5 of the capture flow) and training steps 1 to 4
 ([release scope](25-roadmap.md#254-releases-after-bootstrap)).
 
@@ -91,7 +91,7 @@ degraded status, not a fabricated classification.
 4. Other devices fetch and merge deterministically. Reordering/duplicates/clock
    skew cannot change the projection. Unresolved causal conflicts and undone marks
    are excluded from effective training input.
-5. The user exports a snapshot (R3, `training-export`):
+5. The user exports a snapshot (R2, `training-export`):
    - **Which rows.** Exclude pairs due under the [retention policy](09-data-architecture.md#retention-policy).
      Expiry invalidates any affected confirmed snapshot before another batch is
      sent; rebuild and confirm again rather than silently shrinking the set.

@@ -19,7 +19,7 @@ status: Planned
 ## Deliver
 
 1. Parse the authoritative requirement definitions and current implemented portions
-   under the approved bootstrap policy. Do not require unshipped R3 tests, or
+   under the approved bootstrap policy. Do not require unshipped R2 tests, or
    inference tests before group I ships them.
 2. Collect real test tags/inventory, Gherkin scenarios included (BDD-01), and
    compare removal against the merge base.

@@ -58,7 +58,7 @@ On disposable branches:
 
 - Write a timestamp into the rendered SVG: B1 fails.
 - Read the modules from a hand-kept list, not the package manifest: B2 fails.
-- Draw the R3 `train` command as a placeholder: B4 fails.
+- Draw the R2 `train` command as a placeholder: B4 fails.
 
 ## Acceptance
 

@@ -32,7 +32,7 @@ status: Planned
 3. Implement `derive`, `check` and `package` for the R1 iOS default only:
    `check` builds `decisions` from the pinned inference tag and runs
    `decisions check`, and `package` refuses a release without its passing
-   report. Leave `scrub`, `cluster`, `train` and `measure` to R3.
+   report. Leave `scrub`, `cluster`, `train` and `measure` to R2.
 
 ## Verification and evidence
 
@@ -40,7 +40,7 @@ MODEL-08's training-side fixtures, each with the seeded failure recorded; TOOL-0
 
 ## Stop conditions
 
-This task needs the owner's explicit authorization to create a repository, like task P01. Do not reimplement a check that the contract publishes, do not widen the contract locally, and do not add R3 commands or a dependency from the product repository back to this one.
+This task needs the owner's explicit authorization to create a repository, like task P01. Do not reimplement a check that the contract publishes, do not widen the contract locally, and do not add R2 commands or a dependency from the product repository back to this one.
 
 ## Acceptance
 
