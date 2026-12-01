@@ -99,19 +99,21 @@ def first_heading(repo: str, end: str, path: str) -> str:
 
 
 def checkpoint_usage(repo: str, checkpoint: str) -> dict | None:
-    result = subprocess.run(
-        ["entire", "checkpoint", "explain", checkpoint, "--json"],
-        check=False, cwd=repo, capture_output=True, text=True, timeout=EXPLAIN_TIMEOUT_SECONDS,
-    )
-    if result.returncode != 0:
+    """Return the checkpoint's JSON, or None when it cannot be read; the caller lists it as missing."""
+    try:
+        result = subprocess.run(
+            ["entire", "checkpoint", "explain", checkpoint, "--json"],
+            check=False, cwd=repo, capture_output=True, text=True, timeout=EXPLAIN_TIMEOUT_SECONDS,
+        )
+        return json.loads(result.stdout) if result.returncode == 0 else None
+    except (subprocess.TimeoutExpired, FileNotFoundError, json.JSONDecodeError):
         return None
-    return json.loads(result.stdout)
 
 
 def add_usage(totals: Counter, usage: dict) -> None:
     for name in TOKEN_FIELDS:
         totals[name] += usage.get(name, 0)
-        totals[f"subagent_{name}"] += usage.get("subagent_tokens", {}).get(name, 0)
+        totals[f"subagent_{name}"] += (usage.get("subagent_tokens") or {}).get(name, 0)
 
 
 def token_summary(repo: str, checkpoints: list[str]) -> list[str]:
@@ -121,8 +123,8 @@ def token_summary(repo: str, checkpoints: list[str]) -> list[str]:
         if explained is None:
             missing.append(checkpoint)
             continue
-        for session in explained.get("sessions", []):
-            add_usage(totals, session.get("token_usage", {}))
+        for session in explained.get("sessions") or []:
+            add_usage(totals, session.get("token_usage") or {})
             models[f"{session.get('agent')} {session.get('model')}"] += 1
     lines = [f"- Token data: {len(checkpoints) - len(missing)} of {len(checkpoints)} checkpoints"]
     for name in TOKEN_FIELDS:
@@ -140,8 +142,9 @@ def summary(repo: str, start: str, end: str, commits: list[Commit]) -> list[str]
     measurements = sorted({match.group(1) for path in added if (match := MEASUREMENT_PATH.match(path))})
     checkpoints = sorted({c for commit in commits for c in commit.checkpoints})
     first, last = commits[0].authored, commits[-1].authored
+    start_sha = start if start == ROOT else git(repo, "rev-parse", start).strip()
     return [
-        f"- Range: `{start}` to `{git(repo, 'rev-parse', end).strip()}`",
+        f"- Range: `{start_sha}` to `{git(repo, 'rev-parse', end).strip()}`",
         f"- Commits: {len(commits)}, authored {first:%Y-%m-%d %H:%M} to {last:%Y-%m-%d %H:%M} UTC",
         f"- File changes: {statuses['A']} added, {statuses['M']} modified, {statuses['D']} deleted",
         "- New ADRs: " + ("; ".join(first_heading(repo, end, p) for p in adrs) or "none"),

@@ -50,4 +50,7 @@ user through the diff.
 Before every push, run the verification skill
 [`verify-dss-journey`](.claude/skills/verify-dss-journey/SKILL.md). It records
 the pushed range in `et/unpolar/unpolar-dss`, the journey behind a Data Science
-Summit talk, and fails when that record does not reach the pushed commit.
+Summit talk. Its check is `scripts/check.py --covers <SHA>` in that repository,
+which fails when the record does not reach the pushed commit. It is a workflow
+rule of this repository, not a product rule, so `docs/20-enforcement.md` does
+not list it.

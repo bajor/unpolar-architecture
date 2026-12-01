@@ -74,10 +74,11 @@ def next_range(arch: str, dss: str) -> tuple[bool, str]:
         return True, f"next range: root..{head} (no entries yet)"
     if last_end == head:
         return True, f"next range: none, {head[:7]} is already recorded"
-    code, _ = run("git", "-C", arch, "merge-base", "--is-ancestor", last_end, head)
-    if code != 0:
-        return False, f"last recorded {last_end[:7]} is not an ancestor of HEAD (history rewritten? see Gotchas)"
-    return True, f"next range: {last_end}..{head}"
+    if run("git", "-C", arch, "cat-file", "-e", f"{last_end}^{{commit}}")[0] != 0:
+        return False, f"last recorded {last_end[:7]} is not in this clone; fetch it or ask the user"
+    rewritten = run("git", "-C", arch, "merge-base", "--is-ancestor", last_end, head)[0] != 0
+    note = " (history rewritten: record it in failures.md, see Gotchas)" if rewritten else ""
+    return True, f"next range: {last_end}..{head}{note}"
 
 
 def main(argv: list[str]) -> None:

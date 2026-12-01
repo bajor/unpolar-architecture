@@ -133,10 +133,11 @@ All helpers use the Python standard library only and live in `scripts/`.
 
 - Pushes made without this skill are not lost: the next run's range starts at
   the last recorded commit and covers them.
-- If the doctor reports that the last recorded commit is not an ancestor of
-  HEAD, history was rewritten. Record the range anyway (`<old>..<new>` still
-  works while the old commit exists locally), and record the rewrite in
-  `failures.md`.
+- If the doctor's range ends with `(history rewritten ...)`, the last
+  recorded commit is no longer an ancestor of HEAD. Record that range anyway:
+  `<old>..<new>` lists the commits HEAD has and the old one lacks. Record the
+  rewrite in `failures.md`. If the doctor fails because the old commit is not
+  in this clone, ask the user before going on.
 - `facts.py` hints (`reversal?`, `review-fix`) are keyword guesses. Read the
   commit body before calling anything a reversal.
 - Checkpoint token data exists only for checkpoints stored on this machine.

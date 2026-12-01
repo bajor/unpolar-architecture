@@ -25,6 +25,9 @@ PADDING = 32
 FONT_PX = 16
 LINE_HEIGHT = 1.35
 TITLE_BLOCK_PX = 34
+TITLE_FONT_PX = 20
+# A generous average advance for DejaVu Sans at the title size, so a long title widens the image.
+TITLE_CHAR_EM = 0.62
 # DejaVu Sans Mono advances 1233/2048 em per character; the slack covers fallback fonts.
 CHAR_EM = 1233 / 2048
 SIZE_SLACK = 1.04
@@ -37,7 +40,7 @@ PAGE = """<!doctype html><meta charset="utf-8"><meta name="color-scheme" content
 <style>
 body{{margin:0;background:#ffffff;color:#191919}}
 pre{{margin:0;padding:{pad}px;font:{font}px/{lh} 'DejaVu Sans Mono','Noto Sans Mono',monospace;white-space:pre}}
-h1{{margin:0 0 4px;font:600 20px system-ui,'DejaVu Sans',sans-serif}}
+h1{{margin:0 0 4px;font:600 {title_font}px system-ui,'DejaVu Sans',sans-serif}}
 </style>
 <pre>{title}{text}</pre>
 """
@@ -78,12 +81,14 @@ def snap_svg(chart: Path, out: Path) -> None:
 
 
 def snap_text(text: str, out: Path, title: str = "") -> None:
-    lines = text.rstrip("\n").splitlines() or [""]
+    lines = text.expandtabs().rstrip("\n").splitlines() or [""]
     columns = max(len(line) for line in lines)
-    width = int((columns * FONT_PX * CHAR_EM + 2 * PADDING) * SIZE_SLACK)
+    content = max(columns * FONT_PX * CHAR_EM, len(title) * TITLE_FONT_PX * TITLE_CHAR_EM)
+    width = int((content + 2 * PADDING) * SIZE_SLACK)
     height = int((len(lines) * FONT_PX * LINE_HEIGHT + 2 * PADDING + (TITLE_BLOCK_PX if title else 0)) * SIZE_SLACK)
     heading = f"<h1>{escape(title)}</h1>" if title else ""
-    page = PAGE.format(pad=PADDING, font=FONT_PX, lh=LINE_HEIGHT, title=heading, text=escape("\n".join(lines)))
+    page = PAGE.format(pad=PADDING, font=FONT_PX, lh=LINE_HEIGHT, title_font=TITLE_FONT_PX,
+                       title=heading, text=escape("\n".join(lines)))
     with tempfile.TemporaryDirectory() as folder:
         html = Path(folder) / "page.html"
         html.write_text(page)

@@ -48,5 +48,6 @@ Preconditions:
 - Regenerate every chart on every recording, so they all show the same head.
 - Render a diagram only when it carries the story. Every image is a slide
   someone has to explain.
-- Text images use DejaVu Sans Mono metrics. With another font the image may
-  have extra margin; it is never clipped by less than the 4% size slack.
+- Text images are sized from DejaVu Sans Mono metrics plus 4% slack, with
+  tabs expanded and the title counted. A wider fallback font can still clip
+  the right edge, which is one reason to look at every PNG before linking it.

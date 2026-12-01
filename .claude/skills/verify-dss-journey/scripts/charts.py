@@ -60,10 +60,15 @@ def author_day(iso: str) -> date:
 
 
 def end_of_day_commits(repo: str) -> dict[date, str]:
+    # A rebased commit can carry an older author date than the commit before it.
+    # Counting each commit on the latest day seen so far keeps a later day's
+    # work out of an earlier day's snapshot.
     snapshots: dict[date, str] = {}
+    latest = date.min
     for line in git(repo, "log", "--first-parent", "--reverse", "--format=%H %aI").splitlines():
         sha, iso = line.split()
-        snapshots[author_day(iso)] = sha
+        latest = max(latest, author_day(iso))
+        snapshots[latest] = sha
     return snapshots
 
 
@@ -111,7 +116,7 @@ def history(repo: str) -> list[Day]:
 
 def nice_step(maximum: int) -> int:
     raw = max(maximum, 1) / MAX_Y_TICKS
-    magnitude = 10 ** math.floor(math.log10(raw))
+    magnitude = 10 ** max(0, math.floor(math.log10(raw)))  # integer steps only: range() needs ints
     return next(m * magnitude for m in (1, 2, 5, 10) if m * magnitude >= raw)
 
 
