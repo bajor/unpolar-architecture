@@ -8,7 +8,9 @@ Usage: facts.py <arch-repo> <from>..<to> [--tokens]
 `entire checkpoint explain --json` call per checkpoint.
 
 The output is raw material for a journey entry, not the entry itself:
-the "Hints" column is a keyword guess that the writer confirms or drops.
+the "Hints" column marks review fixes by their subject and new ADRs and
+measurement folders by their paths. No hint marks a reversed decision: the
+writer reads every commit body of the range for those.
 """
 import json
 import re
@@ -26,9 +28,6 @@ LOG_FORMAT = RECORD_SEP + FIELD_SEP.join(
 ADR_PATH = re.compile(r"^docs/adr/(\d{4})-[^/]+\.md$")
 MEASUREMENT_PATH = re.compile(r"^docs/measurements/([^/]+)/")
 REVIEW_SUBJECT = re.compile(r"^Fix what|\breview\b", re.IGNORECASE)
-# "Rejected:" opens a line in this repo's commit bodies when an approach is turned down;
-# a bare "rejected" also appears in "none was rejected" after reviews, so it is not matched.
-REVERSAL_WORDS = re.compile(r"^Rejected\b|\b(revert\w*|supersed\w*|no longer)\b", re.IGNORECASE | re.MULTILINE)
 EXPLAIN_TIMEOUT_SECONDS = 60
 TOKEN_FIELDS = ("output_tokens", "cache_read_tokens", "cache_creation_tokens", "input_tokens", "api_call_count")
 SHORT_SHA = 7
@@ -85,8 +84,6 @@ def hints(commit: Commit) -> list[str]:
         found.append("decision")
     if any(MEASUREMENT_PATH.match(path) for path in added):
         found.append("measurement")
-    if REVERSAL_WORDS.search(commit.subject + "\n" + commit.body):
-        found.append("reversal?")
     return found
 
 

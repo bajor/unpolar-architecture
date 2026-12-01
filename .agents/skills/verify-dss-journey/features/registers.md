@@ -25,8 +25,9 @@ Preconditions:
 
 - The entry for the range is written (`journey-entry.md`).
 
-- **Find candidates.** Read the facts sheet rows hinted `reversal?` or
-  `review-fix`, the new measurement folders and the review commits' bodies.
+- **Find candidates.** Read every commit body of the range for decisions
+  it reverses, and the facts sheet rows hinted `review-fix`, the new
+  measurement folders and the review commits' bodies.
   Confirm each candidate in the commit body or ADR before using it.
 - **Reuse first.** Search both registers for the same cause:
   `grep -n "^## " ~/unpolar-dss/failures.md ~/unpolar-dss/lessons.md`. Add

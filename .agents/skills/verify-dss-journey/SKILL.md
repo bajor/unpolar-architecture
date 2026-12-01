@@ -126,7 +126,7 @@ All helpers use the Python standard library only and live in `scripts/`.
 | Helper | Invocation | Output |
 |---|---|---|
 | `doctor.py` | `python3 .agents/skills/verify-dss-journey/scripts/doctor.py` | readiness lines and the next range; exit 1 on failure |
-| `facts.py` | `python3 .agents/skills/verify-dss-journey/scripts/facts.py . <from>..<to> --tokens` | Markdown fact sheet: commits, file changes, new ADRs and measurements, checkpoints, token usage, keyword hints |
+| `facts.py` | `python3 .agents/skills/verify-dss-journey/scripts/facts.py . <from>..<to> --tokens` | Markdown fact sheet: commits, file changes, new ADRs and measurements, checkpoints, token usage, hints |
 | `charts.py` | `python3 .agents/skills/verify-dss-journey/scripts/charts.py . ~/unpolar-dss/assets/charts` | three SVG charts and `history.csv` |
 | `snap.py` | `python3 .agents/skills/verify-dss-journey/scripts/snap.py svg\|block\|text ...` | PNG slide images; run without arguments for usage |
 | `check.py` | `python3 ~/unpolar-dss/scripts/check.py [--covers <sha>\|--last-end]` | the journey repository's own gate; lives there |
@@ -140,8 +140,10 @@ All helpers use the Python standard library only and live in `scripts/`.
   `<old>..<new>` lists the commits HEAD has and the old one lacks. Record the
   rewrite in `failures.md`. If the doctor fails because the old commit is not
   in this clone, ask the user before going on.
-- `facts.py` hints (`reversal?`, `review-fix`) are keyword guesses. Read the
-  commit body before calling anything a reversal.
+- `facts.py` hints mark review fixes by subject and new ADRs and
+  measurements by path. No hint marks a reversed decision: keyword guesses
+  caught 9 of the 18 known reversals with 5 false alarms in 8 non-reversals
+  (measured 2026-12-01), so read every commit body of the range instead.
 - Checkpoint token data exists only for checkpoints stored on this machine.
   On 2026-12-01 that was 33 of the 180 checkpoints the history references.
 - Use `entire checkpoint explain <id> --short`. `--full` and `--transcript`
