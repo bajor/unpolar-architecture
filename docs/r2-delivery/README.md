@@ -17,7 +17,8 @@ own REQ definitions, the [gate catalog](../20-enforcement.md#203-gate-catalog)
 owns enforcement and [section 8](../08-ml-architecture.md) owns the pipeline's
 steps. Task IDs are work identifiers, not requirements. Loops L0 and L1 have
 cards. Later loops are outlined below and get cards when the loop before them
-closes.
+closes. Beside the loops, track D publishes every model the app bundles on
+Hugging Face and links it from the project website; it has cards.
 
 ## One pass of the loop
 
@@ -95,7 +96,9 @@ waits for 066e-bdd or 066f-bdd
 ([follow-up order](../r1-delivery/bdd-follow-ups.md#order), exception 2).
 L0-01 does, because L0 cards change the diagram 066e renders and add fields
 to the metrics history 066f creates. L2 to L5 change the product repository
-or the app and start after R1 ships (065-bdd).
+or the app and start after R1 ships (065-bdd). Track D starts then too,
+because it publishes the bytes of a released app, and after L0-08, whose
+upload and token handling it reuses; it runs beside the loops.
 
 ## How to execute
 
@@ -119,13 +122,14 @@ differences:
 
 ## Trail grouping
 
-Each loop is one intent trail, and each card is its own branch change in its
-repository. Reuse an existing trail with the same intent.
+Each loop, and track D, is one intent trail, and each card is its own branch
+change in its repository. Reuse an existing trail with the same intent.
 
 | Loop | Tasks | Target repository |
 |---|---|---|
 | L0 | L0-01 to L0-09 | `et/unpolar/unpolar-training`. In `et/unpolar/unpolar`, under `docs/architecture/`: L0-02 has two R1 follow-up scenarios amended, and L0-06 writes a measurement page and updates section 18 |
 | L1 | L1-01 to L1-05 | `et/unpolar/unpolar-training`. In `et/unpolar/unpolar`, under `docs/architecture/`: L1-04 writes a measurement page and updates section 18 |
+| D | D-01 and D-02 | `et/unpolar/unpolar-training` for D-01, `et/unpolar/unpolar` for D-02; the owner creates the public Hugging Face repositories |
 
 ## Ordered tasks
 
@@ -143,6 +147,11 @@ Legend: --> must merge before. Each box [X] is card X followed by its
    +-------------------------------------------------------+
    v
 [L0-09]-->[L1-01]-->[L1-02]-->[L1-03]-->[L1-04]-->[L1-05]
+
+[065] (R1 released) and [L0-08]
+   |
+   v
+[D-01]-->[D-02]
 
 Not drawn: L0-02 also waits for 027-bdd, the R1 redactor that `scrub`
 builds from.
@@ -168,6 +177,11 @@ builds from.
 - [L1-04 Run the constants study](tasks/L1-04-constants-study.md)
 - [L1-05 Choose on a selection split, confirm on the test pool once](tasks/L1-05-selection-split.md)
 
+### D. Bundled models on Hugging Face
+
+- [D-01 Publish every bundled model on Hugging Face](tasks/D-01-publish-bundled-models.md)
+- [D-02 Link the public models from the release and the website](tasks/D-02-link-public-models.md)
+
 ## Later loops
 
 These are outlines, not cards. Each becomes cards when the loop before it
@@ -181,7 +195,9 @@ closes, using what that loop's runs measured.
   `measure`, `check` and `package` itself (RUN-01); and the model-artifact
   pipeline taking that release from the private repository to the floor
   iPhone, iPad and Mac ([section 24.1](../24-buildkite-automation.md#241-pipelines)),
-  ending with the owner's approval or rejection of the default.
+  ending with the owner's approval or rejection of the default. A model the
+  app then bundles is published by track D's command before the app release
+  that bundles it (MODEL-09).
 - **L3.** `cluster` (CAT-01); a sweep that confirms the constants of L1-04
   on runs through `cluster`, whose study runs skipped it, before the first
   personal release; the app's `training-export` with its preview; the

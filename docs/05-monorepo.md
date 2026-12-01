@@ -131,6 +131,7 @@ unpolar/
   shared/contracts/              message schemas, golden fixtures, the site
                                  catalog generated from the pinned plugins
   perf/                          device benchmarks, fixture pages, budgets
+  website/                       the project website's own pages (task 061a)
   tools/repo/                    Python CLI; YAML boundary exception below
   .agents/skills/                vendored generic skills and local skills
   .buildkite/                    pipeline.yml, steps.yml (generated), others

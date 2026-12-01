@@ -2,7 +2,7 @@
 id: "062"
 trail: H
 repository: et/unpolar/unpolar
-depends_on: ["061-bdd"]
+depends_on: ["061a-bdd"]
 status: Planned
 ---
 # 062. Reconcile legal documents and store declarations
@@ -22,8 +22,9 @@ status: Planned
    with the versioned agreement, Terms, Privacy Policy and generated acknowledgments.
 2. Verify packaged document digests, required-reason API declarations, app/extension
    privacy manifests, age-rating answers and the current App Privacy record.
-3. Arrange the required public privacy-policy URL through the owner-authorized
-   hosting workflow. Keep publishing/access needs explicit and outside app data flow.
+3. Use the Privacy Policy page of the project website (task
+   [061a](061a-project-website.md)) as the required public privacy-policy URL.
+   Keep publishing/access needs explicit and outside app data flow.
 4. Describe R1's local classification, user filters, model import and imported
    sites as shipped ([ADR-0034](../../adr/0034-inference-ships-in-r1.md)), and
    iCloud sync, on by default, as shipped ([ADR-0043](../../adr/0043-icloud-sync-ships-in-r1.md)), including the

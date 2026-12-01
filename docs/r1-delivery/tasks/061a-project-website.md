@@ -1,0 +1,79 @@
+---
+id: "061a"
+trail: H
+repository: et/unpolar/unpolar
+depends_on: ["061-bdd"]
+status: Planned
+---
+# 061a. Publish a plain project website
+
+**[user requirement, 2026-12-01 UTC]** A basic public website says plainly
+where the app's code is, how unpolar works, which licenses apply and how it
+uses data. **[design choice]** The site is built from files the repository
+already holds for the release, so it cannot state something the app does not.
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [Documents and store declarations](../../31-privacy-consent-and-legal-notices.md#316-documents-and-store-declarations)
+  and [what the developer receives](../../31-privacy-consent-and-legal-notices.md#311-what-the-developer-receives)
+- [Repository set](../../05-monorepo.md#51-repository-set) and
+  [license obligations](../../14-licensing-strategy.md)
+- [Task P16](P16-release-manifest-and-notes.md), the release manifest, and
+  [task 061](061-user-guide-and-runbook.md), the user guide
+- WEB-01 and PKG-01 in the [gate catalog](../../20-enforcement.md#203-gate-catalog)
+
+## Deliver
+
+1. Add the `website` module (`website/`, kind `docs`) to `modules.yaml`, and
+   `tools/repo website`, which builds a static site into a build folder that
+   is never committed. Render Markdown with one maintained, pinned renderer
+   approved under PKG-01; do not write a partial Markdown parser.
+2. Build these pages, in plain, direct sentences:
+   - **What unpolar is:** what the app does on the device, that it is free
+     and complete without any paid service, and that the developer receives
+     no data (31.1).
+   - **Code:** every public repository of section 5.1 with its URL, license
+     and purpose, and each release's manifest and notes (task P16), so a
+     reader can match a release to its source commits.
+   - **How it works:** models run on the device, the user writes their own
+     filters, collection is the user's choice, what stays on the device and
+     what iCloud syncs, with links to `docs/architecture/` and the user guide.
+   - **Data:** the Privacy Policy, Terms and AI notice of the current
+     release, rendered from `platform/apple/legal/`. No other page words a
+     data rule again; it links to the policy section instead.
+   - **Licenses:** Apache-2.0 for the code, the generated Acknowledgements,
+     and for each bundled model its license, attribution, source (upstream
+     repository and revision, or the training-repository tag that derived
+     it) and SHA-256, read from the release manifest.
+3. The pages run no script, hold no form or embed, set no cookie and load
+   nothing from another host: no analytics, fonts or images. The site says
+   so, and states what the owner's host logs **[assumption: depends on the
+   host the owner chooses]**.
+4. The owner chooses the domain and host and publishes the build through the
+   owner-authorized hosting workflow. Task 062 uses the site's Privacy Policy
+   page as the public privacy-policy URL.
+
+## Verification and evidence
+
+WEB-01 runs `make check-website` on fixtures: a missing page, a policy that
+differs from the packaged document, a bundled model missing from the
+licenses page, a link to a private repository, a broken relative link and a
+page that loads a font from another host each fail. An independent reader
+answers from the site alone where the code is, which licenses apply, what
+the developer receives, what stays on the device and which models ship;
+record each missing answer, repair the page and repeat.
+
+## Stop conditions
+
+Do not create a domain, hosting account, DNS record or analytics; the owner
+does. Do not reword a legal document on the site. Entire asks for an account
+even to clone a public repository (section 5.1): if a reader cannot see the
+code without one, the code page says so and the handoff names it for the
+owner. Do not create a mirror.
+
+## Acceptance
+
+The hosted site shows where each repository is, how unpolar works, every
+license and the shipped Privacy Policy in plain sentences, loads nothing
+from another host, and WEB-01 passes on the release candidate.
