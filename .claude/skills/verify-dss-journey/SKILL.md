@@ -1,6 +1,6 @@
 ---
 name: verify-dss-journey
-description: "Verification skill for unpolar-architecture. Run it before every push of this repository, and whenever the user asks to record the project's progress, failures or lessons. It records the pushed commit range in the unpolar-dss repository (https://entire.com/et/unpolar/unpolar-dss) as progress, decisions, failures and lessons with evidence (charts from git history, slide images of text diagrams, Entire token usage), then proves the record is complete and continuous with that repository's check. The material is the source for a Data Science Summit talk (https://ml.dssconf.pl)."
+description: "Verification skill for unpolar-architecture. Run it before every push of this repository, and whenever the user asks to record the project's progress, failures or lessons. It records the pushed commit range in the unpolar-dss repository (https://entire.com/et/unpolar/unpolar-dss) as progress, decisions, failures, lessons and dated topic notes with evidence (charts from git history, slide images of text diagrams, Entire token usage), then proves the record is complete and continuous with that repository's check. The material is the source for a Data Science Summit talk (https://ml.dssconf.pl)."
 ---
 
 # Verify the DSS journey record
@@ -73,16 +73,18 @@ the linked feature file.
    [journey entry](features/journey-entry.md).
 3. Add new failures and lessons, or new evidence to existing ones:
    [registers](features/registers.md).
-4. Regenerate the charts and render any new slide images:
+4. Add a dated entry to every topic note the range taught something new, or
+   start a note for a new topic: [topic notes](features/topic-notes.md).
+5. Regenerate the charts and render any new slide images:
    [evidence images](features/evidence-images.md).
-5. Update the talk outline when the story changed:
+6. Update the talk outline when the story changed:
    [talk material](features/talk-material.md).
-6. Verify:
+7. Verify:
    `python3 ~/unpolar-dss/scripts/check.py --covers "$(git rev-parse HEAD)"`
    must print `ok: ...` and exit 0. Fix every finding; never weaken the check.
-7. Commit in the journey repository with the subject
+8. Commit in the journey repository with the subject
    `Record <from7>..<to7>: <what the range was about>`.
-8. Push unpolar-architecture. Only after that push succeeds, run
+9. Push unpolar-architecture. Only after that push succeeds, run
    `git -C ~/unpolar-dss push origin main`, so an entry never names a commit
    the architecture remote lacks. If the architecture push is rejected, rebase,
    then repeat from step 1: the range end changed, so amend the entry.

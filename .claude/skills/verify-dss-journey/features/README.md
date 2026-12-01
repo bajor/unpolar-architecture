@@ -43,5 +43,7 @@ helpers` (starting with `Preconditions:`) and `Gotchas`.
 - [Registers](registers.md): the failures and lessons registers with their IDs.
 - [Evidence images](evidence-images.md): charts from git history and slide
   images of text diagrams.
+- [Topic notes](topic-notes.md): dated entries on one technical topic each,
+  in the order the project learned them.
 - [Talk material](talk-material.md): the abstract and the outline for the
   conference talk.
