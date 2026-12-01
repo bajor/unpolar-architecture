@@ -38,8 +38,8 @@ typography tokens and preserves accessibility text scaling.
    text size. Parse Swift and CSS with qualified, approved maintained parsers;
    an unparseable file fails.
 3. Run it in `make check-fast`, so hooks (task P14) and Buildkite (task P15)
-   use the same script. Add the gate row and record the token component in
-   section 5.3.
+   use the same script. Its gate is STYLE-01, which task 061b extends to the
+   website; record the token component in section 5.3.
 
 ## Verification and evidence
 

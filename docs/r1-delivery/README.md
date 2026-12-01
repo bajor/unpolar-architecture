@@ -3,7 +3,7 @@
 **[design choice, 2026-11-17 UTC]** This is an executable planning backlog,
 not evidence of completed work or authorization to create the product repository,
 change account settings, merge, archive a repository or submit an app.
-All 248 active tasks are planned: 124 implementation cards and their 124
+All 250 active tasks are planned: 125 implementation cards and their 125
 follow-up cards. Cards 006, 014, 024 and 026b are merged into
 group P and remain only as redirects. The source reviewed when drafting is
 architecture commit `0de279a79b9e118512fb25a0dafd426f2ec1b4e5`; group P was
@@ -57,7 +57,10 @@ repository `et/unpolar/unpolar-dss` with objective metrics, right after it
 is created (JRN-01). Card 061a, added the same day, builds a plain project
 website from the release's own files: where the code is, how unpolar works,
 its licenses and the Privacy Policy as shipped (WEB-01); card 062 now waits
-for it and uses its policy page as the public privacy-policy URL.
+for it and uses its policy page as the public privacy-policy URL. Card 061b,
+added the same day, gives the website and the extension one house style from
+the token source of card P11, with the rules the hosted website repository
+already checks (STYLE-01).
 
 **[user requirement, 2026-11-18 UTC]** Group P runs first. It creates the
 generic simplicity and reuse skill first, then the monorepo, verification
@@ -115,7 +118,7 @@ group. Use the installed Entire help for publication and authorization rules.
 | I | Local inference, user filters and model management | 066 to 079, with 066a to 066h, 069a, 072a and 073a | `et/unpolar/unpolar-inference` for 066, 066a, 066c, 066d, 066g, 067 to 070, 069a, 072 and 078; `et/unpolar/unpolar-training` for 066b, 066e, 066f, 066h and 071; `et/unpolar/unpolar` for 072a, 073, 073a, 074 to 077 and 079 |
 | J | Imported sites | 080 to 082, with 080a and 082a | `et/unpolar/unpolar-sites` for 080 and 082; `et/unpolar/unpolar` for 080a, 081 and 082a |
 | K | iCloud sync | 083 to 085 | `et/unpolar/unpolar` |
-| H | Release evidence and authorized publication | 057 to 065, with 061a | `et/unpolar/unpolar` |
+| H | Release evidence and authorized publication | 057 to 065, with 061a and 061b | `et/unpolar/unpolar` |
 
 A follow-up card joins its source's group, trail and repository, except
 P00-bdd, which runs in `et/unpolar/unpolar`
@@ -373,6 +376,7 @@ audit it ([ADR-0043](../adr/0043-icloud-sync-ships-in-r1.md)).
 - [060 Accessibility and compatibility](tasks/060-accessibility-and-compatibility.md); follow-up [060-bdd](tasks/060-bdd-accessibility-and-compatibility.md)
 - [061 User guide and verification runbook](tasks/061-user-guide-and-runbook.md); follow-up [061-bdd](tasks/061-bdd-user-guide-and-runbook.md)
 - [061a Project website](tasks/061a-project-website.md); follow-up [061a-bdd](tasks/061a-bdd-project-website.md)
+- [061b Shared house style](tasks/061b-shared-house-style.md); follow-up [061b-bdd](tasks/061b-bdd-shared-house-style.md)
 - [062 Legal and store declarations](tasks/062-legal-and-store-declarations.md); follow-up [062-bdd](tasks/062-bdd-legal-and-store-declarations.md)
 - [063 R1 release-scope validation](tasks/063-sealed-release-pipeline.md); follow-up [063-bdd](tasks/063-bdd-sealed-release-pipeline.md)
 - [064 Exact-candidate review](tasks/064-exact-candidate-review.md); follow-up [064-bdd](tasks/064-bdd-exact-candidate-review.md)

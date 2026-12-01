@@ -29,8 +29,11 @@ has one answer everywhere. Decision record: [ADR-0019](adr/0019-product-monorepo
 | `unpolar-premium` | Entire, `et/unpolar/unpolar-premium`, private | All Premium code, closed: the service (ingest, orchestration, managed compute, delivery, billing) and the in-app Premium Swift package, which plugs in through the public provider contracts. Assembles the Premium App Store build from a public release tag. Runs the public training and derivation pipeline pinned by tag ([ADR-0027](adr/0027-free-app-closed-premium-service.md)). Not created until Premium is built | Its own AGENTS.md |
 | `skills` | GitHub, `github.com/bajor/skills` | Source of truth for generic skills. Copied into `unpolar` with a lock file | Its own repository policy |
 | `buildkite-pipelines` | GitHub, `github.com/bajor/buildkite-pipelines` | Generic Buildkite plugin checks (secrets, repository hygiene). Pinned by tag | Its own repository policy |
+| `unpolar` website | GitHub, `github.com/bajor/unpolar`, public | The project website, served by GitHub Pages at <https://bajor.github.io/unpolar/>: plain HTML and CSS, its house style in its `STYLE.md`, checked by its own `make check`, pre-commit hook and CI. No app code. A hand-written page until [task 061a](r1-delivery/tasks/061a-project-website.md) publishes its build there; [task 061b](r1-delivery/tasks/061b-shared-house-style.md) gives it the extension's tokens | Its own README and `STYLE.md` |
 
-The two shared repositories stay on GitHub because Buildkite agents fetch plugins
+The website repository is on GitHub because the owner chose GitHub Pages as
+the site's host on 2026-12-01, and a reader needs no account there. The two
+shared repositories stay on GitHub because Buildkite agents fetch plugins
 with plain `git clone`, and Entire requires authentication even for public
 repositories (stated in the `buildkite-pipelines` README). The skills
 distribution rules are in [section 21](21-skills.md).

@@ -42,6 +42,11 @@ Mac, an iPhone and an iPad ([ADR-0050](docs/adr/0050-runpod-training-and-device-
 Since 2026-12-01 collecting marks is the user's choice, asked in onboarding: a
 user who does not collect has no minus control and uses the model as it is
 ([ADR-0051](docs/adr/0051-collection-is-the-users-choice.md)).
+Since 2026-12-01 the project website is live at <https://bajor.github.io/unpolar/>,
+from the public repository `github.com/bajor/unpolar`
+([section 5.1](docs/05-monorepo.md#51-repository-set)), and R1 card
+[061b](docs/r1-delivery/tasks/061b-shared-house-style.md) gives it and the
+Safari extension one house style.
 After approval this content moves into the product monorepo `et/unpolar/unpolar` as
 `docs/architecture/` ([roadmap](docs/25-roadmap.md)).
 

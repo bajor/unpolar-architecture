@@ -48,11 +48,15 @@ already holds for the release, so it cannot state something the app does not.
      it) and SHA-256, read from the release manifest.
 3. The pages run no script, hold no form or embed, set no cookie and load
    nothing from another host: no analytics, fonts or images. The site says
-   so, and states what the owner's host logs **[assumption: depends on the
-   host the owner chooses]**.
-4. The owner chooses the domain and host and publishes the build through the
-   owner-authorized hosting workflow. Task 062 uses the site's Privacy Policy
-   page as the public privacy-policy URL.
+   so, and states what its host logs: GitHub Pages logs each visitor's IP
+   address for security purposes **[verified 2026-12-01 UTC]**
+   ([GitHub Pages documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages#data-collection)).
+4. **[user requirement, 2026-12-01 UTC]** The host is GitHub Pages: the
+   public repository `github.com/bajor/unpolar`, served at
+   <https://bajor.github.io/unpolar/> ([section 5.1](../../05-monorepo.md#51-repository-set)).
+   Until this task ships it holds a hand-written page. The owner publishes the
+   build there, and its deploy workflow serves what its `main` holds. Task 062
+   uses the site's Privacy Policy page as the public privacy-policy URL.
 
 ## Verification and evidence
 
