@@ -18,7 +18,8 @@ status: Planned
 
 ## Deliver
 
-1. Render one minus/undo interaction bound to the item's stable identity and page
+1. Render one minus/undo interaction, only while the collection choice is `on`
+   (REQ-COLLECTION-CHOICE), bound to the item's stable identity and page
    revision, using the typed capture/removal commands and existing bridge.
 2. Preserve operation identity through repeat activation/retry. Report pending,
    durable saved, metadata-only and failed outcomes truthfully.
@@ -39,4 +40,5 @@ training trigger belongs here. A transport queue is not a successful saved state
 ## Acceptance
 
 The user can mark and undo the correct item accessibly, with accurate durable
-status and no duplicate operation or inference-dependent presentation.
+status and no duplicate operation or inference-dependent presentation, and sees
+no minus control while collection is not on.

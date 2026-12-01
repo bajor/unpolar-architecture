@@ -23,7 +23,8 @@ on a process that stays running, under the
 
 ## Behavior scenarios
 
-Every scenario carries `@task-042`; B1 to B5 also carry `@REQ-SITE-CHOICE`.
+Every scenario carries `@task-042`; B1 to B5 also carry `@REQ-SITE-CHOICE`,
+and B7 `@REQ-COLLECTION-CHOICE`.
 B1 to B3 and B6 use fixture pages and a fake native bridge.
 
 - **B1.** Given an unauthorized fixture page, when the content script
@@ -42,6 +43,12 @@ B1 to B3 and B6 use fixture pages and a fake native bridge.
   under the cached state (`@device`).
 - **B6.** Given the background terminated, when the page is next refreshed,
   then the outcome equals the one with a live background.
+- **B7.** Given an authorized fixture page with collection `off` and no
+  active filter, when the content script starts, then after the handshake
+  it reads nothing and sends no message; with an active filter it reads
+  and classifies items but creates no minus control or sample pool; and
+  given a page with collection on, when a refresh reports collection off,
+  then its minus controls are removed and its sample pool is empty.
 
 ## Architecture scenarios
 
@@ -61,9 +68,10 @@ On disposable branches:
 - Read the page before the handshake answers: B1 fails.
 - Keep the controls after a denial: B2 fails.
 - Ask the native side for status once per item: A1 fails.
+- Keep the sample pool after a refresh reports collection off: B7 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B6, A1 to A3 and the deviations above. A mismatch between observed Safari
+B7, A1 to A3 and the deviations above. A mismatch between observed Safari
 behavior and task 003 is reported as a finding, not absorbed by a fallback.

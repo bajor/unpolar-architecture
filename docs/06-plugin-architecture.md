@@ -312,9 +312,12 @@ generated catalog keep listing bundled plugins only (GEN-01,
 ## Choosing sites
 
 **[design choice]** The same global and per-site switches enable local collection
-and, behind them, classification and dimming. Until a model is activated the UI
-says collection is on, not that filtering is running, and minus/undo works
-without predictions; on a platform whose model does not qualify, collection
+and, behind them, classification and dimming. Collection also needs the
+user's collection choice to be on (REQ-COLLECTION-CHOICE,
+[ADR-0051](adr/0051-collection-is-the-users-choice.md)): while it is not, a
+site that is on is still read, classified and dimmed, with no minus control.
+Until a model is activated the UI says whether collection is on, not that
+filtering is running, and minus/undo works without predictions; on a platform whose model does not qualify, collection
 ships without dimming ([ADR-0034](adr/0034-inference-ships-in-r1.md), REL-01).
 Each registrable domain has at most one filter: the app's site settings and
 the filter editor show, for each site, the filter of each of its domains,
@@ -343,11 +346,13 @@ Legend: --> checked next, only when the previous condition holds
                                                            or popup Allow
                                                                  |
                                                                  v
-                                          plugin reads the page and shows the
-                                          minus control; it dims an item only
-                                          when the active filter of the page's
-                                          domain covers it; with no active
-                                          filter nothing is dimmed
+                                          plugin reads the page when it has
+                                          work: it shows the minus control
+                                          only while collection is on, and
+                                          dims an item only when the active
+                                          filter of the page's domain covers
+                                          it; with no active filter nothing
+                                          is dimmed
 ```
 
 1. **Where the user chooses.** The extension popup shows the current tab's
@@ -409,7 +414,8 @@ Legend: --> checked next, only when the previous condition holds
    extraction on the current page; it dims nothing there. Safari denying
    access yields `NeedsSafariAccess` and never changes the stored choice.
    With each status the native extension sends the number of the site's
-   active filters, so the popup can say when nothing will be dimmed.
+   active filters and whether collection is on, so the popup can say when
+   nothing will be dimmed or saved.
 6. **Popup and app wording [design choice].** Each status has one line, the
    same in the popup and in the app's site list. The text is the R1 English
    source string; collection wording applies until a model is active
@@ -420,8 +426,10 @@ Legend: --> checked next, only when the previous condition holds
 | Status | Line shown under the site's switch |
 |---|---|
 | `On`, Safari's access `unknown` and no plugin report from the current tab | "On where Safari allows unpolar." |
-| `On`, no model active | "On. Collecting: minus saves what you mark." |
-| `On`, no active filter | "On. No active filters for this site, so nothing is dimmed. Minus still saves." |
+| `On`, no model active, collection on | "On. Collecting: minus saves what you mark." |
+| `On`, no model active, collection not on | "On. Not collecting, and no model is active, so unpolar does nothing here." |
+| `On`, no active filter, collection on | "On. No active filters for this site, so nothing is dimmed. Minus still saves." |
+| `On`, no active filter, collection not on | "On. No active filters for this site, so nothing is dimmed." |
 | `On`, at least one active filter | "On. Filters here: 1." (the count, one per domain of the site) |
 | `NeedsSafariAccess` | "On, but Safari has not allowed unpolar here. Allow it in Safari to start." The popup adds an Allow button for an imported site and a link to Safari's settings for a bundled one |
 | `Off` | "Off. unpolar reads nothing here." |
@@ -467,12 +475,23 @@ the user has seen it in the list.
    is sent once the background holds the site states, except the one revision
    check per visibility change in step 4 (PERF-06).
 6. **On, with no filter.** On a site that is on with no active filter, the
-   host sends no item to inference and dims nothing. It still shows the
-   minus control and keeps the scrolled-past list for OK samples, because
-   collection does not depend on filters (REQ-MINUS-UNDO). Adding or
+   host sends no item to inference and dims nothing. While collection is
+   on, it still shows the minus control and keeps the scrolled-past list for
+   OK samples, because collection does not depend on filters
+   (REQ-MINUS-UNDO). Adding or
    switching on the filter of the page's domain takes effect at the next filter
    revision, like any filter change
    ([section 30.5](30-inference-placement.md#305-filters-at-inference)).
+7. **Collection not on.** The background's answer also carries the
+   collection choice. While it is not `on` (REQ-COLLECTION-CHOICE), the
+   plugin shows no minus control, keeps no scrolled-past list and sends no
+   capture; reading, inference and dimming go on. A plugin with no work,
+   because collection is not on and no active model has an active filter
+   for the page's domain, reads nothing after its first message. Turning
+   collection off in the app reaches open pages through the revision check
+   of item 4: the plugin removes its minus controls and drops its
+   scrolled-past list, and rows already stored stay until the user removes
+   them.
 
 **[assumption]** Apple's pages do not state the following Safari behaviors.
 PR [5/8] checks each on the simulator and one device before the first plugin
@@ -576,7 +595,8 @@ each case gives the starting state, the event and the expected result:
 | Case | Given | When | Then |
 |---|---|---|---|
 | Fresh install | No stored preferences; X in the catalog | The user accepts the agreement and opens the popup | Filtering is on, X is on and not marked new, and it shows `NeedsSafariAccess` (or "On where Safari allows unpolar." while Safari's access is `unknown`) and reads nothing until Safari allows it |
-| Fresh install, allowed | As above, Safari allows x.com, no filter on x.com | A feed loads on x.com | The plugin reads items and shows the minus control, sends nothing to inference and dims nothing; the popup shows the no-filter line |
+| Fresh install, allowed | As above, Safari allows x.com, no filter on x.com, the user chose to collect | A feed loads on x.com | The plugin reads items and shows the minus control, sends nothing to inference and dims nothing; the popup shows the no-filter line |
+| Fresh install, not collecting | As above, but the user chose not to collect | A feed loads on x.com | The plugin has no work: it reads nothing, shows no minus control and sends no message after its first one; the popup shows the no-filter line without "Minus still saves." |
 | Agreement missing | Fresh install, agreement not accepted | A page loads on x.com | `Paused(agreementMissing)`; zero extracted items, native messages and minus controls |
 | Filtering off | X on | The user turns all filtering off | X shows `Paused(filteringOff)`; dimmed items are revealed; the site switches stay on |
 | Denied permission | X on; Safari set to Deny for x.com | A page loads on x.com | `NeedsSafariAccess`; no unpolar code reads the page; the stored choice is unchanged, and allowing it in Safari later starts the site without another unpolar switch |

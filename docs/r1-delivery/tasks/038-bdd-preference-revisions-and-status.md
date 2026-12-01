@@ -24,7 +24,8 @@ the same status for both interfaces, under the
 
 ## Behavior scenarios
 
-Every scenario carries `@task-038` and `@REQ-SITE-CHOICE`. Commands go
+Every scenario carries `@task-038`; B1 to B7 also carry `@REQ-SITE-CHOICE`
+and B8 `@REQ-COLLECTION-CHOICE`. Commands go
 through the feature's public API against the protected store, with a
 fixture catalog.
 
@@ -48,6 +49,10 @@ fixture catalog.
   site, drops the stored-off site and later lists it again, then the new
   site is on, the returning site is still off, and no catalog change wrote a
   revision.
+- **B8.** Given fresh preferences, when status is read, then the collection
+  choice is `unanswered` and no site reports collection; when
+  `SetCollection(on)` commits, then every `On` site reports collection, and
+  after `SetCollection(off)` none does, with every site switch unchanged.
 
 ## Architecture scenarios
 
@@ -68,10 +73,11 @@ On disposable branches:
 - Let the later wall-clock write win: B6 fails.
 - Require a model before a site can be `On`: B5 fails.
 - Drop a stored off when its site leaves the catalog: B7 fails.
+- Start the collection choice `on`: B8 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B7, A1 to A3 and the deviations above. A stored off that moves to a
+B8, A1 to A3 and the deviations above. A stored off that moves to a
 superseding bundled plugin needs a saved imported document, which task 080a
 first delivers, so 080a-bdd's B6 verifies it.

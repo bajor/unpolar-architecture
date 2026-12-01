@@ -15,6 +15,7 @@ authoritative; this page is a short reminder.
 | Starter library | Example filters the app offers as editable templates, none active by default. Section 8.3. |
 | Suggested filter | A filter that personal training proposes from a cluster of marks that matches none of the user's filters; active only after the user adds it. Section 8.8. |
 | Try it | The filter editor's preview: it runs a filter on the user's own collected rows, on the device, and shows each row's probability. Section 2.0. |
+| Collection choice | Whether unpolar collects what the user marks: `unanswered`, `on` or `off`, asked after the agreement and synced with the configuration; only `on` shows the minus control. Section 2.0, [ADR-0051](../adr/0051-collection-is-the-users-choice.md). |
 | OK sample | One random item the user scrolled past without marking it, collected and redacted with each minus mark; the no example paired with that mark in training. Sections 2.0 and 6. |
 | RedactedText | The only form in which captured text can be stored, synced or exported: built by the redactor after Apple's `NSDataDetector`, a handle pattern and Apple's `NLTagger` name scheme replaced links, e-mail addresses, phone numbers, postal addresses, handles and the personal names the tagger finds with placeholders. Section 31.2. |
 | Storage window | The versioned, model-independent maximum stored prefix, identical across devices. [Capture window](../09-data-architecture.md#capture-window). |

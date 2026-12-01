@@ -324,7 +324,10 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
      ([section 6](06-plugin-architecture.md#choosing-sites)); unpolar
      classifies the text on the device, and on a site with no active filter
      it dims nothing;
-   - what the user marks with minus is stored on their devices after
+   - collecting is the user's choice, asked next: a user who does not
+     collect has no minus control and unpolar stores nothing they browse;
+     while collection is on, what the user marks with minus is stored on
+     their devices after
      redaction (31.2), together with one random item they scrolled past
      without marking (an OK sample). Data stays until manual removal unless the
      user enables [automatic retention](09-data-architecture.md#retention-policy),
@@ -353,8 +356,9 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
    - model results can be wrong and any item can be revealed;
    - how to delete everything and how to withdraw.
 3. **No other agreement.** Everything the agreement describes works without
-   another agreement: capture and the settings work at once, and personal
-   training starts when the user chooses it (REQ-PERSONAL-OPTIN). iCloud sync
+   another agreement: the settings work at once, capture once the user
+   chooses to collect (item 6), and personal training starts when the user
+   chooses it (REQ-PERSONAL-OPTIN). iCloud sync
    is a setting, on by default; this agreement discloses it, and the user can
    turn it off. R1's first agreement version already names iCloud, so no
    upgrade has to accept a changed agreement for sync. An export or
@@ -373,7 +377,14 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
    do not grant collection consent.
 5. **Withdrawal.** Withdrawing the agreement in Settings stops the extension
    and offers to delete all collected data (31.1 item 5).
-6. **Sites and Safari access.** After the agreement, onboarding shows every
+6. **Collection, sites and Safari access.** After the agreement, onboarding
+   first asks whether unpolar should collect what the user marks
+   (REQ-COLLECTION-CHOICE), with neither answer selected and both explained:
+   collecting shows the minus control and keeps each marked item with its
+   OK sample for a personal model later; not collecting shows no minus
+   control and keeps nothing. The answer is a setting, not another
+   agreement. On a device that already holds an answer synced from another
+   device, onboarding shows that answer instead of asking. Then it shows every
    site plugin, all on, with what unpolar reads on each, and the user turns
    off any site they do not want. An imported site is shown the same way,
    with its patterns and selectors instead of a description, and the popup's
@@ -383,7 +394,9 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
    acts only on the sites left on, and that the user can allow just those
    sites in Safari.
 7. **Always reachable in Settings:** the agreement and its version, the
-   consent record, the site list with its switches (section 6), the iCloud
+   consent record, the collection switch, whose turning off keeps the
+   collected rows and offers to remove them all, the site list with its
+   switches (section 6), the iCloud
    sync setting, the configuration history with restore and its deletion
    (section 9), the Collected data screen (31.7), "delete all collected
    data", withdrawal and the acknowledgements.
@@ -424,8 +437,10 @@ covers. The AI notice is therefore voluntary.
 ## 31.7 Collected data: see, remove and count
 
 **[user requirement, 2026-11-12]** (REQ-DATA-VISIBILITY, gate VIEW-01).
-Collection works the same for every user, with or without Premium: one
-agreement (31.5), the same redaction (31.2) and the same store. The containing
+Collection works the same for every user who chooses it, with or without
+Premium: one agreement (31.5), the same redaction (31.2) and the same store.
+The screen stays reachable while collection is off, with every row the user
+collected before (REQ-COLLECTION-CHOICE). The containing
 app has one Collected data screen, reachable from Settings:
 
 1. **Rows.** Every collected row, newest first: the redacted text exactly as

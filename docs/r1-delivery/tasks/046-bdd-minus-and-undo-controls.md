@@ -24,7 +24,7 @@ extension through the accessibility tree on task 020a's fixture route.
 ## Behavior scenarios
 
 Every scenario carries `@task-046`; B1, B3, B5 and A1 also carry
-`@REQ-MINUS-UNDO`.
+`@REQ-MINUS-UNDO`, and B7 `@REQ-COLLECTION-CHOICE`.
 
 - **B1.** Given X on and a synthetic post, when the user activates its minus
   control with the keyboard, and in another run with VoiceOver, then one
@@ -45,6 +45,10 @@ Every scenario carries `@task-046`; B1, B3, B5 and A1 also carry
   sample.
 - **B6.** Given an active page, when the site is turned off, then every minus
   and undo control is removed, and every post stays visible and unchanged.
+- **B7.** Given X on and the collection choice `unanswered`, and separately
+  `off`, when a feed loads, then no post offers a minus control; and given
+  a saved mark, when the user turns collection off, then the minus and undo
+  controls are removed and a store query still returns the mark.
 
 ## Architecture scenarios
 
@@ -66,8 +70,9 @@ On disposable branches:
 - Give a retry a new operation identity: B3 fails.
 - Make undo hide the mark without the removal command: B5 fails.
 - Leave the controls on the page after the site is turned off: B6 fails.
+- Render the minus control while collection is `unanswered`: B7 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B6, A1 to A3 and the deviations above.
+B7, A1 to A3 and the deviations above.

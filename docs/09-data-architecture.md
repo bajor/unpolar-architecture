@@ -16,7 +16,7 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 | FeedbackEvent | feedback-collection | Event/device/account namespace, capture ref, mark/undo operation, causal predecessor IDs |
 | RetentionPolicy | feedback-collection | Revisioned `KeepForever` (default) or `DeleteAfter(days: PositiveDays)`; [expiry authority](#retention-policy) |
 | FilterObservation | content-filtering | Exact weights/tokenizer/calibration/runtime/profile revisions, item input digest, filter question digest and context revision; answered with probabilities or unavailable ([section 7](07-module-catalog-contracts.md)) |
-| UserPreferences | filter-settings | Immutable revision, enable/reveal settings, filtering on/off, the user's explicit on/off per `SiteId` (a site without one is on) ([section 6](06-plugin-architecture.md#choosing-sites)) |
+| UserPreferences | filter-settings | Immutable revision, enable/reveal settings, filtering on/off, the collection choice (`unanswered`, `on` or `off`, [ADR-0051](adr/0051-collection-is-the-users-choice.md)), the user's explicit on/off per `SiteId` (a site without one is on) ([section 6](06-plugin-architecture.md#choosing-sites)) |
 | FilterRevision | filter-settings | Immutable revision of the user's filters: for each `RegistrableDomain`, at most one filter, with its `FilterId`, question, 2 to 5 answers (each an `AnswerId` and its text, in order), hiding `AnswerId`s, threshold, active flag and origin (written by the user, added from an example, added from a suggestion with its release digest); a filter whose domain no site of this app version covers is kept unchanged and inactive ([ADR-0033](adr/0033-user-filters-with-gates.md), [ADR-0042](adr/0042-site-filters-with-answer-choices.md), [ADR-0045](adr/0045-one-filter-per-domain.md)) |
 | ImportedSiteRevision | filter-settings | Immutable revision of the site documents the user pasted: each document's exact bytes, its SHA-256 (which is its `SiteId`), and the name, patterns, each pattern's `RegistrableDomain` and selectors decoded from it, with the time of the import; at most 32 ([section 6](06-plugin-architecture.md#the-site-document)) |
 | DeviceSiteState | filter-settings, per device and never synced | The supersession pairs (imported document, bundled plugin) `AdoptCatalog` recorded on this device and the `SiteId`s the user has seen listed ([section 6](06-plugin-architecture.md#choosing-sites)) |
@@ -73,7 +73,8 @@ rules, all **[design choice]** unless marked:
 
 1. **What the configuration holds.** One `ConfigurationRevision` combines the
    three `filter-settings` revisions of the entity table:
-   - `UserPreferences`: the all-filtering switch, and each `SiteId` the user
+   - `UserPreferences`: the all-filtering switch, the collection choice
+     (REQ-COLLECTION-CHOICE), and each `SiteId` the user
      switched with its on/off value, for bundled and imported sites alike (a
      site without one is on,
      [section 6](06-plugin-architecture.md#choosing-sites));
@@ -116,9 +117,11 @@ rules, all **[design choice]** unless marked:
    - a field changed on one side takes that side's value, and the same change
      on both sides is that value. A document imported on both sides is one
      document, because its identity is its bytes;
-   - a switch (all filtering, a site or a filter's active flag) changed to
-     different values ends off, so unpolar reads and covers less until the
-     user turns it back on. A site switch is compared by its effective value,
+   - a switch (all filtering, collection, a site or a filter's active
+     flag) changed to different values ends off, so unpolar reads, collects
+     and covers less until the user turns it back on. The collection choice
+     counts as changed from `unanswered` once a device answers it. A site
+     switch is compared by its effective value,
      a site without a stored choice counting as on, so one device's default
      and another's explicit on are the same value and merge to on. A stored
      choice for an imported `SiteId` whose document the merged revision does
@@ -169,7 +172,8 @@ rules, all **[design choice]** unless marked:
    restored content passes the current construction limits again; a filter
    or document this version rejects is listed and not restored. A restored
    filter whose domain no restored site covers is restored inactive and
-   listed as in item 4. A restored
+   listed as in item 4. A restore keeps the current collection choice, so
+   it never starts or stops collection. A restored
    site that is on needs Safari's access on each device and shows
    `NeedsSafariAccess` until the user allows it there; a `SiteId` this
    version does not know stays inactive
@@ -241,7 +245,7 @@ cleared when its ownership scope ends. No cache dump of raw text or filter text 
 | Unmarked browsing text, except OK samples | No; bounded transient memory/IPC only | No | No | Synthetic fixtures only |
 | OK sample (one per minus mark, redacted, linked to its mark) | Yes | Yes when enabled/account available | Explicit authorized snapshot only | Synthetic/redacted reproduction only |
 | Marked capture (redacted text only, 31.2) + event | Yes | Yes when enabled/account available | Explicit authorized snapshot only | Synthetic/redacted reproduction only |
-| Settings/revisions (filtering and site switches) | Yes | Configuration sync and its 100-revision history (R1) | No | Synthetic only |
+| Settings/revisions (filtering, collection and site switches) | Yes | Configuration sync and its 100-revision history (R1) | No | Synthetic only |
 | Filters (each domain's filter, its question, answers, filter gate and origin) | Yes | Configuration sync and its history, sensitive fields as encrypted values (R1) | Explicit authorized snapshot only, shown in its preview | Synthetic only |
 | Imported site documents | Yes | Configuration sync and its history, document bytes as encrypted values (R1) | No | Published or synthetic documents only |
 | Safari website access, consent record | Safari and the device store, per device | No | No | Synthetic only |

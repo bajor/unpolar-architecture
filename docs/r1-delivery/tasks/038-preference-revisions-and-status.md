@@ -21,9 +21,12 @@ status: Planned
 1. Implement pure global/per-site commands with expected revisions, catalog-derived
    IDs, the on-by-default rule (a site without a stored choice is on), `AdoptCatalog`
    and explicit conflicts ([ADR-0041](../../adr/0041-sites-on-by-default.md)).
+   Add `SetCollection(on | off)` over the collection choice, which starts
+   `unanswered`; only `on` collects (REQ-COLLECTION-CHOICE, [ADR-0051](../../adr/0051-collection-is-the-users-choice.md)).
    Persist through the protected store.
 2. Compute status from current consent, activation choices, available Safari access
-   information and plugin health. Preserve unknown future IDs as inactive.
+   information and plugin health, and report the collection choice with it.
+   Preserve unknown future IDs as inactive.
 3. Keep R1 collection status independent of model presence; there is no loader,
    category state or inference failure reason to satisfy before collecting.
 
@@ -43,4 +46,5 @@ availability as the R1 enablement condition. Unspecified defaults return to task
 ## Acceptance
 
 One revisioned state determines collection activation consistently for both UIs,
-with explicit stale-write handling, every site on by default and no lost explicit off.
+with explicit stale-write handling, every site on by default, no lost explicit off
+and no collection before the user chose it.

@@ -20,7 +20,10 @@ status: Planned
 
 1. Add `ConfigurationRevision`, `ConfigurationConflict`, `ConfigurationMerge`
    and `ConfigurationRestore` to `filter-settings` as pure transitions over
-   the existing preference, filter and imported-site revisions.
+   the existing preference, filter and imported-site revisions. The
+   collection choice merges as a switch, and a restore keeps the current
+   choice ([section 9](../../09-data-architecture.md#configuration-sync-and-restorable-history)
+   items 4 and 7, [ADR-0051](../../adr/0051-collection-is-the-users-choice.md)).
 2. Store the revisions through `SyncPort`, acknowledging a revision only with
    every definition and document it adds, and prune to the 100 most recent.
 3. Implement the configuration erasure epoch: the Settings erasure removes
@@ -48,4 +51,4 @@ answers.
 Any arrival order of the same edits gives one head with the same ID on every
 store, never two filters for one registrable domain and never a filter
 dropped because no site covers its domain, every addition is in the revision or in a shown conflict, and a restore adds a
-revision without removing one.
+revision without removing one and without changing the collection choice.

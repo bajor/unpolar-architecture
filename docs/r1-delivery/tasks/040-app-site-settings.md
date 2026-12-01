@@ -24,6 +24,9 @@ status: Planned
    Surface expected-revision conflicts and unsupported/denied Safari access clearly.
 3. Persist through the existing adapter; do not create an app-private preference
    copy or promise immediate app-to-page push unsupported by task 023.
+4. Add the collection switch (REQ-COLLECTION-CHOICE, [ADR-0051](../../adr/0051-collection-is-the-users-choice.md)). Turning it
+   off asks for a confirmation that keeps the collected rows and offers to
+   remove them all in the same step.
 
 ## Verification and evidence
 
@@ -40,4 +43,5 @@ daemon. An unclear cross-process update behavior returns to the qualified contra
 ## Acceptance
 
 Both app and popup manipulate the same native settings without duplicated policy,
-misleading activation claims or a continuously running companion.
+misleading activation claims or a continuously running companion. The
+collection switch never erases a row unless the user chooses removal.

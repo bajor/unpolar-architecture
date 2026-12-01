@@ -55,7 +55,7 @@ modules:
     kind: feature
     languages: [swift, typescript]
     depends_on: [shared-contracts, consent]
-    requirements: [REQ-AGENCY, REQ-SENSITIVE-BY-DEFAULT, REQ-SITE-CHOICE, REQ-IMPORTED-SITES, REQ-USER-FILTERS]
+    requirements: [REQ-AGENCY, REQ-SENSITIVE-BY-DEFAULT, REQ-SITE-CHOICE, REQ-IMPORTED-SITES, REQ-USER-FILTERS, REQ-COLLECTION-CHOICE]
     release: R1
     device_perf: false
   - id: content-filtering
@@ -63,7 +63,7 @@ modules:
     kind: feature
     languages: [swift, typescript]
     depends_on: [shared-contracts, model-management, filter-settings]
-    requirements: [REQ-REVEAL-PRECEDENCE, REQ-LOCAL-INFERENCE, REQ-EFFICIENCY, REQ-SITE-CHOICE, REQ-IMPORTED-SITES, REQ-RUNTIME-PROMPTS, REQ-USER-FILTERS]
+    requirements: [REQ-REVEAL-PRECEDENCE, REQ-LOCAL-INFERENCE, REQ-EFFICIENCY, REQ-SITE-CHOICE, REQ-IMPORTED-SITES, REQ-RUNTIME-PROMPTS, REQ-USER-FILTERS, REQ-COLLECTION-CHOICE]
     release: R1
     device_perf: true
     # Which plugins of the pinned et/unpolar/unpolar-sites package this
@@ -79,7 +79,7 @@ modules:
     kind: feature
     languages: [swift, typescript]
     depends_on: [shared-contracts]
-    requirements: [REQ-MINUS-UNDO, REQ-PII-REDACTION, REQ-NO-COLLECTION, REQ-SENSITIVE-BY-DEFAULT, REQ-DATA-VISIBILITY]
+    requirements: [REQ-COLLECTION-CHOICE, REQ-MINUS-UNDO, REQ-PII-REDACTION, REQ-NO-COLLECTION, REQ-SENSITIVE-BY-DEFAULT, REQ-DATA-VISIBILITY]
     release: R1
     device_perf: false
   - id: device-sync

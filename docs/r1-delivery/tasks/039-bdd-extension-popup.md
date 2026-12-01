@@ -23,7 +23,7 @@ policy or model state of its own, under the
 ## Behavior scenarios
 
 Every scenario carries `@task-039`; B1 to B5 and B7 also carry
-`@REQ-SITE-CHOICE`. B1 to B4 and B7 use fixture catalogs and drive the popup
+`@REQ-SITE-CHOICE`, and B7 `@REQ-COLLECTION-CHOICE`. B1 to B4 and B7 use fixture catalogs and drive the popup
 through the accessibility tree.
 
 - **B1.** Given a tab on a fixture site, when the popup opens, then the
@@ -45,7 +45,9 @@ through the accessibility tree.
 - **B7.** Given a fake native bridge that reports a fixture site `On` with no
   model active, then with a model active and no active filter, then with
   three active filters, when the popup opens each time, then it shows the
-  wording table's collection line, no-filter line and count of 3 in turn.
+  wording table's collection line, no-filter line and count of 3 in turn;
+  with the collection choice `off`, the first two cases show the
+  not-collecting lines instead.
 
 ## Architecture scenarios
 
@@ -65,6 +67,7 @@ On disposable branches:
 - Send an off command when Safari denies a site access: B4 fails.
 - Add a model control to the popup: B6 fails.
 - Show the no-filter line while no model is active: B7 fails.
+- Show "Minus still saves." while collection is off: B7 fails.
 - Cache preferences in browser storage: A2 fails.
 
 ## Acceptance

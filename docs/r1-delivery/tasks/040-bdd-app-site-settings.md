@@ -22,7 +22,8 @@ the policy or a companion that must keep running, under the
 
 ## Behavior scenarios
 
-Every scenario carries `@task-040` and `@REQ-SITE-CHOICE`. They use a shared
+Every scenario carries `@task-040`; B1 to B5 also carry `@REQ-SITE-CHOICE`
+and B6 `@REQ-COLLECTION-CHOICE`. They use a shared
 fixture catalog and store and drive the iOS and macOS apps through the
 accessibility tree.
 
@@ -37,6 +38,10 @@ accessibility tree.
   open, then they show the same guidance and status as the popup.
 - **B5.** Given a site turned off in Settings, when the screen describes the
   effect, then no text promises that open pages change at once.
+- **B6.** Given collection on and synthetic collected rows, when the user
+  turns collection off in Settings and confirms without removal, then the
+  choice is `off` and the Collected data screen lists every row; in another
+  run, choosing removal in the same confirmation leaves no row.
 
 ## Architecture scenarios
 
@@ -54,9 +59,10 @@ On disposable branches:
 - Keep an app-private copy of the preferences: A1 fails.
 - Show the requested state before the store commits: B3 fails.
 - Import `filter-settings` Domain from the app target: A3 fails.
+- Erase the rows when collection is turned off without removal: B6 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B5, A1 to A3 and the deviations above. Page refresh and native rejection
+B6, A1 to A3 and the deviations above. Page refresh and native rejection
 belong to tasks 042 and 043, and real X switching to task 049.

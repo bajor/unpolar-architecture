@@ -56,7 +56,7 @@ without a human unblocking the build.
 
 | Release | Scope |
 |---|---|
-| R1 | Apps, local collection and local filtering: consent, X site controls, imported site documents, minus/undo, redaction, storage, viewing, removal and statistics; local inference, user filters with their filter gates, dim/reveal, compatible prebuilt bundled defaults, validated model import, choice and rollback; iCloud sync, on by default with an off switch, including the sites and filters with a restorable history ([ADR-0034](adr/0034-inference-ships-in-r1.md), [ADR-0035](adr/0035-imported-site-plugins.md), [ADR-0043](adr/0043-icloud-sync-ships-in-r1.md)) |
+| R1 | Apps, local collection and local filtering: consent, X site controls, imported site documents, the user's choice to collect, minus/undo, redaction, storage, viewing, removal and statistics; local inference, user filters with their filter gates, dim/reveal, compatible prebuilt bundled defaults, validated model import, choice and rollback; iCloud sync, on by default with an off switch, including the sites and filters with a restorable history ([ADR-0034](adr/0034-inference-ships-in-r1.md), [ADR-0035](adr/0035-imported-site-plugins.md), [ADR-0043](adr/0043-icloud-sync-ships-in-r1.md)) |
 | R2 | Consented export, dataset-tuned models and the complete self-hosted training, derivation and measurement framework in `et/unpolar/unpolar-training`. Called R3 until 2026-12-01, when the owner merged R2 and R3 into R2 ([ADR-0049](adr/0049-training-ships-in-r2.md)) |
 
 The releases order delivery so that each can be solid before the next starts;

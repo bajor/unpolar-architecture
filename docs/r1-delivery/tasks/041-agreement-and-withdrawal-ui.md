@@ -22,7 +22,12 @@ status: Planned
    with one initially unticked acceptance control bound to their exact digests.
 2. Compose existing consent transitions for first use, changed documents and
    withdrawal. Follow task 002's deletion path without implicit data erasure.
-3. Show the generated all-on site onboarding, where the user turns off any site, and qualified Safari access guidance.
+3. Before the site list, ask whether to collect, with neither answer selected
+   and both explained, and commit the answer through task 038's
+   `SetCollection`; show an answer already synced from another device instead
+   of asking ([section 31.5](../../31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)
+   item 6, [ADR-0051](../../adr/0051-collection-is-the-users-choice.md)).
+   Show the generated all-on site onboarding, where the user turns off any site, and qualified Safari access guidance.
    Explain paired samples, sensitivity and backup limitations without anonymity claims.
 4. Include the iCloud sync disclosure of section 31.5, because sync ships in R1
    ([ADR-0043](../../adr/0043-icloud-sync-ships-in-r1.md)); its setting and history come in task 085.
@@ -43,4 +48,5 @@ rendering blocks acceptance. Never auto-check, bundle extra agreements or fake c
 ## Acceptance
 
 The app exposes the one required agreement and privacy flow, and nothing can
-collect under missing, declined, outdated or withdrawn authorization.
+collect under missing, declined, outdated or withdrawn authorization, or before
+the user chose to collect.

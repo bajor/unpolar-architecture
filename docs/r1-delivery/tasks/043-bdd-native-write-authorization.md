@@ -24,7 +24,8 @@ or another process changed consent, under the
 ## Behavior scenarios
 
 Every scenario carries `@task-043`; B1 to B4 also carry
-`@REQ-INFORMED-CONSENT` and `@REQ-SITE-CHOICE`. Requests reach the real
+`@REQ-INFORMED-CONSENT` and `@REQ-SITE-CHOICE`, and B6
+`@REQ-COLLECTION-CHOICE`. Requests reach the real
 native handler and store, and the app runs in its own process.
 
 - **B1.** Given a capture request delayed until after the app records a
@@ -39,6 +40,9 @@ native handler and store, and the app runs in its own process.
 - **B5.** Given a rejected request, when it is replayed, then it keeps its
   operation identity and still cannot commit, and a removal issued meanwhile
   keeps precedence.
+- **B6.** Given a capture request delayed until after the user turns
+  collection off in the app, when it reaches its commit, then it is
+  rejected and the store holds no row of it after a restart.
 
 ## Architecture scenarios
 
@@ -59,9 +63,10 @@ On disposable branches:
 - Remove the authorization guard: B1 fails.
 - Check authorization against an in-memory copy of the state: B4 fails.
 - Write the row and erase it after the rejection: A2 fails.
+- Leave the collection choice out of the authorization check: B6 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B5, A1 to A3 and the deviations above. Passing them does not show that page
+B6, A1 to A3 and the deviations above. Passing them does not show that page
 extraction stopped; task 042's scenarios cover that.

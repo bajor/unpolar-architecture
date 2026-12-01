@@ -24,6 +24,11 @@ status: Planned
    denial or stale generations, stop observation, drop transient state and remove controls.
 3. Keep background lifetime irrelevant to correctness. Implement only the bounded
    messages/events approved in SITE-01/PERF-06, not per-item status polling.
+4. Read the collection choice from the authorization answer. While it is not
+   `on`, create no minus control or sample pool, and with no active filter
+   either, stay inert after the handshake; a refresh that turns collection
+   off removes the controls and drops the pool
+   ([section 6](../../06-plugin-architecture.md#activation-on-a-page) item 7).
 
 ## Verification and evidence
 
@@ -39,4 +44,5 @@ contract. Report any mismatch between observed Safari behavior and task 003.
 ## Acceptance
 
 Unauthorized pages remain inert, and current authorization changes stop transient
-page collection work without dependence on an always-running process.
+page collection work without dependence on an always-running process. No
+page keeps a minus control or sample pool while collection is not on.

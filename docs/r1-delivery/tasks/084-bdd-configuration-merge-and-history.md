@@ -29,8 +29,8 @@ with task 085, so no scenario here drives them.
 ## Behavior scenarios
 
 Every scenario carries `@task-084` and `@REQ-CONFIG-SYNC`; B3 also carries
-`@REQ-IMPORTED-SITES`, B2, B3, B5 and B10 `@REQ-USER-FILTERS`, and A1 and A2
-`@REQ-SENSITIVE-BY-DEFAULT`.
+`@REQ-IMPORTED-SITES`, B2, B3, B5 and B10 `@REQ-USER-FILTERS`, B11
+`@REQ-COLLECTION-CHOICE`, and A1 and A2 `@REQ-SENSITIVE-BY-DEFAULT`.
 
 - **B1.** Given three heads with edits on each, when the same edits arrive
   at two stores in every order, then both stores hold one head with the same
@@ -73,6 +73,12 @@ Every scenario carries `@task-084` and `@REQ-CONFIG-SYNC`; B3 also carries
   head with the higher revision ID having the later display time, when they
   merge, then the merged revision keeps the whole definition of the head
   with the lower revision ID, and a conflict holds the other whole.
+- **B11.** Given two offline stores that answer the collection choice `on`
+  and `off`, and separately one that answers `on` while the other is still
+  `unanswered`, when they sync, then the first pair ends `off` and the
+  second `on` on both stores; and given a kept revision with collection
+  `on` and a head with `off`, when the user restores the kept revision,
+  then the new head has collection `off`.
 
 ## Architecture scenarios
 
@@ -108,8 +114,9 @@ On disposable branches:
 - Apply a revision from before the erasure epoch: B8 fails.
 - Acknowledge a revision before its definitions: B9 fails.
 - Store question text as a plain value: A2 fails.
+- Restore the collection choice with the kept revision: B11 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B10, A1 to A5 and the deviations above.
+B11, A1 to A5 and the deviations above.

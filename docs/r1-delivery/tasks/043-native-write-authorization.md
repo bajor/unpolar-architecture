@@ -18,7 +18,8 @@ status: Planned
 
 ## Deliver
 
-1. Recheck current durable consent, global/site choices and expected generations
+1. Recheck current durable consent, the collection choice, global/site choices
+   and expected generations
    immediately before a capture or pending-fill transaction commits.
 2. Serialize state changes and authorization-dependent writes through the qualified
    cross-process mechanism, giving the approved linearization point an actual check.
