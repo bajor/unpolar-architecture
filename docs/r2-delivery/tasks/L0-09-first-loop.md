@@ -27,9 +27,9 @@ needs is a candidate for L1.
    output and the failure condition.
 2. One run by that runbook: the study manifest on the Mac; `train` on a pod;
    `derive` of the fused primary's iOS model on the pod; the outputs pulled
-   to the Mac; `check` on the Mac for both profiles; answers and point
-   statistics against stock pico and `pico-t` on a pod; `ops/publish-run`;
-   the ledger row.
+   to the Mac; `check` on the Mac for both profiles; `ops/study evaluate`
+   against stock pico and `pico-t` on a pod; `ops/publish-run`; the ledger
+   row.
 3. If `derive` refuses a fused primary, split a card before this one to
    extend it; do not trim by hand.
 4. In the handoff: the measured GPU-hours, price and wall time of each step,
@@ -38,8 +38,8 @@ needs is a candidate for L1.
 ## Verification and evidence
 
 The ledger row, the run folder and the `check` reports for both profiles.
-The pods are stopped. The spent GPU-hours stay within the budget the owner
-approved.
+The pods are terminated. The spent GPU-hours stay within the budget the
+owner approved.
 
 ## Stop conditions
 

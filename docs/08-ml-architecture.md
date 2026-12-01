@@ -294,6 +294,8 @@ hardware or in Premium:
    quarter split by pair, which is the calibration part. No category head and
    nothing baked: the question stays in every prompt, so the adapter improves
    answers to the user's questions and the model can still be asked new ones.
+   **[design choice]** The settings `train` passes to basal's tools come only
+   from the training repository's protected constants file (20.7, TOOL-01).
 8. **Fuse, export and calibrate [design choice].** `basal-finetune` already
    writes the merged weights next to the adapter (`basal-fuse-adapter` does
    the same for an adapter that arrives alone), and basal's GGUF engines
@@ -952,9 +954,10 @@ Rules:
    pytest marker `apple`, run only on the `macos` queue and are excluded from
    the Linux run (TOOL-01, [section 20.7](20-enforcement.md#207-the-training-repository)).
    **[user requirement, 2026-12-01]** The project runs its own Linux
-   commands on rented RunPod GPUs and tests its models on a Mac, an iPhone
-   and an iPad; a pod gets no user data, and a release's `measure` runs on
-   the Mac ([ADR-0050](adr/0050-runpod-training-and-device-tests.md)).
+   commands on rented RunPod GPUs and tests the models it releases on a Mac,
+   an iPhone and an iPad. **[design choice]** A pod gets no user data, and a
+   release's `measure` runs on the Mac
+   ([ADR-0050](adr/0050-runpod-training-and-device-tests.md)).
 5. **Licenses.** LIC-01 governs the project's inputs, including the basal
    engine and the basal base models, over each repository's own register
    (section 14). For a user run, `check` records every

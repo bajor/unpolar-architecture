@@ -42,19 +42,20 @@ R3 into R2.
    only after R1 and R2 are complete.
 3. **Live documents use the new name, and dated records keep their text
    [design choice].** The numbered sections, `docs/specs/`, the agent
-   templates, the R1 backlog and the README say R2 where they said R3. ADRs,
-   research notes and measurements record what was decided or measured on
-   their date, and they are not rewritten, as ADR-0034 did for the records
-   before it. The roadmap states how to read them: in a record or trail
-   dated before 2026-12-01, "R2" means scope now listed under R1, and "R3"
-   means scope now listed under R2, except iCloud sync, which
+   templates, the R1 backlog, the README and the undated device protocol in
+   `docs/research/` say R2 where they said R3. ADRs, dated research notes and
+   measurements record what was decided or measured on their date, and they
+   are not rewritten, as ADR-0034 did for the records before it. The roadmap
+   states how to read them: in ADR-0001 to ADR-0048, and in a record or
+   trail dated before 2026-12-01, "R2" means scope now listed under R1, and
+   "R3" means scope now listed under R2, except iCloud sync, which
    [ADR-0043](0043-icloud-sync-ships-in-r1.md) moved into R1 on 2026-11-29.
 
 ## Consequences
 
 1. The risk that ADR-0034 named now applies. "R3" in an older ADR, trail or
-   review means R2, and "R2" in a record dated before 2026-12-01 means part
-   of R1. One rule by date resolves both, and it has one home, the roadmap.
+   review means R2, and "R2" in those records means part of R1. One rule
+   resolves both, and it has one home, the roadmap.
 2. The renaming edits release names only. Two references were already wrong
    and are corrected rather than renamed: the configuration history in
    section 7 and the sync in the README's reading list have been R1 since

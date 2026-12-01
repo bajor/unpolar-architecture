@@ -19,8 +19,9 @@ This card unlocks `measure`.
 - The research note's
   [section 7](../../research/2026-11-30-measuring-trained-models.md#7-the-constants-study)
   and [section 9](../../research/2026-11-30-measuring-trained-models.md#9-comparing-with-a-users-earlier-releases)
-- The rows "Measurement constants are unset" and "The gate withholds good
-  models on little data" in [section 18](../../18-risks-and-unknowns.md)
+- The rows "Measurement constants are unset", "The gate withholds good
+  models on little data" and "What a `group_id` groups" in
+  [section 18](../../18-risks-and-unknowns.md)
 
 ## Deliver
 
@@ -34,13 +35,19 @@ This card unlocks `measure`.
    label rates between the half runs and of the real run against its
    original. Then the note's step 4, with a higher and a lower share of
    positives among OK samples.
-4. A measurement page in the product repository's
+4. The share of pairs that trains when pairs are grouped, as section 18
+   asks. The corpus has no groups, so the study assigns group sizes and the
+   page states them **[assumption: sizes, until section 32.3 defines what a
+   group holds]**.
+5. A measurement page in the product repository's
    `docs/architecture/measurements/` with every number and its run, and the
    proposed constants: the margins, the minimum test pairs and the confirmed
-   test share.
-5. After the owner's approval, the constants file of the training repository
+   test share. The page states that the study runs trained on pairs that did
+   not pass through `cluster` (L0-03); L3 confirms the constants on runs
+   through `cluster` before the first personal release.
+6. After the owner's approval, the constants file of the training repository
    changes through its protected-path review, and `measure` runs with it on
-   a fixture. Section 18's two rows take the result.
+   a fixture. Section 18's three rows take the result.
 
 ## Verification and evidence
 

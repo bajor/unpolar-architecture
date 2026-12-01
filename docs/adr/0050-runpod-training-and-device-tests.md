@@ -35,7 +35,8 @@ and we will test on the Mac, the iPhone and the iPad".
    study, dataset-tuned starting models and project defaults. The project
    buys no GPU. Users and Premium keep the hardware rule 4 of section 8.11
    gives them.
-2. **The project tests every model on a Mac, an iPhone and an iPad.** `check`
+2. **The project tests every model it releases on a Mac, an iPhone and an
+   iPad.** `check`
    and `package` run on the project's Mac, as rule 4 requires. A project
    release reaches the app only through the product repository's
    model-artifact pipeline, which runs the floor iPhone, the floor iPad and
@@ -46,16 +47,24 @@ and we will test on the Mac, the iPhone and the iPad".
    is added.
 3. **The runner moves files and runs the public commands, nothing else
    [design choice].** It lives in the training repository as `ops/runpod/`.
-   It starts a pod from an image pinned by digest, which holds the framework
-   at one commit and the basal engine at its pinned tag. It uploads only the
-   inputs a run manifest names, runs public `local-training` commands, pulls
-   the outputs with their digests and stops the pod in every outcome.
-   `local-training` never imports it and runs the same way without it, so the
-   project still has no private training path (TOOL-01, REQ-USER-MODELS).
+   It starts a pod from an image that the protected
+   `ops/runpod/image.lock.json` lists by digest, which holds the framework at
+   one commit and the basal engine at its pinned tag. It uploads only the
+   inputs a run manifest names and runs a public `local-training` command or
+   the study's evaluation, `ops/study evaluate`, which calls the framework's
+   answering and statistics functions and computes no statistic itself. It
+   pulls the outputs with their digests and terminates the pod in every
+   outcome: a stopped pod keeps its volume disk and is billed for it
+   **[verified, [RunPod storage types](https://docs.runpod.io/pods/storage/types),
+   2026-12-01]**. `local-training` never imports `ops` and runs the same way
+   without it, so the project still has no private training path (TOOL-01,
+   REQ-USER-MODELS).
 4. **A pod receives no user data and no write credential [design choice].**
-   It receives approved corpora with their scrub records (LIC-01), published
-   weights, fixtures and the run's own outputs. The project never receives a
-   user's data ([section 31.1](../31-privacy-consent-and-legal-notices.md#311-what-the-developer-receives)),
+   It receives approved corpora with their scrub records (LIC-01), study
+   inputs built on the Mac from such a corpus, whose manifest names it,
+   published weights, fixtures and outputs of the same study's earlier runs,
+   by digest. The project never receives a user's data
+   ([section 31.1](../31-privacy-consent-and-legal-notices.md#311-what-the-developer-receives)),
    so no export or snapshot can reach a pod. Publication happens from the
    Mac, after `check`, so a pod holds no token that can write anywhere.
 5. **A release never depends on a pod's honesty [design choice].** Pods are
@@ -64,8 +73,8 @@ and we will test on the Mac, the iPhone and the iPad".
    record a project release carries runs on the project's Mac, from the
    pulled artifacts, before `check` and `package`.
 6. **Every run has a budget and a ledger row [design choice].** A run
-   manifest declares its GPU type and a GPU-hour budget, and the runner stops
-   the pod when the budget is spent. The run ledger records each run's
+   manifest declares its GPU type and a GPU-hour budget, and the runner
+   terminates the pod when the budget is spent. The run ledger records each run's
    inputs, commit, image digest, GPU type, hours, price, outputs and where
    they are stored. Run outputs, the ledger and releases are kept in the
    project's private Hugging Face repositories, a source the app can already
@@ -74,8 +83,8 @@ and we will test on the Mac, the iPhone and the iPad".
 
 RUN-01 in [section 20](../20-enforcement.md#203-gate-catalog) enforces
 decisions 3 to 6 in the training repository: the runner's tests cover the
-pod, and the publication command runs the release's `measure`, `check` and
-`package` on the Mac itself.
+pod, the image and the ledger, and the publication command runs the
+release's `measure`, `check` and `package` on the Mac itself.
 
 ## Consequences
 

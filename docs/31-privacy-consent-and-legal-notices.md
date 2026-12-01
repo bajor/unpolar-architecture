@@ -289,7 +289,7 @@ happen on rented RunPod machines
 ([ADR-0050](adr/0050-runpod-training-and-device-tests.md)), and the run
 outputs derived from them are stored in private Hugging Face repositories.
 Both are processors: the 31.9 record names them, their Article 28 terms and
-their international access before the first upload (DATA-01).
+their international access before the first upload (DATA-01, RUN-01).
 
 Publication, a licence and a scrub do not establish an Article 9 condition.
 Synthetic text must avoid actual identifiable people; its name alone does not

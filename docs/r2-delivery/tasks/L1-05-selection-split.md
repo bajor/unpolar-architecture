@@ -29,7 +29,8 @@ on the best of several values).
 2. The leaderboard ranks candidates on the selection split only. A sweep's
    test-pool result is computed once, for the candidate the owner chooses,
    and the ledger records that look. A second look at the same sweep's test
-   pool needs the owner's reason in the ledger.
+   pool needs the owner's reason in the ledger, and RUN-01 refuses one
+   without it.
 3. The runbook gains the rule: choose on the selection split, confirm on the
    test pool once.
 

@@ -139,7 +139,7 @@ reference of the same GGUF. Then replay the fixtures end to end in the native
 Mac Safari handler with `BasalRuntime`, using the same watchdog and fixture
 hashes, a fresh PID, 20 warm repetitions and three consecutive completions.
 Record all runtime settings, kernel peak, typed parity and end-to-end latency.
-Qualify the Mac independently of iPhone and iPad. In R3, 30.9 item 8 runs a
+Qualify the Mac independently of iPhone and iPad. In R2, 30.9 item 8 runs a
 fused fixture model through the same procedure; any model is admitted only
 by the device checks of [section 8.5](../08-ml-architecture.md#85-device-checks).
 

@@ -122,11 +122,12 @@ V1 remains the complete free product across R1 and R2, not a synonym for R1.
 releases, R1 and R2 ([ADR-0049](adr/0049-training-ships-in-r2.md)). The name
 R2 first held inference, user filters and model management, which moved into
 R1 on 2026-11-24 ([ADR-0034](adr/0034-inference-ships-in-r1.md)); the export
-and training scope was then called R3, and it is R2 since 2026-12-01. In a
-document, ADR or trail dated before 2026-12-01, "R2" therefore means scope
-now listed under R1, and "R3" means scope now listed under R2, except iCloud
-sync, which [ADR-0043](adr/0043-icloud-sync-ships-in-r1.md) moved into R1 on
-2026-11-29. Dated records keep their text; this paragraph is how to read them.
+and training scope was then called R3, and it is R2 since 2026-12-01.
+**[design choice]** In ADR-0001 to ADR-0048, and in a document or trail
+dated before 2026-12-01, "R2" therefore means scope now listed under R1, and
+"R3" means scope now listed under R2, except iCloud sync, which
+[ADR-0043](adr/0043-icloud-sync-ships-in-r1.md) moved into R1 on 2026-11-29.
+These records keep their text; this paragraph is how to read them.
 
 R1's local removal includes user-controlled [retention](09-data-architecture.md#retention-policy),
 disabled by default. R2 adds the [indexed batch export](32-secure-training-model-delivery.md#323-version-1-dataset-and-provider-protocol).

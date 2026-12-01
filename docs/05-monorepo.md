@@ -176,7 +176,7 @@ not completion of every capability. REL-01 and TRACE-01 enforce this staging.
 | `languages` | Subset of `swift`, `typescript`, `python` | Decides which tasks run. Modules cannot pick their own gates |
 | `depends_on` | Module IDs this module imports | Must equal real imports (DEP-01) |
 | `requirements` | REQ IDs this module implements | Each needs at least one tagged test (TRACE-01) |
-| `release` | `R1` or `R2` | Unreleased modules may exist only as empty skeletons; `R3` merged into `R2` and no module may declare it ([ADR-0049](adr/0049-training-ships-in-r2.md)) |
+| `release` | `R1` or `R2` | Unreleased modules may exist only as empty skeletons; `R3` merged into `R2`, and no module may declare `R3` ([ADR-0049](adr/0049-training-ships-in-r2.md)) |
 | `device_perf` | `true` when changes can affect on-device cost | Adds device benchmark steps (section 29) |
 | `sites` | Bundled site plugins, only on `content-filtering`: the `id` of each plugin of the pinned sites package that this product bundles, and its `release`. Name, patterns and reads come from that plugin's `plugin.json` ([ADR-0038](adr/0038-site-plugins-repository.md)); imported sites are not registry entries ([ADR-0035](adr/0035-imported-site-plugins.md)) | Generates the site catalog and the manifest's content-script entries with the pinned `plugin.json` files (GEN-01); protected (section 20.4); no `<all_urls>` (SITE-01); [section 6](06-plugin-architecture.md#site-plugins) |
 

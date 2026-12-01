@@ -56,9 +56,11 @@ manifest.
 
 ## Stop conditions
 
-The builder reads only the approved scrubbed corpus and trains nothing. It is
-not a way into `train` for any other data. Never put a retention-suite case
-in a pair.
+The builder reads only the approved scrubbed corpus and trains nothing. Its
+examples are the project's study examples, which the training repository's
+`AGENTS.md` allows from a recorded recipe over approved public data; a
+user's examples still come only from `cluster` (CAT-01). It is not a way
+into `train` for any other data. Never put a retention-suite case in a pair.
 
 ## Acceptance
 

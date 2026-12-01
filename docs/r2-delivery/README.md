@@ -7,8 +7,9 @@ an account, spending money, merging or publishing. It plans the framework the
 project uses to prepare data, train, evaluate, record and publish models.
 The work is a sequence of loops: the first loop is the smallest one that runs
 end to end, and each later loop adds capability to a loop that already runs.
-The project's GPU work runs on RunPod, and its models are tested on a Mac, an
-iPhone and an iPad ([ADR-0050](../adr/0050-runpod-training-and-device-tests.md)).
+The project's GPU work runs on RunPod, and the models it releases are tested
+on a Mac, an iPhone and an iPad
+([ADR-0050](../adr/0050-runpod-training-and-device-tests.md)).
 
 The [release matrix](../25-roadmap.md#254-releases-after-bootstrap) owns R2's
 scope, the [requirements](../02-product-business-architecture.md#stable-requirement-references)
@@ -22,9 +23,9 @@ closes.
 
 | Step | Where | What runs | Output | Fails when |
 |---|---|---|---|---|
-| 1. Prepare | Mac | `scrub` and the study's pairs, then the run manifest | Scrubbed corpus, labelled decisions, test pool, manifest with digests and a GPU-hour budget | An input is unapproved, unscrubbed or not named (LIC-01, RUN-01) |
-| 2. Train | Pod | `train`, then `derive` for the iOS model | Fused Mac GGUF, calibration file, iOS model, training and derivation records | basal fails or the budget is spent; the pod stops either way |
-| 3. Evaluate | Pod | Both tuples answer the test pool; the statistics of 8.9 | Run report with numbers and digests only | An item is left unanswered |
+| 1. Prepare | Mac | `scrub` and the study's pairs, then the run manifest | Scrubbed corpus, labelled decisions, test pool, manifest with digests and a GPU-hour budget | An input is unapproved, unscrubbed or not named, or a processor is missing from the processing record (LIC-01, RUN-01) |
+| 2. Train | Pod | `train`, then `derive` for the iOS model | Fused Mac GGUF, calibration file, iOS model, training and derivation records | basal fails or the budget is spent; the pod is terminated either way |
+| 3. Evaluate | Pod | `ops/study evaluate`: both tuples answer the test pool through the framework, then the statistics of 8.9 | Run report with numbers and digests only | An item is left unanswered |
 | 4. Record | Mac | The ledger row, and the HIST-01 entry for the repository's own fixtures | One ledger row per run: commit, image, inputs, GPU-hours, price, outputs | A digest does not match |
 | 5. Publish | Mac | Run outputs to the private Hugging Face repositories. From L2: `measure`, `check` and `package` on the Mac, then the model-artifact pipeline on the floor devices | Run folder; from L2 a release and its device results | `check`, a device budget or the owner's approval fails |
 
@@ -65,7 +66,7 @@ constant early to get a release through is forbidden (MEAS-01).
 | L0 | One run, end to end | `scrub`, study pairs, the RunPod runner, `train`, its CUDA qualification, answers and point statistics, the ledger and run publication | One run trained on a pod, derived for iOS, checked on the Mac, with its run report and a ledger row of measured GPU-hours and price |
 | L1 | Many runs, compared | Sweeps within a budget, the full measurement function, comparisons between runs, the constants study, the selection split | The owner approves the margins and the minimum number of test pairs, and they are in the protected constants file |
 | L2 | The first release, tested on the devices | The dataset-tuned recipe, `measure` with the constants, publication on the Mac, the model-artifact pipeline on the floor devices | A dataset-tuned starting model passes `measure`, `check` and the floor devices and the owner approves it, or its withholding is recorded |
-| L3 | The user's own loop | `cluster`, `training-export` with its preview, the guide's example end to end (TOOL-01), import | A synthetic export trains, measures, packages and imports on a Mac, an iPhone and an iPad |
+| L3 | The user's own loop | `cluster`, a confirmation of the constants on runs through `cluster`, `training-export` with its preview, the guide's example end to end (TOOL-01), import | A synthetic export trains, measures, packages and imports on a Mac, an iPhone and an iPad |
 | L4 | Comparing a user's releases | The comparison with earlier releases in `measure` (MEAS-03), the record and comparison in the app (MEAS-02), suggested filters in the app | The app shows a release's record and comparison and decides nothing by them |
 | L5 | Loops on a schedule | A run when the basal tag or a constant changes, the model-artifact pipeline started by a project release, budget alerts from the ledger | A changed basal tag produces a measured candidate with no manual step before the owner's approval |
 
@@ -84,15 +85,17 @@ A distilled iOS student is not planned. It needs the owner's decision first
 
 ## When the work runs
 
-**[design choice]** L0 and L1 change only the training repository, the
-project's accounts and the architecture's measurement pages, never the app or
-its release (REL-01). They start once that repository's R1 cards have merged
-(066f-bdd and 071-bdd) and run beside R1's main chain, as the branches of
-036a and 066c do. In R1 no card waits for 066f-bdd
-([follow-up order](../r1-delivery/bdd-follow-ups.md#order), exception 2);
-L0-01 and L0-04 do, because L0 cards add fields to the metrics history that
-066f creates. L2 to L5 change the product repository or the app and start
-after R1 ships (065-bdd).
+**[design choice]** L0 and L1 change the training repository, the
+project's accounts and architecture documents (measurement pages, section 18
+and the R1 follow-up scenarios they amend), never the app or its release
+(REL-01). They start once that repository's R1 cards have merged (066e-bdd,
+066f-bdd and 071-bdd) and run beside R1's main chain, as the branches of
+036a and 066c do; L0-02 also waits for the redactor (027-bdd). In R1 no card
+waits for 066e-bdd or 066f-bdd
+([follow-up order](../r1-delivery/bdd-follow-ups.md#order), exception 2).
+L0-01 does, because L0 cards change the diagram 066e renders and add fields
+to the metrics history 066f creates. L2 to L5 change the product repository
+or the app and start after R1 ships (065-bdd).
 
 ## How to execute
 
@@ -130,15 +133,19 @@ repository. Reuse an existing trail with the same intent.
 Legend: --> must merge before. Each box [X] is card X followed by its
         follow-up X-bdd: an arrow leaves the box only after X-bdd merges.
 
-[066f] and [071] (R1, training repository)
+[066e], [066f] and [071] (R1, training repository)
    |
-   +-->[L0-01]-->[L0-02]-->[L0-03]-->[L0-05]--+
-   |                                          v
-   +-->[L0-04]------------------------------>[L0-06]-->[L0-07]-->[L0-08]
-                                                                    |
-   +----------------------------------------------------------------+
+   v
+[L0-01]-->[L0-02]-->[L0-03]-->[L0-05]--+
+   |                                   v
+   +-->[L0-04]--------------------->[L0-06]-->[L0-07]-->[L0-08]
+                                                           |
+   +-------------------------------------------------------+
    v
 [L0-09]-->[L1-01]-->[L1-02]-->[L1-03]-->[L1-04]-->[L1-05]
+
+Not drawn: L0-02 also waits for 027-bdd, the R1 redactor that `scrub`
+builds from.
 ```
 
 ### L0. One run, end to end
@@ -175,9 +182,11 @@ closes, using what that loop's runs measured.
   pipeline taking that release from the private repository to the floor
   iPhone, iPad and Mac ([section 24.1](../24-buildkite-automation.md#241-pipelines)),
   ending with the owner's approval or rejection of the default.
-- **L3.** `cluster` (CAT-01), the app's `training-export` with its preview,
-  the guide's example in the training repository's CI (TOOL-01) and the
-  import of its release on the three devices.
+- **L3.** `cluster` (CAT-01); a sweep that confirms the constants of L1-04
+  on runs through `cluster`, whose study runs skipped it, before the first
+  personal release; the app's `training-export` with its preview; the
+  guide's example in the training repository's CI (TOOL-01); and the import
+  of its release on the three devices.
 - **L4.** The comparison with earlier releases inside `measure` (MEAS-03),
   the record and the comparison in the app's model screen (MEAS-02) and
   suggested filters in the app.

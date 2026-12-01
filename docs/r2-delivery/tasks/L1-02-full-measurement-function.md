@@ -36,8 +36,9 @@ later decides releases.
    a synthetic fixture suite, as the training repository's `AGENTS.md`
    requires.
 3. The `measure` command wraps this function and still refuses while a
-   constant is unset. Study runs call the function with the study's
-   candidate margins and write study reports, never measurement records.
+   constant is unset. `ops/study evaluate` calls the function with the
+   study's candidate margins and writes study reports, never measurement
+   records.
 4. The suites enter this repository's register with their licenses and
    attribution (LIC-01), and only the measurement reads them. The English
    half waits for the owner's confirmation that the register's HateCheck

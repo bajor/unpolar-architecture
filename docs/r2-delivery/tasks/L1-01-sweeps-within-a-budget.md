@@ -22,20 +22,20 @@ resumes after an interruption without repeating finished runs.
 
 1. A sweep file: run manifests, or one manifest template with a parameter
    grid; a total GPU-hour budget; and a cap on pods that run at once. Each
-   run names its image digest, so runs with different framework settings
-   come from different commits (L0-05).
+   run names an image digest that the protected image lock lists, so runs
+   with different framework settings come from different commits (L0-05).
 2. `ops/runpod sweep <file>`: start runs up to the cap; start no run whose
    own budget is more than what remains; retry a run whose pod was lost once
    and record both attempts; on restart, read the ledger and skip runs that
    finished; publish each finished run with `ops/publish-run`.
 3. RUN-01 cases for sweeps: a sweep without a total budget fails before any
-   pod starts, and a spent total budget stops every pod of the sweep.
+   pod starts, and a spent total budget terminates every pod of the sweep.
 
 ## Verification and evidence
 
 Fake-API tests: a sweep interrupted after two of five runs resumes with three;
-a lost pod is retried once; a spent budget stops all pods. One small real
-sweep within a budget the owner approves, with its ledger rows.
+a lost pod is retried once; a spent budget terminates all pods. One small
+real sweep within a budget the owner approves, with its ledger rows.
 
 ## Stop conditions
 
@@ -45,4 +45,4 @@ report what is left.
 ## Acceptance
 
 - The fake-API cases pass, and each seeded RUN-01 case fails.
-- The real sweep's runs each have one ledger row and a stopped pod.
+- The real sweep's runs each have one ledger row and a terminated pod.

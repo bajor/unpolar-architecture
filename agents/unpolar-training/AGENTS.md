@@ -38,11 +38,16 @@ app needs neither this framework nor its reports.
   list it as not compared.
 - `basal-finetune` and `basal-calibrate` accuracy reports are discarded; only
   the refit temperatures are kept (8.8). They are not the measurement.
-- Training examples come only from `cluster`: drop clusters below the minimum
-  size, match each kept cluster to one of the user's exported filters or a
-  suggested filter by basal decisions, and pass rows to a model only as a
-  format-2 state (CAT-01). No model writes text. With too few rows, write no
-  release; never ask the user to annotate.
+- A user's training examples come only from `cluster`: drop clusters below
+  the minimum size, match each kept cluster to one of the user's exported
+  filters or a suggested filter by basal decisions, and pass rows to a model
+  only as a format-2 state (CAT-01). No model writes text. With too few rows,
+  write no release; never ask the user to annotate. The project's study and
+  dataset-tuned examples come from a recorded recipe over approved public
+  data (8.11, ADR-0050), never from a user's rows.
+- `train` takes the settings it passes to basal's tools only from the
+  protected constants file; never add a flag, file or environment variable
+  that changes them (TOOL-01).
 - Run basal's tools only at the pinned basal tag. Use only basal models and
   models derived from them (REQ-BASAL-MODELS).
 - Every artifact carries base, fused adapter, tokenizer, calibration file,
@@ -57,14 +62,18 @@ app needs neither this framework nor its reports.
   commands (`scrub`, `cluster`, `train`, `derive`, `measure`, `check`,
   `package`, section 8.11). Never add a private training path or a second implementation of a
   check (TOOL-01).
-- `ops/runpod/` only moves files and runs the public commands on a pod
-  (ADR-0050, RUN-01). Upload only what the run manifest names: approved,
-  scrubbed corpora, published weights, fixtures and the run's own outputs,
-  never a snapshot or export. Build the pod environment from the allowlist;
-  never pass a write credential. Stop the pod in every outcome and respect
-  the manifest's GPU-hour budget. `local-training` never imports `ops`.
-  Publish from the Mac after `check`, and run the `measure` whose record a
-  release carries on the Mac, never on a pod.
+- `ops/` is the project's run tooling (ADR-0050, RUN-01). On a pod it runs
+  only a public command or `ops/study evaluate`, which calls the framework's
+  functions and computes no statistic itself; `ops` imports no numerical
+  library. Upload only what the run manifest names: approved, scrubbed
+  corpora, study inputs built from them, published weights, fixtures and the
+  same study's earlier outputs, never a snapshot or export. Use only an
+  image the protected `ops/runpod/image.lock.json` lists. Build the pod
+  environment from the allowlist; never pass a write credential. Terminate
+  the pod in every outcome, because a stopped pod keeps its volume and its
+  bill, and respect the GPU-hour budget. `local-training` never imports
+  `ops`. Publish from the Mac after `check`, and run the `measure` whose
+  record a release carries on the Mac, never on a pod.
 - `check` runs `decisions check` from `et/unpolar/unpolar-inference`, built
   from the tag recorded in `model-import.lock.json` (ADR-0037); never
   reimplement a check, loosen the pinned contract or make app import depend on

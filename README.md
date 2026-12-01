@@ -37,8 +37,8 @@ distinguishable from the user's previous and best earlier release
 ([ADR-0048](docs/adr/0048-compare-with-earlier-releases.md)). Since
 2026-12-01 the release after R1 is R2, which holds the export and the
 training framework ([ADR-0049](docs/adr/0049-training-ships-in-r2.md)); the
-project trains on rented RunPod GPUs and tests its models on a Mac, an
-iPhone and an iPad ([ADR-0050](docs/adr/0050-runpod-training-and-device-tests.md)).
+project trains on rented RunPod GPUs and tests the models it releases on a
+Mac, an iPhone and an iPad ([ADR-0050](docs/adr/0050-runpod-training-and-device-tests.md)).
 After approval this content moves into the product monorepo `et/unpolar/unpolar` as
 `docs/architecture/` ([roadmap](docs/25-roadmap.md)).
 
@@ -61,7 +61,7 @@ still open.
 6. [Roadmap](docs/25-roadmap.md): R1 local collection and inference with prebuilt defaults and imports ([ADR-0034](docs/adr/0034-inference-ships-in-r1.md)) and iCloud sync ([ADR-0043](docs/adr/0043-icloud-sync-ships-in-r1.md)), R2 export and training ([ADR-0049](docs/adr/0049-training-ships-in-r2.md)); release-specific prerequisites.
 7. [R1 agent backlog](docs/r1-delivery/README.md): ordered task cards grouped into small trail changes, from the monorepo and verification workflow to release, each followed by a card that verifies it with Gherkin scenarios ([follow-up protocol](docs/r1-delivery/bdd-follow-ups.md)).
 8. [R1 experiments](docs/33-r1-experiments.md): what to measure before the backlog builds on it, and what each failure changes in R1.
-9. [R2 agent backlog](docs/r2-delivery/README.md): the training framework in loops, from one run on a rented RunPod GPU to scheduled runs, with every model tested on a Mac, an iPhone and an iPad ([ADR-0050](docs/adr/0050-runpod-training-and-device-tests.md)).
+9. [R2 agent backlog](docs/r2-delivery/README.md): the training framework in loops, from one run on a rented RunPod GPU to scheduled runs, with every released model tested on a Mac, an iPhone and an iPad ([ADR-0050](docs/adr/0050-runpod-training-and-device-tests.md)).
 
 ## Index
 

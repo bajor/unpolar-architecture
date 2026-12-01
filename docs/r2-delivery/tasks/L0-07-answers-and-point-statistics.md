@@ -30,9 +30,12 @@ retention suite come in L1-02, on the same functions.
    balanced accuracy at its threshold; per filter, and averaged over filters
    weighted by their test pairs. They read no constant, and `measure` will
    wrap them.
-3. A study run report: both tuples' values and the difference, marked as a
-   study run and not a measurement record, holding numbers and digests only.
-   `package` refuses it.
+3. `ops/study evaluate`, the one evaluation RUN-01 lets a pod run: it calls
+   the adapter and the functions above and computes nothing itself, and it
+   refuses inputs that are not study inputs. It writes a study run report:
+   both tuples' values and the difference, marked as a study run and not a
+   measurement record, holding numbers and digests only. `package` refuses
+   it. Add RUN-01's evaluation cases.
 4. Property tests with Hypothesis: swapping the marked and OK rows turns
    separation `s` into `1 - s`; equal answers give a difference of zero; ties
    count half.

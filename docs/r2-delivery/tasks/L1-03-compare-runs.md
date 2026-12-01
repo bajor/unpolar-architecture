@@ -23,10 +23,12 @@ no new serving and never mixes test pools.
 
 ## Deliver
 
-1. A study run keeps each test-pool and suite item's hide probability,
-   keyed by item identifier and tuple hash, in its run folder. Only study
-   runs on approved public data do this: a measurement record never holds
-   one row's answer (8.7), and no user's run writes these files.
+1. `ops/study evaluate` keeps each test-pool and suite item's hide
+   probability, keyed by item identifier and tuple hash, in its run folder.
+   Only study runs on approved public data do this: a measurement record
+   never holds one row's answer (8.7), `local-training` writes no such file,
+   and `ops/study evaluate` refuses inputs that are not study inputs
+   (RUN-01).
 2. The comparison of 8.9 as a pure function in the framework: the paired
    bootstrap differences, their 5th and 95th percentiles and the labels
    `better`, `worse` and `cannotTell`, with MEAS-03's property tests. The
@@ -34,7 +36,7 @@ no new serving and never mixes test pools.
 3. `ops/compare <run> <run>` from the stored answers, only when the
    comparability key matches: split rule digest, test pool digest, suite
    digest and metrics version. Otherwise it names the part of the key that
-   differs.
+   differs. Add these refusals to RUN-01's tests.
 4. A leaderboard regenerated from the ledger: runs with one comparability
    key, each with its statistics and its label against a chosen reference
    run. It states that the best of many runs overstates (8.9).
