@@ -487,7 +487,9 @@ the user has seen it in the list.
    plugin shows no minus control, keeps no scrolled-past list and sends no
    capture; reading, inference and dimming go on. A plugin with no work,
    because collection is not on and no active model has an active filter
-   for the page's domain, reads nothing after its first message. Turning
+   for the page's domain, reads nothing and keeps only the revision check
+   of item 4, so turning collection on or adding a filter in the app reaches
+   it when the page next becomes visible. Turning
    collection off in the app reaches open pages through the revision check
    of item 4: the plugin removes its minus controls and drops its
    scrolled-past list, and rows already stored stay until the user removes
@@ -545,7 +547,8 @@ model loader to plugin code.
   from that list uniformly at random and sends it with the mark; the marked
   item itself and any marked item are never picked. If the list is empty, the
   mark is stored with its OK sample pending, and the next item scrolled past
-  on that site fills it. The list is memory only and is dropped with the page
+  on that site fills it. A sample still pending when collection is turned
+  off is never filled, so that mark is not a training pair. The list is memory only and is dropped with the page
   session.
   The user may mark an item later that was already taken as an OK sample;
   capture does not check this, and the export removes such OK samples
@@ -596,7 +599,7 @@ each case gives the starting state, the event and the expected result:
 |---|---|---|---|
 | Fresh install | No stored preferences; X in the catalog | The user accepts the agreement and opens the popup | Filtering is on, X is on and not marked new, and it shows `NeedsSafariAccess` (or "On where Safari allows unpolar." while Safari's access is `unknown`) and reads nothing until Safari allows it |
 | Fresh install, allowed | As above, Safari allows x.com, no filter on x.com, the user chose to collect | A feed loads on x.com | The plugin reads items and shows the minus control, sends nothing to inference and dims nothing; the popup shows the no-filter line |
-| Fresh install, not collecting | As above, but the user chose not to collect | A feed loads on x.com | The plugin has no work: it reads nothing, shows no minus control and sends no message after its first one; the popup shows the no-filter line without "Minus still saves." |
+| Fresh install, not collecting | As above, but the user chose not to collect | A feed loads on x.com | The plugin has no work: it reads nothing, shows no minus control and sends no message except the revision check of item 4 of activation; the popup shows the no-filter line without "Minus still saves." |
 | Agreement missing | Fresh install, agreement not accepted | A page loads on x.com | `Paused(agreementMissing)`; zero extracted items, native messages and minus controls |
 | Filtering off | X on | The user turns all filtering off | X shows `Paused(filteringOff)`; dimmed items are revealed; the site switches stay on |
 | Denied permission | X on; Safari set to Deny for x.com | A page loads on x.com | `NeedsSafariAccess`; no unpolar code reads the page; the stored choice is unchanged, and allowing it in Safari later starts the site without another unpolar switch |

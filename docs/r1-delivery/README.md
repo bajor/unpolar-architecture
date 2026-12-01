@@ -49,7 +49,7 @@ to redaction: 026c now waits for the 33.18 re-run and also decides the
 every active card got a follow-up card, `<ID>-bdd`, that verifies the merged
 task with Gherkin scenarios; the [follow-up protocol](bdd-follow-ups.md#order)
 sets which cards wait for it, and the redirect cards get none. On
-2026-12-01 UTC cards 038, 040 to 043, 046 and 084, their follow-ups and 039-bdd
+2026-12-01 UTC cards 038 to 043, 046, 074 and 084, their follow-ups, 049-bdd and 064-bdd
 changed when [ADR-0051](../adr/0051-collection-is-the-users-choice.md) made
 collection the user's choice.
 

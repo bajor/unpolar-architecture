@@ -19,7 +19,7 @@ status: Planned
 ## Deliver
 
 1. Render the current supported site first, then the generated supported-site list,
-   each site's read scope/status and the global collection control.
+   each site's read scope/status and the switch for all filtering.
 2. Send existing preference commands through the approved background/native route.
    Display committed revisions, explicit conflicts and required Safari-access guidance,
    with the status lines, the no-filter line and the Allow button of
@@ -41,5 +41,5 @@ capabilities and clear recovery instructions when access cannot be queried.
 
 ## Acceptance
 
-The user can inspect and change supported-site collection from the popup with
+The user can inspect and switch supported sites and all filtering from the popup with
 truthful current status, without independent browser policy or model state.

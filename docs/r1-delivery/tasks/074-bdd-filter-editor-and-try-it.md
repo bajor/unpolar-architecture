@@ -23,7 +23,7 @@ made it so, under the [follow-up protocol](../bdd-follow-ups.md).
 ## Behavior scenarios
 
 Every scenario carries `@task-074` and `@REQ-USER-FILTERS`; B1 also carries
-`@REQ-AGENCY`.
+`@REQ-AGENCY`, and B10 `@REQ-COLLECTION-CHOICE`.
 
 - **B1.** Given a fresh install, when the user opens a site's filters and
   the starter library, then no filter is active, and each template can be
@@ -61,6 +61,8 @@ Every scenario carries `@task-074` and `@REQ-USER-FILTERS`; B1 also carries
 - **B9.** Given a saved filter for a domain no site covers, when the editor
   opens, then it is listed inactive under "No site covers this domain", and
   the user can delete it there.
+- **B10.** Given no collected rows, when the user opens Try it on a filter,
+  then it says it has no rows to run on, and the model is asked nothing.
 
 ## Architecture scenarios
 
@@ -84,10 +86,11 @@ On disposable branches:
 - Let Try it save the filter being edited: B5 fails.
 - Keep the selected answers by position: B7 fails.
 - Ask Try it's rows again after a threshold change: B8 fails.
+- Show an empty result list instead of saying there are no rows: B10 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B9, A1 to A3 and the deviations above. The covered item is dimmed on the
+B10, A1 to A3 and the deviations above. The covered item is dimmed on the
 page only from task 075, which sends the presentation commands, and 075-bdd
 B1 checks that dim.

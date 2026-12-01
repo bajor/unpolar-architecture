@@ -53,7 +53,8 @@ Every scenario carries `@task-084` and `@REQ-CONFIG-SYNC`; B3 also carries
   revision is within the limit, and every addition it does not hold is in a
   conflict with its full definition or document.
 - **B6.** Given a history of revisions A, B and a current head B, when A is
-  restored, then a new revision C equals A's content with parent B, A and B
+  restored, then a new revision C equals A's content, except the collection
+  choice, which stays B's, with parent B, A and B
   stay in the history, a restored filter whose domain no restored site covers
   is restored inactive, and content the current limits reject is listed and not
   restored; a restore against a stale head is a conflict.

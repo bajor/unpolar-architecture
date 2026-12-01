@@ -771,7 +771,7 @@ next process:
 | Memory warning or footprint near the cap | Drop caches, then unload the model |
 | Latency over budget | Step down (29.9), then pause |
 | Decode failure or non-finite readout | Fail the item open, clear the context, retry once at the next level |
-| No active filter | Nothing is asked and nothing is dimmed; capture still works |
+| No active filter | Nothing is asked and nothing is dimmed; capture still works while collection is on |
 | Handler terminated | Recovery steps above; repeated terminations pause ML until the next page load |
 
 ## 30.7 Fitness for the task

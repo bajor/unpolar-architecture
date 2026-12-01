@@ -344,10 +344,11 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
    - captures are not in backups; iCloud sync, on by default, stores them in
      the user's own iCloud, this agreement is the confirmation for it, the
      user can turn sync off, and a new device with sync off starts empty;
-   - with sync on, the sites, imported site documents and filters are the
-     same on every device; the user's iCloud keeps the 100 most recent
-     versions so an earlier one can be restored, which means a filter
-     removed in the editor can come back until 100 newer versions replace it
+   - with sync on, the sites, imported site documents, filters and the
+     collection choice are the same on every device; the user's iCloud
+     keeps the 100 most recent versions so an earlier one can be restored,
+     which means a filter removed in the editor can come back until 100
+     newer versions replace it
      or the user deletes the filters and sites in Settings; Safari's access to each site and this agreement
      are given on each device;
    - on a Mac the files are protected by FileVault only if the user turned it
@@ -383,8 +384,10 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
    collecting shows the minus control and keeps each marked item with its
    OK sample for a personal model later; not collecting shows no minus
    control and keeps nothing. The answer is a setting, not another
-   agreement. On a device that already holds an answer synced from another
-   device, onboarding shows that answer instead of asking. Then it shows every
+   agreement, and the app asks again whenever it is unanswered, such as at
+   the next launch after a configuration erasure. On a device that already
+   holds an answer synced from another device, onboarding shows that answer
+   instead of asking. Then it shows every
    site plugin, all on, with what unpolar reads on each, and the user turns
    off any site they do not want. An imported site is shown the same way,
    with its patterns and selectors instead of a description, and the popup's

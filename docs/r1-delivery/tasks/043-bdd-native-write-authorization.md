@@ -41,8 +41,10 @@ native handler and store, and the app runs in its own process.
   operation identity and still cannot commit, and a removal issued meanwhile
   keeps precedence.
 - **B6.** Given a capture request delayed until after the user turns
-  collection off in the app, when it reaches its commit, then it is
-  rejected and the store holds no row of it after a restart.
+  collection off in the app, and separately one on a store whose collection
+  choice is `unanswered`, when each reaches its commit, then it is rejected
+  with `CaptureError.collectionOff` and the store holds no row of it after a
+  restart.
 
 ## Architecture scenarios
 

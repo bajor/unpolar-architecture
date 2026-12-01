@@ -39,6 +39,8 @@ status: Planned
    collected rows, on the device, and show each row's probability. A
    threshold or hiding-answer change re-applies the probabilities already
    shown; a change of the question or of an answer runs the rows again.
+   With no collected rows, for example when the user does not collect
+   (REQ-COLLECTION-CHOICE), it says it has no rows to run on.
 
 ## Verification and evidence
 

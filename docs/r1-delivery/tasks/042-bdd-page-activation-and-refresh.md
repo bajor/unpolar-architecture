@@ -48,7 +48,9 @@ B1 to B3 and B6 use fixture pages and a fake native bridge.
   it reads nothing and sends no message; with an active filter it reads
   and classifies items but creates no minus control or sample pool; and
   given a page with collection on, when a refresh reports collection off,
-  then its minus controls are removed and its sample pool is empty.
+  then its minus controls are removed and its sample pool is empty; and
+  given the inert page, when it becomes visible after collection was turned
+  on in the app, then it starts reading and shows minus controls.
 
 ## Architecture scenarios
 

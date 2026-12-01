@@ -40,8 +40,8 @@ accessibility tree.
   effect, then no text promises that open pages change at once.
 - **B6.** Given collection on and synthetic collected rows, when the user
   turns collection off in Settings and confirms without removal, then the
-  choice is `off` and the Collected data screen lists every row; in another
-  run, choosing removal in the same confirmation leaves no row.
+  choice is `off` and a store query returns every row; in another run,
+  choosing removal in the same confirmation leaves none.
 
 ## Architecture scenarios
 

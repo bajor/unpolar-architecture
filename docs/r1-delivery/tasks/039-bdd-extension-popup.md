@@ -28,7 +28,7 @@ through the accessibility tree.
 
 - **B1.** Given a tab on a fixture site, when the popup opens, then the
   current site comes first, then the other catalog sites, each with its read
-  scope and status, and then the global collection control.
+  scope and status, and then the switch for all filtering.
 - **B2.** Given the popup, when the user turns a site off with its labeled
   switch, then the popup shows the revision the native store committed.
 - **B3.** Given a stale response, and separately a conflicting revision,

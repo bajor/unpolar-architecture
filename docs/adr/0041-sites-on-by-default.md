@@ -2,6 +2,7 @@
 type: ADR
 status: Proposed
 amends: "0028 (every site starts off) and 0035 (an import is saved off; a superseded document is switched off)"
+amended_by: "0051 (the minus control and OK samples only while collection is on)"
 ---
 # ADR-0041: Every supported site is on by default
 

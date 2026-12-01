@@ -8,8 +8,9 @@ After approval, this content moves to `unpolar/docs/architecture/` (section 25).
 
 1. Product intent in `docs/02-product-business-architecture.md` section 2.0 is
    the user's. Keep it: the user defines their own filter, model choice and
-   personal training are independent and optional, minus/undo only, no manual
-   annotation, every trained model measured against its original and
+   personal training are independent and optional, collecting is the user's
+   choice and asked in onboarding, minus/undo only and only while collecting,
+   no manual annotation, every trained model measured against its original and
    released only when shown to be no worse, its comparison with the user's
    earlier models reported and never deciding, a Premium user free to go
    back to any delivered model, collection retention off by

@@ -1,6 +1,7 @@
 ---
 type: ADR
 status: Proposed
+amends: "0041 (item 5: the minus control and its OK sample work on every site that is on)"
 ---
 # ADR-0051: Collecting marks is the user's choice
 
@@ -29,12 +30,16 @@ off keeps the rows already collected and offers to remove them.
 
 1. **One choice with three values [design choice].** `UserPreferences` holds
    `CollectionChoice`: `unanswered`, `on` or `off`. A fresh install is
-   `unanswered`; only the command `SetCollection(on | off)` changes it
+   `unanswered`. A user changes it only with `SetCollection(on | off)`; a
+   merge of different answers ends it `off`, and a configuration erasure
+   returns it to `unanswered`
    ([section 7](../07-module-catalog-contracts.md#important-boundaries)).
    `unanswered` and `off` collect nothing.
-2. **Onboarding asks.** After the agreement, onboarding asks whether unpolar
-   should collect what the user marks, with neither answer selected, before
-   it shows the sites
+2. **The app asks while there is no answer.** After the agreement,
+   onboarding asks whether unpolar should collect what the user marks, with
+   neither answer selected, before it shows the sites; it asks again at the
+   next launch after a configuration erasure, and shows an answer already
+   synced from another device instead of asking
    ([section 31.5](../31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)
    item 6). Settings shows the switch from then on.
 3. **No collection means no collection path on the page.** While the choice
@@ -57,7 +62,7 @@ off keeps the rows already collected and offers to remove them.
   REQ-CONFIG-SYNC and REQ-DATA-VISIBILITY refer to it.
 - PAIR-01, CFG-01 and LEGAL-01 test it
   ([section 20](../20-enforcement.md#203-gate-catalog)), and R1 cards 038 to
-  043, 046 and 084 deliver it.
+  043, 046, 074 and 084 deliver it.
 - A user who never collects has nothing to export in R2. They can still
   import a model they trained elsewhere (REQ-USER-MODELS).
 - A restore keeps the current choice [design choice], so restoring an

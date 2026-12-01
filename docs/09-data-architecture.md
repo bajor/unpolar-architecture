@@ -291,7 +291,9 @@ definition, document and conflict from the device and the private CloudKit
 database, and leaves a non-content tombstone with a new configuration erasure
 epoch. A device that was offline then discards its unsynced revisions from
 before that epoch, says so, and starts from the empty configuration; no
-replica or restore can bring the erased content back.
+replica or restore can bring the erased content back. The empty configuration
+holds the collection choice `unanswered`, so collection stops until the user
+answers again (REQ-COLLECTION-CHOICE).
 
 ### Retention policy
 

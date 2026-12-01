@@ -24,7 +24,7 @@ declined, outdated or withdrawn authorization, under the
 ## Behavior scenarios
 
 Every scenario carries `@task-041` and `@REQ-INFORMED-CONSENT`, B8 also
-`@REQ-SITE-CHOICE`, B10 `@REQ-SENSITIVE-BY-DEFAULT` and B11
+`@REQ-SITE-CHOICE`, B10 `@REQ-SENSITIVE-BY-DEFAULT` and B11 and B12
 `@REQ-COLLECTION-CHOICE`. Journeys drive the
 app through the accessibility tree and read authorization from the
 extension's native handler.
@@ -60,12 +60,17 @@ extension's native handler.
 - **B10.** Given the packaged summary, when its iCloud bullet is read, then
   it says that sync is on by default, stores captures in the user's own
   iCloud, is confirmed by this agreement and can be turned off, and that
-  with sync on the sites, imported site documents and filters are the same
-  on every device and the 100 most recent versions can be restored.
+  with sync on the sites, imported site documents, filters and the
+  collection choice are the same on every device and the 100 most recent
+  versions can be restored.
 - **B11.** Given a fresh install and an accepted agreement, when onboarding
   continues, then before the site list it asks whether to collect with
   neither answer selected, the extension reports collection off until the
   user answers, and afterwards it reports exactly the answer given.
+- **B12.** Given a second fixture device whose synced configuration already
+  holds the answer `on`, when onboarding continues after the agreement,
+  then it shows that answer instead of asking, and the extension reports
+  collection on.
 
 ## Architecture scenarios
 
@@ -88,11 +93,12 @@ On disposable branches:
 - Package a summary whose sites bullet says every site starts off: B9 fails.
 - Package a summary without the iCloud bullet: B10 fails.
 - Preselect either answer of the collection question: B11 fails.
+- Ask again on a device that already holds a synced answer: B12 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B11, A1 to A3 and the deviations above. Task 062 audits the completed legal
+B12, A1 to A3 and the deviations above. Task 062 audits the completed legal
 behavior later; these scenarios assert authorization and consent identity,
 not styling. The retention controls arrive with task 055, and 055-bdd checks
 that they stay reachable without a new acceptance.

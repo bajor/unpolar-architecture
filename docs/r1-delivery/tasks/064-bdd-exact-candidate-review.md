@@ -33,8 +33,8 @@ prebuilt defaults active, and B9 to B12 run with the prebuilt defaults active.
 
 - **B1.** Given a missing and then an outdated agreement, when a journey
   starts, then nothing is read or collected.
-- **B2.** Given a fresh install, when the agreement is accepted and the site
-  list opens, then filtering and every site are on and none is marked new.
+- **B2.** Given a fresh install, when the agreement is accepted, the
+  collection question is answered and the site list opens, then filtering and every site are on and none is marked new.
 - **B3.** Given every delivered R1 requirement portion, when TRACE-01 runs
   on the candidate's exact commit, then each portion has tagged coverage,
   the follow-up scenarios included, and no R2 portion counts as delivered.
@@ -44,7 +44,8 @@ prebuilt defaults active, and B9 to B12 run with the prebuilt defaults active.
 - **B5.** Given the candidate's record in `verification/history/`, when
   `tools/repo check-verification` runs, then it passes only when every
   required skill passed and every dismissal has a reason.
-- **B6.** Given the containing app closed, when the user marks an item, then
+- **B6.** Given collection on and the containing app closed, when the user
+  marks an item, then
   the mark and its OK sample are stored as one pair.
 - **B7.** Given a crash before a capture's receipt, when the capture is
   retried, then the store holds one pair and no duplicate.
