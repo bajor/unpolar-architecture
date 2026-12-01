@@ -34,8 +34,8 @@ practical so failures are caught before a Buildkite run. This task absorbs task
 3. List every rule in the root and nested `AGENTS.md` files in the gate catalog
    as: automated (gate, command, stage), automated by a named later task, or
    judgment (the skill that covers it). Automate now the practical ones no
-   other task owns, such as no em-dashes in Markdown, no Mermaid blocks and
-   text diagrams at most 80 columns.
+   other task owns, such as no Mermaid blocks and text diagrams at most 80
+   columns.
 4. Check with the installed help and one observed run whether
    `entire trail create` runs Git pre-push hooks. If it does not, record the
    gap; task 015's harness safeguard and task P15's CI become the enforcement

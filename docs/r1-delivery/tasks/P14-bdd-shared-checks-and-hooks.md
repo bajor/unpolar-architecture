@@ -30,9 +30,8 @@ Every scenario carries `@task-P14`.
   when a commit is attempted, then the pre-commit hook refuses it.
 - **B2.** Given an app change without its device record, when a push is
   attempted, then the pre-push hook refuses it.
-- **B3.** Given an em-dash in Markdown, a Mermaid block and a text diagram
-  line of 81 columns, when `make check-fast` runs, then each fails naming
-  the file and the rule.
+- **B3.** Given a Mermaid block and a text diagram line of 81 columns, when
+  `make check-fast` runs, then each fails naming the file and the rule.
 - **B4.** Given `make bootstrap` run twice, when a commit is made, then each
   hook runs once, Entire's capture hook still runs, and no global Git
   setting or checkpoint-upload setting changed.
@@ -56,7 +55,7 @@ Every scenario carries `@task-P14`.
 
 On disposable branches:
 
-- Move the em-dash check from its `make` target into the hook file:
+- Move the Mermaid check from its `make` target into the hook file:
   A1 fails.
 - Remove one `AGENTS.md` rule from the catalog list: A2 fails.
 - Let a second bootstrap install the hooks again: B4 fails.

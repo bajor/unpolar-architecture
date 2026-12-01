@@ -29,7 +29,7 @@ After approval, this content moves to `unpolar/docs/architecture/` (section 25).
    tag. App-specific skills and pipelines live only in the product repo.
 7. Diagrams are fixed-width `text` blocks, at most 80 columns, with a legend.
    Do not add Mermaid; Entire shows it as source text.
-8. Plain, direct sentences. No em-dashes. Files under 1,000 lines.
+8. Plain, direct sentences. Files under 1,000 lines.
 
 ## Checks before you finish
 
