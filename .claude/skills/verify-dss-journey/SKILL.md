@@ -41,7 +41,9 @@ There is no server. The instance is the journey checkout, by default
 1. If the checkout is missing, run
    `entire repo clone /et/unpolar/unpolar-dss ~/unpolar-dss`.
 2. Run `git -C ~/unpolar-dss pull --ff-only`. It must fast-forward or report
-   "Already up to date".
+   "Already up to date". Until the journey's first push the remote has no
+   `main`, and pull reports "no such ref was fetched"; that is expected only
+   then.
 3. Ready means the doctor exits 0.
 
 Isolation: one checkout serves one recording at a time. If the checkout has
