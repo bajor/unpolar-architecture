@@ -1,0 +1,194 @@
+# R2 delivery backlog: the training framework in loops
+
+**[design choice, 2026-12-01 UTC]** This is an executable planning backlog
+for R2 ([ADR-0049](../adr/0049-training-ships-in-r2.md)). It is not evidence
+of completed work, and it does not authorize creating a repository, changing
+an account, spending money, merging or publishing. It plans the framework the
+project uses to prepare data, train, evaluate, record and publish models.
+The work is a sequence of loops: the first loop is the smallest one that runs
+end to end, and each later loop adds capability to a loop that already runs.
+The project's GPU work runs on RunPod, and its models are tested on a Mac, an
+iPhone and an iPad ([ADR-0050](../adr/0050-runpod-training-and-device-tests.md)).
+
+The [release matrix](../25-roadmap.md#254-releases-after-bootstrap) owns R2's
+scope, the [requirements](../02-product-business-architecture.md#stable-requirement-references)
+own REQ definitions, the [gate catalog](../20-enforcement.md#203-gate-catalog)
+owns enforcement and [section 8](../08-ml-architecture.md) owns the pipeline's
+steps. Task IDs are work identifiers, not requirements. Loops L0 and L1 have
+cards. Later loops are outlined below and get cards when the loop before them
+closes.
+
+## One pass of the loop
+
+| Step | Where | What runs | Output | Fails when |
+|---|---|---|---|---|
+| 1. Prepare | Mac | `scrub` and the study's pairs, then the run manifest | Scrubbed corpus, labelled decisions, test pool, manifest with digests and a GPU-hour budget | An input is unapproved, unscrubbed or not named (LIC-01, RUN-01) |
+| 2. Train | Pod | `train`, then `derive` for the iOS model | Fused Mac GGUF, calibration file, iOS model, training and derivation records | basal fails or the budget is spent; the pod stops either way |
+| 3. Evaluate | Pod | Both tuples answer the test pool; the statistics of 8.9 | Run report with numbers and digests only | An item is left unanswered |
+| 4. Record | Mac | The ledger row, and the HIST-01 entry for the repository's own fixtures | One ledger row per run: commit, image, inputs, GPU-hours, price, outputs | A digest does not match |
+| 5. Publish | Mac | Run outputs to the private Hugging Face repositories. From L2: `measure`, `check` and `package` on the Mac, then the model-artifact pipeline on the floor devices | Run folder; from L2 a release and its device results | `check`, a device budget or the owner's approval fails |
+
+```text
+Legend: --> output goes to. [Mac] the project's Mac, [pod] a rented
+        RunPod GPU, [lab] the floor iPhone, iPad and Mac (section 24.1).
+
+[Mac] prepare --> [pod] train --> [pod] evaluate --> [Mac] record
+  scrub, pairs,     train,          answers and        ledger row
+  run manifest      derive          statistics             |
+      ^                                                    v
+      |                                             [Mac] publish
+      |                                               run folder; from L2
+      |                                               measure, check and
+      |                                               package, then [lab]
+      |                                                    |
+      +------ the next pass changes one input or step -----+
+```
+
+## Why the first loops publish runs, not releases
+
+`measure` refuses to run while a measurement constant is unset, and `package`
+refuses a trained model without a `noWorse` record computed with the
+protected constants
+([section 8.9](../08-ml-architecture.md#89-measurement-against-the-original),
+[section 8.11](../08-ml-architecture.md#811-open-source-training-framework)).
+The constants come from the constants study
+([research note, section 7](../research/2026-11-30-measuring-trained-models.md#7-the-constants-study)),
+which is itself many training runs. L0 and L1 therefore publish runs, each
+with a run report that is not a measurement record. L2 publishes the first
+release and sends it through the floor iPhone, iPad and Mac. Filling in a
+constant early to get a release through is forbidden (MEAS-01).
+
+## Loops
+
+| Loop | Goal | Adds | Closes when |
+|---|---|---|---|
+| L0 | One run, end to end | `scrub`, study pairs, the RunPod runner, `train`, its CUDA qualification, answers and point statistics, the ledger and run publication | One run trained on a pod, derived for iOS, checked on the Mac, with its run report and a ledger row of measured GPU-hours and price |
+| L1 | Many runs, compared | Sweeps within a budget, the full measurement function, comparisons between runs, the constants study, the selection split | The owner approves the margins and the minimum number of test pairs, and they are in the protected constants file |
+| L2 | The first release, tested on the devices | The dataset-tuned recipe, `measure` with the constants, publication on the Mac, the model-artifact pipeline on the floor devices | A dataset-tuned starting model passes `measure`, `check` and the floor devices and the owner approves it, or its withholding is recorded |
+| L3 | The user's own loop | `cluster`, `training-export` with its preview, the guide's example end to end (TOOL-01), import | A synthetic export trains, measures, packages and imports on a Mac, an iPhone and an iPad |
+| L4 | Comparing a user's releases | The comparison with earlier releases in `measure` (MEAS-03), the record and comparison in the app (MEAS-02), suggested filters in the app | The app shows a release's record and comparison and decides nothing by them |
+| L5 | Loops on a schedule | A run when the basal tag or a constant changes, the model-artifact pipeline started by a project release, budget alerts from the ledger | A changed basal tag produces a measured candidate with no manual step before the owner's approval |
+
+```text
+Legend: --> must close before.
+
+[L0 one run]-->[L1 many runs, constants]-->[L2 first release on devices]
+                                                       |
+     +-------------------------------------------------+
+     v
+[L3 the user's loop]-->[L4 comparing releases]-->[L5 scheduled loops]
+```
+
+A distilled iOS student is not planned. It needs the owner's decision first
+([ADR-0034](../adr/0034-inference-ships-in-r1.md), decision 4).
+
+## When the work runs
+
+**[design choice]** L0 and L1 change only the training repository, the
+project's accounts and the architecture's measurement pages, never the app or
+its release (REL-01). They start once that repository's R1 cards have merged
+(066f-bdd and 071-bdd) and run beside R1's main chain, as the branches of
+036a and 066c do. In R1 no card waits for 066f-bdd
+([follow-up order](../r1-delivery/bdd-follow-ups.md#order), exception 2);
+L0-01 and L0-04 do, because L0 cards add fields to the metrics history that
+066f creates. L2 to L5 change the product repository or the app and start
+after R1 ships (065-bdd).
+
+## How to execute
+
+Apply the R1 [agent protocol](../r1-delivery/agent-protocol.md), with these
+differences:
+
+1. The scope is R2. The app still gains no training code or dependency
+   (REL-01), and the framework's commands live in the training repository.
+2. A card that starts pods names the GPU-hour budget the owner approved in
+   its handoff. The agent never raises a budget, and never creates or changes
+   a RunPod or Hugging Face account, key, billing setting or repository
+   visibility; the owner does that.
+3. A decision card (L0-01, L1-04, and later the dataset-tuned recipe) stops
+   at the decision. The agent prepares the evidence and records the owner's
+   choice; it does not choose.
+4. Every card is followed by its follow-up card `<ID>-bdd`, under the
+   [follow-up protocol](../r1-delivery/bdd-follow-ups.md) and on the runner
+   that task 066b-bdd qualifies for the training repository. A follow-up file
+   is written when its source card is ready to start, and the next card waits
+   for the follow-up, as in R1.
+
+## Trail grouping
+
+Each loop is one intent trail, and each card is its own branch change in its
+repository. Reuse an existing trail with the same intent.
+
+| Loop | Tasks | Target repository |
+|---|---|---|
+| L0 | L0-01 to L0-09 | `et/unpolar/unpolar-training`; L0-06 also writes a measurement page in `et/unpolar/unpolar`, `docs/architecture/measurements/` |
+| L1 | L1-01 to L1-05 | `et/unpolar/unpolar-training`; L1-04 also writes a measurement page in `et/unpolar/unpolar` |
+
+## Ordered tasks
+
+```text
+Legend: --> must merge before. Each box [X] is card X followed by its
+        follow-up X-bdd: an arrow leaves the box only after X-bdd merges.
+
+[066f] and [071] (R1, training repository)
+   |
+   +-->[L0-01]-->[L0-02]-->[L0-03]-->[L0-05]--+
+   |                                          v
+   +-->[L0-04]------------------------------>[L0-06]-->[L0-07]-->[L0-08]
+                                                                    |
+   +----------------------------------------------------------------+
+   v
+[L0-09]-->[L1-01]-->[L1-02]-->[L1-03]-->[L1-04]-->[L1-05]
+```
+
+### L0. One run, end to end
+
+- [L0-01 Name RunPod and Hugging Face in the corpus processing record](tasks/L0-01-corpus-processing-record.md)
+- [L0-02 Scrub the Civil Comments corpus on the Mac](tasks/L0-02-scrub-civil-comments.md)
+- [L0-03 Study pairs from the scrubbed corpus](tasks/L0-03-study-pairs.md)
+- [L0-04 Run public commands on a RunPod pod](tasks/L0-04-runpod-runner.md)
+- [L0-05 Train, export and calibrate the Mac model](tasks/L0-05-train-command.md)
+- [L0-06 Qualify training on a pod against the Mac](tasks/L0-06-cuda-qualification.md)
+- [L0-07 Answers and point statistics](tasks/L0-07-answers-and-point-statistics.md)
+- [L0-08 Run ledger and run publication](tasks/L0-08-ledger-and-run-publication.md)
+- [L0-09 Run the first loop end to end](tasks/L0-09-first-loop.md)
+
+### L1. Many runs, compared
+
+- [L1-01 Sweep many runs within one budget](tasks/L1-01-sweeps-within-a-budget.md)
+- [L1-02 The full measurement function](tasks/L1-02-full-measurement-function.md)
+- [L1-03 Compare runs with each other](tasks/L1-03-compare-runs.md)
+- [L1-04 Run the constants study](tasks/L1-04-constants-study.md)
+- [L1-05 Choose on a selection split, confirm on the test pool once](tasks/L1-05-selection-split.md)
+
+## Later loops
+
+These are outlines, not cards. Each becomes cards when the loop before it
+closes, using what that loop's runs measured.
+
+- **L2.** The dataset-tuned recipe, an owner decision: how a dataset's
+  published labels become examples, which identifier the split hashes, and
+  which retention suite is independent of the tuning data
+  ([section 18](../18-risks-and-unknowns.md)). Then `measure` writing records
+  with the protected constants; a publication command on the Mac that runs
+  `measure`, `check` and `package` itself (RUN-01); and the model-artifact
+  pipeline taking that release from the private repository to the floor
+  iPhone, iPad and Mac ([section 24.1](../24-buildkite-automation.md#241-pipelines)),
+  ending with the owner's approval or rejection of the default.
+- **L3.** `cluster` (CAT-01), the app's `training-export` with its preview,
+  the guide's example in the training repository's CI (TOOL-01) and the
+  import of its release on the three devices.
+- **L4.** The comparison with earlier releases inside `measure` (MEAS-03),
+  the record and the comparison in the app's model screen (MEAS-02) and
+  suggested filters in the app.
+- **L5.** Runs started by a new basal tag or a changed constant, the
+  model-artifact pipeline started by a project release, and budget alerts
+  read from the ledger.
+
+## R2 completion
+
+Use the authoritative [R2 scope](../25-roadmap.md#254-releases-after-bootstrap)
+and its [applicable gates](../20-enforcement.md#203-gate-catalog), not a
+second definition here. A closed loop is not a released R2. Missing hardware,
+an unapproved budget, an open owner decision or an unavailable mandatory
+check leaves the affected card blocked.

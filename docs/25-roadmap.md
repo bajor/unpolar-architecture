@@ -43,6 +43,11 @@ The backlog's cards are the authoritative decomposition of this work: where a
 row below disagrees with a card, the card governs, and a PR label below names
 a bootstrap area, not a separate unit of work.
 
+The [R2 agent backlog](r2-delivery/README.md) plans the training framework
+as loops, from one run end to end to runs on a schedule. Its first loops
+publish runs, not releases, because `measure` waits for the constants study
+(8.9).
+
 | PR | Scope | Acceptance (each needs a seeded failure that the new gate catches) |
 |---|---|---|
 | [1/8] Skeleton | Create `et/unpolar/unpolar`; import this repository into `docs/architecture/`; root `AGENTS.md`, `CLAUDE.md`; `Makefile`; empty `modules.yaml`; `tools/repo` with `affected`, `impact`, `changed-files`, ownership check and tests; `.githooks` installed by `make bootstrap` | An unowned file fails `make check-fast`; `make impact` explains a selection; archiving `unpolar-architecture` needs the owner's separate authorization, which task 005 and the backlog do not grant |
