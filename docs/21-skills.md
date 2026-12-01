@@ -63,8 +63,9 @@ harnesses that look elsewhere; GEN-01 checks the links are current.
 | OpenCode | `.agents/skills` or `.claude/skills` | **[assumption]** OpenCode 2.2.0's binary names `.claude` and `.agents` as skill roots; not run |
 | Antigravity CLI | Path per installed help | **[assumption]** Qualify in PR [6/8]; add a generated link if it needs one |
 
-PR [6/8] re-checks these rows for the versions it pins. The architecture
-repository already uses this layout for its own skills.
+PR [6/8] re-checks these rows for the versions it pins. **[verified,
+2026-12-01]** The architecture repository already uses this layout for its
+own skills: its `.claude/skills` is a link to `../.agents/skills`.
 
 ## 21.4 Selected generic skills
 

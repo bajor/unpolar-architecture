@@ -54,7 +54,10 @@ off keeps the rows already collected and offers to remove them.
    ([section 9](../09-data-architecture.md#configuration-sync-and-restorable-history)).
 5. **Turning it off keeps the data.** The rows already collected stay on the
    Collected data screen under the retention policy, and the confirmation of
-   the switch offers "remove all collected data" in the same step.
+   the switch offers, in the same step, to remove every collected row, as
+   the screen's remove-everything action does
+   ([section 31.7](../31-privacy-consent-and-legal-notices.md#317-collected-data-see-remove-and-count)).
+   It does not offer to erase filters or sites, so the choice ends `off`.
 
 ## Consequences
 
@@ -62,7 +65,7 @@ off keeps the rows already collected and offers to remove them.
   REQ-CONFIG-SYNC and REQ-DATA-VISIBILITY refer to it.
 - PAIR-01, CFG-01 and LEGAL-01 test it
   ([section 20](../20-enforcement.md#203-gate-catalog)), and R1 cards 038 to
-  043, 046, 074 and 084 deliver it.
+  043, 046, 048, 074 and 084 deliver it.
 - A user who never collects has nothing to export in R2. They can still
   import a model they trained elsewhere (REQ-USER-MODELS).
 - A restore keeps the current choice [design choice], so restoring an

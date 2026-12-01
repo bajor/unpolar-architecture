@@ -24,8 +24,9 @@ status: Planned
    withdrawal. Follow task 002's deletion path without implicit data erasure.
 3. Before the site list, ask whether to collect, with neither answer selected
    and both explained, and commit the answer through task 038's
-   `SetCollection`; show an answer already synced from another device instead
-   of asking ([section 31.5](../../31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)
+   `SetCollection`; ask again at a launch that finds the choice `unanswered`,
+   as after a configuration erasure, and show an answer already synced from
+   another device instead of asking ([section 31.5](../../31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)
    item 6, [ADR-0051](../../adr/0051-collection-is-the-users-choice.md)).
    Show the generated all-on site onboarding, where the user turns off any site, and qualified Safari access guidance.
    Explain paired samples, sensitivity and backup limitations without anonymity claims.

@@ -23,7 +23,7 @@ longer permitted, under the [follow-up protocol](../bdd-follow-ups.md).
 ## Behavior scenarios
 
 Every scenario carries `@task-048`; B1 to B5 also carry `@REQ-MINUS-UNDO`,
-and B6 `@REQ-INFORMED-CONSENT`.
+B6 `@REQ-INFORMED-CONSENT` and B7 `@REQ-COLLECTION-CHOICE`.
 
 - **B1.** Given a pending mark and an eligible item that later leaves the
   viewport unmarked, when the completion commits, then the pair holds
@@ -43,6 +43,10 @@ and B6 `@REQ-INFORMED-CONSENT`.
 - **B6.** Given the site turned off, and in another run the agreement
   withdrawn, before a fill commits, when the fill arrives, then no sample is
   stored.
+- **B7.** Given a pending mark, when collection is turned off and then on
+  again in the same page session and an eligible item leaves the viewport,
+  then no sample is stored, and a store query reports that pair as
+  incomplete.
 
 ## Architecture scenarios
 
@@ -64,8 +68,9 @@ On disposable branches:
 - Let a fill commit after the mark is undone: B4 fails.
 - Let a later session complete an earlier mark: B5 fails.
 - Skip the authorization recheck for a completion: B6 fails.
+- Fill a pending sample after collection was turned off and on: B7 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B6, A1 to A3 and the deviations above.
+B7, A1 to A3 and the deviations above.

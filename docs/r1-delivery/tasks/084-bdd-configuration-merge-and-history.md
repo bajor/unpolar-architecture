@@ -29,7 +29,7 @@ with task 085, so no scenario here drives them.
 ## Behavior scenarios
 
 Every scenario carries `@task-084` and `@REQ-CONFIG-SYNC`; B3 also carries
-`@REQ-IMPORTED-SITES`, B2, B3, B5 and B10 `@REQ-USER-FILTERS`, B11
+`@REQ-IMPORTED-SITES`, B2, B3, B5 and B10 `@REQ-USER-FILTERS`, B8 and B11
 `@REQ-COLLECTION-CHOICE`, and A1 and A2 `@REQ-SENSITIVE-BY-DEFAULT`.
 
 - **B1.** Given three heads with edits on each, when the same edits arrive
@@ -53,8 +53,7 @@ Every scenario carries `@task-084` and `@REQ-CONFIG-SYNC`; B3 also carries
   revision is within the limit, and every addition it does not hold is in a
   conflict with its full definition or document.
 - **B6.** Given a history of revisions A, B and a current head B, when A is
-  restored, then a new revision C equals A's content, except the collection
-  choice, which stays B's, with parent B, A and B
+  restored, then a new revision C equals A's content with parent B, A and B
   stay in the history, a restored filter whose domain no restored site covers
   is restored inactive, and content the current limits reject is listed and not
   restored; a restore against a stale head is a conflict.
@@ -66,7 +65,8 @@ Every scenario carries `@task-084` and `@REQ-CONFIG-SYNC`; B3 also carries
 - **B8.** Given a configuration erasure on one store while the other is
   offline with unsynced revisions, when the offline store reconnects, then
   every revision, definition, document and conflict from before the erasure
-  epoch is gone on both, including the offline store's unsynced ones.
+  epoch is gone on both, including the offline store's unsynced ones, and
+  both hold the collection choice `unanswered`.
 - **B9.** Given a revision whose new filter definition fails to store in the
   fake, when sync resumes, then the revision is not acknowledged, and the
   other store does not apply it until the definition is stored.

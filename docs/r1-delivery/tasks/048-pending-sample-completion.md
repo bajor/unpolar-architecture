@@ -24,6 +24,9 @@ status: Planned
    path as initial capture. Do not persist candidate text merely to wait for a mark.
 3. Handle multiple pending marks, competing fills, reply loss, undo and lifecycle
    exit according to task 004. Preserve an explicit incomplete state when needed.
+4. Leave a mark incomplete for good when collection is turned off before its
+   sample is filled, also if collection is turned on again
+   (REQ-COLLECTION-CHOICE).
 
 ## Verification and evidence
 

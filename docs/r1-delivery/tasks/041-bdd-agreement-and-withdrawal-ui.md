@@ -24,7 +24,7 @@ declined, outdated or withdrawn authorization, under the
 ## Behavior scenarios
 
 Every scenario carries `@task-041` and `@REQ-INFORMED-CONSENT`, B8 also
-`@REQ-SITE-CHOICE`, B10 `@REQ-SENSITIVE-BY-DEFAULT` and B11 and B12
+`@REQ-SITE-CHOICE`, B10 `@REQ-SENSITIVE-BY-DEFAULT` and B11 to B13
 `@REQ-COLLECTION-CHOICE`. Journeys drive the
 app through the accessibility tree and read authorization from the
 extension's native handler.
@@ -71,6 +71,10 @@ extension's native handler.
   holds the answer `on`, when onboarding continues after the agreement,
   then it shows that answer instead of asking, and the extension reports
   collection on.
+- **B13.** Given an accepted agreement and a store whose collection choice
+  is `unanswered`, as after a configuration erasure, when the app launches,
+  then it asks the collection question with neither answer selected, and
+  the extension reports collection off until the user answers.
 
 ## Architecture scenarios
 
@@ -94,11 +98,12 @@ On disposable branches:
 - Package a summary without the iCloud bullet: B10 fails.
 - Preselect either answer of the collection question: B11 fails.
 - Ask again on a device that already holds a synced answer: B12 fails.
+- Ask only in the first onboarding: B13 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B12, A1 to A3 and the deviations above. Task 062 audits the completed legal
+B13, A1 to A3 and the deviations above. Task 062 audits the completed legal
 behavior later; these scenarios assert authorization and consent identity,
 not styling. The retention controls arrive with task 055, and 055-bdd checks
 that they stay reachable without a new acceptance.
