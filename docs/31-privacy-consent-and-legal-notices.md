@@ -284,6 +284,13 @@ The project must substantiate this proposed legitimate-interest assessment:
    usernames; nothing is redistributed or shipped; the models output scores,
    not text.
 
+**[design choice, 2026-12-01]** The project's GPU runs on these corpora
+happen on rented RunPod machines
+([ADR-0050](adr/0050-runpod-training-and-device-tests.md)), and the run
+outputs derived from them are stored in private Hugging Face repositories.
+Both are processors: the 31.9 record names them, their Article 28 terms and
+their international access before the first upload (DATA-01).
+
 Publication, a licence and a scrub do not establish an Article 9 condition.
 Synthetic text must avoid actual identifiable people; its name alone does not
 establish that fact. Section 31.9 governs admission independently of LIC-01.

@@ -951,6 +951,10 @@ Rules:
    repository's own CI follows the same split: its Apple-only tests carry the
    pytest marker `apple`, run only on the `macos` queue and are excluded from
    the Linux run (TOOL-01, [section 20.7](20-enforcement.md#207-the-training-repository)).
+   **[user requirement, 2026-12-01]** The project runs its own Linux
+   commands on rented RunPod GPUs and tests its models on a Mac, an iPhone
+   and an iPad; a pod gets no user data, and a release's `measure` runs on
+   the Mac ([ADR-0050](adr/0050-runpod-training-and-device-tests.md)).
 5. **Licenses.** LIC-01 governs the project's inputs, including the basal
    engine and the basal base models, over each repository's own register
    (section 14). For a user run, `check` records every

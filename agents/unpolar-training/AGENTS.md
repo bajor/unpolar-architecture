@@ -7,7 +7,8 @@ basal's tools, derivation of the iOS model and measurement of both against
 the original (8.9, ADR-0047). All commands start in R2,
 except the project's one-time vocabulary trim that produces the R1 iOS
 default, with `check` and `package`. Training runs on hardware the user
-controls, or later in Premium. Nothing here ships in the signed app, the
+controls, or later in Premium; the project's own runs use rented RunPod GPUs
+(ADR-0050). Nothing here ships in the signed app, the
 product repository never depends on this one, and importing a model into the
 app needs neither this framework nor its reports.
 
@@ -56,6 +57,14 @@ app needs neither this framework nor its reports.
   commands (`scrub`, `cluster`, `train`, `derive`, `measure`, `check`,
   `package`, section 8.11). Never add a private training path or a second implementation of a
   check (TOOL-01).
+- `ops/runpod/` only moves files and runs the public commands on a pod
+  (ADR-0050, RUN-01). Upload only what the run manifest names: approved,
+  scrubbed corpora, published weights, fixtures and the run's own outputs,
+  never a snapshot or export. Build the pod environment from the allowlist;
+  never pass a write credential. Stop the pod in every outcome and respect
+  the manifest's GPU-hour budget. `local-training` never imports `ops`.
+  Publish from the Mac after `check`, and run the `measure` whose record a
+  release carries on the Mac, never on a pod.
 - `check` runs `decisions check` from `et/unpolar/unpolar-inference`, built
   from the tag recorded in `model-import.lock.json` (ADR-0037); never
   reimplement a check, loosen the pinned contract or make app import depend on
