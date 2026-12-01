@@ -46,3 +46,8 @@ operations. Capture is enabled and checkpoint push is manual; do not change
 setup or auth. Post review feedback with `entire trail finding`, not comments.
 Commit and push verified work without waiting for confirmation, then walk the
 user through the diff.
+
+Before every push, run the verification skill
+[`verify-dss-journey`](.claude/skills/verify-dss-journey/SKILL.md). It records
+the pushed range in `et/unpolar/unpolar-dss`, the journey behind a Data Science
+Summit talk, and fails when that record does not reach the pushed commit.
