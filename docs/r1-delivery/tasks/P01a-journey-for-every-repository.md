@@ -22,7 +22,9 @@ behind the numbers, so the owner can rebuild it later: what changed and in
 which commits, and why performance got worse or better, with code fragments
 and screenshots where they show it. Numbers alone are not enough. This
 widens the requirement above from values to the commits and causes behind
-them; the values it excludes stay out.
+them; the values it excludes stay out. The owner then dropped screenshots
+where they cannot be made or add nothing, and asked that the output of the
+performance tests run after each change be recorded instead.
 
 **[design choice]** This card makes the journey accept one performance chain
 per repository; cards P03c, 066g and 066h then give the product, inference
@@ -197,18 +199,19 @@ its follow-up.
    length of one slide, copied unchanged from one source named on the line
    above it: a hunk of `git show <sha> -- <path>`, with its `+`, `-` and
    space prefixes, or the file `<path>` at `<sha>`, for a commit that
-   Changes or Commits names; or a profile file that a cited record's
-   `cause` names. Its info string names its language, such as `diff` or
-   `swift`, never `text`, so the 80-column rule for `text` diagrams does
-   not apply to it. Every fenced block in a performance entry is an
-   excerpt; Reproduce commands are inline. The journey's rules 1 and 4
-   change for excerpts: an excerpt may hold an em dash or more than 25
-   words, because it must match its source, and the check skips excerpts
-   when it looks for em dashes and register IDs. An excerpt holds no
-   **identifier**: an e-mail address, a path under `/Users/` or `/home/`,
-   a UUID (8, 4, 4, 4 and 12 hex digits joined by dashes), or a device
-   identifier of 8 hex digits, a dash and 16 hex digits. Commit SHAs and
-   digests are allowed.
+   Changes or Commits names; a performance record that a cited row names,
+   which holds the test run's raw samples, statistics and outcome; or a
+   profile file that a cited record's `cause` names. Its info string names
+   its language, such as `diff` or `swift`, never `text`, so the 80-column
+   rule for `text` diagrams does not apply to it. Every fenced block in a
+   performance entry is an excerpt; Reproduce commands are inline. The
+   journey's rules 1 and 4 change for excerpts: an excerpt may hold an em
+   dash or more than 25 words, because it must match its source, and the
+   check skips excerpts when it looks for em dashes and register IDs. An
+   excerpt holds no **identifier**: an e-mail address, a path under
+   `/Users/` or `/home/`, a UUID (8, 4, 4, 4 and 12 hex digits joined by
+   dashes), or a device identifier of 8 hex digits, a dash and 16 hex
+   digits. Commit SHAs and digests are allowed.
 
    An **image** is rendered by the journey's helpers from text the check
    reads: a chart from the metrics rows, or a slide image of an excerpt,
