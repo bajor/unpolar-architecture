@@ -50,18 +50,17 @@ this one.
 2. Its doctor checks this repository's origin, the journey checkout, the
    `entire` login and the headless browser, and prints the next range for
    `unpolar-inference`.
-3. Performance: its sources are the ones P01a's check maps to
+3. Performance: its records are the ones P01a's check maps to
    `unpolar-inference`. Record every value of every entry the range added
    to `docs/measurements/history/` ([task
    069a](069a-inference-metrics-history.md)): the fixture readouts
    `decisions check` reports, which section 29.7 counts as numerical
-   validity, the envelope values of `contract/profiles.yaml` with the record
-   each cites, and the `bench/` results, each with its threshold. Name in
-   Path each measurement record the range added that
-   `contract/profiles.yaml` cites (BUDGET-03). The skill runs after
-   `metrics-history` in the pre-push skill order, so the entry exists. Until
-   069a writes the history, the entry has one row, `no record: no metrics
-   history yet`.
+   validity, and the `bench/` results, each with its threshold. The
+   envelope values of `contract/profiles.yaml` are settings, not results:
+   Path names each budget-cited record the range added instead
+   (BUDGET-03, task P01a). The skill runs after `metrics-history` in the
+   pre-push skill order, so the entry exists. Until 069a writes the
+   history, the entry has one row, `no record: no metrics history yet`.
 4. Add `make check-journey`, which runs the journey's `scripts/check.py
    --covers unpolar-inference <HEAD> --source .`, to this repository's
    pre-push hook, never to its Buildkite build, which has no journey checkout.

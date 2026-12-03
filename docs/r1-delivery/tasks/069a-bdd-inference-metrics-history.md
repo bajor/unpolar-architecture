@@ -29,8 +29,7 @@ Every scenario carries `@task-069a`.
   runs, then HIST-01 fails naming the missing entry.
 - **B2.** Given a newest entry that names another commit, and separately one
   with a value that lacks its source or its threshold, when HIST-01 runs,
-  then each fails
-  naming the entry and the field.
+  then each fails naming the entry and the field.
 - **B3.** Given a change to a measured path after the newest entry, when
   HIST-01 runs, then it fails; given only an evidence-only commit after the
   entry, then it passes.

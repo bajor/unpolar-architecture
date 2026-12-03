@@ -33,20 +33,20 @@ follow-up card waits for this one.
 
 1. Create `docs/measurements/history/` in the repository. One entry per run:
    the UTC time, the full measured commit, the pinned inference tag from
-   `model-import.lock.json`, tool versions, the host class without host
-   identifiers, and the current metrics: wall
-   time and peak memory of `derive` and `check` on the tiny fixture model,
-   the sizes of what `package` writes, and the divergence numbers the pinned
-   `decisions check` reports for the derived fixture (MODEL-05 reporting,
-   not a quality judgment).
-   Each value also records its threshold, which the journey uses to call a
-   change a regression or an improvement ([task
-   P01a](P01a-journey-for-every-repository.md)): `0` for a value the same
+   `model-import.lock.json`, tool and OS versions, the host class without
+   host identifiers, and the current metrics: wall time and peak memory of
+   `derive` and `check` on the tiny fixture model, the sizes of what
+   `package` writes, and the divergence numbers the pinned `decisions
+   check` reports for the derived fixture (MODEL-05 reporting, not a
+   quality judgment).
+   **[design choice]** Each value carries the record fields of [task
+   P01a](P01a-journey-for-every-repository.md#terms). Its `threshold_pct`
+   tells a real change from run-to-run noise: `0` for a value the same
    inputs reproduce exactly, such as a size or a readout; for a timing or
-   memory value, `max_regression_pct`, the largest difference in percent
-   between the median of at least three runs on one commit and any one of
-   them, measured again when the host class or tool versions change; or
-   `none` with its reason **[design choice]**.
+   memory value, the largest difference in percent between the median of
+   at least three runs on one commit and any one of them, measured again
+   when the host class, OS or tool versions change; or `none` with its
+   reason. It is a noise band, not a budget.
 2. Follow `create-verification-skill` once to write
    `.agents/skills/metrics-history/SKILL.md`: before any push, run the
    commands that produce the metrics, append the entry and commit it with

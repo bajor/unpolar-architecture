@@ -41,14 +41,14 @@ numbers. Only its follow-up card waits for this one.
    `contract/profiles.yaml` with the measurement record each cites
    (BUDGET-03), and the `bench/` results for any measured path the change
    touched.
-   Each value also records its threshold, which the journey uses to call a
-   change a regression or an improvement ([task
-   P01a](P01a-journey-for-every-repository.md)): `0` for a value the same
+   **[design choice]** Each value carries the record fields of [task
+   P01a](P01a-journey-for-every-repository.md#terms). Its `threshold_pct`
+   tells a real change from run-to-run noise: `0` for a value the same
    inputs reproduce exactly, such as a size or a readout; for a timing or
-   memory value, `max_regression_pct`, the largest difference in percent
-   between the median of at least three runs on one commit and any one of
-   them, measured again when the host class or tool versions change; or
-   `none` with its reason **[design choice]**.
+   memory value, the largest difference in percent between the median of
+   at least three runs on one commit and any one of them, measured again
+   when the host class, OS or tool versions change; or `none` with its
+   reason. It is a noise band, not a budget.
 2. Follow `create-verification-skill` once to write
    `.agents/skills/metrics-history/SKILL.md`: before any push, run the
    commands that produce the metrics, append the entry and commit it with

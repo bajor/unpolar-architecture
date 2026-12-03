@@ -60,7 +60,7 @@ On disposable branches:
 - Leave JRN-01 out of the pre-push hook: B1 fails.
 - Run a benchmark in the skill instead of citing a result: B3 fails.
 - Record only the newest history entry of the range: B3 fails.
-- Record token usage in the entry: B2 fails.
+- Write token usage as a `## Cost` section: B2 fails.
 - Run `check-journey` without `--source`: B5 fails.
 
 ## Acceptance

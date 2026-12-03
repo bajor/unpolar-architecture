@@ -30,12 +30,16 @@ to the code tested, and blocks trail creation when a result is missing.
 
 1. Create `performance/measurements/` and register it as a `docs` evidence
    module. One record per run: device class, OS and tool versions, workload
-   case, raw samples, statistics, budget and outcome, and the tested code: full
-   commit, tree hash excluding evidence directories, and build digest. Import
+   case, raw samples, statistics, budget and outcome, the baseline record it
+   was compared with, and the tested code: full commit, tree hash excluding
+   evidence directories, and build digest. Each value carries the record
+   fields of [task P01a](P01a-journey-for-every-repository.md#terms). Import
    task 018's record as the first baseline. Keep device identifiers out.
-   Keep the record of a failing run, too, and never delete or overwrite a
-   record, so a regression fixed before a push stays on record for the
-   journey ([task P01a](P01a-journey-for-every-repository.md)).
+   **[design choice, 2026-12-03 UTC]** Keep the record of a failing run
+   too, and never delete or rewrite a record: a failure stays on record, as
+   [section
+   29.8](../../29-device-performance.md#298-validation-protocol-and-pass-or-fail)
+   lets no diagnostic confirmation erase it.
 2. Baseline per device: the latest accepted `main` record with the same device,
    OS, tools and workload. A changed OS or tool records a new baseline
    explicitly, never a comparison. Compute each metric's delta with the noise
@@ -48,7 +52,11 @@ to the code tested, and blocks trail creation when a result is missing.
    `AGENTS.md` together.
 4. Extend `make check-r1-performance` to fail on a missing device record, a
    record for other code, a missing baseline or a regression past tolerance.
-   Evidence-only commits after the tested commit keep the record valid.
+   It judges, per device and workload, the newest record for the pushed
+   code; earlier records are history. It also fails a change that deletes
+   or rewrites a record under `performance/measurements/`, compared with the
+   merge base. Evidence-only commits after the tested commit keep the record
+   valid.
 5. Create the root `perf-check` skill with `create-verification-skill`: run the
    benchmarks, write records, compare, run section 29.8.1's bounded indirect-risk
    exploration and report. Drop the full-V1 model prerequisites and the option

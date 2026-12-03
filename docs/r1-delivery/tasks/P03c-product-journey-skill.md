@@ -54,19 +54,19 @@ registration (P03a). Only its follow-up card waits for this one.
 2. Its doctor checks this repository's origin, the journey checkout, the
    `entire` login and the headless browser, and prints the next range for
    `unpolar`.
-3. Performance: its sources are the ones P01a's check maps to `unpolar`.
-   Record every value of every `perf-check` record the range added under
-   `performance/measurements/` (PERF-09, [task
+3. Performance: its records are the ones P01a's check maps to `unpolar`.
+   Record every value of every record the range added under
+   `performance/measurements/` (PERF-09 and PERF-10, [task
    P09](P09-device-performance-history.md)), failing runs included: for each
    device class and workload the latency, CPU time, kernel peak footprint,
    work counts, file growth, responsiveness, energy and thermal values the
    record holds ([section
    29.8.1](../../29-device-performance.md#2981-r1-pre-publication-regression-check)), with its
-   baseline, delta, `max_regression_pct` and outcome. Name in Path each
-   measurement record the range added that `perf/budgets.yaml` cites
-   (BUDGET-03). The skill runs after `perf-check` in the pre-push skill
-   order, so the records exist. Until P09 writes records, the entry has one
-   row, `no record: no performance records yet`.
+   baseline, delta, threshold and outcome. Path names each budget-cited
+   record the range added (BUDGET-03, task P01a). The skill runs after
+   `perf-check` in the pre-push skill order, so the records exist. Until
+   P09 writes records, the entry has one row, `no record: no performance
+   records yet`.
 4. When the range moves the pin of the sites package or the inference tag,
    the entry's Path names the pinned range, so a regression a plugin or the
    engine brought shows where it came from.

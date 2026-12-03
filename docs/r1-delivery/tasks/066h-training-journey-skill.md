@@ -51,7 +51,7 @@ this one.
 2. Its doctor checks this repository's origin, the journey checkout, the
    `entire` login and the headless browser, and prints the next range for
    `unpolar-training`.
-3. Training metrics: its source is the one P01a's check maps to
+3. Training metrics: its records are the ones P01a's check maps to
    `unpolar-training`. Record every value of every entry the range added to
    `docs/measurements/history/` ([task
    066f](066f-training-metrics-history.md)): the wall time and peak memory

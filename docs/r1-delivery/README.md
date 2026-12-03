@@ -67,10 +67,11 @@ in the `FilterDefinition` construction of card 073, and FILTER-01's journeys
 cover the editor. On the same day the owner limited what the product,
 inference and training repositories record in the journey repository to
 performance and every training metric: cards P01a, P03c, 066g and 066h
-and their follow-ups changed; cards P09, 066f and 069a now keep the record
-of a failing run or give each history value a threshold, so the journey
-can name regressions; and cards 036c and 036c-bdd were removed, because
-the sites repository writes no performance record (JRN-01).
+and their follow-ups changed; cards P09, 066f and 069a and their
+follow-ups now keep the record of a failing run or give each history
+value a noise threshold, so the journey can name regressions; and cards
+036c and 036c-bdd were removed, because the sites repository writes no
+performance record (JRN-01).
 
 **[user requirement, 2026-11-18 UTC]** Group P runs first. It creates the
 generic simplicity and reuse skill first, then the monorepo, verification

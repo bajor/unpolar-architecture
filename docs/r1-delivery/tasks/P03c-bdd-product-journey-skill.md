@@ -70,7 +70,7 @@ On disposable branches:
 - Run a benchmark in the skill instead of citing a result: B3 fails.
 - Record only the record that PERF-09 accepts for the pushed commit: B3
   fails.
-- Record token usage in the entry: B2 fails.
+- Write token usage as a `## Cost` section: B2 fails.
 - Run `check-journey` without `--source`: B5 fails.
 
 ## Acceptance
