@@ -48,11 +48,22 @@ Every scenario carries `@task-P09`; B1 and B3 also carry `@REQ-EFFICIENCY`.
 - **B6.** Given a fresh session asked to create a trail with one device
   unavailable, when it follows `perf-check`, then it reports blocked and
   creates no trail (`@agent`).
+- **B7.** Given added fixture records with a value past its
+  `max_regression_pct` and no `cause`, one slower and one faster, one whose
+  value has no `command`, and a profile file holding a `/Users/<name>/`
+  path, when the check runs, then each fails naming the file and, for a
+  record, the field; with `cause` set to `unknown` and what was tried, and
+  the path removed, it passes.
+- **B8.** Given B3's seeded slowdown, when a fresh session follows
+  `perf-check`, then the failing run's record names the seeding commit in
+  `cause` with how the skill showed it, and any profile it read is a text
+  file in `performance/profiles/` (`@device`, `@agent`).
 
 ## Architecture scenarios
 
-- **A1.** Given the records under `performance/measurements/`, when they
-  are searched, then none holds a device identifier.
+- **A1.** Given the records under `performance/measurements/` and the
+  profile files under `performance/profiles/`, when they are searched, then
+  none holds a device identifier, file path or UUID.
 - **A2.** Given `performance/measurements/`, when OWN-01 and
   `check-changelog` classify it, then it is a `docs` evidence module whose
   files need no changelog entry.
@@ -68,10 +79,12 @@ On disposable branches:
 - Judge every record in `performance/measurements/`, not the newest for the
   pushed code: B3 fails.
 - Accept a change that deletes a record: B3 fails.
+- Accept an added record with a past-threshold value and no `cause`: B7
+  fails.
 - Accept a record whose tree hash names other code: B2 fails.
 - Keep the docs-only not-applicable outcome in the check: B4 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B6, A1 to A3 and the deviations above.
+B8, A1 to A3 and the deviations above.

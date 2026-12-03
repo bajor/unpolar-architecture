@@ -8,11 +8,14 @@ status: Planned
 # 066g. Performance journey skill for the inference repository
 
 **[user requirement, 2026-12-03 UTC]** A `verify-dss-journey` skill
-records only the performance of each push in the journey repository
+records the performance of each push in the journey repository
 `et/unpolar/unpolar-dss`: the path it took, its regressions and improvements
 in time, memory and CPU use, and every value the performance skills
 recorded, each cited by its record path and never measured again (JRN-01).
-Nothing else from this repository enters the journey.
+Each entry also tells the story behind the numbers: what each commit of the
+push changed and why, and why each regression and improvement happened,
+with excerpts of code where they show it.
+No other value from this repository enters the journey.
 
 **[design choice]** Cards P03c, 066g and 066h give the product, inference
 and training repositories this skill right after each is created; the
@@ -45,8 +48,12 @@ this one.
    and record only what P01a's performance format allows: this repository's
    pushes as their own chain, through the journey's helpers with
    `--repo unpolar-inference`, with registers and topic notes only for items
-   that cite a metrics row. No commit list, token usage, decision or review
-   finding enters the journey. The skill carries no copy of the helpers.
+   that cite a metrics row. Its entries name every commit of the range
+   under `## Changes` and explain each regression and improvement in a
+   write-up, as P01a's format asks; no token usage, gate result or review
+   finding enters the journey. History entries carry no `cause`, so a Why
+   read from the diff is **[interpretation]**. The skill carries no copy of
+   the helpers.
 2. Its doctor checks this repository's origin, the journey checkout, the
    `entire` login and the headless browser, and prints the next range for
    `unpolar-inference`.
@@ -73,7 +80,11 @@ On a disposable branch, push a commit without recording it: the pre-push
 hook fails with JRN-01 naming the repository and the commit. Record it with
 the skill, and the push passes. Seed a history entry the journey entry does
 not cite, and separately an entry with a token-cost section: `make
-check-journey` fails naming each.
+check-journey` fails naming each. Record a three-commit range in which one
+commit slows a `bench/` result past its threshold: `## Changes` names all
+three commits, and the regression write-up names that commit, shows its
+hunk, tags Why **[interpretation]** and gives the commands that reproduce
+it.
 
 ## Stop conditions
 
@@ -90,5 +101,8 @@ this repository. Journey entries are never rewritten.
   metrics rows.
 - Every value of the range's history entries is a metrics row, and the
   entry holds no section outside P01a's format.
+- `## Changes` names every commit of the range, and every regression and
+  improvement has a write-up with its commit, cause and the commands that
+  reproduce it.
 - `make check-journey` fails for an unrecorded pushed commit and passes
   after the skill records it.

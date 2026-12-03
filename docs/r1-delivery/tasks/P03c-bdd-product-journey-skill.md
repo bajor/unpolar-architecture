@@ -10,9 +10,10 @@ status: Planned
 
 **[user requirement, 2026-12-03 UTC]** Show with Gherkin scenarios that the
 merged task [P03c](P03c-product-journey-skill.md) records each push of the
-product repository in the journey with performance only, that every value
-of its `perf-check` records becomes a metrics row cited by its path, and
-that JRN-01 blocks an unrecorded push, under the
+product repository in the journey with performance and the commits and
+causes behind it, that every value of its `perf-check` records becomes a
+metrics row cited by its path, and that JRN-01 blocks an unrecorded push,
+under the
 [follow-up protocol](../bdd-follow-ups.md).
 
 ## Read first
@@ -29,7 +30,7 @@ runs after P01a-bdd, which runs after P08-bdd, and no card waits for it
 
 ## Behavior scenarios
 
-Every scenario carries `@task-P03c`; B1 to B6 and A3 also carry
+Every scenario carries `@task-P03c`; B1 to B7 and A3 also carry
 `@agent`, because they need the journey checkout that a local session has and
 the Buildkite build does not.
 
@@ -41,9 +42,9 @@ the Buildkite build does not.
 - **B3.** Given `perf-check` records the range added on three device
   classes, including a failing run before a fix with a value past its
   `max_regression_pct`, when the skill records the range, then every value
-  of every record is a row with its path, baseline, delta and outcome, the
-  entry lists that value under `## Regressions` and its record under
-  `## Failed and blocked`, and no benchmark ran.
+  of every record is a row with its path, baseline, delta and outcome, a
+  write-up under `## Regressions` names that value's row on its Rows line
+  and its record is under `## Failed and blocked`, and no benchmark ran.
 - **B4.** Given a range that added no performance record, when the skill
   records it, then its one row is `no record` with the reason, and `make
   check-journey` passes.
@@ -51,6 +52,11 @@ the Buildkite build does not.
   when `make check-journey` runs, then it fails naming the record.
 - **B6.** Given an entry with a token-cost section, when `make
   check-journey` runs, then it fails naming the section.
+- **B7.** Given a range of three commits in which one seeds a launch
+  slowdown, when the skill records it, then `## Changes` names all three
+  commits, and the regression write-up names the seeded commit, shows its
+  hunk, takes Why from the record's `cause` and gives the commands that
+  reproduce it.
 
 ## Architecture scenarios
 
@@ -72,8 +78,9 @@ On disposable branches:
   fails.
 - Write token usage as a `## Cost` section: B2 fails.
 - Run `check-journey` without `--source`: B5 fails.
+- Name in `## Changes` only the commits a record measured: B7 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B6, A1 to A3 and the deviations above.
+B7, A1 to A3 and the deviations above.

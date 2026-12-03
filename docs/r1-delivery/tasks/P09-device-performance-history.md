@@ -55,19 +55,33 @@ to the code tested, and blocks trail creation when a result is missing.
    It judges, per device and workload, the newest record for the pushed
    code; earlier records are history. It also fails a change that deletes
    or rewrites a record under `performance/measurements/`, compared with the
-   merge base. Evidence-only commits after the tested commit keep the record
-   valid.
+   merge base; a record the change adds that lacks a record field of task
+   P01a or has a value past its threshold, either way, but no `cause`; and
+   a change that deletes or rewrites a profile file, or adds one holding an
+   identifier as task P01a defines it. Evidence-only commits after the
+   tested commit keep the record valid.
 5. Create the root `perf-check` skill with `create-verification-skill`: run the
    benchmarks, write records, compare, run section 29.8.1's bounded indirect-risk
    exploration and report. Drop the full-V1 model prerequisites and the option
    to defer devices to CI. It never reports pass for a missing measurement.
    Add its path to `verification_skills` (SKL-02, task P03a).
+   **[design choice, 2026-12-03 UTC]** For a value past its threshold,
+   either way, it investigates as section 29.8.1 step 4 asks and writes the
+   record's `cause` ([task P01a](P01a-journey-for-every-repository.md#terms)).
+   From any profile it read it saves the heaviest call paths as a text
+   file in `performance/profiles/`, named after the record and registered
+   with `performance/measurements/` as `docs` evidence: one line per path
+   with its weight, symbols and binary names, without addresses, file
+   paths, UUIDs or the run and device details of the export. Profile files
+   are not records. The journey takes the Why of each regression and
+   improvement from `cause` and shows excerpts of that text.
 
 ## Verification and evidence
 
-On the three devices: run one commit twice; seed a launch slowdown; delete one
-device's record; change code after recording; add an evidence-only commit; make
-a docs-only change. Qualify the skill in fresh sessions, including an
+On the three devices: run one commit twice; seed a launch slowdown and check
+that its record's `cause` names the seeding commit; delete one device's
+record; change code after recording; add an evidence-only commit; make a
+docs-only change. Qualify the skill in fresh sessions, including an
 unavailable device.
 
 ## Stop conditions
@@ -81,7 +95,11 @@ owner action and blocks the trail.
 - `performance/measurements/` holds this task's records for floor iPhone, iPad
   and Mac, each naming its code and its delta against the device baseline.
 - The check fails on the seeded slowdown, the deleted record (naming the
-  device) and the code change, and passes after the evidence-only commit.
+  device), the code change, an added record without `command` or with a
+  past-threshold value but no `cause`, and a profile file holding a file
+  path, and passes after the evidence-only commit.
+- The seeded slowdown's record names the seeding commit in `cause`, with
+  how the skill showed it.
 - The docs-only change requires fresh device runs.
 - In fresh sessions `perf-check` refuses to create a trail with a device
   unavailable and reports blocked.

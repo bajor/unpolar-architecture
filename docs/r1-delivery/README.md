@@ -71,7 +71,13 @@ and their follow-ups changed; cards P09, 066f and 069a and their
 follow-ups now keep the record of a failing run or give each history
 value a noise threshold, so the journey can name regressions; and cards
 036c and 036c-bdd were removed, because the sites repository writes no
-performance record (JRN-01).
+performance record (JRN-01). Later that day the owner asked for the story
+behind the numbers: cards P01a, P03c, 066g and 066h and their follow-ups
+now have each entry name every commit of its range with what it changed,
+and explain each regression and improvement with its commit, its cause and
+the commands that reproduce it, showing code and profiles where they
+explain it; card P09's `perf-check` records the cause it found (JRN-01,
+PERF-09).
 
 **[user requirement, 2026-11-18 UTC]** Group P runs first. It creates the
 generic simplicity and reuse skill first, then the monorepo, verification

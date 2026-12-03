@@ -10,9 +10,9 @@ status: Planned
 
 **[user requirement, 2026-12-03 UTC]** Show with Gherkin scenarios that the
 merged task [066g](066g-inference-journey-skill.md) records each push of the
-inference repository in the journey with performance only, that every value
-of its metrics history becomes a metrics row cited by its path, and that
-JRN-01 blocks an unrecorded push, under the
+inference repository in the journey with performance and the commits and
+causes behind it, that every value of its metrics history becomes a metrics
+row cited by its path, and that JRN-01 blocks an unrecorded push, under the
 [follow-up protocol](../bdd-follow-ups.md).
 
 ## Read first
@@ -23,7 +23,7 @@ JRN-01 blocks an unrecorded push, under the
 
 ## Behavior scenarios
 
-Every scenario carries `@task-066g`; B1 to B6 and A3 also carry
+Every scenario carries `@task-066g`; B1 to B7 and A3 also carry
 `@agent`, because they need the journey checkout that a local session has and
 the Buildkite build does not.
 
@@ -42,6 +42,11 @@ the Buildkite build does not.
   `make check-journey` runs, then it fails naming the entry.
 - **B6.** Given a journey entry with a token-cost section, when `make
   check-journey` runs, then it fails naming the section.
+- **B7.** Given a range of three commits in which one slows a `bench/`
+  result past its threshold, when the skill records it, then `## Changes`
+  names all three commits, and the regression write-up names that commit,
+  shows its hunk, tags Why **[interpretation]** and gives the commands that
+  reproduce it.
 
 ## Architecture scenarios
 
@@ -62,8 +67,10 @@ On disposable branches:
 - Record only the newest history entry of the range: B3 fails.
 - Write token usage as a `## Cost` section: B2 fails.
 - Run `check-journey` without `--source`: B5 fails.
+- Name in `## Changes` only the commits a history entry measured: B7
+  fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B6, A1 to A3 and the deviations above.
+B7, A1 to A3 and the deviations above.

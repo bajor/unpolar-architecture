@@ -57,7 +57,7 @@ rule of this repository, not a product rule, so `docs/20-enforcement.md` does
 not list it for this repository; its gate JRN-01 covers the product,
 inference and training repositories, whose skills R1 cards P03c, 066g and
 066h add after card P01a extends the journey. Those skills record
-performance only.
+performance only, with the commits and causes behind it.
 
 This repository's skills live in `.agents/skills/`, and `.claude/skills` is a
 link to it. Which harness reads which path, and the evidence,

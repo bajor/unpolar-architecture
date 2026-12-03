@@ -11,7 +11,8 @@ status: Planned
 **[user requirement, 2026-12-03 UTC]** Show with Gherkin scenarios that the
 merged task [P01a](P01a-journey-for-every-repository.md) keeps one
 performance chain per repository, with a metrics row for every value of the
-performance records and nothing but performance, under the
+performance records, nothing but performance and the commits and causes
+behind it, under the
 [follow-up protocol](../bdd-follow-ups.md). The journey repository has no
 Gherkin runner, so the scenarios live here, as P00-bdd's do, and drive a
 checkout of `et/unpolar/unpolar-dss` at P01a's merged commit.
@@ -44,8 +45,8 @@ performance chains.
   the section or the column.
 - **B4.** Given a row whose verdict its value, baseline, direction and
   threshold contradict, a regression row missing from `## Regressions`, and an
-  `## Improvements` bullet citing a regression row, when the check runs,
-  then each fails naming the row.
+  `## Improvements` write-up whose Rows line names a regression row, when
+  the check runs, then each fails naming the row.
 - **B5.** Given a row `blocked` with a reason, a row `no record` with a
   reason, and a row `unclassified` whose record applies no threshold, when
   the check runs, then it passes.
@@ -53,11 +54,23 @@ performance chains.
   runs with and without the repository argument, then they pass unchanged
   as the `unpolar-architecture` chain, which has no metrics rows.
 - **B7.** Given a fixture checkout, a record the range added that no row
-  cites, and a row whose value differs from its cited record, when the check
-  runs with `--source`, then each fails naming the record or the row.
+  cites, a row whose value differs from its cited record, a commit of the
+  range that `## Changes` does not name, an excerpt that is not a contiguous
+  run of lines of its source, and a Reproduce line without the commit the
+  baseline measured, when the check runs with `--source`, then each fails
+  naming the record, row, commit, excerpt or write-up.
 - **B8.** Given a lesson and a note entry that a performance entry added,
   each citing none of its rows, when the check runs, then each fails
   naming the item.
+- **B9.** Given a regression write-up without `- Why:`, an improvement
+  write-up without `- Reproduce:`, a regression row on the Rows lines of two
+  write-ups, an excerpt of 21 lines, an excerpt without its source line,
+  excerpts holding a `/Users/<name>/` path or a UUID, and an image without
+  its `assets/README.md` row, when the check runs, then each fails naming
+  the write-up, row, excerpt or image; given the same write-ups complete,
+  each row on one Rows line, a 20-line excerpt with its source line that
+  holds an em dash and a full commit SHA, and a chart with its row, it
+  passes, and so does a write-up whose Commits and Why are `unknown`.
 
 ## Architecture scenarios
 
@@ -77,8 +90,10 @@ On disposable branches of the journey repository:
 - Skip the check that each regression row is listed: B4 fails.
 - Skip the comparison with the checkout: B7 fails.
 - Accept a register item that cites no row: B8 fails.
+- Accept a write-up without its Why or Reproduce line, an excerpt of any
+  length, or an image no row describes: B9 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B8, A1, A2 and the deviations above.
+B9, A1, A2 and the deviations above.
