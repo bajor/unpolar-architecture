@@ -33,11 +33,20 @@ follow-up card waits for this one.
 
 1. Create `docs/measurements/history/` in the repository. One entry per run:
    the UTC time, the full measured commit, the pinned inference tag from
-   `model-import.lock.json`, tool versions, and the current metrics: wall
+   `model-import.lock.json`, tool versions, the host class without host
+   identifiers, and the current metrics: wall
    time and peak memory of `derive` and `check` on the tiny fixture model,
    the sizes of what `package` writes, and the divergence numbers the pinned
    `decisions check` reports for the derived fixture (MODEL-05 reporting,
    not a quality judgment).
+   Each value also records its threshold, which the journey uses to call a
+   change a regression or an improvement ([task
+   P01a](P01a-journey-for-every-repository.md)): `0` for a value the same
+   inputs reproduce exactly, such as a size or a readout; for a timing or
+   memory value, `max_regression_pct`, the largest difference in percent
+   between the median of at least three runs on one commit and any one of
+   them, measured again when the host class or tool versions change; or
+   `none` with its reason **[design choice]**.
 2. Follow `create-verification-skill` once to write
    `.agents/skills/metrics-history/SKILL.md`: before any push, run the
    commands that produce the metrics, append the entry and commit it with
@@ -46,16 +55,16 @@ follow-up card waits for this one.
 3. Add HIST-01 to this repository's `make check`, under the stage-T rules of
    section 20.7: fail when the newest entry does not name the measured
    commit, when a measured path changed after it, or when a value lacks its
-   source. Evidence-only commits after the measured commit keep the entry
-   valid.
+   source or its threshold. Evidence-only commits after the measured commit
+   keep the entry valid.
 
 ## Verification and evidence
 
 Seed: a push with no entry for the current commit; an entry naming another
-commit; a value without a source; a measured-path change after the newest
-entry. Each fails HIST-01 with the entry and field named. The history entry
-for one commit is reproducible: two runs record the same commit and sources,
-with their own times and timings.
+commit; a value without a source or a threshold; a measured-path change
+after the newest entry. Each fails HIST-01 with the entry and field named.
+The history entry for one commit is reproducible: two runs record the same
+commit and sources, with their own times and timings.
 
 ## Stop conditions
 

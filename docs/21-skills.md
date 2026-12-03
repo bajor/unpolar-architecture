@@ -108,7 +108,7 @@ would crowd agent context), personal and unrelated skills, and
 | [`handler-limit-probe`](../agents/unpolar/.agents/skills/handler-limit-probe/SKILL.md) (draft) | Re-measure the handler limit and memory charging after an OS update or on a new device class; check caps against 70% of the limit |
 | `safari-extension-debug` | Attach to the extension process, read logs, reproduce message-path failures |
 | `architecture-diagram` | Regenerate `docs/architecture/diagrams/architecture.svg` from the build manifests and commit the updated diagram in the same change when it differs (DIAG-01); task P03b creates it with `create-verification-skill` |
-| `verify-dss-journey` | Record each push in the `et/unpolar/unpolar-dss` journey with objective metrics (JRN-01). Task P03c writes it after task P01a lets the journey record several repositories |
+| `verify-dss-journey` | Record only the performance of each push in the `et/unpolar/unpolar-dss` journey: every value of the `perf-check` records the push added, with its delta, regressions and improvements (JRN-01). Task P03c writes it after task P01a gives the journey one performance chain per repository |
 
 The training, inference and sites repositories keep their own local skills
 under their own `.agents/skills/`, by these same rules, and vendor generic
@@ -116,9 +116,10 @@ skills with their own locks. Each also holds its own `architecture-diagram`
 skill over its own manifests and `docs/diagrams/` (tasks 036b, 066d and
 066e), and the training and inference repositories hold a `metrics-history`
 skill recording the current metrics with the UTC time and the measured
-commit before every push (HIST-01, tasks 066f and 069a). Each also holds its
-own `verify-dss-journey` skill (JRN-01, tasks 036c, 066g and 066h). No
-local skill is
+commit before every push (HIST-01, tasks 066f and 069a), and a
+`verify-dss-journey` skill recording that history's values in the
+journey (JRN-01, tasks 066g and 066h); the sites repository has none,
+because it has no performance source. No local skill is
 shared between repositories: each is
 application-specific to the repository that holds it
 ([ADR-0036](adr/0036-separate-training-repository.md),

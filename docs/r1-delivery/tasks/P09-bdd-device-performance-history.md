@@ -35,7 +35,9 @@ Every scenario carries `@task-P09`; B1 and B3 also carry `@REQ-EFFICIENCY`.
   and the deleted-record failure names the device.
 - **B3.** Given a seeded launch slowdown measured on the floor devices,
   when the check compares it with the baseline, then it fails on the
-  regression past `max_regression_pct` (`@device`).
+  regression past `max_regression_pct`, and after the slowdown is removed
+  and measured again, the failing run's record is still in
+  `performance/measurements/` (`@device`).
 - **B4.** Given an evidence-only commit after the tested commit, when the
   check runs, then it passes; given a docs-only change while a runnable app
   exists, then it requires fresh device runs.
@@ -62,6 +64,7 @@ Every scenario carries `@task-P09`; B1 and B3 also carry `@REQ-EFFICIENCY`.
 On disposable branches:
 
 - Compare a candidate with a baseline from another OS version: B5 fails.
+- Delete a failing run's record once a later run passes: B3 fails.
 - Accept a record whose tree hash names other code: B2 fails.
 - Keep the docs-only not-applicable outcome in the check: B4 fails.
 

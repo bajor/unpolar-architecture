@@ -54,9 +54,10 @@ the pushed range in `et/unpolar/unpolar-dss`, the journey behind a Data Science
 Summit talk. Its check is `scripts/check.py --covers <SHA>` in that repository,
 which fails when the record does not reach the pushed commit. It is a workflow
 rule of this repository, not a product rule, so `docs/20-enforcement.md` does
-not list it for this repository; its gate JRN-01 covers the product
-repositories, whose skills R1 cards P03c, 036c, 066g and 066h add after card
-P01a extends the journey.
+not list it for this repository; its gate JRN-01 covers the product,
+inference and training repositories, whose skills R1 cards P03c, 066g and
+066h add after card P01a extends the journey. Those skills record
+performance only.
 
 This repository's skills live in `.agents/skills/`, and `.claude/skills` is a
 link to it. Which harness reads which path, and the evidence,

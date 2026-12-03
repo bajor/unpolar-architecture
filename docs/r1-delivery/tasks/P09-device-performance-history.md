@@ -33,6 +33,9 @@ to the code tested, and blocks trail creation when a result is missing.
    case, raw samples, statistics, budget and outcome, and the tested code: full
    commit, tree hash excluding evidence directories, and build digest. Import
    task 018's record as the first baseline. Keep device identifiers out.
+   Keep the record of a failing run, too, and never delete or overwrite a
+   record, so a regression fixed before a push stays on record for the
+   journey ([task P01a](P01a-journey-for-every-repository.md)).
 2. Baseline per device: the latest accepted `main` record with the same device,
    OS, tools and workload. A changed OS or tool records a new baseline
    explicitly, never a comparison. Compute each metric's delta with the noise

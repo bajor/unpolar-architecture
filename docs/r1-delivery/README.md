@@ -3,7 +3,7 @@
 **[design choice, 2026-11-17 UTC]** This is an executable planning backlog,
 not evidence of completed work or authorization to create the product repository,
 change account settings, merge, archive a repository or submit an app.
-All 250 active tasks are planned: 125 implementation cards and their 125
+All 248 active tasks are planned: 124 implementation cards and their 124
 follow-up cards. Cards 006, 014, 024 and 026b are merged into
 group P and remain only as redirects. The source reviewed when drafting is
 architecture commit `0de279a79b9e118512fb25a0dafd426f2ec1b4e5`; group P was
@@ -64,7 +64,13 @@ already checks (STYLE-01). On 2026-12-03 UTC cards 074 and 074-bdd
 changed when the owner asked for a dim switch on each answer of a filter and
 a check that at least one answer is switched on and one off; the check stays
 in the `FilterDefinition` construction of card 073, and FILTER-01's journeys
-cover the editor.
+cover the editor. On the same day the owner limited what the product,
+inference and training repositories record in the journey repository to
+performance and every training metric: cards P01a, P03c, 066g and 066h
+and their follow-ups changed; cards P09, 066f and 069a now keep the record
+of a failing run or give each history value a threshold, so the journey
+can name regressions; and cards 036c and 036c-bdd were removed, because
+the sites repository writes no performance record (JRN-01).
 
 **[user requirement, 2026-11-18 UTC]** Group P runs first. It creates the
 generic simplicity and reuse skill first, then the monorepo, verification
@@ -116,7 +122,7 @@ group. Use the installed Entire help for publication and authorization rules.
 | B | Repository and verification foundation | 008 to 013, with 010a, 015, 016 | `et/unpolar/unpolar` |
 | C | Apple/Safari foundations and qualification | 017, 019 to 023, 025 to 026a | `et/unpolar/unpolar` |
 | D | Privacy-preserving local collection core | 026c, 027 to 036 | `et/unpolar/unpolar` |
-| E | Consent and site controls end to end | 036a to 036c, 037 to 043 | `et/unpolar/unpolar`; 036a to 036c in `et/unpolar/unpolar-sites` |
+| E | Consent and site controls end to end | 036a, 036b, 037 to 043 | `et/unpolar/unpolar`; 036a and 036b in `et/unpolar/unpolar-sites` |
 | F | Complete X collection path | 044 to 050, with 045a | `et/unpolar/unpolar`; 045 in `et/unpolar/unpolar-sites` |
 | G | Collected-data interface | 054 to 056 | `et/unpolar/unpolar` |
 | I | Local inference, user filters and model management | 066 to 079, with 066a to 066h, 069a, 072a and 073a | `et/unpolar/unpolar-inference` for 066, 066a, 066c, 066d, 066g, 067 to 070, 069a, 072 and 078; `et/unpolar/unpolar-training` for 066b, 066e, 066f, 066h and 071; `et/unpolar/unpolar` for 072a, 073, 073a, 074 to 077 and 079 |
@@ -191,9 +197,9 @@ starts after P03a; each other starts after the follow-up of the card its
 depends_on names (036a, 066c, 066b, 066b and 069). Only its own follow-up
 waits for one. Also not drawn: the journey cards. P01a, in the journey
 repository, starts after P01; P03c after P03a and P01a; P01a-bdd after
-P08-bdd; P03c-bdd after P01a-bdd; 036c, 066g and 066h after P01a-bdd and
-the follow-up of 036a, 066c and 066b. Only its own follow-up waits for each
-of P03c, 036c, 066g and 066h.
+P08-bdd; P03c-bdd after P01a-bdd; 066g and 066h after P01a-bdd and the
+follow-up of 066c and 066b. Only its own follow-up waits for each of P03c,
+066g and 066h.
 ```
 
 ### P. Monorepo, verification workflow and delivery
@@ -208,12 +214,12 @@ and the cards after 063.
 
 - [P00 Simplicity and reuse verification skill](tasks/P00-simplicity-and-reuse-verification.md); follow-up [P00-bdd](tasks/P00-bdd-simplicity-and-reuse-verification.md)
 - [P01 Monorepo, architecture import and protected first merge](tasks/P01-monorepo-and-architecture-import.md); follow-up [P01-bdd](tasks/P01-bdd-monorepo-and-architecture-import.md)
-- [P01a Journey for every repository, with objective metrics](tasks/P01a-journey-for-every-repository.md), in the journey repository; follow-up [P01a-bdd](tasks/P01a-bdd-journey-for-every-repository.md)
+- [P01a Journey of each repository's performance](tasks/P01a-journey-for-every-repository.md), in the journey repository; follow-up [P01a-bdd](tasks/P01a-bdd-journey-for-every-repository.md)
 - [P02 R1 component layout and owners](tasks/P02-r1-component-layout.md); follow-up [P02-bdd](tasks/P02-bdd-r1-component-layout.md)
 - [P03 Locked generic skills and discovery](tasks/P03-skill-lock-and-discovery.md); follow-up [P03-bdd](tasks/P03-bdd-skill-lock-and-discovery.md)
 - [P03a Verification skills cannot be changed by their own change](tasks/P03a-verification-skill-immutability.md); follow-up [P03a-bdd](tasks/P03a-bdd-verification-skill-immutability.md)
 - [P03b Architecture-diagram verification skill](tasks/P03b-architecture-diagram-skill.md); follow-up [P03b-bdd](tasks/P03b-bdd-architecture-diagram-skill.md)
-- [P03c Journey skill for the product repository](tasks/P03c-product-journey-skill.md); follow-up [P03c-bdd](tasks/P03c-bdd-product-journey-skill.md)
+- [P03c Performance journey skill for the product repository](tasks/P03c-product-journey-skill.md); follow-up [P03c-bdd](tasks/P03c-bdd-product-journey-skill.md)
 - [P04 Drift skills for feature and contract components](tasks/P04-feature-drift-skills.md); follow-up [P04-bdd](tasks/P04-bdd-feature-drift-skills.md)
 - [P05 Drift skills for platform and performance components](tasks/P05-platform-drift-skills.md); follow-up [P05-bdd](tasks/P05-bdd-platform-drift-skills.md)
 - [P06 Root readability and complexity review](tasks/P06-readability-review-skill.md); follow-up [P06-bdd](tasks/P06-bdd-readability-review-skill.md)
@@ -294,7 +300,6 @@ comparisons to collection workloads before collection-core work proceeds.
 
 - [036a Sites repository and the SitePlugin contract](tasks/036a-sites-repository.md), in the sites repository; follow-up [036a-bdd](tasks/036a-bdd-sites-repository.md)
 - [036b Sites architecture-diagram skill](tasks/036b-sites-architecture-diagram-skill.md), in the sites repository; follow-up [036b-bdd](tasks/036b-bdd-sites-architecture-diagram-skill.md)
-- [036c Sites journey skill](tasks/036c-sites-journey-skill.md), in the sites repository; follow-up [036c-bdd](tasks/036c-bdd-sites-journey-skill.md)
 - [037 Site catalog generation](tasks/037-site-catalog-generation.md); follow-up [037-bdd](tasks/037-bdd-site-catalog-generation.md)
 - [038 Preference revisions and status](tasks/038-preference-revisions-and-status.md); follow-up [038-bdd](tasks/038-bdd-preference-revisions-and-status.md)
 - [039 Extension popup](tasks/039-extension-popup.md); follow-up [039-bdd](tasks/039-bdd-extension-popup.md)
@@ -324,13 +329,13 @@ comparisons to collection workloads before collection-core work proceeds.
 
 - [066c Inference repository and its pipeline](tasks/066c-inference-repository.md), in the inference repository; follow-up [066c-bdd](tasks/066c-bdd-inference-repository.md)
 - [066d Inference architecture-diagram skill](tasks/066d-inference-architecture-diagram-skill.md), in the inference repository; follow-up [066d-bdd](tasks/066d-bdd-inference-architecture-diagram-skill.md)
-- [066g Inference journey skill](tasks/066g-inference-journey-skill.md), in the inference repository; follow-up [066g-bdd](tasks/066g-bdd-inference-journey-skill.md)
+- [066g Inference performance journey skill](tasks/066g-inference-journey-skill.md), in the inference repository; follow-up [066g-bdd](tasks/066g-bdd-inference-journey-skill.md)
 - [066 Model artifact contract](tasks/066-model-artifact-contract.md), in the inference repository; follow-up [066-bdd](tasks/066-bdd-model-artifact-contract.md)
 - [066a Published and tagged model import contract](tasks/066a-published-model-import-contract.md), in the inference repository; follow-up [066a-bdd](tasks/066a-bdd-published-model-import-contract.md)
 - [066b Training repository and its pin](tasks/066b-training-repository-and-pin.md), in the training repository; follow-up [066b-bdd](tasks/066b-bdd-training-repository-and-pin.md)
 - [066e Training architecture-diagram skill](tasks/066e-training-architecture-diagram-skill.md), in the training repository; follow-up [066e-bdd](tasks/066e-bdd-training-architecture-diagram-skill.md)
 - [066f Training metrics history](tasks/066f-training-metrics-history.md), in the training repository; follow-up [066f-bdd](tasks/066f-bdd-training-metrics-history.md)
-- [066h Training journey skill](tasks/066h-training-journey-skill.md), in the training repository; follow-up [066h-bdd](tasks/066h-bdd-training-journey-skill.md)
+- [066h Training performance journey skill](tasks/066h-training-journey-skill.md), in the training repository; follow-up [066h-bdd](tasks/066h-bdd-training-journey-skill.md)
 - [067 Format-2 runtime and readout](tasks/067-format2-runtime-and-readout.md), in the inference repository; follow-up [067-bdd](tasks/067-bdd-format2-runtime-and-readout.md)
 - [068 Tokenizer binding](tasks/068-tokenizer-binding.md), in the inference repository; follow-up [068-bdd](tasks/068-bdd-tokenizer-binding.md)
 - [069 Runtime build and envelope](tasks/069-runtime-build-and-envelope.md), in the inference repository; follow-up [069-bdd](tasks/069-bdd-runtime-build-and-envelope.md)

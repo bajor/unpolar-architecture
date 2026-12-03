@@ -6,15 +6,14 @@ depends_on: ["P03c", "P01a-bdd"]
 verifies: "P03c"
 status: Planned
 ---
-# P03c-bdd. Gherkin scenarios for P03c: Journey skill for the product
-repository
+# P03c-bdd. Gherkin scenarios for P03c: Performance journey skill for the product repository
 
-**[user requirement, 2026-12-01 UTC]** Show with Gherkin scenarios that the
+**[user requirement, 2026-12-03 UTC]** Show with Gherkin scenarios that the
 merged task [P03c](P03c-product-journey-skill.md) records each push of the
-product repository in the
-journey with a metrics row, that its performance values cite the
-performance skills' results, and that JRN-01 blocks an unrecorded push,
-under the [follow-up protocol](../bdd-follow-ups.md).
+product repository in the journey with performance only, that every value
+of its `perf-check` records becomes a metrics row cited by its path, and
+that JRN-01 blocks an unrecorded push, under the
+[follow-up protocol](../bdd-follow-ups.md).
 
 ## Read first
 
@@ -30,7 +29,7 @@ runs after P01a-bdd, which runs after P08-bdd, and no card waits for it
 
 ## Behavior scenarios
 
-Every scenario carries `@task-P03c`; B1 to B5 and A3 also carry
+Every scenario carries `@task-P03c`; B1 to B6 and A3 also carry
 `@agent`, because they need the journey checkout that a local session has and
 the Buildkite build does not.
 
@@ -38,15 +37,20 @@ the Buildkite build does not.
   when the pre-push hook runs, then JRN-01 fails naming the repository and
   the commit.
 - **B2.** Given the skill run for that range, when `make check-journey` runs,
-  then it passes, and the newest metrics row names the range's last commit.
-- **B3.** Given a `perf-check` record that PERF-09 accepts for the pushed
-  commit, when the skill records the range, then the performance cells hold
-  the record's path, outcome and delta, and no benchmark ran.
-- **B4.** Given no performance record that PERF-09 accepts for the pushed
-  commit, when the skill records the range, then the performance cells hold
-  `blocked` with the reason, and `make check-journey` passes.
-- **B5.** Given a metrics row with a value that lacks its source, when `make
-  check-journey` runs, then it fails naming the row and the column.
+  then it passes, and the newest metrics rows name the range's last commit.
+- **B3.** Given `perf-check` records the range added on three device
+  classes, including a failing run before a fix with a value past its
+  `max_regression_pct`, when the skill records the range, then every value
+  of every record is a row with its path, baseline, delta and outcome, the
+  entry lists that value under `## Regressions` and its record under
+  `## Failed and blocked`, and no benchmark ran.
+- **B4.** Given a range that added no performance record, when the skill
+  records it, then its one row is `no record` with the reason, and `make
+  check-journey` passes.
+- **B5.** Given a `perf-check` record the range added that no row cites,
+  when `make check-journey` runs, then it fails naming the record.
+- **B6.** Given an entry with a token-cost section, when `make
+  check-journey` runs, then it fails naming the section.
 
 ## Architecture scenarios
 
@@ -64,9 +68,12 @@ On disposable branches:
 
 - Leave JRN-01 out of the pre-push hook: B1 fails.
 - Run a benchmark in the skill instead of citing a result: B3 fails.
-- Accept a value without a source: B5 fails.
+- Record only the record that PERF-09 accepts for the pushed commit: B3
+  fails.
+- Record token usage in the entry: B2 fails.
+- Run `check-journey` without `--source`: B5 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B5, A1 to A3 and the deviations above.
+B6, A1 to A3 and the deviations above.
