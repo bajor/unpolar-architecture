@@ -26,14 +26,14 @@ Every scenario carries `@task-074` and `@REQ-USER-FILTERS`; B1 also carries
 `@REQ-AGENCY`, and B10 `@REQ-COLLECTION-CHOICE`.
 
 - **B1.** Given a fresh install, when the user opens a site's filters and
-  the starter library, then no filter is active, and each template can be
-  edited and stays inactive until the user adds it, which puts it on the
-  domain being edited.
+  the starter library, then no filter is active, and each template has at
+  least one answer switched on and one off, can be edited and stays inactive
+  until the user adds it, which puts it on the domain being edited.
 - **B2.** Given a domain with no filter in the editor, when the user adds a
-  filter, then it starts with the answers yes, no and maybe, yes selected
-  and the threshold 0.8; after the user writes a question and five answers,
-  selects two of them and moves the threshold, it is saved on that domain
-  exactly as written.
+  filter, then it starts with the answers yes, no and maybe, each with a dim
+  switch, yes switched on and the threshold 0.8; after the user writes a
+  question and five answers, switches two of them on and moves the
+  threshold, it is saved on that domain exactly as written.
 - **B3.** Given a question or an answer typed past its character limit, and
   a filter of 2 answers and one of 5, when the user edits each, then the
   editor shows the character limit while typing and writes no revision, and
@@ -51,11 +51,11 @@ Every scenario carries `@task-074` and `@REQ-USER-FILTERS`; B1 also carries
   package's boundary that returns a probability above its threshold for an
   item of the filter's domain, when the item is evaluated, then
   `EvaluatePresentation` returns it covered, naming the filter.
-- **B7.** Given a filter whose hiding answers are the first and the third of
-  its four answers, when the user reorders the answers, then the same two
-  answers stay selected.
+- **B7.** Given a filter of four answers with the first and the third
+  switched on, when the user reorders the answers, then the same two answers
+  stay switched on.
 - **B8.** Given Try it results on screen, when the user moves the threshold
-  or changes the hiding answers, then the shown probabilities are re-applied
+  or flips a dim switch, then the shown probabilities are re-applied
   with no call to a fake `DecisionEngine` at the pinned package's boundary;
   when the user edits the question or an answer, then the rows are asked again.
 - **B9.** Given a saved filter for a domain no site covers, when the editor
@@ -63,6 +63,11 @@ Every scenario carries `@task-074` and `@REQ-USER-FILTERS`; B1 also carries
   the user can delete it there.
 - **B10.** Given no collected rows, when the user opens Try it on a filter,
   then it says it has no rows to run on, and the model is asked nothing.
+- **B11.** Given a filter with the answers yes, no and maybe and only yes
+  switched on, when the user switches yes off, and in other runs switches no
+  and maybe on or removes yes, then the editor names the rule that at least
+  one answer is switched on and one off and writes no revision; when the
+  user switches yes off, then no on, and saves, then the filter dims on no.
 
 ## Architecture scenarios
 
@@ -80,17 +85,21 @@ Every scenario carries `@task-074` and `@REQ-USER-FILTERS`; B1 also carries
 On disposable branches:
 
 - Ship one starter template active: B1 fails.
+- Ship a template with every answer switched on: B1 fails.
 - Refuse a second filter for `x.com` without naming the held one: B4 fails.
 - Replace without naming the filter that goes: B4 fails.
 - Leave a filter of an uncovered domain out of the editor: B9 fails.
 - Let Try it save the filter being edited: B5 fails.
-- Keep the selected answers by position: B7 fails.
+- Keep the switched-on answers by position: B7 fails.
+- Save a filter with no answer, or every answer, switched on: B11 fails.
+- Refuse to switch off the last answer switched on: B11 fails.
+- Refuse the save without naming the rule: B11 fails.
 - Ask Try it's rows again after a threshold change: B8 fails.
 - Show an empty result list instead of saying there are no rows: B10 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B10, A1 to A3 and the deviations above. The covered item is dimmed on the
+B11, A1 to A3 and the deviations above. The covered item is dimmed on the
 page only from task 075, which sends the presentation commands, and 075-bdd
 B1 checks that dim.

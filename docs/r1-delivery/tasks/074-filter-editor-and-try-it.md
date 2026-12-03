@@ -27,24 +27,37 @@ status: Planned
    before the user confirms; nothing is refused silently (FILTER-02). List
    filters of domains no site covers under "No site covers this domain".
 2. Edit one filter: the question, 2 to 5 answers the user edits, adds,
-   removes and reorders, the selection of one or several hiding answers,
-   which stays with its answers when they move, the threshold control, and
-   the character limits checked while typing. A new filter starts with the
-   answers yes, no and maybe, yes selected and the threshold 0.8
+   removes and reorders, a dim switch on each answer, the threshold control,
+   and the character limits checked while typing. A new filter starts with
+   the answers yes, no and maybe, yes switched on and the threshold 0.8
    (ADR-0042).
-3. Ship the starter library as editable templates, none active by default;
-   adding one puts it on the domain being edited, or replaces that domain's
-   filter after the same confirmation.
-4. Implement "Try it": run the filter being edited over the user's own
+3. **[user requirement, 2026-12-03 UTC]** Each answer's dim switch says
+   whether an item of the site, such as a post or a comment, is dimmed when
+   the model gives that answer. The answers switched on are the filter's
+   hiding answers, whose probabilities the gate sums against the threshold. A
+   switch stays with its answer when the answer moves, and a new answer starts
+   switched off. At least one answer must be switched on and at least one off:
+   while the switches break that, also after the user removes an answer, the
+   editor names the rule next to them and saves nothing. The check is the
+   `FilterDefinition` construction of task 073, which refuses an empty or
+   complete hiding set; the editor shows its refusal and keeps no copy of the
+   rule. A switch the user flips is never refused, so the user can move the
+   dimming from one answer to another through a state the editor does not
+   save.
+4. Ship the starter library as editable templates, none active by default,
+   each with at least one answer switched on and one off; adding one puts it
+   on the domain being edited, or replaces that domain's filter after the
+   same confirmation.
+5. Implement "Try it": run the filter being edited over the user's own
    collected rows, on the device, and show each row's probability. A
-   threshold or hiding-answer change re-applies the probabilities already
+   threshold or dim-switch change re-applies the probabilities already
    shown; a change of the question or of an answer runs the rows again.
    With no collected rows, for example when the user does not collect
    (REQ-COLLECTION-CHOICE), it says it has no rows to run on.
 
 ## Verification and evidence
 
-Per-app UX and visual checks of task P10 and P12. Journeys: write a filter, preview it on collected rows, activate it and see the item covered; write a filter for x.com and one for twitter.com, the two domains of X, find a second one for x.com refused with the held filter named, then replace it and find only the new one; the answer controls offer no removal at 2 answers and no addition at 5; reordering the answers keeps the selected ones selected; in "Try it", moving the threshold or changing the selection runs no inference, and editing the question or an answer runs it again. No network call is made by the editor or the preview.
+Per-app UX and visual checks of task P10 and P12. Journeys: write a filter, preview it on collected rows, activate it and see the item covered; write a filter for x.com and one for twitter.com, the two domains of X, find a second one for x.com refused with the held filter named, then replace it and find only the new one; the answer controls offer no removal at 2 answers and no addition at 5; every answer shows its dim switch, and reordering the answers keeps the switched-on ones on; with only yes switched on, switching it off, switching no and maybe on, or removing yes shows the rule and writes no revision, and switching yes off and then no on saves a filter that dims on no; in "Try it", moving the threshold or flipping a dim switch runs no inference, and editing the question or an answer runs it again. No network call is made by the editor or the preview.
 
 ## Stop conditions
 
@@ -52,4 +65,4 @@ Do not offer an example whose wording the owner has not decided (section 30.7), 
 
 ## Acceptance
 
-A user can write, preview, activate, change and replace the one filter of each domain without leaving the device, with 2 to 5 answers they edit and one or several that hide, and no filter is active unless they made it so.
+A user can write, preview, activate, change and replace the one filter of each domain without leaving the device, with 2 to 5 answers they edit, each with a dim switch, at least one switched on and one off, and no filter is active unless they made it so.

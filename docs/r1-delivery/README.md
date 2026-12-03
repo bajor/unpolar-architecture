@@ -60,7 +60,11 @@ its licenses and the Privacy Policy as shipped (WEB-01); card 062 now waits
 for it and uses its policy page as the public privacy-policy URL. Card 061b,
 added the same day, gives the website and the extension one house style from
 the token source of card P11, with the rules the hosted website repository
-already checks (STYLE-01).
+already checks (STYLE-01). On 2026-12-03 UTC cards 074 and 074-bdd
+changed when the owner asked for a dim switch on each answer of a filter and
+a check that at least one answer is switched on and one off; the check stays
+in the `FilterDefinition` construction of card 073, and FILTER-01's journeys
+cover the editor.
 
 **[user requirement, 2026-11-18 UTC]** Group P runs first. It creates the
 generic simplicity and reuse skill first, then the monorepo, verification
