@@ -28,9 +28,12 @@ status: Planned
 2. Implement `check-contract-version`, which fails a change under `contract/`
    or to a format-2 rule that does not raise `VERSION`, and protect those
    paths.
-3. Make the pipeline tag `vMAJOR.MINOR.PATCH` when a `VERSION` raise merges to
-   `main`, and publish the `decisions check` entry point that the product and
-   the training repository will call.
+3. Make the pipeline tag the next MAJOR DecisionKit release, `vMAJOR.MINOR.0`,
+   when a `VERSION` raise merges to `main`, and publish the `decisions check`
+   entry point that the product and the training repository will call. Task
+   [078b](078b-release-from-every-green-main.md) replaces this step with a
+   release from every green merge
+   ([ADR-0052](../../adr/0052-engine-releases-flow-into-the-app.md)).
 
 ## Verification and evidence
 

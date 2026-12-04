@@ -3,7 +3,7 @@
 **[design choice, 2026-11-17 UTC]** This is an executable planning backlog,
 not evidence of completed work or authorization to create the product repository,
 change account settings, merge, archive a repository or submit an app.
-All 248 active tasks are planned: 124 implementation cards and their 124
+All 256 active tasks are planned: 128 implementation cards and their 128
 follow-up cards. Cards 006, 014, 024 and 026b are merged into
 group P and remain only as redirects. The source reviewed when drafting is
 architecture commit `0de279a79b9e118512fb25a0dafd426f2ec1b4e5`; group P was
@@ -77,7 +77,15 @@ now have each entry name every commit of its range with what it changed,
 and explain each regression and improvement with its commit, its cause and
 the commands that reproduce it, showing code and profiles where they
 explain it; card P09's `perf-check` records the cause it found (JRN-01,
-PERF-09).
+PERF-09). On 2026-12-04 UTC cards 078a to 078d were added when
+[ADR-0052](../adr/0052-engine-releases-flow-into-the-app.md) let engine
+releases flow into the app: the inference repository measures every push on
+the floor devices against the limits its contract declares and charts each
+performance metric (078a, PERF-11, HIST-02), publishes a DecisionKit release
+from every green `main` (078b, REL-02), and the product (078c) and the
+training repository (078d) take each MINOR release on their own (PIN-01).
+Card 066a's tag step became 078b's release step, and card 079 now waits for
+078c.
 
 **[user requirement, 2026-11-18 UTC]** Group P runs first. It creates the
 generic simplicity and reuse skill first, then the monorepo, verification
@@ -132,7 +140,7 @@ group. Use the installed Entire help for publication and authorization rules.
 | E | Consent and site controls end to end | 036a, 036b, 037 to 043 | `et/unpolar/unpolar`; 036a and 036b in `et/unpolar/unpolar-sites` |
 | F | Complete X collection path | 044 to 050, with 045a | `et/unpolar/unpolar`; 045 in `et/unpolar/unpolar-sites` |
 | G | Collected-data interface | 054 to 056 | `et/unpolar/unpolar` |
-| I | Local inference, user filters and model management | 066 to 079, with 066a to 066h, 069a, 072a and 073a | `et/unpolar/unpolar-inference` for 066, 066a, 066c, 066d, 066g, 067 to 070, 069a, 072 and 078; `et/unpolar/unpolar-training` for 066b, 066e, 066f, 066h and 071; `et/unpolar/unpolar` for 072a, 073, 073a, 074 to 077 and 079 |
+| I | Local inference, user filters and model management | 066 to 079, with 066a to 066h, 069a, 072a, 073a and 078a to 078d | `et/unpolar/unpolar-inference` for 066, 066a, 066c, 066d, 066g, 067 to 070, 069a, 072, 078, 078a and 078b; `et/unpolar/unpolar-training` for 066b, 066e, 066f, 066h, 071 and 078d; `et/unpolar/unpolar` for 072a, 073, 073a, 074 to 077, 078c and 079 |
 | J | Imported sites | 080 to 082, with 080a and 082a | `et/unpolar/unpolar-sites` for 080 and 082; `et/unpolar/unpolar` for 080a, 081 and 082a |
 | K | iCloud sync | 083 to 085 | `et/unpolar/unpolar` |
 | H | Release evidence and authorized publication | 057 to 065, with 061a and 061b | `et/unpolar/unpolar` |
@@ -156,7 +164,7 @@ Legend: --> must merge before. Each box [X] is task card X followed by
         P00 to P08 rows an arrow leaves the card itself. {X-bdd} is a
         follow-up drawn on its own. (sites) and (inference) mark cards
         in et/unpolar/unpolar-sites and et/unpolar/unpolar-inference;
-        066b and 071 are in the training repository. Three branches
+        066b, 071 and 078d are in the training repository. Three branches
         start after the [P16] box beside the main chain: P17, 036a and
         066c.
 
@@ -179,8 +187,8 @@ Legend: --> must merge before. Each box [X] is task card X followed by
                   |                                      |
                   +-->[036a]-->[045]                     |
                   |   (sites)                            |
-                  +-->[066c]-->[066] ... [072]-->[078]   |
-                  |   (inference, with 066b, 071)        |
+                  +-->[066c] ... [078]-->[078a]-->[078b] |
+                  |   (inference, with 066b, 071, 078d)  |
                   |       +------------------------------+
                   |       v
                   |  [072a] ... [079]-->[080a] ... [082a]
@@ -197,7 +205,8 @@ Legend: --> must merge before. Each box [X] is task card X followed by
 
 Cross-branch edges, each named in the later card's depends_on as the
 earlier card's follow-up: 037 waits for 036a, 045a for 045, 072a for 072,
-074 for 073a, 079 for 078, 080 for 045, 080a for 080 and 082a for 082.
+074 for 073a, 078c for 078b, 079 for 078 and 078c, 080 for 045, 080a for
+080 and 082a for 082.
 
 Not drawn: the skill cards P03b, 036b, 066d, 066e, 066f and 069a. P03b
 starts after P03a; each other starts after the follow-up of the card its
@@ -206,7 +215,9 @@ waits for one. Also not drawn: the journey cards. P01a, in the journey
 repository, starts after P01; P03c after P03a and P01a; P01a-bdd after
 P08-bdd; P03c-bdd after P01a-bdd; 066g and 066h after P01a-bdd and the
 follow-up of 066c and 066b. Only its own follow-up waits for each of P03c,
-066g and 066h.
+066g and 066h. Also not drawn: card 078d, in the training repository, which
+starts after the follow-ups of 066b and 078b; only its own follow-up waits
+for it.
 ```
 
 ### P. Monorepo, verification workflow and delivery
@@ -358,6 +369,10 @@ comparisons to collection workloads before collection-core work proceeds.
 - [076 Memory guard and governor](tasks/076-memory-guard-and-governor.md); follow-up [076-bdd](tasks/076-bdd-memory-guard-and-governor.md)
 - [077 Model import, choice and rollback](tasks/077-model-import-and-rollback.md); follow-up [077-bdd](tasks/077-bdd-model-import-and-rollback.md)
 - [078 Qualifying tier of the decision-runtime spike](tasks/078-decision-runtime-qualification.md), in the inference repository; follow-up [078-bdd](tasks/078-bdd-decision-runtime-qualification.md)
+- [078a Measure every push on the floor devices and chart each metric](tasks/078a-measure-every-push.md), in the inference repository; follow-up [078a-bdd](tasks/078a-bdd-measure-every-push.md)
+- [078b Publish a DecisionKit release from every green main](tasks/078b-release-from-every-green-main.md), in the inference repository; follow-up [078b-bdd](tasks/078b-bdd-release-from-every-green-main.md)
+- [078c Take each engine release in the app](tasks/078c-take-each-engine-release.md); follow-up [078c-bdd](tasks/078c-bdd-take-each-engine-release.md)
+- [078d Take each engine release in the training repository](tasks/078d-training-takes-each-engine-release.md), in the training repository; follow-up [078d-bdd](tasks/078d-bdd-training-takes-each-engine-release.md)
 - [079 Inference performance and the scroll session](tasks/079-inference-performance-qualification.md); follow-up [079-bdd](tasks/079-bdd-inference-performance-qualification.md)
 
 ### J. Imported sites

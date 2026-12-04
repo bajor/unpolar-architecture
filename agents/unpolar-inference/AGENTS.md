@@ -36,14 +36,23 @@ macOS and the device harness `bench/`. The app pins a tag of it in
   `DecisionEngine`, with its own envelope, engine ledger and device
   measurement, in its own reviewed change.
 - `contract/**` is protected and versioned. Any change to it, or to a format-2
-  rule, raises `contract/VERSION`; the pipeline tags the version when that
-  change merges to `main` (MODEL-08). Never widen what a device accepts to
+  rule, raises `contract/VERSION`; when that change merges to `main` it
+  becomes a MAJOR release (MODEL-08, REL-02). Never widen what a device accepts to
   admit a fixture, and never add a producer report, account or tool as a
   precondition of import.
 - Every engine value in `contract/profiles.yaml` (envelope shapes, engine
   peak, the iOS model) cites a measurement record in `docs/measurements/`
   (BUDGET-03); there is no number without one. The engine ledger's steady
   entries plus its largest transient fit the declared engine peak (PERF-03).
+  The declared engine peak is a bound: every push's measured peak stays at or
+  under it on each floor device (PERF-11), and raising it is a contract
+  change.
+- Every merge to `main` that changes a shipped path (`Sources/**`,
+  `contract/**`, `Package.swift`, the llama.cpp pin or its build flags) and
+  passes the build and the device tier becomes a DecisionKit release, tag
+  `vMAJOR.MINOR.0`; MAJOR rises with `contract/VERSION` (REL-02, ADR-0052).
+  Never move, delete or reuse a tag, and never name a consumer here: the app
+  and the training repository take releases on their own.
 - Measure on physical devices with `bench/`, inside a real Safari extension
   handler process, under the validation protocol (architecture section 29.8):
   a fresh process per case, the kernel peak, 3 consecutive completions and a
@@ -69,5 +78,10 @@ macOS and the device harness `bench/`. The app pins a tag of it in
   from `Package.swift`; commit the regenerated diagram in the same change
   when it differs (DIAG-01). The `metrics-history` skill records the current
   metrics with the UTC time and the measured commit under
-  `docs/measurements/history/` (HIST-01); never hand-edit either output.
+  `docs/measurements/history/` (HIST-01); from task 078a it measures every
+  push on the floor iPhone, iPad and Mac, PERF-11 fails a push that breaks a
+  limit `contract/profiles.yaml` declares, and `make perf-charts` redraws one
+  chart per performance metric and profile in `docs/measurements/charts/`,
+  commits on the horizontal axis (HIST-02); never hand-edit any of these
+  outputs.
 - Report no metric you did not measure, and report what you did not verify.

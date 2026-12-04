@@ -1,0 +1,70 @@
+---
+id: "078c"
+trail: I
+repository: et/unpolar/unpolar
+depends_on: ["072a-bdd", "078b-bdd"]
+status: Planned
+---
+# 078c. Take each engine release in the app
+
+**[user requirement, 2026-12-04 UTC]** CI/CD takes the newest release of the
+engine library. A MINOR release merges on its own once every product gate
+passes on the floor devices; a MAJOR release, which changes the contract,
+waits for a maintainer
+([ADR-0052](../../adr/0052-engine-releases-flow-into-the-app.md) decision 4).
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [ADR-0052](../../adr/0052-engine-releases-flow-into-the-app.md) and [ADR-0037](../../adr/0037-inference-repository.md) decisions 4 and 5
+- [Task 072a](072a-pin-engine-and-serve-port.md), which added the pin and `tools/repo check-pins`
+- [Protected paths](../../20-enforcement.md#204-protected-paths), [pipelines](../../24-buildkite-automation.md#241-pipelines) and [the protected-path block](../../24-buildkite-automation.md#244-protected-path-block)
+- `entire agent-help trail merge` and `entire agent-help trail finding`
+
+## Deliver
+
+1. Add the `unpolar-pin-bump` pipeline, run every hour and by hand.
+   `tools/repo bump-pin decisionkit` reads the release tags of the inference
+   repository's `main` and stops when none is newer than the pin. Otherwise
+   it commits the new tag to the DecisionKit requirement in `Package.swift`
+   and to its `Package.resolved` entry on the branch `bump/decisionkit`, one
+   commit per release, pushes it and creates or updates the bump change. The
+   change description holds the `release-info` facts and links the release's
+   chart index.
+2. Add `tools/repo check-pins --bump` (PIN-01) and let `policy-gate` leave
+   out its block only for a diff it accepts: the diff touches only the
+   DecisionKit requirement and its resolved entry, the new tag is a release
+   on the inference `main` and newer than the pinned one, and
+   `contract/VERSION` is equal at both tags. Any other diff to a protected
+   path keeps the block.
+3. When the change's `unpolar` build passes, the pipeline runs
+   `entire trail merge --dry-run --json` and then `entire trail merge` for
+   the change. When the build fails, it posts a finding with
+   `entire trail finding` naming the failing gate, and leaves the change
+   open; the next release moves the same branch forward.
+
+## Verification and evidence
+
+On a disposable copy of the pipeline and the inference repository's fixture
+releases: a MINOR release merges with no human step after PERF-01, PERF-03,
+PERF-09, PERF-10 and SMK-01 pass on the floor devices; a MAJOR release stays
+blocked for a maintainer; a MINOR release whose PERF-01 fails stays open with
+a finding and is not merged; a tag older than the pin, a tag outside the
+inference `main` and a bump diff with one more file each keep the block. A
+second release while a bump is open adds a commit to the same branch.
+Validate the pipeline YAML with `validate_pipeline`. Observe one merge by the
+pipeline identity and record its URL.
+
+## Stop conditions
+
+Never pass `--force`, never retry a failed test and never change a gate,
+budget or tolerance so that a bump passes. Do not move the pin in a feature
+change, and do not apply this pipeline to the sites pin. If the pipeline
+identity cannot merge, stop at a green change for a human merge and report
+the blocker.
+
+## Acceptance
+
+A new MINOR release of DecisionKit reaches the product's `main` with no human
+step when every gate passes on the floor devices, and a MAJOR or a failing
+release never does.

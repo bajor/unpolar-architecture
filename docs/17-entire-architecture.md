@@ -65,6 +65,9 @@ The rules below are the ones that concern Entire:
 7. **Merge.** Inspect the current host gates and the exact candidate's
    evidence. An authorized merge uses supported host operations, the required
    gates and the repository's policy of no merge commits and no squash merges.
+   The one merge without a human decision is a MINOR engine pin bump that
+   PIN-01 accepts, merged by its pipeline once every gate passes
+   ([ADR-0052](adr/0052-engine-releases-flow-into-the-app.md)).
 
 ## Supplementary evaluations
 

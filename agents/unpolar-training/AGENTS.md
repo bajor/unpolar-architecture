@@ -85,7 +85,10 @@ app needs neither this framework nor its reports.
   protected too: it names the product commit whose REQ table the tests are
   checked against and, from R2, whose redactor and dataset schema `scrub` and
   the importer use. Update each in its own change, with the checks rerun, and
-  never point either at an untagged or edited revision. What a device may
+  never point either at an untagged or edited revision. The pin-bump pipeline
+  moves `model-import.lock.json` to each newer DecisionKit release, merges a
+  MINOR one when the checks pass and leaves a MAJOR one to a maintainer
+  (PIN-01, ADR-0052). What a device may
   import is defined by the contract the inference repository publishes and the
   app pins (architecture sections 8.5 and 30.4); this repository cannot widen
   it.

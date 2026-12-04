@@ -1,0 +1,74 @@
+---
+id: "078a"
+trail: I
+repository: et/unpolar/unpolar-inference
+depends_on: ["078-bdd", "069a-bdd"]
+status: Planned
+---
+# 078a. Measure every push on the floor devices and chart each metric
+
+**[user requirement, 2026-12-04 UTC]** The inference repository's
+verification skills measure performance at every push, enforce the device
+limits there, and draw for each performance metric a chart with the commits
+on the horizontal axis and the metric on the vertical axis
+([ADR-0052](../../adr/0052-engine-releases-flow-into-the-app.md) decisions 2
+and 3). It runs after task 078, because `bench/` measures in a real extension
+handler only from then on.
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [ADR-0052](../../adr/0052-engine-releases-flow-into-the-app.md) and [ADR-0037](../../adr/0037-inference-repository.md) decision 6
+- [Task 069a](069a-inference-metrics-history.md), whose `metrics-history` skill and history format this task extends, and the record fields of [task P01a](P01a-journey-for-every-repository.md#terms)
+- [Task 078](078-decision-runtime-qualification.md), whose protocol and values every push now repeats
+- [Validation protocol](../../29-device-performance.md#298-validation-protocol-and-pass-or-fail) and [the Metal build in the Safari handler](../../30-inference-placement.md#the-metal-build-in-the-safari-handler)
+
+## Deliver
+
+1. Extend `metrics-history` so that at every push it runs task 078's `bench/`
+   protocol for every delivered workload on the floor iPhone, the floor iPad
+   and the floor Mac (the Metal build and its CPU reference), under the
+   device lab's per-device locks, and appends one entry per device and build.
+   Each entry records every value task 078 records, and the tree hash of the
+   measured commit without the evidence directories, so a rebased merge with
+   the same tree keeps the entry valid.
+2. Add PERF-11 to this repository's `make check` and pre-push hook. Compare
+   each value with its baseline, the newest entry from `main` with the same
+   device class, OS and tools; a changed OS or tool records a new baseline,
+   never a comparison. Fail when a value breaks a limit `contract/profiles.yaml`
+   declares (the profile's engine peak, its model artifact cap, its envelope
+   shapes or its binary digests), and when a value past its noise threshold,
+   either way, has no `cause`. For such a value the skill investigates as
+   [section 29.8.1](../../29-device-performance.md#2981-r1-pre-publication-regression-check)
+   step 4 asks and writes the `cause`.
+3. Add `perf-charts`, an executable target of the package that uses only the
+   standard library, and `make perf-charts`. From the history alone it
+   renders one SVG per performance metric and profile into
+   `docs/measurements/charts/<profile>/<metric>.svg`, and an index page
+   `docs/measurements/charts/README.md`, in the form of ADR-0052 decision 3.
+   The skill regenerates the charts and commits them with the push; HIST-02
+   in `make check-fast` fails when a committed chart differs from a fresh
+   render.
+
+## Verification and evidence
+
+Seed on a disposable branch: a push with no entry for one device; a push
+whose measured iOS engine peak exceeds the declared bound; a decode slowdown
+past its threshold with no `cause`; the same slowdown with a `cause`; a
+hand-edited chart. The first three fail PERF-11 naming the device, the value
+and the limit or threshold; the fourth passes, and its chart shows the point
+above the noise band; the fifth fails HIST-02. Two renders of one history are
+byte-identical. Record the first chart index and name its commit.
+
+## Stop conditions
+
+Do not raise a declared limit, widen a threshold or use a simulator to make a
+push pass. Do not delete or rewrite a failing entry. No quality metric and no
+comparison between models (HIST-01). An unavailable device is recorded as
+blocked and stops the push; it is never skipped.
+
+## Acceptance
+
+Every push of the inference repository has fresh entries from the three floor
+devices for its code, PERF-11 fails one that breaks a declared limit, and the
+committed charts show each performance metric against the measured commits.

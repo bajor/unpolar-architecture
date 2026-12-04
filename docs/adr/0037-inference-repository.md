@@ -2,8 +2,17 @@
 type: ADR
 status: Proposed
 amends: "0019 (all product code in one monorepo), 0022 and 0032 (where the decision runtime lives and, for the Mac, 0022's CPU backend and 0032's rejection of Metal before measurement) and 0036 (where the model import contract lives and what the training repository pins)"
+amended_by: "0052 (what a tag is, how a pin moves and the engine peak as a bound)"
 ---
 # ADR-0037: Inference is its own repository, a decision engine the app plugs in
+
+**Amended on 2026-12-04 by [ADR-0052](0052-engine-releases-flow-into-the-app.md):**
+every green merge to the inference `main` that changes a shipped path is a
+DecisionKit release, a contract raise as a MAJOR; the product and the training
+repository move their pins to each MINOR release on their own and to a MAJOR
+one after a maintainer; and the declared engine peak is a bound that every push
+is measured against on the floor devices. The text below is kept as decided
+then.
 
 ## Context
 

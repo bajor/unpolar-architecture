@@ -10,6 +10,10 @@ the framework gains a seventh command, `measure`, between `derive` and
 `check`, and `package` refuses a trained model that did not pass it. The
 command lists below are kept as decided then.
 
+**Changed on 2026-12-04 by [ADR-0052](0052-engine-releases-flow-into-the-app.md):**
+the pin-bump pipeline moves `model-import.lock.json` to each new MINOR
+DecisionKit release on its own, and to a MAJOR one after a maintainer.
+
 ## Context
 
 [ADR-0019](0019-product-monorepo.md) put all product code in

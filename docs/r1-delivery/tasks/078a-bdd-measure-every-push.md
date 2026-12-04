@@ -1,0 +1,71 @@
+---
+id: "078a-bdd"
+trail: I
+repository: et/unpolar/unpolar-inference
+depends_on: ["078a"]
+verifies: "078a"
+status: Planned
+---
+# 078a-bdd. Gherkin scenarios for 078a: Measure every push and chart each metric
+
+**[user requirement, 2026-12-04 UTC]** Show with Gherkin scenarios that the
+merged task [078a](078a-measure-every-push.md) measures every push of the
+inference repository on the three floor devices, fails a push that breaks a
+limit the contract declares, and draws one chart per performance metric with
+the commits on the horizontal axis, under the
+[follow-up protocol](../bdd-follow-ups.md).
+
+## Read first
+
+- [Follow-up protocol](../bdd-follow-ups.md)
+- [Task 078a](078a-measure-every-push.md) and the sources its Read first
+  lists
+
+## Behavior scenarios
+
+Every scenario carries `@task-078a`.
+
+- **B1.** Given a push whose code has entries from the floor iPhone and Mac
+  but none from the floor iPad, when PERF-11 runs, then it fails naming the
+  iPad and the commit (`@device`).
+- **B2.** Given a measured iOS engine peak above the bound
+  `contract/profiles.yaml` declares, when PERF-11 runs, then it fails naming
+  the value, the bound and the device (`@device`).
+- **B3.** Given a decode time past its noise threshold with no `cause`, when
+  PERF-11 runs, then it fails; given the same value with a `cause`, then it
+  passes and the entry stays in the history.
+- **B4.** Given a history, when `make perf-charts` runs twice, then both
+  renders are byte-identical, and each performance metric of each profile
+  has one chart whose horizontal axis lists the measured commits in history
+  order and whose vertical axis carries the metric's unit.
+- **B5.** Given a chart that differs from a fresh render, when HIST-02 runs,
+  then it fails naming the chart.
+- **B6.** Given an unavailable device, when a fresh session follows
+  `metrics-history` before a push, then the entry records that device as
+  blocked with no number and the session stops before the push (`@agent`).
+
+## Architecture scenarios
+
+- **A1.** Given a chart of the engine peak, when its lines are read, then the
+  declared bound is drawn from `contract/profiles.yaml` at the measured
+  commit and no product budget appears
+  ([ADR-0037](../../adr/0037-inference-repository.md) decision 6).
+- **A2.** Given a rebased merge whose tree equals a measured commit's tree
+  without the evidence directories, when HIST-01 runs on `main`, then the
+  entry stays valid.
+- **A3.** Given an entry, when its fields are read, then it holds no device
+  identifier, no quality score and no comparison between models (HIST-01).
+
+## Seeded deviations
+
+On disposable branches:
+
+- Skip the iPad when it is busy instead of stopping: B1 and B6 fail.
+- Read the engine peak bound from a copy in the skill instead of
+  `contract/profiles.yaml`: A1 fails.
+- Add a render timestamp to the charts: B4 fails.
+
+## Acceptance
+
+The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
+B6, A1 to A3 and the deviations above.

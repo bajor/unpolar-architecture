@@ -8,7 +8,7 @@ schema: 1
 # (MODEL-08).
 contract_version: null
 status: ios-decision engine entries measured M-2026-11-24 (feasibility tier, app process, floor iPad); macos-decision measured M-2026-11-11 and M-2026-11-24 with Metal linked at n_gpu_layers 0, not on the R1 Metal build; engine peaks null until the qualifying tier; binary digests null until task 069 builds the runtimes
-rule: sum(engine steady) + max(engine transient) <= engine_peak_mb; mapped_file_bytes is never summed; until engine_peak_mb is measured, consumers check the ledger sum in its place and a release fails on the null
+rule: sum(engine steady) + max(engine transient) <= engine_peak_mb; engine_peak_mb is a declared bound, and every push's measured engine peak on each floor device stays at or under it (PERF-11, ADR-0052); mapped_file_bytes is never summed; until engine_peak_mb is measured, consumers check the ledger sum in its place and a release fails on the null
 profiles:
   ios-decision:
     model_artifact_mb: 600

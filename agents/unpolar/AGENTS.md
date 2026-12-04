@@ -43,7 +43,10 @@ REL-01; never import later-release modules to implement an earlier milestone.
 - The decision engine and the model import contract come from
   `et/unpolar/unpolar-inference`, pinned by tag in `Package.resolved`
   (ADR-0037). Never add llama.cpp, a format-2 rule or a copy of the contract
-  here. Move the pin only in its own reviewed change, which reruns the pinned
+  here. The pin moves only in its own change: `unpolar-pin-bump` moves it to
+  each newer release, merges a MINOR one when every gate passes and leaves a
+  MAJOR one to a maintainer (PIN-01, ADR-0052). Never move it in a feature
+  change or weaken a gate so that a bump passes. Each move reruns the pinned
   `decisions check` on the bundled defaults (MODEL-08).
 - Filters belong to the user (REQ-USER-FILTERS). Never preset, enable or edit a
   filter for the user, and compare a probability with a threshold only in

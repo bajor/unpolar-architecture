@@ -27,6 +27,7 @@ not model training; provision the training framework in R2 (REL-01).
 | `unpolar-nightly` | Schedule, 02:00 UTC | `.buildkite/nightly.yml` | Everything, full mutation, full device matrix, PERF-02 and PERF-09 |
 | `unpolar-release` | Manual | `.buildkite/release.yml` | Archive, signing, App Store validation, required device rows including PERF-09, battery sustained runs, human block steps |
 | `unpolar-model-artifact` | Manual, or triggered by a derivation run in the training repository with the candidate URL, SHA-256 and profile | `.buildkite/model-artifact.yml` | One model candidate: the pinned `decisions check` (MODEL-01, MODEL-04, DEC-02, DEC-01, MODEL-05, TOK-01), the measurement record of a trained model (MEAS-01), BUDGET-03, LIC-01, load increment, PERF-01 on the floor devices in this product's handler, approval block |
+| `unpolar-pin-bump` | Schedule, every hour, and manual | `.buildkite/pin-bump.yml` | Stops when no DecisionKit release on the inference `main` is newer than the pin; otherwise moves the pin to the newest one on `bump/decisionkit`, whose own `unpolar` build runs everything, and merges a MINOR bump that PIN-01 accepts through `entire trail merge` once that build passes ([ADR-0052](adr/0052-engine-releases-flow-into-the-app.md)) |
 
 Drafts that pass the Buildkite schema validator (runtime behavior not
 executed): [PR steps](specs/steps.example.yml), [nightly](specs/nightly.example.yml),
@@ -35,17 +36,20 @@ Each device step runs the `device-perf` protocol; each nightly and release
 device group starts with the `handler-limit-probe` idle reading, so an OS
 update that changes the limit fails before benchmarks run.
 
-All four live in the monorepo because their steps name unpolar modules,
+All five live in the monorepo because their steps name unpolar modules,
 devices and budgets. Only generic checks come from the shared plugin. The
 training repository has its own pipeline, with its Python, license, privacy and
-TOOL-01 steps on the `linux` and `macos` queues and its MODEL-08 pin check; it
+TOOL-01 steps on the `linux` and `macos` queues, its MODEL-08 pin check and a
+pin-bump pipeline like this repository's (PIN-01); it
 never runs this repository's device or release steps
 ([section 20.7](20-enforcement.md#207-the-training-repository),
 [ADR-0036](adr/0036-separate-training-repository.md)). The inference repository
 has its own pipeline too: its Swift checks and `decisions check` on the
 `macos` queue, DEC-01 against `basal-selfcheck`, its device harness on the
-`device-lab` queue under the per-device locks of 24.3, and the step that tags a
-new contract version when a `VERSION` raise merges to its `main`
+`device-lab` queue under the per-device locks of 24.3, and the release step
+that tags a DecisionKit release from each green merge to its `main` that
+changes a shipped path, a contract raise as a MAJOR (REL-02,
+[ADR-0052](adr/0052-engine-releases-flow-into-the-app.md))
 ([section 20.8](20-enforcement.md#208-the-inference-repository),
 [ADR-0037](adr/0037-inference-repository.md)). It never runs this
 repository's steps; this repository reruns its checks only through the pinned

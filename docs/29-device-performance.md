@@ -188,7 +188,12 @@ per profile, whose `max_bytes` is the engine peak of the contract it pins
 `steady` entries plus its largest `transient` entry must not exceed the engine
 peak the contract declares. In the product, the sum of its own `steady`
 entries, the pinned engine peak and its own largest `transient` entry must not
-exceed the profile's peak handler footprint cap. Until the qualifying tier
+exceed the profile's peak handler footprint cap. The engine peak the contract
+declares is a bound: from task 078a, PERF-11 measures every push of the
+inference repository on the floor devices and fails one whose peak exceeds
+it, so every release with the same contract keeps this repository's PERF-03
+sum, and PERF-01 still measures the handler on each pin bump
+([ADR-0052](adr/0052-engine-releases-flow-into-the-app.md)). Until the qualifying tier
 measures an engine peak, the product charges the sum of that profile's engine
 ledger in its place, and a release build fails on the `null` peak. A `null`
 entry is reported as

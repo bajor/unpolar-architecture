@@ -31,8 +31,8 @@ Every scenario carries `@task-066a`; B5 also carries `@REQ-USER-MODELS`.
   raising `VERSION`, when the check runs, then it fails; given the same
   change with the raise, then it passes.
 - **B3.** Given a fixture history in which a `VERSION` raise merges to
-  `main`, when the pipeline's tagging step runs, then it creates the tag
-  `vMAJOR.MINOR.PATCH` of that version with no product step involved; given
+  `main`, when the pipeline's tagging step runs, then it creates the next
+  MAJOR release tag `vMAJOR.MINOR.0` with no product step involved; given
   a merge without a raise, then it creates no tag.
 - **B4.** Given `contract/profiles.yaml`, when it is read, then every
   profile has a model artifact cap, and each `{value, cites}` envelope

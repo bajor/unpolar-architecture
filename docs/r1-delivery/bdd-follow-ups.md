@@ -47,8 +47,8 @@ Exceptions:
    runner. The follow-ups of P00 to P07 then run in the original order: each
    depends on its source and on the follow-up of its source's prerequisite,
    P00-bdd depends on P08-bdd, and task 007 waits for P07-bdd.
-2. Only its own follow-up waits for each of P03b, 036b, 066d, 066e, 066f and
-   069a, and no card waits for those follow-ups. P03b-bdd depends on P08-bdd
+2. Only its own follow-up waits for each of P03b, 036b, 066d, 066e, 066f,
+   069a and 078d, and no card waits for those follow-ups. P03b-bdd depends on P08-bdd
    as well, for the runner. The journey cards follow the same rule: only its
    own follow-up waits for each of P03c, 066g and 066h. P01a keeps its
    prerequisite P01 like the P01 to P08 cards; P03c depends on it, P01a-bdd
