@@ -1,0 +1,341 @@
+/ipad-review-import /Users/m/Downloads/2026-12-03-1634-r1-decyzje-sciezka-niespojnosci.pdf   przeczytaj dokladnie komentarze na czerwono, zrob akcje o ktore prosze, comi tot mian push, ale rowniez wyprodukuj mi nowy raport odpowiadajcy na te pytania i je wyeksportuj. ale njabrdziej mi zalezy na stworzeniu github page na moim githubie - gdzie bedzie to co mialo byc na unpolar-dss. otwarta strona githubowa ze wszystkimi ograniczeniami ktore mamy w tym projekcie jasno opisanymi z wykresami i odnoszeniem sie do eksperymenotwo - to jest najbardziej kluczowe. nazwij to unpolar-performance, optem gdy skoczysz dodaj tez w sekcji ai generated reports ta strone do bloga https://github.com/bajor/bajor-dev-blog
+
+---
+
+niech to upolar-performance nie bedzie stricte pod dss tylko pod moje zrozumienie ograniczen i potencjalnych optymzalicjzaji ktore mozna zrobic - chce wiedziec gdzie sa limity i z czego wynikaja, to jest najwazniejsze, zotymalizj architekture pod to skille etc co tam jest i odpowidz na wszystkie moje pytania po polsku w tym repo, juz nie tworz raportu tylko po prostu wyjanisja wszystko tam, tworz wartki i wyjasnienia. najlpeije prosty bialo czarny format jak w skillu ipad export.
+
+---
+
+<task-notification>
+<task-id>a8bea02e8e7575c02</task-id>
+<tool-use-id>toolu_01CEkEDtMQHyswqCKhnKiYKy</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/0833c332-b8e9-45db-afb7-dc75aa29c9f4/tasks/a8bea02e8e7575c02.output</output-file>
+<status>killed</status>
+<summary>Agent "Inventory unpolar performance limits" was stopped by Claude</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+</task-notification>
+
+---
+
+continiue
+
+---
+
+continiue
+
+---
+
+continiue
+
+---
+
+Your claude.ai usage limit has reset. Continue the task you were working on when the limit was reached; do not repeat work that is already complete.
+
+---
+
+<task-notification>
+<task-id>a117defcfde326258</task-id>
+<tool-use-id>toolu_01LFBEiu3TZXauS96F9Q4BSp</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/0833c332-b8e9-45db-afb7-dc75aa29c9f4/tasks/a117defcfde326258.output</output-file>
+<status>completed</status>
+<summary>Agent "Inventory unpolar performance limits" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>Inventory zapisane: `/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/0833c332-b8e9-45db-afb7-dc75aa29c9f4/scratchpad/limits-inventory.md`
+
+W pliku jest 32 limity (L01-L32) oraz sekcje A-E: tabela eksperymentów 33.x, memory ledger i footprint by step, latency per item, wyjaśnienia pojęć i rozbieżności.
+
+Ważne: w trakcie czytania worktree przesunął się z `1fbd009` na `96392aa`, bo zmieniły się docs/30, 33, 18, 20, 07, 02 i 026c. Wszystkie cytaty z docs/30 i docs/33 przemapowałem na `96392aa`. Każdy cytat w pliku wskazuje istniejącą, niepustą linię (sprawdzone skryptem, 736 cytatów).
+
+**Rozbieżności między plikami (pełna lista w sekcji E):**
+1. Rezerwacja przy `n_outputs_max`: `M24/index.md:62` podaje 501 → 42 MiB, a `M24/REPORT.md:190-191`, `29:80` i `30:55` podają 503.0 → 60.0 MiB.
+2. Compute buffer przy `n_ubatch` 128 ma trzy wartości: 15.7 MiB (`profiles:108`), 16.1 MiB (`REPORT:182-183`) i 15.0 MiB (`REPORT:193`).
+3. Koszt mapowanego słownika (candidate D):
+   - `M26-5/index.md` podaje 0.15-0.16 MB, a `vocabD` 0.28-0.29 MB na iPadzie i 0.33 MB na Macu.
+   - `29:107-109` i `09:206-207` piszą „0.29 MB on all three devices”, choć Mac to 0.33 MB.
+   - `33:163-169` i `33:431-433` twierdzą, że na iPhonie tego nie mierzono, a pomiar na iPhonie istnieje (0.29-0.31 MB, w app process).
+4. Czasy na iPadzie:
+   - `30:437` przypisuje 2,846 ms stanowi 358 tokenów przy `n_ubatch` 128, ale REPORT podaje dla tego kształtu 2,428 ms; 2,846 ms to stan 407 tokenów.
+   - `18:20` przypisuje 2,077 ms stanowi „128-token”, a `30:437` i REPORT podają 231 tokenów `pico-t`.
+5. Długość sesji: 300 s (`budgets:35`, `29:329`, `079:28`), a według `29:331-341` i rekordu energy odczyt baterii wymaga około 35 minut.
+6. Timeout redakcji: `budgets:135 timeout_ms: 20` wygląda jak ustalona wartość, ale `31:236-238` i 026c mówią, że to tylko wartość z harnessu, bez decyzji.
+7. Rozmiar `pico-t`: przestarzałe „about 585 MB” w `08:806-808`, `18:51`, ADR-0032 i research, wobec zmierzonych 575,619,136 B. `vocabD:151` podaje „549 MB”, co jest wartością w MiB.
+8. ADR-0032:27-28 nadal mówi o „unexplained 87-125 MB”, choć M-2026-11-24 to wyjaśnił.
+9. Rekord redakcji `M26-18:118` podaje 51 fixtures, a sprostowanie w tym samym pliku mówi 47.
+10. „English first” i okno 640 zostały już tylko w `M26-7/index.md:15-18, 114-122`. ADR-0053 ustala English i Polish oraz okno 192.
+11. Przestarzały limit 10 filtrów per site (`pico-mobile-protocol.md:121-126`) i `max_active_filters` (ADR-0037:158). Od ADR-0045 obowiązuje jeden filtr na domenę.
+12. Wartości historyczne: Mac cap 1,200 MB i iOS artifact 32 MB (`M11/REPORT:324`). OS build floor iPhone'a: 24B119 w budgets, a mierzono na 24B156.
+13. Słownik pico ma 248,044 wpisy w `vocabD` i 248,320 tokenów w M24; pliki nie tłumaczą różnicy.
+14. Przyspieszenia Metal 1.5x i bufora 30.1 MiB `MTL0` nie da się wyśledzić w `M24/REPORT.md`; są tylko w index i docs.
+15. Moja obserwacja, nie spór plików: progi governora (80%/90% z 130 MB, czyli 104/117 MB) leżą poniżej każdego zmierzonego peaku `pico-t` (118.3-119.16 MB). Budżet `max_thermal_state: fair` byłby przekroczony przy około 10 minutach pracy z pełnym obciążeniem.</result>
+<usage><subagent_tokens>443401</subagent_tokens><tool_uses>109</tool_uses><duration_ms>879735</duration_ms></usage>
+</task-notification>
+
+---
+
+ja stworzylem to repo jest tudaj - /Users/m/repos/current/unpolar-architecture dzialaj dalej, upewnij sie ze wysztkie pytania na czerwno sam tam odpoweidzialne i wszystkie informacje o perofamnce o ograniczeniach etc wszytko o co prosilem jest w tym repo
+
+---
+
+<pasted_content id="cd83">
+m@MacBook-Air-m unpolar-architecture % env -u GH_TOKEN gh api -X POST repos/bajor/unpolar-performance/pages -f build_type=workflow
+{
+  "url": "https://api.github.com/repos/bajor/unpolar-performance/pages",
+  "status": null,
+  "cname": null,
+  "custom_404": false,
+  "html_url": "https://bajor.github.io/unpolar-performance/",
+  "build_type": "workflow",
+  "source": {
+    "branch": "main",
+    "path": "/"
+  },
+  "public": true,
+  "protected_domain_state": null,
+  "pending_domain_unverified_at": null,
+  "https_enforced": true
+}
+
+
+A new release of gh is available: 2.83.2 → 2.106.1
+To upgrade, run: brew upgrade gh
+https://github.com/cli/cli/releases/tag/v2.106.1
+
+m@MacBook-Air-m unpolar-architecture %
+</pasted_content id="cd83">
+
+---
+
+<task-notification>
+<task-id>a5a0a9a27a221f68e</task-id>
+<tool-use-id>toolu_0139SVMe9YNZiCxgrsrvGeTd</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/0833c332-b8e9-45db-afb7-dc75aa29c9f4/tasks/a5a0a9a27a221f68e.output</output-file>
+<status>completed</status>
+<summary>Agent "Fact-check performance page numbers" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>Bazowe ścieżki: strona to `…/scratchpad/ext/unpolar-performance/src/` i `data/charts.json`. Źródła liczę względem `/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/0833c332-b8e9-45db-afb7-dc75aa29c9f4/scratchpad/wt/docs/`. Lista idzie od najpoważniejszego problemu.
+
+**Wysoka waga**
+
+1. **[liczba] `optymalizacje.html`, wiersz „Kopia stanu dla pytania zamiast zapisu stanu”: „szczyt 118 zamiast 151 MB, 3× szybciej”.**
+   - Zapis stanu na iPadzie trwa 3 346 ms, a kopia 2 846 ms. Kopia jest więc szybsza o około 1,18×, nie 3×.
+   - 3× (2 846 wobec 8 594 ms) to porównanie kopii z dekodowaniem każdego promptu od zera, a nie z zapisem stanu.
+   - Szczyt kopii w tym kształcie (`n_ubatch` 128, stan 407 tokenów) to 125,52 MB, nie 118.
+   - Źródło: `measurements/2026-11-24-decision-runtime-spike/REPORT.md:234,250-251`.
+
+2. **[twierdzenie] `redakcja.html` §5 „rezygnacja z wykrywania telefonów (spełniłaby budżet…)” oraz `optymalizacje.html` „Bez wykrywania telefonów | spełnia 1 ms”.**
+   - Pomiary temu przeczą. Post bez żadnych danych osobowych kosztuje z ponownym skanem 2,326 ms p95 na iPadzie i 2,09 ms p95 na iPhonie.
+   - Ta sama strona pisze w §2: „1 ms jest poza zasięgiem nawet dla pustego posta”.
+   - Rekord 33.18 sam sobie przeczy: linia 50 („floor is about 1.2 ms… no implementation detail can bring… under the budget”) wobec linii 54 („Dropping .phoneNumber would meet the budget”). Strona powtarza błędne zdanie.
+   - Źródła: `measurements/2026-11-26-33-18-redaction/index.md:45,50-55`, `measurements/2026-11-27-floor-iphone/index.md:181,185`.
+
+3. **[twierdzenie] `index.html` („Czego jeszcze nie wiemy” pkt 1) i `eksperymenty.html` (ramka): „Każda liczba pamięci i czasu na iOS pochodzi z procesu aplikacji”, „nikt jeszcze nie zmierzył inferencji w prawdziwym handlerze”.**
+   - M-2026-11-11 mierzył w `SafariWebExtensionHandler`:
+     - limit 188,7 MB,
+     - stock pico (iPhone: wszystkie przebiegi zabite; iPad: jeden przebieg skończony, szczyt 182,3 MB, prefill 256 tokenów w 473 ms),
+     - czasy enkodera Core ML.
+   - Poprawnie: każda liczba `pico-t` pochodzi z procesu aplikacji, bo 33.4 jest zablokowane.
+   - Źródło: `measurements/2026-11-11-extension-model-load/index.md:1,35-40`.
+
+4. **[twierdzenie] `kontekst.html` (ramka) „najdłuższy dozwolony filtr po polsku kosztuje 722 tokeny” oraz `index.html` (tabela) „300 + 5 × 60 znaków … 722 tokeny po polsku”.**
+   - 722 zmierzono dla 300 znaków i **dziesięciu** odpowiedzi, przy oknie 0. Liczba obejmuje szablon (około 61 tokenów) i prefill.
+   - Dzisiejszego maksimum (5 odpowiedzi) nikt nie zmierzył.
+   - Źródło: `measurements/2026-11-26-33-7-prompt-fit/index.md:31,47,108`.
+
+5. **[twierdzenie] `pamiec.html` §4: „produkt 7,0 MB [zmierzone], poza trzema pozycjami produktu, które są szacunkami”.**
+   - Produkt ma dokładnie trzy pozycje i szacunkami są tylko dwie: `result-cache` 2,0 i `redactor` 1,0.
+   - `handler-baseline` 4,0 MB ma źródło „measured M-2026-11-11 idle 2.3 to 3.1 MB”.
+   - Źródło: `specs/memory-ledger.example.yaml:11-16,25-36`.
+
+6. **[liczba] `index.html`: „Trzy limity są zużyte w ponad 95%”.** Wykres `headroom` tej samej strony pokazuje cztery takie limity, bo tolerancja odczytów to 96,75%. Źródło: `data/charts.json` (`headroom`).
+
+7. **[twierdzenie] `pamiec.html` §1: „Następny proces widzi znacznik… i schodzi do mniejszego kształtu”.**
+   - Krok w dół zmienia zakres pracy: z okna prefetch na same widoczne elementy, potem jeden element na wiadomość native.
+   - Nie zmienia kształtu modelu. Profil nie ma drugiego modelu ani kształtu zapasowego.
+   - Źródła: `29-device-performance.md:451-452`, `30-inference-placement.md:438,760`.
+
+8. **[twierdzenie] `model.html` §6: „Odrzucone: … Julia-1 na Core ML”.**
+   - Sekcja 33 nazywa ją „the owner's alternative for iPhone and iPad”. 33.16 jest opcjonalne i czeka na decyzję właściciela.
+   - Strona `optymalizacje.html` oznacza to samo jako „otwarte”, więc strony przeczą sobie nawzajem.
+   - Źródło: `33-r1-experiments.md:343,359,404`.
+
+9. **[twierdzenie] `czas.html` §2 „przepustowość spadła w pierwszych trzech minutach, gdy telefon się nagrzał” oraz ramka „gdy telefon się nagrzewa”.**
+   - Rekord nie przypisuje spadku temperaturze.
+   - `thermalState` był `nominal` do 570 s, a spadek był pełny po około 3 minutach.
+   - Źródło: `measurements/2026-11-27-33-8-energy/index.md:118,139,145-150`.
+
+10. **[twierdzenie] `pamiec.html` §6 „Na iPadzie ścieżki GPU były wolniejsze od CPU” oraz `optymalizacje.html` „(był i tak wolniejszy)”.**
+    - Wolniejsze było tylko Core ML na GPU.
+    - llama.cpp z Metalem wybrał GPU, ale nigdy nie zwrócił pierwszych logitów.
+    - Źródło: `30-inference-placement.md:56`, `measurements/2026-11-11-extension-model-load/index.md:37,40`.
+
+11. **[twierdzenie] `pamiec.html` §8, w „Przyjęte” (optymalizacje pamięci): „`n_outputs_max` = `n_seq_max` (bez tego llama.cpp rezerwuje 503 MiB na logity)”.**
+    - Rezerwacja jest wirtualna: ucięcie 443 MiB nie ruszyło zmierzonego szczytu.
+    - 503 MiB dotyczy `n_ubatch` 512 na Macu, nie kształtu iOS. To nie jest oszczędność pamięci.
+    - Źródło: `measurements/2026-11-24-decision-runtime-spike/REPORT.md:189-197`, `30-inference-placement.md:55`.
+
+**Średnia waga**
+
+12. **[tag] `czas.html` §6: „własny pomiar przepustowości zamiast czekania na `thermalState`” jako `pomysł`.**
+    - Architektura już to opisuje. Sekcja 29.9 mówi, że wyzwalaczem jest latencja, a „Thermal state is corroboration, not a trigger… nothing should wait for it”. Rekord 33.8 podaje to jako [design choice for the owner].
+    - `optymalizacje.html` oznacza to samo jako „do wyboru”.
+    - Źródła: `29-device-performance.md:466-471`, `measurements/2026-11-27-33-8-energy/index.md:152-154`.
+
+13. **[twierdzenie] `czas.html` §6 i `optymalizacje.html`: Metal na Macu jako „do wyboru (po 078)”.**
+    - To przyjęty build domyślny (`GGML_METAL=ON`, ADR-0037 decyzja 2), który kwalifikują testy w handlerze.
+    - Wybór właściciela pojawia się dopiero wtedy, gdy test nie przejdzie.
+    - Źródło: `30-inference-placement.md:341,492-493,546-550`.
+
+14. **[twierdzenie] `pamiec.html` §1: „Tego limitu nie da się podnieść: uprawnienie `increased-memory-limit` Xcode odrzucił”.**
+    - Rekord mówi: „an observed provisioning result for this team/toolchain/extension, not proof that the entitlement is invalid”.
+    - M-2026-11-11 ma ten test jako „Not measured”, a sekcja 30.9 trzyma go jako otwarty punkt informacyjny.
+    - Źródła: `measurements/2026-11-10-extension-memory-probe/REPORT.md:164-165`, `measurements/2026-11-11-extension-model-load/index.md:55`, `30-inference-placement.md:865`.
+
+15. **[twierdzenie] `pamiec.html` §1: „nie zależy od pamięci urządzenia, tylko od typu procesu”.**
+    - Źródło mówi tylko „did not scale with device RAM on these two”.
+    - M-2026-11-10 dodaje, że urządzenia miały różne OS, więc porównanie „does not isolate hardware effects from OS effects”.
+    - Źródła: `29-device-performance.md:70`, `measurements/2026-11-10-extension-memory-probe/REPORT.md:143`.
+
+16. **[tag] `pamiec.html` §3: „Wiersze z Metalem i 2 sekwencjami trzeba zmierzyć na buildzie R1” jako `założenie`.** To wymaganie i stan „unmeasured”, nie założenie. Źródło: `30-inference-placement.md:495-496`.
+
+17. **[twierdzenie] `pamiec.html` §8: „destylowany mniejszy student zwolniłby pamięć na wagi i stan”.** Wagi są mapowane i kosztują 1,0 MB w ledgerze. Destylacja zmniejsza plik i stan, ale nie footprint wag. Źródło: `specs/decision-profiles.example.yaml:60-67`.
+
+18. **[uproszczenie] `pamiec.html` §1 „przekraczał ten limit na każdym iPhonie” oraz `model.html` / `eksperymenty.html` „każdy iPhone zabity”.** Był jeden iPhone (Air). Poprawnie: każdy przebieg na iPhonie został zabity. Źródło: `30-inference-placement.md:53`.
+
+19. **[uproszczenie] `model.html` (ramka): „trochę inne prawdopodobieństwa niż na Macu”.** Różnica sięga 0,320 po polsku i 0,384 po angielsku. Sekcja 18 pisze „Measured and larger than assumed”. Źródło: `18-risks-and-unknowns.md:50`.
+
+20. **[uproszczenie] `index.html` (rozbieżność 1) i `pamiec.html` (ramka): „każdy szczyt `pico-t` to 118,3–119,2 MB”.**
+    - Przy `n_ctx` 512 szczyt to 112,08 MB, czyli poniżej 117. Przy `n_ubatch` 128 szczyty to 125,5–127,7 MB.
+    - Poprawny zakres stwierdzenia: `n_ctx` 1 024 i `n_ubatch` 64.
+    - Źródło: `measurements/2026-11-24-decision-runtime-spike/REPORT.md:210`, `measurements/2026-11-27-floor-iphone/index.md:51-53`.
+
+**Niska waga**
+
+21. **[liczba] `pamiec.html` §7: „15,7 MiB przy 128 [zmierzone]”.**
+    - Rekord pomiaru podaje 16,1 MiB (`pico-t`) i 15,0 MiB (wiersz Maca).
+    - 15,7 występuje tylko w `specs/decision-profiles.example.yaml:108`.
+    - Źródło: `measurements/2026-11-24-decision-runtime-spike/REPORT.md:182,193`.
+
+22. **[liczba, mój wniosek] `pamiec.html` §2: „kernel zapisał 187,9 MB”.**
+    - Rekord celowo zostawia „187938KB … not reinterpreted as MB”.
+    - Zabicia przy 184 322 KB leżą tuż nad limitem 184 320 KiB (= 188 743 680 B), więc KB oznacza tu KiB. Wtedy 187 938 KiB to 192,4 MB, a luka próbkowania to około 34 MB.
+    - Źródło: `measurements/2026-11-11-extension-model-load/REPORT.md:237-238`.
+
+23. **[uproszczenie] `czas.html` (ramka i §1): „około 170 ms na każde pytanie”, w kontekście iPhone'a.**
+    - 170 ms zmierzono na iPadzie przy `n_ubatch` 128 i na Macu.
+    - Na iPhonie każdy dodatkowy filtr kosztuje około 257–262 ms (moje wyliczenie z tabeli: 1 339 → 3 656 → 5 006 ms). Na iPadzie w 33.3 jest to około 195 ms.
+    - Źródła: `measurements/2026-11-27-floor-iphone/index.md:27-30`, `measurements/2026-11-26-33-3-picot-on-device/index.md:76-78`.
+
+24. **[uproszczenie] `czas.html`, ramka „Przykład”: post co 1 s → „kolejka rośnie, governor ogranicza prefetch”.**
+    - Governor reaguje na latencję elementu powyżej budżetu przez N elementów z rzędu, a nie na długość kolejki. Kolejkę ogranicza scheduler (`max_pending_items` 32).
+    - PERF-10 porównuje p95 z budżetem niezależnie od tempa napływu postów.
+    - Źródła: `29-device-performance.md:452`, `specs/budgets.example.yaml:45`.
+
+25. **[uproszczenie] `redakcja.html` (tabela) i wykres `redaction`.**
+    - Wartość iPhone'a 8,24 ms to p95 ze wszystkich wywołań razem.
+    - Wartości iPada i Maca to zakresy p95 liczonych osobno dla każdego posta.
+    - Odpowiednik „najgorszego posta” na iPhonie to 9,13 ms.
+    - Źródło: `measurements/2026-11-27-floor-iphone/index.md:176,184`.
+
+26. **[uproszczenie, tag] `model.html` §4: „100 000 tokenów … 138,3 MB szczytu … przedział 40–60 tys. tokenów [zmierzone]”.**
+    - 138,25 MB zmierzono na Macu; nie ma wiersza iPada.
+    - Zmierzono tylko 40 tys. i 100 tys. tokenów, więc przedział 40–60 tys. jest wnioskiem, a nie pomiarem.
+    - Źródła: `measurements/2026-11-24-decision-runtime-spike/REPORT.md:171`, `29-device-performance.md:147-152`.
+
+27. **[tag] `kontekst.html` §4: „okno będzie większe niż 192”.** Stwierdzenie bez tagu. ADR-0053 oznacza je jako [assumption: fewer option lines never cost more tokens]. Źródło: `adr/0053-english-and-polish-filters.md:64`.
+
+28. **[tag] `optymalizacje.html` / `kontekst.html` §5: „Limit odpowiedzi 40 zamiast 60 znaków” jako `pomysł`.**
+    - Rekord 33.7 już tabelaryzuje ten trade-off, a ADR-0053 pkt 4 każe właścicielowi ustalić oba limity w karcie 026c.
+    - „około 85 tokenów więcej na post” to tokeny `pico-t` promptu. W tokenach pico okna to około 61.
+    - Źródła: `measurements/2026-11-26-33-7-prompt-fit/index.md:98-99`, `adr/0053-english-and-polish-filters.md:56-60`.
+
+29. **[atrybucja] `index.html` (rozbieżność 7): „Stary limit 10 filtrów … w ADR-0037”.** ADR-0037 ma tylko `max_active_filters`, bez liczby 10. Liczba 10 jest w `research/pico-mobile-protocol.md:122`. Źródło: `adr/0037-inference-repository.md:158`.
+
+30. **Pozostałe drobne sprawy:**
+    - `index.html`: „Czas na post, p95 … 1 339 ms” to pojedynczy przypadek, a nie p95.
+    - `optymalizacje.html`: przy `n_ctx` 1 536 „szczyt między 125,5 a 138,9” zakłada `n_ubatch` 128, a strona tego nie mówi.
+    - `pamiec.html` §1: „`os_proc_available_memory()` zwróciło to samo” — zwróciło wartość równą `limit_bytes_remaining` (186 104 232 B), a nie limit 188,7 MB.
+    - `kontekst.html` §2: tag `zmierzone` stoi zaraz po „nikt tego jeszcze nie zmierzył” i czyta się jak sprzeczność.
+
+**Sprawdzone, bez uwag**
+
+- `pytania.html`: wszystko zgadza się ze źródłami. Nie da się sprawdzić tylko liczby notatek (15, 6 pytań, 9 poleceń), bo PDF z review nie jest w snapshocie.
+- `eksperymenty.html` „Czego plan nie wyraża”: zgadza się, że eksperymenty numerem cytują tylko karty 026c, 083 i 084. Listy „bez właściciela” i odwołania do review z 2026-12-03 nie da się potwierdzić ze snapshotu.
+- Pozycje kart w łańcuchu zgadzają się: 026c jest na pozycji 91, a 079 na 161 z 194 kart (licząc karty `-bdd`). Sprawdziłem to skryptem na `depends_on`.
+- Wszystkie liczby na wykresach `prompt-fit`, `context-split`, `filter-cost`, `token-inflation`, `prefill-question`, `ios-ledger`, `mem-budgets`, `model-file` i `vocab-memory` zgadzają się z rekordami.</result>
+<usage><subagent_tokens>339247</subagent_tokens><tool_uses>62</tool_uses><duration_ms>747547</duration_ms></usage>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>a770a1abd7cc450a7</task-id>
+<tool-use-id>toolu_01YN5FoPBF3tw3UzLGCjpEGd</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/0833c332-b8e9-45db-afb7-dc75aa29c9f4/tasks/a770a1abd7cc450a7.output</output-file>
+<status>completed</status>
+<summary>Agent "Review blog PR 22" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>Jest jedno drobne finding (low). Nic nie blokuje merge'a. PR dodaje 3 linie do `_data/ai_reports.yml`, branch jest 1 commit przed `main` i 0 za nim.
+
+**Findings**
+
+1. **Low: tytuł wpisu nie pochodzi ze strony.** Wpis ma tytuł `"unpolar R1: limity, skąd się biorą i co można zoptymalizować"`. Strona ma inny `&lt;title&gt;` (`Mapa limitów · unpolar: limity R1`) i inne `&lt;h1&gt;` (`Limity unpolar R1: gdzie są, skąd się biorą i co z nimi zrobić`). Istniejący wpis `Silniki inference open source` jest dosłownie równy `&lt;title&gt;` i `&lt;h1&gt;` swojej strony, a commit `5cfae3f` opisuje tę konwencję słowami "takes the Polish title". Temat się zgadza, ale tytuł wpisu to parafraza: na stronie jest „co z nimi zrobić”, we wpisie „co można zoptymalizować”.
+   **Fix:** w `_data/ai_reports.yml` wziąć `&lt;h1&gt;` dosłownie. Cudzysłowy muszą zostać, bo w tytule jest `: `:
+   ```yaml
+   - title: "Limity unpolar R1: gdzie są, skąd się biorą i co z nimi zrobić"
+   ```
+
+**Sprawdzone bez uwag**
+
+- **URL:** `https://bajor.github.io/unpolar-performance/` odpowiada `HTTP 200` (`text/html; charset=utf-8`) i ma `&lt;html lang="pl"&gt;`. Warunek z opisu PR-a „Merge after the page is live” jest więc spełniony. Język `Polish` zgadza się ze stroną.
+- **YAML:** plik parsuje się przez Ruby `YAML.safe_load`, czyli parser, którego używa Jekyll. Oba wpisy mają te same klucze `title`, `url`, `language`. URL ma końcowy `/` jak istniejący wpis. Nowy wpis jest dopisany na końcu, tak samo jak w `_data/notes.yml`. Plik to UTF-8 z końcowym newline.
+- **Render:** zbudowałem branch lokalnie (Jekyll 4.4.1, bez `_plugins`). Build przechodzi, a `/ai-reports/` renderuje się tak:
+  ```html
+  &lt;a href="https://bajor.github.io/unpolar-performance/"&gt;unpolar R1: limity, skąd się biorą i co można zoptymalizować&lt;/a&gt;
+  &lt;span class="note-meta"&gt;(Polish)&lt;/span&gt;
+  ```
+  Filtr `escape` zostawia polskie znaki w spokoju, a w tytule nie ma znaków HTML do escapowania. Jedynym konsumentem `site.data.ai_reports` jest `ai-reports.html`. Check `build` w GitHub Actions na head commicie `d51e486` ma wynik `SUCCESS`. `deploy` jest `SKIPPED`, bo uruchamia się tylko na `main`.
+- **Commit message:** subject „List the unpolar R1 limits page among AI reports” ma 48 znaków i jest w trybie rozkazującym. Body jest zawinięte do 72 kolumn i podaje powód (AI-generated, Polish). Pasuje do stylu `aac6ea4` i `5cfae3f`. Autor to `bajor`.
+
+**Uwaga poza zakresem PR-a:** `_layouts/default.html` ma `&lt;html lang="en"&gt;`, a polskie tytuły na liście nie mają `lang="pl"`. Screen reader przeczyta je z angielską wymową. Dotyczy to też istniejącego wpisu. Gdyby chcieć to poprawić, wystarczy osobny PR, który w `ai-reports.html` doda `hreflang`/`lang` na `&lt;a&gt;`, gdy wpis ma `report.language`.
+
+Nie komentowałem, nie approve'owałem ani nie mergowałem PR-a.
+
+`gh` i `curl` musiały iść poza sandboxem, bo w sandboxie weryfikacja certyfikatu TLS nie przechodzi (`x509: OSStatus -26276`). Sandboxem możesz zarządzać przez `/sandbox`. Lokalna kopia brancha i zbudowany site są w `/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/0833c332-b8e9-45db-afb7-dc75aa29c9f4/scratchpad/pr22/`.</result>
+<usage><subagent_tokens>89324</subagent_tokens><tool_uses>16</tool_uses><duration_ms>117518</duration_ms></usage>
+</task-notification>
+
+---
+
+upenij sie ze cala archetkura jest zaktualizowana po obecnych zmianach - ze nic nie zostalo starego jesli tak zudpaluj to comit ot main spush
+
+---
+
+przerob wzsystko na unplolar peromance, dodaj w tym uploanr aeprnance jakiegos maina, glowna strone z spisem tresci co na niej jest i miejsce dla tych raportow peronace i powiwaz to z archekturaz - podaj tam link gdzie te raporty w skillach everyaknauchmajaja ladowac
+
+---
+
+ale to jak skonczysz cala reszte
+
+---
+
+contniue
+
+---
+
+dodaj ze przy tworzeniu filtrow niech jesli gdzies w ui zaznaczony licznik znakow ktore pozostaly (i mala ikonka (i) w kolku lub cos takiego - i po najechaniu mowi, z jakiego powodu jest limit). Rowniez pytaanie czy mozemy sobie pozwolic na wiecej niz jedno pytanie na mac os? czy tez lepiej tylko jedno per storna?
+
+---
+
+ok to zmienmy to i pozwolmy na 3 pytania per strone na mac os i jedno na iphone. rowniez (i) w kolku wyjasniajace na iphone czemu tylko jedno a na maku 3. i jesli chodzi o icloud - to synchronizuj tylko pierwsze pytanie - i tez o tym powiedz w (i), zupdateuj architekture i ten ADR 0045 commit to main puhs
+
+---
+
+no i tez w (i) dodatkowo powiedz w macu ze wiecej pytan to wolnejjszy czas filtrowania - jesli to prawda
+
+---
+
+tak 3 pytania per domena (3 pytania na filter) na macu i jedno per domana na iphone
+
+---
+
+commit to main push when done
