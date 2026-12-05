@@ -1,0 +1,32 @@
+/ipad-review-import /Users/m/Downloads/2026-12-03-1634-r1-decyzje-sciezka-niespojnosci.pdf   przeczytaj dokladnie komentarze na czerwono, zrob akcje o ktore prosze, comi tot mian push, ale rowniez wyprodukuj mi nowy raport odpowiadajcy na te pytania i je wyeksportuj. ale njabrdziej mi zalezy na stworzeniu github page na moim githubie - gdzie bedzie to co mialo byc na unpolar-dss. otwarta strona githubowa ze wszystkimi ograniczeniami ktore mamy w tym projekcie jasno opisanymi z wykresami i odnoszeniem sie do eksperymenotwo - to jest najbardziej kluczowe. nazwij to unpolar-performance, optem gdy skoczysz dodaj tez w sekcji ai generated reports ta strone do bloga https://github.com/bajor/bajor-dev-blog
+
+---
+
+niech to upolar-performance nie bedzie stricte pod dss tylko pod moje zrozumienie ograniczen i potencjalnych optymzalicjzaji ktore mozna zrobic - chce wiedziec gdzie sa limity i z czego wynikaja, to jest najwazniejsze, zotymalizj architekture pod to skille etc co tam jest i odpowidz na wszystkie moje pytania po polsku w tym repo, juz nie tworz raportu tylko po prostu wyjanisja wszystko tam, tworz wartki i wyjasnienia. najlpeije prosty bialo czarny format jak w skillu ipad export.
+
+---
+
+<task-notification>
+<task-id>a8bea02e8e7575c02</task-id>
+<tool-use-id>toolu_01CEkEDtMQHyswqCKhnKiYKy</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/0833c332-b8e9-45db-afb7-dc75aa29c9f4/tasks/a8bea02e8e7575c02.output</output-file>
+<status>killed</status>
+<summary>Agent "Inventory unpolar performance limits" was stopped by Claude</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+</task-notification>
+
+---
+
+continiue
+
+---
+
+continiue
+
+---
+
+continiue
+
+---
+
+Your claude.ai usage limit has reset. Continue the task you were working on when the limit was reached; do not repeat work that is already complete.
