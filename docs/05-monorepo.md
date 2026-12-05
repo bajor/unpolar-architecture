@@ -31,9 +31,12 @@ has one answer everywhere. Decision record: [ADR-0019](adr/0019-product-monorepo
 | `skills` | GitHub, `github.com/bajor/skills` | Source of truth for generic skills. Copied into `unpolar` with a lock file | Its own repository policy |
 | `buildkite-pipelines` | GitHub, `github.com/bajor/buildkite-pipelines` | Generic Buildkite plugin checks (secrets, repository hygiene). Pinned by tag | Its own repository policy |
 | `unpolar` website | GitHub, `github.com/bajor/unpolar`, public | The project website, served by GitHub Pages at <https://bajor.github.io/unpolar/>: plain HTML and CSS, its house style in its `STYLE.md`, checked by its own `make check`, pre-commit hook and CI. No app code. A hand-written page until [task 061a](r1-delivery/tasks/061a-project-website.md) publishes its build there; [task 061b](r1-delivery/tasks/061b-shared-house-style.md) gives it the extension's tokens | Its own README and `STYLE.md` |
+| `unpolar-performance` | GitHub, `github.com/bajor/unpolar-performance`, public | The owner's explanation of the R1 limits, served by GitHub Pages at <https://bajor.github.io/unpolar-performance/>: where each memory, file, context, latency and redaction limit sits, what causes it, the measurements and experiments behind it, and the optimizations adopted, rejected or open, with charts. Plain HTML and CSS. It restates numbers of this architecture with links to their sections and records, and where they differ the architecture wins. No product code | Its own AGENTS.md |
 
 The website repository is on GitHub because the owner chose GitHub Pages as
-the site's host on 2026-12-01, and a reader needs no account there. The two
+the site's host on 2026-12-01, and a reader needs no account there; the
+owner asked for the performance explanation as an open GitHub page on
+2026-12-05 for the same reason. The two
 shared repositories stay on GitHub because Buildkite agents fetch plugins
 with plain `git clone`, and Entire requires authentication even for public
 repositories (stated in the `buildkite-pipelines` README). The skills

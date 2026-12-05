@@ -51,7 +51,8 @@ Since 2026-12-05 R1 is built for English and Polish, and filters are written
 in those two languages and limited in characters
 ([ADR-0053](docs/adr/0053-english-and-polish-filters.md)); distillation stays
 open, including from larger open models
-([ADR-0054](docs/adr/0054-distillation-stays-open.md)).
+([ADR-0054](docs/adr/0054-distillation-stays-open.md)). Where each limit sits
+and why is explained at <https://bajor.github.io/unpolar-performance/>.
 After approval this content moves into the product monorepo `et/unpolar/unpolar` as
 `docs/architecture/` ([roadmap](docs/25-roadmap.md)).
 
