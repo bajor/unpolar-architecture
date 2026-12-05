@@ -38,13 +38,15 @@ the decisions before any collection code encodes a placeholder.
    decided together with the budget. Today only the measurement harness's
    20 ms exists, and the 22.75 ms worst first call exceeds it, so a cold
    first tap can store a mark without text.
-3. Record the owner's `storage_token_limit` and counting rule for the capture
-   profile within the measured bound: at most 640 pico tokens for the
-   English input R1 targets, 192 for Polish, measured at ten answers per
-   filter (33.7); a filter now has at most five, and
-   [30.5](../../30-inference-placement.md#305-filters-at-inference) item 9
-   says what that changes. The chosen window must keep DEC-02 satisfiable, and
-   REQ-RUNTIME-PROMPTS states the counting rule.
+3. Record the owner's `storage_token_limit` and the question and answer
+   character limits for the capture profile within the measured bound for
+   Polish, the more costly of the two languages R1 targets: 192 pico tokens
+   at ten answers per filter, and the larger pair the 33.7 re-run at five
+   answers measures (33.7,
+   [30.5](../../30-inference-placement.md#305-filters-at-inference) item 9).
+   The counting rule is decided: characters of the English and Polish filter
+   character set ([ADR-0053](../../adr/0053-english-and-polish-filters.md)).
+   The chosen window must keep DEC-02 satisfiable.
 
 ## Verification and evidence
 

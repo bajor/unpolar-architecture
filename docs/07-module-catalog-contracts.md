@@ -41,7 +41,10 @@ that advanced type machinery is required in Swift, TypeScript or Python.
   REQ-RUNTIME-PROMPTS).
 - `FilterDefinition` is constructed only from a question of 1 to 300
   characters, 2 to 5 answers, each an `AnswerId` and a text of 1 to 60
-  characters distinct from the others under the bounded-text Unicode rule, a
+  characters distinct from the others under the bounded-text Unicode rule,
+  every character of the question and the answers from the English and
+  Polish filter character set of
+  [ADR-0053](adr/0053-english-and-polish-filters.md), a
   non-empty proper subset of those `AnswerId`s as hiding answers, and a
   `Threshold` ([ADR-0033](adr/0033-user-filters-with-gates.md),
   [ADR-0042](adr/0042-site-filters-with-answer-choices.md)). A `FilterId` is

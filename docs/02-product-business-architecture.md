@@ -49,12 +49,18 @@ cannot have two filters. A user who wants a new filter for a domain that has
 one replaces it. Every site on that domain asks that filter
 ([ADR-0045](adr/0045-one-filter-per-domain.md)).
 
-**[user requirement, 2026-11-27]** R1 is built for English content: the
-storage window and the filter limits are decided at English input lengths
+**[user requirement, 2026-11-27, amended 2026-12-05]** R1 is built for
+English and Polish content. A filter's question and answers are written in
+English or Polish and limited by their number of characters; saving a filter
+with a character outside the English and Polish set is refused with the
+reason. The storage window and the filter limits are decided at Polish input
+lengths, the more costly of the two
 ([section 33.7](33-r1-experiments.md#337-prompt-fit-for-the-storage-window-and-the-filter-limits)),
 and the qualifying run measures the latency targets at them
 ([section 30.5](30-inference-placement.md#305-filters-at-inference)).
-Other languages are not blocked, but no R1 limit is sized for them.
+Posts in other languages are not blocked, but no R1 limit is sized for them.
+Until 2026-12-05 R1 was built for English, with Polish a nice-to-have;
+[ADR-0053](adr/0053-english-and-polish-filters.md) records the change.
 
 ### Two independent model choices
 

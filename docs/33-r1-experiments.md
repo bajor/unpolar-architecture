@@ -208,10 +208,11 @@ alternative for iPhone and iPad.
   worst tokens per character for questions and answers.
 - **Pass.** A window and limits exist that fit 1,024 for every fixture script;
   they become the upper bound task 029 must respect.
-- **If some scripts do not fit.** The owner chooses between limits counted in
-  bytes or in tokens of the most inflating shipped tokenizer, and rejecting a
-  filter that does not fit when it is saved (TOK-01 assertion 3), and
-  REQ-RUNTIME-PROMPTS says which.
+- **If some scripts do not fit.** Decided on 2026-12-05: filters are written
+  only in English and Polish, from a fixed character set, with limits counted
+  in characters, and the window and the limits are sized for Polish
+  ([ADR-0053](adr/0053-english-and-polish-filters.md)). The re-run at five
+  answers measures that pair with the set's most costly characters.
 
 ## 33.8 Energy of a sustained inference session
 
@@ -410,12 +411,14 @@ What the results change, in the order the owner should read them:
 
 1. **33.7 fails and moves a number the backlog depends on.** With `n_ctx`
    1,024 and the current filter limits, the largest storage window that fits
-   is **640 pico tokens for English**, the language the owner confirmed on
-   2026-11-27 that R1 is built for
+   is **640 pico tokens for English** and **192 for Polish**, the two
+   languages R1 is built for since 2026-12-05
    ([section 2.0](02-product-business-architecture.md#20-product-intent-and-user-control)),
-   and **192 for Polish**, and Ukrainian,
+   so the Polish number governs; Ukrainian,
    Chinese and emoji-dense filters do not fit at any window, including none at
-   all. REQ-RUNTIME-PROMPTS needs the decision 33.7 names before task 029.
+   all. The owner decided the unit and the scripts on 2026-12-05
+   ([ADR-0053](adr/0053-english-and-polish-filters.md)); the window and the
+   character limits wait on the re-run at five answers before task 029.
 2. **33.5 fails on memory for three candidates, and the fourth removes the
    cost.** pico's vocabulary costs 68 MB beside the loaded engine, taking an
    app process to 181 MB against a 130 MB cap, so the capture window cannot

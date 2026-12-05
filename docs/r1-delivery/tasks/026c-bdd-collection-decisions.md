@@ -42,10 +42,11 @@ values, so they carry no REQ tag.
   then it has one authoritative value, decided with the budget, that each
   floor device's recorded worst single call with all three finders is
   within, or the section moves redaction off the tap path.
-- **B4.** Given the capture profile, when `storage_token_limit` and its
-  counting rule are read, then both are recorded, the limit is within the
-  bound section 33.7 measured for the English input R1 targets, and the
-  REQ-RUNTIME-PROMPTS row states the same counting rule.
+- **B4.** Given the capture profile, when `storage_token_limit` and the
+  question and answer character limits are read, then all three are
+  recorded, and the longest Polish filter of the ADR-0053 character set with
+  a state at that limit is within the bound the 33.7 re-run measured, Polish
+  being the more costly of the two languages R1 targets.
 - **B5.** Given a value the owner has not decided, when it is read, then it
   is marked undecided and carries no placeholder number.
 - **B6.** Given the `redactor` entry in `perf/memory-ledger.yaml`, when it

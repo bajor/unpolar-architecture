@@ -689,13 +689,18 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    time ([M-2026-11-27](measurements/2026-11-27-33-8-energy/index.md)).
    PERF-10 records the per-item p95 with one filter in every device run
    and fails a measured value over `item_latency_p95_max_ms`, which stays the owner's latency decision:
-   the qualifying run measures it at the English input lengths R1 targets
+   the qualifying run measures it at the English and Polish input lengths
+   R1 targets
    ([section 2.0](02-product-business-architecture.md#20-product-intent-and-user-control)),
    informed by [33.6](33-r1-experiments.md#336-item-arrival-rate-while-scrolling).
    **[user requirement, 2026-11-29]** A filter has 2 to 5 answers
    ([ADR-0042](adr/0042-site-filters-with-answer-choices.md)).
    **[design choice]** A question has at most 300 characters and an answer
-   at most 60. 33.7 measured the fit with ten such answers, the limit before
+   at most 60, counted in characters of the English and Polish filter
+   character set
+   ([ADR-0053](adr/0053-english-and-polish-filters.md)), and the window and
+   these limits are sized together for Polish. 33.7 measured the fit with ten
+   such answers, the limit before
    ADR-0042; at five, every window it found to fit still fits **[assumption:
    fewer option lines never cost more tokens]**, and the larger window five
    answers allow is unmeasured until 33.7 runs at five.

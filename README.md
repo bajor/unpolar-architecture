@@ -6,7 +6,7 @@ polarizing or unwanted. The user defines the filter; the authors do not.
 [Product requirements](docs/02-product-business-architecture.md#20-product-intent-and-user-control)
 are authoritative.
 
-**Status (2026-11-26 UTC):** proposed architecture, under review. No product
+**Status (2026-12-05 UTC):** proposed architecture, under review. No product
 code exists. Since 2026-11-20 only basal decision models run, asked the
 user's own filters at run time
 ([ADR-0032](docs/adr/0032-basal-runtime-prompts.md),
@@ -47,6 +47,9 @@ from the public repository `github.com/bajor/unpolar`
 ([section 5.1](docs/05-monorepo.md#51-repository-set)), and R1 card
 [061b](docs/r1-delivery/tasks/061b-shared-house-style.md) gives it and the
 Safari extension one house style.
+Since 2026-12-05 R1 is built for English and Polish, and filters are written
+in those two languages and limited in characters
+([ADR-0053](docs/adr/0053-english-and-polish-filters.md)).
 After approval this content moves into the product monorepo `et/unpolar/unpolar` as
 `docs/architecture/` ([roadmap](docs/25-roadmap.md)).
 
