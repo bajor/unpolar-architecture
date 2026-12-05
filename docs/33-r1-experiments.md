@@ -112,7 +112,9 @@ alternative for iPhone and iPad.
   iPad then ship collection without inference
   ([ADR-0034](adr/0034-inference-ships-in-r1.md) consequence 3), and the owner
   chooses between a distilled student, which needs a Polish corpus that does
-  not exist ([section 18](18-risks-and-unknowns.md)), and Julia-1 (33.16).
+  not exist ([section 18](18-risks-and-unknowns.md)) unless a larger open
+  model writes one ([ADR-0054](adr/0054-distillation-stays-open.md)), and
+  Julia-1 (33.16).
 
 ## 33.4 The engine in a Safari extension handler
 
