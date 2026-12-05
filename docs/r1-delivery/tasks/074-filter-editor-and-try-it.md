@@ -42,7 +42,21 @@ status: Planned
    ([section 2.0](../../02-product-business-architecture.md#20-product-intent-and-user-control),
    [ADR-0053](../../adr/0053-english-and-polish-filters.md)). The limit
    values come from the decided capture profile (card 026c), never from a
-   literal in the view. VoiceOver reads the counter and the explanation. A new filter starts with
+   literal in the view. VoiceOver reads the counter and the explanation.
+   **[user requirement, 2026-12-05 UTC]** On the Mac the filter holds up to
+   three questions in the user's order, each with its own answers, dim
+   switches, threshold and counters; the first is marked as the one synced
+   to iPhone and iPad, and moving another first syncs that one instead
+   (`LocalQuestionsTransition`). On iPhone and iPad the editor shows the
+   first question only. Beside the domain's filter an information button
+   says why: on iPhone and iPad, that one question keeps each post's wait
+   short and that a Mac may ask up to three, of which only the first syncs
+   and runs here; on the Mac, that up to three questions are allowed, that
+   each further question makes filtering slower, about 170 ms more per post,
+   and that only the first syncs through iCloud while the others stay on
+   this Mac ([ADR-0045](../../adr/0045-one-filter-per-domain.md) decisions
+   8 to 10). The editor lists a Mac's local questions under their domain
+   when the domain has no filter. A new filter starts with
    the answers yes, no and maybe, yes switched on and the threshold 0.8
    (ADR-0042).
 3. **[user requirement, 2026-12-03 UTC]** Each answer's dim switch says

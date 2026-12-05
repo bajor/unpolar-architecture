@@ -32,9 +32,15 @@ status: Planned
    sum of the hiding answers' probabilities above the threshold, with each
    probability matched to its `AnswerId` only through the filter whose
    question digest it was asked under.
-3. Implement `EvaluatePresentation` so an item is covered when the gate of
-   its page's domain's active filter fires, a threshold or hiding-answer change applies from the cache
+3. Implement `EvaluatePresentation` so an item is covered when the gate of a question the device asks of its page's domain's active filter fires, a threshold or hiding-answer change applies from the cache
    without inference, and a changed question or answer is asked again.
+4. **[user requirement, 2026-12-05 UTC]** On macOS, implement
+   `LocalQuestions` and `LocalQuestionsTransition` (sections 7 and 9): up to
+   two more questions for a domain's filter, kept only in the Mac's App
+   Group and never in the `FilterRevision`. `EvaluatePresentation` asks them
+   after the first question, covers an item when any asked question's gate
+   fires and names the filter and that question
+   ([ADR-0045](../../adr/0045-one-filter-per-domain.md) decision 8).
 
 ## Verification and evidence
 

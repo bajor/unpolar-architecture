@@ -28,7 +28,7 @@ status: Planned
    Mac run every case on the Metal build and on the CPU reference build, with
    the GPU-execution, peak and wired-memory, latency and agreement checks of
    [section 30.4](../../30-inference-placement.md#the-metal-build-in-the-safari-handler).
-2. Record the footprint by step, the kernel peak, per-item latency with no filter and with one filter, state reuse, the tokenizer rows and every failure,
+2. Record the footprint by step, the kernel peak, per-item latency with no filter, with one question and, on the Mac, with three, state reuse, the tokenizer rows and every failure,
    and write the dated measurement record.
 3. In a separate reviewed change, write the values the spike sets into
    `contract/profiles.yaml` with their citations: `n_ctx`, `n_batch`,

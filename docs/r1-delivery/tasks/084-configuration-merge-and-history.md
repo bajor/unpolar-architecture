@@ -49,6 +49,7 @@ answers.
 ## Acceptance
 
 Any arrival order of the same edits gives one head with the same ID on every
-store, never two filters for one registrable domain and never a filter
+store, never two filters for one registrable domain, never a Mac's local question
+(ADR-0045 decision 8) and never a filter
 dropped because no site covers its domain, every addition is in the revision or in a shown conflict, and a restore adds a
 revision without removing one and without changing the collection choice.

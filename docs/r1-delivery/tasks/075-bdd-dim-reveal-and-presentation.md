@@ -10,7 +10,8 @@ status: Planned
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [075](075-dim-reveal-and-presentation.md) dims a covered item
-with the name of its page's domain's filter that covers it, keeps
+with the name of its page's domain's filter, and on the Mac of the question,
+that covers it, keeps
 every covered item revealable, never dims without a current decision and
 takes work only from the active tab, under the
 [follow-up protocol](../bdd-follow-ups.md).

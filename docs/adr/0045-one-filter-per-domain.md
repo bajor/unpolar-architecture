@@ -5,6 +5,10 @@ amends: "0039 (the cap of 10 per site and the latency metric at the cap), 0040 (
 ---
 # ADR-0045: One filter per registrable domain, replaced and never doubled
 
+**Amended on 2026-12-05 (decisions 8 to 10):** on the Mac a domain's filter
+holds up to three questions, of which only the first is synced through
+iCloud and asked on iPhone and iPad.
+
 ## Context
 
 [ADR-0039](0039-filters-attach-to-sites.md) capped filters at 10 per site,
@@ -90,7 +94,8 @@ Facts that decide the shape:
    uncovered, because coverage depends on each device's catalog and the merge
    must give the same revision on every device; such a filter is listed as in
    decision 5.
-7. **Cost.** Each item asks at most one question, so the per-item work bound
+7. **Cost.** Each item asks at most one question (three on the Mac since
+   decision 8), so the per-item work bound
    is one state plus one question. PERF-10 records the per-item p95 with one
    filter on every required device; the owner's
    `item_latency_p95_max_ms` decision is unchanged.
@@ -153,3 +158,57 @@ Gates in [section 20](../20-enforcement.md#203-gate-catalog):
 Contracts `FilterTransition`, `InferencePort`, `EvaluatePresentation`,
 `SiteDocument`, `ImportedSiteTransition` and `ConfigurationMerge` in
 [section 7](../07-module-catalog-contracts.md).
+
+## Amendment of 2026-12-05: up to three questions on the Mac
+
+**[user requirement, 2026-12-05]** The owner asked for three questions per
+domain on the Mac and one on iPhone and iPad, for iCloud to sync only the
+first question, and for an information button that says why on each
+platform, and on the Mac that more questions filter more slowly.
+
+8. **Up to three questions on the Mac.** A domain still holds one filter.
+   On the Mac that filter can hold up to three questions, each with its own
+   2 to 5 answers, hiding answers and threshold. The first question is the
+   filter of the `FilterRevision`: the only one synced through iCloud, kept
+   in the configuration history and asked on iPhone and iPad. The second and
+   third are that Mac's `LocalQuestions`: kept in its App Group, never
+   synced, restored or exported, and asked only by that Mac, after the
+   first. The filter's active flag switches all of them. An item is covered
+   when the gate of any asked question fires, and the dimmed item names the
+   filter and that question. Making another question first moves it into
+   the synced filter, which keeps its `FilterId`, and the old first becomes
+   a local question. Removing the filter on the Mac removes its local
+   questions; a replacement or removal that arrives by sync leaves them on
+   that Mac, unasked while the domain has no filter, and the editor lists
+   them under the domain.
+9. **Why the counts differ.** Memory and context do not grow with the
+   questions: each continues from a copy of the item's state in the same
+   second sequence, and on the floor iPhone 1, 5, 10 and 15 questions
+   peaked at 118.69 to 119.00 MB **[measured,
+   [M-2026-11-27](../measurements/2026-11-27-floor-iphone/index.md)]**. Time
+   does: each question costs 167 to 179 ms on the floor Mac **[measured,
+   [M-2026-11-24](../measurements/2026-11-24-decision-runtime-spike/REPORT.md)]**
+   and about 260 ms on the floor iPhone **[computed from M-2026-11-27]**.
+   With three questions a Mac item over a 256-token state takes about
+   0.95 s **[computed]**; iPhone and iPad keep one, at 1,339 ms.
+10. **The editor says why.** An information button beside the domain's
+    filter explains, on iPhone and iPad, that one question keeps each post's
+    wait short and that a Mac may ask up to three, of which only the first
+    syncs and runs here; and on the Mac, that up to three questions are
+    allowed, that each further question makes filtering slower, about
+    170 ms more per post, and that only the first syncs to iPhone and iPad
+    through iCloud while the others stay on this Mac (card 074).
+
+Consequences: section 2.0, REQ-USER-FILTERS and REQ-CONFIG-SYNC state the
+rule; `LocalQuestions` and its transition join sections 7 and 9; FILTER-01,
+FILTER-02 and PERF-10 cover the Mac's three questions; sync, history and
+export never carry a local question.
+
+Rejected:
+
+- Three synced filters per domain: iPhone and iPad would hold filters they
+  do not ask, and one configuration would dim differently on two devices.
+- Three questions on every platform: about 260 ms each on the floor
+  iPhone.
+- Local questions keyed by `FilterId`: a replacement from another device
+  would drop them.

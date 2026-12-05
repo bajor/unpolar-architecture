@@ -84,7 +84,7 @@ the floor devices against the limits its contract declares and charts each
 performance metric (078a, PERF-11, HIST-02), publishes a DecisionKit release
 from every green `main` (078b, REL-02), and the product (078c) and the
 training repository (078d) take each MINOR release on their own (PIN-01).
-Card 066a's tag step became 078b's release step, and card 079 now waits for 078c. On 2026-12-05 UTC the owner removed the journey repository `et/unpolar/unpolar-dss`: cards P01a, P03c, 066g and 066h and their follow-ups now write performance reports into `github.com/bajor/unpolar-performance` under `reports/<repo>/`, listed at <https://bajor.github.io/unpolar-performance/raporty.html>, and gate JRN-01 became PERF-12.
+Card 066a's tag step became 078b's release step, and card 079 now waits for 078c. On 2026-12-05 UTC the owner removed the journey repository `et/unpolar/unpolar-dss`: cards P01a, P03c, 066g and 066h and their follow-ups now write performance reports into `github.com/bajor/unpolar-performance` under `reports/<repo>/`, listed at <https://bajor.github.io/unpolar-performance/raporty.html>, and gate JRN-01 became PERF-12. The same day the owner let a domain's filter hold up to three questions on the Mac, of which only the first syncs and runs on iPhone and iPad (ADR-0045 decisions 8 to 10); cards 072a, 073, 073a, 074, 075, 078, 079 and 084 and their follow-ups changed.
 
 **[user requirement, 2026-11-18 UTC]** Group P runs first. It creates the
 generic simplicity and reuse skill first, then the monorepo, verification

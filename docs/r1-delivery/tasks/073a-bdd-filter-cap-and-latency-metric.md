@@ -38,8 +38,8 @@ Every scenario carries `@task-073a`; B1 and B2 also carry
   and the result equals the committed catalog (FILTER-02).
 - **B3.** Given a fixture device record that holds `item_latency_p95_ms`
   with one filter for one required device but not for another, when it is
-  validated against the task P09 record schema, then it fails naming the
-  device without the row.
+  validated against the task P09 record schema, then it fails naming the device without the row; so does a floor-Mac
+  record without the three-question row.
 - **B4.** Given a newest history record that misses the one-filter row for
   one device, and one that belongs to other code, when
   `make check-filter-latency` runs, then PERF-10 fails each, naming the

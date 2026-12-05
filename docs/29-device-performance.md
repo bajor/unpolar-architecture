@@ -129,7 +129,7 @@ kernel reports, rounded down to 10 MB.
   pressure. The measured pico peak with 8 sequences (413.8 MB) fits with about
   300 MB to spare, and the 2-sequence envelope of 30.4 needs less. Those peaks
   come from the short synthetic prompts of M-2026-11-11; the peak with a state
-  at the storage window and the page's one filter is unmeasured until the
+  at the storage window and the page's filter is unmeasured until the
   decision-runtime spike
   ([section 30.10](30-inference-placement.md#3010-the-decision-runtime-spike)).
 

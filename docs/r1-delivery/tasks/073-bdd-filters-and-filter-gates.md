@@ -10,7 +10,8 @@ status: Planned
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [073](073-filters-and-filter-gates.md) keeps filters immutable
-and user-owned, holds at most one filter per registrable domain, decides
+and user-owned, holds at most one filter per registrable domain, with up to three questions
+on the Mac of which only the first syncs, decides
 coverage in one pure gate and asks each item only the active filter of its
 page's domain, under the [follow-up protocol](../bdd-follow-ups.md).
 
@@ -38,7 +39,8 @@ carry `@REQ-AGENCY`.
   fixture site's domain is accepted.
 - **B4.** Given a page on `www.example.com`, with active filters for
   `example.com` and for another domain, when its items are evaluated, then
-  only the `example.com` filter is asked, one question per item, and a
+  only the `example.com` filter is asked, one question per item for a filter
+  of one question, and a
   covered item names it; a second fixture site on `example.com` asks the
   same filter.
 - **B5.** Given a covered item, when the user changes the threshold or the
@@ -71,6 +73,12 @@ carry `@REQ-AGENCY`.
   then only the new filter, with a new `FilterId`, is on `example.com`; a
   replace naming a filter the domain no longer holds is refused as stale.
 
+- **B11.** Given a Mac whose `example.com` filter holds three questions, when
+  a page on `example.com` is evaluated, then each item is asked the three
+  questions in order and is covered when any gate fires, naming the filter
+  and that question; a fourth question is refused; given the same
+  configuration synced to an iPhone, then the iPhone asks only the first,
+  and no sync record, history entry or export holds the second or third.
 ## Architecture scenarios
 
 - **A1.** Given a fixture file outside `FilterGate.covers` that compares a
@@ -98,7 +106,6 @@ On disposable branches:
 
 ## Acceptance
 
-The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B10, A1 to A3 and the deviations above. B6 takes its limits from
+The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to B11, A1 to A3 and the deviations above. B6 takes its limits from
 [section 7](../../07-module-catalog-contracts.md#common-contract-vocabulary);
 B7 and B9 check task 072a's port, unobservable before this task adds filters.

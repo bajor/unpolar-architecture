@@ -77,6 +77,15 @@ Every scenario carries `@task-074` and `@REQ-USER-FILTERS`; B1 also carries
   one answer is switched on and one off and writes no revision; when the
   user switches yes off, then no on, and saves, then the filter dims on no.
 
+- **B13.** Given the Mac editor on `x.com`'s filter, when the user adds a
+  second and a third question, then each has its own answers, dim switches,
+  threshold and counters, the first is marked as synced to iPhone and iPad,
+  and a fourth cannot be added; when the user opens the information button,
+  then it says that up to three questions are allowed, that each further
+  question makes filtering slower, about 170 ms more per post, and that only
+  the first syncs through iCloud. Given the iPhone editor on the same synced
+  filter, then it shows only the first question, and its information button
+  says why one question and that the Mac's other questions stay there.
 ## Architecture scenarios
 
 - **A1.** Given B2 to B5, B7 and B8, when the network traffic of the editor
@@ -107,9 +116,12 @@ On disposable branches:
 - Show the limit instead of the characters left, or hard-code the limit in
   the view: B12 fails.
 - Drop the information button or its reason: B12 fails.
+- Sync the second question, or allow a fourth on the Mac: B13 fails.
+- Show the Mac's explanation on the iPhone, or leave out that more questions
+  filter more slowly: B13 fails.
 
 ## Acceptance
 
-The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to B12, A1 to A3 and the deviations above. The covered item is dimmed on the
+The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to B13, A1 to A3 and the deviations above. The covered item is dimmed on the
 page only from task 075, which sends the presentation commands, and 075-bdd
 B1 checks that dim.

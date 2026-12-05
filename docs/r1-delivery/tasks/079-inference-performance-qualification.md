@@ -20,9 +20,10 @@ status: Planned
 ## Deliver
 
 1. Derive `item_latency_p95_max_ms` from task 078's per-item cost and the
-   owner's per-item latency target (a page asks one filter, ADR-0045), then
+   owner's per-item latency target (a page asks one question on iPhone and iPad and up to three on the Mac,
+   ADR-0045), then
    run PERF-01 and PERF-10 in this product's handler with the pinned engine
-   on the required devices, with one fixture filter at the longest allowed
+   on the required devices, with one fixture filter, three questions on the Mac, at the longest allowed
    question and answers and states at the storage window and at the median
    length.
 2. Run PERF-02's scroll session for 300 s on battery against the paused

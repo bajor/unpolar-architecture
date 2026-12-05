@@ -24,8 +24,8 @@ status: Planned
    [active-tab scheduler](../../30-inference-placement.md#active-tab-scheduling):
    only the foreground active tab submits, through its bounded queue, and a
    reply of an earlier activation token is discarded.
-2. Dim a covered item with the name of its page's domain's filter that
-   covers it ([ADR-0045](../../adr/0045-one-filter-per-domain.md)), and make every covered item revealable
+2. Dim a covered item with the name of its page's domain's filter, and on the
+   Mac of the question, that covers it ([ADR-0045](../../adr/0045-one-filter-per-domain.md)), and make every covered item revealable
    (REQ-REVEAL-PRECEDENCE).
 3. Add the AI notice to onboarding and Settings, and keep the collection-only
    wording on a platform whose model has not qualified.

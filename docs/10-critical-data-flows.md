@@ -61,8 +61,9 @@ Legend: --> device-local flow; ==> authorized external transfer
    Cancellation or insufficient evidence returns a typed unavailable result.
    Only an item without readable text skips inference; it is not dimmed.
 4. Pure policy combines the current filter revision, preferences and valid
-   observations: it dims when the domain's active filter's hiding probability
-   is above its threshold (8.3) and names that filter. A threshold or hiding-answer
+   observations: it dims when, for any question the device asks of the domain's active filter
+   (one on iPhone and iPad, up to three on the Mac), the hiding probability is
+   above that question's threshold (8.3), and names the filter and the question. A threshold or hiding-answer
    change re-applies the cached probabilities without inference. Missing evidence never implies safe
    content or permission to dim.
 5. The presentation adapter checks page, content and policy/model/reveal generations

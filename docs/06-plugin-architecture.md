@@ -319,7 +319,8 @@ site that is on is still read, classified and dimmed, with no minus control.
 Until a model is activated the UI says whether collection is on, not that
 filtering is running, and minus/undo works without predictions; on a platform whose model does not qualify, collection
 ships without dimming ([ADR-0034](adr/0034-inference-ships-in-r1.md), REL-01).
-Each registrable domain has at most one filter: the app's site settings and
+Each registrable domain has at most one filter, of one question on iPhone and
+iPad and up to three on the Mac: the app's site settings and
 the filter editor show, for each site, the filter of each of its domains,
 and adding a filter for a domain that has one offers to replace it
 ([section 30.5](30-inference-placement.md#305-filters-at-inference),
