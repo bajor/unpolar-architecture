@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_0139SVMe9YNZiCxgrsrvGeTd",
+  "agent_id": "a5a0a9a27a221f68e",
+  "subagent_type": "general-purpose",
+  "task_description": "Fact-check performance page numbers",
+  "token_usage": {
+    "input_tokens": 118,
+    "cache_creation_tokens": 313232,
+    "cache_read_tokens": 14710563,
+    "output_tokens": 86598,
+    "api_call_count": 59
+  },
+  "started_at": "2026-12-05T12:21:31.973609+01:00",
+  "completed_at": "2026-12-05T12:33:59.466111+01:00"
+}
