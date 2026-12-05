@@ -162,10 +162,11 @@ alternative for iPhone and iPad.
   model. Either changes the capture profile before task 029.
 - **Where it stands.** The first three candidates fail by 50.9 to 117.2 MB
   ([M-2026-11-26](measurements/2026-11-26-33-5-capture-tokenizer/index.md)).
-  The prebuilt mapped vocabulary costs 0.29 MB
-  ([M-2026-11-27](measurements/2026-11-27-33-5-mapped-vocabulary/index.md)),
-  but on the iPad and the Mac in an app process, not on the floor iPhone in
-  the handler this method names, so the pass rule is not yet met and the
+  The prebuilt mapped vocabulary costs 0.28 to 0.33 MB on the iPad and the Mac
+  ([M-2026-11-27](measurements/2026-11-27-33-5-mapped-vocabulary/index.md))
+  and 0.29 to 0.31 MB on the floor iPhone
+  ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)), but in an
+  app process, not in the handler this method names, so the pass rule is not yet met and the
   fallback above is not yet withdrawn.
 
 ## 33.6 Item arrival rate while scrolling
@@ -347,9 +348,8 @@ alternative for iPhone and iPad.
 - **Method.** Read its `provenance.json` and record the register status it
   supports. Convert the encoder and decision head to Core ML with an int8 or
   palettized variant, and compare its outputs with the published PyTorch
-  runtime on fixture requests. In the 33.4 handler, on the CPU, measure the
-  footprint, the load time and the per-item latency for 1, 5, 10 and 15
-  filters, the resident cost of its 256,000-token tokenizer and its Polish
+  runtime on fixture requests. In the 33.4 handler, on the CPU, measure the footprint, the load time and the per-item latency with no filter and
+  with one filter, the resident cost of its 256,000-token tokenizer and its Polish
   tokens per character, and whether the longest allowed answers of 33.7 fit its
   48-token option limit.
 - **Record.** As 33.3, plus conversion parity and the tokenizer rows.
@@ -428,9 +428,10 @@ What the results change, in the order the owner should read them:
    **offline** and mapping it costs 0.29 MB, over three fresh iPad processes
    with exact id parity
    ([M-2026-11-27](measurements/2026-11-27-33-5-mapped-vocabulary/index.md)).
-   That answers the memory objection, but in an app process on the iPad, not
-   in the handler on the floor iPhone that 33.5 names, so the experiment is
-   not closed.
+   The floor iPhone measured 0.29 to 0.31 MB
+   ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)). That
+   answers the memory objection, but in an app process, not in the handler
+   that 33.5 names, so the experiment is not closed.
 3. **33.18 fails its budget and passes its detection.** Redaction of a
    2,000-character item costs 2.3 to 10.4 ms p95 on the floor iPad, against a
    1 ms budget, and replaced 47 of 47 planted values including every Polish

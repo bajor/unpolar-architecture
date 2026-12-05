@@ -226,7 +226,8 @@ Tasks P09, P10, P12 and P17 need a runnable app, the physical devices and
 signing, so the toolchain (007), device-lab (017a) and app-shell (018) cards
 move into this group before them. Merged duplicates: 006 into P01, 014 into
 P14, 024 into P17, 026b into P09, and the skill sync of 015 into P03.
-P17 is the one parallel branch: task 001 depends on P16-bdd, so a missing
+P17 is the one parallel branch in this repository; 036a and 066c, the other
+two, run in the sites and inference repositories. Task 001 depends on P16-bdd, so a missing
 signing route blocks only P17, P17-bdd, task 063, which depends on P17-bdd,
 and the cards after 063.
 

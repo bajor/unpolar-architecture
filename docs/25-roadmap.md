@@ -85,7 +85,8 @@ is added here: the stock models R1 ships are not measured, and the pipeline
 measures the models it trains from R2 (8.9). Before R1 ships inference,
 add the inference harness, model-artifact pipeline and its skills:
 
-1. Energy and thermal cost of a scroll session with the maximum filter set,
+1. Energy and thermal cost of a scroll session with one filter, the most a
+   page asks ([ADR-0045](adr/0045-one-filter-per-domain.md)),
    A/B (section 29.7).
 2. The vocabulary trim that produces `pico-t`, the iOS default (8.10), and
    the app bundle size with it. **[measured 2026-11-24]** The trim is done and
@@ -93,9 +94,9 @@ add the inference harness, model-artifact pipeline and its skills:
 3. **The decision-runtime spike**
    ([section 30.10](30-inference-placement.md#3010-the-decision-runtime-spike)):
    conformance with the basal engine, `pico-t` memory and latency on the floor
-   devices, state reuse on pico, per-item latency by number of filters, and
-   the decision of `n_ctx`, `n_ubatch` and the latency budget (the per-site
-   filter cap is fixed at 10, [ADR-0039](adr/0039-filters-attach-to-sites.md)).
+   devices, state reuse on pico, per-item latency with no filter and with one, and
+   the decision of `n_ctx`, `n_ubatch` and the latency budget (a page asks at
+   most one filter, [ADR-0045](adr/0045-one-filter-per-domain.md)).
    It is a release blocker for both profiles.
 
 The experiments to run first, and what each failure changes in R1, are in

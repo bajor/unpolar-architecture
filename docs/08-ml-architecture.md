@@ -804,8 +804,8 @@ Rules:
      weights. Model files the apps already ship (stock pico on Mac, `pico-t`
      on iPhone and iPad) are listed by digest and not repeated. A personal or
      dataset-tuned release holds full fused files: a Mac GGUF of about 812 MB
-     and an iPhone and iPad GGUF of about 585 MB **[computed from the Q8_0
-     sizes; assumption: the trimmed size]**, and each device keeps its active
+     and an iPhone and iPad GGUF of about 576 MB **[computed from the measured
+     `pico-t` file, 575,619,136 bytes, M-2026-11-24]**, and each device keeps its active
      and previous models.
    - *Model choices.* The Mac choice and the iPhone and iPad choice are two
      settings in the user's private iCloud configuration sync: release digest,

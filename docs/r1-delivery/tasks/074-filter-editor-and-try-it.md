@@ -28,7 +28,9 @@ status: Planned
    filters of domains no site covers under "No site covers this domain".
 2. Edit one filter: the question, 2 to 5 answers the user edits, adds,
    removes and reorders, a dim switch on each answer, the threshold control,
-   and the character limits checked while typing. A new filter starts with
+   and the character limits and the English and Polish filter character set
+   ([ADR-0053](../../adr/0053-english-and-polish-filters.md)) checked while
+   typing, naming the first character the set refuses. A new filter starts with
    the answers yes, no and maybe, yes switched on and the threshold 0.8
    (ADR-0042).
 3. **[user requirement, 2026-12-03 UTC]** Each answer's dim switch says

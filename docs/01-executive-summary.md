@@ -76,10 +76,11 @@ move training into R1 ([release boundary](25-roadmap.md#254-releases-after-boots
    production runtime, energy and the qualifying tier are unmeasured until
    the decision-runtime spike
    ([section 30.10](30-inference-placement.md#3010-the-decision-runtime-spike)).
-2. Each active filter adds a question per item: the fixed cap of 10 per
-   site costs 4.2 to 4.4 s per item on the floor iPhone, so at ordinary feed
-   speeds many items scroll past undecided until the owner sets the latency
-   budget that 33.6 informs (30.5, [ADR-0039](adr/0039-filters-attach-to-sites.md)).
+2. Each item costs its state once plus one question for its domain's filter:
+   1,339 ms on the floor iPhone over a 256-token state, about 1.7 to 1.8 s in
+   a sustained session **[computed]**, so whether items scroll past undecided
+   at ordinary feed speeds depends on the arrival rate 33.6 measures and the
+   latency budget the owner sets (30.5, [ADR-0045](adr/0045-one-filter-per-domain.md)).
 3. macOS reports a handler memory limit that it did not enforce in the test;
    the Mac cap assumes it can be enforced.
 4. The stock models' answer quality is not measured. From R2 a trained

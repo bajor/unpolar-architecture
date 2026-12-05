@@ -2,7 +2,7 @@
 type: ADR
 status: Partly superseded
 supersedes: "0021"
-superseded_by: "0026 (device coverage only)"
+superseded_by: "0026 (device coverage) and 0032 (the iOS model)"
 ---
 # ADR-0023: Support every device; cap model size per platform
 
@@ -36,7 +36,9 @@ items, shorter inputs, CPU, pause) and fail open; they are never blocked.
 ## Consequences
 
 The iOS model must be small enough for the weakest supported device, so it is
-a compact encoder, not a language model. Older or low-RAM devices are
+a compact encoder, not a language model. Superseded on 2026-11-20 by
+[ADR-0032](0032-basal-runtime-prompts.md): the iOS model is `pico-t`, a basal
+GGUF decoder. Older or low-RAM devices are
 unmeasured; until measured they rely on the 30% iOS margin and runtime guards.
 Raising a cap is a protected change that needs a new measurement. Lowering the
 deployment target needs the probe re-run on that OS.

@@ -48,9 +48,13 @@ carry `@REQ-AGENCY`.
 - **B6.** Given, one per case, an empty question and one of 301 characters,
   one and six answers, two identical answers, an answer of 61 characters, an
   empty and a complete hiding set, a hiding answer the filter does not list,
-  and thresholds of 0.00, 1.00 and 0.83, when each is built into the
+  thresholds of 0.00, 1.00 and 0.83, and a question or an answer holding a
+  Cyrillic letter, a Han character or an emoji outside the English and Polish
+  filter character set of ADR-0053, when each is built into the
   `FilterDefinition` of an `AddFilter` command, then the construction is
-  refused naming its limit, and the filter revision is unchanged.
+  refused naming its limit, and the filter revision is unchanged. A question
+  and answers using every character of the set at their longest are
+  accepted.
 - **B7.** Given X with an active filter for `x.com` and a switched-off one
   for `twitter.com`, when the handler serves task 072a's `InferencePort`
   for a page on `x.com`, then a fake `DecisionEngine` at the pinned

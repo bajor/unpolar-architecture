@@ -62,8 +62,9 @@ Its feasibility tier has run on the floor Mac and the floor iPad
 ([M-2026-11-24](docs/measurements/2026-11-24-decision-runtime-spike/index.md)):
 `pico-t` exists and fits the iOS cap, the footprint that was unexplained is the
 Metal backend and the vocabulary, and one decoded state serves every filter of
-an item. The qualifying tier, the extension handler and the floor iPhone are
-still open.
+an item. The floor iPhone ran on 2026-11-27
+([M-2026-11-27](docs/measurements/2026-11-27-floor-iphone/index.md)); the
+qualifying tier and the extension handler are still open.
 
 ## Start here
 

@@ -17,6 +17,11 @@ nice-to-have, so the English row governs R1 and the Polish row is the cost of
 the nice-to-have. The non-Latin rows are informational: no shipped filter set
 targets those scripts.
 
+**[superseded 2026-12-05]** R1 is now built for English and Polish, so the
+Polish row governs, and filters may use only an English and Polish character
+set; every "English first" owner line below is historical
+([ADR-0053](../../adr/0053-english-and-polish-filters.md)).
+
 Captured 2026-11-26 UTC on the floor Mac. Inputs, tools and digests:
 [M-2026-11-26 harness](../2026-11-26-section-33-harness/index.md).
 

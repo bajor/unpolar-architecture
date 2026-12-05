@@ -26,7 +26,8 @@ The evaluation, with every source pinned, is
 - Stock `basal-omni-pico` fits the Mac handler **[measured]**. It does not
   fit the iOS handler as published: 137 to 176 MB after load against a
   130 MB cap, of which 87 to 125 MB is not explained by llama.cpp's logged
-  buffers **[measured; computed]**.
+  buffers **[measured; computed]**. M-2026-11-24 later explained it: the Metal
+  backend (74 to 76 MB) and the vocabulary (section 29.2).
 - In format 2 the state comes before the question, so one post is read once
   and each further question adds only its own tokens **[verified]**.
 - For pico on llama.cpp, several sequences in one `llama_decode` gave
@@ -109,7 +110,7 @@ Rejected:
   [section 30.10](../30-inference-placement.md#3010-the-decision-runtime-spike)
   sets the filter limit and the latency budget before R2.
 - The iOS model is a GGUF decoder of about 585 MB **[computed for 40,000 kept
-  tokens; assumption]** instead of a 29.5 MB Core ML encoder, so the iOS
+  tokens; assumption; measured on 2026-11-24 at 575,619,136 bytes]** instead of a 29.5 MB Core ML encoder, so the iOS
   artifact cap changes (section 29.3) and the app bundle grows. Whether
   `pico-t` fits the iOS handler is unproven; pico's unexplained residue makes
   a distilled student the likelier outcome **[assumption]**, and if neither
@@ -118,7 +119,8 @@ Rejected:
   its fused weights, with no training, so the derivation cost of Premium and
   self-hosted training largely disappears; it returns if a distilled student
   is needed. In exchange, a personal release holds full model files (about
-  812 MB for Mac and 585 MB for iPhone and iPad **[computed]**) instead of an
+  812 MB for Mac and 585 MB for iPhone and iPad **[computed; the measured
+  `pico-t` is 575,619,136 bytes]**) instead of an
   adapter of tens of MB.
 - Page text again shares a prompt with instructions (the user's question).
   The contract's zero-width-space neutralization of special tokens, its

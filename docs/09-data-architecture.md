@@ -204,8 +204,8 @@ R1; missing tokenization yields metadata-only capture, not deferred over-window 
 **[measured, 2026-11-27]** That qualification now looks affordable rather than
 doubtful: loading pico's vocabulary at run time costs 68.1 MB and does not fit,
 but the same vocabulary prebuilt and used from a read-only mapping costs
-**0.29 MB** beside the loaded engine on all three floor devices, with exact id
-parity
+**0.28 to 0.33 MB** beside the loaded engine on the three floor devices, in
+an app process, with exact id parity
 ([M-2026-11-27](measurements/2026-11-27-33-5-mapped-vocabulary/index.md)). It
 was measured in an app process, not in the handler, so the ledger entry is not
 yet qualified and the metadata-only fallback above still stands.

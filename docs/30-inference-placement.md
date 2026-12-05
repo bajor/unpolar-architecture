@@ -434,7 +434,7 @@ before the load and refuses to load without it, with the lifecycle row of
 | Size | 575,619,136 bytes at Q8_0 for 40,000 kept tokens **[measured, M-2026-11-24]**, under the 600 MB cap, which also bounds the cut-off from above (29.3) |
 | Runtime | llama.cpp `b12110` built from source with `GGML_METAL=OFF` and `GGML_BLAS=ON` (30.2), CPU, weights mapped from the App Group container (`load_mode = MMAP`), `use_extra_bufts = false`, `kv_unified` on, `n_seq_max` 2 (the state and one question), `n_outputs_max` 2, `n_rs_seq` 0, one sequence per `llama_decode`. Measured shapes: `n_ctx` 1,024 with `n_batch` 512 and `n_ubatch` 64 or 128, 4 threads **[measured, M-2026-11-24]**; the qualifying run sets the values that reach `perf/budgets.yaml` |
 | Memory | Peak **118.3 MB** on the floor iPad with `n_ctx` 1,024, `n_ubatch` 64 and ten active filters over a 358-token state, repeated over three fresh processes, against the 130 MB cap; 112.1 MB at `n_ctx` 512 with `n_ubatch` 64, 125.5 MB at `n_ctx` 1,024 with `n_ubatch` 128, and 138.9 MB at `n_ctx` 2,048 with `n_ubatch` 128, which is over the cap **[measured, M-2026-11-24, app process]**. Of the total, the vocabulary is 14.7 MB and the two recurrent states are 40.4 MB. Ledger in 29.4 |
-| Latency | Per item, ten real Polish filters with the state read once: **2,930 ms** at `n_ctx` 1,024 and `n_ubatch` 64 and 2,846 ms at `n_ubatch` 128 over a 358-token state, 2,077 ms over a 231-token state **[measured, M-2026-11-24, floor iPad]**. A question costs 164 to 196 ms whatever the state length, so the cost is the state prefill once plus a constant per filter (30.5 item 10). The floor iPhone, measured 2026-11-27, takes **4,170 to 4,400 ms** per item for ten Polish filters over a 256-token state in three fresh processes ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)) |
+| Latency | Per item, ten real Polish filters with the state read once: **2,930 ms** at `n_ctx` 1,024 and `n_ubatch` 64 and 2,428 ms at `n_ubatch` 128 over a 358-token state, 2,846 ms over a 407-token state and 2,077 ms over a 231-token state **[measured, M-2026-11-24, floor iPad]**. A question costs 164 to 196 ms whatever the state length, so the cost is the state prefill once plus a constant per filter (30.5 item 10). The floor iPhone, measured 2026-11-27, takes **4,170 to 4,400 ms** per item for ten Polish filters over a 256-token state in three fresh processes, and 1,339 ms with one filter, the most a page asks since [ADR-0045](adr/0045-one-filter-per-domain.md) ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)) |
 | Fallback inside the profile | None: there is no second model. The governor shrinks the prefetch window, then pauses, and items stay visible (29.9) |
 
 Rejected for iOS: pico as published (every iPhone run killed and iPad runs
@@ -859,8 +859,8 @@ answer the measurable items before the backlog builds on them are defined in
 2. iPhone P1: lifetime with the model resident under iOS 27 rules.
 3. Mac P1: lifetime with pico resident, and whether macOS enforces its
    1,000 MiB ledger limit under memory pressure.
-4. Energy: a 5-minute battery run with the maximum number of active filters
-   on each floor device.
+4. Energy: a battery run with one active filter on each floor device, long
+   enough for two battery-level steps, about 35 minutes (29.7).
 5. Hidden-page, background and locked states; handler lifetime beyond 300 s.
 6. The increased-memory-limit entitlement on the extension (informational; no
    design depends on it).
@@ -875,8 +875,8 @@ answer the measurable items before the backlog builds on them are defined in
     `provenance.json` and enter it in the register or exclude it (LIC-01);
     convert it to Core ML and match its Python reference within MODEL-05's
     tolerance; measure the handler footprint, the tokenizer's resident cost,
-    Polish tokens per character and per-item latency for 1, 5, 10 and 15
-    filters on the floor iPhone and iPad. Then the owner decides whether a
+    Polish tokens per character and per-item latency with no filter and with
+    one filter on the floor iPhone and iPad. Then the owner decides whether a
     non-basal model may run on iPhone and iPad (REQ-BASAL-MODELS,
     REQ-ONE-TRAINING); this experiment measures device cost only. Answer
     quality is measured only by the training pipeline, for the models it
@@ -936,7 +936,7 @@ the floor Mac and the floor iPad only:
 | 2 Trim | Done. `pico-t` exists: 40,000 kept tokens, 39,433 merges, 575,619,136 bytes. Fed identical token pieces it matches pico bit for bit; fed the same text it does not, because no realistic prompt tokenizes identically, and the answers move by up to 0.38 (8.10) |
 | 3 Memory | Answered for the Mac and the iPad, and the breakdown by step found that the unexplained footprint is the Metal backend and the vocabulary (30.1). The floor iPhone followed on 2026-11-27 ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)); the handler stays open |
 | 4 State reuse | Answered: the sequence copy is exact and cheapest (30.5 item 5) |
-| 5 Latency | Answered for 1 and 10 filters on the Mac and the iPad, with the corrected cost model (30.5 item 10), and for 1, 5, 10 and 15 filters on the floor iPhone on 2026-11-27 ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)). The Mac and iPad 5 and 15 filter points stay open. On 2026-11-29 the Mac build took Metal (ADR-0037 decision 2), so every Mac row is re-measured on that build |
+| 5 Latency | Answered for 1 and 10 filters on the Mac and the iPad, with the corrected cost model (30.5 item 10), and for 1, 5, 10 and 15 filters on the floor iPhone on 2026-11-27 ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)). On 2026-11-29 the Mac build took Metal (ADR-0037 decision 2), so every Mac row is re-measured on that build. Since ADR-0045 a page asks one filter, so the qualifying run measures no filter and one |
 | 6 Tokenizer on the host | Answered: the full and the trimmed tokenizer load without weights and give llama.cpp's token IDs |
 | 7 Decision | Open. `pico-t` is the candidate to qualify; every value stays `null` until the qualifying tier runs |
 
@@ -956,7 +956,8 @@ the floor Mac and the floor iPad only:
 4. **State reuse.** Sequence copy and saved sequence state on pico and
    `pico-t`: the probabilities equal those of prompts decoded from their
    first token within the MODEL-05 tolerance; cost of each.
-5. **Latency.** Per-item p50 and p95 for 1, 5, 10 and 15 active filters,
+5. **Latency.** Per-item p50 and p95 with no filter and with one filter, the
+   most a page asks ([ADR-0045](adr/0045-one-filter-per-domain.md)),
    with the state at the storage window and at the median fixture length, on
    all three devices, with the R1 builds of 30.2: Metal on the Mac, with
    the CPU reference beside it (30.4), and no Metal on iPhone and iPad.

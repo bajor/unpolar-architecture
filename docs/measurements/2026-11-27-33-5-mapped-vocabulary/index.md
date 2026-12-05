@@ -148,7 +148,7 @@ cent of the merges.
 file-backed mapping is not charged to `phys_footprint`, so only the pages the
 process dirties count. Nothing here inspected page state, with `vmmap` or
 otherwise; the inference rests on the number above and on `pico-t`, which
-costs 17.3 MB of footprint while its file is 549 MB, a ratio
+costs 17.3 MB of footprint while its file is 549 MiB (575.6 MB), a ratio
 [the harness record](../2026-11-26-section-33-harness/index.md) already
 depends on. If the inference were wrong the measurement would still stand,
 because the cap is set on footprint.

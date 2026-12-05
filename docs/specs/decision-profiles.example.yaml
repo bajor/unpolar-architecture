@@ -105,7 +105,7 @@ profiles:
         charge: steady
         load: pico-t
         max_bytes: 9856614
-        source: measured M-2026-11-24 llama.cpp log 9.4 MiB at n_ubatch 64 with n_outputs_max 2; 15.7 MiB at 128, and 503.0 MiB at 512 when n_outputs_max is left at its default
+        source: measured M-2026-11-24 llama.cpp log 9.4 MiB at n_ubatch 64 with n_outputs_max 2; 16.1 MiB at 128, and 503.0 MiB at 512 when n_outputs_max is left at its default
       - id: blas-scratch-during-decode
         owner: BasalRuntime
         kind: buffer

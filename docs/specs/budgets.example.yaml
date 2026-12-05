@@ -4,7 +4,7 @@ measurement: docs/measurements/2026-11-11-extension-model-load/index.md
 devices:
   floor-iphone:
     model: iPhone18,4
-    os_build: 24B119
+    os_build: 24B156  # iOS 27.2.1 since 2026-11-26; M-2026-11-10 and M-2026-11-11 ran 24B119
     required: true
   floor-ipad:
     model: iPad15,3
@@ -132,5 +132,5 @@ budgets:
     redaction_p95_ms_per_item:
       max: 1.0
       item_chars: 2000
-      timeout_ms: 20
+      timeout_ms: null  # the 33.18 harness used 20 ms; the product value is the owner's (task 026c)
       max_regression_pct: null

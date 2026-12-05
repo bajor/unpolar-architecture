@@ -105,9 +105,12 @@ inference budgets and model checks before R1 ships inference
 ([ADR-0034](adr/0034-inference-ships-in-r1.md), [scope](20-enforcement.md#203-gate-catalog)).
 The example ledger's inference totals do not measure the R1 capture
 tokenizer. **[measured]** It need not cost much: pico's vocabulary prebuilt
-and used from a read-only mapping adds 0.29 MB beside the loaded engine on
-all three floor devices, against 68.1 MB when llama.cpp loads it
-([M-2026-11-27](measurements/2026-11-27-33-5-mapped-vocabulary/index.md)).
+and used from a read-only mapping adds 0.28 to 0.33 MB beside the loaded
+engine in an app process on the three floor devices (0.28 to 0.29 MB on the
+iPad, 0.33 MB on the Mac, 0.29 to 0.31 MB on the iPhone), against 68.1 MB
+when llama.cpp loads it
+([M-2026-11-27](measurements/2026-11-27-33-5-mapped-vocabulary/index.md),
+[floor iPhone](measurements/2026-11-27-floor-iphone/index.md)).
 That is an app process, not the handler.
 
 | Profile | Limit basis | Peak handler footprint cap | Model artifact cap | Measured candidate |
@@ -126,7 +129,7 @@ kernel reports, rounded down to 10 MB.
   pressure. The measured pico peak with 8 sequences (413.8 MB) fits with about
   300 MB to spare, and the 2-sequence envelope of 30.4 needs less. Those peaks
   come from the short synthetic prompts of M-2026-11-11; the peak with a state
-  at the storage window and the maximum filter set is unmeasured until the
+  at the storage window and the page's one filter is unmeasured until the
   decision-runtime spike
   ([section 30.10](30-inference-placement.md#3010-the-decision-runtime-spike)).
 
@@ -251,7 +254,7 @@ from these:
 
 | Class | Device | Measured identity | Role |
 |---|---|---|---|
-| Floor iPhone | iPhone Air | `iPhone18,4`, iOS 27.2 | Required; measured |
+| Floor iPhone | iPhone Air | `iPhone18,4`, iOS 27.2.1 (`24B156`) since 2026-11-26; iOS 27.2 (`24B119`) in M-2026-11-10 and M-2026-11-11 | Required; measured |
 | Floor iPad | iPad Air M3 | `iPad15,3`, iPadOS 26.6.2 | Required; measured (iPadOS 26, so no iOS 27 Neural Engine rules) |
 | Floor Mac | MacBook Air M4 16 GB | `Mac16,12` | Required; measured |
 
@@ -446,12 +449,19 @@ and from the product ledger.
 | Signal | Action |
 |---|---|
 | Before a model load: available memory (`os_proc_available_memory()` on iOS, `limit_bytes_remaining` on macOS) below 1.3 times the load reservation, or the current footprint plus the reservation above the profile cap | Skip ML for this request; report "paused: memory" |
-| Footprint above 80% of the profile cap | Drop the result cache |
-| Footprint above 90% of the profile cap, or a memory warning | Unload the model |
+| Footprint between items above 80% of the profile cap | Drop the result cache |
+| Footprint between items above 90% of the profile cap, or a memory warning | Unload the model |
 | A new process finds the in-flight marker of a process that died during inference (30.6) | Step down one level: prefetch window to visible items only, then one item per native message; two such deaths within 60 s pause ML for the page |
 | Per-item latency above budget for N consecutive items | Step down one level as above; then pause. Never skip a filter, shorten a question or cut the state (30.5) |
 | Thermal state serious or critical; Low Power Mode on | Pause inference (user can opt back in for Low Power Mode) |
 | Model larger than the profile cap | `ArtifactValidation` rejects it; never loaded (MODEL-03) |
+
+**[design choice, 2026-12-05]** The two footprint signals read the footprint
+between items, never during a decode. Every measured `pico-t` decode peak at
+`n_ctx` 1,024 (118.3 to 127.7 MB) is above 90% of the 130 MB cap, so a
+reading during a decode would unload the model on every item; the decode
+peak is bounded by the ledger (PERF-03) and the device peak (PERF-01)
+instead.
 
 **[measured, 2026-11-27] The latency trigger is the right one, and its
 budget must be the sustained figure.** On the floor iPhone a continuous
@@ -507,5 +517,6 @@ PERF-03; the load guard refuses the pico load when available memory is below
 when footprint plus reservation exceeds 730 MB; repacking, Metal on iOS, a
 Mac item without GPU execution evidence or two sequences in one
 `llama_decode` fail PERF-08; a NaN readout fails MODEL-05; a per-item native message
-fails PERF-05 and PERF-06; a seeded slowdown fails PERF-01 on the floor iPhone;
+fails PERF-05 and PERF-06; a seeded slowdown fails PERF-01 on the floor iPhone; a footprint read during
+a decode never unloads the model;
 no required device row is skipped silently.

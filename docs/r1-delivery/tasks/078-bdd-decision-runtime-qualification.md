@@ -34,8 +34,7 @@ Every scenario carries `@task-078`; B2 to B4, B8 and B9 also carry
   shape, on the Mac once on the Metal build and once on the CPU reference
   (`@device`).
 - **B3.** Given a run, when its dated measurement record is written, then it
-  holds the footprint by step, the kernel peak, the per-item latency against
-  the number of active filters, state reuse, the tokenizer rows and every
+  holds the footprint by step, the kernel peak, the per-item latency with no filter and with one filter, state reuse, the tokenizer rows and every
   failure, and for the Mac the wired pages and every option probability of
   both builds (`@device`).
 - **B4.** Given a locked device, a missing kernel record, a watchdog

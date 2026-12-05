@@ -51,8 +51,10 @@ Three readings matter more than the spread:
   costs 1.166 ms for the scan and 2.326 ms with the rescan, so no
   implementation detail can bring the current configuration under the budget.
 - **Phone numbers dominate.** The phone-heavy item costs eight times the plain
-  item. Dropping `.phoneNumber` would meet the budget and lose the class with
-  the most planted matches, which the owner has already decided to keep.
+  item. Dropping `.phoneNumber` would meet the budget and lose the class with the
+  most planted matches, which the owner has already decided to keep.
+  **[corrected 2026-12-05]** It would not meet it: the first reading above
+  puts the floor at 1.166 ms for the scan alone and 2.326 ms with the rescan.
 - **The first call is slow.** 14.55 ms on the iPad, and one Mac first call
   reached 57.90 ms. Since redaction runs when the user taps minus, the first
   tap after launch pays this.

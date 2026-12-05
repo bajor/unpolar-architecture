@@ -6,7 +6,8 @@ tokenizer while `pico-t` is loaded, inside 130 MB?
 
 **Result: fail for all three candidates measured here, and superseded in
 part.** A fourth candidate, the same vocabulary prebuilt and mapped, was
-measured on 2026-11-27 and **passes** at 0.16 MB:
+measured on 2026-11-27 and **passes** at 0.16 MB (that first build's parity
+pass differed; the rebuild with exact parity costs 0.28 to 0.33 MB):
 [M-2026-11-27](../2026-11-27-33-5-mapped-vocabulary/index.md). What follows
 stands as the record of why the three run-time candidates fail. With `pico-t` loaded and one
 item decoded, adding pico's 248,320-token vocabulary costs 68.1 MB on the iPad

@@ -155,7 +155,8 @@ within the existing 730 MB Mac and 130 MB mobile footprint caps.
    memory ledger, its measured engine peak and the measurements behind them.
    The product owns the handler's peak footprint cap per platform, its own
    ledger entries (handler baseline, result cache, redactor and capture
-   tokenizer), the per-item latency budget, `max_active_filters`, and the
+   tokenizer), the per-item latency budget, `max_active_filters` (gone since
+   [ADR-0045](0045-one-filter-per-domain.md): a page asks one filter), and the
    collection, scroll and energy budgets. PERF-03 in the product adds the
    pinned profile's engine peak to its own entries
    ([section 29.4](../29-device-performance.md#294-memory-ledger-and-weight-mapping)).
