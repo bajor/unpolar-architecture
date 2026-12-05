@@ -30,7 +30,7 @@ practical so failures are caught before a Buildkite run. This task absorbs task
    checks for the pushed commit. A second `make bootstrap` changes nothing.
 2. Every check is one script called through a `make` target. Hooks and
    Buildkite steps call the same targets; no check logic lives in hook files or
-   pipeline YAML. The one hook-only target is `make check-journey` (JRN-01,
+   pipeline YAML. The one hook-only target is `make check-perf-reports` (PERF-12,
    [section 20.2](../../20-enforcement.md#202-layers)).
 3. List every rule in the root and nested `AGENTS.md` files in the gate catalog
    as: automated (gate, command, stage), automated by a named later task, or

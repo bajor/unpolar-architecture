@@ -48,18 +48,21 @@ setup or auth. Post review feedback with `entire trail finding`, not comments.
 Commit and push verified work without waiting for confirmation, then walk the
 user through the diff.
 
-Before every push, run the verification skill
-[`verify-dss-journey`](.agents/skills/verify-dss-journey/SKILL.md). It records
-the pushed range in `et/unpolar/unpolar-dss`, the journey behind a Data Science
-Summit talk. Its check is `scripts/check.py --covers <SHA>` in that repository,
-which fails when the record does not reach the pushed commit. It is a workflow
-rule of this repository, not a product rule, so `docs/20-enforcement.md` does
-not list it for this repository; its gate JRN-01 covers the product,
-inference and training repositories, whose skills R1 cards P03c, 066g and
-066h add after card P01a extends the journey. Those skills record
-performance only, with the commits and causes behind it.
+**Limits page and performance reports.** The open page
+<https://bajor.github.io/unpolar-performance/> (repository
+`github.com/bajor/unpolar-performance`) explains each limit of this
+architecture, what causes it, what was measured against it and which
+optimizations are open, and lists the performance reports of the R1
+repositories at <https://bajor.github.io/unpolar-performance/raporty.html>. After a push that changes a limit, a measurement,
+an experiment or a decision behind them, run that repository's
+[`refresh-limits`](https://github.com/bajor/unpolar-performance/blob/main/.agents/skills/refresh-limits/SKILL.md)
+skill. That is guidance, not a gate: the page restates this architecture,
+which wins when they differ. The reports of the product, inference and
+training repositories are gate PERF-12, which R1 cards P01a, P03c, 066g and
+066h deliver; this repository writes none, because it measures nothing.
 
-This repository's skills live in `.agents/skills/`, and `.claude/skills` is a
-link to it. Which harness reads which path, and the evidence,
+This repository has had no skill of its own since 2026-12-05, when the
+journey skill went with its repository. A new one goes under
+`.agents/skills/`, and `.claude/skills` is a link to it. Which harness reads which path, and the evidence,
 is in [section 21.3](docs/21-skills.md#213-harness-discovery). Edit a skill
 only under `.agents/skills/`.

@@ -19,7 +19,7 @@ handler only from then on.
 
 - [Agent protocol](../agent-protocol.md)
 - [ADR-0052](../../adr/0052-engine-releases-flow-into-the-app.md) and [ADR-0037](../../adr/0037-inference-repository.md) decision 6
-- [Task 069a](069a-inference-metrics-history.md), whose `metrics-history` skill and history format this task extends, and the record fields of [task P01a](P01a-journey-for-every-repository.md#terms)
+- [Task 069a](069a-inference-metrics-history.md), whose `metrics-history` skill and history format this task extends, and the record fields of [task P01a](P01a-performance-reports-for-every-repository.md#terms)
 - [Task 078](078-decision-runtime-qualification.md), whose protocol and values every push now repeats
 - [Validation protocol](../../29-device-performance.md#298-validation-protocol-and-pass-or-fail) and [the Metal build in the Safari handler](../../30-inference-placement.md#the-metal-build-in-the-safari-handler)
 

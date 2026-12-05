@@ -21,7 +21,7 @@ the dependency authority ([agent protocol](agent-protocol.md)). BDD-01 in the
 - Frontmatter: the source's `trail`; `repository`, where the scenarios live,
   which is the source's repository except for P00, whose generic skill is
   verified as vendored and locked in `et/unpolar/unpolar` (task P03), and
-  P01a, whose journey repository has no Gherkin runner, so P01a-bdd drives a
+  P01a, whose repository `unpolar-performance` has no Gherkin runner, so P01a-bdd drives a
   checkout of it from `et/unpolar/unpolar`;
   `depends_on` ([order](#order)); `verifies`, the source ID; and `status`.
 - Sections: Read first; a Runner section in a follow-up that adds a runner,
@@ -49,7 +49,7 @@ Exceptions:
    P00-bdd depends on P08-bdd, and task 007 waits for P07-bdd.
 2. Only its own follow-up waits for each of P03b, 036b, 066d, 066e, 066f,
    069a and 078d, and no card waits for those follow-ups. P03b-bdd depends on P08-bdd
-   as well, for the runner. The journey cards follow the same rule: only its
+   as well, for the runner. The performance report cards follow the same rule: only its
    own follow-up waits for each of P03c, 066g and 066h. P01a keeps its
    prerequisite P01 like the P01 to P08 cards; P03c depends on it, P01a-bdd
    depends on P08-bdd for the runner, and 066g and 066h depend on

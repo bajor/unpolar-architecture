@@ -33,7 +33,7 @@ to the code tested, and blocks trail creation when a result is missing.
    case, raw samples, statistics, budget and outcome, the baseline record it
    was compared with, and the tested code: full commit, tree hash excluding
    evidence directories, and build digest. Each value carries the record
-   fields of [task P01a](P01a-journey-for-every-repository.md#terms). Import
+   fields of [task P01a](P01a-performance-reports-for-every-repository.md#terms). Import
    task 018's record as the first baseline. Keep device identifiers out.
    **[design choice, 2026-12-03 UTC]** Keep the record of a failing run
    too, and never delete or rewrite a record: a failure stays on record, as
@@ -67,7 +67,7 @@ to the code tested, and blocks trail creation when a result is missing.
    Add its path to `verification_skills` (SKL-02, task P03a).
    **[design choice, 2026-12-03 UTC]** For a value past its threshold,
    either way, it investigates as section 29.8.1 step 4 asks and writes the
-   record's `cause` ([task P01a](P01a-journey-for-every-repository.md#terms)).
+   record's `cause` ([task P01a](P01a-performance-reports-for-every-repository.md#terms)).
    From any profile it read it saves the heaviest call paths as a text
    file in `performance/profiles/`, named after the record and registered
    with `performance/measurements/` as `docs` evidence: one line per path

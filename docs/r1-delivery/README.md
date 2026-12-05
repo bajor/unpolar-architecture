@@ -84,8 +84,7 @@ the floor devices against the limits its contract declares and charts each
 performance metric (078a, PERF-11, HIST-02), publishes a DecisionKit release
 from every green `main` (078b, REL-02), and the product (078c) and the
 training repository (078d) take each MINOR release on their own (PIN-01).
-Card 066a's tag step became 078b's release step, and card 079 now waits for
-078c.
+Card 066a's tag step became 078b's release step, and card 079 now waits for 078c. On 2026-12-05 UTC the owner removed the journey repository `et/unpolar/unpolar-dss`: cards P01a, P03c, 066g and 066h and their follow-ups now write performance reports into `github.com/bajor/unpolar-performance` under `reports/<repo>/`, listed at <https://bajor.github.io/unpolar-performance/raporty.html>, and gate JRN-01 became PERF-12.
 
 **[user requirement, 2026-11-18 UTC]** Group P runs first. It creates the
 generic simplicity and reuse skill first, then the monorepo, verification
@@ -132,7 +131,7 @@ group. Use the installed Entire help for publication and authorization rules.
 
 | Group | Intent | Tasks | Target repository |
 |---|---|---|---|
-| P | Monorepo, verification workflow and delivery | P00 to P17, P01a, P03a, P03b and P03c, with 007, 017a and 018 moved here | P00 in `bajor/skills`; P01a in `et/unpolar/unpolar-dss`; remaining tasks in `et/unpolar/unpolar` after authorization; P06 also needs a `bajor/skills` PR |
+| P | Monorepo, verification workflow and delivery | P00 to P17, P01a, P03a, P03b and P03c, with 007, 017a and 018 moved here | P00 in `bajor/skills`; P01a in `github.com/bajor/unpolar-performance`; remaining tasks in `et/unpolar/unpolar` after authorization; P06 also needs a `bajor/skills` PR |
 | A | Make the R1 contract implementable | 001 to 005 | `et/unpolar/unpolar`, in `docs/architecture/` |
 | B | Repository and verification foundation | 008 to 013, with 010a, 015, 016 | `et/unpolar/unpolar` |
 | C | Apple/Safari foundations and qualification | 017, 019 to 023, 025 to 026a | `et/unpolar/unpolar` |
@@ -211,8 +210,7 @@ earlier card's follow-up: 037 waits for 036a, 045a for 045, 072a for 072,
 Not drawn: the skill cards P03b, 036b, 066d, 066e, 066f and 069a. P03b
 starts after P03a; each other starts after the follow-up of the card its
 depends_on names (036a, 066c, 066b, 066b and 069). Only its own follow-up
-waits for one. Also not drawn: the journey cards. P01a, in the journey
-repository, starts after P01; P03c after P03a and P01a; P01a-bdd after
+waits for one. Also not drawn: the performance report cards. P01a, in `unpolar-performance`, starts after P01; P03c after P03a and P01a; P01a-bdd after
 P08-bdd; P03c-bdd after P01a-bdd; 066g and 066h after P01a-bdd and the
 follow-up of 066c and 066b. Only its own follow-up waits for each of P03c,
 066g and 066h. Also not drawn: card 078d, in the training repository, which
@@ -233,12 +231,12 @@ and the cards after 063.
 
 - [P00 Simplicity and reuse verification skill](tasks/P00-simplicity-and-reuse-verification.md); follow-up [P00-bdd](tasks/P00-bdd-simplicity-and-reuse-verification.md)
 - [P01 Monorepo, architecture import and protected first merge](tasks/P01-monorepo-and-architecture-import.md); follow-up [P01-bdd](tasks/P01-bdd-monorepo-and-architecture-import.md)
-- [P01a Journey of each repository's performance](tasks/P01a-journey-for-every-repository.md), in the journey repository; follow-up [P01a-bdd](tasks/P01a-bdd-journey-for-every-repository.md)
+- [P01a Performance reports of each repository](tasks/P01a-performance-reports-for-every-repository.md), in `unpolar-performance`; follow-up [P01a-bdd](tasks/P01a-bdd-performance-reports-for-every-repository.md)
 - [P02 R1 component layout and owners](tasks/P02-r1-component-layout.md); follow-up [P02-bdd](tasks/P02-bdd-r1-component-layout.md)
 - [P03 Locked generic skills and discovery](tasks/P03-skill-lock-and-discovery.md); follow-up [P03-bdd](tasks/P03-bdd-skill-lock-and-discovery.md)
 - [P03a Verification skills cannot be changed by their own change](tasks/P03a-verification-skill-immutability.md); follow-up [P03a-bdd](tasks/P03a-bdd-verification-skill-immutability.md)
 - [P03b Architecture-diagram verification skill](tasks/P03b-architecture-diagram-skill.md); follow-up [P03b-bdd](tasks/P03b-bdd-architecture-diagram-skill.md)
-- [P03c Performance journey skill for the product repository](tasks/P03c-product-journey-skill.md); follow-up [P03c-bdd](tasks/P03c-bdd-product-journey-skill.md)
+- [P03c Performance report skill for the product repository](tasks/P03c-product-performance-report-skill.md); follow-up [P03c-bdd](tasks/P03c-bdd-product-performance-report-skill.md)
 - [P04 Drift skills for feature and contract components](tasks/P04-feature-drift-skills.md); follow-up [P04-bdd](tasks/P04-bdd-feature-drift-skills.md)
 - [P05 Drift skills for platform and performance components](tasks/P05-platform-drift-skills.md); follow-up [P05-bdd](tasks/P05-bdd-platform-drift-skills.md)
 - [P06 Root readability and complexity review](tasks/P06-readability-review-skill.md); follow-up [P06-bdd](tasks/P06-bdd-readability-review-skill.md)
@@ -348,13 +346,13 @@ comparisons to collection workloads before collection-core work proceeds.
 
 - [066c Inference repository and its pipeline](tasks/066c-inference-repository.md), in the inference repository; follow-up [066c-bdd](tasks/066c-bdd-inference-repository.md)
 - [066d Inference architecture-diagram skill](tasks/066d-inference-architecture-diagram-skill.md), in the inference repository; follow-up [066d-bdd](tasks/066d-bdd-inference-architecture-diagram-skill.md)
-- [066g Inference performance journey skill](tasks/066g-inference-journey-skill.md), in the inference repository; follow-up [066g-bdd](tasks/066g-bdd-inference-journey-skill.md)
+- [066g Inference performance report skill](tasks/066g-inference-performance-report-skill.md), in the inference repository; follow-up [066g-bdd](tasks/066g-bdd-inference-performance-report-skill.md)
 - [066 Model artifact contract](tasks/066-model-artifact-contract.md), in the inference repository; follow-up [066-bdd](tasks/066-bdd-model-artifact-contract.md)
 - [066a Published and tagged model import contract](tasks/066a-published-model-import-contract.md), in the inference repository; follow-up [066a-bdd](tasks/066a-bdd-published-model-import-contract.md)
 - [066b Training repository and its pin](tasks/066b-training-repository-and-pin.md), in the training repository; follow-up [066b-bdd](tasks/066b-bdd-training-repository-and-pin.md)
 - [066e Training architecture-diagram skill](tasks/066e-training-architecture-diagram-skill.md), in the training repository; follow-up [066e-bdd](tasks/066e-bdd-training-architecture-diagram-skill.md)
 - [066f Training metrics history](tasks/066f-training-metrics-history.md), in the training repository; follow-up [066f-bdd](tasks/066f-bdd-training-metrics-history.md)
-- [066h Training performance journey skill](tasks/066h-training-journey-skill.md), in the training repository; follow-up [066h-bdd](tasks/066h-bdd-training-journey-skill.md)
+- [066h Training performance report skill](tasks/066h-training-performance-report-skill.md), in the training repository; follow-up [066h-bdd](tasks/066h-bdd-training-performance-report-skill.md)
 - [067 Format-2 runtime and readout](tasks/067-format2-runtime-and-readout.md), in the inference repository; follow-up [067-bdd](tasks/067-bdd-format2-runtime-and-readout.md)
 - [068 Tokenizer binding](tasks/068-tokenizer-binding.md), in the inference repository; follow-up [068-bdd](tasks/068-bdd-tokenizer-binding.md)
 - [069 Runtime build and envelope](tasks/069-runtime-build-and-envelope.md), in the inference repository; follow-up [069-bdd](tasks/069-bdd-runtime-build-and-envelope.md)

@@ -42,7 +42,7 @@ numbers. Only its follow-up card waits for this one.
    (BUDGET-03), and the `bench/` results for any measured path the change
    touched.
    **[design choice]** Each value carries the record fields of [task
-   P01a](P01a-journey-for-every-repository.md#terms). Its `threshold_pct`
+   P01a](P01a-performance-reports-for-every-repository.md#terms). Its `threshold_pct`
    tells a real change from run-to-run noise: `0` for a value the same
    inputs reproduce exactly, such as a size or a readout; for a timing or
    memory value, the largest difference in percent between the median of

@@ -108,7 +108,7 @@ would crowd agent context), personal and unrelated skills, and
 | [`handler-limit-probe`](../agents/unpolar/.agents/skills/handler-limit-probe/SKILL.md) (draft) | Re-measure the handler limit and memory charging after an OS update or on a new device class; check caps against 70% of the limit |
 | `safari-extension-debug` | Attach to the extension process, read logs, reproduce message-path failures |
 | `architecture-diagram` | Regenerate `docs/architecture/diagrams/architecture.svg` from the build manifests and commit the updated diagram in the same change when it differs (DIAG-01); task P03b creates it with `create-verification-skill` |
-| `verify-dss-journey` | Record the performance of each push in the `et/unpolar/unpolar-dss` journey, and no other value: every value of the `perf-check` records the push added, with its delta, regressions and improvements, and the story behind them: what each commit changed and why each regression and improvement happened (JRN-01). Task P03c writes it after task P01a gives the journey one performance chain per repository |
+| `perf-report` | Report the performance of each push in `github.com/bajor/unpolar-performance` under `reports/unpolar/`, listed at <https://bajor.github.io/unpolar-performance/raporty.html>, and no other value: every value of the `perf-check` records the push added, with its delta, regressions and improvements, and the story behind them: what each commit changed and why each regression and improvement happened (PERF-12). Task P03c writes it after task P01a gives `unpolar-performance` one report chain per repository |
 
 The training, inference and sites repositories keep their own local skills
 under their own `.agents/skills/`, by these same rules, and vendor generic
@@ -117,8 +117,7 @@ skill over its own manifests and `docs/diagrams/` (tasks 036b, 066d and
 066e), and the training and inference repositories hold a `metrics-history`
 skill recording the current metrics with the UTC time and the measured
 commit before every push (HIST-01, tasks 066f and 069a), and a
-`verify-dss-journey` skill recording that history's values, and the
-commits behind them, in the journey (JRN-01, tasks 066g and 066h); the
+`perf-report` skill reporting that history's values, and the commits behind them, in `unpolar-performance` (PERF-12, tasks 066g and 066h); the
 sites repository has none, because it has no performance source. No local
 skill is
 shared between repositories: each is

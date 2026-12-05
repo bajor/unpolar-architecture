@@ -34,8 +34,7 @@ carries a REQ tag; B7 also carries `@agent`.
   it lists every bundled model with its license, source and SHA-256 from the
   manifest, and a model missing from the page fails.
 - **B4.** Given the repository set of section 5.1, when the code page is
-  built, then it links every public repository with its license, and a link
-  to the Premium or the journey repository fails.
+  built, then it links every public repository with its license, and a link to the Premium repository fails.
 - **B5.** Given the built site, when WEB-01 scans it, then no page holds a
   script, form or embed or loads a resource from another host.
 - **B6.** Given the built site, when its links are checked, then every
@@ -63,7 +62,7 @@ On disposable branches:
 - Edit the policy text inside `website/` instead of `platform/apple/legal/`:
   B2 and A3 fail.
 - Drop `pico-t` from the licenses page: B3 fails.
-- Link the journey repository from the code page: B4 fails.
+- Link the Premium repository from the code page: B4 fails.
 
 ## Acceptance
 
