@@ -1,0 +1,95 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01M9314D3BBGZQ5ZBQ74GCH37F",
+  "session_id": "0833c332-b8e9-45db-afb7-dc75aa29c9f4",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-05T11:58:52.112593Z",
+  "branch": "stale-sweep",
+  "checkpoints_count": 4,
+  "files_touched": [
+    "AGENTS.md",
+    "docs/01-executive-summary.md",
+    "docs/05-monorepo.md",
+    "docs/20-enforcement.md",
+    "docs/21-skills.md",
+    "docs/r1-delivery/README.md",
+    "docs/r1-delivery/bdd-follow-ups.md",
+    "docs/r1-delivery/tasks/061a-bdd-project-website.md",
+    "docs/r1-delivery/tasks/066f-training-metrics-history.md",
+    "docs/r1-delivery/tasks/066g-bdd-inference-journey-skill.md",
+    "docs/r1-delivery/tasks/066g-bdd-inference-performance-report-skill.md",
+    "docs/r1-delivery/tasks/066g-inference-journey-skill.md",
+    "docs/r1-delivery/tasks/066g-inference-performance-report-skill.md",
+    "docs/r1-delivery/tasks/066h-bdd-training-journey-skill.md",
+    "docs/r1-delivery/tasks/066h-bdd-training-performance-report-skill.md",
+    "docs/r1-delivery/tasks/066h-training-journey-skill.md",
+    "docs/r1-delivery/tasks/066h-training-performance-report-skill.md",
+    "docs/r1-delivery/tasks/069a-inference-metrics-history.md",
+    "docs/r1-delivery/tasks/078a-measure-every-push.md",
+    "docs/r1-delivery/tasks/P01a-bdd-journey-for-every-repository.md",
+    "docs/r1-delivery/tasks/P01a-bdd-performance-reports-for-every-repository.md",
+    "docs/r1-delivery/tasks/P01a-journey-for-every-repository.md",
+    "docs/r1-delivery/tasks/P01a-performance-reports-for-every-repository.md",
+    "docs/r1-delivery/tasks/P03c-bdd-product-journey-skill.md",
+    "docs/r1-delivery/tasks/P03c-bdd-product-performance-report-skill.md",
+    "docs/r1-delivery/tasks/P03c-product-journey-skill.md",
+    "docs/r1-delivery/tasks/P03c-product-performance-report-skill.md",
+    "docs/r1-delivery/tasks/P09-device-performance-history.md",
+    "docs/r1-delivery/tasks/P14-shared-checks-and-hooks.md"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-opus-5-5",
+  "turn_id": "5e317724d91a",
+  "checkpoint_transcript_start": 1632,
+  "transcript_lines_at_start": 1632,
+  "compact_transcript_start": 254,
+  "token_usage": {
+    "input_tokens": 68,
+    "cache_creation_tokens": 88152,
+    "cache_read_tokens": 21250201,
+    "output_tokens": 52847,
+    "api_call_count": 33
+  },
+  "redaction": {
+    "replacements": 8,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 36,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "skill_events_version": 1,
+  "skill_events": [
+    {
+      "id": "prompt-skill-claude-code-ipad-review-import-2026-12-05T09:27:24.974234Z",
+      "event_type": "prompt_invocation",
+      "skill": {
+        "name": "ipad-review-import"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "prompt_slash_command",
+        "confidence": "explicit"
+      },
+      "turn_id": "1f78ec3dd1a3",
+      "timestamp": "2026-12-05T09:27:24.974234Z",
+      "native": {
+        "command": "/ipad-review-import"
+      },
+      "collapse": {
+        "target": "user_message",
+        "label": "/ipad-review-import",
+        "default_collapsed": true
+      }
+    }
+  ],
+  "session_metrics": {
+    "turn_count": 6
+  }
+}
