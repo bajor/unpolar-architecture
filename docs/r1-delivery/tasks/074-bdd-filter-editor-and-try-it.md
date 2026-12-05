@@ -37,7 +37,15 @@ Every scenario carries `@task-074` and `@REQ-USER-FILTERS`; B1 also carries
 - **B3.** Given a question or an answer typed past its character limit, and
   a filter of 2 answers and one of 5, when the user edits each, then the
   editor shows the character limit while typing and writes no revision, and
-  it offers no answer removal at 2 answers and no addition at 5.
+    it offers no answer removal at 2 answers and no addition at 5.
+- **B12.** Given the question limit of the decided capture profile, when the
+  user types a question 10 characters shorter than it, then the counter under
+  the question shows 10 characters left, and each answer's counter shows its
+  own characters left; when the user opens the information button beside a
+  counter, by hover on the Mac and by tap on iPhone and iPad, then it says
+  that the model reads the post and the filter together, at most 1,024
+  tokens, and that letters outside English and Polish cost more; VoiceOver
+  reads the counter and the explanation.
 - **B4.** Given X with a filter for `x.com` and none for `twitter.com`, when
   the user adds a filter, and in another run a starter template, for
   `x.com`, then the editor names the held filter as the reason and offers to
@@ -96,10 +104,12 @@ On disposable branches:
 - Refuse the save without naming the rule: B11 fails.
 - Ask Try it's rows again after a threshold change: B8 fails.
 - Show an empty result list instead of saying there are no rows: B10 fails.
+- Show the limit instead of the characters left, or hard-code the limit in
+  the view: B12 fails.
+- Drop the information button or its reason: B12 fails.
 
 ## Acceptance
 
-The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B11, A1 to A3 and the deviations above. The covered item is dimmed on the
+The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to B12, A1 to A3 and the deviations above. The covered item is dimmed on the
 page only from task 075, which sends the presentation commands, and 075-bdd
 B1 checks that dim.

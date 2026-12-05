@@ -62,6 +62,14 @@ Posts in other languages are not blocked, but no R1 limit is sized for them.
 Until 2026-12-05 R1 was built for English, with Polish a nice-to-have;
 [ADR-0053](adr/0053-english-and-polish-filters.md) records the change.
 
+**[user requirement, 2026-12-05]** While the user writes a filter, the
+editor shows how many characters are left in the question and in each
+answer, with a small information icon beside each counter that explains why
+the limit exists: on iPhone and iPad the model reads the post and the
+question with its answers together, at most 1,024 tokens, so a longer filter
+leaves less of the post, and letters outside English and Polish cost several
+times more.
+
 ### Two independent model choices
 
 1. **Starting model:** stock basal without additional unpolar fine-tuning

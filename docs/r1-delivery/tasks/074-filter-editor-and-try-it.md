@@ -30,7 +30,19 @@ status: Planned
    removes and reorders, a dim switch on each answer, the threshold control,
    and the character limits and the English and Polish filter character set
    ([ADR-0053](../../adr/0053-english-and-polish-filters.md)) checked while
-   typing, naming the first character the set refuses. A new filter starts with
+   typing, naming the first character the set refuses.
+   **[user requirement, 2026-12-05 UTC]** Under the question and under each
+   answer a counter shows the characters left, counted as `FilterDefinition`
+   counts them (section 7), and changes as the user types. Beside each
+   counter an information button, an "i" in a circle, explains why the limit
+   exists, on hover on the Mac and on tap on iPhone and iPad: the model on
+   iPhone and iPad reads the post and the question with its answers together,
+   at most 1,024 tokens, so a longer filter leaves less of the post, and
+   letters outside English and Polish cost several times more
+   ([section 2.0](../../02-product-business-architecture.md#20-product-intent-and-user-control),
+   [ADR-0053](../../adr/0053-english-and-polish-filters.md)). The limit
+   values come from the decided capture profile (card 026c), never from a
+   literal in the view. VoiceOver reads the counter and the explanation. A new filter starts with
    the answers yes, no and maybe, yes switched on and the threshold 0.8
    (ADR-0042).
 3. **[user requirement, 2026-12-03 UTC]** Each answer's dim switch says
