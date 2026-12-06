@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01CEkEDtMQHyswqCKhnKiYKy",
+  "agent_id": "a8bea02e8e7575c02",
+  "subagent_type": "general-purpose",
+  "task_description": "Inventory unpolar performance limits",
+  "token_usage": {
+    "input_tokens": 84,
+    "cache_creation_tokens": 357814,
+    "cache_read_tokens": 10499421,
+    "output_tokens": 15794,
+    "api_call_count": 42
+  },
+  "started_at": "2026-12-05T10:32:00.640174+01:00",
+  "completed_at": "2026-12-06T15:46:49.519761+01:00"
+}
