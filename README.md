@@ -6,8 +6,19 @@ polarizing or unwanted. The user defines the filter; the authors do not.
 [Product requirements](docs/02-product-business-architecture.md#20-product-intent-and-user-control)
 are authoritative.
 
-**Status (2026-12-05 UTC):** proposed architecture, under review. No product
-code exists. Since 2026-11-20 only basal decision models run, asked the
+**Status (2026-12-06 UTC):** proposed architecture, under review. No product
+code exists. **Since 2026-12-06 the project has one goal until the owner's
+talk at Data Science Summit AI Edition in June 2027: on-device inference.**
+R1 is inference only, and collection, imported sites, model import, iCloud
+sync, export and training are deferred to the release after the talk
+([ADR-0055](docs/adr/0055-inference-only-until-dss-2027.md)); after R1 the
+[optimization program](docs/34-inference-optimization.md) measures and
+improves the engine on the floor iPhone, card by card
+([optimization backlog](docs/optimization-delivery/README.md)), with the
+owner's weekly plan and the measured trajectory published at
+<https://bajor.github.io/unpolar-performance/plan.html>. The history below
+records how the deferred scope was decided.
+Since 2026-11-20 only basal decision models run, asked the
 user's own filters at run time
 ([ADR-0032](docs/adr/0032-basal-runtime-prompts.md),
 [ADR-0033](docs/adr/0033-user-filters-with-gates.md),
@@ -69,6 +80,7 @@ qualifying tier and the extension handler are still open.
 ## Start here
 
 1. [Executive summary](docs/01-executive-summary.md): decisions, releases, top risks.
+   The goal until June 2027: [ADR-0055](docs/adr/0055-inference-only-until-dss-2027.md).
 2. [Product requirements](docs/02-product-business-architecture.md): REQ IDs.
 3. [Repositories](docs/05-monorepo.md): the repository set, layout, module registry, impact analysis.
 4. [Enforcement](docs/20-enforcement.md): every gate, hook and protected path.
@@ -76,7 +88,8 @@ qualifying tier and the extension handler are still open.
 6. [Roadmap](docs/25-roadmap.md): R1 local collection and inference with prebuilt defaults and imports ([ADR-0034](docs/adr/0034-inference-ships-in-r1.md)) and iCloud sync ([ADR-0043](docs/adr/0043-icloud-sync-ships-in-r1.md)), R2 export and training ([ADR-0049](docs/adr/0049-training-ships-in-r2.md)); release-specific prerequisites.
 7. [R1 agent backlog](docs/r1-delivery/README.md): ordered task cards grouped into small trail changes, from the monorepo and verification workflow to release, each followed by a card that verifies it with Gherkin scenarios ([follow-up protocol](docs/r1-delivery/bdd-follow-ups.md)).
 8. [R1 experiments](docs/33-r1-experiments.md): what to measure before the backlog builds on it, and what each failure changes in R1.
-9. [R2 agent backlog](docs/r2-delivery/README.md): the training framework in loops, from one run on a rented RunPod GPU to scheduled runs, with every released model tested on a Mac, an iPhone and an iPad ([ADR-0050](docs/adr/0050-runpod-training-and-device-tests.md)).
+9. [Inference optimization program](docs/34-inference-optimization.md) and its [backlog](docs/optimization-delivery/README.md): from the baseline B0 on the stock engine to the talk, one measured experiment at a time.
+10. [R2 agent backlog](docs/r2-delivery/README.md), deferred until after the talk: the training framework in loops, from one run on a rented RunPod GPU to scheduled runs, with every released model tested on a Mac, an iPhone and an iPad ([ADR-0050](docs/adr/0050-runpod-training-and-device-tests.md)).
 
 ## Index
 
@@ -87,7 +100,7 @@ qualifying tier and the extension handler are still open.
 | Model and data | [08 models and training](docs/08-ml-architecture.md), [09 data and privacy](docs/09-data-architecture.md), [10 flows](docs/10-critical-data-flows.md), [11 versions](docs/11-versioning-architecture.md), [31 privacy, consent and legal notices](docs/31-privacy-consent-and-legal-notices.md), [32 secure training transfer and model delivery](docs/32-secure-training-model-delivery.md) |
 | Decisions | [12 technology](docs/12-technology-decisions.md), [14 licensing](docs/14-licensing-strategy.md), [ADRs](docs/adr/) |
 | Agents and verification | [17 Entire](docs/17-entire-architecture.md), [20 enforcement](docs/20-enforcement.md), [21 skills](docs/21-skills.md), [22 Apple tooling](docs/22-apple-verification.md), [23 feature map and formal checks](docs/23-feature-maps-and-formal-verification.md), [24 Buildkite](docs/24-buildkite-automation.md), [27 functional core](docs/27-functional-core-verification.md) |
-| Performance and plan | [29 performance engineering](docs/29-device-performance.md), [30 inference profiles](docs/30-inference-placement.md), [18 risks](docs/18-risks-and-unknowns.md), [25 roadmap](docs/25-roadmap.md), [33 R1 experiments](docs/33-r1-experiments.md) |
+| Performance and plan | [29 performance engineering](docs/29-device-performance.md), [30 inference profiles](docs/30-inference-placement.md), [18 risks](docs/18-risks-and-unknowns.md), [25 roadmap](docs/25-roadmap.md), [33 R1 experiments](docs/33-r1-experiments.md), [34 inference optimization](docs/34-inference-optimization.md) |
 | Evidence | Measurements [M-2026-11-10](docs/measurements/2026-11-10-extension-memory-probe/index.md), [M-2026-11-11](docs/measurements/2026-11-11-extension-model-load/index.md) and [M-2026-11-24](docs/measurements/2026-11-24-decision-runtime-spike/index.md); research on [inference profiles](docs/research/2026-11-11-local-inference-profiles.md), [commercial use](docs/research/2026-11-11-commercial-use-legal-review.md), [basal on Apple devices](docs/research/2026-11-20-basal-on-apple-devices.md) and [measuring trained models](docs/research/2026-11-30-measuring-trained-models.md) |
 | Reference | [glossary](docs/context/glossary.md), [config examples](docs/specs/index.md) |
 | Reviews | [2026-11-14 architecture review](docs/research/2026-11-14-architecture-review.md): inconsistencies and blocking gaps, open. [2026-11-24 review](docs/research/2026-11-24-architecture-review.md): the decision runtime against measurement, open |

@@ -7,15 +7,22 @@ After approval, this content moves to `unpolar/docs/architecture/` (section 25).
 ## Rules
 
 1. Product intent in `docs/02-product-business-architecture.md` section 2.0 is
-   the user's. Keep it: the user defines their own filter, model choice and
-   personal training are independent and optional, collecting is the user's
-   choice and asked in onboarding, minus/undo only and only while collecting,
-   no manual annotation, every trained model measured against its original and
-   released only when shown to be no worse, its comparison with the user's
-   earlier models reported and never deciding, a Premium user free to go
-   back to any delivered model, collection retention off by
-   default and enabled only for the user's chosen number of days, explicit
-   consent for external transfer and local inference.
+   the user's. Until the owner's talk at Data Science Summit AI Edition in
+   June 2027 the project has one goal, on-device inference: R1 is inference
+   only, and the optimization program of `docs/34-inference-optimization.md`
+   follows it ([ADR-0055](docs/adr/0055-inference-only-until-dss-2027.md)).
+   Every change serves the engine, its measurement or the path that puts it
+   in front of real posts. Keep the intent: the user defines their own
+   filter, local inference, content always revealable. Keep the deferred
+   intent recorded for the release after the talk, and do not build it
+   before then: model choice and personal training independent and optional,
+   collecting the user's choice and asked in onboarding, minus/undo only and
+   only while collecting, no manual annotation, every trained model measured
+   against its original and released only when shown to be no worse, its
+   comparison with the user's earlier models reported and never deciding, a
+   Premium user free to go back to any delivered model, collection retention
+   off by default and enabled only for the user's chosen number of days, and
+   explicit consent for external transfer.
 2. Requirement IDs are defined once, in the docs/02 REQ table. Other documents
    reference them; they never define new ones.
 3. Each fact has one home. Link to it instead of restating it. Update every
@@ -57,9 +64,14 @@ repositories at <https://bajor.github.io/unpolar-performance/raporty.html>. Afte
 an experiment or a decision behind them, run that repository's
 [`refresh-limits`](https://github.com/bajor/unpolar-performance/blob/main/.agents/skills/refresh-limits/SKILL.md)
 skill. That is guidance, not a gate: the page restates this architecture,
-which wins when they differ. The reports of the product, inference and
-training repositories are gate PERF-12, which R1 cards P01a, P03c, 066g and
-066h deliver; this repository writes none, because it measures nothing.
+which wins when they differ. The reports of the product and inference
+repositories are gate PERF-12, which R1 cards P01a, P03c and 066g deliver
+(066h waits with the training repository); this repository writes none,
+because it measures nothing. The same site publishes the owner's weekly plan
+to the talk, <https://bajor.github.io/unpolar-performance/plan.html>, and the
+measured trajectory of section 34,
+<https://bajor.github.io/unpolar-performance/postep.html>: when a card of the
+optimization backlog changes its week or gets a record, update them there.
 
 This repository has had no skill of its own since 2026-12-05, when the
 journey skill went with its repository. A new one goes under

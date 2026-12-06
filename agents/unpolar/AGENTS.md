@@ -5,10 +5,11 @@ user filter content they find polarizing. Requirements: `docs/architecture/02-pr
 The user writes the filters (a question, the answers that hide an item and a
 threshold); only basal decision models run, on the device, asked at run time;
 filtered content is always revealable.
-Release scope is `docs/architecture/25-roadmap.md` section 25.4. R1 collects
-locally and filters with local inference, the prebuilt defaults and validated
-imports (ADR-0034), and syncs through iCloud (ADR-0043); R2 adds export and
-training (ADR-0049). Respect
+Release scope is `docs/architecture/25-roadmap.md` section 25.4. Until the
+owner's talk in June 2027, R1 is inference only: it filters with local
+inference and the prebuilt defaults (ADR-0034, ADR-0055). Collection,
+imported sites, model import, iCloud sync, export and training are R2, the
+release after the talk; never build them, nor run a `Deferred` card. Respect
 protected `modules.yaml` `target_release` and
 REL-01; never import later-release modules to implement an earlier milestone.
 
@@ -28,10 +29,10 @@ REL-01; never import later-release modules to implement an earlier milestone.
   model on iPhone and iPad. Never add a non-basal model, a category head or a
   question baked into weights; every question comes from the user's filters at
   run time through the pinned DecisionKit engine (REQ-RUNTIME-PROMPTS, DEC-02).
-- Only the Mac model is trained. The iPhone and iPad model is derived from it
-  by `local-training derive` in `et/unpolar/unpolar-training`; never add a
-  separate iOS training path and never add training code to this repository
-  (ADR-0036).
+- Only the Mac model is trained, and not before R2. The iPhone and iPad model
+  is derived from it by `decisions derive` in `et/unpolar/unpolar-inference`
+  (ADR-0055); never add a separate iOS training path and never add training
+  code to this repository (ADR-0036).
 - A release may carry a measurement record for a model the training pipeline
   trained (architecture section 8.9, ADR-0047). Show it, and show a model
   without one as not measured. A record may hold a comparison with earlier

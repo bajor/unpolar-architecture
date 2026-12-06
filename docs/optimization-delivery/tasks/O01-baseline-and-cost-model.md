@@ -1,0 +1,43 @@
+---
+id: "O01"
+trail: O
+repository: et/unpolar/unpolar-inference
+depends_on: ["078a-bdd"]
+status: Planned
+week: "T05, 2027-01-04"
+---
+# O01. Record B0 and fit the cost model on the floor iPhone
+
+**Question.** What does one item cost on the floor iPhone with the stock
+engine, and how does that cost split into the state prefill and the question?
+
+## Read first
+
+- [Section 34.3](../../34-inference-optimization.md#343-the-baseline-b0-and-todays-numbers): B0 and today's feasibility numbers
+- [Section 30.5](../../30-inference-placement.md#305-filters-at-inference) item 10: `item_ms = state_prefill(S) + N × c`
+- Card [078](../../r1-delivery/tasks/078-decision-runtime-qualification.md): the qualifying run that is B0
+
+## Predict
+
+From [M-2026-11-27](../../measurements/2026-11-27-floor-iphone/index.md):
+`c` about 225 to 270 ms, state prefill of 256 tokens about 1,070 to
+1,115 ms, `n_ubatch` 128 about 5% faster with one question. Write your own
+numbers, and the result that would refute a linear `state_prefill(S)`.
+
+## Deliver
+
+1. From card 078's record, take B0: M1, M2 and M3's reference readouts for
+   the stock engine on the three floor devices.
+2. On the floor iPhone, measure M1 with one question at states of 64, 128,
+   256 and 512 tokens and at the state window, and with 0, 1 and 3 questions
+   at 256 tokens, at `n_ubatch` 64 and 128, three fresh processes each, then
+   ten warm repetitions of the 256-token shape.
+3. Fit `state_prefill(S)` and `c` per `n_ubatch`, and report where the curve
+   departs from a line.
+4. Set each metric's noise threshold from the warm repetitions (HIST-01).
+
+## Acceptance
+
+A dated record in the inference repository with B0, the fitted cost model,
+the noise thresholds and the prediction beside the result; the progress page
+of `unpolar-performance` lists B0 as its first step.

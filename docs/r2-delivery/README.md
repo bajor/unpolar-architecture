@@ -1,5 +1,9 @@
 # R2 delivery backlog: the training framework in loops
 
+**Deferred, 2026-12-06.** R2 starts after the owner's talk in June 2027;
+until then no card here runs
+([ADR-0055](../adr/0055-inference-only-until-dss-2027.md)).
+
 **[design choice, 2026-12-01 UTC]** This is an executable planning backlog
 for R2 ([ADR-0049](../adr/0049-training-ships-in-r2.md)). It is not evidence
 of completed work, and it does not authorize creating a repository, changing

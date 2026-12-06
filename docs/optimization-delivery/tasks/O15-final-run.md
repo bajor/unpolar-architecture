@@ -1,0 +1,31 @@
+---
+id: "O15"
+trail: O
+repository: et/unpolar/unpolar-inference
+depends_on: ["O14"]
+status: Planned
+week: "T21, 2027-04-26"
+---
+# O15. Run the final comparison with B0 and freeze the evidence
+
+**Question.** From B0 to the final adopted state, what changed in M1 to M5 on
+the three floor devices, and which step caused each change?
+
+## Read first
+
+- [Section 34.7](../../34-inference-optimization.md#347-what-the-talk-shows): what the talk shows
+
+## Deliver
+
+1. The full protocol of card 078 on the final adopted build, on the three
+   floor devices, beside B0 with the same fixtures.
+2. The trajectory: every step from O01 to O14, adopted or rejected, with its
+   M1, M2 and M3 and its record, as the progress page of `unpolar-performance`
+   shows it.
+3. A list of the numbers the talk uses, each with its record, frozen: a
+   later change gets a new record and does not rewrite these.
+
+## Acceptance
+
+A record that the talk can cite for every number, and the progress page at
+the same state.

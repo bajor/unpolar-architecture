@@ -28,12 +28,6 @@ profiles:
         charge: steady
         max_bytes: 2000000
         source: estimate; probabilities per item, question and model
-      - id: redactor
-        owner_module: feedback-collection
-        kind: detector
-        charge: steady
-        max_bytes: 1000000
-        source: estimate sized for one NSDataDetector, measured at 573464 bytes on the floor iPhone and 704560 on the floor iPad (M-2026-11-26, M-2026-11-27); the handle pattern and the OS name tagger of ADR-0046 are unmeasured in the handler, a floor Mac probe process grew by 1.5 to 2.1 MB with the tagger (M-2026-11-29, not a ledger value), and task 026c re-decides this entry
   macos-decision:
     peak_cap_mb: 730
     entries:
@@ -57,9 +51,3 @@ profiles:
         charge: steady
         max_bytes: 2000000
         source: estimate; probabilities per item, question and model
-      - id: redactor
-        owner_module: feedback-collection
-        kind: detector
-        charge: steady
-        max_bytes: 1000000
-        source: estimate sized for one NSDataDetector, measured at 852040 bytes on the floor Mac (M-2026-11-26); the handle pattern and the OS name tagger of ADR-0046 are unmeasured in the handler, a floor Mac probe process grew by 1.5 to 2.1 MB with the tagger (M-2026-11-29, not a ledger value), and task 026c re-decides this entry

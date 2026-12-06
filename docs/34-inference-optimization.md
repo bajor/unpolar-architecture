@@ -1,0 +1,223 @@
+---
+type: Plan
+status: Proposed
+---
+# 34. Inference optimization program
+
+**[user requirement, 2026-12-06]** After R1 the project has one job until the
+Data Science Summit AI Edition talk in June 2027: understand the decision
+engine and make it faster and leaner on the floor iPhone, inside the device
+limits, with every step decided by a measurement
+([ADR-0055](adr/0055-inference-only-until-dss-2027.md)). This section owns the
+program: the limits, the metrics, the baseline, the rules for an experiment,
+the leads, the decision between patching llama.cpp and writing an engine, and
+what the talk shows. The experiments themselves are cards in the
+[optimization backlog](optimization-delivery/README.md). The owner's weekly
+plan that walks through them is published at
+<https://bajor.github.io/unpolar-performance/plan.html>, and the measured
+trajectory at <https://bajor.github.io/unpolar-performance/postep.html>.
+
+## 34.1 The workload and the limits
+
+One call decides one item: the runtime decodes the template, the system
+message and the item's text (the state) once, continues one question from a
+copy of that sequence, and reads the option codes' logits at the last
+position; nothing is generated
+([section 30.5](30-inference-placement.md#305-filters-at-inference)). iPhone
+and iPad ask one question per item, the Mac up to three
+([ADR-0045](adr/0045-one-filter-per-domain.md)). So the work to speed up is a
+batch-1 prefill of a few hundred tokens through `pico-t`'s 24 layers (18 Gated
+DeltaNet, 6 attention) on the iPhone's CPU.
+
+Every experiment works inside these limits. Breaking one makes the change
+unadoptable, whatever it gains; changing a limit is the owner's decision.
+
+| Limit | Value | Owner | What it rules out |
+|---|---|---|---|
+| Peak handler footprint, iOS | 130 MB, under the kernel's 188.7 MB | [29.3](29-device-performance.md#293-budgets-and-hard-caps), PERF-01 | Any saving of time paid for with memory the margin does not hold |
+| Model artifact, iOS | 600 MB | 29.3, MODEL-01 to 03 | A larger vocabulary or model |
+| Numerical drift | Every fixture probability within 0.01 of the stock engine on the same device, gate decisions unchanged except within 0.01 of a threshold | MODEL-05 | Arithmetic that moves readouts further |
+| Weights | Q8_0, mapped read-only, never repacked or copied | PERF-08, MODEL-04 | Lower-bit quantization, repacked layouts |
+| Compute on iPhone and iPad | CPU only: Metal is not linked | [30.2](30-inference-placement.md#302-shared-design), PERF-08 | GPU and Neural Engine kernels on iOS |
+| Sequences | One per `llama_decode`, `n_seq_max` 2 | PERF-08 | Batching items or questions into one decode |
+| Context, iOS | `n_ctx` 1,024 | [30.3](30-inference-placement.md#303-ios-and-ipados-profile-ios-decision) | Longer states without memory to pay for them |
+| Prompts | Never shortened for speed | REQ-RUNTIME-PROMPTS | Cutting the state or the question |
+| Devices | Every admitted device: iPhone 15 Pro class and later, M1 and later iPads and Macs | REQ-DEVICE-FLOOR | A CPU instruction that some admitted device lacks, unless chosen at run time |
+| Process | The Safari extension handler: static linking, no environment variables, killed at the limit | [30.6](30-inference-placement.md#306-lifecycle-fallback-and-recovery) | Tuning through environment variables, helper processes |
+
+## 34.2 Metrics
+
+**[design choice]** Every experiment records the same metrics, so steps can be
+compared and charted.
+
+| ID | Metric | Unit | How |
+|---|---|---|---|
+| M1 | Item latency, p50 and p95, one question (three on the Mac), state at 256 tokens and at the state window | ms | Engine benchmark of [section 29.7](29-device-performance.md#297-metrics-and-benchmarks): three fresh processes, then a warm loop |
+| M2 | Peak handler footprint and the margin under the cap | MB | Kernel `ledger_phys_footprint_peak`, highest of three fresh processes (29.8) |
+| M3 | Largest probability difference from the stock engine on the same device, and changed gate decisions | absolute | MODEL-05 fixtures through `decisions check` |
+| M4 | State prefill rate and per-question cost `c` | tokens/s, ms | From M1 at several state lengths, with the cost model of [30.5](30-inference-placement.md#305-filters-at-inference) item 10 |
+| M5 | Energy and thermal state of a sustained run | battery points per hour | At least two 5-point battery steps, about 35 minutes (29.7) |
+| M6 | Share of item time per operation group (matrix products, dequantization, Gated DeltaNet, attention, norms, threads, other) | % | A profile of one item; explains, never gates |
+
+Each metric has the noise threshold its history records (HIST-01, task 069a).
+A difference inside the threshold is "no effect", whichever way it points.
+
+## 34.3 The baseline B0 and today's numbers
+
+**B0 [design choice]** is card 078's qualifying run: the production
+`BasalRuntime` on the stock llama.cpp `b12110` build of 30.2, in a real Safari
+extension handler, on the three floor devices, three fresh processes per
+shape. Every experiment is compared with B0, or with the last adopted state
+when that is named, and M3 always against the stock engine.
+
+Until card 078 runs, the reference is the feasibility rows of the floor
+iPhone, taken in an app process, which qualify nothing
+([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)) **[measured]**:
+
+| Shape on the floor iPhone (`pico-t`, `n_ctx` 1,024) | Item time | Peak |
+|---|---:|---:|
+| State of 256 tokens, 1 question, `n_ubatch` 64 | 1,339 ms | 118.69 MB |
+| Same, `n_ubatch` 128 | 1,267 ms | 127.31 MB |
+| State of 256 tokens, 10 questions, `n_ubatch` 64 | 3,656 ms | 118.98 MB |
+| Same, `n_ubatch` 128 | 3,173 ms | 127.67 MB |
+| 10 questions, three fresh processes, `n_ubatch` 64 | 4,170 to 4,400 ms | 118.88 to 118.93 MB |
+
+Read with the cost model `item_ms = state_prefill(S) + N × c`
+**[computed from those rows]**:
+
+- One more question costs 225 to 270 ms on the iPhone: (2,241 − 1,339) / 4
+  for the first four added, (5,006 − 3,656) / 5 for the last five. The
+  170 ms of 30.5 item 10 was measured on the iPad and the Mac.
+- The state prefill of 256 tokens is therefore about 1,070 to 1,115 ms, about
+  230 to 240 tokens per second, and it is most of one item.
+- `n_ubatch` 128 saves 5.4% of one item with one question (1,339 to
+  1,267 ms) for 8.6 MB of peak. The 13% quoted elsewhere is the ten-question
+  shape, which iPhone and iPad no longer run since ADR-0045.
+- A fresh process is about 14% slower than a warm one, and a sustained
+  session settles at 1.30 to 1.37 times the fresh-process time
+  ([M-2026-11-27 energy](measurements/2026-11-27-33-8-energy/index.md)).
+
+## 34.4 Rules for every experiment
+
+1. **One change.** An experiment changes one thing against B0 or the named
+   adopted state, and compares like with like (29.8 rule 5).
+2. **Prediction first [guidance].** Before the run, the card's record states
+   the predicted M1, M2 and M3 and the observation that would refute the
+   hypothesis. A result is read against that prediction, and the gap between
+   them is part of the result.
+3. **The floor iPhone first.** It is the slowest device and the one with the
+   tightest memory (29.5). iPad and Mac rows follow when the change reaches
+   their builds.
+4. **Adoption [design choice].** The owner adopts a change when M1 or M2
+   improves beyond its noise threshold, no metric regresses beyond its
+   threshold, and M3 stays within 0.01 of the stock engine. The gates below
+   enforce the limits; the adoption itself is recorded in the experiment's
+   measurement record with the owner's name for the decision.
+5. **One record per experiment.** A dated measurement record in the inference
+   repository (33.1 rule 5). The push that carries it writes its performance
+   report to `unpolar-performance` (PERF-12), and the progress page lists the
+   step with its M1, M2 and M3.
+6. **A rejected change keeps its record [guidance].** Why a technique did not
+   help is a result the talk can show.
+
+Gates that guard every step, with no new gate: PERF-11 (each push of the
+inference repository measured on the floor devices against its contract),
+PERF-08 (the envelope), PERF-03 (the ledger), MODEL-05 (drift against the
+stock engine), BUDGET-03 (values cite records) and PERF-12 (each change
+explained with its cause). Rules 2 and 6 are guidance only.
+
+## 34.5 Leads
+
+Facts that seed the first experiments. Each is a hypothesis until its card
+measures it.
+
+1. **Dequantization per micro-batch [verified in the pinned source].** The
+   BLAS backend converts the whole Q8_0 weight matrix to F32 in its work
+   buffer before each `cblas_sgemm`, on `std::async` threads
+   ([`ggml-blas.cpp` at `b12110`](https://github.com/ggml-org/llama.cpp/blob/b12110/ggml/src/ggml-blas/ggml-blas.cpp)).
+   That buffer is the Accelerate scratch of 26.9 MB in the iOS ledger
+   (29.4), and the conversion writes and reads the weights in F32 once per
+   micro-batch. **[assumption]** An int8 matrix product on the CPU backend
+   could be faster and remove the transient.
+2. **No ARM target in the iOS build [verified].** The XCFramework script
+   builds with `GGML_NATIVE=OFF` and sets no `GGML_CPU_ARM_ARCH`
+   ([`build-xcframework.sh` at `b12110`](https://github.com/ggml-org/llama.cpp/blob/b12110/build-xcframework.sh)),
+   and `ggml-cpu` compiles its `dotprod`, `i8mm` and `sme` paths only for a
+   target that enables them
+   ([`ggml-cpu/CMakeLists.txt` at `b12110`](https://github.com/ggml-org/llama.cpp/blob/b12110/ggml/src/ggml-cpu/CMakeLists.txt)).
+   **[assumption]** Some admitted devices lack `i8mm` (an M1 iPad), so a path
+   that needs it must be chosen at run time (34.1, devices).
+3. **Threads per graph split [from an engine analysis].** Without OpenMP and
+   without `llama_attach_threadpool`
+   ([`llama.h` at `b12110`](https://github.com/ggml-org/llama.cpp/blob/b12110/include/llama.h)),
+   the CPU backend starts its threads for each split of the graph, and the
+   BLAS backend starts tasks for each product
+   ([CTranslate2, T8](https://github.com/bajor/open-source-inference-engines/blob/main/analyses/opennmt--ctranslate2.md#t8-trwała-pula-wątków-i-równoległe-pętle-z-progiem-ziarna)).
+4. **The Gated DeltaNet prefill path [verified default].** `b12110` turns
+   `fused_gdn_ch` on by default
+   ([`llama-context.cpp` at `b12110`](https://github.com/ggml-org/llama.cpp/blob/b12110/src/llama-context.cpp)),
+   and two analyses report that the chunked and the sequential paths win on
+   different hardware
+   ([ChatLLM.cpp, T2](https://github.com/bajor/open-source-inference-engines/blob/main/analyses/foldl--chatllm.cpp.md#t2-chunked-prefill-gated-deltanet-w-qwen35),
+   [Crane, T2](https://github.com/bajor/open-source-inference-engines/blob/main/analyses/lucasjinreal--crane.md#t2-chunked-prefill-gated-deltanet-w-formie-ut-i-port-kernela-fla)).
+5. **State precision.** The recurrent state is 40.4 MB of the iOS ledger in
+   F32 and the KV cache 12.6 MB (29.4). F16 state or 8-bit KV would free
+   memory and move readouts, against an M3 budget the cross-platform
+   difference already shows is small (9.675e-03 between macOS and iOS,
+   30.2).
+6. **Fresh against warm.** A fresh process is about 14% slower (34.3); a
+   short decode right after the handler starts could move that cost before
+   the first item.
+7. **The Mac's three questions.** The template, system message and `State:`
+   header are 37 tokens on every item
+   ([M-2026-11-24](measurements/2026-11-24-decision-runtime-spike/index.md));
+   keeping their state between items saves them on the Mac, where memory
+   allows a third sequence.
+
+Every technique the engine analyses rate for unpolar, with its reason:
+<https://bajor.github.io/open-source-inference-engines/unpolar/>.
+
+## 34.6 Gate G1: patch llama.cpp or write an engine
+
+**[design choice]** After the profile, the bound analysis and the first
+patches (cards O01 to O08), card O09 decides how the rest of the program
+works, in the first week of March 2027.
+
+- **Branch A, a patch series on llama.cpp (default).** The inference
+  repository keeps a small series of patches on `b12110`, each upstreamable,
+  built into the pinned XCFrameworks whose digests the contract records
+  (30.2).
+- **Branch B, an engine of the project's own.** A forward pass for `pico-t`
+  only (embeddings, 18 Gated DeltaNet and 6 attention layers, the final norm
+  and the option-code readout) in C with Accelerate, behind `DecisionEngine`
+  as a second engine ([ADR-0037](adr/0037-inference-repository.md)
+  decision 4), first in `bench/` only.
+
+Branch B is chosen only when all three hold, with numbers from B0:
+
+1. Work outside the matrix products and the recurrence (graph build,
+   scheduling, thread start and barriers, copies and dequantization) is at
+   least 30% of B0's item time (M6).
+2. A one-layer prototype matches llama.cpp's output for that layer, and its
+   readouts stay within 0.01 when that layer is swapped into the stock
+   engine.
+3. Branch B's predicted gain exceeds branch A's by at least 20% of item time,
+   each predicted from the profile as the sum over operation groups of
+   `share × (1 − 1 / speedup)`.
+
+The owner decides; the record states the inputs. Either branch reaches the
+app only as a DecisionKit release that passes REL-02 and PERF-11
+([ADR-0052](adr/0052-engine-releases-flow-into-the-app.md)).
+
+## 34.7 What the talk shows
+
+1. One decision on the floor iPhone, from a post to a probability: the
+   prompt, the tokens, the layers, the copied state and the readout of the
+   option codes, with logits taken from the device.
+2. The limits of 34.1 and the one that decided each step.
+3. The trajectory from B0 to the final state in M1, M2 and M3, every adopted
+   and every rejected step, each linked to its record.
+4. Gate G1: which branch, and the numbers behind it.
+
+No number reaches a slide without a measurement record. The demo is recorded
+on the device, so the talk does not depend on a live run.

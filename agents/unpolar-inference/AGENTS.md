@@ -4,8 +4,13 @@ This repository is the decision engine for iOS and macOS (architecture
 sections 30.2 to 30.6, ADR-0037): the Swift package `DecisionKit`, the
 versioned model import contract in `contract/`, the `decisions` command for
 macOS and the device harness `bench/`. The app pins a tag of it in
-`Package.resolved`, and the training repository pins one in
-`model-import.lock.json`; this repository depends on neither. It ships in R1.
+`Package.resolved`, and the training repository, once R2 creates it, pins one
+in `model-import.lock.json`; this repository depends on neither. It ships in
+R1, and since ADR-0055 it also produces the iOS default `pico-t` with
+`decisions derive`. After R1 it runs the inference optimization program
+(`docs/architecture/34-inference-optimization.md` in the product repository):
+one measured change per branch, compared with the stock `b12110` build on the
+same device (MODEL-05), each with its measurement record.
 
 - Swift 6, complete strict concurrency, warnings are errors. `DecisionContract`
   and `ModelAdmission` are pure: immutable values in, values out, no clocks,

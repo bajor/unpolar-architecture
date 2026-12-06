@@ -4,6 +4,10 @@ status: Proposed
 ---
 # 32. Secure training transfer and Apple model delivery
 
+**Deferred, 2026-12-06.** R1 has no export, upload or model download; this
+protocol waits for the release after the talk
+([ADR-0055](adr/0055-inference-only-until-dss-2027.md)).
+
 **[design choice]** This is the authoritative transfer, artifact-authentication
 and installation protocol for REQ-TRANSFER-CONSENT, REQ-ENCRYPTED-TRANSIT and
 REQ-MODEL-ATOMIC. It refines the [contracts](07-module-catalog-contracts.md),

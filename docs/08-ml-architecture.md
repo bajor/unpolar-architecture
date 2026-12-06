@@ -4,6 +4,12 @@ status: Proposed
 ---
 # 8. Models: filters, training and device checks
 
+**Deferred, 2026-12-06.** Until the owner's talk in June 2027 R1 trains
+nothing; the training, clustering and measurement of this section wait for
+the release after the talk. The vocabulary trim of 8.10 that produces
+`pico-t` stays in R1, in the inference repository
+([ADR-0055](adr/0055-inference-only-until-dss-2027.md)).
+
 **[user requirement, 2026-11-14, amended 2026-11-20 and 2026-11-30]** Nobody
 labels collected data
 ([ADR-0029](adr/0029-llm-named-clusters-no-evaluation.md)). The user writes

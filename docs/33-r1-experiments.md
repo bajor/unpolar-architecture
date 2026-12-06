@@ -12,6 +12,14 @@ is no. They are the measurable half of the open items in
 [section 30.9](30-inference-placement.md#309-measurements-and-decisions-still-needed);
 the owner decisions they lead to come after the results.
 
+**[user requirement, 2026-12-06]** R1 is inference only
+([ADR-0055](adr/0055-inference-only-until-dss-2027.md)), so 33.5 (the capture
+tokenizer), 33.14 (the documents page of imported sites), 33.17 (the
+paste-import screen), 33.18 (redaction) and 33.20 (CloudKit) are deferred with
+the scope they serve. After R1, the experiments that optimize the engine are
+the cards of the [optimization program](34-inference-optimization.md); 33.6,
+33.8 and 33.9 run again there with the adopted engine (cards O13 and O14).
+
 ## 33.1 Rules for every experiment
 
 1. **Feasibility, not qualification.** A result chooses between options and

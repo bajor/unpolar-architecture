@@ -80,7 +80,7 @@ modules:
     languages: [swift, typescript]
     depends_on: [shared-contracts]
     requirements: [REQ-COLLECTION-CHOICE, REQ-MINUS-UNDO, REQ-PII-REDACTION, REQ-NO-COLLECTION, REQ-SENSITIVE-BY-DEFAULT, REQ-DATA-VISIBILITY]
-    release: R1
+    release: R2  # deferred from R1 on 2026-12-06 (ADR-0055)
     device_perf: false
   - id: device-sync
     path: features/device-sync
@@ -88,7 +88,7 @@ modules:
     languages: [swift]
     depends_on: [shared-contracts, feedback-collection]
     requirements: [REQ-CONFIG-SYNC, REQ-SENSITIVE-BY-DEFAULT, REQ-DATA-VISIBILITY]
-    release: R1
+    release: R2  # deferred from R1 on 2026-12-06 (ADR-0055)
     device_perf: false
   # Export left device-sync so that REL-01 can keep it out of R1 by module
   # edge alone (ADR-0043).

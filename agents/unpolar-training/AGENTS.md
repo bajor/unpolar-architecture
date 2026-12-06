@@ -1,5 +1,9 @@
 # AGENTS.md: et/unpolar/unpolar-training
 
+**Deferred, 2026-12-06.** This repository is not created before the
+owner's talk in June 2027; the trim that produces the R1 iOS default runs in
+`et/unpolar/unpolar-inference` instead (architecture ADR-0055).
+
 This repository is the open-source training framework, `local-training`
 (architecture sections 8.8, 8.10 and 8.11, ADR-0036): clustering of collected
 rows, matching clusters to the user's filters, training of the Mac model with

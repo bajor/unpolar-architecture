@@ -219,7 +219,7 @@ approaches its `mapped_file_bytes` indicates a copy and fails review.
 
 Ledger totals (example files: M-2026-11-24 measurements for `ios-decision`
 and M-2026-11-11 for `macos-decision`, with the Mac's Metal backend from
-M-2026-11-24 and the result cache and the redactor still estimates). The `ios-decision` entries that were `null` until the
+M-2026-11-24 and the result cache still an estimate; the redactor's 1.0 MB estimate left both product parts on 2026-12-06 with collection, [ADR-0055](adr/0055-inference-only-until-dss-2027.md)). The `ios-decision` entries that were `null` until the
 feasibility run, its runtime residue and its prefill growth, are measured and
 named now, so that profile's ledger no longer blocks a release on a `null`.
 The engine part is the inference contract's; the product part is this
@@ -227,8 +227,8 @@ repository's **[computed from the example files]**:
 
 | Profile | Engine part (inference contract) | Product part | Total | Cap |
 |---|---|---|---:|---:|
-| `ios-decision`, `pico-t` with 2 sequences at `n_ctx` 1,024 and `n_ubatch` 64 | 115.8 MB: steady 88.9 (recurrent state 40.4, vocabulary 14.7, KV cache 12.6, allocator overhead 10.0, compute buffer 9.9, mapped weights 1.0, output 0.3) plus the Accelerate BLAS scratch during a decode, 26.9, the largest transient **[measured, M-2026-11-24; the scratch as the difference between builds with and without it]** | 7.0 MB steady: handler baseline 4.0 **[measured]**, result cache 2.0 and redactor 1.0 **[estimates]**; no transient | 122.8 MB | 130 MB |
-| `macos-decision`, pico with 2 sequences on the Metal build | 323.6 MB: steady 285.5, the exact byte sum of the rounded parts (compute and runtime 139.0, Metal backend 76.0, recurrent state 40.4, KV cache 25.2, output 2.0, Metal buffer over the mapped weights after first use 2.0, mapped weights 1.0) plus that buffer's first use, 38.1, the largest transient **[measured, M-2026-11-11 and M-2026-11-24, feasibility; the compute entry computed as the measured 215 MB less the Metal backend that run linked]** | 7.0 MB steady, of which 3.0 MB estimates | 330.6 MB | 730 MB |
+| `ios-decision`, `pico-t` with 2 sequences at `n_ctx` 1,024 and `n_ubatch` 64 | 115.8 MB: steady 88.9 (recurrent state 40.4, vocabulary 14.7, KV cache 12.6, allocator overhead 10.0, compute buffer 9.9, mapped weights 1.0, output 0.3) plus the Accelerate BLAS scratch during a decode, 26.9, the largest transient **[measured, M-2026-11-24; the scratch as the difference between builds with and without it]** | 6.0 MB steady: handler baseline 4.0 **[measured]** and result cache 2.0 **[estimate]**; no transient | 121.8 MB | 130 MB |
+| `macos-decision`, pico with 2 sequences on the Metal build | 323.6 MB: steady 285.5, the exact byte sum of the rounded parts (compute and runtime 139.0, Metal backend 76.0, recurrent state 40.4, KV cache 25.2, output 2.0, Metal buffer over the mapped weights after first use 2.0, mapped weights 1.0) plus that buffer's first use, 38.1, the largest transient **[measured, M-2026-11-11 and M-2026-11-24, feasibility; the compute entry computed as the measured 215 MB less the Metal backend that run linked]** | 6.0 MB steady, of which 2.0 MB estimates | 329.6 MB | 730 MB |
 
 ## 29.5 Device coverage
 

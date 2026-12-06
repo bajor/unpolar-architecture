@@ -4,6 +4,12 @@ status: Proposed
 ---
 # 9. Data, privacy and explicit state ownership
 
+**Partly deferred, 2026-12-06.** R1 stores no collected rows: the capture,
+retention, removal, export and sync of this section wait for the release
+after the talk. R1 persists the agreement, the site switches, the filters
+and the probability cache
+([ADR-0055](adr/0055-inference-only-until-dss-2027.md)).
+
 **[design choice]** Persistent state is immutable input/output data for pure domain
 transitions. Only named effect adapters persist it. There are no global mutable
 stores, shared singleton state or implicit preference/model reads in the core.

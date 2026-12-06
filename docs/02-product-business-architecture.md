@@ -14,6 +14,15 @@ consider polarizing or unwanted and what to limit in their own browsing. Their
 choices affect their own view, not other people's access to the same content.
 Reducing polarization is a personal goal, not a universal editorial rule.
 
+**[user requirement, 2026-12-06]** Until the owner's talk at Data Science
+Summit AI Edition in June 2027, unpolar is an inference project. R1 ships
+filtering: the user's filters asked on the device, with dim and reveal.
+Collection, export and training, Premium, model import, imported site
+documents and iCloud sync are deferred to the release after the talk; the
+requirements below that describe them stay the intent for that release, and
+[section 25.4](25-roadmap.md#254-releases-after-bootstrap) schedules each one
+([ADR-0055](adr/0055-inference-only-until-dss-2027.md)).
+
 **[user requirement, 2026-11-20]** The user writes their own filters. A
 filter is a question for the model in the user's words, the answers it may
 give, the answers that hide an item and how sure the model must be (a
@@ -90,6 +99,11 @@ times more.
    personal training nor a subscription is required to use a starting model.
 
 ### Collected data, filters and the single feedback action
+
+**Deferred until after the talk, 2026-12-06** (collection, export and
+training: [ADR-0055](adr/0055-inference-only-until-dss-2027.md)). Only the
+paragraph on asking the filter of a page's domain, near the end of this
+subsection, is in R1.
 
 **[user requirement, 2026-11-14, amended 2026-11-20 and 2026-11-30]** Nobody
 labels collected data. The user writes the filters and their thresholds, and
@@ -199,8 +213,9 @@ applies to open pages at once from the popup, and from the app as soon as
 Safari returns to the foreground **[amended 2026-11-14, accepted by the
 owner: the app cannot push to the extension]**. Design: [section 6](06-plugin-architecture.md#choosing-sites).
 
-**[user requirement, 2026-11-25]** Besides the sites unpolar ships a plugin
-for, the user can add a site themselves. unpolar shows a link to where site
+**[user requirement, 2026-11-25; deferred until after the talk, 2026-12-06,
+[ADR-0055](adr/0055-inference-only-until-dss-2027.md)]** Besides the sites
+unpolar ships a plugin for, the user can add a site themselves. unpolar shows a link to where site
 filters are published; the user copies the text and pastes it into the app,
 which checks that it meets the format and keeps it. The import is named by the
 text itself and cannot be renamed, the user switches it on and off like any
@@ -241,6 +256,10 @@ Acceptance criteria for the extension and the app:
 
 ### Settings on every device
 
+**Deferred until after the talk, 2026-12-06**
+([ADR-0055](adr/0055-inference-only-until-dss-2027.md)): R1 keeps each
+device's sites and filters on that device.
+
 **[user requirement, 2026-11-29]** From R1, with iCloud sync on, the user's
 sites and filters are the same on every device they use: which sites exist
 and which are on, the site documents they imported, and each filter's
@@ -257,12 +276,16 @@ Design: [section 9](09-data-architecture.md#configuration-sync-and-restorable-hi
 
 ### Apple app acceptance criteria
 
+**[2026-12-06]** In R1 only the first criterion and the mandatory agreement
+apply; the rest are deferred with the scope they describe
+([ADR-0055](adr/0055-inference-only-until-dss-2027.md)).
+
 - Let the user write, edit, replace, switch on or off and delete one filter
   for each domain, refuse a second one for that domain, edit each filter's
   question and its 2 to 5 answers,
-  choose one or several answers that hide an item, try a filter on their own
-  collected rows before saving it (with no collected rows, Try it says it has
-  none to run on), and see which filter covered an item
+  choose one or several answers that hide an item, try a filter before saving
+  it on text they type or paste, which is kept in memory only (on their own
+  collected rows once collection ships), and see which filter covered an item
   (REQ-USER-FILTERS).
 - Show each active model's provenance, the filters it was trained on and,
   when its release carries one, its measurement record
