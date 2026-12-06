@@ -1,0 +1,123 @@
+<task-notification>
+<task-id>a09a854b10729bc63</task-id>
+<tool-use-id>toolu_01KppPvTCP6UYWRDEPfsSjtH</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/bc6d3989-e074-475b-a7c8-d87d19141a0d/tasks/a09a854b10729bc63.output</output-file>
+<status>completed</status>
+<summary>Agent "State languages on project website" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>Zdanie o językach jest dodane do strony i zacommitowane lokalnie (bez `push`). `make check` przechodzi, `pre-commit hook` też przeszedł przy commicie.
+
+- **Clone:** `/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/bc6d3989-e074-475b-a7c8-d87d19141a0d/scratchpad/unpolar-website`
+- **Commit:** `01b3fd8680aec12ed5d862a075b5cce76c309e78` na `main`, autor `m &lt;maciekbajor@gmail.com&gt;`. Branch jest 1 commit przed `origin/main`.
+- **Subject:** "State that the first release supports only English and Polish". Body powołuje się na odręczną notatkę ownera z 2026-12-06 i na sekcję 2.0 architektury.
+
+**Co dodałem i gdzie:** strona nie ma kroku build, więc edytowałem bezpośrednio `site/index.html`. Zdanie trafiło na koniec punktu 2 „Write a filter.” w sekcji `#how-it-works` (linie 61–64), tuż po „…the examples it offers are templates you edit.”:
+
+```
+The first release supports only English and Polish: you write a filter in English or Polish. Posts in other languages are not blocked, but they are not supported.
+```
+
+Wybrałem ten punkt, bo tam strona mówi „a question in your words” i tam ograniczenie faktycznie działa. Forma „The first release supports …” powtarza punkt 1 („The first release supports X.”). Treść nie wychodzi poza `docs/02` sekcja 2.0. Wcześniej strona nic nie mówiła o językach, więc nie było sprzecznego zdania do poprawienia. Reszty strony nie ruszałem.
+
+**Wyniki checków:**
+- Przed edycją `make check` przechodził.
+- Po edycji `make check`:
+  ```
+  Ran 14 tests in 5.235s
+  OK
+  .venv/bin/python ./scripts/check_site.py ./site
+  .venv/bin/python ./scripts/check_style.py ./site
+  make check exit=0
+  ```
+- Przy commicie `pre-commit hook` uruchomił `make check` na staged kopii: `Ran 14 tests ... OK`, `check_site.py` i `check_style.py` bez błędów, `commit exit=0`.
+
+**Odstępstwa i ograniczenia:**
+- **Sandbox, dwie komendy poza nim:**
+  - Instalacja `tinycss2` przez `pip` (wersje przypięte hashami): w sandboxie dostawała `SSLCertVerificationError`, ten sam problem TLS co przy `git clone`.
+  - Sam `git commit`: hook wywołuje `mktemp -d`, które na macOS ignoruje `TMPDIR` i pisze do `/var/folders/...`. W sandboxie kończyło się to `mkdtemp failed ... Operation not permitted`. Hooka nie pomijałem.
+- **Wersja Pythona:** lokalny `make check` działał na Python 3.14.6, a CI używa 3.13.3. Na 3.13.7 dodatkowo uruchomiłem same `check_site.py` i `check_style.py`: przeszły. Testów `unittest` na 3.13 nie dało się tak sprawdzić, bo uruchamiają skrypty z flagą `-I`, która ignoruje `PYTHONPATH`. Ta sama porażka występuje też przed moją zmianą, więc nie dotyczy edycji.
+- **Konfiguracja clone'a:** zgodnie z README uruchomiłem `make hooks`, które ustawia w clone `core.hooksPath=.githooks`. Clone ma też katalog `.venv`, który jest w `.gitignore`.
+
+**Do decyzji ownera (nie zmieniałem):**
+- **„not blocked”:** wziąłem to sformułowanie z sekcji 2.0, ale na stronie, która opisuje przyciemnianie postów, czytelnik może je źle zrozumieć. ADR-0053 mówi dokładniej: „Posts in other languages are still read and are not blocked”.
+- **Inne miejsca strony wyglądają na nieaktualne wobec architektury z 2026-12-06** (nie weryfikowałem tego szczegółowo):
+  - „Collecting is your choice” opisuje zbieranie jako część pierwszego release'u, a architektura przesuwa je na po wystąpieniu.
+  - „iCloud sync is on after you accept the agreement” warto zestawić z ADR-0056 (filtry zostają na swoim urządzeniu i się nie synchronizują).
+  - Status jest datowany na „1 December 2026”.</result>
+<usage><subagent_tokens>118301</subagent_tokens><tool_uses>27</tool_uses><duration_ms>217781</duration_ms></usage>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>a7db18611da81c646</task-id>
+<tool-use-id>toolu_015ff3FufScGL8YhRwzcZAGc</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/bc6d3989-e074-475b-a7c8-d87d19141a0d/tasks/a7db18611da81c646.output</output-file>
+<status>completed</status>
+<summary>Agent "Review architecture docs diff" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>**Review 555d3a9..HEAD.** Nic nie edytowałem, nie commitowałem ani nie pushowałem. Findings od najpoważniejszych.
+
+1. **[wysoka] Zbiorcza odpowiedź na wiadomość plus deadline wyrzuca decyzje podjęte na czas.** Handler odpowiada na wiadomość dopiero, gdy rozwiąże wszystkie jej itemy (`30-inference-placement.md:279`), a wiadomość ma do 8 itemów (:268-270). Content script nie pokazuje decyzji, która przyszła po deadline (`29-device-performance.md:543-546`). Item zdekodowany w 2 s czeka więc na kolejne dekody z tej samej wiadomości, przychodzi po 5 s i przepada. Przykład z :557-563 („two or three”) przy 8 itemach w wiadomości daje 0–1 pokazanych decyzji.
+   Fix: przy deadline'ach `native_batch.max_items` = 1. Albo handler odpowiada wcześniej i oddaje nierozpoczęte itemy jako `not-started`, gdy następny dekod przekroczyłby deadline itemu już rozstrzygniętego. Dopisać to do PERF-06.
+
+2. **[wysoka] Trace w 30.2 przeczy 29.9.1** (`30-inference-placement.md:311-332`):
+   - wiersz 8.6 s pokazuje a1 i a2 już po ich deadline;
+   - m6 (a5, a6) idzie po deadline;
+   - a3 startuje po deadline;
+   - trace liczy 4.3 s na item przy dziesięciu filtrach, a ten stan to sustained 5.7 s, czyli ponad budżet 5 s.
+
+   PERF-06 (`20-enforcement.md:133`) odtwarza ten trace, więc gate rozjeżdża się z regułą. Fix: przepisać trace na jedno pytanie, z czasem „seen” i deadline'em każdego itemu.
+
+3. **[wysoka] Deadline przekazywany jako „ms left” rośnie o czas oczekiwania w kolejce.** Handler ustawia deadline dopiero przy odbiorze (29:530-534). Handler rule 4 (30:303-307) i 30.9 item 11 dopuszczają, że Safari nie dostarczy wiadomości, dopóki trwa poprzednia. Wtedy check (c) przepuszcza itemy, którym deadline w content scripcie już minął. Fix: absolutny deadline w wall-clock, bo `Date.now()` i `Date()` czytają ten sam zegar urządzenia, przycięty do ≤ timeout. Dodatkowo pominąć dekod, gdy zostało mniej czasu, niż dekod zwykle trwa.
+
+4. **[średnio-wysoka] Okno ogranicza tylko pending, nie outstanding** (29:527-530, 30:263-266). Outstanding to do 2×8 itemów, a check (d) widzi tylko itemy, które handler już dostał. Czekać może więc N+16 postów, wbrew ADR-0057:59-63 i :119. Zdanie „p1 and p2 are pushed out unasked” (29:558) jest fałszywe: p1 i p2 trafiły do handlera od razu.
+   Fix:
+   - okno liczy pending plus nierozwiązane outstanding bieżącego tokenu;
+   - każda wiadomość niesie najwyższy widziany numer;
+   - dopisać, że `superseded`/`expired` bieżącego tokenu nie są ponawiane.
+
+5. **[średnia] Numeracja itemów widzianych naraz i przy `Activated`** (29:523-526).
+   - Itemy widziane w tej samej chwili (ładowanie strony, `Activated`, skok scrolla) numerowane w kolejności DOM sprawią, że okno wypchnie widoczne na rzecz prefetch.
+   - Nie wiadomo, czy `Activated` nadaje nowe numery i czasy: jeśli nie, po powrocie do karty po ponad 5 s wszystko jest `expired`.
+   - Asercja PERF-06 „visible plus prefetch window” przeczy oknu mniejszemu od tej sumy.
+
+6. **[średnia] Brak drogi, którą `DecisionSettings` trafiają do background i content scriptu.** Revision check (`06-plugin-architecture.md:466-478`) niesie tylko stany stron i collection choice, a PERF-06 limituje liczbę wiadomości natywnych. Fix: dołączyć ustawienia do odpowiedzi revision check.
+
+7. **[średnia] Sprzeczność pozostawiona przez ADR-0056.** `07-module-catalog-contracts.md:103` (`ImportedSiteTransition`) i SITE-02 (`20-enforcement.md:162`) usuwają filtry „in the same configuration revision”. `ConfigurationRevision` nie trzyma już filtrów (09:30), a synced removal zostawia filtry innych urządzeń (09:136). Fix: rewizja konfiguracji plus osobna `FilterRevision` tego urządzenia.
+
+8. **[średnia] Liczby: 1,339 ms to warm sweep, nie fresh process.** Wiersze tabeli są o 14% szybsze od fresh (`measurements/2026-11-27-floor-iphone/index.md:36-40`, 34:94). Mnożnik 1.30–1.37× liczono względem fresh 4,170–4,400 ms. Sustained/warm = 5,728/3,656 ≈ 1.57, więc jedno pytanie zajmuje ok. 2.1 s, nie 1.7–1.8 s.
+   Dotyczy:
+   - ADR-0057:14-18, 29:475-477, 30:689-690, 01:89-90, 18:20;
+   - przykładu 29.9.1: zamiast „two or three” wychodzą dwa;
+   - minimum timeoutu 2 s (ADR-0057:57-58): przy 2.1 s iPhone nie rozstrzyga żadnego posta.
+
+   Fix: przeliczyć z tagiem [computed] i założeniem, że mnożnik zmierzony przy dziesięciu pytaniach przenosi się na jedno.
+
+9. **[średnia] Gate'y.**
+   - ADR-0057 i card 079:22 mówią „sustained state”, a PERF-01 mierzy „fresh process per case” (20:128); PERF-10 (20:137) nie podaje stanu. Fix: porównywać p95 z sesji PERF-02 po ustabilizowaniu.
+   - ADR-0057:121-125 przypisuje PERF-06 testy zakresów `DecisionSettings`, a PERF-03 pomiar bajtów cache. Wiersz PERF-06 nie ma ani tych testów, ani testów LRU (kolejność, eviction, zmniejszenie rozmiaru). PERF-03 (20:130) to statyczna suma ledgera, więc założenie 200 B na wpis (29:554-555) nie ma gate'u.
+   - Reguła „never synced” dla `DecisionSettings` nie ma wpisu w type tests CFG-01 (20:160); sprawdza ją tylko 040-bdd B7.
+   - `02-product-business-architecture.md:91-92` „decision within 5 s at p95” to wymaganie end-to-end, którego nic nie mierzy, a ADR-0057:103-105 mu przeczy. Sformułować je jako per-item decision time, który mierzy PERF-10.
+
+10. **[średnio-niska] Amendment ADR-0046.** Zdanie „a queue that ends with its process stores the mark without text” (0046:131-134) jest niewykonalne: proces, który się skończył, nic nie zapisze. Wymaga commitu marka bez tekstu (metadata-only) przy tapnięciu, a to zmienia kontrakt `Capture` (07:94). Poza tym:
+    - 31:201-206 nadal podaje budżet 1 ms jako [design choice];
+    - PRIV-01 (20:144) nadal sprawdza `redaction_p95_ms_per_item`.
+
+11. **[niska] Nieaktualne zdania, że budżet ustali dopiero właściciel:** 01:91-92 oraz `O14-user-view.md:11-13`, :35, :39.
+
+12. **[niska] One home per fact i tagi.**
+    - Zakresy ustawień powtarzają się w tabeli 29.9.1, 02:91-97, card 040:28-30 i 040-bdd B7, choć za ich dom 29:513 wskazuje `decision_wait`.
+    - `cache_max_bytes: 2000000` (`budgets.example.yaml:54`) dubluje wpis `result-cache` z ledgera, a 5000 pojawia się dwa razy (:86, :117).
+    - Minimum okna 1 stoi pod [user requirement], a właściciel podał tylko maksimum; to [design choice].
+    - 18:73 nadal liczy rozmiar historii z 1,024 filtrami.
+
+**Bez uwag:**
+- `LocalQuestions`, `MakeFirst`, `max_pending_items` i „furthest from the viewport” zostały tylko w historycznym ADR-0045 („as decided then”) i w datowanym logu `r1-delivery/README.md:99`.
+- Wszystkie REQ ID z diffu są zdefiniowane w tabeli docs/02.
+- Własny skrypt nie znalazł żadnego zepsutego linku względnego.
+- YAML-e w `docs/specs` parsują się (ruby).
+- Nie uruchomiłem `validate_pipeline`, bo diff nie zmienia żadnego pipeline YAML.
+- Poza zakresem tej zmiany: `30-inference-placement.md` już przed nią miał 1,000 linii, a reguła mówi „under 1,000”.</result>
+<usage><subagent_tokens>213618</subagent_tokens><tool_uses>46</tool_uses><duration_ms>474736</duration_ms></usage>
+</task-notification>

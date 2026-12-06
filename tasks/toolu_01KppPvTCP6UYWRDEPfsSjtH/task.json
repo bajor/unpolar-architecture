@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01KppPvTCP6UYWRDEPfsSjtH",
+  "agent_id": "a09a854b10729bc63",
+  "subagent_type": "general-purpose",
+  "task_description": "State languages on project website",
+  "token_usage": {
+    "input_tokens": 52,
+    "cache_creation_tokens": 97270,
+    "cache_read_tokens": 2523481,
+    "output_tokens": 17762,
+    "api_call_count": 26
+  },
+  "started_at": "2026-12-06T21:02:17.630817+01:00",
+  "completed_at": "2026-12-06T21:05:55.322541+01:00"
+}

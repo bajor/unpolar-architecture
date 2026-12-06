@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_015ff3FufScGL8YhRwzcZAGc",
+  "agent_id": "a7db18611da81c646",
+  "subagent_type": "general-purpose",
+  "task_description": "Review architecture docs diff",
+  "token_usage": {
+    "input_tokens": 90,
+    "cache_creation_tokens": 210170,
+    "cache_read_tokens": 6541377,
+    "output_tokens": 49509,
+    "api_call_count": 45
+  },
+  "started_at": "2026-12-06T21:00:59.870512+01:00",
+  "completed_at": "2026-12-06T21:08:54.546458+01:00"
+}
