@@ -344,11 +344,12 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
    - captures are not in backups; iCloud sync, on by default, stores them in
      the user's own iCloud, this agreement is the confirmation for it, the
      user can turn sync off, and a new device with sync off starts empty;
-   - with sync on, the sites, imported site documents, filters and the
-     collection choice are the same on every device; the user's iCloud
-     keeps the 100 most recent versions so an earlier one can be restored,
-     which means a filter removed in the editor can come back until 100
-     newer versions replace it
+   - with sync on, the sites, imported site documents and the collection
+     choice are the same on every device, and filters stay on the device
+     they were written on; the user's iCloud keeps the 100 most recent
+     versions so an earlier one can be restored, which means an imported
+     site removed in the editor can come back until 100 newer versions
+     replace it
      or the user deletes the filters and sites in Settings; Safari's access to each site and this agreement
      are given on each device;
    - on a Mac the files are protected by FileVault only if the user turned it

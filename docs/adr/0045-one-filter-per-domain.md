@@ -2,12 +2,18 @@
 type: ADR
 status: Proposed
 amends: "0039 (the cap of 10 per site and the latency metric at the cap), 0040 (the merge rules for filters of a removed imported site and the cap after a merge) and 0042 (decision 1, filters owned by a site, and decision 6, the site's order)"
+amended_by: "0056 (no filter syncs; a Mac filter holds its three questions)"
 ---
 # ADR-0045: One filter per registrable domain, replaced and never doubled
 
 **Amended on 2026-12-05 (decisions 8 to 10):** on the Mac a domain's filter
 holds up to three questions, of which only the first is synced through
 iCloud and asked on iPhone and iPad.
+
+**Amended on 2026-12-06 by [ADR-0056](0056-filters-stay-on-their-device.md):**
+no filter syncs, so decision 6's filter merge is gone, and a Mac filter's
+three questions are all in its `FilterRevision`, without `LocalQuestions`.
+The text below is kept as decided then.
 
 ## Context
 

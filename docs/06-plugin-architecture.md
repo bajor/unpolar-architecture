@@ -399,7 +399,8 @@ Legend: --> checked next, only when the previous condition holds
    display and relay that revision; they keep no second copy that could
    disagree.
 4. **Sync.** With iCloud sync on (from R1), site choices and imported documents
-   sync with the filters as one configuration
+   sync as one configuration, without the filters, which stay on each device
+   ([ADR-0056](adr/0056-filters-stay-on-their-device.md))
    ([section 9](09-data-architecture.md#configuration-sync-and-restorable-history)),
    so a site imported on one device appears on the others with its switch. A
    site choice merges by its effective value (section 9 item 4).

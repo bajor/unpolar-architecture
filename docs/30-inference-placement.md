@@ -680,7 +680,7 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    within the limits fits every active model; a state is never cut further
    to make room.
 9. **Limits.** **[user requirement, 2026-11-29]** A registrable domain has
-   at most one filter, on or off, on every platform; on the Mac it holds up to three questions, of which only the first syncs. The limit is the shape
+   at most one filter, on or off, on every platform; on the Mac it holds up to three questions, and no filter syncs ([ADR-0056](adr/0056-filters-stay-on-their-device.md)). The limit is the shape
    of the filter revision, a map from domain to one filter, not a budget
    value, and FILTER-02 enforces it
    ([ADR-0045](adr/0045-one-filter-per-domain.md)). What one filter costs is

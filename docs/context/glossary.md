@@ -10,7 +10,7 @@ authoritative; this page is a short reminder.
 
 | Term | Meaning and authoritative section |
 |---|---|
-| Filter | A question the user writes for the model on one registrable domain, its 2 to 5 answers, which the user edits, the answers that hide an item (one or several, never all) and a threshold; a domain has at most one, which a new filter can only replace; on the Mac it holds up to three questions, of which only the first syncs. Sections 7, 8.3 and 30.5, [ADR-0033](../adr/0033-user-filters-with-gates.md), [ADR-0042](../adr/0042-site-filters-with-answer-choices.md), [ADR-0045](../adr/0045-one-filter-per-domain.md). |
+| Filter | A question the user writes for the model on one registrable domain, its 2 to 5 answers, which the user edits, the answers that hide an item (one or several, never all) and a threshold; a domain has at most one, which a new filter can only replace; on the Mac it holds up to three questions; it stays on the device it was written on and never syncs. Sections 7, 8.3 and 30.5, [ADR-0033](../adr/0033-user-filters-with-gates.md), [ADR-0042](../adr/0042-site-filters-with-answer-choices.md), [ADR-0045](../adr/0045-one-filter-per-domain.md), [ADR-0056](../adr/0056-filters-stay-on-their-device.md). |
 | Filter gate | A filter's rule for covering an item: the sum of the probabilities of its hiding answers is above its threshold; `FilterGate.covers` is its only implementation. Section 7. |
 | Starter library | Example filters the app offers as editable templates, none active by default. Section 8.3. |
 | Suggested filter | A filter that personal training proposes from a cluster of marks that matches none of the user's filters; active only after the user adds it. Section 8.8. |

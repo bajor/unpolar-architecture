@@ -57,7 +57,7 @@ and the other external boundaries start at their
 | Page to extension | Bounded selected text and minimal identity/context, only from sites that are on and that Safari allows ([section 6](06-plugin-architecture.md#choosing-sites)) | Treat page content as hostile data; validate origin, size and schema |
 | JavaScript to native extension | Typed bounded request with correlation/generation IDs | Validate again; reject stale or malformed inputs; no arbitrary commands |
 | Extension to App Group | Durable marked captures with their OK samples, and outbox | Process-safe transaction; account partition; one logical write authority |
-| Device to CloudKit | Marked captures and OK samples, the configuration (site switches, imported site documents and filters) with its revision history, and sync metadata | User account only; account change never reassigns old queued content |
+| Device to CloudKit | Marked captures and OK samples, the configuration (site switches and imported site documents; filters stay on each device, [ADR-0056](adr/0056-filters-stay-on-their-device.md)) with its revision history, and sync metadata | User account only; account change never reassigns old queued content |
 | Device to trainer | Explicitly authorized immutable export snapshot with the filters shown in its preview | Recheck destination consent; never export unmarked browsing other than the OK samples paired with marks |
 | Trainer to device | Non-executable bounded model artifact with its trained and suggested filters | Trust enrollment, digest, signature, basal contract and lineage, compatibility and resource checks |
 | Development to CI/Entire | Synthetic fixtures, source and permitted evidence | No real user content, credentials or automatic public transcripts |

@@ -52,15 +52,17 @@ or its answer choices asks the model again. Reordering the answers keeps the
 user's selection
 ([ADR-0042](adr/0042-site-filters-with-answer-choices.md)).
 
-**[user requirement, 2026-11-29, amended 2026-12-05]** A domain has at most
-one filter: `www.example.com` and `example.com` are one domain, `example.com`,
-and it cannot have two filters. A user who wants a new filter for a domain
-that has one replaces it. Every site on that domain asks that filter. On
-iPhone and iPad a filter is one question; on the Mac it can hold up to
-three, and only the first is synced through iCloud and asked on iPhone and
-iPad, while the other two stay on that Mac. An information button in the
-editor says why on each platform, and on the Mac that more questions make
-filtering slower ([ADR-0045](adr/0045-one-filter-per-domain.md)).
+**[user requirement, 2026-11-29, amended 2026-12-05 and 2026-12-06]** A
+domain has at most one filter: `www.example.com` and `example.com` are one
+domain, `example.com`, and it cannot have two filters. A user who wants a new
+filter for a domain that has one replaces it. Every site on that domain asks
+that filter. On iPhone and iPad a filter is one question; on the Mac it can
+hold up to three. An information button in the editor says why on each
+platform, and on the Mac that more questions make filtering slower
+([ADR-0045](adr/0045-one-filter-per-domain.md)). Filters never sync through
+iCloud: each device keeps the filters written on it, because the Mac and
+the iPhone run models that give one filter different probabilities
+([ADR-0056](adr/0056-filters-stay-on-their-device.md)).
 
 **[user requirement, 2026-11-27, amended 2026-12-05]** R1 is built for
 English and Polish content. A filter's question and answers are written in
@@ -258,16 +260,15 @@ Acceptance criteria for the extension and the app:
 
 **Deferred until after the talk, 2026-12-06**
 ([ADR-0055](adr/0055-inference-only-until-dss-2027.md)): R1 keeps each
-device's sites and filters on that device.
+device's sites and filters on that device. Filters stay on their device
+after the talk too ([ADR-0056](adr/0056-filters-stay-on-their-device.md)).
 
-**[user requirement, 2026-11-29]** From R1, with iCloud sync on, the user's
-sites and filters are the same on every device they use: which sites exist
-and which are on, the site documents they imported, and each filter's
-question and answers, hiding answers, threshold and the domain it belongs
-to. Safari's permission to read a site is given on each device.
-Edits made offline or on two devices at once end the same everywhere,
-still with at most one filter for one domain, and the user sees anything a
-merge could not apply. The user's iCloud keeps earlier configurations, so a
+**[user requirement, 2026-11-29, amended 2026-12-06]** From R1, with
+iCloud sync on, the user's sites are the same on every device they use:
+which sites exist and which are on, and the site documents they imported.
+Filters are not synced ([ADR-0056](adr/0056-filters-stay-on-their-device.md)). Safari's permission to read a site is
+given on each device. Edits made offline or on two devices at once end the
+same everywhere, and the user sees anything a merge could not apply. The user's iCloud keeps earlier configurations, so a
 mistake that has already reached every device can be undone by restoring an
 earlier one. What the user browsed and marked is never part of it.
 Design: [section 9](09-data-architecture.md#configuration-sync-and-restorable-history),
@@ -315,7 +316,7 @@ apply; the rest are deferred with the scope they describe
   user remove one row or everything, and see exactly what an export will send
   before it is sent (REQ-DATA-VISIBILITY). With iCloud sync off, warn before
   an export that it holds only data collected on this device.
-- With iCloud sync on, show the same sites, imported documents and filters on
+- With iCloud sync on, show the same sites and imported documents on
   every device, show conflicts a merge resolved, and list the configuration
   history with a preview and a restore (REQ-CONFIG-SYNC).
 
@@ -351,8 +352,8 @@ behavior. Release order is in [section 25.4](25-roadmap.md#254-releases-after-bo
 | REQ-SITE-CHOICE | The user chooses which supported sites unpolar filters. Each supported website resolves to one effective plugin: the bundled plugin that matches it, otherwise the one imported document that matches it. Each effective plugin is turned on or off separately, in the extension popup or the app, and is on by default: a bundled site, a site added by an update and a successfully imported site all start on. An explicit choice to turn a site off is kept through updates, and a bundled plugin that replaces an imported site the user turned off starts off on a device that already holds that off, and turns off when an off made on another device syncs in; until then that device runs the bundled plugin as on. A bundled plugin replaces an imported document whole when it matches any of the document's hosts, and the app names the document's hosts that no bundled plugin covers. A site that is on runs only while the agreement is accepted, filtering is on and Safari allows unpolar on that site; a site that is on with no active filter dims nothing. On a site that is off, or while filtering is off, unpolar reads, classifies, dims and captures nothing, and turning a site off reveals its dimmed content on open pages: at once when done in the extension popup, and, when done in the app, before the page next dims or captures anything after Safari returns to the foreground. A bundled site plugin is reviewed code in the signed extension; an imported one is a document the user pastes (REQ-IMPORTED-SITES). The app downloads neither ([section 6](06-plugin-architecture.md#choosing-sites), [ADR-0041](adr/0041-sites-on-by-default.md)). |
 | REQ-IMPORTED-SITES | The user can add a site unpolar ships no plugin for by pasting one declarative site document into the app, and in no other way: the app fetches nothing, updates nothing, keeps no index of documents, and no imported text is evaluated, compiled or injected as code; bundled code in the extension interprets it. The app decodes the document strictly, enforces the fields, limits and selector grammar of [section 6](06-plugin-architecture.md#the-site-document), refuses patterns that overlap another plugin's, shows the name, every pattern, every selector and the digest with the statement that the app checked the document's format and not where it came from, and saves it only after the user confirms. The name comes from the document and the user cannot change it; identity is the document's SHA-256, so changed text is a different site. An imported site starts on (REQ-SITE-CHOICE), needs Safari's access for its own hosts, and is then read, filtered and captured exactly like a bundled one. Removing it reveals what it dimmed, removes its filters after saying how many, and leaves its collected rows removable. The project publishes site documents in its sites repository, where the app's link points; publishing one presets no filter, because a document only says which page elements are read ([ADR-0035](adr/0035-imported-site-plugins.md), [ADR-0038](adr/0038-site-plugins-repository.md)). |
 | REQ-SYSTEM-LABELING | The system, not a person, turns collected rows into training examples: the training framework clusters the marked rows, drops clusters with too few rows and asks the basal model whether each remaining cluster fits one of the user's filters; a cluster that fits none becomes a suggested filter worded from the cluster's own phrases, and no text is generated. Training uses complete pairs only: each marked row is a yes example for each of its cluster's filters (every filter that asks the matched question, or the suggestion) and its OK sample a no example for the same filters, so yes and no examples are equal in number for every filter. Nobody annotates examples. A suggested filter is active only after the user adds it to a site. |
-| REQ-USER-FILTERS | The user writes their own filters for the domains of their sites. A registrable domain, the host's public suffix plus one label (`www.example.com` gives `example.com`), has 0 or 1 filter, on every platform, of one question on iPhone and iPad and up to three on the Mac, where only the first syncs: a second filter for a domain is refused, naming the one it holds, and the user may replace that one after confirming ([section 30.5](30-inference-placement.md#305-filters-at-inference), [ADR-0045](adr/0045-one-filter-per-domain.md)). Each filter is a question in the user's words with 2 to 5 answer choices the user edits, the answers that hide an item, one or several, and a threshold ([ADR-0042](adr/0042-site-filters-with-answer-choices.md)). Every visible item on a site that is on is asked the questions this device asks of its page's domain's filter when that filter is on, and it is covered when, for any of them, the probability of its hiding answers is above its threshold; the app shows which filter covered it. The app starts with no filter; the app presets and imposes no filter and offers example filters only as editable templates. A change of the hiding answers or the threshold applies without new inference, a change of the question or of its answer choices is asked again, and reordering the answers keeps the hiding answers ([ADR-0033](adr/0033-user-filters-with-gates.md), [ADR-0042](adr/0042-site-filters-with-answer-choices.md)). |
-| REQ-CONFIG-SYNC | From R1, while iCloud sync is on, the user's configuration (each site's identity and on/off value, the collection choice, the imported site documents, and each domain's filter with its first question's text, answers, hiding answers and threshold and its active flag; a Mac's further questions stay on that Mac) becomes the same on all their devices after sync, without the user repeating it on each device; Safari's website access and the agreement are given on each device. Offline and concurrent edits converge to one configuration on every device, never with more than one filter for one domain, and a merge loses nothing silently: what it could not apply is shown to the user. The user's private iCloud keeps the 100 most recent configurations; the user can preview and restore any of them, and the restore reaches every device as a new change. Captured browsing content is never part of the configuration or its history, and erasing the configuration erases its history ([section 9](09-data-architecture.md#configuration-sync-and-restorable-history)). |
+| REQ-USER-FILTERS | The user writes their own filters for the domains of their sites. A registrable domain, the host's public suffix plus one label (`www.example.com` gives `example.com`), has 0 or 1 filter, on every platform, of one question on iPhone and iPad and up to three on the Mac, kept on the device that runs it and never synced ([ADR-0056](adr/0056-filters-stay-on-their-device.md)): a second filter for a domain is refused, naming the one it holds, and the user may replace that one after confirming ([section 30.5](30-inference-placement.md#305-filters-at-inference), [ADR-0045](adr/0045-one-filter-per-domain.md)). Each filter is a question in the user's words with 2 to 5 answer choices the user edits, the answers that hide an item, one or several, and a threshold ([ADR-0042](adr/0042-site-filters-with-answer-choices.md)). Every visible item on a site that is on is asked the questions this device asks of its page's domain's filter when that filter is on, and it is covered when, for any of them, the probability of its hiding answers is above its threshold; the app shows which filter covered it. The app starts with no filter; the app presets and imposes no filter and offers example filters only as editable templates. A change of the hiding answers or the threshold applies without new inference, a change of the question or of its answer choices is asked again, and reordering the answers keeps the hiding answers ([ADR-0033](adr/0033-user-filters-with-gates.md), [ADR-0042](adr/0042-site-filters-with-answer-choices.md)). |
+| REQ-CONFIG-SYNC | From R1, while iCloud sync is on, the user's configuration (each site's identity and on/off value, the collection choice, and the imported site documents; filters stay on each device, [ADR-0056](adr/0056-filters-stay-on-their-device.md)) becomes the same on all their devices after sync, without the user repeating it on each device; Safari's website access and the agreement are given on each device. Offline and concurrent edits converge to one configuration on every device, and a merge loses nothing silently: what it could not apply is shown to the user. The user's private iCloud keeps the 100 most recent configurations; the user can preview and restore any of them, and the restore reaches every device as a new change. Captured browsing content is never part of the configuration or its history, and erasing the configuration erases its history ([section 9](09-data-architecture.md#configuration-sync-and-restorable-history)). |
 | REQ-LOCAL-INFERENCE | Runtime inference stays on the user's supported device and fails open when unavailable. |
 | REQ-ENCRYPTED-TRANSIT | App-controlled training exports, provider traffic and model delivery are encrypted in transit without plaintext fallback; file handoffs disclose the boundary of app control ([section 32](32-secure-training-model-delivery.md)). |
 | REQ-TRANSFER-CONSENT | iCloud sync is not consent to external training; each external destination requires explicit authorization. |

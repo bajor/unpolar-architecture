@@ -23,12 +23,11 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 | RetentionPolicy | feedback-collection | Revisioned `KeepForever` (default) or `DeleteAfter(days: PositiveDays)`; [expiry authority](#retention-policy) |
 | FilterObservation | content-filtering | Exact weights/tokenizer/calibration/runtime/profile revisions, item input digest, filter question digest and context revision; answered with probabilities or unavailable ([section 7](07-module-catalog-contracts.md)) |
 | UserPreferences | filter-settings | Immutable revision, enable/reveal settings, filtering on/off, the collection choice (`unanswered`, `on` or `off`, [ADR-0051](adr/0051-collection-is-the-users-choice.md)), the user's explicit on/off per `SiteId` (a site without one is on) ([section 6](06-plugin-architecture.md#choosing-sites)) |
-| FilterRevision | filter-settings | Immutable revision of the user's filters: for each `RegistrableDomain`, at most one filter, with its `FilterId`, question, 2 to 5 answers (each an `AnswerId` and its text, in order), hiding `AnswerId`s, threshold, active flag and origin (written by the user, added from an example, added from a suggestion with its release digest); a filter whose domain no site of this app version covers is kept unchanged and inactive ([ADR-0033](adr/0033-user-filters-with-gates.md), [ADR-0042](adr/0042-site-filters-with-answer-choices.md), [ADR-0045](adr/0045-one-filter-per-domain.md)) |
-| LocalQuestions | filter-settings, macOS only | The second and third questions of a domain's filter on one Mac, each a question with 2 to 5 answers, hiding `AnswerId`s and threshold, in order; kept in that Mac's App Group, never synced, in the configuration history or exported, and kept when a synced change replaces or removes the domain's filter ([ADR-0045](adr/0045-one-filter-per-domain.md)) |
+| FilterRevision | filter-settings, per device and never synced | Immutable revision of the user's filters on this device: for each `RegistrableDomain`, at most one filter, with its `FilterId`, its questions (one on iPhone and iPad, one to three on the Mac, in order), each with 2 to 5 answers (each an `AnswerId` and its text, in order), hiding `AnswerId`s and threshold, and the filter's active flag and origin (written by the user, added from an example, added from a suggestion with its release digest); a filter whose domain no site of this app version covers is kept unchanged and inactive ([ADR-0033](adr/0033-user-filters-with-gates.md), [ADR-0042](adr/0042-site-filters-with-answer-choices.md), [ADR-0045](adr/0045-one-filter-per-domain.md), [ADR-0056](adr/0056-filters-stay-on-their-device.md)) |
 | ImportedSiteRevision | filter-settings | Immutable revision of the site documents the user pasted: each document's exact bytes, its SHA-256 (which is its `SiteId`), and the name, patterns, each pattern's `RegistrableDomain` and selectors decoded from it, with the time of the import; at most 32 ([section 6](06-plugin-architecture.md#the-site-document)) |
 | DeviceSiteState | filter-settings, per device and never synced | The supersession pairs (imported document, bundled plugin) `AdoptCatalog` recorded on this device and the `SiteId`s the user has seen listed ([section 6](06-plugin-architecture.md#choosing-sites)) |
-| ConfigurationRevision | filter-settings; device-sync stores the history | Immutable combination of one `UserPreferences`, one `FilterRevision` and one `ImportedSiteRevision`, its parent revision IDs, committing device and display time; ID is the SHA-256 of its canonical encoding ([configuration sync](#configuration-sync-and-restorable-history)) |
-| ConfigurationConflict | filter-settings | Merge revision ID, element (`FilterId`, `SiteId` or document digest), both values, both devices and the rule that chose; what a merge could not apply, with its full content |
+| ConfigurationRevision | filter-settings; device-sync stores the history | Immutable combination of one `UserPreferences` and one `ImportedSiteRevision`, never a filter ([ADR-0056](adr/0056-filters-stay-on-their-device.md)), its parent revision IDs, committing device and display time; ID is the SHA-256 of its canonical encoding ([configuration sync](#configuration-sync-and-restorable-history)) |
+| ConfigurationConflict | filter-settings | Merge revision ID, element (`SiteId` or document digest), both values, both devices and the rule that chose; what a merge could not apply, with its full content |
 | Sync state and delivery receipts | device-sync | Account partition, cloud change state, exact acknowledged IDs/digests, retry/consent scope |
 | DatasetSnapshot | training-export (R2), from the sync boundary device-sync reports | Exact eligible event IDs/digests, causal projection, schema/profile versions, sync boundary and the complete [batch index](32-secure-training-model-delivery.md#323-version-1-dataset-and-provider-protocol) digest |
 | Labelled decisions and filter lists | local-training, outside the product repository ([ADR-0036](adr/0036-separate-training-repository.md)) | Cluster constants, the Mac model tuple digest, the filter revision used, each kept cluster's size and its matched filter or suggestion, dropped-cluster count, the yes and no example IDs, which pairs are test pairs and which pairs are kept out with them ([section 8.8](08-ml-architecture.md#88-personal-training-from-clustered-marks), [8.9](08-ml-architecture.md#89-measurement-against-the-original)) |
@@ -71,25 +70,25 @@ opportunity, not a deadline guarantee.
 
 ## Configuration sync and restorable history
 
-**[user requirement, 2026-11-29]** From R1 the user's plugin and filter
-settings sync between their devices through iCloud, and an earlier
+**[user requirement, 2026-11-29, amended 2026-12-06]** From R1 the user's
+plugin settings sync between their devices through iCloud, and filters do
+not ([ADR-0056](adr/0056-filters-stay-on-their-device.md)), and an earlier
 configuration can be restored from iCloud (REQ-CONFIG-SYNC). The steps and
 the acceptance scenarios are in
 [section 10](10-critical-data-flows.md#configuration-sync-and-restore). The
 rules, all **[design choice]** unless marked:
 
-1. **What the configuration holds.** One `ConfigurationRevision` combines the
-   three `filter-settings` revisions of the entity table:
+1. **What the configuration holds.** One `ConfigurationRevision` combines
+   two `filter-settings` revisions of the entity table:
    - `UserPreferences`: the all-filtering switch, the collection choice
      (REQ-COLLECTION-CHOICE), and each `SiteId` the user
      switched with its on/off value, for bundled and imported sites alike (a
      site without one is on,
      [section 6](06-plugin-architecture.md#choosing-sites));
    - `ImportedSiteRevision`: each imported document's exact bytes, so its
-     name, patterns and selectors decode again on every device;
-   - `FilterRevision`: each domain's filter, and for each filter its
-     question, its answers with their `AnswerId`s and texts, its
-     hiding answers, threshold, active flag and origin.
+     name, patterns and selectors decode again on every device.
+
+   The `FilterRevision` stays on its device.
 2. **What it never holds.** Captured browsing content stays outside the
    configuration and its history: marked captures, OK samples, feedback
    events, statistics, filter-preview results, snapshots and exports. Captures
@@ -108,10 +107,10 @@ rules, all **[design choice]** unless marked:
    first, offline included, and applies there at once; sync never blocks an
    edit. A revision names its parent (two for a merge), the device that
    committed it and a display time. The time is shown to the user only; it
-   never orders revisions or chooses a merge. The history stores each filter
-   definition and each imported document once, under its SHA-256, and a
-   revision lists those digests, so an edit adds one revision record and only
-   the definitions it changed.
+   never orders revisions or chooses a merge. The history stores each
+   imported document once, under its SHA-256, and a revision lists those
+   digests, so an edit adds one revision record and only the documents it
+   changed.
 4. **Merge.** A device that holds two heads computes `ConfigurationMerge`
    over them and their nearest common ancestor
    ([section 7](07-module-catalog-contracts.md#important-boundaries)). The
@@ -119,13 +118,13 @@ rules, all **[design choice]** unless marked:
    head arrived first; the merge's ID derives from its content and its sorted
    parents, so two devices merging the same heads write the same record, and
    the second write is an idempotent receipt. More than two heads merge in
-   pairs, in ascending revision ID order. Per element, a filter by
-   `FilterId`, a site switch by `SiteId` and a document by its digest:
+   pairs, in ascending revision ID order. Per element, a site switch by
+   `SiteId` and a document by its digest:
    - a field changed on one side takes that side's value, and the same change
      on both sides is that value. A document imported on both sides is one
      document, because its identity is its bytes;
-   - a switch (all filtering, collection, a site or a filter's active
-     flag) changed to different values ends off, so unpolar reads, collects
+   - a switch (all filtering, collection or a site) changed to different
+     values ends off, so unpolar reads, collects
      and covers less until the user turns it back on. The collection choice
      counts as changed from `unanswered` once a device answers it. A site
      switch is compared by its effective value,
@@ -133,36 +132,15 @@ rules, all **[design choice]** unless marked:
      and another's explicit on are the same value and merge to on. A stored
      choice for an imported `SiteId` whose document the merged revision does
      not hold is dropped;
-   - a filter definition (question, answers, hiding answers and threshold,
-     merged as one value so no mix of two edits makes an invalid filter)
-     changed differently on both sides keeps the value of the head with the
-     lower revision ID, and the other value goes into a
-     `ConfigurationConflict`;
-   - an edit and a removal of the same filter keep the edited filter and
-     record the removal as a conflict; a removed document stays removed;
-   - a filter keeps the domain it was added to, because no command moves
-     one. A merge never removes a filter because no site covers its domain,
-     including after one side removed the imported document that covered
-     it: coverage depends on each device's catalog, and the merge must give
-     the same revision on every device. Such a filter is kept inactive and
-     listed under "No site covers this domain"
-     ([ADR-0045](adr/0045-one-filter-per-domain.md)).
-5. **The limits after a merge.** A merge never yields two filters for one
-   domain, more than 1,024 saved filters or more than 32 imported documents:
-   the limits FILTER-01, FILTER-02 and SITE-02 enforce on one device hold for
-   every merge, so no device runs two filters on one domain, even for one
-   page. After the rules of item 4, a domain that would hold two filters
-   keeps the one the head with the lower revision ID holds, and the other
-   goes into a conflict that keeps its full definition and names the rule;
-   the conflict's action replaces the kept filter with it. Example:
-   x.com has no filter; offline, the Mac adds one and the iPhone
-   another. The merge keeps the one of the head with the lower revision ID,
-   and the other waits in a conflict until the user replaces the kept one
-   with it or dismisses it. Additions past the other two limits are not
-   saved in the revision either; the conflict keeps their full definitions
-   or documents until the user adds them after removing others or
-   dismisses them.
-6. **Conflicts are shown, never silent.** The filter editor and Settings show
+   - a removed document stays removed. A synced removal of an imported
+     document leaves each device's filters of its domains on that device,
+     inactive while no site covers them
+     ([ADR-0045](adr/0045-one-filter-per-domain.md) decision 5).
+5. **The limits after a merge.** A merge never yields more than 32 imported
+   documents, the limit SITE-02 enforces on one device. An addition past it
+   is not saved in the revision; the conflict keeps the full document until
+   the user adds it after removing another or dismisses it.
+6. **Conflicts are shown, never silent.** Settings shows
    each conflict until the user dismisses it, with one action that applies
    the other value as a new revision. The merged revision is complete and
    active without an answer, so a conflict never stops filtering.
@@ -176,10 +154,9 @@ rules, all **[design choice]** unless marked:
    and after the user confirms commits a new revision with the chosen content
    as a child of the current head. It never rewinds or deletes history, so a
    restore can itself be undone by restoring the revision before it. The
-   restored content passes the current construction limits again; a filter
-   or document this version rejects is listed and not restored. A restored
-   filter whose domain no restored site covers is restored inactive and
-   listed as in item 4. A restore keeps the current collection choice, so
+   restored content passes the current construction limits again; a
+   document this version rejects is listed and not restored. A restore never
+   touches the device's filters. A restore keeps the current collection choice, so
    it never starts or stops collection. A restored
    site that is on needs Safari's access on each device and shows
    `NeedsSafariAccess` until the user allows it there; a `SiteId` this
@@ -189,8 +166,7 @@ rules, all **[design choice]** unless marked:
    Backup and computer backups
    ([section 31.1](31-privacy-consent-and-legal-notices.md#sensitive-by-default)
    item 2). The history exists only in the private CloudKit database, with
-   question and answer text, document bytes and site identities as encrypted
-   values (31.1 item 1), and only while sync is on: with sync off a device
+   document bytes and site identities as encrypted values (31.1 item 1), and only while sync is on: with sync off a device
    keeps its current revision, writes nothing to iCloud and offers no
    restore. Turning sync off leaves the iCloud copy for the user's other
    devices; Settings deletes it separately (erasure below).
@@ -253,8 +229,7 @@ cleared when its ownership scope ends. No cache dump of raw text or filter text 
 | OK sample (one per minus mark, redacted, linked to its mark) | Yes | Yes when enabled/account available | Explicit authorized snapshot only | Synthetic/redacted reproduction only |
 | Marked capture (redacted text only, 31.2) + event | Yes | Yes when enabled/account available | Explicit authorized snapshot only | Synthetic/redacted reproduction only |
 | Settings/revisions (filtering, collection and site switches) | Yes | Configuration sync and its 100-revision history (R1) | No | Synthetic only |
-| Filters (each domain's filter, its question, answers, filter gate and origin) | Yes | Configuration sync and its history, sensitive fields as encrypted values (R1) | Explicit authorized snapshot only, shown in its preview | Synthetic only |
-| A Mac's second and third questions of a filter (`LocalQuestions`) | Yes, on that Mac only | No | No | Synthetic only |
+| Filters (each domain's filter, its questions, answers, filter gates and origin) | Yes, on the device that wrote them | No ([ADR-0056](adr/0056-filters-stay-on-their-device.md)) | Explicit authorized snapshot only, shown in its preview | Synthetic only |
 | Imported site documents | Yes | Configuration sync and its history, document bytes as encrypted values (R1) | No | Published or synthetic documents only |
 | Safari website access, consent record | Safari and the device store, per device | No | No | Synthetic only |
 | Endpoint secrets and trust keys | Platform secure storage | No content-record copying | Protocol-scoped authentication only | Never |
@@ -288,15 +263,17 @@ through device/iCloud and known endpoint receipts, purge local caches/snapshots,
 and prevent stale replicas restoring erased content. Account and erasure epochs
 participate in projection.
 
-**[design choice, R1]** Configuration has the same split. Removing a filter or
-an imported site in the editor is an edit: the earlier revisions keep it, so a
-restore brings it back until the 100-revision history prunes it. Erasure is
+**[design choice, R1]** Configuration has the same split. Removing an
+imported site in the editor is an edit: the earlier revisions keep it, so a
+restore brings it back until the 100-revision history prunes it; a removed
+filter has no copy, because filters stay out of the history
+([ADR-0056](adr/0056-filters-stay-on-their-device.md)). Erasure is
 separate: deleting the filters and sites from Settings, or accepting that
 offer in "delete all collected data" or withdrawal
 ([section 31.1](31-privacy-consent-and-legal-notices.md#sensitive-by-default)
-item 5), removes the current configuration and every kept revision,
-definition, document and conflict from the device and the private CloudKit
-database, and leaves a non-content tombstone with a new configuration erasure
+item 5), removes this device's filters and the current configuration and
+every kept revision, document and conflict from the device and the private
+CloudKit database, and leaves a non-content tombstone with a new configuration erasure
 epoch. A device that was offline then discards its unsynced revisions from
 before that epoch, says so, and starts from the empty configuration; no
 replica or restore can bring the erased content back. The empty configuration

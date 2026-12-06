@@ -783,9 +783,10 @@ Rules:
    passes the app-owned device checks (8.5, MODEL-03), also exposed through
    the R2 toolkit. A user's iPhone and iPad model need not be derived from
    their Mac model. The project's and Premium's iPhone and iPad models are
-   always derived from a trained Mac model (REQ-ONE-TRAINING). Both devices
-   ask the same filters (synced from R1); a Mac model and an iPhone and iPad
-   model chosen separately answer them separately.
+   always derived from a trained Mac model (REQ-ONE-TRAINING). Each device
+   asks its own filters, which never sync
+   ([ADR-0056](adr/0056-filters-stay-on-their-device.md)); a Mac model and an iPhone and iPad model chosen separately
+   answer them separately.
 6. **Release file and model choices [design choice].**
    - *Manifest and signature.* A release is one manifest, `release.json`, and
      its detached signature, `release.sig`. It holds a Mac model, an iPhone

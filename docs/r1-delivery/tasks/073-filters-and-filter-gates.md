@@ -34,13 +34,16 @@ status: Planned
    question digest it was asked under.
 3. Implement `EvaluatePresentation` so an item is covered when the gate of a question the device asks of its page's domain's active filter fires, a threshold or hiding-answer change applies from the cache
    without inference, and a changed question or answer is asked again.
-4. **[user requirement, 2026-12-05 UTC]** On macOS, implement
-   `LocalQuestions` and `LocalQuestionsTransition` (sections 7 and 9): up to
-   two more questions for a domain's filter, kept only in the Mac's App
-   Group and never in the `FilterRevision`. `EvaluatePresentation` asks them
-   after the first question, covers an item when any asked question's gate
-   fires and names the filter and that question
-   ([ADR-0045](../../adr/0045-one-filter-per-domain.md) decision 8).
+4. **[user requirement, 2026-12-05 UTC, amended 2026-12-06]** On macOS, a
+   domain's filter holds one to three questions in its `FilterRevision`, and
+   `FilterTransition`'s `AddQuestion`, `EditQuestion`, `RemoveQuestion` and
+   `MoveQuestion` change them (section 7); on iOS and iPadOS they are
+   rejected past one question. `EvaluatePresentation` asks the questions in
+   order, covers an item when any asked question's gate fires and names the
+   filter and that question
+   ([ADR-0045](../../adr/0045-one-filter-per-domain.md) decision 8). No
+   filter is synced
+   ([ADR-0056](../../adr/0056-filters-stay-on-their-device.md)).
 
 ## Verification and evidence
 

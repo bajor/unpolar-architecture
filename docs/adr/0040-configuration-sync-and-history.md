@@ -1,7 +1,7 @@
 ---
 type: ADR
 status: Proposed
-amended_by: "0042 (the merge works on each site's list and holds filters it cannot place in a conflict), 0043 (ships in R1) and 0045 (one filter per domain after a merge, and no filter removed because its domain is uncovered)"
+amended_by: "0042 (the merge works on each site's list and holds filters it cannot place in a conflict), 0043 (ships in R1), 0045 (one filter per domain after a merge, and no filter removed because its domain is uncovered) and 0056 (filters leave the configuration)"
 ---
 # ADR-0040: Configuration sync with a restorable history
 
@@ -10,6 +10,8 @@ amended_by: "0042 (the merge works on each site's list and holds filters it cann
 **Amended on 2026-11-29 by [ADR-0043](0043-icloud-sync-ships-in-r1.md):** the configuration sync and its history ship in R1 instead of R3; the design is unchanged.
 
 **Amended on 2026-11-29 by [ADR-0045](0045-one-filter-per-domain.md):** filters are merged per registrable domain, a merge that would leave two on one domain keeps one and holds the other in a conflict, and a filter whose domain no site covers stays in the revision. The text below is kept as decided then.
+
+**Amended on 2026-12-06 by [ADR-0056](0056-filters-stay-on-their-device.md):** filters leave the configuration and its history; each device keeps its own, and the merge, limits and restore lose their filter rules.
 
 ## Context
 

@@ -2,8 +2,11 @@
 type: ADR
 status: Proposed
 amends: "0034 (sync leaves R3), 0040 (release timing only, not its design)"
+amended_by: "0055 (deferred until after the talk) and 0056 (sync carries no filter)"
 ---
 # ADR-0043: iCloud sync ships in R1, and export leaves `device-sync`
+
+**Amended on 2026-12-06 by [ADR-0056](0056-filters-stay-on-their-device.md):** sync carries no filter; each device keeps its own.
 
 ## Context
 

@@ -225,6 +225,10 @@ forces local activation.
 
 ## Configuration sync and restore
 
+**Amended on 2026-12-06 by [ADR-0056](adr/0056-filters-stay-on-their-device.md):** filters no longer
+sync, so the filter steps and scenarios below are rewritten when the release
+after the talk schedules sync; sites and imported documents keep this flow.
+
 R1, with iCloud sync on. The rules each step relies on are in
 [section 9](09-data-architecture.md#configuration-sync-and-restorable-history).
 

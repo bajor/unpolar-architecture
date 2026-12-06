@@ -11,7 +11,7 @@ status: Planned
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [073](073-filters-and-filter-gates.md) keeps filters immutable
 and user-owned, holds at most one filter per registrable domain, with up to three questions
-on the Mac of which only the first syncs, decides
+on the Mac and no filter synced, decides
 coverage in one pure gate and asks each item only the active filter of its
 page's domain, under the [follow-up protocol](../bdd-follow-ups.md).
 
@@ -76,9 +76,10 @@ carry `@REQ-AGENCY`.
 - **B11.** Given a Mac whose `example.com` filter holds three questions, when
   a page on `example.com` is evaluated, then each item is asked the three
   questions in order and is covered when any gate fires, naming the filter
-  and that question; a fourth question is refused; given the same
-  configuration synced to an iPhone, then the iPhone asks only the first,
-  and no sync record, history entry or export holds the second or third.
+  and that question; a fourth question is refused; given an iPhone, then
+  `AddQuestion` on its filter is refused, and no store outside the device's
+  App Group holds a filter
+  ([ADR-0056](../../adr/0056-filters-stay-on-their-device.md)).
 ## Architecture scenarios
 
 - **A1.** Given a fixture file outside `FilterGate.covers` that compares a

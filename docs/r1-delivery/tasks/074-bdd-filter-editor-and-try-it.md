@@ -79,13 +79,13 @@ Every scenario carries `@task-074` and `@REQ-USER-FILTERS`; B1 also carries
 
 - **B13.** Given the Mac editor on `x.com`'s filter, when the user adds a
   second and a third question, then each has its own answers, dim switches,
-  threshold and counters, the first is marked as synced to iPhone and iPad,
-  and a fourth cannot be added; when the user opens the information button,
-  then it says that up to three questions are allowed, that each further
-  question makes filtering slower, about 170 ms more per post, and that only
-  the first syncs through iCloud. Given the iPhone editor on the same synced
-  filter, then it shows only the first question, and its information button
-  says why one question and that the Mac's other questions stay there.
+  threshold and counters, and a fourth cannot be added; when the user opens
+  the information button, then it says that up to three questions are
+  allowed and that each further question makes filtering slower, about
+  170 ms more per post. Given the iPhone editor on `x.com`'s filter, then a
+  second question cannot be added, and its information button says why one
+  question and that a Mac may ask up to three. No editor says that a filter
+  syncs ([ADR-0056](../../adr/0056-filters-stay-on-their-device.md)).
 ## Architecture scenarios
 
 - **A1.** Given B2 to B5, B7 and B8, when the network traffic of the editor
@@ -116,7 +116,7 @@ On disposable branches:
 - Show the limit instead of the characters left, or hard-code the limit in
   the view: B12 fails.
 - Drop the information button or its reason: B12 fails.
-- Sync the second question, or allow a fourth on the Mac: B13 fails.
+- Sync a filter, or allow a fourth question on the Mac: B13 fails.
 - Show the Mac's explanation on the iPhone, or leave out that more questions
   filter more slowly: B13 fails.
 
