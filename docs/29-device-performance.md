@@ -468,10 +468,14 @@ budget must be the sustained figure.** On the floor iPhone a continuous
 session settles at 5,728 ms per item against the 4,170 to 4,400 ms the same
 shape takes in a fresh process, 1.30 to 1.37 times, and it gets there in about
 three minutes and then stays flat for thirty
-([M-2026-11-27](measurements/2026-11-27-33-8-energy/index.md)). If
-`item_latency_p95_max_ms` is set from single-case runs, **every item in
-normal sustained use is above budget**, and this governor steps down and then
-pauses ML during ordinary scrolling. The budget belongs to the steady state.
+([M-2026-11-27](measurements/2026-11-27-33-8-energy/index.md)). A budget
+set from single-case runs would put **every item in normal sustained use
+above budget**, and this governor would step down and then pause ML during
+ordinary scrolling. The budget belongs to the steady state: the owner set
+`item_latency_p95_max_ms` to 5,000 ms on 2026-12-06, above the sustained
+one-question iPhone cost of about 1.7 to 1.8 s at a 256-token state
+**[computed]**, and card 079 measures it at the storage window
+([ADR-0057](adr/0057-five-seconds-per-post.md)).
 
 **[measured, 2026-11-27] Thermal state is corroboration, not a trigger.**
 The same session reached `fair` only at ten minutes and `serious` at
@@ -499,6 +503,64 @@ the active-tab queue bounds
 ([section 30.2](30-inference-placement.md#active-tab-scheduling)),
 cancellation of off-screen and stale requests, and a per-minute classification
 cap come from `perf/budgets.yaml`.
+
+### 29.9.1 Per-post wait: deadline, window and decision cache
+
+**[user requirement, 2026-12-06; design choice where marked]** Three
+settings bound how long a post waits for its decision and what a scroll costs
+([ADR-0057](adr/0057-five-seconds-per-post.md)). They are `DecisionSettings`
+of `filter-settings`, kept on each device and never synced, and Settings
+shows them with their defaults. `decision_wait` in `perf/budgets.yaml` holds
+the bounds ([example](specs/budgets.example.yaml)); a value outside them
+cannot be constructed.
+
+| Setting | Default | Range | What it bounds |
+|---|---|---|---|
+| Timeout | 5 s | 2 to 30 s, in 1 s steps **[design choice]** | How long after it was seen a post can still get a decision |
+| Window | 10 posts | 1 to 10 | How many of the posts seen most recently wait for a decision |
+| Cache size | 2,000 entries **[design choice]** | 100 to 10,000 **[design choice]**, and never over 2.0 MB | How many asked questions the handler remembers |
+
+1. **Seen.** The content script numbers an item, increasing within an
+   activation, when it enters the viewport or the prefetch window after it
+   was outside both, and notes when. Its deadline is that moment plus the
+   timeout.
+2. **Window and deadline in the background.** The background holds at most
+   the window's items of the active tab. A newly seen item that finds the
+   window full pushes out the pending item with the lowest number, and an
+   item past its deadline is dropped before it is sent. Each item of a
+   native message carries its number and the milliseconds left to its
+   deadline, and the handler sets the deadline on its own clock when the
+   message arrives, so the two processes never compare clocks **[design
+   choice]**.
+3. **Checks in the handler, in order.** Before a decode the executor checks
+   (a) the probability cache: a hit answers the item without a decode;
+   (b) the activation token (30.2): an item of an older token is answered
+   `superseded`; (c) the deadline: an item past it is answered `expired`;
+   (d) the window: an item whose number is not among the window's highest
+   the handler has received for the newest token is answered `superseded`.
+   Only an item that passes all four is decoded, and a decode that started
+   is never interrupted.
+4. **Late results.** The content script never presents a decision that
+   arrives after its item's deadline: the item stays visible without a
+   decision, and its probabilities, already in the cache, answer it when it
+   is seen again **[design choice]**.
+5. **The cache.** The probability cache of
+   [section 9](09-data-architecture.md#cache-identity-and-lifetime) is one
+   least-recently-used list in the handler. A hit moves its entry to the
+   front; a new entry goes to the front, and when the list holds the user's
+   size or its bytes would pass the 2.0 MB of ledger entry `result-cache`,
+   entries leave from the back. Lowering the size evicts from the back at
+   once. The governor still drops the whole cache at 80% of the cap (29.9).
+   **[assumption]** An entry costs at most about 200 bytes, so 10,000 fit in
+   2.0 MB; PERF-03 measures it.
+
+Example **[computed from M-2026-11-27, defaults]**. On the floor iPhone a
+user scrolls past posts p1 to p12 in one second. The window keeps p3 to p12,
+and p1 and p2 are pushed out unasked. At about 1.8 s per post the handler
+decides two or three of the rest, visible ones first, within their 5 s, and
+answers the others `expired` without a decode; they stay visible. Scrolling
+back to p1 sees it again: it gets a new number and a new deadline, or a
+cache hit if it was decided before.
 
 ## 29.10 Field data without telemetry
 

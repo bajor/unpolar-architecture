@@ -19,9 +19,9 @@ status: Planned
 
 ## Deliver
 
-1. Derive `item_latency_p95_max_ms` from task 078's per-item cost and the
-   owner's per-item latency target (a page asks one question on iPhone and iPad and up to three on the Mac,
-   ADR-0045), then
+1. Verify the owner's `item_latency_p95_max_ms`, 5,000 ms in the sustained
+   state on every required device ([ADR-0057](../../adr/0057-five-seconds-per-post.md); a page asks one question
+   on iPhone and iPad and up to three on the Mac, ADR-0045):
    run PERF-01 and PERF-10 in this product's handler with the pinned engine
    on the required devices, with one fixture filter, three questions on the Mac, at the longest allowed
    question and answers and states at the storage window and at the median
@@ -39,7 +39,7 @@ The repetition and failure rules of section 29.8 apply; a seeded slowdown must f
 
 ## Stop conditions
 
-Missing hardware, inconclusive energy capture or an exceeded budget blocks the release. Without the owner's per-item latency target, stop: the budget is a product decision, and a measurement alone does not set it. Do not infer energy from host timing and do not lower a budget to pass.
+Missing hardware, inconclusive energy capture or an exceeded budget blocks the release. A device above 5,000 ms goes back to the owner with its record; do not change the target, the timeout or the window to pass. Do not infer energy from host timing and do not lower a budget to pass.
 
 ## Acceptance
 

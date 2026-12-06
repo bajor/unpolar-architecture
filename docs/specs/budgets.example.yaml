@@ -42,9 +42,16 @@ native_batch:
 # Active-tab scheduling (docs/30-inference-placement.md#active-tab-scheduling):
 # design-choice bounds, checked by PERF-06, not measured budgets.
 scheduler:
-  max_pending_items: 32
   max_outstanding_per_activation: 2
   max_outstanding_total: 4
+# Per-post wait (docs/29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache):
+# the bounds of the user's DecisionSettings, owner decision 2026-12-06
+# (ADR-0057); the window replaces max_pending_items.
+decision_wait:
+  timeout_ms: {default: 5000, min: 2000, max: 30000, step: 1000}
+  window_items: {default: 10, min: 1, max: 10}
+  cache_entries: {default: 2000, min: 100, max: 10000}
+  cache_max_bytes: 2000000  # ledger entry result-cache
 caps:
   # Peak handler footprint caps: the product's own allocations plus the
   # engine peak of the pinned contract (section 29.3, ADR-0037 decision 6).
@@ -75,7 +82,8 @@ decision_runtime:
   # Product budgets derived from the engine's measured cost per item and
   # confirmed by PERF-01 in this product's handler. The envelope, state reuse
   # and the iOS model are the pinned contract's (decision-profiles.example.yaml).
-  item_latency_p95_max_ms: {value: null, cites: null}
+  # The owner's target, not a measurement (ADR-0057); PERF-10 measures it.
+  item_latency_p95_max_ms: {value: 5000, cites: docs/adr/0057-five-seconds-per-post.md}
   # PERF-10: every required device run records the per-item p95 with the
   # questions a page asks (ADR-0045), one, and on the floor Mac also three,
   # in the task P09 history.
@@ -106,7 +114,7 @@ filter_limits:
 budgets:
   floor-iphone:
     item_latency_p95_ms:
-      max: null
+      max: 5000  # ADR-0057
       max_regression_pct: null
       filters: 1
     model_load_ms:

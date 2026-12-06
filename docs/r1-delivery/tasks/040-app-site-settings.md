@@ -25,6 +25,12 @@ status: Planned
 3. Persist through the existing adapter; do not create an app-private preference
    copy or promise immediate app-to-page push unsupported by task 023.
 4. The collection switch waits for collection ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)).
+5. **[user requirement, 2026-12-06]** Show this device's `DecisionSettings`
+   in Settings: the timeout (5 s, 2 to 30 s), the window of recent posts
+   (10, 1 to 10) and the result cache size (2,000 entries, 100 to 10,000),
+   each with its default and an information icon that says what it bounds,
+   read from `perf/budgets.yaml` `decision_wait` and never synced
+   ([section 29.9.1](../../29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache), [ADR-0057](../../adr/0057-five-seconds-per-post.md)).
 
 ## Verification and evidence
 

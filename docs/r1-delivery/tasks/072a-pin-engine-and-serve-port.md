@@ -39,7 +39,10 @@ status: Planned
    decision. Follow the handler rules of
    [active-tab scheduling](../../30-inference-placement.md#active-tab-scheduling):
    skip items of an earlier activation token and answer cached items
-   without the executor.
+   without the executor. Keep the cache as one least-recently-used list
+   bounded by the user's number of entries and by 2.0 MB, and before each
+   decode check the cache, the token, the item's deadline and the window,
+   in that order ([section 29.9.1](../../29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache), [ADR-0057](../../adr/0057-five-seconds-per-post.md)).
 3. Prepare in the containing app at launch through `ModelPreparation`, writing
    to the App Group container; in the handler compare the stamp with the
    build's constants before mapping, and on `NeedsPreparation` map nothing,

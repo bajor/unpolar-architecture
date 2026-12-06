@@ -27,7 +27,7 @@ profiles:
         kind: cache
         charge: steady
         max_bytes: 2000000
-        source: estimate; probabilities per item, question and model
+        source: estimate; the byte bound of the least-recently-used probability cache, per item, question and model (section 29.9.1)
   macos-decision:
     peak_cap_mb: 730
     entries:
@@ -50,4 +50,4 @@ profiles:
         kind: cache
         charge: steady
         max_bytes: 2000000
-        source: estimate; probabilities per item, question and model
+        source: estimate; the byte bound of the least-recently-used probability cache, per item, question and model (section 29.9.1)

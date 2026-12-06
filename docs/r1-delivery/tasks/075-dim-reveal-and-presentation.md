@@ -23,7 +23,11 @@ status: Planned
    script, scheduled by the
    [active-tab scheduler](../../30-inference-placement.md#active-tab-scheduling):
    only the foreground active tab submits, through its bounded queue, and a
-   reply of an earlier activation token is discarded.
+   reply of an earlier activation token is discarded. Number each item when
+   it is seen, keep at most the user's window of the posts seen most
+   recently, pushing out the one seen longest ago, send each item with the
+   time left to its deadline, and never present a decision that arrives
+   after it ([section 29.9.1](../../29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache), [ADR-0057](../../adr/0057-five-seconds-per-post.md)).
 2. Dim a covered item with the name of its page's domain's filter, and on the
    Mac of the question, that covers it ([ADR-0045](../../adr/0045-one-filter-per-domain.md)), and make every covered item revealable
    (REQ-REVEAL-PRECEDENCE).

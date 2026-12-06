@@ -23,7 +23,7 @@ the policy or a companion that must keep running, under the
 ## Behavior scenarios
 
 Every scenario carries `@task-040`; B1 to B5 also carry `@REQ-SITE-CHOICE`
-and B6 `@REQ-COLLECTION-CHOICE`. They use a shared
+and B6 `@REQ-COLLECTION-CHOICE`, and B7 `@REQ-EFFICIENCY`. They use a shared
 fixture catalog and store and drive the iOS and macOS apps through the
 accessibility tree.
 
@@ -42,6 +42,13 @@ accessibility tree.
   turns collection off in Settings and confirms without removal, then the
   choice is `off` and a store query returns every row; in another run,
   choosing removal in the same confirmation leaves none.
+- **B7.** Given a fresh install, when Settings open, then the timeout is
+  5 s, the window 10 posts and the cache 2,000 entries; when the user sets
+  the timeout to 31 s, the window to 11 or the cache to 10,001, then the
+  value is refused and the stored setting is unchanged; when the user sets
+  the window to 3, then the next activation asks at most the 3 posts seen
+  most recently, and no sync record holds the setting
+  ([ADR-0057](../../adr/0057-five-seconds-per-post.md)).
 
 ## Architecture scenarios
 
@@ -60,9 +67,10 @@ On disposable branches:
 - Show the requested state before the store commits: B3 fails.
 - Import `filter-settings` Domain from the app target: A3 fails.
 - Erase the rows when collection is turned off without removal: B6 fails.
+- Accept a window of 11, or sync a setting: B7 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B6, A1 to A3 and the deviations above. Page refresh and native rejection
+B7, A1 to A3 and the deviations above. Page refresh and native rejection
 belong to tasks 042 and 043, and real X switching to task 049.

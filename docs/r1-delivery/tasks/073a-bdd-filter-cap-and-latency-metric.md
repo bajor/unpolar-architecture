@@ -77,9 +77,9 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B6, A1 to A4 and the deviations above. No scenario sets
-`item_latency_p95_max_ms`: that value is the owner's, and task 079 derives
-it. Real device rows are left to 079-bdd B3, where PERF-01 and PERF-10 first
+B6, A1 to A4 and the deviations above. No scenario changes
+`item_latency_p95_max_ms`: that value is the owner's 5,000 ms
+([ADR-0057](../../adr/0057-five-seconds-per-post.md)), and task 079 verifies it. Real device rows are left to 079-bdd B3, where PERF-01 and PERF-10 first
 run in this product's handler on the required devices. The handoff cites
 task 073a's own `tests/test_psl.txt` run and its seeded `gen-sites`
 mismatch instead of repeating them.

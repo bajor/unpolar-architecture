@@ -15,7 +15,7 @@ a session cost in battery, and what latency budget follows?
 ## Read first
 
 - [Experiment 33.6](../../33-r1-experiments.md#336-item-arrival-rate-while-scrolling) and [33.8](../../33-r1-experiments.md#338-energy-of-a-sustained-inference-session)
-- Card [079](../../r1-delivery/tasks/079-inference-performance-qualification.md): `item_latency_p95_max_ms` is the owner's decision
+- Card [079](../../r1-delivery/tasks/079-inference-performance-qualification.md): `item_latency_p95_max_ms` is the owner's 5,000 ms, with a 5 s timeout and a window of 10 posts ([ADR-0057](../../adr/0057-five-seconds-per-post.md))
 
 ## Predict
 

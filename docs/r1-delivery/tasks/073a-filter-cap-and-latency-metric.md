@@ -29,9 +29,9 @@ status: Planned
    Mac, with three, beside the existing workload rows and tied to the same measured
    commit.
 3. Add `make check-filter-latency` (PERF-10): fail when the newest history
-   record misses the one-filter row or belongs to other code, and, once
-   `item_latency_p95_max_ms` is set, when that row exceeds it on any
-   required device. Wire the stage-B step through GEN-01.
+   record misses the one-filter row or belongs to other code, and when
+   that row exceeds `item_latency_p95_max_ms`, the owner's 5,000 ms
+   ([ADR-0057](../../adr/0057-five-seconds-per-post.md)), on any required device. Wire the stage-B step through GEN-01.
 
 ## Verification and evidence
 
@@ -45,8 +45,8 @@ the FILTER-02 property tests of task 073 reject a second filter for
 
 ## Stop conditions
 
-Do not set `item_latency_p95_max_ms`: it is the owner's latency decision and
-task 079 derives it (BUDGET-03). Do not replace the snapshot with a
+Do not change `item_latency_p95_max_ms`: it is the owner's 5,000 ms, and
+task 079 verifies it on the devices (BUDGET-03). Do not replace the snapshot with a
 label-counting rule, widen a tolerance or mark the metric not applicable to
 make a check pass.
 

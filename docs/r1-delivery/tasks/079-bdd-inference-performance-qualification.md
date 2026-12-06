@@ -34,8 +34,8 @@ Every scenario carries `@task-079` and `@REQ-EFFICIENCY`; B1 also carries
   extension, with stale replies, cancellation, tab hide and reopen, lock and
   unlock and memory pressure, when PERF-02 runs, then its record holds
   thermal state, handler restarts, coverage and item latency (`@device`).
-- **B3.** Given `item_latency_p95_max_ms` derived from task 078's per-item
-  cost and the owner's target, when PERF-10 runs on each required device,
+- **B3.** Given `item_latency_p95_max_ms`, the owner's 5,000 ms
+  ([ADR-0057](../../adr/0057-five-seconds-per-post.md)), when PERF-10 runs on each required device,
   then the newest record of each device holds the one-filter
   `item_latency_p95_ms` row for the measured commit, and that row stays
   within the budget (`@device`).
@@ -43,9 +43,9 @@ Every scenario carries `@task-079` and `@REQ-EFFICIENCY`; B1 also carries
   review is missing or inconclusive, when the run ends, then the result is
   blocked, not passed, and no energy figure comes from host timing
   (`@device`).
-- **B5.** Given `item_latency_p95_max_ms`, the `decision_runtime` entry the
-  task completed, when BUDGET-03 runs, then its value cites an existing
-  measurement record, and a per-device budget or `max_regression_pct` still
+- **B5.** Given the `decision_runtime` entries the task completed, when
+  BUDGET-03 runs, then each value cites an existing measurement record,
+  `item_latency_p95_max_ms` cites ADR-0057, and a per-device budget or `max_regression_pct` still
   null blocks `make check-r1-performance` in release mode.
 
 ## Architecture scenarios
@@ -63,7 +63,8 @@ On disposable branches:
 
 - Add a fixed delay to each decision: B1 fails on the floor iPhone.
 - Count a run with inconclusive energy capture as passed: B4 fails.
-- Write `item_latency_p95_max_ms` without a measurement citation: B5 fails.
+- Write a `decision_runtime` value other than `item_latency_p95_max_ms`
+  without a measurement citation: B5 fails.
 
 ## Acceptance
 

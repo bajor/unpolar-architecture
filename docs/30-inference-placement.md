@@ -261,10 +261,10 @@ Safari; rule 3 does not depend on it.
 `perf/budgets.yaml` ([example](specs/budgets.example.yaml)).
 
 1. **Pending.** The background holds only the active tab's unsent items:
-   visible items first, then the prefetch window, at most
-   `max_pending_items` (32). It drops an item that left the viewport and the
-   prefetch window before sending, and when the queue is full it drops the
-   item furthest from the viewport.
+   visible items first, then the prefetch window, at most the user's window
+   of recent posts, and it drops the item seen longest ago and items past
+   their deadline ([29.9.1](29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache)).
+   It drops an item that left the viewport and the prefetch window.
 2. **Outstanding.** At most `max_outstanding_per_activation` (2) native
    messages of the current token, each of at most `native_batch.max_items`
    (8) items, and at most `max_outstanding_total` (4) messages of any token.
@@ -291,10 +291,11 @@ Safari; rule 3 does not depend on it.
 
 1. The handler keeps the newest token it received in any message; a token of
    the same background instance with a lower counter does not replace it.
-2. Before starting an item, the executor looks up the probability cache and
-   then the token. A cached item is answered without a decode. An item whose
-   token is not the newest is answered `superseded` without a decode and
-   writes no in-flight marker (30.6).
+2. Before starting an item, the executor checks the probability cache, the
+   token, the deadline and the window, in that order (29.9.1). A cached item
+   is answered without a decode; one of an older token or outside the window
+   is answered `superseded` and one past its deadline `expired`, both
+   without a decode or an in-flight marker (30.6).
 3. The item running when `Supersede` arrives finishes, because a decode is not
    interrupted, and its probabilities enter the cache. The cache key holds the
    item, question and model digests and no tab or token, so a later request
@@ -692,11 +693,10 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    and a sustained session settles at 1.30 to 1.37 times the fresh-process
    time ([M-2026-11-27](measurements/2026-11-27-33-8-energy/index.md)).
    PERF-10 records the per-item p95 with one question in every device run, and with three on the floor Mac,
-   and fails a measured value over `item_latency_p95_max_ms`, which stays the owner's latency decision:
+   and fails a measured value over `item_latency_p95_max_ms`, the owner's 5,000 ms ([ADR-0057](adr/0057-five-seconds-per-post.md)):
    the qualifying run measures it at the English and Polish input lengths
    R1 targets
-   ([section 2.0](02-product-business-architecture.md#20-product-intent-and-user-control)),
-   informed by [33.6](33-r1-experiments.md#336-item-arrival-rate-while-scrolling).
+   ([section 2.0](02-product-business-architecture.md#20-product-intent-and-user-control)).
    **[user requirement, 2026-11-29]** A filter has 2 to 5 answers
    ([ADR-0042](adr/0042-site-filters-with-answer-choices.md)).
    **[design choice]** A question has at most 300 characters and an answer
@@ -903,7 +903,7 @@ forced-termination test.
 ## 30.10 The decision-runtime spike
 
 **[design choice]** No new inference number (`n_ctx`, `n_ubatch`, threads,
-sequences, `item_latency_p95_max_ms`) is written to
+sequences) is written to
 the inference contract's `profiles.yaml`, the product's `perf/budgets.yaml`, a
 manifest or any document before this spike produces it. The Mac envelope values measured in M-2026-11-11 (`n_ctx` 2,048,
 `n_batch` and `n_ubatch` 512, 4 threads) cite that record and are rechecked
@@ -971,9 +971,9 @@ the floor Mac and the floor iPad only:
 7. **Decision.** `n_ctx`, `n_batch`, `n_ubatch`, threads, `n_seq_max`,
    `state_reuse`, the engine peak, and `pico-t` or a distilled student for
    iOS, written to the inference contract's `profiles.yaml`; the per-item cost
-   by number of filters, written to the measurement record. The product
-   derives `item_latency_p95_max_ms` in its own `perf/budgets.yaml` from
-   that record and the owner's latency decision, and confirms it with
+   by number of filters, written to the measurement record. The product's
+   `item_latency_p95_max_ms` is the owner's 5,000 ms
+   ([ADR-0057](adr/0057-five-seconds-per-post.md)), confirmed with
    PERF-01 in its own handler; one filter per domain is the owner's
    requirement (30.5 item 9) and is not set here. Each value cites its measurement
    record.
