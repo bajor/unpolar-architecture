@@ -1,8 +1,8 @@
 ---
 id: "071"
 trail: I
-repository: et/unpolar/unpolar-training
-depends_on: ["066b-bdd", "072-bdd"]
+repository: et/unpolar/unpolar-inference
+depends_on: ["072-bdd"]
 status: Planned
 ---
 # 071. Produce the iOS default and report its divergence
@@ -19,7 +19,8 @@ status: Planned
 
 ## Deliver
 
-1. Implement the trim in the training repository as a reproducible step
+1. Implement the trim in the inference repository, as `decisions derive`,
+   moved from the training repository on 2026-12-06 ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)), as a reproducible step
    outside the app: the rule of 8.10 over the primary's tokenizer and its tied
    Q8_0 embedding rows, with the trimmed tokenizer and the derivation record it
    writes.

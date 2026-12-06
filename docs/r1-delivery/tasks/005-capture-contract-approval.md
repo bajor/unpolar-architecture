@@ -2,7 +2,7 @@
 id: "005"
 trail: A
 repository: et/unpolar/unpolar
-depends_on: ["004-bdd"]
+depends_on: ["003-bdd"]
 status: Planned
 ---
 # 005. Close capture-contract ambiguities and obtain architecture approval
@@ -18,6 +18,9 @@ status: Planned
 - [Migration rules](../../11-versioning-architecture.md#migration-protocol)
 
 ## Deliver
+
+**[2026-12-06]** Steps 1 to 3 wait with collection ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)); in R1 this card
+delivers step 4.
 
 1. Reconcile capture-time representation/digest language and replay integrity
    with the owner's no-capture-hashing rule. Specify a permitted comparison method;

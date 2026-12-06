@@ -3,9 +3,11 @@ id: "028"
 trail: D
 repository: et/unpolar/unpolar
 depends_on: ["027-bdd"]
-status: Planned
+status: Deferred
 ---
 # 028. Implement standalone capture tokenization
+
+**Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): this card waits for the release after the owner's talk in June 2027 and does not run in R1.
 
 **[design choice]** Capture normalization must not require a model load.
 

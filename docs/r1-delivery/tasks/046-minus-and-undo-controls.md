@@ -3,9 +3,11 @@ id: "046"
 trail: F
 repository: et/unpolar/unpolar
 depends_on: ["045a-bdd"]
-status: Planned
+status: Deferred
 ---
 # 046. Implement accessible minus and undo controls
+
+**Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): this card waits for the release after the owner's talk in June 2027 and does not run in R1.
 
 **[design choice]** Feedback is a local preference operation, never annotation.
 

@@ -2,7 +2,7 @@
 id: "003"
 trail: A
 repository: et/unpolar/unpolar
-depends_on: ["002-bdd"]
+depends_on: ["001-bdd"]
 status: Planned
 ---
 # 003. Specify authoritative consent and site-state freshness
@@ -19,7 +19,7 @@ status: Planned
 ## Deliver
 
 1. Describe authorization and revision ownership across app, popup, background,
-   page and native handler. Name the check immediately before a capture commit.
+   page and native handler. Name the check immediately before the extension reads a page or presents a decision.
 2. Cover app-side changes while Safari stays visible on macOS, cached background
    state for a new tab, return from another app and native/background termination.
 3. Specify bounded refresh and stale-response behavior. Separate preventing a
@@ -42,4 +42,4 @@ observable rule cannot be met on a supported platform.
 ## Acceptance
 
 Every lifecycle case has an explicit bounded mechanism, gate and closing experiment;
-browser cache state cannot authorize collection after durable authorization changes.
+browser cache state cannot authorize reading or filtering after durable authorization changes.

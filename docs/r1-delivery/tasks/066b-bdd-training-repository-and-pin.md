@@ -4,9 +4,11 @@ trail: I
 repository: et/unpolar/unpolar-training
 depends_on: ["066b"]
 verifies: "066b"
-status: Planned
+status: Deferred
 ---
 # 066b-bdd. Gherkin scenarios for 066b: Training repository and its pin
+
+**Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): this card waits for the release after the owner's talk in June 2027 and does not run in R1.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [066b](066b-training-repository-and-pin.md) created a training

@@ -21,17 +21,15 @@ status: Planned
 1. Package versioned R1 documents/summary and render the full texts accessibly,
    with one initially unticked acceptance control bound to their exact digests.
 2. Compose existing consent transitions for first use, changed documents and
-   withdrawal. Follow task 002's deletion path without implicit data erasure.
-3. Before the site list, ask whether to collect, with neither answer selected
-   and both explained, and commit the answer through task 038's
-   `SetCollection`; ask again at a launch that finds the choice `unanswered`,
-   as after a configuration erasure, and show an answer already synced from
-   another device instead of asking ([section 31.5](../../31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)
-   item 6, [ADR-0051](../../adr/0051-collection-is-the-users-choice.md)).
-   Show the generated all-on site onboarding, where the user turns off any site, and qualified Safari access guidance.
-   Explain paired samples, sensitivity and backup limitations without anonymity claims.
-4. Include the iCloud sync disclosure of section 31.5, because sync ships in R1
-   ([ADR-0043](../../adr/0043-icloud-sync-ships-in-r1.md)); its setting and history come in task 085.
+   withdrawal. Withdrawal erases nothing implicitly; task 002's deletion path
+   waits with collection ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)).
+3. Ask no collection question: collection waits for the release after the
+   talk ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)). Show the generated all-on site onboarding, where the user
+   turns off any site, and qualified Safari access guidance. Explain that the
+   filters stay on the device and are sensitive, and what device backups
+   contain, without anonymity claims.
+4. Leave out the iCloud sync disclosure: sync waits for the release after the
+   talk ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)).
    Exclude active model, export and training controls or notices suggesting
    those capabilities already work. Task 062 later audits the completed behavior.
 

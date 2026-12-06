@@ -52,9 +52,9 @@ Every scenario carries `@task-074` and `@REQ-USER-FILTERS`; B1 also carries
   replace it, and the replace names the filter it removes; after the user
   confirms, only the new filter is on `x.com`, and a filter added for
   `twitter.com` stands beside it (FILTER-02).
-- **B5.** Given synthetic collected rows, when the user runs Try it on the
-  filter being edited, then each row shows its probability, and no collected
-  row or filter revision is written.
+- **B5.** Given a synthetic pasted text, when the user runs Try it on the
+  filter being edited, then each answer shows its probability, and no text
+  or filter revision is written ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)).
 - **B6.** Given that filter active and a fake `DecisionEngine` at the pinned
   package's boundary that returns a probability above its threshold for an
   item of the filter's domain, when the item is evaluated, then
@@ -65,12 +65,12 @@ Every scenario carries `@task-074` and `@REQ-USER-FILTERS`; B1 also carries
 - **B8.** Given Try it results on screen, when the user moves the threshold
   or flips a dim switch, then the shown probabilities are re-applied
   with no call to a fake `DecisionEngine` at the pinned package's boundary;
-  when the user edits the question or an answer, then the rows are asked again.
+  when the user edits the question or an answer, then the text is asked again.
 - **B9.** Given a saved filter for a domain no site covers, when the editor
   opens, then it is listed inactive under "No site covers this domain", and
   the user can delete it there.
-- **B10.** Given no collected rows, when the user opens Try it on a filter,
-  then it says it has no rows to run on, and the model is asked nothing.
+- **B10.** Given no text, when the user opens Try it on a filter, then it
+  asks for a text to try, and the model is asked nothing.
 - **B11.** Given a filter with the answers yes, no and maybe and only yes
   switched on, when the user switches yes off, and in other runs switches no
   and maybe on or removes yes, then the editor names the rule that at least
@@ -111,8 +111,8 @@ On disposable branches:
 - Save a filter with no answer, or every answer, switched on: B11 fails.
 - Refuse to switch off the last answer switched on: B11 fails.
 - Refuse the save without naming the rule: B11 fails.
-- Ask Try it's rows again after a threshold change: B8 fails.
-- Show an empty result list instead of saying there are no rows: B10 fails.
+- Ask Try it's text again after a threshold change: B8 fails.
+- Show an empty result list instead of asking for a text: B10 fails.
 - Show the limit instead of the characters left, or hard-code the limit in
   the view: B12 fails.
 - Drop the information button or its reason: B12 fails.

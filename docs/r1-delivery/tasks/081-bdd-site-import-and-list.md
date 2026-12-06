@@ -4,9 +4,11 @@ trail: J
 repository: et/unpolar/unpolar
 depends_on: ["081"]
 verifies: "081"
-status: Planned
+status: Deferred
 ---
 # 081-bdd. Gherkin scenarios for 081: Paste, preview and manage imported sites
+
+**Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): this card waits for the release after the owner's talk in June 2027 and does not run in R1.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [081](081-site-import-and-list.md) shows the user exactly what a

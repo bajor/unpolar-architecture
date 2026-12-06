@@ -3,9 +3,11 @@ id: "081"
 trail: J
 repository: et/unpolar/unpolar
 depends_on: ["080a-bdd"]
-status: Planned
+status: Deferred
 ---
 # 081. Paste, preview and manage imported sites in the app
+
+**Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): this card waits for the release after the owner's talk in June 2027 and does not run in R1.
 
 **[design choice]** The user sees exactly what the document says before it is saved, and the app never renames it or fetches it; a confirmed import is on, like every site.
 

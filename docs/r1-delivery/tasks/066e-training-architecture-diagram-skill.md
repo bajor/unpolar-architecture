@@ -3,9 +3,11 @@ id: "066e"
 trail: I
 repository: et/unpolar/unpolar-training
 depends_on: ["066b-bdd"]
-status: Planned
+status: Deferred
 ---
 # 066e. Architecture-diagram verification skill for the training repository
+
+**Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): this card waits for the release after the owner's talk in June 2027 and does not run in R1.
 
 **[user requirement, 2026-11-27 UTC]** Right after the repository is created,
 generate its architecture-diagram verification skill with the vendored

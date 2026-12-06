@@ -21,11 +21,11 @@ status: Planned
 1. Declare the actual supported schema/message versions and fixture upgrade paths.
    For a first release, use explicit development fixtures, not invented prior customers.
 2. Exercise interrupted storage/schema upgrade, app/extension version boundaries,
-   changed consent documents and required monotonic re-redaction.
-3. Keep profile provenance and current erasure generations authoritative. Use
-   bounded migration work without raw temporary copies or model-driven row rewriting.
-   An upgrade with no retention policy preserves `KeepForever`; it never opts users
-   into deletion. Corrupt policy state is an explicit error, not a guessed duration.
+   changed consent documents and the preparation stamp of a bundled model after
+   an update ([section 30.2](../../30-inference-placement.md#302-shared-design)).
+3. Keep profile provenance authoritative. Use bounded migration work without
+   raw temporary copies. Retention and erasure generations wait with collection
+   ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)).
 
 ## Verification and evidence
 
@@ -42,4 +42,4 @@ or auto-accept new documents to make an update work.
 ## Acceptance
 
 Supported updates recover safely, preserve retained content and profile identity,
-and cannot restore erased payloads or resume collection under outdated consent.
+and cannot resume filtering under outdated consent.

@@ -3,9 +3,11 @@ id: "082a"
 trail: J
 repository: et/unpolar/unpolar
 depends_on: ["081-bdd", "082-bdd"]
-status: Planned
+status: Deferred
 ---
 # 082a. Run imported sites through the pinned engine
+
+**Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): this card waits for the release after the owner's talk in June 2027 and does not run in R1.
 
 **[design choice]** The host registers the engine only for an imported site that is on and granted, and gives it the same activation, capture and presentation as a bundled plugin.
 

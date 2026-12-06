@@ -4,9 +4,11 @@ trail: I
 repository: et/unpolar/unpolar-training
 depends_on: ["066h"]
 verifies: "066h"
-status: Planned
+status: Deferred
 ---
 # 066h-bdd. Gherkin scenarios for 066h: Performance report skill for the training repository
+
+**Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): this card waits for the release after the owner's talk in June 2027 and does not run in R1.
 
 **[user requirement, 2026-12-03 UTC]** Show with Gherkin scenarios that the
 merged task [066h](066h-training-performance-report-skill.md) records each push of the

@@ -3,9 +3,11 @@ id: "034"
 trail: D
 repository: et/unpolar/unpolar
 depends_on: ["033-bdd"]
-status: Planned
+status: Deferred
 ---
 # 034. Implement the durable capture transaction
+
+**Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): this card waits for the release after the owner's talk in June 2027 and does not run in R1.
 
 **[design choice]** A saved receipt means an authorized atomic local commit.
 

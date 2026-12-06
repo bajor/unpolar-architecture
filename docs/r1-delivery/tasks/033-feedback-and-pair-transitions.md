@@ -3,9 +3,11 @@ id: "033"
 trail: D
 repository: et/unpolar/unpolar
 depends_on: ["032-bdd"]
-status: Planned
+status: Deferred
 ---
 # 033. Implement pure feedback and pair transitions
+
+**Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): this card waits for the release after the owner's talk in June 2027 and does not run in R1.
 
 **[design choice]** Represent valid local capture states explicitly and verify them.
 

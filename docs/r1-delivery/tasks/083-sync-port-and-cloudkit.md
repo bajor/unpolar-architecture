@@ -3,9 +3,11 @@ id: "083"
 trail: K
 repository: et/unpolar/unpolar
 depends_on: ["082a-bdd"]
-status: Planned
+status: Deferred
 ---
 # 083. Sync port, CloudKit adapter and the sync setting
+
+**Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): this card waits for the release after the owner's talk in June 2027 and does not run in R1.
 
 **[user requirement, 2026-11-29]** iCloud sync ships in R1, on by default after the agreement and off in Settings ([ADR-0043](../../adr/0043-icloud-sync-ships-in-r1.md)).
 

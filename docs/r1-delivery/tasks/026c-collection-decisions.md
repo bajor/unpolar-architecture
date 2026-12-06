@@ -21,6 +21,12 @@ the decisions before any collection code encodes a placeholder.
 
 ## Deliver
 
+**[2026-12-06]** Steps 1 and 2 wait with redaction ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)); in R1 this card
+delivers step 3, where the storage window is the state window that
+`DecisionKit` cuts with the active model's own tokenizer, so
+`storage_token_limit` is counted in that model's tokens
+([section 30.5](../../30-inference-placement.md#305-filters-at-inference) item 2).
+
 1. Record the owner's redaction p95 budget in section 31.2 step 3, replacing
    the failed 1 ms: the measured p95 per 2,000-character item is 8.24 ms on
    the floor iPhone the budget names, 2.3 to 10.4 ms on the floor iPad and

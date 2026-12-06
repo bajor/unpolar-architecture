@@ -1,10 +1,22 @@
 # R1 delivery backlog
 
+**[user requirement, 2026-12-06 UTC]** R1 is inference only until the owner's
+talk at Data Science Summit AI Edition in June 2027 ([ADR-0055](../adr/0055-inference-only-until-dss-2027.md)). 190 tasks are
+active: 95 implementation cards and their 95 follow-ups. 33 cards and their
+follow-ups, the ones that build collection, redaction, imported sites,
+model import, iCloud sync and the training repository, keep their files
+with `status: Deferred` and are listed under
+[Deferred until after the talk](#deferred-until-after-the-talk). In a kept
+card, the steps and follow-up scenarios that build or verify deferred
+behavior are out of scope, and card 001 lists them before feature work.
+After R1 the [optimization backlog](../optimization-delivery/README.md)
+takes over.
+
 **[design choice, 2026-11-17 UTC]** This is an executable planning backlog,
 not evidence of completed work or authorization to create the product repository,
 change account settings, merge, archive a repository or submit an app.
-All 256 active tasks are planned: 128 implementation cards and their 128
-follow-up cards. Cards 006, 014, 024 and 026b are merged into
+Until 2026-12-06 all 256 tasks were active: 128 implementation cards and
+their 128 follow-up cards. Cards 006, 014, 024 and 026b are merged into
 group P and remain only as redirects. The source reviewed when drafting is
 architecture commit `0de279a79b9e118512fb25a0dafd426f2ec1b4e5`; group P was
 added from commit `e08ce921743713c47750868bd38fe517172aa9e2`; group I was added
@@ -84,7 +96,7 @@ the floor devices against the limits its contract declares and charts each
 performance metric (078a, PERF-11, HIST-02), publishes a DecisionKit release
 from every green `main` (078b, REL-02), and the product (078c) and the
 training repository (078d) take each MINOR release on their own (PIN-01).
-Card 066a's tag step became 078b's release step, and card 079 now waits for 078c. On 2026-12-05 UTC the owner removed the journey repository `et/unpolar/unpolar-dss`: cards P01a, P03c, 066g and 066h and their follow-ups now write performance reports into `github.com/bajor/unpolar-performance` under `reports/<repo>/`, listed at <https://bajor.github.io/unpolar-performance/raporty.html>, and gate JRN-01 became PERF-12. The same day the owner let a domain's filter hold up to three questions on the Mac, of which only the first syncs and runs on iPhone and iPad (ADR-0045 decisions 8 to 10); cards 072a, 073, 073a, 074, 075, 078, 079 and 084 and their follow-ups changed.
+Card 066a's tag step became 078b's release step, and card 079 now waits for 078c. On 2026-12-05 UTC the owner removed the journey repository `et/unpolar/unpolar-dss`: cards P01a, P03c, 066g and 066h and their follow-ups now write performance reports into `github.com/bajor/unpolar-performance` under `reports/<repo>/`, listed at <https://bajor.github.io/unpolar-performance/raporty.html>, and gate JRN-01 became PERF-12. The same day the owner let a domain's filter hold up to three questions on the Mac, of which only the first syncs and runs on iPhone and iPad (ADR-0045 decisions 8 to 10); cards 072a, 073, 073a, 074, 075, 078, 079 and 084 and their follow-ups changed. On 2026-12-06 UTC the owner made R1 inference only ([ADR-0055](../adr/0055-inference-only-until-dss-2027.md)): 33 cards and their follow-ups became `Deferred`; cards 003, 005, 026a, 030, 037, 044, 050, 057, 060, 071, 072a and 079 now depend on the nearest kept card; card 071 moved to the inference repository; cards 001, 003, 005, 026c, 038 to 042, 057, 058, 074 and 075 lost their collection, import and sync steps, and Try it in 074 runs on text the user types or pastes.
 
 **[user requirement, 2026-11-18 UTC]** Group P runs first. It creates the
 generic simplicity and reuse skill first, then the monorepo, verification
@@ -135,14 +147,14 @@ group. Use the installed Entire help for publication and authorization rules.
 | A | Make the R1 contract implementable | 001 to 005 | `et/unpolar/unpolar`, in `docs/architecture/` |
 | B | Repository and verification foundation | 008 to 013, with 010a, 015, 016 | `et/unpolar/unpolar` |
 | C | Apple/Safari foundations and qualification | 017, 019 to 023, 025 to 026a | `et/unpolar/unpolar` |
-| D | Privacy-preserving local collection core | 026c, 027 to 036 | `et/unpolar/unpolar` |
-| E | Consent and site controls end to end | 036a, 036b, 037 to 043 | `et/unpolar/unpolar`; 036a and 036b in `et/unpolar/unpolar-sites` |
-| F | Complete X collection path | 044 to 050, with 045a | `et/unpolar/unpolar`; 045 in `et/unpolar/unpolar-sites` |
-| G | Collected-data interface | 054 to 056 | `et/unpolar/unpolar` |
-| I | Local inference, user filters and model management | 066 to 079, with 066a to 066h, 069a, 072a, 073a and 078a to 078d | `et/unpolar/unpolar-inference` for 066, 066a, 066c, 066d, 066g, 067 to 070, 069a, 072, 078, 078a and 078b; `et/unpolar/unpolar-training` for 066b, 066e, 066f, 066h, 071 and 078d; `et/unpolar/unpolar` for 072a, 073, 073a, 074 to 077, 078c and 079 |
-| J | Imported sites | 080 to 082, with 080a and 082a | `et/unpolar/unpolar-sites` for 080 and 082; `et/unpolar/unpolar` for 080a, 081 and 082a |
-| K | iCloud sync | 083 to 085 | `et/unpolar/unpolar` |
-| H | Release evidence and authorized publication | 057 to 065, with 061a and 061b | `et/unpolar/unpolar` |
+| D | Local storage, consent state and the state window | 026c, 030 to 032 (027 to 029 and 033 to 036 deferred) | `et/unpolar/unpolar` |
+| E | Consent and site controls end to end | 036a, 036b, 037 to 042 (043 deferred) | `et/unpolar/unpolar`; 036a and 036b in `et/unpolar/unpolar-sites` |
+| F | The X path | 044, 045, 045a, 050 (046 to 049 deferred) | `et/unpolar/unpolar`; 045 in `et/unpolar/unpolar-sites` |
+| G | Collected-data interface, deferred | 054 to 056, all deferred | `et/unpolar/unpolar` |
+| I | Local inference, user filters and the bundled defaults | 066 to 079, with 066a, 066c, 066d, 066g, 069a, 072a, 073a and 078a to 078c (066b, 066e, 066f, 066h, 077 and 078d deferred) | `et/unpolar/unpolar-inference` for 066, 066a, 066c, 066d, 066g, 067 to 071, 069a, 072, 078, 078a and 078b; `et/unpolar/unpolar` for 072a, 073, 073a, 074 to 076, 078c and 079 |
+| J | Imported sites, deferred | 080 to 082, with 080a and 082a, all deferred | `et/unpolar/unpolar-sites` for 080 and 082; `et/unpolar/unpolar` for 080a, 081 and 082a |
+| K | iCloud sync, deferred | 083 to 085, all deferred | `et/unpolar/unpolar` |
+| H | Release evidence and authorized publication | 057, 058, 060 to 065, with 061a and 061b (059 deferred) | `et/unpolar/unpolar` |
 
 A follow-up card joins its source's group, trail and repository, except
 P00-bdd, which runs in `et/unpolar/unpolar`
@@ -162,10 +174,9 @@ Legend: --> must merge before. Each box [X] is task card X followed by
         X-bdd merges. No Gherkin runner exists before P08, so in the
         P00 to P08 rows an arrow leaves the card itself. {X-bdd} is a
         follow-up drawn on its own. (sites) and (inference) mark cards
-        in et/unpolar/unpolar-sites and et/unpolar/unpolar-inference;
-        066b, 071 and 078d are in the training repository. Three branches
-        start after the [P16] box beside the main chain: P17, 036a and
-        066c.
+        in et/unpolar/unpolar-sites and et/unpolar/unpolar-inference.
+        Deferred cards (ADR-0055) are not drawn. Three branches start
+        after the [P16] box beside the main chain: P17, 036a and 066c.
 
 [P00]
   |
@@ -182,40 +193,41 @@ Legend: --> must merge before. Each box [X] is task card X followed by
                                                            |
    +-------------------------------------------------------+
    v
-[P14]-->[P15]-->[P16]-->[001] ... [005]-->[008] ... [056]
+[P14]-->[P15]-->[P16]-->[001]-->[003]-->[005]-->[008] ... [025]
+                  |                                         |
+                  |       +---------------------------------+
+                  |       v
+                  |  [026a]-->[026c]-->[030]-->[031]-->[032]
                   |                                      |
-                  +-->[036a]-->[045]                     |
-                  |   (sites)                            |
-                  +-->[066c] ... [078]-->[078a]-->[078b] |
-                  |   (inference, with 066b, 071, 078d)  |
                   |       +------------------------------+
                   |       v
-                  |  [072a] ... [079]-->[080a] ... [082a]
-                  |                                  |
-                  |       +--------------------------+
+                  |  [037] ... [042]-->[044]-->[045a]-->[050]
+                  |                                       |
+                  +-->[036a]-->[045]                      |
+                  |   (sites)                             |
+                  +-->[066c] ... [078]-->[078a]-->[078b]  |
+                  |   (inference, with 071)               |
+                  |       +-------------------------------+
                   |       v
-                  |  [083]-->[084]-->[085]
-                  |                    |
-                  |       +------------+
+                  |  [072a] ... [079]-->[057]-->[058]-->[060] ... [062]
+                  |                                                 |
+                  |       +-----------------------------------------+
                   |       v
-                  |  [057] ... [062]-->[063] ... [065]
-                  |                      ^
-                  +-->[P17]--------------+
+                  |  [063]-->[064]-->[065]
+                  |    ^
+                  +-->[P17]
 
 Cross-branch edges, each named in the later card's depends_on as the
 earlier card's follow-up: 037 waits for 036a, 045a for 045, 072a for 072,
-074 for 073a, 078c for 078b, 079 for 078 and 078c, 080 for 045, 080a for
-080 and 082a for 082.
+074 for 073a, 078c for 078b, and 079 for 078 and 078c.
 
-Not drawn: the skill cards P03b, 036b, 066d, 066e, 066f and 069a. P03b
-starts after P03a; each other starts after the follow-up of the card its
-depends_on names (036a, 066c, 066b, 066b and 069). Only its own follow-up
-waits for one. Also not drawn: the performance report cards. P01a, in `unpolar-performance`, starts after P01; P03c after P03a and P01a; P01a-bdd after
-P08-bdd; P03c-bdd after P01a-bdd; 066g and 066h after P01a-bdd and the
-follow-up of 066c and 066b. Only its own follow-up waits for each of P03c,
-066g and 066h. Also not drawn: card 078d, in the training repository, which
-starts after the follow-ups of 066b and 078b; only its own follow-up waits
-for it.
+Not drawn: the skill cards P03b, 036b, 066d and 069a. P03b starts after
+P03a; each other starts after the follow-up of the card its depends_on
+names (036a, 066c and 069). Only its own follow-up waits for one. Also not
+drawn: the performance report cards. P01a, in `unpolar-performance`,
+starts after P01; P03c after P03a and P01a; P01a-bdd after P08-bdd;
+P03c-bdd after P01a-bdd; 066g after P01a-bdd and 066c-bdd. Only its own
+follow-up waits for each of P03c and 066g.
 ```
 
 ### P. Monorepo, verification workflow and delivery
@@ -260,9 +272,7 @@ and the cards after 063.
 These run in the product repository after group P and edit `docs/architecture/`.
 
 - [001 R1 delivery contract](tasks/001-r1-delivery-contract.md); follow-up [001-bdd](tasks/001-bdd-r1-delivery-contract.md)
-- [002 Undo, removal and statistics](tasks/002-undo-and-removal-semantics.md); follow-up [002-bdd](tasks/002-bdd-undo-and-removal-semantics.md)
 - [003 Consent and site-state freshness](tasks/003-authoritative-state-freshness.md); follow-up [003-bdd](tasks/003-bdd-authoritative-state-freshness.md)
-- [004 Pending OK-sample ownership](tasks/004-pending-sample-ownership.md); follow-up [004-bdd](tasks/004-bdd-pending-sample-ownership.md)
 - [005 Capture contract and architecture approval](tasks/005-capture-contract-approval.md); follow-up [005-bdd](tasks/005-bdd-capture-contract-approval.md)
 
 ### B. Repository foundation
@@ -290,7 +300,6 @@ gives reading order; `depends_on` remains the execution authority.
 - [022 Apple build and smoke jobs](tasks/022-apple-build-and-smoke-jobs.md); follow-up [022-bdd](tasks/022-bdd-apple-build-and-smoke-jobs.md)
 - [023 Safari lifecycle qualification](tasks/023-safari-lifecycle-qualification.md); follow-up [023-bdd](tasks/023-bdd-safari-lifecycle-qualification.md)
 - [025 Mutation and formal tooling](tasks/025-mutation-and-formal-tooling.md); follow-up [025-bdd](tasks/025-bdd-mutation-and-formal-tooling.md)
-- [026 Collection measurement harness](tasks/026-collection-measurement-harness.md); follow-up [026-bdd](tasks/026-bdd-collection-measurement-harness.md)
 - [026a Pre-publication performance comparison](tasks/026a-prepublication-performance-comparison.md); follow-up [026a-bdd](tasks/026a-bdd-prepublication-performance-comparison.md)
 
 Performance is checked from the first runnable app in task 018 under
@@ -299,19 +308,12 @@ not first at the release task. Task P09 adds the device history, the
 every-trail rule and the root `perf-check` skill; card 026a extends the
 comparisons to collection workloads before collection-core work proceeds.
 
-### D. Collection core
+### D. Storage, consent and the state window
 
 - [026c Redaction budget, timeout and storage window](tasks/026c-collection-decisions.md); follow-up [026c-bdd](tasks/026c-bdd-collection-decisions.md)
-- [027 Native redaction](tasks/027-native-redaction.md); follow-up [027-bdd](tasks/027-bdd-native-redaction.md)
-- [028 Standalone capture tokenizer](tasks/028-standalone-capture-tokenizer.md); follow-up [028-bdd](tasks/028-bdd-standalone-capture-tokenizer.md)
-- [029 Measured capture profile](tasks/029-measured-capture-profile.md); follow-up [029-bdd](tasks/029-bdd-measured-capture-profile.md)
 - [030 Transactional store selection](tasks/030-transactional-store-selection.md); follow-up [030-bdd](tasks/030-bdd-transactional-store-selection.md)
 - [031 Protected App Group storage](tasks/031-protected-app-group-storage.md); follow-up [031-bdd](tasks/031-bdd-protected-app-group-storage.md)
 - [032 Consent state and record](tasks/032-consent-state-and-record.md); follow-up [032-bdd](tasks/032-bdd-consent-state-and-record.md)
-- [033 Feedback and pair transitions](tasks/033-feedback-and-pair-transitions.md); follow-up [033-bdd](tasks/033-bdd-feedback-and-pair-transitions.md)
-- [034 Durable capture transaction](tasks/034-durable-capture-transaction.md); follow-up [034-bdd](tasks/034-bdd-durable-capture-transaction.md)
-- [035 Replay and concurrent recovery](tasks/035-replay-and-concurrent-recovery.md); follow-up [035-bdd](tasks/035-bdd-replay-and-concurrent-recovery.md)
-- [036 Atomic undo and removal](tasks/036-atomic-undo-and-removal.md); follow-up [036-bdd](tasks/036-bdd-atomic-undo-and-removal.md)
 
 ### E. Controls
 
@@ -323,24 +325,17 @@ comparisons to collection workloads before collection-core work proceeds.
 - [040 App site settings](tasks/040-app-site-settings.md); follow-up [040-bdd](tasks/040-bdd-app-site-settings.md)
 - [041 Agreement and withdrawal UI](tasks/041-agreement-and-withdrawal-ui.md); follow-up [041-bdd](tasks/041-bdd-agreement-and-withdrawal-ui.md)
 - [042 Page activation and refresh](tasks/042-page-activation-and-refresh.md); follow-up [042-bdd](tasks/042-bdd-page-activation-and-refresh.md)
-- [043 Native write authorization](tasks/043-native-write-authorization.md); follow-up [043-bdd](tasks/043-bdd-native-write-authorization.md)
 
 ### F. X
 
 - [044 Bounded observation](tasks/044-bounded-browser-observation.md); follow-up [044-bdd](tasks/044-bdd-bounded-browser-observation.md)
 - [045 X extraction and identity](tasks/045-x-extraction-and-identity.md), in the sites repository; follow-up [045-bdd](tasks/045-bdd-x-extraction-and-identity.md)
 - [045a Bundle the X plugin](tasks/045a-bundle-x-plugin.md); follow-up [045a-bdd](tasks/045a-bdd-bundle-x-plugin.md)
-- [046 Minus and undo controls](tasks/046-minus-and-undo-controls.md); follow-up [046-bdd](tasks/046-bdd-minus-and-undo-controls.md)
-- [047 OK-sample candidate pool](tasks/047-ok-sample-candidate-pool.md); follow-up [047-bdd](tasks/047-bdd-ok-sample-candidate-pool.md)
-- [048 Pending-sample completion](tasks/048-pending-sample-completion.md); follow-up [048-bdd](tasks/048-bdd-pending-sample-completion.md)
-- [049 X vertical journey](tasks/049-x-vertical-journey.md); follow-up [049-bdd](tasks/049-bdd-x-vertical-journey.md)
 - [050 X failure behavior](tasks/050-x-lifecycle-failures.md); follow-up [050-bdd](tasks/050-bdd-x-lifecycle-failures.md)
 
 ### G. Data UI
 
-- [054 Collected-row list](tasks/054-collected-row-list.md); follow-up [054-bdd](tasks/054-bdd-collected-row-list.md)
-- [055 Removal UI](tasks/055-removal-ui.md); follow-up [055-bdd](tasks/055-bdd-removal-ui.md)
-- [056 Local statistics](tasks/056-local-statistics.md); follow-up [056-bdd](tasks/056-bdd-local-statistics.md)
+All three cards are deferred; see [Deferred until after the talk](#deferred-until-after-the-talk).
 
 ### I. Inference, filters and models
 
@@ -349,16 +344,12 @@ comparisons to collection workloads before collection-core work proceeds.
 - [066g Inference performance report skill](tasks/066g-inference-performance-report-skill.md), in the inference repository; follow-up [066g-bdd](tasks/066g-bdd-inference-performance-report-skill.md)
 - [066 Model artifact contract](tasks/066-model-artifact-contract.md), in the inference repository; follow-up [066-bdd](tasks/066-bdd-model-artifact-contract.md)
 - [066a Published and tagged model import contract](tasks/066a-published-model-import-contract.md), in the inference repository; follow-up [066a-bdd](tasks/066a-bdd-published-model-import-contract.md)
-- [066b Training repository and its pin](tasks/066b-training-repository-and-pin.md), in the training repository; follow-up [066b-bdd](tasks/066b-bdd-training-repository-and-pin.md)
-- [066e Training architecture-diagram skill](tasks/066e-training-architecture-diagram-skill.md), in the training repository; follow-up [066e-bdd](tasks/066e-bdd-training-architecture-diagram-skill.md)
-- [066f Training metrics history](tasks/066f-training-metrics-history.md), in the training repository; follow-up [066f-bdd](tasks/066f-bdd-training-metrics-history.md)
-- [066h Training performance report skill](tasks/066h-training-performance-report-skill.md), in the training repository; follow-up [066h-bdd](tasks/066h-bdd-training-performance-report-skill.md)
 - [067 Format-2 runtime and readout](tasks/067-format2-runtime-and-readout.md), in the inference repository; follow-up [067-bdd](tasks/067-bdd-format2-runtime-and-readout.md)
 - [068 Tokenizer binding](tasks/068-tokenizer-binding.md), in the inference repository; follow-up [068-bdd](tasks/068-bdd-tokenizer-binding.md)
 - [069 Runtime build and envelope](tasks/069-runtime-build-and-envelope.md), in the inference repository; follow-up [069-bdd](tasks/069-bdd-runtime-build-and-envelope.md)
 - [069a Inference metrics history](tasks/069a-inference-metrics-history.md), in the inference repository; follow-up [069a-bdd](tasks/069a-bdd-inference-metrics-history.md)
 - [070 Artifact preparation and the stamp](tasks/070-artifact-preparation-and-stamp.md), in the inference repository; follow-up [070-bdd](tasks/070-bdd-artifact-preparation-and-stamp.md)
-- [071 iOS default and its divergence](tasks/071-ios-default-derivation.md), in the training repository; follow-up [071-bdd](tasks/071-bdd-ios-default-derivation.md)
+- [071 iOS default and its divergence](tasks/071-ios-default-derivation.md), in the inference repository since 2026-12-06; follow-up [071-bdd](tasks/071-bdd-ios-default-derivation.md)
 - [072 Engine decisions and state reuse](tasks/072-inference-port-and-state-reuse.md), in the inference repository; follow-up [072-bdd](tasks/072-bdd-inference-port-and-state-reuse.md)
 - [072a Pin the engine and serve the port](tasks/072a-pin-engine-and-serve-port.md); follow-up [072a-bdd](tasks/072a-bdd-pin-engine-and-serve-port.md)
 - [073 Filters, their limits and the filter gate](tasks/073-filters-and-filter-gates.md); follow-up [073-bdd](tasks/073-bdd-filters-and-filter-gates.md)
@@ -366,12 +357,10 @@ comparisons to collection workloads before collection-core work proceeds.
 - [074 Filter editor, starter library and Try it](tasks/074-filter-editor-and-try-it.md); follow-up [074-bdd](tasks/074-bdd-filter-editor-and-try-it.md)
 - [075 Dim and reveal under the user's control](tasks/075-dim-reveal-and-presentation.md); follow-up [075-bdd](tasks/075-bdd-dim-reveal-and-presentation.md)
 - [076 Memory guard and governor](tasks/076-memory-guard-and-governor.md); follow-up [076-bdd](tasks/076-bdd-memory-guard-and-governor.md)
-- [077 Model import, choice and rollback](tasks/077-model-import-and-rollback.md); follow-up [077-bdd](tasks/077-bdd-model-import-and-rollback.md)
 - [078 Qualifying tier of the decision-runtime spike](tasks/078-decision-runtime-qualification.md), in the inference repository; follow-up [078-bdd](tasks/078-bdd-decision-runtime-qualification.md)
 - [078a Measure every push on the floor devices and chart each metric](tasks/078a-measure-every-push.md), in the inference repository; follow-up [078a-bdd](tasks/078a-bdd-measure-every-push.md)
 - [078b Publish a DecisionKit release from every green main](tasks/078b-release-from-every-green-main.md), in the inference repository; follow-up [078b-bdd](tasks/078b-bdd-release-from-every-green-main.md)
 - [078c Take each engine release in the app](tasks/078c-take-each-engine-release.md); follow-up [078c-bdd](tasks/078c-bdd-take-each-engine-release.md)
-- [078d Take each engine release in the training repository](tasks/078d-training-takes-each-engine-release.md), in the training repository; follow-up [078d-bdd](tasks/078d-bdd-training-takes-each-engine-release.md)
 - [079 Inference performance and the scroll session](tasks/079-inference-performance-qualification.md); follow-up [079-bdd](tasks/079-bdd-inference-performance-qualification.md)
 
 ### J. Imported sites
@@ -380,29 +369,20 @@ The format and the engine come after the X plugin in the sites
 repository, because the engine implements the contract it establishes; the
 app's import cards come after the inference path
 ([ADR-0035](../adr/0035-imported-site-plugins.md),
-[ADR-0038](../adr/0038-site-plugins-repository.md)).
-
-- [080 Site document format, validator and fixtures](tasks/080-site-document-contract.md), in the sites repository; follow-up [080-bdd](tasks/080-bdd-site-document-contract.md)
-- [080a Validate site documents in the app](tasks/080a-site-document-in-the-app.md); follow-up [080a-bdd](tasks/080a-bdd-site-document-in-the-app.md)
-- [081 Paste, preview and manage imported sites](tasks/081-site-import-and-list.md); follow-up [081-bdd](tasks/081-bdd-site-import-and-list.md)
-- [082 The site-document engine](tasks/082-site-document-engine.md), in the sites repository; follow-up [082-bdd](tasks/082-bdd-site-document-engine.md)
-- [082a Run imported sites through the pinned engine](tasks/082a-run-imported-sites.md); follow-up [082a-bdd](tasks/082a-bdd-run-imported-sites.md)
+[ADR-0038](../adr/0038-site-plugins-repository.md)). All five cards are
+deferred; see [Deferred until after the talk](#deferred-until-after-the-talk).
 
 ### K. iCloud sync
 
 Sync comes after the imported-site cards, because the configuration it
 carries includes the imported documents, and before the release cards, which
-audit it ([ADR-0043](../adr/0043-icloud-sync-ships-in-r1.md)).
-
-- [083 Sync port, CloudKit adapter and the sync setting](tasks/083-sync-port-and-cloudkit.md); follow-up [083-bdd](tasks/083-bdd-sync-port-and-cloudkit.md)
-- [084 Configuration merge, history and restore](tasks/084-configuration-merge-and-history.md); follow-up [084-bdd](tasks/084-bdd-configuration-merge-and-history.md)
-- [085 Sync settings, configuration history UI and the two-device journeys](tasks/085-sync-settings-and-two-device-journeys.md); follow-up [085-bdd](tasks/085-bdd-sync-settings-and-two-device-journeys.md)
+audit it ([ADR-0043](../adr/0043-icloud-sync-ships-in-r1.md)). All three cards
+are deferred; see [Deferred until after the talk](#deferred-until-after-the-talk).
 
 ### H. Release
 
 - [057 Storage and privacy audit](tasks/057-storage-and-privacy-audit.md); follow-up [057-bdd](tasks/057-bdd-storage-and-privacy-audit.md)
 - [058 Update and migration recovery](tasks/058-update-and-migration-recovery.md); follow-up [058-bdd](tasks/058-bdd-update-and-migration-recovery.md)
-- [059 Collection performance qualification](tasks/059-collection-performance-qualification.md); follow-up [059-bdd](tasks/059-bdd-collection-performance-qualification.md)
 - [060 Accessibility and compatibility](tasks/060-accessibility-and-compatibility.md); follow-up [060-bdd](tasks/060-bdd-accessibility-and-compatibility.md)
 - [061 User guide and verification runbook](tasks/061-user-guide-and-runbook.md); follow-up [061-bdd](tasks/061-bdd-user-guide-and-runbook.md)
 - [061a Project website](tasks/061a-project-website.md); follow-up [061a-bdd](tasks/061a-bdd-project-website.md)
@@ -411,6 +391,47 @@ audit it ([ADR-0043](../adr/0043-icloud-sync-ships-in-r1.md)).
 - [063 R1 release-scope validation](tasks/063-sealed-release-pipeline.md); follow-up [063-bdd](tasks/063-bdd-sealed-release-pipeline.md)
 - [064 Exact-candidate review](tasks/064-exact-candidate-review.md); follow-up [064-bdd](tasks/064-bdd-exact-candidate-review.md)
 - [065 Authorized release](tasks/065-authorized-release.md); follow-up [065-bdd](tasks/065-bdd-authorized-release.md)
+
+## Deferred until after the talk
+
+**[user requirement, 2026-12-06 UTC]** These cards and their follow-ups
+wait for the release after the owner's talk in June 2027 ([ADR-0055](../adr/0055-inference-only-until-dss-2027.md)).
+Their files keep their text and `depends_on`, which describe the order
+they will need when that release is planned.
+
+- [002 Undo, removal and statistics](tasks/002-undo-and-removal-semantics.md); follow-up [002-bdd](tasks/002-bdd-undo-and-removal-semantics.md)
+- [004 Pending OK-sample ownership](tasks/004-pending-sample-ownership.md); follow-up [004-bdd](tasks/004-bdd-pending-sample-ownership.md)
+- [026 Collection measurement harness](tasks/026-collection-measurement-harness.md); follow-up [026-bdd](tasks/026-bdd-collection-measurement-harness.md)
+- [027 Native redaction](tasks/027-native-redaction.md); follow-up [027-bdd](tasks/027-bdd-native-redaction.md)
+- [028 Standalone capture tokenizer](tasks/028-standalone-capture-tokenizer.md); follow-up [028-bdd](tasks/028-bdd-standalone-capture-tokenizer.md)
+- [029 Measured capture profile](tasks/029-measured-capture-profile.md); follow-up [029-bdd](tasks/029-bdd-measured-capture-profile.md)
+- [033 Feedback and pair transitions](tasks/033-feedback-and-pair-transitions.md); follow-up [033-bdd](tasks/033-bdd-feedback-and-pair-transitions.md)
+- [034 Durable capture transaction](tasks/034-durable-capture-transaction.md); follow-up [034-bdd](tasks/034-bdd-durable-capture-transaction.md)
+- [035 Replay and concurrent recovery](tasks/035-replay-and-concurrent-recovery.md); follow-up [035-bdd](tasks/035-bdd-replay-and-concurrent-recovery.md)
+- [036 Atomic undo and removal](tasks/036-atomic-undo-and-removal.md); follow-up [036-bdd](tasks/036-bdd-atomic-undo-and-removal.md)
+- [043 Native write authorization](tasks/043-native-write-authorization.md); follow-up [043-bdd](tasks/043-bdd-native-write-authorization.md)
+- [046 Minus and undo controls](tasks/046-minus-and-undo-controls.md); follow-up [046-bdd](tasks/046-bdd-minus-and-undo-controls.md)
+- [047 OK-sample candidate pool](tasks/047-ok-sample-candidate-pool.md); follow-up [047-bdd](tasks/047-bdd-ok-sample-candidate-pool.md)
+- [048 Pending-sample completion](tasks/048-pending-sample-completion.md); follow-up [048-bdd](tasks/048-bdd-pending-sample-completion.md)
+- [049 X vertical journey](tasks/049-x-vertical-journey.md); follow-up [049-bdd](tasks/049-bdd-x-vertical-journey.md)
+- [054 Collected-row list](tasks/054-collected-row-list.md); follow-up [054-bdd](tasks/054-bdd-collected-row-list.md)
+- [055 Removal UI](tasks/055-removal-ui.md); follow-up [055-bdd](tasks/055-bdd-removal-ui.md)
+- [056 Local statistics](tasks/056-local-statistics.md); follow-up [056-bdd](tasks/056-bdd-local-statistics.md)
+- [066b Training repository and its pin](tasks/066b-training-repository-and-pin.md), in the training repository; follow-up [066b-bdd](tasks/066b-bdd-training-repository-and-pin.md)
+- [066e Training architecture-diagram skill](tasks/066e-training-architecture-diagram-skill.md), in the training repository; follow-up [066e-bdd](tasks/066e-bdd-training-architecture-diagram-skill.md)
+- [066f Training metrics history](tasks/066f-training-metrics-history.md), in the training repository; follow-up [066f-bdd](tasks/066f-bdd-training-metrics-history.md)
+- [066h Training performance report skill](tasks/066h-training-performance-report-skill.md), in the training repository; follow-up [066h-bdd](tasks/066h-bdd-training-performance-report-skill.md)
+- [077 Model import, choice and rollback](tasks/077-model-import-and-rollback.md); follow-up [077-bdd](tasks/077-bdd-model-import-and-rollback.md)
+- [078d Take each engine release in the training repository](tasks/078d-training-takes-each-engine-release.md), in the training repository; follow-up [078d-bdd](tasks/078d-bdd-training-takes-each-engine-release.md)
+- [080 Site document format, validator and fixtures](tasks/080-site-document-contract.md), in the sites repository; follow-up [080-bdd](tasks/080-bdd-site-document-contract.md)
+- [080a Validate site documents in the app](tasks/080a-site-document-in-the-app.md); follow-up [080a-bdd](tasks/080a-bdd-site-document-in-the-app.md)
+- [081 Paste, preview and manage imported sites](tasks/081-site-import-and-list.md); follow-up [081-bdd](tasks/081-bdd-site-import-and-list.md)
+- [082 The site-document engine](tasks/082-site-document-engine.md), in the sites repository; follow-up [082-bdd](tasks/082-bdd-site-document-engine.md)
+- [082a Run imported sites through the pinned engine](tasks/082a-run-imported-sites.md); follow-up [082a-bdd](tasks/082a-bdd-run-imported-sites.md)
+- [083 Sync port, CloudKit adapter and the sync setting](tasks/083-sync-port-and-cloudkit.md); follow-up [083-bdd](tasks/083-bdd-sync-port-and-cloudkit.md)
+- [084 Configuration merge, history and restore](tasks/084-configuration-merge-and-history.md); follow-up [084-bdd](tasks/084-bdd-configuration-merge-and-history.md)
+- [085 Sync settings, configuration history UI and the two-device journeys](tasks/085-sync-settings-and-two-device-journeys.md); follow-up [085-bdd](tasks/085-bdd-sync-settings-and-two-device-journeys.md)
+- [059 Collection performance qualification](tasks/059-collection-performance-qualification.md); follow-up [059-bdd](tasks/059-bdd-collection-performance-qualification.md)
 
 ## R1 completion
 

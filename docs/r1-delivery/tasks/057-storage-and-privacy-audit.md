@@ -2,7 +2,7 @@
 id: "057"
 trail: H
 repository: et/unpolar/unpolar
-depends_on: ["085-bdd"]
+depends_on: ["079-bdd"]
 status: Planned
 ---
 # 057. Audit storage, diagnostics and privacy lifecycle
@@ -19,23 +19,18 @@ status: Planned
 ## Deliver
 
 1. Audit actual app/extension files, database sidecars, temporary paths, logs,
-   diagnostic attachments and backup flags through representative collection and
-   removal, and through the R1 inference scope
-   ([ADR-0034](../../adr/0034-inference-ships-in-r1.md)): filter editing and
-   "Try it", model import, preparation, activation and rollback, prepared
-   artifacts and their stamps, the in-flight marker, and imported site documents,
-   and through iCloud sync ([ADR-0043](../../adr/0043-icloud-sync-ships-in-r1.md)):
-   the sync change state, its outbox and the configuration history.
-   Filters, imported documents and the model choice are sensitive data (PRIV-03).
+   diagnostic attachments and backup flags through the R1 inference scope
+   ([ADR-0034](../../adr/0034-inference-ships-in-r1.md), [ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): filter
+   editing and "Try it", the preparation and activation of the bundled
+   defaults, prepared artifacts and their stamps, the probability cache and
+   the in-flight marker. Filters are sensitive data (PRIV-03).
 2. Exercise locked/unavailable protected storage and failure paths. Verify no
    fallback location or crash/error description contains selected or candidate
    text, a filter question or a probability.
 3. Observe product-originated network traffic separately from normal website loading.
-   Include agreement, settings, data listing, statistics and removal actions, the
-   filter editor, and a model import from a URL, which is the only R1 download
-   path (SEC-02). With sync on, product traffic reaches only the user's private
-   CloudKit database and carries the sensitive fields as encrypted values; with
-   sync off, it reaches no CloudKit endpoint (SEC-01, PRIV-03).
+   Include agreement, settings and the filter editor. R1 has no model download
+   and no sync, so the audit expects no product-originated traffic, and any it
+   observes fails (SEC-01, SEC-02, PRIV-03).
 
 ## Verification and evidence
 

@@ -19,16 +19,14 @@ status: Planned
 ## Deliver
 
 1. Start content scripts inert: perform only the approved authorization handshake
-   before any DOM reading, observers, sample pool or minus control exists.
+   before any DOM reading or observer exists.
 2. Apply the qualified popup/app/resume/focus/navigation refresh mechanism. On
    denial or stale generations, stop observation, drop transient state and remove controls.
 3. Keep background lifetime irrelevant to correctness. Implement only the bounded
    messages/events approved in SITE-01/PERF-06, not per-item status polling.
-4. Read the collection choice from the authorization answer. While it is not
-   `on`, create no minus control or sample pool, and with no active filter
-   either, stay inert after the handshake; a refresh that turns collection
-   off removes the controls and drops the pool
-   ([section 6](../../06-plugin-architecture.md#activation-on-a-page) item 7).
+4. With no active filter for the page's domain, stay inert after the
+   handshake. R1 creates no minus control or sample pool ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md);
+   [section 6](../../06-plugin-architecture.md#activation-on-a-page) item 7).
 
 ## Verification and evidence
 

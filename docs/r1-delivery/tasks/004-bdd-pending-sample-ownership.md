@@ -4,9 +4,11 @@ trail: A
 repository: et/unpolar/unpolar
 depends_on: ["004"]
 verifies: "004"
-status: Planned
+status: Deferred
 ---
 # 004-bdd. Gherkin scenarios for 004: Pending OK-sample ownership
+
+**Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): this card waits for the release after the owner's talk in June 2027 and does not run in R1.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [004](004-pending-sample-ownership.md) gave each pending pair one

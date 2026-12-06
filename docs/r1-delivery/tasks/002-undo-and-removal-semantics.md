@@ -3,9 +3,11 @@ id: "002"
 trail: A
 repository: et/unpolar/unpolar
 depends_on: ["001-bdd"]
-status: Planned
+status: Deferred
 ---
 # 002. Reconcile undo, removal and statistics
+
+**Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): this card waits for the release after the owner's talk in June 2027 and does not run in R1.
 
 **[design choice]** Resolve conflicting observable behavior before building storage.
 

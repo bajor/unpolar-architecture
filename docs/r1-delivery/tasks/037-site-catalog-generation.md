@@ -2,7 +2,7 @@
 id: "037"
 trail: E
 repository: et/unpolar/unpolar
-depends_on: ["036-bdd", "036a-bdd"]
+depends_on: ["032-bdd", "036a-bdd"]
 status: Planned
 ---
 # 037. Implement the site catalog and manifest generator

@@ -3,9 +3,11 @@ id: "084"
 trail: K
 repository: et/unpolar/unpolar
 depends_on: ["083-bdd"]
-status: Planned
+status: Deferred
 ---
 # 084. Configuration merge, history and restore
+
+**Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): this card waits for the release after the owner's talk in June 2027 and does not run in R1.
 
 **[design choice]** The sites, imported documents and filters converge as one configuration, and the user's iCloud keeps the 100 most recent revisions ([ADR-0040](../../adr/0040-configuration-sync-and-history.md), [ADR-0042](../../adr/0042-site-filters-with-answer-choices.md), [ADR-0045](../../adr/0045-one-filter-per-domain.md)).
 

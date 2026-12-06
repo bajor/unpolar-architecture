@@ -3,9 +3,11 @@ id: "066h"
 trail: I
 repository: et/unpolar/unpolar-training
 depends_on: ["066b-bdd", "P01a-bdd"]
-status: Planned
+status: Deferred
 ---
 # 066h. Performance report skill for the training repository
+
+**Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): this card waits for the release after the owner's talk in June 2027 and does not run in R1.
 
 **[user requirement, 2026-12-03 UTC]** A `perf-report` skill records the performance of each push as a report in `github.com/bajor/unpolar-performance`, under `reports/<repo>/` (<https://bajor.github.io/unpolar-performance/raporty.html> lists them): the path it took, its regressions and improvements
 in time, memory and CPU use, and every value the performance skills

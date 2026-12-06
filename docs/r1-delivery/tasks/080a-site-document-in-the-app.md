@@ -3,9 +3,11 @@ id: "080a"
 trail: J
 repository: et/unpolar/unpolar
 depends_on: ["079-bdd", "080-bdd"]
-status: Planned
+status: Deferred
 ---
 # 080a. Validate site documents in the app and keep their revision
+
+**Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): this card waits for the release after the owner's talk in June 2027 and does not run in R1.
 
 **[design choice]** The app's own validator decides what is saved, and it agrees with the sites repository's validator because both pass the same pinned fixtures.
 

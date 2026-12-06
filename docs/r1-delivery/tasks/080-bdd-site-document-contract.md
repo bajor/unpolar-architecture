@@ -4,9 +4,11 @@ trail: J
 repository: et/unpolar/unpolar-sites
 depends_on: ["080"]
 verifies: "080"
-status: Planned
+status: Deferred
 ---
 # 080-bdd. Gherkin scenarios for 080: Site document format, validator and fixtures
+
+**Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): this card waits for the release after the owner's talk in June 2027 and does not run in R1.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [080](080-site-document-contract.md) defines the site document in

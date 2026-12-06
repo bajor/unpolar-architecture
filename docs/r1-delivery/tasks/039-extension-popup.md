@@ -24,7 +24,7 @@ status: Planned
    Display committed revisions, explicit conflicts and required Safari-access guidance,
    with the status lines, the no-filter line and the Allow button of
    [section 6](../../06-plugin-architecture.md#choosing-sites) item 6.
-3. Use R1 collection language; distinguish unsupported pages and unfinished plugin
+3. Use R1 filtering language; distinguish unsupported pages and unfinished plugin
    state. Do not expose model, training, sync or export controls.
 
 ## Verification and evidence

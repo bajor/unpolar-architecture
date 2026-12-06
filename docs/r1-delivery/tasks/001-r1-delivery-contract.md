@@ -29,10 +29,15 @@ status: Planned
    and qualifies it, not its initial installation. Group P's verification
    gates already apply to this task's own changes.
 4. Clarify R1-only UI states, defaults, performance cases and legal wording; full
-   V1 examples must not cause export or training dependencies to enter R1, R1's
-   sync stays the scheduled `device-sync` scope ([ADR-0043](../../adr/0043-icloud-sync-ships-in-r1.md)),
-   and R1's inference stays limited to the scheduled prebuilt defaults and
-   validated imports ([ADR-0034](../../adr/0034-inference-ships-in-r1.md)).
+   V1 examples must not cause export, training, collection, import or sync
+   dependencies to enter R1, and R1's inference stays limited to the scheduled
+   prebuilt defaults ([ADR-0034](../../adr/0034-inference-ships-in-r1.md), [ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)).
+5. Apply [ADR-0055](../../adr/0055-inference-only-until-dss-2027.md) to the kept cards before feature work: list, card by card, the
+   steps and follow-up scenarios that build or verify deferred behavior
+   (collection, redaction, imports, model import, sync) and mark them out of
+   scope, and specify the state window that `DecisionKit` cuts with the
+   active model's tokenizer
+   ([section 30.5](../../30-inference-placement.md#305-filters-at-inference) item 2).
 
 ## Verification and evidence
 

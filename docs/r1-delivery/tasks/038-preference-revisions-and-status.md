@@ -21,14 +21,16 @@ status: Planned
 1. Implement pure global/per-site commands with expected revisions, catalog-derived
    IDs, the on-by-default rule (a site without a stored choice is on), `AdoptCatalog`
    and explicit conflicts ([ADR-0041](../../adr/0041-sites-on-by-default.md)).
-   Add `SetCollection(on | off)` over the collection choice, which starts
-   `unanswered`; only `on` collects (REQ-COLLECTION-CHOICE, [ADR-0051](../../adr/0051-collection-is-the-users-choice.md)).
+   The collection choice and its `SetCollection` command wait for collection
+   ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)).
    Persist through the protected store.
 2. Compute status from current consent, activation choices, available Safari access
-   information and plugin health, and report the collection choice with it.
+   information and plugin health.
    Preserve unknown future IDs as inactive.
-3. Keep R1 collection status independent of model presence; there is no loader,
-   category state or inference failure reason to satisfy before collecting.
+3. Report the filtering status with the model's state as well: a platform
+   whose model has not qualified or is unavailable shows that filtering is
+   off, and why
+   ([section 30.6](../../30-inference-placement.md#306-lifecycle-fallback-and-recovery)).
 
 ## Verification and evidence
 

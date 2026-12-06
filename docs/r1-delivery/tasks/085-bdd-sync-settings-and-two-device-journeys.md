@@ -4,9 +4,11 @@ trail: K
 repository: et/unpolar/unpolar
 depends_on: ["085"]
 verifies: "085"
-status: Planned
+status: Deferred
 ---
 # 085-bdd. Gherkin scenarios for 085: Sync settings, configuration history UI and the two-device journeys
+
+**Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): this card waits for the release after the owner's talk in June 2027 and does not run in R1.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that,
 after the merged task [085](085-sync-settings-and-two-device-journeys.md),

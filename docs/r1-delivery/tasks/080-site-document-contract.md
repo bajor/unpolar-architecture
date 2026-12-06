@@ -3,9 +3,11 @@ id: "080"
 trail: J
 repository: et/unpolar/unpolar-sites
 depends_on: ["045-bdd"]
-status: Planned
+status: Deferred
 ---
 # 080. Define the site document format, its validator and its fixtures
+
+**Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): this card waits for the release after the owner's talk in June 2027 and does not run in R1.
 
 **[design choice]** A pasted document is either completely valid or refused with the field that failed, and one fixture set holds every validator to that rule.
 

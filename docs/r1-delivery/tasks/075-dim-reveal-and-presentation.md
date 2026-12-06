@@ -27,8 +27,8 @@ status: Planned
 2. Dim a covered item with the name of its page's domain's filter, and on the
    Mac of the question, that covers it ([ADR-0045](../../adr/0045-one-filter-per-domain.md)), and make every covered item revealable
    (REQ-REVEAL-PRECEDENCE).
-3. Add the AI notice to onboarding and Settings, and keep the collection-only
-   wording on a platform whose model has not qualified.
+3. Add the AI notice to onboarding and Settings, and say that filtering is
+   unavailable, and why, on a platform whose model has not qualified.
 
 ## Verification and evidence
 

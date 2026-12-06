@@ -76,16 +76,17 @@ status: Planned
    each with at least one answer switched on and one off; adding one puts it
    on the domain being edited, or replaces that domain's filter after the
    same confirmation.
-5. Implement "Try it": run the filter being edited over the user's own
-   collected rows, on the device, and show each row's probability. A
-   threshold or dim-switch change re-applies the probabilities already
-   shown; a change of the question or of an answer runs the rows again.
-   With no collected rows, for example when the user does not collect
-   (REQ-COLLECTION-CHOICE), it says it has no rows to run on.
+5. Implement "Try it": run the filter being edited over text the user types
+   or pastes into the editor, on the device, kept in memory only and never
+   written, and show the probability of each answer. A threshold or
+   dim-switch change re-applies the probabilities already shown; a change of
+   the question or of an answer runs the text again. With no text, it asks
+   the user for some and asks the model nothing. The user's collected rows
+   join when collection ships ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)).
 
 ## Verification and evidence
 
-Per-app UX and visual checks of task P10 and P12. Journeys: write a filter, preview it on collected rows, activate it and see the item covered; write a filter for x.com and one for twitter.com, the two domains of X, find a second one for x.com refused with the held filter named, then replace it and find only the new one; the answer controls offer no removal at 2 answers and no addition at 5; every answer shows its dim switch, and reordering the answers keeps the switched-on ones on; with only yes switched on, switching it off, switching no and maybe on, or removing yes shows the rule and writes no revision, and switching yes off and then no on saves a filter that dims on no; in "Try it", moving the threshold or flipping a dim switch runs no inference, and editing the question or an answer runs it again. No network call is made by the editor or the preview.
+Per-app UX and visual checks of task P10 and P12. Journeys: write a filter, preview it on pasted text, activate it and see the item covered; write a filter for x.com and one for twitter.com, the two domains of X, find a second one for x.com refused with the held filter named, then replace it and find only the new one; the answer controls offer no removal at 2 answers and no addition at 5; every answer shows its dim switch, and reordering the answers keeps the switched-on ones on; with only yes switched on, switching it off, switching no and maybe on, or removing yes shows the rule and writes no revision, and switching yes off and then no on saves a filter that dims on no; in "Try it", moving the threshold or flipping a dim switch runs no inference, and editing the question or an answer runs it again. No network call is made by the editor or the preview.
 
 ## Stop conditions
 

@@ -1,7 +1,7 @@
 ---
 id: "071-bdd"
 trail: I
-repository: et/unpolar/unpolar-training
+repository: et/unpolar/unpolar-inference
 depends_on: ["071"]
 verifies: "071"
 status: Planned
@@ -24,7 +24,7 @@ within tolerance, under the [follow-up protocol](../bdd-follow-ups.md).
 
 Every scenario carries `@task-071`; B1 to B3 also carry `@REQ-ONE-TRAINING`.
 
-- **B1.** Given the tiny fixture model, when `local-training derive` runs
+- **B1.** Given the tiny fixture model, when `decisions derive` runs
   twice on it, then both runs write the same artifact digest, trimmed
   tokenizer and derivation record.
 - **B2.** Given the tiny fixture model and its tokenizer, when `derive`

@@ -4,9 +4,11 @@ trail: I
 repository: et/unpolar/unpolar-training
 depends_on: ["078d"]
 verifies: "078d"
-status: Planned
+status: Deferred
 ---
 # 078d-bdd. Gherkin scenarios for 078d: Take each engine release in the training repository
+
+**Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): this card waits for the release after the owner's talk in June 2027 and does not run in R1.
 
 **[design choice]** Show with Gherkin scenarios that the merged task
 [078d](078d-training-takes-each-engine-release.md) moves

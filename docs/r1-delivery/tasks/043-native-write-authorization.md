@@ -3,9 +3,11 @@ id: "043"
 trail: E
 repository: et/unpolar/unpolar
 depends_on: ["042-bdd"]
-status: Planned
+status: Deferred
 ---
 # 043. Enforce authorization at the final native write boundary
+
+**Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): this card waits for the release after the owner's talk in June 2027 and does not run in R1.
 
 **[design choice]** A previously authorized request is not permanent permission.
 

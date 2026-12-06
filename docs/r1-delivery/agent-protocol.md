@@ -10,13 +10,15 @@ the repository's AGENTS.md. The [index](README.md) owns task order and grouping.
   the [release matrix](../25-roadmap.md#254-releases-after-bootstrap) and the
   task's source sections. Link to their rules; do not redefine REQ IDs.
 - Implement only R1 functionality. Since
-  [ADR-0034](../adr/0034-inference-ships-in-r1.md) R1 includes inference,
-  dimming, user filters and validated model import, and its only bundled model
-  assets are the scheduled prebuilt defaults. Since
-  [ADR-0043](../adr/0043-icloud-sync-ships-in-r1.md) R1 also includes iCloud
-  sync in `device-sync`. Keep `training-export`, training, distillation and
-  Premium out of the app and its dependency closure, and add no other model
-  asset (REL-01).
+  [ADR-0055](../adr/0055-inference-only-until-dss-2027.md) (2026-12-06) R1 is
+  inference only: the agreement, the X site controls, inference, dimming and
+  reveal, user filters with "Try it" on typed text, and the scheduled prebuilt
+  defaults as its only model assets. Do not run a card whose status is
+  `Deferred`, and leave out the steps of a kept card that build or verify
+  collection, redaction, imported sites, model import or iCloud sync. Keep
+  `feedback-collection`, `device-sync`, `training-export`, training,
+  distillation and Premium out of the app and its dependency closure, and add
+  no other model asset (REL-01).
 - Use [feature ownership and allowed dependencies](../05-monorepo.md#56-allowed-dependencies).
   Keep decisions in their authoritative feature; use composition for wiring.
 - Prefer native platform capabilities, existing code and maintained dependencies.

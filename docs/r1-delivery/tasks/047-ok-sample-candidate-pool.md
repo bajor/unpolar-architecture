@@ -3,9 +3,11 @@ id: "047"
 trail: F
 repository: et/unpolar/unpolar
 depends_on: ["046-bdd"]
-status: Planned
+status: Deferred
 ---
 # 047. Implement the bounded OK-sample candidate pool
+
+**Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): this card waits for the release after the owner's talk in June 2027 and does not run in R1.
 
 **[design choice]** Collect only the selected sample with a mark, not a feed history.
 

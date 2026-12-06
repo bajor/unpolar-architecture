@@ -3,9 +3,11 @@ id: "066b"
 trail: I
 repository: et/unpolar/unpolar-training
 depends_on: ["066a-bdd"]
-status: Planned
+status: Deferred
 ---
 # 066b. Create the training repository pinned to the contract
+
+**Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): this card waits for the release after the owner's talk in June 2027 and does not run in R1.
 
 **[design choice]** The framework is a separate repository that runs the published checks from a pinned tag, and never its own copy of them.
 

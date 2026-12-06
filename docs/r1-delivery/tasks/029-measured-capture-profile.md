@@ -3,9 +3,11 @@ id: "029"
 trail: D
 repository: et/unpolar/unpolar
 depends_on: ["028-bdd"]
-status: Planned
+status: Deferred
 ---
 # 029. Measure and pin the capture profile
+
+**Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): this card waits for the release after the owner's talk in June 2027 and does not run in R1.
 
 **[design choice]** Replace R1 collection placeholders with cited measurements.
 

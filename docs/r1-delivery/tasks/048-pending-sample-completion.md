@@ -3,9 +3,11 @@ id: "048"
 trail: F
 repository: et/unpolar/unpolar
 depends_on: ["047-bdd"]
-status: Planned
+status: Deferred
 ---
 # 048. Implement pending-sample completion
+
+**Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): this card waits for the release after the owner's talk in June 2027 and does not run in R1.
 
 **[design choice]** Complete a pending pair once, with durable ownership and removal precedence.
 

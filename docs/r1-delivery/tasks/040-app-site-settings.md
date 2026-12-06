@@ -20,13 +20,11 @@ status: Planned
 
 1. Compose the existing filter-settings feature into native Settings on all app
    platforms, using the generated site catalog and authoritative stored revisions.
-2. Present the same declared read scopes and R1 collection states as the popup.
+2. Present the same declared read scopes and R1 filtering states as the popup.
    Surface expected-revision conflicts and unsupported/denied Safari access clearly.
 3. Persist through the existing adapter; do not create an app-private preference
    copy or promise immediate app-to-page push unsupported by task 023.
-4. Add the collection switch (REQ-COLLECTION-CHOICE, [ADR-0051](../../adr/0051-collection-is-the-users-choice.md)). Turning it
-   off asks for a confirmation that keeps the collected rows and offers to
-   remove them all in the same step.
+4. The collection switch waits for collection ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)).
 
 ## Verification and evidence
 
