@@ -34,7 +34,10 @@ delivers step 3, where the storage window is the state window that
    **[measured, M-2026-11-26, M-2026-11-27]**. Those runs timed the data
    detector alone, so decide on the 33.18 re-run that adds the handle pattern
    and the name tagger ([ADR-0046](../../adr/0046-redact-handles-and-names.md)).
-   Either set a budget those devices meet or move redaction off the tap path.
+   **[user requirement, 2026-12-06]** The owner chose to move redaction off
+   the tap path: a background queue redacts and only redacted text is
+   written (ADR-0046, amendment of 2026-12-06), so record the queue's bound
+   instead of a tap budget.
    Set the `redactor` ledger entry with it: its 1 MB was sized for the data
    detector, and a floor Mac probe process grew by 1.5 to 2.1 MB with the
    name tagger **[measured outside the handler, M-2026-11-29; not a ledger
@@ -69,8 +72,7 @@ the timeout and the `redactor` entry stay undecided.
 
 ## Acceptance
 
-Section 31.2 names a redaction budget, a timeout and a `redactor` entry that
-the floor devices meet with all three finders, or moves redaction off the tap
-path; the capture profile's storage-token
+Section 31.2 names the background queue's bound, a timeout and a
+`redactor` entry that the floor devices meet with all three finders; the capture profile's storage-token
 limit and counting rule are recorded and DEC-02 can accept them; tasks 027 and
 029 implement decided values, not placeholders.

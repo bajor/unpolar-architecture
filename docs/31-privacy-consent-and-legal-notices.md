@@ -224,9 +224,12 @@ page --> [site plugin] --> {item text} --> [classifier] --> dim or show
    runs again with all three finders in the handler. The 20 ms timeout
    the measurement harness used for step 4 is above every p95 measured but
    below the 22.75 ms worst single call seen on the iPhone, so a first call
-   can hit it. Owner: on that run, set a budget the measured devices meet,
-   or move redaction off the tap path, and decide step 4's timeout and the
-   `redactor` entry with it.
+   can hit it. **[user requirement, 2026-12-06]** The owner moved
+   redaction off the tap path for the release after the talk: a background
+   queue redacts and the store writes only redacted text
+   ([ADR-0046](adr/0046-redact-handles-and-names.md), amendment of
+   2026-12-06). The queue's bound, step 4's timeout and the `redactor`
+   entry are decided on that run.
    [Task 026c](r1-delivery/tasks/026c-collection-decisions.md) records the
    decisions and blocks collection work until they exist.
 4. **Fail closed.** All three finders scan the result again. A remaining

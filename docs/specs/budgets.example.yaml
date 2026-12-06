@@ -138,6 +138,8 @@ budgets:
       max: null
       max_regression_pct: null
     max_thermal_state: fair
+    # Deferred with collection (ADR-0055); in R2 redaction runs off the tap
+    # path (ADR-0046, amended 2026-12-06), so this tap budget is replaced.
     redaction_p95_ms_per_item:
       max: 1.0
       item_chars: 2000

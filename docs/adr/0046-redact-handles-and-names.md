@@ -2,6 +2,7 @@
 type: ADR
 status: Proposed
 amends: "0035 (redaction leaves names, so an imported document can store one)"
+amended_by: "the owner's decision of 2026-12-06 below (redaction leaves the tap path when it ships after the talk)"
 ---
 # ADR-0046: Redaction also removes handles and the names Apple's tagger finds
 
@@ -112,3 +113,28 @@ Rejected:
 
 PRIV-01 in [section 20](../20-enforcement.md#203-gate-catalog) and the 33.18
 re-run in [section 33](../33-r1-experiments.md#3318-redaction-speed-and-what-it-finds-in-polish).
+
+## Amendment of 2026-12-06: redaction runs in the background, after the talk
+
+**[user requirement, 2026-12-06]** Redaction left R1 with collection
+([ADR-0055](0055-inference-only-until-dss-2027.md)). Reviewing the answers of
+2026-12-05 on the iPad, the owner chose the second of the two options that
+[section 31.2](../31-privacy-consent-and-legal-notices.md#312-redaction-on-the-device-before-storage)
+step 3 left open, for the release after the talk: "W R2 – redagowane w tle –
+queue, zapis już zredagowanego" (in R2, redacted in the background, a queue,
+the already redacted text is written).
+
+1. **Off the tap path.** A minus tap queues the marked item and its OK
+   sample and returns at once. A background queue in the handler redacts
+   them with the three finders, and the store writes only the redacted
+   text. The 1 ms tap budget of step 3 no longer applies.
+2. **Fail closed, unchanged [design choice].** A timeout, a finder error, a
+   remaining match after the rescan, or a queue that ends with its process
+   stores the mark without text, as step 4 already does. The unredacted text
+   exists only in memory while it waits in the queue.
+3. **Still open.** The queue's bound, the timeout and the `redactor` ledger
+   entry are set from the 33.18 re-run with all three finders, when the
+   release after the talk schedules collection (task 026c steps 1 and 2).
+
+Rejected: a tap budget that the floor devices meet (option A of 2026-12-05),
+because the tap would wait for redaction.
