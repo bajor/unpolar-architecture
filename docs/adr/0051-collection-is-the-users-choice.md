@@ -5,6 +5,11 @@ amends: "0041 (item 5: the minus control and its OK sample work on every site th
 ---
 # ADR-0051: Collecting marks is the user's choice
 
+**Amended on 2026-12-06 UTC by [ADR-0058](0058-premium-collection-and-training.md):**
+collection and fine-tuning are Premium-only product features in R2 or later.
+Earlier free collection/self-hosted product scope and Premium-after-R2 timing
+below are historical; other decisions stand.
+
 ## Context
 
 Until 2026-12-01 every user who accepted the agreement collected: each site

@@ -2,8 +2,10 @@
 id: "L0-08"
 trail: L0
 repository: et/unpolar/unpolar-training
-depends_on: ["L0-07-bdd"]
-status: Planned
+depends_on: ["L0-07-bdd", "P2-01-bdd"]
+status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # L0-08. Run ledger and run publication
 

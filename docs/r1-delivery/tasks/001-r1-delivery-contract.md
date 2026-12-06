@@ -32,7 +32,12 @@ status: Planned
    V1 examples must not cause export, training, collection, import or sync
    dependencies to enter R1, and R1's inference stays limited to the scheduled
    prebuilt defaults ([ADR-0034](../../adr/0034-inference-ships-in-r1.md), [ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)).
-5. Apply [ADR-0055](../../adr/0055-inference-only-until-dss-2027.md) to the kept cards before feature work: list, card by card, the
+5. Apply [ADR-0058](../../adr/0058-premium-collection-and-training.md):
+   collection and fine-tuning, including minus/undo, are Premium only in R2
+   or later. No kept card can build their public product implementation.
+   The later [P2-01](../../r2-delivery/tasks/P2-01-premium-collection-boundary.md)
+   owns the deferred cards' repository and dependency reconciliation.
+6. Apply [ADR-0055](../../adr/0055-inference-only-until-dss-2027.md) to the kept cards before feature work: list, card by card, the
    steps and follow-up scenarios that build or verify deferred behavior
    (collection, redaction, imports, model import, sync) and mark them out of
    scope, and specify the state window that `DecisionKit` cuts with the

@@ -1,10 +1,12 @@
 ---
 id: "054-bdd"
 trail: G
-repository: et/unpolar/unpolar
+repository: et/unpolar/unpolar-premium
 depends_on: ["054"]
 verifies: "054"
 status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # 054-bdd. Gherkin scenarios for 054: Collected-row list
 

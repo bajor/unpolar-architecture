@@ -1,10 +1,12 @@
 ---
 id: "049-bdd"
 trail: F
-repository: et/unpolar/unpolar
+repository: et/unpolar/unpolar-premium
 depends_on: ["049"]
 verifies: "049"
 status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # 049-bdd. Gherkin scenarios for 049: X vertical journey
 

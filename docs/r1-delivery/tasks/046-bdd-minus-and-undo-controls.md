@@ -1,10 +1,12 @@
 ---
 id: "046-bdd"
 trail: F
-repository: et/unpolar/unpolar
+repository: et/unpolar/unpolar-premium
 depends_on: ["046"]
 verifies: "046"
 status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # 046-bdd. Gherkin scenarios for 046: Minus and undo controls
 

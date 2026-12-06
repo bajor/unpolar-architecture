@@ -1,9 +1,11 @@
 ---
 id: "049"
 trail: F
-repository: et/unpolar/unpolar
-depends_on: ["048-bdd"]
+repository: et/unpolar/unpolar-premium
+depends_on: ["048-bdd", "P2-01-bdd"]
 status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # 049. Prove the X vertical collection journey
 

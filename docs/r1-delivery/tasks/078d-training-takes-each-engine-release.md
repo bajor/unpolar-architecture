@@ -2,8 +2,10 @@
 id: "078d"
 trail: I
 repository: et/unpolar/unpolar-training
-depends_on: ["066b-bdd", "078b-bdd"]
+depends_on: ["066b-bdd", "078b-bdd", "P2-01-bdd"]
 status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # 078d. Take each engine release in the training repository
 

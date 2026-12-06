@@ -1,10 +1,12 @@
 ---
 id: "043-bdd"
 trail: E
-repository: et/unpolar/unpolar
+repository: et/unpolar/unpolar-premium
 depends_on: ["043"]
 verifies: "043"
 status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # 043-bdd. Gherkin scenarios for 043: Native write authorization
 

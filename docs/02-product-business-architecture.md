@@ -19,7 +19,7 @@ Summit AI Edition in June 2027, unpolar is an inference project. R1 ships
 filtering: the user's filters asked on the device, with dim and reveal.
 Collection, export and training, Premium, model import, imported site
 documents and iCloud sync are deferred to the release after the talk; the
-requirements below that describe them stay the intent for that release, and
+requirements below that describe them stay the deferred intent, and
 [section 25.4](25-roadmap.md#254-releases-after-bootstrap) schedules each one
 ([ADR-0055](adr/0055-inference-only-until-dss-2027.md)).
 
@@ -99,6 +99,13 @@ Settings, each within a hard limit
 ([section 29.9.1](29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache),
 [ADR-0057](adr/0057-five-seconds-per-post.md)).
 
+**[user requirement, 2026-12-06 UTC]** All collection and fine-tuning
+features are Premium only, in R2 or later after the talk. This includes the
+minus controls on posts, OK samples, local storage, capture sync, export,
+training and its model history. REQ-PREMIUM-DATA-TRAINING below owns this
+boundary; [ADR-0058](adr/0058-premium-collection-and-training.md) records the
+change from the earlier free collection and self-hosted training workflow.
+
 ### Two independent model choices
 
 1. **Starting model:** stock basal without additional unpolar fine-tuning
@@ -110,14 +117,15 @@ Settings, each within a hard limit
    fallback modes. Every model is a basal model or derived from one
    (REQ-BASAL-MODELS).
 2. **Personal training:** keep that starting model unchanged, or train a
-   personal model from the data the user collected (below). Self-hosted
-   training is available in V1; Premium is a future managed provider. Neither
-   personal training nor a subscription is required to use a starting model.
+   personal model from the data the user collected (below), with Premium
+   in R2 or later. The free app offers no collection or self-hosted training
+   workflow. Neither personal training nor a subscription is required to use
+   a starting model or import a compatible model at its scheduled release.
 
 ### Collected data, filters and the single feedback action
 
-**Deferred until after the talk, 2026-12-06** (collection, export and
-training: [ADR-0055](adr/0055-inference-only-until-dss-2027.md)). Only the
+**Premium only, R2 or later after the talk, 2026-12-06**
+([ADR-0058](adr/0058-premium-collection-and-training.md)). Only the
 paragraph on asking the filter of a page's domain, near the end of this
 subsection, is in R1.
 
@@ -166,9 +174,10 @@ equal text. An item taken as an OK sample may later be marked by the user, so
 every export hashes the rows and removes each OK sample whose hash matches a
 marked row; nothing is hashed at capture.
 
-**[user requirement, 2026-12-01]** Collecting is the user's choice. After the
-agreement, onboarding asks whether unpolar should collect what the user
-marks, with neither answer selected, and the user can change the answer in
+**[user requirement, 2026-12-01; amended 2026-12-06]** Collecting is a
+Premium user's choice. Only after Premium access and the agreement are
+current does Premium onboarding ask whether to collect what the user marks,
+with neither answer selected, and the user can change the answer in
 Settings at any time. A user who does not collect sees no minus control, and
 unpolar keeps nothing they browse. They use the model as it is, with the
 filters they write and edit as before, and train no personal model from
@@ -211,9 +220,9 @@ user runs on their own hardware or Premium runs for them:
 On a page, the active model is asked, about each visible item, the question
 of the filter of that page's domain, when it is on. As soon as the probability of the filter's hiding answers
 is above its threshold, unpolar covers the item (dims or blurs it), says which
-filter covered it, and the user can reveal it. The app says that the
-framework exists, where it is published and how to use it: export the
-collected data and filters, run the framework, import the release.
+filter covered it, and the user can reveal it. In Premium, the app explains
+its training workflow and the framework it uses. The free app offers neither
+collected-data export nor a training guide or launcher.
 Pipeline: [section 8.8](08-ml-architecture.md#88-personal-training-from-clustered-marks).
 
 ### Sites the user filters
@@ -313,7 +322,8 @@ apply; the rest are deferred with the scope they describe
 - Show the Mac model and the iPhone and iPad model separately, each with its
   provenance and trained filters, and let the user choose and roll back each
   one (REQ-USER-MODELS).
-- Explain the open-source training framework and link to its guide.
+- Explain the training framework and its guide only in Premium's training
+  workflow; the free app offers model import without a training workflow.
 - Allow disabling personal adaptation, returning to the selected starting
   model, and switching models without applying an incompatible adapter.
 - Show one mandatory agreement before first use and block reading, filtering,
@@ -321,8 +331,9 @@ apply; the rest are deferred with the scope they describe
   available without new collection consent. Confirm each export or upload (31.5).
 - Require explicit consent before external training uploads; iCloud sync alone
   never authorizes them. A personal model is never imposed on another user.
-- Expose one minus control and undo; no manual annotation step in the user flow.
-- Ask after the agreement whether to collect, with neither answer selected,
+- In eligible R2+ Premium builds expose one minus control and undo only
+  with active access and collection on; no manual annotation step.
+- Ask eligible Premium users after the agreement whether to collect, with neither answer selected,
   and keep the answer changeable in Settings; show the minus control only
   while collection is on, and when it is turned off keep the collected rows
   and offer to remove them (REQ-COLLECTION-CHOICE).
@@ -361,22 +372,23 @@ behavior. Release order is in [section 25.4](25-roadmap.md#254-releases-after-bo
 | REQ-MODEL-CHOICE | Stock and approved dataset-tuned basal starting models are complete choices without personal training. |
 | REQ-PERSONAL-OPTIN | Personal adaptation is optional and reversible. An adapter changes how the model answers, never which filters exist or are active, and it records the filters it was trained on. |
 | REQ-MINUS-UNDO | Minus/undo only, shown while collection is on (REQ-COLLECTION-CHOICE); minus is a collection preference, never a supplied rhetoric label, and it never creates or changes a filter. Each minus also collects one OK sample, a random item the user scrolled past on the same site without marking it; undo removes both. An export never contains an OK sample whose text hash matches a marked row's; hashes are computed only during the export. |
-| REQ-COLLECTION-CHOICE | The user chooses whether unpolar collects. The choice starts unanswered. Whenever it is unanswered while the agreement is accepted, the app asks with neither answer selected: in onboarding, and at the next launch after the configuration was erased; a device whose configuration already holds an answer synced from another device shows that answer instead of asking. Settings changes the answer at any time. Until the user chooses to collect, and while collection is off, a page shows no minus control, keeps no list of scrolled-past items and sends no capture, and the native store refuses one; reading, filters, inference, dimming, model choice and model import work the same. The choice is part of the configuration (REQ-CONFIG-SYNC), so with iCloud sync on it is the same on every device, and different answers given on two devices before they sync end off. Turning collection off keeps the rows already collected, and its confirmation offers to remove them all; kept rows stay visible and removable (REQ-DATA-VISIBILITY) and, from R2, exportable like any row. A mark whose OK sample is still pending when collection is turned off keeps no sample and is never filled later. Without collected rows there is no personal training: the user keeps a starting model or imports one (REQ-MODEL-CHOICE, REQ-USER-MODELS) ([ADR-0051](adr/0051-collection-is-the-users-choice.md)). |
+| REQ-PREMIUM-DATA-TRAINING | In R2 or later, after the June 2027 talk, every product feature for collection or fine-tuning requires active Premium access: collection choice, minus/undo, OK samples, capture redaction, storage, retention, statistics and collected-data screens, capture sync, preview/export/upload, clustering, personal or dataset fine-tuning, trained-model derivation and measurement, suggestions, retraining and delivered-model history. R2 is the earliest eligible release, not a commitment to ship all of them then. The free app has no collection prompt, controls, sample pool, capture store, export, training guide or launcher. Access and consent are independent, checked at activation and immediately before each write or external effect. Missing, expired or revoked access blocks new work, removes collection controls, clears pending samples and sets collection off; renewal does not resume it without a new choice. Viewing and erasing existing data and requesting provider erasure remain available without payment or new collection consent. Filtering and compatible model import remain free. |
+| REQ-COLLECTION-CHOICE | Subject to REQ-PREMIUM-DATA-TRAINING, the user chooses whether unpolar collects. The choice starts unanswered. Whenever it is unanswered while the agreement is accepted, the app asks with neither answer selected: in onboarding, and at the next launch after the configuration was erased; a device whose configuration already holds an answer synced from another device shows that answer instead of asking. Settings changes the answer at any time. Until the user chooses to collect, and while collection is off, a page shows no minus control, keeps no list of scrolled-past items and sends no capture, and the native store refuses one; reading, filters, inference, dimming, model choice and model import work the same. The choice is a separately synced Premium setting, so with Premium capture sync on it is the same on every eligible device, and different answers given on two devices before they sync end off. Turning collection off keeps the rows already collected, and its confirmation offers to remove them all; kept rows stay visible and removable (REQ-DATA-VISIBILITY) and, from R2, exportable like any row. A mark whose OK sample is still pending when collection is turned off keeps no sample and is never filled later. Without collected rows there is no personal training: the user keeps a starting model or imports one (REQ-MODEL-CHOICE, REQ-USER-MODELS) ([ADR-0051](adr/0051-collection-is-the-users-choice.md)). |
 | REQ-REVEAL-PRECEDENCE | Content stays revealable; stale results cannot override later reveal/disable decisions. |
 | REQ-SITE-CHOICE | The user chooses which supported sites unpolar filters. Each supported website resolves to one effective plugin: the bundled plugin that matches it, otherwise the one imported document that matches it. Each effective plugin is turned on or off separately, in the extension popup or the app, and is on by default: a bundled site, a site added by an update and a successfully imported site all start on. An explicit choice to turn a site off is kept through updates, and a bundled plugin that replaces an imported site the user turned off starts off on a device that already holds that off, and turns off when an off made on another device syncs in; until then that device runs the bundled plugin as on. A bundled plugin replaces an imported document whole when it matches any of the document's hosts, and the app names the document's hosts that no bundled plugin covers. A site that is on runs only while the agreement is accepted, filtering is on and Safari allows unpolar on that site; a site that is on with no active filter dims nothing. On a site that is off, or while filtering is off, unpolar reads, classifies, dims and captures nothing, and turning a site off reveals its dimmed content on open pages: at once when done in the extension popup, and, when done in the app, before the page next dims or captures anything after Safari returns to the foreground. A bundled site plugin is reviewed code in the signed extension; an imported one is a document the user pastes (REQ-IMPORTED-SITES). The app downloads neither ([section 6](06-plugin-architecture.md#choosing-sites), [ADR-0041](adr/0041-sites-on-by-default.md)). |
 | REQ-IMPORTED-SITES | The user can add a site unpolar ships no plugin for by pasting one declarative site document into the app, and in no other way: the app fetches nothing, updates nothing, keeps no index of documents, and no imported text is evaluated, compiled or injected as code; bundled code in the extension interprets it. The app decodes the document strictly, enforces the fields, limits and selector grammar of [section 6](06-plugin-architecture.md#the-site-document), refuses patterns that overlap another plugin's, shows the name, every pattern, every selector and the digest with the statement that the app checked the document's format and not where it came from, and saves it only after the user confirms. The name comes from the document and the user cannot change it; identity is the document's SHA-256, so changed text is a different site. An imported site starts on (REQ-SITE-CHOICE), needs Safari's access for its own hosts, and is then read, filtered and captured exactly like a bundled one. Removing it reveals what it dimmed, removes its filters after saying how many, and leaves its collected rows removable. The project publishes site documents in its sites repository, where the app's link points; publishing one presets no filter, because a document only says which page elements are read ([ADR-0035](adr/0035-imported-site-plugins.md), [ADR-0038](adr/0038-site-plugins-repository.md)). |
 | REQ-SYSTEM-LABELING | The system, not a person, turns collected rows into training examples: the training framework clusters the marked rows, drops clusters with too few rows and asks the basal model whether each remaining cluster fits one of the user's filters; a cluster that fits none becomes a suggested filter worded from the cluster's own phrases, and no text is generated. Training uses complete pairs only: each marked row is a yes example for each of its cluster's filters (every filter that asks the matched question, or the suggestion) and its OK sample a no example for the same filters, so yes and no examples are equal in number for every filter. Nobody annotates examples. A suggested filter is active only after the user adds it to a site. |
 | REQ-USER-FILTERS | The user writes their own filters for the domains of their sites. A registrable domain, the host's public suffix plus one label (`www.example.com` gives `example.com`), has 0 or 1 filter, on every platform, of one question on iPhone and iPad and up to three on the Mac, kept on the device that runs it and never synced ([ADR-0056](adr/0056-filters-stay-on-their-device.md)): a second filter for a domain is refused, naming the one it holds, and the user may replace that one after confirming ([section 30.5](30-inference-placement.md#305-filters-at-inference), [ADR-0045](adr/0045-one-filter-per-domain.md)). Each filter is a question in the user's words with 2 to 5 answer choices the user edits, the answers that hide an item, one or several, and a threshold ([ADR-0042](adr/0042-site-filters-with-answer-choices.md)). Every visible item on a site that is on is asked the questions this device asks of its page's domain's filter when that filter is on, and it is covered when, for any of them, the probability of its hiding answers is above its threshold; the app shows which filter covered it. The app starts with no filter; the app presets and imposes no filter and offers example filters only as editable templates. A change of the hiding answers or the threshold applies without new inference, a change of the question or of its answer choices is asked again, and reordering the answers keeps the hiding answers ([ADR-0033](adr/0033-user-filters-with-gates.md), [ADR-0042](adr/0042-site-filters-with-answer-choices.md)). |
-| REQ-CONFIG-SYNC | From R1, while iCloud sync is on, the user's configuration (each site's identity and on/off value, the collection choice, and the imported site documents; filters stay on each device, [ADR-0056](adr/0056-filters-stay-on-their-device.md)) becomes the same on all their devices after sync, without the user repeating it on each device; Safari's website access and the agreement are given on each device. Offline and concurrent edits converge to one configuration on every device, and a merge loses nothing silently: what it could not apply is shown to the user. The user's private iCloud keeps the 100 most recent configurations; the user can preview and restore any of them, and the restore reaches every device as a new change. Captured browsing content is never part of the configuration or its history, and erasing the configuration erases its history ([section 9](09-data-architecture.md#configuration-sync-and-restorable-history)). |
+| REQ-CONFIG-SYNC | At its scheduled release after R1, while iCloud sync is on, the user's configuration (each site's identity and on/off value and the imported site documents; filters stay on each device, [ADR-0056](adr/0056-filters-stay-on-their-device.md)) becomes the same on all their devices after sync, without the user repeating it on each device; Safari's website access and the agreement are given on each device. Offline and concurrent edits converge to one configuration on every device, and a merge loses nothing silently: what it could not apply is shown to the user. The user's private iCloud keeps the 100 most recent configurations; the user can preview and restore any of them, and the restore reaches every device as a new change. Captured browsing content and the separately synced Premium collection choice are never part of the free configuration or its history, and erasing the configuration erases its history ([section 9](09-data-architecture.md#configuration-sync-and-restorable-history)). |
 | REQ-LOCAL-INFERENCE | Runtime inference stays on the user's supported device and fails open when unavailable. |
 | REQ-ENCRYPTED-TRANSIT | App-controlled training exports, provider traffic and model delivery are encrypted in transit without plaintext fallback; file handoffs disclose the boundary of app control ([section 32](32-secure-training-model-delivery.md)). |
 | REQ-TRANSFER-CONSENT | iCloud sync is not consent to external training; each external destination requires explicit authorization. |
 | REQ-PII-REDACTION | Captured content is redacted on the device before it is stored: links, e-mail addresses, phone numbers and postal addresses found by Apple's data detector, handles, and the personal names Apple's name tagger finds are replaced by placeholders, unredacted text exists only in memory, and a capture that cannot be redacted is stored without text. The project's own training corpora pass the same redaction before any run ([section 31](31-privacy-consent-and-legal-notices.md)). |
 | REQ-NO-COLLECTION | The developer receives no user data: no account, analytics, telemetry, crash content or captured text, until a user explicitly opts into Premium. |
 | REQ-SENSITIVE-BY-DEFAULT | Everything a user marks, the OK samples collected with the marks, the filters the user writes, the site documents they import, and what is trained from them, including the trained and suggested filters of their personal models, is handled as data that can reveal their political opinions: it stays under the user's control, which means on their devices and, while iCloud sync is on (on by default from R1, disclosed in the first-use agreement, with an off switch in Settings), in their own private iCloud database; it is excluded from backups, is never summarized for anyone else, and reaches anyone else, or any place outside that boundary, only by a transfer the user confirms each time ([section 31.1](31-privacy-consent-and-legal-notices.md#sensitive-by-default)). |
-| REQ-DATA-VISIBILITY | Every user, with or without Premium, can see each collected row as stored, remove any row before export, and see how many rows were collected and how that number changed over time. An export sends exactly the rows and filters the user last saw in its preview, without a whole-snapshot row or byte cap; large snapshots use bounded batches without forced deletion or dropped rows. Automatic retention is off by default. The user may enable removal after a chosen positive number of days, change that duration or disable it; manual removal remains available. Collection works the same for every user who chooses it. |
+| REQ-DATA-VISIBILITY | Premium users can view collected rows, remove any row before export, see collection counts and their changes, and set retention. Automatic retention is off by default; only the user's confirmed policy enables removal after a positive number of days. Premium export sends exactly the rows and filters last confirmed in its preview, in bounded batches without a whole-snapshot cap or forced data loss. After Premium access expires, retained rows stay visible and removable and provider erasure remains available; this grants no new collection, capture sync, export or training (REQ-PREMIUM-DATA-TRAINING). |
 | REQ-INFORMED-CONSENT | Before first use the user accepts one mandatory agreement (Terms of Use, Privacy Policy and a plain-language summary) that describes everything the system does, including that what they mark and the filters they write can reveal their political views. Missing, outdated or withdrawn acceptance blocks reading, filtering, capture and transfers, not existing-data erasure or retention controls. There is no other agreement; data leaves the user's devices only by a transfer confirmed each time (REQ-TRANSFER-CONSENT). The app shows the license notices and states that model results can be wrong ([section 31.5](31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)). |
-| REQ-FREE | unpolar is free to download and use, permanently. Filtering, inference, model choice, model import, self-hosted fine-tuning and derivation never require payment or an account; Premium managed fine-tuning is the only paid offer. |
+| REQ-FREE | unpolar is free to download and use, permanently. Local filtering, inference, user filters, dim/reveal, model choice and compatible model import never require payment or an account, at their scheduled releases. All collection and fine-tuning features require Premium (REQ-PREMIUM-DATA-TRAINING); the free app offers no self-hosted training workflow. |
 | REQ-MODEL-ATOMIC | Switching or rolling back a model activates a compatible model weights file, tokenizer, calibration file and runtime tuple atomically; a failed activation keeps the previous tuple. |
 | REQ-ONE-TRAINING | Each starting model and personal adaptation that unpolar's pipeline produces is trained once, on the Mac model. Every iPhone and iPad model that pipeline produces is derived from a trained Mac model and keeps its architecture: the same decoder weights with a trimmed vocabulary, or a student distilled from the Mac model's answers. It records its parent and is never trained on labels itself. |
 | REQ-MEASURED-RELEASE | Every model that unpolar's training pipeline trains (a dataset-tuned starting model, a personal model, and the iPhone and iPad model derived from either) is measured before release against its original: the starting model the run trained from, on the same profile. The measurement uses only labels that exist before the run and that nobody assigns for it: examples kept out of training and calibration (for a personal model, complete pairs of the user's own marks and the OK samples collected with them), and the published labels of an approved public test suite that no model is trained on. The pipeline releases a trained model only when the measurement shows, at a fixed confidence and within a fixed margin, that it is no worse than its original; it writes no release for a model that fails that test or that it could not measure, says which statistic failed, and has no override. This holds for the project's runs, self-hosted runs and Premium alike. Each released model carries its measurement record, which the app shows; importing a model never requires one (REQ-USER-MODELS), and a model's answers remain predictions ([section 8.9](08-ml-architecture.md#89-measurement-against-the-original), [ADR-0047](adr/0047-measured-training-and-premium-model-history.md)). |
@@ -386,150 +398,97 @@ behavior. Release order is in [section 25.4](25-roadmap.md#254-releases-after-bo
 | REQ-RUNTIME-PROMPTS | No model carries a baked task: every request is built at run time from the active filters in basal's prompt format 2, with the item text as the state and one filter's question and answer options, and the answer is read from the option codes. The item text is bounded only by the capture window, never shortened for speed, and every model that can be activated holds the longest allowed filter's prompt with a state at that window, so no filter is ever cut to fit. When the device is slow, unpolar delays, pauses or leaves items visible; it never skips a filter or shortens a question ([section 30.5](30-inference-placement.md#305-filters-at-inference)). |
 | REQ-BASAL-MODELS | unpolar ships, runs, fine-tunes and derives only basal models: basal models as published, and models derived from one with the same architecture, tokenizer family and prompt format (an adapter fused into its weights, a trimmed vocabulary or a distilled student) whose lineage names its basal base. On the device the app runs basal's prompt-format-2 contract in its own Swift runtime, verified against the basal engine; off the device, fine-tuning and calibration use the basal engine's own tools ([ADR-0032](adr/0032-basal-runtime-prompts.md)). |
 | REQ-DEVICE-FLOOR | The App Store offers unpolar only on Apple silicon Macs and on iPhones and iPads at Apple's gaming performance tier (iPhone 15 Pro class and later, M1 and later iPads), with deployment target 26.0. The restriction is made only through store settings: the app never checks the device or shows a not-supported message after install. Caps and budgets are measured on the floor devices (iPhone Air, iPad Air M3, MacBook Air M4). |
-| REQ-OPEN-SOURCE | All unpolar code is open source under Apache-2.0, in the product, inference, sites and training repositories, except Premium (the managed training service and the in-app Premium package), which is closed. The app built from the product repository and the inference and sites repositories it pins is complete without Premium and without the training repository ([ADR-0036](adr/0036-separate-training-repository.md), [ADR-0037](adr/0037-inference-repository.md), [ADR-0038](adr/0038-site-plugins-repository.md)). |
+| REQ-OPEN-SOURCE | All unpolar code is open source under Apache-2.0, in the product, inference, sites and training repositories, except Premium (collection and training product implementations, the service and its in-app package), which is closed. The app built from the product repository and the inference and sites repositories it pins is complete without Premium and without the training repository ([ADR-0036](adr/0036-separate-training-repository.md), [ADR-0037](adr/0037-inference-repository.md), [ADR-0038](adr/0038-site-plugins-repository.md)). |
 | REQ-PREMIUM-SAME-TOOLS | Premium trains with the same open-source framework, the same measurement against the original (REQ-MEASURED-RELEASE) and the same device checks as self-hosted training, and delivers the resulting models with their trained and suggested filters and their measurement records; it adds no measurement, margin or model choice of its own. It keeps the data a user uploaded, the releases it delivered to that user and the reports of its runs, until the user asks from the app for their removal; the weights of a model it withheld are deleted when the run ends. |
 | REQ-PREMIUM-MODEL-HISTORY | A Premium user sees in the app every model release Premium delivered to them and still keeps, each with its date, trained filters and measurement record, and can activate any of them on each device, including one that measured lower than another or than the model the device runs. The app also shows, from the newest run, how each kept release measured on the same test examples as the newest model, and which earlier release is the previous and which measured best (REQ-MODEL-COMPARISON). Premium neither activates nor withholds a delivered release because of how it measured against another delivered release; activation stays explicit, per device and atomic (REQ-MODEL-ATOMIC). A model withheld under REQ-MEASURED-RELEASE was never delivered and is not in the history. The user can remove one release or all of them; the digest and values that later records hold about a removed release stay until those are removed too ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model) rule 8). |
-| REQ-USER-MODELS | Users can fine-tune basal models themselves with the open-source tools on hardware they control and import their own basal-derived models into the app. The user chooses the Mac model and the iPhone and iPad model independently; a user's iPhone and iPad model need not be derived from their Mac model. The app accepts any model that passes the same device checks as the project's and Premium's models: the basal decision contract and its conformance fixtures (REQ-BASAL-MODELS), the profile caps and runtime envelope, numerical validity, and the manifest and signature checks. Those checks are published as one versioned model import contract by the inference repository, which the product and the separate training repository pin and run; the app repeats every check on the device, so no producer, fork or report widens what a device accepts ([ADR-0036](adr/0036-separate-training-repository.md), [ADR-0037](adr/0037-inference-repository.md)). The app says that the framework exists and how to use it ([section 30](30-inference-placement.md), [section 8.11](08-ml-architecture.md#811-open-source-training-framework)). |
+| REQ-USER-MODELS | Users can import basal-derived models they trained or obtained outside unpolar, without payment, an account or approval from us. The Mac model and iPhone/iPad model are independent choices. Each import passes the versioned model import contract published by the inference repository: basal decision conformance, profile caps, runtime envelope, numerical validity, manifest and signature checks, repeated on the device. No producer, fork or report widens admission. Model import grants no collection or training access; unpolar offers those only in Premium (REQ-PREMIUM-DATA-TRAINING). The open-source training framework remains a reusable dependency, not a free in-app workflow ([section 30](30-inference-placement.md), [section 8.11](08-ml-architecture.md#811-open-source-training-framework)). |
 
 ## 2.1 The two operating modes
 
-**[user requirement, 2026-11-11]** unpolar is free, permanently (REQ-FREE).
-Everything except Premium is open source under Apache-2.0: Apple apps, Safari
-extensions, synchronization and shared contracts in `et/unpolar/unpolar`, the
-decision engine and the model import contract in
-`et/unpolar/unpolar-inference`, the site plugins and published site documents
-in `et/unpolar/unpolar-sites`, and the training and derivation tools in
-`et/unpolar/unpolar-training` (REQ-OPEN-SOURCE,
-[ADR-0027](adr/0027-free-app-closed-premium-service.md),
-[ADR-0036](adr/0036-separate-training-repository.md),
-[ADR-0037](adr/0037-inference-repository.md),
-[ADR-0038](adr/0038-site-plugins-repository.md)). All Premium code,
-the service and its in-app part, is closed so it cannot be copied and resold,
-and Premium is built only after releases R1 and R2 are complete. There are two
-operating modes. The application must remain fully usable without our
-commercial infrastructure, and a user who never pays loses nothing except
-managed training.
+**[user requirement, 2026-12-06 UTC]** The free app remains complete for
+local filtering (REQ-FREE). Collection and fine-tuning belong only to Premium
+(REQ-PREMIUM-DATA-TRAINING), first eligible in R2 after the talk, or later.
+All Premium product code, including its in-app part, stays closed in
+`et/unpolar/unpolar-premium`. The product, inference, sites and reusable
+training framework repositories remain Apache-2.0 (REQ-OPEN-SOURCE); no license
+change is implied by moving a product feature behind Premium.
 
-### Mode A: Community / Self-Hosted (intended V1)
+### Mode A: Free local filtering
 
-The user installs the app and extension, collects their own feedback if they choose to, syncs with
-their **own** Apple account, and optionally trains or fine-tunes models on
-**hardware they control**, following section 2.0. They transfer trained artifacts
-to their own devices and run **fully local** inference. They write filters,
-choose sites and models, and can revert settings and model versions.
+The user installs the app and extension, writes filters, chooses sites,
+runs inference locally and reveals content. Model import, choice and rollback,
+imported site documents and configuration sync follow their free release
+schedule in [section 25.4](25-roadmap.md#254-releases-after-bootstrap).
+No account with us, commercial backend or subscription is required.
+The free app collects no training rows, shows no minus/undo controls and
+provides no export or fine-tuning workflow. Users can still import models
+obtained elsewhere and share their own artifacts (REQ-USER-MODELS).
 
-Clustering, matching and training run on a private machine or self-hosted
-server: an Apple silicon Mac, or Linux with a GPU. The framework is its own
-public repository, `et/unpolar/unpolar-training`, pinned to the model import
-contract that `et/unpolar/unpolar-inference` publishes
-([ADR-0036](adr/0036-separate-training-repository.md),
-[ADR-0037](adr/0037-inference-repository.md)). Training never runs on an
-iPhone or iPad and uses **no** Apple-specific training technology; the device
-checks and packaging need a Mac and the pinned inference repository, because
-they run the same decision runtime as the app, and the scrub needs Apple's data
-detector and name tagger ([section 8.11](08-ml-architecture.md#811-open-source-training-framework)). Model
-publication and installation may be **manual**. V1 requires **no** account with
-us, **no** commercial backend, and **no** subscription. Users may publish or
-share their models wherever they choose, for example on Hugging Face, and
-import any model that meets the contract in section 30 (REQ-USER-MODELS).
+### Mode B: Premium collection and training (R2 or later)
 
-### Mode B: Managed Premium (after R1 and R2, closed source)
+Premium adds the complete collection and training workflow, including local
+collection that never leaves the device. Buying Premium does not enable
+collection or authorize any transfer: the user chooses collection separately
+and confirms every export or upload. The closed package owns capture UI,
+row storage, capture sync, export and orchestration. It calls the same pinned
+open-source training framework and inference checks rather than duplicating
+training or measurement.
 
-Later, a user may **opt in** to buy managed training: they explicitly send
-selected training data to our cloud, we train or fine-tune a personalized model on
-our infrastructure, and they download and install it, continuing to run inference
-**locally**. They can revert to earlier models, stop sharing, and request
-deletion of uploaded data.
-
-**[design choice]** Premium fine-tunes the user's Mac model on their consented
-data and filters, then derives the iPhone and iPad model from that fine-tuned
-model, so the user receives a personalized model on every device
-([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model)). Each
-model is measured against the original by the same framework a self-hosted
-run uses, and is delivered only when it passes that measurement
-(REQ-MEASURED-RELEASE). A release is delivered with its trained and suggested
-filters and its measurement records, and the user activates it explicitly on
-each device (REQ-PREMIUM-SAME-TOOLS, 8.10 rule 8). Premium keeps every release
-it delivered, and the user can activate any of them again, including one that
-measured lower than another (REQ-PREMIUM-MODEL-HISTORY). Each run compares
-the new model with every kept release on the same test pairs and reports the
-result; the comparison decides nothing (REQ-MODEL-COMPARISON). Every input to the
-Premium pipeline is approved for commercial use in the license register
-(REQ-COMMERCIAL-USE).
-
-Premium changes **where training occurs, not where inference occurs**. The
-training and derivation pipeline it runs is the same open-source pipeline users
-can run themselves; the closed part is the managed service around it (ingest,
-orchestration, compute, delivery, billing). Users remain free to self-host
-instead of paying. The subscription pays for **managed compute,
-infrastructure, and convenience**.
+Premium's models run locally. Every trained model is measured against its
+original, delivered only when it passes, and compared with earlier delivered
+releases without that comparison deciding activation or release
+(REQ-MEASURED-RELEASE, REQ-MODEL-COMPARISON). The user explicitly activates a
+release on each device and can return to any delivered release
+(REQ-PREMIUM-MODEL-HISTORY). Existing-data visibility and erasure survive
+Premium expiry. The exact boundary and loss-of-access behavior are defined
+once by REQ-PREMIUM-DATA-TRAINING.
 
 ## 2.2 The boundary that lets both modes share one app
 
-The single most important business-architecture decision is that **the domain
-model, the training input format, the model artifact format, and the on-device
-inference interface do not depend on which provider produced the model.** There is
-one logical training workflow with pluggable **execution providers**:
+**[design choice]** Inference consumes the same model format regardless of
+its producer. The free host exposes inert contracts; the closed Premium
+package supplies the collection and training implementations only in an
+eligible R2+ build. A provider is an execution location, not a free tier.
 
-- **Self-hosted training provider** (V1).
-- **Managed cloud training provider** (future).
-
-Two small, stable contracts carry this, and no more (we do **not** build a generic
-provider framework in V1):
-
-- `TrainingExportSink`: where the app sends the aggregated training dataset,
-  built from the iCloud-synced snapshot, or this device's rows when the user
-  turned sync off ([section 10](10-critical-data-flows.md#capture-synchronize-and-export)).
-  V1 implementations: a user-defined HTTPS endpoint, iCloud Drive, or a file.
-  Future: our managed ingest endpoint (opt-in).
-- `ModelArtifactSource`: where the app imports a finished model artifact. V1
-  implementations: file import / AirDrop / iCloud Drive, a user-defined HTTPS URL,
-  or an optional private Hugging Face repo. Future: our managed artifact endpoint.
+- `TrainingExportSink`: Premium sends the consented preview to the selected
+  file, iCloud Drive or HTTPS destination. Every implementation requires
+  Premium access and transfer consent, even for a local file.
+- `ModelArtifactSource`: the free model-import path accepts a compatible
+  external artifact at its scheduled release; Premium also supplies its
+  delivered releases. Import never grants collection or training access.
 
 ```text
-Legend: [ ] stable contract   { } V1 provider   (( )) future provider
+Legend: --> data flow; [ ] contract; braces name the product tier.
 
-                      +-----------------------------+
-   app state  ------> | [TrainingExportSink]        |
-   (iCloud-aggregated)| {user HTTPS endpoint}       |
-                      | {iCloud Drive} {file}       |
-                      | ((managed ingest, opt-in))  |
-                      +-------------+---------------+
-                                    |
-                     training (self-hosted V1 / managed future)
-                                    v
-                      +-----------------------------+
-   on-device    <---- | [ModelArtifactSource]       |
-   inference          | {file / AirDrop / iCloud}   |
-   (unchanged)        | {user HTTPS URL}            |
-                      | {private Hugging Face}      |
-                      | ((managed artifact, opt-in))|
-                      +-----------------------------+
+{Premium R2+} collection --> preview --> [TrainingExportSink]
+                                              |
+                                    training and measurement
+                                              |
+                                              v
+{Free or Premium} local inference <-- [ModelArtifactSource]
 ```
 
-Because inference consumes the **same** artifact format regardless of origin,
-there is **one** inference implementation. Premium is "just another provider pair"
-behind these two contracts. (See [section 7](07-module-catalog-contracts.md).)
+The inference implementation is shared. Collection storage, capture sync and
+training orchestration belong to the closed package; the public host does
+not depend on that package ([section 7](07-module-catalog-contracts.md)).
 
 ## 2.3 What is V1, an interface, or future-only
 
-V1 means "no premium services" (REQ-FREE); it is delivered in releases R1 and R2
-([section 25.4](25-roadmap.md#254-releases-after-bootstrap)).
-The table below describes the complete V1 target, not the R1 feature set.
-Requirement portions and their delivery gates follow that release matrix.
+V1 denotes the free product, not every feature of R2. Release and tier are
+separate dimensions ([section 25.4](25-roadmap.md#254-releases-after-bootstrap)).
 
 | Element | Status |
 |---|---|
-| On-device inference, user filters and their filter gates, policy, bundled and imported site plugins with per-site choice, sync | **V1 component** |
-| Self-hosted training (the open-source framework in `et/unpolar/unpolar-training`: clustering, matching clusters to filters, basal fine-tuning and calibration of the Mac model), derivation of the iOS model, measurement of both against the original and their comparison with the user's earlier releases | **V1 component**, in its own repository |
-| `TrainingExportSink`, `ModelArtifactSource`, model/dataset metadata schema | **V1 interface** (must exist in V1 to preserve future compatibility) |
-| Managed ingest endpoint, managed training pipeline, billing, auth backend | **Future only** (placeholder; not implemented in V1) |
-| Automatic retrain triggers, data-window rollover orchestration, the history of delivered releases | **Future only** (Premium) |
+| Local inference, user filters, dim/reveal, bundled sites and defaults | Free R1 |
+| Model import/choice/rollback, imported site documents, configuration sync | Free, deferred to R2 after the talk |
+| Collection, minus/undo, OK samples, capture storage/sync, retention and statistics | Premium only, R2 or later |
+| Export/upload, clustering, fine-tuning, trained-model derivation and measurement, suggestions and retraining | Premium only, R2 or later |
+| Premium billing, access checks, consent UI and delivered-model history | Premium only, R2 or later |
+| Reusable training framework and shared contracts | Implementation dependencies, not free collection/training product features |
 
-No premium-specific service, billing, auth backend, cloud pipeline, or commercial
-infrastructure is implemented in V1. Opening an account or subscribing must never
-auto-upload browsing data; Premium data flow begins **only** after explicit,
-separate opt-in. (See [section 9](09-data-architecture.md#persistence-and-egress-policy).)
+No collection or training implementation is built for R1. A Premium purchase
+never authorizes collection or transfer by itself; the user's separate choices
+and confirmations remain required (REQ-PREMIUM-DATA-TRAINING).
 
 ## 2.4 Premium orchestration (future context only)
 

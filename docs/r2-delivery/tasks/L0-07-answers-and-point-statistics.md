@@ -2,8 +2,10 @@
 id: "L0-07"
 trail: L0
 repository: et/unpolar/unpolar-training
-depends_on: ["L0-06-bdd"]
-status: Planned
+depends_on: ["L0-06-bdd", "P2-01-bdd"]
+status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # L0-07. Answers and point statistics
 

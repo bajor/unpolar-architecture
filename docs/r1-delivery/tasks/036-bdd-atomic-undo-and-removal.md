@@ -1,10 +1,12 @@
 ---
 id: "036-bdd"
 trail: D
-repository: et/unpolar/unpolar
+repository: et/unpolar/unpolar-premium
 depends_on: ["036"]
 verifies: "036"
 status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # 036-bdd. Gherkin scenarios for 036: Atomic undo and removal
 

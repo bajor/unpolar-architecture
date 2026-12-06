@@ -2,8 +2,10 @@
 id: "L1-02"
 trail: L1
 repository: et/unpolar/unpolar-training
-depends_on: ["L1-01-bdd"]
-status: Planned
+depends_on: ["L1-01-bdd", "P2-01-bdd"]
+status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # L1-02. The full measurement function
 

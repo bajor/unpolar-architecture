@@ -1,8 +1,13 @@
-# R2 delivery backlog: the training framework in loops
+# R2 and later: Premium collection and training, plus model publication
 
 **Deferred, 2026-12-06.** R2 starts after the owner's talk in June 2027;
 until then no card here runs
-([ADR-0055](../adr/0055-inference-only-until-dss-2027.md)).
+([ADR-0055](../adr/0055-inference-only-until-dss-2027.md)). Collection and
+fine-tuning are **Premium only**, earliest R2 or later; they are not free R2
+features ([ADR-0058](../adr/0058-premium-collection-and-training.md)).
+[P2-01](tasks/P2-01-premium-collection-boundary.md) establishes the access
+boundary and reconciles deferred cards before implementation. Track D only
+publishes existing bundled bytes; it remains separate free release work.
 
 **[design choice, 2026-12-01 UTC]** This is an executable planning backlog
 for R2 ([ADR-0049](../adr/0049-training-ships-in-r2.md)). It is not evidence
@@ -90,26 +95,26 @@ A distilled iOS student is not planned. It needs the owner's decision first
 
 ## When the work runs
 
-**[design choice]** L0 and L1 change the training repository, the
-project's accounts and architecture documents (measurement pages, section 18
-and the R1 follow-up scenarios they amend), never the app or its release
-(REL-01). They start once that repository's R1 cards have merged (066e-bdd,
-066f-bdd and 071-bdd) and run beside R1's main chain, as the branches of
-036a and 066c do; L0-02 also waits for the redactor (027-bdd). In R1 no card
-waits for 066e-bdd or 066f-bdd
-([follow-up order](../r1-delivery/bdd-follow-ups.md#order), exception 2).
-L0-01 does, because L0 cards change the diagram 066e renders and add fields
-to the metrics history 066f creates. L2 to L5 change the product repository
-or the app and start after R1 ships (065-bdd). Track D starts then too,
-because it publishes the bytes of a released app, and after L0-08, whose
-upload and token handling it reuses; it runs beside the loops.
+**[design choice, amended 2026-12-06 UTC]** P2-01 runs after the talk and
+R1's authorized release, before any Premium collection or training card.
+It reconciles the deferred collection cards, the training-repository bootstrap
+(066b/066e/066f/066h/078d) and mixed sync/settings work, including their
+follow-ups and repository pins. Collection in the closed package and the
+reusable training framework then run in dependency order. L0-02 still waits
+for the qualified shared redaction mechanism, and L0-01 for the training
+repository's diagram and history checks. No loop runs beside R1. L2 to L5
+are Premium program work in R2 or later, not free product additions. Track D
+waits for the existing R1 release and L0-08's publication mechanism; it
+publishes prebuilt artifacts without granting free training access.
 
 ## How to execute
 
 Apply the R1 [agent protocol](../r1-delivery/agent-protocol.md), with these
 differences:
 
-1. The scope is R2. The app still gains no training code or dependency
+1. Collection and training scope is Premium in R2 or later, after P2-01.
+   Shared framework code remains reusable; the free app gains no workflow.
+   The app still gains no training code or dependency
    (REL-01), and the framework's commands live in the training repository.
 2. A card that starts pods names the GPU-hour budget the owner approved in
    its handoff. The agent never raises a budget, and never creates or changes
@@ -120,7 +125,7 @@ differences:
    choice; it does not choose.
 4. Every card is followed by its follow-up card `<ID>-bdd`, under the
    [follow-up protocol](../r1-delivery/bdd-follow-ups.md) and on the runner
-   that task 066b-bdd qualifies for the training repository. A follow-up file
+   qualified for its actual repository (066b-bdd for the training framework). A follow-up file
    is written when its source card is ready to start, and the next card waits
    for the follow-up, as in R1.
 
@@ -131,6 +136,7 @@ change in its repository. Reuse an existing trail with the same intent.
 
 | Loop | Tasks | Target repository |
 |---|---|---|
+| Premium | P2-01 and the reconciled deferred collection cards | `et/unpolar/unpolar-premium`; public host changes expose inert ports only |
 | L0 | L0-01 to L0-09 | `et/unpolar/unpolar-training`. In `et/unpolar/unpolar`, under `docs/architecture/`: L0-02 has two R1 follow-up scenarios amended, and L0-06 writes a measurement page and updates section 18 |
 | L1 | L1-01 to L1-05 | `et/unpolar/unpolar-training`. In `et/unpolar/unpolar`, under `docs/architecture/`: L1-04 writes a measurement page and updates section 18 |
 | D | D-01 and D-02 | `et/unpolar/unpolar-training` for D-01, `et/unpolar/unpolar` for D-02; the owner creates the public Hugging Face repositories |
@@ -141,7 +147,7 @@ change in its repository. Reuse an existing trail with the same intent.
 Legend: --> must merge before. Each box [X] is card X followed by its
         follow-up X-bdd: an arrow leaves the box only after X-bdd merges.
 
-[066e], [066f] and [071] (R1, training repository)
+[P2-01] --> reconciled training bootstrap and redaction (Premium R2+)
    |
    v
 [L0-01]-->[L0-02]-->[L0-03]-->[L0-05]--+
@@ -157,9 +163,16 @@ Legend: --> must merge before. Each box [X] is card X followed by its
    v
 [D-01]-->[D-02]
 
-Not drawn: L0-02 also waits for 027-bdd, the R1 redactor that `scrub`
-builds from.
+Not drawn: L0-02 also waits for the reconciled 027-bdd redaction helper.
+Card 071 stays in the R1 inference repository; it creates no training repo.
 ```
+
+### Premium prerequisites
+
+- [P2-01 Enforce the Premium collection and training boundary](tasks/P2-01-premium-collection-boundary.md)
+- The [deferred collection cards](../r1-delivery/README.md#deferred-until-after-the-talk),
+  with owners and dependencies reconciled by P2-01; collection, minus/undo,
+  storage and capture sync remain Premium even if no upload is chosen.
 
 ### L0. One run, end to end
 

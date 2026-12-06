@@ -4,6 +4,13 @@ status: Proposed
 ---
 # 9. Data, privacy and explicit state ownership
 
+**[user requirement, 2026-12-06 UTC]** Captured rows, collection choice, capture sync, retention, statistics and
+export below are Premium scope in R2 or later. The closed package owns them;
+configuration sync unrelated to captures remains separate free scope. Apply
+REQ-PREMIUM-DATA-TRAINING before new work; retain visibility and erasure
+after access expires.
+See [ADR-0058](adr/0058-premium-collection-and-training.md).
+
 **Partly deferred, 2026-12-06.** R1 stores no collected rows: the capture,
 retention, removal, export and sync of this section wait for the release
 after the talk. R1 persists the agreement, the site switches, the filters
@@ -19,10 +26,11 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 |---|---|---|
 | Ephemeral content observation | content-filtering | Page/session, native content key or scoped fallback, text revision, selected representation and bounded input digest |
 | CapturedContent | feedback-collection | Capture ID, bounded `RedactedText` (cut to the [capture window](#capture-window)) or none (metadata-only), redaction configuration version ([section 31.2](31-privacy-consent-and-legal-notices.md#312-redaction-on-the-device-before-storage)), Unicode/UTF-8 capture profile, source identity, truncation/reason, time, representation hash, kind (marked or OK sample, with its pair), storage window and tokenizer digest; the export's text hash is not stored (section 10) |
+| CollectionChoice | closed Premium package | `unanswered`, `on` or `off`; separately synced Premium setting, never part of the free configuration; loss of access sets `off` (REQ-PREMIUM-DATA-TRAINING) |
 | FeedbackEvent | feedback-collection | Event/device/account namespace, capture ref, mark/undo operation, causal predecessor IDs |
 | RetentionPolicy | feedback-collection | Revisioned `KeepForever` (default) or `DeleteAfter(days: PositiveDays)`; [expiry authority](#retention-policy) |
 | FilterObservation | content-filtering | Exact weights/tokenizer/calibration/runtime/profile revisions, item input digest, filter question digest and context revision; answered with probabilities or unavailable ([section 7](07-module-catalog-contracts.md)) |
-| UserPreferences | filter-settings | Immutable revision, enable/reveal settings, filtering on/off, the collection choice (`unanswered`, `on` or `off`, [ADR-0051](adr/0051-collection-is-the-users-choice.md)), the user's explicit on/off per `SiteId` (a site without one is on) ([section 6](06-plugin-architecture.md#choosing-sites)) |
+| UserPreferences | filter-settings | Immutable revision, enable/reveal settings, filtering on/off, the user's explicit on/off per `SiteId` (a site without one is on) ([section 6](06-plugin-architecture.md#choosing-sites)) |
 | FilterRevision | filter-settings, per device and never synced | Immutable revision of the user's filters on this device: for each `RegistrableDomain`, at most one filter, with its `FilterId`, its questions (one on iPhone and iPad, one to three on the Mac, in order), each with 2 to 5 answers (each an `AnswerId` and its text, in order), hiding `AnswerId`s and threshold, and the filter's active flag and origin (written by the user, added from an example, added from a suggestion with its release digest); a filter whose domain no site of this app version covers is kept unchanged and inactive ([ADR-0033](adr/0033-user-filters-with-gates.md), [ADR-0042](adr/0042-site-filters-with-answer-choices.md), [ADR-0045](adr/0045-one-filter-per-domain.md), [ADR-0056](adr/0056-filters-stay-on-their-device.md)) |
 | DecisionSettings | filter-settings, per device and never synced | The per-post timeout, the window of recent posts and the result cache's number of entries, each within the bounds of [section 29.9.1](29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache) ([ADR-0057](adr/0057-five-seconds-per-post.md)) |
 | ImportedSiteRevision | filter-settings | Immutable revision of the site documents the user pasted: each document's exact bytes, its SHA-256 (which is its `SiteId`), and the name, patterns, each pattern's `RegistrableDomain` and selectors decoded from it, with the time of the import; at most 32 ([section 6](06-plugin-architecture.md#the-site-document)) |
@@ -81,8 +89,7 @@ rules, all **[design choice]** unless marked:
 
 1. **What the configuration holds.** One `ConfigurationRevision` combines
    two `filter-settings` revisions of the entity table:
-   - `UserPreferences`: the all-filtering switch, the collection choice
-     (REQ-COLLECTION-CHOICE), and each `SiteId` the user
+   - `UserPreferences`: the all-filtering switch and each `SiteId` the user
      switched with its on/off value, for bundled and imported sites alike (a
      site without one is on,
      [section 6](06-plugin-architecture.md#choosing-sites));
@@ -124,10 +131,9 @@ rules, all **[design choice]** unless marked:
    - a field changed on one side takes that side's value, and the same change
      on both sides is that value. A document imported on both sides is one
      document, because its identity is its bytes;
-   - a switch (all filtering, collection or a site) changed to different
-     values ends off, so unpolar reads, collects
-     and covers less until the user turns it back on. The collection choice
-     counts as changed from `unanswered` once a device answers it. A site
+   - a switch (all filtering or a site) changed to different values ends off,
+     so unpolar reads and covers less until the user turns it back on. The
+     Premium collection choice uses this merge rule in its own state. A site
      switch is compared by its effective value,
      a site without a stored choice counting as on, so one device's default
      and another's explicit on are the same value and merge to on. A stored
@@ -282,15 +288,16 @@ CloudKit database, and leaves a non-content tombstone with a new configuration e
 epoch. A device that was offline then discards its unsynced revisions from
 before that epoch, says so, and starts from the empty configuration; no
 replica or restore can bring the erased content back. The empty configuration
-holds the collection choice `unanswered`, so collection stops until the user
-answers again (REQ-COLLECTION-CHOICE).
+does not hold a collection choice. Erasing Premium configuration separately
+returns that choice to `unanswered`; collection requires active access and a
+new answer (REQ-COLLECTION-CHOICE, REQ-PREMIUM-DATA-TRAINING).
 
 ### Retention policy
 
 **[user requirement, 2026-11-18; design choice for execution]** Automatic removal
 is off by default (REQ-DATA-VISIBILITY). `feedback-collection` owns the policy,
 expiry decisions and erasure. `device-sync` transports the policy and tombstones
-within the same account from R1, while sync is on; with sync off they stay on
+within the same account with Premium capture sync in R2 or later; with sync off they stay on
 the device. No other account's policy
 applies, and an unresolved concurrent policy change pauses expiry.
 

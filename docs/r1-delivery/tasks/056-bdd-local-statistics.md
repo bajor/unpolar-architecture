@@ -1,10 +1,12 @@
 ---
 id: "056-bdd"
 trail: G
-repository: et/unpolar/unpolar
+repository: et/unpolar/unpolar-premium
 depends_on: ["056"]
 verifies: "056"
 status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # 056-bdd. Gherkin scenarios for 056: Local statistics
 

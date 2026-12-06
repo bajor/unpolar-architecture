@@ -5,6 +5,11 @@ amends: "0019 (all product code in one monorepo)"
 ---
 # ADR-0036: The training framework is its own repository, pinned to the model import contract
 
+**Amended on 2026-12-06 UTC by [ADR-0058](0058-premium-collection-and-training.md):**
+collection and fine-tuning are Premium-only product features in R2 or later.
+Earlier free collection/self-hosted product scope and Premium-after-R2 timing
+below are historical; other decisions stand.
+
 **Changed on 2026-11-30 by [ADR-0047](0047-measured-training-and-premium-model-history.md):**
 the framework gains a seventh command, `measure`, between `derive` and
 `check`, and `package` refuses a trained model that did not pass it. The

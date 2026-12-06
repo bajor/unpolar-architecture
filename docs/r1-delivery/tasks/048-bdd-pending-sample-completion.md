@@ -1,10 +1,12 @@
 ---
 id: "048-bdd"
 trail: F
-repository: et/unpolar/unpolar
+repository: et/unpolar/unpolar-premium
 depends_on: ["048"]
 verifies: "048"
 status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # 048-bdd. Gherkin scenarios for 048: Pending-sample completion
 

@@ -17,7 +17,10 @@ improves the engine on the floor iPhone, card by card
 ([optimization backlog](docs/optimization-delivery/README.md)), with the
 owner's weekly plan and the measured trajectory published at
 <https://bajor.github.io/unpolar-performance/plan.html>. The history below
-records how the deferred scope was decided.
+records how the deferred scope was decided. Collection and fine-tuning are
+**Premium only, R2 or later**: this includes the minus controls on posts,
+local captures, capture sync, export and training; local filtering stays free
+([ADR-0058](docs/adr/0058-premium-collection-and-training.md)).
 Since 2026-11-20 only basal decision models run, asked the
 user's own filters at run time
 ([ADR-0032](docs/adr/0032-basal-runtime-prompts.md),
@@ -91,7 +94,7 @@ qualifying tier and the extension handler are still open.
 3. [Repositories](docs/05-monorepo.md): the repository set, layout, module registry, impact analysis.
 4. [Enforcement](docs/20-enforcement.md): every gate, hook and protected path.
 5. [Inference profiles](docs/30-inference-placement.md) and [performance engineering](docs/29-device-performance.md): which model runs where, caps, gates, device coverage.
-6. [Roadmap](docs/25-roadmap.md): R1 local collection and inference with prebuilt defaults and imports ([ADR-0034](docs/adr/0034-inference-ships-in-r1.md)) and iCloud sync ([ADR-0043](docs/adr/0043-icloud-sync-ships-in-r1.md)), R2 export and training ([ADR-0049](docs/adr/0049-training-ships-in-r2.md)); release-specific prerequisites.
+6. [Roadmap](docs/25-roadmap.md): free inference in R1; later free imports and configuration sync; collection and fine-tuning only in Premium, R2 or later ([ADR-0058](docs/adr/0058-premium-collection-and-training.md)).
 7. [R1 agent backlog](docs/r1-delivery/README.md): ordered task cards grouped into small trail changes, from the monorepo and verification workflow to release, each followed by a card that verifies it with Gherkin scenarios ([follow-up protocol](docs/r1-delivery/bdd-follow-ups.md)).
 8. [R1 experiments](docs/33-r1-experiments.md): what to measure before the backlog builds on it, and what each failure changes in R1.
 9. [Inference optimization program](docs/34-inference-optimization.md) and its [backlog](docs/optimization-delivery/README.md): from the baseline B0 on the stock engine to the talk, one measured experiment at a time.

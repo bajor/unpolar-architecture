@@ -1,9 +1,11 @@
 ---
 id: "043"
 trail: E
-repository: et/unpolar/unpolar
-depends_on: ["042-bdd"]
+repository: et/unpolar/unpolar-premium
+depends_on: ["042-bdd", "P2-01-bdd"]
 status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # 043. Enforce authorization at the final native write boundary
 
@@ -20,7 +22,7 @@ status: Deferred
 
 ## Deliver
 
-1. Recheck current durable consent, the collection choice, global/site choices
+1. Recheck active Premium access, current durable consent, the collection choice, global/site choices
    and expected generations
    immediately before a capture or pending-fill transaction commits.
 2. Serialize state changes and authorization-dependent writes through the qualified
@@ -30,7 +32,7 @@ status: Deferred
 
 ## Verification and evidence
 
-Race app withdrawal and site disablement with queued/delayed native requests,
+Race Premium expiry/revocation, app withdrawal and site disablement with queued/delayed native requests,
 including the macOS and cached-background reproducers. Inspect the actual store
 after restart; stale page UI cannot cause a forbidden write. Kill the authorization
 guard in an isolated candidate and show the focused regression fails.

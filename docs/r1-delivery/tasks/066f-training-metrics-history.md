@@ -2,8 +2,10 @@
 id: "066f"
 trail: I
 repository: et/unpolar/unpolar-training
-depends_on: ["066b-bdd"]
+depends_on: ["066b-bdd", "P2-01-bdd"]
 status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # 066f. Record training metrics with time and commit before every push
 

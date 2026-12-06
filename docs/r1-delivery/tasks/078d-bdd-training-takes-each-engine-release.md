@@ -5,6 +5,8 @@ repository: et/unpolar/unpolar-training
 depends_on: ["078d"]
 verifies: "078d"
 status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # 078d-bdd. Gherkin scenarios for 078d: Take each engine release in the training repository
 

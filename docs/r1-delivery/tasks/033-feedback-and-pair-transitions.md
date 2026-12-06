@@ -1,9 +1,11 @@
 ---
 id: "033"
 trail: D
-repository: et/unpolar/unpolar
-depends_on: ["032-bdd"]
+repository: et/unpolar/unpolar-premium
+depends_on: ["032-bdd", "P2-01-bdd"]
 status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # 033. Implement pure feedback and pair transitions
 

@@ -7,14 +7,18 @@ status: Proposed
 **[design choice]** Actors execute effects; domain functions only return immutable
 state transitions and effect descriptions. All flows use the typed outcomes in
 [section 7](07-module-catalog-contracts.md). There is no product implementation yet.
-**[design choice]** These are the complete V1 flows: R1 captures, infers,
-syncs the captures and the configuration, and imports prebuilt artifacts
-directly at step 5 of the model flow, without training; R2 adds the export
-(step 5 of the capture flow) and training steps 1 to 4
-([release scope](25-roadmap.md#254-releases-after-bootstrap)).
+**[user requirement, 2026-12-06 UTC]** R1 only infers and presents local
+filtering. Every collection, capture sync, export and training step below is
+Premium only in R2 or later (REQ-PREMIUM-DATA-TRAINING,
+[ADR-0058](adr/0058-premium-collection-and-training.md)). Free model import
+starts directly at step 5 of the model flow at its scheduled release. Before
+new writes or transfers, recheck Premium access as well as consent; loss of
+access stops queued work and leaves existing-data visibility and erasure usable.
+
 
 ```text
 Legend: --> device-local flow; ==> authorized external transfer
+        Capture, sync of captures and training require Premium, R2+.
 
 [user's filters] ----------------------------------+
                                                    v

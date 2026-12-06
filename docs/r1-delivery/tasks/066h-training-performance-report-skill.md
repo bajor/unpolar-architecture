@@ -2,8 +2,10 @@
 id: "066h"
 trail: I
 repository: et/unpolar/unpolar-training
-depends_on: ["066b-bdd", "P01a-bdd"]
+depends_on: ["066b-bdd", "P01a-bdd", "P2-01-bdd"]
 status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # 066h. Performance report skill for the training repository
 

@@ -9,9 +9,12 @@ This repository is the open-source training framework, `local-training`
 rows, matching clusters to the user's filters, training of the Mac model with
 basal's tools, derivation of the iOS model and measurement of both against
 the original (8.9, ADR-0047). All commands start in R2,
-except the project's one-time vocabulary trim that produces the R1 iOS
-default, with `check` and `package`. Training runs on hardware the user
-controls, or later in Premium; the project's own runs use rented RunPod GPUs
+or later with the Premium program. The R1 trim and its checks belong only to
+the inference repository. Training runs on hardware the user
+controls outside the app, or as Premium's execution dependency; the free app
+provides no collection, export, training guide or launcher (ADR-0058,
+REQ-PREMIUM-DATA-TRAINING). The framework's license is unchanged. The project's
+own runs use rented RunPod GPUs
 (ADR-0050). Nothing here ships in the signed app, the
 product repository never depends on this one, and importing a model into the
 app needs neither this framework nor its reports.

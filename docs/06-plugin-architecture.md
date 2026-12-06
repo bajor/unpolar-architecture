@@ -4,6 +4,12 @@ status: Proposed
 ---
 # 6. Site plugins and site choice
 
+**[user requirement, 2026-12-06 UTC]** The public plugin contract exposes item extraction and presentation only. The
+closed Premium host adds minus/undo and the OK-sample pool in R2 or later;
+free builds never register those paths. Every collection path below is
+subject to REQ-PREMIUM-DATA-TRAINING.
+See [ADR-0058](adr/0058-premium-collection-and-training.md).
+
 **[design choice]** unpolar acts on a website only through a site plugin for
 that website, and a plugin is one of two kinds.
 
@@ -313,7 +319,7 @@ generated catalog keep listing bundled plugins only (GEN-01,
 
 **[design choice]** The same global and per-site switches enable local collection
 and, behind them, classification and dimming. Collection also needs the
-user's collection choice to be on (REQ-COLLECTION-CHOICE,
+user's active Premium access and collection choice on (REQ-COLLECTION-CHOICE,
 [ADR-0051](adr/0051-collection-is-the-users-choice.md)): while it is not, a
 site that is on is still read, classified and dimmed, with no minus control.
 Until a model is activated the UI says whether collection is on, not that
@@ -488,7 +494,8 @@ the user has seen it in the list.
    revision, like any filter change
    ([section 30.5](30-inference-placement.md#305-filters-at-inference)).
 7. **Collection not on.** The background's answer also carries the
-   collection choice. While it is not `on` (REQ-COLLECTION-CHOICE), the
+   collection choice and current Premium access. Without active access or
+   while the choice is not `on` (REQ-COLLECTION-CHOICE), the
    plugin shows no minus control, keeps no scrolled-past list and sends no
    capture; reading, inference and dimming go on. A plugin with no work,
    because collection is not on and no active model has an active filter

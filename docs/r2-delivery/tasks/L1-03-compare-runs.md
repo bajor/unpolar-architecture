@@ -2,8 +2,10 @@
 id: "L1-03"
 trail: L1
 repository: et/unpolar/unpolar-training
-depends_on: ["L1-02-bdd"]
-status: Planned
+depends_on: ["L1-02-bdd", "P2-01-bdd"]
+status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # L1-03. Compare runs with each other
 

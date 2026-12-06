@@ -15,12 +15,17 @@ not legal clearance.
 
 ## 31.1 What the developer receives
 
-**Nothing, in releases R1 and R2** (REQ-NO-COLLECTION). No account, analytics,
+**Nothing in the free product**, in any release (REQ-NO-COLLECTION). No account, analytics,
 telemetry, advertising identifier, crash payload with content, model upload or
 captured text reaches the developer. Every byte unpolar reads or stores stays on
 the user's devices, in the user's own iCloud account (iCloud sync, on by
-default from R1, with an off switch), or in an export destination the user
-chooses.
+default at its scheduled release, with an off switch). Collection, capture
+sync, export and training are Premium-only capabilities in R2 or later;
+Premium receives only uploads the user explicitly authorizes. Active access
+never substitutes for the collection choice or transfer consent. Existing-data
+visibility and erasure remain available after access expires
+(REQ-PREMIUM-DATA-TRAINING,
+[ADR-0058](adr/0058-premium-collection-and-training.md)).
 
 **[assumption]** The developer's controller role needs an operation-specific
 assessment. No developer receipt does not itself settle that role. The user's
@@ -111,7 +116,7 @@ the performance and measurement records of personal models (8.7).
    there or on its own in Settings, also erases every earlier configuration
    kept in iCloud, so no restore brings them back
    ([section 9](09-data-architecture.md#erasure-retention-and-undo)).
-6. **Premium** (after R2) makes the developer a recipient of sensitive data.
+6. **Premium** (R2 or later) makes the developer a recipient of sensitive data.
    Section 31.9 owns the processing assessment required before that use.
 
 ## 31.2 Redaction on the device before storage
@@ -383,8 +388,9 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
    do not grant collection consent.
 5. **Withdrawal.** Withdrawing the agreement in Settings stops the extension
    and offers to delete all collected data (31.1 item 5).
-6. **Collection, sites and Safari access.** After the agreement, onboarding
-   first asks whether unpolar should collect what the user marks
+6. **Collection, sites and Safari access.** After the agreement, only an
+   eligible R2+ Premium user with active access is asked whether unpolar
+   should collect what they mark
    (REQ-COLLECTION-CHOICE), with neither answer selected and both explained:
    collecting shows the minus control and keeps each marked item with its
    OK sample for a personal model later; not collecting shows no minus
@@ -392,7 +398,8 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
    agreement, and the app asks again whenever it is unanswered, such as at
    the next launch after a configuration erasure. On a device that already
    holds an answer synced from another device, onboarding shows that answer
-   instead of asking. Then it shows every
+   instead of asking. Free onboarding skips collection entirely. Every tier
+   then shows every
    site plugin, all on, with what unpolar reads on each, and the user turns
    off any site they do not want. An imported site is shown the same way,
    with its patterns and selectors instead of a description, and the popup's
@@ -472,7 +479,7 @@ app has one Collected data screen, reachable from Settings:
    replicas and that disabling retention cannot restore deleted data. These
    controls and manual erasure remain reachable after agreement withdrawal.
 3. **Export preview.** Before any export, to a file, a self-hosted endpoint or
-   Premium (after R2), the app shows exactly the rows and fields the export
+   Premium (R2 or later), the app shows exactly the rows and fields the export
    will send, rendered from the snapshot bytes, with the destination. This
    preview is the per-transfer confirmation (31.5 item 3). The user can remove
    rows there with the same action, and the preview updates. The export sends
@@ -494,10 +501,11 @@ app has one Collected data screen, reachable from Settings:
    single release can also be removed from the model history
    (REQ-PREMIUM-MODEL-HISTORY); the records of later releases and runs keep
    its digest and the values they measured for it until they are removed
-   too, and removing everything removes them. Premium is built after R2.
+   too, and removing everything removes them. Premium starts in R2 or later after the talk.
 
-Rows, removal, optional retention and statistics ship with local capture in R1.
-The export preview ships with export in R2
+Rows, optional retention, statistics and export preview ship only with their
+Premium capabilities in R2 or later. Existing-row visibility and erasure
+remain usable after access expires
 ([section 25.4](25-roadmap.md#254-releases-after-bootstrap)).
 
 ## 31.8 Acceptance

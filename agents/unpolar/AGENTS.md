@@ -67,9 +67,11 @@ REL-01; never import later-release modules to implement an earlier milestone.
   Policy, the privacy label answers and, if needed, the consent screens in the
   same change (section 31.6, LEGAL-01). Never add a second agreement: a new
   data use goes into the one agreement, whose new version is shown again.
-- unpolar is free. Never put anything except Premium managed training behind a
-  purchase, account or entitlement check (FREE-01), and never make the public
-  repository depend on the closed Premium service (OSS-01). Users' own
+- Local filtering stays free (FREE-01). All collection and fine-tuning product
+  features belong to Premium in R2 or later (REQ-PREMIUM-DATA-TRAINING,
+  ADR-0058): no collection prompt, minus/undo, OK-sample pool, capture store,
+  export or training workflow in the free host. The closed package owns them;
+  never make the public repository depend on it (OSS-01). Users' own
   basal-derived models that meet the decision contract must keep importing and
   running (REQ-USER-MODELS).
 - Domain decisions are written once, in Swift. TypeScript extracts page text,

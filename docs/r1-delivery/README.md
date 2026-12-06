@@ -9,6 +9,13 @@ with `status: Deferred` and are listed under
 [Deferred until after the talk](#deferred-until-after-the-talk). In a kept
 card, the steps and follow-up scenarios that build or verify deferred
 behavior are out of scope, and card 001 lists them before feature work.
+Collection and training cards have `tier: Premium` and
+`release: R2-or-later` ([ADR-0058](../adr/0058-premium-collection-and-training.md)).
+Their repository fields name the closed package for collection implementations;
+027 keeps only the reusable redaction mechanism in the public host. Before any run, [P2-01](../r2-delivery/tasks/P2-01-premium-collection-boundary.md)
+verifies owners, prerequisites and follow-ups against that split. Mixed cards 038 to 042, 074 and 083
+to 085 retain only their free portions in the public host; collection choice,
+capture sync and Try it on collected rows belong to Premium.
 After R1 the [optimization backlog](../optimization-delivery/README.md)
 takes over.
 

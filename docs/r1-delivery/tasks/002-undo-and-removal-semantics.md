@@ -2,8 +2,10 @@
 id: "002"
 trail: A
 repository: et/unpolar/unpolar
-depends_on: ["001-bdd"]
+depends_on: ["001-bdd", "P2-01-bdd"]
 status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # 002. Reconcile undo, removal and statistics
 

@@ -5,6 +5,11 @@ amends: "0034 (decision 2 and its rejected renumbering)"
 ---
 # ADR-0049: Export and training ship in R2
 
+**Amended on 2026-12-06 UTC by [ADR-0058](0058-premium-collection-and-training.md):**
+collection and fine-tuning are Premium-only product features in R2 or later.
+Earlier free collection/self-hosted product scope and Premium-after-R2 timing
+below are historical; other decisions stand.
+
 ## Context
 
 [ADR-0034](0034-inference-ships-in-r1.md) moved the scope of R2 (inference,

@@ -5,6 +5,8 @@ repository: et/unpolar/unpolar
 depends_on: ["084"]
 verifies: "084"
 status: Deferred
+release: R2-or-later
+premium_scope: [capture_sync, collection_choice]
 ---
 # 084-bdd. Gherkin scenarios for 084: Configuration merge, history and restore
 

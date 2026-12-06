@@ -2,8 +2,10 @@
 id: "L0-05"
 trail: L0
 repository: et/unpolar/unpolar-training
-depends_on: ["L0-03-bdd"]
-status: Planned
+depends_on: ["L0-03-bdd", "P2-01-bdd"]
+status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # L0-05. Train, export and calibrate the Mac model
 

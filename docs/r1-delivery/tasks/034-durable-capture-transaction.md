@@ -1,9 +1,11 @@
 ---
 id: "034"
 trail: D
-repository: et/unpolar/unpolar
-depends_on: ["033-bdd"]
+repository: et/unpolar/unpolar-premium
+depends_on: ["033-bdd", "P2-01-bdd"]
 status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # 034. Implement the durable capture transaction
 

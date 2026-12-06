@@ -1,9 +1,11 @@
 ---
 id: "029"
 trail: D
-repository: et/unpolar/unpolar
-depends_on: ["028-bdd"]
+repository: et/unpolar/unpolar-premium
+depends_on: ["028-bdd", "P2-01-bdd"]
 status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # 029. Measure and pin the capture profile
 

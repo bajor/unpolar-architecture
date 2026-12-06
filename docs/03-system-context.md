@@ -5,12 +5,13 @@ status: Proposed
 # 3. System context and trust boundaries
 
 **[design choice]** V1 provides user-controlled, reversible filtering on supported
-Apple devices and self-hosted training. Inference stays local. Premium cloud
-training is excluded. Other browser distributions can reuse the contracts but
+Apple devices. Inference stays local. Collection and fine-tuning are Premium
+only in R2 or later ([ADR-0058](adr/0058-premium-collection-and-training.md)). Other browser distributions can reuse the contracts but
 must declare and verify their own bridge and permission capabilities.
 
 ```text
 Legend: --> device-local IPC; ==> explicit external transfer; [ ] process
+        Collection and training edges below are Premium only, R2 or later.
 IPC means interprocess communication.
 
 Apple device
@@ -23,7 +24,7 @@ Apple device
                    [containing Apple app]
                       |             |
          user state ==> iCloud      ==> consented file/user training endpoint
-                                    [self-hosted trainer]
+                                    [Premium training provider]
                                           |
                         trained Mac model + derived iOS model
                                           |
@@ -47,10 +48,10 @@ the live path ([section 30](30-inference-placement.md)). The process ceiling
 and lifetime are measured first, in Phase 0
 ([section 25.3](25-roadmap.md#253-phase-0-feasibility-measurement)), against
 the budgets in [section 29](29-device-performance.md).
-R1 uses the local collection boundaries below and, since
-[ADR-0043](adr/0043-icloud-sync-ships-in-r1.md), the CloudKit one; inference
-and the other external boundaries start at their
-[scheduled releases](25-roadmap.md#254-releases-after-bootstrap).
+R1 uses only local inference and configuration boundaries. Capture storage,
+capture sync and training transfers below require Premium and consent in
+R2 or later; free configuration sync follows its own
+[release schedule](25-roadmap.md#254-releases-after-bootstrap).
 
 | Boundary | Allowed data | Authority and restrictions |
 |---|---|---|

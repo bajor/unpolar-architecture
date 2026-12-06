@@ -1,9 +1,11 @@
 ---
 id: "055"
 trail: G
-repository: et/unpolar/unpolar
-depends_on: ["054-bdd"]
+repository: et/unpolar/unpolar-premium
+depends_on: ["054-bdd", "P2-01-bdd"]
 status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # 055. Implement row removal and remove-all UI
 

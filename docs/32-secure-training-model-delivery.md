@@ -12,15 +12,18 @@ protocol waits for the release after the talk
 and installation protocol for REQ-TRANSFER-CONSENT, REQ-ENCRYPTED-TRANSIT and
 REQ-MODEL-ATOMIC. It refines the [contracts](07-module-catalog-contracts.md),
 not the [product intent](02-product-business-architecture.md#20-product-intent-and-user-control).
-Device-sync owns export, `local-training` owns computation and publication in
+The closed Premium package owns export in R2 or later, `local-training` owns computation and publication in
 its own repository ([ADR-0036](adr/0036-separate-training-repository.md)),
 the inference repository publishes the import contract, the release schema and
 the signature check in DecisionKit
 ([ADR-0037](adr/0037-inference-repository.md)), and model-management owns
-import, trust and local activation. Premium remains future-only.
+import, trust and local activation. All collection and training product
+paths require Premium (REQ-PREMIUM-DATA-TRAINING,
+[ADR-0058](adr/0058-premium-collection-and-training.md)).
 Gates below refer to [section 20](20-enforcement.md); none is implemented here.
 **[design choice]** Model import/trust/install and download security apply from
-R1; dataset transfer and training apply from R2. R1 has no dataset path
+their scheduled release after R1; dataset transfer and training apply only
+with Premium in R2 or later. R1 has no dataset path
 ([release scope](25-roadmap.md#254-releases-after-bootstrap)).
 
 **[status, 2026-11-14, updated 2026-11-20 and 2026-11-30]** These later
@@ -67,7 +70,7 @@ These constraints support review; Apple's documentation does not preapprove the 
 
 ## 32.2 Consent, transport and storage
 
-**[design choice]** Before each V1 export, the containing app previews selected
+**[design choice]** Before each Premium export, the containing app previews selected
 fields, destination HTTPS origin/recipient, personal-training purpose, who can
 read plaintext, retention/deletion terms and the exact snapshot. Record a local
 grant bound to account, snapshot digest, recipient, policy revision and
@@ -88,7 +91,7 @@ record. There is no second authoritative list of lawful inputs in this protocol.
    and model requests. Require TLS 1.2 minimum, negotiate TLS 1.3 when available,
    retain certificate/hostname validation and forbid weakening ATS exceptions.
    Self-hosted servers need a system-trusted certificate; do not add trust bypasses.
-2. V1 uses foreground/default sessions, with redirects rejected before following,
+2. R2+ uses foreground/default sessions, with redirects rejected before following,
    cookies and shared credential caches disabled, and bounded file streaming.
    Foreground here means user-initiated, not a background execution guarantee.
    Suspension interrupts work; resume by an explicit retry with the same bytes.

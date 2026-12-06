@@ -1,5 +1,14 @@
 # Agent execution protocol
 
+**[user requirement, 2026-12-06 UTC]** Collection and training are Premium
+only, R2 or later ([ADR-0058](../adr/0058-premium-collection-and-training.md)).
+A `Deferred` card cannot run in R1. Before executing a Premium card, complete
+[P2-01](../r2-delivery/tasks/P2-01-premium-collection-boundary.md), reconcile
+its owner and dependencies and those of its follow-up, and select an eligible
+release after the June 2027 talk. Shared cards keep only their free portions
+in the public host. Older collection steps never authorize a free collector.
+
+
 **[design choice]** Apply this protocol to one task at a time. It describes how
 to deliver the backlog; it does not define new product requirements or override
 the repository's AGENTS.md. The [index](README.md) owns task order and grouping.

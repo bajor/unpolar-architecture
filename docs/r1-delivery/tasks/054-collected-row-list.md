@@ -1,9 +1,11 @@
 ---
 id: "054"
 trail: G
-repository: et/unpolar/unpolar
-depends_on: ["050-bdd"]
+repository: et/unpolar/unpolar-premium
+depends_on: ["050-bdd", "P2-01-bdd"]
 status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # 054. Implement the collected-row list
 

@@ -1,10 +1,12 @@
 ---
 id: "033-bdd"
 trail: D
-repository: et/unpolar/unpolar
+repository: et/unpolar/unpolar-premium
 depends_on: ["033"]
 verifies: "033"
 status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # 033-bdd. Gherkin scenarios for 033: Feedback and pair transitions
 

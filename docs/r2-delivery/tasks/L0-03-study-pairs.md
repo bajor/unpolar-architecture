@@ -2,8 +2,10 @@
 id: "L0-03"
 trail: L0
 repository: et/unpolar/unpolar-training
-depends_on: ["L0-02-bdd"]
-status: Planned
+depends_on: ["L0-02-bdd", "P2-01-bdd"]
+status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # L0-03. Study pairs from the scrubbed corpus
 

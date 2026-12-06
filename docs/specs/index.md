@@ -1,10 +1,17 @@
 # Machine-readable design examples
 
+**[design choice, 2026-12-06 UTC]** `modules.example.yaml` is the free R2
+registry: configuration sync only, no collector or training export. Premium
+composition is private and R2+ (REQ-PREMIUM-DATA-TRAINING,
+[ADR-0058](../adr/0058-premium-collection-and-training.md)).
+
+
 These files show the shape of product-repository configuration. They are not
 deployed. `null` values are filled by the bootstrap PRs in
 [section 25](../25-roadmap.md).
-The registry and pipeline examples show the full R2 target. Bootstrap starts with
-R1 scope; REL-01 requires generated steps and imports to match `target_release`,
+The registry shows free R2; pipeline examples include later Premium cases,
+which free generation must omit (REL-01). Bootstrap starts with
+R1 scope; REL-01 requires generated steps and imports to match `target_release` and `target_tier`,
 and rejects copying these full-target examples unchanged into R1.
 
 - [Module registry](modules.example.yaml): section 5.4.

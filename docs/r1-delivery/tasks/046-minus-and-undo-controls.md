@@ -1,9 +1,11 @@
 ---
 id: "046"
 trail: F
-repository: et/unpolar/unpolar
-depends_on: ["045a-bdd"]
+repository: et/unpolar/unpolar-premium
+depends_on: ["045a-bdd", "P2-01-bdd"]
 status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # 046. Implement accessible minus and undo controls
 
@@ -20,7 +22,7 @@ status: Deferred
 
 ## Deliver
 
-1. Render one minus/undo interaction, only while the collection choice is `on`
+1. Render one minus/undo interaction, only with active Premium access and the collection choice `on`
    (REQ-COLLECTION-CHOICE), bound to the item's stable identity and page
    revision, using the typed capture/removal commands and existing bridge.
 2. Preserve operation identity through repeat activation/retry. Report pending,
@@ -43,4 +45,4 @@ training trigger belongs here. A transport queue is not a successful saved state
 
 The user can mark and undo the correct item accessibly, with accurate durable
 status and no duplicate operation or inference-dependent presentation, and sees
-no minus control while collection is not on.
+no minus control without active Premium access or while collection is not on.

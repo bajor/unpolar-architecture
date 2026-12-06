@@ -4,9 +4,14 @@ status: Proposed
 ---
 # 8. Models: filters, training and device checks
 
+**[user requirement, 2026-12-06 UTC]** Every collection and fine-tuning product workflow below is Premium only
+in R2 or later (REQ-PREMIUM-DATA-TRAINING). References to self-hosted runs
+describe reusable framework execution outside the free app, not a free
+product workflow ([ADR-0058](adr/0058-premium-collection-and-training.md)).
+R1 vocabulary trimming remains an inference conversion.
+
 **Deferred, 2026-12-06.** Until the owner's talk in June 2027 R1 trains
-nothing; the training, clustering and measurement of this section wait for
-the release after the talk. The vocabulary trim of 8.10 that produces
+nothing; training, clustering and measurement wait until after the talk. The vocabulary trim of 8.10 that produces
 `pico-t` stays in R1, in the inference repository
 ([ADR-0055](adr/0055-inference-only-until-dss-2027.md)).
 
@@ -845,7 +850,7 @@ Rules:
    only a student makes derivation a per-user cost **[assumption]**.
 8. **Premium uses the same tools and keeps a model history [user
    requirement, 2026-11-14, amended 2026-11-30] (REQ-PREMIUM-SAME-TOOLS,
-   REQ-PREMIUM-MODEL-HISTORY).** Premium (after R2,
+   REQ-PREMIUM-MODEL-HISTORY).** Premium (R2 or later,
    [section 25.4](25-roadmap.md#254-releases-after-bootstrap)) runs the
    framework (8.11) pinned by tag, with the same steps, constants,
    measurement and device checks as a self-hosted run:
@@ -884,9 +889,10 @@ Rules:
       says so next to them **[design choice]**. A withheld model was never
       delivered and is not in the history.
 
-   Premium adds no model capability that self-hosting lacks
-   ([ADR-0027](adr/0027-free-app-closed-premium-service.md)): a self-hosted
-   user keeps their own release files and imports any of them again.
+   A user running the open framework outside unpolar keeps their own
+   release files and can import them again. This is artifact compatibility,
+   not free product collection or training access
+   ([ADR-0058](adr/0058-premium-collection-and-training.md)).
 
 **Why the iOS model keeps pico's architecture.** The owner requires the same
 architecture on every device and questions asked at run time (ADR-0032).
@@ -908,10 +914,10 @@ public repository, `et/unpolar/unpolar-training`
 engine's own `basal-finetune`, `basal-calibrate` and `basal-serve` pinned by
 tag. The project builds its own releases with it and Premium runs it pinned by
 tag, so there is one pipeline, not a public copy of a private one. The complete
-framework starts in R2
-([section 25.4](25-roadmap.md#254-releases-after-bootstrap)); for R1 it runs
-only the vocabulary trim that produces the iOS default `pico-t` (8.10), with
-`check` and `package`, outside the app and outside the product repository.
+framework starts with the R2+ Premium program
+([section 25.4](25-roadmap.md#254-releases-after-bootstrap)). The free app
+provides no export, training guide or launcher. R1's vocabulary trim and its
+checks run only in the inference repository, not this deferred framework.
 
 | Command | What it does | Output |
 |---|---|---|

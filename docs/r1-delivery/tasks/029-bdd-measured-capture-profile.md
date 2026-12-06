@@ -1,10 +1,12 @@
 ---
 id: "029-bdd"
 trail: D
-repository: et/unpolar/unpolar
+repository: et/unpolar/unpolar-premium
 depends_on: ["029"]
 verifies: "029"
 status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # 029-bdd. Gherkin scenarios for 029: Measured capture profile
 

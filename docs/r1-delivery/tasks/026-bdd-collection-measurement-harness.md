@@ -1,10 +1,12 @@
 ---
 id: "026-bdd"
 trail: C
-repository: et/unpolar/unpolar
+repository: et/unpolar/unpolar-premium
 depends_on: ["026"]
 verifies: "026"
 status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # 026-bdd. Gherkin scenarios for 026: Collection measurement harness
 

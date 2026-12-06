@@ -2,8 +2,10 @@
 id: "066b"
 trail: I
 repository: et/unpolar/unpolar-training
-depends_on: ["066a-bdd"]
+depends_on: ["066a-bdd", "P2-01-bdd"]
 status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # 066b. Create the training repository pinned to the contract
 

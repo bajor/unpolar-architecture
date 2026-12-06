@@ -1,9 +1,11 @@
 ---
 id: "036"
 trail: D
-repository: et/unpolar/unpolar
-depends_on: ["035-bdd"]
+repository: et/unpolar/unpolar-premium
+depends_on: ["035-bdd", "P2-01-bdd"]
 status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # 036. Implement undo and removal atomically
 

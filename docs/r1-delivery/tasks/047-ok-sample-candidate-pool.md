@@ -1,9 +1,11 @@
 ---
 id: "047"
 trail: F
-repository: et/unpolar/unpolar
-depends_on: ["046-bdd"]
+repository: et/unpolar/unpolar-premium
+depends_on: ["046-bdd", "P2-01-bdd"]
 status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # 047. Implement the bounded OK-sample candidate pool
 

@@ -2,8 +2,10 @@
 id: "004"
 trail: A
 repository: et/unpolar/unpolar
-depends_on: ["003-bdd"]
+depends_on: ["003-bdd", "P2-01-bdd"]
 status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # 004. Define pending OK-sample ownership
 

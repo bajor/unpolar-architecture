@@ -5,6 +5,8 @@ repository: et/unpolar/unpolar-training
 depends_on: ["066b"]
 verifies: "066b"
 status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # 066b-bdd. Gherkin scenarios for 066b: Training repository and its pin
 

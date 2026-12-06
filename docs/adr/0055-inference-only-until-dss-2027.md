@@ -5,6 +5,11 @@ amends: "section 2.0 (scope until June 2027), section 25.4 (release matrix), ADR
 ---
 # ADR-0055: Until DSS 2027, unpolar is an inference project
 
+**Amended on 2026-12-06 UTC by [ADR-0058](0058-premium-collection-and-training.md):**
+collection and fine-tuning are Premium-only product features in R2 or later.
+Earlier free collection/self-hosted product scope and Premium-after-R2 timing
+below are historical; other decisions stand.
+
 ## Context
 
 **[user requirement, 2026-12-06]** The owner set one goal for the project

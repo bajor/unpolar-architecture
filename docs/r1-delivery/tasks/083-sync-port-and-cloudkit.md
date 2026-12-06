@@ -4,6 +4,8 @@ trail: K
 repository: et/unpolar/unpolar
 depends_on: ["082a-bdd"]
 status: Deferred
+release: R2-or-later
+premium_scope: [capture_sync, collection_choice]
 ---
 # 083. Sync port, CloudKit adapter and the sync setting
 

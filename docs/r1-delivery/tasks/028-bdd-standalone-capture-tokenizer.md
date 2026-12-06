@@ -1,10 +1,12 @@
 ---
 id: "028-bdd"
 trail: D
-repository: et/unpolar/unpolar
+repository: et/unpolar/unpolar-premium
 depends_on: ["028"]
 verifies: "028"
 status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # 028-bdd. Gherkin scenarios for 028: Standalone capture tokenizer
 

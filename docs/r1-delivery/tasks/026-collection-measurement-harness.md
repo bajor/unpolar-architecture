@@ -1,9 +1,11 @@
 ---
 id: "026"
 trail: C
-repository: et/unpolar/unpolar
-depends_on: ["025-bdd"]
+repository: et/unpolar/unpolar-premium
+depends_on: ["025-bdd", "P2-01-bdd"]
 status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # 026. Add the collection measurement harness
 

@@ -15,7 +15,9 @@ After approval, this content moves to `unpolar/docs/architecture/` (section 25).
    in front of real posts. Keep the intent: the user defines their own
    filter, local inference, content always revealable. Keep the deferred
    intent recorded for the release after the talk, and do not build it
-   before then: model choice and personal training independent and optional,
+   before then: collection and fine-tuning are Premium only in R2 or later
+   ([ADR-0058](docs/adr/0058-premium-collection-and-training.md)); model choice
+   and personal training independent and optional,
    collecting the user's choice and asked in onboarding, minus/undo only and
    only while collecting, no manual annotation, every trained model measured
    against its original and released only when shown to be no worse, its

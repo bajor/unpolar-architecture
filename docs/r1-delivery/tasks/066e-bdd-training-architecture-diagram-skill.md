@@ -5,6 +5,8 @@ repository: et/unpolar/unpolar-training
 depends_on: ["066e"]
 verifies: "066e"
 status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # 066e-bdd. Gherkin scenarios for 066e: Training architecture-diagram skill
 

@@ -5,6 +5,8 @@ repository: et/unpolar/unpolar
 depends_on: ["085"]
 verifies: "085"
 status: Deferred
+release: R2-or-later
+premium_scope: [capture_sync, collection_choice]
 ---
 # 085-bdd. Gherkin scenarios for 085: Sync settings, configuration history UI and the two-device journeys
 

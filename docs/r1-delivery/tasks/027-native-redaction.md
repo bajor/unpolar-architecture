@@ -2,8 +2,10 @@
 id: "027"
 trail: D
 repository: et/unpolar/unpolar
-depends_on: ["026c-bdd"]
+depends_on: ["026c-bdd", "P2-01-bdd"]
 status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # 027. Implement native redaction and the storable-text type
 

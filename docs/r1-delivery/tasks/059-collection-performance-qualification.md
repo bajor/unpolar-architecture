@@ -1,9 +1,11 @@
 ---
 id: "059"
 trail: H
-repository: et/unpolar/unpolar
-depends_on: ["058-bdd"]
+repository: et/unpolar/unpolar-premium
+depends_on: ["058-bdd", "P2-01-bdd"]
 status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # 059. Qualify complete collection performance
 

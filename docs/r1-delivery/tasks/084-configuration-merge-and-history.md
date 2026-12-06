@@ -4,6 +4,8 @@ trail: K
 repository: et/unpolar/unpolar
 depends_on: ["083-bdd"]
 status: Deferred
+release: R2-or-later
+premium_scope: [capture_sync, collection_choice]
 ---
 # 084. Configuration merge, history and restore
 

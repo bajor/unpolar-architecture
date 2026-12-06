@@ -1,9 +1,11 @@
 ---
 id: "048"
 trail: F
-repository: et/unpolar/unpolar
-depends_on: ["047-bdd"]
+repository: et/unpolar/unpolar-premium
+depends_on: ["047-bdd", "P2-01-bdd"]
 status: Deferred
+tier: Premium
+release: R2-or-later
 ---
 # 048. Implement pending-sample completion
 
