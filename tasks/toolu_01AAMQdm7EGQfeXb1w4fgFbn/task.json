@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01AAMQdm7EGQfeXb1w4fgFbn",
+  "agent_id": "a6cfc197c15dc31cf",
+  "subagent_type": "general-purpose",
+  "task_description": "Re-review the fix commit",
+  "token_usage": {
+    "input_tokens": 60,
+    "cache_creation_tokens": 141758,
+    "cache_read_tokens": 3642788,
+    "output_tokens": 41721,
+    "api_call_count": 30
+  },
+  "started_at": "2026-12-06T21:13:35.864929+01:00",
+  "completed_at": "2026-12-06T21:20:06.985261+01:00"
+}

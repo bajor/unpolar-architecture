@@ -1,0 +1,92 @@
+<task-notification>
+<task-id>acca2bc02929e18d6</task-id>
+<tool-use-id>toolu_01Q4hLneWXK99yU2VyRozG9R</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/bc6d3989-e074-475b-a7c8-d87d19141a0d/tasks/acca2bc02929e18d6.output</output-file>
+<status>completed</status>
+<summary>Agent "Update unpolar-performance pages" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>Gotowe. Commit **`0a98dd1`** jest na lokalnym `main` w `/Users/m/repos/current/unpolar-performance` (`ahead 1`), niewypchnięty.
+
+Przed edycją zrobiłem fast-forward do `a5461a6`. Uwzględniłem też poprawki z `90fa778`, a `data/meta.json` ma `source_commit` `90fa778`.
+
+**Wynik `make check`** (ten sam przeszedł w hooku `pre-commit` przy commicie):
+```
+Ran 16 tests in 0.003s
+OK
+ok: site/ matches src/ and data/ (18 files)
+ok: 15 pages checked
+```
+Dwa zmienione wykresy obejrzałem w headless Chrome: żadna etykieta nie jest ucięta ani nałożona na inną.
+
+**Zmienione strony** (edytowałem tylko `src/` i `data/`, `site/` zbudował `make build`):
+- **`czas.html`**:
+  - Budżet `null` zastąpiony przez Twoje 5 000 ms (ADR-0057). Mierzy się go jako p95 sesji przewijania PERF-02 po pierwszych trzech minutach.
+  - Nowa sekcja „Ile czeka jeden post” z pełnym mechanizmem 29.9.1: timeout 3–30 s, okno 1–10, terminy w czasie zegara, H minus okno, cztery sprawdzenia, `deferred`, brak ponownej próby, cache LRU i skąd brane są ustawienia.
+  - Dalej: przykład z dwoma postami, bramki PERF-10, PERF-06, PERF-01 i CFG-01 oraz odrzucone warianty (21 s, jeden post na wiadomość).
+  - 1 339 ms to teraz ciepły przebieg, a długa sesja to około 2,1 s (wyliczone), około 42% budżetu.
+- **`model.html`**:
+  - Pełne wyjaśnienie słownika: co to jest i ile kosztuje, które tokeny zostają, dlaczego 40 000 (wariant 100 000 to 643,1 MB pliku i 138,3 MB szczytu).
+  - Czy przycięcie pogarsza model: odpowiada inaczej, a pogorszenia nikt nie wykazał.
+  - Dlaczego Mac i iPhone widzą inne kawałki (ADR-0056), nowa sekcja „R1 obsługuje tylko angielski i polski” i sekcja o tym, dlaczego większy model się nie zmieści.
+- **`pamiec.html`**: co znaczy „tylko niektóre strony” przy mmap, repacking i co kosztuje rezygnacja z niego, czym są stan rekurencyjny i KV cache i jak je zmniejszyć (karta O11).
+- **`pytania.html`**:
+  - Tabela decyzji z 2026-12-06 i sześć nowych pytań, każde z linkiem do dłuższej sekcji.
+  - Poprawione stare odpowiedzi: karta 079, brak synchronizacji filtrów oraz redakcja w tle w R2 według poprawionej ADR-0046.
+- **Pozostałe**:
+  - `kontekst.html`: jawne „tylko angielski i polski”.
+  - `mapa.html`: limit 5 s i wiersz timeoutu, okna i cache'u.
+  - `inne.html`: okno 10 zamiast kolejki 32.
+  - `optymalizacje.html`: brak synchronizacji filtrów, cache LRU, timeout i okno.
+  - `eksperymenty.html`: wiersze 33.6 i 33.18.
+  - `index.html`: opisy w spisie treści.
+- **`data/`**:
+  - `charts.json`: nowy wiersz czasu w wykresie zapasu, w wykresie czasu długa sesja z 2,1 s.
+  - `plan.json`: w tygodniu T20 zmieniłem tylko teksty „do” i „check”. Linia A4 jest bez zmian, więc PDF dalej jest aktualny i `make pdf` nie był potrzebny.
+
+**Ustalenia:**
+1. `redakcja.html` już nie istnieje (usunięta w `739d4d2`). Aktualizacja redakcji trafiła więc do `pytania.html#q-redakcja` i do wiersza 33.18 na stronie eksperymentów.
+2. Przy okazji poprawiłem dwa nieaktualne fakty, sprzeczne z architekturą:
+   - `n_ubatch` 128 daje 5,4% przy jednym pytaniu, nie 13% (sekcja 34.3); dotyczyło to `czas.html` i `pamiec.html`.
+   - `pamiec.html` twierdziła, że stanu rekurencyjnego nie zmniejszy żadne ustawienie. Karta O11 testuje stan w F16, więc teraz piszę „hipoteza”.
+3. W rekordzie M-2026-11-27 nagłówek tabeli mówi „świeży proces na każdy przypadek”, a architektura po `90fa778` czyta 1 339 ms jako ciepły przebieg. Strona pokazuje obie wersje ze źródłami.
+4. Sandbox blokuje Bashowi zapis do tego repozytorium, także do `src/`. Dlatego `make build`, `make check`, render wykresów i commit (poprawka tematu przez `--amend`) szły poza sandboxem. Pliki edytowałem narzędziami Edit i Write.
+
+**Czego nie zrobiłem:** push oraz kroki 4–5 skilla `refresh-limits` (push i `gh run watch` deployu) zostają dla Ciebie. Nie uruchamiałem verification skills ani `/review`, bo nic nie było publikowane.</result>
+<usage><subagent_tokens>354924</subagent_tokens><tool_uses>94</tool_uses><duration_ms>949131</duration_ms></usage>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>a6cfc197c15dc31cf</task-id>
+<tool-use-id>toolu_01AAMQdm7EGQfeXb1w4fgFbn</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/bc6d3989-e074-475b-a7c8-d87d19141a0d/tasks/a6cfc197c15dc31cf.output</output-file>
+<status>completed</status>
+<summary>Agent "Re-review the fix commit" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>Sprawdziłem tylko lokalny, niewypchnięty `90fa778`, niczego nie edytowałem. Najpoważniejszy problem: w trakcie przewijania okno faworyzuje posty poza ekranem, a deadline zaczyna biec, zanim użytkownik zobaczy post. Do tego okno, które widzi handler, jest nieaktualne. Trace i przykład liczą się poprawnie tylko przy założeniach, które same reguły łamią. Lista od najpoważniejszego:
+
+1. **Numer i deadline nadawane już przy wejściu do prefetch** (29:524-535). Przejście posta z prefetch do viewportu nie jest nowym sightingiem, więc przy scrollu najwyższe numery dostają posty jeszcze niewidoczne. Przy oknie 1–3 (BDD B7 ustawia 3) widoczne posty spadają pod H−window i nie są pytane. Post, który dostał `expired` w prefetch, nie jest pytany ponownie, gdy wejdzie na ekran (item 5). **Fix:** wejście do viewportu daje nowy numer i deadline.
+
+2. **Handler zna stare H** (29:532-535, 30:267-272, przykład 29:585-588, ADR-0057:65-67). H przychodzi tylko z wiadomościami z itemami, a limit 2 wiadomości w locie blokuje nowe, dopóki executor pracuje. W przykładzie p1 trafia do wolnego executora po około 0,1 s i jest dekodowany (decode nie jest przerywany). Zdanie „p1 and p2 are not decoded, wherever they wait” jest więc fałszywe, a z p3–p12 decyzję dostaje najwyżej jeden post, nie dwa. **Fix:** osobna wiadomość `Window(token, H)` bez itemów, jak `Supersede`, poza limitem; przykład przeliczyć.
+
+3. **Fallback trace'u** (30:326-327). B przestaje być aktywne o 2,0 (30:320), więc odpowiedź m3 o 2,1 niesie t2≠t3 i zostaje odrzucona; „still while active” jest błędne. Przy szeregowym dostarczaniu `Supersede` też czeka za m1, więc a2 jest dekodowane do 4,2. **Fix:** przepisać ten akapit; założenie z handler rule 4 objąć też `Supersede` i H.
+
+4. **Cache hit „bez executora” kontra jedna odpowiedź na wiadomość.** 30:301-305 i PERF-06 (20:133: „a cached item is answered without the executor”) przeczą 29:549-551. Sam trace (30:322-323) pokazuje, że a1 z cache czeka do 4,2. Według 29:540-542 cache sprawdza executor, który o 1,1 dekoduje a1, a m3 jest „answered at once” (30:319). **Fix:** cache i token sprawdzać przy odbiorze wiadomości, poza executorem; natychmiast odpowiadać tylko na wiadomość, w której wszystkie itemy są w cache.
+
+5. **Kolejność item 4 względem (a)–(d)** (29:549-556). Item 4 odracza „the items it has not started”, także trafienia w cache. Wynik `expired` dla a4 o 6,3 (30:324) wychodzi tylko wtedy, gdy (a)–(d) idą pierwsze. **Fix:** `deferred` tylko dla itemów, które przeszły (a)–(d).
+
+6. **Ustawienia między procesami** (29:575-580, 30:241-244, 06:471-473). `Activated` wysyłany jest tylko przy zmianie tokenu. Powrót z aplikacji na iOS może tokenu nie zmienić (30:256-258), a świeżo uruchomiony background wysyła `Activated`, zanim cokolwiek je dostarczy. **Fix:** timeout i window w każdej odpowiedzi revision check do content scriptu; nowy background pobiera je przed pierwszym `Activated`. Do tego `InferencePort` (07:92) nie ma tokenu, numeru, deadline'u, H ani wyników `deferred`/`expired`.
+
+7. **Pierwszy item procesu** (29:543-545). Po starcie procesu nie ma „last decode”, a czas ładowania modelu (4,9 s, 30:743) nie jest liczony. **Fix:** wartość startowa z kosztu profilu plus czas ładowania, gdy model nie jest załadowany.
+
+8. **Gate'y.**
+   - PERF-06 (20:133) testuje „past its deadline” zamiast „less time left than the last decode”.
+   - Brak gate'u dla ograniczenia deadline'u do now+timeout (29:536-539), ponownego datowania przy `Activated` (29:529-531) i item 8.
+   - PERF-01 (20:128): limit 2,0 MB może wyrzucać wpisy przed 10 000. Dodać asercję, że 10 000 wpisów się mieści, a wzrost footprintu wobec pustego cache to najwyżej 2,0 MB.
+   - B7 (040-bdd:47) odrzuca tylko wartości powyżej zakresu, nie poniżej.
+   - PERF-10, CFG-01, SITE-02: zgodne.
+
+9. **Stare liczby.** 30:435 („in three fresh processes, and 1,339 ms with one filter”) czyta się tak, jakby 1,339 ms też było z fresh process; dopisać „in the warm sweep”. Poza tym none: nie zostało nigdzie 1,7–1,8 s, minimum 2 s ani względny deadline. Amendment ADR-0046: none.</result>
+<usage><subagent_tokens>168032</subagent_tokens><tool_uses>31</tool_uses><duration_ms>391172</duration_ms></usage>
+</task-notification>

@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01Q4hLneWXK99yU2VyRozG9R",
+  "agent_id": "acca2bc02929e18d6",
+  "subagent_type": "general-purpose",
+  "task_description": "Update unpolar-performance pages",
+  "token_usage": {
+    "input_tokens": 136,
+    "cache_creation_tokens": 332275,
+    "cache_read_tokens": 15628995,
+    "output_tokens": 116965,
+    "api_call_count": 67
+  },
+  "started_at": "2026-12-06T21:02:08.324033+01:00",
+  "completed_at": "2026-12-06T21:17:57.4044+01:00"
+}
