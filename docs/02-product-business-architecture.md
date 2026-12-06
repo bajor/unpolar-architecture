@@ -64,16 +64,19 @@ iCloud: each device keeps the filters written on it, because the Mac and
 the iPhone run models that give one filter different probabilities
 ([ADR-0056](adr/0056-filters-stay-on-their-device.md)).
 
-**[user requirement, 2026-11-27, amended 2026-12-05]** R1 is built for
-English and Polish content. A filter's question and answers are written in
-English or Polish and limited by their number of characters; saving a filter
+**[user requirement, 2026-11-27, amended 2026-12-05 and 2026-12-06]** R1
+supports only English and Polish: its filters, limits, vocabulary trim and
+measurements are made for these two languages, and for no other. A filter's
+question and answers are written in English or Polish and limited by their
+number of characters; saving a filter
 with a character outside the English and Polish set is refused with the
 reason. The storage window and the filter limits are decided at Polish input
 lengths, the more costly of the two
 ([section 33.7](33-r1-experiments.md#337-prompt-fit-for-the-storage-window-and-the-filter-limits)),
 and the qualifying run measures the latency targets at them
 ([section 30.5](30-inference-placement.md#305-filters-at-inference)).
-Posts in other languages are not blocked, but no R1 limit is sized for them.
+Posts in other languages are not blocked, but they are not supported: no R1
+limit or measurement is sized for them.
 Until 2026-12-05 R1 was built for English, with Polish a nice-to-have;
 [ADR-0053](adr/0053-english-and-polish-filters.md) records the change.
 

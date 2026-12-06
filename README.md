@@ -62,8 +62,9 @@ Since 2026-12-05 R1 is built for English and Polish, and filters are written
 in those two languages and limited in characters
 ([ADR-0053](docs/adr/0053-english-and-polish-filters.md)); distillation stays
 open, including from larger open models
-([ADR-0054](docs/adr/0054-distillation-stays-open.md)). Since 2026-12-06
-filters stay on the device they were written on and never sync
+([ADR-0054](docs/adr/0054-distillation-stays-open.md)). Since 2026-12-06 R1
+supports only English and Polish, filters stay on the device they were
+written on and never sync
 ([ADR-0056](docs/adr/0056-filters-stay-on-their-device.md)), and a post gets
 its decision within 5 s, with a timeout, a window of the posts seen most
 recently and a bounded cache the user sets
