@@ -86,10 +86,11 @@ move training into R1 ([release boundary](25-roadmap.md#254-releases-after-boots
    ([section 30.10](30-inference-placement.md#3010-the-decision-runtime-spike)).
 2. Each item costs its state once plus one question for its domain's filter,
    up to three on the Mac at about 170 ms each there:
-   1,339 ms on the floor iPhone over a 256-token state, about 1.7 to 1.8 s in
-   a sustained session **[computed]**, so whether items scroll past undecided
-   at ordinary feed speeds depends on the arrival rate 33.6 measures and the
-   latency budget the owner sets (30.5, [ADR-0045](adr/0045-one-filter-per-domain.md)).
+   1,339 ms on the floor iPhone over a 256-token state in the warm sweep,
+   about 2.1 s in a sustained session **[computed]**, against the owner's
+   5 s per post with a 5 s timeout ([ADR-0057](adr/0057-five-seconds-per-post.md)); how many posts scroll past
+   undecided at ordinary feed speeds depends on the arrival rate 33.6
+   measures (30.5, [ADR-0045](adr/0045-one-filter-per-domain.md)).
 3. macOS reports a handler memory limit that it did not enforce in the test;
    the Mac cap assumes it can be enforced.
 4. The stock models' answer quality is not measured. From R2 a trained

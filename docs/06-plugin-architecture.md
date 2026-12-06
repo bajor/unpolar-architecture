@@ -468,7 +468,9 @@ the user has seen it in the list.
    background the preferences revision and consent record version it holds
    (withdrawing the agreement is also done in the app). The background asks
    the native extension for the current pair, one small message, and answers
-   `SiteStateChanged` if it differs. Until that answer arrives, a returning
+   `SiteStateChanged` if it differs. The same answer carries the device's
+   timeout and window of recent posts
+   ([section 29.9.1](29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache)). Until that answer arrives, a returning
    page applies no new dimming and captures nothing, and items already dimmed
    stay as they are. The check runs once per visibility change, never per
    item.

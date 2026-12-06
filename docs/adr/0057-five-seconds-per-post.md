@@ -12,10 +12,12 @@ longest a decision for one post may take at p95, was `null`, and "the budget
 is a product decision, and a measurement alone does not set it". Facts:
 
 - **[measured, M-2026-11-27]** On the floor iPhone one question over a
-  256-token state takes 1,339 ms per post in a fresh process, and a
-  continuous session is 1.30 to 1.37 times slower, so about 1.7 to 1.8 s
-  **[computed]**. The floor Mac asks up to three questions in about 0.95 s
-  **[computed, ADR-0045 decision 9]**.
+  256-token state takes 1,339 ms per post in the warm sweep. At ten
+  questions a continuous session settled at 5,728 ms against 3,656 ms warm,
+  1.57 times, so one question takes about 2.1 s in a sustained session
+  **[computed, assuming the ratio carries over to one question]**. The
+  floor Mac asks up to three questions in about 0.95 s **[computed,
+  ADR-0045 decision 9]**.
 - The pending queue of
   [active-tab scheduling](../30-inference-placement.md#active-tab-scheduling)
   held up to 32 unsent items and, when full, dropped the item furthest from
@@ -43,10 +45,12 @@ size are settings in the app, each with a default and a hard maximum.
 
 1. **Five seconds per post [user requirement, 2026-12-06].**
    `item_latency_p95_max_ms` is 5,000 on every required device, for the
-   questions a page asks (one on iPhone and iPad, three on the Mac), in the
-   sustained state of
-   [section 29.9](../29-device-performance.md#299-runtime-governor). PERF-10
-   fails a row above it, and the governor's latency step-down reads it.
+   questions a page asks (one on iPhone and iPad, three on the Mac), as the
+   per-item p95 of the 300 s scroll session after its first three minutes,
+   the sustained state of
+   [section 29.9](../29-device-performance.md#299-runtime-governor)
+   **[design choice]**. PERF-10 fails a device above it, and the governor's
+   latency step-down reads it.
    Card 079 verifies it on the devices instead of deriving it. BUDGET-03
    accepts it citing this record, because it is the owner's target, not a
    measured number.
@@ -54,13 +58,13 @@ size are settings in the app, each with a default and a hard maximum.
    design choice].** A post that has no decision a timeout after it was
    seen stays visible, without a decision, as every failure in this design
    does (fail open). The timeout is 5 s by default, and the user sets it
-   from 2 to 30 s in 1 s steps. Below 2 s the floor iPhone could decide no
-   post at all.
-3. **Only the newest posts [user requirement, 2026-12-06].** The active tab
-   asks only the N posts it saw most recently. N is 10 by default and at
-   most 10, and the user can lower it to 1. A post seen when N are already
-   waiting pushes out the one seen longest ago, which is not asked unless it
-   is seen again.
+   from 3 to 30 s in 1 s steps. Below 3 s the floor iPhone, at about 2.1 s
+   per post, could decide no post at all.
+3. **Only the newest posts [user requirement, 2026-12-06; the minimum is a
+   design choice].** The active tab asks only the N posts it saw most
+   recently. N is 10 by default and at most 10, and the user can lower it
+   to 1. A post seen when N newer ones exist falls out and is not decoded,
+   wherever it waits, unless it is seen again.
 4. **The cache is checked first and bounded [user requirement, 2026-12-06;
    the numbers are design choices].** Before any other check the handler
    looks the post up in the probability cache, and a hit is answered without
@@ -73,8 +77,8 @@ size are settings in the app, each with a default and a hard maximum.
    user sets the number of entries from 100 to 10,000, 2,000 by default, and
    the cache also never holds more than the 2.0 MB of its ledger entry,
    whichever bound is lower. **[assumption]** An entry costs at most about
-   200 bytes, so 10,000 fit in 2.0 MB; PERF-03 replaces the estimate with a
-   measurement.
+   200 bytes, so 10,000 fit in 2.0 MB; a PERF-01 case with a full cache
+   checks it.
 5. **Settings on each device [user requirement, 2026-12-06].** The three
    values are `DecisionSettings` of `filter-settings`, kept on each device
    and never synced, because a fitting timeout and window depend on the
@@ -86,7 +90,10 @@ The mechanism is in
 Rejected:
 
 - **No deadline, only the window.** A post at the end of a full window on
-  the floor iPhone would wait about 18 s for its decision **[computed]**.
+  the floor iPhone would wait about 21 s for its decision **[computed]**.
+- **One item per native message.** It would meet every deadline without
+  the `deferred` rule of 29.9.1, but it gives up the batching that answers
+  cached items of a revisit in one message.
 - **Present a decision that arrives after the deadline.** A post would dim
   while the user reads it. The late result enters the cache and is used the
   next time the post is seen.
@@ -100,8 +107,9 @@ Rejected:
   record, replaces `scheduler.max_pending_items` with the window, and gains
   the timeout and cache bounds; the floor iPhone's `item_latency_p95_ms`
   budget is 5,000.
-- At the measured one-question cost the floor iPhone decides two or three
-  posts within a 5 s deadline while the user scrolls, so a fast scroll
+- At the computed one-question cost the floor iPhone decides two posts
+  within a 5 s deadline while the user scrolls, and a post left on screen
+  past its deadline stays undimmed until it is seen again, so a fast scroll
   leaves more posts undimmed than before, by design.
 - Cards 040 (the three settings), 072a (the cache and the handler's
   deadline and window checks), 075 (the window and the deadlines in the
@@ -115,11 +123,16 @@ Rejected:
 
 Gates in [section 20](../20-enforcement.md#203-gate-catalog):
 
-- PERF-10: a required device's newest row above 5,000 ms fails.
-- PERF-06: in the 200-item fixture feed at most N items wait at once, the
-  item seen longest ago is pushed out first, an expired or pushed-out item
-  is answered without a decode and never presented, and a revisited item is
-  a cache hit; `DecisionSettings` construction tests accept each range's
-  ends and reject one step outside them.
-- PERF-03: the result cache's measured bytes at its entry bound stay within
-  its 2.0 MB ledger entry.
+- PERF-10: a required device whose scroll session p95 is above 5,000 ms
+  fails.
+- PERF-06: in the 200-item fixture feed only the window's newest sightings
+  are decoded, an expired or pushed-out item is answered without a decode
+  and never presented, a message whose next decode would make a decided
+  item late returns the rest `deferred`, and a revisited item is a cache
+  hit; LRU tests: a hit moves to the front, eviction leaves from the back at
+  the entry or byte bound, and lowering the size evicts at once;
+  `DecisionSettings` construction tests accept each range's ends and reject
+  one step outside them.
+- PERF-01: one case runs with the result cache filled to 10,000 entries and
+  stays within the 130 MB cap.
+- CFG-01: `ConfigurationRevision` has no field for `DecisionSettings`.

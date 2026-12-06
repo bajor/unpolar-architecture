@@ -9,8 +9,8 @@ week: "T20, 2027-04-19"
 # O14. Measure what the user sees
 
 **Question.** With the adopted engine in the app, how fast do posts arrive
-while scrolling, how many are decided before they leave the screen, what does
-a session cost in battery, and what latency budget follows?
+while scrolling, how many are decided before they leave the screen and
+within the owner's 5 s, and what does a session cost in battery?
 
 ## Read first
 
@@ -32,8 +32,10 @@ before they leave the screen at B0's and at the adopted latency.
    against B0's energy.
 4. The Mac with three questions: M1 on the Metal build and its CPU reference
    (30.4).
-5. The owner's latency budget, written through card 079's protected review.
+5. The session's per-item p95 against the owner's 5,000 ms, and how many
+   posts the default timeout and window leave undecided.
 
 ## Acceptance
 
-A record with the four measurements and the budget the owner set.
+A record with the four measurements and the share of posts decided within
+the owner's 5 s.

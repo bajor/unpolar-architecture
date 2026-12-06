@@ -48,10 +48,10 @@ scheduler:
 # the bounds of the user's DecisionSettings, owner decision 2026-12-06
 # (ADR-0057); the window replaces max_pending_items.
 decision_wait:
-  timeout_ms: {default: 5000, min: 2000, max: 30000, step: 1000}
+  timeout_ms: {default: 5000, min: 3000, max: 30000, step: 1000}
   window_items: {default: 10, min: 1, max: 10}
+  # The cache's bytes are bounded by ledger entry result-cache, not here.
   cache_entries: {default: 2000, min: 100, max: 10000}
-  cache_max_bytes: 2000000  # ledger entry result-cache
 caps:
   # Peak handler footprint caps: the product's own allocations plus the
   # engine peak of the pinned contract (section 29.3, ADR-0037 decision 6).

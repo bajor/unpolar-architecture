@@ -260,10 +260,9 @@ Safari; rule 3 does not depend on it.
 **Queue contract.** All bounds come from `scheduler` and `native_batch` in
 `perf/budgets.yaml` ([example](specs/budgets.example.yaml)).
 
-1. **Pending.** The background holds only the active tab's unsent items:
-   visible items first, then the prefetch window, at most the user's window
-   of recent posts, and it drops the item seen longest ago and items past
-   their deadline ([29.9.1](29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache)).
+1. **Pending.** The background holds only the active tab's unsent items,
+   visible first, then the prefetch window, within the window of recent
+   posts and their deadlines ([29.9.1](29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache)).
    It drops an item that left the viewport and the prefetch window.
 2. **Outstanding.** At most `max_outstanding_per_activation` (2) native
    messages of the current token, each of at most `native_batch.max_items`
@@ -292,10 +291,9 @@ Safari; rule 3 does not depend on it.
 1. The handler keeps the newest token it received in any message; a token of
    the same background instance with a lower counter does not replace it.
 2. Before starting an item, the executor checks the probability cache, the
-   token, the deadline and the window, in that order (29.9.1). A cached item
-   is answered without a decode; one of an older token or outside the window
-   is answered `superseded` and one past its deadline `expired`, both
-   without a decode or an in-flight marker (30.6).
+   token, the deadline and the window, in that order, and returns `deferred`
+   what a further decode would make late (29.9.1). None of them decodes or
+   writes an in-flight marker (30.6).
 3. The item running when `Supersede` arrives finishes, because a decode is not
    interrupted, and its probabilities enter the cache. The cache key holds the
    item, question and model digests and no tab or token, so a later request
@@ -309,25 +307,24 @@ Safari; rule 3 does not depend on it.
    checks. The handler's checks only save decodes and latency.
 
 **Trace [design choice, example].** One Safari window `W` on the floor
-iPhone, about 4.3 s per item with ten filters
-([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)). Tab A is
-active under token t1, with a1 to a4 visible and a5, a6 in the prefetch
-window. Tab B was active earlier, and its visible items b1, b2 are in the
-probability cache.
+iPhone, about 2.1 s per item with one question in a sustained session
+(29.9.1), the default 5 s timeout. Tab A is active under token t1, with a1
+to a4 visible and a5, a6 in the prefetch window. Tab B was active earlier,
+and its visible items b1, b2 are in the probability cache.
 
 | s | Event | Background | Handler | Result |
 |---|---|---|---|---|
-| 0.0 | A active, t1 | sends m1 (a1, a2) and m2 (a3, a4) with t1, the per-activation bound; a5, a6 stay pending | starts a1 | A has two outstanding messages |
+| 0.0 | A active, t1; a1 to a6 seen, deadlines 5.0 | sends m1 (a1, a2) and m2 (a3, a4) with t1, the per-activation bound; a5, a6 stay pending | starts a1 | A has two outstanding messages |
 | 1.0 | `tabs.onActivated(B, W)` | token t2; drops a5, a6; marks m1, m2 stale; sends `Supersede(t2)` and `Activated(t2)` to B | newest token t2; a1 keeps running | |
 | 1.1 | B sends b1, b2 with t2 | sends m3 (b1, b2) with t2; 3 outstanding in all | b1, b2 cached: m3 answered at once | m3's token is current: B is served while active |
-| 3.0 | `tabs.onActivated(A, W)` | token t3; sends `Supersede(t3)` and `Activated(t3)` to A | newest token t3 | |
-| 3.1 | A sends a1 to a6 with t3 | sends m4 (a1, a2) and m5 (a3, a4) with t3, 4 outstanding in all; a5, a6 stay pending | m4 and m5 wait behind a1 | |
-| 4.3 | a1 of m1 finishes | | a1 enters the cache; a2 of m1 and a3, a4 of m2 carry t1 and are answered `superseded`; m1 and m2 answered | m1 and m2 arrive while tab A is active again: same tab, token t1, not t3, so both are discarded and nothing is retried |
-| 4.3 | | | a1 of m4: cache hit; a2 of m4 starts | |
-| 8.6 | a2 of m4 finishes | m4 is current: A gets commands for a1, a2; sends m6 (a5, a6) | m4 answered; a3 of m5 starts | a1 was decoded once, for t1, and served under t3 from the cache |
+| 2.0 | `tabs.onActivated(A, W)` | token t3; sends `Supersede(t3)` and `Activated(t3)` to A | newest token t3 | A numbers and dates a1 to a6 again, deadlines 7.0 |
+| 2.1 | a1 of m1 finishes; A sends a1 to a6 with t3 | sends m4 (a1, a2) and m5 (a3, a4) with t3, 4 outstanding in all; a5, a6 stay pending | a1 enters the cache; a2 of m1 and a3, a4 of m2 carry t1 and are answered `superseded`; m1 and m2 answered | m1 and m2 arrive while tab A is active again: token t1, not t3, so both are discarded and nothing is retried |
+| 2.1 | | | a1 of m4: cache hit; a2 starts, ending about 4.2, before a1's 7.0 | |
+| 4.2 | a2 finishes | m4 is current: A gets commands for a1, a2; sends m6 (a5, a6) | m4 answered; a3 of m5 starts | a1 was decoded once, for t1, and served under t3 from the cache |
+| 6.3 | a3 finishes | m5 is current: A gets a3's command; m6's items are `expired` | a4 has 0.7 s left, less than a decode: `expired`; m5 answered; m6's a5, a6 `expired` | a4 to a6 stay visible undimmed until they are seen again (29.9.1 item 5) |
 
 If Safari does not deliver m3 while a1 runs (handler rule 4), B is served at
-4.3 s instead, still while active. A visit shorter than the running item,
+2.1 s instead, still while active. A visit shorter than the running item,
 with nothing cached, gets no new decision: that is the cost of a decode that
 is not interrupted.
 
@@ -686,11 +683,11 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    value, and FILTER-02 enforces it
    ([ADR-0045](adr/0045-one-filter-per-domain.md)). What one filter costs is
    measured, not assumed: **[measured]** one filter over a 256-token state
-   takes 1,339 ms per item on the floor iPhone, the slowest device, in a
-   fresh process
+   takes 1,339 ms per item on the floor iPhone, the slowest device, in the
+   warm sweep
    ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)); the
    cost is the state prefill plus about 170 ms for the question (item 10),
-   and a sustained session settles at 1.30 to 1.37 times the fresh-process
+   and at ten questions a sustained session settled at 1.57 times the warm
    time ([M-2026-11-27](measurements/2026-11-27-33-8-energy/index.md)).
    PERF-10 records the per-item p95 with one question in every device run, and with three on the floor Mac,
    and fails a measured value over `item_latency_p95_max_ms`, the owner's 5,000 ms ([ADR-0057](adr/0057-five-seconds-per-post.md)):

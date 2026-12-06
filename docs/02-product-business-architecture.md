@@ -88,8 +88,9 @@ question with its answers together, at most 1,024 tokens, so a longer filter
 leaves less of the post, and letters outside English and Polish cost several
 times more.
 
-**[user requirement, 2026-12-06]** A post gets its decision within 5 s at
-p95 on every supported device. A post still without a decision when the
+**[user requirement, 2026-12-06]** Deciding one post takes at most 5 s at
+p95 on every supported device, measured per post in a sustained scroll
+session. A post still without a decision when the
 user's timeout runs out, 5 s by default, stays visible; only the posts seen
 most recently are asked, 10 by default and at most; and the app remembers
 the posts it asked, so a post seen again calls no inference. The user sets

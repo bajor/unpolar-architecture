@@ -124,17 +124,22 @@ step 3 left open, for the release after the talk: "W R2 – redagowane w tle –
 queue, zapis już zredagowanego" (in R2, redacted in the background, a queue,
 the already redacted text is written).
 
-1. **Off the tap path.** A minus tap queues the marked item and its OK
-   sample and returns at once. A background queue in the handler redacts
-   them with the three finders, and the store writes only the redacted
-   text. The 1 ms tap budget of step 3 no longer applies.
-2. **Fail closed, unchanged [design choice].** A timeout, a finder error, a
-   remaining match after the rescan, or a queue that ends with its process
-   stores the mark without text, as step 4 already does. The unredacted text
-   exists only in memory while it waits in the queue.
+1. **Off the tap path.** A minus tap commits the mark without text at once,
+   the metadata-only mark section 9 already allows, queues the marked item
+   and its OK sample, and returns. A background queue in the handler redacts
+   them with the three finders, and only the redacted text is added to the
+   stored mark **[design choice]**. The 1 ms tap budget of step 3 no longer
+   applies.
+2. **Fail closed, unchanged.** When redaction times out, fails, leaves a
+   match after the rescan, or the process ends before it finishes, the mark
+   stays without text, as step 4 already does. The unredacted text exists
+   only in memory while it waits in the queue.
 3. **Still open.** The queue's bound, the timeout and the `redactor` ledger
    entry are set from the 33.18 re-run with all three finders, when the
    release after the talk schedules collection (task 026c steps 1 and 2).
+   Then the `Capture` contract of section 7 takes the mark first and its
+   text after, and PRIV-01's `redaction_p95_ms_per_item` becomes the
+   queue's bound.
 
 Rejected: a tap budget that the floor devices meet (option A of 2026-12-05),
 because the tap would wait for redaction.

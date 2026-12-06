@@ -203,7 +203,8 @@ page --> [site plugin] --> {item text} --> [classifier] --> dim or show
    off the classify path. **[design choice]** p95 at most 1 ms per item of up
    to 2,000 characters on the floor iPhone, no model shipped by the app, and
    at most 1 MB steady in the handler (ledger entry `redactor`). **The 1 ms
-   target is not feasible and must change before R1.** **[measured, data
+   target is not feasible; for R2 the owner moved redaction off the tap path
+   (end of this step).** **[measured, data
    detector only]** p95 for one 2,000-character item is 8.24 ms on the floor
    iPhone, which this budget names, 2.3 to 10.4 ms on the floor iPad and 2.0
    to 9.1 ms on the floor Mac, and an item with **no** personal data still

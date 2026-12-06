@@ -473,9 +473,10 @@ set from single-case runs would put **every item in normal sustained use
 above budget**, and this governor would step down and then pause ML during
 ordinary scrolling. The budget belongs to the steady state: the owner set
 `item_latency_p95_max_ms` to 5,000 ms on 2026-12-06, above the sustained
-one-question iPhone cost of about 1.7 to 1.8 s at a 256-token state
-**[computed]**, and card 079 measures it at the storage window
-([ADR-0057](adr/0057-five-seconds-per-post.md)).
+one-question iPhone cost of about 2.1 s at a 256-token state
+**[computed: the warm 1,339 ms times the sustained-to-warm ratio measured
+at ten questions]**, and card 079 measures it in the scroll session, at
+the storage window ([ADR-0057](adr/0057-five-seconds-per-post.md)).
 
 **[measured, 2026-11-27] Thermal state is corroboration, not a trigger.**
 The same session reached `fair` only at ten minutes and `serious` at
@@ -516,51 +517,77 @@ cannot be constructed.
 
 | Setting | Default | Range | What it bounds |
 |---|---|---|---|
-| Timeout | 5 s | 2 to 30 s, in 1 s steps **[design choice]** | How long after it was seen a post can still get a decision |
-| Window | 10 posts | 1 to 10 | How many of the posts seen most recently wait for a decision |
+| Timeout | 5 s | 3 to 30 s, in 1 s steps **[design choice]** | How long after it was seen a post can still get a decision |
+| Window | 10 posts | 1 **[design choice]** to 10 | How many of the posts seen most recently wait for a decision |
 | Cache size | 2,000 entries **[design choice]** | 100 to 10,000 **[design choice]**, and never over 2.0 MB | How many asked questions the handler remembers |
 
-1. **Seen.** The content script numbers an item, increasing within an
-   activation, when it enters the viewport or the prefetch window after it
-   was outside both, and notes when. Its deadline is that moment plus the
-   timeout.
-2. **Window and deadline in the background.** The background holds at most
-   the window's items of the active tab. A newly seen item that finds the
-   window full pushes out the pending item with the lowest number, and an
-   item past its deadline is dropped before it is sent. Each item of a
-   native message carries its number and the milliseconds left to its
-   deadline, and the handler sets the deadline on its own clock when the
-   message arrives, so the two processes never compare clocks **[design
+1. **Seen.** The content script gives each sighting of an item the next
+   number of its activation: an item that enters the viewport or the
+   prefetch window after it was outside both is a new sighting. Items seen
+   at once are numbered prefetch items first and visible items last, so the
+   visible ones get the highest numbers. A sighting's deadline is its
+   wall-clock time plus the timeout. Every `Activated` (30.2) numbers and
+   dates all items of the page again, because the user has just returned to
+   it.
+2. **Window.** With H the highest number so far, only sightings numbered
+   above H minus the window are asked. The background drops a pending item
+   at or below that line or past its deadline, and every native message
+   carries H and each item's number and deadline as wall-clock milliseconds.
+   JavaScript's `Date.now()` and the handler's `Date()` read the same device
+   clock, and the handler treats a deadline further away than the timeout
+   as now plus the timeout, so a clock change cannot stretch one **[design
    choice]**.
 3. **Checks in the handler, in order.** Before a decode the executor checks
    (a) the probability cache: a hit answers the item without a decode;
    (b) the activation token (30.2): an item of an older token is answered
-   `superseded`; (c) the deadline: an item past it is answered `expired`;
-   (d) the window: an item whose number is not among the window's highest
-   the handler has received for the newest token is answered `superseded`.
-   Only an item that passes all four is decoded, and a decode that started
-   is never interrupted.
-4. **Late results.** The content script never presents a decision that
-   arrives after its item's deadline: the item stays visible without a
-   decision, and its probabilities, already in the cache, answer it when it
-   is seen again **[design choice]**.
-5. **The cache.** The probability cache of
+   `superseded`; (c) the deadline: an item with less time left than the
+   executor's last decode took is answered `expired`, because its result
+   would arrive late; (d) the window: an item numbered at or below the
+   highest H the handler received for the newest token minus the window is
+   answered `superseded`. Only an item that passes all four is decoded, and
+   a decode that started is never interrupted.
+4. **One reply per message.** A native message is answered once, when all
+   its items are resolved, so a decided item would wait for the decodes
+   after it. Before each decode the executor takes now plus its last decode
+   time as the decode's end; when that end is past the deadline of an item
+   of the same message that is already decided, it answers the message and
+   returns the items it has not started as `deferred`, and the background
+   puts them back into pending with their numbers and deadlines
+   **[design choice]**.
+5. **No retry within a sighting.** An item answered `superseded` or
+   `expired` is not asked again until its next sighting, which asks it
+   again or hits the cache. A post that stays on screen past its deadline
+   therefore stays undimmed: the user has had it in view for the timeout.
+6. **Late results.** The content script never presents a decision that
+   arrives after its item's deadline, so a post never dims while it is read;
+   the decision's probabilities, already in the cache, answer the next
+   sighting **[design choice]**.
+7. **The cache.** The probability cache of
    [section 9](09-data-architecture.md#cache-identity-and-lifetime) is one
    least-recently-used list in the handler. A hit moves its entry to the
    front; a new entry goes to the front, and when the list holds the user's
-   size or its bytes would pass the 2.0 MB of ledger entry `result-cache`,
-   entries leave from the back. Lowering the size evicts from the back at
-   once. The governor still drops the whole cache at 80% of the cap (29.9).
-   **[assumption]** An entry costs at most about 200 bytes, so 10,000 fit in
-   2.0 MB; PERF-03 measures it.
+   size, or its own count of key, value and per-entry bytes would pass the
+   2.0 MB of ledger entry `result-cache`, entries leave from the back.
+   Lowering the size evicts from the back at once. The governor still drops
+   the whole cache at 80% of the cap (29.9). **[assumption]** An entry costs
+   at most about 200 bytes, so 10,000 fit in 2.0 MB; the handler's peak in
+   PERF-01 with a full cache shows it.
+8. **Where the settings are read.** The handler reads `DecisionSettings`
+   from the App Group store with each native message. The background gets
+   the timeout and the window in the answer to the revision check of
+   [section 6](06-plugin-architecture.md#choosing-sites) item 4 and passes
+   them to the content script with `Activated`, so a change made in the app
+   applies when Safari's page is next shown.
 
-Example **[computed from M-2026-11-27, defaults]**. On the floor iPhone a
-user scrolls past posts p1 to p12 in one second. The window keeps p3 to p12,
-and p1 and p2 are pushed out unasked. At about 1.8 s per post the handler
-decides two or three of the rest, visible ones first, within their 5 s, and
-answers the others `expired` without a decode; they stay visible. Scrolling
-back to p1 sees it again: it gets a new number and a new deadline, or a
-cache hit if it was decided before.
+Example **[computed from M-2026-11-27, defaults]**. One question on the
+floor iPhone takes about 2.1 s per post in a sustained session (1,339 ms in
+the warm sweep times the sustained-to-warm ratio 5,728 / 3,656, measured at
+ten questions). A user scrolls past posts p1 to p12 in one second, so H is
+12 and only p3 to p12 are asked; p1 and p2 are not decoded, wherever they
+wait. The handler decides two of the rest, visible ones first, within their
+5 s, and answers the others `expired` without a decode; they stay visible.
+Scrolling back to p1 is a new sighting: it gets a new number and deadline,
+or a cache hit if it was decided before.
 
 ## 29.10 Field data without telemetry
 

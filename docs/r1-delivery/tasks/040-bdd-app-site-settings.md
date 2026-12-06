@@ -42,9 +42,9 @@ accessibility tree.
   turns collection off in Settings and confirms without removal, then the
   choice is `off` and a store query returns every row; in another run,
   choosing removal in the same confirmation leaves none.
-- **B7.** Given a fresh install, when Settings open, then the timeout is
-  5 s, the window 10 posts and the cache 2,000 entries; when the user sets
-  the timeout to 31 s, the window to 11 or the cache to 10,001, then the
+- **B7.** Given a fresh install and the example `decision_wait`, when
+  Settings open, then the timeout is 5 s, the window 10 posts and the cache
+  2,000 entries; when the user sets the timeout to 31 s, the window to 11 or the cache to 10,001, then the
   value is refused and the stored setting is unchanged; when the user sets
   the window to 3, then the next activation asks at most the 3 posts seen
   most recently, and no sync record holds the setting
