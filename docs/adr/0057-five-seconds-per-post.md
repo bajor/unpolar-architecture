@@ -12,7 +12,8 @@ longest a decision for one post may take at p95, was `null`, and "the budget
 is a product decision, and a measurement alone does not set it". Facts:
 
 - **[measured, M-2026-11-27]** On the floor iPhone one question over a
-  256-token state takes 1,339 ms per post in the warm sweep. At ten
+  256-token state takes 1,339 ms per post in the warm sweep, a fresh
+  process per case with the model's pages already resident. At ten
   questions a continuous session settled at 5,728 ms against 3,656 ms warm,
   1.57 times, so one question takes about 2.1 s in a sustained session
   **[computed, assuming the ratio carries over to one question]**. The
@@ -64,7 +65,8 @@ size are settings in the app, each with a default and a hard maximum.
    design choice].** The active tab asks only the N posts it saw most
    recently. N is 10 by default and at most 10, and the user can lower it
    to 1. A post seen when N newer ones exist falls out and is not decoded,
-   wherever it waits, unless it is seen again.
+   wherever it waits, unless its decode already started or it is seen
+   again.
 4. **The cache is checked first and bounded [user requirement, 2026-12-06;
    the numbers are design choices].** Before any other check the handler
    looks the post up in the probability cache, and a hit is answered without
@@ -126,13 +128,14 @@ Gates in [section 20](../20-enforcement.md#203-gate-catalog):
 - PERF-10: a required device whose scroll session p95 is above 5,000 ms
   fails.
 - PERF-06: in the 200-item fixture feed only the window's newest sightings
-  are decoded, an expired or pushed-out item is answered without a decode
+  are decoded, a `Window` message follows each change of the newest
+  number, an expired or pushed-out item is answered without a decode
   and never presented, a message whose next decode would make a decided
   item late returns the rest `deferred`, and a revisited item is a cache
   hit; LRU tests: a hit moves to the front, eviction leaves from the back at
   the entry or byte bound, and lowering the size evicts at once;
   `DecisionSettings` construction tests accept each range's ends and reject
   one step outside them.
-- PERF-01: one case runs with the result cache filled to 10,000 entries and
-  stays within the 130 MB cap.
+- PERF-01: one case runs with the result cache filled to 10,000 entries,
+  which all fit, at most 2.0 MB above the same case with an empty cache.
 - CFG-01: `ConfigurationRevision` has no field for `DecisionSettings`.

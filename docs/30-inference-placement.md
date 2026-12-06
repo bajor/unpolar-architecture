@@ -298,11 +298,11 @@ Safari; rule 3 does not depend on it.
    interrupted, and its probabilities enter the cache. The cache key holds the
    item, question and model digests and no tab or token, so a later request
    for the same item is a hit.
-4. An item already cached when its message arrives is answered without
-   waiting for the executor. **[assumption]** This needs Safari to deliver a
-   native message while an earlier one is still running (30.9 item 11). If it
-   does not, a cached item waits for the running item, at most one item's
-   latency.
+4. A message whose items are all cached or of an older token on arrival is
+   answered without the executor; cached items beside decodes wait for its
+   reply. **[assumption]** This needs Safari to deliver a native message
+   while one runs (30.9 item 11), as `Supersede` and `Window` (29.9.1) do;
+   otherwise they wait for the running message.
 5. Correctness rests on the background's and the content script's token
    checks. The handler's checks only save decodes and latency.
 
@@ -323,10 +323,12 @@ and its visible items b1, b2 are in the probability cache.
 | 4.2 | a2 finishes | m4 is current: A gets commands for a1, a2; sends m6 (a5, a6) | m4 answered; a3 of m5 starts | a1 was decoded once, for t1, and served under t3 from the cache |
 | 6.3 | a3 finishes | m5 is current: A gets a3's command; m6's items are `expired` | a4 has 0.7 s left, less than a decode: `expired`; m5 answered; m6's a5, a6 `expired` | a4 to a6 stay visible undimmed until they are seen again (29.9.1 item 5) |
 
-If Safari does not deliver m3 while a1 runs (handler rule 4), B is served at
-2.1 s instead, still while active. A visit shorter than the running item,
-with nothing cached, gets no new decision: that is the cost of a decode that
-is not interrupted.
+If Safari delivers no message while one runs (handler rule 4), m3 and
+`Supersede(t2)` wait for m1: a2 of m1 is decoded for a token already
+superseded, until 4.2 s, and m3 is answered after B stopped being active at
+2.0 s and is discarded. A visit shorter than the running item, with nothing
+cached, gets no new decision: that is the cost of a decode that is not
+interrupted.
 
 ### Backend selection
 
@@ -432,7 +434,7 @@ before the load and refuses to load without it, with the lifecycle row of
 | Size | 575,619,136 bytes at Q8_0 for 40,000 kept tokens **[measured, M-2026-11-24]**, under the 600 MB cap, which also bounds the cut-off from above (29.3) |
 | Runtime | llama.cpp `b12110` built from source with `GGML_METAL=OFF` and `GGML_BLAS=ON` (30.2), CPU, weights mapped from the App Group container (`load_mode = MMAP`), `use_extra_bufts = false`, `kv_unified` on, `n_seq_max` 2 (the state and one question), `n_outputs_max` 2, `n_rs_seq` 0, one sequence per `llama_decode`. Measured shapes: `n_ctx` 1,024 with `n_batch` 512 and `n_ubatch` 64 or 128, 4 threads **[measured, M-2026-11-24]**; the qualifying run sets the values that reach `perf/budgets.yaml` |
 | Memory | Peak **118.3 MB** on the floor iPad with `n_ctx` 1,024, `n_ubatch` 64 and ten active filters over a 358-token state, repeated over three fresh processes, against the 130 MB cap; 112.1 MB at `n_ctx` 512 with `n_ubatch` 64, 125.5 MB at `n_ctx` 1,024 with `n_ubatch` 128, and 138.9 MB at `n_ctx` 2,048 with `n_ubatch` 128, which is over the cap **[measured, M-2026-11-24, app process]**. Of the total, the vocabulary is 14.7 MB and the two recurrent states are 40.4 MB. Ledger in 29.4 |
-| Latency | Per item, ten real Polish filters with the state read once: **2,930 ms** at `n_ctx` 1,024 and `n_ubatch` 64 and 2,428 ms at `n_ubatch` 128 over a 358-token state, 2,846 ms over a 407-token state and 2,077 ms over a 231-token state **[measured, M-2026-11-24, floor iPad]**. A question costs 164 to 196 ms whatever the state length, so the cost is the state prefill once plus a constant per filter (30.5 item 10). The floor iPhone, measured 2026-11-27, takes **4,170 to 4,400 ms** per item for ten Polish filters over a 256-token state in three fresh processes, and 1,339 ms with one filter, the most an iPhone or iPad page asks since [ADR-0045](adr/0045-one-filter-per-domain.md) ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)) |
+| Latency | Per item, ten real Polish filters with the state read once: **2,930 ms** at `n_ctx` 1,024 and `n_ubatch` 64 and 2,428 ms at `n_ubatch` 128 over a 358-token state, 2,846 ms over a 407-token state and 2,077 ms over a 231-token state **[measured, M-2026-11-24, floor iPad]**. A question costs 164 to 196 ms whatever the state length, so the cost is the state prefill once plus a constant per filter (30.5 item 10). The floor iPhone, measured 2026-11-27, takes **4,170 to 4,400 ms** per item for ten Polish filters over a 256-token state in three fresh processes, and 1,339 ms with one filter in the warm sweep before them, the most an iPhone or iPad page asks since [ADR-0045](adr/0045-one-filter-per-domain.md) ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)) |
 | Fallback inside the profile | None: there is no second model. The governor shrinks the prefetch window, then pauses, and items stay visible (29.9) |
 
 Rejected for iOS: pico as published (every iPhone run killed and iPad runs

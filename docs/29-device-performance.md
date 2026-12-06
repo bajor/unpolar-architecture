@@ -522,38 +522,45 @@ cannot be constructed.
 | Cache size | 2,000 entries **[design choice]** | 100 to 10,000 **[design choice]**, and never over 2.0 MB | How many asked questions the handler remembers |
 
 1. **Seen.** The content script gives each sighting of an item the next
-   number of its activation: an item that enters the viewport or the
-   prefetch window after it was outside both is a new sighting. Items seen
-   at once are numbered prefetch items first and visible items last, so the
-   visible ones get the highest numbers. A sighting's deadline is its
-   wall-clock time plus the timeout. Every `Activated` (30.2) numbers and
-   dates all items of the page again, because the user has just returned to
-   it.
+   number of its activation and dates it. An item has a sighting when it
+   enters the prefetch window from outside, and a new one when it enters
+   the viewport, so a post on screen always holds a newer number and
+   deadline than the prefetch items behind it, and a prefetch item that
+   expired is asked again once it is visible. Items seen at once are
+   numbered prefetch items first and visible items last. A sighting's
+   deadline is its wall-clock time plus the timeout. Every `Activated`
+   (30.2) numbers and dates all items of the page again.
 2. **Window.** With H the highest number so far, only sightings numbered
    above H minus the window are asked. The background drops a pending item
-   at or below that line or past its deadline, and every native message
-   carries H and each item's number and deadline as wall-clock milliseconds.
-   JavaScript's `Date.now()` and the handler's `Date()` read the same device
-   clock, and the handler treats a deadline further away than the timeout
-   as now plus the timeout, so a clock change cannot stretch one **[design
-   choice]**.
-3. **Checks in the handler, in order.** Before a decode the executor checks
-   (a) the probability cache: a hit answers the item without a decode;
-   (b) the activation token (30.2): an item of an older token is answered
-   `superseded`; (c) the deadline: an item with less time left than the
-   executor's last decode took is answered `expired`, because its result
-   would arrive late; (d) the window: an item numbered at or below the
-   highest H the handler received for the newest token minus the window is
-   answered `superseded`. Only an item that passes all four is decoded, and
-   a decode that started is never interrupted.
+   at or below that line or past its deadline. Each item travels in the
+   native message envelope with its number and its deadline as wall-clock
+   milliseconds, beside the activation token; `InferencePort` does not
+   carry them. Whenever H moves, the background sends `Window(token, H)`, a
+   native message with no items that is answered at once, at most one
+   outstanding, like `Supersede`. JavaScript's `Date.now()` and the
+   handler's `Date()` read the same device clock, and the handler treats a
+   deadline further away than the timeout as now plus the timeout, so a
+   clock change cannot stretch one **[design choice]**.
+3. **Checks in the handler.** When a message arrives, the handler answers
+   from the probability cache every item it holds and marks every item of
+   an older token `superseded`; a message with nothing left is answered at
+   once (handler rule 4 of 30.2). Before each decode the executor then
+   checks (c) the deadline: an item with less time left than a decode is
+   expected to take is answered `expired`, because its result would arrive
+   late, and (d) the window: an item numbered at or below the newest H the
+   handler holds for the newest token minus the window is answered
+   `superseded`. The expected decode time is the executor's last decode,
+   or, for the first item of a process, the profile's measured per-item
+   cost plus the model load time when the model is not loaded **[design
+   choice]**. A decode that started is never interrupted.
 4. **One reply per message.** A native message is answered once, when all
    its items are resolved, so a decided item would wait for the decodes
-   after it. Before each decode the executor takes now plus its last decode
-   time as the decode's end; when that end is past the deadline of an item
-   of the same message that is already decided, it answers the message and
-   returns the items it has not started as `deferred`, and the background
-   puts them back into pending with their numbers and deadlines
-   **[design choice]**.
+   after it. Before each decode the executor takes now plus the expected
+   decode time as the decode's end; when that end is past the deadline of
+   an item of the same message that is already decided, it answers the
+   message and returns the items it would still decode as `deferred`, and
+   the background puts them back into pending with their numbers and
+   deadlines **[design choice]**.
 5. **No retry within a sighting.** An item answered `superseded` or
    `expired` is not asked again until its next sighting, which asks it
    again or hits the cache. A post that stays on screen past its deadline
@@ -570,24 +577,29 @@ cannot be constructed.
    2.0 MB of ledger entry `result-cache`, entries leave from the back.
    Lowering the size evicts from the back at once. The governor still drops
    the whole cache at 80% of the cap (29.9). **[assumption]** An entry costs
-   at most about 200 bytes, so 10,000 fit in 2.0 MB; the handler's peak in
-   PERF-01 with a full cache shows it.
+   at most about 200 bytes, so 10,000 fit in 2.0 MB; a PERF-01 case with a
+   full cache checks it.
 8. **Where the settings are read.** The handler reads `DecisionSettings`
    from the App Group store with each native message. The background gets
-   the timeout and the window in the answer to the revision check of
-   [section 6](06-plugin-architecture.md#choosing-sites) item 4 and passes
-   them to the content script with `Activated`, so a change made in the app
+   the timeout and the window in the native answer to the revision check of
+   [section 6](06-plugin-architecture.md#choosing-sites) item 4, which runs
+   on every visibility change and before a newly started background sends
+   its first `Activated`, and passes them to the content script with every
+   answer to that check and with `Activated`, so a change made in the app
    applies when Safari's page is next shown.
 
 Example **[computed from M-2026-11-27, defaults]**. One question on the
 floor iPhone takes about 2.1 s per post in a sustained session (1,339 ms in
-the warm sweep times the sustained-to-warm ratio 5,728 / 3,656, measured at
-ten questions). A user scrolls past posts p1 to p12 in one second, so H is
-12 and only p3 to p12 are asked; p1 and p2 are not decoded, wherever they
-wait. The handler decides two of the rest, visible ones first, within their
-5 s, and answers the others `expired` without a decode; they stay visible.
-Scrolling back to p1 is a new sighting: it gets a new number and deadline,
-or a cache hit if it was decided before.
+the warm sweep, a fresh process per case with the model's pages already
+resident, times the sustained-to-warm ratio 5,728 / 3,656 measured at ten
+questions). A user scrolls past posts p1 to p12 in one second. p1, seen
+first, reaches the idle executor at once and is decoded, because a decode
+is not interrupted. By the time it ends, H is 12, so p2 is answered
+`superseded` without a decode, and the executor takes the newest visible
+post next; its decode ends about 4.3 s, before that post's deadline, and a
+third would end after it, so the rest are answered `expired`. The page gets
+two decisions, p1 and one visible post; the others stay visible. Scrolling
+back to p1 is a new sighting: a cache hit.
 
 ## 29.10 Field data without telemetry
 

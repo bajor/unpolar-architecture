@@ -24,8 +24,9 @@ status: Planned
    [active-tab scheduler](../../30-inference-placement.md#active-tab-scheduling):
    only the foreground active tab submits, through its bounded queue, and a
    reply of an earlier activation token is discarded. Number each sighting
-   of an item, prefetch items before visible ones, ask only the window of
-   the newest sightings, send each item with its number and wall-clock
+   of an item, prefetch items before visible ones and again on entering the
+   viewport, ask only the window of the newest sightings, send
+   `Window(token, H)` when the newest number H moves, send each item with its number and wall-clock
    deadline and each message with the highest number, re-queue `deferred`
    items, and never present a decision that arrives after its deadline ([section 29.9.1](../../29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache), [ADR-0057](../../adr/0057-five-seconds-per-post.md)).
 2. Dim a covered item with the name of its page's domain's filter, and on the
