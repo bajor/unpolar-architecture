@@ -1,0 +1,5 @@
+/ipad-review-import /Users/m/Downloads/2026-12-05-1631-odpowiedzi-review-r1.pdf   Przecxytaj notstki na csewono - zaimplementuj je w repo commit to main push. Odpowiedz mi na wszystkie pytania, uzyj skilla ipad-export-... i zrob mi kolejny export z odpowiedziami.
+
+---
+
+Your claude.ai usage limit has reset. Continue the task you were working on when the limit was reached; do not repeat work that is already complete.
