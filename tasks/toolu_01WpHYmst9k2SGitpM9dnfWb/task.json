@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01WpHYmst9k2SGitpM9dnfWb",
+  "agent_id": "a753c91e70da6c656",
+  "subagent_type": "general-purpose",
+  "task_description": "Review R1 group P cards",
+  "token_usage": {
+    "input_tokens": 144,
+    "cache_creation_tokens": 271265,
+    "cache_read_tokens": 14167732,
+    "output_tokens": 65819,
+    "api_call_count": 71
+  },
+  "started_at": "2026-12-06T15:50:04.614889+01:00",
+  "completed_at": "2026-12-06T16:00:26.757365+01:00"
+}

@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01QLTsgesJXAdooPjgJQnj3m",
+  "agent_id": "a4821eba317c48af0",
+  "subagent_type": "general-purpose",
+  "task_description": "Review R1 cards groups I and H",
+  "token_usage": {
+    "input_tokens": 186,
+    "cache_creation_tokens": 334714,
+    "cache_read_tokens": 22091997,
+    "output_tokens": 92064,
+    "api_call_count": 93
+  },
+  "started_at": "2026-12-06T15:50:28.7665+01:00",
+  "completed_at": "2026-12-06T16:04:02.446778+01:00"
+}

@@ -1,0 +1,1254 @@
+/ipad-review-export
+
+---
+
+<task-notification>
+<task-id>a406023de0dcc2805</task-id>
+<tool-use-id>toolu_019QgnAD5XiVdzxWbFZVffU2</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/e78fba9b-84d3-4189-83c0-42f2ed40c4e6/tasks/a406023de0dcc2805.output</output-file>
+<status>completed</status>
+<summary>Agent "Review R1 cards 001 to 050" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>**Review kart A–F po ADR-0055 (commit `555d3a9`)**
+
+Wszystkie ścieżki są względne do `/Users/m/repos/current/unpolar-architecture`. Skrót `T/` oznacza `docs/r1-delivery/tasks/`. Cytaty są skopiowane dosłownie i każdy sprawdziłem `grep`-em. Niczego w repo nie zmieniałem.
+
+---
+
+**1. 026c blokuje cały główny łańcuch: czeka na powtórkę 33.7, której nikt nie ma w planie**
+- kind: wall · severity: **blocker**
+- evidence:
+  - `docs/adr/0055-inference-only-until-dss-2027.md:70` "Card 026c sets `storage_token_limit` and its unit from the 33.7 re-run."
+  - `T/026c-collection-decisions.md:50` "at ten answers per filter, and the larger pair the 33.7 re-run at five"
+  - `T/026c-collection-decisions.md:65` "Do not invent a number, run a new measurement or raise a cap to make a value"
+  - `docs/33-r1-experiments.md:212` "a state at candidate windows from 128 to 768 pico tokens". Metoda nadal liczy okno w tokenach pico, a nowa jednostka to tokeny aktywnego modelu.
+  - `T/026c-collection-decisions.md:49` "192 pico tokens" kontra `:27` "`storage_token_limit` is counted in that model's tokens".
+  - `T/026c-bdd-collection-decisions.md:34` "**B1.** Given section 31.2 step 3, when the redaction budget is read, then". Wartości redakcji czekają na 33.18 (`:67` w 026c), a 33.18 według ADR-0055:115 nie jest uruchamiane przed R1.
+  - `docs/r1-delivery/README.md:200` "[026a]--&gt;[026c]--&gt;[030]--&gt;[031]--&gt;[032]"
+- impact: 030 i wszystko za nim (od 037 do 050, 072a…079, 057…065) czeka na decyzję właściciela i pomiar, którego nie ma w żadnym planie. Do tego 026c-bdd w obecnym brzmieniu nie przejdzie. Żadna karta od 030 do 050 nie używa `storage_token_limit`.
+- fix: zdjąć 026c z głównego łańcucha (030 → `026a-bdd`, a 072a, 074 i 079 dostają jawne `026c-bdd`), zaplanować powtórkę 33.7 w nowej jednostce jako krok właściciela i usunąć z 026c-bdd scenariusze B1–B3, B6 i A3.
+
+**2. Okno stanu (state window) i `item_text_byte_cap` nie mają karty, która je wdraża ani mierzy**
+- kind: ticket · severity: high
+- evidence:
+  - `docs/30-inference-placement.md:629-630` "`DecisionKit` cuts the" / "state to `storage_token_limit` tokens of the active model's own tokenizer". Żadna karta grupy I (066–072, 078) nie zawiera tego cięcia, a 072 ma `depends_on: ["070-bdd"]` i nie czeka na 026c.
+  - Odroczona `T/029-measured-capture-profile.md:25` "2. Set the versioned capture profile's tokenizer digest, storage token/byte limits" i `:30` "4. Make BUDGET-04/release validation reject missing, inconsistent or unmeasured". 029 była jedynym producentem `item_text_byte_cap`.
+  - Konsumenci: `T/044-bounded-browser-observation.md:23` "snapshot within the byte" oraz `T/045-bdd-x-extraction-and-identity.md:37` "Given a post longer than `item_text_byte_cap`".
+  - `docs/09-data-architecture.md:205` "the pico tokenizer's digest, `storage_token_limit` and `item_text_byte_cap`, with". Ta sekcja nadal zakłada tokenizer pico, co kłóci się z 30.5.
+  - `docs/20-enforcement.md:141` (BUDGET-04, gate R1) "`Capture` tests enforce the". Testy `Capture` są odroczone.
+- impact: DecisionKit nie ma karty, która tnie stan. Byte cap trafi do kodu jako wartość z fixture, a release odrzuci go przez BUDGET-03, bo `null` lub wartość bez pomiaru nie przechodzi. BUDGET-04 nie ma w R1 nikogo, kto by go egzekwował.
+- fix: dodać cięcie okna stanu do 072 albo nowej karty 072b z `depends_on` na `026c-bdd`, dodać kartę pomiaru `item_text_byte_cap` i przepisać BUDGET-04 oraz 09 „Capture window” na wariant R1.
+
+**3. Follow-upy kart, które commit przepisał, nadal wymagają usuniętego zachowania, a protokół nie przewiduje wyjścia**
+- kind: inconsistency · severity: high
+- evidence (commit zmienił tylko 071-bdd i 074-bdd):
+  - `T/038-bdd-preference-revisions-and-status.md:54` "`SetCollection(on)` commits, then every `On` site reports collection, and"
+  - `T/039-bdd-extension-popup.md:70` "- Show \"Minus still saves.\" while collection is off: B7 fails."
+  - `T/040-bdd-app-site-settings.md:41` "- **B6.** Given collection on and synthetic collected rows, when the user"
+  - `T/042-bdd-page-activation-and-refresh.md:73` "- Keep the sample pool after a refresh reports collection off: B7 fails."
+  - `T/003-bdd-authoritative-state-freshness.md:36` "immediately before the capture commit decides last.", podczas gdy 003:22 mówi już "before the extension reads a page or presents a decision".
+  - `T/005-bdd-capture-contract-approval.md:29` "no capture-time step". 005 dostarcza teraz tylko krok 4.
+  - `docs/r1-delivery/bdd-follow-ups.md:269` "A follow-up never edits a scenario, marks a step pending or changes a" i `:281` "1. Each scenario its card lists exists with the tags above, or the handoff"
+- impact: agent follow-upu dostaje sprzeczne polecenia: ADR-0055 4.5 każe „drop”, a protokół wymaga, żeby każdy wymieniony scenariusz istniał, i zabrania edycji. Każda niejasność zatrzymuje łańcuch na tym follow-upie.
+- fix: przyciąć te follow-upy już teraz w tym repo, tak jak 074-bdd, i dopisać do `bdd-follow-ups.md` regułę: scenariusz oznaczony jako poza zakresem przez ADR-0055 lub kartę 001 nie należy do listy w Acceptance.
+
+**4. 041 nie pyta o zbieranie i pomija iCloud, ale jej źródło, gate i follow-up nadal tego wymagają**
+- kind: inconsistency · severity: high
+- evidence:
+  - `T/041-agreement-and-withdrawal-ui.md:26` "3. Ask no collection question: collection waits for the release after the"
+  - `T/041-agreement-and-withdrawal-ui.md:31` "4. Leave out the iCloud sync disclosure: sync waits for the release after the"
+  - `docs/31-privacy-consent-and-legal-notices.md:382` "first asks whether unpolar should collect what the user marks". Sekcja 31 nie była edytowana od 2026-12-01.
+  - `docs/31-privacy-consent-and-legal-notices.md:364` "turn it off. R1's first agreement version already names iCloud, so no"
+  - `docs/20-enforcement.md:163` (LEGAL-01, stage B R) "on an account with no collection answer, onboarding then asks the collection choice"
+  - `T/041-bdd-agreement-and-withdrawal-ui.md:60` "- **B10.** Given the packaged summary, when its iCloud bullet is read, then" i `:98` "- Package a summary without the iCloud bullet: B10 fails."
+- impact: poprawna 041 nie przejdzie LEGAL-01 ani 041-bdd. Tekst zgody w R1, czyli summary i checkbox, który mówi „what I mark … personal model”, nie ma autorytatywnego brzmienia. ADR-0055 nie odnotowuje też skutku: sync w R2 zmienia dokumenty, więc każdy użytkownik będzie musiał ponownie zaakceptować zgodę.
+- fix: właściciel zatwierdza wersję 31.5 dla R1 (summary, checkbox, onboarding, item 7), w tym samym kroku przepisuje się LEGAL-01, a 041-bdd traci B5, B7, B10–B13 i ich deviations. Konsekwencję ponownej akceptacji trzeba zapisać w ADR-0055.
+
+**5. 008, 008-bdd, 012-bdd i 017-bdd przepuszczają `device-sync` w R1, wbrew REL-01**
+- kind: inconsistency · severity: high
+- evidence:
+  - `docs/20-enforcement.md:180` "fixtures reject an R1 `device-sync`, `feedback-collection` or `training-export` dependency"
+  - `docs/r1-delivery/agent-protocol.md:19` "`feedback-collection`, `device-sync`, `training-export`, training,"
+  - `T/008-registry-and-release-scope.md:27` "IDs/dependencies, an R1 edge to `training-export`". Odrzuca tylko `training-export`.
+  - `T/008-bdd-registry-and-release-scope.md:37` "depending on `device-sync` instead passes (REL-01," i `:67` "- Reject an R1 edge to `device-sync`: B3 fails."
+  - `T/012-bdd-release-aware-ci.md:50` "R1's sync cases are scheduled"
+  - `T/017-bdd-swift-targets-and-properties.md:47` "R1's `device-sync` target arrives"
+- impact: seeded deviation w 008-bdd wymusza akceptację krawędzi, którą REL-01 każe odrzucić. Gate rejestru nie zatrzyma `feedback-collection` ani `device-sync` w closure R1.
+- fix: 008 krok 3 ma odrzucać `feedback-collection`, `device-sync`, dokument importowanej strony i ścieżkę importu modelu, a B3 w 008-bdd, A3 w 012-bdd i A1 w 017-bdd trzeba odwrócić.
+
+**6. „Card 001 reconciles” to praca wielokrotnie większa niż jedna karta, a 001-bdd sprawdza stary zakres**
+- kind: wall · severity: high
+- evidence:
+  - `docs/adr/0055-inference-only-until-dss-2027.md:80-81` "Card 001 reconciles the kept cards with this record" / "before feature work starts."
+  - `T/001-r1-delivery-contract.md:35` "list, card by card, the". To 95 kart i 95 follow-upów plus specyfikacja okna stanu, a dokumenty 06, 07, 31 i gate'y LEGAL-01, BUDGET-04 i FORM-01 nadal opisują zbieranie w R1.
+  - `T/001-r1-delivery-contract.md:58` "group I kept separate from the collection contract."
+  - `T/001-bdd-r1-delivery-contract.md:41` "scheduled prebuilt defaults and validated imports as model assets." i `:43` "it maps to the `device-sync` scope of group K and its gate cases, and no"
+- impact: karta, która ma się zmieścić w 15-minutowym review, uruchamia się po całej grupie P, czyli w trakcie przerwy, i działa na zaimportowanej kopii. 001-bdd B5 i B6 nie przejdą na poprawnie uzgodnionym kontrakcie, a od 001-bdd zależy wszystko dalej.
+- fix: zrobić to uzgodnienie teraz w tym repo architektury (punkty 3–5 tego raportu), a 001 zostawić weryfikację. B5 i B6 w 001-bdd przepisać na „no import, no sync in R1”.
+
+**7. 050 utwardza operacje, które w R1 nie istnieją w miejscu, gdzie karta stoi w łańcuchu**
+- kind: ticket · severity: high
+- evidence:
+  - `T/050-x-lifecycle-failures.md:24` "during representative pending operations"
+  - `T/050-x-lifecycle-failures.md:31` "Assert stale work cannot bind to another item/session, duplicate a receipt or"
+  - `T/050-bdd-x-lifecycle-failures.md:30` "- **B1.** Given a pending mark on an X post, when the page navigates within"
+  - Read first wskazuje odroczoną 043. Kolejność: 072a ma `depends_on: ["050-bdd", "072-bdd"]`, a inferencja na X pojawia się dopiero w 075.
+- impact: w chwili wykonania 050 na ścieżce X nie ma pending marks, receipts ani requestów inferencji. Karta albo nie ma czego testować, albo agent wymyśli zakres. Prawdziwe ryzyko w R1, czyli spóźnione decyzje i polecenia dim po nawigacji SPA, w kilku kartach lub przy cofnięciu zgody, nie ma karty.
+- fix: przenieść 050 za 075 (`depends_on: ["075-bdd"]`, a 072a → `045a-bdd`) i przepisać jej przypadki na requesty inferencji i `PresentationCommand`.
+
+**8. FORM-01 nie ma w R1 ani jednego zarejestrowanego modelu**
+- kind: ticket · severity: high
+- evidence:
+  - `docs/20-enforcement.md:172` "Activation and capture state machines hold their invariants"
+  - `T/025-mutation-and-formal-tooling.md:37` "Tasks 033/036 register and execute their real local-capture models afterward." i `:47` "check the real local-capture model introduced with task 033."
+  - Odroczona `T/077-model-import-and-rollback.md:34` "FORM-01's model activation case and the rollback journey pass". Żadna aktywna karta poza 025 nie wspomina FORM-01 ani TLA+.
+- impact: model aktywacji, którego R1 potrzebuje dla REQ-MODEL-ATOMIC przy prepared defaults i odmowy z DEC-02 w `ActivationTransition`, nie ma właściciela. FORM-01 w R1 to pusty selektor, a protokół każe go wtedy oblać.
+- fix: przypisać model aktywacji TLA+ i `ActivationTransition` do 072a albo nowej karty w grupie I, a w 025 wskazać ją zamiast 033 i 036.
+
+**9. Release-compatible route i realna ścieżka X miały właściciela tylko w odroczonych 049 i 059**
+- kind: ticket · severity: high
+- evidence:
+  - `T/020a-safari-fixture-route.md:31-32` "Assign release-compatible route qualification to the actual X journeys" / "in task 049 and performance task 059, before release tasks 063/064 consume"
+  - `T/039-extension-popup.md:35` "fixtures; task 049 supplies the first real-site switching journey."
+  - `T/040-app-site-settings.md:34` "042/043, and task 049 verifies actual X switching."
+- impact: 063 i 064 konsumują dowody, których nikt nie wytworzy, więc release zablokuje się dopiero na samym końcu. Pierwsza podróż na X z zamkniętą aplikacją też nie ma właściciela.
+- fix: przenieść kwalifikację route'u i X journey do 075 i 079, a w 020a, 020a-bdd A2 oraz w 039, 040 i ich follow-upach podmienić odwołania na te karty.
+
+**10. 020 definiuje komunikaty zbierania i zakazuje pola, którego wymaga `PresentationCommand`**
+- kind: inconsistency · severity: medium
+- evidence:
+  - `T/020-r1-message-contracts.md:21` "1. Define current settings, consent-status and collection message shapes in"
+  - `T/020-r1-message-contracts.md:24` "model-generation, export-provider and training fields out of R1 messages."
+  - `docs/07-module-catalog-contracts.md:130` "policy revision, filter revision, model generation and request generation."
+  - `T/020-r1-message-contracts.md:37` "Ambiguous raw-text ownership, replay equality or normalization returns to task 005.", a 005 kroki 1–3 są odroczone.
+- impact: kształt komunikatów inferencji między stroną a natywną częścią (items → decyzje i polecenia prezentacji) w `shared/contracts` z CON-01 nie ma jawnego producenta. Niejasności tekstu pozycji nie ma kto rozstrzygnąć.
+- fix: w 020 zamienić „collection” na żądanie inferencji, `ItemDecision` i `PresentationCommand`, dopuścić model generation i skierować normalizację do 001.
+
+**11. Natywna kontrola autoryzacji z 043 nie ma następcy w R1, a 003 i 032 nadal mówią o capture**
+- kind: ticket · severity: medium
+- evidence:
+  - `T/003-bdd-authoritative-state-freshness.md:36` (patrz punkt 3)
+  - `T/032-consent-state-and-record.md:41` "Only the current accepted document set authorizes collection on this device, and"
+  - `T/032-consent-state-and-record.md:37` "Resolve deletion/withdrawal UI exceptions under task 002."
+  - Odroczona `T/043-native-write-authorization.md:25` "immediately before a capture or pending-fill transaction commits."
+  - Karty 072a i 075 nie zawierają żadnej kontroli consent ani stanu strony (grep po „consent”, „withdraw” i „authoriz” daje 0 trafień).
+- impact: handler może dalej wykonywać inferencję i zwracać decyzje po cofnięciu zgody w aplikacji. Linearization point z 003 nie ma implementacji.
+- fix: dodać do 072a sprawdzenie bieżącej autoryzacji z 032 przed wywołaniem engine'u i przed zwrotem decyzji, a w 032 zamienić „collection” na „reading and inference”.
+
+**12. 026a rozszerza narzędzia, które miała zbudować odroczona 026**
+- kind: ticket · severity: medium
+- evidence:
+  - `T/026a-prepublication-performance-comparison.md:21` "1. Extend tasks 018/026's native commands and task P09's history to compare"
+  - `T/026-collection-measurement-harness.md:24` "1. Add narrowly scoped host/device harness entry points for synthetic collection"
+  - `T/026a-prepublication-performance-comparison.md:10` "Extend the first-app measurements into repeatable collection checks."
+  - `T/026a-bdd-prepublication-performance-comparison.md:51` "Given the collection comparison cases this task delivered"
+  - `docs/r1-delivery/README.md:309` "comparisons to collection workloads before collection-core work proceeds."
+- impact: harness Safari fixture i synthetic bridge workloads, a także porównanie extension-paused z active, nie mają producenta. 026a albo zbuduje je bez mandatu, albo zakwalifikuje mniej, niż obiecuje.
+- fix: przenieść krok 1 karty 026 (bez przypadków zbierania) do 026a i przepisać A3 w 026a-bdd na przypadki R1.
+
+**13. 038 po edycji przeczy sama sobie co do stanu modelu**
+- kind: inconsistency · severity: medium
+- evidence:
+  - `T/038-preference-revisions-and-status.md:31` "whose model has not qualified or is unavailable shows that filtering is"
+  - `T/038-preference-revisions-and-status.md:46` "availability as the R1 enablement condition."
+  - `T/038-bdd-preference-revisions-and-status.md:43` "- **B5.** Given no model installed, current consent, granted access and a"
+  - `T/038-preference-revisions-and-status.md:50` "One revisioned state determines collection activation consistently for both UIs,"
+- impact: nie wiadomo, czy brak modelu zmienia `SiteStatus` (wtedy B5 nie przejdzie), czy tylko linię statusu. `AdoptCatalog` i „superseded documents” z Verification służą wyłącznie odroczonym importom.
+- fix: doprecyzować, że `SiteStatus` pozostaje `On`, a stan modelu idzie osobnym polem i linią z sekcji 6. `AdoptCatalog` w R1 ograniczyć do rejestru „seen”.
+
+**14. 037 zabrania tego, co nakazuje ADR-0041 (problem sprzed ADR-0055)**
+- kind: inconsistency · severity: medium
+- evidence:
+  - `T/037-site-catalog-generation.md:49` "and cannot make an incomplete or newly added site active by default."
+  - `T/037-site-catalog-generation.md:39` "catalog addition does not automatically activate that site for existing preferences."
+  - `docs/adr/0041-sites-on-by-default.md:39` "A site without a stored choice is on."
+- impact: agent może zakodować „off by default” dla witryny dodanej w aktualizacji, a 038-bdd B7 i 045a-bdd B1 wtedy nie przejdą.
+- fix: przepisać Verification i Acceptance 037 na „the catalog carries no activation state; `filter-settings` decides (on unless stored off)”.
+
+**15. Scenariusze aktywnych kart niosą tagi REQ odroczonego zakresu i kontrolkę minus**
+- kind: ticket · severity: low
+- evidence:
+  - `T/038-bdd-preference-revisions-and-status.md:28` "and B8 `@REQ-COLLECTION-CHOICE`. Commands go"
+  - `T/045-bdd-x-extraction-and-identity.md:29` "A3 `@REQ-MINUS-UNDO`."
+  - `T/045-x-extraction-and-identity.md:28` "4. Supply the presentation anchors for the dim and the minus control; the host"
+- impact: TRACE-01 może policzyć pokrycie porcji R2 jako dostarczone (016-bdd B3). Plugin X i kontrakt dostają anchor, którego R1 nie renderuje.
+- fix: usunąć tagi R2 ze scenariuszy kart R1 i oznaczyć anchor minus jako zakres R2.
+
+---
+
+**Checked and consistent**
+- Żadna z 190 aktywnych kart nie ma w `depends_on` karty odroczonej (sprawdzone skryptem). Siedem przepiętych kart z tego zakresu (003, 005, 026a, 030, 037, 044 i 050) wskazuje najbliższą zachowaną kartę, zgodnie z ADR-0055 i diagramem w README.
+- Fundament grupy B (009, 010, 010a, 011, 013, 015, 016) z follow-upami nie zawiera zachowań odroczonych. Wyjątkiem są tylko punkty REL-01 z punktu 5.
+- Ścieżka sites (036a → 045 → 045a) zgadza się z ADR-0038 i ADR-0044 (tylko X). 045a-bdd B1 i B5 zgadzają się z ADR-0041 (X jest on, `NeedsSafariAccess` bez zmiany przełącznika).
+- 021, 022 i 023 (bridge, smoke, cykl życia Safari) nie zależą od zbierania. „No persistent capture” w 023 jest zgodne z R1.
+- 030 i 031 nadal mają sens: R1 trwale przechowuje zgodę, przełączniki stron, filtry i cache prawdopodobieństw (`docs/09-data-architecture.md:7-11`).
+- 042 krok 4 (brak aktywnego filtra oznacza bezczynność po handshake) zgadza się z sekcją 6, punkt 7 aktywacji.
+- ADR-0045: żadna karta A–F nie dopuszcza dwóch filtrów na domenę. Licznik w popupie (039) idzie za regułą „one per domain of the site” z sekcji 6.
+
+Nie mogłem uruchomić checków z AGENTS.md (linki, REQ, YAML). Wszystko powyżej to odczyt tekstu i `grep`.</result>
+<usage><subagent_tokens>325486</subagent_tokens><tool_uses>75</tool_uses><duration_ms>600545</duration_ms></usage>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>a753c91e70da6c656</task-id>
+<tool-use-id>toolu_01WpHYmst9k2SGitpM9dnfWb</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/e78fba9b-84d3-4189-83c0-42f2ed40c4e6/tasks/a753c91e70da6c656.output</output-file>
+<status>completed</status>
+<summary>Agent "Review R1 group P cards" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>**Review grupy P (25 kart implementacyjnych, 25 follow-upów, 4 stuby redirect).** Nie edytowałem nic w repozytorium. Jedyny plik scratch to `$TMPDIR/gates.txt`.
+
+Dwóch rzeczy nie dało się dziś sprawdzić:
+- **Buildkite MCP nie widzi organizacji.** `user_token_organization` zwrócił `no organization found for the current user token`, a `list_pipelines org_slug=bajor` zwrócił `No organization found`. Nie wiem więc, jak dziś wyglądają kolejki i czy istnieje pipeline.
+- **Trasa do fizycznych urządzeń** pochodzi z notatek w memory z 2026-11-27. Nie uruchamiałem jej ponownie.
+
+## Findings (od największego wpływu na R1)
+
+**1. Główny łańcuch staje na 017a bez sprzętu ownera. README twierdzi, że brak signingu blokuje tylko P17.**
+- kind: wall · severity: **blocker**
+- evidence:
+  - `docs/r1-delivery/tasks/017a-device-lab-readiness.md:55` "Accept when every required device, development-signing and pre-publication execution"
+  - `017a-device-lab-readiness.md:27` "`linux-*` queues (Buildkite MCP); `device-lab` and `release` did not exist."
+  - `docs/r1-delivery/README.md:241` "signing route blocks only P17, P17-bdd, task 063, which depends on P17-bdd,"
+  - `docs/24-buildkite-automation.md:159` "| `release` | Separate self-hosted Mac with signing access |"
+  - `P15-buildkite-evidence-gates.md:57` "device is an owner action, and the affected step fails rather than passes."
+  - memory `ios-device-build-route.md:11` "`xcodebuild` still cannot target the physical devices on this Mac (the iOS"
+- impact: Brak urządzeń, development signingu lub agenta `device-lab` zatrzymuje łańcuch 018 → P09 → … → P16-bdd → 001. Od P15 każdy build PR failuje, więc nic się nie merguje. README sugeruje, że blokada dotyczy tylko gałęzi bocznej. Do tego `release` wymaga drugiego Maca, a owner ma jednego MacBooka Air M4.
+- fix: Owner robi dry-run 017a przed 2026-12-21, a README:239-242 mówi wprost, że brak urządzeń lub development signingu blokuje główny łańcuch.
+
+**2. P01 zależy od pipeline'u Buildkite połączonego z Entire. Dziś MCP nie widzi organizacji.**
+- kind: wall · severity: high (blocker, jeśli nie zostanie naprawione przed przerwą)
+- evidence:
+  - `P01-monorepo-and-architecture-import.md:57` "7. Create the `unpolar` Buildkite pipeline, connected to the Entire repository,"
+  - `P01…:62` "makes the observed check required and confirms that failed, blocked and"
+  - `docs/24-buildkite-automation.md:220` "integration is in preview and reports one aggregate check per pipeline."
+  - `P15-buildkite-evidence-gates.md:31` "Record the observed setup through the Buildkite MCP"
+  - obserwacja z 2026-12-06: komunikaty MCP podane na górze.
+- impact: P01 to pierwszy merge produktu. Bez dostępu do org i bez wymaganego checku cała grupa P stoi.
+- fix: Owner przywraca dostęp tokena do `bajor` i potwierdza `list_pipelines` przed 2026-12-21.
+
+**3. P09 każe uruchamiać pomiary na trzech urządzeniach przy każdym pushu, także dla docs-only i follow-upów. P13 dokłada wszystkie skille przy zmianie w `root` set.**
+- kind: wall/schedule · severity: high
+- evidence:
+  - `P09-device-performance-history.md:49` "exact code. Remove section 29.8.1's docs-only not-applicable outcome; only a"
+  - `P09…:103` "- The docs-only change requires fresh device runs."
+  - `docs/29-device-performance.md:396` "require physical checks on all three required devices. A docs-only or pre-app"
+  - `P13-trail-verification-gate.md:32` "means owning a changed file; a `root` set change affects all; task 009 adds"
+  - memory `ios-device-build-route.md:56` "image, so installs fail too, not only launches, and **developer mode being"
+- impact: Od P09 każdy push wymaga przebiegu baseline i candidate na trzech odblokowanych urządzeniach. Dotyczy to też scenario-only follow-upów i kart 001/003/005. Zmiana w `tools/repo` lub `Makefile` dokłada UX i visual skille obu aplikacji. To wąskie gardło całego 14-dniowego okna.
+- fix: Zachować wyjątek docs-only/scenario-only z dowodem affected-path albo uzyskać jawną zgodę ownera na ten koszt.
+
+**4. Przełącznika Safari extension nie da się zautomatyzować, a P10, P12 i P15 tego wymagają.**
+- kind: wall · severity: high
+- evidence:
+  - `P10-per-app-ux-verification.md:33` "accessibility tree on the simulator and the task 017a device route, and"
+  - `P12-per-app-visual-review.md:30` "2. Capture every existing R1 screen and the extension popup: iPhone and iPad"
+  - memory `section-33-stage2-manual-enable.md:16` "the Settings page that holds \"Allow Extension\" is a remote"
+  - memory `…:30` "Safari can therefore be watched but not navigated"
+- impact: Popupu i UI rozszerzenia nie da się uchwycić bez ręcznego włączenia na każdym urządzeniu i symulatorze. Na Macu sesja w tle nie nawiguje Safari.
+- fix: Dodać do 017a jednorazowy krok ownera (włączenie na floor devices i stałym zestawie symulatorów). P10 i P12 mają raportować wyłączone rozszerzenie jako blocked.
+
+**5. Uzgodnienie z ADR-0055 (karta 001) odbywa się po grupie P, więc grupa P wykonuje kroki dotyczące odroczonych funkcji.**
+- kind: inconsistency · severity: high
+- evidence:
+  - `README.md:11` "behavior are out of scope, and card 001 lists them before feature work."
+  - `tasks/001-r1-delivery-contract.md:5` `depends_on: ["P16-bdd"]`
+  - `docs/adr/0055-inference-only-until-dss-2027.md:80` "that behavior. Card 001 reconciles the kept cards with this record"
+- impact: Agent na P02, P04, P10 i P16 nie ma autorytatywnej listy kroków wyłączonych z zakresu. Findings 6, 7 i 9 wynikają z tego.
+- fix: Poprawić karty grupy P w tym repo teraz, zamiast czekać na 001.
+
+**6. P02 i P04 traktują odroczony `feedback-collection` jako komponent R1. P02 nadal umieszcza trim iOS w repo training.**
+- kind: ticket · severity: high
+- evidence:
+  - `P02-r1-component-layout.md:37` "| `feedback-collection` | `features/feedback-collection/` | feature |"
+  - `P02…:82` "lists exactly these modules with `target_release: R1`."
+  - `P04-feature-drift-skills.md:32` "`filter-settings`, `content-filtering`, `feedback-collection` and"
+  - `P04…:60` "that stores unredacted text"
+  - `agent-protocol.md:19` "`feedback-collection`, `device-sync`, `training-export`, training,"
+  - `P02…:50` "default in `et/unpolar/unpolar-training`" vs `ADR-0055:60` "so card 071 moves from the training repository, which R1 no longer"
+  - `P05-bdd-platform-drift-skills.md:54` "does not cover `model-management` and `device-sync`, which groups I and K"
+- impact: Powstaje folder, drift skill i changelog (P07) dla modułu, który REL-01 ma trzymać poza R1. P04 każe na disposable branchu napisać kod capture.
+- fix: Usunąć `feedback-collection` z P02 i P04, ewentualnie zostawić pusty skeleton z `release: R2` bez drift skilla. Poprawić P02 krok 3 oraz P02-bdd i P05-bdd.
+
+**7. Skill UX z P10 sprawdza odroczone ekrany, a pomija ekrany R1.**
+- kind: ticket · severity: high
+- evidence:
+  - `P10-per-app-ux-verification.md:36` "minus and undo, collected rows, removal, statistics), the skill checks that"
+  - `P10…:53` "entry, focus lost after removing a row, a swipe-only delete, and a site switch"
+  - `P10-bdd-per-app-ux-verification.md:41` "Given a disposable branch without the statistics screen"
+  - `ADR-0055:40` "mandatory agreement, the user's filters with the editor, \"Try it\" and the"
+  - `ADR-0055:73` "Onboarding asks no collection question, the extension shows no minus"
+- impact: Edytor filtrów, „Try it” i dim/reveal (074/075) nigdy nie będą sprawdzone. Skill będzie raportował „not present” dla ekranów, których R1 nie ma.
+- fix: Zastąpić listę ekranami R1 z ADR-0055 i przepisać seedy P10 i P10-bdd.
+
+**8. P12 ma seed bez kryterium, więc acceptance jest nieosiągalne.**
+- kind: inconsistency · severity: high
+- evidence:
+  - `P12-per-app-visual-review.md:46` "every row, a saturated background, and text truncated at the largest"
+  - `P12…:52` "Do not invent style rules beyond the criteria above."
+  - `P12…:58` "Each seeded problem is reported with screenshot, region and criterion."
+  - `P12-bdd-per-app-visual-review.md:64` "largest accessibility size, but its step 4 lists no criterion for it; until"
+  - `bdd-follow-ups.md:273` "A missing device, owner action, authorization or runner blocks the"
+- impact: Łańcuch zatrzymuje się na P12/P12-bdd, a P13 do P16 czekają.
+- fix: Owner przed 2026-12-21 dodaje kryterium truncation do P12 kroku 4 albo usuwa ten seed.
+
+**9. P16 każe wskazać tag repo training jako źródło `pico-t`, a ADR-0055 przeniósł je do inference.**
+- kind: inconsistency · severity: high
+- evidence:
+  - `P16-release-manifest-and-notes.md:37` "the training-repository tag that produced a derived artifact such as"
+  - `P16…:67` "An artifact without its contract version or producing tag fails."
+  - `P16-bdd-release-manifest-and-notes.md:42` "training-repository tag that produced it"
+  - `ADR-0055:57` "The iOS default `pico-t` is produced in the inference repository."
+- impact: B5 staje się regresją BDD-01 z błędnym polem. Manifest 063 albo failuje, albo ktoś wymyśli tag.
+- fix: Źródłem `pico-t` ma być tag repo inference z karty 071. Usunąć też „training pipeline” z P16:11.
+
+**10. P01a jest za duża na jeden review i nadal buduje odroczony chain `unpolar-training`.**
+- kind: ticket · severity: medium
+- evidence:
+  - karta ma 298 linii vs `README.md:129` "3. Produce one review-sized change per task. If it exceeds a 15-minute complete"
+  - `P01a-performance-reports-for-every-repository.md:222` "**Shared helpers.**"
+  - `P01a…:127` "and `unpolar-training`."
+  - `ADR-0055:117` "The performance reports of PERF-12 come from the product and inference"
+  - podobny problem: `P08-changelog-scenario-coverage.md:26` "Qualify a maintained Gherkin runner for Python" (runner, link, check, skill, BDD-01, tagi cross-repo). P09, P01 i P14 też wyglądają na większe niż 15 minut.
+- impact: Podział na podzadania dokłada kroki z merge gate i może dodawać kolejne seryjne przed 001. Chain training to praca odroczona.
+- fix: Podzielić P01a na trzy części: format i check, helpery i charts, listing na stronie. Usunąć chain training do czasu 066h.
+
+**11. PERF-12 nie ma zapasowego punktu egzekwowania, jeśli `entire trail create` pomija hooki Gita.**
+- kind: inconsistency · severity: medium
+- evidence:
+  - `P14-shared-checks-and-hooks.md:42` "gap; task 015's harness safeguard and task P15's CI become the enforcement"
+  - `P03c-product-performance-report-skill.md:70` "never to its Buildkite build, which has no checkout of that repository."
+  - `entire agent-help trail create`: "publish the local branch first; no separate commit or push is required."
+- impact: Przy tworzeniu traila PERF-12 może zostać po cichu pominięte, a CI go nie złapie.
+- fix: P14 ma wskazać safeguard harnessu z karty 015 jako jedyny fallback dla PERF-12.
+
+**12. P00 i P06 duplikują tę samą regułę.**
+- kind: inconsistency · severity: medium
+- evidence:
+  - `P00-simplicity-and-reuse-verification.md:59` "keeps readability checks and references this skill for simplicity and reuse."
+  - `P00…:64` "a copied validator when a suitable shared validator exists"
+  - `P06-readability-review-skill.md:33` "level per function, nesting depth, duplicated logic, abstractions or options"
+  - `P06…:46` "two components, and an unused parameter"
+- impact: Dwa skille przed każdym trailem zgłaszają te same findings. To łamie zasadę „one home”.
+- fix: Usunąć z P06 duplikację i abstrakcje z jednym callerem, a P06 ma się odwoływać do P00.
+
+**13. Scenariusz B5 w P01-bdd zakłada clone bez credentials, a Entire wymaga logowania.**
+- kind: inconsistency · severity: low
+- evidence:
+  - `P01-bdd-monorepo-and-architecture-import.md:48` "Given a clean public clone with no credentials"
+  - `docs/05-monorepo.md:38` "Entire requires authentication even for public"
+- impact: B5 nie przejdzie w takiej formie, jak jest napisany.
+- fix: Zmienić warunek na „clean clone with read-only credentials, no private dependency”.
+
+**14. Deterministyczne scenariusze `check_reports` mają tag `@agent`.**
+- kind: ticket · severity: low
+- evidence:
+  - `P01a-bdd-performance-reports-for-every-repository.md:35` "Every scenario carries `@task-P01a` and `@agent`, because each needs the"
+  - `P03c-bdd-product-performance-report-skill.md:33` "B1 to B7 and A3 also carry"
+  - `bdd-follow-ups.md:97` "`@agent` when it needs a fresh"
+- impact: Te scenariusze nie biegną jako regresja BDD-01 i każde uruchomienie zużywa model spend.
+- fix: Wprowadzić osobny tag dla scenariuszy wymagających checkoutu `unpolar-performance`, uruchamiany z pre-push.
+
+**15. Nieaktualne odwołania do usuniętej lub odroczonej pracy.**
+- kind: ticket · severity: low
+- evidence:
+  - `P09…:76` "The journey takes the Why of each regression and"
+  - `018-apple-target-skeletons.md:34` "P09, 026 and 026a extend the same"
+  - `018-bdd…:67` "which holds until task 083"
+  - `P07-component-changelogs.md:10` "The iOS app, the macOS app, the training"
+  - `docs/24-buildkite-automation.md:226` "owns this initial connection"
+  - `docs/05-monorepo.md:149` "task 006 qualifies"
+- impact: Agent szuka nieistniejącego journey repo i kart 026, 083 i 006.
+- fix: Jeden przegląd tych miejsc razem z findingami 5–9.
+
+## Checked and consistent
+
+1. `depends_on` zgadza się z diagramem README i z `bdd-follow-ups.md#order`. Cały łańcuch od P08-bdd przez P00-bdd…P07-bdd i 007 do P16-bdd jest spójny. P01a, P03b i P03c z follow-upami też. P17 zależy od P16-bdd, a 063 od P17-bdd.
+2. Mechanicznie sprawdziłem, że każdy gate ID z kart i follow-upów grupy P jest zdefiniowany w docs/20 (0 braków). Każdy użyty REQ jest w tabeli docs/02: DEVICE-FLOOR, EFFICIENCY, FREE, NO-COLLECTION, OPEN-SOURCE.
+3. Stuby 006, 014, 024 i 026b mają `status: Merged` i poprawny `merged_into`. P01-bdd, P14-bdd, P17-bdd i P09-bdd deklarują, że je pokrywają.
+4. Repozytoria docelowe się zgadzają: P00 w `bajor/skills`, P01a w `bajor/unpolar-performance`, P00-bdd i P01a-bdd w `et/unpolar/unpolar` (README:146, 159-161, card shape).
+5. `unpolar-performance` istnieje z rusztowaniem `reports/`, a `reports/README.md` wskazuje P01a jako przyszłe źródło formatu. Według memory z 2026-12-05 sesyjny `GH_TOKEN` może pushować. Inne harnessy (Codex, OpenCode) potrzebują własnego credentiala.
+6. `entire trail merge` sprawdza gate'y CI, a `--dry-run` kończy się kodem niezerowym (Entire CLI 0.12.2). To pasuje do acceptance P01 i P15.
+7. `create-verification-skill` i `maintain-verification-skill` są zainstalowane w `~/.agents/skills`. Mają `disable-model-invocation: true`, więc agent musi je przeczytać i wykonać ręcznie. Sformułowanie „Follow” w kartach to dopuszcza.
+
+## Grupa P: liczba kroków z merge gate i akcje ludzkie
+
+- **Liczba kroków:** 25 kart + 25 follow-upów = **50**, plus PR upstream w `bajor/skills` dla P06, razem **51 merge'ów** w trzech repozytoriach.
+  - Do startu 001 według `depends_on` są **42 kroki** czysto seryjne (21 + 21).
+  - P01a, P03b i P03c z follow-upami to **6 kroków**. Domyślna reguła README też je serializuje, bo nie są wymienione jako wyjątki.
+  - P17 i P17-bdd (**2 kroki**) idą równolegle i blokują dopiero 063.
+  - Podział P01a, P08 i P09 doda szacunkowo 4–8 kroków (szacunek).
+  - **Rachunek:** 42 kroki to około 3 merge'y dziennie w 14 dni na samą grupę P. Cały backlog to 190 zadań, czyli około 13,6 dziennie.
+- **Akcje ludzkie:**
+  - **Autoryzacje:** utworzenie repo i import (P01); zgody na dependencies dla pinów Python/YAML (P01), runnera Gherkin (P08) i parserów Swift/CSS (P11); merge w `bajor/skills` (P00, P06).
+  - **Buildkite:** pipeline połączony z Entire i oznaczenie checku jako required (P01).
+  - **Maintainer unblock niemal w każdej karcie produktu.** Prawie wszystkie dotykają `tools/repo/**`, `Makefile`, `AGENTS.md`, locków albo `verification_skills`, które są protected w docs/20:228+.
+  - **Sprzęt i signing:**
+    - urządzenia z Developer Mode, odblokowane przy każdym pushu od P09;
+    - development signing;
+    - agent `device-lab` na Macu z urządzeniami;
+    - agent user z `sudo log collect`;
+    - komponent iOS platform w Xcode (007, 017a);
+    - ręczne włączenie rozszerzenia Safari;
+    - osobny Mac `release`, App Store Connect i TestFlight (P17).
+  - **Decyzja ownera w P12** (finding 8).
+  - **Na każdym kroku:** niezależny review i autoryzacja merge'a oraz model spend na scenariusze `@agent`.</result>
+<usage><subagent_tokens>297899</subagent_tokens><tool_uses>73</tool_uses><duration_ms>622194</duration_ms></usage>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>a167dd8b19578618e</task-id>
+<tool-use-id>toolu_01Sq1aPAFEThMt7or9j63mxQ</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/e78fba9b-84d3-4189-83c0-42f2ed40c4e6/tasks/a167dd8b19578618e.output</output-file>
+<status>completed</status>
+<summary>Agent "Review pivot consistency in docs" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result># Review: czy architektura zgadza się z pivotem ADR-0055 (R1 tylko inference)
+
+ADR-0055 i oba commity zmieniły wiersze release'ów (2.0, 25.4, docs/01, README), REL-01, MODEL-05 oraz statusy kart. Nie zmieniły jednak części, z których agenci będą budować R1: tabeli zakresu gate'ów w docs/20.3, wierszy LEGAL-01, PRIV-03, MODEL-03, FILTER-01 i BUDGET-04, kontraktów w docs/07, flow zgody w 31.5, rejestru ryzyk docs/18, docs/03, 04, 10 i 12 ani ADR-ów, które ADR-0055 zmienia. W efekcie jest 17 findings. Dwa z nich to blockery: release gate R1 nadal wymaga funkcji, które R1 musi pomijać.
+
+---
+
+### 1. Zakres gate'ów R1 w 20.3 nadal obejmuje collection, imported sites i sync
+- **kind:** inconsistency · **severity:** blocker
+- **evidence:**
+  - `docs/20-enforcement.md:80` "local capture/undo/removal, local capture FORM-01, BUDGET-04"; ta sama linia: "Imported sites add SITE-02" oraz "also the sync cases: CFG-01"
+  - `docs/20-enforcement.md:94` "gate independently requires complete R1 coverage"; `:83` "Mixed gates run their shipped cases, not empty placeholder suites"
+  - po drugiej stronie: `docs/adr/0055-inference-only-until-dss-2027.md:113` "only deferred features need stay in the catalog and apply again when their"; `docs/20-enforcement.md:180` "fixtures reject an R1 `device-sync`, `feedback-collection` or `training-export` dependency, an imported site document and a model import path"
+- **impact on R1:** `target_release: R1` wybiera PAIR-01, VIEW-01, CFG-01, SITE-02, capture FORM-01 i BUDGET-04. W R1 te gate'y nie mają żadnych "shipped cases", a puste suite'y są zabronione. Release gate R1 nie może więc przejść, chyba że ktoś zbuduje funkcje, które REL-01 odrzuca.
+- **fix:** Podzielić wiersz R1 w tabeli "First required". Przypadki capture/undo/removal, imported sites i sync przenieść do wiersza R2 jako "deferred from R1 on 2026-12-06".
+
+### 2. LEGAL-01 i 31.5 nadal opisują onboarding z pytaniem o collection i ujawnieniem sync
+- **kind:** wall · **severity:** blocker
+- **evidence:**
+  - `docs/20-enforcement.md:163` "onboarding then asks the collection choice with neither answer selected"; ta sama linia: "every document and store declaration matches the system"
+  - `docs/31-privacy-consent-and-legal-notices.md:382` "first asks whether unpolar should collect what the user marks"; `:344` "captures are not in backups; iCloud sync, on by default, stores them"; `:313` "Privacy Policy. I understand that what I mark, the items unpolar keeps with"; `:364` "R1's first agreement version already names iCloud"
+  - po drugiej stronie: `docs/adr/0055-inference-only-until-dss-2027.md:73` "Onboarding asks no collection question, the extension shows no minus"; `docs/r1-delivery/tasks/041-agreement-and-withdrawal-ui.md:26` "Ask no collection question"; `:31` "Leave out the iCloud sync disclosure"
+- **impact on R1:** Karta 041 zbuduje umowę bez pytania o collection i bez sync. Gate LEGAL-01 (B R) oraz porównanie dokumentów z 31.5/31.6 tego wymagają, więc release R1 jest zablokowany. Druga konsekwencja nie jest nigdzie zapisana: założenie ADR-0043 (`docs/adr/0043-icloud-sync-ships-in-r1.md:44` "discloses sync, so no upgrade has to accept a changed agreement for it") przestaje działać. R2 wymusi ponowną akceptację umowy.
+- **fix:** Dopisać w 31.5 summary i onboarding dla R1. Rozdzielić journeys LEGAL-01 na R1 i R2. W ADR-0055 lub 31.5 zapisać, że R2 zmienia wersję umowy.
+
+### 3. Cięcie state window przypisano `DecisionKit`, ale żaden kontrakt, karta ani gate go nie dostarcza
+- **kind:** wall · **severity:** high
+- **evidence:**
+  - `docs/adr/0055-inference-only-until-dss-2027.md:67` "reads. `DecisionKit` cuts the state to it with the active model's own"; `docs/30-inference-placement.md:630` "state to `storage_token_limit` tokens of the active model's own tokenizer"
+  - `docs/07-module-catalog-contracts.md:92` "`InferenceRequest(items, siteId, domain, filterRevision, profile, artifactSet, contextRevision)`". Sygnatura nie zawiera limitu okna. Limit siedzi w budżetach produktu: `docs/specs/budgets.example.yaml:66` "capture_profile:"
+  - Karty inference repo 067, 068 i 072 nie wspominają okna ani cięcia (sprawdzone grepem). `docs/r1-delivery/tasks/001-r1-delivery-contract.md:38` ma tylko "specify the state window that `DecisionKit` cuts with the"
+  - Gate'y: `docs/20-enforcement.md:141` (BUDGET-04) "A stored row never holds more text than the storage window" oraz "a handler without the capture tokenizer stores metadata only"; `:149` (DEC-02) "over the item's stored-window text"
+- **impact on R1:** REQ-RUNTIME-PROMPTS w części "state window" nie ma właściciela implementacji w inference repo. Inference repo "depends on neither", więc nie ma skąd wziąć limitu. Jedyny gate testuje capture tokenizer, którego ADR-0055 4.4 każe nie budować.
+- **fix:** Dodać `storage_token_limit` do kontraktu `DecisionKit` (`contract/profiles.yaml` albo `InferenceRequest`). Dodać krok cięcia do karty 072 lub 067. Przepisać BUDGET-04 i DEC-02 na state window.
+
+### 4. MODEL-03 wymaga w R1 importu modelu, a REL-01 go zabrania
+- **kind:** inconsistency · **severity:** high
+- **evidence:**
+  - `docs/20-enforcement.md:125` "an import journey in SMK-01 activates a valid fixture model from a file"
+  - `docs/20-enforcement.md:180` "an imported site document and a model import path"
+- **impact on R1:** MODEL-03 to "MODEL gate" z R1 (`:80`). Albo SMK-01 nie przejdzie z braku journey importu, albo REL-01 nie przejdzie, bo ścieżka importu istnieje.
+- **fix:** Oznaczyć import journey w MODEL-03 jako R2. W R1 zostawić update journey i walidację bundled defaults.
+
+### 5. Kontrakt "Try it" przyjmuje tylko `RedactedText` z zebranych danych, a w R1 nie ma redactora
+- **kind:** wall · **severity:** high
+- **evidence:**
+  - `docs/07-module-catalog-contracts.md:100` "are `RedactedText` values from the user's own collected data"; `:94` "Only the redactor constructs `RedactedText`"
+  - `docs/20-enforcement.md:146` (FILTER-01) "try it on fixture rows"; `docs/context/glossary.md:17` "it runs a filter on the user's own collected rows"
+  - po drugiej stronie: `docs/adr/0055-inference-only-until-dss-2027.md:71` "runs the filter being edited over text the user types"; ADR-0055 `:74` "the redactor, the capture tokenizer and the collection"
+- **impact on R1:** Karta 074 krok 5 nie da się zaimplementować zgodnie z typem `PreviewRequest`. Typu wejściowego nie da się zbudować bez nieistniejącego redactora. Journey FILTER-01 testuje zachowanie z poprzedniego zakresu.
+- **fix:** W `FilterPreviewPort` wymienić `rows` na typ in-memory, którego nie da się utrwalić (wpisany lub wklejony tekst). Zaktualizować FILTER-01 i glossary.
+
+### 6. PRIV-03 i REQ-SENSITIVE-BY-DEFAULT nadal mówią, że sync jest "on by default from R1"
+- **kind:** inconsistency · **severity:** high
+- **evidence:**
+  - `docs/02-product-business-architecture.md:361` "on by default from R1, disclosed in the first-use agreement"; `docs/31-privacy-consent-and-legal-notices.md:63` "sync is on (on by default from R1), the user's own private iCloud"
+  - `docs/20-enforcement.md:171` "prove that a fresh install's sync setting is on after acceptance" oraz "on a Mac mark an item in the extension and see the row on the app's Collected data screen"
+  - po drugiej stronie: `docs/02-product-business-architecture.md:260` "R1 keeps each" / `:261` "device's sites and filters on that device."
+- **impact on R1:** REQ-SENSITIVE-BY-DEFAULT (filters) jest w pokryciu R1 w 25.4. Jego gate PRIV-03 (P B) wymaga sync i ekranu Collected data, których w R1 nie ma.
+- **fix:** W PRIV-03 oddzielić część R1 (App Group, backup exclusion, file protection dla filtrów i cache) od journeys sync i Collected data, które idą do R2. Doprecyzować "from R1" w REQ i w 31.1.
+
+### 7. Jednostka okna: tokeny aktywnego modelu czy tokeny pico, identyczne na wszystkich urządzeniach
+- **kind:** inconsistency · **severity:** high
+- **evidence:**
+  - tokeny aktywnego modelu: `docs/30-inference-placement.md:630` (cytat jak w finding 3); `docs/r1-delivery/tasks/026c-collection-decisions.md:27` "`storage_token_limit` is counted in that model's tokens"
+  - tokeny pico, niezależne od modelu: `docs/09-data-architecture.md:205` "the pico tokenizer's digest, `storage_token_limit` and `item_text_byte_cap`"; `:222` "each model counts its own tokens only to"; `docs/context/glossary.md:21` "The versioned, model-independent maximum stored prefix, identical across devices"; `docs/r1-delivery/tasks/026c-collection-decisions.md:49` "192 pico tokens"; `docs/02-product-business-architecture.md:371` "The item text is bounded only by the capture window"
+- **impact on R1:** Karta 026c ma zapisać decyzję ownera w jednostce, w której nie ma pomiaru. Bound z 33.7 to 192 pico tokens dla polskiego. Na iOS tokeny `pico-t` różnią się od tokenów pico, więc Mac i iPhone przeczytają różny tekst tego samego posta. Do tego zapis w 30.5 "capture cuts with the same function" przeczy zasadzie "capture runs with no model installed" (BUDGET-04).
+- **fix:** Owner wybiera jednostkę okna dla R1 i R2. Definicja ma jedno miejsce w 30.5, a 09, glossary i REQ-RUNTIME-PROMPTS do niego linkują.
+
+### 8. Rejestr ryzyk docs/18 nadal stawia "before R1 ships" przy funkcjach odroczonych
+- **kind:** wall · **severity:** medium
+- **evidence:**
+  - `docs/18-risks-and-unknowns.md:14` "Collection owner: qualify the [capture profile]"; `:22` "record the review outcome of the import screen and the optional host access before R1 ships"; `:72` "| CloudKit scheduling and account change (R1) |"; `:74` "| iCloud sync keeps sensitive data unreadable to others (R1) |"; `:78` "| Artifact signer trust (R1 import) |"
+  - po drugiej stronie: ADR-0055 decyzja 3, czyli te funkcje są odroczone
+- **impact on R1:** Reguła z nagłówka docs/18 brzmi: "An unknown budget or an unavailable check blocks the release that depends on it". Te pięć wierszy formalnie blokuje R1 na dowodach, których nikt nie zbierze. Pomiar 33.20 i karty sync są odroczone.
+- **fix:** Przy tych wierszach dopisać "(R2, deferred by ADR-0055)" i przenieść closing evidence do R2.
+
+### 9. Teksty UI w R1 zależą od sync i collection
+- **kind:** wall · **severity:** medium
+- **evidence:**
+  - `docs/02-product-business-architecture.md:60` "three, and only the first is synced through iCloud and asked on iPhone and"; `docs/20-enforcement.md:147` "and a Mac's filter holds at most three questions, of which only the first syncs"; `docs/r1-delivery/tasks/074-filter-editor-and-try-it.md:48` "the first is marked as the one synced"; `:56` "and that only the first syncs through iCloud while the others stay on"
+  - `docs/06-plugin-architecture.md:421` "The text is the R1 English"; `:430` "\"On. Collecting: minus saves what you mark.\""
+  - po drugiej stronie: `docs/02-product-business-architecture.md:260-261` (cytat jak w finding 6)
+- **impact on R1:** Edytor na Macu oznaczałby pierwsze pytanie jako "synced", a przycisk informacji mówiłby o iCloud. Popup pokazywałby linie o collection. LEGAL-01 wymaga "matches the system", więc to fałsz w UI R1.
+- **fix:** Zdefiniować dla R1 znaczenie "first question" i tekst informacji bez sync. W tabeli statusów 06 dodać wariant R1 bez linii o collection.
+
+### 10. Odroczenie [2/8] i [4/8] w 25 wycina też to, czego potrzebuje inference
+- **kind:** wall · **severity:** medium
+- **evidence:**
+  - `docs/25-roadmap.md:16` "The bootstrap rows below that serve only collection, in [2/8] and [4/8], are"; `:27` "[4/8 collection perf baseline]" nadal stoi w łańcuchu bootstrapu
+  - `:64` "collection PERF-03, PERF-04, PERF-05 and BUDGET-04"; `:66` "Device-lab agent, capture tokenizer/window, redaction and storage benchmarks, Safari scroll and battery harness"
+  - `docs/18-risks-and-unknowns.md:55` "Perf owner: qualify in PR [4/8], else proxies in CI plus human release review"; `:56` "Perf owner: working PERF-02 run on one device in PR [4/8]"
+- **impact on R1:** PERF-02 (N R) i PERF-03 to gate'y R1. Ich harness i ledger siedzą w wierszach, które teraz są "deferred", więc zostają bez właściciela.
+- **fix:** Rozbić [4/8] i [2/8]. Device-lab agent, Safari scroll i battery harness oraz PERF-03/04/05 zostają w R1. Do R2 idzie tylko capture tokenizer, redaction i storage.
+
+### 11. Rejestr licencji inference repo nie obejmuje wag pico, które czyta `decisions derive`
+- **kind:** wall · **severity:** medium
+- **evidence:**
+  - `agents/unpolar-inference/AGENTS.md:69-71` "Read only inputs that are `approved` in this repository's `licenses.yaml`" ... "the llama.cpp source and the vendored basal fixtures"
+  - `docs/14-licensing-strategy.md:78` "the vocabulary trim, GGUF export and corpus answers in the training repository"; `docs/specs/licenses.example.yaml:2-3` "the training repository's own for what training and derivation read"
+  - po drugiej stronie: `docs/r1-delivery/tasks/071-ios-default-derivation.md:22` "Implement the trim in the inference repository, as `decisions derive`"
+- **impact on R1:** Karta 071 nie przejdzie LIC-01 (stage I). Rejestr jest protected i żadna karta nie planuje dopisania `basal-omni-pico`. Bez tego nie powstanie `pico-t`, czyli domyślny model na iPhone i iPad.
+- **fix:** Dodać do karty 066c lub 071 wpis `basal-omni-pico` w `licenses.yaml` inference repo. Zaktualizować wiersz llama.cpp i opis rejestrów w docs/14 oraz `licenses.example.yaml`.
+
+### 12. Kilka miejsc nadal mówi, że `pico-t` robi training repository
+- **kind:** inconsistency · **severity:** medium
+- **evidence:**
+  - `docs/04-component-architecture.md:27` "R1 derivation (the vocabulary trim of the iOS default, before R1 ships inference)"
+  - `docs/08-ml-architecture.md:911-912` "for R1 it runs" / "only the vocabulary trim that produces the iOS default `pico-t` (8.10), with"
+  - `docs/30-inference-placement.md:837` "except the trim that"
+  - `agents/unpolar-training/AGENTS.md:12` "except the project's one-time vocabulary trim that produces the R1 iOS". Ten sam plik ma w nagłówku notkę "Deferred".
+  - `docs/adr/0036-separate-training-repository.md:78` "that R1 needs, `derive`, `check` and `package` for the iOS default"
+  - po drugiej stronie: `docs/adr/0055-inference-only-until-dss-2027.md:60` "so card 071 moves from the training repository"
+- **impact on R1:** Agent czytający 04 lub 8.11 jako "Read first" dostaje sprzeczne polecenie, gdzie robić trim. Dodatkowo karta 071 nadal mówi o "the inference tag the lock pins", a lock (`model-import.lock.json`) był plikiem training repo.
+- **fix:** Poprawić te miejsca, żeby wskazywały `decisions derive` w `et/unpolar/unpolar-inference`, a w ADR-0036 dodać notkę o zmianie.
+
+### 13. ADR-y zmienione przez ADR-0055 nie mają `amended_by` ani notki o zmianie
+- **kind:** inconsistency · **severity:** medium
+- **evidence:**
+  - `docs/adr/0043-icloud-sync-ships-in-r1.md:6` "# ADR-0043: iCloud sync ships in R1"; `:34` "1. **R1 ships iCloud sync [user requirement, 2026-11-29].**"
+  - `docs/adr/0035-imported-site-plugins.md:115` "10. **It ships in R1** with the rest of filtering"
+  - `docs/adr/0051-collection-is-the-users-choice.md:20` "The owner made collection a choice in R1."
+  - `docs/adr/0034-inference-ships-in-r1.md:5` "amended_by: \"0043 (iCloud sync ships in R1), 0049 (export and training ship in R2)\""
+  - reguła czytania starych ADR-ów (`docs/25-roadmap.md:139`) obejmuje tylko zmianę nazw z 2026-12-01
+- **impact on R1:** Wcześniejsze zmiany repo oznaczało w ADR-ach (np. 0034 ma "Amended on 2026-11-29"). Tym razem tego zabrakło. Karty linkują te ADR-y jako "Read first", więc agent widzi "[user requirement]" sprzeczny z ADR-0055.
+- **fix:** Dodać `amended_by: 0055` i jednozdaniową notkę na górze ADR-ów 0034, 0035, 0036, 0043 i 0051.
+
+### 14. docs/04 i inne nieedytowane dokumenty nadal planują collection i sync w R1
+- **kind:** inconsistency · **severity:** medium
+- **evidence:**
+  - `docs/04-component-architecture.md:20` "| `feedback-collection` | R1 |"; `:25` "| `device-sync` | R1 ("
+  - po drugiej stronie: `docs/specs/modules.example.yaml:83` i `:91` "release: R2  # deferred from R1 on 2026-12-06 (ADR-0055)"
+  - dalej:
+    - `docs/03-system-context.md:50` "R1 uses the local collection boundaries below and, since"
+    - `docs/07-module-catalog-contracts.md:22` "R1 collection is independent of the model handling and the sync that ship"; `:162` "Configuration (R1): committed --&gt; cloud-confirmed"
+    - `docs/10-critical-data-flows.md:10` "These are the complete V1 flows: R1 captures, infers,"; `:228` "R1, with iCloud sync on. The rules each step relies on are in"
+    - `docs/12-technology-decisions.md:29` "| Sync (R1, [ADR-0043]"
+    - `docs/22-apple-verification.md:215` "that its sync is the scheduled `device-sync`", co przeczy REL-01
+    - `docs/23-feature-maps-and-formal-verification.md:47` "| Configuration sync (`filter-settings`, `device-sync`), R1 |"
+    - `docs/29-device-performance.md:103` "Collection budgets and standalone capture-tokenizer memory are due before R1;"
+    - `docs/31-privacy-consent-and-legal-notices.md:494` "Rows, removal, optional retention and statistics ship with local capture in R1."
+    - `README.md:88` "R1 local collection and inference with prebuilt defaults and imports"
+- **impact on R1:** docs/04 jest jedynym źródłem ownership z kolumną Release. docs/22 i 23 definiują release verification i FORM-01 dla R1, więc agent może wciągnąć `device-sync` do R1.
+- **fix:** Dodać notkę ADR-0055 albo poprawić wiersze. Najpierw 04, 22 i 23, bo działają jak gate'y. Pozostałe mogą dostać notkę na poziomie sekcji, jak w 08 i 09.
+
+### 15. Backlog R2 nie zapisuje, że R2 zaczyna się od odroczonych kart R1
+- **kind:** inconsistency (także brak zapisanej intencji) · **severity:** low
+- **evidence:**
+  - `docs/r2-delivery/README.md:144` "[066e], [066f] and [071] (R1, training repository)"; `:98` "L0-02 also waits for the redactor (027-bdd)"
+  - po drugiej stronie: `docs/adr/0055-inference-only-until-dss-2027.md:53` "Section 25.4 schedules them in R2, the". Karty 066e, 066f i 027 są Deferred, a 071 jest w inference repo.
+- **impact on R1:** Brak bezpośredniego wpływu. Natomiast odroczona intencja, czyli kolejność "najpierw collection, imports i sync, potem utworzenie training repo w 066b, potem L0", nie jest zapisana w backlogu R2. L0 czeka na karty, których nic nie planuje.
+- **fix:** Przepiąć zależności L0 na odroczone karty (066b, 066e, 066f, 027) i zapisać je jako pierwszą grupę R2.
+
+### 16. Sekcja 33.2 nadal układa odroczone eksperymenty w etapach R1
+- **kind:** inconsistency · **severity:** low
+- **evidence:**
+  - `docs/33-r1-experiments.md:63` "Stage 2   [33.4 Safari handler] --&gt; [33.5 capture tokenizer]"; `:86` "| Task 029's bound, filter limits |". 33.7 rozstrzyga bound odroczonej karty 029.
+  - po drugiej stronie: `docs/adr/0055-inference-only-until-dss-2027.md:115` "Experiments 33.5, 33.14, 33.17, 33.18 and 33.20 belong to deferred scope and", z odwołaniem do 33.2
+- **impact on R1:** 33.5 nadal stoi na ścieżce stage 2, który według 33.2 decyduje o inference na iPhone. 33.7 wskazuje kartę 029 zamiast 026c.
+- **fix:** Wyjąć 33.5 z łańcucha diagramu i zmienić "What it decides" w 33.7 na kartę 026c.
+
+### 17. Ledger: stara liczba 7.0 MB w 29.x
+- **kind:** inconsistency · **severity:** low
+- **evidence:** `docs/29-device-performance.md:495` "product's 7.0 MB of steady entries meets." oraz `docs/29-device-performance.md:230` "6.0 MB steady: handler baseline 4.0"
+- **impact on R1:** Sam wniosek o guardzie (≤ 14.2 MB) nadal się trzyma, ale przykład liczy na nieaktualnej wartości.
+- **fix:** Zmienić na 6.0 MB.
+
+---
+
+### Checked and consistent
+- **Liczby backlogu:** 260 plików kart, w tym 66 `Deferred` (33 karty + 33 follow-upy), 190 `Planned` i 4 redirecty `Merged` (006, 014, 024, 026b). Lista 33 kart w ADR-0055 zgadza się 1:1 z kartami o statusie Deferred i z README backlogu ("256 → 190").
+- **Ledger po usunięciu redactora:** 29.4 podaje 121.8 i 329.6 MB, `memory-ledger.example.yaml` nie ma wpisu `redactor`, docs/30 podaje 329.6, karta O04 podaje 121.8. Wszystko zgodne, z wyjątkiem 29:495 (finding 17).
+- **Walidacja z AGENTS.md:** zero zepsutych względnych linków we wszystkich .md (mój skrypt z anchorami w `$TMPDIR`). Każdy użyty REQ ID jest zdefiniowany w tabeli docs/02. Wszystkie YAML i JSON w `docs/specs/` się parsują (YAML przez ruby). Buildkite `validate_pipeline` nie uruchamiałem, bo commity nie zmieniały pipeline'ów.
+- **Zakres release'ów:** wiersze R1, R2 i Premium w 25.4, tabela Releases w docs/01, 2.0 i README status są zgodne z decyzjami 2 i 3 ADR-0055.
+- **Odroczona intencja z AGENTS.md rule 1:** każdy element ma REQ w wierszu R2 albo Premium w 25.4: COLLECTION-CHOICE, MINUS-UNDO, SYSTEM-LABELING, MEASURED-RELEASE, MODEL-COMPARISON, PERSONAL-OPTIN, TRANSFER-CONSENT i PREMIUM-MODEL-HISTORY. Retention "off by default" jest zapisane w 25.4:146.
+- **REL-01 i registry:** tekst REL-01 zgadza się z konsekwencjami ADR-0055. `modules.example.yaml` przenosi `feedback-collection` i `device-sync` do R2. Example jest celem R2 (05:165), więc zależności modułów platformowych od modułów R2 nie są błędem.
+- **Szablony agentów:** `agents/unpolar/AGENTS.md`, `agents/unpolar-inference/AGENTS.md` (`decisions derive`), wiersz training repo w 05.1 i karta 071 zgodnie wskazują inference repo.
+- **Karty 041 i 074:** krok 5 w 074 oraz kroki 3–4 w 041 już stosują ADR-0055 4.3 i 4.4. Konflikt jest w dokumentach architektury, które te karty czytają (31.5, 07, 20), nie w samych kartach.</result>
+<usage><subagent_tokens>320886</subagent_tokens><tool_uses>101</tool_uses><duration_ms>677068</duration_ms></usage>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>ac103b462dc4dce6a</task-id>
+<tool-use-id>toolu_01D9yPJeh7FaJkCMnbbRbHgN</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/e78fba9b-84d3-4189-83c0-42f2ed40c4e6/tasks/ac103b462dc4dce6a.output</output-file>
+<status>completed</status>
+<summary>Agent "Review platform, privacy, release walls" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>Wynik review jest poniżej. Niczego w repozytorium nie zmieniałem. Findings piszę po angielsku, bo w tym języku jest repozytorium. Każdy cytat sprawdziłem `grep -F` pod podaną linią.
+
+## Findings (ranked by impact on shipping R1)
+
+**1. The R1 gate selection and the R1 gates still require collection, sync and imported sites**
+- kind: inconsistency · severity: blocker
+- evidence:
+  - `docs/20-enforcement.md:80`: "local capture/undo/removal", "Imported sites add SITE-02" and "also the sync cases: CFG-01"
+  - `docs/20-enforcement.md:94`: "gate independently requires complete R1 coverage"
+  - `docs/20-enforcement.md:163` (LEGAL-01): "onboarding then asks the collection choice with neither answer selected"
+  - `docs/20-enforcement.md:171` (PRIV-03): "prove that a fresh install's sync setting is on after acceptance"
+  - against `docs/adr/0055-inference-only-until-dss-2027.md:73`: "Onboarding asks no collection question"
+  - against `docs/adr/0055-inference-only-until-dss-2027.md:113`: "only deferred features need stay in the catalog and apply again when their"
+  - Section 31.8 (`docs/31-privacy-consent-and-legal-notices.md:503-511`) points R1 at these gates.
+- impact on R1: ADR-0055 changed only REL-01. The release gate still selects CFG-01, VIEW-01 and SITE-02 and needs the collection and sync journeys of LEGAL-01 and PRIV-03. An inference-only R1 therefore cannot pass release-verify, or agents will build the deferred features to make it pass.
+- fix: Rewrite the R1 row of 20.3 and the R1 cases of LEGAL-01, PRIV-03, SITE-01 and BUDGET-04 to the inference-only scope, and move their collection, sync and import cases to R2.
+
+**2. The legal and consent text still describes collection, sync and model import as R1, and kept card 062 tells agents to ship it that way**
+- kind: inconsistency · severity: high
+- evidence:
+  - `docs/31-privacy-consent-and-legal-notices.md:22`: "default from R1, with an off switch"
+  - `:148`: "R1 has the local collection path and classification"
+  - `:313`: "I understand that what I mark, the items unpolar keeps with"
+  - `:327`: "collecting is the user's choice, asked next"
+  - `:364`: "R1's first agreement version already names iCloud"
+  - `:417`: "imported models are the user's responsibility"
+  - `:418`: "for each item only the first part of its text, up to a fixed limit"
+  - `:419`: "including the capture tokenizer"
+  - `:494`: "Rows, removal, optional retention and statistics ship with local capture in R1."
+  - `docs/r1-delivery/tasks/062-legal-and-store-declarations.md:28`: "Describe R1's local classification, user filters, model import and imported", and `:30`: "iCloud sync, on by default, as shipped"
+  - `docs/32-secure-training-model-delivery.md:346` (APP-01 review notes): "and review notes showing model download/switch/rollback and optional training"
+  - against `docs/r1-delivery/tasks/041-agreement-and-withdrawal-ui.md:31`: "Leave out the iCloud sync disclosure", and ADR-0055 4.2 and 4.4
+  - docs/31 has no ADR-0055 notice.
+- impact on R1: The agreement, Privacy Policy, App Privacy record and review notes would describe storage, iCloud and imports that the binary does not have. LEGAL-01 and APP-01 ("match observed behavior") then fail, or the store declarations are wrong. The `:364` claim is also false now: R2 must show a changed agreement again.
+- fix: Add an ADR-0055 scope notice to docs/31, rewrite 31.5, 31.6 and 32.6 for R1, and correct card 062 item 4.
+
+**3. R1 has no owned way to get the bundled model bytes into the build**
+- kind: wall · severity: high
+- evidence:
+  - `docs/24-buildkite-automation.md:196`: "The prebuilt model artifacts bundled from R1 are fetched at build time through the"
+  - That links to 32.4, but `docs/32-secure-training-model-delivery.md:7` says "R1 has no export, upload or model download", while `:22` still says "Model import/trust/install and download security apply from".
+  - `docs/24-buildkite-automation.md:21`: "Provision model-artifact validation in R1"
+  - `docs/specs/model-artifact.example.yml:11`: "tools/repo fetch-artifact --release-url"
+  - The only cards that implement fetch or signing are deferred: `docs/r1-delivery/tasks/077-model-import-and-rollback.md:6` "status: Deferred".
+  - Git is excluded by `docs/24-buildkite-automation.md:189`: "no weights, datasets or files over 5 MiB in git"
+- impact on R1: The Mac build needs 811,843,104 bytes ("mapped_file_bytes: 811843104") and the iOS build 575,619,136 bytes. No kept card says where they come from, who signs them or how CI fetches them, and the 32.4 Ed25519 trust setup is deferred.
+- fix: Specify a digest-pinned fetch for R1 bundled defaults (SHA-256 only, project source) and give it a kept card, or explicitly keep the 32.4 subset in R1.
+
+**4. The Safari journeys and the device steps cannot run without a person**
+- kind: wall · severity: high
+- evidence:
+  - `docs/20-enforcement.md:122`: "| SMK-01 | Core journeys work in Safari | XCUITest journeys on simulator |"
+  - `docs/24-buildkite-automation.md:157`: "Buildkite hosted macOS or a self-hosted Mac"
+  - `docs/measurements/2026-11-26-section-33-not-run/index.md:58`: "That switch is **not reachable by automation**."
+  - `:51`: "Developer mode being on is therefore not enough; the device must be unlocked at"
+  - `docs/18-risks-and-unknowns.md:56`: "XCUITest driving Safari and the extension-enable step are unqualified"
+- impact on R1: Hosted macOS agents start fresh simulators, so the extension is off in each job. Device runs also fail whenever a device is locked. SMK-01, SEC-01, LEGAL-01 and PERF-09/PERF-11 cannot run unattended on every push across the one iPhone, one iPad and one Mac.
+- [assumption] Only the MCP simulator automation was tried. Tapping the switch in the Settings app from XCUITest has not been tested.
+- fix: Qualify the enable route in task 020a or 017a and run Safari journeys only on persistent, self-hosted simulators and devices where the switch is turned on once by hand.
+
+**5. X's terms and App Store 5.2.2 are not examined, and the real-X release journeys have no active owner**
+- kind: wall · severity: high
+- evidence:
+  - A grep of docs/ for X or Twitter terms, Terms of Service or "scraping" finds no analysis of X's terms.
+  - `docs/06-plugin-architecture.md:97`: "| `x` | `https://x.com/*`, `https://twitter.com/*` | Post text |"
+  - `docs/14-licensing-strategy.md:60`: "unpolar uses only inputs that are legal"
+  - `docs/22-apple-verification.md:154`: "release journeys instead use owner-approved synthetic posts on"
+  - `:158`: "Tasks 049/059 qualify these real-site journeys", but both cards are `status: Deferred` (`049-x-vertical-journey.md:6`, `059-collection-performance-qualification.md:6`).
+- impact on R1: The product's only site depends on X's published terms, which were never checked the way the datasets were. The sealed-release real-site evidence that docs/22 requires has no kept card, so release evidence is blocked.
+- Own knowledge, not in the repo: App Review Guideline 5.2.2 requires permission under a third-party service's terms to use or display its content. X's ToS restricts automated access [assumption: quote the current terms before relying on this].
+- fix: Record a published-terms check of X (and the 5.2.2 position) in docs/14 or docs/31, and either give the real-X journeys a kept card or remove them from R1 release evidence.
+
+**6. docs/06 still has imported sites in R1, including the optional `https://*/*` host access**
+- kind: inconsistency (and a review risk) · severity: high
+- evidence:
+  - `docs/06-plugin-architecture.md:26`: "(REQ-SITE-CHOICE, REQ-IMPORTED-SITES)"
+  - `:297`: "host access is exactly one entry, `https://*/*`, and nothing else"
+  - `:430`: "On. Collecting: minus saves what you mark."
+  - `docs/20-enforcement.md:161` (SITE-01): "optional host access other than the single `https://*/*` entry that imported sites need"
+  - kept `docs/r1-delivery/tasks/019-bdd-typescript-workspace.md:31`: "single `https://*/*` that imported sites need"
+  - against `docs/adr/0055-inference-only-until-dss-2027.md:50`: "imported site documents and iCloud sync", and REL-01 at `docs/20-enforcement.md:180`
+  - docs/06 has no ADR-0055 notice.
+- impact on R1: The R1 manifest would ask for optional access to every https site for a feature R1 does not have.
+- Own knowledge: App Review Guideline 4.4.2 says Safari extensions should not claim access to more websites than they need.
+- fix: Add an ADR-0055 notice to docs/06, and make the R1 manifest (SITE-01, card 019-bdd) declare no optional host access.
+
+**7. The iOS fallback now ships an app that does nothing**
+- kind: wall · severity: medium
+- evidence:
+  - `docs/25-roadmap.md:169`: "contract to make the milestone pass, and until then iPhone and iPad ship", and `:170`: "without filtering, with a status that says why"
+  - `docs/06-plugin-architecture.md:320`: "minus/undo works without predictions"
+  - `docs/31-privacy-consent-and-legal-notices.md:420`: "On a platform whose model has not qualified, the notice states collection only"
+- impact on R1: Collection is gone, so if `pico-t` fails qualification the iPhone and iPad builds have no function at all.
+- Own knowledge: App Review 4.2 (Minimum Functionality) makes such a build likely to be rejected.
+- fix: Record now that R1 ships macOS-only if `pico-t` does not qualify, and update 06 and 31.6.
+
+**8. Fetching DecisionKit and the sites package from Entire is unverified**
+- kind: wall · severity: medium
+- evidence:
+  - `docs/05-monorepo.md:24`: "Pins `unpolar-inference` by tag in `Package.resolved` and `unpolar-sites` by tag in `pnpm-lock.yaml`"
+  - `:38`: "Entire requires authentication even for public"
+  - The origin is `entire://aws-eu-central-1.entire.io/...`, served through `git-remote-entire`.
+  - `docs/24-buildkite-automation.md:218` covers only the checkout of the pipeline's own repository.
+- impact on R1: Every product build resolves both pins. If SwiftPM or Xcode, or pnpm, cannot authenticate to an `entire://` remote on agents and in Xcode, nothing builds. [assumption: untested by me and not recorded in the repo]
+- fix: Qualify SwiftPM and pnpm resolution from Entire on a CI agent and in Xcode in task 006 or 072a, or publish DecisionKit and the plugins as digest-pinned artifacts.
+
+**9. CI hardware is assumed but not confirmed**
+- kind: wall · severity: medium
+- evidence:
+  - `docs/r1-delivery/tasks/017a-device-lab-readiness.md:27`: "`device-lab` and `release` did not exist" (as of 2026-11-18)
+  - `docs/24-buildkite-automation.md:157`: "which need a Metal device in the process (30.4)", on a queue described as "Buildkite hosted macOS or a self-hosted Mac"
+- impact on R1: Device, release and MODEL-05/DEC-01 steps have no agents until the owner provides them. I could not re-check today: the Buildkite MCP answered "no organization found for the current user token".
+- Own knowledge: hosted macOS agents are virtual machines with paravirtualized graphics, and whether llama.cpp `b12110` Metal runs there is not established [assumption].
+- fix: Run MODEL-05 and DEC-01 only on a self-hosted Mac until a hosted-agent Metal canary passes, and record the queue check in 017a.
+
+**10. docs/09 says R1 persists the probability cache, but also that the cache is memory-only**
+- kind: inconsistency · severity: medium
+- evidence:
+  - `docs/09-data-architecture.md:9`: "after the talk. R1 persists the agreement, the site switches, the filters", continued at `:10`: "and the probability cache"
+  - against `:245`: "Cache is memory-only"
+  - the cache key at `:235`: "includes the exact bounded input (the stored-window text and site)"
+  - card `057-storage-and-privacy-audit.md:25` audits "the probability cache and"
+  - against `docs/adr/0055-inference-only-until-dss-2027.md:64`: "Nothing an item contains is stored."
+- impact on R1: Persisting this cache would put item text, or a digest of it, on disk, contrary to ADR-0055 4.2. The ledger budgets it as a 2 MB in-handler entry (`memory-ledger.example.yaml:25` "id: result-cache").
+- fix: Remove "the probability cache" from the R1 persisted list in docs/09:10.
+
+**11. The capture profile and the redaction budget still appear in the R1 spec and in BUDGET-04**
+- kind: inconsistency · severity: medium
+- evidence:
+  - `docs/09-data-architecture.md:204`: "R1 pins a versioned `capture_profile` in `perf/budgets.yaml`"
+  - `:209`: "The handler must qualify standalone capture tokenization within its ledger before"
+  - `docs/specs/budgets.example.yaml:68`: "tokenizer_sha256: null", and `:133`: "redaction_p95_ms_per_item:" with `max: 1.0`
+  - `docs/20-enforcement.md:141`: "reject missing limits or tokenizer digest"
+  - against `docs/adr/0055-inference-only-until-dss-2027.md:74`: "control, and the redactor, the capture tokenizer and the collection"
+- impact on R1: BUDGET-04 would fail R1 because there is no capture-tokenizer digest. A 1 ms redactor budget remains for a component R1 does not build.
+- fix: Turn `capture_profile` into a state-window entry under `decision_runtime` (`storage_token_limit` only, set by card 026c) and move the capture and redaction fields to R2.
+
+**12. The llama.cpp MIT notice has no path into the app's Acknowledgements**
+- kind: inconsistency · severity: medium
+- evidence:
+  - `docs/31-privacy-consent-and-legal-notices.md:419`: "generated from root `licenses.yaml` and the lock files"
+  - `docs/14-licensing-strategy.md:41`: "for what it vendors and builds into DecisionKit (the llama.cpp source and" (that is, the inference repository's register)
+  - `docs/20-enforcement.md:173`: "every vendored basal fixture is `approved` in root `licenses.yaml`" (no llama.cpp)
+  - `licenses.example.yaml` has no llama.cpp row.
+  - `docs/14-licensing-strategy.md:78`: "[llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/LICENSE)", which is not pinned to `b12110`
+- impact on R1: The app ships llama.cpp/ggml compiled into the binary. The MIT terms require the notice in copies (license text, my reading), and the generator as specified would miss it.
+- fix: Make the Acknowledgements read the inference repository's register at the tag `Package.resolved` pins, with the llama.cpp row pinned to `b12110` and its third-party notices.
+
+**13. Sync is still R1 in sections 06, 12, 22 and 23, and in kept card 057-bdd**
+- kind: inconsistency · severity: medium
+- evidence:
+  - `docs/22-apple-verification.md:215`: "that its sync is the scheduled `device-sync`", against `docs/20-enforcement.md:180`: "fixtures reject an R1 `device-sync`, `feedback-collection` or"
+  - `docs/06-plugin-architecture.md:401`: "With iCloud sync on (from R1)"
+  - `docs/12-technology-decisions.md:29`: "| Sync (R1, [ADR-0043](adr/0043-icloud-sync-ships-in-r1.md)) |"
+  - `docs/23-feature-maps-and-formal-verification.md:47`: "| Configuration sync (`filter-settings`, `device-sync`), R1 |"
+  - `057-bdd-storage-and-privacy-audit.md:53` (status Planned): "Given iCloud sync turned off and a model import the user starts"
+- impact on R1: The release-scope check in docs/22 asks for the opposite of REL-01, and the kept follow-up scenarios test model import and sync.
+- fix: Update 22.5 item 4 to the ADR-0055 REL-01, add deferral notes in 06, 12 and 23, and drop B5 to B7 from card 057-bdd.
+
+**14. The registry example and the bootstrap guidance in docs/05 predate ADR-0055**
+- kind: inconsistency · severity: low
+- evidence:
+  - `docs/specs/modules.example.yaml:116` (platform-apple, release R1): "depends_on: [consent, content-filtering, device-sync, feedback-collection, filter-settings, model-management, training-export]"
+  - `:58`: "requirements: [REQ-AGENCY, REQ-SENSITIVE-BY-DEFAULT, REQ-SITE-CHOICE, REQ-IMPORTED-SITES, REQ-USER-FILTERS, REQ-COLLECTION-CHOICE]"
+  - `docs/05-monorepo.md:168`: "registry lists only implemented requirement portions and real imports: R1 has no", which goes on to name only `training-export`.
+- impact on R1: The example is labelled as the R2 target, but the bootstrap rule does not tell agents to drop the `device-sync` and `feedback-collection` edges or the deferred REQ claims. TRACE-01 would then demand tests for them.
+- fix: Extend docs/05 5.4 to name every edge and REQ that ADR-0055 defers.
+
+## Parse results for docs/specs/
+All 12 files parse:
+- YAML, read with `ruby -ryaml`: budgets.example.yaml, decision-profiles.example.yaml, licenses.example.yaml, memory-ledger.example.yaml, model-artifact.example.yml, modules.example.yaml, nightly.example.yml, release.example.yml, steps.example.yml
+- JSON, read with `python3 -I`: secure-delivery.schema.json, site-document.example.json, skills.lock.example.json
+
+Further checks:
+- Every `depends_on` reference resolves to a step key in steps, nightly, release and model-artifact.
+- Buildkite MCP `validate_pipeline` returned `"valid": true` for model-artifact.example.yml. That validation is schema-only.
+- I did not re-validate steps, nightly or release with the MCP tool this session; for those I only parsed them and checked the references.
+- `index.md` is Markdown, so there was nothing to parse.
+
+## Checked and consistent
+- Across the scoped docs: 355 relative links and anchors, none broken. Every gate ID they reference is defined in docs/20, and every REQ ID they use is in the docs/02 table (33 IDs).
+- The in-flight marker holds only the PID, kernel start time, profile and step-down level (`docs/30-inference-placement.md:759-760`), so it stores no item content, as ADR-0055 4.2 requires.
+- The weight licensing chain matches the owner's "legal as published" rule. pico is Apache-2.0, and `pico-t` and its tokenizer inherit that license with the notices (docs/14:74-75, licenses.example.yaml:7-29). Gemma 4 is outside Google's prohibited-use policy (review section 1). The Bielik-derived basal-2.0 models are excluded.
+- modules.example.yaml marks `feedback-collection` and `device-sync` as R2, which matches REL-01 in docs/20:180.
+- "Data Not Collected" (31.1) matches R1: card 057 expects no product-originated traffic, and SEC-01 observes it.
+- The installed Entire help says `entire trail merge --dry-run` exits non-zero when a merge would be refused, and that trail gates include CI checks. Both match docs/24.7. `ENTIRE_TOKEN` exists for authentication without the keyring, and card 078c falls back to a human merge.
+- docs/32 has its deferral header, and no kept card implements export, upload or import.
+
+Not checked: the current Buildkite queues (the MCP token has no organization), and the current contents of `bajor/skills` (`gh api` failed TLS verification inside the sandbox).</result>
+<usage><subagent_tokens>325252</subagent_tokens><tool_uses>92</tool_uses><duration_ms>665022</duration_ms></usage>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>a4821eba317c48af0</task-id>
+<tool-use-id>toolu_01QLTsgesJXAdooPjgJQnj3m</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/e78fba9b-84d3-4189-83c0-42f2ed40c4e6/tasks/a4821eba317c48af0.output</output-file>
+<status>completed</status>
+<summary>Agent "Review R1 cards groups I and H" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>**Review grup I i H po ADR-0055: 18 findings, 1 blocker**
+
+Przeczytałem wszystkie 34 karty z zakresu i ich 34 follow-upy, a także README, `agent-protocol.md`, `bdd-follow-ups.md`, ADR-0055, `git show 555d3a9` i sekcje 8.10, 20.3/20.8, 25.4, 29.3/29.4/29.9, 30.4/30.5/30.10 i 31.6. Graf `depends_on` policzyłem skryptem w scratchpadzie. Każdy cytat sprawdziłem przez `grep -F`. W repo nic nie zmieniłem, `git status` jest czysty.
+
+## Findings (od największego wpływu na R1)
+
+**1. 063-bdd każe przepuszczać `device-sync`, a REL-01 i ADR-0055 go odrzucają**
+- kind: inconsistency · severity: **blocker**
+- evidence:
+  - `/Users/m/repos/current/unpolar-architecture/docs/r1-delivery/tasks/063-bdd-sealed-release-pipeline.md:41` — ``naming the module or asset, while `device-sync`, the decision runtime and``
+  - `…/tasks/063-bdd-sealed-release-pipeline.md:69` — ``Let `tools/repo check-release` reject the `device-sync` module: B4 fails.``
+  - `/Users/m/repos/current/unpolar-architecture/docs/20-enforcement.md:180` — ``fixtures reject an R1 `device-sync`, `feedback-collection` or `training-export` dependency, an imported site document and a model import path``
+  - `…/tasks/063-sealed-release-pipeline.md:26` — ``cloud/export, training and Premium dependencies, and for any model asset other``
+- impact: Poprawny REL-01 oblewa B4 i jego seeded deviation. Follow-up nie może sam zmienić scenariusza, więc 063-bdd blokuje 064, 065 i koniec R1. Do tego 063 Deliver 3 nie wymienia `feedback-collection`, importowanych dokumentów ani ścieżki importu modelu.
+- fix: Odwrócić B4 i deviation, tak żeby te cztery zależności oblewały, i dopisać je do 063 Deliver 3.
+
+**2. Cięcia stanu do state window nie buduje żadna karta i nic nie przenosi tej wartości**
+- kind: ticket · severity: high
+- evidence:
+  - `/Users/m/repos/current/unpolar-architecture/docs/adr/0055-inference-only-until-dss-2027.md:67` — ``reads. `DecisionKit` cuts the state to it with the active model's own``
+  - `…/tasks/072a-pin-engine-and-serve-port.md:30` — ``profile, artifactSet, contextRevision) -&gt; ItemDecision[]`, over the pinned``
+  - `/Users/m/repos/current/unpolar-architecture/docs/specs/budgets.example.yaml:69` — ``storage_token_limit: {value: null, cites: null}``
+  - `…/tasks/074-filter-editor-and-try-it.md:44` — ``values come from the decided capture profile (card 026c), never from a``
+  - `…/tasks/029-measured-capture-profile.md:25` — ``Set the versioned capture profile's tokenizer digest, storage token/byte limits`` (karta Deferred)
+- impact: Karta 001 tylko specyfikuje cięcie, a 026c tylko ustala liczbę. Ani 067, ani 072, ani 072a nie tnie stanu tokenizerem aktywnego modelu. Limit siedzi w produktowym `perf/budgets.yaml`, którego DecisionKit nie czyta, a `InferenceRequest` nie ma na niego pola. Wersjonowany `capture_profile` wypełniała odroczona 029. W efekcie limity w 074, stany „at the storage window” w 079 i DEC-02 nie mają producenta.
+- fix: Dodać cięcie do 072, nośnik limitu do 072a (`InferenceRequest` albo kontrakt), a zapis `capture_profile` przenieść z 029 do 026c lub 073a.
+
+**3. 066a jest aktywna, nikt na nią nie czeka, a jej wyjścia konsumuje pół grupy I**
+- kind: ticket · severity: high
+- evidence:
+  - `…/tasks/066b-training-repository-and-pin.md:5` — ``depends_on: ["066a-bdd"]`` (jedyny konsument, Deferred)
+  - `…/tasks/067-format2-runtime-and-readout.md:5` — ``depends_on: ["066-bdd"]``
+  - `…/tasks/066a-published-model-import-contract.md:25` — ``format-2 conformance fixtures and `profiles.yaml` with each profile's model``
+  - `…/tasks/069-runtime-build-and-envelope.md:30` — `` `contract/profiles.yaml` beside the tag. ``
+  - `…/tasks/078b-release-from-every-green-main.md:24` — ``Replace task 066a's tag step with a release step in the Buildkite pipeline.``
+  - `…/tasks/072a-pin-engine-and-serve-port.md:22` — ``Pin `DecisionKit` to a tag of the inference repository in``
+- impact: Co 066a dostarcza teraz: `contract/` z `profiles.yaml` (capy artefaktów), `VERSION`, `check-contract-version`, chronione ścieżki i punkt wejścia `decisions check`. Korzystają z tego 069, 069a, 076, 078, 078a (PERF-11), 078b, 078c i produktowy PERF-03. Żadna z tych kart nie ma 066a-bdd w łańcuchu, więc 069 i 078 mogą pisać do pliku, który jeszcze nie istnieje. Przed 078b tag powstaje tylko po podniesieniu `VERSION`, więc 072a może nie mieć tagu, który zawiera kod 070 i 072. Tytuł „model import contract” wprowadza w błąd, bo import modelu jest odroczony.
+- fix: Dać 067 (lub 069) zależność od 066a-bdd, przemianować 066a na pakiet kontraktu i dodać 078b-bdd (lub 078-bdd) do `depends_on` karty 072a.
+
+**4. Follow-upy (i dwie sekcje kart) przeczą kartom poprawionym 2026-12-06**
+- kind: inconsistency · severity: high
+- evidence:
+  - `…/tasks/057-bdd-storage-and-privacy-audit.md:54` — ``from a URL, when traffic is observed, then that download is the only``, a po drugiej stronie `…/tasks/057-storage-and-privacy-audit.md:32` — ``and no sync, so the audit expects no product-originated traffic, and any it``
+  - `…/tasks/057-storage-and-privacy-audit.md:51` — ``raw/unselected persistence, no browsing-data egress and no download other than a`` (Acceptance tej samej karty)
+  - `…/tasks/058-update-and-migration-recovery.md:33` — ``data with the approved expected state. Race deletion with re-redaction and replay;``, a po drugiej stronie `:27` — ``raw temporary copies. Retention and erasure generations wait with collection``
+  - `…/tasks/058-bdd-update-and-migration-recovery.md:46` — ``Given a deletion that races a required re-redaction and a replay,``
+  - `…/tasks/075-bdd-dim-reveal-and-presentation.md:48` — ``the collection-only wording.``, a po drugiej stronie `…/tasks/075-dim-reveal-and-presentation.md:30` — ``Add the AI notice to onboarding and Settings, and say that filtering is``
+  - `…/tasks/064-bdd-exact-candidate-review.md:55` — ``on collected rows and saves it, then each row shows its probability and``
+  - `…/tasks/074-bdd-filter-editor-and-try-it.md:92` — ``and of Try it is observed, then they make no request other than sync's``
+- impact: Poprawna implementacja 057, 058, 074 i 075 oblewa te scenariusze. Każdy z tych follow-upów leży na ścieżce krytycznej i stoi, dopóki właściciel nie poprawi tekstu. 057-bdd cytuje też odroczone 083-bdd A3 i 084-bdd A2 (`:91`). W 058-bdd brakuje nowego scenariusza stempla przygotowania po aktualizacji.
+- fix: Przepisać 057-bdd (B1, B2, B4–B8), 058-bdd (B3–B5, A3 i nowy scenariusz stempla), 075-bdd B6, 064-bdd B9 i 074-bdd A1 oraz poprawić Acceptance 057 i Verification 058.
+
+**5. Karty H (i 073, 079) nadal każą budować i weryfikować odroczone zachowanie**
+- kind: ticket · severity: high
+- evidence:
+  - `…/tasks/061-user-guide-and-runbook.md:54` — ``model, imported-site and sync controls from the guide without hidden setup, and``
+  - `…/tasks/060-accessibility-and-compatibility.md:27` — ``import, choice and rollback; and the site import screen with its preview.``
+  - `…/tasks/062-legal-and-store-declarations.md:28` — ``Describe R1's local classification, user filters, model import and imported``
+  - `…/tasks/064-exact-candidate-review.md:36` — ``and reveal, model import, choice and rollback, and imported sites.``
+  - `…/tasks/061a-project-website.md:40` — ``filters, collection is the user's choice, what stays on the device and``
+  - `…/tasks/079-inference-performance-qualification.md:38` — ``Keep the collection comparisons of task 059 intact and separate.``
+  - `…/tasks/073-filters-and-filter-gates.md:27` — ``catalog and the imported-site revision as inputs, `ReplaceFilter` as the``
+  - follow-upy: `…/tasks/061-bdd-user-guide-and-runbook.md:32` — ``filters, models, imported sites and iCloud sync with the configuration``; `…/tasks/064-bdd-exact-candidate-review.md:37` — ``collection question is answered and the site list opens``; `…/tasks/062-bdd-legal-and-store-declarations.md:72` — ``Drop the capture tokenizer's notice from the Acknowledgements: B3 fails.``
+- impact: Commit 555d3a9 nie ruszył 061, 061a, 062 ani 064, a w 060 zmienił tylko `depends_on`. Ich Acceptance da się spełnić tylko budując odroczone funkcje. Jedynym zabezpieczeniem jest lista, którą 001 ma dopiero sporządzić.
+- fix: Przyciąć już teraz Deliver i Acceptance kart 060, 061, 061a, 062, 064, 073 i 079 oraz scenariusze 060-bdd B3–B6, 061-bdd B1/B5/B7, 062-bdd B6/B7, 064-bdd B2/B6–B8/B11/B12 i 079-bdd A2.
+
+**6. Treść dokumentów prawnych dla R1 nie jest ustalona: sekcja 31.6 i LEGAL-01 nie przeszły przez ADR-0055**
+- kind: wall · severity: high
+- evidence:
+  - `/Users/m/repos/current/unpolar-architecture/docs/31-privacy-consent-and-legal-notices.md:420` — ``On a platform whose model has not qualified, the notice states collection only``
+  - `…/docs/31-privacy-consent-and-legal-notices.md:419` — ``including the capture tokenizer and the selected model and runtime assets in R1``
+  - `…/docs/31-privacy-consent-and-legal-notices.md:418` — ``on-device redaction (31.2); iCloud uses the user's own Apple account``
+  - `…/docs/20-enforcement.md:163` — ``on an account with no collection answer, onboarding then asks the collection choice with neither answer selected``
+  - `…/docs/adr/0055-inference-only-until-dss-2027.md:73` — ``Onboarding asks no collection question, the extension shows no minus``
+- impact: Sekcja 31 nie odwołuje się do ADR-0055 ani razu. Karta 062 musi więc pogodzić dokumenty z normą, która wymaga opisu redakcji, iCloud, eksportu, capture tokenizera i importu modeli. LEGAL-01 (SMK-01) wymaga pytania o kolekcję, którego ADR-0055 zakazuje. Treść Privacy Policy, Terms, AI notice i App Privacy to decyzje właściciela, a 062 zabrania ich zgadywania.
+- fix: Przed kartą 062 zaktualizować 31.6 i wiersz LEGAL-01 pod R1 i zapisać decyzję właściciela.
+
+**7. Plik kalibracji `pico-t` nie ma producenta, a dopuszczalnej dywergencji nikt nie ustalił**
+- kind: ticket · severity: high
+- evidence:
+  - `…/docs/08-ml-architecture.md:691` — ``own calibration file, refit against its own GGUF, rather than its primary's,``
+  - `…/tasks/071-ios-default-derivation.md:27` — ``Produce `pico-t` from stock pico and record its digests, kept-token count,`` (Deliver 1–3 w ogóle nie wspominają kalibracji)
+  - `…/docs/12-technology-decisions.md:23` — ``basal-calibrate` from the basal engine pinned by tag, called by `local-training` in `et/unpolar/unpolar-training``
+  - `…/docs/20-enforcement.md:127` — ``is reported with the artifact and compared against the value the product owner set``
+- impact: Refit temperatur, czyli dopasowanie temperatur kalibracji do nowego pliku GGUF, robi narzędzie odroczonego repozytorium treningowego na danych held-out, których dla bazy stock nie ma. Karta 071 tego kroku nie zawiera. Wartości dywergencji dla MODEL-05 właściciel nie ustalił, a odpowiedzi przesuwają się o maksymalnie 0.384. iPhone i iPad mogą przez to wyjść bez filtrowania.
+- fix: Dodać do 071 krok kalibracji (źródło danych, narzędzie w repozytorium inferencji, digest w derivation record) albo zapisać decyzję „R1 używa kalibracji pico”. Wartość dywergencji ustalić przed 071.
+
+**8. Ścieżka krytyczna ma co najmniej osiem kroków zależnych od właściciela lub od Apple**
+- kind: wall · severity: high
+- evidence:
+  - `…/tasks/079-inference-performance-qualification.md:42` — ``Without the owner's per-item latency target, stop``
+  - `…/tasks/079-bdd-inference-performance-qualification.md:42` — ``Given a run whose energy figure from the human Power Profiler``
+  - `…/tasks/071-ios-default-derivation.md:32` — ``fixture corpus as each model tokenizes it, which is reported for the owner's``
+  - `…/tasks/062-bdd-legal-and-store-declarations.md:16` — ``The owner's authorized hosting and access to the App Store Connect record``
+  - `…/tasks/063-bdd-sealed-release-pipeline.md:16` — ``task 017a's isolated release worker is a precondition; without it the``
+  - `…/tasks/065-authorized-release.md:44` — ``Accept this task only after authorized publication and released-install verification``
+- impact: Lista blokad: cel opóźnienia, ręczny przegląd energii, decyzja o dywergencji, wybór buildu Mac przy chybieniu w 078, dostęp do App Store Connect, worker podpisujący, niezależny recenzent w 064 i App Review. Agenci generujący R1 w przerwie od 2026-12-21 do 2027-01-04 zatrzymają się na pierwszej z nich.
+- fix: Zebrać w karcie 001 listę wejść od właściciela z terminem przed przerwą.
+
+**9. REQ-MODEL-ATOMIC i automat aktywacji straciły jedyną kartę (077)**
+- kind: ticket · severity: medium
+- evidence:
+  - `…/docs/25-roadmap.md:130` — ``provenance and the atomic activation of a prepared default``
+  - `…/tasks/077-model-import-and-rollback.md:28` — ``Let the user choose each platform's model independently, activate atomically``
+  - `…/docs/07-module-catalog-contracts.md:114` — ``| `ActivationTransition`, model-management |``
+  - `…/docs/20-enforcement.md:172` — ``| FORM-01 | Activation and capture state machines hold their invariants |``
+- impact: Żadna aktywna karta nie implementuje `ActivationTransition` ani przypadku aktywacji w FORM-01. Karta 072a tylko przygotowuje model i porównuje stempel. TRACE-01 i 064 nie znajdą więc pokrycia REQ-MODEL-ATOMIC (prepared defaults).
+- fix: Przenieść atomową aktywację przygotowanego defaultu, bez wyboru modelu i rollbacku, z 077 do 072a albo do nowej karty przed 073.
+
+**10. 078a: pełny protokół 078 na trzech urządzeniach przy każdym pushu**
+- kind: wall · severity: medium
+- evidence:
+  - `…/tasks/078a-measure-every-push.md:28` — ``Extend `metrics-history` so that at every push it runs task 078's `bench/` ``
+  - `…/tasks/078a-measure-every-push.md:68` — ``blocked and stops the push; it is never skipped.``
+  - `…/tasks/078a-bdd-measure-every-push.md:63` — ``Skip the iPad when it is busy instead of stopping: B1 and B6 fail.``
+  - `…/tasks/078c-take-each-engine-release.md:26` — ``Add the `unpolar-pin-bump` pipeline, run every hour and by hand.``
+  - `…/docs/adr/0055-inference-only-until-dss-2027.md:29` — ``then to spend about 5 to 6 hours a week on the engine``
+- impact: Każdy push z nowym drzewem wymaga trzech wolnych i odblokowanych urządzeń, świeżego procesu na każdy przypadek i Maca dwa razy (Metal i CPU reference). Te same urządzenia obsługują product device steps i cogodzinne pin-bumpy z 078c. Program optymalizacji i release w 078b, który wymaga wpisów PERF-11, będą stały w kolejce.
+- fix: Ograniczyć 078a do pushów zmieniających shipped path albo przenieść pomiar do kolejkowanego builda `main` z jawnym budżetem czasu.
+
+**11. Tekst o synchronizacji i liczba pytań w 073 i 074 przeczą R1 bez sync**
+- kind: inconsistency · severity: medium
+- evidence:
+  - `…/tasks/074-filter-editor-and-try-it.md:56` — ``and that only the first syncs through iCloud while the others stay on``
+  - `…/tasks/074-bdd-filter-editor-and-try-it.md:86` — ``the first syncs through iCloud. Given the iPhone editor on the same synced``
+  - `…/tasks/073-bdd-filters-and-filter-gates.md:80` — ``configuration synced to an iPhone, then the iPhone asks only the first,``
+  - `…/tasks/073-bdd-filters-and-filter-gates.md:100` — ``Let the port ask an item more than one question: B7 fails.``
+  - `…/docs/adr/0045-one-filter-per-domain.md:199` — ``170 ms more per post, and that only the first syncs to iPhone and iPad``
+- impact: ADR-0055 nie poprawia decyzji 10 w ADR-0045, więc R1 pokaże użytkownikowi nieprawdziwy tekst o iCloud. Scenariusze 073-bdd B11 i 074-bdd B13 wymagają sync, którego w R1 nie ma. Deviation dla B7 przeczy trzem pytaniom na Macu (decyzja 8 ADR-0045, karta 072a).
+- fix: Dopisać ADR-0045 do `amends` w ADR-0055, zmienić tekst przycisku informacji i przepisać 073-bdd B11/B7 oraz 074-bdd B13.
+
+**12. 078b zepsuje regresję 066c-bdd B5**
+- kind: inconsistency · severity: medium
+- evidence:
+  - `…/tasks/066c-bdd-inference-repository.md:51` — ``merge that leaves `VERSION` unchanged, then it tags nothing.``
+  - `…/tasks/066c-bdd-inference-repository.md:75` — ``- Tag on every merge to `main`: B5 fails.``
+  - `…/tasks/078b-release-from-every-green-main.md:36` — ``Edit the `@task-066a` scenario B3 under the``
+  - `…/tasks/066c-inference-repository.md:30` — ``the step that tags a contract version``
+- impact: Po 078b merge do `Sources/**` taguje MINOR, więc B5 (BDD-01 uruchamia go stale) oblewa i czerwieni build repozytorium inferencji. Karty 066c i 066a definiują dwa kroki tagowania dla tego samego zdarzenia.
+- fix: Dodać do 078b Deliver 3 edycję `@task-066c` B5 i jego deviation oraz usunąć zdublowany krok tagowania.
+
+**13. Granica 0.01 w MODEL-05 dla Metal kontra CPU ma bardzo mały zapas**
+- kind: wall · severity: medium
+- evidence:
+  - `…/docs/30-inference-placement.md:538` — ``CPU builds already differ by up to 9.675e-03 between macOS and iOS``
+  - `…/tasks/078-decision-runtime-qualification.md:45` — ``an agreement miss stops the Mac release for the owner's choice``
+  - `…/docs/adr/0055-inference-only-until-dss-2027.md:91` — ``MODEL-05 also compares any engine change with the stock pinned build on the``
+- impact: Same buildy CPU różnią się między platformami o 9.675e-03 z 0.01 dopuszczalnych, a GPU dodaje własną kolejność redukcji. Chybienie w 078 zatrzymuje Mac release do decyzji właściciela, a ta sama reguła ogranicza każdą zmianę silnika w programie optymalizacji.
+- fix: Zmierzyć zgodność Metal kontra CPU na floor Macu przed 078 i z góry zapisać decyzję o fallbacku na CPU reference.
+
+**14. Auto-merge wydań silnika (078c) nie ma zamrożenia na czas kandydata 063–065**
+- kind: wall · severity: medium
+- evidence:
+  - `…/tasks/078c-take-each-engine-release.md:49` — ``releases: a MINOR release merges with no human step after PERF-01, PERF-03,``
+  - `…/tasks/064-exact-candidate-review.md:26` — ``native findings, fix them in focused changes and regenerate/reverify affected``
+  - `…/tasks/065-authorized-release.md:39` — ``Rejection, requested changes or a changed payload returns to verification.``
+- impact: Grep nie znajduje reguły freeze w r1-delivery, ADR-0052, sekcji 22 ani 24. W czasie App Review `main` dostaje co godzinę nowy pin silnika, więc po odrzuceniu kandydat ma już inny silnik i 064 trzeba powtórzyć w całości, łącznie z fizycznymi urządzeniami i niezależnym review.
+- fix: Wstrzymywać `unpolar-pin-bump` od zapieczętowania kandydata w 063 do wyniku 065.
+
+**15. Karta 076 pomija regułę „between items” z sekcji 29.9**
+- kind: wall · severity: medium
+- evidence:
+  - `…/tasks/076-memory-guard-and-governor.md:24` — ``80 percent of the cap, the unload at 90 percent or on a memory warning, and``
+  - `…/tasks/076-bdd-memory-guard-and-governor.md:28` — ``Given a fake memory reading just above 80 percent of the cap, when``
+  - `…/docs/29-device-performance.md:460` — ``between items, never during a decode. Every measured `pico-t` decode peak at``
+  - `…/docs/29-device-performance.md:461` — `` `n_ctx` 1,024 (118.3 to 127.7 MB) is above 90% of the 130 MB cap, so a``
+- impact: Implementacja zgodna z kartą zrzuci model przy każdym itemie na iPhonie i iPadzie, bo szczyt w trakcie decode przekracza 90% capu. Scenariusz B1 tego nie wykryje.
+- fix: Dopisać „between items, never during a decode” do 076 Deliver 1 i dodać do 076-bdd scenariusz bez unload w trakcie decode.
+
+**16. Karta 071 w repozytorium inferencji wciąż opisuje sytuację repozytorium treningowego**
+- kind: inconsistency · severity: medium
+- evidence:
+  - `…/tasks/071-ios-default-derivation.md:37` — ``run by `decisions check` from the inference tag the lock pins.``
+  - `…/tasks/071-bdd-ios-default-derivation.md:35` — ``the identical token pieces, when the pinned `decisions check` runs``
+  - `…/docs/08-ml-architecture.md:920` — ``| `local-training derive` | Trims the vocabulary of a primary``
+  - `…/docs/12-technology-decisions.md:27` — ``| Derivation | `local-training derive`: a GGUF vocabulary trim once per primary``
+  - `…/tasks/061a-project-website.md:47` — ``repository and revision, or the training-repository tag that derived``
+- impact: W repozytorium inferencji nie ma locka ani przypiętego `decisions check`. Sekcje 8 i 12 dalej wskazują `local-training derive` jako jedyny dom reguły trimu, więc w R2 powstaną dwie implementacje. Strona z 061a poda błędne źródło `pico-t`.
+- fix: Pisać „`decisions check` at the commit under test”, w sekcjach 8 i 12 wskazać `decisions derive` jako jedyną implementację i poprawić 061a.
+
+**17. Wyjątki kolejności w protokole nie zgadzają się z grafem**
+- kind: inconsistency · severity: low
+- evidence:
+  - `…/docs/r1-delivery/bdd-follow-ups.md:51` — ``069a and 078d, and no card waits for those follow-ups.``
+  - `…/tasks/078a-measure-every-push.md:5` — ``depends_on: ["078-bdd", "069a-bdd"]``
+  - `…/tasks/069a-inference-metrics-history.md:18` — ``Only its follow-up card waits for this one.``
+  - `…/tasks/061b-shared-house-style.md:5` — ``depends_on: ["061a-bdd", "P11-bdd"]``, a po drugiej stronie `…/tasks/063-sealed-release-pipeline.md:5` — ``depends_on: ["062-bdd", "P17-bdd"]``
+- impact: Karta 078a czeka na 069a-bdd wbrew protokołowi. 061b-bdd i 066a-bdd są liśćmi grafu bez wpisu na liście wyjątków, więc 063 może zapieczętować kandydata bez STYLE-01.
+- fix: Usunąć 069a z listy wyjątków i dodać 061b-bdd do `depends_on` karty 062 lub 063.
+
+**18. Scenariusze R1 noszą tagi REQ, które sekcja 25.4 przypisuje do R2**
+- kind: inconsistency · severity: low
+- evidence:
+  - `…/tasks/074-bdd-filter-editor-and-try-it.md:26` — ``@REQ-AGENCY`, and B10 `@REQ-COLLECTION-CHOICE`.``
+  - `…/tasks/064-bdd-exact-candidate-review.md:29` — ``@REQ-USER-MODELS` and B12 `@REQ-IMPORTED-SITES`.``, a po drugiej stronie `:40` — ``the follow-up scenarios included, and no R2 portion counts as delivered.``
+  - `…/tasks/071-bdd-ios-default-derivation.md:25` — ``B1 to B3 also carry `@REQ-ONE-TRAINING`.``
+  - `…/tasks/057-bdd-storage-and-privacy-audit.md:31` — ``@REQ-PII-REDACTION` and `@REQ-MINUS-UNDO`.``
+- impact: B10 w 074-bdd sprawdza teraz pusty tekst w Try it, a nie wybór kolekcji. TRACE-01 dostaje fałszywe pokrycie, a 064-bdd ma tagi R2 sprzeczne z własnym B3. REQ-ONE-TRAINING nie ma porcji R1, choć `pico-t` jest w R1.
+- fix: Zdjąć tagi R2 ze scenariuszy R1 i dodać porcję R1 dla trimu w 25.4 albo przetagować 071-bdd na REQ-BASAL-MODELS.
+
+## Kroki z merge gate na ścieżce krytycznej po grupie P
+
+**32 kroki z mojego zakresu:** 16 kart i 16 follow-upów, od 072a do 065-bdd (072a, 073, 073a, 074, 075, 076, 079, 057, 058, 060, 061, 061a, 062, 063, 064, 065, każda z `-bdd`). Cała ścieżka po P16-bdd ma 100 kroków, a łańcuch 001→050-bdd zajmuje 68 z nich.
+- Gałąź inferencji 066c→078b-bdd ma 22 kroki i 48 kroków zapasu.
+- Para 078c/078c-bdd ma zapas 8 kroków. Przy blokadach na urządzeniach (findings 10, 13 i 14) gałąź inferencji może jednak stać się krytyczna w czasie kalendarzowym.
+- 061b, 066a, 066d i 066g z follow-upami nie leżą na żadnej ścieżce do 065-bdd.
+
+## Checked and consistent
+- Żadna aktywna karta nie ma w `depends_on` karty Deferred (skrypt po wszystkich 190 aktywnych taskach). 12 przepiętych zależności się rozwiązuje.
+- 071 i 071-bdd mają `repository: et/unpolar/unpolar-inference` i używają `decisions derive`. Zgadza się to z ADR-0055 4.1 i sekcją 25.4.
+- Jeden filtr na registrable domain (mapa domena → najwyżej jeden filtr, `ReplaceFilter` jako jedyna droga) zgadza się w 073, 073a, 074 i 075, w sekcji 30.5 punkty 1 i 9 oraz w FILTER-02.
+- Jedno pytanie na iPhonie i iPadzie, do trzech na Macu: zgodne w 072a, 073 (`LocalQuestions`), 073a, 078, 079 i w wierszu PERF-10.
+- Try it na wpisanym lub wklejonym tekście (074, 074-bdd B5/B8/B10) zgadza się z ADR-0055 4.3 i sekcją 25.4.
+- Tolerancja 0.01 w MODEL-05 jest taka sama w 071, 072, 072-bdd B2, 078-bdd B7/B9, w sekcji 20.3 i 30.4.
+- Liczby referencyjne `pico-t` (40,000 tokenów, 39,433 merges, 575,619,136 bajtów) są identyczne w 071, 071-bdd, 8.10, 29.3 i 30.10.
+- REL-02, PIN-01 i PERF-11 w sekcji 20.3 opisują to samo co 078a, 078b i 078c: MAJOR rośnie wtedy i tylko wtedy, gdy rośnie `contract/VERSION`, bump jest cogodzinny, MINOR merguje się sam, MAJOR czeka na maintainera.
+
+Pliki pomocnicze są w scratchpadzie:
+- `/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/e78fba9b-84d3-4189-83c0-42f2ed40c4e6/scratchpad/cp.py` (graf i ścieżka krytyczna)
+- `/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/e78fba9b-84d3-4189-83c0-42f2ed40c4e6/scratchpad/quotes.tsv` (wszystkie cytaty, sprawdzone przez `grep -F`)</result>
+<usage><subagent_tokens>367047</subagent_tokens><tool_uses>95</tool_uses><duration_ms>813733</duration_ms></usage>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>a49dff1e4f155d844</task-id>
+<tool-use-id>toolu_013VmB6CJwphGVSn4GphaZ4N</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/e78fba9b-84d3-4189-83c0-42f2ed40c4e6/tasks/a49dff1e4f155d844.output</output-file>
+<status>completed</status>
+<summary>Agent "Review inference limits and walls" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>Review skończony, repozytorium bez zmian (`git status` jest czysty). Jedyny plik pomocniczy to `/tmp/claude-501/ggml-blas.cpp`: pobrałem do niego `ggml/src/ggml-blas/ggml-blas.cpp` z tagu `b12110`, żeby sprawdzić finding F1.
+
+Najważniejsze ryzyka dla R1:
+- **F1:** bufor BLAS (26.9 MB) zostaje w pamięci przez cały czas życia kontekstu, choć ledger traktuje go jako zajęty tylko na czas dekodowania. Z wpisów ledgera i źródła llama.cpp wyliczam, że po każdym itemie governor na iPhonie i iPadzie wyczyści cache wyników, a najpewniej też wyładuje model.
+- **F2 i F3:** budżet latencji ma powstać z pojedynczych przebiegów, wbrew zmierzonej regule z 29.9. Do tego „14% fresh vs warm” wynika z kolejności przebiegów, nie z ciepłego page cache, więc projekcja dla jednego pytania jest zaniżona.
+- **F4 i F5:** jednostka state window jest niespójna (pico vs `pico-t` tokens), a re-runu 33.7 przy pięciu odpowiedziach nie robi żadna karta.
+
+Tabela i findings są po angielsku, bo w tym języku jest repozytorium, a cytaty mają się dać grepować.
+
+## Part 1: limits table
+
+Headroom: dla górnego limitu (limit − measured)/limit, dla wymaganego minimum (measured − required)/required. Flagi:
+- **A**: sam limit to [assumption] albo niezmierzony [design choice].
+- **M**: brak zmierzonej wartości.
+- **D**: zmierzone w innym procesie, buildzie, modelu albo obciążeniu, niż R1 dostarcza.
+
+| # | Limit | Limit value | Measured (device, date, conditions) | Headroom | When hit | Tag | Source | Flags |
+|---|---|---|---|---|---|---|---|---|
+| L1 | iOS handler per-process limit (jetsam) | 188,743,680 B = 188.74 MB (180 MiB) | 118.69 MB peak, `pico-t`, 1 q, s256, `n_ubatch` 64, iPhone Air iOS 27.2.1, 2026-11-27, app process, 1 run | 70.05 MB / 37.1% | `per-process-limit` kill with no signal. The next process finds the in-flight marker and steps down; 2 kills in 60 s pause ML for the page | [measured] on iOS 27.2 `24B119` / iPadOS 26.6.2 | docs/29-device-performance.md:69; docs/30-inference-placement.md:759-765; docs/measurements/2026-11-27-floor-iphone/index.md:29 | D (app process, archived C harness; limit not re-probed on `24B156`) |
+| L2 | iOS peak handler footprint cap | 130 MB (70% of L1, rounded down) | 118.88–118.93 MB (3 fresh, 10 q, u64); 1 q 118.69; worst u64 119.16 (s512); u128: 127.31 (1 q), 127.68 (15 q) | 11.07 MB / 8.5%; 1 q 11.31 / 8.7%; s512 10.84 / 8.3%; u128 2.69 / 2.1% and 2.32 / 1.8% | PERF-01 fails the release; at run time the load guard skips ML | cap [design choice]; values [measured] | 29:118, 29:121-126; floor-iphone/index.md:29,38,45,51-55 | A, D |
+| L3 | iOS ledger sum (PERF-03) | ≤ 130 MB | 121.8 MB declared = engine 115.8 (steady 88.9 + BLAS 26.9) + product 6.0 | 8.2 MB / 6.3% | PERF-03 fails `make check-fast`; release fails on `engine_peak_mb: null` | [computed]; engine entries measured on floor iPad (app process); result cache 2.0 is an estimate | 29:228-230; specs/memory-ledger.example.yaml:9-30; specs/decision-profiles.example.yaml:16 | D |
+| L4 | macOS peak handler cap | 730 MB (70% of 1,048.6) | ledger 329.6 MB; pico peak 234–248 MB (1 seq), 390–414 MB (8 seq), M4, AC, 2026-11-11 | 400.4 MB / 54.8% (ledger); 482 / 66.0% (1 seq) | PERF-01 fails; load guard refuses when footprint + 323.6 MB &gt; 730 | cap [computed] on a limit whose enforcement is [assumption] | 29:119, 29:127-134; 30:496; measurements/2026-11-11-extension-model-load/index.md:41 | A, D (prebuilt XCFramework, Metal at `n_gpu_layers` 0; 2 seq and all layers on GPU unmeasured) |
+| L5 | macOS kernel limit | 1,048,576,000 B reported | ramp to 2,152 MB not killed, no memory pressure | — | unknown; if enforced, an `SMAppService` helper (owner's call) | reading [measured], enforcement unknown (33.13 blocked) | 29:71; 33:92 | A |
+| L6 | iOS artifact cap | 600 MB | `pico-t` 575,619,136 B (rebuilt bit-identical 2026-11-26) | 24.38 MB / 4.1% | MODEL-01/02 fail the build; MODEL-03 refuses activation | [design choice] | 29:140-142; decision-profiles.example.yaml:14; 30:434 | — |
+| L7 | macOS artifact cap | 900 MB | pico 811,843,104 B | 88.16 MB / 9.8% | same as L6 | [design choice] | decision-profiles.example.yaml:124; 30:490 | — |
+| L8 | Trim cut-off | ≈ 40,000–60,000 kept tokens (set by L2 + L6) | 40k → 575.6 MB, 118.3 MB; 100k → 643.05 MB, 138.3 MB | — | — | [measured] | 29:150-155 | D (iPad) |
+| L9 | Load guard, iOS | available ≥ 150.5 MB (1.3 × 115.8), footprint ≤ 14.2 MB | `os_proc_available_memory` 186.10 MB in idle handler (iPhone, iOS 27.2); idle handler 2.459 MB | +35.6 MB / +23.7%; 11.7 MB / 82.7% | skip ML for the request, "paused: memory" | rule [design choice], values [computed] | 29:451, 29:492-495, 29:72; measurements/2026-11-10-extension-memory-probe/index.md:13 | D (no DecisionKit linked) |
+| L10 | Load guard, macOS | available ≥ 420.7 MB, footprint ≤ 406.4 MB | never read with pico loaded; idle 2.851 MB → ≈ 1,045.7 MB [computed] | ≈ +625 MB / +149% | same as L9 | [computed] | 29:487-490; M-2026-11-10 index.md:15 | M |
+| L11 | Governor between-items triggers | 80% = 104.0 MB (drop result cache); 90% = 117.0 MB (unload) | not measured; ≥ 118.1–118.9 MB [computed] if the BLAS buffer stays (F1) | −1.1 to −1.9 MB vs 117; −14.1 to −14.9 MB vs 104 | drop cache / unload model | [design choice] | 29:452-453, 29:459-464 | M |
+| L12 | iOS context | `n_ctx` 1,024 (feasibility value; contract `null`) | longest Polish prompt (300-char question, ten 60-char answers) with a 192-pico-token state = 994 `pico-t` tokens; English at 640 = 957 (host, 2026-11-26) | 30 tokens / 2.9% (pl); 67 / 6.5% (en) | DEC-02 refuses to activate the model; `n_ctx` 2,048 = 138.9 MB &gt; L2 | fit [measured]; limit [design choice] | 30:435-436; decision-profiles.example.yaml:38; measurements/2026-11-26-33-7-prompt-fit/index.md:52-59 | D (ten answers, now five; window counted in pico tokens) |
+| L13 | State window `storage_token_limit` | `null`; bound 192 pico tokens (pl, 10 answers) ≈ 272 `pico-t` tokens [computed 994 − 722]; 5 answers unmeasured | — | — | state cut before the prompt is rendered; DEC-02 | — | budgets.example.yaml:69; 026c:47-52; ADR-0055:64-70 | M, unit open (F4, F5) |
+| L14 | `item_text_byte_cap` | `null` | — | — | — | — | budgets.example.yaml:70 | M |
+| L15 | Filter limits | question ≤ 300 chars; 2–5 answers ≤ 60 chars; EN/PL set; threshold 0.05–0.95 (default 0.8); one filter per domain; Mac ≤ 3 questions | fit measured only at ten answers | — | editor / FILTER-02 refuse | [design choice]/[user requirement] | 30:682-705; budgets.example.yaml:98-105 | D |
+| L16 | `item_latency_p95_max_ms` | `null` (owner's decision) | See the latency detail below the table | — | governor steps down, then pauses; PERF-10 fails; `null` blocks release | limit missing | budgets.example.yaml:78; 30:686-695; floor-iphone/index.md:29-41; 33-8-energy/index.md:116; 33-3/index.md:54 | M, D |
+| L17 | `model_load_ms` | `null` | Mac pico 4.9 s first in a session / 0.30 s later (handler, AC); `pico-t` on iOS unmeasured | — | PERF-01 cold-load row fails; `null` blocks release | — | budgets.example.yaml:112-114; 30:746-748 | M |
+| L18 | Energy | `session_energy_delta_pct: null`; sustained run 300 s | 30.8 battery points/h step-to-step (≈ 2.6 per 5 min), iPhone, 10 q saturated, screen on, 2026-11-27; iPad and Mac not run | — | release needs human Power Profiler review | — | budgets.example.yaml:34-37,125-127; 33-8-energy/index.md:47 | M, D |
+| L19 | Thermal | `max_thermal_state: fair`; governor pauses at `serious` | `fair` from 600 s, `serious` from 1,890 s in the same saturated session | exceeded after 10 min at saturation | pause inference | [measured] | budgets.example.yaml:132; 29:456; 33-8-energy/index.md:137-141 | D |
+| L20 | MODEL-05 tolerance | 0.01 absolute probability | identical pieces 0.000e+00; sequence copy 3.6e-03 iPad / 0 Mac; `n_ubatch` 64↔128 1.781e-03; macOS↔iOS 9.675e-03; run-to-run 0.000e+00 | 0.0003 / 3.3% (platform); 0.0082 / 82% (`n_ubatch`) | Mac release stops; an optimization change is rejected | [design choice] | 20-enforcement.md:127; 30:538; floor-iphone/index.md:95-101 | A; Metal vs CPU reference unmeasured |
+| L21 | `pico-t` divergence over the fixture corpus | owner value unset | up to 0.320 (pl), 0.384 (en) | — | reported only | [measured] | 08:684-686; 071:37 | M (limit) |
+| L22 | Handler baseline in the ledger | 4.0 MB | idle 2.459 / 2.294 / 2.851 MB (iPhone / iPad / Mac) | 1.15–1.71 MB / 29–43% | PERF-03 | [measured] | memory-ledger.example.yaml:15-16; M-2026-11-10 index.md:13-15 | D (no runtime linked) |
+| L23 | Queue and batch bounds | 8 items/message; 32 pending; 2 outstanding per activation; 4 total | message round trip unmeasured | — | PERF-06; queue drops the item furthest from view | [design choice] | budgets.example.yaml:39-47; 30:263-273 | A, M |
+| L24 | Other release budgets | classification cap/min, scroll duration and interval, cold loads/min, CPU s per 100 items, frame gaps all `null`; governor N and prefetch window have no key at all | 33.6 arrival rate blocked | — | `null` blocks release | — | budgets.example.yaml:31-32,38,119-131; 29:455 | M |
+| L25 | `n_outputs_max` ≥ `n_seq_max` (2) | hard | below it, SIGABRT at context creation | — | handler termination | [measured] | 30:55; decision-profiles.example.yaml:37,41 | — |
+| L26 | Redaction p95 (deferred) | 1.0 ms per 2,000 chars | 8.24 ms (iPhone) | −7.24 ms / −724% | not built in R1 | [measured] | budgets.example.yaml:133-137; floor-iphone/index.md:184 | deferred, stale (F15) |
+
+**L16 latency detail.**
+- **Floor iPhone, 1 question, s256:** 1,339 ms at u64 and 1,267 ms at u128, each a single fresh process early in the run.
+- **Floor iPhone, 10 questions:** 3,656 ms early in the run, 4,170–4,400 ms in the late trio.
+- **Sustained, 10 questions:** p50 5,728 ms, p95 5,811 ms over 33 minutes.
+- **Other devices:** iPad 1 question 1,151 ms; Mac pico 10 questions over a 128-token state 2,007 ms (prebuilt build).
+- **[computed]** One question sustained ≈ 1.74–1.83 s with the documented factor, or ≈ 2.10 s with the corrected one (F3). Mac three questions ≈ 846–895 ms.
+
+## Part 2: findings
+
+**F1. The BLAS scratch the ledger calls transient lives as long as the context, so the governor fires on every item.** Wall · high (a blocker for iPhone/iPad if one between-items reading confirms it).
+- **Evidence:**
+  - decision-profiles.example.yaml:109 `id: blas-scratch-during-decode` and :112 `charge: transient`.
+  - 34-inference-optimization.md:138 "That buffer is the Accelerate scratch of 26.9 MB in the iOS ledger".
+  - llama.cpp `b12110` `ggml/src/ggml-blas/ggml-blas.cpp`, [verified 2026-12-06]: :24 "std::unique_ptr&lt;char[]&gt; work_data;" and :62 "ctx-&gt;work_data.reset(new char[desired_wsize]);". It is freed only in `ggml_backend_blas_free` (:220-222, "delete ctx;").
+  - 29-device-performance.md:452 "| Footprint between items above 80% of the profile cap | Drop the result cache |".
+  - 29:453 "Footprint between items above 90% of the profile cap, or a memory warning".
+  - 29:460 "between items, never during a decode".
+- **Impact:** between items the footprint is at least 88.9 + 26.9 + 2.3–3.1 MB (idle handler) = 118.1–118.9 MB [computed]. That is above both 117.0 MB and 104.0 MB. Card 076 (076:24) would drop the cache and unload the model after every item. Every next item then pays a reload: context creation alone goes from 17.4 to 75.5 MB in `iphone-cases.json`, and mobile load time is unmeasured (30:746-748). The PERF-03 sum does not change.
+- **Fix:** make 078 record `phys_footprint` between items, reclassify the scratch as `steady`, and derive the 80% and 90% triggers from the measured steady footprint instead of from the cap.
+
+**F2. The R1 latency budget comes from single-case runs, against the measured rule, and nothing schedules a sustained one-question run or the arrival rate before R1.** Wall + inconsistency · high.
+- **Evidence:**
+  - 079:22 "from task 078's per-item cost".
+  - 078:27 "process per case and three consecutive completions per shape".
+  - 29:472 "is set from single-case runs" and 29:474 "The budget belongs to the steady state."
+  - 33:85 "How fast do items arrive while scrolling?" with status `[blocked]`.
+  - O14:35 "The owner's latency budget, written through card 079's protected review." (O14:7 `week: "T20, 2027-04-19"`).
+  - budgets.example.yaml:78 `item_latency_p95_max_ms: {value: null, cites: null}`.
+  - 20-enforcement.md:137 "a `null` budget blocks release (29.8), not earlier stages".
+- **Impact:** a budget from 078's ~1.3 s single cases sits under the sustained ≈1.74–2.10 s [computed]. By 29.9 the governor would then step down permanently. The only sustained row is 10 questions saturated (p95 5,811 ms). The budget-setting step sits in O14, after R1.
+- **Fix:** add a sustained one-question run (at least the 3-minute settle) to 078/079 as the budget's source, and either run 33.6 before 079 or record that R1's budget is set without it.
+
+**F3. "Fresh is about 14% slower than warm" is run order: every case was a fresh process, and the "fresh" trio ran last.** Inconsistency · high.
+- **Evidence:**
+  - run-device-cases.sh:42 `--reuse seqcp --checks --repeats 1`, and :52 "three fresh processes, headline shape" is the last engine loop.
+  - iPhone, from `iphone-cases.json`: s256-f10-u64 pid 2754 took 3,655.9 ms; fresh1–3 were pids 2762–2764 at 4,170.1, 4,174.7 and 4,400.2 ms.
+  - iPad, from `ipad-cases.json`: pid 3504 took 2,956.0 ms; pids 3520–3524 took 3,274.2, 3,309.1 and 3,384.7 ms. The times rise monotonically.
+  - floor-iphone/index.md:40-41 "the 3,656 ms in the table above is the same shape measured during the warm" / "sweep, when the model's pages were already resident".
+  - 34:96 "A fresh process is about 14% slower than a warm one".
+  - O13:11 "Why is a fresh handler process about 14% slower".
+  - 18:20 "about 1.7 to 1.8 s with the sustained-session factor below".
+  - 30:688 "takes 1,339 ms per item on the floor iPhone, the slowest device, in a".
+- **Impact:** the slowdown matches the thermal ramp (energy:119 "at 1.12 times the first tenth"). 29:350 "thermal state nominal before start" cannot catch it, because thermal state lags about 10 min (energy:146). Against the comparable early row, sustained is 5,728/3,656 = 1.57×, so one question sustained is ≈2.10 s, not 1.7–1.8 s [computed]. O13 and lead 6 rest on a confound. The `n_ubatch` savings in 34.3 (5.4% and 13%) compare an early u64 process with a later u128 one (pids 2752/2759 and 2754/2760).
+- **Fix:** re-run interleaved, with a cooldown and the case order recorded, then restate 30.5 item 9, 34.3, section 18 and O13 from that run.
+
+**F4. State-window unit: every measurement counts pico tokens, while ADR-0055 counts the active model's tokens.** Inconsistency · high.
+- **Evidence:**
+  - ADR-0055:67 "cuts the state to it with the active model's own".
+  - 026c:27 "is counted in that model's tokens", against 026c:49 "192 pico tokens".
+  - 33-7-prompt-fit/index.md:30 "The storage window is counted in **pico** tokens".
+  - 09-data-architecture.md:205 "the pico tokenizer's digest, `storage_token_limit`".
+  - budgets.example.yaml:68 `tokenizer_sha256: null`: one tokenizer for two models.
+  - 34:55 "state at 256 tokens and at the state window"; 34:92 "230 to 240 tokens per second".
+  - 2026-11-24 index.md:52 "(a 256-token state becomes 358)".
+- **Impact:**
+  - The bound of 192 pico tokens ≈ 272 `pico-t` tokens.
+  - One `storage_token_limit` lets the Mac read 1.39–1.43× more Polish text than the iPhone.
+  - s256 actually prefilled about 358 `pico-t` tokens, so M4 is ≈321–335 tokens/s, not 230–240 [computed].
+  - A B0 "256 tokens" counted in `pico-t` tokens is about 28% less text than the feasibility reference.
+- **Fix:** state the unit at every state length, restate 026c's bound in the counting unit, and make `storage_token_limit` per profile or fix one tokenizer for the cut.
+
+**F5. Nobody runs the 33.7 re-run at five answers, and 078 does not wait for the window.** Wall · high.
+- **Evidence:**
+  - 30:710 "answers allow is unmeasured until 33.7 runs at five."
+  - 026c:65 "Do not invent a number, run a new measurement". Grep finds no other R1 card that names 33.7.
+  - research/pico-mobile-protocol.md:74 "limit is unset, storage-window rows are incomplete."
+  - 078:5 `depends_on: ["071-bdd", "072-bdd"]`.
+  - budgets.example.yaml:69 `storage_token_limit: {value: null, cites: null}`.
+- **Impact:** B0 and PERF-01's "state at the storage window" rows (30:964) cannot be completed. DEC-02 rests on a ten-answer run with 30 tokens (2.9%) of slack.
+- **Fix:** put the host-only 33.7 re-run in a kept card before 026c and make 078 depend on 026c-bdd.
+
+**F6. `pico-t` must ship its own refit calibration file, but R1 neither produces one nor has labels to fit it.** Inconsistency · medium.
+- **Evidence:**
+  - 08:690-691 "**Calibration of a trim.** Because of the row above, `pico-t` carries its" / "own calibration file, refit against its own GGUF, rather than its primary's,".
+  - 08:54 "recommends refitting it with" (`basal-calibrate` on held-out labelled lines).
+  - 08:75 "no human-labeled holdout: nobody labels".
+  - 071:25 "Q8_0 embedding rows, with the trimmed tokenizer and the derivation record it": the card has no calibration step.
+- **Impact:** the iOS default either ships pico's temperatures, against 8.10, or needs labelled data. The 0.8 thresholds act on probabilities that already move by up to 0.320/0.384.
+- **Fix:** have 071 state which calibration file `pico-t` ships in R1 and record its digest in the derivation record.
+
+**F7. Every iOS memory margin is from an app process; the handler is never measured.** Wall · medium.
+- **Evidence:**
+  - 33:83 "Is a Safari handler process heavier than the app process?" with status `[blocked]`.
+  - 29:118 "The handler itself is unmeasured (30.10)".
+  - floor-iphone/index.md:55 "At `n_ubatch` 128 the floor iPhone sits **2.32 MB** under the cap." and :202 "A UI window cost 9.8 MB **on the".
+  - budgets.example.yaml:7 `os_build: 24B156`, while L1 was read on `24B119`; protocol:54 "probe if an OS build changed."
+- **Impact:** the margins are 11.1 MB (8.5%) at u64 and 2.32 MB (1.8%) at u128. Each device also needs the Safari switch flipped by hand (29:327).
+- **Fix:** keep `n_ubatch` 64 for R1 unless the handler run shows margin at 128, and add the limit probe on `24B156` as 078's first step.
+
+**F8. The energy and thermal runs are too short to read, and B0 has no energy row.** Inconsistency + wall · medium.
+- **Evidence:**
+  - budgets.example.yaml:35 `duration_seconds: 300`.
+  - 29:332 "5 minutes of continuous batches on battery power", against 29:337 "so thirty-five minutes".
+  - 33-8-energy/index.md:66 "measurement with no spread; thirty-five minutes holds three."
+  - 079:29 "scroll session for 300 s on battery".
+  - budgets.example.yaml:132 `max_thermal_state: fair`, against energy:141 "| 1,890 s to end | `serious` |" and energy:150 "is the shape 33.8 names, never leaves `nominal` at all."
+  - O14:32 "against B0's energy.", while 078:31 records no energy.
+- **Impact:**
+  - A 5-point battery step takes 9.5–10 min at saturation, and longer at R1's one-question intermittent load, so a 300 s run reads nothing.
+  - `fair` is untestable in 300 s, yet exceeded after 600 s at saturation.
+  - M5 has no baseline.
+- **Fix:** size the release run by the two-step rule at R1's load, make 079 run it, and add an energy row to B0.
+
+**F9. The Mac Metal-vs-CPU agreement within 0.01 is unmeasured and a miss stops the Mac release; M3 is read on the host.** Wall · medium.
+- **Evidence:**
+  - 30:538 "so a miss is plausible **[assumption]**; it stops the release like any other miss".
+  - floor-iphone/index.md:98 "| Mac against iPhone | s64 | 9.675e-03 |" and :101 "| iPhone, `n_ubatch` 64 against 128 | s256 | 1.781e-03 |".
+  - 34:57, M3 via "MODEL-05 fixtures through `decisions check`", against 20:127 "`decisions check` runs each model on fixture prompts through `BasalRuntime` on the host".
+- **Impact:** the stock engine is bit-deterministic run to run (:100 0.000e+00), so nondeterminism is not the problem; reduction order is. CPU-only changes already use 18–97% of the 0.01 budget. iOS Accelerate differs from macOS, so a host-side M3 does not measure iOS drift.
+- **Fix:** run the Metal-vs-reference fixtures on the floor Mac before 078, and state that M3 for iOS changes is read on the floor iPhone.
+
+**F10. B0 lacks M1's 256-token shape.** Inconsistency · medium.
+- **Evidence:**
+  - 34:55 "state at 256 tokens and at the state window".
+  - 34:67 "is card 078's qualifying run".
+  - 30:964 "with the state at the storage window and at the median fixture length, on".
+  - O01:29 "From card 078's record, take B0", against O01:31 "measure M1 with one question at states of 64, 128,".
+- **Impact:** B0's 256-token rows come from O01 (2027-01-04), from a different run and a different order (F3).
+- **Fix:** define B0 as 078's record plus O01's named rows, or add the 256-token shape to 078.
+
+**F11. Governor N and the prefetch window have no value and no home.** Wall · medium.
+- **Evidence:**
+  - 29:455 "| Per-item latency above budget for N consecutive items |".
+  - budgets.example.yaml has no `prefetch` key or N key (verified by grep).
+  - 29:381 "A `null` applicable budget blocks release".
+- **Impact:** 076 implements a trigger with no authoritative value, which neither BUDGET-03 nor a protected review covers.
+- **Fix:** add the trigger count and the prefetch size as owner values in `perf/budgets.yaml`.
+
+**F12. The load-guard example still counts the redactor.** Inconsistency · low.
+- **Evidence:**
+  - 29:495 "product's 7.0 MB of steady entries meets.", against 29:230 "6.0 MB steady: handler baseline 4.0" and memory-ledger.example.yaml:15/:29 (4,000,000 + 2,000,000).
+  - 33:155 "ledger leaves about 7 MB (29.4).": the actual value is 8.2 MB.
+- **Impact:** none on the cap (6.0 ≤ 14.2), but the stale figure misleads readers.
+- **Fix:** change 7.0 to 6.0 and "about 7" to 8.2.
+
+**F13. The cost-model legend contradicts the Mac's three questions and the iPhone's per-question cost.** Inconsistency · low.
+- **Evidence:**
+  - 30:718 "N = questions asked (0 or 1 on a page)," against 30:711 "and up to three on the Mac, 167 to 179 ms each there".
+  - 30:719 "about 170 ms on both measured devices." against 34:88 "One more question costs 225 to 270 ms on the iPhone".
+  - budgets.example.yaml:91 `per_question_ms: 170`.
+- **Impact:** the iPhone's c is 32–59% above 170 ms.
+- **Fix:** set N to 0–3 and give c per device.
+
+**F14. The qualifying protocol fixes `noul`/`score` filter fixtures that FilterDefinition no longer allows.** Inconsistency · low.
+- **Evidence:** protocol:65-66 "Exercise `noul`, `choice` and `score`," / "the types filters use (30.5)", against 30:732 "ADR-0042 no longer allows `noul`, `score` or seven answers,".
+- **Fix:** limit filter fixtures to `choice` with 2–5 answers, and keep `noul`/`score` only in the DEC-01 golden prompts.
+
+**F15. Statements about collection and the capture tokenizer outlived ADR-0055.** Inconsistency · low.
+- **Evidence:**
+  - 29:103 "Collection budgets and standalone capture-tokenizer memory are due before R1;" and 29:106, against ADR-0055:74 "control, and the redactor, the capture tokenizer and the collection".
+  - budgets.example.yaml:2 status `…collection_and_inference_budgets_due_R1…`, and :133 `redaction_p95_ms_per_item:`.
+  - 09:209 "The handler must qualify standalone capture tokenization within its ledger before".
+  - 30:782 "capture still works while collection is on".
+  - 33:120 "iPad then ship collection without inference".
+  - 079:38 "Keep the collection comparisons of task 059 intact and separate." (059 is deferred).
+- **Fix:** mark each statement as deferred under ADR-0055.
+
+**F16. The scheduling trace times an iPhone item at ten filters.** Inconsistency · low.
+- **Evidence:** 30:311 "iPhone, about 4.3 s per item with ten filters", against 30:437 "and 1,339 ms with one filter, the most an iPhone or iPad page asks".
+- **Fix:** re-time the trace at one question.
+
+## Checked and consistent
+
+1. **Ledger arithmetic is exact to the byte.**
+   - iOS: 88,876,646 + 26,900,000 = 115,776,646 B, plus 6.0 MB product = 121.8 MB. This matches 29.4, the YAML files and O04:16.
+   - Mac: 285,514,824 + 38,109,808 = 323,624,632 B, giving 329.6 MB.
+   - The redactor's 1.0 MB is gone everywhere except F12.
+2. **Cap and guard arithmetic is correct.** 0.70 × 188.74 = 132.1 → 130 MB, and 0.70 × 1,048.58 = 734.0 → 730 MB. The guard values 150.5, 14.2, 420.7 and 406.4 MB are correct.
+3. **The engine tag is always `b12110`.** No other llama.cpp tag appears in docs. The pico digest `f8ef7349…` matches in 30.4, profiles and the 2026-11-26 harness.
+4. **`pico-t`'s identity matches everywhere.** 40,000 tokens, 39,433 merges and 575,619,136 B agree across 8.10, 29.3, 30.3, 30.10, 071 and profiles. The trim was reproduced bit for bit from published inputs (digest `8061b3a8…`, harness index.md:43-46), so it is not a wall. Card 071 cites only the counts and bytes, not that digest.
+5. **The iOS envelope matches** across 30.3, 34.1, the profiles' feasibility block and 33.3: `n_ctx` 1,024, `n_batch` 512, `n_seq_max` 2, `n_outputs_max` 2, 4 threads, one sequence per `llama_decode`, mmap, no repack.
+6. **The floor devices are the same everywhere** (`iPhone18,4`, `iPad15,3`, `Mac16,12`). Only nit: 34:45 leaves out the "iPad mini (A17 Pro)" of 29:267.
+7. **MODEL-05 is a single 0.01 everywhere.** The optimization program compares with the stock build, never with the previous step (20:127), so drift cannot accumulate.
+8. **Model names and roles are consistent.** Stock `basal-omni-pico` Q8_0 on the Mac and `pico-t` on iPhone/iPad match in ADR-0055:42, sections 30 and 34, and the profiles.
+
+**Not run:** no repo checks (links, REQ IDs, YAML parsing), since nothing was edited. All numbers above come from the repo or from the pinned llama.cpp source fetched as described at the top.</result>
+<usage><subagent_tokens>383886</subagent_tokens><tool_uses>67</tool_uses><duration_ms>1004255</duration_ms></usage>
+</task-notification>

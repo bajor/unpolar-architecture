@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01Sq1aPAFEThMt7or9j63mxQ",
+  "agent_id": "a167dd8b19578618e",
+  "subagent_type": "general-purpose",
+  "task_description": "Review pivot consistency in docs",
+  "token_usage": {
+    "input_tokens": 202,
+    "cache_creation_tokens": 310618,
+    "cache_read_tokens": 22237357,
+    "output_tokens": 72178,
+    "api_call_count": 101
+  },
+  "started_at": "2026-12-06T15:49:25.636515+01:00",
+  "completed_at": "2026-12-06T16:00:42.567074+01:00"
+}

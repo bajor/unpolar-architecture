@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01D9yPJeh7FaJkCMnbbRbHgN",
+  "agent_id": "ac103b462dc4dce6a",
+  "subagent_type": "general-purpose",
+  "task_description": "Review platform, privacy, release walls",
+  "token_usage": {
+    "input_tokens": 178,
+    "cache_creation_tokens": 297164,
+    "cache_read_tokens": 19203368,
+    "output_tokens": 69864,
+    "api_call_count": 87
+  },
+  "started_at": "2026-12-06T15:49:53.27216+01:00",
+  "completed_at": "2026-12-06T16:00:58.212239+01:00"
+}

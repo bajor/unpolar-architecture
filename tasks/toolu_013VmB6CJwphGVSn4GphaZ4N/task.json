@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_013VmB6CJwphGVSn4GphaZ4N",
+  "agent_id": "a49dff1e4f155d844",
+  "subagent_type": "general-purpose",
+  "task_description": "Review inference limits and walls",
+  "token_usage": {
+    "input_tokens": 128,
+    "cache_creation_tokens": 352910,
+    "cache_read_tokens": 16032247,
+    "output_tokens": 111100,
+    "api_call_count": 64
+  },
+  "started_at": "2026-12-06T15:49:40.05626+01:00",
+  "completed_at": "2026-12-06T16:06:24.222491+01:00"
+}
