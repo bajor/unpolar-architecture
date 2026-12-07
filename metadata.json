@@ -1,0 +1,57 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01M98NSQ8YCFP55BGGBDZ1335Z",
+  "strategy": "manual-commit",
+  "branch": "docs/ipad-review-r1-follow-up",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "docs/01-executive-summary.md",
+    "docs/02-product-business-architecture.md",
+    "docs/10-critical-data-flows.md",
+    "docs/12-technology-decisions.md",
+    "docs/22-apple-verification.md",
+    "docs/31-privacy-consent-and-legal-notices.md",
+    "docs/r1-delivery/README.md",
+    "docs/r1-delivery/tasks/001-bdd-r1-delivery-contract.md",
+    "docs/r1-delivery/tasks/008-bdd-registry-and-release-scope.md",
+    "docs/r1-delivery/tasks/012-bdd-release-aware-ci.md",
+    "docs/r1-delivery/tasks/017-bdd-swift-targets-and-properties.md",
+    "docs/r1-delivery/tasks/018-bdd-apple-target-skeletons.md",
+    "docs/r1-delivery/tasks/061-user-guide-and-runbook.md",
+    "docs/r1-delivery/tasks/062-legal-and-store-declarations.md",
+    "docs/r1-delivery/tasks/P02-bdd-r1-component-layout.md",
+    "docs/r1-delivery/tasks/P02-r1-component-layout.md",
+    "docs/r1-delivery/tasks/P05-bdd-platform-drift-skills.md",
+    "docs/specs/index.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": ""
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 43582,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 3979520,
+    "output_tokens": 15296,
+    "api_call_count": 19
+  },
+  "redaction": {
+    "replacements": 126478,
+    "layers": {
+      "betterleaks": 2,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 126478,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
