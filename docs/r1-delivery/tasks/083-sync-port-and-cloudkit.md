@@ -11,7 +11,7 @@ premium_scope: [capture_sync, collection_choice]
 
 **Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): this card waits for the release after the owner's talk in June 2027 and does not run in R1.
 
-**[user requirement, 2026-11-29]** iCloud sync ships in R1, on by default after the agreement and off in Settings ([ADR-0043](../../adr/0043-icloud-sync-ships-in-r1.md)).
+**[user requirement, 2026-11-29]** Premium collection sync is on by default after the agreement and can be turned off in Settings. [ADR-0059](../../adr/0059-r2-capture-sync-and-free-model-import.md) limits it to Premium collection in R2.
 
 ## Read first
 
@@ -23,16 +23,15 @@ premium_scope: [capture_sync, collection_choice]
 
 ## Deliver
 
-1. Lay out `features/device-sync` and add its registry entry with
-   `release: R1` and its real edges. REL-01's fixtures accept that edge and
-   still reject an R1 `training-export` edge.
+1. Put `device-sync` and the CloudKit adapter in the closed Premium package.
+   REL-01 rejects the dependency in R1 or a free build.
 2. Implement `SyncPort` over the private CloudKit database: the account
    partition, the persisted change state, idempotent IDs, receipts that
    acknowledge content and its event together, and a paused old queue after
    an account switch. Sensitive fields are written only as encrypted values.
    Removal tombstones and the retention policy travel the same way.
 3. Compose the sync setting: on once the current agreement is recorded, off
-   from Settings. The port refuses to run without both (PRIV-03). The
+   from Settings. The port requires active Premium, current consent and sync on (CFG-01). The
    consent record and Safari's website access are never synced.
 4. Add the capture and sync model of
    [FORM-01](../../23-feature-maps-and-formal-verification.md#233-formal-checks-form-01).

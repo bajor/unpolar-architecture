@@ -436,8 +436,8 @@ they will need when that release is planned.
 - [082 The site-document engine](tasks/082-site-document-engine.md), in the sites repository; follow-up [082-bdd](tasks/082-bdd-site-document-engine.md)
 - [082a Run imported sites through the pinned engine](tasks/082a-run-imported-sites.md); follow-up [082a-bdd](tasks/082a-bdd-run-imported-sites.md)
 - [083 Sync port, CloudKit adapter and the sync setting](tasks/083-sync-port-and-cloudkit.md); follow-up [083-bdd](tasks/083-bdd-sync-port-and-cloudkit.md)
-- [084 Configuration merge, history and restore](tasks/084-configuration-merge-and-history.md); follow-up [084-bdd](tasks/084-bdd-configuration-merge-and-history.md)
-- [085 Sync settings, configuration history UI and the two-device journeys](tasks/085-sync-settings-and-two-device-journeys.md); follow-up [085-bdd](tasks/085-bdd-sync-settings-and-two-device-journeys.md)
+- Withdrawn by [ADR-0059](../adr/0059-r2-capture-sync-and-free-model-import.md): [084 Configuration merge, history and restore](tasks/084-configuration-merge-and-history.md); follow-up [084-bdd](tasks/084-bdd-configuration-merge-and-history.md)
+- Withdrawn by [ADR-0059](../adr/0059-r2-capture-sync-and-free-model-import.md): [085 Sync settings, configuration history UI and the two-device journeys](tasks/085-sync-settings-and-two-device-journeys.md); follow-up [085-bdd](tasks/085-bdd-sync-settings-and-two-device-journeys.md)
 - [059 Collection performance qualification](tasks/059-collection-performance-qualification.md); follow-up [059-bdd](tasks/059-bdd-collection-performance-qualification.md)
 
 ## R1 completion

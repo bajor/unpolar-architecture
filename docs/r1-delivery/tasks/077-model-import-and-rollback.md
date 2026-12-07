@@ -7,7 +7,7 @@ status: Deferred
 ---
 # 077. Import a user's model, choose per platform and roll back
 
-**Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): this card waits for the release after the owner's talk in June 2027 and does not run in R1.
+**Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): this card ships in R2 after the owner's June 2027 talk, in the free tier and Premium ([ADR-0059](../../adr/0059-r2-capture-sync-and-free-model-import.md)).
 
 **[design choice]** A user's model and data are theirs; the app runs the same checks it runs on its own artifacts.
 
@@ -24,7 +24,7 @@ status: Deferred
 1. Implement `ModelArtifactSource` import of a signed model release, with the
    pinned DecisionKit's `ArtifactValidation`, caps, contract and lineage checks,
    the same as for a bundled artifact, and no training CLI or producer report
-   required; trust and key enrollment stay in this repository (section 32.4).
+   required. Section 8.5 defines the admission specification. Signer trust and key enrollment stay in this repository (section 32.4).
 2. Let the user choose each platform's model independently, activate atomically
    and roll back to the previous tuple or the starting model per device.
 3. Apply the download and trust rules of section 32 to a fetched release.

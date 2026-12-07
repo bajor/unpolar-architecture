@@ -45,7 +45,12 @@ Every scenario carries `@task-074` and `@REQ-USER-FILTERS`; B1 also carries
   counter, by hover on the Mac and by tap on iPhone and iPad, then it says
   that the model reads the post and the filter together, at most 1,024
   tokens, and that letters outside English and Polish cost more; VoiceOver
-  reads the counter and the explanation.
+  reads the counter and the explanation. Given different Polish and
+  English drafts of the same character length, editing the question or an
+  answer updates the post-token allowance to the active tokenizer's count
+  of the rendered draft. Help names both supported languages and explains
+  the token cost. If the tokenizer becomes unavailable, the allowance
+  shows unavailable and the character counter still works.
 - **B4.** Given X with a filter for `x.com` and none for `twitter.com`, when
   the user adds a filter, and in another run a starter template, for
   `x.com`, then the editor names the held filter as the reason and offers to

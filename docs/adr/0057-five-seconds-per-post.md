@@ -44,6 +44,16 @@ size are settings in the app, each with a default and a hard maximum.
 
 ## Decision
 
+**Amended 2026-12-07.** The owner's review allows a ready decision to dim
+the same visible sighting after its timeout. The timeout still limits
+admission, and the 5 s p95 still qualifies the device. Visible posts take
+priority. The next off-screen posts may use idle capacity within the same
+user-configured window. Settings explains the timeout, window and cache
+costs. The current mechanism and PERF-06 cases are in
+[section 29.9.1](../29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache)
+and the [gate catalog](../20-enforcement.md#203-gate-catalog). The decision
+and rejection below record the 2026-12-06 design.
+
 1. **Five seconds per post [user requirement, 2026-12-06].**
    `item_latency_p95_max_ms` is 5,000 on every required device, for the
    questions a page asks (one on iPhone and iPad, three on the Mac), as the

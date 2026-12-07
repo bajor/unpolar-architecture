@@ -76,20 +76,12 @@ modules:
     sites:
       - id: x
         release: R1
-  - id: device-sync
-    path: features/device-sync
-    kind: feature
-    languages: [swift]
-    depends_on: [shared-contracts]
-    requirements: [REQ-CONFIG-SYNC, REQ-SENSITIVE-BY-DEFAULT]
-    release: R2  # deferred from R1 on 2026-12-06 (ADR-0055)
-    device_perf: false
   # Capture sync and export are private Premium capabilities (ADR-0058).
   - id: platform-apple
     path: platform/apple
     kind: platform
     languages: [swift]
-    depends_on: [consent, content-filtering, device-sync, filter-settings, model-management]
+    depends_on: [consent, content-filtering, filter-settings, model-management]
     requirements: [REQ-DEVICE-FLOOR, REQ-OPEN-SOURCE, REQ-NO-COLLECTION]
     release: R1
     device_perf: true

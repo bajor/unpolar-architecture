@@ -507,7 +507,7 @@ cap come from `perf/budgets.yaml`.
 
 ### 29.9.1 Per-post wait: deadline, window and decision cache
 
-**[user requirement, 2026-12-06; design choice where marked]** Three
+**[user requirement, 2026-12-06 and 2026-12-07; design choice where marked]** Three
 settings bound how long a post waits for its decision and what a scroll costs
 ([ADR-0057](adr/0057-five-seconds-per-post.md)). They are `DecisionSettings`
 of `filter-settings`, kept on each device and never synced, and Settings
@@ -517,58 +517,52 @@ cannot be constructed.
 
 | Setting | Default | Range | What it bounds |
 |---|---|---|---|
-| Timeout | 5 s | 3 to 30 s, in 1 s steps **[design choice]** | How long after it was seen a post can still get a decision |
-| Window | 10 posts | 1 **[design choice]** to 10 | How many of the posts seen most recently wait for a decision |
+| Timeout | 5 s | 3 to 30 s, in 1 s steps **[design choice]** | Latest time to start work on a sighting |
+| Window | 10 posts | 1 **[design choice]** to 10 | How many posts are eligible for pending work, including idle prefetch |
 | Cache size | 2,000 entries **[design choice]** | 100 to 10,000 **[design choice]**, and never over 2.0 MB | How many asked questions the handler remembers |
 
-1. **Seen.** The content script gives each sighting of an item the next
-   number of its activation and dates it. An item has a sighting when it
-   enters the prefetch window from outside, and a new one when it enters
-   the viewport, so a post on screen always holds a newer number and
-   deadline than the prefetch items behind it, and a prefetch item that
-   expired is asked again once it is visible. Items seen at once are
-   numbered prefetch items first and visible items last. A sighting's
-   deadline is its wall-clock time plus the timeout. Every `Activated`
-   (30.2) numbers and dates all items of the page again.
-2. **Window.** With H the highest number so far, only sightings numbered
-   above H minus the window are asked. The background drops a pending item
-   at or below that line or past its deadline. Each item travels in the
-   native message envelope with its number and its deadline as wall-clock
-   milliseconds, beside the activation token; `InferencePort` does not
-   carry them. Whenever H moves, the background sends `Window(token, H)`, a
-   native message with no items that is answered at once, at most one
-   outstanding, like `Supersede`. JavaScript's `Date.now()` and the
-   handler's `Date()` read the same device clock, and the handler treats a
-   deadline further away than the timeout as now plus the timeout, so a
-   clock change cannot stretch one **[design choice]**.
-3. **Checks in the handler.** When a message arrives, the handler answers
-   from the probability cache every item it holds and marks every item of
-   an older token `superseded`; a message with nothing left is answered at
-   once (handler rule 4 of 30.2). Before each decode the executor then
-   checks (c) the deadline: an item with less time left than a decode is
-   expected to take is answered `expired`, because its result would arrive
-   late, and (d) the window: an item numbered at or below the newest H the
-   handler holds for the newest token minus the window is answered
-   `superseded`. The expected decode time is the executor's last decode,
-   or, for the first item of a process, the profile's measured per-item
-   cost plus the model load time when the model is not loaded **[design
-   choice]**. A decode that started is never interrupted.
-4. **One reply per message.** A native message is answered once, when all
-   its items are resolved, so a decided item would wait for the decodes
-   after it. Before each decode the executor takes now plus the expected
-   decode time as the decode's end; when that end is past the deadline of
-   an item of the same message that is already decided, it answers the
-   message and returns the items it would still decode as `deferred`, and
-   the background puts them back into pending with their numbers and
-   deadlines **[design choice]**.
-5. **No retry within a sighting.** An item answered `superseded` or
-   `expired` is not asked again until its next sighting, which asks it
-   again or hits the cache. A post that stays on screen past its deadline
-   therefore stays undimmed: the user has had it in view for the timeout.
-6. **Late results.** The content script never presents a decision that
-   arrives after its item's deadline, so a post never dims while it is read;
-   the decision's probabilities, already in the cache, answer the next
-   sighting **[design choice]**.
+1. **Eligible sightings.** The active page ranks visible posts by the
+   order in which they entered the viewport, newest first. It fills any of
+   the N slots left after visible work with the next posts in page order
+   just outside the viewport. The same N applies in both cases. A post
+   entering the viewport gets a new sighting and a fresh deadline. An
+   off-screen sighting gets its deadline when admitted for idle prefetch.
+   Refreshing the list alone never extends a deadline or retries an
+   expired sighting. On `Activated` the page starts a new list.
+2. **Pending and in flight.** The background sends `Window(token, sequence,
+   visible, prefetch)` with ordered sighting IDs when eligibility or
+   priority changes. The handler takes only the newest sequence for the
+   current activation. The message carries no post text and at most N
+   IDs. At most one update is outstanding. An unanswered update is
+   followed by the latest snapshot. An item message includes the sighting
+   ID and its wall-clock deadline, beside the activation token. A newer
+   window invalidates queued work in either process. The background sends
+   only one off-screen item at a time, when no visible work waits or runs.
+   The handler waits for the corresponding window update before admitting
+   an item from a newer sequence, and rechecks the newest window before
+   it starts that item.
+   Visible work arriving during a speculative decode goes first as soon
+   as the current decode finishes.
+3. **Admission checks.** The handler checks the cache first. Before
+   starting a decode it checks the activation, window and deadline. It
+   drops queued work if its deadline passed or if the last decode already
+   took longer than the time left. On the first decode use the profile's
+   measured cost and any required model load. Clamp a deadline in the
+   future to now plus the timeout. A decode that started finishes.
+4. **Reply early.** Safari takes one reply per message. If the next decode
+   would push a ready result past its deadline, reply with the ready
+   result and return the remaining work as `deferred`. Requeue those
+   sightings with their original deadlines and current eligibility.
+5. **Expiry and re-entry.** Expired work waits for a new sighting. An
+   off-screen post that enters the viewport gets visible priority and
+   checks the same probability cache, including results of prefetch.
+6. **Presentation after the timeout.** Apply a ready decision even after
+   its deadline if its activation, sighting and post generation are
+   current and the post is still visible. A reply for an old sighting
+   cannot change presentation. Prefetch fills the cache and does not
+   dim an off-screen post. The p95 criterion still counts how long
+   decisions really took.
+
 7. **The cache.** The probability cache of
    [section 9](09-data-architecture.md#cache-identity-and-lifetime) is one
    least-recently-used list in the handler. A hit moves its entry to the

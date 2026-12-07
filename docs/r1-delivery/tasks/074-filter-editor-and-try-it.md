@@ -43,6 +43,10 @@ status: Planned
    [ADR-0053](../../adr/0053-english-and-polish-filters.md)). The limit
    values come from the decided capture profile (card 026c), never from a
    literal in the view. VoiceOver reads the counter and the explanation.
+   For each question show the post-token allowance from
+   [section 30.5](../../30-inference-placement.md#305-filters-at-inference)
+   as the user edits in Polish or English. The help names both supported
+   languages and explains the token cost. VoiceOver reads both.
    **[user requirement, 2026-12-05 UTC, amended 2026-12-06]** On the Mac
    the filter holds up to three questions in the user's order, each with its
    own answers, dim switches, threshold and counters, which the user can

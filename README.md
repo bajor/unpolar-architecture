@@ -68,9 +68,9 @@ open, including from larger open models
 ([ADR-0054](docs/adr/0054-distillation-stays-open.md)). Since 2026-12-06 R1
 supports only English and Polish, filters stay on the device they were
 written on and never sync
-([ADR-0056](docs/adr/0056-filters-stay-on-their-device.md)), and a post gets
-its decision within 5 s, with a timeout, a window of the posts seen most
-recently and a bounded cache the user sets
+([ADR-0056](docs/adr/0056-filters-stay-on-their-device.md)), and the p95 target
+for a post decision is 5 s. The user sets the admission timeout, visible-first
+window and bounded cache
 ([ADR-0057](docs/adr/0057-five-seconds-per-post.md)). Where each limit sits
 and why is explained at <https://bajor.github.io/unpolar-performance/>.
 After approval this content moves into the product monorepo `et/unpolar/unpolar` as
@@ -94,7 +94,7 @@ qualifying tier and the extension handler are still open.
 3. [Repositories](docs/05-monorepo.md): the repository set, layout, module registry, impact analysis.
 4. [Enforcement](docs/20-enforcement.md): every gate, hook and protected path.
 5. [Inference profiles](docs/30-inference-placement.md) and [performance engineering](docs/29-device-performance.md): which model runs where, caps, gates, device coverage.
-6. [Roadmap](docs/25-roadmap.md): free inference in R1; later free imports and configuration sync; collection and fine-tuning only in Premium, R2 or later ([ADR-0058](docs/adr/0058-premium-collection-and-training.md)).
+6. [Roadmap](docs/25-roadmap.md): free inference in R1; free imports in R2; collection and fine-tuning only in Premium, R2 or later ([ADR-0058](docs/adr/0058-premium-collection-and-training.md)).
 7. [R1 agent backlog](docs/r1-delivery/README.md): ordered task cards grouped into small trail changes, from the monorepo and verification workflow to release, each followed by a card that verifies it with Gherkin scenarios ([follow-up protocol](docs/r1-delivery/bdd-follow-ups.md)).
 8. [R1 experiments](docs/33-r1-experiments.md): what to measure before the backlog builds on it, and what each failure changes in R1.
 9. [Inference optimization program](docs/34-inference-optimization.md) and its [backlog](docs/optimization-delivery/README.md): from the baseline B0 on the stock engine to the talk, one measured experiment at a time.

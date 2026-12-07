@@ -260,10 +260,11 @@ Safari; rule 3 does not depend on it.
 **Queue contract.** All bounds come from `scheduler` and `native_batch` in
 `perf/budgets.yaml` ([example](specs/budgets.example.yaml)).
 
-1. **Pending.** The background holds only the active tab's unsent items,
-   visible first, then the prefetch window, within the window of recent
-   posts and their deadlines ([29.9.1](29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache)).
-   It drops an item that left the viewport and the prefetch window.
+1. **Pending.** The background holds only the active tab's eligible
+   sightings. It sends visible posts first. Next off-screen posts can
+   run one at a time when no visible work waits or runs, within the same
+   configurable N and the governor's limit
+   ([29.9.1](29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache)).
 2. **Outstanding.** At most `max_outstanding_per_activation` (2) native
    messages of the current token, each of at most `native_batch.max_items`
    (8) items, and at most `max_outstanding_total` (4) messages of any token.
@@ -282,8 +283,8 @@ Safari; rule 3 does not depend on it.
    is active again: nothing is presented and none of its items is retried
    (30.6).
 5. **Presentation.** The content script applies a command only when its
-   token equals the last `Activated` token it received, in addition to the
-   identity and generation checks of
+   token equals the last `Activated` token it received, and still names the visible sighting. It also checks identity and
+   generation as defined by
    [section 6](06-plugin-architecture.md#siteplugin-contract).
 
 **Handler rules.**
@@ -320,8 +321,8 @@ and its visible items b1, b2 are in the probability cache.
 | 2.0 | `tabs.onActivated(A, W)` | token t3; sends `Supersede(t3)` and `Activated(t3)` to A | newest token t3 | A numbers and dates a1 to a6 again, deadlines 7.0 |
 | 2.1 | a1 of m1 finishes; A sends a1 to a6 with t3 | sends m4 (a1, a2) and m5 (a3, a4) with t3, 4 outstanding in all; a5, a6 stay pending | a1 enters the cache; a2 of m1 and a3, a4 of m2 carry t1 and are answered `superseded`; m1 and m2 answered | m1 and m2 arrive while tab A is active again: token t1, not t3, so both are discarded and nothing is retried |
 | 2.1 | | | a1 of m4: cache hit; a2 starts, ending about 4.2, before a1's 7.0 | |
-| 4.2 | a2 finishes | m4 is current: A gets commands for a1, a2; sends m6 (a5, a6) | m4 answered; a3 of m5 starts | a1 was decoded once, for t1, and served under t3 from the cache |
-| 6.3 | a3 finishes | m5 is current: A gets a3's command; m6's items are `expired` | a4 has 0.7 s left, less than a decode: `expired`; m5 answered; m6's a5, a6 `expired` | a4 to a6 stay visible undimmed until they are seen again (29.9.1 item 5) |
+| 4.2 | a2 finishes | m4 is current: A gets commands for a1, a2; a5 and a6 stay pending | m4 answered; a3 of m5 starts | a1 was decoded once, for t1, and served under t3 from the cache |
+| 6.3 | a3 finishes | m5 is current: A gets a3's command; drops a5 and a6 at the deadline | a4 has 0.7 s left, less than a decode: `expired`; m5 answered | a4 to a6 stay visible undimmed until they are seen again (29.9.1 item 5) |
 
 If Safari delivers no message while one runs (handler rule 4), m3 and
 `Supersede(t2)` wait for m1: a2 of m1 is decoded for a token already
@@ -734,6 +735,19 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
     shrinks the prefetch window and then pauses. It never skips the filter,
     shortens a question or cuts the state; an item that is not yet decided
     stays visible (REQ-LOCAL-INFERENCE).
+
+**Editor token allowance [design choice, 2026-12-07].** For each draft
+question, render its Format 2 prompt with an empty state and count it with
+the device's active tokenizer. Subtract the overhead from the same input budget used by the runtime
+fit check. Display the remaining
+post-token allowance, floored at zero, for drafts written in Polish or
+English. It estimates the room left for a post. The full runtime render is
+the final fit check because token boundaries can change when text is
+inserted. Show why Polish often uses more pieces, name the active model
+and say that R1 supports only those two languages. Keep the existing
+character limits and never claim a token count for a translation the user
+has not written. If the tokenizer is unavailable, show that the estimate
+is unavailable. This check uses no model decode or network call.
 
 ## 30.6 Lifecycle, fallback and recovery
 

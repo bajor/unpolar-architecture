@@ -57,21 +57,20 @@ personal model trained from them can reveal their political views, and unpolar
 cannot know in advance what a user will mark or write (REQ-SENSITIVE-BY-DEFAULT,
 gate PRIV-03). All of it is therefore handled as special-category data
 (political opinions, GDPR art. 9) wherever it is: captures, feedback events,
-training snapshots, filter revisions, imported-site revisions, the
-configuration history in iCloud (section 9), trained and suggested filter
+training snapshots, filter revisions, imported-site revisions, trained and suggested filter
 lists,
 personal models and their calibration files, the two model-choice records and
 the performance and measurement records of personal models (8.7).
 
 1. **Stays under the user's control.** The boundary is who can read the
    data, not which device holds it: the user's devices and, while iCloud
-   sync is on (on by default from R1), the user's own private iCloud
+   Premium collection sync is on in R2, the user's own private iCloud
    database. Nobody else
    can read it there, including the developer, because sync stores the
    sensitive fields as CloudKit encrypted values
    **[assumption: `CKRecord.encryptedValues` covers every field; verify before
-   R1 ships, and if it cannot be shown, the sync screen says that Apple's iCloud
-   holds the data and this claim is dropped]**.
+   Premium sync ships. If CloudKit refuses an encrypted value, the sync
+   adapter refuses the write]**.
    - **iPhone and iPad:** the App Group container, with iOS Data Protection
      `complete` (readable only while the device is unlocked). Capture happens
      while the user browses, so the device is unlocked; sync and re-redaction
@@ -87,16 +86,9 @@ the performance and measurement records of personal models (8.7).
 2. **Not in backups.** Every such file is excluded from iCloud Backup and
    computer backups (`isExcludedFromBackup`), because backups are on by
    default and would otherwise copy it off the device without the user acting.
-   It reaches the user's iCloud only through iCloud sync, a setting that is
-   on by default from R1 and disclosed in the first-use agreement; the user
-   can turn it off (31.5). A new device with sync turned off starts empty,
-   and the agreement says so (31.5). The configuration history that lets the
-   user restore earlier sites and filters
-   ([section 9](09-data-architecture.md#configuration-sync-and-restorable-history))
-   is not a backup in this sense: it exists only in the user's private
-   iCloud database while sync is on, holds no captured content, and keeps
-   its sensitive fields as encrypted values (item 1).
-3. **Leaves that boundary only by a confirmed transfer.** iCloud sync is on
+   Only the [collection records of section 9](09-data-architecture.md#capture-and-synchronization)
+   can reach the user's iCloud through Premium collection sync.
+3. **Leaves that boundary only by a confirmed transfer.** Premium collection sync is on
    by default, and the confirmed act covering it is the mandatory first-use
    agreement: it names iCloud, states that the data can reveal political
    views and says where it will be stored, and nothing is captured or synced
@@ -112,9 +104,7 @@ the performance and measurement records of personal models (8.7).
    these types have no printable description.
 5. **Deletable.** "Delete all collected data" removes captures, events,
    labels and snapshots together (section 9), and offers to delete personal
-   models and the user's filters and sites. Deleting the filters and sites,
-   there or on its own in Settings, also erases every earlier configuration
-   kept in iCloud, so no restore brings them back
+   models and the user's device-local filters and sites
    ([section 9](09-data-architecture.md#erasure-retention-and-undo)).
 6. **Premium** (R2 or later) makes the developer a recipient of sensitive data.
    Section 31.9 owns the processing assessment required before that use.
@@ -412,8 +402,7 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
    consent record, the collection switch, whose turning off keeps the
    collected rows and offers to remove them all, the site list with its
    switches (section 6), the iCloud
-   sync setting, the configuration history with restore and its deletion
-   (section 9), the Collected data screen (31.7), "delete all collected
+   sync setting, in the Premium collection settings (section 9), the Collected data screen (31.7), "delete all collected
    data", withdrawal and the acknowledgements.
 
 ## 31.6 Documents and store declarations
@@ -517,7 +506,7 @@ the [gate catalog](20-enforcement.md#203-gate-catalog):
 |---|---|
 | PRIV-01 | Redaction fixtures and recall per class and language, idempotence, the redaction budget (31.2 step 3), the smoke journey that finds no fixture link, e-mail address, phone number, handle or English name in any store, no call that loads language assets, and types that make storing raw text uncompilable |
 | PRIV-03 | Protection `complete`, exclusion from backups, and no export or upload without a per-transfer confirmation |
-| CFG-01 | The configuration history holds no captured content, stays in the private iCloud database and is erased with the filters and sites |
+| CFG-01 | Only eligible Premium collection records can use the private iCloud database |
 | VIEW-01 | The Collected data screen, removal, statistics and the export preview (31.7) |
 | LEGAL-01 | One agreement before first use, shown again when a document changes, and every document and store declaration of 31.6 |
 | SEC-01 | No egress: computing statistics and every other local action sends nothing |

@@ -509,31 +509,19 @@ wireless tunnel dropped, while the host command still exited 0, which
 
 ## 33.20 CloudKit for the synced types
 
-- **Question.** Does the private CloudKit database take every sensitive
-  field of the synced types (captures, OK samples, events, filter and
-  document revisions) as `CKRecord.encryptedValues`, what does the
-  100-revision configuration history weigh at the filter and document
-  limits, and can CI sign two simulators in to one test iCloud account?
-- **Why.** Since [ADR-0043](adr/0043-icloud-sync-ships-in-r1.md) iCloud sync
-  ships in R1. The claim in
-  [section 31.1](31-privacy-consent-and-legal-notices.md#sensitive-by-default)
-  that nobody else can read the synced data rests on encrypted values, and
-  CFG-01's two acceptance scenarios need two devices on one account
-  ([section 18](18-risks-and-unknowns.md)).
-- **Method.** A minimal app on the simulator, the floor iPhone and the floor
-  Mac writes one record of each synced type with every sensitive field as an
-  encrypted value, then commits one configuration at 1,024 filters and 32
-  documents 100 times with one small edit each; then two simulators sign in
-  to one test account.
-- **Record.** Per field type, accepted or refused as an encrypted value; the
-  history's bytes, record sizes and any record-size or quota error; whether
-  two simulators share the account.
-- **If one fails.** A field that cannot be encrypted: the sync disclosure in
-  the agreement says that Apple's iCloud holds it, and the claim in
-  section 31.1 is dropped, as that section requires. A history that does not
-  fit: the 100 revisions are a REQ-CONFIG-SYNC number, so the owner decides
-  before task 084 starts. Two simulators cannot share an account: CFG-01's
-  journeys run on physical devices in the release pipeline, never skipped.
+**Deferred to R2 Premium [design choice].** [ADR-0059](adr/0059-r2-capture-sync-and-free-model-import.md)
+limits this experiment to the collection records of
+[section 9](09-data-architecture.md#capture-and-synchronization).
+
+- **Question.** Does CloudKit accept each sensitive field of the collection
+  records as an encrypted value? Can two simulators share a test account?
+- **Method.** Write one synthetic record of each allowed type on the floor
+  iPhone and Mac. Try the two-device journey with one test account.
+- **Record.** Report which fields CloudKit accepted, record sizes and quota
+  errors, and whether both devices could use the test account.
+- **Failure.** An unencrypted sensitive field blocks the corresponding
+  sync write. If two simulators cannot share the test account, run the
+  journey on physical devices.
 
 **Acceptance:** each experiment has a dated measurement record with its rows
 and its pass or fail result; a failed experiment names the R1 change or the

@@ -28,8 +28,10 @@ status: Planned
 5. **[user requirement, 2026-12-06]** Show this device's `DecisionSettings`
    in Settings: the timeout, the window of recent posts and the result
    cache size, each with its default, its range from `perf/budgets.yaml`
-   `decision_wait` and an information icon that says what it bounds, never
-   synced
+   `decision_wait`. These settings stay on the device. Put an accessible
+   information button beside each setting.
+   Explain the admission timeout and late results, the visible-first window
+   and idle prefetch, and the cache's entry and byte bounds and eviction
    ([section 29.9.1](../../29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache), [ADR-0057](../../adr/0057-five-seconds-per-post.md)).
 
 ## Verification and evidence

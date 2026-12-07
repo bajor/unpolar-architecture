@@ -65,16 +65,15 @@ B3 and B6 `@REQ-DATA-VISIBILITY`, B4, B5 and B7
 ## Architecture scenarios
 
 - **A1.** Given the commit under test, when REL-01 runs, then it accepts the
-  R1 `device-sync` edge, and its fixture with an R1 `training-export` edge
-  fails.
+  Premium R2 capture sync edge. Fixtures that add the edge to R1 or a free
+  closure fail.
 - **A2.** Given the commit under test, when the delivered files are listed,
   then none adds an export snapshot, export preview or delivery path to
   `device-sync` (REL-01, the card's stop condition).
 - **A3.** Given every record type the port writes, when the fake's stored
   records are read, then each field that section 31.1 lists as sensitive is
-  an encrypted value, except a field the experiment 33.20 record names as
-  refused, which the agreement's sync disclosure then names, and no record
-  holds the consent record or Safari's website access (PRIV-03).
+  an encrypted value. A field CloudKit refuses blocks the write. No record
+  holds consent, Safari access or device-local configuration (CFG-01).
 - **A4.** Given the commit under test, when FORM-01 runs, then the capture
   and sync model holds its invariants.
 

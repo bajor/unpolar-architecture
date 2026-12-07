@@ -3,11 +3,13 @@ id: "084"
 trail: K
 repository: et/unpolar/unpolar
 depends_on: ["083-bdd"]
-status: Deferred
+status: Withdrawn
 release: R2-or-later
 premium_scope: [capture_sync, collection_choice]
 ---
 # 084. Configuration merge, history and restore
+
+**Withdrawn, 2026-12-07** ([ADR-0059](../../adr/0059-r2-capture-sync-and-free-model-import.md)). The following material records the earlier design.
 
 **Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): this card waits for the release after the owner's talk in June 2027 and does not run in R1.
 

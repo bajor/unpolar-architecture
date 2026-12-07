@@ -819,19 +819,13 @@ Rules:
      and an iPhone and iPad GGUF of about 576 MB **[computed from the measured
      `pico-t` file, 575,619,136 bytes, M-2026-11-24]**, and each device keeps its active
      and previous models.
-   - *Model choices.* The Mac choice and the iPhone and iPad choice are two
-     settings in the user's private iCloud configuration sync: release digest,
-     model tuple hash and a generation, metadata only, never weights
-     ([section 9](09-data-architecture.md)). They let the user's other devices
-     of the same platform offer the same model. Each device still validates
-     and activates a model locally and explicitly
-     ([section 10](10-critical-data-flows.md#train-validate-activate-and-roll-back));
-     sync never activates or stops a model. A device saves a choice only
-     against the generation it read; a conflicting save is re-read and shown,
-     not overwritten. Without sync, each device keeps its own choices.
-   - *When.* Follow [section 25.4](25-roadmap.md#254-releases-after-bootstrap):
-     prebuilt defaults, local user imports and synced choices in R1; project
-     model production in R2.
+   - *Model choices.* Each device records the active release digest, tuple
+     hash and generation. It validates and activates the chosen model
+     locally. A conflicting save is re-read and shown to the user. Choice
+     metadata stays on the device ([ADR-0059](adr/0059-r2-capture-sync-and-free-model-import.md)).
+   - *When.* R1 ships with prebuilt defaults. R2 opens compatible import,
+     choice and rollback to everyone
+     ([section 25.4](25-roadmap.md#254-releases-after-bootstrap)).
 7. **Cost.** With `pico-t` the iOS side of a personal model is a
    vocabulary trim of its fused weights, with no training **[assumption: a
    conversion of minutes]**. Training is `basal-finetune` on pico, which

@@ -6,6 +6,8 @@ amended_by: "0055 (deferred until after the talk) and 0056 (sync carries no filt
 ---
 # ADR-0043: iCloud sync ships in R1, and export leaves `device-sync`
 
+**Amended 2026-12-07 by [ADR-0059](0059-r2-capture-sync-and-free-model-import.md).** CloudKit is reserved for Premium collection. Product configuration stays on each device.
+
 **Amended on 2026-12-06 by [ADR-0056](0056-filters-stay-on-their-device.md):** sync carries no filter; each device keeps its own.
 
 ## Context

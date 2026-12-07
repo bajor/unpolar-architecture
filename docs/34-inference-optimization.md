@@ -177,6 +177,19 @@ measures it.
 Every technique the engine analyses rate for unpolar, with its reason:
 <https://bajor.github.io/open-source-inference-engines/unpolar/>.
 
+**Offline-packed weights [design choice, experiment candidate].** Compare
+the existing Q8_0 file with a file whose tensor blocks are arranged for one
+candidate CPU kernel ahead of time. Keep quantized values and scales
+identical for this comparison. Give the candidate layout an explicit
+version and map the bytes read-only. An ordinary GGUF can still run on
+the stock backend. Do not select a candidate for a device whose CPU lacks
+the required instructions or whose file, measured footprint or readouts
+miss the profile limits. Compare it with the direct Q8_0 path of O07 on
+the same input and build settings. Record file bytes, load and first use,
+sustained p95, peak footprint and MODEL-05 readouts. Prefer O07 if the
+packed layout buys no qualifying gain. This study needs no new model
+training and does not change the R1 artifact or PERF-08.
+
 ## 34.6 Gate G1: patch llama.cpp or write an engine
 
 **[design choice]** After the profile, the bound analysis and the first

@@ -5,8 +5,7 @@ status: Proposed
 # 9. Data, privacy and explicit state ownership
 
 **[user requirement, 2026-12-06 UTC]** Captured rows, collection choice, capture sync, retention, statistics and
-export below are Premium scope in R2 or later. The closed package owns them;
-configuration sync unrelated to captures remains separate free scope. Apply
+export below are Premium scope in R2 or later. The closed package owns them. Apply
 REQ-PREMIUM-DATA-TRAINING before new work; retain visibility and erasure
 after access expires.
 See [ADR-0058](adr/0058-premium-collection-and-training.md).
@@ -35,8 +34,6 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 | DecisionSettings | filter-settings, per device and never synced | The per-post timeout, the window of recent posts and the result cache's number of entries, each within the bounds of [section 29.9.1](29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache) ([ADR-0057](adr/0057-five-seconds-per-post.md)) |
 | ImportedSiteRevision | filter-settings | Immutable revision of the site documents the user pasted: each document's exact bytes, its SHA-256 (which is its `SiteId`), and the name, patterns, each pattern's `RegistrableDomain` and selectors decoded from it, with the time of the import; at most 32 ([section 6](06-plugin-architecture.md#the-site-document)) |
 | DeviceSiteState | filter-settings, per device and never synced | The supersession pairs (imported document, bundled plugin) `AdoptCatalog` recorded on this device and the `SiteId`s the user has seen listed ([section 6](06-plugin-architecture.md#choosing-sites)) |
-| ConfigurationRevision | filter-settings; device-sync stores the history | Immutable combination of one `UserPreferences` and one `ImportedSiteRevision`, never a filter ([ADR-0056](adr/0056-filters-stay-on-their-device.md)), its parent revision IDs, committing device and display time; ID is the SHA-256 of its canonical encoding ([configuration sync](#configuration-sync-and-restorable-history)) |
-| ConfigurationConflict | filter-settings | Merge revision ID, element (`SiteId` or document digest), both values, both devices and the rule that chose; what a merge could not apply, with its full content |
 | Sync state and delivery receipts | device-sync | Account partition, cloud change state, exact acknowledged IDs/digests, retry/consent scope |
 | DatasetSnapshot | training-export (R2), from the sync boundary device-sync reports | Exact eligible event IDs/digests, causal projection, schema/profile versions, sync boundary and the complete [batch index](32-secure-training-model-delivery.md#323-version-1-dataset-and-provider-protocol) digest |
 | Labelled decisions and filter lists | local-training, outside the product repository ([ADR-0036](adr/0036-separate-training-repository.md)) | Cluster constants, the Mac model tuple digest, the filter revision used, each kept cluster's size and its matched filter or suggestion, dropped-cluster count, the yes and no example IDs, which pairs are test pairs and which pairs are kept out with them ([section 8.8](08-ml-architecture.md#88-personal-training-from-clustered-marks), [8.9](08-ml-architecture.md#89-measurement-against-the-original)) |
@@ -58,8 +55,8 @@ data rules it relies on:
    clocks never choose a winner. Concurrent contradictory heads remain
    unresolved and excluded until an explicit resolution.
 3. **Sync boundary.** Sync is partitioned by the user's account. iCloud sync
-   is on by default from R1
-   ([ADR-0043](adr/0043-icloud-sync-ships-in-r1.md)); the first-use agreement discloses it and the
+   is on by default when Premium collection ships in R2
+   ([ADR-0059](adr/0059-r2-capture-sync-and-free-model-import.md)). The agreement discloses it and the
    user can turn it off in Settings
    ([section 31.5](31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use))
    **[user requirement, 2026-11-28]**. An event and its content must be
@@ -79,108 +76,13 @@ opportunity, not a deadline guarantee.
 
 ## Configuration sync and restorable history
 
-**[user requirement, 2026-11-29, amended 2026-12-06]** From R1 the user's
-plugin settings sync between their devices through iCloud, and filters do
-not ([ADR-0056](adr/0056-filters-stay-on-their-device.md)), and an earlier
-configuration can be restored from iCloud (REQ-CONFIG-SYNC). The steps and
-the acceptance scenarios are in
-[section 10](10-critical-data-flows.md#configuration-sync-and-restore). The
-rules, all **[design choice]** unless marked:
-
-1. **What the configuration holds.** One `ConfigurationRevision` combines
-   two `filter-settings` revisions of the entity table:
-   - `UserPreferences`: the all-filtering switch and each `SiteId` the user
-     switched with its on/off value, for bundled and imported sites alike (a
-     site without one is on,
-     [section 6](06-plugin-architecture.md#choosing-sites));
-   - `ImportedSiteRevision`: each imported document's exact bytes, so its
-     name, patterns and selectors decode again on every device.
-
-   The `FilterRevision` stays on its device.
-2. **What it never holds.** Captured browsing content stays outside the
-   configuration and its history: marked captures, OK samples, feedback
-   events, statistics, filter-preview results, snapshots and exports. Captures
-   sync as their own records ([above](#capture-and-synchronization)); erasing
-   a row never touches the configuration, and restoring a configuration never
-   brings back a row. Also outside it: Safari's website access, the
-   `DeviceSiteState` (supersession pairs and the sites seen in the list, which
-   depend on this device's catalog), and the consent record, which each
-   device grants and records itself
-   ([section 6](06-plugin-architecture.md#choosing-sites) item 4, LEGAL-01);
-   the model choices, which sync as their own settings
-   ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model))
-   and are not restored, so a restore never changes which model runs; and
-   endpoint secrets.
-3. **Revisions.** Every user command commits a new revision on the device
-   first, offline included, and applies there at once; sync never blocks an
-   edit. A revision names its parent (two for a merge), the device that
-   committed it and a display time. The time is shown to the user only; it
-   never orders revisions or chooses a merge. The history stores each
-   imported document once, under its SHA-256, and a revision lists those
-   digests, so an edit adds one revision record and only the documents it
-   changed.
-4. **Merge.** A device that holds two heads computes `ConfigurationMerge`
-   over them and their nearest common ancestor
-   ([section 7](07-module-catalog-contracts.md#important-boundaries)). The
-   function is pure and returns the same revision on every device, whichever
-   head arrived first; the merge's ID derives from its content and its sorted
-   parents, so two devices merging the same heads write the same record, and
-   the second write is an idempotent receipt. More than two heads merge in
-   pairs, in ascending revision ID order. Per element, a site switch by
-   `SiteId` and a document by its digest:
-   - a field changed on one side takes that side's value, and the same change
-     on both sides is that value. A document imported on both sides is one
-     document, because its identity is its bytes;
-   - a switch (all filtering or a site) changed to different values ends off,
-     so unpolar reads and covers less until the user turns it back on. The
-     Premium collection choice uses this merge rule in its own state. A site
-     switch is compared by its effective value,
-     a site without a stored choice counting as on, so one device's default
-     and another's explicit on are the same value and merge to on. A stored
-     choice for an imported `SiteId` whose document the merged revision does
-     not hold is dropped;
-   - a removed document stays removed. A synced removal of an imported
-     document leaves each device's filters of its domains on that device,
-     inactive while no site covers them
-     ([ADR-0045](adr/0045-one-filter-per-domain.md) decision 5).
-5. **The limits after a merge.** A merge never yields more than 32 imported
-   documents, the limit SITE-02 enforces on one device. An addition past it
-   is not saved in the revision; the conflict keeps the full document until
-   the user adds it after removing another or dismisses it.
-6. **Conflicts are shown, never silent.** Settings shows
-   each conflict until the user dismisses it, with one action that applies
-   the other value as a new revision. The merged revision is complete and
-   active without an answer, so a conflict never stops filtering.
-7. **Restorable history.** The user's private CloudKit database keeps the
-   100 most recent revisions in causal order; every device prunes older ones,
-   and the definitions and documents no kept revision refers to, by the same
-   rule, so pruning converges too. Settings lists the kept revisions with
-   their time, device and changes. **Restore** previews how the chosen
-   revision differs from the current one, including each site it turns on
-   (a site without a stored choice counts as on),
-   and after the user confirms commits a new revision with the chosen content
-   as a child of the current head. It never rewinds or deletes history, so a
-   restore can itself be undone by restoring the revision before it. The
-   restored content passes the current construction limits again; a
-   document this version rejects is listed and not restored. A restore never
-   touches the device's filters. A restore keeps the current collection choice, so
-   it never starts or stops collection. A restored
-   site that is on needs Safari's access on each device and shows
-   `NeedsSafariAccess` until the user allows it there; a `SiteId` this
-   version does not know stays inactive
-   ([section 7](07-module-catalog-contracts.md#common-contract-vocabulary)).
-8. **Not a device backup.** Configuration files stay excluded from iCloud
-   Backup and computer backups
-   ([section 31.1](31-privacy-consent-and-legal-notices.md#sensitive-by-default)
-   item 2). The history exists only in the private CloudKit database, with
-   document bytes and site identities as encrypted values (31.1 item 1), and only while sync is on: with sync off a device
-   keeps its current revision, writes nothing to iCloud and offers no
-   restore. Turning sync off leaves the iCloud copy for the user's other
-   devices; Settings deletes it separately (erasure below).
-9. **Account change.** The configuration is partitioned by account like the
-   captures: after the user signs in to another iCloud account, the device
-   neither uploads its current configuration into the new account nor applies
-   that account's configuration until the user chooses one of the two.
+[ADR-0059](adr/0059-r2-capture-sync-and-free-model-import.md) withdrew the
+configuration history and restore. Site switches, documents, filters,
+decision settings and model choices stay on the device. The Premium
+collection record allowlist is redacted captures and their OK samples,
+collection events including removals and the collection state
+(collection choice and retention policy). Cloud receipts and retry state identify those records. The
+capture sync admission rules above and CFG-01 cover this boundary.
 
 ## Capture window
 
@@ -238,20 +140,20 @@ and is cleared when its ownership scope ends. No cache dump of raw text or filte
 | Unmarked browsing text, except OK samples | No; bounded transient memory/IPC only | No | No | Synthetic fixtures only |
 | OK sample (one per minus mark, redacted, linked to its mark) | Yes | Yes when enabled/account available | Explicit authorized snapshot only | Synthetic/redacted reproduction only |
 | Marked capture (redacted text only, 31.2) + event | Yes | Yes when enabled/account available | Explicit authorized snapshot only | Synthetic/redacted reproduction only |
-| Settings/revisions (filtering, collection and site switches) | Yes | Configuration sync and its 100-revision history (R1) | No | Synthetic only |
+| Settings/revisions (filtering, collection and site switches) | Yes | Only Premium collection choice when sync is enabled | No | Synthetic only |
 | Filters (each domain's filter, its questions, answers, filter gates and origin) | Yes, on the device that wrote them | No ([ADR-0056](adr/0056-filters-stay-on-their-device.md)) | Explicit authorized snapshot only, shown in its preview | Synthetic only |
 | `DecisionSettings` (timeout, window, cache size) | Yes, per device | No | No | Synthetic only |
-| Imported site documents | Yes | Configuration sync and its history, document bytes as encrypted values (R1) | No | Published or synthetic documents only |
+| Imported site documents | Yes | No | No | Published or synthetic documents only |
 | Safari website access, consent record | Safari and the device store, per device | No | No | Synthetic only |
 | Endpoint secrets and trust keys | Platform secure storage | No content-record copying | Protocol-scoped authentication only | Never |
-| Model choices, one for Mac and one for iPhone and iPad: release digest, model tuple hash, generation ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model) rule 6) | Yes | User configuration sync | No | Synthetic only |
-| Model performance records (device cost only) and trained and suggested filter lists | Yes, in the model history | With the model choice metadata | Premium keeps the releases it delivered until the user asks for removal ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model) rule 8) | Synthetic only |
+| Model choices, one for Mac and one for iPhone and iPad: release digest, model tuple hash, generation ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model) rule 6) | Yes | No | No | Synthetic only |
+| Model performance records (device cost only) and trained and suggested filter lists | Yes, in the model history | No | Premium keeps the releases it delivered until the user asks for removal ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model) rule 8) | Synthetic only |
 | Measurement records (numbers and digests, no row text) | Yes, with the release they belong to | No: a record travels inside its release | Premium keeps them with the releases it delivered and in the reports of its runs until the user asks for removal (8.10 rule 8) | Synthetic only |
-| Model weights | Local artifact store | Metadata only in CloudKit; explicit file transfer separate | Trainer owns authorized input/output | Approved public/synthetic artifacts only |
+| Model weights | Local artifact store | Only an explicit file transfer | Trainer owns authorized input/output | Approved public/synthetic artifacts only |
 | Logs, screenshots, crash dumps, traces | Bounded diagnostic policy | No automatic upload | No automatic upload | Private access, redaction and retention policy |
 
 Captures, events, snapshots, filters, imported site documents, the
-configuration history, trained and suggested filter lists, measurement
+trained and suggested filter lists, measurement
 records, personal models and the model choice are special-category data by default: protection `complete`, excluded
 from backups, and off the device only by sync or a confirmed transfer
 ([section 31.1](31-privacy-consent-and-legal-notices.md#sensitive-by-default)).
@@ -274,23 +176,10 @@ through device/iCloud and known endpoint receipts, purge local caches/snapshots,
 and prevent stale replicas restoring erased content. Account and erasure epochs
 participate in projection.
 
-**[design choice, R1]** Configuration has the same split. Removing an
-imported site in the editor is an edit: the earlier revisions keep it, so a
-restore brings it back until the 100-revision history prunes it; a removed
-filter has no copy, because filters stay out of the history
-([ADR-0056](adr/0056-filters-stay-on-their-device.md)). Erasure is
-separate: deleting the filters and sites from Settings, or accepting that
-offer in "delete all collected data" or withdrawal
-([section 31.1](31-privacy-consent-and-legal-notices.md#sensitive-by-default)
-item 5), removes this device's filters and the current configuration and
-every kept revision, document and conflict from the device and the private
-CloudKit database, and leaves a non-content tombstone with a new configuration erasure
-epoch. A device that was offline then discards its unsynced revisions from
-before that epoch, says so, and starts from the empty configuration; no
-replica or restore can bring the erased content back. The empty configuration
-does not hold a collection choice. Erasing Premium configuration separately
-returns that choice to `unanswered`; collection requires active access and a
-new answer (REQ-COLLECTION-CHOICE, REQ-PREMIUM-DATA-TRAINING).
+Deleting filters and site configuration in Settings removes the device-local
+records. Erasing Premium collection settings returns the choice to
+`unanswered` and requires a new answer before collection can resume
+(REQ-COLLECTION-CHOICE, REQ-PREMIUM-DATA-TRAINING).
 
 ### Retention policy
 

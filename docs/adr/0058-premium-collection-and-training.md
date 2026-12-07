@@ -43,8 +43,8 @@ of them out of R1 until the owner's talk in June 2027.
 4. **Ownership [design choice].** The closed package and service in
    `et/unpolar/unpolar-premium` own collection UI, storage, capture sync,
    export and training orchestration. The free host exposes inert contracts,
-   not a working collector. Configuration sync unrelated to captures remains
-   separate free scope. The open-source training framework stays a reusable
+   not a working collector. CloudKit is limited to Premium collection, as amended by
+   [ADR-0059](0059-r2-capture-sync-and-free-model-import.md). The open-source training framework stays a reusable
    implementation dependency; its license is unchanged. Running it outside
    unpolar is not an entitlement-controlled product feature, and the free app
    offers no self-hosted training guide, export or job launcher. There is one

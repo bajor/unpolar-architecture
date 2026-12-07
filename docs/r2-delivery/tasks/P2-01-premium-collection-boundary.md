@@ -29,8 +29,9 @@ repository and authorizes no account or spending changes.
 1. The Premium owner reconciles every deferred collection/training card and
    its follow-up with the new tier before implementation. Move product
    collection UI, storage, capture sync, export and orchestration to the
-   closed package; leave reusable mechanisms and inert ports public. Split
-   mixed sync/settings cards so free configuration sync has no capture path.
+   closed package; leave reusable mechanisms and inert ports public. Keep CloudKit in the Premium capture path and retire the public
+   configuration sync and restore cards under
+   [ADR-0059](../../adr/0059-r2-capture-sync-and-free-model-import.md).
    Update repository metadata and prerequisites to their real owners; do not
    execute the old public collector instructions unchanged.
 2. The release tooling owner adds a protected tier field beside release scope.

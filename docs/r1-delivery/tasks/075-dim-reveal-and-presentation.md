@@ -26,14 +26,11 @@ status: Planned
    reply of an earlier activation token is discarded. Number each sighting
    of an item, prefetch items before visible ones and again on entering the
    viewport, ask only the window of the newest sightings, send
-   `Window(token, H)` when the newest number H moves, send each item with its number and wall-clock
-   deadline and each message with the highest number, re-queue `deferred`
-   items, and never present a decision that arrives after its deadline ([section 29.9.1](../../29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache), [ADR-0057](../../adr/0057-five-seconds-per-post.md)).
-2. Dim a covered item with the name of its page's domain's filter, and on the
-   Mac of the question, that covers it ([ADR-0045](../../adr/0045-one-filter-per-domain.md)), and make every covered item revealable
-   (REQ-REVEAL-PRECEDENCE).
-3. Add the AI notice to onboarding and Settings, and say that filtering is
-   unavailable, and why, on a platform whose model has not qualified.
+   the bounded `Window` snapshot. Give visible sightings priority and offer
+   the next off-screen post only when visible work is idle. Send each
+   sighting's ID and wall-clock deadline and allow a late result to dim only
+   its current visible sighting
+   ([section 29.9.1](../../29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache)).
 
 ## Verification and evidence
 

@@ -50,8 +50,7 @@ and lifetime are measured first, in Phase 0
 the budgets in [section 29](29-device-performance.md).
 R1 uses only local inference and configuration boundaries. Capture storage,
 capture sync and training transfers below require Premium and consent in
-R2 or later; free configuration sync follows its own
-[release schedule](25-roadmap.md#254-releases-after-bootstrap).
+R2 or later. [ADR-0059](adr/0059-r2-capture-sync-and-free-model-import.md) reserves CloudKit for Premium collection.
 
 | Boundary | Allowed data | Authority and restrictions |
 |---|---|---|
