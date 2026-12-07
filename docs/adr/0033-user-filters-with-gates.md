@@ -2,7 +2,7 @@
 type: ADR
 status: Proposed
 amends: "0029 (criteria, thresholds, categories and cluster naming)"
-amended_by: "0039 (site scope and the filter limit), 0042 (answer types, the scale rule and the answer limit), 0047 (decision 8: trained models are measured against their original)"
+amended_by: "0039 (site scope and the filter limit), 0042 (answer types, the scale rule and the answer limit), 0047 (decision 8: trained models are measured against their original), 0060 (decision 6: threshold help)"
 ---
 # ADR-0033: Users write filters: a question, hiding answers and a threshold
 
@@ -11,6 +11,8 @@ amended_by: "0039 (site scope and the filter limit), 0042 (answer types, the sca
 **Amended on 2026-11-30 by [ADR-0047](0047-measured-training-and-premium-model-history.md):** decision 8 kept "no model is evaluated for quality or compared with another" from ADR-0029. Since 2026-11-30 the training pipeline measures each model it trains against its original and releases only a model it can show to be no worse, and it reports how the model compares with the user's earlier releases ([ADR-0048](0048-compare-with-earlier-releases.md)). "Try it" still scores nothing, and nobody annotates collected rows.
 
 ## Context
+
+**Amended on 2026-12-07 by [ADR-0060](0060-summed-dim-probability-and-threshold-help.md):** the sum-and-threshold rule stays; each question's threshold control explains it through accessible help in the editor.
 
 [ADR-0029](0029-llm-named-clusters-no-evaluation.md) let only the system
 produce categories: stock pico had six built-in ones, a personal model's came

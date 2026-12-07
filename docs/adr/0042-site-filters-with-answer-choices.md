@@ -2,7 +2,7 @@
 type: ADR
 status: Proposed
 amends: "0033 (answer types, the scale rule and the answer limit), 0039 (decision 1, one filter attached to several sites, and the order for all sites in decision 3) and 0040 (how the configuration merge orders filters and applies the cap, section 9 rules 4 and 5)"
-amended_by: "0044 (R1 bundles only x) and 0045 (decision 1, filters owned by a site, and decision 6, the site's order)"
+amended_by: "0044 (R1 bundles only x), 0045 (decision 1, filters owned by a site, and decision 6, the site's order) and 0060 (per-question hiding-set validation and threshold help)"
 ---
 # ADR-0042: Each site has its own ordered filters, each a question with 2 to 5 answers
 
@@ -11,6 +11,8 @@ amended_by: "0044 (R1 bundles only x) and 0045 (decision 1, filters owned by a s
 **Amended on 2026-11-29 by [ADR-0045](0045-one-filter-per-domain.md):** a filter now belongs to a registrable domain, one per domain, which the user replaces and never doubles, so decision 1's per-site lists and cap and decision 6's order are replaced; decisions 2 to 5, the question, answers, hiding answers and digest, are unchanged. The text below is kept as decided then.
 
 ## Context
+
+**Amended on 2026-12-07 by [ADR-0060](0060-summed-dim-probability-and-threshold-help.md):** the sum-and-threshold rule stays; the editor explains it beside each threshold, and the hiding-set check applies to every question of a filter.
 
 [ADR-0033](0033-user-filters-with-gates.md) gave each filter one of four
 answer types: yes/no/maybe (basal `choice`), yes/no (`noul`), 2 to 10

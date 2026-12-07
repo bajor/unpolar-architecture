@@ -617,13 +617,11 @@ This section is the only definition of how filters become requests; filter
 definitions are owned by `filter-settings` ([section 7](07-module-catalog-contracts.md)).
 
 1. **The filter.** The filter of the page's domain in the current filter
-   revision, when it is on: none or one, because a domain holds at most one
-   ([ADR-0045](adr/0045-one-filter-per-domain.md)). The domain is the
-   `RegistrableDomain` the page's site recorded for the pattern the page
-   matched. Each filter has its question, its 2 to 5 answers, its hiding
-   answers and its threshold. Only the question and the answers, in their
-   order, reach the model; the hiding answers and the threshold stay in the
-   policy.
+   revision, when it is on: none or one ([ADR-0045](adr/0045-one-filter-per-domain.md)).
+   The domain is the `RegistrableDomain` recorded for the matched site
+   pattern. Each question uses the [section 7 contract](07-module-catalog-contracts.md#common-contract-vocabulary).
+   Only the question and answer texts, in their order, reach the model;
+   hiding answers and thresholds stay in pure policy.
 2. **The state.** The item's extracted text, bounded by
    `item_text_byte_cap` and then cut to the storage window. **[design choice,
    2026-12-06]** R1 stores nothing, so the storage window is the state
@@ -662,18 +660,13 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    0. If a later model supports none of them (`state_reuse: none`), each
    prompt is decoded from its first token instead, as basal's GGUF mode does,
    at the higher cost of item 10.
-6. **The filter gate, in pure policy.** The answer is a calibrated probability per
-   option. `EvaluatePresentation` sums the probabilities of the filter's
-   hiding answers, one or several, and covers the item when the sum is above
-   the threshold; it names the filter.
+6. **The filter gate, in pure policy.** `EvaluatePresentation` calls only
+   [`FilterGate.covers`](07-module-catalog-contracts.md#common-contract-vocabulary).
 7. **Cache.** The cache holds probabilities keyed by the item digest, the
    filter's question digest (the question and the answer texts in their
    order) and the model tuple hash, never the cover decision ([section 9](09-data-architecture.md#cache-identity-and-lifetime)).
-   A threshold or hiding-answer change applies at once without inference. A
-   changed question, answer text, number of answers or answer order is a new
-   digest and is asked again, because the probabilities belong to the
-   prompt in that order; the hiding answers are kept by `AnswerId`, so a
-   reorder keeps them.
+   Reuse and invalidation follow [section 7](07-module-catalog-contracts.md#common-contract-vocabulary):
+   threshold and hiding-set changes reuse; prompt changes ask again.
 8. **Fit [design choice].** The limits of item 9 give the longest allowed
    prompt (template, system message, a state at the storage window, the
    longest allowed question and options, prefill) a fixed bound, and a model
@@ -697,17 +690,10 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    the qualifying run measures it at the English and Polish input lengths
    R1 targets
    ([section 2.0](02-product-business-architecture.md#20-product-intent-and-user-control)).
-   **[user requirement, 2026-11-29]** A filter has 2 to 5 answers
-   ([ADR-0042](adr/0042-site-filters-with-answer-choices.md)).
-   **[design choice]** A question has at most 300 characters and an answer
-   at most 60, counted in characters of the English and Polish filter
-   character set
-   ([ADR-0053](adr/0053-english-and-polish-filters.md)), and the window and
-   these limits are sized together for Polish. 33.7 measured the fit with ten
-   such answers, the limit before
-   ADR-0042; at five, every window it found to fit still fits **[assumption:
-   fewer option lines never cost more tokens]**, and the larger window five
-   answers allow is unmeasured until 33.7 runs at five.
+   The [section 7 filter limits](07-module-catalog-contracts.md#common-contract-vocabulary)
+   and window are sized together for Polish. 33.7 measured ten answers;
+   at five, those windows still fit **[assumption: fewer option lines never
+   cost more tokens]**. The larger window five allow awaits that re-run.
 10. **Cost.** Per item: the state once, plus one question when the domain's filter is on, and up to three on the Mac, 167 to 179 ms each there. **[measured, M-2026-11-24]** The cost is not proportional to the
     total token count, because a question costs the same whatever the state
     length (164 to 196 ms on the floor iPad for states of 142 to 762 tokens,

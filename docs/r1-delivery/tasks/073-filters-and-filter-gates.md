@@ -16,13 +16,17 @@ status: Planned
 - [ADR-0033](../../adr/0033-user-filters-with-gates.md), [ADR-0039](../../adr/0039-filters-attach-to-sites.md), [ADR-0042](../../adr/0042-site-filters-with-answer-choices.md) and [ADR-0045](../../adr/0045-one-filter-per-domain.md)
 - [Filters at inference](../../30-inference-placement.md#305-filters-at-inference)
 - [FILTER-01 and FILTER-02 in the gate catalog](../../20-enforcement.md#203-gate-catalog)
+- [ADR-0060](../../adr/0060-summed-dim-probability-and-threshold-help.md)
 
 ## Deliver
 
 1. Model the filter revision in `filter-settings` as one immutable map from
    `RegistrableDomain` to at most one filter. Each filter holds id, question, 2 to 5 answers with
    their `AnswerId`s, hiding `AnswerId`s, threshold, active flag and origin.
-   Enforce the `FilterDefinition` limits of section 7 at construction, and
+   Enforce the `FilterDefinition` limits of section 7 at construction for
+   every question, including each Mac question: at least one hiding answer
+   and at least one non-hiding answer. Reject the whole command without a
+   partial revision if any question is invalid, and
    implement every `FilterTransition` command of section 7, with the site
    catalog and the imported-site revision as inputs, `ReplaceFilter` as the
    only way to a new filter on a domain that holds one (ADR-0045). Fixture

@@ -2,7 +2,7 @@
 type: ADR
 status: Proposed
 amends: "0039 (the cap of 10 per site and the latency metric at the cap), 0040 (the merge rules for filters of a removed imported site and the cap after a merge) and 0042 (decision 1, filters owned by a site, and decision 6, the site's order)"
-amended_by: "0056 (no filter syncs; a Mac filter holds its three questions)"
+amended_by: "0056 (no filter syncs; a Mac filter holds its three questions), 0060 (decision 8: per-question hiding-set validation and threshold help)"
 ---
 # ADR-0045: One filter per registrable domain, replaced and never doubled
 
@@ -166,6 +166,8 @@ Contracts `FilterTransition`, `InferencePort`, `EvaluatePresentation`,
 [section 7](../07-module-catalog-contracts.md).
 
 ## Amendment of 2026-12-05: up to three questions on the Mac
+
+**Amended on 2026-12-07 by [ADR-0060](0060-summed-dim-probability-and-threshold-help.md):** every question uses its own hiding-set construction check and threshold help; one invalid Mac question prevents saving the whole filter revision.
 
 **[user requirement, 2026-12-05]** The owner asked for three questions per
 domain on the Mac and one on iPhone and iPad, for iCloud to sync only the

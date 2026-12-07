@@ -91,6 +91,20 @@ Every scenario carries `@task-074` and `@REQ-USER-FILTERS`; B1 also carries
   second question cannot be added, and its information button says why one
   question and that a Mac may ask up to three. No editor says that a filter
   syncs ([ADR-0056](../../adr/0056-filters-stay-on-their-device.md)).
+- **B14.** Given the filter editor in English and Polish, when the user
+  creates a question and opens the `i` beside its editable threshold by
+  hover or keyboard focus on the Mac, or by tap on iPhone and iPad, then the
+  explanation and example of ADR-0060 are available, also to VoiceOver.
+  Given Try it scores (0.50, 0.25, 0.25) and the first two answers switched
+  to dim, setting the threshold to 0.70 shows dim, and setting it to 0.75
+  shows visible, with the same probabilities and no new inference. On the
+  Mac the control and help belong to each question independently.
+- **B15.** Given a Mac filter of three valid questions, when the user leaves
+  no dim answer or no non-dim answer in the second or third question and
+  attempts to save, then the editor names that question and the rule and
+  writes no revision. The other questions stay valid and do not allow a
+  partial save; after fixing the invalid question, saving succeeds.
+
 ## Architecture scenarios
 
 - **A1.** Given B2 to B5, B7 and B8, when the network traffic of the editor
@@ -124,9 +138,15 @@ On disposable branches:
 - Sync a filter, or allow a fourth question on the Mac: B13 fails.
 - Show the Mac's explanation on the iPhone, or leave out that more questions
   filter more slowly: B13 fails.
+- Omit the threshold help, its example or its accessible explanation: B14
+  fails.
+- Offer only the first question's threshold control or share it between Mac
+  questions: B14 fails.
+- Save when only a second or third question has an empty or complete hiding
+  set: B15 fails.
 
 ## Acceptance
 
-The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to B13, A1 to A3 and the deviations above. The covered item is dimmed on the
+The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to B15, A1 to A3 and the deviations above. The covered item is dimmed on the
 page only from task 075, which sends the presentation commands, and 075-bdd
 B1 checks that dim.

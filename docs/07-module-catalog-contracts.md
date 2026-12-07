@@ -53,7 +53,10 @@ that advanced type machinery is required in Swift, TypeScript or Python.
   [ADR-0053](adr/0053-english-and-polish-filters.md), a
   non-empty proper subset of those `AnswerId`s as hiding answers, and a
   `Threshold` ([ADR-0033](adr/0033-user-filters-with-gates.md),
-  [ADR-0042](adr/0042-site-filters-with-answer-choices.md)). A `FilterId` is
+  [ADR-0042](adr/0042-site-filters-with-answer-choices.md)). Every question
+  uses this construction, including each Mac question; an invalid one
+  rejects an add, edit, replace or suggestion without a partial revision
+  ([ADR-0060](adr/0060-summed-dim-probability-and-threshold-help.md)). A `FilterId` is
   stable across edits, and an `AnswerId` across edits of its text and moves
   of its position, so reordering the answers keeps the hiding answers. The
   question digest covers only what the model is asked: the question and the

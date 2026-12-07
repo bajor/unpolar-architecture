@@ -52,6 +52,13 @@ or its answer choices asks the model again. Reordering the answers keeps the
 user's selection
 ([ADR-0042](adr/0042-site-filters-with-answer-choices.md)).
 
+**[user requirement, 2026-12-07]** The sum-and-threshold rule stays, not
+the highest-answer rule. The user sets the threshold for each question in
+the editor, beside an information button that explains it. Each question
+must have at least one answer switched to dim and at least one not to dim;
+an invalid question prevents saving the filter, including on the Mac
+([ADR-0060](adr/0060-summed-dim-probability-and-threshold-help.md)).
+
 **[user requirement, 2026-11-29, amended 2026-12-05 and 2026-12-06]** A
 domain has at most one filter: `www.example.com` and `example.com` are one
 domain, `example.com`, and it cannot have two filters. A user who wants a new

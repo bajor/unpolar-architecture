@@ -30,8 +30,10 @@ carry `@REQ-AGENCY`.
   at threshold 0.8, when `FilterGate.covers` decides items whose probability
   of yes is 0.81, 0.80 and 0.79, then only the first is covered.
 - **B2.** Given a filter of five answers that hides on the second and the
-  fourth, when an item is decided, then it is covered only when the
-  probabilities of those two answers sum to more than the threshold.
+  fourth at threshold 0.70, when their probabilities in answer order are
+  (0.0625, 0.50, 0.0625, 0.25, 0.125), then the item is covered by the sum 0.75
+  even though neither hiding answer alone exceeds the threshold; at
+  threshold 0.75 the same item stays visible.
 - **B3.** Given a filter for `example.com`, when the user adds another from
   a page on `www.example.com`, or one for a domain no pattern of a catalog
   site or saved import names, then `FilterTransition` refuses it naming the
@@ -80,6 +82,13 @@ carry `@REQ-AGENCY`.
   `AddQuestion` on its filter is refused, and no store outside the device's
   App Group holds a filter
   ([ADR-0056](../../adr/0056-filters-stay-on-their-device.md)).
+- **B12.** Given otherwise valid inputs for an add, edit, replace, suggestion,
+  `AddQuestion` or `EditQuestion` command on a Mac, when it supplies a question with no hiding
+  answers or all answers hiding, then construction rejects the command and
+  the saved revision is unchanged. For the Mac question commands, exercise
+  the second and third positions separately while the other questions are
+  valid; the refusal names the invalid question and the hiding-set rule.
+
 ## Architecture scenarios
 
 - **A1.** Given a fixture file outside `FilterGate.covers` that compares a
@@ -96,6 +105,7 @@ carry `@REQ-AGENCY`.
 On disposable branches:
 
 - Cover an item whose sum equals the threshold: B1 fails.
+- Use only the highest answer instead of the hiding sum: B2 fails.
 - Ask a page every active filter, whatever its domain: B4 fails.
 - Run inference again after a threshold change: B5 fails.
 - Let the port ask an item more than one question: B7 fails.
@@ -104,9 +114,11 @@ On disposable branches:
 - Keep the old filter beside the new one on a replace: B10 fails.
 - Keep the hiding answers by position: B8 fails.
 - Leave the model tuple hash out of the cache key: B9 fails.
+- Validate only the first Mac question or save valid siblings of an invalid
+  question: B12 fails.
 
 ## Acceptance
 
-The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to B11, A1 to A3 and the deviations above. B6 takes its limits from
+The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to B12, A1 to A3 and the deviations above. B6 takes its limits from
 [section 7](../../07-module-catalog-contracts.md#common-contract-vocabulary);
 B7 and B9 check task 072a's port, unobservable before this task adds filters.

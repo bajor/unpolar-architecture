@@ -17,6 +17,7 @@ status: Planned
 - [ADR-0042](../../adr/0042-site-filters-with-answer-choices.md) and [ADR-0045](../../adr/0045-one-filter-per-domain.md)
 - [Fitness for the task](../../30-inference-placement.md#307-fitness-for-the-task)
 - [Starter library](../../08-ml-architecture.md)
+- [ADR-0060](../../adr/0060-summed-dim-probability-and-threshold-help.md)
 
 ## Deliver
 
@@ -59,16 +60,26 @@ status: Planned
    ([ADR-0045](../../adr/0045-one-filter-per-domain.md) decisions 8 to 10).
    Filters stay on the device they were written on and never sync
    ([ADR-0056](../../adr/0056-filters-stay-on-their-device.md)). A new filter starts with
-   the answers yes, no and maybe, yes switched on and the threshold 0.8
-   (ADR-0042).
+    the answers yes, no and maybe, yes switched on and the threshold 0.8
+    (ADR-0042).
+    **[user requirement, 2026-12-07]** Each question's threshold is editable
+    here, including when creating a filter, with the bounds, step and default
+    from `FilterDefinition` and `perf/budgets.yaml`. Beside it an information
+    button, an `i` in a circle, gives the explanation and numerical example
+    of ADR-0060 in English and Polish, by hover or keyboard focus on the Mac
+    and tap on iPhone and iPad. VoiceOver reads its name and explanation.
+    It explains the sum of dim-answer probabilities and the strict comparison,
+    not a highest-answer rule or a guarantee of truth.
 3. **[user requirement, 2026-12-03 UTC]** Each answer's dim switch says
    whether an item of the site, such as a post or a comment, is dimmed when
    the model gives that answer. The answers switched on are the filter's
    hiding answers, whose probabilities the gate sums against the threshold. A
    switch stays with its answer when the answer moves, and a new answer starts
-   switched off. At least one answer must be switched on and at least one off:
+    switched off. In every question at least one answer must be switched on
+    and at least one off:
    while the switches break that, also after the user removes an answer, the
-   editor names the rule next to them and saves nothing. The check is the
+    editor names the question and rule next to them and saves no part of the
+    filter, even if its other questions are valid. The check is the
    `FilterDefinition` construction of task 073, which refuses an empty or
    complete hiding set; the editor shows its refusal and keeps no copy of the
    rule. A switch the user flips is never refused, so the user can move the
@@ -96,4 +107,4 @@ Do not offer an example whose wording the owner has not decided (section 30.7), 
 
 ## Acceptance
 
-A user can write, preview, activate, change and replace the one filter of each domain without leaving the device, with 2 to 5 answers they edit, each with a dim switch, at least one switched on and one off, and no filter is active unless they made it so.
+A user can write, preview, activate, change and replace the one filter of each domain without leaving the device, with 2 to 5 answers per question they edit, each with a dim switch, at least one switched on and one off per question, an editable threshold and accessible help explaining its sum rule, and no filter is active unless they made it so.

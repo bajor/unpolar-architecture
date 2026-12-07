@@ -105,6 +105,11 @@ from every green `main` (078b, REL-02), and the product (078c) and the
 training repository (078d) take each MINOR release on their own (PIN-01).
 Card 066a's tag step became 078b's release step, and card 079 now waits for 078c. On 2026-12-05 UTC the owner removed the journey repository `et/unpolar/unpolar-dss`: cards P01a, P03c, 066g and 066h and their follow-ups now write performance reports into `github.com/bajor/unpolar-performance` under `reports/<repo>/`, listed at <https://bajor.github.io/unpolar-performance/raporty.html>, and gate JRN-01 became PERF-12. The same day the owner let a domain's filter hold up to three questions on the Mac, of which only the first syncs and runs on iPhone and iPad (ADR-0045 decisions 8 to 10); cards 072a, 073, 073a, 074, 075, 078, 079 and 084 and their follow-ups changed. On 2026-12-06 UTC the owner made R1 inference only ([ADR-0055](../adr/0055-inference-only-until-dss-2027.md)): 33 cards and their follow-ups became `Deferred`; cards 003, 005, 026a, 030, 037, 044, 050, 057, 060, 071, 072a and 079 now depend on the nearest kept card; card 071 moved to the inference repository; cards 001, 003, 005, 026c, 038 to 042, 057, 058, 074 and 075 lost their collection, import and sync steps, and Try it in 074 runs on text the user types or pastes.
 
+On 2026-12-07 UTC [ADR-0060](../adr/0060-summed-dim-probability-and-threshold-help.md)
+kept the sum-and-threshold gate instead of the highest-answer alternative.
+Cards 073 and 074 and their follow-ups now check the hiding set of every Mac
+question and explain each editable threshold through accessible help.
+
 **[user requirement, 2026-11-18 UTC]** Group P runs first. It creates the
 generic simplicity and reuse skill first, then the monorepo, verification
 workflow and delivery pipelines with inert apps;
