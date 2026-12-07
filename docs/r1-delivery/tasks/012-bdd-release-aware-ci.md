@@ -47,9 +47,7 @@ diff.
   P01's unconditional validation, the POL-01 and PKG-01 block and task P15's
   evidence steps are still present.
 - **A3.** Given the R1 registry, when steps are generated, then no step runs
-  an export or training case (REL-01). R1's sync cases are scheduled
-  ([ADR-0043](../../adr/0043-icloud-sync-ships-in-r1.md)), so this scenario
-  does not treat them as future work.
+  an export, training or CloudKit sync case (REL-01).
 
 ## Seeded deviations
 

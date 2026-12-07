@@ -48,10 +48,8 @@ Every scenario carries `@task-P02`.
   training, `training-export`, decision-runtime or site-plugin module
   (REL-01, [ADR-0036](../../adr/0036-separate-training-repository.md),
   [ADR-0037](../../adr/0037-inference-repository.md),
-  [ADR-0038](../../adr/0038-site-plugins-repository.md),
-  [ADR-0043](../../adr/0043-icloud-sync-ships-in-r1.md)). The scenario does
-  not assert that `model-management` or `device-sync` is absent, because
-  groups I and K add them later.
+  [ADR-0038](../../adr/0038-site-plugins-repository.md)). Group I adds
+  `model-management`. The R1 closure excludes Premium `device-sync`.
 - **A2.** Given `tools/repo/`, the `Makefile` and the root lock files, when
   OWN-01 classifies them, then each belongs to the `root` set and to no
   module.

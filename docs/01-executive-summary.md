@@ -65,7 +65,7 @@ without a human unblocking the build.
 | Release | Scope |
 |---|---|
 | R1 | Apps and local filtering only, since 2026-12-06: the agreement, X site controls, local inference, user filters with their filter gates and "Try it" on typed text, dim/reveal and compatible prebuilt bundled defaults ([ADR-0034](adr/0034-inference-ships-in-r1.md), [ADR-0055](adr/0055-inference-only-until-dss-2027.md)); then the [optimization program](34-inference-optimization.md) until the talk |
-| R2 | After the talk: free imported sites, compatible model import/choice/rollback and configuration sync. Collection and all fine-tuning belong only to Premium in R2 or later; R2 is the earliest eligible release, not a commitment to deliver the complete training program then ([ADR-0058](adr/0058-premium-collection-and-training.md)). The authoritative allocation is in section 25.4 |
+| R2 | After the talk: free imported sites, and compatible model import/choice/rollback. Collection and all fine-tuning belong only to Premium in R2 or later; R2 is the earliest eligible release, not a commitment to deliver the complete training program then ([ADR-0058](adr/0058-premium-collection-and-training.md)). The authoritative allocation is in section 25.4 |
 
 The releases order delivery so that each can be solid before the next starts;
 every requirement in [section 2](02-product-business-architecture.md) is kept.

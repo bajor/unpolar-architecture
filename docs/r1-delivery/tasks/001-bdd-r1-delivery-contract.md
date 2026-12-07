@@ -40,9 +40,8 @@ Every scenario carries `@task-001`.
   they are listed apart from the collection obligations and name only the
   scheduled prebuilt defaults and validated imports as model assets.
 - **B6.** Given a sync portion, when it is looked up in the contract, then
-  it maps to the `device-sync` scope of group K and its gate cases, and no
-  export case of PAIR-01, VIEW-01, PRIV-03 or SEC-01 is mapped to R1
-  ([ADR-0043](../../adr/0043-icloud-sync-ships-in-r1.md)).
+  it maps to Premium collection in R2 and its CFG-01 gate cases
+  ([ADR-0059](../../adr/0059-r2-capture-sync-and-free-model-import.md)).
 
 ## Architecture scenarios
 
@@ -57,7 +56,7 @@ On disposable branches:
 
 - Remove the gate from one R1 portion: B1 fails.
 - Map an export portion to an R1 task: B4 fails.
-- Map the configuration history to `training-export`: B6 fails.
+- Map a sync portion to R1: B6 fails.
 - Name a gate the catalog lacks: A2 fails.
 
 ## Acceptance

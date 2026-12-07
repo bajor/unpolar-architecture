@@ -87,7 +87,7 @@ degraded status, not a fabricated classification.
 2. The persistence adapter validates then commits capture, causal event and outbox
    transactionally. Only then return saved-locally. A lost response retries the
    same ID; different bytes under an existing ID are rejected.
-3. Device-sync (R1) resumes during supported lifecycle opportunities. Cloud receipt
+3. Premium device-sync (R2) resumes during supported lifecycle opportunities. Cloud receipt
    confirms both content and event. Account change suspends the old partition.
 4. Other devices fetch and merge deterministically. Reordering/duplicates/clock
    skew cannot change the projection. Unresolved causal conflicts and undone marks
@@ -195,8 +195,7 @@ explicit unavailable state; a bad base, contract, calibration file or lineage ca
 project derivation, or a project model that fails the measurement against
 its original, publishes nothing and leaves the previous release active;
 changing or rolling back the Mac model leaves the iPhone and iPad model unchanged,
-and the reverse; rollback invalidates caches. Another device's sync event never
-forces local activation.
+and the reverse; rollback invalidates caches. Activations are local to the device.
 
 ## Settings, erasure and additional sites
 

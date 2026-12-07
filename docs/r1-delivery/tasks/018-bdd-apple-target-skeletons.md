@@ -64,5 +64,4 @@ B4, A1, A2 and the deviations above. Task P09 imports this task's record as
 the first baseline, so later runs compare with it; the handoff records once
 that `make check-r1-performance` on the floor iPhone, iPad and Mac reported
 launch and idle as the initial baseline, not as no regression (PERF-09),
-and that the archive held no cloud entitlement, which holds until task 083
-adds sync ([ADR-0043](../../adr/0043-icloud-sync-ships-in-r1.md)).
+and that the archive held no cloud entitlement, as required for R1 by [ADR-0059](../../adr/0059-r2-capture-sync-and-free-model-import.md).

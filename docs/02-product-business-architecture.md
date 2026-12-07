@@ -289,17 +289,8 @@ Acceptance criteria for the extension and the app:
 device's sites and filters on that device. Filters stay on their device
 after the talk too ([ADR-0056](adr/0056-filters-stay-on-their-device.md)).
 
-**[user requirement, 2026-11-29, amended 2026-12-06]** From R1, with
-iCloud sync on, the user's sites are the same on every device they use:
-which sites exist and which are on, and the site documents they imported.
-Filters are not synced ([ADR-0056](adr/0056-filters-stay-on-their-device.md)). Safari's permission to read a site is
-given on each device. Edits made offline or on two devices at once end the
-same everywhere, and the user sees anything a merge could not apply. The user's iCloud keeps earlier configurations, so a
-mistake that has already reached every device can be undone by restoring an
-earlier one. What the user browsed and marked is never part of it.
-Design: [section 9](09-data-architecture.md#configuration-sync-and-restorable-history),
-[ADR-0040](adr/0040-configuration-sync-and-history.md); release:
-[ADR-0043](adr/0043-icloud-sync-ships-in-r1.md).
+**[user requirement, 2026-12-07]** Sites and settings stay on each
+device. REQ-CONFIG-SYNC covers Premium collection in R2.
 
 ### Apple app acceptance criteria
 
@@ -419,7 +410,7 @@ change is implied by moving a product feature behind Premium.
 
 The user installs the app and extension, writes filters, chooses sites,
 runs inference locally and reveals content. Model import, choice and rollback,
-imported site documents and configuration sync follow their free release
+and imported site documents follow their free release
 schedule in [section 25.4](25-roadmap.md#254-releases-after-bootstrap).
 No account with us, commercial backend or subscription is required.
 The free app collects no training rows, shows no minus/undo controls and

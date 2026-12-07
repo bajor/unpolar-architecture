@@ -51,8 +51,8 @@ Every scenario carries `@task-P05`.
 - **A1.** Given the ten modules tasks P04 and P05 name, when each is looked
   up in `modules.yaml`, then it has a drift skill folder, and each drift
   skill path matches a `verification_skills` pattern (SKL-02). The scenario
-  does not cover `model-management` and `device-sync`, which groups I and K
-  add later ([ADR-0043](../../adr/0043-icloud-sync-ships-in-r1.md)).
+  does not cover `model-management`, which group I adds later, or
+  `device-sync`, which belongs to Premium R2.
 - **A2.** Given each of the five skill files, when the documentation checks
   run, then every architecture link it holds resolves to an existing
   section.

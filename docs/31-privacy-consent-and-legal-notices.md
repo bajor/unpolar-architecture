@@ -140,10 +140,8 @@ page --> [site plugin] --> {item text} --> [classifier] --> dim or show
    timestamps or engagement counts. Each plugin's golden fixtures assert the
    extracted fields. Extraction and redacted storage obey the
    [capture window](09-data-architecture.md#capture-window) (BUDGET-04), without
-   requiring a model. R1 has the local collection path and classification
-   beside it ([ADR-0034](adr/0034-inference-ships-in-r1.md)) and iCloud sync
-   ([ADR-0043](adr/0043-icloud-sync-ships-in-r1.md)), with export added in
-   R2.
+   requiring a model. The capture path ships with Premium collection
+   ([ADR-0058](adr/0058-premium-collection-and-training.md)).
 2. **Remove what Apple's data detector and name tagger find, and handles.**
    **[user decision, 2026-11-12; handles and names added on 2026-11-29,
    [ADR-0046](adr/0046-redact-handles-and-names.md)]** Three finders run over

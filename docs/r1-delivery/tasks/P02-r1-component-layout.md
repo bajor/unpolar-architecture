@@ -57,7 +57,7 @@ architecture, so later tasks can give each one its own checks and changelog.
    ([ADR-0037](../../adr/0037-inference-repository.md),
    [ADR-0038](../../adr/0038-site-plugins-repository.md)). Do not lay out
    `model-management`
-   (group I) or `device-sync` (group K, [ADR-0043](../../adr/0043-icloud-sync-ships-in-r1.md)).
+   (group I). Only the Premium R2 assembly adds `device-sync`.
 4. Add `modules.yaml` with protected `target_release: R1` and one entry per
    folder above, with empty `depends_on` and `requirements` until code exists.
    `docs/architecture/` stays in the `docs` module; `tools/repo/` and the other

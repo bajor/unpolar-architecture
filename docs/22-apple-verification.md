@@ -211,9 +211,8 @@ explains that simulator GPU behavior differs from hardware.
 3. **Legal (LEGAL-01).** The archive holds the current legal documents, the
    generated Acknowledgements and the privacy manifests
    ([section 31.6](31-privacy-consent-and-legal-notices.md#316-documents-and-store-declarations)).
-4. **Release scope.** REL-01 proves R1 has no training or export code, and
-   that its sync is the scheduled `device-sync`
-   ([ADR-0043](adr/0043-icloud-sync-ships-in-r1.md));
+4. **Release scope.** REL-01 proves R1 has no training, export or CloudKit collection sync
+   ([ADR-0059](adr/0059-r2-capture-sync-and-free-model-import.md)).
    R1 also validates its bundled models with MODEL-02 and the applicable model
    gates ([ADR-0034](adr/0034-inference-ships-in-r1.md)).
 5. **One payload.** Device measurements, model checks and the upload all use

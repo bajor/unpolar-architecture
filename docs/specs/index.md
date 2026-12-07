@@ -1,8 +1,8 @@
 # Machine-readable design examples
 
 **[design choice, 2026-12-06 UTC]** `modules.example.yaml` is the free R2
-registry: configuration sync only, no collector or training export. Premium
-composition is private and R2+ (REQ-PREMIUM-DATA-TRAINING,
+registry. CloudKit collection sync, the collector and training export are
+private Premium composition in R2+ (REQ-PREMIUM-DATA-TRAINING,
 [ADR-0058](../adr/0058-premium-collection-and-training.md)).
 
 

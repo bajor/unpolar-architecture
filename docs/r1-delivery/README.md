@@ -381,10 +381,9 @@ deferred; see [Deferred until after the talk](#deferred-until-after-the-talk).
 
 ### K. iCloud sync
 
-Sync comes after the imported-site cards, because the configuration it
-carries includes the imported documents, and before the release cards, which
-audit it ([ADR-0043](../adr/0043-icloud-sync-ships-in-r1.md)). All three cards
-are deferred; see [Deferred until after the talk](#deferred-until-after-the-talk).
+Card 083 and its follow-up define collection sync for Premium R2.
+[ADR-0059](../adr/0059-r2-capture-sync-and-free-model-import.md) withdrew
+cards 084 and 085.
 
 ### H. Release
 

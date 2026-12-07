@@ -25,12 +25,11 @@ status: Planned
 3. Use the Privacy Policy page of the project website (task
    [061a](061a-project-website.md)) as the required public privacy-policy URL.
    Keep publishing/access needs explicit and outside app data flow.
-4. Describe R1's local classification, user filters, model import and imported
-   sites as shipped ([ADR-0034](../../adr/0034-inference-ships-in-r1.md)), and
-   iCloud sync, on by default, as shipped ([ADR-0043](../../adr/0043-icloud-sync-ships-in-r1.md)), including the
-   iCloud storage in the App Privacy record; remove any claim that R1 exports
-   or trains. Keep existing owner
-   decisions about legal review explicit, not claimed legal assurance.
+4. Describe R1's local classification, user filters and bundled sites
+   ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)).
+   Record local storage in App Privacy. Keep the release and tier scope
+   aligned with [section 25](../../25-roadmap.md#254-releases-after-bootstrap).
+   Record the owner's legal review decisions.
 
 ## Verification and evidence
 
