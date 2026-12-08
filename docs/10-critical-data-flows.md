@@ -58,6 +58,9 @@ Legend: --> device-local flow; ==> authorized external transfer
    reuse is exact, and asks the filter of the page's domain when it is on,
    one format-2 prompt; the item is covered when its filter gate fires
    ([section 30.5](30-inference-placement.md#305-filters-at-inference)).
+   From R2, successful recomputation follows the
+   [deterministic pipeline](35-deterministic-inference.md), including after
+   cache eviction and handler restart (REQ-DETERMINISTIC-INFERENCE).
    Cancellation or insufficient evidence returns a typed unavailable result.
    Only an item without readable text skips inference; it is not dimmed.
 4. Pure policy combines the current filter revision, preferences and valid

@@ -614,7 +614,7 @@ user's filters at run time and uses only basal models
 [ADR-0042](adr/0042-site-filters-with-answer-choices.md),
 [ADR-0045](adr/0045-one-filter-per-domain.md)).
 This section is the only definition of how filters become requests; filter
-definitions are owned by `filter-settings` ([section 7](07-module-catalog-contracts.md)).
+definitions are owned by `filter-settings` ([section 7](07-module-catalog-contracts.md)); [section 35](35-deterministic-inference.md) defines R2's deterministic execution pipeline and its verification.
 
 1. **The filter.** The filter of the page's domain in the current filter
    revision, when it is on: none or one ([ADR-0045](adr/0045-one-filter-per-domain.md)).

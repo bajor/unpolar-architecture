@@ -1,4 +1,4 @@
-# R2 and later: Premium collection and training, plus model publication
+# R2 and later: deterministic inference, Premium and model publication
 
 **Deferred, 2026-12-06.** R2 starts after the owner's talk in June 2027;
 until then no card here runs
@@ -8,6 +8,8 @@ features ([ADR-0058](../adr/0058-premium-collection-and-training.md)).
 [P2-01](tasks/P2-01-premium-collection-boundary.md) establishes the access
 boundary and reconciles deferred cards before implementation. Track D only
 publishes existing bundled bytes; it remains separate free release work.
+Track DTI delivers deterministic free inference on each device, independently
+of Premium, under [ADR-0061](../adr/0061-deterministic-inference-in-r2.md).
 
 **[design choice, 2026-12-01 UTC]** This is an executable planning backlog
 for R2 ([ADR-0049](../adr/0049-training-ships-in-r2.md)). It is not evidence
@@ -140,6 +142,7 @@ change in its repository. Reuse an existing trail with the same intent.
 | L0 | L0-01 to L0-09 | `et/unpolar/unpolar-training`. In `et/unpolar/unpolar`, under `docs/architecture/`: L0-02 has two R1 follow-up scenarios amended, and L0-06 writes a measurement page and updates section 18 |
 | L1 | L1-01 to L1-05 | `et/unpolar/unpolar-training`. In `et/unpolar/unpolar`, under `docs/architecture/`: L1-04 writes a measurement page and updates section 18 |
 | D | D-01 and D-02 | `et/unpolar/unpolar-training` for D-01, `et/unpolar/unpolar` for D-02; the owner creates the public Hugging Face repositories |
+| Determinism | DTI-01 to DTI-03 | `et/unpolar/unpolar-inference` for characterization and the engine; `et/unpolar/unpolar` for product integration; free R2 work |
 
 ## Ordered tasks
 
@@ -165,7 +168,21 @@ Legend: --> must merge before. Each box [X] is card X followed by its
 
 Not drawn: L0-02 also waits for the reconciled 027-bdd redaction helper.
 Card 071 stays in the R1 inference repository; it creates no training repo.
+[065] (R1 released) --> [DTI-01] --> [DTI-02] --> [DTI-03]
+Track DTI is independent of Premium prerequisites and training loops.
 ```
+
+### DTI. Deterministic free inference
+
+**[user requirement, 2026-12-08 UTC]** R2, after the talk. The same post,
+model, filter and configuration on one device must repeat exactly;
+different devices/models may differ. The
+[pipeline contract](../35-deterministic-inference.md) owns the scope and
+matrix; DEC-03 owns enforcement. This track adds no R1 gate.
+
+- [DTI-01 Locate the first difference in repeated inference](tasks/DTI-01-characterize-inference-repeatability.md)
+- [DTI-02 Make the engine repeat exactly and gate it](tasks/DTI-02-deterministic-engine.md)
+- [DTI-03 Qualify repeatability through the product handler](tasks/DTI-03-qualify-deterministic-pipeline.md)
 
 ### Premium prerequisites
 

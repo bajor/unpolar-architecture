@@ -99,6 +99,8 @@ qualifying tier and the extension handler are still open.
 8. [R1 experiments](docs/33-r1-experiments.md): what to measure before the backlog builds on it, and what each failure changes in R1.
 9. [Inference optimization program](docs/34-inference-optimization.md) and its [backlog](docs/optimization-delivery/README.md): from the baseline B0 on the stock engine to the talk, one measured experiment at a time.
 10. [R2 agent backlog](docs/r2-delivery/README.md), deferred until after the talk: the training framework in loops, from one run on a rented RunPod GPU to scheduled runs, with every released model tested on a Mac, an iPhone and an iPad ([ADR-0050](docs/adr/0050-runpod-training-and-device-tests.md)).
+11. [Deterministic inference pipeline](docs/35-deterministic-inference.md), planned for free R2: the same inputs on one device repeat exactly; different devices/models may differ ([ADR-0061](docs/adr/0061-deterministic-inference-in-r2.md), [research](docs/research/0001-inference-nondeterminism.md), [track DTI](docs/r2-delivery/README.md#dti-deterministic-free-inference)).
+    All evidence snapshots are listed in the [research index](docs/research/index.md).
 
 ## Index
 
