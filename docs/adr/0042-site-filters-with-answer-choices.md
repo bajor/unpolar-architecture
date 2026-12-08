@@ -2,11 +2,15 @@
 type: ADR
 status: Proposed
 amends: "0033 (answer types, the scale rule and the answer limit), 0039 (decision 1, one filter attached to several sites, and the order for all sites in decision 3) and 0040 (how the configuration merge orders filters and applies the cap, section 9 rules 4 and 5)"
-amended_by: "0044 (R1 bundles only x), 0045 (decision 1, filters owned by a site, and decision 6, the site's order) and 0060 (per-question hiding-set validation and threshold help)"
+amended_by: "0044 (R1 bundles only x), 0045 (decision 1, filters owned by a site, and decision 6, the site's order) and 0060 (per-question hiding-set validation and threshold help); 0062 (R1 bundles x and instagram)"
 ---
 # ADR-0042: Each site has its own ordered filters, each a question with 2 to 5 answers
 
 **Amended on 2026-11-29 by [ADR-0044](0044-r1-bundles-only-x.md):** R1 bundles only X, so the two-site examples below, X and YouTube, are checked with X and a second, fixture site.
+
+**Amended on 2026-12-08 by [ADR-0062](0062-r1-bundles-x-and-instagram.md):**
+R1 bundles X and Instagram; this replaces ADR-0044's X-only scope. YouTube
+remains unscheduled. Earlier decisions below are historical.
 
 **Amended on 2026-11-29 by [ADR-0045](0045-one-filter-per-domain.md):** a filter now belongs to a registrable domain, one per domain, which the user replaces and never doubles, so decision 1's per-site lists and cap and decision 6's order are replaced; decisions 2 to 5, the question, answers, hiding answers and digest, are unchanged. The text below is kept as decided then.
 

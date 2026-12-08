@@ -22,8 +22,8 @@ status: Planned
    plugins' `plugin.json` files into the catalog and manifest
    ([ADR-0038](../../adr/0038-site-plugins-repository.md)). Qualify the
    generator with a fixture `plugin.json`; the live catalog stays empty until
-   task 045a bundles the real plugin, the only one in R1
-   ([ADR-0044](../../adr/0044-r1-bundles-only-x.md)).
+   task 045a bundles the R1 plugins
+   ([ADR-0062](../../adr/0062-r1-bundles-x-and-instagram.md)).
 2. Validate host patterns, site IDs, plugin ownership and the declared read fields.
    Do not keep separate manually maintained host/site lists in popup or app code.
 3. Keep the no-implemented-site state explicit during development. Do not add
@@ -35,8 +35,9 @@ status: Planned
 ## Verification and evidence
 
 Seed `<all_urls>`, an undeclared host, orphan directory, duplicate ID and stale
-generated output. The maintained fast check must reject each. Verify a future
-catalog addition does not automatically activate that site for existing preferences.
+generated output. The maintained fast check must reject each. Verify that a
+catalog addition defaults on when no choice is stored and preserves any
+stored off (SITE-01). Safari access still gates reading.
 
 ## Stop conditions
 
@@ -46,4 +47,4 @@ runtime plugin downloads or a permissive global content script as a shortcut.
 ## Acceptance
 
 Catalog and manifest derive from one protected declaration, reject unsafe drift,
-and cannot make an incomplete or newly added site active by default.
+and preserve explicit off choices while a new site defaults on behind Safari access.

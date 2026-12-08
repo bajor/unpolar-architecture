@@ -71,10 +71,12 @@ modules:
     # Which plugins of the pinned et/unpolar/unpolar-sites package this
     # product bundles (ADR-0038). Each plugin's name, match patterns and reads
     # live in its plugin.json there, for example x: X, https://x.com/* and
-    # https://twitter.com/*, post text. R1 bundles only x (ADR-0044).
+    # https://twitter.com/*, post text. R1 bundles x and instagram (ADR-0062).
     # gen-sites reads them at the pinned commit (GEN-01).
     sites:
       - id: x
+        release: R1
+      - id: instagram
         release: R1
   # Capture sync and export are private Premium capabilities (ADR-0058).
   - id: platform-apple

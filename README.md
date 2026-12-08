@@ -9,6 +9,8 @@ are authoritative.
 **Status (2026-12-06 UTC):** proposed architecture, under review. No product
 code exists. **Since 2026-12-06 the project has one goal until the owner's
 talk at Data Science Summit AI Edition in June 2027: on-device inference.**
+R1 bundles the X and Instagram plugins
+([ADR-0062](docs/adr/0062-r1-bundles-x-and-instagram.md)).
 R1 is inference only, and collection, imported sites, model import, iCloud
 sync, export and training are deferred to the release after the talk
 ([ADR-0055](docs/adr/0055-inference-only-until-dss-2027.md)); after R1 the

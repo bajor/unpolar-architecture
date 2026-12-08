@@ -6,66 +6,72 @@ depends_on: ["050"]
 verifies: "050"
 status: Planned
 ---
-# 050-bdd. Gherkin scenarios for 050: X failure behavior
+# 050-bdd. Gherkin scenarios for 050: X/Instagram isolation and failures
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that,
-after the merged task [050](050-x-lifecycle-failures.md), stale work on the
-X path never binds to another item or session, never duplicates a receipt
-and never brings back a removed row, and that failures stay local and
-truthful, under the [follow-up protocol](../bdd-follow-ups.md). Task 050
-added fault cases of its own; cite each one that already observes an outcome
-below instead of writing a second one.
+**[user requirement, 2026-12-08 UTC]** Verify the merged task
+[050](050-x-lifecycle-failures.md) under the
+[follow-up protocol](../bdd-follow-ups.md). Run single-site scenarios for
+both plugins and paired scenarios in both directions, on task 020a's fixture
+route. Cite existing fault cases that already observe these outcomes.
 
 ## Read first
 
 - [Follow-up protocol](../bdd-follow-ups.md)
-- [Task 050](050-x-lifecycle-failures.md) and the sources its Read first
-  lists
+- [Task 050](050-x-lifecycle-failures.md) and its Read first sources
 
 ## Behavior scenarios
 
-Every scenario carries `@task-050`; B3 also carries `@REQ-INFORMED-CONSENT`
-and `@REQ-SITE-CHOICE`, and B4 `@REQ-SITE-CHOICE`.
+Every scenario carries `@task-050` and `@REQ-SITE-CHOICE`; B1, B3, B6 and B7
+also carry `@REQ-REVEAL-PRECEDENCE`, and B3 `@REQ-INFORMED-CONSENT`.
 
-- **B1.** Given a pending mark on an X post, when the page navigates within
-  the single-page app, and in another run goes back and forward, then no
-  later fill or reply binds to an item of the new view, and the store holds
-  no duplicate receipt.
-- **B2.** Given one post open in two tabs, when the user marks it in one tab,
-  then each tab's work binds only to its own session, and the store holds
-  one operation.
-- **B3.** Given a pending operation, when the background or the native
-  handler is terminated, and in other runs the user withdraws the agreement
-  or turns X off in the app, then nothing commits after the change, and no
-  removed row returns after restart.
-- **B4.** Given Safari access for X revoked during a session, when the user
-  returns to the page, then observation stops, the controls are removed and
-  the popup shows X as `NeedsSafariAccess`.
-- **B5.** Given X markup the plugin cannot read, when the page loads, then
-  the popup shows X as `Degraded`, never as a page with nothing to collect.
+- **B1.** Given pending inference, when the page navigates, goes back/forward,
+  edits its text or recycles its node, then a late reply never dims the
+  replacement item or view.
+- **B2.** Given the same post open in two tabs, when each tab becomes active,
+  then each request and presentation stays with its own session, and no
+  inactive tab submits item work.
+- **B3.** Given pending inference, when the background/native handler stops,
+  or the user withdraws the agreement or disables the site in the app,
+  then on the next page activation no old reply dims an item, and existing
+  dimming is cleared after withdrawal or disablement.
+- **B4.** Given both sites on with Safari access, when access to one is
+  revoked and its page is activated, then observation stops there and its
+  popup row shows `NeedsSafariAccess` with its switch still on; the other
+  site can still infer and dim when its tab is active.
+- **B5.** Given unreadable markup on one site and a supported fixture on the
+  other, when each tab is activated, then only the broken site is `Degraded`
+  and the other still infers and dims, without a fallback extractor.
+- **B6.** Given dimmed items on both sites, when one site is turned off from
+  the popup or app and its pages become active, then it reveals its items
+  and reads no new text while the other site's filter still runs. When
+  filtering is globally disabled, both sites reveal and submit no new
+  inference, including after a pending result arrives.
+- **B7.** Given X and Instagram items with equal source-local IDs, distinct
+  texts and filters, when an X reply arrives after switching to Instagram,
+  then it never dims the Instagram item or displays X's filter there;
+  returning to X does not reactivate an earlier activation's result.
 
 ## Architecture scenarios
 
-- **A1.** Given a native handler that never replies, when the operation is
-  retried, then the fake bridge counts no more requests than task 021's
-  bounded retry allows, and the status ends as failed.
-- **A2.** Given B1 to B5 with the extension console, native logs and crash
-  output captured, when the output is searched, then none holds the fixture
-  post's text or a raw page snapshot.
-- **A3.** Given the runbook's supported and unsupported X cases, when a fresh
-  session follows each unsupported case, then the outcome is the one the
-  runbook states (`@agent`).
+- **A1.** Given a native handler that never replies, when inference ends,
+  then requests remain within the bridge and admission bounds and the
+  undecided item stays visible; no global retry loop starts.
+- **A2.** Given B1 to B7 with extension/native diagnostics captured, when
+  output is searched, then none holds fixture text or raw page snapshots.
+- **A3.** Given the runbook's unsupported cases for each plugin, when a fresh
+  session follows each case, then its outcome matches the runbook (`@agent`).
 
 ## Seeded deviations
 
 On disposable branches:
 
-- Bind a late reply to the node's current item after navigation: B1 fails.
-- Let a queued write commit after withdrawal: B3 fails.
-- Report unreadable markup as an empty page: B5 fails.
-- Retry a request without a bound: A1 fails.
+- Bind a late reply to a recycled node: B1 fails.
+- Cancel both sites when one loses access or degrades: B4 or B5 fails.
+- Ignore global disablement for a pending result: B6 fails.
+- Route a reply by source-local ID alone: B7 fails.
+- Retry without a bound: A1 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B5, A1 to A3 and the deviations above.
+B7, A1 to A3 and the deviations above, for both plugin directions.

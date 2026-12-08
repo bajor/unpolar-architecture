@@ -6,14 +6,14 @@ depends_on: ["045"]
 verifies: "045"
 status: Planned
 ---
-# 045-bdd. Gherkin scenarios for 045: X extraction and identity
+# 045-bdd. Gherkin scenarios for 045: X and Instagram extraction and identity
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+**[user requirement, 2026-12-08 UTC]** Show with Gherkin scenarios that the
 merged task [045](045-x-extraction-and-identity.md) returns only the bounded
-body text of the right X post with a stable identity, and reports what it
+text of the right X or Instagram post with a stable identity, and reports what it
 cannot read instead of guessing, under the
 [follow-up protocol](../bdd-follow-ups.md). The scenarios run on the runner
-task 036a-bdd qualified in this repository and drive `plugins/x` through the
+task 036a-bdd qualified in this repository and drive each plugin through the
 `SitePlugin` contract over synthetic DOM fixtures, without a browser
 ([section 20.9](../../20-enforcement.md#209-the-sites-repository)).
 
@@ -25,6 +25,7 @@ task 036a-bdd qualified in this repository and drive `plugins/x` through the
 
 ## Behavior scenarios
 
+Run every scenario separately for X post text and Instagram post captions.
 Every scenario carries `@task-045`; B2 also carries `@REQ-PII-REDACTION`, and
 A3 `@REQ-MINUS-UNDO`.
 
@@ -45,18 +46,18 @@ A3 `@REQ-MINUS-UNDO`.
   new content revision of the same identity, and the recycled node gives the
   neighbor's identity, never the first post's.
 - **B6.** Given a supported post, when its presentation anchors are
-  requested, then the plugin returns anchors for the dim and the minus
-  control and adds no element to the fixture page.
+  requested, then the plugin returns anchors for the host to dim and reveal
+  the item and adds no element or collection control to the fixture page.
 
 ## Architecture scenarios
 
 - **A1.** Given the commit under test, when the repository's gates run, then
-  `plugins/x` imports only the `SitePlugin` contract and no messaging,
+  each plugin imports only the `SitePlugin` contract and no messaging,
   storage or presentation API.
-- **A2.** Given `plugins/x/plugin.json`, when the `plugin.json` check runs,
+- **A2.** Given each plugin's `plugin.json`, when the `plugin.json` check runs,
   then its match patterns are literal `https` patterns with no wildcard host
-  and no `<all_urls>`, and its declared reads name the post text only
-  (SITE-01).
+  and no `<all_urls>`, and its declared reads name only the site table's
+  text fields (SITE-01).
 - **A3.** Given two posts with identical text at different places in the
   feed, when both are extracted, then their identities differ, because
   identity comes from the source and session, never from a hash of the text.

@@ -26,8 +26,10 @@ status: Planned
    cloud/export, training and Premium dependencies, and for any model asset other
    than the scheduled prebuilt defaults; the decision runtime and those defaults
    are R1 payload ([ADR-0034](../../adr/0034-inference-ships-in-r1.md), REL-01).
-   A shortened registry must not let a missing mandatory R1 capability pass
-   release coverage.
+   Require both `x` and `instagram` in the generated catalog and sealed
+   extension, from the pinned sites package (ADR-0062). A shortened registry
+   must not let either plugin or another mandatory R1 capability disappear
+   from release coverage.
 4. Revalidate FREE-01/OSS-01 against actual dependencies/build inputs, PKG-01
    approval for dependency changes, and task 020a's fixture-host/resource exclusion
    against the sealed payload. Require task 017a's isolated signing-worker readiness.

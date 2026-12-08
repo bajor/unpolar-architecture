@@ -1,9 +1,13 @@
 ---
 type: ADR
-status: Proposed
+status: Superseded
+superseded_by: "0062"
 amends: "0028 (the first plugins are x, then youtube, both in R1), 0035 (the bundled sites in R1), 0038 (X, YouTube and the document engine ship in R1) and 0042 (its two-site examples)"
 ---
 # ADR-0044: R1 bundles only the X plugin
+
+**Superseded on 2026-12-08 by [ADR-0062](0062-r1-bundles-x-and-instagram.md):**
+R1 bundles X and Instagram. The text below records the earlier decision.
 
 ## Context
 

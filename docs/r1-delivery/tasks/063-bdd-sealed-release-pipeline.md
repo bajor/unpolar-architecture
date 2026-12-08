@@ -33,8 +33,9 @@ Every scenario carries `@task-063`.
 - **B2.** Given a device result that names another payload's digest, when
   `perf-summary` runs, then it fails naming the result.
 - **B3.** Given a registry shortened so that a mandatory R1 capability has
-  no module, when release validation runs, then it fails naming the missing
-  R1 case instead of selecting no work.
+  no module, and separately a catalog or sealed extension missing `x` or
+  `instagram`, when release validation runs, then it fails naming the missing
+  R1 case or plugin instead of selecting no work.
 - **B4.** Given a payload that holds a `training-export`, training or
   Premium dependency, or a model asset other than the scheduled prebuilt
   defaults, when `tools/repo check-release` inspects it, then it fails

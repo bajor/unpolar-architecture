@@ -180,16 +180,17 @@ alternative for iPhone and iPad.
 ## 33.6 Item arrival rate while scrolling
 
 - **Question.** How many items enter the viewport per minute, and for how long
-  does each stay, in ordinary scrolling on X, the only bundled site of R1
-  ([ADR-0044](adr/0044-r1-bundles-only-x.md)), on an iPhone?
+  does each stay, in ordinary scrolling on each R1 site, X and Instagram
+  ([ADR-0062](adr/0062-r1-bundles-x-and-instagram.md)), on an iPhone?
 - **Why.** The feasibility tier measured 2.1 to 2.9 s per item for ten filters
   on the iPad (30.5 item 10). If items arrive faster than that, most scroll past
   undecided, and `classification_cap_per_minute`, the scroll interval and the
   sustained rate are still `null` in `perf/budgets.yaml`.
 - **Method.** A counting-only content script on the owner's iPhone Air that
   records, per minute, how many items enter the viewport and their dwell times,
-  and nothing else: no text, no identifiers. Three 5-minute sessions.
-- **Record.** Items per minute and dwell-time percentiles.
+  and nothing else: no text, no identifiers. Three 5-minute sessions per site.
+- **Record.** Items per minute and dwell-time percentiles, separately for X
+  and Instagram; an X measurement does not qualify Instagram.
 - **Pass.** None. Together with 33.3 it gives the share of items decided before
   they leave the viewport with the one filter a page asks
   ([ADR-0045](adr/0045-one-filter-per-domain.md)). Since 2026-12-06 the

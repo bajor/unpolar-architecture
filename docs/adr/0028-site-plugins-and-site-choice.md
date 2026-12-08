@@ -1,11 +1,15 @@
 ---
 type: ADR
 status: Proposed
-amended_by: "0041 (every site is on by default) and 0044 (R1 bundles only x)"
+amended_by: "0041 (every site is on by default) and 0044 (R1 bundles only x); 0062 (R1 bundles x and instagram)"
 ---
 # ADR-0028: Site plugins and per-site choice
 
 **Amended on 2026-11-29 by [ADR-0041](0041-sites-on-by-default.md):** every supported site is now on by default, including a plugin added by an update; an explicit off is kept.
+
+**Amended on 2026-12-08 by [ADR-0062](0062-r1-bundles-x-and-instagram.md):**
+R1 bundles X and Instagram; this replaces ADR-0044's X-only scope. YouTube
+remains unscheduled. Earlier decisions below are historical.
 
 **Amended on 2026-11-29 by [ADR-0044](0044-r1-bundles-only-x.md):** R1 bundles only the `x` plugin; YouTube is a later site with no release scheduled. The text below is kept as decided then.
 

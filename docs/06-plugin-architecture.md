@@ -18,8 +18,8 @@ that website, and a plugin is one of two kinds.
 | Bundled | TypeScript and fixtures, reviewed in the sites repository and signed with the extension | The project | `plugins/<site>` in `et/unpolar/unpolar-sites`, pinned by the product and listed in the registry's `sites` field ([ADR-0038](adr/0038-site-plugins-repository.md)) |
 | Imported | One JSON site document, read by the bundled site-document engine | Anyone, including the project, which publishes documents in the sites repository; the user pastes the text into the app | The imported-site revision in the App Group store |
 
-A bundled plugin is reviewed code: one for X in R1
-([ADR-0044](adr/0044-r1-bundles-only-x.md)) and, later, one for each further
+A bundled plugin is reviewed code: one each for X and Instagram in R1
+([ADR-0062](adr/0062-r1-bundles-x-and-instagram.md)) and, later, one for each further
 site the project writes, in the sites repository, which the product pins
 and builds into the extension
 ([section 5.1](05-monorepo.md#51-repository-set),
@@ -100,8 +100,9 @@ Legend: --> bounded typed message; [ ] adapter or process
 
 | Plugin | Matches | Items it reads | Release |
 |---|---|---|---|
-| `x` | `https://x.com/*`, `https://twitter.com/*` | Post text | R1, the only bundled plugin |
-| `youtube` | `https://www.youtube.com/*`, `https://m.youtube.com/*` | Video titles and comment text | After R1, no release scheduled ([ADR-0044](adr/0044-r1-bundles-only-x.md)) |
+| `x` | `https://x.com/*`, `https://twitter.com/*` | Post text | R1 |
+| `instagram` | `https://www.instagram.com/*`, `https://instagram.com/*` | Post captions | R1 ([ADR-0062](adr/0062-r1-bundles-x-and-instagram.md)) |
+| `youtube` | `https://www.youtube.com/*`, `https://m.youtube.com/*` | Video titles and comment text | After R1, no release scheduled ([ADR-0062](adr/0062-r1-bundles-x-and-instagram.md)) |
 | Each later site | Declared in its `sites` entry | Declared in its `sites` entry | After R1, one at a time |
 
 **[design choice]** The match patterns and item lists above are proposals that

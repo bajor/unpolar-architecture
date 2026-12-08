@@ -28,8 +28,10 @@ status: Planned
    question and answers and states at the storage window and at the median
    length.
 2. Run PERF-02's scroll session for 300 s on battery against the paused
-   extension, including stale replies, cancellation, tab hide and reopen, lock
-   and unlock, and memory pressure.
+   extension, separately on X and Instagram on every required device, including
+   stale replies, cancellation, tab hide and reopen, lock and unlock, and memory
+   pressure. Report step 1's latency and the scroll-session results per site;
+   evidence from X alone does not qualify Instagram.
 3. Record energy, thermal state, handler restarts, coverage and item latency,
    and complete the applicable budgets and `max_regression_pct` values under
    protected review.

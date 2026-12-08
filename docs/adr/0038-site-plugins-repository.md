@@ -2,11 +2,15 @@
 type: ADR
 status: Proposed
 amends: "0019 (all product code in one monorepo), 0028 (where bundled plugins live and where their identity is written) and 0035 (item 8, publishing no documents, and where the site-document engine lives)"
-amended_by: "0044 (R1 bundles only x)"
+amended_by: "0044 (R1 bundles only x); 0062 (R1 bundles x and instagram)"
 ---
 # ADR-0038: Site plugins are their own repository, published on entire.com
 
 **Amended on 2026-11-29 by [ADR-0044](0044-r1-bundles-only-x.md):** R1 bundles only `plugins/x`; `plugins/youtube` is a later site with no release scheduled. The text below is kept as decided then.
+
+**Amended on 2026-12-08 by [ADR-0062](0062-r1-bundles-x-and-instagram.md):**
+R1 bundles X and Instagram; this replaces ADR-0044's X-only scope. YouTube
+remains unscheduled. Earlier decisions below are historical.
 
 ## Context
 

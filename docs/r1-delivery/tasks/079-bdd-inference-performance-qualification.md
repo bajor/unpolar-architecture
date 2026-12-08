@@ -30,10 +30,12 @@ Every scenario carries `@task-079` and `@REQ-EFFICIENCY`; B1 also carries
   allowed question and answers and states at the storage window and at the
   median length, then every case passes under section
   29.8's repetition rules (`@device`).
-- **B2.** Given the 300 s scroll session on battery against the paused
-  extension, with stale replies, cancellation, tab hide and reopen, lock and
-  unlock and memory pressure, when PERF-02 runs, then its record holds
-  thermal state, handler restarts, coverage and item latency (`@device`).
+- **B2.** Given a separate 300 s scroll session on X and Instagram on each
+  required device, on battery against the paused extension, with stale replies,
+  cancellation, tab hide and reopen, lock and unlock and memory pressure,
+  when PERF-02 runs, then each site's record holds thermal state, handler
+  restarts, coverage and item latency, and evidence for only one site leaves
+  R1 qualification incomplete (`@device`).
 - **B3.** Given `item_latency_p95_max_ms`, the owner's 5,000 ms
   ([ADR-0057](../../adr/0057-five-seconds-per-post.md)), when PERF-10 runs on each required device,
   then the newest record of each device holds the one-filter

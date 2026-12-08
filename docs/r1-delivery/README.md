@@ -16,6 +16,12 @@ Their repository fields name the closed package for collection implementations;
 verifies owners, prerequisites and follow-ups against that split. Mixed cards 038 to 042, 074 and 083
 to 085 retain only their free portions in the public host; collection choice,
 capture sync and Try it on collected rows belong to Premium.
+
+**[user requirement, 2026-12-08 UTC]** R1 includes both X and Instagram
+([ADR-0062](../adr/0062-r1-bundles-x-and-instagram.md)). Cards 045, 045a and
+050 and their follow-ups cover both plugins, their bundling and isolation;
+079 qualifies performance for each, and 063 rejects a release missing either.
+Existing card IDs and filenames are retained.
 After R1 the [optimization backlog](../optimization-delivery/README.md)
 takes over.
 
@@ -161,7 +167,7 @@ group. Use the installed Entire help for publication and authorization rules.
 | C | Apple/Safari foundations and qualification | 017, 019 to 023, 025 to 026a | `et/unpolar/unpolar` |
 | D | Local storage, consent state and the state window | 026c, 030 to 032 (027 to 029 and 033 to 036 deferred) | `et/unpolar/unpolar` |
 | E | Consent and site controls end to end | 036a, 036b, 037 to 042 (043 deferred) | `et/unpolar/unpolar`; 036a and 036b in `et/unpolar/unpolar-sites` |
-| F | The X path | 044, 045, 045a, 050 (046 to 049 deferred) | `et/unpolar/unpolar`; 045 in `et/unpolar/unpolar-sites` |
+| F | X and Instagram | 044, 045, 045a, 050 (046 to 049 deferred) | `et/unpolar/unpolar`; 045 in `et/unpolar/unpolar-sites` |
 | G | Collected-data interface, deferred | 054 to 056, all deferred | `et/unpolar/unpolar` |
 | I | Local inference, user filters and the bundled defaults | 066 to 079, with 066a, 066c, 066d, 066g, 069a, 072a, 073a and 078a to 078c (066b, 066e, 066f, 066h, 077 and 078d deferred) | `et/unpolar/unpolar-inference` for 066, 066a, 066c, 066d, 066g, 067 to 071, 069a, 072, 078, 078a and 078b; `et/unpolar/unpolar` for 072a, 073, 073a, 074 to 076, 078c and 079 |
 | J | Imported sites, deferred | 080 to 082, with 080a and 082a, all deferred | `et/unpolar/unpolar-sites` for 080 and 082; `et/unpolar/unpolar` for 080a, 081 and 082a |
@@ -338,12 +344,12 @@ comparisons to collection workloads before collection-core work proceeds.
 - [041 Agreement and withdrawal UI](tasks/041-agreement-and-withdrawal-ui.md); follow-up [041-bdd](tasks/041-bdd-agreement-and-withdrawal-ui.md)
 - [042 Page activation and refresh](tasks/042-page-activation-and-refresh.md); follow-up [042-bdd](tasks/042-bdd-page-activation-and-refresh.md)
 
-### F. X
+### F. X and Instagram
 
 - [044 Bounded observation](tasks/044-bounded-browser-observation.md); follow-up [044-bdd](tasks/044-bdd-bounded-browser-observation.md)
-- [045 X extraction and identity](tasks/045-x-extraction-and-identity.md), in the sites repository; follow-up [045-bdd](tasks/045-bdd-x-extraction-and-identity.md)
-- [045a Bundle the X plugin](tasks/045a-bundle-x-plugin.md); follow-up [045a-bdd](tasks/045a-bdd-bundle-x-plugin.md)
-- [050 X failure behavior](tasks/050-x-lifecycle-failures.md); follow-up [050-bdd](tasks/050-bdd-x-lifecycle-failures.md)
+- [045 X and Instagram extraction and identity](tasks/045-x-extraction-and-identity.md), in the sites repository; follow-up [045-bdd](tasks/045-bdd-x-extraction-and-identity.md)
+- [045a Bundle X and Instagram](tasks/045a-bundle-x-plugin.md); follow-up [045a-bdd](tasks/045a-bdd-bundle-x-plugin.md)
+- [050 X/Instagram isolation and failure behavior](tasks/050-x-lifecycle-failures.md); follow-up [050-bdd](tasks/050-bdd-x-lifecycle-failures.md)
 
 ### G. Data UI
 

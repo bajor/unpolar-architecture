@@ -5,7 +5,7 @@ repository: et/unpolar/unpolar
 depends_on: ["044-bdd", "045-bdd"]
 status: Planned
 ---
-# 045a. Bundle the X plugin
+# 045a. Bundle X and Instagram
 
 **[design choice]** A plugin reaches users only through a protected pin and a protected `sites` entry in the product, and starts on for everyone who has not turned it off.
 
@@ -19,8 +19,9 @@ status: Planned
 ## Deliver
 
 1. Move the sites pin in `pnpm-lock.yaml` to the tag that contains `plugins/x`
-   and add `{id: x, release: R1}` to the `content-filtering` `sites` entry, in
-   one protected change.
+   and `plugins/instagram`, and add `{id: x, release: R1}` and
+   `{id: instagram, release: R1}` to `content-filtering.sites` in one
+   protected change ([ADR-0062](../../adr/0062-r1-bundles-x-and-instagram.md)).
 2. Regenerate the site catalog and the manifest's content-script entries from
    the pinned `plugin.json` (GEN-01), and wire the plugin into the host's
    observation and presentation from task 044.
@@ -29,7 +30,7 @@ status: Planned
 
 ## Verification and evidence
 
-SITE-01: the regenerated manifest has no `<all_urls>` and no host outside the catalog; a `sites` entry for a plugin the pinned package lacks fails. A fresh profile shows X on, reading nothing until Safari allows x.com; with Safari denying it, X shows `NeedsSafariAccess` and its switch stays on. The policy-gate block holds the change for a maintainer.
+SITE-01: the regenerated manifest has no `<all_urls>` and no host outside the catalog; a `sites` entry for a plugin the pinned package lacks fails. A fresh profile shows X and Instagram on, each reading nothing until Safari allows its own hosts; denying one leaves its switch on and status `NeedsSafariAccess` without affecting the other. The policy-gate block holds the change for a maintainer.
 
 ## Stop conditions
 
@@ -37,4 +38,4 @@ Do not add plugin code, extraction rules or selectors in this repository; fix th
 
 ## Acceptance
 
-The X plugin is bundled from a pinned tag, listed in the catalog, inert until its site is on, and reported degraded when its extraction breaks.
+Both plugins are bundled from a pinned tag, listed in the catalog, inert until their own site is on and granted, and reported degraded separately when extraction breaks.
