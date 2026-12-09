@@ -171,7 +171,9 @@ into R2, [ADR-0049](adr/0049-training-ships-in-r2.md)). The live
 registry lists only implemented requirement portions and real imports: R1 has no
 `training-export` dependency and no training module at all
 ([ADR-0036](adr/0036-separate-training-repository.md),
-[ADR-0043](adr/0043-icloud-sync-ships-in-r1.md)), and its
+[ADR-0043](adr/0043-icloud-sync-ships-in-r1.md)), no `device-sync` or
+CloudKit dependency
+([ADR-0063](adr/0063-icloud-syncs-only-collected-data.md)), and its
 `model-management` edge appears
 only when inference ships ([ADR-0034](adr/0034-inference-ships-in-r1.md)); add
 those edges only

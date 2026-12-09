@@ -23,7 +23,7 @@ Apple device
                           |
                    [containing Apple app]
                       |             |
-         user state ==> iCloud      ==> consented file/user training endpoint
+   Premium captures ==> iCloud      ==> consented file/user training endpoint
                                     [Premium training provider]
                                           |
                         trained Mac model + derived iOS model
@@ -48,16 +48,20 @@ the live path ([section 30](30-inference-placement.md)). The process ceiling
 and lifetime are measured first, in Phase 0
 ([section 25.3](25-roadmap.md#253-phase-0-feasibility-measurement)), against
 the budgets in [section 29](29-device-performance.md).
-R1 uses only local inference and configuration boundaries. Capture storage,
-capture sync and training transfers below require Premium and consent in
-R2 or later. [ADR-0059](adr/0059-r2-capture-sync-and-free-model-import.md) reserves CloudKit for Premium collection.
+R1 uses only local inference and configuration boundaries and has no iCloud
+sync. Capture storage, capture sync and training transfers below require
+Premium and consent in R2 or later.
+[ADR-0059](adr/0059-r2-capture-sync-and-free-model-import.md) reserves
+CloudKit for Premium collection, and
+[ADR-0063](adr/0063-icloud-syncs-only-collected-data.md) limits it to
+collected data: no setting syncs.
 
 | Boundary | Allowed data | Authority and restrictions |
 |---|---|---|
 | Page to extension | Bounded selected text and minimal identity/context, only from sites that are on and that Safari allows ([section 6](06-plugin-architecture.md#choosing-sites)) | Treat page content as hostile data; validate origin, size and schema |
 | JavaScript to native extension | Typed bounded request with correlation/generation IDs | Validate again; reject stale or malformed inputs; no arbitrary commands |
 | Extension to App Group | Durable marked captures with their OK samples, and outbox | Process-safe transaction; account partition; one logical write authority |
-| Device to CloudKit | Marked captures and OK samples, the configuration (site switches and imported site documents; filters stay on each device, [ADR-0056](adr/0056-filters-stay-on-their-device.md)) with its revision history, and sync metadata | User account only; account change never reassigns old queued content |
+| Device to CloudKit, Premium only | Marked captures and OK samples, feedback events, their removal tombstones and sync metadata; no setting, site document or filter ([ADR-0063](adr/0063-icloud-syncs-only-collected-data.md)) | User account only; account change never reassigns old queued content |
 | Device to trainer | Explicitly authorized immutable export snapshot with the filters shown in its preview | Recheck destination consent; never export unmarked browsing other than the OK samples paired with marks |
 | Trainer to device | Non-executable bounded model artifact with its trained and suggested filters | Trust enrollment, digest, signature, basal contract and lineage, compatibility and resource checks |
 | Development to CI/Entire | Synthetic fixtures, source and permitted evidence | No real user content, credentials or automatic public transcripts |

@@ -32,6 +32,15 @@ repository and authorizes no account or spending changes.
    closed package; leave reusable mechanisms and inert ports public. Keep CloudKit in the Premium capture path and retire the public
    configuration sync and restore cards under
    [ADR-0059](../../adr/0059-r2-capture-sync-and-free-model-import.md).
+   Plan the capture-sync work of the withdrawn R1 card
+   [083](../../r1-delivery/tasks/083-sync-port-and-cloudkit.md) here, as
+   new Premium cards: CloudKit carries only captures, OK samples, feedback
+   events and their removal tombstones; the collection choice and the
+   retention policy stay per device; capture sync's default and disclosure
+   come with the collection question
+   ([ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md),
+   [section 31.5](../../31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)
+   item 6).
    Update repository metadata and prerequisites to their real owners; do not
    execute the old public collector instructions unchanged.
 2. The release tooling owner adds a protected tier field beside release scope.

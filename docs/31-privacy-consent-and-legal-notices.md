@@ -18,8 +18,10 @@ not legal clearance.
 **Nothing in the free product**, in any release (REQ-NO-COLLECTION). No account, analytics,
 telemetry, advertising identifier, crash payload with content, model upload or
 captured text reaches the developer. Every byte unpolar reads or stores stays on
-the user's devices, in the user's own iCloud account (iCloud sync, on by
-default at its scheduled release, with an off switch). Collection, capture
+the user's devices. R1 has no iCloud sync; from the release that ships
+Premium collection, only collected records can also reach the user's own
+iCloud account, through capture sync, which the user can turn off
+([ADR-0063](adr/0063-icloud-syncs-only-collected-data.md)). Collection, capture
 sync, export and training are Premium-only capabilities in R2 or later;
 Premium receives only uploads the user explicitly authorizes. Active access
 never substitutes for the collection choice or transfer consent. Existing-data
@@ -63,9 +65,9 @@ personal models and their calibration files, the two model-choice records and
 the performance and measurement records of personal models (8.7).
 
 1. **Stays under the user's control.** The boundary is who can read the
-   data, not which device holds it: the user's devices and, while iCloud
-   Premium collection sync is on in R2, the user's own private iCloud
-   database. Nobody else
+   data, not which device holds it: the user's devices and, for the
+   collection records only, while Premium capture sync is on in R2 or
+   later, the user's own private iCloud database. Nobody else
    can read it there, including the developer, because sync stores the
    sensitive fields as CloudKit encrypted values
    **[assumption: `CKRecord.encryptedValues` covers every field; verify before
@@ -87,13 +89,19 @@ the performance and measurement records of personal models (8.7).
    computer backups (`isExcludedFromBackup`), because backups are on by
    default and would otherwise copy it off the device without the user acting.
    Only the [collection records of section 9](09-data-architecture.md#capture-and-synchronization)
-   can reach the user's iCloud through Premium collection sync.
-3. **Leaves that boundary only by a confirmed transfer.** Premium collection sync is on
-   by default, and the confirmed act covering it is the mandatory first-use
-   agreement: it names iCloud, states that the data can reveal political
-   views and says where it will be stored, and nothing is captured or synced
-   until the user accepts it (31.5) **[user requirement, 2026-11-28]**. The
-   sync setting turns it off at any time. Any transfer to someone else, an
+   can reach the user's iCloud, through Premium capture sync; no filter,
+   site document or setting does
+   ([ADR-0063](adr/0063-icloud-syncs-only-collected-data.md)).
+3. **Leaves that boundary only by a confirmed transfer.** R1 has no iCloud
+   sync, so its agreement does not mention iCloud. From the release that
+   ships Premium collection, the confirmed act covering capture sync is the
+   user's choice to collect (31.5 item 6): the question names iCloud, states
+   that the data can reveal political views and says where it will be
+   stored, and nothing is captured or synced until the user chooses to
+   collect. **[design choice]** Capture sync is on by default once the user
+   chooses to collect, keeping the owner's 2026-11-28 default for the only
+   data that still syncs. The capture sync setting turns it off at any
+   time. Any transfer to someone else, an
    export or a Premium upload, asks for confirmation each time, naming the
    destination and stating the same (REQ-TRANSFER-CONSENT). When Article 9
    consent is the established condition for the customer's data, the confirmation
@@ -128,7 +136,7 @@ page --> [site plugin] --> {item text} --> [classifier] --> dim or show
                           [redactor] --+--> RedactedText --> [capture store]
                                        |                         |
                                        |                         v
-                                       |                 iCloud (R1, default on)
+                                       |                 iCloud (Premium, R2+)
                                        |                 export (R2, consent)
                                        |
                                        +--> cannot redact --> mark stored
@@ -338,17 +346,11 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
      after the user allows them in Safari, and never fetches or updates it
      ([section 6](06-plugin-architecture.md#importing-a-site));
    - the developer receives nothing (31.1);
-   - captures are not in backups; iCloud sync, on by default, stores them in
-     the user's own iCloud, this agreement is the confirmation for it, the
-     user can turn sync off, and a new device with sync off starts empty;
-   - with sync on, the sites, imported site documents and the collection
-     choice are the same on every device, and filters stay on the device
-     they were written on; the user's iCloud keeps the 100 most recent
-     versions so an earlier one can be restored, which means an imported
-     site removed in the editor can come back until 100 newer versions
-     replace it
-     or the user deletes the filters and sites in Settings; Safari's access to each site and this agreement
-     are given on each device;
+   - captures are not in backups;
+   - the sites, imported site documents, filters and every other setting
+     stay on the device where they were set and never sync; Safari's access
+     to each site and this agreement are given on each device
+     ([ADR-0063](adr/0063-icloud-syncs-only-collected-data.md));
    - on a Mac the files are protected by FileVault only if the user turned it
      on;
    - exports and Premium uploads ask for confirmation each time;
@@ -357,10 +359,10 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
 3. **No other agreement.** Everything the agreement describes works without
    another agreement: the settings work at once, capture once the user
    chooses to collect (item 6), and personal training starts when the user
-   chooses it (REQ-PERSONAL-OPTIN). iCloud sync
-   is a setting, on by default; this agreement discloses it, and the user can
-   turn it off. R1's first agreement version already names iCloud, so no
-   upgrade has to accept a changed agreement for sync. An export or
+   chooses it (REQ-PERSONAL-OPTIN). R1's agreement does not mention iCloud,
+   because R1 has nothing to sync. Premium capture sync is a setting that
+   the collection question discloses (item 6), not another agreement. An
+   export or
    Premium upload names the
    destination and asks for confirmation each time, because REQ-TRANSFER-CONSENT
    requires it and the data can reveal
@@ -384,9 +386,14 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
    OK sample for a personal model later; not collecting shows no minus
    control and keeps nothing. The answer is a setting, not another
    agreement, and the app asks again whenever it is unanswered, such as at
-   the next launch after a configuration erasure. On a device that already
-   holds an answer synced from another device, onboarding shows that answer
-   instead of asking. Free onboarding skips collection entirely. Every tier
+   the next launch after a configuration erasure. The choice is per device:
+   each device asks and keeps its own answer
+   ([ADR-0063](adr/0063-icloud-syncs-only-collected-data.md)). The
+   question also discloses capture sync (31.1 item 3): that collected
+   records are copied to the user's own private iCloud database while
+   capture sync is on, which it is by default, that records collected on
+   the user's other devices appear here, and that the user can turn it off
+   in Settings. Free onboarding skips collection entirely. Every tier
    then shows every
    site plugin, all on, with what unpolar reads on each, and the user turns
    off any site they do not want. An imported site is shown the same way,
@@ -399,7 +406,7 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
 7. **Always reachable in Settings:** the agreement and its version, the
    consent record, the collection switch, whose turning off keeps the
    collected rows and offers to remove them all, the site list with its
-   switches (section 6), the iCloud
+   switches (section 6), the capture
    sync setting, in the Premium collection settings (section 9), the Collected data screen (31.7), "delete all collected
    data", withdrawal and the acknowledgements.
 
@@ -414,7 +421,7 @@ the processing assessment in 31.9 addresses authority, not technical tests alone
 | Document | Must state |
 |---|---|
 | Terms of Use | unpolar is free; it is provided as is to the extent applicable law allows, and consumers keep the mandatory rights of their country; the user writes their own filters and thresholds; model results are probabilities, can be wrong and are not judgments about facts or people; any item can be revealed; unpolar is not a parental-control, safety or moderation tool; imported models are the user's responsibility; the code is Apache-2.0; Apple's standard EULA governs App Store distribution; how to contact the developer |
-| Privacy Policy | who the developer is and how to contact them; that the developer collects no data (31.1); what the app reads, processes and stores on the device (for each item only the first part of its text, up to a fixed limit), why and for how long; that it reads only on supported sites that are on, every one on until the user turns it off, with the list of site plugins and what each reads shown in the app from the site catalog, so a new plugin changes neither this policy nor the agreement (section 6); on-device redaction (31.2); iCloud uses the user's own Apple account and keeps the 100 most recent configurations of sites and filters until the user deletes them (section 9); exports go only where the user sends them; how to delete everything and withdraw each consent; the user's rights; no tracking, advertising or sale of data; how changes are announced |
+| Privacy Policy | who the developer is and how to contact them; that the developer collects no data (31.1); what the app reads, processes and stores on the device (for each item only the first part of its text, up to a fixed limit), why and for how long; that it reads only on supported sites that are on, every one on until the user turns it off, with the list of site plugins and what each reads shown in the app from the site catalog, so a new plugin changes neither this policy nor the agreement (section 6); on-device redaction (31.2); that no setting, filter or site document is synced, and that from the release that ships Premium collection only collected records can be synced, to the user's own iCloud account, while capture sync is on (section 9); exports go only where the user sends them; how to delete everything and withdraw each consent; the user's rights; no tracking, advertising or sale of data; how changes are announced |
 | Acknowledgements | license texts and notices of the actual shipped assets and dependencies, including the capture tokenizer and the selected model and runtime assets in R1, generated from root `licenses.yaml` and the lock files; model-specific notices follow section 14 |
 | AI notice | from the release that ships inference, which is R1 ([ADR-0034](adr/0034-inference-ships-in-r1.md)), in onboarding and Settings: unpolar uses machine-learning models on the device; they make mistakes; dimming is a suggestion the user controls. On a platform whose model has not qualified, the notice states collection only |
 
@@ -453,7 +460,7 @@ app has one Collected data screen, reachable from Settings:
    everything at once after a confirmation. Automatic removal follows only the
    user's [retention policy](09-data-architecture.md#retention-policy).
    Removing erases the row's text everywhere it is stored (the device, and
-   iCloud when sync is on), keeps only a non-content tombstone, and keeps the
+   iCloud when capture sync is on), keeps only a non-content tombstone, and keeps the
    row out of every later export and training run
    ([section 9](09-data-architecture.md#erasure-retention-and-undo)).
    A pair with one row removed is no longer used for training; the other row
@@ -465,13 +472,17 @@ app has one Collected data screen, reachable from Settings:
    next expiry time and pending removals. Explain suspended execution, offline
    replicas and that disabling retention cannot restore deleted data. These
    controls and manual erasure remain reachable after agreement withdrawal.
+   The retention policy applies on the device where it is set; with capture
+   sync on, a pair it removes is removed on every device, so the shortest
+   retention on any device applies to synced rows
+   ([section 9](09-data-architecture.md#retention-policy)).
 3. **Export preview.** Before any export, to a file, a self-hosted endpoint or
    Premium (R2 or later), the app shows exactly the rows and fields the export
    will send, rendered from the snapshot bytes, with the destination. This
    preview is the per-transfer confirmation (31.5 item 3). The user can remove
    rows there with the same action, and the preview updates. The export sends
    only the snapshot of the preview the user confirmed, bound by its digest.
-   **[user requirement, 2026-11-14]** With iCloud sync off, the preview first
+   **[user requirement, 2026-11-14]** With capture sync off, the preview first
    warns: sync is off, so this export holds only data collected on this
    device. Before rendering, the export hashes the rows and removes every OK
    sample whose text hash matches a marked row (section 10), and the preview
@@ -504,7 +515,7 @@ the [gate catalog](20-enforcement.md#203-gate-catalog):
 |---|---|
 | PRIV-01 | Redaction fixtures and recall per class and language, idempotence, the redaction budget (31.2 step 3), the smoke journey that finds no fixture link, e-mail address, phone number, handle or English name in any store, no call that loads language assets, and types that make storing raw text uncompilable |
 | PRIV-03 | Protection `complete`, exclusion from backups, and no export or upload without a per-transfer confirmation |
-| CFG-01 | Only eligible Premium collection records can use the private iCloud database |
+| CFG-01 | From the release that ships Premium collection, only eligible collection records, and no setting, can use the private iCloud database |
 | VIEW-01 | The Collected data screen, removal, statistics and the export preview (31.7) |
 | LEGAL-01 | One agreement before first use, shown again when a document changes, and every document and store declaration of 31.6 |
 | SEC-01 | No egress: computing statistics and every other local action sends nothing |

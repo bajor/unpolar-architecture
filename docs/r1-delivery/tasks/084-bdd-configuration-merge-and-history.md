@@ -12,6 +12,8 @@ premium_scope: [capture_sync, collection_choice]
 
 **Withdrawn, 2026-12-07** ([ADR-0059](../../adr/0059-r2-capture-sync-and-free-model-import.md)). The following material records the earlier design.
 
+**Withdrawn from every release, 2026-12-09** ([ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md)): R1 has no iCloud sync, and no setting syncs in any release, so this card has no later home.
+
 **Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): this card waits for the release after the owner's talk in June 2027 and does not run in R1.
 
 **Amended, 2026-12-06** ([ADR-0056](../../adr/0056-filters-stay-on-their-device.md)): filters no longer sync, so the steps and scenarios below that merge, restore or show filters drop when this card is scheduled.

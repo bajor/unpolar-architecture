@@ -15,8 +15,9 @@ the owner decisions they lead to come after the results.
 **[user requirement, 2026-12-06]** R1 is inference only
 ([ADR-0055](adr/0055-inference-only-until-dss-2027.md)), so 33.5 (the capture
 tokenizer), 33.14 (the documents page of imported sites), 33.17 (the
-paste-import screen), 33.18 (redaction) and 33.20 (CloudKit) are deferred with
-the scope they serve. After R1, the experiments that optimize the engine are
+paste-import screen) and 33.18 (redaction) are deferred with the scope they
+serve, and 33.20 (CloudKit) leaves R1, which has no iCloud sync
+([ADR-0063](adr/0063-icloud-syncs-only-collected-data.md)). After R1, the experiments that optimize the engine are
 the cards of the [optimization program](34-inference-optimization.md); 33.6,
 33.8 and 33.9 run again there with the adopted engine (cards O13 and O14).
 
@@ -95,7 +96,7 @@ alternative for iPhone and iPad.
 | 33.16 | Can Julia-1 run on Core ML in the handler? | A second iOS engine | iPhone Air, iPad Air M3 | [not started](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.17 | Does beta review accept the paste-import screen? | Imported sites in R1 | TestFlight | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.18 | Is redaction fast enough, and what does it detect in Polish? | The redaction budget | iPhone Air | [fail on time, pass on recall](measurements/2026-11-26-33-18-redaction/index.md), confirmed on the floor iPhone at p95 8.24 ms (2026-11-27); data detector only, to run again with handles and names ([ADR-0046](adr/0046-redact-handles-and-names.md)) |
-| 33.20 | Do CloudKit encrypted values, the history size and two-device CI work for the synced types? | iCloud sync in R1 | Simulator, iPhone Air, MacBook Air M4 | Not started; added 2026-11-29 |
+| 33.20 | Do CloudKit encrypted values and two-device CI work for the collection records? | Premium capture sync, R2 or later ([ADR-0063](adr/0063-icloud-syncs-only-collected-data.md)) | Simulator, iPhone Air, MacBook Air M4 | Not started; added 2026-11-29 |
 
 ## 33.3 `pico-t` on the floor iPhone
 
@@ -513,7 +514,8 @@ wireless tunnel dropped, while the host command still exited 0, which
 
 **Deferred to R2 Premium [design choice].** [ADR-0059](adr/0059-r2-capture-sync-and-free-model-import.md)
 limits this experiment to the collection records of
-[section 9](09-data-architecture.md#capture-and-synchronization).
+[section 9](09-data-architecture.md#capture-and-synchronization), and
+[ADR-0063](adr/0063-icloud-syncs-only-collected-data.md) takes it out of R1: no setting record exists to test.
 
 - **Question.** Does CloudKit accept each sensitive field of the collection
   records as an encrypted value? Can two simulators share a test account?

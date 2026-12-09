@@ -2,8 +2,11 @@
 type: ADR
 status: Proposed
 amends: "ADR-0040, ADR-0043, ADR-0055 and ADR-0058 (deferred sync scope and free import timing)"
+amended_by: "0063 (the collection choice and retention policy stay on each device; CloudKit carries only collected data)"
 ---
 # ADR-0059: R2 reserves CloudKit for Premium collection and opens model import to everyone
+
+**Amended on 2026-12-09 by [ADR-0063](0063-icloud-syncs-only-collected-data.md):** the collection choice no longer follows a separate sync rule; it and the retention policy stay on each device, and CloudKit carries only captures, feedback events and their removal tombstones. The text below is kept as decided then.
 
 ## Decision
 

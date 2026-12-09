@@ -190,6 +190,9 @@ matrix; DEC-03 owns enforcement. This track adds no R1 gate.
 - The [deferred collection cards](../r1-delivery/README.md#deferred-until-after-the-talk),
   with owners and dependencies reconciled by P2-01; collection, minus/undo,
   storage and capture sync remain Premium even if no upload is chosen.
+  Capture sync, the work of withdrawn R1 card 083, carries only collected
+  data ([ADR-0063](../adr/0063-icloud-syncs-only-collected-data.md)); P2-01
+  plans its cards.
 
 ### L0. One run, end to end
 

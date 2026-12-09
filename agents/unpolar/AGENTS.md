@@ -8,8 +8,10 @@ filtered content is always revealable.
 Release scope is `docs/architecture/25-roadmap.md` section 25.4. Until the
 owner's talk in June 2027, R1 is inference only: it filters with local
 inference and the prebuilt defaults (ADR-0034, ADR-0055). Collection,
-imported sites, model import, iCloud sync, export and training are R2, the
-release after the talk; never build them, nor run a `Deferred` card. Respect
+imported sites, model import, export and training are R2, the release
+after the talk; never build them, nor run a `Deferred` or `Withdrawn` card.
+R1 has no iCloud sync, and no setting syncs in any release; from R2 iCloud
+carries only Premium collected data (ADR-0063). Respect
 protected `modules.yaml` `target_release` and
 REL-01; never import later-release modules to implement an earlier milestone.
 

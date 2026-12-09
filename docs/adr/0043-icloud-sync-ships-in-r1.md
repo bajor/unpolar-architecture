@@ -2,9 +2,11 @@
 type: ADR
 status: Proposed
 amends: "0034 (sync leaves R3), 0040 (release timing only, not its design)"
-amended_by: "0055 (deferred until after the talk) and 0056 (sync carries no filter)"
+amended_by: "0055 (deferred until after the talk) and 0056 (sync carries no filter); 0063 (R1 has no iCloud sync)"
 ---
 # ADR-0043: iCloud sync ships in R1, and export leaves `device-sync`
+
+**Amended on 2026-12-09 by [ADR-0063](0063-icloud-syncs-only-collected-data.md):** R1 has no iCloud sync and its agreement does not mention iCloud; from R2 iCloud carries only Premium collected data, and no setting syncs. The text below is kept as decided then.
 
 **Amended 2026-12-07 by [ADR-0059](0059-r2-capture-sync-and-free-model-import.md).** CloudKit is reserved for Premium collection. Product configuration stays on each device.
 

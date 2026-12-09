@@ -23,11 +23,12 @@ the repository's AGENTS.md. The [index](README.md) owns task order and grouping.
   inference only: the agreement, the X site controls, inference, dimming and
   reveal, user filters with "Try it" on typed text, and the scheduled prebuilt
   defaults as its only model assets. Do not run a card whose status is
-  `Deferred`, and leave out the steps of a kept card that build or verify
+  `Deferred` or `Withdrawn`, and leave out the steps of a kept card that build or verify
   collection, redaction, imported sites, model import or iCloud sync. Keep
   `feedback-collection`, `device-sync`, `training-export`, training,
   distillation and Premium out of the app and its dependency closure, and add
-  no other model asset (REL-01).
+  no other model asset or iCloud entitlement (REL-01,
+  [ADR-0063](../adr/0063-icloud-syncs-only-collected-data.md)).
 - Use [feature ownership and allowed dependencies](../05-monorepo.md#56-allowed-dependencies).
   Keep decisions in their authoritative feature; use composition for wiring.
 - Prefer native platform capabilities, existing code and maintained dependencies.

@@ -57,20 +57,19 @@ extension's native handler.
 - **B9.** Given the packaged summary, when its sites bullet is read, then it
   says that every supported site, including one an update adds, is on until
   the user turns it off, and that a site turned off stays off.
-- **B10.** Given the packaged summary, when its iCloud bullet is read, then
-  it says that sync is on by default, stores captures in the user's own
-  iCloud, is confirmed by this agreement and can be turned off, and that
-  with sync on the sites, imported site documents, filters and the
-  collection choice are the same on every device and the 100 most recent
-  versions can be restored.
+- **B10.** Given the packaged summary, when it is read, then it does not
+  mention iCloud, and it says that the sites, filters and every other
+  setting stay on the device where they were set and never sync
+  ([ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md)).
 - **B11.** Given a fresh install and an accepted agreement, when onboarding
   continues, then before the site list it asks whether to collect with
   neither answer selected, the extension reports collection off until the
   user answers, and afterwards it reports exactly the answer given.
-- **B12.** Given a second fixture device whose synced configuration already
-  holds the answer `on`, when onboarding continues after the agreement,
-  then it shows that answer instead of asking, and the extension reports
-  collection on.
+- **B12.** Given a second fixture device of the same account, where the
+  user answered `on` on the first, when onboarding continues after the
+  agreement, then it asks the collection question with neither answer
+  selected, because the choice is per device ([ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md)), and the
+  extension reports collection off until the user answers.
 - **B13.** Given an accepted agreement and a store whose collection choice
   is `unanswered`, as after a configuration erasure, when the app launches,
   then it asks the collection question with neither answer selected, and
@@ -95,9 +94,9 @@ On disposable branches:
 - Erase collected rows on withdrawal: B5 fails.
 - Keep the onboarding's off on screen without committing it: B8 fails.
 - Package a summary whose sites bullet says every site starts off: B9 fails.
-- Package a summary without the iCloud bullet: B10 fails.
+- Package a summary that names iCloud or says a setting syncs: B10 fails.
 - Preselect either answer of the collection question: B11 fails.
-- Ask again on a device that already holds a synced answer: B12 fails.
+- Show an answer given on another device instead of asking: B12 fails.
 - Ask only in the first onboarding: B13 fails.
 
 ## Acceptance

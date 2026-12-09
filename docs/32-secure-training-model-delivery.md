@@ -74,7 +74,7 @@ These constraints support review; Apple's documentation does not preapprove the 
 fields, destination HTTPS origin/recipient, personal-training purpose, who can
 read plaintext, retention/deletion terms and the exact snapshot. Record a local
 grant bound to account, snapshot digest, recipient, policy revision and
-consent generation. Minus, website permission, iCloud sync, model
+consent generation. Minus, website permission, capture sync, model
 selection and a subscription never create this grant. No shared-model training,
 advertising or unrelated use is authorized. New recipients/purposes need new consent.
 The recipient list includes subprocessors; provider workers cannot forward

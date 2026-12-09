@@ -2,10 +2,12 @@
 
 **[user requirement, 2026-12-06 UTC]** R1 is inference only until the owner's
 talk at Data Science Summit AI Edition in June 2027 ([ADR-0055](../adr/0055-inference-only-until-dss-2027.md)). 190 tasks are
-active: 95 implementation cards and their 95 follow-ups. 33 cards and their
+active: 95 implementation cards and their 95 follow-ups. 30 cards and their
 follow-ups, the ones that build collection, redaction, imported sites,
-model import, iCloud sync and the training repository, keep their files
-with `status: Deferred` and are listed under
+model import and the training repository, keep their files
+with `status: Deferred`; the three iCloud sync cards 083 to 085 and their
+follow-ups are withdrawn, because R1 has no iCloud sync
+([ADR-0063](../adr/0063-icloud-syncs-only-collected-data.md)). Both kinds are listed under
 [Deferred until after the talk](#deferred-until-after-the-talk). In a kept
 card, the steps and follow-up scenarios that build or verify deferred
 behavior are out of scope, and card 001 lists them before feature work.
@@ -13,8 +15,8 @@ Collection and training cards have `tier: Premium` and
 `release: R2-or-later` ([ADR-0058](../adr/0058-premium-collection-and-training.md)).
 Their repository fields name the closed package for collection implementations;
 027 keeps only the reusable redaction mechanism in the public host. Before any run, [P2-01](../r2-delivery/tasks/P2-01-premium-collection-boundary.md)
-verifies owners, prerequisites and follow-ups against that split. Mixed cards 038 to 042, 074 and 083
-to 085 retain only their free portions in the public host; collection choice,
+verifies owners, prerequisites and follow-ups against that split. Mixed cards 038 to 042 and 074
+retain only their free portions in the public host; collection choice,
 capture sync and Try it on collected rows belong to Premium.
 
 **[user requirement, 2026-12-08 UTC]** R1 includes both X and Instagram
@@ -116,6 +118,14 @@ kept the sum-and-threshold gate instead of the highest-answer alternative.
 Cards 073 and 074 and their follow-ups now check the hiding set of every Mac
 question and explain each editable threshold through accessible help.
 
+On 2026-12-09 UTC [ADR-0063](../adr/0063-icloud-syncs-only-collected-data.md) took iCloud sync out of R1 entirely and
+limited it, from R2, to Premium collected data. Card 083 and its follow-up
+are withdrawn like 084 and 085; the Premium capture-sync work moves to
+[P2-01](../r2-delivery/tasks/P2-01-premium-collection-boundary.md) in the
+R2 Premium track. Cards 008, 041, 057, 061 and 061a and the follow-ups 041-bdd,
+049-bdd, 057-bdd, 061-bdd, 062-bdd, 063-bdd, 074-bdd and 081-bdd lost their
+sync cases or now check that nothing syncs.
+
 **[user requirement, 2026-11-18 UTC]** Group P runs first. It creates the
 generic simplicity and reuse skill first, then the monorepo, verification
 workflow and delivery pipelines with inert apps;
@@ -171,7 +181,7 @@ group. Use the installed Entire help for publication and authorization rules.
 | G | Collected-data interface, deferred | 054 to 056, all deferred | `et/unpolar/unpolar` |
 | I | Local inference, user filters and the bundled defaults | 066 to 079, with 066a, 066c, 066d, 066g, 069a, 072a, 073a and 078a to 078c (066b, 066e, 066f, 066h, 077 and 078d deferred) | `et/unpolar/unpolar-inference` for 066, 066a, 066c, 066d, 066g, 067 to 071, 069a, 072, 078, 078a and 078b; `et/unpolar/unpolar` for 072a, 073, 073a, 074 to 076, 078c and 079 |
 | J | Imported sites, deferred | 080 to 082, with 080a and 082a, all deferred | `et/unpolar/unpolar-sites` for 080 and 082; `et/unpolar/unpolar` for 080a, 081 and 082a |
-| K | iCloud sync, deferred | 083 to 085, all deferred | `et/unpolar/unpolar` |
+| K | iCloud sync, withdrawn | 083 to 085, all withdrawn ([ADR-0063](../adr/0063-icloud-syncs-only-collected-data.md)) | `et/unpolar/unpolar` |
 | H | Release evidence and authorized publication | 057, 058, 060 to 065, with 061a and 061b (059 deferred) | `et/unpolar/unpolar` |
 
 A follow-up card joins its source's group, trail and repository, except
@@ -392,9 +402,11 @@ deferred; see [Deferred until after the talk](#deferred-until-after-the-talk).
 
 ### K. iCloud sync
 
-Card 083 and its follow-up define collection sync for Premium R2.
+R1 has no iCloud sync ([ADR-0063](../adr/0063-icloud-syncs-only-collected-data.md)).
 [ADR-0059](../adr/0059-r2-capture-sync-and-free-model-import.md) withdrew
-cards 084 and 085.
+cards 084 and 085, and ADR-0063 withdrew card 083. Capture sync of Premium
+collected data belongs to the R2 Premium track, starting with
+[P2-01](../r2-delivery/tasks/P2-01-premium-collection-boundary.md).
 
 ### H. Release
 
@@ -445,7 +457,7 @@ they will need when that release is planned.
 - [081 Paste, preview and manage imported sites](tasks/081-site-import-and-list.md); follow-up [081-bdd](tasks/081-bdd-site-import-and-list.md)
 - [082 The site-document engine](tasks/082-site-document-engine.md), in the sites repository; follow-up [082-bdd](tasks/082-bdd-site-document-engine.md)
 - [082a Run imported sites through the pinned engine](tasks/082a-run-imported-sites.md); follow-up [082a-bdd](tasks/082a-bdd-run-imported-sites.md)
-- [083 Sync port, CloudKit adapter and the sync setting](tasks/083-sync-port-and-cloudkit.md); follow-up [083-bdd](tasks/083-bdd-sync-port-and-cloudkit.md)
+- Withdrawn by [ADR-0063](../adr/0063-icloud-syncs-only-collected-data.md): [083 Sync port, CloudKit adapter and the sync setting](tasks/083-sync-port-and-cloudkit.md); follow-up [083-bdd](tasks/083-bdd-sync-port-and-cloudkit.md)
 - Withdrawn by [ADR-0059](../adr/0059-r2-capture-sync-and-free-model-import.md): [084 Configuration merge, history and restore](tasks/084-configuration-merge-and-history.md); follow-up [084-bdd](tasks/084-bdd-configuration-merge-and-history.md)
 - Withdrawn by [ADR-0059](../adr/0059-r2-capture-sync-and-free-model-import.md): [085 Sync settings, configuration history UI and the two-device journeys](tasks/085-sync-settings-and-two-device-journeys.md); follow-up [085-bdd](tasks/085-bdd-sync-settings-and-two-device-journeys.md)
 - [059 Collection performance qualification](tasks/059-collection-performance-qualification.md); follow-up [059-bdd](tasks/059-bdd-collection-performance-qualification.md)

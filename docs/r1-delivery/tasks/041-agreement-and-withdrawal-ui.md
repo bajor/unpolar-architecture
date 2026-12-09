@@ -28,8 +28,8 @@ status: Planned
    turns off any site, and qualified Safari access guidance. Explain that the
    filters stay on the device and are sensitive, and what device backups
    contain, without anonymity claims.
-4. Leave out the iCloud sync disclosure: sync waits for the release after the
-   talk ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)).
+4. Leave out any iCloud disclosure: R1 has no iCloud sync, so its
+   agreement does not mention iCloud ([ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md)).
    Exclude active model, export and training controls or notices suggesting
    those capabilities already work. Task 062 later audits the completed behavior.
 

@@ -46,12 +46,12 @@ and B5 `@REQ-NO-COLLECTION` and `@REQ-FREE`.
   the shipped documents and store declarations are compared with it, then
   they declare no data the developer collects, no account and no purchase.
 - **B6.** Given the shipped Terms, Privacy Policy and summary, when they are
-  compared with the R1 scope, then they describe local classification, user
-  filters, model import, imported sites and iCloud sync, on by default, as
-  shipped, and claim no export or training.
+  compared with the R1 scope, then they describe local classification and
+  user filters as shipped, say that settings and filters stay on each
+  device, and claim no iCloud sync, model import, imported sites, export or
+  training ([ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md)).
 - **B7.** Given `platform/apple/legal/app-privacy.yaml`, when it is read,
-  then it states the iCloud storage of the synced data, as the App Privacy
-  record must.
+  then it declares no iCloud storage, because R1 syncs nothing.
 
 ## Architecture scenarios
 
@@ -70,9 +70,9 @@ On disposable branches:
 - Package a document that differs from its recorded digest: B1 fails.
 - Remove the reason of one required-reason API: B2 fails.
 - Drop the capture tokenizer's notice from the Acknowledgements: B3 fails.
-- Describe iCloud sync in the summary as off until the user turns it on: B6
-  fails.
-- Remove the iCloud storage from `app-privacy.yaml`: B7 fails.
+- Describe iCloud sync in the summary as a setting the user can turn on:
+  B6 fails.
+- Declare iCloud storage of synced data in `app-privacy.yaml`: B7 fails.
 
 ## Acceptance
 

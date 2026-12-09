@@ -211,7 +211,7 @@ steps:
         agents:
           queue: macos
         timeout_in_minutes: 20
-      - label: "device-sync: configuration sync model (FORM-01 CFG-01)"
+      - label: "device-sync: capture sync model (FORM-01 CFG-01)"
         command: make module-formal MODULE=device-sync
         timeout_in_minutes: 30
       - label: "device-sync: swift mutation on changed files (MUT-01)"

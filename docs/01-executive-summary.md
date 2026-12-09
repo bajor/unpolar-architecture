@@ -13,9 +13,10 @@ universal censor. Inference runs on the device. Collection and fine-tuning are P
 **[user requirement, 2026-12-06]** Until the owner's talk at Data Science
 Summit AI Edition in June 2027 the project has one goal: on-device inference,
 understood and optimized under the device limits and steered by measurement.
-R1 is inference only; collection, imported sites, model import, iCloud sync,
-export and training wait for the release after the talk
-([ADR-0055](adr/0055-inference-only-until-dss-2027.md)), and the
+R1 is inference only; collection, imported sites, model import, export and
+training wait for the release after the talk
+([ADR-0055](adr/0055-inference-only-until-dss-2027.md)), R1 has no iCloud
+sync ([ADR-0063](adr/0063-icloud-syncs-only-collected-data.md)), and the
 [optimization program](34-inference-optimization.md) follows R1.
 
 All production code will be written by coding agents. Humans approve

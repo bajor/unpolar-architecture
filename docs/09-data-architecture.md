@@ -14,7 +14,9 @@ See [ADR-0058](adr/0058-premium-collection-and-training.md).
 retention, removal, export and sync of this section wait for the release
 after the talk. R1 persists the agreement, the site switches, the filters
 and the probability cache
-([ADR-0055](adr/0055-inference-only-until-dss-2027.md)).
+([ADR-0055](adr/0055-inference-only-until-dss-2027.md)), all on the device:
+R1 has no iCloud sync
+([ADR-0063](adr/0063-icloud-syncs-only-collected-data.md)).
 
 **[design choice]** Persistent state is immutable input/output data for pure domain
 transitions. Only named effect adapters persist it. There are no global mutable
@@ -25,9 +27,9 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 |---|---|---|
 | Ephemeral content observation | content-filtering | Page/session, native content key or scoped fallback, text revision, selected representation and bounded input digest |
 | CapturedContent | feedback-collection | Capture ID, bounded `RedactedText` (cut to the [capture window](#capture-window)) or none (metadata-only), redaction configuration version ([section 31.2](31-privacy-consent-and-legal-notices.md#312-redaction-on-the-device-before-storage)), Unicode/UTF-8 capture profile, source identity, truncation/reason, time, representation hash, kind (marked or OK sample, with its pair), storage window and tokenizer digest; the export's text hash is not stored (section 10) |
-| CollectionChoice | closed Premium package | `unanswered`, `on` or `off`; separately synced Premium setting, never part of the free configuration; loss of access sets `off` (REQ-PREMIUM-DATA-TRAINING) |
+| CollectionChoice | closed Premium package | `unanswered`, `on` or `off`; Premium setting, per device and never synced, never part of the free configuration; loss of access sets `off` (REQ-PREMIUM-DATA-TRAINING, [ADR-0063](adr/0063-icloud-syncs-only-collected-data.md)) |
 | FeedbackEvent | feedback-collection | Event/device/account namespace, capture ref, mark/undo operation, causal predecessor IDs |
-| RetentionPolicy | feedback-collection | Revisioned `KeepForever` (default) or `DeleteAfter(days: PositiveDays)`; [expiry authority](#retention-policy) |
+| RetentionPolicy | feedback-collection, per device and never synced | Revisioned `KeepForever` (default) or `DeleteAfter(days: PositiveDays)`; [expiry authority](#retention-policy) |
 | FilterObservation | content-filtering | Exact weights/tokenizer/calibration/runtime/profile revisions, item input digest, filter question digest and context revision; answered with probabilities or unavailable ([section 7](07-module-catalog-contracts.md)) |
 | UserPreferences | filter-settings | Immutable revision, enable/reveal settings, filtering on/off, the user's explicit on/off per `SiteId` (a site without one is on) ([section 6](06-plugin-architecture.md#choosing-sites)) |
 | FilterRevision | filter-settings, per device and never synced | Immutable revision of the user's filters on this device: for each `RegistrableDomain`, at most one filter, with its `FilterId`, its questions (one on iPhone and iPad, one to three on the Mac, in order), each with 2 to 5 answers (each an `AnswerId` and its text, in order), hiding `AnswerId`s and threshold, and the filter's active flag and origin (written by the user, added from an example, added from a suggestion with its release digest); a filter whose domain no site of this app version covers is kept unchanged and inactive ([ADR-0033](adr/0033-user-filters-with-gates.md), [ADR-0042](adr/0042-site-filters-with-answer-choices.md), [ADR-0045](adr/0045-one-filter-per-domain.md), [ADR-0056](adr/0056-filters-stay-on-their-device.md)) |
@@ -54,12 +56,16 @@ data rules it relies on:
    different digest is rejected. Causal supersession represents undo; wall
    clocks never choose a winner. Concurrent contradictory heads remain
    unresolved and excluded until an explicit resolution.
-3. **Sync boundary.** Sync is partitioned by the user's account. iCloud sync
-   is on by default when Premium collection ships in R2
-   ([ADR-0059](adr/0059-r2-capture-sync-and-free-model-import.md)). The agreement discloses it and the
-   user can turn it off in Settings
-   ([section 31.5](31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use))
-   **[user requirement, 2026-11-28]**. An event and its content must be
+3. **Sync boundary.** R1 has no iCloud sync. From the release that ships
+   Premium collection, capture sync carries only the collection records
+   listed [below](#configuration-sync-and-restorable-history), partitioned
+   by the user's account
+   ([ADR-0059](adr/0059-r2-capture-sync-and-free-model-import.md),
+   [ADR-0063](adr/0063-icloud-syncs-only-collected-data.md)). Its default
+   and disclosure are set in the Premium collection consent, and the user
+   can turn it off in Settings
+   ([section 31.5](31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)
+   item 6). An event and its content must be
    cloud-confirmed before inclusion in a cross-device export. The R2 export
    reads the cloud-confirmed snapshot, covering every synced device; with
    sync turned off, export falls back to device-local and holds only this
@@ -76,12 +82,16 @@ opportunity, not a deadline guarantee.
 
 ## Configuration sync and restorable history
 
-[ADR-0059](adr/0059-r2-capture-sync-and-free-model-import.md) withdrew the
-configuration history and restore. Site switches, documents, filters,
-decision settings and model choices stay on the device. The Premium
-collection record allowlist is redacted captures and their OK samples,
-collection events including removals and the collection state
-(collection choice and retention policy). Cloud receipts and retry state identify those records. The
+No configuration syncs, and there is no configuration history or restore
+([ADR-0059](adr/0059-r2-capture-sync-and-free-model-import.md),
+[ADR-0063](adr/0063-icloud-syncs-only-collected-data.md)). Site switches,
+imported site documents, filters, decision settings, model choices, the
+collection choice and the retention policy stay on the device where they
+were set. The Premium capture sync record allowlist is redacted captures
+and their OK samples, feedback events, and the removal tombstones of both,
+including those that retention writes. Cloud receipts and retry state
+identify those records. A device that does not collect writes no record;
+records synced from another device stay visible and removable on it. The
 capture sync admission rules above and CFG-01 cover this boundary.
 
 ## Capture window
@@ -146,7 +156,7 @@ must not change the probabilities recomputed for the same key.
 | Unmarked browsing text, except OK samples | No; bounded transient memory/IPC only | No | No | Synthetic fixtures only |
 | OK sample (one per minus mark, redacted, linked to its mark) | Yes | Yes when enabled/account available | Explicit authorized snapshot only | Synthetic/redacted reproduction only |
 | Marked capture (redacted text only, 31.2) + event | Yes | Yes when enabled/account available | Explicit authorized snapshot only | Synthetic/redacted reproduction only |
-| Settings/revisions (filtering, collection and site switches) | Yes | Only Premium collection choice when sync is enabled | No | Synthetic only |
+| Settings/revisions (filtering, collection choice, retention policy and site switches) | Yes, per device | No ([ADR-0063](adr/0063-icloud-syncs-only-collected-data.md)) | No | Synthetic only |
 | Filters (each domain's filter, its questions, answers, filter gates and origin) | Yes, on the device that wrote them | No ([ADR-0056](adr/0056-filters-stay-on-their-device.md)) | Explicit authorized snapshot only, shown in its preview | Synthetic only |
 | `DecisionSettings` (timeout, window, cache size) | Yes, per device | No | No | Synthetic only |
 | Imported site documents | Yes | No | No | Published or synthetic documents only |
@@ -161,7 +171,8 @@ must not change the probabilities recomputed for the same key.
 Captures, events, snapshots, filters, imported site documents, the
 trained and suggested filter lists, measurement
 records, personal models and the model choice are special-category data by default: protection `complete`, excluded
-from backups, and off the device only by sync or a confirmed transfer
+from backups, and off the device only by a confirmed transfer or, for
+captures and events, by Premium capture sync
 ([section 31.1](31-privacy-consent-and-legal-notices.md#sensitive-by-default)).
 
 Device-local IPC is transmission between processes; it is not off-device egress.
@@ -191,10 +202,17 @@ records. Erasing Premium collection settings returns the choice to
 
 **[user requirement, 2026-11-18; design choice for execution]** Automatic removal
 is off by default (REQ-DATA-VISIBILITY). `feedback-collection` owns the policy,
-expiry decisions and erasure. `device-sync` transports the policy and tombstones
-within the same account with Premium capture sync in R2 or later; with sync off they stay on
-the device. No other account's policy
-applies, and an unresolved concurrent policy change pauses expiry.
+expiry decisions and erasure. The policy is per device and never syncs
+([ADR-0063](adr/0063-icloud-syncs-only-collected-data.md)). With Premium
+capture sync on, `device-sync` transports the tombstones that expiry
+writes, within the same account, like any other removal; with sync off they
+stay on the device. **[design choice]** A pair that one device's policy
+expires is therefore removed on every device of the account, so the
+shortest retention set on any device applies to the synced rows. For
+example, with 30 days on the Mac and 7 days on the iPhone, a synced pair is
+removed everywhere 7 days after its mark. No other account's policy
+applies, and an unresolved concurrent change of this device's policy pauses
+expiry.
 
 1. Store `KeepForever` or `DeleteAfter(days: PositiveDays)`, not a separate flag
    and nullable duration. Fresh installs and upgrades without a policy use

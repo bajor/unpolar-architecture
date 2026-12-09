@@ -1,9 +1,11 @@
 ---
 type: ADR
 status: Proposed
-amended_by: "0042 (the merge works on each site's list and holds filters it cannot place in a conflict), 0043 (ships in R1), 0045 (one filter per domain after a merge, and no filter removed because its domain is uncovered) and 0056 (filters leave the configuration)"
+amended_by: "0042 (the merge works on each site's list and holds filters it cannot place in a conflict), 0043 (ships in R1), 0045 (one filter per domain after a merge, and no filter removed because its domain is uncovered) and 0056 (filters leave the configuration); 0063 (no configuration or setting syncs in any release)"
 ---
 # ADR-0040: Configuration sync with a restorable history
+
+**Amended on 2026-12-09 by [ADR-0063](0063-icloud-syncs-only-collected-data.md):** no configuration or other setting syncs in any release, and R1 has no iCloud sync; from R2 iCloud carries only Premium collected data. The text below is kept as decided then.
 
 **Amended 2026-12-07 by [ADR-0059](0059-r2-capture-sync-and-free-model-import.md).** CloudKit is reserved for Premium collection. Product configuration stays on each device.
 

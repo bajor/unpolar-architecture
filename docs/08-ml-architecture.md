@@ -197,8 +197,9 @@ Four rules belong here:
    unavailable and nothing is dimmed.
 
 Models are distributed as one release file by user-selected file, AirDrop,
-iCloud Drive or an approved source. Sync carries the model choices as
-metadata, never weights, and never activates or stops a model (8.10 rule 6).
+iCloud Drive or an approved source. Model choices stay on the device where
+they were made and never sync; no sync activates or stops a model (8.10
+rule 6, [ADR-0063](adr/0063-icloud-syncs-only-collected-data.md)).
 Device-specific runtime and quantization compatibility is rechecked before
 local activation. Export, local training and import work without a Premium
 endpoint, account or subscription (REQ-FREE).

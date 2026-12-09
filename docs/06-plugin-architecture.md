@@ -380,7 +380,7 @@ Legend: --> checked next, only when the previous condition holds
    on by default **[design choice]**. The popup and the app mark a site added
    by an update or an import as new until the user has seen it in the list:
    this device's `DeviceSiteState` records the `SiteId`s the user has seen
-   listed, outside the synced configuration, and onboarding's list records
+   listed, outside the preferences revision, and onboarding's list records
    every catalog site, so on a fresh install no
    site is marked new. An explicit off is kept through every update (item 3).
 3. **Ownership.** `filter-settings` owns the choices: one on/off value for all
@@ -391,11 +391,11 @@ Legend: --> checked next, only when the previous condition holds
    sends `SetSiteFiltering(siteId, on | off, expectedRevision)` from the popup
    through the background script to the native extension, which commits the
    new revision to the App Group store. Whenever the native extension or the
-   app opens the store or receives a synced revision while the catalog
+   app opens the store while the catalog
    matches any saved document, it runs `AdoptCatalog`, whose rule
    [section 7](07-module-catalog-contracts.md#important-boundaries) owns: it
    records the supersession in this device's `DeviceSiteState` and moves an
-   explicit off, including one that syncs in later, to the bundled plugin.
+   explicit off to the bundled plugin.
    Until it first commits, that bundled plugin is
    `Paused(settingsPending)`, so a conflict (retried on the new revision) or
    a failed write never lets it read
@@ -405,15 +405,13 @@ Legend: --> checked next, only when the previous condition holds
    The popup and the background
    display and relay that revision; they keep no second copy that could
    disagree.
-4. **Sync.** With iCloud sync on (from R1), site choices and imported documents
-   sync as one configuration, without the filters, which stay on each device
-   ([ADR-0056](adr/0056-filters-stay-on-their-device.md))
-   ([section 9](09-data-architecture.md#configuration-sync-and-restorable-history)),
-   so a site imported on one device appears on the others with its switch. A
-   site choice merges by its effective value (section 9 item 4).
-   Safari's website access is set per device and never synced, so a site
-   turned on from another device runs on this device only where Safari
-   already allows it; otherwise its status is `NeedsSafariAccess`.
+4. **No sync.** Site choices, imported documents and filters stay on the
+   device where they were set and never sync, in any release
+   ([ADR-0056](adr/0056-filters-stay-on-their-device.md),
+   [ADR-0063](adr/0063-icloud-syncs-only-collected-data.md),
+   [section 9](09-data-architecture.md#configuration-sync-and-restorable-history)).
+   A site imported on one device is imported again on each other device.
+   Safari's website access is also set per device.
 5. **Status.** The native extension computes one `SiteStatus` per plugin of
    either kind with a pure function in `filter-settings`; the popup and the app only display
    it. `SiteStatus` is `Superseded(SiteId)`, `Unsupported(format)`,
@@ -624,13 +622,12 @@ each case gives the starting state, the event and the expected result:
 | Upgrade, Safari allows all websites | Safari set to allow the extension on every website; an update adds plugin Z | The first page loads on Z's site | Z reads the page at once, before the user has seen its "New" marker; the run records that first load ([section 18](18-risks-and-unknowns.md)) |
 | Upgrade, replacement of an off import | A saved document for host h, turned off; an update adds a bundled plugin for h | The updated app or extension first opens the store | `AdoptCatalog` records off for the bundled plugin; the document is `Superseded` and nothing runs on h; removing the document leaves the bundled plugin off |
 | Upgrade, replacement of an on import | As above, but the document had no stored choice | Same | The bundled plugin is on; the document is `Superseded`; only the bundled plugin runs on h |
-| Upgrade, already chosen | The bundled plugin's `SiteId` already has a stored choice from a synced device | Same | `AdoptCatalog` keeps the stored choice |
+| Upgrade, already chosen | The bundled plugin's `SiteId` already has a stored choice on this device | Same | `AdoptCatalog` keeps the stored choice |
 | Upgrade, settings write fails | As in the off-import case, but the App Group store cannot be written | The updated extension answers site state | The bundled plugin is `Paused(settingsPending)` and reads nothing until `AdoptCatalog` commits |
 | Removal and re-import | An imported site the user turned off, then removed | The user pastes the same text again and confirms | Its stored off was dropped with it, so the site is on |
-| Upgrade, off arrives by sync | A saved document for host h, turned off on another device; an update adds a bundled plugin for h before that off syncs | The synced revision arrives | `AdoptCatalog` runs again, although the pair is already recorded, and records off for the bundled plugin, unless the user has since chosen for it; until then the bundled plugin reads h (section 18) |
 | Upgrade, partial overlap | A saved document for h1 and h2, on; an update adds a bundled plugin for h1 only | Same | The document is `Superseded` as a whole; the bundled plugin runs on h1; the app says h2 is no longer covered and offers removal |
 | Later removal of the bundled plugin | A superseded document; a later catalog drops its bundled plugin | Same | On this device the recorded pair keeps the document `Superseded`; nothing runs on its hosts until the user removes it; pasting the same text again then gives a new site that is on |
-| Downgrade or older device | A synced choice names a `SiteId` this version does not know | Any | The choice is preserved and inactive, and no site runs for it |
+| Downgrade | A stored choice names a `SiteId` this version does not know | Any | The choice is preserved and inactive, and no site runs for it |
 
 For imported sites: a document that breaks any rule of
 [the shape above](#the-site-document) is refused with the field that failed and

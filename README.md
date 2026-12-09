@@ -77,6 +77,10 @@ dimmed or not; the user sets the admission
 timeout, the window of posts below the screen and the bounded cache
 ([ADR-0057](docs/adr/0057-five-seconds-per-post.md)). Where each limit sits
 and why is explained at <https://bajor.github.io/unpolar-performance/>.
+Since 2026-12-09 R1 has no iCloud sync at all, and from R2 iCloud carries
+only Premium collected data: no setting syncs, and the collection choice
+and retention policy stay on each device
+([ADR-0063](docs/adr/0063-icloud-syncs-only-collected-data.md)).
 After approval this content moves into the product monorepo `et/unpolar/unpolar` as
 `docs/architecture/` ([roadmap](docs/25-roadmap.md)).
 

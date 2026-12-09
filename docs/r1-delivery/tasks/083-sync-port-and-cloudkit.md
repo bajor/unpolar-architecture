@@ -3,11 +3,13 @@ id: "083"
 trail: K
 repository: et/unpolar/unpolar
 depends_on: ["082a-bdd"]
-status: Deferred
+status: Withdrawn
 release: R2-or-later
 premium_scope: [capture_sync, collection_choice]
 ---
 # 083. Sync port, CloudKit adapter and the sync setting
+
+**Withdrawn, 2026-12-09** ([ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md)). R1 has no iCloud sync. The Premium capture-sync work moves to the R2 Premium track ([P2-01](../../r2-delivery/tasks/P2-01-premium-collection-boundary.md)), where it carries only collection records and no setting: its setting starts with the user's choice to collect, not with the agreement, and neither the retention policy nor the collection choice syncs. The following material records the earlier design.
 
 **Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): this card waits for the release after the owner's talk in June 2027 and does not run in R1.
 

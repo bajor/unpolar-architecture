@@ -2,8 +2,11 @@
 type: ADR
 status: Proposed
 amends: "0041 (item 5: the minus control and its OK sample work on every site that is on)"
+amended_by: "0058 (Premium only, R2 or later); 0063 (decision 4: the collection choice is per device and never syncs)"
 ---
 # ADR-0051: Collecting marks is the user's choice
+
+**Amended on 2026-12-09 by [ADR-0063](0063-icloud-syncs-only-collected-data.md):** the collection choice is per device and never syncs, which replaces decision 4. The text below is kept as decided then.
 
 **Amended on 2026-12-06 UTC by [ADR-0058](0058-premium-collection-and-training.md):**
 collection and fine-tuning are Premium-only product features in R2 or later.

@@ -37,8 +37,8 @@ already holds for the release, so it cannot state something the app does not.
      and purpose, and each release's manifest and notes (task P16), so a
      reader can match a release to its source commits.
    - **How it works:** models run on the device, the user writes their own
-     filters, collection is the user's choice, what stays on the device and
-     what iCloud syncs, with links to `docs/architecture/` and the user guide.
+     filters, collection is the user's choice, and that R1 keeps everything
+     on the device and syncs nothing through iCloud, with links to `docs/architecture/` and the user guide.
    - **Data:** the Privacy Policy, Terms and AI notice of the current
      release, rendered from `platform/apple/legal/`. No other page words a
      data rule again; it links to the policy section instead.

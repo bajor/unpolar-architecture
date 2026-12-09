@@ -40,8 +40,9 @@ and `@REQ-PII-REDACTION`, and B4 `@REQ-NO-COLLECTION`.
 - **B3.** Given the floor iPhone, iPad and Mac, when B1 and B2 run on each,
   then each gives the same stored and removed results (`@device`).
 - **B4.** Given no model installed, when B1 runs, then the product makes no
-  network request beyond loading the fixture page, except sync's requests to
-  the user's private CloudKit database.
+  network request beyond loading the fixture page, except Premium capture
+  sync's requests for the collection records to the user's private CloudKit
+  database.
 - **B5.** Given an unchanged Release configuration, when the X journey runs
   through task 020a's declared release-compatible fixture access, then it
   completes (`@device`).

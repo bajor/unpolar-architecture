@@ -100,7 +100,7 @@ degraded status, not a fabricated classification.
    - **Which rows.** Exclude pairs due under the [retention policy](09-data-architecture.md#retention-policy).
      Expiry invalidates any affected confirmed snapshot before another batch is
      sent; rebuild and confirm again rather than silently shrinking the set.
-     With iCloud sync on (the default), the snapshot is cloud-confirmed,
+     With capture sync on (the default), the snapshot is cloud-confirmed,
      with exact membership and sync boundary. Unsynced offline devices are
      disclosed, and unavailable iCloud keeps that export pending. With sync
      turned off by the user, the export falls back to device-local: a
@@ -229,5 +229,6 @@ and the reverse; rollback invalidates caches. Activations are local to the devic
 ## Configuration sync and restore
 
 [ADR-0059](adr/0059-r2-capture-sync-and-free-model-import.md) withdrew this
-flow. For the R2 Premium path, see
+flow, and [ADR-0063](adr/0063-icloud-syncs-only-collected-data.md) keeps every setting on its device. For the R2
+Premium path, which syncs only collected data, see
 [capture, synchronize and export](#capture-synchronize-and-export).

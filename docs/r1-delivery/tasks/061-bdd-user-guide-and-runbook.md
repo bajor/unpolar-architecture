@@ -29,8 +29,7 @@ Every scenario carries `@task-061`.
   already runs the extension and allows it on the sites the guide uses,
   when a fresh session follows every other step of the guide in order, then
   every journey it documents, from the agreement through site choice,
-  filters, models, imported sites and iCloud sync with the configuration
-  history to withdrawal, reaches the result the guide states, with no
+  filters, models and imported sites to withdrawal, reaches the result the guide states, with no
   missing step (`@agent`, `@device`).
 - **B2.** Given the guide, when it is searched for export, training and
   anonymity, then every mention of the first two is labeled unsupported in
@@ -49,11 +48,10 @@ Every scenario carries `@task-061`.
   one filter for each domain, a question with 2 to 5 answers the user edits,
   one or several of which hide an item, and a new filter for a domain that
   replaces the old one only after the user confirms.
-- **B7.** Given the guide, when its sync steps are read, then they say that
-  sync is on by default after the agreement and is turned off in Settings,
-  that the agreement and Safari's website access stay on each device, and
-  how to restore an earlier configuration and delete the configuration
-  with its history.
+- **B7.** Given the guide, when its storage steps are read, then they say
+  that R1 syncs nothing through iCloud, and that the agreement, Safari's
+  website access, the sites, the filters and every other setting stay on
+  each device ([ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md)).
 
 ## Architecture scenarios
 
@@ -72,7 +70,8 @@ On disposable branches:
 - Add a real account name to an example: B4 fails.
 - Tell the reader to turn each site on before use: B5 fails.
 - Describe two filters for one domain: B6 fails.
-- Say that the agreement syncs to the user's other devices: B7 fails.
+- Say that the filters or the agreement sync to the user's other devices:
+  B7 fails.
 
 ## Acceptance
 

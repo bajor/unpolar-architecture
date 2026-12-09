@@ -29,8 +29,8 @@ status: Planned
    that results can be wrong, choosing, importing and rolling back each
    platform's model, and adding, switching and removing an imported site.
    R1 confirms that sites and filters stay on this device.
-2. Explain device and private iCloud storage, backup exclusion and platform protection limits
-   accurately. Do not present redaction as anonymity or R1 as the full future V1.
+2. Explain device storage, backup exclusion and platform protection limits
+   accurately, and that R1 syncs nothing through iCloud ([ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md)). Do not present redaction as anonymity or R1 as the full future V1.
 3. Consolidate the existing feature runbook into the local `verify-unpolar` skill:
    explicit destinations, synthetic fixtures, reset procedure and observable results.
    Edit the skill in a skill-only change (SKL-02, task P03a).
