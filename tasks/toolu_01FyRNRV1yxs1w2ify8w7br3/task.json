@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01FyRNRV1yxs1w2ify8w7br3",
+  "agent_id": "a038a970ca106712a",
+  "subagent_type": "general-purpose",
+  "task_description": "Review visible-first order diff",
+  "token_usage": {
+    "input_tokens": 62,
+    "cache_creation_tokens": 158461,
+    "cache_read_tokens": 3507646,
+    "output_tokens": 39295,
+    "api_call_count": 30
+  },
+  "started_at": "2026-12-09T08:10:52.426251+01:00",
+  "completed_at": "2026-12-09T08:16:41.673133+01:00"
+}

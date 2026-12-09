@@ -1,0 +1,63 @@
+Zmiana: najpierw licz posty na ekranie i od razu potem trzy kolejne poza ekranem.
+
+---
+
+<task-notification>
+<task-id>a038a970ca106712a</task-id>
+<tool-use-id>toolu_01FyRNRV1yxs1w2ify8w7br3</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/bc6d3989-e074-475b-a7c8-d87d19141a0d/tasks/a038a970ca106712a.output</output-file>
+<status>completed</status>
+<summary>Agent "Review visible-first order diff" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>Przejrzałem diff i grepem całe repo (docs/, README.md, karty, specs, agents/). Niczego nie edytowałem.
+
+## Potwierdzone problemy
+
+1. **docs/30-inference-placement.md:326-329, akapit po trace ma złą arytmetykę.** Cytat: „a2 of m1 and a3 of m2 are decoded for a superseded token until about 6.3 s”. Pod t1 a3 ma deadline 5.0 (wiersz 0.0). Gdy Safari nie dostarcza wiadomości w trakcie innej, `Supersede` nie dociera, więc handler nadal ma t1. Przebieg: m1 dekoduje a1 (0→2.1) i a2 (2.1→4.2). O 4.2 a3 i a4 z m2 mają po 0.8 s zapasu, mniej niż jeden decode (2.1 s), więc według 29.9.1 item 3 są `expired`. Zmarnowane dekodowanie trwa więc do 4.2, a m3 dostaje odpowiedź około 4.2. Wynik a2 trafia do cache, więc m4 pod t3 dostaje odpowiedź od razu. Fix: „a2 of m1 is decoded for t1 until 4.2 s and later serves m4 from the cache; a3 and a4 of m2 then have 0.8 s left and expire; m3 is answered at about 4.2 s, after B stopped being active, and is discarded.”
+
+2. **docs/r1-delivery/tasks/075-dim-reveal-and-presentation.md:27-30 nie ma reguły „one at a time”.** Cytat: „then, one post per message and only when no visible work waits or runs, the three posts below the viewport”. Przy `max_outstanding_per_activation` 2 to pozwala mieć jednocześnie p1 i p2 w drodze. Wtedy nowa praca visible czeka dwa decode'y, czego 29.9.1:552 („only one off-screen item at a time”) zabrania. Fix: „one post at a time, one per message, and only when…”. To samo opcjonalnie w docs/10:56 i docs/06:554 („one per message”).
+
+3. **Lookahead nie ma już żadnego obserwowalnego efektu.** Każdy post poza ekranem idzie pojedynczo i tylko wtedy, gdy nie czeka ani nie biegnie praca visible (29.9.1:552-554). Wtedy „the lookahead first, then the other posts below, nearest first” to po prostu kolejność „nearest first” dla wszystkich postów poniżej. W efekcie:
+   - `lookahead_items: 3` (budgets.example.yaml:54) nie zmienia zachowania;
+   - klauzula PERF-06 „the lookahead … before the rest of the window” nie może failować niezależnie od kolejności „nearest first”.
+
+   Fix to decyzja ownera. Opcja (a): opisać to jako „posts below, nearest first” i usunąć parametr oraz tę klauzulę. Opcja (b): dać lookahead realną różnicę, np. lookahead korzysta z drugiego slotu outstanding, żeby był w handlerze w chwili końca ostatniego visible decode'u („od razu”), a reszta okna czeka na idle.
+
+4. **docs/20-enforcement.md:134, PERF-06.**
+   - „visible sightings displace off-screen work” pochodzi z 2026-12-07, kiedy visible i prefetch dzieliły N slotów. Teraz N liczy tylko posty poniżej i 29.9.1 nigdzie nie definiuje wypierania (displacement).
+   - Ta sama kolejność jest asertowana trzy razy: „items classified before scrolling (the visible items, then the lookahead…)”, „visible work is asked first and the lookahead … before the rest of the window” oraz „an off-screen decode beyond the lookahead can start only when no visible or lookahead work waits or runs”.
+   - Nic nie gate'uje „then the other posts below, nearest first” (29.9.1:553-554) ani kolejności `below` „the nearest first” (29.9.1:548).
+
+   Fix: jedna klauzula „visible first, then posts below nearest first, one at a time, only when no visible work waits or runs”, usunąć „displace”, dodać asercję kolejności „nearest first”.
+
+5. **docs/adr/0057-five-seconds-per-post.md:78.** Cytat: „the rest of the amendment above stands”. Dosłownie zachowuje to też koszt z linii 67-72 („the posts on the first screen miss… the refilling lookahead goes before undecided visible posts”), który już nie jest prawdą. Fix: „the rest of that amendment's decision stands; its cost no longer holds”.
+
+6. **040-bdd B7 (docs/r1-delivery/tasks/040-bdd-app-site-settings.md:52-53).** Przycisk informacji ma wyjaśniać „the lookahead and idle prefetch”, ale B7 nie sprawdza, że posty visible idą pierwsze. Karta 040:33-34 tego wymaga. Fix: „the visible posts first, the lookahead right after them, and idle prefetch”.
+
+7. **Pre-existing, poza diffem.**
+   - agents/unpolar/AGENTS.md:122: „Never one native message per item” stoi w sprzeczności z wysyłaniem postów poza ekranem po jednym (29.9.1:552). Fix: „per visible item”, tak jak w docs/06:553.
+   - docs/30:294-295: handler rule 2 sprawdza „cache, the token, the deadline and the window, in that order”, a 29.9.1:561 mówi „activation, window and deadline”. Trzeba wybrać jedną kolejność.
+
+## Sprawdzone i poprawne
+
+- **Grep:** poza historycznym ADR-0057:62-72 nie zostało nigdzie zdanie, że posty poniżej idą przed visible, ani stara lista pól `Window`.
+- **Przykład 29.9.1:**
+  - v1 kończy się o 2.1, v2 o 4.2; v3 ma 0.8 s &lt; 2.1 s, więc expired.
+  - Mac: 3 × 0.95 = 2.85 ≈ 2.9 s.
+  - p1, p2, p3 kończą się o 6.3, 8.4 i 10.5; deadline p1 to 4.2 + 5 = 9.2.
+  - Akapit kosztu (p1 o 6.3) jest poprawny.
+  - „Amended again” w ADR (6.3 s, trzeci post visible chybia) jest poprawne; Consequences („decides two posts within a 5 s deadline”) znów pasuje.
+- **Trace w 30.2:**
+  - Outstanding 2 / 3 / 4 mieści się w limitach 2 i 4.
+  - Deadline'y pod t3 to 7.0.
+  - a2 biegnie 2.1→4.2, a3 4.2→6.3 (zapas 2.8 s); a4 ma 0.7 s, więc expired.
+  - m6 (a5): 6.3→8.4, deadline 11.3; m7 (a6): 8.4→10.5, deadline 13.4.
+  - Odpowiedzi m1, m2 i m4 zgadzają się z reply rule i handler rule 4.
+- **Spójność kolejności visible-first:** 29.9.1 items 1, 2, 5 i 6, tabela, queue contract items 1 i 5, docs/02 sekcja 2.0 i REQ-EFFICIENCY, docs/10 step 3, docs/33, README, karty 040 i 075 oraz `budgets.example.yaml` (YAML parsuje się, sprawdzone `ruby`). Żaden handler nie musi już rozróżniać lookahead; zdanie „the lookahead is the head of `below`” jest tylko informacyjne.
+- **Pozostałe checki:**
+  - 0 zepsutych linków i anchorów w 11 zmienionych plikach Markdown (bez YAML).
+  - Brak nowych REQ ID.
+  - docs/30 ma 998 linii, czyli 2 poniżej limitu 1 000.
+  - Nie uruchomiłem pełnego sprawdzenia linków w całym repo ani `validate_pipeline` (diff nie zmienia YAML Buildkite).</result>
+<usage><subagent_tokens>167160</subagent_tokens><tool_uses>30</tool_uses><duration_ms>349318</duration_ms></usage>
+</task-notification>
