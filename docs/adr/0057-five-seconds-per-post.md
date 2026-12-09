@@ -54,6 +54,21 @@ costs. The current mechanism and PERF-06 cases are in
 and the [gate catalog](../20-enforcement.md#203-gate-catalog). The decision
 and rejection below record the 2026-12-06 design.
 
+**Amended 2026-12-09 [user requirement].** Answering the summary of
+2026-12-06, the owner wrote: "niech okno faworyzuje 3 posty poza ekranem,
+żeby przewijało się i widziało dim lub nie dim przy przewijaniu od razu, i
+jeśli jest wolny inference engine, niech kolejne robi do 10 poza ekranem",
+and that every post that went through inference is cached, dimmed or not.
+So the nearest 3 posts below the viewport go before visible posts, and
+their decisions apply while they are still off screen, so they scroll in
+already dimmed or not; the window N now counts posts below the viewport,
+up to 10, and those beyond the lookahead use idle capacity only; every
+decode enters the cache. This replaces the visible-first order of
+2026-12-07 for those 3 posts. The cost: right after a page opens, the
+floor iPhone spends about 6.3 s on the lookahead, so the posts on the
+first screen miss their 5 s and stay undimmed until seen again
+**[computed]**.
+
 1. **Five seconds per post [user requirement, 2026-12-06].**
    `item_latency_p95_max_ms` is 5,000 on every required device, for the
    questions a page asks (one on iPhone and iPad, three on the Mac), as the

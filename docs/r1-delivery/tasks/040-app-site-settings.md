@@ -26,12 +26,13 @@ status: Planned
    copy or promise immediate app-to-page push unsupported by task 023.
 4. The collection switch waits for collection ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)).
 5. **[user requirement, 2026-12-06]** Show this device's `DecisionSettings`
-   in Settings: the timeout, the window of recent posts and the result
+   in Settings: the timeout, the window of posts below the screen and the result
    cache size, each with its default, its range from `perf/budgets.yaml`
    `decision_wait`. These settings stay on the device. Put an accessible
    information button beside each setting.
-   Explain the admission timeout and late results, the visible-first window
-   and idle prefetch, and the cache's entry and byte bounds and eviction
+   Explain the admission timeout and late results, the three posts below
+   the screen that go before visible ones, idle prefetch up to the window,
+   and the cache's entry and byte bounds and eviction
    ([section 29.9.1](../../29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache), [ADR-0057](../../adr/0057-five-seconds-per-post.md)).
 
 ## Verification and evidence

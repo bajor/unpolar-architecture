@@ -31,7 +31,7 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 | FilterObservation | content-filtering | Exact weights/tokenizer/calibration/runtime/profile revisions, item input digest, filter question digest and context revision; answered with probabilities or unavailable ([section 7](07-module-catalog-contracts.md)) |
 | UserPreferences | filter-settings | Immutable revision, enable/reveal settings, filtering on/off, the user's explicit on/off per `SiteId` (a site without one is on) ([section 6](06-plugin-architecture.md#choosing-sites)) |
 | FilterRevision | filter-settings, per device and never synced | Immutable revision of the user's filters on this device: for each `RegistrableDomain`, at most one filter, with its `FilterId`, its questions (one on iPhone and iPad, one to three on the Mac, in order), each with 2 to 5 answers (each an `AnswerId` and its text, in order), hiding `AnswerId`s and threshold, and the filter's active flag and origin (written by the user, added from an example, added from a suggestion with its release digest); a filter whose domain no site of this app version covers is kept unchanged and inactive ([ADR-0033](adr/0033-user-filters-with-gates.md), [ADR-0042](adr/0042-site-filters-with-answer-choices.md), [ADR-0045](adr/0045-one-filter-per-domain.md), [ADR-0056](adr/0056-filters-stay-on-their-device.md)) |
-| DecisionSettings | filter-settings, per device and never synced | The per-post timeout, the window of recent posts and the result cache's number of entries, each within the bounds of [section 29.9.1](29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache) ([ADR-0057](adr/0057-five-seconds-per-post.md)) |
+| DecisionSettings | filter-settings, per device and never synced | The per-post timeout, the window of posts below the screen and the result cache's number of entries, each within the bounds of [section 29.9.1](29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache) ([ADR-0057](adr/0057-five-seconds-per-post.md)) |
 | ImportedSiteRevision | filter-settings | Immutable revision of the site documents the user pasted: each document's exact bytes, its SHA-256 (which is its `SiteId`), and the name, patterns, each pattern's `RegistrableDomain` and selectors decoded from it, with the time of the import; at most 32 ([section 6](06-plugin-architecture.md#the-site-document)) |
 | DeviceSiteState | filter-settings, per device and never synced | The supersession pairs (imported document, bundled plugin) `AdoptCatalog` recorded on this device and the `SiteId`s the user has seen listed ([section 6](06-plugin-architecture.md#choosing-sites)) |
 | Sync state and delivery receipts | device-sync | Account partition, cloud change state, exact acknowledged IDs/digests, retry/consent scope |
@@ -127,7 +127,8 @@ them needs no inference, while a changed question, answer text, answer count
 or answer order is a new key and is asked again
 ([ADR-0042](adr/0042-site-filters-with-answer-choices.md)). Policy instructions additionally bind
 filter/policy/reveal/page generations and are not reused as model results. Changing a model, rollback or context cannot reuse obsolete
-classifications. Cache is memory-only, bounded by the user's number of
+classifications. Every decode enters the cache, whether its post is
+dimmed or not. Cache is memory-only, bounded by the user's number of
 entries and the 2.0 MB of its ledger entry, evicts the least recently used
 entry first
 ([section 29.9.1](29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache)),

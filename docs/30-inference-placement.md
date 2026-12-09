@@ -240,8 +240,8 @@ background reads `sender.tab.windowId`).
    never matches.
 2. The background sends `Activated(token)` to the content script of the new
    active tab. The content script answers with one bounded message of its
-   items, visible first, and every later item message from it carries the
-   token.
+   items in the order of 29.9.1, the three posts below the viewport first,
+   and every later item message from it carries the token.
 3. A content script submits only while its page is visible
    (`document.visibilityState` is `visible`). This covers a background that
    starts while Safari is not in front, which `tabs.query` cannot tell, and
@@ -261,10 +261,10 @@ Safari; rule 3 does not depend on it.
 `perf/budgets.yaml` ([example](specs/budgets.example.yaml)).
 
 1. **Pending.** The background holds only the active tab's eligible
-   sightings. It sends visible posts first. Next off-screen posts can
-   run one at a time when no visible work waits or runs, within the same
-   configurable N and the governor's limit
-   ([29.9.1](29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache)).
+   sightings. It sends the lookahead first, the nearest three posts below
+   the viewport, then visible posts; other posts below run one at a time
+   when no lookahead or visible work waits or runs, within N and the
+   governor's limit ([29.9.1](29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache)).
 2. **Outstanding.** At most `max_outstanding_per_activation` (2) native
    messages of the current token, each of at most `native_batch.max_items`
    (8) items, and at most `max_outstanding_total` (4) messages of any token.
@@ -283,7 +283,7 @@ Safari; rule 3 does not depend on it.
    is active again: nothing is presented and none of its items is retried
    (30.6).
 5. **Presentation.** The content script applies a command only when its
-   token equals the last `Activated` token it received, and still names the visible sighting. It also checks identity and
+   token equals the last `Activated` token it received, and still names the post's sighting, or its off-screen sighting just before it entered the viewport (29.9.1 item 6). It also checks identity and
    generation as defined by
    [section 6](06-plugin-architecture.md#siteplugin-contract).
 
@@ -310,26 +310,24 @@ Safari; rule 3 does not depend on it.
 **Trace [design choice, example].** One Safari window `W` on the floor
 iPhone, about 2.1 s per item with one question in a sustained session
 (29.9.1), the default 5 s timeout. Tab A is active under token t1, with a1
-to a4 visible and a5, a6 in the prefetch window. Tab B was active earlier,
-and its visible items b1, b2 are in the probability cache.
+to a4 visible and a5, a6, the only posts below, the lookahead. Tab B was
+active earlier, and its visible items b1, b2 are in the probability cache.
 
 | s | Event | Background | Handler | Result |
 |---|---|---|---|---|
-| 0.0 | A active, t1; a1 to a6 seen, deadlines 5.0 | sends m1 (a1, a2) and m2 (a3, a4) with t1, the per-activation bound; a5, a6 stay pending | starts a1 | A has two outstanding messages |
-| 1.0 | `tabs.onActivated(B, W)` | token t2; drops a5, a6; marks m1, m2 stale; sends `Supersede(t2)` and `Activated(t2)` to B | newest token t2; a1 keeps running | |
+| 0.0 | A active, t1; a1 to a4 on screen, deadlines 5.0 | sends m1 (a5) and m2 (a6) with t1, the lookahead one post per message; a1 to a4 stay pending | starts a5 | |
+| 1.0 | `tabs.onActivated(B, W)` | token t2; drops a1 to a4; marks m1, m2 stale; sends `Supersede(t2)` and `Activated(t2)` to B | newest token t2; a5 keeps running | |
 | 1.1 | B sends b1, b2 with t2 | sends m3 (b1, b2) with t2; 3 outstanding in all | b1, b2 cached: m3 answered at once | m3's token is current: B is served while active |
-| 2.0 | `tabs.onActivated(A, W)` | token t3; sends `Supersede(t3)` and `Activated(t3)` to A | newest token t3 | A numbers and dates a1 to a6 again, deadlines 7.0 |
-| 2.1 | a1 of m1 finishes; A sends a1 to a6 with t3 | sends m4 (a1, a2) and m5 (a3, a4) with t3, 4 outstanding in all; a5, a6 stay pending | a1 enters the cache; a2 of m1 and a3, a4 of m2 carry t1 and are answered `superseded`; m1 and m2 answered | m1 and m2 arrive while tab A is active again: token t1, not t3, so both are discarded and nothing is retried |
-| 2.1 | | | a1 of m4: cache hit; a2 starts, ending about 4.2, before a1's 7.0 | |
-| 4.2 | a2 finishes | m4 is current: A gets commands for a1, a2; a5 and a6 stay pending | m4 answered; a3 of m5 starts | a1 was decoded once, for t1, and served under t3 from the cache |
-| 6.3 | a3 finishes | m5 is current: A gets a3's command; drops a5 and a6 at the deadline | a4 has 0.7 s left, less than a decode: `expired`; m5 answered | a4 to a6 stay visible undimmed until they are seen again (29.9.1 item 5) |
+| 2.0 | `tabs.onActivated(A, W)` | token t3; sends `Supersede(t3)` and `Activated(t3)` to A | newest token t3 | A starts a new list: a1 to a4 get deadlines 7.0 |
+| 2.1 | a5 of m1 finishes; A sends its list with t3 | sends m4 (a5) and m5 (a6) with t3, then m6 (a1, a2) once m4 is answered | a5 enters the cache; a6 of m2 carries t1: `superseded`; m1 and m2 answered; m4: a5 cache hit, answered at once; a6 of m5 starts | m1 and m2 carry t1, not t3: discarded, nothing retried; a5 is decided below the viewport, decoded once for t1 and served under t3 |
+| 4.2 | a6 finishes | m5 answered: a6 decided below the viewport; sends m7 (a3, a4) | a1 of m6 starts, ending about 6.3, before its 7.0 | |
+| 6.3 | a1 finishes | m6 and m7 answered: A gets a1's command | a2, a3 and a4 have 0.7 s left, less than a decode: `expired` | a2 to a4 stay undimmed until seen again; a5 and a6 scroll in already decided |
 
-If Safari delivers no message while one runs (handler rule 4), m3 and
-`Supersede(t2)` wait for m1: a2 of m1 is decoded for a token already
-superseded, until 4.2 s, and m3 is answered after B stopped being active at
-2.0 s and is discarded. A visit shorter than the running item, with nothing
-cached, gets no new decision: that is the cost of a decode that is not
-interrupted.
+If Safari delivers no message while one runs (handler rule 4), `Supersede`
+and m3 wait for m1 and m2: a6 of m2 is decoded for a superseded token until
+4.2 s, and m3 is answered after B stopped being active and is discarded.
+A visit shorter than the running item, with nothing cached, gets no new
+decision: that is the cost of a decode that is not interrupted.
 
 ### Backend selection
 

@@ -499,7 +499,7 @@ the load in the same request. Loading `pico-t` reserves
 least 150.5 MB available and a current footprint of at most 14.2 MB, which the
 product's 7.0 MB of steady entries meets.
 
-Visible-first classification, batching of at most 8 items per native message,
+Lookahead-first classification (29.9.1), batching of at most 8 items per native message,
 the active-tab queue bounds
 ([section 30.2](30-inference-placement.md#active-tab-scheduling)),
 cancellation of off-screen and stale requests, and a per-minute classification
@@ -507,7 +507,7 @@ cap come from `perf/budgets.yaml`.
 
 ### 29.9.1 Per-post wait: deadline, window and decision cache
 
-**[user requirement, 2026-12-06 and 2026-12-07; design choice where marked]** Three
+**[user requirement, 2026-12-06, 2026-12-07 and 2026-12-09; design choice where marked]** Three
 settings bound how long a post waits for its decision and what a scroll costs
 ([ADR-0057](adr/0057-five-seconds-per-post.md)). They are `DecisionSettings`
 of `filter-settings`, kept on each device and never synced, and Settings
@@ -518,31 +518,37 @@ cannot be constructed.
 | Setting | Default | Range | What it bounds |
 |---|---|---|---|
 | Timeout | 5 s | 3 to 30 s, in 1 s steps **[design choice]** | Latest time to start work on a sighting |
-| Window | 10 posts | 1 **[design choice]** to 10 | How many posts are eligible for pending work, including idle prefetch |
+| Window | 10 posts | 1 **[design choice]** to 10 | How many posts below the viewport may get work: the nearest 3 before visible posts, the rest only while the engine is idle |
 | Cache size | 2,000 entries **[design choice]** | 100 to 10,000 **[design choice]**, and never over 2.0 MB | How many asked questions the handler remembers |
 
-1. **Eligible sightings.** The active page ranks visible posts by the
-   order in which they entered the viewport, newest first. It fills any of
-   the N slots left after visible work with the next posts in page order
-   just outside the viewport. The same N applies in both cases. A post
-   entering the viewport gets a new sighting and a fresh deadline. An
-   off-screen sighting gets its deadline when admitted for idle prefetch.
+1. **Eligible sightings [user requirement, 2026-12-09].** The active page's
+   eligible posts are its visible posts and the next N posts below the
+   viewport in page order, N being the window. They are ranked: first the
+   lookahead, the nearest `lookahead_items` (3) posts below the viewport, or
+   N if it is smaller, so a post the user scrolls to already has its
+   decision; then the visible posts, by the order in which they entered the
+   viewport, newest first; then the other posts below, which get work only
+   while no lookahead or visible work waits or runs. A post entering the
+   viewport gets a new sighting and a fresh deadline. An off-screen
+   sighting gets its deadline when its work is admitted.
    Refreshing the list alone never extends a deadline or retries an
    expired sighting. On `Activated` the page starts a new list.
 2. **Pending and in flight.** The background sends `Window(token, sequence,
    visible, prefetch)` with ordered sighting IDs when eligibility or
    priority changes. The handler takes only the newest sequence for the
-   current activation. The message carries no post text and at most N
-   IDs. At most one update is outstanding. An unanswered update is
+   current activation. The message carries no post text, only the visible
+   IDs and at most N IDs below the viewport. At most one update is outstanding. An unanswered update is
    followed by the latest snapshot. An item message includes the sighting
    ID and its wall-clock deadline, beside the activation token. A newer
    window invalidates queued work in either process. The background sends
-   only one off-screen item at a time, when no visible work waits or runs.
+   off-screen items one per message: the lookahead before visible work, and
+   the other posts below only when no lookahead or visible work waits or
+   runs.
    The handler waits for the corresponding window update before admitting
    an item from a newer sequence, and rechecks the newest window before
    it starts that item.
-   Visible work arriving during a speculative decode goes first as soon
-   as the current decode finishes.
+   Lookahead or visible work arriving during an idle decode goes next, as
+   soon as the current decode finishes.
 3. **Admission checks.** The handler checks the cache first. Before
    starting a decode it checks the activation, window and deadline. It
    drops queued work if its deadline passed or if the last decode already
@@ -553,19 +559,27 @@ cannot be constructed.
    would push a ready result past its deadline, reply with the ready
    result and return the remaining work as `deferred`. Requeue those
    sightings with their original deadlines and current eligibility.
-5. **Expiry and re-entry.** Expired work waits for a new sighting. An
-   off-screen post that enters the viewport gets visible priority and
-   checks the same probability cache, including results of prefetch.
+5. **Expiry and re-entry.** Expired work waits for a new sighting. A post
+   decided while off screen enters the viewport already dimmed or not and
+   needs no new work. An undecided off-screen post that enters the viewport
+   gets visible priority and checks the same probability cache, including
+   results of prefetch.
 6. **Presentation after the timeout.** Apply a ready decision even after
    its deadline if its activation, sighting and post generation are
    current and the post is still visible. A reply for an old sighting
-   cannot change presentation. Prefetch fills the cache and does not
-   dim an off-screen post. The p95 criterion still counts how long
-   decisions really took.
+   cannot change presentation, with one exception: a decision for a post's
+   off-screen sighting applies as soon as it arrives, while the post is
+   still below the viewport or the moment it enters it, if the activation
+   and post generation are current, so the post scrolls into view already
+   dimmed or not **[user requirement, 2026-12-09]**. The p95 criterion
+   still counts how long decisions really took.
 
 7. **The cache.** The probability cache of
    [section 9](09-data-architecture.md#cache-identity-and-lifetime) is one
-   least-recently-used list in the handler. A hit moves its entry to the
+   least-recently-used list in the handler. Every decode's probabilities
+   enter it, whether its post ends up dimmed or not, on screen or below it,
+   and whether or not its reply is still presented **[user requirement,
+   2026-12-09]**. A hit moves its entry to the
    front; a new entry goes to the front, and when the list holds the user's
    size, or its own count of key, value and per-entry bytes would pass the
    2.0 MB of ledger entry `result-cache`, entries leave from the back.
@@ -582,18 +596,20 @@ cannot be constructed.
    answer to that check and with `Activated`, so a change made in the app
    applies when Safari's page is next shown.
 
-Example **[computed from M-2026-11-27, defaults]**. One question on the
-floor iPhone takes about 2.1 s per post in a sustained session (1,339 ms in
-the warm sweep, a fresh process per case with the model's pages already
-resident, times the sustained-to-warm ratio 5,728 / 3,656 measured at ten
-questions). A user scrolls past posts p1 to p12 in one second. p1, seen
-first, reaches the idle executor at once and is decoded, because a decode
-is not interrupted. By the time it ends, H is 12, so p2 is answered
-`superseded` without a decode, and the executor takes the newest visible
-post next; its decode ends about 4.3 s, before that post's deadline, and a
-third would end after it, so the rest are answered `expired`. The page gets
-two decisions, p1 and one visible post; the others stay visible. Scrolling
-back to p1 is a new sighting: a cache hit.
+Example **[computed from M-2026-11-27 and ADR-0045, defaults]**. One
+question on the floor iPhone takes about 2.1 s per post in a sustained
+session (1,339 ms in the warm sweep, a fresh process per case with the
+model's pages already resident, times the sustained-to-warm ratio 5,728 /
+3,656 measured at ten questions). A user opens a page with v1 to v3 on
+screen and p1 to p12 below it. The lookahead p1 to p3 goes first, one post
+per message, and each is dimmed or not while still below the viewport, by
+about 6.3 s. v1 to v3 had their deadlines at 5.0 s, so on the iPhone their
+queued work expires and they stay undimmed until they are seen again; the
+floor Mac, at about 0.95 s with three questions, decides two of them in
+time. With nothing else waiting, the engine goes on with p4 to p10, one at
+a time. When the user scrolls down one post, p1 enters the viewport
+already decided, and the lookahead moves to p2 to p4, whose undecided posts
+go first.
 
 ## 29.10 Field data without telemetry
 

@@ -23,13 +23,13 @@ status: Planned
    script, scheduled by the
    [active-tab scheduler](../../30-inference-placement.md#active-tab-scheduling):
    only the foreground active tab submits, through its bounded queue, and a
-   reply of an earlier activation token is discarded. Number each sighting
-   of an item, prefetch items before visible ones and again on entering the
-   viewport, ask only the window of the newest sightings, send
-   the bounded `Window` snapshot. Give visible sightings priority and offer
-   the next off-screen post only when visible work is idle. Send each
-   sighting's ID and wall-clock deadline and allow a late result to dim only
-   its current visible sighting
+   reply of an earlier activation token is discarded. Send the bounded
+   `Window` snapshot. Send the three posts below the viewport first, one
+   per message, then visible sightings, and the next posts below, up to
+   the window, only when that work is idle. Send each sighting's ID and
+   wall-clock deadline, apply a decision for a post below the viewport as
+   soon as it arrives, so the post scrolls in dimmed or not, and allow a
+   late result to dim only its current visible sighting
    ([section 29.9.1](../../29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache)).
 
 ## Verification and evidence

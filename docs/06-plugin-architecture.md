@@ -476,7 +476,7 @@ the user has seen it in the list.
    (withdrawing the agreement is also done in the app). The background asks
    the native extension for the current pair, one small message, and answers
    `SiteStateChanged` if it differs. Every answer to the page also carries
-   the device's timeout and window of recent posts, and a newly started
+   the device's timeout and window of posts below the screen, and a newly started
    background runs this check before its first `Activated`
    ([section 29.9.1](29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache)). Until that answer arrives, a returning
    page applies no new dimming and captures nothing, and items already dimmed

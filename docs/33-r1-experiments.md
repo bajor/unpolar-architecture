@@ -194,8 +194,8 @@ alternative for iPhone and iPad.
 - **Pass.** None. Together with 33.3 it gives the share of items decided before
   they leave the viewport with the one filter a page asks
   ([ADR-0045](adr/0045-one-filter-per-domain.md)). Since 2026-12-06 the
-  owner's target is 5,000 ms per item, with a 5 s timeout and a window of
-  the 10 posts seen most recently
+  owner's target is 5,000 ms per item, with a 5 s timeout, the three posts
+  below the screen first and a window of up to 10 posts below it
   ([ADR-0057](adr/0057-five-seconds-per-post.md)), so the share tells how
   many posts those settings let through, and it sets nothing.
 - **If the share is low.** Undecided items stay visible
