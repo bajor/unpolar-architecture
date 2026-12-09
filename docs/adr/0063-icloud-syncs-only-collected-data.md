@@ -2,6 +2,7 @@
 type: ADR
 status: Proposed
 amends: "0040, 0043, 0051 and 0059 (what iCloud carries, and when)"
+amended_by: "0064 (collection=off also disables CloudKit pull on that device, reconciling CFG-01 and PRIV-03; retention UI discloses cross-device tombstones)"
 ---
 # ADR-0063: No iCloud sync in R1; from R2, iCloud carries only collected data
 
@@ -38,12 +39,14 @@ described R1 iCloud sync, on by default and named in the first agreement
    no setting. The collection choice, the retention policy, site switches,
    imported site documents, filters, decision settings and model choices
    stay on the device where they were set.
-3. **The collection choice is per device [design choice].** Each device asks
-   for it and keeps its own answer. A device that collects writes its
-   records to the user's private iCloud database while capture sync is on;
-   a device that does not collect writes nothing, and records synced from
-   another device stay visible and removable on it (REQ-DATA-VISIBILITY).
-   This replaces ADR-0051 decision 4.
+3. **The collection choice is per device [design choice, refined by
+   ADR-0064].** Each device asks for it and keeps its own answer. A device
+   that collects writes and pulls its records through the user's private
+   iCloud database while capture sync is on; a device whose choice is `off`
+   neither writes nor pulls collection records through CloudKit (satisfying
+   `PRIV-03`, `31.1 item 3` and `CFG-01` without contradiction), while rows
+   previously stored locally on that device stay visible and removable
+   (REQ-DATA-VISIBILITY). This replaces ADR-0051 decision 4.
 4. **Capture sync stays the user's to switch off.** Its default and the
    agreement that discloses it are set where Premium collection is
    consented to ([section 31](../31-privacy-consent-and-legal-notices.md)),

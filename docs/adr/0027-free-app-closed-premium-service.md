@@ -1,8 +1,18 @@
 ---
 type: ADR
 status: Proposed
+amended_by: "0047, 0048, 0058, 0064 (two-language Swift+TS Premium seam, offline StoreKit 2 JWS, App Store freemium vs OSS build distinction, honest moat)"
 ---
 # ADR-0027: Free app, open source except all Premium code
+
+**Amended on 2026-12-09 by [ADR-0064](0064-architecture-review-hardening.md):**
+Premium composes via both a closed Swift package (with on-device StoreKit 2
+`Transaction.currentEntitlements` JWS verification cached in App Group for
+offline write checks) and a closed TypeScript Safari Web-Extension package;
+the R2+ App Store freemium binary is distinct from the public open-source
+build; and the commercial moat is managed compute, UX and distribution rather
+than code secrecy (since the core app, engine, plugins, training framework
+and wire specs are Apache-2.0).
 
 **Amended on 2026-12-06 UTC by [ADR-0058](0058-premium-collection-and-training.md):**
 collection and fine-tuning are Premium-only product features in R2 or later.

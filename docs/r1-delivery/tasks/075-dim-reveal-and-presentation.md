@@ -23,19 +23,28 @@ status: Planned
    script, scheduled by the
    [active-tab scheduler](../../30-inference-placement.md#active-tab-scheduling):
    only the foreground active tab submits, through its bounded queue, and a
-   reply of an earlier activation token is discarded. Send the bounded
-   `Window` snapshot. Send visible sightings first; then, one post at a
-   time, one per message, and only when no visible work waits or runs, the three posts
-   below the viewport, and the next posts below, up to the window, only
-   when that work is idle too. Send each sighting's ID and
-   wall-clock deadline, apply a decision for a post below the viewport as
-   soon as it arrives, so the post scrolls in dimmed or not, and allow a
-   late result to dim only its current visible sighting
-   ([section 29.9.1](../../29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache)).
+   reply of an earlier activation token is discarded. Piggyback the compact
+   `Window` snapshot (visually ordered by `boundingClientRect.top`) inside
+   every `ItemBatch`. Send visible sightings first; then, one post at a
+   time, one per message, and only when no visible work waits or runs, the
+   three posts below the viewport, and the next posts below, up to the
+   window, only when that work is idle too. Send each sighting's ID and
+   relative `remainingMs` deadline (converted to `ContinuousClock.Instant`
+   in Swift), apply a decision for a post below the viewport as soon as it
+   arrives (so the post scrolls in dimmed or not), cache late post-timeout
+   decisions without dimming a post already visible past `timeout`, and
+   synchronously strip dimming via `WeakMap` whenever a recycled DOM
+   container's `itemId` or `contentRevision` changes
+   ([section 29.9.1](../../29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache),
+   [ADR-0064](../../adr/0064-architecture-review-hardening.md)).
 
 ## Verification and evidence
 
-Journeys on X: an item covered by a named filter, revealed, and still revealed after a reload within the session; an undecided or unavailable item is never dimmed. PERF-06 counts the native messages per fixture.
+Journeys on **both X and Instagram** ([ADR-0062](../../adr/0062-r1-bundles-x-and-instagram.md)):
+an item covered by a named filter, revealed, and still revealed after a
+reload within the session; live site switching from popup and app; recycled
+DOM containers immediately cleared; an undecided, `EmptyText` or unavailable
+item is never dimmed. PERF-06 counts the native messages per fixture.
 
 ## Stop conditions
 

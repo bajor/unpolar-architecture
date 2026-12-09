@@ -108,8 +108,10 @@ properties and [stateful tests](https://hypothesis.readthedocs.io/en/latest/stat
 For Swift, [swift-property-based](https://github.com/x-sheep/swift-property-based)
 is the candidate; SwiftCheck is not selected because it has been inactive since
 2022 ([section 12](12-technology-decisions.md)).
-**[design choice]** Qualify and pin compatible versions in PR [3/8]. An
-unavailable compatible runner blocks the Swift property gate, not its removal.
+**[design choice, amended by ADR-0064]** Qualify and pin compatible versions
+in PR [3/8]. If `swift-property-based` does not qualify cleanly under Swift 6
+strict concurrency, use deterministic parameterized Swift Testing (`@Test`)
+suites covering the same domain invariants rather than blocking the backlog.
 
 **[design choice]** Every run records source and policy digests, tool versions,
 property IDs, generators, example budgets, seed/replay information, exclusions and
@@ -126,10 +128,14 @@ Passing finite generation is evidence of tested cases, not a proof for all state
 
 ## 27.4 Mandatory mutation testing
 
-**[design choice]** A mutant deliberately changes one behavior to assess whether
-tests detect it. Run a clean baseline first. Mutate domain predicates, transition
-guards, identity comparisons, emitted effects, bounded retries and failure paths.
-An unrelated harness crash does not demonstrate detection of the changed behavior.
+**[design choice, amended 2026-12-09 by ADR-0064: moved to Nightly / R2]** A mutant deliberately changes one
+behavior to assess whether tests detect it. Mutation testing (`MUT-01`) runs
+in `unpolar-nightly` (and advisory/R2), never blocking R1 Stage-B PR merges,
+so unqualified Swift 6 `muter` overhead does not stall PR velocity. Run a
+clean baseline first. Mutate domain predicates, transition guards, identity
+comparisons, emitted effects, bounded retries and failure paths. An
+unrelated harness crash does not demonstrate detection of the changed
+behavior.
 
 | Language | Selected workflow and limitations |
 |---|---|

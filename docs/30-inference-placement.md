@@ -160,48 +160,30 @@ Legend: --> call or message; [ ] component; { } platform-specific part;
   `macos-decision` when it loads within the memory guard and passes the
   first-run latency self-check, and otherwise ML pauses with a status. There
   is no second model.
-- **Preparation** happens in the containing app when it runs, through
-  DecisionKit's `ModelPreparation`: verify
-  digests, write the artifacts to the App Group container, run the
-  self-check (load, the option-code check, one fixture decision) and write a
-  **preparation stamp** next to the artifact. GGUF weights need no
-  compilation. The handler only maps prepared artifacts whose stamp matches
-  its own build.
-- **Preparation stamp [design choice].** The stamp holds the artifact digest,
-  the app build number, the `ArtifactValidation` version, the OS build, the
-  runtime and tokenizer versions, and `n_ubatch`.
-  **[measured, 2026-11-27]** Two of those entries can now be checked against
-  evidence. No difference in OS build or chip moved a readout: the floor iPad
-  on iPadOS 26.6.2 and the floor iPhone on iOS 27.2.1, different chips as
-  well, are bit-identical across 114 probabilities
-  ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)). The
-  **platform** does move them, by up to 9.675e-03 between macOS and iOS, and
-  so does **`n_ubatch`**, by 1.781e-03 on both iOS devices. The stamp records
-  the OS build, which numerical identity does not require within a platform;
-  the stamp exists for revalidation after a background update as well as for
-  arithmetic, so dropping the OS build is the owner's call. `n_ubatch`,
-  which numerical identity does require, is in the stamp for that reason:
-  the qualifying run pins it in the profile (30.10 item 7), and the stamp
-  makes a changed value revalidate instead of being trusted. A background
-  App Store or OS update
-  replaces the extension without launching the app, so artifacts prepared and
-  validated by the previous build stay in the App Group container, and
-  without the stamp the new extension would map them with none of the new
-  build's checks. Before mapping, the handler reads the small stamp file,
-  with no hashing of the model, and compares it with constants compiled into
-  its own build. A mismatch is `Unavailable(needsPreparation)`: nothing is
-  mapped, the item is not dimmed (REQ-LOCAL-INFERENCE), and the status says
-  "Open unpolar to finish updating". The app prepares again at its next
-  launch. The handler never prepares itself: the first pico load of a session
-  took 4.9 s **[measured]** (30.6).
+- **Preparation (ADR-0064):** `ModelPreparation` in the containing app
+  verifies digests, runs self-check (load, option-code check, one fixture
+  decision) and writes a tiny **preparation stamp** into App Group. Bundled
+  defaults map read-only directly from the signed bundle (no 1.15–1.62 GB
+  copy to App Group; only R2 user imports live there).
+- **Preparation stamp [design choice, ADR-0064].** Holds artifact digest,
+  `ArtifactValidation` version, runtime binary digest, tokenizer digest and
+  `n_ubatch` — omitting `OS build` and `app build number` (iPadOS 26.6.2 vs
+  iOS 27.2.1 were bit-identical across 114 probabilities,
+  [M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)) so routine
+  OS/selector updates never pause filtering, while engine/model/`n_ubatch`
+  changes revalidate. Mismatch yields `Unavailable(needsPreparation)`, sets a
+  Safari toolbar badge, dims nothing and asks to open unpolar; handler never
+  prepares itself (cold pico load 4.9 s **[measured]**, 30.6).
 - **Concurrency [design choice].** The handler owns each loaded model
   through one serial executor: one load or one item at a time, never two
   loads at once, and one sequence per `llama_decode` (30.1). The state of an
   item is decoded once and each filter's question continues from it by
   **copying the sequence** (`llama_memory_seq_cp`), which M-2026-11-24
-  measured as exact and as the cheapest of the three mechanisms tried
-  (30.5 item 5). Only the foreground active Safari tab submits work, through
-  the bounded queue of [active-tab scheduling](#active-tab-scheduling).
+  measured within `MODEL-05`'s 0.01 tolerance (`0.000e+00` on Mac, `3.59e-03`
+  on iPad) and as the cheapest of the three mechanisms tried
+  (30.5 item 5, [ADR-0064](adr/0064-architecture-review-hardening.md)). Only
+  the foreground active Safari tab submits work, through the bounded queue of
+  [active-tab scheduling](#active-tab-scheduling).
 
 ### Active-tab scheduling
 
@@ -339,7 +321,7 @@ From M-2026-11-11 and basal's own measurement; PERF-08 enforces the
 | Backend | iOS and iPadOS | macOS | Evidence |
 |---|---|---|---|
 | llama.cpp CPU, mapped, repacking off, one sequence per decode | **Default** | **Not a profile backend.** The Metal-free Mac build is the CPU reference that `decisions check` and `bench/` run beside the Metal build for comparison only; the app never links it (30.4) | **[measured]** iOS `pico-t` peak 118.3 MB with the 30.3 envelope (M-2026-11-24). The Mac pico peaks of 248 MB with one sequence and 414 MB with 8 were taken with Metal linked (30.4), so the CPU reference itself is unmeasured |
-| llama.cpp Metal | **Forbidden, and excluded from the build** | **Default:** built with `GGML_METAL=ON`, every layer and the KV cache on the GPU ([ADR-0037](adr/0037-inference-repository.md) decision 2), qualified only by the handler checks of 30.4 | **[measured]** iPad: GPU selected, no first logits (M-2026-11-11). **[measured, feasibility]** `n_gpu_layers` 0 does not exclude it: the prebuilt framework assigns part of the graph to Metal, logs a 30.1 MiB `MTL0` buffer, charges 74 to 76 MB and runs 1.5 times faster than the same release built without it (M-2026-11-24). Every layer on the GPU is unmeasured |
+| llama.cpp Metal | **Forbidden, and excluded from the build** | **Candidate default [assumption, ADR-0064]:** `GGML_METAL=ON` with every layer and the KV cache on the GPU vs `GGML_METAL=OFF` CPU+BLAS is decided by the floor Mac handler benchmark in card 078 ([ADR-0037](adr/0037-inference-repository.md) decision 2, 30.4) | **[measured]** iPad: GPU selected, no first logits (M-2026-11-11). **[measured, M-2026-11-24/REPORT.md lines 163 vs 175–176]** `n_gpu_layers` 0 links Metal, charges 74 to 76 MB and was **slower** (`460 ms/question`) than Metal off (`134–169 ms/question`), retracting the earlier 1.5x claim ([ADR-0064](adr/0064-architecture-review-hardening.md)). Every layer on the GPU (`n_gpu_layers -1`) is unmeasured |
 | Accelerate BLAS (`GGML_BLAS` with the Apple vendor) | **On** | **On**, for any operation left on the CPU and in the CPU reference | **[measured]** M-2026-11-24: on the floor iPad it costs about 27 MB of peak and gives 1.9 to 2.8 times the speed, so `pico-t` is 118.3 MB and 2,930 ms per item with it against 91.6 MB and 5,427 ms without |
 | Several sequences in one `llama_decode` | **Forbidden** | **Forbidden** | **[verified]** non-finite logits for pico (30.1) |
 | llama.cpp weight repacking, `mlock`, memory mapping off | **Forbidden** | **Forbidden** | **[measured]** repacking replaced 506 MiB of mapped weights with a 761.88 MiB copy in process memory (977 MB after load instead of 177 MB, peak 1,009 to 1,165 MB) and made prefill about 10 times slower |
@@ -491,7 +473,7 @@ the iPhone and iPad default until those are settled; the measurable ones are
 | Model | `Remek/basal-omni-pico-GGUF`, file `basal-omni-pico-Q8_0.gguf`, 811,843,104 bytes, SHA-256 `f8ef7349c730fca055c01255cdaa5c7b94848285d634b61996bbde5835437354` **[measured; verified unchanged at revision `f13a8cd5`]**, unchanged: no adapter, head or question is baked into the stock model |
 | Role | The primary model: the only model trained or fine-tuned, and the parent of every `ios-decision` artifact (8.10) |
 | Why pico | Only commercially usable basal file under the 900 MB artifact cap (30.1); Werdykt 0.660 against 0.618 for basal-2.0-mini **[verified, basal README]**; the model basal's fine-tuning guide tested end to end on a Mac. Trade-off: out of domain its calibrated answers are overconfident (ECE 0.138 on Werdykt **[verified, pico card]**); the user's thresholds apply to these probabilities (30.5) |
-| Runtime | llama.cpp release `b12110`, built from source with `GGML_METAL=ON` and `GGML_BLAS=ON` and pinned by the binary's SHA-256, every layer and the KV cache on the Metal device, through `BasalRuntime` (30.2) ([ADR-0037](adr/0037-inference-repository.md) decision 2). Temperatures from the model's `CALIBRATION.json` (the GGUF repository's `CALIBRATION.gguf.json` holds the same temperatures **[verified]**), one option order as the file states. Why Metal: linking it costs 74 to 76 MB of footprint, which the 730 MB Mac cap can afford, and gave 1.5 times the speed on the same prompts with only part of the graph on the GPU **[measured, feasibility, M-2026-11-24]**. Those two numbers choose the build; [the handler checks below](#the-metal-build-in-the-safari-handler) qualify it |
+| Runtime | llama.cpp release `b12110`, built from source and pinned by the binary's SHA-256 through `BasalRuntime` (30.2) ([ADR-0037](adr/0037-inference-repository.md) decision 2). Temperatures from the model's `CALIBRATION.json` (the GGUF repository's `CALIBRATION.gguf.json` holds the same temperatures **[verified]**), one option order as the file states. **[assumption, ADR-0064]** Metal (`GGML_METAL=ON`, `n_gpu_layers=-1`, 74–76 MB backend cost) vs CPU+BLAS (`GGML_METAL=OFF`) and `n_ubatch` (`64`/`128`/`512`) are unmeasured for the R1 Mac build (the earlier 1.5x Metal speedup claim was retracted after auditing M-2026-11-24/REPORT.md lines 163 vs 175–176); [the handler checks below](#the-metal-build-in-the-safari-handler) select and qualify the faster backend within the 730 MB cap |
 | Envelope | `load_mode = MMAP`, `use_extra_bufts = false`, `kv_unified` on, `n_ctx` 2,048, `n_batch` and `n_ubatch` 512 and 4 threads **[measured configuration, M-2026-11-11]**; `n_seq_max` 2, `n_outputs_max` 2 and one sequence per `llama_decode` **[measured, M-2026-11-24]**; the `gpu_offload` settings of 30.2 **[design choice]**. The M-2026-11-11 rows and the Mac rows of M-2026-11-24 were taken with the prebuilt XCFramework, which links Metal and assigns part of the graph to it even at `n_gpu_layers` 0, so they are neither CPU-only rows nor rows of the R1 build, and the qualifying tier re-measures every Mac value on the R1 build (30.10) |
 | Request | One format-2 prompt per asked filter: the template and system message, the item text as the state, the filter's question and options, and the prefill `{"answer": "` (30.5) |
 | Memory | 1 sequence: 177 MB after load, peak 234 to 248 MB. 8 sequences: 325 MB after load, peak 390 to 414 MB **[measured, with Metal linked at `n_gpu_layers` 0]**. 2 sequences and every layer on the GPU are unmeasured; the ledger in 29.4 adds the Metal backend and the GPU's use of the weight mapping and totals 329.6 MB against the 730 MB cap |
@@ -511,12 +493,14 @@ encoder), general LLMs (not basal, REQ-BASAL-MODELS).
 
 ### The Metal build in the Safari handler
 
-**[design choice, 2026-11-29]** The 1.5 times speed-up and the 74 to 76 MB
-charge are feasibility measurements: a harness in an app process, the
-prebuilt XCFramework, `n_gpu_layers` 0 and only part of the graph on Metal
-([M-2026-11-24](measurements/2026-11-24-decision-runtime-spike/index.md)).
-They chose the build. They write no value and qualify nothing (30.10,
-BUDGET-03).
+**[design choice, amended 2026-12-09 by ADR-0064]** The earlier 1.5 times
+Metal speed-up claim was retracted after auditing
+[M-2026-11-24/REPORT.md](measurements/2026-11-24-decision-runtime-spike/REPORT.md)
+lines 163 vs 175–176 (where Metal active at `n_gpu_layers` 0 took `460 ms/q`
+vs `134–169 ms/q` with Metal off). Only the 74 to 76 MB Metal backend charge
+was measured; full GPU offload (`n_gpu_layers -1`) vs CPU+BLAS across
+`n_ubatch` `64`/`128`/`512` is unmeasured and must be benchmarked on the
+floor Mac before locking `profiles.yaml` (30.10, BUDGET-03).
 
 The Mac build qualifies through these checks. The inference repository's
 `bench/` runs them through the production `BasalRuntime` in a real Safari
@@ -622,15 +606,16 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    pattern. Each question uses the [section 7 contract](07-module-catalog-contracts.md#common-contract-vocabulary).
    Only the question and answer texts, in their order, reach the model;
    hiding answers and thresholds stay in pure policy.
-2. **The state.** The item's extracted text, bounded by
-   `item_text_byte_cap` and then cut to the storage window. **[design choice,
-   2026-12-06]** R1 stores nothing, so the storage window is the state
-   window, the most of an item's text the model reads: `DecisionKit` cuts the
-   state to `storage_token_limit` tokens of the active model's own tokenizer
-   before it renders the prompt, and card 026c sets the number
-   ([ADR-0055](adr/0055-inference-only-until-dss-2027.md)). When collection
-   ships, capture cuts with the same function, so a live item and its stored
-   row give the same prompt ([capture window](09-data-architecture.md#capture-window)).
+2. **The state.** The item's extracted text, bounded by the model-independent
+   storage window in UTF-8 bytes and Unicode characters
+   (`capture_profile.item_text_byte_cap` / `storage_char_limit`,
+   [ADR-0064](adr/0064-architecture-review-hardening.md)). `DecisionKit`
+   then caps the rendered state tokens to the room left inside the active
+   model's `n_ctx` after the template and filter. Because the storage window
+   is model-independent in characters/bytes, no standalone capture tokenizer
+   is needed beside the engine (retiring experiment 33.5), and when R2
+   collection ships, a live item and its stored row cut identically across
+   devices ([capture window](09-data-architecture.md#capture-window)).
    Nothing else shortens it.
 3. **One prompt per filter.** The runtime renders the format-2 prompt for
    the filter as one `choice` question whose options are the filter's
@@ -650,10 +635,11 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    state once per item and continues the question from that point by copying
    the sequence (30.2); with one question per item, as on iPhone and iPad, the copy saves work only on the template and system message kept between items, and each further question on the Mac continues from the same copied state. The template and system message are the same for every
    item of one language and may be kept between items. **[measured,
-   M-2026-11-24]** Of the three mechanisms tried, the sequence copy is exact
-   (its probabilities matched prompts decoded from their first token to
-   0.000e+00 on the Mac and 3.6e-03 on the iPad, inside MODEL-05's 0.01) and
-   the cheapest; a saved sequence state is also exact but allocates 25.2 MB,
+   M-2026-11-24; corrected by ADR-0064]** Of the three mechanisms tried, the
+   sequence copy stays within MODEL-05's 0.01 tolerance (its probabilities
+   matched prompts decoded from their first token to 0.000e+00 on the Mac
+   and 3.59e-03 on the iPad — not bit-exact on iPad) and is the cheapest; a
+   saved sequence state allocates 25.2 MB,
    which takes the iPad peak to 151.0 MB and over the cap; rolling a sequence
    back by a partial removal is refused by the recurrent memory, and
    `n_rs_seq` does not enable it and doubles the recurrent buffer, so it stays
@@ -701,8 +687,8 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
 
     ```text
     item_ms  =  state_prefill(S)  +  N x c
-    Legend: S = state tokens, N = questions asked (0 or 1 on a page),
-            c = per-question constant, about 170 ms on both measured devices.
+    Legend: S = state tokens, N = questions asked (0 or 1 on iOS/iPadOS, up to 3 on Mac),
+            c = per-question constant (~170 ms Mac/iPad, 225-270 ms floor iPhone).
     ```
 
     Measured sizes: the template, system message and `State:` prefix are 37
@@ -755,13 +741,16 @@ is unavailable. This check uses no model decode or network call.
 **[measured]**; the dying process gets no signal. So recovery happens in the
 next process:
 
-1. Before each item, the handler writes an in-flight marker (PID, kernel
-   start time, profile, step-down level) to the App Group container and
-   removes it after the reply.
-2. A new process that finds a marker from another PID treats it as a
-   termination during inference and steps down one level (29.9). Two such
-   terminations within 60 s pause ML for the page; the level resets after 10
-   minutes without a termination.
+1. Before each item, the handler writes an atomic in-flight marker (PID,
+   kernel start time, profile, step-down level, monotonic timestamp) to the
+   App Group container and removes it after the reply.
+2. A new process that finds a marker from another PID checks `MetricKit` /
+   device-lock and idle-suspension heuristics before classifying it as an
+   inference OOM kill ([ADR-0064](adr/0064-architecture-review-hardening.md));
+   normal screen-lock or iOS suspension terminations do not trip step-down.
+   Only confirmed inference crashes step down one level (29.9); two within
+   60 s pause ML for the page, and the level resets after 10 minutes without
+   a termination.
 3. The background treats a native request without a reply as undecided,
    fails open and retries that item at most once, at the next level. A
    request of an earlier activation token is never retried

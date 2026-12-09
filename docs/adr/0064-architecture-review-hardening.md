@@ -1,0 +1,195 @@
+---
+type: ADR
+status: Proposed
+amends: "0027, 0038, 0045, 0046, 0052, 0053, 0055, 0056, 0057, 0058, 0060, 0061, 0062 and 0063 (architecture review hardening)"
+---
+# ADR-0064: Architecture review hardening — runtime, Safari, scope and verification fixes
+
+## Context
+
+On 2026-12-09 UTC a full cross-document review of the architecture against
+its raw telemetry in `docs/measurements/` and platform constraints identified
+hard implementation walls and direct cross-document contradictions introduced
+across the rapid sequence of pivots (`ADR-0055` through `ADR-0063`). The
+owner approved fixing every verified wall and contradiction except the
+June 2027 schedule and task ordering.
+
+## Decision
+
+### 1. Memory ledger, BLAS scratch and runtime governor
+
+1. **`blas-scratch-during-decode` (`26.9 MB`) is `charge: steady`, not
+   `transient` [verified, M-2026-11-27].** Raw telemetry
+   (`iphone-candidate-d-1.jsonl` lines 6 and 13: `112.71 MB` after decode vs
+   `112.84 MB` peak, `113.25 MB` at end) proves `ggml-blas` retains its work
+   buffer until context destruction. `decision-profiles.example.yaml` updates
+   `allocator-overhead-not-attributed` to match the `119.16 MB` floor iPhone
+   peak (`M-2026-11-27`), and `n_ubatch = 128` (`127.68 + 6.0 = 133.68 MB >
+   130 MB`) is dropped as an R1 `ios-decision` candidate.
+2. **Governor footprint signals use available headroom, not flat 80%/90% of
+   130 MB [design choice].** Because steady between-items footprint on iOS
+   exceeds both `104 MB` (80%) and `117 MB` (90%), flat cap percentages would
+   wipe the cache and unload the model after every post. Between items, the
+   governor drops the result cache when `os_proc_available_memory() < 35 MB`
+   or footprint exceeds `cap - 4 MB`, and unloads the model on
+   `os_proc_available_memory() < 20 MB`, cap breach, or an iOS memory warning.
+3. **`33.4` and `O07` contingency [design choice].** Real Swift
+   `SafariWebExtensionHandler` measurement (`33.4`) precedes R1 runtime
+   qualification; if `33.4` leaves less than `6 MB` headroom under the 130 MB
+   cap, card `O07` (replacing `ggml-blas`'s 26.9 MB buffer with direct Q8_0
+   CPU matmul) pulls into R1.
+4. **Mac Metal speedup retracted pending measurement [verified].**
+   `M-2026-11-24/REPORT.md` lines 163 and 175–176 show Metal active (`460 ms/q`)
+   was slower than Metal off (`134–169 ms/q`), not 1.5x faster. `macos-decision`
+   backend choice (`GGML_METAL=ON` with `n_gpu_layers=-1` vs `OFF`) and
+   `n_ubatch` (`64`/`128`/`512`) stay `[assumption]` until benchmarked on the
+   floor Mac in card `078`.
+
+### 2. Inference scheduling, prompt fit, tokenizer window, calibration and determinism
+
+5. **Decouple model loading from per-post admission deadlines [design choice].**
+   An incoming sighting never prevents model load by expiring before load
+   starts: `Activated` or the first sighting triggers an asynchronous model
+   load under a separate `load_warmup_timeout_ms` (default 15,000 ms), avoiding
+   cold-start livelock when `cold_load_ms + decode_ms > timeout_ms`. Late
+   decisions that finish after a visible post's timeout are cached for scroll
+   back but do not dim a post the user has already been reading past `timeout`.
+   `item_latency_p95_max_ms` (`5,000 ms`) measures per-item decode time, not
+   queue wait on a multi-post viewport.
+6. **Exact `pico-t` token fit check at filter save [verified].** Character
+   limits alone do not guarantee fit inside `n_ctx = 1,024` for dense Polish
+   diacritics or punctuation (`ADR-0053` decision 5 retracted, and `33.7`'s
+   archived `prompt_fit.py` stripped all Polish diacritics). Filter
+   construction enforces an exact `pico-t` token budget check on the rendered
+   filter plus minimum post allowance.
+7. **Model-independent storage window in UTF-8 bytes / Unicode characters
+   [design choice].** Replaces the conflicting `storage_token_limit` rules of
+   `docs/09` (`pico` tokens) and `docs/30` (active model tokens). Capture and
+   state storage cut by a fixed Unicode character / UTF-8 byte cap; each
+   active model then caps its own prompt to fit `n_ctx`. No standalone capture
+   tokenizer is needed beside the engine, retiring experiment `33.5`.
+8. **Polish+English balanced `pico-t` trim and R1 stock calibration
+   [design choice].** `trim_vocab.py` preserves high-frequency Polish subwords
+   alongside English instead of sorting purely by global Qwen3.5 BPE merge
+   rank. In R1 (`No corpus`), stock `pico-t` ships with its primary's stock
+   calibration temperatures (refitting calibration applies to R2 trained
+   models); `ADR-0060`'s UI help states "answer probabilities from the model"
+   without claiming refit calibration for R1 stock `pico-t`.
+9. **Determinism (`DEC-03`) and `G1` / `HateCheck` fixes [design choice].**
+   `docs/30` no longer calls `llama_memory_seq_cp` "exact" (measured drift
+   `3.59e-03` on iPad, within `MODEL-05`'s `0.01`). `DEC-03` (`docs/35`)
+   enforces bit-exact repeatability across repeated executions of the
+   canonical production path (fixed split/chunk boundaries), and `docs/34`
+   cards `O05`–`O12` record repeatability impact. Gate `G1` (`docs/34.6`) is
+   evaluated against the adopted post-`O05`/`O07`/`O08` Branch A profile, not
+   raw `B0`. In R2 `8.9`, immutable `HateCheck` predictions are cached by
+   `(model_tuple_hash, retention_suite_digest)`.
+
+### 3. Safari Web Extension, persistence, X and Instagram plugins
+
+10. **R1 atomic file persistence (no SQLite WAL in extension handler) [design
+    choice].** To prevent iOS `0xdead10cc` `SIGKILL` crashes from held SQLite
+    WAL or `flock` locks under `NSFileProtectionComplete` when an extension
+    suspends, R1 stores consent, `UserPreferences`, `FilterRevision`,
+    `DecisionSettings`, `DeviceSiteState` and `PreparationStamp` as small
+    immutable revisioned files written atomically via `NSFileCoordinator` +
+    rename and read-closed within each `beginRequest`. In R2 Premium, SQLite
+    uses strict open-transact-close per request, model GC uses versioned
+    directories without long-lived `flock` leases, and `ADR-0046` keeps
+    `NSExtensionContext` open (~10 ms) on a dedicated redaction queue with
+    optimistic UI feedback. `docs/30.6` distinguishes OOM from screen-lock or
+    suspension kills via `MetricKit` / idle-lock exclusion.
+11. **`PreparationStamp` without `OS build` or `app build`, read-only bundled
+    weights [design choice].** `PreparationStamp` binds to `(artifactDigest,
+    DecisionKit/ArtifactValidation version, runtime binary digest, tokenizer
+    digest, n_ubatch)` — never `OS build` or `app build number` — so routine
+    OS patches and selector updates do not silently pause filtering. Bundled
+    defaults are mapped read-only from the signed bundle (only the tiny stamp
+    lives in the App Group container), avoiding `1.15–1.62 GB` disk
+    duplication; `NeedsPreparation` sets a toolbar badge.
+12. **Combined effective revision check, `Window` piggyback and visual layout
+    ordering [design choice].**
+    - The revision check carries a single combined effective revision covering
+      `(preferencesRevision, consentVersion, filterRevision,
+      decisionSettingsRevision, modelGeneration, importedSiteRevision)` and
+      triggers on `visibilitychange`, `windows.onFocusChanged`,
+      `tabs.onActivated` and `window.focus` (covering macOS/iPadOS side-by-side).
+    - Every `ItemBatch` piggybacks the compact `Window` snapshot and passes
+      relative `remainingMs` (converted to `ContinuousClock.Instant` in Swift);
+      background startup sends `Supersede(newToken)` and the handler enforces
+      its own queue bound.
+    - Virtualized feeds (X, Instagram) are ordered by visual
+      `IntersectionObserverEntry.boundingClientRect.top` (not
+      `compareDocumentPosition`), effective lookahead is
+      `min(N, mountedBelowCount)`, and a `WeakMap` strips dimming synchronously
+      when a recycled container's `itemId` or `contentRevision` changes.
+    - R1 forbids `optional_host_permissions` entirely (`https://*/*` enters
+      only in R2 with imported sites).
+13. **X canonical domain alias and Instagram `EmptyText` vs `Degraded` [design
+    choice].**
+    - A bundled `plugin.json` may declare canonical domain aliases
+      (`twitter.com` -> `x.com`) so X exposes one filter slot instead of two,
+      and matches `https://mobile.x.com/*` and `https://www.x.com/*`.
+    - `plugins/instagram` scopes R1 to Home feed and single-post permalinks
+      (excluding Explore/Profile grids; caption-only limits disclosed) and
+      separates `EmptyText` (valid post without caption: skip without
+      `Degraded`) from `Degraded` (structural breakage).
+
+### 4. Product boundary, privacy, R2 sync/export and verification streamlining
+
+14. **`CFG-01` vs `PRIV-03` resolution [design choice].** When
+    `collection = off` on a device, that device neither writes nor pulls
+    collection records through CloudKit (viewing/removing rows already stored
+    locally remains available). This satisfies `PRIV-03`, `31.1 item 3` and
+    `CFG-01` without contradiction. R2 export preview warns when marks synced
+    from other devices are paired with only the exporting device's filters,
+    and retention UI discloses cross-device tombstone effect.
+15. **Two-language Premium seam, R1/Free vs Premium legal split and GDPR R2
+    gate [design choice].**
+    - `unpolar-premium` composes via both a closed Swift package (using
+      on-device StoreKit 2 `Transaction.currentEntitlements` JWS cached in App
+      Group) and a closed TypeScript Web-Extension plugin package. `REL-01`,
+      `OSS-01`, `FREE-01` and `SEC-01` distinguish the public open-source
+      build (zero StoreKit/CloudKit/collector code) from the R2+ App Store
+      freemium binary (runtime-gated for non-subscribers).
+    - `docs/31.5` splits cleanly into R1/Free (local-inference notice and
+      Terms only — zero mention of collection, marks, OK samples, personal
+      models, imported sites, exports, iCloud or Premium) vs R2+ Premium
+      (unbundled consents per GDPR Art. 7(2)/(4)).
+    - `Civil Comments` is marked `Conditional` pending GDPR Art. 6/9 legal
+      review, and R2+ Premium cloud training explicitly requires formal legal
+      counsel and a completed DPIA (removing the "no-lawyer" assumption for
+      R2+ third-party post transfers) or must run solely on user-owned
+      hardware.
+    - If `pico-t` fails R1 qualification, R1 ships **macOS only** (never an
+      empty iOS build that violates App Review Guideline 4.2).
+16. **Streamlined R1 gates, native behavioral tests, `P09` docs-only
+    exclusion and R1 repo consolidation [design choice].**
+    - `docs/20-enforcement.md` separates **R1-Essential** PR gates from
+      Nightly/Advisory/Post-R1 gates: `MUT-01` and `FORM-01` move to
+      Nightly/R2; `DIAG-01`, `SKL-02`, `STYLE-01` and `PERF-12` become
+      advisory/weekly rather than pre-push blockers; `P04`/`P05` per-component
+      drift skills and `P13` two-commit evidence files are retired in favor of
+      `DEP-01`, `OWN-01`, `AGENTS.md` and CI/trail evidence.
+    - `BDD-01` uses native **Swift Testing (`@Test`), Vitest and XCUITest**
+      behavioral acceptance tests inside each implementation PR instead of
+      blocking on an unqualified Swift 6 Gherkin `.feature` runner.
+    - `CMT-01` total comment ban is replaced by suppression-comment bans
+      inside `LINT-01` (preserving `ponytail`, docstrings and FFI safety
+      comments while blocking `swiftlint:disable`, `eslint-disable`, `noqa`
+      and `type: ignore`).
+    - `P09` restores the `docs-only` / non-app-closure exclusion and moves
+      3-device physical benchmarks from local `pre-push` to `main`, nightly
+      and explicit perf branches.
+    - `unpolar-sites` folds into `et/unpolar/unpolar`
+      (`features/content-filtering/sites/`) for R1 (re-extracting only if R2
+      imported-site publishing needs a separate repository), while
+      `unpolar-inference` stays separate; `unpolar-pin-bump` (`078c`) changes
+      from hourly auto-merge to manual/weekly bumps.
+
+## Consequences and verification
+
+- Every affected section, ADR, spec under `docs/specs/`, agent guide under
+  `agents/unpolar/` and active R1 task card is updated to match this ADR.
+- The June 2027 schedule and task ordering in `docs/34` and
+  `docs/optimization-delivery/` are unchanged by this ADR.

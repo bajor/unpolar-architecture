@@ -33,9 +33,11 @@ a contract change
    the contract `VERSION`, the binary digests, the history entry of the
    release commit and the chart index. Store its output as an artifact of the
    release build.
-3. Edit the `@task-066a` scenario B3 under the
-   [follow-up protocol](../bdd-follow-ups.md), because a merge that keeps
-   the contract and changes a shipped path now makes a MINOR release.
+3. Update both `@task-066a` scenario B3 and `@task-066c` scenario B5 under
+   the [follow-up protocol](../bdd-follow-ups.md)
+   ([ADR-0064](../../adr/0064-architecture-review-hardening.md)), because a
+   merge that keeps the contract and changes a shipped path now makes a
+   MINOR release (docs-only merges still tag nothing).
 4. Add REL-02 to the pipeline: a release without a passing entry from each
    floor device for its tree, a MINOR release whose `contract/VERSION`
    differs from the previous release's, a moved or deleted tag and a tag on a

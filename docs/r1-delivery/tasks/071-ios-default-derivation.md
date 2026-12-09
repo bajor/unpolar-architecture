@@ -19,11 +19,15 @@ status: Planned
 
 ## Deliver
 
-1. Implement the trim in the inference repository, as `decisions derive`,
-   moved from the training repository on 2026-12-06 ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)), as a reproducible step
-   outside the app: the rule of 8.10 over the primary's tokenizer and its tied
-   Q8_0 embedding rows, with the trimmed tokenizer and the derivation record it
-   writes.
+1. Implement the Polish+English balanced vocabulary trim in this repository
+   (`et/unpolar/unpolar-inference`, `decisions derive`, moved from the
+   training repository on 2026-12-06 by
+   [ADR-0055](../../adr/0055-inference-only-until-dss-2027.md) and refined by
+   [ADR-0064](../../adr/0064-architecture-review-hardening.md)): preserve
+   high-frequency Polish subwords alongside English instead of raw global
+   BPE merge rank, slice Q8_0 embedding rows, and write the trimmed tokenizer
+   and derivation record. Stock R1 `pico-t` carries its primary's stock
+   calibration temperatures (no refit corpus in R1).
 2. Produce `pico-t` from stock pico and record its digests, kept-token count,
    kept merges and cut-off, matching the measured reference: 40,000 tokens,
    39,433 merges, 575,619,136 bytes.
@@ -34,7 +38,11 @@ status: Planned
 
 ## Verification and evidence
 
-MODEL-05 and TOK-01 on the exact tuple, run by `decisions check` from the inference tag the lock pins. **[measured, M-2026-11-24]** Expect 0.000e+00 on identical pieces and up to 0.320 in Polish and 0.384 in English over realistic prompts; a different result means the trim changed and must be explained.
+MODEL-05 and TOK-01 on the exact tuple, run directly by `decisions check` in
+this repository. **[measured baseline, M-2026-11-24]** Expect 0.000e+00 on
+identical pieces; measure and report the reduced Polish/English corpus
+divergence achieved by the Polish+English balanced selection against the
+earlier 0.320 (Polish) / 0.384 (English) global-rank baseline.
 
 ## Stop conditions
 

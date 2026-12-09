@@ -14,11 +14,17 @@ REQ-DETERMINISTIC-INFERENCE). No repeatability qualification has run yet.
 
 ## 35.1 Equality and its scope
 
-**[design choice]** Successful inference returns bit-identical finite
-calibrated option probabilities and the same `FilterGate.covers` result for
-the same semantic input in one qualified execution environment. Equality
-holds after cache eviction, interleaved posts, cancellation recovery and a
-handler restart. A warm prefix or a sequence copy cannot change the result.
+**[design choice, amended by ADR-0064]** Successful inference returns
+bit-identical finite option probabilities and the same `FilterGate.covers`
+result for the same semantic input across repeated executions of the
+**canonical production path** (fixed state-split and chunking boundaries) in
+one qualified execution environment. Equality holds after cache eviction,
+interleaved posts, cancellation recovery and a handler restart. Because
+M-2026-11-24 measured `3.59e-03` between whole-prompt cold decode and
+`llama_memory_seq_cp` on iPad, `DEC-03` requires every production invocation
+to take the same canonical split/reuse path rather than demanding cross-path
+bit identity with an unsplit whole-prompt decode unless chunk boundaries
+explicitly align.
 
 | Fixed input or environment | Identity to record |
 |---|---|
@@ -80,7 +86,7 @@ Legend: --> data flow; [owner] existing responsibility.
    they scale probabilities and are not generation temperature controls.
 3. The runtime owner qualifies one canonical execution policy per profile.
    Pin chunk boundaries, thread/backend choices and reduction behavior that
-   affect results. Cold and reused prefixes must follow equivalent arithmetic.
+   affect results so every production invocation follows the same arithmetic.
    A serial session alone does not prove that its kernels are deterministic.
 4. The runtime owner isolates each item's recurrent and KV state, including
    after interruption; synchronize asynchronous work before reusing buffers.
@@ -105,8 +111,8 @@ special-token text, state-window edges, answer reordering as a new input,
 and thresholds below, equal to and above a hiding sum. Run each case in at
 least three fresh handler processes and 100 warm recomputations per process
 **[design choice: regression sample, not a proof over all posts]**. Include
-`A, B, A`, different question orders on the Mac, prefix reuse on/off where
-both are production paths, eviction and cancellation/restart recovery.
+`A, B, A`, different question orders on the Mac, canonical prefix reuse
+repeated cold and warm, eviction and cancellation/restart recovery.
 
 Every fixed case requires zero changed probability bits and zero changed
 cover decisions, including near a threshold. MODEL-05 keeps its separate

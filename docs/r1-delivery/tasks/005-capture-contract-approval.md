@@ -27,8 +27,9 @@ delivers step 4.
    do not assume that a content hash is harmless because it has another name.
 2. Specify the order and owners of extraction bounds, redaction, token cutting and
    durable encoding. Keep profile identity stable and model-independent.
-3. Separate decided behavior from measurements still due in tasks 023 and 027 to
-   029. Keep R1 statuses and notices truthful about missing inference/export.
+3. Separate decided R1 inference behavior from R2+ Premium collection
+   measurements (deferred tasks 027 to 029). Keep R1 statuses and notices
+   truthful about local inference only (no collection, sync or export).
 4. Record the owner's architecture approval for product work. Task P01 already
    created the repository; do not infer permission to archive or submit.
 

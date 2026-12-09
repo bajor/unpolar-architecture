@@ -1,5 +1,15 @@
 # BDD follow-up cards
 
+**Amended on 2026-12-09 by [ADR-0064](../adr/0064-architecture-review-hardening.md):**
+because no maintained Gherkin `.feature` runner is qualified for Swift 6
+strict concurrency and sequential follow-up PRs double merge friction,
+behavioral acceptance scenarios (`B*` and `A*` below) are written directly as
+native **Swift Testing (`@Test`), Vitest and XCUITest** behavioral tests
+inside each implementation PR (tagged with `@task-<ID>` and `REQ-*` in test
+names/traits), replacing mandatory external Gherkin runners and blocking
+sequential `-bdd` PRs. The scenario definitions inside the `-bdd` files
+remain the behavioral test specifications to implement with each card.
+
 **[user requirement, 2026-11-29 UTC]** Every active R1 implementation card is
 followed by a card that writes behavior-driven development (BDD) tests in
 Gherkin and runs them. Gherkin is the plain-text scenario language of Given, When and Then
@@ -70,12 +80,10 @@ Exceptions:
   app and its extension through the accessibility tree, as SMK-01 and task
   P10 do, for a user journey; a module's public API for a domain rule; and a
   command line or HTTP interface, such as `decisions`, for an executable.
-- A step that needs Swift or TypeScript uses a runner in that language. The
-  first card, implementation or follow-up, that needs such a step qualifies
-  the runner under P08 step 1's rule and adds it to `make check-scenarios`.
-  **[assumption]** A maintained Gherkin runner exists for Swift and for
-  TypeScript; no qualification has run. If none qualifies, that card is
-  blocked and the owner decides. It does not relabel unit tests as scenarios.
+- A step that needs Swift or TypeScript uses native **Swift Testing (`@Test`)**,
+  **Vitest**, or **XCUITest** (`ADR-0064`), eliminating the unqualified Swift 6
+  Gherkin `.feature` runner blocker while keeping every `B*`/`A*` scenario
+  verified in CI.
 - The sites, inference and training repositories get their runner from their
   first follow-up (036a-bdd, 066c-bdd and 066b-bdd), qualified the same way,
   with its license and the maintainer's dependency approval recorded, and

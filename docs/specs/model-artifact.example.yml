@@ -49,6 +49,7 @@ steps:
         timeout_in_minutes: 60
         artifact_paths: "build/perf/floor-ipad/**/*"
       - label: "floor Mac: PERF-01 and MODEL-05, 3 fresh-process runs"
+        if: build.env("MODEL_PROFILE") == "macos-decision"
         command: buildkite-agent artifact download "build/candidate/**/*" . && make perf-engine DEVICE_CLASS=floor-mac RUNS=3 ARTIFACT=build/candidate
         agents:
           queue: device-lab

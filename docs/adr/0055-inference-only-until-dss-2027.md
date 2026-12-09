@@ -2,8 +2,15 @@
 type: ADR
 status: Proposed
 amends: "section 2.0 (scope until June 2027), section 25.4 (release matrix), ADR-0034 (R1 scope), ADR-0035, ADR-0043, ADR-0051 (deferred), ADR-0036 (the iOS trim moves to the inference repository)"
+amended_by: "0058 (Premium collection/training), 0062 (R1 bundles X and Instagram), 0063 (no iCloud sync in R1), 0064 (storage window in UTF-8 bytes/chars)"
 ---
 # ADR-0055: Until DSS 2027, unpolar is an inference project
+
+**Amended on 2026-12-08–09 by [ADR-0062](0062-r1-bundles-x-and-instagram.md),
+[ADR-0063](0063-icloud-syncs-only-collected-data.md) and
+[ADR-0064](0064-architecture-review-hardening.md):** R1 bundles both X and
+Instagram (not X alone), has no iCloud sync at all, and uses a
+model-independent UTF-8 byte/character storage window.
 
 **Amended on 2026-12-06 UTC by [ADR-0058](0058-premium-collection-and-training.md):**
 collection and fine-tuning are Premium-only product features in R2 or later.

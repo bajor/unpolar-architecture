@@ -100,21 +100,28 @@ Legend: --> bounded typed message; [ ] adapter or process
 
 | Plugin | Matches | Items it reads | Release |
 |---|---|---|---|
-| `x` | `https://x.com/*`, `https://twitter.com/*` | Post text | R1 |
-| `instagram` | `https://www.instagram.com/*`, `https://instagram.com/*` | Post captions | R1 ([ADR-0062](adr/0062-r1-bundles-x-and-instagram.md)) |
+| `x` | `https://x.com/*`, `https://mobile.x.com/*`, `https://www.x.com/*`, `https://twitter.com/*` (`canonical_domain: x.com`, [ADR-0064](adr/0064-architecture-review-hardening.md)) | Post text | R1 |
+| `instagram` | `https://www.instagram.com/*`, `https://instagram.com/*` (Home feed and single-post permalinks only; Explore/Profile grids excluded, [ADR-0064](adr/0064-architecture-review-hardening.md)) | Post captions (`EmptyText` skips without `Degraded`) | R1 ([ADR-0062](adr/0062-r1-bundles-x-and-instagram.md)) |
 | `youtube` | `https://www.youtube.com/*`, `https://m.youtube.com/*` | Video titles and comment text | After R1, no release scheduled ([ADR-0062](adr/0062-r1-bundles-x-and-instagram.md)) |
 | Each later site | Declared in its `sites` entry | Declared in its `sites` entry | After R1, one at a time |
 
-**[design choice]** The match patterns and item lists above are proposals that
-each plugin's own change confirms against its fixtures. A plugin is one
-directory in the sites repository: its `plugin.json`, its TypeScript and its
-synthetic DOM fixtures. Through the [SitePlugin contract](#siteplugin-contract)
-it supplies DOM knowledge only: which elements are items, their bounded text,
-their identity, and where the host dims each one and places its minus control.
-The host in `content-filtering` renders the controls and the dimming and owns
-every behavior, and the Safari journeys run in the product against the pinned
-plugins ([ADR-0038](adr/0038-site-plugins-repository.md)). A plugin makes no
-decisions: no inference, policy, persistence, presentation or settings logic.
+**[design choice, amended by ADR-0064]** The match patterns and item lists
+above are proposals that each plugin's own change confirms against its
+fixtures. In R1, bundled site plugins live inside the product repository
+under `features/content-filtering/sites/` (folding `et/unpolar/unpolar-sites`
+into `et/unpolar/unpolar` for R1 to avoid multi-repo lock/CI duplication for
+two plugins, re-extracting only if R2 imported-site publishing needs a
+separate repository; [ADR-0038](adr/0038-site-plugins-repository.md),
+[ADR-0064](adr/0064-architecture-review-hardening.md)). Each plugin is one
+directory: its `plugin.json`, its TypeScript and its synthetic DOM fixtures.
+A `plugin.json` may declare canonical domain aliases (e.g., `twitter.com` ->
+`x.com`) so one site does not split into duplicate filter slots. Through the
+[SitePlugin contract](#siteplugin-contract) it supplies DOM knowledge only:
+which elements are items, their bounded text, their identity, and where the
+host dims each one and places its minus control. The host in
+`content-filtering` renders the controls and the dimming and owns every
+behavior. A plugin makes no decisions: no inference, policy, persistence,
+presentation or settings logic.
 
 An imported plugin has no row above and no `sites` entry: its patterns and the
 elements it reads come from its own document.
@@ -144,6 +151,10 @@ not turned that site off, and it reads nothing until Safari allows unpolar on
 the site ([Choosing sites](#choosing-sites)).
 
 ## The site document
+
+**Deferred to R2, 2026-12-06 ([ADR-0055](adr/0055-inference-only-until-dss-2027.md)).**
+Imported site documents and the site-document engine below wait for the
+release after the June 2027 talk and are not shipped in R1.
 
 **[design choice]** An imported plugin is one JSON document. The app decodes it
 strictly: an unknown key, a duplicate key, a wrong type, a missing field or any
@@ -300,13 +311,16 @@ generated catalog keep listing bundled plugins only (GEN-01,
    API allows it (platform constraints above). The app cannot ask, so an
    imported site stays `NeedsSafariAccess` after its import, and after the user
    turns it on in the app, until the user uses the popup or Safari's settings.
-   Because a requested origin must already be declared, the manifest's optional
-   host access is exactly one entry, `https://*/*`, and nothing else: no
-   `http`, and no required host outside the catalog (SITE-01). It is optional,
-   so it grants nothing until the user agrees in Safari, and the extension
-   requests only the patterns of a saved imported document that is on, from
-   the user's press in the popup, never a wider pattern and never a pattern of
-   its own (SITE-02).
+   Because a requested origin must already be declared, **from R2 when
+   imported sites ship**, the manifest's optional host access is exactly one
+   entry, `https://*/*`, and nothing else: no `http`, and no required host
+   outside the catalog (SITE-01). **In R1, `optional_host_permissions` is
+   forbidden entirely** ([ADR-0064](adr/0064-architecture-review-hardening.md)):
+   only exact bundled hosts for `x` and `instagram` appear in the manifest.
+   In R2 it is optional, so it grants nothing until the user agrees in
+   Safari, and the extension requests only the patterns of a saved imported
+   document that is on, from the user's press in the popup, never a wider
+   pattern and never a pattern of its own (SITE-02).
 5. **Degraded, not guessed.** A rule that matches no element, or an element
    with no text, makes the engine report degraded extraction for that page: it
    dims nothing there, other plugins continue, and an empty extraction never
@@ -465,21 +479,29 @@ the user has seen it in the list.
    reveals everything it dimmed, stops observing and drops pending requests;
    the new preferences revision makes every older presentation command stale
    (REQ-REVEAL-PRECEDENCE). Turning a site on starts a new page session.
-4. **Switches and withdrawal made in the app.** The extension cannot be told
-   that the app wrote the store: the containing iOS app is not an RPC server
-   and the background is nonpersistent (see the platform constraints above).
-   The user leaves Safari to reach the app, so every open page becomes hidden
-   and then visible again. When a page becomes visible, its plugin sends the
-   background the preferences revision and consent record version it holds
-   (withdrawing the agreement is also done in the app). The background asks
-   the native extension for the current pair, one small message, and answers
-   `SiteStateChanged` if it differs. Every answer to the page also carries
-   the device's timeout and window of posts below the screen, and a newly started
-   background runs this check before its first `Activated`
-   ([section 29.9.1](29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache)). Until that answer arrives, a returning
-   page applies no new dimming and captures nothing, and items already dimmed
-   stay as they are. The check runs once per visibility change, never per
-   item.
+4. **Switches, filter edits and withdrawal made in the app [amended by
+   ADR-0064].** The extension cannot be told that the app wrote the store:
+   the containing iOS app is not an RPC server and the background is
+   nonpersistent (see the platform constraints above). When a page becomes
+   visible (`visibilitychange`) **or** when Safari regains window focus /
+   switches tabs (`windows.onFocusChanged`, `tabs.onActivated`,
+   `window.focus` — covering macOS and iPadOS Split View where Safari stays
+   visible side-by-side), its plugin/background checks a single combined
+   **effective state revision** covering `(preferencesRevision,
+   consentVersion, filterRevision, decisionSettingsRevision,
+   modelGeneration, importedSiteRevision)`. The background asks the native
+   extension for the current effective revision (one small message, throttled
+   to at most once per focus/visibility event) and sends `SiteStateChanged`
+   with the explicit transition action (`stopAndReveal`, `reEvaluateCached`
+   for threshold/hiding-answer edits, `reClassify` for question/answer/model
+   changes, or `updateWaitSettings`) whenever any component differs. Every
+   answer also carries the device's timeout and window of posts below the
+   screen, and a newly started background runs this check before its first
+   `Activated`
+   ([section 29.9.1](29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache)).
+   Until that answer arrives, a returning page applies no new dimming and
+   captures nothing, and items already dimmed stay as they are. The check
+   never runs per item.
 5. On a site that is off, the cost per page load is one small script, within
    its PERF-04 byte cap, and one message to the background. No native message
    is sent once the background holds the site states, except the one revision
@@ -571,10 +593,25 @@ model loader to plugin code.
   site or all filtering off, a model/policy generation change, or a change of
   the active tab, including a return to the same tab. Reveal and disable take
   precedence.
-- Render dim/reveal without deleting content or breaking keyboard/accessibility
-  access. Assert behavior rather than a particular color or DOM structure.
-- Missing/ambiguous text yields an explicit unsupported representation. A video's
-  available captions/title are text evidence, not audiovisual classification.
+- Render dim/reveal without deleting content, wrapping/moving React-owned
+  child nodes, or breaking keyboard/accessibility access. Use a non-invasive
+  attribute + CSS/Shadow-DOM host attached at a React-safe boundary, tracked
+  in a `WeakMap<Element, { itemId, contentRevision, state }>`: on any
+  `MutationObserver` event inside a dimmed container whose extracted `itemId`
+  or `contentRevision` changed (in-place DOM recycling on virtualized feeds
+  such as X and Instagram), synchronously strip dimming immediately before
+  scheduling new observation ([ADR-0064](adr/0064-architecture-review-hardening.md)).
+  Assert behavior rather than a particular color or DOM structure.
+- Separate **`EmptyText`** (valid item container found, caption/text absent —
+  normal on Instagram photo posts: skip inference and do **not** dim or mark
+  the page `Degraded`) from **`Degraded`** (supported view matched, zero
+  valid containers after feed load or structural extraction contract broken,
+  which dims nothing on that page while other plugins continue;
+  [ADR-0064](adr/0064-architecture-review-hardening.md)). Missing/ambiguous
+  text yields an explicit unsupported representation. A video's available
+  captions/title are text evidence, not audiovisual classification; on
+  Instagram, truncated `... more` captions and image/video-only posts are
+  disclosed as caption-only limits.
 - Bound extraction to the item text byte cap
   ([capture window](09-data-architecture.md#capture-window))
   before constructing a large page string. Apply cross-language Unicode and
@@ -611,9 +648,9 @@ each case gives the starting state, the event and the expected result:
 
 | Case | Given | When | Then |
 |---|---|---|---|
-| Fresh install | No stored preferences; X in the catalog | The user accepts the agreement and opens the popup | Filtering is on, X is on and not marked new, and it shows `NeedsSafariAccess` (or "On where Safari allows unpolar." while Safari's access is `unknown`) and reads nothing until Safari allows it |
-| Fresh install, allowed | As above, Safari allows x.com, no filter on x.com, the user chose to collect | A feed loads on x.com | The plugin reads items and shows the minus control, sends nothing to inference and dims nothing; the popup shows the no-filter line |
-| Fresh install, not collecting | As above, but the user chose not to collect | A feed loads on x.com | The plugin has no work: it reads nothing, shows no minus control and sends no message except its handshake and the revision check of item 4 of activation; the popup shows the no-filter line without "Minus still saves." |
+| Fresh install | No stored preferences; X and Instagram in the catalog ([ADR-0062](adr/0062-r1-bundles-x-and-instagram.md)) | The user accepts the agreement and opens the popup | Filtering is on, both X and Instagram are on and not marked new, each shows `NeedsSafariAccess` (or "On where Safari allows unpolar." while Safari's access is `unknown`) and reads nothing until Safari allows it |
+| Fresh install, allowed (R1 free inference) | As above, Safari allows x.com or instagram.com, no filter on that domain | A feed loads on x.com or instagram.com | The plugin has no work: it reads nothing, sends no inference request, dims nothing, and keeps only the revision check of item 4; the popup shows the no-filter line |
+| Fresh install, allowed (R2+ Premium collecting) | Premium access active, collection choice `on`, Safari allows x.com, no filter on x.com | A feed loads on x.com | The plugin reads items and shows the minus control, sends nothing to inference and dims nothing; the popup shows the no-filter line |
 | Agreement missing | Fresh install, agreement not accepted | A page loads on x.com | `Paused(agreementMissing)`; zero extracted items, native messages and minus controls |
 | Filtering off | X on | The user turns all filtering off | X shows `Paused(filteringOff)`; dimmed items are revealed; the site switches stay on |
 | Denied permission | X on; Safari set to Deny for x.com | A page loads on x.com | `NeedsSafariAccess`; no unpolar code reads the page; the stored choice is unchanged, and allowing it in Safari later starts the site without another unpolar switch |

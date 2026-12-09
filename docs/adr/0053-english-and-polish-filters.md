@@ -2,8 +2,11 @@
 type: ADR
 status: Proposed
 amends: "section 2.0 (2026-11-27: R1 is built for English content); section 33.7 (the open choice of the unit of the filter limits)"
+amended_by: "0064 (decision 5 retracted: exact pico-t token fit check required at save; storage window in UTF-8 bytes/chars)"
 ---
 # ADR-0053: R1 is built for English and Polish, and filters are limited in characters
+
+**Amended on 2026-12-09 by [ADR-0064](0064-architecture-review-hardening.md):** Decision 5 ("fits by construction" from character counts alone) is retracted because worst-case dense Polish diacritics/punctuation can exceed `n_ctx = 1,024` in `pico-t`, and the archived `33.7` script had stripped Polish diacritics. Filter save now runs an exact `pico-t` token fit check alongside character limits, and the model-independent storage window uses UTF-8 bytes/characters. The text below is kept as decided then.
 
 ## Context
 

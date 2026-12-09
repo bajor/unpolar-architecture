@@ -2,11 +2,11 @@
 
 This directory composes features into the iOS, iPadOS and macOS app and the
 Safari Web Extension. It holds wiring only: no decisions, no persistence logic.
-R1 wires local collection, model preparation, inference and import (ADR-0034).
-R1 has no iCloud sync: never add `device-sync`, CloudKit or an iCloud entitlement to
-R1, and from R2 only Premium capture sync of collected data uses CloudKit
-(ADR-0063). Never add training or `training-export` dependencies before R2
-(REL-01).
+R1 wires local model preparation, inference, user filters, consent and bundled
+sites (`x` and `instagram`; ADR-0055, ADR-0062, ADR-0064). Never add
+collection, model import, `device-sync`, CloudKit, an iCloud entitlement,
+training or `training-export` dependencies to R1 (ADR-0055, ADR-0058,
+ADR-0063, REL-01).
 
 - Build and test with `make apple-test DESTINATION=ios-simulator` or
   `DESTINATION=macos`. Use the `apple-build-verify`, `apple-debug` and
@@ -17,11 +17,14 @@ R1, and from R2 only Premium capture sync of collected data uses CloudKit
   not fix concurrency errors with blanket `@MainActor` or `@unchecked Sendable`.
 - On iPhone and iPad the message path is content script, then background script,
   then the native app extension. The containing app is not running while the
-  user browses. Do not route inference or capture through it.
-- Live inference runs only in the native extension handler, with the
-  platform's profile model that the containing app already verified and
-  prepared in the App Group container. The handler never downloads, prepares
-  or validates models. Load lazily, unload on memory warning, stay inside
+  user browses. Do not route inference through it.
+- Live inference runs only in the native extension handler, mapping bundled
+  default weights read-only directly from the signed bundle after verifying
+  the tiny `PreparationStamp` in the App Group container (never copying
+  bundled weights into App Group or holding open SQLite WAL locks in the
+  handler, ADR-0064). The handler never downloads, prepares or validates
+  models. Load lazily (decoupled from per-post timeout), unload on
+  `os_proc_available_memory()` pressure or memory warning, and stay inside
   `perf/budgets.yaml` and `perf/memory-ledger.yaml`.
 - Background script batches items; never send one native message per item.
 - Devices are restricted only by store settings (ADR-0026): capability keys,

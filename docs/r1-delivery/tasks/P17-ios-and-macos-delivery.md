@@ -30,10 +30,12 @@ task 024 and the build-once part of task 063.
 
 ## Deliver
 
-1. Add `unpolar-ios-delivery` and `unpolar-macos-delivery`, replacing the single
-   release pipeline of section 24.1 in the architecture. Each triggers on a
-   merge to `main` that affects its app and on a manual release build; neither
-   runs unmerged code.
+1. Align delivery with the single manual/tagged release policy of section
+   24.1 ([ADR-0064](../../adr/0064-architecture-review-hardening.md)):
+   independent iOS and macOS jobs (`unpolar-ios-delivery` and
+   `unpolar-macos-delivery`) trigger only on manual release invocation or a
+   release tag from `main` — never automatically publishing to TestFlight on
+   every `main` merge, and never running unmerged code.
 2. Build once per section 24.1: archive, export, write the task P16 manifest,
    seal, and verify the sealed payload at the start of every later step.
    Signing runs only on the release queue; PR workers hold no signing material.

@@ -47,8 +47,10 @@ Every scenario carries `@task-066c`.
   `ModelPreparation` targets and the `decisions` executable.
 - **B5.** Given a fixture history in which a merge to `main` raises
   `contract/VERSION`, when the pipeline's tagging step runs on it, then it
-  tags that version with no step that waits for an app release; given a
-  merge that leaves `VERSION` unchanged, then it tags nothing.
+  tags a MAJOR version with no step that waits for an app release; given a
+  docs-only merge that touches no shipped path, then it tags nothing
+  (reconciled with task 078b's MINOR release on shipped-path merges,
+  [ADR-0064](../../adr/0064-architecture-review-hardening.md)).
 
 ## Architecture scenarios
 

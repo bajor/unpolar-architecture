@@ -18,17 +18,20 @@ status: Planned
 
 ## Deliver
 
-1. Implement `ModelPreparation`: verify digests, write artifacts to a
-   container directory the caller names, run the self-check (load, the
-   option-code check, one fixture decision) and write the preparation stamp.
-2. Make `PreparationStamp` hold the artifact digest, the app build number, the
-   `ArtifactValidation` version, the OS build, the runtime and tokenizer
-   versions and `n_ubatch`, which moves the readouts
-   ([section 30.2](../../30-inference-placement.md#302-shared-design)), with
+1. Implement `ModelPreparation`: verify digests, run the self-check (load,
+   the option-code check, one fixture decision) and write the tiny
+   preparation stamp into the App Group container. Map bundled defaults
+   directly read-only from the signed bundle rather than duplicating
+   576–812 MB into App Group ([ADR-0064](../../adr/0064-architecture-review-hardening.md)).
+2. Make `PreparationStamp` hold the artifact digest, the `ArtifactValidation`
+   version, the runtime binary digest, the tokenizer digest and `n_ubatch`
+   (intentionally omitting `OS build` and `app build number` so routine OS
+   patches and selector updates do not silently pause filtering;
+   [section 30.2](../../30-inference-placement.md#302-shared-design)), with
    a pure comparison against the caller's compiled constants that needs no
    model bytes.
-3. Return `NeedsPreparation` on any mismatch, so that a caller can refuse to
-   map the artifact.
+3. Return `NeedsPreparation` on any mismatch, so that a caller refuses to
+   map the artifact and sets a Safari extension toolbar badge.
 
 ## Verification and evidence
 

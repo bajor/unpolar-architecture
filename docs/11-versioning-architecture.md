@@ -13,7 +13,7 @@ framework or use Git/Entire as an application data store.
 | Subject | Version/identity | Recovery and compatibility |
 |---|---|---|
 | Feedback | Immutable operation ID/digest plus observed causal heads | Duplicate delivery is idempotent; undo is explicit; missing predecessor remains pending; conflicts are explicit |
-| Settings and filters | Revision with causal predecessor; each filter keeps a stable `FilterId` and a question digest | Pure validation; concurrent incompatible edits require explicit resolution; restore appends a new revision; a changed question makes its cached probabilities stale |
+| Settings and filters | Device-local immutable revision; each filter keeps a stable `FilterId` and per-question digests ([ADR-0063](adr/0063-icloud-syncs-only-collected-data.md)) | Pure validation and atomic file replacement per device; never synced or merged; a changed question makes its cached probabilities stale |
 | Dataset | Exact snapshot membership/digests and projection revision | Reproduce the same input independently; new/unsynced events do not mutate an in-flight snapshot |
 | Model tuple | Weights (stock or fused), tokenizer, chat template, calibration file, runtime/quantization, profile and purpose digests and the basal lineage (base and any fused adapter); derived artifacts add the parent primary digest | Validate as one tuple; preserve previous valid tuple; compatibility rechecked on rollback |
 | Activation | Device-local monotonically advancing generation | Compare-and-swap and crash journal; remote metadata never silently selects active weights |

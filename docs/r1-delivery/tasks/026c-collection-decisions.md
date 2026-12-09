@@ -21,10 +21,14 @@ the decisions before any collection code encodes a placeholder.
 
 ## Deliver
 
-**[2026-12-06]** Steps 1 and 2 wait with redaction ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)); in R1 this card
-delivers step 3, where the storage window is the state window that
-`DecisionKit` cuts with the active model's own tokenizer, so
-`storage_token_limit` is counted in that model's tokens
+**[2026-12-06, amended 2026-12-09 by ADR-0064]** Steps 1 and 2 wait with
+R2+ Premium redaction ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md),
+[ADR-0058](../../adr/0058-premium-collection-and-training.md)); in R1 this
+card delivers step 3 only: the model-independent state/storage window in
+UTF-8 bytes and Unicode characters (`storage_char_limit`,
+`item_text_byte_cap`) and filter limits verified against the corrected
+33.7 re-run with real Polish diacritics, paired with exact `pico-t` token
+fit checking at filter save
 ([section 30.5](../../30-inference-placement.md#305-filters-at-inference) item 2).
 
 1. Record the owner's redaction p95 budget in section 31.2 step 3, replacing
@@ -72,7 +76,8 @@ the timeout and the `redactor` entry stay undecided.
 
 ## Acceptance
 
-Section 31.2 names the background queue's bound, a timeout and a
-`redactor` entry that the floor devices meet with all three finders; the capture profile's storage-token
-limit and counting rule are recorded and DEC-02 can accept them; tasks 027 and
-029 implement decided values, not placeholders.
+For R1, the model-independent character/byte storage window and filter
+limits are recorded from the corrected 33.7 re-run, filter save enforces an
+exact `pico-t` token fit check, and DEC-02 accepts them. Steps 1 and 2
+(redaction queue bound, timeout and `redactor` ledger entry) stay deferred
+with Premium collection for R2+.

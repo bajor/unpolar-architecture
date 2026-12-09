@@ -81,6 +81,15 @@ Since 2026-12-09 R1 has no iCloud sync at all, and from R2 iCloud carries
 only Premium collected data: no setting syncs, and the collection choice
 and retention policy stay on each device
 ([ADR-0063](docs/adr/0063-icloud-syncs-only-collected-data.md)).
+Later on 2026-12-09 [ADR-0064](docs/adr/0064-architecture-review-hardening.md)
+hardened the architecture from the full review: `blas-scratch` marked steady
+with headroom-based governor thresholds, model load decoupled from per-post
+timeouts, atomic R1 file persistence (no SQLite WAL in extension handlers),
+`PreparationStamp` without OS/app build and read-only bundled weights,
+visual `boundingClientRect` ordering and `Window` piggybacking, X canonical
+domain aliasing and Instagram `EmptyText` separation, R1/Free vs Premium
+legal split, `unpolar-sites` folded into `unpolar` for R1, and streamlined
+R1 gates with native Swift Testing/Vitest instead of external Swift Gherkin.
 After approval this content moves into the product monorepo `et/unpolar/unpolar` as
 `docs/architecture/` ([roadmap](docs/25-roadmap.md)).
 

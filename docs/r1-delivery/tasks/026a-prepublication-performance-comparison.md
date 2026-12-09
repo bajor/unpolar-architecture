@@ -7,7 +7,7 @@ status: Planned
 ---
 # 026a. Qualify R1 pre-publication performance comparisons
 
-**[design choice]** Extend the first-app measurements into repeatable collection checks.
+**[design choice]** Extend the first-app measurements into repeatable R1 inference checks.
 
 ## Read first
 
@@ -18,10 +18,12 @@ status: Planned
 
 ## Deliver
 
-1. Extend tasks 018/026's native commands and task P09's history to compare
-   pinned main/candidate builds across the required physical rows. Qualify only
-   delivered launch/idle, inert extension and synthetic bridge/workload cases now;
-   each later feature adds its real cases before its own publication.
+1. Extend task 018's native commands and task P09's history to compare
+   pinned main/candidate builds across the required physical rows (run on
+   `main`, nightly, release and explicit perf branches — not blocking docs-only
+   commits or local `pre-push`, [ADR-0064](../../adr/0064-architecture-review-hardening.md)).
+   Qualify delivered launch/idle, inert extension and synthetic bridge/workload
+   cases now; group I adds real inference workloads before qualification.
 2. Measure noise/repeatability and protect applicable absolute/regression budgets.
    Keep synthetic fixtures, workload, OS/tool, power and build/source identities
    explicit. Initial new-workload baselines do not substitute for existing comparisons.
@@ -43,8 +45,8 @@ officially. Record all missing measurements as blocked, never zero-cost results.
 
 ## Stop conditions
 
-Do not widen tolerances to pass, substitute simulators, reset baseline to candidate,
-or add model workloads. Missing hardware/access stays an explicit owner blocker.
+Do not widen tolerances to pass, substitute simulators or reset baseline to
+candidate. Missing hardware/access stays an explicit owner blocker.
 
 ## Acceptance
 

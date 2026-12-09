@@ -34,7 +34,7 @@ modules:
     kind: feature
     languages: [swift]
     depends_on: [shared-contracts]
-    requirements: [REQ-MODEL-CHOICE, REQ-MODEL-ATOMIC, REQ-LOCAL-INFERENCE, REQ-ONE-TRAINING, REQ-COMMERCIAL-USE, REQ-USER-MODELS, REQ-FREE, REQ-BASAL-MODELS, REQ-RUNTIME-PROMPTS, REQ-ENCRYPTED-TRANSIT, REQ-MEASURED-RELEASE, REQ-MODEL-COMPARISON]
+    requirements: [REQ-MODEL-CHOICE, REQ-MODEL-ATOMIC, REQ-LOCAL-INFERENCE, REQ-COMMERCIAL-USE, REQ-USER-MODELS, REQ-FREE, REQ-BASAL-MODELS, REQ-RUNTIME-PROMPTS, REQ-ENCRYPTED-TRANSIT, REQ-DETERMINISTIC-INFERENCE]
     release: R1
     device_perf: true
   # No decision runtime module: the engine and the model import contract are
@@ -57,7 +57,7 @@ modules:
     kind: feature
     languages: [swift, typescript]
     depends_on: [shared-contracts, consent]
-    requirements: [REQ-AGENCY, REQ-SENSITIVE-BY-DEFAULT, REQ-SITE-CHOICE, REQ-IMPORTED-SITES, REQ-USER-FILTERS, REQ-COLLECTION-CHOICE]
+    requirements: [REQ-AGENCY, REQ-SENSITIVE-BY-DEFAULT, REQ-SITE-CHOICE, REQ-IMPORTED-SITES, REQ-USER-FILTERS, REQ-CONFIG-SYNC]
     release: R1
     device_perf: false
   - id: content-filtering
@@ -65,7 +65,7 @@ modules:
     kind: feature
     languages: [swift, typescript]
     depends_on: [shared-contracts, model-management, filter-settings]
-    requirements: [REQ-REVEAL-PRECEDENCE, REQ-LOCAL-INFERENCE, REQ-EFFICIENCY, REQ-SITE-CHOICE, REQ-IMPORTED-SITES, REQ-RUNTIME-PROMPTS, REQ-USER-FILTERS, REQ-COLLECTION-CHOICE]
+    requirements: [REQ-REVEAL-PRECEDENCE, REQ-LOCAL-INFERENCE, REQ-EFFICIENCY, REQ-SITE-CHOICE, REQ-IMPORTED-SITES, REQ-RUNTIME-PROMPTS, REQ-USER-FILTERS, REQ-DETERMINISTIC-INFERENCE]
     release: R1
     device_perf: true
     # Which plugins of the pinned et/unpolar/unpolar-sites package this

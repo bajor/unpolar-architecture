@@ -44,12 +44,11 @@ to the code tested, and blocks trail creation when a result is missing.
    OS, tools and workload. A changed OS or tool records a new baseline
    explicitly, never a comparison. Compute each metric's delta with the noise
    handling of section 29.8 and compare it with `max_regression_pct`.
-3. Rule: while a runnable app exists, every trail creation and pushed update
-   needs fresh runs of every delivered workload on all three devices for the
-   exact code. Remove section 29.8.1's docs-only not-applicable outcome; only a
-   commit with no runnable app target records not applicable, which the check
-   verifies from the build graph. Update section 29.8.1, PERF-09 and the root
-   `AGENTS.md` together.
+3. Rule **[amended 2026-12-09 by ADR-0064]**: physical 3-device runs of
+   delivered workloads execute on `main`, nightly, release and explicit
+   perf/engine branches — never blocking local `pre-push` or docs-only /
+   non-app-closure commits. Preserve section 29.8.1's `docs-only` and
+   `pre-app` not-applicable outcomes verified from `tools/repo affected`.
 4. Extend `make check-r1-performance` to fail on a missing device record, a
    record for other code, a missing baseline or a regression past tolerance.
    It judges, per device and workload, the newest record for the pushed

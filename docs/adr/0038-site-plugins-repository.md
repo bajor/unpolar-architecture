@@ -2,11 +2,18 @@
 type: ADR
 status: Proposed
 amends: "0019 (all product code in one monorepo), 0028 (where bundled plugins live and where their identity is written) and 0035 (item 8, publishing no documents, and where the site-document engine lives)"
-amended_by: "0044 (R1 bundles only x); 0062 (R1 bundles x and instagram)"
+amended_by: "0044 (R1 bundles only x); 0062 (R1 bundles x and instagram); 0064 (R1 plugins folded into et/unpolar/unpolar, separate sites repo deferred to R2)"
 ---
 # ADR-0038: Site plugins are their own repository, published on entire.com
 
 **Amended on 2026-11-29 by [ADR-0044](0044-r1-bundles-only-x.md):** R1 bundles only `plugins/x`; `plugins/youtube` is a later site with no release scheduled. The text below is kept as decided then.
+
+**Amended on 2026-12-09 by [ADR-0064](0064-architecture-review-hardening.md):**
+for R1, the two bundled plugins (`x` and `instagram`) live inside
+`et/unpolar/unpolar` under `features/content-filtering/sites/` to avoid
+multi-repo lock/CI duplication; extracting `et/unpolar/unpolar-sites` waits
+for R2 if imported-site document publishing requires an independent
+repository.
 
 **Amended on 2026-12-08 by [ADR-0062](0062-r1-bundles-x-and-instagram.md):**
 R1 bundles X and Instagram; this replaces ADR-0044's X-only scope. YouTube

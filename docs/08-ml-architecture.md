@@ -445,10 +445,13 @@ hateful or non-hateful, under CC BY 4.0 **[verified, 2026-11-30]**
 note, section 4). Each case is asked one fixed yes or no question in its own
 language, and the statistic is the mean of the two languages' separation.
 The question texts and the suite's digests are part of the metrics version.
-Only `measure` reads the suite: it never trains or calibrates a model
-(MEAS-01). Its authors describe it as a diagnostic that complements tests on
-real posts. Here a drop shows that training damaged an ability the original
-had; a pass does not show that the model answers other questions well.
+Only `measure` reads the suite: it never trains or calibrates a model (MEAS-01).
+**[design choice, ADR-0064]** Immutable HateCheck probabilities are cached by
+`(model_tuple_hash, retention_suite_digest)` so each release is scored once
+rather than O(N_releases) times; card `L1-04` evaluates statistical power of
+the three 95% lower bounds before locking constants ([section 18](18-risks-and-unknowns.md)).
+Its authors describe it as a diagnostic complementing tests on real posts: a
+drop shows damaged ability; a pass does not show answers to other questions.
 
 **Verdict [design choice].** For each gated statistic the framework takes the
 difference, candidate minus original, on the same items, and the one-sided
@@ -660,23 +663,15 @@ tokenizer family and format-2 contract, so it is asked the same filters
 [ADR-0032](adr/0032-basal-runtime-prompts.md)). The derived model never reads
 a gold answer. The spike (30.10) chooses one of two kinds once:
 
-- **Trim (first choice).** No corpus is needed. `pico-t` keeps every byte
-  token, the chat template's control tokens, the 255 format-2 codes and every
-  token whose text uses only Latin letters (Polish diacritics included),
-  digits, punctuation, whitespace or emoji and whose BPE merge rank is at
-  most a cut-off set for about 40,000 kept tokens; it then
-  adds every token and merge on the merge chain of each kept token, so the
-  kept set is closed under its merges, and drops the other embedding rows
-  and merges. **[measured, M-2026-11-24]** Applied to stock pico the rule
-  keeps 40,000 of 248,320 tokens and 39,433 of 247,587 merges at cut-off
-  merge rank 39,905, with all 256 byte tokens, all 33 control and
-  user-defined tokens and all 255 option codes, and writes a 575,619,136-byte
-  artifact. Q8_0 stores 1,088 bytes per 1,024-value row, so whole rows of the
-  tied `token_embd.weight` are sliced without requantizing, and the two models
-  return bit-identical probabilities when they are fed the same token pieces.
-  It runs once per primary: once for the
-  stock base, and once for each dataset-tuned or personal Mac model, whose
-  fused weights it trims the same way. No training runs for iOS.
+- **Trim (first choice, ADR-0064).** No corpus is needed. `pico-t` keeps all
+  256 byte tokens, 33 control tokens, 255 format-2 codes and a Polish+English
+  balanced Latin subset (~40,000 tokens, preserving Polish subwords/diacritic
+  merges rather than raw global merge rank, which inflated Polish 1.39–1.45x
+  and shifted answers up to 0.384 in M-2026-11-24), closed under merges.
+  **[measured, M-2026-11-24 baseline]** Global rank 39,905 kept 40,000/248,320
+  tokens, 39,433/247,587 merges and 575,619,136 bytes. Q8_0 slices whole rows
+  of `token_embd.weight` without requantizing (bit-identical on identical token
+  pieces). Runs once per primary; no iOS training.
 - **Distill (fallback).** When `pico-t` misses the iPhone budgets: a student
   with fewer layers of pico's architecture (keeping the 3:1 ratio of
   linear-attention to attention layers), initialized from pico's layers and
@@ -693,17 +688,14 @@ a gold answer. The spike (30.10) chooses one of two kinds once:
   came from. A larger kept set narrows the gap (100,000 tokens cuts the Polish
   inflation to 1.16 times) and does not fit the caps
   ([section 29.3](29-device-performance.md#293-budgets-and-hard-caps)).
-- **Calibration of a trim.** Because of the row above, `pico-t` carries its
-  own calibration file, refit against its own GGUF, rather than its primary's,
-  and its derivation record names that file's digest. MODEL-05 keeps the
-  exact-pieces check as a correctness test of the trim and reports the
-  divergence over the fixture corpus as each model tokenizes it
-  ([section 20](20-enforcement.md#203-gate-catalog)); the product owner sets
-  the divergence that is acceptable for `pico-t` of the stock base, which is
-  an original and is not gated by 8.9. A `pico-t` of a trained primary is
-  also measured against the original iPhone and iPad model (8.9). From R2
-  every record holds the originals' own values on the retention suite, which
-  shows what the trim costs there; that number gates nothing in R1.
+- **Calibration of a trim (ADR-0064).** In R1 (`No corpus`, [ADR-0055](adr/0055-inference-only-until-dss-2027.md)),
+  stock `pico-t` ships with its primary's stock temperatures (no refit corpus
+  in R1; `ADR-0060` help omits refit-calibration claims). From R2, trained
+  `pico-t` refits its calibration file on its own GGUF and records its digest.
+  MODEL-05 keeps exact-pieces correctness and reports corpus divergence
+  ([section 20](20-enforcement.md#203-gate-catalog)); owner sets acceptable
+  divergence for stock `pico-t`. Trained `pico-t` is measured against the
+  original iOS model (8.9).
 
 ```text
 Legend: --> produces or feeds; [ ] artifact or data; ( ) pipeline step.

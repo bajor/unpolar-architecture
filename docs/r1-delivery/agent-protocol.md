@@ -19,16 +19,19 @@ the repository's AGENTS.md. The [index](README.md) owns task order and grouping.
   the [release matrix](../25-roadmap.md#254-releases-after-bootstrap) and the
   task's source sections. Link to their rules; do not redefine REQ IDs.
 - Implement only R1 functionality. Since
-  [ADR-0055](../adr/0055-inference-only-until-dss-2027.md) (2026-12-06) R1 is
-  inference only: the agreement, the X site controls, inference, dimming and
-  reveal, user filters with "Try it" on typed text, and the scheduled prebuilt
-  defaults as its only model assets. Do not run a card whose status is
-  `Deferred` or `Withdrawn`, and leave out the steps of a kept card that build or verify
-  collection, redaction, imported sites, model import or iCloud sync. Keep
-  `feedback-collection`, `device-sync`, `training-export`, training,
-  distillation and Premium out of the app and its dependency closure, and add
-  no other model asset or iCloud entitlement (REL-01,
-  [ADR-0063](../adr/0063-icloud-syncs-only-collected-data.md)).
+  [ADR-0055](../adr/0055-inference-only-until-dss-2027.md) (2026-12-06) and
+  [ADR-0062](../adr/0062-r1-bundles-x-and-instagram.md) (2026-12-08), R1 is
+  inference only: the agreement, the X and Instagram site controls, inference,
+  dimming and reveal, user filters with "Try it" on typed text, and the
+  scheduled prebuilt defaults as its only model assets. Do not run a card
+  whose status is `Deferred` or `Withdrawn`, and leave out the steps of a
+  kept card that build or verify collection, redaction, imported sites, model
+  import or iCloud sync. Keep `feedback-collection`, `device-sync`,
+  `training-export`, training, distillation and Premium out of the app and
+  its dependency closure, and add no other model asset, iCloud entitlement or
+  `optional_host_permissions` in R1 (REL-01, SITE-01,
+  [ADR-0063](../adr/0063-icloud-syncs-only-collected-data.md),
+  [ADR-0064](../adr/0064-architecture-review-hardening.md)).
 - Use [feature ownership and allowed dependencies](../05-monorepo.md#56-allowed-dependencies).
   Keep decisions in their authoritative feature; use composition for wiring.
 - Prefer native platform capabilities, existing code and maintained dependencies.
@@ -37,10 +40,10 @@ the repository's AGENTS.md. The [index](README.md) owns task order and grouping.
 - Gaps in mandatory rules need a gate in the
   [catalog](../20-enforcement.md#203-gate-catalog) before implementation relies
   on them. Proposed task checks are not executed evidence.
-- Each implementation card is followed by its BDD follow-up card, which
-  verifies the merged task with Gherkin scenarios; the
-  [follow-up protocol](bdd-follow-ups.md#order) sets which cards wait for it.
-  A follow-up applies this protocol like any other card.
+- Behavioral acceptance scenarios (`BDD-01`, [follow-up protocol](bdd-follow-ups.md))
+  are written as native Swift Testing (`@Test`), Vitest and XCUITest tests
+  inside each implementation PR rather than blocking on a separate Swift 6
+  Gherkin `.feature` runner ([ADR-0064](../adr/0064-architecture-review-hardening.md)).
 
 ## Start a task
 

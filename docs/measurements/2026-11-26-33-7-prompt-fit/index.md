@@ -43,6 +43,16 @@ Tools: [`prompt_fit.py`](../2026-11-26-section-33-harness/source/prompt_fit.py)
 and
 [`prompt_fit_limits.py`](../2026-11-26-section-33-harness/source/prompt_fit_limits.py).
 
+**[Erratum, 2026-12-09, ADR-0064]** Inspection of the archived
+`prompt_fit.py` (lines 30–38, 68, 75–78, 96) found that it stripped every
+Polish diacritic (`bytes_per_char == 1.000`) and padded with ASCII `"x"`,
+which does not match `evidence/33-7-filter-limits.json`
+(`bytes_per_char_question: 1.087`). Moreover, worst-case allowed strings of
+dense Polish diacritics and punctuation can exceed `n_ctx = 1,024` under
+character limits alone. Experiment 33.7 must be re-run with real diacritic
+and worst-case punctuation inputs and the exact reproducing script committed;
+filter construction now enforces an exact `pico-t` token fit check.
+
 ## 2. The whole prompt against `n_ctx` 1,024
 
 Tokens of the whole prompt, `pico-t`, longest allowed filter. **[measured]**

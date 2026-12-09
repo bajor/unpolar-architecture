@@ -37,15 +37,17 @@ already holds for the release, so it cannot state something the app does not.
      and purpose, and each release's manifest and notes (task P16), so a
      reader can match a release to its source commits.
    - **How it works:** models run on the device, the user writes their own
-     filters, collection is the user's choice, and that R1 keeps everything
-     on the device and syncs nothing through iCloud, with links to `docs/architecture/` and the user guide.
+     filters, and R1 stores nothing the user browses and syncs nothing
+     through iCloud ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md),
+     [ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md)), with
+     links to `docs/architecture/` and the user guide.
    - **Data:** the Privacy Policy, Terms and AI notice of the current
      release, rendered from `platform/apple/legal/`. No other page words a
      data rule again; it links to the policy section instead.
    - **Licenses:** Apache-2.0 for the code, the generated Acknowledgements,
      and for each bundled model its license, attribution, source (upstream
-     repository and revision, or the training-repository tag that derived
-     it) and SHA-256, read from the release manifest.
+     repository and revision, or the `et/unpolar/unpolar-inference` tag that
+     derived `pico-t` in R1) and SHA-256, read from the release manifest.
 3. The pages run no script, hold no form or embed, set no cookie and load
    nothing from another host: no analytics, fonts or images. The site says
    so, and states what its host logs: GitHub Pages logs each visitor's IP

@@ -25,11 +25,11 @@ framework waits with the Premium program.
 
 | Buildkite pipeline | Trigger | Steps file | Scope |
 |---|---|---|---|
-| `unpolar` | Every push to a trail branch and to `main` | `.buildkite/pipeline.yml` then generated `.buildkite/steps.yml` | Affected closure on branches, including PERF-09 on all required devices; everything on `main` |
-| `unpolar-nightly` | Schedule, 02:00 UTC | `.buildkite/nightly.yml` | Everything, full mutation, full device matrix, PERF-02 and PERF-09 |
-| `unpolar-release` | Manual | `.buildkite/release.yml` | Archive, signing, App Store validation, required device rows including PERF-09, battery sustained runs, human block steps |
+| `unpolar` | Every push to a trail branch and to `main` | `.buildkite/pipeline.yml` then generated `.buildkite/steps.yml` | Affected closure on branches (R1-Essential gates; docs-only selects `docs` only, never device runs); everything including `PERF-09` on `main` ([ADR-0064](adr/0064-architecture-review-hardening.md)) |
+| `unpolar-nightly` | Schedule, 02:00 UTC | `.buildkite/nightly.yml` | Everything, full mutation (`MUT-01`), formal checks (`FORM-01`), full device matrix, PERF-02 and PERF-09 |
+| `unpolar-release` | Manual (single authoritative release pipeline; P17 aligns here rather than auto-uploading to TestFlight on every `main` merge, [ADR-0064](adr/0064-architecture-review-hardening.md)) | `.buildkite/release.yml` | Archive, signing, App Store validation, required device rows including PERF-09, battery sustained runs, human block steps |
 | `unpolar-model-artifact` | Manual, or triggered by a derivation run in the training repository with the candidate URL, SHA-256 and profile | `.buildkite/model-artifact.yml` | One model candidate: the pinned `decisions check` (MODEL-01, MODEL-04, DEC-02, DEC-01, MODEL-05, TOK-01), the measurement record of a trained model (MEAS-01), BUDGET-03, LIC-01, load increment, PERF-01 on the floor devices in this product's handler, approval block |
-| `unpolar-pin-bump` | Schedule, every hour, and manual | `.buildkite/pin-bump.yml` | Stops when no DecisionKit release on the inference `main` is newer than the pin; otherwise moves the pin to the newest one on `bump/decisionkit`, whose own `unpolar` build runs everything, and merges a MINOR bump that PIN-01 accepts through `entire trail merge` once that build passes ([ADR-0052](adr/0052-engine-releases-flow-into-the-app.md)) |
+| `unpolar-pin-bump` | Manual or scheduled weekly (not hourly, avoiding continuous full-repo root-set rebuilds; [ADR-0064](adr/0064-architecture-review-hardening.md)) | `.buildkite/pin-bump.yml` | Stops when no DecisionKit release on the inference `main` is newer than the pin; otherwise moves the pin to the newest one on `bump/decisionkit`, whose own `unpolar` build runs everything, and merges a MINOR bump that PIN-01 accepts through `entire trail merge` once that build passes ([ADR-0052](adr/0052-engine-releases-flow-into-the-app.md)) |
 
 Drafts that pass the Buildkite schema validator (runtime behavior not
 executed): [PR steps](specs/steps.example.yml), [nightly](specs/nightly.example.yml),

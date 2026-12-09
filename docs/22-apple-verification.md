@@ -150,14 +150,17 @@ not a promise.
 isolated test configuration and controlled fixture host. Its catalog/manifest are
 fixture inputs, not the live site catalog. The route uses no personal account or
 user text, adds no production consent bypass, and is checked for exclusion from
-Release under SITE-01/REL-01. Synthetic DOM journeys use this test route. Sealed
-release journeys instead use owner-approved synthetic posts on
-the real permitted X site, with recorded navigation and expected results.
-The owner supplies or explicitly authorizes that content; the agent does not create
-accounts or publish it implicitly. No DNS spoofing, proxy or app permission change
-is needed. Tasks 049/059 qualify these real-site journeys, including workload
-repeatability. If suitable content/access is unavailable, their release evidence is
-blocked. A test-variant result cannot stand in for a sealed-payload result.
+Release under SITE-01/REL-01. Synthetic DOM journeys use this test route. Sealed release journeys instead
+use either owner-supplied dedicated test accounts on the real permitted
+**X and Instagram** sites ([ADR-0062](adr/0062-r1-bundles-x-and-instagram.md))
+or a signed test-harness build sharing the exact compiled binary and model
+payload for repeatable scroll benchmarks plus a live-site smoke check on the
+sealed Release archive ([ADR-0064](adr/0064-architecture-review-hardening.md)).
+The owner supplies or explicitly authorizes that access; the agent does not
+create accounts or publish content implicitly. Active R1 tasks **075 and
+079** (replacing deferred tasks 049/059) qualify these journeys for both X
+and Instagram. If suitable access is unavailable, their release evidence is
+blocked.
 
 ## 22.4 Compatibility matrix and performance decisions
 

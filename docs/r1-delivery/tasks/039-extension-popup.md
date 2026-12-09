@@ -32,7 +32,9 @@ status: Planned
 Use fixture catalogs for popup command/state checks; the live catalog is still
 empty. Verify popup opening and empty/unsupported-tab behavior in real Safari.
 Cover missing agreement, denied access, failed command and stale response with
-fixtures; task 049 supplies the first real-site switching journey.
+fixtures; active task 075 supplies the first real-site switching journey on
+both X and Instagram ([ADR-0062](../../adr/0062-r1-bundles-x-and-instagram.md),
+[ADR-0064](../../adr/0064-architecture-review-hardening.md)).
 
 ## Stop conditions
 

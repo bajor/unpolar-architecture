@@ -2,8 +2,16 @@
 type: ADR
 status: Proposed
 supersedes: "0044"
+amended_by: "0064 (X canonical domain alias + mobile.x.com; Instagram Home/permalink scope and EmptyText vs Degraded; R1 sites inside et/unpolar/unpolar)"
 ---
 # ADR-0062: R1 bundles X and Instagram
+
+**Amended on 2026-12-09 by [ADR-0064](0064-architecture-review-hardening.md):**
+X declares canonical domain aliasing (`twitter.com` -> `x.com`) and includes
+`mobile.x.com`/`www.x.com`; Instagram scopes R1 to Home feed and single-post
+permalinks and separates `EmptyText` (skip without `Degraded`) from
+`Degraded`; and in R1 both plugins live inside `et/unpolar/unpolar` under
+`features/content-filtering/sites/`. The text below is kept as decided then.
 
 ## Context
 

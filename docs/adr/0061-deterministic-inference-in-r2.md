@@ -1,8 +1,11 @@
 ---
 type: ADR
 status: Proposed
+amended_by: "0064 (DEC-03 enforces bit-exactness on repeated executions of the canonical production path)"
 ---
 # ADR-0061: Deterministic inference on each device in R2
+
+**Amended on 2026-12-09 by [ADR-0064](0064-architecture-review-hardening.md):** `DEC-03` enforces bit-exact repeatability across repeated runs of the canonical production path (fixed split/chunk boundaries) rather than cross-path equality between unsplit whole-prompt decode and `llama_memory_seq_cp`. The text below is kept as decided then.
 
 ## Context
 

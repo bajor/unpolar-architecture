@@ -20,8 +20,8 @@ profiles:
         charge: steady
         load: pico-t
         max_bytes: null
-        ledger_sum_bytes: 115776646
-        source: engine_peak_mb of the pinned contract's ios-decision profile, null until the qualifying tier; ledger_sum_bytes is the contract's engine ledger, steady 88876646 plus the 26900000 BLAS scratch transient
+        ledger_sum_bytes: 119176646
+        source: engine_peak_mb of the pinned contract's ios-decision profile, null until the qualifying tier (33.4); ledger_sum_bytes is the contract's engine ledger, all steady including the retained 26900000 BLAS scratch and M-2026-11-27 floor iPhone overhead (119.18 MB, ADR-0064); O07 pulls into R1 if 33.4 leaves < 6 MB headroom
       - id: result-cache
         owner_module: content-filtering
         kind: cache

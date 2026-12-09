@@ -141,9 +141,12 @@ this device's rows.
 There are no labels. The `dataset-index` header names the filter revision the
 export was taken from and how many filters it carries; one `dataset-filter`
 record per filter the user kept in the preview follows the part records, with
-its registrable domain, its question, answers in order,
-hiding answers, threshold, active flag and origin (a suggestion also names
-its release digest). Answers travel as their texts and hiding answers as the
+its canonical registrable domain, active flag, origin (a suggestion also
+names its release digest), and its ordered `questions` array (1 question on
+iPhone/iPad, 1 to 3 questions on Mac; each question carrying its question
+text, answers in order, hiding answers and threshold;
+[ADR-0056](adr/0056-filters-stay-on-their-device.md),
+[ADR-0064](adr/0064-architecture-review-hardening.md)). Answers travel as their texts and hiding answers as the
 texts of the hiding `AnswerId`s: a filter's answer texts are distinct under
 the bounded-text Unicode rule, so each text names exactly one answer, and a
 release's suggestion is mapped back the same way by `AddSuggestion`
@@ -161,8 +164,10 @@ separately. Never truncate, sample away rows or require deletion to fit an expor
 
 1. Write `snapshot.jsonl`: one `dataset-index` header followed by one
    `dataset-part` record per batch, in zero-based `batch_index` order, then one
-   `dataset-filter` record per exported filter, ordered by site ID and then
-   by position. The wire
+   `dataset-filter` record per exported filter, ordered by canonical
+   `domain` in ASCII lexicographical order
+   ([ADR-0045](adr/0045-one-filter-per-domain.md),
+   [ADR-0064](adr/0064-architecture-review-hardening.md)). The wire
    schema defines both records. Each part binds its batch ID, exact encoded byte
    count, example count and SHA-256. Indices are contiguous; IDs are unique; header
    counts equal the actual totals. The snapshot digest hashes the exact index
@@ -319,20 +324,25 @@ has no training credentials and never downloads or prepares models.
    path for OS/runtime re-preparation. Do not exclude the only copy of a personal
    source without a recoverable user export. An OS or runtime change requires
    revalidation through the preparation stamp, not blind reuse.
-4. For an explicit user activation, coordinate app/extension access with the same
-   cross-process transaction store. A durable SQLite transaction checks expected
-   generation and commits `active_release`, `previous_release`, new generation
-   and a journal row `{from, to, generation, state: committed}` together. Version
-   files are durable before commit; no overwriting active files. A crash before
-   commit keeps the old row; after commit startup revalidates the selected files.
+4. For an explicit user activation, coordinate app/extension access using
+   atomic versioned state files in the App Group container via
+   `NSFileCoordinator` + rename (`.completeFileProtection`, zero persistent
+   SQLite WAL or `flock` locks in the extension handler, preventing iOS
+   `0xdead10cc` suspension crashes;
+   [ADR-0064](adr/0064-architecture-review-hardening.md)). Version files are
+   immutable and durable before committing `active_release`,
+   `previous_release` and the new monotonic generation; no overwriting active
+   files. A crash before commit keeps the old state; after commit startup
+   revalidates the selected files.
 5. Each handler batch pins one generation. To change it, finish/cancel the old
    batch, unload the old model, then load the new tuple on the serial executor;
    never keep two generations resident beyond the memory cap. Stale results
    cannot present. A load failure records `unavailable`; the app offers explicit
-   rollback, which uses the same transaction with a new generation. No silent
+   rollback, which uses the same atomic commit with a new generation. No silent
    change to another personal model. Garbage collection keeps active/previous
-   versions. Readers hold shared cross-process leases; deletion needs an exclusive
-   lease proving no reader still uses that version.
+   versions and deletes older immutable version directories on containing-app
+   launch after observing no active handler PID or tombstone grace period (no
+   persistent cross-process `flock` leases).
 
 The preparation stamp in [section 30.2](30-inference-placement.md#302-shared-design)
 is the newer rule for whether the handler may map a prepared version.

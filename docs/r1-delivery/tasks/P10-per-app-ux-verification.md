@@ -32,9 +32,12 @@ focus preservation, discoverability and shared interactions for related needs.
    its Safari extension UI on that platform, drives them through the
    accessibility tree on the simulator and the task 017a device route, and
    captures each screen it checks.
-2. Native first: for each R1 need that has a screen (agreement, site switches,
-   minus and undo, collected rows, removal, statistics), the skill checks that
-   a native component or API is used where one meets the need.
+2. Native first: for each R1 inference need that has a screen (agreement,
+   site switches, filter editor, starter library, Try it on typed text,
+   decision-wait settings and dim/reveal controls;
+   [ADR-0055](../../adr/0055-inference-only-until-dss-2027.md),
+   [ADR-0064](../../adr/0064-architecture-review-hardening.md)), the skill
+   checks that a native component or API is used where one meets the need.
 3. Each custom replacement has an entry in the app's `UX-DECISIONS.md`: the
    need, the native option tried, its concrete shortfall and evidence. A custom
    replacement without an entry fails.

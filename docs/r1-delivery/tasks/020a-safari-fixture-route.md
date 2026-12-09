@@ -27,10 +27,13 @@ status: Planned
 3. Implement SITE-01/REL-01 checks that reject fixture hosts, test routing and
    resources in Release. Task 037 later qualifies the site generator against this
    established route, rather than replacing it with a second production host list.
-4. Record how tasks 021-023, 042-044, 049 and 059 use the fixture route.
-   Assign release-compatible route qualification to the actual X journeys
-   in task 049 and performance task 059, before release tasks 063/064 consume
-   their evidence. A test build cannot prove sealed-payload behavior.
+4. Record how tasks 021-023, 042, 044, 050, 075 and 079 use the fixture
+   route. Assign sealed-release qualification for **both X and Instagram**
+   ([ADR-0062](../../adr/0062-r1-bundles-x-and-instagram.md)) to active R1
+   tasks **075** (dim/reveal and site switching) and **079** (scroll
+   performance qualification), replacing deferred Premium tasks 049/059
+   ([ADR-0064](../../adr/0064-architecture-review-hardening.md)), before
+   release tasks 063/064 consume their evidence.
 
 ## Verification and evidence
 

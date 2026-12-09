@@ -124,12 +124,15 @@ step 3 left open, for the release after the talk: "W R2 – redagowane w tle –
 queue, zapis już zredagowanego" (in R2, redacted in the background, a queue,
 the already redacted text is written).
 
-1. **Off the tap path.** A minus tap commits the mark without text at once,
-   the metadata-only mark section 9 already allows, queues the marked item
-   and its OK sample, and returns. A background queue in the handler redacts
-   them with the three finders, and only the redacted text is added to the
-   stored mark **[design choice]**. The 1 ms tap budget of step 3 no longer
-   applies.
+1. **Off the tap path, without dropping `NSExtensionContext` [amended by
+   ADR-0064].** The content script shows optimistic "Marked" feedback
+   immediately while keeping the `sendNativeMessage` / `NSExtensionContext`
+   request open (~10 ms p95 on a dedicated high-priority redaction queue
+   alongside the inference executor) until the three finders finish and the
+   redacted mark commits durably. Returning `completeRequest` while holding
+   unredacted text in an in-memory background queue is rejected because iOS
+   may suspend the extension immediately after `completeRequest`. The 1 ms
+   tap budget of step 3 no longer applies.
 2. **Fail closed, unchanged.** When redaction times out, fails, leaves a
    match after the rescan, or the process ends before it finishes, the mark
    stays without text, as step 4 already does. The unredacted text exists

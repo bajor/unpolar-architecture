@@ -40,8 +40,10 @@ status: Planned
 
 Exercise app and popup adapters against a shared fixture catalog/store, including
 relaunch and a conflicting save; verify the committed state agrees. The live app
-still has no site until task 045. Page refresh/native rejection belong to tasks
-042/043, and task 049 verifies actual X switching.
+still has no site until task 045. Page refresh belongs to task 042, and
+active task 075 verifies actual X and Instagram switching
+([ADR-0062](../../adr/0062-r1-bundles-x-and-instagram.md),
+[ADR-0064](../../adr/0064-architecture-review-hardening.md)).
 
 ## Stop conditions
 

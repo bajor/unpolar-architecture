@@ -2,8 +2,15 @@
 type: ADR
 status: Proposed
 amends: "0040 (filters leave the synced configuration and its history), 0043 (sync carries no filter), 0045 (decisions 6, 8 and 10: no filter merge, and a Mac's three questions are one local filter), section 2.0 and REQ-USER-FILTERS, REQ-CONFIG-SYNC"
+amended_by: "0059 and 0063 (no setting or imported site document syncs in any release)"
 ---
 # ADR-0056: Filters stay on the device that runs them
+
+**Amended on 2026-12-07 and 2026-12-09 by [ADR-0059](0059-r2-capture-sync-and-free-model-import.md)
+and [ADR-0063](0063-icloud-syncs-only-collected-data.md):** decision 3's
+remaining sync of `UserPreferences` and imported site documents was also
+withdrawn; no setting syncs in any release, and CloudKit carries only R2+
+Premium collected data. The text below is kept as decided then.
 
 ## Context
 

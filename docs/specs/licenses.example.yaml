@@ -27,8 +27,18 @@ inputs:
     license: Apache-2.0
     status: approved
     notices: [Apache-2.0 NOTICE, Qwen attribution]
+  - id: llama-cpp
+    kind: runtime
+    scope: inference
+    source: https://github.com/ggml-org/llama.cpp
+    tag: b12110
+    license: MIT
+    status: approved
+    uses: [on-device inference engine in DecisionKit]
+    notices: [MIT LICENSE]
   - id: basal-engine
     kind: tool
+    scope: inference-and-training
     source: https://github.com/rkinas/basal
     revision: 50ce7997520b336e214d6f916aa3e0e4ed83cdc7
     tag: v2.8.1
@@ -46,16 +56,20 @@ inputs:
     status: approved
     uses: [registrable domain of site hosts]
     notices: [MPL-2.0 license text]
+  # Training-repository inputs only (never shipped in the product app; R2+):
   - id: civil-comments
     kind: dataset
+    scope: training-only
     source: https://huggingface.co/datasets/google/civil_comments
     license: CC0-1.0
-    status: approved
+    status: conditional
+    reason: GDPR Art. 6/9 legal review and DPIA required under DATA-01 before R2 use (ADR-0064)
     personal_data_scrub: required
   # The retention suite of the measurement (section 8.9, ADR-0047): read by
   # `measure` only; MEAS-01 fails a run that trains or calibrates on them.
   - id: hatecheck-english
     kind: dataset
+    scope: training-only
     source: https://github.com/paul-rottger/hatecheck-data
     revision: 3490854f969111a32c55c05f0d9788b471337fa9
     license: CC-BY-4.0

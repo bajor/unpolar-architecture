@@ -23,7 +23,9 @@ waits for a maintainer
 
 ## Deliver
 
-1. Add the `unpolar-pin-bump` pipeline, run every hour and by hand.
+1. Add the `unpolar-pin-bump` pipeline, run manually or on a weekly schedule
+   (not hourly, avoiding continuous root-set full rebuilds;
+   [ADR-0064](../../adr/0064-architecture-review-hardening.md)).
    `tools/repo bump-pin decisionkit` reads the release tags of the inference
    repository's `main` and stops when none is newer than the pin. Otherwise
    it commits the new tag to the DecisionKit requirement in `Package.swift`

@@ -311,51 +311,53 @@ and records no annotator data
 **[user requirement, 2026-11-12]** One agreement, mandatory, before the app is
 used (REQ-INFORMED-CONSENT, gate LEGAL-01).
 
-1. **One agreement before first use.** The first launch of the containing app
-   shows one agreement: a plain-language summary followed by the full Terms of
-   Use and Privacy Policy (31.6). The user ticks one unticked box and taps
-   "I agree". The box reads, in substance: "I have read the Terms of Use and
-   Privacy Policy. I understand that what I mark, the items unpolar keeps with
-   each mark as examples of content I accepted, the filters I write and my
-   personal model can reveal my political views, and I agree that unpolar
-   processes them on my devices as described." Until the user agrees, the app
-   shows only the agreement and the Safari extension does nothing: it reads,
-   classifies and stores nothing, and pages stay unchanged.
+1. **R1 / Free agreement vs R2+ Premium consents [amended by ADR-0064].**
+   The first launch of the containing app shows the agreement matching the
+   shipped edition: a plain-language summary followed by the full Terms of
+   Use and Privacy Policy (31.6).
+   - **R1 / Free:** pure local-inference notice and Terms acknowledgement
+     (one unticked box: "I have read the Terms of Use and Privacy Policy. I
+     understand that the filters I write can reveal my political views and
+     stay only on this device, and I agree to use unpolar on my device as
+     described."). It makes **zero mention** of collection, marks, OK
+     samples, personal models, imported sites (in R1), exports, iCloud or
+     Premium.
+   - **R2+ Premium:** separates Terms/Privacy acknowledgement from granular,
+     unbundled, freely given GDPR Article 7(2)/(4) opt-in choices for local
+     collection (item 6), capture sync (item 6) and each external upload
+     (REQ-TRANSFER-CONSENT), so Terms acceptance is never bundled with
+     special-category collection or cloud consent.
+   Until the user accepts the edition's initial agreement, the app shows only
+   that screen and the Safari extension does nothing: it reads, classifies
+   and stores nothing, and pages stay unchanged.
 2. **The summary states at least:**
-   - unpolar reads the text of items only on supported sites that are on and
-     that the user allows in Safari; every supported site is on until the user
-     turns it off, including a site added by an update and a site the user
-     imports, and a site turned off stays off
-     ([section 6](06-plugin-architecture.md#choosing-sites)); unpolar
-     classifies the text on the device, and on a site with no active filter
-     it dims nothing;
-   - collecting is the user's choice, asked next: a user who does not
-     collect has no minus control and unpolar stores nothing they browse;
-     while collection is on, what the user marks with minus is stored on
-     their devices after
-     redaction (31.2), together with one random item they scrolled past
-     without marking (an OK sample). Data stays until manual removal unless the
-     user enables [automatic retention](09-data-architecture.md#retention-policy),
-     which is off by default;
-   - marks, filters and personal models can reveal political views and are
-     handled as sensitive data (31.1);
-   - the user writes the filters; unpolar sets none, and each covered item
-     shows which filter covered it;
-   - the user may add a site unpolar does not support by pasting a site
-     document; unpolar does not review it, reads only the hosts written in it
-     after the user allows them in Safari, and never fetches or updates it
-     ([section 6](06-plugin-architecture.md#importing-a-site));
-   - the developer receives nothing (31.1);
-   - captures are not in backups;
-   - the sites, imported site documents, filters and every other setting
-     stay on the device where they were set and never sync; Safari's access
-     to each site and this agreement are given on each device
-     ([ADR-0063](adr/0063-icloud-syncs-only-collected-data.md));
-   - on a Mac the files are protected by FileVault only if the user turned it
-     on;
-   - exports and Premium uploads ask for confirmation each time;
-   - model results can be wrong and any item can be revealed;
-   - how to delete everything and how to withdraw.
+   - **In R1 / Free:**
+     - unpolar reads item text only on bundled supported sites (`X` and
+       `Instagram` in R1) that are on and allowed in Safari; every supported
+       site is on until the user turns it off, and a site turned off stays
+       off ([section 6](06-plugin-architecture.md#choosing-sites)); unpolar
+       classifies text on the device, and on a site with no active filter it
+       dims nothing;
+     - the user writes the filters; unpolar sets none, filters can reveal
+       political views and are protected as sensitive data (31.1), and each
+       covered item shows which filter covered it;
+     - the developer receives nothing (31.1); unpolar stores nothing you
+       browse and syncs nothing through iCloud; every site switch, filter and
+       setting stays on this device
+       ([ADR-0063](adr/0063-icloud-syncs-only-collected-data.md));
+     - filters are excluded from device backups; on a Mac files are
+       protected by FileVault only if turned on;
+     - model results can be wrong and any item can be revealed;
+     - how to delete local settings/filters and how to withdraw.
+   - **Added only in R2 free (imported sites):** the user may paste a site
+     document; unpolar does not review it, reads only its hosts after Safari
+     permission, and never fetches or updates it.
+   - **Added only in R2+ Premium (separate collection/sync/upload screens,
+     never in R1/Free):** collecting is optional and asked separately; marks
+     and OK samples are redacted locally before storage and kept until manual
+     removal unless automatic retention is enabled; capture sync copies only
+     collected records to the user's private iCloud when enabled; exports and
+     Premium uploads ask for explicit confirmation each time.
 3. **No other agreement.** Everything the agreement describes works without
    another agreement: the settings work at once, capture once the user
    chooses to collect (item 6), and personal training starts when the user
@@ -391,9 +393,11 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
    ([ADR-0063](adr/0063-icloud-syncs-only-collected-data.md)). The
    question also discloses capture sync (31.1 item 3): that collected
    records are copied to the user's own private iCloud database while
-   capture sync is on, which it is by default, that records collected on
-   the user's other devices appear here, and that the user can turn it off
-   in Settings. Free onboarding skips collection entirely. Every tier
+   capture sync is on, which it is by default once the user chooses to
+   collect, that turning collection off on this device disables both writes
+   and CloudKit pulls on it ([ADR-0064](adr/0064-architecture-review-hardening.md)),
+   and that the user can turn capture sync off in Settings. Free onboarding
+   skips collection entirely. Every tier
    then shows every
    site plugin, all on, with what unpolar reads on each, and the user turns
    off any site they do not want. An imported site is shown the same way,
@@ -403,12 +407,17 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
    extension can read and change pages on the supported sites, that unpolar
    acts only on the sites left on, and that the user can allow just those
    sites in Safari.
-7. **Always reachable in Settings:** the agreement and its version, the
-   consent record, the collection switch, whose turning off keeps the
-   collected rows and offers to remove them all, the site list with its
-   switches (section 6), the capture
-   sync setting, in the Premium collection settings (section 9), the Collected data screen (31.7), "delete all collected
-   data", withdrawal and the acknowledgements.
+7. **Always reachable in Settings:**
+   - **R1 / Free:** the agreement and its version, the consent record, the
+     site list with its switches (section 6), filter and decision-wait
+     settings, withdrawal and the acknowledgements (zero collection, capture
+     sync or Collected data controls in R1/Free;
+     [ADR-0064](adr/0064-architecture-review-hardening.md)).
+   - **R2+ Premium (in addition):** the collection switch (whose turning off
+     keeps locally stored rows and offers to remove them all), the capture
+     sync setting (section 9), the Collected data screen (31.7, including
+     retention policy and its cross-device tombstone disclosure), and
+     "delete all collected data".
 
 ## 31.6 Documents and store declarations
 
@@ -422,8 +431,8 @@ the processing assessment in 31.9 addresses authority, not technical tests alone
 |---|---|
 | Terms of Use | unpolar is free; it is provided as is to the extent applicable law allows, and consumers keep the mandatory rights of their country; the user writes their own filters and thresholds; model results are probabilities, can be wrong and are not judgments about facts or people; any item can be revealed; unpolar is not a parental-control, safety or moderation tool; imported models are the user's responsibility; the code is Apache-2.0; Apple's standard EULA governs App Store distribution; how to contact the developer |
 | Privacy Policy | who the developer is and how to contact them; that the developer collects no data (31.1); what the app reads, processes and stores on the device (for each item only the first part of its text, up to a fixed limit), why and for how long; that it reads only on supported sites that are on, every one on until the user turns it off, with the list of site plugins and what each reads shown in the app from the site catalog, so a new plugin changes neither this policy nor the agreement (section 6); on-device redaction (31.2); that no setting, filter or site document is synced, and that from the release that ships Premium collection only collected records can be synced, to the user's own iCloud account, while capture sync is on (section 9); exports go only where the user sends them; how to delete everything and withdraw each consent; the user's rights; no tracking, advertising or sale of data; how changes are announced |
-| Acknowledgements | license texts and notices of the actual shipped assets and dependencies, including the capture tokenizer and the selected model and runtime assets in R1, generated from root `licenses.yaml` and the lock files; model-specific notices follow section 14 |
-| AI notice | from the release that ships inference, which is R1 ([ADR-0034](adr/0034-inference-ships-in-r1.md)), in onboarding and Settings: unpolar uses machine-learning models on the device; they make mistakes; dimming is a suggestion the user controls. On a platform whose model has not qualified, the notice states collection only |
+| Acknowledgements | license texts and notices of the actual shipped assets and dependencies, including the bundled model, Public Suffix List and runtime assets in R1 (no standalone capture tokenizer is shipped, [ADR-0064](adr/0064-architecture-review-hardening.md)), generated from root `licenses.yaml` and the lock files; model-specific notices follow section 14 |
+| AI notice | from R1 ([ADR-0034](adr/0034-inference-ships-in-r1.md)), in onboarding and Settings: unpolar uses machine-learning models on the device; they make mistakes; dimming is a suggestion the user controls. Platforms without a qualified R1 model do not ship R1 ([section 25.4](25-roadmap.md#254-releases-after-bootstrap)) |
 
 Store declarations, checked at release:
 
@@ -445,11 +454,11 @@ covers. The AI notice is therefore voluntary.
 
 ## 31.7 Collected data: see, remove and count
 
-**[user requirement, 2026-11-12]** (REQ-DATA-VISIBILITY, gate VIEW-01).
-Collection works the same for every user who chooses it, with or without
-Premium: one agreement (31.5), the same redaction (31.2) and the same store.
-The screen stays reachable while collection is off, with every row the user
-collected before (REQ-COLLECTION-CHOICE). The containing
+**[user requirement, 2026-11-12; scoped to Premium R2+ by ADR-0058]**
+(REQ-DATA-VISIBILITY, gate VIEW-01). Collection belongs exclusively to
+Premium in R2 or later; the screen below exists only in R2+ Premium builds
+(and stays reachable for viewing/erasure after Premium access expires or
+collection is turned off, with every row previously stored locally). The containing
 app has one Collected data screen, reachable from Settings:
 
 1. **Rows.** Every collected row, newest first: the redacted text exactly as
@@ -539,8 +548,14 @@ The record covers earlier local processing where the developer is a controller,
 not only upload. It also covers notices, rights, recipients, subprocessors,
 international access and justified retention. Article 28 contracts and any
 Chapter V transfer safeguards must match actual access, not only the hosting region.
-Premium requires a completed DPIA before personal-data experiments or launch.
-Assess Article 36 consultation if high residual risk remains.
+Premium requires formal GDPR legal counsel and a completed DPIA before any
+personal-data cloud experiments, `Civil Comments` corpus use or R2+ Premium
+cloud launch (removing the "no-lawyer" assumption for R2+ transfers that
+include third-party post text, given 0% Polish `NLTagger` name recall;
+[ADR-0064](adr/0064-architecture-review-hardening.md)), OR R2 personal
+training must run solely on user-owned hardware with zero upload of
+third-party text to developer-controlled servers. Assess Article 36
+consultation if high residual risk remains.
 
 Keep the single onboarding agreement and per-transfer confirmation in 31.5.
 Where consent is relied on, assess whether the actual choice is specific,

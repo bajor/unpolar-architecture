@@ -1,5 +1,5 @@
 schema: 1
-status: caps_from_M-2026-11-11_and_ADR-0032_collection_and_inference_budgets_due_R1_per_ADR-0034
+status: caps_from_M-2026-11-11_and_ADR-0055_inference_only_R1_hardened_by_ADR-0064
 measurement: docs/measurements/2026-11-11-extension-model-load/index.md
 devices:
   floor-iphone:
@@ -32,8 +32,12 @@ scroll_session:
   scroll_interval_ms: null
   fixture_page: perf/fixtures/pages/feed-v1.html
 sustained_run:
-  duration_seconds: 300
+  duration_seconds: 300  # scroll latency and steady-state throttle check
   window_seconds: 30
+  power: battery
+sustained_battery_run:
+  duration_seconds: 2100  # 35 min at real arrival rate for >= 2 UIDevice.batteryLevel 5% steps (M-2026-11-27-33-8)
+  window_seconds: 60
   power: battery
 classification_cap_per_minute: null
 native_batch:
@@ -50,7 +54,8 @@ scheduler:
 # (ADR-0057); the window replaces max_pending_items.
 decision_wait:
   timeout_ms: {default: 5000, min: 3000, max: 30000, step: 1000}
-  window_items: {default: 10, min: 1, max: 10}  # posts below the viewport
+  load_warmup_timeout_ms: 15000  # separate from per-post timeout so cold load never livelocks (ADR-0064)
+  window_items: {default: 10, min: 1, max: 10}  # posts below the viewport (min(N, mountedBelowCount) on virtualized feeds)
   lookahead_items: 3  # nearest posts below, right after visible work (2026-12-09)
   # The cache's bytes are bounded by ledger entry result-cache, not here.
   cache_entries: {default: 2000, min: 100, max: 10000}
@@ -74,8 +79,9 @@ decision_engine:
   profiles: contract/profiles.yaml at the pinned tag
 capture_profile:
   version: 1
-  tokenizer_sha256: null
-  storage_token_limit: {value: null, cites: null}
+  # Model-independent state/storage window in UTF-8 bytes and Unicode chars
+  # (ADR-0064); no standalone capture tokenizer is needed beside the engine.
+  storage_char_limit: {value: null, cites: null}
   item_text_byte_cap: {value: null, cites: null}
 decision_runtime:
   definition: docs/30-inference-placement.md#305-filters-at-inference
@@ -95,10 +101,11 @@ decision_runtime:
     history: performance/measurements
   # Feasibility tier only (section 30.10): chooses candidates, sets nothing.
   feasibility:
-    cites: docs/measurements/2026-11-24-decision-runtime-spike/index.md
-    devices: [MacBook Air M4, iPad Air 11-inch M3]
+    cites: [docs/measurements/2026-11-24-decision-runtime-spike/index.md, docs/measurements/2026-11-27-floor-iphone/index.md]
+    devices: [MacBook Air M4, iPad Air 11-inch M3, iPhone Air]
     item_ms_ten_filters_ipad: 2930
-    per_question_ms: 170
+    per_question_ms_mac_ipad: 170
+    per_question_ms_floor_iphone: [225, 270]
     cost_model: state_prefill(S) + N * per_question_ms
 filter_limits:
   definition: docs/07-module-catalog-contracts.md#common-contract-vocabulary
@@ -140,10 +147,11 @@ budgets:
       max: null
       max_regression_pct: null
     max_thermal_state: fair
-    # Deferred with collection (ADR-0055); in R2 redaction runs off the tap
-    # path (ADR-0046, amended 2026-12-06), so this tap budget is replaced.
+    # Deferred with Premium collection (ADR-0055, ADR-0058); the earlier 1.0 ms
+    # draft was refuted by M-2026-11-27 (8.24 ms p95 on floor iPhone with
+    # NSDataDetector alone), so max stays null until the R2 33.18 re-run.
     redaction_p95_ms_per_item:
-      max: 1.0
+      max: null
       item_chars: 2000
-      timeout_ms: null  # the 33.18 harness used 20 ms; the product value is the owner's (task 026c)
+      timeout_ms: null  # the 33.18 harness used 20 ms; the R2 product value is the owner's
       max_regression_pct: null

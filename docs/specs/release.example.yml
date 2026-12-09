@@ -1,6 +1,7 @@
 env:
-  UNPOLAR_TIER: release
+  UNPOLAR_BENCH_TIER: release
   UNPOLAR_RELEASE: R2
+  UNPOLAR_PRODUCT_TIER: Free
 
 agents:
   queue: release
@@ -11,16 +12,16 @@ steps:
     command: make release-archive && tools/repo release-payload seal build/release
     timeout_in_minutes: 60
 
-  - label: ":scales: release verification, REL-01, MODEL-02 and LEGAL-01 on the payload"
+  - label: ":scales: release verification, REL-01, MODEL-02, LEGAL-01 and WEB-01 on the payload"
     key: release-verify
     depends_on: archive
-    command: tools/repo release-payload fetch build/release && make release-verify PAYLOAD=build/release && make model-size-built PAYLOAD=build/release && make legal-verify PAYLOAD=build/release
+    command: tools/repo release-payload fetch build/release && make release-verify PAYLOAD=build/release && make model-size-built PAYLOAD=build/release && make legal-verify PAYLOAD=build/release && make check-website PAYLOAD=build/release
     timeout_in_minutes: 30
 
-  - label: ":page_facing_up: LIC-01 release mode, MODEL-04 and MODEL-08 on the payload's models"
+  - label: ":page_facing_up: LIC-01 release mode, MODEL-04, MODEL-08 and MODEL-09 on the payload's models"
     key: release-models
     depends_on: archive
-    command: tools/repo release-payload fetch build/release && make check-licenses MODE=release PAYLOAD=build/release && make check-models MODE=release PAYLOAD=build/release && make check-contract-version MODE=release PAYLOAD=build/release
+    command: tools/repo release-payload fetch build/release && make check-licenses MODE=release PAYLOAD=build/release && make check-models MODE=release PAYLOAD=build/release && make check-contract-version MODE=release PAYLOAD=build/release && make check-published-models PAYLOAD=build/release
     agents:
       queue: macos
     timeout_in_minutes: 30
@@ -30,10 +31,9 @@ steps:
     depends_on:
       - release-verify
       - release-models
-      - release-privacy
     steps:
-      - label: "floor iPhone: probe, PERF-01, MODEL-05, PERF-02, PERF-09"
-        command: tools/repo release-payload fetch build/release && make handler-probe MODE=idle DEVICE_CLASS=floor-iphone && make perf-engine DEVICE_CLASS=floor-iphone RUNS=3 PAYLOAD=build/release && make perf-scroll DEVICE_CLASS=floor-iphone PAYLOAD=build/release && make check-r1-performance DEVICE_CLASS=floor-iphone PAYLOAD=build/release
+      - label: "floor iPhone: probe, PERF-01, MODEL-05, DEC-03, PERF-02, PERF-09"
+        command: tools/repo release-payload fetch build/release && make handler-probe MODE=idle DEVICE_CLASS=floor-iphone && make perf-engine DEVICE_CLASS=floor-iphone RUNS=3 PAYLOAD=build/release && make check-determinism DEVICE_CLASS=floor-iphone PAYLOAD=build/release && make perf-scroll DEVICE_CLASS=floor-iphone PAYLOAD=build/release && make check-r1-performance DEVICE_CLASS=floor-iphone PAYLOAD=build/release
         agents:
           queue: device-lab
           device: floor-iphone
@@ -41,8 +41,8 @@ steps:
         concurrency_group: unpolar/device-lab/floor-iphone
         timeout_in_minutes: 120
         artifact_paths: "build/perf/floor-iphone/**/*"
-      - label: "floor iPad: probe, PERF-01, MODEL-05, PERF-02, PERF-09"
-        command: tools/repo release-payload fetch build/release && make handler-probe MODE=idle DEVICE_CLASS=floor-ipad && make perf-engine DEVICE_CLASS=floor-ipad RUNS=3 PAYLOAD=build/release && make perf-scroll DEVICE_CLASS=floor-ipad PAYLOAD=build/release && make check-r1-performance DEVICE_CLASS=floor-ipad PAYLOAD=build/release
+      - label: "floor iPad: probe, PERF-01, MODEL-05, DEC-03, PERF-02, PERF-09"
+        command: tools/repo release-payload fetch build/release && make handler-probe MODE=idle DEVICE_CLASS=floor-ipad && make perf-engine DEVICE_CLASS=floor-ipad RUNS=3 PAYLOAD=build/release && make check-determinism DEVICE_CLASS=floor-ipad PAYLOAD=build/release && make perf-scroll DEVICE_CLASS=floor-ipad PAYLOAD=build/release && make check-r1-performance DEVICE_CLASS=floor-ipad PAYLOAD=build/release
         agents:
           queue: device-lab
           device: floor-ipad
@@ -50,8 +50,8 @@ steps:
         concurrency_group: unpolar/device-lab/floor-ipad
         timeout_in_minutes: 120
         artifact_paths: "build/perf/floor-ipad/**/*"
-      - label: "floor Mac: probe, PERF-01, MODEL-05, PERF-02, PERF-09"
-        command: tools/repo release-payload fetch build/release && make handler-probe MODE=idle DEVICE_CLASS=floor-mac && make perf-engine DEVICE_CLASS=floor-mac RUNS=3 PAYLOAD=build/release && make perf-scroll DEVICE_CLASS=floor-mac PAYLOAD=build/release && make check-r1-performance DEVICE_CLASS=floor-mac PAYLOAD=build/release
+      - label: "floor Mac: probe, PERF-01, MODEL-05, DEC-03, PERF-02, PERF-09"
+        command: tools/repo release-payload fetch build/release && make handler-probe MODE=idle DEVICE_CLASS=floor-mac && make perf-engine DEVICE_CLASS=floor-mac RUNS=3 PAYLOAD=build/release && make check-determinism DEVICE_CLASS=floor-mac PAYLOAD=build/release && make perf-scroll DEVICE_CLASS=floor-mac PAYLOAD=build/release && make check-r1-performance DEVICE_CLASS=floor-mac PAYLOAD=build/release
         agents:
           queue: device-lab
           device: floor-mac
@@ -60,13 +60,8 @@ steps:
         timeout_in_minutes: 120
         artifact_paths: "build/perf/floor-mac/**/*"
 
-  - label: ":lock: processing admission and lifecycle on the payload (DATA-01)"
-    key: release-privacy
-    depends_on: archive
-    command: tools/repo release-payload fetch build/release && make check-training-privacy PAYLOAD=build/release
-    agents:
-      queue: macos
-    timeout_in_minutes: 30
+  # DATA-01 (make check-training-privacy) runs only in the private R2+ Premium
+  # release pipeline, never in the Free release pipeline (ADR-0058, ADR-0064).
 
   - block: ":battery: Disconnect chargers and connect the floor devices by wireless debugging"
     key: unplug

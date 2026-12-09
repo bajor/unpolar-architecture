@@ -18,10 +18,15 @@ status: Planned
 
 ## Deliver
 
-1. Define current settings, consent-status and collection message shapes in
-   `shared/contracts`, including IDs, revisions, correlation, deadlines and limits.
+1. Define R1 inference, settings, consent-status, `Activated`, `Window`
+   (piggybacked in `ItemBatch`), `Supersede` and `PresentationCommand`
+   message shapes in `shared/contracts`, including IDs, combined effective
+   revisions, `filterRevision`, `modelGeneration`, correlation, relative
+   `remainingMs` deadlines and limits ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md),
+   [ADR-0064](../../adr/0064-architecture-review-hardening.md)).
 2. Handwrite strict Swift/TypeScript decoding and shared golden fixtures. Keep
-   model-generation, export-provider and training fields out of R1 messages.
+   collection, capture, sync, export-provider and training fields out of R1
+   messages (ADR-0055, ADR-0058, ADR-0063).
 3. Cover Unicode/UTF-8 bounds, malformed enum/numeric values, unknown required
    capabilities and version negotiation. Use fixture-only limits until measured;
    fixture limits must not qualify a release build.

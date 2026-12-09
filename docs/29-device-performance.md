@@ -449,19 +449,26 @@ and from the product ledger.
 | Signal | Action |
 |---|---|
 | Before a model load: available memory (`os_proc_available_memory()` on iOS, `limit_bytes_remaining` on macOS) below 1.3 times the load reservation, or the current footprint plus the reservation above the profile cap | Skip ML for this request; report "paused: memory" |
-| Footprint between items above 80% of the profile cap | Drop the result cache |
-| Footprint between items above 90% of the profile cap, or a memory warning | Unload the model |
-| A new process finds the in-flight marker of a process that died during inference (30.6) | Step down one level: to the visible items and the lookahead (29.9.1), then to visible items only, then one item per native message; two such deaths within 60 s pause ML for the page |
+| Between items: `os_proc_available_memory() < 35 MB` (iOS) or footprint above `cap - 4 MB` | Drop the result cache ([ADR-0064](adr/0064-architecture-review-hardening.md)) |
+| Between items: `os_proc_available_memory() < 20 MB` (iOS), footprint at or above the profile cap, or a memory warning | Unload the model ([ADR-0064](adr/0064-architecture-review-hardening.md)) |
+| A new process finds an in-flight OOM/crash marker of a process that died during inference (excluding lock-screen/suspension kills, 30.6) | Step down one level: to the visible items and the lookahead (29.9.1), then to visible items only, then one item per native message; two such deaths within 60 s pause ML for the page |
 | Per-item latency above budget for N consecutive items | Step down one level as above; then pause. Never skip a filter, shorten a question or cut the state (30.5) |
 | Thermal state serious or critical; Low Power Mode on | Pause inference (user can opt back in for Low Power Mode) |
 | Model larger than the profile cap | `ArtifactValidation` rejects it; never loaded (MODEL-03) |
 
-**[design choice, 2026-12-05]** The two footprint signals read the footprint
-between items, never during a decode. Every measured `pico-t` decode peak at
-`n_ctx` 1,024 (118.3 to 127.7 MB) is above 90% of the 130 MB cap, so a
-reading during a decode would unload the model on every item; the decode
-peak is bounded by the ledger (PERF-03) and the device peak (PERF-01)
-instead.
+**[verified, M-2026-11-27; design choice, 2026-12-09]** Raw telemetry
+(`iphone-candidate-d-1.jsonl` lines 6 and 13: `112.71 MB` post-decode vs
+`112.84 MB` peak, `113.25 MB` at end) proves `ggml-blas` retains its
+`26.9 MB` work buffer between items until context destruction. With the
+product's `6.0 MB` steady entries, steady between-items footprint on iOS is
+`~118.7–125.2 MB`, above both 80% (`104 MB`) and 90% (`117 MB`) of the
+`130 MB` cap. Flat cap percentages would therefore clear the cache and unload
+the model after every post. Thresholds are anchored instead to available
+headroom (`os_proc_available_memory()` / `cap - 4 MB`), and `n_ubatch = 128`
+(`127.68 + 6.0 = 133.68 MB > 130 MB`) is dropped for R1
+([ADR-0064](adr/0064-architecture-review-hardening.md)). If real handler
+measurement (`33.4`) leaves less than `6 MB` headroom, card `O07` (replacing
+the `26.9 MB` BLAS buffer with direct Q8_0 matmul) pulls into R1.
 
 **[measured, 2026-11-27] The latency trigger is the right one, and its
 budget must be the sustained figure.** On the floor iPhone a continuous
@@ -495,9 +502,11 @@ so the load needs at least 420.7 MB available and a current footprint of at
 most 406.4 MB. That transient is charged at the first decode, not inside the
 load call, and the guard still counts it, because the first decode follows
 the load in the same request. Loading `pico-t` reserves
-115.8 MB (seven steady entries and the 26.9 MB BLAS scratch), so it needs at
-least 150.5 MB available and a current footprint of at most 14.2 MB, which the
-product's 7.0 MB of steady entries meets.
+119.2 MB (all steady entries including the retained 26.9 MB BLAS scratch and
+M-2026-11-27 floor iPhone overhead, [ADR-0064](adr/0064-architecture-review-hardening.md)), so it needs at
+least 155.0 MB available and a current footprint of at most 10.8 MB, which the
+product's 6.0 MB of steady entries meets (subject to real handler measurement
+in 33.4).
 
 Visible-first classification (29.9.1), batching of at most 8 items per native message,
 the active-tab queue bounds
@@ -530,43 +539,58 @@ cannot be constructed.
    scrolls to already has its decision; then the other posts below, which
    get work only while no visible or lookahead work waits or runs and the
    governor has not stepped down (29.9) **[design choice]**. The content script
-   orders a page's items by document position (`compareDocumentPosition`),
-   and a post is below the viewport when its top edge is at or past the
-   viewport's bottom edge, observed with an `IntersectionObserver` whose
-   root margin extends below the viewport; a page that has rendered fewer
-   posts below has a shorter window **[design choice]**. A post entering the
+   orders a page's items by visual layout position (`boundingClientRect.top`,
+   breaking ties by `left` then `compareDocumentPosition`) read from
+   `IntersectionObserverEntry.boundingClientRect` without forced reflows — not
+   by `compareDocumentPosition` alone, because virtualized feeds such as X
+   recycle containers in arbitrary DOM tree order using CSS `translateY`
+   ([ADR-0064](adr/0064-architecture-review-hardening.md)). A post is below
+   the viewport when its top edge is at or past the viewport's bottom edge,
+   observed with an `IntersectionObserver` whose root margin extends below
+   the viewport; virtualized feeds may mount fewer than N posts below, so
+   effective lookahead is `min(N, mountedBelowCount)` **[design choice]**. A post entering the
    viewport gets a new sighting and a fresh deadline. An off-screen
    sighting's work is admitted when the background puts it in a native
    message, and its deadline is that moment plus the timeout.
    Refreshing the list alone never extends a deadline or retries an
    expired sighting. On `Activated` the page starts a new list.
-2. **Pending and in flight.** The background sends `Window(token, sequence,
-   visible, below)` with ordered sighting IDs when eligibility or priority
-   changes; the lookahead is the head of `below`.
-   The handler takes only the newest sequence for the current activation.
-   The message carries no post text, at most `scheduler.max_visible_items`
-   (16) visible IDs, the newest entered first **[design choice]**, and at
-   most N IDs below the viewport, the nearest first. At most one update is outstanding. An
-   unanswered update is followed by the latest snapshot. An item message includes the sighting
-   ID and its wall-clock deadline, beside the activation token. A newer
-   window invalidates queued work in either process. The background sends
-   only one off-screen item at a time, one per message, and only when no
-   visible work waits or runs: the lookahead first, then the other posts
-   below, nearest first.
-   The handler waits for the corresponding window update before admitting
-   an item from a newer sequence, and rechecks the newest window before
-   it starts that item.
+2. **Pending and in flight.** Every `ItemBatch` message piggybacks the
+   compact `Window(token, sequence, visible, below)` snapshot (at most 16
+   visible + 10 below IDs, carrying no post text), eliminating cross-message
+   ordering deadlocks between `Window` and `ItemBatch`
+   ([ADR-0064](adr/0064-architecture-review-hardening.md)). Standalone
+   `Window(token, sequence, visible, below)` updates are sent only when
+   eligibility or priority changes while no `ItemBatch` is being dispatched
+   (at most one standalone update outstanding).
+   The handler takes only the newest sequence for the current activation,
+   never blocks its serial executor waiting for a separate `Window` message,
+   and enforces a native-side queue bound independent of the non-persistent
+   background's counters. Background startup sends `Supersede(newToken)`
+   before dispatching new batches so zombie work from an unloaded background
+   instance cancels cleanly. Each item carries its sighting ID and relative
+   `remainingMs` (clamped to `[0, timeoutMs]` and converted to
+   `ContinuousClock.Instant` in Swift, avoiding wall-clock jumps), beside the
+   activation token. A newer window invalidates queued work in either
+   process. The background sends only one off-screen item at a time, one per
+   message, and only when no visible work waits or runs: the lookahead first,
+   then the other posts below, nearest first.
    Visible work arriving during an off-screen decode goes next, as soon as
    the current decode finishes.
-3. **Admission checks.** The handler checks the cache first. Before
-   starting a decode it checks the activation, window and deadline. It
-   drops queued work if its deadline passed or if the last decode already
-   took longer than the time left. At the governor's first step-down
-   (29.9) it answers a post of `below` past the lookahead `expired`
-   without a decode, and at the second every post of `below`
-   **[design choice]**. On the first decode use the profile's
-   measured cost and any required model load. Clamp a deadline in the
-   future to now plus the timeout. A decode that started finishes.
+3. **Admission checks and decoupled model load.** The handler checks the
+   cache first. Model loading is decoupled from per-post admission deadlines:
+   `Activated` or the first sighting triggers an asynchronous model load
+   under `decision_wait.load_warmup_timeout_ms` (default 15,000 ms) even if
+   that first sighting expires, preventing cold-start livelock when
+   `cold_load_ms + decode_ms > timeout_ms`
+   ([ADR-0064](adr/0064-architecture-review-hardening.md)). Once the model is
+   resident, before starting a decode the handler checks the activation,
+   window and remaining monotonic deadline. It drops queued work if its
+   deadline passed or if the last decode already took longer than the time
+   left. At the governor's first step-down (29.9) it answers a post of
+   `below` past the lookahead `expired` without a decode, and at the second
+   every post of `below` **[design choice]**. On the first resident decode
+   use the profile's measured decode cost (without cold load). A decode that
+   started finishes.
 4. **Reply early.** Safari takes one reply per message. If the next decode
    would push a ready result past its deadline, reply with the ready
    result and return the remaining work as `deferred`. Requeue those
@@ -576,40 +600,49 @@ cannot be constructed.
    needs no new work. An undecided off-screen post that enters the viewport
    gets visible priority and checks the same probability cache, including
    results of prefetch.
-6. **Presentation after the timeout.** Apply a ready decision even after
-   its deadline if its activation, sighting and post generation are
-   current and the post is still visible. A reply for an old sighting
-   cannot change presentation, with one exception, which is this rule's
-   only home: a decision for a post's off-screen sighting applies as soon as
-   it arrives while that sighting, or the visible sighting that directly
-   followed it when the post entered the viewport, is current and the post
-   generation is current, so the post scrolls into view already dimmed or
-   not **[user requirement, 2026-12-09]**. It never applies after the post
-   has left the viewport and the window. A post decided below the viewport
-   sends no item when it enters it. The p95 criterion still counts how long
-   decisions really took.
+6. **Presentation after the timeout.** A decision that completes after a
+   visible post's deadline passed enters the probability cache (for scroll
+   back or re-entry) but does **not** dim a post the user has already been
+   reading past `timeout` ([ADR-0057](adr/0057-five-seconds-per-post.md),
+   [ADR-0064](adr/0064-architecture-review-hardening.md)). A reply for an old
+   sighting cannot change presentation, with one exception, which is this
+   rule's only home: a decision for a post's off-screen sighting applies as
+   soon as it arrives while that sighting, or the visible sighting that
+   directly followed it when the post entered the viewport and before that
+   visible sighting's timeout expired, is current and the post generation is
+   current, so the post scrolls into view already dimmed or not
+   **[user requirement, 2026-12-09]**. It never applies after the post has
+   left the viewport and the window. A post decided below the viewport sends
+   no item when it enters it. `item_latency_p95_max_ms` (`5,000 ms`) measures
+   per-item decode time; worst-case 5-answer Polish filter latency is
+   measured on the floor iPhone in card 079.
 
 7. **The cache.** The probability cache of
    [section 9](09-data-architecture.md#cache-identity-and-lifetime) is one
-   least-recently-used list in the handler. Every decode's probabilities
-   enter it, whether its post ends up dimmed or not, on screen or below it,
-   and whether or not its reply is still presented **[user requirement,
-   2026-12-09]**. A hit moves its entry to the
-   front; a new entry goes to the front, and when the list holds the user's
-   size, or its own count of key, value and per-entry bytes would pass the
-   2.0 MB of ledger entry `result-cache`, entries leave from the back.
-   Lowering the size evicts from the back at once. The governor still drops
-   the whole cache at 80% of the cap (29.9). **[assumption]** An entry costs
-   at most about 200 bytes, so 10,000 fit in 2.0 MB; a PERF-01 case with a
-   full cache checks it.
+   least-recently-used list in the handler, stored as a compact flat
+   value-type layout (32-byte combined SHA-256 key, fixed `[Float; 5]`
+   probabilities and `UInt32` intrusive prev/next indices in a contiguous
+   array, ~72–96 bytes per entry, under 1.0 MB at 10,000 entries;
+   [ADR-0064](adr/0064-architecture-review-hardening.md)). Every decode's
+   probabilities enter it, whether its post ends up dimmed or not, on screen
+   or below it, and whether or not its reply is still presented
+   **[user requirement, 2026-12-09]**. A hit moves its entry to the front; a
+   new entry goes to the front, and when the list holds the user's size, or
+   its own count of key, value and per-entry bytes would pass the 2.0 MB of
+   ledger entry `result-cache`, entries leave from the back. Lowering the
+   size evicts from the back at once. The governor still drops the whole
+   cache under the memory-headroom signal of 29.9. A PERF-01 case with a
+   full cache checks the byte bound.
 8. **Where the settings are read.** The handler reads `DecisionSettings`
-   from the App Group store with each native message. The background gets
-   the timeout and the window in the native answer to the revision check of
+   from its atomic App Group revision file with each native message. The
+   background gets the timeout and the window in the native answer to the
+   combined revision check of
    [section 6](06-plugin-architecture.md#choosing-sites) item 4, which runs
-   on every visibility change and before a newly started background sends
-   its first `Activated`, and passes them to the content script with every
-   answer to that check and with `Activated`, so a change made in the app
-   applies when Safari's page is next shown.
+   on visibility change, window focus/tab activation (covering macOS and
+   iPadOS Split View) and before a newly started background sends its first
+   `Activated`, and passes them to the content script with every answer to
+   that check and with `Activated`, so a change made in the app applies when
+   Safari's page is next focused or shown.
 
 Example **[computed from M-2026-11-27 and ADR-0045, defaults]**. One
 question on the floor iPhone takes about 2.1 s per post in a sustained

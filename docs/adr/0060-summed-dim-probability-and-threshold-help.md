@@ -2,6 +2,7 @@
 type: ADR
 status: Proposed
 amends: "0033 (decision 6, threshold help), 0042 (per-question hiding-set validation) and 0045 (decision 8, validation of every Mac question)"
+amended_by: "0064 (R1 stock pico-t help says answer probabilities from the model, without claiming refit calibration)"
 ---
 # ADR-0060: Sum the dim answers and explain the threshold in the editor
 
@@ -35,8 +36,9 @@ multi-question Mac filter.
 2. **Explain the threshold where it is set.** Every question's threshold
    control has an information button, an `i` in a circle, available by hover
    or keyboard focus on the Mac and by tap on iPhone and iPad. VoiceOver
-   exposes its name and explanation. **[design choice]** The help says that
-   the confidence scores are the model's calibrated answer probabilities,
+   exposes its name and explanation. **[design choice, amended by ADR-0064]** The help says that
+   the confidence scores are answer probabilities from the model (without
+   claiming refit calibration for R1 stock `pico-t`),
    that only answers with dim switched on are added, and that an item dims
    only when their sum is strictly greater than the threshold. It says that
    a higher threshold requires a larger sum and dims fewer or the same

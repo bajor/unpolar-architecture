@@ -479,9 +479,20 @@ Legend: --> data flow; [ ] contract; braces name the product tier.
 {Free or Premium} local inference <-- [ModelArtifactSource]
 ```
 
-The inference implementation is shared. Collection storage, capture sync and
-training orchestration belong to the closed package; the public host does
-not depend on that package ([section 7](07-module-catalog-contracts.md)).
+The inference implementation is shared. **[design choice, amended by
+ADR-0064]** Because minus/undo controls and OK-sample pools execute inside
+the Safari Web Extension (TypeScript) while storage, capture sync, StoreKit
+2 entitlement checks and export orchestration execute in Swift,
+`unpolar-premium` composes across a **two-language boundary**: a closed
+Swift package (using on-device StoreKit 2 `Transaction.currentEntitlements`
+JWS verification cached in App Group for offline native-write checks) plus a
+closed TypeScript extension plugin package and private entitlements overlay.
+The public open-source build from `et/unpolar/unpolar` contains zero
+StoreKit, CloudKit or collector code; the R2+ App Store freemium binary
+assembled in `et/unpolar/unpolar-premium` runtime-gates all Premium paths
+behind entitlement and consent checks (`OSS-01`, `FREE-01`, `REL-01`). The
+public host never depends on the closed package
+([section 7](07-module-catalog-contracts.md)).
 
 ## 2.3 What is V1, an interface, or future-only
 
@@ -527,6 +538,8 @@ When Premium exists, it adds an orchestration policy on top of the same contract
   and from the one that measured best, on the same test pairs
   (REQ-MODEL-COMPARISON).
 
-This orchestration is **not** built in V1. V1 is entirely manual (the user presses
-Export, trains, and imports). It is described here only to show that the dataset
+This orchestration is **not** built in R1 or the free product. It is
+described here only as R2+ Premium context (where Premium also allows
+subscribers to export a confirmed snapshot to a local file for standalone
+use with the Apache-2.0 `local-training` CLI) to show that the dataset
 revision model already accommodates it with no restructuring.

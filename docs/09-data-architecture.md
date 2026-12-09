@@ -12,11 +12,14 @@ See [ADR-0058](adr/0058-premium-collection-and-training.md).
 
 **Partly deferred, 2026-12-06.** R1 stores no collected rows: the capture,
 retention, removal, export and sync of this section wait for the release
-after the talk. R1 persists the agreement, the site switches, the filters
-and the probability cache
-([ADR-0055](adr/0055-inference-only-until-dss-2027.md)), all on the device:
-R1 has no iCloud sync
-([ADR-0063](adr/0063-icloud-syncs-only-collected-data.md)).
+after the talk. R1 persists the agreement, the site switches, the filters,
+`DecisionSettings`, `DeviceSiteState` and the preparation stamp (the
+probability cache is memory-only, below), all on the device as small atomic
+revisioned files (no SQLite WAL in the R1 extension handler, preventing iOS
+`0xdead10cc` suspension kills under `NSFileProtectionComplete`;
+[ADR-0055](adr/0055-inference-only-until-dss-2027.md),
+[ADR-0063](adr/0063-icloud-syncs-only-collected-data.md),
+[ADR-0064](adr/0064-architecture-review-hardening.md)).
 
 **[design choice]** Persistent state is immutable input/output data for pure domain
 transitions. Only named effect adapters persist it. There are no global mutable
@@ -77,8 +80,14 @@ data rules it relies on:
    status and foreground retry.
 
 Shared App Group storage requires transaction and crash-recovery evidence from
-the app and the native extension. Background scheduling is a platform
-opportunity, not a deadline guarantee.
+the app and the native extension. **[design choice, ADR-0064]** In R1, small
+immutable revisioned files written atomically via `NSFileCoordinator` + rename
+(`.completeFileProtection`) replace SQLite WAL in the extension handler so
+zero persistent file locks survive between `beginRequest` calls (preventing
+iOS `0xdead10cc` crashes on suspend/lock). When R2 Premium adds SQLite capture
+storage, the extension opens, transacts and closes per message with no
+persistent connection pool and tests lock/suspend cycles explicitly.
+Background scheduling is a platform opportunity, not a deadline guarantee.
 
 ## Configuration sync and restorable history
 
@@ -90,39 +99,35 @@ collection choice and the retention policy stay on the device where they
 were set. The Premium capture sync record allowlist is redacted captures
 and their OK samples, feedback events, and the removal tombstones of both,
 including those that retention writes. Cloud receipts and retry state
-identify those records. A device that does not collect writes no record;
-records synced from another device stay visible and removable on it. The
-capture sync admission rules above and CFG-01 cover this boundary.
+identify those records. **[design choice, ADR-0064]** A device whose
+`CollectionChoice` is `off` neither writes nor pulls collection records from
+CloudKit (satisfying `PRIV-03`, `31.1 item 3` and `CFG-01` without
+contradiction); rows previously stored locally on that device stay visible
+and removable. Because filters stay device-local (`ADR-0056`), the R2 export
+preview warns when marks synced from other devices are paired with only the
+exporting device's filters. The capture sync admission rules above and CFG-01
+cover this boundary.
 
 ## Capture window
 
-**[design choice]** R1 pins a versioned `capture_profile` in `perf/budgets.yaml`:
-the pico tokenizer's digest, `storage_token_limit` and `item_text_byte_cap`, with
-measurement citations for both limits. These are collection assets, not a loaded
-model or an inference runtime. Redact first, then keep the longest whole-character
-prefix within both limits, identically for marks and OK samples on every device.
-The handler must qualify standalone capture tokenization within its ledger before
-R1; missing tokenization yields metadata-only capture, not deferred over-window text.
-**[measured, 2026-11-27]** That qualification now looks affordable rather than
-doubtful: loading pico's vocabulary at run time costs 68.1 MB and does not fit,
-but the same vocabulary prebuilt and used from a read-only mapping costs
-**0.28 to 0.33 MB** beside the loaded engine on the three floor devices, in
-an app process, with exact id parity
-([M-2026-11-27](measurements/2026-11-27-33-5-mapped-vocabulary/index.md)). It
-was measured in an app process, not in the handler, so the ledger entry is not
-yet qualified and the metadata-only fallback above still stands.
-Rows record the profile and tokenizer digest. Model choice never rewrites rows.
-**[user requirement, 2026-11-20]** R1 inference and R2 training use the stored
-window's text as the format-2 state, never more and never a shorter cut for
-speed (REQ-RUNTIME-PROMPTS, BUDGET-04); each model counts its own tokens only to
+**[design choice, amended by ADR-0064]** R1 pins a versioned `capture_profile`
+in `perf/budgets.yaml` using model-independent Unicode character and UTF-8
+byte limits (`storage_char_limit`, `item_text_byte_cap`) instead of a
+standalone capture tokenizer (retiring experiment 33.5 and removing the
+`docs/09` vs `docs/30` tokenizer conflict). In R1 inference, `DecisionKit`
+cuts extracted state text to the profile's character/byte window and caps
+rendered tokens to fit the active model's `n_ctx`. When R2 Premium
+collection ships, capture redacts first and cuts to the same character/byte
+window identically for marks and OK samples on every device; rows record the
+profile version and model choice never rewrites rows. **[user requirement,
+2026-11-20]** R1 inference and R2 training use the stored window's text as
+the format-2 state, never more and never a shorter cut for speed
+(REQ-RUNTIME-PROMPTS, BUDGET-04); each model counts its own tokens only to
 check that a prompt fits its context
 ([section 30.5](30-inference-placement.md#305-filters-at-inference)).
-**[design choice, 2026-11-20; pending owner confirmation, section 18]** Because
-the stored window is the most of an item any model reads, R1 sets
-`storage_token_limit` from collection measurements, and every profile's
-`n_ctx` must hold the template, a state at that limit, the longest allowed
-filter and the prefill (DEC-02). A model that cannot is not activated; the
-window is never shortened to fit a model.
+Filter construction enforces an exact `pico-t` token fit check so no saved
+filter can exceed `n_ctx` even on worst-case Polish diacritics (DEC-02,
+FILTER-01).
 
 ## Cache identity and lifetime
 
@@ -206,11 +211,14 @@ expiry decisions and erasure. The policy is per device and never syncs
 ([ADR-0063](adr/0063-icloud-syncs-only-collected-data.md)). With Premium
 capture sync on, `device-sync` transports the tombstones that expiry
 writes, within the same account, like any other removal; with sync off they
-stay on the device. **[design choice]** A pair that one device's policy
-expires is therefore removed on every device of the account, so the
-shortest retention set on any device applies to the synced rows. For
-example, with 30 days on the Mac and 7 days on the iPhone, a synced pair is
-removed everywhere 7 days after its mark. No other account's policy
+stay on the device. **[design choice, amended by ADR-0064]** A pair that one
+device's policy expires is therefore removed on every device of the account
+that participates in capture sync, so the shortest retention set on any
+collecting device applies to the synced rows. For example, with 30 days on
+the Mac and 7 days on the iPhone, a synced pair is removed everywhere 7 days
+after its mark; the Retention settings screen discloses this cross-device
+tombstone effect explicitly so users on a `KeepForever` device are never
+surprised by another device's shorter policy. No other account's policy
 applies, and an unresolved concurrent change of this device's policy pauses
 expiry.
 

@@ -2,8 +2,11 @@
 type: ADR
 status: Proposed
 amends: "section 29.9 (the latency budget), section 30.2 active-tab scheduling (the pending queue and the handler rules), section 9 cache identity and lifetime (the cache bound), card 079 (the budget is the owner's, not derived)"
+amended_by: "0064 (model load decoupled from per-post timeout, no post-timeout dimming on visible posts, visual boundingClientRect ordering, CFG-01 ConfigurationRevision removed)"
 ---
 # ADR-0057: Five seconds per post, the newest posts first, and a bounded decision cache
+
+**Amended on 2026-12-09 by [ADR-0064](0064-architecture-review-hardening.md):** model loading is decoupled from per-post admission deadlines (`load_warmup_timeout_ms`, preventing cold-start livelock), late post-timeout decisions are cached without dimming a post already visible past `timeout`, `item_latency_p95_max_ms` measures per-item decode time, virtualized feeds order by `boundingClientRect.top`, and `CFG-01` no longer references withdrawn `ConfigurationRevision`. The text below is kept as decided then.
 
 ## Context
 

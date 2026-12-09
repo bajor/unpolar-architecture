@@ -72,7 +72,8 @@ a crash dump or captured log can still disclose content and needs privacy contro
 Model downloads are network operations but do not authorize uploading user data.
 
 **Acceptance:** network-observation tests show no browsing-data egress without
-explicit destination consent; collection survives missing inference; app/extension
-termination is tested; each supported platform has a demonstrated bridge lifecycle.
+explicit destination consent; in R2+ Premium builds, collection survives
+missing inference; app/extension termination is tested; each supported
+platform has a demonstrated bridge lifecycle.
 Unavailable iCloud leaves local work pending rather than silently changing accounts
 or exporting a supposedly complete cross-device dataset.

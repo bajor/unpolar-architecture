@@ -165,7 +165,11 @@ measures it.
    F32 and the KV cache 12.6 MB (29.4). F16 state or 8-bit KV would free
    memory and move readouts, against an M3 budget the cross-platform
    difference already shows is small (9.675e-03 between macOS and iOS,
-   30.2).
+   30.2); F16 Gated DeltaNet state carries high drift risk across long
+   prompts, so `O07` (removing the retained 26.9 MB BLAS buffer) takes
+   priority over `O11` ([ADR-0064](adr/0064-architecture-review-hardening.md)).
+   Cards `O05` to `O12` each record whether their change alters repeated-run
+   bit repeatability so R1 optimizations do not silently regress R2 `DEC-03`.
 6. **Fresh against warm.** A fresh process is about 14% slower (34.3); a
    short decode right after the handler starts could move that cost before
    the first item.
@@ -207,11 +211,14 @@ works, in the first week of March 2027.
   as a second engine ([ADR-0037](adr/0037-inference-repository.md)
   decision 4), first in `bench/` only.
 
-Branch B is chosen only when all three hold, with numbers from B0:
+Branch B is chosen only when all three hold, with Condition 1 measured on
+the **adopted post-O05/O07/O08 Branch A profile** (not raw B0, so overhead
+Branch A already eliminated such as BLAS F32 dequantization is not
+double-counted; [ADR-0064](adr/0064-architecture-review-hardening.md)):
 
 1. Work outside the matrix products and the recurrence (graph build,
-   scheduling, thread start and barriers, copies and dequantization) is at
-   least 30% of B0's item time (M6).
+   scheduling, thread start and barriers, copies and remaining
+   dequantization) is at least 30% of the adopted Branch A item time (M6).
 2. A one-layer prototype matches llama.cpp's output for that layer, and its
    readouts stay within 0.01 when that layer is swapped into the stock
    engine.

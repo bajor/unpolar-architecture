@@ -7,6 +7,14 @@ status: Planned
 ---
 # P04. Add architecture-drift skills to the feature and contract components
 
+**Amended on 2026-12-09 by [ADR-0064](../../adr/0064-architecture-review-hardening.md):**
+per-component drift skills and `SKL-02` skill-only follow-up PRs are retired
+in favor of mechanical `DEP-01` + `OWN-01` + nested `AGENTS.md`, and
+`feedback-collection` is replaced by `model-management` in R1. Keep only a
+minimal check verifying nested `AGENTS.md` and `DEP-01`/`OWN-01` coverage for
+`consent`, `filter-settings`, `content-filtering`, `model-management` and
+`shared-contracts`.
+
 **[user requirement, 2026-11-18]** Use `create-verification-skill` to add an
 architecture-drift check in each R1 component folder. This task covers the four
 feature components this repository lays out and `shared-contracts`; task P05
@@ -28,13 +36,10 @@ covers the rest.
 
 ## Deliver
 
-1. Follow `create-verification-skill` once for each of `consent`,
-   `filter-settings`, `content-filtering`, `feedback-collection` and
-   `shared-contracts`. Write
-   `<component path>/.agents/skills/<module ID>-architecture-drift/SKILL.md`.
-   The generator assumes a running app; here the surface it drives is the
-   repository: `make` targets, `tools/repo`, Entire Graph and the component's
-   architecture sections. Each skill states this.
+1. Verify `DEP-01`, `OWN-01` and nested `AGENTS.md` rules for `consent`,
+   `filter-settings`, `content-filtering`, `model-management` and
+   `shared-contracts` (never `feedback-collection`, which is Premium R2+,
+   [ADR-0058](../../adr/0058-premium-collection-and-training.md)).
 2. Each skill links, rather than copies, the rules for its component: owned
    responsibility, allowed layers and dependencies, purity, R1 release scope
    (REL-01) and component rules, such as no plugin code, no decision runtime
@@ -47,18 +52,17 @@ covers the rest.
 3. Each skill runs the mechanical gates that exist for the component (OWN-01
    now) and reviews the diff for rules no gate covers yet. It reports pass,
    fail or blocked per rule, with file, line and architecture link.
-4. Add two rules to the root `AGENTS.md`: a new component lands with its drift
-   skill, and a task that adds a mechanical gate for a component (for example
-   tasks 008, 010, 017 and 019) adds that gate to the component's drift skill
-   in a skill-only follow-up change (SKL-02, task P03a) before it is accepted.
+4. Keep dependency and ownership enforcement in `DEP-01` and `OWN-01` (do not
+   require a second skill-only PR under `SKL-02` whenever a gate is added,
+   [ADR-0064](../../adr/0064-architecture-review-hardening.md)).
 
 ## Verification and evidence
 
 For each component, on a disposable branch, seed one drift: a `consent` file
 importing `filter-settings` UI, a `filter-settings` Domain file reading the
-clock, plugin extraction code added under `content-filtering`, a `feedback-collection` capture
-that stores unredacted text, a contract fixture without its schema. Run each skill in a fresh session and
-inspect the commands it actually ran, not only its summary.
+clock, an unowned file under `content-filtering`, a `model-management` file
+importing a forbidden R2/Premium module, and a contract fixture without its
+schema; verify `DEP-01`/`OWN-01`/`REL-01` catch each.
 
 ## Stop conditions
 

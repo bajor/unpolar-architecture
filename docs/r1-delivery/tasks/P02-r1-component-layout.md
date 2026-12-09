@@ -33,8 +33,8 @@ architecture, so later tasks can give each one its own checks and changelog.
    |---|---|---|
    | `consent` | `features/consent/` | feature |
    | `filter-settings` | `features/filter-settings/` | feature |
-   | `content-filtering` | `features/content-filtering/` (the plugin host; plugins come from `et/unpolar/unpolar-sites`) | feature |
-   | `feedback-collection` | `features/feedback-collection/` | feature |
+   | `content-filtering` | `features/content-filtering/` (plugin host and R1 bundled sites under `sites/`, [ADR-0064](../../adr/0064-architecture-review-hardening.md)) | feature |
+   | `model-management` | `features/model-management/` | feature |
    | `platform-apple` | `platform/apple/` (files both apps share) | platform |
    | `platform-apple-ios` | `platform/apple/ios/` (iPhone and iPad app and its extension) | platform |
    | `platform-apple-macos` | `platform/apple/macos/` (Mac app and its extension) | platform |
@@ -45,19 +45,20 @@ architecture, so later tasks can give each one its own checks and changelog.
 2. Record the iOS and macOS app split in `docs/architecture/05-monorepo.md`
    section 5.3. Later tasks give each app its own changelog, UX and visual
    verification and delivery pipeline, so each needs its own owned path.
-3. There is no training module here: `local-training` owns the training
-   pipeline (R2) and the one-time derivation trim that produces the iOS
-   default in `et/unpolar/unpolar-training`
-   ([ADR-0034](../../adr/0034-inference-ships-in-r1.md) item 4,
-   [ADR-0036](../../adr/0036-separate-training-repository.md)). R1 ships no
-   training or export code (REL-01, section 25.4). There is no decision
-   runtime or plugin module either: the engine is
-   `et/unpolar/unpolar-inference` and the site plugins are
-   `et/unpolar/unpolar-sites`, both pinned later
-   ([ADR-0037](../../adr/0037-inference-repository.md),
-   [ADR-0038](../../adr/0038-site-plugins-repository.md)). Do not lay out
-   `model-management`
-   (group I). Only the Premium R2 assembly adds `device-sync`.
+3. There is no training, collection or sync module here: R1 is inference
+   only ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md),
+   [ADR-0058](../../adr/0058-premium-collection-and-training.md),
+   [ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md)), so
+   `feedback-collection`, `device-sync` and `training-export` belong only to
+   the closed R2+ Premium package, and `local-training` lives in
+   `et/unpolar/unpolar-training` from R2. The one-time R1 iOS vocabulary trim
+   (`pico-t`) and the decision engine live in `et/unpolar/unpolar-inference`
+   ([ADR-0037](../../adr/0037-inference-repository.md), card 071). Bundled R1
+   site plugins (`x` and `instagram`,
+   [ADR-0062](../../adr/0062-r1-bundles-x-and-instagram.md)) live under
+   `features/content-filtering/sites/`
+   ([ADR-0064](../../adr/0064-architecture-review-hardening.md)). `model-management`
+   is laid out here so group I (task 072a) consumes an existing owned module.
 4. Add `modules.yaml` with protected `target_release: R1` and one entry per
    folder above, with empty `depends_on` and `requirements` until code exists.
    `docs/architecture/` stays in the `docs` module; `tools/repo/` and the other

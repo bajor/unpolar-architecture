@@ -124,7 +124,13 @@ are withdrawn like 084 and 085; the Premium capture-sync work moves to
 [P2-01](../r2-delivery/tasks/P2-01-premium-collection-boundary.md) in the
 R2 Premium track. Cards 008, 041, 057, 061 and 061a and the follow-ups 041-bdd,
 049-bdd, 057-bdd, 061-bdd, 062-bdd, 063-bdd, 074-bdd and 081-bdd lost their
-sync cases or now check that nothing syncs.
+sync cases or now check that nothing syncs. Later on 2026-12-09 UTC
+[ADR-0064](../adr/0064-architecture-review-hardening.md) reconciled active
+R1 cards (`P02`, `P04`, `P09`, `P10`, `P17`, `005`, `020`, `020a`, `025`,
+`026a`, `026c`, `039`, `040`, `061a`, `066c-bdd`, `070`, `071`, `075`,
+`078b`, `078c`) with inference-only R1, X+Instagram, native Swift Testing /
+Vitest behavioral checks, `P09` docs-only exclusion and streamlined R1
+gates, keeping the June 2027 schedule unchanged.
 
 **[user requirement, 2026-11-18 UTC]** Group P runs first. It creates the
 generic simplicity and reuse skill first, then the monorepo, verification
