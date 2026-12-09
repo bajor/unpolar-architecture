@@ -1,0 +1,7 @@
+{
+  "tool_use_id": "toolu_01X1WBYKGGktvmsvFa6cLoD9",
+  "agent_id": "ad95685d449e37d50",
+  "subagent_type": "general-purpose",
+  "task_description": "Audit active R1 cards for stale scope",
+  "started_at": "2026-12-09T19:29:25.982158+01:00"
+}

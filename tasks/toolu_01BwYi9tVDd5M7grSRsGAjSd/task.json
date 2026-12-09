@@ -1,0 +1,7 @@
+{
+  "tool_use_id": "toolu_01BwYi9tVDd5M7grSRsGAjSd",
+  "agent_id": "adc16d2ebfa7675a3",
+  "subagent_type": "general-purpose",
+  "task_description": "Audit architecture consistency vs ADRs",
+  "started_at": "2026-12-09T19:29:39.697162+01:00"
+}
