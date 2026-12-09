@@ -451,7 +451,7 @@ and from the product ledger.
 | Before a model load: available memory (`os_proc_available_memory()` on iOS, `limit_bytes_remaining` on macOS) below 1.3 times the load reservation, or the current footprint plus the reservation above the profile cap | Skip ML for this request; report "paused: memory" |
 | Footprint between items above 80% of the profile cap | Drop the result cache |
 | Footprint between items above 90% of the profile cap, or a memory warning | Unload the model |
-| A new process finds the in-flight marker of a process that died during inference (30.6) | Step down one level: prefetch window to visible items only, then one item per native message; two such deaths within 60 s pause ML for the page |
+| A new process finds the in-flight marker of a process that died during inference (30.6) | Step down one level: prefetch window, the lookahead included, to visible items only, then one item per native message; two such deaths within 60 s pause ML for the page |
 | Per-item latency above budget for N consecutive items | Step down one level as above; then pause. Never skip a filter, shorten a question or cut the state (30.5) |
 | Thermal state serious or critical; Low Power Mode on | Pause inference (user can opt back in for Low Power Mode) |
 | Model larger than the profile cap | `ArtifactValidation` rejects it; never loaded (MODEL-03) |
@@ -502,7 +502,7 @@ product's 7.0 MB of steady entries meets.
 Lookahead-first classification (29.9.1), batching of at most 8 items per native message,
 the active-tab queue bounds
 ([section 30.2](30-inference-placement.md#active-tab-scheduling)),
-cancellation of off-screen and stale requests, and a per-minute classification
+cancellation of requests for posts that left the window and of stale requests, and a per-minute classification
 cap come from `perf/budgets.yaml`.
 
 ### 29.9.1 Per-post wait: deadline, window and decision cache
@@ -518,7 +518,7 @@ cannot be constructed.
 | Setting | Default | Range | What it bounds |
 |---|---|---|---|
 | Timeout | 5 s | 3 to 30 s, in 1 s steps **[design choice]** | Latest time to start work on a sighting |
-| Window | 10 posts | 1 **[design choice]** to 10 | How many posts below the viewport may get work: the nearest 3 before visible posts, the rest only while the engine is idle |
+| Window | 10 posts | 1 **[design choice]** to 10 | How many posts below the viewport may get work: the nearest 3, or N if smaller, before visible posts, the rest only while the engine is idle |
 | Cache size | 2,000 entries **[design choice]** | 100 to 10,000 **[design choice]**, and never over 2.0 MB | How many asked questions the handler remembers |
 
 1. **Eligible sightings [user requirement, 2026-12-09].** The active page's
@@ -528,17 +528,25 @@ cannot be constructed.
    N if it is smaller, so a post the user scrolls to already has its
    decision; then the visible posts, by the order in which they entered the
    viewport, newest first; then the other posts below, which get work only
-   while no lookahead or visible work waits or runs. A post entering the
+   while no lookahead or visible work waits or runs. The content script
+   orders a page's items by document position (`compareDocumentPosition`),
+   and a post is below the viewport when its top edge is at or past the
+   viewport's bottom edge, observed with an `IntersectionObserver` whose
+   root margin extends below the viewport; a page that has rendered fewer
+   posts below has a shorter window **[design choice]**. A post entering the
    viewport gets a new sighting and a fresh deadline. An off-screen
-   sighting gets its deadline when its work is admitted.
+   sighting's work is admitted when the background puts it in a native
+   message, and its deadline is that moment plus the timeout.
    Refreshing the list alone never extends a deadline or retries an
    expired sighting. On `Activated` the page starts a new list.
 2. **Pending and in flight.** The background sends `Window(token, sequence,
-   visible, prefetch)` with ordered sighting IDs when eligibility or
-   priority changes. The handler takes only the newest sequence for the
-   current activation. The message carries no post text, only the visible
-   IDs and at most N IDs below the viewport. At most one update is outstanding. An unanswered update is
-   followed by the latest snapshot. An item message includes the sighting
+   lookahead, visible, prefetch)` with ordered sighting IDs when eligibility
+   or priority changes, so the handler tells the lookahead from idle work.
+   The handler takes only the newest sequence for the current activation.
+   The message carries no post text, at most `scheduler.max_visible_items`
+   (16) visible IDs, the newest entered first **[design choice]**, and at
+   most N IDs below the viewport. At most one update is outstanding. An
+   unanswered update is followed by the latest snapshot. An item message includes the sighting
    ID and its wall-clock deadline, beside the activation token. A newer
    window invalidates queued work in either process. The background sends
    off-screen items one per message: the lookahead before visible work, and
@@ -567,12 +575,15 @@ cannot be constructed.
 6. **Presentation after the timeout.** Apply a ready decision even after
    its deadline if its activation, sighting and post generation are
    current and the post is still visible. A reply for an old sighting
-   cannot change presentation, with one exception: a decision for a post's
-   off-screen sighting applies as soon as it arrives, while the post is
-   still below the viewport or the moment it enters it, if the activation
-   and post generation are current, so the post scrolls into view already
-   dimmed or not **[user requirement, 2026-12-09]**. The p95 criterion
-   still counts how long decisions really took.
+   cannot change presentation, with one exception, which is this rule's
+   only home: a decision for a post's off-screen sighting applies as soon as
+   it arrives while that sighting, or the visible sighting that directly
+   followed it when the post entered the viewport, is current and the post
+   generation is current, so the post scrolls into view already dimmed or
+   not **[user requirement, 2026-12-09]**. It never applies after the post
+   has left the viewport and the window. A post decided below the viewport
+   sends no item when it enters it. The p95 criterion still counts how long
+   decisions really took.
 
 7. **The cache.** The probability cache of
    [section 9](09-data-architecture.md#cache-identity-and-lifetime) is one
@@ -610,6 +621,14 @@ time. With nothing else waiting, the engine goes on with p4 to p10, one at
 a time. When the user scrolls down one post, p1 enters the viewport
 already decided, and the lookahead moves to p2 to p4, whose undecided posts
 go first.
+
+**[computed] The cost of the lookahead.** It is not only a page opening:
+whenever posts come into view faster than one per decode, about 2.1 s on
+the floor iPhone and 0.95 s on the floor Mac, the lookahead keeps refilling
+ahead of the visible posts, and undecided visible posts wait and expire.
+Under memory or latency pressure the governor's step-down (29.9) asks no
+post below the viewport, the lookahead included, whatever N is; the
+user's minimum of 1 does not bound it.
 
 ## 29.10 Field data without telemetry
 

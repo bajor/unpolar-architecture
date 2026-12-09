@@ -66,8 +66,11 @@ up to 10, and those beyond the lookahead use idle capacity only; every
 decode enters the cache. This replaces the visible-first order of
 2026-12-07 for those 3 posts. The cost: right after a page opens, the
 floor iPhone spends about 6.3 s on the lookahead, so the posts on the
-first screen miss their 5 s and stay undimmed until seen again
-**[computed]**.
+first screen miss their 5 s and stay undimmed until seen again, and
+whenever posts come into view faster than one per decode the refilling
+lookahead goes before undecided visible posts, which expire
+**[computed]**. The title, consequences and verification below, like the
+decision, record the design of 2026-12-06.
 
 1. **Five seconds per post [user requirement, 2026-12-06].**
    `item_latency_p95_max_ms` is 5,000 on every required device, for the

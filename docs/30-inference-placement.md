@@ -78,7 +78,7 @@ Legend: --> call or message; [ ] component; { } platform-specific part;
 [content script of the active tab, page visible]
                           |  items with the activation token
                           v
-[background: active-tab scheduler, bounded visible-first queue, at most
+[background: active-tab scheduler, bounded lookahead-first queue, at most
  2 messages outstanding per activation, Supersede on every tab switch,
  replies of an earlier activation discarded]
                           |  sendNativeMessage (bounded batch, token)
@@ -240,7 +240,7 @@ background reads `sender.tab.windowId`).
    never matches.
 2. The background sends `Activated(token)` to the content script of the new
    active tab. The content script answers with one bounded message of its
-   items in the order of 29.9.1, the three posts below the viewport first,
+   items in the order of 29.9.1, the posts of the lookahead first,
    and every later item message from it carries the token.
 3. A content script submits only while its page is visible
    (`document.visibilityState` is `visible`). This covers a background that
@@ -262,7 +262,7 @@ Safari; rule 3 does not depend on it.
 
 1. **Pending.** The background holds only the active tab's eligible
    sightings. It sends the lookahead first, the nearest three posts below
-   the viewport, then visible posts; other posts below run one at a time
+   the viewport or N if smaller, then visible posts; other posts below run one at a time
    when no lookahead or visible work waits or runs, within N and the
    governor's limit ([29.9.1](29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache)).
 2. **Outstanding.** At most `max_outstanding_per_activation` (2) native
@@ -283,7 +283,7 @@ Safari; rule 3 does not depend on it.
    is active again: nothing is presented and none of its items is retried
    (30.6).
 5. **Presentation.** The content script applies a command only when its
-   token equals the last `Activated` token it received, and still names the post's sighting, or its off-screen sighting just before it entered the viewport (29.9.1 item 6). It also checks identity and
+   token equals the last `Activated` token it received, and still names the post's current sighting, or an off-screen sighting as 29.9.1 item 6 allows. It also checks identity and
    generation as defined by
    [section 6](06-plugin-architecture.md#siteplugin-contract).
 
@@ -311,15 +311,15 @@ Safari; rule 3 does not depend on it.
 iPhone, about 2.1 s per item with one question in a sustained session
 (29.9.1), the default 5 s timeout. Tab A is active under token t1, with a1
 to a4 visible and a5, a6, the only posts below, the lookahead. Tab B was
-active earlier, and its visible items b1, b2 are in the probability cache.
+active earlier; its only posts, b1 and b2, are visible and in the cache.
 
 | s | Event | Background | Handler | Result |
 |---|---|---|---|---|
-| 0.0 | A active, t1; a1 to a4 on screen, deadlines 5.0 | sends m1 (a5) and m2 (a6) with t1, the lookahead one post per message; a1 to a4 stay pending | starts a5 | |
+| 0.0 | A active, t1; a1 to a4 on screen, deadlines 5.0 | sends `Window(t1)`, then m1 (a5) and m2 (a6), the lookahead one post per message; a1 to a4 stay pending | starts a5 | |
 | 1.0 | `tabs.onActivated(B, W)` | token t2; drops a1 to a4; marks m1, m2 stale; sends `Supersede(t2)` and `Activated(t2)` to B | newest token t2; a5 keeps running | |
 | 1.1 | B sends b1, b2 with t2 | sends m3 (b1, b2) with t2; 3 outstanding in all | b1, b2 cached: m3 answered at once | m3's token is current: B is served while active |
 | 2.0 | `tabs.onActivated(A, W)` | token t3; sends `Supersede(t3)` and `Activated(t3)` to A | newest token t3 | A starts a new list: a1 to a4 get deadlines 7.0 |
-| 2.1 | a5 of m1 finishes; A sends its list with t3 | sends m4 (a5) and m5 (a6) with t3, then m6 (a1, a2) once m4 is answered | a5 enters the cache; a6 of m2 carries t1: `superseded`; m1 and m2 answered; m4: a5 cache hit, answered at once; a6 of m5 starts | m1 and m2 carry t1, not t3: discarded, nothing retried; a5 is decided below the viewport, decoded once for t1 and served under t3 |
+| 2.1 | a5 of m1 finishes; A sends its list with t3 | sends `Window(t3)`, m4 (a5) and m5 (a6), then m6 (a1, a2) once m4 is answered | a5 enters the cache; a6 of m2 carries t1: `superseded`; m1 and m2 answered; m4: a5 cache hit, answered at once; a6 of m5 starts | m1 and m2 carry t1, not t3: discarded, nothing retried; a5 is decided below the viewport, decoded once for t1 and served under t3 |
 | 4.2 | a6 finishes | m5 answered: a6 decided below the viewport; sends m7 (a3, a4) | a1 of m6 starts, ending about 6.3, before its 7.0 | |
 | 6.3 | a1 finishes | m6 and m7 answered: A gets a1's command | a2, a3 and a4 have 0.7 s left, less than a decode: `expired` | a2 to a4 stay undimmed until seen again; a5 and a6 scroll in already decided |
 
@@ -715,8 +715,8 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
     ([M-2026-11-24](measurements/2026-11-24-decision-runtime-spike/REPORT.md),
     section 2); ADR-0042 no longer allows `noul`, `score` or seven answers,
     so PERF-01's fixture filter is a `choice` filter of five answers.
-11. **When it is slow.** The governor (29.9) classifies visible items first,
-    shrinks the prefetch window and then pauses. It never skips the filter,
+11. **When it is slow.** The governor (29.9) drops the posts below the
+    viewport, lookahead included, then pauses. It never skips the filter,
     shortens a question or cuts the state; an item that is not yet decided
     stays visible (REQ-LOCAL-INFERENCE).
 

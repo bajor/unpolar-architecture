@@ -548,8 +548,11 @@ inference/policy generations and the activation token of the active tab. No
 method exposes messaging, arbitrary native invocation, storage access or a
 model loader to plugin code.
 
-- Send visible items to native code in bounded batches, one message per batch,
-  never one message per item, and only from the foreground active tab
+- Send eligible items to native code in the order of
+  [section 29.9.1](29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache),
+  visible ones in bounded batches, never one message per visible item,
+  posts below the viewport one per message, and only from the foreground
+  active tab
   ([active-tab scheduling](30-inference-placement.md#active-tab-scheduling)
   owns the queue bounds, the switch and the token rules).
 - Snapshot marked content before a virtualized element can be reused.

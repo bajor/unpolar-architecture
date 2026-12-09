@@ -102,7 +102,7 @@ character count can cost different numbers of tokens. See
 **[user requirement, 2026-12-06, amended 2026-12-07 and 2026-12-09]**
 Deciding one post takes at most 5 s at p95 on every supported device,
 measured per post in a sustained scroll session. The three posts just below
-the screen go first, so a post scrolls into view already dimmed or not; the
+the screen go first (fewer if the window is smaller), so a post scrolls into view already dimmed or not; the
 visible posts come next; while the engine is idle it decides further posts
 below the screen, up to the configurable window, 10 by default and at most.
 Every post that went through inference is remembered, dimmed or not, so a

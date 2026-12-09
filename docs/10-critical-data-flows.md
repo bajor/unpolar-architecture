@@ -51,8 +51,9 @@ Legend: --> device-local flow; ==> authorized external transfer
    the active filter of the page's domain. A hit is valid only for the exact input, filter question,
    model tuple, profile and context revisions; it holds probabilities, not a
    cover decision.
-3. For a miss, the background script batches visible items into one native
-   message; the extension handler runs the platform's prepared profile model
+3. For a miss, the background script sends eligible items in the order of
+   [section 29.9.1](29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache): the lookahead below the viewport one post
+   per message, visible items batched in one native message; the extension handler runs the platform's prepared profile model
    ([section 30](30-inference-placement.md)). For each item the runtime reads
    the state (the item text cut only to the storage window) once where state
    reuse is exact, and asks the filter of the page's domain when it is on,
