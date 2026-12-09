@@ -1,0 +1,59 @@
+<task-notification>
+<task-id>a6e758109a9a4113a</task-id>
+<tool-use-id>toolu_01Fp6gwrAHsKpJD5Jqw4nP8Q</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/bc6d3989-e074-475b-a7c8-d87d19141a0d/tasks/a6e758109a9a4113a.output</output-file>
+<status>completed</status>
+<summary>Agent "Review lookahead commit 7152cc9" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>Przejrzałem commit 7152cc9: nic w nim nie zmieniłem, niczego nie commitowałem ani nie pushowałem. Findings piszę po angielsku, bo w tym języku jest repozytorium. Kolejność: od najpoważniejszego.
+
+1. **[cat 3]** docs/06-plugin-architecture.md:551 still requires "Send visible items … never one message per item", and docs/10-critical-data-flows.md:54 says "batches visible items into one native message". Both contradict docs/29:544, where off-screen items go one per message. **Fix:** "send eligible items (29.9.1): visible ones in bounded batches, off-screen ones one per message", with a link to 29.9.1.
+
+2. **[cat 1/4] Three rules for presenting an off-screen decision.**
+   - docs/29:570-574: while the post is below the viewport "or the moment it enters it".
+   - docs/30:286: the sighting "just before it entered", which covers seconds after entry and, read literally, a post that has already left.
+   - docs/20:134 (PERF-06): "before they enter the viewport" and "never a departed or replaced sighting".
+   
+   **Fix:** item 6 owns one rule: the decision applies while the off-screen sighting, or the visible sighting that directly followed it, is current, and never after the post leaves. Rule 5 of 30.2 links to it, and PERF-06 tests "reply after entry" and "reply after departure".
+
+3. **[cat 4]** Nothing says how the content script finds "the next N posts below the viewport in page order" (docs/29:525-526). Item discovery in the SitePlugin contract (06:541) gives no order and no off-screen position, and X and Instagram reuse post elements as the user scrolls. **Fix:** add a host duty in section 6: order items with `compareDocumentPosition`, define "below" as a top edge at or past the viewport bottom (IntersectionObserver with a bottom `rootMargin`), and shorten the window when fewer posts are rendered. Add a PERF-06 fixture for it. "Below" is our reading of the owner's "poza ekranem", so tag it **[design choice]**; item 1 is tagged user requirement as a whole.
+
+4. **[cat 4] `Window` lost its bound and its lookahead.** docs/29:539-540 caps only the IDs below the viewport, so the visible IDs are unbounded, yet docs/20:134 and card 075:26 call it "bounded". The handler has to tell lookahead from idle work (29:550-551), but it gets only `(visible, prefetch)` and reads only `DecisionSettings` (29:590). **Fix:** `Window(token, sequence, lookahead, visible, prefetch)`, with a cap on visible IDs **[design choice]** in `scheduler`, gated in PERF-06.
+
+5. **[cat 2] Trace in docs/30:316-324.** Every time recomputes correctly:
+   - 3 outstanding at 1.1 s, and m1, m2, m4, m5 make 4 at 2.1 s;
+   - m6 is sent after m4, m7 at 4.2 s, a1 runs 4.2–6.3 s;
+   - a2 to a4 have 0.7 s left, so `expired`;
+   - the footnote's 4.2 s is right.
+   
+   **Missing message:** there is no `Window`. Docs/29:547-549 and docs/30:294-296 admit nothing before it, so a5 at 0.0 s and m4/m5 at 2.1 s cannot be admitted as written. Add Window(t1) at 0.0 s and Window(t3) at 2.1 s inside the existing cells; the file has 997 lines, so no new rows. The setup at 30:314 should say b1 and b2 are B's only posts, otherwise B's lookahead goes first.
+
+6. **[cat 3] Leftovers from the visible-first order:**
+   - docs/29:454: step-down "prefetch window to visible items only" (does it drop the lookahead?);
+   - docs/29:505: "cancellation of off-screen … requests";
+   - docs/30:81: "bounded visible-first queue";
+   - docs/30:718: "classifies visible items first";
+   - docs/20:134: "within the window of recent posts";
+   - README.md:74 (outside docs/): "visible-first window".
+   
+   Leftovers from the sighting-number design are in ADR-0057: :6 (title "the newest posts first"), :137-140 and :155-157 ("newest sightings", "newest number"). The note at :54-55 marks only the decision and rejection as the earlier design, so extend it to these parts or update them.
+
+7. **[cat 4] Rules without a PERF-06 gate:**
+   - item 5: a post decided off screen sends no item when it enters the viewport (zero messages, not a cache hit);
+   - the lookahead is min(3, N) for N = 1 and 2, while "three" is fixed in docs/29:521, docs/30:243, docs/30:264 and docs/02:104;
+   - at most N posts below the viewport are ever sent.
+
+8. **[cat 1] The cost is understated.** ADR-0057:67-70 and the example cover only a page opening. By the same rules, whenever posts arrive faster than one per 2.1 s (iPhone) or 0.95 s (Mac), undecided visible posts wait behind a lookahead that keeps refilling, and they expire. Also, the window minimum of 1 (docs/29:521, card 040-bdd:48) now rules out N = 0, the visible-only state the governor steps down to. Record both, and decide whether 0 is allowed.
+
+9. **[cat 1]** docs/29:532-533 says an off-screen sighting gets its deadline "when its work is admitted", but the sender writes the wall-clock deadline (29:541-542). Define "admitted" as the moment the background puts the item in a native message.
+
+**Example in docs/29:599-612:** the arithmetic is correct.
+- 1,339 × 5,728 / 3,656 = 2,098 ms per post.
+- The lookahead ends at 6.3 s, and at 4.2 s v1 to v3 have 0.8 s left, so they expire.
+- Mac: 2.85 + 0.95 + 0.95 = 4.75 s, v3 has 0.25 s left, so it decides 2 of 3.
+
+Within items 1–8 of 29.9.1, only findings 2, 8 and 9 conflict.
+
+**Checks run:** `budgets.example.yaml` parses with ruby; all touched files are under 1,000 lines. **Not run:** the link check and the REQ-ID scan. The commit adds no REQ IDs and no new link targets.</result>
+<usage><subagent_tokens>157648</subagent_tokens><tool_uses>26</tool_uses><duration_ms>344397</duration_ms></usage>
+</task-notification>

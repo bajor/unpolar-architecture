@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01Fp6gwrAHsKpJD5Jqw4nP8Q",
+  "agent_id": "a6e758109a9a4113a",
+  "subagent_type": "general-purpose",
+  "task_description": "Review lookahead commit 7152cc9",
+  "token_usage": {
+    "input_tokens": 50,
+    "cache_creation_tokens": 155373,
+    "cache_read_tokens": 2850364,
+    "output_tokens": 37750,
+    "api_call_count": 25
+  },
+  "started_at": "2026-12-09T01:07:35.208763+01:00",
+  "completed_at": "2026-12-09T01:13:19.521875+01:00"
+}
