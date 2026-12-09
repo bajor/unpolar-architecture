@@ -48,9 +48,10 @@ accessibility tree.
   to 0 or 11 or the cache to 99 or 10,001, then the value is refused and
   the stored setting is unchanged; when the user sets
   the window to 3, then at most three posts below the screen are eligible,
-  all of them asked before the visible posts. No sync record holds the setting. When the
+  none of them asked while visible work waits or runs. No sync record holds the setting. When the
   user opens each information button, then it explains expired work and
-  late results, the lookahead and idle prefetch, or the cache bounds
+  late results, the visible posts first, the lookahead right after them
+  and idle prefetch, or the cache bounds
   and eviction
   ([ADR-0057](../../adr/0057-five-seconds-per-post.md)).
 

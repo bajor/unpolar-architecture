@@ -71,8 +71,9 @@ open, including from larger open models
 supports only English and Polish, filters stay on the device they were
 written on and never sync
 ([ADR-0056](docs/adr/0056-filters-stay-on-their-device.md)), and the p95 target
-for a post decision is 5 s. The three posts below the screen are decided
-first, so they scroll in already dimmed or not; the user sets the admission
+for a post decision is 5 s. The visible posts are decided first and the
+three posts below the screen right after them, so those scroll in already
+dimmed or not; the user sets the admission
 timeout, the window of posts below the screen and the bounded cache
 ([ADR-0057](docs/adr/0057-five-seconds-per-post.md)). Where each limit sits
 and why is explained at <https://bajor.github.io/unpolar-performance/>.

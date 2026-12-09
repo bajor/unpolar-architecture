@@ -451,7 +451,7 @@ and from the product ledger.
 | Before a model load: available memory (`os_proc_available_memory()` on iOS, `limit_bytes_remaining` on macOS) below 1.3 times the load reservation, or the current footprint plus the reservation above the profile cap | Skip ML for this request; report "paused: memory" |
 | Footprint between items above 80% of the profile cap | Drop the result cache |
 | Footprint between items above 90% of the profile cap, or a memory warning | Unload the model |
-| A new process finds the in-flight marker of a process that died during inference (30.6) | Step down one level: prefetch window, the lookahead included, to visible items only, then one item per native message; two such deaths within 60 s pause ML for the page |
+| A new process finds the in-flight marker of a process that died during inference (30.6) | Step down one level: to the visible items and the lookahead (29.9.1), then to visible items only, then one item per native message; two such deaths within 60 s pause ML for the page |
 | Per-item latency above budget for N consecutive items | Step down one level as above; then pause. Never skip a filter, shorten a question or cut the state (30.5) |
 | Thermal state serious or critical; Low Power Mode on | Pause inference (user can opt back in for Low Power Mode) |
 | Model larger than the profile cap | `ArtifactValidation` rejects it; never loaded (MODEL-03) |
@@ -499,7 +499,7 @@ the load in the same request. Loading `pico-t` reserves
 least 150.5 MB available and a current footprint of at most 14.2 MB, which the
 product's 7.0 MB of steady entries meets.
 
-Lookahead-first classification (29.9.1), batching of at most 8 items per native message,
+Visible-first classification (29.9.1), batching of at most 8 items per native message,
 the active-tab queue bounds
 ([section 30.2](30-inference-placement.md#active-tab-scheduling)),
 cancellation of requests for posts that left the window and of stale requests, and a per-minute classification
@@ -518,17 +518,18 @@ cannot be constructed.
 | Setting | Default | Range | What it bounds |
 |---|---|---|---|
 | Timeout | 5 s | 3 to 30 s, in 1 s steps **[design choice]** | Latest time to start work on a sighting |
-| Window | 10 posts | 1 **[design choice]** to 10 | How many posts below the viewport may get work: the nearest 3, or N if smaller, before visible posts, the rest only while the engine is idle |
+| Window | 10 posts | 1 **[design choice]** to 10 | How many posts below the viewport may get work after the visible posts: the nearest 3, or N if smaller, right after them, the rest only while the engine is idle |
 | Cache size | 2,000 entries **[design choice]** | 100 to 10,000 **[design choice]**, and never over 2.0 MB | How many asked questions the handler remembers |
 
 1. **Eligible sightings [user requirement, 2026-12-09].** The active page's
    eligible posts are its visible posts and the next N posts below the
    viewport in page order, N being the window. They are ranked: first the
-   lookahead, the nearest `lookahead_items` (3) posts below the viewport, or
-   N if it is smaller, so a post the user scrolls to already has its
-   decision; then the visible posts, by the order in which they entered the
-   viewport, newest first; then the other posts below, which get work only
-   while no lookahead or visible work waits or runs. The content script
+   visible posts, by the order in which they entered the viewport, newest
+   first; right after them the lookahead, the nearest `lookahead_items` (3)
+   posts below the viewport, or N if it is smaller, so a post the user
+   scrolls to already has its decision; then the other posts below, which
+   get work only while no visible or lookahead work waits or runs and the
+   governor has not stepped down (29.9) **[design choice]**. The content script
    orders a page's items by document position (`compareDocumentPosition`),
    and a post is below the viewport when its top edge is at or past the
    viewport's bottom edge, observed with an `IntersectionObserver` whose
@@ -540,27 +541,30 @@ cannot be constructed.
    Refreshing the list alone never extends a deadline or retries an
    expired sighting. On `Activated` the page starts a new list.
 2. **Pending and in flight.** The background sends `Window(token, sequence,
-   lookahead, visible, prefetch)` with ordered sighting IDs when eligibility
-   or priority changes, so the handler tells the lookahead from idle work.
+   visible, below)` with ordered sighting IDs when eligibility or priority
+   changes; the lookahead is the head of `below`.
    The handler takes only the newest sequence for the current activation.
    The message carries no post text, at most `scheduler.max_visible_items`
    (16) visible IDs, the newest entered first **[design choice]**, and at
-   most N IDs below the viewport. At most one update is outstanding. An
+   most N IDs below the viewport, the nearest first. At most one update is outstanding. An
    unanswered update is followed by the latest snapshot. An item message includes the sighting
    ID and its wall-clock deadline, beside the activation token. A newer
    window invalidates queued work in either process. The background sends
-   off-screen items one per message: the lookahead before visible work, and
-   the other posts below only when no lookahead or visible work waits or
-   runs.
+   only one off-screen item at a time, one per message, and only when no
+   visible work waits or runs: the lookahead first, then the other posts
+   below, nearest first.
    The handler waits for the corresponding window update before admitting
    an item from a newer sequence, and rechecks the newest window before
    it starts that item.
-   Lookahead or visible work arriving during an idle decode goes next, as
-   soon as the current decode finishes.
+   Visible work arriving during an off-screen decode goes next, as soon as
+   the current decode finishes.
 3. **Admission checks.** The handler checks the cache first. Before
    starting a decode it checks the activation, window and deadline. It
    drops queued work if its deadline passed or if the last decode already
-   took longer than the time left. On the first decode use the profile's
+   took longer than the time left. At the governor's first step-down
+   (29.9) it answers a post of `below` past the lookahead `expired`
+   without a decode, and at the second every post of `below`
+   **[design choice]**. On the first decode use the profile's
    measured cost and any required model load. Clamp a deadline in the
    future to now plus the timeout. A decode that started finishes.
 4. **Reply early.** Safari takes one reply per message. If the next decode
@@ -612,23 +616,27 @@ question on the floor iPhone takes about 2.1 s per post in a sustained
 session (1,339 ms in the warm sweep, a fresh process per case with the
 model's pages already resident, times the sustained-to-warm ratio 5,728 /
 3,656 measured at ten questions). A user opens a page with v1 to v3 on
-screen and p1 to p12 below it. The lookahead p1 to p3 goes first, one post
-per message, and each is dimmed or not while still below the viewport, by
-about 6.3 s. v1 to v3 had their deadlines at 5.0 s, so on the iPhone their
-queued work expires and they stay undimmed until they are seen again; the
-floor Mac, at about 0.95 s with three questions, decides two of them in
-time. With nothing else waiting, the engine goes on with p4 to p10, one at
-a time. When the user scrolls down one post, p1 enters the viewport
-already decided, and the lookahead moves to p2 to p4, whose undecided posts
-go first.
+screen and p1 to p12 below it. The visible posts go first: v1 and v2 are
+dimmed or not by about 4.2 s, and v3, with 0.8 s left of its 5.0 s, less
+than a decode, expires and stays undimmed until it is seen again; the
+floor Mac, at about 0.95 s with three questions, decides all three by
+about 2.9 s. Right after them the lookahead p1 to p3 follows, one post at a
+time, and each is dimmed or not while still below the viewport, by about
+10.5 s on the iPhone. With nothing else waiting, the engine goes on with p4
+to p10, one at a time. When the user scrolls down one post, p1 enters the
+viewport already decided, and the lookahead moves to p2 to p4, whose
+undecided posts go next after any visible work.
 
-**[computed] The cost of the lookahead.** It is not only a page opening:
-whenever posts come into view faster than one per decode, about 2.1 s on
-the floor iPhone and 0.95 s on the floor Mac, the lookahead keeps refilling
-ahead of the visible posts, and undecided visible posts wait and expire.
-Under memory or latency pressure the governor's step-down (29.9) asks no
-post below the viewport, the lookahead included, whatever N is; the
-user's minimum of 1 does not bound it.
+**[computed] The cost of visible first.** The posts below wait for the
+visible ones. On the floor iPhone p1 is decided about 6.3 s after the page
+opens, so a user who scrolls sooner sees it enter undecided; it then gets a
+visible sighting and visible priority. Whenever posts come into view faster
+than one per decode, about 2.1 s on the floor iPhone and 0.95 s on the
+floor Mac, the visible posts take the engine, the lookahead waits, and
+posts enter undecided. Under memory or latency pressure the governor's
+first step-down (29.9) stops the posts below beyond the lookahead, and the
+next stops the lookahead too, whatever N is; the user's minimum of 1 does
+not bound it.
 
 ## 29.10 Field data without telemetry
 

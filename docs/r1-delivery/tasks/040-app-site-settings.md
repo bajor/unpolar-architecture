@@ -30,8 +30,9 @@ status: Planned
    cache size, each with its default, its range from `perf/budgets.yaml`
    `decision_wait`. These settings stay on the device. Put an accessible
    information button beside each setting.
-   Explain the admission timeout and late results, the three posts below
-   the screen that go before visible ones, idle prefetch up to the window,
+   Explain the admission timeout and late results, the visible posts that
+   go first and the three posts below the screen right after them, idle
+   prefetch up to the window,
    and the cache's entry and byte bounds and eviction
    ([section 29.9.1](../../29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache), [ADR-0057](../../adr/0057-five-seconds-per-post.md)).
 

@@ -24,9 +24,10 @@ status: Planned
    [active-tab scheduler](../../30-inference-placement.md#active-tab-scheduling):
    only the foreground active tab submits, through its bounded queue, and a
    reply of an earlier activation token is discarded. Send the bounded
-   `Window` snapshot. Send the three posts below the viewport first, one
-   per message, then visible sightings, and the next posts below, up to
-   the window, only when that work is idle. Send each sighting's ID and
+   `Window` snapshot. Send visible sightings first; then, one post at a
+   time, one per message, and only when no visible work waits or runs, the three posts
+   below the viewport, and the next posts below, up to the window, only
+   when that work is idle too. Send each sighting's ID and
    wall-clock deadline, apply a decision for a post below the viewport as
    soon as it arrives, so the post scrolls in dimmed or not, and allow a
    late result to dim only its current visible sighting

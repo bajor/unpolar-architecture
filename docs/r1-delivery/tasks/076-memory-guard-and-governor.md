@@ -25,7 +25,8 @@ status: Planned
    the thermal and Low Power Mode pauses.
 2. Implement the in-flight marker and the step-down levels so a new process that
    finds another PID's marker treats it as a termination during inference, and
-   two within 60 s pause ML for the page.
+   two within 60 s pause ML for the page. The handler applies each level
+   at admission ([section 29.9.1](../../29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache) item 3).
 3. Fail an item open on a decode failure or a non-finite readout, clear the
    context, and retry once at the next level.
 

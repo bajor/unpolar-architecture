@@ -69,6 +69,18 @@ floor iPhone spends about 6.3 s on the lookahead, so the posts on the
 first screen miss their 5 s and stay undimmed until seen again, and
 whenever posts come into view faster than one per decode the refilling
 lookahead goes before undecided visible posts, which expire
+**[computed]**.
+
+**Amended again 2026-12-09 [user requirement].** Shown that cost, the
+owner wrote: "najpierw licz posty na ekranie i od razu potem trzy kolejne
+poza ekranem". So the visible posts go first again, as on 2026-12-07, and
+the lookahead of 3 goes right after them, one post at a time, before the
+rest of the window, and it is what the governor's first step-down keeps
+below the viewport **[design choice]**. The rest of that amendment's
+decision stands; its cost no longer holds. The cost now: the
+posts below wait for the visible ones, so on the floor iPhone the first
+post below is decided about 6.3 s after a page opens, and the third
+visible post of a three-post first screen still misses its 5 s
 **[computed]**. The title, consequences and verification below, like the
 decision, record the design of 2026-12-06.
 

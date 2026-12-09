@@ -119,7 +119,7 @@ REL-01; never import later-release modules to implement an earlier milestone.
   budget number without a measurement record (BUDGET-03).
 - Send page items to native code only through the batching module, visible
   items first, and only from the active tab under its activation token
-  (section 30.2, active-tab scheduling). Never one native message per item,
+  (section 30.2, active-tab scheduling). Never one native message per visible item,
   never `scroll` listeners.
 - Run the `perf-check` skill when `make impact` reports the perf closure
   (modules with `device_perf: true` and their dependencies). A cap or budget
