@@ -1,0 +1,116 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01M9C20JEG5C4ZFMXD7MS0QYBR",
+  "session_id": "bc6d3989-e074-475b-a7c8-d87d19141a0d",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-09T00:07:24.275923Z",
+  "branch": "main",
+  "checkpoints_count": 2,
+  "files_touched": [
+    "docs/02-product-business-architecture.md",
+    "docs/06-plugin-architecture.md",
+    "docs/09-data-architecture.md",
+    "docs/20-enforcement.md",
+    "docs/29-device-performance.md",
+    "docs/30-inference-placement.md",
+    "docs/33-r1-experiments.md",
+    "docs/adr/0057-five-seconds-per-post.md",
+    "docs/r1-delivery/tasks/040-app-site-settings.md",
+    "docs/r1-delivery/tasks/040-bdd-app-site-settings.md",
+    "docs/r1-delivery/tasks/075-dim-reveal-and-presentation.md",
+    "docs/specs/budgets.example.yaml"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-opus-5-5",
+  "turn_id": "14fd89cff91f",
+  "checkpoint_transcript_start": 1708,
+  "transcript_lines_at_start": 1708,
+  "compact_transcript_start": 255,
+  "token_usage": {
+    "input_tokens": 96,
+    "cache_creation_tokens": 625754,
+    "cache_read_tokens": 26153053,
+    "output_tokens": 60731,
+    "api_call_count": 49,
+    "subagent_tokens": {
+      "input_tokens": 8,
+      "cache_creation_tokens": 7141,
+      "cache_read_tokens": 623613,
+      "output_tokens": 12380,
+      "api_call_count": 4
+    }
+  },
+  "redaction": {
+    "replacements": 2,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 2,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "skill_events_version": 1,
+  "skill_events": [
+    {
+      "id": "prompt-skill-claude-code-ipad-review-import-2026-12-06T18:31:21.646552Z",
+      "event_type": "prompt_invocation",
+      "skill": {
+        "name": "ipad-review-import"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "prompt_slash_command",
+        "confidence": "explicit"
+      },
+      "turn_id": "eb8ab1f7cad2",
+      "timestamp": "2026-12-06T18:31:21.646552Z",
+      "native": {
+        "command": "/ipad-review-import"
+      },
+      "collapse": {
+        "target": "user_message",
+        "label": "/ipad-review-import",
+        "default_collapsed": true
+      }
+    },
+    {
+      "id": "claude-skill-toolu_013eaCiLvLvDLKq9dNv8oRod",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "ipad-review-export"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "e4e38c89f412",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 1073,
+        "end": 1074,
+        "entry_ids": [
+          "78923254-5049-4037-b0e6-4c91bfdd3790"
+        ],
+        "tool_use_id": "toolu_013eaCiLvLvDLKq9dNv8oRod"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_013eaCiLvLvDLKq9dNv8oRod"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: ipad-review-export",
+        "default_collapsed": true
+      }
+    }
+  ],
+  "session_metrics": {
+    "turn_count": 6
+  }
+}

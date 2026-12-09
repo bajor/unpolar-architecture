@@ -1,0 +1,14 @@
+<pasted_content id="fffb">
+Review i checki. Dwie rundy niezależnego review
+  znalazły w sumie 21 problemów, wszystkie
+  naprawione. Najważniejsze: jedna odpowiedź Safari
+  na całą wiadomość wstrzymywała gotowe decyzje,
+  deadline liczony względnie rósł w kolejce, a okno
+  faworyzowało posty jeszcze poza ekranem.
+</pasted_content id="fffb">
+
+  to jest ok, niech okno faworyzuje 3 posty poza ekranem zeby przeijalo sie i widzialo dom lub nie dim przy przewijaniu od razu i jesli jest wolny inference engine - niech kolejne robi do 10 poza ekranem    rowniez jesli chodzi o csche owsnie postoe / to niech wszystkie sa cachowsne ktore prxeszly inferencje - te ktore sa dimmed i te ktore jie sa
+
+---
+
+Your claude.ai usage limit has reset. Continue the task you were working on when the limit was reached; do not repeat work that is already complete.
