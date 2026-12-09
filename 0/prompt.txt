@@ -1,0 +1,31 @@
+<task-notification>
+<task-id>a038a970ca106712a</task-id>
+<tool-use-id>toolu_014TgordRpeyoRqzoKHTM7zE</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/bc6d3989-e074-475b-a7c8-d87d19141a0d/tasks/a038a970ca106712a.output</output-file>
+<status>completed</status>
+<summary>Agent "Review visible-first order diff" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>Sprawdziłem `git show 1082856` względem findings 1-7. Findings 1, 2, 4, 5, 6 i 7a są naprawione poprawnie. Zostały trzy problemy, wszystkie wokół governora (mechanizm, który przy przeciążeniu urządzenia ogranicza pracę, czyli robi step-down).
+
+## Pozostałe problemy
+
+1. **Drugi step-down nie ma gate'u.** Reguła „the next stops the lookahead too” stoi w docs/29:454, docs/29:634-635 i docs/30:721. PERF-06 (docs/20:134) sprawdza tylko pierwszy poziom: „under the governor's first step-down only the lookahead of min(3, N)”.
+   - Fix: dopisać do PERF-06 „and under the second none below the viewport”.
+
+2. **Nigdzie nie jest napisane, skąd background zna poziom step-down.** Poziom trzyma handler: zapisuje go w in-flight markerze (docs/30:758-764) i to handler mierzy latency. Ale to background wybiera, które posty spoza ekranu wysłać (29.9.1 item 2), i PERF-06 testuje to po stronie backgroundu z fake bridge. Pierwszy step-down to jedyny realny efekt lookahead, więc ta luka jest teraz istotna. Wcześniejszy tekst („to visible items only”) miał tę samą lukę.
+   - Opcja (a): handler sam egzekwuje poziom. Nowa admission check w 29.9.1 item 3 i w handler rule 2: na poziomie 1 posty za lookahead, czyli poza „the head of `below`” (29.9.1:545), dostają odpowiedź bez decode'u, a na poziomie 2 cały `below`.
+   - Opcja (b): odpowiedź natywna niesie poziom do backgroundu, tak jak timeout i window w 29.9.1 item 8.
+   - W obu wariantach PERF-06 i karta 075 powinny wskazać, która strona to robi.
+
+3. **docs/30:720-722 (30.5 item 11) pomija trzeci poziom.** Cytat: „first those beyond the lookahead, then the lookahead, then pauses”. Tabela w docs/29:454 ma jeszcze poziom „then one item per native message”.
+   - Fix: „…then the lookahead, then sends one item per native message, then pauses”. Prościej: odesłać do 29.9 zamiast wymieniać poziomy.
+
+## Spójne
+- docs/29:272, docs/30:439 i docs/30:500 („shrinks the prefetch window, then pauses”) to streszczenia, które nadal się zgadzają.
+- Karty 076 i 076-bdd opisują poziomy ogólnie i linkują 29.9; nie ma tam sprzeczności.
+- 29.9.1 item 1, akapit kosztu i ADR-0057 „Amended again” są zgodne.
+
+## Uwaga
+docs/30-inference-placement.md ma teraz 999 linii, czyli o jedną mniej niż limit 1 000. Następna zmiana w tym pliku musi coś skrócić.</result>
+<usage><subagent_tokens>186633</subagent_tokens><tool_uses>9</tool_uses><duration_ms>65572</duration_ms></usage>
+</task-notification>

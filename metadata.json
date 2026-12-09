@@ -1,0 +1,50 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01M9CTT7M76V1NA29Y2SN5R15H",
+  "strategy": "manual-commit",
+  "branch": "main",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "docs/20-enforcement.md",
+    "docs/29-device-performance.md",
+    "docs/30-inference-placement.md",
+    "docs/r1-delivery/tasks/076-memory-guard-and-governor.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 16,
+    "cache_creation_tokens": 11308,
+    "cache_read_tokens": 1514801,
+    "output_tokens": 7266,
+    "api_call_count": 7,
+    "subagent_tokens": {
+      "input_tokens": 56,
+      "cache_creation_tokens": 71068,
+      "cache_read_tokens": 3503314,
+      "output_tokens": 36765,
+      "api_call_count": 26
+    }
+  },
+  "redaction": {
+    "replacements": 3,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 3,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
