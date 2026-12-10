@@ -136,9 +136,16 @@ REL-01; never import later-release modules to implement an earlier milestone.
 
 1. `make check` passes (R1-Essential PR gates; simulator, device, nightly
    mutation/formal steps run in CI).
-2. You ran the behavior you changed, using native Swift Testing / Vitest /
+2. Before any push, run `.agents/skills/verify-performance-sync/SKILL.md`
+   (`verify_performance_sync.py all`): whenever any performance-related file
+   (`perf/budgets.yaml`, `perf/memory-ledger.yaml`, `perf/bundled-models.lock.json`,
+   `performance/measurements/`, `docs/architecture/29-*`/`30-*`/`33-*`/`34-*`,
+   or the `DecisionKit` pin in `Package.resolved`) changed, verify that
+   `github.com/bajor/unpolar-performance` is in sync and update it via
+   `refresh-limits` / `perf-report` before pushing here (task `P03d`).
+3. You ran the behavior you changed, using native Swift Testing / Vitest /
    XCUITest acceptance tests and `verify-unpolar`.
-3. Report what you did not verify. Never use `--no-verify`.
+4. Report what you did not verify. Never use `--no-verify`.
 
 ## Commands
 

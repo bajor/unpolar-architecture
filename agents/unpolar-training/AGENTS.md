@@ -113,8 +113,12 @@ app needs neither this framework nor its reports.
   `basal-export-gguf` before release; never ship an unfused adapter. Every
   derived artifact records `derived_from`, the recipe digest and its derivation
   record, and keeps pico's architecture (MODEL-04).
-- Before any push, run every verification skill in `.agents/skills/`. The
-  advisory `architecture-diagram` skill re-renders
+- Before any push (from R2+), run every verification skill in `.agents/skills/`.
+  Run `.agents/skills/verify-performance-sync/SKILL.md` before every push
+  whenever any training/derivation performance metric, limit, or
+  `docs/measurements/history/` file changed, updating
+  `github.com/bajor/unpolar-performance` if out of sync before pushing (task
+  `066j`). The advisory `architecture-diagram` skill re-renders
   `docs/diagrams/architecture.svg` from the package manifests when run on
   demand or nightly (`DIAG-01`, ADR-0064). The `metrics-history` skill records
   the metrics with the UTC time and the measured commit under

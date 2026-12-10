@@ -81,7 +81,13 @@ same device (MODEL-05), each with its measurement record.
   that covers a requirement with its REQ ID; the product's TRACE-01 reads those
   tags at the pinned revision.
 - Before any push, run every applicable local verification skill in
-  `.agents/skills/`. The `architecture-diagram` skill re-renders
+  `.agents/skills/`. Run `.agents/skills/verify-performance-sync/SKILL.md`
+  (`verify_performance_sync.py all`) before every push: whenever any
+  performance-related file (`contract/profiles.yaml`, `Sources/**`, `bench/**`,
+  `docs/measurements/**`, or llama.cpp pin/build flags) changed, check that
+  `github.com/bajor/unpolar-performance` is in sync and update it via
+  `refresh-limits` / `data/progress.json` / `perf-report` before pushing here
+  (task `066i`). The `architecture-diagram` skill re-renders
   `docs/diagrams/architecture.svg` from `Package.swift` when manifests change
   (DIAG-01, advisory / nightly, not blocking local PR pushes). The
   `metrics-history` skill records the current metrics with the UTC time and the

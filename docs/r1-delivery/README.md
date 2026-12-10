@@ -1,7 +1,7 @@
 # R1 delivery backlog
 
 **[user requirement, 2026-12-06 UTC; reconciled 2026-12-10 UTC by ADR-0067]** R1 is inference only until the owner's
-talk at Data Science Summit AI Edition in June 2027 ([ADR-0055](../adr/0055-inference-only-until-dss-2027.md)). **95 implementation cards are active (`status: Planned`)**: `et/unpolar/unpolar-architecture` remains permanently alive as the high-level orchestrator ([ADR-0067](../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)), Group A (`001`, `003`, `005`, `026c`) executes in `et/unpolar/unpolar-architecture`, `P00a` (`github.com/bajor/skills`) and `017b` (`et/unpolar/unpolar` Buildkite `device-lab`/`release` workers) unblock Day-1 and CI-worker scheduling, their `-bdd` follow-ups are merged as inline behavioral test specifications (`status: Merged`, implemented directly via native Swift Testing `@Test`, Vitest and XCUITest inside each card's PR rather than separate blocking Gherkin PRs per [ADR-0064](../adr/0064-architecture-review-hardening.md) decision 16), cards `010a`, `P04`, `P05`, `P06` (folded into `P00` per ADR-0067) and `P13` (and their follow-ups) are `Withdrawn`, `036b` (and `036b-bdd`) is `Deferred` because `unpolar-sites` folds into `et/unpolar/unpolar` (`features/content-filtering/sites/`) for R1, and cards `041a`, `050b`, `062a` and `071a` close the R1 shell, cross-site inference isolation, App Store review and model-bundling gaps. 31 deferred cards and their follow-ups (`62 Deferred` total) keep `status: Deferred`; the three iCloud sync cards 083 to 085 and their follow-ups are withdrawn, because R1 has no iCloud sync ([ADR-0063](../adr/0063-icloud-syncs-only-collected-data.md)). Both kinds are listed under [Deferred until after the talk](#deferred-until-after-the-talk). In a kept card, any deferred behavior is out of scope. Collection and training cards have `tier: Premium` and `release: R2-or-later` ([ADR-0058](../adr/0058-premium-collection-and-training.md)). Before any R2 Premium run, [P2-01](../r2-delivery/tasks/P2-01-premium-collection-boundary.md) verifies owners, prerequisites and follow-ups against that split.
+talk at Data Science Summit AI Edition in June 2027 ([ADR-0055](../adr/0055-inference-only-until-dss-2027.md)). **97 implementation cards are active (`status: Planned`)**: `et/unpolar/unpolar-architecture` remains permanently alive as the high-level orchestrator ([ADR-0067](../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)), Group A (`001`, `003`, `005`, `026c`) executes in `et/unpolar/unpolar-architecture`, `P00a` (`github.com/bajor/skills`) and `017b` (`et/unpolar/unpolar` Buildkite `device-lab`/`release` workers) unblock Day-1 and CI-worker scheduling, `P03d` (`et/unpolar/unpolar`) and `066i` (`et/unpolar/unpolar-inference`) enforce pre-push performance sync against `github.com/bajor/unpolar-performance`, their `-bdd` follow-ups are merged as inline behavioral test specifications (`status: Merged`, implemented directly via native Swift Testing `@Test`, Vitest and XCUITest inside each card's PR rather than separate blocking Gherkin PRs per [ADR-0064](../adr/0064-architecture-review-hardening.md) decision 16), cards `010a`, `P04`, `P05`, `P06` (folded into `P00` per ADR-0067) and `P13` (and their follow-ups) are `Withdrawn`, `036b`/`036d` are `Deferred` because `unpolar-sites` folds into `et/unpolar/unpolar` (`features/content-filtering/sites/`) for R1, and cards `041a`, `050b`, `062a` and `071a` close the R1 shell, cross-site inference isolation, App Store review and model-bundling gaps. 31 earlier deferred cards + follow-ups plus `066j` and `036d` (`64 Deferred` total) keep `status: Deferred`; the three iCloud sync cards 083 to 085 and their follow-ups are withdrawn, because R1 has no iCloud sync ([ADR-0063](../adr/0063-icloud-syncs-only-collected-data.md)). Both kinds are listed under [Deferred until after the talk](#deferred-until-after-the-talk). In a kept card, any deferred behavior is out of scope. Collection and training cards have `tier: Premium` and `release: R2-or-later` ([ADR-0058](../adr/0058-premium-collection-and-training.md)). Before any R2 Premium run, [P2-01](../r2-delivery/tasks/P2-01-premium-collection-boundary.md) verifies owners, prerequisites and follow-ups against that split.
 
 **[user requirement, 2026-12-08 UTC]** R1 includes both X and Instagram
 ([ADR-0062](../adr/0062-r1-bundles-x-and-instagram.md)). Cards 045, 045a and
@@ -161,15 +161,15 @@ group. Use the installed Entire help for publication and authorization rules.
 
 | Group | Intent | Tasks | Target repository |
 |---|---|---|---|
-| P | Monorepo, verification workflow and delivery | P00, P00a, P01–P17, P01a, P03a, P03b, P03c, 007, 017a, 017b, 018 (P04, P05, P06, P13 withdrawn) | `P00`, `P00a` in `bajor/skills`; `P01a` in `bajor/unpolar-performance`; remaining tasks in `et/unpolar/unpolar` after authorization |
+| P | Monorepo, verification workflow and delivery | P00, P00a, P01–P17, P01a, P03a, P03b, P03c, P03d, 007, 017a, 017b, 018 (P04, P05, P06, P13 withdrawn) | `P00`, `P00a` in `bajor/skills`; `P01a` in `bajor/unpolar-performance`; remaining tasks in `et/unpolar/unpolar` after authorization |
 | A | Make the R1 contract and locked defaults implementable | 001, 003, 005, 026c | `et/unpolar/unpolar-architecture` ([ADR-0067](../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)) |
 | B | Repository and verification foundation | 008 to 013, 015, 016 (010a withdrawn by ADR-0064) | `et/unpolar/unpolar` |
 | C | Apple/Safari foundations and qualification | 017, 019 to 023, 025, 026a (plus P03b, P11, P12 after 019) | `et/unpolar/unpolar` |
 | D | Local atomic file store and consent state | 030 to 032 (027 to 029 and 033 to 036 deferred) | `et/unpolar/unpolar` |
-| E | Consent, app shell and site controls end to end | 036a, 037 to 041a, 042 (036b and 043 deferred) | `et/unpolar/unpolar` (`features/content-filtering/sites/` for 036a, ADR-0064) |
+| E | Consent, app shell and site controls end to end | 036a, 037 to 041a, 042 (036b, 036d and 043 deferred) | `et/unpolar/unpolar` (`features/content-filtering/sites/` for 036a, ADR-0064) |
 | F | X and Instagram extraction and pre-inference isolation | 044, 045, 045a, 050 (046 to 049 deferred) | `et/unpolar/unpolar` (`features/content-filtering/sites/` for 045, ADR-0064) |
 | G | Collected-data interface, deferred | 054 to 056, all deferred | `et/unpolar/unpolar` |
-| I | Local inference, user filters, bundling and isolation | 066c, 066d, 066g, 066, 066a, 069, 069a, 067, 068, 070, 072, 071, 078, 078a, 078b, 071a, 072a, 073, 073a, 074, 075, 050b, 076, 078c, 079 (066b, 066e, 066f, 066h, 077, 078d deferred) | `et/unpolar/unpolar-inference` for 066c, 066d, 066g, 066, 066a, 069, 069a, 067, 068, 070, 072, 071, 078, 078a, 078b; `et/unpolar/unpolar` for 071a, 072a, 073, 073a, 074, 075, 050b, 076, 078c, 079 |
+| I | Local inference, user filters, bundling and isolation | 066c, 066d, 066g, 066i, 066, 066a, 069, 069a, 067, 068, 070, 072, 071, 078, 078a, 078b, 071a, 072a, 073, 073a, 074, 075, 050b, 076, 078c, 079 (066b, 066e, 066f, 066h, 066j, 077, 078d deferred) | `et/unpolar/unpolar-inference` for 066c, 066d, 066g, 066i, 066, 066a, 069, 069a, 067, 068, 070, 072, 071, 078, 078a, 078b; `et/unpolar/unpolar` for 071a, 072a, 073, 073a, 074, 075, 050b, 076, 078c, 079 |
 | J | Imported sites, deferred | 080 to 082, with 080a and 082a, all deferred | `et/unpolar/unpolar-sites` (if extracted in R2) and `et/unpolar/unpolar` |
 | K | iCloud sync, withdrawn | 083 to 085, all withdrawn ([ADR-0063](../adr/0063-icloud-syncs-only-collected-data.md)) | `et/unpolar/unpolar` |
 | H | Release evidence and authorized publication | 057, 058, 060 to 065, with 061a, 061b and 062a (059 deferred) | `et/unpolar/unpolar` |
@@ -208,6 +208,7 @@ Group P + Product (et/unpolar/unpolar):                  |
                         [017b]------------+              |
                                           v              |
 [P03a]+[P08]+[P09]-->[P14]-->[P15]-->[P16]               |
+[P03a]+[P01a]-->[P03d] (leaf)                            |
                                 |                        |
 [P16]+[017b]----------------->[P17] (delivery/signing)   |
 [P16]+[026c]----------------->[008]-->..-->[016]         |
@@ -223,7 +224,8 @@ Inference (et/unpolar/unpolar-inference, Day 1):   |     |
 [066c]->[066]->[066a]->[069]->[067]->[068]->[070]->[072]->[071]
   |                                                        |  |
   +->[066d] (leaf)   [066c]+[P01a]->[066g] (leaf)          |  v
-  [071]+[017a]->[078]+[069a]+[017b]->[078a]-->[078b]       | [069a]
+                     [066c]+[P01a]->[066i] (leaf)          | [069a]
+  [071]+[017a]->[078]+[069a]+[017b]->[078a]-->[078b]       |
                                                 |          |
 Product integration & release:                  v          |
 [071]+[078b]+[022]--------------------------->[071a]-------+-->[072a]
@@ -237,7 +239,8 @@ Product integration & release:                  v          |
                                                              |
                                                           [064]->[065]
 
-Leaves (nothing waits for them): P03b, P03c, 025, 066d, 066g, 065.
+Leaves (nothing waits for them):
+  P03b, P03c, P03d, 025, 066d, 066g, 066i, 065.
 ```
 
 ### P. Monorepo, verification workflow and delivery
@@ -259,6 +262,7 @@ into `P09`, and the skill sync of `015` into `P03`.
 - [P03 Locked generic skills and discovery](tasks/P03-skill-lock-and-discovery.md); inline spec [P03-bdd](tasks/P03-bdd-skill-lock-and-discovery.md)
 - [P03a Verification skills review through POL-01](tasks/P03a-verification-skill-immutability.md); inline spec [P03a-bdd](tasks/P03a-bdd-verification-skill-immutability.md)
 - [P03c Performance report skill for the product repository](tasks/P03c-product-performance-report-skill.md); inline spec [P03c-bdd](tasks/P03c-bdd-product-performance-report-skill.md)
+- [P03d Pre-push performance-sync verification skill (`verify-performance-sync`) for the product repository](tasks/P03d-product-performance-sync-skill.md)
 - [P07 Component changelogs](tasks/P07-component-changelogs.md); inline spec [P07-bdd](tasks/P07-bdd-component-changelogs.md)
 - [P08 Changelog-to-scenario coverage (native tests)](tasks/P08-changelog-scenario-coverage.md); inline spec [P08-bdd](tasks/P08-bdd-changelog-scenario-coverage.md)
 - [007 Reproducible bootstrap](tasks/007-reproducible-bootstrap.md); inline spec [007-bdd](tasks/007-bdd-reproducible-bootstrap.md)
@@ -355,6 +359,7 @@ All three cards are deferred; see [Deferred until after the talk](#deferred-unti
 - [066c Inference repository and its pipeline](tasks/066c-inference-repository.md), in `unpolar-inference`; inline spec [066c-bdd](tasks/066c-bdd-inference-repository.md)
 - [066d Inference architecture-diagram skill](tasks/066d-inference-architecture-diagram-skill.md), in `unpolar-inference`; inline spec [066d-bdd](tasks/066d-bdd-inference-architecture-diagram-skill.md)
 - [066g Inference performance report skill](tasks/066g-inference-performance-report-skill.md), in `unpolar-inference`; inline spec [066g-bdd](tasks/066g-bdd-inference-performance-report-skill.md)
+- [066i Inference pre-push performance-sync verification skill (`verify-performance-sync`)](tasks/066i-inference-performance-sync-skill.md), in `unpolar-inference`
 - [066 Model artifact contract](tasks/066-model-artifact-contract.md), in `unpolar-inference`; inline spec [066-bdd](tasks/066-bdd-model-artifact-contract.md)
 - [066a Published and tagged model import contract](tasks/066a-published-model-import-contract.md), in `unpolar-inference`; inline spec [066a-bdd](tasks/066a-bdd-published-model-import-contract.md)
 - [069 Runtime build and envelope](tasks/069-runtime-build-and-envelope.md), in `unpolar-inference`; inline spec [069-bdd](tasks/069-bdd-runtime-build-and-envelope.md)
@@ -438,6 +443,7 @@ they will need when that release is planned.
 - [066e Training architecture-diagram skill](tasks/066e-training-architecture-diagram-skill.md), in the training repository; follow-up [066e-bdd](tasks/066e-bdd-training-architecture-diagram-skill.md)
 - [066f Training metrics history](tasks/066f-training-metrics-history.md), in the training repository; follow-up [066f-bdd](tasks/066f-bdd-training-metrics-history.md)
 - [066h Training performance report skill](tasks/066h-training-performance-report-skill.md), in the training repository; follow-up [066h-bdd](tasks/066h-bdd-training-performance-report-skill.md)
+- [066j Training pre-push performance-sync verification skill (`verify-performance-sync`)](tasks/066j-training-performance-sync-skill.md), in the training repository
 - [077 Model import, choice and rollback](tasks/077-model-import-and-rollback.md); follow-up [077-bdd](tasks/077-bdd-model-import-and-rollback.md)
 - [078d Take each engine release in the training repository](tasks/078d-training-takes-each-engine-release.md), in the training repository; follow-up [078d-bdd](tasks/078d-bdd-training-takes-each-engine-release.md)
 - [080 Site document format, validator and fixtures](tasks/080-site-document-contract.md), in the sites repository; follow-up [080-bdd](tasks/080-bdd-site-document-contract.md)
@@ -448,7 +454,7 @@ they will need when that release is planned.
 - Withdrawn by [ADR-0063](../adr/0063-icloud-syncs-only-collected-data.md): [083 Sync port, CloudKit adapter and the sync setting](tasks/083-sync-port-and-cloudkit.md); follow-up [083-bdd](tasks/083-bdd-sync-port-and-cloudkit.md)
 - Withdrawn by [ADR-0059](../adr/0059-r2-capture-sync-and-free-model-import.md): [084 Configuration merge, history and restore](tasks/084-configuration-merge-and-history.md); follow-up [084-bdd](tasks/084-bdd-configuration-merge-and-history.md)
 - Withdrawn by [ADR-0059](../adr/0059-r2-capture-sync-and-free-model-import.md): [085 Sync settings, configuration history UI and the two-device journeys](tasks/085-sync-settings-and-two-device-journeys.md); follow-up [085-bdd](tasks/085-bdd-sync-settings-and-two-device-journeys.md)
-- Deferred by [ADR-0064](../adr/0064-architecture-review-hardening.md) (`unpolar-sites` folded into `et/unpolar/unpolar` for R1): [036b Sites architecture-diagram skill](tasks/036b-sites-architecture-diagram-skill.md); inline spec [036b-bdd](tasks/036b-bdd-sites-architecture-diagram-skill.md)
+- Deferred by [ADR-0064](../adr/0064-architecture-review-hardening.md) (`unpolar-sites` folded into `et/unpolar/unpolar` for R1): [036b Sites architecture-diagram skill](tasks/036b-sites-architecture-diagram-skill.md); inline spec [036b-bdd](tasks/036b-bdd-sites-architecture-diagram-skill.md); [036d Sites pre-push performance-sync skill](tasks/036d-sites-performance-sync-skill.md)
 - [059 Collection performance qualification](tasks/059-collection-performance-qualification.md); follow-up [059-bdd](tasks/059-bdd-collection-performance-qualification.md)
 
 ## R1 completion

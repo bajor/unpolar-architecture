@@ -110,15 +110,19 @@ would crowd agent context), personal and unrelated skills, and
 | `safari-extension-debug` | Attach to the extension process, read logs, reproduce message-path failures |
 | `architecture-diagram` | Advisory/nightly ([ADR-0064](adr/0064-architecture-review-hardening.md)): regenerate `docs/architecture/diagrams/architecture.svg` from the build manifests (DIAG-01); task P03b creates it with `create-verification-skill` |
 | `perf-report` | Advisory/weekly ([ADR-0064](adr/0064-architecture-review-hardening.md)): report performance changes in `github.com/bajor/unpolar-performance` under `reports/unpolar/`, listed at <https://bajor.github.io/unpolar-performance/raporty.html>, with commit deltas and explanations (PERF-12). Task P03c writes it after task P01a |
+| `verify-performance-sync` | Pre-push check against `github.com/bajor/unpolar-performance`: fails before push if any performance-related file changed without syncing `unpolar-performance` (`refresh-limits` / `perf-report`). Installed in `unpolar-architecture` now, `unpolar` (task P03d), `unpolar-inference` (task 066i), and deferred R2+ repos (tasks 066j, 036d) |
 
 The inference repository (and, once created in R2+, the training and sites
 repositories) keep their own local skills under their own `.agents/skills/`, by
 these same rules, and vendor generic skills with their own locks.
 `et/unpolar/unpolar-architecture` stays permanently alive as the project
 orchestrator ([ADR-0067](adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md))
-and holds its own local skills (`implement-next-r1-ticket` and
-`verify-unpolar-architecture`). Each code repository also holds its own
-advisory `architecture-diagram` skill over its own manifests and `docs/diagrams/`
+and holds its own local skills (`implement-next-r1-ticket`,
+`verify-unpolar-architecture`, and `verify-performance-sync`). Each code
+repository also holds its own pre-push `verify-performance-sync` skill against
+`github.com/bajor/unpolar-performance` (task `P03d` in `unpolar`, `066i` in
+`unpolar-inference`, deferred `066j`/`036d` in R2+), its own advisory
+`architecture-diagram` skill over its own manifests and `docs/diagrams/`
 (task 066d in R1; 036b and 066e deferred to R2+), and the inference repository
 (plus training in R2+) holds a `metrics-history` skill recording metrics with
 the UTC time and measured commit on `main`, nightly, release and `perf/*`

@@ -51,8 +51,12 @@ repository depends on no other unpolar repository.
   non-obvious invariants or `ponytail` markers. Tag
   every test that covers a requirement with its REQ ID; the product's TRACE-01
   reads those tags at the pinned commit.
-- Before any push, run every verification skill in `.agents/skills/`. The
-  advisory `architecture-diagram` skill re-renders
+- Before any push (if extracted as a standalone repository in R2+), run every
+  verification skill in `.agents/skills/`, including
+  `.agents/skills/verify-performance-sync/SKILL.md` whenever any script bundle
+  cap (`PERF-04`), selector budget, or extraction performance bound changed,
+  updating `github.com/bajor/unpolar-performance` if out of sync before
+  pushing (task `036d`). The advisory `architecture-diagram` skill re-renders
   `docs/diagrams/architecture.svg` from the workspace manifests when run on
   demand or nightly (`DIAG-01`, ADR-0064). Never hand-edit the SVG.
 - Report what you did not verify. The Safari journeys run in the product, so a
