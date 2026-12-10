@@ -1,0 +1,74 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01M9GTJVDYCH5AFNX6MY2ZC0S8",
+  "strategy": "manual-commit",
+  "branch": "docs/r1-testflight-beta-release",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "README.md",
+    "docs/01-executive-summary.md",
+    "docs/02-product-business-architecture.md",
+    "docs/18-risks-and-unknowns.md",
+    "docs/20-enforcement.md",
+    "docs/22-apple-verification.md",
+    "docs/24-buildkite-automation.md",
+    "docs/25-roadmap.md",
+    "docs/31-privacy-consent-and-legal-notices.md",
+    "docs/32-secure-training-model-delivery.md",
+    "docs/adr/0026-app-store-device-restriction.md",
+    "docs/adr/0055-inference-only-until-dss-2027.md",
+    "docs/adr/0064-architecture-review-hardening.md",
+    "docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md",
+    "docs/adr/0069-r1-testflight-beta-and-website-invitations.md",
+    "docs/r1-delivery/HANDOFF.md",
+    "docs/r1-delivery/README.md",
+    "docs/r1-delivery/tasks/005-capture-contract-approval.md",
+    "docs/r1-delivery/tasks/017c-buildkite-release-signing-worker.md",
+    "docs/r1-delivery/tasks/061a-bdd-project-website.md",
+    "docs/r1-delivery/tasks/061a-project-website.md",
+    "docs/r1-delivery/tasks/061b-shared-house-style.md",
+    "docs/r1-delivery/tasks/061c-website-agents-and-sync-verification-skill.md",
+    "docs/r1-delivery/tasks/061d-polish-website-and-basal-credits.md",
+    "docs/r1-delivery/tasks/062-bdd-legal-and-store-declarations.md",
+    "docs/r1-delivery/tasks/062-legal-and-store-declarations.md",
+    "docs/r1-delivery/tasks/062a-store-metadata-and-review-notes.md",
+    "docs/r1-delivery/tasks/063-bdd-sealed-release-pipeline.md",
+    "docs/r1-delivery/tasks/063-sealed-release-pipeline.md",
+    "docs/r1-delivery/tasks/064-exact-candidate-review.md",
+    "docs/r1-delivery/tasks/065-authorized-release.md",
+    "docs/r1-delivery/tasks/065-bdd-authorized-release.md",
+    "docs/r1-delivery/tasks/P17-bdd-ios-and-macos-delivery.md",
+    "docs/r1-delivery/tasks/P17-ios-and-macos-delivery.md",
+    "docs/specs/release.example.yml"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 50,
+    "cache_creation_tokens": 127113,
+    "cache_read_tokens": 2542894,
+    "output_tokens": 13828,
+    "api_call_count": 24
+  },
+  "redaction": {
+    "replacements": 0,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

@@ -1,0 +1,1 @@
+Review git diff origin/main..HEAD (trail https://entire.com/et/unpolar/-/trails/31/changes/unpolar-architecture/47) for ADR-0068 (R1 ends with TestFlight external beta and form-free website invitations instead of App Store submission). List confirmed defects with file paths/lines, or say LGTM.
