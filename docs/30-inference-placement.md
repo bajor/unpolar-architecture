@@ -941,7 +941,9 @@ spike runs under the 29.8 protocol on the required floor devices (`floor-mobile`
 containing app and Safari extension run the engine in a real extension
 handler process ([ADR-0037](adr/0037-inference-repository.md)), and records
 device, OS build, runtime, model and tokenizer digests. Device rows run inside Safari under the
-[physical-device protocol](research/pico-mobile-protocol.md), which defines
+[physical-device protocol](research/pico-mobile-protocol.md), as updated by
+ADRs 0042–0067 (two floor devices per ADR-0065, 3/9 question caps per ADR-0066,
+`1,200`-char / `2,400`-B window per ADR-0067, Metal offload on Mac), which defines
 the fixtures, watchdog, Mac reference and per-device verdicts.
 
 **Two tiers [design choice, 2026-11-24].** The paragraph above and the

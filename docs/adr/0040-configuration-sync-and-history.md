@@ -1,7 +1,8 @@
 ---
 type: ADR
-status: Proposed
-amended_by: "0042 (the merge works on each site's list and holds filters it cannot place in a conflict), 0043 (ships in R1), 0045 (one filter per domain after a merge, and no filter removed because its domain is uncovered) and 0056 (filters leave the configuration); 0063 (no configuration or setting syncs in any release)"
+status: Superseded
+superseded_by: "0063"
+amended_by: "0042 (the merge works on each site's list and holds filters it cannot place in a conflict), 0043 (ships in R1), 0045 (one filter per domain after a merge, and no filter removed because its domain is uncovered), 0056 (filters leave the configuration), 0059 (deferred sync scope); 0063 (no configuration or setting syncs in any release)"
 ---
 # ADR-0040: Configuration sync with a restorable history
 

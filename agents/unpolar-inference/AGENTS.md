@@ -94,12 +94,15 @@ same device (MODEL-05), each with its measurement record.
     (DIAG-01, advisory / nightly, not blocking local PR pushes).
   - `metrics-history` (once added by task `069a`) records the current metrics
     with the UTC time and measured commit under `docs/measurements/history/`
-    (HIST-01); from task 078a, Buildkite `device-lab` runs PERF-11 on `main`,
-    nightly, release and `perf/*` branches (skipping `docs-only` changes, never
-    blocking local `pre-push`, ADR-0064) on the required floor devices (one
-    mobile iOS/iPadOS floor device — `floor-ipad` or `floor-iphone`, ADR-0065 —
-    plus `floor-mac`), failing any commit that breaks a limit
-    `contract/profiles.yaml` declares, and `make perf-charts` redraws one chart
-    per performance metric and profile in `docs/measurements/charts/`, commits on
-    the horizontal axis (HIST-02); never hand-edit any of these outputs.
+    (`HIST-01`, checked alongside `PERF-11` by `make check-device-perf`, keeping
+    host-only local `make check` fast and hardware-free on feature PRs); from
+    task `078a`, Buildkite `device-lab` runs `PERF-11` and commit-freshness
+    `HIST-01` on `main`, nightly, release and `perf/*` branches (skipping
+    `docs-only` changes and ordinary feature PRs, never blocking local
+    `pre-push`, ADR-0064) on the required floor devices (one mobile iOS/iPadOS
+    floor device — `floor-ipad` or `floor-iphone`, ADR-0065 — plus `floor-mac`),
+    failing any measured run that breaks a limit `contract/profiles.yaml`
+    declares, and `make perf-charts` redraws one chart per performance metric
+    and profile in `docs/measurements/charts/`, commits on the horizontal axis
+    (`HIST-02` in `make check-fast`); never hand-edit any of these outputs.
 - Report no metric you did not measure, and report what you did not verify.

@@ -19,8 +19,9 @@ project uses to prepare data, train, evaluate, record and publish models.
 The work is a sequence of loops: the first loop is the smallest one that runs
 end to end, and each later loop adds capability to a loop that already runs.
 The project's GPU work runs on RunPod, and the models it releases are tested
-on a Mac, an iPhone and an iPad
-([ADR-0050](../adr/0050-runpod-training-and-device-tests.md)).
+on the two required floor devices (`floor-mobile` — iPad or iPhone — plus
+`floor-mac`, [ADR-0050](../adr/0050-runpod-training-and-device-tests.md),
+[ADR-0065](../adr/0065-single-mobile-floor-device.md)).
 
 The [release matrix](../25-roadmap.md#254-releases-after-bootstrap) owns R2's
 scope, the [requirements](../02-product-business-architecture.md#stable-requirement-references)
@@ -39,11 +40,11 @@ Hugging Face and links it from the project website; it has cards.
 | 2. Train | Pod | `train`, then `derive` for the iOS model | Fused Mac GGUF, calibration file, iOS model, training and derivation records | basal fails or the budget is spent; the pod is terminated either way |
 | 3. Evaluate | Pod | `ops/study evaluate`: both tuples answer the test pool through the framework, then the statistics of 8.9 | Run report with numbers and digests only | An item is left unanswered |
 | 4. Record | Mac | The ledger row, and the HIST-01 entry for the repository's own fixtures | One ledger row per run: commit, image, inputs, GPU-hours, price, outputs | A digest does not match |
-| 5. Publish | Mac | Run outputs to the private Hugging Face repositories. From L2: `measure`, `check` and `package` on the Mac, then the model-artifact pipeline on the floor devices | Run folder; from L2 a release and its device results | `check`, a device budget or the owner's approval fails |
+| 5. Publish | Mac | Run outputs to the private Hugging Face repositories. From L2: `measure`, `check` and `package` on the Mac, then the model-artifact pipeline on the required floor devices | Run folder; from L2 a release and its device results | `check`, a device budget or the owner's approval fails |
 
 ```text
 Legend: --> output goes to. [Mac] the project's Mac, [pod] a rented
-        RunPod GPU, [lab] the floor iPhone, iPad and Mac (section 24.1).
+        RunPod GPU, [lab] floor-mobile + floor-mac (section 24.1).
 
 [Mac] prepare --> [pod] train --> [pod] evaluate --> [Mac] record
   scrub, pairs,     train,          answers and        ledger row
@@ -68,7 +69,7 @@ The constants come from the constants study
 ([research note, section 7](../research/2026-11-30-measuring-trained-models.md#7-the-constants-study)),
 which is itself many training runs. L0 and L1 therefore publish runs, each
 with a run report that is not a measurement record. L2 publishes the first
-release and sends it through the floor iPhone, iPad and Mac. Filling in a
+release and sends it through `floor-mobile` and `floor-mac`. Filling in a
 constant early to get a release through is forbidden (MEAS-01).
 
 ## Loops
@@ -125,30 +126,35 @@ differences:
 3. A decision card (L0-01, L1-04, and later the dataset-tuned recipe) stops
    at the decision. The agent prepares the evidence and records the owner's
    choice; it does not choose.
-4. Every card is followed by its follow-up card `<ID>-bdd`, under the
-   [follow-up protocol](../r1-delivery/bdd-follow-ups.md) and on the runner
-   qualified for its actual repository (066b-bdd for the training framework). A follow-up file
-   is written when its source card is ready to start, and the next card waits
-   for the follow-up, as in R1.
+4. Inline behavioral specs `<ID>-bdd` are implemented directly inside each
+   implementation PR using native behavioral tests (Swift Testing `@Test`,
+   Vitest, pytest, XCUITest) under the
+   [inline test protocol](../r1-delivery/bdd-follow-ups.md) ([ADR-0064](../adr/0064-architecture-review-hardening.md)
+   decision 16) rather than a separate blocking `-bdd` follow-up PR.
 
 ## Trail grouping
 
 Each loop, and track D, is one intent trail, and each card is its own branch
-change in its repository. Reuse an existing trail with the same intent.
+change in its repository. Reuse an existing trail with the same intent. Note
+that `et/unpolar/unpolar` `docs/architecture/` is a read-only snapshot synced
+from `et/unpolar/unpolar-architecture` via `architecture.lock.json`
+([ADR-0067](../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md));
+product-side measurement records live under `performance/measurements/` (not
+`docs/architecture/`), and architecture/section-18 updates land in
+`unpolar-architecture` first.
 
 | Loop | Tasks | Target repository |
 |---|---|---|
 | Premium | P2-01 and the reconciled deferred collection cards | `et/unpolar/unpolar-premium`; public host changes expose inert ports only |
-| L0 | L0-01 to L0-09 | `et/unpolar/unpolar-training`. In `et/unpolar/unpolar`, under `docs/architecture/`: L0-02 has two R1 follow-up scenarios amended, and L0-06 writes a measurement page and updates section 18 |
-| L1 | L1-01 to L1-05 | `et/unpolar/unpolar-training`. In `et/unpolar/unpolar`, under `docs/architecture/`: L1-04 writes a measurement page and updates section 18 |
+| L0 | L0-01 to L0-09 | `et/unpolar/unpolar-training`. In `et/unpolar/unpolar`: L0-02 reconciles product/redaction tests; in `unpolar-architecture`: L0-06 writes a measurement record and updates section 18 (`unpolar` refreshes `architecture.lock.json`) |
+| L1 | L1-01 to L1-05 | `et/unpolar/unpolar-training`. In `unpolar-architecture`: L1-04 writes a measurement record and updates section 18 (`unpolar` refreshes `architecture.lock.json`) |
 | D | D-01 and D-02 | `et/unpolar/unpolar-training` for D-01, `et/unpolar/unpolar` for D-02; the owner creates the public Hugging Face repositories |
 | Determinism | DTI-01 to DTI-03 | `et/unpolar/unpolar-inference` for characterization and the engine; `et/unpolar/unpolar` for product integration; free R2 work |
 
 ## Ordered tasks
 
 ```text
-Legend: --> must merge before. Each box [X] is card X followed by its
-        follow-up X-bdd: an arrow leaves the box only after X-bdd merges.
+Legend: --> must merge before. Inline X-bdd specs run directly inside each X PR.
 
 [P2-01] --> reconciled training bootstrap and redaction (Premium R2+)
    |

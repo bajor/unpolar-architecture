@@ -2,7 +2,7 @@
 type: ADR
 status: Proposed
 amends: "section 2.0 (scope until June 2027), section 25.4 (release matrix), ADR-0034 (R1 scope), ADR-0035, ADR-0043, ADR-0051 (deferred), ADR-0036 (the iOS trim moves to the inference repository)"
-amended_by: "0058 (Premium collection/training), 0062 (R1 bundles X and Instagram), 0063 (no iCloud sync in R1), 0064 (storage window in UTF-8 bytes/chars)"
+amended_by: "0058 (Premium collection/training), 0059 (deferred sync scope), 0062 (R1 bundles X and Instagram), 0063 (no iCloud sync in R1), 0064 (storage window in UTF-8 bytes/chars)"
 ---
 # ADR-0055: Until DSS 2027, unpolar is an inference project
 

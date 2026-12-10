@@ -26,7 +26,7 @@ Every behavioral check carries `@task-017a`; B1 and B3 also carry
 
 - **B1.** Given the owner-supplied required floor devices (`floor-mobile` =
   iPad Air M3 per [ADR-0065](../../adr/0065-single-mobile-floor-device.md),
-  plus `floor-mac` = MacBook Air M2), when the local `devicectl` /
+  plus `floor-mac` = MacBook Air M4 16 GB, `Mac16,12`), when the local `devicectl` /
   `xcodebuild -showdestinations` preflight runs, then it records each required
   local row (connection, OS/SDK compatibility, pairing, Developer Mode, GUI
   session) as ready, or as blocked with its next owner action (while Buildkite

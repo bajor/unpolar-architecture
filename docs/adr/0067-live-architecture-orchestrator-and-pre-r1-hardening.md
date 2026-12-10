@@ -1,7 +1,7 @@
 ---
 type: ADR
 status: Accepted
-amends: "0019, 0037, 0052, 0064 and 0065 (live unpolar-architecture orchestrator, binary/SPM distribution, R1 starter library and storage bounds, split device-lab readiness)"
+amends: "0019, 0037, 0050, 0052, 0064 and 0065 (live unpolar-architecture orchestrator, binary/SPM distribution, R1 starter library and storage bounds, split device-lab readiness)"
 ---
 # ADR-0067: Live architecture orchestrator, binary/SPM distribution, and pre-R1 hardening
 

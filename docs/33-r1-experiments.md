@@ -61,7 +61,7 @@ Legend: --> must finish before; brackets on one line can run in parallel.
 Stage 1   [33.3 pico-t on iPhone]   [33.7 prompt fit, host only]
                |
                v
-Stage 2   [33.4 Safari handler: PASSED on floor-ipad]  (33.5 retired)
+Stage 2   [33.4 Safari handler: PASSED feasibility, floor-ipad] (33.5 retired)
                |
                v
 Stage 3   [33.6 arrival] [33.8 energy] [33.9 lifetime] [33.10 OS builds]
@@ -81,7 +81,7 @@ alternative for iPhone and iPad.
 | ID | Question | What it decides | Devices | Result, 2026-11-26 unless dated |
 |---|---|---|---|---|
 | 33.3 | Does `pico-t` fit and how slow is it on the floor iPhone? | iPhone inference in R1 | iPhone Air | **[pass](measurements/2026-11-27-floor-iphone/index.md)**: 118.88 to 118.93 MB over three fresh processes on the floor iPhone, the slowest of the three devices (2026-11-27) |
-| 33.4 | Is a Safari handler process heavier than the app process? | The ledger and the cap | `floor-mobile` (`iPad Air M3`, [ADR-0065](adr/0065-single-mobile-floor-device.md)) | **[pass](measurements/2026-12-09-review-measurements/index.md)**: `107.89 MiB` (`113.13 MB`) peak vs `180.00 MiB` (`188.74 MB`) Jetsam cap (`72.11 MiB` headroom), `0.00` diff vs app, clean `5.70 MiB` release post-free (2026-12-10) |
+| 33.4 | Is a Safari handler process heavier than the app process? | The ledger and the cap | `floor-mobile` (`iPad Air M3`, [ADR-0065](adr/0065-single-mobile-floor-device.md)) | **[pass (feasibility, 1 valid PID; 3-fresh-process protocol runs in card 078)](measurements/2026-12-09-review-measurements/index.md)**: `107.89 MiB` (`113.13 MB`) peak vs `180.00 MiB` (`188.74 MB`) Jetsam cap (`72.11 MiB` headroom), `0.00` diff vs app, clean `5.70 MiB` release post-free (2026-12-10) |
 | 33.5 | Can capture tokenize beside the engine? | The capture window's unit | Retired ([ADR-0064](adr/0064-architecture-review-hardening.md) decision 7) | Retired: model-independent UTF-8/char window needs no standalone capture tokenizer; historical `M-2026-11-26`/`27` archived |
 | 33.6 | How fast do items arrive while scrolling? | Prefetch, and how many posts the timeout and window let through (ADR-0057) | `floor-mobile` | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.7 | Which window and filter limits fit `n_ctx` 1,024? | Task 026c's bound, filter limits | Mac host | **[measured](measurements/2026-12-09-review-measurements/index.md)**: real Polish 5-answer max fits `1,200` chars at `901/1,024` tokens (`123` headroom); adversarial diacritics overflow (`1,081`), proving exact active-tokenizer fit check at save is mandatory ([ADR-0064](adr/0064-architecture-review-hardening.md)) |

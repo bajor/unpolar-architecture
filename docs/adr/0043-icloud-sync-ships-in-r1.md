@@ -1,8 +1,9 @@
 ---
 type: ADR
-status: Proposed
+status: Superseded
+superseded_by: "0063"
 amends: "0034 (sync leaves R3), 0040 (release timing only, not its design)"
-amended_by: "0055 (deferred until after the talk) and 0056 (sync carries no filter); 0063 (R1 has no iCloud sync)"
+amended_by: "0055 (deferred until after the talk), 0056 (sync carries no filter), 0059 (deferred sync scope); 0063 (R1 has no iCloud sync)"
 ---
 # ADR-0043: iCloud sync ships in R1, and export leaves `device-sync`
 

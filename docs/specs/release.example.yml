@@ -18,10 +18,10 @@ steps:
     command: tools/repo release-payload fetch build/release && make release-verify PAYLOAD=build/release && make model-size-built PAYLOAD=build/release && make legal-verify PAYLOAD=build/release && make check-website PAYLOAD=build/release
     timeout_in_minutes: 30
 
-  - label: ":page_facing_up: LIC-01 release mode, MODEL-04 and MODEL-08 on the payload's models"
+  - label: ":page_facing_up: LIC-01 release mode, DEV-01, MODEL-04 and MODEL-08 on the payload's models"
     key: release-models
     depends_on: archive
-    command: tools/repo release-payload fetch build/release && make check-licenses MODE=release PAYLOAD=build/release && make check-models MODE=release PAYLOAD=build/release && make check-contract-version MODE=release PAYLOAD=build/release
+    command: tools/repo release-payload fetch build/release && make check-licenses MODE=release PAYLOAD=build/release && make check-models MODE=release PAYLOAD=build/release && tools/repo check-pins --mode=release PAYLOAD=build/release && make check-device-caps PAYLOAD=build/release
     # MODEL-09 (make check-published-models) activates in R2 (ADR-0055, ADR-0061).
     agents:
       queue: macos
@@ -37,8 +37,8 @@ steps:
       # routed via agent tag device=floor-mobile) plus floor-mac.
       # handler-limit-probe is manual / OS-update advisory (ADR-0064), not a blocking release step.
       # DEC-03 (make check-determinism) activates in R2 (ADR-0061).
-      - label: "floor mobile (iPad or iPhone): PERF-01, MODEL-05, PERF-02, PERF-09"
-        command: tools/repo release-payload fetch build/release && make perf-engine DEVICE_CLASS=floor-mobile RUNS=3 PAYLOAD=build/release && make perf-scroll DEVICE_CLASS=floor-mobile PAYLOAD=build/release && make check-r1-performance DEVICE_CLASS=floor-mobile PAYLOAD=build/release
+      - label: "floor mobile (iPad or iPhone): PERF-01, MODEL-05, PERF-02, PERF-09, PERF-10"
+        command: tools/repo release-payload fetch build/release && make perf-engine DEVICE_CLASS=floor-mobile RUNS=3 PAYLOAD=build/release && make perf-scroll DEVICE_CLASS=floor-mobile PAYLOAD=build/release && make check-r1-performance DEVICE_CLASS=floor-mobile PAYLOAD=build/release && make check-filter-latency DEVICE_CLASS=floor-mobile PAYLOAD=build/release
         agents:
           queue: device-lab
           device: floor-mobile
@@ -46,8 +46,8 @@ steps:
         concurrency_group: unpolar/device-lab/floor-mobile
         timeout_in_minutes: 120
         artifact_paths: "build/perf/floor-mobile/**/*"
-      - label: "floor Mac: PERF-01, MODEL-05, PERF-02, PERF-09"
-        command: tools/repo release-payload fetch build/release && make perf-engine DEVICE_CLASS=floor-mac RUNS=3 PAYLOAD=build/release && make perf-scroll DEVICE_CLASS=floor-mac PAYLOAD=build/release && make check-r1-performance DEVICE_CLASS=floor-mac PAYLOAD=build/release
+      - label: "floor Mac: PERF-01, MODEL-05, PERF-02, PERF-09, PERF-10"
+        command: tools/repo release-payload fetch build/release && make perf-engine DEVICE_CLASS=floor-mac RUNS=3 PAYLOAD=build/release && make perf-scroll DEVICE_CLASS=floor-mac PAYLOAD=build/release && make check-r1-performance DEVICE_CLASS=floor-mac PAYLOAD=build/release && make check-filter-latency DEVICE_CLASS=floor-mac PAYLOAD=build/release
         agents:
           queue: device-lab
           device: floor-mac
@@ -120,7 +120,7 @@ steps:
     allowed_teams:
       - maintainers
 
-  - label: ":rocket: App Store validation and upload of the sealed payload"
+  - label: ":rocket: App Store compliance (APP-01 SEC-01) and independent iOS/macOS release delivery (P17)"
     depends_on: approve
-    command: tools/repo release-payload fetch build/release && make release-validate PAYLOAD=build/release && make release-upload PAYLOAD=build/release
+    command: tools/repo release-payload fetch build/release && make check-apple-submission PAYLOAD=build/release && make check-security MODE=r1-release PAYLOAD=build/release && make release-validate TARGET=ios PAYLOAD=build/release && make release-validate TARGET=macos PAYLOAD=build/release && make release-upload TARGET=ios PAYLOAD=build/release && make release-upload TARGET=macos PAYLOAD=build/release
     timeout_in_minutes: 60

@@ -1,22 +1,16 @@
 # BDD follow-up cards
 
-**Amended on 2026-12-09 by [ADR-0064](../adr/0064-architecture-review-hardening.md):**
+**Amended on 2026-12-09 and 2026-12-10 by [ADR-0064](../adr/0064-architecture-review-hardening.md):**
 because no maintained Gherkin `.feature` runner is qualified for Swift 6
-strict concurrency and sequential follow-up PRs double merge friction,
-behavioral acceptance scenarios (`B*` and `A*` below) are written directly as
-native **Swift Testing (`@Test`), Vitest and XCUITest** behavioral tests
-inside each implementation PR (tagged with `@task-<ID>` and `REQ-*` in test
-names/traits), replacing mandatory external Gherkin runners and blocking
-sequential `-bdd` PRs. The scenario definitions inside the `-bdd` files
-remain the behavioral test specifications to implement with each card.
-
-**[amended 2026-12-09 and 2026-12-10 by ADR-0064]** Every active R1
-implementation card carries an inline behavioral specification file
+strict concurrency and sequential follow-up PRs double merge friction, every
+active R1 implementation card carries an inline behavioral specification file
 (`<ID>-bdd`, `status: Merged`, `merged_into: "<ID>"`). Its `B*` and `A*`
 scenarios are implemented directly as native **Swift Testing (`@Test`), Vitest
-and XCUITest** behavioral tests inside the source card's own PR — never as a
-separate blocking Gherkin `.feature` PR. No external Gherkin runner is required
-in R1.
+and XCUITest** behavioral tests inside each implementation PR (tagged with
+`@task-<ID>`, changelog entry IDs from P07, and `REQ-*` in test names/traits)
+— never as a separate blocking Gherkin `.feature` PR. No external Gherkin runner
+is required in R1. The scenario definitions inside the `-bdd` files remain the
+behavioral test specifications to implement with each card.
 
 ## Order and execution
 

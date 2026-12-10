@@ -1,13 +1,25 @@
 # Basal typed decisions inside Safari on physical devices
 
-**[design choice]** This protocol is unexecuted. Its **feasibility tier**
+**[Historical 2026-11-24 protocol; superseded in part by ADRs 0042–0067]**
+Subsequent decisions updated the active qualifying baseline while keeping the
+measurement procedure intact: (1) filters hold 1 question on iOS/iPadOS up to 3
+and on macOS up to 9, each with 2–5 answers ([ADR-0042](../adr/0042-site-filters-with-answer-choices.md),
+[ADR-0066](../adr/0066-three-ios-nine-macos-questions.md)); (2) the required
+physical devices are `floor-mobile` (one mobile floor device: `iPad Air M3` or
+`iPhone Air`) plus `floor-mac` (`MacBook Air M4 16 GB`), not all three
+simultaneously ([ADR-0065](../adr/0065-single-mobile-floor-device.md)); (3) the
+storage window is locked at `storage_char_limit: 1,200` /
+`item_text_byte_cap: 2,400` ([ADR-0064](../adr/0064-architecture-review-hardening.md),
+[ADR-0067](../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md));
+and (4) Metal offload (`n_gpu_layers: -1`) is enabled on `macos-decision`, while
+`ios-decision` remains Metal-free CPU+BLAS.
+
+**[design choice]** This protocol's historical feasibility tier
 ([section 30.10](../30-inference-placement.md#3010-the-decision-runtime-spike))
-has run, on the floor Mac and the floor iPad, outside Safari and without
-`BasalRuntime`:
-[M-2026-11-24](../measurements/2026-11-24-decision-runtime-spike/index.md)
-chose `pico-t` as the candidate, measured where the footprint goes, settled
-state reuse and corrected the cost model, and set nothing. What follows is the
-qualifying tier, unchanged. It is the physical-device
+has run on the floor Mac, the floor iPad (`33.4` passed feasibility inside the
+real `SafariWebExtensionHandler`, `M-2026-12-09`), and the floor iPhone (`M-2026-11-27`).
+The 3-fresh-process production Swift `BasalRuntime` qualifying tier runs in card
+`078` against the current ADR checklist above. It is the physical-device
 procedure for the device rows of the
 [decision-runtime spike](../30-inference-placement.md#3010-the-decision-runtime-spike)
 under [ADR-0032](../adr/0032-basal-runtime-prompts.md), and its result gates

@@ -12,11 +12,14 @@ merged_into: "078a"
 **[inline behavioral spec, 2026-12-10 UTC]** Merged into card `078a` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `078a`'s PR rather than as a separate blocking PR.
 
 **[user requirement, 2026-12-04 UTC]** Verify with behavioral tests that the
-merged task [078a](078a-measure-every-push.md) measures every push of the
-inference repository on the required floor devices (`floor-mobile` — iPad or
-iPhone, [ADR-0065](../../adr/0065-single-mobile-floor-device.md) — plus `floor-mac`), fails a push that breaks a
-limit the contract declares, and draws one chart per performance metric with
-the commits on the horizontal axis, under the [inline test protocol](../bdd-follow-ups.md).
+merged task [078a](078a-measure-every-push.md) measures every `main`, `perf/*`,
+nightly, and release run (and explicit `device-lab` runs) of the inference
+repository on the required floor devices (`floor-mobile` — iPad or iPhone,
+[ADR-0065](../../adr/0065-single-mobile-floor-device.md) — plus `floor-mac`),
+keeps local `make check` host-safe while running `HIST-01`/`PERF-11` via
+`make check-device-perf`, fails a measured run that breaks a limit the contract
+declares, and draws one chart per performance metric with the commits on the
+horizontal axis, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 

@@ -52,15 +52,20 @@ Task 078a waits for this card.
    when the host class, OS or tool versions change; or `none` with its
    reason. It is a noise band, not a budget.
 2. Follow `create-verification-skill` once to write
-   `.agents/skills/metrics-history/SKILL.md`: before any push, run the
-   commands that produce the metrics, append the entry and commit it with
-   the push. A metric that cannot be measured is recorded as blocked, never
-   invented.
-3. Add HIST-01 to this repository's `make check`, under the stage-I rules of
-   section 20.8: fail when the newest entry does not name the measured
-   commit, when a measured path changed after it, or when a value lacks its
-   source or its threshold. Evidence-only commits after the measured commit
-   keep the entry valid.
+   `.agents/skills/metrics-history/SKILL.md`: run the host/device commands that
+   produce the metrics, append the entry, and commit both `docs/measurements/history/`
+   and regenerated `docs/measurements/charts/` cleanly in `perf/*` / measurement
+   commits or on Buildkite `device-lab` runs for `main` / nightly / release (never
+   failing host-only local `pre-push` on missing physical devices or working-tree
+   HEAD mismatch). A metric that cannot be measured on an unavailable device in
+   an explicit measurement run is recorded as blocked, never invented.
+3. Keep `make check` host-safe for local `pre-push` (validate schema and fields of
+   any existing `docs/measurements/history/` entries without requiring every local
+   commit to hold a fresh entry on `pre-push`), and put commit-freshness `HIST-01`
+   checks (fail when the newest entry does not name the measured commit, when a
+   measured path changed after it, or when a value lacks its source or threshold;
+   evidence-only commits after the measured commit keep the entry valid) into
+   `make check-device-perf` alongside `078a`'s `PERF-11` `device-lab` step.
 
 ## Verification and evidence
 

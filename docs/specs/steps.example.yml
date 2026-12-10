@@ -14,9 +14,21 @@ steps:
         - exit_status: -1
           limit: 2
 
-  - label: ":link: make check-repo (TRACE-01 TINV-01 BDD-01 WEB-01)"
+  - label: ":link: make check-repo (TRACE-01 TINV-01 BDD-01)"
     key: repo-trace
-    command: make check-repo && make check-website
+    command: make check-repo
+    timeout_in_minutes: 10
+
+  - label: ":globe_with_meridians: make check-website (WEB-01)"
+    key: website
+    if_changed:
+      - docs/legal/**
+      - platform/apple/shared/legal/**
+      - shared/tokens/**
+      - website/**
+      - licenses.yaml
+      - features/content-filtering/sites/**/plugin.json
+    command: make check-website
     timeout_in_minutes: 10
 
   - label: ":lock: secrets (HYG-01)"
@@ -33,7 +45,7 @@ steps:
       - https://github.com/bajor/buildkite-pipelines#v1.5.0:
           check: repo-hygiene
 
-  - label: ":shield: policy gate (POL-01 PKG-01 SKL-02)"
+  - label: ":shield: policy gate (POL-01 PKG-01 PIN-01 SKL-02)"
     key: policy-gate
     command: tools/repo policy-gate --base origin/main --upload-block
     timeout_in_minutes: 10
@@ -92,7 +104,7 @@ steps:
       - features/filter-settings/**
       - shared/contracts/**
     steps:
-      - label: "filter-settings: swift module-check, filter definitions and transitions (TYPE-01 TEST-01 PROP-01 SITE-01 FILTER-01)"
+      - label: "filter-settings: swift module-check, filter definitions, local storage and transitions (TYPE-01 TEST-01 PROP-01 SITE-01 FILTER-01 PRIV-03)"
         command: make module-check MODULE=filter-settings LANG=swift
         agents:
           queue: macos
@@ -191,6 +203,20 @@ steps:
         command: make module-check MODULE=perf LANG=typescript
         timeout_in_minutes: 20
 
+  - group: ":art: shared-tokens"
+    key: tokens
+    if_changed:
+      - shared/tokens/**
+      - platform/apple/**
+      - platform/web-extension/**
+      - website/**
+    steps:
+      - label: "tokens and visual checks (GEN-01 STYLE-01)"
+        command: make check-tokens && make visual-check
+        agents:
+          queue: macos
+        timeout_in_minutes: 15
+
   # PERF-07 (host benchmarks against main) runs in nightly.example.yml (ADR-0064).
   - group: ":straight_ruler: performance on host"
     key: perf-host
@@ -210,9 +236,9 @@ steps:
         agents:
           queue: macos
         timeout_in_minutes: 30
-      - label: "numerical validity, basal conformance and tokenizer parity on host through the pinned decisions check, both profiles (MODEL-05 DEC-01 TOK-01)"
+      - label: "numerical validity, basal conformance, filter latency fixtures and tokenizer parity on host through the pinned decisions check, both profiles (MODEL-05 DEC-01 TOK-01 PERF-10)"
         key: check-artifact-host
-        command: make check-artifact PROFILE=ios-decision && make check-artifact PROFILE=macos-decision && make check-conformance
+        command: make check-artifact PROFILE=ios-decision && make check-artifact PROFILE=macos-decision && make check-conformance && make check-filter-latency --fixtures-only
         agents:
           queue: macos
         timeout_in_minutes: 20

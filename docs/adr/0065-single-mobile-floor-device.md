@@ -1,7 +1,7 @@
 ---
 type: ADR
 status: Accepted
-amends: "0023, 0052 and 0064 (single required mobile floor device)"
+amends: "0023, 0050, 0052 and 0064 (single required mobile floor device)"
 amended_by: "0067 (split local device-lab readiness 017a from Buildkite device-lab workers 017b)"
 ---
 # ADR-0065: One required mobile floor device (iPad or iPhone, not both)
@@ -54,7 +54,8 @@ the floor Mac.
 3. **Experiment `33.4` status.** Because the floor iPad Air M3 passed `33.4`
    inside the real `SafariWebExtensionHandler` in
    [M-2026-12-09](../measurements/2026-12-09-review-measurements/index.md),
-   experiment `33.4` is now **passed** for the required mobile floor.
+   experiment `33.4` is **passed (feasibility, 1 valid PID; 3-fresh-process
+   protocol runs in card 078)** for the required mobile floor.
 
 ## Trade-offs and consequences
 

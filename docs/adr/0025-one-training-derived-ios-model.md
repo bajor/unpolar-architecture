@@ -1,6 +1,8 @@
 ---
 type: ADR
-status: Proposed
+status: Partly superseded
+superseded_by: "0032"
+amended_by: "0034, 0047"
 ---
 # ADR-0025: Train the Mac model once; derive the iOS model from it
 

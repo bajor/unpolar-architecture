@@ -63,7 +63,7 @@ harnesses that look elsewhere; GEN-01 checks the links are current.
 | OpenCode | `.agents/skills` or `.claude/skills` | **[assumption]** OpenCode 2.2.0's binary names `.claude` and `.agents` as skill roots; not run |
 | Antigravity CLI | `.agents/skills` itself | **[verified, 2026-12-10]** Built-in `agy-customizations` guide confirms workspace discovery of `.agents/skills/*/SKILL.md` walking up from CWD to the repo root; `.agents/skills/implement-next-r1-ticket/` lives here directly |
 
-PR [6/8] re-checks these rows for the versions it pins. **[verified,
+Task `P03` re-checks these rows for the versions it pins. **[verified,
 2026-12-01]** The architecture repository already uses this layout for its
 own skills: its `.claude/skills` is a link to `../.agents/skills`.
 
@@ -139,8 +139,8 @@ harness procedure for engine measurements belongs to it, not to this
 repository's `device-perf` skill, which measures the product's handler.
 
 The four performance skills are drafts stored at their target path under
-[`agents/unpolar/.agents/skills/`](../agents/unpolar/.agents/skills/); bootstrap
-PRs [4/8] and [6/8] copy them into the monorepo once their `make` targets exist.
+[`agents/unpolar/.agents/skills/`](../agents/unpolar/.agents/skills/); tasks
+`P03` and `P09` copy and adapt them into the monorepo once their `make` targets exist.
 Do not copy the full-V1 `perf-check` unchanged into R1: task P09 adapts it to
 R1's two floor devices and `main`/nightly/release/`perf/*` device-lab cadence
 (ADR-0064, ADR-0065).

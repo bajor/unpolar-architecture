@@ -1,6 +1,8 @@
 ---
 type: ADR
-status: Proposed
+status: Partly superseded
+superseded_by: "0031, 0032"
+amended_by: "0037"
 ---
 # ADR-0022: Two inference profiles in the Safari extension process
 

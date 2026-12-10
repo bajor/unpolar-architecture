@@ -18,8 +18,8 @@ No other value from this repository enters a report.
 **[design choice]** Cards P03c, 066g and 066h give the product, inference
 and training repositories this skill right after each is created; the
 sites repository gets none ([task P01a](P01a-performance-reports-for-every-repository.md)).
-The repository is created in task 066c. Only its follow-up card waits for
-this one.
+The repository is created in task 066c. Its inline behavioral scenarios
+(`066g-bdd`) run directly inside this card's PR.
 
 ## Read first
 

@@ -14,7 +14,7 @@ status: Planned
 - [Agent protocol](../agent-protocol.md)
 - [Release scope](../../25-roadmap.md#254-releases-after-bootstrap), [ADR-0034](../../adr/0034-inference-ships-in-r1.md) and [ADR-0037](../../adr/0037-inference-repository.md)
 - [The decision-runtime spike](../../30-inference-placement.md#3010-the-decision-runtime-spike)
-- [Physical-device protocol](../../research/pico-mobile-protocol.md)
+- [Physical-device protocol](../../research/pico-mobile-protocol.md) (baseline procedure, superseded where ADRs 0064–0067 define `floor-mobile` + `floor-mac`, 3/9 questions, and `1,200`/`2,400` bounds)
 - [Validation protocol](../../29-device-performance.md#298-validation-protocol-and-pass-or-fail)
 - [M-2026-11-24](../../measurements/2026-11-24-decision-runtime-spike/index.md) and [M-2026-12-09](../../measurements/2026-12-09-review-measurements/index.md), the feasibility tier (Metal `n_gpu_layers = -1` measured 2.49x–3.12x faster than CPU+BLAS on floor Mac, and iPad `33.4` handler passed at `107.89 MiB` peak)
 

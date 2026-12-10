@@ -7,7 +7,7 @@
   },
   "destination": ".agents/skills",
   "harness_links": {
-    ".claude/skills": ".agents/skills"
+    ".claude/skills": "../.agents/skills"
   },
   "skills": {
     "blast-radius": {"tree_sha256": null},
@@ -18,7 +18,6 @@
     "create-verification-skill": {"tree_sha256": null},
     "maintain-verification-skill": {"tree_sha256": null},
     "simplicity-and-reuse": {"tree_sha256": null},
-    "readability-review": {"tree_sha256": null},
     "apple-build-verify": {"tree_sha256": null},
     "apple-debug": {"tree_sha256": null},
     "apple-smoke-test": {"tree_sha256": null},
@@ -35,6 +34,9 @@
     "handler-limit-probe",
     "architecture-diagram",
     "perf-report",
-    "safari-extension-debug"
+    "verify-performance-sync",
+    "safari-extension-debug",
+    "changelog-entry",
+    "scenario-coverage"
   ]
 }

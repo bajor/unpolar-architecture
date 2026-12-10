@@ -8,7 +8,7 @@ description: Use when a model artifact becomes a bundled default or a release ca
 Draft for the unpolar monorepo. Rules: `docs/architecture/08-ml-architecture.md`
 section 8.10, `30-inference-placement.md` sections 30.2 to 30.4 and
 `29-device-performance.md` sections 29.3 and 29.4. The `make` targets are
-proposed in bootstrap PRs [2/8] and [4/8]. The checks are the inference
+delivered in R1 cards `071a` and `072a`. The checks are the inference
 repository's (ADR-0037): `check-models`, `check-conformance` and
 `check-artifact` run `decisions check` from the tag `Package.resolved` pins and
 never reimplement it.
@@ -44,10 +44,10 @@ never reimplement it.
 1. Manifest: run `make check-models`. MODEL-01 (artifact bytes within the
    cap), MODEL-04 (`derived_from`, recipe and derivation record digests for
    `ios-decision`, the parent's architecture), DEC-02 (the basal contract and
-   no baked task), MEAS-01 (a model with a fused adapter, or derived from
-   one, lists a `noWorse` measurement record), BUDGET-03 (every budget number
-   cites a measurement) and LIC-01 (every input approved in `licenses.yaml`)
-   must pass.
+   no baked task), BUDGET-03 (every budget number cites a measurement), LIC-01
+   (every input approved in `licenses.yaml`), and — starting in R2+ for
+   trained models (`ADR-0055`) — MEAS-01 (a model with a fused adapter, or
+   derived from one, lists a `noWorse` measurement record) must pass.
 2. Conformance: run `make check-conformance ARTIFACT=<path>` on the macOS host
    (DEC-01): the model's DEC-01 golden prompts through `BasalRuntime`, then
    the

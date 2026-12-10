@@ -359,7 +359,7 @@ apply; the rest are deferred with the scope they describe
 
 ### Stable requirement references
 
-**[design choice, 2026-11-20; pending owner confirmation, section 18]**
+**[design choice, 2026-11-20; R1 defaults locked by ADR-0055, ADR-0064, ADR-0067]**
 `basal-omni-pico` does not fit the iPhone and iPad handler as published ([section 30.3](30-inference-placement.md#303-ios-and-ipados-profile-ios-decision)).
 The product owner chose one training: each starting model and each personal
 adaptation is trained once, on the Mac model, and the iPhone and iPad model

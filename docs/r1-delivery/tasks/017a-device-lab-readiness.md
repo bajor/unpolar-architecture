@@ -25,7 +25,7 @@ qualification never stall on Buildkite agent hosting.
 
 1. The product owner supplies the two required physical floor devices (`floor-mobile`
    = iPad Air M3 per [ADR-0065](../../adr/0065-single-mobile-floor-device.md),
-   and `floor-mac` = MacBook Air M2), USB/network pairing, and local developer
+   and `floor-mac` = MacBook Air M4 16 GB, `Mac16,12`), USB/network pairing, and local developer
    signing access. Record each local prerequisite as ready or blocked with its
    next owner action; reported availability is not an executed check.
 2. Verify actual local connections via `xcrun devicectl list devices` and `xcodebuild

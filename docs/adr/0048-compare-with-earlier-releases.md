@@ -1,7 +1,7 @@
 ---
 type: ADR
 status: Proposed
-amends: "0047 (decision 7, the reading of 'metrics', and one rejected option)"
+amends: "0027, 0047 (decision 7, the reading of 'metrics', and one rejected option)"
 ---
 # ADR-0048: Compare a trained model with the user's earlier releases
 

@@ -2,7 +2,7 @@
 type: ADR
 status: Proposed
 amends: "0035 (redaction leaves names, so an imported document can store one)"
-amended_by: "the owner's decision of 2026-12-06 below (redaction leaves the tap path when it ships after the talk)"
+amended_by: "0064 (deferred until after the talk with Premium collection; section 31.2)"
 ---
 # ADR-0046: Redaction also removes handles and the names Apple's tagger finds
 

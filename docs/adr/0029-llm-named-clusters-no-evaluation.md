@@ -1,7 +1,8 @@
 ---
 type: ADR
-status: Proposed
+status: Partly superseded
 supersedes: "0018"
+amended_by: "0033, 0034, 0047"
 ---
 # ADR-0029: Categories from LLM-named clusters; no model evaluation
 

@@ -2,6 +2,7 @@
 type: ADR
 status: Proposed
 amends: "0034 (decision 2 and its rejected renumbering)"
+amended_by: "0058 (Premium collection and training scope)"
 ---
 # ADR-0049: Export and training ship in R2
 

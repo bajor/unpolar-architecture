@@ -1,7 +1,8 @@
 ---
 type: ADR
 status: Proposed
-supersedes: "0031; the derived-encoder profile and Mac screen of 0022 and 0025"
+supersedes: "0022, 0023, 0025, 0031; the derived-encoder profile and Mac screen of 0022 and 0025"
+amended_by: "0034, 0037"
 ---
 # ADR-0032: Only basal decision models, asked at run time, on every device
 

@@ -13,10 +13,11 @@ inputs:
     lineage: [Qwen/Qwen3.5-0.8B-Base]
     status: approved
     notices: [Apache-2.0 NOTICE, Qwen attribution]
-  # Bundled in R1 as the iOS prebuilt default. Derived here, so it has no
-  # upstream source or revision; LIC-01 still requires a row.
+  # Bundled in R1 as the iOS prebuilt default: derived in unpolar-inference (071)
+  # and hosted on github.com/bajor/unpolar-inference-releases; LIC-01 still requires a row.
   - id: pico-t
     kind: model
+    source: https://github.com/bajor/unpolar-inference-releases
     derived_from: basal-omni-pico-q8_0
     license: Apache-2.0
     lineage: [Remek/basal-omni-pico, Qwen/Qwen3.5-0.8B-Base]

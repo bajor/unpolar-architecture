@@ -6,9 +6,13 @@ polarizing or unwanted. The user defines the filter; the authors do not.
 [Product requirements](docs/02-product-business-architecture.md#20-product-intent-and-user-control)
 are authoritative.
 
-**Status (2026-12-06 UTC):** proposed architecture, under review. No product
-code exists. **Since 2026-12-06 the project has one goal until the owner's
-talk at Data Science Summit AI Edition in June 2027: on-device inference.**
+**Status (2026-12-10 UTC):** proposed architecture; ready for R1
+implementation ([ADR-0067](docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)
+keeps `et/unpolar/unpolar-architecture` permanently live as the project-wide
+orchestrator, synced read-only into `et/unpolar/unpolar` `docs/architecture/` via
+`architecture.lock.json` and `tools/repo sync-architecture`). **Since 2026-12-06
+the project has one goal until the owner's talk at Data Science Summit AI Edition
+in June 2027: on-device inference.**
 R1 bundles the X and Instagram plugins
 ([ADR-0062](docs/adr/0062-r1-bundles-x-and-instagram.md)).
 R1 is inference only, and collection, imported sites, model import, iCloud
@@ -90,18 +94,24 @@ visual `boundingClientRect` ordering and `Window` piggybacking, X canonical
 domain aliasing and Instagram `EmptyText` separation, R1/Free vs Premium
 legal split, `unpolar-sites` folded into `unpolar` for R1, and streamlined
 R1 gates with native Swift Testing/Vitest instead of external Swift Gherkin.
-After approval this content moves into the product monorepo `et/unpolar/unpolar` as
-`docs/architecture/` ([roadmap](docs/25-roadmap.md)).
+On 2026-12-10 [ADR-0065](docs/adr/0065-single-mobile-floor-device.md),
+[ADR-0066](docs/adr/0066-three-ios-nine-macos-questions.md), and
+[ADR-0067](docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)
+finalized the two-device floor (`floor-mobile` + `floor-mac`), per-domain
+question caps (`3` on iOS/iPadOS, `9` on macOS), HTTPS XCFramework and GitHub
+Releases distribution in `github.com/bajor/unpolar-inference-releases`, the
+locked `1,200`-char / `2,400`-B storage window (`min_post_token_allowance: 512`),
+and the permanent live orchestrator role of `et/unpolar/unpolar-architecture`
+(which `et/unpolar/unpolar` imports read-only into `docs/architecture/` via
+`architecture.lock.json`, [roadmap](docs/25-roadmap.md)).
 
 R1 inference gate: the [decision-runtime spike](docs/30-inference-placement.md#3010-the-decision-runtime-spike)
 and its [physical-device protocol](docs/research/pico-mobile-protocol.md) for basal models inside Safari.
-Its feasibility tier has run on the floor Mac and the floor iPad
-([M-2026-11-24](docs/measurements/2026-11-24-decision-runtime-spike/index.md)):
-`pico-t` exists and fits the iOS cap, the footprint that was unexplained is the
-Metal backend and the vocabulary, and one decoded state serves every filter of
-an item. The floor iPhone ran on 2026-11-27
-([M-2026-11-27](docs/measurements/2026-11-27-floor-iphone/index.md)); the
-qualifying tier and the extension handler are still open.
+Its feasibility tier has passed on the floor Mac (`M-2026-12-09` Metal `2.49x–3.12x`),
+the floor iPhone (`M-2026-11-27`), and inside the real `SafariWebExtensionHandler`
+on the required mobile floor iPad Air M3 (`33.4` PASSED at `107.89 MiB` / `113.13 MB`
+peak, `72.11 MiB` headroom, `0.00` diff vs app, [M-2026-12-09](docs/measurements/2026-12-09-review-measurements/index.md));
+the production Swift `BasalRuntime` qualifying tier remains to execute in card `078`.
 
 ## Start here
 
@@ -112,10 +122,10 @@ qualifying tier and the extension handler are still open.
 4. [Enforcement](docs/20-enforcement.md): every gate, hook and protected path.
 5. [Inference profiles](docs/30-inference-placement.md) and [performance engineering](docs/29-device-performance.md): which model runs where, caps, gates, device coverage.
 6. [Roadmap](docs/25-roadmap.md): free inference in R1; free imports in R2; collection and fine-tuning only in Premium, R2 or later ([ADR-0058](docs/adr/0058-premium-collection-and-training.md)).
-7. [R1 agent backlog](docs/r1-delivery/README.md): ordered task cards grouped into small trail changes, from the monorepo and verification workflow to release, each followed by a card that verifies it with Gherkin scenarios ([follow-up protocol](docs/r1-delivery/bdd-follow-ups.md)).
+7. [R1 agent backlog](docs/r1-delivery/README.md): ordered task cards grouped into small trail changes, from the monorepo and verification workflow to release, with inline behavioral specs (`<ID>-bdd`) verified inside each card via Swift Testing `@Test`, Vitest, and XCUITest ([inline test protocol](docs/r1-delivery/bdd-follow-ups.md)).
 8. [R1 experiments](docs/33-r1-experiments.md): what to measure before the backlog builds on it, and what each failure changes in R1.
 9. [Inference optimization program](docs/34-inference-optimization.md) and its [backlog](docs/optimization-delivery/README.md): from the baseline B0 on the stock engine to the talk, one measured experiment at a time.
-10. [R2 agent backlog](docs/r2-delivery/README.md), deferred until after the talk: the training framework in loops, from one run on a rented RunPod GPU to scheduled runs, with every released model tested on a Mac, an iPhone and an iPad ([ADR-0050](docs/adr/0050-runpod-training-and-device-tests.md)).
+10. [R2 agent backlog](docs/r2-delivery/README.md), deferred until after the talk: the training framework in loops, from one run on a rented RunPod GPU to scheduled runs, with every released model tested on the two required floor devices (`floor-mobile` — iPad or iPhone — plus `floor-mac`, [ADR-0050](docs/adr/0050-runpod-training-and-device-tests.md), [ADR-0065](docs/adr/0065-single-mobile-floor-device.md)).
 11. [Deterministic inference pipeline](docs/35-deterministic-inference.md), planned for free R2: the same inputs on one device repeat exactly; different devices/models may differ ([ADR-0061](docs/adr/0061-deterministic-inference-in-r2.md), [research](docs/research/0001-inference-nondeterminism.md), [track DTI](docs/r2-delivery/README.md#dti-deterministic-free-inference)).
     All evidence snapshots are listed in the [research index](docs/research/index.md).
 

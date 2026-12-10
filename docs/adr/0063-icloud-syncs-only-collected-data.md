@@ -1,7 +1,8 @@
 ---
 type: ADR
 status: Proposed
-amends: "0040, 0043, 0051 and 0059 (what iCloud carries, and when)"
+supersedes: "0040, 0043"
+amends: "0034, 0040, 0043, 0051, 0055, 0056 and 0059 (what iCloud carries, and when)"
 amended_by: "0064 (collection=off also disables CloudKit pull on that device, reconciling CFG-01 and PRIV-03; retention UI discloses cross-device tombstones)"
 ---
 # ADR-0063: No iCloud sync in R1; from R2, iCloud carries only collected data

@@ -1,7 +1,7 @@
 ---
 type: ADR
 status: Proposed
-amended_by: "0041 (every site is on by default) and 0044 (R1 bundles only x); 0062 (R1 bundles x and instagram)"
+amended_by: "0035, 0038, 0041 (every site is on by default) and 0044 (R1 bundles only x); 0062 (R1 bundles x and instagram)"
 ---
 # ADR-0028: Site plugins and per-site choice
 

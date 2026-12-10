@@ -50,9 +50,18 @@ steps:
         command: make module-mutation MODULE=consent LANG=typescript && make module-mutation MODULE=filter-settings LANG=typescript && make module-mutation MODULE=content-filtering LANG=typescript
         timeout_in_minutes: 60
       - label: "STYLE-01 advisory house-style check"
-        command: make check-style
+        command: make visual-check
         soft_fail: true
         timeout_in_minutes: 10
+      - label: "DIAG-01 advisory architecture diagram parity"
+        command: make gen-arch-diagram --check
+        soft_fail: true
+        timeout_in_minutes: 10
+      - label: "PERF-10 filter-latency fixture parity"
+        command: make check-filter-latency --fixtures-only
+        agents:
+          queue: macos
+        timeout_in_minutes: 15
 
   # ADR-0065: one required mobile floor device (floor-ipad or floor-iphone,
   # routed via agent tag device=floor-mobile) plus floor-mac.

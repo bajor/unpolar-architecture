@@ -1,6 +1,7 @@
 ---
 type: ADR
 status: Proposed
+amended_by: "0065 (one required mobile floor device: floor-mobile plus floor-mac), 0067 (split local device-lab readiness 017a from Buildkite device-lab workers 017b)"
 ---
 # ADR-0050: The project trains on RunPod and tests on a Mac, an iPhone and an iPad
 

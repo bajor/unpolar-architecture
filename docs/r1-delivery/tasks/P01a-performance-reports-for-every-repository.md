@@ -35,8 +35,9 @@ performance record, and the plugins it publishes are measured in the product
 that pins them, by PERF-04's byte caps on the built extension and by the
 `perf-check` workloads that run them. The architecture repository gets no
 chain either: it measures nothing, and its limits are explained on the same
-site by its `refresh-limits` skill. Its follow-up and P03c wait for this
-card, and 066g and 066h wait for its follow-up.
+site by its `refresh-limits` skill. Card P03c runs after P01a, and 066g and
+066h run after P01a in their respective repositories (each implementing its
+inline `-bdd` spec directly inside its own PR per ADR-0064).
 
 ## Terms
 

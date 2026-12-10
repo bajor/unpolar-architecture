@@ -2,7 +2,7 @@
 type: ADR
 status: Proposed
 amends: "0040 (filters leave the synced configuration and its history), 0043 (sync carries no filter), 0045 (decisions 6, 8 and 10: no filter merge, and a Mac's three questions are one local filter), section 2.0 and REQ-USER-FILTERS, REQ-CONFIG-SYNC"
-amended_by: "0059 and 0063 (no setting or imported site document syncs in any release)"
+amended_by: "0059, 0063 (no setting or imported site document syncs in any release), 0064, and 0066 (up to 3 questions on iOS/iPadOS and up to 9 on macOS)"
 ---
 # ADR-0056: Filters stay on the device that runs them
 

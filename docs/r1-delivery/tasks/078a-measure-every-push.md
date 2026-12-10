@@ -26,22 +26,26 @@ handler only from then on.
 ## Deliver
 
 1. Extend `metrics-history` and the Buildkite `device-lab` pipeline so that
-   every PR/`main`/perf-branch run executes task 078's `bench/` protocol for
-   every delivered workload on the **two** required floor devices
-   (`floor-mobile` — iPad or iPhone, [ADR-0065](../../adr/0065-single-mobile-floor-device.md)
-   — plus `floor-mac`, Metal build and CPU reference), under the device lab's
-   per-device locks, and appends one entry per required device and build.
-   Each entry records every value task 078 records, and the tree hash of the
-   measured commit without the evidence directories, so a rebased merge with
-   the same tree keeps the entry valid.
-2. Add PERF-11 to this repository's Buildkite `device-lab` step and `make check`
-   (never blocking local `pre-push`, consistent with `docs/20.2` and ADR-0064). Compare
-   each value with its baseline, the newest entry from `main` with the same
-   device class, OS and tools; a changed OS or tool records a new baseline,
-   never a comparison. Fail when a value breaks a limit `contract/profiles.yaml`
-   declares (the profile's engine peak, its model artifact cap, its envelope
-   shapes or its binary digests), and when a value past its noise threshold,
-   either way, has no `cause`. For such a value the skill investigates as
+   every `main`, `perf/*`, nightly, and release run (plus explicit device-lab
+   triggered PRs, skipping `docs-only` changes and ordinary host-safe feature PRs)
+   executes task 078's `bench/` protocol for every delivered workload on the
+   **two** required floor devices (`floor-mobile` — iPad or iPhone,
+   [ADR-0065](../../adr/0065-single-mobile-floor-device.md) — plus `floor-mac`,
+   Metal build and CPU reference), under the device lab's per-device locks, and
+   appends one entry per required device and build. Each entry records every
+   value task 078 records, and the tree hash of the measured commit without the
+   evidence directories (`docs/measurements/history/`, `docs/measurements/charts/`),
+   so a rebased merge with the same tree keeps the entry valid.
+2. Add `PERF-11` and commit-freshness `HIST-01` to `make check-device-perf` and
+   this repository's Buildkite `device-lab` step (keeping local `pre-push`
+   `make check` host-safe so feature branches without tethered hardware never
+   deadlock, consistent with `section 20.3` and ADR-0064). Compare each value
+   with its baseline, the newest entry from `main` with the same device class,
+   OS and tools; a changed OS or tool records a new baseline, never a comparison.
+   Fail when a value breaks a limit `contract/profiles.yaml` declares (the
+   profile's engine peak, its model artifact cap, its envelope shapes or its
+   binary digests), and when a value past its noise threshold, either way, has no
+   `cause`. For such a value the skill investigates as
    [section 29.8.1](../../29-device-performance.md#2981-r1-pre-publication-regression-check)
    step 4 asks and writes the `cause`.
 3. Add `perf-charts`, an executable target of the package that uses only the
@@ -49,9 +53,10 @@ handler only from then on.
    renders one SVG per performance metric and profile into
    `docs/measurements/charts/<profile>/<metric>.svg`, and an index page
    `docs/measurements/charts/README.md`, in the form of ADR-0052 decision 3.
-   The skill regenerates the charts and commits them with the push; HIST-02
-   in `make check-fast` fails when a committed chart differs from a fresh
-   render.
+   Whenever `metrics-history` appends entries, it regenerates charts in the
+   same evidence commit (`docs/measurements/history/` + `docs/measurements/charts/`
+   only); `HIST-02` in `make check-fast` fails when a committed chart differs from
+   a fresh render (with no physical device required).
 
 ## Verification and evidence
 
