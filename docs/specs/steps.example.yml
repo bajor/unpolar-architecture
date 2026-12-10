@@ -1,5 +1,5 @@
 env:
-  UNPOLAR_RELEASE: R2
+  UNPOLAR_RELEASE: R1
 
 agents:
   queue: linux
@@ -33,7 +33,7 @@ steps:
       - https://github.com/bajor/buildkite-pipelines#v1.5.0:
           check: repo-hygiene
 
-  - label: ":shield: policy gate (POL-01 PKG-01 SKL-02 PIN-01)"
+  - label: ":shield: policy gate (POL-01 PKG-01 SKL-02)"
     key: policy-gate
     command: tools/repo policy-gate --base origin/main --upload-block
     timeout_in_minutes: 10
@@ -52,7 +52,7 @@ steps:
         command: make module-check MODULE=shared-contracts LANG=typescript
         timeout_in_minutes: 20
 
-  - group: ":closed_lock_with_key: secure training and model delivery"
+  - group: ":closed_lock_with_key: secure model delivery"
     key: secure-delivery
     if_changed:
       - platform/apple/**
@@ -60,13 +60,12 @@ steps:
       - features/content-filtering/**
       - features/filter-settings/**
       - features/model-management/**
-      - features/device-sync/**
-      - features/training-export/**
-      - features/feedback-collection/**
       - shared/contracts/**
     steps:
-      - label: "delivery contracts and provider privacy (CON-02 DATA-01)"
-        command: make check-delivery-contracts check-training-privacy
+      # DATA-01 (check-training-privacy) runs only in the private R2+ Premium
+      # repository (ADR-0058, ADR-0064).
+      - label: "delivery contracts (CON-02)"
+        command: make check-delivery-contracts
         agents:
           queue: macos
         timeout_in_minutes: 20
@@ -76,6 +75,7 @@ steps:
           queue: macos
         timeout_in_minutes: 30
 
+  # FORM-01 and MUT-01 run in nightly.example.yml (ADR-0064), not on every PR.
   - group: ":gear: model-management"
     key: model-management
     if_changed:
@@ -88,14 +88,6 @@ steps:
           queue: macos
         timeout_in_minutes: 20
         artifact_paths: "build/results/model-management/**/*"
-      - label: "model-management: activation and rollback model (FORM-01)"
-        command: make module-formal MODULE=model-management
-        timeout_in_minutes: 30
-      - label: "model-management: swift mutation on changed files (MUT-01)"
-        command: make module-mutation MODULE=model-management LANG=swift
-        agents:
-          queue: macos
-        timeout_in_minutes: 30
 
   - group: ":page_facing_up: consent"
     key: consent
@@ -111,14 +103,6 @@ steps:
       - label: "consent: typescript module-check, extension gate (TYPE-01 TEST-01 PROP-01)"
         command: make module-check MODULE=consent LANG=typescript
         timeout_in_minutes: 20
-      - label: "consent: swift mutation on changed files (MUT-01)"
-        command: make module-mutation MODULE=consent LANG=swift
-        agents:
-          queue: macos
-        timeout_in_minutes: 30
-      - label: "consent: typescript mutation on changed files (MUT-01)"
-        command: make module-mutation MODULE=consent LANG=typescript
-        timeout_in_minutes: 30
 
   - group: ":sliders: filter-settings"
     key: filter-settings
@@ -135,14 +119,6 @@ steps:
       - label: "filter-settings: typescript module-check, popup (TYPE-01 TEST-01)"
         command: make module-check MODULE=filter-settings LANG=typescript
         timeout_in_minutes: 20
-      - label: "filter-settings: swift mutation on changed files (MUT-01)"
-        command: make module-mutation MODULE=filter-settings LANG=swift
-        agents:
-          queue: macos
-        timeout_in_minutes: 30
-      - label: "filter-settings: typescript mutation on changed files (MUT-01)"
-        command: make module-mutation MODULE=filter-settings LANG=typescript
-        timeout_in_minutes: 30
 
   - group: ":scissors: content-filtering"
     key: content-filtering
@@ -159,99 +135,26 @@ steps:
           queue: macos
         timeout_in_minutes: 20
         artifact_paths: "build/results/content-filtering/**/*"
-      - label: "content-filtering: typescript module-check, plugin host fixtures with the pinned plugins and engine (TYPE-01 TEST-01 PROP-01 PERF-06 SITE-01 SITE-02 PAIR-01)"
+      - label: "content-filtering: typescript module-check, bundled site plugins (x, instagram) and fixtures (TYPE-01 TEST-01 PROP-01 PERF-06 SITE-01 SITE-02)"
         command: make module-check MODULE=content-filtering LANG=typescript
         timeout_in_minutes: 20
         artifact_paths: "build/results/content-filtering/**/*"
-      - label: "content-filtering: swift mutation on changed files (MUT-01)"
-        command: make module-mutation MODULE=content-filtering LANG=swift
-        agents:
-          queue: macos
-        timeout_in_minutes: 30
-      - label: "content-filtering: typescript mutation on changed files (MUT-01)"
-        command: make module-mutation MODULE=content-filtering LANG=typescript
-        timeout_in_minutes: 30
 
-  - group: ":heavy_minus_sign: feedback-collection"
-    key: feedback-collection
-    if_changed:
-      - features/feedback-collection/**
-      - shared/contracts/**
-    steps:
-      - label: "feedback-collection: swift module-check (TYPE-01 TEST-01 PROP-01 PRIV-01 PRIV-03 VIEW-01 PAIR-01 BUDGET-04)"
-        command: make module-check MODULE=feedback-collection LANG=swift
-        agents:
-          queue: macos
-        timeout_in_minutes: 20
-      - label: "feedback-collection: typescript module-check (TYPE-01 TEST-01 PROP-01 PRIV-01)"
-        command: make module-check MODULE=feedback-collection LANG=typescript
-        timeout_in_minutes: 20
-      - label: "feedback-collection: capture and sync model (FORM-01)"
-        command: make module-formal MODULE=feedback-collection
-        timeout_in_minutes: 30
-      - label: "feedback-collection: swift mutation on changed files (MUT-01)"
-        command: make module-mutation MODULE=feedback-collection LANG=swift
-        agents:
-          queue: macos
-        timeout_in_minutes: 30
-      - label: "feedback-collection: typescript mutation on changed files (MUT-01)"
-        command: make module-mutation MODULE=feedback-collection LANG=typescript
-        timeout_in_minutes: 30
-
-  - group: ":cloud: device-sync"
-    key: device-sync
-    if_changed:
-      - features/device-sync/**
-      - features/feedback-collection/**
-      - features/filter-settings/**
-      - shared/contracts/**
-    steps:
-      - label: "device-sync: swift module-check, two stores against the CloudKit fake (TYPE-01 TEST-01 PROP-01 VIEW-01 CFG-01)"
-        command: make module-check MODULE=device-sync LANG=swift
-        agents:
-          queue: macos
-        timeout_in_minutes: 20
-      - label: "device-sync: capture sync model (FORM-01 CFG-01)"
-        command: make module-formal MODULE=device-sync
-        timeout_in_minutes: 30
-      - label: "device-sync: swift mutation on changed files (MUT-01)"
-        command: make module-mutation MODULE=device-sync LANG=swift
-        agents:
-          queue: macos
-        timeout_in_minutes: 30
-
-  - group: ":outbox_tray: training-export"
-    key: training-export
-    if_changed:
-      - features/training-export/**
-      - features/device-sync/**
-      - features/feedback-collection/**
-      - features/filter-settings/**
-      - shared/contracts/**
-    steps:
-      - label: "training-export: swift module-check, export preview and snapshot (TYPE-01 TEST-01 PROP-01 VIEW-01 PAIR-01)"
-        command: make module-check MODULE=training-export LANG=swift
-        agents:
-          queue: macos
-        timeout_in_minutes: 20
-      - label: "training-export: swift mutation on changed files (MUT-01)"
-        command: make module-mutation MODULE=training-export LANG=swift
-        agents:
-          queue: macos
-        timeout_in_minutes: 30
+  # Premium R2+ feature groups (feedback-collection, device-sync, training-export)
+  # live exclusively in the private et/unpolar/unpolar-premium repository
+  # (ADR-0058, ADR-0064) and are absent from the Free R1 PR pipeline.
 
   - group: ":globe_with_meridians: platform-web-extension"
     key: platform-web-extension
     if_changed:
       - platform/web-extension/**
       - features/content-filtering/**
-      - features/feedback-collection/**
       - features/model-management/**
       - features/consent/**
       - features/filter-settings/**
       - shared/contracts/**
     steps:
-      - label: "platform-web-extension: typescript module-check, site-document engine registration and host requests (TYPE-01 TEST-01 SITE-02)"
+      - label: "platform-web-extension: typescript module-check, bundled site plugin host and native requests (TYPE-01 TEST-01 SITE-02)"
         command: make module-check MODULE=platform-web-extension LANG=typescript
         timeout_in_minutes: 20
 
@@ -261,12 +164,9 @@ steps:
       - platform/apple/**
       - platform/web-extension/**
       - features/content-filtering/**
-      - features/feedback-collection/**
       - features/consent/**
       - features/filter-settings/**
       - features/model-management/**
-      - features/device-sync/**
-      - features/training-export/**
       - shared/contracts/**
     steps:
       - label: "xcodebuild test: iOS simulator, no Premium secrets (APL-01 OSS-01)"
@@ -310,6 +210,7 @@ steps:
         command: make module-check MODULE=perf LANG=typescript
         timeout_in_minutes: 20
 
+  # PERF-07 (host benchmarks against main) runs in nightly.example.yml (ADR-0064).
   - group: ":straight_ruler: performance on host"
     key: perf-host
     if_changed:
@@ -317,12 +218,9 @@ steps:
       - platform/apple/**
       - platform/web-extension/**
       - features/content-filtering/**
-      - features/feedback-collection/**
       - features/consent/**
       - features/filter-settings/**
       - features/model-management/**
-      - features/device-sync/**
-      - features/training-export/**
       - shared/contracts/**
     steps:
       - label: "model bytes in the built extension (MODEL-02)"
@@ -338,13 +236,6 @@ steps:
           queue: macos
         timeout_in_minutes: 20
         artifact_paths: "build/perf/host/**/*"
-      - label: "host benchmarks against main (PERF-07)"
-        key: perf-host-bench
-        command: make perf-host-bench BASELINE=main && buildkite-agent annotate --style info --context perf-host < build/perf/host/annotation.md
-        agents:
-          queue: macos
-        timeout_in_minutes: 20
-        artifact_paths: "build/perf/host/**/*"
 
   - group: ":bar_chart: inference regression checks on main/perf branches (PERF-09 PERF-10)"
     key: inference-regression
@@ -354,12 +245,9 @@ steps:
       - platform/apple/**
       - platform/web-extension/**
       - features/content-filtering/**
-      - features/feedback-collection/**
       - features/consent/**
       - features/filter-settings/**
       - features/model-management/**
-      - features/device-sync/**
-      - features/training-export/**
       - shared/contracts/**
     steps:
       # ADR-0065: one required mobile floor device (floor-ipad or floor-iphone,
@@ -385,6 +273,7 @@ steps:
 
   - label: ":iphone: floor mobile (iPad or iPhone, PERF-01 PERF-10)"
     key: perf-engine-floor-mobile
+    if: build.branch == "main" || build.branch =~ /^perf\//
     depends_on: perf-host
     if_changed:
       - perf/**
@@ -406,6 +295,7 @@ steps:
 
   - label: ":computer: floor Mac (PERF-01 PERF-10)"
     key: perf-engine-floor-mac
+    if: build.branch == "main" || build.branch =~ /^perf\//
     depends_on: perf-host
     if_changed:
       - perf/**

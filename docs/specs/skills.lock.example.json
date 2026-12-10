@@ -17,6 +17,12 @@
     "statechart": {"tree_sha256": null},
     "create-verification-skill": {"tree_sha256": null},
     "maintain-verification-skill": {"tree_sha256": null},
+    "simplicity-and-reuse": {"tree_sha256": null},
+    "readability-review": {"tree_sha256": null},
+    "apple-build-verify": {"tree_sha256": null},
+    "apple-debug": {"tree_sha256": null},
+    "apple-smoke-test": {"tree_sha256": null},
+    "apple-performance": {"tree_sha256": null},
     "tdd": {"tree_sha256": null}
   },
   "local_skills": [
@@ -24,6 +30,11 @@
     "add-feature-module",
     "add-site-plugin",
     "device-perf",
+    "perf-check",
+    "model-artifact-check",
+    "handler-limit-probe",
+    "architecture-diagram",
+    "perf-report",
     "safari-extension-debug"
   ]
 }

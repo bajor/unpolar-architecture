@@ -12,8 +12,9 @@ profiles:
         owner_module: platform-apple
         kind: code
         charge: steady
-        max_bytes: 4000000
-        source: measured M-2026-11-11 idle 2.3 to 3.1 MB
+        max_bytes: 0
+        measured_standalone_bytes: 4000000
+        source: measured M-2026-11-11 idle 2.3 to 3.1 MB; already included inside the measured M-2026-12-09 33.4 handler peak (113.13 MB on primary floor-ipad) and M-2026-11-27 app peak (119.16 MB on optional floor-iphone), so set to 0 here to avoid double-counting against decision-engine until 078 separates incremental engine_peak_mb
       - id: decision-engine
         owner_module: model-management
         kind: runtime
@@ -21,7 +22,8 @@ profiles:
         load: pico-t
         max_bytes: null
         ledger_sum_bytes: 119176646
-        source: engine_peak_mb of the pinned contract's ios-decision profile, null until the qualifying tier (33.4); ledger_sum_bytes is the contract's engine ledger, all steady including the retained 26900000 BLAS scratch and M-2026-11-27 floor iPhone overhead (119.18 MB, ADR-0064); O07 pulls into R1 if 33.4 leaves < 6 MB headroom
+        measured_handler_peak_bytes_floor_ipad: 113130000
+        source: engine_peak_mb of the pinned contract's ios-decision profile, null until task 078; M-2026-12-09 33.4 passed in the real SafariWebExtensionHandler on primary floor-ipad at 113.13 MB (107.89 MiB) leaving 14.87 MB headroom under 130 MB with result-cache (and 8.82 MB against the conservative 119.18 MB floor-iphone ledger sum); O07 pulls into R1 only if production Swift handler qualification leaves < 6 MB headroom
       - id: result-cache
         owner_module: content-filtering
         kind: cache

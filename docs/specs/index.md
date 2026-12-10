@@ -21,10 +21,11 @@ and rejects copying these full-target examples unchanged into R1.
   and [model-artifact pipeline](model-artifact.example.yml): section 24.1;
   each passes the Buildkite pipeline schema validator.
 - [Site document](site-document.example.json): the shape a user pastes to
-  import a site, [section 6](../06-plugin-architecture.md#the-site-document).
-  The app decodes it strictly, so a real document carries no other key. The
-  machine-readable format and its conformance fixtures live in
-  `et/unpolar/unpolar-sites` ([ADR-0038](../adr/0038-site-plugins-repository.md)).
+  import a site in R2+, [section 6](../06-plugin-architecture.md#the-site-document).
+  The app decodes it strictly, so a real document carries no other key. Once
+  extracted in R2+, the machine-readable format and its conformance fixtures
+  live in `et/unpolar/unpolar-sites` ([ADR-0038](../adr/0038-site-plugins-repository.md),
+  deferred for R1 by [ADR-0064](../adr/0064-architecture-review-hardening.md)).
 - [Skills lock](skills.lock.example.json): section 21.
 - [Performance budgets and caps](budgets.example.yaml): section 29.3; the
   product's peak handler footprint caps and budgets.

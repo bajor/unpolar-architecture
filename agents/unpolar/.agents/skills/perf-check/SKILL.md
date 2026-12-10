@@ -10,10 +10,15 @@ and `30-inference-placement.md`. The `make` targets are proposed in bootstrap
 PRs [2/8] and [4/8]; until they exist, report each step as "not available".
 
 This is the full-V1 draft, not the qualified R1 skill. For R1, follow section
-29.8.1 and PERF-09 before trail creation/publication/update, including all required
-physical evidence. The not-applicable and CI-deferral steps below cannot waive
-that rule. Task 026b adapts and exercises the product-local version; until then,
-use the authoritative native procedure, not a claim that this draft was qualified.
+29.8.1 and PERF-09: run physical comparisons on the two required floor devices
+(`floor-mobile` — `floor-ipad` or `floor-iphone`, ADR-0065 — plus `floor-mac`)
+on `main`, nightly, release and `perf/*` branches (ADR-0064), excluding
+`docs-only` changes. Feature PRs run host gates locally and on Buildkite;
+physical device verification runs in Buildkite `device-lab` on `main`/nightly/
+release/`perf/*` (never blocking local `pre-push`). Task P09 creates and
+qualifies the product-local R1 version; until then, use the authoritative
+native procedure in section 29.8.1 rather than claiming this draft was
+qualified.
 
 ## Hardware constraints this skill protects
 

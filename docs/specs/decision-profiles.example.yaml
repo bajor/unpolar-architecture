@@ -231,10 +231,17 @@ profiles:
         load: pico
         max_bytes: 1986560
         source: computed from measured M-2026-11-11 0.95 MiB per sequence, 2 sequences
-      - id: llama-compute-and-runtime-ubatch512
+      - id: pico-vocabulary
+        owner: BasalRuntime
+        kind: tokenizer
+        charge: steady
+        load: pico
+        max_bytes: 72000000
+        source: measured M-2026-11-24; 248,320 tokens at ~0.29 KB each
+      - id: llama-compute-and-runtime-ubatch128
         owner: BasalRuntime
         kind: runtime
         charge: steady
         load: pico
-        max_bytes: 139000000
-        source: computed from measured M-2026-11-11, peak 413.8 MB minus the other 8-sequence entries, 215 MB, less llama-metal-backend, because that run linked Metal; 521 MB reserved, not all touched
+        max_bytes: 67000000
+        source: conservative residual from M-2026-11-11 (139 MB minus 72 MB vocabulary broken out above); M-2026-12-09 measured full Metal u128 peak at 235.8 MB (224.9 MiB), re-qualified inside the Safari handler in task 078

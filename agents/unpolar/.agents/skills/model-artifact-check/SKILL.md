@@ -23,12 +23,16 @@ never reimplement it.
    (REQ-BASAL-MODELS).
 2. `macos-decision`: stock pico Q8_0, pinned by SHA-256. No re-quantization or
    format change without a new device measurement.
-3. `ios-decision`, `pico-t`: produced only by the `local-training derive` trim
-   in `et/unpolar/unpolar-training`, against the pinned import contract.
-   It keeps the byte tokens, every format-2 code as a single token, the chat
-   template's control tokens and the Latin-script tokens up to the merge-rank
-   cut-off, adds every token and merge on the merge chain of each kept token,
-   drops the other embedding rows and merges, and stays Q8_0 like its
+3. `ios-decision`, `pico-t`: in R1, produced only by `decisions derive` in
+   `et/unpolar/unpolar-inference` (ADR-0055, task 071), against the pinned
+   import contract (from R2+, `local-training derive` in
+   `et/unpolar/unpolar-training` derives iOS variants from trained Mac
+   primaries). It applies the deterministic, corpus-free, BPE-merge-closed
+   Polish + English balanced trim (section 8.10): keeps all byte tokens, every
+   format-2 code as a single token, the chat template's control tokens, and a
+   balanced Polish + English Latin-script vocabulary up to the 40,000-token
+   (`<= 600 MB`) budget with every token and merge on each kept token's merge
+   chain, drops the other embedding rows and merges, and stays Q8_0 like its
    parent.
 4. `ios-decision`, student: pico's architecture with fewer layers and the
    trimmed tokenizer, distilled only on answers of the shipped primary tuple.

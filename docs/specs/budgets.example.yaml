@@ -88,11 +88,12 @@ capture_profile:
   # Model-independent state/storage window in UTF-8 bytes and Unicode chars
   # (ADR-0064); no standalone capture tokenizer is needed beside the engine.
   # M-2026-12-09 (33.7 re-run at 5 answers with real Polish diacritics):
-  # 1,200 chars (1,293 UTF-8 B) totals 901 pico-t tokens (123 headroom);
-  # 1,400 chars (1,508 UTF-8 B) totals 993 (31 headroom); 1,600 overflows (1,076).
-  # Owner locks final values in task 026c.
+  # 1,200 chars (1,293 UTF-8 B typical; up to 2,400 B for diacritic-dense text)
+  # totals 901 pico-t tokens (123 headroom); 1,400 chars totals 993 (31 headroom).
+  # Owner locks final values in task 026c (item_text_byte_cap >= 2400 with UTF-8
+  # scalar-boundary truncation so diacritic-dense Polish never cuts before 1200 chars).
   storage_char_limit: {value: null, design_candidate: 1200, cites: docs/measurements/2026-12-09-review-measurements/index.md}
-  item_text_byte_cap: {value: null, design_candidate: 1400, cites: docs/measurements/2026-12-09-review-measurements/index.md}
+  item_text_byte_cap: {value: null, design_candidate: 2400, cites: docs/measurements/2026-12-09-review-measurements/index.md}
 decision_runtime:
   definition: docs/30-inference-placement.md#305-filters-at-inference
   spike: docs/30-inference-placement.md#3010-the-decision-runtime-spike
@@ -118,7 +119,8 @@ decision_runtime:
     peak_mb_ipad_handler_33_4: 113.13  # 107.89 MiB vs 180.00 MiB (188.74 MB) measured Jetsam limit
     item_ms_three_filters_mac_metal_u128: 337
     peak_mb_mac_metal_u128: 235.8  # 224.9 MiB
-    per_question_ms_mac_ipad: 170
+    per_question_ms_mac_metal: 36
+    per_question_ms_ipad_handler: 192.5
     per_question_ms_floor_iphone: [225, 270]
     cost_model: state_prefill(S) + N * per_question_ms
 filter_limits:
@@ -173,3 +175,30 @@ budgets:
       item_chars: 2000
       timeout_ms: null  # the 33.18 harness used 20 ms; the R2 product value is the owner's
       max_regression_pct: null
+  # Desktop floor device (MacBook Air M4, Mac16,12; ADR-0065, ADR-0066).
+  floor-mac:
+    item_latency_p95_ms:
+      max: 5000  # ADR-0057
+      max_regression_pct: null
+      filters: 9  # ADR-0066 (max 9 on macOS; M-2026-12-09 Metal ~620 ms for 9 filters)
+    model_load_ms:
+      max: null  # set in task 078/079 (M-2026-12-09: 4,665 ms first shader compile, 155-168 ms warm)
+      max_regression_pct: null
+    extension_peak_memory_mb:
+      max: 730
+      max_regression_pct: null
+      measured_reference_mb: 235.8  # M-2026-12-09 floor-mac Metal u128 (224.9 MiB)
+    handler_cold_loads_per_minute:
+      max: null
+      max_regression_pct: null
+    cpu_seconds_per_100_items:
+      max: null
+      max_regression_pct: null
+    session_energy_delta_pct:
+      max: null
+      max_regression_pct: null
+    frame_gaps_over_threshold_per_minute:
+      threshold_ms: null
+      max: null
+      max_regression_pct: null
+    max_thermal_state: fair

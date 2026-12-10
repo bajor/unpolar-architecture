@@ -2,12 +2,13 @@
 # repository for what the app ships, and the training repository's own for what
 # training and derivation read (ADR-0036). The full register is
 # docs/14-licensing-strategy.md; LIC-01 reads these files. Only approved inputs
-# may be read; there is no conditional status.
+# may be read; conditional entries (R2+ GDPR review pending, ADR-0064) and
+# excluded entries are rejected by LIC-01 if referenced by any build or run.
 inputs:
   - id: basal-omni-pico-q8_0
     kind: model
     source: https://huggingface.co/Remek/basal-omni-pico-GGUF
-    revision: c125629c09ca8fcaa62113e0f12ba5abc5e14896
+    revision: f13a8cd528e446dc705131373371e0755e3ad1cf
     license: Apache-2.0
     lineage: [Qwen/Qwen3.5-0.8B-Base]
     status: approved
@@ -78,6 +79,7 @@ inputs:
     notices: [CC BY 4.0 attribution]
   - id: multilingual-hatecheck-polish
     kind: dataset
+    scope: training-only
     source: https://github.com/rewire-online/multilingual-hatecheck
     revision: a03f2caf2023a402d85064bda243e46d280408f0
     license: CC-BY-4.0

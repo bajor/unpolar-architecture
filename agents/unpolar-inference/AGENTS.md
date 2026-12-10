@@ -49,9 +49,10 @@ same device (MODEL-05), each with its measurement record.
   peak, the iOS model) cites a measurement record in `docs/measurements/`
   (BUDGET-03); there is no number without one. The engine ledger's steady
   entries plus its largest transient fit the declared engine peak (PERF-03).
-  The declared engine peak is a bound: every push's measured peak stays at or
-  under it on each floor device (PERF-11), and raising it is a contract
-  change.
+  The declared engine peak is a bound: every measured commit on `main`,
+  nightly, release and `perf/*` stays at or under it on each required floor
+  device (PERF-11 in Buildkite `device-lab`; ADR-0064), and raising it is a
+  contract change.
 - Every merge to `main` that changes a shipped path (`Sources/**`,
   `contract/**`, `Package.swift`, the llama.cpp pin or its build flags) and
   passes the build and the device tier becomes a DecisionKit release, tag
@@ -75,19 +76,22 @@ same device (MODEL-05), each with its measurement record.
   model can run, never whether it is good. `ModelAdmission` checks the digest
   and shape of a measurement record a release lists, and its result never
   depends on the record's values or on whether one is present (MEAS-02).
-- Write no comments of any kind, including TODO and lint or type
-  suppressions. Tag every test that covers a requirement with its REQ ID; the
-  product's TRACE-01 reads those tags at the pinned revision.
-- Before any push, run every verification skill in `.agents/skills/`. The
-  `architecture-diagram` skill re-renders `docs/diagrams/architecture.svg`
-  from `Package.swift`; commit the regenerated diagram in the same change
-  when it differs (DIAG-01). The `metrics-history` skill records the current
-  metrics with the UTC time and the measured commit under
-  `docs/measurements/history/` (HIST-01); from task 078a it measures every
-  push on the required floor devices (one mobile iOS/iPadOS floor device —
-  `floor-ipad` or `floor-iphone`, ADR-0065 — plus `floor-mac`), PERF-11 fails a push that breaks a
-  limit `contract/profiles.yaml` declares, and `make perf-charts` redraws one
-  chart per performance metric and profile in `docs/measurements/charts/`,
-  commits on the horizontal axis (HIST-02); never hand-edit any of these
-  outputs.
+- Write comments only for non-obvious intent or constraints; never commit
+  TODO markers or lint/type suppressions (LINT-01, ADR-0064). Tag every test
+  that covers a requirement with its REQ ID; the product's TRACE-01 reads those
+  tags at the pinned revision.
+- Before any push, run every applicable local verification skill in
+  `.agents/skills/`. The `architecture-diagram` skill re-renders
+  `docs/diagrams/architecture.svg` from `Package.swift` when manifests change
+  (DIAG-01, advisory / nightly, not blocking local PR pushes). The
+  `metrics-history` skill records the current metrics with the UTC time and the
+  measured commit under `docs/measurements/history/` (HIST-01); from task 078a,
+  Buildkite `device-lab` runs PERF-11 on `main`, nightly, release and `perf/*`
+  branches (skipping `docs-only` changes, never blocking local `pre-push`,
+  ADR-0064) on the required floor devices (one mobile iOS/iPadOS floor device —
+  `floor-ipad` or `floor-iphone`, ADR-0065 — plus `floor-mac`), failing any
+  commit that breaks a limit `contract/profiles.yaml` declares, and
+  `make perf-charts` redraws one chart per performance metric and profile in
+  `docs/measurements/charts/`, commits on the horizontal axis (HIST-02); never
+  hand-edit any of these outputs.
 - Report no metric you did not measure, and report what you did not verify.

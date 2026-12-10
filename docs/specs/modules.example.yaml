@@ -29,6 +29,14 @@ modules:
     requirements: []
     release: R1
     device_perf: true
+  - id: tokens
+    path: shared/tokens
+    kind: shared
+    languages: [swift, typescript]
+    depends_on: []
+    requirements: []
+    release: R1
+    device_perf: false
   - id: model-management
     path: features/model-management
     kind: feature
@@ -57,7 +65,7 @@ modules:
     kind: feature
     languages: [swift, typescript]
     depends_on: [shared-contracts, consent]
-    requirements: [REQ-AGENCY, REQ-SENSITIVE-BY-DEFAULT, REQ-SITE-CHOICE, REQ-IMPORTED-SITES, REQ-USER-FILTERS, REQ-CONFIG-SYNC]
+    requirements: [REQ-AGENCY, REQ-SENSITIVE-BY-DEFAULT, REQ-SITE-CHOICE, REQ-IMPORTED-SITES, REQ-USER-FILTERS]
     release: R1
     device_perf: false
   - id: content-filtering
@@ -68,11 +76,11 @@ modules:
     requirements: [REQ-REVEAL-PRECEDENCE, REQ-LOCAL-INFERENCE, REQ-EFFICIENCY, REQ-SITE-CHOICE, REQ-IMPORTED-SITES, REQ-RUNTIME-PROMPTS, REQ-USER-FILTERS, REQ-DETERMINISTIC-INFERENCE]
     release: R1
     device_perf: true
-    # Which plugins of the pinned et/unpolar/unpolar-sites package this
-    # product bundles (ADR-0038). Each plugin's name, match patterns and reads
-    # live in its plugin.json there, for example x: X, https://x.com/* and
-    # https://twitter.com/*, post text. R1 bundles x and instagram (ADR-0062).
-    # gen-sites reads them at the pinned commit (GEN-01).
+    # For R1, bundled plugins live under features/content-filtering/sites/
+    # inside et/unpolar/unpolar (ADR-0064 decision 16; separate unpolar-sites
+    # deferred to R2). Each plugin's name, match patterns, canonical domain
+    # aliases and reads live in its protected plugin.json. R1 bundles x and
+    # instagram (ADR-0062). gen-sites reads them directly (GEN-01).
     sites:
       - id: x
         release: R1
@@ -103,6 +111,14 @@ modules:
     requirements: [REQ-EFFICIENCY]
     release: R1
     device_perf: true
+  - id: website
+    path: website
+    kind: docs
+    languages: []
+    depends_on: [tokens]
+    requirements: []
+    release: R1
+    device_perf: false
   - id: docs
     path: docs
     kind: docs
