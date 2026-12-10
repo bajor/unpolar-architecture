@@ -81,10 +81,10 @@ alternative for iPhone and iPad.
 | ID | Question | What it decides | Devices | Result, 2026-11-26 unless dated |
 |---|---|---|---|---|
 | 33.3 | Does `pico-t` fit and how slow is it on the floor iPhone? | iPhone inference in R1 | iPhone Air | **[pass](measurements/2026-11-27-floor-iphone/index.md)**: 118.88 to 118.93 MB over three fresh processes on the floor iPhone, the slowest of the three devices (2026-11-27) |
-| 33.4 | Is a Safari handler process heavier than the app process? | The ledger and the cap | iPhone Air, iPad Air M3 | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
-| 33.5 | Can capture tokenize beside the engine? | The capture window's unit | iPhone Air | [fail](measurements/2026-11-26-33-5-capture-tokenizer/index.md) for three run-time candidates; a prebuilt mapped vocabulary costs 0.29 to 0.31 MB on the floor iPhone itself, but in an app process and not in the 33.4 handler, so [part](measurements/2026-11-27-33-5-mapped-vocabulary/index.md) (2026-11-27) |
-| 33.6 | How fast do items arrive while scrolling? | Prefetch, and how many posts the timeout and window let through (ADR-0057) | iPhone Air | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
-| 33.7 | Which window and filter limits fit `n_ctx` 1,024? | Task 029's bound, filter limits | Mac host | [fail](measurements/2026-11-26-33-7-prompt-fit/index.md) |
+| 33.4 | Is a Safari handler process heavier than the app process? | The ledger and the cap | `floor-mobile` (`iPad Air M3`, [ADR-0065](adr/0065-single-mobile-floor-device.md)) | **[pass](measurements/2026-12-09-review-measurements/index.md)**: `107.89 MiB` (`113.13 MB`) peak vs `180.00 MiB` (`188.74 MB`) Jetsam cap (`72.11 MiB` headroom), `0.00` diff vs app, clean `5.70 MiB` release post-free (2026-12-10) |
+| 33.5 | Can capture tokenize beside the engine? | The capture window's unit | Retired ([ADR-0064](adr/0064-architecture-review-hardening.md) decision 7) | Retired: model-independent UTF-8/char window needs no standalone capture tokenizer; historical `M-2026-11-26`/`27` archived |
+| 33.6 | How fast do items arrive while scrolling? | Prefetch, and how many posts the timeout and window let through (ADR-0057) | `floor-mobile` | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
+| 33.7 | Which window and filter limits fit `n_ctx` 1,024? | Task 026c's bound, filter limits | Mac host | **[measured](measurements/2026-12-09-review-measurements/index.md)**: real Polish 5-answer max fits `1,200` chars at `901/1,024` tokens (`123` headroom); adversarial diacritics overflow (`1,081`), proving exact active-tokenizer fit check at save is mandatory ([ADR-0064](adr/0064-architecture-review-hardening.md)) |
 | 33.8 | What does a 5-minute inference session cost in battery? | The energy budget, the lab method | All three | [part](measurements/2026-11-27-33-8-energy/index.md): floor iPhone only, 30.8 battery points per hour saturated, so about 2.6 for five minutes; unattended capture fails; the iPad and Mac are wired and cannot discharge (2026-11-27) |
 | 33.9 | How long does the handler keep the model? | Reload cost, prefetch | iPhone Air, MacBook Air M4 | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.10 | Does the OS build change the readouts? | The preparation stamp | All three | [part](measurements/2026-11-27-floor-iphone/index.md): all three devices ran; no OS build or chip difference moved a readout and the platform did, but that still rests on two-factor pairs, so the clean run this experiment names is not replaced (2026-11-27) |
@@ -117,11 +117,12 @@ alternative for iPhone and iPad.
 - **Pass.** At least one shape completes three consecutive fresh processes
   with a kernel peak at most 130 MB. Latency has no pass rule until the owner
   sets the per-item target.
-- **If it fails.** `pico-t` cannot be the iPhone default. In R1 the iPhone and
-  iPad then ship collection without inference
-  ([ADR-0034](adr/0034-inference-ships-in-r1.md) consequence 3), and the owner
-  chooses between a distilled student, which needs a Polish corpus that does
-  not exist ([section 18](18-risks-and-unknowns.md)) unless a larger open
+- **If it fails.** `pico-t` cannot be the mobile default. In R1 unpolar ships
+  **macOS only** (never an empty iOS/iPadOS binary without filtering, App
+  Review Guidelines 2.1 and 4.2,
+  [ADR-0064](adr/0064-architecture-review-hardening.md) decision 15), and the
+  owner chooses between a distilled student, which needs a Polish corpus that
+  does not exist ([section 18](18-risks-and-unknowns.md)) unless a larger open
   model writes one ([ADR-0054](adr/0054-distillation-stays-open.md)), and
   Julia-1 (33.16).
 

@@ -82,7 +82,7 @@ From the current `bajor/skills` catalog. Each is copied as-is.
 | `test-unit-review` | Audit new tests for redundancy and wrong scope |
 | `typescript-best-practices` | TypeScript in site plugins and the web extension |
 | `statechart` | TLA+ checking for activation and capture state machines (FORM-01) |
-| `create-verification-skill` | Generate local verification skills once their real access paths exist: `verify-unpolar` and the R1 `perf-check` qualification in task P09, which absorbed task 026b; the per-repository `architecture-diagram` skills (tasks P03b, 036b, 066d and 066e) and the `metrics-history` skills (tasks 066f and 069a) |
+| `create-verification-skill` | Generate local verification skills once their real access paths exist: `verify-unpolar` and the R1 `perf-check` qualification in task P09; the per-repository `architecture-diagram` skills (tasks P03b and 066d in R1; 036b and 066e deferred to R2+) and the `metrics-history` skills (task 069a in R1; 066f deferred to R2+) |
 | `maintain-verification-skill` | Manual periodic refresh of `verify-unpolar`; not a CI bot |
 | `tdd` | Regression tests for bug fixes |
 
@@ -101,8 +101,8 @@ would crowd agent context), personal and unrelated skills, and
 |---|---|
 | `verify-unpolar` | How to build, run and verify each module: simulators, enabling the Safari extension, journeys, expected results |
 | `add-feature-module` | Ordered steps: registry entry, SwiftPM and pnpm targets, REQ-tagged tests, `make impact` check |
-| `add-site-plugin` | Bundle a plugin of the pinned sites package: move the pin, add its `sites` registry entry, regenerate the catalog and manifest, add its Safari journeys, and check it stays inert until its site is on and fails open ([section 6](06-plugin-architecture.md#site-plugins)). The plugin itself is written in the sites repository with that repository's own skill ([ADR-0038](adr/0038-site-plugins-repository.md)) |
-| [`perf-check`](../agents/unpolar/.agents/skills/perf-check/SKILL.md) (full-V1 draft) | Task P09 (which absorbed task 026b) creates/qualifies the R1 version in `unpolar/.agents/skills/perf-check/SKILL.md`: before trail creation/publication/update, run PERF-09 under [section 29.8.1](29-device-performance.md#2981-r1-pre-publication-regression-check), including physical comparisons and indirect-risk exploration; later releases add their applicable model cases |
+| `add-site-plugin` | Add a bundled site plugin under `features/content-filtering/sites/` in R1 (or bump the pinned sites package once extracted in R2+, [ADR-0038](adr/0038-site-plugins-repository.md), [ADR-0064](adr/0064-architecture-review-hardening.md)), add its `sites` registry entry, regenerate the catalog and manifest, add its Safari journeys, and check it stays inert until its site is on and fails open ([section 6](06-plugin-architecture.md#site-plugins)) |
+| [`perf-check`](../agents/unpolar/.agents/skills/perf-check/SKILL.md) (full-V1 draft) | Task P09 creates/qualifies the R1 version in `unpolar/.agents/skills/perf-check/SKILL.md`: run host gates locally and PERF-09 on the two required floor devices (`floor-mobile` + `floor-mac`, [ADR-0065](adr/0065-single-mobile-floor-device.md)) on `main`, nightly, release and `perf/*` branches under [section 29.8.1](29-device-performance.md#2981-r1-pre-publication-regression-check) (excluding `docs-only` changes, [ADR-0064](adr/0064-architecture-review-hardening.md)); later releases add their applicable model cases |
 | [`device-perf`](../agents/unpolar/.agents/skills/device-perf/SKILL.md) (draft) | Run PERF-01, PERF-02, MODEL-05 on device and the sustained run on the floor devices under the section 29.8 protocol: fresh process, kernel peak, 3 completions, kernel termination records |
 | [`model-artifact-check`](../agents/unpolar/.agents/skills/model-artifact-check/SKILL.md) (draft) | Validate a bundled default or release candidate (a basal model, a fused model or a derived model) through the pinned `decisions check`: export rules, MODEL-01, MODEL-04, DEC-01, DEC-02, MODEL-05, then LIC-01 and the load increment against the ledger |
 | [`handler-limit-probe`](../agents/unpolar/.agents/skills/handler-limit-probe/SKILL.md) (draft) | Re-measure the handler limit and memory charging after an OS update or on a new device class; check caps against 70% of the limit |
@@ -110,18 +110,20 @@ would crowd agent context), personal and unrelated skills, and
 | `architecture-diagram` | Regenerate `docs/architecture/diagrams/architecture.svg` from the build manifests and commit the updated diagram in the same change when it differs (DIAG-01); task P03b creates it with `create-verification-skill` |
 | `perf-report` | Report the performance of each push in `github.com/bajor/unpolar-performance` under `reports/unpolar/`, listed at <https://bajor.github.io/unpolar-performance/raporty.html>, and no other value: every value of the `perf-check` records the push added, with its delta, regressions and improvements, and the story behind them: what each commit changed and why each regression and improvement happened (PERF-12). Task P03c writes it after task P01a gives `unpolar-performance` one report chain per repository |
 
-The training, inference and sites repositories keep their own local skills
-under their own `.agents/skills/`, by these same rules, and vendor generic
-skills with their own locks. Each also holds its own `architecture-diagram`
-skill over its own manifests and `docs/diagrams/` (tasks 036b, 066d and
-066e), and the training and inference repositories hold a `metrics-history`
-skill recording the current metrics with the UTC time and the measured
-commit before every push (HIST-01, tasks 066f and 069a), and a
-`perf-report` skill reporting that history's values, and the commits behind them, in `unpolar-performance` (PERF-12, tasks 066g and 066h); the
-sites repository has none, because it has no performance source. No local
-skill is
-shared between repositories: each is
-application-specific to the repository that holds it
+The inference repository (and, once created in R2+, the training and sites
+repositories) keep their own local skills under their own `.agents/skills/`, by
+these same rules, and vendor generic skills with their own locks. Each also
+holds its own `architecture-diagram` skill over its own manifests and
+`docs/diagrams/` (task 066d in R1; 036b and 066e deferred to R2+), and the
+inference repository (plus training in R2+) holds a `metrics-history` skill
+recording the current metrics with the UTC time and the measured commit on
+`main`, nightly, release and `perf/*` builds (HIST-01, task 069a in R1; 066f
+deferred to R2+; [ADR-0064](adr/0064-architecture-review-hardening.md)), and a
+`perf-report` skill reporting that history's values, and the commits behind
+them, in `unpolar-performance` (PERF-12, task 066g in R1; 066h deferred to
+R2+); the sites repository has none, because it has no performance source. No
+local skill is shared between repositories: each is application-specific to the
+repository that holds it
 ([ADR-0036](adr/0036-separate-training-repository.md),
 [ADR-0037](adr/0037-inference-repository.md)). The inference repository's
 harness procedure for engine measurements belongs to it, not to this
@@ -130,8 +132,9 @@ repository's `device-perf` skill, which measures the product's handler.
 The four performance skills are drafts stored at their target path under
 [`agents/unpolar/.agents/skills/`](../agents/unpolar/.agents/skills/); bootstrap
 PRs [4/8] and [6/8] copy them into the monorepo once their `make` targets exist.
-Do not copy the full-V1 `perf-check` unchanged into R1: task P09, which absorbed task 026b, removes future
-model prerequisites and the option to defer required physical checks until CI.
+Do not copy the full-V1 `perf-check` unchanged into R1: task P09 adapts it to
+R1's two floor devices and `main`/nightly/release/`perf/*` device-lab cadence
+(ADR-0064, ADR-0065).
 
 **Acceptance:** editing a vendored skill fails SKL-01; `make skills-sync` with
 a new commit produces a lock diff that blocks on POL-01 until approved; Claude

@@ -31,7 +31,7 @@ Legend: --> device-local flow; ==> authorized external transfer
                                            [confirmed snapshot + consent]
                                                        |
                                                        v
-                                              [self-hosted training]
+                                              [Premium training (R2+)]
                                                        |
                                     trained Mac artifact + derived iOS artifact
                                                        |
@@ -55,9 +55,14 @@ Legend: --> device-local flow; ==> authorized external transfer
    [section 29.9.1](29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache): visible items first, in bounded native batches,
    then the posts below the viewport one at a time; the extension handler runs the platform's prepared profile model
    ([section 30](30-inference-placement.md)). For each item the runtime reads
-   the state (the item text cut only to the storage window) once where state
-   reuse is exact, and asks the filter of the page's domain when it is on,
-   one format-2 prompt; the item is covered when its filter gate fires
+   the state (the item text cut to the model-independent storage window) once
+   using sequence-copy state reuse (`llama_memory_seq_cp`, within `MODEL-05`'s
+   `0.01` tolerance, [ADR-0064](adr/0064-architecture-review-hardening.md)),
+   and asks the active filter of the page's canonical domain sequentially (one
+   format-2 prompt per question, up to three on iOS/iPadOS and nine on macOS,
+   stopping early on the first match via `DecisionEngine`'s prefix session,
+   [ADR-0066](adr/0066-three-ios-nine-macos-questions.md)); the item is covered
+   when its filter gate fires
    ([section 30.5](30-inference-placement.md#305-filters-at-inference)).
    From R2, successful recomputation follows the
    [deterministic pipeline](35-deterministic-inference.md), including after

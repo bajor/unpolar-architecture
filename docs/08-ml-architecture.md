@@ -663,15 +663,24 @@ tokenizer family and format-2 contract, so it is asked the same filters
 [ADR-0032](adr/0032-basal-runtime-prompts.md)). The derived model never reads
 a gold answer. The spike (30.10) chooses one of two kinds once:
 
-- **Trim (first choice, ADR-0064).** No corpus is needed. `pico-t` keeps all
-  256 byte tokens, 33 control tokens, 255 format-2 codes and a Polish+English
-  balanced Latin subset (~40,000 tokens, preserving Polish subwords/diacritic
-  merges rather than raw global merge rank, which inflated Polish 1.39–1.45x
-  and shifted answers up to 0.384 in M-2026-11-24), closed under merges.
-  **[measured, M-2026-11-24 baseline]** Global rank 39,905 kept 40,000/248,320
-  tokens, 39,433/247,587 merges and 575,619,136 bytes. Q8_0 slices whole rows
-  of `token_embd.weight` without requantizing (bit-identical on identical token
-  pieces). Runs once per primary; no iOS training.
+- **Trim (first choice, ADR-0064).** No external corpus is needed (complying
+  with `LIC-01`, which excludes available Polish web corpora). `pico-t` keeps
+  all 256 byte tokens, 33 control tokens, 255 format-2 codes, and a
+  deterministic, corpus-free, BPE-merge-closed Polish+English balanced Latin
+  subset up to 40,000 total tokens (`<= 600 MB` cap): select every Latin/ASCII
+  and Polish-diacritic (`ąćęłńóśźżĄĆĘŁŃÓŚŹŻ`) token from `pico`'s own BPE
+  vocabulary in merge-rank order, reserving a deterministic quota for
+  Polish-diacritic tokens alongside ASCII English subwords, then close under
+  parent BPE merges so every kept merge has both parents kept. Because the kept
+  subset differs from raw global merge rank, the exact merge count and GGUF
+  header byte length differ from the global-rank baseline (`39,433` merges,
+  `575,619,136` bytes in `M-2026-11-24`), so card 071 records the new exact
+  merge count, digest and byte size (`<= 600 MB`) and re-runs the `33.7`
+  Polish/English token-fit check on the balanced tokenizer; the already-measured
+  global-rank `pico-t` remains the fallback baseline if balanced trim ever
+  degrades corpus divergence. Q8_0 slices whole rows of `token_embd.weight`
+  without requantizing (bit-identical on identical token pieces). Runs once per
+  primary; no iOS training.
 - **Distill (fallback).** When `pico-t` misses the iPhone budgets: a student
   with fewer layers of pico's architecture (keeping the 3:1 ratio of
   linear-attention to attention layers), initialized from pico's layers and

@@ -27,16 +27,16 @@ framework waits with the Premium program.
 |---|---|---|---|
 | `unpolar` | Every push to a trail branch and to `main` | `.buildkite/pipeline.yml` then generated `.buildkite/steps.yml` | Affected closure on branches (R1-Essential gates; docs-only selects `docs` only, never device runs); everything including `PERF-09` on `main` ([ADR-0064](adr/0064-architecture-review-hardening.md)) |
 | `unpolar-nightly` | Schedule, 02:00 UTC | `.buildkite/nightly.yml` | Everything, full mutation (`MUT-01`), formal checks (`FORM-01`), full device matrix, PERF-02 and PERF-09 |
-| `unpolar-release` | Manual (single authoritative release pipeline; P17 aligns here rather than auto-uploading to TestFlight on every `main` merge, [ADR-0064](adr/0064-architecture-review-hardening.md)) | `.buildkite/release.yml` | Archive, signing, App Store validation, required device rows including PERF-09, battery sustained runs, human block steps |
-| `unpolar-model-artifact` | Manual, or triggered by a derivation run in the training repository with the candidate URL, SHA-256 and profile | `.buildkite/model-artifact.yml` | One model candidate: the pinned `decisions check` (MODEL-01, MODEL-04, DEC-02, DEC-01, MODEL-05, TOK-01), the measurement record of a trained model (MEAS-01), BUDGET-03, LIC-01, load increment, PERF-01 on the floor devices in this product's handler, approval block |
+| `unpolar-release` (and P17 platform jobs `unpolar-ios-delivery` / `unpolar-macos-delivery`) | Manual or release tag from `main` (never auto-uploading on every `main` merge, [ADR-0064](adr/0064-architecture-review-hardening.md)) | `.buildkite/release.yml` (invoking iOS and/or macOS sealed delivery jobs) | Archive, signing, App Store validation, required device rows including PERF-09, 300 s sustained + 2,100 s battery runs, human block steps |
+| `unpolar-model-artifact` | Manual or R2+ derivation trigger (in R1, `071a` runs `tools/repo fetch-artifact` + `decisions check` + `MODEL-02` directly in `unpolar` and `unpolar-release`; `.buildkite/model-artifact.yml` activates for R2+ new/derived model candidates) | `.buildkite/model-artifact.yml` | One model candidate: the pinned `decisions check` (MODEL-01, MODEL-04, DEC-02, DEC-01, MODEL-05, TOK-01), the measurement record of a trained model (MEAS-01), BUDGET-03, LIC-01, load increment, PERF-01 on the floor devices in this product's handler, approval block |
 | `unpolar-pin-bump` | Manual or scheduled weekly (not hourly, avoiding continuous full-repo root-set rebuilds; [ADR-0064](adr/0064-architecture-review-hardening.md)) | `.buildkite/pin-bump.yml` | Stops when no DecisionKit release on the inference `main` is newer than the pin; otherwise moves the pin to the newest one on `bump/decisionkit`, whose own `unpolar` build runs everything, and merges a MINOR bump that PIN-01 accepts through `entire trail merge` once that build passes ([ADR-0052](adr/0052-engine-releases-flow-into-the-app.md)) |
 
 Drafts that pass the Buildkite schema validator (runtime behavior not
 executed): [PR steps](specs/steps.example.yml), [nightly](specs/nightly.example.yml),
 [release](specs/release.example.yml), [model artifact](specs/model-artifact.example.yml).
-Each device step runs the `device-perf` protocol; each nightly and release
-device group starts with the `handler-limit-probe` idle reading, so an OS
-update that changes the limit fails before benchmarks run.
+Each device step runs the `device-perf` protocol; `handler-limit-probe` is an
+optional diagnostic run after major OS upgrades (not a blocking R1 prerequisite
+since `33.4` verified the real `SafariWebExtensionHandler` limit in `M-2026-12-09`).
 
 All five live in the monorepo because their steps name unpolar modules,
 devices and budgets. Only generic checks come from the shared plugin. The
@@ -55,11 +55,11 @@ changes a shipped path, a contract raise as a MAJOR (REL-02,
 ([section 20.8](20-enforcement.md#208-the-inference-repository),
 [ADR-0037](adr/0037-inference-repository.md)). It never runs this
 repository's steps; this repository reruns its checks only through the pinned
-command. The sites repository's pipeline runs its TypeScript checks, the
-plugin and engine fixture tests and the published-document checks on the
-`linux` queue; the Safari journeys that use its plugins run here
-([section 20.9](20-enforcement.md#209-the-sites-repository),
-[ADR-0038](adr/0038-site-plugins-repository.md)).
+command. For R1, site plugins live directly in `et/unpolar/unpolar` under
+`features/content-filtering/sites/` ([ADR-0064](adr/0064-architecture-review-hardening.md)
+decision 16); if `et/unpolar/unpolar-sites` is extracted in R2, its pipeline
+runs its TypeScript checks, plugin/engine fixtures and published-document
+checks on the `linux` queue ([section 20.9](20-enforcement.md#209-the-sites-repository)).
 
 **Release payload [design choice].** The release pipeline builds once, and
 every later step uses that build:
@@ -139,10 +139,11 @@ buildkite-agent pipeline upload --changed-files-path .ci/changed-files.txt
 - Docs-only changes select only the `docs` module: link and format checks.
 
 PERF-09 selects on the product/performance closure, including indirect build,
-resource and dependency inputs, and runs all required device rows. Before a trail
-is created or updated, the executor runs the same comparison locally through
-approved device-lab access ([section 29.8.1](29-device-performance.md#2981-r1-pre-publication-regression-check));
-the exact-head CI rerun is not permission to publish missing or failing evidence.
+resource and dependency inputs, and runs the two required floor rows
+(`floor-mobile` + `floor-mac`, ADR-0065) on `main`, nightly, release and
+explicit perf/engine branches (`docs-only` and local `pre-push` excluded,
+[ADR-0064](adr/0064-architecture-review-hardening.md),
+[section 29.8.1](29-device-performance.md#2981-r1-pre-publication-regression-check)).
 
 **[verified, Buildkite documentation, 2026-11-10]** `if_changed` is applied
 during `buildkite-agent pipeline upload` by default from agent 3.103; glob lists
@@ -188,7 +189,7 @@ tokens are not members of that team.
 
 | Lives in | Contents |
 |---|---|
-| `bajor/buildkite-pipelines` (pinned tag, for example `v1.5.0`) | Generic checks used as plugin steps: `secrets`, `repo-hygiene` (no weights, datasets or files over 5 MiB in git), `comments` (CMT-01, [section 20.5](20-enforcement.md#205-zero-comment-rule-cmt-01)) |
+| `bajor/buildkite-pipelines` (pinned tag, for example `v1.5.0`) | Generic checks used as plugin steps: `secrets`, `repo-hygiene` (no weights, datasets or files over 5 MiB in git; `CMT-01` superseded by `LINT-01` suppression bans per [ADR-0064](adr/0064-architecture-review-hardening.md)) |
 | `unpolar/.buildkite/` | `pipeline.yml`, generated `steps.yml`, `nightly.yml`, `release.yml` |
 | `unpolar/tools/repo/` | `changed-files`, `gen-steps`, `policy-gate` with `protected-paths.yaml`, `release-payload` and the check commands |
 
@@ -225,8 +226,9 @@ Before the first product merge, record the check name from a real run, make it
 required for trail merges, and confirm with `entire trail merge --dry-run --json`
 that a failing, blocked or missing build prevents the merge.
 
-[Task 006](r1-delivery/tasks/006-product-skeleton.md) owns this initial connection,
-unconditional foundation checks and the protected-path block, including PKG-01.
+[Task P01](r1-delivery/tasks/P01-monorepo-and-architecture-import.md) (which
+absorbed task 006) owns this initial connection, unconditional foundation
+checks and the protected-path block, including PKG-01.
 Tasks 012/013 extend and qualify the same pipeline; they do not defer protection
 until after earlier foundation merges. Task 001 records staged gate applicability;
 the first build runs real current checks, not empty future suites.

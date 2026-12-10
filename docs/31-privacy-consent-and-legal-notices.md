@@ -400,10 +400,12 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
    skips collection entirely. Every tier
    then shows every
    site plugin, all on, with what unpolar reads on each, and the user turns
-   off any site they do not want. An imported site is shown the same way,
+   off any site they do not want. An imported site (R2+) is shown the same way,
    with its patterns and selectors instead of a description, and the popup's
-   Allow button asks Safari for its hosts. Before sending the user to
-   Safari's settings, the app explains that Safari will warn that the
+   Allow button asks Safari for its hosts. Before guiding the user to Safari's
+   extension settings (via `SFSafariApplication.showPreferencesForExtension` on
+   macOS, or inline step-by-step instructions on iOS/iPadOS without private
+   `App-Prefs:` URL schemes), the app explains that Safari will warn that the
    extension can read and change pages on the supported sites, that unpolar
    acts only on the sites left on, and that the user can allow just those
    sites in Safari.
@@ -427,10 +429,10 @@ are drafted by the project under the owner's no-lawyer decision. That decision
 is not evidence of lawfulness. LEGAL-01 and SEC-01 check behavior and declarations;
 the processing assessment in 31.9 addresses authority, not technical tests alone.
 
-| Document | Must state |
+| Document | Must state (split by shipped edition, [ADR-0064](adr/0064-architecture-review-hardening.md)) |
 |---|---|
-| Terms of Use | unpolar is free; it is provided as is to the extent applicable law allows, and consumers keep the mandatory rights of their country; the user writes their own filters and thresholds; model results are probabilities, can be wrong and are not judgments about facts or people; any item can be revealed; unpolar is not a parental-control, safety or moderation tool; imported models are the user's responsibility; the code is Apache-2.0; Apple's standard EULA governs App Store distribution; how to contact the developer |
-| Privacy Policy | who the developer is and how to contact them; that the developer collects no data (31.1); what the app reads, processes and stores on the device (for each item only the first part of its text, up to a fixed limit), why and for how long; that it reads only on supported sites that are on, every one on until the user turns it off, with the list of site plugins and what each reads shown in the app from the site catalog, so a new plugin changes neither this policy nor the agreement (section 6); on-device redaction (31.2); that no setting, filter or site document is synced, and that from the release that ships Premium collection only collected records can be synced, to the user's own iCloud account, while capture sync is on (section 9); exports go only where the user sends them; how to delete everything and withdraw each consent; the user's rights; no tracking, advertising or sale of data; how changes are announced |
+| Terms of Use | **R1 / Free:** unpolar is free; it is provided as is to the extent applicable law allows, and consumers keep the mandatory rights of their country; the user writes their own filters and thresholds; model results are probabilities, can be wrong and are not judgments about facts or people; any item can be revealed; unpolar is not a parental-control, safety or moderation tool; the code is Apache-2.0; Apple's standard EULA governs App Store distribution; how to contact the developer (zero mention of collection, imported models, imported sites, iCloud or Premium in R1). **Added in R2+:** imported models and imported site documents are the user's responsibility |
+| Privacy Policy | **R1 / Free:** who the developer is and how to contact them; that the developer collects no data (31.1); what the app reads and processes strictly on the device (for each item only the first part of its text, up to a fixed limit) and that nothing browsed is stored or synced through iCloud; that it reads only on bundled supported sites (`X` and `Instagram`) that are on, every one on until the user turns it off, with the list of site plugins and what each reads shown in the app from the site catalog; that filters and settings stay only on this device, excluded from device backups (and on Mac protected by FileVault only if enabled); how to delete all local filters/settings and withdraw the agreement; the user's rights; no tracking, advertising or sale of data; how changes are announced (zero mention of collection, redaction, iCloud sync, exports or Premium in R1). **Added only in R2+ Premium:** on-device redaction (31.2), optional capture sync of collected records only to the user's private iCloud account (section 9), and user-confirmed exports |
 | Acknowledgements | license texts and notices of the actual shipped assets and dependencies, including the bundled model, Public Suffix List and runtime assets in R1 (no standalone capture tokenizer is shipped, [ADR-0064](adr/0064-architecture-review-hardening.md)), generated from root `licenses.yaml` and the lock files; model-specific notices follow section 14 |
 | AI notice | from R1 ([ADR-0034](adr/0034-inference-ships-in-r1.md)), in onboarding and Settings: unpolar uses machine-learning models on the device; they make mistakes; dimming is a suggestion the user controls. Platforms without a qualified R1 model do not ship R1 ([section 25.4](25-roadmap.md#254-releases-after-bootstrap)) |
 

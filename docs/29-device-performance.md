@@ -227,8 +227,8 @@ repository's **[computed from the example files]**:
 
 | Profile | Engine part (inference contract) | Product part | Total | Cap |
 |---|---|---|---:|---:|
-| `ios-decision`, `pico-t` with 2 sequences at `n_ctx` 1,024 and `n_ubatch` 64 | 115.8 MB: steady 88.9 (recurrent state 40.4, vocabulary 14.7, KV cache 12.6, allocator overhead 10.0, compute buffer 9.9, mapped weights 1.0, output 0.3) plus the Accelerate BLAS scratch during a decode, 26.9, the largest transient **[measured, M-2026-11-24; the scratch as the difference between builds with and without it]** | 6.0 MB steady: handler baseline 4.0 **[measured]** and result cache 2.0 **[estimate]**; no transient | 121.8 MB | 130 MB |
-| `macos-decision`, pico with 2 sequences on the Metal build | 323.6 MB: steady 285.5, the exact byte sum of the rounded parts (compute and runtime 139.0, Metal backend 76.0, recurrent state 40.4, KV cache 25.2, output 2.0, Metal buffer over the mapped weights after first use 2.0, mapped weights 1.0) plus that buffer's first use, 38.1, the largest transient **[measured, M-2026-11-11 and M-2026-11-24, feasibility; the compute entry computed as the measured 215 MB less the Metal backend that run linked]** | 6.0 MB steady, of which 2.0 MB estimates | 329.6 MB | 730 MB |
+| `ios-decision`, `pico-t` with 2 sequences at `n_ctx` 1,024 and `n_ubatch` 64 | **113.13 MB** real `SafariWebExtensionHandler` peak on the active required mobile floor (`floor-ipad` Air M3, `107.89 MiB`, `33.4` PASSED, **[measured, M-2026-12-09]**; includes handler baseline) / **119.18 MB** steady engine ledger anchored to the optional `floor-iphone` app-process peak (recurrent state 40.4, retained BLAS scratch 26.9, vocabulary 14.7, allocator/baseline overhead 13.4, KV cache 12.6, compute buffer 9.9, mapped weights 1.0, output 0.3 **[measured, M-2026-11-27 & M-2026-12-09, ADR-0064]**) | 2.0 MB result cache **[estimate]** (4.0 MB `handler-baseline` is already inside the 113.13 MB handler peak and 119.18 MB app peak; never double-counted) | **115.1 MB** (`floor-ipad` handler) / **121.2 MB** (`floor-iphone` reference) | 130 MB |
+| `macos-decision`, pico with 2 sequences on the Metal build (`n_ubatch` 128) | **235.8 MB** (`224.9 MiB`) measured Metal peak at `n_ubatch` 128 (`3` filters `s256`, **[measured, M-2026-12-09]**); conservative pre-qualification ledger sum **323.6 MB** (steady 285.5 including Metal backend 76.0, vocabulary ~72.0, recurrent state 40.4, KV cache 25.2, compute/runtime, mapped weights 1.0, output 2.0, plus 38.1 Metal first-use transient) | 6.0 MB steady (4.0 handler baseline + 2.0 result cache **[estimate]**) | **241.8 MB** (measured `u128` + product) / **329.6 MB** (ledger cap) | 730 MB |
 
 ## 29.5 Device coverage
 
@@ -308,7 +308,7 @@ spike of section 30.10 ahead of them.
 | Metric | Tool | Where |
 |---|---|---|
 | Per-batch latency p50 and p95 | XCTest `XCTClockMetric`, `XCTOSSignpostMetric` | Engine benchmark on device |
-| Per-item latency with the one filter a page asks | Engine benchmark rows recorded in the task P09 history (PERF-10) | Engine benchmark on device |
+| Per-item latency with the active filter's questions a page asks (1 and 3 on `floor-mobile`; 1, 3 and 9 on `floor-mac`, [ADR-0066](adr/0066-three-ios-nine-macos-questions.md)) | Engine benchmark rows recorded in the task P09 history (PERF-10) | Engine benchmark on device |
 | First load in a process and load in a new process | `XCTClockMetric`; footprint before and after load | Engine benchmark on device |
 | Peak handler footprint | Kernel `ledger_phys_footprint_peak` read at the end of each case in the same process ([xnu task_info.h](https://github.com/apple-oss-distributions/xnu/blob/main/osfmk/mach/task_info.h)); sampled maxima are diagnostics only | Engine benchmark and scroll session |
 | Terminations | Kernel `memorystatus` records matched by PID and time; collecting them from an attached device needs root on the device-lab Mac (non-root collection failed in M-2026-11-11); MetricKit `MemoryExceptionDiagnostic` on iOS 27 | Device lab |
@@ -323,9 +323,11 @@ spike of section 30.10 ahead of them.
 1. **Engine benchmark (PERF-01):** an XCTest bundle on a physical device runs
    the selected model over a fixed corpus of fixture items in
    `perf/fixtures/`, including the tokenizer, discarding warm-up iterations.
-   Each item is asked one fixture filter at the longest allowed question and
-   answers, with the state at the storage window and at the median length,
-   and the run records the per-item p95 for PERF-10 ([section 30.5](30-inference-placement.md#305-filters-at-inference)).
+   Each item is asked the active filter's questions at the longest allowed
+   question and answers (1 and 3 on `floor-mobile`; 1, 3 and 9 on `floor-mac`,
+   [ADR-0066](adr/0066-three-ios-nine-macos-questions.md)), with the state at
+   the storage window and at the median length, and the run records the
+   per-item p95 for PERF-10 ([section 30.5](30-inference-placement.md#305-filters-at-inference)).
 2. **Scroll session (PERF-02):** XCUITest drives Safari through a fixture page
    served on an isolated network, A/B with the extension's own pause setting.
    **[verified]** Enabling the extension in Safari is a one-time manual
@@ -387,19 +389,13 @@ publication under 29.8.1). A missing required device row blocks its tier.
 
 | Tier | Trigger | Devices | Checks |
 |---|---|---|---|
-| PR | Applicable product/perf closure ([section 24.2](24-buildkite-automation.md#242-how-selection-works)) | All required rows for PERF-09; floor iPhone/Mac for inference PERF-01 | PERF-09; applicable PERF-01 |
+| PR | Applicable product/perf closure ([section 24.2](24-buildkite-automation.md#242-how-selection-works)) | Required floor devices (`floor-mobile` + `floor-mac`, [ADR-0065](adr/0065-single-mobile-floor-device.md)) on `main`, nightly, release and perf/engine branches ([ADR-0064](adr/0064-architecture-review-hardening.md)) | PERF-09; applicable PERF-01 |
 | Nightly | Schedule | Required rows (29.5) | PERF-09; applicable PERF-01, PERF-02, MODEL-05 |
 | Release | Release pipeline | Required rows | PERF-09; applicable PERF-01, PERF-02, MODEL-05, sustained run, human Power Profiler review |
 
 ### 29.8.1 R1 pre-publication regression check
 
-**[user requirement, 2026-11-18]** Before creating an R1 implementation trail,
-publishing a new branch change in an existing trail, or pushing an updated
-candidate, the executor records PERF-09's outcome. Every change gets a scope
-decision: app-affecting code, resources, dependencies or build/policy inputs
-require physical checks on all three required devices. A docs-only or pre-app
-foundation change may record not applicable with its actual affected-path evidence;
-missing tools or results for an app-affecting change are blocked, not not applicable.
+**[user requirement, 2026-11-18; amended 2026-12-09 by ADR-0064 and 2026-12-10 by ADR-0065]** Physical 2-device checks (`floor-mobile` — iPad or iPhone — plus `floor-mac`) run on `main`, nightly, release and explicit perf/engine branches rather than blocking local `pre-push` or docs-only commits. Every change gets a scope decision: app-affecting code, resources, dependencies or build/policy inputs require physical checks on the two required floor devices (`floor-mobile` + `floor-mac`). A docs-only or pre-app foundation change records `not-applicable` with its actual affected-path evidence; missing tools or results for an app-affecting change are blocked, not not applicable.
 
 **[design choice]** Use the existing native Apple measurement tools, performance
 JSON/artifacts and `make check-r1-performance`, not a new evidence service:
@@ -452,7 +448,7 @@ and from the product ledger.
 
 | Signal | Action |
 |---|---|
-| Before a model load: available memory (`os_proc_available_memory()` on iOS, `limit_bytes_remaining` on macOS) below 1.3 times the load reservation, or the current footprint plus the reservation above the profile cap | Skip ML for this request; report "paused: memory" |
+| Before a model load: first evict the result cache if resident, then check available memory (`os_proc_available_memory()` on iOS, `limit_bytes_remaining` on macOS) below 1.3 times the incremental engine load reservation, or current footprint plus incremental engine reservation above the profile cap | Skip ML for this request; report "paused: memory" |
 | Between items: `os_proc_available_memory() < 35 MB` (iOS) or footprint above `cap - 4 MB` | Drop the result cache ([ADR-0064](adr/0064-architecture-review-hardening.md)) |
 | Between items: `os_proc_available_memory() < 20 MB` (iOS), footprint at or above the profile cap, or a memory warning | Unload the model ([ADR-0064](adr/0064-architecture-review-hardening.md)) |
 | A new process finds an in-flight OOM/crash marker of a process that died during inference (excluding lock-screen/suspension kills, 30.6) | Step down one level: to the visible items and the lookahead (29.9.1), then to visible items only, then one item per native message; two such deaths within 60 s pause ML for the page |
@@ -513,12 +509,14 @@ steady entries and the 38.1 MB first use of the weight mapping by the GPU),
 so the load needs at least 420.7 MB available and a current footprint of at
 most 406.4 MB. That transient is charged at the first decode, not inside the
 load call, and the guard still counts it, because the first decode follows
-the load in the same request. Loading `pico-t` reserves
-119.2 MB (all steady entries including the retained 26.9 MB BLAS scratch and
-M-2026-11-27 floor iPhone overhead, [ADR-0064](adr/0064-architecture-review-hardening.md)), so it needs at
-least 155.0 MB available and a current footprint of at most 10.8 MB, which the
-product's 6.0 MB of steady entries meets (subject to real handler measurement
-in 33.4).
+the load in the same request. Loading `pico-t` reserves its incremental engine cost (`107.1 MB` on the primary
+`floor-ipad` handler, `113.13 MB` peak minus `6.0 MB` post-free handler
+baseline in `M-2026-12-09`; `115.2 MB` conservative reference from `floor-iphone`),
+and the guard evicts the result cache before comparing `current_footprint +
+incremental_reservation <= 130 MB`, so a post-unload handler (`~6–9 MB`) can
+always reload cleanly without deadlocking while `os_proc_available_memory()`
+still holds `> 140 MB` (`33.4` verified `72.11 MiB` headroom under the 180 MiB
+Jetsam cap).
 
 Visible-first classification (29.9.1), batching of at most 8 items per native message,
 the active-tab queue bounds

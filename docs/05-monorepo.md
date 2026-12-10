@@ -8,9 +8,11 @@ status: Proposed
 except the parts that change for their own reasons and plug in through a
 published, pinned contract: the decision engine and the model import contract
 in `et/unpolar/unpolar-inference`
-([ADR-0037](adr/0037-inference-repository.md)), the site plugins and the
-published site documents in `et/unpolar/unpolar-sites`
-([ADR-0038](adr/0038-site-plugins-repository.md)), and the training framework,
+([ADR-0037](adr/0037-inference-repository.md)), and (from R2+) the standalone
+site plugins and published site documents repository `et/unpolar/unpolar-sites`
+([ADR-0038](adr/0038-site-plugins-repository.md), deferred for R1 by
+[ADR-0064](adr/0064-architecture-review-hardening.md) so the two bundled R1
+plugins live in `features/content-filtering/sites/`) and the training framework,
 which pins the import contract
 ([ADR-0036](adr/0036-separate-training-repository.md)). One module registry
 describes every module of the monorepo and its dependencies. Git hooks,
@@ -44,12 +46,14 @@ Why the architecture moves into the monorepo: requirement IDs in
 traceability gate (TRACE-01 in [section 20](20-enforcement.md)). The check is a
 local file read when both live in one tree. Across repositories it needs a pinned
 cross-repository fetch and can silently test against an old requirement set.
-The three repositories outside the monorepo pay that cost explicitly. This
-repository's TRACE-01 reads the REQ tags of `unpolar-inference` and
-`unpolar-sites` at the revisions `Package.resolved` and `pnpm-lock.yaml` pin
-and checks them against its own REQ table, so neither needs a product pin
+The repositories outside the monorepo pay that cost explicitly. This
+repository's TRACE-01 reads the REQ tags of `unpolar-inference` at the
+revision `Package.resolved` pins (and, once extracted in R2+, `unpolar-sites`
+at the revision `pnpm-lock.yaml` pins) and checks them against its own REQ
+table, so neither needs a product pin
 ([ADR-0037](adr/0037-inference-repository.md),
-[ADR-0038](adr/0038-site-plugins-repository.md)). `unpolar-training`, which this
+[ADR-0038](adr/0038-site-plugins-repository.md),
+[ADR-0064](adr/0064-architecture-review-hardening.md)). `unpolar-training`, which this
 repository never pins, names the product commit whose REQ table it was checked
 against in its protected `product.lock.json`, and its MODEL-08 and TRACE-01
 checks fail a missing, stale or edited pin
@@ -97,16 +101,19 @@ per-device locks with this repository
 ([section 20.8](20-enforcement.md#208-the-inference-repository),
 [ADR-0037](adr/0037-inference-repository.md)).
 
-The sites repository is the one place a contract crosses the pin in
-TypeScript, and it does so on one side only. **Contract change:** the
-`SitePlugin` contract is page-side TypeScript between a plugin and the host;
-every message from the host to the background and the native extension stays
-in `shared/contracts` here, so the Swift and TypeScript pair that ADR-0019
-protects never splits. **"What does this break?":** a change there selects
-nothing here until the pin in `pnpm-lock.yaml` moves; that file is in the root
-set, so the moved pin selects every module, regenerates the site catalog and
-the manifest from the pinned `plugin.json` files (GEN-01) and reruns the
-Safari journeys. **Agent context:** its own root instructions,
+The sites repository (deferred to R2+ by
+[ADR-0064](adr/0064-architecture-review-hardening.md); in R1 `x` and `instagram`
+live directly in `features/content-filtering/sites/`) is the one place a
+contract crosses the pin in TypeScript once extracted, and it does so on one
+side only. **Contract change:** the `SitePlugin` contract is page-side
+TypeScript between a plugin and the host; every message from the host to the
+background and the native extension stays in `shared/contracts` here, so the
+Swift and TypeScript pair that ADR-0019 protects never splits. **"What does
+this break?":** once extracted in R2+, a change there selects nothing here
+until the pin in `pnpm-lock.yaml` moves; that file is in the root set, so the
+moved pin selects every module, regenerates the site catalog and the manifest
+from the pinned `plugin.json` files (GEN-01) and reruns the Safari journeys.
+**Agent context:** its own root instructions,
 [agents/unpolar-sites/AGENTS.md](../agents/unpolar-sites/AGENTS.md).
 **CI cost:** its build runs plugin and engine fixture tests without a browser;
 the Safari journeys stay here
@@ -146,9 +153,10 @@ unpolar/
 
 **[design choice]** Repository tooling uses the Python standard library except
 for one approved, pinned maintained YAML parser at the configuration boundary.
-Task 005 selects the parser and minimum foundation runtime pins; task 006 qualifies
-them before its first policy-gated merge. Do not write a partial YAML parser.
-Task 007 extends the same bootstrap to Apple/browser tools, not a second parser.
+Task P01 selects and qualifies the pinned YAML parser and foundation runtime
+pins before its first policy-gated merge (superseding earlier task 006). Do not
+write a partial YAML parser. Task 007 extends the same bootstrap to Apple and
+browser tools, not a second parser.
 
 SwiftPM requires target sources inside the package root, so `Package.swift` sits
 at the repository root and points each target at its feature directory.
@@ -190,7 +198,7 @@ not completion of every capability. REL-01 and TRACE-01 enforce this staging.
 | `requirements` | REQ IDs this module implements | Each needs at least one tagged test (TRACE-01) |
 | `release` | `R1` or `R2` | Unreleased modules may exist only as empty skeletons; `R3` merged into `R2`, and no module may declare `R3` ([ADR-0049](adr/0049-training-ships-in-r2.md)) |
 | `device_perf` | `true` when changes can affect on-device cost | Adds device benchmark steps (section 29) |
-| `sites` | Bundled site plugins, only on `content-filtering`: the `id` of each plugin of the pinned sites package that this product bundles, and its `release`. Name, patterns and reads come from that plugin's `plugin.json` ([ADR-0038](adr/0038-site-plugins-repository.md)); imported sites are not registry entries ([ADR-0035](adr/0035-imported-site-plugins.md)) | Generates the site catalog and the manifest's content-script entries with the pinned `plugin.json` files (GEN-01); protected (section 20.4); no `<all_urls>` (SITE-01); [section 6](06-plugin-architecture.md#site-plugins) |
+| `sites` | Bundled site plugins, only on `content-filtering`: for R1, the `id` of each local plugin under `features/content-filtering/sites/` (`x`, `instagram`, [ADR-0062](adr/0062-r1-bundles-x-and-instagram.md), [ADR-0064](adr/0064-architecture-review-hardening.md)) and its `release` (separate `unpolar-sites` pin deferred to R2). Name, patterns, canonical domain aliases and reads come from that plugin's protected `plugin.json`; imported sites are not registry entries ([ADR-0035](adr/0035-imported-site-plugins.md)) | Generates the site catalog and the manifest's content-script entries from `plugin.json` (GEN-01); protected (section 20.4); no `<all_urls>` or `optional_host_permissions` in R1 (SITE-01); [section 6](06-plugin-architecture.md#site-plugins) |
 
 Files outside every module path belong to the `root` set: `Makefile`,
 `modules.yaml`, lock files, lint and compiler configuration, `tools/repo/**`,
@@ -229,7 +237,7 @@ Agent commands, all defined in the `Makefile`:
 |---|---|
 | `make impact` | Print affected modules, the dependency path that selected each one, and the tasks that will run |
 | `make check` | Run the pre-push task set for the affected closure: `make check-repo` (TRACE-01, TINV-01) and `make module-check` for each affected module and language (TYPE-01, TEST-01, PROP-01, CON-01 and the module's gate tests). Buildkite runs the same targets as separate steps, plus simulator, device, mutation and formal-model steps |
-| `make check-fast` | Run the pre-commit set (seconds): ownership, graph, format, lint, comments |
+| `make check-fast` | Run the pre-commit set (seconds): ownership, graph, format, lint (including suppression bans, ADR-0064) |
 | `make check-all` | Run every module's tasks, as on `main`. On a Mac this includes the Apple-only tasks; on Linux it runs the portable set and prints the tasks it left out |
 | `make check-all-portable` | Run only the tasks that need no Apple framework: the Linux nightly run |
 

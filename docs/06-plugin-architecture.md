@@ -429,30 +429,29 @@ Legend: --> checked next, only when the previous condition holds
 5. **Status.** The native extension computes one `SiteStatus` per plugin of
    either kind with a pure function in `filter-settings`; the popup and the app only display
    it. `SiteStatus` is `Superseded(SiteId)`, `Unsupported(format)`,
-   `Paused(agreementMissing | filteringOff | settingsPending)`, `Off`, `NeedsSafariAccess`,
+   `Paused(agreementMissing | filteringOff | settingsPending | needsPreparation)`,
+   `ModelUnavailable(reason)`, `Off`, `NeedsSafariAccess`,
    `Degraded(reason)` or `On`, decided in that order. `Unsupported` is a
    saved document whose `format` this version does not read. `Degraded` means the plugin reported broken
-   extraction on the current page; it dims nothing there. Safari denying
+   extraction on the current page (never emitted for `EmptyText` or out-of-scope
+   Instagram views, ADR-0064); it dims nothing there. Safari denying
    access yields `NeedsSafariAccess` and never changes the stored choice.
-   With each status the native extension sends the number of the site's
-   active filters and whether collection is on, so the popup can say when
-   nothing will be dimmed or saved.
+   With each status the native extension sends the number of active questions
+   for the site's canonical domain (up to 3 on iOS/iPadOS, up to 9 on macOS,
+   ADR-0066), so the popup can say truthfully when nothing will be dimmed.
 6. **Popup and app wording [design choice].** Each status has one line, the
    same in the popup and in the app's site list. The text is the R1 English
-   source string; collection wording applies until a model is active
-   ([ADR-0034](adr/0034-inference-ships-in-r1.md)). The first matching row
-   applies, so a site with no model active shows the collection line whatever
-   its filters.
+   source string (R1 ships with bundled models active; collection lines apply
+   only in R2+ Premium builds, ADR-0055, ADR-0058).
 
 | Status | Line shown under the site's switch |
 |---|---|
 | `On`, Safari's access `unknown` and no plugin report from the current tab | "On where Safari allows unpolar." |
-| `On`, no model active, collection on | "On. Collecting: minus saves what you mark." |
-| `On`, no model active, collection not on | "On. Not collecting, and no model is active, so unpolar does nothing here." |
-| `On`, no active filter, collection on | "On. No active filters for this site, so nothing is dimmed. Minus still saves." |
-| `On`, no active filter, collection not on | "On. No active filters for this site, so nothing is dimmed." |
-| `On`, at least one active filter | "On. Filters here: 1." (the count, one per domain of the site) |
-| `NeedsSafariAccess` | "On, but Safari has not allowed unpolar here. Allow it in Safari to start." The popup adds an Allow button for an imported site and a link to Safari's settings for a bundled one |
+| `On`, no active filter for this domain | "On. No active filters for this site, so nothing is dimmed." |
+| `On`, active filter with `N` questions (`1..3` iOS/iPadOS, `1..9` macOS) | "On. Questions active: N." |
+| `Paused(needsPreparation)` | "Paused: open the unpolar app to prepare the on-device model." |
+| `ModelUnavailable(reason)` | "Paused: on-device model unavailable (reason). Nothing is dimmed." |
+| `NeedsSafariAccess` | "On, but Safari has not allowed unpolar here. Allow it in Safari to start." On macOS the app offers `SFSafariApplication.showPreferencesForExtension`; on iOS/iPadOS inline step-by-step Safari Settings instructions are shown (no private `App-Prefs:` URL link). (The popup `Allow` button for imported sites enters only in R2.) |
 | `Off` | "Off. unpolar reads nothing here." |
 | `Paused(filteringOff)` | "Paused: all filtering is off." |
 | `Paused(agreementMissing)` | "Paused: accept the agreement in the unpolar app." |
@@ -529,35 +528,34 @@ the user has seen it in the list.
    them.
 
 **[assumption]** Apple's pages do not state the following Safari behaviors.
-PR [5/8] checks each on the simulator and one device before the first plugin
-merges ([section 25.2](25-roadmap.md#252-prs)):
+Task 023 checks each R1 item on the simulator and `floor-mobile` + `floor-mac`
+before the first plugin merges:
 
 - The popup (`action.default_popup`) opens from Safari's extensions menu on
   iOS and iPadOS, as on macOS.
 - `permissions.contains` reports Safari's per-site grant. If it does not, the
   popup shows `NeedsSafariAccess` for the current tab only when the plugin's
-  content script did not report there, and links to Safari's settings.
-- `optional_host_permissions` with `permissions.request` lets the popup ask
-  for a site's access when the user presses Allow or turns the site on. If it
-  does, bundled hosts move there too, every site gets the Allow button, and
-  Safari never asks about a site that is off. If not, Safari may show its
-  badge on a site that is off, and the popup explains that the user can set
-  that site to Deny.
-- Safari fires `visibilitychange` on every open tab when the user returns to
-  Safari from another app, on iPhone and iPad. If it does not, the plugin
-  also listens to `pageshow` and `focus`; if none fires reliably, the app
-  switch applies at the next page load and REQ-SITE-CHOICE is reworded again.
+  content script did not report there, with platform-appropriate Safari setup
+  instructions.
+- *(R2 only — forbidden in R1 by ADR-0064 decision 12)*
+  `optional_host_permissions` with `permissions.request` for imported site
+  documents. In R1 bundled hosts use required `host_permissions` only; if Safari
+  shows a badge on a site that is off, the popup explains the user can set that
+  site to Deny in Safari.
+- Safari fires `visibilitychange` (plus `windows.onFocusChanged`,
+  `tabs.onActivated`, `window.focus` for macOS/iPadOS side-by-side) when
+  returning to Safari.
 - Content scripts registered with `scripting.registerContentScripts` stay
-  registered after Safari restarts. If they do, the background registers only
-  the sites that are on and re-registers from the site states on every start,
-  so a site that is off loads no unpolar code at all.
+  registered after Safari restarts (R2 imported sites).
 
 ## SitePlugin contract
 
 Both kinds of plugin implement this contract, the bundled ones directly and
-every imported document through the engine. It is a versioned TypeScript
-package in the sites repository
-([ADR-0038](adr/0038-site-plugins-repository.md)). A plugin provides
+every imported document (R2) through the engine. For R1 it is a versioned
+TypeScript package inside `et/unpolar/unpolar` under
+`features/content-filtering/sites/`
+([ADR-0064](adr/0064-architecture-review-hardening.md) decision 16; separate
+`et/unpolar/unpolar-sites` deferred to R2). A plugin provides
 capability/version, page matching, item discovery, bounded text-source
 extraction, identity/revision, a snapshot hook for virtualized elements, and
 the presentation anchors where the host dims an item and places its minus

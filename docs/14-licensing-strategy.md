@@ -16,7 +16,7 @@ source for that license, not an agent's summary.
 
 | Material | Required record and treatment |
 |---|---|
-| First-party implementation | Project LICENSE/NOTICE and contributor/release provenance; no source comments except exact unavoidable legal/tool metadata |
+| First-party implementation | Project LICENSE/NOTICE and contributor/release provenance; no inline lint/type suppression comments (`LINT-01`, superseding `CMT-01` per ADR-0064) |
 | Vendored generic skills | Provenance from `bajor/skills/catalog.json` (upstream repository, path, full SHA, hashes); upstream license files copied unchanged. pstack material: SHA 4161d4ef5051574e825ffe70e2f43a2e49e4b3db, MIT. Dimillian material, if adopted: SHA 05ba982bfeb0d77d3c97d4542b0ee15034d05f84, MIT |
 | Base model/runtime | Exact artifact/source revision, complete upstream license/NOTICE, transitive base lineage, tokenizer/runtime and distribution constraints |
 | Dataset | Immutable source/content revision, actual applicable terms, collection/annotation provenance, permitted uses, attribution and restrictions |
@@ -27,7 +27,7 @@ source for that license, not an agent's summary.
 **[verified, upstream licenses]** Copied skill notices are MIT:
 [pstack](https://github.com/backnotprop/pstack/blob/4161d4ef5051574e825ffe70e2f43a2e49e4b3db/LICENSE)
 and [Dimillian](https://github.com/Dimillian/Skills/blob/05ba982bfeb0d77d3c97d4542b0ee15034d05f84/LICENSE).
-The skills catalog and the vendored copies preserve them. Zero-comment enforcement cannot remove
+The skills catalog and the vendored copies preserve them. Linting rules cannot remove
 upstream legal protections. [Basal's reviewed NOTICE](https://github.com/rkinas/basal/blob/38b7a954bbc46750e76df0546b2aa056fa48086a/NOTICE)
 must be evaluated per selected model family and actual artifact, not generalized
 from the Python repository to every weight file.
@@ -65,8 +65,11 @@ the published license, or the input's origin (text we generate with an
 approved model or commission with the rights assigned to us), permits
 commercial use as it stands; keep the listed notices. **Excluded** means do not
 use, including anything whose use would depend on a legal opinion, a third
-party's statement or a statutory exception with conditions. There is no
-conditional status.
+party's statement or a statutory exception with conditions. **Conditional**
+(added for R2+ training corpora by [ADR-0064](adr/0064-architecture-review-hardening.md)
+decision 15) means copyright terms are open (e.g. CC0-1.0), but GDPR personal-data
+processing authority (`DATA-01`) is unresolved: `LIC-01` rejects any build or run
+that reads a `conditional` entry until legal review and DPIA clear it to `approved`.
 
 ### Models and tools
 
