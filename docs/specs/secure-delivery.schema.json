@@ -219,6 +219,10 @@
         {
           "if": { "properties": { "release_kind": { "const": "user-import" } } },
           "then": { "required": ["key_id"] }
+        },
+        {
+          "if": { "properties": { "release_kind": { "const": "bundled-default" } } },
+          "then": { "properties": { "profiles": { "maxItems": 1 } } }
         }
       ]
     }

@@ -42,9 +42,9 @@ targets and the bounded state-machine fixture.
   FORM-01 runs, then it reports a counterexample; given a model that explores
   zero states, then FORM-01 fails.
 - **B5.** Given the generated `unpolar-nightly` selection, when the committed
-  `nightly.yml` drops the nightly MUT-01 or FORM-01 step of a registered canary,
-  then GEN-01 fails naming the step a fresh generation writes (while PR builds
-  remain unblocked per ADR-0064).
+  `nightly.yml` drops the nightly `MUT-01` or `FORM-01` (`make check-formal-canary`
+  in R1) step of a registered canary, then GEN-01 fails naming the step a
+  fresh generation writes (while PR builds remain unblocked per ADR-0064).
 
 ## Architecture checks
 

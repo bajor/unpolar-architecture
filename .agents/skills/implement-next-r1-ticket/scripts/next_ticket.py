@@ -318,9 +318,8 @@ def main() -> int:
         active_id = str(handoff["active_task"])
         active_card = tasks[active_id]
         if active_card.get("status") == "Done":
-            errors.append(f"HANDOFF.md state is 'in_progress' for active_task {active_id}, which already has status 'Done'")
-            if ready:
-                recommended = ready[0]
+            recommended = None
+            selection_reason = "invalid_handoff_active_task_already_done"
         elif args.group and str(active_card.get("trail", "")).upper() != args.group.upper():
             if ready:
                 recommended = ready[0]
@@ -332,9 +331,8 @@ def main() -> int:
         active_id = str(handoff["active_task"])
         active_card = tasks[active_id]
         if active_card.get("status") == "Done":
-            errors.append(f"HANDOFF.md state is 'blocked' for active_task {active_id}, which already has status 'Done'")
-            if ready:
-                recommended = ready[0]
+            recommended = None
+            selection_reason = "invalid_handoff_active_task_already_done"
         else:
             recommended = attach_bdd(active_card, tasks)
             selection_reason = "blocked_handoff_requires_resolution_or_parallel_override"

@@ -3,6 +3,7 @@ id: "061d"
 trail: H
 repository: et/unpolar/unpolar
 depends_on: ["061c"]
+owner_gate: true
 status: Planned
 ---
 # 061d. Add Polish website version (default EN with PL switch) and basal credits

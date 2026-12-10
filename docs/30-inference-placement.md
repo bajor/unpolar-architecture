@@ -935,7 +935,7 @@ answer the measurable items before the backlog builds on them are defined in
 2. `floor-mobile` (`iPad Air M3`) P1 (up to 300 s tested in `079`; extended lifetime > 300 s deferred to post-R1 `O13` / `33.9`): lifetime with the model resident under iPadOS 26 rules.
 3. Mac P1: lifetime with pico resident, and whether macOS enforces its
    1,000 MiB ledger limit under memory pressure.
-4. Energy: a battery run with up to three active questions on `floor-mobile` and up to nine on `floor-mac` ([ADR-0066](adr/0066-three-ios-nine-macos-questions.md)), using the platform-appropriate energy protocol of section 29.7 (`Power Profiler` / `powerlog` + saturated `33.8` on `floor-ipad`, `IOPSCopyPowerSourcesInfo` 1% / `powermetrics` on `floor-mac`).
+4. Energy: a battery run with up to three active questions on `floor-mobile` and up to nine on `floor-mac` ([ADR-0066](adr/0066-three-ios-nine-macos-questions.md)), using the platform-appropriate energy protocol of section 29.7 (`Power Profiler` / `powerlog` + saturated `33.8` on `floor-ipad`, `caffeinate -dimsu` + unprivileged `IOPSCopyPowerSourcesInfo` 1% + Power Profiler on `floor-mac`, no `sudo` / `powermetrics`).
 5. **Post-R1 `O13` (`33.9`):** hidden-page, background and locked states; handler lifetime beyond 300 s.
 6. The increased-memory-limit entitlement on the extension (informational; no design depends on it).
 7. A TestFlight install on the floor iPad with `iphone-performance-gaming-tier` before the first submission (29.5).

@@ -2,7 +2,8 @@
 id: "069p"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["066k", "066i"]
+depends_on: ["017a", "066k", "066i"]
+owner_gate: true
 status: Planned
 ---
 # 069p. Sandboxed macOS `.appex` Metal residency-set and GPU-signal probe

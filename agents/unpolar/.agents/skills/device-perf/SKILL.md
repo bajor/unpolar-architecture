@@ -77,8 +77,9 @@ On battery over wireless debugging:
      (never `2,100 s` waiting for two 5% battery steps).
    - On `floor-mac` (`Mac16,12`): `2,100 s` (35-minute) battery drain run at
      real scroll arrival rate recording `IOPSCopyPowerSourcesInfo` 1%-step
-     drain, `powermetrics` / Power Profiler trace, start/end battery and thermal
-     state (`docs/architecture/29-device-performance.md` section 29.7).
+     drain, `caffeinate -dimsu` + Power Profiler trace (no `sudo` / `powermetrics`),
+     start/end battery and thermal state (`docs/architecture/29-device-performance.md`
+     section 29.7).
 
 ## Outputs
 

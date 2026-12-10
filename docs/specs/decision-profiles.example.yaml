@@ -36,7 +36,7 @@ profiles:
       use_extra_bufts: false
       kv_unified: true
       flash_attn_type: disabled
-      lazy_mode: off
+      lazy_mode: "off"
       sequences_per_decode: 1
       n_rs_seq: 0
       n_seq_max: {value: null, cites: null, design_target: 2}
@@ -182,7 +182,7 @@ profiles:
       use_extra_bufts: false
       kv_unified: true
       flash_attn_type: disabled
-      lazy_mode: off
+      lazy_mode: "off"
       sequences_per_decode: 1
       n_rs_seq: 0
       n_outputs_max: {value: null, cites: null, design_target: 2, must_be_at_least: n_seq_max}

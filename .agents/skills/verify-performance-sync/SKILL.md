@@ -23,10 +23,11 @@ python3 .agents/skills/verify-performance-sync/scripts/verify_performance_sync.p
 ```
 
 On unmerged feature branches before pushing a review/trail branch (`.githooks/pre-push`),
-pass `--branch-safe` so `doctor` and `site` (`make check` on `unpolar-performance`) run
-alongside `source_commit` ancestry, while `detect`, `links`, and `parity` defer unmerged
-branch diffs (and dirty sibling `unpolar-performance` state warns instead of failing)
-without forcing an unmerged branch SHA into `unpolar-performance`'s `data/meta.json`.
+pass `--branch-safe` so `doctor` and `site` (`make check` and clean working tree on
+`unpolar-performance`) always enforce clean parity, while `detect`, `links`, and
+`parity` defer only when the branch itself modifies performance-watched paths
+(otherwise running in full even on feature branches) — never forcing an unmerged
+branch SHA into `unpolar-performance`'s `data/meta.json`.
 If `unpolar-architecture` is checked out as a git worktree outside the parent directory
 holding `unpolar-performance`, default discovery resolves via `git rev-parse --git-common-dir`
 (or override with `--perf-root` / `UNPOLAR_PERFORMANCE_REPO`).

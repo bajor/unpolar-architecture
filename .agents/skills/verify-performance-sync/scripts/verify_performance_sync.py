@@ -125,48 +125,40 @@ def current_branch_name(arch_root: Path) -> str:
     return "HEAD"
 
 
-def check_detect(arch_root: Path, perf_root: Path, branch_safe: bool = False) -> list[str]:
-    errors: list[str] = []
+def detect_watched_changes(arch_root: Path, perf_root: Path) -> tuple[str | None, list[str], list[str]]:
+    """Return `(src_commit, watched_hits, errors)` since `unpolar-performance/data/meta.json`."""
     meta_path = perf_root / "data" / "meta.json"
     if not meta_path.exists():
-        return [f"missing `{meta_path}` (run doctor first)"]
+        return None, [], [f"missing `{meta_path}` (run doctor first)"]
     meta = load_meta(perf_root)
     src_commit = str(meta.get("source_commit", "")).strip()
     if not src_commit:
-        return [f"{meta_path}: empty `source_commit`"]
+        return None, [], [f"{meta_path}: empty `source_commit`"]
 
     verify_rev = run_cmd(["git", "rev-parse", "--verify", f"{src_commit}^{{commit}}"], arch_root)
     if verify_rev.returncode != 0:
-        return [
+        return src_commit, [], [
             f"`{src_commit}` from `{meta_path}` does not resolve in `{arch_root}`: "
             f"{verify_rev.stderr.strip()}"
         ]
     anc = run_cmd(["git", "merge-base", "--is-ancestor", src_commit, "HEAD"], arch_root)
     if anc.returncode != 0:
-        return [
+        return src_commit, [], [
             f"`{src_commit}` from `{meta_path}` is not an ancestor of `HEAD` in `{arch_root}`; "
             "sync or rebase before verifying performance parity"
         ]
 
-    branch = current_branch_name(arch_root)
-    if branch_safe and branch != "main":
-        print(
-            f"[detect] INFO: feature branch '{branch}' — skipping unmerged-branch detect gate; "
-            "run full detect & refresh-limits after merge to main"
-        )
-        return []
-
     changed: set[str] = set()
     diff_proc = run_cmd(["git", "diff", "--name-only", f"{src_commit}..HEAD"], arch_root)
     if diff_proc.returncode != 0:
-        return [f"git diff {src_commit}..HEAD failed: {diff_proc.stderr.strip()}"]
+        return src_commit, [], [f"git diff {src_commit}..HEAD failed: {diff_proc.stderr.strip()}"]
     for line in diff_proc.stdout.splitlines():
         if line.strip():
             changed.add(line.strip())
 
     status_proc = run_cmd(["git", "status", "--porcelain"], arch_root)
     if status_proc.returncode != 0:
-        return [f"git status --porcelain failed: {status_proc.stderr.strip()}"]
+        return src_commit, [], [f"git status --porcelain failed: {status_proc.stderr.strip()}"]
     for line in status_proc.stdout.splitlines():
         if len(line) < 4:
             continue
@@ -176,24 +168,52 @@ def check_detect(arch_root: Path, perf_root: Path, branch_safe: bool = False) ->
         changed.add(raw_path.strip())
 
     watched_hits = sorted(p for p in changed if matches_watched_path(p))
+    return src_commit, watched_hits, []
+
+
+def should_defer_branch_sync(arch_root: Path, perf_root: Path, branch_safe: bool) -> tuple[bool, list[str], str]:
+    """Return `(defer, watched_hits, branch)` when `--branch-safe` is on a feature branch touching watched paths."""
+    branch = current_branch_name(arch_root)
+    if not branch_safe or branch == "main":
+        return False, [], branch
+    _, watched_hits, errors = detect_watched_changes(arch_root, perf_root)
+    if errors:
+        return False, [], branch
+    return bool(watched_hits), watched_hits, branch
+
+
+def check_detect(arch_root: Path, perf_root: Path, branch_safe: bool = False) -> list[str]:
+    src_commit, watched_hits, errors = detect_watched_changes(arch_root, perf_root)
+    if errors:
+        return errors
+
+    branch = current_branch_name(arch_root)
+    if watched_hits and branch_safe and branch != "main":
+        print(
+            f"[detect] INFO: feature branch '{branch}' touches {len(watched_hits)} watched file(s) — "
+            "deferring detect gate until post-merge on main; run refresh-limits after merge"
+        )
+        return []
+
     if watched_hits:
         joined = ", ".join(watched_hits[:10])
         suffix = f" (+{len(watched_hits) - 10} more)" if len(watched_hits) > 10 else ""
-        errors.append(
+        return [
             f"{len(watched_hits)} performance-related file(s) changed since `{src_commit}` "
             f"(`{perf_root}/data/meta.json`): {joined}{suffix}. "
             "Update `unpolar-performance` using `.agents/skills/refresh-limits/SKILL.md`, "
             "run `make build && make check`, commit/push there (updating `data/meta.json`), "
             "then re-run `verify_performance_sync.py all`."
-        )
-    return errors
+        ]
+    return []
 
 
 def check_links(arch_root: Path, perf_root: Path, branch_safe: bool = False) -> list[str]:
-    branch = current_branch_name(arch_root)
-    if branch_safe and branch != "main":
+    defer, watched_hits, branch = should_defer_branch_sync(arch_root, perf_root, branch_safe)
+    if defer:
         print(
-            f"[links] INFO: feature branch '{branch}' — deferring unmerged-branch link check until post-merge on main"
+            f"[links] INFO: feature branch '{branch}' touches {len(watched_hits)} watched file(s) — "
+            "deferring unmerged-branch link check until post-merge on main"
         )
         return []
     errors: list[str] = []
@@ -228,10 +248,11 @@ def find_chart_row_limit(rows: list[dict[str, Any]], token: str) -> Any:
 
 
 def check_parity(arch_root: Path, perf_root: Path, branch_safe: bool = False) -> list[str]:
-    branch = current_branch_name(arch_root)
-    if branch_safe and branch != "main":
+    defer, watched_hits, branch = should_defer_branch_sync(arch_root, perf_root, branch_safe)
+    if defer:
         print(
-            f"[parity] INFO: feature branch '{branch}' — deferring unmerged-branch parity check until post-merge on main"
+            f"[parity] INFO: feature branch '{branch}' touches {len(watched_hits)} watched file(s) — "
+            "deferring unmerged-branch parity check until post-merge on main"
         )
         return []
     errors: list[str] = []
@@ -355,7 +376,6 @@ def check_parity(arch_root: Path, perf_root: Path, branch_safe: bool = False) ->
 def check_site(arch_root: Path, perf_root: Path, branch_safe: bool = False) -> list[str]:
     if not perf_root.exists():
         return [f"missing `{perf_root}` (run doctor first)"]
-    branch = current_branch_name(arch_root)
     errors: list[str] = []
     mk = run_cmd(["make", "check"], perf_root)
     if mk.returncode != 0:
@@ -366,11 +386,7 @@ def check_site(arch_root: Path, perf_root: Path, branch_safe: bool = False) -> l
         errors.append(f"`git status` in `{perf_root}` failed: {st.stderr.strip()}")
     elif st.stdout.strip():
         dirty = ", ".join(line.strip() for line in st.stdout.splitlines()[:8])
-        msg = f"`{perf_root}` working tree is dirty: {dirty}"
-        if branch_safe and branch != "main":
-            print(f"[site] WARN: {msg}")
-        else:
-            errors.append(msg)
+        errors.append(f"`{perf_root}` working tree is dirty: {dirty}")
     ahead = run_cmd(["git", "rev-list", "--count", "origin/main..HEAD"], perf_root)
     if ahead.returncode != 0:
         ahead = run_cmd(["git", "rev-list", "--count", "@{u}..HEAD"], perf_root)

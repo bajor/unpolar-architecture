@@ -82,7 +82,7 @@ Respect R1 scope rules at all times:
 
    For dual-repository cards whose `repository` is `et/unpolar/unpolar` or
    `et/unpolar/unpolar-inference` while publishing artifacts to or verifying
-   against a sibling repository (`061a`/`061b`/`061c`/`061d`/`062`/`065` <-> `github.com/bajor/unpolar`,
+   against a sibling repository (`061b`/`061d`/`062`/`065` <-> `github.com/bajor/unpolar`,
    `P03c`/`066g`/`P03d`/`066i` <-> `github.com/bajor/unpolar-performance`,
    `066c`/`069`/`071`/`078`/`078b`/`071a` <-> `github.com/bajor/unpolar-inference-releases`,
    `072a`/`078c` <-> `et/unpolar/unpolar-inference`,

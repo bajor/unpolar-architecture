@@ -174,7 +174,7 @@ group. Use the installed Entire help for publication and authorization rules.
 | I | Local inference, user filters, bundling and isolation | 066c, 066d, 066g, 066i, 066k, 066l, 066, 066a, 069p, 069, 067, 068, 070, 072, 071, 078, 069a, 078a, 078b, 071a, 072a, 073, 073a, 074, 075, 050b, 076, 079, 078c (066b, 066e, 066f, 066h, 066j, 077, 078d deferred) | `et/unpolar/unpolar-inference` for 066c–078b (dual-repo publishing to `github.com/bajor/unpolar-performance` and `github.com/bajor/unpolar-inference-releases`); `et/unpolar/unpolar` for 071a–078c |
 | J | Imported sites, deferred | 080 to 082, with 080a and 082a, all deferred | `et/unpolar/unpolar-sites` (if extracted in R2) and `et/unpolar/unpolar` |
 | K | iCloud sync, withdrawn | 083 to 085, all withdrawn ([ADR-0063](../adr/0063-icloud-syncs-only-collected-data.md)) | `et/unpolar/unpolar` |
-| H | Release evidence and authorized publication | 057, 058, 060 to 065, with 061a, 061b, 061c, 061d and 062a (059 deferred; plus 017c, P17 before 063) | `et/unpolar/unpolar` (dual-repo publishing to `github.com/bajor/unpolar` for `061a`, `061b`, `061d`, `062`, `065`; `061c` directly in `github.com/bajor/unpolar`) |
+| H | Release evidence and authorized publication | 057, 058, 060 to 065, with 061a, 061b, 061c, 061d and 062a (059 deferred; plus 017c, P17 before 063) | `et/unpolar/unpolar` (dual-repo publishing to `github.com/bajor/unpolar` for `061b`, `061d`, `062`, `065`; `061c` directly in `github.com/bajor/unpolar`) |
 
 Inline behavioral specs (`<ID>-bdd`) live alongside each source card and are
 implemented inside that card's PR (`ADR-0064`), so `P00-bdd` and `P01a-bdd`
@@ -226,7 +226,7 @@ Group C + D + E + F (et/unpolar/unpolar):
 Group I (et/unpolar/unpolar-inference, after P00b):
   [P00b]-->[066c]-->[066d]-->[064]   and   [066c]+[P01a]-->[066g]-->[064]
   [066c]-->[066k]/[066i(<-P01a)]+[005]-->[066]-->[066a]
-  [066a]+[066l(<-066c+P00+P00a)]+[069p(<-066k+066i)]-->[069]
+  [066a]+[066l(<-066c+P00+P00a)]+[069p(<-017a+066k+066i)]-->[069]
   [069]-->[067]-->[068]-->[070]-->[072]+[026c]-->[071]
   [071]+[017a]-->[078]-->[069a]+[017b]-->[078a]-->[078b]
 
