@@ -42,14 +42,17 @@ other R1 card waits on `066i`.
    - **Checks (`doctor`, `detect`, `links`, `parity`, `site`, `all`):**
      verifies the sibling `unpolar-performance` checkout (`../unpolar-performance`
      or `UNPOLAR_PERFORMANCE_REPO`), detects any committed or working-tree
-     change in watched paths since the last synced record in
-     `unpolar-performance` (`reports/metrics/unpolar-inference.csv` /
-     `data/progress.json` for `O01`–`O15`), checks engine cap and optimization
-     parity (`contract/profiles.yaml` bounds vs. `unpolar-performance` `src/`
-     and `data/progress.json`), runs `make check` in `unpolar-performance`, and
-     fails non-zero before push if out of sync, directing the agent to update
-     `unpolar-performance` (`refresh-limits`, `data/progress.json`, `perf-report`
-     where `PERF-12` applies) first.
+     change in watched paths (handling pre-`066a`/`069a` missing files
+     gracefully as `not-yet-initialized` with exit `0` when none exist yet)
+     since `unpolar-performance`'s `data/meta.json` `source_commit`, checks
+     engine cap and optimization parity (`contract/profiles.yaml` bounds when
+     present vs. `unpolar-performance` `src/` and `data/progress.json`), runs
+     `make check` in `unpolar-performance`, and fails non-zero before push if
+     limits/progress parity is out of sync, directing the agent to update
+     `unpolar-performance` (`refresh-limits` and `data/progress.json`) first.
+     Per `ADR-0064` decision 16 and `066g`, `perf-report` (`PERF-12` /
+     `reports/metrics/unpolar-inference.csv`) remains advisory/post-push and
+     never blocks pre-push.
 2. Update root `AGENTS.md` in `et/unpolar/unpolar-inference` to mandate running
    `.agents/skills/verify-performance-sync/SKILL.md` before every push whenever
    any performance-related file changed, syncing `github.com/bajor/unpolar-performance`
@@ -60,11 +63,13 @@ other R1 card waits on `066i`.
 Implement directly inside `066i`'s PR using native tests (`pytest` / shell
 fixtures, no external Gherkin runner):
 
-- **B1.** Clean synced state with zero watched performance diffs exits `0`
-  (`Overall: PASS (total_errors=0)`).
-- **B2.** Seeded negative proof on disposable copies: an edit to
-  `contract/profiles.yaml` or `docs/measurements/` with `unpolar-performance`
-  unsynced exits non-zero (`FAIL`) naming the drift and required update steps.
+- **B1.** Clean synced state with zero watched performance diffs (or
+  `not-yet-initialized` before `066a`/`069a` create `contract/profiles.yaml`
+  and `docs/measurements/`) exits `0` (`Overall: PASS (total_errors=0)`).
+- **B2.** Seeded negative proof on disposable fixture copies: an edit to a
+  synthetic `contract/profiles.yaml` or `docs/measurements/` fixture with
+  `unpolar-performance` unsynced exits non-zero (`FAIL`) naming the drift and
+  required `refresh-limits` / `data/progress.json` update steps.
 
 ## Stop conditions
 

@@ -44,8 +44,10 @@ pre-commit/skill-only PR block for every added gate (`docs/20-enforcement.md`).
    so any edit, delete or rename of an existing verification skill blocks the
    Buildkite build for maintainer review, without blocking local `pre-commit`
    or requiring a separate skill-only PR when introducing a new gate.
-3. Keep the SKL-02 row of the gate catalog and the section 20.4 bullet true to
-   what the tool does; change them in the same change if they differ.
+3. Verify that the SKL-02 row and section 20.4 bullet in synced
+   `docs/architecture/20-enforcement.md` match what the tool does; if they
+   differ, update `et/unpolar/unpolar-architecture` first and refresh via
+   `tools/repo sync-architecture` (never edit `docs/architecture/` directly).
 
 ## Verification and evidence
 

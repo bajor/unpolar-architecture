@@ -9,7 +9,7 @@ Mandatory pre-push verification skill for `et/unpolar/unpolar-architecture`.
 Ensures that whenever a commit or working-tree edit touches performance limits,
 budgets, measurements, experiments, ADRs, or optimization cards, the sibling
 website repository `github.com/bajor/unpolar-performance` is updated via its
-[`refresh-limits`](file:///Users/m/repos/current/unpolar-performance/.agents/skills/refresh-limits/SKILL.md)
+[`refresh-limits`](https://github.com/bajor/unpolar-performance/blob/main/.agents/skills/refresh-limits/SKILL.md)
 skill and passes `make check` before pushing `unpolar-architecture`.
 
 ## Launch

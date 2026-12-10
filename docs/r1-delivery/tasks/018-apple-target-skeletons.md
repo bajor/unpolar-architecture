@@ -47,10 +47,9 @@ status: Planned
 
 Build the declared simulator and macOS destinations with warnings as errors.
 Inspect product membership, nested extensions and entitlements. Record the actual
-toolchain and command outputs; signed device behavior is qualified later.
-Physical development-build measurements here use task 017a's approved route;
-task P17's Store qualification is not a prerequisite for those runs. Show the
-app builds from a clean public clone without Premium secrets and needs no
+toolchain and command outputs; signed physical device baselines run next in
+task P09 using task 017a's approved route (task P17's Store qualification is not
+a prerequisite for those runs). Show the app builds from a clean public clone without Premium secrets and needs no
 purchase or account; tasks 008 and 010 later add the OSS-01 and FREE-01 checks.
 Do not claim future model journeys.
 

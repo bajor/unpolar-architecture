@@ -2,7 +2,7 @@
 id: "079"
 trail: I
 repository: et/unpolar/unpolar
-depends_on: ["076", "078c", "026a", "017b"]
+depends_on: ["076", "026a", "017b"]
 status: Planned
 ---
 # 079. Qualify inference performance and the scroll session

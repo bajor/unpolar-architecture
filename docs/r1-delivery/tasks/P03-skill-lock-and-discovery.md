@@ -43,9 +43,10 @@ task 015 keeps the harness safeguards.
    installed harness (Codex, OpenCode, the Antigravity CLI) documents in its
    help. GEN-01 fails
    on a stale or missing link.
-4. Record in `docs/architecture/21-skills.md` that an application-specific
-   skill may live in a component folder's `.agents/skills/`, scoped to that
-   component.
+4. Verify in synced `docs/architecture/21-skills.md` that application-specific
+   component skills in `.agents/skills/` are documented (if an architecture
+   note is needed, update `et/unpolar/unpolar-architecture` first and refresh
+   via `tools/repo sync-architecture`; never edit `docs/architecture/` directly).
 
 ## Verification and evidence
 

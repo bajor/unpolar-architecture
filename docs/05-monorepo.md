@@ -144,12 +144,14 @@ unpolar/
     ts/{src,test}                only when the feature has browser code;
                                  content-filtering's holds the plugin host
     fixtures/
-  platform/apple/shared/         shared Apple platform files (disjoint root)
+  platform/apple/shared/         shared Apple platform files (disjoint root),
+                                 including shared/legal/ and shared/store/
   platform/apple/ios/            iOS/iPadOS app and Safari extension
   platform/apple/macos/          macOS app and Safari extension
   platform/web-extension/        manifest, background, content and popup entries
   shared/contracts/              message schemas, golden fixtures, the site
                                  catalog generated from the pinned plugins
+  shared/tokens/                 shared typography and colour tokens (task P11)
   perf/                          device benchmarks, fixture pages, budgets
   website/                       the project website's own pages (task 061a)
   tools/repo/                    Python CLI; YAML boundary exception below

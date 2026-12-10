@@ -34,7 +34,7 @@ superlogical.com. This card moves them into the product repository.
    (the popup and the in-page dim and reveal controls) and `website/` import.
    GEN-01 checks the generated files.
 2. Extend `make visual-check` (advisory/nightly `STYLE-01` per ADR-0064;
-   already checking Swift UI from P11 and extension CSS from 019) to `website/`
+   already checking Swift UI and extension CSS from P11) to `website/`
    with the cases of STYLE-01: every `font-family` is the font token or `inherit`,
    every `font-size` is a size token or `inherit`, no colour literal appears
    outside the generated tokens, a universal rule makes browser defaults

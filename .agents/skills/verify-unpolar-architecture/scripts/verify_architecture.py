@@ -16,6 +16,7 @@ from typing import Any
 
 IGNORED_DIRS = {".git", "node_modules", ".build", ".swiftpm"}
 R2_ONLY_GATES = {
+    "DATA-01",
     "DEC-03",
     "MODEL-06",
     "MODEL-07",
@@ -25,6 +26,14 @@ R2_ONLY_GATES = {
     "CON-02",
     "SEC-02",
     "CFG-01",
+    "PAIR-01",
+    "VIEW-01",
+    "CAT-01",
+    "TOOL-01",
+    "RUN-01",
+    "MEAS-01",
+    "MEAS-02",
+    "MEAS-03",
 }
 WITHDRAWN_ACTIVE_TASK_PATTERNS = [
     (re.compile(r"\bmake\s+check-scenarios\b"), "references retired `make check-scenarios` command"),
@@ -178,7 +187,10 @@ def check_links(root: Path) -> dict[str, Any]:
         for lineno, line in enumerate(cleaned.splitlines(), 1):
             for m in re.finditer(r"!?\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)", line):
                 target = m.group(1)
-                if re.match(r"^(https?://|mailto:|file://|conversation://|<https?://)", target):
+                if re.match(r"^(file://|/Users/|/home/)", target):
+                    errors.append(f"{rel_src}:{lineno}: forbidden local machine link `{target}`")
+                    continue
+                if re.match(r"^(https?://|mailto:|conversation://|<https?://)", target):
                     continue
                 link_count += 1
                 if target.startswith("#"):
@@ -312,17 +324,31 @@ def parse_tasks_dir(tasks_dir: Path) -> dict[str, dict[str, Any]]:
         if not m:
             continue
         fm_raw = m.group(1)
+        fm_lines = fm_raw.splitlines()
         fm: dict[str, Any] = {}
-        for line in fm_raw.splitlines():
-            if ":" in line:
-                k, v = line.split(":", 1)
-                fm[k.strip()] = v.strip().strip('"').strip("'")
-        deps_m = re.search(r"depends_on:\s*(.*)", fm_raw)
         deps: list[str] = []
-        if deps_m:
-            raw_deps = deps_m.group(1).strip().strip("[]").strip()
-            if raw_deps:
-                deps = [d.strip().strip('"').strip("'") for d in raw_deps.split(",") if d.strip()]
+        i = 0
+        while i < len(fm_lines):
+            line = fm_lines[i]
+            if ":" in line and not line.lstrip().startswith("-"):
+                k, v = line.split(":", 1)
+                key = k.strip()
+                val = v.strip()
+                if key == "depends_on":
+                    if val == "":
+                        i += 1
+                        while i < len(fm_lines) and re.match(r"^\s*-\s+", fm_lines[i]):
+                            item = re.sub(r"^\s*-\s+", "", fm_lines[i]).strip().strip('"').strip("'")
+                            if item:
+                                deps.append(item)
+                            i += 1
+                        continue
+                    raw_deps = val.strip("[]").strip()
+                    if raw_deps:
+                        deps = [d.strip().strip('"').strip("'") for d in raw_deps.split(",") if d.strip()]
+                else:
+                    fm[key] = val.strip('"').strip("'")
+            i += 1
         tid = str(fm.get("id", p.stem))
         tasks[tid] = {
             **fm,
@@ -351,6 +377,8 @@ def check_dag(root: Path) -> dict[str, Any]:
     if proc.returncode != 0:
         errors.append(f"next_ticket.py --check failed: {(proc.stderr or proc.stdout).strip()}")
 
+    active_statuses = {"Planned", "Done", "Blocked"}
+    active = {k: v for k, v in tasks.items() if v.get("status") in active_statuses}
     planned = {k: v for k, v in tasks.items() if v.get("status") == "Planned"}
     readme_text = readme_path.read_text(encoding="utf-8")
     by_file = {v["file"]: k for k, v in tasks.items()}
@@ -359,18 +387,18 @@ def check_dag(root: Path) -> dict[str, Any]:
     pos: dict[str, int] = {}
     for m in re.finditer(r"\(tasks/([^)#]+)\)", readme_text):
         tid = by_file.get(m.group(1))
-        if tid and tasks[tid].get("status") == "Planned" and tid not in pos:
+        if tid and tid in active and tid not in pos:
             pos[tid] = len(readme_active_order)
             readme_active_order.append(tid)
 
-    for tid in sorted(planned):
+    for tid in sorted(active):
         if tid not in pos:
-            errors.append(f"Active Planned card `{tid}` missing from docs/r1-delivery/README.md")
+            errors.append(f"Active `{active[tid].get('status')}` card `{tid}` missing from docs/r1-delivery/README.md")
 
     for tid in readme_active_order:
-        for dep in planned[tid]["deps"]:
-            if dep not in planned:
-                errors.append(f"Planned card `{tid}` depends on non-Planned task `{dep}`")
+        for dep in active[tid]["deps"]:
+            if dep not in active:
+                errors.append(f"Active card `{tid}` depends on non-active task `{dep}`")
             elif pos.get(dep, 10**6) > pos[tid]:
                 errors.append(f"README topological inversion: `{tid}` appears before prerequisite `{dep}`")
 
@@ -393,11 +421,16 @@ def check_dag(root: Path) -> dict[str, Any]:
 def check_r1_walls(root: Path) -> dict[str, Any]:
     errors: list[str] = []
     tasks = parse_tasks_dir(root / "docs" / "r1-delivery" / "tasks")
-    planned = {k: v for k, v in tasks.items() if v.get("status") == "Planned"}
+    active_statuses = {"Planned", "Done", "Blocked"}
+    planned = {k: v for k, v in tasks.items() if v.get("status") in active_statuses}
     active_bdd = {f"{k}-bdd": tasks[f"{k}-bdd"] for k in planned if f"{k}-bdd" in tasks}
 
     # 1. R1 spec examples must not treat R2/Premium-only gates as active R1 checks
-    for rel_spec in ("docs/specs/release.example.yml", "docs/specs/steps.example.yml"):
+    for rel_spec in (
+        "docs/specs/release.example.yml",
+        "docs/specs/steps.example.yml",
+        "docs/specs/nightly.example.yml",
+    ):
         spec_path = root / rel_spec
         if spec_path.exists():
             data = ruby_load_yaml(spec_path)
@@ -434,7 +467,10 @@ def check_r1_walls(root: Path) -> dict[str, Any]:
         all_paths: list[tuple[str, str]] = []
         for mod in modules_data.get("modules", []):
             mid = mod.get("id", "<unknown>")
-            for p in mod.get("paths", []):
+            mod_paths = list(mod.get("paths", []))
+            if isinstance(mod.get("path"), str):
+                mod_paths.append(mod["path"])
+            for p in mod_paths:
                 all_paths.append((mid, p.rstrip("/") + "/"))
         for i, (m1, p1) in enumerate(all_paths):
             for m2, p2 in all_paths[i + 1 :]:

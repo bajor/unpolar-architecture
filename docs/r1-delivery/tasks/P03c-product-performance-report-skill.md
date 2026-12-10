@@ -2,7 +2,7 @@
 id: "P03c"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P03a", "P01a"]
+depends_on: ["P03a", "P01a", "P09"]
 status: Planned
 ---
 # P03c. Performance report skill for the product repository
@@ -18,9 +18,10 @@ No other value from this repository enters a report.
 **[design choice]** Cards P03c, 066g and 066h give the product, inference
 and training repositories this skill right after each is created; the
 sites repository gets none ([task P01a](P01a-performance-reports-for-every-repository.md)).
-The repository is created in task P01; like P03b, this card runs after
-P03a, because it needs skill discovery (P03) and the `verification_skills`
-registration (P03a). Only its follow-up card waits for this one.
+The repository is created in task P01; this card runs after P03a, P01a, and
+P09, because it needs skill discovery (P03), `verification_skills` (P03a),
+`unpolar-performance` report chains (P01a), and `perf-check` records (P09). It
+is an advisory leaf card.
 
 ## Read first
 
@@ -35,7 +36,7 @@ registration (P03a). Only its follow-up card waits for this one.
 
 - P01: the repository and the `make` targets.
 - P03 and P03a: skill discovery and SKL-02's `verification_skills`.
-- P01a: the chains in `unpolar-performance`, `reports/metrics/<repo>.csv`, its `scripts/check_reports.py --covers <repo> <sha>` and the helpers in its `scripts/`.
+- P09: `performance/measurements/` records and `perf-check` history.
 
 ## Deliver
 

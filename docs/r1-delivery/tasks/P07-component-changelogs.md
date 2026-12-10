@@ -2,7 +2,7 @@
 id: "P07"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P02"]
+depends_on: ["P02", "P03a"]
 status: Planned
 ---
 # P07. Give each R1 component a changelog and require entries before a trail
@@ -23,14 +23,19 @@ adds its changelog when R2+ Premium training starts.)
 ## Dependencies
 
 - P02: the component list and OWN-01's file-to-module mapping.
+- P03a: `verification_skills` registration (`SKL-02`).
 
 ## Deliver
 
 1. Add `CHANGELOG.md` to every module folder in `modules.yaml` except `docs`.
-   Document the format once in `docs/architecture/11-versioning-architecture.md`:
+   Use the format defined in `et/unpolar/unpolar-architecture`'s
+   [Versions](../../11-versioning-architecture.md) (synced read-only under
+   `docs/architecture/11-versioning-architecture.md` via `architecture.lock.json`):
    an `Unreleased` section; entries under Added, Changed, Fixed or Removed; each
    entry with a unique entry ID and the capability ID it belongs to. A capability
-   that changes several components has one entry in each.
+   that changes several components has one entry in each. If the format needs
+   clarification, update `unpolar-architecture` first and refresh via
+   `tools/repo sync-architecture` (never edit `docs/architecture/` directly).
 2. Add `tools/repo check-changelog` to `make check`. Against the merge base it
    requires a new entry for every module whose owned files changed, or a
    no-behavior-change declaration naming the module and a reason in one
@@ -43,8 +48,10 @@ adds its changelog when R2+ Premium training starts.)
    changes (owned changed files, plus dependents whose behavior changes, from
    `make impact` once task 009 provides it), writes the entries, runs the check
    and reports. Add its path to `verification_skills` (SKL-02, task P03a).
-4. Add to the root `AGENTS.md`: a new component lands with its changelog. Add
-   the rule's gate row (mechanism, command, stages, failure) to the catalog.
+4. Add to the root `AGENTS.md`: a new component lands with its changelog. Verify
+   the rule's gate row in synced `docs/architecture/20-enforcement.md`
+   (updating `unpolar-architecture` and `architecture.lock.json` first if it
+   differs).
 
 ## Verification and evidence
 

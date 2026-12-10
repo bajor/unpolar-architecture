@@ -45,7 +45,9 @@ changelog entry links to passing behavioral acceptance tests written in native
    behavioral test tagged `@task-<ID>` runs in `make check`, and a `@task-`
    tag naming no active card fails. Once the product pins `unpolar-inference`,
    also read its `@task-` tags at the pinned revision.
-6. Keep the BDD-01 row in the gate catalog synchronized with this command.
+6. Verify the BDD-01 row in synced `docs/architecture/20-enforcement.md` matches
+   this command (updating `unpolar-architecture` and `architecture.lock.json`
+   first if it differs; never edit `docs/architecture/` directly).
 
 ## Verification and evidence
 

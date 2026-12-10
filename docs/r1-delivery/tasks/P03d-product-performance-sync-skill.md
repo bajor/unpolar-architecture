@@ -46,13 +46,16 @@ other R1 card waits on `P03d` (leaf verification enhancement).
    - **Checks (`doctor`, `detect`, `links`, `parity`, `site`, `all`):**
      verifies the sibling `unpolar-performance` checkout (`../unpolar-performance`
      or `UNPOLAR_PERFORMANCE_REPO`), detects any uncommitted or un-synced change
-     in watched performance paths relative to `unpolar-performance`'s latest
-     synced `reports/metrics/unpolar.csv` / `data/meta.json`, checks budget and
-     measurement citation parity against `perf/budgets.yaml`, runs `make check`
-     in `unpolar-performance`, and fails non-zero before push if
-     `unpolar-performance` is out of sync, instructing the agent to run
-     `refresh-limits` (and `perf-report` where `PERF-12` applies), commit, and
-     push `unpolar-performance` first.
+     in watched performance files (handling pre-`018`/`P09` missing files
+     gracefully as `not-yet-initialized` with exit `0` when none exist yet)
+     relative to `unpolar-performance`'s `data/meta.json` `source_commit`,
+     checks budget and limit citation parity when `perf/budgets.yaml` exists,
+     runs `make check` in `unpolar-performance`, and fails non-zero before push
+     if `unpolar-performance` limits/budgets/pages are out of sync, instructing
+     the agent to run `refresh-limits`, commit, and push `unpolar-performance`
+     first. Per `ADR-0064` decision 16, `P03c`, and `P01a`, `perf-report`
+     (`PERF-12` / `reports/metrics/unpolar.csv`) remains advisory/post-push and
+     never blocks pre-push.
 2. Register `.agents/skills/verify-performance-sync/SKILL.md` in the protected
    `verification_skills` registry (`SKL-02`, protected by `POL-01` from `P03a`).
 3. Update root `AGENTS.md` in `et/unpolar/unpolar` (`## Before you say you are
@@ -65,12 +68,14 @@ other R1 card waits on `P03d` (leaf verification enhancement).
 Implement directly inside `P03d`'s PR using native tests (`pytest` / shell
 fixtures, no external Gherkin runner):
 
-- **B1.** Clean synced state with zero watched performance diffs returns exit `0`
-  and `Overall: PASS (total_errors=0)`.
-- **B2.** Seeded negative proof on disposable copies: an uncommitted or unpushed
-  edit to `perf/budgets.yaml` (or stale `unpolar-performance`) makes
-  `verify_performance_sync.py all` exit non-zero (`FAIL`) naming the unsynced
-  file and required `refresh-limits` / `perf-report` action.
+- **B1.** Clean synced state with zero watched performance diffs (or
+  `not-yet-initialized` before `018`/`P09` create `perf/budgets.yaml` and
+  `performance/measurements/`) returns exit `0` and `Overall: PASS
+  (total_errors=0)`.
+- **B2.** Seeded negative proof on disposable fixture copies: an uncommitted or
+  unpushed edit to a synthetic `perf/budgets.yaml` fixture (or stale
+  `unpolar-performance`) makes `verify_performance_sync.py all` exit non-zero
+  (`FAIL`) naming the unsynced file and required `refresh-limits` action.
 - **A1.** `.agents/skills/verify-performance-sync/SKILL.md` is registered in
   `verification_skills` (`SKL-02` / `POL-01`).
 

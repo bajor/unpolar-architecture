@@ -1,7 +1,8 @@
-# AGENTS.md: platform/apple
+# AGENTS.md: platform/apple (shared, ios, macos)
 
-This directory composes features into the iOS, iPadOS and macOS app and the
-Safari Web Extension. It holds wiring only: no decisions, no persistence logic.
+This hierarchy (`platform/apple/shared/`, `platform/apple/ios/`, and
+`platform/apple/macos/`) composes features into the iOS, iPadOS and macOS app
+and the Safari Web Extension. It holds wiring only: no decisions, no persistence logic.
 R1 wires local model preparation, inference, user filters, consent and bundled
 sites (`x` and `instagram`; ADR-0055, ADR-0062, ADR-0064). Never add
 collection, model import, `device-sync`, CloudKit, an iCloud entitlement,

@@ -23,10 +23,10 @@ status: Planned
 2. Bundle minimal background, popup and inert content entry points into the signed
    extension. Do not extract a real site's content yet.
 3. Add build-metafile size reporting with enforced PERF-04 byte caps in
-   `make check-fast`, extend task P11's `make visual-check` to parse extension
-   CSS with a maintained CSS parser, and add the maintained TypeScript check
-   entry point. Keep domain decisions and storage access out of site/browser
-   adapters.
+   `make check-fast`, pin the maintained CSS parser that task P11's
+   `make visual-check` uses for extension CSS, and add the maintained TypeScript
+   check entry point. Keep domain decisions and storage access out of
+   site/browser adapters.
 
 ## Verification and evidence
 

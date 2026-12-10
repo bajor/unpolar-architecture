@@ -25,12 +25,25 @@ None.
 
 ## Blockers / Owner Decisions Required Before First Implementation PRs
 
-- `P00` (`github.com/bajor/skills`): Ready immediately on Day 1. No prerequisite cards; confirm `create-verification-skill` access and `github.com/bajor/skills` remote.
-- `P00a` (`github.com/bajor/skills`): Ready immediately on Day 1 in parallel with `P00`. Migrates the 4 Apple skills from `bajor/tools-configs` PRs #86/#91/#92 into `bajor/skills`.
+- `P00` (`github.com/bajor/skills` / `bajor/agents`): Ready immediately on Day 1. No prerequisite cards; read `skills/create-verification-skill/SKILL.md` from the cloned `bajor/skills` (`bajor/agents`) checkout.
+- `P00a` (`github.com/bajor/skills` / `bajor/agents`): Ready immediately on Day 1 in parallel with `P00`. Migrates the 4 Apple skills from `bajor/tools-configs` PRs #86/#91/#92 into `bajor/skills`.
 - `P01a` (`github.com/bajor/unpolar-performance`): Ready immediately on Day 1. Qualifies `unpolar-performance` multi-repo report chains (`PERF-12`).
 - `001` (`et/unpolar/unpolar-architecture`): Ready immediately on Day 1 inside this live orchestrator repo (`ADR-0067`); starts Group A (`001 -> 003 -> 005 -> 026c`) without waiting for Group P.
 - `P01` (`et/unpolar/unpolar`): Depends on `P00` (`Done`) and requires the owner's explicit authorization to create `et/unpolar/unpolar` and sync `architecture.lock.json`.
 - `066c` (`et/unpolar/unpolar-inference`): Ready on Day 1 in parallel with `P00`/`P00a`/`P01a`/`001`, and requires the owner's explicit authorization to create `et/unpolar/unpolar-inference`.
+
+## Owner External Prerequisites
+
+| Prerequisite | Needed by | Current verified state / action needed |
+|---|---|---|
+| `github.com/bajor/unpolar-inference-releases` | `066c`, `069`, `071`, `078`, `078b`, `071a` | Created (public); confirm `GH_TOKEN` / `gh` has `Contents: write` for `gh release create` |
+| `et/unpolar/unpolar` & `et/unpolar/unpolar-inference` | `P01`, `066c` | Not yet created in `et/unpolar`; owner creates them or authorizes `entire repo create` |
+| `github.com/bajor/skills` (`bajor/agents`) & `bajor/tools-configs` PRs #86/#91/#92 | `P00`, `P00a` | `bajor/skills` redirects to `bajor/agents` (`skills/create-verification-skill` present); PRs #86/#91/#92 exist in `bajor/tools-configs` |
+| `github.com/bajor/buildkite-pipelines` | `011`, `steps.example.yml` | Exists with tags up to `v1.5.0` |
+| Buildkite CLI / org / `device-lab` agent | `P01`, `017b`, `P15`, `P17` | Re-authenticate `bk` CLI (`401 invalid_grant`) and install `buildkite-agent` on the Mac before `017b` |
+| Apple Developer Portal & App Store Connect | `018`, `031`, `P17`, `065` | `Apple Development` cert (`7ZDCLMP99X`) + paired `iPad Air M3 (iPad15,3)` present; register `app.unpolar.*` App IDs, platform App Groups (`group.app.unpolar.shared` iOS, `$(TeamIdentifierPrefix)app.unpolar.shared` macOS), `Apple Distribution` cert, and App Store Connect records before `018`/`P17` |
+| Local `xcodebuild` / external volume check | `017`, `018` | Confirm `/Volumes/Vimap H3 t7` mount or `apple-dev` wrapper configuration before running `xcodebuild` |
+| `github.com/bajor/unpolar` (`../unpolar`) | `061a`, `061b`, `062` | Exists; note local `../unpolar` checkout is currently on `demo-select-answers-to-see` (switch/branch from `main` cleanly) |
 
 ## Next Recommended Ticket(s)
 

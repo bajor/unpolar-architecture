@@ -29,7 +29,7 @@ carries a REQ tag; B7 also carries `@agent`.
 - **B1.** Given a release's sources, when `tools/repo website` builds the
   site, then it holds the pages what unpolar is, code, how it works, data
   and licenses, and a build without one of them fails WEB-01.
-- **B2.** Given `platform/apple/legal/` of the release, when the data page is
+- **B2.** Given `platform/apple/shared/legal/` of the release, when the data page is
   built, then its Privacy Policy, Terms and AI notice have the digests of
   the packaged documents, and one changed byte fails WEB-01.
 - **B3.** Given the release manifest, when the licenses page is built, then
@@ -61,7 +61,7 @@ carries a REQ tag; B7 also carries `@agent`.
 On disposable branches:
 
 - Add an analytics script to the home page: B5 fails.
-- Edit the policy text inside `website/` instead of `platform/apple/legal/`:
+- Edit the policy text inside `website/` instead of `platform/apple/shared/legal/`:
   B2 and A3 fail.
 - Drop `pico-t` from the licenses page: B3 fails.
 - Link the Premium repository from the code page: B4 fails.

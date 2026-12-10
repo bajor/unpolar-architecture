@@ -37,7 +37,8 @@ an advisory leaf after `019` (once SwiftPM and TypeScript manifests exist).
 1. Add `tools/repo gen-arch-diagram`: render the modules and declared
    dependency edges that DEP-01 already reads (`modules.yaml`, SwiftPM
    targets, TypeScript and Python import manifests) into
-   `docs/architecture/diagrams/architecture.svg`, grouped by layer. The
+   `docs/diagrams/architecture.svg` (outside read-only synced
+   `docs/architecture/`), grouped by layer. The
    output is deterministic: stable ordering, no timestamps, no randomness,
    so a byte comparison is meaningful.
 2. Follow `create-verification-skill` once to write
@@ -51,9 +52,9 @@ an advisory leaf after `019` (once SwiftPM and TypeScript manifests exist).
    DIAG-01 per [ADR-0064](../../adr/0064-architecture-review-hardening.md)
    decision 16; not a blocking `make check-fast` or pre-commit check) to
    regenerate and compare bytes on demand or in nightly builds.
-4. Register the skill path in `verification_skills` (SKL-02). The root
-   `AGENTS.md` template already names the skill in its pre-push skill runs;
-   keep that line true in the imported root `AGENTS.md`.
+4. Register the skill path in `verification_skills` (SKL-02). Annotate the
+   pre-push skill line in root `AGENTS.md` to reference `architecture-diagram`
+   from this task onward.
 
 ## Verification and evidence
 
@@ -72,7 +73,7 @@ not worked around with a comparison tolerance.
 
 ## Acceptance
 
-- `docs/architecture/diagrams/architecture.svg` is committed, regenerating it
+- `docs/diagrams/architecture.svg` is committed, regenerating it
   on an unchanged tree is a no-op, and the seeded module and edge each fail
   DIAG-01 until the diagram is regenerated.
 - A fresh session discovers `architecture-diagram` at the root, and the skill

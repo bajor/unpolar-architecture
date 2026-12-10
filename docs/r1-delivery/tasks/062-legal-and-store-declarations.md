@@ -22,7 +22,7 @@ status: Planned
    with the versioned agreement, Terms, Privacy Policy and generated acknowledgments.
 2. Verify packaged document digests, required-reason API declarations, app/extension
    privacy manifests, age-rating answers and the current App Privacy record.
-3. After reconciling `platform/apple/legal/` texts, trigger an explicit
+3. After reconciling `platform/apple/shared/legal/` texts, trigger an explicit
    rebuild and republish of `github.com/bajor/unpolar` (the task `061a` site) so
    the live hosted Privacy Policy page matches packaged document digests before
    checking the live public privacy-policy URL. Keep publishing/access needs

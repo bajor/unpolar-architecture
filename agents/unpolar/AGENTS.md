@@ -17,7 +17,7 @@ REL-01; never import later-release modules to implement an earlier milestone.
 
 ## Before you change anything
 
-1. Run `make impact`. It lists the modules your change affects and why.
+1. Run `make impact` (once added by task `009`; before then, inspect `modules.yaml` dependents). It lists the modules your change affects and why.
 2. Read the nested AGENTS.md of every directory you will edit.
 3. Find the owning module in `modules.yaml`. New code goes inside that module's
    path. If no module fits, stop and ask; do not create shared folders.
@@ -136,15 +136,17 @@ REL-01; never import later-release modules to implement an earlier milestone.
 
 1. `make check` passes (R1-Essential PR gates; simulator, device, nightly
    mutation/formal steps run in CI).
-2. Before any push, run `.agents/skills/verify-performance-sync/SKILL.md`
-   (`verify_performance_sync.py all`): whenever any performance-related file
-   (`perf/budgets.yaml`, `perf/memory-ledger.yaml`, `perf/bundled-models.lock.json`,
-   `performance/measurements/`, `docs/architecture/29-*`/`30-*`/`33-*`/`34-*`,
-   or the `DecisionKit` pin in `Package.resolved`) changed, verify that
-   `github.com/bajor/unpolar-performance` is in sync and update it via
-   `refresh-limits` / `perf-report` before pushing here (task `P03d`).
+2. Before any push, run every applicable verification skill once added by its task:
+   - `simplicity-and-reuse` before creating a trail (task `P00` / `P03`).
+   - `.agents/skills/verify-performance-sync/SKILL.md` (`verify_performance_sync.py all`, once added by task `P03d`): whenever any performance-related file
+     (`perf/budgets.yaml`, `perf/memory-ledger.yaml`, `perf/bundled-models.lock.json`,
+     `performance/measurements/`, `docs/architecture/29-*`/`30-*`/`33-*`/`34-*`,
+     or the `DecisionKit` pin in `Package.resolved`) changed, verify that
+     `github.com/bajor/unpolar-performance` is in sync and update it via
+     `refresh-limits` before pushing here.
+   - `architecture-diagram` (`make check-arch-diagram` -> `docs/diagrams/architecture.svg`, advisory/nightly once added by task `P03b`).
 3. You ran the behavior you changed, using native Swift Testing / Vitest /
-   XCUITest acceptance tests and `verify-unpolar`.
+   XCUITest acceptance tests (and `verify-unpolar` once added by task `022`).
 4. Report what you did not verify. Never use `--no-verify`.
 
 ## Commands

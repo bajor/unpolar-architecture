@@ -44,7 +44,7 @@ already holds for the release, so it cannot state something the app does not.
      [ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md)), with
      links to `docs/architecture/` and the user guide.
    - **Data:** the Privacy Policy, Terms and AI notice of the current
-     release, rendered from `platform/apple/legal/`. No other page words a
+     release, rendered from `platform/apple/shared/legal/`. No other page words a
      data rule again; it links to the policy section instead.
    - **Licenses:** Apache-2.0 for the code, the generated Acknowledgements,
      and for each bundled model its license, attribution, source (upstream

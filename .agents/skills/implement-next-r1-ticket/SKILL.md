@@ -69,10 +69,18 @@ Respect R1 scope rules at all times:
    | `et/unpolar/unpolar-architecture` | `et/unpolar/unpolar-architecture` | `.` (workspace root) | Live orchestrator (Group A `001`–`005`, `026c`, handoffs, ADRs) |
    | `et/unpolar/unpolar` | `et/unpolar/unpolar` | `../unpolar-app` (if `../unpolar` is website) | Product monorepo; verify `entire://.../et/unpolar/unpolar` |
    | `et/unpolar/unpolar-inference` | `et/unpolar/unpolar-inference` | `../unpolar-inference` | Decision engine (`DecisionKit`, `bench/`) |
-   | `github.com/bajor/skills` | `bajor/skills` | `../skills` | Generic skills (GitHub PR workflow) |
+   | `github.com/bajor/skills` | `bajor/skills` or `bajor/agents` | `../skills` | Generic skills (GitHub PR workflow) |
+   | `github.com/bajor/unpolar-inference-releases` | `bajor/unpolar-inference-releases` | `../unpolar-inference-releases` (or `gh release`) | Public GitHub Releases host for `llama.cpp` XCFrameworks and bundled R1 models |
    | `github.com/bajor/unpolar-performance` | `bajor/unpolar-performance` | `../unpolar-performance` | Limits & reports page (GitHub Pages) |
    | `github.com/bajor/unpolar` | `bajor/unpolar` | `../unpolar` | Public website (not the product monorepo!) |
    | `github.com/bajor/buildkite-pipelines` | `bajor/buildkite-pipelines` | `../buildkite-pipelines` | Shared CI pipeline checks |
+
+   For dual-repository cards whose `repository` is `et/unpolar/unpolar` or
+   `et/unpolar/unpolar-inference` while publishing artifacts to a sibling
+   GitHub repository (`061a`/`061b`/`062` -> `github.com/bajor/unpolar`,
+   `P03c`/`066g` -> `github.com/bajor/unpolar-performance`, `069`/`071`/`078b`
+   -> `github.com/bajor/unpolar-inference-releases`), locate and verify **both**
+   checkouts/remotes before editing.
 
    For each candidate checkout in `../*` or `../../*`:
    ```sh
@@ -122,15 +130,19 @@ Respect R1 scope rules at all times:
      results, and any unavailable/remote-only checks.
 4. Commit logical changes, fetch `origin`, and rebase onto `origin/main` (re-running
    affected checks if the base moved).
-5. Publish and merge to `main` via the target host's workflow:
+5. Publish, obtain independent review, and merge to `main` via the target host's workflow:
    - **Entire (`et/unpolar/*`):** read `entire agent-help trail`, run `entire status --json`,
-     create/link the group trail (`entire trail create` or branch link), check merge gates via
-     `entire trail merge --dry-run --json`, merge with `entire trail merge --delete-branch --json`
-     (never `--force` or `--rebase`), then `git checkout main && git pull --ff-only`.
+     create/link the group trail (`entire trail create` or branch link), obtain
+     independent code review on the published branch/trail URL using native
+     `entire trail finding` (resolve verified findings after pushing fixes;
+     report any reviewer/tool unavailability as a blocker per `agent-protocol.md`),
+     check merge gates via `entire trail merge --dry-run --json`, merge with
+     `entire trail merge --delete-branch --json` (never `--force` or `--rebase`),
+     then `git checkout main && git pull --ff-only`.
      If CI or a maintainer gate blocks merge, record `state: blocked` with the exact gate
      and trail URL in `HANDOFF.md` and ask the user.
    - **GitHub (`github.com/bajor/*`):** push branch, open a PR (`gh pr create`), pass
-     required checks/reviews, and merge via `gh pr merge --rebase` (never squash/merge
+     required checks and independent review, and merge via `gh pr merge --rebase` (never squash/merge
      commit; or push `main` directly only when the repo uses direct `main` pushes such as
      `unpolar-performance` and local gates/hooks pass), then sync local `main`.
 6. Record the full merged commit SHA on `main` and the trail/PR URL.
@@ -168,14 +180,21 @@ at a blocker so the next fresh session starts cleanly:
    - Update `updated_at_utc`, **Last Completed Ticket**, **Unfinished Work**, **Blockers**,
      and **Next Recommended Ticket(s)** (re-running `next_ticket.py --json` after marking
      the card `Done`).
-3. Validate `unpolar-architecture` before committing and pushing by running the
-   project-local verification skill [verify-unpolar-architecture](../verify-unpolar-architecture/SKILL.md):
+3. Validate `unpolar-architecture` before committing and pushing by running both
+   mandatory project-local verification skills
+   [verify-unpolar-architecture](../verify-unpolar-architecture/SKILL.md) and
+   [verify-performance-sync](../verify-performance-sync/SKILL.md):
    ```sh
-   python3 .agents/skills/verify-unpolar-architecture/scripts/verify_architecture.py all
+   python3 .agents/skills/verify-unpolar-architecture/scripts/verify_architecture.py all \
+     --evidence-dir /tmp/verify-unpolar-architecture-proof
    python3 .agents/skills/implement-next-r1-ticket/scripts/next_ticket.py --check
+   python3 .agents/skills/verify-performance-sync/scripts/verify_performance_sync.py all \
+     --evidence-dir /tmp/verify-performance-sync-proof
    ```
-   and perform the qualitative diff wall-hunting pass described in that skill
-   (`0` errors across links, anchors, specs, DAG, and R1 walls).
+   If any watched performance file changed since `../unpolar-performance/data/meta.json`'s
+   `source_commit`, sync `unpolar-performance` via `refresh-limits` (`make build && make check`,
+   commit, push `main`) first, and perform the qualitative diff wall-hunting pass
+   (`0` errors across links, anchors, specs, DAG, R1 walls, and perf sync).
 4. Commit the architecture update on a fresh branch from `origin/main` (`docs/r1-handoff-<id>`),
    publish with `entire trail create`, check `entire trail merge --dry-run --json`, merge
    with `entire trail merge --delete-branch --json`, and sync local `main`.
@@ -202,4 +221,4 @@ Stop, preserve state, record `HANDOFF.md`, and report to the user if:
   `completed_commit`, and `completed_ref` (or `HANDOFF.md` records `in_progress`/`blocked`).
 - `docs/r1-delivery/HANDOFF.md` is updated, valid, and pushed/merged to `main` so a fresh
   session running `next_ticket.py --json` picks up seamlessly.
-- `next_ticket.py --check` exits 0 with zero DAG or link errors.
+- `verify_architecture.py all`, `next_ticket.py --check`, and `verify_performance_sync.py all` exit 0 with zero errors.

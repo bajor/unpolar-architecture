@@ -23,6 +23,7 @@ PERF_WATCHED_PATHS = (
     "docs/35-deterministic-inference.md",
     "docs/measurements/",
     "docs/specs/budgets.example.yaml",
+    "docs/specs/decision-profiles.example.yaml",
     "docs/specs/memory-ledger.example.yaml",
     "docs/18-risks-and-unknowns.md",
     "docs/31-privacy-consent-and-legal-notices.md",
@@ -256,6 +257,14 @@ def check_parity(arch_root: Path, perf_root: Path) -> list[str]:
         if f"do {q_mac}" not in q_corpus and f"{q_mac} pyta" not in q_corpus:
             errors.append(f"{perf_root.name}/src: missing macOS max question cap `{q_mac}`")
 
+    profiles_path = arch_root / "docs" / "specs" / "decision-profiles.example.yaml"
+    ios_artifact_cap = 600
+    mac_artifact_cap = 900
+    if profiles_path.exists():
+        profiles_data = ruby_load_yaml(profiles_path).get("profiles", {})
+        ios_artifact_cap = profiles_data.get("ios-decision", {}).get("model_artifact_mb")
+        mac_artifact_cap = profiles_data.get("macos-decision", {}).get("model_artifact_mb")
+
     b_root = budgets.get("budgets", {})
     mob_mem = b_root.get("floor-mobile", {}).get("extension_peak_memory_mb", {}).get("max")
     mac_mem = b_root.get("floor-mac", {}).get("extension_peak_memory_mb", {}).get("max")
@@ -263,8 +272,8 @@ def check_parity(arch_root: Path, perf_root: Path) -> list[str]:
     for label, expected in (
         ("mobile peak memory cap", mob_mem),
         ("macOS peak memory cap", mac_mem),
-        ("iOS model artifact cap", 600),
-        ("macOS model artifact cap", 900),
+        ("iOS model artifact cap", ios_artifact_cap),
+        ("macOS model artifact cap", mac_artifact_cap),
         ("item latency p95 cap (ms)", lat_ms),
     ):
         if not isinstance(expected, int) or not any(v in corpus for v in format_num_variants(expected)):
@@ -295,7 +304,11 @@ def write_evidence(
 ) -> None:
     evidence_dir.mkdir(parents=True, exist_ok=True)
     head = run_cmd(["git", "rev-parse", "--short", "HEAD"], arch_root).stdout.strip()
-    perf_head = run_cmd(["git", "rev-parse", "--short", "HEAD"], perf_root).stdout.strip()
+    perf_head = (
+        run_cmd(["git", "rev-parse", "--short", "HEAD"], perf_root).stdout.strip()
+        if perf_root.exists()
+        else "missing"
+    )
     payload = {
         "generated_at_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
         "arch_root": str(arch_root),

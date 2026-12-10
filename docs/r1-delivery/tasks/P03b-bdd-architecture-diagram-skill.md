@@ -34,7 +34,7 @@ Every behavioral check carries `@task-P03b`.
 
 - **B1.** Given an unchanged tree, when `tools/repo gen-arch-diagram` runs
   twice, then both renders are byte-identical to the committed
-  `docs/architecture/diagrams/architecture.svg`.
+  `docs/diagrams/architecture.svg`.
 - **B2.** Given a new module in `modules.yaml` or declared dependency edge
   without a regenerated diagram, when advisory `make check-arch-diagram`
   (`DIAG-01`) runs, then it reports the stale SVG file (`pre-commit` and PR

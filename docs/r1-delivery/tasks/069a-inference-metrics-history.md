@@ -2,7 +2,7 @@
 id: "069a"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["071"]
+depends_on: ["071", "P01a"]
 status: Planned
 ---
 # 069a. Record inference metrics with time and commit before every push
@@ -14,8 +14,9 @@ metrics history the way the product's `performance/measurements/` does
 ([task P09](P09-device-performance-history.md)). It records runnability and
 performance numbers only, never model quality
 (HIST-01, [section 20](../../20-enforcement.md#203-gate-catalog)). It runs
-after task 069 because the envelope and build produce the first real
-numbers. Only its follow-up card waits for this one.
+after tasks 071 and P01a because the envelope, build and `pico-t` derivation
+produce the first real numbers and P01a defines the shared record fields.
+Task 078a waits for this card.
 
 ## Read first
 
@@ -26,8 +27,8 @@ numbers. Only its follow-up card waits for this one.
 
 ## Dependencies
 
-- 066c: the repository and its locked generic skills, including
-  `create-verification-skill`.
+- 066c: the repository and its locked generic skills (`create-verification-skill`).
+- P01a: `unpolar-performance` record fields (`cause`, source/tree/build fields).
 - 067 to 072 and 071: `decisions check` readouts, tokenizer binding,
   envelope with its build digest, `pico-t` derivation metrics, and `fetch-model`
   which produce the metrics worth recording.

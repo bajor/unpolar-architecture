@@ -81,23 +81,25 @@ same device (MODEL-05), each with its measurement record.
   that covers a requirement with its REQ ID; the product's TRACE-01 reads those
   tags at the pinned revision.
 - Before any push, run every applicable local verification skill in
-  `.agents/skills/`. Run `.agents/skills/verify-performance-sync/SKILL.md`
-  (`verify_performance_sync.py all`) before every push: whenever any
-  performance-related file (`contract/profiles.yaml`, `Sources/**`, `bench/**`,
-  `docs/measurements/**`, or llama.cpp pin/build flags) changed, check that
-  `github.com/bajor/unpolar-performance` is in sync and update it via
-  `refresh-limits` / `data/progress.json` / `perf-report` before pushing here
-  (task `066i`). The `architecture-diagram` skill re-renders
-  `docs/diagrams/architecture.svg` from `Package.swift` when manifests change
-  (DIAG-01, advisory / nightly, not blocking local PR pushes). The
-  `metrics-history` skill records the current metrics with the UTC time and the
-  measured commit under `docs/measurements/history/` (HIST-01); from task 078a,
-  Buildkite `device-lab` runs PERF-11 on `main`, nightly, release and `perf/*`
-  branches (skipping `docs-only` changes, never blocking local `pre-push`,
-  ADR-0064) on the required floor devices (one mobile iOS/iPadOS floor device —
-  `floor-ipad` or `floor-iphone`, ADR-0065 — plus `floor-mac`), failing any
-  commit that breaks a limit `contract/profiles.yaml` declares, and
-  `make perf-charts` redraws one chart per performance metric and profile in
-  `docs/measurements/charts/`, commits on the horizontal axis (HIST-02); never
-  hand-edit any of these outputs.
+  `.agents/skills/` once added by its task:
+  - `.agents/skills/verify-performance-sync/SKILL.md`
+    (`verify_performance_sync.py all`, once added by task `066i`) before every
+    push: whenever any performance-related file (`contract/profiles.yaml`,
+    `Sources/**`, `bench/**`, `docs/measurements/**`, or llama.cpp pin/build
+    flags) changed, check that `github.com/bajor/unpolar-performance` is in
+    sync and update it via `refresh-limits` / `data/progress.json` before
+    pushing here.
+  - `architecture-diagram` (once added by task `066d`) re-renders
+    `docs/diagrams/architecture.svg` from `Package.swift` when manifests change
+    (DIAG-01, advisory / nightly, not blocking local PR pushes).
+  - `metrics-history` (once added by task `069a`) records the current metrics
+    with the UTC time and measured commit under `docs/measurements/history/`
+    (HIST-01); from task 078a, Buildkite `device-lab` runs PERF-11 on `main`,
+    nightly, release and `perf/*` branches (skipping `docs-only` changes, never
+    blocking local `pre-push`, ADR-0064) on the required floor devices (one
+    mobile iOS/iPadOS floor device — `floor-ipad` or `floor-iphone`, ADR-0065 —
+    plus `floor-mac`), failing any commit that breaks a limit
+    `contract/profiles.yaml` declares, and `make perf-charts` redraws one chart
+    per performance metric and profile in `docs/measurements/charts/`, commits on
+    the horizontal axis (HIST-02); never hand-edit any of these outputs.
 - Report no metric you did not measure, and report what you did not verify.

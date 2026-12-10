@@ -42,9 +42,13 @@ architecture, so later tasks can give each one its own checks and changelog.
    | `shared-contracts` | `shared/contracts/` | shared |
    | `perf` | `perf/` | perf |
 
-2. Record the iOS and macOS app split in `docs/architecture/05-monorepo.md`
-   section 5.3. Later tasks give each app its own changelog, UX and visual
-   verification and delivery pipeline, so each needs its own owned path.
+2. Verify that synced `docs/architecture/05-monorepo.md` section 5.3 already
+   records the `platform/apple/shared/`, `platform/apple/ios/`, and
+   `platform/apple/macos/` split (if `architecture.lock.json` predates that
+   section, bump the lock via `tools/repo sync-architecture`; never edit
+   `docs/architecture/` directly). Later tasks give each app its own
+   changelog, UX and visual verification and delivery pipeline, so each needs
+   its own owned path.
 3. There is no training, collection or sync module here: R1 is inference
    only ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md),
    [ADR-0058](../../adr/0058-premium-collection-and-training.md),

@@ -20,6 +20,7 @@ root_set:
   - .githooks/**
   - perf/budgets.yaml
   - perf/memory-ledger.yaml
+  - perf/bundled-models.lock.json
   - docs/architecture/32-secure-training-model-delivery.md
 modules:
   - id: shared-contracts
@@ -92,7 +93,7 @@ modules:
     path: platform/apple/shared
     kind: platform
     languages: [swift]
-    depends_on: [consent, content-filtering, filter-settings, model-management]
+    depends_on: [shared-contracts, tokens, consent, content-filtering, filter-settings, model-management]
     requirements: [REQ-DEVICE-FLOOR, REQ-OPEN-SOURCE, REQ-NO-COLLECTION]
     release: R1
     device_perf: true
@@ -116,7 +117,7 @@ modules:
     path: platform/web-extension
     kind: platform
     languages: [typescript]
-    depends_on: [consent, content-filtering, filter-settings]
+    depends_on: [shared-contracts, tokens, consent, content-filtering, filter-settings]
     requirements: []
     release: R1
     device_perf: true

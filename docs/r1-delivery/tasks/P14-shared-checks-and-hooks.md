@@ -39,11 +39,12 @@ practical so failures are caught before a Buildkite run. This task absorbs task
 2. Every check is one script called through a `make` target. Hooks and
    Buildkite steps call the same targets; no check logic lives in hook files or
    pipeline YAML.
-3. List every rule in the root and nested `AGENTS.md` files in the gate catalog
-   as: automated (gate, command, stage), automated by a named later task, or
-   judgment (the skill that covers it). Automate now the practical ones no
-   other task owns, such as no Mermaid blocks and text diagrams at most 80
-   columns.
+3. Check every rule in the root and nested `AGENTS.md` files against synced
+   `docs/architecture/20-enforcement.md` (updating `unpolar-architecture` and
+   `architecture.lock.json` first if any entry is missing) as: automated (gate,
+   command, stage), automated by a named later task, or judgment (the skill
+   that covers it). Automate now the practical ones no other task owns, such as
+   no Mermaid blocks and text diagrams at most 80 columns.
 4. Check with the installed help and one observed run whether
    `entire trail create` runs Git pre-push hooks. If it does not, record the
    gap; task 015's harness safeguard and task P15's CI become the enforcement

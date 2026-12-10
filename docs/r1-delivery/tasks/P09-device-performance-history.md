@@ -2,7 +2,7 @@
 id: "P09"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["018", "017a"]
+depends_on: ["018", "017a", "P01a"]
 status: Planned
 ---
 # P09. Record device performance history before every trail
@@ -24,9 +24,11 @@ perf/engine branches (never blocking local `pre-push` or docs-only commits).
 
 ## Dependencies
 
-- 018: the first runnable apps, `make check-r1-performance` and the initial
-  physical baseline. 017a: devices, executor and per-device locks.
-- P03: vendored `create-verification-skill`. This task absorbs task 026b.
+- 018: the first runnable apps and `make check-r1-performance`. 017a: devices,
+  executor and per-device locks.
+- P01a: `unpolar-performance` record fields (`cause`, source/tree/build fields).
+- P03 and P03a: vendored `create-verification-skill` and `verification_skills`
+  (`SKL-02`). This task absorbs task 026b.
 
 ## Deliver
 
@@ -35,8 +37,10 @@ perf/engine branches (never blocking local `pre-push` or docs-only commits).
    case, raw samples, statistics, budget and outcome, the baseline record it
    was compared with, and the tested code: full commit, tree hash excluding
    evidence directories, and build digest. Each value carries the record
-   fields of [task P01a](P01a-performance-reports-for-every-repository.md#terms). Import
-   task 018's record as the first baseline. Keep device identifiers out.
+   fields of [task P01a](P01a-performance-reports-for-every-repository.md#terms). Capture
+   and record the first physical baselines here on `floor-mobile` and
+   `floor-mac` using `018`'s runnable apps and `017a`'s approved device route.
+   Keep device identifiers out.
    **[design choice, 2026-12-03 UTC]** Keep the record of a failing run
    too, and never delete or rewrite a record: a failure stays on record, as
    [section

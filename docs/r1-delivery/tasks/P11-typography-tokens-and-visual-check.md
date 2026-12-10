@@ -39,7 +39,8 @@ preserves accessibility text scaling.
    `tree-sitter-swift`); an unparseable file fails.
 3. Run `make visual-check` as an advisory/nightly check (`STYLE-01`,
    [ADR-0064](../../adr/0064-architecture-review-hardening.md) decision 16; not
-   a blocking `pre-commit` hook); record the token component in section 5.3.
+   a blocking `pre-commit` hook); verify `shared/tokens/` is recorded in synced
+   `docs/architecture/05-monorepo.md` section 5.3.
 
 ## Verification and evidence
 

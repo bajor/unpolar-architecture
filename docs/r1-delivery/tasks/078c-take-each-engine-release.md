@@ -2,7 +2,7 @@
 id: "078c"
 trail: I
 repository: et/unpolar/unpolar
-depends_on: ["072a", "078b"]
+depends_on: ["079", "078b"]
 status: Planned
 ---
 # 078c. Take each engine release in the app

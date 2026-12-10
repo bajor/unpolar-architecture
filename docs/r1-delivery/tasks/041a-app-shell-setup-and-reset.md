@@ -60,7 +60,8 @@ Native Swift Testing (`@Test`) and XCUITest behavioral checks (`@task-041a`,
 - No private URL scheme (`App-Prefs:`, `prefs:`) exists in iOS/iPadOS source.
 - Confirming local reset removes all device-local filter/settings files from the
   App Group container, advances the persisted monotonic `previousRevision + 1` /
-  `resetEpoch`, and restores defaults cleanly across app and extension restart.
+  `resetEpoch`, restores defaults cleanly across app and extension restart, and
+  remains reachable even after agreement withdrawal (task 041).
 
 ## Stop conditions
 

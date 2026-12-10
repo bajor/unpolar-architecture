@@ -24,18 +24,22 @@ status: Planned
    `CLAUDE.md`, a `Package.swift` with the empty `DecisionKit` targets
    (`DecisionContract`, `ModelAdmission`, `BasalRuntime`, `ModelPreparation`)
    and the `decisions` executable, hooks, a `Makefile`, its own
-   `licenses.yaml` and its locked generic skills.
-2. Add its Buildkite pipeline on the `macos` queue, with access to the
-   `device-lab` queue under the same per-device concurrency groups and OS locks
-   as the product's device steps, and the step that tags a contract version
-   when a `contract/VERSION` raise merges to `main`.
+   `licenses.yaml`, and initial `skills.lock.json` locking the generic skills
+   already published on `github.com/bajor/skills` `main` (including
+   `create-verification-skill`, `maintain-verification-skill`,
+   `test-unit-review`, and `tdd`; `simplicity-and-reuse` and Apple skills are
+   locked after `P00`/`P00a` land).
+2. Add its initial Buildkite pipeline on the hosted `macos` queue, including the
+   step that tags a contract version when a `contract/VERSION` raise merges to
+   `main` (tasks `078`/`078a` wire the self-hosted `device-lab` queue and
+   per-device concurrency locks after `017a`/`017b`).
 3. Qualify `swift package resolve` and `xcodebuild -resolvePackageDependencies`
    against `et/unpolar/unpolar-inference` over `entire://` under both the
    local developer environment and Xcode/Buildkite `macos` sanitized `PATH`
    ([ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md));
-   record whether `078b` must also mirror release tags read-only to the approved
-   public GitHub release repository `github.com/bajor/unpolar-inference-releases`
-   (or use `tools/repo fetch-engine`).
+   verify read/write `gh release` access against the existing public GitHub
+   release repository `github.com/bajor/unpolar-inference-releases` (used by
+   `069` for XCFramework binaries and `078b` for mirrored release tags).
 4. Enforce the source-quality and hygiene gates of section 20.8 from the first
    merge (`LINT-01` inline suppression bans, `SIZE-01`, `HYG-01`, `LIC-01`,
    native Swift Testing `@Test` `BDD-01`), including `PURE-01` on

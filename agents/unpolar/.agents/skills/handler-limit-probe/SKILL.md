@@ -44,8 +44,9 @@ probe detects it before a release depends on old numbers.
        PASS; a higher candidate is informational only
    ```
 
-6. Write `docs/architecture/measurements/M-<date>-handler-limit-<os>/index.md`
-   with device, OS build, values, evidence paths and what was not measured.
+6. Write `docs/measurements/M-<date>-handler-limit-<os>/index.md` (outside
+   read-only `docs/architecture/`) with device, OS build, values, evidence
+   paths and what was not measured.
 7. Open a protected change that updates `devices.<class>.os_build` in
    `perf/budgets.yaml`, and the cap only if step 5 failed.
 

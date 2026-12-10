@@ -21,7 +21,7 @@ status: Planned
 1. Author and bundle the canonical versioned English and Polish R1 legal texts
    (Privacy Policy, Terms of Use, and local-inference AI Notice, incorporating
    owner-supplied legal identity and contact details) under
-   `platform/apple/legal/` with generated exact digests, and render the full
+   `platform/apple/shared/legal/` with generated exact digests, and render the full
    texts accessibly with one initially unticked acceptance control bound to
    their exact digests.
 2. Compose existing consent transitions for first use, changed documents and
@@ -44,8 +44,9 @@ status: Planned
 
 Run fresh-install, decline, accept, outdated-document and withdrawal journeys.
 Assert observable local-filtering authorization and durable consent identity,
-not checkbox styling. Verify withdrawal stops extension activity and that the
-local-settings/filter reset control (task 041a) remains reachable.
+not checkbox styling. Verify withdrawal stops extension activity immediately
+without silently erasing local filters or settings (task 041a adds and
+verifies the separate confirmed local-reset control).
 
 ## Stop conditions
 

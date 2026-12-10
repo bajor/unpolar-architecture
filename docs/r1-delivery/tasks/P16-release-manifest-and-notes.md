@@ -27,9 +27,13 @@ entries into the release notes. (Training pipeline entries enter only in R2+.)
 
 ## Deliver
 
-1. Define the component version rule next to the changelog format in
-   `docs/architecture/11-versioning-architecture.md`, and the release step that
-   moves `Unreleased` entries under the new version heading.
+1. Use the component version rule next to the changelog format in
+   `et/unpolar/unpolar-architecture`'s
+   [Versions](../../11-versioning-architecture.md) (synced read-only under
+   `docs/architecture/11-versioning-architecture.md`; update
+   `unpolar-architecture` and `architecture.lock.json` first if any rule needs
+   clarification), and implement the release step that moves `Unreleased`
+   entries under the new version heading.
 2. Extend `release-manifest.json` of section 24.1 to one manifest per release:
    the app and its version and build, every component in the release with its
    version, source commit and whether it changed since that app's previous

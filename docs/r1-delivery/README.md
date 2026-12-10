@@ -138,12 +138,13 @@ encoding a choice. Publishing this backlog does not resolve those disagreements.
 2. Use each file's `depends_on` field as the dependency authority. The default
    is deliberately sequential: the preceding task must be accepted and merged
    through the authorized workflow. An implementation PR being open is not enough.
-   The exceptions are the branches that start after P16-bdd in another
-   repository (036a, 066c) or with other hardware (P17); they run beside the
-   main chain and join it where a card's `depends_on` names them. A follow-up
-   card waits for its source; the [follow-up protocol](bdd-follow-ups.md#order-and-execution)
-   sets which cards wait for the follow-up.
-   Each group P card also lists the earlier outputs it actually uses.
+   The five independent Day-1 roots (`P00`, `P00a`, `P01a`, `001`, and `066c`)
+   plus parallel feature/delivery branches (`036a` after `019`, `P17` after
+   `P16`+`017b`) run beside the main chain and join it where a card's
+   `depends_on` names them. A follow-up card waits for its source; the
+   [follow-up protocol](bdd-follow-ups.md#order-and-execution) sets which
+   cards wait for the follow-up. Each group P card also lists the earlier
+   outputs it actually uses.
 3. Produce one review-sized change per task. If it exceeds a 15-minute complete
    review, split it into explicitly linked subtasks before implementation; keep
    the original ID and update downstream prerequisites. Do not compress code or
@@ -201,12 +202,12 @@ Group P + Product (et/unpolar/unpolar):                  |
           ^               ^                              |
 [P00a]----+---------------+                              |
   |                                                      |
-[P02]-->[P07]-->[P08]-->[007]-->[018]-->[P09]-->[P10]    |
-                          |       |       ^              |
-                        [017a]----+-------+              |
-                          |                              |
-                        [017b]------------+              |
-                                          v              |
+[P03a]-->[P07]-->[P08]-->[007]-->[018]-->[P09]-->[P10]
+  ^       ^               |       |       ^  |
+  |       |             [017a]----+-------+  +-->[P03c] (leaf, +P01a)
+  |       |               |
+  |       |             [017b]------------+
+  |       |                               v
 [P03a]+[P08]+[P09]-->[P14]-->[P15]-->[P16]               |
 [P03a]+[P01a]-->[P03d] (leaf)                            |
                                 |                        |
@@ -216,28 +217,29 @@ Group P + Product (et/unpolar/unpolar):                  |
 [016]+[018]-->[017]-->[019]-->[P11]-->[P12]  |           |
                        |                     |           |
                       [P03b] (leaf)          v           |
-                                      [020]->[023]-->[026a]
-                                              |          |
+                                      [020]->[023]-->[026a] (+017b)
+                                              |   |      |
                                       [030]->..->[050]   |
-                                                   |     |
-Inference (et/unpolar/unpolar-inference, Day 1):   |     |
+                                              |          |
+                                            [025] (leaf) |
+Inference (et/unpolar/unpolar-inference, Day 1):         |
 [066c]->[066]->[066a]->[069]->[067]->[068]->[070]->[072]->[071]
   |                                                        |  |
   +->[066d] (leaf)   [066c]+[P01a]->[066g] (leaf)          |  v
-                     [066c]+[P01a]->[066i] (leaf)          | [069a]
+                     [066c]+[P01a]->[066i] (leaf)          | [069a] (+P01a)
   [071]+[017a]->[078]+[069a]+[017b]->[078a]-->[078b]       |
                                                 |          |
 Product integration & release:                  v          |
 [071]+[078b]+[022]--------------------------->[071a]-------+-->[072a]
-[072a]+[078b]->[078c]  [072a]->[073]->[073a]->[074]->[075]->[050b]->[076]
-                  |                                                   |
-[076]+[078c]+[026a]+[017b]----------------------------------------->[079]
-                                                                      |
-[079]->[057]->[058]->[060]->[061]->[061a]->[061b]->[062]->[062a]      |
-                                             ^               |        |
-                                           [P11]           [063]<--[P17]
-                                                             |
-                                                          [064]->[065]
+[072a]->[073]->[073a]->[074]->[075]->[050b]->[076]
+                                              |
+[076]+[026a]+[017b]------------------------->[079]-->[078c] (+078b)
+                                               |       |
+[079]+[078c]->[057]->[058]->[060]->[061]->[061a]->[061b]->[062]->[062a]
+                                                    ^               |
+                                                  [P11]           [063]<--[P17]
+                                                                    |
+                                                                 [064]->[065]
 
 Leaves (nothing waits for them):
   P03b, P03c, P03d, 025, 066d, 066g, 066i, 065.
@@ -261,7 +263,6 @@ into `P09`, and the skill sync of `015` into `P03`.
 - [P02 R1 component layout and owners](tasks/P02-r1-component-layout.md); inline spec [P02-bdd](tasks/P02-bdd-r1-component-layout.md)
 - [P03 Locked generic skills and discovery](tasks/P03-skill-lock-and-discovery.md); inline spec [P03-bdd](tasks/P03-bdd-skill-lock-and-discovery.md)
 - [P03a Verification skills review through POL-01](tasks/P03a-verification-skill-immutability.md); inline spec [P03a-bdd](tasks/P03a-bdd-verification-skill-immutability.md)
-- [P03c Performance report skill for the product repository](tasks/P03c-product-performance-report-skill.md); inline spec [P03c-bdd](tasks/P03c-bdd-product-performance-report-skill.md)
 - [P03d Pre-push performance-sync verification skill (`verify-performance-sync`) for the product repository](tasks/P03d-product-performance-sync-skill.md)
 - [P07 Component changelogs](tasks/P07-component-changelogs.md); inline spec [P07-bdd](tasks/P07-bdd-component-changelogs.md)
 - [P08 Changelog-to-scenario coverage (native tests)](tasks/P08-changelog-scenario-coverage.md); inline spec [P08-bdd](tasks/P08-bdd-changelog-scenario-coverage.md)
@@ -270,6 +271,7 @@ into `P09`, and the skill sync of `015` into `P03`.
 - [017b Self-hosted Buildkite device-lab and release workers](tasks/017b-buildkite-device-lab-workers.md)
 - [018 App and extension skeletons](tasks/018-apple-target-skeletons.md); inline spec [018-bdd](tasks/018-bdd-apple-target-skeletons.md)
 - [P09 Device performance history](tasks/P09-device-performance-history.md); inline spec [P09-bdd](tasks/P09-bdd-device-performance-history.md)
+- [P03c Performance report skill for the product repository](tasks/P03c-product-performance-report-skill.md); inline spec [P03c-bdd](tasks/P03c-bdd-product-performance-report-skill.md)
 - [P10 Per-app UX verification](tasks/P10-per-app-ux-verification.md); inline spec [P10-bdd](tasks/P10-bdd-per-app-ux-verification.md)
 - [P14 Shared checks and hooks](tasks/P14-shared-checks-and-hooks.md); inline spec [P14-bdd](tasks/P14-bdd-shared-checks-and-hooks.md)
 - [P15 Buildkite evidence gates](tasks/P15-buildkite-evidence-gates.md); inline spec [P15-bdd](tasks/P15-bdd-buildkite-evidence-gates.md)
@@ -380,8 +382,8 @@ All three cards are deferred; see [Deferred until after the talk](#deferred-unti
 - [075 Dim, reveal and combined revision refresh](tasks/075-dim-reveal-and-presentation.md); inline spec [075-bdd](tasks/075-bdd-dim-reveal-and-presentation.md)
 - [050b X and Instagram inference, dimming and global-disablement isolation](tasks/050b-x-instagram-inference-isolation.md)
 - [076 Memory guard and governor](tasks/076-memory-guard-and-governor.md); inline spec [076-bdd](tasks/076-bdd-memory-guard-and-governor.md)
-- [078c Take each engine release in the app](tasks/078c-take-each-engine-release.md); inline spec [078c-bdd](tasks/078c-bdd-take-each-engine-release.md)
 - [079 Inference performance and the scroll session](tasks/079-inference-performance-qualification.md); inline spec [079-bdd](tasks/079-bdd-inference-performance-qualification.md)
+- [078c Take each engine release in the app](tasks/078c-take-each-engine-release.md); inline spec [078c-bdd](tasks/078c-bdd-take-each-engine-release.md)
 
 ### J. Imported sites
 

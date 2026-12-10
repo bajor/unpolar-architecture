@@ -36,10 +36,10 @@ protection, and `unpolar-architecture` stays permanently alive without archival.
 2. Pin the full commit SHA of `et/unpolar/unpolar-architecture` `main` in
    protected `architecture.lock.json` (`ADR-0067`).
 3. Add `tools/repo sync-architecture` to copy the read-only reference snapshot
-   (`docs/` + `specs/`) into `docs/architecture/` for offline `TRACE-01` and
-   `WEB-01` checks (`GEN-01` fails if edited directly or out of sync with
-   `architecture.lock.json`). `unpolar-architecture` stays permanently live as
-   the project-wide orchestrator and is **never archived** (`ADR-0067`).
+   (`docs/`, including `docs/specs/`) into `docs/architecture/` for offline
+   `TRACE-01` and `WEB-01` checks (`GEN-01` fails if edited directly or out of
+   sync with `architecture.lock.json`). `unpolar-architecture` stays permanently
+   live as the project-wide orchestrator and is **never archived** (`ADR-0067`).
 4. Add root `AGENTS.md` and `CLAUDE.md` from the `agents/unpolar/` templates,
    Apache-2.0 `LICENSE` and a `Makefile` with `bootstrap`, `check-fast` and
    `check`. `make bootstrap` installs executable pre-commit (`make check-fast`)

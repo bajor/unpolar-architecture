@@ -22,8 +22,9 @@ Apply DRY (Don't Repeat Yourself) to behavior and rules, not just similar text.
 
 - None in the backlog. Create and qualify the generic skill in `bajor/skills`
   before P01; this does not authorize product-repository creation.
-- Read the installed `create-verification-skill` instructions before using it.
-  Missing access to that skill or its canonical repository blocks this task.
+- Read `skills/create-verification-skill/SKILL.md` from the cloned canonical
+  `github.com/bajor/skills` (`bajor/agents`) repository before using it.
+  Missing access to that repository or skill blocks this task.
 
 ## Deliver
 

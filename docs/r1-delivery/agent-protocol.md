@@ -82,9 +82,11 @@ override, optional gate or fake success command to escape this distinction.
 
 Task P01 establishes the real foundation pipeline, required host check and
 POL-01/PKG-01 maintainer block before the first product merge. Later foundation
-tasks extend those same mechanisms. Architecture tasks 001 to 005 run in the
-product repository after task P01, so they use its pipeline and documentation
-checks. A missing product pipeline is blocked, never an exception.
+tasks extend those same mechanisms. Architecture Group A tasks 001 to 005 and
+026c run directly in `et/unpolar/unpolar-architecture` starting on Day 1 under
+`verify-unpolar-architecture` and `verify-performance-sync`
+([ADR-0067](../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)),
+and task 008 synchronizes `architecture.lock.json` into `et/unpolar/unpolar`.
 
 ## Implementation and checks
 

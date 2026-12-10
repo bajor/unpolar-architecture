@@ -32,7 +32,7 @@ Every behavioral check carries `@task-062`; B1 also carries `@REQ-INFORMED-CONSE
 and B5 `@REQ-NO-COLLECTION` and `@REQ-FREE`.
 
 - **B1.** Given the release build, when its packaged legal documents are
-  compared with the versioned texts in `platform/apple/legal/`, then each
+  compared with the versioned texts in `platform/apple/shared/legal/`, then each
   digest matches the document set the consent record names, and one changed
   byte fails the check (LEGAL-01).
 - **B2.** Given the app and extension privacy manifests, when they are
@@ -44,7 +44,7 @@ and B5 `@REQ-NO-COLLECTION` and `@REQ-FREE`.
   dependency has its license text and notice, and a missing notice fails.
 - **B4.** Given the release build, when the privacy-policy URL it carries
   is compared with the URL and the policy version recorded in
-  `platform/apple/legal/`, then they match.
+  `platform/apple/shared/legal/`, then they match.
 - **B5.** Given the observed storage and traffic evidence of task 057, when
   the shipped documents and store declarations are compared with it, then
   they declare no data the developer collects, no account and no purchase.
@@ -53,16 +53,16 @@ and B5 `@REQ-NO-COLLECTION` and `@REQ-FREE`.
   user filters as shipped, say that settings and filters stay on each
   device, and claim no iCloud sync, model import, imported sites, export or
   training ([ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md)).
-- **B7.** Given `platform/apple/legal/app-privacy.yaml`, when it is read,
+- **B7.** Given `platform/apple/shared/legal/app-privacy.yaml`, when it is read,
   then it declares no iCloud storage, because R1 syncs nothing.
 
 ## Architecture checks
 
-- **A1.** Given `platform/apple/legal/app-privacy.yaml` and the privacy
+- **A1.** Given `platform/apple/shared/legal/app-privacy.yaml` and the privacy
   manifests, when LEGAL-01's release verification runs, then they match the
   collection observed under section 31.1.
 - **A2.** Given a fixture diff that changes a file under
-  `platform/apple/legal/`, when the protected-path policy check runs on it,
+  `platform/apple/shared/legal/`, when the protected-path policy check runs on it,
   then it reports the path as protected, so the change waits for a
   maintainer (POL-01).
 

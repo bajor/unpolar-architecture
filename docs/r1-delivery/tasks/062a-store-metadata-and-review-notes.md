@@ -22,7 +22,7 @@ EN/PL listings and step-by-step App Review Notes prevent avoidable Guideline
 ## Deliver
 
 1. Author versioned App Store Connect metadata in English and Polish under
-   `platform/apple/store/`: app name, subtitle, description, keywords, support
+   `platform/apple/shared/store/`: app name, subtitle, description, keywords, support
    URL, privacy policy URL (from task 061a) and R1 release notes, matching the
    shipped R1 inference-only scope (zero mention of collection, iCloud sync,
    model import, training or Premium).
