@@ -46,7 +46,7 @@ None.
 | Apple Developer Portal & App Store Connect | `018`, `031`, `P17`, `062`, `065` | `Apple Development` cert + configured `<TeamID>` / `$(TeamIdentifierPrefix)` (from Xcode provisioning profiles) + paired `iPad Air M3` (via USB cable or local network) ready; register `app.unpolar.*` App IDs, platform App Groups (`group.app.unpolar.shared` iOS/iPadOS, `<TeamID>.app.unpolar.shared` / `$(TeamIdentifierPrefix)app.unpolar.shared` macOS), `Apple Distribution` cert, App Store Connect records, and EU DSA trader/non-trader status declaration (Art. 30–31) before `018`/`P17`/`062`; execute the recommended early `018:81-85` TestFlight capability canary (`33.12`) right after `018` |
 | Owner legal identity & §31.9 signoff | `041`, `062`, `065` | Supply owner legal identity & contact details before `041` (Terms/Privacy Policy) and complete owner signoff on `legal/r1-free-release-assessment.yaml` (§31.9, `LEGAL-01`) before `062` |
 | Local `xcodebuild` / toolchain & external volume | `066c`, `010`, `017`, `018` | **Ready:** `apple-dev check` passes on the configured external APFS volume (`283.5 GiB` free), `Xcode 26.6`, `Swift 6.3.3`, `xcrun swift-format 6.3.0`, `swiftlint 0.65.1`, `ruff 0.17.6`, `ninja 1.13.2`, `xcodegen`, `cmake`, `node v25.8.2`, `pnpm 11.9.0`, `uv 0.11.7`, `pyright 1.1.414` |
-| `github.com/bajor/unpolar` (`../unpolar`) | `061a`, `061b`, `061c`, `061d`, `062`, `065` | Exists; note local `../unpolar` checkout is currently on `demo-select-answers-to-see` (keep separate from `../unpolar-app` and branch from `main` cleanly) |
+| `github.com/bajor/unpolar` (`../unpolar`) | `061b`, `061c`, `061d`, `062`, `065` | Exists; note local `../unpolar` checkout is currently on `demo-select-answers-to-see` (keep separate from `../unpolar-app` and branch from `main` cleanly) |
 
 ## Next Recommended Ticket(s)
 
@@ -55,7 +55,7 @@ Run `python3 .agents/skills/implement-next-r1-ticket/scripts/next_ticket.py --js
 **Recommended Day-1 Bootstrap Priority Order (Anti-Drift First):**
 
 1. **Parallel Day-1 entry points:** `P00` + `P00a` + `P00b` + `P01a` + `001` (`066c` starts right after `P00b`).
-2. **Inference anti-drift & skill gates before engine code:** run `066k` (`verify-inference-contract`) and `066i` (`verify-performance-sync`, after `066c` + Day-1 `P01a`) to unblock `066`, `066l` (locked generic skills after `066c` + `P00` + `P00a`) and `069p` (sandboxed macOS `.appex` Metal probe after `066k` + `066i`, unblocked without waiting for `017a`) to unblock `069`.
+2. **Inference anti-drift & skill gates before engine code:** run `066k` (`verify-inference-contract`) and `066i` (`verify-performance-sync`, after `066c` + Day-1 `P01a`) to unblock `066`, `066l` (locked generic skills after `066c` + `P00` + `P00a`) and `069p` (sandboxed macOS `.appex` Metal probe after `017a` + `066k` + `066i`) to unblock `069`.
 3. **Product anti-drift gates before features:** run `P01 -> P02 -> P03 -> P03a -> P03d` (after `P03a` + Day-1 `P01a`) + `P03e` (`verify-performance-sync` + `verify-r1-boundaries`) -> `P07` before product feature work (`007+`); `061c` (`verify-website-sync`) runs after `061b` before `061d`/`062`.
 
 Initial ready entry points (in README order):

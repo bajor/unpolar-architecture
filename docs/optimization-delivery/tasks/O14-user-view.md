@@ -32,10 +32,11 @@ at B0's and at the adopted latency.
    counts/timings only, never text.
 3. The share of visible posts decided in time, at B0 and with the adopted
    engine, from the scroll session of PERF-02 separately on X and Instagram.
-4. 33.8's sustained energy run (`2,100 s` on `floor-mac` via `caffeinate -dimsu`
-   + unprivileged `IOPSCopyPowerSourcesInfo` 1% + Power Profiler, no `sudo` /
-   `powermetrics`, and `Power Profiler` / `powerlog` + saturated `33.8` on
-   `floor-ipad` per `perf/budgets.yaml` and section 29.7, verifying continuous
+4. 33.8's sustained energy run (`2,100 s` on `floor-mac` using `caffeinate -dimsu`
+   with unprivileged `IOPSCopyPowerSourcesInfo` 1% steps and Power Profiler,
+   no `sudo` or `powermetrics`, and `Power Profiler` / `powerlog` + saturated
+   `33.8` on `floor-ipad` per `perf/budgets.yaml` and section 29.7, verifying
+   continuous
    on-device log timestamps) with the adopted engine, against B0's energy
    (Mac Metal vs. CPU reference comparison runs in
    [O15](O15-final-run.md) inside `unpolar-inference`; here measure `floor-mac`

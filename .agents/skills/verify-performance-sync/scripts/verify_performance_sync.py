@@ -171,26 +171,40 @@ def detect_watched_changes(arch_root: Path, perf_root: Path) -> tuple[str | None
     return src_commit, watched_hits, []
 
 
-def should_defer_branch_sync(arch_root: Path, perf_root: Path, branch_safe: bool) -> tuple[bool, list[str], str]:
-    """Return `(defer, watched_hits, branch)` when `--branch-safe` is on a feature branch touching watched paths."""
+def is_feature_branch(arch_root: Path, branch_safe: bool) -> tuple[bool, str]:
+    """Return `(branch_safe and HEAD != 'main', branch_name)`."""
     branch = current_branch_name(arch_root)
-    if not branch_safe or branch == "main":
-        return False, [], branch
-    _, watched_hits, errors = detect_watched_changes(arch_root, perf_root)
-    if errors:
-        return False, [], branch
-    return bool(watched_hits), watched_hits, branch
+    return (branch_safe and branch != "main"), branch
 
 
-def check_detect(arch_root: Path, perf_root: Path, branch_safe: bool = False) -> list[str]:
-    src_commit, watched_hits, errors = detect_watched_changes(arch_root, perf_root)
-    if errors:
-        return errors
+def defer_watched_sync(
+    arch_root: Path,
+    perf_root: Path,
+    branch_safe: bool,
+    sync_state: tuple[str | None, list[str], list[str]] | None = None,
+) -> tuple[bool, str, str | None, list[str], list[str]]:
+    """Shared deferral predicate and cached sync state for `detect` and `parity`."""
+    feature, branch = is_feature_branch(arch_root, branch_safe)
+    state = sync_state if sync_state is not None else detect_watched_changes(arch_root, perf_root)
+    src_commit, watched_hits, detect_errors = state
+    return feature, branch, src_commit, watched_hits, detect_errors
 
-    branch = current_branch_name(arch_root)
-    if watched_hits and branch_safe and branch != "main":
+
+def check_detect(
+    arch_root: Path,
+    perf_root: Path,
+    branch_safe: bool = False,
+    sync_state: tuple[str | None, list[str], list[str]] | None = None,
+) -> list[str]:
+    feature, branch, src_commit, watched_hits, detect_errors = defer_watched_sync(
+        arch_root, perf_root, branch_safe, sync_state
+    )
+    if detect_errors:
+        return detect_errors
+
+    if feature and watched_hits:
         print(
-            f"[detect] INFO: feature branch '{branch}' touches {len(watched_hits)} watched file(s) — "
+            f"[detect] INFO: feature branch '{branch}' has {len(watched_hits)} watched change(s) since {src_commit} — "
             "deferring detect gate until post-merge on main; run refresh-limits after merge"
         )
         return []
@@ -209,11 +223,11 @@ def check_detect(arch_root: Path, perf_root: Path, branch_safe: bool = False) ->
 
 
 def check_links(arch_root: Path, perf_root: Path, branch_safe: bool = False) -> list[str]:
-    defer, watched_hits, branch = should_defer_branch_sync(arch_root, perf_root, branch_safe)
-    if defer:
+    feature, branch = is_feature_branch(arch_root, branch_safe)
+    if feature:
         print(
-            f"[links] INFO: feature branch '{branch}' touches {len(watched_hits)} watched file(s) — "
-            "deferring unmerged-branch link check until post-merge on main"
+            f"[links] INFO: feature branch '{branch}' — deferring link check until post-merge on main "
+            "(unpolar-performance also links non-watched docs)"
         )
         return []
     errors: list[str] = []
@@ -247,11 +261,23 @@ def find_chart_row_limit(rows: list[dict[str, Any]], token: str) -> Any:
     return None
 
 
-def check_parity(arch_root: Path, perf_root: Path, branch_safe: bool = False) -> list[str]:
-    defer, watched_hits, branch = should_defer_branch_sync(arch_root, perf_root, branch_safe)
-    if defer:
+def check_parity(
+    arch_root: Path,
+    perf_root: Path,
+    branch_safe: bool = False,
+    sync_state: tuple[str | None, list[str], list[str]] | None = None,
+) -> list[str]:
+    feature, branch, _, watched_hits, detect_errors = defer_watched_sync(
+        arch_root, perf_root, branch_safe, sync_state
+    )
+    if feature and (detect_errors or watched_hits):
+        reason = (
+            "detect reported an ancestry/meta error"
+            if detect_errors
+            else f"{len(watched_hits)} watched change(s) since source_commit"
+        )
         print(
-            f"[parity] INFO: feature branch '{branch}' touches {len(watched_hits)} watched file(s) — "
+            f"[parity] INFO: feature branch '{branch}' ({reason}) — "
             "deferring unmerged-branch parity check until post-merge on main"
         )
         return []
@@ -397,7 +423,8 @@ def check_site(arch_root: Path, perf_root: Path, branch_safe: bool = False) -> l
             count = 0
         if count > 0:
             msg = f"`{perf_root}` has {count} unpushed commit(s) ahead of upstream"
-            if branch_safe:
+            feature, _ = is_feature_branch(arch_root, branch_safe)
+            if feature:
                 print(f"[site] INFO: {msg}")
             else:
                 errors.append(msg)
@@ -491,7 +518,7 @@ def main() -> int:
     parser.add_argument(
         "--branch-safe",
         action="store_true",
-        help="On feature branches (HEAD != main), verify source_commit ancestry only and defer watched-path sync until post-merge on main",
+        help="On non-main branches (HEAD != main), always enforce clean unpolar-performance site and source_commit ancestry, defer links, and defer watched-path detect/parity when watched changes or ancestry errors exist (runs strictly on main)",
     )
     args = parser.parse_args()
     arch_root = args.arch_root.resolve()
@@ -503,16 +530,25 @@ def main() -> int:
         perf_root = resolve_default_perf_root(arch_root)
 
     suites = ("doctor", "detect", "links", "parity", "site") if args.command == "all" else (args.command,)
+    sync_state = (
+        detect_watched_changes(arch_root, perf_root)
+        if any(s in suites for s in ("detect", "parity"))
+        else None
+    )
     results: dict[str, list[str]] = {}
     for suite in suites:
         if suite == "doctor":
             results[suite] = check_doctor(arch_root, perf_root)
         elif suite == "detect":
-            results[suite] = check_detect(arch_root, perf_root, branch_safe=args.branch_safe)
+            results[suite] = check_detect(
+                arch_root, perf_root, branch_safe=args.branch_safe, sync_state=sync_state
+            )
         elif suite == "links":
             results[suite] = check_links(arch_root, perf_root, branch_safe=args.branch_safe)
         elif suite == "parity":
-            results[suite] = check_parity(arch_root, perf_root, branch_safe=args.branch_safe)
+            results[suite] = check_parity(
+                arch_root, perf_root, branch_safe=args.branch_safe, sync_state=sync_state
+            )
         elif suite == "site":
             results[suite] = check_site(arch_root, perf_root, branch_safe=args.branch_safe)
 
