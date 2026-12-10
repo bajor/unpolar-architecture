@@ -65,8 +65,11 @@ on-device inference, with direct upstream links.
      exact three URLs above in both EN and PL output; (d) zero JavaScript,
      cookies, forms, embeds, or external resources (`WEB-01`, `STYLE-01`).
    - Update `github.com/bajor/unpolar`'s `.agents/skills/verify-website-sync/`
-     (from `061c`) for EN+PL legal digest parity and `basal` credits, and
-     republish the generated static site to `github.com/bajor/unpolar` `main`.
+     (from `061c`) for EN+PL legal digest parity and `basal` credits, leaving
+     the first live publish of the generated static EN+PL site to
+     `github.com/bajor/unpolar` `main` to `061b` once `P11` house-style tokens
+     are applied (while `make check-website` and synced `verify-website-sync`
+     fixtures pass here against `website/` build output).
 
 ## Inline behavioral checks (`@task-061d`)
 
@@ -92,10 +95,11 @@ shell fixtures, no external Gherkin runner):
 
 ## Architecture checks
 
-- **A1.** Given the synced `github.com/bajor/unpolar` checkout, when
-  `verify_website_sync.py all` runs on EN+PL pages and `basal` credits, then it
-  passes (`PASS`), and seeded removal of a Polish legal digest or a `basal`
-  link fails (`FAIL`).
+- **A1.** Given the generated `website/` output and the updated
+  `.agents/skills/verify-website-sync/` checkout in `github.com/bajor/unpolar`,
+  when `verify_website_sync.py all` runs against `061d` EN+PL pages and
+  `basal` credits, then it passes (`PASS`), and seeded removal of a Polish
+  legal digest or a `basal` link fails (`FAIL`).
 - **A2.** Given the app release archive, when inspected under `REL-01`, then no
   file from `website/` is bundled inside the app.
 

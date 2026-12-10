@@ -258,7 +258,7 @@ its measurement record. A profile's known app-side input/output contract and
 runtime envelope must match, not be redefined by the download. Canonical SHA-256 definitions (`RFC 8785` canonical JSON, UTF-8):
 
 - `input_contract_sha256`: SHA-256 of RFC 8785 JSON `{contract_version, profile, format, prompt_schema_version, min_post_token_allowance, max_empty_state_prompt_tokens, answer_count_range}` from `contract/VERSION` and `contract/profiles.yaml`.
-- `runtime_envelope_sha256`: SHA-256 of RFC 8785 JSON of the profile's `envelope` block in `contract/profiles.yaml` (`build.binary_sha256`, `n_ctx`, `n_batch`, `n_ubatch`, `n_threads`, `gpu_offload`, `kv_cache`, `flash_attn`, `load_mode`, `use_extra_bufts`, `lazy_mode`, `sequences_per_decode`, `n_rs_seq`, `n_seq_max`, `n_outputs_max`).
+- `runtime_envelope_sha256`: SHA-256 of RFC 8785 JSON of the profile's `envelope` block in `contract/profiles.yaml` (`build.binary_sha256`, `backend`, `metal`, `gpu_offload` when present, `load_mode`, `use_extra_bufts`, `kv_unified`, `flash_attn_type`, `lazy_mode`, `sequences_per_decode`, `n_rs_seq`, `n_seq_max`, `n_ctx`, `n_batch`, `n_ubatch`, `n_outputs_max`, `n_threads`, `state_reuse`).
 - `derivation_recipe_sha256`: SHA-256 of RFC 8785 JSON `{script_sha256, recipe_version, en_pl_quota_params, protected_tokens_sha256}` used by `decisions derive`.
 
 Every `*_path` names one unique listed blob; the provenance blob contains the

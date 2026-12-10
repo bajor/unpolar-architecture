@@ -26,10 +26,13 @@ status: Planned
    store (task 031). Keep consent strictly device-local (no iCloud sync in R1,
    ADR-0063).
 3. Expose current native authorization for callers, including revalidation before
-   any reading or filtering runs. Missing/corrupt/current-version mismatch is
-   not consent, except `NSFileReadNoPermissionError` (`NSCocoaErrorDomain` 257
-   while screen-locked), which propagates as `AppGroupStoreError.locked` ->
-   `SiteStatus.Paused(locked)` rather than `agreementMissing`.
+   any reading or filtering runs. Missing or current-version mismatch is
+   not consent (`agreementMissing`), whereas `NSFileReadNoPermissionError`
+   (`NSCocoaErrorDomain` 257 while screen-locked) propagates as
+   `AppGroupStoreError.locked` -> `SiteStatus.Paused(locked)` and corrupt or
+   unknown future-schema records propagate as `AppGroupStoreError.corrupt` ->
+   `SiteStatus.Paused(storageError)` ([section 6](../../06-plugin-architecture.md#activation-on-a-page),
+   tasks `038`/`058`) rather than silently mapping corruption to `agreementMissing`.
 
 ## Verification and evidence
 

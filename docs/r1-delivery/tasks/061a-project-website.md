@@ -64,13 +64,14 @@ already holds for the release, so it cannot state something the app does not.
    the public repository `github.com/bajor/unpolar`, served at
    <https://bajor.github.io/unpolar/> ([section 5.1](../../05-monorepo.md#51-repository-set)).
    In this task, keep the built site inside `et/unpolar/unpolar` (`tools/repo
-   website` and `make check-website`, `WEB-01`), leaving the first live push to
-   `github.com/bajor/unpolar` `main` (and removal of legacy JS/Playwright files
-   `site/*.js`, `site/vendor/p5.min.js`, `LICENSE-p5.js.txt`, `playwright.config.js`,
-   `tests/browser/*`) to task `061b` once `P11`'s generated CSS tokens are
-   included so `github.com/bajor/unpolar`'s `make check` (`check_style.py`)
-   passes on the first published commit. Task 062 uses the site's Privacy Policy
-   page as the public privacy-policy URL.
+   website` and `make check-website`, `WEB-01`), leaving legacy JS/Playwright
+   cleanup and sync-guard installation on `github.com/bajor/unpolar` to `061c`,
+   Polish translations + `basal` credits to `061d`, and the first live push
+   of the finished styled site to `github.com/bajor/unpolar` `main` to task
+   `061b` once `P11`'s generated CSS tokens are included so
+   `github.com/bajor/unpolar`'s `make check` (`check_style.py`) passes on
+   the first published commit. Task 062 uses the site's Privacy Policy page as
+   the public privacy-policy URL.
 
 ## Verification and evidence
 

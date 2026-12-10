@@ -35,8 +35,8 @@ status: Planned
    declaration for EU storefront publication, and the current App Privacy record.
 3. After reconciling `platform/apple/shared/legal/` texts (`en` and `pl`) and
    incorporating task `061`'s finalized user guide link, trigger an explicit
-   rebuild and republish of `github.com/bajor/unpolar` (the task `061a`/`061d`
-   site, preserving default EN `/`, `/pl/` switch, and `basal` credits) so
+   rebuild and republish of `github.com/bajor/unpolar` (the task `061a`/`061d`/`061b`
+   site, preserving default EN `/`, `/pl/` switch, house style, and `basal` credits) so
    the live hosted English and Polish Privacy Policy pages match packaged
    document digests before checking the live public privacy-policy URL. Keep
    publishing/access needs explicit and outside app data flow.

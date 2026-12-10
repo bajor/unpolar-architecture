@@ -75,7 +75,8 @@ status: Planned
    per-platform `blobs[]` including GGUF and `provenance_path`, `audience: "public"`,
    `trained_filters: []`, optional `key_id` and no R2 `release.sig` before
    `MODEL-06`, binding `input_contract_sha256`, `runtime_envelope_sha256`,
-   `derivation_recipe_sha256`, `min_app_version`, `min_os_versions`
+   plus `derivation_recipe_sha256` solely for `ios-decision` where
+   `derivation != "none"`, `min_app_version`, `min_os_versions`
    (`["ios", "ipados"]` for `ios-decision`; `["macos"]` for `macos-decision`),
    `engine_load_increment_bytes` / `ledger_load_increment`, and all pinned
    basal metadata files from `Remek/basal-omni-pico` `f5984597` and

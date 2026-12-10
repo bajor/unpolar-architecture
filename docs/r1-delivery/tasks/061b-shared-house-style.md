@@ -44,13 +44,12 @@ superlogical.com. This card moves them into the product repository.
    does not parse, or an at-rule the check does not know, fails.
 3. Count tokens across the extension and the website together: a token both
    use counts once, and together they stay within the limits.
-4. Give the build that tasks 061a and 061d prepared the generated tokens, remove legacy
-   JavaScript and Playwright files on `github.com/bajor/unpolar` `main`
-   (`site/*.js`, `site/vendor/p5.min.js`, `LICENSE-p5.js.txt`,
-   `playwright.config.js`, `tests/browser/*`), update its `Makefile`/CI to run
-   zero-JS static HTML/CSS checks (`WEB-01`), and perform the first authorized
-   publish to `github.com/bajor/unpolar` `main` so that repository's own
-   `make check` (`check_style.py`) passes on the published site.
+4. Give the EN+PL site build that tasks 061a and 061d prepared the generated
+   tokens, verify `github.com/bajor/unpolar` `main` remains free of the legacy
+   JS/Playwright files removed in `061c`, and perform the first authorized
+   publish of the finished EN+PL static site to `github.com/bajor/unpolar`
+   `main` so that repository's own `make check` (`check_style.py` and
+   `verify_website_sync.py all`) passes on the live published site.
 
 ## Verification and evidence
 

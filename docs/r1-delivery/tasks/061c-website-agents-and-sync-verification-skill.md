@@ -39,23 +39,30 @@ scripts/styles before App Store declarations (`062`) are finalized.
 2. Create `.agents/skills/verify-website-sync/` inside `github.com/bajor/unpolar`
    (with `SKILL.md` and stdlib Python `scripts/verify_website_sync.py` supporting
    `doctor`, `legal-parity`, `r1-scope`, `static-hygiene`, and `all`):
-   - Check SHA-256 digest parity between published legal pages (`en` in `061c`,
-     extended to `en` + `pl` and `basal` credits in `061d`) and the pinned
-     source digests emitted by `061a`/`061d` from `et/unpolar/unpolar` (`WEB-01`).
+   - Remove legacy JavaScript and Playwright files (`site/*.js`,
+     `site/vendor/p5.min.js`, `LICENSE-p5.js.txt`, `playwright.config.js`,
+     `tests/browser/*`) on `github.com/bajor/unpolar` `main` and switch its
+     `Makefile`/CI to static hygiene + `verify_website_sync.py` (while leaving
+     the first full styled EN+PL site publish to `061b`).
+   - Check SHA-256 digest parity between published/staged legal pages (`en` in `061c`
+     fixtures, extended to `en` + `pl` and `basal` credits in `061d` and live
+     published pages in `061b`) and the pinned source digests emitted by
+     `061a`/`061d` from `et/unpolar/unpolar` (`WEB-01`).
    - Fail on any `<script>` tag, `<form>`, third-party host resources, legacy JS
      or Playwright files (`site/*.js`, `p5.min.js`), or forbidden
-     R2/Premium/iCloud/collection strings in published R1 pages (`LEGAL-01`,
+     R2/Premium/iCloud/collection strings in published/staged R1 pages (`LEGAL-01`,
      `WEB-01`).
    - Run `make check` (`scripts/check_style.py` and static HTML/CSS checks; no
-     legacy `npm test` Playwright runner) and fail non-zero on any violation.
+     legacy `npm test` Playwright runner) on the cleaned repository and staged
+     fixtures and fail non-zero on any violation.
 
 ## Inline behavioral checks (`@task-061c`)
 
 Implement directly inside `061c`'s PR using native tests (`pytest` / shell
 fixtures, no external Gherkin runner):
 
-- **B1.** Clean R1 website state synced with `061a` legal digests exits `0`
-  (`Overall: PASS (total_errors=0)`).
+- **B1.** Clean R1 staged/fixture website state synced with `061a` EN legal digests
+  exits `0` (`Overall: PASS (total_errors=0)`).
 - **B2.** Seeded negative proofs on disposable fixtures: a mismatched legal
   digest, an external `<script src="https://...">`, or an R2 `"CloudKit"` /
   `"collection"` claim on an R1 page makes `verify_website_sync.py all` exit
