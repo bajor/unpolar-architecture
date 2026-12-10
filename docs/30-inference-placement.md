@@ -321,8 +321,8 @@ From M-2026-11-11 and basal's own measurement; PERF-08 enforces the
 | Backend | iOS and iPadOS | macOS | Evidence |
 |---|---|---|---|
 | llama.cpp CPU, mapped, repacking off, one sequence per decode | **Default** | **Not a profile backend.** The Metal-free Mac build is the CPU reference that `decisions check` and `bench/` run beside the Metal build for comparison only; the app never links it (30.4) | **[measured]** iOS `pico-t` peak 118.3 MB with the 30.3 envelope (M-2026-11-24). The Mac pico peaks of 248 MB with one sequence and 414 MB with 8 were taken with Metal linked (30.4), so the CPU reference itself is unmeasured |
-| llama.cpp Metal | **Forbidden, and excluded from the build** | **Candidate default [assumption, ADR-0064]:** `GGML_METAL=ON` with every layer and the KV cache on the GPU vs `GGML_METAL=OFF` CPU+BLAS is decided by the floor Mac handler benchmark in card 078 ([ADR-0037](adr/0037-inference-repository.md) decision 2, 30.4) | **[measured]** iPad: GPU selected, no first logits (M-2026-11-11). **[measured, M-2026-11-24/REPORT.md lines 163 vs 175–176]** `n_gpu_layers` 0 links Metal, charges 74 to 76 MB and was **slower** (`460 ms/question`) than Metal off (`134–169 ms/question`), retracting the earlier 1.5x claim ([ADR-0064](adr/0064-architecture-review-hardening.md)). Every layer on the GPU (`n_gpu_layers -1`) is unmeasured |
-| Accelerate BLAS (`GGML_BLAS` with the Apple vendor) | **On** | **On**, for any operation left on the CPU and in the CPU reference | **[measured]** M-2026-11-24: on the floor iPad it costs about 27 MB of peak and gives 1.9 to 2.8 times the speed, so `pico-t` is 118.3 MB and 2,930 ms per item with it against 91.6 MB and 5,427 ms without |
+| llama.cpp Metal | **Forbidden, and excluded from the build** | **Default [measured feasibility, M-2026-12-09]:** `GGML_METAL=ON` with `n_gpu_layers = -1` (all 25/25 layers on `MTL0`) and `n_ubatch = 128` is 2.49x–3.12x faster than CPU+BLAS; in-handler qualification (card 078) confirms wired pages and handler peak ([ADR-0037](adr/0037-inference-repository.md) decision 2, 30.4) | **[measured]** iPad: GPU selected, no first logits (M-2026-11-11). **[measured, [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md)]** Floor Mac (`Mac16,12`, M4): Metal `n_gpu_layers = -1` runs 3 filters `s256` in `337.1 ms` (`224.9 MiB` / `235.8 MB` peak at `u128`) and `328.3 ms` (`u512`) vs `818.5 ms` CPU `u512` / `1,068.3 ms` CPU `u64`, passes `MODEL-05` (`0.0017 <= 0.01`, 100% argmax) and `DEC-03` (`0.00`); Metal linked at `n_gpu_layers = 0` is slower (`1,358.4 ms`, `255.0 MiB`) than CPU-only |
+| Accelerate BLAS (`GGML_BLAS` with the Apple vendor) | **On** | **On**, for any operation left on the CPU and in the CPU reference | **[measured]** M-2026-11-24 and [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md): on the floor iPad it costs `25.6 MiB` (`26.8 MB`) steady peak (`113.4` vs `87.8 MiB`) and gives 1.92x–2.39x the speed on Q8_0 (`2,817` vs `5,593 ms` for 10 filters `s256`, `1,116` vs `2,141 ms` for 1 filter), releases cleanly on context/model free (`5.70 MiB` in `33.4`), and passes `33.4` inside the iPad Safari handler at `107.89 MiB` (`113.13 MB`) peak |
 | Several sequences in one `llama_decode` | **Forbidden** | **Forbidden** | **[verified]** non-finite logits for pico (30.1) |
 | llama.cpp weight repacking, `mlock`, memory mapping off | **Forbidden** | **Forbidden** | **[measured]** repacking replaced 506 MiB of mapped weights with a 761.88 MiB copy in process memory (977 MB after load instead of 177 MB, peak 1,009 to 1,165 MB) and made prefill about 10 times slower |
 | Core ML, any compute unit | Not used | Not used | No basal model ships a Core ML export, which was still true on 2026-11-26 (30.1); the encoder rows of M-2026-11-11 stay as history. A measured conversion of pico would be a later engine (ADR-0037) |
@@ -473,7 +473,7 @@ the iPhone and iPad default until those are settled; the measurable ones are
 | Model | `Remek/basal-omni-pico-GGUF`, file `basal-omni-pico-Q8_0.gguf`, 811,843,104 bytes, SHA-256 `f8ef7349c730fca055c01255cdaa5c7b94848285d634b61996bbde5835437354` **[measured; verified unchanged at revision `f13a8cd5`]**, unchanged: no adapter, head or question is baked into the stock model |
 | Role | The primary model: the only model trained or fine-tuned, and the parent of every `ios-decision` artifact (8.10) |
 | Why pico | Only commercially usable basal file under the 900 MB artifact cap (30.1); Werdykt 0.660 against 0.618 for basal-2.0-mini **[verified, basal README]**; the model basal's fine-tuning guide tested end to end on a Mac. Trade-off: out of domain its calibrated answers are overconfident (ECE 0.138 on Werdykt **[verified, pico card]**); the user's thresholds apply to these probabilities (30.5) |
-| Runtime | llama.cpp release `b12110`, built from source and pinned by the binary's SHA-256 through `BasalRuntime` (30.2) ([ADR-0037](adr/0037-inference-repository.md) decision 2). Temperatures from the model's `CALIBRATION.json` (the GGUF repository's `CALIBRATION.gguf.json` holds the same temperatures **[verified]**), one option order as the file states. **[assumption, ADR-0064]** Metal (`GGML_METAL=ON`, `n_gpu_layers=-1`, 74–76 MB backend cost) vs CPU+BLAS (`GGML_METAL=OFF`) and `n_ubatch` (`64`/`128`/`512`) are unmeasured for the R1 Mac build (the earlier 1.5x Metal speedup claim was retracted after auditing M-2026-11-24/REPORT.md lines 163 vs 175–176); [the handler checks below](#the-metal-build-in-the-safari-handler) select and qualify the faster backend within the 730 MB cap |
+| Runtime | llama.cpp release `b12110`, built from source and pinned by the binary's SHA-256 through `BasalRuntime` (30.2) ([ADR-0037](adr/0037-inference-repository.md) decision 2). Temperatures from the model's `CALIBRATION.json` (the GGUF repository's `CALIBRATION.gguf.json` holds the same temperatures **[verified]**), one option order as the file states. **[measured feasibility, [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md)]** Metal (`GGML_METAL=ON`, `n_gpu_layers=-1`, `n_ubatch=128`) offloads all 25/25 layers to `MTL0`, runs 2.49x–3.12x faster than CPU+BLAS (`337.1 ms` vs `818.5–1,068.3 ms` for 3 filters `s256`), peaks at `224.9 MiB` (`235.8 MB`), passes `MODEL-05` (`0.0017 <= 0.01`) and `DEC-03` (`0.00`), and compiles shaders in `4.67 s` on first launch (`155–168 ms` warm); [the handler checks below](#the-metal-build-in-the-safari-handler) qualify it inside the Safari handler and verify wired pages |
 | Envelope | `load_mode = MMAP`, `use_extra_bufts = false`, `kv_unified` on, `n_ctx` 2,048, `n_batch` and `n_ubatch` 512 and 4 threads **[measured configuration, M-2026-11-11]**; `n_seq_max` 2, `n_outputs_max` 2 and one sequence per `llama_decode` **[measured, M-2026-11-24]**; the `gpu_offload` settings of 30.2 **[design choice]**. The M-2026-11-11 rows and the Mac rows of M-2026-11-24 were taken with the prebuilt XCFramework, which links Metal and assigns part of the graph to it even at `n_gpu_layers` 0, so they are neither CPU-only rows nor rows of the R1 build, and the qualifying tier re-measures every Mac value on the R1 build (30.10) |
 | Request | One format-2 prompt per asked filter: the template and system message, the item text as the state, the filter's question and options, and the prefill `{"answer": "` (30.5) |
 | Memory | 1 sequence: 177 MB after load, peak 234 to 248 MB. 8 sequences: 325 MB after load, peak 390 to 414 MB **[measured, with Metal linked at `n_gpu_layers` 0]**. 2 sequences and every layer on the GPU are unmeasured; the ledger in 29.4 adds the Metal backend and the GPU's use of the weight mapping and totals 329.6 MB against the 730 MB cap |
@@ -493,14 +493,19 @@ encoder), general LLMs (not basal, REQ-BASAL-MODELS).
 
 ### The Metal build in the Safari handler
 
-**[design choice, amended 2026-12-09 by ADR-0064]** The earlier 1.5 times
-Metal speed-up claim was retracted after auditing
-[M-2026-11-24/REPORT.md](measurements/2026-11-24-decision-runtime-spike/REPORT.md)
-lines 163 vs 175–176 (where Metal active at `n_gpu_layers` 0 took `460 ms/q`
-vs `134–169 ms/q` with Metal off). Only the 74 to 76 MB Metal backend charge
-was measured; full GPU offload (`n_gpu_layers -1`) vs CPU+BLAS across
-`n_ubatch` `64`/`128`/`512` is unmeasured and must be benchmarked on the
-floor Mac before locking `profiles.yaml` (30.10, BUDGET-03).
+**[measured feasibility, [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md)]**
+Full Metal GPU offload (`GGML_METAL=ON`, `n_gpu_layers = -1`, all 25/25 layers
+on `MTL0`) was benchmarked on the floor Mac (`Mac16,12`, M4) against the
+Metal-free CPU+BLAS build across `n_ubatch = 64, 128, 512`. Metal is
+**2.49x–3.12x faster** than CPU+BLAS (`337.1 ms` and `224.9 MiB` / `235.8 MB`
+peak at `n_ubatch = 128` for 3 filters `s256` vs `818.5 ms` CPU `u512` and
+`1,068.3 ms` CPU `u64`; `659.4 ms` vs `1,808.3 ms` for 10 filters), passes
+`MODEL-05` (`max_abs_diff = 0.001704 <= 0.01`, 100% argmax agreement) and
+`DEC-03` (`0.00e+00`), and confirms why `M-2026-11-24` saw a slowdown when
+Metal was linked at `n_gpu_layers = 0` (`1,358.4 ms`, `255.0 MiB`). The
+qualifying checks below still run inside the real Safari extension handler to
+confirm handler peak, cold shader load (`4,665 ms` first run after build,
+`155–168 ms` warm), and wired pages (30.10, BUDGET-03).
 
 The Mac build qualifies through these checks. The inference repository's
 `bench/` runs them through the production `BasalRuntime` in a real Safari

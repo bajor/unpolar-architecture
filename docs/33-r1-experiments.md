@@ -143,6 +143,17 @@ alternative for iPhone and iPad.
 - **If it fails.** The difference becomes a ledger entry; if it pushes the
   total over the cap, 33.3's failure branch applies. This harness is the seed of
   the inference repository's `bench/` (ADR-0037).
+- **Where it stands [measured, 2026-12-10].** **Floor iPad Air M3: PASSED**
+  ([M-2026-12-09](measurements/2026-12-09-review-measurements/index.md)). Inside
+  the real `SafariWebExtensionHandler` (`pid = 2401`, `entry_point = content-script`,
+  `GGML_METAL=OFF, GGML_BLAS=ON`), `pico-t-Q8_0.gguf` (`s256`, 10 filters,
+  `n_ubatch = 64`) peaked at **`107.89 MiB` (`113.13 MB`)** against the
+  measured `180.00 MiB` (`188.74 MB`) Jetsam cap (`72.11 MiB` headroom;
+  `16.87 MB` under the 130 MB cap; `5.5 MiB` lower than the app process),
+  finished in `2,924.2 ms`, matched the app process bit-for-bit (`0.00e+00`),
+  and returned to `5.70 MiB` (`5.98 MB`) after freeing the context and model.
+  **Floor iPhone Air (`iPhone18,4`) remains open** and is still required before
+  qualifying `ios-decision`.
 
 ## 33.5 The capture tokenizer beside the engine
 
@@ -230,6 +241,16 @@ alternative for iPhone and iPad.
   in characters, and the window and the limits are sized for Polish
   ([ADR-0053](adr/0053-english-and-polish-filters.md)). The re-run at five
   answers measures that pair with the set's most costly characters.
+- **Where it stands [measured, 2026-12-09].** Re-run completed with real Polish
+  diacritics (`bytes_per_char = 1.0795`) and 5 answers
+  ([M-2026-12-09](measurements/2026-12-09-review-measurements/index.md)). A
+  real Polish max 5-answer filter (`292 + 5x60` chars) costs `350 pico-t`
+  tokens: a **`1,200`-char (`1,293 B`)** state fits at `901/1,024` tokens
+  (`123` headroom), `1,400` chars fits at `993/1,024`, and `1,600` chars
+  overflows (`1,076`). An adversarial 300 + 5x60 filter of dense allowed
+  diacritics (`ŹĆŃŚĄĘŁÓŻ`) costs **`1,081` tokens at 0-char state**, proving
+  exact `pico-t` token-budget validation at filter save ([ADR-0064](adr/0064-architecture-review-hardening.md))
+  is mandatory alongside character limits.
 
 ## 33.8 Energy of a sustained inference session
 

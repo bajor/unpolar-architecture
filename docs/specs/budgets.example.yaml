@@ -81,12 +81,16 @@ capture_profile:
   version: 1
   # Model-independent state/storage window in UTF-8 bytes and Unicode chars
   # (ADR-0064); no standalone capture tokenizer is needed beside the engine.
-  storage_char_limit: {value: null, cites: null}
-  item_text_byte_cap: {value: null, cites: null}
+  # M-2026-12-09 (33.7 re-run at 5 answers with real Polish diacritics):
+  # 1,200 chars (1,293 UTF-8 B) totals 901 pico-t tokens (123 headroom);
+  # 1,400 chars (1,508 UTF-8 B) totals 993 (31 headroom); 1,600 overflows (1,076).
+  # Owner locks final values in task 026c.
+  storage_char_limit: {value: null, design_candidate: 1200, cites: docs/measurements/2026-12-09-review-measurements/index.md}
+  item_text_byte_cap: {value: null, design_candidate: 1400, cites: docs/measurements/2026-12-09-review-measurements/index.md}
 decision_runtime:
   definition: docs/30-inference-placement.md#305-filters-at-inference
   spike: docs/30-inference-placement.md#3010-the-decision-runtime-spike
-  spike_status: feasibility_tier_run_2026-11-24, qualifying_tier_not_run
+  spike_status: feasibility_tier_run_2026-11-24_and_2026-12-09, ipad_33_4_handler_passed_2026-12-10, iphone_33_4_handler_open
   # Product budgets derived from the engine's measured cost per item and
   # confirmed by PERF-01 in this product's handler. The envelope, state reuse
   # and the iOS model are the pinned contract's (decision-profiles.example.yaml).
@@ -101,9 +105,13 @@ decision_runtime:
     history: performance/measurements
   # Feasibility tier only (section 30.10): chooses candidates, sets nothing.
   feasibility:
-    cites: [docs/measurements/2026-11-24-decision-runtime-spike/index.md, docs/measurements/2026-11-27-floor-iphone/index.md]
+    cites: [docs/measurements/2026-11-24-decision-runtime-spike/index.md, docs/measurements/2026-11-27-floor-iphone/index.md, docs/measurements/2026-12-09-review-measurements/index.md]
     devices: [MacBook Air M4, iPad Air 11-inch M3, iPhone Air]
-    item_ms_ten_filters_ipad: 2930
+    item_ms_ten_filters_ipad_app: 2817
+    item_ms_ten_filters_ipad_handler_33_4: 2924
+    peak_mb_ipad_handler_33_4: 113.13  # 107.89 MiB vs 180.00 MiB (188.74 MB) measured Jetsam limit
+    item_ms_three_filters_mac_metal_u128: 337
+    peak_mb_mac_metal_u128: 235.8  # 224.9 MiB
     per_question_ms_mac_ipad: 170
     per_question_ms_floor_iphone: [225, 270]
     cost_model: state_prefill(S) + N * per_question_ms

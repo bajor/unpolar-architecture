@@ -187,6 +187,34 @@ June 2027 schedule and task ordering.
       `unpolar-inference` stays separate; `unpolar-pin-bump` (`078c`) changes
       from hourly auto-merge to manual/weekly bumps.
 
+## Follow-up measurements (2026-12-09 and 2026-12-10 UTC)
+
+Four targeted measurements recorded in
+[M-2026-12-09](../measurements/2026-12-09-review-measurements/index.md)
+verified and narrowed the open runtime items from this ADR:
+
+- **Item 3 (`33.4` and `O07`):** `33.4` ran inside the real
+  `SafariWebExtensionHandler` on the physical floor iPad Air M3 (`iPad15,3`,
+  iPadOS 26.6.2) and **passed**: peak `107.89 MiB` (`113.13 MB`) against the
+  measured `180.00 MiB` (`188.74 MB`) Jetsam cap (`72.11 MiB` headroom),
+  `2,924.2 ms` for 10 filters (`s256`), `0.00` probability diff vs the app
+  process, and clean release to `5.70 MiB` (`5.98 MB`) after freeing the model.
+  Separately, `GGML_BLAS=OFF` freed `25.6 MiB` (`113.4 -> 87.8 MiB`) at a
+  `1.99x` Q8_0 latency cost (`2,817 -> 5,593 ms`) and `0.025–0.031` probability
+  delta vs Accelerate BLAS. Physical **floor iPhone Air** `33.4` remains open.
+- **Item 4 (Mac Metal vs CPU):** Full Metal offload (`n_gpu_layers = -1`) on
+  the floor Mac (`Mac16,12`, M4) is **2.49x–3.12x faster** than CPU+BLAS
+  (`337.1 ms` and `224.9 MiB` / `235.8 MB` peak at `n_ubatch = 128` for 3
+  filters `s256` vs `818.5 ms` CPU `u512`), passes `MODEL-05` (`0.0017 <= 0.01`,
+  `100%` argmax) and `DEC-03` (`0.00`), and confirms `n_gpu_layers = 0` with
+  Metal linked is strictly slower (`1,358.4 ms`) than CPU-only.
+- **Items 6 and 7 (`33.7` real Polish diacritics at 5 answers):** Confirmed
+  that adversarial ADR-0053 diacritic strings (`ŹĆŃŚĄĘŁÓŻ`, 300 + 5x60 chars)
+  consume `1,081 pico-t` tokens with a 0-char post (proving token-fit validation
+  at filter save is mandatory), while real Polish max 5-answer filters fit a
+  `1,200`-char (`1,293 B`) window at `901/1,024` tokens (`123` headroom) and
+  `1,400` chars at `993/1,024` (`1,600` overflows at `1,076`).
+
 ## Consequences and verification
 
 - Every affected section, ADR, spec under `docs/specs/`, agent guide under

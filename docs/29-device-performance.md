@@ -456,19 +456,25 @@ and from the product ledger.
 | Thermal state serious or critical; Low Power Mode on | Pause inference (user can opt back in for Low Power Mode) |
 | Model larger than the profile cap | `ArtifactValidation` rejects it; never loaded (MODEL-03) |
 
-**[verified, M-2026-11-27; design choice, 2026-12-09]** Raw telemetry
+**[verified, M-2026-11-27 and M-2026-12-09; design choice, 2026-12-09]** Raw telemetry
 (`iphone-candidate-d-1.jsonl` lines 6 and 13: `112.71 MB` post-decode vs
-`112.84 MB` peak, `113.25 MB` at end) proves `ggml-blas` retains its
-`26.9 MB` work buffer between items until context destruction. With the
-product's `6.0 MB` steady entries, steady between-items footprint on iOS is
-`~118.7–125.2 MB`, above both 80% (`104 MB`) and 90% (`117 MB`) of the
+`112.84 MB` peak, `113.25 MB` at end) and the direct `GGML_BLAS=ON` vs `OFF`
+build pair on the floor iPad ([M-2026-12-09](measurements/2026-12-09-review-measurements/index.md):
+`113.4` vs `87.8 MiB` peak, `-25.6 MiB` / `-26.8 MB` at `1.99x` Q8_0 slowdown)
+prove `ggml-blas` retains its ~26.8 MB work buffer between items until context
+destruction (and releases it cleanly on unload: `5.70 MiB` post-free in `33.4`).
+With the product's `6.0 MB` steady entries, steady between-items footprint on
+iOS is `~118.7–125.2 MB`, above both 80% (`104 MB`) and 90% (`117 MB`) of the
 `130 MB` cap. Flat cap percentages would therefore clear the cache and unload
 the model after every post. Thresholds are anchored instead to available
 headroom (`os_proc_available_memory()` / `cap - 4 MB`), and `n_ubatch = 128`
-(`127.68 + 6.0 = 133.68 MB > 130 MB`) is dropped for R1
-([ADR-0064](adr/0064-architecture-review-hardening.md)). If real handler
-measurement (`33.4`) leaves less than `6 MB` headroom, card `O07` (replacing
-the `26.9 MB` BLAS buffer with direct Q8_0 matmul) pulls into R1.
+(`127.68 + 6.0 = 133.68 MB > 130 MB` on the floor iPhone) is dropped for R1
+([ADR-0064](adr/0064-architecture-review-hardening.md)). Experiment `33.4` in
+the real `SafariWebExtensionHandler` on the floor iPad Air M3 **passed** at
+`107.89 MiB` (`113.13 MB`) peak against the measured `180.00 MiB` (`188.74 MB`)
+Jetsam limit (`72.11 MiB` headroom, `16.87 MB` under the 130 MB cap); if floor
+iPhone `33.4` leaves less than `6 MB` headroom under 130 MB, card `O07` pulls
+into R1.
 
 **[measured, 2026-11-27] The latency trigger is the right one, and its
 budget must be the sustained figure.** On the floor iPhone a continuous
