@@ -23,3 +23,9 @@ repository:
   relative links and `#anchor` slugs, specs and `REQ-*` completeness, R1 DAG
   topological readiness, and R1 pre-implementation walls before every push or
   trail change.
+- [`verify-performance-sync`](verify-performance-sync/SKILL.md): checks before
+  every push whether any performance-related file changed since
+  `unpolar-performance`'s `data/meta.json` `source_commit`, verifies links and
+  budget parity against `docs/specs/budgets.example.yaml`, runs `make check` in
+  `../unpolar-performance`, and requires syncing via `refresh-limits` when out
+  of sync.

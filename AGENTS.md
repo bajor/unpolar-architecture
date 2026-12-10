@@ -48,11 +48,16 @@ architecture update, `et/unpolar/unpolar` syncs a pinned read-only copy into
 
 ## Checks before you finish
 
-- Run the project verification skill
+- Run the project verification skills
   [`.agents/skills/verify-unpolar-architecture/SKILL.md`](.agents/skills/verify-unpolar-architecture/SKILL.md)
   (`verify_architecture.py all --evidence-dir /tmp/verify-unpolar-architecture-proof`
-  and `next_ticket.py --check`) plus any other matching verification skill
-  before pushing, opening a PR, or merging an Entire trail change.
+  and `next_ticket.py --check`) and
+  [`.agents/skills/verify-performance-sync/SKILL.md`](.agents/skills/verify-performance-sync/SKILL.md)
+  (`verify_performance_sync.py all --evidence-dir /tmp/verify-performance-sync-proof`)
+  plus any other matching verification skill before pushing, opening a PR, or
+  merging an Entire trail change. If any performance-related file changed,
+  `github.com/bajor/unpolar-performance` must be checked and updated via its
+  `refresh-limits` skill before pushing here.
 - Zero broken relative links or `#anchor` fragments across all Markdown files.
 - Every REQ ID used anywhere is defined in the docs/02 table, and every active R1
   `REQ-*` has an active R1 card or inline `-bdd` spec.
@@ -67,9 +72,10 @@ architecture update, `et/unpolar/unpolar` syncs a pinned read-only copy into
 Run `entire status --json` and read `entire agent-help <command>` before trail
 operations. Capture is enabled and checkpoint push is manual; do not change
 setup or auth. Before pushing or creating a trail change, run
-`.agents/skills/verify-unpolar-architecture/SKILL.md` (and any other matching
-verification skill) on the final tree and record its result and any unavailable
-check in the trail description. Post review feedback with `entire trail finding`,
+`.agents/skills/verify-unpolar-architecture/SKILL.md`,
+`.agents/skills/verify-performance-sync/SKILL.md`, and any other matching
+verification skill on the final tree and record their results and any
+unavailable check in the trail description. Post review feedback with `entire trail finding`,
 not comments. Commit and push verified work without waiting for confirmation,
 then walk the user through the diff.
 
@@ -78,11 +84,14 @@ then walk the user through the diff.
 `github.com/bajor/unpolar-performance`) explains each limit of this
 architecture, what causes it, what was measured against it and which
 optimizations are open, and lists the performance reports of the R1
-repositories at <https://bajor.github.io/unpolar-performance/raporty.html>. After a push that changes a limit, a measurement,
-an experiment or a decision behind them, run that repository's
+repositories at <https://bajor.github.io/unpolar-performance/raporty.html>.
+Before every push, run `.agents/skills/verify-performance-sync/SKILL.md`: if
+any performance-related change touched a limit, budget, measurement,
+experiment, ADR, or optimization card, check that
+`github.com/bajor/unpolar-performance` is in sync and update it using its
 [`refresh-limits`](https://github.com/bajor/unpolar-performance/blob/main/.agents/skills/refresh-limits/SKILL.md)
-skill. That is guidance, not a gate: the page restates this architecture,
-which wins when they differ. The reports of the product and inference
+skill (`make build && make check`, commit, push `main`) before pushing here.
+The page restates this architecture, which wins when they differ. The reports of the product and inference
 repositories are gate PERF-12, which R1 cards P01a, P03c and 066g deliver
 (066h waits with the training repository); this repository writes none,
 because it measures nothing. The same site publishes the owner's weekly plan
@@ -91,8 +100,10 @@ measured trajectory of section 34,
 <https://bajor.github.io/unpolar-performance/postep.html>: when a card of the
 optimization backlog changes its week or gets a record, update them there.
 
-This repository currently holds the local workflow skill
-[`implement-next-r1-ticket`](.agents/skills/implement-next-r1-ticket/SKILL.md)
+This repository currently holds the local workflow and verification skills
+[`implement-next-r1-ticket`](.agents/skills/implement-next-r1-ticket/SKILL.md),
+[`verify-unpolar-architecture`](.agents/skills/verify-unpolar-architecture/SKILL.md),
+and [`verify-performance-sync`](.agents/skills/verify-performance-sync/SKILL.md)
 under `.agents/skills/` (`.claude/skills` links to it, and Antigravity CLI `agy`,
 Codex, and Pi discover `.agents/skills/` natively). Which harness reads which
 path, and the evidence, is in

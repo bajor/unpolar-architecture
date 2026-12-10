@@ -1,0 +1,394 @@
+#!/usr/bin/env python3
+"""Verify that ../unpolar-performance is in sync with unpolar-architecture before pushing."""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+
+PERF_WATCHED_PATHS = (
+    "docs/29-device-performance.md",
+    "docs/30-inference-placement.md",
+    "docs/33-r1-experiments.md",
+    "docs/34-inference-optimization.md",
+    "docs/35-deterministic-inference.md",
+    "docs/measurements/",
+    "docs/specs/budgets.example.yaml",
+    "docs/specs/memory-ledger.example.yaml",
+    "docs/18-risks-and-unknowns.md",
+    "docs/31-privacy-consent-and-legal-notices.md",
+    "docs/08-ml-architecture.md",
+    "docs/optimization-delivery/",
+    "docs/adr/",
+)
+
+ENTIRE_FILE_LINK_RE = re.compile(
+    r"https://entire\.com/et/unpolar/unpolar-architecture/files/([^\"#?\s<>]+)"
+)
+
+
+def run_cmd(cmd: list[str], cwd: Path) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True, check=False)
+
+
+def ruby_load_yaml(path: Path) -> Any:
+    proc = subprocess.run(
+        [
+            "ruby",
+            "-ryaml",
+            "-rjson",
+            "-e",
+            "puts JSON.generate(YAML.safe_load(File.read(ARGV[0])))",
+            str(path),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f"YAML parse error in {path}: {proc.stderr.strip()}")
+    return json.loads(proc.stdout)
+
+
+def matches_watched_path(rel_path: str) -> bool:
+    norm = rel_path.lstrip("./")
+    for pattern in PERF_WATCHED_PATHS:
+        if pattern.endswith("/"):
+            if norm.startswith(pattern):
+                return True
+        elif norm == pattern:
+            return True
+    return False
+
+
+def format_num_variants(val: int) -> tuple[str, ...]:
+    s = str(val)
+    if val >= 1000 and len(s) == 4:
+        thin = f"{s[0]}&#8239;{s[1:]}"
+        nbsp = f"{s[0]} {s[1:]}"
+        comma = f"{s[0]},{s[1:]}"
+        return (s, thin, nbsp, comma)
+    return (s,)
+
+
+def load_meta(perf_root: Path) -> dict[str, Any]:
+    return json.loads((perf_root / "data" / "meta.json").read_text(encoding="utf-8"))
+
+
+def check_doctor(arch_root: Path, perf_root: Path) -> list[str]:
+    errors: list[str] = []
+    for tool in ("python3", "ruby", "git", "make"):
+        if shutil.which(tool) is None:
+            errors.append(f"missing required executable `{tool}` on PATH")
+    if shutil.which("ruby"):
+        proc = run_cmd(["ruby", "-ryaml", "-e", "puts :ok"], arch_root)
+        if proc.returncode != 0:
+            errors.append(f"`ruby -ryaml` failed: {proc.stderr.strip()}")
+    if not (arch_root / ".git").exists():
+        errors.append(f"arch root `{arch_root}` is not a git repository")
+    if not perf_root.exists():
+        errors.append(
+            f"unpolar-performance checkout not found at `{perf_root}` "
+            "(set --perf-root or UNPOLAR_PERFORMANCE_REPO)"
+        )
+        return errors
+    for rel in ("data/meta.json", "scripts/build.py", "scripts/check_site.py", "Makefile"):
+        if not (perf_root / rel).exists():
+            errors.append(f"{perf_root / rel}: missing required unpolar-performance file")
+    meta_path = perf_root / "data" / "meta.json"
+    if meta_path.exists():
+        try:
+            meta = load_meta(perf_root)
+            if not isinstance(meta.get("source_commit"), str) or not meta["source_commit"].strip():
+                errors.append(f"{meta_path}: missing non-empty `source_commit`")
+            if not isinstance(meta.get("as_of"), str) or not meta["as_of"].strip():
+                errors.append(f"{meta_path}: missing non-empty `as_of`")
+        except json.JSONDecodeError as exc:
+            errors.append(f"{meta_path}: invalid JSON: {exc}")
+    return errors
+
+
+def check_detect(arch_root: Path, perf_root: Path) -> list[str]:
+    errors: list[str] = []
+    meta_path = perf_root / "data" / "meta.json"
+    if not meta_path.exists():
+        return [f"missing `{meta_path}` (run doctor first)"]
+    meta = load_meta(perf_root)
+    src_commit = str(meta.get("source_commit", "")).strip()
+    if not src_commit:
+        return [f"{meta_path}: empty `source_commit`"]
+
+    verify_rev = run_cmd(["git", "rev-parse", "--verify", f"{src_commit}^{{commit}}"], arch_root)
+    if verify_rev.returncode != 0:
+        return [
+            f"`{src_commit}` from `{meta_path}` does not resolve in `{arch_root}`: "
+            f"{verify_rev.stderr.strip()}"
+        ]
+    anc = run_cmd(["git", "merge-base", "--is-ancestor", src_commit, "HEAD"], arch_root)
+    if anc.returncode != 0:
+        return [
+            f"`{src_commit}` from `{meta_path}` is not an ancestor of `HEAD` in `{arch_root}`; "
+            "sync or rebase before verifying performance parity"
+        ]
+
+    changed: set[str] = set()
+    diff_proc = run_cmd(["git", "diff", "--name-only", f"{src_commit}..HEAD"], arch_root)
+    if diff_proc.returncode != 0:
+        return [f"git diff {src_commit}..HEAD failed: {diff_proc.stderr.strip()}"]
+    for line in diff_proc.stdout.splitlines():
+        if line.strip():
+            changed.add(line.strip())
+
+    status_proc = run_cmd(["git", "status", "--porcelain"], arch_root)
+    if status_proc.returncode != 0:
+        return [f"git status --porcelain failed: {status_proc.stderr.strip()}"]
+    for line in status_proc.stdout.splitlines():
+        if len(line) < 4:
+            continue
+        raw_path = line[3:]
+        if " -> " in raw_path:
+            raw_path = raw_path.split(" -> ")[-1]
+        changed.add(raw_path.strip())
+
+    watched_hits = sorted(p for p in changed if matches_watched_path(p))
+    if watched_hits:
+        joined = ", ".join(watched_hits[:10])
+        suffix = f" (+{len(watched_hits) - 10} more)" if len(watched_hits) > 10 else ""
+        errors.append(
+            f"{len(watched_hits)} performance-related file(s) changed since `{src_commit}` "
+            f"(`{perf_root}/data/meta.json`): {joined}{suffix}. "
+            "Update `unpolar-performance` using `.agents/skills/refresh-limits/SKILL.md`, "
+            "run `make build && make check`, commit/push there (updating `data/meta.json`), "
+            "then re-run `verify_performance_sync.py all`."
+        )
+    return errors
+
+
+def check_links(arch_root: Path, perf_root: Path) -> list[str]:
+    errors: list[str] = []
+    src_dir = perf_root / "src"
+    if not src_dir.exists():
+        return [f"missing `{src_dir}`"]
+    for html_path in sorted(src_dir.glob("*.html")):
+        text = html_path.read_text(encoding="utf-8")
+        for m in ENTIRE_FILE_LINK_RE.finditer(text):
+            rel = m.group(1)
+            if not (arch_root / rel).exists():
+                errors.append(
+                    f"{perf_root.name}/src/{html_path.name}: broken architecture file link `{rel}`"
+                )
+    plan_path = perf_root / "data" / "plan.json"
+    if plan_path.exists():
+        plan = json.loads(plan_path.read_text(encoding="utf-8"))
+        for cid, rel in sorted(plan.get("cards", {}).items()):
+            if not (arch_root / rel).exists():
+                errors.append(
+                    f"{perf_root.name}/data/plan.json: card `{cid}` points to missing `{rel}`"
+                )
+    return errors
+
+
+def check_parity(arch_root: Path, perf_root: Path) -> list[str]:
+    errors: list[str] = []
+    budgets_path = arch_root / "docs" / "specs" / "budgets.example.yaml"
+    if not budgets_path.exists():
+        return [f"missing `{budgets_path}`"]
+    budgets = ruby_load_yaml(budgets_path)
+
+    cap_prof = budgets.get("capture_profile", {})
+    char_limit = cap_prof.get("storage_char_limit", {}).get("value")
+    byte_cap = cap_prof.get("item_text_byte_cap", {}).get("value")
+    if char_limit is None or byte_cap is None:
+        errors.append(
+            "docs/specs/budgets.example.yaml: `storage_char_limit.value` and "
+            "`item_text_byte_cap.value` must not be null (ADR-0067)"
+        )
+
+    kontekst = (perf_root / "src" / "kontekst.html").read_text(encoding="utf-8")
+    inne = (perf_root / "src" / "inne.html").read_text(encoding="utf-8")
+    pytania = (perf_root / "src" / "pytania.html").read_text(encoding="utf-8")
+    czas = (perf_root / "src" / "czas.html").read_text(encoding="utf-8")
+    charts = (perf_root / "data" / "charts.json").read_text(encoding="utf-8")
+    all_src = "\n".join(
+        p.read_text(encoding="utf-8") for p in sorted((perf_root / "src").glob("*.html"))
+    )
+    corpus = all_src + "\n" + charts
+
+    for fname, txt in (("src/kontekst.html", kontekst), ("src/inne.html", inne)):
+        if "item_text_byte_cap: 1400" in txt:
+            errors.append(f"{perf_root.name}/{fname}: stale `item_text_byte_cap: 1400` (expected 2400)")
+        if "dla okna stanu to <strong>1&#8239;200 znaków / 1&#8239;400&#8239;B</strong>" in txt:
+            errors.append(f"{perf_root.name}/{fname}: stale candidate `1 400 B` for storage window")
+        if "wartość finalna pozostaje <code>null</code>" in txt:
+            errors.append(f"{perf_root.name}/{fname}: falsely claims storage window remains `null`")
+
+    if isinstance(char_limit, int) and isinstance(byte_cap, int):
+        char_variants = format_num_variants(char_limit)
+        byte_variants = format_num_variants(byte_cap)
+        for fname, txt in (("src/kontekst.html", kontekst), ("src/inne.html", inne)):
+            if not any(v in txt for v in char_variants):
+                errors.append(
+                    f"{perf_root.name}/{fname}: missing locked storage_char_limit `{char_limit}`"
+                )
+            if not any(v in txt for v in byte_variants):
+                errors.append(
+                    f"{perf_root.name}/{fname}: missing locked item_text_byte_cap `{byte_cap}`"
+                )
+
+    f_lim = budgets.get("filter_limits", {})
+    q_ios = f_lim.get("questions_max_ios")
+    q_mac = f_lim.get("questions_max_macos")
+    q_corpus = kontekst + "\n" + pytania + "\n" + czas
+    if not isinstance(q_ios, int) or not isinstance(q_mac, int):
+        errors.append("docs/specs/budgets.example.yaml: missing integer `questions_max_ios`/`questions_max_macos`")
+    else:
+        if f"do {q_ios}" not in q_corpus and f"{q_ios} pyta" not in q_corpus:
+            errors.append(f"{perf_root.name}/src: missing iOS/iPadOS max question cap `{q_ios}`")
+        if f"do {q_mac}" not in q_corpus and f"{q_mac} pyta" not in q_corpus:
+            errors.append(f"{perf_root.name}/src: missing macOS max question cap `{q_mac}`")
+
+    b_root = budgets.get("budgets", {})
+    mob_mem = b_root.get("floor-mobile", {}).get("extension_peak_memory_mb", {}).get("max")
+    mac_mem = b_root.get("floor-mac", {}).get("extension_peak_memory_mb", {}).get("max")
+    lat_ms = budgets.get("decision_runtime", {}).get("item_latency_p95_max_ms", {}).get("value")
+    for label, expected in (
+        ("mobile peak memory cap", mob_mem),
+        ("macOS peak memory cap", mac_mem),
+        ("iOS model artifact cap", 600),
+        ("macOS model artifact cap", 900),
+        ("item latency p95 cap (ms)", lat_ms),
+    ):
+        if not isinstance(expected, int) or not any(v in corpus for v in format_num_variants(expected)):
+            errors.append(f"{perf_root.name}: missing {label} `{expected}` in charts/src")
+
+    return errors
+
+
+def check_site(perf_root: Path) -> list[str]:
+    if not perf_root.exists():
+        return [f"missing `{perf_root}` (run doctor first)"]
+    errors: list[str] = []
+    mk = run_cmd(["make", "check"], perf_root)
+    if mk.returncode != 0:
+        msg = (mk.stdout + "\n" + mk.stderr).strip()
+        errors.append(f"`make check` in `{perf_root}` failed (exit {mk.returncode}): {msg}")
+    st = run_cmd(["git", "status", "--porcelain"], perf_root)
+    if st.returncode != 0:
+        errors.append(f"`git status` in `{perf_root}` failed: {st.stderr.strip()}")
+    elif st.stdout.strip():
+        dirty = ", ".join(line.strip() for line in st.stdout.splitlines()[:8])
+        errors.append(f"`{perf_root}` working tree is dirty: {dirty}")
+    return errors
+
+
+def write_evidence(
+    evidence_dir: Path, arch_root: Path, perf_root: Path, results: dict[str, list[str]]
+) -> None:
+    evidence_dir.mkdir(parents=True, exist_ok=True)
+    head = run_cmd(["git", "rev-parse", "--short", "HEAD"], arch_root).stdout.strip()
+    perf_head = run_cmd(["git", "rev-parse", "--short", "HEAD"], perf_root).stdout.strip()
+    payload = {
+        "generated_at_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
+        "arch_root": str(arch_root),
+        "arch_head": head,
+        "perf_root": str(perf_root),
+        "perf_head": perf_head,
+        "total_errors": sum(len(v) for v in results.values()),
+        "checks": {
+            k: {"status": "OK" if not v else "FAIL", "error_count": len(v), "errors": v}
+            for k, v in results.items()
+        },
+    }
+    (evidence_dir / "report.json").write_text(
+        json.dumps(payload, indent=2) + "\n", encoding="utf-8"
+    )
+    lines = [
+        "# verify-performance-sync evidence",
+        "",
+        f"- Architecture HEAD: `{head}`",
+        f"- Performance HEAD: `{perf_head}`",
+        f"- Generated UTC: `{payload['generated_at_utc']}`",
+        f"- Total errors: `{payload['total_errors']}`",
+        "",
+    ]
+    for name, errs in results.items():
+        status = "OK" if not errs else "FAIL"
+        lines.append(f"- `{name}`: **{status}** ({len(errs)} errors)")
+        for err in errs:
+            lines.append(f"  - {err}")
+    (evidence_dir / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "command",
+        choices=("doctor", "detect", "links", "parity", "site", "all"),
+        help="Verification check to run",
+    )
+    parser.add_argument(
+        "--arch-root",
+        type=Path,
+        default=Path(__file__).resolve().parents[4],
+        help="Path to unpolar-architecture checkout",
+    )
+    parser.add_argument(
+        "--perf-root",
+        type=Path,
+        default=None,
+        help="Path to unpolar-performance checkout (default: ../unpolar-performance or UNPOLAR_PERFORMANCE_REPO)",
+    )
+    parser.add_argument(
+        "--evidence-dir",
+        type=Path,
+        default=None,
+        help="Directory to write report.json and summary.md evidence",
+    )
+    args = parser.parse_args()
+    arch_root = args.arch_root.resolve()
+    if args.perf_root is not None:
+        perf_root = args.perf_root.resolve()
+    elif os.environ.get("UNPOLAR_PERFORMANCE_REPO"):
+        perf_root = Path(os.environ["UNPOLAR_PERFORMANCE_REPO"]).expanduser().resolve()
+    else:
+        perf_root = (arch_root.parent / "unpolar-performance").resolve()
+
+    suites = ("doctor", "detect", "links", "parity", "site") if args.command == "all" else (args.command,)
+    results: dict[str, list[str]] = {}
+    for suite in suites:
+        if suite == "doctor":
+            results[suite] = check_doctor(arch_root, perf_root)
+        elif suite == "detect":
+            results[suite] = check_detect(arch_root, perf_root)
+        elif suite == "links":
+            results[suite] = check_links(arch_root, perf_root)
+        elif suite == "parity":
+            results[suite] = check_parity(arch_root, perf_root)
+        elif suite == "site":
+            results[suite] = check_site(perf_root)
+
+        errs = results[suite]
+        status = "OK" if not errs else "FAIL"
+        print(f"[{suite}] {status} (errors={len(errs)})")
+        for err in errs:
+            print(f"  ERROR: {err}")
+
+    if args.evidence_dir is not None:
+        write_evidence(args.evidence_dir.resolve(), arch_root, perf_root, results)
+
+    total = sum(len(v) for v in results.values())
+    print(f"Overall: {'PASS' if total == 0 else 'FAIL'} (total_errors={total})")
+    return 0 if total == 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
