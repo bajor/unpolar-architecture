@@ -290,7 +290,9 @@ A follow-up is accepted when:
    cites the source scenario that already observes it.
 2. Every plain scenario passes in `make check-scenarios` on the exact commit,
    locally and, from task P15 on, in the Buildkite build; every `@device`
-   scenario passes on the three floor devices; and every `@agent` and
+   scenario passes on the required floor devices (`floor-mobile` — iPad or
+   iPhone, [ADR-0065](../adr/0065-single-mobile-floor-device.md) — plus
+   `floor-mac`); and every `@agent` and
    `@release` scenario has a recorded passing run.
 3. Each seeded deviation, applied on a disposable branch, fails the scenario
    the card names, and the unmodified commit passes.

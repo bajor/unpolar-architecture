@@ -1,6 +1,6 @@
 ---
 name: device-perf
-description: Use to run on-device performance validation for unpolar on the device lab's tethered floor devices (iPhone Air, iPad Air M3, MacBook Air M4) - the PERF-01 engine benchmark, the PERF-02 Safari scroll session, MODEL-05 on device and the battery sustained run - following the validation protocol: fresh handler process per case, kernel peak footprint, 3 consecutive completions and kernel termination records.
+description: Use to run on-device performance validation for unpolar on the device lab's required floor devices (one mobile iOS/iPadOS floor device — iPad Air M3 or iPhone Air, ADR-0065 — plus MacBook Air M4) - the PERF-01 engine benchmark, the PERF-02 Safari scroll session, MODEL-05 on device and the battery sustained run - following the validation protocol: fresh handler process per case, kernel peak footprint, 3 consecutive completions and kernel termination records.
 ---
 
 # device-perf (draft)
@@ -24,7 +24,8 @@ section 29.8. The `make` targets are proposed in bootstrap PR [4/8].
 ## Engine benchmark (PERF-01, MODEL-05 on device)
 
 ```text
-# devices: floor-iphone, floor-ipad, floor-mac (perf/budgets.yaml)
+# devices: one required mobile device (floor-ipad or floor-iphone -> floor-mobile,
+# ADR-0065) plus floor-mac (perf/budgets.yaml)
 for device in required_devices():
   if os_build(device) != budgets.devices[device].os_build:
     BLOCK("run handler-limit-probe first")

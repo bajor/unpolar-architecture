@@ -362,24 +362,17 @@ steps:
       - features/training-export/**
       - shared/contracts/**
     steps:
-      - label: "floor iPhone: baseline and candidate (PERF-09)"
-        command: make check-r1-performance DEVICE_CLASS=floor-iphone
+      # ADR-0065: one required mobile floor device (floor-ipad or floor-iphone,
+      # routed via agent tag device=floor-mobile) plus floor-mac.
+      - label: "floor mobile (iPad or iPhone): baseline and candidate (PERF-09)"
+        command: make check-r1-performance DEVICE_CLASS=floor-mobile
         agents:
           queue: device-lab
-          device: floor-iphone
+          device: floor-mobile
         concurrency: 1
-        concurrency_group: unpolar/device-lab/floor-iphone
+        concurrency_group: unpolar/device-lab/floor-mobile
         timeout_in_minutes: 60
-        artifact_paths: "build/perf/floor-iphone/**/*"
-      - label: "floor iPad: baseline and candidate (PERF-09)"
-        command: make check-r1-performance DEVICE_CLASS=floor-ipad
-        agents:
-          queue: device-lab
-          device: floor-ipad
-        concurrency: 1
-        concurrency_group: unpolar/device-lab/floor-ipad
-        timeout_in_minutes: 60
-        artifact_paths: "build/perf/floor-ipad/**/*"
+        artifact_paths: "build/perf/floor-mobile/**/*"
       - label: "floor Mac: baseline and candidate (PERF-09)"
         command: make check-r1-performance DEVICE_CLASS=floor-mac
         agents:
@@ -390,8 +383,8 @@ steps:
         timeout_in_minutes: 60
         artifact_paths: "build/perf/floor-mac/**/*"
 
-  - label: ":iphone: floor iPhone (PERF-01 PERF-10)"
-    key: perf-engine-floor-iphone
+  - label: ":iphone: floor mobile (iPad or iPhone, PERF-01 PERF-10)"
+    key: perf-engine-floor-mobile
     depends_on: perf-host
     if_changed:
       - perf/**
@@ -402,35 +395,14 @@ steps:
       - features/filter-settings/**
       - features/model-management/**
       - shared/contracts/**
-    command: make perf-engine DEVICE_CLASS=floor-iphone RUNS=3 && make check-filter-latency DEVICE_CLASS=floor-iphone && buildkite-agent annotate --context perf-floor-iphone < build/perf/floor-iphone/annotation.md
+    command: make perf-engine DEVICE_CLASS=floor-mobile RUNS=3 && make check-filter-latency DEVICE_CLASS=floor-mobile && buildkite-agent annotate --context perf-floor-mobile < build/perf/floor-mobile/annotation.md
     agents:
       queue: device-lab
-      device: floor-iphone
+      device: floor-mobile
     concurrency: 1
-    concurrency_group: unpolar/device-lab/floor-iphone
+    concurrency_group: unpolar/device-lab/floor-mobile
     timeout_in_minutes: 45
-    artifact_paths: "build/perf/floor-iphone/**/*"
-
-  - label: ":iphone: floor iPad (PERF-01 PERF-10)"
-    key: perf-engine-floor-ipad
-    depends_on: perf-host
-    if_changed:
-      - perf/**
-      - platform/apple/**
-      - platform/web-extension/**
-      - features/content-filtering/**
-      - features/consent/**
-      - features/filter-settings/**
-      - features/model-management/**
-      - shared/contracts/**
-    command: make perf-engine DEVICE_CLASS=floor-ipad RUNS=3 && make check-filter-latency DEVICE_CLASS=floor-ipad && buildkite-agent annotate --context perf-floor-ipad < build/perf/floor-ipad/annotation.md
-    agents:
-      queue: device-lab
-      device: floor-ipad
-    concurrency: 1
-    concurrency_group: unpolar/device-lab/floor-ipad
-    timeout_in_minutes: 45
-    artifact_paths: "build/perf/floor-ipad/**/*"
+    artifact_paths: "build/perf/floor-mobile/**/*"
 
   - label: ":computer: floor Mac (PERF-01 PERF-10)"
     key: perf-engine-floor-mac

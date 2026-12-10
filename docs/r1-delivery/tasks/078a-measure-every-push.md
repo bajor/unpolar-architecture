@@ -69,6 +69,7 @@ blocked and stops the push; it is never skipped.
 
 ## Acceptance
 
-Every push of the inference repository has fresh entries from the three floor
-devices for its code, PERF-11 fails one that breaks a declared limit, and the
+Every push of the inference repository has fresh entries from the required
+floor devices (`floor-mobile` — iPad or iPhone, [ADR-0065](../../adr/0065-single-mobile-floor-device.md) — plus `floor-mac`)
+for its code, PERF-11 fails one that breaks a declared limit, and the
 committed charts show each performance metric against the measured commits.

@@ -249,19 +249,23 @@ fixed before the first submission, after a TestFlight install on the floor
 iPad confirms iPad Air M3 is admitted. Changing them later is a protected
 change to `distribution` after a device measurement.
 
-**Tested devices.** Every measured number and every required PERF row comes
-from these:
+**Tested devices ([ADR-0065](adr/0065-single-mobile-floor-device.md)).**
+Every required PERF row comes from **two** required physical floor devices:
+**one** mobile (`ios-decision`) floor device — either the floor iPad **or** the
+floor iPhone, never requiring both simultaneously — plus the floor Mac:
 
 | Class | Device | Measured identity | Role |
 |---|---|---|---|
-| Floor iPhone | iPhone Air | `iPhone18,4`, iOS 27.2.1 (`24B156`) since 2026-11-26; iOS 27.2 (`24B119`) in M-2026-11-10 and M-2026-11-11 | Required; measured |
-| Floor iPad | iPad Air M3 | `iPad15,3`, iPadOS 26.6.2 | Required; measured (iPadOS 26, so no iOS 27 Neural Engine rules) |
-| Floor Mac | MacBook Air M4 16 GB | `Mac16,12` | Required; measured |
+| Floor iPad (mobile floor, default) | iPad Air M3 | `iPad15,3`, iPadOS 26.6.2 | **Required** (active `floor-mobile` default; satisfies `ios-decision` alone, [ADR-0065](adr/0065-single-mobile-floor-device.md)) |
+| Floor iPhone (mobile floor, optional substitute) | iPhone Air | `iPhone18,4`, iOS 27.2.1 (`24B156`) since 2026-11-26; iOS 27.2 (`24B119`) in M-2026-11-10 and M-2026-11-11 | **Optional / substitute** (may replace floor iPad as `floor-mobile` or run additionally; never blocks a gate when floor iPad runs, [ADR-0065](adr/0065-single-mobile-floor-device.md)) |
+| Floor Mac | MacBook Air M4 16 GB | `Mac16,12` | **Required** (`macos-decision`); measured |
 
-**[assumption, owner report, 2026-11-18]** These three physical devices
-will be available for R1 verification. Historical measured identities above are
-not a current connection, OS, signing or worker-readiness check; task 017a performs
-that qualification. No new device floor or substitute simulator is introduced.
+**[owner decision, 2026-12-10, ADR-0065]** One physical iOS/iPadOS floor device
+(`floor-ipad` or `floor-iphone`, routed in CI as `floor-mobile`) plus
+`floor-mac` is sufficient for all R1/R2 qualification, CI device-lab gates and
+release verification. Historical measured identities above are not a current
+connection, OS, signing or worker-readiness check; task 017a performs that
+qualification. No substitute simulator is introduced.
 
 **Admitted but untested** (accepted by the product owner on 2026-11-12).
 iPhone 15 Pro and iPhone 16 models, M1 and M2 iPads, iPad mini (A17 Pro)
@@ -282,7 +286,7 @@ matches the floor devices': it was the same 180 MiB on the 8 GB iPad and the
 | Pre-push | `make check` | PERF-06 deterministic work counts; PERF-08 runtime settings inside the measured envelope | Under a minute |
 | R1 before trail publication or update | `make check-r1-performance` | PERF-09 physical baseline comparison and scoped exploration (29.8.1) | Measured by workload; not assumed fast |
 | Buildkite PR, `linux` and `macos` | Affected modules | MODEL-02 built-product size; MODEL-05 numerical validity of converted models on the host; PERF-07 host benchmarks against the `main` baseline | Minutes |
-| Buildkite PR, `device-lab` | Applicable product/perf closure | PERF-09 on all required devices; once inference ships, PERF-01 engine cases on floor iPhone/Mac | Measured by workload |
+| Buildkite PR, `device-lab` | Applicable product/perf closure | PERF-09 on the two required floor devices (`floor-mobile` + `floor-mac`, [ADR-0065](adr/0065-single-mobile-floor-device.md)); once inference ships, PERF-01 engine cases on `floor-mobile` and `floor-mac` | Measured by workload |
 | Nightly and release | Full matrix | PERF-09; applicable PERF-01, PERF-02, MODEL-05, energy and sustained runs | Hours |
 
 What each gate checks is defined once in the
@@ -472,9 +476,11 @@ headroom (`os_proc_available_memory()` / `cap - 4 MB`), and `n_ubatch = 128`
 ([ADR-0064](adr/0064-architecture-review-hardening.md)). Experiment `33.4` in
 the real `SafariWebExtensionHandler` on the floor iPad Air M3 **passed** at
 `107.89 MiB` (`113.13 MB`) peak against the measured `180.00 MiB` (`188.74 MB`)
-Jetsam limit (`72.11 MiB` headroom, `16.87 MB` under the 130 MB cap); if floor
-iPhone `33.4` leaves less than `6 MB` headroom under 130 MB, card `O07` pulls
-into R1.
+Jetsam limit (`72.11 MiB` headroom, `16.87 MB` under the 130 MB cap),
+satisfying the single mobile floor device requirement of
+[ADR-0065](adr/0065-single-mobile-floor-device.md); if production Swift
+handler qualification leaves less than `6 MB` headroom under 130 MB, card `O07`
+pulls into R1.
 
 **[measured, 2026-11-27] The latency trigger is the right one, and its
 budget must be the sustained figure.** On the floor iPhone a continuous

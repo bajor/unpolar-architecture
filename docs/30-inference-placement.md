@@ -881,7 +881,9 @@ answer the measurable items before the backlog builds on them are defined in
 11. Active-tab scheduling (30.2): whether Safari delivers a native message to
     the handler while an earlier one is still running, and whether Safari on
     iOS and iPadOS reports `windows.WINDOW_ID_NONE` when the user leaves
-    Safari. Checked on the floor iPhone, iPad and Mac before task 075 merges.
+    Safari. Checked on the required floor devices (`floor-mobile` — floor iPad
+    or floor iPhone, [ADR-0065](adr/0065-single-mobile-floor-device.md) — plus
+    `floor-mac`) before task 075 merges.
 12. The Mac Metal build's checks in the Safari handler (30.4): GPU
     execution, peak footprint, latency against the CPU reference and
     numerical agreement, in the qualifying tier on the R1 build. The
@@ -903,7 +905,7 @@ manifest or any document before this spike produces it. The Mac envelope values 
 here with format-2 prompts. Until then values are `null`, release builds fail on `null` (29.8),
 tests use labeled fixture values that prove logic and not performance
 (BUDGET-03), and no document claims what a filter costs on a device. The
-spike runs under the 29.8 protocol on the three floor devices with the real
+spike runs under the 29.8 protocol on the required floor devices (`floor-mobile` — iPad or iPhone, [ADR-0065](adr/0065-single-mobile-floor-device.md) — plus `floor-mac`) with the real
 `BasalRuntime`, in the inference repository's `bench/` harness, whose minimal
 containing app and Safari extension run the engine in a real extension
 handler process ([ADR-0037](adr/0037-inference-repository.md)), and records

@@ -10,7 +10,8 @@ status: Planned
 
 **[user requirement, 2026-12-04 UTC]** Show with Gherkin scenarios that the
 merged task [078a](078a-measure-every-push.md) measures every push of the
-inference repository on the three floor devices, fails a push that breaks a
+inference repository on the required floor devices (`floor-mobile` — iPad or
+iPhone, [ADR-0065](../../adr/0065-single-mobile-floor-device.md) — plus `floor-mac`), fails a push that breaks a
 limit the contract declares, and draws one chart per performance metric with
 the commits on the horizontal axis, under the
 [follow-up protocol](../bdd-follow-ups.md).

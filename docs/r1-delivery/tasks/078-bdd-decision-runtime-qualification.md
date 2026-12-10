@@ -28,7 +28,9 @@ Every scenario carries `@task-078`; B2 to B4, B8 and B9 also carry
 - **B1.** Given a missing fixture file, a short row and a truncated file,
   one per run, when `bench/` runs, then each run fails loudly naming the
   defect.
-- **B2.** Given the floor iPhone, iPad and Mac, when the protocol runs
+- **B2.** Given the required floor devices (`floor-mobile` — floor iPad or
+  floor iPhone, [ADR-0065](../../adr/0065-single-mobile-floor-device.md) — plus
+  `floor-mac`), when the protocol runs
   through `BasalRuntime` inside the harness's Safari extension handler, then
   each case runs in a fresh process with three consecutive completions per
   shape, on the Mac once on the Metal build and once on the CPU reference

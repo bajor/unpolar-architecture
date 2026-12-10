@@ -179,8 +179,9 @@ June 2027 schedule and task ordering.
       comments while blocking `swiftlint:disable`, `eslint-disable`, `noqa`
       and `type: ignore`).
     - `P09` restores the `docs-only` / non-app-closure exclusion and moves
-      3-device physical benchmarks from local `pre-push` to `main`, nightly
-      and explicit perf branches.
+      physical device benchmarks (`floor-mobile` + `floor-mac` since
+      [ADR-0065](0065-single-mobile-floor-device.md)) from local `pre-push` to
+      `main`, nightly and explicit perf branches.
     - `unpolar-sites` folds into `et/unpolar/unpolar`
       (`features/content-filtering/sites/`) for R1 (re-extracting only if R2
       imported-site publishing needs a separate repository), while

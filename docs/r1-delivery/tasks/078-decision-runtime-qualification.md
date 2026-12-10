@@ -23,7 +23,9 @@ status: Planned
 1. Fix the three harness defects of section 30.10 in `bench/` so that a missing
    fixture file, a short row and a truncated file each fail loudly, then run the
    protocol through `BasalRuntime` inside the harness's Safari extension
-   handler on the floor iPhone, the floor iPad and the floor Mac, with a fresh
+   handler on the required floor devices (`floor-mobile` — floor iPad or floor
+   iPhone, [ADR-0065](../../adr/0065-single-mobile-floor-device.md) — plus the
+   floor Mac), with a fresh
    process per case and three consecutive completions per shape. On the floor
    Mac run every case on the Metal build and on the CPU reference build, with
    the GPU-execution, peak and wired-memory, latency and agreement checks of

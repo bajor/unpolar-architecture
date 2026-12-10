@@ -88,7 +88,7 @@ authoritative; this page is a short reminder.
 | Extension handler | The Safari native app extension process that receives `sendNativeMessage` calls and runs inference. Section 30.2. |
 | Activation token | The background's identifier for one period in which one tab is the foreground active Safari tab; a new one on every switch, also back to the same tab. Only the active tab submits inference work, and a reply carrying an older token is discarded. [Active-tab scheduling](../30-inference-placement.md#active-tab-scheduling). |
 | App Group container | Storage shared by the containing app and its extensions; it holds the prepared models and the collected data. Sections 30.2 and 31.1. |
-| Floor devices | iPhone Air, iPad Air M3 and MacBook Air M4: the tested reference, the required performance devices and the source of every measured number. Section 29.5. |
+| Floor devices | Two required physical devices ([ADR-0065](../adr/0065-single-mobile-floor-device.md)): **one** mobile floor device (`iPad Air M3` or `iPhone Air`, routed as `floor-mobile`; default `floor-ipad`) plus `MacBook Air M4` (`floor-mac`). The other mobile device is optional/substitute and does not gate CI or release. Section 29.5. |
 | Device coverage | The devices the App Store settings admit: Apple silicon Macs and gaming-tier iPhones and iPads. Only the floor devices are tested. Section 29.5. |
 | Device lab | A Buildkite agent Mac with tethered physical devices for benchmarks. Section 24.3. |
 

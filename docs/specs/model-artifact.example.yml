@@ -28,26 +28,18 @@ steps:
     key: devices
     depends_on: host-validity
     steps:
-      - label: "floor iPhone: PERF-01 and MODEL-05, 3 fresh-process runs"
+      # ADR-0065: one required mobile floor device (floor-ipad or floor-iphone,
+      # routed via agent tag device=floor-mobile) for ios-decision.
+      - label: "floor mobile (iPad or iPhone): PERF-01 and MODEL-05, 3 fresh-process runs"
         if: build.env("MODEL_PROFILE") == "ios-decision"
-        command: buildkite-agent artifact download "build/candidate/**/*" . && make perf-engine DEVICE_CLASS=floor-iphone RUNS=3 ARTIFACT=build/candidate
+        command: buildkite-agent artifact download "build/candidate/**/*" . && make perf-engine DEVICE_CLASS=floor-mobile RUNS=3 ARTIFACT=build/candidate
         agents:
           queue: device-lab
-          device: floor-iphone
+          device: floor-mobile
         concurrency: 1
-        concurrency_group: unpolar/device-lab/floor-iphone
+        concurrency_group: unpolar/device-lab/floor-mobile
         timeout_in_minutes: 60
-        artifact_paths: "build/perf/floor-iphone/**/*"
-      - label: "floor iPad: PERF-01 and MODEL-05, 3 fresh-process runs"
-        if: build.env("MODEL_PROFILE") == "ios-decision"
-        command: buildkite-agent artifact download "build/candidate/**/*" . && make perf-engine DEVICE_CLASS=floor-ipad RUNS=3 ARTIFACT=build/candidate
-        agents:
-          queue: device-lab
-          device: floor-ipad
-        concurrency: 1
-        concurrency_group: unpolar/device-lab/floor-ipad
-        timeout_in_minutes: 60
-        artifact_paths: "build/perf/floor-ipad/**/*"
+        artifact_paths: "build/perf/floor-mobile/**/*"
       - label: "floor Mac: PERF-01 and MODEL-05, 3 fresh-process runs"
         if: build.env("MODEL_PROFILE") == "macos-decision"
         command: buildkite-agent artifact download "build/candidate/**/*" . && make perf-engine DEVICE_CLASS=floor-mac RUNS=3 ARTIFACT=build/candidate

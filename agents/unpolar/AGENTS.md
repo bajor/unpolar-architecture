@@ -122,10 +122,11 @@ REL-01; never import later-release modules to implement an earlier milestone.
   `boundingClientRect.top`, visible items first, and only from the active tab
   under its activation token (section 29.9.1, 30.2, ADR-0064). Never one native
   message per visible item, never `scroll` listeners.
-- Run physical 3-device benchmarks (`PERF-09`) on `main`, nightly and
-  perf-affecting branches (never on docs-only changes or local pre-push;
-  ADR-0064). A cap or budget that blocks you is a finding to report, not a
-  number to change.
+- Run physical 2-device benchmarks (`PERF-09`: one mobile iOS/iPadOS floor
+  device — `floor-ipad` or `floor-iphone`, ADR-0065 — plus `floor-mac`) on
+  `main`, nightly and perf-affecting branches (never on docs-only changes or
+  local pre-push; ADR-0064). A cap or budget that blocks you is a finding to
+  report, not a number to change.
 
 ## Before you say you are done
 

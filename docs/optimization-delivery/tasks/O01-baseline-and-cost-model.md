@@ -27,8 +27,10 @@ numbers, and the result that would refute a linear `state_prefill(S)`.
 ## Deliver
 
 1. From card 078's record, take B0: M1, M2 and M3's reference readouts for
-   the stock engine on the three floor devices.
-2. On the floor iPhone, measure M1 with one question at states of 64, 128,
+   the stock engine on the required floor devices (`floor-mobile` — iPad or
+   iPhone, [ADR-0065](../../adr/0065-single-mobile-floor-device.md) — plus
+   `floor-mac`).
+2. On the required mobile floor device (`floor-mobile`), measure M1 with one question at states of 64, 128,
    256 and 512 tokens and at the state window, and with 0, 1 and 3 questions
    at 256 tokens, at `n_ubatch` 64 and 128, three fresh processes each, then
    ten warm repetitions of the 256-token shape.

@@ -84,7 +84,8 @@ same device (MODEL-05), each with its measurement record.
   when it differs (DIAG-01). The `metrics-history` skill records the current
   metrics with the UTC time and the measured commit under
   `docs/measurements/history/` (HIST-01); from task 078a it measures every
-  push on the floor iPhone, iPad and Mac, PERF-11 fails a push that breaks a
+  push on the required floor devices (one mobile iOS/iPadOS floor device —
+  `floor-ipad` or `floor-iphone`, ADR-0065 — plus `floor-mac`), PERF-11 fails a push that breaks a
   limit `contract/profiles.yaml` declares, and `make perf-charts` redraws one
   chart per performance metric and profile in `docs/measurements/charts/`,
   commits on the horizontal axis (HIST-02); never hand-edit any of these

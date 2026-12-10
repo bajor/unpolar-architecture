@@ -133,9 +133,10 @@ alternative for iPhone and iPad.
   10 MB allocator entry was measured as the gap in an app process (29.4).
 - **Method.** A minimal containing app and Safari web extension whose native
   handler loads `pico-t` through the same harness code when a synthetic page
-  sends a message, on iPhone Air and iPad Air M3. Idle footprint and
-  `limit_bytes_remaining` first, then the 33.3 shapes, three fresh processes
-  each, and the cold load time of the first item.
+  sends a message, on the required mobile floor device (`iPad Air M3` or
+  `iPhone Air`, [ADR-0065](adr/0065-single-mobile-floor-device.md)). Idle
+  footprint and `limit_bytes_remaining` first, then the 33.3 shapes, three
+  fresh processes each, and the cold load time of the first item.
 - **Record.** As 33.3, plus the idle handler footprint and the cold load.
 - **Pass.** The handler's kernel peak is at most 130 MB, and at most the
   app-process peak plus the idle handler footprint within the sampling noise of
@@ -143,7 +144,8 @@ alternative for iPhone and iPad.
 - **If it fails.** The difference becomes a ledger entry; if it pushes the
   total over the cap, 33.3's failure branch applies. This harness is the seed of
   the inference repository's `bench/` (ADR-0037).
-- **Where it stands [measured, 2026-12-10].** **Floor iPad Air M3: PASSED**
+- **Where it stands [measured, 2026-12-10].** **PASSED on the required mobile
+  floor (iPad Air M3, [ADR-0065](adr/0065-single-mobile-floor-device.md))**
   ([M-2026-12-09](measurements/2026-12-09-review-measurements/index.md)). Inside
   the real `SafariWebExtensionHandler` (`pid = 2401`, `entry_point = content-script`,
   `GGML_METAL=OFF, GGML_BLAS=ON`), `pico-t-Q8_0.gguf` (`s256`, 10 filters,
@@ -152,8 +154,8 @@ alternative for iPhone and iPad.
   `16.87 MB` under the 130 MB cap; `5.5 MiB` lower than the app process),
   finished in `2,924.2 ms`, matched the app process bit-for-bit (`0.00e+00`),
   and returned to `5.70 MiB` (`5.98 MB`) after freeing the context and model.
-  **Floor iPhone Air (`iPhone18,4`) remains open** and is still required before
-  qualifying `ios-decision`.
+  Running `33.4` on `iPhone Air` is optional under ADR-0065 and no longer
+  blocks `ios-decision` qualification.
 
 ## 33.5 The capture tokenizer beside the engine
 

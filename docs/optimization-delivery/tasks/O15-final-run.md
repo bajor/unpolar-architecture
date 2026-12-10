@@ -9,7 +9,9 @@ week: "T21, 2027-04-26"
 # O15. Run the final comparison with B0 and freeze the evidence
 
 **Question.** From B0 to the final adopted state, what changed in M1 to M5 on
-the three floor devices, and which step caused each change?
+the required floor devices (`floor-mobile` — iPad or iPhone,
+[ADR-0065](../../adr/0065-single-mobile-floor-device.md) — plus `floor-mac`),
+and which step caused each change?
 
 ## Read first
 

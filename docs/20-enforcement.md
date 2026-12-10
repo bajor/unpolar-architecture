@@ -391,8 +391,8 @@ Its device harness, `bench/`, runs on the device-lab queue of
 same per-device locks as the product's device steps, so the two repositories
 never use one device at the same time. Its measurement records live in its own
 `docs/measurements/`, and every engine value in `contract/profiles.yaml` cites
-one (BUDGET-03). From task 078a it measures every push on the three floor
-devices, and PERF-11 fails a push that breaks a limit the contract declares.
+one (BUDGET-03). From task 078a it measures every push on the required floor
+devices (`floor-mobile` — iPad or iPhone — plus `floor-mac`, [ADR-0065](adr/0065-single-mobile-floor-device.md)), and PERF-11 fails a push that breaks a limit the contract declares.
 
 **[design choice]** Every merge to its `main` that changes a shipped path and
 passes the build and the device tier becomes a DecisionKit release,

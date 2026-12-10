@@ -32,24 +32,17 @@ steps:
       - release-verify
       - release-models
     steps:
-      - label: "floor iPhone: probe, PERF-01, MODEL-05, DEC-03, PERF-02, PERF-09"
-        command: tools/repo release-payload fetch build/release && make handler-probe MODE=idle DEVICE_CLASS=floor-iphone && make perf-engine DEVICE_CLASS=floor-iphone RUNS=3 PAYLOAD=build/release && make check-determinism DEVICE_CLASS=floor-iphone PAYLOAD=build/release && make perf-scroll DEVICE_CLASS=floor-iphone PAYLOAD=build/release && make check-r1-performance DEVICE_CLASS=floor-iphone PAYLOAD=build/release
+      # ADR-0065: one required mobile floor device (floor-ipad or floor-iphone,
+      # routed via agent tag device=floor-mobile) plus floor-mac.
+      - label: "floor mobile (iPad or iPhone): probe, PERF-01, MODEL-05, DEC-03, PERF-02, PERF-09"
+        command: tools/repo release-payload fetch build/release && make handler-probe MODE=idle DEVICE_CLASS=floor-mobile && make perf-engine DEVICE_CLASS=floor-mobile RUNS=3 PAYLOAD=build/release && make check-determinism DEVICE_CLASS=floor-mobile PAYLOAD=build/release && make perf-scroll DEVICE_CLASS=floor-mobile PAYLOAD=build/release && make check-r1-performance DEVICE_CLASS=floor-mobile PAYLOAD=build/release
         agents:
           queue: device-lab
-          device: floor-iphone
+          device: floor-mobile
         concurrency: 1
-        concurrency_group: unpolar/device-lab/floor-iphone
+        concurrency_group: unpolar/device-lab/floor-mobile
         timeout_in_minutes: 120
-        artifact_paths: "build/perf/floor-iphone/**/*"
-      - label: "floor iPad: probe, PERF-01, MODEL-05, DEC-03, PERF-02, PERF-09"
-        command: tools/repo release-payload fetch build/release && make handler-probe MODE=idle DEVICE_CLASS=floor-ipad && make perf-engine DEVICE_CLASS=floor-ipad RUNS=3 PAYLOAD=build/release && make check-determinism DEVICE_CLASS=floor-ipad PAYLOAD=build/release && make perf-scroll DEVICE_CLASS=floor-ipad PAYLOAD=build/release && make check-r1-performance DEVICE_CLASS=floor-ipad PAYLOAD=build/release
-        agents:
-          queue: device-lab
-          device: floor-ipad
-        concurrency: 1
-        concurrency_group: unpolar/device-lab/floor-ipad
-        timeout_in_minutes: 120
-        artifact_paths: "build/perf/floor-ipad/**/*"
+        artifact_paths: "build/perf/floor-mobile/**/*"
       - label: "floor Mac: probe, PERF-01, MODEL-05, DEC-03, PERF-02, PERF-09"
         command: tools/repo release-payload fetch build/release && make handler-probe MODE=idle DEVICE_CLASS=floor-mac && make perf-engine DEVICE_CLASS=floor-mac RUNS=3 PAYLOAD=build/release && make check-determinism DEVICE_CLASS=floor-mac PAYLOAD=build/release && make perf-scroll DEVICE_CLASS=floor-mac PAYLOAD=build/release && make check-r1-performance DEVICE_CLASS=floor-mac PAYLOAD=build/release
         agents:
@@ -73,24 +66,15 @@ steps:
     key: sustained
     depends_on: unplug
     steps:
-      - label: "floor iPhone: 300 s sustained run and Power Profiler capture"
-        command: tools/repo release-payload fetch build/release && make perf-sustained DEVICE_CLASS=floor-iphone SECONDS=300 PAYLOAD=build/release
+      - label: "floor mobile (iPad or iPhone): 300 s sustained run and Power Profiler capture"
+        command: tools/repo release-payload fetch build/release && make perf-sustained DEVICE_CLASS=floor-mobile SECONDS=300 PAYLOAD=build/release
         agents:
           queue: device-lab
-          device: floor-iphone
+          device: floor-mobile
         concurrency: 1
-        concurrency_group: unpolar/device-lab/floor-iphone
+        concurrency_group: unpolar/device-lab/floor-mobile
         timeout_in_minutes: 30
-        artifact_paths: "build/perf/floor-iphone/sustained/**/*"
-      - label: "floor iPad: 300 s sustained run and Power Profiler capture"
-        command: tools/repo release-payload fetch build/release && make perf-sustained DEVICE_CLASS=floor-ipad SECONDS=300 PAYLOAD=build/release
-        agents:
-          queue: device-lab
-          device: floor-ipad
-        concurrency: 1
-        concurrency_group: unpolar/device-lab/floor-ipad
-        timeout_in_minutes: 30
-        artifact_paths: "build/perf/floor-ipad/sustained/**/*"
+        artifact_paths: "build/perf/floor-mobile/sustained/**/*"
       - label: "floor Mac: 300 s sustained run on battery"
         command: tools/repo release-payload fetch build/release && make perf-sustained DEVICE_CLASS=floor-mac SECONDS=300 PAYLOAD=build/release
         agents:

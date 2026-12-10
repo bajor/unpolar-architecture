@@ -10,7 +10,8 @@ status: Planned
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [P09](P09-device-performance-history.md) blocks a trail
-without fresh records for the exact code on all three floor devices,
+without fresh records for the exact code on the required floor devices
+(`floor-mobile` — iPad or iPhone, [ADR-0065](../../adr/0065-single-mobile-floor-device.md) — plus `floor-mac`),
 compares each record with a matching baseline, and that its `perf-check`
 skill never reports a missing measurement as passed, under the
 [follow-up protocol](../bdd-follow-ups.md). This card also covers redirect
@@ -26,7 +27,8 @@ card 026b, the `perf-check` skill that P09 absorbed.
 
 Every scenario carries `@task-P09`; B1 and B3 also carry `@REQ-EFFICIENCY`.
 
-- **B1.** Given records for all three floor devices for the exact commit,
+- **B1.** Given records for the required floor devices (`floor-mobile` plus
+  `floor-mac`, [ADR-0065](../../adr/0065-single-mobile-floor-device.md)) for the exact commit,
   when `make check-r1-performance` runs, then it passes, and each record
   names the full commit, the tree hash, the build digest and its delta
   against the device's baseline.

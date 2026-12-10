@@ -25,7 +25,9 @@ under the [follow-up protocol](../bdd-follow-ups.md).
 Every scenario carries `@task-017a`; B1 and B3 also carry
 `@REQ-DEVICE-FLOOR`.
 
-- **B1.** Given the owner-supplied floor iPhone, iPad and Mac, when the
+- **B1.** Given the owner-supplied required floor devices (`floor-mobile` —
+  floor iPad or floor iPhone, [ADR-0065](../../adr/0065-single-mobile-floor-device.md) —
+  plus `floor-mac`), when the
   device preflight runs, then it records each required row (connection, OS
   and SDK compatibility, pairing, Developer Mode and GUI session) as ready,
   or as blocked with its next owner action (`@device`).
@@ -34,8 +36,9 @@ Every scenario carries `@task-017a`; B1 and B3 also carry
   device, then it waits or fails, and the two never run on that device at
   the same time (`@device`).
 - **B3.** Given a fake device listing at the device-connection boundary that
-  omits the floor iPad and lists an iPad simulator, when the preflight runs,
-  then the iPad row is blocked with its next owner action, and no simulator
+  omits any physical mobile floor device (`floor-ipad` and `floor-iphone`) and
+  lists an iPad simulator, when the preflight runs,
+  then the `floor-mobile` row is blocked with its next owner action, and no simulator
   or other device fills it.
 - **B4.** Given the approved agent user on the lab Mac, when the executor
   collects a canary's kernel record, then the record exists, and the user's

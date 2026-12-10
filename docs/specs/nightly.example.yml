@@ -34,73 +34,41 @@ steps:
           queue: macos
         timeout_in_minutes: 20
 
-  - group: ":iphone: floor iPhone"
-    key: floor-iphone
+  # ADR-0065: one required mobile floor device (floor-ipad or floor-iphone,
+  # routed via agent tag device=floor-mobile) plus floor-mac.
+  - group: ":iphone: floor mobile (iPad or iPhone)"
+    key: floor-mobile
     depends_on: perf-host
     steps:
       - label: "handler limit and OS build (handler-limit-probe, idle reading)"
-        key: probe-floor-iphone
-        command: make handler-probe MODE=idle DEVICE_CLASS=floor-iphone
+        key: probe-floor-mobile
+        command: make handler-probe MODE=idle DEVICE_CLASS=floor-mobile
         agents:
           queue: device-lab
-          device: floor-iphone
+          device: floor-mobile
         concurrency: 1
-        concurrency_group: unpolar/device-lab/floor-iphone
+        concurrency_group: unpolar/device-lab/floor-mobile
         timeout_in_minutes: 15
       - label: "PERF-01 and MODEL-05 on device, 3 fresh-process runs"
-        depends_on: probe-floor-iphone
-        command: make perf-engine DEVICE_CLASS=floor-iphone RUNS=3
+        depends_on: probe-floor-mobile
+        command: make perf-engine DEVICE_CLASS=floor-mobile RUNS=3
         agents:
           queue: device-lab
-          device: floor-iphone
+          device: floor-mobile
         concurrency: 1
-        concurrency_group: unpolar/device-lab/floor-iphone
+        concurrency_group: unpolar/device-lab/floor-mobile
         timeout_in_minutes: 60
-        artifact_paths: "build/perf/floor-iphone/**/*"
+        artifact_paths: "build/perf/floor-mobile/**/*"
       - label: "PERF-02 Safari scroll session and PERF-09 comparison"
-        depends_on: probe-floor-iphone
-        command: make perf-scroll DEVICE_CLASS=floor-iphone && make check-r1-performance DEVICE_CLASS=floor-iphone
+        depends_on: probe-floor-mobile
+        command: make perf-scroll DEVICE_CLASS=floor-mobile && make check-r1-performance DEVICE_CLASS=floor-mobile
         agents:
           queue: device-lab
-          device: floor-iphone
+          device: floor-mobile
         concurrency: 1
-        concurrency_group: unpolar/device-lab/floor-iphone
+        concurrency_group: unpolar/device-lab/floor-mobile
         timeout_in_minutes: 60
-        artifact_paths: "build/perf/floor-iphone/**/*"
-
-  - group: ":iphone: floor iPad"
-    key: floor-ipad
-    depends_on: perf-host
-    steps:
-      - label: "handler limit and OS build (handler-limit-probe, idle reading)"
-        key: probe-floor-ipad
-        command: make handler-probe MODE=idle DEVICE_CLASS=floor-ipad
-        agents:
-          queue: device-lab
-          device: floor-ipad
-        concurrency: 1
-        concurrency_group: unpolar/device-lab/floor-ipad
-        timeout_in_minutes: 15
-      - label: "PERF-01 and MODEL-05 on device, 3 fresh-process runs"
-        depends_on: probe-floor-ipad
-        command: make perf-engine DEVICE_CLASS=floor-ipad RUNS=3
-        agents:
-          queue: device-lab
-          device: floor-ipad
-        concurrency: 1
-        concurrency_group: unpolar/device-lab/floor-ipad
-        timeout_in_minutes: 60
-        artifact_paths: "build/perf/floor-ipad/**/*"
-      - label: "PERF-02 Safari scroll session and PERF-09 comparison"
-        depends_on: probe-floor-ipad
-        command: make perf-scroll DEVICE_CLASS=floor-ipad && make check-r1-performance DEVICE_CLASS=floor-ipad
-        agents:
-          queue: device-lab
-          device: floor-ipad
-        concurrency: 1
-        concurrency_group: unpolar/device-lab/floor-ipad
-        timeout_in_minutes: 60
-        artifact_paths: "build/perf/floor-ipad/**/*"
+        artifact_paths: "build/perf/floor-mobile/**/*"
 
   - group: ":computer: floor Mac"
     key: floor-mac
@@ -138,8 +106,7 @@ steps:
 
   - label: ":bar_chart: nightly performance summary"
     depends_on:
-      - floor-iphone
-      - floor-ipad
+      - floor-mobile
       - floor-mac
     allow_dependency_failure: true
     command: buildkite-agent artifact download "build/perf/**/*" . && make perf-summary TIER=nightly && buildkite-agent annotate --context perf-nightly < build/perf/summary.md

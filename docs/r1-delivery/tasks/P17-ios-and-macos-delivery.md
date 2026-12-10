@@ -67,6 +67,7 @@ blocks this task. Do not change account permissions or raise the device floor.
 - The digest mismatch fails the step that consumes the payload, and the key
   mismatch fails before upload.
 - Both apps reach TestFlight from sealed payloads with manifest and notes, and
-  install on the three floor devices; the floor iPad install proves the
-  capability key admits it.
+  install on the required floor devices (`floor-mobile` — iPad or iPhone,
+  [ADR-0065](../../adr/0065-single-mobile-floor-device.md) — plus `floor-mac`);
+  the floor iPad install proves the capability key admits it.
 - No App Store submission happens in this task.

@@ -52,9 +52,11 @@ where ledger caps use decimal MB and `mach` / `llama.cpp` logs report MiB.
 Legend: | and - frame summary rows; -> indicates measured change or consequence.
 ```
 
-**What remains open:** Experiment 33.4 on the physical **floor iPhone Air**
-(`iPhone18,4`, iOS 27.2.1) was not run in this session and remains required for
-iPhone qualification.
+**Mobile floor status ([ADR-0065](../../adr/0065-single-mobile-floor-device.md), 2026-12-10):**
+Under ADR-0065, one physical iOS/iPadOS floor device (`floor-ipad` or
+`floor-iphone`, not both) is required beside `floor-mac`. Passing 33.4 on the
+floor iPad Air M3 therefore satisfies the mobile 33.4 requirement; running 33.4
+on the physical iPhone Air (`iPhone18,4`) is optional and non-gating.
 
 ## 1. Environment and pinned inputs
 

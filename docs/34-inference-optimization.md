@@ -67,9 +67,11 @@ A difference inside the threshold is "no effect", whichever way it points.
 
 **B0 [design choice]** is card 078's qualifying run: the production
 `BasalRuntime` on the stock llama.cpp `b12110` build of 30.2, in a real Safari
-extension handler, on the three floor devices, three fresh processes per
-shape. Every experiment is compared with B0, or with the last adopted state
-when that is named, and M3 always against the stock engine.
+extension handler, on the required floor devices (`floor-mobile` — iPad or
+iPhone, [ADR-0065](adr/0065-single-mobile-floor-device.md) — plus `floor-mac`),
+three fresh processes per shape. Every experiment is compared with B0, or with
+the last adopted state when that is named, and M3 always against the stock
+engine.
 
 Until card 078 runs, the reference is the feasibility rows of the floor
 iPhone, taken in an app process, which qualify nothing

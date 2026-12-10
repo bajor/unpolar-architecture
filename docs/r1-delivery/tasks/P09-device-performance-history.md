@@ -44,8 +44,9 @@ to the code tested, and blocks trail creation when a result is missing.
    OS, tools and workload. A changed OS or tool records a new baseline
    explicitly, never a comparison. Compute each metric's delta with the noise
    handling of section 29.8 and compare it with `max_regression_pct`.
-3. Rule **[amended 2026-12-09 by ADR-0064]**: physical 3-device runs of
-   delivered workloads execute on `main`, nightly, release and explicit
+3. Rule **[amended 2026-12-09 by ADR-0064 and 2026-12-10 by ADR-0065]**:
+   physical 2-device runs (`floor-mobile` — iPad or iPhone — plus `floor-mac`)
+   of delivered workloads execute on `main`, nightly, release and explicit
    perf/engine branches — never blocking local `pre-push` or docs-only /
    non-app-closure commits. Preserve section 29.8.1's `docs-only` and
    `pre-app` not-applicable outcomes verified from `tools/repo affected`.
