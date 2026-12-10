@@ -36,9 +36,11 @@ status: Planned
    runners. Report step 1's latency and the scroll-session / 2,100 s sustained
    results per site; evidence from X alone does not qualify Instagram.
 3. Record energy, thermal state, handler restarts, coverage and item latency,
-   and complete all remaining budgets (`engine_benchmark`, `scroll_session`,
-   `classification_cap_per_minute`, `native_batch.max_bytes`) and
-   `max_regression_pct` values in `perf/budgets.yaml` under protected review.
+   verify or refine the `[design choice]` initial bounds
+   (`engine_benchmark`, `scroll_session`, `classification_cap_per_minute`,
+   `native_batch.max_bytes`) against the physical runs, and replace all
+   remaining `null` budgets and `max_regression_pct` values in `perf/budgets.yaml`
+   under protected review.
 
 ## Verification and evidence
 

@@ -206,8 +206,10 @@ remain archived for context.
   (`iPad Air M3`, [ADR-0065](adr/0065-single-mobile-floor-device.md))?
 - **Why.** The feasibility tier measured 2.1 to 2.9 s per item for ten filters
   on the iPad (30.5 item 10). If items arrive faster than that, most scroll past
-  undecided, and `classification_cap_per_minute`, the scroll interval and the
-  sustained rate are still `null` in `perf/budgets.yaml`.
+  undecided, so the initial `[design choice]` parameters in
+  `perf/budgets.yaml` (`classification_cap_per_minute: 60`,
+  `scroll_interval_ms: 1500`) will be verified or refined against physical
+  scroll measurements in card `079`.
 - **Method.** A counting-only content script on `floor-mobile` (and optional
   iPhone Air) that records, per minute, how many items enter the viewport and
   their dwell times, and nothing else: no text, no identifiers. Three 5-minute

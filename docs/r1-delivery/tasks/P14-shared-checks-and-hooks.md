@@ -21,10 +21,12 @@ practical so failures are caught before a Buildkite run. This task absorbs task
 
 ## Dependencies
 
-- The active R1-Essential checks of `P01`, `P02`, `P03`, `P03a`, `P07`, `P08`,
-  and `P09` (`P04`, `P05`, `P06`, `P13` are withdrawn), which this task wires
-  into hooks (using changed-files path matching as a temporary fallback until
-  task `009` plugs in `tools/repo affected`).
+- The active R1-Essential checks of `P01`, `P02`, `P03`, `P03a`, `P03d`,
+  `P03e`, `P07`, and `P08` (`P04`, `P05`, `P06`, `P13` are withdrawn), which
+  this task wires into local hooks (using changed-files path matching as a
+  temporary fallback until task `009` plugs in `tools/repo affected`; `P09`'s
+  `PERF-09` device checks run in parallel once `018` + `017a` land and wire
+  into `device-lab` CI rather than local hooks).
 
 ## Deliver
 

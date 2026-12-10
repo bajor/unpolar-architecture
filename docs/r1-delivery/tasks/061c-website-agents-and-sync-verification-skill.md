@@ -11,9 +11,9 @@ status: Planned
 `github.com/bajor/unpolar` is the public project website repository (distinct
 from the product monorepo `et/unpolar/unpolar`) and currently holds no root
 `AGENTS.md` or local anti-drift verification skill. Adding both right after
-`061a` keeps website agents from drifting away from packaged legal texts,
-introducing R2/Premium claims into R1, or adding external scripts/styles. Leaf
-card; nothing waits on `061c`.
+`061b` (and before `062`) keeps website agents from drifting away from
+packaged legal texts, introducing R2/Premium claims into R1, or adding external
+scripts/styles before App Store declarations (`062`) are finalized.
 
 ## Read first
 
