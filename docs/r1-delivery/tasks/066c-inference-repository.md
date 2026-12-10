@@ -20,18 +20,22 @@ status: Planned
 
 ## Deliver
 
-1. Create `et/unpolar/unpolar-inference` with Apache-2.0, its `AGENTS.md` and
-   `CLAUDE.md`, a `Package.swift` with the empty `DecisionKit` targets
-   (`DecisionContract`, `ModelAdmission`, `BasalRuntime`, `ModelPreparation`)
-   and the `decisions` executable, hooks, a `Makefile`, its own
-   `licenses.yaml`, and initial `skills.lock.json` locking the generic skills
-   already published on `github.com/bajor/skills` `main` (including
+1. Populate existing `et/unpolar/unpolar-inference` (`visibility: public`,
+   created 2026-12-10 — preserve existing repository/remotes) with Apache-2.0,
+   its `AGENTS.md` and `CLAUDE.md`, a `Package.swift` with the empty `DecisionKit`
+   targets (`DecisionContract`, `ModelAdmission`, `BasalRuntime`,
+   `ModelPreparation`) and the `decisions` executable, hooks, a `Makefile`, its
+   own `licenses.yaml`, and initial `skills.lock.json` locking the generic
+   skills already published on `github.com/bajor/skills` `main` (including
    `create-verification-skill`, `maintain-verification-skill`,
    `test-unit-review`, and `tdd`; `simplicity-and-reuse` and Apple skills are
    locked after `P00`/`P00a` land).
-2. Add its initial Buildkite pipeline on the hosted `macos` queue, including the
-   step that tags a contract version when a `contract/VERSION` raise merges to
-   `main` (tasks `078`/`078a` wire the self-hosted `device-lab` queue and
+2. Configure its initial Buildkite pipeline on the existing `unpolar-inference`
+   pipeline (`https://buildkite.com/bajor/unpolar-inference`, `provider: entire`,
+   `Default cluster`, created 2026-12-10), targeting concrete `Default cluster`
+   hosted queue keys (e.g. `macos-26-medium`) for hosted macOS steps, including
+   the step that tags a contract version when a `contract/VERSION` raise merges
+   to `main` (tasks `078`/`078a` wire the self-hosted `device-lab` queue and
    per-device concurrency locks after `017a`/`017b`).
 3. Qualify `swift package resolve` and `xcodebuild -resolvePackageDependencies`
    against `et/unpolar/unpolar-inference` over `entire://` under both the

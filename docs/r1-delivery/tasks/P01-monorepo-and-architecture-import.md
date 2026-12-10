@@ -54,15 +54,22 @@ protection, and `unpolar-architecture` stays permanently alive without archival.
    `docs/architecture/02` table, JSON/YAML under `docs/architecture/specs/`
    parsing, and `sync-architecture --check` (`GEN-01`). Add the maintained
    changed-file operation; task 009 extends it.
-7. Create the `unpolar` Buildkite pipeline, connected to the Entire repository,
+7. Configure the `unpolar` Buildkite pipeline connected to `et/unpolar/unpolar`,
    with unconditional foundation checks and the protected-path policy and
    maintainer block, including `architecture.lock.json` and every lockfile
-   (POL-01, PKG-01). **[verified]** On 2026-11-18 the `bajor` organization had
-   no unpolar pipeline (Buildkite MCP `list_pipelines`). Validate pipeline YAML
-   via Buildkite MCP `validate_pipeline` (or `buildkite-agent pipeline validate` /
-   Buildkite REST API when MCP is unavailable in the environment). The owner
-   makes the observed check required and confirms that failed, blocked and
-   missing runs prevent merge. Task 012 adds generated jobs to this pipeline.
+   (POL-01, PKG-01). **[verified]** On 2026-12-10 the `unpolar` pipeline
+   (`https://buildkite.com/bajor/unpolar`, `provider: entire`, `Default cluster`)
+   was provisioned in the `bajor` organization — preserve and configure it
+   rather than recreating it. Target the active `Default cluster` hosted queue
+   keys (`linux-small`, `linux-medium`, `linux-large`, `macos-medium`,
+   `macos-26-medium`, etc.) for initial hosted steps while `017b` later adds
+   self-hosted `device-lab` and `release` queues; note that `bk` CLI OAuth
+   tokens expire after ~1 h while Buildkite ↔ Entire push builds trigger
+   automatically without CLI auth. Validate pipeline YAML via Buildkite MCP
+   `validate_pipeline` (or `buildkite-agent pipeline validate` / Buildkite REST
+   API when MCP is unavailable in the environment). The owner makes the observed
+   check required and confirms that failed, blocked and missing runs prevent
+   merge. Task 012 adds generated jobs to this pipeline.
 8. Confirm `et/unpolar/unpolar-architecture` remains live on `main` (do **not**
    archive `unpolar-architecture`, [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)).
 

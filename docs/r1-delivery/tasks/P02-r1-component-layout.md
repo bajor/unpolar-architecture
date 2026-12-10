@@ -25,9 +25,11 @@ architecture, so later tasks can give each one its own checks and changelog.
 ## Deliver
 
 1. Create these component folders, each with a nested `AGENTS.md` that states
-   its purpose, owned paths and governing architecture sections, from the
-   `agents/unpolar/` templates where one exists. Add no source files, empty
-   targets or success stubs.
+   its purpose, owned paths, allowed dependencies/layers, governing
+   architecture sections, and local red lines, from the `agents/unpolar/`
+   templates where one exists. Keep each nested `AGENTS.md` brief (**target
+   10–15 lines, max ~25 lines**) — never copy-paste root `AGENTS.md` rules into
+   component files. Add no source files, empty targets or success stubs.
 
    | Module ID | Path | Kind |
    |---|---|---|
@@ -83,8 +85,9 @@ the architecture does not name needs an architecture change first.
 
 ## Acceptance
 
-- Every folder in the table exists with its `AGENTS.md`, and `modules.yaml`
-  lists exactly these modules with `target_release: R1`.
+- Every folder in the table exists with a concise `AGENTS.md` (no root
+  `AGENTS.md` duplication), and `modules.yaml` lists exactly these modules
+  with `target_release: R1`.
 - OWN-01 fails on the two seeded cases, locally and in Buildkite, and passes on
   the clean layout.
 - The platform folders contain no source code, and no folder holds training code.

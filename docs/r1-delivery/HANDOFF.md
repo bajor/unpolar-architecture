@@ -40,20 +40,28 @@ None.
 | `et/unpolar/unpolar` & `et/unpolar/unpolar-inference` | `P01`, `066c` | **Ready:** both created in `et/unpolar`, set `visibility: public`, and pre-cloned to `../unpolar-app` and `../unpolar-inference` |
 | `github.com/bajor/skills` (`bajor/agents`) & `bajor/tools-configs` PRs #86/#91/#92 | `P00`, `P00a` | **Ready:** `bajor/skills` redirects to `bajor/agents` (`push: true`, cloned to `../skills`, `skills/create-verification-skill` present); PRs #86/#91/#92 exist in `bajor/tools-configs` |
 | `github.com/bajor/buildkite-pipelines` | `011`, `steps.example.yml` | **Ready:** exists with tags up to `v1.5.0`, cloned to `../buildkite-pipelines` |
-| Buildkite CLI / org / pipelines / `device-lab` agent | `P01`, `007`, `017b`, `P15`, `P17` | **Partially ready:** `bk` authenticated (`org: bajor`, OAuth CLI token ~1 h TTL), Buildkite pipelines `unpolar` and `unpolar-inference` created (`provider: entire`, `Default cluster`), `buildkite-agent 3.138.3` installed; note hosted `Default cluster` queue keys are `linux-small`/`linux-medium`/`macos-26-medium`, etc. — add self-hosted `device-lab`/`release` queues and agent token before `017b` |
+| Buildkite CLI / org / pipelines / `device-lab` agent | `P01`, `007`, `017b`, `P15`, `P17` | **Partially ready:** `bk` authenticated (`org: bajor`, OAuth CLI token ~1 h TTL — only affects manual CLI queries such as `bk build list`; Buildkite ↔ Entire push triggers run automatically without CLI auth), Buildkite pipelines `unpolar` and `unpolar-inference` created (`provider: entire`, `Default cluster`), `buildkite-agent 3.138.3` installed; hosted `Default cluster` queue keys are `linux-small`/`linux-medium`/`macos-26-medium`, etc. — add self-hosted `device-lab`/`release` queues and agent token before `017b` |
 | Apple Developer Portal & App Store Connect | `018`, `031`, `P17`, `065` | `Apple Development` cert + Team ID prefix `R7RD4B94MW` (from Xcode provisioning profiles) + paired `iPad Air M3 (iPad15,3)` (via USB cable or local network) ready; register `app.unpolar.*` App IDs, platform App Groups (`group.app.unpolar.shared` iOS/iPadOS, `R7RD4B94MW.app.unpolar.shared` macOS), `Apple Distribution` cert, and App Store Connect records before `018`/`P17` |
 | Local `xcodebuild` / toolchain & external volume | `066c`, `010`, `017`, `018` | **Ready:** `apple-dev check` passes on `/Volumes/Vimap H3 t7/apple-development` (`283.5 GiB` free), `Xcode 26.6`, `Swift 6.3.3`, `xcrun swift-format 6.3.0`, `swiftlint 0.65.1`, `ruff 0.17.6`, `ninja 1.13.2`, `xcodegen`, `cmake`, `node v25.8.2`, `pnpm 11.9.0`, `uv 0.11.7`, `pyright 1.1.414` |
 | `github.com/bajor/unpolar` (`../unpolar`) | `061a`, `061b`, `062` | Exists; note local `../unpolar` checkout is currently on `demo-select-answers-to-see` (keep separate from `../unpolar-app` and branch from `main` cleanly) |
 
 ## Next Recommended Ticket(s)
 
-Run `python3 .agents/skills/implement-next-r1-ticket/scripts/next_ticket.py --json` for live DAG state. Initial ready entry points (in README order):
+Run `python3 .agents/skills/implement-next-r1-ticket/scripts/next_ticket.py --json` for live DAG state.
+
+**Recommended Day-1 Bootstrap Priority Order (Anti-Drift First):**
+
+1. **Parallel Day-1 entry points:** `P00` + `P00a` + `001` + `066c` (`P01a` is also ready anytime).
+2. **Inference contract gate before engine code:** run `066k` (`verify-inference-contract`) immediately after `066c`, before starting `067+`.
+3. **Product anti-drift gates before features:** run `P01 -> P02 -> P03 -> P03a -> P03d + P03e` (`verify-performance-sync` + `verify-r1-boundaries`) before product feature work (`007+`).
+
+Initial ready entry points (in README order):
 
 1. **`P00`** — *Create the simplicity and reuse verification skill* (`github.com/bajor/skills`, card [P00](tasks/P00-simplicity-and-reuse-verification.md), inline spec [P00-bdd](tasks/P00-bdd-simplicity-and-reuse-verification.md))
 2. **`P00a`** — *Migrate generic Apple skills from bajor/tools-configs into bajor/skills* (`github.com/bajor/skills`, card [P00a](tasks/P00a-migrate-generic-apple-skills.md))
 3. **`P01a`** — *Hold each repository's performance reports in unpolar-performance* (`github.com/bajor/unpolar-performance`, card [P01a](tasks/P01a-performance-reports-for-every-repository.md), inline spec [P01a-bdd](tasks/P01a-bdd-performance-reports-for-every-repository.md))
 4. **`001`** — *Define the executable R1 delivery contract* (`et/unpolar/unpolar-architecture`, card [001](tasks/001-r1-delivery-contract.md), inline spec [001-bdd](tasks/001-bdd-r1-delivery-contract.md))
-5. **`066c`** — *Create the inference repository and its pipeline* (`et/unpolar/unpolar-inference`, card [066c](tasks/066c-inference-repository.md), inline spec [066c-bdd](tasks/066c-bdd-inference-repository.md); needs repo-creation authorization)
+5. **`066c`** — *Create the inference repository and its pipeline* (`et/unpolar/unpolar-inference`, card [066c](tasks/066c-inference-repository.md), inline spec [066c-bdd](tasks/066c-bdd-inference-repository.md))
 
 ## Repository & Hardware Notes for Next Session
 

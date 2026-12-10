@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+
+HOOK_NAME="$(basename "$0")"
+COMMON_HOOK="$(git rev-parse --git-common-dir)/hooks/$HOOK_NAME"
+if [ -x "$COMMON_HOOK" ]; then
+  exec "$COMMON_HOOK" "$@"
+fi

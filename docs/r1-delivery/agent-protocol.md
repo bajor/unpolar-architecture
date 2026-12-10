@@ -109,8 +109,15 @@ and task 008 synchronizes `architecture.lock.json` into `et/unpolar/unpolar`.
 6. Run the maintained relevant local CI gate, not just a smoke test. Once present,
    this includes `make check-fast`, `make check`, and the task's native, fixture
    or performance commands. Every native command uses an explicit destination.
-7. Record unavailable and documented remote-only checks separately. Simulator
-   results never replace the physical evidence required by the task.
+7. For Apple and Safari tasks, follow the mandatory 3-stage verification
+   sequence: (1) run fast host checks (SwiftPM, Vitest, Python), then (2) run
+   simulator `xcodebuild` build and unit/layout checks, then (3) run physical
+   verification on `iPad Air M3` (connected via USB cable or over the local
+   network with auto-lock disabled; keep Mac and iPad on the same LAN without
+   AP isolation for wireless runs) and `floor-mac`. Do not spend physical
+   device cycles before stages 1 and 2 pass. Record unavailable and documented
+   remote-only checks separately. Simulator results never replace the physical
+   evidence required by the task.
 
 ## Verification and publication
 
@@ -131,6 +138,29 @@ and task 008 synchronizes `architecture.lock.json` into `et/unpolar/unpolar`.
    findings, not comments. Resolve findings only after a verified fix is pushed.
    A rate limit or inaccessible tool is not a review pass; do not change spending
    or providers to bypass it. Record the blocker and request the permitted review.
+
+### Independent fresh-session review checklist
+
+Run independent code review in a fresh session with no implementation context,
+using this standard audit prompt checklist against the published branch and exact
+pushed commit SHA:
+
+1. **Card parity:** Verify the diff 1:1 against `<ID>.md` (`Deliver`,
+   `Stop conditions`, and `Acceptance`); reject unrequested refactors or missing
+   deliverables.
+2. **Behavioral spec parity:** Verify every `B*`/`A*` scenario in
+   `<ID>-bdd-*.md` is covered by native tests (`@Test`, `Vitest`, `XCUITest`)
+   and every `Seeded deviations` case is verified to fail as specified.
+3. **Hard R1 Guardrails and `AGENTS.md`:** Confirm zero R2 scope leaks
+   (collection, training, sync, imported sites, `optional_host_permissions`),
+   zero `LINT-01` inline suppressions, no unapproved protected-path changes, and
+   no raw user text or machine-local paths in logs, fixtures, or commits.
+4. **Exact-HEAD verification skills:** Confirm all applicable verification
+   skills and local gates ran on the final pushed commit SHA and match recorded
+   evidence.
+5. **Findings channel:** Publish every defect via `entire trail finding` (not
+   plain comments) on `et/unpolar/*` trails, or standard PR review on GitHub;
+   require zero unresolved findings before merge.
 5. Merge only when authorized, through installed-help-confirmed host operations
    and its required gates. No force, merge commit or squash workaround.
 

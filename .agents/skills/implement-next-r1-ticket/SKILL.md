@@ -100,16 +100,26 @@ Respect R1 scope rules at all times:
 ## Phase 2 — Hardware and Test Device Policy (iPad Air M3 Only)
 
 1. Follow `ADR-0065` (one mobile floor device + `floor-mac`).
-2. Discover available physical Apple devices dynamically via `xcrun devicectl list devices`
-   (or the `mobilebuild` MCP `list_devices` tool):
-   - Use **only the paired iPad Air M3 (`iPad15,3`)**, which may be connected
-     **either over a USB cable or over the local network** (`devicectl` / Xcode
-     wireless debugging — never require USB-only cabling, except unplugged
-     local-network runs for battery/Power Profiler) for any physical iOS/iPadOS
-     build, UI/Safari extension check, or device benchmark.
-   - **Do not run tests on an iPhone.**
-   - Use the local Mac (`floor-mac`) for host Swift/TypeScript tests, macOS targets, and
-     simulators (noting simulators never replace required physical evidence).
+2. Follow the mandatory **3-stage verification sequence** for Apple/iPad work:
+   - **Stage 1 — Host checks:** Run SwiftPM (`swift test`), Vitest, and Python
+     gates on `floor-mac`.
+   - **Stage 2 — Simulator `xcodebuild`:** Run simulator build and unit/layout
+     checks before touching physical hardware.
+   - **Stage 3 — Physical device (`iPad Air M3` + `floor-mac`):** Only after
+     Stages 1 and 2 pass, discover physical devices dynamically via
+     `xcrun devicectl list devices` (or the `mobilebuild` MCP `list_devices`
+     tool):
+     - Use **only the paired iPad Air M3 (`iPad15,3`)**, connected **either over
+       a USB cable or over the local network** (`devicectl` / Xcode wireless
+       debugging — never require USB-only cabling, except unplugged local-network
+       runs for battery/Power Profiler) for any physical iOS/iPadOS build,
+       UI/Safari extension check, or device benchmark.
+     - Keep **auto-lock disabled** on the iPad during device runs; for wireless
+       runs keep the Mac and iPad on the **same LAN without AP isolation**.
+     - **Do not run tests on an iPhone.**
+     - Use the local Mac (`floor-mac`) for host Swift/TypeScript tests, macOS
+       targets, and simulators (noting simulators never replace required
+       physical evidence).
 3. **Strict escalation / stop rule:**
    - If a card genuinely requires a physical iPhone measurement or iPhone-only verification
      that cannot be satisfied on iPad Air M3, **stop immediately** — explain exactly why
@@ -136,8 +146,9 @@ Respect R1 scope rules at all times:
 5. Publish, obtain independent review, and merge to `main` via the target host's workflow:
    - **Entire (`et/unpolar/*`):** read `entire agent-help trail`, run `entire status --json`,
      create/link the group trail (`entire trail create` or branch link), obtain
-     independent code review on the published branch/trail URL using native
-     `entire trail finding` (resolve verified findings after pushing fixes;
+     independent code review on the published branch/trail URL following the
+     [independent fresh-session review checklist](../../../docs/r1-delivery/agent-protocol.md#independent-fresh-session-review-checklist)
+     and native `entire trail finding` (resolve verified findings after pushing fixes;
      report any reviewer/tool unavailability as a blocker per `agent-protocol.md`),
      check merge gates via `entire trail merge --dry-run --json`, merge with
      `entire trail merge --delete-branch --json` (never `--force` or `--rebase`),

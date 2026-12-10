@@ -65,6 +65,11 @@ architecture update, `et/unpolar/unpolar` syncs a pinned read-only copy into
   Buildkite MCP `validate_pipeline` tool when available.
 - Confirm the R1 backlog DAG has no cycles, withdrawn dependencies, or
   pre-implementation R1 walls.
+- Local `pre-push` hook: activate the tracked hooks with
+  `git config --local core.hooksPath .githooks`; `.githooks/pre-push` runs
+  `verify_architecture.py all`, `next_ticket.py --check`, and
+  `verify_performance_sync.py all` before chaining to `.git/hooks/*` so Entire's
+  capture hooks stay unchanged.
 - Report checks you could not run.
 
 ## Entire and publication
