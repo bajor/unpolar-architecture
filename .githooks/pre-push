@@ -7,7 +7,7 @@ python3 "$REPO_ROOT/.agents/skills/verify-unpolar-architecture/scripts/verify_ar
   --evidence-dir /tmp/verify-unpolar-architecture-proof </dev/null
 python3 "$REPO_ROOT/.agents/skills/implement-next-r1-ticket/scripts/next_ticket.py" --check </dev/null
 python3 "$REPO_ROOT/.agents/skills/verify-performance-sync/scripts/verify_performance_sync.py" all \
-  --evidence-dir /tmp/verify-performance-sync-proof </dev/null
+  --branch-safe --evidence-dir /tmp/verify-performance-sync-proof </dev/null
 
 if [ "${UNPOLAR_HOOK_NO_CHAIN:-0}" != "1" ]; then
   COMMON_HOOK="$(git rev-parse --git-common-dir)/hooks/pre-push"

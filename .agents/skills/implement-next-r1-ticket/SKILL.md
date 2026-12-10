@@ -155,7 +155,7 @@ Respect R1 scope rules at all times:
      then `git checkout main && git pull --ff-only`.
      If CI or a maintainer gate blocks merge, record `state: blocked` with the exact gate
      and trail URL in `HANDOFF.md` and ask the user.
-   - **GitHub (`github.com/bajor/*`):** push branch, open a PR (`gh pr create`), pass
+   - **GitHub (`github.com/bajor/*`):** verify `GH_TOKEN` / keyring auth first (for `gh release create` or GitHub pushes, unset any read-only `GH_TOKEN` if a `repo`-scoped keyring token is active, per `HANDOFF.md`), push branch, open a PR (`gh pr create`), pass
      required checks and independent review, and merge via `gh pr merge --rebase` (never squash/merge
      commit; or push `main` directly only when the repo uses direct `main` pushes such as
      `unpolar-performance` and local gates/hooks pass), then sync local `main`.
@@ -203,15 +203,18 @@ at a blocker so the next fresh session starts cleanly:
      --evidence-dir /tmp/verify-unpolar-architecture-proof
    python3 .agents/skills/implement-next-r1-ticket/scripts/next_ticket.py --check
    python3 .agents/skills/verify-performance-sync/scripts/verify_performance_sync.py all \
-     --evidence-dir /tmp/verify-performance-sync-proof
+     --branch-safe --evidence-dir /tmp/verify-performance-sync-proof
    ```
-   If any watched performance file changed since `../unpolar-performance/data/meta.json`'s
-   `source_commit`, sync `unpolar-performance` via `refresh-limits` (`make build && make check`,
-   commit, push `main`) first, and perform the qualitative diff wall-hunting pass
-   (`0` errors across links, anchors, specs, DAG, R1 walls, and perf sync).
+   Perform the qualitative diff wall-hunting pass (`0` errors across links, anchors, specs,
+   DAG, R1 walls, and branch-safe perf sync).
 4. Commit the architecture update on a fresh branch from `origin/main` (`docs/r1-handoff-<id>`),
    publish with `entire trail create`, check `entire trail merge --dry-run --json`, merge
    with `entire trail merge --delete-branch --json`, and sync local `main`.
+   Immediately after merging to `main` (never pinning an unmerged branch SHA), if any watched
+   performance file changed since `../unpolar-performance/data/meta.json`'s `source_commit`
+   (or `source_commits`), run `refresh-limits` in `../unpolar-performance` (`make build && make check`,
+   commit, push `main`), then run strict `verify_performance_sync.py all --evidence-dir /tmp/verify-performance-sync-proof`
+   on `main`.
    (If work only paused in a target repo without changing `unpolar-architecture` card status,
    still merge or explicitly persist the updated `HANDOFF.md` so the next fresh session
    reads the true state from `main`.)

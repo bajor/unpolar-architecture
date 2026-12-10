@@ -249,9 +249,12 @@ def main() -> int:
     elif handoff.get("state") == "in_progress" and handoff.get("active_task") in tasks:
         recommended = attach_bdd(tasks[str(handoff["active_task"])], tasks)
         selection_reason = "resume_in_progress_handoff"
-    elif handoff.get("state") == "blocked" and handoff.get("active_task") in tasks:
+    elif handoff.get("state") == "blocked" and handoff.get("active_task") in tasks and not args.group:
         recommended = attach_bdd(tasks[str(handoff["active_task"])], tasks)
         selection_reason = "blocked_handoff_requires_resolution_or_parallel_override"
+    elif handoff.get("state") == "blocked" and args.group and ready:
+        recommended = ready[0]
+        selection_reason = "parallel_group_ready_while_other_task_blocked"
     elif ready:
         recommended = ready[0]
 

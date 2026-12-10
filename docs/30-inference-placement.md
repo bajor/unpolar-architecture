@@ -105,7 +105,7 @@ Legend: --> call or message; [ ] component; { } platform-specific part;
        [generation-bound presentation commands] --> [content script]
 ```
 
-- **One interface.** `InferencePort` is defined by `content-filtering` and provided by `model-management` over `DecisionEngine`'s policy-free prefix-session API (`withPrefilledState(item: BoundedItem, siteId: SiteId, language: Language, modelTuple: ModelTuple) { session in session.ask(question: PromptQuestion) -> FilterObservation }`) so `model-management` keeps `depends_on: [shared-contracts]` (`DEP-01`) and `content-filtering` orchestrates active `DomainFilter` questions, calling `FilterGate.covers` after each `ask(...)` and building `ItemDecision[]` ([section 7](07-module-catalog-contracts.md#important-boundaries)). Policy, presentation, caching, capture and the JavaScript side are identical on both platforms.
+- **One interface.** `InferencePort` is defined by `content-filtering` and provided by `model-management` over `unpolar-inference`'s policy-free `DecisionEngine.withStateSession(stateText: String, modelTuple: ModelTuple) { session in session.ask(question: PromptQuestion) -> FilterObservation }` (keeping `BoundedItem` and `SiteId` out of `unpolar-inference`). `InferencePort` exposes `withPrefilledState(item: BoundedItem, siteId: SiteId, modelTuple: ModelTuple)` (adapting to `stateText` with no fixed `language:` parameter), `model-management` keeps `depends_on: [shared-contracts]` (`DEP-01`), and `content-filtering` orchestrates active `DomainFilter` questions, calling `FilterGate.covers` after each `ask(...)` and building `ItemDecision[]` ([section 7](07-module-catalog-contracts.md#important-boundaries)). Policy, presentation, caching, capture and the JavaScript side are identical on both platforms.
 - **One runtime [design choice].** `BasalRuntime` implements basal's
   prompt format 2 ([FORMAT2.md at `50ce7997`](https://github.com/rkinas/basal/blob/50ce7997520b336e214d6f916aa3e0e4ed83cdc7/docs/FORMAT2.md))
   over the pinned llama.cpp XCFramework: the model's own chat template (for
@@ -181,10 +181,9 @@ Legend: --> call or message; [ ] component; { } platform-specific part;
   owns each loaded model through one serial executor: one load or one item at a
   time, never two loads at once, and one sequence per `llama_decode` (30.1).
   `DecisionEngine` exposes a scoped prefix-session API
-  (`withPrefilledState(item, language:) { session in ... session.ask(question) }`,
-  or lazy per-language prefix caching inside the session: at most 2 prefills
-  when a diacritic-free post meets mixed EN+PL questions and 1 prefill
-  otherwise) so the item state is decoded once, each question continues by
+  (`withStateSession(stateText: String, modelTuple: ModelTuple) { session in ... session.ask(question) }`,
+  wrapped by `InferencePort.withPrefilledState(item: BoundedItem, siteId: SiteId, modelTuple: ModelTuple)`
+  without a fixed `language:` argument; inside the session, format 2 resolves EN/PL per `(stateText, question)` and maintains the active prefix in `seq 0` under `n_seq_max = 2`, re-prefilling `seq 0` only on an EN↔PL language switch so a diacritic-free post with mixed EN+PL questions performs at most 2 prefills and 1 prefill otherwise) so the item state is decoded once, each question continues by
   **copying the sequence** (`llama_memory_seq_cp`, measured within `MODEL-05`'s 0.01
   tolerance: `0.000e+00` on Mac, `3.59e-03` on iPad,
   [ADR-0064](adr/0064-architecture-review-hardening.md)), and `content-filtering`
@@ -291,11 +290,10 @@ Safari; rule 3 does not depend on it.
    canonical `(siteId, itemDigest, contextRevision, normalizationRevision, questionDigest, language, modelTupleHash)`
    and no tab or activation token, so a later request for the same item on the
    same site is a hit.
-4. A message whose items are all cached or of an older token on arrival is
-   answered without the executor; cached items beside decodes wait for its
+4. A message whose items are all cached or of an older token on arrival, and control messages (`GetSiteStatus`, `SetSiteFiltering`, `SetFiltering`, `Supersede`), are answered immediately outside the serial inference executor; cached items beside decodes wait for its
    reply. **[assumption]** This needs Safari to deliver a native message
-   while one runs (30.9 item 11), as `Supersede` and `Window` (29.9.1) do;
-   otherwise they wait for the running message.
+   while one runs (30.9 item 11), as control messages (`Supersede`, `GetSiteStatus`, `SetSiteFiltering`, `SetFiltering`) and standalone `Window` (29.9.1) do;
+   otherwise they wait for the running message (and `023` defines the required async fallback if Safari serializes `sendNativeMessage`).
 5. Correctness rests on the background's and the content script's token
    checks. The handler's checks only save decodes and latency.
 
@@ -307,11 +305,11 @@ active earlier; its only posts, b1 and b2, are visible and in the cache.
 
 | s | Event | Background | Handler | Result |
 |---|---|---|---|---|
-| 0.0 | A active, t1; a1 to a4 on screen, deadlines 5.0 | sends `Window(t1)`, then m1 (a1, a2) and m2 (a3, a4), the per-activation bound; a5, a6 wait for the visible work | starts a1 | |
+| 0.0 | A active, t1; a1 to a4 on screen, deadlines 5.0 | sends m1 (a1, a2, piggybacked `Window(t1, s1)`) and m2 (a3, a4, piggybacked `Window(t1, s1)`), the per-activation bound; a5, a6 wait for the visible work | starts a1 | |
 | 1.0 | `tabs.onActivated(B, W)` | token t2; drops a5, a6; marks m1, m2 stale; sends `Supersede(t2)` and `Activated(t2)` to B | newest token t2; a1 keeps running | |
-| 1.1 | B sends b1, b2 with t2 | sends m3 (b1, b2) with t2; 3 outstanding in all | b1, b2 cached: m3 answered at once | m3's token is current: B is served while active |
+| 1.1 | B sends b1, b2 with t2 | sends m3 (b1, b2, piggybacked `Window(t2, s2)`) with t2; 3 outstanding in all | b1, b2 cached: m3 answered at once | m3's token is current: B is served while active |
 | 2.0 | `tabs.onActivated(A, W)` | token t3; sends `Supersede(t3)` and `Activated(t3)` to A | newest token t3 | A starts a new list: a1 to a4 get deadlines 7.0 |
-| 2.1 | a1 of m1 finishes; A sends its list with t3 | sends `Window(t3)`, m4 (a1, a2) and m5 (a3, a4), 4 outstanding in all | a1 enters the cache; a2 of m1 and a3, a4 of m2 carry t1: `superseded`; m1 and m2 answered; m4: a1 cache hit, a2 starts | m1 and m2 carry t1, not t3: discarded, nothing retried; a1 is decoded once, for t1, and served under t3 |
+| 2.1 | a1 of m1 finishes; A sends its list with t3 | sends m4 (a1, a2, piggybacked `Window(t3, s3)`) and m5 (a3, a4, piggybacked `Window(t3, s3)`), 4 outstanding in all | a1 enters the cache; a2 of m1 and a3, a4 of m2 carry t1: `superseded`; m1 and m2 answered; m4: a1 cache hit, a2 starts | m1 and m2 carry t1, not t3: discarded, nothing retried; a1 is decoded once, for t1, and served under t3 |
 | 4.2 | a2 finishes | m4 answered: A gets a1's and a2's commands | a3 of m5 starts, ending about 6.3, before its 7.0 | |
 | 6.3 | a3 finishes | m5 answered: A gets a3's command; no visible work left, so m6 (a5), the lookahead one post at a time, then m7 (a6) at 8.4 | a4 has 0.7 s left, less than a decode: `expired`; a5 starts, a6 follows | a4 stays undimmed until seen again; a5 and a6 are decided below the viewport by about 10.5 and scroll in already decided |
 
@@ -490,7 +488,7 @@ the iPhone and iPad default until those are settled; the measurable ones are
 | Runtime | llama.cpp release `b12110`, built from source and pinned by the binary's SHA-256 through `BasalRuntime` (30.2) ([ADR-0037](adr/0037-inference-repository.md) decision 2). Temperatures from the model's `CALIBRATION.json` (the GGUF repository's `CALIBRATION.gguf.json` holds the same temperatures **[verified]**), one option order as the file states. **[measured feasibility, [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md)]** Metal (`GGML_METAL=ON`, `n_gpu_layers=-1`, `n_ubatch=128`) offloads all 25/25 layers to `MTL0`, runs 2.49x–3.12x faster than CPU+BLAS (`337.1 ms` vs `818.5–1,068.3 ms` for 3 filters `s256`), peaks at `224.9 MiB` (`235.8 MB`), passes `MODEL-05` (`0.0017 <= 0.01`) and `DEC-03` (`0.00`), and compiles shaders in `4.67 s` on first launch (`155–168 ms` warm); [the handler checks below](#the-metal-build-in-the-safari-handler) qualify it inside the Safari handler and verify wired pages |
 | Envelope | `load_mode = MMAP` (read-only from `UnpolarBundledModel.framework`), `use_extra_bufts = false`, `kv_unified` on, `n_ctx` 2,048, `n_batch` 512, `n_ubatch` 128 (recommended by [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md): `337.1 ms`, `235.8 MB` peak), 4 threads, `n_seq_max` 2, `n_outputs_max` 2, one sequence per `llama_decode`, and `gpu_offload` (`n_gpu_layers = -1`, `offload_kqv = true`, `op_offload = true`). Qualifying tier confirms these values inside the real Safari handler (30.10) |
 | Request | One format-2 prompt per asked filter: the template and system message, the item text as the state, the filter's question and options, and the prefill `{"answer": "` (30.5) |
-| Memory | 1 sequence: 177 MB after load, peak 234 to 248 MB (`n_gpu_layers = 0` Metal-linked baseline); 2 sequences full Metal offload (`n_gpu_layers = -1`, `n_ubatch = 128`): **`224.9 MiB` (`235.8 MB`) peak** **[measured, [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md)]**; the ledger in 29.4 totals 329.6 MB against the 730 MB cap |
+| Memory | 1 sequence: 177 MB after load, peak 234 to 248 MB (`n_gpu_layers = 0` Metal-linked baseline); 2 sequences full Metal offload (`n_gpu_layers = -1`, `n_ubatch = 128`): **`224.9 MiB` (`235.8 MB`) peak** **[measured, [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md)]**; the ledger in 29.4 totals 325.6 MB against the 730 MB cap |
 | Latency | Prefill 256 tokens 345 to 358 ms, 512 tokens 626 to 648 ms; first load of a session 4.9 s, later 0.30 s **[measured: MacBook Air M4 on AC power, chat template with synthetic text]**, about 730 to 800 tokens per second. Per item: the state plus each asked filter's question (30.5) |
 | Process | The handler, model loaded lazily and kept while the process lives. **[measured]** Feasible in the handler on the floor Mac; an `SMAppService` login item over XPC is needed only if macOS enforces its 1,000 MiB limit below the profile's needs (needs user consent under App Review 2.4.5) |
 | Fallback | None: when pico misses the latency budget or memory is short, the governor shrinks the prefetch window, then pauses; items stay visible (29.9) |
@@ -540,7 +538,7 @@ prompts and the MODEL-05 fixture prompts.
 | Check | Records | Passes when | Gate |
 |---|---|---|---|
 | GPU execution | Two signals per item: (1) placement, from a `cb_eval` callback (the pinned context parameter) that `bench/` installs and the production handler does not, giving the buffer type of every tensor computed in the decode, in placement cases of their own, because the callback makes the scheduler stop at every node, so no latency, footprint or agreement number comes from a run with it; (2) the handler process's own GPU time across the item and across an idle second, from `task_info` with `TASK_POWER_INFO_V2` (**[assumption]** that macOS fills its GPU field for an extension process; if it does not, the first run records that and this check fails until another per-process source replaces it) | On the Metal build, every weight matrix multiplication of every layer and of the output is computed in an `MTL0` buffer, the Metal device's name in the pinned logs, and the process's GPU time rises during each item and not while idle. On the CPU reference build neither signal appears, which shows the signals can tell the two apart. A missing signal fails | PERF-08 |
-| Peak footprint | Kernel peak per case, the footprint by step (Metal device and library, model load, context creation, first decode), and the system's wired pages from `host_statistics64` before the load, after the first item and 200 s after the last item | The peak is at most 730 MB in every case, including the first item after a cold load. A peak above the 29.4 ledger total of 329.6 MB means the ledger misses an allocation, which becomes an entry before the engine peak is written (PERF-03). The footprint after load minus the idle handler is at most the engine ledger's steady entries, so the weights were not copied. Wired pages are system-wide, so they are read on an otherwise idle floor Mac with only Safari open, and the CPU reference's rise in the same case is the baseline: the Metal build's rise minus the reference's, after the first item, is at most the engine ledger's steady entries in each of the three runs, so the 812 MB of mapped weights are not wired; this decides the residency question of 30.2, and the 200 s reading records whether the wiring ends with the residency window | PERF-01, PERF-03 |
+| Peak footprint | Kernel peak per case, the footprint by step (Metal device and library, model load, context creation, first decode), and the system's wired pages from `host_statistics64` before the load, after the first item and 200 s after the last item | The peak is at most 730 MB in every case, including the first item after a cold load. A peak above the 29.4 ledger total of 325.6 MB means the ledger misses an allocation, which becomes an entry before the engine peak is written (PERF-03). The footprint after load minus the idle handler is at most the engine ledger's steady entries, so the weights were not copied. Wired pages are system-wide, so they are read on an otherwise idle floor Mac with only Safari open, and the CPU reference's rise in the same case is the baseline: the Metal build's rise minus the reference's, after the first item, is at most the engine ledger's steady entries in each of the three runs, so the 812 MB of mapped weights are not wired; this decides the residency question of 30.2, and the 200 s reading records whether the wiring ends with the residency window | PERF-01, PERF-03 |
 | Latency | Per-item p50 and p95 for both builds at 1, 3 and 9 questions ([ADR-0066](adr/0066-three-ios-nine-macos-questions.md)) and both state lengths, the first-run shader-compile load (`4,665 ms` in `M-2026-12-09`) and warm fresh-process load (`155–168 ms` in `M-2026-12-09`; macOS caches compiled Metal shaders across processes after the first launch per build) | With 1, 3 and 9 questions, at both state lengths, the Metal build's p95 is lower than the CPU reference's and within the owner's `5,000 ms` `item_latency_p95_max_ms` (PERF-10). Both first-run and warm fresh-process loads stay within `floor-mac`'s `model_load_ms` budget (and first-run shader compile within `load_warmup_timeout_ms`, 15,000 ms); a `null` budget blocks release (29.8) | PERF-01 |
 | Numerical agreement | Every option probability of every fixture prompt from both builds, with the state read fresh and by sequence copy | Every readout is finite. Each probability from the Metal build is within 0.01 of the CPU reference's, MODEL-05's tolerance **[design choice]**. The headroom is small: CPU builds already differ by up to 9.675e-03 between macOS and iOS and by 1.781e-03 between two `n_ubatch` values (30.2), and GPU kernels add their own reduction order, so a miss is plausible **[assumption]**; it stops the release like any other miss, and the owner, not the agent, may change the tolerance. Every fixture filter's `FilterGate` decision is the same on both builds, except where the reference's hiding sum is within 0.01 of the threshold, which is reported and does not fail | MODEL-05 |
 
@@ -660,9 +658,12 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    later threshold or hiding-answer change applies from the cache without
    inference.
 5. **The state once.** The runtime decodes the template, system message and
-   state once per language (`withPrefilledState(item, language:)`, lazy-cached
-   per language inside the session: at most 2 prefills when a diacritic-free
-   post meets mixed EN+PL questions and 1 prefill otherwise) and continues each
+   state once per language (`DecisionEngine.withStateSession(stateText, modelTuple)`
+   in `unpolar-inference`, wrapped by `InferencePort.withPrefilledState(item, siteId, modelTuple)`
+   without a fixed `language:` parameter; inside the session, format 2 resolves EN/PL per
+   `(stateText, question)` and maintains the active prefix in `seq 0` under `n_seq_max = 2`,
+   re-prefilling `seq 0` only when language switches EN↔PL — at most 2 prefills when a
+   diacritic-free post meets mixed EN+PL questions and 1 prefill otherwise) and continues each
    question in turn from that point by copying the sequence (30.2); every
    additional question on iOS/iPadOS (up to 3) and macOS (up to 9) reuses that
    copied state with zero extra memory (`n_seq_max = 2`). The template and
@@ -756,7 +757,12 @@ is unavailable. This check uses no model decode or network call.
    `Warmup(token)` message whose `NSExtensionContext` stays open up to
    `load_warmup_timeout_ms` (`15,000 ms`) during a cold load so iOS/iPadOS does
    not suspend `.appex` mid-load; the handler maps weights read-only only if the
-   stamp matches its build, and keeps them while the process lives.
+   stamp matches its build, and keeps them while the process lives. Control messages
+   (`GetSiteStatus`, `SetSiteFiltering`, `SetFiltering`, `Supersede`) run outside
+   the serial inference executor so popup open/toggle never blocks behind `Warmup`
+   or decode; during cold `Warmup`, the popup shows `Warming up`, and once `Warmup`
+   finishes, visible items still in the viewport receive a fresh `5,000 ms` decision
+   window (per [ADR-0064](adr/0064-architecture-review-hardening.md) decision 5).
 2. Cost of a cold start **[measured]**: pico 4.9 s for the first load of a
    session (cold page cache) and 0.30 s later on the floor Mac; mobile loads
    of `pico-t` are unmeasured.

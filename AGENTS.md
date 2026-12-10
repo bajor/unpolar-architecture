@@ -53,11 +53,13 @@ architecture update, `et/unpolar/unpolar` syncs a pinned read-only copy into
   (`verify_architecture.py all --evidence-dir /tmp/verify-unpolar-architecture-proof`
   and `next_ticket.py --check`) and
   [`.agents/skills/verify-performance-sync/SKILL.md`](.agents/skills/verify-performance-sync/SKILL.md)
-  (`verify_performance_sync.py all --evidence-dir /tmp/verify-performance-sync-proof`)
+  (`verify_performance_sync.py all --branch-safe --evidence-dir /tmp/verify-performance-sync-proof`
+  on feature branches; strict `verify_performance_sync.py all` on `main`)
   plus any other matching verification skill before pushing, opening a PR, or
   merging an Entire trail change. If any performance-related file changed,
   `github.com/bajor/unpolar-performance` must be checked and updated via its
-  `refresh-limits` skill before pushing here.
+  `refresh-limits` skill immediately after merging to `main` (and before pushing `main`),
+  never pinning unmerged feature-branch SHAs into `unpolar-performance`.
 - Zero broken relative links or `#anchor` fragments across all Markdown files.
 - Every REQ ID used anywhere is defined in the docs/02 table, and every active R1
   `REQ-*` has an active R1 card or inline `-bdd` spec.
@@ -70,8 +72,8 @@ architecture update, `et/unpolar/unpolar` syncs a pinned read-only copy into
   leave `*.pre-entire` debris). Instead, keep `core.hooksPath` unset and run
   an untracked wrapper in `.git/hooks/pre-push` that executes
   `UNPOLAR_HOOK_NO_CHAIN=1 .githooks/pre-push` (`verify_architecture.py all`,
-  `next_ticket.py --check`, and `verify_performance_sync.py all`) before
-  running `entire hooks git pre-push "$1"`.
+  `next_ticket.py --check`, and `verify_performance_sync.py all --branch-safe`)
+  before running `entire hooks git pre-push "$1"`.
 - Report checks you could not run.
 
 ## Entire and publication
@@ -92,12 +94,15 @@ then walk the user through the diff.
 architecture, what causes it, what was measured against it and which
 optimizations are open, and lists the performance reports of the R1
 repositories at <https://bajor.github.io/unpolar-performance/raporty.html>.
-Before every push, run `.agents/skills/verify-performance-sync/SKILL.md`: if
-any performance-related change touched a limit, budget, measurement,
-experiment, ADR, or optimization card, check that
-`github.com/bajor/unpolar-performance` is in sync and update it using its
+Before pushing `main` (and on feature branches with `--branch-safe`), run
+`.agents/skills/verify-performance-sync/SKILL.md`: if any performance-related
+change touched a limit, budget, measurement, experiment, ADR, or optimization
+card, update `github.com/bajor/unpolar-performance` using its
 [`refresh-limits`](https://github.com/bajor/unpolar-performance/blob/main/.agents/skills/refresh-limits/SKILL.md)
-skill (`make build && make check`, commit, push `main`) before pushing here.
+skill (`make build && make check`, commit, push `main`) immediately after merging
+the change to `main` here (and verify with strict `verify_performance_sync.py all`
+on `main`), rather than writing unmerged feature-branch SHAs into
+`unpolar-performance`.
 The page restates this architecture, which wins when they differ. The reports of the product and inference
 repositories are gate PERF-12, which R1 cards P01a, P03c and 066g deliver
 (066h waits with the training repository); this repository writes none,

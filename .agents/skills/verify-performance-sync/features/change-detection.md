@@ -11,7 +11,8 @@
   `docs/29-device-performance.md`, `docs/30-inference-placement.md`,
   `docs/33-r1-experiments.md`, `docs/34-inference-optimization.md`,
   `docs/35-deterministic-inference.md`, `docs/measurements/`,
-  `docs/specs/budgets.example.yaml`, `docs/specs/memory-ledger.example.yaml`,
+  `docs/specs/budgets.example.yaml`, `docs/specs/decision-profiles.example.yaml`,
+  `docs/specs/memory-ledger.example.yaml`,
   `docs/18-risks-and-unknowns.md`, `docs/31-privacy-consent-and-legal-notices.md`,
   `docs/08-ml-architecture.md`, `docs/optimization-delivery/`, and `docs/adr/`.
 
@@ -28,7 +29,14 @@ numbers, limits, experiments, or ADRs changed and whether
 python3 .agents/skills/verify-performance-sync/scripts/verify_performance_sync.py detect
 ```
 
-Optional flags: `--arch-root <path>`, `--perf-root <path>`.
+Optional flags: `--arch-root <path>`, `--perf-root <path>`, `--branch-safe`.
+
+- On feature branches (`HEAD != main`), `--branch-safe` (used by `.githooks/pre-push`)
+  verifies `source_commit` resolves and is an ancestor of `HEAD` while deferring
+  the watched-path sync error until merge to `main`, preventing unmerged branch
+  SHAs from polluting public `unpolar-performance` `data/meta.json`.
+- On `main` (and whenever `--branch-safe` is omitted), `detect` fails loudly if
+  any watched path changed since `source_commit`.
 
 ## Gotchas
 

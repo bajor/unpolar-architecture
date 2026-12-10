@@ -176,7 +176,7 @@ per profile, whose `max_bytes` is the engine peak of the contract it pins
 
 | Field | Meaning |
 |---|---|
-| `id`, `owner_module` | Ledger entry and the module that owns the allocation |
+| `id`, `owner` / `owner_module` | Ledger entry and the module that owns the allocation (`owner` in engine `decision-profiles.example.yaml`, `owner_module` in product `memory-ledger.example.yaml`) |
 | `kind` | `model`, `runtime`, `tokenizer`, `cache`, `buffer`, `code` |
 | `charge` | `steady` (held while the model is loaded) or `transient` (only during one operation, such as a first load) |
 | `load` | The model load that allocates the entry (`pico`, `pico-t`); absent for allocations that exist without a loaded model |
@@ -227,7 +227,7 @@ repository's **[computed from the example files]**:
 | Profile | Engine part (inference contract) | Product part | Total | Cap |
 |---|---|---|---:|---:|
 | `ios-decision`, `pico-t` with 2 sequences at `n_ctx` 1,024 and `n_ubatch` 64 | **113.13 MB** real `SafariWebExtensionHandler` peak on the active required mobile floor (`floor-ipad` Air M3, `107.89 MiB`, `33.4` PASSED, **[measured, M-2026-12-09]**; includes handler baseline) / **119.18 MB** steady engine ledger anchored to the optional `floor-iphone` app-process peak (recurrent state 40.4, retained BLAS scratch 26.9, vocabulary 14.7, allocator/baseline overhead 13.4, KV cache 12.6, compute buffer 9.9, mapped weights 1.0, output 0.3 **[measured, M-2026-11-27 & M-2026-12-09, ADR-0064]**) | 2.0 MB result cache **[estimate]** (4.0 MB `handler-baseline` is already inside the 113.13 MB handler peak and 119.18 MB app peak; never double-counted) | **115.1 MB** (`floor-ipad` handler) / **121.2 MB** (`floor-iphone` reference) | 130 MB |
-| `macos-decision`, pico with 2 sequences on the Metal build (`n_ubatch` 128) | **235.8 MB** (`224.9 MiB`) measured Metal peak at `n_ubatch` 128 (`3` filters `s256`, **[measured, M-2026-12-09]**); conservative pre-qualification ledger sum **323.6 MB** (steady 285.5 including Metal backend 76.0, vocabulary ~72.0, recurrent state 40.4, KV cache 25.2, compute/runtime, mapped weights 1.0, output 2.0, plus 38.1 Metal first-use transient) | 6.0 MB steady (4.0 handler baseline + 2.0 result cache **[estimate]**) | **241.8 MB** (measured `u128` + product) / **329.6 MB** (ledger cap) | 730 MB |
+| `macos-decision`, pico with 2 sequences on the Metal build (`n_ubatch` 128) | **235.8 MB** (`224.9 MiB`) measured Metal peak at `n_ubatch` 128 (`3` filters `s256`, **[measured, M-2026-12-09]**); conservative pre-qualification ledger sum **323.6 MB** (steady 285.5 including Metal backend 76.0, vocabulary ~72.0, recurrent state 40.4, KV cache 25.2, compute/runtime, mapped weights 1.0, output 2.0, plus 38.1 Metal first-use transient) | 2.0 MB result cache **[estimate]** (`3.1 MB` standalone `handler-baseline` is already inside the engine/handler peak, `max_bytes = 0`; never double-counted) | **237.8 MB** (measured `u128` + product) / **325.6 MB** (ledger cap) | 730 MB |
 
 ## 29.5 Device coverage
 
@@ -459,7 +459,7 @@ and from the product ledger.
 
 | Signal | Action |
 |---|---|
-| Before a model load: first evict the result cache if resident, then check available memory (`os_proc_available_memory()` on iOS/iPadOS, `task_vm_info.limit_bytes_remaining` and `phys_footprint` vs `cap` on macOS, plus `DispatchSource.makeMemoryPressureSource`) below 1.3 times `incremental_load_reservation_bytes`, or `current_footprint + incremental_load_reservation_bytes` above the profile cap | Skip ML for this request; report "paused: memory" |
+| Before a model load: first evict the result cache if resident, then check available memory (`os_proc_available_memory()` on iOS/iPadOS; on macOS, `phys_footprint + incremental_load_reservation_bytes` vs `cap`, plus `DispatchSource.makeMemoryPressureSource`, and `task_vm_info.limit_bytes_remaining` only when non-zero and not sentinel `UINT64_MAX`, since macOS without a hard Jetsam cap reports `0`) below 1.3 times `incremental_load_reservation_bytes`, or `current_footprint + incremental_load_reservation_bytes` above the profile cap | Skip ML for this request; report "paused: memory" |
 | Between items: `os_proc_available_memory() < 35 MB` (iOS/iPadOS), macOS memory-pressure warning, or footprint above `cap - 4 MB` | Drop the result cache ([ADR-0064](adr/0064-architecture-review-hardening.md)) |
 | Between items: `os_proc_available_memory() < 20 MB` (iOS/iPadOS), footprint at or above the profile cap, or a memory warning / critical pressure event | Unload the model ([ADR-0064](adr/0064-architecture-review-hardening.md)) |
 | A new process finds an in-flight OOM/crash marker of a process that died during inference (excluding lock-screen/suspension kills, 30.6) | Step down one level: to the visible items and the lookahead (29.9.1), then to visible items only, then one item per native message; two such deaths within 60 s pause ML for the page |
@@ -536,8 +536,8 @@ includes `handler-baseline`; `macos-decision` uses `323.6 MB` preliminary until
 finalized in task `078`), and the guard evicts the result cache before
 comparing `current_footprint + incremental_load_reservation_bytes <= 130 MB`,
 so a post-unload handler (`~6–9 MB`) can always reload cleanly without
-deadlocking while `os_proc_available_memory()` still holds `> 140 MB` (`33.4`
-verified `72.11 MiB` headroom under the 180 MiB Jetsam cap).
+deadlocking while `os_proc_available_memory()` still holds `> 143.3 MB` (`1.3 * 110.23 MB = 143.30 MB`; `33.4`
+verified `72.11 MiB` headroom under the 180 MiB Jetsam cap; tasks `072a` and `078` verify `incremental_load_reservation_bytes` against the measured post-unload Swift handler footprint so reload under `130 MB` cannot deadlock).
 
 Visible-first classification (29.9.1), batching of at most 8 items per native message,
 the active-tab queue bounds
@@ -607,14 +607,19 @@ cannot be constructed.
    then the other posts below, nearest first.
    Visible work arriving during an off-screen decode goes next, as soon as
    the current decode finishes.
-3. **Admission checks and decoupled model load.** The handler checks the
+3. **Admission checks, control bypass, and decoupled model load.** The handler checks the
    cache first. Model loading is decoupled from per-post admission deadlines:
    `Activated` sends a dedicated native `Warmup(token)` message whose
    `NSExtensionContext` stays open up to `decision_wait.load_warmup_timeout_ms`
    (default 15,000 ms) during a cold load (returning immediately when resident)
-   so iOS/iPadOS does not suspend `.appex` mid-load; a first sighting also
-   ensures loading proceeds under `load_warmup_timeout_ms` even if that first
-   sighting expires, preventing cold-start livelock when
+   so iOS/iPadOS does not suspend `.appex` mid-load, while control messages
+   (`GetSiteStatus`, `SetSiteFiltering`, `SetFiltering`, `Supersede`) bypass
+   the serial inference executor so popup UI never blocks behind `Warmup` or
+   decode. Visible items still in the viewport when cold `Warmup(token)`
+   finishes receive a fresh `5,000 ms` decision window (not consumed by
+   one-time cold shader/model load, while the popup displays `Warming up`
+   during warmup); a first sighting also ensures loading proceeds under
+   `load_warmup_timeout_ms`, preventing cold-start livelock when
    `cold_load_ms + decode_ms > timeout_ms`
    ([ADR-0064](adr/0064-architecture-review-hardening.md)). Handler state
    (`DecisionEngine`, LRU cache, serial executor, `latestActivationToken`) lives

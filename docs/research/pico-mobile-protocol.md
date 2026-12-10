@@ -82,8 +82,9 @@ the GitHub API on 2026-11-24 UTC).
    including system message and answer prefix. Include short states, states
    at the median fixture length, states at the storage window and filters at
    the longest allowed question. Cut fixture states with the capture
-   function of 30.5 item 2 at the pinned `storage_token_limit`; while that
-   limit is unset, storage-window rows are incomplete. Never cut a state
+   function of 30.5 item 2 at the pinned `storage_char_limit: 1200` /
+   `item_text_byte_cap: 2400` ([ADR-0064](../adr/0064-architecture-review-hardening.md),
+   [ADR-0067](../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)). Never cut a state
    further, truncate an option or drop a question (DEC-02).
 4. Before timing, record the approved `item_latency_p95_max_ms`, sustained
    items per minute and scroll and energy limits, if set. With unset targets

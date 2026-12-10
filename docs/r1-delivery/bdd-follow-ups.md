@@ -197,15 +197,22 @@ import Testing
 struct FilterGateBehavioralTests {
     @Test("@task-073 @REQ-USER-FILTERS B1/B2 covers only when sum is strictly above threshold")
     func coversStrictlyAboveThreshold() throws {
-        let gate = try QuestionDefinition(
+        let answers = [
+            AnswerChoice(id: AnswerId(), text: "Yes"),
+            AnswerChoice(id: AnswerId(), text: "Maybe"),
+            AnswerChoice(id: AnswerId(), text: "No"),
+        ]
+        let question = try QuestionDefinition(
             id: .init(),
             question: "Is this promotional?",
-            answers: ["Yes", "Maybe", "No"],
-            hidingIndices: [0, 1],
+            answers: answers,
+            hidingAnswerIds: Set([answers[0].id, answers[1].id]),
             threshold: 0.80
         )
-        #expect(FilterGate.covers(gate, probabilities: [0.45, 0.35, 0.20]) == false) // exact 0.80 stays visible
-        #expect(FilterGate.covers(gate, probabilities: [0.45, 0.36, 0.19]) == true)  // sum 0.81 > 0.80 covers
+        let obsFalse = FilterObservation(probabilities: [answers[0].id: 0.45, answers[1].id: 0.35, answers[2].id: 0.20])
+        let obsTrue = FilterObservation(probabilities: [answers[0].id: 0.45, answers[1].id: 0.36, answers[2].id: 0.19])
+        #expect(FilterGate.covers(obsFalse, question) == false) // exact 0.80 stays visible
+        #expect(FilterGate.covers(obsTrue, question) == true)   // sum 0.81 > 0.80 covers
     }
 }
 ```

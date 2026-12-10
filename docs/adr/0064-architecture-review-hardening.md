@@ -171,8 +171,10 @@ June 2027 schedule and task ordering.
     exclusion and R1 repo consolidation [design choice].**
     - `docs/20-enforcement.md` separates **R1-Essential** PR gates from
       Nightly/Advisory/Post-R1 gates: `MUT-01` and `FORM-01` move to
-      Nightly/R2; `DIAG-01`, `SKL-02`, `STYLE-01` and `PERF-12` become
-      advisory/weekly rather than pre-push blockers; `P04`/`P05` per-component
+      Nightly/R2; `DIAG-01`, `STYLE-01` and `PERF-12` become
+      advisory/weekly rather than pre-push blockers, while `SKL-02` remains
+      blocking via `POL-01` (`policy-gate` protected-path approval) without
+      forcing separate skill-only PRs for every added gate; `P04`/`P05` per-component
       drift skills and `P13` two-commit evidence files are retired in favor of
       `DEP-01`, `OWN-01`, `AGENTS.md` and CI/trail evidence.
     - `BDD-01` uses native **Swift Testing (`@Test`), Vitest and XCUITest**

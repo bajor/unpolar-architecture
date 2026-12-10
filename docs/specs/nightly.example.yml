@@ -37,8 +37,9 @@ steps:
         concurrency_group: unpolar/device-lab/floor-mac
         timeout_in_minutes: 30
         artifact_paths: "build/perf/host/**/*"
-      - label: "PERF-07 host benchmarks against main"
+      - label: "PERF-07 host benchmarks against main (R2+ redactor/host scope; advisory in R1)"
         command: make perf-host-bench BASELINE=main && buildkite-agent annotate --context perf-host < build/perf/host/annotation.md
+        soft_fail: true
         agents:
           queue: macos-26-medium
         timeout_in_minutes: 20

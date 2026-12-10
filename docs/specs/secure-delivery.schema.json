@@ -167,7 +167,18 @@
         },
         {
           "if": { "properties": { "profile": { "const": "ios-decision" } } },
-          "then": { "properties": { "min_os_versions": { "required": ["ios", "ipados", "macos"] } } },
+          "then": {
+            "properties": {
+              "min_os_versions": { "required": ["ios", "ipados", "macos"] },
+              "training_dataset_sha256": false
+            },
+            "allOf": [
+              {
+                "if": { "properties": { "derivation": { "const": "none" } } },
+                "then": { "properties": { "fused_adapter_sha256": false } }
+              }
+            ]
+          },
           "else": { "properties": { "derivation": { "const": "none" } } }
         }
       ]

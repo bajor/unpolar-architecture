@@ -8,7 +8,7 @@ schema: 1
 # (MODEL-08).
 contract_version: null
 status: ios-decision engine entries measured M-2026-11-24 (floor iPad), M-2026-11-27 (floor iPhone, 119.16 MB at n_ubatch 64; BLAS scratch is retained steady, ADR-0064) and M-2026-12-09 (floor iPad 33.4 Safari handler PASSED at 113.13 MB / 107.89 MiB peak vs 188.74 MB / 180 MiB Jetsam cap, satisfying the single mobile floor requirement of ADR-0065; BLAS ON vs OFF measured -25.6 MiB vs 1.99x Q8_0 slowdown; floor Mac Metal n_gpu_layers -1 measured 2.5x-3.1x faster than CPU+BLAS with MODEL-05 max diff 0.0017 and recommended n_ubatch 128 at 235.8 MB / 224.9 MiB peak); production Swift BasalRuntime qualification run on the required mobile floor + floor Mac sets engine_peak_mb; binary digests null until task 069 builds the runtimes
-rule: sum(engine steady) + max(engine transient) <= engine_peak_mb; engine_peak_mb is a declared bound, and every push's measured engine peak on each floor device stays at or under it (PERF-11, ADR-0052); mapped_file_bytes is never summed; until engine_peak_mb is measured, consumers check the ledger sum in its place and a release fails on the null
+rule: sum(engine steady) + max(engine transient) <= engine_peak_mb; engine_peak_mb is a declared bound, and main, perf/*, bump/*, nightly, and release device-lab runs' measured engine peak on each floor device stay at or under it (PERF-11, ADR-0052, ADR-0064); mapped_file_bytes is never summed; until engine_peak_mb is measured, consumers check the ledger sum in its place and a release fails on the null
 profiles:
   ios-decision:
     model_artifact_mb: 600

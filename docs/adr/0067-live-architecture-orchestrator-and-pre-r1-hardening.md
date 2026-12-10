@@ -64,9 +64,10 @@ critical-path ordering:
 3. **Binary XCFramework, SwiftPM, and `pico-t` distribution (`066c`, `069`, `071`, `078b`, `071a`, `072a`) [owner decision, 2026-12-10].**
    - Public GitHub hosting is accepted for engine and artifact releases: compiled
      `llama.cpp` XCFrameworks from `069` (`15–40 MiB`) are never committed to
-     git (`HYG-01`); `078b` packages zipped XCFrameworks with SHA-256 checksums
-     to GitHub Releases on `github.com/bajor/unpolar-inference-releases`, and
-     `Package.swift` references `.binaryTarget(url:, checksum:)`.
+     git (`HYG-01`); `069` uploads the zipped XCFrameworks with SHA-256 checksums
+     to GitHub Releases on `github.com/bajor/unpolar-inference-releases` and pins
+     `Package.swift`'s `.binaryTarget(url:, checksum:)`, while `078b` verifies
+     those published release assets on release without mutating `Package.swift`.
    - `066c` qualifies `swift package resolve` and
      `xcodebuild -resolvePackageDependencies` against
      `et/unpolar/unpolar-inference` (local and Buildkite `macos` queue). If

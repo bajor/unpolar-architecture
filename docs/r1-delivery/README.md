@@ -314,8 +314,7 @@ is strictly topological; `depends_on` remains the execution authority.
 
 Performance is checked from the first runnable app in task 018 under
 [section 29.8.1](../29-device-performance.md#2981-r1-pre-publication-regression-check),
-not first at the release task. Task P09 adds the device history, the
-every-trail rule and the root `perf-check` skill; card 026a extends the
+not first at the release task. Task P09 adds the device history (`main`/nightly/release/`perf/*` device-lab cadence, [ADR-0064](../adr/0064-architecture-review-hardening.md)) and the root `perf-check` skill; card 026a extends the
 comparisons for R1 launch/idle/extension regressions.
 
 ### D. Storage and consent state

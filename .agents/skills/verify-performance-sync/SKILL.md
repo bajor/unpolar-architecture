@@ -22,6 +22,12 @@ python3 .agents/skills/verify-performance-sync/scripts/verify_performance_sync.p
   --evidence-dir /tmp/verify-performance-sync-proof
 ```
 
+On unmerged feature branches before pushing a review/trail branch (`.githooks/pre-push`),
+pass `--branch-safe` so `doctor`, `links`, `parity`, and `site` run alongside `source_commit`
+ancestry without forcing an unmerged branch SHA into `unpolar-performance`'s `data/meta.json`.
+Immediately after merging to `main`, run `refresh-limits` in `../unpolar-performance` and
+re-run strict `verify_performance_sync.py all` (without `--branch-safe`) on `main`.
+
 Individual checks: `doctor`, `detect`, `links`, `parity`, or `site`.
 
 ## Doctor

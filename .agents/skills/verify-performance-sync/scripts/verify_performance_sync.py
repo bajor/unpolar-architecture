@@ -118,7 +118,14 @@ def check_doctor(arch_root: Path, perf_root: Path) -> list[str]:
     return errors
 
 
-def check_detect(arch_root: Path, perf_root: Path) -> list[str]:
+def current_branch_name(arch_root: Path) -> str:
+    proc = run_cmd(["git", "symbolic-ref", "--short", "HEAD"], arch_root)
+    if proc.returncode == 0 and proc.stdout.strip():
+        return proc.stdout.strip()
+    return "HEAD"
+
+
+def check_detect(arch_root: Path, perf_root: Path, branch_safe: bool = False) -> list[str]:
     errors: list[str] = []
     meta_path = perf_root / "data" / "meta.json"
     if not meta_path.exists():
@@ -140,6 +147,14 @@ def check_detect(arch_root: Path, perf_root: Path) -> list[str]:
             f"`{src_commit}` from `{meta_path}` is not an ancestor of `HEAD` in `{arch_root}`; "
             "sync or rebase before verifying performance parity"
         ]
+
+    branch = current_branch_name(arch_root)
+    if branch_safe and branch != "main":
+        print(
+            f"[detect] INFO: feature branch '{branch}' — skipping unmerged-branch detect gate; "
+            "run full detect & refresh-limits after merge to main"
+        )
+        return []
 
     changed: set[str] = set()
     diff_proc = run_cmd(["git", "diff", "--name-only", f"{src_commit}..HEAD"], arch_root)
@@ -366,6 +381,11 @@ def main() -> int:
         default=None,
         help="Directory to write report.json and summary.md evidence",
     )
+    parser.add_argument(
+        "--branch-safe",
+        action="store_true",
+        help="On feature branches (HEAD != main), verify source_commit ancestry only and defer watched-path sync until post-merge on main",
+    )
     args = parser.parse_args()
     arch_root = args.arch_root.resolve()
     if args.perf_root is not None:
@@ -381,7 +401,7 @@ def main() -> int:
         if suite == "doctor":
             results[suite] = check_doctor(arch_root, perf_root)
         elif suite == "detect":
-            results[suite] = check_detect(arch_root, perf_root)
+            results[suite] = check_detect(arch_root, perf_root, branch_safe=args.branch_safe)
         elif suite == "links":
             results[suite] = check_links(arch_root, perf_root)
         elif suite == "parity":

@@ -21,7 +21,8 @@ provides the Claude and Codex examples below. OpenCode documents analogous
 stdio MCP configuration; that establishes syntax, not a working connection. See
 [OpenCode MCP documentation](https://opencode.ai/docs/mcp-servers/).
 **[assumption]** The Antigravity CLI configures an equivalent stdio MCP
-server; qualify it with the other harnesses in task `P03` and record any gap.
+server; qualify it read-only with the other harnesses in task `015` (respecting
+`P03`'s stop condition against modifying personal MCP settings) and record any gap.
 
 ```sh
 claude mcp add --transport stdio xcode -- xcrun mcpbridge

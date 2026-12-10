@@ -150,8 +150,11 @@ harness procedure for engine measurements belongs to it, not to this
 repository's `device-perf` skill, which measures the product's handler.
 
 The four performance skills are drafts stored at their target path under
-[`agents/unpolar/.agents/skills/`](../agents/unpolar/.agents/skills/); tasks
-`P03` and `P09` copy and adapt them into the monorepo once their `make` targets exist.
+[`agents/unpolar/.agents/skills/`](../agents/unpolar/.agents/skills/):
+`P09` creates/qualifies `perf-check`, `026a` copies and adapts `device-perf`
+(extended for `PERF-01`/`PERF-02` in `079`), `P03c` owns `perf-report`, and
+`P03d` owns `verify-performance-sync` (while `handler-limit-probe` and
+`model-artifact-check` remain optional/R2+ drafts until scoped).
 Do not copy the full-V1 `perf-check` unchanged into R1: task P09 adapts it to
 R1's two floor devices and `main`/nightly/release/`perf/*` device-lab cadence
 (ADR-0064, ADR-0065).

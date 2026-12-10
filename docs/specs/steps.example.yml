@@ -5,16 +5,27 @@ agents:
   queue: linux-small
 
 steps:
-  - label: ":mag: make check-fast (OWN-01 DEP-01 PURE-01 FMT-01 LINT-01 SIZE-01 GEN-01 SKL-01 HYG-01 MODEL-01 MODEL-04 PERF-03 PERF-04 PERF-05 BUDGET-03 DEV-01 LIC-01 FREE-01 OSS-01 SITE-01 FILTER-02 MODEL-08 REL-01)"
-    key: repo-checks
-    command: make check-fast
+  - label: ":mag: make check-fast-portable (OWN-01 FMT-01 LINT-01 SIZE-01 GEN-01 SKL-01 HYG-01 MODEL-01 MODEL-04 PERF-03 PERF-04 BUDGET-03 LIC-01 FREE-01 OSS-01 SITE-01 FILTER-02 MODEL-08 REL-01)"
+    key: repo-checks-portable
+    command: make check-fast-portable
     timeout_in_minutes: 10
     retry:
       automatic:
         - exit_status: -1
           limit: 2
 
-  - label: ":link: make check-repo (TRACE-01 TINV-01 BDD-01)"
+  - label: ":apple: make check-fast-swift (DEP-01 PURE-01 FMT-01 LINT-01 PERF-05 DEV-01)"
+    key: repo-checks-swift
+    command: make check-fast-swift
+    agents:
+      queue: macos-26-medium
+    timeout_in_minutes: 15
+    retry:
+      automatic:
+        - exit_status: -1
+          limit: 2
+
+  - label: ":link: make check-repo (TRACE-01 TINV-01 BDD-01 CHG-01)"
     key: repo-trace
     command: make check-repo
     timeout_in_minutes: 10
@@ -143,6 +154,7 @@ steps:
       - features/consent/**
       - features/filter-settings/**
       - shared/contracts/**
+      - shared/tokens/**
     steps:
       - label: "platform-web-extension: typescript module-check, bundled site plugin host and native requests (TYPE-01 TEST-01)"
         command: make module-check MODULE=platform-web-extension LANG=typescript
@@ -158,6 +170,7 @@ steps:
       - features/filter-settings/**
       - features/model-management/**
       - shared/contracts/**
+      - shared/tokens/**
     steps:
       - label: "xcodebuild test: iOS simulator, no Premium secrets (APL-01 OSS-01)"
         key: apple-test-ios
@@ -172,10 +185,13 @@ steps:
         agents:
           queue: macos-26-medium
         timeout_in_minutes: 30
-      - label: "smoke journeys on a fresh install: consent, site choice, egress and filters (SMK-01 SEC-01 FREE-01 LEGAL-01 SITE-01 FILTER-01 BDD-01)"
+      # Ephemeral macos-26-medium cannot persistently enable the Safari Web Extension;
+      # run app-only XCUITest + deterministic bridge fixtures here, and live-Safari @device journeys on device-lab.
+      - label: "smoke journeys (app XCUITest + deterministic bridge fixtures; live-Safari @device runs on device-lab): consent, site choice, egress and filters (SMK-01 SEC-01 FREE-01 LEGAL-01 SITE-01 FILTER-01 BDD-01)"
         command: make apple-smoke
         depends_on:
           - apple-test-ios
+          - apple-test-macos
         agents:
           queue: macos-26-medium
         artifact_paths: "build/smoke/**/*"
@@ -225,6 +241,7 @@ steps:
       - features/filter-settings/**
       - features/model-management/**
       - shared/contracts/**
+      - shared/tokens/**
     steps:
       - label: "model bytes in the built extension (MODEL-02)"
         key: model-size-built
@@ -263,6 +280,7 @@ steps:
       - features/filter-settings/**
       - features/model-management/**
       - shared/contracts/**
+      - shared/tokens/**
     steps:
       # ADR-0065: one required mobile floor device (floor-ipad or floor-iphone,
       # routed via agent tag device=floor-mobile) plus floor-mac.
@@ -298,6 +316,7 @@ steps:
       - features/filter-settings/**
       - features/model-management/**
       - shared/contracts/**
+      - shared/tokens/**
     command: make perf-engine DEVICE_CLASS=floor-mobile RUNS=3 && make check-filter-latency DEVICE_CLASS=floor-mobile && buildkite-agent annotate --context perf-floor-mobile < build/perf/floor-mobile/annotation.md
     agents:
       queue: device-lab
@@ -320,6 +339,7 @@ steps:
       - features/filter-settings/**
       - features/model-management/**
       - shared/contracts/**
+      - shared/tokens/**
     command: make perf-engine DEVICE_CLASS=floor-mac RUNS=3 && make check-filter-latency DEVICE_CLASS=floor-mac && buildkite-agent annotate --context perf-floor-mac < build/perf/floor-mac/annotation.md
     agents:
       queue: device-lab
