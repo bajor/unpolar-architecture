@@ -24,7 +24,8 @@ queues before CI `device-lab` runs (`078a`, `079`) and signed delivery (`P17`,
 ## Deliver
 
 1. Verify the owner-supplied self-hosted Buildkite agents on `device-lab`
-   (`device: floor-mobile`, defaulting to `iPad Air M3`, plus `device: floor-mac`)
+   (`device: floor-mobile`, defaulting to `iPad Air M3` connected via USB cable
+   or over the local network, plus `device: floor-mac`)
    and `release` queues, with non-root `sudo log collect --device-udid`
    permission and per-device `concurrency_group` locks.
 2. Race a local `017a` device canary against a CI `device-lab` canary on the
@@ -37,7 +38,8 @@ queues before CI `device-lab` runs (`078a`, `079`) and signed delivery (`P17`,
 ## Inline behavioral tests (`@task-017b`, `@REQ-EFFICIENCY`, `@REQ-DEVICE-FLOOR`, `@device`)
 
 - **B1 (Queue tags and device routing):** Buildkite `device-lab` jobs with
-  `device: floor-mobile` and `device: floor-mac` run on the attached physical
+  `device: floor-mobile` and `device: floor-mac` run on the connected (via USB
+  cable or over the local network) physical
   devices; an unreachable device fails the job rather than falling back to a
   simulator.
 - **B2 (Shared local/CI exclusion):** Starting a CI canary while the local

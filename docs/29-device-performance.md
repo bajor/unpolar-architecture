@@ -260,7 +260,12 @@ floor iPhone, never requiring both simultaneously — plus the floor Mac:
 **[owner decision, 2026-12-10, ADR-0065]** One physical iOS/iPadOS floor device
 (`floor-ipad` or `floor-iphone`, routed in CI as `floor-mobile`) plus
 `floor-mac` is sufficient for all R1/R2 qualification, CI device-lab gates and
-release verification. Historical measured identities above are not a current
+release verification. The required physical mobile floor device (`floor-ipad`,
+iPad Air M3) may be connected **either via a USB cable or over the local
+network** (paired `devicectl` / Xcode wireless debugging) and never requires
+USB-only tethering, except that Power Profiler / battery-drain measurements must
+run unplugged over the local network so charging never skews readings.
+Historical measured identities above are not a current
 connection, OS, signing or worker-readiness check; task 017a performs that
 qualification. No substitute simulator is introduced.
 

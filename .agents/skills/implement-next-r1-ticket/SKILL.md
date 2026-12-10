@@ -102,8 +102,11 @@ Respect R1 scope rules at all times:
 1. Follow `ADR-0065` (one mobile floor device + `floor-mac`).
 2. Discover available physical Apple devices dynamically via `xcrun devicectl list devices`
    (or the `mobilebuild` MCP `list_devices` tool):
-   - Use **only the paired iPad Air M3 (`iPad15,3`)** connected over USB or local network
-     for any physical iOS/iPadOS build, UI/Safari extension check, or device benchmark.
+   - Use **only the paired iPad Air M3 (`iPad15,3`)**, which may be connected
+     **either over a USB cable or over the local network** (`devicectl` / Xcode
+     wireless debugging — never require USB-only cabling, except unplugged
+     local-network runs for battery/Power Profiler) for any physical iOS/iPadOS
+     build, UI/Safari extension check, or device benchmark.
    - **Do not run tests on an iPhone.**
    - Use the local Mac (`floor-mac`) for host Swift/TypeScript tests, macOS targets, and
      simulators (noting simulators never replace required physical evidence).

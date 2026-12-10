@@ -49,8 +49,8 @@ the floor Mac.
      `release.example.yml`, `model-artifact.example.yml`) replace the duplicate
      `floor-iphone` + `floor-ipad` steps with a single required
      `DEVICE_CLASS=floor-mobile` step targeting agent tag `device: floor-mobile`
-     (satisfied by whichever single iOS/iPadOS floor device is attached in the
-     lab, defaulting to `floor-ipad`).
+     (satisfied by whichever single iOS/iPadOS floor device is connected — via
+     USB cable or over the local network — in the lab, defaulting to `floor-ipad`).
 3. **Experiment `33.4` status.** Because the floor iPad Air M3 passed `33.4`
    inside the real `SafariWebExtensionHandler` in
    [M-2026-12-09](../measurements/2026-12-09-review-measurements/index.md),
