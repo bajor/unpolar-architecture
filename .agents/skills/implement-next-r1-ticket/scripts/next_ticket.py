@@ -375,8 +375,6 @@ def main() -> int:
     if recommended:
         rec_gate = " [owner_gate]" if recommended.get("owner_gate") else ""
         print(f"\nRecommended ({selection_reason}): {recommended['id']}{rec_gate} -> {recommended['file']}")
-    elif selection_reason == "no_ready_tickets":
-        print("\nNo ready Planned tickets remaining.")
     elif errors:
         print(f"\nNo recommendation ({selection_reason}; resolve errors above).")
     else:

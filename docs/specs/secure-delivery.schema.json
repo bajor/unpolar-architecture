@@ -222,7 +222,13 @@
         },
         {
           "if": { "properties": { "release_kind": { "const": "bundled-default" } } },
-          "then": { "properties": { "profiles": { "maxItems": 1 } } }
+          "then": {
+            "properties": {
+              "audience": { "const": "public" },
+              "trained_filters": { "maxItems": 0 },
+              "profiles": { "maxItems": 1 }
+            }
+          }
         }
       ]
     }

@@ -55,15 +55,16 @@ and `verification_skills` registration under `POL-01`) and Day-1 `P01a` (so
      attempting `git diff` against `unpolar-architecture`'s `source_commit`),
      checks budget and limit citation parity when `perf/budgets.yaml` exists,
      runs `make check` in `unpolar-performance`. On feature branches (`HEAD != main`),
-     `pre-push` passes `--branch-safe`: `doctor` validates tools/checkout/`meta.json`,
-     `site` always runs `make check` and fails on a dirty `unpolar-performance` tree
-     (logging `INFO` for unpushed perf commits on feature branches while failing on
-     `main`), `detect` validates `source_commits.unpolar` ancestry and defers
-     watched-path sync, `links` defers on feature branches, and `parity` defers on
-     feature branches only when watched changes or ancestry errors exist (never
-     writing unmerged branch SHAs into `unpolar-performance`), while strict
-     `detect`/`links`/`parity`/`site` and `refresh-limits` sync run immediately after
-     merge to `main` (never pushing
+     `pre-push` passes `--branch-safe` (when not pushing `refs/heads/main`):
+     `doctor` validates tools/checkout/`meta.json`, `site` runs `make check`
+     and warns on a dirty sibling `unpolar-performance` tree / logs `INFO` on
+     unpushed perf commits (failing strictly on `main`), `detect` validates
+     `source_commits.unpolar` ancestry and defers watched-path sync, `links`
+     defers on feature branches, and `parity` defers on feature branches when
+     watched changes or ancestry errors exist (never writing unmerged branch
+     SHAs into `unpolar-performance`), while strict `detect`/`links`/`parity`/
+     `site` and `refresh-limits` sync run immediately after merge to `main` (never
+     pushing
      `main` if `unpolar-performance` limits/budgets/pages are out of sync). Per
      `ADR-0064` decision 16, `P03c`, and `P01a`, `perf-report`
      (`PERF-12` / `reports/metrics/unpolar.csv`) remains advisory/post-push and

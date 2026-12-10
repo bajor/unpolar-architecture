@@ -22,16 +22,17 @@ python3 .agents/skills/verify-performance-sync/scripts/verify_performance_sync.p
   --evidence-dir /tmp/verify-performance-sync-proof
 ```
 
-On non-`main` branches (`HEAD != main`), passing `--branch-safe` (used by `.githooks/pre-push`;
-on `main` it behaves identically to strict mode without the flag):
+On non-`main` branches (`HEAD != main`), passing `--branch-safe` (used by `.githooks/pre-push`
+when pushing feature refs; pushes targeting `refs/heads/main` and checks on `main` run strictly
+without `--branch-safe`):
 - `doctor` verifies required tools, sibling checkout presence, and valid `data/meta.json` JSON.
-- `site` always runs `make check` and enforces a clean `unpolar-performance` working tree
-  (unpushed `unpolar-performance` commits fail on `main` and log `INFO` on feature
-  branches).
+- `site` always runs `make check`; on `main` it fails strictly on a dirty working tree or
+  unpushed `unpolar-performance` commits, while on feature branches it warns on a dirty sibling
+  tree (preventing parallel-session deadlocks) and logs `INFO` for unpushed perf commits.
 - `detect` always validates `source_commit` ancestry (`source_commit..HEAD` + working tree)
   and defers watched-path sync until post-merge on `main`.
-- `links` defers on feature branches because `unpolar-performance` also links non-watched
-  architecture documents.
+- `links` defers on feature branches because `AGENTS.md` forbids pinning unmerged branches in
+  `unpolar-performance`, and runs strictly when pushing `main`.
 - `parity` defers when `source_commit..HEAD` + working tree contains watched-path changes or
   ancestry errors, and runs in full otherwise — never forcing an unmerged branch SHA into
   `unpolar-performance`'s `data/meta.json`.
