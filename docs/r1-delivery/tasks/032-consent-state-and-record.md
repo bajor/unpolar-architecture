@@ -19,7 +19,9 @@ status: Planned
 ## Deliver
 
 1. Implement pure missing/current/outdated transitions with explicit document
-   versions/digests and injected time/app version values.
+   versions/digests, monotonic `consentRevision` (incremented on both `Accept`
+   and `Withdraw` so withdrawal changes the combined effective state revision),
+   and injected time/app version values.
 2. Persist acceptance/withdrawal through the protected App Group atomic file
    store (task 031). Keep consent strictly device-local (no iCloud sync in R1,
    ADR-0063).

@@ -30,9 +30,10 @@ status: Planned
    `UIApplication`, and checking `current_footprint` against
    `incremental_load_reservation_bytes` from `perf/memory-ledger.yaml` and
    `engine_load_increment_bytes` from `078`, section 29.9, never double-counting
-   `handler-baseline`, and admitting reload via `os_proc_available_memory()` or
-   clean post-reply exit if post-unload heap fragmentation in a long-lived PID
-   exceeds `130 MB` while `os_proc_available_memory() >= 1.3 * reservation`),
+   `handler-baseline`, and admitting reload via `os_proc_available_memory()`
+   without manually terminating the `.appex` process if post-unload heap
+   fragmentation in a long-lived PID exceeds `130 MB` while
+   `os_proc_available_memory() >= 1.3 * reservation`),
    the headroom-based between-items
    thresholds of [ADR-0064](../../adr/0064-architecture-review-hardening.md)
    decision 2 (drop the result cache on `< 35 MB` available on iOS/iPadOS,

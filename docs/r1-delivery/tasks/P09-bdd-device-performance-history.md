@@ -12,7 +12,8 @@ merged_into: "P09"
 **[inline behavioral spec, 2026-12-10 UTC]** Merged into card `P09` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `P09`'s PR rather than as a separate blocking PR.
 
 **[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that the
-merged task [P09](P09-device-performance-history.md) blocks a trail
+merged task [P09](P09-device-performance-history.md) blocks perf-gated runs
+(`main`, `nightly`, `release`, `perf/*`, `bump/*`)
 without fresh records for the exact code on the required floor devices
 (`floor-mobile` — iPad or iPhone, [ADR-0065](../../adr/0065-single-mobile-floor-device.md) — plus `floor-mac`),
 compares each record with a matching baseline, and that its `perf-check`

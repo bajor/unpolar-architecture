@@ -51,9 +51,14 @@ Every behavioral check carries `@task-P16`.
 - **A1.** Given the imported architecture, when it is searched for the
   component version rule, then it is stated once, next to the changelog
   format in section 11.
-- **A2.** Given a fixture environment without a build toolchain, when both
-  commands run, then they succeed, because they read inputs and build
-  nothing.
+- **A2.** Given a fixture environment without a build toolchain, when
+  `tools/repo release-manifest`, `tools/repo release-notes`, and
+  `tools/repo release-cut` run, then they succeed, because they read inputs and
+  build nothing.
+- **B6.** Given a component `CHANGELOG.md` with an `## Unreleased` section,
+  when `tools/repo release-cut` runs for a new SemVer heading, then the
+  `## Unreleased` entries move under the new version heading and `## Unreleased`
+  remains empty for subsequent PRs.
 
 ## Seeded deviations
 
@@ -66,6 +71,4 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B5, A1, A2 and the deviations above. Task P16 adds no command that moves
-`Unreleased` entries under the new version heading, so the handoff records
-that release step as having no observation point yet.
+B6, A1, A2 and the deviations above.

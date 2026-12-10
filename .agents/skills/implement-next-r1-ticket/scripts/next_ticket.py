@@ -186,10 +186,30 @@ def attach_bdd(task: dict[str, Any], tasks: dict[str, dict[str, Any]]) -> dict[s
     out = dict(task)
     out["bdd_file"] = bdd["file"] if bdd else None
     out["bdd_status"] = bdd.get("status") if bdd else None
+    out["owner_gate"] = bool(task.get("owner_gate", False))
     out["unmet_dependencies"] = [
         d for d in task["depends_on"] if tasks.get(d, {}).get("status") not in UNBLOCKING_STATUSES
     ]
     return out
+
+
+def compute_critical_depths(tasks: dict[str, dict[str, Any]]) -> dict[str, int]:
+    """Longest remaining path length (in Planned nodes) from each Planned node to a leaf."""
+    planned_ids = {tid for tid, t in tasks.items() if t.get("status") == "Planned"}
+    children: dict[str, list[str]] = {tid: [] for tid in planned_ids}
+    for tid in planned_ids:
+        for dep in tasks[tid]["depends_on"]:
+            if dep in planned_ids:
+                children[dep].append(tid)
+    memo: dict[str, int] = {}
+
+    def depth(tid: str) -> int:
+        if tid in memo:
+            return memo[tid]
+        memo[tid] = 1 + max((depth(ch) for ch in children.get(tid, [])), default=0)
+        return memo[tid]
+
+    return {tid: depth(tid) for tid in planned_ids}
 
 
 def main() -> int:
@@ -199,6 +219,11 @@ def main() -> int:
     parser.add_argument("--check", action="store_true", help="Validate R1 DAG invariants and exit non-zero on error.")
     parser.add_argument("--group", help="Filter ready tickets by trail group letter (e.g. P, I, A).")
     parser.add_argument("--id", dest="task_id", help="Inspect a specific task ID.")
+    parser.add_argument(
+        "--critical-path",
+        action="store_true",
+        help="Sort ready tickets by longest remaining path to a leaf before README order.",
+    )
     args = parser.parse_args()
 
     root, tasks_dir, readme_path, handoff_path = resolve_paths(args.root.resolve())
@@ -235,15 +260,23 @@ def main() -> int:
         if not enriched["unmet_dependencies"]:
             ready.append(enriched)
 
-    ready.sort(key=lambda t: (order_index.get(t["id"], 10**6), t["id"]))
+    if args.critical_path:
+        depths = compute_critical_depths(tasks)
+        ready.sort(key=lambda t: (-depths.get(t["id"], 0), order_index.get(t["id"], 10**6), t["id"]))
+    else:
+        ready.sort(key=lambda t: (order_index.get(t["id"], 10**6), t["id"]))
 
     recommended: dict[str, Any] | None = None
-    selection_reason = "first_ready_in_readme_order"
+    selection_reason = "longest_critical_path_ready" if args.critical_path else "first_ready_in_readme_order"
     if args.task_id:
         requested = tasks.get(args.task_id)
         if not requested:
             print(f"Unknown task ID: {args.task_id}", file=sys.stderr)
             return 2
+        if requested.get("status") != "Planned":
+            errors.append(
+                f"Requested task {args.task_id} is not Planned (status={requested.get('status')!r})"
+            )
         recommended = attach_bdd(requested, tasks)
         selection_reason = "explicit_task_id"
     elif handoff.get("state") == "in_progress" and handoff.get("active_task") in tasks:

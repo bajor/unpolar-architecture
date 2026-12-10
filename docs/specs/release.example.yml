@@ -9,9 +9,9 @@ agents:
   queue: release
 
 steps:
-  - label: ":package: archive, sign and seal the release payload (TARGET=${UNPOLAR_TARGET})"
+  - label: ":package: archive, manifest/notes, sign and seal the release payload (TARGET=${UNPOLAR_TARGET})"
     key: archive
-    command: make release-archive TARGET="${UNPOLAR_TARGET}" && tools/repo release-payload seal build/release --target "${UNPOLAR_TARGET}"
+    command: make release-archive TARGET="${UNPOLAR_TARGET}" && tools/repo release-manifest --target "${UNPOLAR_TARGET}" --out build/release/release-manifest.json && tools/repo release-notes --target "${UNPOLAR_TARGET}" --out build/release/release-notes.md && tools/repo release-payload seal build/release --target "${UNPOLAR_TARGET}"
     timeout_in_minutes: 60
 
   - label: ":scales: release verification, REL-01, BUDGET-04, MODEL-02, LEGAL-01, WEB-01 and BDD-01 on the payload"
@@ -139,10 +139,10 @@ steps:
   - label: ":airplane: App Store compliance (APP-01 SEC-01) and TestFlight upload (P17)"
     key: testflight-upload
     depends_on: release-summary
-    command: tools/repo release-payload fetch build/release && make check-apple-submission PAYLOAD=build/release && make check-security MODE=r1-release PAYLOAD=build/release && make release-validate TARGET="${UNPOLAR_TARGET}" PAYLOAD=build/release && make release-upload TARGET="${UNPOLAR_TARGET}" CHANNEL=testflight PAYLOAD=build/release
+    command: tools/repo release-payload fetch build/release && make check-apple-submission PAYLOAD=build/release && make check-security MODE=r1-release PAYLOAD=build/release && make release-validate TARGET="${UNPOLAR_TARGET}" PAYLOAD=build/release && make release-upload TARGET="${UNPOLAR_TARGET}" CHANNEL=testflight NOTES=build/release/release-notes.md PAYLOAD=build/release
     timeout_in_minutes: 60
 
-  - block: ":eyes: APP-01 privacy, floor-ipad Power Profiler / powerlog trace, model-update review and App Store release approval (task 065)"
+  - block: ":eyes: APP-01 privacy, floor-mobile (when UNPOLAR_TARGET=ios) / floor-mac Power Profiler / powerlog trace, model-update review and App Store release approval (task 065)"
     key: approve
     depends_on: testflight-upload
     allowed_teams:

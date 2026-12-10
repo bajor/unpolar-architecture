@@ -32,11 +32,13 @@ carries `@REQ-AGENCY`.
   the starter library, then no filter is active, and each template has at
   least one answer switched on and one off, can be edited and stays inactive
   until the user adds it, which puts it on the domain being edited.
-- **B2.** Given a domain with no filter in the editor, when the user adds a
-  filter, then it starts with the answers yes, no and maybe, each with a dim
-  switch, yes switched on and the threshold 0.8; after the user writes a
-  question and five answers, switches two of them on and moves the
-  threshold, it is saved on that domain exactly as written.
+- **B2.** Given a domain with no filter in the editor in English or Polish
+  locale, when the user adds a filter, then it starts with the locale's default
+  answers (`yes`/`no`/`maybe` in EN; `Tak`/`Nie`/`Może` in PL), each with a dim
+  switch, the first answer switched on and the threshold 0.8; after the user
+  writes a question and five answers, switches two of them on and moves the
+  threshold, it is saved on that domain exactly as written, and switching the OS
+  locale between EN and PL preserves saved filters unchanged.
 - **B3.** Given a question or an answer typed past its character limit, and
   a filter of 2 answers and one of 5, when the user edits each, then the
   editor shows the character limit while typing and writes no revision, and
@@ -118,6 +120,15 @@ carries `@REQ-AGENCY`.
   when the user types or pastes it in the filter editor, then real-time
   validation flags and names the first disallowed character and blocks saving
   without writing a partial revision ([ADR-0053](../../adr/0053-english-and-polish-filters.md)).
+- **B17.** Given a prepared active model tuple wired from task `072a`, when the
+  user opens **Legal & About** from task `041a`'s app shell, then the read-only
+  active-model provenance row displays the active validated artifact identity.
+- **B18.** Given `ModelPreparation` in progress or failing in task `041a`'s
+  app shell before a valid `PreparationStamp` is written, when the user views
+  the shell or opens the editor, then progress/error/retry states and the
+  `NeedsPreparation` recovery banner are wired to `072a`'s `ModelPreparation`
+  port, **"Try it"** stays disabled until preparation succeeds, and retrying
+  after a transient failure completes preparation and dismisses the banner.
 
 ## Architecture checks
 
@@ -163,6 +174,6 @@ On disposable branches:
 
 ## Acceptance
 
-The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to B16, A1 to A3 and the deviations above. The covered item is dimmed on the
+The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to B18, A1 to A3 and the deviations above. The covered item is dimmed on the
 page only from task 075, which sends the presentation commands, and 075-bdd
 B1 checks that dim.

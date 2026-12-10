@@ -21,6 +21,7 @@ examples unchanged into R1.
 - [Nightly pipeline](nightly.example.yml), [release pipeline](release.example.yml)
   and [model-artifact pipeline](model-artifact.example.yml): section 24.1;
   each passes the Buildkite pipeline schema validator.
+- [Site plugin manifest](plugin.example.json) and [generated site catalog](site-catalog.example.json): R1 bundled `plugin.json` and `shared/contracts/sites/catalog.json` shapes, [section 6](../06-plugin-architecture.md#site-plugins).
 - [Site document](site-document.example.json): the shape a user pastes to
   import a site in R2+, [section 6](../06-plugin-architecture.md#the-site-document).
   The app decodes it strictly, so a real document carries no other key. Once

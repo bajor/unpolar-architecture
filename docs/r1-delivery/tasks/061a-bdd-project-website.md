@@ -29,9 +29,10 @@ carries a REQ tag; B7 also carries `@agent`.
 - **B1.** Given a release's sources, when `tools/repo website` builds the
   site, then it holds the pages what unpolar is, code, how it works, data
   and licenses, and a build without one of them fails WEB-01.
-- **B2.** Given `platform/apple/shared/legal/` of the release, when the data page is
-  built, then its Privacy Policy, Terms and AI notice have the digests of
-  the packaged documents, and one changed byte fails WEB-01.
+- **B2.** Given `platform/apple/shared/legal/` of the release, when the English
+  default data page is built, then its Privacy Policy, Terms and AI notice have
+  the digests of the packaged English documents, and one changed byte fails
+  WEB-01 (Polish site legal parity is verified in task `061d`).
 - **B3.** Given the release manifest, when the licenses page is built, then
   it lists every bundled model with its license, source and SHA-256 from the
   manifest, and a model missing from the page fails.

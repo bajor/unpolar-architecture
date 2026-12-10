@@ -115,7 +115,7 @@ into `et/unpolar/unpolar` for R1 to avoid multi-repo lock/CI duplication for
 two plugins, re-extracting only if R2 imported-site publishing needs a
 separate repository; [ADR-0038](adr/0038-site-plugins-repository.md),
 [ADR-0064](adr/0064-architecture-review-hardening.md)). Each plugin is one
-directory: its `plugin.json`, its TypeScript and its synthetic DOM fixtures.
+directory: its `plugin.json` ([example](specs/plugin.example.json)), its TypeScript and its synthetic DOM fixtures.
 A `plugin.json` may declare `canonical_domain_aliases` (a JSON object mapping alias `RegistrableDomain` keys to canonical `RegistrableDomain` values, e.g., `{"twitter.com": "x.com"}`, never redundant subdomains) so one site does not split into duplicate filter slots. Through the
 [SitePlugin contract](#siteplugin-contract) it supplies DOM knowledge only:
 which elements are items, their bounded text, their identity, and where the
@@ -134,7 +134,7 @@ from `features/content-filtering/sites/` in R1 (or at the commit `pnpm-lock.yaml
 pins once `unpolar-sites` is extracted in R2+) and generates two files, and
 GEN-01 fails when either differs from them:
 
-1. `shared/contracts/sites/catalog.json`: each plugin's `SiteId`, display
+1. `shared/contracts/sites/catalog.json` ([example](specs/site-catalog.example.json)): each plugin's `SiteId`, display
    name, match patterns with each pattern's registrable domain under the
    app's pinned Public Suffix List snapshot
    ([ADR-0045](adr/0045-one-filter-per-domain.md)), and the items it reads. The popup, the app's Settings
@@ -434,8 +434,8 @@ Legend: --> checked next, only when the previous condition holds
    either kind with a pure function in `filter-settings`; the popup and the app only display
    it. `SiteStatus` is `Superseded(SiteId)`, `Unsupported(format)`,
    `Paused(locked | agreementMissing | filteringOff | settingsPending | needsPreparation | warmingUp)`,
-   `Off`, `ModelUnavailable(reason)`, `NeedsSafariAccess`,
-   `Degraded(reason)` or `On`, decided in that order (`Off` precedes `ModelUnavailable` so an explicitly disabled site still shows `Off` during a memory/thermal/Low Power Mode pause). `Paused(locked)` occurs when iOS/iPadOS file protection denies reading `Sensitive/` while the screen is locked (`NSFileReadNoPermissionError` 257, failing open without OOM step-down). `Unsupported` is a
+   `Off`, `ModelUnavailable(ModelUnavailableReason)`, `NeedsSafariAccess`,
+   `Degraded(DegradedReason)` or `On`, decided in that order (`Off` precedes `ModelUnavailable` so an explicitly disabled site still shows `Off` during a memory/thermal/Low Power Mode pause; closed enum variants for `ModelUnavailableReason` and `DegradedReason` live in [section 7](07-module-catalog-contracts.md#important-boundaries)). `Paused(locked)` occurs when iOS/iPadOS file protection denies reading `Sensitive/` while the screen is locked (`NSFileReadNoPermissionError` 257, failing open without OOM step-down). `Unsupported` is a
    saved document whose `format` this version does not read. `Degraded` means the plugin reported broken
    extraction on the current page (never emitted for `EmptyText` or out-of-scope
    Instagram views, ADR-0064); it dims nothing there. Safari denying
@@ -493,8 +493,8 @@ the user has seen it in the list (`MarkSeen(SiteId[])` runs as a native control 
    `window.focus` — covering macOS and iPadOS Split View where Safari stays
    visible side-by-side), its plugin/background checks a single combined
    **effective state revision** covering the 5 R1 components `(preferencesRevision,
-   consentVersion, filterRevision, decisionSettingsRevision,
-   modelGeneration)` (plus `importedSiteRevision` in R2+) using strictly monotonic `previousRevision + 1` increments on reset (no separate `resetEpoch` field). The background asks the native
+   consentRevision, filterRevision, decisionSettingsRevision,
+   modelGeneration)` (plus `importedSiteRevision` in R2+) using strictly monotonic `previousRevision + 1` increments on reset (no separate `resetEpoch` field; `consentRevision` increments on both `Accept` and `Withdraw`). The background asks the native
    extension for the current effective revision (`GetSiteStatus(safariAccess, pluginHealth)`, throttled
    to at most once per focus/visibility event) and sends `SiteStateChanged`
    with the explicit transition action (`stopAndReveal`, `reEvaluateCached`

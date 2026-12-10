@@ -22,7 +22,7 @@ status: Planned
    recorded in `licenses.yaml` under `LIC-01`) and implement `tools/repo gen-sites`
    from live `sites` entries in `modules.yaml`
    and the local plugins' `features/content-filtering/sites/<id>/plugin.json`
-   files into `shared/contracts/sites/catalog.json` (recording each pattern's
+   files into `shared/contracts/sites/catalog.json` ([example](../../specs/site-catalog.example.json), recording each pattern's
    canonical `RegistrableDomain` from the bundled PSL snapshot and applying
    `canonical_domain_aliases` such as `{"twitter.com": "x.com"}`) and the
    extension manifest (rejecting any

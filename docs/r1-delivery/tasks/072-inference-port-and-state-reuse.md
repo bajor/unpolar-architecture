@@ -20,7 +20,7 @@ status: Planned
 
 1. Implement the `DecisionEngine` interface on `BasalRuntime`: load a prepared
    tuple within its envelope, expose a scoped prefix-session API
-   (`withStateSession(stateText: String, modelTuple: ModelTuple) { session in ... session.ask(question: PromptQuestion) -> FilterObservation }`
+   (`withStateSession(stateText: String, maxStateTokens: Int, modelTuple: ModelTuple) { session in ... session.ask(question: PromptQuestion) -> FilterObservation }`
    without consumer `BoundedItem`/`SiteId` or fixed `language:` parameters;
    inside the session, format 2 resolves EN/PL per `(stateText, question)` and
    maintains the active prefix in `seq 0` under `n_seq_max = 2`, re-prefilling
@@ -45,7 +45,7 @@ status: Planned
 
 ## Verification and evidence
 
-MODEL-05's state-reuse case: a reused state's probabilities are within 0.01 of the same prompt decoded from its first token. **[measured, M-2026-11-24]** 0.000e+00 on the Mac and 3.6e-03 on the floor iPad. A deterministic test counts one state decode and one question per filter for each item, plus >512-token (`588` iOS / `>1,024` macOS) chunked prefill and dense-Unicode once-per-item cap tests across multi-question sessions.
+MODEL-05's state-reuse case: a reused state's probabilities are within 0.01 of the same prompt decoded from its first token. **[measured, M-2026-11-24]** 0.000e+00 on the Mac and 3.6e-03 on the floor iPad. A deterministic test counts one state decode per item across a multi-question domain filter (up to 3 questions on iOS/iPadOS, up to 9 on macOS), plus >512-token (`588` iOS / `>1,024` macOS) chunked prefill and dense-Unicode once-per-item cap tests across multi-question sessions.
 
 ## Stop conditions
 

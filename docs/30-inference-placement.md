@@ -105,7 +105,7 @@ Legend: --> call or message; [ ] component; { } platform-specific part;
        [generation-bound presentation commands] --> [content script]
 ```
 
-- **One interface.** `InferencePort` is defined by `content-filtering` and provided by `model-management` over `unpolar-inference`'s policy-free `DecisionEngine.withStateSession(stateText: String, modelTuple: ModelTuple) { session in session.ask(question: PromptQuestion) -> FilterObservation }` (keeping `BoundedItem` and `SiteId` out of `unpolar-inference`). `InferencePort` exposes `withPrefilledState(item: BoundedItem, siteId: SiteId, modelTuple: ModelTuple)` (adapting to `stateText` with no fixed `language:` parameter), `model-management` keeps `depends_on: [shared-contracts]` (`DEP-01`), and `content-filtering` orchestrates active `DomainFilter` questions, calling `FilterGate.covers` after each `ask(...)` and building `ItemDecision[]` ([section 7](07-module-catalog-contracts.md#important-boundaries)). Policy, presentation, caching, capture and the JavaScript side are identical on both platforms.
+- **One interface.** `InferencePort` is defined by `content-filtering` and provided by `model-management` over `unpolar-inference`'s policy-free `DecisionEngine.withStateSession(stateText: String, maxStateTokens: Int, modelTuple: ModelTuple) { session in session.ask(question: PromptQuestion) -> FilterObservation }` (keeping `BoundedItem` and `SiteId` out of `unpolar-inference`). `InferencePort` exposes `withPrefilledState(item: BoundedItem, siteId: SiteId, maxStateTokens: Int, modelTuple: ModelTuple)` (adapting to `stateText` with no fixed `language:` parameter), `model-management` keeps `depends_on: [shared-contracts]` (`DEP-01`), and `content-filtering` orchestrates active `DomainFilter` questions, calling `FilterGate.covers` after each `ask(...)` and building `ItemDecision[]` ([section 7](07-module-catalog-contracts.md#important-boundaries)). Policy, presentation, caching, capture and the JavaScript side are identical on both platforms.
 - **One runtime [design choice].** `BasalRuntime` implements basal's
   prompt format 2 ([FORMAT2.md at `50ce7997`](https://github.com/rkinas/basal/blob/50ce7997520b336e214d6f916aa3e0e4ed83cdc7/docs/FORMAT2.md))
   over the pinned llama.cpp XCFramework: the model's own chat template (for
@@ -181,9 +181,9 @@ Legend: --> call or message; [ ] component; { } platform-specific part;
   owns each loaded model through one serial executor: one load or one item at a
   time, never two loads at once, and one sequence per `llama_decode` (30.1).
   `DecisionEngine` exposes a scoped prefix-session API
-  (`withStateSession(stateText: String, modelTuple: ModelTuple) { session in ... session.ask(question) }`,
-  wrapped by `InferencePort.withPrefilledState(item: BoundedItem, siteId: SiteId, modelTuple: ModelTuple)`
-  without a fixed `language:` argument; inside the session, format 2 resolves EN/PL per `(stateText, question)` and maintains the active prefix in `seq 0` under `n_seq_max = 2`, re-prefilling `seq 0` on each EN↔PL language transition — at most 1 prefill per contiguous language run; 1 prefill when all questions share a language — while chunking any prefill exceeding `n_batch` (512 tokens) canonically and capping dense non-EN/PL Unicode states **once per item** to `min_post_token_allowance` or `n_ctx - template - maxQuestionTokens` before prefilling `seq 0`) so the item state is decoded once, each question continues by
+  (`withStateSession(stateText: String, maxStateTokens: Int, modelTuple: ModelTuple) { session in ... session.ask(question) }`,
+  wrapped by `InferencePort.withPrefilledState(item: BoundedItem, siteId: SiteId, maxStateTokens: Int, modelTuple: ModelTuple)`
+  without a fixed `language:` argument; inside the session, format 2 resolves EN/PL per `(stateText, question)` and maintains the active prefix in `seq 0` under `n_seq_max = 2`, re-prefilling `seq 0` on each EN↔PL language transition — at most 1 prefill per contiguous language run; 1 prefill when all questions share a language — while chunking any prefill exceeding `n_batch` (512 tokens) canonically and capping dense non-EN/PL Unicode states **once per item** to `maxStateTokens` — supplied by the caller from `n_ctx - template - maxQuestionTokens` with `min_post_token_allowance` = 600 on iOS/iPadOS and `n_ctx - max_filter_tokens` in standalone `contract/profiles.yaml` — before prefilling `seq 0`) so the item state is decoded once, each question continues by
   **copying the sequence** (`llama_memory_seq_cp`, measured within `MODEL-05`'s 0.01
   tolerance: `0.000e+00` on Mac, `3.59e-03` on iPad,
   [ADR-0064](adr/0064-architecture-review-hardening.md)), and `content-filtering`
@@ -328,7 +328,7 @@ From M-2026-11-11 and basal's own measurement; PERF-08 enforces the
 
 | Backend | iOS and iPadOS | macOS | Evidence |
 |---|---|---|---|
-| llama.cpp CPU, mapped, repacking off, one sequence per decode | **Default** | **Not a profile backend.** The Metal-free Mac build is the CPU reference that `decisions check` and `bench/` run beside the Metal build for comparison only; the app never links it (30.4) | **[measured]** iOS `pico-t` peak 118.3 MB with the 30.3 envelope (M-2026-11-24). The Mac pico peaks of 248 MB with one sequence and 414 MB with 8 were taken with Metal linked (30.4), so the CPU reference itself is unmeasured |
+| llama.cpp CPU, mapped, repacking off, one sequence per decode | **Default** | **Not a profile backend.** The Metal-free Mac build is the CPU reference that `decisions check` and `bench/` run beside the Metal build for comparison only; the app never links it (30.4) | **[measured]** iOS `pico-t` peak 118.3 MB with the 30.3 envelope (M-2026-11-24). On floor Mac (`Mac16,12`), [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md) measured the CPU+BLAS reference at `818.5 ms` (`u512`) / `1,068.3 ms` (`u64`) for 3 filters `s256` with `184.5–226.8 MB` peak (historical Mac pico peaks of 248 MB with one sequence and 414 MB with 8 were taken with Metal linked, 30.4) |
 | llama.cpp Metal | **Forbidden, and excluded from the build** | **Default [measured feasibility, M-2026-12-09]:** `GGML_METAL=ON` with `n_gpu_layers = -1` (all 25/25 layers on `MTL0`) and `n_ubatch = 128` is 2.49x–3.12x faster than CPU+BLAS; in-handler qualification (card 078) confirms wired pages and handler peak ([ADR-0037](adr/0037-inference-repository.md) decision 2, 30.4) | **[measured]** iPad: GPU selected, no first logits (M-2026-11-11). **[measured, [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md)]** Floor Mac (`Mac16,12`, M4): Metal `n_gpu_layers = -1` runs 3 filters `s256` in `337.1 ms` (`224.9 MiB` / `235.8 MB` peak at `u128`) and `328.3 ms` (`u512`) vs `818.5 ms` CPU `u512` / `1,068.3 ms` CPU `u64`, passes `MODEL-05` (`0.0017 <= 0.01`, 100% argmax) and `DEC-03` (`0.00`); Metal linked at `n_gpu_layers = 0` is slower (`1,358.4 ms`, `255.0 MiB`) than CPU-only |
 | Accelerate BLAS (`GGML_BLAS` with the Apple vendor) | **On** | **On**, for any operation left on the CPU and in the CPU reference | **[measured]** M-2026-11-24 and [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md): on the floor iPad it costs `25.6 MiB` (`26.8 MB`) steady peak (`113.4` vs `87.8 MiB`) and gives 1.92x–2.39x the speed on Q8_0 (`2,817` vs `5,593 ms` for 10 filters `s256`, `1,116` vs `2,141 ms` for 1 filter), releases cleanly on context/model free (`5.70 MiB` in `33.4`), and passes `33.4` inside the iPad Safari handler at `107.89 MiB` (`113.13 MB`) peak |
 | Several sequences in one `llama_decode` | **Forbidden** | **Forbidden** | **[verified]** non-finite logits for pico (30.1) |
@@ -424,7 +424,7 @@ before the load and refuses to load without it, with the lifecycle row of
 
 | Item | Recommendation and evidence |
 |---|---|
-| Model | **[design choice]** `pico-t`: the `basal-omni-pico` Q8_0 weights with the vocabulary trimmed by the rule of 8.10 (Latin-script tokens up to a merge-rank cut-off, closed under their merges, plus every byte token, the 255 format-2 codes and the chat template's control tokens; no corpus). If `pico-t` misses the required mobile floor (`iPad Air M3`) budgets in the spike (30.10), a smaller student of pico's architecture distilled from the Mac model (8.10). A published basal model that fits replaces both after the same checks |
+| Model | **[design choice]** `pico-t`: the `basal-omni-pico` Q8_0 weights with the vocabulary trimmed by the rule of 8.10 (balanced EN/PL Latin-script and Polish-diacritic quota up to the kept-token cap, closed under parent BPE merges, plus every byte token, the 255 format-2 codes and the chat template's control tokens; no corpus). If `pico-t` misses the required mobile floor (`iPad Air M3`) budgets in the spike (30.10), a smaller student of pico's architecture distilled from the Mac model (8.10). A published basal model that fits replaces both after the same checks |
 | Training | None of its own. Derived from the active `macos-decision` model: the vocabulary trim of its weights (stock or fused), or a student that learns its answers (8.10) |
 | Contract | The basal decision contract of 30.4, the same on both platforms |
 | Tokenizer | pico's tokenizer trimmed by the trim step: text whose tokenization uses only kept merges tokenizes as before, other text falls back to shorter pieces; every code stays a single token (DEC-01, TOK-01) |
@@ -491,7 +491,7 @@ the iPhone and iPad default until those are settled; the measurable ones are
 | Envelope | `load_mode = MMAP` (read-only from `UnpolarBundledModel.framework`), `use_extra_bufts = false`, `kv_unified` on, `n_ctx` 2,048, `n_batch` 512, `n_ubatch` 128 (recommended by [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md): `337.1 ms`, `235.8 MB` peak), 4 threads, `n_seq_max` 2, `n_outputs_max` 2, one sequence per `llama_decode`, and `gpu_offload` (`n_gpu_layers = -1`, `offload_kqv = true`, `op_offload = true`). Qualifying tier confirms these values inside the real Safari handler (30.10) |
 | Request | One format-2 prompt per asked filter: the template and system message, the item text as the state, the filter's question and options, and the prefill `{"answer": "` (30.5) |
 | Memory | 1 sequence: 177 MB after load, peak 234 to 248 MB (`n_gpu_layers = 0` Metal-linked baseline); 2 sequences full Metal offload (`n_gpu_layers = -1`, `n_ubatch = 128`): **`224.9 MiB` (`235.8 MB`) peak** **[measured, [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md)]**; the ledger in 29.4 totals 325.6 MB against the 730 MB cap |
-| Latency | Prefill 256 tokens 345 to 358 ms, 512 tokens 626 to 648 ms; first load of a session 4.9 s, later 0.30 s **[measured: MacBook Air M4 on AC power, chat template with synthetic text]**, about 730 to 800 tokens per second. Per item: the state plus each asked filter's question (30.5) |
+| Latency | Floor Mac (`Mac16,12`, M4, Metal `n_gpu_layers = -1`, `n_ubatch = 128`) **[measured, [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md)]**: `337.1 ms` per item for 3 Polish filters (`s256`, `~47 ms`/marginal question), `659.4 ms` for 10 filters, first shader compilation `4.67 s`, warm loads `155–168 ms`. Historical `M-2026-11-11` (`n_gpu_layers = 0` synthetic chat template) took `345–358 ms` at 256 tokens and `626–648 ms` at 512 tokens. Per item: the state plus each asked question of the domain's active filter (up to 9 on macOS, [ADR-0066](adr/0066-three-ios-nine-macos-questions.md)) (30.5) |
 | Process | The handler, model loaded lazily and kept while the process lives. **[measured]** Feasible in the handler on the floor Mac; an `SMAppService` login item over XPC is needed only if macOS enforces its 1,000 MiB limit below the profile's needs (needs user consent under App Review 2.4.5) |
 | Fallback | None: when pico misses the latency budget or memory is short, the governor shrinks the prefetch window, then pauses; items stay visible (29.9) |
 
@@ -634,10 +634,9 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    [ADR-0064](adr/0064-architecture-review-hardening.md)). For EN/PL prose up
    to `storage_char_limit`, the state fits `n_ctx` uncut; only when dense
    non-EN/PL Unicode (such as CJK or emoji sequences) or extreme-diacritic text
-   exceeds the active profile's remaining post room (`min_post_token_allowance`
-   = 600 on iOS/iPadOS, `n_ctx - max_filter_tokens` on macOS, or
-   `n_ctx - template - maxQuestionTokens` supplied when opening
-   `withStateSession`), `DecisionKit` deterministically caps the rendered state
+   exceeds `maxStateTokens` (computed by the caller from `n_ctx - template - maxQuestionTokens`
+   with `min_post_token_allowance` = 600 on iOS/iPadOS and `n_ctx - max_filter_tokens`
+   in standalone `contract/profiles.yaml`), `DecisionKit` deterministically caps the rendered state
    tokens at token boundaries **once per item** before prefilling `seq 0`
    (never dynamically per individual question, because recurrent Gated DeltaNet
    memory refuses partial `seq 0` rollback; and never cutting EN/PL below the
@@ -667,8 +666,8 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    later threshold or hiding-answer change applies from the cache without
    inference.
 5. **The state once.** The runtime decodes the template, system message and
-   state once per language (`DecisionEngine.withStateSession(stateText, modelTuple)`
-   in `unpolar-inference`, wrapped by `InferencePort.withPrefilledState(item, siteId, modelTuple)`
+   state once per language (`DecisionEngine.withStateSession(stateText, maxStateTokens, modelTuple)`
+   in `unpolar-inference`, wrapped by `InferencePort.withPrefilledState(item, siteId, maxStateTokens, modelTuple)`
    without a fixed `language:` parameter; inside the session, format 2 resolves EN/PL per
    `(stateText, question)` and maintains the active prefix in `seq 0` under `n_seq_max = 2`,
    re-prefilling `seq 0` on each EN↔PL language transition — at most 1 prefill
@@ -810,8 +809,8 @@ next process:
    fails open and retries that item at most once, at the next level. A
    request of an earlier activation token is never retried
    ([active-tab scheduling](#active-tab-scheduling)).
-4. A llama.cpp decode failure or a non-finite readout fails the item open and
-   clears the context before the next item.
+4. A llama.cpp decode failure or a non-finite readout fails the item open,
+   clears the context before the next item, and retries once at the next level.
 
 | Condition | Behavior |
 |---|---|

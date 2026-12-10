@@ -2,7 +2,7 @@
 id: "P17"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["017c"]
+depends_on: ["017c", "019"]
 status: Planned
 ---
 # P17. Deliver the iOS and macOS apps through independent Buildkite pipelines

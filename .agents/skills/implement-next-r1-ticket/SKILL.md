@@ -76,11 +76,12 @@ Respect R1 scope rules at all times:
    | `github.com/bajor/buildkite-pipelines` | `bajor/buildkite-pipelines` | `../buildkite-pipelines` | Shared CI pipeline checks |
 
    For dual-repository cards whose `repository` is `et/unpolar/unpolar` or
-   `et/unpolar/unpolar-inference` while publishing artifacts to a sibling
-   GitHub repository (`061a`/`061b`/`062` -> `github.com/bajor/unpolar`,
-   `P03c`/`066g` -> `github.com/bajor/unpolar-performance`, `069`/`071`/`078b`
-   -> `github.com/bajor/unpolar-inference-releases`), locate and verify **both**
-   checkouts/remotes before editing.
+   `et/unpolar/unpolar-inference` while publishing artifacts to or verifying
+   against a sibling repository (`061a`/`061b`/`061d`/`062`/`065` -> `github.com/bajor/unpolar`,
+   `P03c`/`066g`/`P03d`/`066i` -> `github.com/bajor/unpolar-performance`,
+   `066c`/`069`/`071`/`078`/`078b` -> `github.com/bajor/unpolar-inference-releases`,
+   and `P01`/`008` reading `et/unpolar/unpolar-architecture`), locate and verify
+   **both** checkouts/remotes before editing.
 
    For each candidate checkout in `../*` or `../../*`:
    ```sh

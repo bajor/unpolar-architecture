@@ -34,13 +34,17 @@ status: Planned
    executor so newly added sites clear their "New" badge without committing a
    configuration revision.
    Preserve unknown future IDs as inactive.
-3. Report `SiteStatus` including `Paused(needsPreparation | warmingUp)` (serving
-   `Paused(warmingUp)` directly from the JS `background` local `warmingUp` flag
-   when `023` confirms Safari serializes `sendNativeMessage`),
-   `Off` ordered before `ModelUnavailable(reason)`, and
-   `ModelUnavailable(reason)` from [section 7](../../07-module-catalog-contracts.md#important-boundaries)
+3. Report typed `SiteStatus` (`Paused(locked | agreementMissing | filteringOff | settingsPending | needsPreparation | warmingUp)`,
+   serving `Paused(warmingUp)` directly from the JS `background` local `warmingUp` flag
+   when `023` confirms Safari serializes `sendNativeMessage`, and `Paused(locked)`
+   on `NSFileReadNoPermissionError` 257),
+   `Off` ordered before `ModelUnavailable(ModelUnavailableReason)`, and
+   `Degraded(DegradedReason)` from [section 7](../../07-module-catalog-contracts.md#important-boundaries)
    and [section 30.6](../../30-inference-placement.md#306-lifecycle-fallback-and-recovery)
-   so a missing preparation stamp, cold warmup (`Warming up`), or governor pause
+   (emitting typed enum cases and parameters such as `activeQuestions` over
+   IPC, localized on the JS/SwiftUI UI side rather than sending raw English
+   prose over IPC)
+   so a missing preparation stamp, locked storage, cold warmup (`Warming up`), or governor pause
    is surfaced truthfully while user-disabled sites remain `Off`.
 
 ## Verification and evidence
@@ -58,7 +62,8 @@ Unspecified defaults return to task 001.
 
 ## Acceptance
 
-One revisioned state determines R1 filtering activation and `SiteStatus`
-(including `Paused(needsPreparation | warmingUp)` and `Off` before `ModelUnavailable`) consistently for
+One revisioned state determines R1 filtering activation and typed `SiteStatus`
+(including `Paused(locked | needsPreparation | warmingUp)` and `Off` before
+`ModelUnavailable(ModelUnavailableReason)`) consistently for
 both UIs, with explicit stale-write handling, every site on by default and no
 lost explicit off.

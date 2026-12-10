@@ -204,6 +204,7 @@ not completion of every capability. REL-01 and TRACE-01 enforce this staging.
 | `kind` | `feature`, `platform`, `shared`, `perf`, `tool`, `docs` | Kind decides allowed edges (section 5.6) |
 | `languages` | Subset of `swift`, `typescript`, `python` | Decides which tasks run. Modules cannot pick their own gates |
 | `depends_on` | Module IDs this module imports | Must equal real imports (DEP-01) |
+| `extra_inputs` | Additional repo-relative glob paths read by this module (`docs` or generator modules such as `website`) | Triggers `tools/repo affected` selection for this module when matched, without changing `OWN-01` ownership of those paths |
 | `requirements` | REQ IDs this module implements | Each needs at least one tagged test (TRACE-01) |
 | `release` | `R1` or `R2` | Unreleased modules may exist only as empty skeletons; `R3` merged into `R2`, and no module may declare `R3` ([ADR-0049](adr/0049-training-ships-in-r2.md)) |
 | `device_perf` | `true` when changes can affect on-device cost | Adds device benchmark steps (section 29) |

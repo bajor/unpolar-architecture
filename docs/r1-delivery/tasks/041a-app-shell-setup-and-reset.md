@@ -29,7 +29,7 @@ all local filters and settings.
    local-inference AI Notice, the generated Acknowledgements (from `011`'s
    `tools/repo gen-acknowledgements`, extended for bundled models/engine in
    `071a`/`072a`), and a read-only active model provenance row (populated in
-   task `072a` per section 25.4). Localize all shell navigation, onboarding,
+   task `074` per section 25.4). Localize all shell navigation, onboarding,
    model-preparation, and reset strings in `Localizable.xcstrings` (`en`, `pl`).
 2. Add the post-agreement first-run onboarding guide:
    - On macOS, query `SFSafariExtensionManager.getStateOfSafariExtension` and
@@ -45,7 +45,7 @@ all local filters and settings.
 3. Add first-launch `ModelPreparation` progress, error and retry states in the
    app shell, plus a visible `NeedsPreparation` recovery banner and extension
    toolbar badge trigger (wired to the real `ModelPreparation` port in task
-   072a).
+   074).
 4. Add a confirmed **"Delete all local filters and reset settings"** control in
    Settings (REQ-SENSITIVE-BY-DEFAULT,
    [section 31.5](../../31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)

@@ -62,7 +62,10 @@ status: Planned
    traffic. Do not add model resources, cloud entitlements or Premium packages.
 4. Create initial R1 `perf/budgets.yaml` (with explicit bootstrap tolerances for
    `P09` launch/idle cold/warm baselines and locked `distribution` settings) and
-   initial `perf/memory-ledger.yaml` with non-zero baseline entries, plus
+   initial `perf/memory-ledger.yaml` with `handler-baseline` (`max_bytes`
+   initially matching `measured_standalone_bytes`, then zeroed in task `072a`
+   when `decision-engine` entries land so idle handler footprint is not
+   double-counted), plus
    maintained native launch/idle smoke benchmarks and `make check-r1-performance`
    (PERF-09). Simulator and macOS build checks run cleanly here without waiting
    on physical hardware; task P09 joins `018` and `017a` to capture and lock the
@@ -75,9 +78,10 @@ Build the declared simulator and macOS destinations with warnings as errors.
 Inspect product membership, nested extensions and entitlements. Record the actual
 toolchain and command outputs; signed physical device baselines run next in
 task P09 using task 017a's approved route (task P17's Store qualification is not
-a prerequisite for those runs), and an optional owner-triggered early
-TestFlight canary (`33.12`) may test `iphone-performance-gaming-tier` on
-`iPad Air M3` ahead of `P17`'s mandatory gate
+a prerequisite for those runs). Run a **recommended early owner TestFlight
+canary (`33.12`)** right after `018` to confirm
+`UIRequiredDeviceCapabilities = [iphone-performance-gaming-tier]` installs on
+`iPad Air M3` ahead of `P17`'s mandatory release gate
 ([ADR-0026](../../adr/0026-app-store-device-restriction.md)). Show the app builds from a clean public clone without Premium secrets and needs no
 purchase or account; tasks 008 and 010 later add the OSS-01 and FREE-01 checks.
 Do not claim future model journeys.

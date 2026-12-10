@@ -119,7 +119,8 @@ Read with the cost model `item_ms = state_prefill(S) + N × c`
 4. **Adoption [design choice].** The owner adopts a change when M1 or M2
    improves beyond its noise threshold, no metric regresses beyond its
    threshold, and M3 stays within 0.01 of the stock engine (or PyTorch/CPU
-   FP32 reference for `O07` / `pico-t` non-BLAS Q8_0 kernels, per `071`).
+   FP32 reference generated in `O07` / `unpolar-training` for non-BLAS Q8_0
+   kernels).
    The gates below enforce the limits; the adoption itself is recorded in the experiment's
    measurement record with the owner's name for the decision.
 5. **One record per experiment.** A dated measurement record in the inference

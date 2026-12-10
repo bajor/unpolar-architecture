@@ -20,7 +20,9 @@ status: Planned
 
 1. Implement `ModelPreparation`: verify digests, run the self-check (load,
    the option-code check, one fixture decision) and write the tiny
-   preparation stamp into the App Group container. Map bundled defaults
+   preparation stamp atomically (temp-file + POSIX `rename(2)`) into the App
+   Group container **only after the self-check succeeds** (an interruption,
+   crash, or out-of-space error leaves no partial or valid stamp). Map bundled defaults
    directly read-only from the signed bundle rather than duplicating
    576–812 MB into App Group ([ADR-0064](../../adr/0064-architecture-review-hardening.md)).
 2. Make `PreparationStamp` hold the artifact digest, the `ArtifactValidation`

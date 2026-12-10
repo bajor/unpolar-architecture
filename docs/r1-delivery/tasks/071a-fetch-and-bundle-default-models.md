@@ -28,8 +28,10 @@ resource framework supply the exact platform default to both processes.
    from `Remek/basal-omni-pico-GGUF` (`f13a8cd5`) paired with `basal.json`,
    `tokenizer.json`, `chat_template.jinja` from
    `Remek/basal-omni-pico` (`f5984597`), plus the finalized R1 `pico` and
-   `pico-t` bundle manifests, trimmed tokenizer, and derivation record published
-   after `078` on GitHub Releases in `github.com/bajor/unpolar-inference-releases`
+   `pico-t` `#/$defs/release` bundle manifests (`audience: "public"`,
+   `trained_filters: []`, `blobs[]`, no R2 `release.sig`), trimmed tokenizer,
+   and derivation record published after `078` on GitHub Releases in
+   `github.com/bajor/unpolar-inference-releases`
    (zero Hugging Face upload in R1 per
    [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)).
 2. Implement `tools/repo fetch-artifact --from-lock perf/bundled-models.lock.json`
@@ -82,7 +84,7 @@ Native Swift Testing / shell checks (`@task-071a`, `@REQ-MODEL-ATOMIC`,
 - **B3.** On physical `floor-mobile` and `floor-mac`, both the containing app
   and the sandboxed `SafariWebExtensionHandler` open and `mmap` the exact same
   read-only GGUF from `UnpolarBundledModel.framework` with zero bytes copied
-  into the App Group container (`@device`).
+  into the raw App Group container from task `018`'s entitlement (`@device`).
 - **A1.** Packaged Acknowledgements from `tools/repo gen-acknowledgements`
   contain the bundled default model and tokenizer notices.
 

@@ -93,8 +93,12 @@ June 2027 schedule and task ordering.
     WAL or `flock` locks under `NSFileProtectionComplete` when an extension
     suspends, R1 stores consent, `UserPreferences`, `FilterRevision`,
     `DecisionSettings`, `DeviceSiteState` and `PreparationStamp` as small
-    immutable revisioned files written atomically via `NSFileCoordinator` +
-    rename and read-closed within each `beginRequest`. In R2 Premium, SQLite
+    immutable revisioned files written atomically via temp-file + POSIX
+    `rename(2)` (`expectedRevision` compare-and-retry on writes, wrapping any
+    containing-app `NSFileCoordinator` write call in
+    `ProcessInfo.performExpiringActivity`) and read lock-free via
+    `open`/`read`/`close` (zero `NSFileCoordinator` XPC calls on the `.appex`
+    read hot path) within each `beginRequest`. In R2 Premium, SQLite
     uses strict open-transact-close per request, model GC uses versioned
     directories without long-lived `flock` leases, and `ADR-0046` keeps
     `NSExtensionContext` open (~10 ms) on a dedicated redaction queue with
@@ -114,7 +118,7 @@ June 2027 schedule and task ordering.
 12. **Combined effective revision check, `Window` piggyback and visual layout
     ordering [design choice].**
     - The revision check carries a single combined effective revision covering
-      `(preferencesRevision, consentVersion, filterRevision,
+      `(preferencesRevision, consentRevision, filterRevision,
       decisionSettingsRevision, modelGeneration, importedSiteRevision)` and
       triggers on `visibilitychange`, `windows.onFocusChanged`,
       `tabs.onActivated` and `window.focus` (covering macOS/iPadOS side-by-side).

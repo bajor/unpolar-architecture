@@ -52,6 +52,11 @@ through the accessibility tree.
   and given `Paused(needsPreparation)` / `Unavailable(needsPreparation)`, then
   the background sets the Safari toolbar badge (`"!"`) via
   `browser.action.setBadgeText` and clears it once `ready`.
+- **B8.** Given a fake native bridge reporting `Paused(locked)`,
+  `Paused(warmingUp)`, and a newly added site marked `"New"` in `DeviceSiteState`,
+  when the popup renders each state, then each matches its exact wording-table
+  row from section 6 (localized via `_locales/{en,pl}/messages.json`) and
+  `"New"` clears once `MarkSeen` completes.
 
 ## Architecture checks
 
@@ -77,5 +82,5 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B7, A1 to A3 and the deviations above. Real-site X and Instagram switching is
+B8, A1 to A3 and the deviations above. Real-site X and Instagram switching is
 verified by task `075`, not here; imported-site `Allow` controls wait for R2+.

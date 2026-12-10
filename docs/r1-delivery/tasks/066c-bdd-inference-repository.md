@@ -60,10 +60,12 @@ Every behavioral check carries `@task-066c`.
   dependencies are listed, then neither the product nor the training
   repository is among them
   ([ADR-0037](../../adr/0037-inference-repository.md)).
-- **A2.** Given a violation of each active stage-I gate section 20.8 says
-  holds there (`LINT-01`, `SIZE-01`, `PURE-01`, `HYG-01`, `LIC-01`, `SKL-01`,
-  `SKL-02`, `OSS-01`), when `pre-commit`, `make check-skills`, and `make check`
-  run on it, then each fails naming the gate and file.
+- **A2.** Given a violation of each local stage-I gate section 20.8 says holds
+  there (`LINT-01`, `SIZE-01`, `PURE-01`, `HYG-01`, `LIC-01`, `SKL-01`, `OSS-01`),
+  when `pre-commit`, `make check-skills`, and `make check` run on it, then each
+  fails naming the gate and file; and given an edit under `.agents/skills/**`
+  (`SKL-02`), when Buildkite `policy-gate` (`POL-01`) runs, then it blocks for
+  maintainer approval without blocking local `pre-commit`.
 - **A3.** Given the repository root, when OSS-01 and LIC-01 run over it,
   then `LICENSE` is Apache-2.0 and the register they read is this
   repository's own `licenses.yaml` (REQ-OPEN-SOURCE). (Device-lab cross-repo

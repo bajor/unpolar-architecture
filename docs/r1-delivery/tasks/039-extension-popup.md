@@ -25,7 +25,9 @@ status: Planned
    with the status lines, the active-question count and the no-filter line of
    [section 6](../../06-plugin-architecture.md#choosing-sites) item 6 (no
    `Allow` button or `optional_host_permissions` in R1, ADR-0064 decision 12).
-   In `platform/web-extension` background, reflect `Paused(needsPreparation)` /
+   In `platform/web-extension` background, render localized wording in JS from
+   the typed `SiteStatus` enum + parameters, and reflect
+   `Paused(agreementMissing)` and `Paused(needsPreparation)` /
    `Unavailable(needsPreparation)` by setting and clearing the Safari toolbar
    badge via `browser.action.setBadgeText(...)` (wired to real `ModelPreparation`
    in task `072a`).

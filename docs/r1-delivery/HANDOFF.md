@@ -12,7 +12,7 @@ last_completed: null
 ## Current Status
 
 - **State:** `idle` (pre-implementation architecture hardening reconciled under `ADR-0067`; `unpolar-architecture` remains permanently alive as the project-wide orchestrator).
-- **Completed R1 implementation cards:** `0` (`104` `Planned`, `93` `Merged` [89 inline `-bdd` specs + 4 merged redirects `006`/`014`/`024`/`026b`], `64` `Deferred` for R2+, `16` `Withdrawn`).
+- **Completed R1 implementation cards:** `0` (`105` `Planned`, `93` `Merged` [89 inline `-bdd` specs + 4 merged redirects `006`/`014`/`024`/`026b`], `64` `Deferred` for R2+, `16` `Withdrawn`).
 - **Pending architecture handoff notes:** Pre-implementation environment is provisioned; `github.com/bajor/unpolar-performance` is kept in sync via `refresh-limits` and guarded by `.agents/skills/verify-performance-sync/` before every push; cards `P03d` (`et/unpolar/unpolar`) and `066i` (`et/unpolar/unpolar-inference`) propagate the same pre-push gate to the target implementation repositories.
 
 ## Last Completed Ticket
@@ -31,7 +31,7 @@ None.
 - `P01a` (`github.com/bajor/unpolar-performance`): Ready immediately on Day 1. Qualifies `unpolar-performance` multi-repo report chains (`PERF-12`).
 - `001` (`et/unpolar/unpolar-architecture`): Ready immediately on Day 1 inside this live orchestrator repo (`ADR-0067`); starts Group A (`001 -> 003 -> 005 -> 026c`) without waiting for Group P.
 - `005` (`et/unpolar/unpolar-architecture`): Human architecture approval gate in Group A (`001 -> 003 -> 005 -> 026c`, 3rd card of Group A before `026c`) gating both `008` in `et/unpolar/unpolar` (via `026c`) and `066` in `et/unpolar/unpolar-inference`.
-- `P01` (`et/unpolar/unpolar`): Depends on `P00` (`Done`) and requires explicit owner authorization before populating `et/unpolar/unpolar` (already created with `visibility: public` and pre-cloned to `../unpolar-app`; `sync-architecture` syncs `architecture.lock.json` there).
+- `P01` (`et/unpolar/unpolar`): Depends on `P00` (`Done`). Repository `et/unpolar/unpolar` is already created (`visibility: public`) and pre-cloned to `../unpolar-app` (`sync-architecture` syncs `architecture.lock.json` there); confirm the owner's authorization gate (`owner_gate: true`) before the first push populating it.
 - `066c` (`et/unpolar/unpolar-inference`): Starts right after `P00b` (`github.com/bajor/buildkite-pipelines#v1.6.0`). Repository `/et/unpolar/unpolar-inference` is created (`visibility: public`) and pre-cloned to `../unpolar-inference`.
 
 ## Owner External Prerequisites
@@ -39,13 +39,13 @@ None.
 | Prerequisite | Needed by | Current verified state / action needed |
 |---|---|---|
 | `github.com/bajor/unpolar-inference-releases` | `066c`, `069`, `071`, `078`, `078b`, `071a` | **Ready:** public repo exists (`push: true`), cloned to `../unpolar-inference-releases` (confirm active `GH_TOKEN` PAT has `Contents: write` for `gh release create`, or unset `GH_TOKEN` to use `repo`-scoped keyring token) |
-| `et/unpolar/unpolar` & `et/unpolar/unpolar-inference` | `P01`, `066c` | **Ready:** both created in `et/unpolar`, set `visibility: public`, and pre-cloned to `../unpolar-app` and `../unpolar-inference` |
+| `et/unpolar/unpolar` & `et/unpolar/unpolar-inference` | `P01`, `066c` | **Pre-provisioned (`P01` awaits owner push confirmation):** both created in `et/unpolar`, set `visibility: public`, and pre-cloned to `../unpolar-app` and `../unpolar-inference` |
 | `github.com/bajor/skills` (`bajor/agents`) & `bajor/tools-configs` PRs #86/#91/#92 | `P00`, `P00a` | **Ready:** `bajor/skills` redirects to `bajor/agents` (`push: true`, cloned to `../skills`, `skills/create-verification-skill` present); PRs #86/#91/#92 exist in `bajor/tools-configs` |
 | `github.com/bajor/buildkite-pipelines` | `P00b`, `011`, `066c`, `steps.example.yml` | **Ready:** exists with tags up to `v1.5.0`, cloned to `../buildkite-pipelines` |
 | Buildkite CLI / org / pipelines / `device-lab` agent | `P01`, `007`, `017b`, `017c`, `P15`, `P17`, `066c`, `078a`, `079` | **Partially ready:** `bk` authenticated (`org: bajor`, OAuth CLI token ~1 h TTL — only affects manual CLI queries such as `bk build list`; Buildkite ↔ Entire push triggers run automatically without CLI auth), Buildkite pipelines `unpolar` and `unpolar-inference` created (`provider: entire`, `Default cluster`), `buildkite-agent 3.138.3` installed; hosted `Default cluster` queue keys are `linux-small`/`linux-medium`/`macos-26-medium`, etc. — add self-hosted `device-lab` (`017b`) and isolated `release` (`017c`) queues and agent token before those cards |
 | Apple Developer Portal & App Store Connect | `018`, `031`, `P17`, `065` | `Apple Development` cert + configured `<TeamIdentifierPrefix>` (from Xcode provisioning profiles) + paired `iPad Air M3` (via USB cable or local network) ready; register `app.unpolar.*` App IDs, platform App Groups (`group.app.unpolar.shared` iOS/iPadOS, `<TeamIdentifierPrefix>.app.unpolar.shared` macOS), `Apple Distribution` cert, and App Store Connect records before `018`/`P17` |
 | Local `xcodebuild` / toolchain & external volume | `066c`, `010`, `017`, `018` | **Ready:** `apple-dev check` passes on the configured external APFS volume (`283.5 GiB` free), `Xcode 26.6`, `Swift 6.3.3`, `xcrun swift-format 6.3.0`, `swiftlint 0.65.1`, `ruff 0.17.6`, `ninja 1.13.2`, `xcodegen`, `cmake`, `node v25.8.2`, `pnpm 11.9.0`, `uv 0.11.7`, `pyright 1.1.414` |
-| `github.com/bajor/unpolar` (`../unpolar`) | `061a`, `061b`, `061c`, `062`, `065` | Exists; note local `../unpolar` checkout is currently on `demo-select-answers-to-see` (keep separate from `../unpolar-app` and branch from `main` cleanly) |
+| `github.com/bajor/unpolar` (`../unpolar`) | `061a`, `061b`, `061c`, `061d`, `062`, `065` | Exists; note local `../unpolar` checkout is currently on `demo-select-answers-to-see` (keep separate from `../unpolar-app` and branch from `main` cleanly) |
 
 ## Next Recommended Ticket(s)
 
@@ -54,7 +54,7 @@ Run `python3 .agents/skills/implement-next-r1-ticket/scripts/next_ticket.py --js
 **Recommended Day-1 Bootstrap Priority Order (Anti-Drift First):**
 
 1. **Parallel Day-1 entry points:** `P00` + `P00a` + `P00b` + `P01a` + `001` (`066c` starts right after `P00b`).
-2. **Inference anti-drift & skill gates before engine code:** run `066k` (`verify-inference-contract`) and `066i` (`verify-performance-sync`, after `066c` + Day-1 `P01a`) to unblock `066`, `066l` (locked generic skills after `066c` + `P00` + `P00a`) and `069p` (sandboxed macOS `.appex` Metal probe after `066c` + `017a`) to unblock `069`.
+2. **Inference anti-drift & skill gates before engine code:** run `066k` (`verify-inference-contract`) and `066i` (`verify-performance-sync`, after `066c` + Day-1 `P01a`) to unblock `066`, `066l` (locked generic skills after `066c` + `P00` + `P00a`) and `069p` (sandboxed macOS `.appex` Metal probe after `066c`, unblocked without waiting for `017a`) to unblock `069`.
 3. **Product anti-drift gates before features:** run `P01 -> P02 -> P03 -> P03a -> P03d` (after `P03a` + Day-1 `P01a`) + `P03e` (`verify-performance-sync` + `verify-r1-boundaries`) -> `P07` before product feature work (`007+`); `061c` (`verify-website-sync`) runs after `061b` before `062`.
 
 Initial ready entry points (in README order):

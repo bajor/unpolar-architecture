@@ -33,8 +33,7 @@ Every behavioral check carries `@task-071`; B1 to B3 also carry `@REQ-ONE-TRAINI
 
 - **B1.** Given the tiny fixture model, when `decisions derive` (wrapping
   versioned `trim_vocab.py`) runs twice on it, then both runs write the same
-  artifact digest, trimmed tokenizer, PyTorch FP32 reference fixtures, and
-  derivation record.
+  artifact digest, trimmed tokenizer, and derivation record.
 - **B2.** Given the tiny fixture model and its tokenizer, when `derive`
   trims it using the balanced EN/PL BPE-merge-closed rule of section 8.10,
   then kept tokens, merge closure, and cutoff match section 8.10 and the

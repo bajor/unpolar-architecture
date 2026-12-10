@@ -34,7 +34,7 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 | FeedbackEvent | feedback-collection | Event/device/account namespace, capture ref, mark/undo operation, causal predecessor IDs |
 | RetentionPolicy | feedback-collection, per device and never synced | Revisioned `KeepForever` (default) or `DeleteAfter(days: PositiveDays)`; [expiry authority](#retention-policy) |
 | FilterObservation | content-filtering | Exact weights/tokenizer/calibration/runtime/profile revisions, item input digest, filter question digest and context revision; answered with probabilities or unavailable ([section 7](07-module-catalog-contracts.md)) |
-| ConsentRecord | consent, per device and never synced | Accepted document version, SHA-256 digests and consent timestamp in `Sensitive/` App Group store (`CompleteFileProtection`, never synced) |
+| ConsentRecord | consent, per device and never synced | Monotonic `consentRevision` (incremented on both `Accept` and `Withdraw`), accepted document version, SHA-256 digests and consent timestamp in `Sensitive/` App Group store (`CompleteFileProtection`, never synced) |
 | UserPreferences | filter-settings | Immutable revision, enable/reveal settings, filtering on/off, the user's explicit on/off per `SiteId` (a site without one is on) ([section 6](06-plugin-architecture.md#choosing-sites)) |
 | FilterRevision | filter-settings, per device and never synced | Immutable revision of the user's filters on this device: for each `RegistrableDomain`, at most one filter (displayed using the canonical `RegistrableDomain` as filter name and `QuestionDefinition.question` as question name), with its `FilterId`, its questions (one to three on iPhone and iPad, one to nine on the Mac, in order, [ADR-0066](adr/0066-three-ios-nine-macos-questions.md)), each with 2 to 5 answers (each an `AnswerId` and its text, in order), hiding `AnswerId`s and threshold, and the filter's active flag and origin (written by the user, added from an example, or R2+ added from a suggestion with its release digest); a filter whose domain no site of this app version covers is kept unchanged and inactive ([ADR-0033](adr/0033-user-filters-with-gates.md), [ADR-0042](adr/0042-site-filters-with-answer-choices.md), [ADR-0045](adr/0045-one-filter-per-domain.md), [ADR-0056](adr/0056-filters-stay-on-their-device.md)) |
 | DecisionSettings | filter-settings, per device and never synced | The per-post timeout, the window of posts below the screen and the result cache's number of entries, each within the bounds of [section 29.9.1](29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache) ([ADR-0057](adr/0057-five-seconds-per-post.md)) |
@@ -83,10 +83,15 @@ data rules it relies on:
 
 Shared App Group storage requires transaction and crash-recovery evidence from
 the app and the native extension. **[design choice, ADR-0064]** In R1, small
-immutable revisioned files written atomically via `NSFileCoordinator` + rename
+immutable revisioned files written atomically via temp-file + POSIX `rename(2)`
 (`.completeFileProtection`) replace SQLite WAL in the extension handler so
 zero persistent file locks survive between `beginRequest` calls (preventing
-iOS `0xdead10cc` crashes on suspend/lock). When R2 Premium adds SQLite capture
+iOS `0xdead10cc` crashes on suspend/lock). Because APFS `rename(2)` is atomic
+for readers, the extension handler performs lock-free `open`/`read`/`close`
+with zero `NSFileCoordinator` XPC calls on the hot read path; containing-app
+writes use temp-file + `rename(2)` with `expectedRevision` compare-and-retry
+(and if `NSFileCoordinator` is used on a write path, it runs inside
+`ProcessInfo.performExpiringActivity`). When R2 Premium adds SQLite capture
 storage, the extension opens, transacts and closes per message with no
 persistent connection pool and tests lock/suspend cycles explicitly.
 Background scheduling is a platform opportunity, not a deadline guarantee.

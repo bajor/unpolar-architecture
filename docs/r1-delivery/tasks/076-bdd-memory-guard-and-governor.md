@@ -54,7 +54,8 @@ Every behavioral check carries `@task-076`; B1 to B4 also carry
 - **B6.** Given a fixture per-item latency budget, when
   `governor.consecutive_slow_items_max` (`3`) consecutive items exceed it and
   later items keep exceeding it, then the governor steps down one level (Level 1
-  keeps `lookahead_items = 3`, Level 2 drops off-screen lookahead) and then
+  keeps `lookahead_items = 3`, Level 2 drops off-screen lookahead, Level 3
+  sends one item per native message) and then
   pauses, items stay visible and the extension shows why.
 
 ## Architecture checks

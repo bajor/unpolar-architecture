@@ -3,6 +3,7 @@ id: "005"
 trail: A
 repository: et/unpolar/unpolar-architecture
 depends_on: ["003"]
+owner_gate: true
 status: Planned
 ---
 # 005. Inference contract and architecture approval

@@ -55,8 +55,9 @@ Every behavioral check carries `@task-P03b`.
   appears, because the diagram reads the build manifests and no hand-kept
   list.
 - **A2.** Given a change that edits `.agents/skills/architecture-diagram/`
-  together with a product file, when SKL-02 runs, then it fails naming the
-  skill, because its path is in `verification_skills`.
+  together with a product file, when Buildkite `policy-gate` (`POL-01` /
+  `SKL-02`) runs on it, then the build blocks for maintainer approval naming
+  the skill (without breaking local `pre-commit`).
 - **A3.** Given a fresh session at the root, when it lists its skills, then
   it discovers `architecture-diagram`, and the skill names the generator
   command and the committed path (`@agent`).

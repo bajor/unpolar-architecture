@@ -58,8 +58,9 @@ Every behavioral check carries `@task-P07`.
   root `AGENTS.md` holds the rule that a new component lands with its
   changelog.
 - **A3.** Given a change that edits `.agents/skills/changelog-entry/`
-  together with a product file, when SKL-02 runs, then it fails naming the
-  skill.
+  together with a product file, when Buildkite `policy-gate` (`POL-01` /
+  `SKL-02`) runs on it, then the build blocks for maintainer approval naming
+  the skill (without breaking local `pre-commit`).
 
 ## Seeded deviations
 

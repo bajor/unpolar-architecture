@@ -3,6 +3,7 @@ id: "017c"
 trail: P
 repository: et/unpolar/unpolar
 depends_on: ["017b", "P16"]
+owner_gate: true
 status: Planned
 ---
 # 017c. Provision isolated Buildkite `release` signing worker
@@ -24,26 +25,29 @@ than blocking inference, filter, or UI development (`078a`–`079`).
 ## Deliver
 
 1. Verify the owner-supplied isolated self-hosted Buildkite Mac on the `release`
-   queue with signing and notarization access, confirming no PR or `device-lab`
-   builds can run on it.
+   queue with App Store Connect / Apple Distribution signing access, confirming
+   no PR or `device-lab` builds can run on it.
 2. Run a non-publishing signing-readiness canary on a sealed empty/fixture
-   payload (verifying keychain/certificate access and zero secret or identity
-   leakage in Buildkite logs).
-3. Validate `unpolar-ios-delivery` and `unpolar-macos-delivery` queue routing
-   with `validate_pipeline` (via Buildkite MCP or `buildkite-agent pipeline
-   validate`) so `P17` and `063` execute signing steps exclusively on `release`.
+   payload (dry-run `xcodebuild -exportArchive` / signing-certificate access,
+   verifying zero secret or identity leakage in Buildkite logs).
+3. Validate a minimal `release`-queue canary pipeline YAML with
+   `validate_pipeline` (via Buildkite MCP or `buildkite-agent pipeline
+   validate`) confirming `queue: release` routing before `P17` creates and
+   validates the full `unpolar-ios-delivery` and `unpolar-macos-delivery`
+   pipelines.
 
 ## Inline behavioral tests (`@task-017c`, `@REQ-DEVICE-FLOOR`, `@REQ-OPEN-SOURCE`)
 
 - **B1 (Signing worker isolation):** The `release` worker exists separately
   from PR and `device-lab` queues (`linux-small`, `linux-medium`,
   `macos-26-medium`, `device-lab`) and rejects non-release/PR jobs.
-- **B2 (Signing readiness canary):** A dry-run codesign/notarization canary on
-  the `release` queue succeeds with zero private credentials, signing
-  identities, or keychain tokens printed in logs.
-- **A1 (Pipeline validation):** Delivery pipeline YAML parses cleanly and passes
-  `validate_pipeline` (or local `buildkite-agent pipeline validate`) with every
-  signing step pinned to `queue: release`.
+- **B2 (Signing readiness canary):** A dry-run codesign / App Store Connect
+  `exportArchive` canary on the `release` queue succeeds with zero private
+  credentials, signing identities, or keychain tokens printed in logs.
+- **A1 (Pipeline validation):** The `release`-queue canary pipeline YAML parses
+  cleanly and passes `validate_pipeline` (or local `buildkite-agent pipeline
+  validate`) pinned to `queue: release` (full `unpolar-ios-delivery` /
+  `unpolar-macos-delivery` validation runs in `P17`).
 
 ## Seeded deviations
 

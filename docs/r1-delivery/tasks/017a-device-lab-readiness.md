@@ -59,8 +59,9 @@ signing moves to [task 017c](017c-buildkite-release-signing-worker.md)).
 Record local `devicectl` and lockfile canary results for both required floor
 devices and demonstrate mutual exclusion between two concurrent local canary
 invocations acquiring the OS lockfile. Missing local access/device rows block
-local physical baselines (`P09`), while Buildkite CI `device-lab` / signing-worker
-rows live in `017b`. No simulator can fill a required physical row.
+local physical baselines (`P09`), while Buildkite CI `device-lab` rows live in
+`017b` and release signing-worker rows live in `017c`. No simulator can fill a
+required physical row.
 
 ## Stop conditions
 

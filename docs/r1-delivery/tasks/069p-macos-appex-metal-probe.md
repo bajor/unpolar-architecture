@@ -2,7 +2,7 @@
 id: "069p"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["066c", "017a"]
+depends_on: ["066c"]
 status: Planned
 ---
 # 069p. Sandboxed macOS `.appex` Metal residency-set and GPU-signal probe
@@ -17,8 +17,7 @@ unmeasured macOS `[assumption]` walls in
 ## Read first
 
 - [Agent protocol](../agent-protocol.md)
-- [Task 066c](066c-inference-repository.md) and
-  [Task 017a](017a-device-lab-readiness.md)
+- [Task 066c](066c-inference-repository.md)
 - [The llama.cpp build is part of the envelope](../../30-inference-placement.md#the-llamacpp-build-is-part-of-the-envelope)
 - [The Metal build in the Safari handler](../../30-inference-placement.md#the-metal-build-in-the-safari-handler)
 
@@ -27,9 +26,12 @@ unmeasured macOS `[assumption]` walls in
 1. Build a minimal sandboxed macOS Safari extension probe (`com.apple.security.app-sandbox = true`)
    linking `llama.cpp b12110` (`GGML_METAL=ON`, `GGML_METAL_EMBED_LIBRARY=ON`)
    against digest-pinned stock `pico` (`812 MB`) on `floor-mac` (`Mac16,12`),
-   including an isolated probe build toggle (`ggml-metal-device.m` residency-set
-   opt-out in the probe harness only) so `069` knows whether to bake that
-   opt-out into the shipped `macos-arm64` XCFramework.
+   including a minimal `fetch-model` helper for digest-pinned stock `pico`
+   (`Remek/basal-omni-pico` `f5984597` + `Remek/basal-omni-pico-GGUF`
+   `f13a8cd5`, reused by `069`) and an isolated probe build toggle
+   (`ggml-metal-device.m` residency-set opt-out in the probe harness only) so
+   `069` knows whether to bake that opt-out and/or Plan B precompiled shaders
+   (`newLibraryWithData:`) into the shipped `macos-arm64` XCFramework.
 2. Measure and record in a dated measurement report under
    `et/unpolar/unpolar-inference` (`docs/measurements/`):
    - **`host_statistics64` wired pages delta** before load, after first decode,
@@ -43,8 +45,9 @@ unmeasured macOS `[assumption]` walls in
      `MTLCommandBuffer.GPUStartTime` / `GPUEndTime` (> 0 per decode, 0 while
      idle) if `TASK_POWER_INFO_V2` reads `0` inside the sandboxed `.appex`.
    - **Shader compilation (`newLibraryWithSource:`)** inside the sandboxed
-     `.appex` and warm restart latency (`< 500 ms`), determining whether `078`
-     needs Plan B precompiled Metal bytecode (`newLibraryWithData:`).
+     `.appex` and warm restart latency (`< 500 ms`), determining whether `069`
+     needs Plan B precompiled Metal bytecode (`newLibraryWithData:`) baked into
+     the `macos-arm64` XCFramework.
 
 ## Inline behavioral tests (`@task-069p`, `@REQ-EFFICIENCY`, `@device`)
 
@@ -68,7 +71,7 @@ unmeasured macOS `[assumption]` walls in
 
 ## Stop conditions
 
-Never raise the `730 MB` Mac cap or bypass `PERF-08`. If `floor-mac` (`017a`)
+Never raise the `730 MB` Mac cap or bypass `PERF-08`. If local `floor-mac`
 is offline, stop and record the blocker.
 
 ## Acceptance

@@ -28,8 +28,13 @@ status: Planned
      `https://www.x.com/*`, `https://mobile.x.com/*` and `https://twitter.com/*`,
      handle nested Quote Tweets by concatenating outer tweet text and quoted
      tweet text with `\n---\n` within the `storage_char_limit` / `item_text_byte_cap`
-     window, handle `"Show more"` expansion analogously to Instagram `... more`
-     (extracting visible text without auto-clicking network-fetching expansion),
+     window, handle Reposts/Retweets (excluding the `"<User> reposted"` social-context
+     banner from extracted text and disambiguating duplicate `/status/<id>` cards
+     in the same feed session so `itemId`s differ), handle `"Show more"` expansion
+     analogously to Instagram `... more`
+     (extracting visible text without auto-clicking network-fetching expansion;
+     preserving `REQ-REVEAL-PRECEDENCE` when a manually revealed post expands and
+     updates `contentRevision`),
      and explicitly emit `EmptyText` for valid media-only (image/video) posts
      or whitespace/zero-width-only posts after trimming Unicode whitespace and
      zero-width format characters (skip without `Degraded`) vs `Degraded` only
@@ -37,7 +42,10 @@ status: Planned
    - **Instagram:** scope R1 strictly to Home feed and single-post permalinks
      (Explore/Profile grids stay idle, not `Degraded`; caption-only limits
      disclosed), handle obfuscated generated class names, truncated `... more`
-     caption expansions (updating `contentRevision`) and ad/reel/carousel cards,
+     caption expansions (updating `contentRevision` while preserving manual
+     reveals per `REQ-REVEAL-PRECEDENCE`) and ad/reel/carousel cards (excluding
+     carousel navigation labels such as `1/5`, `Next`, `Previous`, and `Audio`
+     from extracted caption text),
      define a deterministic session-scoped fallback `itemId` from stable DOM
      container attributes (never persisted across sessions) for feed/sponsored
      cards lacking an `<a href="/p/...">` permalink, and explicitly emit

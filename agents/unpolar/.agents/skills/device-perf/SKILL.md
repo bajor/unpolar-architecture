@@ -58,7 +58,8 @@ annotate: device, case, peak MB, cap, p50/p95 ms, load ms, delta
 
 ## Scroll session (PERF-02)
 
-XCUITest drives Safari over `perf/fixtures/pages/feed-v1.html` on an isolated
+XCUITest drives Safari separately over `perf/fixtures/pages/x-feed-v1.html` and
+`perf/fixtures/pages/instagram-feed-v1.html` (`ADR-0062`) on an isolated
 network, A/B against the extension's own pause setting. Record frame gaps over
 the threshold, handler relaunches per minute, items classified and peak
 footprint. Energy only on battery over wireless debugging.
@@ -69,10 +70,15 @@ On battery over wireless debugging:
 1. `300 s` continuous scroll/latency run (`sustained_run`), asking up to **3**
    questions on `floor-mobile` and up to **9** on `floor-mac` (`ADR-0066`).
    Record items per second per `30 s` window and thermal state transitions.
-2. `2,100 s` (35-minute) battery drain run (`sustained_battery_run`) at real
-   scroll arrival rate so at least two `UIDevice.batteryLevel` 5-point steps
-   are observed, recording start/end battery and thermal state
-   (`docs/architecture/29-device-performance.md` section 29.7, `30.9` item 4).
+2. Platform-specific energy run (`sustained_battery_run`, section 29.7 and
+   `perf/budgets.yaml`):
+   - On `floor-mobile` (`iPad Air M3`): `300 s` saturated-duty capture with
+     Xcode Power Profiler / `powerlog` trace attached to the `approve` gate
+     (never `2,100 s` waiting for two 5% battery steps).
+   - On `floor-mac` (`Mac16,12`): `2,100 s` (35-minute) battery drain run at
+     real scroll arrival rate recording `IOPSCopyPowerSourcesInfo` 1%-step
+     drain, `powermetrics` / Power Profiler trace, start/end battery and thermal
+     state (`docs/architecture/29-device-performance.md` section 29.7).
 
 ## Outputs
 

@@ -33,8 +33,8 @@ entries into the release notes. (Training pipeline entries enter only in R2+.)
    [Versions](../../11-versioning-architecture.md) (synced read-only under
    `docs/architecture/11-versioning-architecture.md`; update
    `unpolar-architecture` and `architecture.lock.json` first if any rule needs
-   clarification), and implement the release step that moves `Unreleased`
-   entries under the new version heading.
+   clarification), and implement `tools/repo release-cut` (moving `Unreleased`
+   entries under the new SemVer version heading in `CHANGELOG.md`).
 2. Extend `release-manifest.json` of section 24.1 to one manifest per release:
    the app and its version and build, every component in the release with its
    version, source commit and whether it changed since that app's previous

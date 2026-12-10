@@ -153,12 +153,16 @@ REL-01; never import later-release modules to implement an earlier milestone.
      read-only `docs/architecture/` parity against `architecture.lock.json`,
      `FILTER-01`, `DEV-01`, and `LINT-01`.
    - `.agents/skills/verify-performance-sync/SKILL.md`
-     (`verify_performance_sync.py all`, task `P03d`): **mandatory before every
-     push** touching performance files (`perf/budgets.yaml`,
+     (`verify_performance_sync.py all --branch-safe` on feature branches; strict
+     `verify_performance_sync.py all` on `main`, task `P03d`): **mandatory
+     before every push** touching performance files (`perf/budgets.yaml`,
      `perf/memory-ledger.yaml`, `perf/bundled-models.lock.json`,
      `performance/measurements/`, `docs/architecture/29-*`/`30-*`/`33-*`/`34-*`,
-     or the `DecisionKit` pin in `Package.resolved`); sync
-     `github.com/bajor/unpolar-performance` via `refresh-limits` before pushing.
+     or the `DecisionKit` pin in `Package.resolved`); never pin unmerged
+     feature-branch SHAs into `github.com/bajor/unpolar-performance` — update
+     `unpolar-performance` via `refresh-limits` immediately after merging to
+     `main` and verify with strict `verify_performance_sync.py all` before
+     pushing `main`.
    - `simplicity-and-reuse` (tasks `P00`/`P03`): run before opening a trail.
    - `test-unit-review` (task `P03`): run whenever adding or editing tests.
    - `changelog-entry` (task `P07`) and `scenario-coverage` (task `P08`): run

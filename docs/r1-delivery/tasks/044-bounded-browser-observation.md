@@ -21,7 +21,10 @@ status: Planned
 1. Add thin DOM/viewport adapters with the qualified observer mechanisms and bounded
    per-page state. Do not introduce per-item native status calls or scroll polling.
 2. Track item entry/exit, session and content revision; snapshot within the byte
-   cap before a virtualized node can change identity.
+   cap before a virtualized node can change identity, and split outbound native
+   batches early whenever serialized JSON payload size would exceed
+   `native_batch.max_bytes` (`32,768 B` in `perf/budgets.yaml`) even when item
+   count is `<= native_batch.max_items` (`8`).
 3. Detach observers and release transient references on disablement, navigation,
    permission loss and page teardown. Keep native domain decisions out of the DOM shell.
 

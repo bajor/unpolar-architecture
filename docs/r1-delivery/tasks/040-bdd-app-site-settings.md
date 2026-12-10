@@ -60,8 +60,10 @@ the iOS and macOS apps through the accessibility tree.
   then it holds no private copy of the preferences.
 - **A2.** Given the app closed, when the popup changes a site, then the
   change commits and no helper process of the app is running.
-- **A3.** Given the commit under test, when DEP-01 runs, then the app targets
-  import `filter-settings` only through its `Composition` entry point.
+- **A3.** Given the commit under test, when DEP-01 runs, then `platform-apple`
+  imports `filter-settings` only through its `Composition` entry point, and
+  `platform-apple-ios` / `platform-apple-macos` app targets import only
+  `platform-apple`.
 
 ## Seeded deviations
 
@@ -69,7 +71,7 @@ On disposable branches:
 
 - Keep an app-private copy of the preferences: A1 fails.
 - Show the requested state before the store commits: B3 fails.
-- Import `filter-settings` Domain from the app target: A3 fails.
+- Import `filter-settings` Domain directly from `platform-apple` or an app target: A3 fails.
 - Accept a window of 11, or sync a setting: B6 fails.
 
 ## Acceptance

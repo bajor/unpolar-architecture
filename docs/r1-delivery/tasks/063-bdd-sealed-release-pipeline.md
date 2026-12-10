@@ -57,8 +57,11 @@ Every behavioral check carries `@task-063`.
 
 - **A1.** Given the repository's `.buildkite/` pipeline files, when they are
   listed, then R1 release validation runs inside task P17's
-  `unpolar-ios-delivery` and `unpolar-macos-delivery` pipelines, and no
-  second release pipeline or upload route exists.
+  `unpolar-ios-delivery` and `unpolar-macos-delivery` pipelines, includes every
+  required R1 Stage-`R` gate from `docs/architecture/20-enforcement.md`
+  (`APP-01`, `LEGAL-01`, `WEB-01`, `LIC-01`, `MODEL-02`/`04`/`08`, `DEC-01`/`02`,
+  `BUDGET-03`/`04`, `TOK-01`, `DEV-01`, `SEC-01`, `REL-01`, `PERF-01`/`02`/`09`/`10`,
+  `BDD-01`), and no second release pipeline or upload route exists.
 - **A2.** Given the sealed payload's dependencies and build inputs, when
   FREE-01 and OSS-01 run on them, then they find no StoreKit or Premium API,
   no private Premium reference and no input from the training repository
@@ -78,6 +81,10 @@ On disposable branches:
 - Let `tools/repo check-release` accept `feedback-collection`, `device-sync`,
   an iCloud entitlement or `optional_host_permissions`: B4 fails.
 - Skip the fixture-host exclusion for the sealed payload: B5 fails.
+
+- Omit any required Stage-`R` gate (`APP-01`, `LEGAL-01`, `WEB-01`, `LIC-01`,
+  `MODEL-04`/`08`, `DEC-02`, `BUDGET-03`, `TOK-01`, `PERF-01`/`02`/`10`) from
+  `.buildkite/release.yml`: A1 fails.
 
 ## Acceptance
 

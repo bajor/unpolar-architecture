@@ -217,4 +217,4 @@ budgets:
       max: null
       max_regression_pct: null
     max_thermal_state:
-      scroll_session_300s: fair  # 300 s sustained scroll & saturated-duty capture on floor-ipad; governor thermal-pause (serious/critical) is tested deterministically in 076/076-bdd B2 (historical 31-min serious observation came from M-2026-11-27 floor-iphone)
+      scroll_session_300s: fair  # 300 s sustained scroll & thermal check on floor-mac; governor thermal-pause (serious/critical) is tested deterministically in 076/076-bdd B2 (historical 31-min serious observation came from M-2026-11-27 floor-iphone)

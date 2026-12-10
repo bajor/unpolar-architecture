@@ -52,6 +52,10 @@ fixture catalog.
   site, drops the stored-off site and later lists it again, then the new
   site is on, the returning site is still off, and no catalog change wrote a
   revision.
+- **B8.** Given a newly added catalog site marked `"New"`, when `MarkSeen(SiteId[])`
+  runs outside the serial inference executor, then the `"New"` badge clears in
+  `DeviceSiteState` with zero bump to `preferencesRevision` or any other
+  effective state revision component.
 
 ## Architecture checks
 
@@ -78,5 +82,5 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B7, A1 to A3 and the deviations above. Collection-choice and imported-site
+B8, A1 to A3 and the deviations above. Collection-choice and imported-site
 supersession cases wait for R2+.

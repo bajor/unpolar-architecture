@@ -3,6 +3,7 @@ id: "P01"
 trail: P
 repository: et/unpolar/unpolar
 depends_on: ["P00"]
+owner_gate: true
 status: Planned
 ---
 # P01. Create the monorepo, sync architecture and protect the first merge

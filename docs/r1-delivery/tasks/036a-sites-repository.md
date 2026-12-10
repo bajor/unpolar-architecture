@@ -30,7 +30,7 @@ R1.
    `Degraded` outcomes (ADR-0064 decision 13), identity and revision, snapshot
    hook and presentation anchors — with zero messaging, storage or presentation
    capability in plugin code (DEP-01 / PURE-01).
-3. Add the `plugin.json` schema and its `make check-fast` validator: `SiteId`,
+3. Add the `plugin.json` schema ([example](../../specs/plugin.example.json)) and its `make check-fast` validator: `SiteId`,
    name, literal `https` match patterns with no `<all_urls>` and no wildcard
    host, optional `canonical_domain_aliases` object mapping alias
    `RegistrableDomain` keys to canonical `RegistrableDomain` values (e.g.

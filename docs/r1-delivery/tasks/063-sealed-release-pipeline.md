@@ -25,9 +25,14 @@ status: Planned
    automatically inspecting the sealed archive's entitlements for zero
    iCloud/CloudKit and zero `com.apple.security.network.client` plus zero
    diagnostic leaks), `make check-device-caps` (`DEV-01`),
-   `make check-conformance` (`DEC-01`), and `make model-size-built`
-   (`MODEL-02` wired into release pipelines here after `071a`), plus `@release`
-   `BDD-01` verification in `release-verify`. Do not build a second release
+   `make check-conformance` (`DEC-01`), `make model-size-built` (`MODEL-02`
+   wired into release pipelines here after `071a`), `make check-apple-submission`
+   (`APP-01`), `make legal-verify` (`LEGAL-01`), `make check-website` (`WEB-01`),
+   `make check-licenses MODE=release` (`LIC-01`), `make check-models MODE=release`
+   (`MODEL-04`, `MODEL-08`, `DEC-02`, `BUDGET-03`, `TOK-01`),
+   `tools/repo check-pins --mode=release`, plus `@release`
+   `BDD-01` verification in `release-verify` (matching
+   `docs/specs/release.example.yml`). Do not build a second release
    pipeline or rebuild a payload.
 2. Select the complete R1 release cases, measured budgets and required device rows,
    including human approval blocks. Do not copy full-R2 model/training steps.
@@ -49,7 +54,10 @@ status: Planned
    against the sealed payload. Require task 017c's isolated signing-worker readiness.
    Refresh that worker, toolchain and signing-route evidence for this exact
    candidate; early inventory alone cannot satisfy the release prerequisite.
-5. Run PERF-09's applicable release cases against the sealed candidate and validate
+5. Run PERF-09's applicable release cases and Stage-R device benchmarks from
+   `079` (`make perf-engine`, `make perf-scroll`, `make perf-sustained`, and
+   `make check-filter-latency` covering `PERF-01`, `PERF-02`, `PERF-09`,
+   `PERF-10`) against the sealed candidate and validate
    physical comparison identities, extending `make perf-summary` (from `079`)
    with `TIER=release TARGET=... PAYLOAD=build/release` to verify every row's
    sealed payload digest and fail on mismatch or missing required platform row

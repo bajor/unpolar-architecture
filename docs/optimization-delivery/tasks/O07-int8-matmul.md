@@ -29,7 +29,7 @@ ARM target.
 ## Deliver
 
 1. The three builds of the prediction, each with its digest, and M1, M2, M3
-   (against card `071`'s PyTorch/CPU FP32 reference fixtures), and `DEC-03`
+   (against `O07`'s / `unpolar-training`'s own PyTorch/CPU FP32 reference fixtures), and `DEC-03`
    bit-repeatability on `floor-mobile`.
 2. If the int8 path loses on time but wins on memory, the margin it frees
    in MB, for O10.
@@ -40,8 +40,8 @@ ARM target.
 ## Acceptance
 
 A record with the three builds, `DEC-03` bit-repeatability pass, and the
-owner's decision; the readouts of an adopted build within `0.01` of card `071`'s
-PyTorch / CPU FP32 reference under MODEL-05 (note: `M-2026-12-09` showed
+owner's decision; the readouts of an adopted build within `0.01` of `O07`'s /
+`unpolar-training`'s PyTorch / CPU FP32 reference under MODEL-05 (note: `M-2026-12-09` showed
 `GGML_BLAS=OFF` differs from stock BLAS by `0.025–0.031` with 100% argmax match,
-so non-BLAS Q8_0 kernels verify MODEL-05 against card `071`'s CPU/PyTorch
+so non-BLAS Q8_0 kernels verify MODEL-05 against that CPU/PyTorch
 FP32 reference).

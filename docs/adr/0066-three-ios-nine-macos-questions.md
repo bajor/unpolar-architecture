@@ -40,7 +40,7 @@ allowance to **up to 3 on iOS/iPadOS** and **up to 9 on macOS**.
 1. **Per-domain question limits raised to 3 (iOS/iPadOS) and 9 (macOS) [owner
    decision, 2026-12-10].**
    - Each `RegistrableDomain` (e.g. `x.com`, `instagram.com`) continues to hold
-     at most one `FilterDefinition` in `FilterRevision` (preserving
+     at most one `DomainFilter` in `FilterRevision` (preserving
      `ADR-0045`'s domain keying, `ReplaceFilter`, canonical domain aliasing of
      `ADR-0064`, and device-local non-synced storage of `ADR-0056`).
    - Within that domain's filter, the user may configure **1 to 3 questions on

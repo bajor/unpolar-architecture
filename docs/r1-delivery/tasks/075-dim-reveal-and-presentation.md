@@ -25,7 +25,9 @@ status: Planned
    only the foreground active tab submits, through its bounded queue, and a
    reply of an earlier activation token is discarded. Piggyback the compact
    `Window` snapshot (visually ordered by `boundingClientRect.top`) inside
-   every `ItemBatch`. Send visible sightings first; then, one post at a
+   every `ItemBatch` (splitting any outbound batch before serialized JSON
+   exceeds `native_batch.max_bytes` = `32,768 B`, even if item count is `<= 8`).
+   Send visible sightings first; then, one post at a
    time, one per message, and only when no visible work waits or runs, the
    three posts below the viewport, and the next posts below, up to the
    window, only when that work is idle too. Send each sighting's ID and
@@ -58,7 +60,7 @@ status: Planned
    handlers so X's `<article>` React handler does not navigate to `/status/<id>`. Add ESLint `FILTER-01` lint rules to
    `make check` banning any TypeScript probability-vs-threshold comparison.
 2. Upgrade task 042's page refresh handshake to the **combined effective
-   revision** `(preferencesRevision, consentVersion, filterRevision,
+   revision** `(preferencesRevision, consentRevision, filterRevision,
    decisionSettingsRevision, modelGeneration)` using monotonic `previousRevision + 1`
    on reset (no `resetEpoch`), triggered on `visibilitychange`,
    `windows.onFocusChanged`, `tabs.onActivated` and `window.focus` (ADR-0064

@@ -39,8 +39,9 @@ scripts/styles before App Store declarations (`062`) are finalized.
 2. Create `.agents/skills/verify-website-sync/` inside `github.com/bajor/unpolar`
    (with `SKILL.md` and stdlib Python `scripts/verify_website_sync.py` supporting
    `doctor`, `legal-parity`, `r1-scope`, `static-hygiene`, and `all`):
-   - Check SHA-256 digest parity between published legal pages and the pinned
-     source digests emitted by `061a` from `et/unpolar/unpolar` (`WEB-01`).
+   - Check SHA-256 digest parity between published legal pages (`en` in `061c`,
+     extended to `en` + `pl` and `basal` credits in `061d`) and the pinned
+     source digests emitted by `061a`/`061d` from `et/unpolar/unpolar` (`WEB-01`).
    - Fail on any `<script>` tag, `<form>`, third-party host resources, legacy JS
      or Playwright files (`site/*.js`, `p5.min.js`), or forbidden
      R2/Premium/iCloud/collection strings in published R1 pages (`LEGAL-01`,

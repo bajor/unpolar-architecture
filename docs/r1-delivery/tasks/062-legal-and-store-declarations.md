@@ -2,7 +2,7 @@
 id: "062"
 trail: H
 repository: et/unpolar/unpolar
-depends_on: ["061c", "061"]
+depends_on: ["061d", "061"]
 status: Planned
 ---
 # 062. Reconcile legal documents and store declarations
@@ -29,12 +29,13 @@ status: Planned
    `ITSAppUsesNonExemptEncryption = NO`, `LSApplicationCategoryType`, Safari
    `manifest.json` icons, EN/PL localization parity), age-rating answers, and
    the current App Privacy record.
-3. After reconciling `platform/apple/shared/legal/` texts and incorporating
-   task `061`'s finalized user guide link, trigger an explicit
-   rebuild and republish of `github.com/bajor/unpolar` (the task `061a` site) so
-   the live hosted Privacy Policy page matches packaged document digests before
-   checking the live public privacy-policy URL. Keep publishing/access needs
-   explicit and outside app data flow.
+3. After reconciling `platform/apple/shared/legal/` texts (`en` and `pl`) and
+   incorporating task `061`'s finalized user guide link, trigger an explicit
+   rebuild and republish of `github.com/bajor/unpolar` (the task `061a`/`061d`
+   site, preserving default EN `/`, `/pl/` switch, and `basal` credits) so
+   the live hosted English and Polish Privacy Policy pages match packaged
+   document digests before checking the live public privacy-policy URL. Keep
+   publishing/access needs explicit and outside app data flow.
 4. Describe R1's local classification, user filters and bundled sites
    ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)).
    Declare `"Data Not Collected"` in `platform/apple/shared/legal/app-privacy.yaml`

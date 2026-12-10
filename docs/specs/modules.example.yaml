@@ -8,8 +8,13 @@ root_set:
   - LICENSE
   - NOTICE
   - .editorconfig
+  - .gitattributes
+  - .gitignore
   - .swiftlint.yml
   - .swift-format
+  - eslint.config.*
+  - tsconfig*.json
+  - .claude/**
   - Makefile
   - modules.yaml
   - Package.swift

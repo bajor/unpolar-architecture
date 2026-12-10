@@ -70,10 +70,14 @@ Every behavioral check carries `@task-075`; B1 to B4 also carry
   covers the same synthetic item, when each page shows it, then `x.com` and
   `twitter.com` use the single `x.com` filter while `instagram.com` uses its
   own filter (ADR-0062, ADR-0064 decision 13).
-- **B10.** Given a virtualized feed of items where only three items fit in the
-  near-viewport lookahead window (`window = 3`), when items scroll past without
-  entering or leaving the active window, then off-window queued items are
-  superseded/cancelled and never consume executor slots (`@unit`).
+- **B10.** Given a virtualized feed of items ordered by
+  `boundingClientRect.top` with lookahead `3` and below-viewport `window = 10`
+  from `DecisionSettings`, when the scheduler runs, then visible items dispatch
+  first, followed one-by-one by the `min(3, N, mountedBelowCount)` lookahead
+  items and then idle prefetch up to `window = 10` (cancelling off-window queued
+  items), an off-screen pre-computed decision applies on scroll-in without a
+  second native query, and changing `DecisionSettings` propagates via
+  `updateWaitSettings` (`@unit`).
 - **B11.** Given a dimmed item whose native timeout clock has `remainingMs`
   still pending when the tab goes invisible and later returns, when timeout
   expiry or pause-state deferral runs, then background tracks reveal state in
@@ -105,7 +109,9 @@ On disposable branches:
 - Apply a reply whose tab is active again under a newer token: B7 fails.
 - Decode the waiting items of an earlier activation: B8 fails.
 - Name the `x.com` filter on an `instagram.com` page or fail to alias `twitter.com` to `x.com`: B9 fails.
-- Enqueue off-window items beyond `window = 3` without cancellation: B10 fails.
+- Enqueue off-window items beyond `window = 10` without cancellation, skip
+  `visible -> lookahead(3) -> idle(window=10)` ordering, re-query on scroll-in,
+  or ignore `updateWaitSettings`: B10 fails.
 - Lose revealed-item state across service-worker restart or ignore `remainingMs`/`deferred`: B11 fails.
 - Keep stale dim overlays when the 5-field `combined effective revision` advances: B12 fails.
 

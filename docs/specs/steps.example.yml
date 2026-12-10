@@ -245,6 +245,16 @@ steps:
         command: make check-tokens
         timeout_in_minutes: 15
         artifact_paths: "build/results/tokens/**/*"
+      - label: "tokens: swift module-check (TYPE-01 TEST-01)"
+        command: make module-check MODULE=tokens LANG=swift
+        agents:
+          queue: macos-26-medium
+        timeout_in_minutes: 15
+        artifact_paths: "build/results/tokens/**/*"
+      - label: "tokens: typescript module-check (TYPE-01 TEST-01)"
+        command: make module-check MODULE=tokens LANG=typescript
+        timeout_in_minutes: 15
+        artifact_paths: "build/results/tokens/**/*"
 
   - label: ":white_check_mark: behavioral test result verification on exact commit (BDD-01)"
     key: check-behavioral-evidence

@@ -131,7 +131,7 @@ alternative for iPhone and iPad.
 - **Question.** Does the extension handler process charge more than the app
   process the feasibility tier used?
 - **Why.** Every R1 number must come from the handler (30.10). The ledger's
-  10 MB allocator entry was measured as the gap in an app process (29.4).
+  `13.4 MB` allocator entry (`13,400,000 B`, [ADR-0064](adr/0064-architecture-review-hardening.md)) was measured as the gap in an app process (29.4).
 - **Method.** A minimal containing app and Safari web extension whose native
   handler loads `pico-t` through the same harness code when a synthetic page
   sends a message, on the required mobile floor device (`iPad Air M3` or

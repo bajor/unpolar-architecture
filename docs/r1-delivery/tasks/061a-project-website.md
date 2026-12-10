@@ -2,7 +2,7 @@
 id: "061a"
 trail: H
 repository: et/unpolar/unpolar
-depends_on: ["072a", "P16"]
+depends_on: ["072a", "P16", "041", "045a"]
 status: Planned
 ---
 # 061a. Publish a plain project website
@@ -45,9 +45,11 @@ already holds for the release, so it cannot state something the app does not.
      [ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md)), with
      links to `docs/architecture/` (and to task `061`'s user guide once `062`
      rebuilds and republishes the site after `061` lands).
-   - **Data:** the Privacy Policy, Terms and AI notice of the current
-     release, rendered from `platform/apple/shared/legal/`. No other page words a
-     data rule again; it links to the policy section instead.
+   - **Data:** the English (`en`) Privacy Policy, Terms and AI notice of the
+     current release, rendered from `platform/apple/shared/legal/` (task `061d`
+     adds the optional Polish `/pl/` site version with its Polish legal texts
+     and `EN`↔`PL` switcher, keeping root `/` as default English). No other page
+     words a data rule again; it links to the policy section instead.
    - **Licenses:** Apache-2.0 for the code, the generated Acknowledgements,
      and for each bundled model its license, attribution, source (upstream
      repository and revision, or the `et/unpolar/unpolar-inference` tag that

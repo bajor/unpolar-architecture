@@ -61,10 +61,11 @@ Every behavioral check carries `@task-079` and `@REQ-EFFICIENCY`; B1 also carrie
   (`@device`).
 - **B5.** Given the `decision_runtime` entries the task completed, when
   BUDGET-03 runs, then each value cites an existing measurement record,
-  `item_latency_p95_max_ms` cites ADR-0057, and a numeric per-device budget or
-  `max_regression_pct` still null (outside `floor-mobile.session_energy_delta_pct`,
-  which uses `powerlog_human_signoff_required: true`) blocks
-  `make check-r1-performance` in release mode.
+  `item_latency_p95_max_ms` cites ADR-0057, and any R1-applicable numeric
+  per-device budget or `max_regression_pct` still null (outside
+  `floor-mobile.session_energy_delta_pct`, which uses
+  `powerlog_human_signoff_required: true`, and R2-deferred
+  `redaction_p95_ms_per_item`) blocks `make check-r1-performance` in release mode.
 
 ## Architecture checks
 

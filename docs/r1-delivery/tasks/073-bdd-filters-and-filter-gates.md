@@ -70,11 +70,12 @@ carry `@REQ-AGENCY`.
 - **B7.** Given X (`x.com` with canonical alias `twitter.com -> x.com`,
   ADR-0064 decision 13) with an active filter for `x.com` and Instagram
   (`instagram.com`) with a switched-off filter, when the handler serves task
-  072a's `InferencePort` for a page on `x.com` or `twitter.com`, then a fake
-  `DecisionEngine` at the pinned package's boundary gets per item only the
-  `x.com` filter's questions with the request's site, canonical domain,
-  profile, artifact identity and context revision, and for a page on
-  `instagram.com` no request.
+  072a's `InferencePort` for a page on `x.com` or `twitter.com`, then
+  `InferencePort` receives the request's `site`, canonical domain, and
+  `contextRevision`, a fake `DecisionEngine` at the pinned package's boundary
+  receives per item only `stateText`, the `x.com` filter's `PromptQuestion`s,
+  and `modelTuple` (profile + artifact identity), and for a page on
+  `instagram.com` neither receives a request.
 - **B8.** Given a `DomainFilter` with the answers yes, no and maybe that hides on
   maybe, when an `EditQuestion` command
   moves maybe to the first place and changes its text, then that answer is still

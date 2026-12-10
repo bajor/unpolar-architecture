@@ -25,14 +25,19 @@ status: Planned
    standalone `Window(token, sequence, visible, below)`,
    `Supersede`, control messages `GetSiteStatus(safariAccess, pluginHealth)`,
    `SetSiteFiltering`, `SetFiltering`, `MarkSeen(SiteId[])` bypassing the
-   serial inference executor, plus `SiteStatus.Paused(locked | warmingUp)` and
-   `Off` ordered before `ModelUnavailable`), and JS↔JS extension messages
+   serial inference executor, plus typed `SiteStatus` (including
+   `Paused(locked | agreementMissing | filteringOff | settingsPending | needsPreparation | warmingUp)`,
+   `Off` ordered before closed `ModelUnavailable(ModelUnavailableReason)`, and
+   closed `Degraded(DegradedReason)` per [section 7](../../07-module-catalog-contracts.md#important-boundaries))),
+   and JS↔JS extension messages
    (`GetPageState(siteId, origin)`, `Activated`, `SiteStateChanged`,
    `ReportPluginHealth`, `RevealItem` / `GetRevealedItems`, `PresentationCommand`
    with `action: dim | clearDim | revealAll`, plus re-submission on
    `reEvaluateCached`) in `shared/contracts`, including IDs, 5-field R1
-   combined effective revisions (strictly monotonic `previousRevision + 1` on
-   reset, no `resetEpoch`), `filterRevision`, `modelGeneration`, correlation,
+   combined effective revisions (`preferencesRevision`, monotonic
+   `consentRevision`, `filterRevision`, `decisionSettingsRevision`,
+   `modelGeneration` with strictly monotonic `previousRevision + 1` on reset,
+   no `resetEpoch`), correlation,
    relative `remainingMs` deadlines and limits
    ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md),
    [ADR-0064](../../adr/0064-architecture-review-hardening.md)).

@@ -47,10 +47,10 @@ status: Planned
    (`engine_benchmark`, `scroll_session`, `classification_cap_per_minute`,
    `native_batch.max_bytes`) against the physical fixture runs (leaving optional
    live-feed calibration `33.6` as owner/post-R1 `O13` refinement), and replace all
-   remaining numeric `null` budgets and `max_regression_pct` values in `perf/budgets.yaml`
-   (keeping `floor-mobile.session_energy_delta_pct` governed by
-   `powerlog_human_signoff_required: true`, not numeric `null`)
-   under protected review.
+   remaining R1-applicable numeric `null` budgets and `max_regression_pct` values
+   in `perf/budgets.yaml` (keeping `floor-mobile.session_energy_delta_pct`
+   governed by `powerlog_human_signoff_required: true`, not numeric `null`, and
+   excluding R2-deferred `redaction_p95_ms_per_item`) under protected review.
 4. Implement `make perf-summary` (`TIER=nightly`, aggregating `build/perf/**/*`
    artifacts into `build/perf/summary.md` per `nightly.example.yml`) and
    extend `.agents/skills/device-perf/SKILL.md` (created in `026a`) with

@@ -3,6 +3,7 @@ id: "065"
 trail: H
 repository: et/unpolar/unpolar
 depends_on: ["064"]
+owner_gate: true
 status: Planned
 ---
 # 065. Perform the explicitly authorized release

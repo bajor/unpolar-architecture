@@ -2,7 +2,7 @@
 id: "078"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["071"]
+depends_on: ["071", "017a"]
 status: Planned
 ---
 # 078. Run the qualifying tier of the decision-runtime spike
@@ -32,14 +32,11 @@ status: Planned
    agreement checks of [section 30.4](../../30-inference-placement.md#the-metal-build-in-the-safari-handler),
    and explicitly verify inside the **sandboxed macOS `.appex`**
    (`com.apple.security.app-sandbox = true`) that `MTLCreateSystemDefaultDevice()`
-   + `newLibraryWithSource:` succeeds and warm shader-cache restarts stay
-   `< 500 ms` (with an embedded precompiled Metal bytecode C byte array in the
-   `macos-arm64` static library — noting `GGML_METAL_EMBED_LIBRARY=ON` in
-   `llama.cpp b12110` only embeds `.metal` source, so Plan B requires a small
-   `ggml-metal-device.m` `newLibraryWithData:` patch and no `.metallib` file —
-   if sandbox runtime shader compilation or caching fails; and applying `069p`'s
-   `MTLResidencySet` opt-out and/or `MTLCommandBuffer.GPUStartTime`/`GPUEndTime`
-   `PERF-08` fallback if `069p` triggered them). Verify the production Swift
+   `+ newLibraryWithSource:` succeeds and warm shader-cache restarts stay
+   `< 500 ms` inside the shipped XCFramework (applying `069p`'s Plan B
+   `newLibraryWithData:`, `MTLResidencySet` opt-out, and/or
+   `MTLCommandBuffer.GPUStartTime`/`GPUEndTime` `PERF-08` fallback as baked in
+   `069`). Verify the production Swift
    `SafariWebExtensionHandler` kernel peak footprint (`ledger_phys_footprint_peak`)
    across 3 fresh PIDs per shape (measuring the handler PID directly under
    section 29.8, not external Safari/WebKit helper PIDs). Export `.appex`
@@ -69,11 +66,14 @@ status: Planned
    `n_ubatch`, threads, `n_seq_max`, `n_outputs_max`, `state_reuse`, the
    engine peak, `engine_load_increment_bytes`, and the chosen iOS
    `model`, and record the per-item cost by number of filters for task 079. Then
-   generate and publish the finalized R1 bundled manifests (binding
-   `runtime_envelope_sha256`, `engine_load_increment_bytes` / `ledger_load_increment`, and all pinned basal
-   metadata files from `Remek/basal-omni-pico` `f5984597` and
-   `Remek/basal-omni-pico-GGUF` `f13a8cd5`) for iOS `pico-t` and macOS stock
-   `pico` to `github.com/bajor/unpolar-inference-releases`.
+   generate and publish the finalized R1 bundled manifests (using
+   `secure-delivery.schema.json` `#/$defs/release` with `blobs[]`,
+   `audience: "public"`, `trained_filters: []`, and no R2 `release.sig` before
+   `MODEL-06`, binding `runtime_envelope_sha256`, `engine_load_increment_bytes`
+   / `ledger_load_increment`, and all pinned basal metadata files from
+   `Remek/basal-omni-pico` `f5984597` and `Remek/basal-omni-pico-GGUF`
+   `f13a8cd5`) for iOS `pico-t` and macOS stock `pico` to
+   `github.com/bajor/unpolar-inference-releases`.
 
 ## Verification and evidence
 

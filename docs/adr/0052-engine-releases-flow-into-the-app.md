@@ -115,7 +115,8 @@ the two repositories **[verified, this repository at commit `7d286c8`]**:
    and stops at once when there is none
    ([section 24.1](../24-buildkite-automation.md#241-pipelines)). When there
    is one, the pipeline:
-   1. moves DecisionKit in `Package.resolved` to the newest release, on the
+   1. moves the exact `DecisionKit` tag pin in `Package.swift` and
+      `Package.resolved` to the newest release, on the
       one open bump branch `bump/decisionkit`, one commit per release, never
       to an older tag and never by a force push;
    2. runs the full product build: `Package.resolved` is in the root set, so
@@ -124,10 +125,12 @@ the two repositories **[verified, this repository at commit `7d286c8`]**:
       devices, and SMK-01;
    3. merges with `entire trail merge` after `--dry-run --json` passes, only
       when every gate passed and `tools/repo check-pins --bump` proves a
-      MINOR bump: the diff touches only the DecisionKit entry, the new tag is
+      MINOR bump: the diff touches only the exact `DecisionKit` tag pin in
+      `Package.swift` (no Swift settings or other dependency edits) and its
+      `Package.resolved` entry, the new tag is
       a release on the inference `main` and newer than the pinned one, and
       `contract/VERSION` is equal at both tags. Only for such a diff does
-      `policy-gate` leave out its block for `Package.resolved` (PIN-01);
+      `policy-gate` leave out its block for `Package.swift` / `Package.resolved` (PIN-01);
    4. leaves a MAJOR bump to a maintainer: the block step of section 20.4
       holds it, because a new contract changes what a device accepts or what
       the engine may spend;

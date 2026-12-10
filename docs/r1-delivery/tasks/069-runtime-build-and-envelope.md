@@ -52,9 +52,12 @@ status: Planned
    the committed `.binaryTarget` URL/checksum,
    [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)).
    If `069p`'s sandboxed macOS `.appex` probe showed `MTLResidencySet` wired
-   memory exceeds the `285.5 MB` steady ledger budget, bake the deterministic
-   build-time `ggml-metal-device.m` residency-set opt-out patch/flag into the
-   `macos-arm64` slice here.
+   memory exceeds the `285.5 MB` steady ledger budget or `newLibraryWithSource:`
+   fails/exceeds `< 500 ms` warm restart inside the sandbox, bake the
+   deterministic build-time `ggml-metal-device.m` residency-set opt-out
+   patch/flag and/or Plan B precompiled Metal bytecode (`newLibraryWithData:` C
+   byte array, zero `.metallib` file) into the `macos-arm64` slice here before
+   freezing and publishing the XCFramework.
 2. Build the typed `RuntimeSettings` per profile only from the envelope:
    `load_mode`, `use_extra_bufts`, `kv_unified`, `n_ctx`, `n_batch`, `n_ubatch`,
    `n_seq_max`, `n_outputs_max`, `n_rs_seq`, threads and one sequence per
@@ -65,7 +68,7 @@ status: Planned
    `ExperimentalEnvelopeOverride` mode strictly scoped to `decisions serve`
    (`067`) and `bench/` (`O01`/`O05`/`O10`/`O11`, flagged `experiment: true`
    on `perf/*` branches) — never exposed in production `DecisionKit`.
-   Also provide the read-only `fetch-model` helper for digest-pinned stock
+   Also reuse/expose `069p`'s read-only `fetch-model` helper for digest-pinned stock
    `pico` (`Remek/basal-omni-pico` `f5984597` + `Remek/basal-omni-pico-GGUF`
    `f13a8cd5`) so `067` and `068` run without waiting on `071`.
 3. Report the registered backends at start-up so a build can be checked, not

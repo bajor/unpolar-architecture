@@ -34,10 +34,11 @@ Every check carries `@task-045` and `@REQ-SITE-CHOICE`.
   the plugin extracts each post, then it returns that post's body text and
   identity and nothing from a neighboring post.
 - **B2.** Given a post with its author, handle, avatar, timestamp, engagement
-  counts and reply target, when it is extracted, then none of them appears in
-  the result; and given an X Quote Tweet, when it is extracted, then outer and
-  quoted post body texts are concatenated with `\n---\n` within
-  `storage_char_limit` / `item_text_byte_cap`.
+  counts, X repost social-context banner (`"<User> reposted"`), Instagram
+  carousel controls (`1/5`, `Next`, `Previous`, `Audio`), and reply target, when
+  it is extracted, then none of them appears in the result; and given an X Quote
+  Tweet, when it is extracted, then outer and quoted post body texts are
+  concatenated with `\n---\n` within `storage_char_limit` / `item_text_byte_cap`.
 - **B3.** Given a post longer than `item_text_byte_cap`, when it is
   extracted, then the returned text holds at most the cap.
 - **B4.** Given a post whose representation is missing, and one whose
@@ -62,8 +63,13 @@ Every check carries `@task-045` and `@REQ-SITE-CHOICE`.
   and no `<all_urls>`, and its declared reads name only the site table's
   text fields (SITE-01).
 - **A3.** Given two posts with identical text at different places in the
-  feed, when both are extracted, then their identities differ, because
-  identity comes from the source and session, never from a hash of the text.
+  feed (including an X Repost repeating the same `/status/<id>` URL), when both
+  are extracted, then their identities differ, because identity comes from the
+  feed placement and session, never from a hash of the text.
+- **B7.** Given a manually revealed post on X (`"Show more"`) or Instagram
+  (`"... more"`), when expanding it emits a new `contentRevision` with the same
+  `itemId`, then `REQ-REVEAL-PRECEDENCE` keeps the post revealed (never re-dimming
+  it).
 
 ## Seeded deviations
 
@@ -76,4 +82,4 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B6, A1 to A3 and the deviations above.
+B7, A1 to A3 and the deviations above.

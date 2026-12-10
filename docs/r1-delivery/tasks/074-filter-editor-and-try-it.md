@@ -72,8 +72,10 @@ status: Planned
    [ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)).
    Filters stay on the device they were written on and never sync
    ([ADR-0056](../../adr/0056-filters-stay-on-their-device.md)). A new filter starts with
-    the answers yes, no and maybe, yes switched on and the threshold 0.8
-    (ADR-0042).
+    the default answers for the current UI locale — `yes`, `no`, `maybe` (EN) or
+    `Tak`, `Nie`, `Może` (PL) — the first answer switched on and the threshold 0.8
+    (ADR-0042). Warn in the editor if a filter mixes EN and PL questions (as
+    language transitions between questions re-prefill `seq 0`).
     **[user requirement, 2026-12-07]** Each question's threshold is editable
     here, including when creating a filter, with the bounds, step and default
     from `QuestionDefinition` (`DomainFilter`) and `perf/budgets.yaml`
@@ -113,8 +115,12 @@ status: Planned
    the question or of an answer runs the text again. With no text, it asks
    the user for some and asks the model nothing. The user's collected rows
    join when collection ships ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)).
-6. Wire `model-management`'s active validated artifact identity from `072a` into
-   task `041a`'s read-only **Legal & About** active-model provenance row.
+6. Wire `model-management`'s active validated artifact identity and real
+   `ModelPreparation` port from `072a` into task `041a`'s app shell: populate
+   the read-only **Legal & About** active-model provenance row, connect the
+   first-launch `ModelPreparation` progress/error/retry states and
+   `NeedsPreparation` recovery banner, and keep **"Try it"** disabled until a
+   valid `PreparationStamp` exists.
 
 ## Verification and evidence
 

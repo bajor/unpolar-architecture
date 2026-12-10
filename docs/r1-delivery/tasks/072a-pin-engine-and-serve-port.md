@@ -2,7 +2,7 @@
 id: "072a"
 trail: I
 repository: et/unpolar/unpolar
-depends_on: ["071a", "078b", "031", "023"]
+depends_on: ["071a", "078b", "039"]
 status: Planned
 ---
 # 072a. Pin the engine and serve decisions through the port
@@ -38,14 +38,16 @@ status: Planned
    consuming `engine_load_increment_bytes` from task `078` and finalizing
    product `incremental_load_reservation_bytes` in `perf/memory-ledger.yaml`
    against the measured post-unload Swift handler footprint).
-   Add the `decision-engine` entries to `perf/memory-ledger.yaml` so PERF-03
-   checks the pinned engine peak, and implement `PromptFitPort` over
-   `DecisionKit`'s pure-Swift BPE tokenizer counter API (task 068, zero GGUF
+   Add the `decision-engine` entries to `perf/memory-ledger.yaml` and set
+   `handler-baseline.max_bytes` to `0` (preserving `measured_standalone_bytes`,
+   since `engine_peak_mb` includes the handler peak) so PERF-03 checks the
+   pinned engine peak without double-counting, and implement `PromptFitPort`
+   over `DecisionKit`'s lightweight tokenizer counter API (task 068, zero GGUF
    and zero Metal shaders) for `filter-settings` (tasks 073 and 074).
 2. In `model-management`, provide `content-filtering`'s policy-free
-   `InferencePort` (`withPrefilledState(item: BoundedItem, siteId: SiteId, modelTuple: ModelTuple) { session in session.ask(question: PromptQuestion) -> FilterObservation }`)
+   `InferencePort` (`withPrefilledState(item: BoundedItem, siteId: SiteId, maxStateTokens: Int, modelTuple: ModelTuple) { session in session.ask(question: PromptQuestion) -> FilterObservation }`)
    exactly as [section 7](../../07-module-catalog-contracts.md#important-boundaries)
-   defines it over `unpolar-inference`'s `DecisionEngine.withStateSession(stateText: String, modelTuple: ModelTuple)`
+   defines it over `unpolar-inference`'s `DecisionEngine.withStateSession(stateText: String, maxStateTokens: Int, modelTuple: ModelTuple)`
    (defining product-side mirror DTOs `ModelTuple`, `PromptQuestion`, and
    `FilterObservation` in `shared/contracts` and adapting them in
    `model-management` to `DecisionKit.DecisionContract` types while keeping
@@ -60,9 +62,12 @@ status: Planned
    singleton in `SafariWebExtensionHandler` (`DecisionEngine`, LRU cache,
    serial executor, `latestActivationToken`) so new `beginRequest(with:)`
    instances share resident state.
-   In the containing app ("Try it", task 074), unload the preview
-   `DecisionEngine` on `scenePhase == .background` (iOS/iPadOS) or idle timeout
-   (macOS). Key the LRU probability cache (bounded by entries and 2.0 MB) by
+   In the containing app ("Try it", task 074), serialize `ModelPreparation` and
+   "Try it" inference on one serial actor (blocking "Try it" until a valid
+   `PreparationStamp` exists), and unload the preview `DecisionEngine` on both
+   `scenePhase == .background` (iOS/iPadOS) **and** idle timeout (iOS/iPadOS
+   Split View / Stage Manager as well as macOS) so two processes never hold
+   duplicate contexts concurrently. Key the LRU probability cache (bounded by entries and 2.0 MB) by
    `(siteId, itemDigest, contextRevision, normalizationRevision, questionDigest, language, modelTupleHash)`
    ([section 9](../../09-data-architecture.md#cache-identity-and-lifetime)),
    never the cover decision.
@@ -93,11 +98,12 @@ status: Planned
    `011`) to include the pinned `DecisionKit` / `llama.cpp` notices. In the
    native handler compare the stamp with the build's engine constants before
    mapping: on `NeedsPreparation` map nothing, dim nothing, and return
-   `Unavailable(needsPreparation)` so the `platform/web-extension` background
-   script sets the short Safari toolbar badge (`"!"` via
-   `browser.action.setBadgeText({ text: "!" })`) and renders the full
-   `Paused(needsPreparation)` prompt to open the app inside the extension popup
-   (cleared once `ModelReadiness` is `ready`).
+   `Unavailable(needsPreparation)`, and have the `platform/web-extension`
+   background script set the short Safari toolbar badge (`"!"` via
+   `browser.action.setBadgeText({ text: "!" })`) for **both** launch-required
+   paused states (`Paused(agreementMissing)` and `Paused(needsPreparation)`),
+   rendering the matching popup prompt to open the app (cleared once consent is
+   `current` and `ModelReadiness` is `ready`).
 
 ## Verification and evidence
 

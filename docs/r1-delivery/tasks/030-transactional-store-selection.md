@@ -8,9 +8,10 @@ status: Planned
 # 030. Qualify the R1 atomic App Group file store
 
 **[design choice, amended 2026-12-09 by ADR-0064]** R1 uses small immutable
-revisioned files written atomically via `NSFileCoordinator` + rename and
-read-closed within each `beginRequest` (no SQLite WAL or long-lived `flock`
-locks in the R1 extension handler, preventing iOS `0xdead10cc` `SIGKILL`
+revisioned files written atomically via temp-file + POSIX `rename(2)` and
+read lock-free (`open`/`read`/`close`, zero `NSFileCoordinator` XPC calls on the
+`.appex` read hot path) within each `beginRequest` (no SQLite WAL or long-lived
+`flock` locks in the R1 extension handler, preventing iOS `0xdead10cc` `SIGKILL`
 terminations under `NSFileProtectionComplete`).
 
 ## Read first
@@ -23,8 +24,12 @@ terminations under `NSFileProtectionComplete`).
 
 ## Deliver
 
-1. Implement the narrow `NSFileCoordinator` + atomic-rename revisioned file
-   store for R1 device-local entities (`ConsentRecord`, `UserPreferences`,
+1. Implement the narrow atomic-rename revisioned file
+   store (`open`/`read`/`close` lock-free reads in `.appex`, temp-file +
+   POSIX `rename(2)` with `expectedRevision` compare-and-retry on writes,
+   wrapping any containing-app `NSFileCoordinator` write call in
+   `ProcessInfo.performExpiringActivity`)
+   for R1 device-local entities (`ConsentRecord`, `UserPreferences`,
    `FilterRevision`, `DecisionSettings`, `DeviceSiteState` and
    `PreparationStamp`) with zero new dependencies and zero held file
    descriptors or locks between requests.
@@ -51,5 +56,6 @@ actor serializes another process.
 
 ## Acceptance
 
-The atomic `NSFileCoordinator` + rename store provides verified atomicity,
+The atomic POSIX `rename(2)` store (with lock-free `.appex` reads and zero
+`NSFileCoordinator` calls on the `.appex` hot path) provides verified atomicity,
 crash recovery and zero held locks across real app and extension processes.

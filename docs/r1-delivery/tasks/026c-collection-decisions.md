@@ -3,6 +3,7 @@ id: "026c"
 trail: A
 repository: et/unpolar/unpolar-architecture
 depends_on: ["005"]
+owner_gate: true
 status: Planned
 ---
 # 026c. Confirm R1 storage bounds and EN/PL starter filter defaults
@@ -42,10 +43,10 @@ paired with `PromptFitPort` validation at filter save
    Polish filter) and question/answer character limits from the corrected
    `33.7` real Polish diacritics run, keeping `PromptFitPort` exact
    validation at filter save and sustained latency headroom under `5,000 ms`.
-2. Confirm or tune the three editable EN/PL starter filter templates in
+2. Confirm or tune the three editable EN/PL starter library templates in
    [section 30.7](../../30-inference-placement.md#307-fitness-for-the-task)
-   starter library templates directly from `architecture.lock.json` (synced by
-   task `008`), and confirm the balanced `pico-t` Polish-diacritic quota rule
+   directly from `architecture.lock.json` (synced by task `008`), and confirm
+   the balanced `pico-t` Polish-diacritic quota rule
    (tokens containing Polish diacritics whose letters belong strictly to the
    EN/PL alphabet per [ADR-0053](../../adr/0053-english-and-polish-filters.md),
    bounded by an explicit cap so foreign `ó` tokens do not crowd out EN/PL

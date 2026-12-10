@@ -27,9 +27,10 @@ within tolerance, and completes `decisions check`, under the [inline test protoc
 Every behavioral check carries `@task-072`; B1 to B3 also carry
 `@REQ-RUNTIME-PROMPTS`.
 
-- **B1.** Given a tiny fixture model and an item asked three filters, when
-  the `DecisionEngine` decides it, then it decodes the state once and asks
-  one question per filter.
+- **B1.** Given a tiny fixture model and an item asked one multi-question
+  domain filter (up to 3 questions on iOS/iPadOS, up to 9 on macOS), when the
+  `DecisionEngine` decides it, then it decodes the state once and asks each
+  question in order until early exit or end of filter.
 - **B2.** Given the same item, when each filter's probabilities from the
   reused state are compared with the same prompt decoded from its first
   token, then they differ by at most 0.01 (MODEL-05).

@@ -602,6 +602,19 @@ def check_r1_walls(root: Path) -> dict[str, Any]:
             errors.append(f"{rel}: references retired `make check-scenarios` command")
         if re.search(r"\btethered over USB\b", txt, re.I):
             errors.append(f"{rel}: requires USB-only tethering (violates ADR-0065 USB or LAN)")
+        if rel.parts[0] == "agents":
+            if "verify_performance_sync.py" in txt and "--branch-safe" not in txt:
+                errors.append(
+                    f"{rel}: references `verify_performance_sync.py` without `--branch-safe` feature-branch rule"
+                )
+            if "perf/fixtures/pages/feed-v1.html" in txt:
+                errors.append(
+                    f"{rel}: references retired single fixture `perf/fixtures/pages/feed-v1.html` (ADR-0062)"
+                )
+            if "UIDevice.batteryLevel" in txt:
+                errors.append(
+                    f"{rel}: references unviable 2,100 s `UIDevice.batteryLevel` run on mobile (section 29.7)"
+                )
 
     machine_path_re = re.compile(r"(?:/Users/|/home/|/Volumes/)[^\s`'\")]+")
     machine_scan_roots = [

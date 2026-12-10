@@ -32,9 +32,11 @@ status: Planned
    Each `QuestionDefinition` enforces section 7's construction limits:
    `QuestionId`, 1–300 char question, 2–5 distinct 1–60 char answers in the
    EN/PL set, at least one hiding and one non-hiding answer, threshold, **and**
+   (on write commands `FilterTransition` and in the containing app's editor —
+   never invoked when decoding persisted `FilterRevision` inside `.appex`)
    exact prompt-token fit against the device's active tokenizer and `n_ctx`
    supplied via `PromptFitPort` ([ADR-0064](../../adr/0064-architecture-review-hardening.md)
-   decision 6; `PromptFitPort` uses `068`'s pure-Swift BPE counter API over
+   decision 6; `PromptFitPort` uses `068`'s lightweight counter API over
    bundled `tokenizer.json` / mapped vocabulary with zero GGUF weights and zero
    Metal shaders, so live counts and filter-save validation work cleanly in
    `swift test`, on headless CI, and even before `ModelPreparation` writes a
@@ -46,7 +48,8 @@ status: Planned
    question name). Reject the whole command without a partial revision if any
    question is invalid. Implement all `FilterTransition` commands (excluding R2+
    `AddSuggestion`) and persist `FilterRevision` through task 030's protected
-   atomic `NSFileCoordinator` + rename file store (non-printable sensitive type
+   atomic file store (temp-file + POSIX `rename(2)` writes; lock-free reads in
+   `.appex` without invoking `PromptFitPort`; non-printable sensitive type
    with explicit schema version for task 058), plus `FILTER-01` SwiftLint rules
    in `make check` rejecting any probability-vs-threshold comparison outside
    `FilterGate.covers`.
