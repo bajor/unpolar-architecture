@@ -2,7 +2,7 @@
 id: "069"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["066a"]
+depends_on: ["066a", "066l"]
 status: Planned
 ---
 # 069. Pin the llama.cpp build and the runtime envelope
