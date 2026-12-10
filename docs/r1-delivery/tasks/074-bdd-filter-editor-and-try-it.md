@@ -40,20 +40,7 @@ carries `@REQ-AGENCY`.
 - **B3.** Given a question or an answer typed past its character limit, and
   a filter of 2 answers and one of 5, when the user edits each, then the
   editor shows the character limit while typing and writes no revision, and
-    it offers no answer removal at 2 answers and no addition at 5.
-- **B12.** Given the question limit of the decided capture profile, when the
-  user types a question 10 characters shorter than it, then the counter under
-  the question shows 10 characters left, and each answer's counter shows its
-  own characters left; when the user opens the information button beside a
-  counter, by hover on the Mac and by tap on iPhone and iPad, then it says
-  that the model reads the post and the filter together, at most 1,024 tokens
-  on iPhone and iPad (2,048 on Mac), and that letters outside English and
-  Polish cost more; VoiceOver reads the counter and the explanation. Given
-  different Polish and English drafts of the same character length, editing the
-  question or an answer updates the post-token allowance to the active
-  tokenizer's count of the rendered draft. Help names both supported languages
-  and explains the token cost. If the tokenizer becomes unavailable, the
-  allowance shows unavailable and the character counter still works.
+  it offers no answer removal at 2 answers and no addition at 5.
 - **B4.** Given X with a filter for canonical `x.com` (`twitter.com -> x.com`,
   [ADR-0064](../../adr/0064-architecture-review-hardening.md) decision 13) and
   Instagram (`instagram.com`) with none, when the user adds a filter for
@@ -86,7 +73,19 @@ carries `@REQ-AGENCY`.
   and maybe on or removes yes, then the editor names the rule that at least
   one answer is switched on and one off and writes no revision; when the
   user switches yes off, then no on, and saves, then the filter dims on no.
-
+- **B12.** Given the question limit of the decided capture profile, when the
+  user types a question 10 characters shorter than it, then the counter under
+  the question shows 10 characters left, and each answer's counter shows its
+  own characters left; when the user opens the information button beside a
+  counter, by hover on the Mac and by tap on iPhone and iPad, then it says
+  that the model reads the post and the filter together, at most 1,024 tokens
+  on iPhone and iPad (2,048 on Mac), and that letters outside English and
+  Polish cost more; VoiceOver reads the counter and the explanation. Given
+  different Polish and English drafts of the same character length, editing the
+  question or an answer updates the post-token allowance to the active
+  tokenizer's count of the rendered draft. Help names both supported languages
+  and explains the token cost. If the tokenizer becomes unavailable, the
+  allowance shows unavailable and the character counter still works.
 - **B13.** Given the Mac editor on `x.com`'s filter, when the user adds up to
   nine questions, then each has its own answers, dim switches, threshold and
   counters, and a tenth cannot be added; when the user opens the information
@@ -114,6 +113,11 @@ carries `@REQ-AGENCY`.
   2–9 on macOS) and attempts to save, then the editor names that question and
   the rule and writes no revision. The other questions stay valid and do not
   allow a partial save; after fixing the invalid question, saving succeeds.
+- **B16.** Given a question or answer draft containing a character outside the
+  English and Polish filter character set (such as Cyrillic, Han, or an emoji),
+  when the user types or pastes it in the filter editor, then real-time
+  validation flags and names the first disallowed character and blocks saving
+  without writing a partial revision ([ADR-0053](../../adr/0053-english-and-polish-filters.md)).
 
 ## Architecture checks
 

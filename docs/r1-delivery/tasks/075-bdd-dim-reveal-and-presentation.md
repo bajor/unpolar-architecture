@@ -77,8 +77,8 @@ Every behavioral check carries `@task-075`; B1 to B4 also carry
   MV3 `browser.storage.session` across tab/service-worker restarts and treats
   `deferred` expiry without silently leaving stale dim state (`@integration`).
 - **B12.** Given a previously dimmed and cached item whose `DomainFilter`,
-  site enablement, or `normalizationRevision` bumps the 5-field `combined
-  effective revision`, when the page receives `reEvaluateCached` / `ClearDim`
+  site enablement, `decisionSettingsRevision`, or `modelGeneration` bumps the
+  5-field `combined effective revision`, when the page receives `reEvaluateCached` / `clearDim`
   from background, then stale dim overlays clear immediately and items
   re-evaluate under the new revision (`@unit`).
 

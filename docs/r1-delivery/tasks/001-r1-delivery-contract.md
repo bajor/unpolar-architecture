@@ -23,10 +23,13 @@ status: Planned
 2. Specify bootstrap gate introduction: a check precedes its consuming feature;
    partial foundation builds do not claim full R1 readiness. Final release checks
    require the complete R1 scope even when an omitted module would select no tests.
-3. Reconcile the bootstrap and R1 areas with this task decomposition across
-   repositories (`et/unpolar/unpolar-architecture` holds Group A specification
-   cards `001`–`005` and `026c`, synced into `et/unpolar/unpolar` via
-   `architecture.lock.json` in task `008` per [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)). State
+3. Reconcile the bootstrap and R1 areas across
+   [section 25](../../25-roadmap.md#254-releases-after-bootstrap) and
+   [section 02](../../02-product-business-architecture.md#stable-requirement-references)
+   (updating those canonical tables in place inside `et/unpolar/unpolar-architecture`,
+   keeping Group A specification cards `001`–`005` and `026c` here and synced into
+   `et/unpolar/unpolar` via `architecture.lock.json` in task `008` per
+   [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)). State
    which checks need real targets or physical canaries before they can run.
    Task P01 owns the connected, protected foundation merge in `et/unpolar/unpolar`,
    and this task's verification runs under `verify-unpolar-architecture`.

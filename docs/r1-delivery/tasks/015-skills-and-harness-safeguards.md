@@ -20,7 +20,9 @@ Task P03 already vendors the locked skills and generates their discovery links.
 ## Deliver
 
 1. Qualify pre-tool/end-of-turn safeguards for each harness actually in use,
-   preserving personal MCP, auth, capture, upload and model-spend settings.
+   preserving personal MCP, auth, capture, upload and model-spend settings,
+   plus an optional read-only `xcrun mcpbridge` availability/gap check for the
+   installed harnesses (moved from `P03` to respect `P03`'s stop condition).
 2. Where task P14 recorded that trail creation does not run Git hooks, add the
    pre-tool safeguard that runs `make check-fast` before `entire trail create`,
    for each harness that can intercept the command.

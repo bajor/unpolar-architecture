@@ -24,6 +24,7 @@ entries into the release notes. (Training pipeline entries enter only in R2+.)
 ## Dependencies
 
 - P07: component changelogs and their format.
+- P15: passing PR and Buildkite evidence gates.
 
 ## Deliver
 

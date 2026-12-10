@@ -18,8 +18,10 @@ status: Planned
 
 ## Deliver
 
-1. Qualify a signed test configuration with a controlled isolated-network fixture
-   host, test catalog/manifest (including `"storage"` permission for
+1. Qualify a signed test configuration with an in-process `NWListener` fixture
+   host embedded in the `XCUITest` runner bound to `http://127.0.0.1:<port>`
+   (requiring no LAN IP, no custom root CA, and surviving unplugged 35-min
+   battery runs in `079`), test catalog/manifest (including `"storage"` permission for
    trusted-context `browser.storage.session`) and synthetic pages. Reuse native
    build tooling; keep fixture declarations owned as test inputs, not live
    plugin/site entries.
@@ -41,7 +43,7 @@ status: Planned
 
 Run the actual signed extension on the fixture page on supported destinations.
 Seed a leaked fixture permission/resource in a Release candidate; the check fails.
-Verify the real production catalog remains empty until task 045 and that fixture
+Verify the real production catalog remains empty until task 045a and that fixture
 traffic contains only synthetic content. Record actual permissions and teardown.
 
 ## Stop conditions

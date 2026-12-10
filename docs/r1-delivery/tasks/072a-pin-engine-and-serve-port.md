@@ -24,24 +24,29 @@ status: Planned
    `github.com/bajor/unpolar-inference-releases` as the primary SwiftPM source
    (so OSS clones `OSS-01` and hosted `macos-26-medium` CI resolve without
    Entire auth, [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)),
-   add `tools/repo check-pins`, and wire `tools/repo check-models` (`MODEL-04`,
-   `MODEL-08`, `DEC-02`) and `make check-artifact` (`MODEL-05`, `TOK-01`) to
+   add `tools/repo check-pins`, wire `tools/repo check-models` (`MODEL-04`,
+   `MODEL-08`, `DEC-02`) and `make check-artifact` (`MODEL-05`, `TOK-01`), and
+   expose Makefile targets `make check-models` (running `tools/repo check-models`)
+   and `make check-conformance` (`DEC-01`: `decisions serve` + `basal-selfcheck`
+   against the pinned `DecisionKit` on bundled defaults on `floor-mac`) to
    run the pinned `decisions check` on the bundled defaults fetched by task
    `071a` (`@REQ-MODEL-CHOICE` for R1 stock defaults + `@REQ-MODEL-ATOMIC`,
    plus `BUDGET-04` bounds in `perf/budgets.yaml`), and measure the full
    production Swift `SafariWebExtensionHandler` peak across 3 fresh PIDs on
-   `floor-ipad` with a filled 2.0 MB result cache (verifying `< 6 MB` Swift
-   overhead margin under 130 MB).
+   `floor-ipad` with a filled 2.0 MB result cache (verifying `>= 6 MB` headroom
+   under the 130 MB cap; pulling `O07` into R1 if headroom falls below 6 MB,
+   and finalizing `incremental_load_reservation_bytes` against the measured
+   post-unload Swift handler footprint).
    Add the `decision-engine` entries to `perf/memory-ledger.yaml` so PERF-03
    checks the pinned engine peak, and implement `PromptFitPort` over
    `DecisionKit`'s `vocab_only` tokenizer API (task 068) for `filter-settings`
    (tasks 073 and 074).
 2. In `model-management`, provide `content-filtering`'s policy-free
-   `InferencePort` (`withPrefilledState(item: BoundedItem, siteId: SiteId, language: Language, modelTuple: ModelTuple) { session in session.ask(question: PromptQuestion) -> FilterObservation }`)
+   `InferencePort` (`withPrefilledState(item: BoundedItem, siteId: SiteId, modelTuple: ModelTuple) { session in session.ask(question: PromptQuestion) -> FilterObservation }`)
    exactly as [section 7](../../07-module-catalog-contracts.md#important-boundaries)
-   defines it over the pinned `DecisionEngine`'s scoped prefix-session API
-   (supporting lazy per-language prefill caching for mixed EN+PL questions on a
-   diacritic-free post, while keeping `model-management` dependent only on
+   defines it over `unpolar-inference`'s `DecisionEngine.withStateSession(stateText: String, modelTuple: ModelTuple)`
+   (supporting lazy per-language `seq 0` prefix caching for mixed EN+PL questions on a
+   diacritic-free post under `n_seq_max = 2`, while keeping `model-management` dependent only on
    `shared-contracts` per `DEP-01`) on a process-wide `static let shared`
    singleton in `SafariWebExtensionHandler` (`DecisionEngine`, LRU cache,
    serial executor, `latestActivationToken`) so new `beginRequest(with:)`
@@ -58,8 +63,12 @@ status: Planned
    Follow [active-tab scheduling](../../30-inference-placement.md#active-tab-scheduling)
    and handle `Activated` via a dedicated native `Warmup(token)` message whose
    `NSExtensionContext` stays open up to `load_warmup_timeout_ms` (default
-   15,000 ms) during cold load (returning immediately when resident) so
-   iOS/iPadOS never suspends `.appex` mid-load ([ADR-0064](../../adr/0064-architecture-review-hardening.md)
+   15,000 ms) during cold load (returning immediately when resident, or using
+   `023`'s async fallback if Safari serializes `sendNativeMessage`) so
+   iOS/iPadOS never suspends `.appex` mid-load; route control messages
+   (`GetSiteStatus`, `SetSiteFiltering`, `SetFiltering`, `Supersede`) outside
+   the serial inference executor so popup UI never blocks behind `Warmup` or
+   decode ([ADR-0064](../../adr/0064-architecture-review-hardening.md)
    decision 5).
 3. Prepare in the containing app at launch through `ModelPreparation`, writing
    only the tiny 5-field `PreparationStamp` (no `OS build` or `app build

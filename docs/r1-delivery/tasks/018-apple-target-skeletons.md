@@ -22,7 +22,9 @@ status: Planned
 1. Establish iOS/iPadOS and native macOS app/extension targets in the task P02
    app components (`platform/apple/shared/`, `platform/apple/ios/`,
    `platform/apple/macos/`), plus the embedded read-only
-   `UnpolarBundledModel.framework` target skeleton (shared by `.app` and `.appex`
+   `UnpolarBundledModel.framework` target skeleton (`MACH_O_TYPE = mh_dylib`,
+   never `framework.static`, with native versioned macOS bundle layout
+   `Versions/A/Resources` + symlinks, shared by `.app` and `.appex`
    for task 071a, ADR-0064 decision 11), with explicit XcodeGen `project.yml`
    (or checked-in `.xcodeproj`, settled once here so `P09`/`017`/`071a` never
    conflict) and composition entry points. Task 017 adds the root Swift package
@@ -33,7 +35,11 @@ status: Planned
    `$(TeamIdentifierPrefix)app.unpolar.shared` in macOS `.entitlements` only —
    never via `Info.plist`, where `$(TeamIdentifierPrefix)` expands empty — read
    at runtime via `SecTaskCopyValueForEntitlement(..., "com.apple.security.application-groups", nil)`
-   with an explicit unit-test fallback so unsigned OSS builds work),
+   and paired with a Mac Development provisioning profile on `floor-mac` so
+   macOS TCC prompts never block unattended `device-lab` runs; keep production
+   `AppGroupStore` fail-closed `Unavailable` with zero fallback, and isolate
+   unsigned OSS `swift test` builds strictly via injected temporary-directory
+   DI in unit tests),
    `com.apple.security.app-sandbox = true` with zero
    `com.apple.security.network.client` on macOS (`SEC-01`), Required Reason API
    `PrivacyInfo.xcprivacy` manifests (`NSPrivacyAccessedAPICategoryFileTimestamp`
@@ -41,9 +47,11 @@ status: Planned
    `NSPrivacyTracking = false`) on app, extension, and
    `UnpolarBundledModel.framework`, and approved deployment targets (`iOS 26.0`,
    `iPadOS 26.0`, `macOS 26.0`), matching [section 29.5](../../29-device-performance.md#295-device-coverage)
-   and [ADR-0026](../../adr/0026-app-store-device-restriction.md). Use APFS
-   clonefile (`cp -c`) with explicit input/output file lists when packaging
-   `UnpolarBundledModel.framework` (and skip heavy GGUF resources in `swift test`).
+   and [ADR-0026](../../adr/0026-app-store-device-restriction.md). Use cross-volume-safe
+   APFS clonefile (`cp -c "$SRC" "$DST" 2>/dev/null || cp "$SRC" "$DST"`,
+   avoiding `EXDEV` when `DerivedData` sits on an external volume) with explicit
+   input/output file lists when packaging `UnpolarBundledModel.framework` (and
+   skip heavy GGUF resources in `swift test`).
    Keep private signing identities outside shared files and CI logs.
 3. Make launch/extension activation inert: no page extraction, capture or external
    traffic. Do not add model resources, cloud entitlements or Premium packages.

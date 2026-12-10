@@ -42,12 +42,12 @@ Every behavioral check carries `@task-072`; B1 to B3 also carry
 - **B5.** Given a fixture release, when `decisions check` runs, then it runs
   MODEL-05, DEC-01, TOK-01 and the host load increment, and reports each.
 - **B6.** Given a dense non-EN/PL Unicode post whose tokenized sequence exceeds
-  `n_ctx`, when evaluated through `InferencePort` with `PromptFit`, then state
+  `n_ctx`, when evaluated through `DecisionEngine` / `BasalRuntime`, then state
   tokens are deterministically capped within `BUDGET-04`/`DEC-02` without
   crashing `llama_decode`.
 - **B7.** Given a diacritic-free post evaluated under both English and Polish
-  enabled questions in one batch, when `withPrefilledState` runs lazily per
-  unique resolved `(postDigest, language, modelTuple)` prefix, then at most two
+  enabled questions in one batch, when `withStateSession` runs lazily per
+  unique resolved `(postDigest, language, modelTuple)` prefix in `seq 0`, then at most two
   state prefills (`en`, `pl`) occur across all questions instead of one per
   question.
 
@@ -78,7 +78,7 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B5, A1 to A3 and the deviations above. The handoff records B2's comparison
+B7, A1 to A3 and the deviations above. The handoff records B2's comparison
 on the floor devices as having no observation point yet, because the device
 harness `bench/` is repaired only by task 078; 078-bdd B7 checks it on each
 floor device.

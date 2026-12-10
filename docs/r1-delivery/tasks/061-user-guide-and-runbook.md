@@ -32,8 +32,10 @@ status: Planned
    unsupported X/Instagram views (Instagram caption-only Home feed and
    single-post permalinks). Leave out deferred R2+ features (minus/undo,
    collection, retention, statistics, model import/rollback and imported sites).
-2. Explain device storage, backup exclusion and platform protection limits
-   accurately, and that R1 syncs nothing through iCloud ([ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md)).
+2. Explain device storage, backup exclusion, platform protection limits,
+   and `uninstall/reinstall` behavior accurately (including macOS App Group
+   persistence in `~/Library/Group Containers/` and running `041a`'s local
+   reset before uninstalling when a clean slate is desired), and that R1 syncs nothing through iCloud ([ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md)).
    Do not present R1 as the full future V1.
 3. Consolidate the existing feature runbook into the local `verify-unpolar`
    skill (initially created in task 022): explicit destinations, synthetic

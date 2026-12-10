@@ -56,6 +56,13 @@ Instagram fixtures with identical local item IDs:
 - **B4.** Given identical source-local item IDs on X and Instagram, when both
   run, then decision cache and dim/reveal state never collide.
 
+## Architecture checks
+
+- **A1.** Given the X and Instagram site plugins and host adapters under
+  `features/content-filtering/sites/`, when `DEP-01` and static isolation checks
+  run, then zero shared mutable state, cross-plugin imports, or unkeyed cache
+  paths exist between X and Instagram.
+
 ## Seeded deviations
 
 - Allow a stale reply from an earlier activation or site to dim a recycled node: **B1** fails.

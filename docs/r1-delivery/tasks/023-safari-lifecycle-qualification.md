@@ -27,7 +27,9 @@ status: Planned
    app/Safari, new tabs with a live cached background, mobile return-to-Safari,
    concurrent native message delivery order under Swift + JS (specifically
    measuring whether `ItemBatch` / `Supersede` serialize behind a cold
-   `Warmup(token)` in Safari), and iOS
+   `Warmup(token)` in Safari; if Safari serializes `sendNativeMessage`, define
+   and qualify the async fallback where `Warmup` returns `warming` immediately
+   without holding `NSExtensionContext` open for 15 s), and iOS
    `windows.WINDOW_ID_NONE` vs real window ID behavior ([section 30.9](../../30-inference-placement.md#309-measurements-and-decisions-still-needed) item 11).
 3. Record actual supported APIs/events and negative cases, then update the authoritative
    contract where assumptions failed. Confirm `optional_host_permissions` remains

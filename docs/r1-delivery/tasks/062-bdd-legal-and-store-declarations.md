@@ -58,9 +58,10 @@ and B5 `@REQ-NO-COLLECTION` and `@REQ-FREE`.
 
 ## Architecture checks
 
-- **A1.** Given `platform/apple/shared/legal/app-privacy.yaml` and the privacy
-  manifests, when LEGAL-01's release verification runs, then they match the
-  collection observed under section 31.1.
+- **A1.** Given `platform/apple/shared/legal/app-privacy.yaml`, the privacy
+  manifests, and the R1 Free section 31.9 release assessment record, when
+  LEGAL-01's release verification runs, then they match the collection observed
+  under section 31.1 and a missing 31.9 R1 Free assessment fails release.
 - **A2.** Given a fixture diff that changes a file under
   `platform/apple/shared/legal/`, when the protected-path policy check runs on it,
   then it reports the path as protected, so the change waits for a

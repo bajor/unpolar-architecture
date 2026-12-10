@@ -39,17 +39,19 @@ resource framework supply the exact platform default to both processes.
    platform default choice fulfills `@REQ-MODEL-CHOICE` in R1). (`decisions
    check` wiring moves to task `072a` once `DecisionKit` is pinned.)
 3. Package the platform's single read-only model inside an embedded
-   `UnpolarBundledModel.framework` with a compiled Mach-O `BundledModelMarker`
+   `UnpolarBundledModel.framework` (`MACH_O_TYPE = mh_dylib`, native versioned
+   macOS bundle `Versions/A/Resources` + symlinks) with a compiled Mach-O `BundledModelMarker`
    binary stub (never a resource-only pseudobundle): configure `Embed & Sign` on
    the containing `.app` **only** (`Frameworks/` on iOS/iPadOS,
    `Contents/Frameworks/` on macOS), and configure `Do Not Embed` on
    `SafariExtension.appex` with `@rpath` (`LD_RUNPATH_SEARCH_PATHS` including
    `@executable_path/../../Frameworks` on iOS/iPadOS and
    `@executable_path/../../../../Frameworks` on macOS, preventing Apple
-   submission rejection `ITMS-90206`), using APFS clonefile (`cp -c`) with
-   explicit input/output file lists in the bundle copy phase (and skipping the
-   812 MB GGUF weights during `swift test`), populated strictly per target at
-   build time:
+   submission rejection `ITMS-90206`), using cross-volume-safe APFS clonefile
+   (`cp -c "$SRC" "$DST" 2>/dev/null || cp "$SRC" "$DST"`, avoiding `EXDEV` on
+   external `DerivedData`) with explicit input/output file lists in the bundle
+   copy phase (and skipping the 812 MB GGUF weights during `swift test`),
+   populated strictly per target at build time:
    - iOS/iPadOS archive carries **only** `pico-t` (<= 600 MB cap);
    - macOS archive carries **only** `basal-omni-pico-Q8_0` (<= 900 MB cap).
    Both the containing app (`ModelPreparation`, "Try it") and the sandboxed

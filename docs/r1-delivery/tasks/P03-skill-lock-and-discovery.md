@@ -29,13 +29,16 @@ task 015 keeps the harness safeguards.
 ## Deliver
 
 1. Add `skills.lock.json`, `make skills-sync REF=<commit>` and
-   `tools/repo check-skills` (SKL-01) in `make check-fast`. Handle the
-   `github.com/bajor/skills` -> `bajor/agents` repository redirect (`git clone`
-   / HTTPS `-L`) and read skills from the `skills/<name>/` subdirectory. The
+   `tools/repo check-skills` (SKL-01) in `make check-fast`. Accept the
+   canonical `github.com/bajor/skills` -> `bajor/agents` repository redirect
+   (`git clone` / HTTPS `-L`, without failing remote URL checks on the alias)
+   and read skills from the `skills/<name>/` subdirectory. The
    lock is a protected path.
-2. Vendor from `bajor/skills` the skills R1 uses (`create-verification-skill`,
-   `maintain-verification-skill`, `simplicity-and-reuse` from task P00,
-   `test-unit-review`, `statechart`, `typescript-best-practices`, and the
+2. Vendor from `bajor/skills` (`bajor/agents`) the full R1 active set matching
+   `docs/specs/skills.lock.example.json` (`blast-radius`, `correct`,
+   `create-verification-skill`, `maintain-verification-skill`,
+   `simplicity-and-reuse` from task P00, `test-unit-review`, `statechart`,
+   `typescript-best-practices`, `tdd`, and the
    migrated Apple skills `apple-build-verify`, `apple-debug`,
    `apple-smoke-test`, `apple-performance` once moved from `bajor/tools-configs`
    per section 25.5). Verify catalog provenance, notices and the exact source

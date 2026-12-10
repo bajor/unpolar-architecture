@@ -73,7 +73,7 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B3, A1 to A4 and the deviations above. The port's rules that only the
+B4, A1 to A4 and the deviations above. The port's rules that only the
 active filter of the request's domain is asked, up to three questions per item on
 iPhone and iPad and up to nine on the Mac ([ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)), and
 that the probability cache is keyed by the model tuple have no observation

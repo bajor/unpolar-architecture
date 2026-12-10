@@ -32,6 +32,10 @@ status: Planned
    `browser.storage.local`, `browser.storage.sync`, plus `browser.storage.session`
    outside the dedicated trusted-background reveal-LRU module) out of
    site/browser adapters.
+4. Reconcile `perf/budgets.yaml` (seeded in `018` before `008` synced `026c`)
+   with the synced `docs/architecture/specs/budgets.example.yaml` (`capture_profile`,
+   `filter_limits`, `decision_wait`, `governor`) so downstream consumers
+   (`040`, `045`, `072a`–`076`) read locked `026c` values.
 
 ## Verification and evidence
 

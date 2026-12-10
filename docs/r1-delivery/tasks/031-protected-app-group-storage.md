@@ -20,8 +20,9 @@ status: Planned
 
 1. Split the platform App Group (`group.app.unpolar.shared` on iOS/iPadOS;
    `$(TeamIdentifierPrefix)app.unpolar.shared` in macOS `.entitlements`,
-   resolved at runtime via `SecTaskCopyValueForEntitlement`) into two distinct
-   subdirectories:
+   resolved at runtime via `SecTaskCopyValueForEntitlement`, backed by a Mac
+   Development provisioning profile on `floor-mac` to avoid macOS TCC prompts)
+   into two distinct subdirectories:
    - `Sensitive/` (`NSFileProtectionComplete` on iOS/iPadOS on directories,
      files, and atomic staging temp files) holding `ConsentRecord`,
      `UserPreferences`, `FilterRevision`, `DecisionSettings`, `DeviceSiteState`,
@@ -32,8 +33,11 @@ status: Planned
      (card `076`), so screen locking never blocks marker cleanup.
    Apply `isExcludedFromBackup` (Time Machine exclusion verified on macOS) to
    both subdirectories (ADR-0064 decision 10).
-2. Define typed unavailable/locked/error outcomes. Do not fall back to app-private,
-   caches, logs or a less-protected location when group access fails.
+2. Define typed unavailable/locked/error outcomes for production `AppGroupStore`.
+   Do not fall back to app-private, caches, logs or a less-protected location
+   when group access fails (keep unsigned OSS `swift test` isolation strictly
+   via injected temporary-directory DI in unit tests, never inside production
+   `AppGroupStore`).
 3. Verify the native app and extension use the same logical store via real
    cross-process read/write tests (never relying merely on non-nil
    `containerURL(forSecurityApplicationGroupIdentifier:)` on macOS). Keep

@@ -43,6 +43,10 @@ status: Planned
    `native_batch.max_bytes`) against the physical runs, and replace all
    remaining `null` budgets and `max_regression_pct` values in `perf/budgets.yaml`
    under protected review.
+4. Implement `make perf-summary` (`TIER=nightly`, aggregating `build/perf/**/*`
+   artifacts into `build/perf/summary.md` per `nightly.example.yml`) and
+   extend `.agents/skills/device-perf/SKILL.md` (created in `026a`) with
+   `PERF-01` and `PERF-02` physical-session instructions.
 
 ## Verification and evidence
 

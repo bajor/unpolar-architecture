@@ -39,8 +39,9 @@ task 024 and the build-once part of task 063.
    `UNPOLAR_TIER`) trigger only on manual release invocation or a release tag
    from `main` — never automatically publishing to TestFlight on every `main`
    merge, and never running unmerged code. Both pipelines run
-   `make check-conformance` (`DEC-01` / `DEC-03`) on `device-lab` /
-   `floor-mac` alongside `make check-device-caps` (`DEV-02`).
+   `make check-device-caps` (`DEV-01`), while `063` wires `make check-conformance`
+   (`DEC-01`) into the macOS pipeline once `072a` pins `DecisionKit` (and
+   `DEC-03` activates only in R2 per `ADR-0061`).
 2. Build once per section 24.1: `make release-archive`, `tools/repo
    release-payload` / task P16 manifest seal, `make release-validate`, and
    `make release-upload`, verifying the sealed payload at the start of every

@@ -45,8 +45,9 @@ status: Planned
    trim degrades corpus divergence.)
 3. Report two MODEL-05 numbers with the artifact: the difference on identical
    token pieces, which must be within tolerance, and the divergence over the
-   fixture corpus as each model tokenizes it, which is reported for the owner's
-   decision.
+   fixture corpus as each model tokenizes it, which is measured here first and
+   used to set and record the owner's corpus divergence acceptance threshold
+   (never pre-guessed in `026c` before measurement evidence).
 4. Publish `pico-t`, its derivation record, its trimmed tokenizer, the PyTorch
    FP32 reference fixtures, and the canonical calibration file
    (`calibration_path: CALIBRATION.gguf.json` from `Remek/basal-omni-pico-GGUF`

@@ -29,9 +29,11 @@ status: Planned
    time, one per message, and only when no visible work waits or runs, the
    three posts below the viewport, and the next posts below, up to the
    window, only when that work is idle too. Send each sighting's ID and
-   relative `remainingMs` deadline (enforced in the background script as well as
-   converted to `ContinuousClock.Instant` in Swift so time waiting behind
-   `Warmup(token)` cannot exceed `ADR-0057`'s 5,000 ms budget), apply a decision
+   relative `remainingMs` deadline (enforced in the background script and
+   converted to `ContinuousClock.Instant` in Swift; decoupled from cold-start
+   `Warmup(token)` so visible items still in the viewport when cold `Warmup`
+   completes receive a fresh `5,000 ms` `ADR-0057` decision window while the
+   popup shows `Warming up` during warmup), apply a decision
    for a post below the viewport as soon as it arrives (so the post scrolls in
    dimmed or not), cache late post-timeout decisions without dimming a post
    already visible past `timeout`, and synchronously strip dimming via `WeakMap`
@@ -48,7 +50,9 @@ status: Planned
    [section 6](../../06-plugin-architecture.md#activation-on-a-page)). Show both
    the covering filter domain name (`RegistrableDomain`) and the covering
    question name (`QuestionDefinition.question`) via `PresentationCommand`
-   (`action: dim | clearDim | revealAll`). Add ESLint `FILTER-01` lint rules to
+   (`action: dim | clearDim | revealAll`) and require `event.stopPropagation()` +
+   `event.preventDefault()` on Reveal button `pointerdown`/`click`/`keydown`
+   handlers so X's `<article>` React handler does not navigate to `/status/<id>`. Add ESLint `FILTER-01` lint rules to
    `make check` banning any TypeScript probability-vs-threshold comparison.
 2. Upgrade task 042's page refresh handshake to the **combined effective
    revision** `(preferencesRevision, consentVersion, filterRevision,
@@ -57,7 +61,9 @@ status: Planned
    `windows.onFocusChanged`, `tabs.onActivated` and `window.focus` (ADR-0064
    decision 12), executing explicit transitions (`stopAndReveal`,
    `reEvaluateCached` — prompting content scripts to re-submit visible items
-   for `dim` or `clearDim` commands — `reClassify`, `updateWaitSettings`) from
+   for `dim` or `clearDim` commands while checking the session Reveal set
+   before re-dimming any item per `REQ-REVEAL-PRECEDENCE` — `reClassify`,
+   `updateWaitSettings`) from
    [section 6](../../06-plugin-architecture.md#activation-on-a-page).
 
 ## Verification and evidence

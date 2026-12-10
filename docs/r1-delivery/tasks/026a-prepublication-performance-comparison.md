@@ -38,6 +38,11 @@ status: Planned
 4. Exercise an indirect-risk scenario beyond a named timing benchmark, such as
    repeated lifecycle transitions causing retained memory or extra messages.
    Use real measured observations, not a claim to detect every unknown regression.
+5. Copy, adapt, and register `.agents/skills/device-perf/SKILL.md` in
+   `skills.lock.json` (`local_skills`) from the
+   `agents/unpolar/.agents/skills/device-perf/SKILL.md` draft for the physical
+   `floor-mobile` + `floor-mac` qualification flow (`079` extends it for
+   `PERF-01`/`PERF-02`).
 
 ## Verification and evidence
 

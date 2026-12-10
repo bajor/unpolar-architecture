@@ -30,10 +30,14 @@ delivers steps 3 and 4.
    measurements (deferred tasks 027 to 029). Keep R1 statuses and notices
    truthful about local inference only (no collection, sync or export).
 4. Record the owner's architecture approval in `et/unpolar/unpolar-architecture`
+   ([HANDOFF.md](../HANDOFF.md) and [README.md](../README.md))
    for product work (`026c` tunes/confirms the locked `storage_char_limit` and
-   `30.7` starter defaults; task `008` then syncs `architecture.lock.json` into
-   `et/unpolar/unpolar`). Task P01 creates `et/unpolar/unpolar`; do not infer
-   permission to archive `unpolar-architecture` ([ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md))
+   `30.7` starter defaults in [section 09](../../09-data-architecture.md#capture-window),
+   [section 30.7](../../30-inference-placement.md#307-fitness-for-the-task), and
+   [budgets.example.yaml](../../specs/budgets.example.yaml); task `008` then syncs
+   `architecture.lock.json` into `et/unpolar/unpolar`). Task P01 populates
+   `et/unpolar/unpolar`; do not infer permission to archive `unpolar-architecture`
+   ([ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md))
    or submit to the App Store.
 
 ## Verification and evidence

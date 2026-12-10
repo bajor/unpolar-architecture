@@ -24,6 +24,7 @@ adds its changelog when R2+ Premium training starts.)
 
 - P02: the component list and OWN-01's file-to-module mapping.
 - P03a: `verification_skills` registration (`SKL-02`).
+- P03d and P03e: pre-push performance-sync and R1-boundary verification gates.
 
 ## Deliver
 

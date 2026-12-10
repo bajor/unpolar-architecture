@@ -39,7 +39,11 @@ status: Planned
    change, zip both XCFrameworks (`LlamaRuntime.xcframework.zip` and
    `LlamaReference.xcframework.zip`), compute their SHA-256 checksums, publish
    them to `github.com/bajor/unpolar-inference-releases` under a dedicated
-   build tag `llamacpp-<upstream-tag>-<flags-hash>` via `gh release create`,
+   build tag `llamacpp-<upstream-tag>-<flags-hash>` via `gh release create`
+   (never `--draft`, because unauthenticated SwiftPM `.binaryTarget(url:)` on
+   hosted `macos-26-medium` returns `404` for drafts; if a PR retry changes the
+   archive for the same `<flags-hash>`, use a monotonic `-r2` tag suffix or
+   deliberately replace the pre-merge release and update `checksum:`),
    and commit the immutable `.binaryTarget(url:, checksum:)` entries in
    `Package.swift` before merging to `main` (supporting
    `UNPOLAR_LOCAL_XCFRAMEWORK=1` for local iteration before release upload,

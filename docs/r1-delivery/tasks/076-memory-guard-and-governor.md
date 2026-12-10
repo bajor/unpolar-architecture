@@ -21,11 +21,13 @@ status: Planned
 
 1. Implement the load guard (first evicting the result cache if resident, then
    checking available memory — `#if os(iOS)` `os_proc_available_memory()`,
-   `#if os(macOS)` `task_vm_info.limit_bytes_remaining` and
-   `DispatchSource.makeMemoryPressureSource` because
-   `os_proc_available_memory()` is `API_UNAVAILABLE(macos)` — and
-   `current_footprint` against `incremental_load_reservation_bytes` from the
-   pinned contract and `perf/memory-ledger.yaml`, section 29.9, never
+   `#if os(macOS)` `phys_footprint + incremental_load_reservation_bytes <= 730 MB`,
+   `DispatchSource.makeMemoryPressureSource`, and `task_vm_info.limit_bytes_remaining`
+   only when non-zero and not sentinel `UINT64_MAX`, since macOS without a hard
+   Jetsam cap reports `0` and must never permanently pause ML on `0 < 1.3 * reservation` —
+   and `current_footprint` against `incremental_load_reservation_bytes` from the
+   pinned contract and `perf/memory-ledger.yaml`, section 29.9, measured
+   against the post-unload Swift handler footprint and never
    double-counting `handler-baseline`), the headroom-based between-items
    thresholds of [ADR-0064](../../adr/0064-architecture-review-hardening.md)
    decision 2 (drop the result cache on `< 35 MB` available on iOS/iPadOS,

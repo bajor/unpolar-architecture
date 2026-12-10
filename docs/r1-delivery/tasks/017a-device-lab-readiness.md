@@ -45,6 +45,9 @@ qualification never stall on Buildkite agent hosting.
    `xcrun devicectl device copy from --domain-type appDataContainer` (avoiding
    CoreDevice error `7000/11007` on `appGroupDataContainer`, `M-2026-12-09`)
    without changing host privileges or personal settings.
+   Record the one-time manual setup step enabling the Safari Web Extension and
+   approving the `020a` fixture host permission on `iPad Air M3` and `floor-mac`
+   (including the Mac Development provisioning profile for `floor-mac`).
 4. Use non-product platform canaries now; task 018 adds runnable app targets,
    task P09 locks the first local physical baseline, and task 017b separately
    qualifies self-hosted Buildkite `device-lab` and isolated `release` workers.

@@ -52,18 +52,21 @@ gating `P07` and downstream product code (`HANDOFF.md` anti-drift priority).
      value parity when `source_commits.unpolar` is not yet seeded, never
      attempting `git diff` against `unpolar-architecture`'s `source_commit`),
      checks budget and limit citation parity when `perf/budgets.yaml` exists,
-     runs `make check` in `unpolar-performance`, and fails non-zero before push
-     if `unpolar-performance` limits/budgets/pages are out of sync, instructing
-     the agent to run `refresh-limits`, commit, and push `unpolar-performance`
-     first. Per `ADR-0064` decision 16, `P03c`, and `P01a`, `perf-report`
+     runs `make check` in `unpolar-performance`. On feature branches (`HEAD != main`),
+     `pre-push` passes `--branch-safe` (validating `doctor`/`links`/`parity`/`site`
+     plus `source_commits.unpolar` ancestry without writing unmerged branch SHAs
+     into `unpolar-performance`), while strict `detect` and `refresh-limits` sync run
+     immediately after merge to `main` (never pushing `main` if `unpolar-performance`
+     limits/budgets/pages are out of sync). Per `ADR-0064` decision 16, `P03c`, and `P01a`, `perf-report`
      (`PERF-12` / `reports/metrics/unpolar.csv`) remains advisory/post-push and
      never blocks pre-push.
 2. Register `.agents/skills/verify-performance-sync/SKILL.md` in the protected
-   `verification_skills` registry (`SKL-02`, protected by `POL-01` from `P03a`).
+   `verification_skills` registry (`SKL-02`, protected by `POL-01` from `P03a`)
+   and in `local_skills` inside `skills.lock.json`.
 3. Update root `AGENTS.md` in `et/unpolar/unpolar` (`## Before you say you are
    done`) to require running `.agents/skills/verify-performance-sync/SKILL.md`
-   before every push whenever any performance-related file changed, syncing
-   `github.com/bajor/unpolar-performance` first when out of sync.
+   (`--branch-safe` on feature branches, strict `all` after merge to `main`)
+   before pushing, syncing `github.com/bajor/unpolar-performance` post-merge when out of sync.
 
 ## Inline behavioral checks (`@task-P03d`)
 

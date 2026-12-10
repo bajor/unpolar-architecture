@@ -27,7 +27,9 @@ status: Planned
    `ModelPreparation`), the `decisions` executable and an empty `bench/`
    target skeleton (ready for `066d`/`066g`/`078`), untracked `.git/hooks/`
    wrappers (`pre-commit` / `pre-push`, never `core.hooksPath=.githooks`), a
-   `Makefile` with `skills-sync REF=<commit>`, `check-skills` (`SKL-01`),
+   `Makefile` with `skills-sync REF=<commit>` (accepting the canonical
+   `github.com/bajor/skills` -> `bajor/agents` GitHub redirect without failing
+   remote checks on the alias), `check-skills` (`SKL-01`),
    `check-fast`, and `check`, its own `licenses.yaml`, and initial
    `skills.lock.json` locking the generic skills already published on
    `github.com/bajor/skills` `main` (including `create-verification-skill`,

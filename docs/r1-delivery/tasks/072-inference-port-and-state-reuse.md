@@ -20,11 +20,14 @@ status: Planned
 
 1. Implement the `DecisionEngine` interface on `BasalRuntime`: load a prepared
    tuple within its envelope, expose a scoped prefix-session API
-   (`withPrefilledState(item, language:) { session in ... session.ask(question) }`,
-   or lazy per-language prefix caching inside the session: at most 2 prefills
-   when a diacritic-free post meets mixed EN+PL questions and 1 prefill
-   otherwise) on one serial session (one load or one item at a time, one
-   sequence per `llama_decode`) so the caller (`content-filtering`) can evaluate
+   (`withStateSession(stateText: String, modelTuple: ModelTuple) { session in ... session.ask(question: PromptQuestion) -> FilterObservation }`
+   without consumer `BoundedItem`/`SiteId` or fixed `language:` parameters;
+   inside the session, format 2 resolves EN/PL per `(stateText, question)` and
+   maintains the active prefix in `seq 0` under `n_seq_max = 2`, re-prefilling
+   `seq 0` only when language switches EN↔PL so a diacritic-free post with
+   mixed EN+PL questions performs at most 2 prefills and 1 prefill otherwise)
+   on one serial session (one load or one item at a time, one
+   sequence per `llama_decode`) so the caller (`content-filtering` via `model-management`) can evaluate
    `FilterGate.covers` after each question and exit early on the first match
    without re-prefilling the item state and while keeping `DecisionKit`
    policy-free ([ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)),

@@ -46,7 +46,10 @@ status: Planned
    Refresh that worker, toolchain and signing-route evidence for this exact
    candidate; early inventory alone cannot satisfy the release prerequisite.
 5. Run PERF-09's applicable release cases against the sealed candidate and validate
-   physical comparison identities. Do not reuse task 020a's differently configured
+   physical comparison identities, extending `make perf-summary` (from `079`)
+   with `TIER=release TARGET=... PAYLOAD=build/release` to verify every row's
+   sealed payload digest and fail on mismatch or missing required platform row
+   (`063-bdd` B2). Do not reuse task 020a's differently configured
    test build as evidence for the release binary.
 
 ## Verification and evidence

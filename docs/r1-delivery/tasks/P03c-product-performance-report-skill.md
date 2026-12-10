@@ -45,9 +45,7 @@ is an advisory leaf card.
 1. Write `.agents/skills/perf-report/SKILL.md` for this repository. Its launch clones `github.com/bajor/unpolar-performance` once and stops when that checkout has changes it did not make; it records, runs the check, commits there, and pushes that commit only after this repository's push succeeds, so a report never names a commit the remote lacks. It records only what P01a's report format allows: this repository's pushes as their own chain under `reports/<repo>/`, through the helpers of `unpolar-performance` with
    `--repo unpolar`. Its reports name every commit of the range under
    `## Changes` and explain each regression and improvement in a write-up,
-   as P01a's format asks; no token usage, gate result or review finding enters a report. The skill carries no copy of the helpers. If task
-   P01's import holds the architecture repository's copy of the skill or its
-   helpers, delete that copy in this change.
+   as P01a's format asks; no token usage, gate result or review finding enters a report. The skill carries no copy of the helpers.
 2. Its doctor checks this repository's origin, the `unpolar-performance` checkout and its push access, and prints the next range for
    `unpolar`.
 3. Performance: its records are the ones P01a's check maps to `unpolar`.

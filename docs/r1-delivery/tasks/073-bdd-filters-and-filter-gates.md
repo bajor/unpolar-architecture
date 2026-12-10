@@ -76,7 +76,7 @@ carry `@REQ-AGENCY`.
   profile, artifact identity and context revision, and for a page on
   `instagram.com` no request.
 - **B8.** Given a `DomainFilter` with the answers yes, no and maybe that hides on
-  maybe, when an `EditFilter` (`QuestionDefinition`) or `EditQuestion` command
+  maybe, when an `EditQuestion` command
   moves maybe to the first place and changes its text, then that answer is still
   the only hiding answer.
 - **B9.** Given an item decided through task 072a's `InferencePort`, when the

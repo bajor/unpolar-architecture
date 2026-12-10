@@ -18,8 +18,11 @@ status: Planned
 
 ## Deliver
 
-1. Describe authorization and revision ownership across app, popup, background,
-   page and native handler. Name the check immediately before the extension reads a page or presents a decision.
+1. Reconcile authorization and revision ownership across app, popup, background,
+   page and native handler directly in
+   [section 06](../../06-plugin-architecture.md#activation-on-a-page) and
+   [section 07](../../07-module-catalog-contracts.md#state-machines-and-side-effect-authority).
+   Name the check immediately before the extension reads a page or presents a decision.
 2. Cover app-side changes while Safari stays visible on macOS, cached background
    state for a new tab, return from another app and native/background termination.
 3. Specify bounded refresh and stale-response behavior. Separate preventing a

@@ -30,6 +30,12 @@ status: Planned
 3. Keep profile provenance authoritative. Use bounded migration work without
    raw temporary copies. Retention and erasure generations wait with collection
    ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)).
+4. Verify `uninstall/reinstall` behavior across platforms: clean-slate removal on
+   iOS/iPadOS, and on macOS (where deleting `unpolar.app` preserves
+   `~/Library/Group Containers/<TeamID>.app.unpolar.shared/`) handling a
+   surviving App Group store gracefully alongside the `041a` pre-uninstall
+   local reset procedure so sensitive filters and `ConsentRecord` behave as
+   documented.
 
 ## Verification and evidence
 

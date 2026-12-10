@@ -35,8 +35,9 @@ waits for a maintainer
    commit per release, pushes it and creates or updates the bump change. The
    change description holds the `release-info` facts and links the release's
    chart index.
-2. Add `tools/repo check-pins --bump` (PIN-01), `make perf-host-bench`, and
-   `tools/repo propose-artifact`, and let `policy-gate` leave out its block
+2. Add `tools/repo check-pins --bump` (PIN-01) (keeping `PERF-07` `make perf-host-bench`
+   advisory/R2+ per [section 20.3](../../20-enforcement.md#203-gate-catalog) and
+   `tools/repo propose-artifact` deferred to R2 model proposals), and let `policy-gate` leave out its block
    only for a diff it accepts: the diff touches only the DecisionKit
    requirement and its resolved entry, the new tag is a release on the
    inference `main` mirrored at the identical commit SHA on

@@ -51,6 +51,9 @@ status: Planned
    never from a literal in the view. VoiceOver reads the counter and the explanation.
    For each question show the post-token allowance from
    [section 30.5](../../30-inference-placement.md#305-filters-at-inference)
+   (`PromptFitPort` loads `vocab_only = true` directly from
+   `UnpolarBundledModel.framework` so live token counters and filter-save
+   validation succeed independently of `PreparationStamp`)
    as the user edits in Polish or English. The help names both supported
    languages and explains the token cost. VoiceOver reads both.
    **[user requirement, 2026-12-05 UTC, amended 2026-12-06 and 2026-12-10]**

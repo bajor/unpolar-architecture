@@ -35,10 +35,11 @@ gating `066` and engine development (`HANDOFF.md` anti-drift priority).
    `SKILL.md` sections `Launch`, `Doctor`, `Drive`, `Evidence`, `Cleanup`,
    `Helpers`; 4-H2 `features/*.md`; and `scripts/verify_performance_sync.py`):
    - **Watched performance paths (`PERF_WATCHED_PATHS`):**
-     `contract/profiles.yaml`, `contract/VERSION`, `Sources/**`, `bench/**`,
-     `docs/measurements/**`, `Package.swift`, and llama.cpp pin / build flag
-     definitions.
-   - **Checks (`doctor`, `detect`, `links`, `parity`, `site`, `all`):**
+     `contract/profiles.yaml`, `contract/VERSION`, `bench/**`,
+     `docs/measurements/**`, and llama.cpp pin / build flag definitions
+     (excluding general `Sources/**` and `Package.swift` so routine code PRs are
+     not blocked on public `unpolar-performance` updates).
+   - **Checks (`doctor`, `detect`, `links`, `parity`, `site`, `all`, plus `--branch-safe`):**
      verifies the sibling `unpolar-performance` checkout (`../unpolar-performance`
      or `UNPOLAR_PERFORMANCE_REPO`), detects any committed or working-tree
      change in watched paths (handling pre-`066a`/`069a` missing files
@@ -50,17 +51,19 @@ gating `066` and engine development (`HANDOFF.md` anti-drift priority).
      seeded, never attempting `git diff` against `unpolar-architecture`'s
      `source_commit`), checks
      engine cap and optimization parity (`contract/profiles.yaml` bounds when
-     present vs. `unpolar-performance` `src/` and `data/progress.json`), runs
-     `make check` in `unpolar-performance`, and fails non-zero before push if
-     limits/progress parity is out of sync, directing the agent to update
-     `unpolar-performance` (`refresh-limits` and `data/progress.json`) first.
+     present vs. `unpolar-performance` `src/` and `data/progress.json`), and runs
+     `make check` in `unpolar-performance`. On feature branches (`HEAD != main`),
+     `pre-push` passes `--branch-safe` (verifying `doctor`/`links`/`parity`/`site`
+     plus `source_commits["unpolar-inference"]` ancestry without writing unmerged
+     branch SHAs into `unpolar-performance`), while strict `detect` + `refresh-limits`
+     sync runs immediately after merge to `main`.
      Per `ADR-0064` decision 16 and `066g`, `perf-report` (`PERF-12` /
      `reports/metrics/unpolar-inference.csv`) remains advisory/post-push and
      never blocks pre-push.
 2. Update root `AGENTS.md` in `et/unpolar/unpolar-inference` to mandate running
-   `.agents/skills/verify-performance-sync/SKILL.md` before every push whenever
-   any performance-related file changed, syncing `github.com/bajor/unpolar-performance`
-   first when out of sync.
+   `.agents/skills/verify-performance-sync/SKILL.md` (`--branch-safe` on feature
+   branches, strict `all` after merge to `main`) before pushing, syncing
+   `github.com/bajor/unpolar-performance` post-merge when out of sync.
 
 ## Inline behavioral checks (`@task-066i`)
 
@@ -78,16 +81,16 @@ fixtures, no external Gherkin runner):
 ## Architecture checks
 
 - **A1.** A sibling `../unpolar-performance` fixture passing `make check` with a
-  stale `data/meta.json` `source_commit` behind watched changes in
-  `unpolar-inference` still fails `verify_performance_sync.py all` until
-  re-synced and committed (`PERF-12`).
+  stale `data/meta.json` `source_commits["unpolar-inference"]` behind watched changes in
+  `unpolar-inference` still fails strict `verify_performance_sync.py all` until
+  re-synced and committed.
 
 ## Seeded deviations
 
 On disposable branches:
 
 - Skip reading `docs/measurements/` diffs in the watcher: B2 fails.
-- Accept a stale `source_commit` in `data/meta.json`: A1 fails.
+- Accept a stale `source_commits["unpolar-inference"]` in `data/meta.json` in strict mode: A1 fails.
 
 ## Stop conditions
 

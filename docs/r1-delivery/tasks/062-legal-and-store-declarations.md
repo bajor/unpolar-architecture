@@ -38,7 +38,9 @@ status: Planned
    (with on-device-only settings/filters and Privacy Manifest disclosures in
    `PrivacyInfo.xcprivacy`). Keep the release and tier scope
    aligned with [section 25](../../25-roadmap.md#254-releases-after-bootstrap).
-   Record the owner's legal review decisions.
+   Verify the R1 Free [section 31.9](../../31-privacy-consent-and-legal-notices.md#319-processing-authority-and-external-admission)
+   release assessment record (controller/local-processing roles and bases)
+   required by `LEGAL-01`, and record the owner's legal review decisions.
 
 ## Verification and evidence
 
