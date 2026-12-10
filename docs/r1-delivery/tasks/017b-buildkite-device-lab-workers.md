@@ -2,7 +2,7 @@
 id: "017b"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["017a"]
+depends_on: ["017a", "P15"]
 status: Planned
 ---
 # 017b. Provision self-hosted Buildkite `device-lab` and `release` workers

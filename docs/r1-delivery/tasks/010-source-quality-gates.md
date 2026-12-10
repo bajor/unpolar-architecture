@@ -2,7 +2,7 @@
 id: "010"
 trail: B
 repository: et/unpolar/unpolar
-depends_on: ["008"]
+depends_on: ["008", "007"]
 status: Planned
 ---
 # 010. Add the basic source-quality gates

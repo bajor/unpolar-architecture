@@ -2,7 +2,7 @@
 id: "012"
 trail: B
 repository: et/unpolar/unpolar
-depends_on: ["009", "010", "011"]
+depends_on: ["009", "010", "011", "P15"]
 status: Planned
 ---
 # 012. Generate release-aware Buildkite checks

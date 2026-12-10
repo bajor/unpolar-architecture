@@ -27,7 +27,7 @@ task 024 and the build-once part of task 063.
 - Owner authorization for signing, App Store Connect records and TestFlight.
 - Parallel branch: Group A (`001`) lives in `et/unpolar/unpolar-architecture`
   and does not depend on this task, while `008` in `et/unpolar/unpolar`
-  depends on `P15`, so a missing signing route blocks only this task, `063`,
+  depends on `P08` (and `012` on `P15`), so a missing signing route blocks only this task, `063`,
   and `065` (`078a` and `079` depend on `017b`, not `P17`).
 
 ## Deliver
