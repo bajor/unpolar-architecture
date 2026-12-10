@@ -22,7 +22,10 @@ status: Planned
    fast-check dependencies for current browser targets.
 2. Bundle minimal background, popup and inert content entry points into the signed
    extension, declaring `"storage"` in `manifest.json` (`browser.storage.session`
-   accessed solely from trusted background/popup contexts). Do not extract a
+   accessed solely from trusted background/popup contexts), extension toolbar
+   icons (`icons` + `action.default_icon` in `manifest.json`), and EN/PL
+   localization scaffolding (`_locales/{en,pl}/messages.json` +
+   `"default_locale": "en"` in `manifest.json`). Do not extract a
    real site's content yet.
 3. Add build-metafile size reporting with enforced PERF-04 byte caps and
    TypeScript formatting/lint checks (`FMT-01`, `LINT-01`) in `make check-fast`,

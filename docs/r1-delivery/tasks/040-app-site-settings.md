@@ -22,8 +22,10 @@ status: Planned
    platforms, using the generated site catalog and authoritative stored revisions.
 2. Present the same declared read scopes and R1 filtering states as the popup.
    Surface expected-revision conflicts and unsupported/denied Safari access clearly.
-3. Persist through the existing adapter; do not create an app-private preference
-   copy or promise immediate app-to-page push unsupported by task 023.
+3. Persist through the existing adapter; localize all Settings labels and
+   accessibility help text in `Localizable.xcstrings` (`en`, `pl`); do not
+   create an app-private preference copy or promise immediate app-to-page push
+   unsupported by task 023.
 4. The collection switch waits for collection ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)).
 5. **[user requirement, 2026-12-06]** Show this device's `DecisionSettings`
    in Settings: the timeout, the window of posts below the screen and the result

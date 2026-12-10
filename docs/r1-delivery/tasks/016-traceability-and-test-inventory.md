@@ -27,9 +27,10 @@ status: Planned
    instead of silently accepting a smaller suite. Connect removed-test results
    to task 013's existing POL-01 block and verify an actual removed test
    requires maintainer approval.
-3. Expose `make check-repo` (`TRACE-01`, `TINV-01`, `BDD-01`, `CHG-01`) as the
-   maintained repository check used both locally and by the unconditional CI
-   traceability step. Preserve explicit failure on malformed/unreadable inputs.
+3. Extend `008`'s `make check-repo` with `TRACE-01` and `TINV-01` alongside
+   `BDD-01` and `CHG-01` as the maintained repository check used both locally
+   and by the unconditional CI traceability step. Preserve explicit failure on
+   malformed/unreadable inputs.
 
 ## Verification and evidence
 

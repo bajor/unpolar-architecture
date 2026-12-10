@@ -30,8 +30,10 @@ Every behavioral check carries `@task-025` and runs on the small nonempty fixtur
 targets and the bounded state-machine fixture.
 
 - **B1.** Given a TypeScript and a Swift fixture target, each with a
-  behavioral mutant that its assertion detects, when MUT-01 runs, then each
-  mutant is reported killed by that assertion.
+  behavioral mutant that its assertion detects, when MUT-01 runs, then the
+  TypeScript mutant is killed (`stryker`) and the Swift mutant runs under
+  task `025`'s `muter` qualification (`soft_fail: true` until qualified
+  against Swift 6.3.3 `@Test` per ADR-0064).
 - **B2.** Given a compile-invalid mutant, when MUT-01 runs, then it is not
   counted as killed.
 - **B3.** Given a mutation run that times out, when the required validation
@@ -40,7 +42,7 @@ targets and the bounded state-machine fixture.
   FORM-01 runs, then it reports a counterexample; given a model that explores
   zero states, then FORM-01 fails.
 - **B5.** Given the generated `unpolar-nightly` selection, when the committed
-  `steps.yml` drops the nightly MUT-01 or FORM-01 step of a registered canary,
+  `nightly.yml` drops the nightly MUT-01 or FORM-01 step of a registered canary,
   then GEN-01 fails naming the step a fresh generation writes (while PR builds
   remain unblocked per ADR-0064).
 
@@ -60,7 +62,7 @@ On disposable branches:
 
 - Count a compile error as a kill: B2 fails.
 - Let a run with zero explored states pass: B4 fails.
-- Make GEN-01 skip comparing the committed `steps.yml` with a fresh
+- Make GEN-01 skip comparing the committed `nightly.yml` with a fresh
   generation: B5 fails.
 
 ## Acceptance

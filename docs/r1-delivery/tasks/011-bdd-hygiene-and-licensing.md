@@ -49,6 +49,10 @@ Every behavioral check carries `@task-011`; B3 and B4 also carry
 - **A2.** Given a diff that edits `licenses.yaml`, when the protected-path
   policy check runs on it, then it reports the register as protected
   ([section 20.4](../../20-enforcement.md#204-protected-paths)).
+- **A3.** Given `licenses.yaml` and the root dependency lockfiles, when
+  `tools/repo gen-acknowledgements` runs, then generated Acknowledgements
+  match every approved dependency notice and fail on a missing or unattributed
+  entry (`GEN-01`).
 
 ## Seeded deviations
 
@@ -61,4 +65,4 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B5, A1, A2 and the deviations above.
+B5, A1 to A3 and the deviations above.

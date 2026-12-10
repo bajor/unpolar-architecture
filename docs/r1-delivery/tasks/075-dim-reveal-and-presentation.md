@@ -33,7 +33,7 @@ status: Planned
    converted to `ContinuousClock.Instant` in Swift; decoupled from cold-start
    `Warmup(token)` so visible items still in the viewport when cold `Warmup`
    completes receive a fresh `5,000 ms` `ADR-0057` decision window while the
-   popup shows `Warming up` during warmup), apply a decision
+   popup shows `Warming up` (`SiteStatus.Paused(warmingUp)`) during warmup), apply a decision
    for a post below the viewport as soon as it arrives (so the post scrolls in
    dimmed or not), cache late post-timeout decisions without dimming a post
    already visible past `timeout`, and synchronously strip dimming via `WeakMap`
@@ -42,15 +42,18 @@ status: Planned
    dropped background channel (`fail-open`,
    [section 29.9.1](../../29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache),
    [ADR-0064](../../adr/0064-architecture-review-hardening.md)), and persist
-   manual reveals across same-session page reloads in a bounded per-origin/per-tab
-   LRU of opaque `(siteId, itemId)` keys routed via `RevealItem` /
+   manual reveals across same-session page reloads in a bounded per-tab/per-origin
+   LRU of opaque `(incognito, tabId, origin, siteId, itemId)` keys routed via `RevealItem` /
    `GetRevealedItems` through the background script into `browser.storage.session`
    (MV3 `TRUSTED_CONTEXTS` only — never accessed directly from the content
-   script; zero raw text, private-browsing isolated,
+   script; zero raw text; because Safari uses `spanning` Private Browsing,
+   partition by `(sender.tab.incognito, sender.tab.id, origin)` and purge closed/incognito
+   tab entries in `tabs.onRemoved`,
    [section 6](../../06-plugin-architecture.md#activation-on-a-page)). Show both
    the covering filter domain name (`RegistrableDomain`) and the covering
    question name (`QuestionDefinition.question`) via `PresentationCommand`
-   (`action: dim | clearDim | revealAll`) and require `event.stopPropagation()` +
+   (`action: dim | clearDim | revealAll`), localize reveal/label strings in
+   `_locales/{en,pl}/messages.json`, and require `event.stopPropagation()` +
    `event.preventDefault()` on Reveal button `pointerdown`/`click`/`keydown`
    handlers so X's `<article>` React handler does not navigate to `/status/<id>`. Add ESLint `FILTER-01` lint rules to
    `make check` banning any TypeScript probability-vs-threshold comparison.

@@ -43,6 +43,7 @@ architecture, so later tasks can give each one its own checks and changelog.
    | `platform-web-extension` | `platform/web-extension/` | platform |
    | `shared-contracts` | `shared/contracts/` | shared |
    | `perf` | `perf/` | perf |
+   | `docs` | `docs/` (including read-only synced `docs/architecture/`) | docs |
 
 2. Verify that synced `docs/architecture/05-monorepo.md` section 5.3 already
    records the `platform/apple/shared/`, `platform/apple/ios/`, and

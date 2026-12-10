@@ -22,9 +22,12 @@ status: Planned
    Extend task P01's already-connected pipeline; keep its unconditional validation,
    POL-01/PKG-01 block and task P15's evidence steps active while adding
    generated module jobs.
-2. Run current repository checks unconditionally as specified (`make check-all-portable`
+2. Run current repository checks unconditionally as specified (`make check-fast-portable`,
+   `make check-fast-swift` with Swift/Apple `if_changed`, `make check-all-portable`,
    and `make check-all-macos` targets); introduce target jobs (`make module-check`,
-   `tools/repo policy-gate`) when real target/check implementations exist, and
+   `tools/repo policy-gate`, fan-in `check-behavioral-evidence` verifying
+   uploaded test result artifacts on exact `BUILDKITE_COMMIT`, and host PR `DEC-01`)
+   when real target/check implementations exist, and
    provision the scheduled `.buildkite/nightly.yml` (`unpolar-nightly`) pipeline
    shell that tasks 025 and P11/061b plug `MUT-01`, `FORM-01` and `STYLE-01`
    into. Do not copy R2 Premium steps.

@@ -24,7 +24,10 @@ status: Planned
    (`NSPrivacyAccessedAPICategoryFileTimestamp` `C617.1` and
    `NSPrivacyAccessedAPICategorySystemBootTime` `35F9.1`, `NSPrivacyTracking = false`)
    across app, extension, `DecisionKit`, and `UnpolarBundledModel.framework`
-   `PrivacyInfo.xcprivacy` manifests (`ITMS-91053`), age-rating answers, and
+   `PrivacyInfo.xcprivacy` manifests (`ITMS-91053`), App Store packaging assets
+   and Info.plist compliance keys (`AppIcon`, `UILaunchScreen`,
+   `ITSAppUsesNonExemptEncryption = NO`, `LSApplicationCategoryType`, Safari
+   `manifest.json` icons, EN/PL localization parity), age-rating answers, and
    the current App Privacy record.
 3. After reconciling `platform/apple/shared/legal/` texts, trigger an explicit
    rebuild and republish of `github.com/bajor/unpolar` (the task `061a` site) so

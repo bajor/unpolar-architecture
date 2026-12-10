@@ -64,6 +64,10 @@ Every behavioral check carries `@task-078a`.
   entry stays valid.
 - **A3.** Given an entry, when its fields are read, then it holds no device
   identifier, no quality score and no comparison between models (HIST-01).
+- **A4.** Given a `device-lab` run of `unpolar-inference` and a product
+  device step targeting the same floor device simultaneously, when both start,
+  then the second waits on task `017a`'s shared per-device OS lockfile until
+  the first releases it (`@device`, moved from `078-bdd` after `017b`).
 
 ## Seeded deviations
 
@@ -77,4 +81,4 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B6, A1 to A3 and the deviations above.
+B6, A1 to A4 and the deviations above.

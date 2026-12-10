@@ -43,8 +43,12 @@ task 024 and the build-once part of task 063.
    (`DEC-01`) into the macOS pipeline once `072a` pins `DecisionKit` (and
    `DEC-03` activates only in R2 per `ADR-0061`).
 2. Build once per section 24.1: `make release-archive`, `tools/repo
-   release-payload` / task P16 manifest seal, `make release-validate`, and
-   `make release-upload`, verifying the sealed payload at the start of every
+   release-payload` / task P16 manifest seal, `make release-validate`
+   (including `AppIcon`, `UILaunchScreen`, `ITSAppUsesNonExemptEncryption`,
+   `LSApplicationCategoryType`, and `manifest.json` icons),
+   `make release-upload`, and `make release-submit` (behind the `approve`
+   maintainer block for task `065`, qualified via fixture/dry-run here),
+   verifying the sealed payload at the start of every
    later step. Signing runs only on the release queue; PR workers hold no
    signing material.
 3. Publish the sealed export to TestFlight with the task P16 notes. App Store

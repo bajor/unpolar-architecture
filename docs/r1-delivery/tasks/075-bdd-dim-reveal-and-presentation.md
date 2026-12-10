@@ -38,7 +38,10 @@ Every behavioral check carries `@task-075`; B1 to B4 also carry
   late post-timeout decision is cached without dimming a post already visible
   past `timeout` (ADR-0064 decisions 5 and 12).
 - **B2.** Given a dimmed item, when the user reveals it and reloads the page
-  within the session, then it stays revealed.
+  within the session, then it stays revealed; when revealed in a Safari
+  Private Browsing tab (`incognito === true`) and that tab closes (`tabs.onRemoved`),
+  then its `(incognito, tabId, origin)` LRU entries are purged and never leak to
+  normal tabs or new private tabs.
 - **B3.** Given an item whose decision is missing, stale or unavailable,
   when the page shows it, then it is not dimmed.
 - **B4.** Given a presentation command for an older generation that arrives

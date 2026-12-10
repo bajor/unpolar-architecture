@@ -42,7 +42,9 @@ Every behavioral check carries `@task-066c`.
 - **B4.** Given the package at the commit under test, when built and resolved
   via `swift package resolve` / `xcodebuild -resolvePackageDependencies`, then
   it provides `DecisionContract`, `ModelAdmission`, `BasalRuntime`,
-  `ModelPreparation`, and the `decisions` / `bench` targets, and its observed
+  `ModelPreparation` (plus `DecisionKit`'s `PrivacyInfo.xcprivacy` resource
+  bundle declaring `C617.1`, `35F9.1`, `NSPrivacyTracking = false`), and the
+  `decisions` / `bench` targets, and its observed
   resolution route over `github.com/bajor/unpolar-inference-releases` (primary
   HTTPS mirror) and `entire://` (local dev, ADR-0067) is recorded.
 - **B5.** Given a fixture history in which a merge to `main` raises

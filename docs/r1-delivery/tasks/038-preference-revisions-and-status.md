@@ -28,12 +28,18 @@ status: Planned
    collection ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)).
    Persist through the protected store.
 2. Compute status from current consent, activation choices, available Safari access
-   information and plugin health.
+   information and JS-reported `pluginHealth` (`ReportPluginHealth` cached per tab
+   by background and passed to `GetSiteStatus(safariAccess, pluginHealth)`).
+   Handle `MarkSeen(SiteId[])` as a control message outside the serial inference
+   executor so newly added sites clear their "New" badge without committing a
+   configuration revision.
    Preserve unknown future IDs as inactive.
-3. Report `SiteStatus` including `Paused(needsPreparation)` and
+3. Report `SiteStatus` including `Paused(needsPreparation | warmingUp)`,
+   `Off` ordered before `ModelUnavailable(reason)`, and
    `ModelUnavailable(reason)` from [section 7](../../07-module-catalog-contracts.md#important-boundaries)
    and [section 30.6](../../30-inference-placement.md#306-lifecycle-fallback-and-recovery)
-   so a missing preparation stamp or governor pause is surfaced truthfully.
+   so a missing preparation stamp, cold warmup (`Warming up`), or governor pause
+   is surfaced truthfully while user-disabled sites remain `Off`.
 
 ## Verification and evidence
 
@@ -51,6 +57,6 @@ Unspecified defaults return to task 001.
 ## Acceptance
 
 One revisioned state determines R1 filtering activation and `SiteStatus`
-(including `Paused(needsPreparation)` and `ModelUnavailable`) consistently for
+(including `Paused(needsPreparation | warmingUp)` and `Off` before `ModelUnavailable`) consistently for
 both UIs, with explicit stale-write handling, every site on by default and no
 lost explicit off.

@@ -48,7 +48,7 @@ product code (`HANDOFF.md` anti-drift priority).
      suppressions: `swiftlint:disable`, `eslint-disable`, `# noqa`, `# type: ignore`).
 2. Register `.agents/skills/verify-r1-boundaries/SKILL.md` in the protected
    `verification_skills` registry (`SKL-02`, protected by `POL-01` from `P03a`)
-   and list `verify-r1-boundaries` under `local_skills` in `skills.lock.json`.
+   and list `.agents/skills/verify-r1-boundaries` under `local_skills` in `skills.lock.json`.
 3. Verify root `AGENTS.md` in `et/unpolar/unpolar` (`## Before you say you are
    done`) mandates running `verify-r1-boundaries` before every push.
 

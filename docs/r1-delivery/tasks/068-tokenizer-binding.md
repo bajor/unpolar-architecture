@@ -26,9 +26,11 @@ status: Planned
    re-runs this same check on `pico-t` once derived), and every format-2 option
    code is one token of it.
 3. Reject a tuple whose tokenizer bytes do not match the manifest digest.
-4. Expose a lightweight `vocab_only` prompt-token counter API on `DecisionKit`
-   (loading only the tokenizer, zero weights and zero Metal shaders) so the
-   app's `PromptFitPort` (tasks 072a, 073 and 074) can compute exact rendered
+4. Expose a lightweight pure-Swift BPE prompt-token counter API on `DecisionKit`
+   reading `tokenizer.json` / mapped vocabulary (zero GGUF weights file required
+   and zero Metal shader initialization, verified 1:1 against `llama.cpp` by
+   `TOK-01`, so `swift test` and headless `macos-26-medium` succeed without GPU)
+   so the app's `PromptFitPort` (tasks 072a, 073 and 074) can compute exact rendered
    format-2 token overhead and post-token allowance for live editor counters
    and mandatory filter-save validation ([ADR-0064](../../adr/0064-architecture-review-hardening.md)
    decision 6).

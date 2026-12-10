@@ -29,25 +29,25 @@ as local workflows, under the [inline test protocol](../bdd-follow-ups.md).
 
 Every behavioral check carries `@task-P15`.
 
-- **B1.** Given the `unpolar` pipeline files, when they are read, then they
-  hold active steps for the changelog check, linked native behavioral tests
-  (`make check` / `BDD-01`), and nightly/release `visual-check` (`STYLE-01`),
-  plus the generator template for `main`/nightly/release/`perf/*` `device-lab`
-  checks (`floor-mobile` + `floor-mac`, ADR-0065; activated on `main` in
-  `017b`); no step sets `soft_fail`, and standalone verification-history files
-  are absent.
+- **B1.** Given the `unpolar` PR pipeline files produced by task `P15`, when
+  they are read, then they hold active steps for the changelog check
+  (`check-changelog`) and linked native behavioral tests
+  (`check-behavioral-coverage` / `BDD-01`), plus the generator template for
+  `main`/nightly/release/`perf/*` `device-lab` checks (`floor-mobile` +
+  `floor-mac`, ADR-0065; activated on `main` in `017b`); no blocking
+  R1-Essential step sets `soft_fail` (`STYLE-01` nightly/advisory is added
+  later in `012`/`P11`), and standalone verification-history files are absent.
 - **B2.** Given a missing changelog entry or a failing linked native behavioral
   test, when the `make` targets those steps call run on each, then each fails
   naming its rule and file.
-- **B3.** Given a missing `floor-mobile` record in a fixture perf-branch run,
-  when the device-record target runs, then it fails naming the device
-  (`floor-mobile`).
+- **B3.** *(Moved to `018-bdd` B4 and `P09`, which create and enforce `make check-r1-performance`.)*
 - **B4.** Given a clean change, when every applicable PR step's target runs on
   it, then each passes (and a docs-only change skips `device-lab` steps cleanly).
 - **B5.** Given the `device-lab` step template (`017b` activates live queue
   execution), when it generates selections for delivered workload cases and
-  `@device` tests of the affected closure, then the generated command acquires
-  task `017a`'s per-device OS lockfile for each device it uses (`@device`).
+  `@device` tests of the affected closure, then the generated command template
+  includes task `017a`'s per-device OS lockfile acquisition for each device it
+  uses (live lockfile execution is tested in `017a` and `017b` B2).
 - **B6.** Given fixture changes to a module that has a `@device` test and to
   one that has none, when the `device-lab` selection command lists what it will
   run, then it selects only that module's `@device` tests (`BDD-01`).
@@ -67,11 +67,10 @@ On disposable branches:
 
 - Set `soft_fail` on the behavioral-coverage step: B1 fails.
 - Inline the changelog check in the pipeline file: A1 fails.
-- Let the device-record target accept a missing `floor-mobile` record: B3 fails.
 - Make the `device-lab` step run workload cases only, ignoring `@device` tests:
   B6 fails.
 
 ## Acceptance
 
-The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B6, A1, A2 and the deviations above.
+The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1, B2,
+B4 to B6, A1, A2 and the deviations above.

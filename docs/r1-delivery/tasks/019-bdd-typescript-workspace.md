@@ -35,9 +35,10 @@ Every behavioral check carries `@task-019`; B2 also carries `@REQ-SITE-CHOICE`.
   the no-site state is explicit.
 - **B3.** Given the same source built twice, when the two metafile size
   reports are compared, then they are identical.
-- **B4.** Given the built signed extension, when its resources are listed,
-  then every resource is declared, and none is a remote script or a download
-  at run time.
+- **B4.** Given the built signed extension, when its resources and `manifest.json`
+  are listed, then every resource is declared, `icons` / `action.default_icon`
+  and `_locales/{en,pl}/messages.json` (`default_locale: "en"`) are present,
+  and none is a remote script or a download at run time.
 - **B5.** Given a fixture adapter that reads `localStorage`, `sessionStorage`,
   `browser.storage.local`, or `browser.storage.sync`, or accesses
   `browser.storage.session` outside the dedicated trusted-background reveal-LRU

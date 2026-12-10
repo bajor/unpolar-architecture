@@ -23,8 +23,10 @@ status: Planned
    message, the language rule, the zero-width-space neutralization of special
    tokens, the option codes and their single-token check at load, the float32
    readout of the code logits at the last position, the calibration temperatures,
-   the `noul`, `choice` and `score` answers, and deterministic state-token
-   capping (`BUDGET-04` / `DEC-02`) when dense Unicode exceeds `n_ctx`. Format-2
+   the `noul`, `choice` and `score` answers, canonical `<= n_batch` (512 tokens)
+   prefill chunking (`llama_decode` fails above `n_batch`), and deterministic
+   once-per-item state-token capping (`BUDGET-04` / `DEC-02`) to `min_post_token_allowance`
+   / `n_ctx - max_filter_tokens` when dense Unicode exceeds `n_ctx`. Format-2
    rules are pure functions; the llama.cpp calls are an adapter.
 2. Vendor the DEC-01 golden prompts from the pinned basal tag into
    `contract/basal-format2/` and add the
@@ -37,7 +39,7 @@ status: Planned
 
 ## Verification and evidence
 
-DEC-01: the golden prompts match basal's own renderer exactly for each shipped model's files, and the unmodified `basal-selfcheck` at the pinned tag passes with its default gate against the shipped stock `pico` reference on the local Metal-capable Mac (`device-lab` CI enforcement activates in `078`/`078a` after `017b`). Calibration and answer assembly have unit tests against FORMAT2 sections 5 to 7.
+DEC-01: the golden prompts match basal's own renderer exactly for each shipped model's files, and the unmodified `basal-selfcheck` at the pinned tag passes with its default gate against the shipped stock `pico` reference on the local Metal-capable Mac (`device-lab` CI enforcement activates in `078`/`078a` after `017b`). Calibration, answer assembly, and `<= n_batch` prefill chunking (>512-token fixtures: 588 tokens on iOS, >1,024 tokens on macOS) have unit tests against FORMAT2 sections 5 to 7.
 
 ## Stop conditions
 

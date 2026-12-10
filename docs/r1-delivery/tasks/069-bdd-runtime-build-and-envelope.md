@@ -61,10 +61,12 @@ Every behavioral check carries `@task-069`; B1 to B4 and B6 to B8 also carry
   build entries are read, then they name the pinned llama.cpp tag and,
   beside it, the digest of each slice the build produced: both iOS slices,
   the Mac slice and the CPU reference.
-- **A2.** Given the package's products, when the libraries each one links
-  are listed, then DecisionKit links the Metal-free build on iOS and the
+- **A2.** Given the package's products and privacy manifest, when the
+  libraries each one links and `DecisionKit`'s `PrivacyInfo.xcprivacy` are
+  listed, then DecisionKit links the Metal-free build on iOS and the
   Metal build on macOS, the CPU reference reaches no DecisionKit product,
-  and no executable links both Mac builds
+  no executable links both Mac builds, and `PrivacyInfo.xcprivacy` declares
+  the required reasons (`C617.1`, `35F9.1`, `NSPrivacyTracking = false`)
   ([ADR-0037](../../adr/0037-inference-repository.md) decision 2).
 
 ## Seeded deviations

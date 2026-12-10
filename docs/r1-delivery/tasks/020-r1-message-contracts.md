@@ -18,17 +18,21 @@ status: Planned
 
 ## Deliver
 
-1. Define R1 inference, settings, consent-status, `Activated`, `Warmup(token)`
-   (dedicated native warmup message holding `NSExtensionContext` open up to
-   `load_warmup_timeout_ms` during cold load), `Window` (piggybacked in
-   `ItemBatch`), `Supersede`, `GetSiteStatus(safariAccess, pluginHealth)`
-   (including `SiteStatus.Paused(locked)`), `ReportPluginHealth`,
-   `RevealItem` / `GetRevealedItems` (session reveal LRU), and
-   `PresentationCommand` (`action: dim | clearDim | revealAll`, plus
-   re-submission on `reEvaluateCached`) message shapes in
-   `shared/contracts`, including IDs, 5-field R1 combined effective revisions (strictly
-   monotonic `previousRevision + 1` on reset, no `resetEpoch`), `filterRevision`,
-   `modelGeneration`, correlation, relative `remainingMs` deadlines and limits
+1. Define R1 inference, settings, consent-status, JS↔Native messages
+   (`Activated`, `Warmup(token)` keeping `NSExtensionContext` open on iOS/iPadOS
+   under a short ~3 s sync cap if Safari serializes `sendNativeMessage` and up
+   to `load_warmup_timeout_ms` on macOS, `ItemBatch` with piggybacked `Window`,
+   `Supersede`, control messages `GetSiteStatus(safariAccess, pluginHealth)`,
+   `SetSiteFiltering`, `SetFiltering`, `MarkSeen(SiteId[])` bypassing the
+   serial inference executor, plus `SiteStatus.Paused(locked | warmingUp)` and
+   `Off` ordered before `ModelUnavailable`), and JS↔JS extension messages
+   (`Activated`, `SiteStateChanged`, `ReportPluginHealth`,
+   `RevealItem` / `GetRevealedItems`, `PresentationCommand` with
+   `action: dim | clearDim | revealAll`, plus re-submission on
+   `reEvaluateCached`) in `shared/contracts`, including IDs, 5-field R1
+   combined effective revisions (strictly monotonic `previousRevision + 1` on
+   reset, no `resetEpoch`), `filterRevision`, `modelGeneration`, correlation,
+   relative `remainingMs` deadlines and limits
    ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md),
    [ADR-0064](../../adr/0064-architecture-review-hardening.md)).
 2. Handwrite strict Swift/TypeScript decoding and shared golden fixtures. Keep

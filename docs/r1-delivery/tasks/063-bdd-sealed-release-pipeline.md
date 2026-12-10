@@ -42,9 +42,10 @@ Every behavioral check carries `@task-063`.
   `training-export`, `device-sync`, training or Premium dependency, a CloudKit
   framework or an iCloud entitlement, any `optional_host_permissions` entry in
   the extension manifest, or a model asset other than the platform's scheduled
-  prebuilt default, when `tools/repo check-release` inspects it, then it fails
+  prebuilt default, when `tools/repo check-release` and
+  `make check-security MODE=r1-release PAYLOAD=...` inspect it, then each fails
   naming the module, entitlement, manifest key or asset, while the decision
-  runtime and the prebuilt defaults pass (REL-01, SITE-01,
+  runtime and the prebuilt defaults pass (REL-01, SEC-01, SITE-01,
   [ADR-0055](../../adr/0055-inference-only-until-dss-2027.md),
   [ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md),
   [ADR-0064](../../adr/0064-architecture-review-hardening.md)).

@@ -37,10 +37,14 @@ B2 carries `@REQ-FREE` and `@REQ-NO-COLLECTION`.
   container holds no collected record, and the app makes no external
   request.
 - **B3.** Given the archive's products, when membership, nested extensions,
-  `UnpolarBundledModel.framework`, and entitlements are inspected, then they
-  hold the approved platform App Group IDs (`group.app.unpolar.shared` on
-  iOS/iPadOS; `$(TeamIdentifierPrefix)app.unpolar.shared` on macOS) and
-  `26.0` deployment targets (`DEV-01`), no model weights yet, and no Premium or
+  `UnpolarBundledModel.framework`, `Info.plist`, and entitlements are inspected,
+  then they hold the approved platform App Group IDs (`group.app.unpolar.shared`
+  on iOS/iPadOS; `$(TeamIdentifierPrefix)app.unpolar.shared` on macOS),
+  `26.0` deployment targets (`DEV-01`), `AppIcon.appiconset`, `UILaunchScreen`
+  (iOS/iPadOS), `ITSAppUsesNonExemptEncryption = NO`, `LSApplicationCategoryType`
+  (macOS), `Localizable.xcstrings` (`en`, `pl`), valid `PrivacyInfo.xcprivacy`
+  manifests (`C617.1`, `35F9.1`, `NSPrivacyTracking = false`) on app, extension,
+  and `UnpolarBundledModel.framework`, no model weights yet, and no Premium or
   CloudKit/iCloud entitlement (`REL-01`).
 - **B4.** Given a candidate record set without the `floor-mobile` row, when
   `make check-r1-performance` validates it, then it fails naming the

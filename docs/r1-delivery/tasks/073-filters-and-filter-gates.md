@@ -32,9 +32,11 @@ status: Planned
    EN/PL set, at least one hiding and one non-hiding answer, threshold, **and**
    exact prompt-token fit against the device's active tokenizer and `n_ctx`
    supplied via `PromptFitPort` ([ADR-0064](../../adr/0064-architecture-review-hardening.md)
-   decision 6; `PromptFitPort` loads `vocab_only = true` directly from
-   `UnpolarBundledModel.framework`, so live counts and filter-save validation
-   work even before `ModelPreparation` writes a `PreparationStamp`; rejecting drafts leaving fewer than `min_post_token_allowance`
+   decision 6; `PromptFitPort` uses `068`'s pure-Swift BPE counter API over
+   bundled `tokenizer.json` / mapped vocabulary with zero GGUF weights and zero
+   Metal shaders, so live counts and filter-save validation work cleanly in
+   `swift test`, on headless CI, and even before `ModelPreparation` writes a
+   `PreparationStamp`; rejecting drafts leaving fewer than `min_post_token_allowance`
    = `600` `pico-t` tokens from `perf/budgets.yaml` for the post state while
    accepting fitting drafts, enforcing `BUDGET-04`). `DomainFilter` carries no
    separate editable `name` field (UI/accessibility display canonical

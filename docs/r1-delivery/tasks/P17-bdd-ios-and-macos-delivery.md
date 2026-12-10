@@ -66,7 +66,9 @@ Every behavioral check carries `@task-P17`; B2 and B3 also carry
   is built once, the manifest and the notes come from task P16's commands,
   and every step after the seal starts with the payload verification of B1.
 - **A3.** Given both pipelines, when the App Store submission step is read,
-  then it sits behind an owner block step, and no other step submits.
+  then it sits behind an owner block step, invokes `make release-submit`
+  (qualified via fixture/dry-run against a sealed payload), and no other step
+  submits.
 
 ## Seeded deviations
 

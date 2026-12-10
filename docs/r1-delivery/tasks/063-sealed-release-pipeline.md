@@ -21,10 +21,14 @@ status: Planned
 1. Extend task P17's sealed delivery payloads (`unpolar-ios-delivery` and
    `unpolar-macos-delivery`, invoking `.buildkite/release.yml` per platform) with
    `target_release: R1`, `make release-verify`, `tools/repo check-release`
-   (`REL-01`), `make check-device-caps` (`DEV-01`), `make check-conformance`
-   (`DEC-01`), and `make model-size-built` (`MODEL-02` wired into release
-   pipelines here after `071a`). Do not build a second release pipeline or
-   rebuild a payload.
+   (`REL-01`), `make check-security MODE=r1-release PAYLOAD=...` (`SEC-01`,
+   automatically inspecting the sealed archive's entitlements for zero
+   iCloud/CloudKit and zero `com.apple.security.network.client` plus zero
+   diagnostic leaks), `make check-device-caps` (`DEV-01`),
+   `make check-conformance` (`DEC-01`), and `make model-size-built`
+   (`MODEL-02` wired into release pipelines here after `071a`), plus `@release`
+   `BDD-01` verification in `release-verify`. Do not build a second release
+   pipeline or rebuild a payload.
 2. Select the complete R1 release cases, measured budgets and required device rows,
    including human approval blocks. Do not copy full-R2 model/training steps.
 3. Inspect actual packaged modules, resources and entitlements for forbidden

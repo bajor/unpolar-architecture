@@ -24,8 +24,8 @@ prepared, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Behavior checks
 
-Every behavioral check carries `@task-072a`; B3 also carries
-`@REQ-LOCAL-INFERENCE`.
+Every behavioral check carries `@task-072a`; B2 also carries `@REQ-ONE-TRAINING`,
+B3 carries `@REQ-LOCAL-INFERENCE`, and A5 covers `gen-acknowledgements`.
 
 - **B1.** Given a `Package.resolved` that pins DecisionKit at a revision
   that is not a tag, when `tools/repo check-pins` runs, then it fails naming
@@ -62,6 +62,10 @@ Every behavioral check carries `@task-072a`; B3 also carries
 - **A4.** Given a change that moves the DecisionKit pin, when the
   protected-path policy runs on it, then the build waits for a maintainer
   ([section 20.4](../../20-enforcement.md#204-protected-paths)).
+- **A5.** Given the pinned `DecisionKit` / `llama.cpp` notices and `011`'s
+  `tools/repo gen-acknowledgements`, when Acknowledgements are regenerated,
+  then `DecisionKit` / `llama.cpp` attributions appear without hand-edited
+  drift (`GEN-01`).
 
 ## Seeded deviations
 

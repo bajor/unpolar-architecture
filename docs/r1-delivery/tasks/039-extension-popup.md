@@ -29,8 +29,10 @@ status: Planned
    `Unavailable(needsPreparation)` by setting and clearing the Safari toolbar
    badge via `browser.action.setBadgeText(...)` (wired to real `ModelPreparation`
    in task `072a`).
-3. Use R1 filtering language; distinguish unsupported pages and unfinished plugin
-   state. Do not expose model, training, sync or export controls.
+3. Use R1 filtering language with all user-facing strings localized in
+   `_locales/{en,pl}/messages.json`; distinguish unsupported pages and
+   unfinished plugin state. Do not expose model, training, sync or export
+   controls.
 
 ## Verification and evidence
 

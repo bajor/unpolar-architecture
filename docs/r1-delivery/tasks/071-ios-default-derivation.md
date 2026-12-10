@@ -26,8 +26,11 @@ status: Planned
    repository on 2026-12-06 by
    [ADR-0055](../../adr/0055-inference-only-until-dss-2027.md) and defined in
    [section 8.10](../../08-ml-architecture.md#810-one-training-derived-ios-model)):
-   keep all 256 byte tokens, 33 control tokens, 255 format-2 codes, **every**
-   Polish-diacritic token (`ąćęłńóśźżĄĆĘŁŃÓŚŹŻ`) plus parent BPE merge closure,
+   keep all 256 byte tokens, 33 control tokens, 255 format-2 codes, Polish-diacritic
+   tokens (`ąćęłńóśźżĄĆĘŁŃÓŚŹŻ`) restricted to tokens whose letters belong
+   strictly to the EN/PL alphabet ([ADR-0053](../../adr/0053-english-and-polish-filters.md),
+   bounded by an explicit cap so foreign `ó` tokens from Spanish/Vietnamese do
+   not crowd out Polish/English ASCII subwords) plus parent BPE merge closure,
    and fill the remaining budget up to 40,000 tokens in merge-rank order with
    ASCII/Latin English subwords and parent merges (`<= 600 MB` cap, zero
    external corpus needed under `LIC-01`), slice Q8_0 embedding rows, and write
@@ -57,10 +60,12 @@ status: Planned
    ([ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md),
    owner decision 2026-12-10: no Hugging Face upload in R1 because R1 has no
    project-trained models), and extend `069`'s `fetch-model` helper in
-   `et/unpolar/unpolar-inference` so tasks `078`/`078a`/`071a` fetch both
-   digest-pinned stock `pico` and `pico-t` from
+   `et/unpolar/unpolar-inference` so tasks `078`/`078a` fetch digest-pinned
+   stock `pico` read-only from upstream Hugging Face and `pico-t` from
    `github.com/bajor/unpolar-inference-releases` without waiting on product
-   tasks. (Task `078` generates and publishes the final R1 manifests for `pico-t`
+   tasks (product task `071a` fetches both in `et/unpolar/unpolar` via its own
+   `tools/repo fetch-artifact --from-lock perf/bundled-models.lock.json`).
+   (Task `078` generates and publishes the final R1 manifests for `pico-t`
    and stock `pico` once `contract/profiles.yaml` has real `runtime_envelope_sha256`
    and `incremental_load_reservation_bytes`.)
 

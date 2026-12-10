@@ -71,8 +71,9 @@ fixtures, no external Gherkin runner):
 
 ## Architecture checks
 
-- **A1.** Every rule listed under `## Checks before publish` maps 1:1 to a
-  deterministic check function in `verify_inference_contract.py` verified by
+- **A1.** Every rule listed under `## Hard Inference Guardrails (NEVER VIOLATE)` in
+  `agents/unpolar-inference/AGENTS.md` maps 1:1 to a deterministic check function
+  in `verify_inference_contract.py` verified by
   `verify_inference_contract.py --self-test` against positive and negative
   fixtures without mutating repo state.
 

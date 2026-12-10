@@ -33,7 +33,9 @@ status: Planned
    static lint rule rejecting device-model, chip-name, or physical-memory
    queries in app/extension code outside `perf/` ([ADR-0026](../../adr/0026-app-store-device-restriction.md)).
    Walk-through: wire the checks into `make check-fast` (and add `make
-   check-all-portable` / `make check-all-macos` scaffolding extended by `012`);
+   check-fast-portable`, `make check-fast-swift`, `make check-all-portable`,
+   and `make check-all-macos` targets used by `steps.example.yml` /
+   `nightly.example.yml` and extended by `012`);
    do not return success for stubs.
 4. Own `tools/repo check-graph` (DEP-01), including current tooling imports, declared
    edges, forbidden layers and cycles; qualify supported source forms with fixtures.

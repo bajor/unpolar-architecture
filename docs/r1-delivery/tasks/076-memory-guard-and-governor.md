@@ -21,19 +21,24 @@ status: Planned
 
 1. Implement the load guard (first evicting the result cache if resident, then
    checking available memory — `#if os(iOS)` `os_proc_available_memory()`,
-   `#if os(macOS)` `phys_footprint + incremental_load_reservation_bytes <= 730 MB`,
-   `DispatchSource.makeMemoryPressureSource`, and `task_vm_info.limit_bytes_remaining`
+   `#if os(macOS)` `phys_footprint + incremental_load_reservation_bytes <= 730 MB`
+   and `task_vm_info.limit_bytes_remaining`
    only when non-zero and not sentinel `UINT64_MAX`, since macOS without a hard
    Jetsam cap reports `0` and must never permanently pause ML on `0 < 1.3 * reservation` —
-   and `current_footprint` against `incremental_load_reservation_bytes` from the
-   pinned contract and `perf/memory-ledger.yaml`, section 29.9, measured
-   against the post-unload Swift handler footprint and never
-   double-counting `handler-baseline`), the headroom-based between-items
+   using `DispatchSource.makeMemoryPressureSource(eventMask: [.warning, .critical], queue:)`
+   on **both** iOS/iPadOS `.appex` and macOS `.appex` since extensions have no
+   `UIApplication`, and checking `current_footprint` against
+   `incremental_load_reservation_bytes` from `perf/memory-ledger.yaml` and
+   `engine_load_increment_bytes` from `078`, section 29.9, never double-counting
+   `handler-baseline`, and admitting reload via `os_proc_available_memory()` or
+   clean post-reply exit if post-unload heap fragmentation in a long-lived PID
+   exceeds `130 MB` while `os_proc_available_memory() >= 1.3 * reservation`),
+   the headroom-based between-items
    thresholds of [ADR-0064](../../adr/0064-architecture-review-hardening.md)
    decision 2 (drop the result cache on `< 35 MB` available on iOS/iPadOS,
-   macOS memory-pressure warning, or footprint `> cap - 4 MB`; unload the model
-   on `< 20 MB` available on iOS/iPadOS, footprint `>= cap`, or a critical
-   memory warning/pressure event — never flat 80%/90% of 130 MB), and the
+   `DispatchSource` `.warning` pressure, or footprint `> cap - 4 MB`; unload the model
+   on `< 20 MB` available on iOS/iPadOS, footprint `>= cap`, or a `DispatchSource`
+   `.critical` memory pressure event — never flat 80%/90% of 130 MB), and the
    thermal and Low Power Mode pauses.
 2. Implement the atomic in-flight marker inside the App Group `RuntimeState/`
    subdirectory (with `NSFileProtectionCompleteUntilFirstUserAuthentication` so

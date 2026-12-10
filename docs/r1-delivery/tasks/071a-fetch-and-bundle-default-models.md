@@ -32,12 +32,14 @@ resource framework supply the exact platform default to both processes.
    after `078` on GitHub Releases in `github.com/bajor/unpolar-inference-releases`
    (zero Hugging Face upload in R1 per
    [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)).
-2. Implement `tools/repo fetch-artifact` (with local developer and Buildkite
-   cache reuse) that downloads each pinned platform default from its
-   `perf/bundled-models.lock.json` HTTPS source, verifies its SHA-256 digest and
-   license register entry (`LIC-01`, noting stock `DecisionKit` + bundled
-   platform default choice fulfills `@REQ-MODEL-CHOICE` in R1). (`decisions
-   check` wiring moves to task `072a` once `DecisionKit` is pinned.)
+2. Implement `tools/repo fetch-artifact --from-lock perf/bundled-models.lock.json`
+   (with local developer and Buildkite cache reuse; distinct from R2's
+   `--release-url` Ed25519 mode in section 32.4) that downloads each pinned
+   platform default from its `perf/bundled-models.lock.json` HTTPS source,
+   verifies its SHA-256 digest and license register entry (`LIC-01`, noting
+   stock `DecisionKit` + bundled platform default choice fulfills
+   `@REQ-MODEL-CHOICE` in R1). (`decisions check` wiring moves to task `072a`
+   once `DecisionKit` is pinned.)
 3. Package the platform's single read-only model inside an embedded
    `UnpolarBundledModel.framework` (`MACH_O_TYPE = mh_dylib`, native versioned
    macOS bundle `Versions/A/Resources` + symlinks) with a compiled Mach-O `BundledModelMarker`

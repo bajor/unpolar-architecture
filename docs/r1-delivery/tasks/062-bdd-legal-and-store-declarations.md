@@ -35,10 +35,13 @@ and B5 `@REQ-NO-COLLECTION` and `@REQ-FREE`.
   compared with the versioned texts in `platform/apple/shared/legal/`, then each
   digest matches the document set the consent record names, and one changed
   byte fails the check (LEGAL-01).
-- **B2.** Given the app and extension privacy manifests, when they are
-  compared with the required-reason APIs the built code uses, then each such
-  API has an approved reason, and a missing reason fails
-  `make check-apple-submission` (APP-01).
+- **B2.** Given the app, extension, `DecisionKit`, and
+  `UnpolarBundledModel.framework` privacy manifests (`PrivacyInfo.xcprivacy`)
+  plus the bundle `AppIcon`, `UILaunchScreen`, `ITSAppUsesNonExemptEncryption`,
+  `LSApplicationCategoryType`, and Safari `manifest.json` icons, when checked
+  against the built code and Apple submission rules, then every required-reason
+  API and packaging declaration is present and valid, and any missing manifest
+  reason or submission asset/key fails `make check-apple-submission` (APP-01).
 - **B3.** Given the generated Acknowledgements, when they are compared with
   root `licenses.yaml` and the lock files, then every shipped asset and
   dependency has its license text and notice, and a missing notice fails.

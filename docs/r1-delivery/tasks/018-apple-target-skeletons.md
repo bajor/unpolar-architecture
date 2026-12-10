@@ -45,7 +45,12 @@ status: Planned
    `PrivacyInfo.xcprivacy` manifests (`NSPrivacyAccessedAPICategoryFileTimestamp`
    `C617.1`, `NSPrivacyAccessedAPICategorySystemBootTime` `35F9.1`,
    `NSPrivacyTracking = false`) on app, extension, and
-   `UnpolarBundledModel.framework`, and approved deployment targets (`iOS 26.0`,
+   `UnpolarBundledModel.framework`, App Store / Safari packaging scaffolding
+   (`Assets.xcassets/AppIcon.appiconset` for iOS/iPadOS/macOS, `UILaunchScreen`
+   on iOS/iPadOS, `ITSAppUsesNonExemptEncryption = NO` on both platforms, and
+   `LSApplicationCategoryType` on macOS), EN/PL localization catalog
+   scaffolding (`Localizable.xcstrings` for `en` and `pl`, plus `knownRegions`),
+   and approved deployment targets (`iOS 26.0`,
    `iPadOS 26.0`, `macOS 26.0`), matching [section 29.5](../../29-device-performance.md#295-device-coverage)
    and [ADR-0026](../../adr/0026-app-store-device-restriction.md). Use cross-volume-safe
    APFS clonefile (`cp -c "$SRC" "$DST" 2>/dev/null || cp "$SRC" "$DST"`,

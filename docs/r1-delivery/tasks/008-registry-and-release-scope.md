@@ -39,10 +39,11 @@ status: Planned
    training module (deferred to R2 `et/unpolar/unpolar-training`,
    [ADR-0036](../../adr/0036-separate-training-repository.md); no training pin
    exists in R1).
-4. Implement `tools/repo check-release` (`REL-01`), `make check-repo`
-   (`TRACE-01`, `TINV-01`, `BDD-01`, `CHG-01`), and `OSS-01`'s
-   `tools/repo check-open-source`: require Apache-2.0 and reject private Premium
-   repository/credential references in modules, locks and pipelines.
+4. Implement `tools/repo check-release` (`REL-01`), initial `make check-repo`
+   (`CHG-01` and static `BDD-01` tag checks, extended by `016` with `TRACE-01`
+   and `TINV-01`), and `OSS-01`'s `tools/repo check-open-source`: require
+   Apache-2.0 and reject private Premium repository/credential references in
+   modules, locks and pipelines.
 
 ## Verification and evidence
 

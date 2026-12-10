@@ -30,23 +30,25 @@ status: Planned
    and `make check-conformance` (`DEC-01`: `decisions serve` + `basal-selfcheck`
    against the pinned `DecisionKit` on bundled defaults on `floor-mac`) to
    run the pinned `decisions check` on the bundled defaults fetched by task
-   `071a` (`@REQ-MODEL-CHOICE` for R1 stock defaults + `@REQ-MODEL-ATOMIC`,
-   plus `BUDGET-04` bounds in `perf/budgets.yaml`), and measure the full
+   `071a` (`@REQ-MODEL-CHOICE` for R1 stock defaults, `@REQ-MODEL-ATOMIC`,
+   `@REQ-ONE-TRAINING`, plus `BUDGET-04` bounds in `perf/budgets.yaml`), and measure the full
    production Swift `SafariWebExtensionHandler` peak across 3 fresh PIDs on
    `floor-ipad` with a filled 2.0 MB result cache (verifying `>= 6 MB` headroom
    under the 130 MB cap; pulling `O07` into R1 if headroom falls below 6 MB,
-   and finalizing `incremental_load_reservation_bytes` against the measured
-   post-unload Swift handler footprint).
+   consuming `engine_load_increment_bytes` from task `078` and finalizing
+   product `incremental_load_reservation_bytes` in `perf/memory-ledger.yaml`
+   against the measured post-unload Swift handler footprint).
    Add the `decision-engine` entries to `perf/memory-ledger.yaml` so PERF-03
    checks the pinned engine peak, and implement `PromptFitPort` over
-   `DecisionKit`'s `vocab_only` tokenizer API (task 068) for `filter-settings`
-   (tasks 073 and 074).
+   `DecisionKit`'s pure-Swift BPE tokenizer counter API (task 068, zero GGUF
+   and zero Metal shaders) for `filter-settings` (tasks 073 and 074).
 2. In `model-management`, provide `content-filtering`'s policy-free
    `InferencePort` (`withPrefilledState(item: BoundedItem, siteId: SiteId, modelTuple: ModelTuple) { session in session.ask(question: PromptQuestion) -> FilterObservation }`)
    exactly as [section 7](../../07-module-catalog-contracts.md#important-boundaries)
    defines it over `unpolar-inference`'s `DecisionEngine.withStateSession(stateText: String, modelTuple: ModelTuple)`
-   (supporting lazy per-language `seq 0` prefix caching for mixed EN+PL questions on a
-   diacritic-free post under `n_seq_max = 2`, while keeping `model-management` dependent only on
+   (supporting lazy per-language `seq 0` prefix caching under `n_seq_max = 2` for
+   questions on an item, re-prefilling `seq 0` on each EN↔PL language
+   transition, while keeping `model-management` dependent only on
    `shared-contracts` per `DEP-01`) on a process-wide `static let shared`
    singleton in `SafariWebExtensionHandler` (`DecisionEngine`, LRU cache,
    serial executor, `latestActivationToken`) so new `beginRequest(with:)`
@@ -61,14 +63,15 @@ status: Planned
    ([section 9](../../09-data-architecture.md#cache-identity-and-lifetime)),
    never the cover decision.
    Follow [active-tab scheduling](../../30-inference-placement.md#active-tab-scheduling)
-   and handle `Activated` via a dedicated native `Warmup(token)` message whose
-   `NSExtensionContext` stays open up to `load_warmup_timeout_ms` (default
-   15,000 ms) during cold load (returning immediately when resident, or using
-   `023`'s async fallback if Safari serializes `sendNativeMessage`) so
-   iOS/iPadOS never suspends `.appex` mid-load; route control messages
-   (`GetSiteStatus`, `SetSiteFiltering`, `SetFiltering`, `Supersede`) outside
-   the serial inference executor so popup UI never blocks behind `Warmup` or
-   decode ([ADR-0064](../../adr/0064-architecture-review-hardening.md)
+   and handle `Activated` via a dedicated native `Warmup(token)` message: on
+   iOS/iPadOS keep `NSExtensionContext` open during cold load (never return
+   early mid-load and trigger `SIGSTOP`; if Safari serializes `sendNativeMessage`
+   per `023`, cap synchronous `Warmup` at ~3 s for `766.55 ms` `pico-t`), while
+   on macOS bound cold load/shader compilation up to `load_warmup_timeout_ms`
+   (default 15,000 ms, returning immediately when resident); route control
+   messages (`GetSiteStatus`, `SetSiteFiltering`, `SetFiltering`, `MarkSeen`,
+   `Supersede`) outside the serial inference executor so popup UI never blocks
+   behind `Warmup` or decode ([ADR-0064](../../adr/0064-architecture-review-hardening.md)
    decision 5).
 3. Prepare in the containing app at launch through `ModelPreparation`, writing
    only the tiny 5-field `PreparationStamp` (no `OS build` or `app build

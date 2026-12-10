@@ -24,15 +24,18 @@ status: Planned
    without consumer `BoundedItem`/`SiteId` or fixed `language:` parameters;
    inside the session, format 2 resolves EN/PL per `(stateText, question)` and
    maintains the active prefix in `seq 0` under `n_seq_max = 2`, re-prefilling
-   `seq 0` only when language switches EN↔PL so a diacritic-free post with
-   mixed EN+PL questions performs at most 2 prefills and 1 prefill otherwise)
+   `seq 0` on each EN↔PL language transition — at most 1 prefill per contiguous
+   language run; 1 prefill when all questions share a language)
    on one serial session (one load or one item at a time, one
-   sequence per `llama_decode`) so the caller (`content-filtering` via `model-management`) can evaluate
+   sequence per `llama_decode`, canonically chunking prefills over `n_batch` = 512)
+   so the caller (`content-filtering` via `model-management`) can evaluate
    `FilterGate.covers` after each question and exit early on the first match
    without re-prefilling the item state and while keeping `DecisionKit`
    policy-free ([ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)),
-   enforce `BUDGET-04` / `DEC-02` deterministic state-token capping when dense
-   Unicode exceeds `n_ctx`, report the footprint, and unload.
+   enforce `BUDGET-04` / `DEC-02` deterministic **once-per-item** state-token
+   capping before `seq 0` prefill when dense Unicode exceeds `n_ctx` (so
+   recurrent memory never needs a mid-filter partial rollback between questions),
+   report the footprint, and unload.
 2. Decode the template, system message and state once per item and continue each
    question from it by copying the sequence (`llama_memory_seq_cp`); fall back
    to decoding each prompt whole when a model does not support it.
@@ -42,7 +45,7 @@ status: Planned
 
 ## Verification and evidence
 
-MODEL-05's state-reuse case: a reused state's probabilities are within 0.01 of the same prompt decoded from its first token. **[measured, M-2026-11-24]** 0.000e+00 on the Mac and 3.6e-03 on the floor iPad. A deterministic test counts one state decode and one question per filter for each item.
+MODEL-05's state-reuse case: a reused state's probabilities are within 0.01 of the same prompt decoded from its first token. **[measured, M-2026-11-24]** 0.000e+00 on the Mac and 3.6e-03 on the floor iPad. A deterministic test counts one state decode and one question per filter for each item, plus >512-token (`588` iOS / `>1,024` macOS) chunked prefill and dense-Unicode once-per-item cap tests across multi-question sessions.
 
 ## Stop conditions
 

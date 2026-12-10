@@ -7,8 +7,8 @@ status: Planned
 ---
 # P14. Share check scripts and install pre-commit and pre-push hooks
 
-**[user requirement, 2026-11-18]** The same scripts run locally and in Buildkite,
-including `visual-check`. Automate as many applicable `AGENTS.md` rules as
+**[user requirement, 2026-11-18]** The same scripts run locally and in Buildkite
+(`STYLE-01` `visual-check` stays nightly/advisory per `ADR-0064`). Automate as many applicable `AGENTS.md` rules as
 practical so failures are caught before a Buildkite run. This task absorbs task
 014.
 

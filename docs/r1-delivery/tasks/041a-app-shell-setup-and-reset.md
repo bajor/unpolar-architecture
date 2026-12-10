@@ -29,7 +29,8 @@ all local filters and settings.
    local-inference AI Notice, the generated Acknowledgements (from `011`'s
    `tools/repo gen-acknowledgements`, extended for bundled models/engine in
    `071a`/`072a`), and a read-only active model provenance row (populated in
-   task `072a` per section 25.4).
+   task `072a` per section 25.4). Localize all shell navigation, onboarding,
+   model-preparation, and reset strings in `Localizable.xcstrings` (`en`, `pl`).
 2. Add the post-agreement first-run onboarding guide:
    - On macOS, query `SFSafariExtensionManager.getStateOfSafariExtension` and
      offer `SFSafariApplication.showPreferencesForExtension` to open Safari

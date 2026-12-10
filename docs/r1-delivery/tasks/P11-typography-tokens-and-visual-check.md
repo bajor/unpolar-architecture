@@ -37,7 +37,8 @@ preserves accessibility text scaling.
    fixed size that ignores the user's text size. Parse Swift with a maintained
    AST parser qualified under `PKG-01` (such as Apple's `swift-syntax` or
    `tree-sitter-swift`); an unparseable file fails.
-3. Run `make visual-check` as an advisory/nightly check (`STYLE-01`,
+3. Run `make visual-check` as an advisory/nightly check (`STYLE-01` on
+   `macos-26-medium` in `nightly.example.yml`,
    [ADR-0064](../../adr/0064-architecture-review-hardening.md) decision 16; not
    a blocking `pre-commit` hook); verify `shared/tokens/` is recorded in synced
    `docs/architecture/05-monorepo.md` section 5.3.

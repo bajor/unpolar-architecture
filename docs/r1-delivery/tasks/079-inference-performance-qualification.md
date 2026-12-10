@@ -27,15 +27,20 @@ status: Planned
    the pinned engine
    on the required devices, with 1 and 3 questions on `floor-mobile` and 1, 3 and 9 questions on `floor-mac`, at both typical (~60–80-token) configurations (where `PERF-10` enforces `<= 5,000 ms` p95) and longest allowed question/5-answer (~313-token Polish) configurations with states at the storage window (`1,200` chars) and at the median length (recording headroom or overrun diagnostically from card 078 on the 3×313-token worst case), exporting `.appex` telemetry via `.xcresult` or `Documents/export/` + `devicectl ... --domain-type appDataContainer`.
 2. Run PERF-02's scroll session (`make perf-scroll`) for 300 s on battery against the paused
-   extension, separately on X and Instagram on every required device (plus a
-   sustained `2,100 s` / 35 min continuous battery-drain run via
-   `make perf-sustained` per
-   [section 33.8](../../33-r1-experiments.md#338-energy-of-a-sustained-inference-session)),
+   extension, separately on `fixture_pages.x` and `fixture_pages.instagram` in
+   `perf/budgets.yaml` on every required device (plus a
+   sustained `2,100 s` / 35 min energy/battery run via `make perf-sustained`
+   per [section 29.7](../../29-device-performance.md#297-metrics-and-benchmarks)
+   and [section 33.8](../../33-r1-experiments.md#338-energy-of-a-sustained-inference-session):
+   `IOPSCopyPowerSourcesInfo` 1% / `powermetrics` + `Power Profiler` on
+   `floor-mac`; `300 s` saturated-duty + `Power Profiler` / `powerlog` on
+   `floor-ipad`, verifying continuous on-device completion timestamps in the log
+   rather than trusting the `devicectl` Wi-Fi tunnel exit code alone),
    including stale replies, cancellation, tab hide and reopen, lock and
    unlock, and memory pressure. Activate real physical-history enforcement for
    `PERF-10` (`make check-filter-latency`) on `main`, nightly, release,
    `perf/*`, and `bump/*` branches using `017b`'s self-hosted `device-lab`
-   runners. Report step 1's latency and the scroll-session / 2,100 s sustained
+   runners. Report step 1's latency and the scroll-session / sustained energy
    results per site; evidence from X alone does not qualify Instagram.
 3. Record energy, thermal state, handler restarts, coverage and item latency,
    verify or refine the `[design choice]` initial bounds

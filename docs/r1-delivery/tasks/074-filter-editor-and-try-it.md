@@ -51,9 +51,10 @@ status: Planned
    never from a literal in the view. VoiceOver reads the counter and the explanation.
    For each question show the post-token allowance from
    [section 30.5](../../30-inference-placement.md#305-filters-at-inference)
-   (`PromptFitPort` loads `vocab_only = true` directly from
-   `UnpolarBundledModel.framework` so live token counters and filter-save
-   validation succeed independently of `PreparationStamp`)
+   (`PromptFitPort` uses `068`'s pure-Swift BPE counter API over bundled
+   `tokenizer.json` / mapped vocabulary — zero GGUF weights and zero Metal
+   shaders — so live token counters and filter-save validation succeed
+   independently of `PreparationStamp`)
    as the user edits in Polish or English. The help names both supported
    languages and explains the token cost. VoiceOver reads both.
    **[user requirement, 2026-12-05 UTC, amended 2026-12-06 and 2026-12-10]**
@@ -103,6 +104,8 @@ status: Planned
    as editable templates, none active by default, each with at least one
    answer switched on and one off; adding one puts it on the domain being
    edited, or replaces that domain's filter after the same confirmation.
+   Localize all filter-editor labels, validation messages, and starter-library UI
+   chrome in `Localizable.xcstrings` (`en`, `pl`).
 5. Implement "Try it": run the filter being edited over text the user types
    or pastes into the editor, on the device, kept in memory only and never
    written, and show the probability of each answer. A threshold or

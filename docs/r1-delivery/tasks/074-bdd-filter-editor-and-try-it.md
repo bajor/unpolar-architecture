@@ -73,7 +73,7 @@ carries `@REQ-AGENCY`.
   and maybe on or removes yes, then the editor names the rule that at least
   one answer is switched on and one off and writes no revision; when the
   user switches yes off, then no on, and saves, then the filter dims on no.
-- **B12.** Given the question limit of the decided capture profile, when the
+- **B12.** Given the question limit of `perf/budgets.yaml` `filter_limits`, when the
   user types a question 10 characters shorter than it, then the counter under
   the question shows 10 characters left, and each answer's counter shows its
   own characters left; when the user opens the information button beside a

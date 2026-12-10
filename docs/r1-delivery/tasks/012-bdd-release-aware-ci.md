@@ -46,8 +46,8 @@ diff.
   `make impact` and by the generated pipeline, then both select the same
   modules.
 - **A2.** Given the generated pipeline, when its steps are listed, then task
-  P01's unconditional validation, the POL-01 and PKG-01 block and task P15's
-  evidence steps are still present.
+  P01's unconditional validation, `make check-fast-portable`, `make check-fast-swift`,
+  the POL-01 and PKG-01 block, and task P15's evidence steps are present.
 - **A3.** Given the R1 registry, when steps are generated, then no step runs
   an export, training or CloudKit sync case (REL-01).
 

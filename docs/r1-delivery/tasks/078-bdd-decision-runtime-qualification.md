@@ -81,10 +81,11 @@ Every behavioral check carries `@task-078`; B2 to B4, B8 and B9 also carry
   value without one fails.
 - **A2.** Given `contract/profiles.yaml` before and after the task, when the
   caps are compared, then none was raised.
-- **A3.** Given a `device-lab` run of `unpolar-inference` and a product
-  device step targeting the same floor device simultaneously, when both start,
-  then the second waits on the shared per-device OS lockfile until the first
-  releases it (`@device`, moved from `066c-bdd`).
+- **A3.** Given a local `bench/` run of `unpolar-inference` and a concurrent
+  local canary step targeting the same floor device simultaneously, when both
+  start, then the second waits on task `017a`'s shared per-device OS lockfile
+  until the first releases it (`@device`; cross-repo Buildkite `device-lab`
+  queue contention runs in `078a-bdd` A4 once `017b` provisions `device-lab`).
 
 ## Seeded deviations
 
