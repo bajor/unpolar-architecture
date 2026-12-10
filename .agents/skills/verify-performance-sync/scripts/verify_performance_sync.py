@@ -229,11 +229,26 @@ def check_parity(arch_root: Path, perf_root: Path) -> list[str]:
             "`item_text_byte_cap.value` must not be null (ADR-0067)"
         )
 
+    required_files = [
+        perf_root / "src" / "kontekst.html",
+        perf_root / "src" / "inne.html",
+        perf_root / "src" / "pytania.html",
+        perf_root / "src" / "czas.html",
+        perf_root / "data" / "charts.json",
+    ]
+    missing_files = [p for p in required_files if not p.exists()]
+    if missing_files:
+        return [
+            f"missing `{p}` (run doctor first or verify UNPOLAR_PERFORMANCE_REPO)"
+            for p in missing_files
+        ]
+
     kontekst = (perf_root / "src" / "kontekst.html").read_text(encoding="utf-8")
     inne = (perf_root / "src" / "inne.html").read_text(encoding="utf-8")
     pytania = (perf_root / "src" / "pytania.html").read_text(encoding="utf-8")
     czas = (perf_root / "src" / "czas.html").read_text(encoding="utf-8")
     charts = (perf_root / "data" / "charts.json").read_text(encoding="utf-8")
+    charts_data = json.loads(charts)
     all_src = "\n".join(
         p.read_text(encoding="utf-8") for p in sorted((perf_root / "src").glob("*.html"))
     )
@@ -284,20 +299,40 @@ def check_parity(arch_root: Path, perf_root: Path) -> list[str]:
     mob_mem = b_root.get("floor-mobile", {}).get("extension_peak_memory_mb", {}).get("max")
     mac_mem = b_root.get("floor-mac", {}).get("extension_peak_memory_mb", {}).get("max")
     lat_ms = budgets.get("decision_runtime", {}).get("item_latency_p95_max_ms", {}).get("value")
-    for label, expected in (
-        ("mobile peak memory cap", mob_mem),
-        ("macOS peak memory cap", mac_mem),
-        ("iOS model artifact cap", ios_artifact_cap),
-        ("macOS model artifact cap", mac_artifact_cap),
-        ("item latency p95 cap (ms)", lat_ms),
+
+    mem_rows = charts_data.get("mem-budgets", {}).get("rows", [])
+    model_rows = charts_data.get("model-file", {}).get("rows", [])
+    mob_chart_limit = mem_rows[0].get("limit", {}).get("value") if len(mem_rows) > 0 else None
+    mac_chart_limit = mem_rows[2].get("limit", {}).get("value") if len(mem_rows) > 2 else None
+    ios_chart_limit = model_rows[0].get("limit", {}).get("value") if len(model_rows) > 0 else None
+    mac_art_chart_limit = model_rows[1].get("limit", {}).get("value") if len(model_rows) > 1 else None
+
+    for label, expected, actual in (
+        ("mobile peak memory cap", mob_mem, mob_chart_limit),
+        ("macOS peak memory cap", mac_mem, mac_chart_limit),
+        ("iOS model artifact cap", ios_artifact_cap, ios_chart_limit),
+        ("macOS model artifact cap", mac_artifact_cap, mac_art_chart_limit),
     ):
-        if not isinstance(expected, int) or not any(v in corpus for v in format_num_variants(expected)):
-            errors.append(f"{perf_root.name}: missing {label} `{expected}` in charts/src")
+        if not isinstance(expected, int) or actual != expected:
+            errors.append(
+                f"{perf_root.name}/data/charts.json: {label} mismatch (expected `{expected}`, got `{actual}`)"
+            )
+
+    if not isinstance(lat_ms, int):
+        errors.append("docs/specs/budgets.example.yaml: missing integer `item_latency_p95_max_ms`")
+    else:
+        lat_variants = [f"{v} ms" for v in format_num_variants(lat_ms)] + [
+            f"{v}&#8239;ms" for v in format_num_variants(lat_ms)
+        ]
+        if not any(v in corpus for v in lat_variants):
+            errors.append(
+                f"{perf_root.name}: missing unit-qualified item latency p95 cap `{lat_ms} ms` in charts/src"
+            )
 
     return errors
 
 
-def check_site(perf_root: Path) -> list[str]:
+def check_site(perf_root: Path, branch_safe: bool = False) -> list[str]:
     if not perf_root.exists():
         return [f"missing `{perf_root}` (run doctor first)"]
     errors: list[str] = []
@@ -311,6 +346,20 @@ def check_site(perf_root: Path) -> list[str]:
     elif st.stdout.strip():
         dirty = ", ".join(line.strip() for line in st.stdout.splitlines()[:8])
         errors.append(f"`{perf_root}` working tree is dirty: {dirty}")
+    ahead = run_cmd(["git", "rev-list", "--count", "origin/main..HEAD"], perf_root)
+    if ahead.returncode != 0:
+        ahead = run_cmd(["git", "rev-list", "--count", "@{u}..HEAD"], perf_root)
+    if ahead.returncode == 0:
+        try:
+            count = int(ahead.stdout.strip())
+        except ValueError:
+            count = 0
+        if count > 0:
+            msg = f"`{perf_root}` has {count} unpushed commit(s) ahead of upstream"
+            if branch_safe:
+                print(f"[site] INFO: {msg}")
+            else:
+                errors.append(msg)
     return errors
 
 
@@ -407,7 +456,7 @@ def main() -> int:
         elif suite == "parity":
             results[suite] = check_parity(arch_root, perf_root)
         elif suite == "site":
-            results[suite] = check_site(perf_root)
+            results[suite] = check_site(perf_root, branch_safe=args.branch_safe)
 
         errs = results[suite]
         status = "OK" if not errs else "FAIL"

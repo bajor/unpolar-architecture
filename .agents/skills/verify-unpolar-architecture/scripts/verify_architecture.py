@@ -40,6 +40,7 @@ WITHDRAWN_ACTIVE_TASK_PATTERNS = [
     (re.compile(r"(?<!no\s)(?<!without\s)(?<!not\s)\bGherkin\s+\.feature\b", re.I), "requires external Gherkin .feature runner"),
     (re.compile(r"(?<!never\s)(?<!do not\s)(?<!don't\s)(?<!not\s)\barchive\s+(?:this\s+repository|`?unpolar-architecture`?)", re.I), "implies archiving unpolar-architecture (violates ADR-0067)"),
 ]
+R1_RETIRED_SPEC_GATES = R2_ONLY_GATES | {"CMT-01", "JRN-01"}
 # Explicit REQs defined in docs/02 that remain R2-or-later / Premium-only or optional until after DSS 2027.
 # Verified against docs/02-product-business-architecture.md & ADR-0055/0058/0063.
 R2_ONLY_REQS = {
@@ -78,6 +79,32 @@ def github_slug(heading: str) -> str:
     # Keep alphanumeric, spaces, and hyphens (GitHub strips punctuation like . , : / ( ) ')
     cleaned = re.sub(r"[^a-z0-9\- ]", "", text)
     return cleaned.replace(" ", "-")
+
+
+def strip_fenced_code(text: str) -> str:
+    """Blank out fenced code blocks while preserving line numbers and inline code spans."""
+    lines = text.splitlines()
+    out: list[str] = []
+    in_fence = False
+    fence_char = ""
+    for line in lines:
+        stripped = line.lstrip()
+        m_fence = re.match(r"^(```+|~~~+)", stripped)
+        if m_fence:
+            marker = m_fence.group(1)
+            if not in_fence:
+                in_fence = True
+                fence_char = marker[0]
+            elif stripped.startswith(fence_char * 3):
+                in_fence = False
+                fence_char = ""
+            out.append("")
+            continue
+        if in_fence:
+            out.append("")
+            continue
+        out.append(line)
+    return "\n".join(out)
 
 
 def strip_code_and_inline_code(text: str) -> str:
@@ -171,6 +198,13 @@ def check_doctor(root: Path) -> dict[str, Any]:
     ]:
         if not (root / req_file).exists():
             errors.append(f"Missing required repository file: {req_file}")
+    hooks_path_proc = subprocess.run(
+        ["git", "-C", str(root), "config", "--get", "core.hooksPath"],
+        capture_output=True,
+        text=True,
+    )
+    if hooks_path_proc.returncode == 0 and hooks_path_proc.stdout.strip().rstrip("/") == ".githooks":
+        errors.append("git core.hooksPath is set to `.githooks` (unset `core.hooksPath` and use `.git/hooks/pre-push` wrapper per AGENTS.md)")
     githooks_dir = root / ".githooks"
     if githooks_dir.is_dir():
         for p in sorted(githooks_dir.iterdir()):
@@ -305,7 +339,7 @@ def check_specs(root: Path) -> dict[str, Any]:
                 errors.append(f"{rel}:{lineno} (text block L{block_start}): line length {len(line)} > 80 columns")
 
         if rel.parts[0] == "docs":
-            cleaned = strip_code_and_inline_code(text)
+            cleaned = strip_fenced_code(text)
             for lineno, line in enumerate(cleaned.splitlines(), 1):
                 for req in re.findall(r"\b(REQ-[A-Z0-9-]+)\b", line):
                     if req in IGNORED_SYNTHETIC_REQS:
@@ -388,11 +422,16 @@ def check_dag(root: Path) -> dict[str, Any]:
     active = {k: v for k, v in tasks.items() if v.get("status") in active_statuses}
     planned = {k: v for k, v in tasks.items() if v.get("status") == "Planned"}
     readme_text = readme_path.read_text(encoding="utf-8")
+    ordered_section = readme_text
+    if "## Ordered tasks" in ordered_section:
+        ordered_section = ordered_section.split("## Ordered tasks", 1)[1]
+    if "## Deferred until after the talk" in ordered_section:
+        ordered_section = ordered_section.split("## Deferred until after the talk", 1)[0]
     by_file = {v["file"]: k for k, v in tasks.items()}
 
     readme_active_order: list[str] = []
     pos: dict[str, int] = {}
-    for m in re.finditer(r"\(tasks/([^)#]+)\)", readme_text):
+    for m in re.finditer(r"\(tasks/([^)#]+)\)", ordered_section):
         tid = by_file.get(m.group(1))
         if tid and tid in active and tid not in pos:
             pos[tid] = len(readme_active_order)
@@ -416,6 +455,31 @@ def check_dag(root: Path) -> dict[str, Any]:
             prepo = tdata.get("repository")
             if brepo != prepo:
                 errors.append(f"`{bid}` repository (`{brepo}`) disagrees with `{tid}` (`{prepo}`)")
+
+    opt_dir = root / "docs" / "optimization-delivery" / "tasks"
+    if opt_dir.is_dir():
+        opt_tasks = parse_tasks_dir(opt_dir)
+        opt_state: dict[str, str] = {}
+
+        def opt_dfs(node: str, stack: list[str]) -> None:
+            opt_state[node] = "visiting"
+            for dep in opt_tasks[node]["deps"]:
+                if dep in opt_tasks:
+                    if opt_state.get(dep) == "visiting":
+                        cycle = " -> ".join(stack[stack.index(dep) :] + [dep])
+                        errors.append(f"Optimization DAG cycle detected: {cycle}")
+                    elif dep not in opt_state:
+                        opt_dfs(dep, stack + [dep])
+                elif dep in tasks:
+                    if tasks[dep].get("status") not in active_statuses:
+                        errors.append(f"Optimization card `{node}` depends on non-active R1 card `{dep}`")
+                else:
+                    errors.append(f"Optimization card `{node}` depends on unknown task `{dep}`")
+            opt_state[node] = "visited"
+
+        for oid in sorted(opt_tasks):
+            if oid not in opt_state:
+                opt_dfs(oid, [oid])
 
     return {
         "status": "ok" if not errors else "fail",
@@ -442,9 +506,26 @@ def check_r1_walls(root: Path) -> dict[str, Any]:
         if spec_path.exists():
             data = ruby_load_yaml(spec_path)
             serialized = json.dumps(data)
-            for gate in sorted(R2_ONLY_GATES):
+            for gate in sorted(R1_RETIRED_SPEC_GATES):
                 if re.search(rf"\b{re.escape(gate)}\b", serialized):
-                    errors.append(f"{rel_spec}: R2/Premium-only gate `{gate}` appears in active R1 spec example")
+                    errors.append(f"{rel_spec}: retired or R2-only gate `{gate}` appears in active R1 spec example")
+
+    # 1b. Queue sanity for CI spec examples
+    steps_path = root / "docs" / "specs" / "steps.example.yml"
+    if steps_path.exists():
+        steps_data = ruby_load_yaml(steps_path)
+        for st in steps_data.get("steps", []):
+            if st.get("key") == "repo-checks-portable" and re.search(r"\bMODEL-0[14]\b", st.get("label", "")):
+                errors.append("docs/specs/steps.example.yml: `repo-checks-portable` (linux-small) must not claim macOS `MODEL-01`/`MODEL-04`")
+    nightly_path = root / "docs" / "specs" / "nightly.example.yml"
+    if nightly_path.exists():
+        nightly_data = ruby_load_yaml(nightly_path)
+        for st in nightly_data.get("steps", []):
+            if st.get("key") == "nightly-deep":
+                for sub in st.get("steps", []):
+                    q = (sub.get("agents") or {}).get("queue", "linux-small")
+                    if "LANG=swift" in sub.get("command", "") and q == "linux-small":
+                        errors.append(f"docs/specs/nightly.example.yml: Swift step `{sub.get('label')}` cannot run on linux-small")
 
     # 2. budgets.example.yaml & secure-delivery.schema.json alignment (ADR-0066 & ADR-0067)
     budgets_path = root / "docs" / "specs" / "budgets.example.yaml"
@@ -491,8 +572,9 @@ def check_r1_walls(root: Path) -> dict[str, Any]:
         text = tdata["raw"]
         for pat, desc in WITHDRAWN_ACTIVE_TASK_PATTERNS:
             for m in pat.finditer(text):
-                prefix = re.sub(r"\s+", " ", text[max(0, m.start() - 60) : m.start()])
-                if negation_re.search(prefix):
+                raw_prefix = text[max(0, m.start() - 60) : m.start()]
+                sentence_prefix = re.split(r"(?:[.;!?]|\n\s*\n)", raw_prefix)[-1]
+                if negation_re.search(re.sub(r"\s+", " ", sentence_prefix)):
                     continue
                 errors.append(f"{rel} ({tid}): {desc}")
                 break
@@ -520,6 +602,24 @@ def check_r1_walls(root: Path) -> dict[str, Any]:
             errors.append(f"{rel}: references retired `make check-scenarios` command")
         if re.search(r"\btethered over USB\b", txt, re.I):
             errors.append(f"{rel}: requires USB-only tethering (violates ADR-0065 USB or LAN)")
+
+    machine_path_re = re.compile(r"(?:/Users/|/home/|/Volumes/)[^\s`'\")]+")
+    machine_scan_roots = [
+        root / "AGENTS.md",
+        root / "docs" / "r1-delivery" / "HANDOFF.md",
+        root / "docs" / "r1-delivery" / "README.md",
+        root / "docs" / "r1-delivery" / "agent-protocol.md",
+    ] + sorted((root / "docs" / "r1-delivery" / "tasks").glob("*.md")) + sorted((root / "agents").rglob("*.md"))
+    for p in machine_scan_roots:
+        if not p.exists():
+            continue
+        rel = p.relative_to(root)
+        txt = strip_fenced_code(p.read_text(encoding="utf-8"))
+        for m in machine_path_re.finditer(txt):
+            hit = m.group(0)
+            if "<name>" in hit:
+                continue
+            errors.append(f"{rel}: raw local machine path `{hit}` must not appear in shared task/agent docs")
 
     # 6. Every R1-applicable REQ from docs/02 must appear in at least one active card or inline -bdd spec
     defined_reqs = extract_defined_reqs(root / "docs" / "02-product-business-architecture.md")

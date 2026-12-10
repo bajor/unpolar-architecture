@@ -5,7 +5,7 @@ agents:
   queue: linux-small
 
 steps:
-  - label: ":mag: make check-fast-portable (OWN-01 FMT-01 LINT-01 SIZE-01 GEN-01 SKL-01 HYG-01 MODEL-01 MODEL-04 PERF-03 PERF-04 BUDGET-03 LIC-01 FREE-01 OSS-01 SITE-01 FILTER-02 MODEL-08 REL-01)"
+  - label: ":mag: make check-fast-portable (OWN-01 FMT-01 LINT-01 SIZE-01 GEN-01 SKL-01 HYG-01 PERF-03 PERF-04 BUDGET-03 LIC-01 FREE-01 OSS-01 SITE-01 FILTER-02 MODEL-08 REL-01)"
     key: repo-checks-portable
     command: make check-fast-portable
     timeout_in_minutes: 10
@@ -14,8 +14,18 @@ steps:
         - exit_status: -1
           limit: 2
 
-  - label: ":apple: make check-fast-swift (DEP-01 PURE-01 FMT-01 LINT-01 PERF-05 DEV-01)"
+  - label: ":apple: make check-fast-swift (DEP-01 PURE-01 FMT-01 LINT-01 MODEL-01 MODEL-04 PERF-05 DEV-01)"
     key: repo-checks-swift
+    if_changed:
+      - Makefile
+      - Package.swift
+      - Package.resolved
+      - modules.yaml
+      - perf/**
+      - shared/contracts/**
+      - shared/tokens/**
+      - features/**
+      - platform/apple/**
     command: make check-fast-swift
     agents:
       queue: macos-26-medium
@@ -25,7 +35,7 @@ steps:
         - exit_status: -1
           limit: 2
 
-  - label: ":link: make check-repo (TRACE-01 TINV-01 BDD-01 CHG-01)"
+  - label: ":link: make check-repo static traceability and tags (TRACE-01 TINV-01 BDD-01 CHG-01)"
     key: repo-trace
     command: make check-repo
     timeout_in_minutes: 10
@@ -85,7 +95,7 @@ steps:
       - features/model-management/**
       - shared/contracts/**
     steps:
-      - label: "model-management: swift module-check, admission, activation and the pinned engine binary (TYPE-01 TEST-01 PROP-01 MODEL-03 MODEL-04 PERF-08 DEC-02)"
+      - label: "model-management: swift module-check, admission, activation, golden prompts and the pinned engine binary (TYPE-01 TEST-01 PROP-01 MODEL-03 MODEL-04 PERF-08 DEC-01 DEC-02)"
         command: make module-check MODULE=model-management LANG=swift
         agents:
           queue: macos-26-medium
@@ -220,14 +230,31 @@ steps:
     key: tokens
     if_changed:
       - shared/tokens/**
-      - platform/apple/**
-      - platform/web-extension/**
-      - website/**
     steps:
       # STYLE-01 (make visual-check) runs nightly/advisory in nightly.example.yml (ADR-0064).
       - label: "tokens generation check (GEN-01)"
         command: make check-tokens
         timeout_in_minutes: 15
+
+  - label: ":white_check_mark: behavioral test result verification on exact commit (BDD-01)"
+    key: check-behavioral-evidence
+    depends_on:
+      - shared-contracts
+      - model-management
+      - consent
+      - filter-settings
+      - content-filtering
+      - platform-web-extension
+      - apple-platform
+      - perf-module
+    if_changed:
+      - shared/contracts/**
+      - shared/tokens/**
+      - features/**
+      - platform/**
+      - perf/**
+    command: buildkite-agent artifact download "build/results/**/*" . && buildkite-agent artifact download "build/smoke/**/*" . && tools/repo check-behavioral-coverage --verify-results --commit "${BUILDKITE_COMMIT}"
+    timeout_in_minutes: 10
 
   # PERF-07 (host benchmarks against main) runs in nightly.example.yml (ADR-0064).
   - group: ":straight_ruler: performance on host"

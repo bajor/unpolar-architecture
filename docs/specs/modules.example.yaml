@@ -3,6 +3,13 @@ schema: 1
 target_tier: Free
 target_release: R2
 root_set:
+  - AGENTS.md
+  - CLAUDE.md
+  - LICENSE
+  - NOTICE
+  - .editorconfig
+  - .swiftlint.yml
+  - .swift-format
   - Makefile
   - modules.yaml
   - Package.swift
@@ -44,13 +51,14 @@ modules:
     kind: feature
     languages: [swift]
     depends_on: [shared-contracts]
-    requirements: [REQ-MODEL-CHOICE, REQ-MODEL-ATOMIC, REQ-LOCAL-INFERENCE, REQ-COMMERCIAL-USE, REQ-USER-MODELS, REQ-FREE, REQ-BASAL-MODELS, REQ-RUNTIME-PROMPTS, REQ-ENCRYPTED-TRANSIT, REQ-DETERMINISTIC-INFERENCE]
+    requirements: [REQ-MODEL-CHOICE, REQ-MODEL-ATOMIC, REQ-LOCAL-INFERENCE, REQ-COMMERCIAL-USE, REQ-USER-MODELS, REQ-FREE, REQ-BASAL-MODELS, REQ-RUNTIME-PROMPTS, REQ-ONE-TRAINING, REQ-ENCRYPTED-TRANSIT, REQ-DETERMINISTIC-INFERENCE]
     release: R1
     device_perf: true
   # No decision runtime module: the engine and the model import contract are
   # DecisionKit in et/unpolar/unpolar-inference, pinned by tag in
   # Package.resolved (ADR-0037). The format-2 rendering of REQ-RUNTIME-PROMPTS,
-  # the lineage check of REQ-BASAL-MODELS and the published contract of
+  # the lineage check of REQ-BASAL-MODELS, the derived iOS default of
+  # REQ-ONE-TRAINING and the published contract of
   # REQ-USER-MODELS are covered by that repository's tagged tests, which
   # TRACE-01 reads at the pinned revision; model-management keeps the app-side
   # portions: import, trust, activation, rollback and the InferencePort adapter.
@@ -136,6 +144,10 @@ modules:
     kind: docs
     languages: []
     depends_on: [tokens]
+    extra_inputs:
+      - platform/apple/shared/legal/**
+      - licenses.yaml
+      - features/content-filtering/sites/**/plugin.json
     requirements: []
     release: R1
     device_perf: false

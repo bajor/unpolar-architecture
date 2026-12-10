@@ -109,8 +109,9 @@ buildkite-agent pipeline upload --changed-files-path .ci/changed-files.txt
   committed. GEN-01 fails when it is stale. The generated file depends only on
   the registry, not on the diff, so agents and reviewers can read exactly what
   each module runs.
-- Each group's `if_changed` lists its own path and the paths of every module it
-  depends on, transitively. This equals the reverse-dependency closure that
+- Each group's `if_changed` lists its own path, the paths of every module it
+  depends on, transitively, and any declared `extra_inputs` on that module in
+  `modules.yaml`. This equals the reverse-dependency closure that
   `make impact` prints locally.
 - Steps that test the shipped product (APL-01, SMK-01, SEC-01) select on the
   **product closure**: both `platform` modules and every module they depend
@@ -123,14 +124,17 @@ buildkite-agent pipeline upload --changed-files-path .ci/changed-files.txt
   `filter-settings` carry `device_perf: false` (their transitive dependents
   `content-filtering`, `platform-apple*`, `platform-web-extension` and `perf`
   still run when downstream contracts/settings change).
-- Five steps have no `if_changed` and run on every build: `make check-fast`,
-  `make check-repo` (TRACE-01 and TINV-01 read the whole repository), the two
-  shared-plugin checks and `policy-gate` (24.4).
+- Five steps have no `if_changed` and run on every build: `make check-fast-portable`
+  (`repo-checks-portable`), `make check-repo` (`repo-trace`, where TRACE-01, TINV-01,
+  CHG-01 and static BDD-01 tags read the whole repository), the two
+  shared-plugin checks (`secrets`, `repo-hygiene`) and `policy-gate` (24.4).
+  (`repo-checks-swift` carries `if_changed` over Swift/Apple/manifest paths so
+  docs-only changes never spin up a `macos-26-medium` VM.)
 - The secure-delivery group runs the section 32 stage-B gates for the union of
   the product closure and the training-export dependency closure.
   Contract/policy/schema changes select the consumers too; GEN-01 checks labels.
 - The generator writes no path list by hand; every list above comes from
-  `modules.yaml`. GEN-01 also fails when a gate with stage B in
+  `modules.yaml` (`depends_on` closure plus any `extra_inputs`). GEN-01 also fails when a gate with stage B in
   [section 20.3](20-enforcement.md#203-gate-catalog) has no step.
 - The changed-file list comes from `tools/repo affected --changed-files` (aliased as `changed-files`), the same function
   `make impact` uses, and is passed with `--changed-files-path`. Local and CI
@@ -199,9 +203,13 @@ tokens are not members of that team.
 `make check-fast` runs the same shared scripts locally from a cached checkout of
 the pinned tag, so HYG-01 behaves identically in hooks and CI. Add a check to
 the shared repository only when a second repository needs it.
-The prebuilt model artifacts bundled from R1 are fetched at build time through the
-[authenticated release protocol](32-secure-training-model-delivery.md#324-signed-release-and-trust);
-they are never committed (HYG-01).
+The prebuilt R1 model artifacts bundled by card `071a` are fetched at build time
+through `tools/repo fetch-artifact --from-lock perf/bundled-models.lock.json`
+(digest-pinned stock `pico` from Hugging Face + `pico-t` from
+`github.com/bajor/unpolar-inference-releases` with `SHA-256` and `LIC-01`
+verification); in R2+ (`MODEL-06`), user/project releases use the
+[authenticated Ed25519 release protocol](32-secure-training-model-delivery.md#324-signed-release-and-trust).
+Model weights are never committed (`HYG-01`).
 
 ## 24.6 Settings
 

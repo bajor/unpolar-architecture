@@ -336,25 +336,34 @@ on the two required floor devices (`floor-mobile` + `floor-mac`,
    `floor-mobile`), with the state at the storage window and at the median
    length, and the run records the per-item p95 for PERF-10
    ([section 30.5](30-inference-placement.md#305-filters-at-inference)).
-2. **Scroll session (PERF-02):** XCUITest drives Safari through a fixture page
-   served on an isolated network, A/B with the extension's own pause setting.
+2. **Scroll session (PERF-02):** XCUITest drives Safari separately through each
+   R1 site's fixture page (`perf/budgets.yaml` `fixture_pages.x` and
+   `fixture_pages.instagram`) served on an isolated network, A/B with the
+   extension's own pause setting.
    **[verified]** Enabling the extension in Safari is a one-time manual
    device-lab step, documented in the `device-perf` skill: it survives app
    reinstalls, and no automation available here can perform it, on a device,
    in the simulator or on an unlocked Mac
    ([the not-run record](measurements/2026-11-26-section-33-not-run/index.md)).
-3. **Sustained run:** 5 minutes of continuous batches on battery power, with
-   throughput per 30 s window, thermal state and battery level.
-   **[measured, 2026-11-27]** Five minutes is too short to read a battery
-   delta: `UIDevice.batteryLevel` moves in 5-point steps, about one step per
-   9.5 to 10 minutes under this load. Two rules follow. A session must be
-   long enough to contain **at least two steps**, so thirty-five minutes
-   rather than twenty at this load; and the rate must be counted **from the
-   first step to the last**, never as an endpoint delta, which is biased low
-   by however much of the first and last step fell outside the run. On the
-   floor iPhone the endpoint estimate is 27.2 points per hour and the
-   step-to-step estimate **30.8**, so five minutes costs about 2.6 points
-   with the screen on and the engine saturated
+3. **Sustained run:** 5 minutes (`300 s`) of continuous batches on battery power,
+   with throughput per 30 s window, thermal state and battery level, plus a
+   platform-appropriate sustained battery/energy run (`sustained_battery_run`):
+   **[measured, 2026-11-27]** Five minutes is too short to read a 5-point
+   `UIDevice.batteryLevel` delta on iOS/iPadOS (which moves in 5-point steps,
+   about 1 step per 10 min on iPhone Air under saturated load, and 1.5–3+ hours
+   for two 5-point steps on `iPad Air M3`'s 28.9 Wh battery at 3-question
+   arrival rate), while `UIDevice.batteryLevel` does not exist on macOS (which
+   reads 1% steps via `IOPSCopyPowerSourcesInfo` / `powermetrics`). Therefore:
+   (a) on `floor-ipad`, `make perf-sustained` uses a `300 s` saturated-duty
+   thermal/throughput capture plus human `Power Profiler` / `powerlog` energy
+   review (or saturated-duty upper-bound drain from `33.8`) rather than
+   requiring `>= 2` `UIDevice.batteryLevel` 5% steps within 35 minutes at real
+   arrival rate; (b) on `floor-mac`, `make perf-sustained` uses
+   `IOPSCopyPowerSourcesInfo` / `powermetrics` (rate counted from first 1% step
+   to last, never endpoint delta) plus `Power Profiler`; and (c) every wireless
+   run verifies continuous on-device completion timestamps in its output log
+   rather than trusting the `devicectl` Wi-Fi tunnel exit code alone (which
+   exited `0` on a 3-minute drop in `33.8`).
    ([M-2026-11-27](measurements/2026-11-27-33-8-energy/index.md)). The
    unattended `xctrace` capture that 29.8 and 33.8 assume **fails** on a
    network-paired device, so human Power Profiler review is the release
@@ -459,9 +468,9 @@ and from the product ledger.
 
 | Signal | Action |
 |---|---|
-| Before a model load: first evict the result cache if resident, then check available memory (`os_proc_available_memory()` on iOS/iPadOS; on macOS, `phys_footprint + incremental_load_reservation_bytes` vs `cap`, plus `DispatchSource.makeMemoryPressureSource`, and `task_vm_info.limit_bytes_remaining` only when non-zero and not sentinel `UINT64_MAX`, since macOS without a hard Jetsam cap reports `0`) below 1.3 times `incremental_load_reservation_bytes`, or `current_footprint + incremental_load_reservation_bytes` above the profile cap | Skip ML for this request; report "paused: memory" |
-| Between items: `os_proc_available_memory() < 35 MB` (iOS/iPadOS), macOS memory-pressure warning, or footprint above `cap - 4 MB` | Drop the result cache ([ADR-0064](adr/0064-architecture-review-hardening.md)) |
-| Between items: `os_proc_available_memory() < 20 MB` (iOS/iPadOS), footprint at or above the profile cap, or a memory warning / critical pressure event | Unload the model ([ADR-0064](adr/0064-architecture-review-hardening.md)) |
+| Before a model load: first evict the result cache if resident, then check available memory (`os_proc_available_memory()` on iOS/iPadOS; on macOS, `phys_footprint + incremental_load_reservation_bytes` vs `cap`, plus `DispatchSource.makeMemoryPressureSource`, and `task_vm_info.limit_bytes_remaining` only when non-zero and not sentinel `UINT64_MAX`, since macOS without a hard Jetsam cap reports `0`) below 1.3 times `incremental_load_reservation_bytes`, or `current_footprint + incremental_load_reservation_bytes` above the profile cap | Skip ML for this request; report `ModelUnavailable(memory)` ("Paused: on-device model unavailable (memory). Nothing is dimmed.") |
+| Between items: `os_proc_available_memory() < 35 MB` (iOS/iPadOS), `DispatchSource.makeMemoryPressureSource` `.warning` (iOS/iPadOS and macOS `.appex`), or footprint above `cap - 4 MB` | Drop the result cache ([ADR-0064](adr/0064-architecture-review-hardening.md)) |
+| Between items: `os_proc_available_memory() < 20 MB` (iOS/iPadOS), footprint at or above the profile cap, or a `DispatchSource.makeMemoryPressureSource` `.critical` event (iOS/iPadOS and macOS `.appex`; `.appex` lacks `UIApplication`) | Unload the model ([ADR-0064](adr/0064-architecture-review-hardening.md)) |
 | A new process finds an in-flight OOM/crash marker of a process that died during inference (excluding lock-screen/suspension kills, 30.6) | Step down one level: to the visible items and the lookahead (29.9.1), then to visible items only, then one item per native message; two such deaths within 60 s pause ML for the page |
 | Per-item latency above budget for `governor.consecutive_slow_items_max` (`3` consecutive items in `perf/budgets.yaml`) | Step down one level as above; then pause. Never skip a filter, shorten a question or cut the state (30.5) |
 | Thermal state serious or critical; Low Power Mode on | Pause inference (no Low Power Mode opt-in override in R1) |
@@ -528,16 +537,7 @@ steady entries and the 38.1 MB first use of the weight mapping by the GPU),
 so the load needs at least 420.7 MB available and a current footprint of at
 most 406.4 MB. That transient is charged at the first decode, not inside the
 load call, and the guard still counts it, because the first decode follows
-the load in the same request. Loading `pico-t` uses
-`incremental_load_reservation_bytes` (`~110.23 MB` preliminary on `floor-ipad`,
-`113.13 MB` peak minus `2.90 MB` idle handler baseline in `M-2026-12-09`,
-finalized in task `078` rather than summing `ledger_sum_bytes` which already
-includes `handler-baseline`; `macos-decision` uses `323.6 MB` preliminary until
-finalized in task `078`), and the guard evicts the result cache before
-comparing `current_footprint + incremental_load_reservation_bytes <= 130 MB`,
-so a post-unload handler (`~6–9 MB`) can always reload cleanly without
-deadlocking while `os_proc_available_memory()` still holds `> 143.3 MB` (`1.3 * 110.23 MB = 143.30 MB`; `33.4`
-verified `72.11 MiB` headroom under the 180 MiB Jetsam cap; tasks `072a` and `078` verify `incremental_load_reservation_bytes` against the measured post-unload Swift handler footprint so reload under `130 MB` cannot deadlock).
+the load in the same request. Loading `pico-t` splits engine and product reservations cleanly: `unpolar-inference` (`078`) records the bare engine delta `engine_load_increment_bytes` in `contract/profiles.yaml`, while the product (`072a`) finalizes `incremental_load_reservation_bytes` (`~110.23 MB` preliminary on `floor-ipad`, `113.13 MB` peak minus `2.90 MB` idle handler baseline in `M-2026-12-09`; `macos-decision` uses `323.6 MB` preliminary) in `perf/memory-ledger.yaml` against the measured post-unload Swift handler footprint. Before loading, the guard evicts the result cache and checks `current_footprint + incremental_load_reservation_bytes <= 130 MB` and `os_proc_available_memory() >= 1.3 * incremental_load_reservation_bytes` (`~143.30 MB`; `33.4` verified `72.11 MiB` headroom under the 180 MiB Jetsam cap). If post-unload heap fragmentation in a long-lived PID pushes `current_footprint + incremental_load_reservation_bytes > 130 MB` even while `os_proc_available_memory() >= 1.3 * incremental_load_reservation_bytes`, the handler admits reload via `os_proc_available_memory()` (or exits cleanly after replying so Jetsam/Safari spawns a clean process on the next request instead of deadlocking reload).
 
 Visible-first classification (29.9.1), batching of at most 8 items per native message,
 the active-tab queue bounds
@@ -609,16 +609,19 @@ cannot be constructed.
    the current decode finishes.
 3. **Admission checks, control bypass, and decoupled model load.** The handler checks the
    cache first. Model loading is decoupled from per-post admission deadlines:
-   `Activated` sends a dedicated native `Warmup(token)` message whose
-   `NSExtensionContext` stays open up to `decision_wait.load_warmup_timeout_ms`
-   (default 15,000 ms) during a cold load (returning immediately when resident)
-   so iOS/iPadOS does not suspend `.appex` mid-load, while control messages
-   (`GetSiteStatus`, `SetSiteFiltering`, `SetFiltering`, `Supersede`) bypass
+   `Activated` sends a dedicated native `Warmup(token)` message: on iOS/iPadOS
+   its `NSExtensionContext` stays open during a cold load (never returning
+   before loading completes, using a short ~3 s synchronous cap if Safari
+   serializes `sendNativeMessage` per `023` rather than risking `.appex` `SIGSTOP`),
+   while on macOS one-time load/shader compilation stays bounded by
+   `decision_wait.load_warmup_timeout_ms` (default 15,000 ms) — returning
+   immediately when resident — while control messages
+   (`GetSiteStatus`, `SetSiteFiltering`, `SetFiltering`, `MarkSeen`, `Supersede`) bypass
    the serial inference executor so popup UI never blocks behind `Warmup` or
    decode. Visible items still in the viewport when cold `Warmup(token)`
    finishes receive a fresh `5,000 ms` decision window (not consumed by
    one-time cold shader/model load, while the popup displays `Warming up`
-   during warmup); a first sighting also ensures loading proceeds under
+   (`Paused(warmingUp)`) during warmup); a first sighting also ensures loading proceeds under
    `load_warmup_timeout_ms`, preventing cold-start livelock when
    `cold_load_ms + decode_ms > timeout_ms`
    ([ADR-0064](adr/0064-architecture-review-hardening.md)). Handler state
@@ -680,7 +683,7 @@ cannot be constructed.
    from its atomic App Group revision file with each native message. The
    background gets the timeout and the window in the native answer to the
    combined revision check of
-   [section 6](06-plugin-architecture.md#choosing-sites) item 4, which runs
+   [section 6](06-plugin-architecture.md#activation-on-a-page) item 4, which runs
    on visibility change, window focus/tab activation (covering macOS and
    iPadOS Split View) and before a newly started background sends its first
    `Activated`, and passes them to the content script with every answer to

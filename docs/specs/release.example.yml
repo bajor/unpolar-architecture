@@ -11,13 +11,13 @@ agents:
 steps:
   - label: ":package: archive, sign and seal the release payload (TARGET=${UNPOLAR_TARGET})"
     key: archive
-    command: make release-archive TARGET="${UNPOLAR_TARGET}" && tools/repo release-payload seal build/release TARGET="${UNPOLAR_TARGET}"
+    command: make release-archive TARGET="${UNPOLAR_TARGET}" && tools/repo release-payload seal build/release --target "${UNPOLAR_TARGET}"
     timeout_in_minutes: 60
 
-  - label: ":scales: release verification, REL-01, BUDGET-04, MODEL-02, LEGAL-01 and WEB-01 on the payload"
+  - label: ":scales: release verification, REL-01, BUDGET-04, MODEL-02, LEGAL-01, WEB-01 and BDD-01 on the payload"
     key: release-verify
     depends_on: archive
-    command: tools/repo release-payload fetch build/release && make release-verify PAYLOAD=build/release && make model-size-built PAYLOAD=build/release && make legal-verify PAYLOAD=build/release && make check-website PAYLOAD=build/release
+    command: tools/repo release-payload fetch build/release && make release-verify PAYLOAD=build/release && make model-size-built PAYLOAD=build/release && make legal-verify PAYLOAD=build/release && make check-website PAYLOAD=build/release && tools/repo check-behavioral-coverage --mode=release --payload build/release --tag @release
     timeout_in_minutes: 30
 
   - label: ":page_facing_up: LIC-01 release mode, DEV-01, MODEL-04, MODEL-08, DEC-02, BUDGET-03, TOK-01 and DEC-01 on macOS payload models"
@@ -97,9 +97,9 @@ steps:
         concurrency_group: unpolar/device-lab/floor-mobile
         timeout_in_minutes: 30
         artifact_paths: "build/perf/floor-mobile/sustained/**/*"
-      - label: "floor mobile (iPad or iPhone): 2,100 s (35 min) battery drain run"
+      - label: "floor mobile (iPad or iPhone): 35-min sustained battery/energy run (Power Profiler + saturated 33.8)"
         if: build.env("UNPOLAR_TARGET") == "ios"
-        command: tools/repo release-payload fetch build/release && make perf-sustained DEVICE_CLASS=floor-mobile SECONDS=2100 PAYLOAD=build/release
+        command: tools/repo release-payload fetch build/release && make perf-sustained DEVICE_CLASS=floor-mobile SECONDS=2100 MODE=energy PAYLOAD=build/release
         agents:
           queue: device-lab
           device: floor-mobile
@@ -117,9 +117,9 @@ steps:
         concurrency_group: unpolar/device-lab/floor-mac
         timeout_in_minutes: 30
         artifact_paths: "build/perf/floor-mac/sustained/**/*"
-      - label: "floor Mac: 2,100 s (35 min) battery drain run on battery"
+      - label: "floor Mac: 2,100 s (35 min) battery drain run on battery (IOPSCopyPowerSourcesInfo 1% + Power Profiler)"
         if: build.env("UNPOLAR_TARGET") == "macos"
-        command: tools/repo release-payload fetch build/release && make perf-sustained DEVICE_CLASS=floor-mac SECONDS=2100 PAYLOAD=build/release
+        command: tools/repo release-payload fetch build/release && make perf-sustained DEVICE_CLASS=floor-mac SECONDS=2100 MODE=energy PAYLOAD=build/release
         agents:
           queue: device-lab
           device: floor-mac

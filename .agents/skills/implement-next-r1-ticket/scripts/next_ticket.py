@@ -247,8 +247,19 @@ def main() -> int:
         recommended = attach_bdd(requested, tasks)
         selection_reason = "explicit_task_id"
     elif handoff.get("state") == "in_progress" and handoff.get("active_task") in tasks:
-        recommended = attach_bdd(tasks[str(handoff["active_task"])], tasks)
-        selection_reason = "resume_in_progress_handoff"
+        active_id = str(handoff["active_task"])
+        active_card = tasks[active_id]
+        if active_card.get("status") == "Done":
+            errors.append(f"HANDOFF.md state is 'in_progress' for active_task {active_id}, which already has status 'Done'")
+            if ready:
+                recommended = ready[0]
+        elif args.group and str(active_card.get("trail", "")).upper() != args.group.upper():
+            if ready:
+                recommended = ready[0]
+                selection_reason = "group_filter_while_other_task_in_progress"
+        else:
+            recommended = attach_bdd(active_card, tasks)
+            selection_reason = "resume_in_progress_handoff"
     elif handoff.get("state") == "blocked" and handoff.get("active_task") in tasks and not args.group:
         recommended = attach_bdd(tasks[str(handoff["active_task"])], tasks)
         selection_reason = "blocked_handoff_requires_resolution_or_parallel_override"

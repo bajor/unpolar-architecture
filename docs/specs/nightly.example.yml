@@ -48,8 +48,13 @@ steps:
   - group: ":test_tube: nightly formal, mutation, conformance and advisory style checks (FORM-01 PROP-01 MUT-01 PERF-08 PERF-10 STYLE-01)"
     key: nightly-deep
     steps:
-      - label: "FORM-01 and PROP-01 formal/property checks (model-management)"
+      - label: "FORM-01 formal TLA+ model checks (pinned JRE/TLC on linux-small)"
         command: make module-formal MODULE=model-management
+        timeout_in_minutes: 30
+      - label: "PROP-01 Swift property checks (model-management)"
+        command: make module-property MODULE=model-management LANG=swift
+        agents:
+          queue: macos-26-medium
         timeout_in_minutes: 30
       - label: "MUT-01 Swift mutation suite (blocking only after task 025 qualifies muter for Swift 6.3.3 @Test; soft_fail until qualified)"
         command: make module-mutation MODULE=model-management LANG=swift && make module-mutation MODULE=consent LANG=swift && make module-mutation MODULE=filter-settings LANG=swift && make module-mutation MODULE=content-filtering LANG=swift
@@ -63,6 +68,8 @@ steps:
       - label: "STYLE-01 advisory house-style check"
         command: make visual-check
         soft_fail: true
+        agents:
+          queue: macos-26-medium
         timeout_in_minutes: 10
       - label: "DIAG-01 advisory architecture diagram parity"
         command: make check-arch-diagram

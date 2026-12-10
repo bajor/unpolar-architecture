@@ -101,8 +101,10 @@ same device (MODEL-05), each with its measurement record.
   - `.agents/skills/verify-performance-sync/SKILL.md`
     (`verify_performance_sync.py all`, once added by task `066i`): **mandatory
     before every push** whenever any performance-related file
-    (`contract/profiles.yaml`, `Sources/**`, `bench/**`, `docs/measurements/**`,
-    or llama.cpp pin/build flags) changed — check that
+    (`contract/VERSION`, `contract/profiles.yaml`, `bench/**`, `docs/measurements/**`,
+    or llama.cpp pin/build flags; excluding general `Sources/**` and `Package.swift`
+    so routine code PRs are not blocked on public `unpolar-performance` updates)
+    changed — check that
     `github.com/bajor/unpolar-performance` is in sync and update it via
     `refresh-limits` / `data/progress.json` before pushing here.
   - `simplicity-and-reuse` (locked after `P00`) before opening a trail, and

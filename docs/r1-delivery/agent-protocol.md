@@ -139,6 +139,8 @@ and task 008 synchronizes `architecture.lock.json` into `et/unpolar/unpolar`.
    findings, not comments. Resolve findings only after a verified fix is pushed.
    A rate limit or inaccessible tool is not a review pass; do not change spending
    or providers to bypass it. Record the blocker and request the permitted review.
+5. Merge only when authorized, through installed-help-confirmed host operations
+   and its required gates. No force, merge commit or squash workaround.
 
 ### Independent fresh-session review checklist
 
@@ -163,9 +165,6 @@ pushed commit SHA:
 5. **Findings channel:** Publish every defect via `entire trail finding` (not
    plain comments) on `et/unpolar/*` trails, or standard PR review on GitHub;
    require zero unresolved findings before merge.
-
-6. Merge only when authorized, through installed-help-confirmed host operations
-   and its required gates. No force, merge commit or squash workaround.
 
 ## Handoff evidence
 

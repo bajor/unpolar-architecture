@@ -125,9 +125,11 @@ also apply to trained weights. SEC-02 and DATA-01 enforce this section.
 
 ## 32.3 Version 1 dataset and provider protocol
 
-**[design choice]** [The wire schema](specs/secure-delivery.schema.json) owns field
-names and types. Product bootstrap moves it to
-`shared/contracts/secure-delivery.schema.json` and replaces this copy with a link;
+**[design choice; reconciled by ADR-0067]** [The wire schema](specs/secure-delivery.schema.json)
+in `unpolar-architecture` owns field names and types (synced read-only into
+`docs/architecture/specs/secure-delivery.schema.json` in `et/unpolar/unpolar`
+via `tools/repo sync-architecture`, with R2+ consumer validation living in the
+product and training repositories);
 there is no second authoritative schema. UTF-8 JSON rejects duplicate keys, unknown fields and nonfinite
 numbers. Digests are lowercase SHA-256 of exact file bytes, without reserialization.
 Each example's content digest covers its exact UTF-8 text and travels with it
@@ -300,10 +302,13 @@ older release that a Premium user picks from the model history and downloads
 again is accepted the same way: only as the user's explicit choice of that
 release digest, never as an update, and without lowering the mark.
 
-**Artifact pipeline.** The proposed `tools/repo fetch-artifact --release-url
+**Artifact pipeline.** In R2 (`MODEL-06`), `tools/repo fetch-artifact --release-url
 URL --release-sha256 DIGEST --trust-scope project --profile PROFILE --out
-DIRECTORY` implements this section before exposing candidate files to later
-tools. Public CI accepts only project `paired` public/synthetic releases,
+DIRECTORY` implements this section's Ed25519 signature verification before
+exposing candidate files to later tools. (In R1 Free builds, task `071a` invokes
+`tools/repo fetch-artifact --from-lock perf/bundled-models.lock.json` to fetch
+digest-pinned stock `pico` and `pico-t` with `SHA-256` and `LIC-01` checks
+without `MODEL-06`.) Public CI accepts only project `paired` public/synthetic releases,
 never personal artifacts; self-hosted private validation runs the same checks
 without uploading user data.
 

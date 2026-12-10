@@ -183,7 +183,7 @@ Legend: --> call or message; [ ] component; { } platform-specific part;
   `DecisionEngine` exposes a scoped prefix-session API
   (`withStateSession(stateText: String, modelTuple: ModelTuple) { session in ... session.ask(question) }`,
   wrapped by `InferencePort.withPrefilledState(item: BoundedItem, siteId: SiteId, modelTuple: ModelTuple)`
-  without a fixed `language:` argument; inside the session, format 2 resolves EN/PL per `(stateText, question)` and maintains the active prefix in `seq 0` under `n_seq_max = 2`, re-prefilling `seq 0` only on an EN↔PL language switch so a diacritic-free post with mixed EN+PL questions performs at most 2 prefills and 1 prefill otherwise) so the item state is decoded once, each question continues by
+  without a fixed `language:` argument; inside the session, format 2 resolves EN/PL per `(stateText, question)` and maintains the active prefix in `seq 0` under `n_seq_max = 2`, re-prefilling `seq 0` on each EN↔PL language transition — at most 1 prefill per contiguous language run; 1 prefill when all questions share a language — while chunking any prefill exceeding `n_batch` (512 tokens) canonically and capping dense non-EN/PL Unicode states **once per item** to `min_post_token_allowance` or `n_ctx - template - maxQuestionTokens` before prefilling `seq 0`) so the item state is decoded once, each question continues by
   **copying the sequence** (`llama_memory_seq_cp`, measured within `MODEL-05`'s 0.01
   tolerance: `0.000e+00` on Mac, `3.59e-03` on iPad,
   [ADR-0064](adr/0064-architecture-review-hardening.md)), and `content-filtering`
@@ -290,10 +290,10 @@ Safari; rule 3 does not depend on it.
    canonical `(siteId, itemDigest, contextRevision, normalizationRevision, questionDigest, language, modelTupleHash)`
    and no tab or activation token, so a later request for the same item on the
    same site is a hit.
-4. A message whose items are all cached or of an older token on arrival, and control messages (`GetSiteStatus`, `SetSiteFiltering`, `SetFiltering`, `Supersede`), are answered immediately outside the serial inference executor; cached items beside decodes wait for its
+4. A message whose items are all cached or of an older token on arrival, and control messages (`GetSiteStatus`, `SetSiteFiltering`, `SetFiltering`, `MarkSeen`, `Supersede`), are answered immediately outside the serial inference executor; cached items beside decodes wait for its
    reply. **[assumption]** This needs Safari to deliver a native message
-   while one runs (30.9 item 11), as control messages (`Supersede`, `GetSiteStatus`, `SetSiteFiltering`, `SetFiltering`) and standalone `Window` (29.9.1) do;
-   otherwise they wait for the running message (and `023` defines the required async fallback if Safari serializes `sendNativeMessage`).
+   while one runs (30.9 item 11), as control messages (`Supersede`, `GetSiteStatus`, `SetSiteFiltering`, `SetFiltering`, `MarkSeen`) and standalone `Window` (29.9.1) do;
+   otherwise they wait for the running message (on iPadOS/iOS, `Warmup` must keep its `NSExtensionContext` open under a short ~3 s synchronous cap for `pico-t` so Safari/iPadOS never suspends `.appex` mid-load; see 30.6 and task `023`).
 5. Correctness rests on the background's and the content script's token
    checks. The handler's checks only save decodes and latency.
 
@@ -632,14 +632,21 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    [ADR-0064](adr/0064-architecture-review-hardening.md)). For EN/PL prose up
    to `storage_char_limit`, the state fits `n_ctx` uncut; only when dense
    non-EN/PL Unicode (such as CJK or emoji sequences) or extreme-diacritic text
-   exceeds remaining `n_ctx` room after template, filter, and prefill,
-   `DecisionKit` deterministically caps the rendered state tokens at token
-   boundaries to fit `n_ctx` (never cutting EN/PL below the storage window for
-   speed). Because the storage window is model-independent in characters/bytes,
+   exceeds the active profile's remaining post room (`min_post_token_allowance`
+   = 600 on iOS/iPadOS, `n_ctx - max_filter_tokens` on macOS, or
+   `n_ctx - template - maxQuestionTokens` supplied when opening
+   `withStateSession`), `DecisionKit` deterministically caps the rendered state
+   tokens at token boundaries **once per item** before prefilling `seq 0`
+   (never dynamically per individual question, because recurrent Gated DeltaNet
+   memory refuses partial `seq 0` rollback; and never cutting EN/PL below the
+   storage window for speed). Because the storage window is model-independent
+   in characters/bytes,
    no standalone capture tokenizer is needed beside the engine (retiring
    experiment 33.5), and when R2 collection ships, a live item and its stored
    row cut identically across devices ([capture window](09-data-architecture.md#capture-window)).
-   Nothing else shortens it.
+   Prefills exceeding `n_batch` (512 tokens — e.g., 588 `pico-t` tokens for a
+   1,200-char Polish post in `M-2026-12-09`) are canonically chunked in `<= n_batch`
+   batches per `llama_decode` call. Nothing else shortens it.
 3. **One prompt per filter.** The runtime renders the format-2 prompt for
    the filter as one `choice` question whose options are the filter's
    answers, in one option order: the order the user set them. Format 2 asks
@@ -662,8 +669,8 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    in `unpolar-inference`, wrapped by `InferencePort.withPrefilledState(item, siteId, modelTuple)`
    without a fixed `language:` parameter; inside the session, format 2 resolves EN/PL per
    `(stateText, question)` and maintains the active prefix in `seq 0` under `n_seq_max = 2`,
-   re-prefilling `seq 0` only when language switches EN↔PL — at most 2 prefills when a
-   diacritic-free post meets mixed EN+PL questions and 1 prefill otherwise) and continues each
+   re-prefilling `seq 0` on each EN↔PL language transition — at most 1 prefill
+   per contiguous language run, and 1 prefill when all questions share a language) and continues each
    question in turn from that point by copying the sequence (30.2); every
    additional question on iOS/iPadOS (up to 3) and macOS (up to 9) reuses that
    copied state with zero extra memory (`n_seq_max = 2`). The template and
@@ -754,13 +761,19 @@ is unavailable. This check uses no model decode or network call.
 1. The containing app prepares artifacts and their stamps (30.2). Handler
    state (`DecisionEngine`, LRU cache, serial executor, `latestActivationToken`)
    lives in a process-wide `static let shared` singleton. `Activated` triggers a
-   `Warmup(token)` message whose `NSExtensionContext` stays open up to
-   `load_warmup_timeout_ms` (`15,000 ms`) during a cold load so iOS/iPadOS does
-   not suspend `.appex` mid-load; the handler maps weights read-only only if the
+   `Warmup(token)` message: on iOS/iPadOS its `NSExtensionContext` **must stay
+   open** during a cold load (never returning `warming` early before loading finishes,
+   because iOS/iPadOS immediately suspends `.appex` via `SIGSTOP` once no
+   `NSExtensionContext` remains open; cold `mmap` load of `pico-t` measured
+   766.55 ms in `M-2026-12-09`, so if Safari serializes `sendNativeMessage`
+   per `023`, iOS/iPadOS uses a short ~3 s synchronous `Warmup` cap instead of an
+   early async return), while on macOS one-time load/shader compilation stays bounded
+   up to `load_warmup_timeout_ms` (`15,000 ms`, or eliminated via precompiled Plan B
+   in `078`). The handler maps weights read-only only if the
    stamp matches its build, and keeps them while the process lives. Control messages
-   (`GetSiteStatus`, `SetSiteFiltering`, `SetFiltering`, `Supersede`) run outside
+   (`GetSiteStatus`, `SetSiteFiltering`, `SetFiltering`, `MarkSeen`, `Supersede`) run outside
    the serial inference executor so popup open/toggle never blocks behind `Warmup`
-   or decode; during cold `Warmup`, the popup shows `Warming up`, and once `Warmup`
+   or decode; during cold `Warmup`, the popup shows `Warming up` (`Paused(warmingUp)`), and once `Warmup`
    finishes, visible items still in the viewport receive a fresh `5,000 ms` decision
    window (per [ADR-0064](adr/0064-architecture-review-hardening.md) decision 5).
 2. Cost of a cold start **[measured]**: pico 4.9 s for the first load of a
@@ -900,81 +913,25 @@ answer the measurable items before the backlog builds on them are defined in
 2. `floor-mobile` (`iPad Air M3`) P1: lifetime with the model resident under iPadOS 26 rules.
 3. Mac P1: lifetime with pico resident, and whether macOS enforces its
    1,000 MiB ledger limit under memory pressure.
-4. Energy: a battery run with up to three active questions on `floor-mobile` and up to nine on `floor-mac` ([ADR-0066](adr/0066-three-ios-nine-macos-questions.md)), long
-   enough for two battery-level steps, about 35 minutes (29.7).
+4. Energy: a battery run with up to three active questions on `floor-mobile` and up to nine on `floor-mac` ([ADR-0066](adr/0066-three-ios-nine-macos-questions.md)), using the platform-appropriate energy protocol of section 29.7 (`Power Profiler` / `powerlog` + saturated `33.8` on `floor-ipad`, `IOPSCopyPowerSourcesInfo` 1% / `powermetrics` on `floor-mac`).
 5. Hidden-page, background and locked states; handler lifetime beyond 300 s.
-6. The increased-memory-limit entitlement on the extension (informational; no
-   design depends on it).
-7. A TestFlight install on the floor iPad with `iphone-performance-gaming-tier`
-   before the first submission (29.5).
-8. **R2 only:** one personal training run (`basal-finetune`,
-   `basal-export-gguf --outtype q8_0` and `basal-calibrate` on fixture pairs)
-   and, if the spike chose a student, one distillation, each with the device
-   checks of the result.
+6. The increased-memory-limit entitlement on the extension (informational; no design depends on it).
+7. A TestFlight install on the floor iPad with `iphone-performance-gaming-tier` before the first submission (29.5).
+8. **R2 only:** one personal training run (`basal-finetune`, `basal-export-gguf --outtype q8_0` and `basal-calibrate` on fixture pairs) and, if the spike chose a student, one distillation, each with the device checks of the result.
 9. Starter library defaults are specified in section 30.7 ([ADR-0067](adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)); owner confirms or tunes them in card `026c`.
-10. Julia-1 as a second iPhone and iPad engine (30.3): read its
-    `provenance.json` and enter it in the register or exclude it (LIC-01);
-    convert it to Core ML and match its Python reference within MODEL-05's
-    tolerance; measure the handler footprint, the tokenizer's resident cost,
-    Polish tokens per character and per-item latency with no filter and with
-    one filter on `floor-mobile` (`iPad Air M3`, [ADR-0065](adr/0065-single-mobile-floor-device.md)). Then the owner decides whether a
-    non-basal model may run on iPhone and iPad (REQ-BASAL-MODELS,
-    REQ-ONE-TRAINING); this experiment measures device cost only. Answer
-    quality is measured only by the training pipeline, for the models it
-    trains (8.9).
-    Experiment 33.16.
-11. Active-tab scheduling (30.2): whether Safari delivers a native message to
-    the handler while an earlier one is still running, and whether Safari on
-    iOS and iPadOS reports `windows.WINDOW_ID_NONE` when the user leaves
-    Safari. Checked on the required floor devices (`floor-mobile` — floor iPad
-    or floor iPhone, [ADR-0065](adr/0065-single-mobile-floor-device.md) — plus
-    `floor-mac`) before task 075 merges.
-12. The Mac Metal build's checks in the Safari handler (30.4): GPU
-    execution, peak footprint, latency against the CPU reference and
-    numerical agreement, in the qualifying tier on the R1 build. The
-    wired-memory row also answers whether the Metal backend's residency set
-    wires the mapped weights (30.2).
+10. Julia-1 as a second iPhone and iPad engine (30.3): read its `provenance.json` and enter it in the register or exclude it (LIC-01); convert it to Core ML and match its Python reference within MODEL-05's tolerance; measure the handler footprint, the tokenizer's resident cost, Polish tokens per character and per-item latency with no filter and with one filter on `floor-mobile` (`iPad Air M3`, [ADR-0065](adr/0065-single-mobile-floor-device.md)). Then the owner decides whether a non-basal model may run on iPhone and iPad (REQ-BASAL-MODELS, REQ-ONE-TRAINING); this experiment measures device cost only. Answer quality is measured only by the training pipeline, for the models it trains (8.9). Experiment 33.16.
+11. Active-tab scheduling (30.2): whether Safari delivers a native message to the handler while an earlier one is still running, and whether Safari on iOS and iPadOS reports `windows.WINDOW_ID_NONE` when the user leaves Safari. Checked on the required floor devices (`floor-mobile` — floor iPad or floor iPhone, [ADR-0065](adr/0065-single-mobile-floor-device.md) — plus `floor-mac`) before task 075 merges.
+12. The Mac Metal build's checks in the Safari handler (30.4): GPU execution, peak footprint, latency against the CPU reference and numerical agreement, in the qualifying tier on the R1 build. The wired-memory row also answers whether the Metal backend's residency set wires the mapped weights (30.2).
 
-**Acceptance:** each profile's model passes MODEL-01 to MODEL-05, DEC-01,
-DEC-02, PERF-01 and PERF-08 on the required devices of section 29.5, with 3
-consecutive fresh-process completions (29.8), and recovers as in 30.6 in a
-forced-termination test.
+**Acceptance:** each profile's model passes MODEL-01 to MODEL-05, DEC-01, DEC-02, PERF-01 and PERF-08 on the required devices of section 29.5, with 3 consecutive fresh-process completions (29.8), and recovers as in 30.6 in a forced-termination test.
 
 ## 30.10 The decision-runtime spike
 
-**[design choice]** No new inference number (`n_ctx`, `n_ubatch`, threads,
-sequences) is written to
-the inference contract's `profiles.yaml`, the product's `perf/budgets.yaml`, a
-manifest or any document before this spike produces it. The Mac envelope values
-measured in M-2026-11-11 (`n_ctx` 2,048, `n_batch` 512, 4 threads;
-`n_ubatch: null`, design target `128` from M-2026-12-09) cite those records and are rechecked
-here with format-2 prompts. Until then values are `null`, release builds fail on `null` (29.8),
-tests use labeled fixture values that prove logic and not performance
-(BUDGET-03), and no document claims what a filter costs on a device. The
-spike runs under the 29.8 protocol on the required floor devices (`floor-mobile` — iPad or iPhone, [ADR-0065](adr/0065-single-mobile-floor-device.md) — plus `floor-mac`) with the real
-`BasalRuntime`, in the inference repository's `bench/` harness, whose minimal
-containing app and Safari extension run the engine in a real extension
-handler process ([ADR-0037](adr/0037-inference-repository.md)), and records
-device, OS build, runtime, model and tokenizer digests. Device rows run inside Safari under the
-[physical-device protocol](research/pico-mobile-protocol.md), as updated by
-ADRs 0042–0067 (two floor devices per ADR-0065, 3/9 question caps per ADR-0066,
-`1,200`-char / `2,400`-B window per ADR-0067, Metal offload on Mac), which defines
-the fixtures, watchdog, Mac reference and per-device verdicts.
+**[design choice]** No new inference number (`n_ctx`, `n_ubatch`, threads, sequences) is written to the inference contract's `profiles.yaml`, the product's `perf/budgets.yaml`, a manifest or any document before this spike produces it. The Mac envelope values measured in M-2026-11-11 (`n_ctx` 2,048, `n_batch` 512, 4 threads; `n_ubatch: null`, design target `128` from M-2026-12-09) cite those records and are rechecked here with format-2 prompts. Until then values are `null`, release builds fail on `null` (29.8), tests use labeled fixture values that prove logic and not performance (BUDGET-03), and no document claims what a filter costs on a device. The spike runs under the 29.8 protocol on the required floor devices (`floor-mobile` — iPad or iPhone, [ADR-0065](adr/0065-single-mobile-floor-device.md) — plus `floor-mac`) with the real `BasalRuntime`, in the inference repository's `bench/` harness, whose minimal containing app and Safari extension run the engine in a real extension handler process ([ADR-0037](adr/0037-inference-repository.md)), and records device, OS build, runtime, model and tokenizer digests. Device rows run inside Safari under the [physical-device protocol](research/pico-mobile-protocol.md), as updated by ADRs 0042–0067 (two floor devices per ADR-0065, 3/9 question caps per ADR-0066, `1,200`-char / `2,400`-B window per ADR-0067, Metal offload on Mac), which defines the fixtures, watchdog, Mac reference and per-device verdicts.
 
-**Two tiers [design choice, 2026-11-24].** The paragraph above and the
-protocol are the **qualifying tier**: the production runtime, the extension
-handler, every floor device, three fresh processes per shape. It alone admits
-a model or writes a value. A **feasibility tier** is allowed before the
-production runtime exists, because the choice between `pico-t` and a student had
-to be made before `BasalRuntime` was written, which is what moved inference into
-R1 ([ADR-0034](adr/0034-inference-ships-in-r1.md)). A
-feasibility run may use a harness and an app process, must record both
-deviations, may set no value in `perf/budgets.yaml` and qualifies nothing;
-its purpose is to choose between candidates and to size the work.
+**Two tiers [design choice, 2026-11-24].** The paragraph above and the protocol are the **qualifying tier**: the production runtime, the extension handler, every floor device, three fresh processes per shape. It alone admits a model or writes a value. A **feasibility tier** is allowed before the production runtime exists, because the choice between `pico-t` and a student had to be made before `BasalRuntime` was written, which is what moved inference into R1 ([ADR-0034](adr/0034-inference-ships-in-r1.md)). A feasibility run may use a harness and an app process, must record both deviations, may set no value in `perf/budgets.yaml` and qualifies nothing; its purpose is to choose between candidates and to size the work.
 
-**What the feasibility run of 2026-11-24 settled**
-([M-2026-11-24](measurements/2026-11-24-decision-runtime-spike/index.md)), on
-the floor Mac and the floor iPad only:
+**What the feasibility run of 2026-11-24 settled** ([M-2026-11-24](measurements/2026-11-24-decision-runtime-spike/index.md)), on the floor Mac and the floor iPad only:
 
 | Step | Outcome |
 |---|---|

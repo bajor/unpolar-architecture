@@ -165,7 +165,7 @@ group. Use the installed Entire help for publication and authorization rules.
 | P | Monorepo, verification workflow and delivery | P00, P00a, P00b, P01–P17, P01a, P03a, P03b, P03c, P03d, P03e, 007, 017a, 017b, 018 (P04, P05, P06, P13 withdrawn) | `P00`, `P00a` in `github.com/bajor/skills`; `P00b` in `github.com/bajor/buildkite-pipelines`; `P01a` in `github.com/bajor/unpolar-performance`; remaining tasks in `et/unpolar/unpolar` (dual-repo `P03c` publishes reports to `github.com/bajor/unpolar-performance`) |
 | A | Make the R1 contract and locked defaults implementable | 001, 003, 005, 026c | `et/unpolar/unpolar-architecture` ([ADR-0067](../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)) |
 | B | Repository and verification foundation | 008 to 013, 015, 016 (010a withdrawn by ADR-0064) | `et/unpolar/unpolar` |
-| C | Apple/Safari foundations and qualification | 017, 019 to 023, 025, 026a (plus P03b, P11, P12 after 019) | `et/unpolar/unpolar` |
+| C | Apple/Safari foundations and qualification | 017, 019, 020, 020a, 021 to 023, 025, 026a (plus P03b, P11, P12 after 019) | `et/unpolar/unpolar` |
 | D | Local atomic file store and consent state | 030 to 032 (027 to 029 and 033 to 036 deferred) | `et/unpolar/unpolar` |
 | E | Consent, app shell and site controls end to end | 036a, 037 to 041a, 042 (036b, 036d and 043 deferred) | `et/unpolar/unpolar` (`features/content-filtering/sites/` for 036a, ADR-0064) |
 | F | X and Instagram extraction and pre-inference isolation | 044, 045, 045a, 050 (046 to 049 deferred) | `et/unpolar/unpolar` (`features/content-filtering/sites/` for 045, ADR-0064) |

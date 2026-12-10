@@ -6,6 +6,7 @@ agents:
   queue: macos-26-medium
 
 steps:
+  # R2 signed release fetch (MODEL-06, section 32.4) uses --release-url + Ed25519 trust-scope; R1 bundled fetch (071a) uses --from-lock perf/bundled-models.lock.json (SHA-256 + LIC-01).
   - label: ":inbox_tray: authenticate public release before parsing models"
     key: fetch
     command: tools/repo fetch-artifact --release-url "$$MODEL_RELEASE_URL" --release-sha256 "$$MODEL_RELEASE_SHA256" --trust-scope project --profile "$$MODEL_PROFILE" --out build/candidate && buildkite-agent artifact upload "build/candidate/**/*"

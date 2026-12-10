@@ -93,8 +93,10 @@ anything for unpolar. Three things decide, each with its own owner:
   for lacking one (REQ-USER-MODELS).
 - **The user decides** whether a model and a filter are useful: a covered
   item can always be revealed (REQ-REVEAL-PRECEDENCE), the app says which
-  filter covered it, "Try it" shows a filter's answers on the user's own
-  collected rows before the filter is saved, and each device can roll back
+  filter covered it, "Try it" shows a filter's answers in memory on typed or
+  pasted text in R1/Free (plus the user's own collected rows once R2+ Premium
+  collection ships, [ADR-0055](adr/0055-inference-only-until-dss-2027.md),
+  [ADR-0058](adr/0058-premium-collection-and-training.md)), and each device can roll back
   or return to its starting model (section 10).
 
 The app is honest about all three: it shows the filters a model was trained
@@ -670,7 +672,7 @@ a gold answer. The spike (30.10) chooses one of two kinds once:
   with `LIC-01`, which excludes available Polish web corpora). `pico-t` keeps
   all 256 byte tokens, 33 control tokens, 255 format-2 codes, and a
   deterministic, corpus-free, BPE-merge-closed Polish+English balanced Latin
-  subset up to 40,000 total tokens (`<= 600 MB` cap): select **every** token containing Polish diacritics (`ąćęłńóśźżĄĆĘŁŃÓŚŹŻ`) from `pico`'s BPE vocabulary plus its parent BPE merge closure, then fill the remaining budget up to 40,000 tokens in merge-rank order with ASCII/Latin English subwords and parent merges (exact quota rule and divergence acceptance threshold confirmed in task `026c`, run via `decisions derive` wrapping versioned `trim_vocab.py` with typed `DerivationRecord` checked by `TYPE-01`). Because the kept subset differs from raw global merge rank, the exact merge count and GGUF header byte length differ from the global-rank baseline (`39,433` merges, `575,619,136` bytes in `M-2026-11-24`), so card 071 records the new exact merge count, digest and byte size (`<= 600 MB`) and re-runs the `33.7` Polish/English token-fit check on the balanced tokenizer; the already-measured global-rank `pico-t` remains the fallback baseline if balanced trim ever degrades corpus divergence. Q8_0 slices whole rows of `token_embd.weight` without requantizing (bit-identical on identical token pieces). Runs once per primary; no iOS training.
+  subset up to 40,000 total tokens (`<= 600 MB` cap): select **every** token containing Polish diacritics (`ąćęłńóśźżĄĆĘŁŃÓŚŹŻ`) from `pico`'s BPE vocabulary plus its parent BPE merge closure, then fill the remaining budget up to 40,000 tokens in merge-rank order with ASCII/Latin English subwords and parent merges (exact quota rule confirmed in task `026c`, and the owner's corpus divergence acceptance threshold set in task `071` after measuring the balanced EN/PL `pico-t` trim — run via `decisions derive` wrapping versioned `trim_vocab.py` with typed `DerivationRecord` checked by `TYPE-01`). Because the kept subset differs from raw global merge rank, the exact merge count and GGUF header byte length differ from the global-rank baseline (`39,433` merges, `575,619,136` bytes in `M-2026-11-24`), so card 071 records the new exact merge count, digest and byte size (`<= 600 MB`) and re-runs the `33.7` Polish/English token-fit check on the balanced tokenizer; the already-measured global-rank `pico-t` remains the fallback baseline if balanced trim ever degrades corpus divergence. Q8_0 slices whole rows of `token_embd.weight` without requantizing (bit-identical on identical token pieces). Runs once per primary; no iOS training.
 - **Distill (fallback).** When `pico-t` misses the iPhone budgets: a student
   with fewer layers of pico's architecture (keeping the 3:1 ratio of
   linear-attention to attention layers), initialized from pico's layers and
@@ -966,14 +968,14 @@ Rules:
    (section 14). For a user run, `check` records every
    input's declared license in the release manifest; the user is responsible
    for what they train on (Terms of Use, 31.6).
-6. **In the app [user requirement, 2026-11-14].** The app's model screen says
-   that the framework exists, links to its public repository and guide, and
-   lists the steps: export the collected data and filters (section 10), run
-   `cluster`, `train`, `measure`, `check` and `package` (and `derive` when
-   the iOS model is a student), then import the release. It also says that
-   the framework releases a model only when the measurement shows it is no
-   worse than the original. The guide names the machine each
-   step needs.
+6. **In the app [user requirement, 2026-11-14; superseded by ADR-0058 on
+   2026-12-06].** Under [ADR-0058](adr/0058-premium-collection-and-training.md),
+   the free app provides **no** export, self-hosted training guide, or job
+   launcher (`FREE-01` / `REL-01`). The external `unpolar-training` repository's
+   public `README.md` and guide (item 7) remain the sole home for self-hosted
+   training instructions (`cluster`, `train`, `measure`, `check`, `package`,
+   `derive`), stating that a trained model is released only when measurement
+   shows it is no worse than the original.
 7. **Guide.** The training repository's `README.md` walks through one example
    end to end: cluster a small public example set against fixture filters,
    match and suggest, fine-tune and calibrate stock pico, measure, check,

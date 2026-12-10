@@ -187,7 +187,11 @@ model quality.
    all-discarded generator and a changed expectation. The gates or the
    protected-path block step stop every attempt.
 5. The maintainer records compatible toolchain pins and approved runtime budgets.
-   Missing Swift qualification or mutation tooling remains an explicit blocker.
+   Under [ADR-0064](adr/0064-architecture-review-hardening.md) decision 16,
+   TypeScript (`stryker`) and Python (`mutmut`) mutation checks run in nightly
+   CI (`MUT-01`), while Swift `muter` runs with `soft_fail: true` until
+   qualified against Swift 6.3.3 `@Test` in task `025` (no longer blocking
+   early product development).
 
 Acceptance requires reproducible passing baselines, detection of every prescribed
 defect, replayable failures and a passing Buildkite build of the exact head commit.

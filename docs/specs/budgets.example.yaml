@@ -36,15 +36,19 @@ engine_benchmark:
 scroll_session:
   duration_seconds: 300      # [design choice] pre-R1 scroll duration matching PERF-02 / card 079
   scroll_interval_ms: 1500   # [design choice] initial fixture scroll cadence (refined against 33.6/079)
-  fixture_page: perf/fixtures/pages/feed-v1.html
+  fixture_pages:
+    x: perf/fixtures/pages/x-feed-v1.html
+    instagram: perf/fixtures/pages/instagram-feed-v1.html
 sustained_run:
   duration_seconds: 300  # scroll latency and steady-state throttle check
   window_seconds: 30
   power: battery
 sustained_battery_run:
-  duration_seconds: 2100  # 35 min at real arrival rate for >= 2 UIDevice.batteryLevel 5% steps (M-2026-11-27-33-8)
+  duration_seconds: 2100  # 35 min macOS (IOPSCopyPowerSourcesInfo 1% steps) / iPadOS saturated-duty + Power Profiler / powerlog (28.9 Wh iPad Air M3 cannot yield >= 2 x 5% UIDevice.batteryLevel steps in 35 min at 3-question arrival rate); verify continuous device-side completion log
   window_seconds: 60
   power: battery
+  ios_energy_method: power_profiler_and_saturated_33_8
+  macos_energy_method: iops_power_sources_and_powermetrics
 classification_cap_per_minute: 60  # [design choice] initial guardrail cap (refined against 33.6/079)
 native_batch:
   max_items: 8

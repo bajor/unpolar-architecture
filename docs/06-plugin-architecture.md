@@ -434,9 +434,9 @@ Legend: --> checked next, only when the previous condition holds
 5. **Status.** The native extension computes one `SiteStatus` per plugin of
    either kind with a pure function in `filter-settings`; the popup and the app only display
    it. `SiteStatus` is `Superseded(SiteId)`, `Unsupported(format)`,
-   `Paused(locked | agreementMissing | filteringOff | settingsPending | needsPreparation)`,
-   `ModelUnavailable(reason)`, `Off`, `NeedsSafariAccess`,
-   `Degraded(reason)` or `On`, decided in that order. `Paused(locked)` occurs when iOS/iPadOS file protection denies reading `Sensitive/` while the screen is locked (`NSFileReadNoPermissionError` 257, failing open without OOM step-down). `Unsupported` is a
+   `Paused(locked | agreementMissing | filteringOff | settingsPending | needsPreparation | warmingUp)`,
+   `Off`, `ModelUnavailable(reason)`, `NeedsSafariAccess`,
+   `Degraded(reason)` or `On`, decided in that order (`Off` precedes `ModelUnavailable` so an explicitly disabled site still shows `Off` during a memory/thermal/Low Power Mode pause). `Paused(locked)` occurs when iOS/iPadOS file protection denies reading `Sensitive/` while the screen is locked (`NSFileReadNoPermissionError` 257, failing open without OOM step-down). `Unsupported` is a
    saved document whose `format` this version does not read. `Degraded` means the plugin reported broken
    extraction on the current page (never emitted for `EmptyText` or out-of-scope
    Instagram views, ADR-0064); it dims nothing there. Safari denying
@@ -456,9 +456,10 @@ Legend: --> checked next, only when the previous condition holds
 | `On`, active filter with `N` questions (`1..3` iOS/iPadOS, `1..9` macOS) | "On. Questions active: N." |
 | `Paused(locked)` | "Paused while device is locked. Nothing is dimmed." |
 | `Paused(needsPreparation)` | "Paused: open the unpolar app to prepare the on-device model." |
+| `Paused(warmingUp)` | "Warming up on-device model..." |
+| `Off` | "Off. unpolar reads nothing here." |
 | `ModelUnavailable(reason)` | "Paused: on-device model unavailable (reason). Nothing is dimmed." |
 | `NeedsSafariAccess` | "On, but Safari has not allowed unpolar here. Allow it in Safari to start." On macOS the app offers `SFSafariApplication.showPreferencesForExtension`; on iOS/iPadOS inline step-by-step Safari Settings instructions are shown (no private `App-Prefs:` URL link). (The popup `Allow` button for imported sites enters only in R2.) |
-| `Off` | "Off. unpolar reads nothing here." |
 | `Paused(filteringOff)` | "Paused: all filtering is off." |
 | `Paused(agreementMissing)` | "Paused: accept the agreement in the unpolar app." |
 | `Paused(settingsPending)` | "Paused while unpolar updates this site's settings." |
@@ -467,7 +468,7 @@ Legend: --> checked next, only when the previous condition holds
 | `Unsupported(format)` | "Needs a newer unpolar to read this site document." |
 
 A site added by an update or an import also shows "New" beside its name until
-the user has seen it in the list.
+the user has seen it in the list (`MarkSeen(SiteId[])` runs as a native control message outside the serial inference executor). Content scripts report page extraction health via JS↔JS `ReportPluginHealth`, which the background caches per tab and forwards as `pluginHealth` inside `GetSiteStatus(safariAccess, pluginHealth)`.
 
 ### Activation on a page
 
@@ -598,9 +599,12 @@ model loader to plugin code.
   site or all filtering off, a model/policy generation change, or a change of
   the active tab, including a return to the same tab. Reveal and disable take
   precedence. Within a Safari browser session, keep manually revealed items
-  revealed across same-tab reloads via a bounded per-origin/per-tab LRU of
-  opaque `(siteId, itemId)` keys in `browser.storage.session` (zero raw text
-  or filter text; private-browsing isolated and cleared when the session ends;
+  revealed across same-tab reloads via a bounded per-tab/per-origin LRU of
+  opaque `(incognito, tabId, origin, siteId, itemId)` keys in `browser.storage.session`
+  (zero raw text or filter text; because Safari uses `spanning` mode across
+  normal and Private Browsing windows, keying by `(sender.tab.incognito, sender.tab.id, origin)`
+  and purging entries on `tabs.onRemoved` — especially when `incognito === true` —
+  prevents private-tab reveals from persisting or leaking across tabs;
   the only `browser.storage.session` write allowed in the browser workspace).
 - Render dim/reveal without deleting content, wrapping/moving React-owned
   child nodes, or breaking keyboard/accessibility access. Use a non-invasive
