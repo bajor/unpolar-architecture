@@ -61,7 +61,7 @@ harnesses that look elsewhere; GEN-01 checks the links are current.
 | Pi | `.agents/skills` itself | **[verified, 2026-12-01]** Pi 1.5.0's installed `docs/skills.md` names project `.agents/skills/` |
 | Gemini CLI | `.agents/skills` itself, an alias of `.gemini/skills` | **[verified, 2026-12-01]** [Gemini CLI skills page](https://geminicli.com/docs/cli/skills/), last updated 2026-04-30; not installed here, so not run |
 | OpenCode | `.agents/skills` or `.claude/skills` | **[assumption]** OpenCode 2.2.0's binary names `.claude` and `.agents` as skill roots; not run |
-| Antigravity CLI | Path per installed help | **[assumption]** Qualify in PR [6/8]; add a generated link if it needs one |
+| Antigravity CLI | `.agents/skills` itself | **[verified, 2026-12-10]** Built-in `agy-customizations` guide confirms workspace discovery of `.agents/skills/*/SKILL.md` walking up from CWD to the repo root; `.agents/skills/implement-next-r1-ticket/` lives here directly |
 
 PR [6/8] re-checks these rows for the versions it pins. **[verified,
 2026-12-01]** The architecture repository already uses this layout for its

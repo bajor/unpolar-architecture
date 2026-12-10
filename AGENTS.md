@@ -75,8 +75,10 @@ measured trajectory of section 34,
 <https://bajor.github.io/unpolar-performance/postep.html>: when a card of the
 optimization backlog changes its week or gets a record, update them there.
 
-This repository has had no skill of its own since 2026-12-05, when the
-journey skill went with its repository. A new one goes under
-`.agents/skills/`, and `.claude/skills` is a link to it. Which harness reads which path, and the evidence,
-is in [section 21.3](docs/21-skills.md#213-harness-discovery). Edit a skill
-only under `.agents/skills/`.
+This repository currently holds the local workflow skill
+[`implement-next-r1-ticket`](.agents/skills/implement-next-r1-ticket/SKILL.md)
+under `.agents/skills/` (`.claude/skills` links to it, and Antigravity CLI `agy`,
+Codex, and Pi discover `.agents/skills/` natively). Which harness reads which
+path, and the evidence, is in
+[section 21.3](docs/21-skills.md#213-harness-discovery). Edit a skill only under
+`.agents/skills/`.

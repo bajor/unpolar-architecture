@@ -1,0 +1,265 @@
+#!/usr/bin/env python3
+"""Select and validate the next R1 delivery ticket from unpolar-architecture."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+from pathlib import Path
+from typing import Any
+
+
+ROOT = Path(__file__).resolve().parents[4]
+TASKS_DIR = ROOT / "docs" / "r1-delivery" / "tasks"
+README_PATH = ROOT / "docs" / "r1-delivery" / "README.md"
+HANDOFF_PATH = ROOT / "docs" / "r1-delivery" / "HANDOFF.md"
+
+UNBLOCKING_STATUSES = {"Done"}
+ACTIVE_STATUSES = {"Planned", "Done", "Blocked"}
+
+
+def parse_scalar(raw: str) -> Any:
+    val = raw.strip()
+    if not val:
+        return ""
+    if (val.startswith('"') and val.endswith('"')) or (val.startswith("'") and val.endswith("'")):
+        return val[1:-1]
+    if val in {"null", "~"}:
+        return None
+    if val == "true":
+        return True
+    if val == "false":
+        return False
+    if val.startswith("[") and val.endswith("]"):
+        inner = val[1:-1].strip()
+        if not inner:
+            return []
+        return [parse_scalar(part) for part in inner.split(",") if part.strip()]
+    return val
+
+
+def parse_yaml_block(text: str) -> dict[str, Any]:
+    data: dict[str, Any] = {}
+    current_list_key: str | None = None
+    for raw_line in text.splitlines():
+        line = raw_line.rstrip()
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if stripped.startswith("- ") and current_list_key is not None:
+            item = parse_scalar(stripped[2:])
+            data.setdefault(current_list_key, []).append(item)
+            continue
+        current_list_key = None
+        if ":" in stripped:
+            key, rest = stripped.split(":", 1)
+            key = key.strip()
+            rest = rest.strip()
+            if not rest:
+                data[key] = []
+                current_list_key = key
+            else:
+                data[key] = parse_scalar(rest)
+    return data
+
+
+def load_tasks() -> dict[str, dict[str, Any]]:
+    tasks: dict[str, dict[str, Any]] = {}
+    for path in sorted(TASKS_DIR.glob("*.md")):
+        content = path.read_text(encoding="utf-8")
+        m = re.match(r"^---\n(.*?)\n---\n(.*)$", content, flags=re.S)
+        if not m:
+            raise ValueError(f"Missing YAML frontmatter in {path}")
+        fm = parse_yaml_block(m.group(1))
+        task_id = str(fm.get("id", "")).strip()
+        if not task_id:
+            raise ValueError(f"Missing 'id' in frontmatter of {path}")
+        title_match = re.search(r"^#\s+(.+)$", m.group(2), flags=re.M)
+        title = title_match.group(1).strip() if title_match else path.stem
+        deps = fm.get("depends_on") or []
+        if isinstance(deps, str):
+            deps = [deps] if deps else []
+        tasks[task_id] = {
+            **fm,
+            "id": task_id,
+            "depends_on": [str(d) for d in deps],
+            "title": title,
+            "file": str(path.relative_to(ROOT)),
+            "basename": path.name,
+        }
+    return tasks
+
+
+def load_readme_order(tasks: dict[str, dict[str, Any]]) -> list[str]:
+    text = README_PATH.read_text(encoding="utf-8")
+    by_basename = {t["basename"]: tid for tid, t in tasks.items()}
+    order: list[str] = []
+    seen: set[str] = set()
+    for match in re.finditer(r"\(tasks/([^)#]+)\)", text):
+        basename = match.group(1)
+        tid = by_basename.get(basename)
+        if tid and tid not in seen:
+            seen.add(tid)
+            order.append(tid)
+    return order
+
+
+def load_handoff() -> dict[str, Any]:
+    if not HANDOFF_PATH.exists():
+        return {"present": False, "state": "idle", "active_task": None}
+    text = HANDOFF_PATH.read_text(encoding="utf-8")
+    m = re.search(r"<!--\s*handoff-state\n(.*?)\n-->", text, flags=re.S)
+    if not m:
+        return {"present": True, "state": "idle", "active_task": None}
+    parsed = parse_yaml_block(m.group(1))
+    parsed["present"] = True
+    return parsed
+
+
+def validate_dag(tasks: dict[str, dict[str, Any]], readme_order: list[str]) -> list[str]:
+    errors: list[str] = []
+    readme_set = set(readme_order)
+    for tid, task in tasks.items():
+        status = task.get("status")
+        if status in ACTIVE_STATUSES and tid not in readme_set:
+            errors.append(f"Active card {tid} ({status}) missing from README.md")
+        if status not in ACTIVE_STATUSES:
+            # Deferred/Withdrawn/Merged cards may point to cross-release R2 tasks (e.g. P2-01-bdd)
+            # or retain historical links outside the active R1 subgraph.
+            continue
+        for dep in task["depends_on"]:
+            if dep not in tasks:
+                errors.append(f"Active card {tid} depends on unknown task {dep!r}")
+                continue
+            dep_status = tasks[dep].get("status")
+            if status == "Planned" and dep_status not in ACTIVE_STATUSES:
+                errors.append(f"Planned card {tid} depends on {dep} whose status is {dep_status!r}")
+
+    state: dict[str, str] = {}
+
+    def dfs(node: str, stack: list[str]) -> None:
+        state[node] = "visiting"
+        for dep in tasks[node]["depends_on"]:
+            if dep not in tasks:
+                continue
+            if tasks[dep].get("status") not in ACTIVE_STATUSES:
+                continue
+            if state.get(dep) == "visiting":
+                cycle = " -> ".join(stack[stack.index(dep) :] + [dep])
+                errors.append(f"Cycle detected: {cycle}")
+            elif dep not in state:
+                dfs(dep, stack + [dep])
+        state[node] = "visited"
+
+    for tid, task in sorted(tasks.items()):
+        if task.get("status") in ACTIVE_STATUSES and tid not in state:
+            dfs(tid, [tid])
+    return errors
+
+
+def attach_bdd(task: dict[str, Any], tasks: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    bdd_id = f"{task['id']}-bdd"
+    bdd = tasks.get(bdd_id)
+    out = dict(task)
+    out["bdd_file"] = bdd["file"] if bdd else None
+    out["bdd_status"] = bdd.get("status") if bdd else None
+    return out
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--json", action="store_true", help="Print JSON output.")
+    parser.add_argument("--check", action="store_true", help="Validate R1 DAG invariants and exit non-zero on error.")
+    parser.add_argument("--group", help="Filter ready tickets by trail group letter (e.g. P, I, A).")
+    parser.add_argument("--id", dest="task_id", help="Inspect a specific task ID.")
+    args = parser.parse_args()
+
+    tasks = load_tasks()
+    readme_order = load_readme_order(tasks)
+    errors = validate_dag(tasks, readme_order)
+
+    if args.check:
+        if errors:
+            for err in errors:
+                print(f"ERROR: {err}", file=sys.stderr)
+            return 1
+        counts = {}
+        for t in tasks.values():
+            s = str(t.get("status", "unknown"))
+            counts[s] = counts.get(s, 0) + 1
+        print(f"OK: {len(tasks)} cards validated, 0 errors ({counts})")
+        return 0
+
+    handoff = load_handoff()
+    order_index = {tid: idx for idx, tid in enumerate(readme_order)}
+    counts: dict[str, int] = {}
+    for t in tasks.values():
+        s = str(t.get("status", "unknown"))
+        counts[s] = counts.get(s, 0) + 1
+
+    ready: list[dict[str, Any]] = []
+    for tid, task in tasks.items():
+        if task.get("status") != "Planned":
+            continue
+        if args.group and str(task.get("trail", "")).upper() != args.group.upper():
+            continue
+        unmet = [d for d in task["depends_on"] if tasks.get(d, {}).get("status") not in UNBLOCKING_STATUSES]
+        if not unmet:
+            ready.append(attach_bdd(task, tasks))
+
+    ready.sort(key=lambda t: (order_index.get(t["id"], 10**6), t["id"]))
+
+    recommended: dict[str, Any] | None = None
+    selection_reason = "first_ready_in_readme_order"
+    if args.task_id:
+        requested = tasks.get(args.task_id)
+        if not requested:
+            print(f"Unknown task ID: {args.task_id}", file=sys.stderr)
+            return 2
+        recommended = attach_bdd(requested, tasks)
+        unmet = [d for d in requested["depends_on"] if tasks.get(d, {}).get("status") not in UNBLOCKING_STATUSES]
+        recommended["unmet_dependencies"] = unmet
+        selection_reason = "explicit_task_id"
+    elif handoff.get("state") == "in_progress" and handoff.get("active_task") in tasks:
+        recommended = attach_bdd(tasks[str(handoff["active_task"])], tasks)
+        selection_reason = "resume_in_progress_handoff"
+    elif handoff.get("state") == "blocked" and handoff.get("active_task") in tasks:
+        recommended = attach_bdd(tasks[str(handoff["active_task"])], tasks)
+        selection_reason = "blocked_handoff_requires_resolution_or_parallel_override"
+    elif ready:
+        recommended = ready[0]
+
+    payload = {
+        "errors": errors,
+        "counts": counts,
+        "handoff": handoff,
+        "selection_reason": selection_reason,
+        "next_ticket": recommended,
+        "ready": ready,
+    }
+
+    if args.json:
+        print(json.dumps(payload, indent=2, sort_keys=False))
+        return 1 if errors else 0
+
+    print(f"R1 status counts: {counts}")
+    print(f"Handoff state: {handoff.get('state', 'idle')} (active_task={handoff.get('active_task')}, last_completed={handoff.get('last_completed')})")
+    if errors:
+        print("DAG errors:")
+        for err in errors:
+            print(f"  - {err}")
+    print(f"\nReady tickets ({len(ready)}):")
+    for item in ready:
+        print(f"  - {item['id']} [{item.get('trail')}] ({item.get('repository')}): {item['title']}")
+    if recommended:
+        print(f"\nRecommended ({selection_reason}): {recommended['id']} -> {recommended['file']}")
+    else:
+        print("\nNo ready Planned tickets remaining.")
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

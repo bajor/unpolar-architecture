@@ -1,9 +1,20 @@
 # Skills of this repository
 
-None at present: the journey skill went with its repository on 2026-12-05.
 A new skill goes in its own folder here, with its `SKILL.md`;
-`.claude/skills` links to this folder, and
-[section 21.3](../../docs/21-skills.md#213-harness-discovery) says which
+`.claude/skills` links to this folder, Antigravity CLI (`agy`) discovers
+`.agents/skills/*/SKILL.md` directly from the workspace root, and
+[section 21.3](../../docs/21-skills.md#213-harness-discovery) lists which
 harness reads which path. The limits page's skill lives in its own
 repository:
 <https://github.com/bajor/unpolar-performance/blob/main/.agents/skills/refresh-limits/SKILL.md>.
+
+## Available skills
+
+- [`implement-next-r1-ticket`](implement-next-r1-ticket/SKILL.md): picks the next
+  ready (or `in_progress` handoff) R1 delivery card via
+  [`scripts/next_ticket.py`](implement-next-r1-ticket/scripts/next_ticket.py),
+  locates or clones the target repository, implements and verifies it (using
+  iPad Air M3 only for physical mobile verification), merges to `main`, marks
+  the card `Done`, and writes
+  [`docs/r1-delivery/HANDOFF.md`](../../docs/r1-delivery/HANDOFF.md) for the
+  next fresh session.
