@@ -216,9 +216,7 @@ at a blocker so the next fresh session starts cleanly:
    - Edit `docs/r1-delivery/tasks/<ID>-*.md` YAML frontmatter: set `status: STOP`, `stopped_at: YYYY-MM-DD`, and `stopped_reason: "<concise factual summary>"` (plus optional `stopped_ref: "<branch-or-trail-or-pr-url>"`).
    - Edit [docs/r1-delivery/README.md](../../../docs/r1-delivery/README.md) (`## Ordered tasks`): prepend `**[STOP]** ` to the card's bullet (for example, `- **[STOP]** [<ID> ...](tasks/<ID>-...)`).
    - Edit [docs/r1-delivery/HANDOFF.md](../../../docs/r1-delivery/HANDOFF.md): set `state: stopped`, `active_task: "<ID>"`, `active_repo`, `active_branch`, and `stop_reason: "<concise factual summary>"`, and document the exact failure evidence, raw error messages, what was tried, unmerged repository/branch state, and required owner resolution steps.
-   - Run `verify_architecture.py all`, `next_ticket.py --check`, and `verify_performance_sync.py all --branch-safe` (all exit `0` for a consistent `STOP` state).
-   - Commit on a fresh branch (`docs/r1-stop-<id>`), publish and merge to `unpolar-architecture` `main` via `entire trail create` + `entire trail merge --delete-branch --json` + sync `main` so the next fresh session sees `STOP` immediately and halts. (If merging `unpolar-architecture` itself is blocked by a network or Entire outage, preserve the local `STOP` commit/edits and report immediately.)
-   - Terminate the session immediately without picking any other ticket.
+   - Proceed to Steps 3–5 to update any remaining `HANDOFF.md` sections, run the Step 4 validation gates with `--evidence-dir`, commit on a fresh branch (`docs/r1-stop-<id>`), check `entire trail merge --dry-run --json`, merge to `unpolar-architecture` `main`, and terminate immediately without picking any other ticket. (If merging `unpolar-architecture` itself is blocked by a network or Entire outage, preserve the local `STOP` commit/edits and report immediately.)
 3. **Always update [docs/r1-delivery/HANDOFF.md](../../../docs/r1-delivery/HANDOFF.md):**
    - Update the top `<!-- handoff-state ... -->` YAML block:
      - On clean completion: `state: idle`, `active_task: null`, `active_repo: null`,

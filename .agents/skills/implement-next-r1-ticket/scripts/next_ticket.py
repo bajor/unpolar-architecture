@@ -33,7 +33,7 @@ TASK_LINE_RE = re.compile(
     r"^\s*-\s+(?P<prefix>(?:(?!\(tasks/).)*?)\[[^\]]+\]\(tasks/(?P<basename>[^)#]+)\)(?P<rest>.*)$"
 )
 README_BANNER_RE = re.compile(
-    r"^\s*(?:[-*>#]+\s*)?(?:\*\*)?\[?STOP\]?(?:\*\*)?(?:\s*[:—-].*)?$"
+    r"^\s*(?:[-*>#]+\s*)?(?:\*\*)?(?:\[(?i:stop)\]|STOP)(?:\*\*)?(?:(?:\s*[:—-]|\s+).*)?$"
 )
 
 
@@ -119,9 +119,10 @@ def _slice_ordered_tasks_section(text: str) -> str:
 
 def _has_readme_stop_marker(prefix: str, rest: str) -> bool:
     return bool(
-        re.search(r"\[STOP\]|\bSTOP\b", prefix)
+        re.search(r"\[STOP\]|\bSTOP\b|\*\*STOP\*\*", prefix)
         or re.search(r"\[stop\]", prefix, flags=re.I)
         or re.search(r"\[stop\]", rest, flags=re.I)
+        or re.search(r"\*\*STOP\*\*", rest)
     )
 
 
