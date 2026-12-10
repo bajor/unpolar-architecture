@@ -3,7 +3,10 @@ id: "P00"
 trail: P
 repository: github.com/bajor/skills
 depends_on: []
-status: Planned
+status: Done
+completed_at: 2026-12-10
+completed_commit: "f5e4018a011754cd7bd904426cde5cda65cf0ef4"
+completed_ref: "https://github.com/bajor/agents/pull/11"
 ---
 # P00. Create the simplicity and reuse verification skill
 
