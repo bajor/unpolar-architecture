@@ -23,8 +23,9 @@ metric with a gate (`PERF-10`), not an assumption.
 
 ## Deliver
 
-1. *(Moved to task `073`, which bundles the PSL snapshot and owns
-   `RegistrableDomain` + `tools/repo gen-sites` domain validation.)*
+1. *(PSL snapshot bundling and `tools/repo gen-sites` domain validation live in
+   task `037`; Swift `RegistrableDomain` and `FILTER-02` verification live in
+   task `073`.)*
 2. Extend the engine benchmark and the task P09 record schema so every
    required device run records `item_latency_p95_ms` with **1 and 3 questions**
    on `floor-mobile` and **1, 3 and 9 questions** on `floor-mac`

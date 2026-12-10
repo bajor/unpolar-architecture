@@ -2,7 +2,7 @@
 id: "072a"
 trail: I
 repository: et/unpolar/unpolar
-depends_on: ["071a", "078b", "031"]
+depends_on: ["071a", "078b", "031", "023"]
 status: Planned
 ---
 # 072a. Pin the engine and serve decisions through the port
@@ -67,12 +67,15 @@ status: Planned
    ([section 9](../../09-data-architecture.md#cache-identity-and-lifetime)),
    never the cover decision.
    Follow [active-tab scheduling](../../30-inference-placement.md#active-tab-scheduling)
-   and handle `Activated` via a dedicated native `Warmup(token)` message: on
+   and handle native `Warmup(token)` / handler scheduling (while `075` wires
+   browser `Activated` from `042`/`050`): on
    iOS/iPadOS keep `NSExtensionContext` open during cold load (never return
    early mid-load and trigger `SIGSTOP`; if Safari serializes `sendNativeMessage`
    per `023`, cap synchronous `Warmup` at ~3 s for `766.55 ms` `pico-t`, serve
    `Paused(warmingUp)` directly from JS `background`'s `warmingUp` flag, and
-   cap mobile `ItemBatch` to 1 item), while
+   keep `ItemBatch` batching per `AGENTS.md` / `native_batch.max_items: 8` while
+   yielding early with `deferred` for remaining batch items after the running
+   decode so control messages wait at most one item decode), while
    on macOS bound cold load/shader compilation up to `load_warmup_timeout_ms`
    (default 15,000 ms, returning immediately when resident); route control
    messages (`GetSiteStatus`, `SetSiteFiltering`, `SetFiltering`, `MarkSeen`,

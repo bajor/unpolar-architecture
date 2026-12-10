@@ -26,7 +26,10 @@ unmeasured macOS `[assumption]` walls in
 
 1. Build a minimal sandboxed macOS Safari extension probe (`com.apple.security.app-sandbox = true`)
    linking `llama.cpp b12110` (`GGML_METAL=ON`, `GGML_METAL_EMBED_LIBRARY=ON`)
-   against digest-pinned stock `pico` (`812 MB`) on `floor-mac` (`Mac16,12`).
+   against digest-pinned stock `pico` (`812 MB`) on `floor-mac` (`Mac16,12`),
+   including an isolated probe build toggle (`ggml-metal-device.m` residency-set
+   opt-out in the probe harness only) so `069` knows whether to bake that
+   opt-out into the shipped `macos-arm64` XCFramework.
 2. Measure and record in a dated measurement report under
    `et/unpolar/unpolar-inference` (`docs/measurements/`):
    - **`host_statistics64` wired pages delta** before load, after first decode,

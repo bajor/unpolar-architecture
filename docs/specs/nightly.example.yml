@@ -52,8 +52,8 @@ steps:
       - label: "FORM-01 formal TLA+ model checks (pinned JRE/TLC on linux-small)"
         command: make module-formal MODULE=model-management
         timeout_in_minutes: 30
-      - label: "PROP-01 Swift property checks (model-management)"
-        command: make module-check MODULE=model-management LANG=swift
+      - label: "PROP-01 Swift property checks (model-management, nightly budget)"
+        command: make module-check MODULE=model-management LANG=swift PROP_BUDGET=nightly
         agents:
           queue: macos-26-medium
         timeout_in_minutes: 30

@@ -244,6 +244,7 @@ steps:
       - label: "tokens generation check (GEN-01)"
         command: make check-tokens
         timeout_in_minutes: 15
+        artifact_paths: "build/results/tokens/**/*"
 
   - label: ":white_check_mark: behavioral test result verification on exact commit (BDD-01)"
     key: check-behavioral-evidence
@@ -256,15 +257,17 @@ steps:
       - platform-web-extension
       - apple-platform
       - perf-module
+      - tokens
     if_changed:
       - shared/contracts/**
+      - shared/tokens/**
       - features/**
       - platform/**
       - perf/**
-    command: buildkite-agent artifact download "build/results/**/*" . && (buildkite-agent artifact download "build/smoke/**/*" . || true) && tools/repo check-behavioral-coverage --verify-results --commit "${BUILDKITE_COMMIT}"
+    command: tools/repo download-behavioral-artifacts --commit "${BUILDKITE_COMMIT}" && tools/repo check-behavioral-coverage --verify-results --commit "${BUILDKITE_COMMIT}"
     timeout_in_minutes: 10
 
-  # PERF-07 (host benchmarks against main) runs in nightly.example.yml (ADR-0064).
+  # PERF-07 (host benchmarks against main) is deferred to R2+ nightly (ADR-0064).
   - group: ":straight_ruler: performance on host"
     key: perf-host
     if_changed:
@@ -277,6 +280,8 @@ steps:
       - features/model-management/**
       - shared/contracts/**
       - shared/tokens/**
+      - tools/repo/**
+      - Makefile
     steps:
       - label: "model bytes in the built extension (MODEL-02)"
         key: model-size-built

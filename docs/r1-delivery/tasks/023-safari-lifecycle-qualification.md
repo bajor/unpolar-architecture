@@ -34,8 +34,9 @@ status: Planned
    `.appex` via `SIGSTOP` — if Safari serializes `sendNativeMessage`, qualify a
    short ~3 s synchronous `Warmup` cap for `766.55 ms` `pico-t` on iPadOS, a
    JS `background` local `warmingUp` flag for immediate `Paused(warmingUp)`
-   popup responses, and a 1-item mobile `ItemBatch` cap bounding `PERF-06`
-   control-message delay to at most one decode, plus
+   popup responses, and early-reply (`deferred` for remaining batched items
+   after one decode while keeping `ItemBatch` batching per `native_batch.max_items`)
+   bounding `PERF-06` control-message delay to at most one decode, plus
    separate shader-compile/Plan B handling on macOS), and iOS
    `windows.WINDOW_ID_NONE` vs real window ID behavior ([section 30.9](../../30-inference-placement.md#309-measurements-and-decisions-still-needed) item 11).
 3. Record actual supported APIs/events and negative cases, then update the authoritative

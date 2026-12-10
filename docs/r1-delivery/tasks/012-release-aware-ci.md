@@ -27,8 +27,10 @@ status: Planned
    and `make check-all-macos` targets); introduce target jobs (`make module-check`
    with `artifact_paths: "build/results/<module>/**/*"` on all test-emitting
    module groups, `tools/repo policy-gate`, fan-in `check-behavioral-evidence`
-   verifying uploaded `build/results/**/*` and conditional `build/smoke/**/*`
-   artifacts on exact `BUILDKITE_COMMIT`, and host PR `DEC-01`)
+   running `tools/repo download-behavioral-artifacts` (failing loudly on real
+   artifact download errors and requiring `build/smoke/**/*` whenever
+   `apple-platform` ran for the commit) + `tools/repo check-behavioral-coverage
+   --verify-results` on exact `BUILDKITE_COMMIT`, and host PR `DEC-01`)
    when real target/check implementations exist, and
    provision the scheduled `.buildkite/nightly.yml` (`unpolar-nightly`) pipeline
    shell that tasks 025 and P11/061b plug `MUT-01`, `FORM-01` and `STYLE-01`

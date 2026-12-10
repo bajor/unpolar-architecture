@@ -2,7 +2,7 @@
 id: "073"
 trail: I
 repository: et/unpolar/unpolar
-depends_on: ["072a"]
+depends_on: ["072a", "045a"]
 status: Planned
 ---
 # 073. Own filters, their limits and the filter gate

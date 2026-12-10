@@ -75,8 +75,9 @@ Build the declared simulator and macOS destinations with warnings as errors.
 Inspect product membership, nested extensions and entitlements. Record the actual
 toolchain and command outputs; signed physical device baselines run next in
 task P09 using task 017a's approved route (task P17's Store qualification is not
-a prerequisite for those runs), and an optional early TestFlight canary
-(`33.12`) confirms `iphone-performance-gaming-tier` admits `iPad Air M3`
+a prerequisite for those runs), and an optional owner-triggered early
+TestFlight canary (`33.12`) may test `iphone-performance-gaming-tier` on
+`iPad Air M3` ahead of `P17`'s mandatory gate
 ([ADR-0026](../../adr/0026-app-store-device-restriction.md)). Show the app builds from a clean public clone without Premium secrets and needs no
 purchase or account; tasks 008 and 010 later add the OSS-01 and FREE-01 checks.
 Do not claim future model journeys.
