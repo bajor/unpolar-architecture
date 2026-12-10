@@ -46,7 +46,10 @@ paired with `PromptFitPort` validation at filter save
    [section 30.7](../../30-inference-placement.md#307-fitness-for-the-task)
    starter library templates directly from `architecture.lock.json` (synced by
    task `008`), and confirm the balanced `pico-t` Polish-diacritic quota rule
-   (`all Polish-diacritic tokens + BPE merge closure`,
+   (tokens containing Polish diacritics whose letters belong strictly to the
+   EN/PL alphabet per [ADR-0053](../../adr/0053-english-and-polish-filters.md),
+   bounded by an explicit cap so foreign `ó` tokens do not crowd out EN/PL
+   ASCII subwords, plus BPE merge closure,
    [section 8.10](../../08-ml-architecture.md#810-one-training-derived-ios-model)).
    (The owner's corpus divergence acceptance threshold is decided in task `071`
    only after `071` measures the balanced EN/PL `pico-t` trim.)

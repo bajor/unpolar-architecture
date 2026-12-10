@@ -46,7 +46,7 @@ status: Planned
    capability disappear from release coverage.
 4. Revalidate FREE-01/OSS-01 against actual dependencies/build inputs, PKG-01
    approval for dependency changes, and task 020a's fixture-host/resource exclusion
-   against the sealed payload. Require task 017b's isolated signing-worker readiness.
+   against the sealed payload. Require task 017c's isolated signing-worker readiness.
    Refresh that worker, toolchain and signing-route evidence for this exact
    candidate; early inventory alone cannot satisfy the release prerequisite.
 5. Run PERF-09's applicable release cases against the sealed candidate and validate

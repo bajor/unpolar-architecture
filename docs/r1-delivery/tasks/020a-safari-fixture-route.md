@@ -19,10 +19,15 @@ status: Planned
 ## Deliver
 
 1. Qualify a signed test configuration with an in-process `NWListener` fixture
-   host embedded in the `XCUITest` runner bound to `http://127.0.0.1:<port>`
-   (requiring no LAN IP, no custom root CA, and surviving unplugged 35-min
+   host embedded in the `XCUITest` runner explicitly bound to loopback
+   (`requiredLocalEndpoint = .hostPort(host: .ipv4(.loopback), ...)` for
+   `http://127.0.0.1:<port>` — never `0.0.0.0`, which triggers an iPadOS
+   **Local Network** permission prompt blocking unattended `device-lab` runs —
+   requiring no LAN IP, no custom root CA, and surviving unplugged
    battery runs in `079`), test catalog/manifest (including `"storage"` permission for
-   trusted-context `browser.storage.session`) and synthetic pages. Reuse native
+   trusted-context `browser.storage.session` and a Debug/Test-only exception
+   for `http://127.0.0.1/*` in `SITE-01`, which enforces HTTPS-only in Release)
+   and synthetic pages. Reuse native
    build tooling; keep fixture declarations owned as test inputs, not live
    plugin/site entries.
 2. Demonstrate an inert test content script on that host using the task-019 bundle.

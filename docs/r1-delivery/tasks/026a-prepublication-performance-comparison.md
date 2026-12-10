@@ -2,7 +2,7 @@
 id: "026a"
 trail: C
 repository: et/unpolar/unpolar
-depends_on: ["023", "017b", "P09"]
+depends_on: ["023", "017b"]
 status: Planned
 ---
 # 026a. Qualify R1 pre-publication performance comparisons

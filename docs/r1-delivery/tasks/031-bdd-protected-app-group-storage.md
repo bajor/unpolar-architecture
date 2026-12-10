@@ -47,7 +47,7 @@ Every behavioral check carries `@task-031`; B1 to B4 also carry
   unavailable outcome, and no file appears in the app's private container,
   its caches or its logs (`@device`).
 - **B5.** Given a sensitive storage type (`ConsentRecord`, `UserPreferences`,
-  `FilterRevision`, `DecisionSettings`, `DeviceSiteState`), when checked by
+  `FilterRevision`, `DecisionSettings`, `DeviceSiteState`, `PreparationStamp`), when checked by
   `TYPE-01`/`LINT-01` and `Logger` static checks, then the type does not conform to
   `CustomStringConvertible` / `CustomDebugStringConvertible` and passing it
   directly into `Logger` / string interpolation is rejected rather than relying

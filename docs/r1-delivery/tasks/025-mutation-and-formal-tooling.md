@@ -12,7 +12,7 @@ status: Planned
 ## Read first
 
 - [Agent protocol](../agent-protocol.md)
-- [Mutation policy](../../27-functional-core-verification.md#274-mandatory-mutation-testing)
+- [Mutation policy](../../27-functional-core-verification.md#274-mutation-testing-nightly--r2)
 - [Formal checks](../../23-feature-maps-and-formal-verification.md#233-formal-checks-form-01)
 - [Failure qualification](../../27-functional-core-verification.md#276-deliberate-failure-acceptance-and-unresolved-work)
 

@@ -7,18 +7,16 @@ verifies: "073a"
 status: Merged
 merged_into: "073a"
 ---
-# 073a-bdd. Behavioral spec for 073a: `gen-sites` PSL alignment and `PERF-10` fixture validator
+# 073a-bdd. Behavioral spec for 073a: `PERF-10` latency schema and fixture validator
 
 **[inline behavioral spec, 2026-12-10 UTC]** Merged into card `073a` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `073a`'s PR rather than as a separate blocking PR.
 
 **[user requirement, 2026-11-29 UTC; amended 2026-12-10]** Verify with behavioral
-tests that [073a](073a-filter-cap-and-latency-metric.md) wires
-`tools/repo gen-sites` to task `073`'s pinned Public Suffix List snapshot,
-extends the benchmark/P09 schema to `1, 3` (`floor-mobile`) and `1, 3, 9`
-(`floor-mac`) question rows, and qualifies the `make check-filter-latency`
-(`PERF-10`) validator on synthetic history fixtures (before real device-history
-enforcement activates in task `079`), under the
-[inline test protocol](../bdd-follow-ups.md).
+tests that [073a](073a-filter-cap-and-latency-metric.md) extends the benchmark/P09
+schema to `1, 3` (`floor-mobile`) and `1, 3, 9` (`floor-mac`) question rows, and
+qualifies the `make check-filter-latency` (`PERF-10`) validator on synthetic
+history fixtures (before real device-history enforcement activates in task
+`079`), under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
@@ -28,8 +26,7 @@ enforcement activates in task `079`), under the
 
 ## Behavior checks
 
-Every behavioral check carries `@task-073a`; B1 and B2 also carry
-`@REQ-USER-FILTERS`, and B3 to B5 `@REQ-EFFICIENCY`.
+Every behavioral check (B3 to B6) carries `@task-073a` and `@REQ-EFFICIENCY`.
 
 - **B1.** *(Moved to `073-bdd` B13 with `FILTER-02` PSL / `gen-sites`.)*
 - **B2.** *(Moved to `073-bdd` B13 with `FILTER-02` PSL / `gen-sites`.)*

@@ -83,7 +83,7 @@ alternative for iPhone and iPad.
 | 33.3 | Does `pico-t` fit and how slow is it on the floor iPhone? | iPhone inference in R1 | iPhone Air | **[pass](measurements/2026-11-27-floor-iphone/index.md)**: 118.88 to 118.93 MB over three fresh processes on the floor iPhone, the slowest of the three devices (2026-11-27) |
 | 33.4 | Is a Safari handler process heavier than the app process? | The ledger and the cap | `floor-mobile` (`iPad Air M3`, [ADR-0065](adr/0065-single-mobile-floor-device.md)) | **[pass (feasibility, 1 valid PID; 3-fresh-process protocol runs in card 078)](measurements/2026-12-09-review-measurements/index.md)**: `107.89 MiB` (`113.13 MB`) peak vs `180.00 MiB` (`188.74 MB`) Jetsam cap (`72.11 MiB` headroom), `0.00` diff vs app, clean `5.70 MiB` release post-free (2026-12-10) |
 | 33.5 | Can capture tokenize beside the engine? | The capture window's unit | Retired ([ADR-0064](adr/0064-architecture-review-hardening.md) decision 7) | Retired: model-independent UTF-8/char window needs no standalone capture tokenizer; historical `M-2026-11-26`/`27` archived |
-| 33.6 | How fast do items arrive while scrolling? | Prefetch, and how many posts the timeout and window let through (ADR-0057) | `floor-mobile` | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
+| 33.6 | How fast do items arrive while scrolling? | Prefetch, and how many posts the timeout and window let through (ADR-0057) | `floor-mobile` | [blocked](measurements/2026-11-26-section-33-not-run/index.md) (owner-run real-feed calibration / post-R1 `O13` refinement; R1 `079` qualifies on synthetic X/Instagram fixtures) |
 | 33.7 | Which window and filter limits fit `n_ctx` 1,024? | Task 026c's bound, filter limits | Mac host | **[measured](measurements/2026-12-09-review-measurements/index.md)**: real Polish 5-answer max fits `1,200` chars at `901/1,024` tokens (`123` headroom); adversarial diacritics overflow (`1,081`), proving exact active-tokenizer fit check at save is mandatory ([ADR-0064](adr/0064-architecture-review-hardening.md)) |
 | 33.8 | What does a sustained inference session cost in battery? | The energy budget, the lab method | `floor-mobile` + `floor-mac` | [part](measurements/2026-11-27-33-8-energy/index.md): floor iPhone only, 30.8 battery points per hour saturated, so about 2.6 for five minutes; unattended capture fails; the iPad and Mac are wired and cannot discharge (2026-11-27) |
 | 33.9 | How long does the handler keep the model? | Reload cost, prefetch (assigned to card `O13`) | `floor-mobile`, `floor-mac` | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
@@ -208,8 +208,9 @@ remain archived for context.
   on the iPad (30.5 item 10). If items arrive faster than that, most scroll past
   undecided, so the initial `[design choice]` parameters in
   `perf/budgets.yaml` (`classification_cap_per_minute: 60`,
-  `scroll_interval_ms: 1500`) will be verified or refined against physical
-  scroll measurements in card `079`.
+  `scroll_interval_ms: 1500`) serve as R1 synthetic-fixture defaults in card
+  `079`, while optional owner-run live-feed calibration (`33.6`) or post-R1
+  refinement (`O13`) may tune them later.
 - **Method.** A counting-only content script on `floor-mobile` (and optional
   iPhone Air) that records, per minute, how many items enter the viewport and
   their dwell times, and nothing else: no text, no identifiers. Three 5-minute
@@ -281,11 +282,13 @@ remain archived for context.
   unattended `xctrace` capture.
 - **Record.** Battery delta per run, energy impact, the highest thermal state,
   and whether the unattended capture produced readings.
-- **Correction to this method [measured, 2026-11-27].** Five minutes cannot
-  be read: `UIDevice.batteryLevel` moves in 5-point steps, about one per 9.5
-  to 10 minutes under this load. A session must contain at least two steps,
-  so about thirty-five minutes, and the rate must be counted from the first
-  step to the last rather than as an endpoint delta
+- **Correction to this method [measured, 2026-11-27; split per platform per section 29.7].**
+  On `floor-mac`, `IOPSCopyPowerSourcesInfo` moves in 1% steps over a 2,100 s
+  (35-minute) battery run alongside `powermetrics` / Power Profiler. On
+  `floor-ipad` (`iPad Air M3`, 28.9 Wh), `UIDevice.batteryLevel` moves only in
+  5-point steps (requiring 1.5–3+ hours for two steps) and unattended wireless
+  `xctrace` fails, so `floor-ipad` uses a `300 s` saturated-duty thermal/throughput
+  capture paired with human Power Profiler / `powerlog` review
   ([M-2026-11-27](measurements/2026-11-27-33-8-energy/index.md),
   [29.7](29-device-performance.md)).
 - **Pass.** Three repeatable runs per device. The numbers are the draft energy

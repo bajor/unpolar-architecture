@@ -56,7 +56,7 @@ Every behavioral check carries `@task-017a`; B1 and B3 also carry
 
 On disposable branches:
 
-- Let a canary started through the CI entry point skip the lock: B2 fails.
+- Let a second concurrent local canary skip the lock: B2 fails.
 - Fill a missing device's row with a simulator result: B3 fails.
 - Write a device identifier into a shared record: A1 fails.
 

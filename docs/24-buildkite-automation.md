@@ -166,7 +166,7 @@ trigger steps, not block steps, and a skipped step shows as skipped.
 | `linux-small` / `linux-medium` | Buildkite hosted Linux (`Default cluster`) | Repo checks, TypeScript, portable Python (`tools/repo`), contracts (TS side), mutation for TS |
 | `macos-26-medium` | Buildkite hosted macOS VM (`Default cluster`, no Metal GPU compute) | `swift test`, `xcodebuild` simulator tests, smoke journeys, Swift mutation, `ios-decision` CPU `decisions check` |
 | `device-lab` | One self-hosted Apple silicon Mac with **one** required mobile floor device (`floor-ipad` or `floor-iphone`, agent tag `device=floor-mobile`, [ADR-0065](adr/0065-single-mobile-floor-device.md), connected via USB cable or over the local network via paired `devicectl`) plus `floor-mac` (`device=floor-mac`); no other required device rows (section 29.5) | PERF-01, PERF-02, MODEL-05 on device and Metal `macos-decision` `decisions check` / DEC-01 `basal-selfcheck` (requiring Metal GPU compute absent from hosted VMs), sustained runs, handler probes ([section 29](29-device-performance.md)), BDD-01's `@device` scenarios of the affected closure (task P15), and the inference repository's harness runs, which take the same per-device locks. The agent user may run `sudo log collect --device-udid` and nothing else as root, to collect kernel termination records |
-| `release` | Separate self-hosted Mac with signing access | Archive, sign, validate; never runs PR code |
+| `release` | Separate self-hosted Mac with signing access (task `017c`, gating only `P17`/`063`) | Archive, sign, validate; never runs PR code |
 
 Device steps use `concurrency: 1` with a `concurrency_group` per physical device
 so two builds never share a device. Release signing credentials exist only on
@@ -174,7 +174,7 @@ the `release` queue.
 
 **[design choice]** The product owner supplies hardware, signing and authorized
 worker access; the executor of [task 017a](r1-delivery/tasks/017a-device-lab-readiness.md)
-verifies observed queue/tag/device readiness before app/device consumers. A missing
+verifies local `devicectl` and shared OS lockfile readiness on `floor-mobile` and `floor-mac`, [task 017b](r1-delivery/tasks/017b-buildkite-device-lab-workers.md) qualifies the Buildkite `device-lab` queue (`P09`+), and [task 017c](r1-delivery/tasks/017c-buildkite-release-signing-worker.md) qualifies the isolated `release` signing worker before `P17`/`063`. A missing
 worker, required device, GUI session, signing route or authorized diagnostic access
 blocks its consuming gate. The signing worker never executes unreviewed PR code.
 Task 017a also qualifies the executor's pre-publication invocation on the lab host

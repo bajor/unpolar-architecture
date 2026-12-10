@@ -18,9 +18,10 @@ status: Planned
 
 ## Deliver
 
-1. Run the declared minimum/current OS and Safari combinations, required
-   `floor-mobile` (iPad or iPhone orientations, [ADR-0065](../../adr/0065-single-mobile-floor-device.md))
-   and native `floor-mac` cases with recorded supported destinations.
+1. Run the declared R1 platform matrix ([ADR-0065](../../adr/0065-single-mobile-floor-device.md)):
+   physical `@device` runs on current OS for `floor-mobile` (`iPad Air M3`,
+   portrait and landscape) and `floor-mac` (`MacBook Air M4`), plus simulator
+   runs for minimum supported OS (`26.0`) and iPhone compact-screen layouts.
 2. Verify VoiceOver, keyboard operation, text scaling, English and Polish
    locales and Polish/Unicode content handling across agreement, onboarding/Safari
    setup, popup, site/decision settings, local reset, and the R1 inference

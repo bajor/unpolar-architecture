@@ -31,10 +31,12 @@ through the accessibility tree.
 Every behavioral check carries `@task-060`; B2 also carries
 `@REQ-REVEAL-PRECEDENCE`.
 
-- **B1.** Given each required row of the R1 compatibility matrix (`floor-mobile`
-  iPad Air M3 orientations and current/minimum OS/Safari, `floor-mac` MacBook
-  Air M4 `Mac16,12`), when the R1 core journeys run there, then each row has a
-  recorded result, and a missing physical row blocks release (`@device`).
+- **B1.** Given each required row of the R1 compatibility matrix (physical
+  `@device` rows for current OS on `floor-mobile` `iPad Air M3` portrait/landscape
+  and `floor-mac` MacBook Air M4 `Mac16,12`, plus simulator rows for minimum OS
+  `26.0` and iPhone compact-screen layout), when the R1 core journeys run there,
+  then each row has a recorded result, and a missing required physical row
+  blocks release (`@device`).
 - **B2.** Given VoiceOver on a page with a dimmed item, when the user
   reaches the item, then it announces the covering filter's name and question
   and offers the reveal action, and after revealing, focus stays on the item.
@@ -52,7 +54,8 @@ Every behavioral check carries `@task-060`; B2 also carries
 
 ## Architecture checks
 
-- **A1.** Given a required physical row that has only a simulator result,
+- **A1.** Given a required physical row (`floor-mobile` current OS `iPad Air M3`
+  or `floor-mac` `MacBook Air M4`) that has only a simulator result,
   when the matrix is evaluated, then the row is reported missing and its
   tier blocked.
 - **A2.** Given the built app and extension, when their localizations are

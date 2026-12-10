@@ -24,7 +24,11 @@ status: Planned
    lineage (`basal_base_sha256`, `derived_from`, recipe/derivation record
    digests), artifact bytes, `ledger_load_increment`, `runtime`, and
    `runtime_envelope_sha256` binding supported envelope shapes from
-   `contract/profiles.yaml`.
+   `contract/profiles.yaml` (mapping `contract/profiles.yaml`'s
+   `engine_load_increment_bytes` to manifest `ledger_load_increment`, which the
+   product translates into `perf/memory-ledger.yaml`'s
+   `incremental_load_reservation_bytes` after measuring post-unload handler
+   baseline).
 2. In `ModelAdmission`, implement `ArtifactValidation` as a pure function over
    the manifest and the files' digests, and the register of basal bases in
    `contract/` that it checks lineage against.

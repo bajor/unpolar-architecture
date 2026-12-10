@@ -1,0 +1,75 @@
+---
+id: "069p"
+trail: I
+repository: et/unpolar/unpolar-inference
+depends_on: ["066c", "017a"]
+status: Planned
+---
+# 069p. Sandboxed macOS `.appex` Metal residency-set and GPU-signal probe
+
+**[design choice]** Measure `MTLResidencySet` wired-memory behavior,
+`TASK_POWER_INFO_V2` GPU utilization reporting, and `newLibraryWithSource:`
+shader compilation inside a real sandboxed macOS `.appex` on `floor-mac`
+(`Mac16,12`) before building `069` and qualifying `078`, eliminating the two
+unmeasured macOS `[assumption]` walls in
+[section 30.4](../../30-inference-placement.md#the-metal-build-in-the-safari-handler).
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [Task 066c](066c-inference-repository.md) and
+  [Task 017a](017a-device-lab-readiness.md)
+- [The llama.cpp build is part of the envelope](../../30-inference-placement.md#the-llamacpp-build-is-part-of-the-envelope)
+- [The Metal build in the Safari handler](../../30-inference-placement.md#the-metal-build-in-the-safari-handler)
+
+## Deliver
+
+1. Build a minimal sandboxed macOS Safari extension probe (`com.apple.security.app-sandbox = true`)
+   linking `llama.cpp b12110` (`GGML_METAL=ON`, `GGML_METAL_EMBED_LIBRARY=ON`)
+   against digest-pinned stock `pico` (`812 MB`) on `floor-mac` (`Mac16,12`).
+2. Measure and record in a dated measurement report under
+   `et/unpolar/unpolar-inference` (`docs/measurements/`):
+   - **`host_statistics64` wired pages delta** before load, after first decode,
+     and 200 s after last decode comparing default `MTLResidencySet` vs.
+     disabled residency-set pinning (choosing whether `069` applies the
+     deterministic `ggml-metal-device.m` residency-set opt-out patch/flag if
+     wired delta exceeds the `285.5 MB` steady ledger budget).
+   - **Per-process GPU execution signal (`PERF-08`)** comparing
+     `task_info(TASK_POWER_INFO_V2)` (`gpu_energy.task_gpu_utilisation`) during
+     decode vs. idle, and falling back deterministically to
+     `MTLCommandBuffer.GPUStartTime` / `GPUEndTime` (> 0 per decode, 0 while
+     idle) if `TASK_POWER_INFO_V2` reads `0` inside the sandboxed `.appex`.
+   - **Shader compilation (`newLibraryWithSource:`)** inside the sandboxed
+     `.appex` and warm restart latency (`< 500 ms`), determining whether `078`
+     needs Plan B precompiled Metal bytecode (`newLibraryWithData:`).
+
+## Inline behavioral tests (`@task-069p`, `@REQ-EFFICIENCY`, `@device`)
+
+- **B1 (Sandboxed `.appex` wired-memory & shader probe):** On `floor-mac`, the
+  sandboxed `.appex` probe records `host_statistics64` wired-page deltas (default
+  vs. opt-out when needed) and `newLibraryWithSource:` cold/warm timings (`@device`).
+- **B2 (Deterministic `PERF-08` GPU signal selection):** The probe verifies
+  whether `TASK_POWER_INFO_V2` rises during Metal decode vs. idle and explicitly
+  selects `MTLCommandBuffer.GPUStartTime`/`GPUEndTime` as the deterministic
+  `PERF-08` signal if `TASK_POWER_INFO_V2` is zero (`@device`).
+- **A1 (Decision handoff artifact):** A machine-readable probe report with
+  exact SHA, hardware model, OS build, wired-memory verdict, and GPU-signal
+  verdict is committed in `et/unpolar/unpolar-inference` for `069` and `078`.
+
+## Seeded deviations
+
+- Record an unsandboxed CLI run instead of a sandboxed macOS `.appex`: **B1**
+  fails.
+- Report `PERF-08` passing when both `TASK_POWER_INFO_V2` and
+  `MTLCommandBuffer` GPU timings read zero: **B2** fails.
+
+## Stop conditions
+
+Never raise the `730 MB` Mac cap or bypass `PERF-08`. If `floor-mac` (`017a`)
+is offline, stop and record the blocker.
+
+## Acceptance
+
+`069` and `078` have an observed sandboxed macOS `.appex` verdict deciding
+`MTLResidencySet` opt-out, `PERF-08` GPU-signal choice, and shader-compile
+behavior on `floor-mac`.

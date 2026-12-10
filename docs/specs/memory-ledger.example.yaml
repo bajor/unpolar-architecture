@@ -48,7 +48,7 @@ profiles:
         load: pico
         max_bytes: null
         ledger_sum_bytes: 323624632
-        measured_handler_peak_bytes_floor_mac: 235800000
+        measured_feasibility_peak_bytes_floor_mac: 235800000  # measured via CLI probe-mac-metal in M-2026-12-09 (224.9 MiB); SafariWebExtensionHandler qualification runs in task 078
         incremental_load_reservation_bytes: 323624632  # preliminary: ledger_sum_bytes (323.6 MB) until task 078 sets engine_load_increment_bytes and task 072a finalizes against post-unload Swift handler on floor-mac
         source: engine_peak_mb of the pinned contract's macos-decision profile, null until the qualifying tier; ledger_sum_bytes is the contract's engine ledger, steady 285514824 plus the 38109808 Metal first-use transient
       - id: result-cache

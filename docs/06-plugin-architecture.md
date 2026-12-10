@@ -102,7 +102,7 @@ Legend: --> bounded typed message; [ ] adapter or process
 
 | Plugin | Matches | Items it reads | Release |
 |---|---|---|---|
-| `x` | `https://x.com/*`, `https://mobile.x.com/*`, `https://www.x.com/*`, `https://twitter.com/*` (`canonical_domain: x.com`, [ADR-0064](adr/0064-architecture-review-hardening.md)) | Post text | R1 |
+| `x` | `https://x.com/*`, `https://mobile.x.com/*`, `https://www.x.com/*`, `https://twitter.com/*` (`canonical_domain_aliases: {"twitter.com": "x.com"}`, [ADR-0064](adr/0064-architecture-review-hardening.md)) | Post text | R1 |
 | `instagram` | `https://www.instagram.com/*`, `https://instagram.com/*` (Home feed and single-post permalinks only; Explore/Profile grids excluded, [ADR-0064](adr/0064-architecture-review-hardening.md)) | Post captions (`EmptyText` skips without `Degraded`) | R1 ([ADR-0062](adr/0062-r1-bundles-x-and-instagram.md)) |
 | `youtube` | `https://www.youtube.com/*`, `https://m.youtube.com/*` | Video titles and comment text | After R1, no release scheduled ([ADR-0062](adr/0062-r1-bundles-x-and-instagram.md)) |
 | Each later site | Declared in its `sites` entry | Declared in its `sites` entry | After R1, one at a time |
@@ -116,8 +116,7 @@ two plugins, re-extracting only if R2 imported-site publishing needs a
 separate repository; [ADR-0038](adr/0038-site-plugins-repository.md),
 [ADR-0064](adr/0064-architecture-review-hardening.md)). Each plugin is one
 directory: its `plugin.json`, its TypeScript and its synthetic DOM fixtures.
-A `plugin.json` may declare canonical domain aliases (e.g., `twitter.com` ->
-`x.com`) so one site does not split into duplicate filter slots. Through the
+A `plugin.json` may declare `canonical_domain_aliases` (a JSON object mapping alias `RegistrableDomain` keys to canonical `RegistrableDomain` values, e.g., `{"twitter.com": "x.com"}`, never redundant subdomains) so one site does not split into duplicate filter slots. Through the
 [SitePlugin contract](#siteplugin-contract) it supplies DOM knowledge only:
 which elements are items, their bounded text, their identity, and where the
 host dims each one and places its minus control. The host in
@@ -472,11 +471,11 @@ the user has seen it in the list (`MarkSeen(SiteId[])` runs as a native control 
 
 ### Activation on a page
 
-1. A plugin's content script starts inert. Its first act is one message
-   asking the background for its site's state; until the answer is `on`, it
-   does not read the page, observe changes, dim anything or show the minus
-   control. For the site-document engine that answer also carries the document
-   of the imported site it was registered for.
+1. A plugin's content script starts inert. Its first act is one JS↔JS
+   `GetPageState(siteId, origin)` message asking the background for its site's
+   state; until the answer is `on`, it does not read the page, observe changes,
+   dim anything or show the minus control. For the site-document engine that
+   answer also carries the document of the imported site it was registered for.
 2. The background answers from the site states it reads from the native
    extension when it starts and after every change, so an unloaded background
    loses nothing.
@@ -501,13 +500,14 @@ the user has seen it in the list (`MarkSeen(SiteId[])` runs as a native control 
    with the explicit transition action (`stopAndReveal`, `reEvaluateCached`
    for threshold/hiding-answer edits — prompting content scripts to re-submit
    visible items for `dim` or `clearDim` commands — `reClassify` for question/answer/model
-   changes, or `updateWaitSettings`) whenever any component differs. Every
+   changes, or `updateWaitSettings`) whenever any component differs. Whenever `activeQuestions` for that domain drops to `0` (e.g., the last filter was disabled or removed), the background sends `stopAndReveal` so stale dimmed items clear immediately. On `reClassify`, the host synchronously dispatches `revealAll` (preserving manual reveals recorded in `browser.storage.session`) before re-sending visible items under the new `filterRevision` so timed-out or removed-filter posts never remain dimmed. Every
    answer also carries the device's timeout and window of posts below the
    screen, and a newly started background runs this check before its first
    `Activated`
    ([section 29.9.1](29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache)).
-   Until that answer arrives, a returning page applies no new dimming and
-   captures nothing, and items already dimmed stay as they are. The check
+   Until that `GetSiteStatus` answer arrives, a returning page applies no new dimming and
+   captures nothing, and items already dimmed stay as they are unless cleared by
+   `stopAndReveal` or `reClassify`. The check
    never runs per item.
 5. On a site that is off, the cost per page load is one small script, within
    its PERF-04 byte cap, and one message to the background. No native message

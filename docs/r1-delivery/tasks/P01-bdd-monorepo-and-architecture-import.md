@@ -32,7 +32,9 @@ Runs directly with `P01` inside `et/unpolar/unpolar` ([order](../bdd-follow-ups.
 
 Every behavioral check carries `@task-P01`; B5 also carries `@REQ-OPEN-SOURCE`.
 
-- **B1.** Given `architecture.lock.json` and `docs/architecture/README.md`, when
+- **B1.** Given `architecture.lock.json` and synced architecture files
+  (`docs/architecture/02-product-business-architecture.md` and
+  `docs/architecture/r1-delivery/README.md`), when
   checked via `tools/repo sync-architecture --check` (`GEN-01`), then they
   match one pinned `et/unpolar/unpolar-architecture` commit SHA cleanly and the
   backlog sits under `docs/architecture/r1-delivery/`.

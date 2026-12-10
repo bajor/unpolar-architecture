@@ -1,0 +1,66 @@
+---
+id: "017c"
+trail: P
+repository: et/unpolar/unpolar
+depends_on: ["017b", "P16"]
+status: Planned
+---
+# 017c. Provision isolated Buildkite `release` signing worker
+
+**[design choice, [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)]**
+Keep release signing credentials on an isolated self-hosted Buildkite `release`
+Mac separate from PR execution (`linux-*`, `macos-26-medium`) and `device-lab`
+(`017b`) queues. Splitting `017c` from `017b` ensures a pending signing host or
+App Store credential enrollment gates only release delivery (`P17`, `063`) rather
+than blocking inference, filter, or UI development (`078a`–`079`).
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [Task 017b](017b-buildkite-device-lab-workers.md)
+- [Task P16](P16-release-manifest-and-notes.md)
+- [Queues and hardware](../../24-buildkite-automation.md#243-queues-and-hardware)
+
+## Deliver
+
+1. Verify the owner-supplied isolated self-hosted Buildkite Mac on the `release`
+   queue with signing and notarization access, confirming no PR or `device-lab`
+   builds can run on it.
+2. Run a non-publishing signing-readiness canary on a sealed empty/fixture
+   payload (verifying keychain/certificate access and zero secret or identity
+   leakage in Buildkite logs).
+3. Validate `unpolar-ios-delivery` and `unpolar-macos-delivery` queue routing
+   with `validate_pipeline` (via Buildkite MCP or `buildkite-agent pipeline
+   validate`) so `P17` and `063` execute signing steps exclusively on `release`.
+
+## Inline behavioral tests (`@task-017c`, `@REQ-DEVICE-FLOOR`, `@REQ-OPEN-SOURCE`)
+
+- **B1 (Signing worker isolation):** The `release` worker exists separately
+  from PR and `device-lab` queues (`linux-small`, `linux-medium`,
+  `macos-26-medium`, `device-lab`) and rejects non-release/PR jobs.
+- **B2 (Signing readiness canary):** A dry-run codesign/notarization canary on
+  the `release` queue succeeds with zero private credentials, signing
+  identities, or keychain tokens printed in logs.
+- **A1 (Pipeline validation):** Delivery pipeline YAML parses cleanly and passes
+  `validate_pipeline` (or local `buildkite-agent pipeline validate`) with every
+  signing step pinned to `queue: release`.
+
+## Seeded deviations
+
+- Route a release signing step onto `macos-26-medium` or `device-lab`: **B1**
+  and **A1** fail.
+- Print a signing identity or provisioning profile secret into Buildkite logs:
+  **B2** fails.
+
+## Stop conditions
+
+Never install Buildkite agents or enroll Apple Distribution certificates or
+credentials autonomously; the owner supplies the isolated worker and signing
+route. If the `release` worker is not provisioned yet, stop and record the
+blocker in `HANDOFF.md`.
+
+## Acceptance
+
+The isolated self-hosted Buildkite `release` worker is online, passes the
+signing-readiness dry-run canary with zero credential leakage, and unblocks
+`P17` and `063`.

@@ -171,11 +171,9 @@ with actual targets, entitlements and packages:
 - Record simulator devices and runtimes and the help-confirmed `devicectl`
   physical-device inventory. Never substitute the latest OS or a simulator for
   a required physical row.
-- PRs run approved fast simulator and Mac scenarios. Scheduled and release
-  tiers cover minimum and current supported OS, small and large screens,
-  relevant iPhone and iPad orientations, macOS and Safari combinations,
-  accessibility, languages and required hardware. A missing required row
-  blocks that tier.
+- PRs run approved fast simulator and Mac scenarios. Under [ADR-0065](adr/0065-single-mobile-floor-device.md), scheduled and release tiers split explicitly between required physical rows and simulator rows:
+  - **Required physical (`@device`) rows:** current supported OS on `floor-mobile` (`iPad Air M3`, portrait and landscape) and `floor-mac` (`MacBook Air M4`), plus macOS/Safari combinations and hardware accessibility checks. A missing required physical row blocks that tier.
+  - **Simulator rows:** minimum supported deployment target OS (`26.0`, where physical downgrade is unavailable) and iPhone compact-screen layout/orientation verification (consistent with `P12`).
 - Pairing, Developer Mode, signing and supported host/runtime combinations are
   prerequisites. macOS UI tests need an appropriate GUI session. Serialize
   exclusive devices and isolate fixtures and simulators.

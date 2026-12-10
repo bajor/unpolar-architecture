@@ -32,8 +32,8 @@ Every behavioral check carries `@task-036a`; B1 and B2 also carry `@REQ-SITE-CHO
   declares a wildcard host, when the `make check-fast` validator runs, then
   each fails naming the file and the field.
 - **B2.** Given a `plugin.json` with a `SiteId`, a name, literal `https`
-  match patterns, canonical domain aliases (e.g., `twitter.com -> x.com` and
-  `www.instagram.com -> instagram.com`), and
+  match patterns, `canonical_domain_aliases` (e.g., `{"twitter.com": "x.com"}`
+  between distinct `RegistrableDomain`s), and
   its declared reads, when the validator runs, then it passes.
 - **B3.** Given a fixture plugin that imports a messaging, storage or
   presentation API, when `DEP-01` / `PURE-01` runs, then `make check-fast`

@@ -34,7 +34,9 @@ status: Planned
    executor so newly added sites clear their "New" badge without committing a
    configuration revision.
    Preserve unknown future IDs as inactive.
-3. Report `SiteStatus` including `Paused(needsPreparation | warmingUp)`,
+3. Report `SiteStatus` including `Paused(needsPreparation | warmingUp)` (serving
+   `Paused(warmingUp)` directly from the JS `background` local `warmingUp` flag
+   when `023` confirms Safari serializes `sendNativeMessage`),
    `Off` ordered before `ModelUnavailable(reason)`, and
    `ModelUnavailable(reason)` from [section 7](../../07-module-catalog-contracts.md#important-boundaries)
    and [section 30.6](../../30-inference-placement.md#306-lifecycle-fallback-and-recovery)

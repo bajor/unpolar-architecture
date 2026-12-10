@@ -33,11 +33,14 @@ anti-drift priority).
    `Helpers`; 4-H2 `features/*.md`; and stdlib Python
    `scripts/verify_inference_contract.py` supporting `doctor`,
    `contract-version`, `ios-no-metal`, `purity`, `envelope`, `isolation`, and
-   `all`, gracefully handling pre-`066`/`069`/`070` missing targets as
+   `all`, gracefully handling pre-`066a`/`069`/`070` missing targets as
    `not-yet-initialized` with exit `0`):
    - **Contract version parity (`contract-version`, `MODEL-08`):** verify any
      diff under `contract/**` or `BasalRuntime` format-2 rules compared to
-     `origin/main` also bumps `contract/VERSION`.
+     `origin/main` also bumps `contract/VERSION` (treating `pre-066a` states
+     where `contract/VERSION` does not yet exist on `origin/main` as
+     `not-yet-initialized` with exit `0`, so `066` is not blocked before
+     `066a` creates `contract/VERSION`).
    - **iOS Metal-free guard (`ios-no-metal`, `PERF-08`):** verify iOS build
      scripts/XCFramework slices never set `GGML_METAL=ON` or link `Metal` /
      `.metallib`.
@@ -61,7 +64,8 @@ Implement directly inside `066k`'s PR using native tests (`pytest` / shell
 fixtures, no external Gherkin runner):
 
 - **B1.** Clean state matching `origin/main` (including `not-yet-initialized`
-  paths before `066`/`069`/`070`) returns exit `0` and `Overall: PASS
+  paths before `066a`/`069`/`070`, where `contract/VERSION` does not yet exist on
+  `origin/main`) returns exit `0` and `Overall: PASS
   (total_errors=0)`.
 - **B2.** Seeded negative proofs on disposable fixtures: an unbumped `contract/`
   diff vs. base, `GGML_METAL=ON` in an iOS build fixture, `import Foundation`

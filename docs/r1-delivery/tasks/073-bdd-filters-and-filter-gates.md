@@ -65,8 +65,8 @@ carry `@REQ-AGENCY`.
   max-length draft whose worst-case post allowance after header/question/tail
   is `>= min_post_token_allowance` (`600` `pico-t` tokens) is accepted via
   `PromptFitPort`, while an adversarial Polish-diacritic draft leaving fewer than
-  `min_post_token_allowance` tokens for the post is refused naming `TOK-01`
-  even within the character limit (ADR-0064 decision 6).
+  `min_post_token_allowance` tokens for the post is refused naming `DEC-02` /
+  `BUDGET-04` even within the character limit (ADR-0064 decision 6).
 - **B7.** Given X (`x.com` with canonical alias `twitter.com -> x.com`,
   ADR-0064 decision 13) with an active filter for `x.com` and Instagram
   (`instagram.com`) with a switched-off filter, when the handler serves task

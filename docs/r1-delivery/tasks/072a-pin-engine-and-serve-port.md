@@ -2,7 +2,7 @@
 id: "072a"
 trail: I
 repository: et/unpolar/unpolar
-depends_on: ["050", "071a", "078b", "041a"]
+depends_on: ["071a", "078b", "031"]
 status: Planned
 ---
 # 072a. Pin the engine and serve decisions through the port
@@ -46,16 +46,20 @@ status: Planned
    `InferencePort` (`withPrefilledState(item: BoundedItem, siteId: SiteId, modelTuple: ModelTuple) { session in session.ask(question: PromptQuestion) -> FilterObservation }`)
    exactly as [section 7](../../07-module-catalog-contracts.md#important-boundaries)
    defines it over `unpolar-inference`'s `DecisionEngine.withStateSession(stateText: String, modelTuple: ModelTuple)`
-   (supporting lazy per-language `seq 0` prefix caching under `n_seq_max = 2` for
+   (defining product-side mirror DTOs `ModelTuple`, `PromptQuestion`, and
+   `FilterObservation` in `shared/contracts` and adapting them in
+   `model-management` to `DecisionKit.DecisionContract` types while keeping
+   `model-management` the sole importer of `DecisionKit` per `DEP-01`;
+   supporting lazy per-language `seq 0` prefix caching under `n_seq_max = 2` for
    questions on an item, re-prefilling `seq 0` on each EN↔PL language
-   transition, while keeping `model-management` dependent only on
-   `shared-contracts` per `DEP-01`) on a process-wide `static let shared`
+   transition, and checking `FilterGate.covers` after each question in
+   `content-filtering` (`073`) to exit early on the first match
+   while reusing the prefilled state and asking at most 3 questions per item on
+   iOS/iPadOS and 9 on macOS ([ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)))
+   on a process-wide `static let shared`
    singleton in `SafariWebExtensionHandler` (`DecisionEngine`, LRU cache,
    serial executor, `latestActivationToken`) so new `beginRequest(with:)`
-   instances share resident state and `content-filtering` (`073`) later checks
-   `FilterGate.covers` after each question and exits early on the first match
-   while reusing the prefilled state and asking at most 3 questions per item on
-   iOS/iPadOS and 9 on macOS ([ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)).
+   instances share resident state.
    In the containing app ("Try it", task 074), unload the preview
    `DecisionEngine` on `scenePhase == .background` (iOS/iPadOS) or idle timeout
    (macOS). Key the LRU probability cache (bounded by entries and 2.0 MB) by
@@ -66,7 +70,9 @@ status: Planned
    and handle `Activated` via a dedicated native `Warmup(token)` message: on
    iOS/iPadOS keep `NSExtensionContext` open during cold load (never return
    early mid-load and trigger `SIGSTOP`; if Safari serializes `sendNativeMessage`
-   per `023`, cap synchronous `Warmup` at ~3 s for `766.55 ms` `pico-t`), while
+   per `023`, cap synchronous `Warmup` at ~3 s for `766.55 ms` `pico-t`, serve
+   `Paused(warmingUp)` directly from JS `background`'s `warmingUp` flag, and
+   cap mobile `ItemBatch` to 1 item), while
    on macOS bound cold load/shader compilation up to `load_warmup_timeout_ms`
    (default 15,000 ms, returning immediately when resident); route control
    messages (`GetSiteStatus`, `SetSiteFiltering`, `SetFiltering`, `MarkSeen`,
@@ -77,9 +83,10 @@ status: Planned
    only the tiny 5-field `PreparationStamp` (no `OS build` or `app build
    number`, ADR-0064 decision 11) into the App Group `Sensitive/` container while mapping
    bundled defaults read-only directly from `UnpolarBundledModel.framework`
-   (task 071a, zero weight duplication). Populate task `041a`'s read-only
-   **Legal & About** active-model provenance row from the active validated
-   artifact identity, and extend `tools/repo gen-acknowledgements` (from task
+   (task 071a, zero weight duplication). Expose the active validated artifact
+   identity through `model-management` (wired into `041a`'s read-only
+   **Legal & About** active-model provenance row in task `074`), and extend
+   `tools/repo gen-acknowledgements` (from task
    `011`) to include the pinned `DecisionKit` / `llama.cpp` notices. In the
    native handler compare the stamp with the build's engine constants before
    mapping: on `NeedsPreparation` map nothing, dim nothing, and return

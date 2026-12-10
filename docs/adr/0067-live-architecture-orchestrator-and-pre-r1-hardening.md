@@ -107,10 +107,11 @@ critical-path ordering:
      `026c` confirms or tunes them.
 
 5. **Unblocked R1 DAG and critical path [design choice].**
-   - Split device-lab readiness into `017a` (local Mac + iPad Air M3
-     `devicectl` + shared OS lockfile) and `017b` (self-hosted Buildkite
-     `device-lab`/`release` workers, gating only CI `device-lab` steps, `P17`,
-     `078a`, `079`, and `063`).
+   - Split device-lab and signing readiness into `017a` (local Mac + iPad Air M3
+     `devicectl` + shared OS lockfile), `017b` (self-hosted Buildkite
+     `device-lab` workers after `P09`, gating `078a`, `079`, and `026a`), and
+     `017c` (separate self-hosted `release` signing Mac after `P16`, gating only
+     `P17` and `063`).
    - Add Day-1 `P00a` (`github.com/bajor/skills`: migrate the 4 Apple skills
      from `bajor/tools-configs` PRs #86/#91/#92) so `P03` is unblocked.
    - Withdraw `P06` and `P06-bdd` (`status: Withdrawn`), folding concise

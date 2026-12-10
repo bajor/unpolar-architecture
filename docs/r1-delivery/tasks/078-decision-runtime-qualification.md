@@ -2,7 +2,7 @@
 id: "078"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["071", "017a"]
+depends_on: ["071"]
 status: Planned
 ---
 # 078. Run the qualifying tier of the decision-runtime spike
@@ -37,15 +37,21 @@ status: Planned
    `macos-arm64` static library — noting `GGML_METAL_EMBED_LIBRARY=ON` in
    `llama.cpp b12110` only embeds `.metal` source, so Plan B requires a small
    `ggml-metal-device.m` `newLibraryWithData:` patch and no `.metallib` file —
-   if sandbox runtime shader compilation or caching fails). Verify full 3-PID Swift handler memory peak
-   (app, extension host, and WebKit/Safari helper processes) alongside kernel
-   peak footprint. Export `.appex` telemetry via `.xcresult` attachments or
+   if sandbox runtime shader compilation or caching fails; and applying `069p`'s
+   `MTLResidencySet` opt-out and/or `MTLCommandBuffer.GPUStartTime`/`GPUEndTime`
+   `PERF-08` fallback if `069p` triggered them). Verify the production Swift
+   `SafariWebExtensionHandler` kernel peak footprint (`ledger_phys_footprint_peak`)
+   across 3 fresh PIDs per shape (measuring the handler PID directly under
+   section 29.8, not external Safari/WebKit helper PIDs). Export `.appex`
+   telemetry via `.xcresult` attachments or
    containing-app `Documents/export/` + `devicectl ... --domain-type
    appDataContainer` (never `appGroupDataContainer`).
 2. Record the footprint by step (including bare engine delta
    `engine_load_increment_bytes` = `handler_peak - idle_handler_baseline`, which
+   maps to manifest `ledger_load_increment` and which
    product task `072a` uses alongside the measured post-unload Swift handler
-   footprint to finalize `incremental_load_reservation_bytes`), the kernel peak, per-item latency
+   footprint to finalize `perf/memory-ledger.yaml`'s
+   `incremental_load_reservation_bytes`), the kernel peak, per-item latency
    with 0, 1 and 3 questions on `floor-mobile` and 0, 1, 3 and 9 questions on
    `floor-mac` ([ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md))
    for **both** typical ~60–80-token filter fixtures (`PERF-10` 5,000 ms

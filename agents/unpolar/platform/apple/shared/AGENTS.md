@@ -26,8 +26,7 @@ ADR-0063, REL-01).
   the tiny `PreparationStamp` in the App Group container (never copying
   bundled weights into App Group or holding open SQLite WAL locks in the
   handler, ADR-0064). The handler never downloads, prepares or validates
-  models. Load lazily (decoupled from per-post timeout), unload on
-  `os_proc_available_memory()` pressure or memory warning, and stay inside
+  models. Load lazily (decoupled from per-post timeout), drop the result cache on `DispatchSource` `.warning` and unload on `DispatchSource` `.critical` or `os_proc_available_memory()` / cap pressure, and stay inside
   `perf/budgets.yaml` and `perf/memory-ledger.yaml`.
 - Background script batches items; never send one native message per item.
 - Devices are restricted only by store settings (ADR-0026): capability keys,

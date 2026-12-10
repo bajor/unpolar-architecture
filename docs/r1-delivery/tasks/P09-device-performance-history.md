@@ -2,7 +2,7 @@
 id: "P09"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["018", "017a", "P01a"]
+depends_on: ["018", "017a"]
 status: Planned
 ---
 # P09. Record device performance history for perf-gated runs

@@ -2,7 +2,7 @@
 id: "069"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["066a", "066l"]
+depends_on: ["066a", "066l", "069p"]
 status: Planned
 ---
 # 069. Pin the llama.cpp build and the runtime envelope
@@ -42,12 +42,19 @@ status: Planned
    build tag `llamacpp-<upstream-tag>-<flags-hash>` via `gh release create`
    (never `--draft`, because unauthenticated SwiftPM `.binaryTarget(url:)` on
    hosted `macos-26-medium` returns `404` for drafts; if a PR retry changes the
-   archive for the same `<flags-hash>`, use a monotonic `-r2` tag suffix or
-   deliberately replace the pre-merge release and update `checksum:`),
+   archive for the same `<flags-hash>`, always increment a monotonic `-r2` /
+   `-r3` tag suffix and update `checksum:` rather than moving or deleting an
+   existing tag),
    and commit the immutable `.binaryTarget(url:, checksum:)` entries in
    `Package.swift` before merging to `main` (supporting
-   `UNPOLAR_LOCAL_XCFRAMEWORK=1` for local iteration before release upload,
+   `UNPOLAR_LOCAL_XCFRAMEWORK=1` strictly for local CLI `swift build` /
+   `swift test` iteration before release upload — `xcodebuild` always resolves
+   the committed `.binaryTarget` URL/checksum,
    [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)).
+   If `069p`'s sandboxed macOS `.appex` probe showed `MTLResidencySet` wired
+   memory exceeds the `285.5 MB` steady ledger budget, bake the deterministic
+   build-time `ggml-metal-device.m` residency-set opt-out patch/flag into the
+   `macos-arm64` slice here.
 2. Build the typed `RuntimeSettings` per profile only from the envelope:
    `load_mode`, `use_extra_bufts`, `kv_unified`, `n_ctx`, `n_batch`, `n_ubatch`,
    `n_seq_max`, `n_outputs_max`, `n_rs_seq`, threads and one sequence per

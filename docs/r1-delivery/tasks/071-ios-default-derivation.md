@@ -34,8 +34,11 @@ status: Planned
    and fill the remaining budget up to 40,000 tokens in merge-rank order with
    ASCII/Latin English subwords and parent merges (`<= 600 MB` cap, zero
    external corpus needed under `LIC-01`), slice Q8_0 embedding rows, and write
-   the trimmed tokenizer, derivation record, and PyTorch/CPU FP32 reference
-   fixtures for `pico-t` (used by `O07` non-BLAS validation). Stock R1
+   the trimmed tokenizer, and derivation record for `pico-t` (PyTorch/CPU FP32
+   reference fixture generation for `O07` non-BLAS validation stays deferred to
+   post-R1 `O07` / `unpolar-training`, keeping PyTorch/safetensors out of R1
+   `unpolar-inference`; R1 `MODEL-05` verifies `pico-t` directly against GGUF
+   `pico` / `basal-serve`). Stock R1
    `pico-t` carries its primary's stock calibration temperatures (no refit
    corpus in R1).
 2. Produce `pico-t` from stock pico, record its exact digests, kept-token count
@@ -51,8 +54,7 @@ status: Planned
    fixture corpus as each model tokenizes it, which is measured here first and
    used to set and record the owner's corpus divergence acceptance threshold
    (never pre-guessed in `026c` before measurement evidence).
-4. Publish `pico-t`, its derivation record, its trimmed tokenizer, the PyTorch
-   FP32 reference fixtures, and the canonical calibration file
+4. Publish `pico-t`, its derivation record, its trimmed tokenizer, and the canonical calibration file
    (`calibration_path: CALIBRATION.gguf.json` from `Remek/basal-omni-pico-GGUF`
    `f13a8cd5`, alongside upstream `basal.json`, `chat_template.jinja`, and
    `CALIBRATION.json` from `Remek/basal-omni-pico` `f5984597`) as a GitHub
@@ -66,8 +68,10 @@ status: Planned
    tasks (product task `071a` fetches both in `et/unpolar/unpolar` via its own
    `tools/repo fetch-artifact --from-lock perf/bundled-models.lock.json`).
    (Task `078` generates and publishes the final R1 manifests for `pico-t`
-   and stock `pico` once `contract/profiles.yaml` has real `runtime_envelope_sha256`
-   and `incremental_load_reservation_bytes`.)
+   and stock `pico` once `contract/profiles.yaml` has real qualified
+   `build.binary_sha256` / envelope values and `engine_load_increment_bytes`,
+   from which manifest fields `runtime_envelope_sha256` and
+   `ledger_load_increment` are derived.)
 
 ## Verification and evidence
 

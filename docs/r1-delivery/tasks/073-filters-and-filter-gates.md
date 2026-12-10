@@ -20,12 +20,11 @@ status: Planned
 
 ## Deliver
 
-1. Bundle the Public Suffix List snapshot at the commit `licenses.yaml` pins
-   (unmodified), build canonical `RegistrableDomain` on it in
-   `filter-settings` (`tests/test_psl.txt` at the pinned commit passes), and
-   extend `tools/repo gen-sites` so the site catalog records each pattern's
-   canonical domain from the bundled PSL snapshot and `RegistrableDomain`,
-   failing when they differ (`FILTER-02`).
+1. Build canonical `RegistrableDomain` in `filter-settings` over task `037`'s
+   bundled Public Suffix List snapshot (`public_suffix_list.dat`, verified
+   against `tests/test_psl.txt` at the commit `licenses.yaml` pins) and verify
+   `tools/repo gen-sites` aligns every catalog pattern's canonical domain with
+   `RegistrableDomain` (`FILTER-02`).
    Model `FilterRevision` in `filter-settings` as one immutable map from
    canonical `RegistrableDomain` to at most one `DomainFilter` (`FilterId`,
    domain, active flag, origin, and an ordered list of 1–3 `QuestionDefinition`s

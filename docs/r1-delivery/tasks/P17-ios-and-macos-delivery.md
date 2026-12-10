@@ -2,7 +2,7 @@
 id: "P17"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P16", "017b", "018"]
+depends_on: ["017c"]
 status: Planned
 ---
 # P17. Deliver the iOS and macOS apps through independent Buildkite pipelines
@@ -21,14 +21,14 @@ task 024 and the build-once part of task 063.
 
 ## Dependencies
 
-- 017b: the self-hosted isolated Buildkite `release` queue and signing route.
-  018: the app targets.
-- P16: manifest and release notes. P15: the passing PR gates on `main`.
+- 017c: the self-hosted isolated Buildkite `release` queue and signing route
+  (transitively covering `017b`, `P16`, `P09`, `018`, `017a`).
 - Owner authorization for signing, App Store Connect records and TestFlight.
 - Parallel branch: Group A (`001`) lives in `et/unpolar/unpolar-architecture`
   and does not depend on this task, while `008` in `et/unpolar/unpolar`
-  depends on `P08` (and `012` on `P15`), so a missing signing route blocks only this task, `063`,
-  and `065` (`078a` and `079` depend on `017b`, not `P17`).
+  depends on `P08` (and `012` on `P15`), so a missing signing route in `017c`
+  blocks only this task, `063`,
+  and `065` (`078a` and `079` depend on `017b`, not `017c` or `P17`).
 
 ## Deliver
 

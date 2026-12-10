@@ -52,7 +52,7 @@ targets and the bounded state-machine fixture.
   compared with the pins the bootstrap installs, then they are the same
   versions.
 - **A2.** Given the recorded qualification, when it is compared with
-  [section 27.4](../../27-functional-core-verification.md#274-mandatory-mutation-testing)
+  [section 27.4](../../27-functional-core-verification.md#274-mutation-testing-nightly--r2)
   and the MUT-01 and FORM-01 rows of the catalog, then the tools, bounds and
   stages agree.
 

@@ -33,7 +33,7 @@ a bootstrap PR in [section 25](25-roadmap.md) qualifies it.
 | Shared skills | Copies from `github.com/bajor/skills` pinned in `skills.lock.json` | SKL-01 drift check; harness discovery qualified per harness ([section 21](21-skills.md)) |
 | CI/CD | Buildkite; generated `steps.yml` with `if_changed`; generic checks from `bajor/buildkite-pipelines` by tag | Agent 3.117 or later; same `make` targets as git hooks ([section 24](24-buildkite-automation.md)) |
 | Property testing | fast-check (TypeScript), Hypothesis (Python), `swift-property-based` candidate (Swift) | Swift library is small and young: qualify in task `017` |
-| Mutation testing | StrykerJS incremental, mutmut, `muter` for Swift (to qualify) | No custom mutation runner ([section 27.4](27-functional-core-verification.md#274-mandatory-mutation-testing)) |
+| Mutation testing | StrykerJS incremental, mutmut, `muter` for Swift (to qualify) | No custom mutation runner ([section 27.4](27-functional-core-verification.md#274-mutation-testing-nightly--r2)) |
 | Formal verification | TLA+ through the `statechart` skill, for model activation and capture/sync only | Bounded models mapped to real transitions ([section 23](23-feature-maps-and-formal-verification.md)) |
 
 **[verified, GitHub API, 2026-11-10]** `typelift/SwiftCheck` last received a push

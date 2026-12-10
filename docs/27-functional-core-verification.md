@@ -5,7 +5,7 @@ status: Proposed
 # 27. Functional core and verification of domain behavior
 
 **[design choice]** First-party domain logic uses pure functions and immutable
-values. Property-based testing and mutation testing are mandatory CI gates for
+values. Property-based testing (`PROP-01`) is a mandatory PR gate, and mutation testing (`MUT-01`) runs in Nightly / R2 ([ADR-0064](adr/0064-architecture-review-hardening.md)) for
 meaningful domain behavior. This document specifies future infrastructure; the
 gates themselves (PURE-01, PROP-01, MUT-01, TINV-01) are cataloged in
 [section 20](20-enforcement.md). No product behavior or test result is claimed.
@@ -109,7 +109,7 @@ For Swift, [swift-property-based](https://github.com/x-sheep/swift-property-base
 is the candidate; SwiftCheck is not selected because it has been inactive since
 2022 ([section 12](12-technology-decisions.md)).
 **[design choice, amended by ADR-0064]** Qualify and pin compatible versions
-in PR [3/8]. If `swift-property-based` does not qualify cleanly under Swift 6
+in task `017`. If `swift-property-based` does not qualify cleanly under Swift 6
 strict concurrency, use deterministic parameterized Swift Testing (`@Test`)
 suites covering the same domain invariants rather than blocking the backlog.
 
@@ -126,7 +126,7 @@ approved budgets. Failure, flaky reproduction, excessive discarded cases, missin
 properties, an empty suite or exhausted mandatory budgets blocks the gate.
 Passing finite generation is evidence of tested cases, not a proof for all states.
 
-## 27.4 Mandatory mutation testing
+## 27.4 Mutation testing (Nightly / R2)
 
 **[design choice, amended 2026-12-09 by ADR-0064: moved to Nightly / R2]** A mutant deliberately changes one
 behavior to assess whether tests detect it. Mutation testing (`MUT-01`) runs

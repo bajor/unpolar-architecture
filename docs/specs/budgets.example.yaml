@@ -44,7 +44,9 @@ sustained_run:
   window_seconds: 30
   power: battery
 sustained_battery_run:
-  duration_seconds: 2100  # 35 min macOS (IOPSCopyPowerSourcesInfo 1% steps) / iPadOS saturated-duty + Power Profiler / powerlog (28.9 Wh iPad Air M3 cannot yield >= 2 x 5% UIDevice.batteryLevel steps in 35 min at 3-question arrival rate); verify continuous device-side completion log
+  duration_seconds:
+    floor-mac: 2100  # 35 min macOS (IOPSCopyPowerSourcesInfo 1% steps + Power Profiler)
+    floor-ipad: 300  # 300 s saturated-duty capture + human Power Profiler / powerlog review (28.9 Wh iPad Air M3 cannot yield >= 2 x 5% UIDevice.batteryLevel steps in 35 min; section 29.7)
   window_seconds: 60
   power: battery
   ios_energy_method: power_profiler_and_saturated_33_8
@@ -169,7 +171,8 @@ budgets:
       max: null
       max_regression_pct: null
     session_energy_delta_pct:
-      max: null
+      max: not_applicable_uid_battery_step_floor_ipad  # iPadOS 5% UIDevice.batteryLevel steps cannot resolve in a short run; gated by 300 s saturated-duty capture + powerlog_human_signoff_required (section 29.7, BUDGET-03)
+      powerlog_human_signoff_required: true
       max_regression_pct: null
     frame_gaps_over_threshold_per_minute:
       threshold_ms: null
@@ -207,7 +210,8 @@ budgets:
       max: null
       max_regression_pct: null
     session_energy_delta_pct:
-      max: null
+      max: not_applicable_uid_battery_step_floor_ipad  # iPadOS 5% UIDevice.batteryLevel steps cannot resolve in a short run; gated by 300 s saturated-duty capture + powerlog_human_signoff_required (section 29.7, BUDGET-03)
+      powerlog_human_signoff_required: true
       max_regression_pct: null
     frame_gaps_over_threshold_per_minute:
       threshold_ms: null

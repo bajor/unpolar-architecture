@@ -2,7 +2,7 @@
 id: "P03d"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P03a"]
+depends_on: ["P03a", "P01a"]
 status: Planned
 ---
 # P03d. Pre-push performance-sync verification skill (`verify-performance-sync`) for the product repository
@@ -16,8 +16,9 @@ that `github.com/bajor/unpolar-performance` is in sync and update it before
 pushing.
 
 **[design choice]** Runs in `et/unpolar/unpolar` right after `P03a` (skill immutability
-and `verification_skills` registration under `POL-01`) without waiting on `P01a`,
-gating `P07` and downstream product code (`HANDOFF.md` anti-drift priority).
+and `verification_skills` registration under `POL-01`) and Day-1 `P01a` (so
+`unpolar-performance/data/meta.json` `source_commits` schema exists before
+`008`/`018` touch performance paths), gating `P07` and downstream product code (`HANDOFF.md` anti-drift priority).
 
 ## Read first
 
@@ -48,8 +49,9 @@ gating `P07` and downstream product code (`HANDOFF.md` anti-drift priority).
      in watched performance files (handling pre-`018`/`P09` missing files
      gracefully as `not-yet-initialized` with exit `0` when none exist yet)
      relative to `unpolar-performance`'s `data/meta.json` `source_commits.unpolar`
-     (falling back to `origin/main..HEAD` + working tree plus budget/limit
-     value parity when `source_commits.unpolar` is not yet seeded, never
+     (falling back to budget/limit value parity without deadlocking on an
+     unreachable `origin/main..HEAD` diff when `source_commits.unpolar` is not
+     yet seeded on a freshly merged `main`, never
      attempting `git diff` against `unpolar-architecture`'s `source_commit`),
      checks budget and limit citation parity when `perf/budgets.yaml` exists,
      runs `make check` in `unpolar-performance`. On feature branches (`HEAD != main`),

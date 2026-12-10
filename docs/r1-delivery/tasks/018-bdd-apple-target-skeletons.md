@@ -57,7 +57,8 @@ B2 carries `@REQ-FREE` and `@REQ-NO-COLLECTION`.
 - **A2.** Given the native target sources and `perf/` baseline files, when
   OWN-01 runs, then targets belong to `platform/apple/shared/`,
   `platform/apple/ios/`, and `platform/apple/macos/`, `perf/budgets.yaml` and
-  `perf/memory-ledger.yaml` exist with `perf` ownership, and `xcodebuild
+  `perf/memory-ledger.yaml` exist under `perf/` and are classified in `root_set`
+  ([section 5.4](../../05-monorepo.md#54-module-registry)), and `xcodebuild
   -list` names an explicit scheme for each app.
 
 ## Seeded deviations

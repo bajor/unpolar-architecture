@@ -34,8 +34,10 @@ Every check carries `@task-045` and `@REQ-SITE-CHOICE`.
   the plugin extracts each post, then it returns that post's body text and
   identity and nothing from a neighboring post.
 - **B2.** Given a post with its author, handle, avatar, timestamp, engagement
-  counts and a quoted post, when it is extracted, then none of them appears
-  in the result.
+  counts and reply target, when it is extracted, then none of them appears in
+  the result; and given an X Quote Tweet, when it is extracted, then outer and
+  quoted post body texts are concatenated with `\n---\n` within
+  `storage_char_limit` / `item_text_byte_cap`.
 - **B3.** Given a post longer than `item_text_byte_cap`, when it is
   extracted, then the returned text holds at most the cap.
 - **B4.** Given a post whose representation is missing, and one whose

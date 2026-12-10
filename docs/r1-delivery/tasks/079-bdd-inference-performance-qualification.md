@@ -14,7 +14,8 @@ merged_into: "079"
 **[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that
 [079](079-inference-performance-qualification.md) leaves repeatable physical
 evidence for the shipped inference path on `floor-mobile` + `floor-mac`,
-including sustained `2,100 s` battery-drain checks (`33.8`), activated `PERF-10`
+including platform-appropriate sustained energy checks (`2,100 s` on `floor-mac`,
+`300 s` saturated-duty + `Power Profiler` / `powerlog` on `floor-ipad`, `33.8`), activated `PERF-10`
 device enforcement, and measured budgets with zero waived gates, under the
 [inline test protocol](../bdd-follow-ups.md).
 
@@ -38,8 +39,9 @@ Every behavioral check carries `@task-079` and `@REQ-EFFICIENCY`; B1 also carrie
   section 29.8's repetition rules and the 3×313-token worst-case headroom or
   overrun is recorded (`@device`).
 - **B2.** Given a separate `300 s` scroll session on X and Instagram on
-  `floor-mobile` and `floor-mac`, plus a sustained `2,100 s` (35 min)
-  continuous battery-drain run ([section 33.8](../../33-r1-experiments.md#338-energy-of-a-sustained-inference-session)),
+  `floor-mobile` and `floor-mac`, plus the platform-appropriate sustained energy
+  run (`2,100 s` / 35 min battery-drain on `floor-mac`; `300 s` saturated-duty
+  + `Power Profiler` / `powerlog` on `floor-ipad`, [section 33.8](../../33-r1-experiments.md#338-energy-of-a-sustained-inference-session)),
   on battery against the paused extension, with stale replies, cancellation,
   tab hide and reopen, lock and unlock and memory pressure, when PERF-02 and
   section 33.8 run, then each site's record holds thermal state, handler
@@ -59,8 +61,10 @@ Every behavioral check carries `@task-079` and `@REQ-EFFICIENCY`; B1 also carrie
   (`@device`).
 - **B5.** Given the `decision_runtime` entries the task completed, when
   BUDGET-03 runs, then each value cites an existing measurement record,
-  `item_latency_p95_max_ms` cites ADR-0057, and a per-device budget or `max_regression_pct` still
-  null blocks `make check-r1-performance` in release mode.
+  `item_latency_p95_max_ms` cites ADR-0057, and a numeric per-device budget or
+  `max_regression_pct` still null (outside `floor-mobile.session_energy_delta_pct`,
+  which uses `powerlog_human_signoff_required: true`) blocks
+  `make check-r1-performance` in release mode.
 
 ## Architecture checks
 

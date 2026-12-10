@@ -97,9 +97,9 @@ steps:
         concurrency_group: unpolar/device-lab/floor-mobile
         timeout_in_minutes: 30
         artifact_paths: "build/perf/floor-mobile/sustained/**/*"
-      - label: "floor mobile (iPad or iPhone): 35-min sustained battery/energy run (Power Profiler + saturated 33.8)"
+      - label: "floor mobile (iPad or iPhone): 300 s saturated-duty energy/thermal run (Power Profiler / powerlog review in approve step, section 29.7)"
         if: build.env("UNPOLAR_TARGET") == "ios"
-        command: tools/repo release-payload fetch build/release && make perf-sustained DEVICE_CLASS=floor-mobile SECONDS=2100 MODE=energy PAYLOAD=build/release
+        command: tools/repo release-payload fetch build/release && make perf-sustained DEVICE_CLASS=floor-mobile SECONDS=300 MODE=saturated PAYLOAD=build/release
         agents:
           queue: device-lab
           device: floor-mobile
@@ -142,7 +142,7 @@ steps:
     command: tools/repo release-payload fetch build/release && make check-apple-submission PAYLOAD=build/release && make check-security MODE=r1-release PAYLOAD=build/release && make release-validate TARGET="${UNPOLAR_TARGET}" PAYLOAD=build/release && make release-upload TARGET="${UNPOLAR_TARGET}" CHANNEL=testflight PAYLOAD=build/release
     timeout_in_minutes: 60
 
-  - block: ":eyes: APP-01 privacy, Power Profiler trace, model-update review and App Store release approval (task 065)"
+  - block: ":eyes: APP-01 privacy, floor-ipad Power Profiler / powerlog trace, model-update review and App Store release approval (task 065)"
     key: approve
     depends_on: testflight-upload
     allowed_teams:

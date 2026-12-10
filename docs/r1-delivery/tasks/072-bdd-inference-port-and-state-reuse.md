@@ -47,9 +47,10 @@ Every behavioral check carries `@task-072`; B1 to B3 also carry
   crashing `llama_decode`.
 - **B7.** Given a diacritic-free post evaluated under both English and Polish
   enabled questions in one batch, when `withStateSession` runs lazily per
-  unique resolved `(postDigest, language, modelTuple)` prefix in `seq 0`, then at most two
-  state prefills (`en`, `pl`) occur across all questions instead of one per
-  question.
+  contiguous resolved `(postDigest, language, modelTuple)` run in `seq 0` under
+  `n_seq_max = 2`, then at most 1 state prefill occurs per contiguous language
+  run (`2` prefills for `[EN, EN, PL, PL]`; `3` prefills for interleaved
+  `[EN, PL, EN]` preserving question order) instead of one per question.
 
 ## Architecture checks
 
@@ -72,8 +73,9 @@ On disposable branches:
 - Put two sequences in one `llama_decode`: B4 fails.
 - Leave TOK-01 out of `decisions check`: B5 fails.
 - Disable deterministic token capping on dense non-EN/PL Unicode: B6 fails.
-- Re-prefill the shared prefix on every question in a mixed EN/PL batch instead
-  of caching lazily per `(postDigest, language, modelTuple)`: B7 fails.
+- Re-prefill the shared prefix on every question in a same-language or
+  contiguous `[EN, EN, PL, PL]` batch instead of caching lazily per contiguous
+  `(postDigest, language, modelTuple)` run: B7 fails.
 
 ## Acceptance
 

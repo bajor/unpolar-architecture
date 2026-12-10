@@ -89,6 +89,6 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B10, A1 to A3 and the deviations above. Task 062 audits the completed legal
+B6, B8 to B10, A1 to A3 and the deviations above. Task 062 audits the completed legal
 behavior later; these scenarios assert authorization and consent identity,
 not styling.

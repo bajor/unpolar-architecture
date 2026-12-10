@@ -10,9 +10,9 @@ status: Planned
 **[design choice; amended 2026-12-10 by ADR-0067]** Establish observed
 **local** hardware, OS lockfile, and `devicectl` prerequisites before their
 first physical consumer (`P09`, `078a`, `079`). Self-hosted Buildkite
-`device-lab` and `release` workers are split into [task
-017b](017b-buildkite-device-lab-workers.md) so local development and baseline
-qualification never stall on Buildkite agent hosting.
+qualification never stall on Buildkite agent hosting (`device-lab` moves to
+[task 017b](017b-buildkite-device-lab-workers.md) and isolated `release`
+signing moves to [task 017c](017c-buildkite-release-signing-worker.md)).
 
 ## Read first
 
@@ -49,8 +49,9 @@ qualification never stall on Buildkite agent hosting.
    approving the `020a` fixture host permission on `iPad Air M3` and `floor-mac`
    (including the Mac Development provisioning profile for `floor-mac`).
 4. Use non-product platform canaries now; task 018 adds runnable app targets,
-   task P09 locks the first local physical baseline, and task 017b separately
-   qualifies self-hosted Buildkite `device-lab` and isolated `release` workers.
+   task P09 locks the first local physical baseline, task 017b separately
+   qualifies self-hosted Buildkite `device-lab` workers, and task 017c
+   separately qualifies the isolated `release` signing worker.
    Keep device identifiers and signing identities out of shared evidence.
 
 ## Verification and evidence
@@ -70,6 +71,9 @@ broaden root access, expose signing credentials or change the supported devices.
 
 Accept when both local floor devices (`floor-mobile`, `floor-mac`), local
 development signing, and the shared OS per-device lockfile canary are ready
-for `P09`. Record any pending Buildkite `device-lab` / `release` worker items
+for `P09`. Record any pending Buildkite `device-lab` items
 as delegated to [task 017b](017b-buildkite-device-lab-workers.md) (which gates
-`P17`, `078a`, `079`, and `063`, not `P09` or `018`).
+`078a`, `079`, and `026a`, not `P09` or `018`), and any pending isolated
+`release` signing items as delegated to
+[task 017c](017c-buildkite-release-signing-worker.md) (which gates `P17` and
+`063`).

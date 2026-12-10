@@ -2,7 +2,7 @@
 id: "075"
 trail: I
 repository: et/unpolar/unpolar
-depends_on: ["074"]
+depends_on: ["074", "050"]
 status: Planned
 ---
 # 075. Dim and reveal under the user's control
@@ -62,10 +62,15 @@ status: Planned
    decisionSettingsRevision, modelGeneration)` using monotonic `previousRevision + 1`
    on reset (no `resetEpoch`), triggered on `visibilitychange`,
    `windows.onFocusChanged`, `tabs.onActivated` and `window.focus` (ADR-0064
-   decision 12), executing explicit transitions (`stopAndReveal`,
+   decision 12), executing explicit transitions (`stopAndReveal` — also emitted
+   immediately whenever `activeQuestions` for that domain drops to `0` so stale
+   dimming clears on last-filter disable/removal —
    `reEvaluateCached` — prompting content scripts to re-submit visible items
    for `dim` or `clearDim` commands while checking the session Reveal set
-   before re-dimming any item per `REQ-REVEAL-PRECEDENCE` — `reClassify`,
+   before re-dimming any item per `REQ-REVEAL-PRECEDENCE` — `reClassify` —
+   synchronously dispatching `revealAll` while preserving manual reveals in
+   `browser.storage.session` before re-sending visible items under the new
+   `filterRevision` so timed-out or removed-filter posts never stay dimmed —
    `updateWaitSettings`) from
    [section 6](../../06-plugin-architecture.md#activation-on-a-page).
 
@@ -73,7 +78,10 @@ status: Planned
 
 Journeys on **both X and Instagram** ([ADR-0062](../../adr/0062-r1-bundles-x-and-instagram.md)):
 an item covered by a named filter, revealed, and still revealed after a
-reload within the session; live site switching from popup and app; recycled
+reload within the session; live site switching from popup and app; disabling
+or removing the last filter (`activeQuestions -> 0`) immediately clearing stale
+dimming (`stopAndReveal`); `reClassify` running `revealAll` without erasing
+manual reveals so timed-out posts never remain dimmed; recycled
 DOM containers immediately cleared; an undecided, `EmptyText` or unavailable
 item is never dimmed. PERF-06 counts the native messages per fixture.
 

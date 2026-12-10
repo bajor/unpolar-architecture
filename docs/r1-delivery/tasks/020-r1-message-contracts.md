@@ -19,16 +19,17 @@ status: Planned
 ## Deliver
 
 1. Define R1 inference, settings, consent-status, JS↔Native messages
-   (`Activated`, `Warmup(token)` keeping `NSExtensionContext` open on iOS/iPadOS
+   (`Warmup(token)` keeping `NSExtensionContext` open on iOS/iPadOS
    under a short ~3 s sync cap if Safari serializes `sendNativeMessage` and up
    to `load_warmup_timeout_ms` on macOS, `ItemBatch` with piggybacked `Window`,
+   standalone `Window(token, sequence, visible, below)`,
    `Supersede`, control messages `GetSiteStatus(safariAccess, pluginHealth)`,
    `SetSiteFiltering`, `SetFiltering`, `MarkSeen(SiteId[])` bypassing the
    serial inference executor, plus `SiteStatus.Paused(locked | warmingUp)` and
    `Off` ordered before `ModelUnavailable`), and JS↔JS extension messages
-   (`Activated`, `SiteStateChanged`, `ReportPluginHealth`,
-   `RevealItem` / `GetRevealedItems`, `PresentationCommand` with
-   `action: dim | clearDim | revealAll`, plus re-submission on
+   (`GetPageState(siteId, origin)`, `Activated`, `SiteStateChanged`,
+   `ReportPluginHealth`, `RevealItem` / `GetRevealedItems`, `PresentationCommand`
+   with `action: dim | clearDim | revealAll`, plus re-submission on
    `reEvaluateCached`) in `shared/contracts`, including IDs, 5-field R1
    combined effective revisions (strictly monotonic `previousRevision + 1` on
    reset, no `resetEpoch`), `filterRevision`, `modelGeneration`, correlation,

@@ -18,11 +18,15 @@ status: Planned
 
 ## Deliver
 
-1. Implement `tools/repo gen-sites` from live `sites` entries in `modules.yaml`
+1. Bundle the pinned Public Suffix List snapshot (`public_suffix_list.dat`,
+   recorded in `licenses.yaml` under `LIC-01`) and implement `tools/repo gen-sites`
+   from live `sites` entries in `modules.yaml`
    and the local plugins' `features/content-filtering/sites/<id>/plugin.json`
-   files into the catalog and extension manifest (rejecting any
-   `optional_host_permissions` in R1 and applying canonical domain aliases such
-   as `twitter.com -> x.com`,
+   files into `shared/contracts/sites/catalog.json` (recording each pattern's
+   canonical `RegistrableDomain` from the bundled PSL snapshot and applying
+   `canonical_domain_aliases` such as `{"twitter.com": "x.com"}`) and the
+   extension manifest (rejecting any
+   `optional_host_permissions` in R1,
    [ADR-0064](../../adr/0064-architecture-review-hardening.md)). Qualify the
    generator with a fixture `plugin.json`; the live catalog stays empty until
    task 045a bundles `x` and `instagram`

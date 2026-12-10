@@ -2,7 +2,7 @@
 id: "074"
 trail: I
 repository: et/unpolar/unpolar
-depends_on: ["073"]
+depends_on: ["073", "041a"]
 status: Planned
 ---
 # 074. Ship the filter editor, the starter library and Try it
@@ -113,6 +113,8 @@ status: Planned
    the question or of an answer runs the text again. With no text, it asks
    the user for some and asks the model nothing. The user's collected rows
    join when collection ships ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)).
+6. Wire `model-management`'s active validated artifact identity from `072a` into
+   task `041a`'s read-only **Legal & About** active-model provenance row.
 
 ## Verification and evidence
 

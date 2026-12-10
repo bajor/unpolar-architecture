@@ -18,7 +18,8 @@ status: Planned
 
 ## Deliver
 
-1. Start content scripts inert: perform only the approved authorization handshake
+1. Start content scripts inert: perform only the approved JS↔JS
+   `GetPageState(siteId, origin)` authorization handshake
    before any DOM reading or observer exists.
 2. Apply the qualified popup/app/resume/focus/navigation refresh mechanism. On
    denial or stale generations, stop observation, drop transient state and remove controls.

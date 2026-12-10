@@ -40,9 +40,13 @@ What the App Store can express:
 1. macOS ships arm64-only: every Apple silicon Mac on macOS 26 or later can
    install it; Intel Macs cannot.
 2. iOS and iPadOS require `iphone-performance-gaming-tier`: iPhone 15 Pro
-   class and later, M1 and later iPads. Before the first submission, a
-   TestFlight install on the floor iPad confirms that iPad Air M3 is admitted,
-   because the key can be removed in an update but never added.
+   class and later, M1 and later iPads. An early TestFlight canary check (`33.12`)
+   runs right after task `018` confirms the app skeleton on `iPad Air M3` (before
+   `P17` release submission), because the key can be removed in an update but
+   never added. **Fallback (Plan B):** if TestFlight ever rejects `iPad Air M3`
+   under `iphone-performance-gaming-tier`, remove the capability key in the
+   universal binary or split iOS/iPadOS store settings with explicit owner
+   approval before `P17`.
 3. Deployment target 26.0 on all three platforms.
 4. The app has no device check: no allowlist, no model-identifier or memory
    test and no "not supported" screen. Every device the store admits gets the

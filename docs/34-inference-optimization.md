@@ -59,7 +59,7 @@ compared and charted.
 | M2 | Peak handler footprint and the margin under the cap | MB | Kernel `ledger_phys_footprint_peak`, highest of three fresh processes (29.8) |
 | M3 | Largest probability difference from the stock engine on the same device (or PyTorch/CPU reference for non-BLAS Q8_0 kernels per M-2026-12-09), and changed gate decisions | absolute | MODEL-05 fixtures through `decisions check` |
 | M4 | State prefill rate and per-question cost `c` | tokens/s, ms | From M1 at several state lengths, with the cost model of [30.5](30-inference-placement.md#305-filters-at-inference) item 10 |
-| M5 | Energy and thermal state of a sustained run | battery points per hour | At least two 5-point battery steps, about 35 minutes (29.7) |
+| M5 | Energy and thermal state of a sustained run | battery points per hour / Power Profiler + `powerlog` | `floor-mac`: 2,100 s (35-min) `IOPSCopyPowerSourcesInfo` 1% steps + `powermetrics`; `floor-ipad`: 300 s saturated-duty capture + human Power Profiler / `powerlog` review (29.7) |
 | M6 | Share of item time per operation group (matrix products, dequantization, Gated DeltaNet, attention, norms, threads, other) | % | A profile of one item; explains, never gates |
 
 Each metric has the noise threshold its history records (HIST-01, task 069a).

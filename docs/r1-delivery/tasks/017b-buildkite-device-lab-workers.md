@@ -2,17 +2,18 @@
 id: "017b"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["017a", "P15"]
+depends_on: ["P09", "P15"]
 status: Planned
 ---
-# 017b. Provision self-hosted Buildkite `device-lab` and `release` workers
+# 017b. Provision self-hosted Buildkite `device-lab` workers
 
 **[design choice, [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)]**
 Local physical device verification (`017a`) unblocks local development (`P09`,
 `018`, Groups A–F) without waiting for self-hosted Buildkite runners. This card
-provisions and qualifies the self-hosted Buildkite `device-lab` and `release`
-queues before CI `device-lab` runs (`078a`, `079`) and signed delivery (`P17`,
-`063`).
+provisions and qualifies the self-hosted Buildkite `device-lab` queue after `P09`
+establishes the product targets and baseline measurements, unblocking CI `device-lab`
+runs (`078a`, `079`, `026a`) without blocking on the separate signing `release`
+Mac (`017c`, which gates only `P17` and `063`).
 
 ## Read first
 
@@ -25,9 +26,10 @@ queues before CI `device-lab` runs (`078a`, `079`) and signed delivery (`P17`,
 
 1. Verify the owner-supplied self-hosted Buildkite agents on `device-lab`
    (`device: floor-mobile`, defaulting to `iPad Air M3` connected via USB cable
-   or over the local network, plus `device: floor-mac`)
-   and `release` queues, with non-root `sudo log collect --device-udid`
-   permission and per-device `concurrency_group` locks.
+   or over the local network, plus `device: floor-mac`), with non-root
+   `sudo log collect --device-udid` permission and per-device
+   `concurrency_group` locks (signing credentials stay separated on `017c`'s
+   `release` queue).
 2. Race a local `017a` device canary against a CI `device-lab` canary on the
    same attached floor device so the second waits for the shared OS lockfile
    rather than colliding.
@@ -46,9 +48,6 @@ queues before CI `device-lab` runs (`078a`, `079`) and signed delivery (`P17`,
   simulator.
 - **B2 (Shared local/CI exclusion):** Starting a CI canary while the local
   OS lockfile is held blocks until the local holder exits cleanly.
-- **B3 (Signing worker separation):** The `release` worker exists separately
-  from PR execution queues (`linux-small`/`linux-medium`, `macos-26-medium`,
-  `device-lab`).
 - **A1 (Pipeline validation):** Buildkite YAML parses and passes
   `validate_pipeline` (or local `buildkite-agent pipeline validate`).
 
@@ -60,11 +59,10 @@ queues before CI `device-lab` runs (`078a`, `079`) and signed delivery (`P17`,
 ## Stop conditions
 
 Never install Buildkite agents or enroll signing credentials autonomously; the
-owner supplies the workers and signing route. If `device-lab` or `release`
-workers are not provisioned yet, stop and record the blocker in `HANDOFF.md`.
+owner supplies the workers. If `device-lab` workers are not provisioned yet,
+stop and record the blocker in `HANDOFF.md`.
 
 ## Acceptance
 
-Self-hosted Buildkite `device-lab` (`floor-mobile` and `floor-mac`) and
-`release` workers are online, share the `017a` OS lockfile with local runs, and
-pass a real canary job.
+Self-hosted Buildkite `device-lab` (`floor-mobile` and `floor-mac`) workers are
+online, share the `017a` OS lockfile with local runs, and pass a real canary job.

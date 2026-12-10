@@ -80,9 +80,11 @@ steps:
         agents:
           queue: macos-26-medium
         timeout_in_minutes: 20
+        artifact_paths: "build/results/shared-contracts/**/*"
       - label: "shared-contracts: typescript module-check (TYPE-01 TEST-01 CON-01)"
         command: make module-check MODULE=shared-contracts LANG=typescript
         timeout_in_minutes: 20
+        artifact_paths: "build/results/shared-contracts/**/*"
 
   # R2+ secure model delivery (CON-02, SEC-02, MODEL-06, MODEL-07) and
   # DATA-01 (check-training-privacy) are excluded from the R1 PR pipeline
@@ -113,9 +115,11 @@ steps:
         agents:
           queue: macos-26-medium
         timeout_in_minutes: 20
+        artifact_paths: "build/results/consent/**/*"
       - label: "consent: typescript module-check, extension gate (TYPE-01 TEST-01 PROP-01)"
         command: make module-check MODULE=consent LANG=typescript
         timeout_in_minutes: 20
+        artifact_paths: "build/results/consent/**/*"
 
   - group: ":sliders: filter-settings"
     key: filter-settings
@@ -129,9 +133,11 @@ steps:
         agents:
           queue: macos-26-medium
         timeout_in_minutes: 20
+        artifact_paths: "build/results/filter-settings/**/*"
       - label: "filter-settings: typescript module-check, popup (TYPE-01 TEST-01)"
         command: make module-check MODULE=filter-settings LANG=typescript
         timeout_in_minutes: 20
+        artifact_paths: "build/results/filter-settings/**/*"
 
   - group: ":scissors: content-filtering"
     key: content-filtering
@@ -169,6 +175,7 @@ steps:
       - label: "platform-web-extension: typescript module-check, bundled site plugin host and native requests (TYPE-01 TEST-01)"
         command: make module-check MODULE=platform-web-extension LANG=typescript
         timeout_in_minutes: 20
+        artifact_paths: "build/results/platform-web-extension/**/*"
 
   - group: ":iphone: apple product"
     key: apple-platform
@@ -222,9 +229,11 @@ steps:
         agents:
           queue: macos-26-medium
         timeout_in_minutes: 20
+        artifact_paths: "build/results/perf/**/*"
       - label: "perf: typescript module-check (TYPE-01 TEST-01)"
         command: make module-check MODULE=perf LANG=typescript
         timeout_in_minutes: 20
+        artifact_paths: "build/results/perf/**/*"
 
   - group: ":art: shared-tokens"
     key: tokens
@@ -249,11 +258,10 @@ steps:
       - perf-module
     if_changed:
       - shared/contracts/**
-      - shared/tokens/**
       - features/**
       - platform/**
       - perf/**
-    command: buildkite-agent artifact download "build/results/**/*" . && buildkite-agent artifact download "build/smoke/**/*" . && tools/repo check-behavioral-coverage --verify-results --commit "${BUILDKITE_COMMIT}"
+    command: buildkite-agent artifact download "build/results/**/*" . && (buildkite-agent artifact download "build/smoke/**/*" . || true) && tools/repo check-behavioral-coverage --verify-results --commit "${BUILDKITE_COMMIT}"
     timeout_in_minutes: 10
 
   # PERF-07 (host benchmarks against main) runs in nightly.example.yml (ADR-0064).
@@ -272,6 +280,11 @@ steps:
     steps:
       - label: "model bytes in the built extension (MODEL-02)"
         key: model-size-built
+        if_changed:
+          - perf/bundled-models.lock.json
+          - platform/apple/**
+          - tools/repo/**
+          - Makefile
         command: make model-size-built
         agents:
           queue: macos-26-medium

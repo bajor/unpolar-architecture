@@ -2,7 +2,7 @@
 id: "066i"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["066c"]
+depends_on: ["066c", "P01a"]
 status: Planned
 ---
 # 066i. Pre-push performance-sync verification skill (`verify-performance-sync`) for the inference repository
@@ -14,7 +14,9 @@ running it before every push in root `AGENTS.md`: whenever a commit or local
 diff touches performance-related files, `github.com/bajor/unpolar-performance`
 must be checked and updated if out of sync before pushing.
 
-**[design choice]** Runs in `et/unpolar/unpolar-inference` right after `066c`,
+**[design choice]** Runs in `et/unpolar/unpolar-inference` right after `066c`
+and Day-1 `P01a` (so `unpolar-performance/data/meta.json` `source_commits` schema
+exists before `066a` creates `contract/profiles.yaml`),
 gating `066` and engine development (`HANDOFF.md` anti-drift priority).
 
 ## Read first
@@ -45,10 +47,11 @@ gating `066` and engine development (`HANDOFF.md` anti-drift priority).
      change in watched paths (handling pre-`066a`/`069a` missing files
      gracefully as `not-yet-initialized` with exit `0` when none exist yet)
      relative to `unpolar-performance`'s `data/meta.json`
-     `source_commits["unpolar-inference"]` (falling back to `origin/main..HEAD`
-     + working tree plus `contract/profiles.yaml` / `data/progress.json`
-     value parity when `source_commits["unpolar-inference"]` is not yet
-     seeded, never attempting `git diff` against `unpolar-architecture`'s
+     `source_commits["unpolar-inference"]` (falling back to
+     `contract/profiles.yaml` / `data/progress.json` value parity without
+     deadlocking on an unreachable `origin/main..HEAD` diff when
+     `source_commits["unpolar-inference"]` is not yet seeded on a freshly
+     merged `main`, never attempting `git diff` against `unpolar-architecture`'s
      `source_commit`), checks
      engine cap and optimization parity (`contract/profiles.yaml` bounds when
      present vs. `unpolar-performance` `src/` and `data/progress.json`), and runs

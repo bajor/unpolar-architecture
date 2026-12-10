@@ -41,21 +41,17 @@ metric with a gate (`PERF-10`), not an assumption.
 
 ## Verification and evidence
 
-`RegistrableDomain` passes every case of the list's `tests/test_psl.txt` at
-the pinned commit; a seeded catalog whose pattern names `www.example.com`
-with the domain `www.example.com` fails `gen-sites`; a history record
-without all required question rows (`1, 3` on `floor-mobile`; `1, 3, 9` on
-`floor-mac`) fails PERF-10 and names the device and missing row; with a
-fixture budget marked `unmeasured: true`, a seeded over-budget row fails;
-the FILTER-02 property tests of task 073 reject a second filter for
-`example.com` added from `www.example.com`.
+A history record without all required question rows (`1, 3` on `floor-mobile`;
+`1, 3, 9` on `floor-mac`) fails `PERF-10` and names the device and missing
+row; with a fixture budget marked `unmeasured: true`, a seeded over-budget row
+fails `make check-filter-latency`. (PSL `tests/test_psl.txt`, `gen-sites`, and
+`FILTER-02` property checks live in tasks `037` and `073`.)
 
 ## Stop conditions
 
 Do not change `item_latency_p95_max_ms`: it is the owner's 5,000 ms, and
-task 079 verifies it on the devices (BUDGET-03). Do not replace the snapshot with a
-label-counting rule, widen a tolerance or mark the metric not applicable to
-make a check pass.
+task 079 verifies it on the devices (BUDGET-03). Do not widen a tolerance or
+mark the metric not applicable to make a check pass.
 
 ## Acceptance
 

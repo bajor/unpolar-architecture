@@ -124,7 +124,7 @@ profiles:
   macos-decision:
     model_artifact_mb: 900
     engine_peak_mb: {value: null, cites: null, ledger_sum_mb: 323.6}
-    incremental_load_reservation_bytes: {value: null, preliminary: 323624632, cites: docs/measurements/2026-11-11-extension-model-load/index.md}  # preliminary ledger sum until task 078 measures handler_peak - idle_handler_baseline on floor-mac
+    engine_load_increment_bytes: {value: null, preliminary: 323624632, cites: docs/measurements/2026-11-11-extension-model-load/index.md}  # preliminary ledger sum until task 078 measures handler_peak - idle_handler_baseline on floor-mac
     envelope:
       runtime: llama.cpp
       runtime_version: b12110

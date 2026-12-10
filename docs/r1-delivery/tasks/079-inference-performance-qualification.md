@@ -29,11 +29,11 @@ status: Planned
 2. Run PERF-02's scroll session (`make perf-scroll`) for 300 s on battery against the paused
    extension, separately on `fixture_pages.x` and `fixture_pages.instagram` in
    `perf/budgets.yaml` on every required device (plus a
-   sustained `2,100 s` / 35 min energy/battery run via `make perf-sustained`
+   platform-appropriate energy run via `make perf-sustained`
    per [section 29.7](../../29-device-performance.md#297-metrics-and-benchmarks)
    and [section 33.8](../../33-r1-experiments.md#338-energy-of-a-sustained-inference-session):
-   `IOPSCopyPowerSourcesInfo` 1% / `powermetrics` + `Power Profiler` on
-   `floor-mac`; `300 s` saturated-duty + `Power Profiler` / `powerlog` on
+   `2,100 s` / 35 min `IOPSCopyPowerSourcesInfo` 1% / `powermetrics` + `Power Profiler` on
+   `floor-mac`; `300 s` saturated-duty + human `Power Profiler` / `powerlog` sign-off on
    `floor-ipad`, verifying continuous on-device completion timestamps in the log
    rather than trusting the `devicectl` Wi-Fi tunnel exit code alone),
    including stale replies, cancellation, tab hide and reopen, lock and
@@ -43,10 +43,13 @@ status: Planned
    runners. Report step 1's latency and the scroll-session / sustained energy
    results per site; evidence from X alone does not qualify Instagram.
 3. Record energy, thermal state, handler restarts, coverage and item latency,
-   verify or refine the `[design choice]` initial bounds
+   verify or refine the `[design choice]` initial synthetic-fixture bounds
    (`engine_benchmark`, `scroll_session`, `classification_cap_per_minute`,
-   `native_batch.max_bytes`) against the physical runs, and replace all
-   remaining `null` budgets and `max_regression_pct` values in `perf/budgets.yaml`
+   `native_batch.max_bytes`) against the physical fixture runs (leaving optional
+   live-feed calibration `33.6` as owner/post-R1 `O13` refinement), and replace all
+   remaining numeric `null` budgets and `max_regression_pct` values in `perf/budgets.yaml`
+   (keeping `floor-mobile.session_energy_delta_pct` governed by
+   `powerlog_human_signoff_required: true`, not numeric `null`)
    under protected review.
 4. Implement `make perf-summary` (`TIER=nightly`, aggregating `build/perf/**/*`
    artifacts into `build/perf/summary.md` per `nightly.example.yml`) and

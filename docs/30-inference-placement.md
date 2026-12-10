@@ -293,7 +293,7 @@ Safari; rule 3 does not depend on it.
 4. A message whose items are all cached or of an older token on arrival, and control messages (`GetSiteStatus`, `SetSiteFiltering`, `SetFiltering`, `MarkSeen`, `Supersede`), are answered immediately outside the serial inference executor; cached items beside decodes wait for its
    reply. **[assumption]** This needs Safari to deliver a native message
    while one runs (30.9 item 11), as control messages (`Supersede`, `GetSiteStatus`, `SetSiteFiltering`, `SetFiltering`, `MarkSeen`) and standalone `Window` (29.9.1) do;
-   otherwise they wait for the running message (on iPadOS/iOS, `Warmup` must keep its `NSExtensionContext` open under a short ~3 s synchronous cap for `pico-t` so Safari/iPadOS never suspends `.appex` mid-load; see 30.6 and task `023`).
+   otherwise they wait for the running message. **Fallback if `023` detects serialized `sendNativeMessage`:** (a) the JS `background` tracks a local `warmingUp` flag while `Warmup(token)` is in flight and immediately answers popup `GetSiteStatus` with `Paused(warmingUp)` from JS without blocking on a native round-trip; (b) on iOS/iPadOS `Warmup` keeps `NSExtensionContext` open under a ~3 s synchronous cap for `pico-t` so Safari never suspends `.appex` mid-load (see 30.6 and task `023`), and mobile `ItemBatch` caps to 1 item per native message so `PERF-06` control-message latency stays bounded to at most one item decode.
 5. Correctness rests on the background's and the content script's token
    checks. The handler's checks only save decodes and latency.
 
@@ -392,8 +392,10 @@ buffers to a Metal residency set and, by its own comment, keeps them "wired"
 for 180 s after the last graph computation, changeable only by environment
 variables **[verified, the pinned `ggml-metal-device.m`]**. Whether that
 wires the 812 MB of file pages, which is why MLX was rejected for admitted
-8 GB Macs (30.4), is **[assumption]** until the wired-memory row of the 30.4
-checks measures it. The Metal build still contains the CPU and BLAS
+8 GB Macs (30.4), is **[assumption]** until early sandboxed `.appex` probe `069p`
+and the wired-memory row of the 30.4 checks measure it; if wired delta exceeds
+the `285.5 MB` steady ledger budget, `069` applies the deterministic build-time
+`ggml-metal-device.m` residency-set opt-out patch/flag. The Metal build still contains the CPU and BLAS
 backends, so an empty or missing device list would put every layer on the CPU
 inside the shipping build. `BasalRuntime` therefore looks up the Metal device
 before the load and refuses to load without it, with the lifecycle row of
@@ -537,8 +539,8 @@ prompts and the MODEL-05 fixture prompts.
 
 | Check | Records | Passes when | Gate |
 |---|---|---|---|
-| GPU execution | Two signals per item: (1) placement, from a `cb_eval` callback (the pinned context parameter) that `bench/` installs and the production handler does not, giving the buffer type of every tensor computed in the decode, in placement cases of their own, because the callback makes the scheduler stop at every node, so no latency, footprint or agreement number comes from a run with it; (2) the handler process's own GPU time across the item and across an idle second, from `task_info` with `TASK_POWER_INFO_V2` (**[assumption]** that macOS fills its GPU field for an extension process; if it does not, the first run records that and this check fails until another per-process source replaces it) | On the Metal build, every weight matrix multiplication of every layer and of the output is computed in an `MTL0` buffer, the Metal device's name in the pinned logs, and the process's GPU time rises during each item and not while idle. On the CPU reference build neither signal appears, which shows the signals can tell the two apart. A missing signal fails | PERF-08 |
-| Peak footprint | Kernel peak per case, the footprint by step (Metal device and library, model load, context creation, first decode), and the system's wired pages from `host_statistics64` before the load, after the first item and 200 s after the last item | The peak is at most 730 MB in every case, including the first item after a cold load. A peak above the 29.4 ledger total of 325.6 MB means the ledger misses an allocation, which becomes an entry before the engine peak is written (PERF-03). The footprint after load minus the idle handler is at most the engine ledger's steady entries, so the weights were not copied. Wired pages are system-wide, so they are read on an otherwise idle floor Mac with only Safari open, and the CPU reference's rise in the same case is the baseline: the Metal build's rise minus the reference's, after the first item, is at most the engine ledger's steady entries in each of the three runs, so the 812 MB of mapped weights are not wired; this decides the residency question of 30.2, and the 200 s reading records whether the wiring ends with the residency window | PERF-01, PERF-03 |
+| GPU execution | Two signals per item: (1) placement, from a `cb_eval` callback (the pinned context parameter) that `bench/` installs and the production handler does not, giving the buffer type of every tensor computed in the decode, in placement cases of their own, because the callback makes the scheduler stop at every node, so no latency, footprint or agreement number comes from a run with it; (2) the handler process's own GPU time across the item and across an idle second, from `task_info` with `TASK_POWER_INFO_V2` — or, if early sandboxed `.appex` probe `069p` shows macOS reports `0` in an extension process, deterministic `MTLCommandBuffer.GPUStartTime`/`GPUEndTime` (> 0 per decode, 0 while idle) as the pre-authorized `PERF-08` fallback | On the Metal build, every weight matrix multiplication of every layer and of the output is computed in an `MTL0` buffer, the Metal device's name in the pinned logs, and the chosen process/Metal GPU-time signal rises during each item and not while idle. On the CPU reference build neither signal appears, which shows the signals can tell the two apart. A missing signal fails | PERF-08 |
+| Peak footprint | Kernel peak per case, the footprint by step (Metal device and library, model load, context creation, first decode), and the system's wired pages from `host_statistics64` before the load, after the first item and 200 s after the last item | The peak is at most 730 MB in every case, including the first item after a cold load. A peak above the 29.4 ledger total of 325.6 MB means the ledger misses an allocation, which becomes an entry before the engine peak is written (PERF-03). The footprint after load minus the idle handler is at most the engine ledger's steady entries, so the weights were not copied. Wired pages are system-wide, so they are read on an otherwise idle floor Mac with only Safari open, and the CPU reference's rise in the same case is the baseline: the Metal build's rise minus the reference's, after the first item, is at most the engine ledger's steady entries in each of the three runs, so the 812 MB of mapped weights are not wired (confirmed via `069p`, or resolved via `069`'s `MTLResidencySet` opt-out); this decides the residency question of 30.2, and the 200 s reading records whether the wiring ends with the residency window | PERF-01, PERF-03 |
 | Latency | Per-item p50 and p95 for both builds at 1, 3 and 9 questions ([ADR-0066](adr/0066-three-ios-nine-macos-questions.md)) and both state lengths, the first-run shader-compile load (`4,665 ms` in `M-2026-12-09`) and warm fresh-process load (`155–168 ms` in `M-2026-12-09`; macOS caches compiled Metal shaders across processes after the first launch per build) | With 1, 3 and 9 questions, at both state lengths, the Metal build's p95 is lower than the CPU reference's and within the owner's `5,000 ms` `item_latency_p95_max_ms` (PERF-10). Both first-run and warm fresh-process loads stay within `floor-mac`'s `model_load_ms` budget (and first-run shader compile within `load_warmup_timeout_ms`, 15,000 ms); a `null` budget blocks release (29.8) | PERF-01 |
 | Numerical agreement | Every option probability of every fixture prompt from both builds, with the state read fresh and by sequence copy | Every readout is finite. Each probability from the Metal build is within 0.01 of the CPU reference's, MODEL-05's tolerance **[design choice]**. The headroom is small: CPU builds already differ by up to 9.675e-03 between macOS and iOS and by 1.781e-03 between two `n_ubatch` values (30.2), and GPU kernels add their own reduction order, so a miss is plausible **[assumption]**; it stops the release like any other miss, and the owner, not the agent, may change the tolerance. Every fixture filter's `FilterGate` decision is the same on both builds, except where the reference's hiding sum is within 0.01 of the threshold, which is reported and does not fail | MODEL-05 |
 
@@ -773,12 +775,13 @@ is unavailable. This check uses no model decode or network call.
    stamp matches its build, and keeps them while the process lives. Control messages
    (`GetSiteStatus`, `SetSiteFiltering`, `SetFiltering`, `MarkSeen`, `Supersede`) run outside
    the serial inference executor so popup open/toggle never blocks behind `Warmup`
-   or decode; during cold `Warmup`, the popup shows `Warming up` (`Paused(warmingUp)`), and once `Warmup`
+   or decode; during cold `Warmup`, the popup shows `Warming up` (`Paused(warmingUp)` — served directly from JS `background`'s local `warmingUp` flag if `023` confirms `sendNativeMessage` serialization), and once `Warmup`
    finishes, visible items still in the viewport receive a fresh `5,000 ms` decision
    window (per [ADR-0064](adr/0064-architecture-review-hardening.md) decision 5).
-2. Cost of a cold start **[measured]**: pico 4.9 s for the first load of a
-   session (cold page cache) and 0.30 s later on the floor Mac; mobile loads
-   of `pico-t` are unmeasured.
+2. Cost of a cold start **[measured, M-2026-12-09]**: pico 4.9 s for the first load of a
+   session (cold page cache) and 0.30 s later on the floor Mac; on `floor-ipad`,
+   cold `mmap` load of `pico-t` in the Safari handler measured `766.55 ms`
+   (`40.7–48.5 ms` in a warm app process).
 3. **[measured]** On iPad, the handler kept a resident model loaded in the
    same process across sequential idle gaps of 1 to 300 s with the page
    visible (the Core ML encoder of M-2026-11-11). This is not a lifetime
@@ -910,11 +913,11 @@ answer the measurable items before the backlog builds on them are defined in
 
 1. **The decision-runtime spike (30.10)**, before any inference number is
    set. It blocks the release of both profiles.
-2. `floor-mobile` (`iPad Air M3`) P1: lifetime with the model resident under iPadOS 26 rules.
+2. `floor-mobile` (`iPad Air M3`) P1 (up to 300 s tested in `079`; extended lifetime > 300 s deferred to post-R1 `O13` / `33.9`): lifetime with the model resident under iPadOS 26 rules.
 3. Mac P1: lifetime with pico resident, and whether macOS enforces its
    1,000 MiB ledger limit under memory pressure.
 4. Energy: a battery run with up to three active questions on `floor-mobile` and up to nine on `floor-mac` ([ADR-0066](adr/0066-three-ios-nine-macos-questions.md)), using the platform-appropriate energy protocol of section 29.7 (`Power Profiler` / `powerlog` + saturated `33.8` on `floor-ipad`, `IOPSCopyPowerSourcesInfo` 1% / `powermetrics` on `floor-mac`).
-5. Hidden-page, background and locked states; handler lifetime beyond 300 s.
+5. **Post-R1 `O13` (`33.9`):** hidden-page, background and locked states; handler lifetime beyond 300 s.
 6. The increased-memory-limit entitlement on the extension (informational; no design depends on it).
 7. A TestFlight install on the floor iPad with `iphone-performance-gaming-tier` before the first submission (29.5).
 8. **R2 only:** one personal training run (`basal-finetune`, `basal-export-gguf --outtype q8_0` and `basal-calibrate` on fixture pairs) and, if the spike chose a student, one distillation, each with the device checks of the result.

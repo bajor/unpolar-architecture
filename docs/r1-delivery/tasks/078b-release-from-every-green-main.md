@@ -50,8 +50,9 @@ a contract change
    MINOR release (docs-only merges still tag nothing).
 4. Add REL-02 to the pipeline: a release without a passing entry from each
    floor device for its tree, a MINOR release whose `contract/VERSION`
-   differs from the previous release's, a moved or deleted tag and a tag on a
-   commit outside `main` each fail.
+   differs from the previous release's, a moved or deleted `vMAJOR.MINOR.0`
+   release tag (distinct from monotonic asset tags `llamacpp-*`/`picot-*`), and
+   a release tag on a commit outside `main` each fail.
 
 ## Verification and evidence
 
