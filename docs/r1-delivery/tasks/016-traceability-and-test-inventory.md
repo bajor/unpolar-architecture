@@ -2,7 +2,7 @@
 id: "016"
 trail: B
 repository: et/unpolar/unpolar
-depends_on: ["015"]
+depends_on: ["013", "015"]
 status: Planned
 ---
 # 016. Add requirement traceability and test-inventory protection

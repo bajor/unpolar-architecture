@@ -2,7 +2,7 @@
 id: "P03c"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P03a", "P01a", "P09"]
+depends_on: ["P09"]
 status: Planned
 ---
 # P03c. Performance report skill for the product repository

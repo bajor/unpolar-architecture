@@ -2,7 +2,7 @@
 id: "020"
 trail: C
 repository: et/unpolar/unpolar
-depends_on: ["019"]
+depends_on: ["017", "019"]
 status: Planned
 ---
 # 020. Implement R1 message schemas and boundary decoding

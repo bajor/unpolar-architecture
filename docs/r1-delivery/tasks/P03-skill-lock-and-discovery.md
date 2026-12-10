@@ -2,7 +2,7 @@
 id: "P03"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P02", "P00", "P00a"]
+depends_on: ["P02", "P00a"]
 status: Planned
 ---
 # P03. Vendor locked generic skills and qualify skill discovery

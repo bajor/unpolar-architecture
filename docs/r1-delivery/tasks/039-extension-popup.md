@@ -2,7 +2,7 @@
 id: "039"
 trail: E
 repository: et/unpolar/unpolar
-depends_on: ["038", "P10", "P12"]
+depends_on: ["038", "P12"]
 status: Planned
 ---
 # 039. Implement the extension popup

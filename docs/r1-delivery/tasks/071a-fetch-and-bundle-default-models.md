@@ -2,7 +2,7 @@
 id: "071a"
 trail: I
 repository: et/unpolar/unpolar
-depends_on: ["071", "078", "078b", "022"]
+depends_on: ["078", "022"]
 status: Planned
 ---
 # 071a. Fetch, verify and bundle platform default models (MODEL-02)

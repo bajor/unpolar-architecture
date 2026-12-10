@@ -2,7 +2,7 @@
 id: "064"
 trail: H
 repository: et/unpolar/unpolar
-depends_on: ["063"]
+depends_on: ["063", "025", "078c", "P03b", "P03c", "066d", "066g"]
 status: Planned
 ---
 # 064. Verify and independently review the exact release candidate

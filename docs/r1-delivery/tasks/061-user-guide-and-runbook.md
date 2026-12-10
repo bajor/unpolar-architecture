@@ -2,7 +2,7 @@
 id: "061"
 trail: H
 repository: et/unpolar/unpolar
-depends_on: ["060"]
+depends_on: ["057", "058", "060"]
 status: Planned
 ---
 # 061. Finish the user guide and agent verification runbook

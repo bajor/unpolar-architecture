@@ -2,7 +2,7 @@
 id: "066i"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["066c", "P01a"]
+depends_on: ["066c"]
 status: Planned
 ---
 # 066i. Pre-push performance-sync verification skill (`verify-performance-sync`) for the inference repository
@@ -14,9 +14,8 @@ running it before every push in root `AGENTS.md`: whenever a commit or local
 diff touches performance-related files, `github.com/bajor/unpolar-performance`
 must be checked and updated if out of sync before pushing.
 
-**[design choice]** Runs in `et/unpolar/unpolar-inference` right after `066c`
-and `P01a`, alongside [066g](066g-inference-performance-report-skill.md). No
-other R1 card waits on `066i`.
+**[design choice]** Runs in `et/unpolar/unpolar-inference` right after `066c`,
+gating `066` and engine development (`HANDOFF.md` anti-drift priority).
 
 ## Read first
 

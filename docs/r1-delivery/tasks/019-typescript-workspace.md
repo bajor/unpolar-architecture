@@ -2,7 +2,7 @@
 id: "019"
 trail: C
 repository: et/unpolar/unpolar
-depends_on: ["017"]
+depends_on: ["016", "018"]
 status: Planned
 ---
 # 019. Establish the TypeScript workspace and bundles

@@ -13,8 +13,8 @@ Metal-free iOS runtime build, and `contract/profiles.yaml`. Adding a local
 verification skill mandated in root `AGENTS.md` catches Metal leaks on iOS,
 stale `contract/VERSION` bumps, `PURE-01` regressions, and R1 Hugging Face
 uploads before changes leave the developer's machine. Runs right after `066c`
-alongside `066d`/`066g`/`066i`; no other R1 card waits on `066k` (leaf verification
-enhancement).
+alongside `066d`/`066g`/`066i`, gating `066` and engine development (`HANDOFF.md`
+anti-drift priority).
 
 ## Read first
 

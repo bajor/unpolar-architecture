@@ -2,7 +2,7 @@
 id: "071"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["072"]
+depends_on: ["072", "026c"]
 status: Planned
 ---
 # 071. Produce the iOS default and report its divergence

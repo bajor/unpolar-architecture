@@ -2,7 +2,7 @@
 id: "061c"
 trail: H
 repository: github.com/bajor/unpolar
-depends_on: ["061a"]
+depends_on: ["061b"]
 status: Planned
 ---
 # 061c. Add root `AGENTS.md` and `verify-website-sync` verification skill in `github.com/bajor/unpolar`

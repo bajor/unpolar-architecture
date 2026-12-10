@@ -2,7 +2,7 @@
 id: "061b"
 trail: H
 repository: et/unpolar/unpolar
-depends_on: ["061a", "P11"]
+depends_on: ["061a"]
 status: Planned
 ---
 # 061b. Give the website and the extension one house style

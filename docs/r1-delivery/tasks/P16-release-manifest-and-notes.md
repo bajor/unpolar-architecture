@@ -2,7 +2,7 @@
 id: "P16"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P07", "P15"]
+depends_on: ["P15"]
 status: Planned
 ---
 # P16. Assemble each release from component versions and changelogs

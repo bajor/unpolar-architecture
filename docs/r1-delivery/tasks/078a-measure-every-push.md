@@ -2,7 +2,7 @@
 id: "078a"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["078", "069a", "017b"]
+depends_on: ["069a", "017b"]
 status: Planned
 ---
 # 078a. Measure floor-device inference runs (`PERF-11`) and chart each metric

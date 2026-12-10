@@ -2,7 +2,7 @@
 id: "P07"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P02", "P03a"]
+depends_on: ["P03d", "P03e"]
 status: Planned
 ---
 # P07. Give each R1 component a changelog and require entries before a trail

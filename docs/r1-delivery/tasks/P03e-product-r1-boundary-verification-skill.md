@@ -11,8 +11,8 @@ status: Planned
 Agents drifting from R1 scope, modifying read-only `docs/architecture/` directly,
 or introducing forbidden R2/Premium APIs should be caught locally before push by
 a dedicated verification skill wired into root `AGENTS.md`, matching
-[P03d](P03d-product-performance-sync-skill.md). No other R1 card waits on
-`P03e` (leaf verification enhancement).
+[P03d](P03d-product-performance-sync-skill.md) and gating `P07` and downstream
+product code (`HANDOFF.md` anti-drift priority).
 
 ## Read first
 

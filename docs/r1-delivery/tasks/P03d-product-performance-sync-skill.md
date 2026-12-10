@@ -2,7 +2,7 @@
 id: "P03d"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P03a", "P01a"]
+depends_on: ["P03a"]
 status: Planned
 ---
 # P03d. Pre-push performance-sync verification skill (`verify-performance-sync`) for the product repository
@@ -15,10 +15,9 @@ working-tree change touches performance-related files, the agent must verify
 that `github.com/bajor/unpolar-performance` is in sync and update it before
 pushing.
 
-**[design choice]** Runs in `et/unpolar/unpolar` after `P03a` (skill immutability
-and `verification_skills` registration under `POL-01`) and `P01a` (`unpolar-performance`
-chains and format), matching [P03c](P03c-product-performance-report-skill.md). No
-other R1 card waits on `P03d` (leaf verification enhancement).
+**[design choice]** Runs in `et/unpolar/unpolar` right after `P03a` (skill immutability
+and `verification_skills` registration under `POL-01`) without waiting on `P01a`,
+gating `P07` and downstream product code (`HANDOFF.md` anti-drift priority).
 
 ## Read first
 

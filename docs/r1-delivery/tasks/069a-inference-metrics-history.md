@@ -2,7 +2,7 @@
 id: "069a"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["071", "P01a"]
+depends_on: ["078", "P01a"]
 status: Planned
 ---
 # 069a. Record inference metrics with time and commit before every push
