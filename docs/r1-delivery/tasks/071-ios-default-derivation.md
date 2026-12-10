@@ -42,13 +42,17 @@ status: Planned
    token pieces, which must be within tolerance, and the divergence over the
    fixture corpus as each model tokenizes it, which is reported for the owner's
    decision.
-4. Publish `pico-t`, its derivation record, and its trimmed tokenizer to the
-   immutable `https://` artifact store (for example a public Hugging Face
-   model repository alongside `Remek/basal-omni-pico-GGUF` or a release asset
-   `<= 2 GB` per [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md))
-   and add the `fetch-model` helper in `et/unpolar/unpolar-inference` so tasks
-   `078`/`078a`/`071a` fetch digest-pinned `pico` and `pico-t` without waiting
-   on product tasks.
+4. Publish `pico-t`, its derivation record, and its trimmed tokenizer as a
+   GitHub Release asset (`<= 2 GB`) in
+   `github.com/bajor/unpolar-inference-releases`
+   ([ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md),
+   owner decision 2026-12-10: no Hugging Face upload in R1 because R1 has no
+   project-trained models), and add the `fetch-model` helper in
+   `et/unpolar/unpolar-inference` so tasks `078`/`078a`/`071a` fetch
+   digest-pinned stock `pico` read-only from upstream public Hugging Face
+   (`Remek/basal-omni-pico-GGUF`) and `pico-t` from
+   `github.com/bajor/unpolar-inference-releases` without waiting on product
+   tasks.
 
 ## Verification and evidence
 

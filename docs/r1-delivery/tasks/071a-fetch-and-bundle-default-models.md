@@ -22,18 +22,20 @@ resource framework supply the exact platform default to both processes.
 
 ## Deliver
 
-1. Publish the verified R1 `pico-t` artifact produced in task 071 (plus its
-   manifest, trimmed tokenizer and derivation record) at an immutable
-   digest-pinned location (for example a release asset of `unpolar-inference`
-   or project storage under the `licenses.yaml` register), and record its
-   immutable URL and SHA-256 alongside stock `basal-omni-pico-Q8_0` in
-   `perf/bundled-models.lock.json` (protected path under POL-01).
+1. Record both digest-pinned `https://` sources and SHA-256 digests in
+   `perf/bundled-models.lock.json` (protected path under POL-01): stock
+   `basal-omni-pico-Q8_0.gguf` read-only from upstream public Hugging Face
+   (`Remek/basal-omni-pico-GGUF`), and the verified R1 `pico-t` asset (plus its
+   manifest, trimmed tokenizer, and derivation record) published by task `071` on
+   GitHub Releases in `github.com/bajor/unpolar-inference-releases` (zero
+   Hugging Face upload in R1 per
+   [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)).
 2. Implement `tools/repo fetch-artifact` (with local developer and Buildkite
-   cache reuse) that downloads each pinned platform default from task `071`'s
-   immutable `https://` host, verifies its SHA-256 digest and license register
-   entry (`LIC-01`, noting stock `DecisionKit` + bundled platform default
-   choice fulfills `@REQ-MODEL-CHOICE` in R1). (`decisions check` wiring moves
-   to task `072a` once `DecisionKit` is pinned.)
+   cache reuse) that downloads each pinned platform default from its
+   `perf/bundled-models.lock.json` HTTPS source, verifies its SHA-256 digest and
+   license register entry (`LIC-01`, noting stock `DecisionKit` + bundled
+   platform default choice fulfills `@REQ-MODEL-CHOICE` in R1). (`decisions
+   check` wiring moves to task `072a` once `DecisionKit` is pinned.)
 3. Package the platform's single read-only model inside an embedded
    `UnpolarBundledModel.framework` with a compiled Mach-O `BundledModelMarker`
    binary stub (never a resource-only pseudobundle): configure `Embed & Sign` on

@@ -8,7 +8,16 @@ status: Planned
 # D-01. Publish every bundled model on Hugging Face
 
 **[user requirement, 2026-12-01 UTC]** Every default model the app ships is
-published on Hugging Face. **[design choice]** Each one is published byte
+published on Hugging Face. **[owner decision, 2026-12-10]** Public GitHub
+Releases (`github.com/bajor/unpolar-inference-releases`) host R1 `pico-t` and
+engine releases, upstream stock models (`Remek/basal-omni-pico-GGUF`) are used
+read-only from Hugging Face, and **no models are published to Hugging Face in
+R1** because the project trains no own models in R1
+([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md),
+[ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md));
+Hugging Face publication in this card applies starting in R2+ once
+`unpolar-training` builds and releases project-trained models.
+**[design choice]** Each project-trained release is published byte
 for byte as the app bundles it, in a public repository of the project, so
 anyone can download, check and reuse the exact model a release runs. Run
 outputs and other releases stay private
@@ -43,9 +52,12 @@ outputs and other releases stay private
      tolerance;
    - for a model trained by the pipeline (from L2), its measurement record
      (REQ-MEASURED-RELEASE).
-3. Publish the R1 defaults, stock pico for the Mac and `pico-t` for iPhone
-   and iPad, at the revision of the released R1 manifest, and record each
-   repository URL and revision in the handoff for task D-02.
+3. Once `unpolar-training` ships project-trained bundled models in R2+ (R1
+   uses stock `pico` read-only from upstream Hugging Face and distributes
+   `pico-t` via GitHub Releases on `github.com/bajor/unpolar-inference-releases`
+   with zero Hugging Face upload), publish the R2+ bundled defaults at the
+   revision of the released manifest and record each repository URL and revision
+   in the handoff for task D-02.
 
 ## Verification and evidence
 
@@ -67,6 +79,7 @@ covers its public release; stock pico and `pico-t` read no corpus.
 
 ## Acceptance
 
-- Stock pico and `pico-t` are public on Hugging Face with the bytes and
-  digests of the released R1 manifest, each with its model card.
+- Every project-trained bundled model from the released R2+ manifest is public
+  on Hugging Face with the manifest bytes and digests, each with its model
+  card (R1 publishes nothing to Hugging Face per ADR-0067).
 - Each seeded case is refused before any upload.

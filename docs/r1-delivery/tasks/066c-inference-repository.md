@@ -33,9 +33,9 @@ status: Planned
    against `et/unpolar/unpolar-inference` over `entire://` under both the
    local developer environment and Xcode/Buildkite `macos` sanitized `PATH`
    ([ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md));
-   record whether `078b` must also mirror release tags read-only to
-   `github.com/bajor/unpolar-inference-releases` (or use `tools/repo
-   fetch-engine`).
+   record whether `078b` must also mirror release tags read-only to the approved
+   public GitHub release repository `github.com/bajor/unpolar-inference-releases`
+   (or use `tools/repo fetch-engine`).
 4. Enforce the source-quality and hygiene gates of section 20.8 from the first
    merge (`LINT-01` inline suppression bans, `SIZE-01`, `HYG-01`, `LIC-01`,
    native Swift Testing `@Test` `BDD-01`), including `PURE-01` on

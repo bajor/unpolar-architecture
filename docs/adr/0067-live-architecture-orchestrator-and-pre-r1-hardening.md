@@ -61,11 +61,11 @@ critical-path ordering:
    - Root `AGENTS.md` mandates running `verify-unpolar-architecture` before
      every push.
 
-3. **Binary XCFramework, SwiftPM, and `pico-t` distribution (`066c`, `069`, `071`, `078b`, `071a`, `072a`) [design choice].**
-   - Compiled `llama.cpp` XCFrameworks from `069` (`15–40 MiB`) are never
-     committed to git (`HYG-01`). `078b` packages zipped XCFrameworks with
-     SHA-256 checksums to an immutable `https://` release store (for example
-     GitHub Releases on `github.com/bajor/unpolar-inference-releases`), and
+3. **Binary XCFramework, SwiftPM, and `pico-t` distribution (`066c`, `069`, `071`, `078b`, `071a`, `072a`) [owner decision, 2026-12-10].**
+   - Public GitHub hosting is accepted for engine and artifact releases: compiled
+     `llama.cpp` XCFrameworks from `069` (`15–40 MiB`) are never committed to
+     git (`HYG-01`); `078b` packages zipped XCFrameworks with SHA-256 checksums
+     to GitHub Releases on `github.com/bajor/unpolar-inference-releases`, and
      `Package.swift` references `.binaryTarget(url:, checksum:)`.
    - `066c` qualifies `swift package resolve` and
      `xcodebuild -resolvePackageDependencies` against
@@ -74,11 +74,18 @@ critical-path ordering:
      tags read-only to `github.com/bajor/unpolar-inference-releases` (or
      `tools/repo fetch-engine` clones the pinned tag via `entire` into
      `.deps/` under a protected `decisionkit.lock.json`).
-   - `071` both derives and publishes `pico-t` (plus its derivation record and
-     trimmed tokenizer) to an immutable `https://` host (such as a public
-     Hugging Face model repository alongside `Remek/basal-omni-pico-GGUF` or a
-     GitHub Release asset `<= 2 GB`) and adds `fetch-model` in
-     `unpolar-inference` so `078`/`078a` fetch `pico` and `pico-t` by SHA-256.
+   - Upstream stock models (`Remek/basal-omni-pico-GGUF`) are fetched read-only
+     from public Hugging Face. Because R1 trains no project-owned models
+     ([ADR-0055](0055-inference-only-until-dss-2027.md)), **no models are
+     published to Hugging Face in R1** (Hugging Face publishing starts only in
+     R2+ once `unpolar-training` produces trained models, `D-01`/`MODEL-09`).
+   - Instead, `071` derives `pico-t` (deterministic vocabulary trim of stock
+     `pico`, `~576 MB <= 2 GB`) and publishes `pico-t`, its derivation record,
+     and its trimmed tokenizer as a GitHub Release asset on
+     `github.com/bajor/unpolar-inference-releases`, and adds `fetch-model` in
+     `unpolar-inference` so `078`/`078a`/`071a` fetch stock `pico` read-only
+     from upstream Hugging Face and `pico-t` from
+     `github.com/bajor/unpolar-inference-releases` by SHA-256.
    - `071a` fetches and verifies SHA-256 and `LIC-01`, packages
      `UnpolarBundledModel.framework` with `Embed & Sign` on `.app` only,
      `Do Not Embed` + `@rpath` (`@executable_path/../../Frameworks` on iOS/iPadOS;

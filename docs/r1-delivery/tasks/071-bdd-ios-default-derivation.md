@@ -16,7 +16,8 @@ merged_into: "071"
 published weights using the corpus-free Polish+English balanced BPE trim
 (`<= 600 MB`, 40,000 tokens), ships both `MODEL-05` numbers without labeling
 corpus divergence within tolerance, and publishes `pico-t` + derivation record
-to the immutable `https://` artifact store with `fetch-model`, under the
+to GitHub Releases (`github.com/bajor/unpolar-inference-releases`, with zero
+Hugging Face upload in R1) alongside `fetch-model`, under the
 [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
@@ -46,10 +47,12 @@ Every behavioral check carries `@task-071`; B1 to B3 also carry `@REQ-ONE-TRAINI
 - **B5.** Given the exact tuple of that trim, when `TOK-01` runs through
   local `decisions check`, then the trimmed tokenizer's IDs agree between
   Swift and Python, and every option code is one token of it.
-- **B6.** Given `fetch-model` and the published immutable `https://` `pico-t`
-  artifact + SHA-256 digest, when fetched and verified twice, then it returns
-  byte-identical verified files and fails immediately on a 1-byte checksum
-  mismatch (`ADR-0067`).
+- **B6.** Given `fetch-model`, the published GitHub Release asset for `pico-t`
+  on `github.com/bajor/unpolar-inference-releases` + SHA-256 digest, and the
+  read-only upstream stock `pico` URL on Hugging Face
+  (`Remek/basal-omni-pico-GGUF`), when fetched and verified twice, then
+  `fetch-model` returns byte-identical verified files and fails immediately on a
+  1-byte checksum mismatch (`ADR-0067`).
 
 ## Architecture checks
 
@@ -75,5 +78,6 @@ B6, A1, A2 and the deviations above. Deriving and publishing real `pico-t`
 uses stock `pico` weights (`<= 600 MB`, 40,000 balanced EN/PL tokens,
 intentionally differing in merge count and GGUF header byte length from the
 global-rank `M-2026-11-24` 39,433-merge baseline); its digests, `33.7` fit
-re-check, `TOK-01` parity, both `MODEL-05` numbers, and immutable `https://`
-download URL are recorded in the handoff.
+re-check, `TOK-01` parity, both `MODEL-05` numbers, and GitHub Release
+`https://` download URL on `github.com/bajor/unpolar-inference-releases` are
+recorded in the handoff (zero Hugging Face upload in R1).
