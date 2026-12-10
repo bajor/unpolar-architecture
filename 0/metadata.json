@@ -3,7 +3,7 @@
   "checkpoint_id": "01M9GTJVDYCH5AFNX6MY2ZC0S8",
   "session_id": "7a6f9b00-cc49-4ac6-a99f-1cfe570d19a9",
   "strategy": "manual-commit",
-  "created_at": "2026-12-10T20:33:43.889689Z",
+  "created_at": "2026-12-10T20:34:59.581448Z",
   "branch": "docs/r1-testflight-beta-release",
   "checkpoints_count": 1,
   "files_touched": [
@@ -46,13 +46,15 @@
   "agent": "Claude Code",
   "model": "claude-opus-5-5",
   "turn_id": "c8ef639b9fcc",
-  "compact_transcript_start": 0,
+  "checkpoint_transcript_start": 202,
+  "transcript_lines_at_start": 202,
+  "compact_transcript_start": 26,
   "token_usage": {
-    "input_tokens": 50,
-    "cache_creation_tokens": 127113,
-    "cache_read_tokens": 2542894,
-    "output_tokens": 13828,
-    "api_call_count": 24
+    "input_tokens": 0,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 0,
+    "output_tokens": 0,
+    "api_call_count": 0
   },
   "redaction": {
     "replacements": 0,
