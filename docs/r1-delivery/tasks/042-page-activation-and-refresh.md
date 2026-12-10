@@ -2,7 +2,7 @@
 id: "042"
 trail: E
 repository: et/unpolar/unpolar
-depends_on: ["041a"]
+depends_on: ["039"]
 status: Planned
 ---
 # 042. Implement inert page activation and state refresh

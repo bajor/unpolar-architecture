@@ -2,7 +2,7 @@
 id: "072a"
 trail: I
 repository: et/unpolar/unpolar
-depends_on: ["050", "071a", "078b"]
+depends_on: ["050", "071a", "078b", "041a"]
 status: Planned
 ---
 # 072a. Pin the engine and serve decisions through the port

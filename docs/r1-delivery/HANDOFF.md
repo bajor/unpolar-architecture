@@ -12,7 +12,7 @@ last_completed: null
 ## Current Status
 
 - **State:** `idle` (pre-implementation architecture hardening reconciled under `ADR-0067`; `unpolar-architecture` remains permanently alive as the project-wide orchestrator).
-- **Completed R1 implementation cards:** `0` (`101` `Planned`, `93` `Merged` [89 inline `-bdd` specs + 4 merged redirects `006`/`014`/`024`/`026b`], `64` `Deferred` for R2+, `16` `Withdrawn`).
+- **Completed R1 implementation cards:** `0` (`102` `Planned`, `93` `Merged` [89 inline `-bdd` specs + 4 merged redirects `006`/`014`/`024`/`026b`], `64` `Deferred` for R2+, `16` `Withdrawn`).
 - **Pending architecture handoff notes:** Pre-implementation environment is provisioned; `github.com/bajor/unpolar-performance` is kept in sync via `refresh-limits` and guarded by `.agents/skills/verify-performance-sync/` before every push; cards `P03d` (`et/unpolar/unpolar`) and `066i` (`et/unpolar/unpolar-inference`) propagate the same pre-push gate to the target implementation repositories.
 
 ## Last Completed Ticket
@@ -27,10 +27,11 @@ None.
 
 - `P00` (`github.com/bajor/skills` / `bajor/agents`): Ready immediately on Day 1. No prerequisite cards; read `skills/create-verification-skill/SKILL.md` from the cloned `bajor/skills` (`bajor/agents`) checkout.
 - `P00a` (`github.com/bajor/skills` / `bajor/agents`): Ready immediately on Day 1 in parallel with `P00`. Migrates the 4 Apple skills from `bajor/tools-configs` PRs #86/#91/#92 into `bajor/skills`.
+- `P00b` (`github.com/bajor/buildkite-pipelines`): Ready immediately on Day 1 in parallel with `P00`/`P00a`/`P01a`/`001`. Publishes staged repository hygiene (`--staged`, `gitleaks`) in `buildkite-pipelines#v1.6.0` (blocks `011` and `066c`).
 - `P01a` (`github.com/bajor/unpolar-performance`): Ready immediately on Day 1. Qualifies `unpolar-performance` multi-repo report chains (`PERF-12`).
 - `001` (`et/unpolar/unpolar-architecture`): Ready immediately on Day 1 inside this live orchestrator repo (`ADR-0067`); starts Group A (`001 -> 003 -> 005 -> 026c`) without waiting for Group P.
 - `P01` (`et/unpolar/unpolar`): Depends on `P00` (`Done`). Repository `/et/unpolar/unpolar` is created (`visibility: public`) and pre-cloned to `../unpolar-app` (`sync-architecture` syncs `architecture.lock.json` there).
-- `066c` (`et/unpolar/unpolar-inference`): Ready on Day 1 in parallel with `P00`/`P00a`/`P01a`/`001`. Repository `/et/unpolar/unpolar-inference` is created (`visibility: public`) and pre-cloned to `../unpolar-inference`.
+- `066c` (`et/unpolar/unpolar-inference`): Starts right after `P00b` (`github.com/bajor/buildkite-pipelines#v1.6.0`). Repository `/et/unpolar/unpolar-inference` is created (`visibility: public`) and pre-cloned to `../unpolar-inference`.
 
 ## Owner External Prerequisites
 
@@ -51,7 +52,7 @@ Run `python3 .agents/skills/implement-next-r1-ticket/scripts/next_ticket.py --js
 
 **Recommended Day-1 Bootstrap Priority Order (Anti-Drift First):**
 
-1. **Parallel Day-1 entry points:** `P00` + `P00a` + `001` + `066c` (`P01a` is also ready anytime).
+1. **Parallel Day-1 entry points:** `P00` + `P00a` + `P00b` + `P01a` + `001` (`066c` starts right after `P00b`).
 2. **Inference anti-drift & skill gates before engine code:** run `066k` (`verify-inference-contract`) and `066i` (`verify-performance-sync`) immediately after `066c` (no longer waiting on `P01a`) to unblock `066`, and run `066l` (locked generic skills after `066c` + `P00` + `P00a`) to unblock `069`.
 3. **Product anti-drift gates before features:** run `P01 -> P02 -> P03 -> P03a -> P03d + P03e` (`verify-performance-sync` + `verify-r1-boundaries`, no longer waiting on `P01a`) -> `P07` before product feature work (`007+`); `061c` (`verify-website-sync`) runs after `061b` before `062`.
 
@@ -59,9 +60,9 @@ Initial ready entry points (in README order):
 
 1. **`P00`** — *Create the simplicity and reuse verification skill* (`github.com/bajor/skills`, card [P00](tasks/P00-simplicity-and-reuse-verification.md), inline spec [P00-bdd](tasks/P00-bdd-simplicity-and-reuse-verification.md))
 2. **`P00a`** — *Migrate generic Apple skills from bajor/tools-configs into bajor/skills* (`github.com/bajor/skills`, card [P00a](tasks/P00a-migrate-generic-apple-skills.md))
-3. **`P01a`** — *Hold each repository's performance reports in unpolar-performance* (`github.com/bajor/unpolar-performance`, card [P01a](tasks/P01a-performance-reports-for-every-repository.md), inline spec [P01a-bdd](tasks/P01a-bdd-performance-reports-for-every-repository.md))
-4. **`001`** — *Define the executable R1 delivery contract* (`et/unpolar/unpolar-architecture`, card [001](tasks/001-r1-delivery-contract.md), inline spec [001-bdd](tasks/001-bdd-r1-delivery-contract.md))
-5. **`066c`** — *Create the inference repository and its pipeline* (`et/unpolar/unpolar-inference`, card [066c](tasks/066c-inference-repository.md), inline spec [066c-bdd](tasks/066c-bdd-inference-repository.md))
+3. **`P00b`** — *Publish staged repository hygiene checks in buildkite-pipelines* (`github.com/bajor/buildkite-pipelines`, card [P00b](tasks/P00b-buildkite-pipelines-staged-hygiene.md))
+4. **`P01a`** — *Hold each repository's performance reports in unpolar-performance* (`github.com/bajor/unpolar-performance`, card [P01a](tasks/P01a-performance-reports-for-every-repository.md), inline spec [P01a-bdd](tasks/P01a-bdd-performance-reports-for-every-repository.md))
+5. **`001`** — *Define the executable R1 delivery contract* (`et/unpolar/unpolar-architecture`, card [001](tasks/001-r1-delivery-contract.md), inline spec [001-bdd](tasks/001-bdd-r1-delivery-contract.md))
 
 ## Repository & Hardware Notes for Next Session
 

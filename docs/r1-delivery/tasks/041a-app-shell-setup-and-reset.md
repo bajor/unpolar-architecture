@@ -2,7 +2,7 @@
 id: "041a"
 trail: E
 repository: et/unpolar/unpolar
-depends_on: ["041"]
+depends_on: ["040", "041"]
 status: Planned
 ---
 # 041a. Build the app shell, Safari setup guide, model-prep UX and local reset

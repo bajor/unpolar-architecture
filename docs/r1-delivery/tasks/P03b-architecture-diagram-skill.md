@@ -2,7 +2,7 @@
 id: "P03b"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["019"]
+depends_on: ["017", "019"]
 status: Planned
 ---
 # P03b. Architecture-diagram verification skill for the product repository

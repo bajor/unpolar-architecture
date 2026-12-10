@@ -101,6 +101,10 @@ def load_tasks(root: Path, tasks_dir: Path) -> dict[str, dict[str, Any]]:
 
 def load_readme_order(readme_path: Path, tasks: dict[str, dict[str, Any]]) -> list[str]:
     text = readme_path.read_text(encoding="utf-8")
+    if "## Ordered tasks" in text:
+        text = text.split("## Ordered tasks", 1)[1]
+    if "## Deferred until after the talk" in text:
+        text = text.split("## Deferred until after the talk", 1)[0]
     by_basename = {t["basename"]: tid for tid, t in tasks.items()}
     order: list[str] = []
     seen: set[str] = set()
@@ -159,6 +163,16 @@ def validate_dag(tasks: dict[str, dict[str, Any]], readme_order: list[str]) -> l
             elif dep not in state:
                 dfs(dep, stack + [dep])
         state[node] = "visited"
+
+    order_pos = {tid: idx for idx, tid in enumerate(readme_order)}
+    for tid, task in sorted(tasks.items()):
+        if task.get("status") not in ACTIVE_STATUSES or tid not in order_pos:
+            continue
+        for dep in task["depends_on"]:
+            if dep in order_pos and order_pos[dep] >= order_pos[tid]:
+                errors.append(
+                    f"Topological inversion in README.md: {tid} (pos {order_pos[tid]}) depends on {dep} (pos {order_pos[dep]})"
+                )
 
     for tid, task in sorted(tasks.items()):
         if task.get("status") in ACTIVE_STATUSES and tid not in state:
