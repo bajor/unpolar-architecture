@@ -3,6 +3,7 @@ id: "078b"
 trail: I
 repository: et/unpolar/unpolar-inference
 depends_on: ["078a"]
+owner_gate: true
 status: Planned
 ---
 # 078b. Publish a DecisionKit release from every green main
@@ -25,8 +26,9 @@ a contract change
    On each merge to `main` that changes a shipped path (`Sources/**`,
    `contract/**`, `Package.swift`, the pinned llama.cpp source or its build
    flags), it requires the full build, `decisions check` on the fixtures,
-   DEC-01 and a passing PERF-11 entry from every floor device for the merged
-   tree (task 078a). Then it verifies that every `.binaryTarget(url:, checksum:)`
+   DEC-01 and a passing live `PERF-11` measurement artifact from every floor
+   device for the merged tree (task 078a, avoiding any pre-committed history
+   deadlock on `C1`). Then it verifies that every `.binaryTarget(url:, checksum:)`
    entry already committed on that green `main` tree resolves to an existing
    `llamacpp-<upstream-tag>-<flags-hash>` asset on
    `github.com/bajor/unpolar-inference-releases` (uploaded by task 069 whenever
@@ -39,10 +41,12 @@ a contract change
    ([ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md))
    without committing binaries to git (`HYG-01`).
 2. Add `decisions release-info <tag>`, which prints the release's facts as
-   `release.json` from the tagged commit alone: the tag, the source commit,
-   the contract `VERSION`, the binary digests, the history entry of the
-   release commit and the chart index. Store its output as an artifact of the
-   release build.
+   `release.json` from the tagged commit plus the verified `PERF-11` Buildkite
+   artifact / evidence ref (rather than requiring a pre-committed history entry
+   inside `C1`): the tag, the source commit, the contract `VERSION`, the binary
+   digests, the measurement entry for the release commit and the chart index.
+   Store its output as an artifact of the release build. (Requires configured CI
+   push/mirror credentials in `HANDOFF.md` under `owner_gate: true`.)
 3. Update both `@task-066a` scenario B3 and `@task-066c` scenario B5 under
    the [follow-up protocol](../bdd-follow-ups.md)
    ([ADR-0064](../../adr/0064-architecture-review-hardening.md)), because a

@@ -46,7 +46,7 @@
         }
       ],
       "reads": [
-        "post caption"
+        "post captions"
       ]
     }
   ]

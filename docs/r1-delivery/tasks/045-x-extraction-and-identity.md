@@ -29,30 +29,38 @@ status: Planned
      handle nested Quote Tweets by concatenating outer tweet text and quoted
      tweet text with `\n---\n` within the `storage_char_limit` / `item_text_byte_cap`
      window, handle Reposts/Retweets (excluding the `"<User> reposted"` social-context
-     banner from extracted text and disambiguating duplicate `/status/<id>` cards
-     in the same feed session so `itemId`s differ), handle `"Show more"` expansion
-     analogously to Instagram `... more`
-     (extracting visible text without auto-clicking network-fetching expansion;
-     preserving `REQ-REVEAL-PRECEDENCE` when a manually revealed post expands and
-     updates `contentRevision`),
+     banner from extracted text via structural/`data-testid`/ARIA-role selectors
+     — never literal English UI-string heuristics — and disambiguating duplicate
+     `/status/<id>` cards in the same feed session so `itemId`s differ), handle
+     inline expansion (`"Show more"` / `"Pokaż więcej"`) analogously to Instagram
+     `... more` (extracting visible text without auto-clicking network-fetching
+     expansion; preserving `REQ-REVEAL-PRECEDENCE` when a manually revealed post
+     expands and updates `contentRevision`),
      and explicitly emit `EmptyText` for valid media-only (image/video) posts
      or whitespace/zero-width-only posts after trimming Unicode whitespace and
      zero-width format characters (skip without `Degraded`) vs `Degraded` only
      for structural breakage; extract thread/reply items on `/status/<id>` views
      and embedded link-card/poll text cleanly without pulling neighboring replies
-     or social-context chrome.
+     or social-context chrome; return `idle` (never `Degraded`) on non-feed
+     routes (`/i/flow/login`, `/messages`, `/settings`, `/explore`, logged-out
+     walls). Include mandatory `lang="pl"` DOM fixtures (`"przekazał dalej"`,
+     `"Pokaż więcej"`) alongside `lang="en"`.
    - **Instagram:** scope R1 strictly to Home feed and single-post/reel
-     permalinks (Explore/Profile grids stay idle, not `Degraded`; caption-only
-     limits disclosed), handle obfuscated generated class names, truncated `... more`
-     caption expansions (updating `contentRevision` while preserving manual
-     reveals per `REQ-REVEAL-PRECEDENCE`), `<a href="/reel/<id>/">` permalinks
-     alongside `<a href="/p/...">`, and ad/reel/carousel cards (excluding
-     carousel navigation labels such as `1/5`, `Next`, `Previous`, and `Audio`
-     from extracted caption text),
-     define a deterministic session-scoped fallback `itemId` from stable DOM
-     container attributes (never persisted across sessions) for feed/sponsored
-     cards lacking an `<a href="/p/...">` or `<a href="/reel/...">` permalink,
-     and explicitly emit
+     permalinks (non-feed routes `/accounts/*`, `/direct/*`, `/explore`,
+     `/reels/`, `/stories/*`, and profile grids stay `idle`, not `Degraded`;
+     caption-only limits disclosed), handle obfuscated generated class names,
+     truncated `... more` / `... więcej` caption expansions (updating
+     `contentRevision` while preserving manual reveals per
+     `REQ-REVEAL-PRECEDENCE`), `<a href="/reel/<id>/">` permalinks alongside
+     `<a href="/p/...">`, and ad/reel/carousel cards (excluding carousel
+     navigation controls such as `1/5` / `Next`/`Dalej`, `Previous`/`Wstecz`,
+     `Audio`/`Dźwięk` by structural/ARIA roles rather than English literal
+     strings, verified against mandatory `lang="pl"` fixtures), define a
+     session-scoped fallback `itemId` via `WeakMap<Element, EphemeralItemId>`
+     for feed/sponsored cards lacking an `<a href="/p/...">` or
+     `<a href="/reel/...">` permalink (stable across `... more` expansion on the
+     same card element, reset on node recycling or container media/card swap,
+     never persisted across sessions), and explicitly emit
      `EmptyText` for valid photo/video posts without a caption or whitespace/zero-width-only
      captions after trimming (skip without `Degraded`) vs `Degraded` only for
      structural breakage.

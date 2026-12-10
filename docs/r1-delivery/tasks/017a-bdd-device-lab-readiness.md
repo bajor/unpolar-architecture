@@ -1,7 +1,7 @@
 ---
 id: "017a-bdd"
 trail: P
-repository: et/unpolar/unpolar
+repository: et/unpolar/unpolar-architecture
 depends_on: []
 verifies: "017a"
 status: Merged
@@ -9,7 +9,7 @@ merged_into: "017a"
 ---
 # 017a-bdd. Behavioral spec for 017a: Local device-lab and `devicectl` readiness
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `017a` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16) and scoped to local hardware / `devicectl` / OS lockfile readiness per [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md) (self-hosted Buildkite `device-lab`/`release` workers move to [task 017b](017b-buildkite-device-lab-workers.md)). Implement the `B*`/`A*` behavioral tests directly inside card `017a`'s PR rather than as a separate blocking PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `017a` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16) and scoped to local hardware / `devicectl` / OS lockfile readiness per [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md) (self-hosted Buildkite `device-lab`/`release` workers move to [task 017b](017b-buildkite-device-lab-workers.md); `017a` runs on Day 1 in `et/unpolar/unpolar-architecture`). Implement the `B*`/`A*` behavioral tests directly inside card `017a`'s PR rather than as a separate blocking PR.
 
 **[user requirement, 2026-11-29 UTC; amended 2026-12-10 by ADR-0067]** Verify with behavioral tests that [017a](017a-device-lab-readiness.md) leaves local hardware (`floor-mobile` + `floor-mac`), `devicectl` connections, and the shared OS per-device lockfile verified as ready or blocked without holding device identifiers or secrets, under the [inline test protocol](../bdd-follow-ups.md).
 

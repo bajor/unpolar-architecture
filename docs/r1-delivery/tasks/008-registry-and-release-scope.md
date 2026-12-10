@@ -2,7 +2,7 @@
 id: "008"
 trail: B
 repository: et/unpolar/unpolar
-depends_on: ["P08", "026c"]
+depends_on: ["P08", "P03d", "P03e", "026c"]
 status: Planned
 ---
 # 008. Implement registry ownership and R1 scope

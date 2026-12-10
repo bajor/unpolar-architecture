@@ -247,9 +247,7 @@ active revoked releases become unavailable until a trusted tuple is selected.
 Offline clients cannot know an unreceived revocation; disclose that limit
 instead of promising immediate recall.
 
-**OS version metadata.** `min_os_versions` requires the `macos` key even for an
-`ios-decision` user-import profile because the Mac-side `decisions check`
-verification runs on macOS before packaging or admission.
+**OS version metadata.** `min_os_versions` describes the minimum target OS on which the artifact executes (never the CI host OS): `ios-decision` requires `["ios", "ipados"]` and `macos-decision` requires `["macos"]` (matching `secure-delivery.schema.json`).
 
 **What the manifest binds.** The schema binds all blobs, the basal decision
 contract (`basal.json` format 2, tokenizer, chat template and calibration file,
@@ -257,8 +255,13 @@ contract (`basal.json` format 2, tokenizer, chat template and calibration file,
 runtime envelopes, the trained and suggested filters, provenance, licenses, the
 basal lineage and Mac/derived lineage, and, for a model the pipeline trained,
 its measurement record. A profile's known app-side input/output contract and
-runtime envelope must match, not be redefined by the download. Every `*_path`
-names one unique listed blob; the provenance blob contains the
+runtime envelope must match, not be redefined by the download. Canonical SHA-256 definitions (`RFC 8785` canonical JSON, UTF-8):
+
+- `input_contract_sha256`: SHA-256 of RFC 8785 JSON `{contract_version, profile, format, prompt_schema_version, min_post_token_allowance, max_empty_state_prompt_tokens, answer_count_range}` from `contract/VERSION` and `contract/profiles.yaml`.
+- `runtime_envelope_sha256`: SHA-256 of RFC 8785 JSON of the profile's `envelope` block in `contract/profiles.yaml` (`build.binary_sha256`, `n_ctx`, `n_batch`, `n_ubatch`, `n_threads`, `gpu_offload`, `kv_cache`, `flash_attn`, `load_mode`, `use_extra_bufts`, `lazy_mode`, `sequences_per_decode`, `n_rs_seq`, `n_seq_max`, `n_outputs_max`).
+- `derivation_recipe_sha256`: SHA-256 of RFC 8785 JSON `{script_sha256, recipe_version, en_pl_quota_params, protected_tokens_sha256}` used by `decisions derive`.
+
+Every `*_path` names one unique listed blob; the provenance blob contains the
 [release record](08-ml-architecture.md#87-model-release-record) without
 example text. A profile's optional `measurement_record_sha256` is the digest
 of the measurement record in that blob. Import validates that digest and the
@@ -295,8 +298,16 @@ contain only one profile with `key_id`
 profile with `tuple_sha256` omitted as the first element, and the array of its
 directly referenced blob entries sorted by path as the second element.
 Provenance must not reference this hash recursively. `derived_from` equals the
-Mac tuple hash, including any fused adapter, not only base weights. Signed primary
-metadata suffices to validate lineage on iOS.
+Mac tuple hash, including any fused adapter, not only base weights. In R1 (`071`
+-> `078`), `071` writes a pre-qualification derivation record referencing
+`basal_base_sha256` and the stock `basal` files (since `078` has not yet
+finalized Mac `runtime_envelope_sha256` or `tuple_sha256`), and once `078`
+qualifies the envelopes, `078` writes and publishes the final
+`pico-t-derivation-record.json` (with `parent_tuple_sha256` equal to the
+qualified Mac `tuple_sha256`) alongside the final `ios-decision` and
+`macos-decision` manifests under a new immutable release tag (`-r2` /
+`bundled-manifests-r1-c<ver>-r1`). Signed primary metadata suffices to validate
+lineage on iOS.
 
 **Replay.** Persist the highest sequence per signer/audience/stream; reject
 network replay and same-sequence equivocation. Explicit rollback may select a

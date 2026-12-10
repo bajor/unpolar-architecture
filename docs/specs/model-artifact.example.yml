@@ -22,7 +22,7 @@ steps:
     key: host-validity
     if: build.env("MODEL_PROFILE") == "ios-decision"
     depends_on: manifest
-    command: buildkite-agent artifact download "build/candidate/**/*" . && make check-artifact PROFILE="$$MODEL_PROFILE" ARTIFACT=build/candidate && make artifact-load-delta PROFILE="$$MODEL_PROFILE" ARTIFACT=build/candidate
+    command: buildkite-agent artifact download "build/candidate/**/*" . && make check-artifact PROFILE="$$MODEL_PROFILE" ARTIFACT=build/candidate
     timeout_in_minutes: 30
     artifact_paths: "build/perf/host/**/*"
 
@@ -30,7 +30,7 @@ steps:
     key: host-validity-macos-metal
     if: build.env("MODEL_PROFILE") == "macos-decision"
     depends_on: manifest
-    command: buildkite-agent artifact download "build/candidate/**/*" . && make check-artifact PROFILE="$$MODEL_PROFILE" ARTIFACT=build/candidate && make check-conformance ARTIFACT=build/candidate && make artifact-load-delta PROFILE="$$MODEL_PROFILE" ARTIFACT=build/candidate
+    command: buildkite-agent artifact download "build/candidate/**/*" . && make check-artifact PROFILE="$$MODEL_PROFILE" ARTIFACT=build/candidate && make check-conformance ARTIFACT=build/candidate
     agents:
       queue: device-lab
       device: floor-mac

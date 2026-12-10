@@ -20,7 +20,7 @@ status: Planned
 ## Deliver
 
 1. Verify explicit owner release authorization, required maintainer blocks,
-   `legal/r1-free-release-assessment.yaml` (`LEGAL-01`), confirmed App Store
+   `platform/apple/shared/legal/r1-free-release-assessment.yaml` (`LEGAL-01`), confirmed App Store
    Connect EU DSA trader/non-trader status (`Art. 30–31`), exact candidate
    evidence and the authorized Store/signing access. The backlog itself grants
    none of these permissions.

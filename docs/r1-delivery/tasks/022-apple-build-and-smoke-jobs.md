@@ -20,14 +20,22 @@ status: Planned
 
 1. Add maintained explicit-destination build/test targets (`make apple-test` for
    iOS simulator covering the `floor-mobile` class per ADR-0065 and native
-   macOS, plus `make apple-smoke`).
+   macOS, storing separate `build/xcresult/ios-simulator/**/*` and
+   `build/xcresult/macos/**/*` outputs, plus `make apple-smoke`), and run a
+   hosted `macos-26-medium` Aqua GUI / TCC Accessibility canary for `XCUITest`
+   (falling back cleanly to running macOS `XCUITest` on `device-lab` `floor-mac`
+   with Swift unit/bridge tests on hosted VMs if hosted `macos-26-medium` lacks
+   TCC Accessibility).
 2. Select Apple jobs from the product dependency closure and preserve exit status,
    raw output and `.xcresult` identities for the exact source commit.
 3. Add a small real smoke journey (`make apple-smoke`): inert launch, absent
    consent and typed bridge response. Also add the `tools/repo` validators for
    `PERF-03` (`perf/memory-ledger.yaml`) and `BUDGET-03` (`perf/budgets.yaml`
-   citations) and the initial `verify-unpolar` skill skeleton so every
-   subsequent R1 task uses them before task 061 finalizes the runbook.
+   citations) and the initial `.agents/skills/verify-unpolar` skill skeleton
+   (registered in `skills.lock.json` `local_skills` and
+   `tools/repo/protected-paths.yaml` `verification_skills` under `SKL-02` /
+   `POL-01`) so every subsequent R1 task uses them before task 061 finalizes
+   the runbook.
 
 ## Verification and evidence
 

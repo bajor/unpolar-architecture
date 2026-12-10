@@ -29,8 +29,13 @@ status: Planned
    profile entry:
    profile, basal directory files, GGUF digest,
    lineage (`basal_base_sha256`, `derived_from`, recipe/derivation record
-   digests), artifact bytes, `ledger_load_increment`, `runtime`, and
-   `runtime_envelope_sha256` binding supported envelope shapes from
+   digests), artifact bytes, `ledger_load_increment`, `runtime`,
+   `input_contract_sha256`, `runtime_envelope_sha256` (both computed by the
+   canonical RFC 8785 SHA-256 definitions of
+   [section 32.4](../../32-secure-training-model-delivery.md#324-signed-release-and-trust)),
+   `min_app_version`, and `min_os_versions` (`["ios", "ipados"]` for
+   `ios-decision`, `["macos"]` for `macos-decision` per
+   `secure-delivery.schema.json`), binding supported envelope shapes from
    `contract/profiles.yaml` (mapping `contract/profiles.yaml`'s
    `engine_load_increment_bytes` to manifest `ledger_load_increment`, which the
    product translates into `perf/memory-ledger.yaml`'s

@@ -21,7 +21,11 @@ status: Planned
 ## Deliver
 
 1. Assemble `contract/` from what task 066 defined: the manifest and release
-   schema, the allowed derivations, the basal register, the pointers to the
+   schema (`input_contract_sha256`, `runtime_envelope_sha256`, and
+   `derivation_recipe_sha256` computed per
+   [section 32.4](../../32-secure-training-model-delivery.md#324-signed-release-and-trust);
+   `ios-decision` `min_os_versions` requiring `["ios", "ipados"]`),
+   the allowed derivations, the basal register, the pointers to the
    format-2 conformance fixtures and `profiles.yaml` with each profile's model
    artifact cap and, still `null`, its envelope values (`flash_attn_type: disabled`,
    `lazy_mode: "off"` fixed alongside `load_mode`/`use_extra_bufts`/`kv_unified`;

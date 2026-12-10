@@ -34,8 +34,10 @@ status: Planned
    queries in app/extension code outside `perf/` ([ADR-0026](../../adr/0026-app-store-device-restriction.md)).
    Walk-through: wire the checks into `make check-fast` (and add `make
    check-fast-portable`, `make check-fast-swift`, `make check-all-portable`,
-   and `make check-all-macos` targets used by `steps.example.yml` /
-   `nightly.example.yml` and extended by `012`);
+   `make check-all-macos`, and `make check-all` — dispatching via `uname -s` to
+   `check-all-macos` on macOS or `check-all-portable` plus an omitted-Apple
+   notice on Linux — targets used by `AGENTS.md`, `steps.example.yml`, and
+   `nightly.example.yml`, extended by `012`);
    do not return success for stubs.
 4. Own `tools/repo check-graph` (DEP-01), including current tooling imports, declared
    edges, forbidden layers and cycles; qualify supported source forms with fixtures.

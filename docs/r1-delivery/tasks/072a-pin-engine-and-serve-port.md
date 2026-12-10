@@ -101,7 +101,10 @@ status: Planned
    `tools/repo gen-acknowledgements` (from task
    `011`) to include the pinned `DecisionKit` / `llama.cpp` notices. In the
    native handler compare the stamp with the build's engine constants before
-   mapping: on `NeedsPreparation` map nothing, dim nothing, and return
+   mapping: propagate `NSFileReadNoPermissionError` (`NSCocoaErrorDomain` 257
+   while screen-locked) on `PreparationStamp` or any `Sensitive/` store as
+   `AppGroupStoreError.locked` -> `SiteStatus.Paused(locked)` (fail-open, zero
+   toolbar badge `"!"`); on `NeedsPreparation` map nothing, dim nothing, and return
    `Unavailable(needsPreparation)`, and have the `platform/web-extension`
    background script set the short Safari toolbar badge (`"!"` via
    `browser.action.setBadgeText({ text: "!" })`) for **both** launch-required

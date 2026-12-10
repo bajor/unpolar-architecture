@@ -2,7 +2,7 @@
 id: "061c"
 trail: H
 repository: github.com/bajor/unpolar
-depends_on: ["061b"]
+depends_on: ["061a"]
 status: Planned
 ---
 # 061c. Add root `AGENTS.md` and `verify-website-sync` verification skill in `github.com/bajor/unpolar`
@@ -11,7 +11,7 @@ status: Planned
 `github.com/bajor/unpolar` is the public project website repository (distinct
 from the product monorepo `et/unpolar/unpolar`) and currently holds no root
 `AGENTS.md` or local anti-drift verification skill. Adding both right after
-`061b` (and before `062`) keeps website agents from drifting away from
+`061a` (and before `061d`, `061b`, and `062`) keeps website agents from drifting away from
 packaged legal texts, introducing R2/Premium claims into R1, or adding external
 scripts/styles before App Store declarations (`062`) are finalized.
 

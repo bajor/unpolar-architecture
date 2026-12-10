@@ -40,9 +40,10 @@ status: Planned
    answer a counter shows the characters left, counted as `QuestionDefinition`
    counts them (section 7), and changes as the user types. Beside each
    counter an information button, an "i" in a circle, explains why the limit
-   exists, on hover on the Mac and on tap on iPhone and iPad: the model on
-   iPhone and iPad reads the post and the question with its answers together,
-   at most 1,024 tokens, so a longer filter leaves less of the post, and
+   exists, on hover on the Mac and on tap on iPhone and iPad: the device's
+   active model reads the post and the question with its answers together
+   (at most `1,024` tokens on iPhone and iPad with `pico-t`, and `2,048` tokens
+   on Mac with `basal-omni-pico`), so a longer filter leaves less of the post, and
    letters outside English and Polish cost several times more
    ([section 2.0](../../02-product-business-architecture.md#20-product-intent-and-user-control),
    [ADR-0053](../../adr/0053-english-and-polish-filters.md)). The limit
@@ -51,10 +52,11 @@ status: Planned
    never from a literal in the view. VoiceOver reads the counter and the explanation.
    For each question show the post-token allowance from
    [section 30.5](../../30-inference-placement.md#305-filters-at-inference)
-   (`PromptFitPort` uses `068`'s pure-Swift BPE counter API over bundled
-   `tokenizer.json` / mapped vocabulary — zero GGUF weights and zero Metal
-   shaders — so live token counters and filter-save validation succeed
-   independently of `PreparationStamp`)
+   (`PromptFitPort` uses `068`'s pure-Swift BPE counter API over the device's
+   active tokenizer — `pico-t` on iOS/iPadOS, `basal-omni-pico` on macOS, using
+   a synthetic BPE fixture in headless `swift test` and full tokenizer bytes
+   when fetched — zero GGUF weights and zero Metal shaders — so live token
+   counters and filter-save validation succeed independently of `PreparationStamp`)
    as the user edits in Polish or English. The help names both supported
    languages and explains the token cost. VoiceOver reads both.
    **[user requirement, 2026-12-05 UTC, amended 2026-12-06 and 2026-12-10]**

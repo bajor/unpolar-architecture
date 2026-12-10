@@ -209,8 +209,16 @@ struct FilterGateBehavioralTests {
             hidingAnswerIds: Set([answers[0].id, answers[1].id]),
             threshold: 0.80
         )
-        let obsFalse = FilterObservation(probabilities: [answers[0].id: 0.45, answers[1].id: 0.35, answers[2].id: 0.20])
-        let obsTrue = FilterObservation(probabilities: [answers[0].id: 0.45, answers[1].id: 0.36, answers[2].id: 0.19])
+        let obsFalse = FilterObservation.answered(
+            probabilities: [0.45, 0.35, 0.20],
+            questionDigest: question.questionDigest,
+            provenance: fixtureProvenance
+        )
+        let obsTrue = FilterObservation.answered(
+            probabilities: [0.45, 0.36, 0.19],
+            questionDigest: question.questionDigest,
+            provenance: fixtureProvenance
+        )
         #expect(FilterGate.covers(obsFalse, question) == false) // exact 0.80 stays visible
         #expect(FilterGate.covers(obsTrue, question) == true)   // sum 0.81 > 0.80 covers
     }

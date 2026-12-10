@@ -36,9 +36,10 @@ Every behavioral check carries `@task-058`; B3 also carries
   its migration is interrupted at a rename boundary and the app restarts, then
   the surviving atomic file equals either the complete previous state or the
   complete migrated state (zero half-written JSON).
-- **B2.** Given a store file or message with an unsupported schema version,
-  when the app opens it, then it returns an explicit unsupported-version
-  outcome, leaves the store intact, and never silently treats it as an empty
+- **B2.** Given a store file or message with an unsupported schema version or
+  corrupt payload, when the app/extension opens it, then it maps explicitly to
+  `SiteStatus.Paused(storageError)` (and explicit unsupported-version store
+  outcome), leaves the store intact, and never silently treats it as an empty
   reset.
 - **B3.** Given an app update that changes a consent document digest, when the
   updated app and extension start, then nothing is read or filtered until the
@@ -51,6 +52,12 @@ Every behavioral check carries `@task-058`; B3 also carries
   runtime digest, tokenizer digest, or `n_ubatch`), then the extension transitions
   to `NeedsPreparation` with the toolbar badge until re-prepared
   ([ADR-0064](../../adr/0064-architecture-review-hardening.md)).
+- **B5.** Given uninstall/reinstall across platforms, when iOS/iPadOS removes
+  the app container cleanly and macOS retains a pre-existing
+  `~/Library/Group Containers/<TeamID>.app.unpolar.shared/` store (both with
+  pre-uninstall `041a` reset and without), then iOS/iPadOS starts clean-slate
+  and macOS recovers surviving `FilterRevision` and `ConsentRecord` cleanly
+  without silent corruption (`@REQ-SENSITIVE-BY-DEFAULT`).
 
 ## Architecture checks
 
@@ -72,9 +79,10 @@ On disposable branches:
 - Reset the store silently when its schema version is unknown: B2 fails.
 - Re-enable filtering before the user accepts an updated consent digest: B3 fails.
 - Copy sensitive filter text into a diagnostic log during migration: A2 fails.
+- Silently reset or corrupt a surviving macOS App Group container across reinstall: B5 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B4, A1 to A3 and the deviations above (collection, retention, and redaction
+B5, A1 to A3 and the deviations above (collection, retention, and redaction
 migration stay deferred to R2+ Premium).

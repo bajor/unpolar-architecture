@@ -92,8 +92,11 @@ Read with the cost model `item_ms = state_prefill(S) + N × c`
 **[computed from those rows]**:
 
 - One more question costs 225 to 270 ms on the iPhone: (2,241 − 1,339) / 4
-  for the first four added, (5,006 − 3,656) / 5 for the last five. The
-  170 ms of 30.5 item 10 was measured on the iPad and the Mac.
+  for the first four added, (5,006 − 3,656) / 5 for the last five. For
+  comparison, [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md)
+  measured `192.5 ms`/question inside the real Safari handler on `floor-ipad`
+  and `~47 ms`/question on `floor-mac` Metal (30.5 item 10; the earlier 170 ms
+  figure was the pre-Metal app-process measurement).
 - The state prefill of 256 tokens is therefore about 1,070 to 1,115 ms, about
   230 to 240 tokens per second, and it is most of one item.
 - `n_ubatch` 128 saves 5.4% of one item with one question (1,339 to

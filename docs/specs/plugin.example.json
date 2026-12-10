@@ -8,7 +8,7 @@
     "https://mobile.x.com/*",
     "https://twitter.com/*"
   ],
-  "canonical_domain_aliases": {
+  "canonicalDomainAliases": {
     "twitter.com": "x.com"
   },
   "reads": [

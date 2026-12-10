@@ -29,7 +29,11 @@ resource framework supply the exact platform default to both processes.
    `tokenizer.json`, `chat_template.jinja` from
    `Remek/basal-omni-pico` (`f5984597`), plus the finalized R1 `pico` (`macos-decision`)
    and `pico-t` (`ios-decision`) single-platform `#/$defs/release` bundle manifests
-   (`release_kind: "bundled-default"`, `audience: "public"`, `trained_filters: []`,
+   (`ios-decision.release.json`, `ios-decision.provenance.json`,
+   `macos-decision.release.json`, `macos-decision.provenance.json`, and
+   `pico-t-derivation-record.json` under immutable tag
+   `bundled-manifests-r1-c<ver>-r1` + `picot-<base-rev>-<recipe-short-sha>-r1`,
+   `release_kind: "bundled-default"`, `audience: "public"`, `trained_filters: []`,
    per-platform `blobs[]` including GGUF and `provenance_path`, optional `key_id`
    / no R2 `release.sig`), trimmed tokenizer (plus any compact prebuilt binary
    vocab table for `068`'s `PromptFitPort`), and derivation record published
@@ -45,7 +49,8 @@ resource framework supply the exact platform default to both processes.
    `@REQ-MODEL-CHOICE` in R1). (`decisions check` wiring moves to task `072a`
    once `DecisionKit` is pinned.)
 3. Package the platform's single read-only model inside an embedded
-   `UnpolarBundledModel.framework` (`MACH_O_TYPE = mh_dylib`, native versioned
+   `UnpolarBundledModel.framework` (`MACH_O_TYPE = mh_dylib`,
+   `APPLICATION_EXTENSION_API_ONLY = YES`, native versioned
    macOS bundle `Versions/A/Resources` + symlinks) with a compiled Mach-O `BundledModelMarker`
    binary stub (never a resource-only pseudobundle): configure `Embed & Sign` on
    the containing `.app` **only** (`Frameworks/` on iOS/iPadOS,

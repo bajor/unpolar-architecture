@@ -6,7 +6,7 @@ amended_by: "0064 (model load decoupled from per-post timeout, no post-timeout d
 ---
 # ADR-0057: Five seconds per post, the newest posts first, and a bounded decision cache
 
-**Amended on 2026-12-09 by [ADR-0064](0064-architecture-review-hardening.md):** model loading is decoupled from per-post admission deadlines (`load_warmup_timeout_ms`, preventing cold-start livelock), late post-timeout decisions are cached without dimming a post already visible past `timeout`, `item_latency_p95_max_ms` measures per-item decode time, virtualized feeds order by `boundingClientRect.top`, and `CFG-01` no longer references withdrawn `ConfigurationRevision`. The text below is kept as decided then.
+**Amended on 2026-12-09–10 by [ADR-0064](0064-architecture-review-hardening.md), [ADR-0065](0065-single-mobile-floor-device.md), and [ADR-0066](0066-three-ios-nine-macos-questions.md):** model loading is decoupled from per-post admission deadlines (`load_warmup_timeout_ms`, preventing cold-start livelock), late post-timeout decisions are cached without dimming a post already visible past `timeout`, `item_latency_p95_max_ms` measures per-item decode time, virtualized feeds order by `boundingClientRect.top`, `CFG-01` no longer references withdrawn `ConfigurationRevision`, mobile qualification requires `floor-mobile` (`iPad Air M3` default), and per-domain question caps are `3` on iOS/iPadOS and `9` on macOS. The text below is kept as decided then.
 
 ## Context
 

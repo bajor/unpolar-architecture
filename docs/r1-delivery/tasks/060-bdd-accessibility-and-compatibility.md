@@ -51,6 +51,10 @@ Every behavioral check carries `@task-060`; B2 also carries
 - **B5.** Given Polish text and other Unicode content in an item and a filter
   question/answers, when they are shown and announced, then they are rendered
   and read cleanly.
+- **B6.** Given X (`Light`, `Dim #15202b`, `Lights Out #000000`) and Instagram
+  light/dark page themes independent of OS `prefers-color-scheme`, when dimmed
+  overlays and Reveal controls render, then contrast passes across every page
+  theme (`@REQ-AGENCY`).
 
 ## Architecture checks
 
@@ -73,11 +77,13 @@ On disposable branches:
   largest accessibility text size: B4 fails.
 - Let the matrix count a simulator result as the physical `floor-mobile` row:
   A1 fails.
+- Hardcode light-mode-only overlay/Reveal colors ignoring X `Dim`/`Lights Out`
+  or Instagram page theme contrast: B6 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B5, A1 to A3 and the deviations above (R2 collection, model-management screen,
+B6, A1 to A3 and the deviations above (R2 collection, model-management screen,
 and imported-site `Allow` controls are absent in R1). Human assistive checks
 stay recorded once; granting access in Safari's own settings on iOS remains
 a documented manual step.

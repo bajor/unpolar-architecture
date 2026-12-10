@@ -52,12 +52,15 @@ status: Planned
    the committed `.binaryTarget` URL/checksum,
    [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)).
    If `069p`'s sandboxed macOS `.appex` probe showed `MTLResidencySet` wired
-   memory exceeds the `285.5 MB` steady ledger budget or `newLibraryWithSource:`
-   fails/exceeds `< 500 ms` warm restart inside the sandbox, bake the
+   memory exceeds the `285.5 MB` steady ledger budget, `newLibraryWithSource:`
+   fails/exceeds `< 500 ms` warm restart inside the sandbox, or
+   `TASK_POWER_INFO_V2` reads `0` inside `.appex` requiring the
+   `MTLCommandBuffer.GPUStartTime`/`GPUEndTime` fallback, bake the
    deterministic build-time `ggml-metal-device.m` residency-set opt-out
-   patch/flag and/or Plan B precompiled Metal bytecode (`newLibraryWithData:` C
-   byte array, zero `.metallib` file) into the `macos-arm64` slice here before
-   freezing and publishing the XCFramework.
+   patch/flag, Plan B precompiled Metal bytecode (`newLibraryWithData:` C
+   byte array, zero `.metallib` file), and/or a bench-only `ggml-metal` C
+   getter exposing `MTLCommandBuffer.GPUStartTime`/`GPUEndTime` into the
+   `macos-arm64` slice here before freezing and publishing the XCFramework.
 2. Build the typed `RuntimeSettings` per profile only from the envelope:
    `load_mode`, `use_extra_bufts`, `kv_unified`, `flash_attn_type: disabled`,
    `lazy_mode: "off"`, `n_ctx`, `n_batch`, `n_ubatch`,
@@ -65,8 +68,9 @@ status: Planned
    `llama_model_params.progress_callback` monotonic-deadline cancellation hook
    (so `072a`'s ~3 s synchronous iOS `Warmup` can abort cleanly before
    `completeRequest`), and one sequence per
-   `llama_decode`, and on the Mac the `gpu_offload` block: only the Metal
-   device (or `[metal, NULL]` if `069p` requires fallback), `n_gpu_layers` -1,
+   `llama_decode`, and on the Mac the `gpu_offload` block: strict `[metal, NULL]`
+   (or `devices = NULL` with `n_gpu_layers` -1 and `cb_eval` placement
+   verification only if `069p` proves Qwen3.5 requires CPU op fallback), `n_gpu_layers` -1,
    `split_mode` none, `main_gpu` 0, `offload_kqv` and `op_offload` on. Route
    host-side `ios-decision` `decisions check` and `TOK-01` (`llama_tokenize`)
    checks on headless `macos-26-medium` through Metal-free `decisions-reference`
@@ -83,7 +87,8 @@ status: Planned
    only a setting.
 4. Add the no-Metal linkage check for the iOS slices and bundles (`nm`,
    `otool -L`, no `.metallib`) with its negative control on the Mac slice, and
-   the `cb_eval` placement probe that `bench/` installs for the GPU-execution
+   the `cb_eval` placement probe (plus bench-only `MTLCommandBuffer.GPUStartTime`/`GPUEndTime`
+   C getter if selected by `069p`) that `bench/` installs for the GPU-execution
    check of section 30.4.
 
 ## Verification and evidence

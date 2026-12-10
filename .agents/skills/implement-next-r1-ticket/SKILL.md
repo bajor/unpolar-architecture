@@ -71,7 +71,7 @@ Respect R1 scope rules at all times:
 
    | Card `repository` | Required `remote -v` match | Preferred sibling clone dir | Notes |
    |---|---|---|---|
-   | `et/unpolar/unpolar-architecture` | `et/unpolar/unpolar-architecture` | `.` (workspace root) | Live orchestrator (Group A `001`–`005`, `026c`, handoffs, ADRs) |
+   | `et/unpolar/unpolar-architecture` | `et/unpolar/unpolar-architecture` | `.` (workspace root) | Live orchestrator (Group A `001`–`005`, `026c`, Day-1 `017a`, handoffs, ADRs) |
    | `et/unpolar/unpolar` | `et/unpolar/unpolar` | `../unpolar-app` (if `../unpolar` is website) | Product monorepo; verify `entire://.../et/unpolar/unpolar` |
    | `et/unpolar/unpolar-inference` | `et/unpolar/unpolar-inference` | `../unpolar-inference` | Decision engine (`DecisionKit`, `bench/`) |
    | `github.com/bajor/skills` | `bajor/skills` or `bajor/agents` | `../skills` | Generic skills (GitHub PR workflow) |

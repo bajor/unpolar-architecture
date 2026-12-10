@@ -2,7 +2,7 @@
 id: "062"
 trail: H
 repository: et/unpolar/unpolar
-depends_on: ["061d", "061"]
+depends_on: ["061b", "061"]
 owner_gate: true
 status: Planned
 ---
@@ -49,7 +49,7 @@ status: Planned
    aligned with [section 25](../../25-roadmap.md#254-releases-after-bootstrap).
    Author and commit the owner-signed R1 Free
    [section 31.9](../../31-privacy-consent-and-legal-notices.md#319-processing-authority-and-external-admission)
-   release assessment record at `legal/r1-free-release-assessment.yaml`
+   release assessment record at `platform/apple/shared/legal/r1-free-release-assessment.yaml`
    (controller/local-processing roles, bases, EU DSA status, and owner signoff
    date) required by `LEGAL-01`, and record the owner's legal review decisions.
 

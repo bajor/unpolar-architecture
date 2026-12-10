@@ -2,9 +2,12 @@
 type: ADR
 status: Proposed
 amends: "0028 (every site starts off) and 0035 (an import is saved off; a superseded document is switched off)"
-amended_by: "0051 (the minus control and OK samples only while collection is on)"
+amended_by: "0051 (the minus control and OK samples only while collection is on), 0059 (no settings/config sync in R2+), 0063 (no iCloud sync in R1)"
 ---
 # ADR-0041: Every supported site is on by default
+
+**Amended on 2026-12-06–09 by [ADR-0059](0059-r2-capture-sync-and-free-model-import.md) and [ADR-0063](0063-icloud-syncs-only-collected-data.md):**
+R1 has no iCloud sync and no setting/preference syncs in any release (`ADR-0056`, `ADR-0059`, `ADR-0063`); references below to synced preferences are historical.
 
 ## Context
 

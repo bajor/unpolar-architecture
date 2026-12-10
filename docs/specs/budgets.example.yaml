@@ -138,7 +138,7 @@ filter_limits:
   # FILTER-02 enforces both that shape and the per-platform question caps.
   questions_max_ios: 3
   questions_max_macos: 9
-  min_post_token_allowance: 600  # minimum pico-t tokens preserved for post state when saving a filter (covers 551-token 1,200-char PL post)
+  min_post_token_allowance: 600  # minimum active-tokenizer tokens preserved for post state when saving a filter (pico-t on iOS/iPadOS covers 551-token 1,200-char PL post; basal-omni-pico on macOS)
   question_chars_max: 300
   answers_min: 2
   answers_max: 5

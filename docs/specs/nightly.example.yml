@@ -90,6 +90,7 @@ steps:
     depends_on: perf-host
     steps:
       - label: "PERF-01, PERF-08 and MODEL-05 on device, 3 fresh-process runs"
+        key: nightly-perf-engine-floor-mobile
         command: make perf-engine DEVICE_CLASS=floor-mobile RUNS=3
         agents:
           queue: device-lab
@@ -97,22 +98,24 @@ steps:
         concurrency: 1
         concurrency_group: unpolar/device-lab/floor-mobile
         timeout_in_minutes: 60
-        artifact_paths: "build/perf/floor-mobile/**/*"
+        artifact_paths: "build/perf/floor-mobile/engine/**/*"
       - label: "PERF-02, PERF-10, SMK-01 Safari scroll session and PERF-09 comparison"
-        command: make perf-scroll DEVICE_CLASS=floor-mobile && make check-filter-latency DEVICE_CLASS=floor-mobile && make check-r1-performance DEVICE_CLASS=floor-mobile
+        depends_on: nightly-perf-engine-floor-mobile
+        command: buildkite-agent artifact download "build/perf/floor-mobile/engine/**/*" . && make perf-scroll DEVICE_CLASS=floor-mobile && make check-filter-latency DEVICE_CLASS=floor-mobile && make check-r1-performance DEVICE_CLASS=floor-mobile
         agents:
           queue: device-lab
           device: floor-mobile
         concurrency: 1
         concurrency_group: unpolar/device-lab/floor-mobile
         timeout_in_minutes: 60
-        artifact_paths: "build/perf/floor-mobile/**/*"
+        artifact_paths: "build/perf/floor-mobile/scroll/**/*"
 
   - group: ":computer: floor Mac"
     key: floor-mac
     depends_on: perf-host
     steps:
       - label: "PERF-01, PERF-08 and MODEL-05 on device, 3 fresh-process runs"
+        key: nightly-perf-engine-floor-mac
         command: make perf-engine DEVICE_CLASS=floor-mac RUNS=3
         agents:
           queue: device-lab
@@ -120,16 +123,17 @@ steps:
         concurrency: 1
         concurrency_group: unpolar/device-lab/floor-mac
         timeout_in_minutes: 60
-        artifact_paths: "build/perf/floor-mac/**/*"
+        artifact_paths: "build/perf/floor-mac/engine/**/*"
       - label: "PERF-02, PERF-10, SMK-01 Safari scroll session and PERF-09 comparison"
-        command: make perf-scroll DEVICE_CLASS=floor-mac && make check-filter-latency DEVICE_CLASS=floor-mac && make check-r1-performance DEVICE_CLASS=floor-mac
+        depends_on: nightly-perf-engine-floor-mac
+        command: buildkite-agent artifact download "build/perf/floor-mac/engine/**/*" . && make perf-scroll DEVICE_CLASS=floor-mac && make check-filter-latency DEVICE_CLASS=floor-mac && make check-r1-performance DEVICE_CLASS=floor-mac
         agents:
           queue: device-lab
           device: floor-mac
         concurrency: 1
         concurrency_group: unpolar/device-lab/floor-mac
         timeout_in_minutes: 60
-        artifact_paths: "build/perf/floor-mac/**/*"
+        artifact_paths: "build/perf/floor-mac/scroll/**/*"
 
   - label: ":bar_chart: nightly performance summary"
     depends_on:

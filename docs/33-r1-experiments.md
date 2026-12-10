@@ -295,7 +295,7 @@ remain archived for context.
 - **Pass.** Three repeatable runs per device. The numbers are the draft energy
   budget, which the owner accepts or rejects.
 - **If unattended capture fails.** Human Power Profiler review becomes the
-  release method, recorded in task 017a.
+  release method, recorded in tasks 017a/017b.
 
 ## 33.9 Handler lifetime with the model resident
 
@@ -396,7 +396,7 @@ remain archived for context.
   Safari with XCUITest with the extension enabled, collect kernel termination
   records with the lab Mac's permitted root command (24.3), and capture energy.
 - **Pass.** Every required row completes, or each gap has a written manual
-  procedure that task 017a adopts.
+  procedure that tasks 017a/017b (and 017c for release signing) adopt.
 
 ## 33.16 Julia-1 on Core ML in the handler
 
@@ -499,7 +499,8 @@ What the results change, in the order the owner should read them:
    The floor iPhone measured 0.29 to 0.31 MB
    ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)). That
    answers the memory objection, but in an app process, not in the handler
-   that 33.5 names, so the experiment is not closed.
+   that 33.5 names, so the experiment is not closed. (Later retired by
+   [ADR-0064](adr/0064-architecture-review-hardening.md) decision 7.)
 3. **33.18 fails its budget and passes its detection.** Redaction of a
    2,000-character item costs 2.3 to 10.4 ms p95 on the floor iPad, against a
    1 ms budget, and replaced 47 of 47 planted values including every Polish

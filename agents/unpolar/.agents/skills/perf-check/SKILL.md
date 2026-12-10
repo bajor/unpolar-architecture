@@ -58,7 +58,8 @@ qualified.
      no model file read into memory; weights stay mapped       (PERF-08)
      shapes only from the envelope                             (PERF-08)
        one sequence per llama_decode; n_ctx, n_ubatch from the envelope
-     the state read once per item, one question per asked filter
+     the state read once per item, each domain filter question in order
+       (<= 3 on iOS/iPadOS, <= 9 on macOS, ADR-0066), stop early on cover
      no filter skipped, no question shortened, no state cut     (DEC-02)
      items outside the lookahead window (above viewport or beyond window_items)
        and stale/expired items cancelled before the native call

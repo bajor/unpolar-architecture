@@ -37,12 +37,15 @@ status: Planned
    exact prompt-token fit against the device's active tokenizer and `n_ctx`
    supplied via `PromptFitPort` ([ADR-0064](../../adr/0064-architecture-review-hardening.md)
    decision 6; `PromptFitPort` uses `068`'s lightweight counter API over
-   bundled `tokenizer.json` / mapped vocabulary with zero GGUF weights and zero
-   Metal shaders, so live counts and filter-save validation work cleanly in
-   `swift test`, on headless CI, and even before `ModelPreparation` writes a
-   `PreparationStamp`; rejecting drafts leaving fewer than `min_post_token_allowance`
-   = `600` `pico-t` tokens from `perf/budgets.yaml` for the post state while
-   accepting fitting drafts, enforcing `BUDGET-04`). `DomainFilter` carries no
+   the device's active tokenizer — `pico-t` / `n_ctx = 1,024` on iOS/iPadOS,
+   `basal-omni-pico` / `n_ctx = 2,048` on macOS — with zero GGUF weights and
+   zero Metal shaders, using a small synthetic BPE fixture in headless `swift test`
+   unit checks and the full fetched tokenizer after `tools/repo fetch-artifact`
+   / `make check-artifact`, so live counts and filter-save validation work cleanly
+   even before `ModelPreparation` writes a `PreparationStamp`; rejecting drafts
+   leaving fewer than `min_post_token_allowance` = `600` active-tokenizer
+   tokens from `perf/budgets.yaml` for the post state while accepting fitting
+   drafts, enforcing `BUDGET-04`). `DomainFilter` carries no
    separate editable `name` field (UI/accessibility display canonical
    `RegistrableDomain` as filter name and `QuestionDefinition.question` as
    question name). Reject the whole command without a partial revision if any

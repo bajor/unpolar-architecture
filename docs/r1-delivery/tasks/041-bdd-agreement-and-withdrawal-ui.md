@@ -57,20 +57,25 @@ tree and read authorization from the extension's native handler.
   user turns one off and continues, then the extension reports it `Off`
   with the other's switch still on, and the Safari access guidance names
   only the site left on.
-- **B9.** Given the packaged summary, when its sites bullet is read, then it
+- **B9.** Given the packaged summary in both English and Polish under
+  `platform/apple/shared/legal/`, when its sites bullet is read, then it
   says that every supported site, including one an update adds, is on until
   the user turns it off, and that a site turned off stays off.
-- **B10.** Given the packaged summary, when it is read, then it does not
-  mention iCloud, collection, redaction, exports or Premium, and it says that
-  the sites, filters and every other setting stay on the device where they were
-  set and never sync ([ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md),
+- **B10.** Given the packaged English and Polish legal texts (`Privacy Policy`,
+  `Terms of Use`, `AI Notice`, plain-language summary) under
+  `platform/apple/shared/legal/`, when each is read, then none mentions iCloud,
+  collection, redaction, exports or Premium, and each states that sites,
+  filters and every other setting stay on the device where they were set and
+  never sync ([ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md),
   [ADR-0064](../../adr/0064-architecture-review-hardening.md)). (Earlier B11 to
   B13 collection-choice scenarios belong to R2+ Premium under ADR-0058.)
 
 ## Architecture checks
 
-- **A1.** Given the packaged documents, when their digests are compared with
-  those the agreement binds, then they match (LEGAL-01).
+- **A1.** Given both English and Polish packaged legal documents under
+  `platform/apple/shared/legal/`, when their SHA-256 digests are compared with
+  those the agreement binds, then both languages exist, carry zero R2/Premium
+  wording, and match exact bound digests (LEGAL-01).
 - **A2.** Given the commit under test, when DEP-01 runs, then the screens
   compose the consent transitions of task 032 and define no second consent
   state.

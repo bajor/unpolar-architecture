@@ -3,6 +3,7 @@ id: "078c"
 trail: I
 repository: et/unpolar/unpolar
 depends_on: ["079"]
+owner_gate: true
 status: Planned
 ---
 # 078c. Take each engine release in the app
@@ -42,9 +43,12 @@ waits for a maintainer
    requirement and its resolved entry, the new tag is a release on the
    inference `main` mirrored at the identical commit SHA on
    `github.com/bajor/unpolar-inference-releases` and newer than the pinned one,
-   and `contract/VERSION` is equal at both tags. Any other diff to a protected
-   path keeps the block.
-3. When the change's `unpolar` build passes, the pipeline runs
+   and `contract/VERSION` is equal at both tags (with `PERF-09` and `PERF-10`
+   running in live-CI `device-lab` mode on `bump/decisionkit` without requiring
+   an edit to `performance/measurements/`, so `PIN-01` never deadlocks against
+   `POL-01`). Any other diff to a protected path keeps the block.
+3. Using the CI Entire write token (`owner_gate: true` provisioning prerequisite
+   in `HANDOFF.md`), when the change's `unpolar` build passes, the pipeline runs
    `entire trail merge --dry-run --json` and then `entire trail merge` for
    the change. When the build fails, it posts a finding with
    `entire trail finding` naming the failing gate, and leaves the change

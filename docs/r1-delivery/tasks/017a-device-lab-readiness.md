@@ -1,17 +1,18 @@
 ---
 id: "017a"
 trail: P
-repository: et/unpolar/unpolar
-depends_on: ["P01"]
+repository: et/unpolar/unpolar-architecture
+depends_on: []
 owner_gate: true
 status: Planned
 ---
 # 017a. Verify owner-supplied local device-lab and devicectl readiness
 
 **[design choice; amended 2026-12-10 by ADR-0067]** Establish observed
-**local** hardware, OS lockfile, and `devicectl` prerequisites early (right after
-`P01`, in parallel with `P02`–`007`) before their first physical consumer
-(`P09`, `078a`, `079`). Self-hosted Buildkite
+**local** hardware, OS lockfile, and `devicectl` prerequisites on **Day 1** in
+`et/unpolar/unpolar-architecture` (in parallel with `P00`, `P00a`, `P00b`,
+`P01a`, and `001`) before their first physical consumers (`069p`, `020a`,
+`030`, `023`, `P09`, and via `017b` -> `017c`, `078a`, `079`, `026a`). Self-hosted Buildkite
 qualification never stall on Buildkite agent hosting (`device-lab` moves to
 [task 017b](017b-buildkite-device-lab-workers.md) and isolated `release`
 signing moves to [task 017c](017c-buildkite-release-signing-worker.md)).
@@ -76,9 +77,9 @@ broaden root access, expose signing credentials or change the supported devices.
 
 Accept when both local floor devices (`floor-mobile`, `floor-mac`), local
 development signing, and the shared OS per-device lockfile canary are ready
-for `P09`. Record any pending Buildkite `device-lab` items
+for `069p`, `020a`, `030`, `023`, and `P09`. Record any pending Buildkite `device-lab` items
 as delegated to [task 017b](017b-buildkite-device-lab-workers.md) (which gates
-`078a`, `079`, and `026a`, not `P09` or `018`), and any pending isolated
+`017c`, `078a`, `079`, and `026a`, not `069p`, `020a`, `030`, `P09`, or `018`), and any pending isolated
 `release` signing items as delegated to
 [task 017c](017c-buildkite-release-signing-worker.md) (which gates `P17` and
 `063`).

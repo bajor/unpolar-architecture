@@ -5,7 +5,7 @@ agents:
   queue: linux-small
 
 steps:
-  - label: ":mag: make check-fast-portable (OWN-01 FMT-01 LINT-01 SIZE-01 GEN-01 SKL-01 HYG-01 PERF-03 PERF-04 BUDGET-03 LIC-01 FREE-01 OSS-01 SITE-01 FILTER-02 MODEL-08 REL-01)"
+  - label: ":mag: make check-fast-portable (OWN-01 FMT-01 LINT-01 SIZE-01 GEN-01 SKL-01 HYG-01 DEP-01 PURE-01 PERF-03 PERF-04 PERF-05 BUDGET-03 LIC-01 FREE-01 OSS-01 SITE-01 FILTER-02 MODEL-08 REL-01)"
     key: repo-checks-portable
     command: make check-fast-portable
     timeout_in_minutes: 10
@@ -25,7 +25,9 @@ steps:
       - shared/contracts/**
       - shared/tokens/**
       - features/**
-      - platform/apple/**
+      - platform/apple/shared/**
+      - platform/apple/ios/**
+      - platform/apple/macos/**
     command: make check-fast-swift
     agents:
       queue: macos-26-medium
@@ -180,7 +182,9 @@ steps:
   - group: ":iphone: apple product"
     key: apple-platform
     if_changed:
-      - platform/apple/**
+      - platform/apple/shared/**
+      - platform/apple/ios/**
+      - platform/apple/macos/**
       - platform/web-extension/**
       - features/content-filtering/**
       - features/consent/**
@@ -194,13 +198,14 @@ steps:
         command: make apple-test DESTINATION=ios-simulator
         agents:
           queue: macos-26-medium
-        artifact_paths: "build/xcresult/**/*"
+        artifact_paths: "build/xcresult/ios-simulator/**/*"
         timeout_in_minutes: 30
       - label: "xcodebuild test: macOS, no Premium secrets (APL-01 OSS-01)"
         key: apple-test-macos
         command: make apple-test DESTINATION=macos
         agents:
           queue: macos-26-medium
+        artifact_paths: "build/xcresult/macos/**/*"
         timeout_in_minutes: 30
       # Ephemeral macos-26-medium cannot persistently enable the Safari Web Extension;
       # run app-only XCUITest + deterministic bridge fixtures here, and live-Safari @device journeys on device-lab.
@@ -282,7 +287,9 @@ steps:
     key: perf-host
     if_changed:
       - perf/**
-      - platform/apple/**
+      - platform/apple/shared/**
+      - platform/apple/ios/**
+      - platform/apple/macos/**
       - platform/web-extension/**
       - features/content-filtering/**
       - features/consent/**
@@ -290,16 +297,14 @@ steps:
       - features/model-management/**
       - shared/contracts/**
       - shared/tokens/**
-      - tools/repo/**
-      - Makefile
     steps:
       - label: "model bytes in the built extension (MODEL-02)"
         key: model-size-built
         if_changed:
           - perf/bundled-models.lock.json
-          - platform/apple/**
-          - tools/repo/**
-          - Makefile
+          - platform/apple/shared/**
+          - platform/apple/ios/**
+          - platform/apple/macos/**
         command: make model-size-built
         agents:
           queue: macos-26-medium
@@ -328,7 +333,9 @@ steps:
     if: build.branch == "main" || build.branch =~ /^(perf|bump)\//
     if_changed:
       - perf/**
-      - platform/apple/**
+      - platform/apple/shared/**
+      - platform/apple/ios/**
+      - platform/apple/macos/**
       - platform/web-extension/**
       - features/content-filtering/**
       - features/consent/**
@@ -336,8 +343,6 @@ steps:
       - features/model-management/**
       - shared/contracts/**
       - shared/tokens/**
-      - tools/repo/**
-      - Makefile
     steps:
       # ADR-0065: one required mobile floor device (floor-ipad or floor-iphone,
       # routed via agent tag device=floor-mobile) plus floor-mac.
@@ -366,7 +371,9 @@ steps:
     depends_on: perf-host
     if_changed:
       - perf/**
-      - platform/apple/**
+      - platform/apple/shared/**
+      - platform/apple/ios/**
+      - platform/apple/macos/**
       - platform/web-extension/**
       - features/content-filtering/**
       - features/consent/**
@@ -374,8 +381,6 @@ steps:
       - features/model-management/**
       - shared/contracts/**
       - shared/tokens/**
-      - tools/repo/**
-      - Makefile
     command: make perf-engine DEVICE_CLASS=floor-mobile RUNS=3 && make check-filter-latency DEVICE_CLASS=floor-mobile && buildkite-agent annotate --context perf-floor-mobile < build/perf/floor-mobile/annotation.md
     agents:
       queue: device-lab
@@ -391,7 +396,9 @@ steps:
     depends_on: perf-host
     if_changed:
       - perf/**
-      - platform/apple/**
+      - platform/apple/shared/**
+      - platform/apple/ios/**
+      - platform/apple/macos/**
       - platform/web-extension/**
       - features/content-filtering/**
       - features/consent/**
@@ -399,8 +406,6 @@ steps:
       - features/model-management/**
       - shared/contracts/**
       - shared/tokens/**
-      - tools/repo/**
-      - Makefile
     command: make perf-engine DEVICE_CLASS=floor-mac RUNS=3 && make check-filter-latency DEVICE_CLASS=floor-mac && buildkite-agent annotate --context perf-floor-mac < build/perf/floor-mac/annotation.md
     agents:
       queue: device-lab

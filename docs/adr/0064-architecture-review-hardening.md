@@ -6,6 +6,9 @@ amended_by: "0065 (one required mobile floor device), 0067 (live unpolar-archite
 ---
 # ADR-0064: Architecture review hardening — runtime, Safari, scope and verification fixes
 
+**Amended on 2026-12-10 by [ADR-0065](0065-single-mobile-floor-device.md), [ADR-0066](0066-three-ios-nine-macos-questions.md), and [ADR-0067](0067-live-architecture-orchestrator-and-pre-r1-hardening.md):**
+`33.4` closed on `floor-ipad` (`iPad Air M3`, eliminating the physical `floor iPhone Air` requirement), domain filters allow up to `3` iOS/iPadOS and `9` macOS questions, and `unpolar-architecture` stays permanently live while R1 assets publish via `github.com/bajor/unpolar-inference-releases`.
+
 ## Context
 
 On 2026-12-09 UTC a full cross-document review of the architecture against

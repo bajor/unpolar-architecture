@@ -25,10 +25,12 @@ status: Planned
    standalone `Window(token, sequence, visible, below)`,
    `Supersede`, control messages `GetSiteStatus(safariAccess, pluginHealth)`,
    `SetSiteFiltering`, `SetFiltering`, `MarkSeen(SiteId[])` bypassing the
-   serial inference executor, plus typed `SiteStatus` (including
-   `Paused(locked | agreementMissing | filteringOff | settingsPending | needsPreparation | warmingUp)`,
+   serial inference executor, plus `BoundedItem`, `ModelReadiness`,
+   `PreviewQuestionDTO`, and typed `SiteStatus` (including
+   `Paused(locked | storageError | agreementMissing | filteringOff | settingsPending | needsPreparation | warmingUp)`,
    `Off` ordered before closed `ModelUnavailable(ModelUnavailableReason)`, and
-   closed `Degraded(DegradedReason)` per [section 7](../../07-module-catalog-contracts.md#important-boundaries))),
+   closed `Degraded(extractionBroken | slowDevice | memoryPressure)` per
+   [section 7](../../07-module-catalog-contracts.md#important-boundaries))),
    and JS↔JS extension messages
    (`GetPageState(siteId, origin)`, `Activated`, `SiteStateChanged`,
    `ReportPluginHealth`, `RevealItem` / `GetRevealedItems`, `PresentationCommand`

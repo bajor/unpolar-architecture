@@ -23,11 +23,12 @@ status: Planned
    app components (`platform/apple/shared/`, `platform/apple/ios/`,
    `platform/apple/macos/`), plus the embedded read-only
    `UnpolarBundledModel.framework` target skeleton (`MACH_O_TYPE = mh_dylib`,
-   never `framework.static`, with native versioned macOS bundle layout
-   `Versions/A/Resources` + symlinks, shared by `.app` and `.appex`
-   for task 071a, ADR-0064 decision 11), with explicit XcodeGen `project.yml`
-   (or checked-in `.xcodeproj`, settled once here so `P09`/`017`/`071a` never
-   conflict) and composition entry points. Task 017 adds the root Swift package
+   `APPLICATION_EXTENSION_API_ONLY = YES`, never `framework.static`, with native
+   versioned macOS bundle layout `Versions/A/Resources` + symlinks, shared by
+   `.app` and `.appex` for task 071a, ADR-0064 decision 11), with explicit
+   XcodeGen `project.yml` at the repository root (owned in `root_set` under
+   `OWN-01` and protected by `POL-01`, so `P09`/`017`/`071a` never conflict)
+   and composition entry points. Task 017 adds the root Swift package
    later and integrates it with these targets.
 2. Lock concrete bundle IDs (`app.unpolar.ios`, `app.unpolar.ios.safari`,
    `app.unpolar.macos`, `app.unpolar.macos.safari`), platform-specific App
@@ -51,8 +52,12 @@ status: Planned
    `NSPrivacyTracking = false`) on app, extension, and
    `UnpolarBundledModel.framework`, App Store / Safari packaging scaffolding
    (`Assets.xcassets/AppIcon.appiconset` for iOS/iPadOS/macOS, `UILaunchScreen`
-   on iOS/iPadOS, `ITSAppUsesNonExemptEncryption = NO` on both platforms, and
-   `LSApplicationCategoryType` on macOS), EN/PL localization catalog
+   on iOS/iPadOS, `ITSAppUsesNonExemptEncryption = NO` on both platforms,
+   `LSApplicationCategoryType` on macOS, extension `Info.plist` keys
+   `NSExtensionPointIdentifier = com.apple.Safari.web-extension` and
+   `NSExtensionPrincipalClass = $(PRODUCT_MODULE_NAME).SafariWebExtensionHandler`,
+   and `APPLICATION_EXTENSION_API_ONLY = YES` on extension-linked targets), EN/PL
+   localization catalog
    scaffolding (`Localizable.xcstrings` for `en` and `pl`, plus `knownRegions`),
    and approved deployment targets (`iOS 26.0`,
    `iPadOS 26.0`, `macOS 26.0`), matching [section 29.5](../../29-device-performance.md#295-device-coverage)

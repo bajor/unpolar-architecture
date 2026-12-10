@@ -6,11 +6,13 @@ amended_by: "0064 (unpolar-pin-bump changed from hourly auto-merge to manual/wee
 ---
 # ADR-0052: Engine releases flow into the app on their own, inside hard device limits
 
-**Amended on 2026-12-09 by [ADR-0064](0064-architecture-review-hardening.md):**
+**Amended on 2026-12-09–10 by [ADR-0064](0064-architecture-review-hardening.md), [ADR-0065](0065-single-mobile-floor-device.md), and [ADR-0067](0067-live-architecture-orchestrator-and-pre-r1-hardening.md):**
 because `Package.resolved` is in the `root` set and triggers a full build
 plus device runs, `unpolar-pin-bump` (`078c`) changes from an hourly
 auto-merge pipeline to a manual or scheduled weekly bump during R1 (still
-validated by `PIN-01`). The text below is kept as decided then.
+validated by `PIN-01`), qualification uses two floor devices (`floor-mobile` +
+`floor-mac`), and `DecisionKit` release assets mirror via HTTPS to
+`github.com/bajor/unpolar-inference-releases`. The text below is kept as decided then.
 
 ## Context
 

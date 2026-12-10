@@ -3,6 +3,7 @@ id: "071"
 trail: I
 repository: et/unpolar/unpolar-inference
 depends_on: ["072", "026c"]
+owner_gate: true
 status: Planned
 ---
 # 071. Produce the iOS default and report its divergence
@@ -56,12 +57,16 @@ status: Planned
    fixture corpus as each model tokenizes it, which is measured here first and
    used to set and record the owner's corpus divergence acceptance threshold
    (never pre-guessed in `026c` before measurement evidence).
-4. Publish `pico-t`, its derivation record, its trimmed tokenizer, and the canonical calibration file
+4. Publish `pico-t`, its pre-qualification derivation record, its trimmed tokenizer, and the canonical calibration file
    (`calibration_path: CALIBRATION.gguf.json` from `Remek/basal-omni-pico-GGUF`
    `f13a8cd5`, alongside upstream `basal.json`, `chat_template.jinja`, and
    `CALIBRATION.json` from `Remek/basal-omni-pico` `f5984597`) as a GitHub
    Release asset (`<= 2 GB`) in `github.com/bajor/unpolar-inference-releases`
-   ([ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md),
+   under the immutable asset tag `picot-<base-rev>-<recipe-short-sha>-r1`
+   (using disjoint asset names `pico-t-Q8_0.gguf`, `pico-t-tokenizer.json`,
+   and `pico-t-derivation-record.prequal.json` whose `parent_base_sha256`
+   records `basal_base_sha256` + stock basal digests before `078` finalizes
+   Mac `tuple_sha256`, [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md),
    owner decision 2026-12-10: no Hugging Face upload in R1 because R1 has no
    project-trained models), and extend `069`'s `fetch-model` helper in
    `et/unpolar/unpolar-inference` so tasks `078`/`078a` fetch digest-pinned
@@ -69,11 +74,11 @@ status: Planned
    `github.com/bajor/unpolar-inference-releases` without waiting on product
    tasks (product task `071a` fetches both in `et/unpolar/unpolar` via its own
    `tools/repo fetch-artifact --from-lock perf/bundled-models.lock.json`).
-   (Task `078` generates and publishes the final R1 manifests for `pico-t`
-   and stock `pico` once `contract/profiles.yaml` has real qualified
-   `build.binary_sha256` / envelope values and `engine_load_increment_bytes`,
-   from which manifest fields `runtime_envelope_sha256` and
-   `ledger_load_increment` are derived.)
+   (Task `078` computes real qualified `build.binary_sha256`, envelope values,
+   `engine_load_increment_bytes`, and Mac `tuple_sha256`, then writes the
+   final `pico-t-derivation-record.json` with `parent_tuple_sha256` and
+   publishes the final `ios-decision` and `macos-decision` manifests under a
+   new immutable release tag per [section 32.4](../../32-secure-training-model-delivery.md#324-signed-release-and-trust).)
 
 ## Verification and evidence
 

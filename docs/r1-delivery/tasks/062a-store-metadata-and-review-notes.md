@@ -3,6 +3,7 @@ id: "062a"
 trail: H
 repository: et/unpolar/unpolar
 depends_on: ["062"]
+owner_gate: true
 status: Planned
 ---
 # 062a. Prepare App Store metadata, localized screenshots and App Review Notes

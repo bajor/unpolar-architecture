@@ -2,7 +2,7 @@
 id: "032"
 trail: D
 repository: et/unpolar/unpolar
-depends_on: ["031"]
+depends_on: ["031", "020"]
 status: Planned
 ---
 # 032. Implement consent state and its local record
@@ -27,7 +27,9 @@ status: Planned
    ADR-0063).
 3. Expose current native authorization for callers, including revalidation before
    any reading or filtering runs. Missing/corrupt/current-version mismatch is
-   not consent.
+   not consent, except `NSFileReadNoPermissionError` (`NSCocoaErrorDomain` 257
+   while screen-locked), which propagates as `AppGroupStoreError.locked` ->
+   `SiteStatus.Paused(locked)` rather than `agreementMissing`.
 
 ## Verification and evidence
 

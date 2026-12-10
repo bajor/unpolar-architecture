@@ -5,6 +5,9 @@ amended_by: "0036, 0037, 0038, 0064, 0067 (unpolar-architecture stays permanentl
 ---
 # ADR-0019: One product monorepo with a module registry
 
+**Amended on 2026-12-09–10 by [ADR-0064](0064-architecture-review-hardening.md) and [ADR-0067](0067-live-architecture-orchestrator-and-pre-r1-hardening.md):**
+`et/unpolar/unpolar-architecture` stays permanently alive as the project-wide orchestrator (never archived) synced read-only into `et/unpolar/unpolar/docs/architecture/` via `architecture.lock.json`, and R1 bundled site plugins live in `features/content-filtering/sites/`.
+
 ## Context
 
 Earlier drafts proposed five or six product repositories, then one monorepo,

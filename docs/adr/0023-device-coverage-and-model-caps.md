@@ -8,9 +8,12 @@ amended_by: "0065 (one required mobile floor device: iPad Air M3 or iPhone Air, 
 # ADR-0023: Support every device; cap model size per platform
 
 **Device coverage superseded on 2026-11-11 by
-[ADR-0026](0026-app-store-device-restriction.md):** installs are restricted at
-the App Store to Apple silicon Macs and gaming-tier iPhones and iPads. The
-caps, envelope and model profiles below still apply.
+[ADR-0026](0026-app-store-device-restriction.md) and amended on 2026-12-10 by
+[ADR-0065](0065-single-mobile-floor-device.md):** installs are restricted at
+the App Store to Apple silicon Macs and gaming-tier iPhones and iPads, and
+qualification requires only one mobile floor device (`floor-mobile`, defaulting
+to `iPad Air M3`) plus `floor-mac`. The caps, envelope and model profiles below
+still apply.
 
 ## Context
 

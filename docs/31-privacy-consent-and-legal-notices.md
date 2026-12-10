@@ -462,7 +462,7 @@ Store declarations, checked at release:
   declaration of trader vs non-trader status (and verified contact details if
   classified as a trader) completed prior to EU storefront publication.
 - **R1 Free release assessment record (`LEGAL-01`):** stored at
-  `legal/r1-free-release-assessment.yaml` with required fields `schema`,
+  `platform/apple/shared/legal/r1-free-release-assessment.yaml` with required fields `schema`,
   `release` (`R1`), `edition` (`Free`), `owner_signoff_date_utc`,
   `owner_legal_identity`, `eu_dsa_trader_status`, `scope_confirmation`
   (zero collection, zero imported models/sites, zero iCloud sync), and
@@ -594,7 +594,7 @@ runtime inference remains local. Embeddings and derived features are not assumed
 anonymous.
 
 **Acceptance:** LEGAL-01 checks the R1 Free release assessment at
-`legal/r1-free-release-assessment.yaml` (and later R2+ release assessments when
+`platform/apple/shared/legal/r1-free-release-assessment.yaml` (and later R2+ release assessments when
 scoped). DATA-01 is excluded in R1 Free (no collection,
 no corpus, no export, `section 20.3`); starting in R2+ Premium, DATA-01 checks
 that admission and revocation rules are enforced. Free needs no live Premium

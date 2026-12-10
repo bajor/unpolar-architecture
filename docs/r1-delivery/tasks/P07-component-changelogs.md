@@ -2,7 +2,7 @@
 id: "P07"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P03d", "P03e"]
+depends_on: ["P03a"]
 status: Planned
 ---
 # P07. Give each R1 component a changelog and require entries before a trail
@@ -23,8 +23,7 @@ adds its changelog when R2+ Premium training starts.)
 ## Dependencies
 
 - P02: the component list and OWN-01's file-to-module mapping.
-- P03a: `verification_skills` registration (`SKL-02`).
-- P03d and P03e: pre-push performance-sync and R1-boundary verification gates.
+- P03a: `verification_skills` registration (`SKL-02`). (Pre-push skills `P03d` and `P03e` run in parallel after `P03a` and join at `P14`, `007`, and `008`.)
 
 ## Deliver
 

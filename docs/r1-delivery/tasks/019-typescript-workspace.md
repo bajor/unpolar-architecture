@@ -21,9 +21,12 @@ status: Planned
 1. Add pinned pnpm/workspace, strict compiler, ESLint and the selected Vitest and
    fast-check dependencies for current browser targets.
 2. Bundle minimal background, popup and inert content entry points into the signed
-   extension, declaring `"storage"` in `manifest.json` (`browser.storage.session`
-   accessed solely from trusted background/popup contexts), extension toolbar
-   icons (`icons` + `action.default_icon` in `manifest.json`), and EN/PL
+   extension using Manifest V3 (`"manifest_version": 3`,
+   `"permissions": ["nativeMessaging", "storage", "tabs"]` where `"nativeMessaging"`
+   is required for `browser.runtime.sendNativeMessage` and `"storage"` gives
+   `browser.storage.session` solely from trusted background/popup contexts, and
+   `"background": { "scripts": ["background.js"], "persistent": false }`),
+   extension toolbar icons (`icons` + `action.default_icon` in `manifest.json`), and EN/PL
    localization scaffolding (`_locales/{en,pl}/messages.json` +
    `"default_locale": "en"` in `manifest.json`). Do not extract a
    real site's content yet.

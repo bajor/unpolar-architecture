@@ -32,8 +32,10 @@ perf/engine branches (never blocking local `pre-push` or docs-only commits).
 
 ## Deliver
 
-1. Create `performance/measurements/` and register it as a `docs` evidence
-   module. One record per run: device class, OS and tool versions, workload
+1. Create `performance/` (`performance/measurements/` and
+   `performance/profiles/`) and register it as a single `docs` evidence module
+   (`id: performance`, `path: performance`, `kind: docs` matching
+   `modules.example.yaml`). One record per run: device class, OS and tool versions, workload
    case, raw samples, statistics, budget and outcome, the baseline record it
    was compared with, and the tested code: full commit, tree hash excluding
    evidence directories, and build digest. Each value carries the record
@@ -60,11 +62,17 @@ perf/engine branches (never blocking local `pre-push` or docs-only commits).
    `pre-app` not-applicable outcomes (use `tools/repo affected` if task `009`
    is already merged, otherwise `docs/` path filtering until `009` and `026a`
    complete the wiring).
-4. Extend `make check-r1-performance` to fail on a missing device record, a
-   record for other code, a missing baseline or a regression past tolerance.
-   It judges, per device and workload, the newest record for the pushed
-   code; earlier records are history. It also fails a change that deletes
-   or rewrites a record under `performance/measurements/`, compared with the
+4. Extend `make check-r1-performance` with two explicit modes per
+   [section 20.3](../../20-enforcement.md#203-gate-catalog): in **live CI mode**
+   (`device-lab` on `main`, `bump/*`, nightly, release), evaluate fresh
+   `build/perf/<device>/` outputs against the newest accepted baseline in
+   `performance/measurements/` (without requiring a committed measurement file
+   inside the same commit, avoiding `main`/`bump/*` deadlocks); in
+   **`--check-committed-history` mode** (manual `perf/*` / `perf-check`), fail
+   on a missing committed device record, a record for other code, a missing
+   baseline or a regression past tolerance. It judges, per device and workload,
+   the newest record for the pushed code; earlier records are history. It also
+   fails a change that deletes or rewrites a record under `performance/measurements/`, compared with the
    merge base; a record the change adds that lacks a record field of task
    P01a or has a value past its threshold, either way, but no `cause`; and
    a change that deletes or rewrites a profile file, or adds one holding an
@@ -79,8 +87,8 @@ perf/engine branches (never blocking local `pre-push` or docs-only commits).
    either way, it investigates as section 29.8.1 step 4 asks and writes the
    record's `cause` ([task P01a](P01a-performance-reports-for-every-repository.md#terms)).
    From any profile it read it saves the heaviest call paths as a text
-   file in `performance/profiles/`, named after the record and registered
-   with `performance/measurements/` as `docs` evidence: one line per path
+   file in `performance/profiles/`, named after the record and kept inside
+   the single `performance` `docs` evidence module (`path: performance`): one line per path
    with its weight, symbols and binary names, without addresses, file
    paths, UUIDs or the run and device details of the export. Profile files
    are not records. The journey takes the Why of each regression and

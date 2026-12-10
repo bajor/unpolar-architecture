@@ -43,9 +43,10 @@ all local filters and settings.
      to dim") so a first-time user or App Reviewer never sees an unexplained
      inert extension.
 3. Add first-launch `ModelPreparation` progress, error and retry states in the
-   app shell, plus a visible `NeedsPreparation` recovery banner and extension
-   toolbar badge trigger (wired to the real `ModelPreparation` port in task
-   074).
+   app shell, plus a visible `NeedsPreparation` recovery banner (wired to the
+   real `ModelPreparation` port in task 074; the Safari extension toolbar badge
+   is owned solely by `platform/web-extension` background in tasks `039` and
+   `072a` per `MODEL-03`).
 4. Add a confirmed **"Delete all local filters and reset settings"** control in
    Settings (REQ-SENSITIVE-BY-DEFAULT,
    [section 31.5](../../31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)
@@ -56,7 +57,12 @@ all local filters and settings.
    revision counter is `previousRevision + 1` (removing prior sensitive data
    via atomic rename while preserving monotonic revision watermarks across app
    and extension restarts — never deleting counters or resetting them back to
-   `0` so live extension caches cannot treat post-reset state as older/equal)
+   `0` so live extension caches cannot treat post-reset state as older/equal;
+   when a corrupt file leaves `previousRevision` unreadable, fall back to a
+   strictly positive monotonic watermark `max(cachedOrBootRevision, floorTimestampMs) > 0`,
+   and when `ENOSPC` blocks writing a temporary file during a user-confirmed
+   reset, map `ENOSPC` explicitly and permit `unlink(2)` cleanup as the
+   last-resort confirmed-reset fallback)
    without touching the consent record unless the user separately withdraws.
 
 ## Verification and evidence
@@ -72,14 +78,21 @@ Native Swift Testing (`@Test`) and XCUITest behavioral checks (`@task-041a`,
 - **B3.** Given saved filters and settings, when the user confirms local reset,
   then all prior sensitive filter/settings data is removed by atomic overwrite
   of each App Group `Sensitive/` file with clean empty defaults carrying
-  `previousRevision + 1` counters, and defaults restore cleanly across app and
-  extension restart.
+  `previousRevision + 1` counters (or monotonic `> 0` fallback when
+  `previousRevision` is unreadable, plus explicit `ENOSPC` handling), and
+  defaults restore cleanly across app and extension restart.
+- **B4.** Given the **Legal & About** screen and `Localizable.xcstrings` in
+  both `en` and `pl`, when inspected, then all four legal elements (active
+  agreement + version, local consent record summary, AI Notice, generated
+  Acknowledgements) render cleanly and every shell navigation, onboarding,
+  model-preparation, and reset string has `en`/`pl` parity.
 - **A1.** Given iOS/iPadOS source files under `platform/apple/`, when scanned,
   then zero private URL schemes (`App-Prefs:`, `prefs:`) exist.
 
 ## Seeded deviations
 
 - Resetting revision counters back to `0` after local reset: **B3** fails.
+- Omitting any of the 4 Legal & About elements or leaving a shell key untranslated in `pl`: **B4** fails.
 - Hiding or blocking the local-reset control after agreement withdrawal: **B2** fails.
 - Using `App-Prefs:` or `prefs:` in iOS/iPadOS source: **A1** fails.
 

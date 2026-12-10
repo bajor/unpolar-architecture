@@ -27,8 +27,9 @@ status: Planned
    prefill chunking (`llama_decode` fails above `n_batch`), and deterministic
    once-per-item state-token capping (`BUDGET-04` / `DEC-02`) to `maxStateTokens`
    (supplied to `withStateSession`, using `min_post_token_allowance` = `600`
-   in standalone `contract/profiles.yaml` rather than `n_ctx - max_filter_tokens`,
-   preventing context overflow on 350-token Polish 5-answer filters) when dense
+   in standalone `contract/profiles.yaml` — i.e., `max_empty_state_prompt_tokens`
+   = `424` on `ios-decision` and `1448` on `macos-decision`, preventing context
+   overflow on 350-token Polish 5-answer filters) when dense
    Unicode exceeds `n_ctx`. Format-2
    rules are pure functions; the llama.cpp calls are an adapter.
 2. Vendor the DEC-01 golden prompts from the pinned basal tag into

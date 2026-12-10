@@ -33,11 +33,17 @@ handler only from then on.
    executes task 078's `bench/` protocol for every delivered workload on the
    **two** required floor devices (`floor-mobile` — iPad or iPhone,
    [ADR-0065](../../adr/0065-single-mobile-floor-device.md) — plus `floor-mac`,
-   Metal build and CPU reference), under the device lab's per-device locks, and
-   appends one entry per required device and build. Each entry records every
-   value task 078 records, and the tree hash of the measured commit without the
-   evidence directories (`docs/measurements/history/`, `docs/measurements/charts/`),
-   so a rebased merge with the same tree keeps the entry valid.
+   Metal build and CPU reference), under the device lab's per-device locks:
+   on `main`, nightly, and release CI runs (`device-lab`), it executes `bench/`
+   directly on the merged commit and uploads the passing `PERF-11` measurement
+   record + chart summary as Buildkite artifacts (without requiring a
+   pre-committed `docs/measurements/history/` entry inside that merged feature
+   commit, preventing a CI-to-`main` deadlock with `078b`); on `perf/*`
+   evidence branches (and explicit `metrics-history` updates), it appends one
+   entry per required device and build, recording every value task 078 records
+   plus the tree hash without the evidence directories (`docs/measurements/history/`,
+   `docs/measurements/charts/`), so a rebased merge with the same tree keeps the
+   entry valid.
 2. Add `PERF-11` and commit-freshness `HIST-01` to `make check-device-perf` and
    this repository's Buildkite `device-lab` step (keeping local `pre-push`
    `make check` host-safe so feature branches without tethered hardware never

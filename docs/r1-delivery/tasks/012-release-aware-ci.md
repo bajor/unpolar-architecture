@@ -29,7 +29,7 @@ status: Planned
    module groups, `tools/repo policy-gate`, fan-in `check-behavioral-evidence`
    running `tools/repo download-behavioral-artifacts` (failing loudly on real
    artifact download errors and requiring `build/smoke/**/*` whenever
-   `apple-platform` ran for the commit) + `tools/repo check-behavioral-coverage
+   `apple-platform` (`platform-apple-{shared,ios,macos}` modules) ran for the commit) + `tools/repo check-behavioral-coverage
    --verify-results` on exact `BUILDKITE_COMMIT`, and host PR `DEC-01`)
    when real target/check implementations exist, and
    provision the scheduled `.buildkite/nightly.yml` (`unpolar-nightly`) pipeline

@@ -9,15 +9,22 @@ agents:
   queue: release
 
 steps:
-  - label: ":package: archive, manifest/notes, sign and seal the release payload (TARGET=${UNPOLAR_TARGET})"
+  - label: ":package: archive, manifest/notes, sign and seal the release payload (TARGET=$${UNPOLAR_TARGET})"
     key: archive
-    command: make release-archive TARGET="${UNPOLAR_TARGET}" && tools/repo release-manifest --target "${UNPOLAR_TARGET}" --out build/release/release-manifest.json && tools/repo release-notes --target "${UNPOLAR_TARGET}" --out build/release/release-notes.md && tools/repo release-payload seal build/release --target "${UNPOLAR_TARGET}"
+    command: make release-archive TARGET="$${UNPOLAR_TARGET}" && tools/repo release-manifest --target "$${UNPOLAR_TARGET}" --out build/release/release-manifest.json && tools/repo release-notes --target "$${UNPOLAR_TARGET}" --out build/release/release-notes.md && tools/repo release-payload seal build/release --target "$${UNPOLAR_TARGET}"
     timeout_in_minutes: 60
+
+  - label: ":test_tube: run @release behavioral tests on sealed payload (BDD-01)"
+    key: release-tests
+    depends_on: archive
+    command: tools/repo release-payload fetch build/release --component verify && make release-test PAYLOAD=build/release TAG=@release
+    artifact_paths: "build/results/release/**/*"
+    timeout_in_minutes: 30
 
   - label: ":scales: release verification, REL-01, BUDGET-04, MODEL-02, LEGAL-01, WEB-01 and BDD-01 on the payload"
     key: release-verify
-    depends_on: archive
-    command: tools/repo release-payload fetch build/release --component verify && make release-verify PAYLOAD=build/release && make model-size-built PAYLOAD=build/release && make legal-verify PAYLOAD=build/release && make check-website PAYLOAD=build/release && tools/repo check-behavioral-coverage --mode=release --payload build/release --tag @release
+    depends_on: release-tests
+    command: tools/repo release-payload fetch build/release --component verify && buildkite-agent artifact download "build/results/release/**/*" . && make release-verify PAYLOAD=build/release && make model-size-built PAYLOAD=build/release && make legal-verify PAYLOAD=build/release && make check-website PAYLOAD=build/release && tools/repo check-behavioral-coverage --mode=release --payload build/release --results-dir build/results/release --tag @release
     timeout_in_minutes: 30
 
   - label: ":page_facing_up: LIC-01 release mode, DEV-01, MODEL-04, MODEL-05, MODEL-08, DEC-02, BUDGET-03, TOK-01 and DEC-01 on macOS payload models"
@@ -131,7 +138,7 @@ steps:
   - label: ":bar_chart: release performance summary, results bound to the payload"
     key: release-summary
     depends_on: sustained
-    command: tools/repo release-payload fetch build/release --manifest-only && buildkite-agent artifact download "build/perf/**/*" . && make perf-summary TIER=release TARGET="${UNPOLAR_TARGET}" PAYLOAD=build/release && buildkite-agent annotate --context perf-release < build/perf/summary.md
+    command: tools/repo release-payload fetch build/release --manifest-only && buildkite-agent artifact download "build/perf/**/*" . && make perf-summary TIER=release TARGET="$${UNPOLAR_TARGET}" PAYLOAD=build/release && buildkite-agent annotate --context perf-release < build/perf/summary.md
     agents:
       queue: linux-small
     timeout_in_minutes: 10
@@ -139,7 +146,7 @@ steps:
   - label: ":airplane: App Store compliance (APP-01 SEC-01) and TestFlight upload (P17)"
     key: testflight-upload
     depends_on: release-summary
-    command: tools/repo release-payload fetch build/release --component store-submission && make check-apple-submission PAYLOAD=build/release && make check-security MODE=r1-release PAYLOAD=build/release && make release-validate TARGET="${UNPOLAR_TARGET}" PAYLOAD=build/release && make release-upload TARGET="${UNPOLAR_TARGET}" CHANNEL=testflight TESTFLIGHT_GROUP=internal NOTES=build/release/release-notes.md PAYLOAD=build/release
+    command: tools/repo release-payload fetch build/release --component store-submission && make check-apple-submission PAYLOAD=build/release && make check-security MODE=r1-release PAYLOAD=build/release && make release-validate TARGET="$${UNPOLAR_TARGET}" PAYLOAD=build/release && make release-upload TARGET="$${UNPOLAR_TARGET}" CHANNEL=testflight TESTFLIGHT_GROUP=internal NOTES=build/release/release-notes.md PAYLOAD=build/release
     timeout_in_minutes: 60
 
   - block: ":eyes: APP-01 privacy, floor-mobile (when UNPOLAR_TARGET=ios) / floor-mac Power Profiler / powerlog trace, model-update review and App Store release approval (task 065)"
@@ -150,5 +157,5 @@ steps:
 
   - label: ":rocket: App Store submission from approved TestFlight payload (065)"
     depends_on: approve
-    command: tools/repo release-payload fetch build/release --component store-submission && make release-submit TARGET="${UNPOLAR_TARGET}" PAYLOAD=build/release
+    command: tools/repo release-payload fetch build/release --component store-submission && make release-submit TARGET="$${UNPOLAR_TARGET}" PAYLOAD=build/release
     timeout_in_minutes: 30

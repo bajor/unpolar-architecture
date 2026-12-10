@@ -18,7 +18,7 @@ pushing.
 **[design choice]** Runs in `et/unpolar/unpolar` right after `P03a` (skill immutability
 and `verification_skills` registration under `POL-01`) and Day-1 `P01a` (so
 `unpolar-performance/data/meta.json` `source_commits` schema exists before
-`008`/`018` touch performance paths), gating `P07` and downstream product code (`HANDOFF.md` anti-drift priority).
+`008`/`018` touch performance paths), wired into hooks by `P14` and gating `007`/`008` downstream product code (`HANDOFF.md` anti-drift priority).
 
 ## Read first
 

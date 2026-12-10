@@ -40,12 +40,15 @@ Every behavioral check carries `@task-076`; B1 to B4 also carry
   status explains the pause.
 - **B3.** Given an in-flight OOM/crash marker left by another process ID
   (written with `NSFileProtectionCompleteUntilFirstUserAuthentication` and
-  excluding screen-lock / iOS suspension kills via elapsed-time and
-  pre-decode headroom heuristics without async `MetricKit` in `.appex`,
-  ADR-0064 decision 10), when a new process starts, then it classifies short
-  low-headroom terminations as inference OOM and steps down; given two such
-  terminations within 60 s, then ML pauses for that page, while a long
-  screen-lock suspension marker does not step down.
+  storing `kern.bootsessionuuid`, active `load | decode` phase, monotonic
+  timestamp, and optional `lastAvailableMemoryBytes`, excluding screen-lock /
+  iOS suspension / reboot kills and ignoring `0`/`UINT64_MAX` on macOS without
+  async `MetricKit` in `.appex`, ADR-0064 decision 10), when a new process
+  starts, then it classifies short active-phase terminations (`0 <= elapsed <= 120 s`
+  with matching `kern.bootsessionuuid`, even when `lastAvailableMemoryBytes > 32 MiB`)
+  as inference OOM and steps down; given two such terminations within 60 s,
+  then ML pauses for that page, while a long screen-lock suspension marker or
+  macOS `0`/`UINT64_MAX` does not step down.
 - **B4.** Given a decode failure, and separately a non-finite readout, when
   an item is decided, then it fails open and stays visible, the context is
   cleared and the item is retried once at the next level.

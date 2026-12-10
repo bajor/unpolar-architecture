@@ -2,7 +2,7 @@
 id: "020a"
 trail: C
 repository: et/unpolar/unpolar
-depends_on: ["019"]
+depends_on: ["019", "017a"]
 status: Planned
 ---
 # 020a. Qualify isolated Safari fixture access
@@ -25,9 +25,9 @@ status: Planned
    permission across runs, and never `0.0.0.0`, which triggers an iPadOS
    **Local Network** permission prompt blocking unattended `device-lab` runs —
    requiring no LAN IP, no custom root CA, and surviving unplugged
-   battery runs in `079`), test catalog/manifest (including `"storage"` permission for
-   trusted-context `browser.storage.session`, a Debug/Test-only launch-argument
-   App Group temp-directory override for unsigned macOS XCUITest on hosted
+   battery runs in `079`), test catalog/manifest (`"manifest_version": 3`,
+   `"permissions": ["nativeMessaging", "storage", "tabs"]`, `"background": { "scripts": ["background.js"], "persistent": false }`,
+   a Debug/Test-only launch-argument App Group temp-directory override for unsigned macOS XCUITest on hosted
    `macos-26-medium`, and a Debug/Test-only exception
    for `http://127.0.0.1/*` in `SITE-01`, which enforces HTTPS-only in Release)
    and synthetic pages. Verify that Safari's one-time loopback permission

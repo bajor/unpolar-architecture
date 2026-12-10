@@ -34,12 +34,14 @@ status: Planned
    executor so newly added sites clear their "New" badge without committing a
    preferences revision.
    Preserve unknown future IDs as inactive.
-3. Report typed `SiteStatus` (`Paused(locked | agreementMissing | filteringOff | settingsPending | needsPreparation | warmingUp)`,
+3. Report typed `SiteStatus` (`Paused(locked | storageError | agreementMissing | filteringOff | settingsPending | needsPreparation | warmingUp)`,
    serving `Paused(warmingUp)` directly from the JS `background` local `warmingUp` flag
-   when `023` confirms Safari serializes `sendNativeMessage`, and `Paused(locked)`
-   on `NSFileReadNoPermissionError` 257),
-   `Off` ordered before `ModelUnavailable(ModelUnavailableReason)`, and
-   `Degraded(DegradedReason)` from [section 7](../../07-module-catalog-contracts.md#important-boundaries)
+   when `023` confirms Safari serializes `sendNativeMessage`, `Paused(locked)`
+   on `NSFileReadNoPermissionError` 257 on any `Sensitive/` store, and
+   `Paused(storageError)` on corrupt store / unknown schema version per `058`),
+   `Off` ordered before `ModelUnavailable(ModelUnavailableReason)` (`memory | thermal | lowPowerMode | repeatedCrashes | slowDevicePause | noMetal | invalidArtifact`), and
+   `Degraded(extractionBroken | slowDevice | memoryPressure)` using `ModelReadiness`
+   (`shared/contracts`) from [section 7](../../07-module-catalog-contracts.md#important-boundaries)
    and [section 30.6](../../30-inference-placement.md#306-lifecycle-fallback-and-recovery)
    (emitting typed enum cases and parameters such as `activeQuestions` over
    IPC, localized on the JS/SwiftUI UI side rather than sending raw English
@@ -63,7 +65,7 @@ Unspecified defaults return to task 001.
 ## Acceptance
 
 One revisioned state determines R1 filtering activation and typed `SiteStatus`
-(including `Paused(locked | needsPreparation | warmingUp)` and `Off` before
+(including `Paused(locked | storageError | needsPreparation | warmingUp)` and `Off` before
 `ModelUnavailable(ModelUnavailableReason)`) consistently for
 both UIs, with explicit stale-write handling, every site on by default and no
 lost explicit off.

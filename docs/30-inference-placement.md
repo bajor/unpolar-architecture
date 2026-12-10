@@ -306,7 +306,7 @@ Safari; rule 3 does not depend on it.
 5. Correctness rests on the background's and the content script's token
    checks. The handler's checks only save decodes and latency.
 
-**Trace [design choice, example].** One Safari window `W` on the floor
+**Trace [design choice, historical `floor-iphone` example, pre-`ADR-0065`].** One Safari window `W` on the optional floor
 iPhone, about 2.1 s per item with one question in a sustained session
 (29.9.1), the default 5 s timeout. Tab A is active under token t1, with a1
 to a4 visible and a5, a6, the only posts below, the lookahead. Tab B was
@@ -391,7 +391,9 @@ forbids ([section 29.2](29-device-performance.md#292-measured-facts)).
 **How the Mac runtime dispatches to the GPU [design choice].** The
 `macos-decision` envelope's `gpu_offload` block builds these
 `RuntimeSettings`, and nothing else sets them: `llama_model_params.devices`
-holds only the Metal device, `n_gpu_layers` is -1, which the pinned header
+holds only the Metal device (`[metal, NULL]`, or `devices = NULL` with
+`n_gpu_layers = -1` and `cb_eval` placement verification only if probe `069p`
+proves Qwen3.5 requires CPU op fallback), `n_gpu_layers` is -1, which the pinned header
 defines as all layers, `split_mode` is `LLAMA_SPLIT_MODE_NONE` with
 `main_gpu` 0, and the context sets `offload_kqv` and `op_offload` on
 **[verified, the pinned `llama.h`]**. `load_mode` stays `MMAP` and
@@ -708,8 +710,7 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    Reuse and invalidation follow [section 7](07-module-catalog-contracts.md#common-contract-vocabulary):
    threshold and hiding-set changes reuse; prompt changes ask again.
 8. **Fit [design choice].** The limits of item 9 and `min_post_token_allowance`
-   (`600` `pico-t` tokens in `perf/budgets.yaml`, covering 551-token 1,200-char
-   PL prose) bound the longest allowed prompt at filter-save time
+   (`600` tokens of the device's active tokenizer in `perf/budgets.yaml` — `pico-t` / `n_ctx = 1,024` on iOS/iPadOS, covering 551-token 1,200-char PL prose; `basal-omni-pico` / `n_ctx = 2,048` on macOS) bound the longest allowed prompt at filter-save time
    (`PromptFitPort` rejects any filter where
    `template + filter + prefill > n_ctx - min_post_token_allowance`), and a
    model whose `n_ctx` cannot hold `min_post_token_allowance` plus the longest
@@ -809,17 +810,25 @@ is unavailable. This check uses no model decode or network call.
 next process:
 
 1. Before each item, the handler writes a non-sensitive atomic in-flight marker
-   (PID, kernel start time, profile, step-down level, monotonic timestamp,
+   (PID, kernel start time, `kern.bootsessionuuid`, active phase `load | decode`, profile, step-down level, monotonic timestamp,
    optional `lastAvailableMemoryBytes: UInt64?` from `os_proc_available_memory()` on iOS/iPadOS or `task_vm_info.limit_bytes_remaining` on macOS) with `NSFileProtectionCompleteUntilFirstUserAuthentication`
    to the App Group container and removes it after the reply (so screen-locking
-   during a decode never prevents marker cleanup). On macOS, a `SIGTERM` handler
-   also cleans up the active marker on graceful Safari quit so normal quits are
-   never misclassified as OOM/crashes (Jetsam `SIGKILL` bypasses signal handlers).
+   during a decode never prevents marker cleanup). On macOS, graceful Safari quits
+   clean up the active marker via `DispatchSource.makeSignalSource(signal: SIGTERM)`
+   (with `signal(SIGTERM, SIG_IGN)`) or async-signal-safe C `unlink(2)` on a
+   pre-allocated path (never Foundation `FileManager` inside a raw `signal()`
+   handler) so normal quits are never misclassified as OOM/crashes (Jetsam
+   `SIGKILL` bypasses signal handlers).
 2. A new process that finds a marker from another PID classifies it
-   synchronously using explicit numeric heuristics (`elapsed <= 120 s` between
-   marker timestamp and recovery start, excluding long screen-lock/idle
-   suspension gaps, and on iOS `lastAvailableMemoryBytes < 32 MiB` when available;
-   [ADR-0064](adr/0064-architecture-review-hardening.md)),
+   synchronously using explicit numeric heuristics (matching
+   `kern.bootsessionuuid`, active `load | decode` phase, and
+   `0 <= elapsed <= 120 s` between marker timestamp and recovery start, excluding
+   negative post-reboot elapsed values and long screen-lock/idle suspension
+   gaps; on iOS/iPadOS `lastAvailableMemoryBytes < 32 MiB` is recorded as a
+   corroborating signal rather than a hard prerequisite so cold-load `~177 MiB`
+   and post-load `~72 MiB` Jetsam kills are not missed, and on macOS
+   `task_vm_info.limit_bytes_remaining` values of `0` or `UINT64_MAX` are ignored
+   as "no Jetsam cap"; [ADR-0064](adr/0064-architecture-review-hardening.md)),
    never blocking the `.appex` hot path on asynchronous `MetricKit` delivery
    (which `29.10` keeps solely for containing-app diagnostics).
    Only confirmed inference crashes step down one level (29.9); two within

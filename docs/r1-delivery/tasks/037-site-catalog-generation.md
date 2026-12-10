@@ -24,9 +24,11 @@ status: Planned
    and the local plugins' `features/content-filtering/sites/<id>/plugin.json`
    files into `shared/contracts/sites/catalog.json` ([example](../../specs/site-catalog.example.json), recording each pattern's
    canonical `RegistrableDomain` from the bundled PSL snapshot and applying
-   `canonical_domain_aliases` such as `{"twitter.com": "x.com"}`) and the
-   extension manifest (rejecting any
-   `optional_host_permissions` in R1,
+   `canonicalDomainAliases` such as `{"twitter.com": "x.com"}`) and the
+   Manifest V3 extension manifest (`"manifest_version": 3`,
+   `"permissions": ["nativeMessaging", "storage", "tabs"]`,
+   `"background": { "scripts": ["background.js"], "persistent": false }`,
+   rejecting any `optional_host_permissions` in R1,
    [ADR-0064](../../adr/0064-architecture-review-hardening.md)). Qualify the
    generator with a fixture `plugin.json`; the live catalog stays empty until
    task 045a bundles `x` and `instagram`

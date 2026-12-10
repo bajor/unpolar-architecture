@@ -87,7 +87,7 @@ On battery over wireless debugging:
   settings, PID and start time, kernel peak, latencies, outputs-finite flag.
 - A Buildkite annotation table.
 - When a value will be used in `perf/budgets.yaml` or the ledger: a measurement
-  record under `docs/measurements/` (outside read-only `docs/architecture/`),
+  record under `performance/measurements/` (outside read-only `docs/architecture/`),
   then a protected change.
 
 ## Never

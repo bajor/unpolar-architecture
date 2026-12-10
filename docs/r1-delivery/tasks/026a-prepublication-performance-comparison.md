@@ -42,7 +42,9 @@ status: Planned
    `skills.lock.json` (`local_skills`) from the
    `agents/unpolar/.agents/skills/device-perf/SKILL.md` draft for the physical
    `floor-mobile` + `floor-mac` qualification flow (`079` extends it for
-   `PERF-01`/`PERF-02`).
+   `PERF-01`/`PERF-02`), and register `.agents/skills/device-perf/**` in
+   `tools/repo/protected-paths.yaml` under `verification_skills` (`SKL-02` /
+   `POL-01`).
 
 ## Verification and evidence
 

@@ -2,9 +2,12 @@
 type: ADR
 status: Proposed
 amends: "0035 (redaction leaves names, so an imported document can store one)"
-amended_by: "0064 (deferred until after the talk with Premium collection; section 31.2)"
+amended_by: "0055 (inference-only R1 until DSS 2027), 0058 (Premium-only collection and training in R2+), 0064 (deferred until after the talk with Premium collection; section 31.2)"
 ---
 # ADR-0046: Redaction also removes handles and the names Apple's tagger finds
+
+**Amended on 2026-12-06–09 by [ADR-0055](0055-inference-only-until-dss-2027.md), [ADR-0058](0058-premium-collection-and-training.md), and [ADR-0064](0064-architecture-review-hardening.md):**
+all collection and on-device redaction wait for R2+ Premium after DSS 2027 (`R1` performs inference only with zero redaction or stored post text).
 
 ## Context
 

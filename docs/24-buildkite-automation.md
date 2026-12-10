@@ -182,7 +182,7 @@ worker, required device, GUI session, signing route or authorized diagnostic acc
 blocks its consuming gate. The signing worker never executes unreviewed PR code.
 Task 017a also qualifies the executor's pre-publication invocation on the lab host
 as the approved agent user. Both that invocation and CI acquire one shared OS lock
-per physical device; queue concurrency is not a substitute for local/CI exclusion.
+per physical device via the canonical CLI wrapper `tools/device-lock acquire --device <floor-mobile|floor-mac> -- <command>` (advisory `flock`/`fcntl` lock under `/tmp/unpolar-device-locks/<device>.lock`); queue concurrency is not a substitute for local/CI exclusion.
 
 ## 24.4 Protected-path block
 

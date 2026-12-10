@@ -2,7 +2,7 @@
 id: "061b"
 trail: H
 repository: et/unpolar/unpolar
-depends_on: ["061a", "075"]
+depends_on: ["061d", "075"]
 owner_gate: true
 status: Planned
 ---
@@ -21,7 +21,7 @@ superlogical.com. This card moves them into the product repository.
 - [Agent protocol](../agent-protocol.md)
 - [Task P11](P11-typography-tokens-and-visual-check.md) (token source and
   `make visual-check`), [task P12](P12-per-app-visual-review.md) (review
-  criteria) and [task 061a](061a-project-website.md) (the `website` module)
+  criteria), [task 061a](061a-project-website.md) and [task 061d](061d-polish-website-and-basal-credits.md) (the `website` module, including `/pl/` and `basal` credits)
 - STYLE-01, WEB-01 and GEN-01 in the [gate catalog](../../20-enforcement.md#203-gate-catalog)
 - `STYLE.md`, `scripts/check_style.py` and their tests in
   `github.com/bajor/unpolar`
@@ -35,7 +35,7 @@ superlogical.com. This card moves them into the product repository.
    (the popup and the in-page dim and reveal controls) and `website/` import.
    GEN-01 checks the generated files.
 2. Extend `make visual-check` (advisory/nightly `STYLE-01` per ADR-0064;
-   already checking Swift UI and extension CSS from P11) to `website/`
+   already checking Swift UI and extension CSS from P11) to `website/` (covering both EN `/` and `/pl/` from `061d`)
    with the cases of STYLE-01: every `font-family` is the font token or `inherit`,
    every `font-size` is a size token or `inherit`, no colour literal appears
    outside the generated tokens, a universal rule makes browser defaults
@@ -44,7 +44,7 @@ superlogical.com. This card moves them into the product repository.
    does not parse, or an at-rule the check does not know, fails.
 3. Count tokens across the extension and the website together: a token both
    use counts once, and together they stay within the limits.
-4. Give the build that task 061a prepared the generated tokens, remove legacy
+4. Give the build that tasks 061a and 061d prepared the generated tokens, remove legacy
    JavaScript and Playwright files on `github.com/bajor/unpolar` `main`
    (`site/*.js`, `site/vendor/p5.min.js`, `LICENSE-p5.js.txt`,
    `playwright.config.js`, `tests/browser/*`), update its `Makefile`/CI to run

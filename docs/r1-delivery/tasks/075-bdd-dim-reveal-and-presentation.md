@@ -122,9 +122,10 @@ On disposable branches:
   or ignore `updateWaitSettings`: B10 fails.
 - Lose revealed-item state across service-worker restart or ignore `remainingMs`/`deferred`: B11 fails.
 - Keep stale dim overlays when the 5-field `combined effective revision` advances: B12 fails.
+- Leave dimmed items visible only after manual reveal or fail to clear dimming via `stopAndReveal` when `activeQuestions -> 0`: B13 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B12, A1, A2 and the deviations above. B8 checks task 072a's handler rules,
+B13, A1, A2 and the deviations above. B8 checks task 072a's handler rules,
 which have no observation point before this task sends activation tokens.

@@ -12,8 +12,8 @@ rule: sum(engine steady) + max(engine transient) <= engine_peak_mb; engine_peak_
 profiles:
   ios-decision:
     model_artifact_mb: 600
-    min_post_token_allowance: 600  # minimum state-token budget guaranteed for standalone decisions check/bench/ (mirrors product perf/budgets.yaml)
-    max_filter_tokens: 344         # standalone filter-tail budget (excluding ~37-80 template tokens) so template + maxStateTokens (600) + filter_tail <= n_ctx (1024)
+    min_post_token_allowance: 600           # minimum state-token budget guaranteed for standalone decisions check/bench/ (mirrors product perf/budgets.yaml)
+    max_empty_state_prompt_tokens: 424      # exact PromptFitPort cap = n_ctx (1024) - min_post_token_allowance (600) for rendered template + filter + prefill
     artifact_cap_basis: design choice 2026-11-20, holds pico-t at Q8_0 (575619136 bytes measured, M-2026-11-24); also bounds the trim cut-off from above, since a 100,000-token trim is 643051712 bytes; lowered by the spike if a student is chosen
     engine_peak_mb: {value: null, cites: null, ledger_sum_mb: 119.2}
     engine_load_increment_bytes: {value: null, preliminary: 110230000, cites: docs/measurements/2026-12-09-review-measurements/index.md}  # bare engine delta (bench_peak - idle_baseline) finalized in task 078; product finalizes incremental_load_reservation_bytes in task 072a
@@ -127,8 +127,8 @@ profiles:
         source: measured M-2026-11-27 as the gap between the declared entries (105.78 MB) and the 119.16 MB peak on the floor iPhone at s512 n_ubatch 64 in an app process (ADR-0064); n_ubatch 128 (127.68 MB) is dropped as an R1 candidate; M-2026-12-09 33.4 measured the real Safari handler on the required mobile floor (floor iPad, ADR-0065) at 113.13 MB (107.89 MiB) peak (5.5 MiB lower than the iPad app process); re-measured through production Swift BasalRuntime in the qualifying tier
   macos-decision:
     model_artifact_mb: 900
-    min_post_token_allowance: 600  # minimum state-token budget guaranteed for standalone decisions check/bench/
-    max_filter_tokens: 1368        # standalone filter-tail budget (excluding ~37-80 template tokens) so template + maxStateTokens (600) + filter_tail <= n_ctx (2048)
+    min_post_token_allowance: 600           # minimum state-token budget guaranteed for standalone decisions check/bench/
+    max_empty_state_prompt_tokens: 1448     # exact PromptFitPort cap = n_ctx (2048) - min_post_token_allowance (600) for rendered template + filter + prefill
     engine_peak_mb: {value: null, cites: null, ledger_sum_mb: 323.6}
     engine_load_increment_bytes: {value: null, preliminary: 323624632, cites: docs/measurements/2026-11-11-extension-model-load/index.md}  # preliminary ledger sum until task 078 measures handler_peak - idle_handler_baseline on floor-mac
     envelope:
@@ -152,7 +152,7 @@ profiles:
       backend: metal
       metal: required
       gpu_offload:
-        devices: [metal]
+        devices: [metal]  # strict [metal, NULL] in llama.h; or devices: null with n_gpu_layers: -1 + cb_eval check only if 069p proves Qwen3.5 needs CPU op fallback
         n_gpu_layers: -1
         split_mode: none
         main_gpu: 0

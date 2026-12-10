@@ -38,8 +38,8 @@ on-device inference, with direct upstream links.
    - Add a clean, accessible HTML/CSS language switch (`EN` / `PL`) in the
      header of every page plus `<link rel="alternate" hreflang="en|pl">` links
      pointing between each EN page and its `/pl/` counterpart — using zero
-     JavaScript, zero cookies, and zero external requests, and sharing `061b`'s
-     single house style (`STYLE-01`).
+     JavaScript, zero cookies, and zero external requests, and ready for `061b`'s
+     unified single house style (`STYLE-01`).
 2. **Explicit `basal` credits and links (in both EN and PL):**
    - Add a visible **Credits** (*Podziękowania*) section surfaced on the site
      (*How it works* / *Jak to działa* and *Licenses* / *Licencje*, plus a short
@@ -87,8 +87,8 @@ shell fixtures, no external Gherkin runner):
   `https://huggingface.co/Remek/basal-omni-pico-GGUF`; removing any credit link
   fails `WEB-01`.
 - **B4 (Static hygiene & house style):** Scanning both `/` and `/pl/` confirms
-  zero `<script>`, zero forms/embeds/cookies, zero third-party host loads, and
-  `make visual-check` (`STYLE-01`) passes across both languages.
+  zero `<script>`, zero forms/embeds/cookies, and zero third-party host loads
+  (followed by `061b`'s unified `make visual-check` / `STYLE-01` pass across EN, `/pl/`, and `075`).
 
 ## Architecture checks
 

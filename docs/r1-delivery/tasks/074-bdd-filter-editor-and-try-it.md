@@ -68,11 +68,6 @@ also carry `@REQ-AGENCY`.
 - **B9.** Given a saved filter for a domain no site covers, when the editor
   opens, then it is listed inactive under "No site covers this domain", and
   the user can delete it there.
-- **B19.** Given an active saved filter for a covered domain (`x.com`), when the
-  user switches that filter off in the editor, then `SetFilterActive(false)`
-  persists it inactive while keeping its questions intact; when the user deletes
-  that active filter after confirmation, then `RemoveFilter` deletes it cleanly
-  without affecting `instagram.com` (`@REQ-AGENCY`).
 - **B10.** Given no text, when the user opens Try it on a filter, then it
   asks for a text to try, and the model is asked nothing.
 - **B11.** Given a filter with the answers yes, no and maybe and only yes
@@ -134,6 +129,11 @@ also carry `@REQ-AGENCY`.
   `NeedsPreparation` recovery banner are wired to `072a`'s `ModelPreparation`
   port, **"Try it"** stays disabled until preparation succeeds, and retrying
   after a transient failure completes preparation and dismisses the banner.
+- **B19.** Given an active saved filter for a covered domain (`x.com`), when the
+  user switches that filter off in the editor, then `SetFilterActive(false)`
+  persists it inactive while keeping its questions intact; when the user deletes
+  that active filter after confirmation, then `RemoveFilter` deletes it cleanly
+  without affecting `instagram.com` (`@REQ-AGENCY`).
 
 ## Architecture checks
 
@@ -176,9 +176,13 @@ On disposable branches:
   or complete hiding set: B15 fails.
 - Drop real-time EN/PL character-set validation on criterion/answer typing: B16
   fails.
+- Drop the active-model provenance row or `NeedsPreparation` recovery banner
+  in the app shell: B17/B18 fail.
+- Keep inference running or leave `instagram.com` affected after disabling or
+  deleting an active `x.com` filter in the editor: B19 fails.
 
 ## Acceptance
 
-The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to B18, A1 to A3 and the deviations above. The covered item is dimmed on the
+The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to B19, A1 to A3 and the deviations above. The covered item is dimmed on the
 page only from task 075, which sends the presentation commands, and 075-bdd
 B1 checks that dim.

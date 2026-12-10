@@ -63,19 +63,22 @@ also carry `@REQ-AGENCY`.
   `QuestionDefinition` of an `AddFilter` command, then the construction is
   refused naming its limit, and the filter revision is unchanged. A realistic
   max-length draft whose worst-case post allowance after header/question/tail
-  is `>= min_post_token_allowance` (`600` `pico-t` tokens) is accepted via
+  is `>= min_post_token_allowance` (`600` tokens of the active tokenizer:
+  `pico-t` on iOS/iPadOS, `basal-omni-pico` on macOS) is accepted via
   `PromptFitPort`, while an adversarial Polish-diacritic draft leaving fewer than
   `min_post_token_allowance` tokens for the post is refused naming `DEC-02` /
   `BUDGET-04` even within the character limit (ADR-0064 decision 6).
 - **B7.** Given X (`x.com` with canonical alias `twitter.com -> x.com`,
   ADR-0064 decision 13) with an active filter for `x.com` and Instagram
-  (`instagram.com`) with a switched-off filter, when the handler serves task
-  072a's `InferencePort` for a page on `x.com` or `twitter.com`, then
-  `InferencePort` receives the request's `site`, canonical domain, and
-  `contextRevision`, a fake `DecisionEngine` at the pinned package's boundary
-  receives per item only `stateText`, the `x.com` filter's `PromptQuestion`s,
-  and `modelTuple` (profile + artifact identity), and for a page on
-  `instagram.com` neither receives a request.
+  (`instagram.com`) with a switched-off filter, when `EvaluatePresentation`
+  (`content-filtering`) resolves the page's canonical domain (`x.com`) and calls
+  task 072a's `InferencePort` for a page on `x.com` or `twitter.com`, then
+  `InferencePort` receives `(item: BoundedItem, siteId: SiteId, maxStateTokens: Int, modelTuple: ModelTuple)`
+  (carrying `itemDigest`, `contextRevision`, and `normalizationRevision` inside
+  `BoundedItem`, without `canonical domain`), a fake `DecisionEngine` at the
+  pinned package's boundary receives per item only `stateText`, the `x.com`
+  filter's `PromptQuestion`s, and `modelTuple` (profile + artifact identity),
+  and for a page on `instagram.com` neither receives a request.
 - **B8.** Given a `DomainFilter` with the answers yes, no and maybe that hides on
   maybe, when an `EditQuestion` command
   moves maybe to the first place and changes its text, then that answer is still
@@ -158,6 +161,6 @@ On disposable branches:
 
 ## Acceptance
 
-The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to B13, A1 to A4 and the deviations above. B6 takes its limits from
+The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to B14, A1 to A4 and the deviations above. B6 takes its limits from
 [section 7](../../07-module-catalog-contracts.md#common-contract-vocabulary);
 B7 and B9 check task 072a's port, unobservable before this task adds filters.

@@ -42,9 +42,10 @@ Every behavioral check carries `@task-069`; B1 to B4 and B6 to B8 also carry
 - **B5.** Given a valid envelope, when `RuntimeSettings` are built for each
   profile, then every setting equals the envelope's value.
 - **B6.** Given `macos-decision` envelopes whose `gpu_offload` names a
-  device other than the Metal device, sets `n_gpu_layers` other than -1 or
-  turns `offload_kqv` off, one per fixture, when `RuntimeSettings` are built
-  from each, then each is refused (PERF-08).
+  device other than the Metal device (unless `069p` proved Qwen3.5 requires
+  `devices = NULL` with `n_gpu_layers = -1` and `cb_eval` verification), sets
+  `n_gpu_layers` other than -1 or turns `offload_kqv` off, one per fixture,
+  when `RuntimeSettings` are built from each, then each is refused (PERF-08).
 - **B7.** Given the Mac runtime and a fake llama.cpp boundary whose device
   list holds no Metal device, when a tiny fixture model is loaded, then the
   load is refused and the boundary receives no model load, so no layer runs

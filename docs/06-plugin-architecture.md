@@ -42,6 +42,11 @@ Decision records: [ADR-0028](adr/0028-site-plugins-and-site-choice.md),
 **[verified]** Safari Web Extensions have a containing app and native extension.
 The supported message path is content script, background/extension page, then
 native app extension. The containing iOS app is not an arbitrary RPC server.
+In R1, `manifest.json` uses Manifest V3 with `"manifest_version": 3`,
+`"permissions": ["nativeMessaging", "storage", "tabs"]`, and
+`"background": { "scripts": ["background.js"], "persistent": false }`
+(nonpersistent MV3 event page; `"nativeMessaging"` is required for
+`browser.runtime.sendNativeMessage`).
 [Apple messaging](https://developer.apple.com/documentation/safariservices/messaging-between-the-app-and-javascript-in-a-safari-web-extension).
 
 **[verified]** iOS backgrounds are nonpersistent; restart-safe listeners and
@@ -102,7 +107,7 @@ Legend: --> bounded typed message; [ ] adapter or process
 
 | Plugin | Matches | Items it reads | Release |
 |---|---|---|---|
-| `x` | `https://x.com/*`, `https://mobile.x.com/*`, `https://www.x.com/*`, `https://twitter.com/*` (`canonical_domain_aliases: {"twitter.com": "x.com"}`, [ADR-0064](adr/0064-architecture-review-hardening.md)) | Post text | R1 |
+| `x` | `https://x.com/*`, `https://mobile.x.com/*`, `https://www.x.com/*`, `https://twitter.com/*` (`canonicalDomainAliases: {"twitter.com": "x.com"}`, [ADR-0064](adr/0064-architecture-review-hardening.md)) | Post text | R1 |
 | `instagram` | `https://www.instagram.com/*`, `https://instagram.com/*` (Home feed and single-post permalinks only; Explore/Profile grids excluded, [ADR-0064](adr/0064-architecture-review-hardening.md)) | Post captions (`EmptyText` skips without `Degraded`) | R1 ([ADR-0062](adr/0062-r1-bundles-x-and-instagram.md)) |
 | `youtube` | `https://www.youtube.com/*`, `https://m.youtube.com/*` | Video titles and comment text | After R1, no release scheduled ([ADR-0062](adr/0062-r1-bundles-x-and-instagram.md)) |
 | Each later site | Declared in its `sites` entry | Declared in its `sites` entry | After R1, one at a time |
@@ -116,7 +121,7 @@ two plugins, re-extracting only if R2 imported-site publishing needs a
 separate repository; [ADR-0038](adr/0038-site-plugins-repository.md),
 [ADR-0064](adr/0064-architecture-review-hardening.md)). Each plugin is one
 directory: its `plugin.json` ([example](specs/plugin.example.json)), its TypeScript and its synthetic DOM fixtures.
-A `plugin.json` may declare `canonical_domain_aliases` (a JSON object mapping alias `RegistrableDomain` keys to canonical `RegistrableDomain` values, e.g., `{"twitter.com": "x.com"}`, never redundant subdomains) so one site does not split into duplicate filter slots. Through the
+A `plugin.json` may declare `canonicalDomainAliases` (a JSON object mapping alias `RegistrableDomain` keys to canonical `RegistrableDomain` values, e.g., `{"twitter.com": "x.com"}`, never redundant subdomains) so one site does not split into duplicate filter slots. Through the
 [SitePlugin contract](#siteplugin-contract) it supplies DOM knowledge only:
 which elements are items, their bounded text, their identity, and where the
 host dims each one and places its minus control. The host in
@@ -433,9 +438,9 @@ Legend: --> checked next, only when the previous condition holds
 5. **Status.** The native extension computes one `SiteStatus` per plugin of
    either kind with a pure function in `filter-settings`; the popup and the app only display
    it. `SiteStatus` is `Superseded(SiteId)`, `Unsupported(format)`,
-   `Paused(locked | agreementMissing | filteringOff | settingsPending | needsPreparation | warmingUp)`,
+   `Paused(locked | storageError | agreementMissing | filteringOff | settingsPending | needsPreparation | warmingUp)`,
    `Off`, `ModelUnavailable(ModelUnavailableReason)`, `NeedsSafariAccess`,
-   `Degraded(DegradedReason)` or `On`, decided in that order (`Off` precedes `ModelUnavailable` so an explicitly disabled site still shows `Off` during a memory/thermal/Low Power Mode pause; closed enum variants for `ModelUnavailableReason` and `DegradedReason` live in [section 7](07-module-catalog-contracts.md#important-boundaries)). `Paused(locked)` occurs when iOS/iPadOS file protection denies reading `Sensitive/` while the screen is locked (`NSFileReadNoPermissionError` 257, failing open without OOM step-down). `Unsupported` is a
+   `Degraded(DegradedReason)` or `On`, decided in that order (`Off` precedes `ModelUnavailable` so an explicitly disabled site still shows `Off` during a memory/thermal/Low Power Mode pause; closed enum variants for `ModelUnavailableReason` (`memory | thermal | lowPowerMode | repeatedCrashes | slowDevicePause | noMetal | invalidArtifact`) and `DegradedReason` (`extractionBroken | slowDevice | memoryPressure`) live in [section 7](07-module-catalog-contracts.md#important-boundaries)). `Paused(locked)` occurs when iOS/iPadOS file protection denies reading `Sensitive/` while the screen is locked (`NSFileReadNoPermissionError` 257, failing open without OOM step-down); `Paused(storageError)` occurs when stored files are corrupt or hold an unknown future schema version (`058`, failing open without wiping data). `Unsupported` is a
    saved document whose `format` this version does not read. `Degraded` means the plugin reported broken
    extraction on the current page (never emitted for `EmptyText` or out-of-scope
    Instagram views, ADR-0064); it dims nothing there. Safari denying
@@ -454,6 +459,7 @@ Legend: --> checked next, only when the previous condition holds
 | `On`, no active filter for this domain | "On. No active filters for this site, so nothing is dimmed." |
 | `On`, active filter with `N` questions (`1..3` iOS/iPadOS, `1..9` macOS) | "On. Questions active: N." |
 | `Paused(locked)` | "Paused while device is locked. Nothing is dimmed." |
+| `Paused(storageError)` | "Paused: unpolar settings could not be read. Open the unpolar app to reset or update." |
 | `Paused(needsPreparation)` | "Paused: open the unpolar app to prepare the on-device model." |
 | `Paused(warmingUp)` | "Warming up on-device model..." |
 | `Off` | "Off. unpolar reads nothing here." |
@@ -462,7 +468,8 @@ Legend: --> checked next, only when the previous condition holds
 | `Paused(filteringOff)` | "Paused: all filtering is off." |
 | `Paused(agreementMissing)` | "Paused: accept the agreement in the unpolar app." |
 | `Paused(settingsPending)` | "Paused while unpolar updates this site's settings." |
-| `Degraded(reason)` | "On, but unpolar cannot read this page. Nothing is dimmed." |
+| `Degraded(extractionBroken)` | "On, but unpolar cannot read this page. Nothing is dimmed." |
+| `Degraded(slowDevice | memoryPressure)` | "On (reduced rate: reason). Visible posts are still filtered." |
 | `Superseded(SiteId)` | "No longer runs: a built-in plugin took over this site. Remove it before importing a document for the hosts the built-in plugin does not cover." |
 | `Unsupported(format)` | "Needs a newer unpolar to read this site document." |
 

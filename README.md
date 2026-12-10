@@ -19,7 +19,8 @@ R1 is inference only, and collection, imported sites, model import, iCloud
 sync, export and training are deferred to the release after the talk
 ([ADR-0055](docs/adr/0055-inference-only-until-dss-2027.md)); after R1 the
 [optimization program](docs/34-inference-optimization.md) measures and
-improves the engine on the floor iPhone, card by card
+improves the engine on the required mobile floor device (`floor-mobile`,
+defaulting to iPad Air M3 per [ADR-0065](docs/adr/0065-single-mobile-floor-device.md)), card by card
 ([optimization backlog](docs/optimization-delivery/README.md)), with the
 owner's weekly plan and the measured trajectory published at
 <https://bajor.github.io/unpolar-performance/plan.html>. The history below
@@ -100,7 +101,7 @@ On 2026-12-10 [ADR-0065](docs/adr/0065-single-mobile-floor-device.md),
 finalized the two-device floor (`floor-mobile` + `floor-mac`), per-domain
 question caps (`3` on iOS/iPadOS, `9` on macOS), HTTPS XCFramework and GitHub
 Releases distribution in `github.com/bajor/unpolar-inference-releases`, the
-locked `1,200`-char / `2,400`-B storage window (`min_post_token_allowance: 512`),
+locked `1,200`-char / `2,400`-B storage window (`min_post_token_allowance: 600`),
 and the permanent live orchestrator role of `et/unpolar/unpolar-architecture`
 (which `et/unpolar/unpolar` imports read-only into `docs/architecture/` via
 `architecture.lock.json`, [roadmap](docs/25-roadmap.md)).
@@ -148,9 +149,9 @@ for the product monorepo,
 [agents/unpolar-inference/](agents/unpolar-inference/AGENTS.md) for the
 inference repository ([ADR-0037](docs/adr/0037-inference-repository.md)),
 [agents/unpolar-sites/](agents/unpolar-sites/AGENTS.md) for the sites
-repository ([ADR-0038](docs/adr/0038-site-plugins-repository.md)) and
+repository (deferred to R2+, [ADR-0038](docs/adr/0038-site-plugins-repository.md), [ADR-0064](docs/adr/0064-architecture-review-hardening.md)) and
 [agents/unpolar-training/](agents/unpolar-training/AGENTS.md) for the training
-repository ([ADR-0036](docs/adr/0036-separate-training-repository.md)); their
+repository (deferred to R2+, [ADR-0036](docs/adr/0036-separate-training-repository.md), [ADR-0055](docs/adr/0055-inference-only-until-dss-2027.md)); their
 paths mirror where they will live.
 
 ## Conventions

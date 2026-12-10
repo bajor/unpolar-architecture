@@ -15,6 +15,9 @@ root_set:
   - eslint.config.*
   - tsconfig*.json
   - .claude/**
+  - .agents/**
+  - project.yml
+  - "*.xcodeproj/**"
   - Makefile
   - modules.yaml
   - Package.swift

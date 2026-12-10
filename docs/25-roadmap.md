@@ -165,7 +165,8 @@ and neither is the project's one-time vocabulary trim of pico that produces the
 iOS default, which runs outside the app and outside the product repository:
 since [ADR-0055](adr/0055-inference-only-until-dss-2027.md) the inference
 repository produces that artifact for R1 (card 071), because R1 creates no
-training repository; the model-artifact pipeline validates it, and it is
+training repository; cards 071a and 072a fetch and validate it inline in
+`unpolar` and `unpolar-release` (`MODEL-02`, `decisions check`; `.buildkite/model-artifact.yml` activates in R2+), and it is
 referenced by digest, never committed (HYG-01).
 
 **[assumption / R1 blocker]** Compatible prebuilt defaults exist for both profiles.

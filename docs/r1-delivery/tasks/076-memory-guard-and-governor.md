@@ -30,10 +30,13 @@ status: Planned
    `UIApplication`, and checking `current_footprint` against
    `incremental_load_reservation_bytes` from `perf/memory-ledger.yaml` and
    `engine_load_increment_bytes` from `078`, section 29.9, never double-counting
-   `handler-baseline`, and admitting reload via `os_proc_available_memory()`
-   without manually terminating the `.appex` process if post-unload heap
-   fragmentation in a long-lived PID exceeds `130 MB` while
-   `os_proc_available_memory() >= 1.3 * reservation`),
+   `handler-baseline`, refusing unconditionally whenever
+   `incremental_load_reservation_bytes > cap`, requiring
+   `current_footprint + incremental_load_reservation_bytes <= cap` on first
+   load, and admitting reload after unload via `os_proc_available_memory() >= 1.3 * reservation`
+   without manually terminating the `.appex` process only while post-unload
+   heap fragmentation keeps `current_footprint <= 20 MB` (rejecting real leaks
+   above `20 MB` per section 29.9)),
    the headroom-based between-items
    thresholds of [ADR-0064](../../adr/0064-architecture-review-hardening.md)
    decision 2 (drop the result cache on `< 35 MB` available on iOS/iPadOS,
@@ -46,18 +49,24 @@ status: Planned
    screen locking never blocks cleanup, separate from `Sensitive/`
    `NSFileProtectionComplete` stores in card `031`) and the step-down levels
    so a new process that finds another PID's marker classifies it synchronously
-   via explicit numeric thresholds (`elapsed <= 120 s` between marker timestamp
-   and recovery start, and on iOS `lastAvailableMemoryBytes < 32 MiB` when
-   recorded from `os_proc_available_memory()`, or `task_vm_info.limit_bytes_remaining`
-   on macOS) **excluding** screen-lock / iOS suspension kills (plus a macOS
-   `SIGTERM` handler that removes the active marker on graceful Safari quit so
-   ordinary quits never trigger false OOM pauses, while Jetsam `SIGKILL` bypasses
-   handlers; never relying on async `MetricKit` inside `.appex`; ADR-0064
-   decision 10, section 30.6), and two such deaths within 60 s pause ML for
-   the page. Map
-   `NSFileReadNoPermissionError` (`NSCocoaErrorDomain` 257 when reading
-   `Sensitive/` `DecisionSettings` while screen-locked) to fail-open
-   `SiteStatus.Paused(locked)` without stepping down the OOM governor.
+   via explicit numeric thresholds (matching `kern.bootsessionuuid`, active
+   `load | decode` phase, and `0 <= elapsed <= 120 s` between marker timestamp
+   and recovery start, excluding negative post-reboot elapsed values and long
+   screen-lock / iOS suspension kills; recording `lastAvailableMemoryBytes < 32 MiB`
+   from `os_proc_available_memory()` on iOS as a corroborating signal rather
+   than a hard prerequisite so cold-load `~177 MiB` and post-load `~72 MiB`
+   Jetsam kills are not missed, and ignoring `task_vm_info.limit_bytes_remaining`
+   of `0` or `UINT64_MAX` on macOS) (plus a macOS `DispatchSource.makeSignalSource(signal: SIGTERM)`
+   with `signal(SIGTERM, SIG_IGN)` or async-signal-safe C `unlink(2)` cleanup
+   — never Foundation `FileManager` inside a raw `signal()` handler — so
+   ordinary graceful Safari quits never trigger false OOM pauses, while Jetsam
+   `SIGKILL` bypasses handlers; never relying on async `MetricKit` inside `.appex`;
+   ADR-0064 decision 10, section 30.6), and two such deaths within 60 s pause ML for
+   the page. Propagate `NSFileReadNoPermissionError` (`NSCocoaErrorDomain` 257)
+   when reading any `Sensitive/` store (`ConsentRecord`, `UserPreferences`,
+   `FilterRevision`, `DecisionSettings`, `DeviceSiteState`, `PreparationStamp`)
+   while screen-locked to fail-open `SiteStatus.Paused(locked)` without stepping
+   down the OOM governor.
    Include the latency step-down rule ([section 29.9](../../29-device-performance.md#299-runtime-governor))
    when `governor.consecutive_slow_items_max` (`3` consecutive items in
    `perf/budgets.yaml`) exceed the slow-item latency threshold (Level 1: visible

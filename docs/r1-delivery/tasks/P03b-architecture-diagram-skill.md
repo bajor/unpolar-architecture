@@ -29,7 +29,7 @@ an advisory leaf after `019` (once SwiftPM and TypeScript manifests exist).
   [`backnotprop/pstack`](https://github.com/backnotprop/pstack)
   `skills/create-verification-skill` **[verified, 2026-11-27 UTC]**.
 - P03a: SKL-02. Add the new skill's path to `verification_skills`.
-- 010 and 019: DEP-01 manifest extraction across SwiftPM (`017`/`018`) and
+- 017 and 019: DEP-01 manifest extraction across SwiftPM (`017`/`018`) and
   TypeScript (`019`).
 
 ## Deliver

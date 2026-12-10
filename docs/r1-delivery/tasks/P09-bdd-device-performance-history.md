@@ -70,9 +70,10 @@ Every behavioral check carries `@task-P09`; B1 and B3 also carry `@REQ-EFFICIENC
 - **A1.** Given the records under `performance/measurements/` and the
   profile files under `performance/profiles/`, when they are searched, then
   none holds a device identifier, file path or UUID.
-- **A2.** Given `performance/measurements/`, when OWN-01 and
-  `check-changelog` classify it, then it is a `docs` evidence module whose
-  files need no changelog entry.
+- **A2.** Given `performance/`, when OWN-01 and `check-changelog` classify it,
+  then `id: performance` (`path: performance`) is a single `docs` evidence
+  module covering both `performance/measurements/` and `performance/profiles/`
+  whose files need no changelog entry.
 - **A3.** Given section 29.8.1, the PERF-09 row of the catalog and the root
   `AGENTS.md`, when they are read, then each preserves the `docs-only`
   not-applicable exclusion and scopes physical runs to `main`, nightly,

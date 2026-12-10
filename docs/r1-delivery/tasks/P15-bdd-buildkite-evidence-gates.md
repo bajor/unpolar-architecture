@@ -46,8 +46,10 @@ Every behavioral check carries `@task-P15`.
 - **B5.** Given the `device-lab` step template (`017b` activates live queue
   execution), when it generates selections for delivered workload cases and
   `@device` tests of the affected closure, then the generated command template
-  includes task `017a`'s per-device OS lockfile acquisition for each device it
-  uses (live lockfile execution is tested in `017a` and `017b` B2).
+  includes the canonical per-device OS lockfile wrapper
+  (`tools/device-lock acquire --device <floor-mobile|floor-mac> -- ...` from
+  [section 24.3](../../24-buildkite-automation.md#243-queues-and-hardware);
+  live `017a` execution is tested in `017a` and `017b` B2).
 - **B6.** Given fixture changes to a module that has a `@device` test and to
   one that has none, when the `device-lab` selection command lists what it will
   run, then it selects only that module's `@device` tests (`BDD-01`).
@@ -58,8 +60,9 @@ Every behavioral check carries `@task-P15`.
   task P14 `make` target, and the pipeline files hold no check logic.
 - **A2.** Given the `device-lab` step template, when its queue and target are
   read, then it targets the `device-lab` queue (activated in `017b`), and
-  exclusion comes from the shared OS per-device lockfile (`017a`), not Buildkite
-  concurrency alone.
+  exclusion comes from the canonical `tools/device-lock` wrapper
+  ([section 24.3](../../24-buildkite-automation.md#243-queues-and-hardware)),
+  not Buildkite concurrency alone.
 
 ## Seeded deviations
 

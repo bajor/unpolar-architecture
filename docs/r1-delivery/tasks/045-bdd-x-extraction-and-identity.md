@@ -34,11 +34,14 @@ Every check carries `@task-045` and `@REQ-SITE-CHOICE`.
   the plugin extracts each post, then it returns that post's body text and
   identity and nothing from a neighboring post.
 - **B2.** Given a post with its author, handle, avatar, timestamp, engagement
-  counts, X repost social-context banner (`"<User> reposted"`), Instagram
-  carousel controls (`1/5`, `Next`, `Previous`, `Audio`), and reply target, when
-  it is extracted, then none of them appears in the result; and given an X Quote
-  Tweet, when it is extracted, then outer and quoted post body texts are
-  concatenated with `\n---\n` within `storage_char_limit` / `item_text_byte_cap`.
+  counts, X repost social-context banner (`"<User> reposted"` and `lang="pl"`
+  `"<User> przekazał dalej"`), Instagram carousel controls (`1/5`, `Next`/`Dalej`,
+  `Previous`/`Wstecz`, `Audio`/`Dźwięk`), and reply target across both `lang="en"`
+  and `lang="pl"` DOM fixtures, when it is extracted, then none of them appears
+  in the result (excluded via structural/`data-testid`/ARIA roles, never English
+  string heuristics); and given an X Quote Tweet, when it is extracted, then
+  outer and quoted post body texts are concatenated with `\n---\n` within
+  `storage_char_limit` / `item_text_byte_cap`.
 - **B3.** Given a post longer than `item_text_byte_cap`, when it is
   extracted, then the returned text holds at most the cap.
 - **B4.** Given a post whose representation is missing, and one whose
@@ -66,10 +69,14 @@ Every check carries `@task-045` and `@REQ-SITE-CHOICE`.
   feed (including an X Repost repeating the same `/status/<id>` URL), when both
   are extracted, then their identities differ, because identity comes from the
   feed placement and session, never from a hash of the text.
-- **B7.** Given a manually revealed post on X (`"Show more"`) or Instagram
-  (`"... more"`), when expanding it emits a new `contentRevision` with the same
-  `itemId`, then `REQ-REVEAL-PRECEDENCE` keeps the post revealed (never re-dimming
-  it).
+- **B7.** Given a manually revealed post on X (`"Show more"` / `"Pokaż więcej"`)
+  or Instagram (`"... more"` / `"... więcej"`), including a permalink-less
+  Instagram sponsored card keyed via `WeakMap<Element, EphemeralItemId>`, when
+  expanding it emits a new `contentRevision` with the same `itemId`, then
+  `REQ-REVEAL-PRECEDENCE` keeps the post revealed (never re-dimming it); and
+  given non-feed routes (`/i/flow/login`, `/messages`, `/settings`, `/explore`
+  on X; `/accounts/*`, `/direct/*`, `/explore`, `/reels/`, `/stories/*` on
+  Instagram), when evaluated, then each returns `idle` rather than `Degraded`.
 
 ## Seeded deviations
 
@@ -78,6 +85,9 @@ On disposable branches:
 - Include the author's handle in the extracted text: B2 fails.
 - Fall back to the whole container's text for an ambiguous post: B4 fails.
 - Derive the identity from a hash of the text: A3 fails.
+- Filter social-context banners or carousel buttons via English literal strings
+  only (`lang="pl"` fixture fails), or emit `Degraded` on `/messages` /
+  `/direct/*` / `/reels/` non-feed routes: B2/B7 fail.
 
 ## Acceptance
 

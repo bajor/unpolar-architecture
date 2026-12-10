@@ -20,11 +20,13 @@ split into the state prefill and the question?
 
 ## Predict
 
-From [M-2026-11-27](../../measurements/2026-11-27-floor-iphone/index.md) and
-[M-2026-12-09](../../measurements/2026-12-09-review-measurements/index.md)
-(`floor-ipad` / `floor-mac` baselines):
-`c` about 225 to 270 ms, state prefill of 256 tokens about 1,070 to
-1,115 ms, `n_ubatch` 128 about 5% faster with one question. Write your own
+From [M-2026-12-09](../../measurements/2026-12-09-review-measurements/index.md)
+(`floor-ipad` / `floor-mac` baselines) and optional
+[M-2026-11-27](../../measurements/2026-11-27-floor-iphone/index.md):
+on required `floor-ipad`, state prefill of 256 tokens about `967 ms` and `c`
+about `192.5 ms`/question (and on optional `floor-iphone`, `c` about 225 to
+270 ms, state prefill of 256 tokens about 1,070 to 1,115 ms, `n_ubatch` 128
+about 5% faster with one question). Write your own
 numbers, and the result that would refute a linear `state_prefill(S)`.
 
 ## Deliver

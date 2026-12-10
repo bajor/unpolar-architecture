@@ -2,7 +2,7 @@
 id: "078"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["071", "017a"]
+depends_on: ["071"]
 status: Planned
 ---
 # 078. Run the qualifying tier of the decision-runtime spike
@@ -66,15 +66,26 @@ status: Planned
    `n_ubatch`, threads, `n_seq_max`, `n_outputs_max`, `state_reuse`, the
    engine peak, `engine_load_increment_bytes`, and the chosen iOS
    `model`, and record the per-item cost by number of filters for task 079. Then
-   generate and publish the finalized single-platform R1 bundled manifests (using
+   generate and publish the finalized `pico-t-derivation-record.json` (with
+   `parent_tuple_sha256` equal to the qualified Mac `tuple_sha256`, breaking
+   the pre-qualification `071` cycle per
+   [section 32.4](../../32-secure-training-model-delivery.md#324-signed-release-and-trust))
+   and the finalized single-platform R1 bundled manifests (using
    `secure-delivery.schema.json` `#/$defs/release` with `release_kind: "bundled-default"`,
    per-platform `blobs[]` including GGUF and `provenance_path`, `audience: "public"`,
    `trained_filters: []`, optional `key_id` and no R2 `release.sig` before
-   `MODEL-06`, binding `runtime_envelope_sha256`, `engine_load_increment_bytes`
-   / `ledger_load_increment`, and all pinned basal metadata files from
-   `Remek/basal-omni-pico` `f5984597` and `Remek/basal-omni-pico-GGUF`
-   `f13a8cd5`) for iOS `pico-t` (`ios-decision`) and macOS stock `pico`
-   (`macos-decision`) to `github.com/bajor/unpolar-inference-releases`.
+   `MODEL-06`, binding `input_contract_sha256`, `runtime_envelope_sha256`,
+   `derivation_recipe_sha256`, `min_app_version`, `min_os_versions`
+   (`["ios", "ipados"]` for `ios-decision`; `["macos"]` for `macos-decision`),
+   `engine_load_increment_bytes` / `ledger_load_increment`, and all pinned
+   basal metadata files from `Remek/basal-omni-pico` `f5984597` and
+   `Remek/basal-omni-pico-GGUF` `f13a8cd5`) for iOS `pico-t` (`ios-decision`)
+   and macOS stock `pico` (`macos-decision`) to
+   `github.com/bajor/unpolar-inference-releases` under the immutable release tag
+   `bundled-manifests-r1-c<ver>-r1` (incrementing `-r2` on republish) with
+   disjoint asset names `ios-decision.release.json`,
+   `ios-decision.provenance.json`, `macos-decision.release.json`,
+   `macos-decision.provenance.json`, and `pico-t-derivation-record.json`.
 
 ## Verification and evidence
 

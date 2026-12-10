@@ -236,8 +236,10 @@ closes, using what that loop's runs measured.
   ([section 18](../18-risks-and-unknowns.md)). Then `measure` writing records
   with the protected constants; a publication command on the Mac that runs
   `measure`, `check` and `package` itself (RUN-01); and the model-artifact
-  pipeline taking that release from the private repository to the floor
-  iPhone, iPad and Mac ([section 24.1](../24-buildkite-automation.md#241-pipelines)),
+  pipeline taking that release from the private repository to the two required
+  floor devices (`floor-mobile` and `floor-mac`,
+  [ADR-0065](../adr/0065-single-mobile-floor-device.md))
+  ([section 24.1](../24-buildkite-automation.md#241-pipelines)),
   ending with the owner's approval or rejection of the default. A model the
   app then bundles is published by track D's command before the app release
   that bundles it (MODEL-09).
@@ -245,7 +247,7 @@ closes, using what that loop's runs measured.
   on runs through `cluster`, whose study runs skipped it, before the first
   personal release; the app's `training-export` with its preview; the
   guide's example in the training repository's CI (TOOL-01); and the import
-  of its release on the three devices.
+  of its release on the two required floor devices (`floor-mobile` and `floor-mac`, [ADR-0065](../adr/0065-single-mobile-floor-device.md)).
 - **L4.** The comparison with earlier releases inside `measure` (MEAS-03),
   the record and the comparison in the app's model screen (MEAS-02) and
   suggested filters in the app.

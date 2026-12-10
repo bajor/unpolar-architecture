@@ -8,7 +8,8 @@ macOS and the device harness `bench/`. The app pins a tag of it in
 in `model-import.lock.json`; this repository depends on neither. It ships in
 R1, and since ADR-0055 it also produces the iOS default `pico-t` with
 `decisions derive`. After R1 it runs the inference optimization program
-(`docs/architecture/34-inference-optimization.md` in the product repository):
+(`docs/34-inference-optimization.md` in `et/unpolar/unpolar-architecture`,
+synced read-only into `et/unpolar/unpolar/docs/architecture/` per ADR-0067):
 one measured change per branch, compared with the stock `b12110` build on the
 same device (MODEL-05), each with its measurement record.
 
