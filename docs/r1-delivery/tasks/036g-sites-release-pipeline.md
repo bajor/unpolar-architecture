@@ -49,8 +49,9 @@ pins `@unpolar/sites` over public HTTPS without `entire://` credentials in CI
      `unpolar-sites` tests so `et/unpolar/unpolar`'s `TRACE-01` validates offline
      without `entire://` auth).
    - Tag `v<MAJOR>.<MINOR>.0` on the green `main` commit in
-     `et/unpolar/unpolar-sites`, fast-forward mirror `main` and the tag read-only
-     to `github.com/bajor/unpolar-site-releases`, and create the immutable GitHub
+     `et/unpolar/unpolar-sites`, initialize (on first release `v1.0.0`) and
+     fast-forward mirror `main` and each release tag read-only to
+     `github.com/bajor/unpolar-site-releases`, and create the immutable GitHub
      Release uploading `unpolar-sites-v<MAJOR>.<MINOR>.0.tgz`, `SHA256SUMS`, and
      `release.json`.
 2. Add `REL-02` enforcement to `make check` / `tools/sites check-contract-version`:

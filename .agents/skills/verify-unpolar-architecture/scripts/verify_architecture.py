@@ -640,7 +640,7 @@ def check_r1_walls(root: Path) -> dict[str, Any]:
         if re.search(r"\btethered over USB\b", txt, re.I):
             errors.append(f"{rel}: requires USB-only tethering (violates ADR-0065 USB or LAN)")
         if rel.parts[0] == "agents":
-            if "Deferred to R2" in txt and rel == Path("agents/unpolar-sites/AGENTS.md"):
+            if ("(Deferred to R2 by ADR-0064)" in txt or "> **Deferred to R2" in txt) and rel == Path("agents/unpolar-sites/AGENTS.md"):
                 errors.append(f"{rel}: still marked Deferred to R2 (violates ADR-0068)")
             if "features/content-filtering/sites" in txt and rel in {
                 Path("agents/unpolar/AGENTS.md"),

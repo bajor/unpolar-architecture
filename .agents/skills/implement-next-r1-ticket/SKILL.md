@@ -87,7 +87,7 @@ Respect R1 scope rules at all times:
    publishing artifacts to or verifying against a sibling repository (`061b`/`061d`/`062`/`065` <-> `github.com/bajor/unpolar`,
    `P03c`/`066g`/`P03d`/`066i`/`036d` <-> `github.com/bajor/unpolar-performance`,
    `066c`/`069`/`071`/`078`/`078b`/`071a` <-> `github.com/bajor/unpolar-inference-releases`,
-   `036a`/`036g`/`045`/`037`/`045a`/`063`/`P16` <-> `github.com/bajor/unpolar-site-releases`,
+   `036g`/`045`/`037`/`045a`/`063`/`P16` <-> `github.com/bajor/unpolar-site-releases`,
    `072a`/`078c` <-> `et/unpolar/unpolar-inference`,
    and `P01`/`P03`/`008`/`011`/`036a`/`036f`/`066l` reading `et/unpolar/unpolar-architecture` / `github.com/bajor/skills` / `github.com/bajor/buildkite-pipelines`), locate and verify
    **both** checkouts/remotes before editing.
@@ -171,7 +171,7 @@ Respect R1 scope rules at all times:
      `unpolar-performance` and local gates/hooks pass), then sync local `main`.
 6. Record the full merged commit SHA on `main` and the trail/PR URL.
    For dual-repository cards that write to two repositories (e.g. `061b`,
-   `061d`, `062`, `065`, `036a`, `036g`, `045`, `066c`, `071`, `078b`, `P03c`, `066g`): merge/publish
+   `061d`, `062`, `065`, `036g`, `045`, `066c`, `071`, `078b`, `P03c`, `066g`): merge/publish
    the upstream/producer artifact repository first (e.g. GitHub Release to `bajor/unpolar-site-releases` / `bajor/unpolar-inference-releases` or
    `bajor/unpolar-performance` report), then merge the primary `et/unpolar/*`
    change referencing that immutable SHA/tag. If the secondary publish succeeds

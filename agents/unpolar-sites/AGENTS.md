@@ -54,8 +54,6 @@ added in R1.
   markers.
 - **Keep `core.hooksPath` unset:** install `.githooks/*` through untracked
   `.git/hooks/*` wrappers chaining `entire hooks git` cleanly (`ADR-0067`).
-- **Live orchestrator (`ADR-0067`):** `et/unpolar/unpolar-architecture` stays
-  permanently live for specs and cross-repo coordination.
 
 ## Engineering, CI/CD, and Releases
 
@@ -89,6 +87,8 @@ added in R1.
 
 - Run `entire status --json` and `entire agent-help <command>` before trail
   operations; capture is enabled and checkpoint push is manual.
+  `et/unpolar/unpolar-architecture` stays permanently live (`ADR-0067`) for
+  specs and cross-repo coordination.
 - Before every push, run every local verification skill in `.agents/skills/`
   once added by its card:
   - `.agents/skills/verify-sites-contract/SKILL.md` (`verify_sites_contract.py

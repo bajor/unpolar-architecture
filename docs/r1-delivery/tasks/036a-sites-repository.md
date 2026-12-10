@@ -53,10 +53,9 @@ own repository `et/unpolar/unpolar-sites` rather than inside
    `PURE-01`, `SIZE-01`, `SITE-01`, `SKL-01`, `SKL-02`, `LIC-01`, `OSS-01`,
    `HYG-01` via `bajor/buildkite-pipelines#v1.6.0` `--staged` / cached
    `gitleaks` from `P00b`, `policy-gate` `POL-01` / `PKG-01`, `TYPE-01`,
-   `TEST-01`, `PROP-01`, native Vitest `BDD-01`), and verify read/write mirror
-   and release setup against existing `github.com/bajor/unpolar-site-releases`
-   (`git@github.com:bajor/unpolar-site-releases.git`) from the initial `main`
-   commit.
+   `TEST-01`, `PROP-01`, native Vitest `BDD-01`); `036g` later adds green-`main`
+   fast-forward mirroring and immutable GitHub Release uploads to
+   `github.com/bajor/unpolar-site-releases`.
 3. Create `packages/contract/` (`@unpolar/sites-contract` with versioned
    `packages/contract/VERSION`) defining the `SitePlugin` contract: page
    matching, item discovery, bounded text-source extraction, explicit
@@ -77,8 +76,9 @@ own repository `et/unpolar/unpolar-sites` rather than inside
 
 Seed a `plugin.json` with `<all_urls>`, one with a wildcard host, a fixture
 plugin importing a messaging API (`browser.runtime`), an inline lint suppression
-(`LINT-01`), a 1,001-line file, and an unbumped `packages/contract/VERSION`
-check; each fails its gate in `make check-fast` / `make check` and Buildkite.
+(`LINT-01`), and a 1,001-line file; each fails its gate in `make check-fast` /
+`make check` and Buildkite. (`verify-sites-contract` `036e` and `release-publish`
+`036g` later add the `packages/contract/VERSION` bump check.)
 Record the first passing Buildkite build URL and confirm the repository depends
 on no other unpolar repository.
 
@@ -92,7 +92,6 @@ never create site plugin directories inside `et/unpolar/unpolar`.
 ## Acceptance
 
 `et/unpolar/unpolar-sites` exists with a green Buildkite merge-authority build
-on `linux-small`, fast-forward parity with `github.com/bajor/unpolar-site-releases`,
-the versioned `SitePlugin` contract and `plugin.json` schema/validator, and
-stage-`S` gates (`SITE-01`, `PURE-01`, `LINT-01`, `HYG-01`, `LIC-01`, `OSS-01`,
-`SKL-01`, `POL-01`) enforced from the first merge.
+on `linux-small`, the versioned `SitePlugin` contract and `plugin.json`
+schema/validator, and stage-`S` gates (`SITE-01`, `PURE-01`, `LINT-01`, `HYG-01`,
+`LIC-01`, `OSS-01`, `SKL-01`, `POL-01`) enforced from the first merge.
