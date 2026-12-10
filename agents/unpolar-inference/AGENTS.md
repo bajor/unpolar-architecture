@@ -12,6 +12,16 @@ R1, and since ADR-0055 it also produces the iOS default `pico-t` with
 one measured change per branch, compared with the stock `b12110` build on the
 same device (MODEL-05), each with its measurement record.
 
+## Hard Inference Guardrails (NEVER VIOLATE)
+
+- **Zero Metal on iOS:** never set `GGML_METAL=ON`, link `Metal`, or embed `.metallib` in iOS/iPadOS build flags or XCFramework slices (`PERF-08`).
+- **Always bump `contract/VERSION`:** any change under `contract/**` or to `BasalRuntime` format-2 rules must increment `contract/VERSION` (`MODEL-08`, `REL-02`).
+- **Keep contract pure:** `DecisionContract` and `ModelAdmission` never import `llama`, `Metal`, clocks, randomness, or file/network IO (`PURE-01`).
+- **Zero consumer coupling:** never name or import `unpolar` or `unpolar-training` (`ADR-0052`).
+- **Protect the 5-field `PreparationStamp` and `MMAP`:** never add `OS build` or `app build number` to `PreparationStamp`, and never enable `use_extra_bufts`, weight repacking, `mlock`, or multi-sequence `llama_decode` (`MODEL-03`, `PERF-08`).
+- **Zero weights in git & zero HF uploads in R1:** publish `pico-t` and XCFramework assets only to `github.com/bajor/unpolar-inference-releases` (`HYG-01`, `ADR-0067`).
+- **Zero suppressions:** never commit `swiftlint:disable`, `# noqa`, `# type: ignore`, or `--no-verify` (`LINT-01`).
+
 - Swift 6, complete strict concurrency, warnings are errors. `DecisionContract`
   and `ModelAdmission` are pure: immutable values in, values out, no clocks,
   randomness, IO or platform frameworks (PURE-01), because the product's
@@ -82,16 +92,25 @@ same device (MODEL-05), each with its measurement record.
   tags at the pinned revision.
 - Before any push, run every applicable local verification skill in
   `.agents/skills/` once added by its task:
+  - `.agents/skills/verify-inference-contract/SKILL.md`
+    (`verify_inference_contract.py all`, once added by task `066k`):
+    **mandatory before every push** — enforces `MODEL-08` `contract/VERSION`
+    parity, iOS Metal-free slices (`PERF-08`), `PURE-01` core purity,
+    `PreparationStamp` / runtime envelope rules, zero consumer coupling, and
+    `HYG-01` / no-HF-upload hygiene.
   - `.agents/skills/verify-performance-sync/SKILL.md`
-    (`verify_performance_sync.py all`, once added by task `066i`) before every
-    push: whenever any performance-related file (`contract/profiles.yaml`,
-    `Sources/**`, `bench/**`, `docs/measurements/**`, or llama.cpp pin/build
-    flags) changed, check that `github.com/bajor/unpolar-performance` is in
-    sync and update it via `refresh-limits` / `data/progress.json` before
-    pushing here.
-  - `architecture-diagram` (once added by task `066d`) re-renders
-    `docs/diagrams/architecture.svg` from `Package.swift` when manifests change
-    (DIAG-01, advisory / nightly, not blocking local PR pushes).
+    (`verify_performance_sync.py all`, once added by task `066i`): **mandatory
+    before every push** whenever any performance-related file
+    (`contract/profiles.yaml`, `Sources/**`, `bench/**`, `docs/measurements/**`,
+    or llama.cpp pin/build flags) changed — check that
+    `github.com/bajor/unpolar-performance` is in sync and update it via
+    `refresh-limits` / `data/progress.json` before pushing here.
+  - `simplicity-and-reuse` (locked after `P00`) before opening a trail, and
+    `test-unit-review` (`066c`) whenever adding or editing `@Test` suites.
+  - `architecture-diagram` (once added by task `066d`, advisory/nightly)
+    re-renders `docs/diagrams/architecture.svg` from `Package.swift` when
+    manifests change (`DIAG-01`).
+  - `perf-report` (once added by task `066g`, advisory/post-push `PERF-12`).
   - `metrics-history` (once added by task `069a`) records the current metrics
     with the UTC time and measured commit under `docs/measurements/history/`
     (`HIST-01`, checked alongside `PERF-11` by `make check-device-perf`, keeping

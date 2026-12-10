@@ -35,6 +35,7 @@
     "architecture-diagram",
     "perf-report",
     "verify-performance-sync",
+    "verify-r1-boundaries",
     "safari-extension-debug",
     "changelog-entry",
     "scenario-coverage"

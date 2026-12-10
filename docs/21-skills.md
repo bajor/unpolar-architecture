@@ -111,6 +111,7 @@ would crowd agent context), personal and unrelated skills, and
 | `architecture-diagram` | Advisory/nightly ([ADR-0064](adr/0064-architecture-review-hardening.md)): regenerate `docs/diagrams/architecture.svg` from the build manifests (DIAG-01); task P03b creates it with `create-verification-skill` |
 | `perf-report` | Advisory/weekly ([ADR-0064](adr/0064-architecture-review-hardening.md)): report performance changes in `github.com/bajor/unpolar-performance` under `reports/unpolar/`, listed at <https://bajor.github.io/unpolar-performance/raporty.html>, with commit deltas and explanations (PERF-12). Task P03c writes it after task P01a |
 | `verify-performance-sync` | Pre-push check against `github.com/bajor/unpolar-performance`: fails before push if any performance-related file changed without syncing `unpolar-performance` (`refresh-limits` / `perf-report`). Installed in `unpolar-architecture` now, `unpolar` (task P03d), `unpolar-inference` (task 066i), and deferred R2+ repos (tasks 066j, 036d) |
+| `verify-r1-boundaries` | Pre-push anti-drift guard in `et/unpolar/unpolar` (task `P03e`): fails before push on R2/Premium scope leaks (`CloudKit`, `StoreKit`, `NLTagger`, `optional_host_permissions`, `MetricKit` in `.appex`), direct edits inside read-only `docs/architecture/` (`architecture.lock.json` mismatch), `FILTER-01`, `DEV-01`, or `LINT-01` violations |
 
 The inference repository (and, once created in R2+, the training and sites
 repositories) keep their own local skills under their own `.agents/skills/`, by
@@ -121,7 +122,11 @@ and holds its own local skills (`implement-next-r1-ticket`,
 `verify-unpolar-architecture`, and `verify-performance-sync`). Each code
 repository also holds its own pre-push `verify-performance-sync` skill against
 `github.com/bajor/unpolar-performance` (task `P03d` in `unpolar`, `066i` in
-`unpolar-inference`, deferred `066j`/`036d` in R2+), its own advisory
+`unpolar-inference`, deferred `066j`/`036d` in R2+), plus its pre-push
+anti-drift guards (`verify-r1-boundaries` via `P03e` in `unpolar`;
+`verify-inference-contract` via `066k` in `unpolar-inference`), and the public
+website `github.com/bajor/unpolar` adds root `AGENTS.md` + `verify-website-sync`
+in task `061c`. Each code repository also holds its own advisory
 `architecture-diagram` skill over its own manifests and `docs/diagrams/`
 (task 066d in R1; 036b and 066e deferred to R2+), and the inference repository
 (plus training in R2+) holds a `metrics-history` skill recording metrics with

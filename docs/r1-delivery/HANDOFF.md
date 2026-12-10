@@ -12,7 +12,7 @@ last_completed: null
 ## Current Status
 
 - **State:** `idle` (pre-implementation architecture hardening reconciled under `ADR-0067`; `unpolar-architecture` remains permanently alive as the project-wide orchestrator).
-- **Completed R1 implementation cards:** `0` (`97` `Planned`, `93` `Merged` [89 inline `-bdd` specs + 4 merged redirects `006`/`014`/`024`/`026b`], `64` `Deferred` for R2+, `16` `Withdrawn`).
+- **Completed R1 implementation cards:** `0` (`100` `Planned`, `93` `Merged` [89 inline `-bdd` specs + 4 merged redirects `006`/`014`/`024`/`026b`], `64` `Deferred` for R2+, `16` `Withdrawn`).
 - **Pending architecture handoff notes:** Pre-implementation environment is provisioned; `github.com/bajor/unpolar-performance` is kept in sync via `refresh-limits` and guarded by `.agents/skills/verify-performance-sync/` before every push; cards `P03d` (`et/unpolar/unpolar`) and `066i` (`et/unpolar/unpolar-inference`) propagate the same pre-push gate to the target implementation repositories.
 
 ## Last Completed Ticket

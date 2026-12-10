@@ -162,7 +162,7 @@ group. Use the installed Entire help for publication and authorization rules.
 
 | Group | Intent | Tasks | Target repository |
 |---|---|---|---|
-| P | Monorepo, verification workflow and delivery | P00, P00a, P01–P17, P01a, P03a, P03b, P03c, P03d, 007, 017a, 017b, 018 (P04, P05, P06, P13 withdrawn) | `P00`, `P00a` in `bajor/skills`; `P01a` in `bajor/unpolar-performance`; remaining tasks in `et/unpolar/unpolar` after authorization |
+| P | Monorepo, verification workflow and delivery | P00, P00a, P01–P17, P01a, P03a, P03b, P03c, P03d, P03e, 007, 017a, 017b, 018 (P04, P05, P06, P13 withdrawn) | `P00`, `P00a` in `bajor/skills`; `P01a` in `bajor/unpolar-performance`; remaining tasks in `et/unpolar/unpolar` after authorization |
 | A | Make the R1 contract and locked defaults implementable | 001, 003, 005, 026c | `et/unpolar/unpolar-architecture` ([ADR-0067](../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)) |
 | B | Repository and verification foundation | 008 to 013, 015, 016 (010a withdrawn by ADR-0064) | `et/unpolar/unpolar` |
 | C | Apple/Safari foundations and qualification | 017, 019 to 023, 025, 026a (plus P03b, P11, P12 after 019) | `et/unpolar/unpolar` |
@@ -210,6 +210,7 @@ Group P + Product (et/unpolar/unpolar):                  |
   |       |                               v
 [P03a]+[P08]+[P09]-->[P14]-->[P15]-->[P16]               |
 [P03a]+[P01a]-->[P03d] (leaf)                            |
+[P03a]--------->[P03e] (leaf)                            |
                                 |                        |
 [P16]+[017b]----------------->[P17] (delivery/signing)   |
 [P16]+[026c]----------------->[008]-->..-->[016]         |
@@ -226,7 +227,7 @@ Inference (et/unpolar/unpolar-inference, Day 1):         |
 [066c]->[066]->[066a]->[069]->[067]->[068]->[070]->[072]->[071]
   |                                                        |  |
   +->[066d] (leaf)   [066c]+[P01a]->[066g] (leaf)          |  v
-                     [066c]+[P01a]->[066i] (leaf)          | [069a] (+P01a)
+  +->[066k] (leaf)   [066c]+[P01a]->[066i] (leaf)          | [069a] (+P01a)
   [071]+[017a]->[078]+[069a]+[017b]->[078a]-->[078b]       |
                                                 |          |
 Product integration & release:                  v          |
@@ -236,13 +237,13 @@ Product integration & release:                  v          |
 [076]+[026a]+[017b]------------------------->[079]-->[078c] (+078b)
                                                |       |
 [079]+[078c]->[057]->[058]->[060]->[061]->[061a]->[061b]->[062]->[062a]
-                                                    ^               |
-                                                  [P11]           [063]<--[P17]
-                                                                    |
+                                            |       ^               |
+                                            v     [P11]           [063]<--[P17]
+                                          [061c]                    |
                                                                  [064]->[065]
 
 Leaves (nothing waits for them):
-  P03b, P03c, P03d, 025, 066d, 066g, 066i, 065.
+  P03b, P03c, P03d, P03e, 025, 061c, 066d, 066g, 066i, 066k, 065.
 ```
 
 ### P. Monorepo, verification workflow and delivery
@@ -264,6 +265,7 @@ into `P09`, and the skill sync of `015` into `P03`.
 - [P03 Locked generic skills and discovery](tasks/P03-skill-lock-and-discovery.md); inline spec [P03-bdd](tasks/P03-bdd-skill-lock-and-discovery.md)
 - [P03a Verification skills review through POL-01](tasks/P03a-verification-skill-immutability.md); inline spec [P03a-bdd](tasks/P03a-bdd-verification-skill-immutability.md)
 - [P03d Pre-push performance-sync verification skill (`verify-performance-sync`) for the product repository](tasks/P03d-product-performance-sync-skill.md)
+- [P03e Pre-push R1 boundary and anti-drift verification skill (`verify-r1-boundaries`) for the product repository](tasks/P03e-product-r1-boundary-verification-skill.md)
 - [P07 Component changelogs](tasks/P07-component-changelogs.md); inline spec [P07-bdd](tasks/P07-bdd-component-changelogs.md)
 - [P08 Changelog-to-scenario coverage (native tests)](tasks/P08-changelog-scenario-coverage.md); inline spec [P08-bdd](tasks/P08-bdd-changelog-scenario-coverage.md)
 - [007 Reproducible bootstrap](tasks/007-reproducible-bootstrap.md); inline spec [007-bdd](tasks/007-bdd-reproducible-bootstrap.md)
@@ -362,6 +364,7 @@ All three cards are deferred; see [Deferred until after the talk](#deferred-unti
 - [066d Inference architecture-diagram skill](tasks/066d-inference-architecture-diagram-skill.md), in `unpolar-inference`; inline spec [066d-bdd](tasks/066d-bdd-inference-architecture-diagram-skill.md)
 - [066g Inference performance report skill](tasks/066g-inference-performance-report-skill.md), in `unpolar-inference`; inline spec [066g-bdd](tasks/066g-bdd-inference-performance-report-skill.md)
 - [066i Inference pre-push performance-sync verification skill (`verify-performance-sync`)](tasks/066i-inference-performance-sync-skill.md), in `unpolar-inference`
+- [066k Inference pre-push contract, purity, and envelope verification skill (`verify-inference-contract`)](tasks/066k-inference-contract-verification-skill.md), in `unpolar-inference`
 - [066 Model artifact contract](tasks/066-model-artifact-contract.md), in `unpolar-inference`; inline spec [066-bdd](tasks/066-bdd-model-artifact-contract.md)
 - [066a Published and tagged model import contract](tasks/066a-published-model-import-contract.md), in `unpolar-inference`; inline spec [066a-bdd](tasks/066a-bdd-published-model-import-contract.md)
 - [069 Runtime build and envelope](tasks/069-runtime-build-and-envelope.md), in `unpolar-inference`; inline spec [069-bdd](tasks/069-bdd-runtime-build-and-envelope.md)
@@ -409,6 +412,7 @@ collected data belongs to the R2 Premium track, starting with
 - [060 Accessibility and compatibility](tasks/060-accessibility-and-compatibility.md); inline spec [060-bdd](tasks/060-bdd-accessibility-and-compatibility.md)
 - [061 User guide and verification runbook](tasks/061-user-guide-and-runbook.md); inline spec [061-bdd](tasks/061-bdd-user-guide-and-runbook.md)
 - [061a Project website](tasks/061a-project-website.md); inline spec [061a-bdd](tasks/061a-bdd-project-website.md)
+- [061c Website AGENTS.md and pre-push sync verification skill (`verify-website-sync`)](tasks/061c-website-agents-and-sync-verification-skill.md), in `github.com/bajor/unpolar`
 - [061b Shared house style](tasks/061b-shared-house-style.md); inline spec [061b-bdd](tasks/061b-bdd-shared-house-style.md)
 - [062 Legal and store declarations](tasks/062-legal-and-store-declarations.md); inline spec [062-bdd](tasks/062-bdd-legal-and-store-declarations.md)
 - [062a App Store metadata, localized screenshots and App Review Notes](tasks/062a-store-metadata-and-review-notes.md)

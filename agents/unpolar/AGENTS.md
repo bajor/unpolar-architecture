@@ -15,6 +15,16 @@ carries only Premium collected data (ADR-0063). Respect
 protected `modules.yaml` `target_release` and
 REL-01; never import later-release modules to implement an earlier milestone.
 
+## Hard R1 Guardrails (NEVER IN R1)
+
+- **Zero collection/training:** never add minus/undo UI, OK-sample pool, redaction/`NLTagger`, `feedback-collection`, `training-export`, or StoreKit/Premium imports (`ADR-0055`, `ADR-0058`).
+- **Zero iCloud/sync:** never add CloudKit imports, iCloud containers/entitlements, or setting sync (`ADR-0063`).
+- **Zero imported sites or broad host access:** never add `SiteDocument` import UI, `optional_host_permissions`, or `<all_urls>` in R1 (`ADR-0064`).
+- **No handler footguns:** never use SQLite WAL, asynchronous `MetricKit` on hot paths, `Data(contentsOf:)` on model weights, or private `App-Prefs:` URLs inside `.appex`.
+- **No direct architecture edits:** `docs/architecture/` is synced read-only from `unpolar-architecture` via `architecture.lock.json`; update `unpolar-architecture` first (`ADR-0067`).
+- **No Hugging Face writes in R1:** release downloads read GitHub Releases (`github.com/bajor/unpolar-inference-releases`) and read-only HF sources (`ADR-0067`).
+- **Zero suppressions or fake checks:** never add `swiftlint:disable`, `eslint-disable`, `# noqa`, `# type: ignore`, stubbed tests, or `--no-verify`.
+
 ## Before you change anything
 
 1. Run `make impact` (once added by task `009`; before then, inspect `modules.yaml` dependents). It lists the modules your change affects and why.
@@ -136,18 +146,33 @@ REL-01; never import later-release modules to implement an earlier milestone.
 
 1. `make check` passes (R1-Essential PR gates; simulator, device, nightly
    mutation/formal steps run in CI).
-2. Before any push, run every applicable verification skill once added by its task:
-   - `simplicity-and-reuse` before creating a trail (task `P00` / `P03`).
-   - `.agents/skills/verify-performance-sync/SKILL.md` (`verify_performance_sync.py all`, once added by task `P03d`): whenever any performance-related file
-     (`perf/budgets.yaml`, `perf/memory-ledger.yaml`, `perf/bundled-models.lock.json`,
+2. Before any push or trail, run every applicable verification skill once added
+   by its card:
+   - `.agents/skills/verify-r1-boundaries/SKILL.md` (`verify_r1_boundaries.py all`,
+     task `P03e`): **mandatory before every push** — verifies R1 scope leaks,
+     read-only `docs/architecture/` parity against `architecture.lock.json`,
+     `FILTER-01`, `DEV-01`, and `LINT-01`.
+   - `.agents/skills/verify-performance-sync/SKILL.md`
+     (`verify_performance_sync.py all`, task `P03d`): **mandatory before every
+     push** touching performance files (`perf/budgets.yaml`,
+     `perf/memory-ledger.yaml`, `perf/bundled-models.lock.json`,
      `performance/measurements/`, `docs/architecture/29-*`/`30-*`/`33-*`/`34-*`,
-     or the `DecisionKit` pin in `Package.resolved`) changed, verify that
-     `github.com/bajor/unpolar-performance` is in sync and update it via
-     `refresh-limits` before pushing here.
-   - `architecture-diagram` (`make check-arch-diagram` -> `docs/diagrams/architecture.svg`, advisory/nightly once added by task `P03b`).
-3. You ran the behavior you changed, using native Swift Testing / Vitest /
-   XCUITest acceptance tests (and `verify-unpolar` once added by task `022`).
-4. Report what you did not verify. Never use `--no-verify`.
+     or the `DecisionKit` pin in `Package.resolved`); sync
+     `github.com/bajor/unpolar-performance` via `refresh-limits` before pushing.
+   - `simplicity-and-reuse` (tasks `P00`/`P03`): run before opening a trail.
+   - `test-unit-review` (task `P03`): run whenever adding or editing tests.
+   - `changelog-entry` (task `P07`) and `scenario-coverage` (task `P08`): run
+     before opening a trail (`BDD-01` + `make check-scenarios`).
+   - `perf-check` (`P09`), `ux-review` (`P10`), `visual-review` (`P12`),
+     `model-artifact-check` (`071a`/`072a`), and `verify-unpolar` (`022`)
+     whenever touching UI, Safari, or model changes.
+   - Advisory/post-push: `architecture-diagram` (`make check-arch-diagram`, task
+     `P03b`) and `perf-report` (`PERF-12`, task `P03c`).
+3. You ran the behavior you changed using native Swift Testing (`@Test`),
+   Vitest, or XCUITest acceptance tests (never skipping `@task-*`/`REQ-*` tags).
+4. Obtain an independent code review against `<ID>-bdd` scenarios and stop
+   conditions before merging, and report what you did not verify. Never use
+   `--no-verify`.
 
 ## Commands
 
