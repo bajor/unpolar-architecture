@@ -14,7 +14,8 @@ merged_into: "063"
 **[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that the
 release validation the merged task [063](063-sealed-release-pipeline.md)
 added is bound to one immutable R1 payload, and rejects a mismatched,
-incomplete or out-of-scope candidate before publication is authorized,
+incomplete or out-of-scope candidate before external TestFlight beta publication
+is authorized ([ADR-0069](../../adr/0069-r1-testflight-beta-and-website-invitations.md)),
 under the [inline test protocol](../bdd-follow-ups.md). Signing access through
 task 017c's isolated release worker is a precondition for release runs.
 

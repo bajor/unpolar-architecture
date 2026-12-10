@@ -51,5 +51,6 @@ or change paid-provider settings to evade it.
 
 ## Acceptance
 
-The exact candidate has complete current R1 verification and independent review,
-with no unresolved mandatory evidence or approval prerequisite before task 065.
+The exact R1 TestFlight beta candidate has complete current R1 verification
+and independent review, with no unresolved mandatory evidence or approval
+prerequisite before task 065 ([ADR-0069](../../adr/0069-r1-testflight-beta-and-website-invitations.md)).

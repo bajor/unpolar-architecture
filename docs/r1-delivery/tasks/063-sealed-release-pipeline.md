@@ -77,8 +77,8 @@ status: Planned
 
 Validate changed Buildkite YAML officially, then seed a mismatched payload/result,
 missing R1 case and forbidden future dependency. Prove each fails. Confirm
-`P17`'s verified archive/device-lab/App Store identity parity holds on this
-release candidate before accepting result reuse.
+`P17`'s verified archive/device-lab/TestFlight export identity parity holds on
+this release candidate before accepting result reuse.
 
 ## Stop conditions
 
@@ -88,4 +88,5 @@ the same payload or use a second upload route to evade a failed gate.
 ## Acceptance
 
 Release validation is bound to one immutable R1 payload and rejects mismatched,
-incomplete or out-of-scope candidates before publication is authorized.
+incomplete or out-of-scope candidates before external TestFlight beta publication
+is authorized ([ADR-0069](../../adr/0069-r1-testflight-beta-and-website-invitations.md)).

@@ -111,6 +111,11 @@ R1 strictly for bundled `x` and `instagram` plugins (reversing only that
 folding sub-clause of `ADR-0064`), publishing immutable `vMAJOR.MINOR.0`
 releases to `github.com/bajor/unpolar-site-releases` while keeping imported site
 documents, `documents/`, and YouTube deferred to R2+.
+And [ADR-0069](docs/adr/0069-r1-testflight-beta-and-website-invitations.md)
+scoped R1 completion to an authorized **Apple TestFlight external beta**
+release and static testing invitations on the project website
+(<https://bajor.github.io/unpolar/>), deferring public App Store publication
+until after R1.
 
 R1 inference gate: the [decision-runtime spike](docs/30-inference-placement.md#3010-the-decision-runtime-spike)
 and its [physical-device protocol](docs/research/pico-mobile-protocol.md) for basal models inside Safari.

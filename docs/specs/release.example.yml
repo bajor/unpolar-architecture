@@ -143,19 +143,19 @@ steps:
       queue: linux-small
     timeout_in_minutes: 10
 
-  - label: ":airplane: App Store compliance (APP-01 SEC-01) and TestFlight upload (P17)"
+  - label: ":airplane: Beta compliance (APP-01 SEC-01) and internal TestFlight upload (P17)"
     key: testflight-upload
     depends_on: release-summary
     command: tools/repo release-payload fetch build/release --component store-submission && make check-apple-submission PAYLOAD=build/release && make check-security MODE=r1-release PAYLOAD=build/release && make release-validate TARGET="$${UNPOLAR_TARGET}" PAYLOAD=build/release && make release-upload TARGET="$${UNPOLAR_TARGET}" CHANNEL=testflight TESTFLIGHT_GROUP=internal NOTES=build/release/release-notes.md PAYLOAD=build/release
     timeout_in_minutes: 60
 
-  - block: ":eyes: APP-01 privacy, floor-mobile (when UNPOLAR_TARGET=ios) / floor-mac Power Profiler / powerlog trace, model-update review and App Store release approval (task 065)"
+  - block: ":eyes: APP-01 privacy, floor-mobile (when UNPOLAR_TARGET=ios) / floor-mac Power Profiler / powerlog trace, model-update review and TestFlight external beta release approval (task 065)"
     key: approve
     depends_on: testflight-upload
     allowed_teams:
       - maintainers
 
-  - label: ":rocket: App Store submission from approved TestFlight payload (065)"
+  - label: ":rocket: TestFlight external beta publication from approved payload (065)"
     depends_on: approve
-    command: tools/repo release-payload fetch build/release --component store-submission && make release-submit TARGET="$${UNPOLAR_TARGET}" PAYLOAD=build/release
+    command: tools/repo release-payload fetch build/release --component store-submission && make release-beta-publish TARGET="$${UNPOLAR_TARGET}" CHANNEL=testflight TESTFLIGHT_GROUP=external PAYLOAD=build/release
     timeout_in_minutes: 30

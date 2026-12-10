@@ -30,8 +30,12 @@ on-device inference, with direct upstream links.
    - Keep root (`/`) as default English (`<html lang="en">`) and generate the
      complete Polish translation under `/pl/` (`<html lang="pl">`), covering
      every `061a` page (*What unpolar is* / *Czym jest unpolar*, *Code* / *Kod*,
-     *How it works* / *Jak to działa*, *Data* / *Dane*, and *Licenses & Credits*
-     / *Licencje i podziękowania*).
+     *How it works* / *Jak to działa*, *Data* / *Dane*, *Licenses & Credits* /
+     *Licencje i podziękowania*, and *Beta / Join the beta* (`/beta/`) ↔
+     *Beta / Dołącz do testów* (`/pl/beta/`) per
+     [ADR-0069](../../adr/0069-r1-testflight-beta-and-website-invitations.md),
+     preserving the same form-free TestFlight invitation links or explicit
+     pre-release status).
    - Render the Polish Privacy Policy, Terms, and AI notice on `/pl/` directly
      from the Polish documents in `platform/apple/shared/legal/` (with zero
      reworded or duplicated legal prose inside `website/`).
@@ -58,12 +62,14 @@ on-device inference, with direct upstream links.
        used on macOS and parent of `pico-t`).
 3. **Update `WEB-01` and `github.com/bajor/unpolar` (`061c`) sync checks and republish:**
    - Extend `tools/repo website` and `make check-website` (`WEB-01`) to verify:
-     (a) completeness of both `/` (EN) and `/pl/` (PL) page sets plus valid
-     bidirectional `EN` ↔ `PL` switcher and `hreflang` links; (b) SHA-256
-     digest parity for both EN and PL legal documents against
-     `platform/apple/shared/legal/`; (c) presence of the `basal` credits and
-     exact three URLs above in both EN and PL output; (d) zero JavaScript,
-     cookies, forms, embeds, or external resources (`WEB-01`, `STYLE-01`).
+     (a) completeness of both `/` (EN) and `/pl/` (PL) page sets (including
+     `/beta/` and `/pl/beta/`) plus valid bidirectional `EN` ↔ `PL` switcher
+     and `hreflang` links; (b) SHA-256 digest parity for both EN and PL legal
+     documents against `platform/apple/shared/legal/`; (c) presence of the
+     `basal` credits and exact three URLs above in both EN and PL output;
+     (d) zero JavaScript, cookies, forms, embeds, or external resources, and
+     valid beta state or `https://testflight.apple.com/join/...` links
+     (`WEB-01`, `STYLE-01`).
    - Update `github.com/bajor/unpolar`'s `.agents/skills/verify-website-sync/`
      (from `061c`) for EN+PL legal digest parity and `basal` credits, leaving
      the first live publish of the generated static EN+PL site to

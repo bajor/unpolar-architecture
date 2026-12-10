@@ -2,8 +2,15 @@
 type: ADR
 status: Proposed
 supersedes: "0023 (device coverage only)"
+amended_by: "0069 (R1 ships via TestFlight external beta; store/TestFlight capability restrictions still apply via DEV-01)"
 ---
 # ADR-0026: Restrict installs at the App Store; no in-app device check
+
+**Amended on 2026-12-10 UTC by [ADR-0069](0069-r1-testflight-beta-and-website-invitations.md):**
+R1 ships via TestFlight external beta with website invitations rather than public
+App Store submission; TestFlight enforces the same `UIRequiredDeviceCapabilities`
+and arm64-only build restrictions verified by `DEV-01`, while public App Store
+publication moves after R1.
 
 ## Context
 

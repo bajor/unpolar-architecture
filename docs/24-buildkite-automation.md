@@ -29,7 +29,7 @@ and the training framework activate in R2+.
 |---|---|---|---|
 | `unpolar` | Every push to a trail branch and to `main` | `.buildkite/pipeline.yml` then generated `.buildkite/steps.yml` | Affected closure on branches (R1-Essential gates; docs-only selects `docs` only, never device runs); everything including `PERF-09` on `main`, `perf/*` and `bump/*` ([ADR-0064](adr/0064-architecture-review-hardening.md)) |
 | `unpolar-nightly` | Schedule, 02:00 UTC | `.buildkite/nightly.yml` | Everything, full mutation (`MUT-01`), formal checks (`FORM-01`), full device matrix, PERF-02 and PERF-09 |
-| `unpolar-release` (parameterized by `UNPOLAR_TARGET=ios|macos`, matching P17 `unpolar-ios-delivery` / `unpolar-macos-delivery`) | Manual or release tag from `main` (never auto-uploading on every `main` merge, [ADR-0064](adr/0064-architecture-review-hardening.md)) | `.buildkite/release.yml` (run independently per target platform) | Archive, signing, App Store validation, required device rows including PERF-09, 300 s sustained + 2,100 s battery runs, human block steps |
+| `unpolar-release` (parameterized by `UNPOLAR_TARGET=ios|macos`, matching P17 `unpolar-ios-delivery` / `unpolar-macos-delivery`) | Manual or release tag from `main` (never auto-uploading on every `main` merge, [ADR-0064](adr/0064-architecture-review-hardening.md)) | `.buildkite/release.yml` (run independently per target platform) | Archive, signing, Apple beta/store validation, internal TestFlight upload (`P17`), required device rows including PERF-09, 300 s sustained + 2,100 s battery runs, human block steps, and TestFlight external beta publication (`065`, [ADR-0069](adr/0069-r1-testflight-beta-and-website-invitations.md)) |
 | `unpolar-model-artifact` | Manual or R2+ derivation trigger (in R1, `071a` runs `tools/repo fetch-artifact` + `MODEL-02`, and `072a` runs `decisions check` / `make check-conformance` directly in `unpolar` and `unpolar-release`; `.buildkite/model-artifact.yml` activates for R2+ new/derived model candidates) | `.buildkite/model-artifact.yml` | One model candidate: the pinned `decisions check` (MODEL-01, MODEL-04, DEC-02, DEC-01, MODEL-05, TOK-01), the measurement record of a trained model (MEAS-01), BUDGET-03, LIC-01, load increment, PERF-01 on the floor devices in this product's handler, approval block |
 | `unpolar-pin-bump` | Manual or scheduled weekly (not hourly, avoiding continuous full-repo root-set rebuilds; [ADR-0064](adr/0064-architecture-review-hardening.md)) | `.buildkite/pin-bump.yml` | Stops when no DecisionKit release on the inference `main` is newer than the pin; otherwise moves the pin to the newest one on `bump/decisionkit`, whose own `unpolar` build runs everything, and merges a MINOR bump that PIN-01 accepts through `entire trail merge` once that build passes ([ADR-0052](adr/0052-engine-releases-flow-into-the-app.md)). `tools/repo bump-pin sites` checks `github.com/bajor/unpolar-site-releases` manually/weekly and opens a `POL-01` maintainer-blocked `bump/sites` change ([ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md)) |
 
@@ -71,7 +71,7 @@ on the `linux-small` queue via Entire: TypeScript `strict` checks, `LINT-01`,
 every later step uses that build:
 
 1. The `archive` step writes `build/release/`: the signed `.xcarchive`, its
-   App Store export, a device-lab export of the same archive, the engine
+   App Store Connect / TestFlight export, a device-lab export of the same archive, the engine
    benchmark test products built from the same commit
    (`xcodebuild build-for-testing`), and `release-manifest.json` with the
    SHA-256 of every file and every bundled model artifact, plus `target_release`.
@@ -85,13 +85,12 @@ every later step uses that build:
    contains and fail instead of building.
 5. Each perf result records the manifest digest, and `perf-summary` fails on a
    result with another digest or a missing required row.
-6. Validation and upload send the App Store export from the same payload.
+6. Validation and upload send the App Store Connect / TestFlight distribution export from the same payload (`TESTFLIGHT_GROUP=internal` in `P17`, then `make release-beta-publish ... TESTFLIGHT_GROUP=external` behind `approve` in `065` for R1 per [ADR-0069](adr/0069-r1-testflight-beta-and-website-invitations.md)).
 
-**[assumption]** The device-lab export differs from the App Store export only
+**[assumption]** The device-lab export differs from the App Store Connect / TestFlight export only
 in its signature. Check this when the release pipeline (`P17`) is built. If it does
-not hold, the device steps install the TestFlight build of the same App Store
-export instead, which moves the upload before device validation and keeps App
-Store submission behind the approval block.
+not hold, the device steps install the internal TestFlight build of the same distribution
+export instead, which moves the internal upload before device validation and keeps external TestFlight beta publication (`065`) behind the approval block.
 
 ## 24.2 How selection works
 

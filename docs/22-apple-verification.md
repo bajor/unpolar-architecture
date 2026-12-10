@@ -199,10 +199,14 @@ explains that simulator GPU behavior differs from hardware.
 **[design choice]** `apple-build-verify` and `apple-smoke-test` (using official Apple CLI checks) verify the exact Release candidate:
 
 1. **Signing.** Archive and export, bundle IDs, nested signatures, provisioning
-   and entitlements against the approved App Store (iOS/iPadOS and Mac App Store)
-   plus TestFlight distribution routes (with App Sandbox enforced on macOS).
-   Official `codesign` and App Store validation follow installed help. A valid
-   signature alone does not prove correct App Groups or Safari permissions.
+   and entitlements against the approved Apple distribution routes (with App
+   Sandbox enforced on macOS): **TestFlight** (`internal` in `P17` and
+   `external` beta behind the `approve` block in `065` for R1,
+   [ADR-0069](adr/0069-r1-testflight-beta-and-website-invitations.md)), and
+   App Store (iOS/iPadOS and Mac App Store) for post-R1 public store
+   publication. Official `codesign` and App Store Connect validation follow
+   installed help. A valid signature alone does not prove correct App Groups or
+   Safari permissions.
 2. **Device restriction (DEV-01).** The archived `Info.plist` files carry
    exactly the `UIRequiredDeviceCapabilities` keys and deployment targets in
    `distribution`, and the macOS executables are arm64-only

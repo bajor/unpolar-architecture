@@ -7,7 +7,7 @@ verifies: "062"
 status: Merged
 merged_into: "062"
 ---
-# 062-bdd. Behavioral spec for 062: Legal and store declarations
+# 062-bdd. Behavioral spec for 062: Legal and beta/store declarations
 
 **[inline behavioral spec, 2026-12-10 UTC]** Merged into card `062` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `062`'s PR rather than as a separate blocking PR.
 
@@ -52,10 +52,12 @@ and B5 `@REQ-NO-COLLECTION` and `@REQ-FREE`.
   the shipped documents and store declarations are compared with it, then
   they declare no data the developer collects, no account and no purchase.
 - **B6.** Given the shipped Terms, Privacy Policy and summary, when they are
-  compared with the R1 scope, then they describe local classification and
-  user filters as shipped, say that settings and filters stay on each
-  device, and claim no iCloud sync, model import, imported sites, export or
-  training ([ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md)).
+  compared with the R1 scope, then they describe local classification,
+  user filters and R1 TestFlight external beta distribution
+  ([ADR-0069](../../adr/0069-r1-testflight-beta-and-website-invitations.md))
+  as shipped, say that settings and filters stay on each device, and claim no
+  iCloud sync, model import, imported sites, export or training
+  ([ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md)).
 - **B7.** Given `platform/apple/shared/legal/app-privacy.yaml`, when it is read,
   then it declares no iCloud storage, because R1 syncs nothing.
 

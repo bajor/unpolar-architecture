@@ -27,8 +27,8 @@ Every behavioral check carries `@task-061a`. They read documents only, so none
 carries a REQ tag; B7 also carries `@agent`.
 
 - **B1.** Given a release's sources, when `tools/repo website` builds the
-  site, then it holds the pages what unpolar is, code, how it works, data
-  and licenses, and a build without one of them fails WEB-01.
+  site, then it holds the pages what unpolar is, code, how it works, data,
+  licenses and beta (`/beta/`), and a build without one of them fails WEB-01.
 - **B2.** Given `platform/apple/shared/legal/` of the release, when the English
   default data page is built, then its Privacy Policy, Terms and AI notice have
   the digests of the packaged English documents, and one changed byte fails
@@ -39,7 +39,9 @@ carries a REQ tag; B7 also carries `@agent`.
 - **B4.** Given the repository set of section 5.1, when the code page is
   built, then it links every public repository with its license, and a link to the Premium repository fails.
 - **B5.** Given the built site, when WEB-01 scans it, then no page holds a
-  script, form or embed or loads a resource from another host.
+  script, form or embed or loads a resource from another host, and `/beta/`
+  contains only the explicit pre-release state or `https://testflight.apple.com/join/...`
+  invitation links matching the release manifest.
 - **B6.** Given the built site, when its links are checked, then every
   relative link and anchor resolves.
 - **B7.** Given only the built site, when a fresh agent session answers

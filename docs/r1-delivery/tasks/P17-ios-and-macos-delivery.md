@@ -52,17 +52,21 @@ task 024 and the build-once part of task 063.
    `make release-validate`
    (including `AppIcon`, `UILaunchScreen`, `ITSAppUsesNonExemptEncryption`,
    `LSApplicationCategoryType`, and `manifest.json` icons),
-   `make release-upload`, and `make release-submit` (behind the `approve`
-   maintainer block for task `065`, qualified via fixture/dry-run here),
+   `make release-upload`, and `make release-beta-publish` (behind the `approve`
+   maintainer block for task `065`, qualified via fixture/dry-run here; R1
+   concludes with external TestFlight beta rather than App Store submission per
+   [ADR-0069](../../adr/0069-r1-testflight-beta-and-website-invitations.md)),
    verifying the sealed payload at the start of every
    later step. Verify the section 24.1 assumption (that the `device-lab`
-   export differs from the App Store export only in its signature; otherwise move
+   export differs from the App Store Connect / TestFlight export only in its
+   signature; otherwise move
    TestFlight upload before `release-devices`). Signing runs only on the release
    queue; PR workers hold no signing material.
 3. Publish the sealed export strictly to an **internal TestFlight testing
    group** (`TESTFLIGHT_GROUP=internal`, avoiding External Beta App Review before
-   `061a`/`062`/`062a`) with the task P16 notes. App Store submission sits
-   behind an owner block step and runs only in task 065.
+   `061a`/`062`/`062a`) with the task P16 notes. External TestFlight beta
+   publication (`TESTFLIGHT_GROUP=external`) sits behind an owner block step
+   and runs only in task 065 (with public App Store submission moved after R1).
 4. First submission (from task 024 & section 33.12): before the first iOS
    upload, compare the archive's `UIRequiredDeviceCapabilities` (verify
    `iphone-performance-gaming-tier` admissibility on `floor-mobile` = iPad Air
@@ -95,4 +99,4 @@ device floor.
   install on the required floor devices (`floor-mobile` — iPad or iPhone,
   [ADR-0065](../../adr/0065-single-mobile-floor-device.md) — plus `floor-mac`);
   the floor iPad install proves the capability key admits it.
-- No App Store submission happens in this task.
+- No external TestFlight beta publication or App Store submission happens in this task.

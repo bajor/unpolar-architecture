@@ -1,7 +1,7 @@
 # R1 delivery backlog
 
-**[user requirement, 2026-12-06 UTC; reconciled 2026-12-10 UTC by ADR-0067 and ADR-0068]** R1 is inference only until the owner's
-talk at Data Science Summit AI Edition in June 2027 ([ADR-0055](../adr/0055-inference-only-until-dss-2027.md)). **110 implementation cards are active (`status: Planned`)**: `et/unpolar/unpolar-architecture` remains permanently alive as the high-level orchestrator ([ADR-0067](../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)), Group A (`001`, `003`, `005`, `026c`) and Day-1 `017a` execute in `et/unpolar/unpolar-architecture`, `P00a` (`github.com/bajor/skills`), `P00b` (`github.com/bajor/buildkite-pipelines`), `017b` (`et/unpolar/unpolar` Buildkite `device-lab` workers), and `017c` (`et/unpolar/unpolar` isolated `release` signing worker) unblock Day-1 and CI-worker scheduling, `P03d` (`et/unpolar/unpolar`), `P03e` (`et/unpolar/unpolar`), `036b`/`036d`/`036e`/`036f`/`036g` (`et/unpolar/unpolar-sites` + `github.com/bajor/unpolar-site-releases`, [ADR-0068](../adr/0068-sites-repository-in-r1-and-github-releases.md)), `066i` (`et/unpolar/unpolar-inference`), `066k` (`et/unpolar/unpolar-inference`), `066l` (`et/unpolar/unpolar-inference` skill lock), `069p` (`et/unpolar/unpolar-inference` sandboxed `.appex` Metal probe), and `061c` (`github.com/bajor/unpolar` website sync) enforce pre-push performance/boundary/contract sync, immutable sites/engine releases, sandboxed macOS `.appex` probe verification (after `017a` + `066k` + `066i`), and anti-drift verification (before `007`/`008`, `037`/`045`, `066`, `069`, and `061d`/`061b`/`062` respectively), their `-bdd` follow-ups are merged as inline behavioral test specifications (`status: Merged`, implemented directly via native Swift Testing `@Test`, Vitest and XCUITest inside each card's PR rather than separate blocking Gherkin PRs per [ADR-0064](../adr/0064-architecture-review-hardening.md) decision 16), cards `010a`, `P04`, `P05`, `P06` (folded into `P00` per ADR-0067) and `P13` (and their follow-ups) are `Withdrawn`, and cards `041a`, `050b`, `061d`, `062a` and `071a` close the R1 shell, cross-site inference isolation, Polish website + `basal` credits, App Store review and model-bundling gaps. 30 earlier deferred cards + follow-ups plus `066j` (`61 Deferred` total) keep `status: Deferred`; the three iCloud sync cards 083 to 085 and their follow-ups are withdrawn, because R1 has no iCloud sync ([ADR-0063](../adr/0063-icloud-syncs-only-collected-data.md)). Both kinds are listed under [Deferred until after the talk](#deferred-until-after-the-talk). In a kept card, any deferred behavior is out of scope. Collection and training cards have `tier: Premium` and `release: R2-or-later` ([ADR-0058](../adr/0058-premium-collection-and-training.md)). Before any R2 Premium run, [P2-01](../r2-delivery/tasks/P2-01-premium-collection-boundary.md) verifies owners, prerequisites and follow-ups against that split.
+**[user requirement, 2026-12-06 UTC; reconciled 2026-12-10 UTC by ADR-0067, ADR-0068, and ADR-0069]** R1 is inference only until the owner's
+talk at Data Science Summit AI Edition in June 2027 ([ADR-0055](../adr/0055-inference-only-until-dss-2027.md)). **110 implementation cards are active (`status: Planned`)**: `et/unpolar/unpolar-architecture` remains permanently alive as the high-level orchestrator ([ADR-0067](../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)), Group A (`001`, `003`, `005`, `026c`) and Day-1 `017a` execute in `et/unpolar/unpolar-architecture`, `P00a` (`github.com/bajor/skills`), `P00b` (`github.com/bajor/buildkite-pipelines`), `017b` (`et/unpolar/unpolar` Buildkite `device-lab` workers), and `017c` (`et/unpolar/unpolar` isolated `release` signing worker) unblock Day-1 and CI-worker scheduling, `P03d` (`et/unpolar/unpolar`), `P03e` (`et/unpolar/unpolar`), `036b`/`036d`/`036e`/`036f`/`036g` (`et/unpolar/unpolar-sites` + `github.com/bajor/unpolar-site-releases`, [ADR-0068](../adr/0068-sites-repository-in-r1-and-github-releases.md)), `066i` (`et/unpolar/unpolar-inference`), `066k` (`et/unpolar/unpolar-inference`), `066l` (`et/unpolar/unpolar-inference` skill lock), `069p` (`et/unpolar/unpolar-inference` sandboxed `.appex` Metal probe), and `061c` (`github.com/bajor/unpolar` website sync) enforce pre-push performance/boundary/contract sync, immutable sites/engine releases, sandboxed macOS `.appex` probe verification (after `017a` + `066k` + `066i`), and anti-drift verification (before `007`/`008`, `037`/`045`, `066`, `069`, and `061d`/`061b`/`062` respectively), their `-bdd` follow-ups are merged as inline behavioral test specifications (`status: Merged`, implemented directly via native Swift Testing `@Test`, Vitest and XCUITest inside each card's PR rather than separate blocking Gherkin PRs per [ADR-0064](../adr/0064-architecture-review-hardening.md) decision 16), cards `010a`, `P04`, `P05`, `P06` (folded into `P00` per ADR-0067) and `P13` (and their follow-ups) are `Withdrawn`, and cards `041a`, `050b`, `061d`, `062a` and `071a` close the R1 shell, cross-site inference isolation, Polish website + `basal` credits, TestFlight beta review ([ADR-0069](../adr/0069-r1-testflight-beta-and-website-invitations.md)) and model-bundling gaps. 30 earlier deferred cards + follow-ups plus `066j` (`61 Deferred` total) keep `status: Deferred`; the three iCloud sync cards 083 to 085 and their follow-ups are withdrawn, because R1 has no iCloud sync ([ADR-0063](../adr/0063-icloud-syncs-only-collected-data.md)). Both kinds are listed under [Deferred until after the talk](#deferred-until-after-the-talk). In a kept card, any deferred behavior is out of scope. Collection and training cards have `tier: Premium` and `release: R2-or-later` ([ADR-0058](../adr/0058-premium-collection-and-training.md)). Before any R2 Premium run, [P2-01](../r2-delivery/tasks/P2-01-premium-collection-boundary.md) verifies owners, prerequisites and follow-ups against that split.
 
 **[user requirement, 2026-12-08 UTC]** R1 includes both X and Instagram
 ([ADR-0062](../adr/0062-r1-bundles-x-and-instagram.md)). Cards 045, 045a and
@@ -122,6 +122,13 @@ tarballs on `github.com/bajor/unpolar-site-releases`), reactivating `036b`,
 `036b-bdd`, and `036d`, adding `036e`/`036f`/`036g`, moving `036a` and `045`
 into `et/unpolar/unpolar-sites`, and keeping imported sites (`080`–`082a`) and
 YouTube deferred to R2+.
+
+On 2026-12-10 UTC [ADR-0069](../adr/0069-r1-testflight-beta-and-website-invitations.md)
+scoped R1 completion to an authorized **Apple TestFlight external beta** release
+and form-free testing invitations on the project website (`https://bajor.github.io/unpolar/`),
+updating `061a`–`061d`, `062`, `062a`, `P17`, `063`, `064`, and `065` without
+changing any `depends_on` edges or card IDs; public App Store publication moves
+after R1.
 
 **[user requirement, 2026-11-18 UTC]** Group P runs first. It creates the
 generic simplicity and reuse skill first, then the monorepo, verification
@@ -431,13 +438,13 @@ collected data belongs to the R2 Premium track, starting with
 - [061c Website AGENTS.md and pre-push sync verification skill (`verify-website-sync`)](tasks/061c-website-agents-and-sync-verification-skill.md), in `github.com/bajor/unpolar`
 - [061d Polish website version (default EN with PL switch) and basal credits](tasks/061d-polish-website-and-basal-credits.md)
 - [061b Shared house style](tasks/061b-shared-house-style.md); inline spec [061b-bdd](tasks/061b-bdd-shared-house-style.md)
-- [062 Legal and store declarations](tasks/062-legal-and-store-declarations.md); inline spec [062-bdd](tasks/062-bdd-legal-and-store-declarations.md)
-- [062a App Store metadata, localized screenshots and App Review Notes](tasks/062a-store-metadata-and-review-notes.md)
+- [062 Legal and store/beta declarations](tasks/062-legal-and-store-declarations.md); inline spec [062-bdd](tasks/062-bdd-legal-and-store-declarations.md)
+- [062a TestFlight beta metadata, What to Test notes and Beta App Review Notes](tasks/062a-store-metadata-and-review-notes.md)
 - [017c Isolated Buildkite release signing worker](tasks/017c-buildkite-release-signing-worker.md)
 - [P17 iOS and macOS delivery pipelines](tasks/P17-ios-and-macos-delivery.md); inline spec [P17-bdd](tasks/P17-bdd-ios-and-macos-delivery.md)
 - [063 R1 release-scope validation](tasks/063-sealed-release-pipeline.md); inline spec [063-bdd](tasks/063-bdd-sealed-release-pipeline.md)
 - [064 Exact-candidate review](tasks/064-exact-candidate-review.md); inline spec [064-bdd](tasks/064-bdd-exact-candidate-review.md)
-- [065 Authorized release](tasks/065-authorized-release.md); inline spec [065-bdd](tasks/065-bdd-authorized-release.md)
+- [065 Authorized TestFlight beta release and website invitations](tasks/065-authorized-release.md); inline spec [065-bdd](tasks/065-bdd-authorized-release.md)
 
 ## Deferred until after the talk
 
@@ -486,7 +493,9 @@ they will need when that release is planned.
 Use the authoritative [R1 scope](../25-roadmap.md#254-releases-after-bootstrap)
 and its [applicable gates](../20-enforcement.md#203-gate-catalog), not a second
 definition here. Tasks 064 and 065 distinguish a verified candidate from an
-actually authorized and completed release; card 065 includes its inline
-post-release verification scenarios (`065-bdd`). Missing hardware, unresolved R1
+actually authorized and completed R1 TestFlight external beta release with live
+website invitations ([ADR-0069](../adr/0069-r1-testflight-beta-and-website-invitations.md));
+card 065 includes its inline post-release verification scenarios (`065-bdd`), and
+public App Store submission stays outside R1. Missing hardware, unresolved R1
 behavior, unavailable mandatory checks or missing owner approval leave the
 relevant task blocked. R2 findings do not become R1 work by proximity.

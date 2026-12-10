@@ -381,14 +381,15 @@ project license-register approval requirement (REQ-USER-MODELS).
 
 ## 32.6 Release acceptance
 
-**[design choice]** `APP-01` blocks submission without a privacy policy and App
+**[design choice]** `APP-01` blocks beta publication / store submission without a privacy policy and App
 Privacy answers matching observed fields/uses, accessible consent withdrawal and
 local reset/deletion controls, and review notes identifying runtime formats and
 the boundary between bundled model assets and app updates:
 
-- **R1 / Free:** local bundled inference only (`bundled-default`), working
-  reviewer instructions without login, and zero mention of collection,
-  model download/import/rollback, training, iCloud sync, or Premium
+- **R1 / Free (TestFlight external beta per [ADR-0069](adr/0069-r1-testflight-beta-and-website-invitations.md)):**
+  local bundled inference only (`bundled-default`), working Beta App Review
+  instructions without login, and zero mention of collection, model
+  download/import/rollback, training, iCloud sync, or Premium
   ([ADR-0055](adr/0055-inference-only-until-dss-2027.md),
   [ADR-0058](adr/0058-premium-collection-and-training.md),
   [ADR-0064](adr/0064-architecture-review-hardening.md)).

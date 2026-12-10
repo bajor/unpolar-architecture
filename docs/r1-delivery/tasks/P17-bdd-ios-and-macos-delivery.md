@@ -65,10 +65,11 @@ Every behavioral check carries `@task-P17`; B2 and B3 also carry
 - **A2.** Given both pipelines, when their steps are read, then the archive
   is built once, the manifest and the notes come from task P16's commands,
   and every step after the seal starts with the payload verification of B1.
-- **A3.** Given both pipelines, when the App Store submission step is read,
-  then it sits behind an owner block step, invokes `make release-submit`
-  (qualified via fixture/dry-run against a sealed payload), and no other step
-  submits.
+- **A3.** Given both pipelines, when the beta publication step is read,
+  then it sits behind an owner block step, invokes `make release-beta-publish`
+  (`CHANNEL=testflight TESTFLIGHT_GROUP=external`, qualified via fixture/dry-run
+  against a sealed payload per [ADR-0069](../../adr/0069-r1-testflight-beta-and-website-invitations.md)),
+  and no other step publishes an external beta or submits to the App Store.
 
 ## Seeded deviations
 
@@ -76,7 +77,7 @@ On disposable branches:
 
 - Let the payload verification accept a digest mismatch: B1 fails.
 - Allow an update to add a capability key: B3 fails.
-- Move the submission step out from behind the owner block: A3 fails.
+- Move the beta publication step out from behind the owner block: A3 fails.
 
 ## Acceptance
 

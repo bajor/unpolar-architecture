@@ -55,6 +55,17 @@ already holds for the release, so it cannot state something the app does not.
      repository and revision, or the `et/unpolar/unpolar-inference` tag that
      derived `pico-t` in R1) and SHA-256, read from `perf/bundled-models.lock.json`
      and task `P16`'s release manifest generator.
+   - **Beta / Join the beta (`/beta/` + home-page link):** plain-language R1
+     TestFlight external beta testing invitations
+     ([ADR-0069](../../adr/0069-r1-testflight-beta-and-website-invitations.md)):
+     states that testing is free without an unpolar account, covers local
+     filtering on X and Instagram, lists supported Apple silicon Macs and
+     gaming-tier iPhones/iPads (`ADR-0026`) plus the Apple TestFlight app
+     prerequisite, discloses that following an invitation uses Apple TestFlight
+     under Apple's terms, and renders either an explicit "beta in preparation"
+     state (before `065` clears Beta App Review) or static
+     `<a href="https://testflight.apple.com/join/...">` invitation links read
+     from release configuration/manifest (never a `<form>` or email signup).
 3. The pages run no script, hold no form or embed, set no cookie and load
    nothing from another host: no analytics, fonts or images. The site says
    so, and states what its host logs: GitHub Pages logs each visitor's IP
@@ -75,13 +86,14 @@ already holds for the release, so it cannot state something the app does not.
 
 ## Verification and evidence
 
-WEB-01 runs `make check-website` on fixtures: a missing page, a policy that
-differs from the packaged document, a bundled model missing from the
-licenses page, a link to a private repository, a broken relative link and a
-page that loads a font from another host each fail. An independent reader
-answers from the site alone where the code is, which licenses apply, what
-the developer receives, what stays on the device and which models ship;
-record each missing answer, repair the page and repeat.
+WEB-01 runs `make check-website` on fixtures: a missing page (including `beta`),
+a policy that differs from the packaged document, a bundled model missing from
+the licenses page, a `<form>` or non-TestFlight beta invite URL, a link to a
+private repository, a broken relative link and a page that loads a font from
+another host each fail. An independent reader answers from the site alone where
+the code is, which licenses apply, what the developer receives, what stays on
+the device, which models ship and how TestFlight beta invitations work; record
+each missing answer, repair the page and repeat.
 
 ## Stop conditions
 

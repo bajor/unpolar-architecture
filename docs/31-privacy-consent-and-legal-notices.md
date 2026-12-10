@@ -441,14 +441,14 @@ the processing assessment in 31.9 addresses authority, not technical tests alone
 
 | Document | Must state (split by shipped edition, [ADR-0064](adr/0064-architecture-review-hardening.md)) |
 |---|---|
-| Terms of Use | **R1 / Free:** unpolar is free; it is provided as is to the extent applicable law allows, and consumers keep the mandatory rights of their country; the user writes their own filters and thresholds; model results are probabilities, can be wrong and are not judgments about facts or people; any item can be revealed; unpolar is not a parental-control, safety or moderation tool; the code is Apache-2.0; Apple's standard EULA governs App Store distribution; how to contact the developer (zero mention of collection, imported models, imported sites, iCloud or Premium in R1). **Added in R2+:** imported models and imported site documents are the user's responsibility |
+| Terms of Use | **R1 / Free:** unpolar is free; it is provided as is to the extent applicable law allows, and consumers keep the mandatory rights of their country; the user writes their own filters and thresholds; model results are probabilities, can be wrong and are not judgments about facts or people; any item can be revealed; unpolar is not a parental-control, safety or moderation tool; the code is Apache-2.0; Apple's TestFlight terms govern R1 external beta distribution (and Apple's standard EULA governs post-R1 App Store distribution, [ADR-0069](adr/0069-r1-testflight-beta-and-website-invitations.md)); how to contact the developer (zero mention of collection, imported models, imported sites, iCloud or Premium in R1). **Added in R2+:** imported models and imported site documents are the user's responsibility |
 | Privacy Policy | **R1 / Free:** who the developer is and how to contact them; that the developer collects no data (31.1); what the app reads and processes strictly on the device (for each item only the first part of its text, up to a fixed limit) and that nothing browsed is stored or synced through iCloud; that it reads only on bundled supported sites (`X` and `Instagram`) that are on, every one on until the user turns it off, with the list of site plugins and what each reads shown in the app from the site catalog; that filters and settings stay only on this device, excluded from device backups (and on Mac protected by FileVault only if enabled); how to delete all local filters/settings and withdraw the agreement; the user's rights; no tracking, advertising or sale of data; how changes are announced (zero mention of collection, redaction, iCloud sync, exports or Premium in R1). **Added only in R2+ Premium:** on-device redaction (31.2), optional capture sync of collected records only to the user's private iCloud account (section 9), and user-confirmed exports |
 | Acknowledgements | license texts and notices of the actual shipped assets and dependencies, including the bundled model, Public Suffix List and runtime assets in R1 (no standalone capture tokenizer is shipped, [ADR-0064](adr/0064-architecture-review-hardening.md)), generated from root `licenses.yaml` and the lock files; model-specific notices follow section 14 |
 | AI notice | from R1 ([ADR-0034](adr/0034-inference-ships-in-r1.md)), in onboarding and Settings: unpolar uses machine-learning models on the device; they make mistakes; dimming is a suggestion the user controls. Platforms without a qualified R1 model do not ship R1 ([section 25.4](25-roadmap.md#254-releases-after-bootstrap)) |
 
-Store declarations, checked at release:
+Store declarations, checked at release (for TestFlight External Beta in R1 per [ADR-0069](adr/0069-r1-testflight-beta-and-website-invitations.md), and for App Store publication post-R1):
 
-- **Privacy policy link** in App Store Connect and inside the app
+- **Privacy policy link** in App Store Connect (Beta App Information / Store listing) and inside the app
   (**[verified]** [App Review Guidelines 5.1.1(i)](https://developer.apple.com/app-store/review/guidelines/)).
 - **Privacy label** matching the shipped edition under 31.1, recorded in
   `platform/apple/shared/legal/app-privacy.yaml` (31.1).
@@ -457,15 +457,17 @@ Store declarations, checked at release:
   approved reason for every required-reason API the code uses. **[verified]**
   Uploads have needed those reasons since 2024-05-01
   ([Apple](https://developer.apple.com/news/?id=r1henawx)).
-- **Age rating** answered from the shipped features.
+- **Age rating / Beta App Information** answered from the shipped features.
 - **EU Digital Services Act (DSA, Articles 30–31) trader status:** App Store Connect
   declaration of trader vs non-trader status (and verified contact details if
-  classified as a trader) completed prior to EU storefront publication.
+  classified as a trader) is required prior to later public EU App Store
+  storefront publication; in R1 TestFlight external beta, `eu_dsa_trader_status`
+  is recorded as `deferred_until_app_store` (or owner-supplied early status).
 - **R1 Free release assessment record (`LEGAL-01`):** stored at
   `platform/apple/shared/legal/r1-free-release-assessment.yaml` with required fields `schema`,
   `release` (`R1`), `edition` (`Free`), `owner_signoff_date_utc`,
-  `owner_legal_identity`, `eu_dsa_trader_status`, `scope_confirmation`
-  (zero collection, zero imported models/sites, zero iCloud sync), and
+  `owner_legal_identity`, `eu_dsa_trader_status` (`deferred_until_app_store` in R1 beta or confirmed status), `scope_confirmation`
+  (zero collection, zero imported models/sites, zero iCloud sync, TestFlight external beta distribution), and
   `checklists` (`gdpr_r1_free`, `eprivacy`, `ai_act_minimal_risk`, `eu_dsa_art30_31`).
 
 **[assumption]** Under the EU AI Act, unpolar's models are a minimal-risk

@@ -39,7 +39,8 @@ delivers steps 3 and 4.
    `architecture.lock.json` into `et/unpolar/unpolar`). Task P01 populates
    `et/unpolar/unpolar`; do not infer permission to archive `unpolar-architecture`
    ([ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md))
-   or submit to the App Store.
+   or publish an external TestFlight beta / App Store release
+   ([ADR-0069](../../adr/0069-r1-testflight-beta-and-website-invitations.md)).
 
 ## Verification and evidence
 

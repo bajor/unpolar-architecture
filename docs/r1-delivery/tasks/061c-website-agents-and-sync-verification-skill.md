@@ -13,7 +13,9 @@ from the product monorepo `et/unpolar/unpolar`) and currently holds no root
 `AGENTS.md` or local anti-drift verification skill. Adding both right after
 `061a` (and before `061d`, `061b`, and `062`) keeps website agents from drifting away from
 packaged legal texts, introducing R2/Premium claims into R1, or adding external
-scripts/styles before App Store declarations (`062`) are finalized.
+scripts/styles/signup forms before TestFlight beta declarations (`062`) and
+website beta invitations (`065`, [ADR-0069](../../adr/0069-r1-testflight-beta-and-website-invitations.md))
+are finalized.
 
 ## Read first
 
@@ -48,10 +50,12 @@ scripts/styles before App Store declarations (`062`) are finalized.
      fixtures, extended to `en` + `pl` and `basal` credits in `061d` and live
      published pages in `061b`) and the pinned source digests emitted by
      `061a`/`061d` from `et/unpolar/unpolar` (`WEB-01`).
-   - Fail on any `<script>` tag, `<form>`, third-party host resources, legacy JS
-     or Playwright files (`site/*.js`, `p5.min.js`), or forbidden
-     R2/Premium/iCloud/collection strings in published/staged R1 pages (`LEGAL-01`,
-     `WEB-01`).
+   - Fail on any `<script>` tag, `<form>` (including any beta email waitlist
+     form), third-party host resources, legacy JS or Playwright files
+     (`site/*.js`, `p5.min.js`), invalid beta invitation links (anything other
+     than explicit pre-release notice or `https://testflight.apple.com/join/...`
+     from release config/manifest), or forbidden R2/Premium/iCloud/collection
+     strings in published/staged R1 pages (`LEGAL-01`, `WEB-01`).
    - Run `make check` (`scripts/check_style.py` and static HTML/CSS checks; no
      legacy `npm test` Playwright runner) on the cleaned repository and staged
      fixtures and fail non-zero on any violation.
