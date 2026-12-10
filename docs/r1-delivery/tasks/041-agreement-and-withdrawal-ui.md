@@ -2,7 +2,7 @@
 id: "041"
 trail: E
 repository: et/unpolar/unpolar
-depends_on: ["040-bdd"]
+depends_on: ["040"]
 status: Planned
 ---
 # 041. Implement agreement and withdrawal UI
@@ -14,7 +14,7 @@ status: Planned
 - [Agent protocol](../agent-protocol.md)
 - [Agreement flow](../../31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)
 - [Document declarations](../../31-privacy-consent-and-legal-notices.md#316-documents-and-store-declarations)
-- [Approved removal semantics](002-undo-and-removal-semantics.md)
+- [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 15: R1/Free legal split)
 
 ## Deliver
 
@@ -28,16 +28,20 @@ status: Planned
    turns off any site, and qualified Safari access guidance. Explain that the
    filters stay on the device and are sensitive, and what device backups
    contain, without anonymity claims.
-4. Leave out any iCloud disclosure: R1 has no iCloud sync, so its
-   agreement does not mention iCloud ([ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md)).
-   Exclude active model, export and training controls or notices suggesting
-   those capabilities already work. Task 062 later audits the completed behavior.
+4. Leave out any mention of collection, marks, OK samples, redaction, personal
+   models, imported sites, model import/rollback, exports, iCloud sync or
+   Premium ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md),
+   [ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md),
+   [ADR-0064](../../adr/0064-architecture-review-hardening.md) decision 15).
+   R1's agreement and AI notice truthfully describe local inference on bundled
+   defaults only; task 062 audits the completed texts.
 
 ## Verification and evidence
 
 Run fresh-install, decline, accept, outdated-document and withdrawal journeys.
-Assert observable collection authorization and durable consent identity, not checkbox
-styling. Verify the user can reach documents and approved deletion controls.
+Assert observable local-filtering authorization and durable consent identity,
+not checkbox styling. Verify withdrawal stops extension activity and that the
+local-settings/filter reset control (task 041a) remains reachable.
 
 ## Stop conditions
 
@@ -46,6 +50,6 @@ rendering blocks acceptance. Never auto-check, bundle extra agreements or fake c
 
 ## Acceptance
 
-The app exposes the one required agreement and privacy flow, and nothing can
-collect under missing, declined, outdated or withdrawn authorization, or before
-the user chose to collect.
+The app exposes the one required R1 local-inference agreement and withdrawal
+flow with zero deferred R2/Premium wording, and nothing reads or filters under
+missing, declined, outdated or withdrawn authorization.

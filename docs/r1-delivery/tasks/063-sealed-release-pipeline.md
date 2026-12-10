@@ -2,7 +2,7 @@
 id: "063"
 trail: H
 repository: et/unpolar/unpolar
-depends_on: ["062-bdd", "P17-bdd"]
+depends_on: ["062a", "P17"]
 status: Planned
 ---
 # 063. Add R1 release-scope validation to the delivery pipelines
@@ -23,13 +23,17 @@ status: Planned
 2. Select the complete R1 release cases, measured budgets and required device rows,
    including human approval blocks. Do not copy full-R2 model/training steps.
 3. Inspect actual packaged modules, resources and entitlements for forbidden
-   cloud/export, training and Premium dependencies, and for any model asset other
-   than the scheduled prebuilt defaults; the decision runtime and those defaults
-   are R1 payload ([ADR-0034](../../adr/0034-inference-ships-in-r1.md), REL-01).
+   `feedback-collection`, `device-sync`, `training-export`, CloudKit/iCloud,
+   `optional_host_permissions`, training and Premium dependencies, and for any
+   model asset other than the platform's single scheduled prebuilt default in
+   `UnpolarBundledModel.framework` (`MODEL-02`, `REL-01`, `SITE-01`,
+   [ADR-0034](../../adr/0034-inference-ships-in-r1.md),
+   [ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md),
+   [ADR-0064](../../adr/0064-architecture-review-hardening.md)).
    Require both `x` and `instagram` in the generated catalog and sealed
-   extension, from the pinned sites package (ADR-0062). A shortened registry
-   must not let either plugin or another mandatory R1 capability disappear
-   from release coverage.
+   extension, from `features/content-filtering/sites/` (ADR-0062, ADR-0064). A
+   shortened registry must not let either plugin or another mandatory R1
+   capability disappear from release coverage.
 4. Revalidate FREE-01/OSS-01 against actual dependencies/build inputs, PKG-01
    approval for dependency changes, and task 020a's fixture-host/resource exclusion
    against the sealed payload. Require task 017a's isolated signing-worker readiness.

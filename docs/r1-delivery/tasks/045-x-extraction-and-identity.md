@@ -1,8 +1,8 @@
 ---
 id: "045"
 trail: F
-repository: et/unpolar/unpolar-sites
-depends_on: ["036a-bdd"]
+repository: et/unpolar/unpolar
+depends_on: ["036a"]
 status: Planned
 ---
 # 045. Implement X and Instagram text extraction and identity
@@ -18,10 +18,20 @@ status: Planned
 
 ## Deliver
 
-1. Implement `plugins/x` and `plugins/instagram` extraction/identity through
-   `SitePlugin`, each with its own `plugin.json` and fixture-confirmed
-   approved match/read declarations
-   ([ADR-0038](../../adr/0038-site-plugins-repository.md)).
+1. Implement `features/content-filtering/sites/x` and
+   `features/content-filtering/sites/instagram` through `SitePlugin`, each with
+   its own protected `plugin.json` and fixture-confirmed approved match/read
+   declarations ([ADR-0062](../../adr/0062-r1-bundles-x-and-instagram.md),
+   [ADR-0064](../../adr/0064-architecture-review-hardening.md) decisions 13 and 16):
+   - **X:** declare canonical domain alias `twitter.com -> x.com` (exposing one
+     filter slot instead of two) and match `https://x.com/*`,
+     `https://www.x.com/*`, `https://mobile.x.com/*` and `https://twitter.com/*`.
+   - **Instagram:** scope R1 strictly to Home feed and single-post permalinks
+     (Explore/Profile grids stay idle, not `Degraded`; caption-only limits
+     disclosed), handle obfuscated generated class names, truncated `... more`
+     caption expansions (updating `contentRevision`) and ad/reel/carousel cards,
+     and explicitly emit `EmptyText` for valid photo/video posts without a
+     caption (skip without `Degraded`) vs `Degraded` only for structural breakage.
 2. Bound body-text extraction before constructing a large string. Exclude author,
    handle, avatar, timestamp, engagement and unrelated thread/post fields.
 3. Distinguish missing/ambiguous representation from supported empty text. Bind

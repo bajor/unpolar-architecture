@@ -2,11 +2,14 @@
 id: "066g-bdd"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["066g"]
+depends_on: []
 verifies: "066g"
-status: Planned
+status: Merged
+merged_into: "066g"
 ---
 # 066g-bdd. Gherkin scenarios for 066g: Performance report skill for the inference repository
+
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `066g` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `066g`'s PR rather than as a separate blocking `-bdd` PR.
 
 **[user requirement, 2026-12-03 UTC]** Show with Gherkin scenarios that the
 merged task [066g](066g-inference-performance-report-skill.md) records each push of the

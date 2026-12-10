@@ -2,7 +2,7 @@
 id: "016"
 trail: B
 repository: et/unpolar/unpolar
-depends_on: ["015-bdd"]
+depends_on: ["015"]
 status: Planned
 ---
 # 016. Add requirement traceability and test-inventory protection
@@ -21,8 +21,9 @@ status: Planned
 1. Parse the authoritative requirement definitions and current implemented portions
    under the approved bootstrap policy. Do not require unshipped R2 tests, or
    inference tests before group I ships them.
-2. Collect real test tags/inventory, Gherkin scenarios included (BDD-01), and
-   compare removal against the merge base.
+2. Collect real native test tags/inventory (`@task-<ID>` and `REQ-*` in Swift
+   Testing `@Test`, Vitest, pytest and XCUITest; no external Gherkin `.feature`
+   runner in R1 per ADR-0064) and compare removal against the merge base.
    Make protected changes visible instead of silently accepting a smaller suite.
    Connect removed-test results to task 013's existing POL-01 block and verify
    an actual removed test requires maintainer approval.

@@ -2,11 +2,14 @@
 id: "007-bdd"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["007"]
+depends_on: []
 verifies: "007"
-status: Planned
+status: Merged
+merged_into: "007"
 ---
 # 007-bdd. Gherkin scenarios for 007: Reproducible bootstrap
+
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `007` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `007`'s PR rather than as a separate blocking `-bdd` PR.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [007](007-reproducible-bootstrap.md) prepares a supported

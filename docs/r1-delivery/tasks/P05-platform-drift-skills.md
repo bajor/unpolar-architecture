@@ -2,10 +2,12 @@
 id: "P05"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P04"]
-status: Planned
+depends_on: []
+status: Withdrawn
 ---
 # P05. Add architecture-drift skills to the platform and performance components
+
+**[withdrawn, 2026-12-10 UTC]** Withdrawn by [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16): retired from the R1 backlog. Do not execute this card.
 
 **[user requirement, 2026-11-18]** Complete the per-component drift checks
 started in task P04 for `platform-apple`, `platform-apple-ios`,

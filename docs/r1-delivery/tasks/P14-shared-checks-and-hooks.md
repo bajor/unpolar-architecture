@@ -2,7 +2,7 @@
 id: "P14"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P13-bdd"]
+depends_on: ["P12"]
 status: Planned
 ---
 # P14. Share check scripts and install pre-commit and pre-push hooks
@@ -21,17 +21,22 @@ practical so failures are caught before a Buildkite run. This task absorbs task
 
 ## Dependencies
 
-- The checks of tasks P01 to P13, which this task runs from hooks.
+- The active R1-Essential checks of tasks P01 to P12 (P04, P05 and P13 are
+  withdrawn by ADR-0064), which this task wires into hooks.
 
 ## Deliver
 
 1. Extend task P01's pre-commit and pre-push hooks, which already chain
-   Entire's capture hooks: pre-push also runs the performance and verification
-   checks for the pushed commit. A second `make bootstrap` changes nothing.
+   Entire's capture hooks: `pre-commit` runs `make check-fast`, and `pre-push`
+   runs `make check` on the affected closure. Per
+   [ADR-0064](../../adr/0064-architecture-review-hardening.md) decision 16,
+   neither hook runs physical device benchmarks (`PERF-09` runs on `main`,
+   nightly, release and perf/engine branches), advisory `visual-check`
+   (`STYLE-01`), or weekly `make check-perf-reports` (`PERF-12`). A second
+   `make bootstrap` changes nothing.
 2. Every check is one script called through a `make` target. Hooks and
    Buildkite steps call the same targets; no check logic lives in hook files or
-   pipeline YAML. The one hook-only target is `make check-perf-reports` (PERF-12,
-   [section 20.2](../../20-enforcement.md#202-layers)).
+   pipeline YAML.
 3. List every rule in the root and nested `AGENTS.md` files in the gate catalog
    as: automated (gate, command, stage), automated by a named later task, or
    judgment (the skill that covers it). Automate now the practical ones no
@@ -56,8 +61,9 @@ prerequisite is missing. Report a hook conflict with the safe next step.
 
 ## Acceptance
 
-- A seeded `visual-check` failure blocks the commit, and a missing device
-  record blocks the push of an app change.
+- A seeded `make check-fast` violation blocks the commit, and a seeded
+  `make check` violation blocks the push, while docs-only and ordinary pushes
+  are never blocked by physical device runs or advisory checks (ADR-0064).
 - Each newly automated rule fails on its seeded violation, locally and in CI.
 - Every `AGENTS.md` rule appears in the catalog list with one classification.
 - The trail-creation hook behavior is recorded from an observed run.

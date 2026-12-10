@@ -2,7 +2,7 @@
 id: "020a"
 trail: C
 repository: et/unpolar/unpolar
-depends_on: ["020-bdd"]
+depends_on: ["020"]
 status: Planned
 ---
 # 020a. Qualify isolated Safari fixture access

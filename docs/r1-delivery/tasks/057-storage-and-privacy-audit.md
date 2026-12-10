@@ -2,7 +2,7 @@
 id: "057"
 trail: H
 repository: et/unpolar/unpolar
-depends_on: ["079-bdd"]
+depends_on: ["079"]
 status: Planned
 ---
 # 057. Audit storage, diagnostics and privacy lifecycle
@@ -18,12 +18,16 @@ status: Planned
 
 ## Deliver
 
-1. Audit actual app/extension files, database sidecars, temporary paths, logs,
+1. Audit actual app/extension files, atomic staging/temp paths, logs,
    diagnostic attachments and backup flags through the R1 inference scope
-   ([ADR-0034](../../adr/0034-inference-ships-in-r1.md), [ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): filter
-   editing and "Try it", the preparation and activation of the bundled
-   defaults, prepared artifacts and their stamps, the probability cache and
-   the in-flight marker. Filters are sensitive data (PRIV-03).
+   ([ADR-0034](../../adr/0034-inference-ships-in-r1.md),
+   [ADR-0055](../../adr/0055-inference-only-until-dss-2027.md),
+   [ADR-0064](../../adr/0064-architecture-review-hardening.md) decision 10):
+   filter editing and "Try it" on typed text, the preparation and read-only
+   mapping of bundled defaults from `UnpolarBundledModel.framework`, the
+   preparation stamp, the probability cache and the in-flight marker. Verify
+   zero SQLite WAL/lock files exist in the R1 extension container. Filters are
+   sensitive data (PRIV-03).
 2. Exercise locked/unavailable protected storage and failure paths. Verify no
    fallback location or crash/error description contains selected or candidate
    text, a filter question or a probability.
@@ -48,7 +52,7 @@ anonymous, or infer no egress from the absence of a particular HTTP client API.
 
 ## Acceptance
 
-Observed R1 storage, diagnostics and traffic respect the approved local protected
-boundary for captures, filters, imported documents and models, with no
-raw/unselected persistence, no browsing-data egress and no download other than a
-user-started model import.
+Observed R1 storage, diagnostics and traffic respect the approved local
+protected boundary for device-local filters, settings, consent and preparation
+stamps, with zero browsing-data persistence, zero iCloud/CloudKit entitlements
+or traffic and zero product-originated network requests.

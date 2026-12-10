@@ -2,7 +2,7 @@
 id: "040"
 trail: E
 repository: et/unpolar/unpolar
-depends_on: ["039-bdd"]
+depends_on: ["039"]
 status: Planned
 ---
 # 040. Implement app-side site settings
@@ -40,7 +40,7 @@ status: Planned
 
 Exercise app and popup adapters against a shared fixture catalog/store, including
 relaunch and a conflicting save; verify the committed state agrees. The live app
-still has no site until task 045. Page refresh belongs to task 042, and
+still has no site until task 045a. Page refresh belongs to task 042, and
 active task 075 verifies actual X and Instagram switching
 ([ADR-0062](../../adr/0062-r1-bundles-x-and-instagram.md),
 [ADR-0064](../../adr/0064-architecture-review-hardening.md)).
@@ -52,6 +52,6 @@ daemon. An unclear cross-process update behavior returns to the qualified contra
 
 ## Acceptance
 
-Both app and popup manipulate the same native settings without duplicated policy,
-misleading activation claims or a continuously running companion. The
-collection switch never erases a row unless the user chooses removal.
+Both app and popup manipulate the same native settings and `DecisionSettings`
+without duplicated policy, misleading activation claims or a continuously
+running companion.

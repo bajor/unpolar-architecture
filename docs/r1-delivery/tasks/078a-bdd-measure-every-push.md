@@ -2,11 +2,14 @@
 id: "078a-bdd"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["078a"]
+depends_on: []
 verifies: "078a"
-status: Planned
+status: Merged
+merged_into: "078a"
 ---
 # 078a-bdd. Gherkin scenarios for 078a: Measure every push and chart each metric
+
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `078a` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `078a`'s PR rather than as a separate blocking `-bdd` PR.
 
 **[user requirement, 2026-12-04 UTC]** Show with Gherkin scenarios that the
 merged task [078a](078a-measure-every-push.md) measures every push of the
@@ -26,9 +29,11 @@ the commits on the horizontal axis, under the
 
 Every scenario carries `@task-078a`.
 
-- **B1.** Given a push whose code has entries from the floor iPhone and Mac
-  but none from the floor iPad, when PERF-11 runs, then it fails naming the
-  iPad and the commit (`@device`).
+- **B1.** Given a run whose code has entries from `floor-mac` but **neither**
+  `floor-ipad` nor `floor-iphone` (`floor-mobile`), when PERF-11 runs, then it
+  fails naming `floor-mobile` and the commit; given entries from `floor-mac`
+  plus either `floor-ipad` or `floor-iphone` (`one_of_ios_devices`, ADR-0065),
+  PERF-11 passes (`@device`).
 - **B2.** Given a measured iOS engine peak above the bound
   `contract/profiles.yaml` declares, when PERF-11 runs, then it fails naming
   the value, the bound and the device (`@device`).
@@ -61,7 +66,7 @@ Every scenario carries `@task-078a`.
 
 On disposable branches:
 
-- Skip the iPad when it is busy instead of stopping: B1 and B6 fail.
+- Skip `floor-mobile` when it is busy instead of stopping: B1 and B6 fail.
 - Read the engine peak bound from a copy in the skill instead of
   `contract/profiles.yaml`: A1 fails.
 - Add a render timestamp to the charts: B4 fails.

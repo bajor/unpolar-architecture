@@ -2,7 +2,7 @@
 id: "068"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["067-bdd"]
+depends_on: ["067"]
 status: Planned
 ---
 # 068. Bind one tokenizer to each model tuple
@@ -21,9 +21,16 @@ status: Planned
 1. Make the tokenizer files named in the tuple the only tokenizer used with that
    model, in validation, on the host and on the device, by bytes and digest.
 2. Add the parity check: llama.cpp's token IDs in Swift equal the Hugging Face
-   tokenizer's in Python for every shipped tokenizer over the fixture corpus,
-   and every format-2 option code is one token of it.
+   tokenizer's in Python for `pico` and fixture tokenizers over the fixture
+   corpus (task 071 re-runs this same check on `pico-t` once derived), and
+   every format-2 option code is one token of it.
 3. Reject a tuple whose tokenizer bytes do not match the manifest digest.
+4. Expose a lightweight `vocab_only` prompt-token counter API on `DecisionKit`
+   (loading only the tokenizer, zero weights and zero Metal shaders) so the
+   app's `PromptFitPort` (tasks 072a, 073 and 074) can compute exact rendered
+   format-2 token overhead and post-token allowance for live editor counters
+   and mandatory filter-save validation ([ADR-0064](../../adr/0064-architecture-review-hardening.md)
+   decision 6).
 
 ## Verification and evidence
 

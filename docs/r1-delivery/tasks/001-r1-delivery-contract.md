@@ -2,7 +2,7 @@
 id: "001"
 trail: A
 repository: et/unpolar/unpolar
-depends_on: ["P16-bdd"]
+depends_on: ["P16"]
 status: Planned
 ---
 # 001. Define the executable R1 delivery contract
@@ -37,12 +37,11 @@ status: Planned
    or later. No kept card can build their public product implementation.
    The later [P2-01](../../r2-delivery/tasks/P2-01-premium-collection-boundary.md)
    owns the deferred cards' repository and dependency reconciliation.
-6. Apply [ADR-0055](../../adr/0055-inference-only-until-dss-2027.md) to the kept cards before feature work: list, card by card, the
-   steps and follow-up scenarios that build or verify deferred behavior
-   (collection, redaction, imports, model import, sync) and mark them out of
-   scope, and specify the state window that `DecisionKit` cuts with the
-   active model's tokenizer
-   ([section 30.5](../../30-inference-placement.md#305-filters-at-inference) item 2).
+6. Apply [ADR-0055](../../adr/0055-inference-only-until-dss-2027.md) and
+   [ADR-0064](../../adr/0064-architecture-review-hardening.md): keep deferred
+   collection, redaction, imported sites, model import and sync out of R1, and
+   use the model-independent UTF-8 byte / Unicode character state window
+   (`storage_char_limit`, `item_text_byte_cap`) locked in task 026c.
 
 ## Verification and evidence
 

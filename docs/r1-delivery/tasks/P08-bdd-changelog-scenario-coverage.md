@@ -2,11 +2,14 @@
 id: "P08-bdd"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P08"]
+depends_on: []
 verifies: "P08"
-status: Planned
+status: Merged
+merged_into: "P08"
 ---
 # P08-bdd. Gherkin scenarios for P08: Changelog-to-scenario coverage
+
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `P08` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `P08`'s PR rather than as a separate blocking `-bdd` PR.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [P08](P08-changelog-scenario-coverage.md) runs linked and

@@ -2,7 +2,7 @@
 id: "076"
 trail: I
 repository: et/unpolar/unpolar
-depends_on: ["075-bdd"]
+depends_on: ["050b"]
 status: Planned
 ---
 # 076. Guard memory and degrade without blocking
@@ -19,14 +19,21 @@ status: Planned
 
 ## Deliver
 
-1. Implement the load guard from the load reservation of the pinned contract's
-   engine ledger and the product ledger, the cache drop at
-   80 percent of the cap, the unload at 90 percent or on a memory warning, and
-   the thermal and Low Power Mode pauses.
+1. Implement the load guard (first evicting the result cache if resident, then
+   checking `os_proc_available_memory()` / incremental engine reservation from
+   the pinned contract and product ledger, section 29.9), the headroom-based
+   between-items thresholds of [ADR-0064](../../adr/0064-architecture-review-hardening.md)
+   decision 2 (drop the result cache on `os_proc_available_memory() < 35 MB` or
+   footprint `> cap - 4 MB`; unload the model on `os_proc_available_memory() <
+   20 MB`, footprint `>= cap` or an iOS memory warning — never flat 80%/90% of
+   130 MB), and the thermal and Low Power Mode pauses.
 2. Implement the in-flight marker and the step-down levels so a new process that
-   finds another PID's marker treats it as a termination during inference, and
-   two within 60 s pause ML for the page. The handler applies each level
-   at admission ([section 29.9.1](../../29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache) item 3).
+   finds another PID's marker treats it as a crash/OOM termination during
+   inference **excluding** screen-lock / iOS suspension kills (ADR-0064 decision
+   10, section 30.6), and two such deaths within 60 s pause ML for the page. The
+   handler applies each level at admission
+   ([section 29.9.1](../../29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache)
+   item 3).
 3. Fail an item open on a decode failure or a non-finite readout, clear the
    context, and retry once at the next level.
 

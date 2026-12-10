@@ -2,11 +2,14 @@
 id: "073-bdd"
 trail: I
 repository: et/unpolar/unpolar
-depends_on: ["073"]
+depends_on: []
 verifies: "073"
-status: Planned
+status: Merged
+merged_into: "073"
 ---
 # 073-bdd. Gherkin scenarios for 073: Filters, their limits and the filter gate
+
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `073` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `073`'s PR rather than as a separate blocking `-bdd` PR.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [073](073-filters-and-filter-gates.md) keeps filters immutable
@@ -56,15 +59,18 @@ carry `@REQ-AGENCY`.
   Cyrillic letter, a Han character or an emoji outside the English and Polish
   filter character set of ADR-0053, when each is built into the
   `FilterDefinition` of an `AddFilter` command, then the construction is
-  refused naming its limit, and the filter revision is unchanged. A question
-  and answers using every character of the set at their longest are
-  accepted.
-- **B7.** Given X with an active filter for `x.com` and a switched-off one
-  for `twitter.com`, when the handler serves task 072a's `InferencePort`
-  for a page on `x.com`, then a fake `DecisionEngine` at the pinned
-  package's boundary gets per item only the `x.com` question, with the
-  request's site, domain, profile, artifact identity and context revision,
-  and for a page on `twitter.com` no request.
+  refused naming its limit, and the filter revision is unchanged. A realistic
+  max-length draft that fits the active model's `n_ctx` via `PromptFitPort` is
+  accepted, while an adversarial Polish-diacritic draft whose rendered tokens
+  exceed `n_ctx` is refused even within the character limit (ADR-0064 decision 6).
+- **B7.** Given X (`x.com` with canonical alias `twitter.com -> x.com`,
+  ADR-0064 decision 13) with an active filter for `x.com` and Instagram
+  (`instagram.com`) with a switched-off filter, when the handler serves task
+  072a's `InferencePort` for a page on `x.com` or `twitter.com`, then a fake
+  `DecisionEngine` at the pinned package's boundary gets per item only the
+  `x.com` filter's questions with the request's site, canonical domain,
+  profile, artifact identity and context revision, and for a page on
+  `instagram.com` no request.
 - **B8.** Given a filter with the answers yes, no and maybe that hides on
   maybe, when an `EditFilter` command moves maybe to the first place and
   changes its text, then that answer is still the only hiding answer.

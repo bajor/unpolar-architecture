@@ -2,11 +2,14 @@
 id: "050-bdd"
 trail: F
 repository: et/unpolar/unpolar
-depends_on: ["050"]
+depends_on: []
 verifies: "050"
-status: Planned
+status: Merged
+merged_into: "050"
 ---
 # 050-bdd. Gherkin scenarios for 050: X/Instagram isolation and failures
+
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `050` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `050`'s PR rather than as a separate blocking `-bdd` PR.
 
 **[user requirement, 2026-12-08 UTC]** Verify the merged task
 [050](050-x-lifecycle-failures.md) under the

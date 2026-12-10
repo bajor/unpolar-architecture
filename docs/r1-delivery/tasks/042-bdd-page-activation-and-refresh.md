@@ -2,11 +2,14 @@
 id: "042-bdd"
 trail: E
 repository: et/unpolar/unpolar
-depends_on: ["042"]
+depends_on: []
 verifies: "042"
-status: Planned
+status: Merged
+merged_into: "042"
 ---
 # 042-bdd. Gherkin scenarios for 042: Page activation and refresh
+
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `042` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `042`'s PR rather than as a separate blocking `-bdd` PR.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [042](042-page-activation-and-refresh.md) keeps unauthorized

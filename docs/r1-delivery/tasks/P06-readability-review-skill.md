@@ -2,7 +2,7 @@
 id: "P06"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P05"]
+depends_on: ["P03a"]
 status: Planned
 ---
 # P06. Add the root readability and complexity review skill

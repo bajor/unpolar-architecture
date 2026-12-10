@@ -2,11 +2,14 @@
 id: "069a-bdd"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["069a"]
+depends_on: []
 verifies: "069a"
-status: Planned
+status: Merged
+merged_into: "069a"
 ---
 # 069a-bdd. Gherkin scenarios for 069a: Inference metrics history
+
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `069a` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `069a`'s PR rather than as a separate blocking `-bdd` PR.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [069a](069a-inference-metrics-history.md) records the inference

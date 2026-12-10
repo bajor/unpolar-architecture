@@ -2,7 +2,7 @@
 id: "079"
 trail: I
 repository: et/unpolar/unpolar
-depends_on: ["076-bdd", "078-bdd", "078c-bdd"]
+depends_on: ["076", "078c"]
 status: Planned
 ---
 # 079. Qualify inference performance and the scroll session
@@ -15,7 +15,7 @@ status: Planned
 - [Release scope](../../25-roadmap.md#254-releases-after-bootstrap) and [ADR-0034](../../adr/0034-inference-ships-in-r1.md)
 - [Metrics and benchmarks](../../29-device-performance.md#297-metrics-and-benchmarks)
 - [PERF gates](../../20-enforcement.md#203-gate-catalog)
-- [Collection qualification](059-collection-performance-qualification.md)
+- [ADR-0065](../../adr/0065-single-mobile-floor-device.md) and [ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)
 
 ## Deliver
 
@@ -38,7 +38,9 @@ status: Planned
 
 ## Verification and evidence
 
-The repetition and failure rules of section 29.8 apply; a seeded slowdown must fail PERF-01 on the floor iPhone. Keep the collection comparisons of task 059 intact and separate.
+The repetition and failure rules of section 29.8 apply; a seeded slowdown must
+fail PERF-01 on `floor-mobile` and `floor-mac` (ADR-0065). (Collection
+comparisons in task 059 stay deferred to R2+ Premium.)
 
 ## Stop conditions
 

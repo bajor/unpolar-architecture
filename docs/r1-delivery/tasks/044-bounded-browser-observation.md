@@ -2,7 +2,7 @@
 id: "044"
 trail: F
 repository: et/unpolar/unpolar
-depends_on: ["042-bdd"]
+depends_on: ["042"]
 status: Planned
 ---
 # 044. Implement bounded browser observation

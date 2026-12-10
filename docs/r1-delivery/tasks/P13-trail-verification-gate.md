@@ -2,10 +2,12 @@
 id: "P13"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P12-bdd"]
-status: Planned
+depends_on: []
+status: Withdrawn
 ---
 # P13. Gate trail creation on recorded verification
+
+**[withdrawn, 2026-12-10 UTC]** Withdrawn by [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16): retired from the R1 backlog. Do not execute this card.
 
 **[user requirement, 2026-11-18]** One root `AGENTS.md` requires the root skills
 and every affected component's skills to pass before a trail is created.

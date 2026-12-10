@@ -2,11 +2,14 @@
 id: "078-bdd"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["078"]
+depends_on: []
 verifies: "078"
-status: Planned
+status: Merged
+merged_into: "078"
 ---
 # 078-bdd. Gherkin scenarios for 078: Qualifying tier of the decision-runtime spike
+
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `078` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `078`'s PR rather than as a separate blocking `-bdd` PR.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [078](078-decision-runtime-qualification.md) qualifies engine

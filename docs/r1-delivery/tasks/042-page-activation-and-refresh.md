@@ -2,7 +2,7 @@
 id: "042"
 trail: E
 repository: et/unpolar/unpolar
-depends_on: ["041-bdd"]
+depends_on: ["041a"]
 status: Planned
 ---
 # 042. Implement inert page activation and state refresh
@@ -41,6 +41,7 @@ contract. Report any mismatch between observed Safari behavior and task 003.
 
 ## Acceptance
 
-Unauthorized pages remain inert, and current authorization changes stop transient
-page collection work without dependence on an always-running process. No
-page keeps a minus control or sample pool while collection is not on.
+Unauthorized pages remain inert, and current authorization changes stop
+transient page observation without dependence on an always-running process.
+Task 075 upgrades the handshake to the combined effective revision once filters
+and inference exist (ADR-0064 decision 12).

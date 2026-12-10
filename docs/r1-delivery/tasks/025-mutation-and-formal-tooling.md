@@ -2,7 +2,7 @@
 id: "025"
 trail: C
 repository: et/unpolar/unpolar
-depends_on: ["023-bdd"]
+depends_on: ["023"]
 status: Planned
 ---
 # 025. Qualify mutation and formal-check tooling

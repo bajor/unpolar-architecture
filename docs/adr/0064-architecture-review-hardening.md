@@ -1,6 +1,6 @@
 ---
 type: ADR
-status: Proposed
+status: Accepted
 amends: "0027, 0038, 0045, 0046, 0052, 0053, 0055, 0056, 0057, 0058, 0060, 0061, 0062 and 0063 (architecture review hardening)"
 ---
 # ADR-0064: Architecture review hardening — runtime, Safari, scope and verification fixes
@@ -220,5 +220,17 @@ verified and narrowed the open runtime items from this ADR:
 
 - Every affected section, ADR, spec under `docs/specs/`, agent guide under
   `agents/unpolar/` and active R1 task card is updated to match this ADR.
+- On 2026-12-10 UTC a final pre-implementation audit reconciled the remaining
+  drift across the R1 backlog DAG, core architecture contracts, specs and agent
+  guides: folded the blocking `-bdd` cards into inline behavioral specs on their
+  source cards, withdrew retired cards (`010a`, `P04`, `P05`, `P13`) and
+  deferred `036b`, moved `036a`/`045` into `et/unpolar/unpolar`, fixed Group I
+  and Group F ordering (`066a -> 069 -> 067 -> 068 -> 070 -> 072 -> 071 -> 078
+  -> 078a -> 078b -> 071a -> 072a`; split `050` / `050b`), closed the read-only
+  embedded model bundle (`UnpolarBundledModel.framework`), `PromptFitPort`,
+  `DecisionEngine` prefix-session and `ItemDecision.Covered(question:)`
+  contracts, added missing R1 cards (`041a`, `050b`, `062a`, `071a`), split
+  `docs/31.6` legal texts for R1 vs R2+, and reconciled all `docs/specs/` and
+  `agents/` files with ADRs `0055`–`0066`.
 - The June 2027 schedule and task ordering in `docs/34` and
   `docs/optimization-delivery/` are unchanged by this ADR.

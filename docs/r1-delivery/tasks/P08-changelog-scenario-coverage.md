@@ -5,11 +5,12 @@ repository: et/unpolar/unpolar
 depends_on: ["P07"]
 status: Planned
 ---
-# P08. Link each changelog entry to a passing Gherkin scenario
+# P08. Link each changelog entry to passing native behavioral tests
 
-**[user requirement, 2026-11-18]** A root skill maps each new changelog entry to
-a passing BDD/Gherkin scenario that exercises the described behavior. The link
-is explicit and machine-checkable.
+**[user requirement, 2026-11-18; amended 2026-12-09 by ADR-0064]** Each new
+changelog entry links to passing behavioral acceptance tests written in native
+**Swift Testing (`@Test`), Vitest, pytest or XCUITest** (no external Gherkin
+`.feature` runner in R1). The link is explicit and machine-checkable.
 
 ## Read first
 
@@ -23,41 +24,27 @@ is explicit and machine-checkable.
 
 ## Deliver
 
-1. Qualify a maintained Gherkin runner for Python, the language of
-   `tools/repo`, and record its license and the maintainer's dependency approval
-   (PKG-01). Swift and TypeScript runners are qualified, and added to the
-   command, by the first card, implementation or follow-up, that needs a
-   scenario step in that language; until then such a step fails the check.
-2. Link: a scenario carries a tag equal to the entry ID. An entry may link
-   several scenarios; each new entry needs at least one. Document the rule,
-   and the folder in each module that holds its scenarios, step definitions
-   and fixtures, next to the changelog format.
+1. Define the native behavioral-test tagging convention for Python (`pytest`
+   markers), Swift (Swift Testing `@Test` traits/names and XCUITest names) and
+   TypeScript (`vitest` `describe`/`it` tags) — no third-party Gherkin runner
+   is added in R1 ([ADR-0064](../../adr/0064-architecture-review-hardening.md)).
+2. Link: a behavioral test carries the changelog entry ID and `@task-<ID>`
+   tag (plus active `REQ-*` tags where applicable). An entry may link several
+   tests; each new entry needs at least one. Document the rule next to the
+   changelog format.
 3. Add `make check-scenarios` and `tools/repo check-scenarios`. For each entry
-   new against the merge base, run its tagged scenarios on the exact commit,
-   write results that name that commit, and fail on: no scenario, a scenario
-   not run, a failed, skipped, pending or undefined step, a tag naming an
-   unknown entry, or results from another commit.
+   new against the merge base, verify its linked native tests exist and ran on
+   the exact commit, failing on: no linked test, a failed or skipped test, a
+   tag naming an unknown entry, or results from another commit.
 4. Add the root skill `.agents/skills/scenario-coverage/SKILL.md`. It checks
-   that each linked scenario and each `@task-` scenario drives the behavior
-   its entry or card describes through a public interface or external
-   boundary, not an internal call or a mock of an internal collaborator, and
-   reports the entry or task, the scenario and the result. Add its path to
-   `verification_skills` (SKL-02, task P03a).
-5. Make the same command run BDD-01: every plain scenario of the affected
-   closure tagged `@task-<ID>`, one tagged none of `@device`, `@agent` and
-   `@release`, runs on the exact commit under the failure rules of step 3,
-   and a `@task-` tag naming no active card fails, so the scenarios of a
-   merged [follow-up card](../bdd-follow-ups.md) stay regression tests. A
-   change whose no-behavior-change declaration (task P07) names a follow-up
-   card fails when it changes a file outside the scenario folders of step 2,
-   unless the file is a protected path a maintainer approves or, in the
-   change that adds a runner, that runner's dependency entry. Once the
-   product pins the sites or inference repository, the command also reads
-   that repository's `@task-` tags at the pinned revision, as TRACE-01 reads
-   its REQ tags, and fails a tag there that names no active card. Keep the
-   plain-scenario part of the BDD-01 row true to what the command does; task
-   P15 owns its device-lab part.
-6. Add the gate row to the catalog.
+   that linked behavioral tests and `@task-` tests drive public interfaces or
+   external boundaries rather than internal collaborators or mocks. Add its
+   path to `verification_skills` (SKL-02, task P03a).
+5. Make the same command enforce BDD-01: every non-device/non-release
+   behavioral test tagged `@task-<ID>` runs in `make check`, and a `@task-`
+   tag naming no active card fails. Once the product pins `unpolar-inference`,
+   also read its `@task-` tags at the pinned revision.
+6. Keep the BDD-01 row in the gate catalog synchronized with this command.
 
 ## Verification and evidence
 

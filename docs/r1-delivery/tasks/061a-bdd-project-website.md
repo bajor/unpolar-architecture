@@ -2,11 +2,14 @@
 id: "061a-bdd"
 trail: H
 repository: et/unpolar/unpolar
-depends_on: ["061a"]
+depends_on: []
 verifies: "061a"
-status: Planned
+status: Merged
+merged_into: "061a"
 ---
 # 061a-bdd. Gherkin scenarios for 061a: Project website
+
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `061a` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `061a`'s PR rather than as a separate blocking `-bdd` PR.
 
 **[user requirement, 2026-12-01 UTC]** Show with Gherkin scenarios that the
 website the merged task [061a](061a-project-website.md) built says where the

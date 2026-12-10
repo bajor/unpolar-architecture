@@ -2,7 +2,7 @@
 id: "P10"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P09-bdd"]
+depends_on: ["P09"]
 status: Planned
 ---
 # P10. Add UX verification for each app
@@ -43,11 +43,12 @@ focus preservation, discoverability and shared interactions for related needs.
    replacement without an entry fails.
 4. The skill also checks each platform's conventions, defaults that work
    without configuration, focus kept on or next to the acted-on element after
-   toggle, undo, removal and refresh (VoiceOver and keyboard), every action
-   reachable through a visible, labeled control, and one interaction for the
-   same need across the app and its extension UI.
+   toggle, reveal, filter edit/delete and refresh (VoiceOver and keyboard),
+   every action reachable through a visible, labeled control, and one
+   interaction for the same need across the app and its extension UI.
 5. Output one UX report per app with pass or fail per check, screen, element,
-   rule and evidence. Task P13 stores it.
+   rule and evidence, attached as Buildkite/trail evidence (`P13` withdrawn by
+   ADR-0064).
 6. Add each skill's path to `verification_skills` (SKL-02, task P03a).
 
 ## Verification and evidence

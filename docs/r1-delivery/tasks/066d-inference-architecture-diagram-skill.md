@@ -2,7 +2,7 @@
 id: "066d"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["066c-bdd"]
+depends_on: ["066c"]
 status: Planned
 ---
 # 066d. Architecture-diagram verification skill for the inference repository
@@ -40,8 +40,9 @@ for this one.
    repository, not a running app. The skill instructs: regenerate, compare,
    and commit a differing diagram in the same change before pushing; never
    hand-edit the SVG.
-3. Run DIAG-01 in this repository's `make check-fast`, hooks and build, under
-   the stage-I rules of section 20.8.
+3. Add `make gen-arch-diagram` as an advisory/nightly target (`DIAG-01` per
+   [ADR-0064](../../adr/0064-architecture-review-hardening.md) decision 16; not
+   blocking `pre-commit` or `make check-fast`).
 
 ## Verification and evidence
 

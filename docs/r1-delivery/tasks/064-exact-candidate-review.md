@@ -2,7 +2,7 @@
 id: "064"
 trail: H
 repository: et/unpolar/unpolar
-depends_on: ["063-bdd"]
+depends_on: ["063"]
 status: Planned
 ---
 # 064. Verify and independently review the exact release candidate
@@ -29,11 +29,17 @@ status: Planned
 ## Verification and evidence
 
 Attach full source/payload identities, current build and review URLs, physical
-records and required owner signoffs. Verify missing/outdated consent, on-by-default and explicitly-off sites,
-paired capture, crash/retry, removal and app-not-running behavior, both with no
-model activated and with the prebuilt defaults active, and the R1 inference scope
-([ADR-0034](../../adr/0034-inference-ships-in-r1.md)): filters and "Try it", dim
-and reveal, model import, choice and rollback, and imported sites.
+records (on `floor-mobile` + `floor-mac`, ADR-0065) and required owner signoffs.
+Verify missing/outdated consent, onboarding/Safari setup, local reset,
+on-by-default and explicitly-off sites (`x` and `instagram`), app-not-running
+behavior, and the R1 inference scope with the prebuilt defaults active
+([ADR-0034](../../adr/0034-inference-ships-in-r1.md),
+[ADR-0055](../../adr/0055-inference-only-until-dss-2027.md),
+[ADR-0064](../../adr/0064-architecture-review-hardening.md),
+[ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)): filters (up to
+3 questions on iOS/iPadOS, up to 9 on macOS), "Try it" on typed text, dim and
+reveal naming filter and question, and zero collection/iCloud/model-import/imported-site
+controls. (Never verify or ship an un-qualified no-model iOS build.)
 
 ## Stop conditions
 

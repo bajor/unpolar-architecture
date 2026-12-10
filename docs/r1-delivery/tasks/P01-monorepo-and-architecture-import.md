@@ -2,7 +2,7 @@
 id: "P01"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P00"]
+depends_on: []
 status: Planned
 ---
 # P01. Create the monorepo, import the architecture and protect the first merge

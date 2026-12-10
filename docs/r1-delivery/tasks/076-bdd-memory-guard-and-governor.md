@@ -2,11 +2,14 @@
 id: "076-bdd"
 trail: I
 repository: et/unpolar/unpolar
-depends_on: ["076"]
+depends_on: []
 verifies: "076"
-status: Planned
+status: Merged
+merged_into: "076"
 ---
 # 076-bdd. Gherkin scenarios for 076: Memory guard and governor
+
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `076` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `076`'s PR rather than as a separate blocking `-bdd` PR.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [076](076-memory-guard-and-governor.md) degrades coverage under
@@ -25,17 +28,20 @@ no step-down changes what is asked, under the
 Every scenario carries `@task-076`; B1 to B4 also carry
 `@REQ-LOCAL-INFERENCE`, and B5 and B6 carry `@REQ-RUNTIME-PROMPTS`.
 
-- **B1.** Given a fake memory reading just above 80 percent of the cap, when
-  the governor runs, then it drops the probability cache, and at exactly 80
-  percent it drops nothing; just above 90 percent or on a memory warning,
-  then it unloads the model, and content stays visible.
+- **B1.** Given a fake memory reading with `os_proc_available_memory() < 35 MB`
+  or footprint above `cap - 4 MB`, when the governor runs between items, then
+  it drops the probability cache (and does not drop at flat 80% / 104 MB when
+  headroom is ample, ADR-0064 decision 2); with `os_proc_available_memory() <
+  20 MB`, footprint at or above `cap`, or a memory warning, it unloads the
+  model and content stays visible.
 - **B2.** Given thermal state serious or critical, and separately Low Power
   Mode, when each arrives, then inference pauses, items stay visible and the
   status explains the pause.
-- **B3.** Given an in-flight marker left by another process ID, when a new
-  process starts, then it treats it as a termination during inference and
-  steps down; given two such terminations within 60 s, then ML pauses for
-  that page.
+- **B3.** Given an in-flight OOM/crash marker left by another process ID
+  (excluding screen-lock / iOS suspension kills, ADR-0064 decision 10), when a
+  new process starts, then it treats it as a termination during inference and
+  steps down; given two such terminations within 60 s, then ML pauses for that
+  page, while a screen-lock suspension marker does not step down.
 - **B4.** Given a decode failure, and separately a non-finite readout, when
   an item is decided, then it fails open and stays visible, the context is
   cleared and the item is retried once at the next level.

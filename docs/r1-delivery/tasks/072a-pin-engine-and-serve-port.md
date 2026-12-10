@@ -2,7 +2,7 @@
 id: "072a"
 trail: I
 repository: et/unpolar/unpolar
-depends_on: ["050-bdd", "072-bdd"]
+depends_on: ["050", "071a"]
 status: Planned
 ---
 # 072a. Pin the engine and serve decisions through the port
@@ -19,40 +19,50 @@ status: Planned
 
 ## Deliver
 
-1. Pin `DecisionKit` to a tag of the inference repository in
-   `Package.resolved`, add `tools/repo check-pins`, and make
-   `check-models` and `check-artifact` run the pinned `decisions check` on
-   every bundled default. Add the `decision-engine` entries to
-   `perf/memory-ledger.yaml` so PERF-03 adds the pinned engine peak.
+1. Pin `DecisionKit` to the qualified release tag from task `078b` in
+   `Package.resolved`, add `tools/repo check-pins`, and wire `check-models`
+   and `check-artifact` to run the pinned `decisions check` on the bundled
+   defaults fetched by task `071a`. Add the `decision-engine` entries to
+   `perf/memory-ledger.yaml` so PERF-03 checks the pinned engine peak, and
+   implement `PromptFitPort` over `DecisionKit`'s `vocab_only` tokenizer API
+   (task 068) for `filter-settings` (tasks 073 and 074).
 2. In `model-management`, provide `content-filtering`'s `InferencePort`
    exactly as [section 7](../../07-module-catalog-contracts.md#important-boundaries)
-   defines it, `InferenceRequest(items, siteId, domain, filterRevision,
-   profile, artifactSet, contextRevision) -> ItemDecision[]`, over the pinned
-   `DecisionEngine` on one serial executor in the handler, so the site, the
-   profile, the artifact identity and the context revision reach inference
-   explicitly and only the active filter of the request's domain is asked, up to three questions per
-   item on iPhone and iPad and up to nine on the Mac
-   ([ADR-0045](../../adr/0045-one-filter-per-domain.md),
-   [ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)),
-   and key
-   the probability cache by item digest, question digest (the question and
-   the answer texts in their order) and model tuple hash, never the cover
-   decision. Follow the handler rules of
-   [active-tab scheduling](../../30-inference-placement.md#active-tab-scheduling):
-   skip items of an earlier activation token and answer cached items
-   without the executor. Keep the cache as one least-recently-used list
-   bounded by the user's number of entries and by 2.0 MB; answer cached
-   and older-token items on arrival, check each item's deadline and the
-   window before its decode, answer `Window` messages at once, and return
-   `deferred` the items a further decode would make late ([section 29.9.1](../../29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache), [ADR-0057](../../adr/0057-five-seconds-per-post.md)).
+   defines it over the pinned `DecisionEngine`'s scoped prefix-session API
+   (`withPrefilledState(item) { session in ... session.ask(question) }`) on one
+   serial executor in the handler so `content-filtering` checks
+   `FilterGate.covers` after each question and exits early on the first match
+   (returning `Covered(by: FilterId, question: QuestionId, observations)`) while
+   reusing the prefilled state and asking at most 3 questions per item on
+   iOS/iPadOS and 9 on macOS ([ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)).
+   In the containing app ("Try it", task 074), unload the preview
+   `DecisionEngine` on `scenePhase == .background` (iOS/iPadOS) or idle timeout
+   (macOS). Key the LRU probability cache (bounded by entries and 2.0 MB) by
+   item digest, question digest and model tuple hash, never the cover decision.
+   Follow [active-tab scheduling](../../30-inference-placement.md#active-tab-scheduling)
+   and decouple cold model loading (`load_warmup_timeout_ms`, default 15,000 ms)
+   from per-post admission deadlines ([ADR-0064](../../adr/0064-architecture-review-hardening.md)
+   decision 5).
 3. Prepare in the containing app at launch through `ModelPreparation`, writing
-   to the App Group container; in the handler compare the stamp with the
-   build's constants before mapping, and on `NeedsPreparation` map nothing,
-   dim nothing and show the status that asks the user to open the app.
+   only the tiny 5-field `PreparationStamp` (no `OS build` or `app build
+   number`, ADR-0064 decision 11) into the App Group container while mapping
+   bundled defaults read-only directly from `UnpolarBundledModel.framework`
+   (task 071a, zero weight duplication). In the handler compare the stamp with
+   the build's engine constants before mapping, and on `NeedsPreparation` map
+   nothing, dim nothing, set a Safari toolbar badge and ask the user to open
+   the app.
 
 ## Verification and evidence
 
-DEP-01 fails an import of DecisionKit from any module but `model-management`, and an import of `BasalRuntime` from its `Domain`. MODEL-08's product fixture: a pin at an untagged revision fails. MODEL-03's update journey in SMK-01 installs build N, prepares, installs build N+1 without launching the app, sees pages unchanged and the status ask to open the app, then resumes after a launch. PERF-06 counts prompts and re-classifications per fixture.
+DEP-01 fails an import of DecisionKit from any module but `model-management`,
+and an import of `BasalRuntime` from its `Domain`. MODEL-08's product fixture:
+a pin at an untagged revision fails. MODEL-03's update journey in SMK-01
+verifies that (a) a routine app-build-number-only update keeps filtering
+uninterrupted (ADR-0064 decision 11), and (b) an update changing a stamp-bound
+field (`artifactDigest`, runtime binary digest, tokenizer digest or `n_ubatch`)
+without launching the app leaves pages unchanged with the toolbar badge asking
+to open the app, then resumes after launch. PERF-06 counts prompts and
+re-classifications per fixture.
 
 ## Stop conditions
 

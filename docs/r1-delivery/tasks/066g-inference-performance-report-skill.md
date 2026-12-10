@@ -2,7 +2,7 @@
 id: "066g"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["066c-bdd", "P01a-bdd"]
+depends_on: ["066c", "P01a"]
 status: Planned
 ---
 # 066g. Performance report skill for the inference repository
@@ -41,9 +41,10 @@ this one.
    `--repo unpolar-inference`. Its reports name every commit of the range
    under `## Changes` and explain each regression and improvement in a
    write-up, as P01a's format asks; no token usage, gate result or review
-   finding enters a report. History entries carry no `cause`, so a Why
-   read from the diff is **[interpretation]**. The skill carries no copy of
-   the helpers.
+   finding enters a report. Take Why from each `docs/measurements/history/`
+   entry's recorded `cause` (written by task 078a / `PERF-11` for any change
+   past the noise threshold), tagging any additional diff reading
+   **[interpretation]**. The skill carries no copy of the helpers.
 2. Its doctor checks this repository's origin, the `unpolar-performance` checkout and its push access, and prints the next range for
    `unpolar-inference`.
 3. Performance: its records are the ones P01a's check maps to
@@ -57,21 +58,22 @@ this one.
    (BUDGET-03, task P01a). The skill runs after `metrics-history` in the
    pre-push skill order, so the entry exists. Until 069a writes the
    history, the report has one row, `no record: no metrics history yet`.
-4. Add `make check-perf-reports`, which runs `unpolar-performance`'s `scripts/check_reports.py
-   --covers unpolar-inference <HEAD> --source .`, to this repository's
-   pre-push hook, never to its Buildkite build, which has no checkout of that repository.
-   Run it under the stage-I rules of [section
-   20.8](../../20-enforcement.md#208-the-inference-repository).
+4. Add `make check-perf-reports`, which runs `unpolar-performance`'s
+   `scripts/check_reports.py --covers unpolar-inference <HEAD> --source .`, as
+   a manual/weekly advisory target (`PERF-12` per
+   [ADR-0064](../../adr/0064-architecture-review-hardening.md) decision 16; not
+   a blocking local `pre-push` hook and not in Buildkite PR builds).
 
 ## Verification and evidence
 
-On a disposable branch, push a commit without recording it: the pre-push
-hook fails with PERF-12 naming the repository and the commit. Record it with
-the skill, and the push passes. Seed a history entry the report does not cite, and separately a report with a token-cost section: `make check-perf-reports` fails naming each. Record a three-commit range in which one
-commit slows a `bench/` result past its threshold: `## Changes` names all
-three commits, and the regression write-up names that commit, shows its
-hunk, tags Why **[interpretation]** and gives the commands that reproduce
-it.
+On a disposable branch, run `make check-perf-reports` before recording a
+commit: it reports the uncovered commit. Record it with the skill, and
+`make check-perf-reports` passes. Seed a history entry the report does not cite,
+and separately a report with a token-cost section: `make check-perf-reports`
+fails naming each. Record a three-commit range in which one commit slows a
+`bench/` result past its threshold: `## Changes` names all three commits, and
+the regression write-up names that commit, shows its hunk, takes Why from the
+record's `cause` and gives the commands that reproduce it.
 
 ## Stop conditions
 

@@ -2,11 +2,14 @@
 id: "079-bdd"
 trail: I
 repository: et/unpolar/unpolar
-depends_on: ["079"]
+depends_on: []
 verifies: "079"
-status: Planned
+status: Merged
+merged_into: "079"
 ---
 # 079-bdd. Gherkin scenarios for 079: Inference performance and the scroll session
+
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `079` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `079`'s PR rather than as a separate blocking `-bdd` PR.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [079](079-inference-performance-qualification.md) left
@@ -25,11 +28,12 @@ required device, with measured budgets and no waived gate, under the
 Every scenario carries `@task-079` and `@REQ-EFFICIENCY`; B1 also carries
 `@REQ-RUNTIME-PROMPTS`.
 
-- **B1.** Given the product's handler with the pinned engine on each
-  required device, when PERF-01 runs with one fixture filter at the longest
-  allowed question and answers and states at the storage window and at the
-  median length, then every case passes under section
-  29.8's repetition rules (`@device`).
+- **B1.** Given the product's handler with the pinned engine on `floor-mobile`
+  and `floor-mac` (ADR-0065), when PERF-01 runs with 1 and 3 questions on
+  `floor-mobile` and 1, 3 and 9 questions on `floor-mac` (ADR-0066) at the
+  longest allowed question and answers and states at the storage window and at
+  the median length, then every case passes under section 29.8's repetition
+  rules (`@device`).
 - **B2.** Given a separate 300 s scroll session on X and Instagram on each
   required device, on battery against the paused extension, with stale replies,
   cancellation, tab hide and reopen, lock and unlock and memory pressure,
@@ -37,10 +41,11 @@ Every scenario carries `@task-079` and `@REQ-EFFICIENCY`; B1 also carries
   restarts, coverage and item latency, and evidence for only one site leaves
   R1 qualification incomplete (`@device`).
 - **B3.** Given `item_latency_p95_max_ms`, the owner's 5,000 ms
-  ([ADR-0057](../../adr/0057-five-seconds-per-post.md)), when PERF-10 runs on each required device,
-  then the newest record of each device holds the one-filter
-  `item_latency_p95_ms` row for the measured commit, and that row stays
-  within the budget (`@device`).
+  ([ADR-0057](../../adr/0057-five-seconds-per-post.md)), when PERF-10 runs on
+  `floor-mobile` and `floor-mac`, then the newest record of each device holds
+  the required question-count rows (`1, 3` mobile; `1, 3, 9` Mac, ADR-0066)
+  for the measured commit, and the maximum-question row (`3` mobile, `9` Mac)
+  stays within 5,000 ms (`@device`).
 - **B4.** Given a run whose energy figure from the human Power Profiler
   review is missing or inconclusive, when the run ends, then the result is
   blocked, not passed, and no energy figure comes from host timing
@@ -55,15 +60,16 @@ Every scenario carries `@task-079` and `@REQ-EFFICIENCY`; B1 also carries
 - **A1.** Given a change to `perf/budgets.yaml`, when the protected-path
   policy runs on it, then the build waits for a maintainer
   ([section 20.4](../../20-enforcement.md#204-protected-paths)).
-- **A2.** Given the inference cases, when PERF-09's collection comparisons
-  run on the same candidate, then they run unchanged and are reported
-  separately from the inference cases.
+- **A2.** Given the inference cases, when PERF-09 runs on the same candidate,
+  then non-inference launch/idle workloads remain reported separately alongside
+  the inference rows (collection comparisons in task 059 remain deferred to R2+
+  Premium per ADR-0055).
 
 ## Seeded deviations
 
 On disposable branches:
 
-- Add a fixed delay to each decision: B1 fails on the floor iPhone.
+- Add a fixed delay to each decision: B1 fails on `floor-mobile` (ADR-0065).
 - Count a run with inconclusive energy capture as passed: B4 fails.
 - Write a `decision_runtime` value other than `item_latency_p95_max_ms`
   without a measurement citation: B5 fails.

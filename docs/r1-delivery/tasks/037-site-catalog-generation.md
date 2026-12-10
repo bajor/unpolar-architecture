@@ -2,7 +2,7 @@
 id: "037"
 trail: E
 repository: et/unpolar/unpolar
-depends_on: ["032-bdd", "036a-bdd"]
+depends_on: ["032", "036a"]
 status: Planned
 ---
 # 037. Implement the site catalog and manifest generator
@@ -18,11 +18,14 @@ status: Planned
 
 ## Deliver
 
-1. Implement `tools/repo gen-sites` from live `sites` entries and the pinned
-   plugins' `plugin.json` files into the catalog and manifest
-   ([ADR-0038](../../adr/0038-site-plugins-repository.md)). Qualify the
+1. Implement `tools/repo gen-sites` from live `sites` entries in `modules.yaml`
+   and the local plugins' `features/content-filtering/sites/<id>/plugin.json`
+   files into the catalog and extension manifest (rejecting any
+   `optional_host_permissions` in R1 and applying canonical domain aliases such
+   as `twitter.com -> x.com`,
+   [ADR-0064](../../adr/0064-architecture-review-hardening.md)). Qualify the
    generator with a fixture `plugin.json`; the live catalog stays empty until
-   task 045a bundles the R1 plugins
+   task 045a bundles `x` and `instagram`
    ([ADR-0062](../../adr/0062-r1-bundles-x-and-instagram.md)).
 2. Validate host patterns, site IDs, plugin ownership and the declared read fields.
    Do not keep separate manually maintained host/site lists in popup or app code.

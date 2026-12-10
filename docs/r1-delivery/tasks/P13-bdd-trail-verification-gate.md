@@ -2,11 +2,13 @@
 id: "P13-bdd"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P13"]
+depends_on: []
 verifies: "P13"
-status: Planned
+status: Withdrawn
 ---
 # P13-bdd. Gherkin scenarios for P13: Trail verification gate
+
+**[withdrawn, 2026-12-10 UTC]** Withdrawn by [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16): retired from the R1 backlog. Do not execute this card.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [P13](P13-trail-verification-gate.md) refuses a trail whose

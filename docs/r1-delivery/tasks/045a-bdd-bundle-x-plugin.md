@@ -2,11 +2,14 @@
 id: "045a-bdd"
 trail: F
 repository: et/unpolar/unpolar
-depends_on: ["045a"]
+depends_on: []
 verifies: "045a"
-status: Planned
+status: Merged
+merged_into: "045a"
 ---
 # 045a-bdd. Gherkin scenarios for 045a: Bundle X and Instagram
+
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `045a` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `045a`'s PR rather than as a separate blocking `-bdd` PR.
 
 **[user requirement, 2026-12-08 UTC]** Show with Gherkin scenarios that the
 merged task [045a](045a-bundle-x-plugin.md) bundles both plugins from

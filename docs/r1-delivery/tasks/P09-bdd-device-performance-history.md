@@ -2,11 +2,14 @@
 id: "P09-bdd"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P09"]
+depends_on: []
 verifies: "P09"
-status: Planned
+status: Merged
+merged_into: "P09"
 ---
 # P09-bdd. Gherkin scenarios for P09: Device performance history
+
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `P09` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `P09`'s PR rather than as a separate blocking `-bdd` PR.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [P09](P09-device-performance-history.md) blocks a trail
@@ -42,8 +45,8 @@ Every scenario carries `@task-P09`; B1 and B3 also carry `@REQ-EFFICIENCY`.
   in `performance/measurements/`; and a change that deletes that record
   fails the check (`@device`).
 - **B4.** Given an evidence-only commit after the tested commit, when the
-  check runs, then it passes; given a docs-only change while a runnable app
-  exists, then it requires fresh device runs.
+  check runs, then it passes; given a docs-only change, then `PERF-09` records
+  `not-applicable` and requires no device runs (ADR-0064 decision 16).
 - **B5.** Given a candidate whose OS or tool version differs from the
   baseline's, when the check runs, then it records a new baseline
   explicitly and reports no comparison.
@@ -70,8 +73,9 @@ Every scenario carries `@task-P09`; B1 and B3 also carry `@REQ-EFFICIENCY`.
   `check-changelog` classify it, then it is a `docs` evidence module whose
   files need no changelog entry.
 - **A3.** Given section 29.8.1, the PERF-09 row of the catalog and the root
-  `AGENTS.md`, when they are read, then none keeps the docs-only
-  not-applicable outcome, and each states the every-trail rule.
+  `AGENTS.md`, when they are read, then each preserves the `docs-only`
+  not-applicable exclusion and scopes physical runs to `main`, nightly, release
+  and perf/engine branches (ADR-0064 decision 16).
 
 ## Seeded deviations
 
@@ -84,7 +88,7 @@ On disposable branches:
 - Accept an added record with a past-threshold value and no `cause`: B7
   fails.
 - Accept a record whose tree hash names other code: B2 fails.
-- Keep the docs-only not-applicable outcome in the check: B4 fails.
+- Require device runs on a docs-only change: B4 fails.
 
 ## Acceptance
 

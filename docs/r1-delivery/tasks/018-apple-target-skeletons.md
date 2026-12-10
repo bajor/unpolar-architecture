@@ -2,7 +2,7 @@
 id: "018"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["017a-bdd"]
+depends_on: ["007"]
 status: Planned
 ---
 # 018. Create the app and native extension skeletons
@@ -20,7 +20,9 @@ status: Planned
 ## Deliver
 
 1. Establish iOS/iPadOS and native macOS app/extension targets in the task P02
-   app components, with explicit schemes and composition entry points. Task 017
+   app components, plus the embedded read-only `UnpolarBundledModel.framework`
+   target skeleton (shared by `.app` and `.appex` for task 071a, ADR-0064
+   decision 11), with explicit schemes and composition entry points. Task 017
    adds the root Swift package later and integrates it with these targets.
 2. Add approved bundle/App Group entitlement structure and deployment settings.
    Keep private signing identities outside shared files and CI logs.
@@ -28,14 +30,13 @@ status: Planned
    traffic. Do not add model resources, cloud entitlements or Premium packages.
 4. Introduce maintained native launch/idle measurements and `make check-r1-performance`
    (PERF-09) for these first runnable targets. Record the initial physical app
-   baseline, measured repeatability/budgets and evidence before publication under
-   [section 29.8.1](../../29-device-performance.md#2981-r1-pre-publication-regression-check).
-   No earlier app exists to compare: report initial baseline, not no regression.
-   Subsequent tasks compare existing cases; P09, 026 and 026a extend the same
-   commands. The command validates scope, source/build identities, all three rows
-   and exploratory evidence; missing applicable evidence fails it here. Task P09
-   keeps this record as the first device baseline; tasks P14 and P15 run the
-   command from hooks and Buildkite. Use task 017a's executor and device locks.
+   baseline on the two required floor devices (`floor-mobile` — iPad or iPhone,
+   [ADR-0065](../../adr/0065-single-mobile-floor-device.md) — plus `floor-mac`),
+   using task 017a's executor when physical hardware is attached (simulator and
+   macOS build checks do not block on `017a`; task P09 joins `018` and `017a`
+   to lock the first physical baseline). Subsequent tasks compare existing
+   cases; P09 and 026a extend the same commands (task 026 is deferred by
+   ADR-0055).
 
 ## Verification and evidence
 

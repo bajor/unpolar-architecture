@@ -2,10 +2,12 @@
 id: "P04"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P03a"]
-status: Planned
+depends_on: []
+status: Withdrawn
 ---
 # P04. Add architecture-drift skills to the feature and contract components
+
+**[withdrawn, 2026-12-10 UTC]** Withdrawn by [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16): retired from the R1 backlog. Do not execute this card.
 
 **Amended on 2026-12-09 by [ADR-0064](../../adr/0064-architecture-review-hardening.md):**
 per-component drift skills and `SKL-02` skill-only follow-up PRs are retired

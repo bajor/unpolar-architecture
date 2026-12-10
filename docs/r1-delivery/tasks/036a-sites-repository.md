@@ -1,44 +1,55 @@
 ---
 id: "036a"
 trail: E
-repository: et/unpolar/unpolar-sites
-depends_on: ["P16-bdd"]
+repository: et/unpolar/unpolar
+depends_on: ["019"]
 status: Planned
 ---
-# 036a. Create the sites repository and the SitePlugin contract
+# 036a. Define the SitePlugin contract and plugin.json schema in `features/content-filtering/sites/`
 
-**[design choice]** Site plugins are their own repository with their own gates; the product builds them into its signed extension from a pinned tag and never loads them at run time.
+**[design choice, amended 2026-12-09 by ADR-0064]** For R1, site plugins live
+directly inside `et/unpolar/unpolar` under `features/content-filtering/sites/`
+with protected-path review (`POL-01`), avoiding separate-repository overhead
+until R2 imported-site publishing needs `et/unpolar/unpolar-sites`.
 
 ## Read first
 
 - [Agent protocol](../agent-protocol.md)
-- [ADR-0038](../../adr/0038-site-plugins-repository.md) and [the repository set](../../05-monorepo.md#51-repository-set)
+- [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decisions 13 and 16)
 - [SitePlugin contract](../../06-plugin-architecture.md#siteplugin-contract) and [site plugins](../../06-plugin-architecture.md#site-plugins)
-- [The sites repository's gates](../../20-enforcement.md#209-the-sites-repository)
-- Its agent template, `agents/unpolar-sites/AGENTS.md` in the architecture
-  repository, which becomes that repository's root `AGENTS.md`
+- [SITE-01 and POL-01](../../20-enforcement.md#203-gate-catalog)
 
 ## Deliver
 
-1. Create `et/unpolar/unpolar-sites` with Apache-2.0, its `AGENTS.md` and
-   `CLAUDE.md`, a strict TypeScript workspace, hooks, a `Makefile`, a
-   Buildkite pipeline on the `linux` queue and its locked generic skills.
-2. Publish the `SitePlugin` contract package with its `VERSION`: page
-   matching, item discovery, bounded text-source extraction, identity and
-   revision, the snapshot hook and the presentation anchors, and no messaging,
-   storage or presentation capability.
-3. Add the `plugin.json` schema and its check: a `SiteId`, a name, literal
-   `https` match patterns with no `<all_urls>` and no wildcard host, and the
-   declared reads. No plugin exists yet.
+1. Create `features/content-filtering/sites/` as a strict TypeScript package
+   inside `et/unpolar/unpolar` (owned by `content-filtering` under OWN-01, with
+   `features/content-filtering/sites/**/plugin.json` registered in
+   `tools/repo/protected-paths.yaml`).
+2. Define the versioned `SitePlugin` contract (`VERSION`): page matching, item
+   discovery, bounded text-source extraction, explicit `EmptyText` vs
+   `Degraded` outcomes (ADR-0064 decision 13), identity and revision, snapshot
+   hook and presentation anchors — with zero messaging, storage or presentation
+   capability in plugin code (DEP-01 / PURE-01).
+3. Add the `plugin.json` schema and its `make check-fast` validator: `SiteId`,
+   name, literal `https` match patterns with no `<all_urls>` and no wildcard
+   host, optional canonical domain aliases (e.g. `twitter.com -> x.com`,
+   ADR-0064 decision 13), and declared reads. No site plugin exists yet.
 
 ## Verification and evidence
 
-Seed a `plugin.json` with `<all_urls>`, one with a wildcard host, a plugin importing a messaging API, a comment and a 1,001-line file; each must fail its gate. Record the first passing build URL. State that the repository depends on no other unpolar repository.
+Seed a `plugin.json` with `<all_urls>`, one with a wildcard host, a plugin
+importing a messaging API, an inline lint suppression (`LINT-01`) and a
+1,001-line file; each fails its gate in `make check-fast` and Buildkite.
 
 ## Stop conditions
 
-This task needs the owner's explicit authorization to create a repository, like task P01. Do not move host behavior (observation, the OK-sample pool, controls, dimming, messaging) into this repository.
+Do not create a separate `et/unpolar/unpolar-sites` repository in R1 (deferred
+by ADR-0064). Do not move host behavior (observation, controls, dimming,
+messaging) into the plugin contract package.
 
 ## Acceptance
 
-The repository exists with a merge-authority build, its contract package is versioned, and its stage-S gates run from the first merge.
+The `SitePlugin` contract and `plugin.json` schema (including canonical domain
+aliases and `EmptyText` vs `Degraded`) live under
+`features/content-filtering/sites/` with `SITE-01`, `DEP-01`, `LINT-01` and
+`POL-01` enforced from the first merge.

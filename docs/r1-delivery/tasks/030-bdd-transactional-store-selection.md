@@ -2,11 +2,14 @@
 id: "030-bdd"
 trail: D
 repository: et/unpolar/unpolar
-depends_on: ["030"]
+depends_on: []
 verifies: "030"
-status: Planned
+status: Merged
+merged_into: "030"
 ---
 # 030-bdd. Gherkin scenarios for 030: Transactional store selection
+
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `030` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `030`'s PR rather than as a separate blocking `-bdd` PR.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [030](030-transactional-store-selection.md) qualified one store

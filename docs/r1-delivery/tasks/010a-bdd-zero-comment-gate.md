@@ -2,11 +2,13 @@
 id: "010a-bdd"
 trail: B
 repository: et/unpolar/unpolar
-depends_on: ["010a"]
+depends_on: []
 verifies: "010a"
-status: Planned
+status: Withdrawn
 ---
 # 010a-bdd. Gherkin scenarios for 010a: Zero-comment gate
+
+**[withdrawn, 2026-12-10 UTC]** Withdrawn by [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16): retired from the R1 backlog. Do not execute this card.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [010a](010a-zero-comment-gate.md) makes a comment in staged

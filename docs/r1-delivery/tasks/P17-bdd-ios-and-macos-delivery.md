@@ -2,11 +2,14 @@
 id: "P17-bdd"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P17"]
+depends_on: []
 verifies: "P17"
-status: Planned
+status: Merged
+merged_into: "P17"
 ---
 # P17-bdd. Gherkin scenarios for P17: iOS and macOS delivery pipelines
+
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `P17` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `P17`'s PR rather than as a separate blocking `-bdd` PR.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [P17](P17-ios-and-macos-delivery.md) delivers each app from one
@@ -44,15 +47,15 @@ Every scenario carries `@task-P17`; B2 and B3 also carry
 - **B4.** Given an unchanged sealed payload, when it is verified twice, then
   both verifications pass and name the same digest.
 - **B5.** Given the owner's recorded TestFlight authorization and the
-  TestFlight builds of both apps, when they are installed on the floor
-  iPhone, iPad and Mac, then each installs and launches, and the floor iPad
-  install shows the capability key admits it (`@device`, `@release`).
-- **B6.** Given fixture merges to `main` that touch only
-  `platform/apple/ios/`, only `platform/apple/macos/`, and a
-  `platform/apple/` file both apps share, when each delivery pipeline's
-  trigger conditions are evaluated, then the first selects only
-  `unpolar-ios-delivery`, the second only `unpolar-macos-delivery` and the
-  third both, and no trigger fires for an unmerged branch.
+  TestFlight builds of both apps, when they are installed on the required floor
+  devices (`floor-mobile` — iPad or iPhone, ADR-0065 — plus `floor-mac`), then
+  each installs and launches, and the floor iPad install shows the capability
+  key admits it (`@device`, `@release`).
+- **B6.** Given an ordinary merge to `main`, when delivery pipeline triggers
+  are evaluated, then **neither** `unpolar-ios-delivery` nor
+  `unpolar-macos-delivery` triggers automatically (ADR-0064 decision 16);
+  manual invocation or a platform release tag from `main` triggers only the
+  requested platform pipeline(s), and no trigger fires for an unmerged branch.
 
 ## Architecture scenarios
 

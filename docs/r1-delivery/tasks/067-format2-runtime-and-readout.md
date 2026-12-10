@@ -2,7 +2,7 @@
 id: "067"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["066-bdd"]
+depends_on: ["069"]
 status: Planned
 ---
 # 067. Implement the format-2 runtime and its readout

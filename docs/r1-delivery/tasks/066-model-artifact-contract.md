@@ -2,7 +2,7 @@
 id: "066"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["066c-bdd"]
+depends_on: ["066c"]
 status: Planned
 ---
 # 066. Define and validate the model artifact contract

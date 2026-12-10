@@ -2,7 +2,7 @@
 id: "073"
 trail: I
 repository: et/unpolar/unpolar
-depends_on: ["072a-bdd"]
+depends_on: ["072a"]
 status: Planned
 ---
 # 073. Own filters, their limits and the filter gate
@@ -20,24 +20,29 @@ status: Planned
 
 ## Deliver
 
-1. Model the filter revision in `filter-settings` as one immutable map from
-   `RegistrableDomain` to at most one filter. Each filter holds id, question, 2 to 5 answers with
-   their `AnswerId`s, hiding `AnswerId`s, threshold, active flag and origin.
-   Enforce the `FilterDefinition` limits of section 7 at construction for
-   every question, including each Mac question: at least one hiding answer
-   and at least one non-hiding answer. Reject the whole command without a
-   partial revision if any question is invalid, and
-   implement every `FilterTransition` command of section 7, with the site
-   catalog and the imported-site revision as inputs, `ReplaceFilter` as the
-   only way to a new filter on a domain that holds one (ADR-0045). Fixture
-   revisions supply imported sites and domains no site covers until card
-   080a constructs them from documents.
+1. Model `FilterRevision` in `filter-settings` as one immutable map from
+   canonical `RegistrableDomain` to at most one `DomainFilter` (`FilterId`,
+   domain, active flag, origin, and an ordered list of 1–3 `QuestionDefinition`s
+   on iOS/iPadOS or 1–9 on macOS, [ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)).
+   Each `QuestionDefinition` enforces section 7's construction limits:
+   `QuestionId`, 1–300 char question, 2–5 distinct 1–60 char answers in the
+   EN/PL set, at least one hiding and one non-hiding answer, threshold, **and**
+   exact prompt-token fit against the device's active tokenizer and `n_ctx`
+   supplied via `PromptFitPort` ([ADR-0064](../../adr/0064-architecture-review-hardening.md)
+   decision 6; rejecting adversarial Polish-diacritic drafts that overflow
+   `n_ctx` while accepting fitting drafts). Reject the whole command without a
+   partial revision if any question is invalid. Implement all
+   `FilterTransition` commands and persist `FilterRevision` through task 030's
+   protected atomic `NSFileCoordinator` + rename file store (non-printable
+   sensitive type with explicit schema version for task 058).
 2. Implement `FilterGate.covers` as the only place the gate rule lives: the
-   sum of the hiding answers' probabilities above the threshold, with each
-   probability matched to its `AnswerId` only through the filter whose
+   sum of the hiding answers' probabilities strictly above the threshold, with
+   each probability matched to its `AnswerId` only through the question whose
    question digest it was asked under.
-3. Implement `EvaluatePresentation` so an item is covered when the gate of a question the device asks of its page's domain's active filter fires, a threshold or hiding-answer change applies from the cache
-   without inference, and a changed question or answer is asked again.
+3. Implement `EvaluatePresentation` so an item is covered (`Covered(by:
+   FilterId, question: QuestionId, observations)`) as soon as any asked
+   question's gate fires, a threshold or hiding-answer change applies from the
+   cache without inference, and a changed question or answer is asked again.
 4. **[user requirement, 2026-12-05 UTC, amended 2026-12-06 and 2026-12-10]**
    A domain's filter holds 1 to 3 questions on iOS and iPadOS and 1 to 9
    questions on macOS in its `FilterRevision` ([ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)),

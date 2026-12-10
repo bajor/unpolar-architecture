@@ -62,22 +62,25 @@ registration (P03a). Only its follow-up card waits for this one.
    `perf-check` in the pre-push skill order, so the records exist. Until
    P09 writes records, the report has one row, `no record: no performance
    records yet`.
-4. When the range moves the pin of the sites package or the inference tag,
-   the report's Path names the pinned range, so a regression a plugin or the
-   engine brought shows where it came from.
-5. Add `make check-perf-reports`, which runs `unpolar-performance`'s `scripts/check_reports.py
-   --covers unpolar <HEAD> --source .`, to this repository's pre-push hook,
-   never to its Buildkite build, which has no checkout of that repository. The hook is
-   task P01's. Register the skill path in `verification_skills` (SKL-02) and
-   list it in the root `AGENTS.md` pre-push skill runs.
+4. When the range moves the DecisionKit inference tag, the report's Path names
+   the pinned range, so a regression the engine brought shows where it came
+   from.
+5. Add `make check-perf-reports`, which runs `unpolar-performance`'s
+   `scripts/check_reports.py --covers unpolar <HEAD> --source .`, as a
+   manual/weekly advisory target (PERF-12 per
+   [ADR-0064](../../adr/0064-architecture-review-hardening.md) decision 16 —
+   not a blocking local `pre-push` hook and not in Buildkite PR builds).
+   Register the skill path in `verification_skills` (SKL-02).
 
 ## Verification and evidence
 
-On a disposable branch, push a commit without recording it: the pre-push
-hook fails with PERF-12 naming the repository and the commit. Record it with
-the skill, and the push passes. Seed a `perf-check` record the report does not cite, and separately a report with a token-cost section: `make check-perf-reports` fails naming each. Record a three-commit range in which one
-commit seeds a launch slowdown: `## Changes` names all three commits, and
-the regression write-up names the seeded commit, shows its hunk, takes Why
+On a disposable branch, run `make check-perf-reports` before recording a
+commit: it reports the uncovered commit. Record it with the skill, and
+`make check-perf-reports` passes. Seed a `perf-check` record the report does
+not cite, and separately a report with a token-cost section:
+`make check-perf-reports` fails naming each. Record a three-commit range in
+which one commit seeds a launch slowdown: `## Changes` names all three commits,
+and the regression write-up names the seeded commit, shows its hunk, takes Why
 from the record's `cause` and gives the commands that reproduce it.
 
 ## Stop conditions

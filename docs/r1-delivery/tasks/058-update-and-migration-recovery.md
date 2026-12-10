@@ -2,7 +2,7 @@
 id: "058"
 trail: H
 repository: et/unpolar/unpolar
-depends_on: ["057-bdd"]
+depends_on: ["057"]
 status: Planned
 ---
 # 058. Verify update and migration recovery
@@ -20,19 +20,24 @@ status: Planned
 
 1. Declare the actual supported schema/message versions and fixture upgrade paths.
    For a first release, use explicit development fixtures, not invented prior customers.
-2. Exercise interrupted storage/schema upgrade, app/extension version boundaries,
-   changed consent documents and the preparation stamp of a bundled model after
-   an update ([section 30.2](../../30-inference-placement.md#302-shared-design)).
+2. Exercise interrupted atomic revision-file upgrades (`FilterRevision`,
+   `DecisionSettings`, `UserPreferences`, `ConsentRecord`), app/extension
+   version boundaries, changed consent documents and the 5-field
+   `PreparationStamp` of a bundled model after an update (verifying a routine
+   app-build-only update stays `Usable` while a stamp-bound field change yields
+   `NeedsPreparation` with toolbar badge, [ADR-0064](../../adr/0064-architecture-review-hardening.md)
+   decision 11).
 3. Keep profile provenance authoritative. Use bounded migration work without
    raw temporary copies. Retention and erasure generations wait with collection
    ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)).
 
 ## Verification and evidence
 
-Interrupt each relevant migration commit boundary, restart and compare surviving
-data with the approved expected state. Race deletion with re-redaction and replay;
-erased content must not reappear. Unknown versions fail explicitly without wiping
-the store or reporting an empty successful dataset.
+Interrupt each relevant atomic-file migration rename boundary, restart and
+compare surviving data with the approved expected state. Unknown schema
+versions fail explicitly without wiping the store or reporting an empty
+successful state. (Collection deletion/re-redaction/replay races wait for R2+
+Premium collection.)
 
 ## Stop conditions
 

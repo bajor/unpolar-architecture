@@ -2,11 +2,14 @@
 id: "P15-bdd"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P15"]
+depends_on: []
 verifies: "P15"
-status: Planned
+status: Merged
+merged_into: "P15"
 ---
 # P15-bdd. Gherkin scenarios for P15: Buildkite evidence gates
+
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `P15` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `P15`'s PR rather than as a separate blocking `-bdd` PR.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [P15](P15-buildkite-evidence-gates.md) added Buildkite steps

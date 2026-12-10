@@ -2,11 +2,14 @@
 id: "072a-bdd"
 trail: I
 repository: et/unpolar/unpolar
-depends_on: ["072a"]
+depends_on: []
 verifies: "072a"
-status: Planned
+status: Merged
+merged_into: "072a"
 ---
 # 072a-bdd. Gherkin scenarios for 072a: Pin the engine and serve the port
+
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `072a` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `072a`'s PR rather than as a separate blocking `-bdd` PR.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [072a](072a-pin-engine-and-serve-port.md) runs inference only
@@ -30,11 +33,13 @@ Every scenario carries `@task-072a`; B3 also carries
 - **B2.** Given each bundled default, when `check-models` and
   `check-artifact` run, then each runs the pinned `decisions check` on it
   and fails when that check fails.
-- **B3.** Given build N prepared and build N+1 installed without launching
-  the app, when a fixture page loads in Safari, then the page is unchanged,
-  nothing is dimmed and the status asks the user to open the app; after
-  launch, the status no longer asks to open the app and the handler maps the
-  prepared artifact (SMK-01, MODEL-03).
+- **B3.** Given a prepared build, when a routine app-build-number-only update
+  is installed without launching the app, then the 5-field `PreparationStamp`
+  stays `Usable` and filtering continues uninterrupted; when a build changing a
+  stamp-bound field (`artifactDigest`, runtime binary digest, tokenizer digest
+  or `n_ubatch`) is installed without launching the app, then a fixture page
+  stays unchanged, nothing is dimmed and the status/toolbar badge asks the user
+  to open the app, resuming after launch (SMK-01, MODEL-03, ADR-0064 decision 11).
 
 ## Architecture scenarios
 

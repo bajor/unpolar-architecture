@@ -2,11 +2,14 @@
 id: "025-bdd"
 trail: C
 repository: et/unpolar/unpolar
-depends_on: ["025"]
+depends_on: []
 verifies: "025"
-status: Planned
+status: Merged
+merged_into: "025"
 ---
 # 025-bdd. Gherkin scenarios for 025: Mutation and formal tooling
+
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `025` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `025`'s PR rather than as a separate blocking `-bdd` PR.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [025](025-mutation-and-formal-tooling.md) gives the selected

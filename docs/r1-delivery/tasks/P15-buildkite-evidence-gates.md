@@ -2,16 +2,17 @@
 id: "P15"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P14-bdd"]
+depends_on: ["P14"]
 status: Planned
 ---
 # P15. Enforce changelog, scenario, trail and device evidence in Buildkite
 
-**[user requirement, 2026-11-18]** Inspect the Buildkite setup through the
-connected MCP. CI fails for missing required changelog updates, missing or
-failing linked scenarios, and missing, stale or mismatched trail evidence. It
-requires performance records from all three devices and passing UX and visual
-reports for each affected app.
+**[user requirement, 2026-11-18; amended 2026-12-09 by ADR-0064 and 2026-12-10 by ADR-0065]**
+Inspect the Buildkite setup through the connected MCP. CI fails for missing
+required changelog updates or missing/failing linked behavioral tests, and runs
+device-lab performance checks on the two required floor devices (`floor-mobile`
++ `floor-mac`) on `main`, nightly, release and perf/engine branches (retiring
+P13's `verification/history/` files).
 
 ## Read first
 
@@ -33,23 +34,23 @@ reports for each affected app.
    2026-11-18 the `bajor` organization had no unpolar pipeline and only hosted
    `macos-*` and `linux-*` queues.
 2. Add steps to the existing `unpolar` pipeline that call the task P14 targets:
-   changelog check; linked scenarios run on the exact commit; verification
-   record present, passing and naming this branch and its code (task P13); device
-   records from all three devices for that code; and, for each affected app,
-   a passing UX report, visual report and `visual-check`.
-3. Add a device-lab step that repeats the delivered workload cases and reruns
-   the `@device` scenarios of the affected closure that carry neither `@agent`
-   nor `@release` (BDD-01) on the pushed revision for each affected app,
-   under task 017a's per-device locks.
+   changelog check and linked native behavioral tests (`make check-scenarios` /
+   `BDD-01`) run on the exact commit (`P13` `verification/history/` files are
+   retired by ADR-0064; UX/visual reviews and `STYLE-01` run in nightly or
+   release steps).
+3. Add a `device-lab` step on `main`, nightly, release and perf/engine branches
+   (docs-only excluded, ADR-0064) that runs the delivered workload cases and
+   `@device` tests on the two required floor devices (`floor-mobile` +
+   `floor-mac`, ADR-0065) under task 017a's per-device locks.
 4. No `soft_fail`. Each failure names the rule and file. Validate the YAML with
    `validate_pipeline`.
 
 ## Verification and evidence
 
-Push seeded changes: a missing changelog entry, a linked scenario that fails,
-code changed after the evidence record, a record bound to another change, a
-missing iPad record, a missing visual report and a failing `@device`
-scenario in the affected closure. Push one clean change.
+Push seeded changes: a missing changelog entry, a linked behavioral test that
+fails, a missing required `floor-mobile` device record on a perf branch, and a
+failing `@device` test in the affected closure. Push one clean change and one
+docs-only change (verifying `docs-only` skips device-lab runs).
 
 ## Stop conditions
 

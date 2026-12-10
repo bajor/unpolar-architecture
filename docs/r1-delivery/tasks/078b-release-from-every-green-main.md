@@ -2,7 +2,7 @@
 id: "078b"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["078a-bdd"]
+depends_on: ["078a"]
 status: Planned
 ---
 # 078b. Publish a DecisionKit release from every green main
@@ -45,11 +45,11 @@ a contract change
 
 ## Verification and evidence
 
-Seed: a merge that changes only `docs/` makes no tag; a merge whose iPhone
-entry fails PERF-11 makes no tag, and the next green merge does; a merge that
-raises `contract/VERSION` makes a MAJOR; a decode change that keeps the
-contract makes a MINOR; `release-info` run twice on one tag prints identical
-bytes. Record the first release's tag and build URL.
+Seed: a merge that changes only `docs/` makes no tag; a merge whose
+`floor-mobile` entry fails PERF-11 makes no tag, and the next green merge does;
+a merge that raises `contract/VERSION` makes a MAJOR; a decode change that
+keeps the contract makes a MINOR; `release-info` run twice on one tag prints
+identical bytes. Record the first release's tag and build URL.
 
 ## Stop conditions
 

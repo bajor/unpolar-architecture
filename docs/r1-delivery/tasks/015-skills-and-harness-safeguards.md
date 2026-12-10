@@ -2,7 +2,7 @@
 id: "015"
 trail: B
 repository: et/unpolar/unpolar
-depends_on: ["013-bdd"]
+depends_on: ["013"]
 status: Planned
 ---
 # 015. Qualify agent-harness safeguards
@@ -22,17 +22,18 @@ Task P03 already vendors the locked skills and generates their discovery links.
 1. Qualify pre-tool/end-of-turn safeguards for each harness actually in use,
    preserving personal MCP, auth, capture, upload and model-spend settings.
 2. Where task P14 recorded that trail creation does not run Git hooks, add the
-   pre-tool safeguard that runs task P13's verification check before
-   `entire trail create`, for each harness that can intercept the command.
+   pre-tool safeguard that runs `make check-fast` before `entire trail create`,
+   for each harness that can intercept the command (`P13` withdrawn by
+   ADR-0064).
 3. Add local R1 verification guidance only for existing commands; later features
-   extend it in skill-only changes (SKL-02, task P03a). Full-model performance
-   skill drafts are not R1 prerequisites.
+   extend it under protected-path review (`POL-01`, ADR-0064). Full-model
+   performance skill drafts are not R1 prerequisites.
 
 ## Verification and evidence
 
 Show supported hooks reject validation bypasses and failing stop checks, and
-refuse trail creation without a passing verification record where the harness
-can intercept it. Record capability gaps explicitly; CI remains authoritative
+refuse trail creation when `make check-fast` fails where the harness can
+intercept it. Record capability gaps explicitly; CI remains authoritative
 without a fabricated hook.
 
 ## Stop conditions

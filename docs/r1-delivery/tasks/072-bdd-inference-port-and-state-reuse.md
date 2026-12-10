@@ -2,11 +2,14 @@
 id: "072-bdd"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["072"]
+depends_on: []
 verifies: "072"
-status: Planned
+status: Merged
+merged_into: "072"
 ---
 # 072-bdd. Gherkin scenarios for 072: Engine decisions and state reuse
+
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `072` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `072`'s PR rather than as a separate blocking `-bdd` PR.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [072](072-inference-port-and-state-reuse.md) decides an item's

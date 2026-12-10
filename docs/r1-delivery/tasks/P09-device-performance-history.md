@@ -2,15 +2,17 @@
 id: "P09"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["018-bdd"]
+depends_on: ["018", "017a"]
 status: Planned
 ---
 # P09. Record device performance history before every trail
 
-**[user requirement, 2026-11-18]** A root skill requires fresh benchmarks on the
-physical iPhone, iPad and MacBook before every trail, records results, per-device
+**[user requirement, 2026-11-18; amended 2026-12-09 by ADR-0064 and 2026-12-10 by ADR-0065]**
+A root `perf-check` skill records benchmarks on the two required physical floor
+devices (`floor-mobile` — iPad or iPhone — plus `floor-mac`), stores per-device
 baselines and regression deltas in `performance/measurements/`, ties each result
-to the code tested, and blocks trail creation when a result is missing.
+to the tested commit, and runs on `main`, nightly, release and explicit
+perf/engine branches (never blocking local `pre-push` or docs-only commits).
 
 ## Read first
 
@@ -49,7 +51,8 @@ to the code tested, and blocks trail creation when a result is missing.
    of delivered workloads execute on `main`, nightly, release and explicit
    perf/engine branches — never blocking local `pre-push` or docs-only /
    non-app-closure commits. Preserve section 29.8.1's `docs-only` and
-   `pre-app` not-applicable outcomes verified from `tools/repo affected`.
+   `pre-app` not-applicable outcomes (using `docs/` path filtering here until
+   task 009 plugs in `tools/repo affected`).
 4. Extend `make check-r1-performance` to fail on a missing device record, a
    record for other code, a missing baseline or a regression past tolerance.
    It judges, per device and workload, the newest record for the pushed
@@ -78,28 +81,31 @@ to the code tested, and blocks trail creation when a result is missing.
 
 ## Verification and evidence
 
-On the three devices: run one commit twice; seed a launch slowdown and check
-that its record's `cause` names the seeding commit; delete one device's
-record; change code after recording; add an evidence-only commit; make a
-docs-only change. Qualify the skill in fresh sessions, including an
-unavailable device.
+On the two required floor devices (`floor-mobile` + `floor-mac`, ADR-0065): run
+one commit twice; seed a launch slowdown and check that its record's `cause`
+names the seeding commit; delete one required device's record; change code after
+recording; add an evidence-only commit; make a docs-only change (verifying
+`not-applicable` without device runs). Qualify the skill in fresh sessions,
+including an unavailable required device.
 
 ## Stop conditions
 
 Do not widen tolerances, reuse a baseline across OS or tool versions, replace a
-baseline with the candidate or substitute a simulator. A missing device is an
-owner action and blocks the trail.
+baseline with the candidate or substitute a simulator. A missing required
+device blocks `main`/nightly/release/perf runs.
 
 ## Acceptance
 
-- `performance/measurements/` holds this task's records for floor iPhone, iPad
-  and Mac, each naming its code and its delta against the device baseline.
-- The check fails on the seeded slowdown, the deleted record (naming the
-  device), the code change, an added record without `command` or with a
-  past-threshold value but no `cause`, and a profile file holding a file
-  path, and passes after the evidence-only commit.
-- The seeded slowdown's record names the seeding commit in `cause`, with
-  how the skill showed it.
-- The docs-only change requires fresh device runs.
-- In fresh sessions `perf-check` refuses to create a trail with a device
-  unavailable and reports blocked.
+- `performance/measurements/` holds this task's records for `floor-mobile` and
+  `floor-mac` (ADR-0065), each naming its code and its delta against the device
+  baseline.
+- The check fails on the seeded slowdown, the deleted required-device record,
+  the code change, an added record without `command` or with a past-threshold
+  value but no `cause`, and a profile file holding a file path, and passes
+  after the evidence-only commit.
+- The seeded slowdown's record names the seeding commit in `cause`, with how
+  the skill showed it.
+- A docs-only change reports `not-applicable` and requires no device runs
+  (ADR-0064).
+- In fresh sessions `perf-check` reports blocked when a required device is
+  unavailable on a perf-gated run.

@@ -2,7 +2,7 @@
 id: "078"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["071-bdd", "072-bdd"]
+depends_on: ["071", "017a"]
 status: Planned
 ---
 # 078. Run the qualifying tier of the decision-runtime spike
@@ -16,22 +16,24 @@ status: Planned
 - [The decision-runtime spike](../../30-inference-placement.md#3010-the-decision-runtime-spike)
 - [Physical-device protocol](../../research/pico-mobile-protocol.md)
 - [Validation protocol](../../29-device-performance.md#298-validation-protocol-and-pass-or-fail)
-- [M-2026-11-24](../../measurements/2026-11-24-decision-runtime-spike/index.md), the feasibility tier, whose Mac Metal numbers (1.5 times the speed, 74 to 76 MB) choose the build and qualify nothing
+- [M-2026-11-24](../../measurements/2026-11-24-decision-runtime-spike/index.md) and [M-2026-12-09](../../measurements/2026-12-09-review-measurements/index.md), the feasibility tier (Metal `n_gpu_layers = -1` measured 2.49x–3.12x faster than CPU+BLAS on floor Mac, and iPad `33.4` handler passed at `107.89 MiB` peak)
 
 ## Deliver
 
-1. Fix the three harness defects of section 30.10 in `bench/` so that a missing
-   fixture file, a short row and a truncated file each fail loudly, then run the
+1. Fix all **four** harness defects of section 30.10 in `bench/` (missing
+   fixture file, short row, 64-row cap, and resetting/freeing `g_fixture_count`
+   between in-process invocations discovered in `M-2026-12-09`), then run the
    protocol through `BasalRuntime` inside the harness's Safari extension
    handler on the required floor devices (`floor-mobile` — floor iPad or floor
    iPhone, [ADR-0065](../../adr/0065-single-mobile-floor-device.md) — plus the
-   floor Mac), with a fresh
-   process per case and three consecutive completions per shape. On the floor
-   Mac run every case on the Metal build and on the CPU reference build, with
-   the GPU-execution, peak and wired-memory, latency and agreement checks of
-   [section 30.4](../../30-inference-placement.md#the-metal-build-in-the-safari-handler).
-2. Record the footprint by step, the kernel peak, per-item latency with no filter, with one question and, on the Mac, with three, state reuse, the tokenizer rows and every failure,
-   and write the dated measurement record.
+   floor Mac), with a fresh process per case and three consecutive completions
+   per shape. On the floor Mac run every case on the Metal build and on the CPU
+   reference build, with the GPU-execution, peak and wired-memory, latency and
+   agreement checks of [section 30.4](../../30-inference-placement.md#the-metal-build-in-the-safari-handler).
+2. Record the footprint by step, the kernel peak, per-item latency with 0, 1
+   and 3 questions on `floor-mobile` and 0, 1, 3 and 9 questions on `floor-mac`
+   ([ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)), state reuse,
+   the tokenizer rows and every failure, and write the dated measurement record.
 3. In a separate reviewed change, write the values the spike sets into
    `contract/profiles.yaml` with their citations: `n_ctx`, `n_batch`,
    `n_ubatch`, threads, `n_seq_max`, `n_outputs_max`, `state_reuse`, the

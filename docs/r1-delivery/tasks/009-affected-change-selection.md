@@ -2,7 +2,7 @@
 id: "009"
 trail: B
 repository: et/unpolar/unpolar
-depends_on: ["008-bdd"]
+depends_on: ["008"]
 status: Planned
 ---
 # 009. Implement affected-change selection and make impact
@@ -21,8 +21,10 @@ status: Planned
    and reverse-dependency closure in `tools/repo`; include staged/unstaged changes.
 2. Handle root-set changes, renames/deletions and filenames safely. Preserve the
    reason each module or always-run check was selected.
-3. Expose `make impact` and the documented structured selection consumed by CI.
-   Do not maintain an independent handwritten path list in the pipeline.
+3. Expose `make impact` and the documented structured selection consumed by CI,
+   and wire `tools/repo affected` into task P09's `docs-only` / `pre-app` scope
+   decision (replacing P09's initial `docs/` path filter). Do not maintain an
+   independent handwritten path list in the pipeline.
 
 ## Verification and evidence
 

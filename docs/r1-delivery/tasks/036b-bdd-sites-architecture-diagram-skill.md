@@ -2,11 +2,14 @@
 id: "036b-bdd"
 trail: E
 repository: et/unpolar/unpolar-sites
-depends_on: ["036b"]
+depends_on: []
 verifies: "036b"
-status: Planned
+status: Deferred
+release: R2-or-later
 ---
 # 036b-bdd. Gherkin scenarios for 036b: Sites architecture-diagram skill
+
+**[deferred, 2026-12-10 UTC]** Deferred to R2 by [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16): `unpolar-sites` folds into `et/unpolar/unpolar` (`features/content-filtering/sites/`) for R1, covered by `P03b`. Do not execute this card in R1.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [036b](036b-sites-architecture-diagram-skill.md) keeps the sites

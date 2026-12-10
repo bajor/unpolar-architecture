@@ -2,11 +2,14 @@
 id: "061b-bdd"
 trail: H
 repository: et/unpolar/unpolar
-depends_on: ["061b"]
+depends_on: []
 verifies: "061b"
-status: Planned
+status: Merged
+merged_into: "061b"
 ---
 # 061b-bdd. Gherkin scenarios for 061b: Shared house style
+
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `061b` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `061b`'s PR rather than as a separate blocking `-bdd` PR.
 
 **[user requirement, 2026-12-01 UTC]** Show with Gherkin scenarios that the
 merged task [061b](061b-shared-house-style.md) gave the website and the

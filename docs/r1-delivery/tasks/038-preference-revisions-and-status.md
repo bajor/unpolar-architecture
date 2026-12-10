@@ -2,7 +2,7 @@
 id: "038"
 trail: E
 repository: et/unpolar/unpolar
-depends_on: ["037-bdd"]
+depends_on: ["037"]
 status: Planned
 ---
 # 038. Implement preference revisions and site status
@@ -27,10 +27,10 @@ status: Planned
 2. Compute status from current consent, activation choices, available Safari access
    information and plugin health.
    Preserve unknown future IDs as inactive.
-3. Report the filtering status with the model's state as well: a platform
-   whose model has not qualified or is unavailable shows that filtering is
-   off, and why
-   ([section 30.6](../../30-inference-placement.md#306-lifecycle-fallback-and-recovery)).
+3. Report `SiteStatus` including `Paused(needsPreparation)` and
+   `ModelUnavailable(reason)` from [section 7](../../07-module-catalog-contracts.md#important-boundaries)
+   and [section 30.6](../../30-inference-placement.md#306-lifecycle-fallback-and-recovery)
+   so a missing preparation stamp or governor pause is surfaced truthfully.
 
 ## Verification and evidence
 
@@ -42,11 +42,12 @@ Verify status precedence against the approved native contract, including unknown
 
 ## Stop conditions
 
-Do not use wall-clock last-write-wins, a second browser preference store or model
-availability as the R1 enablement condition. Unspecified defaults return to task 001.
+Do not use wall-clock last-write-wins or a second browser preference store.
+Unspecified defaults return to task 001.
 
 ## Acceptance
 
-One revisioned state determines collection activation consistently for both UIs,
-with explicit stale-write handling, every site on by default, no lost explicit off
-and no collection before the user chose it.
+One revisioned state determines R1 filtering activation and `SiteStatus`
+(including `Paused(needsPreparation)` and `ModelUnavailable`) consistently for
+both UIs, with explicit stale-write handling, every site on by default and no
+lost explicit off.

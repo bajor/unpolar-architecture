@@ -2,11 +2,14 @@
 id: "075-bdd"
 trail: I
 repository: et/unpolar/unpolar
-depends_on: ["075"]
+depends_on: []
 verifies: "075"
-status: Planned
+status: Merged
+merged_into: "075"
 ---
 # 075-bdd. Gherkin scenarios for 075: Dim and reveal under the user's control
+
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `075` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `075`'s PR rather than as a separate blocking `-bdd` PR.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [075](075-dim-reveal-and-presentation.md) dims a covered item
@@ -28,9 +31,13 @@ Every scenario carries `@task-075`; B1 to B4 also carry
 `@REQ-REVEAL-PRECEDENCE`, B5, B7 and B8 `@REQ-EFFICIENCY`, and B9
 `@REQ-USER-FILTERS`.
 
-- **B1.** Given an item covered by a named filter on an X fixture page, when
-  the page shows it, then it is dimmed with that filter's name and a reveal
-  control.
+- **B1.** Given an item covered by a named filter and question on an X or
+  Instagram fixture page (ADR-0062, ADR-0066), when the page shows it, then it
+  is dimmed with that filter's and question's name and a reveal control; when
+  a virtualized DOM container is recycled for a new `itemId` or
+  `contentRevision`, dimming is stripped synchronously via `WeakMap`, and a
+  late post-timeout decision is cached without dimming a post already visible
+  past `timeout` (ADR-0064 decisions 5 and 12).
 - **B2.** Given a dimmed item, when the user reveals it and reloads the page
   within the session, then it stays revealed.
 - **B3.** Given an item whose decision is missing, stale or unavailable,
@@ -44,8 +51,9 @@ Every scenario carries `@task-075`; B1 to B4 also carry
   never more than `max_outstanding_per_activation` messages of the current
   activation or `max_outstanding_total` in all.
 - **B6.** Given onboarding and Settings, when they are opened, then they show
-  the AI notice, and on a platform whose model has not qualified they show
-  the collection-only wording.
+  the R1 AI notice truthfully describing local on-device inference (no
+  collection-only wording in R1; if mobile qualification ever failed, R1 ships
+  macOS only per ADR-0064 decision 15).
 - **B7.** Given tab A active with two messages outstanding, when the user
   activates tab B and then A again before they are answered, then their
   replies present nothing and none of their items is retried, because they
@@ -55,9 +63,11 @@ Every scenario carries `@task-075`; B1 to B4 also carry
   then no waiting item of the earlier activation reaches the engine, the
   item running at the switch is decoded once and later served from the
   cache, and a cached item is answered without waiting for the executor.
-- **B9.** Given X fixture pages on `x.com` and on `twitter.com`, each domain
-  with its own active filter that covers the same synthetic item, when each
-  page shows it, then it is dimmed with the name of its own domain's filter.
+- **B9.** Given fixture pages on `x.com` (with alias `twitter.com -> x.com`)
+  and `instagram.com`, each canonical domain with its own active filter that
+  covers the same synthetic item, when each page shows it, then `x.com` and
+  `twitter.com` use the single `x.com` filter while `instagram.com` uses its
+  own filter (ADR-0062, ADR-0064 decision 13).
 
 ## Architecture scenarios
 
@@ -78,7 +88,7 @@ On disposable branches:
 - Accept item messages from a tab that is not active: B5 fails.
 - Apply a reply whose tab is active again under a newer token: B7 fails.
 - Decode the waiting items of an earlier activation: B8 fails.
-- Name the filter of X's first domain on every X page: B9 fails.
+- Name the `x.com` filter on an `instagram.com` page or fail to alias `twitter.com` to `x.com`: B9 fails.
 
 ## Acceptance
 

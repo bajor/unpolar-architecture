@@ -2,11 +2,14 @@
 id: "026c-bdd"
 trail: D
 repository: et/unpolar/unpolar
-depends_on: ["026c"]
+depends_on: []
 verifies: "026c"
-status: Planned
+status: Merged
+merged_into: "026c"
 ---
 # 026c-bdd. Gherkin scenarios for 026c: Redaction budget, timeout and storage window
+
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `026c` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `026c`'s PR rather than as a separate blocking `-bdd` PR.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [026c](026c-collection-decisions.md) recorded the redaction

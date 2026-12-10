@@ -2,11 +2,14 @@
 id: "023-bdd"
 trail: C
 repository: et/unpolar/unpolar
-depends_on: ["023"]
+depends_on: []
 verifies: "023"
-status: Planned
+status: Merged
+merged_into: "023"
 ---
 # 023-bdd. Gherkin scenarios for 023: Safari lifecycle qualification
+
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `023` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `023`'s PR rather than as a separate blocking `-bdd` PR.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [023](023-safari-lifecycle-qualification.md) rests the R1

@@ -2,10 +2,12 @@
 id: "010a"
 trail: B
 repository: et/unpolar/unpolar
-depends_on: ["010-bdd"]
-status: Planned
+depends_on: []
+status: Withdrawn
 ---
 # 010a. Fail every commit and build that adds a comment (CMT-01)
+
+**[withdrawn, 2026-12-10 UTC]** Withdrawn by [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16): retired from the R1 backlog. Do not execute this card.
 
 **[user requirement, 2026-11-29]** First-party code has no comments. A comment
 fails the commit in the `pre-commit` hook and fails the Buildkite build; it is

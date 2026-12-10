@@ -10,84 +10,29 @@ names/traits), replacing mandatory external Gherkin runners and blocking
 sequential `-bdd` PRs. The scenario definitions inside the `-bdd` files
 remain the behavioral test specifications to implement with each card.
 
-**[user requirement, 2026-11-29 UTC]** Every active R1 implementation card is
-followed by a card that writes behavior-driven development (BDD) tests in
-Gherkin and runs them. Gherkin is the plain-text scenario language of Given, When and Then
-steps. The scenarios show two things about the merged task: that it behaves as
-the product and its card require, and that it is coherent with the
-architecture. The follow-up of card `027` is card `027-bdd`.
+**[amended 2026-12-09 and 2026-12-10 by ADR-0064]** Every active R1
+implementation card carries an inline behavioral specification file
+(`<ID>-bdd`, `status: Merged`, `merged_into: "<ID>"`). Its `B*` and `A*`
+scenarios are implemented directly as native **Swift Testing (`@Test`), Vitest
+and XCUITest** behavioral tests inside the source card's own PR — never as a
+separate blocking Gherkin `.feature` PR. No external Gherkin runner is required
+in R1.
 
-**[design choice]** This page is the only statement of the follow-up rules. A
-follow-up card names its source card, the scenarios specific to that card and
-the deviations that must make them fail, and links here for the rest. The
-[index](README.md) owns order and grouping, and each card's `depends_on` stays
-the dependency authority ([agent protocol](agent-protocol.md)). BDD-01 in the
-[gate catalog](../20-enforcement.md#203-gate-catalog) enforces the scenarios.
+## Order and execution
 
-## Card shape
-
-- ID `<source ID>-bdd` and file `tasks/<source ID>-bdd-<source slug>.md`, for
-  example `tasks/027-bdd-native-redaction.md`.
-- Frontmatter: the source's `trail`; `repository`, where the scenarios live,
-  which is the source's repository except for P00, whose generic skill is
-  verified as vendored and locked in `et/unpolar/unpolar` (task P03), and
-  P01a, whose repository `unpolar-performance` has no Gherkin runner, so P01a-bdd drives a
-  checkout of it from `et/unpolar/unpolar`;
-  `depends_on` ([order](#order)); `verifies`, the source ID; and `status`.
-- Sections: Read first; a Runner section in a follow-up that adds a runner,
-  or a Dependencies section in one that waits for more than its source;
-  Behavior scenarios; Architecture scenarios; Seeded deviations; and
-  Acceptance. Each scenario is one Given, When, Then sentence with a label
-  (B1, B2 and so on for behavior, A1, A2 for architecture), so a deviation can
-  name the scenario it must fail.
-- The redirect cards 006, 014, 024 and 026b get no follow-up. The follow-up of
-  the card each was merged into (P01, P14, P17 and P09) covers its behavior.
-
-## Order
-
-**[design choice]** A follow-up depends on its source card. Every card that
-depended on the source depends on the follow-up instead, so the next task
-starts only after the merged task has passed its scenarios. This keeps the
-index's sequential default; a follow-up adds no branch to the plan.
-
-Exceptions:
-
-1. No Gherkin runner exists before task P08 qualifies one, so cards P01 to P08
-   keep their prerequisites. P08-bdd runs first, because it verifies the
-   runner. The follow-ups of P00 to P07 then run in the original order: each
-   depends on its source and on the follow-up of its source's prerequisite,
-   P00-bdd depends on P08-bdd, and task 007 waits for P07-bdd.
-2. Only its own follow-up waits for each of P03b, 036b, 066d, 066e, 066f,
-   069a and 078d, and no card waits for those follow-ups. P03b-bdd depends on P08-bdd
-   as well, for the runner. The performance report cards follow the same rule: only its
-   own follow-up waits for each of P03c, 066g and 066h. P01a keeps its
-   prerequisite P01 like the P01 to P08 cards; P03c depends on it, P01a-bdd
-   depends on P08-bdd for the runner, and 066g and 066h depend on
-   P01a-bdd. P03c-bdd depends on P01a-bdd.
-3. Card 065-bdd verifies the released install and ends the backlog.
-
-## Where scenarios live and which runner runs them
-
-**[design choice]**
-
-- In the product repository a scenario lives in the module that owns the
-  behavior it verifies (OWN-01), in the scenario folder task P08 documents
-  next to the changelog format, and runs on the runner qualified for its
-  language under P08 step 1. A behavior of the `root` set, such as
-  `tools/repo`, a hook or the `Makefile`, lives in the root set.
-- A scenario drives the highest public interface that observes the behavior:
-  a repository command (`make`, `tools/repo`) for a gate or a pipeline; the
-  app and its extension through the accessibility tree, as SMK-01 and task
-  P10 do, for a user journey; a module's public API for a domain rule; and a
-  command line or HTTP interface, such as `decisions`, for an executable.
-- A step that needs Swift or TypeScript uses native **Swift Testing (`@Test`)**,
-  **Vitest**, or **XCUITest** (`ADR-0064`), eliminating the unqualified Swift 6
-  Gherkin `.feature` runner blocker while keeping every `B*`/`A*` scenario
-  verified in CI.
-- The sites, inference and training repositories get their runner from their
-  first follow-up (036a-bdd, 066c-bdd and 066b-bdd), qualified the same way,
-  with its license and the maintainer's dependency approval recorded, and
-  with their own `make check-scenarios`. Their later follow-ups reuse it.
+- Implementation cards depend directly on prerequisite implementation cards
+  (`depends_on: ["<prev>"]`), never on `<prev>-bdd`.
+- Each implementation PR implements the `B*` and `A*` scenarios listed in its
+  paired `<ID>-bdd` file using native Swift Testing (`@Test`), Vitest or
+  XCUITest, tagged with `@task-<ID>`, changelog entry IDs (from P07) and active
+  `REQ-*` IDs in test names/traits (`BDD-01`, `TRACE-01`, `TINV-01`).
+- `LINT-01` (suppression bans) applies instead of the retired `CMT-01` rule.
+- `@device` tests run on the **two** required physical floor devices
+  (`floor-mobile` — iPad or iPhone — plus `floor-mac`,
+  [ADR-0065](../adr/0065-single-mobile-floor-device.md)), never requiring three
+  devices simultaneously.
+- No separate `verification/history/` commit is required (`P13` withdrawn by
+  ADR-0064); CI build URLs and test runs serve as trail evidence.
 
 ## Tags
 
@@ -177,36 +122,24 @@ for each rule below that the source card touches:
 - Do not restate the source task's own tests. Where a source scenario or test
   already observes an outcome through the same public interface, cite it and
   prove it with a seeded deviation instead of writing a second one.
-- A feature file is first-party source, so CMT-01 applies to it
-  ([section 20.5](../20-enforcement.md#205-zero-comment-rule-cmt-01)): it
-  holds no `#` comment line, and the feature and scenario names and the steps
-  carry the intent.
+- Keep native test files compliant with `LINT-01` (no inline lint/type
+  suppressions; concise docstrings and safety comments permitted per ADR-0064).
 
 ## Runs
 
 **[design choice]**
 
-- Plain scenarios, those tagged none of `@device`, `@agent` and `@release`,
-  run in `make check-scenarios` on the exact commit, from the pre-push hook
-  (task P14) and in the Buildkite build (task P15). After the follow-up
-  merges they keep running there as regression tests (BDD-01).
-- `@device` scenarios run on the floor iPhone, iPad and Mac through task
-  017a's executor and per-device locks. From task P15 on, its device-lab step
-  reruns those of the affected closure that carry neither `@agent` nor
-  `@release`. A missing device fails the run, and a simulator never stands in
-  for a device.
-- `@agent` scenarios start a fresh harness session on a disposable fixture
-  branch, as the source card's qualification does. They run when the
-  follow-up runs and again in any change that edits the skill or document
-  they verify, not in every build, because each run is a model-backed session
-  and model spend is the owner's setting. The record names the harness and
-  its version, the skill's or document's revision and the fixture revision,
-  and the reviewer who approves that change checks it; for a skill-only
-  change that is the maintainer who unblocks it (SKL-02).
-- `@release` scenarios run under the source card's authorization on the
-  artifact they name, when the follow-up runs and again for each later
-  release candidate under that release's authorization. No pull-request
-  build or device-lab step runs them, and each run is recorded.
+- Plain behavioral tests (not tagged `@device`, `@agent` or `@release`) run in
+  `make check` (`swift test`, `vitest`, `XCUITest`) locally and in Buildkite.
+- `@device` tests run on the two required physical floor devices (`floor-mobile`
+  — iPad or iPhone, [ADR-0065](../adr/0065-single-mobile-floor-device.md) — plus
+  `floor-mac`) through task 017a's executor and per-device locks on `main`,
+  nightly, release and perf/engine branches (`ADR-0064`). A missing required
+  device fails the run, and a simulator never stands in for a device.
+- `@agent` checks start a fresh harness session on a disposable fixture branch
+  when a skill or agent guide changes, not in every build.
+- `@release` checks run under the source card's authorization on the release
+  artifact they name.
 
 ## Evidence
 
@@ -220,14 +153,9 @@ Record in the follow-up's handoff ([agent protocol](agent-protocol.md#handoff-ev
 - the session that wrote the scenarios and the session that implemented the
   source task.
 
-Every follow-up change carries `check-changelog`'s no-behavior-change
-declaration (task P07) wherever that check runs, with the follow-up card as
-its reason, because it adds scenarios and no behavior. `make check-scenarios`
-then fails a file it changes outside the scenario folders, unless the file is
-a protected path a maintainer approves, such as a runner's lock entry, or, in
-the change that adds a runner, that runner's dependency entry in a package
-manifest (BDD-01). From task P13 on, the run is recorded in
-`verification/history/` like any other.
+Every implementation PR carries its own behavioral tests alongside the code it
+delivers; no separate `no-behavior-change` follow-up PR or
+`verification/history/` commit is required (`ADR-0064`).
 
 ## When a scenario fails
 

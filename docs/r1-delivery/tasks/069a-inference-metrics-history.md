@@ -2,7 +2,7 @@
 id: "069a"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["069-bdd"]
+depends_on: ["069"]
 status: Planned
 ---
 # 069a. Record inference metrics with time and commit before every push

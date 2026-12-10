@@ -2,7 +2,7 @@
 id: "031"
 trail: D
 repository: et/unpolar/unpolar
-depends_on: ["030-bdd"]
+depends_on: ["030"]
 status: Planned
 ---
 # 031. Implement protected App Group storage
@@ -18,9 +18,11 @@ status: Planned
 
 ## Deliver
 
-1. Place sensitive stores in the shared App Group on every platform. Apply the
-   specified protection/backup exclusion to files, directories, journals, sidecars
-   and any temporary path the selected storage mechanism actually uses.
+1. Place sensitive R1 revisioned files (`ConsentRecord`, `UserPreferences`,
+   `FilterRevision`, `DecisionSettings`, `DeviceSiteState`, `PreparationStamp`)
+   in the shared App Group on every platform. Apply `isExcludedFromBackup` and
+   (on iOS/iPadOS) `NSFileProtectionComplete` to files, directories and every
+   temporary staging file used by atomic rename (ADR-0064 decision 10).
 2. Define typed unavailable/locked/error outcomes. Do not fall back to app-private,
    caches, logs or a less-protected location when group access fails.
 3. Verify the native app and extension use the same logical store. Keep platform
@@ -28,9 +30,10 @@ status: Planned
 
 ## Verification and evidence
 
-Inspect real file locations, flags and protection classes on iOS/iPadOS and macOS.
-Exercise a locked/unavailable-data boundary and reopened store. Check side files
-and diagnostics, not just a mocked setter invocation or the primary database.
+Inspect real file locations, flags and protection classes on `floor-mobile`
+and `floor-mac` (ADR-0065). Exercise a locked/unavailable-data boundary and
+reopened store. Check staging temp files and diagnostics, not just a mocked
+setter invocation.
 
 ## Stop conditions
 

@@ -2,7 +2,7 @@
 id: "072"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["070-bdd"]
+depends_on: ["070"]
 status: Planned
 ---
 # 072. Decide items through the engine and reuse the state
@@ -19,12 +19,17 @@ status: Planned
 ## Deliver
 
 1. Implement the `DecisionEngine` interface on `BasalRuntime`: load a prepared
-   tuple within its envelope, decide one item's typed questions on one serial
-   session (one load or one item at a time, one sequence per `llama_decode`),
+   tuple within its envelope, expose a scoped prefix-session API
+   (`withPrefilledState(item) { session in ... session.ask(question) }`) on one
+   serial session (one load or one item at a time, one sequence per
+   `llama_decode`) so the caller (`content-filtering`) can evaluate
+   `FilterGate.covers` after each question and exit early on the first match
+   without re-prefilling the item state and while keeping `DecisionKit`
+   policy-free ([ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)),
    report the footprint, and unload.
 2. Decode the template, system message and state once per item and continue each
-   filter's question from it by copying the sequence; fall back to decoding each
-   prompt whole when a model does not support it.
+   question from it by copying the sequence (`llama_memory_seq_cp`); fall back
+   to decoding each prompt whole when a model does not support it.
 3. Complete `decisions check` with the device checks that need the runtime
    (MODEL-05, DEC-01, TOK-01 and the host load increment), so that the product
    and the training repository can run it on any release.

@@ -2,11 +2,13 @@
 id: "P04-bdd"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P04", "P03a-bdd"]
+depends_on: []
 verifies: "P04"
-status: Planned
+status: Withdrawn
 ---
 # P04-bdd. Gherkin scenarios for P04: Drift skills for feature and contract components
+
+**[withdrawn, 2026-12-10 UTC]** Withdrawn by [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16): retired from the R1 backlog. Do not execute this card.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [P04](P04-feature-drift-skills.md) gave each feature component

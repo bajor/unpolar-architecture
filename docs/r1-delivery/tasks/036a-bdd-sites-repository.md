@@ -1,12 +1,15 @@
 ---
 id: "036a-bdd"
 trail: E
-repository: et/unpolar/unpolar-sites
-depends_on: ["036a"]
+repository: et/unpolar/unpolar
+depends_on: []
 verifies: "036a"
-status: Planned
+status: Merged
+merged_into: "036a"
 ---
 # 036a-bdd. Gherkin scenarios for 036a: Sites repository and the SitePlugin contract
+
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `036a` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `036a`'s PR rather than as a separate blocking `-bdd` PR.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [036a](036a-sites-repository.md) created a sites repository whose

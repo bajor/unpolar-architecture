@@ -32,27 +32,22 @@ or renames an existing verification skill fails.
 
 ## Deliver
 
+**[amended 2026-12-09 by ADR-0064]** `SKL-02` is enforced via protected-path
+maintainer review (`POL-01` in Buildkite `policy-gate`) over
+`verification_skills` and `skills.lock.json`, rather than forcing a separate
+pre-commit/skill-only PR block for every added gate (`docs/20-enforcement.md`).
+
 1. Add `verification_skills` to `tools/repo/protected-paths.yaml`: the path
    patterns of every verification skill, root and component folders. It is the
-   only list. Tasks P04 to P12 each add their skill's path in the task that
+   only list. Tasks P06 to P12 each add their skill's path in the task that
    creates it. A skill vendored from `bajor/skills` that
    `create-verification-skill` or `maintain-verification-skill` produced is
    listed when it is vendored.
-2. Add `tools/repo check-verification-skills` (SKL-02) to `make check-fast`.
-   It compares the change with its base and fails when a listed path that
-   exists in the base is modified, deleted or renamed and the change also
-   touches a path other than verification-skill paths and `skills.lock.json`.
-   Adding a new skill is not a failure. The failure names the skill, the file
-   and the base.
-3. Base for each stage: the staged diff against `HEAD` in the pre-commit hook;
-   the merge base with `origin/main` in `make check`, the pre-push hook and
-   Buildkite. A rebase that leaves the skill unchanged passes.
-4. A change that modifies, deletes or renames a verification skill and touches
-   only skill paths and the lock passes SKL-02. The protected-path block step
-   (section 20.4) keeps its build blocked until a maintainer approves it, so it
-   passes validation only with that approval. Add `verification_skills` to the
-   block step's protected patterns.
-5. Keep the SKL-02 row of the gate catalog and the section 20.4 bullet true to
+2. Add `verification_skills` to the `policy-gate` protected patterns (POL-01)
+   so any edit, delete or rename of an existing verification skill blocks the
+   Buildkite build for maintainer review, without blocking local `pre-commit`
+   or requiring a separate skill-only PR when introducing a new gate.
+3. Keep the SKL-02 row of the gate catalog and the section 20.4 bullet true to
    what the tool does; change them in the same change if they differ.
 
 ## Verification and evidence

@@ -2,7 +2,7 @@
 id: "074"
 trail: I
 repository: et/unpolar/unpolar
-depends_on: ["073-bdd", "073a-bdd"]
+depends_on: ["073a"]
 status: Planned
 ---
 # 074. Ship the filter editor, the starter library and Try it
@@ -102,11 +102,28 @@ status: Planned
 
 ## Verification and evidence
 
-Per-app UX and visual checks of task P10 and P12. Journeys: write a filter, preview it on pasted text, activate it and see the item covered; write a filter for x.com and one for twitter.com, the two domains of X, find a second one for x.com refused with the held filter named, then replace it and find only the new one; the answer controls offer no removal at 2 answers and no addition at 5; every answer shows its dim switch, and reordering the answers keeps the switched-on ones on; with only yes switched on, switching it off, switching no and maybe on, or removing yes shows the rule and writes no revision, and switching yes off and then no on saves a filter that dims on no; in "Try it", moving the threshold or flipping a dim switch runs no inference, and editing the question or an answer runs it again. No network call is made by the editor or the preview.
+Per-app UX and visual checks of task P10 and P12. Journeys: write a filter,
+preview it on pasted text, activate it and see the item covered; write a filter
+for `x.com` and one for `instagram.com` (and verify `twitter.com` maps to
+`x.com`'s single canonical filter slot per ADR-0064 decision 13), find a second
+filter for `x.com` refused with the held filter named, then replace it and find
+only the new one; verify exact active-model token-fit rejection of an
+over-`n_ctx` diacritic draft via `PromptFitPort`; the answer controls offer no
+removal at 2 answers and no addition at 5; every answer shows its dim switch,
+and reordering the answers keeps the switched-on ones on; with only yes
+switched on, switching it off, switching no and maybe on, or removing yes shows
+the rule and writes no revision, and switching yes off and then no on saves a
+filter that dims on no; in "Try it", moving the threshold or flipping a dim
+switch runs no inference, and editing the question or an answer runs it again.
+No network call is made by the editor or the preview.
 
 ## Stop conditions
 
-Do not offer an example whose wording the owner has not decided (section 30.7), and do not let the preview write a collected row or a filter revision. Do not hard-code the answer bounds: read the answer limits from `perf/budgets.yaml`; task 079 sets `item_latency_p95_max_ms` from the qualifying run at the English input lengths R1 targets.
+Do not offer an example whose wording the owner has not decided (section 30.7),
+and do not let the preview write a collected row or a filter revision. Do not
+hard-code the answer bounds: read the answer limits from `perf/budgets.yaml`
+(task 079 verifies the owner's fixed 5,000 ms `item_latency_p95_max_ms` at
+Polish and English lengths under ADR-0053, ADR-0057 and ADR-0066).
 
 ## Acceptance
 

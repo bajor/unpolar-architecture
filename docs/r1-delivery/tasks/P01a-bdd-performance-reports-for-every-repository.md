@@ -2,11 +2,14 @@
 id: "P01a-bdd"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P01a", "P08-bdd"]
+depends_on: []
 verifies: "P01a"
-status: Planned
+status: Merged
+merged_into: "P01a"
 ---
 # P01a-bdd. Gherkin scenarios for P01a: unpolar-performance holds each repository's performance reports
+
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `P01a` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `P01a`'s PR rather than as a separate blocking `-bdd` PR.
 
 **[user requirement, 2026-12-05 UTC]** Show with Gherkin scenarios that the
 merged task [P01a](P01a-performance-reports-for-every-repository.md) keeps

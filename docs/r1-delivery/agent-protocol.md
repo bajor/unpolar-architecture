@@ -55,8 +55,9 @@ the repository's AGENTS.md. The [index](README.md) owns task order and grouping.
    graph results; historical findings do not establish current behavior.
 3. Resolve `depends_on` through the index. Require accepted, merged prerequisite
    revisions and their evidence; record their full commit IDs in the handoff.
-   Tasks P01, 036a, 066b and 066c also need explicit repository-creation
-   authorization, and P01 import authorization.
+   Tasks P01, 066b (R2) and 066c also need explicit repository-creation
+   authorization, and P01 import authorization (`036a` now lives inside
+   `et/unpolar/unpolar`, ADR-0064).
 4. Read nested instructions and inspect CI and maintained check entry points.
    Run the applicable baseline. Before `make` exists, use the task's direct
    documented checks; creating a target belongs to its infrastructure task.
@@ -90,8 +91,10 @@ checks. A missing product pipeline is blocked, never an exception.
 1. Use the smallest correct change. Preserve one owner for each rule and store;
    do not add an abstraction until the current use requires it.
 2. Keep domain decisions pure and inputs immutable. Pass clock values, IDs and
-   random draws explicitly. Keep source free of comments and suppressions under
-   the product policy; explain non-obvious decisions in Markdown and tests.
+   random draws explicitly. Keep source free of inline lint/type suppressions
+   (`LINT-01`, superseding `CMT-01` per ADR-0064); normal docstrings, `ponytail`
+   markers and concise FFI/safety notes are allowed, and non-obvious design
+   decisions belong in Markdown and tests.
 3. Treat page messages as hostile data. Raw and redacted sensitive text never
    enters logs, exceptions, screenshots, CI uploads or Entire transcripts. Use
    synthetic fixtures and privacy-safe errors.
@@ -117,12 +120,11 @@ checks. A missing product pipeline is blocked, never an exception.
 3. Publish with the repository host's workflow. Reuse the group's intent trail
    and create one small branch change per implementation task. Shared GitHub
    repositories keep their own PR workflow and canonical remotes.
-   Before creating the trail/change or pushing an update, record PERF-09's outcome
-   under section 29.8.1. Existing open trails are not an exemption. Missing physical
-   evidence for an app-affecting change blocks publication, not merely release.
-   Task P09 extends this to every trail while a runnable app exists. From task
-   P13 on, also run the pre-trail skills the root `AGENTS.md` lists and record
-   them under `verification/history/`.
+   For `main`, nightly, release and explicit perf/engine branches, record
+   PERF-09's outcome on `floor-mobile` + `floor-mac` under section 29.8.1
+   (ADR-0064 and ADR-0065; never blocking local `pre-push` or docs-only commits,
+   and `P13` two-commit `verification/history/` files are retired in favor of
+   CI/trail evidence).
 4. Obtain independent review of the exact published revision. Use native Entire
    findings, not comments. Resolve findings only after a verified fix is pushed.
    A rate limit or inaccessible tool is not a review pass; do not change spending
@@ -142,8 +144,8 @@ Attach to the task's PR or trail change:
 - Measurement/payload digests when applicable, review findings and their status.
 - PERF-09 scope outcome, baseline/candidate comparisons and indirect-risk evidence
   under section 29.8.1; a pre-app/docs-only exclusion includes its actual reason.
-- Changelog entry IDs with their linked scenarios (tasks P07, P08) and the
-  `verification/history/` record (task P13), once those tasks have merged.
+- Changelog entry IDs with their linked native behavioral tests (tasks P07,
+  P08) and Buildkite/trail evidence URLs.
 - Remaining blockers, required owner actions and the next permitted task.
 
 Keep machine paths, signing identities, credentials and device identifiers outside

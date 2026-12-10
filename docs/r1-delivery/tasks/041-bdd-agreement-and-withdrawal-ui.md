@@ -2,11 +2,14 @@
 id: "041-bdd"
 trail: E
 repository: et/unpolar/unpolar
-depends_on: ["041"]
+depends_on: []
 verifies: "041"
-status: Planned
+status: Merged
+merged_into: "041"
 ---
 # 041-bdd. Gherkin scenarios for 041: Agreement and withdrawal UI
+
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `041` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `041`'s PR rather than as a separate blocking `-bdd` PR.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [041](041-agreement-and-withdrawal-ui.md) presents one agreement
@@ -24,10 +27,10 @@ declined, outdated or withdrawn authorization, under the
 ## Behavior scenarios
 
 Every scenario carries `@task-041` and `@REQ-INFORMED-CONSENT`, B8 also
-`@REQ-SITE-CHOICE`, B10 `@REQ-SENSITIVE-BY-DEFAULT` and B11 to B13
-`@REQ-COLLECTION-CHOICE`. Journeys drive the
-app through the accessibility tree and read authorization from the
-extension's native handler.
+`@REQ-SITE-CHOICE`, and B10 `@REQ-SENSITIVE-BY-DEFAULT`. (B11 to B13
+`@REQ-COLLECTION-CHOICE` and collected-row deletion are deferred to R2+ Premium
+by ADR-0055 and ADR-0058.) Journeys drive the app through the accessibility
+tree and read authorization from the extension's native handler.
 
 - **B1.** Given a fresh install, when the app opens, then it shows exactly
   one agreement with its full texts, its summary and one acceptance control
@@ -38,18 +41,18 @@ extension's native handler.
 - **B3.** Given the user accepts, when the consent record is read, then it
   names the exact digests of the packaged documents.
 - **B4.** Given a packaged document whose version changed, when the app
-  opens, then the agreement is shown again and collection stays refused
-  until the user accepts it.
-- **B5.** Given an accepted agreement and synthetic collected rows, when the
-  user withdraws, then collection is refused and no row is erased unless the
-  user chooses erasure.
+  opens, then the agreement is shown again and extension reading/filtering
+  stays refused until the user accepts it.
+- **B5.** Given an accepted agreement and saved local filters/settings, when
+  the user withdraws, then reading/filtering stops immediately and nothing is
+  erased unless the user confirms local reset (task 041a).
 - **B6.** Given the onboarding, when its site list and texts are read, then
-  every site is on, no text claims anonymity and no control concerns
-  models, export or training, and no text says they already work.
-- **B7.** Given synthetic rows and the agreement withdrawn, and separately an
-  outdated document set, when the app opens, then the approved deletion
-  controls are reachable without a new acceptance, and collection stays
-  refused.
+  every site is on, no text claims anonymity, and zero controls or wording
+  mention collection, marks, OK samples, redaction, personal models, imported
+  sites, model import/rollback, exports, iCloud or Premium (ADR-0064 decision 15).
+- **B7.** Given the agreement withdrawn or outdated, when the app opens, then
+  the local-settings/filter reset control (task 041a) remains reachable without
+  a new acceptance while extension reading/filtering stays refused.
 - **B8.** Given the onboarding over a fixture catalog of two sites, when the
   user turns one off and continues, then the extension reports it `Off`
   with the other's switch still on, and the Safari access guidance names
@@ -58,22 +61,11 @@ extension's native handler.
   says that every supported site, including one an update adds, is on until
   the user turns it off, and that a site turned off stays off.
 - **B10.** Given the packaged summary, when it is read, then it does not
-  mention iCloud, and it says that the sites, filters and every other
-  setting stay on the device where they were set and never sync
-  ([ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md)).
-- **B11.** Given a fresh install and an accepted agreement, when onboarding
-  continues, then before the site list it asks whether to collect with
-  neither answer selected, the extension reports collection off until the
-  user answers, and afterwards it reports exactly the answer given.
-- **B12.** Given a second fixture device of the same account, where the
-  user answered `on` on the first, when onboarding continues after the
-  agreement, then it asks the collection question with neither answer
-  selected, because the choice is per device ([ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md)), and the
-  extension reports collection off until the user answers.
-- **B13.** Given an accepted agreement and a store whose collection choice
-  is `unanswered`, as after a configuration erasure, when the app launches,
-  then it asks the collection question with neither answer selected, and
-  the extension reports collection off until the user answers.
+  mention iCloud, collection, redaction, exports or Premium, and it says that
+  the sites, filters and every other setting stay on the device where they were
+  set and never sync ([ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md),
+  [ADR-0064](../../adr/0064-architecture-review-hardening.md)). (Earlier B11 to
+  B13 collection-choice scenarios belong to R2+ Premium under ADR-0058.)
 
 ## Architecture scenarios
 
@@ -91,18 +83,14 @@ On disposable branches:
 
 - Show the acceptance control ticked: B1 fails.
 - Bind acceptance to a version without its digests: B3 fails.
-- Erase collected rows on withdrawal: B5 fails.
+- Erase local filters silently on withdrawal: B5 fails.
 - Keep the onboarding's off on screen without committing it: B8 fails.
 - Package a summary whose sites bullet says every site starts off: B9 fails.
-- Package a summary that names iCloud or says a setting syncs: B10 fails.
-- Preselect either answer of the collection question: B11 fails.
-- Show an answer given on another device instead of asking: B12 fails.
-- Ask only in the first onboarding: B13 fails.
+- Package a summary that names iCloud, collection or Premium: B10 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B13, A1 to A3 and the deviations above. Task 062 audits the completed legal
+B10, A1 to A3 and the deviations above. Task 062 audits the completed legal
 behavior later; these scenarios assert authorization and consent identity,
-not styling. The retention controls arrive with task 055, and 055-bdd checks
-that they stay reachable without a new acceptance.
+not styling.

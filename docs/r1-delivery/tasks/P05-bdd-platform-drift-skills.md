@@ -2,11 +2,13 @@
 id: "P05-bdd"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P05", "P04-bdd"]
+depends_on: []
 verifies: "P05"
-status: Planned
+status: Withdrawn
 ---
 # P05-bdd. Gherkin scenarios for P05: Drift skills for platform and performance components
+
+**[withdrawn, 2026-12-10 UTC]** Withdrawn by [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16): retired from the R1 backlog. Do not execute this card.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [P05](P05-platform-drift-skills.md) gave the platform and

@@ -2,7 +2,7 @@
 id: "066a"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["066-bdd"]
+depends_on: ["066"]
 status: Planned
 ---
 # 066a. Publish and tag the model import contract

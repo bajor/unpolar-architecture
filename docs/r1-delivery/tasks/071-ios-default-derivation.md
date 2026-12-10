@@ -2,7 +2,7 @@
 id: "071"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["072-bdd"]
+depends_on: ["072"]
 status: Planned
 ---
 # 071. Produce the iOS default and report its divergence
@@ -19,18 +19,25 @@ status: Planned
 
 ## Deliver
 
-1. Implement the Polish+English balanced vocabulary trim in this repository
-   (`et/unpolar/unpolar-inference`, `decisions derive`, moved from the
-   training repository on 2026-12-06 by
-   [ADR-0055](../../adr/0055-inference-only-until-dss-2027.md) and refined by
-   [ADR-0064](../../adr/0064-architecture-review-hardening.md)): preserve
-   high-frequency Polish subwords alongside English instead of raw global
-   BPE merge rank, slice Q8_0 embedding rows, and write the trimmed tokenizer
-   and derivation record. Stock R1 `pico-t` carries its primary's stock
-   calibration temperatures (no refit corpus in R1).
-2. Produce `pico-t` from stock pico and record its digests, kept-token count,
-   kept merges and cut-off, matching the measured reference: 40,000 tokens,
-   39,433 merges, 575,619,136 bytes.
+1. Implement the deterministic, corpus-free, BPE-merge-closed Polish+English
+   balanced vocabulary trim in this repository (`et/unpolar/unpolar-inference`,
+   `decisions derive`, moved from the training repository on 2026-12-06 by
+   [ADR-0055](../../adr/0055-inference-only-until-dss-2027.md) and defined in
+   [section 8.10](../../08-ml-architecture.md#810-one-training-derived-ios-model)):
+   keep all 256 byte tokens, 33 control tokens, 255 format-2 codes and a
+   balanced Latin/Polish-diacritic subset from `pico`'s own BPE vocabulary
+   closed under parent merges up to 40,000 tokens (`<= 600 MB` cap, zero
+   external corpus needed under `LIC-01`), slice Q8_0 embedding rows, and write
+   the trimmed tokenizer and derivation record. Stock R1 `pico-t` carries its
+   primary's stock calibration temperatures (no refit corpus in R1).
+2. Produce `pico-t` from stock pico, record its exact digests, kept-token count
+   (40,000), merge-closed merge count and byte size (`<= 600 MB`; note that the
+   balanced subset intentionally differs in merge count and GGUF header byte
+   length from the global-rank `M-2026-11-24` baseline of 39,433 merges /
+   575,619,136 bytes), re-run the `33.7` Polish/English token-fit check on the
+   balanced tokenizer, and re-run task 068's TOK-01 parity check on `pico-t`.
+   (The measured global-rank `pico-t` stays the documented fallback if balanced
+   trim degrades corpus divergence.)
 3. Report two MODEL-05 numbers with the artifact: the difference on identical
    token pieces, which must be within tolerance, and the divergence over the
    fixture corpus as each model tokenizes it, which is reported for the owner's

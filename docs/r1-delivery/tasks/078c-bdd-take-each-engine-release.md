@@ -2,11 +2,14 @@
 id: "078c-bdd"
 trail: I
 repository: et/unpolar/unpolar
-depends_on: ["078c"]
+depends_on: []
 verifies: "078c"
-status: Planned
+status: Merged
+merged_into: "078c"
 ---
 # 078c-bdd. Gherkin scenarios for 078c: Take each engine release in the app
+
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `078c` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `078c`'s PR rather than as a separate blocking `-bdd` PR.
 
 **[user requirement, 2026-12-04 UTC]** Show with Gherkin scenarios that the
 merged task [078c](078c-take-each-engine-release.md) moves the app's
@@ -29,9 +32,9 @@ Every scenario carries `@task-078c`.
   human step (`@device`).
 - **B2.** Given a new MAJOR fixture release, when the bump change builds, then
   the protected-path block holds it for a maintainer.
-- **B3.** Given a MINOR fixture release whose engine breaks PERF-01 on the
-  floor iPhone, when the bump change builds, then it is not merged and a
-  finding names PERF-01 (`@device`).
+- **B3.** Given a MINOR fixture release whose engine breaks PERF-01 on
+  `floor-mobile` (ADR-0065), when the bump change builds, then it is not merged
+  and a finding names PERF-01 (`@device`).
 - **B4.** Given no release newer than the pin, when `unpolar-pin-bump` runs,
   then it makes no commit and no change.
 - **B5.** Given an open bump change and a newer release, when
@@ -44,9 +47,9 @@ Every scenario carries `@task-078c`.
   then the block returns (PIN-01).
 - **A2.** Given a tag that is older than the pin or not on the inference
   `main`, when `check-pins --bump` runs, then it fails.
-- **A3.** Given the sites pin in `pnpm-lock.yaml`, when it moves, then the
-  protected-path block holds it as before
-  ([ADR-0052](../../adr/0052-engine-releases-flow-into-the-app.md)).
+- **A3.** Given a change to `features/content-filtering/sites/*/plugin.json`
+  (or the R2 sites pin if extracted), when it changes, then `policy-gate` holds
+  it for a maintainer (`POL-01`, ADR-0064 decision 16).
 
 ## Seeded deviations
 

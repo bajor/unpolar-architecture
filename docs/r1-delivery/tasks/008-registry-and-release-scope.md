@@ -2,7 +2,7 @@
 id: "008"
 trail: B
 repository: et/unpolar/unpolar
-depends_on: ["005-bdd"]
+depends_on: ["005"]
 status: Planned
 ---
 # 008. Implement registry ownership and R1 scope
@@ -27,12 +27,14 @@ status: Planned
 2. Validate schema, stable IDs, unique ownership, path traversal, case aliases and
    symlink escapes. Include tools and documentation in the ownership policy.
 3. Permit only implemented requirement portions and actual imports. Reject unknown
-   IDs/dependencies, an R1 edge to `training-export` ([ADR-0043](../../adr/0043-icloud-sync-ships-in-r1.md)), any
-   R1 `device-sync` or CloudKit dependency or iCloud entitlement ([ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md)) and any
-   training module, which belongs to `et/unpolar/unpolar-training`
-   ([ADR-0036](../../adr/0036-separate-training-repository.md)). Record the
-   requirement portions that repository delivers, with the commit it pins,
-   instead of claiming them here (TRACE-01).
+   IDs/dependencies, an R1 edge to `feedback-collection`, `training-export` or
+   `device-sync`, any CloudKit dependency or iCloud entitlement
+   ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md),
+   [ADR-0058](../../adr/0058-premium-collection-and-training.md),
+   [ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md)) and any
+   training module (deferred to R2 `et/unpolar/unpolar-training`,
+   [ADR-0036](../../adr/0036-separate-training-repository.md); no training pin
+   exists in R1).
 4. Implement OSS-01's `tools/repo check-open-source`: require Apache-2.0 and reject
    private Premium repository/credential references in modules, locks and pipelines.
 

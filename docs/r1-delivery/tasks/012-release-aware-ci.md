@@ -2,7 +2,7 @@
 id: "012"
 trail: B
 repository: et/unpolar/unpolar
-depends_on: ["011-bdd"]
+depends_on: ["011"]
 status: Planned
 ---
 # 012. Generate release-aware Buildkite checks
@@ -23,7 +23,10 @@ status: Planned
    POL-01/PKG-01 block and task P15's evidence steps active while adding
    generated module jobs.
 2. Run current repository checks unconditionally as specified; introduce target
-   jobs when real target/check implementations exist. Do not copy R2 examples.
+   jobs when real target/check implementations exist, and provision the
+   scheduled `.buildkite/nightly.yml` (`unpolar-nightly`) pipeline shell that
+   tasks 025 and P11/061b plug `MUT-01`, `FORM-01` and `STYLE-01` into. Do not
+   copy R2 Premium steps.
 3. Fail stale generated files, missing applicable stage-B checks and attempts to
    lower protected scope with `UNPOLAR_RELEASE`. Final release validation must
    reject an incomplete R1 even if missing modules would otherwise select no work.

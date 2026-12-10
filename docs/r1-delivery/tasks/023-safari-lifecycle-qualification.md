@@ -2,7 +2,7 @@
 id: "023"
 trail: C
 repository: et/unpolar/unpolar
-depends_on: ["022-bdd"]
+depends_on: ["022", "017a"]
 status: Planned
 ---
 # 023. Qualify Safari lifecycle assumptions on devices
@@ -18,8 +18,11 @@ status: Planned
 
 ## Deliver
 
-1. Use a narrow fixture-only canary to observe popup access, permission reporting,
-   optional host permissions and registration/restart behavior on supported platforms.
+1. Use a narrow fixture-only canary to observe popup access, permission
+   reporting (`permissions.contains`) and registration/restart behavior on
+   supported platforms (`optional_host_permissions` is forbidden in R1 by
+   [ADR-0064](../../adr/0064-architecture-review-hardening.md) decision 12 and
+   waits for R2 imported sites).
 2. Exercise every refresh mechanism task 003 selected, including macOS side-by-side
    app/Safari, new tabs with a live cached background and mobile return-to-Safari.
 3. Record actual supported APIs/events and negative cases, then update the authoritative

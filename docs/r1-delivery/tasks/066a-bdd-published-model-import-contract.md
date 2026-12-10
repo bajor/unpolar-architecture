@@ -2,11 +2,14 @@
 id: "066a-bdd"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["066a"]
+depends_on: []
 verifies: "066a"
-status: Planned
+status: Merged
+merged_into: "066a"
 ---
 # 066a-bdd. Gherkin scenarios for 066a: Published and tagged model import contract
+
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `066a` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `066a`'s PR rather than as a separate blocking `-bdd` PR.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [066a](066a-published-model-import-contract.md) made the import

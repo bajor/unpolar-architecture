@@ -2,7 +2,7 @@
 id: "060"
 trail: H
 repository: et/unpolar/unpolar
-depends_on: ["058-bdd"]
+depends_on: ["058"]
 status: Planned
 ---
 # 060. Complete accessibility and compatibility verification
@@ -18,13 +18,16 @@ status: Planned
 
 ## Deliver
 
-1. Run the declared minimum/current OS and Safari combinations, required iPhone,
-   iPad orientations and native Mac cases with recorded supported destinations.
-2. Verify VoiceOver, keyboard operation, text scaling, agreed locales and Polish/
-   Unicode content handling across agreement, popup, feedback and data controls,
-   and across the R1 inference scope: a dimmed item, its covering filter's name
-   and its reveal action; the filter editor and "Try it"; the model screen with
-   import, choice and rollback; and the site import screen with its preview.
+1. Run the declared minimum/current OS and Safari combinations, required
+   `floor-mobile` (iPad or iPhone orientations, [ADR-0065](../../adr/0065-single-mobile-floor-device.md))
+   and native `floor-mac` cases with recorded supported destinations.
+2. Verify VoiceOver, keyboard operation, text scaling, English and Polish
+   locales and Polish/Unicode content handling across agreement, onboarding/Safari
+   setup, popup, site/decision settings, local reset, and the R1 inference
+   scope: a dimmed item, its covering filter and question name and its reveal
+   action, the filter editor (including character/post-token counters and
+   threshold/limit help buttons) and "Try it" on typed text. (Collection,
+   model import/rollback and imported-site screens wait for R2+.)
 3. Include permission denial/recovery, long content, error status and destructive
    confirmation, repairing the owning implementation rather than adding UI exceptions.
 

@@ -2,7 +2,7 @@
 id: "078a"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["078-bdd", "069a-bdd"]
+depends_on: ["078", "069a"]
 status: Planned
 ---
 # 078a. Measure every push on the floor devices and chart each metric
@@ -25,14 +25,17 @@ handler only from then on.
 
 ## Deliver
 
-1. Extend `metrics-history` so that at every push it runs task 078's `bench/`
-   protocol for every delivered workload on the floor iPhone, the floor iPad
-   and the floor Mac (the Metal build and its CPU reference), under the
-   device lab's per-device locks, and appends one entry per device and build.
+1. Extend `metrics-history` and the Buildkite `device-lab` pipeline so that
+   every PR/`main`/perf-branch run executes task 078's `bench/` protocol for
+   every delivered workload on the **two** required floor devices
+   (`floor-mobile` — iPad or iPhone, [ADR-0065](../../adr/0065-single-mobile-floor-device.md)
+   — plus `floor-mac`, Metal build and CPU reference), under the device lab's
+   per-device locks, and appends one entry per required device and build.
    Each entry records every value task 078 records, and the tree hash of the
    measured commit without the evidence directories, so a rebased merge with
    the same tree keeps the entry valid.
-2. Add PERF-11 to this repository's `make check` and pre-push hook. Compare
+2. Add PERF-11 to this repository's Buildkite `device-lab` step and `make check`
+   (never blocking local `pre-push`, consistent with `docs/20.2` and ADR-0064). Compare
    each value with its baseline, the newest entry from `main` with the same
    device class, OS and tools; a changed OS or tool records a new baseline,
    never a comparison. Fail when a value breaks a limit `contract/profiles.yaml`

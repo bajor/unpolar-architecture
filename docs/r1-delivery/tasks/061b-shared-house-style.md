@@ -2,7 +2,7 @@
 id: "061b"
 trail: H
 repository: et/unpolar/unpolar
-depends_on: ["061a-bdd", "P11-bdd"]
+depends_on: ["061a", "P11"]
 status: Planned
 ---
 # 061b. Give the website and the extension one house style
@@ -33,12 +33,13 @@ superlogical.com. This card moves them into the product repository.
    primary action. Generate from it the CSS tokens that the extension's pages
    (the popup and the in-page dim and reveal controls) and `website/` import.
    GEN-01 checks the generated files.
-2. Extend `make visual-check` to the extension's CSS and `website/` with the
-   cases of STYLE-01: every `font-family` is the font token or `inherit`,
+2. Extend `make visual-check` (advisory/nightly `STYLE-01` per ADR-0064;
+   already checking Swift UI from P11 and extension CSS from 019) to `website/`
+   with the cases of STYLE-01: every `font-family` is the font token or `inherit`,
    every `font-size` is a size token or `inherit`, no colour literal appears
    outside the generated tokens, a universal rule makes browser defaults
    inherit the font, the size and the colour, and no page holds inline CSS or
-   the `font` shorthand. Parse CSS with the parser P11 approved; a file that
+   the `font` shorthand. Parse CSS with the parser task 019 approved; a file that
    does not parse, or an at-rule the check does not know, fails.
 3. Count tokens across the extension and the website together: a token both
    use counts once, and together they stay within the limits.

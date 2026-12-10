@@ -2,7 +2,7 @@
 id: "061"
 trail: H
 repository: et/unpolar/unpolar
-depends_on: ["060-bdd"]
+depends_on: ["060"]
 status: Planned
 ---
 # 061. Finish the user guide and agent verification runbook
@@ -18,22 +18,27 @@ status: Planned
 
 ## Deliver
 
-1. Document clean installation, agreement, Safari enablement/access, site choice,
-   minus/undo, paired/incomplete samples, row removal, optional retention,
-   statistics and withdrawal. Explain the default-off policy and erasure delays.
-   Document the R1 inference scope as shipped
-   ([ADR-0034](../../adr/0034-inference-ships-in-r1.md)): writing the
-   one filter of each domain, with its 2 to 5 answers and the ones that
-   hide, replacing it, and trying and switching it off and its threshold, the starter
-   templates, dim and reveal with the covering filter's name, the statement
-   that results can be wrong, choosing, importing and rolling back each
-   platform's model, and adding, switching and removing an imported site.
-   R1 confirms that sites and filters stay on this device.
+1. Document clean installation, agreement, Safari enablement/access, site
+   choice (X and Instagram, on by default), withdrawal, local reset and the R1
+   inference scope as shipped ([ADR-0034](../../adr/0034-inference-ships-in-r1.md),
+   [ADR-0055](../../adr/0055-inference-only-until-dss-2027.md),
+   [ADR-0062](../../adr/0062-r1-bundles-x-and-instagram.md),
+   [ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)): writing the
+   one filter of each canonical domain (`x.com`, `instagram.com`), with up to 3
+   questions on iPhone/iPad and up to 9 on Mac, 2 to 5 answers each, hiding
+   answers, thresholds, character/token counters, replacing a filter, "Try it"
+   on typed text, starter templates, dim and reveal naming the covering filter
+   and question, the statement that results can be wrong, and supported vs
+   unsupported X/Instagram views (Instagram caption-only Home feed and
+   single-post permalinks). Leave out deferred R2+ features (minus/undo,
+   collection, retention, statistics, model import/rollback and imported sites).
 2. Explain device storage, backup exclusion and platform protection limits
-   accurately, and that R1 syncs nothing through iCloud ([ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md)). Do not present redaction as anonymity or R1 as the full future V1.
-3. Consolidate the existing feature runbook into the local `verify-unpolar` skill:
-   explicit destinations, synthetic fixtures, reset procedure and observable results.
-   Edit the skill in a skill-only change (SKL-02, task P03a).
+   accurately, and that R1 syncs nothing through iCloud ([ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md)).
+   Do not present R1 as the full future V1.
+3. Consolidate the existing feature runbook into the local `verify-unpolar`
+   skill (initially created in task 022): explicit destinations, synthetic
+   fixtures, reset procedure and observable results, reviewed via protected
+   paths (`POL-01`, ADR-0064).
 
 ## Verification and evidence
 

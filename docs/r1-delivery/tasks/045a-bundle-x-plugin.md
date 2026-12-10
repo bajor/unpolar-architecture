@@ -2,7 +2,7 @@
 id: "045a"
 trail: F
 repository: et/unpolar/unpolar
-depends_on: ["044-bdd", "045-bdd"]
+depends_on: ["044", "045"]
 status: Planned
 ---
 # 045a. Bundle X and Instagram
@@ -18,24 +18,35 @@ status: Planned
 
 ## Deliver
 
-1. Move the sites pin in `pnpm-lock.yaml` to the tag that contains `plugins/x`
-   and `plugins/instagram`, and add `{id: x, release: R1}` and
-   `{id: instagram, release: R1}` to `content-filtering.sites` in one
-   protected change ([ADR-0062](../../adr/0062-r1-bundles-x-and-instagram.md)).
+1. Add `{id: x, release: R1}` and `{id: instagram, release: R1}` to
+   `content-filtering.sites` in `modules.yaml` referencing the local plugins
+   under `features/content-filtering/sites/` in one protected change
+   ([ADR-0062](../../adr/0062-r1-bundles-x-and-instagram.md),
+   [ADR-0064](../../adr/0064-architecture-review-hardening.md) decision 16).
 2. Regenerate the site catalog and the manifest's content-script entries from
-   the pinned `plugin.json` (GEN-01), and wire the plugin into the host's
-   observation and presentation from task 044.
-3. Report live plugin health from the host, so that broken extraction on a
-   real page shows `Degraded`.
+   the protected `features/content-filtering/sites/*/plugin.json` files (GEN-01),
+   verify zero `optional_host_permissions` in R1, and wire both plugins into the
+   host's observation and presentation from task 044.
+3. Report live plugin health from the host, distinguishing `EmptyText` (skip
+   without `Degraded`) and out-of-scope Instagram Explore/Profile grids (idle)
+   from genuine structural breakage (`Degraded`, ADR-0064 decision 13).
 
 ## Verification and evidence
 
-SITE-01: the regenerated manifest has no `<all_urls>` and no host outside the catalog; a `sites` entry for a plugin the pinned package lacks fails. A fresh profile shows X and Instagram on, each reading nothing until Safari allows its own hosts; denying one leaves its switch on and status `NeedsSafariAccess` without affecting the other. The policy-gate block holds the change for a maintainer.
+SITE-01: the regenerated manifest has no `<all_urls>`, no
+`optional_host_permissions` and no host outside the catalog; a `sites` entry
+for a missing plugin fails. A fresh profile shows X and Instagram on, each
+reading nothing until Safari allows its own hosts; denying one leaves its
+switch on and status `NeedsSafariAccess` without affecting the other. The
+policy-gate block holds the change for a maintainer.
 
 ## Stop conditions
 
-Do not add plugin code, extraction rules or selectors in this repository; fix them in the sites repository and move the pin again.
+Keep plugin extraction logic inside `features/content-filtering/sites/` under
+`SitePlugin`; do not leak plugin selectors into the host or UI modules.
 
 ## Acceptance
 
-Both plugins are bundled from a pinned tag, listed in the catalog, inert until their own site is on and granted, and reported degraded separately when extraction breaks.
+Both plugins are bundled from `features/content-filtering/sites/`, listed in
+the catalog with canonical domain aliases, inert until their own site is on and
+granted, and reported `Degraded` separately only on real structural breakage.

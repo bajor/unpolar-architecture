@@ -2,7 +2,7 @@
 id: "026a"
 trail: C
 repository: et/unpolar/unpolar
-depends_on: ["025-bdd"]
+depends_on: ["025"]
 status: Planned
 ---
 # 026a. Qualify R1 pre-publication performance comparisons
@@ -27,10 +27,12 @@ status: Planned
 2. Measure noise/repeatability and protect applicable absolute/regression budgets.
    Keep synthetic fixtures, workload, OS/tool, power and build/source identities
    explicit. Initial new-workload baselines do not substitute for existing comparisons.
-3. Extend the PERF-09 runs that tasks P14 and P15 already make from the pre-push
-   hook and the Buildkite device step.
-   Validate outcome, required rows, comparison identities and exploratory evidence;
-   reject app-affecting missing/inconclusive inputs. No custom evidence service.
+3. Extend the PERF-09 Buildkite `device-lab` runs (task P15, on `main`,
+   nightly, release and explicit perf branches — never blocking local
+   `pre-push` or docs-only commits, ADR-0064). Validate outcome, the two
+   required floor rows (`floor-mobile` + `floor-mac`, ADR-0065), comparison
+   identities and exploratory evidence; reject app-affecting missing or
+   inconclusive inputs. No custom evidence service.
 4. Exercise an indirect-risk scenario beyond a named timing benchmark, such as
    repeated lifecycle transitions causing retained memory or extra messages.
    Use real measured observations, not a claim to detect every unknown regression.
@@ -50,5 +52,6 @@ candidate. Missing hardware/access stays an explicit owner blocker.
 
 ## Acceptance
 
-The existing native runner enforces PERF-09 locally before publication and in CI,
-with comparable physical evidence and reproducible failures on the named defects.
+The existing native runner enforces PERF-09 on `main`, nightly, release and
+perf branches in CI (and on demand via `perf-check`), with comparable 2-device
+physical evidence and reproducible failures on the named defects.

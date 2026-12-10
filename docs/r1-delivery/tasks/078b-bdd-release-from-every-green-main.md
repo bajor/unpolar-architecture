@@ -2,11 +2,14 @@
 id: "078b-bdd"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["078b"]
+depends_on: []
 verifies: "078b"
-status: Planned
+status: Merged
+merged_into: "078b"
 ---
 # 078b-bdd. Gherkin scenarios for 078b: A release from every green main
+
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `078b` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `078b`'s PR rather than as a separate blocking `-bdd` PR.
 
 **[user requirement, 2026-12-04 UTC]** Show with Gherkin scenarios that the
 merged task [078b](078b-release-from-every-green-main.md) tags a DecisionKit

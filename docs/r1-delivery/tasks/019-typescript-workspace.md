@@ -2,7 +2,7 @@
 id: "019"
 trail: C
 repository: et/unpolar/unpolar
-depends_on: ["017-bdd"]
+depends_on: ["017"]
 status: Planned
 ---
 # 019. Establish the TypeScript workspace and bundles
@@ -22,8 +22,11 @@ status: Planned
    fast-check dependencies for current browser targets.
 2. Bundle minimal background, popup and inert content entry points into the signed
    extension. Do not extract a real site's content yet.
-3. Add build-metafile size reporting and the maintained TypeScript check entry
-   point. Keep domain decisions and storage access out of site/browser adapters.
+3. Add build-metafile size reporting with enforced PERF-04 byte caps in
+   `make check-fast`, extend task P11's `make visual-check` to parse extension
+   CSS with a maintained CSS parser, and add the maintained TypeScript check
+   entry point. Keep domain decisions and storage access out of site/browser
+   adapters.
 
 ## Verification and evidence
 

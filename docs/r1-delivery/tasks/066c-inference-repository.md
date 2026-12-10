@@ -2,7 +2,7 @@
 id: "066c"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["P16-bdd"]
+depends_on: []
 status: Planned
 ---
 # 066c. Create the inference repository and its pipeline
@@ -34,7 +34,10 @@ status: Planned
 
 ## Verification and evidence
 
-Seed a comment, a 1,001-line file, a `Date()` call in `DecisionContract` and a committed weight file; each must fail its gate. Record the first passing build URL. State that the repository depends on neither the product nor the training repository.
+Seed an inline lint suppression (`LINT-01`, replacing `CMT-01` per ADR-0064),
+a 1,001-line file, a `Date()` call in `DecisionContract` and a committed weight
+file; each must fail its gate. Record the first passing build URL. State that
+the repository depends on neither the product nor the training repository.
 
 ## Stop conditions
 

@@ -2,7 +2,7 @@
 id: "P03"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P02"]
+depends_on: ["P02", "P00"]
 status: Planned
 ---
 # P03. Vendor locked generic skills and qualify skill discovery
@@ -28,9 +28,13 @@ discovery part of task 015 forward; task 015 keeps the harness safeguards.
 1. Add `skills.lock.json`, `make skills-sync REF=<commit>` and
    `tools/repo check-skills` (SKL-01) in `make check-fast`. The lock is a
    protected path.
-2. Vendor from `bajor/skills` only `create-verification-skill` and
-   `maintain-verification-skill`. Verify catalog provenance, notices and the
-   exact source commit. Vendor other skills when a task needs them.
+2. Vendor from `bajor/skills` the skills R1 uses (`create-verification-skill`,
+   `maintain-verification-skill`, `simplicity-and-reuse` from task P00,
+   `test-unit-review`, `statechart`, `typescript-best-practices`, and the
+   migrated Apple skills `apple-build-verify`, `apple-debug`,
+   `apple-smoke-test`, `apple-performance` once moved from `bajor/tools-configs`
+   per section 25.5). Verify catalog provenance, notices and the exact source
+   commit. Vendor other skills when a task needs them.
 3. Generate discovery links for the root `.agents/skills/` and for every
    component folder's `.agents/skills/`: `.claude/skills` and the path each
    installed harness (Codex, OpenCode, the Antigravity CLI) documents in its

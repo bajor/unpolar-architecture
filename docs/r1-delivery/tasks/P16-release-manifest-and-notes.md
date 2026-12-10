@@ -2,15 +2,17 @@
 id: "P16"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P15-bdd"]
+depends_on: ["P15"]
 status: Planned
 ---
 # P16. Assemble each release from component versions and changelogs
 
-**[user requirement, 2026-11-18]** Assemble each release from all changed
-components, including the training pipeline when changed. List their versions
-and artifacts in one release manifest and combine their changelog entries into
-the release notes.
+**[user requirement, 2026-11-18; amended 2026-12-06 by ADR-0055 and 2026-12-09 by ADR-0064]**
+Assemble each R1 release from all changed components in `et/unpolar/unpolar`
+(including R1 site plugins under `features/content-filtering/sites/`) and the
+pinned `DecisionKit` release from `et/unpolar/unpolar-inference`. List their
+versions and artifacts in one release manifest and combine their changelog
+entries into the release notes. (Training pipeline entries enter only in R2+.)
 
 ## Read first
 
@@ -32,14 +34,13 @@ the release notes.
    the app and its version and build, every component in the release with its
    version, source commit and whether it changed since that app's previous
    release, and every artifact with its SHA-256. The manifest also records the
-   DecisionKit tag and model import contract `VERSION` and the sites tag the
-   release was built against, and the source of each bundled model artifact:
-   the training-repository tag that produced a derived artifact such as
-   `pico-t`, or the upstream repository, revision and digest of a model used as
-   published, such as stock pico
-   ([ADR-0036](../../adr/0036-separate-training-repository.md),
-   [ADR-0037](../../adr/0037-inference-repository.md),
-   [ADR-0038](../../adr/0038-site-plugins-repository.md)).
+   DecisionKit tag and model import contract `VERSION`, and the source of each
+   bundled model artifact: the inference-repository tag that produced R1
+   `pico-t` (card 071,
+   [ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)), or the
+   upstream repository, revision and digest of stock pico
+   ([ADR-0037](../../adr/0037-inference-repository.md),
+   [ADR-0064](../../adr/0064-architecture-review-hardening.md)).
 3. Add `tools/repo release-manifest` and `tools/repo release-notes`. Notes
    combine the new entries of the changed components, grouped by component.
    The same inputs give byte-identical output.

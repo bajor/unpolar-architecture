@@ -2,11 +2,14 @@
 id: "065-bdd"
 trail: H
 repository: et/unpolar/unpolar
-depends_on: ["065"]
+depends_on: []
 verifies: "065"
-status: Planned
+status: Merged
+merged_into: "065"
 ---
 # 065-bdd. Gherkin scenarios for 065: Authorized release
+
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `065` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `065`'s PR rather than as a separate blocking `-bdd` PR.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 build the merged task [065](065-authorized-release.md) published is the
@@ -30,12 +33,14 @@ Every scenario carries `@task-065`; B2 also carries `@REQ-FREE`, and B3
 `@release` ([runs](../bdd-follow-ups.md#runs)).
 
 - **B1.** Given the published App Store build, when it is installed from the
-  Store on the floor iPhone, iPad and Mac, then its version, build and
-  digests match task 064's candidate (`@device`, `@release`).
-- **B2.** Given that released install on each floor device, when the R1
-  core journeys run with no purchase and no unpolar account, then they reach
-  the results task 064 recorded, with no model activated and with the
-  prebuilt defaults active (`@device`, `@release`).
+  Store on the two required floor devices (`floor-mobile` — iPad or iPhone,
+  ADR-0065 — plus `floor-mac`), then its version, build and digests match task
+  064's candidate (`@device`, `@release`).
+- **B2.** Given that released install on each required floor device, when the
+  R1 core journeys run with no purchase and no unpolar account, then they reach
+  the results task 064 recorded with the bundled prebuilt defaults active
+  (never shipping an un-qualified no-model iOS build per ADR-0064 decision 15;
+  `@device`, `@release`).
 - **B3.** Given the sealed archive of task 063's payload, when DEV-01's
   release verification runs on it, then its `UIRequiredDeviceCapabilities`
   keys and deployment targets equal `distribution` in `perf/budgets.yaml`,

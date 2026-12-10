@@ -2,11 +2,14 @@
 id: "017a-bdd"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["017a"]
+depends_on: []
 verifies: "017a"
-status: Planned
+status: Merged
+merged_into: "017a"
 ---
 # 017a-bdd. Gherkin scenarios for 017a: Device-lab and signing-worker readiness
+
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `017a` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `017a`'s PR rather than as a separate blocking `-bdd` PR.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [017a](017a-device-lab-readiness.md) left a device lab whose

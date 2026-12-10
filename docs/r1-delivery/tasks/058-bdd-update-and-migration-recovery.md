@@ -2,11 +2,14 @@
 id: "058-bdd"
 trail: H
 repository: et/unpolar/unpolar
-depends_on: ["058"]
+depends_on: []
 verifies: "058"
-status: Planned
+status: Merged
+merged_into: "058"
 ---
 # 058-bdd. Gherkin scenarios for 058: Update and migration recovery
+
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `058` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `058`'s PR rather than as a separate blocking `-bdd` PR.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 updates the merged task [058](058-update-and-migration-recovery.md) supports

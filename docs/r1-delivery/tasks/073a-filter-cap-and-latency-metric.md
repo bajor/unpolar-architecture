@@ -2,12 +2,16 @@
 id: "073a"
 trail: I
 repository: et/unpolar/unpolar
-depends_on: ["073-bdd"]
+depends_on: ["073"]
 status: Planned
 ---
 # 073a. Enforce one filter per domain and record the latency metric
 
-**[user requirement, 2026-11-29]** A registrable domain holds at most one filter, on every platform, a new one only replaces it, and what that one filter costs per item is a recorded metric with a gate, not an assumption. **[user requirement, 2026-12-05]** On the Mac the filter holds up to three questions, and the floor Mac's device runs also record the per-item latency with three.
+**[user requirement, 2026-11-29; amended 2026-12-10 by ADR-0066]** A canonical
+registrable domain holds at most one filter on every platform, a new one only
+replaces it, and each filter holds up to **3 questions on iOS/iPadOS** and up
+to **9 questions on macOS**; what those questions cost per item is a recorded
+metric with a gate (`PERF-10`), not an assumption.
 
 ## Read first
 
@@ -25,13 +29,18 @@ status: Planned
    catalog records each pattern's domain from the same snapshot, and fails
    when they differ (FILTER-02).
 2. Extend the engine benchmark and the task P09 record schema so every
-   required device run records `item_latency_p95_ms` with one question per device and, on the floor
-   Mac, with three, beside the existing workload rows and tied to the same measured
-   commit.
+   required device run records `item_latency_p95_ms` with **1 and 3 questions**
+   on `floor-mobile` and **1, 3 and 9 questions** on `floor-mac`
+   ([ADR-0065](../../adr/0065-single-mobile-floor-device.md),
+   [ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)), beside the
+   existing workload rows and tied to the same measured commit.
 3. Add `make check-filter-latency` (PERF-10): fail when the newest history
-   record misses the one-filter row or belongs to other code, and when
-   that row exceeds `item_latency_p95_max_ms`, the owner's 5,000 ms
-   ([ADR-0057](../../adr/0057-five-seconds-per-post.md)), on any required device. Wire the stage-B step through GEN-01.
+   record misses the required rows (`1, 3` on `floor-mobile`; `1, 3, 9` on
+   `floor-mac`) or belongs to other code, and when the maximum-question row
+   (`3` on `floor-mobile`, `9` on `floor-mac`) exceeds
+   `item_latency_p95_max_ms`, the owner's 5,000 ms
+   ([ADR-0057](../../adr/0057-five-seconds-per-post.md)), on any required
+   device. Wire the stage-B step through GEN-01.
 
 ## Verification and evidence
 
@@ -52,7 +61,7 @@ make a check pass.
 
 ## Acceptance
 
-One filter per domain is the shape of the filter revision, every domain
-comes from the pinned snapshot, every device run from here on records the
-per-item latency with one question, and on the Mac with three, and PERF-10 reads the newest record for
-the exact code.
+One filter per canonical domain is the shape of the filter revision, every
+domain comes from the pinned snapshot, every device run from here on records
+the per-item latency at 1 and 3 questions on `floor-mobile` and 1, 3 and 9 on
+`floor-mac`, and PERF-10 gates the maximum-question row against 5,000 ms.

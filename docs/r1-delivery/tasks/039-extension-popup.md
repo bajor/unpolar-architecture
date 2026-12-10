@@ -2,7 +2,7 @@
 id: "039"
 trail: E
 repository: et/unpolar/unpolar
-depends_on: ["038-bdd"]
+depends_on: ["038"]
 status: Planned
 ---
 # 039. Implement the extension popup
@@ -22,8 +22,9 @@ status: Planned
    each site's read scope/status and the switch for all filtering.
 2. Send existing preference commands through the approved background/native route.
    Display committed revisions, explicit conflicts and required Safari-access guidance,
-   with the status lines, the no-filter line and the Allow button of
-   [section 6](../../06-plugin-architecture.md#choosing-sites) item 6.
+   with the status lines, the active-question count and the no-filter line of
+   [section 6](../../06-plugin-architecture.md#choosing-sites) item 6 (no
+   `Allow` button or `optional_host_permissions` in R1, ADR-0064 decision 12).
 3. Use R1 filtering language; distinguish unsupported pages and unfinished plugin
    state. Do not expose model, training, sync or export controls.
 

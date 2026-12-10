@@ -2,7 +2,7 @@
 id: "P03b"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P03a"]
+depends_on: ["P03a", "010"]
 status: Planned
 ---
 # P03b. Architecture-diagram verification skill for the product repository
@@ -47,8 +47,10 @@ repositories. Only its follow-up card waits for this one.
    the committed diagram, and when they differ commit the regenerated
    diagram in the same change before pushing. Never hand-edit the SVG and
    never change the generator to make a difference disappear.
-3. Add DIAG-01 to `make check-fast`: regenerate and fail on any byte
-   difference, naming the differing file.
+3. Add `make gen-arch-diagram` (advisory/nightly DIAG-01 per
+   [ADR-0064](../../adr/0064-architecture-review-hardening.md) decision 16; not
+   a blocking `make check-fast` or pre-commit check) to regenerate and compare
+   bytes on demand or in nightly builds.
 4. Register the skill path in `verification_skills` (SKL-02). The root
    `AGENTS.md` template already names the skill in its pre-push skill runs;
    keep that line true in the imported root `AGENTS.md`.
@@ -56,10 +58,9 @@ repositories. Only its follow-up card waits for this one.
 ## Verification and evidence
 
 On a disposable branch, add a module to `modules.yaml` and a declared
-dependency edge without regenerating; DIAG-01 must fail in pre-commit and in
-Buildkite with the file named. Regenerate, and the same change passes.
-Rendering twice from one tree gives identical bytes, on the agent host and on
-the Buildkite host.
+dependency edge without regenerating; `make gen-arch-diagram --check` reports
+the stale SVG. Regenerate, and the check passes. Rendering twice from one tree
+gives identical bytes, on the agent host and on the Buildkite host.
 
 ## Stop conditions
 

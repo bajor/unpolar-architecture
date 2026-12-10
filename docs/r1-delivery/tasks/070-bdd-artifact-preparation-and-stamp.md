@@ -2,11 +2,14 @@
 id: "070-bdd"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["070"]
+depends_on: []
 verifies: "070"
-status: Planned
+status: Merged
+merged_into: "070"
 ---
 # 070-bdd. Gherkin scenarios for 070: Artifact preparation and the stamp
+
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `070` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `070`'s PR rather than as a separate blocking `-bdd` PR.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [070](070-artifact-preparation-and-stamp.md) prepares an
@@ -24,14 +27,15 @@ any field yields `NeedsPreparation` without reading model bytes, under the
 
 Every scenario carries `@task-070`; B2 and B3 also carry `@REQ-MODEL-ATOMIC`.
 
-- **B1.** Given a tiny fixture model and a container directory the caller
-  names, when `ModelPreparation` runs, then it verifies the digests, writes
-  the artifacts there, runs the self-check and writes a stamp.
-- **B2.** Given seven stamps, each differing from the caller's constants in
-  exactly one field: the artifact digest, the app build number, the
-  `ArtifactValidation` version, the OS build, the runtime version, the
-  tokenizer version or `n_ubatch`, when each is compared, then each yields
-  `NeedsPreparation` (MODEL-03).
+- **B1.** Given a tiny fixture model in a read-only bundle directory and an App
+  Group stamp directory the caller names, when `ModelPreparation` runs, then it
+  verifies the digests, runs the self-check and writes only the tiny 5-field
+  stamp into the App Group directory without copying weights (ADR-0064 decision 11).
+- **B2.** Given five stamps, each differing from the caller's constants in
+  exactly one bound field (`artifactDigest`, `ArtifactValidation` version,
+  runtime binary digest, tokenizer digest or `n_ubatch`), when each is compared,
+  then each yields `NeedsPreparation` (MODEL-03); changing `OS build` or `app
+  build number` alone keeps the stamp `Usable` (ADR-0064 decision 11).
 - **B3.** Given an artifact with no stamp, when it is compared, then it
   yields `NeedsPreparation` and is never usable.
 - **B4.** Given a fixture artifact whose digest does not match, and one

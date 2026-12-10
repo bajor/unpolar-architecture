@@ -2,7 +2,7 @@
 id: "P12"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P11-bdd"]
+depends_on: ["P11"]
 status: Planned
 ---
 # P12. Add visual review of each app's screenshots
@@ -37,7 +37,8 @@ borders only where spacing leaves grouping unclear. Use the squint test.
    squint test on a blurred copy, where the primary action and groups must stay
    identifiable. Each finding names screenshot, region, criterion and a concrete
    change.
-5. Output one visual report per app. Task P13 stores it.
+5. Output one visual report per app attached as Buildkite/trail evidence
+   (`P13` withdrawn by ADR-0064).
 6. Add each skill's path to `verification_skills` (SKL-02, task P03a).
 
 ## Verification and evidence

@@ -2,7 +2,7 @@
 id: "061a"
 trail: H
 repository: et/unpolar/unpolar
-depends_on: ["061-bdd"]
+depends_on: ["061"]
 status: Planned
 ---
 # 061a. Publish a plain project website

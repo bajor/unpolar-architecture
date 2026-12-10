@@ -2,11 +2,14 @@
 id: "073a-bdd"
 trail: I
 repository: et/unpolar/unpolar
-depends_on: ["073a"]
+depends_on: []
 verifies: "073a"
-status: Planned
+status: Merged
+merged_into: "073a"
 ---
 # 073a-bdd. Gherkin scenarios for 073a: One filter per domain and latency metric
+
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `073a` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `073a`'s PR rather than as a separate blocking `-bdd` PR.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [073a](073a-filter-cap-and-latency-metric.md) takes every
@@ -33,19 +36,21 @@ Every scenario carries `@task-073a`; B1 and B2 also carry
   third is refused naming the `bbc.co.uk` filter, because domains come from
   the pinned snapshot with its private section.
 - **B2.** Given the committed site catalog, when `tools/repo gen-sites`
-  regenerates it from the pinned snapshot, then each pattern records the
-  domain the snapshot gives for its host, `x.com` and `twitter.com` for X,
-  and the result equals the committed catalog (FILTER-02).
-- **B3.** Given a fixture device record that holds `item_latency_p95_ms`
-  with one filter for one required device but not for another, when it is
-  validated against the task P09 record schema, then it fails naming the device without the row; so does a floor-Mac
-  record without the three-question row.
-- **B4.** Given a newest history record that misses the one-filter row for
-  one device, and one that belongs to other code, when
-  `make check-filter-latency` runs, then PERF-10 fails each, naming the
-  device in the first case.
-- **B5.** Given a fixture budget marked `unmeasured: true` and a one-filter
-  row above it, when the check runs, then it fails.
+  regenerates it from the pinned snapshot and canonical domain aliases
+  (`twitter.com -> x.com`, ADR-0064 decision 13), then each pattern records its
+  canonical domain (`x.com` for X, `instagram.com` for Instagram) and the
+  result equals the committed catalog (FILTER-02).
+- **B3.** Given a fixture device record that holds `item_latency_p95_ms` at
+  `1, 3` questions for `floor-mobile` or `1, 3, 9` for `floor-mac` (ADR-0066),
+  when a required row is omitted on either device, validation against the task
+  P09 record schema fails naming the device and missing question count.
+- **B4.** Given a newest history record that misses a required row (`1, 3` on
+  `floor-mobile`; `1, 3, 9` on `floor-mac`) or belongs to other code, when
+  `make check-filter-latency` runs, then PERF-10 fails each, naming the device
+  in the first case.
+- **B5.** Given a fixture budget marked `unmeasured: true` and a max-question
+  row (`3` on `floor-mobile`, `9` on `floor-mac`) above it, when the check
+  runs, then it fails.
 - **B6.** Given the generated Buildkite steps, when GEN-01 runs, then PERF-10
   has a stage-B step, and removing it fails GEN-01.
 

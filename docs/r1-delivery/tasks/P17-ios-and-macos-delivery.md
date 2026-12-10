@@ -2,7 +2,7 @@
 id: "P17"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P16-bdd"]
+depends_on: ["P16", "017a"]
 status: Planned
 ---
 # P17. Deliver the iOS and macOS apps through independent Buildkite pipelines
@@ -50,20 +50,22 @@ task 024 and the build-once part of task 063.
 
 ## Verification and evidence
 
-Merge changes owned only by the iOS app, only by the macOS app and by both, and
-record which pipelines ran. Seed a payload digest mismatch and a capability-key
-mismatch. Install the TestFlight builds of the shells on the floor iPhone, iPad
-and Mac.
+Trigger manual and release-tag runs from `main` for iOS, macOS and both, and
+verify that ordinary `main` merges trigger neither delivery pipeline. Seed a
+payload digest mismatch and a capability-key mismatch. Install the TestFlight
+builds of the shells on the two required floor devices (`floor-mobile` — iPad
+or iPhone, ADR-0065 — plus `floor-mac`).
 
 ## Stop conditions
 
-Missing signing access, App Store Connect records or an unavailable floor device
-blocks this task. Do not change account permissions or raise the device floor.
+Missing signing access, App Store Connect records or an unavailable required
+floor device blocks this task. Do not change account permissions or raise the
+device floor.
 
 ## Acceptance
 
-- The iOS-only change runs only the iOS pipeline, the macOS-only change only
-  the macOS pipeline, and the shared change both.
+- Ordinary `main` merges trigger neither delivery pipeline; manual or tagged
+  invocations run only the requested platform pipeline(s).
 - The digest mismatch fails the step that consumes the payload, and the key
   mismatch fails before upload.
 - Both apps reach TestFlight from sealed payloads with manifest and notes, and

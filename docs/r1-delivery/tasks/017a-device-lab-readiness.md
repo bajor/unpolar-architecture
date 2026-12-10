@@ -2,7 +2,7 @@
 id: "017a"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["007-bdd"]
+depends_on: ["007"]
 status: Planned
 ---
 # 017a. Verify owner-supplied device-lab and signing-worker readiness

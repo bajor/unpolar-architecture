@@ -2,7 +2,7 @@
 id: "026c"
 trail: D
 repository: et/unpolar/unpolar
-depends_on: ["026a-bdd"]
+depends_on: ["026a"]
 status: Planned
 ---
 # 026c. Decide the redaction budget, the fail-closed timeout and the storage window
@@ -51,15 +51,16 @@ fit checking at filter save
    decided together with the budget. Today only the measurement harness's
    20 ms exists, and the 22.75 ms worst first call exceeds it, so a cold
    first tap can store a mark without text.
-3. Record the owner's `storage_token_limit` and the question and answer
-   character limits for the capture profile within the measured bound for
-   Polish, the more costly of the two languages R1 targets: 192 pico tokens
-   at ten answers per filter, and the larger pair the 33.7 re-run at five
-   answers measures (33.7,
-   [30.5](../../30-inference-placement.md#305-filters-at-inference) item 9).
-   The counting rule is decided: characters of the English and Polish filter
-   character set ([ADR-0053](../../adr/0053-english-and-polish-filters.md)).
-   The chosen window must keep DEC-02 satisfiable.
+3. Record the owner's model-independent UTF-8/char storage window
+   (`storage_char_limit` — recommended `1,200` chars — and
+   `item_text_byte_cap` — recommended `>= 2,400` B with UTF-8 scalar-boundary
+   truncation so diacritic-dense Polish never truncates before `1,200` chars)
+   and the question/answer character limits from the corrected `33.7` real
+   Polish diacritics run ([M-2026-12-09](../../measurements/2026-12-09-review-measurements/index.md)),
+   paired with mandatory exact active-tokenizer fit checking at filter save
+   (`PromptFitPort`, [ADR-0064](../../adr/0064-architecture-review-hardening.md)).
+   The chosen window must keep DEC-02 satisfiable and leave sustained latency
+   headroom under `5,000 ms`.
 
 ## Verification and evidence
 
@@ -70,9 +71,9 @@ decision identity and date on the change.
 ## Stop conditions
 
 Do not invent a number, run a new measurement or raise a cap to make a value
-fit. A value the owner has not decided stays undecided and blocks task 027.
-Until the 33.18 re-run with all three finders exists, the redaction budget,
-the timeout and the `redactor` entry stay undecided.
+fit. Steps 1 and 2 (redaction queue bound, timeout and `redactor` ledger entry)
+stay deferred with R2+ Premium collection (`027` and `33.18`) and do not block
+R1 task `030`.
 
 ## Acceptance
 

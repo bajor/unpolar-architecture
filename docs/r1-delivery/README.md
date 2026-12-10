@@ -1,23 +1,7 @@
 # R1 delivery backlog
 
-**[user requirement, 2026-12-06 UTC]** R1 is inference only until the owner's
-talk at Data Science Summit AI Edition in June 2027 ([ADR-0055](../adr/0055-inference-only-until-dss-2027.md)). 190 tasks are
-active: 95 implementation cards and their 95 follow-ups. 30 cards and their
-follow-ups, the ones that build collection, redaction, imported sites,
-model import and the training repository, keep their files
-with `status: Deferred`; the three iCloud sync cards 083 to 085 and their
-follow-ups are withdrawn, because R1 has no iCloud sync
-([ADR-0063](../adr/0063-icloud-syncs-only-collected-data.md)). Both kinds are listed under
-[Deferred until after the talk](#deferred-until-after-the-talk). In a kept
-card, the steps and follow-up scenarios that build or verify deferred
-behavior are out of scope, and card 001 lists them before feature work.
-Collection and training cards have `tier: Premium` and
-`release: R2-or-later` ([ADR-0058](../adr/0058-premium-collection-and-training.md)).
-Their repository fields name the closed package for collection implementations;
-027 keeps only the reusable redaction mechanism in the public host. Before any run, [P2-01](../r2-delivery/tasks/P2-01-premium-collection-boundary.md)
-verifies owners, prerequisites and follow-ups against that split. Mixed cards 038 to 042 and 074
-retain only their free portions in the public host; collection choice,
-capture sync and Try it on collected rows belong to Premium.
+**[user requirement, 2026-12-06 UTC; reconciled 2026-12-10 UTC]** R1 is inference only until the owner's
+talk at Data Science Summit AI Edition in June 2027 ([ADR-0055](../adr/0055-inference-only-until-dss-2027.md)). **94 implementation cards are active (`status: Planned`)**: under [ADR-0064](../adr/0064-architecture-review-hardening.md) decision 16, their `-bdd` follow-ups are merged as inline behavioral test specifications (`status: Merged`, implemented directly via native Swift Testing `@Test`, Vitest and XCUITest inside each card's PR rather than separate blocking Gherkin PRs), cards `010a`, `P04`, `P05` and `P13` (and their follow-ups) are `Withdrawn`, `036b` (and `036b-bdd`) is `Deferred` because `unpolar-sites` folds into `et/unpolar/unpolar` (`features/content-filtering/sites/`) for R1, and cards `041a`, `050b`, `062a` and `071a` close the remaining R1 shell, cross-site inference isolation, App Store review and model-bundling gaps. 31 deferred cards and their follow-ups (collection, redaction, imported sites, model import, training repository and the separate sites diagram skill) keep `status: Deferred`; the three iCloud sync cards 083 to 085 and their follow-ups are withdrawn, because R1 has no iCloud sync ([ADR-0063](../adr/0063-icloud-syncs-only-collected-data.md)). Both kinds are listed under [Deferred until after the talk](#deferred-until-after-the-talk). In a kept card, any deferred behavior is out of scope. Collection and training cards have `tier: Premium` and `release: R2-or-later` ([ADR-0058](../adr/0058-premium-collection-and-training.md)). Before any R2 Premium run, [P2-01](../r2-delivery/tasks/P2-01-premium-collection-boundary.md) verifies owners, prerequisites and follow-ups against that split.
 
 **[user requirement, 2026-12-08 UTC]** R1 includes both X and Instagram
 ([ADR-0062](../adr/0062-r1-bundles-x-and-instagram.md)). Cards 045, 045a and
@@ -177,22 +161,22 @@ group. Use the installed Entire help for publication and authorization rules.
 
 | Group | Intent | Tasks | Target repository |
 |---|---|---|---|
-| P | Monorepo, verification workflow and delivery | P00 to P17, P01a, P03a, P03b and P03c, with 007, 017a and 018 moved here | P00 in `bajor/skills`; P01a in `github.com/bajor/unpolar-performance`; remaining tasks in `et/unpolar/unpolar` after authorization; P06 also needs a `bajor/skills` PR |
-| A | Make the R1 contract implementable | 001 to 005 | `et/unpolar/unpolar`, in `docs/architecture/` |
-| B | Repository and verification foundation | 008 to 013, with 010a, 015, 016 | `et/unpolar/unpolar` |
-| C | Apple/Safari foundations and qualification | 017, 019 to 023, 025 to 026a | `et/unpolar/unpolar` |
+| P | Monorepo, verification workflow and delivery | P00 to P17, P01a, P03a, P03b and P03c (P04, P05, P13 withdrawn by ADR-0064), with 007, 017a and 018 moved here | P00 in `bajor/skills`; P01a in `github.com/bajor/unpolar-performance`; remaining tasks in `et/unpolar/unpolar` after authorization; P06 also needs a `bajor/skills` PR |
+| A | Make the R1 contract implementable | 001, 003, 005 | `et/unpolar/unpolar`, in `docs/architecture/` |
+| B | Repository and verification foundation | 008 to 013, 015, 016 (010a withdrawn by ADR-0064) | `et/unpolar/unpolar` |
+| C | Apple/Safari foundations and qualification | 017, 019 to 023, 025, 026a | `et/unpolar/unpolar` |
 | D | Local storage, consent state and the state window | 026c, 030 to 032 (027 to 029 and 033 to 036 deferred) | `et/unpolar/unpolar` |
-| E | Consent and site controls end to end | 036a, 036b, 037 to 042 (043 deferred) | `et/unpolar/unpolar`; 036a and 036b in `et/unpolar/unpolar-sites` |
-| F | X and Instagram | 044, 045, 045a, 050 (046 to 049 deferred) | `et/unpolar/unpolar`; 045 in `et/unpolar/unpolar-sites` |
+| E | Consent, app shell and site controls end to end | 036a, 037 to 041a, 042 (036b and 043 deferred) | `et/unpolar/unpolar` (`features/content-filtering/sites/` for 036a, ADR-0064) |
+| F | X and Instagram extraction and pre-inference isolation | 044, 045, 045a, 050 (046 to 049 deferred) | `et/unpolar/unpolar` (`features/content-filtering/sites/` for 045, ADR-0064) |
 | G | Collected-data interface, deferred | 054 to 056, all deferred | `et/unpolar/unpolar` |
-| I | Local inference, user filters and the bundled defaults | 066 to 079, with 066a, 066c, 066d, 066g, 069a, 072a, 073a and 078a to 078c (066b, 066e, 066f, 066h, 077 and 078d deferred) | `et/unpolar/unpolar-inference` for 066, 066a, 066c, 066d, 066g, 067 to 071, 069a, 072, 078, 078a and 078b; `et/unpolar/unpolar` for 072a, 073, 073a, 074 to 076, 078c and 079 |
-| J | Imported sites, deferred | 080 to 082, with 080a and 082a, all deferred | `et/unpolar/unpolar-sites` for 080 and 082; `et/unpolar/unpolar` for 080a, 081 and 082a |
+| I | Local inference, user filters, bundling and isolation | 066c, 066d, 066g, 066, 066a, 069, 069a, 067, 068, 070, 072, 071, 078, 078a, 078b, 071a, 072a, 073, 073a, 074, 075, 050b, 076, 078c, 079 (066b, 066e, 066f, 066h, 077, 078d deferred) | `et/unpolar/unpolar-inference` for 066c, 066d, 066g, 066, 066a, 069, 069a, 067, 068, 070, 072, 071, 078, 078a, 078b; `et/unpolar/unpolar` for 071a, 072a, 073, 073a, 074, 075, 050b, 076, 078c, 079 |
+| J | Imported sites, deferred | 080 to 082, with 080a and 082a, all deferred | `et/unpolar/unpolar-sites` (if extracted in R2) and `et/unpolar/unpolar` |
 | K | iCloud sync, withdrawn | 083 to 085, all withdrawn ([ADR-0063](../adr/0063-icloud-syncs-only-collected-data.md)) | `et/unpolar/unpolar` |
-| H | Release evidence and authorized publication | 057, 058, 060 to 065, with 061a and 061b (059 deferred) | `et/unpolar/unpolar` |
+| H | Release evidence and authorized publication | 057, 058, 060 to 065, with 061a, 061b and 062a (059 deferred) | `et/unpolar/unpolar` |
 
-A follow-up card joins its source's group, trail and repository, except
-P00-bdd, which runs in `et/unpolar/unpolar`
-([card shape](bdd-follow-ups.md#card-shape)).
+Inline behavioral specs (`<ID>-bdd`) live alongside each source card and are
+implemented inside that card's PR (`ADR-0064`), so `P00-bdd` and `P01a-bdd`
+require no separate cross-repo PRs.
 
 If a selected generic skill or shared CI check needs a change, make a small
 prerequisite PR in its canonical GitHub repository and record its URL on the
@@ -203,65 +187,54 @@ designed to remain valid under `docs/architecture/r1-delivery/`.
 ## Ordered tasks
 
 ```text
-Legend: --> must merge before. Each box [X] is task card X followed by
-        its follow-up card X-bdd: an arrow leaves the box only after
-        X-bdd merges. No Gherkin runner exists before P08, so in the
-        P00 to P08 rows an arrow leaves the card itself. {X-bdd} is a
-        follow-up drawn on its own. (sites) and (inference) mark cards
-        in et/unpolar/unpolar-sites and et/unpolar/unpolar-inference.
-        Deferred cards (ADR-0055) are not drawn. Three branches start
-        after the [P16] box beside the main chain: P17, 036a and 066c.
+Legend: --> must merge before. Each box [X] includes its inline native
+        behavioral tests (Swift Testing / Vitest / XCUITest, ADR-0064);
+        no separate blocking -bdd PRs run. (inference) marks cards in
+        et/unpolar/unpolar-inference. Deferred and withdrawn cards are
+        not drawn. Three independent entry points start on Day 1: P01,
+        P00 (in bajor/skills) and 066c (in unpolar-inference).
 
-[P00]
-  |
-  v
-[P01]-->[P02]-->[P03]-->[P03a]-->[P04]-->[P05]-->[P06]-->[P07]-->[P08]
+[P01]-->[P02]-->[P03]-->[P03a]-->[P06]-->[P07]-->[P08]-->[007]-->[018]
+                  ^                                        |       |
+                [P00]                                   [017a]     |
+                                                           |       v
+                                                           +---->[P09]
                                                                    |
-   +---------------------------------------------------------------+
-   v
-{P08-bdd}-->{P00-bdd} ... {P07-bdd}
-                              |
-   +--------------------------+
-   v
-[007]-->[017a]-->[018]-->[P09]-->[P10]-->[P11]-->[P12]-->[P13]
-                                                           |
-   +-------------------------------------------------------+
-   v
-[P14]-->[P15]-->[P16]-->[001]-->[003]-->[005]-->[008] ... [025]
-                  |                                         |
-                  |       +---------------------------------+
-                  |       v
-                  |  [026a]-->[026c]-->[030]-->[031]-->[032]
-                  |                                      |
-                  |       +------------------------------+
-                  |       v
-                  |  [037] ... [042]-->[044]-->[045a]-->[050]
-                  |                                       |
-                  +-->[036a]-->[045]                      |
-                  |   (sites)                             |
-                  +-->[066c] ... [078]-->[078a]-->[078b]  |
-                  |   (inference, with 071)               |
-                  |       +-------------------------------+
-                  |       v
-                  |  [072a] ... [079]-->[057]-->[058]-->[060] ... [062]
-                  |                                                 |
-                  |       +-----------------------------------------+
-                  |       v
-                  |  [063]-->[064]-->[065]
-                  |    ^
-                  +-->[P17]
+ [P10]-->[P11]-->[P12]-->[P14]-->[P15]-->[P16]-->[001]-->[003]-->[005]
+                                           |                       |
+                                         [P17] (also waits 017a)   v
+                                           |     [008]-->[009]-->[010]
+                                           |                       |
+                                           |     [011]..[019]..[022]->[023]
+                                           |                       |    ^
+                                           |                     [036a] [017a]
+                                           |                       |
+                                           |     [025]->[026a]->[026c]->[030]
+                                           |                              |
+                                           |     [031]->[032]->[037]..[041a]
+                                           |                              |
+                                           |     [042]->[044]->[045a]->[050]
+                                           |                     ^
+                                           |               [045] (after 036a)
+                                           |
+ (inference, independent from Day 1):      |
+ [066c]->[066]->[066a]->[069]->[067]->[068]->[070]->[072]->[071]
+                                                             |
+                                       [017a]------>[078]-->[078a]-->[078b]
+                                                       |               |
+ Product integration & release:                        |      [071a]<--+
+ [050]+[071a]-->[072a]-->[073]-->[073a]-->[074]-->[075]-->[050b]-->[076]
+                   |                                                 |
+                 [078c] (also waits 078b)                            v
+                   +---------------------------------------------->[079]
+                                                                     |
+ [057]->[058]->[060]->[061]->[061a]->[061b]->[062]->[062a]->[063]->[064]->[065]
+                                        ^                     ^
+                                      [P11]                 [P17]
 
-Cross-branch edges, each named in the later card's depends_on as the
-earlier card's follow-up: 037 waits for 036a, 045a for 045, 072a for 072,
-074 for 073a, 078c for 078b, and 079 for 078 and 078c.
-
-Not drawn: the skill cards P03b, 036b, 066d and 069a. P03b starts after
-P03a; each other starts after the follow-up of the card its depends_on
-names (036a, 066c and 069). Only its own follow-up waits for one. Also not
-drawn: the performance report cards. P01a, in `unpolar-performance`,
-starts after P01; P03c after P03a and P01a; P01a-bdd after P08-bdd;
-P03c-bdd after P01a-bdd; 066g after P01a-bdd and 066c-bdd. Only its own
-follow-up waits for each of P03c and 066g.
+Advisory / skill leaves (nothing waits for them):
+- P01a (after P01), P03c (after P03a, P01a), P03b (after P03a, 010)
+- 066d (after 066c), 066g (after 066c, P01a), 069a (after 069, feeds 078a)
 ```
 
 ### P. Monorepo, verification workflow and delivery
@@ -275,31 +248,29 @@ two, run in the sites and inference repositories. Task 001 depends on P16-bdd, s
 signing route blocks only P17, P17-bdd, task 063, which depends on P17-bdd,
 and the cards after 063.
 
-- [P00 Simplicity and reuse verification skill](tasks/P00-simplicity-and-reuse-verification.md); follow-up [P00-bdd](tasks/P00-bdd-simplicity-and-reuse-verification.md)
-- [P01 Monorepo, architecture import and protected first merge](tasks/P01-monorepo-and-architecture-import.md); follow-up [P01-bdd](tasks/P01-bdd-monorepo-and-architecture-import.md)
-- [P01a Performance reports of each repository](tasks/P01a-performance-reports-for-every-repository.md), in `unpolar-performance`; follow-up [P01a-bdd](tasks/P01a-bdd-performance-reports-for-every-repository.md)
-- [P02 R1 component layout and owners](tasks/P02-r1-component-layout.md); follow-up [P02-bdd](tasks/P02-bdd-r1-component-layout.md)
-- [P03 Locked generic skills and discovery](tasks/P03-skill-lock-and-discovery.md); follow-up [P03-bdd](tasks/P03-bdd-skill-lock-and-discovery.md)
-- [P03a Verification skills cannot be changed by their own change](tasks/P03a-verification-skill-immutability.md); follow-up [P03a-bdd](tasks/P03a-bdd-verification-skill-immutability.md)
-- [P03b Architecture-diagram verification skill](tasks/P03b-architecture-diagram-skill.md); follow-up [P03b-bdd](tasks/P03b-bdd-architecture-diagram-skill.md)
-- [P03c Performance report skill for the product repository](tasks/P03c-product-performance-report-skill.md); follow-up [P03c-bdd](tasks/P03c-bdd-product-performance-report-skill.md)
-- [P04 Drift skills for feature and contract components](tasks/P04-feature-drift-skills.md); follow-up [P04-bdd](tasks/P04-bdd-feature-drift-skills.md)
-- [P05 Drift skills for platform and performance components](tasks/P05-platform-drift-skills.md); follow-up [P05-bdd](tasks/P05-bdd-platform-drift-skills.md)
-- [P06 Root readability and complexity review](tasks/P06-readability-review-skill.md); follow-up [P06-bdd](tasks/P06-bdd-readability-review-skill.md)
-- [P07 Component changelogs](tasks/P07-component-changelogs.md); follow-up [P07-bdd](tasks/P07-bdd-component-changelogs.md)
-- [P08 Changelog-to-scenario coverage](tasks/P08-changelog-scenario-coverage.md); follow-up [P08-bdd](tasks/P08-bdd-changelog-scenario-coverage.md)
-- [007 Reproducible bootstrap](tasks/007-reproducible-bootstrap.md); follow-up [007-bdd](tasks/007-bdd-reproducible-bootstrap.md)
-- [017a Device-lab and signing-worker readiness](tasks/017a-device-lab-readiness.md); follow-up [017a-bdd](tasks/017a-bdd-device-lab-readiness.md)
-- [018 App and extension skeletons](tasks/018-apple-target-skeletons.md); follow-up [018-bdd](tasks/018-bdd-apple-target-skeletons.md)
-- [P09 Device performance history](tasks/P09-device-performance-history.md); follow-up [P09-bdd](tasks/P09-bdd-device-performance-history.md)
-- [P10 Per-app UX verification](tasks/P10-per-app-ux-verification.md); follow-up [P10-bdd](tasks/P10-bdd-per-app-ux-verification.md)
-- [P11 Typography tokens and visual-check](tasks/P11-typography-tokens-and-visual-check.md); follow-up [P11-bdd](tasks/P11-bdd-typography-tokens-and-visual-check.md)
-- [P12 Per-app visual review](tasks/P12-per-app-visual-review.md); follow-up [P12-bdd](tasks/P12-bdd-per-app-visual-review.md)
-- [P13 Trail verification gate](tasks/P13-trail-verification-gate.md); follow-up [P13-bdd](tasks/P13-bdd-trail-verification-gate.md)
-- [P14 Shared checks and hooks](tasks/P14-shared-checks-and-hooks.md); follow-up [P14-bdd](tasks/P14-bdd-shared-checks-and-hooks.md)
-- [P15 Buildkite evidence gates](tasks/P15-buildkite-evidence-gates.md); follow-up [P15-bdd](tasks/P15-bdd-buildkite-evidence-gates.md)
-- [P16 Release manifest and notes](tasks/P16-release-manifest-and-notes.md); follow-up [P16-bdd](tasks/P16-bdd-release-manifest-and-notes.md)
-- [P17 iOS and macOS delivery pipelines](tasks/P17-ios-and-macos-delivery.md); follow-up [P17-bdd](tasks/P17-bdd-ios-and-macos-delivery.md)
+- [P00 Simplicity and reuse verification skill](tasks/P00-simplicity-and-reuse-verification.md); inline spec [P00-bdd](tasks/P00-bdd-simplicity-and-reuse-verification.md)
+- [P01 Monorepo, architecture import and protected first merge](tasks/P01-monorepo-and-architecture-import.md); inline spec [P01-bdd](tasks/P01-bdd-monorepo-and-architecture-import.md)
+- [P01a Performance reports of each repository](tasks/P01a-performance-reports-for-every-repository.md), in `unpolar-performance`; inline spec [P01a-bdd](tasks/P01a-bdd-performance-reports-for-every-repository.md)
+- [P02 R1 component layout and owners](tasks/P02-r1-component-layout.md); inline spec [P02-bdd](tasks/P02-bdd-r1-component-layout.md)
+- [P03 Locked generic skills and discovery](tasks/P03-skill-lock-and-discovery.md); inline spec [P03-bdd](tasks/P03-bdd-skill-lock-and-discovery.md)
+- [P03a Verification skills review through POL-01](tasks/P03a-verification-skill-immutability.md); inline spec [P03a-bdd](tasks/P03a-bdd-verification-skill-immutability.md)
+- [P03b Architecture-diagram verification skill](tasks/P03b-architecture-diagram-skill.md); inline spec [P03b-bdd](tasks/P03b-bdd-architecture-diagram-skill.md)
+- [P03c Performance report skill for the product repository](tasks/P03c-product-performance-report-skill.md); inline spec [P03c-bdd](tasks/P03c-bdd-product-performance-report-skill.md)
+- [P06 Root readability and complexity review](tasks/P06-readability-review-skill.md); inline spec [P06-bdd](tasks/P06-bdd-readability-review-skill.md)
+- [P07 Component changelogs](tasks/P07-component-changelogs.md); inline spec [P07-bdd](tasks/P07-bdd-component-changelogs.md)
+- [P08 Changelog-to-scenario coverage (native tests)](tasks/P08-changelog-scenario-coverage.md); inline spec [P08-bdd](tasks/P08-bdd-changelog-scenario-coverage.md)
+- [007 Reproducible bootstrap](tasks/007-reproducible-bootstrap.md); inline spec [007-bdd](tasks/007-bdd-reproducible-bootstrap.md)
+- [017a Device-lab and signing-worker readiness](tasks/017a-device-lab-readiness.md) (parallel branch); inline spec [017a-bdd](tasks/017a-bdd-device-lab-readiness.md)
+- [018 App and extension skeletons](tasks/018-apple-target-skeletons.md); inline spec [018-bdd](tasks/018-bdd-apple-target-skeletons.md)
+- [P09 Device performance history](tasks/P09-device-performance-history.md); inline spec [P09-bdd](tasks/P09-bdd-device-performance-history.md)
+- [P10 Per-app UX verification](tasks/P10-per-app-ux-verification.md); inline spec [P10-bdd](tasks/P10-bdd-per-app-ux-verification.md)
+- [P11 Typography tokens and visual-check](tasks/P11-typography-tokens-and-visual-check.md); inline spec [P11-bdd](tasks/P11-bdd-typography-tokens-and-visual-check.md)
+- [P12 Per-app visual review](tasks/P12-per-app-visual-review.md); inline spec [P12-bdd](tasks/P12-bdd-per-app-visual-review.md)
+- [P14 Shared checks and hooks](tasks/P14-shared-checks-and-hooks.md); inline spec [P14-bdd](tasks/P14-bdd-shared-checks-and-hooks.md)
+- [P15 Buildkite evidence gates](tasks/P15-buildkite-evidence-gates.md); inline spec [P15-bdd](tasks/P15-bdd-buildkite-evidence-gates.md)
+- [P16 Release manifest and notes](tasks/P16-release-manifest-and-notes.md); inline spec [P16-bdd](tasks/P16-bdd-release-manifest-and-notes.md)
+- [P17 iOS and macOS delivery pipelines](tasks/P17-ios-and-macos-delivery.md); inline spec [P17-bdd](tasks/P17-bdd-ios-and-macos-delivery.md)
+- Withdrawn by [ADR-0064](../adr/0064-architecture-review-hardening.md): [P04](tasks/P04-feature-drift-skills.md) ([P04-bdd](tasks/P04-bdd-feature-drift-skills.md)), [P05](tasks/P05-platform-drift-skills.md) ([P05-bdd](tasks/P05-bdd-platform-drift-skills.md)), [P13](tasks/P13-trail-verification-gate.md) ([P13-bdd](tasks/P13-bdd-trail-verification-gate.md))
 
 ### A. Architecture prerequisites
 
@@ -313,8 +284,8 @@ These run in the product repository after group P and edit `docs/architecture/`.
 
 - [008 Registry and R1 scope](tasks/008-registry-and-release-scope.md); follow-up [008-bdd](tasks/008-bdd-registry-and-release-scope.md)
 - [009 Affected-change selection](tasks/009-affected-change-selection.md); follow-up [009-bdd](tasks/009-bdd-affected-change-selection.md)
-- [010 Source-quality gates](tasks/010-source-quality-gates.md); follow-up [010-bdd](tasks/010-bdd-source-quality-gates.md)
-- [010a Zero-comment gate](tasks/010a-zero-comment-gate.md); follow-up [010a-bdd](tasks/010a-bdd-zero-comment-gate.md)
+- [010 Source-quality gates (including suppression bans and PERF-05)](tasks/010-source-quality-gates.md); inline spec [010-bdd](tasks/010-bdd-source-quality-gates.md)
+- Withdrawn by [ADR-0064](../adr/0064-architecture-review-hardening.md): [010a Zero-comment gate](tasks/010a-zero-comment-gate.md) ([010a-bdd](tasks/010a-bdd-zero-comment-gate.md))
 - [011 Hygiene and licensing](tasks/011-hygiene-and-licensing.md); follow-up [011-bdd](tasks/011-bdd-hygiene-and-licensing.md)
 - [012 Release-aware CI planning](tasks/012-release-aware-ci.md); follow-up [012-bdd](tasks/012-bdd-release-aware-ci.md)
 - [013 Protected paths and merge safeguards](tasks/013-protected-paths-and-merge-gates.md); follow-up [013-bdd](tasks/013-bdd-protected-paths-and-merge-gates.md)
@@ -349,23 +320,23 @@ comparisons to collection workloads before collection-core work proceeds.
 - [031 Protected App Group storage](tasks/031-protected-app-group-storage.md); follow-up [031-bdd](tasks/031-bdd-protected-app-group-storage.md)
 - [032 Consent state and record](tasks/032-consent-state-and-record.md); follow-up [032-bdd](tasks/032-bdd-consent-state-and-record.md)
 
-### E. Controls
+### E. Controls and app shell
 
-- [036a Sites repository and the SitePlugin contract](tasks/036a-sites-repository.md), in the sites repository; follow-up [036a-bdd](tasks/036a-bdd-sites-repository.md)
-- [036b Sites architecture-diagram skill](tasks/036b-sites-architecture-diagram-skill.md), in the sites repository; follow-up [036b-bdd](tasks/036b-bdd-sites-architecture-diagram-skill.md)
-- [037 Site catalog generation](tasks/037-site-catalog-generation.md); follow-up [037-bdd](tasks/037-bdd-site-catalog-generation.md)
-- [038 Preference revisions and status](tasks/038-preference-revisions-and-status.md); follow-up [038-bdd](tasks/038-bdd-preference-revisions-and-status.md)
-- [039 Extension popup](tasks/039-extension-popup.md); follow-up [039-bdd](tasks/039-bdd-extension-popup.md)
-- [040 App site settings](tasks/040-app-site-settings.md); follow-up [040-bdd](tasks/040-bdd-app-site-settings.md)
-- [041 Agreement and withdrawal UI](tasks/041-agreement-and-withdrawal-ui.md); follow-up [041-bdd](tasks/041-bdd-agreement-and-withdrawal-ui.md)
-- [042 Page activation and refresh](tasks/042-page-activation-and-refresh.md); follow-up [042-bdd](tasks/042-bdd-page-activation-and-refresh.md)
+- [036a SitePlugin contract and plugin.json schema in `features/content-filtering/sites/`](tasks/036a-sites-repository.md); inline spec [036a-bdd](tasks/036a-bdd-sites-repository.md)
+- [037 Site catalog generation](tasks/037-site-catalog-generation.md); inline spec [037-bdd](tasks/037-bdd-site-catalog-generation.md)
+- [038 Preference revisions and status](tasks/038-preference-revisions-and-status.md); inline spec [038-bdd](tasks/038-bdd-preference-revisions-and-status.md)
+- [039 Extension popup](tasks/039-extension-popup.md); inline spec [039-bdd](tasks/039-bdd-extension-popup.md)
+- [040 App site settings](tasks/040-app-site-settings.md); inline spec [040-bdd](tasks/040-bdd-app-site-settings.md)
+- [041 Agreement and withdrawal UI](tasks/041-agreement-and-withdrawal-ui.md); inline spec [041-bdd](tasks/041-bdd-agreement-and-withdrawal-ui.md)
+- [041a App shell, Safari setup guide, model-prep UX and local reset](tasks/041a-app-shell-setup-and-reset.md)
+- [042 Page activation and refresh](tasks/042-page-activation-and-refresh.md); inline spec [042-bdd](tasks/042-bdd-page-activation-and-refresh.md)
 
-### F. X and Instagram
+### F. X and Instagram (extraction and pre-inference isolation)
 
-- [044 Bounded observation](tasks/044-bounded-browser-observation.md); follow-up [044-bdd](tasks/044-bdd-bounded-browser-observation.md)
-- [045 X and Instagram extraction and identity](tasks/045-x-extraction-and-identity.md), in the sites repository; follow-up [045-bdd](tasks/045-bdd-x-extraction-and-identity.md)
-- [045a Bundle X and Instagram](tasks/045a-bundle-x-plugin.md); follow-up [045a-bdd](tasks/045a-bdd-bundle-x-plugin.md)
-- [050 X/Instagram isolation and failure behavior](tasks/050-x-lifecycle-failures.md); follow-up [050-bdd](tasks/050-bdd-x-lifecycle-failures.md)
+- [044 Bounded observation](tasks/044-bounded-browser-observation.md); inline spec [044-bdd](tasks/044-bdd-bounded-browser-observation.md)
+- [045 X and Instagram extraction and identity](tasks/045-x-extraction-and-identity.md), in `features/content-filtering/sites/`; inline spec [045-bdd](tasks/045-bdd-x-extraction-and-identity.md)
+- [045a Bundle X and Instagram](tasks/045a-bundle-x-plugin.md); inline spec [045a-bdd](tasks/045a-bdd-bundle-x-plugin.md)
+- [050 X and Instagram pre-inference lifecycle and isolation](tasks/050-x-lifecycle-failures.md); inline spec [050-bdd](tasks/050-bdd-x-lifecycle-failures.md)
 
 ### G. Data UI
 
@@ -373,29 +344,31 @@ All three cards are deferred; see [Deferred until after the talk](#deferred-unti
 
 ### I. Inference, filters and models
 
-- [066c Inference repository and its pipeline](tasks/066c-inference-repository.md), in the inference repository; follow-up [066c-bdd](tasks/066c-bdd-inference-repository.md)
-- [066d Inference architecture-diagram skill](tasks/066d-inference-architecture-diagram-skill.md), in the inference repository; follow-up [066d-bdd](tasks/066d-bdd-inference-architecture-diagram-skill.md)
-- [066g Inference performance report skill](tasks/066g-inference-performance-report-skill.md), in the inference repository; follow-up [066g-bdd](tasks/066g-bdd-inference-performance-report-skill.md)
-- [066 Model artifact contract](tasks/066-model-artifact-contract.md), in the inference repository; follow-up [066-bdd](tasks/066-bdd-model-artifact-contract.md)
-- [066a Published and tagged model import contract](tasks/066a-published-model-import-contract.md), in the inference repository; follow-up [066a-bdd](tasks/066a-bdd-published-model-import-contract.md)
-- [067 Format-2 runtime and readout](tasks/067-format2-runtime-and-readout.md), in the inference repository; follow-up [067-bdd](tasks/067-bdd-format2-runtime-and-readout.md)
-- [068 Tokenizer binding](tasks/068-tokenizer-binding.md), in the inference repository; follow-up [068-bdd](tasks/068-bdd-tokenizer-binding.md)
-- [069 Runtime build and envelope](tasks/069-runtime-build-and-envelope.md), in the inference repository; follow-up [069-bdd](tasks/069-bdd-runtime-build-and-envelope.md)
-- [069a Inference metrics history](tasks/069a-inference-metrics-history.md), in the inference repository; follow-up [069a-bdd](tasks/069a-bdd-inference-metrics-history.md)
-- [070 Artifact preparation and the stamp](tasks/070-artifact-preparation-and-stamp.md), in the inference repository; follow-up [070-bdd](tasks/070-bdd-artifact-preparation-and-stamp.md)
-- [071 iOS default and its divergence](tasks/071-ios-default-derivation.md), in the inference repository since 2026-12-06; follow-up [071-bdd](tasks/071-bdd-ios-default-derivation.md)
-- [072 Engine decisions and state reuse](tasks/072-inference-port-and-state-reuse.md), in the inference repository; follow-up [072-bdd](tasks/072-bdd-inference-port-and-state-reuse.md)
-- [072a Pin the engine and serve the port](tasks/072a-pin-engine-and-serve-port.md); follow-up [072a-bdd](tasks/072a-bdd-pin-engine-and-serve-port.md)
-- [073 Filters, their limits and the filter gate](tasks/073-filters-and-filter-gates.md); follow-up [073-bdd](tasks/073-bdd-filters-and-filter-gates.md)
-- [073a One filter per domain and latency metric](tasks/073a-filter-cap-and-latency-metric.md); follow-up [073a-bdd](tasks/073a-bdd-filter-cap-and-latency-metric.md)
-- [074 Filter editor, starter library and Try it](tasks/074-filter-editor-and-try-it.md); follow-up [074-bdd](tasks/074-bdd-filter-editor-and-try-it.md)
-- [075 Dim and reveal under the user's control](tasks/075-dim-reveal-and-presentation.md); follow-up [075-bdd](tasks/075-bdd-dim-reveal-and-presentation.md)
-- [076 Memory guard and governor](tasks/076-memory-guard-and-governor.md); follow-up [076-bdd](tasks/076-bdd-memory-guard-and-governor.md)
-- [078 Qualifying tier of the decision-runtime spike](tasks/078-decision-runtime-qualification.md), in the inference repository; follow-up [078-bdd](tasks/078-bdd-decision-runtime-qualification.md)
-- [078a Measure every push on the floor devices and chart each metric](tasks/078a-measure-every-push.md), in the inference repository; follow-up [078a-bdd](tasks/078a-bdd-measure-every-push.md)
-- [078b Publish a DecisionKit release from every green main](tasks/078b-release-from-every-green-main.md), in the inference repository; follow-up [078b-bdd](tasks/078b-bdd-release-from-every-green-main.md)
-- [078c Take each engine release in the app](tasks/078c-take-each-engine-release.md); follow-up [078c-bdd](tasks/078c-bdd-take-each-engine-release.md)
-- [079 Inference performance and the scroll session](tasks/079-inference-performance-qualification.md); follow-up [079-bdd](tasks/079-bdd-inference-performance-qualification.md)
+- [066c Inference repository and its pipeline](tasks/066c-inference-repository.md), in `unpolar-inference`; inline spec [066c-bdd](tasks/066c-bdd-inference-repository.md)
+- [066d Inference architecture-diagram skill](tasks/066d-inference-architecture-diagram-skill.md), in `unpolar-inference`; inline spec [066d-bdd](tasks/066d-bdd-inference-architecture-diagram-skill.md)
+- [066g Inference performance report skill](tasks/066g-inference-performance-report-skill.md), in `unpolar-inference`; inline spec [066g-bdd](tasks/066g-bdd-inference-performance-report-skill.md)
+- [066 Model artifact contract](tasks/066-model-artifact-contract.md), in `unpolar-inference`; inline spec [066-bdd](tasks/066-bdd-model-artifact-contract.md)
+- [066a Published and tagged model import contract](tasks/066a-published-model-import-contract.md), in `unpolar-inference`; inline spec [066a-bdd](tasks/066a-bdd-published-model-import-contract.md)
+- [069 Runtime build and envelope](tasks/069-runtime-build-and-envelope.md), in `unpolar-inference`; inline spec [069-bdd](tasks/069-bdd-runtime-build-and-envelope.md)
+- [069a Inference metrics history](tasks/069a-inference-metrics-history.md), in `unpolar-inference`; inline spec [069a-bdd](tasks/069a-bdd-inference-metrics-history.md)
+- [067 Format-2 runtime and readout](tasks/067-format2-runtime-and-readout.md), in `unpolar-inference`; inline spec [067-bdd](tasks/067-bdd-format2-runtime-and-readout.md)
+- [068 Tokenizer binding and vocab-only token counter](tasks/068-tokenizer-binding.md), in `unpolar-inference`; inline spec [068-bdd](tasks/068-bdd-tokenizer-binding.md)
+- [070 Artifact preparation and the stamp](tasks/070-artifact-preparation-and-stamp.md), in `unpolar-inference`; inline spec [070-bdd](tasks/070-bdd-artifact-preparation-and-stamp.md)
+- [072 Engine decisions, prefix session and state reuse](tasks/072-inference-port-and-state-reuse.md), in `unpolar-inference`; inline spec [072-bdd](tasks/072-bdd-inference-port-and-state-reuse.md)
+- [071 iOS default and its divergence](tasks/071-ios-default-derivation.md), in `unpolar-inference`; inline spec [071-bdd](tasks/071-bdd-ios-default-derivation.md)
+- [078 Qualifying tier of the decision-runtime spike](tasks/078-decision-runtime-qualification.md), in `unpolar-inference`; inline spec [078-bdd](tasks/078-bdd-decision-runtime-qualification.md)
+- [078a Measure on the floor devices and chart each metric](tasks/078a-measure-every-push.md), in `unpolar-inference`; inline spec [078a-bdd](tasks/078a-bdd-measure-every-push.md)
+- [078b Publish a DecisionKit release from every green main](tasks/078b-release-from-every-green-main.md), in `unpolar-inference`; inline spec [078b-bdd](tasks/078b-bdd-release-from-every-green-main.md)
+- [071a Fetch, verify and bundle platform default models (MODEL-02)](tasks/071a-fetch-and-bundle-default-models.md)
+- [072a Pin the engine and serve decisions through the port](tasks/072a-pin-engine-and-serve-port.md); inline spec [072a-bdd](tasks/072a-bdd-pin-engine-and-serve-port.md)
+- [073 Filters, persistence, PromptFitPort and the filter gate](tasks/073-filters-and-filter-gates.md); inline spec [073-bdd](tasks/073-bdd-filters-and-filter-gates.md)
+- [073a One filter per domain and latency metric](tasks/073a-filter-cap-and-latency-metric.md); inline spec [073a-bdd](tasks/073a-bdd-filter-cap-and-latency-metric.md)
+- [074 Filter editor, starter library and Try it](tasks/074-filter-editor-and-try-it.md); inline spec [074-bdd](tasks/074-bdd-filter-editor-and-try-it.md)
+- [075 Dim, reveal and combined revision refresh](tasks/075-dim-reveal-and-presentation.md); inline spec [075-bdd](tasks/075-bdd-dim-reveal-and-presentation.md)
+- [050b X and Instagram inference, dimming and global-disablement isolation](tasks/050b-x-instagram-inference-isolation.md)
+- [076 Memory guard and governor](tasks/076-memory-guard-and-governor.md); inline spec [076-bdd](tasks/076-bdd-memory-guard-and-governor.md)
+- [078c Take each engine release in the app](tasks/078c-take-each-engine-release.md); inline spec [078c-bdd](tasks/078c-bdd-take-each-engine-release.md)
+- [079 Inference performance and the scroll session](tasks/079-inference-performance-qualification.md); inline spec [079-bdd](tasks/079-bdd-inference-performance-qualification.md)
 
 ### J. Imported sites
 
@@ -422,10 +395,11 @@ collected data belongs to the R2 Premium track, starting with
 - [061 User guide and verification runbook](tasks/061-user-guide-and-runbook.md); follow-up [061-bdd](tasks/061-bdd-user-guide-and-runbook.md)
 - [061a Project website](tasks/061a-project-website.md); follow-up [061a-bdd](tasks/061a-bdd-project-website.md)
 - [061b Shared house style](tasks/061b-shared-house-style.md); follow-up [061b-bdd](tasks/061b-bdd-shared-house-style.md)
-- [062 Legal and store declarations](tasks/062-legal-and-store-declarations.md); follow-up [062-bdd](tasks/062-bdd-legal-and-store-declarations.md)
-- [063 R1 release-scope validation](tasks/063-sealed-release-pipeline.md); follow-up [063-bdd](tasks/063-bdd-sealed-release-pipeline.md)
-- [064 Exact-candidate review](tasks/064-exact-candidate-review.md); follow-up [064-bdd](tasks/064-bdd-exact-candidate-review.md)
-- [065 Authorized release](tasks/065-authorized-release.md); follow-up [065-bdd](tasks/065-bdd-authorized-release.md)
+- [062 Legal and store declarations](tasks/062-legal-and-store-declarations.md); inline spec [062-bdd](tasks/062-bdd-legal-and-store-declarations.md)
+- [062a App Store metadata, localized screenshots and App Review Notes](tasks/062a-store-metadata-and-review-notes.md)
+- [063 R1 release-scope validation](tasks/063-sealed-release-pipeline.md); inline spec [063-bdd](tasks/063-bdd-sealed-release-pipeline.md)
+- [064 Exact-candidate review](tasks/064-exact-candidate-review.md); inline spec [064-bdd](tasks/064-bdd-exact-candidate-review.md)
+- [065 Authorized release](tasks/065-authorized-release.md); inline spec [065-bdd](tasks/065-bdd-authorized-release.md)
 
 ## Deferred until after the talk
 
@@ -466,6 +440,7 @@ they will need when that release is planned.
 - Withdrawn by [ADR-0063](../adr/0063-icloud-syncs-only-collected-data.md): [083 Sync port, CloudKit adapter and the sync setting](tasks/083-sync-port-and-cloudkit.md); follow-up [083-bdd](tasks/083-bdd-sync-port-and-cloudkit.md)
 - Withdrawn by [ADR-0059](../adr/0059-r2-capture-sync-and-free-model-import.md): [084 Configuration merge, history and restore](tasks/084-configuration-merge-and-history.md); follow-up [084-bdd](tasks/084-bdd-configuration-merge-and-history.md)
 - Withdrawn by [ADR-0059](../adr/0059-r2-capture-sync-and-free-model-import.md): [085 Sync settings, configuration history UI and the two-device journeys](tasks/085-sync-settings-and-two-device-journeys.md); follow-up [085-bdd](tasks/085-bdd-sync-settings-and-two-device-journeys.md)
+- Deferred by [ADR-0064](../adr/0064-architecture-review-hardening.md) (`unpolar-sites` folded into `et/unpolar/unpolar` for R1): [036b Sites architecture-diagram skill](tasks/036b-sites-architecture-diagram-skill.md); inline spec [036b-bdd](tasks/036b-bdd-sites-architecture-diagram-skill.md)
 - [059 Collection performance qualification](tasks/059-collection-performance-qualification.md); follow-up [059-bdd](tasks/059-bdd-collection-performance-qualification.md)
 
 ## R1 completion
@@ -473,7 +448,7 @@ they will need when that release is planned.
 Use the authoritative [R1 scope](../25-roadmap.md#254-releases-after-bootstrap)
 and its [applicable gates](../20-enforcement.md#203-gate-catalog), not a second
 definition here. Tasks 064 and 065 distinguish a verified candidate from an
-actually authorized and completed release. Card 065-bdd, the last card,
-then verifies the released install with Gherkin scenarios. Missing hardware, unresolved R1
+actually authorized and completed release; card 065 includes its inline
+post-release verification scenarios (`065-bdd`). Missing hardware, unresolved R1
 behavior, unavailable mandatory checks or missing owner approval leave the
 relevant task blocked. R2 findings do not become R1 work by proximity.

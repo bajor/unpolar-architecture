@@ -2,54 +2,54 @@
 id: "050"
 trail: F
 repository: et/unpolar/unpolar
-depends_on: ["045a-bdd"]
+depends_on: ["045a"]
 status: Planned
 ---
-# 050. Harden X and Instagram lifecycle and isolation
+# 050. Harden X and Instagram pre-inference lifecycle and isolation
 
-**[design choice]** Add missing boundary regressions without duplicating the
-existing suite. R1 verifies inference and presentation, with no collection.
+**[design choice, split 2026-12-10]** Harden extraction, observation,
+permission-loss and `Degraded` isolation across X and Instagram before
+inference exists. End-to-end inference, active-filter, dim/reveal and
+global-disablement isolation run in [task 050b](050b-x-instagram-inference-isolation.md)
+after task 075; runbook updates belong to [task 061](061-user-guide-and-runbook.md).
 
 ## Read first
 
 - [Agent protocol](../agent-protocol.md)
 - [R1 plugins](../../adr/0062-r1-bundles-x-and-instagram.md)
+- [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decisions 12 and 13)
 - [Plugin resilience](../../06-plugin-architecture.md#compatibility-and-resilience)
 - [Failure authority](../../07-module-catalog-contracts.md#state-machines-and-side-effect-authority)
-- [Activation and scheduling](../../30-inference-placement.md#active-tab-scheduling)
 
 ## Deliver
 
 1. Audit coverage, then exercise both plugins for SPA navigation, back/forward,
-   text edits, node recycling, multiple tabs/windows and permission loss.
-   Reuse task 020a's isolated fixtures; no real post content enters evidence.
-2. Reproduce background/native termination and app-side withdrawal/disablement
-   during pending inference. A stale result must never dim another item,
-   site or session. Preserve the supported private/profile contract.
-3. With both sites open and a filter active on each domain, prove independent
-   switches, Safari access and degraded status, in both directions. An off,
-   denied or degraded site does no content work while the other can still
-   infer and dim when its tab is active. Global disablement reveals both
-   sites and prevents new inference; it invalidates pending presentation.
-4. Repair shared root causes in the owning feature; keep plugin degradation
-   local and update the runbook's supported/unsupported cases for each site.
+   text edits, virtualized node recycling (visual `boundingClientRect.top`
+   ordering), multiple tabs/windows and permission loss on task 020a's isolated
+   fixtures (no real post content enters evidence).
+2. Reproduce background/native termination and app-side consent withdrawal or
+   site disablement during active observation. Verify stale extraction
+   snapshots are dropped cleanly and the supported private/profile contract holds.
+3. With both X and Instagram open, prove independent switches, Safari access,
+   Instagram `EmptyText`/out-of-scope handling and `Degraded` status in both
+   directions: an off, denied or degraded site does zero content work while the
+   other continues observing normally.
+4. Repair shared root causes in `content-filtering` and keep plugin degradation
+   strictly local.
 
 ## Verification and evidence
 
-SITE-01, SMK-01 and PERF-06: use distinct fixture texts and filters on X and
-Instagram, including identical source-local IDs on different sites. Assert
-that replies and dim/reveal affect only their original identity/session,
-that an inactive tab submits no work, and that failures remain local.
-Run the shared lifecycle cases once per plugin, with bounded cleanup and
-truthful status. The deferred collection journeys in task 082a remain later work.
+SITE-01 and SMK-01: use distinct X and Instagram fixtures including identical
+source-local IDs on different sites. Assert observations never cross sites or
+sessions, inactive tabs submit no work, and failures remain local.
 
 ## Stop conditions
 
-Do not add global retry loops, retain raw page snapshots for diagnostics,
-mask unsupported extraction as success or build collection for these cases.
+Do not add global retry loops, retain raw page snapshots for diagnostics, mask
+unsupported extraction as success or depend on inference/filters (those run in
+task 050b).
 
 ## Acceptance
 
-Both R1 plugins have reproducible lifecycle fault coverage and independent
-activation and failure boundaries; late work cannot cross sites or sessions,
-and global disablement stops both.
+Both R1 plugins have reproducible pre-inference lifecycle fault coverage and
+independent activation and failure boundaries across X and Instagram.

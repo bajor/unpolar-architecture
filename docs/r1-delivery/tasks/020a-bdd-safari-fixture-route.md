@@ -2,11 +2,14 @@
 id: "020a-bdd"
 trail: C
 repository: et/unpolar/unpolar
-depends_on: ["020a"]
+depends_on: []
 verifies: "020a"
-status: Planned
+status: Merged
+merged_into: "020a"
 ---
 # 020a-bdd. Gherkin scenarios for 020a: Isolated Safari fixture access
+
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `020a` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `020a`'s PR rather than as a separate blocking `-bdd` PR.
 
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [020a](020a-safari-fixture-route.md) gives real Safari a

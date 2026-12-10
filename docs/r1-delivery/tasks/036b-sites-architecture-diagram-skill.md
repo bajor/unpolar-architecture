@@ -2,10 +2,13 @@
 id: "036b"
 trail: E
 repository: et/unpolar/unpolar-sites
-depends_on: ["036a-bdd"]
-status: Planned
+depends_on: []
+status: Deferred
+release: R2-or-later
 ---
 # 036b. Architecture-diagram verification skill for the sites repository
+
+**[deferred, 2026-12-10 UTC]** Deferred to R2 by [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16): `unpolar-sites` folds into `et/unpolar/unpolar` (`features/content-filtering/sites/`) for R1, covered by `P03b`. Do not execute this card in R1.
 
 **[user requirement, 2026-11-27 UTC]** Right after the repository is created,
 generate its architecture-diagram verification skill with the vendored

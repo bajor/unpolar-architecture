@@ -7,10 +7,11 @@ status: Planned
 ---
 # P07. Give each R1 component a changelog and require entries before a trail
 
-**[user requirement, 2026-11-18]** The iOS app, the macOS app, the training
-pipeline and every other R1 component have their own changelog. A root skill
-requires each new capability to have an entry in every component whose behavior
-it changes before a trail is created.
+**[user requirement, 2026-11-18; amended 2026-12-06 by ADR-0055]** The iOS app,
+the macOS app and every other active R1 component have their own changelog. A
+root skill requires each new capability to have an entry in every component
+whose behavior it changes before a trail is created. (The training pipeline
+adds its changelog when R2+ Premium training starts.)
 
 ## Read first
 
@@ -35,8 +36,9 @@ it changes before a trail is created.
    no-behavior-change declaration naming the module and a reason in one
    location the check reads. It rejects malformed entries, duplicate IDs and
    edits to released sections. A module's own Markdown, changelog and skills,
-   and every file of a `docs` module, including the evidence modules of tasks
-   P09 and P13, need no entry; that exemption list is tested.
+   and every file of a `docs` module, including the performance evidence module
+   of task P09, need no entry; that exemption list is tested. (Task P13's
+   `verification/history/` is withdrawn by ADR-0064.)
 3. Add the root skill `.agents/skills/changelog-entry/SKILL.md`. Before a
    trail, it names the capability, finds every component whose behavior
    changes (owned changed files, plus dependents whose behavior changes, from

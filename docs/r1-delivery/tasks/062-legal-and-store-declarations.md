@@ -2,7 +2,7 @@
 id: "062"
 trail: H
 repository: et/unpolar/unpolar
-depends_on: ["061a-bdd"]
+depends_on: ["061b"]
 status: Planned
 ---
 # 062. Reconcile legal documents and store declarations
