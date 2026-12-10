@@ -1,0 +1,566 @@
+#!/usr/bin/env python3
+"""Verify unpolar-architecture links, specs, REQs, R1 backlog DAG, and pre-implementation walls."""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+
+IGNORED_DIRS = {".git", "node_modules", ".build", ".swiftpm"}
+R2_ONLY_GATES = {
+    "DEC-03",
+    "MODEL-06",
+    "MODEL-07",
+    "MODEL-09",
+    "SITE-02",
+    "PRIV-01",
+    "CON-02",
+    "SEC-02",
+    "CFG-01",
+}
+WITHDRAWN_ACTIVE_TASK_PATTERNS = [
+    (re.compile(r"\bmake\s+check-scenarios\b"), "references retired `make check-scenarios` command"),
+    (re.compile(r"(?<!no\s)(?<!without\s)(?<!not\s)\bGherkin\s+\.feature\b", re.I), "requires external Gherkin .feature runner"),
+    (re.compile(r"(?<!never\s)(?<!do not\s)(?<!don't\s)(?<!not\s)\barchive\s+(?:this\s+repository|`?unpolar-architecture`?)", re.I), "implies archiving unpolar-architecture (violates ADR-0067)"),
+]
+# Explicit REQs defined in docs/02 that remain R2-or-later / Premium-only or optional until after DSS 2027.
+# Verified against docs/02-product-business-architecture.md & ADR-0055/0058/0063.
+R2_ONLY_REQS = {
+    "REQ-COLLECTION-CHOICE",
+    "REQ-DATA-VISIBILITY",
+    "REQ-DETERMINISTIC-INFERENCE",
+    "REQ-ENCRYPTED-TRANSIT",
+    "REQ-IMPORTED-SITES",
+    "REQ-MEASURED-RELEASE",
+    "REQ-MINUS-UNDO",
+    "REQ-MODEL-COMPARISON",
+    "REQ-PERSONAL-OPTIN",
+    "REQ-PII-REDACTION",
+    "REQ-PREMIUM-DATA-TRAINING",
+    "REQ-PREMIUM-MODEL-HISTORY",
+    "REQ-PREMIUM-SAME-TOOLS",
+    "REQ-SYSTEM-LABELING",
+    "REQ-TRANSFER-CONSENT",
+    "REQ-USER-MODELS",
+}
+IGNORED_SYNTHETIC_REQS = {
+    "REQ-MISSING",
+    "REQ-UNKNOWN",
+    "REQ-EXAMPLE",
+    "REQ-FAKE",
+}
+
+
+def github_slug(heading: str) -> str:
+    """Compute GitHub-compatible Markdown heading anchor slug."""
+    text = heading.strip().lower()
+    # Remove inline markdown links [label](url) -> label
+    text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
+    # Remove backticks and emphasis markers
+    text = text.replace("`", "").replace("*", "").replace("_", "")
+    # Keep alphanumeric, spaces, and hyphens (GitHub strips punctuation like . , : / ( ) ')
+    cleaned = re.sub(r"[^a-z0-9\- ]", "", text)
+    return cleaned.replace(" ", "-")
+
+
+def strip_code_and_inline_code(text: str) -> str:
+    """Blank out fenced code blocks and inline code spans while preserving line numbers."""
+    lines = text.splitlines()
+    out: list[str] = []
+    in_fence = False
+    fence_char = ""
+    for line in lines:
+        stripped = line.lstrip()
+        m_fence = re.match(r"^(```+|~~~+)", stripped)
+        if m_fence:
+            marker = m_fence.group(1)
+            if not in_fence:
+                in_fence = True
+                fence_char = marker[0]
+            elif stripped.startswith(fence_char * 3):
+                in_fence = False
+                fence_char = ""
+            out.append("")
+            continue
+        if in_fence:
+            out.append("")
+            continue
+        # Replace inline code spans with spaces of same length to keep line context clean
+        clean_line = re.sub(r"`[^`]*`", "", line)
+        out.append(clean_line)
+    return "\n".join(out)
+
+
+def collect_headings(md_path: Path) -> set[str]:
+    """Return all valid heading anchors (and explicit HTML anchor IDs) in a Markdown file."""
+    text = md_path.read_text(encoding="utf-8")
+    anchors: set[str] = set()
+    counts: dict[str, int] = {}
+    in_fence = False
+    for line in text.splitlines():
+        if re.match(r"^\s*(```|~~~)", line):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        m_h = re.match(r"^#{1,6}\s+(.+?)\s*#*$", line)
+        if m_h:
+            slug = github_slug(m_h.group(1))
+            if slug:
+                n = counts.get(slug, 0)
+                counts[slug] = n + 1
+                anchors.add(slug if n == 0 else f"{slug}-{n}")
+        for m_id in re.finditer(r"""<a\s+[^>]*(?:id|name)=["']([^"']+)["']""", line):
+            anchors.add(m_id.group(1))
+    return anchors
+
+
+def iter_markdown_files(root: Path) -> list[Path]:
+    files: list[Path] = []
+    for p in sorted(root.rglob("*.md")):
+        if any(part in IGNORED_DIRS for part in p.parts):
+            continue
+        files.append(p)
+    return files
+
+
+def check_doctor(root: Path) -> dict[str, Any]:
+    errors: list[str] = []
+    checks: dict[str, Any] = {
+        "python": sys.version.split()[0],
+        "ruby": shutil.which("ruby"),
+        "git": shutil.which("git"),
+    }
+    if not checks["ruby"]:
+        errors.append("Missing required `ruby` executable for YAML parsing.")
+    else:
+        proc = subprocess.run(
+            ["ruby", "-ryaml", "-e", "puts Psych::VERSION"],
+            capture_output=True,
+            text=True,
+        )
+        if proc.returncode != 0:
+            errors.append(f"Ruby YAML library unavailable: {proc.stderr.strip()}")
+        else:
+            checks["ruby_psych"] = proc.stdout.strip()
+    if not checks["git"]:
+        errors.append("Missing `git` executable.")
+    for req_file in [
+        "AGENTS.md",
+        "docs/02-product-business-architecture.md",
+        "docs/20-enforcement.md",
+        "docs/r1-delivery/README.md",
+        ".agents/skills/implement-next-r1-ticket/scripts/next_ticket.py",
+    ]:
+        if not (root / req_file).exists():
+            errors.append(f"Missing required repository file: {req_file}")
+    return {"status": "ok" if not errors else "fail", "details": checks, "errors": errors}
+
+
+def check_links(root: Path) -> dict[str, Any]:
+    errors: list[str] = []
+    heading_cache: dict[Path, set[str]] = {}
+    link_count = 0
+    md_files = iter_markdown_files(root)
+
+    for md in md_files:
+        raw = md.read_text(encoding="utf-8")
+        cleaned = strip_code_and_inline_code(raw)
+        rel_src = md.relative_to(root)
+        for lineno, line in enumerate(cleaned.splitlines(), 1):
+            for m in re.finditer(r"!?\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)", line):
+                target = m.group(1)
+                if re.match(r"^(https?://|mailto:|file://|conversation://|<https?://)", target):
+                    continue
+                link_count += 1
+                if target.startswith("#"):
+                    dest_file = md.resolve()
+                    anchor = target[1:]
+                else:
+                    if "#" in target:
+                        rel_part, anchor = target.split("#", 1)
+                    else:
+                        rel_part, anchor = target, ""
+                    dest_file = (md.parent / rel_part).resolve()
+                if not dest_file.exists():
+                    errors.append(f"{rel_src}:{lineno}: broken relative link `{target}`")
+                    continue
+                if anchor and dest_file.suffix.lower() == ".md":
+                    if dest_file not in heading_cache:
+                        heading_cache[dest_file] = collect_headings(dest_file)
+                    if anchor not in heading_cache[dest_file]:
+                        errors.append(f"{rel_src}:{lineno}: broken anchor `#{anchor}` in `{dest_file.relative_to(root)}` (from `{target}`)")
+    return {
+        "status": "ok" if not errors else "fail",
+        "files_checked": len(md_files),
+        "links_checked": link_count,
+        "errors": errors,
+    }
+
+
+def extract_defined_reqs(docs02: Path) -> set[str]:
+    text = docs02.read_text(encoding="utf-8")
+    defined: set[str] = set()
+    # Authoritative definitions live in docs/02 REQ table rows: `| REQ-FOO | ... |`
+    for line in text.splitlines():
+        m = re.match(r"^\|\s*`?(REQ-[A-Z0-9-]+)`?\s*\|", line)
+        if m:
+            defined.add(m.group(1))
+    return defined
+
+
+def ruby_load_yaml(path: Path) -> Any:
+    proc = subprocess.run(
+        [
+            "ruby",
+            "-ryaml",
+            "-rjson",
+            "-e",
+            "data = YAML.safe_load(File.read(ARGV[0]), aliases: true); puts JSON.generate(data)",
+            str(path),
+        ],
+        capture_output=True,
+        text=True,
+    )
+    if proc.returncode != 0:
+        raise ValueError(proc.stderr.strip() or f"Failed to parse YAML {path}")
+    return json.loads(proc.stdout)
+
+
+def check_specs(root: Path) -> dict[str, Any]:
+    errors: list[str] = []
+    docs02 = root / "docs" / "02-product-business-architecture.md"
+    defined_reqs = extract_defined_reqs(docs02)
+    if not defined_reqs:
+        errors.append("Failed to parse any REQ-* definitions from docs/02-product-business-architecture.md.")
+
+    # 1. Check JSON files under docs/specs and .agents/
+    json_checked = 0
+    for p in sorted(list((root / "docs" / "specs").rglob("*.json")) + list((root / ".agents").rglob("*.json"))):
+        if any(part in IGNORED_DIRS for part in p.parts):
+            continue
+        json_checked += 1
+        try:
+            json.loads(p.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            errors.append(f"{p.relative_to(root)}: invalid JSON ({exc})")
+
+    # 2. Check YAML files under docs/specs/
+    yaml_checked = 0
+    for ext in ("*.yml", "*.yaml"):
+        for p in sorted((root / "docs" / "specs").rglob(ext)):
+            yaml_checked += 1
+            try:
+                ruby_load_yaml(p)
+            except ValueError as exc:
+                errors.append(f"{p.relative_to(root)}: invalid YAML ({exc})")
+
+    # 3. Line limit <= 1000, zero Mermaid, text blocks <= 80 cols, REQ-* check across docs/
+    md_files = iter_markdown_files(root)
+    for md in md_files:
+        rel = md.relative_to(root)
+        text = md.read_text(encoding="utf-8")
+        lines = text.splitlines()
+        if len(lines) > 1000:
+            errors.append(f"{rel}: {len(lines)} lines exceeds 1,000-line limit")
+
+        in_text_block = False
+        block_start = 0
+        for lineno, line in enumerate(lines, 1):
+            if re.match(r"^\s*```mermaid\b", line):
+                errors.append(f"{rel}:{lineno}: forbidden `mermaid` diagram block (Entire renders it as source text)")
+            elif re.match(r"^\s*```text\b", line):
+                in_text_block = True
+                block_start = lineno
+            elif in_text_block and re.match(r"^\s*```\s*$", line):
+                in_text_block = False
+            elif in_text_block and len(line) > 80:
+                errors.append(f"{rel}:{lineno} (text block L{block_start}): line length {len(line)} > 80 columns")
+
+        if rel.parts[0] == "docs":
+            cleaned = strip_code_and_inline_code(text)
+            for lineno, line in enumerate(cleaned.splitlines(), 1):
+                for req in re.findall(r"\b(REQ-[A-Z0-9-]+)\b", line):
+                    if req in IGNORED_SYNTHETIC_REQS:
+                        continue
+                    if req not in defined_reqs:
+                        errors.append(f"{rel}:{lineno}: undefined requirement ID `{req}` (not in docs/02 REQ table)")
+
+    return {
+        "status": "ok" if not errors else "fail",
+        "defined_reqs": len(defined_reqs),
+        "json_checked": json_checked,
+        "yaml_checked": yaml_checked,
+        "md_checked": len(md_files),
+        "errors": errors,
+    }
+
+
+def parse_tasks_dir(tasks_dir: Path) -> dict[str, dict[str, Any]]:
+    tasks: dict[str, dict[str, Any]] = {}
+    for p in sorted(tasks_dir.glob("*.md")):
+        raw = p.read_text(encoding="utf-8")
+        m = re.match(r"^---\n(.*?)\n---\n(.*)$", raw, flags=re.S)
+        if not m:
+            continue
+        fm_raw = m.group(1)
+        fm: dict[str, Any] = {}
+        for line in fm_raw.splitlines():
+            if ":" in line:
+                k, v = line.split(":", 1)
+                fm[k.strip()] = v.strip().strip('"').strip("'")
+        deps_m = re.search(r"depends_on:\s*(.*)", fm_raw)
+        deps: list[str] = []
+        if deps_m:
+            raw_deps = deps_m.group(1).strip().strip("[]").strip()
+            if raw_deps:
+                deps = [d.strip().strip('"').strip("'") for d in raw_deps.split(",") if d.strip()]
+        tid = str(fm.get("id", p.stem))
+        tasks[tid] = {
+            **fm,
+            "id": tid,
+            "deps": deps,
+            "path": p,
+            "file": p.name,
+            "body": m.group(2),
+            "raw": raw,
+        }
+    return tasks
+
+
+def check_dag(root: Path) -> dict[str, Any]:
+    errors: list[str] = []
+    tasks_dir = root / "docs" / "r1-delivery" / "tasks"
+    readme_path = root / "docs" / "r1-delivery" / "README.md"
+    tasks = parse_tasks_dir(tasks_dir)
+
+    next_ticket_script = root / ".agents" / "skills" / "implement-next-r1-ticket" / "scripts" / "next_ticket.py"
+    proc = subprocess.run(
+        [sys.executable, str(next_ticket_script), "--root", str(root), "--check"],
+        capture_output=True,
+        text=True,
+    )
+    if proc.returncode != 0:
+        errors.append(f"next_ticket.py --check failed: {(proc.stderr or proc.stdout).strip()}")
+
+    planned = {k: v for k, v in tasks.items() if v.get("status") == "Planned"}
+    readme_text = readme_path.read_text(encoding="utf-8")
+    by_file = {v["file"]: k for k, v in tasks.items()}
+
+    readme_active_order: list[str] = []
+    pos: dict[str, int] = {}
+    for m in re.finditer(r"\(tasks/([^)#]+)\)", readme_text):
+        tid = by_file.get(m.group(1))
+        if tid and tasks[tid].get("status") == "Planned" and tid not in pos:
+            pos[tid] = len(readme_active_order)
+            readme_active_order.append(tid)
+
+    for tid in sorted(planned):
+        if tid not in pos:
+            errors.append(f"Active Planned card `{tid}` missing from docs/r1-delivery/README.md")
+
+    for tid in readme_active_order:
+        for dep in planned[tid]["deps"]:
+            if dep not in planned:
+                errors.append(f"Planned card `{tid}` depends on non-Planned task `{dep}`")
+            elif pos.get(dep, 10**6) > pos[tid]:
+                errors.append(f"README topological inversion: `{tid}` appears before prerequisite `{dep}`")
+
+    for tid, tdata in sorted(planned.items()):
+        bid = f"{tid}-bdd"
+        if bid in tasks:
+            brepo = tasks[bid].get("repository")
+            prepo = tdata.get("repository")
+            if brepo != prepo:
+                errors.append(f"`{bid}` repository (`{brepo}`) disagrees with `{tid}` (`{prepo}`)")
+
+    return {
+        "status": "ok" if not errors else "fail",
+        "planned_count": len(planned),
+        "total_cards": len(tasks),
+        "errors": errors,
+    }
+
+
+def check_r1_walls(root: Path) -> dict[str, Any]:
+    errors: list[str] = []
+    tasks = parse_tasks_dir(root / "docs" / "r1-delivery" / "tasks")
+    planned = {k: v for k, v in tasks.items() if v.get("status") == "Planned"}
+    active_bdd = {f"{k}-bdd": tasks[f"{k}-bdd"] for k in planned if f"{k}-bdd" in tasks}
+
+    # 1. R1 spec examples must not treat R2/Premium-only gates as active R1 checks
+    for rel_spec in ("docs/specs/release.example.yml", "docs/specs/steps.example.yml"):
+        spec_path = root / rel_spec
+        if spec_path.exists():
+            data = ruby_load_yaml(spec_path)
+            serialized = json.dumps(data)
+            for gate in sorted(R2_ONLY_GATES):
+                if re.search(rf"\b{re.escape(gate)}\b", serialized):
+                    errors.append(f"{rel_spec}: R2/Premium-only gate `{gate}` appears in active R1 spec example")
+
+    # 2. budgets.example.yaml & secure-delivery.schema.json alignment (ADR-0066 & ADR-0067)
+    budgets_path = root / "docs" / "specs" / "budgets.example.yaml"
+    schema_path = root / "docs" / "specs" / "secure-delivery.schema.json"
+    if budgets_path.exists() and schema_path.exists():
+        budgets = ruby_load_yaml(budgets_path)
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        cap_prof = budgets.get("capture_profile", {})
+        char_lim = (cap_prof.get("storage_char_limit") or {}).get("value")
+        byte_cap = (cap_prof.get("item_text_byte_cap") or {}).get("value")
+        if char_lim is None or byte_cap is None:
+            errors.append("docs/specs/budgets.example.yaml: `storage_char_limit` or `item_text_byte_cap` is null (must be locked per ADR-0067)")
+        f_lim = budgets.get("filter_limits", {})
+        if f_lim.get("questions_max_ios") != 3 or f_lim.get("questions_max_macos") != 9:
+            errors.append("docs/specs/budgets.example.yaml: `filter_limits.questions_max_ios`/`questions_max_macos` must equal 3/9 (ADR-0066)")
+        schema_str = json.dumps(schema)
+        if "storage_window_tokens" in schema_str or "storage_tokenizer_sha256" in schema_str:
+            errors.append("docs/specs/secure-delivery.schema.json: retains retired `storage_window_tokens`/`storage_tokenizer_sha256`")
+        q_max = schema.get("$defs", {}).get("filterDefinition", {}).get("properties", {}).get("questions", {}).get("maxItems")
+        if q_max != 9:
+            errors.append(f"docs/specs/secure-delivery.schema.json: `questions.maxItems` is {q_max!r}, expected 9 (ADR-0066)")
+
+    # 3. modules.example.yaml disjoint path ownership
+    modules_path = root / "docs" / "specs" / "modules.example.yaml"
+    if modules_path.exists():
+        modules_data = ruby_load_yaml(modules_path)
+        all_paths: list[tuple[str, str]] = []
+        for mod in modules_data.get("modules", []):
+            mid = mod.get("id", "<unknown>")
+            for p in mod.get("paths", []):
+                all_paths.append((mid, p.rstrip("/") + "/"))
+        for i, (m1, p1) in enumerate(all_paths):
+            for m2, p2 in all_paths[i + 1 :]:
+                if p1.startswith(p2) or p2.startswith(p1):
+                    errors.append(f"docs/specs/modules.example.yaml: overlapping module paths `{m1}:{p1}` and `{m2}:{p2}`")
+
+    # 4. Active cards & inline -bdd specs: no withdrawn runners/archival instructions
+    negation_re = re.compile(r"\b(?:never|do not|don't|not|no|without)\b", re.I)
+    for tid, tdata in sorted({**planned, **active_bdd}.items()):
+        rel = tdata["path"].relative_to(root)
+        text = tdata["raw"]
+        for pat, desc in WITHDRAWN_ACTIVE_TASK_PATTERNS:
+            for m in pat.finditer(text):
+                prefix = re.sub(r"\s+", " ", text[max(0, m.start() - 60) : m.start()])
+                if negation_re.search(prefix):
+                    continue
+                errors.append(f"{rel} ({tid}): {desc}")
+                break
+
+    # 5. Active docs/r1-delivery/ & AGENTS.md must not point to retired scenario anchors
+    for md_rel in [
+        "AGENTS.md",
+        ".agents/skills/implement-next-r1-ticket/SKILL.md",
+        "docs/r1-delivery/README.md",
+        "docs/r1-delivery/HANDOFF.md",
+    ]:
+        p = root / md_rel
+        if p.exists():
+            txt = p.read_text(encoding="utf-8")
+            if "#scenario-rules" in txt or "#when-a-scenario-fails" in txt:
+                errors.append(f"{md_rel}: links to renamed bdd-follow-ups anchor")
+
+    # 6. Every R1-applicable REQ from docs/02 must appear in at least one active card or inline -bdd spec
+    defined_reqs = extract_defined_reqs(root / "docs" / "02-product-business-architecture.md")
+    r1_reqs = sorted(defined_reqs - R2_ONLY_REQS)
+    corpus = "\n".join(t["raw"] for t in {**planned, **active_bdd}.values())
+    missing_reqs = [req for req in r1_reqs if not re.search(rf"\b{re.escape(req)}\b", corpus)]
+    for req in missing_reqs:
+        errors.append(f"R1 requirement `{req}` has zero active card / inline -bdd coverage in docs/r1-delivery/tasks/")
+
+    return {
+        "status": "ok" if not errors else "fail",
+        "r1_reqs_checked": len(r1_reqs),
+        "active_cards_checked": len(planned),
+        "active_bdd_checked": len(active_bdd),
+        "errors": errors,
+    }
+
+
+def write_evidence(evidence_dir: Path, results: dict[str, Any]) -> None:
+    evidence_dir.mkdir(parents=True, exist_ok=True)
+    (evidence_dir / "report.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
+    lines = [
+        "# verify-unpolar-architecture Report",
+        "",
+        f"- **Generated (UTC):** `{results['generated_at_utc']}`",
+        f"- **Repository root:** `{results['root']}`",
+        f"- **Overall status:** `{results['overall_status']}`",
+        "",
+        "| Check | Status | Errors |",
+        "|---|---|---|",
+    ]
+    for name, payload in results["checks"].items():
+        lines.append(f"| `{name}` | `{payload['status']}` | `{len(payload['errors'])}` |")
+    if results["total_errors"] > 0:
+        lines.append("")
+        lines.append("## Errors")
+        lines.append("")
+        for name, payload in results["checks"].items():
+            for err in payload["errors"]:
+                lines.append(f"- **[{name}]** {err}")
+    (evidence_dir / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "command",
+        choices=["doctor", "links", "specs", "dag", "r1-walls", "all"],
+        help="Verification check suite to execute.",
+    )
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[4], help="Repository root.")
+    parser.add_argument("--json", action="store_true", help="Emit structured JSON report to stdout.")
+    parser.add_argument("--evidence-dir", type=Path, help="Optional directory to write report.json and summary.md.")
+    args = parser.parse_args()
+
+    root = args.root.resolve()
+    runners = {
+        "doctor": check_doctor,
+        "links": check_links,
+        "specs": check_specs,
+        "dag": check_dag,
+        "r1-walls": check_r1_walls,
+    }
+
+    selected = list(runners.keys()) if args.command == "all" else [args.command]
+    checks_out: dict[str, Any] = {}
+    total_errors = 0
+    for name in selected:
+        res = runners[name](root)
+        checks_out[name] = res
+        total_errors += len(res["errors"])
+
+    report = {
+        "generated_at_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "root": str(root),
+        "command": args.command,
+        "overall_status": "pass" if total_errors == 0 else "fail",
+        "total_errors": total_errors,
+        "checks": checks_out,
+    }
+
+    if args.evidence_dir:
+        write_evidence(args.evidence_dir.resolve(), report)
+
+    if args.json:
+        print(json.dumps(report, indent=2))
+    else:
+        for name, payload in checks_out.items():
+            print(f"[{name}] {payload['status'].upper()} (errors={len(payload['errors'])})")
+            for err in payload["errors"]:
+                print(f"  ERROR: {err}", file=sys.stderr)
+        print(f"Overall: {report['overall_status'].upper()} (total_errors={total_errors})")
+
+    return 0 if total_errors == 0 else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

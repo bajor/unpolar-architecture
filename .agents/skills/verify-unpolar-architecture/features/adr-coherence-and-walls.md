@@ -1,0 +1,51 @@
+# ADR coherence and pre-implementation R1 walls
+
+## Sub-features
+
+- **Permanent live-orchestrator alignment (`ADR-0067`):** no active `Planned`
+  card or doc instructs archiving `unpolar-architecture` or running retired
+  commands (`make check-scenarios`, external Gherkin `.feature` runners).
+- **Gate & budget synchronization (`docs/20-enforcement.md` & `docs/specs/`):**
+  every active R1 gate matches its definition, `budgets.example.yaml` preserves
+  `questions_max_ios: 3` / `questions_max_macos: 9` and `storage_char_limit: 1200`,
+  and `secure-delivery.schema.json` drops retired tokenizer fields while enforcing
+  `maxItems: 9`.
+- **Disjoint module ownership (`modules.example.yaml`):** no module path prefix
+  overlaps another module's owned tree.
+- **Anchor retirement hygiene:** active docs (`AGENTS.md`, `SKILL.md`,
+  `docs/r1-delivery/README.md`, `HANDOFF.md`) point to `#inline-test-rules` and
+  `#when-a-behavioral-test-fails` rather than deleted Gherkin anchors.
+- **Diff-level qualitative wall inspection:** complementary manual checklist run
+  during `Drive` to verify producer-before-consumer ordering, hardware queue
+  availability, and Swift/TS/Rust contract consistency on changed files.
+
+## How to get to it (user POV)
+
+Starting ticket R1-001 (and every subsequent card through R1 release) executes
+cleanly against real Buildkite queues, physical iPad/Mac lab workers, SwiftPM
+contracts, and `DecisionKit` caps without discovering contradictory limits,
+missing prerequisites, or retired tools mid-implementation.
+
+## Driving it with `verify_architecture.py` + `git diff`
+
+```sh
+python3 .agents/skills/verify-unpolar-architecture/scripts/verify_architecture.py r1-walls
+git diff origin/main...HEAD
+```
+
+Pair the automated `r1-walls` check with the qualitative diff audit described in
+[`../SKILL.md#drive`](../SKILL.md#drive).
+
+## Gotchas
+
+- **Negated archival prohibitions:** explaining why archival is forbidden (e.g.,
+  *"never archive `unpolar-architecture`"*) is valid under ADR-0067; the static
+  verifier ignores negated phrasing within 60 characters and flags only
+  positive archival instructions.
+- **R2-only gate leakage:** gates reserved for R2+ (`DEC-03`, `MODEL-06/07/09`,
+  `SITE-02`, `PRIV-01`, `CON-02`, `SEC-02`, `CFG-01`) must never become blocking
+  R1 gates in `Planned` cards or `docs/specs/`.
+- **Hardware and signing blockers are real walls:** changes affecting Xcode,
+  macOS/iOS app extensions, or Buildkite device queues must explicitly match the
+  worker split (`017a` local floor devices vs. `017b` unattended Buildkite lab
+  workers) rather than assuming an unprovisioned device runner.

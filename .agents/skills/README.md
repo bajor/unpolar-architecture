@@ -15,6 +15,11 @@ repository:
   [`scripts/next_ticket.py`](implement-next-r1-ticket/scripts/next_ticket.py),
   locates or clones the target repository, implements and verifies it (using
   iPad Air M3 only for physical mobile verification), merges to `main`, marks
-  the card `Done`, and writes
+  the card `Done`, writes
   [`docs/r1-delivery/HANDOFF.md`](../../docs/r1-delivery/HANDOFF.md) for the
-  next fresh session.
+  next fresh session, and syncs `docs/architecture/` via
+  `tools/repo sync-architecture` without archiving this repository.
+- [`verify-unpolar-architecture`](verify-unpolar-architecture/SKILL.md): verifies
+  relative links and `#anchor` slugs, specs and `REQ-*` completeness, R1 DAG
+  topological readiness, and R1 pre-implementation walls before every push or
+  trail change.

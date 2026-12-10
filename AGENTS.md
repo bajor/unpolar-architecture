@@ -1,8 +1,13 @@
 # AGENTS.md: unpolar-architecture
 
-Architecture for unpolar, under review. Documentation only: do not write product
-code, create the product repository or merge anything unless the user asks.
-After approval, this content moves to `unpolar/docs/architecture/` (section 25).
+Architecture and project-wide orchestrator for `unpolar`. Documentation and
+coordination only: do not write product code or create product repositories from
+ad-hoc edits here (cross-repo product execution follows
+[`implement-next-r1-ticket`](.agents/skills/implement-next-r1-ticket/SKILL.md)).
+`unpolar-architecture` stays permanently live and is never archived; after each
+architecture update, `et/unpolar/unpolar` syncs a pinned read-only copy into
+`docs/architecture/` via `architecture.lock.json` and `tools/repo sync-architecture`
+([ADR-0067](docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)).
 
 ## Rules
 
@@ -43,19 +48,30 @@ After approval, this content moves to `unpolar/docs/architecture/` (section 25).
 
 ## Checks before you finish
 
-- Zero broken relative links across all Markdown files.
-- Every REQ ID used anywhere is defined in the docs/02 table.
+- Run the project verification skill
+  [`.agents/skills/verify-unpolar-architecture/SKILL.md`](.agents/skills/verify-unpolar-architecture/SKILL.md)
+  (`verify_architecture.py all --evidence-dir /tmp/verify-unpolar-architecture-proof`
+  and `next_ticket.py --check`) plus any other matching verification skill
+  before pushing, opening a PR, or merging an Entire trail change.
+- Zero broken relative links or `#anchor` fragments across all Markdown files.
+- Every REQ ID used anywhere is defined in the docs/02 table, and every active R1
+  `REQ-*` has an active R1 card or inline `-bdd` spec.
 - JSON and YAML under `docs/specs/` parse; validate Buildkite YAML with the
   Buildkite MCP `validate_pipeline` tool when available.
+- Confirm the R1 backlog DAG has no cycles, withdrawn dependencies, or
+  pre-implementation R1 walls.
 - Report checks you could not run.
 
 ## Entire and publication
 
 Run `entire status --json` and read `entire agent-help <command>` before trail
 operations. Capture is enabled and checkpoint push is manual; do not change
-setup or auth. Post review feedback with `entire trail finding`, not comments.
-Commit and push verified work without waiting for confirmation, then walk the
-user through the diff.
+setup or auth. Before pushing or creating a trail change, run
+`.agents/skills/verify-unpolar-architecture/SKILL.md` (and any other matching
+verification skill) on the final tree and record its result and any unavailable
+check in the trail description. Post review feedback with `entire trail finding`,
+not comments. Commit and push verified work without waiting for confirmation,
+then walk the user through the diff.
 
 **Limits page and performance reports.** The open page
 <https://bajor.github.io/unpolar-performance/> (repository
