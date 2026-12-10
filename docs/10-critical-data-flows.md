@@ -66,7 +66,7 @@ Legend: --> device-local flow; ==> authorized external transfer
    Only an item without readable text skips inference; it is not dimmed.
 4. Pure policy combines the current filter revision, preferences and valid
    observations: it dims when, for any question the device asks of the domain's active filter
-   (one on iPhone and iPad, up to three on the Mac), the hiding probability is
+   (up to three on iPhone and iPad, up to nine on the Mac, [ADR-0066](adr/0066-three-ios-nine-macos-questions.md)), the hiding probability is
    above that question's threshold (8.3), and names the filter and the question. A threshold or hiding-answer
    change re-applies the cached probabilities without inference. Missing evidence never implies safe
    content or permission to dim.

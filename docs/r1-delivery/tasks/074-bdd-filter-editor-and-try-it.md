@@ -82,15 +82,18 @@ Every scenario carries `@task-074` and `@REQ-USER-FILTERS`; B1 also carries
   one answer is switched on and one off and writes no revision; when the
   user switches yes off, then no on, and saves, then the filter dims on no.
 
-- **B13.** Given the Mac editor on `x.com`'s filter, when the user adds a
-  second and a third question, then each has its own answers, dim switches,
-  threshold and counters, and a fourth cannot be added; when the user opens
-  the information button, then it says that up to three questions are
-  allowed and that each further question makes filtering slower, about
-  170 ms more per post. Given the iPhone editor on `x.com`'s filter, then a
-  second question cannot be added, and its information button says why one
-  question and that a Mac may ask up to three. No editor says that a filter
-  syncs ([ADR-0056](../../adr/0056-filters-stay-on-their-device.md)).
+- **B13.** Given the Mac editor on `x.com`'s filter, when the user adds up to
+  nine questions, then each has its own answers, dim switches, threshold and
+  counters, and a tenth cannot be added; when the user opens the information
+  button, then it says that up to nine questions are allowed and that each
+  further question adds latency per post. Given the iPhone or iPad editor on
+  `x.com`'s filter, when the user adds up to three questions, then each has its
+  own answers, dim switches, threshold and counters, and a fourth cannot be
+  added, and its information button says that up to three questions are allowed
+  on iOS/iPadOS (and up to nine on Mac) and that more questions filter more
+  slowly. No editor says that a filter syncs
+  ([ADR-0056](../../adr/0056-filters-stay-on-their-device.md),
+  [ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)).
 - **B14.** Given the filter editor in English and Polish, when the user
   creates a question and opens the `i` beside its editable threshold by
   hover or keyboard focus on the Mac, or by tap on iPhone and iPad, then the
@@ -135,7 +138,7 @@ On disposable branches:
 - Show the limit instead of the characters left, or hard-code the limit in
   the view: B12 fails.
 - Drop the information button or its reason: B12 fails.
-- Sync a filter, or allow a fourth question on the Mac: B13 fails.
+- Sync a filter, allow a tenth question on the Mac, or allow a fourth question on iOS/iPadOS: B13 fails.
 - Show the Mac's explanation on the iPhone, or leave out that more questions
   filter more slowly: B13 fails.
 - Omit the threshold help, its example or its accessible explanation: B14

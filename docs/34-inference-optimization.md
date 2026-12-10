@@ -24,8 +24,9 @@ message and the item's text (the state) once, continues one question from a
 copy of that sequence, and reads the option codes' logits at the last
 position; nothing is generated
 ([section 30.5](30-inference-placement.md#305-filters-at-inference)). iPhone
-and iPad ask one question per item, the Mac up to three
-([ADR-0045](adr/0045-one-filter-per-domain.md)). So the work to speed up is a
+and iPad ask up to three questions per item, the Mac up to nine
+([ADR-0045](adr/0045-one-filter-per-domain.md),
+[ADR-0066](adr/0066-three-ios-nine-macos-questions.md)). So the work to speed up is a
 batch-1 prefill of a few hundred tokens through `pico-t`'s 24 layers (18 Gated
 DeltaNet, 6 attention) on the iPhone's CPU.
 
@@ -53,7 +54,7 @@ compared and charted.
 
 | ID | Metric | Unit | How |
 |---|---|---|---|
-| M1 | Item latency, p50 and p95, one question (three on the Mac), state at 256 tokens and at the state window | ms | Engine benchmark of [section 29.7](29-device-performance.md#297-metrics-and-benchmarks): three fresh processes, then a warm loop |
+| M1 | Item latency, p50 and p95, 1 and 3 questions on `floor-mobile` (1, 3 and 9 on `floor-mac`, [ADR-0066](adr/0066-three-ios-nine-macos-questions.md)), state at 256 tokens and at the state window | ms | Engine benchmark of [section 29.7](29-device-performance.md#297-metrics-and-benchmarks): three fresh processes, then a warm loop |
 | M2 | Peak handler footprint and the margin under the cap | MB | Kernel `ledger_phys_footprint_peak`, highest of three fresh processes (29.8) |
 | M3 | Largest probability difference from the stock engine on the same device, and changed gate decisions | absolute | MODEL-05 fixtures through `decisions check` |
 | M4 | State prefill rate and per-question cost `c` | tokens/s, ms | From M1 at several state lengths, with the cost model of [30.5](30-inference-placement.md#305-filters-at-inference) item 10 |

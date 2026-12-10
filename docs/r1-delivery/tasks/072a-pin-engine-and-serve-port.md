@@ -30,9 +30,10 @@ status: Planned
    profile, artifactSet, contextRevision) -> ItemDecision[]`, over the pinned
    `DecisionEngine` on one serial executor in the handler, so the site, the
    profile, the artifact identity and the context revision reach inference
-   explicitly and only the active filter of the request's domain is asked, one question per
-   item on iPhone and iPad and up to three on the Mac
-   ([ADR-0045](../../adr/0045-one-filter-per-domain.md)),
+   explicitly and only the active filter of the request's domain is asked, up to three questions per
+   item on iPhone and iPad and up to nine on the Mac
+   ([ADR-0045](../../adr/0045-one-filter-per-domain.md),
+   [ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)),
    and key
    the probability cache by item digest, question digest (the question and
    the answer texts in their order) and model tuple hash, never the cover

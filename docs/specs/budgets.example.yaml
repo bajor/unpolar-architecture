@@ -1,5 +1,5 @@
 schema: 1
-status: caps_from_M-2026-11-11_and_ADR-0055_inference_only_R1_hardened_by_ADR-0064_and_ADR-0065
+status: caps_from_M-2026-11-11_and_ADR-0055_inference_only_R1_hardened_by_ADR-0064_0065_and_0066
 measurement: docs/measurements/2026-11-11-extension-model-load/index.md
 # ADR-0065 (2026-12-10): one physical mobile floor device (iPad OR iPhone,
 # not both) is required beside floor-mac. The lab routes it as floor-mobile.
@@ -103,11 +103,11 @@ decision_runtime:
   # The owner's target, not a measurement (ADR-0057); PERF-10 measures it.
   item_latency_p95_max_ms: {value: 5000, cites: docs/adr/0057-five-seconds-per-post.md}
   # PERF-10: every required device run records the per-item p95 with the
-  # questions a page asks (ADR-0045), one, and on the floor Mac also three,
+  # questions a page asks (ADR-0066: up to 3 on iOS/iPadOS, up to 9 on macOS),
   # in the task P09 history.
   item_latency_by_filter_count:
     gate: PERF-10
-    filter_counts: [1, 3]  # 3 on the floor Mac only
+    filter_counts: [1, 3, 9]  # 1 and 3 on floor-mobile; 1, 3 and 9 on floor-mac
     history: performance/measurements
   # Feasibility tier only (section 30.10): chooses candidates, sets nothing.
   feasibility:
@@ -123,9 +123,11 @@ decision_runtime:
     cost_model: state_prefill(S) + N * per_question_ms
 filter_limits:
   definition: docs/07-module-catalog-contracts.md#common-contract-vocabulary
-  source: design choice 2026-11-20 (ADR-0033); 2 to 5 answers 2026-11-29 (ADR-0042); one filter per registrable domain 2026-11-29, up to three questions on the Mac 2026-12-05 (ADR-0045)
-  # One filter per registrable domain is the shape of the filter revision,
-  # not a value here; FILTER-02 enforces it.
+  source: design choice 2026-11-20 (ADR-0033); 2 to 5 answers 2026-11-29 (ADR-0042); one filter per registrable domain 2026-11-29 (ADR-0045); up to 3 questions on iOS/iPadOS and up to 9 on macOS 2026-12-10 (ADR-0066)
+  # One filter per registrable domain is the shape of the filter revision;
+  # FILTER-02 enforces both that shape and the per-platform question caps.
+  questions_max_ios: 3
+  questions_max_macos: 9
   question_chars_max: 300
   answers_min: 2
   answers_max: 5
@@ -141,7 +143,7 @@ budgets:
     item_latency_p95_ms:
       max: 5000  # ADR-0057
       max_regression_pct: null
-      filters: 1
+      filters: 3  # ADR-0066 (max 3 on iOS/iPadOS; 9 on floor-mac)
     model_load_ms:
       max: null
       max_regression_pct: null

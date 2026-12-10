@@ -21,10 +21,10 @@ status: Planned
 
 1. Verify the owner's `item_latency_p95_max_ms`, 5,000 ms per item at p95
    in step 2's scroll session after its first three minutes, on every
-   required device ([ADR-0057](../../adr/0057-five-seconds-per-post.md); a page asks one question
-   on iPhone and iPad and up to three on the Mac, ADR-0045):
+   required device ([ADR-0057](../../adr/0057-five-seconds-per-post.md); a page asks up to three questions
+   on iPhone and iPad and up to nine on the Mac, [ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)):
    run PERF-01 and PERF-10 in this product's handler with the pinned engine
-   on the required devices, with one fixture filter, three questions on the Mac, at the longest allowed
+   on the required devices, with 1 and 3 questions on `floor-mobile` and 1, 3 and 9 questions on `floor-mac`, at the longest allowed
    question and answers and states at the storage window and at the median
    length.
 2. Run PERF-02's scroll session for 300 s on battery against the paused

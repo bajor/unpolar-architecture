@@ -30,8 +30,9 @@ before they leave the screen at B0's and at the adopted latency.
    engine, from the scroll session of PERF-02.
 3. 33.8's sustained run with the adopted engine, at least two battery steps,
    against B0's energy.
-4. The Mac with three questions: M1 on the Metal build and its CPU reference
-   (30.4).
+4. The Mac with up to nine questions (and `floor-mobile` with up to three,
+   [ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)): M1 on the Metal
+   build and its CPU reference (30.4).
 5. The session's per-item p95 against the owner's 5,000 ms, and how many
    posts the default timeout and window leave undecided.
 

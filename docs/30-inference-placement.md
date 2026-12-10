@@ -632,13 +632,18 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    state and the question.
 4. **The filter is asked [user requirement, 2026-11-20; scoped to the
    page's site on 2026-11-27, ADR-0039; one per domain on 2026-11-29,
-   ADR-0045, three questions on the Mac on 2026-12-05].** The domain's active filter is asked about every item, one question on iPhone and iPad and up to three on the Mac, and
-   its probabilities are cached whether or not its gate fires, so a later
-   threshold or hiding-answer change applies from the cache without
+   ADR-0045; up to 3 on iOS/iPadOS and up to 9 on macOS on 2026-12-10,
+   ADR-0066].** The domain's active filter is asked about every item, up to
+   three questions on iPhone and iPad and up to nine on the Mac in the user's
+   order (stopping early as soon as one question's gate fires), and each asked
+   question's probabilities are cached whether or not its gate fires, so a
+   later threshold or hiding-answer change applies from the cache without
    inference.
 5. **The state once.** The runtime decodes the template, system message and
-   state once per item and continues the question from that point by copying
-   the sequence (30.2); with one question per item, as on iPhone and iPad, the copy saves work only on the template and system message kept between items, and each further question on the Mac continues from the same copied state. The template and system message are the same for every
+   state once per item and continues each question in turn from that point by
+   copying the sequence (30.2); every additional question on iOS/iPadOS (up to
+   3) and macOS (up to 9) reuses that same copied state with zero extra memory
+   (`n_seq_max = 2`). The template and system message are the same for every
    item of one language and may be kept between items. **[measured,
    M-2026-11-24; corrected by ADR-0064]** Of the three mechanisms tried, the
    sequence copy stays within MODEL-05's 0.01 tolerance (its probabilities
@@ -664,36 +669,27 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    whose `n_ctx` cannot hold it is not activated (DEC-02). So every filter
    within the limits fits every active model; a state is never cut further
    to make room.
-9. **Limits.** **[user requirement, 2026-11-29]** A registrable domain has
-   at most one filter, on or off, on every platform; on the Mac it holds up to three questions, and no filter syncs ([ADR-0056](adr/0056-filters-stay-on-their-device.md)). The limit is the shape
+9. **Limits.** **[user requirement, 2026-11-29, amended 2026-12-10]** A registrable domain has
+   at most one filter, on or off, on every platform, holding up to **three** questions on iPhone and iPad and up to **nine** on the Mac ([ADR-0066](adr/0066-three-ios-nine-macos-questions.md)), and no filter syncs ([ADR-0056](adr/0056-filters-stay-on-their-device.md)). The limit is the shape
    of the filter revision, a map from domain to one filter, not a budget
    value, and FILTER-02 enforces it
-   ([ADR-0045](adr/0045-one-filter-per-domain.md)). What one filter costs is
-   measured, not assumed: **[measured]** one filter over a 256-token state
-   takes 1,339 ms per item on the floor iPhone, the slowest device, in the
-   warm sweep
-   ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)); the
-   cost is the state prefill plus about 170 ms for the question (item 10),
-   and at ten questions a sustained session settled at 1.57 times the warm
-   time ([M-2026-11-27](measurements/2026-11-27-33-8-energy/index.md)).
-   PERF-10 records the per-item p95 with one question in every device run, and with three on the floor Mac,
+   ([ADR-0045](adr/0045-one-filter-per-domain.md), [ADR-0066](adr/0066-three-ios-nine-macos-questions.md)). What filters cost is
+   measured, not assumed: **[measured, [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md)]** inside the real Safari handler on the floor iPad Air M3 (33.4), 10 Polish filters over a 256-token state took 2,924.2 ms (`967.1 ms` prefill + `192.5 ms` median per question, so 3 questions cost ~1,545 ms), and on the floor Mac Metal build 10 filters took 659–667 ms (~36 ms marginal per question, so 9 questions cost ~620 ms); on the optional floor iPhone Air one filter took 1,339 ms warm ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md), ~2.9 s sustained for 3 questions).
+   PERF-10 records the per-item p95 with 1 and 3 questions on `floor-mobile` and with 1, 3 and 9 on `floor-mac`,
    and fails a measured value over `item_latency_p95_max_ms`, the owner's 5,000 ms ([ADR-0057](adr/0057-five-seconds-per-post.md)):
    the qualifying run measures it at the English and Polish input lengths
    R1 targets
    ([section 2.0](02-product-business-architecture.md#20-product-intent-and-user-control)).
    The [section 7 filter limits](07-module-catalog-contracts.md#common-contract-vocabulary)
-   and window are sized together for Polish. 33.7 measured ten answers;
-   at five, those windows still fit **[assumption: fewer option lines never
-   cost more tokens]**. The larger window five allow awaits that re-run.
-10. **Cost.** Per item: the state once, plus one question when the domain's filter is on, and up to three on the Mac, 167 to 179 ms each there. **[measured, M-2026-11-24]** The cost is not proportional to the
+   and window are sized together for Polish (re-measured at 5 answers with real diacritics in [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md)).
+10. **Cost.** Per item: the state once, plus up to 3 questions on iOS/iPadOS (~193 ms each on floor iPad) and up to 9 on macOS (~36 ms each on floor Mac Metal, [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md); 167 to 179 ms on CPU). **[measured, M-2026-11-24 and M-2026-12-09]** The cost is not proportional to the
     total token count, because a question costs the same whatever the state
-    length (164 to 196 ms on the floor iPad for states of 142 to 762 tokens,
-    about 172 ms on the floor Mac):
+    length:
 
     ```text
     item_ms  =  state_prefill(S)  +  N x c
-    Legend: S = state tokens, N = questions asked (0 or 1 on iOS/iPadOS, up to 3 on Mac),
-            c = per-question constant (~170 ms Mac/iPad, 225-270 ms floor iPhone).
+    Legend: S = state tokens, N = questions asked (0-3 iOS/iPadOS, 0-9 macOS),
+            c = per-question cost (~36 ms Mac Metal, ~193 ms iPad, ~260 ms iPhone).
     ```
 
     Measured sizes: the template, system message and `State:` prefix are 37
@@ -855,7 +851,7 @@ answer the measurable items before the backlog builds on them are defined in
 2. iPhone P1: lifetime with the model resident under iOS 27 rules.
 3. Mac P1: lifetime with pico resident, and whether macOS enforces its
    1,000 MiB ledger limit under memory pressure.
-4. Energy: a battery run with one active question on each floor device, three on the Mac, long
+4. Energy: a battery run with up to three active questions on `floor-mobile` and up to nine on `floor-mac` ([ADR-0066](adr/0066-three-ios-nine-macos-questions.md)), long
    enough for two battery-level steps, about 35 minutes (29.7).
 5. Hidden-page, background and locked states; handler lifetime beyond 300 s.
 6. The increased-memory-limit entitlement on the extension (informational; no

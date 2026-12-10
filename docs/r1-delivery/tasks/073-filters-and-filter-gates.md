@@ -38,14 +38,16 @@ status: Planned
    question digest it was asked under.
 3. Implement `EvaluatePresentation` so an item is covered when the gate of a question the device asks of its page's domain's active filter fires, a threshold or hiding-answer change applies from the cache
    without inference, and a changed question or answer is asked again.
-4. **[user requirement, 2026-12-05 UTC, amended 2026-12-06]** On macOS, a
-   domain's filter holds one to three questions in its `FilterRevision`, and
-   `FilterTransition`'s `AddQuestion`, `EditQuestion`, `RemoveQuestion` and
-   `MoveQuestion` change them (section 7); on iOS and iPadOS they are
-   rejected past one question. `EvaluatePresentation` asks the questions in
-   order, covers an item when any asked question's gate fires and names the
-   filter and that question
-   ([ADR-0045](../../adr/0045-one-filter-per-domain.md) decision 8). No
+4. **[user requirement, 2026-12-05 UTC, amended 2026-12-06 and 2026-12-10]**
+   A domain's filter holds 1 to 3 questions on iOS and iPadOS and 1 to 9
+   questions on macOS in its `FilterRevision` ([ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)),
+   and `FilterTransition`'s `AddQuestion`, `EditQuestion`, `RemoveQuestion`
+   and `MoveQuestion` change them (section 7); `AddQuestion` is rejected past
+   three questions on iOS/iPadOS and past nine on macOS. `EvaluatePresentation`
+   asks the questions in order, stops early when any asked question's gate
+   fires and names the filter and that question
+   ([ADR-0045](../../adr/0045-one-filter-per-domain.md),
+   [ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)). No
    filter is synced
    ([ADR-0056](../../adr/0056-filters-stay-on-their-device.md)).
 

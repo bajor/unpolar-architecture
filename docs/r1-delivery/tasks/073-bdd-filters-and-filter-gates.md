@@ -11,7 +11,7 @@ status: Planned
 **[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
 merged task [073](073-filters-and-filter-gates.md) keeps filters immutable
 and user-owned, holds at most one filter per registrable domain, with up to three questions
-on the Mac and no filter synced, decides
+on iPhone and iPad and up to nine on the Mac ([ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)) and no filter synced, decides
 coverage in one pure gate and asks each item only the active filter of its
 page's domain, under the [follow-up protocol](../bdd-follow-ups.md).
 
@@ -75,13 +75,15 @@ carry `@REQ-AGENCY`.
   then only the new filter, with a new `FilterId`, is on `example.com`; a
   replace naming a filter the domain no longer holds is refused as stale.
 
-- **B11.** Given a Mac whose `example.com` filter holds three questions, when
-  a page on `example.com` is evaluated, then each item is asked the three
-  questions in order and is covered when any gate fires, naming the filter
-  and that question; a fourth question is refused; given an iPhone, then
-  `AddQuestion` on its filter is refused, and no store outside the device's
-  App Group holds a filter
-  ([ADR-0056](../../adr/0056-filters-stay-on-their-device.md)).
+- **B11.** Given a Mac whose `example.com` filter holds nine questions, when
+  a page on `example.com` is evaluated, then each item is asked the questions
+  in order (stopping early on first cover) and is covered when any gate fires,
+  naming the filter and that question; a tenth question is refused. Given an
+  iPhone or iPad whose `example.com` filter holds three questions, then each
+  item is asked those three questions in order, a fourth `AddQuestion` is
+  refused, and no store outside the device's App Group holds a filter
+  ([ADR-0056](../../adr/0056-filters-stay-on-their-device.md),
+  [ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)).
 - **B12.** Given otherwise valid inputs for an add, edit, replace, suggestion,
   `AddQuestion` or `EditQuestion` command on a Mac, when it supplies a question with no hiding
   answers or all answers hiding, then construction rejects the command and
@@ -108,7 +110,7 @@ On disposable branches:
 - Use only the highest answer instead of the hiding sum: B2 fails.
 - Ask a page every active filter, whatever its domain: B4 fails.
 - Run inference again after a threshold change: B5 fails.
-- Let the port ask an item more than one question: B7 fails.
+- Let the port ask an item more than three questions on iOS/iPadOS or more than nine on macOS: B7/B11 fails.
 - Accept a second filter for `example.com` from `www.example.com`: B3 fails.
 - Accept an add for a domain no site names: B3 fails.
 - Keep the old filter beside the new one on a replace: B10 fails.

@@ -48,16 +48,19 @@ status: Planned
    [section 30.5](../../30-inference-placement.md#305-filters-at-inference)
    as the user edits in Polish or English. The help names both supported
    languages and explains the token cost. VoiceOver reads both.
-   **[user requirement, 2026-12-05 UTC, amended 2026-12-06]** On the Mac
-   the filter holds up to three questions in the user's order, each with its
-   own answers, dim switches, threshold and counters, which the user can
-   reorder (`AddQuestion`, `EditQuestion`, `RemoveQuestion`, `MoveQuestion`).
-   On iPhone and iPad the filter is one question. Beside the domain's filter
-   an information button says why: on iPhone and iPad, that one question
-   keeps each post's wait short and that a Mac may ask up to three; on the
-   Mac, that up to three questions are allowed and that each further
-   question makes filtering slower, about 170 ms more per post
-   ([ADR-0045](../../adr/0045-one-filter-per-domain.md) decisions 8 to 10).
+   **[user requirement, 2026-12-05 UTC, amended 2026-12-06 and 2026-12-10]**
+   On iPhone and iPad the domain's filter holds up to **three** questions in
+   the user's order, and on the Mac up to **nine** ([ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)),
+   each with its own answers, dim switches, threshold and counters, which the
+   user can add, edit, remove and reorder (`AddQuestion`, `EditQuestion`,
+   `RemoveQuestion`, `MoveQuestion`). Beside the domain's filter an information
+   button says why: on iPhone and iPad, that up to three questions are allowed
+   and each further question adds latency per post (~190 ms on floor iPad)
+   while a Mac may ask up to nine; on the Mac, that up to nine questions are
+   allowed and each further question adds latency per post (~36 ms on floor Mac
+   Metal), with early exit as soon as one covers the post
+   ([ADR-0045](../../adr/0045-one-filter-per-domain.md),
+   [ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)).
    Filters stay on the device they were written on and never sync
    ([ADR-0056](../../adr/0056-filters-stay-on-their-device.md)). A new filter starts with
     the answers yes, no and maybe, yes switched on and the threshold 0.8

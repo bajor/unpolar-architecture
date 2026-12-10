@@ -96,8 +96,9 @@ measures the models it trains from R2 (8.9). Before R1 ships inference,
 add the inference harness, model-artifact pipeline and its skills:
 
 1. Energy and thermal cost of a scroll session with the questions a page
-   asks, one on iPhone and iPad and three on the Mac
-   ([ADR-0045](adr/0045-one-filter-per-domain.md)),
+   asks, up to three on iPhone and iPad and up to nine on the Mac
+   ([ADR-0045](adr/0045-one-filter-per-domain.md),
+   [ADR-0066](adr/0066-three-ios-nine-macos-questions.md)),
    A/B (section 29.7).
 2. The vocabulary trim that produces `pico-t`, the iOS default (8.10), and
    the app bundle size with it. **[measured 2026-11-24]** The trim is done and

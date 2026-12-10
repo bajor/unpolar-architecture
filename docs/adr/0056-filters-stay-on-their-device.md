@@ -12,6 +12,11 @@ remaining sync of `UserPreferences` and imported site documents was also
 withdrawn; no setting syncs in any release, and CloudKit carries only R2+
 Premium collected data. The text below is kept as decided then.
 
+**Amended on 2026-12-10 by [ADR-0066](0066-three-ios-nine-macos-questions.md):**
+question counts per domain filter are raised from 1/3 to **up to 3 on iOS and
+iPadOS** and **up to 9 on macOS** (`AddQuestion` rejects a 4th on iOS/iPadOS
+and a 10th on macOS).
+
 ## Context
 
 Since [ADR-0040](0040-configuration-sync-and-history.md) a domain's filter

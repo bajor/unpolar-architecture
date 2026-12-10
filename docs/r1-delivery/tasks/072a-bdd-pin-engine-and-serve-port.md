@@ -63,8 +63,8 @@ On disposable branches:
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
 B3, A1 to A4 and the deviations above. The port's rules that only the
-active filter of the request's domain is asked, one question per item on
-iPhone and iPad and up to three on the Mac, and
+active filter of the request's domain is asked, up to three questions per item on
+iPhone and iPad and up to nine on the Mac ([ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)), and
 that the probability cache is keyed by the model tuple have no observation
 point here, because a question exists only inside a filter, which arrives
 with task 073; 073-bdd B7 and B9 check them. The handler rules of
