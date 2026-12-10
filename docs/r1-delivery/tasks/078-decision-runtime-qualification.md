@@ -30,17 +30,27 @@ status: Planned
    per shape. On the floor Mac run every case on the Metal build and on the CPU
    reference build, with the GPU-execution, peak and wired-memory, latency and
    agreement checks of [section 30.4](../../30-inference-placement.md#the-metal-build-in-the-safari-handler).
-2. Record the footprint by step, the kernel peak, per-item latency with 0, 1
-   and 3 questions on `floor-mobile` and 0, 1, 3 and 9 questions on `floor-mac`
-   ([ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)), state reuse,
-   the tokenizer rows and every failure (plus `section 33.13` Mac 1,000 MiB
-   memory-pressure simulation / wired-memory headroom check via `memory_pressure`
-   or equivalent sustained floor-Mac probe), and write the dated measurement record.
+2. Record the footprint by step (including `incremental_load_reservation_bytes`
+   = `handler_peak - idle_handler_baseline`), the kernel peak, per-item latency
+   with 0, 1 and 3 questions on `floor-mobile` and 0, 1, 3 and 9 questions on
+   `floor-mac` ([ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md))
+   for **both** typical ~60–80-token filter fixtures (`PERF-10` 5,000 ms
+   sustained check) and worst-case max-length Polish 5-answer questions (~313
+   tokens/question) at `1,200` chars (recording headroom or overrun before `079`),
+   state reuse, the tokenizer rows and every failure (plus `section 33.13` Mac
+   1,000 MiB memory-pressure simulation / wired-memory headroom check via
+   `memory_pressure` or equivalent sustained floor-Mac probe), and write the
+   dated measurement record.
 3. In a separate reviewed change, write the values the spike sets into
    `contract/profiles.yaml` with their citations: `n_ctx`, `n_batch`,
    `n_ubatch`, threads, `n_seq_max`, `n_outputs_max`, `state_reuse`, the
-   engine peak and the chosen iOS `model`, and record the per-item cost by
-   number of filters for task 079.
+   engine peak, `incremental_load_reservation_bytes`, and the chosen iOS
+   `model`, and record the per-item cost by number of filters for task 079. Then
+   generate and publish the finalized R1 bundled manifests (binding
+   `runtime_envelope_sha256`, `ledger_load_increment`, and all pinned basal
+   metadata files from `Remek/basal-omni-pico` `f5984597` and
+   `Remek/basal-omni-pico-GGUF` `f13a8cd5`) for iOS `pico-t` and macOS stock
+   `pico` to `github.com/bajor/unpolar-inference-releases`.
 
 ## Verification and evidence
 

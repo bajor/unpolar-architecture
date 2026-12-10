@@ -24,7 +24,9 @@ exists.
    harness of [M-2026-11-24](../measurements/2026-11-24-decision-runtime-spike/index.md),
    which qualifies nothing ([section 33.1](../33-r1-experiments.md#331-rules-for-every-experiment)).
 3. Write the prediction into the record before the run (34.4 rule 2), then
-   measure M1 to M3 on the floor iPhone, and M4 to M6 where the card asks.
+   measure M1 to M3 on `floor-mobile` (`iPad Air M3` or `iPhone Air`,
+   [ADR-0065](../adr/0065-single-mobile-floor-device.md)), and M4 to M6 where
+   the card asks.
 4. The owner adopts or rejects the change in the record (34.4 rule 4). An
    adopted change merges with its record; a rejected one keeps its record and
    its branch is closed.
@@ -38,7 +40,7 @@ exists.
 Legend: --> must have its record before. [O09] is gate G1 of 34.6;
         one of the two O12 branches runs, the one O09 chooses.
 
-[078a-bdd] --> [O01 B0] --+--> [O02 profile] --+--> [O03 bounds] --> [O06 ARM]
+[078a] --> [O01 B0] --+--> [O02 profile] --+--> [O03 bounds] --> [O06 ARM]
                           |                    |                        |
                           |                    +--> [O05 threads]       v
                           |                    +--> [O08 GDN path]   [O07 int8]
@@ -54,7 +56,7 @@ Legend: --> must have its record before. [O09] is gate G1 of 34.6;
 
 | Card | Question | Week |
 |---|---|---|
-| [O01](tasks/O01-baseline-and-cost-model.md) | What does one item cost on the floor iPhone, and how does it split into state and question? | T05, 2027-01-04 |
+| [O01](tasks/O01-baseline-and-cost-model.md) | What does one item cost on `floor-mobile`, and how does it split into state and question? | T05, 2027-01-04 |
 | [O02](tasks/O02-time-profile.md) | Where does the time of one item go? | T06, 2027-01-11 |
 | [O03](tasks/O03-bound-analysis.md) | Is each part bound by compute, by memory traffic or by overhead? | T07, 2027-01-18 |
 | [O04](tasks/O04-memory-by-step.md) | Where do the 118.9 MB go in the real handler? | T08, 2027-01-25 |

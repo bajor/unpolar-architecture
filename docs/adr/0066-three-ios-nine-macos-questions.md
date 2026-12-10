@@ -27,9 +27,10 @@ reuse (`llama_memory_seq_cp`, `n_seq_max = 2`):
   3 questions estimate to ~1,860 ms warm / ~2,900 ms sustained (`58%` of 5 s).
 - **Floor Mac (`Mac16,12`, M4, Metal `n_gpu_layers = -1`) [measured]:** 10
   Polish filters (`s256`) completed in **659.4–667.2 ms** (`u512`/`u64`,
-  `224.6–244.6 MiB` peak vs 730 MB cap), with marginal question cost ~36 ms.
-  **9 questions** on Mac Metal therefore cost **~620 ms** (`12%` of the
-  5,000 ms budget) with zero extra memory.
+  `224.6–244.6 MiB` peak vs 730 MB cap), with marginal question cost ~47 ms
+  (`46.46–47.30 ms` measured at `u64`/`u512`). **9 questions** on Mac Metal
+  therefore cost **~620–720 ms** (`12–14%` of the 5,000 ms budget) with zero
+  extra memory.
 
 On 2026-12-10 UTC the owner decided to raise the per-domain question (filter)
 allowance to **up to 3 on iOS/iPadOS** and **up to 9 on macOS**.
@@ -71,7 +72,7 @@ allowance to **up to 3 on iOS/iPadOS** and **up to 9 on macOS**.
 4. **Editor guidance (card `074`).**
    - The information button beside the domain's filter explains the platform's
      limit (up to 3 questions on iPhone/iPad; up to 9 on Mac) and that each
-     additional question adds latency per post (~190 ms on floor iPad; ~36 ms
+     additional question adds latency per post (~190 ms on floor iPad; ~47 ms
      on floor Mac Metal) while evaluation stops early on the first match.
 
 ## Consequences

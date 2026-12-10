@@ -59,7 +59,7 @@ status: Planned
    button says why: on iPhone and iPad, that up to three questions are allowed
    and each further question adds latency per post (~190 ms on floor iPad)
    while a Mac may ask up to nine; on the Mac, that up to nine questions are
-   allowed and each further question adds latency per post (~36 ms on floor Mac
+   allowed and each further question adds latency per post (~47 ms on floor Mac
    Metal), with early exit as soon as one covers the post
    ([ADR-0045](../../adr/0045-one-filter-per-domain.md),
    [ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)).

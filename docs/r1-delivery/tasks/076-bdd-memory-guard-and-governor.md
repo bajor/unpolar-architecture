@@ -46,9 +46,11 @@ Every behavioral check carries `@task-076`; B1 to B4 also carry
   cleared and the item is retried once at the next level.
 - **B5.** Given each step-down level, when items are decided, then every
   active filter of the site is still asked with its whole question.
-- **B6.** Given a fixture per-item latency budget, when N consecutive items
-  exceed it and later items keep exceeding it, then the governor steps down
-  one level and then pauses, items stay visible and the extension shows why.
+- **B6.** Given a fixture per-item latency budget, when
+  `governor.consecutive_slow_items_max` (`3`) consecutive items exceed it and
+  later items keep exceeding it, then the governor steps down one level (Level 1
+  keeps `lookahead_items = 3`, Level 2 drops off-screen lookahead) and then
+  pauses, items stay visible and the extension shows why.
 
 ## Architecture checks
 
@@ -71,6 +73,6 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B6, A1, A2 and the deviations above. N is the governor's consecutive-item
-count in
+B6, A1, A2 and the deviations above. `governor.consecutive_slow_items_max` (`3`)
+is defined in `perf/budgets.yaml` and
 [section 29.9](../../29-device-performance.md#299-runtime-governor).

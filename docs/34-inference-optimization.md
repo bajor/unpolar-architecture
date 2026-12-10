@@ -38,7 +38,7 @@ unadoptable, whatever it gains; changing a limit is the owner's decision.
 |---|---|---|---|
 | Peak handler footprint, iOS | 130 MB, under the kernel's 188.7 MB | [29.3](29-device-performance.md#293-budgets-and-hard-caps), PERF-01 | Any saving of time paid for with memory the margin does not hold |
 | Model artifact, iOS | 600 MB | 29.3, MODEL-01 to 03 | A larger vocabulary or model |
-| Numerical drift | Every fixture probability within 0.01 of the stock engine on the same device, gate decisions unchanged except within 0.01 of a threshold | MODEL-05 | Arithmetic that moves readouts further |
+| Numerical drift | Every fixture probability within 0.01 of the stock engine (or PyTorch/CPU reference for non-BLAS Q8_0 kernels per M-2026-12-09) on the same device, gate decisions unchanged except within 0.01 of a threshold | MODEL-05 | Arithmetic that moves readouts further |
 | Repeatability, from R2 | Zero probability-bit or decision changes for the same input/model/configuration on one qualified device; [section 35](35-deterministic-inference.md) | DEC-03, [ADR-0061](adr/0061-deterministic-inference-in-r2.md) | Session-history-dependent readouts; using MODEL-05's tolerance for repeated-run variation |
 | Weights | Q8_0, mapped read-only, never repacked or copied | PERF-08, MODEL-04 | Lower-bit quantization, repacked layouts |
 | Compute on iPhone and iPad | CPU only: Metal is not linked | [30.2](30-inference-placement.md#302-shared-design), PERF-08 | GPU and Neural Engine kernels on iOS |
@@ -97,7 +97,8 @@ Read with the cost model `item_ms = state_prefill(S) + N × c`
   230 to 240 tokens per second, and it is most of one item.
 - `n_ubatch` 128 saves 5.4% of one item with one question (1,339 to
   1,267 ms) for 8.6 MB of peak. The 13% quoted elsewhere is the ten-question
-  shape, which iPhone and iPad no longer run since ADR-0045.
+  shape, which iPhone and iPad no longer run since ADR-0045 (up to 3 questions
+  since ADR-0066).
 - A fresh process is about 14% slower than a warm one, and a sustained
   session settles at 1.30 to 1.37 times the fresh-process time
   ([M-2026-11-27 energy](measurements/2026-11-27-33-8-energy/index.md)).

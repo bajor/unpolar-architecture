@@ -524,6 +524,8 @@ protocol of [section 29.8](29-device-performance.md#298-validation-protocol-and-
 a fresh process per case, the kernel `ledger_phys_footprint_peak`, three
 consecutive completions, on AC power with the power state recorded. Every
 case runs twice, once on the pinned Metal build and once, in its own fresh
+process, on the CPU reference build.
+
 The fixtures are those of PERF-01: items asked 1, 3 and 9 Polish fixture
 questions ([ADR-0066](adr/0066-three-ios-nine-macos-questions.md)) at the
 longest allowed question and answers, with the state at
@@ -624,9 +626,12 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
 2. **The state.** The item's extracted text, bounded by the model-independent
    storage window in UTF-8 bytes and Unicode characters
    (`capture_profile.item_text_byte_cap` / `storage_char_limit`,
-   [ADR-0064](adr/0064-architecture-review-hardening.md)). `DecisionKit`
-   then caps the rendered state tokens to the room left inside the active
-   model's `n_ctx` after the template and filter. Because the storage window
+   [ADR-0064](adr/0064-architecture-review-hardening.md)). For EN/PL prose up
+   to `storage_char_limit`, the state fits `n_ctx` uncut; only when dense
+   non-EN/PL Unicode (such as CJK or emoji sequences) exceeds remaining `n_ctx`
+   room after the template and filter, `DecisionKit` deterministically caps the
+   rendered state tokens at token boundaries to fit `n_ctx` (never cutting
+   EN/PL states below the storage window for speed). Because the storage window
    is model-independent in characters/bytes, no standalone capture tokenizer
    is needed beside the engine (retiring experiment 33.5), and when R2
    collection ships, a live item and its stored row cut identically across
@@ -673,18 +678,21 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    order) and the model tuple hash, never the cover decision ([section 9](09-data-architecture.md#cache-identity-and-lifetime)).
    Reuse and invalidation follow [section 7](07-module-catalog-contracts.md#common-contract-vocabulary):
    threshold and hiding-set changes reuse; prompt changes ask again.
-8. **Fit [design choice].** The limits of item 9 give the longest allowed
-   prompt (template, system message, a state at the storage window, the
-   longest allowed question and options, prefill) a fixed bound, and a model
-   whose `n_ctx` cannot hold it is not activated (DEC-02). So every filter
-   within the limits fits every active model; a state is never cut further
-   to make room.
+8. **Fit [design choice].** The limits of item 9 and `min_post_token_allowance`
+   (`512` `pico-t` tokens in `perf/budgets.yaml`) bound the longest allowed
+   prompt at filter-save time (`PromptFitPort` rejects any filter where
+   `template + filter + prefill > n_ctx - min_post_token_allowance`), and a
+   model whose `n_ctx` cannot hold `min_post_token_allowance` plus the longest
+   allowed filter is not activated (DEC-02). Normal EN/PL states up to
+   `storage_char_limit` are never cut further; only dense non-EN/PL Unicode
+   posts (CJK/emoji) exceeding remaining `n_ctx` room have their rendered state
+   tokens capped at token boundaries per item 2.
 9. **Limits.** **[user requirement, 2026-11-29, amended 2026-12-10]** A registrable domain has
    at most one filter, on or off, on every platform, holding up to **three** questions on iPhone and iPad and up to **nine** on the Mac ([ADR-0066](adr/0066-three-ios-nine-macos-questions.md)), and no filter syncs ([ADR-0056](adr/0056-filters-stay-on-their-device.md)). The limit is the shape
    of the filter revision, a map from domain to one filter, not a budget
    value, and FILTER-02 enforces it
    ([ADR-0045](adr/0045-one-filter-per-domain.md), [ADR-0066](adr/0066-three-ios-nine-macos-questions.md)). What filters cost is
-   measured, not assumed: **[measured, [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md)]** inside the real Safari handler on the floor iPad Air M3 (33.4), 10 Polish filters over a 256-token state took 2,924.2 ms (`967.1 ms` prefill + `192.5 ms` median per question, so 3 questions cost ~1,545 ms), and on the floor Mac Metal build 10 filters took 659–667 ms (~36 ms marginal per question, so 9 questions cost ~620 ms); on the optional floor iPhone Air one filter took 1,339 ms warm ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md), ~2.9 s sustained for 3 questions).
+   measured, not assumed: **[measured, [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md)]** inside the real Safari handler on the floor iPad Air M3 (33.4), 10 Polish filters over a 256-token state took 2,924.2 ms (`967.1 ms` prefill + `192.5 ms` median per question, so 3 questions cost ~1,545 ms), and on the floor Mac Metal build 10 filters took 659–667 ms (`~47 ms` measured marginal per question, `46.46–47.30 ms` at `u64`/`u512`, so 9 questions cost ~620–720 ms); on the optional floor iPhone Air one filter took 1,339 ms warm ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md), ~2.9 s sustained for 3 questions).
    PERF-10 records the per-item p95 with 1 and 3 questions on `floor-mobile` and with 1, 3 and 9 on `floor-mac`,
    and fails a measured value over `item_latency_p95_max_ms`, the owner's 5,000 ms ([ADR-0057](adr/0057-five-seconds-per-post.md)):
    the qualifying run measures it at the English and Polish input lengths
@@ -692,14 +700,14 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    ([section 2.0](02-product-business-architecture.md#20-product-intent-and-user-control)).
    The [section 7 filter limits](07-module-catalog-contracts.md#common-contract-vocabulary)
    and window are sized together for Polish (re-measured at 5 answers with real diacritics in [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md)).
-10. **Cost.** Per item: the state once, plus up to 3 questions on iOS/iPadOS (~193 ms each on floor iPad) and up to 9 on macOS (~36 ms each on floor Mac Metal, [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md); 167 to 179 ms on CPU). **[measured, M-2026-11-24 and M-2026-12-09]** The cost is not proportional to the
+10. **Cost.** Per item: the state once, plus up to 3 questions on iOS/iPadOS (~193 ms each on floor iPad) and up to 9 on macOS (~47 ms each on floor Mac Metal, [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md); 167 to 179 ms on CPU). **[measured, M-2026-11-24 and M-2026-12-09]** The cost is not proportional to the
     total token count, because a question costs the same whatever the state
     length:
 
     ```text
     item_ms  =  state_prefill(S)  +  N x c
     Legend: S = state tokens, N = questions asked (0-3 iOS/iPadOS, 0-9 macOS),
-            c = per-question ms (~36 Mac Metal, ~193 iPad, ~260 iPhone).
+            c = per-question ms (~47 Mac Metal, ~193 iPad, ~260 iPhone).
     ```
 
     Measured sizes: the template, system message and `State:` prefix are 37

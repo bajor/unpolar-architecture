@@ -2,7 +2,7 @@
 id: "071a"
 trail: I
 repository: et/unpolar/unpolar
-depends_on: ["071", "078b", "022"]
+depends_on: ["071", "078", "078b", "022"]
 status: Planned
 ---
 # 071a. Fetch, verify and bundle platform default models (MODEL-02)
@@ -24,11 +24,13 @@ resource framework supply the exact platform default to both processes.
 
 1. Record both digest-pinned `https://` sources and SHA-256 digests in
    `perf/bundled-models.lock.json` (protected path under POL-01): stock
-   `basal-omni-pico-Q8_0.gguf` read-only from upstream public Hugging Face
-   (`Remek/basal-omni-pico-GGUF`), and the verified R1 `pico-t` asset (plus its
-   manifest, trimmed tokenizer, and derivation record) published by task `071` on
-   GitHub Releases in `github.com/bajor/unpolar-inference-releases` (zero
-   Hugging Face upload in R1 per
+   `basal-omni-pico-Q8_0.gguf` + `CALIBRATION.gguf.json` from
+   `Remek/basal-omni-pico-GGUF` (`f13a8cd5`) paired with `basal.json`,
+   `tokenizer.json`, `chat_template.jinja`, and `CALIBRATION.json` from
+   `Remek/basal-omni-pico` (`f5984597`), plus the finalized R1 `pico` and
+   `pico-t` bundle manifests, trimmed tokenizer, and derivation record published
+   after `078` on GitHub Releases in `github.com/bajor/unpolar-inference-releases`
+   (zero Hugging Face upload in R1 per
    [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)).
 2. Implement `tools/repo fetch-artifact` (with local developer and Buildkite
    cache reuse) that downloads each pinned platform default from its

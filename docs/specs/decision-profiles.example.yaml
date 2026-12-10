@@ -14,6 +14,7 @@ profiles:
     model_artifact_mb: 600
     artifact_cap_basis: design choice 2026-11-20, holds pico-t at Q8_0 (575619136 bytes measured, M-2026-11-24); also bounds the trim cut-off from above, since a 100,000-token trim is 643051712 bytes; lowered by the spike if a student is chosen
     engine_peak_mb: {value: null, cites: null, ledger_sum_mb: 119.2}
+    incremental_load_reservation_bytes: {value: null, preliminary: 107150000, cites: docs/measurements/2026-12-09-review-measurements/index.md}  # handler_peak - idle_handler_baseline finalized in task 078
     envelope:
       runtime: llama.cpp
       runtime_version: b12110

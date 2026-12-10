@@ -27,7 +27,7 @@ than a build without it (30.2), measured without an ARM target.
 ## Deliver
 
 1. The three builds of the prediction, each with its digest, and M1, M2 and
-   M3 on the floor iPhone.
+   M3 on `floor-mobile`.
 2. If the int8 path loses on time but wins on memory, the margin it frees
    in MB, for O10.
 3. The build change, if adopted, as a reviewed change to the build table of
@@ -37,4 +37,7 @@ than a build without it (30.2), measured without an ARM target.
 ## Acceptance
 
 A record with the three builds and the owner's decision; the readouts of an
-adopted build within 0.01 of the stock engine (MODEL-05).
+adopted build within `0.01` of the PyTorch / CPU reference under MODEL-05
+(note: `M-2026-12-09` showed `GGML_BLAS=OFF` differs from stock BLAS by
+`0.025–0.031` with 100% argmax match, so non-BLAS Q8_0 kernels verify MODEL-05
+against the CPU/PyTorch reference).

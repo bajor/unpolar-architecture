@@ -18,8 +18,7 @@ have, and what does the stock build compile in today?
 
 ## Predict
 
-Which features the floor iPhone, iPad and Mac report, and which an M1 device
-lacks.
+Which features `floor-mobile` (iPad Air M3 / iPhone Air) and `floor-mac` report, and which an M1 device lacks.
 
 ## Deliver
 

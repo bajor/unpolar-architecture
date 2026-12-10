@@ -26,13 +26,17 @@ a contract change
    `contract/**`, `Package.swift`, the pinned llama.cpp source or its build
    flags), it requires the full build, `decisions check` on the fixtures,
    DEC-01 and a passing PERF-11 entry from every floor device for the merged
-   tree (task 078a). Then it tags `vMAJOR.MINOR.0`: MAJOR rises when
-   `contract/VERSION` rose since the previous release, MINOR otherwise, and
-   zips and uploads the three `llama.cpp` XCFrameworks plus SHA-256 checksums to
-   GitHub Releases on `github.com/bajor/unpolar-inference-releases`, updating
-   `.binaryTarget(url:, checksum:)` and mirroring release tags read-only if
-   required by `066c` ([ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md),
-   owner decision 2026-12-10) without committing binaries to git (`HYG-01`).
+   tree (task 078a). Then it verifies that every `.binaryTarget(url:, checksum:)`
+   entry already committed on that green `main` tree resolves to an existing
+   `llamacpp-<upstream-tag>-<flags-hash>` asset on
+   `github.com/bajor/unpolar-inference-releases` (uploaded by task 069 whenever
+   `llama.cpp` or its build flags changed — never mutating `Package.swift` after
+   tagging), and tags `vMAJOR.MINOR.0` directly on that measured `main` commit
+   (MAJOR rises when `contract/VERSION` rose since the previous release, MINOR
+   otherwise), mirroring the release tag read-only to
+   `github.com/bajor/unpolar-inference-releases` if required by `066c`
+   ([ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md))
+   without committing binaries to git (`HYG-01`).
 2. Add `decisions release-info <tag>`, which prints the release's facts as
    `release.json` from the tagged commit alone: the tag, the source commit,
    the contract `VERSION`, the binary digests, the history entry of the

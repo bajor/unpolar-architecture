@@ -115,19 +115,21 @@ in `perf/budgets.yaml` using model-independent Unicode character and UTF-8
 byte limits (`storage_char_limit`, `item_text_byte_cap`) instead of a
 standalone capture tokenizer (retiring experiment 33.5 and removing the
 `docs/09` vs `docs/30` tokenizer conflict). In R1 inference, `DecisionKit`
-cuts extracted state text to the profile's character/byte window and caps
-rendered tokens to fit the active model's `n_ctx`. When R2 Premium
-collection ships, capture redacts first and cuts to the same character/byte
-window identically for marks and OK samples on every device; rows record the
-profile version and model choice never rewrites rows. **[user requirement,
-2026-11-20]** R1 inference and R2 training use the stored window's text as
-the format-2 state, never more and never a shorter cut for speed
-(REQ-RUNTIME-PROMPTS, BUDGET-04); each model counts its own tokens only to
-check that a prompt fits its context
+`DecisionKit` cuts extracted state text to the profile's character/byte window
+(`storage_char_limit: 1200`, `item_text_byte_cap: 2400`) and, only when dense
+non-EN/PL Unicode (such as CJK or emoji sequences) exceeds remaining `n_ctx`
+room, deterministically caps rendered state tokens to fit the active model's
+`n_ctx`. When R2 Premium collection ships, capture redacts first and cuts to the
+same character/byte window identically for marks and OK samples on every device;
+rows record the profile version and model choice never rewrites rows. **[user
+requirement, 2026-11-20]** R1 inference and R2 training use the stored window's
+text as the format-2 state without cutting EN/PL prose below the storage window
+for speed (REQ-RUNTIME-PROMPTS, BUDGET-04); each model counts its own tokens only
+to check that a prompt fits its context
 ([section 30.5](30-inference-placement.md#305-filters-at-inference)).
-Filter construction enforces an exact `pico-t` token fit check so no saved
-filter can exceed `n_ctx` even on worst-case Polish diacritics (DEC-02,
-FILTER-01).
+Filter construction enforces an exact `pico-t` token fit check leaving at least
+`min_post_token_allowance` (`512` tokens) so no saved filter can crowd out
+normal Polish/English posts (DEC-02, FILTER-01).
 
 ## Cache identity and lifetime
 

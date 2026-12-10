@@ -156,7 +156,7 @@ checks before a device runs it (REQ-USER-MODELS):
 | Check | Gate |
 |---|---|
 | Artifact within its profile cap | MODEL-01, MODEL-02 |
-| Right profile, basal contract (`basal.json` format 2, single-token option codes, calibration file), manifest, lineage to a registered basal base and signature; validation the app runs on the device from its pinned contract, not a required producer report | MODEL-03, DEC-02 |
+| Right profile, basal contract (`basal.json` format 2, single-token option codes, calibration file), manifest, digests, and basal lineage (R1 bundled defaults under MODEL-03; Ed25519 signed-release verification added in R2 under MODEL-06) | MODEL-03, MODEL-06, DEC-02 |
 | Lineage of a derived model | MODEL-04 |
 | Converted model numerically valid on fixture inputs; a trimmed model matches its source on prompts whose tokenization uses only kept merges | MODEL-05 |
 | The app's runtime renders basal's prompts and gives basal's answers | DEC-01 |

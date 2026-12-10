@@ -2,14 +2,15 @@
 id: "O01"
 trail: O
 repository: et/unpolar/unpolar-inference
-depends_on: ["078a-bdd"]
+depends_on: ["078a"]
 status: Planned
 week: "T05, 2027-01-04"
 ---
-# O01. Record B0 and fit the cost model on the floor iPhone
+# O01. Record B0 and fit the cost model on `floor-mobile`
 
-**Question.** What does one item cost on the floor iPhone with the stock
-engine, and how does that cost split into the state prefill and the question?
+**Question.** What does one item cost on `floor-mobile` (`iPad Air M3` or
+optional `iPhone Air`, ADR-0065) with the stock engine, and how does that cost
+split into the state prefill and the question?
 
 ## Read first
 

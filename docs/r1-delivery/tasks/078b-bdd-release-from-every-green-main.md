@@ -13,10 +13,11 @@ merged_into: "078b"
 
 **[user requirement, 2026-12-04 UTC]** Verify with behavioral tests that
 [078b](078b-release-from-every-green-main.md) tags a DecisionKit release from
-each green merge that changes a shipped path, publishes zipped `llama.cpp`
-XCFrameworks + SHA-256 checksums to the immutable `https://` release store
-(`ADR-0067`), raises MAJOR when the contract rises, and never releases without
-device entries, under the [inline test protocol](../bdd-follow-ups.md).
+each green merge that changes a shipped path, verifies the already-committed
+`https://` `.binaryTarget` XCFramework URLs/checksums on
+`github.com/bajor/unpolar-inference-releases` without mutating `Package.swift`
+post-tag (`ADR-0067`), raises MAJOR when the contract rises, and never releases
+without device entries, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 

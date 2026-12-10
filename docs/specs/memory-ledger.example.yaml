@@ -23,6 +23,7 @@ profiles:
         max_bytes: null
         ledger_sum_bytes: 119176646
         measured_handler_peak_bytes_floor_ipad: 113130000
+        incremental_load_reservation_bytes: 107150000  # preliminary: 113.13 MB handler peak minus 5.98 MB post-free idle baseline; finalized in task 078 so Load Guard never double-counts handler-baseline
         source: engine_peak_mb of the pinned contract's ios-decision profile, null until task 078; M-2026-12-09 33.4 passed in the real SafariWebExtensionHandler on primary floor-ipad at 113.13 MB (107.89 MiB) leaving 14.87 MB headroom under 130 MB with result-cache (and 8.82 MB against the conservative 119.18 MB floor-iphone ledger sum); O07 pulls into R1 only if production Swift handler qualification leaves < 6 MB headroom
       - id: result-cache
         owner_module: content-filtering

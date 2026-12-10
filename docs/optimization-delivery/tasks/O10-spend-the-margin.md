@@ -25,7 +25,7 @@ adopted build, and how many more tokens of a Polish post each `n_ctx` reads.
 
 ## Deliver
 
-1. The four shapes on the floor iPhone, three fresh processes each, with
+1. The four shapes on `floor-mobile`, three fresh processes each, with
    M1, M2 and M3, keeping at least the margin the owner sets for admitted
    devices below the floor (29.3).
 2. A recommendation for the envelope, as a separate reviewed change to

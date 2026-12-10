@@ -28,10 +28,15 @@ status: Planned
    ([ADR-0037](../../adr/0037-inference-repository.md) decision 2). Link the
    first two into DecisionKit and record every binary's digest, per slice, in
    `contract/profiles.yaml` beside the tag. Never commit compiled XCFrameworks
-   to git (`HYG-01`); define the reproducible archive layout and SHA-256 checksum
-   generation used by task `078b` to publish zipped XCFrameworks to GitHub
-   Releases on `github.com/bajor/unpolar-inference-releases`
-   ([ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)).
+   to git (`HYG-01`); whenever the pinned `llama.cpp` revision or build flags
+   change, zip the three XCFrameworks (`macos-arm64`, `ios-arm64`,
+   `ios-arm64-simulator`), compute their SHA-256 checksums, publish them to
+   `github.com/bajor/unpolar-inference-releases` under a dedicated build tag
+   `llamacpp-<upstream-tag>-<flags-hash>` via `gh release create`, and commit
+   the immutable `.binaryTarget(url:, checksum:)` entries in `Package.swift`
+   before merging to `main` (supporting `UNPOLAR_LOCAL_XCFRAMEWORK=1` for local
+   iteration before release upload,
+   [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)).
 2. Build the typed `RuntimeSettings` per profile only from the envelope:
    `load_mode`, `use_extra_bufts`, `kv_unified`, `n_ctx`, `n_batch`, `n_ubatch`,
    `n_seq_max`, `n_outputs_max`, `n_rs_seq`, threads and one sequence per

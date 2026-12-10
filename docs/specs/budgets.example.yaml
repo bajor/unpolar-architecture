@@ -65,6 +65,9 @@ decision_wait:
   lookahead_items: 3  # nearest posts below, right after visible work (2026-12-09)
   # The cache's bytes are bounded by ledger entry result-cache, not here.
   cache_entries: {default: 2000, min: 100, max: 10000}
+# Runtime governor thresholds (section 29.9)
+governor:
+  consecutive_slow_items_max: 3  # slow-item trigger N before step-down in section 29.9 / task 076
 caps:
   # Peak handler footprint caps: the product's own allocations plus the
   # engine peak of the pinned contract (section 29.3, ADR-0037 decision 6).
@@ -118,7 +121,7 @@ decision_runtime:
     peak_mb_ipad_handler_33_4: 113.13  # 107.89 MiB vs 180.00 MiB (188.74 MB) measured Jetsam limit
     item_ms_three_filters_mac_metal_u128: 337
     peak_mb_mac_metal_u128: 235.8  # 224.9 MiB
-    per_question_ms_mac_metal: 36
+    per_question_ms_mac_metal: 47
     per_question_ms_ipad_handler: 192.5
     per_question_ms_floor_iphone: [225, 270]
     cost_model: state_prefill(S) + N * per_question_ms
@@ -129,6 +132,7 @@ filter_limits:
   # FILTER-02 enforces both that shape and the per-platform question caps.
   questions_max_ios: 3
   questions_max_macos: 9
+  min_post_token_allowance: 512  # minimum pico-t tokens preserved for post state when saving a filter (ADR-0064)
   question_chars_max: 300
   answers_min: 2
   answers_max: 5

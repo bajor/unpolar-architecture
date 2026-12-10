@@ -8,7 +8,7 @@ week: "T09, 2027-02-01"
 ---
 # O05. Choose the thread count and try a persistent thread pool
 
-**Question.** Is 4 threads right for the floor iPhone, and does a thread pool
+**Question.** Is 4 threads right for `floor-mobile`, and does a thread pool
 that lives as long as the context cut the time spent starting threads?
 
 ## Read first

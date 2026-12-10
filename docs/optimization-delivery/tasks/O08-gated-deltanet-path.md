@@ -9,7 +9,7 @@ week: "T12, 2027-02-22"
 # O08. Measure the Gated DeltaNet prefill paths on the CPU
 
 **Question.** For the 18 Gated DeltaNet layers, which prefill path is faster
-on the floor iPhone's CPU, the fused chunked operator `b12110` selects or the
+on `floor-mobile`'s CPU, the fused chunked operator `b12110` selects or the
 alternative, and by how much of the item?
 
 ## Read first

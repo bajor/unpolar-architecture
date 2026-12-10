@@ -8,7 +8,7 @@ week: "T06, 2027-01-11"
 ---
 # O02. Profile where the time of one item goes
 
-**Question.** Of B0's item time on the floor iPhone, what share goes to the
+**Question.** Of B0's item time on `floor-mobile`, what share goes to the
 matrix products, the dequantization before them, the Gated DeltaNet
 recurrence, attention, norms and element-wise operations, thread start and
 barriers, and everything else (M6)?

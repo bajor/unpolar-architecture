@@ -24,9 +24,7 @@ status: Planned
    required device ([ADR-0057](../../adr/0057-five-seconds-per-post.md); a page asks up to three questions
    on iPhone and iPad and up to nine on the Mac, [ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)):
    run PERF-01 and PERF-10 in this product's handler with the pinned engine
-   on the required devices, with 1 and 3 questions on `floor-mobile` and 1, 3 and 9 questions on `floor-mac`, at the longest allowed
-   question and answers and states at the storage window and at the median
-   length.
+   on the required devices, with 1 and 3 questions on `floor-mobile` and 1, 3 and 9 questions on `floor-mac`, at both typical (~60–80-token) and longest allowed question/5-answer (~313-token Polish) configurations with states at the storage window (`1,200` chars) and at the median length (recording headroom or overrun from card 078 on the 3×313-token worst case).
 2. Run PERF-02's scroll session for 300 s on battery against the paused
    extension, separately on X and Instagram on every required device (plus a
    sustained `2,100 s` / 35 min continuous battery-drain run per

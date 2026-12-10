@@ -49,9 +49,11 @@ Every behavioral check carries `@task-071`; B1 to B3 also carry `@REQ-ONE-TRAINI
   Swift and Python, and every option code is one token of it.
 - **B6.** Given `fetch-model`, the published GitHub Release asset for `pico-t`
   on `github.com/bajor/unpolar-inference-releases` + SHA-256 digest, and the
-  read-only upstream stock `pico` URL on Hugging Face
-  (`Remek/basal-omni-pico-GGUF`), when fetched and verified twice, then
-  `fetch-model` returns byte-identical verified files and fails immediately on a
+  read-only upstream stock `pico` URLs on Hugging Face
+  (`Remek/basal-omni-pico` `f5984597` + `Remek/basal-omni-pico-GGUF`
+  `f13a8cd5`), when fetched and verified twice, then `fetch-model` returns
+  byte-identical verified files including `basal.json`, `tokenizer.json`,
+  `chat_template.jinja`, and `CALIBRATION*.json` and fails immediately on a
   1-byte checksum mismatch (`ADR-0067`).
 
 ## Architecture checks

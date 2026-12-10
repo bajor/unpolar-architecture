@@ -20,8 +20,10 @@ status: Planned
 ## Deliver
 
 1. Implement the load guard (first evicting the result cache if resident, then
-   checking `os_proc_available_memory()` / incremental engine reservation from
-   the pinned contract and product ledger, section 29.9), the headroom-based
+   checking `os_proc_available_memory()` and `current_footprint` against
+   `incremental_load_reservation_bytes` from the pinned contract and
+   `perf/memory-ledger.yaml`, section 29.9, never double-counting
+   `handler-baseline`), the headroom-based
    between-items thresholds of [ADR-0064](../../adr/0064-architecture-review-hardening.md)
    decision 2 (drop the result cache on `os_proc_available_memory() < 35 MB` or
    footprint `> cap - 4 MB`; unload the model on `os_proc_available_memory() <
@@ -32,9 +34,11 @@ status: Planned
    inference **excluding** screen-lock / iOS suspension kills (ADR-0064 decision
    10, section 30.6), and two such deaths within 60 s pause ML for the page.
    Include the latency step-down rule ([section 29.9](../../29-device-performance.md#299-runtime-governor))
-   when N consecutive items exceed the slow-item latency threshold (halving
-   lookahead / skipping off-screen prefetch before failing open). The handler
-   applies each level at admission
+   when `governor.consecutive_slow_items_max` (`3` consecutive items in
+   `perf/budgets.yaml`) exceed the slow-item latency threshold (Level 1: visible
+   items + `lookahead_items = 3`; Level 2: visible items only, skipping
+   off-screen prefetch; Level 3: one item per native message; then pause). The
+   handler applies each level at admission
    ([section 29.9.1](../../29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache)
    item 3).
 3. Fail an item open on a decode failure or a non-finite readout, clear the

@@ -2,7 +2,7 @@
 id: "O14"
 trail: O
 repository: et/unpolar/unpolar
-depends_on: ["O12", "079-bdd"]
+depends_on: ["O12", "079"]
 status: Planned
 week: "T20, 2027-04-19"
 ---
@@ -24,7 +24,7 @@ before they leave the screen at B0's and at the adopted latency.
 
 ## Deliver
 
-1. 33.6 on the floor iPhone: arrival counts per second of real scrolling,
+1. 33.6 on `floor-mobile`: arrival counts per second of real scrolling,
    counts only, never text.
 2. The share of visible posts decided in time, at B0 and with the adopted
    engine, from the scroll session of PERF-02.

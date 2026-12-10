@@ -19,8 +19,9 @@ and which step caused each change?
 
 ## Deliver
 
-1. The full protocol of card 078 on the final adopted build, on the three
-   floor devices, beside B0 with the same fixtures.
+1. The full protocol of card 078 on the final adopted build, on the two
+   required floor devices (`floor-mobile` + `floor-mac`, ADR-0065), beside B0
+   with the same fixtures.
 2. The trajectory: every step from O01 to O14, adopted or rejected, with its
    M1, M2 and M3 and its record, as the progress page of `unpolar-performance`
    shows it.

@@ -27,8 +27,8 @@ a warm-up decode removes.
 1. The first and the second item of fresh processes, with page-in counts.
 2. A warm-up decode of a few tokens after the model loads, and M1 of the
    first item with and without it, with its energy cost.
-3. The handler's lifetime with the model resident across idle gaps on the
-   floor iPhone (33.9).
+3. The handler's lifetime with the model resident across idle gaps on
+   `floor-mobile` (33.9).
 
 ## Acceptance
 

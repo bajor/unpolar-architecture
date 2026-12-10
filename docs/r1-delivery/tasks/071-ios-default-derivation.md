@@ -42,17 +42,23 @@ status: Planned
    token pieces, which must be within tolerance, and the divergence over the
    fixture corpus as each model tokenizes it, which is reported for the owner's
    decision.
-4. Publish `pico-t`, its derivation record, and its trimmed tokenizer as a
-   GitHub Release asset (`<= 2 GB`) in
+4. Publish `pico-t`, its derivation record, its trimmed tokenizer, and the
+   upstream basal metadata files (`basal.json`, `chat_template.jinja`,
+   `CALIBRATION.json`) pinned from `Remek/basal-omni-pico` (`f5984597`, beside
+   stock GGUF + `CALIBRATION.gguf.json` from `Remek/basal-omni-pico-GGUF`
+   `f13a8cd5`) as a GitHub Release asset (`<= 2 GB`) in
    `github.com/bajor/unpolar-inference-releases`
    ([ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md),
    owner decision 2026-12-10: no Hugging Face upload in R1 because R1 has no
    project-trained models), and add the `fetch-model` helper in
    `et/unpolar/unpolar-inference` so tasks `078`/`078a`/`071a` fetch
    digest-pinned stock `pico` read-only from upstream public Hugging Face
-   (`Remek/basal-omni-pico-GGUF`) and `pico-t` from
+   (`Remek/basal-omni-pico` `f5984597` + `Remek/basal-omni-pico-GGUF`
+   `f13a8cd5`) and `pico-t` from
    `github.com/bajor/unpolar-inference-releases` without waiting on product
-   tasks.
+   tasks. (Task `078` generates and publishes the final R1 manifests for `pico-t`
+   and stock `pico` once `contract/profiles.yaml` has real `runtime_envelope_sha256`
+   and `incremental_load_reservation_bytes`.)
 
 ## Verification and evidence
 

@@ -32,8 +32,9 @@ status: Planned
    EN/PL set, at least one hiding and one non-hiding answer, threshold, **and**
    exact prompt-token fit against the device's active tokenizer and `n_ctx`
    supplied via `PromptFitPort` ([ADR-0064](../../adr/0064-architecture-review-hardening.md)
-   decision 6; rejecting adversarial Polish-diacritic drafts that overflow
-   `n_ctx` while accepting fitting drafts). Reject the whole command without a
+   decision 6; rejecting drafts leaving fewer than `min_post_token_allowance`
+   = `512` `pico-t` tokens from `perf/budgets.yaml` for the post state while
+   accepting fitting drafts). Reject the whole command without a
    partial revision if any question is invalid. Implement all
    `FilterTransition` commands and persist `FilterRevision` through task 030's
    protected atomic `NSFileCoordinator` + rename file store (non-printable

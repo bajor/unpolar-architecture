@@ -2,7 +2,7 @@
 id: "077"
 trail: I
 repository: et/unpolar/unpolar
-depends_on: ["076-bdd"]
+depends_on: ["076"]
 status: Deferred
 ---
 # 077. Import a user's model, choose per platform and roll back

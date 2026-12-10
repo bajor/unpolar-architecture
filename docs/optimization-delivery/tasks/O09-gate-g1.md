@@ -19,8 +19,9 @@ the project's own for `pico-t` (branch B)?
 
 ## Deliver
 
-1. From O02's shares, the share of B0's item time outside the matrix products
-   and the recurrence (condition 1).
+1. Re-profile the **adopted post-O05/O07/O08 Branch A** state (matching
+   section 34.6 and ADR-0064) and compute the share of item time outside the
+   matrix products and the recurrence (condition 1).
 2. A one-layer prototype of branch B, one attention layer or one Gated
    DeltaNet layer of `pico-t`, compared with llama.cpp's output for that
    layer on the fixture prompts (condition 2). Its code stays in `bench/`.

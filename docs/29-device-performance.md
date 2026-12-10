@@ -449,11 +449,11 @@ and from the product ledger.
 
 | Signal | Action |
 |---|---|
-| Before a model load: first evict the result cache if resident, then check available memory (`os_proc_available_memory()` on iOS, `limit_bytes_remaining` on macOS) below 1.3 times the incremental engine load reservation, or current footprint plus incremental engine reservation above the profile cap | Skip ML for this request; report "paused: memory" |
+| Before a model load: first evict the result cache if resident, then check available memory (`os_proc_available_memory()` on iOS, `limit_bytes_remaining` on macOS) below 1.3 times `incremental_load_reservation_bytes`, or `current_footprint + incremental_load_reservation_bytes` above the profile cap | Skip ML for this request; report "paused: memory" |
 | Between items: `os_proc_available_memory() < 35 MB` (iOS) or footprint above `cap - 4 MB` | Drop the result cache ([ADR-0064](adr/0064-architecture-review-hardening.md)) |
 | Between items: `os_proc_available_memory() < 20 MB` (iOS), footprint at or above the profile cap, or a memory warning | Unload the model ([ADR-0064](adr/0064-architecture-review-hardening.md)) |
 | A new process finds an in-flight OOM/crash marker of a process that died during inference (excluding lock-screen/suspension kills, 30.6) | Step down one level: to the visible items and the lookahead (29.9.1), then to visible items only, then one item per native message; two such deaths within 60 s pause ML for the page |
-| Per-item latency above budget for N consecutive items | Step down one level as above; then pause. Never skip a filter, shorten a question or cut the state (30.5) |
+| Per-item latency above budget for `governor.consecutive_slow_items_max` (`3` consecutive items in `perf/budgets.yaml`) | Step down one level as above; then pause. Never skip a filter, shorten a question or cut the state (30.5) |
 | Thermal state serious or critical; Low Power Mode on | Pause inference (user can opt back in for Low Power Mode) |
 | Model larger than the profile cap | `ArtifactValidation` rejects it; never loaded (MODEL-03) |
 
@@ -491,12 +491,15 @@ set from single-case runs would put **every item in normal sustained use
 above budget**, and this governor would step down and then pause ML during
 ordinary scrolling. The budget belongs to the steady state: the owner set
 `item_latency_p95_max_ms` to `5,000 ms` on 2026-12-06, well above the measured
-`33.4` 3-question cost on the required mobile floor (`iPad Air M3`: `~1,545 ms`
-at `s256`, `~2,271 ms` at `s512`; [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md),
+3-question cost on short `f10` fixtures (`~1,545 ms` at `s256` inside the
+`33.4` `iPad Air M3` handler; `~2,271 ms` at `s512` from Experiment C app-process
+runs; [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md),
 [ADR-0065](adr/0065-single-mobile-floor-device.md),
-[ADR-0066](adr/0066-three-ios-nine-macos-questions.md)) and `~620 ms` for 9
-questions on `floor-mac` Metal, and card 079 verifies it in the scroll session
-at the storage window ([ADR-0057](adr/0057-five-seconds-per-post.md)).
+[ADR-0066](adr/0066-three-ios-nine-macos-questions.md)) and `~620–720 ms` for
+9 questions on `floor-mac` Metal, while card `078` benchmarks both typical
+~60–80-token filters and worst-case max-length 3×313-token Polish questions at
+`1,200` chars before card `079` qualifies the scroll session
+([ADR-0057](adr/0057-five-seconds-per-post.md)).
 
 **[measured, 2026-11-27] Thermal state is corroboration, not a trigger.**
 The same session reached `fair` only at ten minutes and `serious` at
@@ -505,23 +508,25 @@ session never leaves `nominal`. The row above that pauses on `serious` is
 still worth keeping, because thirty minutes of inference does reach it, but
 nothing should wait for it.
 
-**Load reservation.** The sum of the `steady` ledger entries with this `load`
-that are not already resident, plus the largest `transient` entry that can be
+**Load reservation (`incremental_load_reservation_bytes`).** The sum of the
+`steady` ledger entries with this `load` that are not already resident
+(excluding `handler-baseline`), plus the largest `transient` entry that can be
 live during the load. Steady entries count because a load allocates them; a
 guard that counted only transients would reserve nothing for pico. Example
-**[computed from the example ledgers]**: loading pico reserves 323.6 MB (seven
+**[computed from the example ledgers]**: loading pico reserves 323.6 MB (eight
 steady entries and the 38.1 MB first use of the weight mapping by the GPU),
 so the load needs at least 420.7 MB available and a current footprint of at
 most 406.4 MB. That transient is charged at the first decode, not inside the
 load call, and the guard still counts it, because the first decode follows
-the load in the same request. Loading `pico-t` reserves its incremental engine cost (`107.1 MB` on the primary
-`floor-ipad` handler, `113.13 MB` peak minus `6.0 MB` post-free handler
-baseline in `M-2026-12-09`; `115.2 MB` conservative reference from `floor-iphone`),
-and the guard evicts the result cache before comparing `current_footprint +
-incremental_reservation <= 130 MB`, so a post-unload handler (`~6–9 MB`) can
-always reload cleanly without deadlocking while `os_proc_available_memory()`
-still holds `> 140 MB` (`33.4` verified `72.11 MiB` headroom under the 180 MiB
-Jetsam cap).
+the load in the same request. Loading `pico-t` uses
+`incremental_load_reservation_bytes` (`~107.15 MB` preliminary on `floor-ipad`,
+`113.13 MB` peak minus `5.98 MB` post-free handler baseline in `M-2026-12-09`,
+finalized in task `078` rather than summing `ledger_sum_bytes` which already
+includes `handler-baseline`), and the guard evicts the result cache before
+comparing `current_footprint + incremental_load_reservation_bytes <= 130 MB`,
+so a post-unload handler (`~6–9 MB`) can always reload cleanly without
+deadlocking while `os_proc_available_memory()` still holds `> 140 MB` (`33.4`
+verified `72.11 MiB` headroom under the 180 MiB Jetsam cap).
 
 Visible-first classification (29.9.1), batching of at most 8 items per native message,
 the active-tab queue bounds
