@@ -59,9 +59,12 @@ already holds for the release, so it cannot state something the app does not.
 4. **[user requirement, 2026-12-01 UTC]** The host is GitHub Pages: the
    public repository `github.com/bajor/unpolar`, served at
    <https://bajor.github.io/unpolar/> ([section 5.1](../../05-monorepo.md#51-repository-set)).
-   Until this task ships it holds a hand-written page. The owner publishes the
-   build there, and its deploy workflow serves what its `main` holds. Task 062
-   uses the site's Privacy Policy page as the public privacy-policy URL.
+   Remove legacy JavaScript and Playwright files on `github.com/bajor/unpolar`
+   `main` (`site/*.js`, `site/vendor/p5.min.js`, `LICENSE-p5.js.txt`,
+   `playwright.config.js`, `tests/browser/*`) and update its `Makefile`/CI to
+   run zero-JS static HTML/CSS checks (`WEB-01`). The owner publishes the build
+   there, and its deploy workflow serves what its `main` holds. Task 062 uses
+   the site's Privacy Policy page as the public privacy-policy URL.
 
 ## Verification and evidence
 

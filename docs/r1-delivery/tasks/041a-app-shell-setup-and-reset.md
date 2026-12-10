@@ -16,7 +16,7 @@ all local filters and settings.
 
 - [Agent protocol](../agent-protocol.md)
 - [Agreement and settings surfaces](../../31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)
-- [Local data deletion](../../09-data-architecture.md#retention-policy)
+- [Local data deletion](../../09-data-architecture.md#erasure-retention-and-undo)
 - [Preparation stamp and recovery](../../30-inference-placement.md#306-lifecycle-fallback-and-recovery)
 - [Safari enablement](../../06-plugin-architecture.md#activation-on-a-page)
 
@@ -48,13 +48,15 @@ all local filters and settings.
 4. Add a confirmed **"Delete all local filters and reset settings"** control in
    Settings (REQ-SENSITIVE-BY-DEFAULT,
    [section 31.5](../../31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)
-   item 2 and [section 9](../../09-data-architecture.md#retention-policy)) that
-   atomically deletes all device-local `FilterRevision`, `DecisionSettings`,
-   `UserPreferences` and `DeviceSiteState` files in the App Group container
-   and advances persisted revision counters monotonically (`previousRevision + 1`,
-   never resetting revision counters back to `0` so live extension caches
-   cannot treat post-reset state as older/equal) without touching the consent
-   record unless the user separately withdraws.
+   item 2 and [section 9](../../09-data-architecture.md#erasure-retention-and-undo)) that
+   atomically overwrites every device-local `FilterRevision`,
+   `DecisionSettings`, `UserPreferences` and `DeviceSiteState` file in the App
+   Group `Sensitive/` container with a clean empty default state whose persisted
+   revision counter is `previousRevision + 1` (removing prior sensitive data
+   via atomic rename while preserving monotonic revision watermarks across app
+   and extension restarts — never deleting counters or resetting them back to
+   `0` so live extension caches cannot treat post-reset state as older/equal)
+   without touching the consent record unless the user separately withdraws.
 
 ## Verification and evidence
 
@@ -67,9 +69,10 @@ Native Swift Testing (`@Test`) and XCUITest behavioral checks (`@task-041a`,
   opens, then the local-settings/filter reset control remains reachable without
   a new acceptance while extension reading/filtering stays refused.
 - **B3.** Given saved filters and settings, when the user confirms local reset,
-  then all device-local filter/settings files are deleted from the App Group
-  container, monotonic `previousRevision + 1` counters advance, and defaults
-  restore cleanly across app and extension restart.
+  then all prior sensitive filter/settings data is removed by atomic overwrite
+  of each App Group `Sensitive/` file with clean empty defaults carrying
+  `previousRevision + 1` counters, and defaults restore cleanly across app and
+  extension restart.
 - **A1.** Given iOS/iPadOS source files under `platform/apple/`, when scanned,
   then zero private URL schemes (`App-Prefs:`, `prefs:`) exist.
 

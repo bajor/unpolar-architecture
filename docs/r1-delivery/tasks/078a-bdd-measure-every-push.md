@@ -48,9 +48,10 @@ Every behavioral check carries `@task-078a`.
   order and whose vertical axis carries the metric's unit.
 - **B5.** Given a chart that differs from a fresh render, when HIST-02 runs,
   then it fails naming the chart.
-- **B6.** Given an unavailable device, when a fresh session follows
-  `metrics-history` before a push, then the entry records that device as
-  blocked with no number and the session stops before the push (`@agent`).
+- **B6.** Given an unavailable device, when a fresh session runs
+  `metrics-history` during a perf-gated `device-lab` run (`main`, `perf/*`,
+  `bump/*`, nightly, or release), then the entry records that device as blocked
+  with no number and the session stops before completing the gated run (`@agent`).
 
 ## Architecture checks
 

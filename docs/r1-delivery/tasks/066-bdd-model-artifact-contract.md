@@ -44,6 +44,12 @@ Every behavioral check carries `@task-066`; B1, B2 and B5 also carry
 - **B5.** Given a manifest that meets every rule, when it is validated, then
   it is admitted; given DEC-02's manifest cases, then each gets the outcome
   its case states.
+- **B6 (`MODEL-04`, `@REQ-ONE-TRAINING`).** Given an `ios-decision` manifest
+  with `derivation: trim` or `student` missing `derived_from`, recipe digest, or
+  derivation record digest, carrying a `training_dataset_sha256`, or naming an
+  architecture different from its registered parent base, when
+  `ArtifactValidation` runs, then each is refused with its typed `MODEL-04`
+  reason.
 
 ## Architecture checks
 
@@ -63,6 +69,7 @@ On disposable branches:
 
 - Admit a manifest one byte over its cap: B1 fails.
 - Return one shared reason for a wrong profile and a missing field: B2 fails.
+- Admit an `ios-decision` derived manifest carrying `training_dataset_sha256` or missing `derived_from`: B6 fails.
 - Make `ModelAdmission` depend on `BasalRuntime`: A2 fails.
 
 ## Acceptance

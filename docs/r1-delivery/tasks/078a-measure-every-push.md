@@ -46,7 +46,9 @@ handler only from then on.
    OS and tools; a changed OS or tool records a new baseline, never a comparison.
    Fail when a value breaks a limit `contract/profiles.yaml` declares (the
    profile's engine peak, its model artifact cap, its envelope shapes or its
-   binary digests), and when a value past its noise threshold, either way, has no
+   binary digests — allowing `bench/`-only `experiment: true` via
+   `ExperimentalEnvelopeOverride` exclusively on `perf/*` exploration
+   branches), and when a value past its noise threshold, either way, has no
    `cause`. For such a value the skill investigates as
    [section 29.8.1](../../29-device-performance.md#2981-r1-pre-publication-regression-check)
    step 4 asks and writes the `cause`.

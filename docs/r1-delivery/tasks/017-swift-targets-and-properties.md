@@ -33,10 +33,11 @@ status: Planned
 
 ## Verification and evidence
 
-Run `swift test` through the maintained native check. Prove a warning, hidden
-clock read, re-exported IO dependency, aliased mutable input, and in-app
-device/RAM check outside `perf/` cannot pass the declared rules. Do not add an
-empty test just to make a runner green.
+Run `swift test` through the maintained native check, and run `tools/repo
+check-open-source` (`OSS-01`) across task 018's app targets as well. Prove a
+warning, hidden clock read, re-exported IO dependency, aliased mutable input,
+and in-app device/RAM check outside `perf/` cannot pass the declared rules. Do
+not add an empty test just to make a runner green.
 
 ## Stop conditions
 

@@ -34,19 +34,27 @@ status: Planned
    supplied via `PromptFitPort` ([ADR-0064](../../adr/0064-architecture-review-hardening.md)
    decision 6; rejecting drafts leaving fewer than `min_post_token_allowance`
    = `600` `pico-t` tokens from `perf/budgets.yaml` for the post state while
-   accepting fitting drafts, enforcing `BUDGET-04`). Reject the whole command without a
-   partial revision if any question is invalid. Implement all
-   `FilterTransition` commands and persist `FilterRevision` through task 030's
-   protected atomic `NSFileCoordinator` + rename file store (non-printable
-   sensitive type with explicit schema version for task 058).
-2. Implement `FilterGate.covers` as the only place the gate rule lives: the
+   accepting fitting drafts, enforcing `BUDGET-04`). `DomainFilter` carries no
+   separate editable `name` field (UI/accessibility display canonical
+   `RegistrableDomain` as filter name and `QuestionDefinition.question` as
+   question name). Reject the whole command without a partial revision if any
+   question is invalid. Implement all `FilterTransition` commands (excluding R2+
+   `AddSuggestion`) and persist `FilterRevision` through task 030's protected
+   atomic `NSFileCoordinator` + rename file store (non-printable sensitive type
+   with explicit schema version for task 058), plus `FILTER-01` SwiftLint rules
+   in `make check` rejecting any probability-vs-threshold comparison outside
+   `FilterGate.covers`.
+2. Implement `FilterGate.covers(observation, question)` as the only place the gate rule lives: the
    sum of the hiding answers' probabilities strictly above the threshold, with
    each probability matched to its `AnswerId` only through the question whose
    question digest it was asked under.
-3. Implement `EvaluatePresentation` so an item is covered (`Covered(by:
-   FilterId, question: QuestionId, observations)`) as soon as any asked
-   question's gate fires, a threshold or hiding-answer change applies from the
-   cache without inference, and a changed question or answer is asked again.
+3. Implement `EvaluatePresentation` (orchestrating `InferencePort`'s
+   prefix-session API from `072a` across the active filter's questions, calling
+   `FilterGate.covers` after each `ask(...)` and exiting early on the first match)
+   so an item is covered (`Covered(by: FilterId, question: QuestionId, observations)`)
+   as soon as any asked question's gate fires, a threshold or hiding-answer
+   change applies from the cache without inference, and a changed question or
+   answer is asked again.
 4. **[user requirement, 2026-12-05 UTC, amended 2026-12-06 and 2026-12-10]**
    A domain's filter holds 1 to 3 questions on iOS and iPadOS and 1 to 9
    questions on macOS in its `FilterRevision` ([ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)),
@@ -62,7 +70,7 @@ status: Planned
 
 ## Verification and evidence
 
-FILTER-01 construction tests: exactly 2 and exactly 5 answers are accepted and 1 and 6 are rejected, as are duplicate answers and an empty or complete hiding set. FILTER-01 and FILTER-02 property tests: no path other than a user command changes a revision; with a filter for `example.com`, an add for `example.com` from `www.example.com` is rejected naming the held filter and leaves the revision unchanged, while one for the domain of a second, fixture site is accepted; a replace leaves only the new filter and a stale replace is rejected; a filter of another domain is never asked; an edit keeps the filter's `FilterId`, domain and active flag, an add to a domain no site covers is rejected, and a suggestion whose hiding texts select no answer or every answer is rejected; reordering a filter's answers keeps its hiding answers; a changed threshold or hiding set changes coverage without a new inference; a changed question, answer text, answer count or answer order is a new digest.
+FILTER-01 construction tests: exactly 2 and exactly 5 answers are accepted and 1 and 6 are rejected, as are duplicate answers and an empty or complete hiding set. FILTER-01 and FILTER-02 property tests: no path other than a user command changes a revision; with a filter for `example.com`, an add for `example.com` from `www.example.com` is rejected naming the held filter and leaves the revision unchanged, while one for the domain of a second, fixture site is accepted; a replace leaves only the new filter and a stale replace is rejected; a filter of another domain is never asked; question edits keep the filter's `FilterId`, domain and active flag, and an add to a domain no catalog site covers is rejected; reordering a filter's answers keeps its hiding answers; a changed threshold or hiding set changes coverage without a new inference; a changed question, answer text, answer count or answer order is a new digest.
 
 ## Stop conditions
 

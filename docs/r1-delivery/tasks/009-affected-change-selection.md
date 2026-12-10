@@ -21,10 +21,12 @@ status: Planned
    and reverse-dependency closure in `tools/repo`; include staged/unstaged changes.
 2. Handle root-set changes, renames/deletions and filenames safely. Preserve the
    reason each module or always-run check was selected.
-3. Expose `make impact` and the documented structured selection consumed by CI,
-   and wire `tools/repo affected` into task P09's `docs-only` / `pre-app` scope
-   decision (replacing P09's initial `docs/` path filter). Do not maintain an
-   independent handwritten path list in the pipeline.
+3. Expose `make impact`, `make module-check` dispatch, and `tools/repo affected`
+   (`--changed-files`, aliased as `changed-files` for CI) consumed by CI, and
+   wire `tools/repo affected` into task P09's `docs-only` / `pre-app` scope
+   decision if `P09` is already merged (otherwise `P09` plugs it in when it
+   runs, and `026a` verifies the final wiring). Do not maintain an independent
+   handwritten path list in the pipeline.
 
 ## Verification and evidence
 

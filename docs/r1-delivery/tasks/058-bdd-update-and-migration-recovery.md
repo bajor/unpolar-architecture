@@ -47,7 +47,10 @@ Every behavioral check carries `@task-058`; B3 also carries
   app-build numbers (without changing model stamp fields), when the extension
   reloads after update, then all user filters, monotonic reset revisions, and
   site switches stay preserved and filtering resumes without re-preparing the
-  model ([ADR-0064](../../adr/0064-architecture-review-hardening.md)).
+  model; and given an update changing a stamp-bound field (`artifactDigest`,
+  runtime digest, tokenizer digest, or `n_ubatch`), then the extension transitions
+  to `NeedsPreparation` with the toolbar badge until re-prepared
+  ([ADR-0064](../../adr/0064-architecture-review-hardening.md)).
 
 ## Architecture checks
 

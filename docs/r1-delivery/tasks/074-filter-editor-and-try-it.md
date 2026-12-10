@@ -22,11 +22,14 @@ status: Planned
 ## Deliver
 
 1. Build the editor in the containing app per site: the filter of each of
-   the site's domains, with add, replace, switch on or off and delete. Adding
-   a filter for a domain that holds one shows the held filter as the reason
-   and offers to replace it, and the replace names the filter it removes
-   before the user confirms; nothing is refused silently (FILTER-02). List
-   filters of domains no site covers under "No site covers this domain".
+   the site's domains (labelled canonically by `RegistrableDomain` — a
+   `DomainFilter` carries no separate display `name` field — paired with each
+   `QuestionDefinition.question`), with add, replace, switch on or off and
+   delete. Adding a filter for a domain that holds one shows the held filter's
+   canonical domain and active question summary as the reason and offers to
+   replace it, and the replace names the filter it removes before the user
+   confirms; nothing is refused silently (FILTER-02). List filters of domains
+   no site covers under "No site covers this domain".
 2. Edit one `DomainFilter` and its `QuestionDefinition`s: each question, 2 to
    5 answers the user edits, adds, removes and reorders, a dim switch on each
    answer, the threshold control, and the character limits (`filter_limits` in

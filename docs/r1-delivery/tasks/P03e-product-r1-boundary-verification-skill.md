@@ -70,6 +70,13 @@ fixtures, no external Gherkin runner):
   `verification_skills` (`SKL-02` / `POL-01`) and documented in root
   `AGENTS.md`.
 
+## Seeded deviations
+
+On disposable branches:
+
+- Remove `CloudKit` from the `r1-scope` check list: B2 fails.
+- Unregister `verify-r1-boundaries` from `verification_skills`: A1 fails.
+
 ## Stop conditions
 
 Never bypass a `verify-r1-boundaries` failure with `--no-verify` or move R2

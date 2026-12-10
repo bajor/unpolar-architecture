@@ -14,7 +14,7 @@ status: Planned
 - [Agent protocol](../agent-protocol.md)
 - [Compatibility matrix](../../22-apple-verification.md#224-compatibility-matrix-and-performance-decisions)
 - [Site resilience](../../06-plugin-architecture.md#compatibility-and-resilience)
-- [Data visibility](../../31-privacy-consent-and-legal-notices.md#317-collected-data-see-remove-and-count)
+- [Presentation and reveal](../../07-module-catalog-contracts.md#important-boundaries)
 
 ## Deliver
 

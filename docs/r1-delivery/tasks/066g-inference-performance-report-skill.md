@@ -15,8 +15,8 @@ push changed and why, and why each regression and improvement happened,
 with excerpts of code where they show it.
 No other value from this repository enters a report.
 
-**[design choice]** Cards P03c, 066g and 066h give the product, inference
-and training repositories this skill right after each is created; in R1
+**[design choice]** Cards P03c, 066g and (deferred to R2+ per ADR-0055) 066h give the product, inference
+and R2+ training repositories this skill right after each is created; in R1
 bundled site plugins live inside `et/unpolar/unpolar` (`unpolar-sites` is
 deferred to R2+ and writes no performance record, [task P01a](P01a-performance-reports-for-every-repository.md)).
 The repository is created in task 066c. Its inline behavioral scenarios
@@ -73,10 +73,12 @@ On a disposable branch, run `make check-perf-reports` before recording a
 commit: it reports the uncovered commit. Record it with the skill, and
 `make check-perf-reports` passes. Seed a history entry the report does not cite,
 and separately a report with a token-cost section: `make check-perf-reports`
-fails naming each. Record a three-commit range in which one commit slows a
-`bench/` result past its threshold: `## Changes` names all three commits, and
-the regression write-up names that commit, shows its hunk, takes Why from the
-record's `cause` and gives the commands that reproduce it.
+fails naming each. Record a three-commit synthetic fixture range (using a
+fixture `docs/measurements/history/` entry before task `078` populates real
+`bench/` runs) in which one commit slows a `bench/` result past its threshold:
+`## Changes` names all three commits, and the regression write-up names that
+commit, shows its hunk, takes Why from the record's `cause` and gives the
+commands that reproduce it.
 
 ## Stop conditions
 

@@ -30,7 +30,8 @@ status: Planned
    and `bench/` link, avoiding Clang module redefinition in SwiftPM,
    [ADR-0037](../../adr/0037-inference-repository.md) decision 2). Link
    `LlamaRuntime.xcframework` into `BasalRuntime` with conditional
-   `linkerSettings` (`.linkedFramework("Metal", .when(platforms: [.macOS]))`),
+   `linkerSettings` (`.linkedFramework("Accelerate")`, `.linkedLibrary("c++")`,
+   and `.linkedFramework("Metal", .when(platforms: [.macOS]))`),
    include `PrivacyInfo.xcprivacy` (`C617.1`, `35F9.1`) in `DecisionKit`, and
    record every binary's digest, across all **4 slices**, in
    `contract/profiles.yaml` beside the tag. Never commit compiled XCFrameworks
@@ -48,7 +49,14 @@ status: Planned
    `n_seq_max`, `n_outputs_max`, `n_rs_seq`, threads and one sequence per
    `llama_decode`, and on the Mac the `gpu_offload` block: only the Metal
    device, `n_gpu_layers` -1, `split_mode` none, `main_gpu` 0, `offload_kqv`
-   and `op_offload` on.
+   and `op_offload` on. Before task `078` qualifies the measured values in
+   `contract/profiles.yaml`, support a `pre-qualification` /
+   `ExperimentalEnvelopeOverride` mode strictly scoped to `decisions serve`
+   (`067`) and `bench/` (`O01`/`O05`/`O10`/`O11`, flagged `experiment: true`
+   on `perf/*` branches) — never exposed in production `DecisionKit`.
+   Also provide the read-only `fetch-model` helper for digest-pinned stock
+   `pico` (`Remek/basal-omni-pico` `f5984597` + `Remek/basal-omni-pico-GGUF`
+   `f13a8cd5`) so `067` and `068` run without waiting on `071`.
 3. Report the registered backends at start-up so a build can be checked, not
    only a setting.
 4. Add the no-Metal linkage check for the iOS slices and bundles (`nm`,

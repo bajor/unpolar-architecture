@@ -23,11 +23,13 @@ status: Planned
    in step 2's scroll session after its first three minutes, on every
    required device ([ADR-0057](../../adr/0057-five-seconds-per-post.md); a page asks up to three questions
    on iPhone and iPad and up to nine on the Mac, [ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)):
-   run PERF-01 and PERF-10 in this product's handler with the pinned engine
+   run PERF-01 (`make perf-engine`) and PERF-10 in this product's handler with
+   the pinned engine
    on the required devices, with 1 and 3 questions on `floor-mobile` and 1, 3 and 9 questions on `floor-mac`, at both typical (~60–80-token) configurations (where `PERF-10` enforces `<= 5,000 ms` p95) and longest allowed question/5-answer (~313-token Polish) configurations with states at the storage window (`1,200` chars) and at the median length (recording headroom or overrun diagnostically from card 078 on the 3×313-token worst case), exporting `.appex` telemetry via `.xcresult` or `Documents/export/` + `devicectl ... --domain-type appDataContainer`.
-2. Run PERF-02's scroll session for 300 s on battery against the paused
+2. Run PERF-02's scroll session (`make perf-scroll`) for 300 s on battery against the paused
    extension, separately on X and Instagram on every required device (plus a
-   sustained `2,100 s` / 35 min continuous battery-drain run per
+   sustained `2,100 s` / 35 min continuous battery-drain run via
+   `make perf-sustained` per
    [section 33.8](../../33-r1-experiments.md#338-energy-of-a-sustained-inference-session)),
    including stale replies, cancellation, tab hide and reopen, lock and
    unlock, and memory pressure. Activate real physical-history enforcement for

@@ -16,8 +16,7 @@ release validation the merged task [063](063-sealed-release-pipeline.md)
 added is bound to one immutable R1 payload, and rejects a mismatched,
 incomplete or out-of-scope candidate before publication is authorized,
 under the [inline test protocol](../bdd-follow-ups.md). Signing access through
-task 017a's isolated release worker is a precondition; without it the
-follow-up is blocked.
+task 017b's isolated release worker is a precondition for release runs.
 
 ## Read first
 

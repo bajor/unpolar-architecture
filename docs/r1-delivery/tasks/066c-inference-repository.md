@@ -24,12 +24,17 @@ status: Planned
    created 2026-12-10 — preserve existing repository/remotes) with Apache-2.0,
    its `AGENTS.md` and `CLAUDE.md`, a `Package.swift` with the empty `DecisionKit`
    targets (`DecisionContract`, `ModelAdmission`, `BasalRuntime`,
-   `ModelPreparation`) and the `decisions` executable, hooks, a `Makefile`, its
-   own `licenses.yaml`, and initial `skills.lock.json` locking the generic
-   skills already published on `github.com/bajor/skills` `main` (including
-   `create-verification-skill`, `maintain-verification-skill`,
-   `test-unit-review`, and `tdd`; `simplicity-and-reuse` and Apple skills are
-   locked after `P00`/`P00a` land).
+   `ModelPreparation`), the `decisions` executable and an empty `bench/`
+   target skeleton (ready for `066d`/`066g`/`078`), untracked `.git/hooks/`
+   wrappers (`pre-commit` / `pre-push`, never `core.hooksPath=.githooks`), a
+   `Makefile` with `skills-sync REF=<commit>`, `check-skills` (`SKL-01`),
+   `check-fast`, and `check`, its own `licenses.yaml`, and initial
+   `skills.lock.json` locking the generic skills already published on
+   `github.com/bajor/skills` `main` (including `create-verification-skill`,
+   `maintain-verification-skill`, `test-unit-review`, and `tdd`;
+   `simplicity-and-reuse` and Apple skills are locked in `066l` after
+   `P00`/`P00a` land) plus `SKL-02` / `POL-01` protection for `skills.lock.json`
+   and `.agents/skills/**`.
 2. Configure its initial Buildkite pipeline on the existing `unpolar-inference`
    pipeline (`https://buildkite.com/bajor/unpolar-inference`, `provider: entire`,
    `Default cluster`, created 2026-12-10), targeting concrete `Default cluster`
@@ -38,19 +43,25 @@ status: Planned
    the step that tags a contract version when a `contract/VERSION` raise merges
    to `main` (tasks `078`/`078a` wire the self-hosted `device-lab` queue and
    per-device concurrency locks after `017a`/`017b`).
-3. Qualify `swift package resolve` and `xcodebuild -resolvePackageDependencies`
-   with the public HTTPS release mirror `github.com/bajor/unpolar-inference-releases`
-   as the **primary** SwiftPM source for `DecisionKit` (so OSS clones `OSS-01`
-   and hosted `macos-26-medium` runners work without Entire auth; keep
-   `et/unpolar/unpolar-inference` `entire://` verified for local development,
+3. Initialize the public HTTPS release mirror
+   `github.com/bajor/unpolar-inference-releases` from the initial `main` commit
+   of `et/unpolar/unpolar-inference` so both remotes share a fast-forward git
+   history, and qualify `swift package resolve` and
+   `xcodebuild -resolvePackageDependencies` against
+   `github.com/bajor/unpolar-inference-releases` as the **primary** SwiftPM
+   source for `DecisionKit` (so OSS clones `OSS-01` and hosted `macos-26-medium`
+   runners work without Entire auth; keep `et/unpolar/unpolar-inference`
+   `entire://` verified for local development,
    [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)),
    verify read/write `gh release` access against `github.com/bajor/unpolar-inference-releases`,
    and include a Required Reason API `PrivacyInfo.xcprivacy` resource manifest
    (`C617.1`, `35F9.1`, `NSPrivacyTracking = false`) in `DecisionKit`.
-4. Enforce the source-quality and hygiene gates of section 20.8 from the first
-   merge (`FMT-01`, `TYPE-01`, `LINT-01` inline suppression bans, `SIZE-01`,
-   `HYG-01`, `LIC-01`, native Swift Testing `@Test` `BDD-01`), including
-   `PURE-01` on `DecisionContract` and `ModelAdmission`.
+4. Enforce the source-quality, skill-lock and hygiene gates of section 20.8
+   from the first merge (`FMT-01`, `TYPE-01`, `LINT-01` inline suppression bans,
+   `SIZE-01`, `HYG-01` via `bajor/buildkite-pipelines#v1.6.0` `--staged` / cached
+   `gitleaks` from `P00b`, `LIC-01`, `SKL-01`, `SKL-02`, native Swift Testing
+   `@Test` `BDD-01`), including `PURE-01` on `DecisionContract` and
+   `ModelAdmission`.
 
 ## Verification and evidence
 

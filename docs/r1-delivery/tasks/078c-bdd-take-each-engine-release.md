@@ -45,8 +45,10 @@ Every behavioral check carries `@task-078c`.
 - **A1.** Given a bump diff that also touches a file other than the
   DecisionKit requirement and its resolved entry, when `policy-gate` runs,
   then the block returns (PIN-01).
-- **A2.** Given a tag that is older than the pin or not on the inference
-  `main`, when `check-pins --bump` runs, then it fails.
+- **A2.** Given a tag that is older than the pin, not on the inference
+  `main`, or missing/mismatched on the public HTTPS mirror
+  `github.com/bajor/unpolar-inference-releases`, when `check-pins --bump` runs,
+  then it fails.
 - **A3.** Given a change to `features/content-filtering/sites/*/plugin.json`
   (or the R2 sites pin if extracted), when it changes, then `policy-gate` holds
   it for a maintainer (`POL-01`, ADR-0064 decision 16).

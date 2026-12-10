@@ -24,10 +24,13 @@ status: Planned
    fixture and a real counterexample. Do not build a custom checker or runner.
 3. Record tool versions, replay artifacts, invalid mutants, worker failures and
    proof bounds. Training-language mutation is not introduced for a nonexistent R1 feature.
-4. Integrate the qualified MUT-01 and FORM-01 runners into `unpolar-nightly`
-   selection (removed from R1 Stage-B PR blocking per
+4. Integrate the qualified `MUT-01` (`make module-mutation`) and `FORM-01`
+   (`make module-formal`) runners into `unpolar-nightly` selection (removed
+   from R1 Stage-B PR blocking per
    [ADR-0064](../../adr/0064-architecture-review-hardening.md)), with nonempty
-   real target/model registration and correct failure propagation.
+   real target/model registration and correct failure propagation (keeping
+   Swift `MUT-01` on `soft_fail: true` in `nightly.example.yml` if `muter` fails
+   qualification against Swift 6.3.3 `@Test`).
 
 ## Verification and evidence
 

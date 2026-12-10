@@ -23,19 +23,20 @@ with M3 within 0.01?
    ([CTranslate2, T29](https://github.com/bajor/open-source-inference-engines/blob/main/analyses/opennmt--ctranslate2.md#t29-rekurencja-gateddeltanet-na-cpu-z-aktualizacją-stanu-i-odczytem-w-jednej-pętli))
    or dequantization in slices
    ([ExLlamaV3, T6](https://github.com/bajor/open-source-inference-engines/blob/main/analyses/turboderp-org--exllamav3.md#t6-rekonstrukcja-wag-powyżej-144-wierszy-w-plastrach-po-32-768-kolumn)).
-2. Each patch with its own M1, M2 and M3 and the build digests (PERF-08).
+2. Each patch with its own M1, M2, M3, `DEC-03` bit-repeatability check, and the
+   build digests (PERF-08).
 
 ## Deliver, branch B (an engine of the project's own)
 
 1. The `pico-t` forward pass in `bench/`: embeddings, the 24 layers, the
    final norm and the option-code readout, in C with Accelerate, mapping the
    GGUF weights read-only.
-2. Parity with the stock engine on the MODEL-05 fixtures within 0.01, layer
-   by layer first, then the readouts.
+2. Parity with the stock engine on the MODEL-05 fixtures within 0.01 (and
+   `DEC-03` bit-repeatability), layer by layer first, then the readouts.
 3. M1 and M2 against B0 and against branch A's best patch. It reaches the
    app only as a second `DecisionEngine` in a DecisionKit release (REL-02).
 
 ## Acceptance
 
-A record per patch or per milestone of the prototype, and the owner's
-decision on each.
+A record per patch or per milestone of the prototype (with `DEC-03`
+bit-repeatability recorded), and the owner's decision on each.

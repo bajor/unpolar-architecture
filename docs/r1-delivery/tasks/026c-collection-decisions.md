@@ -46,7 +46,10 @@ paired with `PromptFitPort` validation at filter save
    [section 30.7](../../30-inference-placement.md#307-fitness-for-the-task)
    so card `074` receives canonical wording, answer choices, default dim
    switches, and initial `0.80` thresholds directly from
-   `architecture.lock.json` (synced by task `008`).
+   `architecture.lock.json` (synced by task `008`), and confirm the balanced
+   `pico-t` Polish-diacritic quota rule (`all Polish-diacritic tokens + BPE merge closure`,
+   [section 8.10](../../08-ml-architecture.md#810-one-training-derived-ios-model))
+   plus the owner's corpus divergence acceptance threshold for task `071`.
 
 ## Verification and evidence
 
@@ -62,9 +65,11 @@ timeouts belong to R2 (`027` / `33.18`) and never block R1.
 
 ## Acceptance
 
-For R1, `docs/specs/budgets.example.yaml`, `docs/specs/secure-delivery.schema.json`,
-[section 09](../../09-data-architecture.md#capture-window), and
-[section 30.7](../../30-inference-placement.md#307-fitness-for-the-task) carry
+For R1, `docs/specs/budgets.example.yaml`,
+[section 09](../../09-data-architecture.md#capture-window) (validated as
+allowed by `docs/specs/secure-delivery.schema.json`),
+[section 08.10](../../08-ml-architecture.md#810-one-training-derived-ios-model),
+and [section 30.7](../../30-inference-placement.md#307-fitness-for-the-task) carry
 locked, coherent `storage_char_limit: 1200`, `item_text_byte_cap: 2400`, filter
-character limits, and EN/PL starter library templates ready for `008` to sync
-via `architecture.lock.json`.
+character limits, balanced `pico-t` trim quota/divergence policy, and EN/PL
+starter library templates ready for `008` to sync via `architecture.lock.json`.

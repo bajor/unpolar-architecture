@@ -45,7 +45,8 @@ registries.
 - **B5.** Given a fixture with a license other than Apache-2.0, and another
   with a private Premium repository reference in a lock file, when
   `tools/repo check-open-source` runs, then OSS-01 fails naming the file; on
-  the repository itself, including task 018's app targets, it passes.
+  the repository itself at this stage, it passes (task `017` extends this to
+  `018`'s app targets).
 - **B6.** Given the minimal valid registry, when the registry check runs,
   then it passes.
 

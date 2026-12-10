@@ -14,10 +14,11 @@ merged_into: "066c"
 **[user requirement, 2026-11-29 UTC; amended 2026-12-10]** Verify that
 [066c](066c-inference-repository.md) creates `et/unpolar/unpolar-inference`
 whose gates (`LINT-01` suppression bans, `SIZE-01`, `PURE-01`, `HYG-01`,
-`LIC-01`, `OSS-01`) hold from the first merge, which depends on neither the
+`LIC-01`, `SKL-01`, `SKL-02`, `OSS-01`) hold from the first merge, which depends on neither the
 product nor the training repository, which qualifies SwiftPM/Xcode resolution
-under `entire://`, and which can tag a contract version on its own, under the
-[inline test protocol](../bdd-follow-ups.md).
+via the public HTTPS release mirror `github.com/bajor/unpolar-inference-releases`
+(as primary SwiftPM source, alongside `entire://`), and which can tag a
+contract version on its own, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
@@ -40,10 +41,10 @@ Every behavioral check carries `@task-066c`.
   then HYG-01 fails naming the file.
 - **B4.** Given the package at the commit under test, when built and resolved
   via `swift package resolve` / `xcodebuild -resolvePackageDependencies`, then
-  it provides `DecisionContract`, `ModelAdmission`, `BasalRuntime` and
-  `ModelPreparation` targets plus the `decisions` executable, and its
-  observed resolution route over `entire://` (or fallback mirror/fetch rules
-  per ADR-0067) is recorded.
+  it provides `DecisionContract`, `ModelAdmission`, `BasalRuntime`,
+  `ModelPreparation`, and the `decisions` / `bench` targets, and its observed
+  resolution route over `github.com/bajor/unpolar-inference-releases` (primary
+  HTTPS mirror) and `entire://` (local dev, ADR-0067) is recorded.
 - **B5.** Given a fixture history in which a merge to `main` raises
   `contract/VERSION`, when the pipeline's tagging step runs on it, then it
   tags a MAJOR version with no step that waits for an app release; given a
@@ -58,9 +59,9 @@ Every behavioral check carries `@task-066c`.
   repository is among them
   ([ADR-0037](../../adr/0037-inference-repository.md)).
 - **A2.** Given a violation of each active stage-I gate section 20.8 says
-  holds there (`LINT-01`, `SIZE-01`, `PURE-01`, `HYG-01`, `LIC-01`, `OSS-01`),
-  when `pre-commit` and `make check` run on it, then each fails naming the
-  gate and file.
+  holds there (`LINT-01`, `SIZE-01`, `PURE-01`, `HYG-01`, `LIC-01`, `SKL-01`,
+  `SKL-02`, `OSS-01`), when `pre-commit`, `make check-skills`, and `make check`
+  run on it, then each fails naming the gate and file.
 - **A3.** Given the repository root, when OSS-01 and LIC-01 run over it,
   then `LICENSE` is Apache-2.0 and the register they read is this
   repository's own `licenses.yaml` (REQ-OPEN-SOURCE). (Device-lab cross-repo

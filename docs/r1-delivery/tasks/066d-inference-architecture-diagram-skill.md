@@ -31,10 +31,10 @@ equal to what the repository builds (DIAG-01). Its inline behavioral scenarios
 
 1. Add this repository's own deterministic generator: render the SwiftPM
    targets (`DecisionContract`, `ModelAdmission`, `BasalRuntime`,
-   `ModelPreparation`, the `decisions` executable and `bench/`) and their
-   declared target dependencies, read from `Package.swift`, into
-   `docs/diagrams/architecture.svg` with stable ordering and no timestamps.
-   Mark the pure targets of PURE-01 as a distinct group.
+   `ModelPreparation`, the `decisions` executable, and `066c`'s `bench/`
+   target skeleton) and their declared target dependencies, read from
+   `Package.swift`, into `docs/diagrams/architecture.svg` with stable ordering
+   and no timestamps. Mark the pure targets of PURE-01 as a distinct group.
 2. Follow `create-verification-skill` once to write
    `.agents/skills/architecture-diagram/SKILL.md`. The surface is the
    repository, not a running app. The skill instructs: regenerate, compare,

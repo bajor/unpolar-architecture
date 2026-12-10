@@ -44,8 +44,9 @@ the Buildkite build does not.
 - **B5.** Given a history entry the range added that no row cites, when
   `make check-perf-reports` runs, then it fails naming the entry.
 - **B6.** Given a report with a token-cost section, when `make check-perf-reports` runs, then it fails naming the section.
-- **B7.** Given a range of three commits in which one slows a `bench/`
-  result past its threshold, when the skill records it, then `## Changes`
+- **B7.** Given a synthetic fixture range of three commits in which one slows a
+  `bench/` result past its threshold (using fixture `docs/measurements/history/`
+  entries before task `078`), when the skill records it, then `## Changes`
   names all three commits, and the regression write-up names that commit,
   shows its hunk, takes Why from the record's `cause` tagged **[verified]**
   (any supplemental diff explanation tagged **[interpretation]**) and gives

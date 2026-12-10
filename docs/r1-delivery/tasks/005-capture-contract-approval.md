@@ -5,7 +5,7 @@ repository: et/unpolar/unpolar-architecture
 depends_on: ["003"]
 status: Planned
 ---
-# 005. Close capture-contract ambiguities and obtain architecture approval
+# 005. Inference contract and architecture approval
 
 **[design choice]** Make the R1 specification ready to implement, not measured yet.
 

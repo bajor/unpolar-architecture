@@ -18,15 +18,16 @@ status: Planned
 
 ## Deliver
 
-1. Add maintained explicit-destination build/test targets for iOS simulator
-   (covering the `floor-mobile` class per ADR-0065) and native macOS.
+1. Add maintained explicit-destination build/test targets (`make apple-test` for
+   iOS simulator covering the `floor-mobile` class per ADR-0065 and native
+   macOS, plus `make apple-smoke`).
 2. Select Apple jobs from the product dependency closure and preserve exit status,
    raw output and `.xcresult` identities for the exact source commit.
-3. Add a small real smoke journey: inert launch, absent consent and typed bridge
-   response. Also add the `tools/repo` validators for `PERF-03`
-   (`perf/memory-ledger.yaml`) and `BUDGET-03` (`perf/budgets.yaml` citations)
-   and the initial `verify-unpolar` skill skeleton so every subsequent R1 task
-   uses them before task 061 finalizes the runbook.
+3. Add a small real smoke journey (`make apple-smoke`): inert launch, absent
+   consent and typed bridge response. Also add the `tools/repo` validators for
+   `PERF-03` (`perf/memory-ledger.yaml`) and `BUDGET-03` (`perf/budgets.yaml`
+   citations) and the initial `verify-unpolar` skill skeleton so every
+   subsequent R1 task uses them before task 061 finalizes the runbook.
 
 ## Verification and evidence
 

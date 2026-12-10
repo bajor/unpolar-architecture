@@ -28,10 +28,10 @@ the project's own for `pico-t` (branch B)?
 3. For each branch, the predicted M1 gain, `Σ share × (1 − 1 / speedup)`
    over the operation groups, with each speedup's source: a measured patch, a
    prototype or an assumption (condition 3).
-4. The owner's decision in the record, with the three conditions and their
-   numbers.
+4. The owner's decision in the record, with the three conditions, their
+   numbers, and `DEC-03` bit-repeatability verification on the selected branch.
 
 ## Acceptance
 
-A record with the decision and its inputs. Branch A is the default when a
-condition cannot be measured.
+A record with the decision, its `DEC-03` bit-repeatability check, and its
+inputs. Branch A is the default when a condition cannot be measured.

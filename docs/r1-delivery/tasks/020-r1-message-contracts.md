@@ -21,8 +21,12 @@ status: Planned
 1. Define R1 inference, settings, consent-status, `Activated`, `Warmup(token)`
    (dedicated native warmup message holding `NSExtensionContext` open up to
    `load_warmup_timeout_ms` during cold load), `Window` (piggybacked in
-   `ItemBatch`), `Supersede` and `PresentationCommand` message shapes in
-   `shared/contracts`, including IDs, combined effective revisions (strictly
+   `ItemBatch`), `Supersede`, `GetSiteStatus(safariAccess, pluginHealth)`
+   (including `SiteStatus.Paused(locked)`), `ReportPluginHealth`,
+   `RevealItem` / `GetRevealedItems` (session reveal LRU), and
+   `PresentationCommand` (`action: dim | clearDim | revealAll`, plus
+   re-submission on `reEvaluateCached`) message shapes in
+   `shared/contracts`, including IDs, 5-field R1 combined effective revisions (strictly
    monotonic `previousRevision + 1` on reset, no `resetEpoch`), `filterRevision`,
    `modelGeneration`, correlation, relative `remainingMs` deadlines and limits
    ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md),

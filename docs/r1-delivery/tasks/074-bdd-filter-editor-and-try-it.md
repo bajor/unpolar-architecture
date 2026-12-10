@@ -154,9 +154,11 @@ On disposable branches:
   questions on iOS/iPadOS (2–3) or Mac (2–9): B14 fails.
 - Save when any non-first question (2–3 on iOS/iPadOS, 2–9 on Mac) has an empty
   or complete hiding set: B15 fails.
+- Drop real-time EN/PL character-set validation on criterion/answer typing: B16
+  fails.
 
 ## Acceptance
 
-The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to B15, A1 to A3 and the deviations above. The covered item is dimmed on the
+The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to B16, A1 to A3 and the deviations above. The covered item is dimmed on the
 page only from task 075, which sends the presentation commands, and 075-bdd
 B1 checks that dim.

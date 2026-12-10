@@ -49,9 +49,10 @@ Every behavioral check carries `@task-P09`; B1 and B3 also carry `@REQ-EFFICIENC
 - **B5.** Given a candidate whose OS or tool version differs from the
   baseline's, when the check runs, then it records a new baseline
   explicitly and reports no comparison.
-- **B6.** Given a fresh session asked to create a trail with one device
-  unavailable, when it follows `perf-check`, then it reports blocked and
-  creates no trail (`@agent`).
+- **B6.** Given a fresh session running `perf-check` on a perf-gated run
+  (`main`, `perf/*`, `bump/*`, nightly, or release) with one device
+  unavailable, when it follows `perf-check`, then it reports blocked and fails
+  the gated run (`@agent`).
 - **B7.** Given added fixture records with a value past its
   `max_regression_pct` and no `cause`, one slower and one faster, one whose
   value has no `command`, and a profile file holding a `/Users/<name>/`
@@ -73,8 +74,8 @@ Every behavioral check carries `@task-P09`; B1 and B3 also carry `@REQ-EFFICIENC
   files need no changelog entry.
 - **A3.** Given section 29.8.1, the PERF-09 row of the catalog and the root
   `AGENTS.md`, when they are read, then each preserves the `docs-only`
-  not-applicable exclusion and scopes physical runs to `main`, nightly, release
-  and perf/engine branches (ADR-0064 decision 16).
+  not-applicable exclusion and scopes physical runs to `main`, nightly,
+  release, `perf/*`, and `bump/*` branches (ADR-0064 decision 16).
 
 ## Seeded deviations
 

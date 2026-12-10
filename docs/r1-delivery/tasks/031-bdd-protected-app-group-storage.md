@@ -34,8 +34,10 @@ Every behavioral check carries `@task-031`; B1 to B4 also carry
 - **B2.** Given atomic file writes on `floor-mobile` (iPad Air M3,
   [ADR-0065](../../adr/0065-single-mobile-floor-device.md)), when every store
   file, directory and staging path is inspected before and after reopening,
-  then each has `NSFileProtectionComplete` (`complete`), is excluded from
-  backup (`isExcludedFromBackup`), and zero SQLite WAL/SHM/journal files exist
+  then every path under `Sensitive/` has `NSFileProtectionComplete` (`complete`),
+  `RuntimeState/` has `NSFileProtectionCompleteUntilFirstUserAuthentication`,
+  both subdirectories and their files are excluded from backup
+  (`isExcludedFromBackup`), and zero SQLite WAL/SHM/journal files exist
   (`@device`).
 - **B3.** Given writes on `floor-mac`, when the same paths are inspected,
   then each lies in the App Group container and is excluded from backup, and
@@ -44,9 +46,9 @@ Every behavioral check carries `@task-031`; B1 to B4 also carry
   container, when a write is attempted, then it returns a typed locked or
   unavailable outcome, and no file appears in the app's private container,
   its caches or its logs (`@device`).
-- **B5.** Given a sensitive storage type (`ConsentRecord`, `FilterRevision`,
-  `DecisionSettings`, `DeviceSiteState`), when checked by `TYPE-01`/`LINT-01`
-  and `Logger` static checks, then the type does not conform to
+- **B5.** Given a sensitive storage type (`ConsentRecord`, `UserPreferences`,
+  `FilterRevision`, `DecisionSettings`, `DeviceSiteState`), when checked by
+  `TYPE-01`/`LINT-01` and `Logger` static checks, then the type does not conform to
   `CustomStringConvertible` / `CustomDebugStringConvertible` and passing it
   directly into `Logger` / string interpolation is rejected rather than relying
   on Swift reflection misconception.

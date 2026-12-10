@@ -5,7 +5,7 @@ repository: et/unpolar/unpolar
 depends_on: ["018", "017a", "P01a"]
 status: Planned
 ---
-# P09. Record device performance history before every trail
+# P09. Record device performance history for perf-gated runs
 
 **[user requirement, 2026-11-18; amended 2026-12-09 by ADR-0064 and 2026-12-10 by ADR-0065]**
 A root `perf-check` skill records benchmarks on the two required physical floor
@@ -57,8 +57,9 @@ perf/engine branches (never blocking local `pre-push` or docs-only commits).
    of delivered workloads execute on `main`, nightly, release and explicit
    perf/engine branches — never blocking local `pre-push` or docs-only /
    non-app-closure commits. Preserve section 29.8.1's `docs-only` and
-   `pre-app` not-applicable outcomes (using `docs/` path filtering here until
-   task 009 plugs in `tools/repo affected`).
+   `pre-app` not-applicable outcomes (use `tools/repo affected` if task `009`
+   is already merged, otherwise `docs/` path filtering until `009` and `026a`
+   complete the wiring).
 4. Extend `make check-r1-performance` to fail on a missing device record, a
    record for other code, a missing baseline or a regression past tolerance.
    It judges, per device and workload, the newest record for the pushed

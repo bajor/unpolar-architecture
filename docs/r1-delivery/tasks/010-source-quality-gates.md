@@ -32,7 +32,9 @@ status: Planned
    on model paths, unbounded caches, `Timer` in extension) and the DEV-01
    static lint rule rejecting device-model, chip-name, or physical-memory
    queries in app/extension code outside `perf/` ([ADR-0026](../../adr/0026-app-store-device-restriction.md)).
-   Wire the actual checks into `make check-fast`; do not return success for stubs.
+   Walk-through: wire the checks into `make check-fast` (and add `make
+   check-all-portable` / `make check-all-macos` scaffolding extended by `012`);
+   do not return success for stubs.
 4. Own `tools/repo check-graph` (DEP-01), including current tooling imports, declared
    edges, forbidden layers and cycles; qualify supported source forms with fixtures.
    Implement FREE-01's StoreKit/Premium banned imports/APIs there, not in a second

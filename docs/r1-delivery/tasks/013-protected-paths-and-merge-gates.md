@@ -18,9 +18,10 @@ status: Planned
 
 ## Deliver
 
-1. Extend task P01's authoritative protected-path policy and existing maintainer
-   block, including release/requirement scope and every lockfile (POL-01, PKG-01).
-   Task 016 connects actual test-removal inventory when that implementation exists.
+1. Extend task P01's authoritative protected-path policy (`tools/repo policy-gate`)
+   and existing maintainer block, including release/requirement scope and every
+   lockfile (POL-01, PKG-01). Task 016 connects actual test-removal inventory
+   when that implementation exists.
 2. Recheck the already-connected pipeline and required check using their observed
    identities. Do not postpone initial connection or approval protection to this task.
 3. Verify the installed Entire merge dry-run operation against failed, blocked and

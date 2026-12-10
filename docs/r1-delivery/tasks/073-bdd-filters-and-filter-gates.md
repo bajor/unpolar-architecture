@@ -62,9 +62,11 @@ carry `@REQ-AGENCY`.
   filter character set of ADR-0053, when each is built into the
   `QuestionDefinition` of an `AddFilter` command, then the construction is
   refused naming its limit, and the filter revision is unchanged. A realistic
-  max-length draft that fits the active model's `n_ctx` via `PromptFitPort` is
-  accepted, while an adversarial Polish-diacritic draft whose rendered tokens
-  exceed `n_ctx` is refused even within the character limit (ADR-0064 decision 6).
+  max-length draft whose worst-case post allowance after header/question/tail
+  is `>= min_post_token_allowance` (`600` `pico-t` tokens) is accepted via
+  `PromptFitPort`, while an adversarial Polish-diacritic draft leaving fewer than
+  `min_post_token_allowance` tokens for the post is refused naming `TOK-01`
+  even within the character limit (ADR-0064 decision 6).
 - **B7.** Given X (`x.com` with canonical alias `twitter.com -> x.com`,
   ADR-0064 decision 13) with an active filter for `x.com` and Instagram
   (`instagram.com`) with a switched-off filter, when the handler serves task
@@ -93,7 +95,7 @@ carry `@REQ-AGENCY`.
   refused, and no store outside the device's App Group holds a filter
   ([ADR-0056](../../adr/0056-filters-stay-on-their-device.md),
   [ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)).
-- **B12.** Given otherwise valid inputs for an add, edit, replace, suggestion,
+- **B12.** Given otherwise valid inputs for an add, edit, replace,
   `AddQuestion` or `EditQuestion` command on iPhone/iPad (positions 2–3) and on
   a Mac (positions 2–9), when it supplies a question with no hiding
   answers or all answers hiding, then construction rejects the command and

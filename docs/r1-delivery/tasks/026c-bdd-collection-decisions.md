@@ -29,10 +29,11 @@ explicitly deferred.
 
 Every check carries `@task-026c`.
 
-- **B1.** Given `docs/specs/budgets.example.yaml`,
-  `docs/specs/secure-delivery.schema.json`, and `docs/09-data-architecture.md`,
-  when `storage_char_limit` and `item_text_byte_cap` are checked, then they
-  agree (`1200` / `2400`) and cite `M-2026-12-09`.
+- **B1.** Given `docs/specs/budgets.example.yaml` and
+  `docs/09-data-architecture.md`, when `storage_char_limit` and
+  `item_text_byte_cap` are checked, then they agree (`1200` / `2400`) and cite
+  `M-2026-12-09`, and `docs/specs/secure-delivery.schema.json` permits both
+  values.
 - **B2.** Given [section 30.7](../../30-inference-placement.md#307-fitness-for-the-task),
   when its starter filter templates are read, then all 3 EN/PL templates have
   valid 2–5 answer sets, dim defaults, and thresholds within `0.05..0.95`

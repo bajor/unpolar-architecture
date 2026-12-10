@@ -24,12 +24,14 @@ against the 0.01 budget.
 
 ## Deliver
 
-1. The KV cache in `q8_0` through `type_k` and `type_v`: M1, M2 and M3.
+1. The KV cache in `q8_0` through `type_k` and `type_v`: M1, M2, M3, and `DEC-03`
+   bit-repeatability.
 2. The recurrent state in F16, if the CPU operator accepts it or after the
-   smallest patch that makes it: M1, M2 and M3, and the patch's size.
+   smallest patch that makes it: M1, M2, M3, `DEC-03` bit-repeatability, and the
+   patch's size.
 3. For each, the gate decisions that changed on the MODEL-05 fixtures.
 
 ## Acceptance
 
-A record with both changes and the owner's decision. A change over 0.01 is
-rejected and its record kept (34.4 rule 6).
+A record with both changes, `DEC-03` repeatability, and the owner's decision. A
+change over 0.01 is rejected and its record kept (34.4 rule 6).

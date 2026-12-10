@@ -32,7 +32,9 @@ terminations under `NSFileProtectionComplete`).
    sharing one App Group container: concurrent readers/writers, interrupted
    temp-file writes, restart and locked/unavailable protected storage.
 3. Keep each entity store feature-owned with explicit schema versions (for
-   task 058 migrations); do not build a generic repository or event framework.
+   task 058 migrations) and monotonic `previousRevision + 1` counters preserved
+   via atomic overwrite on local reset (`041a`); do not build a generic
+   repository or event framework.
 
 ## Verification and evidence
 

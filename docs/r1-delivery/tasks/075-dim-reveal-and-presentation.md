@@ -29,30 +29,35 @@ status: Planned
    time, one per message, and only when no visible work waits or runs, the
    three posts below the viewport, and the next posts below, up to the
    window, only when that work is idle too. Send each sighting's ID and
-   relative `remainingMs` deadline (converted to `ContinuousClock.Instant`
-   in Swift), apply a decision for a post below the viewport as soon as it
-   arrives (so the post scrolls in dimmed or not), cache late post-timeout
-   decisions without dimming a post already visible past `timeout`, and
-   synchronously strip dimming via `WeakMap` whenever a recycled DOM
-   container's `itemId` or `contentRevision` changes or whenever the content
-   script catches `Extension context invalidated` / a dropped background channel
-   (`fail-open`,
+   relative `remainingMs` deadline (enforced in the background script as well as
+   converted to `ContinuousClock.Instant` in Swift so time waiting behind
+   `Warmup(token)` cannot exceed `ADR-0057`'s 5,000 ms budget), apply a decision
+   for a post below the viewport as soon as it arrives (so the post scrolls in
+   dimmed or not), cache late post-timeout decisions without dimming a post
+   already visible past `timeout`, and synchronously strip dimming via `WeakMap`
+   whenever a recycled DOM container's `itemId` or `contentRevision` changes
+   or whenever the content script catches `Extension context invalidated` / a
+   dropped background channel (`fail-open`,
    [section 29.9.1](../../29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache),
    [ADR-0064](../../adr/0064-architecture-review-hardening.md)), and persist
    manual reveals across same-session page reloads in a bounded per-origin/per-tab
-   LRU of opaque `(siteId, itemId)` keys routed through the background script
-   into `browser.storage.session` (MV3 `TRUSTED_CONTEXTS` only — never accessed
-   directly from the content script; zero raw text, private-browsing isolated,
-   [section 6](../../06-plugin-architecture.md#activation-on-a-page)). Show both the
-   covering filter name and the covering question name (`ItemDecision.Covered(by:
-   FilterId, question: QuestionId, observations)`).
+   LRU of opaque `(siteId, itemId)` keys routed via `RevealItem` /
+   `GetRevealedItems` through the background script into `browser.storage.session`
+   (MV3 `TRUSTED_CONTEXTS` only — never accessed directly from the content
+   script; zero raw text, private-browsing isolated,
+   [section 6](../../06-plugin-architecture.md#activation-on-a-page)). Show both
+   the covering filter domain name (`RegistrableDomain`) and the covering
+   question name (`QuestionDefinition.question`) via `PresentationCommand`
+   (`action: dim | clearDim | revealAll`). Add ESLint `FILTER-01` lint rules to
+   `make check` banning any TypeScript probability-vs-threshold comparison.
 2. Upgrade task 042's page refresh handshake to the **combined effective
    revision** `(preferencesRevision, consentVersion, filterRevision,
    decisionSettingsRevision, modelGeneration)` using monotonic `previousRevision + 1`
    on reset (no `resetEpoch`), triggered on `visibilitychange`,
    `windows.onFocusChanged`, `tabs.onActivated` and `window.focus` (ADR-0064
    decision 12), executing explicit transitions (`stopAndReveal`,
-   `reEvaluateCached`, `reClassify`, `updateWaitSettings`) from
+   `reEvaluateCached` — prompting content scripts to re-submit visible items
+   for `dim` or `clearDim` commands — `reClassify`, `updateWaitSettings`) from
    [section 6](../../06-plugin-architecture.md#activation-on-a-page).
 
 ## Verification and evidence

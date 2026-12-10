@@ -24,31 +24,37 @@ status: Planned
    `github.com/bajor/unpolar-inference-releases` as the primary SwiftPM source
    (so OSS clones `OSS-01` and hosted `macos-26-medium` CI resolve without
    Entire auth, [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)),
-   add `tools/repo check-pins`, and wire `check-models` and `check-artifact` to
+   add `tools/repo check-pins`, and wire `tools/repo check-models` (`MODEL-04`,
+   `MODEL-08`, `DEC-02`) and `make check-artifact` (`MODEL-05`, `TOK-01`) to
    run the pinned `decisions check` on the bundled defaults fetched by task
    `071a` (`@REQ-MODEL-CHOICE` for R1 stock defaults + `@REQ-MODEL-ATOMIC`,
-   plus `BUDGET-04` bounds in `perf/budgets.yaml`).
+   plus `BUDGET-04` bounds in `perf/budgets.yaml`), and measure the full
+   production Swift `SafariWebExtensionHandler` peak across 3 fresh PIDs on
+   `floor-ipad` with a filled 2.0 MB result cache (verifying `< 6 MB` Swift
+   overhead margin under 130 MB).
    Add the `decision-engine` entries to `perf/memory-ledger.yaml` so PERF-03
    checks the pinned engine peak, and implement `PromptFitPort` over
    `DecisionKit`'s `vocab_only` tokenizer API (task 068) for `filter-settings`
    (tasks 073 and 074).
-2. In `model-management`, provide `content-filtering`'s `InferencePort`
+2. In `model-management`, provide `content-filtering`'s policy-free
+   `InferencePort` (`withPrefilledState(item: BoundedItem, siteId: SiteId, language: Language, modelTuple: ModelTuple) { session in session.ask(question: PromptQuestion) -> FilterObservation }`)
    exactly as [section 7](../../07-module-catalog-contracts.md#important-boundaries)
    defines it over the pinned `DecisionEngine`'s scoped prefix-session API
-   (`withPrefilledState(item, language:) { session in ... session.ask(question) }`,
-   supporting lazy per-language prefill caching for mixed EN+PL questions on a
-   diacritic-free post) on a process-wide `static let shared` singleton in
-   `SafariWebExtensionHandler` (`DecisionEngine`, LRU cache, serial executor,
-   `latestActivationToken`) so new `beginRequest(with:)` instances share
-   resident state and `content-filtering` checks `FilterGate.covers` after each
-   question and exits early on the first match (returning
-   `Covered(by: FilterId, question: QuestionId, observations)`) while reusing
-   the prefilled state and asking at most 3 questions per item on iOS/iPadOS
-   and 9 on macOS ([ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)).
+   (supporting lazy per-language prefill caching for mixed EN+PL questions on a
+   diacritic-free post, while keeping `model-management` dependent only on
+   `shared-contracts` per `DEP-01`) on a process-wide `static let shared`
+   singleton in `SafariWebExtensionHandler` (`DecisionEngine`, LRU cache,
+   serial executor, `latestActivationToken`) so new `beginRequest(with:)`
+   instances share resident state and `content-filtering` (`073`) later checks
+   `FilterGate.covers` after each question and exits early on the first match
+   while reusing the prefilled state and asking at most 3 questions per item on
+   iOS/iPadOS and 9 on macOS ([ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)).
    In the containing app ("Try it", task 074), unload the preview
    `DecisionEngine` on `scenePhase == .background` (iOS/iPadOS) or idle timeout
    (macOS). Key the LRU probability cache (bounded by entries and 2.0 MB) by
-   item digest, question digest and model tuple hash, never the cover decision.
+   `(siteId, itemDigest, contextRevision, normalizationRevision, questionDigest, language, modelTupleHash)`
+   ([section 9](../../09-data-architecture.md#cache-identity-and-lifetime)),
+   never the cover decision.
    Follow [active-tab scheduling](../../30-inference-placement.md#active-tab-scheduling)
    and handle `Activated` via a dedicated native `Warmup(token)` message whose
    `NSExtensionContext` stays open up to `load_warmup_timeout_ms` (default

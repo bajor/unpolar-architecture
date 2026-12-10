@@ -14,7 +14,7 @@ status: Planned
 - [Agent protocol](../agent-protocol.md)
 - [Migration protocol](../../11-versioning-architecture.md#migration-protocol)
 - [Compatibility](../../07-module-catalog-contracts.md#compatibility-and-substitution)
-- [Detector updates](../../31-privacy-consent-and-legal-notices.md#312-redaction-on-the-device-before-storage)
+- [Persistence and recovery](../../09-data-architecture.md#persistence-and-egress-policy)
 
 ## Deliver
 

@@ -24,7 +24,9 @@ route.
 ## Behavior checks
 
 Every behavioral check carries `@task-050` and `@REQ-SITE-CHOICE`; B3 also
-carries `@REQ-INFORMED-CONSENT`.
+carries `@REQ-INFORMED-CONSENT`. (On the `020a` fixture route, tests inject the
+pre-inference `ModelReadiness = .ready` and `hasActiveFilter = true` test stub
+from `045a`, excluded from Release by `SITE-01`/`REL-01`.)
 
 - **B1.** Given pending DOM observation, when the page navigates via SPA,
   goes back/forward, edits post text, or recycles a virtualized DOM node

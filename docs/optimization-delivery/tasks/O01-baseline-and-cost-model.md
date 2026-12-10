@@ -14,13 +14,15 @@ split into the state prefill and the question?
 
 ## Read first
 
-- [Section 34.3](../../34-inference-optimization.md#343-the-baseline-b0-and-todays-numbers): B0 and today's feasibility numbers
+- [Section 34.3](../../34-inference-optimization.md#343-the-baseline-b0-and-todays-numbers): B0 and today's feasibility numbers (`M-2026-11-24`, `M-2026-11-27`, and `M-2026-12-09` on `floor-ipad`/`floor-mac`)
 - [Section 30.5](../../30-inference-placement.md#305-filters-at-inference) item 10: `item_ms = state_prefill(S) + N × c`
 - Card [078](../../r1-delivery/tasks/078-decision-runtime-qualification.md): the qualifying run that is B0
 
 ## Predict
 
-From [M-2026-11-27](../../measurements/2026-11-27-floor-iphone/index.md):
+From [M-2026-11-27](../../measurements/2026-11-27-floor-iphone/index.md) and
+[M-2026-12-09](../../measurements/2026-12-09-review-measurements/index.md)
+(`floor-ipad` / `floor-mac` baselines):
 `c` about 225 to 270 ms, state prefill of 256 tokens about 1,070 to
 1,115 ms, `n_ubatch` 128 about 5% faster with one question. Write your own
 numbers, and the result that would refute a linear `state_prefill(S)`.

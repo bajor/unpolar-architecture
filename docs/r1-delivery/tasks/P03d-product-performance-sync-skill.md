@@ -81,6 +81,14 @@ fixtures, no external Gherkin runner):
 - **A1.** `.agents/skills/verify-performance-sync/SKILL.md` is registered in
   `verification_skills` (`SKL-02` / `POL-01`).
 
+## Seeded deviations
+
+On disposable branches:
+
+- Remove `perf/budgets.yaml` from `PERF_WATCHED_PATHS`: B2 fails.
+- Leave `.agents/skills/verify-performance-sync/SKILL.md` out of
+  `verification_skills`: A1 fails.
+
 ## Stop conditions
 
 Do not embed a copy of `unpolar-performance`'s report helpers in `et/unpolar/unpolar`

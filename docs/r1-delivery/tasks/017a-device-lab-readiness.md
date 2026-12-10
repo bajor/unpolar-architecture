@@ -37,8 +37,11 @@ qualification never stall on Buildkite agent hosting.
 3. Verify the local pre-publication executor path under the approved agent user,
    confirming local runs acquire the shared per-device OS lockfile (which Buildkite
    workers in `017b` will share), approved kernel/process log collection
-   (`ledger_phys_footprint_peak`), and `.appex` telemetry export via `XCUITest`
-   attachments (`.xcresult`) or containing-app copy to `Documents/export/` +
+   (`ledger_phys_footprint_peak`), an unplugged wireless
+   `sudo log collect --device-udid` canary on `floor-mobile` (with documented
+   `sysdiagnose` fallback if Wi-Fi log collection drops on iPadOS), and
+   `.appex` telemetry export via `XCUITest` attachments (`.xcresult`) or
+   containing-app copy to `Documents/export/` +
    `xcrun devicectl device copy from --domain-type appDataContainer` (avoiding
    CoreDevice error `7000/11007` on `appGroupDataContainer`, `M-2026-12-09`)
    without changing host privileges or personal settings.

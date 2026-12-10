@@ -31,10 +31,11 @@ a contract change
    `llamacpp-<upstream-tag>-<flags-hash>` asset on
    `github.com/bajor/unpolar-inference-releases` (uploaded by task 069 whenever
    `llama.cpp` or its build flags changed — never mutating `Package.swift` after
-   tagging), and tags `vMAJOR.MINOR.0` directly on that measured `main` commit
+   tagging), tags `vMAJOR.MINOR.0` directly on that measured `main` commit
    (MAJOR rises when `contract/VERSION` rose since the previous release, MINOR
-   otherwise), mirroring the release tag read-only to
-   `github.com/bajor/unpolar-inference-releases` if required by `066c`
+   otherwise), and unconditionally fast-forward mirrors both `main` and the
+   `vMAJOR.MINOR.0` release tag read-only to
+   `github.com/bajor/unpolar-inference-releases`
    ([ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md))
    without committing binaries to git (`HYG-01`).
 2. Add `decisions release-info <tag>`, which prints the release's facts as

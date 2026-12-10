@@ -28,8 +28,9 @@ causes behind it, and a site page that lists every report, under the
 ## Execution order
 
 Runs directly with `P01a` in `github.com/bajor/unpolar-performance` (day-1
-parallel root; [order](../bdd-follow-ups.md#order-and-execution)). Cards
-066g and 066h read this specification.
+parallel root; [order](../bdd-follow-ups.md#order-and-execution)). Card
+`066g` reads this specification (`066h` for `unpolar-training` is deferred to
+R2+ per `ADR-0055`).
 
 ## Behavior checks
 

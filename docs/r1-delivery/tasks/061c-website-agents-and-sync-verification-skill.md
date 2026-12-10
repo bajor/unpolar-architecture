@@ -41,11 +41,12 @@ scripts/styles before App Store declarations (`062`) are finalized.
    `doctor`, `legal-parity`, `r1-scope`, `static-hygiene`, and `all`):
    - Check SHA-256 digest parity between published legal pages and the pinned
      source digests emitted by `061a` from `et/unpolar/unpolar` (`WEB-01`).
-   - Fail on external `<script>`, `<form>`, third-party host resources, or
-     forbidden R2/Premium/iCloud/collection strings in published R1 pages
-     (`LEGAL-01`, `WEB-01`).
-   - Run `make check` (`scripts/check_style.py` and existing tests) and fail
-     non-zero on any violation.
+   - Fail on any `<script>` tag, `<form>`, third-party host resources, legacy JS
+     or Playwright files (`site/*.js`, `p5.min.js`), or forbidden
+     R2/Premium/iCloud/collection strings in published R1 pages (`LEGAL-01`,
+     `WEB-01`).
+   - Run `make check` (`scripts/check_style.py` and static HTML/CSS checks; no
+     legacy `npm test` Playwright runner) and fail non-zero on any violation.
 
 ## Inline behavioral checks (`@task-061c`)
 
@@ -58,6 +59,15 @@ fixtures, no external Gherkin runner):
   digest, an external `<script src="https://...">`, or an R2 `"CloudKit"` /
   `"collection"` claim on an R1 page makes `verify_website_sync.py all` exit
   non-zero (`FAIL`) naming the file and rule.
+- **A1.** Given `github.com/bajor/unpolar` `main`, when inspected, then legacy JS
+  (`site/*.js`, `p5.min.js`) and Playwright browser tests are absent and
+  `make check` executes static HTML/CSS + `verify_website_sync.py` checks only.
+
+## Seeded deviations
+
+- Reintroduce `<script>` or an R2 `"CloudKit"` / `"collection"` string on any
+  published page: **B2** fails.
+- Re-enable Playwright `npm test` in `Makefile`: **A1** fails.
 
 ## Stop conditions
 

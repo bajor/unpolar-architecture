@@ -41,10 +41,11 @@ Every behavioral check carries `@task-069a`.
   entry, then it passes.
 - **B4.** Given two runs on one commit, when HIST-01 reads the history, then
   it keeps both entries, and both are valid.
-- **B5.** Given an unavailable device, when a fresh session follows
-  `metrics-history` before a push, then the entry records that device's
-  values as blocked with no number, and the session stops instead of
-  inventing one (`@agent`).
+- **B5.** Given an unavailable device, when a fresh session runs
+  `metrics-history` during a `main`, `perf/*`, `nightly`, or `release`
+  device-lab run (`ADR-0064`), then the entry records that device's values as
+  blocked with no number, and the session stops instead of inventing one
+  (`@agent`).
 
 ## Architecture checks
 

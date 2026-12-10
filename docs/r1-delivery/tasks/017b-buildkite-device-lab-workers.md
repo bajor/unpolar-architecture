@@ -31,8 +31,10 @@ queues before CI `device-lab` runs (`078a`, `079`) and signed delivery (`P17`,
 2. Race a local `017a` device canary against a CI `device-lab` canary on the
    same attached floor device so the second waits for the shared OS lockfile
    rather than colliding.
-3. Verify pipeline validation (`validate_pipeline` via Buildkite MCP, or
-   `buildkite-agent pipeline validate` / Buildkite REST API when MCP is
+3. Activate P15's `device-lab` pipeline step on `main`, nightly, release and
+   perf/engine branches (`No soft_fail`, shared OS lockfile `017a`, `@device`
+   selection) and verify pipeline validation (`validate_pipeline` via Buildkite
+   MCP, or `buildkite-agent pipeline validate` / Buildkite REST API when MCP is
    unavailable in the agent environment).
 
 ## Inline behavioral tests (`@task-017b`, `@REQ-EFFICIENCY`, `@REQ-DEVICE-FLOOR`, `@device`)

@@ -33,10 +33,13 @@ status: Planned
    and explicitly verify inside the **sandboxed macOS `.appex`**
    (`com.apple.security.app-sandbox = true`) that `MTLCreateSystemDefaultDevice()`
    + `newLibraryWithSource:` succeeds and warm shader-cache restarts stay
-   `< 500 ms` (with a precompiled `.metallib` in `LlamaRuntime.xcframework`
-   as Plan B if sandbox shader compilation or caching fails). Export `.appex`
-   telemetry via `.xcresult` attachments or containing-app `Documents/export/`
-   + `devicectl ... --domain-type appDataContainer` (never `appGroupDataContainer`).
+   `< 500 ms` (with an embedded C byte array in the `macos-arm64` static
+   library — no `.metallib` file — as Plan B if sandbox runtime shader
+   compilation or caching fails). Verify full 3-PID Swift handler memory peak
+   (app, extension host, and WebKit/Safari helper processes) alongside kernel
+   peak footprint. Export `.appex` telemetry via `.xcresult` attachments or
+   containing-app `Documents/export/` + `devicectl ... --domain-type
+   appDataContainer` (never `appGroupDataContainer`).
 2. Record the footprint by step (including `incremental_load_reservation_bytes`
    = `handler_peak - idle_handler_baseline`), the kernel peak, per-item latency
    with 0, 1 and 3 questions on `floor-mobile` and 0, 1, 3 and 9 questions on
@@ -49,7 +52,10 @@ status: Planned
    `memory_pressure` or equivalent sustained floor-Mac probe), and write the
    dated measurement record.
 3. In a separate reviewed change, write the values the spike sets into
-   `contract/profiles.yaml` with their citations: `n_ctx`, `n_batch`,
+   `contract/profiles.yaml` (`BUDGET-03` allows `bench/`-only `experiment: true`
+   overrides via `ExperimentalEnvelopeOverride` strictly on `perf/*`
+   exploration branches, never on `main`, `bump/*`, or releases) with their
+   citations: `n_ctx`, `n_batch`,
    `n_ubatch`, threads, `n_seq_max`, `n_outputs_max`, `state_reuse`, the
    engine peak, `incremental_load_reservation_bytes`, and the chosen iOS
    `model`, and record the per-item cost by number of filters for task 079. Then

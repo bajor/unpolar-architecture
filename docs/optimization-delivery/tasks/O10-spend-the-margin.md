@@ -26,12 +26,12 @@ adopted build, and how many more tokens of a Polish post each `n_ctx` reads.
 ## Deliver
 
 1. The four shapes on `floor-mobile`, three fresh processes each, with
-   M1, M2 and M3, keeping at least the margin the owner sets for admitted
-   devices below the floor (29.3).
+   M1, M2, M3, and `DEC-03` bit-repeatability, keeping at least the margin the
+   owner sets for admitted devices below the floor (29.3).
 2. A recommendation for the envelope, as a separate reviewed change to
    `contract/profiles.yaml`, with the 33.7 window it allows.
 
 ## Acceptance
 
-A record and the owner's choice; a value written to the contract cites it
-(BUDGET-03).
+A record (including `DEC-03` bit-repeatability pass) and the owner's choice; a
+value written to the contract cites it (BUDGET-03).

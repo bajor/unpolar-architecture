@@ -24,9 +24,9 @@ resource framework supply the exact platform default to both processes.
 
 1. Record both digest-pinned `https://` sources and SHA-256 digests in
    `perf/bundled-models.lock.json` (protected path under POL-01): stock
-   `basal-omni-pico-Q8_0.gguf` + `CALIBRATION.gguf.json` from
-   `Remek/basal-omni-pico-GGUF` (`f13a8cd5`) paired with `basal.json`,
-   `tokenizer.json`, `chat_template.jinja`, and `CALIBRATION.json` from
+   `basal-omni-pico-Q8_0.gguf` + canonical `calibration_path: CALIBRATION.gguf.json`
+   from `Remek/basal-omni-pico-GGUF` (`f13a8cd5`) paired with `basal.json`,
+   `tokenizer.json`, `chat_template.jinja` from
    `Remek/basal-omni-pico` (`f5984597`), plus the finalized R1 `pico` and
    `pico-t` bundle manifests, trimmed tokenizer, and derivation record published
    after `078` on GitHub Releases in `github.com/bajor/unpolar-inference-releases`
@@ -59,10 +59,11 @@ resource framework supply the exact platform default to both processes.
    task `011`) to include the bundled default model and tokenizer notices in
    the generated packaged Acknowledgements.
 4. Implement `make model-size-built` (`MODEL-02`) and add it to the Buildkite
-   PR and release steps: inspect the built `.app` and `.appex` archives, fail
-   if any target embeds the wrong platform's model, duplicates weights, nests a
-   framework inside `.appex/Frameworks` (`ITMS-90206` guard), or exceeds the
-   profile cap (600 MB iOS, 900 MB macOS).
+   PR steps (while `063` wires/enforces `make model-size-built` in `P17`'s
+   `release` pipelines once they exist): inspect the built `.app` and `.appex`
+   archives, fail if any target embeds the wrong platform's model, duplicates
+   weights, nests a framework inside `.appex/Frameworks` (`ITMS-90206` guard),
+   or exceeds the profile cap (600 MB iOS, 900 MB macOS).
 
 ## Verification and evidence
 

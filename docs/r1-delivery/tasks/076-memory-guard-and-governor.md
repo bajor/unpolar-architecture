@@ -20,27 +20,33 @@ status: Planned
 ## Deliver
 
 1. Implement the load guard (first evicting the result cache if resident, then
-   checking `os_proc_available_memory()` and `current_footprint` against
-   `incremental_load_reservation_bytes` from the pinned contract and
-   `perf/memory-ledger.yaml`, section 29.9, never double-counting
-   `handler-baseline`), the headroom-based
-   between-items thresholds of [ADR-0064](../../adr/0064-architecture-review-hardening.md)
-   decision 2 (drop the result cache on `os_proc_available_memory() < 35 MB` or
-   footprint `> cap - 4 MB`; unload the model on `os_proc_available_memory() <
-   20 MB`, footprint `>= cap` or an iOS memory warning — never flat 80%/90% of
-   130 MB), and the thermal and Low Power Mode pauses.
+   checking available memory — `#if os(iOS)` `os_proc_available_memory()`,
+   `#if os(macOS)` `task_vm_info.limit_bytes_remaining` and
+   `DispatchSource.makeMemoryPressureSource` because
+   `os_proc_available_memory()` is `API_UNAVAILABLE(macos)` — and
+   `current_footprint` against `incremental_load_reservation_bytes` from the
+   pinned contract and `perf/memory-ledger.yaml`, section 29.9, never
+   double-counting `handler-baseline`), the headroom-based between-items
+   thresholds of [ADR-0064](../../adr/0064-architecture-review-hardening.md)
+   decision 2 (drop the result cache on `< 35 MB` available on iOS/iPadOS,
+   macOS memory-pressure warning, or footprint `> cap - 4 MB`; unload the model
+   on `< 20 MB` available on iOS/iPadOS, footprint `>= cap`, or a critical
+   memory warning/pressure event — never flat 80%/90% of 130 MB), and the
+   thermal and Low Power Mode pauses.
 2. Implement the atomic in-flight marker inside the App Group `RuntimeState/`
    subdirectory (with `NSFileProtectionCompleteUntilFirstUserAuthentication` so
    screen locking never blocks cleanup, separate from `Sensitive/`
    `NSFileProtectionComplete` stores in card `031`) and the step-down levels
    so a new process that finds another PID's marker classifies it synchronously
-   via short inter-process elapsed time and pre-decode `os_proc_available_memory()`
-   headroom heuristics **excluding** screen-lock / iOS suspension kills (never
-   relying on async `MetricKit` inside `.appex`; ADR-0064 decision 10, section
-   30.6), and two such deaths within 60 s pause ML for the page. Map
+   via short inter-process elapsed time and pre-decode optional
+   `lastAvailableMemoryBytes: UInt64?` (`os_proc_available_memory()` on
+   iOS/iPadOS, `task_vm_info.limit_bytes_remaining` on macOS) headroom heuristics
+   **excluding** screen-lock / iOS suspension kills (never relying on async
+   `MetricKit` inside `.appex`; ADR-0064 decision 10, section 30.6), and two
+   such deaths within 60 s pause ML for the page. Map
    `NSFileReadNoPermissionError` (`NSCocoaErrorDomain` 257 when reading
    `Sensitive/` `DecisionSettings` while screen-locked) to fail-open
-   `Paused(locked)` without stepping down the OOM governor.
+   `SiteStatus.Paused(locked)` without stepping down the OOM governor.
    Include the latency step-down rule ([section 29.9](../../29-device-performance.md#299-runtime-governor))
    when `governor.consecutive_slow_items_max` (`3` consecutive items in
    `perf/budgets.yaml`) exceed the slow-item latency threshold (Level 1: visible

@@ -34,7 +34,11 @@ who has not turned them off.
    host's observation and presentation from task 044.
 3. Report live plugin health from the host, distinguishing `EmptyText` (skip
    without `Degraded`) and out-of-scope Instagram Explore/Profile grids (idle)
-   from genuine structural breakage (`Degraded`, ADR-0064 decision 13).
+   from genuine structural breakage (`Degraded`, ADR-0064 decision 13). For
+   pre-inference `020a` fixture tests (before tasks `072a`/`073` ship real
+   `ModelPreparation` and filters), provide a test-only `020a` bridge/status
+   stub (`ModelReadiness = .ready`, `hasActiveFilter = true`, excluded from
+   Release under `SITE-01`/`REL-01`).
 
 ## Verification and evidence
 

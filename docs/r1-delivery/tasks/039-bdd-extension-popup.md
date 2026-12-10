@@ -48,7 +48,10 @@ through the accessibility tree.
 - **B7.** Given a fake native bridge that reports a fixture site `On` with no
   active filter, and then with three active questions, when the popup opens
   each time, then it shows the wording table's no-filter line and active
-  question count of 3 (`ADR-0066`), with zero collection wording or controls.
+  question count of 3 (`ADR-0066`), with zero collection wording or controls;
+  and given `Paused(needsPreparation)` / `Unavailable(needsPreparation)`, then
+  the background sets the Safari toolbar badge (`"!"`) via
+  `browser.action.setBadgeText` and clears it once `ready`.
 
 ## Architecture checks
 

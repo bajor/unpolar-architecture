@@ -28,7 +28,9 @@ in Safari on task 020a's isolated fixture route.
 
 Run B1 to B6 for each of X and Instagram; `site` below is that site.
 Every behavioral check carries `@task-045a`; B1 to B3, B5 and B6 also carry
-`@REQ-SITE-CHOICE`.
+`@REQ-SITE-CHOICE`. (For pre-inference B3/B4 tests on the `020a` test route, the
+test bridge injects fixture `ModelReadiness = .ready` and `hasActiveFilter = true`,
+excluded from Release by `SITE-01`/`REL-01`.)
 
 - **B1.** Given a fresh profile, and an existing profile with no stored
   choice for the site, when the popup and app site settings open, then both

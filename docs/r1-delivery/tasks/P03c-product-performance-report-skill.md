@@ -15,8 +15,9 @@ push changed and why, and why each regression and improvement happened,
 with excerpts of code and profiles where they show it.
 No other value from this repository enters a report.
 
-**[design choice]** Cards P03c, 066g and 066h give the product, inference
-and training repositories this skill right after each is created; in R1
+**[design choice]** Cards P03c and 066g give the product and inference
+repositories this skill right after each is created (`066h` for
+`unpolar-training` is deferred to R2+ per `ADR-0055`); in R1
 bundled site plugins live inside `et/unpolar/unpolar` (`unpolar-sites` is
 deferred to R2+ and writes no performance record, [task P01a](P01a-performance-reports-for-every-repository.md)).
 The repository is created in task P01; this card runs after P03a, P01a, and

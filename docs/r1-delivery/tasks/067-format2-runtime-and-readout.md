@@ -31,11 +31,13 @@ status: Planned
    special-token, Polish NFD and both-language cases.
 3. Implement `decisions serve`, the macOS command that serves
    `GET /v1/models` and `POST /v1/systemone` on `127.0.0.1` for
-   `basal-selfcheck`.
+   `basal-selfcheck` on the local Metal-capable Mac (using `069`'s read-only
+   `fetch-model` stock `pico` fetch and pre-qualification feasibility envelope
+   until `078` locks the measured `contract/profiles.yaml` envelope).
 
 ## Verification and evidence
 
-DEC-01: the golden prompts match basal's own renderer exactly for each shipped model's files, and the unmodified `basal-selfcheck` at the pinned tag passes with its default gate against the shipped pico reference. Calibration and answer assembly have unit tests against FORMAT2 sections 5 to 7.
+DEC-01: the golden prompts match basal's own renderer exactly for each shipped model's files, and the unmodified `basal-selfcheck` at the pinned tag passes with its default gate against the shipped stock `pico` reference on the local Metal-capable Mac (`device-lab` CI enforcement activates in `078`/`078a` after `017b`). Calibration and answer assembly have unit tests against FORMAT2 sections 5 to 7.
 
 ## Stop conditions
 

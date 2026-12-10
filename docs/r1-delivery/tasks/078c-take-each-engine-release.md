@@ -26,18 +26,22 @@ waits for a maintainer
 1. Add the `unpolar-pin-bump` pipeline, run manually or on a weekly schedule
    (not hourly, avoiding continuous root-set full rebuilds;
    [ADR-0064](../../adr/0064-architecture-review-hardening.md)).
-   `tools/repo bump-pin decisionkit` reads the release tags of the inference
-   repository's `main` and stops when none is newer than the pin. Otherwise
+   `tools/repo bump-pin decisionkit` reads the release tags of `main` verified
+   against both `et/unpolar/unpolar-inference` and the public HTTPS mirror
+   `github.com/bajor/unpolar-inference-releases` (used by `Package.swift` /
+   `Package.resolved`) and stops when none is newer than the pin. Otherwise
    it commits the new tag to the DecisionKit requirement in `Package.swift`
    and to its `Package.resolved` entry on the branch `bump/decisionkit`, one
    commit per release, pushes it and creates or updates the bump change. The
    change description holds the `release-info` facts and links the release's
    chart index.
-2. Add `tools/repo check-pins --bump` (PIN-01) and let `policy-gate` leave
-   out its block only for a diff it accepts: the diff touches only the
-   DecisionKit requirement and its resolved entry, the new tag is a release
-   on the inference `main` and newer than the pinned one, and
-   `contract/VERSION` is equal at both tags. Any other diff to a protected
+2. Add `tools/repo check-pins --bump` (PIN-01), `make perf-host-bench`, and
+   `tools/repo propose-artifact`, and let `policy-gate` leave out its block
+   only for a diff it accepts: the diff touches only the DecisionKit
+   requirement and its resolved entry, the new tag is a release on the
+   inference `main` mirrored at the identical commit SHA on
+   `github.com/bajor/unpolar-inference-releases` and newer than the pinned one,
+   and `contract/VERSION` is equal at both tags. Any other diff to a protected
    path keeps the block.
 3. When the change's `unpolar` build passes, the pipeline runs
    `entire trail merge --dry-run --json` and then `entire trail merge` for

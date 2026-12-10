@@ -28,7 +28,10 @@ after task 075; runbook updates belong to [task 061](061-user-guide-and-runbook.
    ordering), multiple tabs/windows, permission loss, and
    `Extension context invalidated` / disconnected background channel handling
    in the content script (synchronously stripping active state, `fail-open`) on
-   task 020a's isolated fixtures (no real post content enters evidence).
+   task 020a's isolated fixtures (using `045a`'s test-only `ModelReadiness =
+   .ready` + `hasActiveFilter = true` `020a` bridge stub, excluded from Release
+   under `SITE-01`/`REL-01`, so active observation runs before tasks `072a`/`073`;
+   no real post content enters evidence).
 2. Reproduce background/native termination and app-side consent withdrawal or
    site disablement during active observation. Verify stale extraction
    snapshots are dropped cleanly and the supported private/profile contract holds.

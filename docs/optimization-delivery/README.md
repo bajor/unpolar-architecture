@@ -15,14 +15,18 @@ exists.
 1. Read [section 34](../34-inference-optimization.md), then the card.
    `depends_on` is the order; a card starts when the cards it names have
    their records.
-2. Every card runs in `et/unpolar/unpolar-inference`, on a branch of its own,
-   with the `bench/` harness of card
+2. Every `O*` card besides `O14` runs in `et/unpolar/unpolar-inference` (`O14`
+   runs inside `et/unpolar/unpolar`), on a branch of its own, with the
+   `bench/` harness of card
    [078](../r1-delivery/tasks/078-decision-runtime-qualification.md) and the
    push measurement of card
    [078a](../r1-delivery/tasks/078a-measure-every-push.md). Before R1 reaches
-   078a, a card may run as a feasibility measurement with the archived
-   harness of [M-2026-11-24](../measurements/2026-11-24-decision-runtime-spike/index.md),
-   which qualifies nothing ([section 33.1](../33-r1-experiments.md#331-rules-for-every-experiment)).
+   078a, a card may run as a feasibility measurement with the reference
+   harnesses of
+   [M-2026-11-24](../measurements/2026-11-24-decision-runtime-spike/index.md) and
+   [M-2026-12-09](../measurements/2026-12-09-review-measurements/index.md) on
+   `floor-ipad` / `floor-mac`, which qualify nothing
+   ([section 33.1](../33-r1-experiments.md#331-rules-for-every-experiment)).
 3. Write the prediction into the record before the run (34.4 rule 2), then
    measure M1 to M3 on `floor-mobile` (`iPad Air M3` or `iPhone Air`,
    [ADR-0065](../adr/0065-single-mobile-floor-device.md)), and M4 to M6 where

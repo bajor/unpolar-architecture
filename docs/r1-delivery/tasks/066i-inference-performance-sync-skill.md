@@ -75,6 +75,20 @@ fixtures, no external Gherkin runner):
   `unpolar-performance` unsynced exits non-zero (`FAIL`) naming the drift and
   required `refresh-limits` / `data/progress.json` update steps.
 
+## Architecture checks
+
+- **A1.** A sibling `../unpolar-performance` fixture passing `make check` with a
+  stale `data/meta.json` `source_commit` behind watched changes in
+  `unpolar-inference` still fails `verify_performance_sync.py all` until
+  re-synced and committed (`PERF-12`).
+
+## Seeded deviations
+
+On disposable branches:
+
+- Skip reading `docs/measurements/` diffs in the watcher: B2 fails.
+- Accept a stale `source_commit` in `data/meta.json`: A1 fails.
+
 ## Stop conditions
 
 Do not invent unmeasured numbers in `data/progress.json` or duplicate report

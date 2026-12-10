@@ -52,6 +52,7 @@ daemon. An unclear cross-process update behavior returns to the qualified contra
 
 ## Acceptance
 
-Both app and popup manipulate the same native settings and `DecisionSettings`
-without duplicated policy, misleading activation claims or a continuously
-running companion.
+Both app and popup manipulate the same native site switches, while the app
+alone edits `DecisionSettings` (`DecisionSettingsTransition` in
+`filter-settings`), without duplicated policy, misleading activation claims or a
+continuously running companion.

@@ -19,9 +19,12 @@ status: Planned
 
 ## Deliver
 
-1. In `DecisionContract`, define the typed artifact manifest: profile, basal
-   directory files, GGUF digest, lineage, artifact bytes, ledger load
-   increment, `runtime` and supported envelope shapes.
+1. In `DecisionContract`, define the typed artifact manifest matching
+   `secure-delivery.schema.json`: profile, basal directory files, GGUF digest,
+   lineage (`basal_base_sha256`, `derived_from`, recipe/derivation record
+   digests), artifact bytes, `ledger_load_increment`, `runtime`, and
+   `runtime_envelope_sha256` binding supported envelope shapes from
+   `contract/profiles.yaml`.
 2. In `ModelAdmission`, implement `ArtifactValidation` as a pure function over
    the manifest and the files' digests, and the register of basal bases in
    `contract/` that it checks lineage against.
@@ -29,11 +32,15 @@ status: Planned
    wrong profile, a missing or contradicting contract field, an option code that
    is not a single token, a calibration file of another format, a category head,
    a baked question list, prompt text of its own, a `runtime` that DecisionKit
-   does not contain, and a lineage that does not end at a registered base.
+   does not contain, a `runtime_envelope_sha256` mismatch, a lineage that does
+   not end at a registered base, and any `MODEL-04` violation (`ios-decision`
+   that is neither `derivation: none` on a registered base nor `trim`/`student`
+   with `derived_from` + recipe and derivation record digests, or carries a
+   training dataset or mismatched parent architecture).
 
 ## Verification and evidence
 
-The inference repository's MODEL-01 and MODEL-03 fixtures: a model one byte over its cap fails locally and in a unit test; each refusal reason has a case; DEC-02's manifest cases pass. No test loads weights.
+The inference repository's MODEL-01, MODEL-03 and MODEL-04 fixtures: a model one byte over its cap fails locally and in a unit test; each refusal reason (including `MODEL-04` derived-lineage and training-dataset checks) has a case; DEC-02's manifest cases pass. No test loads weights.
 
 ## Stop conditions
 

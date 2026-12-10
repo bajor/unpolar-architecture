@@ -33,7 +33,8 @@ R1.
 3. Add the `plugin.json` schema and its `make check-fast` validator: `SiteId`,
    name, literal `https` match patterns with no `<all_urls>` and no wildcard
    host, optional canonical domain aliases (e.g. `twitter.com -> x.com`,
-   ADR-0064 decision 13), and declared reads. No site plugin exists yet.
+   `www.instagram.com -> instagram.com`, ADR-0062, ADR-0064 decision 13), and
+   declared reads. No site plugin exists yet.
 
 ## Verification and evidence
 

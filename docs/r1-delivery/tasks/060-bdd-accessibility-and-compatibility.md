@@ -33,8 +33,8 @@ Every behavioral check carries `@task-060`; B2 also carries
 
 - **B1.** Given each required row of the R1 compatibility matrix (`floor-mobile`
   iPad Air M3 orientations and current/minimum OS/Safari, `floor-mac` MacBook
-  Air M2), when the R1 core journeys run there, then each row has a recorded
-  result, and a missing physical row blocks release (`@device`).
+  Air M4 `Mac16,12`), when the R1 core journeys run there, then each row has a
+  recorded result, and a missing physical row blocks release (`@device`).
 - **B2.** Given VoiceOver on a page with a dimmed item, when the user
   reaches the item, then it announces the covering filter's name and question
   and offers the reveal action, and after revealing, focus stays on the item.

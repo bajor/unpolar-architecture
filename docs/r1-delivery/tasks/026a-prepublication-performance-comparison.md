@@ -27,12 +27,14 @@ status: Planned
 2. Measure noise/repeatability and protect applicable absolute/regression budgets.
    Keep synthetic fixtures, workload, OS/tool, power and build/source identities
    explicit. Initial new-workload baselines do not substitute for existing comparisons.
-3. Extend the PERF-09 Buildkite `device-lab` runs (task P15, on `main`,
+3. Extend the PERF-09 Buildkite `device-lab` runs (task P15/017b, on `main`,
    nightly, release and explicit perf branches — never blocking local
-   `pre-push` or docs-only commits, ADR-0064). Validate outcome, the two
-   required floor rows (`floor-mobile` + `floor-mac`, ADR-0065), comparison
-   identities and exploratory evidence; reject app-affecting missing or
-   inconclusive inputs. No custom evidence service.
+   `pre-push` or docs-only commits, ADR-0064), and verify that P09's `docs-only`
+   / `pre-app` scope check uses `tools/repo affected` (`009`) rather than a
+   temporary `docs/` filter. Validate outcome, the two required floor rows
+   (`floor-mobile` + `floor-mac`, ADR-0065), comparison identities and
+   exploratory evidence; reject app-affecting missing or inconclusive inputs. No
+   custom evidence service.
 4. Exercise an indirect-risk scenario beyond a named timing benchmark, such as
    repeated lifecycle transitions causing retained memory or extra messages.
    Use real measured observations, not a claim to detect every unknown regression.

@@ -42,7 +42,8 @@ status: Planned
 
 ## Verification and evidence
 
-Run the maintained submission/privacy checks against actual build resources and
+Run `make check-apple-submission` (`APP-01`) and `make legal-verify` (`LEGAL-01`)
+— implemented and maintained here — against actual build resources and
 observed behavior. A missing notice, digest, API reason or supporting evidence
 must fail. Verify no developer data collection, account or purchase is introduced.
 

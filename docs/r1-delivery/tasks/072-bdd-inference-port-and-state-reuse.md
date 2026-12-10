@@ -41,6 +41,15 @@ Every behavioral check carries `@task-072`; B1 to B3 also carry
   one ends, and each `llama_decode` holds one sequence.
 - **B5.** Given a fixture release, when `decisions check` runs, then it runs
   MODEL-05, DEC-01, TOK-01 and the host load increment, and reports each.
+- **B6.** Given a dense non-EN/PL Unicode post whose tokenized sequence exceeds
+  `n_ctx`, when evaluated through `InferencePort` with `PromptFit`, then state
+  tokens are deterministically capped within `BUDGET-04`/`DEC-02` without
+  crashing `llama_decode`.
+- **B7.** Given a diacritic-free post evaluated under both English and Polish
+  enabled questions in one batch, when `withPrefilledState` runs lazily per
+  unique resolved `(postDigest, language, modelTuple)` prefix, then at most two
+  state prefills (`en`, `pl`) occur across all questions instead of one per
+  question.
 
 ## Architecture checks
 
@@ -62,6 +71,9 @@ On disposable branches:
 - Decode the state once per filter instead of once per item: B1 fails.
 - Put two sequences in one `llama_decode`: B4 fails.
 - Leave TOK-01 out of `decisions check`: B5 fails.
+- Disable deterministic token capping on dense non-EN/PL Unicode: B6 fails.
+- Re-prefill the shared prefix on every question in a mixed EN/PL batch instead
+  of caching lazily per `(postDigest, language, modelTuple)`: B7 fails.
 
 ## Acceptance
 

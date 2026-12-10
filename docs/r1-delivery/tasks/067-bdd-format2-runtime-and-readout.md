@@ -42,6 +42,11 @@ and B2 carries `@REQ-RUNTIME-PROMPTS`.
 - **B5.** Given a model whose option code is not a single token of its
   tokenizer, when `BasalRuntime` loads it, then the load is refused with that
   reason.
+- **B6.** Given a dense non-EN/PL Unicode input whose tokenized length exceeds
+  the active profile's `n_ctx` while staying within character caps, when the
+  runtime renders the prompt for evaluation, then deterministic token-budget
+  capping truncates state tokens inside `BUDGET-04`/`DEC-02` bounds without
+  exceeding `n_ctx` (`@integration`).
 
 ## Architecture checks
 
@@ -59,6 +64,8 @@ and B2 carries `@REQ-RUNTIME-PROMPTS`.
 On disposable branches:
 
 - Drop the zero-width-space neutralization: B2 fails.
+- Disable deterministic token-budget capping on dense non-EN/PL Unicode: B6
+  fails.
 - Edit one golden prompt to match the runtime's output: A1 fails.
 - Bind `decisions serve` to every network interface: A2 fails.
 

@@ -25,7 +25,8 @@ status: Planned
    - `Sensitive/` (`NSFileProtectionComplete` on iOS/iPadOS on directories,
      files, and atomic staging temp files) holding `ConsentRecord`,
      `UserPreferences`, `FilterRevision`, `DecisionSettings`, `DeviceSiteState`,
-     and `PreparationStamp`.
+     and `PreparationStamp` (where `041a` reset atomically overwrites with
+     clean empty defaults carrying `revision = previousRevision + 1`).
    - `RuntimeState/` (`NSFileProtectionCompleteUntilFirstUserAuthentication` on
      iOS/iPadOS) holding solely the non-sensitive atomic in-flight crash marker
      (card `076`), so screen locking never blocks marker cleanup.

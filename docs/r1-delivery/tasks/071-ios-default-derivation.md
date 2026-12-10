@@ -21,15 +21,20 @@ status: Planned
 
 1. Implement the deterministic, corpus-free, BPE-merge-closed Polish+English
    balanced vocabulary trim in this repository (`et/unpolar/unpolar-inference`,
-   `decisions derive`, moved from the training repository on 2026-12-06 by
+   `decisions derive` wrapping versioned `trim_vocab.py` with typed
+   `DerivationRecord` validated by `TYPE-01`, moved from the training
+   repository on 2026-12-06 by
    [ADR-0055](../../adr/0055-inference-only-until-dss-2027.md) and defined in
    [section 8.10](../../08-ml-architecture.md#810-one-training-derived-ios-model)):
-   keep all 256 byte tokens, 33 control tokens, 255 format-2 codes and a
-   balanced Latin/Polish-diacritic subset from `pico`'s own BPE vocabulary
-   closed under parent merges up to 40,000 tokens (`<= 600 MB` cap, zero
+   keep all 256 byte tokens, 33 control tokens, 255 format-2 codes, **every**
+   Polish-diacritic token (`ąćęłńóśźżĄĆĘŁŃÓŚŹŻ`) plus parent BPE merge closure,
+   and fill the remaining budget up to 40,000 tokens in merge-rank order with
+   ASCII/Latin English subwords and parent merges (`<= 600 MB` cap, zero
    external corpus needed under `LIC-01`), slice Q8_0 embedding rows, and write
-   the trimmed tokenizer and derivation record. Stock R1 `pico-t` carries its
-   primary's stock calibration temperatures (no refit corpus in R1).
+   the trimmed tokenizer, derivation record, and PyTorch/CPU FP32 reference
+   fixtures for `pico-t` (used by `O07` non-BLAS validation). Stock R1
+   `pico-t` carries its primary's stock calibration temperatures (no refit
+   corpus in R1).
 2. Produce `pico-t` from stock pico, record its exact digests, kept-token count
    (40,000), merge-closed merge count and byte size (`<= 600 MB`; note that the
    balanced subset intentionally differs in merge count and GGUF header byte
@@ -42,19 +47,17 @@ status: Planned
    token pieces, which must be within tolerance, and the divergence over the
    fixture corpus as each model tokenizes it, which is reported for the owner's
    decision.
-4. Publish `pico-t`, its derivation record, its trimmed tokenizer, and the
-   upstream basal metadata files (`basal.json`, `chat_template.jinja`,
-   `CALIBRATION.json`) pinned from `Remek/basal-omni-pico` (`f5984597`, beside
-   stock GGUF + `CALIBRATION.gguf.json` from `Remek/basal-omni-pico-GGUF`
-   `f13a8cd5`) as a GitHub Release asset (`<= 2 GB`) in
-   `github.com/bajor/unpolar-inference-releases`
+4. Publish `pico-t`, its derivation record, its trimmed tokenizer, the PyTorch
+   FP32 reference fixtures, and the canonical calibration file
+   (`calibration_path: CALIBRATION.gguf.json` from `Remek/basal-omni-pico-GGUF`
+   `f13a8cd5`, alongside upstream `basal.json`, `chat_template.jinja`, and
+   `CALIBRATION.json` from `Remek/basal-omni-pico` `f5984597`) as a GitHub
+   Release asset (`<= 2 GB`) in `github.com/bajor/unpolar-inference-releases`
    ([ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md),
    owner decision 2026-12-10: no Hugging Face upload in R1 because R1 has no
-   project-trained models), and add the `fetch-model` helper in
-   `et/unpolar/unpolar-inference` so tasks `078`/`078a`/`071a` fetch
-   digest-pinned stock `pico` read-only from upstream public Hugging Face
-   (`Remek/basal-omni-pico` `f5984597` + `Remek/basal-omni-pico-GGUF`
-   `f13a8cd5`) and `pico-t` from
+   project-trained models), and extend `069`'s `fetch-model` helper in
+   `et/unpolar/unpolar-inference` so tasks `078`/`078a`/`071a` fetch both
+   digest-pinned stock `pico` and `pico-t` from
    `github.com/bajor/unpolar-inference-releases` without waiting on product
    tasks. (Task `078` generates and publishes the final R1 manifests for `pico-t`
    and stock `pico` once `contract/profiles.yaml` has real `runtime_envelope_sha256`

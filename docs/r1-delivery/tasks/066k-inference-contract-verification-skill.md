@@ -69,6 +69,20 @@ fixtures, no external Gherkin runner):
   R1 Hugging Face upload command each cause `verify_inference_contract.py all`
   to exit non-zero (`FAIL`) naming file and rule.
 
+## Architecture checks
+
+- **A1.** Every rule listed under `## Checks before publish` maps 1:1 to a
+  deterministic check function in `verify_inference_contract.py` verified by
+  `verify_inference_contract.py --self-test` against positive and negative
+  fixtures without mutating repo state.
+
+## Seeded deviations
+
+On disposable branches:
+
+- Allow `GGML_METAL=ON` in an iOS build fixture: B2 fails.
+- Skip `import Foundation` / `Date()` check on `DecisionContract`: A1 fails.
+
 ## Stop conditions
 
 Never bypass `verify-inference-contract` with `--no-verify`, never add consumer

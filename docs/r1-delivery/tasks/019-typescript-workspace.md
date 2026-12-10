@@ -28,7 +28,10 @@ status: Planned
    TypeScript formatting/lint checks (`FMT-01`, `LINT-01`) in `make check-fast`,
    pin the maintained CSS parser that task P11's `make visual-check` uses for
    extension CSS, and add the maintained TypeScript check entry point. Keep
-   domain decisions and storage access out of site/browser adapters.
+   domain decisions and browser storage access (`localStorage`, `sessionStorage`,
+   `browser.storage.local`, `browser.storage.sync`, plus `browser.storage.session`
+   outside the dedicated trusted-background reveal-LRU module) out of
+   site/browser adapters.
 
 ## Verification and evidence
 

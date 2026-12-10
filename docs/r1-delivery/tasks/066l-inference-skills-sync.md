@@ -23,7 +23,7 @@ skills) land in `github.com/bajor/skills`, this card syncs and locks them in
 ## Dependencies
 
 - `066c`: `et/unpolar/unpolar-inference` repository, `skills.lock.json`, and
-  `make skills-sync` / `SKL-01` infrastructure.
+  `make skills-sync` / `make check-skills` (`SKL-01`, `SKL-02`) infrastructure.
 - `P00`: `simplicity-and-reuse` merged to `github.com/bajor/skills` `main`.
 - `P00a`: `apple-build-verify`, `apple-debug`, `apple-smoke-test`, and
   `apple-performance` merged to `github.com/bajor/skills` `main`.
@@ -45,7 +45,7 @@ skills) land in `github.com/bajor/skills`, this card syncs and locks them in
 Implement directly inside `066l`'s PR using native tests (`pytest` / shell
 fixtures, no external Gherkin runner):
 
-- **B1.** Given a clean checkout, when `make skills-sync --check` runs, then
+- **B1.** Given a clean checkout, when `make check-skills` runs, then
   it exits `0` and all five added skills (`simplicity-and-reuse`,
   `apple-build-verify`, `apple-debug`, `apple-smoke-test`,
   `apple-performance`) exist in `.agents/skills/` with matching pinned tree
@@ -58,7 +58,7 @@ fixtures, no external Gherkin runner):
 
 - Modify 1 byte inside any vendored skill file without updating
   `skills.lock.json`: **B1** / `SKL-01` fails naming the skill and file.
-- Pin a nonexistent commit or tree SHA in `skills.lock.json`: `make skills-sync --check` fails.
+- Pin a nonexistent commit or tree SHA in `skills.lock.json`: `make check-skills` fails.
 
 ## Stop conditions
 
@@ -69,4 +69,4 @@ require a PR in `github.com/bajor/skills`.
 
 - `skills.lock.json` in `et/unpolar/unpolar-inference` locks
   `simplicity-and-reuse` and all four generic Apple skills, and
-  `make skills-sync --check`, `SKL-01`, and `SKL-02` pass.
+  `make check-skills`, `SKL-01`, and `SKL-02` pass.

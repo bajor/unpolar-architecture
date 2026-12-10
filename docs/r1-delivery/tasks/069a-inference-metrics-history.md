@@ -5,18 +5,19 @@ repository: et/unpolar/unpolar-inference
 depends_on: ["078", "P01a"]
 status: Planned
 ---
-# 069a. Record inference metrics with time and commit before every push
+# 069a. Record inference metrics with time and commit for perf-gated runs
 
 **[user requirement, 2026-11-27 UTC]** The inference repository has a
-verification skill that, before every push, records the current metrics with
-the UTC time and the measured commit, so the repository carries its own
-metrics history the way the product's `performance/measurements/` does
-([task P09](P09-device-performance-history.md)). It records runnability and
-performance numbers only, never model quality
+verification skill that, for perf-gated runs (`main`, `perf/*`, `bump/*`,
+nightly, release, and explicit `device-lab` runs per `ADR-0064`), records the
+current metrics with the UTC time and the measured commit, so the repository
+carries its own metrics history the way the product's
+`performance/measurements/` does ([task P09](P09-device-performance-history.md)).
+It records runnability and performance numbers only, never model quality
 (HIST-01, [section 20](../../20-enforcement.md#203-gate-catalog)). It runs
-after tasks 071 and P01a because the envelope, build and `pico-t` derivation
-produce the first real numbers and P01a defines the shared record fields.
-Task 078a waits for this card.
+after tasks 078 and P01a because the envelope, build, `pico-t` derivation, and
+bench qualification produce the first real numbers and P01a defines the shared
+record fields. Task 078a waits for this card.
 
 ## Read first
 
@@ -29,9 +30,9 @@ Task 078a waits for this card.
 
 - 066c: the repository and its locked generic skills (`create-verification-skill`).
 - P01a: `unpolar-performance` record fields (`cause`, source/tree/build fields).
-- 067 to 072 and 071: `decisions check` readouts, tokenizer binding,
-  envelope with its build digest, `pico-t` derivation metrics, and `fetch-model`
-  which produce the metrics worth recording.
+- 067 to 072, 071, and 078: `decisions check` readouts, tokenizer binding,
+  envelope with its build digest, `pico-t` derivation metrics, `fetch-model`,
+  and qualified perf harnesses which produce the metrics worth recording.
 
 ## Deliver
 

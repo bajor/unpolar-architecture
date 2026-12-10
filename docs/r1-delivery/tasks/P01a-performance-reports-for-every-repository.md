@@ -28,17 +28,18 @@ where they show it and the output of the performance tests run after each
 change.
 
 **[design choice]** This card gives `unpolar-performance` one performance
-chain per repository; cards P03c, 066g and 066h then give the product,
-inference and training repositories their `perf-report` skills right after
-each is created. For R1, bundled site plugins live inside `et/unpolar/unpolar`
+chain per repository; cards P03c and 066g then give the product and inference
+repositories their `perf-report` skills right after each is created (`066h` for
+`unpolar-training` waits for R2+ per `ADR-0055`). For R1, bundled site plugins live inside `et/unpolar/unpolar`
 (separate `unpolar-sites` is deferred to R2+, ADR-0064); a sites repository
 writes no performance record anyway, and plugins are measured in the product
 that pins or bundles them, by PERF-04's byte caps on the built extension and by the
 `perf-check` workloads that run them. The architecture repository gets no
 chain either: it measures nothing, and its limits are explained on the same
-site by its `refresh-limits` skill. Card P03c runs after P01a, and 066g and
-066h run after P01a in their respective repositories (each implementing its
-inline `-bdd` spec directly inside its own PR per ADR-0064).
+site by its `refresh-limits` skill. Card P03c runs after P01a, and 066g runs
+after P01a in `unpolar-inference` (`066h` is deferred to R2+ with
+`unpolar-training`; each implements its inline `-bdd` spec directly inside its
+own PR per ADR-0064).
 
 ## Terms
 
@@ -48,9 +49,9 @@ inline `-bdd` spec directly inside its own PR per ADR-0064).
   maps each repository to its records; no repository declares them:
   - `unpolar`: every record under `performance/measurements/` (PERF-09 and
     PERF-10, [task P09](P09-device-performance-history.md));
-  - `unpolar-inference` and `unpolar-training`: the `metrics-history`
-    entries under `docs/measurements/history/` (HIST-01, tasks
-    [069a](069a-inference-metrics-history.md) and
+  - `unpolar-inference` and `unpolar-training` (R2+, ADR-0055): the
+    `metrics-history` entries under `docs/measurements/history/` (HIST-01, tasks
+    [069a](069a-inference-metrics-history.md) and R2+ deferred
     [066f](066f-training-metrics-history.md)).
 - **Budget-cited record**: a dated measurement record that a value of
   `perf/budgets.yaml` (`unpolar`) or `contract/profiles.yaml`
@@ -70,13 +71,14 @@ inline `-bdd` spec directly inside its own PR per ADR-0064).
   command that reproduces the value at the measured commit, which HIST-01
   calls the value's source. `threshold_pct` is the metric's
   `max_regression_pct` budget in a `perf-check` record (section 29.8) and
-  the measured noise band in a history entry (tasks 066f and 069a), or
-  `none`. A `perf-check` record with a value past its threshold, either
+  the measured noise band in a history entry (tasks 069a and R2+ 066f), or
+  `none`. A `perf-check` or `metrics-history` record (under
+  `docs/measurements/history/`) with a value past its threshold, either
   way, also carries `cause`: the commit or pin move its investigation
   attributes the change to, how it showed that, such as a rerun at the
   parent commit or a profile, what it found and the profile file it saved;
   or `unknown` with what it tried. This list is the one home of the fields;
-  tasks P09, 066f and 069a write them, and this card's fixtures use them.
+  tasks P09, 069a, and R2+ 066f write them, and this card's fixtures use them.
 - **Training metric**: a value of the training repository's metrics
   history. A trained model's measured quality ([section
   8.9](../../08-ml-architecture.md#89-measurement-against-the-original)) is
@@ -124,8 +126,9 @@ inline `-bdd` spec directly inside its own PR per ADR-0064).
 In `github.com/bajor/unpolar-performance`:
 
 1. **One chain per repository.** A report is
-   `reports/<repo>/<YYYY-MM-DD>-<to7>.md` for `unpolar`, `unpolar-inference`
-   and `unpolar-training`. `scripts/check_reports.py --covers <repo> <sha>`
+   `reports/<repo>/<YYYY-MM-DD>-<to7>.md` for `unpolar` and `unpolar-inference`
+   (plus `unpolar-training` in R2+ when `066f`/`066h` activate per `ADR-0055`).
+   `scripts/check_reports.py --covers <repo> <sha>`
    and `--last-end <repo>` read one repository's chain: each report starts
    where the previous one of that repository ended, and the first starts at
    `root`. `scripts/build.py` lists every report on `raporty.html`, newest

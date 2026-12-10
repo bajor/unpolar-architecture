@@ -27,20 +27,25 @@ task 024 and the build-once part of task 063.
 - Owner authorization for signing, App Store Connect records and TestFlight.
 - Parallel branch: Group A (`001`) lives in `et/unpolar/unpolar-architecture`
   and does not depend on this task, while `008` in `et/unpolar/unpolar`
-  depends on `P16`, so a missing signing route blocks only this task, `063`,
-  and cards after `063` (`078a` and `079` depend on `017b`, not `P17`).
+  depends on `P15`, so a missing signing route blocks only this task, `063`,
+  and `065` (`078a` and `079` depend on `017b`, not `P17`).
 
 ## Deliver
 
 1. Align delivery with the single manual/tagged release policy of section
    24.1 ([ADR-0064](../../adr/0064-architecture-review-hardening.md)):
-   independent iOS and macOS jobs (`unpolar-ios-delivery` and
-   `unpolar-macos-delivery`) trigger only on manual release invocation or a
-   release tag from `main` — never automatically publishing to TestFlight on
-   every `main` merge, and never running unmerged code.
-2. Build once per section 24.1: archive, export, write the task P16 manifest,
-   seal, and verify the sealed payload at the start of every later step.
-   Signing runs only on the release queue; PR workers hold no signing material.
+   independent iOS and macOS workflows (`unpolar-ios-delivery` and
+   `unpolar-macos-delivery` parameterized over `UNPOLAR_TARGET` +
+   `UNPOLAR_TIER`) trigger only on manual release invocation or a release tag
+   from `main` — never automatically publishing to TestFlight on every `main`
+   merge, and never running unmerged code. Both pipelines run
+   `make check-conformance` (`DEC-01` / `DEC-03`) on `device-lab` /
+   `floor-mac` alongside `make check-device-caps` (`DEV-02`).
+2. Build once per section 24.1: `make release-archive`, `tools/repo
+   release-payload` / task P16 manifest seal, `make release-validate`, and
+   `make release-upload`, verifying the sealed payload at the start of every
+   later step. Signing runs only on the release queue; PR workers hold no
+   signing material.
 3. Publish the sealed export to TestFlight with the task P16 notes. App Store
    submission sits behind an owner block step and runs only in task 065.
 4. First submission (from task 024 & section 33.12): before the first iOS

@@ -21,9 +21,10 @@ status: Planned
 1. Make the tokenizer files named in the tuple the only tokenizer used with that
    model, in validation, on the host and on the device, by bytes and digest.
 2. Add the parity check: llama.cpp's token IDs in Swift equal the Hugging Face
-   tokenizer's in Python for `pico` and fixture tokenizers over the fixture
-   corpus (task 071 re-runs this same check on `pico-t` once derived), and
-   every format-2 option code is one token of it.
+   tokenizer's in Python for stock `pico` (fetched via `069`'s read-only
+   `fetch-model`) and fixture tokenizers over the fixture corpus (task 071
+   re-runs this same check on `pico-t` once derived), and every format-2 option
+   code is one token of it.
 3. Reject a tuple whose tokenizer bytes do not match the manifest digest.
 4. Expose a lightweight `vocab_only` prompt-token counter API on `DecisionKit`
    (loading only the tokenizer, zero weights and zero Metal shaders) so the

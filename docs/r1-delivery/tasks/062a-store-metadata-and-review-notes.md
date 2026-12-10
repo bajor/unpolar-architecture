@@ -40,6 +40,15 @@ EN/PL listings and step-by-step App Review Notes prevent avoidable Guideline
    - plain explanation of the ~576 MB (iOS/iPadOS) and ~812 MB (macOS) bundled
      on-device open-weights model (`basal-omni-pico` / `pico-t`, Apache-2.0)
      and why inference runs strictly offline with zero network calls;
+   - **Guideline 5.2.2 rationale** explaining why client-side Safari Web
+     Extension DOM dimming is strictly a user-configured reading-accessibility
+     filter (user-initiated, per-site explicit Safari permission, strictly
+     reversible via Reveal, zero scraping, zero remote servers, zero ad-bypass,
+     and zero credential reading);
+   - **X/Instagram login-wall contingency**: include an owner-recorded unlisted
+     walkthrough/live-demo video link showing Safari dimming/reveal on X and
+     Instagram in case the App Review team lacks or declines to sign into a
+     personal X/Instagram account (since X blocks logged-out feeds);
    - note that no iCloud, analytics, tracking or in-app purchases exist in R1.
 
 ## Verification and evidence
@@ -55,7 +64,9 @@ forbidden R2/Premium claims and use only synthetic screenshot fixtures:
   only synthetic fixtures appear with zero real user handles or third-party posts.
 - **B3.** Given App Review Notes, when checked, then they document offline
   `"Try it"` verification first, Safari setup, bundled ~576/812 MB open-weights
-  explanation, and zero account/login requirement.
+  explanation, Guideline 5.2.2 user-controlled accessibility/dimming rationale,
+  the login-wall walkthrough video contingency, and zero account/login
+  requirement.
 - **A1.** Given `verify-r1-boundaries`, when run over store metadata, then zero
   R2-only keywords or links appear.
 

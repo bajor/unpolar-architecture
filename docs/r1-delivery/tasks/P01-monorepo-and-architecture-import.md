@@ -42,9 +42,12 @@ protection, and `unpolar-architecture` stays permanently alive without archival.
    live as the project-wide orchestrator and is **never archived** (`ADR-0067`).
 4. Add root `AGENTS.md` and `CLAUDE.md` from the `agents/unpolar/` templates,
    Apache-2.0 `LICENSE` and a `Makefile` with `bootstrap`, `check-fast` and
-   `check`. `make bootstrap` installs executable pre-commit (`make check-fast`)
-   and pre-push (`make check`) hooks from `.githooks/`, chained with Entire's
-   capture hooks. Task P14 extends them.
+   `check`. `make bootstrap` generates/installs untracked executable pre-commit
+   (`make check-fast`) and pre-push (`make check`) wrappers in `.git/hooks/`
+   (or `.git/unpolar-hooks/`, never pointing `core.hooksPath` at tracked
+   `.githooks/` so Entire CLI hook updates cannot dirty protected `.githooks/**`
+   files or execute twice), chaining cleanly with Entire's capture hooks. Task
+   P14 extends them.
 5. Select the minimal Python, make and Buildkite runtime pins and the one
    maintained YAML parser of section 5.3. Record the owner's dependency approval
    and qualify the pins through `make bootstrap`. Task 007 later adds the
