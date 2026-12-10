@@ -28,7 +28,7 @@ framework waits with the Premium program.
 |---|---|---|---|
 | `unpolar` | Every push to a trail branch and to `main` | `.buildkite/pipeline.yml` then generated `.buildkite/steps.yml` | Affected closure on branches (R1-Essential gates; docs-only selects `docs` only, never device runs); everything including `PERF-09` on `main`, `perf/*` and `bump/*` ([ADR-0064](adr/0064-architecture-review-hardening.md)) |
 | `unpolar-nightly` | Schedule, 02:00 UTC | `.buildkite/nightly.yml` | Everything, full mutation (`MUT-01`), formal checks (`FORM-01`), full device matrix, PERF-02 and PERF-09 |
-| `unpolar-release` (and P17 platform jobs `unpolar-ios-delivery` / `unpolar-macos-delivery`) | Manual or release tag from `main` (never auto-uploading on every `main` merge, [ADR-0064](adr/0064-architecture-review-hardening.md)) | `.buildkite/release.yml` (invoking iOS and/or macOS sealed delivery jobs) | Archive, signing, App Store validation, required device rows including PERF-09, 300 s sustained + 2,100 s battery runs, human block steps |
+| `unpolar-release` (parameterized by `UNPOLAR_TARGET=ios|macos`, matching P17 `unpolar-ios-delivery` / `unpolar-macos-delivery`) | Manual or release tag from `main` (never auto-uploading on every `main` merge, [ADR-0064](adr/0064-architecture-review-hardening.md)) | `.buildkite/release.yml` (run independently per target platform) | Archive, signing, App Store validation, required device rows including PERF-09, 300 s sustained + 2,100 s battery runs, human block steps |
 | `unpolar-model-artifact` | Manual or R2+ derivation trigger (in R1, `071a` runs `tools/repo fetch-artifact` + `decisions check` + `MODEL-02` directly in `unpolar` and `unpolar-release`; `.buildkite/model-artifact.yml` activates for R2+ new/derived model candidates) | `.buildkite/model-artifact.yml` | One model candidate: the pinned `decisions check` (MODEL-01, MODEL-04, DEC-02, DEC-01, MODEL-05, TOK-01), the measurement record of a trained model (MEAS-01), BUDGET-03, LIC-01, load increment, PERF-01 on the floor devices in this product's handler, approval block |
 | `unpolar-pin-bump` | Manual or scheduled weekly (not hourly, avoiding continuous full-repo root-set rebuilds; [ADR-0064](adr/0064-architecture-review-hardening.md)) | `.buildkite/pin-bump.yml` | Stops when no DecisionKit release on the inference `main` is newer than the pin; otherwise moves the pin to the newest one on `bump/decisionkit`, whose own `unpolar` build runs everything, and merges a MINOR bump that PIN-01 accepts through `entire trail merge` once that build passes ([ADR-0052](adr/0052-engine-releases-flow-into-the-app.md)) |
 
@@ -93,7 +93,7 @@ Store submission behind the approval block.
 Legend: --> runs; [ ] Buildkite step or file.
 
 [pipeline.yml: plan step]
-   |  tools/repo changed-files > .ci/changed-files.txt
+   |  tools/repo affected --changed-files > .ci/changed-files.txt
    |  (all tracked files on main, on schedule, or when a root-set file changed)
    v
 buildkite-agent pipeline upload --changed-files-path .ci/changed-files.txt
@@ -131,7 +131,7 @@ buildkite-agent pipeline upload --changed-files-path .ci/changed-files.txt
 - The generator writes no path list by hand; every list above comes from
   `modules.yaml`. GEN-01 also fails when a gate with stage B in
   [section 20.3](20-enforcement.md#203-gate-catalog) has no step.
-- The changed-file list comes from `tools/repo changed-files`, the same function
+- The changed-file list comes from `tools/repo affected --changed-files` (aliased as `changed-files`), the same function
   `make impact` uses, and is passed with `--changed-files-path`. Local and CI
   selection therefore use one diff computation. Buildkite's own diff
   (`git diff --merge-base`) is not relied on, which also avoids the documented
@@ -191,9 +191,9 @@ tokens are not members of that team.
 
 | Lives in | Contents |
 |---|---|
-| `bajor/buildkite-pipelines` (pinned tag, for example `v1.5.0`) | Generic checks used as plugin steps: `secrets`, `repo-hygiene` (no weights, datasets or files over 5 MiB in git; `CMT-01` superseded by `LINT-01` suppression bans per [ADR-0064](adr/0064-architecture-review-hardening.md)) |
+| `bajor/buildkite-pipelines` (pinned tag, for example `v1.6.0`) | Generic checks used as plugin steps: `secrets` (with cached `gitleaks` and `--staged` mode for pre-commit), `repo-hygiene` (with `--staged` mode for pre-commit; no weights, datasets or files over 5 MiB in git; `CMT-01` superseded by `LINT-01` suppression bans per [ADR-0064](adr/0064-architecture-review-hardening.md)) |
 | `unpolar/.buildkite/` | `pipeline.yml`, generated `steps.yml`, `nightly.yml`, `release.yml` |
-| `unpolar/tools/repo/` | `changed-files`, `gen-steps`, `policy-gate` with `protected-paths.yaml`, `release-payload` and the check commands |
+| `unpolar/tools/repo/` | `affected` (`--changed-files`), `gen-steps`, `policy-gate` with `protected-paths.yaml`, `release-payload` and the check commands |
 
 `make check-fast` runs the same shared scripts locally from a cached checkout of
 the pinned tag, so HYG-01 behaves identically in hooks and CI. Add a check to

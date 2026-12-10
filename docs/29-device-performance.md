@@ -328,11 +328,14 @@ on the two required floor devices (`floor-mobile` + `floor-mac`,
 1. **Engine benchmark (PERF-01):** an XCTest bundle on a physical device runs
    the selected model over a fixed corpus of fixture items in
    `perf/fixtures/`, including the tokenizer, discarding warm-up iterations.
-   Each item is asked the active filter's questions at the longest allowed
-   question and answers (1 and 3 on `floor-mobile`; 1, 3 and 9 on `floor-mac`,
-   [ADR-0066](adr/0066-three-ios-nine-macos-questions.md)), with the state at
-   the storage window and at the median length, and the run records the
-   per-item p95 for PERF-10 ([section 30.5](30-inference-placement.md#305-filters-at-inference)).
+   Each item is asked the active filter's questions at typical 60–80-token
+   filter length (gated against `5,000 ms` with `PERF-10`: 1 and 3 on
+   `floor-mobile`; 1, 3 and 9 on `floor-mac`,
+   [ADR-0066](adr/0066-three-ios-nine-macos-questions.md)), plus diagnostic runs
+   at the longest allowed Polish question and answers (3×313 tokens on
+   `floor-mobile`), with the state at the storage window and at the median
+   length, and the run records the per-item p95 for PERF-10
+   ([section 30.5](30-inference-placement.md#305-filters-at-inference)).
 2. **Scroll session (PERF-02):** XCUITest drives Safari through a fixture page
    served on an isolated network, A/B with the extension's own pause setting.
    **[verified]** Enabling the extension in Safari is a one-time manual
@@ -456,9 +459,9 @@ and from the product ledger.
 
 | Signal | Action |
 |---|---|
-| Before a model load: first evict the result cache if resident, then check available memory (`os_proc_available_memory()` on iOS, `limit_bytes_remaining` on macOS) below 1.3 times `incremental_load_reservation_bytes`, or `current_footprint + incremental_load_reservation_bytes` above the profile cap | Skip ML for this request; report "paused: memory" |
-| Between items: `os_proc_available_memory() < 35 MB` (iOS) or footprint above `cap - 4 MB` | Drop the result cache ([ADR-0064](adr/0064-architecture-review-hardening.md)) |
-| Between items: `os_proc_available_memory() < 20 MB` (iOS), footprint at or above the profile cap, or a memory warning | Unload the model ([ADR-0064](adr/0064-architecture-review-hardening.md)) |
+| Before a model load: first evict the result cache if resident, then check available memory (`os_proc_available_memory()` on iOS/iPadOS, `task_vm_info.limit_bytes_remaining` and `phys_footprint` vs `cap` on macOS, plus `DispatchSource.makeMemoryPressureSource`) below 1.3 times `incremental_load_reservation_bytes`, or `current_footprint + incremental_load_reservation_bytes` above the profile cap | Skip ML for this request; report "paused: memory" |
+| Between items: `os_proc_available_memory() < 35 MB` (iOS/iPadOS), macOS memory-pressure warning, or footprint above `cap - 4 MB` | Drop the result cache ([ADR-0064](adr/0064-architecture-review-hardening.md)) |
+| Between items: `os_proc_available_memory() < 20 MB` (iOS/iPadOS), footprint at or above the profile cap, or a memory warning / critical pressure event | Unload the model ([ADR-0064](adr/0064-architecture-review-hardening.md)) |
 | A new process finds an in-flight OOM/crash marker of a process that died during inference (excluding lock-screen/suspension kills, 30.6) | Step down one level: to the visible items and the lookahead (29.9.1), then to visible items only, then one item per native message; two such deaths within 60 s pause ML for the page |
 | Per-item latency above budget for `governor.consecutive_slow_items_max` (`3` consecutive items in `perf/budgets.yaml`) | Step down one level as above; then pause. Never skip a filter, shorten a question or cut the state (30.5) |
 | Thermal state serious or critical; Low Power Mode on | Pause inference (no Low Power Mode opt-in override in R1) |
@@ -526,10 +529,11 @@ so the load needs at least 420.7 MB available and a current footprint of at
 most 406.4 MB. That transient is charged at the first decode, not inside the
 load call, and the guard still counts it, because the first decode follows
 the load in the same request. Loading `pico-t` uses
-`incremental_load_reservation_bytes` (`~107.15 MB` preliminary on `floor-ipad`,
-`113.13 MB` peak minus `5.98 MB` post-free handler baseline in `M-2026-12-09`,
+`incremental_load_reservation_bytes` (`~110.23 MB` preliminary on `floor-ipad`,
+`113.13 MB` peak minus `2.90 MB` idle handler baseline in `M-2026-12-09`,
 finalized in task `078` rather than summing `ledger_sum_bytes` which already
-includes `handler-baseline`), and the guard evicts the result cache before
+includes `handler-baseline`; `macos-decision` uses `323.6 MB` preliminary until
+finalized in task `078`), and the guard evicts the result cache before
 comparing `current_footprint + incremental_load_reservation_bytes <= 130 MB`,
 so a post-unload handler (`~6–9 MB`) can always reload cleanly without
 deadlocking while `os_proc_available_memory()` still holds `> 140 MB` (`33.4`

@@ -105,13 +105,7 @@ Legend: --> call or message; [ ] component; { } platform-specific part;
        [generation-bound presentation commands] --> [content script]
 ```
 
-- **One interface.** `InferencePort`, with the signature
-  [section 7](07-module-catalog-contracts.md#important-boundaries) owns:
-  `InferenceRequest(items, siteId, domain, filterRevision, profile,
-  artifactSet, contextRevision) -> ItemDecision[]`. The asked filter is the
-  current filter revision's active filter of the request's domain, if any
-  ([ADR-0045](adr/0045-one-filter-per-domain.md)). Policy, presentation,
-  caching, capture and the JavaScript side are identical on both platforms.
+- **One interface.** `InferencePort` is defined by `content-filtering` and provided by `model-management` over `DecisionEngine`'s policy-free prefix-session API (`withPrefilledState(item: BoundedItem, siteId: SiteId, language: Language, modelTuple: ModelTuple) { session in session.ask(question: PromptQuestion) -> FilterObservation }`) so `model-management` keeps `depends_on: [shared-contracts]` (`DEP-01`) and `content-filtering` orchestrates active `DomainFilter` questions, calling `FilterGate.covers` after each `ask(...)` and building `ItemDecision[]` ([section 7](07-module-catalog-contracts.md#important-boundaries)). Policy, presentation, caching, capture and the JavaScript side are identical on both platforms.
 - **One runtime [design choice].** `BasalRuntime` implements basal's
   prompt format 2 ([FORMAT2.md at `50ce7997`](https://github.com/rkinas/basal/blob/50ce7997520b336e214d6f916aa3e0e4ed83cdc7/docs/FORMAT2.md))
   over the pinned llama.cpp XCFramework: the model's own chat template (for
@@ -294,8 +288,9 @@ Safari; rule 3 does not depend on it.
    writes an in-flight marker (30.6).
 3. The item running when `Supersede` arrives finishes, because a decode is not
    interrupted, and its probabilities enter the cache. The cache key holds the
-   item, question and model digests and no tab or token, so a later request
-   for the same item is a hit.
+   canonical `(siteId, itemDigest, contextRevision, normalizationRevision, questionDigest, language, modelTupleHash)`
+   and no tab or activation token, so a later request for the same item on the
+   same site is a hit.
 4. A message whose items are all cached or of an older token on arrival is
    answered without the executor; cached items beside decodes wait for its
    reply. **[assumption]** This needs Safari to deliver a native message
@@ -349,12 +344,12 @@ From M-2026-11-11 and basal's own measurement; PERF-08 enforces the
 **[design choice, measured; the Mac build: user requirement, 2026-11-29]**
 The settings that decide most of the handler's footprint are chosen when
 llama.cpp is built, not when it is configured, so the release tag alone does
-not identify the runtime. The inference repository builds three static
-The inference repository builds **two** static XCFrameworks with distinct Clang
+not identify the runtime. The inference repository builds **two** static XCFrameworks with distinct Clang
 module names (`module LlamaRuntime` and `module LlamaReference`) from the pinned
 `b12110` source, all with `GGML_BLAS=ON` (Apple vendor) and
 `BUILD_SHARED_LIBS=OFF`, plus conditional `linkerSettings` on `BasalRuntime`
-(`.linkedFramework("Metal", .when(platforms: [.macOS]))`), and its contract
+(`.linkedFramework("Accelerate")`, `.linkedLibrary("c++")`, and
+`.linkedFramework("Metal", .when(platforms: [.macOS]))`), and its contract
 records the SHA-256 of each of the 4 slices beside the tag
 ([ADR-0037](adr/0037-inference-repository.md) decision 2):
 
@@ -372,7 +367,9 @@ so no executable links both: `decisions check` runs the reference as the
 separate `decisions-reference` process and compares the two outputs. Embedding
 puts the Metal shader source in the Mac binary, so the
 extension bundle carries no separate Metal library file and the digest covers
-the shaders.
+the shaders (a Plan B precompiled Metal fallback in `078` embeds compiled
+Metal bytecode as a C byte array inside `macos-arm64` `LlamaRuntime` rather
+than shipping a `.metallib` file, keeping `PERF-08` intact).
 
 **Why iPhone and iPad are Metal-free.** Nothing a running handler can do
 removes the Metal charge. A `llama_model_params.devices` list holding only
@@ -534,8 +531,9 @@ case runs twice, once on the pinned Metal build and once, in its own fresh
 process, on the CPU reference build.
 
 The fixtures are those of PERF-01: items asked 1, 3 and 9 Polish fixture
-questions ([ADR-0066](adr/0066-three-ios-nine-macos-questions.md)) at the
-longest allowed question and answers, with the state at
+questions ([ADR-0066](adr/0066-three-ios-nine-macos-questions.md)) at typical
+60–80-token filter length (gated under `5,000 ms` with `PERF-10`) plus
+diagnostic runs at the longest allowed question and answers, with the state at
 the storage window and at the median fixture length, plus the DEC-01 golden
 prompts and the MODEL-05 fixture prompts.
 
@@ -549,7 +547,7 @@ prompts and the MODEL-05 fixture prompts.
 `decisions serve` runs the Metal build, so DEC-01's `basal-selfcheck` checks
 the build that ships. On a host without a Metal device the runtime refuses to
 load (30.2), so DEC-01 fails there instead of passing on a CPU run, and its
-step runs on an Apple silicon Mac of the `macos` queue that exposes one
+step runs on an Apple silicon Mac of the `device-lab` (`floor-mac`) queue
 ([section 24.3](24-buildkite-automation.md#243-queues-and-hardware)).
 
 A failure stops the Mac release. The owner then chooses between a fixed Metal
@@ -682,9 +680,7 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    at the higher cost of item 10.
 6. **The filter gate, in pure policy.** `EvaluatePresentation` calls only
    [`FilterGate.covers`](07-module-catalog-contracts.md#common-contract-vocabulary).
-7. **Cache.** The cache holds probabilities keyed by the item digest, the
-   filter's question digest (the question and the answer texts in their
-   order) and the model tuple hash, never the cover decision ([section 9](09-data-architecture.md#cache-identity-and-lifetime)).
+7. **Cache.** The cache holds probabilities keyed by `(siteId, itemDigest, contextRevision, normalizationRevision, questionDigest, language, modelTupleHash)`, never the cover decision ([section 9](09-data-architecture.md#cache-identity-and-lifetime)).
    Reuse and invalidation follow [section 7](07-module-catalog-contracts.md#common-contract-vocabulary):
    threshold and hiding-set changes reuse; prompt changes ask again.
 8. **Fit [design choice].** The limits of item 9 and `min_post_token_allowance`
@@ -776,7 +772,7 @@ next process:
 
 1. Before each item, the handler writes a non-sensitive atomic in-flight marker
    (PID, kernel start time, profile, step-down level, monotonic timestamp,
-   `lastAvailableMemoryBytes`) with `NSFileProtectionCompleteUntilFirstUserAuthentication`
+   optional `lastAvailableMemoryBytes: UInt64?` from `os_proc_available_memory()` on iOS/iPadOS or `task_vm_info.limit_bytes_remaining` on macOS) with `NSFileProtectionCompleteUntilFirstUserAuthentication`
    to the App Group container and removes it after the reply (so screen-locking
    during a decode never prevents marker cleanup).
 2. A new process that finds a marker from another PID classifies it

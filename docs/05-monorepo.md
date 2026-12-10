@@ -282,7 +282,7 @@ Legend: --> allowed import; anything not drawn is forbidden.
 | `Application` | Its own `Domain`, dep Domain and `shared/*` |
 | `Adapters`, `UI` | `Application`, `Domain`, dep Domain, `shared/*`, platform frameworks |
 | `Composition` | Its own feature's layers only |
-| `platform/*`, `perf` | Each feature's `Composition` and `shared/*` (`platform-apple-ios` and `platform-apple-macos` may also import `platform-apple` shared platform helpers) |
+| `platform/*`, `perf` | Each feature's `Composition` and `shared/*` (`platform-apple` owns all feature `Composition` imports and exposes assembled coordinators/factories to `platform-apple-ios` and `platform-apple-macos`, which depend solely on `platform-apple` under `DEP-01`) |
 | `kind: docs` (`docs`, `website`, `performance`) | No code imports; `website` may depend on `tokens` CSS outputs only |
 | Anything | Never `perf`; never `platform/*` except `platform-apple-ios`/`macos` -> `platform-apple` |
 

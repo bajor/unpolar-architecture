@@ -21,7 +21,7 @@ provides the Claude and Codex examples below. OpenCode documents analogous
 stdio MCP configuration; that establishes syntax, not a working connection. See
 [OpenCode MCP documentation](https://opencode.ai/docs/mcp-servers/).
 **[assumption]** The Antigravity CLI configures an equivalent stdio MCP
-server; qualify it with the other harnesses in PR [6/8] and record any gap.
+server; qualify it with the other harnesses in task `P03` and record any gap.
 
 ```sh
 claude mcp add --transport stdio xcode -- xcrun mcpbridge
@@ -40,9 +40,9 @@ not authorize personal setting changes. Before an interactive workflow:
 3. Detect same-name server, skill or harness-extension overrides. A configured
    server is not evidence of a successful connection.
 
-**[verified]** [Xcode 27 release notes](https://developer.apple.com/documentation/xcode-release-notes/xcode-27-release-notes)
-describe simulator launch/install, touch synthesis, screenshots and new MCP
-debugger/run-state, scheme/destination and build-setting capabilities. These
+**[verified]** [Xcode 26.6](https://developer.apple.com/documentation/xcode-release-notes)
+supports simulator launch/install, touch synthesis, screenshots, and MCP
+debugger/run-state, scheme/destination and build-setting capabilities (`Xcode 26.6` / `Swift 6.3.3`, deployment target `26.0`). These
 release-level statements do not establish every external client's exact tools
 or parameters. A pinned Mac capability canary must demonstrate what is available.
 
@@ -164,7 +164,7 @@ blocked.
 
 ## 22.4 Compatibility matrix and performance decisions
 
-**[design choice]** `apple-device-matrix` compares explicit repository metadata
+**[design choice]** `apple-build-verify` (also covering device/simulator inventory matrix checks) compares explicit repository metadata
 with actual targets, entitlements and packages:
 
 - Record simulator devices and runtimes and the help-confirmed `devicectl`
@@ -197,7 +197,7 @@ explains that simulator GPU behavior differs from hardware.
 
 ## 22.5 Release, evidence and acceptance
 
-**[design choice]** `apple-release-verify` checks the exact Release candidate:
+**[design choice]** `apple-build-verify` and `apple-smoke-test` (using official Apple CLI checks) verify the exact Release candidate:
 
 1. **Signing.** Archive and export, bundle IDs, nested signatures, provisioning
    and entitlements against the approved App Store (iOS/iPadOS and Mac App Store)
@@ -242,4 +242,4 @@ observable smoke journeys, applicable physical measurements and
 deliberate-failure demonstrations: wrong destination, empty tests, crash,
 stale screenshot, empty trace export and a seeded performance defect must
 produce nonpassing results. None of these has run yet; they are acceptance
-work for PRs [3/8] and [4/8] in [section 25](25-roadmap.md).
+work for tasks `017a`, `022`, and `P17` in [the R1 backlog](r1-delivery/README.md).

@@ -14,7 +14,7 @@ profiles:
         charge: steady
         max_bytes: 0
         measured_standalone_bytes: 4000000
-        source: measured M-2026-11-11 idle 2.3 to 3.1 MB; already included inside the measured M-2026-12-09 33.4 handler peak (113.13 MB on primary floor-ipad) and M-2026-11-27 app peak (119.16 MB on optional floor-iphone), so set to 0 here to avoid double-counting against decision-engine until 078 separates incremental engine_peak_mb
+        source: measured M-2026-11-11 idle 2.3 to 3.1 MB; engine_peak_mb in task 078 is total handler footprint peak, so handler-baseline tracks only the extra Swift/product handler delta over bench/ (set to 0 here until 078 measures it)
       - id: decision-engine
         owner_module: model-management
         kind: runtime
@@ -23,7 +23,7 @@ profiles:
         max_bytes: null
         ledger_sum_bytes: 119176646
         measured_handler_peak_bytes_floor_ipad: 113130000
-        incremental_load_reservation_bytes: 107150000  # preliminary: 113.13 MB handler peak minus 5.98 MB post-free idle baseline; finalized in task 078 so Load Guard never double-counts handler-baseline
+        incremental_load_reservation_bytes: 110230000  # preliminary: 113.13 MB handler peak minus 2.90 MB idle handler baseline (M-2026-12-09); finalized in task 078 so Load Guard never double-counts handler-baseline
         source: engine_peak_mb of the pinned contract's ios-decision profile, null until task 078; M-2026-12-09 33.4 passed in the real SafariWebExtensionHandler on primary floor-ipad at 113.13 MB (107.89 MiB) leaving 14.87 MB headroom under 130 MB with result-cache (and 8.82 MB against the conservative 119.18 MB floor-iphone ledger sum); O07 pulls into R1 only if production Swift handler qualification leaves < 6 MB headroom
       - id: result-cache
         owner_module: content-filtering
@@ -38,8 +38,9 @@ profiles:
         owner_module: platform-apple
         kind: code
         charge: steady
-        max_bytes: 4000000
-        source: measured M-2026-11-11 idle 3.1 MB
+        max_bytes: 0
+        measured_standalone_bytes: 3100000
+        source: measured M-2026-11-11 idle 3.1 MB; engine_peak_mb in task 078 is total handler footprint peak, so handler-baseline tracks only the extra Swift/product handler delta over bench/ (set to 0 here until 078 measures it, avoiding double-count)
       - id: decision-engine
         owner_module: model-management
         kind: runtime
@@ -47,6 +48,8 @@ profiles:
         load: pico
         max_bytes: null
         ledger_sum_bytes: 323624632
+        measured_handler_peak_bytes_floor_mac: 235800000
+        incremental_load_reservation_bytes: 323624632  # preliminary: ledger_sum_bytes (323.6 MB) until task 078 measures handler_peak - idle_handler_baseline on floor-mac
         source: engine_peak_mb of the pinned contract's macos-decision profile, null until the qualifying tier; ledger_sum_bytes is the contract's engine ledger, steady 285514824 plus the 38109808 Metal first-use transient
       - id: result-cache
         owner_module: content-filtering

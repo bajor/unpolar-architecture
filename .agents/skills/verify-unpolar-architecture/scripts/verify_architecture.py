@@ -171,6 +171,13 @@ def check_doctor(root: Path) -> dict[str, Any]:
     ]:
         if not (root / req_file).exists():
             errors.append(f"Missing required repository file: {req_file}")
+    githooks_dir = root / ".githooks"
+    if githooks_dir.is_dir():
+        for p in sorted(githooks_dir.iterdir()):
+            if p.name.endswith(".pre-entire"):
+                errors.append(f".githooks/{p.name}: untracked Entire backup left in tracked .githooks/ (unset core.hooksPath and restore .githooks/)")
+            elif p.is_file() and "entire hooks git" in p.read_text(encoding="utf-8", errors="ignore"):
+                errors.append(f".githooks/{p.name}: overwritten by Entire CLI stub (unset core.hooksPath and restore .githooks/)")
     return {"status": "ok" if not errors else "fail", "details": checks, "errors": errors}
 
 

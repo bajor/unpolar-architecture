@@ -3,7 +3,7 @@ env:
   UNPOLAR_RELEASE: R2
 
 agents:
-  queue: macos
+  queue: macos-26-medium
 
 steps:
   - label: ":inbox_tray: authenticate public release before parsing models"
@@ -17,16 +17,32 @@ steps:
     command: buildkite-agent artifact download "build/candidate/**/*" . && make check-models CANDIDATE=build/candidate && make check-licenses CANDIDATE=build/candidate
     timeout_in_minutes: 10
 
-  - label: ":1234: MODEL-05, DEC-01, TOK-01 and load increment on host, through the pinned decisions check"
+  - label: ":1234: MODEL-05, TOK-01 and load increment on hosted macOS (ios-decision)"
     key: host-validity
+    if: build.env("MODEL_PROFILE") == "ios-decision"
+    depends_on: manifest
+    command: buildkite-agent artifact download "build/candidate/**/*" . && make check-artifact PROFILE="$$MODEL_PROFILE" ARTIFACT=build/candidate && make artifact-load-delta PROFILE="$$MODEL_PROFILE" ARTIFACT=build/candidate
+    timeout_in_minutes: 30
+    artifact_paths: "build/perf/host/**/*"
+
+  - label: ":1234: MODEL-05, DEC-01, TOK-01 and load increment on bare-metal floor Mac (macos-decision)"
+    key: host-validity-macos-metal
+    if: build.env("MODEL_PROFILE") == "macos-decision"
     depends_on: manifest
     command: buildkite-agent artifact download "build/candidate/**/*" . && make check-artifact PROFILE="$$MODEL_PROFILE" ARTIFACT=build/candidate && make check-conformance ARTIFACT=build/candidate && make artifact-load-delta PROFILE="$$MODEL_PROFILE" ARTIFACT=build/candidate
+    agents:
+      queue: device-lab
+      device: floor-mac
+    concurrency: 1
+    concurrency_group: unpolar/device-lab/floor-mac
     timeout_in_minutes: 30
     artifact_paths: "build/perf/host/**/*"
 
   - group: ":iphone: device validation"
     key: devices
-    depends_on: host-validity
+    depends_on:
+      - host-validity
+      - host-validity-macos-metal
     steps:
       # ADR-0065: one required mobile floor device (floor-ipad or floor-iphone,
       # routed via agent tag device=floor-mobile) for ios-decision.
@@ -57,7 +73,7 @@ steps:
       - devices
     command: buildkite-agent artifact download "build/perf/**/*" . && make perf-summary TIER=model-artifact BASELINE=active-model && buildkite-agent annotate --context model-candidate < build/perf/summary.md
     agents:
-      queue: linux
+      queue: linux-small
     timeout_in_minutes: 10
 
   - block: ":white_check_mark: Approve this artifact for the release manifest"
@@ -70,5 +86,5 @@ steps:
     depends_on: approve
     command: tools/repo propose-artifact --sha256 "$$MODEL_RELEASE_SHA256" --profile "$$MODEL_PROFILE"
     agents:
-      queue: linux
+      queue: linux-small
     timeout_in_minutes: 10

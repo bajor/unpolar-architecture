@@ -120,7 +120,7 @@ critical-path ordering:
    - Move Group A (`001` -> `003` -> `005` -> `026c`) into
      `et/unpolar/unpolar-architecture` off Group P's serial chain; move `P03b`,
      `P10`–`P12`, and nightly `025` off the blocking foundation chain; move
-     `069a` after `071`; move PSL/`RegistrableDomain` into `073`.
+     `069a` after `078`; move PSL/`RegistrableDomain` into `073`.
 
 ## Consequences
 

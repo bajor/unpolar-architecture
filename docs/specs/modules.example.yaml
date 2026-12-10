@@ -97,6 +97,8 @@ modules:
     requirements: [REQ-DEVICE-FLOOR, REQ-OPEN-SOURCE, REQ-NO-COLLECTION, REQ-CONFIG-SYNC]
     release: R1
     device_perf: true
+  # platform-apple-ios and platform-apple-macos consume feature compositions
+  # strictly through platform-apple (DEP-01), never importing features directly.
   - id: platform-apple-ios
     path: platform/apple/ios
     kind: platform

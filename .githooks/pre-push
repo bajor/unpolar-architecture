@@ -9,7 +9,9 @@ python3 "$REPO_ROOT/.agents/skills/implement-next-r1-ticket/scripts/next_ticket.
 python3 "$REPO_ROOT/.agents/skills/verify-performance-sync/scripts/verify_performance_sync.py" all \
   --evidence-dir /tmp/verify-performance-sync-proof </dev/null
 
-COMMON_HOOK="$(git rev-parse --git-common-dir)/hooks/pre-push"
-if [ -x "$COMMON_HOOK" ]; then
-  exec "$COMMON_HOOK" "$@"
+if [ "${UNPOLAR_HOOK_NO_CHAIN:-0}" != "1" ]; then
+  COMMON_HOOK="$(git rev-parse --git-common-dir)/hooks/pre-push"
+  if [ -x "$COMMON_HOOK" ]; then
+    exec "$COMMON_HOOK" "$@"
+  fi
 fi

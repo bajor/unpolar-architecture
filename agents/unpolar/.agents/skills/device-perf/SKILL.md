@@ -6,7 +6,7 @@ description: Use to run on-device performance validation for unpolar on the devi
 # device-perf (draft)
 
 Draft for the unpolar monorepo. Protocol: `docs/architecture/29-device-performance.md`
-section 29.8. The `make` targets are proposed in bootstrap PR [4/8].
+section 29.8. The `make` targets are added in tasks `022`, `026a`, and `079`.
 
 ## Prerequisites
 

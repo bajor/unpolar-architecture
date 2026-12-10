@@ -15,7 +15,9 @@ exist only in the monorepo. Buildkite follows the same split
 1. A generic skill is edited only in `bajor/skills`. The monorepo copy is never
    edited by hand; SKL-01 fails on any byte difference from the lock.
 2. An application-specific skill (anything naming unpolar modules, devices,
-   sites or budgets) lives only in `unpolar/.agents/skills/`. It never moves to
+   sites or budgets) lives only in `unpolar/.agents/skills/` (or a component's
+   own `.agents/skills/`, such as `platform/apple/{ios,macos}/.agents/skills/`
+   for `ios-app-*` and `macos-app-*` in tasks `P10`/`P12`). It never moves to
    `bajor/skills`.
 3. Keep the vendored set small. Every loaded skill costs agent context. Add a
    skill only when a concrete recurring task needs it.
@@ -103,8 +105,8 @@ would crowd agent context), personal and unrelated skills, and
 | `verify-unpolar` | How to build, run and verify each module: simulators, enabling the Safari extension, journeys, expected results (task `022`) |
 | `changelog-entry` | Check affected modules and write component `CHANGELOG.md` entries before opening a trail (task `P07`) |
 | `scenario-coverage` | Verify behavioral tests (`@Test`, Vitest, `pytest`, XCUITest) drive public interfaces and match `BDD-01` (task `P08`) |
-| `ios-app-ux` / `macos-app-ux` | Platform UX review checklists for iOS/iPadOS and macOS apps and extensions (task `P10`) |
-| `ios-app-visual` / `macos-app-visual` | Platform visual & Dynamic Type / text-scaling review checklists (task `P12`) |
+| `ios-app-ux` / `macos-app-ux` | Platform UX review checklists under `platform/apple/{ios,macos}/.agents/skills/` (task `P10`) |
+| `ios-app-visual` / `macos-app-visual` | Platform visual & Dynamic Type / text-scaling review checklists under `platform/apple/{ios,macos}/.agents/skills/` (task `P12`) |
 | [`perf-check`](../agents/unpolar/.agents/skills/perf-check/SKILL.md) (full-V1 draft) | Task P09 creates/qualifies the R1 version in `unpolar/.agents/skills/perf-check/SKILL.md`: run host gates locally and PERF-09 on the two required floor devices (`floor-mobile` + `floor-mac`, [ADR-0065](adr/0065-single-mobile-floor-device.md)) on `main`, nightly, release and `perf/*` branches under [section 29.8.1](29-device-performance.md#2981-r1-pre-publication-regression-check) (excluding `docs-only` changes, [ADR-0064](adr/0064-architecture-review-hardening.md)); later releases add their applicable model cases |
 | [`device-perf`](../agents/unpolar/.agents/skills/device-perf/SKILL.md) (draft) | Run PERF-01, PERF-02, MODEL-05 on device and the sustained run on the floor devices under the section 29.8 protocol: fresh process, kernel peak, 3 completions, kernel termination records |
 | `architecture-diagram` | Advisory/nightly ([ADR-0064](adr/0064-architecture-review-hardening.md)): regenerate `docs/diagrams/architecture.svg` from the build manifests (DIAG-01); task P03b creates it with `create-verification-skill` |

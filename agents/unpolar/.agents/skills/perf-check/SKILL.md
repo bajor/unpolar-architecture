@@ -6,8 +6,7 @@ description: Use before finishing any change under features/content-filtering, f
 # perf-check (draft)
 
 Draft for the unpolar monorepo. Rules come from `docs/architecture/29-device-performance.md`
-and `30-inference-placement.md`. The `make` targets are proposed in bootstrap
-PRs [2/8] and [4/8]; until they exist, report each step as "not available".
+and `30-inference-placement.md`. The `make` targets are added in tasks `P09`, `026a`, and `079`; until they exist, report each step as "not available".
 
 This is the full-V1 draft, not the qualified R1 skill. For R1, follow section
 29.8.1 and PERF-09: run physical comparisons on the two required floor devices

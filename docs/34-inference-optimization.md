@@ -72,12 +72,13 @@ A difference inside the threshold is "no effect", whichever way it points.
 extension handler, on the required floor devices (`floor-mobile` — iPad or
 iPhone, [ADR-0065](adr/0065-single-mobile-floor-device.md) — plus `floor-mac`),
 three fresh processes per shape. Every experiment is compared with B0, or with
-the last adopted state when that is named, and M3 always against the stock
-engine.
+the last adopted state when that is named, and M3 against the stock
+engine (or PyTorch/CPU FP32 reference for `O07` non-BLAS checks).
 
-Until card 078 runs, the reference is the feasibility rows of the floor
-iPhone, taken in an app process, which qualify nothing
-([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)) **[measured]**:
+Until card 078 runs, the references are the active required `floor-ipad` (`iPad Air M3`) handler and `floor-mac` (`Mac16,12`) Metal runs from [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md) alongside the earlier optional `floor-iphone` app-process rows ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)) **[measured]**:
+- Active `floor-ipad` (`33.4` real Safari handler, `pico-t` `n_ubatch=64`, `s256`): `113.13 MB` (`107.89 MiB`) peak, `967.1 ms` prefill, `192.5 ms` median per question, `~1,545 ms` for 3 questions.
+- Active `floor-mac` (`Mac16,12` M4 Metal `n_gpu_layers=-1`, `u128`, `s256`): `235.8 MB` (`224.9 MiB`) peak, `337.1 ms` for 3 questions (`~47 ms` marginal per question, `~620–720 ms` for 9 questions).
+- Optional `floor-iphone` app-process rows (qualify nothing):
 
 | Shape on the floor iPhone (`pico-t`, `n_ctx` 1,024) | Item time | Peak |
 |---|---:|---:|
@@ -118,6 +119,7 @@ Read with the cost model `item_ms = state_prefill(S) + N × c`
 4. **Adoption [design choice].** The owner adopts a change when M1 or M2
    improves beyond its noise threshold, no metric regresses beyond its
    threshold, and M3 stays within 0.01 of the stock engine (or PyTorch/CPU
+   FP32 reference for `O07` / `pico-t` non-BLAS checks, per `071`).
    reference for non-BLAS Q8_0 kernels). The gates below
    enforce the limits; the adoption itself is recorded in the experiment's
    measurement record with the owner's name for the decision.

@@ -1,30 +1,34 @@
 env:
-  UNPOLAR_BENCH_TIER: release
+  UNPOLAR_TIER: release
   UNPOLAR_RELEASE: R1
   UNPOLAR_PRODUCT_TIER: Free
+  UNPOLAR_TARGET: "${UNPOLAR_TARGET:-macos}"
 
 agents:
   queue: release
 
 steps:
-  - label: ":package: archive, sign and seal the release payload"
+  - label: ":package: archive, sign and seal the release payload (TARGET=${UNPOLAR_TARGET})"
     key: archive
-    command: make release-archive && tools/repo release-payload seal build/release
+    command: make release-archive TARGET="${UNPOLAR_TARGET}" && tools/repo release-payload seal build/release TARGET="${UNPOLAR_TARGET}"
     timeout_in_minutes: 60
 
-  - label: ":scales: release verification, REL-01, MODEL-02, LEGAL-01 and WEB-01 on the payload"
+  - label: ":scales: release verification, REL-01, BUDGET-04, MODEL-02, LEGAL-01 and WEB-01 on the payload"
     key: release-verify
     depends_on: archive
     command: tools/repo release-payload fetch build/release && make release-verify PAYLOAD=build/release && make model-size-built PAYLOAD=build/release && make legal-verify PAYLOAD=build/release && make check-website PAYLOAD=build/release
     timeout_in_minutes: 30
 
-  - label: ":page_facing_up: LIC-01 release mode, DEV-01, MODEL-04 and MODEL-08 on the payload's models"
+  - label: ":page_facing_up: LIC-01 release mode, DEV-01, MODEL-04, MODEL-08, DEC-02, BUDGET-03, TOK-01 and DEC-01 on the payload's models"
     key: release-models
     depends_on: archive
-    command: tools/repo release-payload fetch build/release && make check-licenses MODE=release PAYLOAD=build/release && make check-models MODE=release PAYLOAD=build/release && tools/repo check-pins --mode=release --payload build/release && make check-device-caps PAYLOAD=build/release
+    command: tools/repo release-payload fetch build/release && make check-licenses MODE=release PAYLOAD=build/release && make check-models MODE=release PAYLOAD=build/release && tools/repo check-pins --mode=release --payload build/release && make check-device-caps PAYLOAD=build/release && make check-conformance PAYLOAD=build/release
     # MODEL-09 (make check-published-models) activates in R2 (ADR-0055, ADR-0061).
     agents:
-      queue: macos-26-medium
+      queue: device-lab
+      device: floor-mac
+    concurrency: 1
+    concurrency_group: unpolar/device-lab/floor-mac
     timeout_in_minutes: 30
 
   - group: ":iphone: required devices on the release payload"
@@ -120,7 +124,7 @@ steps:
     allowed_teams:
       - maintainers
 
-  - label: ":rocket: App Store compliance (APP-01 SEC-01) and independent iOS/macOS release delivery (P17)"
+  - label: ":rocket: App Store compliance (APP-01 SEC-01) and platform release delivery (unpolar-ios-delivery / unpolar-macos-delivery, P17)"
     depends_on: approve
-    command: tools/repo release-payload fetch build/release && make check-apple-submission PAYLOAD=build/release && make check-security MODE=r1-release PAYLOAD=build/release && make release-validate TARGET=ios PAYLOAD=build/release && make release-validate TARGET=macos PAYLOAD=build/release && make release-upload TARGET=ios PAYLOAD=build/release && make release-upload TARGET=macos PAYLOAD=build/release
+    command: tools/repo release-payload fetch build/release && make check-apple-submission PAYLOAD=build/release && make check-security MODE=r1-release PAYLOAD=build/release && make release-validate TARGET="${UNPOLAR_TARGET}" PAYLOAD=build/release && make release-upload TARGET="${UNPOLAR_TARGET}" PAYLOAD=build/release
     timeout_in_minutes: 60

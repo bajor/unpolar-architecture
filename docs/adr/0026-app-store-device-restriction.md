@@ -48,8 +48,7 @@ What the App Store can express:
    test and no "not supported" screen. Every device the store admits gets the
    whole app.
 5. The floor devices stay the tested reference for caps and budgets. Admitted
-   devices below them run under the same caps, the runtime governor and, on
-   Mac, the encoder fallback, and fail open.
+   devices below them run under the same caps and the runtime governor, and fail open.
 6. Release verification compares the archive with these settings.
 
 The caps, envelope and model profiles of ADR-0023 are unchanged.

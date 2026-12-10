@@ -7,7 +7,7 @@ description: Use when a required test device gets a new OS build, when a device 
 
 Draft for the unpolar monorepo. Method from measurements M-2026-11-10 and
 M-2026-11-11 (`docs/architecture/measurements/`). The probe app lives in
-`perf/probe/`; the `make` targets are proposed in bootstrap PR [4/8].
+`perf/probe/`; the `make` targets are optional diagnostics added after `018`/`079`.
 
 ## Why
 

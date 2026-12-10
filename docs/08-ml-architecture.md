@@ -116,8 +116,9 @@ What the measurement cannot show, and the consequences, are recorded once in
    the types are in [section 7](07-module-catalog-contracts.md).
 2. **Starter library [design choice].** Example filters the user can add
    and edit, none active by default: the three shipped starter templates
-   (`us-vs-them`, `dehumanization`, `rage-bait`) written as questions in Polish
-   and English ([section 30.7](30-inference-placement.md#307-fitness-for-the-task),
+   *(1) Political outrage / polarization*, *(2) Promotional / sponsored push*,
+   *(3) Hostile / abusive replies*, written as questions in Polish and English
+   ([section 30.7](30-inference-placement.md#307-fitness-for-the-task),
    [ADR-0067](adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)).
    False or misleading information is not an example: the model sees only the post.
 3. **Suggested filters.** Personal training (8.8) may return suggestions:
@@ -669,20 +670,7 @@ a gold answer. The spike (30.10) chooses one of two kinds once:
   with `LIC-01`, which excludes available Polish web corpora). `pico-t` keeps
   all 256 byte tokens, 33 control tokens, 255 format-2 codes, and a
   deterministic, corpus-free, BPE-merge-closed Polish+English balanced Latin
-  subset up to 40,000 total tokens (`<= 600 MB` cap): select every Latin/ASCII
-  and Polish-diacritic (`ąćęłńóśźżĄĆĘŁŃÓŚŹŻ`) token from `pico`'s own BPE
-  vocabulary in merge-rank order, reserving a deterministic quota for
-  Polish-diacritic tokens alongside ASCII English subwords, then close under
-  parent BPE merges so every kept merge has both parents kept. Because the kept
-  subset differs from raw global merge rank, the exact merge count and GGUF
-  header byte length differ from the global-rank baseline (`39,433` merges,
-  `575,619,136` bytes in `M-2026-11-24`), so card 071 records the new exact
-  merge count, digest and byte size (`<= 600 MB`) and re-runs the `33.7`
-  Polish/English token-fit check on the balanced tokenizer; the already-measured
-  global-rank `pico-t` remains the fallback baseline if balanced trim ever
-  degrades corpus divergence. Q8_0 slices whole rows of `token_embd.weight`
-  without requantizing (bit-identical on identical token pieces). Runs once per
-  primary; no iOS training.
+  subset up to 40,000 total tokens (`<= 600 MB` cap): select **every** token containing Polish diacritics (`ąćęłńóśźżĄĆĘŁŃÓŚŹŻ`) from `pico`'s BPE vocabulary plus its parent BPE merge closure, then fill the remaining budget up to 40,000 tokens in merge-rank order with ASCII/Latin English subwords and parent merges (exact quota rule and divergence acceptance threshold confirmed in task `026c`, run via `decisions derive` wrapping versioned `trim_vocab.py` with typed `DerivationRecord` checked by `TYPE-01`). Because the kept subset differs from raw global merge rank, the exact merge count and GGUF header byte length differ from the global-rank baseline (`39,433` merges, `575,619,136` bytes in `M-2026-11-24`), so card 071 records the new exact merge count, digest and byte size (`<= 600 MB`) and re-runs the `33.7` Polish/English token-fit check on the balanced tokenizer; the already-measured global-rank `pico-t` remains the fallback baseline if balanced trim ever degrades corpus divergence. Q8_0 slices whole rows of `token_embd.weight` without requantizing (bit-identical on identical token pieces). Runs once per primary; no iOS training.
 - **Distill (fallback).** When `pico-t` misses the iPhone budgets: a student
   with fewer layers of pico's architecture (keeping the 3:1 ratio of
   linear-attention to attention layers), initialized from pico's layers and

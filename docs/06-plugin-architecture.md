@@ -434,9 +434,9 @@ Legend: --> checked next, only when the previous condition holds
 5. **Status.** The native extension computes one `SiteStatus` per plugin of
    either kind with a pure function in `filter-settings`; the popup and the app only display
    it. `SiteStatus` is `Superseded(SiteId)`, `Unsupported(format)`,
-   `Paused(agreementMissing | filteringOff | settingsPending | needsPreparation)`,
+   `Paused(locked | agreementMissing | filteringOff | settingsPending | needsPreparation)`,
    `ModelUnavailable(reason)`, `Off`, `NeedsSafariAccess`,
-   `Degraded(reason)` or `On`, decided in that order. `Unsupported` is a
+   `Degraded(reason)` or `On`, decided in that order. `Paused(locked)` occurs when iOS/iPadOS file protection denies reading `Sensitive/` while the screen is locked (`NSFileReadNoPermissionError` 257, failing open without OOM step-down). `Unsupported` is a
    saved document whose `format` this version does not read. `Degraded` means the plugin reported broken
    extraction on the current page (never emitted for `EmptyText` or out-of-scope
    Instagram views, ADR-0064); it dims nothing there. Safari denying
@@ -454,6 +454,7 @@ Legend: --> checked next, only when the previous condition holds
 | `On`, Safari's access `unknown` and no plugin report from the current tab | "On where Safari allows unpolar." |
 | `On`, no active filter for this domain | "On. No active filters for this site, so nothing is dimmed." |
 | `On`, active filter with `N` questions (`1..3` iOS/iPadOS, `1..9` macOS) | "On. Questions active: N." |
+| `Paused(locked)` | "Paused while device is locked. Nothing is dimmed." |
 | `Paused(needsPreparation)` | "Paused: open the unpolar app to prepare the on-device model." |
 | `ModelUnavailable(reason)` | "Paused: on-device model unavailable (reason). Nothing is dimmed." |
 | `NeedsSafariAccess` | "On, but Safari has not allowed unpolar here. Allow it in Safari to start." On macOS the app offers `SFSafariApplication.showPreferencesForExtension`; on iOS/iPadOS inline step-by-step Safari Settings instructions are shown (no private `App-Prefs:` URL link). (The popup `Allow` button for imported sites enters only in R2.) |
@@ -491,13 +492,14 @@ the user has seen it in the list.
    switches tabs (`windows.onFocusChanged`, `tabs.onActivated`,
    `window.focus` — covering macOS and iPadOS Split View where Safari stays
    visible side-by-side), its plugin/background checks a single combined
-   **effective state revision** covering `(preferencesRevision,
+   **effective state revision** covering the 5 R1 components `(preferencesRevision,
    consentVersion, filterRevision, decisionSettingsRevision,
-   modelGeneration, importedSiteRevision)` using strictly monotonic `previousRevision + 1` increments on reset (no separate `resetEpoch` field). The background asks the native
-   extension for the current effective revision (one small message, throttled
+   modelGeneration)` (plus `importedSiteRevision` in R2+) using strictly monotonic `previousRevision + 1` increments on reset (no separate `resetEpoch` field). The background asks the native
+   extension for the current effective revision (`GetSiteStatus(safariAccess, pluginHealth)`, throttled
    to at most once per focus/visibility event) and sends `SiteStateChanged`
    with the explicit transition action (`stopAndReveal`, `reEvaluateCached`
-   for threshold/hiding-answer edits, `reClassify` for question/answer/model
+   for threshold/hiding-answer edits — prompting content scripts to re-submit
+   visible items for `dim` or `clearDim` commands — `reClassify` for question/answer/model
    changes, or `updateWaitSettings`) whenever any component differs. Every
    answer also carries the device's timeout and window of posts below the
    screen, and a newly started background runs this check before its first

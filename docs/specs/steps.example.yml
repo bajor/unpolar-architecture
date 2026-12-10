@@ -34,14 +34,14 @@ steps:
     key: secrets
     timeout_in_minutes: 10
     plugins:
-      - https://github.com/bajor/buildkite-pipelines#v1.5.0:
+      - https://github.com/bajor/buildkite-pipelines#v1.6.0:
           check: secrets
 
   - label: ":broom: repo hygiene (HYG-01)"
     key: repo-hygiene
     timeout_in_minutes: 10
     plugins:
-      - https://github.com/bajor/buildkite-pipelines#v1.5.0:
+      - https://github.com/bajor/buildkite-pipelines#v1.6.0:
           check: repo-hygiene
 
   - label: ":shield: policy gate (POL-01 PKG-01 PIN-01 SKL-02)"
@@ -241,6 +241,7 @@ steps:
         artifact_paths: "build/perf/host/**/*"
       - label: "macOS Metal artifact numerical validity and basal conformance on bare-metal floor Mac (MODEL-05 DEC-01)"
         key: check-artifact-macos-metal
+        if: build.branch == "main" || build.branch =~ /^(perf|bump)\//
         command: make check-artifact PROFILE=macos-decision && make check-conformance
         agents:
           queue: device-lab
