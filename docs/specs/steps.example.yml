@@ -336,6 +336,8 @@ steps:
       - features/model-management/**
       - shared/contracts/**
       - shared/tokens/**
+      - tools/repo/**
+      - Makefile
     steps:
       # ADR-0065: one required mobile floor device (floor-ipad or floor-iphone,
       # routed via agent tag device=floor-mobile) plus floor-mac.
@@ -372,6 +374,8 @@ steps:
       - features/model-management/**
       - shared/contracts/**
       - shared/tokens/**
+      - tools/repo/**
+      - Makefile
     command: make perf-engine DEVICE_CLASS=floor-mobile RUNS=3 && make check-filter-latency DEVICE_CLASS=floor-mobile && buildkite-agent annotate --context perf-floor-mobile < build/perf/floor-mobile/annotation.md
     agents:
       queue: device-lab
@@ -395,6 +399,8 @@ steps:
       - features/model-management/**
       - shared/contracts/**
       - shared/tokens/**
+      - tools/repo/**
+      - Makefile
     command: make perf-engine DEVICE_CLASS=floor-mac RUNS=3 && make check-filter-latency DEVICE_CLASS=floor-mac && buildkite-agent annotate --context perf-floor-mac < build/perf/floor-mac/annotation.md
     agents:
       queue: device-lab

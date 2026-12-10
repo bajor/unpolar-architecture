@@ -344,6 +344,9 @@ def main() -> int:
         else:
             recommended = attach_bdd(active_card, tasks)
             selection_reason = "blocked_handoff_requires_resolution_or_parallel_override"
+    elif handoff.get("state") in {"in_progress", "blocked"}:
+        recommended = None
+        selection_reason = "invalid_handoff_missing_or_unknown_active_task"
     elif ready:
         recommended = ready[0]
     else:

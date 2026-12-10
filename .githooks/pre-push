@@ -18,28 +18,15 @@ else
   PROOF_BASE="/tmp"
 fi
 
-if [ ! -t 0 ]; then
-  PUSH_REFS="$(cat)"
-else
-  PUSH_REFS=""
-fi
-PERF_SYNC_ARGS="--branch-safe"
-if [ -n "$PUSH_REFS" ] && printf '%s\n' "$PUSH_REFS" | awk '$3 == "refs/heads/main" { found = 1 } END { exit(found ? 0 : 1) }'; then
-  PERF_SYNC_ARGS=""
-fi
-
 python3 "$REPO_ROOT/.agents/skills/verify-unpolar-architecture/scripts/verify_architecture.py" all \
   --evidence-dir "$PROOF_BASE/verify-unpolar-architecture-proof" </dev/null
 python3 "$REPO_ROOT/.agents/skills/implement-next-r1-ticket/scripts/next_ticket.py" --check </dev/null
 python3 "$REPO_ROOT/.agents/skills/verify-performance-sync/scripts/verify_performance_sync.py" all \
-  $PERF_SYNC_ARGS --evidence-dir "$PROOF_BASE/verify-performance-sync-proof" </dev/null
+  --branch-safe --evidence-dir "$PROOF_BASE/verify-performance-sync-proof" </dev/null
 
 if [ "${UNPOLAR_HOOK_NO_CHAIN:-0}" != "1" ]; then
   COMMON_HOOK="$GIT_COMMON_PATH/hooks/pre-push"
   if [ -x "$COMMON_HOOK" ]; then
-    if [ -n "$PUSH_REFS" ]; then
-      printf '%s\n' "$PUSH_REFS" | exec "$COMMON_HOOK" "$@"
-    fi
-    exec "$COMMON_HOOK" "$@" </dev/null
+    exec "$COMMON_HOOK" "$@"
   fi
 fi

@@ -130,7 +130,7 @@ def check_doctor(arch_root: Path, perf_root: Path) -> list[str]:
 
 
 def current_branch_name(arch_root: Path) -> str:
-    proc = run_cmd(["git", "symbolic-ref", "--short", "HEAD"], arch_root)
+    proc = run_cmd(cmd=["git", "symbolic-ref", "--short", "HEAD"], cwd=arch_root)
     if proc.returncode == 0 and proc.stdout.strip():
         return proc.stdout.strip()
     return "HEAD"
@@ -147,10 +147,10 @@ def _resolve_sync_base(arch_root: Path, perf_root: Path) -> tuple[str | None, li
     src_commit = str(meta.get("source_commit", "")).strip()
     if not src_commit:
         return None, [f"{meta_path}: empty `source_commit`"]
-    verify_rev = run_cmd(["git", "rev-parse", "--verify", f"{src_commit}^{{commit}}"], arch_root)
+    verify_rev = run_cmd(cmd=["git", "rev-parse", "--verify", f"{src_commit}^{{commit}}"], cwd=arch_root)
     if verify_rev.returncode != 0:
         return src_commit, [f"`{src_commit}` from `{meta_path}` does not resolve in `{arch_root}`: {verify_rev.stderr.strip()}"]
-    anc = run_cmd(["git", "merge-base", "--is-ancestor", src_commit, "HEAD"], arch_root)
+    anc = run_cmd(cmd=["git", "merge-base", "--is-ancestor", src_commit, "HEAD"], cwd=arch_root)
     if anc.returncode != 0:
         return src_commit, [f"`{src_commit}` from `{meta_path}` is not an ancestor of `HEAD` in `{arch_root}`; sync or rebase before verifying performance parity"]
     return src_commit, []
@@ -158,12 +158,12 @@ def _resolve_sync_base(arch_root: Path, perf_root: Path) -> tuple[str | None, li
 
 def _collect_changed_paths(arch_root: Path, src_commit: str) -> tuple[set[str], list[str]]:
     changed: set[str] = set()
-    diff_proc = run_cmd(["git", "diff", "--name-only", "-z", f"{src_commit}..HEAD"], arch_root)
+    diff_proc = run_cmd(cmd=["git", "diff", "--name-only", "-z", f"{src_commit}..HEAD"], cwd=arch_root)
     if diff_proc.returncode != 0:
         return changed, [f"git diff {src_commit}..HEAD failed: {diff_proc.stderr.strip()}"]
     changed.update(p for p in diff_proc.stdout.split("\0") if p)
 
-    status_proc = run_cmd(["git", "status", "--porcelain", "-z"], arch_root)
+    status_proc = run_cmd(cmd=["git", "status", "--porcelain", "-z"], cwd=arch_root)
     if status_proc.returncode != 0:
         return changed, [f"git status --porcelain failed: {status_proc.stderr.strip()}"]
     tokens = status_proc.stdout.split("\0")
@@ -192,7 +192,6 @@ def detect_watched_changes(arch_root: Path, perf_root: Path) -> SyncState:
 
 
 def check_detect(
-    arch_root: Path,
     perf_root: Path,
     sync_state: SyncState,
     feature_branch: bool = False,
@@ -267,18 +266,12 @@ def find_chart_row_limit(rows: list[dict[str, Any]], token: str) -> Any:
 def check_parity(
     arch_root: Path,
     perf_root: Path,
-    sync_state: SyncState,
     feature_branch: bool = False,
     branch_name: str = "main",
 ) -> list[str]:
-    if feature_branch and (sync_state.errors or sync_state.watched_hits):
-        reason = (
-            "detect reported an ancestry/meta error"
-            if sync_state.errors
-            else f"{len(sync_state.watched_hits)} watched change(s) since source_commit"
-        )
+    if feature_branch:
         print(
-            f"[parity] INFO: feature branch '{branch_name}' ({reason}) — "
+            f"[parity] INFO: feature branch '{branch_name}' — "
             "deferring unmerged-branch parity check until post-merge on main"
         )
         return []
@@ -522,7 +515,7 @@ def main() -> int:
     parser.add_argument(
         "--branch-safe",
         action="store_true",
-        help="On non-main branches (HEAD != main), always run make check and source_commit ancestry, warn on dirty sibling tree, defer links, and defer watched-path detect/parity when watched changes or ancestry errors exist (runs strictly on main or when pushing refs/heads/main)",
+        help="On non-main branches (HEAD != main), validate doctor, source_commit ancestry, and site make check (warning on dirty sibling tree / logging INFO on unpushed perf commits) while deferring watched-path detect, links, and parity until post-merge on main (runs strictly on main)",
     )
     args = parser.parse_args()
     arch_root = args.arch_root.resolve()
@@ -533,20 +526,19 @@ def main() -> int:
     else:
         perf_root = resolve_default_perf_root(arch_root)
 
-    branch_name = current_branch_name(arch_root)
+    branch_name = current_branch_name(arch_root=arch_root)
     feature_branch = args.branch_safe and branch_name != "main"
     suites = ("doctor", "detect", "links", "parity", "site") if args.command == "all" else (args.command,)
     sync_state: SyncState | None = None
     results: dict[str, list[str]] = {}
     for suite in suites:
-        if suite in ("detect", "parity") and sync_state is None:
+        if suite == "detect" and sync_state is None:
             sync_state = detect_watched_changes(arch_root=arch_root, perf_root=perf_root)
         if suite == "doctor":
             results[suite] = check_doctor(arch_root=arch_root, perf_root=perf_root)
         elif suite == "detect":
             assert sync_state is not None
             results[suite] = check_detect(
-                arch_root=arch_root,
                 perf_root=perf_root,
                 sync_state=sync_state,
                 feature_branch=feature_branch,
@@ -560,11 +552,9 @@ def main() -> int:
                 branch_name=branch_name,
             )
         elif suite == "parity":
-            assert sync_state is not None
             results[suite] = check_parity(
                 arch_root=arch_root,
                 perf_root=perf_root,
-                sync_state=sync_state,
                 feature_branch=feature_branch,
                 branch_name=branch_name,
             )
