@@ -6,23 +6,23 @@ updated_at_utc: 2026-12-10
 active_task: null
 active_repo: null
 active_branch: null
-last_completed: "P00"
+last_completed: "P00a"
 -->
 
 ## Current Status
 
-- **State:** `idle` (`P00` merged cleanly to `github.com/bajor/skills` `main`; `unpolar-architecture` remains permanently alive as the project-wide orchestrator per `ADR-0067`, and `et/unpolar/unpolar-sites` is active in R1 for `x` and `instagram` via `github.com/bajor/unpolar-site-releases` per `ADR-0068`).
-- **Completed R1 implementation cards:** `1` (`1` `Done` [`P00`], `109` `Planned`, `94` `Merged` [90 inline `-bdd` specs + 4 merged redirects `006`/`014`/`024`/`026b`], `61` `Deferred` for R2+, `16` `Withdrawn`).
+- **State:** `idle` (`P00a` merged cleanly to `github.com/bajor/skills` `main`; `unpolar-architecture` remains permanently alive as the project-wide orchestrator per `ADR-0067`, and `et/unpolar/unpolar-sites` is active in R1 for `x` and `instagram` via `github.com/bajor/unpolar-site-releases` per `ADR-0068`).
+- **Completed R1 implementation cards:** `2` (`2` `Done` [`P00`, `P00a`], `108` `Planned`, `94` `Merged` [90 inline `-bdd` specs + 4 merged redirects `006`/`014`/`024`/`026b`], `61` `Deferred` for R2+, `16` `Withdrawn`).
 - **Pending architecture handoff notes:** Pre-implementation environment is provisioned; `github.com/bajor/unpolar-performance` is kept in sync via `refresh-limits` and guarded by `.agents/skills/verify-performance-sync/` before every push; cards `P03d` (`et/unpolar/unpolar`), `036d` (`et/unpolar/unpolar-sites`), and `066i` (`et/unpolar/unpolar-inference`) propagate the same pre-push gate to the target implementation repositories.
 
 ## Last Completed Ticket
 
-- **Ticket:** `P00` — *Create the simplicity and reuse verification skill* ([P00](tasks/P00-simplicity-and-reuse-verification.md), inline spec [P00-bdd](tasks/P00-bdd-simplicity-and-reuse-verification.md))
+- **Ticket:** `P00a` — *Migrate the four generic Apple verification skills into `bajor/skills`* ([P00a](tasks/P00a-migrate-generic-apple-skills.md))
 - **Repository:** `github.com/bajor/skills` (`bajor/agents`)
 - **Completed at:** `2026-12-10`
-- **Merged `main` commit:** `f5e4018a011754cd7bd904426cde5cda65cf0ef4` (rebased commits `f669eea`, `a198683`, `f5e4018`)
-- **PR:** `https://github.com/bajor/agents/pull/11` (rebase-merged; `skills/simplicity-and-reuse/` grouped catalog SHA-256: `1ffa-38f3-b72b-5acb-61f2-4595-75e6-c148-af98-eb87-adf7-40ae-3236-bb67-387d-6b80`)
-- **Verification summary:** `ruff check` (`All checks passed!`), `python3 -B -m unittest discover -s tests -v` (`22/22 OK`, covering `A1`, `doctor`, `scope`, binary vs unreadable files, subdirectory renames, Python nested def isolation, TypeScript `try/catch` and `if/else if/else` nesting, working-tree handling, deletions, nested `AGENTS.md`, and `function_line_count`), `inspect_diff.py doctor` (`[doctor] OK`), GitHub Actions `secret-scanning` (`6/6 SUCCESS`), 9 fresh-session `@agent` qualifications (`B1`, `B2a`, `B2b`, `B3`, `B4a`, `B4b`, `B5`, `B6`, and both seeded deviations `dev-b1`/`dev-b6`) on exact pushed commit `7b45e116312c192c42c851e5914047bbefd557f6`, and Round 3 independent fresh-session review `APPROVED` (`0` blocking findings).
+- **Merged `main` commit:** `5dfc34ff266e911534d804a1ae7e084c9d66ac22`
+- **PR:** `https://github.com/bajor/agents/pull/13` (rebase-merged; migrated `skills/apple-build-verify`, `skills/apple-debug`, `skills/apple-performance`, and `skills/apple-smoke-test` with upstream `Dimillian/Skills@05ba982bfeb0d77d3c97d4542b0ee15034d05f84` MIT provenance and grouped SHA-256 hashes in `catalog.json`; superseded `bajor/tools-configs` draft PRs `#86`, `#91`, `#92` confirmed `CLOSED`)
+- **Verification summary:** `ruff check tests skills/simplicity-and-reuse/scripts` (`All checks passed!`), `python3 -B -m unittest discover -s tests -v` (`34/34 OK`, including 12 single-behavior `@task-P00a` tests covering `B1`, `B2`, `B3`, `A1`, and seeded deviations for missing provenance, missing `LICENSE`, app module path, and device UDID), `simplicity-and-reuse` `inspect_diff.py doctor` & `scope` on clean `HEAD` (`[doctor] OK`, `0` unresolved findings), GitHub Actions `secret-scanning` (`6/6 SUCCESS`), and independent fresh-session code review `APPROVED` (`0` blocking findings; `claude` CLI hit its session rate limit resetting `12:40am Europe/Warsaw`, so fresh-session review ran in a clean Antigravity subagent session per `agent-protocol.md`).
 
 ## Unfinished Work / Partial Progress
 
@@ -31,7 +31,7 @@ None.
 ## Blockers / Owner Decisions Required Before First Implementation PRs
 
 - `P00` (`github.com/bajor/skills` / `bajor/agents`): **Done** (`f5e4018a011754cd7bd904426cde5cda65cf0ef4`, PR #11). Unblocks `P01` (subject to `P01`'s `owner_gate: true`).
-- `P00a` (`github.com/bajor/skills` / `bajor/agents`): Ready immediately (`unmet_dependencies: []`). Migrates the 4 Apple skills from `bajor/tools-configs` PRs #86/#91/#92 into `bajor/skills`.
+- `P00a` (`github.com/bajor/skills` / `bajor/agents`): **Done** (`5dfc34ff266e911534d804a1ae7e084c9d66ac22`, PR #13). All four generic Apple skills (`apple-build-verify`, `apple-debug`, `apple-smoke-test`, `apple-performance`) are merged on `bajor/skills` `main` and ready for `P03` / `066l`.
 - `P00b` (`github.com/bajor/buildkite-pipelines`): Ready immediately on Day 1 in parallel with `P00`/`P00a`/`P01a`/`001`. Publishes staged repository hygiene (`--staged`, `gitleaks`) in `buildkite-pipelines#v1.6.0` (blocks `011`, `036a`, and `066c`).
 - `P01a` (`github.com/bajor/unpolar-performance`): Ready immediately on Day 1. Qualifies `unpolar-performance` multi-repo report chains (`PERF-12`).
 - `001` (`et/unpolar/unpolar-architecture`): Ready immediately on Day 1 inside this live orchestrator repo (`ADR-0067`); starts Group A (`001 -> 003 -> 005 -> 026c`) without waiting for Group P.
@@ -49,7 +49,7 @@ None.
 | `github.com/bajor/unpolar-site-releases` | `036g`, `037`, `045`, `045a`, `063`, `P16` | **Ready:** public GitHub repository created (`git@github.com:bajor/unpolar-site-releases.git`, singular `site`); confirm `gh release create` write access before `036g` |
 | `et/unpolar/unpolar` & `et/unpolar/unpolar-inference` | `P01`, `066c` | **Pre-provisioned (`P01` awaits owner push confirmation):** both created in `et/unpolar`, set `visibility: public`, and pre-cloned to `../unpolar-app` and `../unpolar-inference` |
 | `et/unpolar/unpolar-sites` | `036a`–`036g`, `045` | **Create before `036a` (`owner_gate: true`):** create `et/unpolar/unpolar-sites` (`visibility: public`) and configure Buildkite pipeline `unpolar-sites` (`provider: entire`, `Default cluster`, hosted `linux-small` queue) |
-| `github.com/bajor/skills` (`bajor/agents`) & `bajor/tools-configs` PRs #86/#91/#92 | `P00`, `P00a` | **Ready:** `bajor/skills` redirects to `bajor/agents` (`push: true`, cloned to `../skills`, `skills/create-verification-skill` present); PRs #86/#91/#92 exist in `bajor/tools-configs` |
+| `github.com/bajor/skills` (`bajor/agents`) & `bajor/tools-configs` PRs #86/#91/#92 | `P00`, `P00a`, `P03`, `036f`, `066l` | **Done for `P00`/`P00a`:** `simplicity-and-reuse` (`f5e4018a011754cd7bd904426cde5cda65cf0ef4`, PR #11) and the four generic Apple skills (`5dfc34ff266e911534d804a1ae7e084c9d66ac22`, PR #13) are merged on `bajor/skills` `main`; superseded `bajor/tools-configs` PRs #86/#91/#92 are `CLOSED` |
 | `github.com/bajor/buildkite-pipelines` | `P00b`, `011`, `036a`, `066c`, `steps.example.yml` | **Ready:** exists with tags up to `v1.5.0`, cloned to `../buildkite-pipelines` |
 | Buildkite CLI / org / pipelines / `device-lab` agent | `P01`, `007`, `017b`, `017c`, `P15`, `P17`, `036a`, `066c`, `078a`, `079` | **Partially ready:** `bk` authenticated (`org: bajor`, OAuth CLI token ~1 h TTL — only affects manual CLI queries such as `bk build list`; Buildkite ↔ Entire push triggers run automatically without CLI auth), Buildkite pipelines `unpolar` and `unpolar-inference` created (`provider: entire`, `Default cluster`), add `unpolar-sites` (`provider: entire`, `linux-small`), `buildkite-agent 3.138.3` installed; hosted `Default cluster` queue keys are `linux-small`/`linux-medium`/`macos-26-medium`, etc. — add self-hosted `device-lab` (`017b`) and isolated `release` (`017c`) queues and agent token before those cards |
 | CI write credentials (Entire & GitHub mirror) | `036g`, `078b`, `078c` | Configure Entire write token/key for `036g` / `078b` release-tag pushes and `078c` automated `bump/*` trail creation, plus a GitHub deploy key/PAT (`Contents: write`) for `036g` mirroring `main` + tags to `github.com/bajor/unpolar-site-releases` and `078b` mirroring to `github.com/bajor/unpolar-inference-releases` |
@@ -69,14 +69,13 @@ Run `python3 .agents/skills/implement-next-r1-ticket/scripts/next_ticket.py --cr
 3. **Inference anti-drift & skill gates before engine code:** run `066k` (`verify-inference-contract`) and `066i` (`verify-performance-sync`, after `066c` + Day-1 `P01a`) to unblock `066`, `066l` (locked generic skills after `066c` + `P00` + `P00a`) and `069p` (sandboxed macOS `.appex` Metal probe after `017a` + `066k` + `066i`) to unblock `069`.
 4. **Product anti-drift gates before features:** run `P01 -> P02 -> P03 -> P03a -> (P07 -> P08 || P03d [after P03a + P01a] || P03e [after P03a])` before product feature work (`007+`); `061c` (`verify-website-sync`) runs right after `061a` before `061d`/`061b`/`062`.
 
-Current ready tickets (`next_ticket.py --critical-path --json`, 6 ready):
+Current ready tickets (`next_ticket.py --critical-path --json`, 5 ready):
 
 1. **`P01`** — *Create the monorepo, sync architecture and protect the first merge* (`et/unpolar/unpolar`, `owner_gate: true`, card [P01](tasks/P01-monorepo-and-architecture-import.md), inline spec [P01-bdd](tasks/P01-bdd-monorepo-and-architecture-import.md))
-2. **`P00a`** — *Migrate generic Apple skills from bajor/tools-configs into bajor/skills* (`github.com/bajor/skills`, card [P00a](tasks/P00a-migrate-generic-apple-skills.md))
-3. **`001`** — *Define the executable R1 delivery contract* (`et/unpolar/unpolar-architecture`, card [001](tasks/001-r1-delivery-contract.md), inline spec [001-bdd](tasks/001-bdd-r1-delivery-contract.md))
-4. **`P00b`** — *Publish staged repository hygiene checks in buildkite-pipelines* (`github.com/bajor/buildkite-pipelines`, card [P00b](tasks/P00b-buildkite-pipelines-staged-hygiene.md))
-5. **`P01a`** — *Hold each repository's performance reports in unpolar-performance* (`github.com/bajor/unpolar-performance`, card [P01a](tasks/P01a-performance-reports-for-every-repository.md), inline spec [P01a-bdd](tasks/P01a-bdd-performance-reports-for-every-repository.md))
-6. **`017a`** — *Verify owner-supplied local device-lab and devicectl readiness* (`et/unpolar/unpolar-architecture`, `owner_gate: true`, card [017a](tasks/017a-device-lab-readiness.md), inline spec [017a-bdd](tasks/017a-bdd-device-lab-readiness.md))
+2. **`001`** — *Define the executable R1 delivery contract* (`et/unpolar/unpolar-architecture`, card [001](tasks/001-r1-delivery-contract.md), inline spec [001-bdd](tasks/001-bdd-r1-delivery-contract.md))
+3. **`P00b`** — *Publish staged repository hygiene checks in buildkite-pipelines* (`github.com/bajor/buildkite-pipelines`, card [P00b](tasks/P00b-buildkite-pipelines-staged-hygiene.md))
+4. **`P01a`** — *Hold each repository's performance reports in unpolar-performance* (`github.com/bajor/unpolar-performance`, card [P01a](tasks/P01a-performance-reports-for-every-repository.md), inline spec [P01a-bdd](tasks/P01a-bdd-performance-reports-for-every-repository.md))
+5. **`017a`** — *Verify owner-supplied local device-lab and devicectl readiness* (`et/unpolar/unpolar-architecture`, `owner_gate: true`, card [017a](tasks/017a-device-lab-readiness.md), inline spec [017a-bdd](tasks/017a-bdd-device-lab-readiness.md))
 
 ## Repository & Hardware Notes for Next Session
 

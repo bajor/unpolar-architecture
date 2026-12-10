@@ -3,7 +3,10 @@ id: "P00a"
 trail: P
 repository: github.com/bajor/skills
 depends_on: []
-status: Planned
+status: Done
+completed_at: 2026-12-10
+completed_commit: "5dfc34ff266e911534d804a1ae7e084c9d66ac22"
+completed_ref: "https://github.com/bajor/agents/pull/13"
 ---
 # P00a. Migrate the four generic Apple verification skills into `bajor/skills`
 
