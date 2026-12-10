@@ -2,7 +2,7 @@
 id: "062"
 trail: H
 repository: et/unpolar/unpolar
-depends_on: ["061c"]
+depends_on: ["061c", "061"]
 status: Planned
 ---
 # 062. Reconcile legal documents and store declarations
@@ -29,7 +29,8 @@ status: Planned
    `ITSAppUsesNonExemptEncryption = NO`, `LSApplicationCategoryType`, Safari
    `manifest.json` icons, EN/PL localization parity), age-rating answers, and
    the current App Privacy record.
-3. After reconciling `platform/apple/shared/legal/` texts, trigger an explicit
+3. After reconciling `platform/apple/shared/legal/` texts and incorporating
+   task `061`'s finalized user guide link, trigger an explicit
    rebuild and republish of `github.com/bajor/unpolar` (the task `061a` site) so
    the live hosted Privacy Policy page matches packaged document digests before
    checking the live public privacy-policy URL. Keep publishing/access needs

@@ -31,17 +31,8 @@ enforcement activates in task `079`), under the
 Every behavioral check carries `@task-073a`; B1 and B2 also carry
 `@REQ-USER-FILTERS`, and B3 to B5 `@REQ-EFFICIENCY`.
 
-- **B1.** Given fixture sites on `bbc.co.uk`, `nhs.co.uk`, `alice.github.io`
-  and `bob.github.io`, with filters for `bbc.co.uk` and `alice.github.io`,
-  when the user adds a filter from pages on `nhs.co.uk`, `bob.github.io` and
-  `news.bbc.co.uk`, then the first two are accepted as other domains and the
-  third is refused naming the `bbc.co.uk` filter, because domains come from
-  the pinned snapshot with its private section.
-- **B2.** Given the committed site catalog, when `tools/repo gen-sites`
-  regenerates it from the pinned snapshot and canonical domain aliases
-  (`twitter.com -> x.com`, ADR-0064 decision 13), then each pattern records its
-  canonical domain (`x.com` for X, `instagram.com` for Instagram) and the
-  result equals the committed catalog (FILTER-02).
+- **B1.** *(Moved to `073-bdd` B13 with `FILTER-02` PSL / `gen-sites`.)*
+- **B2.** *(Moved to `073-bdd` B13 with `FILTER-02` PSL / `gen-sites`.)*
 - **B3.** Given a fixture device record that holds `item_latency_p95_ms` at
   `1, 3` questions for `floor-mobile` or `1, 3, 9` for `floor-mac` (ADR-0066),
   when a required row is omitted on either device, validation against the task
@@ -69,26 +60,20 @@ Every behavioral check carries `@task-073a`; B1 and B2 also carry
   `floor-mac`) and a newer one missing a required row, when the
   check runs, then it fails, because PERF-10 reads the newest record of the
   history task P09 created.
-- **A3.** Given the bundled snapshot, when LIC-01 runs, then it is
-  `approved` in `licenses.yaml`, and removing that entry fails the check.
-- **A4.** Given the commit under test, when the repository is searched for
-  domain rules, then no code counts labels or lists suffixes outside the
-  pinned snapshot.
+- **A3.** *(Moved to `073-bdd` A4.)*
+- **A4.** *(Moved to `073-bdd` A4.)*
 
 ## Seeded deviations
 
 On disposable branches:
 
-- Read the snapshot without its private section: B1 fails.
-- Record each pattern's host as its domain in `gen-sites`: B2 fails.
 - Let a record missing a required question row (`1, 3` mobile; `1, 3, 9` Mac) pass: B4 fails.
 - Drop the PERF-10 step from the generated steps: B6 fails.
-- Remove the snapshot's entry from `licenses.yaml`: A3 fails.
 
 ## Acceptance
 
-The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B6, A1 to A4 and the deviations above. No check changes
+The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B3 to
+B6, A1, A2 and the deviations above. No check changes
 `item_latency_p95_max_ms`: that value is the owner's 5,000 ms
 ([ADR-0057](../../adr/0057-five-seconds-per-post.md)), and real device-history
 enforcement activates in task `079` (`079-bdd` B3), where `PERF-01` and

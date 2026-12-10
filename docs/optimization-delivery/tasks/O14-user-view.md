@@ -2,7 +2,7 @@
 id: "O14"
 trail: O
 repository: et/unpolar/unpolar
-depends_on: ["O12", "079"]
+depends_on: ["O12", "078c", "O10", "O11", "O13"]
 status: Planned
 week: "T20, 2027-04-19"
 ---

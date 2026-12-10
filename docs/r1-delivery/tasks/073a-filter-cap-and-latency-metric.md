@@ -23,9 +23,8 @@ metric with a gate (`PERF-10`), not an assumption.
 
 ## Deliver
 
-1. Extend `tools/repo gen-sites` so the site catalog records each pattern's
-   canonical domain from task `073`'s bundled Public Suffix List snapshot and
-   `RegistrableDomain`, failing when they differ (FILTER-02).
+1. *(Moved to task `073`, which bundles the PSL snapshot and owns
+   `RegistrableDomain` + `tools/repo gen-sites` domain validation.)*
 2. Extend the engine benchmark and the task P09 record schema so every
    required device run records `item_latency_p95_ms` with **1 and 3 questions**
    on `floor-mobile` and **1, 3 and 9 questions** on `floor-mac`
@@ -60,7 +59,7 @@ make a check pass.
 
 ## Acceptance
 
-One filter per canonical domain is the shape of the filter revision, `gen-sites`
-uses task `073`'s pinned PSL snapshot, the benchmark/P09 schema carries `1, 3`
-(`floor-mobile`) and `1, 3, 9` (`floor-mac`) question rows, and `PERF-10` passes
-all fixture checks ready for physical enforcement in task `079`.
+`make check-filter-latency` (`PERF-10`) against CI fixtures, with the
+benchmark/P09 schema carrying `1, 3` (`floor-mobile`) and `1, 3, 9` (`floor-mac`)
+question rows ready for physical enforcement in task `079` (`tools/repo gen-sites`
+PSL alignment lives in task `073`).

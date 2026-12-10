@@ -2,7 +2,7 @@
 id: "050"
 trail: F
 repository: et/unpolar/unpolar
-depends_on: ["045a"]
+depends_on: ["045a", "041"]
 status: Planned
 ---
 # 050. Harden X and Instagram pre-inference lifecycle and isolation

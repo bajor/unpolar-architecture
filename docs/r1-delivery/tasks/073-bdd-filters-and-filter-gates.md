@@ -103,6 +103,17 @@ carry `@REQ-AGENCY`.
   iOS/iPadOS and positions 2 through 9 separately on macOS while the sibling
   questions stay valid; the refusal names the invalid question and the
   hiding-set rule.
+- **B13.** Given fixture sites on `bbc.co.uk`, `nhs.co.uk`, `alice.github.io`
+  and `bob.github.io`, with filters for `bbc.co.uk` and `alice.github.io`,
+  when the user adds a filter from pages on `nhs.co.uk`, `bob.github.io` and
+  `news.bbc.co.uk`, then the first two are accepted as other domains and the
+  third is refused naming the `bbc.co.uk` filter, because domains come from
+  the pinned snapshot with its private section; and given the committed site
+  catalog, when `tools/repo gen-sites` regenerates it from the pinned snapshot
+  and canonical domain aliases (`twitter.com -> x.com`, ADR-0064 decision 13),
+  then each pattern records its canonical domain (`x.com` for X,
+  `instagram.com` for Instagram) and equals the committed catalog (`FILTER-02`,
+  moved from `073a-bdd`).
 
 ## Architecture checks
 
@@ -114,6 +125,9 @@ carry `@REQ-AGENCY`.
   targets, which import no clock, IO or platform framework.
 - **A3.** Given a new filter state no user command changed, when its filters
   are listed, then the list is empty, so the app presets none (FILTER-01).
+- **A4.** Given the bundled PSL snapshot, when `LIC-01` runs, then it is
+  `approved` in `licenses.yaml` (removing that entry fails), and no code counts
+  labels or lists suffixes outside the pinned snapshot.
 
 ## Seeded deviations
 
@@ -131,9 +145,12 @@ On disposable branches:
 - Leave the model tuple hash out of the cache key: B9 fails.
 - Validate only the first question or save valid siblings of an invalid
   question at position 2–3 (iOS/iPadOS) or 2–9 (macOS): B12 fails.
+- Read the PSL snapshot without its private section or record a pattern's
+  host instead of canonical domain in `gen-sites`: B13 fails.
+- Remove the PSL snapshot's entry from `licenses.yaml`: A4 fails.
 
 ## Acceptance
 
-The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to B12, A1 to A3 and the deviations above. B6 takes its limits from
+The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to B13, A1 to A4 and the deviations above. B6 takes its limits from
 [section 7](../../07-module-catalog-contracts.md#common-contract-vocabulary);
 B7 and B9 check task 072a's port, unobservable before this task adds filters.

@@ -2,7 +2,7 @@
 id: "061a"
 trail: H
 repository: et/unpolar/unpolar
-depends_on: ["061", "P16"]
+depends_on: ["072a", "P16"]
 status: Planned
 ---
 # 061a. Publish a plain project website
@@ -20,7 +20,8 @@ already holds for the release, so it cannot state something the app does not.
 - [Repository set](../../05-monorepo.md#51-repository-set) and
   [license obligations](../../14-licensing-strategy.md)
 - [Task P16](P16-release-manifest-and-notes.md), the release manifest, and
-  [task 061](061-user-guide-and-runbook.md), the user guide
+  [task 061](061-user-guide-and-runbook.md), the user guide (reconciled on
+  rebuild in task `062`)
 - WEB-01 and PKG-01 in the [gate catalog](../../20-enforcement.md#203-gate-catalog)
 
 ## Deliver
@@ -42,7 +43,8 @@ already holds for the release, so it cannot state something the app does not.
      filters, and R1 stores nothing the user browses and syncs nothing
      through iCloud ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md),
      [ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md)), with
-     links to `docs/architecture/` and the user guide.
+     links to `docs/architecture/` (and to task `061`'s user guide once `062`
+     rebuilds and republishes the site after `061` lands).
    - **Data:** the Privacy Policy, Terms and AI notice of the current
      release, rendered from `platform/apple/shared/legal/`. No other page words a
      data rule again; it links to the policy section instead.

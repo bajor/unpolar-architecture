@@ -195,7 +195,7 @@ Legend: --> must merge before (exact match to YAML depends_on).
         Each box [X] includes its inline native tests (ADR-0064).
 
 Group A (et/unpolar/unpolar-architecture, Day 1):
-  [001]-->[003]-->[005]-->[026c]  (feeds 008 and 071)
+  [001]-->[003]-->[005]-->[026c]  (feeds 008, 071, 066)
 
 Group P + B (et/unpolar/unpolar + Day-1 prerequisites):
   [P00]-->[P01]-->[P02]+[P00a]-->[P03]-->[P03a]-->[P03d]/[P03e]
@@ -212,24 +212,26 @@ Group P + B (et/unpolar/unpolar + Day-1 prerequisites):
 Group C + D + E + F (et/unpolar/unpolar):
   [016]+[018]-->[017]   and   [016]+[018]-->[019]
   [017]+[019]-->[P03b]-->[064]   and   [019]-->[P11]+[P10]-->[P12]
-  [017]+[019]-->[020]-->[020a]-->[021]-->[022]
+  [017]+[019]-->[020]   and   [019]-->[020a]
+  [020]+[020a]-->[021]-->[022]
   [022]-->[025]-->[064]   and   [022]+[017a]-->[023]
   [023]+[017b]+[P09]-->[026a]-->[079]
   [022]+[017a]-->[030]-->[031]-->[032]   and   [019]-->[036a]+[020a]-->[037]
   [032]+[037]+[023]-->[038]+[P12]-->[039]/[041]
   [038]-->[042]-->[044]   and   [039]-->[040]+[041]-->[041a]
-  [044]+[045(<-036a)]-->[045a]-->[050]
+  [044]+[045(<-036a)]+[040]-->[045a]+[041]-->[050]
 
 Group I (et/unpolar/unpolar-inference, after P00b):
   [P00b]-->[066c]-->[066d]-->[064]   and   [066c]+[P01a]-->[066g]-->[064]
-  [066c]-->[066k]/[066i]-->[066]-->[066a]+[066l(<-066c+P00+P00a)]-->[069]
+  [066c]-->[066k]/[066i]+[005]-->[066]-->[066a]+[066l(<-066c+P00+P00a)]-->[069]
   [069]-->[067]-->[068]-->[070]-->[072]+[026c]-->[071]
   [071]+[017a]-->[078]+[P01a]-->[069a]+[017b]-->[078a]-->[078b]
 
 Product integration & Group H (et/unpolar/unpolar + bajor/unpolar):
   [078]+[022]-->[071a]+[078b]+[050]+[041a]-->[072a]
-  [072a]-->[073]-->[073a]-->[074]-->[075]-->[050b]/[076]+[026a]-->[079]
-  [079]-->[057]/[058]/[060]-->[061]+[P16]-->[061a]-->[061b]-->[061c]-->[062]
+  [072a]-->[073]-->[073a]   and   [073]-->[074]-->[075]-->[050b]/[076]
+  [050b]+[076]+[026a]+[073a]-->[079]-->[057]/[058]/[060]-->[061]
+  [072a]+[P16]-->[061a]-->[061b]-->[061c]   and   [061]+[061c]-->[062]
   [062]-->[062a]+[P17]-->[063]   and   [079]-->[078c]-->[064]
   [063]+[025]+[078c]+[P03b]+[P03c]+[066d]+[066g]-->[064]-->[065] (sole leaf)
 ```
@@ -357,7 +359,7 @@ All three cards are deferred; see [Deferred until after the talk](#deferred-unti
 - [066a Published and tagged model import contract](tasks/066a-published-model-import-contract.md), in `unpolar-inference`; inline spec [066a-bdd](tasks/066a-bdd-published-model-import-contract.md)
 - [069 Runtime build and envelope](tasks/069-runtime-build-and-envelope.md), in `unpolar-inference`; inline spec [069-bdd](tasks/069-bdd-runtime-build-and-envelope.md)
 - [067 Format-2 runtime and readout](tasks/067-format2-runtime-and-readout.md), in `unpolar-inference`; inline spec [067-bdd](tasks/067-bdd-format2-runtime-and-readout.md)
-- [068 Tokenizer binding and vocab-only token counter](tasks/068-tokenizer-binding.md), in `unpolar-inference`; inline spec [068-bdd](tasks/068-bdd-tokenizer-binding.md)
+- [068 Tokenizer binding and pure-Swift BPE token counter](tasks/068-tokenizer-binding.md), in `unpolar-inference`; inline spec [068-bdd](tasks/068-bdd-tokenizer-binding.md)
 - [070 Artifact preparation and the stamp](tasks/070-artifact-preparation-and-stamp.md), in `unpolar-inference`; inline spec [070-bdd](tasks/070-bdd-artifact-preparation-and-stamp.md)
 - [072 Engine decisions, prefix session and state reuse](tasks/072-inference-port-and-state-reuse.md), in `unpolar-inference`; inline spec [072-bdd](tasks/072-bdd-inference-port-and-state-reuse.md)
 - [071 iOS default, balanced trim and HTTPS publication](tasks/071-ios-default-derivation.md), in `unpolar-inference`; inline spec [071-bdd](tasks/071-bdd-ios-default-derivation.md)
@@ -368,7 +370,7 @@ All three cards are deferred; see [Deferred until after the talk](#deferred-unti
 - [071a Fetch, verify and bundle platform default models (MODEL-02)](tasks/071a-fetch-and-bundle-default-models.md)
 - [072a Pin the engine and serve decisions through the port](tasks/072a-pin-engine-and-serve-port.md); inline spec [072a-bdd](tasks/072a-bdd-pin-engine-and-serve-port.md)
 - [073 Filters, persistence, PromptFitPort and the filter gate](tasks/073-filters-and-filter-gates.md); inline spec [073-bdd](tasks/073-bdd-filters-and-filter-gates.md)
-- [073a One filter per domain and latency metric](tasks/073a-filter-cap-and-latency-metric.md); inline spec [073a-bdd](tasks/073a-bdd-filter-cap-and-latency-metric.md)
+- [073a Filter latency metric (PERF-10)](tasks/073a-filter-cap-and-latency-metric.md); inline spec [073a-bdd](tasks/073a-bdd-filter-cap-and-latency-metric.md)
 - [074 Filter editor, starter library and Try it](tasks/074-filter-editor-and-try-it.md); inline spec [074-bdd](tasks/074-bdd-filter-editor-and-try-it.md)
 - [075 Dim, reveal and combined revision refresh](tasks/075-dim-reveal-and-presentation.md); inline spec [075-bdd](tasks/075-bdd-dim-reveal-and-presentation.md)
 - [050b X and Instagram inference, dimming and global-disablement isolation](tasks/050b-x-instagram-inference-isolation.md)

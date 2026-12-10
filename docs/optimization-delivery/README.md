@@ -51,8 +51,10 @@ Legend: --> must have its record before. [O09] is gate G1 of 34.6;
                           +--> [O04 memory] ----------------------------^
                           +--> [O13 fresh vs warm]
 
-[O05] [O07] [O08] --> [O09 G1] --> [O12 A or B] --> [O14 user view]
-[O04] [O07] --> [O10 margin]        [O04] --> [O11 precision]
+[O05] [O07] [O08] --> [O09 G1] --> [O12 A or B] --+
+[O04] [O07] --> [O10 margin] ---------------------+--> [O14 user view]
+[O04] --> [O11 precision] ------------------------+
+[O13] + [078c] -----------------------------------+
 [O14] --> [O15 final run]
 ```
 

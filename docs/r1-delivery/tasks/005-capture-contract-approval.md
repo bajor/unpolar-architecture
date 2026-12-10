@@ -48,7 +48,8 @@ No document edit closes a required device or performance experiment.
 
 ## Stop conditions
 
-Without explicit approval, task 008 and later product tasks are blocked.
+Without explicit approval, task 008 (via 026c), task 066 (engine contract), and
+later product tasks are blocked.
 Remaining R1 semantic conflicts must be reported; unrelated R2 findings do
 not expand this task.
 
