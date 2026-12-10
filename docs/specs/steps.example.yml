@@ -358,7 +358,7 @@ steps:
         timeout_in_minutes: 60
         artifact_paths: "build/perf/floor-mac/**/*"
 
-  - label: ":iphone: floor mobile (iPad or iPhone, PERF-01 PERF-10)"
+  - label: ":iphone: floor mobile (iPad or iPhone, PERF-01 PERF-08 MODEL-05 PERF-10)"
     key: perf-engine-floor-mobile
     if: build.branch == "main" || build.branch =~ /^(perf|bump)\//
     depends_on: perf-host
@@ -381,7 +381,7 @@ steps:
     timeout_in_minutes: 45
     artifact_paths: "build/perf/floor-mobile/**/*"
 
-  - label: ":computer: floor Mac (PERF-01 PERF-10)"
+  - label: ":computer: floor Mac (PERF-01 PERF-08 MODEL-05 PERF-10)"
     key: perf-engine-floor-mac
     if: build.branch == "main" || build.branch =~ /^(perf|bump)\//
     depends_on: perf-host

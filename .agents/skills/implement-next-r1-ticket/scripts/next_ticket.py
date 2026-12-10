@@ -324,23 +324,30 @@ def main() -> int:
             if ready:
                 recommended = ready[0]
                 selection_reason = "group_filter_while_other_task_in_progress"
+            else:
+                selection_reason = "no_ready_tickets"
         else:
             recommended = attach_bdd(active_card, tasks)
             selection_reason = "resume_in_progress_handoff"
-    elif handoff.get("state") == "blocked" and handoff.get("active_task") in tasks and not args.group:
+    elif handoff.get("state") == "blocked" and handoff.get("active_task") in tasks:
         active_id = str(handoff["active_task"])
         active_card = tasks[active_id]
         if active_card.get("status") == "Done":
             recommended = None
             selection_reason = "invalid_handoff_active_task_already_done"
+        elif args.group:
+            if ready:
+                recommended = ready[0]
+                selection_reason = "parallel_group_ready_while_other_task_blocked"
+            else:
+                selection_reason = "no_ready_tickets"
         else:
             recommended = attach_bdd(active_card, tasks)
             selection_reason = "blocked_handoff_requires_resolution_or_parallel_override"
-    elif handoff.get("state") == "blocked" and args.group and ready:
-        recommended = ready[0]
-        selection_reason = "parallel_group_ready_while_other_task_blocked"
     elif ready:
         recommended = ready[0]
+    else:
+        selection_reason = "no_ready_tickets"
 
     payload = {
         "errors": errors,
@@ -368,6 +375,8 @@ def main() -> int:
     if recommended:
         rec_gate = " [owner_gate]" if recommended.get("owner_gate") else ""
         print(f"\nRecommended ({selection_reason}): {recommended['id']}{rec_gate} -> {recommended['file']}")
+    elif selection_reason == "no_ready_tickets":
+        print("\nNo ready Planned tickets remaining.")
     elif errors:
         print(f"\nNo recommendation ({selection_reason}; resolve errors above).")
     else:

@@ -56,13 +56,15 @@ gating `066` and engine development (`HANDOFF.md` anti-drift priority).
      engine cap and optimization parity (`contract/profiles.yaml` bounds when
      present vs. `unpolar-performance` `src/` and `data/progress.json`), and runs
      `make check` in `unpolar-performance`. On feature branches (`HEAD != main`),
-     `pre-push` passes `--branch-safe` (verifying `doctor`,
-     `source_commits["unpolar-inference"]` ancestry, and `make check` on
-     `unpolar-performance` while deferring unmerged branch `links`/`parity` and
-     downgrading dirty `unpolar-performance` state to a warning rather than
-     deadlocking or writing unmerged branch SHAs into `unpolar-performance`),
-     while strict `detect`/`links`/`parity`/`site` + `refresh-limits` sync
-     runs immediately after merge to `main`.
+     `pre-push` passes `--branch-safe`: `doctor` validates tools/checkout/`meta.json`,
+     `site` always runs `make check` and fails on a dirty `unpolar-performance` tree
+     (logging `INFO` for unpushed perf commits on feature branches while failing on
+     `main`), `detect` checks `source_commits["unpolar-inference"]` ancestry and defers
+     watched-path sync, `links` defers on feature branches, and `parity` defers on
+     feature branches only when watched changes or ancestry errors exist (never
+     writing unmerged branch SHAs into `unpolar-performance`), while strict `detect` /
+     `links` / `parity` / `site` + `refresh-limits` sync runs immediately after merge
+     to `main`.
      Per `ADR-0064` decision 16 and `066g`, `perf-report` (`PERF-12` /
      `reports/metrics/unpolar-inference.csv`) remains advisory/post-push and
      never blocks pre-push.

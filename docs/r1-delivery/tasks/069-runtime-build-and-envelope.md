@@ -60,7 +60,7 @@ status: Planned
    freezing and publishing the XCFramework.
 2. Build the typed `RuntimeSettings` per profile only from the envelope:
    `load_mode`, `use_extra_bufts`, `kv_unified`, `flash_attn_type: disabled`,
-   `lazy_mode: off`, `n_ctx`, `n_batch`, `n_ubatch`,
+   `lazy_mode: "off"`, `n_ctx`, `n_batch`, `n_ubatch`,
    `n_seq_max`, `n_outputs_max`, `n_rs_seq`, threads, a
    `llama_model_params.progress_callback` monotonic-deadline cancellation hook
    (so `072a`'s ~3 s synchronous iOS `Warmup` can abort cleanly before

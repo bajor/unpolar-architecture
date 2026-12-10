@@ -12,7 +12,15 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
+
+
+class SyncState(NamedTuple):
+    """Cached change-detection result between `meta.json`'s `source_commit` and `HEAD`."""
+
+    src_commit: str | None
+    watched_hits: list[str]
+    errors: list[str]
 
 
 PERF_WATCHED_PATHS = (
@@ -125,50 +133,54 @@ def current_branch_name(arch_root: Path) -> str:
     return "HEAD"
 
 
-def detect_watched_changes(arch_root: Path, perf_root: Path) -> tuple[str | None, list[str], list[str]]:
-    """Return `(src_commit, watched_hits, errors)` since `unpolar-performance/data/meta.json`."""
+def _resolve_sync_base(arch_root: Path, perf_root: Path) -> tuple[str | None, list[str]]:
     meta_path = perf_root / "data" / "meta.json"
     if not meta_path.exists():
-        return None, [], [f"missing `{meta_path}` (run doctor first)"]
-    meta = load_meta(perf_root)
+        return None, [f"missing `{meta_path}` (run doctor first)"]
+    try:
+        meta = load_meta(perf_root=perf_root)
+    except (json.JSONDecodeError, OSError) as exc:
+        return None, [f"{meta_path}: invalid JSON: {exc}"]
     src_commit = str(meta.get("source_commit", "")).strip()
     if not src_commit:
-        return None, [], [f"{meta_path}: empty `source_commit`"]
-
+        return None, [f"{meta_path}: empty `source_commit`"]
     verify_rev = run_cmd(["git", "rev-parse", "--verify", f"{src_commit}^{{commit}}"], arch_root)
     if verify_rev.returncode != 0:
-        return src_commit, [], [
-            f"`{src_commit}` from `{meta_path}` does not resolve in `{arch_root}`: "
-            f"{verify_rev.stderr.strip()}"
-        ]
+        return src_commit, [f"`{src_commit}` from `{meta_path}` does not resolve in `{arch_root}`: {verify_rev.stderr.strip()}"]
     anc = run_cmd(["git", "merge-base", "--is-ancestor", src_commit, "HEAD"], arch_root)
     if anc.returncode != 0:
-        return src_commit, [], [
-            f"`{src_commit}` from `{meta_path}` is not an ancestor of `HEAD` in `{arch_root}`; "
-            "sync or rebase before verifying performance parity"
-        ]
+        return src_commit, [f"`{src_commit}` from `{meta_path}` is not an ancestor of `HEAD` in `{arch_root}`; sync or rebase before verifying performance parity"]
+    return src_commit, []
 
+
+def _collect_changed_paths(arch_root: Path, src_commit: str) -> tuple[set[str], list[str]]:
     changed: set[str] = set()
     diff_proc = run_cmd(["git", "diff", "--name-only", f"{src_commit}..HEAD"], arch_root)
     if diff_proc.returncode != 0:
-        return src_commit, [], [f"git diff {src_commit}..HEAD failed: {diff_proc.stderr.strip()}"]
-    for line in diff_proc.stdout.splitlines():
-        if line.strip():
-            changed.add(line.strip())
+        return changed, [f"git diff {src_commit}..HEAD failed: {diff_proc.stderr.strip()}"]
+    changed.update(line.strip() for line in diff_proc.stdout.splitlines() if line.strip())
 
     status_proc = run_cmd(["git", "status", "--porcelain"], arch_root)
     if status_proc.returncode != 0:
-        return src_commit, [], [f"git status --porcelain failed: {status_proc.stderr.strip()}"]
+        return changed, [f"git status --porcelain failed: {status_proc.stderr.strip()}"]
     for line in status_proc.stdout.splitlines():
         if len(line) < 4:
             continue
         raw_path = line[3:]
-        if " -> " in raw_path:
-            raw_path = raw_path.split(" -> ")[-1]
-        changed.add(raw_path.strip())
+        changed.add((raw_path.split(" -> ")[-1] if " -> " in raw_path else raw_path).strip())
+    return changed, []
 
+
+def detect_watched_changes(arch_root: Path, perf_root: Path) -> SyncState:
+    """Return `SyncState(src_commit, watched_hits, errors)` since `unpolar-performance/data/meta.json`."""
+    src_commit, base_errors = _resolve_sync_base(arch_root=arch_root, perf_root=perf_root)
+    if base_errors or src_commit is None:
+        return SyncState(src_commit=src_commit, watched_hits=[], errors=base_errors)
+    changed, diff_errors = _collect_changed_paths(arch_root=arch_root, src_commit=src_commit)
+    if diff_errors:
+        return SyncState(src_commit=src_commit, watched_hits=[], errors=diff_errors)
     watched_hits = sorted(p for p in changed if matches_watched_path(p))
-    return src_commit, watched_hits, []
+    return SyncState(src_commit=src_commit, watched_hits=watched_hits, errors=[])
 
 
 def is_feature_branch(arch_root: Path, branch_safe: bool) -> tuple[bool, str]:
@@ -177,43 +189,28 @@ def is_feature_branch(arch_root: Path, branch_safe: bool) -> tuple[bool, str]:
     return (branch_safe and branch != "main"), branch
 
 
-def defer_watched_sync(
-    arch_root: Path,
-    perf_root: Path,
-    branch_safe: bool,
-    sync_state: tuple[str | None, list[str], list[str]] | None = None,
-) -> tuple[bool, str, str | None, list[str], list[str]]:
-    """Shared deferral predicate and cached sync state for `detect` and `parity`."""
-    feature, branch = is_feature_branch(arch_root, branch_safe)
-    state = sync_state if sync_state is not None else detect_watched_changes(arch_root, perf_root)
-    src_commit, watched_hits, detect_errors = state
-    return feature, branch, src_commit, watched_hits, detect_errors
-
-
 def check_detect(
     arch_root: Path,
     perf_root: Path,
+    sync_state: SyncState,
     branch_safe: bool = False,
-    sync_state: tuple[str | None, list[str], list[str]] | None = None,
 ) -> list[str]:
-    feature, branch, src_commit, watched_hits, detect_errors = defer_watched_sync(
-        arch_root, perf_root, branch_safe, sync_state
-    )
-    if detect_errors:
-        return detect_errors
+    if sync_state.errors:
+        return sync_state.errors
 
-    if feature and watched_hits:
+    feature, branch = is_feature_branch(arch_root=arch_root, branch_safe=branch_safe)
+    if feature and sync_state.watched_hits:
         print(
-            f"[detect] INFO: feature branch '{branch}' has {len(watched_hits)} watched change(s) since {src_commit} — "
+            f"[detect] INFO: feature branch '{branch}' has {len(sync_state.watched_hits)} watched change(s) since {sync_state.src_commit} — "
             "deferring detect gate until post-merge on main; run refresh-limits after merge"
         )
         return []
 
-    if watched_hits:
-        joined = ", ".join(watched_hits[:10])
-        suffix = f" (+{len(watched_hits) - 10} more)" if len(watched_hits) > 10 else ""
+    if sync_state.watched_hits:
+        joined = ", ".join(sync_state.watched_hits[:10])
+        suffix = f" (+{len(sync_state.watched_hits) - 10} more)" if len(sync_state.watched_hits) > 10 else ""
         return [
-            f"{len(watched_hits)} performance-related file(s) changed since `{src_commit}` "
+            f"{len(sync_state.watched_hits)} performance-related file(s) changed since `{sync_state.src_commit}` "
             f"(`{perf_root}/data/meta.json`): {joined}{suffix}. "
             "Update `unpolar-performance` using `.agents/skills/refresh-limits/SKILL.md`, "
             "run `make build && make check`, commit/push there (updating `data/meta.json`), "
@@ -223,7 +220,7 @@ def check_detect(
 
 
 def check_links(arch_root: Path, perf_root: Path, branch_safe: bool = False) -> list[str]:
-    feature, branch = is_feature_branch(arch_root, branch_safe)
+    feature, branch = is_feature_branch(arch_root=arch_root, branch_safe=branch_safe)
     if feature:
         print(
             f"[links] INFO: feature branch '{branch}' — deferring link check until post-merge on main "
@@ -264,17 +261,15 @@ def find_chart_row_limit(rows: list[dict[str, Any]], token: str) -> Any:
 def check_parity(
     arch_root: Path,
     perf_root: Path,
+    sync_state: SyncState,
     branch_safe: bool = False,
-    sync_state: tuple[str | None, list[str], list[str]] | None = None,
 ) -> list[str]:
-    feature, branch, _, watched_hits, detect_errors = defer_watched_sync(
-        arch_root, perf_root, branch_safe, sync_state
-    )
-    if feature and (detect_errors or watched_hits):
+    feature, branch = is_feature_branch(arch_root=arch_root, branch_safe=branch_safe)
+    if feature and (sync_state.errors or sync_state.watched_hits):
         reason = (
             "detect reported an ancestry/meta error"
-            if detect_errors
-            else f"{len(watched_hits)} watched change(s) since source_commit"
+            if sync_state.errors
+            else f"{len(sync_state.watched_hits)} watched change(s) since source_commit"
         )
         print(
             f"[parity] INFO: feature branch '{branch}' ({reason}) — "
@@ -423,7 +418,7 @@ def check_site(arch_root: Path, perf_root: Path, branch_safe: bool = False) -> l
             count = 0
         if count > 0:
             msg = f"`{perf_root}` has {count} unpushed commit(s) ahead of upstream"
-            feature, _ = is_feature_branch(arch_root, branch_safe)
+            feature, _ = is_feature_branch(arch_root=arch_root, branch_safe=branch_safe)
             if feature:
                 print(f"[site] INFO: {msg}")
             else:
@@ -530,27 +525,31 @@ def main() -> int:
         perf_root = resolve_default_perf_root(arch_root)
 
     suites = ("doctor", "detect", "links", "parity", "site") if args.command == "all" else (args.command,)
-    sync_state = (
-        detect_watched_changes(arch_root, perf_root)
-        if any(s in suites for s in ("detect", "parity"))
-        else None
-    )
+    sync_state: SyncState | None = None
     results: dict[str, list[str]] = {}
     for suite in suites:
+        if suite in ("detect", "parity") and sync_state is None:
+            sync_state = detect_watched_changes(arch_root=arch_root, perf_root=perf_root)
         if suite == "doctor":
-            results[suite] = check_doctor(arch_root, perf_root)
+            results[suite] = check_doctor(arch_root=arch_root, perf_root=perf_root)
         elif suite == "detect":
+            assert sync_state is not None
             results[suite] = check_detect(
-                arch_root, perf_root, branch_safe=args.branch_safe, sync_state=sync_state
+                arch_root=arch_root, perf_root=perf_root, sync_state=sync_state, branch_safe=args.branch_safe
             )
         elif suite == "links":
-            results[suite] = check_links(arch_root, perf_root, branch_safe=args.branch_safe)
+            results[suite] = check_links(
+                arch_root=arch_root, perf_root=perf_root, branch_safe=args.branch_safe
+            )
         elif suite == "parity":
+            assert sync_state is not None
             results[suite] = check_parity(
-                arch_root, perf_root, branch_safe=args.branch_safe, sync_state=sync_state
+                arch_root=arch_root, perf_root=perf_root, sync_state=sync_state, branch_safe=args.branch_safe
             )
         elif suite == "site":
-            results[suite] = check_site(arch_root, perf_root, branch_safe=args.branch_safe)
+            results[suite] = check_site(
+                arch_root=arch_root, perf_root=perf_root, branch_safe=args.branch_safe
+            )
 
         errs = results[suite]
         status = "OK" if not errs else "FAIL"

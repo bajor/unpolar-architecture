@@ -18,6 +18,7 @@ unmeasured macOS `[assumption]` walls in
 ## Read first
 
 - [Agent protocol](../agent-protocol.md)
+- [Task 017a](017a-device-lab-readiness.md) (floor-mac signing and Safari readiness)
 - [Task 066k](066k-inference-contract-verification-skill.md) and
   [Task 066i](066i-inference-performance-sync-skill.md) (extending `066c` with pre-push anti-drift gates)
 - [The llama.cpp build is part of the envelope](../../30-inference-placement.md#the-llamacpp-build-is-part-of-the-envelope)

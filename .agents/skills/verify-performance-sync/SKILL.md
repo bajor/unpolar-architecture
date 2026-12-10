@@ -24,9 +24,10 @@ python3 .agents/skills/verify-performance-sync/scripts/verify_performance_sync.p
 
 On non-`main` branches (`HEAD != main`), passing `--branch-safe` (used by `.githooks/pre-push`;
 on `main` it behaves identically to strict mode without the flag):
-- `doctor` and `site` always enforce `make check` and a clean `unpolar-performance`
-  working tree (unpushed `unpolar-performance` commits fail on `main` and log `INFO` on
-  feature branches).
+- `doctor` verifies required tools, sibling checkout presence, and valid `data/meta.json` JSON.
+- `site` always runs `make check` and enforces a clean `unpolar-performance` working tree
+  (unpushed `unpolar-performance` commits fail on `main` and log `INFO` on feature
+  branches).
 - `detect` always validates `source_commit` ancestry (`source_commit..HEAD` + working tree)
   and defers watched-path sync until post-merge on `main`.
 - `links` defers on feature branches because `unpolar-performance` also links non-watched
