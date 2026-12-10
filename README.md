@@ -105,6 +105,12 @@ locked `1,200`-char / `2,400`-B storage window (`min_post_token_allowance: 600`)
 and the permanent live orchestrator role of `et/unpolar/unpolar-architecture`
 (which `et/unpolar/unpolar` imports read-only into `docs/architecture/` via
 `architecture.lock.json`, [roadmap](docs/25-roadmap.md)).
+Later on 2026-12-10 [ADR-0068](docs/adr/0068-sites-repository-in-r1-and-github-releases.md)
+restored `et/unpolar/unpolar-sites` as a separate repository from the start of
+R1 strictly for bundled `x` and `instagram` plugins (reversing only that
+folding sub-clause of `ADR-0064`), publishing immutable `vMAJOR.MINOR.0`
+releases to `github.com/bajor/unpolar-site-releases` while keeping imported site
+documents, `documents/`, and YouTube deferred to R2+.
 
 R1 inference gate: the [decision-runtime spike](docs/30-inference-placement.md#3010-the-decision-runtime-spike)
 and its [physical-device protocol](docs/research/pico-mobile-protocol.md) for basal models inside Safari.
@@ -149,7 +155,7 @@ for the product monorepo,
 [agents/unpolar-inference/](agents/unpolar-inference/AGENTS.md) for the
 inference repository ([ADR-0037](docs/adr/0037-inference-repository.md)),
 [agents/unpolar-sites/](agents/unpolar-sites/AGENTS.md) for the sites
-repository (deferred to R2+, [ADR-0038](docs/adr/0038-site-plugins-repository.md), [ADR-0064](docs/adr/0064-architecture-review-hardening.md)) and
+repository ([ADR-0038](docs/adr/0038-site-plugins-repository.md), [ADR-0068](docs/adr/0068-sites-repository-in-r1-and-github-releases.md)) and
 [agents/unpolar-training/](agents/unpolar-training/AGENTS.md) for the training
 repository (deferred to R2+, [ADR-0036](docs/adr/0036-separate-training-repository.md), [ADR-0055](docs/adr/0055-inference-only-until-dss-2027.md)); their
 paths mirror where they will live.

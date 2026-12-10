@@ -1,7 +1,7 @@
 ---
 id: "045-bdd"
 trail: F
-repository: et/unpolar/unpolar
+repository: et/unpolar/unpolar-sites
 depends_on: []
 verifies: "045"
 status: Merged
@@ -16,8 +16,8 @@ merged_into: "045"
 text of the right X or Instagram post with a stable identity, and reports what it
 cannot read (`EmptyText` vs `Degraded`) instead of guessing, under the
 [inline test protocol](../bdd-follow-ups.md) over synthetic DOM fixtures
-under `features/content-filtering/sites/`
-([section 20.9](../../20-enforcement.md#209-the-sites-repository-deferred-to-r2-by-adr-0064)).
+under `plugins/x/` and `plugins/instagram/` in `et/unpolar/unpolar-sites`
+([section 20.9](../../20-enforcement.md#209-the-sites-repository)).
 
 ## Read first
 

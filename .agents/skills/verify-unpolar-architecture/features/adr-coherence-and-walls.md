@@ -5,6 +5,12 @@
 - **Permanent live-orchestrator alignment (`ADR-0067`):** no active `Planned`
   card or doc instructs archiving `unpolar-architecture` or running retired
   commands (`make check-scenarios`, external Gherkin `.feature` runners).
+- **R1 `unpolar-sites` separation (`ADR-0068`):** `036a`, `036b`, `036d`,
+  `036e`, `036f`, `036g`, and `045` are active under `et/unpolar/unpolar-sites`
+  with public HTTPS releases on `github.com/bajor/unpolar-site-releases`
+  (never plural `-sites-releases`, and zero non-negated
+  `features/content-filtering/sites/` plugin directories in `et/unpolar/unpolar`),
+  while `080`–`082a` and `SITE-02` remain `Deferred` to R2+.
 - **Gate & budget synchronization (`docs/20-enforcement.md` & `docs/specs/`):**
   every active R1 gate matches its definition, `budgets.example.yaml` preserves
   `questions_max_ios: 3` / `questions_max_macos: 9` and `storage_char_limit: 1200`,

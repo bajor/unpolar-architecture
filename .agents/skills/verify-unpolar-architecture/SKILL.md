@@ -69,8 +69,9 @@ against three qualitative wall checks:
   Buildkite queue introduced or renamed in `docs/` or `docs/specs/` has a `Planned`
   or `Merged` R1 task whose `depends_on` edges ensure the consumer runs after it.
 - **No accidental R2 leakage in R1:** no `Planned` card requires collection,
-  fine-tuning, redaction training loops, CloudKit capture sync, or Premium-only
-  features restricted by ADR-0055 / ADR-0058 / ADR-0067.
+  fine-tuning, redaction training loops, CloudKit capture sync, imported site
+  documents (`SITE-02` / `080`–`082a`), or Premium-only features restricted by
+  ADR-0055 / ADR-0058 / ADR-0067 / ADR-0068.
 - **No external tooling or archival traps:** no `Planned` card requires `make check-scenarios`,
   Gherkin `.feature` runners, paid/unprovisioned CI hardware, or archiving `unpolar-architecture`.
 

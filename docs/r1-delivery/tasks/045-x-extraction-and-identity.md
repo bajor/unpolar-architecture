@@ -1,8 +1,8 @@
 ---
 id: "045"
 trail: F
-repository: et/unpolar/unpolar
-depends_on: ["036a"]
+repository: et/unpolar/unpolar-sites
+depends_on: ["036g", "026c"]
 status: Planned
 ---
 # 045. Implement X and Instagram text extraction and identity
@@ -18,11 +18,12 @@ status: Planned
 
 ## Deliver
 
-1. Implement `features/content-filtering/sites/x` and
-   `features/content-filtering/sites/instagram` through `SitePlugin`, each with
-   its own protected `plugin.json` and fixture-confirmed approved match/read
-   declarations ([ADR-0062](../../adr/0062-r1-bundles-x-and-instagram.md),
-   [ADR-0064](../../adr/0064-architecture-review-hardening.md) decisions 13 and 16):
+1. Implement `plugins/x` and `plugins/instagram` in `et/unpolar/unpolar-sites`
+   through `@unpolar/sites-contract` (`SitePlugin`), each with its own
+   protected `plugin.json` and fixture-confirmed approved match/read declarations
+   ([ADR-0062](../../adr/0062-r1-bundles-x-and-instagram.md),
+   [ADR-0064](../../adr/0064-architecture-review-hardening.md) decision 13,
+   [ADR-0068](../../adr/0068-sites-repository-in-r1-and-github-releases.md)):
    - **X:** declare canonical domain alias `twitter.com -> x.com` (exposing one
      filter slot instead of two), match `https://x.com/*`,
      `https://www.x.com/*`, `https://mobile.x.com/*` and `https://twitter.com/*`,
@@ -73,8 +74,13 @@ status: Planned
    hashes (never hashing raw post text/content into any persisted or logged
    identifier).
 4. Supply presentation anchors for the host to dim and reveal the item. The
-   public R1 contract exposes no collection controls (ADR-0058). Task 045a
-   bundles both plugins; do not advertise an incomplete plugin as working.
+   public R1 contract exposes no collection controls (`ADR-0058`). Tag Vitest
+   tests with `@task-045` and `@REQ-SITE-CHOICE` so `036g`'s `release.json`
+   includes them for offline `TRACE-01`. Merging to `main` publishes immutable
+   `v1.1.0` (`unpolar-sites-v1.1.0.tgz`, `SHA256SUMS`, `release.json`) to
+   `github.com/bajor/unpolar-site-releases` (`REL-02`); task `045a` pins and
+   bundles both plugins in `et/unpolar/unpolar` — do not advertise an
+   incomplete plugin as working.
 
 ## Verification and evidence
 

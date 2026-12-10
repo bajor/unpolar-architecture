@@ -57,8 +57,8 @@ the repository's AGENTS.md. The [index](README.md) owns task order and grouping.
    revisions and their evidence; record their full commit IDs in the handoff.
    Verify existing repository/remotes first (`et/unpolar/unpolar` and
    `et/unpolar/unpolar-inference` already exist per `HANDOFF.md`); authorize
-   repository creation only if a target repo is missing (or for R2 `066b`),
-   and authorize P01 import (`036a` lives inside `et/unpolar/unpolar`, ADR-0064).
+   repository creation only if a target repo is missing (`036a` for
+   `et/unpolar/unpolar-sites` or R2 `066b`), and authorize P01 import.
 4. Read nested instructions and inspect CI and maintained check entry points.
    Run the applicable baseline. Before `make` exists, use the task's direct
    documented checks; creating a target belongs to its infrastructure task.
@@ -157,7 +157,9 @@ pushed commit SHA:
    and every `Seeded deviations` case is verified to fail as specified.
 3. **Hard R1 Guardrails and `AGENTS.md`:** Confirm zero R2 scope leaks
    (collection, training, sync, imported sites, `optional_host_permissions`),
-   zero `LINT-01` inline suppressions, no unapproved protected-path changes, and
+   zero local `features/content-filtering/sites/` plugin code in
+   `et/unpolar/unpolar`, zero `LINT-01` inline suppressions, no unapproved
+   protected-path changes, and
    no raw user text or machine-local paths in logs, fixtures, or commits.
 4. **Exact-HEAD verification skills:** Confirm all applicable verification
    skills and local gates ran on the final pushed commit SHA and match recorded

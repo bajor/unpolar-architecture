@@ -41,7 +41,8 @@ and `verification_skills` registration under `POL-01`) and Day-1 `P01a` (so
      `performance/measurements/`, `docs/architecture/29-*`,
      `docs/architecture/30-*`, `docs/architecture/33-*`,
      `docs/architecture/34-*`, `Package.resolved` (when the `DecisionKit` pin
-     moves), and performance-sensitive Swift/TypeScript hot paths mapped by
+     moves), `pnpm-lock.yaml` (when `@unpolar/sites` pin moves affect
+     `PERF-04`), and performance-sensitive Swift/TypeScript hot paths mapped by
      `modules.yaml`.
    - **Checks (`doctor`, `detect`, `links`, `parity`, `site`, `all`):**
      verifies the sibling `unpolar-performance` checkout (`../unpolar-performance`

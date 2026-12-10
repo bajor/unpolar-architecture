@@ -7,10 +7,12 @@ status: Planned
 ---
 # 045a. Bundle X and Instagram
 
-**[design choice, amended 2026-12-09 by ADR-0064]** Both R1 plugins are
-authored inside `features/content-filtering/sites/` and bundled through a
-protected `sites` entry in `modules.yaml`, starting on by default for everyone
-who has not turned them off.
+**[design choice, amended 2026-12-10 by ADR-0068]** Both R1 plugins (`x` and
+`instagram`) are authored in `et/unpolar/unpolar-sites` (`045`), published to
+`github.com/bajor/unpolar-site-releases`, pinned in `et/unpolar/unpolar` via
+`package.json` / `pnpm-lock.yaml`, and bundled through protected `sites` entries
+in `modules.yaml`, starting on by default for everyone who has not turned them
+off.
 
 ## Read first
 
@@ -23,15 +25,20 @@ who has not turned them off.
 
 ## Deliver
 
-1. Add `{id: x, release: R1}` and `{id: instagram, release: R1}` to
-   `content-filtering.sites` in `modules.yaml` referencing the local plugins
-   under `features/content-filtering/sites/` in one protected change
+1. Bump `@unpolar/sites` in `package.json` and `pnpm-lock.yaml` to the `v1.1.0`
+   HTTPS tarball URL and SRI hash on `github.com/bajor/unpolar-site-releases`
+   (published by `045`, verified by `tools/repo check-pins` `PIN-01` with zero
+   `entire://` URLs) and add `{id: x, release: R1}` and
+   `{id: instagram, release: R1}` to `content-filtering.sites` in `modules.yaml`
+   in one protected change
    ([ADR-0062](../../adr/0062-r1-bundles-x-and-instagram.md),
-   [ADR-0064](../../adr/0064-architecture-review-hardening.md) decision 16).
+   [ADR-0068](../../adr/0068-sites-repository-in-r1-and-github-releases.md)).
 2. Regenerate the site catalog and the manifest's content-script entries from
-   the protected `features/content-filtering/sites/*/plugin.json` files (GEN-01),
-   verify zero `optional_host_permissions` in R1, and wire both plugins into the
-   host's observation and presentation from task 044.
+   the pinned `@unpolar/sites` package's `plugin.json` files (`GEN-01`), verify
+   offline `TRACE-01` reads `release.json`'s `req_tags` and `gen-acknowledgements`
+   records `unpolar-sites`'s Apache-2.0 notice, verify zero
+   `optional_host_permissions` in R1, and wire both plugins into the host's
+   observation and presentation from task 044.
 3. Report live plugin health from the host, distinguishing `EmptyText` (skip
    without `Degraded`) and out-of-scope Instagram Explore/Profile grids (idle)
    from genuine structural breakage (`Degraded`, ADR-0064 decision 13). For
@@ -51,11 +58,14 @@ policy-gate block holds the change for a maintainer.
 
 ## Stop conditions
 
-Keep plugin extraction logic inside `features/content-filtering/sites/` under
-`SitePlugin`; do not leak plugin selectors into the host or UI modules.
+Keep plugin extraction logic inside `et/unpolar/unpolar-sites` under
+`SitePlugin`; never create a `features/content-filtering/sites/` directory or
+pin `entire://` URLs inside `et/unpolar/unpolar`, and do not leak plugin
+selectors into the host or UI modules.
 
 ## Acceptance
 
-Both plugins are bundled from `features/content-filtering/sites/`, listed in
-the catalog with canonical domain aliases, inert until their own site is on and
-granted, and reported `Degraded` separately only on real structural breakage.
+Both plugins are bundled from the pinned `github.com/bajor/unpolar-site-releases`
+release (`@unpolar/sites`), listed in the catalog with canonical domain aliases,
+inert until their own site is on and granted, and reported `Degraded` separately
+only on real structural breakage.

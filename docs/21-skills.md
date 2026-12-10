@@ -85,7 +85,7 @@ From the current `bajor/skills` catalog. Each is copied as-is.
 | `simplicity-and-reuse` | Audit new/changed code for over-engineering, duplication, readability, and long/nested functions (task P00; absorbed P06) |
 | `typescript-best-practices` | TypeScript in site plugins and the web extension |
 | `statechart` | TLA+ checking for activation and capture state machines (FORM-01) |
-| `create-verification-skill` | Generate local verification skills once their real access paths exist: `verify-unpolar` and the R1 `perf-check` qualification in task P09; the per-repository `architecture-diagram` skills (tasks P03b and 066d in R1; 036b and 066e deferred to R2+) and the `metrics-history` skills (task 069a in R1; 066f deferred to R2+) |
+| `create-verification-skill` | Generate local verification skills once their real access paths exist: `verify-unpolar` and the R1 `perf-check` qualification in task P09; the per-repository `architecture-diagram` skills (tasks P03b, 066d and 036b in R1; 066e deferred to R2+) and the `metrics-history` skills (task 069a in R1; 066f deferred to R2+) |
 | `maintain-verification-skill` | Manual periodic refresh of `verify-unpolar`; not a CI bot |
 | `tdd` | Regression tests for bug fixes |
 
@@ -111,37 +111,40 @@ would crowd agent context), personal and unrelated skills, and
 | [`device-perf`](../agents/unpolar/.agents/skills/device-perf/SKILL.md) (draft) | Run PERF-01, PERF-02, MODEL-05 on device and the sustained run on the floor devices under the section 29.8 protocol: fresh process, kernel peak, 3 completions, kernel termination records |
 | `architecture-diagram` | Advisory/nightly ([ADR-0064](adr/0064-architecture-review-hardening.md)): regenerate `docs/diagrams/architecture.svg` from the build manifests (DIAG-01); task P03b creates it with `create-verification-skill` |
 | `perf-report` | Advisory/weekly ([ADR-0064](adr/0064-architecture-review-hardening.md)): report performance changes in `github.com/bajor/unpolar-performance` under `reports/unpolar/`, listed at <https://bajor.github.io/unpolar-performance/raporty.html>, with commit deltas and explanations (PERF-12). Task P03c writes it after task P01a |
-| `verify-performance-sync` | Pre-push check against `github.com/bajor/unpolar-performance`: fails before push if any performance-related file changed without syncing `unpolar-performance` (`refresh-limits` / `perf-report`). Installed in `unpolar-architecture` now, `unpolar` (task P03d), `unpolar-inference` (task 066i), and deferred R2+ repos (tasks 066j, 036d) |
-| `verify-r1-boundaries` | Pre-push anti-drift guard in `et/unpolar/unpolar` (task `P03e`): fails before push on R2/Premium scope leaks (`CloudKit`, `StoreKit`, `NLTagger`, `optional_host_permissions`, `MetricKit` in `.appex`), direct edits inside read-only `docs/architecture/` (`architecture.lock.json` mismatch), `FILTER-01`, `DEV-01`, or `LINT-01` violations |
+| `verify-performance-sync` | Pre-push check against `github.com/bajor/unpolar-performance`: fails before push if any performance-related file changed without syncing `unpolar-performance` (`refresh-limits` / `perf-report`). Installed in `unpolar-architecture` now, `unpolar` (task P03d), `unpolar-inference` (task 066i), `unpolar-sites` (task 036d), and deferred R2+ `unpolar-training` (task 066j) |
+| `verify-r1-boundaries` | Pre-push anti-drift guard in `et/unpolar/unpolar` (task `P03e`): fails before push on R2/Premium scope leaks (`CloudKit`, `StoreKit`, `NLTagger`, `optional_host_permissions`, `MetricKit` in `.appex`), local `features/content-filtering/sites/` plugin code, non-HTTPS `@unpolar/sites` pins, direct edits inside read-only `docs/architecture/` (`architecture.lock.json` mismatch), `FILTER-01`, `DEV-01`, or `LINT-01` violations |
 | `add-feature-module` *(optional draft / R2+)* | Ordered steps: registry entry, SwiftPM and pnpm targets, REQ-tagged tests, `make impact` check |
-| `add-site-plugin` *(optional draft / R2+)* | Add a bundled site plugin under `features/content-filtering/sites/` in R1 (or bump the pinned sites package once extracted in R2+, [ADR-0038](adr/0038-site-plugins-repository.md), [ADR-0064](adr/0064-architecture-review-hardening.md)) |
+| `add-site-plugin` *(optional draft / R2+)* | Author a bundled site plugin in `et/unpolar/unpolar-sites`, release to `github.com/bajor/unpolar-site-releases`, and bump the pinned `@unpolar/sites` package + `modules.yaml` `sites` entry in `et/unpolar/unpolar` ([ADR-0038](adr/0038-site-plugins-repository.md), [ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md)) |
 | [`model-artifact-check`](../agents/unpolar/.agents/skills/model-artifact-check/SKILL.md) *(optional draft / R2+)* | Validate a release candidate through `decisions check`: MODEL-01, MODEL-04, DEC-01, DEC-02, MODEL-05, LIC-01, and load increment |
 | [`handler-limit-probe`](../agents/unpolar/.agents/skills/handler-limit-probe/SKILL.md) *(optional draft)* | Re-measure the handler limit and memory charging after a major OS upgrade or on a new device class |
 | `safari-extension-debug` *(optional draft)* | Attach to the extension process, read logs, reproduce message-path failures |
 
-The inference repository (and, once created in R2+, the training and sites
-repositories) keep their own local skills under their own `.agents/skills/`, by
-these same rules, and vendor generic skills with their own locks.
+The inference and sites repositories (and, once created in R2+, the training
+repository) keep their own local skills under their own `.agents/skills/`, by
+these same rules, and vendor generic skills with their own locks
+(`036a` + `036f` in `unpolar-sites`).
 `et/unpolar/unpolar-architecture` stays permanently alive as the project
 orchestrator ([ADR-0067](adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md))
 and holds its own local skills (`implement-next-r1-ticket`,
 `verify-unpolar-architecture`, and `verify-performance-sync`). Each code
 repository also holds its own pre-push `verify-performance-sync` skill against
 `github.com/bajor/unpolar-performance` (task `P03d` in `unpolar`, `066i` in
-`unpolar-inference`, deferred `066j`/`036d` in R2+), plus its pre-push
-anti-drift guards (`verify-r1-boundaries` via `P03e` in `unpolar`;
-`verify-inference-contract` via `066k` in `unpolar-inference`), and the public
+`unpolar-inference`, `036d` in `unpolar-sites`, deferred `066j` in R2+), plus
+its pre-push anti-drift guards (`verify-r1-boundaries` via `P03e` in `unpolar`;
+`verify-inference-contract` via `066k` in `unpolar-inference`;
+`verify-sites-contract` via `036e` in `unpolar-sites`), and the public
 website `github.com/bajor/unpolar` adds root `AGENTS.md` + `verify-website-sync`
 in task `061c`. Each code repository also holds its own advisory
 `architecture-diagram` skill over its own manifests and `docs/diagrams/`
-(task 066d in R1; 036b and 066e deferred to R2+), and the inference repository
+(tasks `P03b`, `066d`, and `036b` in R1; `066e` deferred to R2+), and the inference repository
 (plus training in R2+) holds a `metrics-history` skill recording metrics with
 the UTC time and measured commit on `main`, nightly, release and `perf/*`
 builds (HIST-01, task 069a in R1; 066f deferred to R2+;
 [ADR-0064](adr/0064-architecture-review-hardening.md)), and an advisory/weekly
 `perf-report` skill reporting that history's values and commits in
 `unpolar-performance` (PERF-12, task 066g in R1; 066h deferred to R2+); the
-sites repository has none, because it has no performance source. No local skill
+sites repository has no `metrics-history` or `perf-report` (`P01a`), because it
+has no performance source and plugins are measured inside `unpolar`. No local skill
 is shared between repositories: each is application-specific to the repository
 that holds it
 ([ADR-0036](adr/0036-separate-training-repository.md),

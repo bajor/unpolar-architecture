@@ -24,7 +24,7 @@ status: Planned
    `github.com/bajor/unpolar-inference-releases` as the primary SwiftPM source
    (so OSS clones `OSS-01` and hosted `macos-26-medium` CI resolve without
    Entire auth, [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)),
-   add `tools/repo check-pins`, wire `tools/repo check-models` (`MODEL-04`,
+   extend `tools/repo check-pins` (introduced for `@unpolar/sites` in `037`), wire `tools/repo check-models` (`MODEL-04`,
    `MODEL-08`, `DEC-02`) and `make check-artifact PROFILE=<ios-decision|macos-decision> [PAYLOAD=...]`
    (`MODEL-05`, `TOK-01`, routing `ios-decision` on headless `macos-26-medium`
    through Metal-free `decisions-reference`), and expose Makefile targets

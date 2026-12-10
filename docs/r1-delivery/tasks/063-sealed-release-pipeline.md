@@ -36,7 +36,8 @@ status: Planned
    `make check-artifact PROFILE=<ios-decision|macos-decision> PAYLOAD=build/release`
    (`MODEL-05`, routing `ios-decision` through `decisions-reference` on
    `macos-26-medium` and `macos-decision` on `device-lab` `floor-mac`),
-   `tools/repo check-pins --mode=release`, plus `@release`
+   `tools/repo check-pins --mode=release` (covering both `DecisionKit` and
+   `@unpolar/sites`), plus `@release`
    `BDD-01` verification in `release-verify` (matching
    `docs/specs/release.example.yml`). Do not build a second release
    pipeline or rebuild a payload.
@@ -52,7 +53,9 @@ status: Planned
    [ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md),
    [ADR-0064](../../adr/0064-architecture-review-hardening.md)).
    Require both `x` and `instagram` in the generated catalog and sealed
-   extension, from `features/content-filtering/sites/` (ADR-0062, ADR-0064). A
+   extension, built from the pinned `github.com/bajor/unpolar-site-releases`
+   release (`@unpolar/sites`, `ADR-0062`, `ADR-0068`) with zero local
+   `features/content-filtering/sites/` directory (`REL-01`). A
    shortened registry must not let either plugin or another mandatory R1
    capability disappear from release coverage.
 4. Revalidate FREE-01/OSS-01 against actual dependencies/build inputs, PKG-01

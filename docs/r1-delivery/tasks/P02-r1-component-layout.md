@@ -35,7 +35,7 @@ architecture, so later tasks can give each one its own checks and changelog.
    |---|---|---|
    | `consent` | `features/consent/` | feature |
    | `filter-settings` | `features/filter-settings/` | feature |
-   | `content-filtering` | `features/content-filtering/` (plugin host and R1 bundled sites under `sites/`, [ADR-0064](../../adr/0064-architecture-review-hardening.md)) | feature |
+   | `content-filtering` | `features/content-filtering/` (shared plugin host; bundled R1 plugins live in `et/unpolar/unpolar-sites`, [ADR-0068](../../adr/0068-sites-repository-in-r1-and-github-releases.md)) | feature |
    | `model-management` | `features/model-management/` | feature |
    | `platform-apple` | `platform/apple/shared/` (disjoint shared Apple files) | platform |
    | `platform-apple-ios` | `platform/apple/ios/` (iPhone and iPad app and its extension) | platform |
@@ -62,9 +62,11 @@ architecture, so later tasks can give each one its own checks and changelog.
    (`pico-t`) and the decision engine live in `et/unpolar/unpolar-inference`
    ([ADR-0037](../../adr/0037-inference-repository.md), card 071). Bundled R1
    site plugins (`x` and `instagram`,
-   [ADR-0062](../../adr/0062-r1-bundles-x-and-instagram.md)) live under
-   `features/content-filtering/sites/`
-   ([ADR-0064](../../adr/0064-architecture-review-hardening.md)). `model-management`
+   [ADR-0062](../../adr/0062-r1-bundles-x-and-instagram.md)) live in
+   `et/unpolar/unpolar-sites` (`036a`–`036g`, `045`) and arrive via immutable
+   HTTPS releases from `github.com/bajor/unpolar-site-releases`
+   ([ADR-0068](../../adr/0068-sites-repository-in-r1-and-github-releases.md)),
+   never locally inside `features/content-filtering/`. `model-management`
    is laid out here so group I (task 072a) consumes an existing owned module.
 4. Add `modules.yaml` with protected `target_tier: Free`, `target_release: R1`
    and one entry per folder above, with empty `depends_on` and `requirements`

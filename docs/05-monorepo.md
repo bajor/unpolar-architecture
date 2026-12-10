@@ -8,11 +8,13 @@ status: Proposed
 except the parts that change for their own reasons and plug in through a
 published, pinned contract: the decision engine and the model import contract
 in `et/unpolar/unpolar-inference`
-([ADR-0037](adr/0037-inference-repository.md)), and (from R2+) the standalone
-site plugins and published site documents repository `et/unpolar/unpolar-sites`
-([ADR-0038](adr/0038-site-plugins-repository.md), deferred for R1 by
-[ADR-0064](adr/0064-architecture-review-hardening.md) so the two bundled R1
-plugins live in `features/content-filtering/sites/`) and the training framework,
+([ADR-0037](adr/0037-inference-repository.md)), the standalone
+site plugins repository `et/unpolar/unpolar-sites`
+([ADR-0038](adr/0038-site-plugins-repository.md), restored from the start of R1
+strictly for `x` and `instagram` via `github.com/bajor/unpolar-site-releases`
+under [ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md);
+imported site documents, `documents/`, and YouTube remain deferred to R2+),
+and the training framework,
 which pins the import contract
 ([ADR-0036](adr/0036-separate-training-repository.md)). One module registry
 describes every module of the monorepo and its dependencies. Git hooks,
@@ -23,8 +25,9 @@ has one answer everywhere. Decision record: [ADR-0019](adr/0019-product-monorepo
 
 | Repository | Host | Purpose | Agent instructions |
 |---|---|---|---|
-| `unpolar` | Entire, `et/unpolar/unpolar` | Product: Apple app, Safari extension, the bundled R1 site plugins (`x` and `instagram` under `features/content-filtering/sites/`, [ADR-0062](adr/0062-r1-bundles-x-and-instagram.md), [ADR-0064](adr/0064-architecture-review-hardening.md)), contracts, perf harness, repo tooling, app-specific skills and pipelines. Pins `unpolar-inference` by tag in `Package.resolved` (over the public HTTPS release mirror `github.com/bajor/unpolar-inference-releases` for OSS/hosted-CI compatibility, [ADR-0067](adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)) and pins `unpolar-architecture` by SHA in `architecture.lock.json` (`docs/architecture/` synced read-only). No decision runtime, no model import contract and no training code | [root template](../agents/unpolar/AGENTS.md) plus nested templates |
-| `unpolar-sites` | Entire, `et/unpolar/unpolar-sites` (deferred to R2, [ADR-0064](adr/0064-architecture-review-hardening.md)) | Folded into `et/unpolar/unpolar` for R1 to eliminate multi-repo lock/CI duplication for two plugins; extracted in R2 only if imported-site document publishing (`ADR-0035`, `ADR-0038`) needs an independent public repository | [template](../agents/unpolar-sites/AGENTS.md) |
+| `unpolar` | Entire, `et/unpolar/unpolar` | Product: Apple app, Safari extension, shared `content-filtering` host, contracts, perf harness, repo tooling, app-specific skills and pipelines. Pins `unpolar-inference` by tag in `Package.resolved` (over the public HTTPS release mirror `github.com/bajor/unpolar-inference-releases` for OSS/hosted-CI compatibility, [ADR-0067](adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)), pins `@unpolar/sites` by immutable HTTPS release tarball in `package.json` / `pnpm-lock.yaml` from `github.com/bajor/unpolar-site-releases` ([ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md)), and pins `unpolar-architecture` by SHA in `architecture.lock.json` (`docs/architecture/` synced read-only). No decision runtime, no model import contract, no site plugin source and no training code | [root template](../agents/unpolar/AGENTS.md) plus nested templates |
+| `unpolar-sites` | Entire, `et/unpolar/unpolar-sites` ([ADR-0038](adr/0038-site-plugins-repository.md), [ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md)) | The `SitePlugin` contract (`packages/contract`, versioned `VERSION`) and bundled R1 site plugins (`plugins/x` with `twitter.com` -> `x.com` canonical alias and `mobile.x.com`/`www.x.com`; `plugins/instagram` Home/permalink scope and `EmptyText` vs `Degraded`, [ADR-0062](adr/0062-r1-bundles-x-and-instagram.md), [ADR-0064](adr/0064-architecture-review-hardening.md)) with synthetic DOM fixtures; publishes immutable `vMAJOR.MINOR.0` releases on every green `main` to `github.com/bajor/unpolar-site-releases` (`REL-02`). Imported site-document schema/validator/engine, `documents/`, and `plugins/youtube` stay deferred to R2+ (`ADR-0055`) | [template](../agents/unpolar-sites/AGENTS.md) |
+| `unpolar-site-releases` | GitHub, `github.com/bajor/unpolar-site-releases`, public | Public HTTPS release artifact host ([ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md)): immutable GitHub Releases (`unpolar-sites-vMAJOR.MINOR.0.tgz`, `SHA256SUMS`, `release.json` with `req_tags` for offline `TRACE-01`, and read-only tag/branch mirror of `et/unpolar/unpolar-sites` `main`); no source development | Managed by `036g` release CI |
 | `unpolar-inference` | Entire, `et/unpolar/unpolar-inference` | The decision engine for iOS and macOS as the Swift package `DecisionKit` (`DecisionContract`, `ModelAdmission`, `BasalRuntime` over the pinned llama.cpp source, `ModelPreparation`), the versioned model import contract in `contract/` with the profile caps, envelopes and engine ledger, the `decisions` command for macOS, and the device harness `bench/` with the engine's measurement records. Publishes a DecisionKit release from every green `main`, a contract raise as a MAJOR (MODEL-08, REL-02) ([ADR-0037](adr/0037-inference-repository.md), [ADR-0052](adr/0052-engine-releases-flow-into-the-app.md)) | [template](../agents/unpolar-inference/AGENTS.md) |
 | `unpolar-inference-releases` | GitHub, `github.com/bajor/unpolar-inference-releases`, public | Public release artifact host ([ADR-0067](adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)): GitHub Releases for `DecisionKit` zipped `llama.cpp` XCFrameworks (`069`), primary unconditional read-only SwiftPM release-tag mirror (`066c`/`078b`), and the derived R1 `pico-t` bundle and final qualified manifests (`071`/`078`); no source development | Managed by `069`/`071`/`078`/`078b` release CI |
 | `unpolar-training` | Entire, `et/unpolar/unpolar-training` | The open-source training framework, `local-training`: `scrub`, `cluster`, `train`, `derive`, `measure`, `check`, `package`, their fixtures, guide and pipelines. Pins `unpolar-inference` in `model-import.lock.json` and runs its checks (MODEL-08, TOOL-01), and pins the product commit whose REQ table it is checked against, and from R2 whose redactor and dataset schema it uses, in `product.lock.json`. From R2 or later, an implementation dependency of Premium; no free product training workflow ([ADR-0036](adr/0036-separate-training-repository.md)). **Deferred, 2026-12-06:** not created before the owner's talk in June 2027, and the R1 iOS default is produced in `unpolar-inference` instead ([ADR-0055](adr/0055-inference-only-until-dss-2027.md)) | [template](../agents/unpolar-training/AGENTS.md) |
@@ -33,10 +36,10 @@ has one answer everywhere. Decision record: [ADR-0019](adr/0019-product-monorepo
 | `skills` | GitHub, `github.com/bajor/skills` | Source of truth for generic skills. Copied into `unpolar` with a lock file | Its own repository policy |
 | `buildkite-pipelines` | GitHub, `github.com/bajor/buildkite-pipelines` | Generic Buildkite plugin checks (secrets, repository hygiene). Pinned by tag | Its own repository policy |
 | `unpolar` website | GitHub, `github.com/bajor/unpolar`, public | The project website, served by GitHub Pages at <https://bajor.github.io/unpolar/>: plain HTML and CSS, its house style in its `STYLE.md`, checked by its own `make check`, pre-commit hook and CI. No app code. A hand-written page until [task 061a](r1-delivery/tasks/061a-project-website.md) publishes its build there; [task 061b](r1-delivery/tasks/061b-shared-house-style.md) gives it the extension's tokens | Its own README and `STYLE.md` |
-| `unpolar-performance` | GitHub, `github.com/bajor/unpolar-performance`, public | The owner's explanation of the R1 limits, served by GitHub Pages at <https://bajor.github.io/unpolar-performance/>: where each memory, file, context, latency and redaction limit sits, what causes it, the measurements and experiments behind it, and the optimizations adopted, rejected or open, with charts; the performance reports of the product and inference repositories (and of the training repository once it exists) under `reports/<repo>/`, listed at <https://bajor.github.io/unpolar-performance/raporty.html> (PERF-12, task P01a); and since 2026-12-06 the owner's weekly plan to the June 2027 talk and the measured trajectory of the [optimization program](34-inference-optimization.md). Plain HTML and CSS. Its own `refresh-limits` skill updates the explanation, and each R1 repository's `perf-report` skill adds its reports. It restates numbers of this architecture with links to their sections and records, and where they differ the architecture wins. No product code | Its own AGENTS.md |
+| `unpolar-performance` | GitHub, `github.com/bajor/unpolar-performance`, public | The owner's explanation of the R1 limits, served by GitHub Pages at <https://bajor.github.io/unpolar-performance/>: where each memory, file, context, latency and redaction limit sits, what causes it, the measurements and experiments behind it, and the optimizations adopted, rejected or open, with charts; the performance reports of the product and inference repositories (and of the training repository once it exists) and `unpolar-inference` (`066g`), while `unpolar-sites` (`036d`) runs `verify-performance-sync` only and writes no `PERF-12` chain because plugin size and runtime impact are measured in `unpolar` (P01a); and since 2026-12-06 the owner's weekly plan to the June 2027 talk and the measured trajectory of the [optimization program](34-inference-optimization.md). Plain HTML and CSS. Its own `refresh-limits` skill updates the explanation, and each R1 repository's `perf-report` skill adds its reports. It restates numbers of this architecture with links to their sections and records, and where they differ the architecture wins. No product code | Its own AGENTS.md |
 
 The website repository is on GitHub because the owner chose GitHub Pages as
-the site's host on 2026-12-01, and a reader needs no account there; the owner asked for the performance explanation as an open GitHub page on 2026-12-05 for the same reason, and on the same day moved the performance reports there from the journey repository `et/unpolar/unpolar-dss`, which was removed. On 2026-12-10 ([ADR-0067](adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)), the owner also accepted public GitHub Releases on `github.com/bajor/unpolar-inference-releases` for engine releases and R1 `pico-t` assets, while upstream stock models are fetched read-only from Hugging Face and no project models are published to Hugging Face until R2+ trained models exist. The two
+the site's host on 2026-12-01, and a reader needs no account there; the owner asked for the performance explanation as an open GitHub page on 2026-12-05 for the same reason, and on the same day moved the performance reports there from the journey repository `et/unpolar/unpolar-dss`, which was removed. On 2026-12-10 ([ADR-0067](adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)), the owner also accepted public GitHub Releases on `github.com/bajor/unpolar-inference-releases` for engine releases and R1 `pico-t` assets, while upstream stock models are fetched read-only from Hugging Face and no project models are published to Hugging Face until R2+ trained models exist. On 2026-12-10 ([ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md)), the owner also authorized public GitHub Releases on `github.com/bajor/unpolar-site-releases` for immutable `@unpolar/sites` tarballs so Buildkite and OSS builds resolve without `entire://` credentials. The two
 shared repositories stay on GitHub because Buildkite agents fetch plugins
 with plain `git clone`, and Entire requires authentication even for public
 repositories (stated in the `buildkite-pipelines` README). The skills
@@ -52,12 +55,13 @@ by commit SHA in protected `architecture.lock.json` and syncs the read-only
 reference copy under `docs/architecture/` via `tools/repo sync-architecture`
 (verified by `GEN-01`), never editing architecture source inside `unpolar`.
 For repositories outside the monorepo, `TRACE-01` reads the REQ tags of
-`unpolar-inference` at the revision `Package.resolved` pins (and, once extracted
-in R2+, `unpolar-sites` at the revision `pnpm-lock.yaml` pins) and checks them
-against its own REQ table, so neither needs a product pin
+`unpolar-inference` at the revision `Package.resolved` pins and of
+`unpolar-sites` from the pinned `release.json` `req_tags` manifest at
+`github.com/bajor/unpolar-site-releases` (the revision `pnpm-lock.yaml` pins)
+and checks them against its own REQ table, so neither needs a product pin
 ([ADR-0037](adr/0037-inference-repository.md),
 [ADR-0038](adr/0038-site-plugins-repository.md),
-[ADR-0064](adr/0064-architecture-review-hardening.md)). `unpolar-training`, which this
+[ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md)). `unpolar-training`, which this
 repository never pins, names the product commit whose REQ table it was checked
 against in its protected `product.lock.json`, and its MODEL-08 and TRACE-01
 checks fail a missing, stale or edited pin
@@ -105,23 +109,23 @@ per-device locks with this repository
 ([section 20.8](20-enforcement.md#208-the-inference-repository),
 [ADR-0037](adr/0037-inference-repository.md)).
 
-The sites repository (deferred to R2+ by
-[ADR-0064](adr/0064-architecture-review-hardening.md); in R1 `x` and `instagram`
-live directly in `features/content-filtering/sites/`) is the one place a
-contract crosses the pin in TypeScript once extracted, and it does so on one
-side only. **Contract change:** the `SitePlugin` contract is page-side
-TypeScript between a plugin and the host; every message from the host to the
-background and the native extension stays in `shared/contracts` here, so the
-Swift and TypeScript pair that ADR-0019 protects never splits. **"What does
-this break?":** once extracted in R2+, a change there selects nothing here
-until the pin in `pnpm-lock.yaml` moves; that file is in the root set, so the
-moved pin selects every module, regenerates the site catalog and the manifest
-from the pinned `plugin.json` files (GEN-01) and reruns the Safari journeys.
-**Agent context:** its own root instructions,
-[agents/unpolar-sites/AGENTS.md](../agents/unpolar-sites/AGENTS.md).
-**CI cost:** its build runs plugin and engine fixture tests without a browser;
-the Safari journeys stay here
-([section 20.9](20-enforcement.md#209-the-sites-repository-deferred-to-r2-by-adr-0064),
+The sites repository (`et/unpolar/unpolar-sites`, active from R1 start per
+[ADR-0038](adr/0038-site-plugins-repository.md) and
+[ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md)) is the one
+place a contract crosses the pin in TypeScript, and it does so on one side
+only. **Contract change:** the `SitePlugin` contract is page-side TypeScript
+between a plugin and the host; every message from the host to the background and
+the native extension stays in `shared/contracts` here, so the Swift and
+TypeScript pair that ADR-0019 protects never splits. **"What does this
+break?":** a change in `unpolar-sites` selects nothing here until it is released
+to `github.com/bajor/unpolar-site-releases` and a maintainer-approved change
+moves the pin in `package.json` and `pnpm-lock.yaml`; `pnpm-lock.yaml` is in
+the root set, so the moved pin selects every module, regenerates the site
+catalog and the manifest from the pinned `plugin.json` files (GEN-01) and
+reruns the Safari journeys. **Agent context:** its own root instructions,
+[agents/unpolar-sites/AGENTS.md](../agents/unpolar-sites/AGENTS.md). **CI cost:**
+its build runs plugin fixture tests without a browser; the Safari journeys stay
+here ([section 20.9](20-enforcement.md#209-the-sites-repository),
 [ADR-0038](adr/0038-site-plugins-repository.md)).
 
 ## 5.3 Layout
@@ -208,7 +212,7 @@ not completion of every capability. REL-01 and TRACE-01 enforce this staging.
 | `requirements` | REQ IDs this module implements | Each needs at least one tagged test (TRACE-01) |
 | `release` | `R1` or `R2` | Unreleased modules may exist only as empty skeletons; `R3` merged into `R2`, and no module may declare `R3` ([ADR-0049](adr/0049-training-ships-in-r2.md)) |
 | `device_perf` | `true` when changes can affect on-device cost | Adds device benchmark steps (section 29) |
-| `sites` | Bundled site plugins, only on `content-filtering`: for R1, the `id` of each local plugin under `features/content-filtering/sites/` (`x`, `instagram`, [ADR-0062](adr/0062-r1-bundles-x-and-instagram.md), [ADR-0064](adr/0064-architecture-review-hardening.md)) and its `release` (separate `unpolar-sites` pin deferred to R2). Name, patterns, canonical domain aliases and reads come from that plugin's protected `plugin.json`; imported sites are not registry entries ([ADR-0035](adr/0035-imported-site-plugins.md)) | Generates the site catalog and the manifest's content-script entries from `plugin.json` (GEN-01); protected (section 20.4); no `<all_urls>` or `optional_host_permissions` in R1 (SITE-01); [section 6](06-plugin-architecture.md#site-plugins) |
+| `sites` | Bundled site plugins, only on `content-filtering`: for R1, the `id` (`x`, `instagram`, [ADR-0062](adr/0062-r1-bundles-x-and-instagram.md)) and `release` of each bundled plugin pinned from `@unpolar/sites` (`github.com/bajor/unpolar-site-releases` in `package.json` / `pnpm-lock.yaml`, [ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md)). Name, patterns, canonical domain aliases and reads come from that pinned package's protected `plugin.json`; imported sites are not registry entries ([ADR-0035](adr/0035-imported-site-plugins.md)) | Generates the site catalog and the manifest's content-script entries from the pinned package's `plugin.json` (GEN-01); protected (section 20.4); no `<all_urls>` or `optional_host_permissions` in R1 (SITE-01); [section 6](06-plugin-architecture.md#site-plugins) |
 
 Files outside every module path belong to the `root` set: `Makefile`,
 `modules.yaml`, lock files, lint and compiler configuration, `project.yml`,
@@ -241,9 +245,11 @@ Example, using the [example registry](specs/modules.example.yaml): a change to
 `features/consent/` selects `consent`, then `filter-settings` and everything
 above it. A change in `unpolar-inference` selects nothing here and nothing in
 the training repository: each repository sees it only when it moves its own
-pin, the product through `Package.resolved` (a root-set file, so every module)
-and the training repository through `model-import.lock.json`, where MODEL-08
-fails a pin that no longer matches (section 5.2).
+in the product (`Package.resolved` and `pnpm-lock.yaml`, each a root-set file so
+every module, [ADR-0052](adr/0052-engine-releases-flow-into-the-app.md),
+[ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md)), and the
+training repository through `model-import.lock.json`, where MODEL-08 fails a pin
+that no longer matches (section 5.2).
 
 Agent commands, all defined in the `Makefile`:
 

@@ -34,9 +34,10 @@ Use `--root <path>` on `verify_architecture.py dag` (or `--json` on
 ## Gotchas
 
 - **Every `Planned` card needs an unbroken path from Day 1:** Day-1 roots
-  (`depends_on: []`) are `001`, `066c`, `P00`, `P00a`, `P01a`, and intentional
-  terminal leaves (`025`, `065`, `066d`, `066g`, `P03b`, `P03c`) are tracked
-  explicitly. Any accidental cycle or dangling `depends_on` breaks scheduling.
+  (`depends_on: []`) are `001`, `017a`, `P00`, `P00a`, `P00b`, `P01a` (`036a` and
+  `066c` start right after `P00b`), and intentional terminal leaves (`025`,
+  `036b`, `065`, `066d`, `066g`, `P03b`, `P03c`) are tracked explicitly. Any
+  accidental cycle or dangling `depends_on` breaks scheduling.
 - **README section vs. group edge cases:** when moving or adding a dependency
   that lives earlier or later inside the same README group section (e.g., `019`
   before `P03b`, `P11`, `P12`), update both YAML `depends_on` and the card's

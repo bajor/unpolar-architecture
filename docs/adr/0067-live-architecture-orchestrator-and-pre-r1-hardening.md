@@ -2,8 +2,12 @@
 type: ADR
 status: Accepted
 amends: "0019, 0037, 0050, 0052, 0064 and 0065 (live unpolar-architecture orchestrator, binary/SPM distribution, R1 starter library and storage bounds, split device-lab readiness)"
+amended_by: "0068 (restore et/unpolar/unpolar-sites from R1 start via github.com/bajor/unpolar-site-releases)"
 ---
 # ADR-0067: Live architecture orchestrator, binary/SPM distribution, and pre-R1 hardening
+
+**Amended on 2026-12-10 by [ADR-0068](0068-sites-repository-in-r1-and-github-releases.md):**
+`et/unpolar/unpolar-sites` joins the active R1 implementation repositories (`x` and `instagram` only, releasing immutable tarballs on `github.com/bajor/unpolar-site-releases`).
 
 ## Context
 

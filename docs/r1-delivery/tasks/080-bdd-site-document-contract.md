@@ -58,7 +58,7 @@ Every scenario carries `@task-080` and `@REQ-IMPORTED-SITES`.
 - **A3.** Given a fixture diff that changes the format, a conformance fixture
   or a file under `documents/`, when the repository's protected-path check
   runs on it, then it reports each path as protected, so the build waits for
-  a maintainer ([section 20.9](../../20-enforcement.md#209-the-sites-repository-deferred-to-r2-by-adr-0064)).
+  a maintainer ([section 20.9](../../20-enforcement.md#209-the-sites-repository)).
 
 ## Seeded deviations
 

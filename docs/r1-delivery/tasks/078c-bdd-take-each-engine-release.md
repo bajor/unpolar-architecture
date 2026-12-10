@@ -49,9 +49,9 @@ Every behavioral check carries `@task-078c`.
   `main`, or missing/mismatched on the public HTTPS mirror
   `github.com/bajor/unpolar-inference-releases`, when `check-pins --bump` runs,
   then it fails.
-- **A3.** Given a change to `features/content-filtering/sites/*/plugin.json`
-  (or the R2 sites pin if extracted), when it changes, then `policy-gate` holds
-  it for a maintainer (`POL-01`, ADR-0064 decision 16).
+- **A3.** Given a change to the `@unpolar/sites` pin in `package.json` /
+  `pnpm-lock.yaml` or `modules.yaml` `sites`, when it changes, then
+  `policy-gate` holds it for a maintainer (`POL-01`, `ADR-0052`, `ADR-0068`).
 
 ## Seeded deviations
 

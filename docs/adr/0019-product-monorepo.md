@@ -1,12 +1,12 @@
 ---
 type: ADR
 status: Proposed
-amended_by: "0036, 0037, 0038, 0064, 0067 (unpolar-architecture stays permanently alive as orchestrator pinned by architecture.lock.json)"
+amended_by: "0036, 0037, 0038, 0064, 0067 (unpolar-architecture stays permanently alive as orchestrator pinned by architecture.lock.json), 0068 (et/unpolar/unpolar-sites restored from R1 start via github.com/bajor/unpolar-site-releases)"
 ---
 # ADR-0019: One product monorepo with a module registry
 
-**Amended on 2026-12-09–10 by [ADR-0064](0064-architecture-review-hardening.md) and [ADR-0067](0067-live-architecture-orchestrator-and-pre-r1-hardening.md):**
-`et/unpolar/unpolar-architecture` stays permanently alive as the project-wide orchestrator (never archived) synced read-only into `et/unpolar/unpolar/docs/architecture/` via `architecture.lock.json`, and R1 bundled site plugins live in `features/content-filtering/sites/`.
+**Amended on 2026-12-09–10 by [ADR-0064](0064-architecture-review-hardening.md), [ADR-0067](0067-live-architecture-orchestrator-and-pre-r1-hardening.md), and [ADR-0068](0068-sites-repository-in-r1-and-github-releases.md):**
+`et/unpolar/unpolar-architecture` stays permanently alive as the project-wide orchestrator (never archived) synced read-only into `et/unpolar/unpolar/docs/architecture/` via `architecture.lock.json`, and R1 bundled site plugins (`x` and `instagram`) live in `et/unpolar/unpolar-sites` (published via `github.com/bajor/unpolar-site-releases`) rather than inside `et/unpolar/unpolar`.
 
 ## Context
 

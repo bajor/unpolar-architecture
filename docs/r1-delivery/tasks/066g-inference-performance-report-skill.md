@@ -17,8 +17,9 @@ No other value from this repository enters a report.
 
 **[design choice]** Cards P03c, 066g and (deferred to R2+ per ADR-0055) 066h give the product, inference
 and R2+ training repositories this skill right after each is created; in R1
-bundled site plugins live inside `et/unpolar/unpolar` (`unpolar-sites` is
-deferred to R2+ and writes no performance record, [task P01a](P01a-performance-reports-for-every-repository.md)).
+`et/unpolar/unpolar-sites` publishes plugins separately (`036a`–`036g`) and
+writes no performance record ([task P01a](P01a-performance-reports-for-every-repository.md),
+[ADR-0068](../../adr/0068-sites-repository-in-r1-and-github-releases.md)).
 The repository is created in task 066c. Its inline behavioral scenarios
 (`066g-bdd`) run directly inside this card's PR.
 

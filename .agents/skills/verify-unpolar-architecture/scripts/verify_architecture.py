@@ -39,6 +39,8 @@ WITHDRAWN_ACTIVE_TASK_PATTERNS = [
     (re.compile(r"\bmake\s+check-scenarios\b"), "references retired `make check-scenarios` command"),
     (re.compile(r"(?<!no\s)(?<!without\s)(?<!not\s)\bGherkin\s+\.feature\b", re.I), "requires external Gherkin .feature runner"),
     (re.compile(r"(?<!never\s)(?<!do not\s)(?<!don't\s)(?<!not\s)\barchive\s+(?:this\s+repository|`?unpolar-architecture`?)", re.I), "implies archiving unpolar-architecture (violates ADR-0067)"),
+    (re.compile(r"Do not create a separate site-plugins repository in R1", re.I), "retains retired ADR-0064 sites deferral (violates ADR-0068)"),
+    (re.compile(r"features/content-filtering/sites"), "references retired in-monorepo `features/content-filtering/sites/` plugin directory (violates ADR-0068)"),
 ]
 R1_RETIRED_SPEC_GATES = R2_ONLY_GATES | {"CMT-01", "JRN-01"}
 # Explicit REQs defined in docs/02 that remain R2-or-later / Premium-only or optional until after DSS 2027.
@@ -565,8 +567,8 @@ def check_r1_walls(root: Path) -> dict[str, Any]:
                 if p1.startswith(p2) or p2.startswith(p1):
                     errors.append(f"docs/specs/modules.example.yaml: overlapping module paths `{m1}:{p1}` and `{m2}:{p2}`")
 
-    # 4. Active cards & inline -bdd specs: no withdrawn runners/archival instructions
-    negation_re = re.compile(r"\b(?:never|do not|don't|not|no|without)\b", re.I)
+    # 4. Active cards & inline -bdd specs: no withdrawn runners/archival/folded-sites instructions
+    negation_re = re.compile(r"\b(?:never|do not|don't|not|no|without|zero|forbid|forbidden|absence|reject)\b", re.I)
     for tid, tdata in sorted({**planned, **active_bdd}.items()):
         rel = tdata["path"].relative_to(root)
         text = tdata["raw"]
@@ -578,6 +580,41 @@ def check_r1_walls(root: Path) -> dict[str, Any]:
                     continue
                 errors.append(f"{rel} ({tid}): {desc}")
                 break
+
+    # 4b. ADR-0068: et/unpolar/unpolar-sites active in R1 (X & Instagram only) with singular github.com/bajor/unpolar-site-releases
+    for sites_tid in ("036a", "036b", "036d", "036e", "036f", "036g", "045"):
+        if sites_tid not in planned:
+            errors.append(f"docs/r1-delivery/tasks/: R1 sites card `{sites_tid}` must be active (`Planned`), not Deferred/missing (ADR-0068)")
+        elif planned[sites_tid].get("repository") != "et/unpolar/unpolar-sites":
+            errors.append(f"{planned[sites_tid]['path'].relative_to(root)} ({sites_tid}): expected `repository: et/unpolar/unpolar-sites` (ADR-0068)")
+    for r2_sites_tid in ("080", "081", "082", "082a"):
+        if r2_sites_tid in planned:
+            errors.append(f"{planned[r2_sites_tid]['path'].relative_to(root)} ({r2_sites_tid}): imported-sites card must remain Deferred to R2+ (ADR-0055, ADR-0068)")
+
+    plural_releases_re = re.compile(r"\bunpolar-sites" + r"-releases\b")
+    for scan_dir in (root / "docs", root / "agents", root / ".agents"):
+        if not scan_dir.exists():
+            continue
+        for p in sorted(scan_dir.rglob("*")):
+            if not p.is_file() or p.suffix not in {".md", ".yaml", ".yml", ".json", ".py"}:
+                continue
+            rel = p.relative_to(root)
+            if rel == Path(".agents/skills/verify-unpolar-architecture/scripts/verify_architecture.py"):
+                continue
+            txt = p.read_text(encoding="utf-8", errors="replace")
+            if plural_releases_re.search(txt):
+                errors.append(f"{rel}: uses plural `unpolar-sites" + "-releases` instead of `github.com/bajor/unpolar-site-releases`")
+
+    for spec_rel in ("docs/specs/modules.example.yaml", "docs/specs/steps.example.yml"):
+        sp = root / spec_rel
+        if sp.exists() and "features/content-filtering/sites" in sp.read_text(encoding="utf-8"):
+            errors.append(f"{spec_rel}: retains retired `features/content-filtering/sites/` path (violates ADR-0068)")
+
+    skill_next_path = root / ".agents/skills/implement-next-r1-ticket/SKILL.md"
+    if skill_next_path.exists():
+        sk_txt = skill_next_path.read_text(encoding="utf-8")
+        if "et/unpolar/unpolar-sites" not in sk_txt or "github.com/bajor/unpolar-site-releases" not in sk_txt:
+            errors.append(".agents/skills/implement-next-r1-ticket/SKILL.md: missing `et/unpolar/unpolar-sites` or `github.com/bajor/unpolar-site-releases` entry")
 
     # 5. Active docs/r1-delivery/, AGENTS.md, agents/**, and docs/20-enforcement.md walls
     for md_rel in [
@@ -603,6 +640,18 @@ def check_r1_walls(root: Path) -> dict[str, Any]:
         if re.search(r"\btethered over USB\b", txt, re.I):
             errors.append(f"{rel}: requires USB-only tethering (violates ADR-0065 USB or LAN)")
         if rel.parts[0] == "agents":
+            if "Deferred to R2" in txt and rel == Path("agents/unpolar-sites/AGENTS.md"):
+                errors.append(f"{rel}: still marked Deferred to R2 (violates ADR-0068)")
+            if "features/content-filtering/sites" in txt and rel in {
+                Path("agents/unpolar/AGENTS.md"),
+                Path("agents/unpolar-sites/AGENTS.md"),
+            }:
+                for m in re.finditer(r"features/content-filtering/sites", txt):
+                    raw_prefix = txt[max(0, m.start() - 60) : m.start()]
+                    sentence_prefix = re.split(r"(?:[.;!?]|\n\s*\n)", raw_prefix)[-1]
+                    if not negation_re.search(re.sub(r"\s+", " ", sentence_prefix)):
+                        errors.append(f"{rel}: references non-negated `features/content-filtering/sites` (violates ADR-0068)")
+                        break
             if "verify_performance_sync.py" in txt and "--branch-safe" not in txt:
                 errors.append(
                     f"{rel}: references `verify_performance_sync.py` without `--branch-safe` feature-branch rule"

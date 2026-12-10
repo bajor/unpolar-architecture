@@ -1,63 +1,124 @@
-# AGENTS.md: et/unpolar/unpolar-sites (Deferred to R2 by ADR-0064)
+# AGENTS.md: et/unpolar/unpolar-sites
 
-> **Deferred to R2 ([ADR-0064](../../docs/adr/0064-architecture-review-hardening.md)):**
-> For R1, the two bundled site plugins (`x` and `instagram`) live directly inside
-> `et/unpolar/unpolar` under `features/content-filtering/sites/`. A separate
-> `et/unpolar/unpolar-sites` repository is created in R2 only if imported-site
-> document publishing needs an independent public repository.
+This repository holds unpolar's site plugins (`architecture section 6`,
+`ADR-0038`, `ADR-0062`, `ADR-0068`): the versioned `SitePlugin` contract
+package (`packages/contract/`, `@unpolar/sites-contract`, `packages/contract/VERSION`)
+and the bundled R1 site plugins (`plugins/x` and `plugins/instagram`) with
+their `plugin.json` manifests and synthetic DOM fixtures. `et/unpolar/unpolar`
+pins each release tarball over HTTPS from `github.com/bajor/unpolar-site-releases`
+in `package.json` and `pnpm-lock.yaml`; this repository depends on no other
+unpolar repository.
 
-This template covers unpolar's site plugins and published site documents
-(architecture section 6, ADR-0038): the `SitePlugin` contract, the bundled
-plugins with their `plugin.json`, the site-document format with its validator,
-conformance fixtures and engine, and the documents in `documents/` that the
-app links to on entire.com. Once extracted in R2+, the product pins a tag of it
-in `pnpm-lock.yaml` and builds the plugins into its signed extension; this
-repository depends on no other unpolar repository.
+Imported site documents, the site-document schema/validator/conformance
+fixtures (`SITE-02`, `REQ-IMPORTED-SITES`), the site-document engine,
+`documents/`, `plugins/youtube`, and minus/collection controls are **deferred
+to R2+ (`ADR-0055`, `ADR-0058`, `ADR-0062`, `ADR-0068`)** and must never be
+added in R1.
 
-- TypeScript `strict` with `noUncheckedIndexedAccess` and
-  `exactOptionalPropertyTypes`; ESLint strict-type-checked with
-  `noInlineConfig`. The validator and the selector grammar are pure functions.
-- A plugin supplies DOM knowledge only, through the `SitePlugin` contract:
-  page matching, which elements are items, each item's bounded text, its
-  identity and revision, a snapshot hook for virtualized elements, and the
-  anchors where the host dims an item and (in R2+ Premium) places its minus
-  control. Never add
-  messaging, storage, presentation, inference, settings or timing logic to a
-  plugin; the product's host owns all of it (ADR-0038).
-- Bound extraction to the item text byte cap before building a large string.
-  Never extract author names, handles, avatars, profile links, timestamps or
-  engagement counts; the plugin fixtures assert it (PRIV-01).
-- A plugin's identity is written once, in its `plugin.json`: `SiteId`, name,
-  literal `https` match patterns and what it reads. No `<all_urls>` and no
-  wildcard host (SITE-01). Changing a plugin's patterns or reads widens what
-  the extension reads, so it is a protected change here and again in the
-  product when the pin moves.
-- The site-document format is defined in architecture section 6; the schema,
-  limits and grammar here implement it, and its conformance fixtures hold one
-  valid example and one refusal per rule, each naming the field and the limit.
-  The product's Swift validator must pass the same fixtures (SITE-02). Never
-  loosen a limit to admit a document.
-- No document's text is ever evaluated, compiled or injected as code, in the
-  engine or anywhere else: no `eval`, `new Function`, `Blob` or `data:` script
-  URL, `executeScript` with document text, or dynamic import (SITE-02).
-- A published document in `documents/` validates, extracts at least one item
-  from its own synthetic fixture page and holds no prose except its name. It
-  carries no question, answer, threshold or hiding rule: the user writes the
-  filters (REQ-AGENCY).
-- Fixtures are synthetic DOM. Never commit captured page text, real posts,
-  screenshots of real accounts or user content.
-- Never write inline lint or type suppressions (`eslint-disable`, `LINT-01`,
-  replacing `CMT-01` per ADR-0064); keep comments brief and limited to
-  non-obvious invariants or `ponytail` markers. Tag
-  every test that covers a requirement with its REQ ID; the product's TRACE-01
-  reads those tags at the pinned commit.
-- Before any push (if extracted as a standalone repository in R2+), run every
-  verification skill in `.agents/skills/`, including
-  `.agents/skills/verify-performance-sync/SKILL.md` whenever any script bundle
-  cap (`PERF-04`), selector budget, or extraction performance bound changed,
-  updating `github.com/bajor/unpolar-performance` if out of sync before
-  pushing (task `036d`). The advisory `architecture-diagram` skill re-renders
-  `docs/diagrams/architecture.svg` from the workspace manifests when run on
-  demand or nightly (`DIAG-01`, ADR-0064). Never hand-edit the SVG.
-- Report what you did not verify. The Safari journeys run in the product, so a
-  plugin change is not verified in Safari until the product moves its pin.
+## Hard R1 Guardrails (NEVER VIOLATE)
+
+- **Zero R2+ scope in R1:** never add `SiteDocument` schemas, validators,
+  engines, `documents/`, `plugins/youtube`, or collection/minus controls in R1.
+- **DOM knowledge only & zero consumer coupling:** a plugin exposes page
+  matching, item discovery, bounded text-source extraction, identity/revision,
+  a virtualized snapshot hook, and presentation anchors (`SitePlugin` plus
+  `EmptyText` / `Degraded`); never add messaging (`browser.*`, `chrome.*`),
+  storage, network (`fetch`), presentation, inference, settings, timing, or
+  references to `unpolar` or `unpolar-inference` (`ADR-0038`).
+- **Protect `plugin.json` & literal `https` patterns:** declare `SiteId`,
+  name, literal `https` match patterns, `canonicalDomainAliases` (e.g.,
+  `{"twitter.com": "x.com"}` on `x`), and `reads` once in `plugin.json`. Zero
+  `<all_urls>`, zero wildcard hosts, and zero `optional_host_permissions`
+  (`SITE-01`).
+- **Scope & `EmptyText` vs `Degraded` (`ADR-0064`):** `plugins/x` matches
+  `x.com`, `mobile.x.com`, `www.x.com`, and `twitter.com` (canonical alias
+  `x.com`). `plugins/instagram` scopes R1 to Home feed and single-post
+  permalinks (excluding Explore/Profile grids) and emits `EmptyText` for valid
+  captionless posts rather than `Degraded`.
+- **Always bump `packages/contract/VERSION`:** any breaking or schema change to
+  `packages/contract/**` or `SitePlugin` must increment
+  `packages/contract/VERSION` so the next `main` release bumps `MAJOR`
+  (`REL-02`).
+- **No-author extraction & bounds (`BUDGET-04`):** bound extracted text to
+  `1,200` Unicode chars / `2,400` UTF-8 bytes (`item_text_byte_cap`) before
+  building large strings. Never extract author names, handles, avatars, profile
+  links, timestamps, or engagement counts; plugin fixtures assert this
+  (`SITE-01`, `REQ-NO-COLLECTION`).
+- **Synthetic fixtures only (`HYG-01`):** commit only synthetic EN+PL DOM
+  fixtures. Never commit real captured posts, screenshots of real accounts, or
+  user data.
+- **No dynamic code & zero suppressions (`LINT-01`):** never use `eval`, `new
+  Function`, `Blob` or `data:` script URLs, dynamic imports, or inline lint/type
+  suppressions (`eslint-disable`, `@ts-ignore`, `@ts-expect-error`,
+  `--no-verify`). Keep comments brief for non-obvious invariants or `ponytail`
+  markers.
+- **Keep `core.hooksPath` unset:** install `.githooks/*` through untracked
+  `.git/hooks/*` wrappers chaining `entire hooks git` cleanly (`ADR-0067`).
+- **Live orchestrator (`ADR-0067`):** `et/unpolar/unpolar-architecture` stays
+  permanently live for specs and cross-repo coordination.
+
+## Engineering, CI/CD, and Releases
+
+- **Tooling:** pnpm TypeScript workspace (`strict`, `noUncheckedIndexedAccess`,
+  `exactOptionalPropertyTypes`), ESLint strict-type-checked (`noInlineConfig`),
+  Vitest (`BDD-01` tests tagged with `@task-<ID>` and `REQ-*` IDs), and
+  `fast-check` (`PROP-01`).
+- **Protected paths (`POL-01` / `PKG-01` / `SKL-02`):** `packages/contract/**`,
+  `plugins/**/plugin.json`, `package.json`, `pnpm-lock.yaml`,
+  `pnpm-workspace.yaml`, `tsconfig*.json`, `eslint.config.*`, `Makefile`,
+  `licenses.yaml`, `.buildkite/**`, `.githooks/**`, `skills.lock.json`,
+  `.agents/skills/**`, `AGENTS.md`, `CLAUDE.md`, `.claude/settings.json`,
+  `LICENSE`, and `NOTICE`.
+- **CI/CD (`linux-small`, `bajor/buildkite-pipelines#v1.6.0`):** Buildkite runs
+  `check-fast`, `secrets` + `repo-hygiene` (`HYG-01`), `policy-gate` (`POL-01`),
+  `check-full` (`make check`), `contract-version-check`, and advisory/nightly
+  `arch-diagram` (`DIAG-01`).
+- **Releases (`REL-02` -> `github.com/bajor/unpolar-site-releases`):** every
+  green merge to `main` changing shipped paths (`packages/contract/**`,
+  `plugins/**`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`,
+  `tsconfig*.json`) tags `vMAJOR.MINOR.0` (`MAJOR` iff
+  `packages/contract/VERSION` rose, `MINOR` otherwise; docs-only merges tag
+  nothing), packs deterministic `unpolar-sites-v<MAJOR>.<MINOR>.0.tgz` (`pnpm
+  pack`, excluding `devDependencies` and test fixtures), emits `SHA256SUMS` and
+  `release.json` (including `req_tags` for offline `TRACE-01` in `unpolar`),
+  fast-forward mirrors `main` + tag read-only to
+  `github.com/bajor/unpolar-site-releases`, and publishes the immutable GitHub
+  Release. Never move, delete, or reuse a tag, and never name consumers here.
+
+## Entire and Verification Skills
+
+- Run `entire status --json` and `entire agent-help <command>` before trail
+  operations; capture is enabled and checkpoint push is manual.
+- Before every push, run every local verification skill in `.agents/skills/`
+  once added by its card:
+  - `.agents/skills/verify-sites-contract/SKILL.md` (`verify_sites_contract.py
+    all`, task `036e`): **mandatory before every push** — checks contract
+    `VERSION` parity, `SITE-01` `plugin.json` schema, `PURE-01` purity, R1 scope
+    (no R2 leaks / `LINT-01` suppressions), and zero consumer coupling.
+  - `.agents/skills/verify-performance-sync/SKILL.md`
+    (`verify_performance_sync.py all --branch-safe` on feature branches; strict
+    `verify_performance_sync.py all` on `main`, task `036d`): **mandatory before
+    every push** when `packages/contract/**`, `plugins/**/plugin.json`,
+    extraction window constants (`1200`/`2400`), or `PERF-04` caps change —
+    never pin unmerged feature-branch SHAs into `github.com/bajor/unpolar-performance`;
+    update `unpolar-performance` via `refresh-limits` (`source_commits["unpolar-sites"]`)
+    immediately after merging to `main` and verify with strict
+    `verify_performance_sync.py all` before pushing `main`.
+  - Vendored generic skills (`skills.lock.json`, `SKL-01`, `036a` + `036f`):
+    `simplicity-and-reuse` before trails, `test-unit-review` on test edits.
+  - Advisory/nightly: `architecture-diagram` (`make check-arch-diagram`, task
+    `036b`, `DIAG-01`); never hand-edit generated SVG diagrams.
+- This repository writes no `PERF-12` device performance reports or `HIST-01`
+  history (`P01a`); Safari journeys run in `et/unpolar/unpolar` when a
+  maintainer moves the `@unpolar/sites` pin. Report what you did not verify.
+
+## Commands
+
+| Command | Use |
+|---|---|
+| `make bootstrap` | Install pnpm workspace dependencies and untracked `.git/hooks/*` wrappers |
+| `make check-fast` | Pre-commit checks: format, strict lint (`LINT-01`), `PURE-01`, `SITE-01`, `SKL-01`, `LIC-01`, `OSS-01` |
+| `make check` | Pre-push checks: `TYPE-01`, Vitest EN+PL fixtures (`BDD-01`), `fast-check` (`PROP-01`), `BUDGET-04`, `pnpm pack` dry-run |
+| `make check-all` | Full suite plus `verify-sites-contract` and `verify-performance-sync --branch-safe` |
+| `make check-arch-diagram` | Advisory `DIAG-01` architecture diagram render and freshness check (`036b`) |
+| `make skills-sync REF=<commit>` | Sync vendored generic skills from `github.com/bajor/skills` (`skills.lock.json`) |

@@ -20,8 +20,8 @@ high-level orchestrator per `ADR-0067`; `et/unpolar/unpolar` pins it in
 
 Respect R1 scope rules at all times:
 - Inference-only Free R1 (`ADR-0055`, `ADR-0058`, `ADR-0062`, `ADR-0063`, `ADR-0064`,
-  `ADR-0065`, `ADR-0066`, `ADR-0067`): no collection, redaction, iCloud sync,
-  imported sites, model import, training, or `optional_host_permissions`.
+  `ADR-0065`, `ADR-0066`, `ADR-0067`, `ADR-0068`): no collection, redaction,
+  iCloud sync, imported sites, model import, training, or `optional_host_permissions`.
 - Never process `Deferred`, `Withdrawn`, or `Merged` cards as standalone work.
   Implement each card's companion `<ID>-bdd-*.md` inline behavioral spec inside the
   card's own PR via native tests (`Swift Testing` `@Test`, `Vitest`, `XCUITest`).
@@ -74,19 +74,22 @@ Respect R1 scope rules at all times:
    | `et/unpolar/unpolar-architecture` | `et/unpolar/unpolar-architecture` | `.` (workspace root) | Live orchestrator (Group A `001`–`005`, `026c`, Day-1 `017a`, handoffs, ADRs) |
    | `et/unpolar/unpolar` | `et/unpolar/unpolar` | `../unpolar-app` (if `../unpolar` is website) | Product monorepo; verify `entire://.../et/unpolar/unpolar` |
    | `et/unpolar/unpolar-inference` | `et/unpolar/unpolar-inference` | `../unpolar-inference` | Decision engine (`DecisionKit`, `bench/`) |
+   | `et/unpolar/unpolar-sites` | `et/unpolar/unpolar-sites` | `../unpolar-sites` | Bundled R1 site plugins (`SitePlugin` contract + `x` & `instagram`) |
    | `github.com/bajor/skills` | `bajor/skills` or `bajor/agents` | `../skills` | Generic skills (GitHub PR workflow) |
    | `github.com/bajor/unpolar-inference-releases` | `bajor/unpolar-inference-releases` | `../unpolar-inference-releases` (or `gh release`) | Public GitHub Releases host for `llama.cpp` XCFrameworks and bundled R1 models |
+   | `github.com/bajor/unpolar-site-releases` | `bajor/unpolar-site-releases` | `../unpolar-site-releases` (or `gh release`) | Public GitHub Releases host for immutable `@unpolar/sites` tarballs, `SHA256SUMS`, and `release.json` (singular `site`) |
    | `github.com/bajor/unpolar-performance` | `bajor/unpolar-performance` | `../unpolar-performance` | Limits & reports page (GitHub Pages) |
    | `github.com/bajor/unpolar` | `bajor/unpolar` | `../unpolar` | Public website (not the product monorepo!) |
    | `github.com/bajor/buildkite-pipelines` | `bajor/buildkite-pipelines` | `../buildkite-pipelines` | Shared CI pipeline checks |
 
-   For dual-repository cards whose `repository` is `et/unpolar/unpolar` or
-   `et/unpolar/unpolar-inference` while publishing artifacts to or verifying
-   against a sibling repository (`061b`/`061d`/`062`/`065` <-> `github.com/bajor/unpolar`,
-   `P03c`/`066g`/`P03d`/`066i` <-> `github.com/bajor/unpolar-performance`,
+   For dual-repository cards whose `repository` is `et/unpolar/unpolar`,
+   `et/unpolar/unpolar-inference`, or `et/unpolar/unpolar-sites` while
+   publishing artifacts to or verifying against a sibling repository (`061b`/`061d`/`062`/`065` <-> `github.com/bajor/unpolar`,
+   `P03c`/`066g`/`P03d`/`066i`/`036d` <-> `github.com/bajor/unpolar-performance`,
    `066c`/`069`/`071`/`078`/`078b`/`071a` <-> `github.com/bajor/unpolar-inference-releases`,
+   `036a`/`036g`/`045`/`037`/`045a`/`063`/`P16` <-> `github.com/bajor/unpolar-site-releases`,
    `072a`/`078c` <-> `et/unpolar/unpolar-inference`,
-   and `P01`/`P03`/`008`/`011`/`066l` reading `et/unpolar/unpolar-architecture` / `github.com/bajor/skills` / `github.com/bajor/buildkite-pipelines`), locate and verify
+   and `P01`/`P03`/`008`/`011`/`036a`/`036f`/`066l` reading `et/unpolar/unpolar-architecture` / `github.com/bajor/skills` / `github.com/bajor/buildkite-pipelines`), locate and verify
    **both** checkouts/remotes before editing.
 
    For each candidate checkout in `../*` or `../../*`:
@@ -98,7 +101,7 @@ Respect R1 scope rules at all times:
      `gh repo view <owner/repo>`).
    - If the remote **exists**, clone it into the sibling folder one level up (`../<dir>`).
    - If the remote **does not exist** yet and the card requires explicit owner
-     authorization to create a repository (e.g. `P01`, `066c`), **stop**, record
+     authorization to create a repository (e.g. `P01`, `036a`, `066c`), **stop**, record
      `state: blocked` with the required authorization in `HANDOFF.md`, and ask the user.
 4. Inside the target checkout, read its root `AGENTS.md` (and any nested `AGENTS.md` in
    touched paths), run `git status --short --branch` and `git fetch origin`, and preserve
@@ -168,8 +171,8 @@ Respect R1 scope rules at all times:
      `unpolar-performance` and local gates/hooks pass), then sync local `main`.
 6. Record the full merged commit SHA on `main` and the trail/PR URL.
    For dual-repository cards that write to two repositories (e.g. `061b`,
-   `061d`, `062`, `065`, `066c`, `071`, `078b`, `P03c`, `066g`): merge/publish
-   the upstream/producer artifact repository first (e.g. GitHub Release or
+   `061d`, `062`, `065`, `036a`, `036g`, `045`, `066c`, `071`, `078b`, `P03c`, `066g`): merge/publish
+   the upstream/producer artifact repository first (e.g. GitHub Release to `bajor/unpolar-site-releases` / `bajor/unpolar-inference-releases` or
    `bajor/unpolar-performance` report), then merge the primary `et/unpolar/*`
    change referencing that immutable SHA/tag. If the secondary publish succeeds
    and the primary merge fails, record `state: blocked` (with the already-merged

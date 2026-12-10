@@ -12,8 +12,9 @@ merged_into: "045a"
 **[inline behavioral spec, 2026-12-10 UTC]** Merged into card `045a` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `045a`'s PR rather than as a separate blocking PR.
 
 **[user requirement, 2026-12-08 UTC]** Verify with behavioral tests that
-[045a](045a-bundle-x-plugin.md) bundles both plugins from
-`features/content-filtering/sites/` and their protected `sites` entries in
+[045a](045a-bundle-x-plugin.md) bundles both plugins from the pinned
+`github.com/bajor/unpolar-site-releases` release (`@unpolar/sites` in
+`package.json` / `pnpm-lock.yaml`) and their protected `sites` entries in
 `modules.yaml`, starts both on by default, reading nothing until Safari allows
 each site, and reports broken extraction as `Degraded` separately from
 `EmptyText`, under the [inline test protocol](../bdd-follow-ups.md). Journeys run
@@ -48,25 +49,27 @@ excluded from Release by `SITE-01`/`REL-01`.)
   then the popup shows the site as `NeedsSafariAccess` with its switch on, and no
   post text is read.
 
-- **B6.** Given a stored off for the site, when a catalog update lands in
-  `features/content-filtering/sites/`, then the site remains off in both the
-  popup and the app and reads no text.
+- **B6.** Given a stored off for the site, when a catalog update lands via a
+  bumped `@unpolar/sites` pin, then the site remains off in both the popup and
+  the app and reads no text.
 
 ## Architecture checks
 
 - **A1.** Given the regenerated manifest, when SITE-01 runs, then it holds no
   `<all_urls>`, no `optional_host_permissions`, and no host outside the site
   catalog.
-- **A2.** Given a `sites` entry naming a missing plugin directory under
-  `features/content-filtering/sites/`, when `make check-fast` runs, then
-  `SITE-01` fails naming the entry.
+- **A2.** Given a `sites` entry naming a missing plugin in the pinned
+  `@unpolar/sites` package, when `make check-fast` runs, then `SITE-01` fails
+  naming the entry.
 - **A3.** Given the commit under test, when GEN-01 regenerates the site catalog
   and the manifest's content-script entries, then they equal the committed
-  files, and both plugins' entries come from their protected
-  `features/content-filtering/sites/*/plugin.json` files alone.
+  files, and both plugins' entries come from the pinned `@unpolar/sites`
+  package's `plugin.json` files alone (with zero local
+  `features/content-filtering/sites/` directory).
 - **A4.** Given the change's diff, when Buildkite `policy-gate` runs on it,
-  then `plugin.json` and the `modules.yaml` `sites` field are reported
-  protected (`POL-01`), so the build waits for a maintainer.
+  then `package.json` / `pnpm-lock.yaml` (`@unpolar/sites` pin) and the
+  `modules.yaml` `sites` field are reported protected (`POL-01`), so the build
+  waits for a maintainer.
 
 ## Seeded deviations
 
@@ -77,7 +80,7 @@ On disposable branches:
 - Report `On` while the plugin finds no post on supported markup: B3 fails.
 - Turn either site off when Safari does not allow its host: B5 fails.
 - Add a host or `optional_host_permissions` to the manifest by hand: A1 fails.
-- Drop `SITE-01`'s check that `features/content-filtering/sites/` contains each
+- Drop `SITE-01`'s check that the pinned `@unpolar/sites` package contains each
   `sites` entry's plugin: A2 fails.
 
 ## Acceptance

@@ -49,7 +49,7 @@ steps:
       - shared/tokens/**
       - website/**
       - licenses.yaml
-      - features/content-filtering/sites/**/plugin.json
+      - shared/contracts/sites/catalog.json
     command: make check-website
     timeout_in_minutes: 10
 
@@ -155,7 +155,7 @@ steps:
           queue: macos-26-medium
         timeout_in_minutes: 20
         artifact_paths: "build/results/content-filtering/**/*"
-      - label: "content-filtering: typescript module-check, bundled site plugins (x, instagram) and fixtures (TYPE-01 TEST-01 PROP-01 PERF-06 SITE-01)"
+      - label: "content-filtering: typescript module-check, plugin host fixtures with pinned plugins (x, instagram) (TYPE-01 TEST-01 PROP-01 PERF-06 SITE-01)"
         command: make module-check MODULE=content-filtering LANG=typescript
         timeout_in_minutes: 20
         artifact_paths: "build/results/content-filtering/**/*"

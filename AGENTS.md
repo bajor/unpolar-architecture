@@ -107,8 +107,11 @@ on `main`), rather than writing unmerged feature-branch SHAs into
 `unpolar-performance`.
 The page restates this architecture, which wins when they differ. The reports of the product and inference
 repositories are gate PERF-12, which R1 cards P01a, P03c and 066g deliver
-(066h waits with the training repository); this repository writes none,
-because it measures nothing. The same site publishes the owner's weekly plan
+(066h waits with the training repository); `et/unpolar/unpolar-sites` runs
+`verify-performance-sync` (`036d`) and writes no `PERF-12` device performance
+report chain because plugin bundle-size and runtime impact are measured in
+`unpolar` (whose `perf-report` notes `github.com/bajor/unpolar-site-releases`
+pin moves), and this repository writes none because it measures nothing. The same site publishes the owner's weekly plan
 to the talk, <https://bajor.github.io/unpolar-performance/plan.html>, and the
 measured trajectory of section 34,
 <https://bajor.github.io/unpolar-performance/postep.html>: when a card of the

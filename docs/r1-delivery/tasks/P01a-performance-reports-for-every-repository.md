@@ -30,16 +30,15 @@ change.
 **[design choice]** This card gives `unpolar-performance` one performance
 chain per repository; cards P03c and 066g then give the product and inference
 repositories their `perf-report` skills right after each is created (`066h` for
-`unpolar-training` waits for R2+ per `ADR-0055`). For R1, bundled site plugins live inside `et/unpolar/unpolar`
-(separate `unpolar-sites` is deferred to R2+, ADR-0064); a sites repository
-writes no performance record anyway, and plugins are measured in the product
-that pins or bundles them, by PERF-04's byte caps on the built extension and by the
-`perf-check` workloads that run them. The architecture repository gets no
-chain either: it measures nothing, and its limits are explained on the same
-site by its `refresh-limits` skill. Card P03c runs after P01a, and 066g runs
-after P01a in `unpolar-inference` (`066h` is deferred to R2+ with
-`unpolar-training`; each implements its inline `-bdd` spec directly inside its
-own PR per ADR-0064).
+`unpolar-training` waits for R2+ per `ADR-0055`). `et/unpolar/unpolar-sites`
+is active from the start of R1 (`ADR-0068`), writes no performance record
+anyway, and plugins are measured in the product that pins them (`unpolar`), by
+PERF-04's byte caps on the built extension and by the `perf-check` workloads
+that run them. The architecture repository gets no chain either: it measures
+nothing, and its limits are explained on the same site by its `refresh-limits`
+skill. Card P03c runs after P01a, and 066g runs after P01a in `unpolar-inference`
+(`066h` is deferred to R2+ with `unpolar-training`; each implements its inline
+`-bdd` spec directly inside its own PR per ADR-0064).
 
 ## Terms
 
@@ -160,9 +159,9 @@ In `github.com/bajor/unpolar-performance`:
    these sections, in this order, and no other:
    - `## Path`: at most 8 tagged bullets that tell, in the order it
      happened, what the range did to performance and why, citing commits
-     and row IDs, naming any pin the range moved (`DecisionKit` tag, or
-     sites package once extracted in R2+) and every budget-cited record the
-     range added; or "None".
+     and row IDs, naming any pin the range moved (`DecisionKit` tag or
+     `@unpolar/sites` release tag from `github.com/bajor/unpolar-site-releases`)
+     and every budget-cited record the range added; or "None".
    - `## Changes`: every commit of the range, oldest first: its short SHA,
      its subject and its Entire checkpoint ID when it has one; what it
      changed and why, from its message, diff and checkpoint, tagged
@@ -255,9 +254,9 @@ In `github.com/bajor/unpolar-performance`:
 6. **Per-repo sync metadata (`data/meta.json`).** Add an optional map
    `source_commits` alongside `source_commit` (which remains
    `unpolar-architecture`'s SHA for backward compatibility) so `unpolar`
-   (`P03d`) and `unpolar-inference` (`066i`) record and check their own
-   repo-local synced commit SHAs without resolving an `unpolar-architecture`
-   SHA in their git histories.
+   (`P03d`), `unpolar-inference` (`066i`), and `unpolar-sites` (`036d`) record
+   and check their own repo-local synced commit SHAs without resolving an
+   `unpolar-architecture` SHA in their git histories.
 
 ## Verification and evidence
 

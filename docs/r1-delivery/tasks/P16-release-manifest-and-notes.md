@@ -7,12 +7,13 @@ status: Planned
 ---
 # P16. Assemble each release from component versions and changelogs
 
-**[user requirement, 2026-11-18; amended 2026-12-06 by ADR-0055 and 2026-12-09 by ADR-0064]**
-Assemble each R1 release from all changed components in `et/unpolar/unpolar`
-(including R1 site plugins under `features/content-filtering/sites/`) and the
-pinned `DecisionKit` release from `et/unpolar/unpolar-inference`. List their
-versions and artifacts in one release manifest and combine their changelog
-entries into the release notes. (Training pipeline entries enter only in R2+.)
+**[user requirement, 2026-11-18; amended 2026-12-06 by ADR-0055, 2026-12-09 by ADR-0064, and 2026-12-10 by ADR-0068]**
+Assemble each R1 release from all changed components in `et/unpolar/unpolar`,
+the pinned `@unpolar/sites` release (`github.com/bajor/unpolar-site-releases`)
+from `et/unpolar/unpolar-sites`, and the pinned `DecisionKit` release from
+`et/unpolar/unpolar-inference`. List their versions and artifacts in one
+release manifest and combine their changelog entries into the release notes.
+(Training pipeline entries enter only in R2+.)
 
 ## Read first
 
@@ -39,7 +40,9 @@ entries into the release notes. (Training pipeline entries enter only in R2+.)
    the app and its version and build, every component in the release with its
    version, source commit and whether it changed since that app's previous
    release, and every artifact with its SHA-256. The manifest also records the
-   DecisionKit tag and model import contract `VERSION`, and the source of each
+   DecisionKit tag and model import contract `VERSION`, the pinned
+   `@unpolar/sites` release tag, source commit, `SitePlugin` `VERSION`, and
+   tarball SHA-256 (`github.com/bajor/unpolar-site-releases`), and the source of each
    bundled model artifact: the inference-repository tag that produced R1
    `pico-t` (card 071,
    [ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)), or the

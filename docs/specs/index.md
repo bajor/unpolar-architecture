@@ -21,13 +21,16 @@ examples unchanged into R1.
 - [Nightly pipeline](nightly.example.yml), [release pipeline](release.example.yml)
   and [model-artifact pipeline](model-artifact.example.yml): section 24.1;
   each passes the Buildkite pipeline schema validator.
-- [Site plugin manifest](plugin.example.json) and [generated site catalog](site-catalog.example.json): R1 bundled `plugin.json` and `shared/contracts/sites/catalog.json` shapes, [section 6](../06-plugin-architecture.md#site-plugins).
+- [Sites repository Buildkite pipeline](sites-pipeline.example.yml): section 20.9 and section 24; passes the Buildkite pipeline schema validator.
+- [Site plugin manifest](plugin.example.json) and [generated site catalog](site-catalog.example.json): R1 bundled `plugin.json` (in `et/unpolar/unpolar-sites`, `plugins/<id>/plugin.json`) and generated `shared/contracts/sites/catalog.json` (in `et/unpolar/unpolar`, `GEN-01`) shapes, [section 6](../06-plugin-architecture.md#site-plugins).
 - [Site document](site-document.example.json): the shape a user pastes to
   import a site in R2+, [section 6](../06-plugin-architecture.md#the-site-document).
-  The app decodes it strictly, so a real document carries no other key. Once
-  extracted in R2+, the machine-readable format and its conformance fixtures
-  live in `et/unpolar/unpolar-sites` ([ADR-0038](../adr/0038-site-plugins-repository.md),
-  deferred for R1 by [ADR-0064](../adr/0064-architecture-review-hardening.md)).
+  The app decodes it strictly, so a real document carries no other key. In R2+,
+  the machine-readable format, validator, engine, `documents/`, and conformance
+  fixtures are added to `et/unpolar/unpolar-sites`
+  ([ADR-0038](../adr/0038-site-plugins-repository.md),
+  [ADR-0055](../adr/0055-inference-only-until-dss-2027.md),
+  [ADR-0068](../adr/0068-sites-repository-in-r1-and-github-releases.md)).
 - [Skills lock](skills.lock.example.json): section 21.
 - [Performance budgets and caps](budgets.example.yaml): section 29.3; the
   product's peak handler footprint caps and budgets.

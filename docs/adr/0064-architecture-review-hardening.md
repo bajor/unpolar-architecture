@@ -2,12 +2,12 @@
 type: ADR
 status: Accepted
 amends: "0019, 0027, 0034, 0038, 0045, 0046, 0052, 0053, 0055, 0056, 0057, 0058, 0060, 0061, 0062 and 0063 (architecture review hardening)"
-amended_by: "0065 (one required mobile floor device), 0067 (live unpolar-architecture orchestrator, HTTPS binary/model hosting, locked 1200/2400 window, pre-push verification skill)"
+amended_by: "0065 (one required mobile floor device), 0067 (live unpolar-architecture orchestrator, HTTPS binary/model hosting, locked 1200/2400 window, pre-push verification skill), 0068 (reverse unpolar-sites folding sub-clause of decision 16; restore et/unpolar/unpolar-sites in R1 via github.com/bajor/unpolar-site-releases)"
 ---
 # ADR-0064: Architecture review hardening — runtime, Safari, scope and verification fixes
 
-**Amended on 2026-12-10 by [ADR-0065](0065-single-mobile-floor-device.md), [ADR-0066](0066-three-ios-nine-macos-questions.md), and [ADR-0067](0067-live-architecture-orchestrator-and-pre-r1-hardening.md):**
-`33.4` closed on `floor-ipad` (`iPad Air M3`, eliminating the physical `floor iPhone Air` requirement), domain filters allow up to `3` iOS/iPadOS and `9` macOS questions, and `unpolar-architecture` stays permanently live while R1 assets publish via `github.com/bajor/unpolar-inference-releases`.
+**Amended on 2026-12-10 by [ADR-0065](0065-single-mobile-floor-device.md), [ADR-0066](0066-three-ios-nine-macos-questions.md), [ADR-0067](0067-live-architecture-orchestrator-and-pre-r1-hardening.md), and [ADR-0068](0068-sites-repository-in-r1-and-github-releases.md):**
+`33.4` closed on `floor-ipad` (`iPad Air M3`, eliminating the physical `floor iPhone Air` requirement), domain filters allow up to `3` iOS/iPadOS and `9` macOS questions, `unpolar-architecture` stays permanently live while R1 engine assets publish via `github.com/bajor/unpolar-inference-releases`, and `et/unpolar/unpolar-sites` is restored from the start of R1 strictly for `x` and `instagram` via `github.com/bajor/unpolar-site-releases` (reversing only the `unpolar-sites` folding sub-clause of decision 16).
 
 ## Context
 

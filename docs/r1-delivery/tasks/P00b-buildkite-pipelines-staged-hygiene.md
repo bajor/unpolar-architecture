@@ -12,7 +12,7 @@ status: Planned
 `checks/repo-hygiene.sh` and `checks/secrets.sh` scanned only `HEAD`, and
 `secrets.sh` downloaded `gitleaks` via `curl` into an ephemeral `mktemp -d` on
 every run. Releasing `v1.6.0` with cached `gitleaks` and `--staged` checks
-unblocks fast, offline-capable `pre-commit` enforcement in `066c` and `011`.
+unblocks fast, offline-capable `pre-commit` enforcement in `036a`, `066c`, and `011`.
 
 ## Read first
 

@@ -2,11 +2,14 @@
 type: ADR
 status: Proposed
 amends: "0019 (all product code in one monorepo), 0028 (where bundled plugins live and where their identity is written) and 0035 (item 8, publishing no documents, and where the site-document engine lives)"
-amended_by: "0044 (R1 bundles only x); 0062 (R1 bundles x and instagram); 0064 (R1 plugins folded into et/unpolar/unpolar, separate sites repo deferred to R2)"
+amended_by: "0044 (R1 bundles only x); 0062 (R1 bundles x and instagram); 0064 (R1 plugins folded into et/unpolar/unpolar); 0068 (et/unpolar/unpolar-sites restored in R1 for x and instagram only; immutable HTTPS releases on github.com/bajor/unpolar-site-releases)"
 ---
 # ADR-0038: Site plugins are their own repository, published on entire.com
 
 **Amended on 2026-11-29 by [ADR-0044](0044-r1-bundles-only-x.md):** R1 bundles only `plugins/x`; `plugins/youtube` is a later site with no release scheduled. The text below is kept as decided then.
+
+**Amended on 2026-12-10 by [ADR-0068](0068-sites-repository-in-r1-and-github-releases.md):**
+`et/unpolar/unpolar-sites` is restored from the start of R1 strictly for `SitePlugin` (`VERSION`) and bundled `x` and `instagram` plugins, publishing immutable `vMAJOR.MINOR.0` releases on `github.com/bajor/unpolar-site-releases` consumed over HTTPS in `et/unpolar/unpolar`'s `package.json` / `pnpm-lock.yaml` (zero `features/content-filtering/sites/` in `et/unpolar/unpolar`). Imported site documents, the site-document engine, `documents/`, and `plugins/youtube` remain deferred to R2+.
 
 **Amended on 2026-12-09 by [ADR-0064](0064-architecture-review-hardening.md):**
 for R1, the two bundled plugins (`x` and `instagram`) live inside
@@ -155,7 +158,7 @@ Rejected:
 - ADR-0035 item 8 is decided, the engine moves to the sites repository, and the
   import preview's statement changes; REQ-IMPORTED-SITES is reworded to match.
 - The gate catalog gains stage `S` and
-  [section 20.9](../20-enforcement.md#209-the-sites-repository-deferred-to-r2-by-adr-0064). Plugin and
+  [section 20.9](../20-enforcement.md#209-the-sites-repository). Plugin and
   engine fixture tests, the document validator's fixtures and the published
   documents' checks run there; the host cases of SITE-01, SITE-02, PERF-04,
   PERF-06 and PAIR-01, GEN-01 and the Safari journeys (SMK-01) stay here.

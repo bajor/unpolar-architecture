@@ -34,9 +34,9 @@ Every behavioral check carries `@task-037`; B1 to B5 also carry `@REQ-SITE-CHOIC
   the generator runs, then the fixture catalog lists its `SiteId`, name,
   match patterns and declared reads, and the release catalog is unchanged.
 - **B3.** Given in turn `<all_urls>`, an undeclared host, an orphan plugin
-  directory, a duplicate site ID and a stale generated file, when
-  `make check-fast` runs, then each fails naming the file and the rule
-  (SITE-01, GEN-01).
+  directory, a duplicate site ID, an `entire://` or untagged `@unpolar/sites`
+  pin, and a stale generated file, when `make check-fast` runs, then each fails
+  naming the file and the rule (`SITE-01`, `PIN-01`, `GEN-01`).
 - **B4.** Given a catalog that gains a fixture site, when the regenerated
   entry is read, then it declares scope only and carries no activation
   state or default, because `filter-settings` alone owns the site choice.
@@ -47,10 +47,12 @@ Every behavioral check carries `@task-037`; B1 to B5 also carry `@REQ-SITE-CHOIC
 
 - **A1.** Given the extension and app sources at the commit under test, when
   they are scanned for match patterns and site IDs, then each one they use
-  comes from the generated catalog.
-- **A2.** Given a change that adds a host to a `sites` entry, when the
-  protected-path policy check runs on it, then the build waits for a
-  maintainer (POL-01).
+  comes from the generated catalog derived from the pinned `@unpolar/sites`
+  package (`github.com/bajor/unpolar-site-releases`).
+- **A2.** Given a change that updates `@unpolar/sites` in `package.json` /
+  `pnpm-lock.yaml` or adds a host to a `sites` entry, when the protected-path
+  policy check runs on it, then the build waits for a maintainer (`POL-01`,
+  `PKG-01`).
 - **A3.** Given the release configuration, when its manifest and resources
   are inspected, then they hold no fixture host, fixture catalog or test
   route of task 020a (REL-01).

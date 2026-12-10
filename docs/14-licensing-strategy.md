@@ -44,9 +44,15 @@ basal's conformance fixtures), and LIC-01 runs over each repository's own
 register
 ([section 20.7](20-enforcement.md#207-the-training-repository),
 [section 20.8](20-enforcement.md#208-the-inference-repository),
+[section 20.9](20-enforcement.md#209-the-sites-repository),
 [ADR-0036](adr/0036-separate-training-repository.md),
-[ADR-0037](adr/0037-inference-repository.md)). The status rules and the
-approved list below are the same for both and are defined only here.
+[ADR-0037](adr/0037-inference-repository.md),
+[ADR-0038](adr/0038-site-plugins-repository.md),
+[ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md)); the sites
+repository (`et/unpolar/unpolar-sites`) keeps its own `licenses.yaml` in the
+same shape for its TypeScript workspace and bundled plugin fixtures. The status
+rules and the approved list below are the same for all repositories and are
+defined only here.
 
 **[verified 2026-11-11 UTC]** Every model, tool, dataset and corpus the
 architecture names, checked against its license file, model card or dataset

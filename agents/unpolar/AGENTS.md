@@ -22,7 +22,8 @@ REL-01; never import later-release modules to implement an earlier milestone.
 - **Zero imported sites or broad host access:** never add `SiteDocument` import UI, `optional_host_permissions`, or `<all_urls>` in R1 (`ADR-0064`).
 - **No handler footguns:** never use SQLite WAL, asynchronous `MetricKit` on hot paths, `Data(contentsOf:)` on model weights, or private `App-Prefs:` URLs inside `.appex`.
 - **No direct architecture edits:** `docs/architecture/` is synced read-only from `unpolar-architecture` via `architecture.lock.json`; update `unpolar-architecture` first (`ADR-0067`).
-- **No Hugging Face writes in R1:** release downloads read GitHub Releases (`github.com/bajor/unpolar-inference-releases`) and read-only HF sources (`ADR-0067`).
+- **No Hugging Face writes in R1:** release downloads read GitHub Releases (`github.com/bajor/unpolar-inference-releases` and `github.com/bajor/unpolar-site-releases`) and read-only HF sources (`ADR-0067`, `ADR-0068`).
+- **Never put site plugin code in `unpolar`:** zero `features/content-filtering/sites/` directory; bundled `x` and `instagram` plugins live exclusively in `et/unpolar/unpolar-sites` and arrive via immutable HTTPS tarball pins from `github.com/bajor/unpolar-site-releases` in `package.json` and `pnpm-lock.yaml` (`ADR-0068`).
 - **Zero suppressions or fake checks:** never add `swiftlint:disable`, `eslint-disable`, `# noqa`, `# type: ignore`, stubbed tests, or `--no-verify`.
 
 ## Before you change anything
@@ -86,13 +87,18 @@ REL-01; never import later-release modules to implement an earlier milestone.
   R2 (REQ-USER-MODELS).
 - Domain decisions are written once, in Swift. TypeScript extracts page text,
   applies presentation commands and relays messages. It does not decide.
-- In R1, bundled site plugins (`x` and `instagram`, ADR-0062) live under
-  `features/content-filtering/sites/` inside this repository (ADR-0064;
-  re-extractable to `et/unpolar/unpolar-sites` if R2 imported-site publishing
-  needs it). Register them through `sites` in `modules.yaml`. The host keeps
-  every plugin inert until the background says its site is on, and turning a
-  site off reveals what it dimmed (SITE-01). Never add `<all_urls>`,
-  `optional_host_permissions` in R1, a host outside the site catalog or a
+- Bundled site plugins (`x` and `instagram`, `ADR-0062`) live in
+  `et/unpolar/unpolar-sites` (`ADR-0038`, `ADR-0068`) and arrive as an immutable
+  HTTPS release tarball from `github.com/bajor/unpolar-site-releases` pinned in
+  `package.json` and `pnpm-lock.yaml` (`PIN-01`, `OSS-01`, never `entire://` and
+  never locally under `features/content-filtering/sites/`). Register bundled
+  plugins through `sites` in `modules.yaml`; `tools/repo gen-sites` generates
+  `shared/contracts/sites/catalog.json` and manifest entries from the installed
+  package's `plugin.json` (`GEN-01`). Pin bumps remain protected and blocked for
+  a maintainer (`POL-01`, `PKG-01`, `ADR-0052`). The host keeps every plugin
+  inert until the background says its site is on, and turning a site off reveals
+  what it dimmed (`SITE-01`). Never add `<all_urls>`,
+  `optional_host_permissions` in R1, a host outside the site catalog, or a
   second list of sites.
 - Use domain types and enums so invalid states cannot be constructed.
 - Never write lint or type suppressions (`swiftlint:disable`, `eslint-disable`,
@@ -150,8 +156,9 @@ REL-01; never import later-release modules to implement an earlier milestone.
    by its card:
    - `.agents/skills/verify-r1-boundaries/SKILL.md` (`verify_r1_boundaries.py all`,
      task `P03e`): **mandatory before every push** — verifies R1 scope leaks,
-     read-only `docs/architecture/` parity against `architecture.lock.json`,
-     `FILTER-01`, `DEV-01`, and `LINT-01`.
+     absence of local `features/content-filtering/sites/` plugin code, HTTPS-only
+     `github.com/bajor/unpolar-site-releases` pin, read-only `docs/architecture/`
+     parity against `architecture.lock.json`, `FILTER-01`, `DEV-01`, and `LINT-01`.
    - `.agents/skills/verify-performance-sync/SKILL.md`
      (`verify_performance_sync.py all --branch-safe` on feature branches; strict
      `verify_performance_sync.py all` on `main`, task `P03d`): **mandatory

@@ -95,11 +95,11 @@ modules:
     requirements: [REQ-REVEAL-PRECEDENCE, REQ-LOCAL-INFERENCE, REQ-EFFICIENCY, REQ-SITE-CHOICE, REQ-IMPORTED-SITES, REQ-RUNTIME-PROMPTS, REQ-USER-FILTERS, REQ-DETERMINISTIC-INFERENCE]
     release: R1
     device_perf: true
-    # For R1, bundled plugins live under features/content-filtering/sites/
-    # inside et/unpolar/unpolar (ADR-0064 decision 16; separate unpolar-sites
-    # deferred to R2). Each plugin's name, match patterns, canonical domain
-    # aliases and reads live in its protected plugin.json. R1 bundles x and
-    # instagram (ADR-0062). gen-sites reads them directly (GEN-01).
+    # R1 bundled plugins (x and instagram, ADR-0062) live in et/unpolar/unpolar-sites
+    # and are pinned as an immutable HTTPS tarball from
+    # github.com/bajor/unpolar-site-releases in package.json / pnpm-lock.yaml
+    # (ADR-0038, ADR-0068). gen-sites reads each listed plugin's plugin.json
+    # from the installed package into shared/contracts/sites/catalog.json (GEN-01).
     sites:
       - id: x
         release: R1
@@ -156,7 +156,7 @@ modules:
     extra_inputs:
       - platform/apple/shared/legal/**
       - licenses.yaml
-      - features/content-filtering/sites/**/plugin.json
+      - shared/contracts/sites/catalog.json
     requirements: []
     release: R1
     device_perf: false

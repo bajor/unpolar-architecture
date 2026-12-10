@@ -37,7 +37,9 @@ product code (`HANDOFF.md` anti-drift priority).
      first-party code, entitlement, or manifest containing forbidden R2/Premium
      constructs in R1 (`CloudKit`, `CKContainer`, `StoreKit`, `NLTagger` in app
      code, `optional_host_permissions`, `<all_urls>`, `MetricKit` in `.appex`,
-     `App-Prefs:` private URLs, or `SQLITE_OPEN_WAL` in `.appex`).
+     `App-Prefs:` private URLs, or `SQLITE_OPEN_WAL` in `.appex`), on any
+     forbidden local `features/content-filtering/sites/` plugin directory or
+     manifest, or on any `entire://` `@unpolar/sites` pin (`ADR-0068`).
    - **Read-only architecture lock check (`arch-lock`):** verify `docs/architecture/`
      matches `architecture.lock.json` cleanly via `tools/repo sync-architecture --check`
      (created in `P01`), failing on any direct hand edit inside
@@ -62,10 +64,11 @@ fixtures, no external Gherkin runner):
   already passes against `P01`'s `architecture.lock.json`) returns exit `0` and
   `Overall: PASS (total_errors=0)`.
 - **B2.** Seeded negative proofs on disposable fixture copies: adding
-  `import CloudKit`, `optional_host_permissions`, `MetricKit` in an `.appex`
-  fixture, a direct edit inside `docs/architecture/`, or `# type: ignore`
-  each make `verify_r1_boundaries.py all` exit non-zero (`FAIL`) naming the
-  violating file and rule.
+  `import CloudKit`, `optional_host_permissions`, a forbidden local
+  `features/content-filtering/sites/` plugin manifest, an `entire://`
+  `@unpolar/sites` pin, `MetricKit` in an `.appex` fixture, a direct edit inside
+  `docs/architecture/`, or `# type: ignore` each make `verify_r1_boundaries.py
+  all` exit non-zero (`FAIL`) naming the violating file and rule.
 - **A1.** `.agents/skills/verify-r1-boundaries/SKILL.md` is registered in
   `verification_skills` (`SKL-02` / `POL-01`) and documented in root
   `AGENTS.md`.

@@ -2,7 +2,7 @@
 type: ADR
 status: Proposed
 amends: "section 2.0 (scope until June 2027), section 25.4 (release matrix), ADR-0034 (R1 scope), ADR-0035, ADR-0043, ADR-0051 (deferred), ADR-0036 (the iOS trim moves to the inference repository)"
-amended_by: "0058 (Premium collection/training), 0059 (deferred sync scope), 0062 (R1 bundles X and Instagram), 0063 (no iCloud sync in R1), 0064 (storage window in UTF-8 bytes/chars), 0065 (single mobile floor device), 0066 (3 iOS / 9 macOS questions), 0067 (locked 1200/2400 window, live unpolar-architecture, HTTPS artifact hosting)"
+amended_by: "0058 (Premium collection/training), 0059 (deferred sync scope), 0062 (R1 bundles X and Instagram), 0063 (no iCloud sync in R1), 0064 (storage window in UTF-8 bytes/chars), 0065 (single mobile floor device), 0066 (3 iOS / 9 macOS questions), 0067 (locked 1200/2400 window, live unpolar-architecture, HTTPS artifact hosting), 0068 (et/unpolar/unpolar-sites in R1 via github.com/bajor/unpolar-site-releases)"
 ---
 # ADR-0055: Until DSS 2027, unpolar is an inference project
 
@@ -10,9 +10,10 @@ amended_by: "0058 (Premium collection/training), 0059 (deferred sync scope), 006
 [ADR-0063](0063-icloud-syncs-only-collected-data.md),
 [ADR-0064](0064-architecture-review-hardening.md),
 [ADR-0065](0065-single-mobile-floor-device.md),
-[ADR-0066](0066-three-ios-nine-macos-questions.md), and
-[ADR-0067](0067-live-architecture-orchestrator-and-pre-r1-hardening.md):** R1 bundles both X and
-Instagram, has no iCloud sync, uses a locked `1,200`-char / `2,400`-B storage window (`min_post_token_allowance: 600`), qualifies on `floor-mobile` + `floor-mac`, allows `3` iOS / `9` macOS questions, keeps `unpolar-architecture` permanently live, and hosts R1 engine/model assets on `github.com/bajor/unpolar-inference-releases`.
+[ADR-0066](0066-three-ios-nine-macos-questions.md),
+[ADR-0067](0067-live-architecture-orchestrator-and-pre-r1-hardening.md), and
+[ADR-0068](0068-sites-repository-in-r1-and-github-releases.md):** R1 bundles both X and
+Instagram (authored in `et/unpolar/unpolar-sites` and pinned from `github.com/bajor/unpolar-site-releases`), has no iCloud sync, uses a locked `1,200`-char / `2,400`-B storage window (`min_post_token_allowance: 600`), qualifies on `floor-mobile` + `floor-mac`, allows `3` iOS / `9` macOS questions, keeps `unpolar-architecture` permanently live, and hosts R1 engine/model assets on `github.com/bajor/unpolar-inference-releases`.
 
 **Amended on 2026-12-06 UTC by [ADR-0058](0058-premium-collection-and-training.md):**
 collection and fine-tuning are Premium-only product features in R2 or later.

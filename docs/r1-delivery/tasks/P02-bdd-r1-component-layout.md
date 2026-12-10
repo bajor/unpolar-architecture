@@ -46,14 +46,16 @@ Every behavioral check carries `@task-P02`.
 ## Architecture checks
 
 - **A1.** Given `modules.yaml`, when its modules are listed, then it includes
-  R1 `content-filtering` (with folded R1 site plugins under
-  `features/content-filtering/sites/`) and `model-management` under
+  R1 `content-filtering` (plugin host only; zero local site plugin code,
+  because `x` and `instagram` live in `et/unpolar/unpolar-sites` and arrive via
+  `github.com/bajor/unpolar-site-releases`) and `model-management` under
   `target_release: R1`, and excludes `training`, `training-export`,
-  `feedback-collection`, `device-sync`, `decision-runtime` (lives in
-  `et/unpolar/unpolar-inference`), and any separate `site-plugins` repository
-  in R1 (`REL-01`, [ADR-0036](../../adr/0036-separate-training-repository.md),
+  `feedback-collection`, `device-sync`, and `decision-runtime` (lives in
+  `et/unpolar/unpolar-inference`) (`REL-01`,
+  [ADR-0036](../../adr/0036-separate-training-repository.md),
   [ADR-0037](../../adr/0037-inference-repository.md),
-  [ADR-0064](../../adr/0064-architecture-review-hardening.md)).
+  [ADR-0064](../../adr/0064-architecture-review-hardening.md),
+  [ADR-0068](../../adr/0068-sites-repository-in-r1-and-github-releases.md)).
 - **A2.** Given `tools/repo/`, the `Makefile` and the root lock files, when
   OWN-01 classifies them, then each belongs to the `root` set and to no
   module.

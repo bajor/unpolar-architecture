@@ -1,9 +1,12 @@
 ---
 type: ADR
 status: Proposed
-amended_by: "0035, 0038, 0041 (every site is on by default) and 0044 (R1 bundles only x); 0062 (R1 bundles x and instagram)"
+amended_by: "0035, 0038, 0041 (every site is on by default), 0044 (R1 bundles only x), 0062 (R1 bundles x and instagram), 0068 (R1 plugins live in et/unpolar/unpolar-sites, pinned via github.com/bajor/unpolar-site-releases)"
 ---
 # ADR-0028: Site plugins and per-site choice
+
+**Amended on 2026-12-10 by [ADR-0068](0068-sites-repository-in-r1-and-github-releases.md):**
+bundled R1 plugins (`x` and `instagram`) live exclusively in `et/unpolar/unpolar-sites` and are pinned via `github.com/bajor/unpolar-site-releases`, never under `features/content-filtering/sites/`.
 
 **Amended on 2026-11-29 by [ADR-0041](0041-sites-on-by-default.md):** every supported site is now on by default, including a plugin added by an update; an explicit off is kept.
 

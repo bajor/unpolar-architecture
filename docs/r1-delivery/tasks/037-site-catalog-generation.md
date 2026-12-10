@@ -2,7 +2,7 @@
 id: "037"
 trail: E
 repository: et/unpolar/unpolar
-depends_on: ["036a", "020a"]
+depends_on: ["036g", "020a"]
 status: Planned
 ---
 # 037. Implement the site catalog and manifest generator
@@ -18,11 +18,21 @@ status: Planned
 
 ## Deliver
 
-1. Bundle the pinned Public Suffix List snapshot (`public_suffix_list.dat`,
+1. Pin the initial `@unpolar/sites` release (`v1.0.0`, contract-only release
+   published in `036g`) in `package.json` and `pnpm-lock.yaml` via its immutable
+   HTTPS tarball URL on `github.com/bajor/unpolar-site-releases` and SRI hash
+   (zero `entire://` credentials in CI, `OSS-01`, `ADR-0068`). Introduce
+   `tools/repo check-pins` (`PIN-01`, later extended for `DecisionKit` in `072a`)
+   validating that `package.json` and `pnpm-lock.yaml` pin an immutable
+   `vMAJOR.MINOR.0` release on `github.com/bajor/unpolar-site-releases` matching
+   `SHA256SUMS` / `release.json` and a tag on `unpolar-sites` `main` (failing on
+   `entire://`, branch URLs, `file:`, or mismatched hashes).
+2. Bundle the pinned Public Suffix List snapshot (`public_suffix_list.dat`,
    recorded in `licenses.yaml` under `LIC-01`) and implement `tools/repo gen-sites`
-   from live `sites` entries in `modules.yaml`
-   and the local plugins' `features/content-filtering/sites/<id>/plugin.json`
-   files into `shared/contracts/sites/catalog.json` ([example](../../specs/site-catalog.example.json), recording each pattern's
+   from live `sites` entries in `modules.yaml` and each listed plugin's
+   `plugin.json` inside the installed `@unpolar/sites` package (never from a
+   local `features/content-filtering/sites/` directory) into
+   `shared/contracts/sites/catalog.json` ([example](../../specs/site-catalog.example.json), recording each pattern's
    canonical `RegistrableDomain` from the bundled PSL snapshot and applying
    `canonicalDomainAliases` such as `{"twitter.com": "x.com"}`) and the
    Manifest V3 extension manifest (`"manifest_version": 3`,
@@ -31,11 +41,11 @@ status: Planned
    rejecting any `optional_host_permissions` in R1,
    [ADR-0064](../../adr/0064-architecture-review-hardening.md)). Qualify the
    generator with a fixture `plugin.json`; the live catalog stays empty until
-   task 045a bundles `x` and `instagram`
+   task 045a bumps the `@unpolar/sites` pin and bundles `x` and `instagram`
    ([ADR-0062](../../adr/0062-r1-bundles-x-and-instagram.md)).
-2. Validate host patterns, site IDs, plugin ownership and the declared read fields.
+3. Validate host patterns, site IDs, plugin ownership and the declared read fields.
    Do not keep separate manually maintained host/site lists in popup or app code.
-3. Keep the no-implemented-site state explicit during development. Do not add
+4. Keep the no-implemented-site state explicit during development. Do not add
    placeholder live hosts or advertise an unfinished plugin as working.
    Preserve task 020a's isolated fixture route: fixture manifests/catalogs are
    test inputs, never additional production hosts or release resources. Qualify
@@ -43,7 +53,8 @@ status: Planned
 
 ## Verification and evidence
 
-Seed `<all_urls>`, an undeclared host, orphan directory, duplicate ID and stale
+Seed `<all_urls>`, an undeclared host, orphan directory, duplicate ID,
+an `entire://` or untagged `@unpolar/sites` pin (`PIN-01`), and stale
 generated output. The maintained fast check must reject each. Verify that a
 catalog addition defaults on when no choice is stored and preserves any
 stored off (SITE-01). Safari access still gates reading.

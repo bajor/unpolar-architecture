@@ -3,9 +3,12 @@ type: ADR
 status: Proposed
 supersedes: "0044"
 amends: "0028, 0035, 0038, 0042, and 0055 (R1 bundles x and instagram)"
-amended_by: "0064 (X canonical domain alias + mobile.x.com; Instagram Home/permalink scope and EmptyText vs Degraded; R1 sites inside et/unpolar/unpolar)"
+amended_by: "0064 (X canonical domain alias + mobile.x.com; Instagram Home/permalink scope and EmptyText vs Degraded), 0068 (x and instagram live in et/unpolar/unpolar-sites from R1 start via github.com/bajor/unpolar-site-releases)"
 ---
 # ADR-0062: R1 bundles X and Instagram
+
+**Amended on 2026-12-10 by [ADR-0068](0068-sites-repository-in-r1-and-github-releases.md):**
+`x` and `instagram` live exclusively in `et/unpolar/unpolar-sites` from R1 start and reach `et/unpolar/unpolar` via immutable HTTPS releases on `github.com/bajor/unpolar-site-releases`, never under `features/content-filtering/sites/`.
 
 **Amended on 2026-12-09 by [ADR-0064](0064-architecture-review-hardening.md):**
 X declares canonical domain aliasing (`twitter.com` -> `x.com`) and includes

@@ -62,10 +62,10 @@ Instagram fixtures with identical local item IDs:
 
 ## Architecture checks
 
-- **A1.** Given the X and Instagram site plugins and host adapters under
-  `features/content-filtering/sites/`, when `DEP-01` and static isolation checks
-  run, then zero shared mutable state, cross-plugin imports, or unkeyed cache
-  paths exist between X and Instagram.
+- **A1.** Given the X and Instagram plugins pinned from `@unpolar/sites` and
+  host adapters under `features/content-filtering/`, when `DEP-01` and static
+  isolation checks run, then zero shared mutable state, cross-plugin imports,
+  or unkeyed cache paths exist between X and Instagram.
 
 ## Seeded deviations
 

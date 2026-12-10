@@ -2,17 +2,20 @@
 type: ADR
 status: Proposed
 amends: "0037 (decision 3: what a tag of the inference repository is; decision 4: how the product's pin moves; decision 6: the engine peak is a declared bound that every push is measured against) and 0036 (how the training repository's lock moves)"
-amended_by: "0064 (unpolar-pin-bump changed from hourly auto-merge to manual/weekly bumps during R1), 0065 (single mobile floor device), 0067 (HTTPS XCFramework release assets and SwiftPM mirror/fallback)"
+amended_by: "0064 (unpolar-pin-bump changed from hourly auto-merge to manual/weekly bumps during R1), 0065 (single mobile floor device), 0067 (HTTPS XCFramework release assets and SwiftPM mirror/fallback), 0068 (unpolar-sites publishes vMAJOR.MINOR.0 releases on github.com/bajor/unpolar-site-releases in R1 while keeping maintainer-gated POL-01 pin bumps)"
 ---
 # ADR-0052: Engine releases flow into the app on their own, inside hard device limits
 
-**Amended on 2026-12-09–10 by [ADR-0064](0064-architecture-review-hardening.md), [ADR-0065](0065-single-mobile-floor-device.md), and [ADR-0067](0067-live-architecture-orchestrator-and-pre-r1-hardening.md):**
+**Amended on 2026-12-09–10 by [ADR-0064](0064-architecture-review-hardening.md), [ADR-0065](0065-single-mobile-floor-device.md), [ADR-0067](0067-live-architecture-orchestrator-and-pre-r1-hardening.md), and [ADR-0068](0068-sites-repository-in-r1-and-github-releases.md):**
 because `Package.resolved` is in the `root` set and triggers a full build
 plus device runs, `unpolar-pin-bump` (`078c`) changes from an hourly
 auto-merge pipeline to a manual or scheduled weekly bump during R1 (still
 validated by `PIN-01`), qualification uses two floor devices (`floor-mobile` +
-`floor-mac`), and `DecisionKit` release assets mirror via HTTPS to
-`github.com/bajor/unpolar-inference-releases`. The text below is kept as decided then.
+`floor-mac`), `DecisionKit` release assets mirror via HTTPS to
+`github.com/bajor/unpolar-inference-releases`, and `et/unpolar/unpolar-sites`
+publishes immutable `vMAJOR.MINOR.0` releases to
+`github.com/bajor/unpolar-site-releases` in R1 while keeping `@unpolar/sites`
+pin bumps under the `POL-01` maintainer gate. The text below is kept as decided then.
 
 ## Context
 

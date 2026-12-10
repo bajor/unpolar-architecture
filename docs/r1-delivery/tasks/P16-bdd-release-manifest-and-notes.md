@@ -36,8 +36,9 @@ Every behavioral check carries `@task-P16`.
   when both commands run, then that component keeps its version and adds no
   notes.
 - **B3.** Given an artifact without a SHA-256, and one without its pinned
-  tag, contract `VERSION` or model artifact source, when the manifest
-  command runs, then each fails naming the artifact and the missing field.
+  `DecisionKit` / `@unpolar/sites` tag, contract `VERSION` or model artifact
+  source, when the manifest command runs, then each fails naming the artifact
+  and the missing field.
 - **B4.** Given the same inputs, when both commands run twice, then the two
   manifests and the two notes are byte-identical.
 - **B5.** Given a fixture derived artifact (`pico-t`) and a fixture model used
