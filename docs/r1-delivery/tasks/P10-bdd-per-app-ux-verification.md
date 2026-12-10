@@ -7,25 +7,25 @@ verifies: "P10"
 status: Merged
 merged_into: "P10"
 ---
-# P10-bdd. Gherkin scenarios for P10: Per-app UX verification
+# P10-bdd. Behavioral spec for P10: Per-app UX verification
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `P10` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `P10`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `P10` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `P10`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
-merged task [P10](P10-per-app-ux-verification.md) gave each app a UX skill
-that fails unjustified custom controls, lost focus, hidden actions and
-divergent interactions in the right app's report, under the
-[follow-up protocol](../bdd-follow-ups.md).
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that
+[P10](P10-per-app-ux-verification.md) gives each app a UX skill that fails
+unjustified custom controls, lost focus, hidden actions and divergent
+interactions in the right app's report, under the
+[inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task P10](P10-per-app-ux-verification.md) and the sources its Read first
   lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-P10`.
+Every behavioral check carries `@task-P10`.
 
 - **B1.** Given a disposable branch with a custom toggle that has no
   `UX-DECISIONS.md` entry, when a fresh session runs `ios-app-ux` and
@@ -41,11 +41,11 @@ Every scenario carries `@task-P10`.
 - **B4.** Given a justified custom control with its `UX-DECISIONS.md`
   entry, and the unmodified shells, when the skills run, then both pass
   (`@agent`).
-- **B5.** Given a disposable branch without the statistics screen, when the
-  skill runs, then the report lists statistics as not present, never as
-  passing (`@agent`).
+- **B5.** Given an R1 screen need that has not yet been built in the shell
+  (such as filter editor before `074`), when the skill runs, then the report
+  lists that need as not present, never as passing (`@agent`).
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given `platform/apple/ios/.agents/skills/ios-app-ux/` and
   `platform/apple/macos/.agents/skills/macos-app-ux/`, when GEN-01 and

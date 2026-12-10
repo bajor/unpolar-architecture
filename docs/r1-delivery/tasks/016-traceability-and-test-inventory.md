@@ -22,11 +22,11 @@ status: Planned
    under the approved bootstrap policy. Do not require unshipped R2 tests, or
    inference tests before group I ships them.
 2. Collect real native test tags/inventory (`@task-<ID>` and `REQ-*` in Swift
-   Testing `@Test`, Vitest, pytest and XCUITest; no external Gherkin `.feature`
-   runner in R1 per ADR-0064) and compare removal against the merge base.
-   Make protected changes visible instead of silently accepting a smaller suite.
-   Connect removed-test results to task 013's existing POL-01 block and verify
-   an actual removed test requires maintainer approval.
+   Testing `@Test`, Vitest, pytest and XCUITest native test suites) and
+   compare removal against the merge base. Make protected changes visible
+   instead of silently accepting a smaller suite. Connect removed-test results
+   to task 013's existing POL-01 block and verify an actual removed test
+   requires maintainer approval.
 3. Expose the maintained repository check used both locally and by the unconditional
    CI traceability step. Preserve explicit failure on malformed/unreadable inputs.
 

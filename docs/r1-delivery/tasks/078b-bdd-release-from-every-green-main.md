@@ -7,25 +7,26 @@ verifies: "078b"
 status: Merged
 merged_into: "078b"
 ---
-# 078b-bdd. Gherkin scenarios for 078b: A release from every green main
+# 078b-bdd. Behavioral spec for 078b: A release from every green main
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `078b` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `078b`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `078b` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16) and [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md). Implement the `B*`/`A*` behavioral tests directly inside card `078b`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-12-04 UTC]** Show with Gherkin scenarios that the
-merged task [078b](078b-release-from-every-green-main.md) tags a DecisionKit
-release from each green merge that changes a shipped path, raises MAJOR
-exactly when the contract rises, and never releases without device entries,
-under the [follow-up protocol](../bdd-follow-ups.md).
+**[user requirement, 2026-12-04 UTC]** Verify with behavioral tests that
+[078b](078b-release-from-every-green-main.md) tags a DecisionKit release from
+each green merge that changes a shipped path, publishes zipped `llama.cpp`
+XCFrameworks + SHA-256 checksums to the immutable `https://` release store
+(`ADR-0067`), raises MAJOR when the contract rises, and never releases without
+device entries, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 078b](078b-release-from-every-green-main.md) and the sources its Read
   first lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-078b`.
+Every behavioral check carries `@task-078b`.
 
 - **B1.** Given a merge that keeps `contract/VERSION` and changes
   `Sources/**`, when the release step runs with every gate passing, then it
@@ -34,15 +35,16 @@ Every scenario carries `@task-078b`.
   runs, then it tags the next MAJOR.
 - **B3.** Given a merge that changes only `docs/`, when the release step
   runs, then it makes no tag.
-- **B4.** Given a merged tree with no passing PERF-11 entry from the floor
-  iPad, when the release step runs, then it makes no tag and REL-02 names the
+- **B4.** Given a merged tree with no passing `PERF-11` entry from
+  `floor-mobile` (iPad Air M3, [ADR-0065](../../adr/0065-single-mobile-floor-device.md)),
+  when the release step runs, then it makes no tag and `REL-02` names the
   device.
 - **B5.** Given a release tag, when `decisions release-info` runs twice, then
   both outputs are identical and name the tag, the source commit, the
   contract `VERSION`, the binary digests, the history entry and the chart
   index.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given the release step, when its configuration is read, then it
   names no consuming repository or pipeline

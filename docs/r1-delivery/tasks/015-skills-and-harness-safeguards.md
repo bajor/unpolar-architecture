@@ -23,8 +23,7 @@ Task P03 already vendors the locked skills and generates their discovery links.
    preserving personal MCP, auth, capture, upload and model-spend settings.
 2. Where task P14 recorded that trail creation does not run Git hooks, add the
    pre-tool safeguard that runs `make check-fast` before `entire trail create`,
-   for each harness that can intercept the command (`P13` withdrawn by
-   ADR-0064).
+   for each harness that can intercept the command.
 3. Add local R1 verification guidance only for existing commands; later features
    extend it under protected-path review (`POL-01`, ADR-0064). Full-model
    performance skill drafts are not R1 prerequisites.

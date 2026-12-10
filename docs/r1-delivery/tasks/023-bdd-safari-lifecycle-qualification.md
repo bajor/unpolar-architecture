@@ -7,46 +7,50 @@ verifies: "023"
 status: Merged
 merged_into: "023"
 ---
-# 023-bdd. Gherkin scenarios for 023: Safari lifecycle qualification
+# 023-bdd. Behavioral spec for 023: Safari lifecycle qualification
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `023` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `023`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `023` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `023`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
-merged task [023](023-safari-lifecycle-qualification.md) rests the R1
-activation and freshness design on observed Safari behavior, including the
-macOS side-by-side and cached-background cases, under the
-[follow-up protocol](../bdd-follow-ups.md).
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that
+[023](023-safari-lifecycle-qualification.md) rests the R1 activation and
+freshness design on observed Safari behavior (macOS side-by-side, cached
+background, concurrent native message delivery, and iOS `windows.WINDOW_ID_NONE`
+handling), with zero `optional_host_permissions` in R1, under the
+[inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 023](023-safari-lifecycle-qualification.md) and the sources its Read
   first lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-023`; B3 to B5 also carry `@REQ-SITE-CHOICE`.
-Each uses the fixture-only canary on task 020a's isolated fixture host.
+Every behavioral check carries `@task-023`; B3 to B5 also carry `@REQ-SITE-CHOICE`.
+Each uses the fixture-only canary on task 020a's isolated fixture host on the
+two required floor devices (`floor-mobile` + `floor-mac`, ADR-0065).
 
-- **B1.** Given each floor device, when the popup opens on the fixture host,
-  then popup access and the reported permission state match the contract of
-  section 6 (`@device`).
-- **B2.** Given an optional host permission that is granted and then
-  revoked, when the canary queries it after each change, then the reported
-  state follows the change (`@device`).
+- **B1.** Given `floor-mobile` and `floor-mac`, when the popup opens on the
+  fixture host, then popup access and `permissions.contains` reporting match
+  the contract of section 6, and `optional_host_permissions` remains absent in
+  the R1 manifest (`@device`).
+- **B2.** Given concurrent native messages dispatched from JS (`sendNativeMessage`)
+  and iOS `windows.WINDOW_ID_NONE` vs active window IDs, when observed in real
+  Safari, then delivery order/pairing behavior matches section 30.9 item 11
+  (`@device`).
 - **B3.** Given the Mac app beside a visible Safari window, when a site
   switch changes in the app, then the fixture page applies it through the
   mechanism task 003 selected, within that mechanism's bound (`@device`).
 - **B4.** Given a live cached background, when a new tab opens on the
   fixture host, then the tab uses the current state, not the cached one
   (`@device`).
-- **B5.** Given an iPhone and an iPad, when the user returns to Safari from
+- **B5.** Given `floor-mobile`, when the user returns to Safari from
   another app after a change, then the page refreshes through the selected
   mechanism (`@device`).
 - **B6.** Given the containing app is not running, when the fixture host is
   browsed, then the canary behaves as in B1 to B5 (`@device`).
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given each row of the
   [device coverage matrix](../../29-device-performance.md#295-device-coverage),

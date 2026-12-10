@@ -7,31 +7,31 @@ verifies: "P17"
 status: Merged
 merged_into: "P17"
 ---
-# P17-bdd. Gherkin scenarios for P17: iOS and macOS delivery pipelines
+# P17-bdd. Behavioral spec for P17: iOS and macOS delivery pipelines
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `P17` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `P17`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `P17` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `P17`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that the
 merged task [P17](P17-ios-and-macos-delivery.md) delivers each app from one
 sealed payload that every later step verifies, signs only on the release
 queue, and refuses an archive whose device settings differ from
-`distribution`, under the [follow-up protocol](../bdd-follow-ups.md). This
+`distribution`, under the [inline test protocol](../bdd-follow-ups.md). This
 card also covers redirect card 024, the first-submission device eligibility
 that P17 absorbed. The scenarios run the pipelines' commands on fixtures
 and read the pipeline files; installing the TestFlight builds is a
 `@device` scenario under the owner's authorization, and the hosted runs
 and uploads stay recorded evidence of task P17
-([scenario rules](../bdd-follow-ups.md#scenario-rules)).
+([inline test rules](../bdd-follow-ups.md#inline-test-rules)).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task P17](P17-ios-and-macos-delivery.md) and the sources its Read first
   lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-P17`; B2 and B3 also carry
+Every behavioral check carries `@task-P17`; B2 and B3 also carry
 `@REQ-DEVICE-FLOOR`.
 
 - **B1.** Given a sealed fixture payload whose digest differs from its
@@ -57,7 +57,7 @@ Every scenario carries `@task-P17`; B2 and B3 also carry
   manual invocation or a platform release tag from `main` triggers only the
   requested platform pipeline(s), and no trigger fires for an unmerged branch.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given `unpolar-ios-delivery` and `unpolar-macos-delivery`, when
   their steps are read, then signing runs only on the release queue, and no

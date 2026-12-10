@@ -18,8 +18,12 @@ status: Planned
 
 ## Deliver
 
-1. Package versioned R1 documents/summary and render the full texts accessibly,
-   with one initially unticked acceptance control bound to their exact digests.
+1. Author and bundle the canonical versioned English and Polish R1 legal texts
+   (Privacy Policy, Terms of Use, and local-inference AI Notice, incorporating
+   owner-supplied legal identity and contact details) under
+   `platform/apple/legal/` with generated exact digests, and render the full
+   texts accessibly with one initially unticked acceptance control bound to
+   their exact digests.
 2. Compose existing consent transitions for first use, changed documents and
    withdrawal. Withdrawal erases nothing implicitly; task 002's deletion path
    waits with collection ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)).

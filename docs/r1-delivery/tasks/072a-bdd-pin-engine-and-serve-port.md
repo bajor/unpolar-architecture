@@ -7,24 +7,24 @@ verifies: "072a"
 status: Merged
 merged_into: "072a"
 ---
-# 072a-bdd. Gherkin scenarios for 072a: Pin the engine and serve the port
+# 072a-bdd. Behavioral spec for 072a: Pin the engine and serve the port
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `072a` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `072a`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `072a` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `072a`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that the
 merged task [072a](072a-pin-engine-and-serve-port.md) runs inference only
 through the pinned engine and maps in the handler only what its own build
-prepared, under the [follow-up protocol](../bdd-follow-ups.md).
+prepared, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 072a](072a-pin-engine-and-serve-port.md) and the sources its Read
   first lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-072a`; B3 also carries
+Every behavioral check carries `@task-072a`; B3 also carries
 `@REQ-LOCAL-INFERENCE`.
 
 - **B1.** Given a `Package.resolved` that pins DecisionKit at a revision
@@ -41,7 +41,7 @@ Every scenario carries `@task-072a`; B3 also carries
   stays unchanged, nothing is dimmed and the status/toolbar badge asks the user
   to open the app, resuming after launch (SMK-01, MODEL-03, ADR-0064 decision 11).
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given an import of DecisionKit from a module other than
   `model-management`, and an import of `BasalRuntime` from its Domain, when

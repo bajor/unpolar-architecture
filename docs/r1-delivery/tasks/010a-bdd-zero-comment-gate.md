@@ -18,7 +18,7 @@ leaves no first-party file unread, under the
 in disposable clones with the hooks installed and read the generated
 pipeline steps, the local equivalent of the hosted build; the failing
 Buildkite build stays recorded evidence of task 010a
-([scenario rules](../bdd-follow-ups.md#scenario-rules)).
+([scenario rules](../bdd-follow-ups.md#inline-test-rules)).
 
 ## Read first
 

@@ -1,31 +1,30 @@
 ---
 id: "001-bdd"
 trail: A
-repository: et/unpolar/unpolar
+repository: et/unpolar/unpolar-architecture
 depends_on: []
 verifies: "001"
 status: Merged
 merged_into: "001"
 ---
-# 001-bdd. Gherkin scenarios for 001: R1 delivery contract
+# 001-bdd. Behavioral spec for 001: R1 delivery contract
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `001` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `001`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `001` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `001`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that the
 merged task [001](001-r1-delivery-contract.md) left one R1 contract in which
 every obligation has an owner, an acceptance case, a gate and a task, and
-which lets no partial build count as R1, under the
-[follow-up protocol](../bdd-follow-ups.md). The task changed documents only,
-so every scenario reads `docs/architecture/` at the commit under test.
+which lets no partial build count as R1, under the [inline test protocol](../bdd-follow-ups.md). The task changed documents only,
+so every check reads `docs/architecture/` at the commit under test.
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 001](001-r1-delivery-contract.md) and the sources its Read first lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-001`.
+Every behavioral check carries `@task-001`.
 
 - **B1.** Given the R1 portions of the release matrix in section 25.4, when
   each is looked up in the contract, then it names an owning module, an
@@ -40,13 +39,14 @@ Every scenario carries `@task-001`.
 - **B4.** Given an export or training portion, when it is looked up in the
   contract, then it maps to no R1 task and no R1 gate case.
 - **B5.** Given the obligations of group I, when they are looked up, then
-  they are listed apart from the collection obligations and name only the
-  scheduled prebuilt defaults and validated imports as model assets.
+  they are listed apart from R2 collection obligations and name only the
+  scheduled prebuilt defaults (`pico-t`, `basal-omni-pico-Q8_0`) as shipped R1
+  model assets.
 - **B6.** Given a sync portion, when it is looked up in the contract, then
   it maps to Premium collection in R2 and its CFG-01 gate cases
   ([ADR-0059](../../adr/0059-r2-capture-sync-and-free-model-import.md)).
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given the commit under test, when `make check-fast` runs its
   documentation checks, then no link, anchor or REQ reference is broken.

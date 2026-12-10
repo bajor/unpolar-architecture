@@ -5,9 +5,14 @@ repository: et/unpolar/unpolar
 depends_on: ["007"]
 status: Planned
 ---
-# 017a. Verify owner-supplied device-lab and signing-worker readiness
+# 017a. Verify owner-supplied local device-lab and devicectl readiness
 
-**[design choice]** Establish observed prerequisites before their first consumer.
+**[design choice; amended 2026-12-10 by ADR-0067]** Establish observed
+**local** hardware, OS lockfile, and `devicectl` prerequisites before their
+first physical consumer (`P09`, `078a`, `079`). Self-hosted Buildkite
+`device-lab` and `release` workers are split into [task
+017b](017b-buildkite-device-lab-workers.md) so local development and baseline
+qualification never stall on Buildkite agent hosting.
 
 ## Read first
 
@@ -18,32 +23,31 @@ status: Planned
 
 ## Deliver
 
-1. The product owner supplies hardware, approved signing/access and any required
-   worker setup. The executor records each prerequisite as ready or blocked, with
-   its next owner action. Reported availability is not an executed device check.
-2. Verify actual device connections, OS/SDK compatibility, pairing, Developer Mode,
-   GUI session, observed Buildkite queue/tags and exclusive device scheduling.
-   **[verified]** On 2026-11-18 the organization had only hosted `macos-*` and
-   `linux-*` queues (Buildkite MCP); `device-lab` and `release` did not exist.
-3. Verify the isolated release worker's authorized signing route, with no signing
-   secrets on PR workers. Check narrowly permitted kernel-log collection without
-   changing privileges, credentials or personal device settings implicitly.
-4. Use non-product platform canaries now; task 018 adds real app measurements and
-   task P17 proves Store eligibility. Keep identifiers/secrets out of shared evidence.
-5. Qualify the pre-publication executor path to run on the lab Mac as the approved
-   agent user, locally or through already-authorized access. Native runs and CI must
-   acquire the same per-device OS lock on that host; Buildkite concurrency alone
-   cannot exclude a local run. Confirm this identity has the narrowly approved log
-   access. Missing remote/local access is blocked, not permission to set it up.
+1. The product owner supplies the two required physical floor devices (`floor-mobile`
+   = iPad Air M3 per [ADR-0065](../../adr/0065-single-mobile-floor-device.md),
+   and `floor-mac` = MacBook Air M2), USB/network pairing, and local developer
+   signing access. Record each local prerequisite as ready or blocked with its
+   next owner action; reported availability is not an executed check.
+2. Verify actual local connections via `xcrun devicectl list devices` and `xcodebuild
+   -showdestinations`, OS/SDK compatibility, pairing, Developer Mode, active
+   GUI session, and exclusive per-device OS lockfile scheduling on the lab Mac.
+3. Verify the local pre-publication executor path under the approved agent user,
+   Confirming local runs acquire the shared per-device OS lockfile (which Buildkite
+   workers in `017b` will share) and approved kernel/process log collection
+   (`ledger_phys_footprint_peak`) without changing host privileges or personal
+   settings.
+4. Use non-product platform canaries now; task 018 adds runnable app targets,
+   task P09 locks the first local physical baseline, and task 017b separately
+   qualifies self-hosted Buildkite `device-lab` and isolated `release` workers.
+   Keep device identifiers and signing identities out of shared evidence.
 
 ## Verification and evidence
 
-Record preflight results for every required row and demonstrate scheduler exclusion.
-Race a local canary with a CI canary and prove they cannot use the same device
-concurrently. Record the qualified invocation and lock ownership, without secrets.
-Missing access/device rows fail the consuming APL-01, DEV-01 or performance gate;
-an unverified signing worker blocks archive/submission. No substitute simulator
-or different device can fill a required physical row.
+Record local `devicectl` and lockfile canary results for both required floor
+devices and demonstrate mutual exclusion between two concurrent local canary
+invocations acquiring the OS lockfile. Missing local access/device rows block
+local physical baselines (`P09`), while Buildkite CI `device-lab` / signing-worker
+rows live in `017b`. No simulator can fill a required physical row.
 
 ## Stop conditions
 
@@ -52,8 +56,8 @@ broaden root access, expose signing credentials or change the supported devices.
 
 ## Acceptance
 
-Accept when every required device, development-signing and pre-publication execution
-prerequisite for task 018 is ready. Record the independent release-signing-worker
-status even if blocked; that blocker stops tasks P17/063, not development-only app
-work. Those tasks refresh signing/worker checks on their actual candidates instead
-of treating this early inventory as current release evidence.
+Accept when both local floor devices (`floor-mobile`, `floor-mac`), local
+development signing, and the shared OS per-device lockfile canary are ready
+for `P09`. Record any pending Buildkite `device-lab` / `release` worker items
+as delegated to [task 017b](017b-buildkite-device-lab-workers.md) (which gates
+`P17`, `078a`, `079`, and `063`, not `P09` or `018`).

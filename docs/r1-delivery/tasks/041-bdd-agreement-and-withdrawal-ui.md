@@ -7,26 +7,25 @@ verifies: "041"
 status: Merged
 merged_into: "041"
 ---
-# 041-bdd. Gherkin scenarios for 041: Agreement and withdrawal UI
+# 041-bdd. Behavioral spec for 041: Agreement and withdrawal UI
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `041` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `041`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `041` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `041`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that the
 merged task [041](041-agreement-and-withdrawal-ui.md) presents one agreement
 bound to the packaged documents, and that nothing collects under missing,
-declined, outdated or withdrawn authorization, under the
-[follow-up protocol](../bdd-follow-ups.md).
+declined, outdated or withdrawn authorization, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 041](041-agreement-and-withdrawal-ui.md) and the sources its Read
   first lists
 - [Agreement flow](../../31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-041` and `@REQ-INFORMED-CONSENT`, B8 also
+Every behavioral check carries `@task-041` and `@REQ-INFORMED-CONSENT`, B8 also
 `@REQ-SITE-CHOICE`, and B10 `@REQ-SENSITIVE-BY-DEFAULT`. (B11 to B13
 `@REQ-COLLECTION-CHOICE` and collected-row deletion are deferred to R2+ Premium
 by ADR-0055 and ADR-0058.) Journeys drive the app through the accessibility
@@ -67,7 +66,7 @@ tree and read authorization from the extension's native handler.
   [ADR-0064](../../adr/0064-architecture-review-hardening.md)). (Earlier B11 to
   B13 collection-choice scenarios belong to R2+ Premium under ADR-0058.)
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given the packaged documents, when their digests are compared with
   those the agreement binds, then they match (LEGAL-01).

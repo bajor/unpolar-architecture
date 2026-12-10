@@ -22,9 +22,7 @@ status: Planned
 2. Implement SIZE-01 over owned hand-written files. Mark vendored third-party
    files `linguist-vendored` and generated files `linguist-generated` in
    `.gitattributes`, and add `.gitattributes` to
-   `tools/repo/protected-paths.yaml` (task 010a / CMT-01 was withdrawn by
-   [ADR-0064](../../adr/0064-architecture-review-hardening.md) in favor of
-   LINT-01 suppression bans).
+   `tools/repo/protected-paths.yaml` (LINT-01 enforcement).
 3. Configure the linters to reject inline suppressions (`swiftlint:disable`,
    `eslint-disable`, `# noqa`, `# type: ignore`, `# pyright: ignore`; LINT-01)
    while permitting docstrings, `ponytail` markers and FFI safety notes, and

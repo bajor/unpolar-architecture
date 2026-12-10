@@ -7,25 +7,24 @@ verifies: "013"
 status: Merged
 merged_into: "013"
 ---
-# 013-bdd. Gherkin scenarios for 013: Protected paths and merge safeguards
+# 013-bdd. Behavioral spec for 013: Protected paths and merge safeguards
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `013` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `013`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `013` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `013`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that the
 merged task [013](013-protected-paths-and-merge-gates.md) classifies every
 protected path and lock file from one policy file, so the implementation
-agent cannot approve or bypass a protected change, under the
-[follow-up protocol](../bdd-follow-ups.md).
+agent cannot approve or bypass a protected change, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 013](013-protected-paths-and-merge-gates.md) and the sources its
   Read first lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-013` and runs the protected-path policy check
+Every behavioral check carries `@task-013` and runs the protected-path policy check
 on a fixture diff.
 
 - **B1.** Given one changed file under each pattern of
@@ -40,7 +39,7 @@ on a fixture diff.
 - **B4.** Given a change that touches no protected path, when the policy
   check runs, then it reports nothing, and the build needs no maintainer.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given a fixture policy file with one added pattern, when the
   policy check runs on a diff under it, then the file is reported with no

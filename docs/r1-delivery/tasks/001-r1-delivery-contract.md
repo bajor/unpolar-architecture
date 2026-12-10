@@ -1,8 +1,8 @@
 ---
 id: "001"
 trail: A
-repository: et/unpolar/unpolar
-depends_on: ["P16"]
+repository: et/unpolar/unpolar-architecture
+depends_on: []
 status: Planned
 ---
 # 001. Define the executable R1 delivery contract
@@ -23,11 +23,13 @@ status: Planned
 2. Specify bootstrap gate introduction: a check precedes its consuming feature;
    partial foundation builds do not claim full R1 readiness. Final release checks
    require the complete R1 scope even when an omitted module would select no tests.
-3. Reconcile the eight large bootstrap areas with this task decomposition. State
+3. Reconcile the bootstrap and R1 areas with this task decomposition across
+   repositories (`et/unpolar/unpolar-architecture` holds Group A specification
+   cards `001`–`005` and `026c`, synced into `et/unpolar/unpolar` via
+   `architecture.lock.json` in task `008` per [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)). State
    which checks need real targets or physical canaries before they can run.
-   Task P01 owns the first connected, protected foundation merge; task 013 extends
-   and qualifies it, not its initial installation. Group P's verification
-   gates already apply to this task's own changes.
+   Task P01 owns the connected, protected foundation merge in `et/unpolar/unpolar`,
+   and this task's verification runs under `verify-unpolar-architecture`.
 4. Clarify R1-only UI states, defaults, performance cases and legal wording; full
    V1 examples must not cause export, training, collection, import or sync
    dependencies to enter R1, and R1's inference stays limited to the scheduled

@@ -7,27 +7,26 @@ verifies: "075"
 status: Merged
 merged_into: "075"
 ---
-# 075-bdd. Gherkin scenarios for 075: Dim and reveal under the user's control
+# 075-bdd. Behavioral spec for 075: Dim and reveal under the user's control
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `075` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `075`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `075` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `075`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
-merged task [075](075-dim-reveal-and-presentation.md) dims a covered item
-with the name of its page's domain's filter, and on the Mac of the question,
-that covers it, keeps
-every covered item revealable, never dims without a current decision and
-takes work only from the active tab, under the
-[follow-up protocol](../bdd-follow-ups.md).
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that
+[075](075-dim-reveal-and-presentation.md) dims a covered item naming its
+page domain's filter and covering question on both mobile and macOS
+([ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)), keeps every
+covered item revealable, never dims without a current decision and takes work
+only from the active tab, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 075](075-dim-reveal-and-presentation.md) and the sources its Read
   first lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-075`; B1 to B4 also carry
+Every behavioral check carries `@task-075`; B1 to B4 also carry
 `@REQ-REVEAL-PRECEDENCE`, B5, B7 and B8 `@REQ-EFFICIENCY`, and B9
 `@REQ-USER-FILTERS`.
 
@@ -69,7 +68,7 @@ Every scenario carries `@task-075`; B1 to B4 also carry
   `twitter.com` use the single `x.com` filter while `instagram.com` uses its
   own filter (ADR-0062, ADR-0064 decision 13).
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given the extension's content script and background code, when
   FILTER-01's lint runs, then no comparison of a probability with a

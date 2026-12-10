@@ -7,26 +7,25 @@ verifies: "030"
 status: Merged
 merged_into: "030"
 ---
-# 030-bdd. Gherkin scenarios for 030: Transactional store selection
+# 030-bdd. Behavioral spec for 030: Transactional store selection
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `030` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `030`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `030` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `030`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that the
 merged task [030](030-transactional-store-selection.md) qualified one store
 mechanism that keeps commits atomic and recoverable across the real app and
-extension processes, without speculative infrastructure, under the
-[follow-up protocol](../bdd-follow-ups.md).
+extension processes, without speculative infrastructure, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 030](030-transactional-store-selection.md) and the sources its Read
   first lists
 - [Persistence choice](../../12-technology-decisions.md)
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-030`. Each writes synthetic records through the
+Every behavioral check carries `@task-030`. Each writes synthetic records through the
 store adapter from the real app process and the real extension process,
 which share one App Group container.
 
@@ -44,7 +43,7 @@ which share one App Group container.
 - **B5.** Given more records than a read's bound, when a bounded read runs,
   then it returns at most the bound.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given the commit under test, when OWN-01 and DEP-01 run, then the
   store adapter belongs to its feature, and no generic repository or event

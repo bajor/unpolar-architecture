@@ -24,8 +24,11 @@ status: Planned
 2. Submit only the verified payload through task P17's delivery pipeline and its
    owner block; do not alter the binary, signing route, metadata or privacy
    claims silently.
-3. Record release identity, actual external review/publication state, supported
-   configuration and follow-up ownership. Provide the user the real outcome and URLs.
+3. Publish the verified final sealed release manifest and release notes to
+   `github.com/bajor/unpolar` alongside the authorized App Store release, and
+   record release identity, actual external review/publication state, supported
+   configuration and follow-up ownership. Provide the user the real outcome and
+   URLs.
 
 ## Verification and evidence
 

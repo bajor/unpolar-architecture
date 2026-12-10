@@ -2,7 +2,7 @@
 id: "P14"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P12"]
+depends_on: ["P03a", "P08", "P09"]
 status: Planned
 ---
 # P14. Share check scripts and install pre-commit and pre-push hooks
@@ -21,8 +21,10 @@ practical so failures are caught before a Buildkite run. This task absorbs task
 
 ## Dependencies
 
-- The active R1-Essential checks of tasks P01 to P12 (P04, P05 and P13 are
-  withdrawn by ADR-0064), which this task wires into hooks.
+- The active R1-Essential checks of `P01`, `P02`, `P03`, `P03a`, `P07`, `P08`,
+  and `P09` (`P04`, `P05`, `P06`, `P13` are withdrawn), which this task wires
+  into hooks (using changed-files path matching as a temporary fallback until
+  task `009` plugs in `tools/repo affected`).
 
 ## Deliver
 

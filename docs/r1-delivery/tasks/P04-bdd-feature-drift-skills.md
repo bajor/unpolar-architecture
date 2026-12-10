@@ -26,7 +26,7 @@ under the [follow-up protocol](../bdd-follow-ups.md).
 
 No Gherkin runner existed before task P08, so this card runs after
 P03a-bdd, in the original order of group P, and P05-bdd waits for it
-([order](../bdd-follow-ups.md#order)).
+([order](../bdd-follow-ups.md#order-and-execution)).
 
 ## Behavior scenarios
 

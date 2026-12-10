@@ -27,13 +27,14 @@ status: Planned
    and offers to replace it, and the replace names the filter it removes
    before the user confirms; nothing is refused silently (FILTER-02). List
    filters of domains no site covers under "No site covers this domain".
-2. Edit one filter: the question, 2 to 5 answers the user edits, adds,
-   removes and reorders, a dim switch on each answer, the threshold control,
-   and the character limits and the English and Polish filter character set
+2. Edit one `DomainFilter` and its `QuestionDefinition`s: each question, 2 to
+   5 answers the user edits, adds, removes and reorders, a dim switch on each
+   answer, the threshold control, and the character limits (`filter_limits` in
+   `perf/budgets.yaml`) and the English and Polish filter character set
    ([ADR-0053](../../adr/0053-english-and-polish-filters.md)) checked while
    typing, naming the first character the set refuses.
    **[user requirement, 2026-12-05 UTC]** Under the question and under each
-   answer a counter shows the characters left, counted as `FilterDefinition`
+   answer a counter shows the characters left, counted as `QuestionDefinition`
    counts them (section 7), and changes as the user types. Beside each
    counter an information button, an "i" in a circle, explains why the limit
    exists, on hover on the Mac and on tap on iPhone and iPad: the model on
@@ -42,8 +43,9 @@ status: Planned
    letters outside English and Polish cost several times more
    ([section 2.0](../../02-product-business-architecture.md#20-product-intent-and-user-control),
    [ADR-0053](../../adr/0053-english-and-polish-filters.md)). The limit
-   values come from the decided capture profile (card 026c), never from a
-   literal in the view. VoiceOver reads the counter and the explanation.
+   values come from `perf/budgets.yaml` `filter_limits` and `capture_profile`
+   (locked in card `026c` / [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)),
+   never from a literal in the view. VoiceOver reads the counter and the explanation.
    For each question show the post-token allowance from
    [section 30.5](../../30-inference-placement.md#305-filters-at-inference)
    as the user edits in Polish or English. The help names both supported
@@ -67,8 +69,9 @@ status: Planned
     (ADR-0042).
     **[user requirement, 2026-12-07]** Each question's threshold is editable
     here, including when creating a filter, with the bounds, step and default
-    from `FilterDefinition` and `perf/budgets.yaml`. Beside it an information
-    button, an `i` in a circle, gives the explanation and numerical example
+    from `QuestionDefinition` (`DomainFilter`) and `perf/budgets.yaml`
+    (`filter_limits`). Beside it an information button, an `i` in a circle,
+    gives the explanation and numerical example
     of ADR-0060 in English and Polish, by hover or keyboard focus on the Mac
     and tap on iPhone and iPad. VoiceOver reads its name and explanation.
     It explains the sum of dim-answer probabilities and the strict comparison,
@@ -83,15 +86,17 @@ status: Planned
    while the switches break that, also after the user removes an answer, the
     editor names the question and rule next to them and saves no part of the
     filter, even if its other questions are valid. The check is the
-   `FilterDefinition` construction of task 073, which refuses an empty or
-   complete hiding set; the editor shows its refusal and keeps no copy of the
-   rule. A switch the user flips is never refused, so the user can move the
-   dimming from one answer to another through a state the editor does not
-   save.
-4. Ship the starter library as editable templates, none active by default,
-   each with at least one answer switched on and one off; adding one puts it
-   on the domain being edited, or replaces that domain's filter after the
-   same confirmation.
+   `QuestionDefinition` (`DomainFilter`) construction of task 073, which
+   refuses an empty or complete hiding set; the editor shows its refusal and
+   keeps no copy of the rule. A switch the user flips is never refused, so the
+   user can move the dimming from one answer to another through a state the
+   editor does not save.
+4. Ship the locked three EN/PL starter library templates from
+   [section 30.7](../../30-inference-placement.md#307-fitness-for-the-task)
+   (confirmed/tuned in task `026c` per [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md))
+   as editable templates, none active by default, each with at least one
+   answer switched on and one off; adding one puts it on the domain being
+   edited, or replaces that domain's filter after the same confirmation.
 5. Implement "Try it": run the filter being edited over text the user types
    or pastes into the editor, on the device, kept in memory only and never
    written, and show the probability of each answer. A threshold or
@@ -119,11 +124,13 @@ No network call is made by the editor or the preview.
 
 ## Stop conditions
 
-Do not offer an example whose wording the owner has not decided (section 30.7),
-and do not let the preview write a collected row or a filter revision. Do not
-hard-code the answer bounds: read the answer limits from `perf/budgets.yaml`
-(task 079 verifies the owner's fixed 5,000 ms `item_latency_p95_max_ms` at
-Polish and English lengths under ADR-0053, ADR-0057 and ADR-0066).
+Do not invent an unapproved starter template outside the locked set in
+[section 30.7](../../30-inference-placement.md#307-fitness-for-the-task) /
+task `026c`, and do not let the preview write a collected row or a filter
+revision. Do not hard-code the answer bounds: read them from `perf/budgets.yaml`
+`filter_limits` (task 079 verifies the owner's fixed 5,000 ms
+`item_latency_p95_max_ms` at Polish and English lengths under ADR-0053,
+ADR-0057 and ADR-0066).
 
 ## Acceptance
 

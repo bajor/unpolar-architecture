@@ -16,7 +16,7 @@ status: Deferred
 - [Agent protocol](../agent-protocol.md)
 - [The site-document engine](../../06-plugin-architecture.md#the-site-document-engine), [ADR-0035](../../adr/0035-imported-site-plugins.md) and [ADR-0038](../../adr/0038-site-plugins-repository.md)
 - [SitePlugin contract](../../06-plugin-architecture.md#siteplugin-contract)
-- [SITE-02 and the sites repository's gates](../../20-enforcement.md#209-the-sites-repository)
+- [SITE-02 and the sites repository's gates](../../20-enforcement.md#209-the-sites-repository-deferred-to-r2-by-adr-0064)
 
 ## Deliver
 

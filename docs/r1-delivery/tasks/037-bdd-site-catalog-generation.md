@@ -7,26 +7,25 @@ verifies: "037"
 status: Merged
 merged_into: "037"
 ---
-# 037-bdd. Gherkin scenarios for 037: Site catalog generation
+# 037-bdd. Behavioral spec for 037: Site catalog generation
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `037` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `037`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `037` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `037`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that the
 merged task [037](037-site-catalog-generation.md) derives the catalog and the
 manifest from one protected declaration, rejects unsafe drift, cannot make
-an incomplete site active and holds no site's on or off choice, under the
-[follow-up protocol](../bdd-follow-ups.md).
+an incomplete site active and holds no site's on or off choice, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 037](037-site-catalog-generation.md) and the sources its Read first
   lists
 - [Site plugins](../../06-plugin-architecture.md#site-plugins)
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-037`; B1 to B5 also carry `@REQ-SITE-CHOICE`.
+Every behavioral check carries `@task-037`; B1 to B5 also carry `@REQ-SITE-CHOICE`.
 
 - **B1.** Given the live `sites` entries, when `tools/repo gen-sites` runs,
   then the catalog lists exactly the sites those entries name, which before
@@ -44,7 +43,7 @@ Every scenario carries `@task-037`; B1 to B5 also carry `@REQ-SITE-CHOICE`.
 - **B5.** Given the generated manifest, when its content scripts are read,
   then none matches every site and none loads code from outside the bundle.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given the extension and app sources at the commit under test, when
   they are scanned for match patterns and site IDs, then each one they use

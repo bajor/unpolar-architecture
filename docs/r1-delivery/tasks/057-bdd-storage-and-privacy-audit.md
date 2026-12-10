@@ -7,90 +7,79 @@ verifies: "057"
 status: Merged
 merged_into: "057"
 ---
-# 057-bdd. Gherkin scenarios for 057: Storage and privacy audit
+# 057-bdd. Behavioral spec for 057: Storage and privacy audit
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `057` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `057`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `057` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `057`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
-R1 storage, diagnostics and traffic the merged task
-[057](057-storage-and-privacy-audit.md) audited stay inside the protected
-boundary of the user's devices, which R1 never leaves through iCloud
-([ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md)), so that the audit repeats on every later candidate instead of
-standing as a one-time report, under the
-[follow-up protocol](../bdd-follow-ups.md). Every scenario uses recognizable
+**[user requirement, 2026-11-29 UTC; amended 2026-12-09 by ADR-0064 and 2026-12-10 by ADR-0067]**
+Verify that the R1 storage, diagnostics and traffic [057](057-storage-and-privacy-audit.md)
+audits stay inside the protected boundary of the user's device, which R1 never
+leaves through iCloud (`@REQ-CONFIG-SYNC`, [ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md)),
+with zero SQLite WAL files and zero product-originated network requests, under
+the [inline test protocol](../bdd-follow-ups.md). Every test uses recognizable
 synthetic text.
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 057](057-storage-and-privacy-audit.md) and the sources its Read
   first lists
 - [Persistence and egress policy](../../09-data-architecture.md#persistence-and-egress-policy)
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-057`; B1 to B3, B7 and B8 also carry
-`@REQ-SENSITIVE-BY-DEFAULT`, B4 and B5 `@REQ-NO-COLLECTION`, and B6
-`@REQ-PII-REDACTION` and `@REQ-MINUS-UNDO`.
+Every behavioral check carries `@task-057`; B1 to B3, B5 and B6 also carry
+`@REQ-SENSITIVE-BY-DEFAULT`, B4 `@REQ-NO-COLLECTION`, and B5/B6 `@REQ-CONFIG-SYNC`.
 
-- **B1.** Given synthetic items marked with their OK samples and then
-  removed, a filter written and tried with "Try it", and an imported site
-  document, when every file the app and the extension write is listed,
-  including database sidecars, temporary paths, logs and diagnostic
-  attachments, then each sensitive file is in the App Group container with
-  backup exclusion and, on iOS and iPadOS, protection `complete`
-  (`@device`).
-- **B2.** Given a model import, preparation, activation and rollback, when
-  the same files are listed, then the prepared artifacts, their stamps, the
-  in-flight marker and the model choice follow the rule of B1 (`@device`).
-- **B3.** Given protected storage that is locked or unavailable, when the
-  user marks an item and when a store write fails, then nothing is written
-  to a fallback location, and no crash report or error description holds
-  selected or candidate text, a filter question or a probability
-  (`@device`).
-- **B4.** Given the agreement, settings, data listing, statistics, removal and filter-editor actions, when
-  product-originated traffic is observed apart from the website's own
-  loading, then the product sends no request and reaches no CloudKit
-  endpoint (`@device`).
-- **B5.** Given a model import the user starts from a URL, when traffic is observed, then that download is the only
-  product-originated request, and it meets SEC-02's transit rules.
-- **B6.** Given every file B1 lists, when the files are scanned for the
-  unredacted fixture values and for the text of unmarked items other than
-  the OK samples, then none holds them (`@device`).
-- **B7.** Given the built R1 app and extension, when their entitlements and
-  linked frameworks are read, then they name no iCloud container or
-  CloudKit service and link no CloudKit framework (REL-01, SEC-01).
-- **B8.** Given two fixture devices of one account and the actions of B1 on
-  the first, when the second device's files and product-originated traffic
-  are observed, then none of the first device's filters, site switches,
-  settings or rows appears there (`@device`).
+- **B1.** Given a filter written, saved and previewed with "Try it" using
+  synthetic text, plus agreement, site switches, and decision settings, when
+  every file the app and extension write is listed (including atomic staging
+  temp paths, probability cache, in-flight marker, logs and diagnostic
+  attachments), then each sensitive atomic file is in the App Group container
+  with backup exclusion, protection `complete` on iOS/iPadOS, and zero SQLite
+  WAL/SHM/lock files (`@device`).
+- **B2.** Given first-launch preparation and read-only mapping of the bundled
+  platform default from `UnpolarBundledModel.framework`, when files are listed,
+  then only the small `PreparationStamp` lives in the App Group container
+  with B1 protections and zero duplicated GGUF weights exist (`@device`).
+- **B3.** Given protected storage that is locked or unavailable, when a filter
+  or setting write fails, then nothing is written to a fallback private location,
+  and no crash report or error description holds candidate text, a filter
+  question or a probability (`@device`).
+- **B4.** Given the agreement, site settings, filter editor, "Try it", local
+  reset, and Safari browsing on fixture routes, when product-originated traffic
+  is observed apart from the website's own loading, then the product sends
+  **zero** network requests (`SEC-01`, `@device`).
+- **B5.** Given the built R1 app and extension archives, when their entitlements,
+  App Group containers, NSUbiquitousKeyValueStore usage, and linked frameworks
+  are inspected, then they name zero iCloud container or CloudKit service and
+  link no CloudKit framework (`REL-01`, `SEC-01`, `@REQ-CONFIG-SYNC`).
+- **B6.** Given fixture R1 usage (filters, site switches, consent, settings),
+  when inspected across process restarts on the device, then nothing attempts
+  CloudKit/iCloud key-value persistence (`@REQ-CONFIG-SYNC`, `@device`).
 
-## Architecture scenarios
+## Architecture checks
 
-- **A1.** Given the traces, logs and reports these scenarios produce, when
-  they are scanned for the synthetic text and fixture identifiers, then
-  none holds them, so no evidence uploaded to CI or Entire carries user
-  text.
-- **A2.** Given the built app and extension, when SEC-02's archive
-  inspection runs, then it finds no App Transport Security exception that
-  weakens transport security.
+- **A1.** Given the traces, logs and reports these checks produce, when
+  scanned for the synthetic filter/post text, then none holds raw text, so no
+  evidence uploaded to CI or Entire leaks test strings.
+- **A2.** Given the built app and extension, when archive inspection runs,
+  then it finds no App Transport Security exception weakening transport
+  security and zero unconsented external endpoints.
 
 ## Seeded deviations
 
 On disposable branches:
 
-- Write a capture's temporary file to the app's private container: B1 fails.
+- Write a temporary filter or probability-cache file to the app's private
+  container or open a SQLite WAL in `.appex`: B1 fails.
 - Put the filter question in an error description: B3 fails.
-- Send a request when the statistics screen opens: B4 fails.
-- Add an iCloud container entitlement to the extension: B7 fails.
-- Store the site switches in iCloud key-value storage: B8 fails.
+- Send any product-originated HTTP request during R1 browsing/editing: B4 fails.
+- Add an iCloud container entitlement or link CloudKit: B5 fails.
+- Store site switches in `NSUbiquitousKeyValueStore`: B5/B6 fail.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B8, A1, A2 and the deviations above. The encrypted-values evidence for
-Premium capture sync belongs to the R2 Premium track
-([P2-01](../../r2-delivery/tasks/P2-01-premium-collection-boundary.md)),
-not R1. Observations that no tool on a required platform can make, such as a
-full backup-exclusion experiment, are listed in the handoff as having no
-observation point.
+B6, A1, A2 and the deviations above. Encrypted R2+ collection sync belongs to
+[P2-01](../../r2-delivery/tasks/P2-01-premium-collection-boundary.md), not R1.

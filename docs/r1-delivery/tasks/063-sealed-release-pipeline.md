@@ -23,9 +23,10 @@ status: Planned
 2. Select the complete R1 release cases, measured budgets and required device rows,
    including human approval blocks. Do not copy full-R2 model/training steps.
 3. Inspect actual packaged modules, resources and entitlements for forbidden
-   `feedback-collection`, `device-sync`, `training-export`, CloudKit/iCloud,
-   `optional_host_permissions`, training and Premium dependencies, and for any
-   model asset other than the platform's single scheduled prebuilt default in
+   `feedback-collection`, `device-sync`, `training-export`, CloudKit/iCloud
+   (`@REQ-CONFIG-SYNC`), `optional_host_permissions`, training and Premium
+   dependencies, and for any model asset other than the platform's single
+   scheduled prebuilt default (`@REQ-MODEL-CHOICE`) in
    `UnpolarBundledModel.framework` (`MODEL-02`, `REL-01`, `SITE-01`,
    [ADR-0034](../../adr/0034-inference-ships-in-r1.md),
    [ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md),
@@ -36,7 +37,7 @@ status: Planned
    capability disappear from release coverage.
 4. Revalidate FREE-01/OSS-01 against actual dependencies/build inputs, PKG-01
    approval for dependency changes, and task 020a's fixture-host/resource exclusion
-   against the sealed payload. Require task 017a's isolated signing-worker readiness.
+   against the sealed payload. Require task 017b's isolated signing-worker readiness.
    Refresh that worker, toolchain and signing-route evidence for this exact
    candidate; early inventory alone cannot satisfy the release prerequisite.
 5. Run PERF-09's applicable release cases against the sealed candidate and validate

@@ -4,10 +4,13 @@ trail: P
 repository: et/unpolar/unpolar
 depends_on: []
 verifies: "P06"
-status: Merged
-merged_into: "P06"
+status: Withdrawn
+withdrawn_by: "ADR-0067 (P06 withdrawn; readability checks folded into P00)"
 ---
-# P06-bdd. Gherkin scenarios for P06: Root readability and complexity review
+# P06-bdd. Behavioral spec for P06 (Withdrawn by ADR-0067)
+
+> **Withdrawn on 2026-12-10 UTC by [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md):**
+> `P06` is withdrawn and folded into [P00](P00-simplicity-and-reuse-verification.md). Do not execute this spec.
 
 **[inline behavioral spec, 2026-12-10 UTC]** Merged into card `P06` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `P06`'s PR rather than as a separate blocking `-bdd` PR.
 
@@ -27,7 +30,7 @@ alternative and reads its limits from the root `AGENTS.md`, under the
 
 No Gherkin runner existed before task P08, so this card runs after P05-bdd,
 in the original order of group P, and P07-bdd waits for it
-([order](../bdd-follow-ups.md#order)). The skill's source is
+([order](../bdd-follow-ups.md#order-and-execution)). The skill's source is
 `github.com/bajor/skills`; the scenarios run against the copy vendored and
 locked in this repository.
 

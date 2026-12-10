@@ -2,7 +2,7 @@
 id: "078a"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["078", "069a"]
+depends_on: ["078", "069a", "017b"]
 status: Planned
 ---
 # 078a. Measure every push on the floor devices and chart each metric

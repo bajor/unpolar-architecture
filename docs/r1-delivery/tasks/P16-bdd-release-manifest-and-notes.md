@@ -7,25 +7,25 @@ verifies: "P16"
 status: Merged
 merged_into: "P16"
 ---
-# P16-bdd. Gherkin scenarios for P16: Release manifest and notes
+# P16-bdd. Behavioral spec for P16: Release manifest and notes
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `P16` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `P16`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `P16` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `P16`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
-merged task [P16](P16-release-manifest-and-notes.md) writes one
-deterministic manifest per release with every component, artifact digest,
-pin and model source, and notes from exactly the changed components' new
-entries, under the [follow-up protocol](../bdd-follow-ups.md).
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that
+[P16](P16-release-manifest-and-notes.md) writes one deterministic manifest
+per release with every component, artifact digest, pin and model source, and
+notes from exactly the changed components' new entries, under the
+[inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task P16](P16-release-manifest-and-notes.md) and the sources its Read
   first lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-P16`.
+Every behavioral check carries `@task-P16`.
 
 - **B1.** Given a fixture release with three components of which two
   changed, when `tools/repo release-manifest` and `tools/repo release-notes`
@@ -40,12 +40,13 @@ Every scenario carries `@task-P16`.
   command runs, then each fails naming the artifact and the missing field.
 - **B4.** Given the same inputs, when both commands run twice, then the two
   manifests and the two notes are byte-identical.
-- **B5.** Given a fixture derived artifact and a fixture model used as
-  published, when the manifest is written, then the first names the
-  training-repository tag that produced it, and the second its upstream
-  repository, revision and digest.
+- **B5.** Given a fixture derived artifact (`pico-t`) and a fixture model used
+  as published (stock `pico`), when the manifest is written, then the first
+  names the `et/unpolar/unpolar-inference` release tag that produced it
+  ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)), and the second
+  its upstream repository, revision and digest.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given the imported architecture, when it is searched for the
   component version rule, then it is stated once, next to the changelog

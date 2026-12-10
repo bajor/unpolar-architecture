@@ -2,7 +2,7 @@
 id: "P01a"
 trail: P
 repository: github.com/bajor/unpolar-performance
-depends_on: ["P01"]
+depends_on: []
 status: Planned
 ---
 # P01a. Let unpolar-performance hold each repository's performance reports
@@ -114,9 +114,8 @@ card, and 066g and 066h wait for its follow-up.
 
 ## Dependencies
 
-- P01: the product repository and its imported architecture, whose
-  [section 5.1](../../05-monorepo.md#51-repository-set) names
-  `unpolar-performance`.
+- None in the backlog (`github.com/bajor/unpolar-performance` is an independent
+  open GitHub Pages repository, [section 5.1](../../05-monorepo.md#51-repository-set)).
 
 ## Deliver
 

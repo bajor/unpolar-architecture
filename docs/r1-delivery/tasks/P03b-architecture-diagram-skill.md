@@ -2,19 +2,17 @@
 id: "P03b"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P03a", "010"]
+depends_on: ["P03a", "010", "019"]
 status: Planned
 ---
 # P03b. Architecture-diagram verification skill for the product repository
 
-**[user requirement, 2026-11-27 UTC]** Every created repository gets a
-verification skill, generated with `create-verification-skill`, that renders
-what the repository currently builds as an SVG and keeps that committed
-diagram equal to the code before every push (DIAG-01). The repository itself
-is created in task P01; this card runs after P03a because it needs the
-vendored generator (P03) and the `verification_skills` registration (P03a).
-Cards 036b, 066d and 066e do the same for the sites, inference and training
-repositories. Only its follow-up card waits for this one.
+**[user requirement, 2026-11-27 UTC; amended 2026-12-09 by ADR-0064]** Every
+created code repository gets an advisory `architecture-diagram` verification
+skill, generated with `create-verification-skill`, that renders what the
+repository currently builds as an SVG (`DIAG-01`). Card `066d` does the same
+for `unpolar-inference` (`036b` and `066e` are deferred to R2+). This card is
+an advisory leaf after `019` (once SwiftPM and TypeScript manifests exist).
 
 ## Read first
 
@@ -31,6 +29,8 @@ repositories. Only its follow-up card waits for this one.
   [`backnotprop/pstack`](https://github.com/backnotprop/pstack)
   `skills/create-verification-skill` **[verified, 2026-11-27 UTC]**.
 - P03a: SKL-02. Add the new skill's path to `verification_skills`.
+- 010 and 019: DEP-01 manifest extraction across SwiftPM (`017`/`018`) and
+  TypeScript (`019`).
 
 ## Deliver
 
@@ -47,10 +47,10 @@ repositories. Only its follow-up card waits for this one.
    the committed diagram, and when they differ commit the regenerated
    diagram in the same change before pushing. Never hand-edit the SVG and
    never change the generator to make a difference disappear.
-3. Add `make gen-arch-diagram` (advisory/nightly DIAG-01 per
-   [ADR-0064](../../adr/0064-architecture-review-hardening.md) decision 16; not
-   a blocking `make check-fast` or pre-commit check) to regenerate and compare
-   bytes on demand or in nightly builds.
+3. Add `make gen-arch-diagram` and `make check-arch-diagram` (advisory/nightly
+   DIAG-01 per [ADR-0064](../../adr/0064-architecture-review-hardening.md)
+   decision 16; not a blocking `make check-fast` or pre-commit check) to
+   regenerate and compare bytes on demand or in nightly builds.
 4. Register the skill path in `verification_skills` (SKL-02). The root
    `AGENTS.md` template already names the skill in its pre-push skill runs;
    keep that line true in the imported root `AGENTS.md`.
@@ -58,7 +58,8 @@ repositories. Only its follow-up card waits for this one.
 ## Verification and evidence
 
 On a disposable branch, add a module to `modules.yaml` and a declared
-dependency edge without regenerating; `make gen-arch-diagram --check` reports
+dependency edge without regenerating; `make check-arch-diagram` (or
+`tools/repo gen-arch-diagram --check`) reports
 the stale SVG. Regenerate, and the check passes. Rendering twice from one tree
 gives identical bytes, on the agent host and on the Buildkite host.
 

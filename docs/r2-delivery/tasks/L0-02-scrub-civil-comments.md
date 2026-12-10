@@ -54,7 +54,7 @@ PRIV-01, LIC-01).
    [066e-bdd](../../r1-delivery/tasks/066e-bdd-training-architecture-diagram-skill.md),
    which finds no `scrub` command in the diagram. The owner amends both
    first, under item 4 of
-   [when a scenario fails](../../r1-delivery/bdd-follow-ups.md#when-a-scenario-fails),
+   [when a scenario fails](../../r1-delivery/bdd-follow-ups.md#when-a-behavioral-test-fails),
    so that they name the commands R2 cards have added.
 
 ## Verification and evidence

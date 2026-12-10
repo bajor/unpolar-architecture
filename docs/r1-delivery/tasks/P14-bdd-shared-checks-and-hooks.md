@@ -7,39 +7,44 @@ verifies: "P14"
 status: Merged
 merged_into: "P14"
 ---
-# P14-bdd. Gherkin scenarios for P14: Shared checks and hooks
+# P14-bdd. Behavioral spec for P14: Shared checks and hooks
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `P14` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `P14`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `P14` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `P14`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
-merged task [P14](P14-shared-checks-and-hooks.md) runs every check through
-one `make` target from the hooks and from Buildkite, blocks commits and
-pushes that fail, and lists every `AGENTS.md` rule with one
-classification, under the [follow-up protocol](../bdd-follow-ups.md). This
-card also covers redirect card 014, the local validation hooks that P14
-absorbed.
+**[user requirement, 2026-11-29 UTC; amended 2026-12-09 by ADR-0064]** Verify with
+behavioral tests that [P14](P14-shared-checks-and-hooks.md) runs every check through
+one `make` target from the hooks and from Buildkite (leaving physical device runs
+`PERF-09` and advisory `STYLE-01` / `PERF-12` out of ordinary local `pre-commit`
+/ `pre-push` blocks), blocks commits and pushes that fail `make check-fast` /
+`make check`, and lists every `AGENTS.md` rule with one classification, under the
+[inline test protocol](../bdd-follow-ups.md). This spec also covers redirect
+card 014, the local validation hooks that P14 absorbed.
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task P14](P14-shared-checks-and-hooks.md) and the sources its Read first
   lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-P14`.
+Every behavioral check carries `@task-P14`.
 
-- **B1.** Given a fixture repository with a staged `visual-check` failure,
-  when a commit is attempted, then the pre-commit hook refuses it.
-- **B2.** Given an app change without its device record, when a push is
-  attempted, then the pre-push hook refuses it.
+- **B1.** Given a fixture repository with a staged `make check-fast` violation
+  (e.g., an inline lint suppression or broken relative link), when a commit is
+  attempted, then the `pre-commit` hook refuses it (while advisory
+  `visual-check` / `STYLE-01` does not block ordinary commits per ADR-0064).
+- **B2.** Given a fixture repository with a failing `make check` unit/contract
+  assertion, when a push is attempted, then the `pre-push` hook refuses it,
+  while ordinary pushes and docs-only changes are never blocked by physical
+  device benchmarks (`PERF-09`) or weekly `PERF-12` reports (`ADR-0064`).
 - **B3.** Given a Mermaid block and a text diagram line of 81 columns, when
   `make check-fast` runs, then each fails naming the file and the rule.
 - **B4.** Given `make bootstrap` run twice, when a commit is made, then each
   hook runs once, Entire's capture hook still runs, and no global Git
   setting or checkpoint-upload setting changed.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given the hook files and the pipeline files, when the commands
   they run are listed, then each is a `make` target, a shared-check plugin

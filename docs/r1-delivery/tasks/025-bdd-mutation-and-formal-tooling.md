@@ -7,25 +7,26 @@ verifies: "025"
 status: Merged
 merged_into: "025"
 ---
-# 025-bdd. Gherkin scenarios for 025: Mutation and formal tooling
+# 025-bdd. Behavioral spec for 025: Mutation and formal tooling
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `025` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `025`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `025` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `025`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
-merged task [025](025-mutation-and-formal-tooling.md) gives the selected
-mutation and formal tools reproducible success and failure evidence, wired
-into generated CI with real failure propagation, under the
-[follow-up protocol](../bdd-follow-ups.md).
+**[user requirement, 2026-11-29 UTC; amended 2026-12-09 by ADR-0064]** Verify with
+behavioral tests that [025](025-mutation-and-formal-tooling.md) gives the
+selected mutation and formal tools reproducible success and failure evidence,
+wired into `unpolar-nightly` (nightly stage `N`, removed from R1 PR blocking
+per ADR-0064) with real failure propagation, under the
+[inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 025](025-mutation-and-formal-tooling.md) and the sources its Read
   first lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-025` and runs on the small nonempty fixture
+Every behavioral check carries `@task-025` and runs on the small nonempty fixture
 targets and the bounded state-machine fixture.
 
 - **B1.** Given a TypeScript and a Swift fixture target, each with a
@@ -38,11 +39,12 @@ targets and the bounded state-machine fixture.
 - **B4.** Given the state-machine fixture with an invariant violation, when
   FORM-01 runs, then it reports a counterexample; given a model that explores
   zero states, then FORM-01 fails.
-- **B5.** Given the generated CI and nightly selection, when the committed
-  `steps.yml` drops the MUT-01 or FORM-01 step of a registered canary, then
-  GEN-01 fails naming the step a fresh generation writes.
+- **B5.** Given the generated `unpolar-nightly` selection, when the committed
+  `steps.yml` drops the nightly MUT-01 or FORM-01 step of a registered canary,
+  then GEN-01 fails naming the step a fresh generation writes (while PR builds
+  remain unblocked per ADR-0064).
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given the recorded qualification, when its tool versions are
   compared with the pins the bootstrap installs, then they are the same

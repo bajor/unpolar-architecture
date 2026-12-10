@@ -7,26 +7,26 @@ verifies: "074"
 status: Merged
 merged_into: "074"
 ---
-# 074-bdd. Gherkin scenarios for 074: Filter editor, starter library and Try it
+# 074-bdd. Behavioral spec for 074: Filter editor, starter library and Try it
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `074` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `074`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `074` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `074`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
-merged task [074](074-filter-editor-and-try-it.md) lets the user write,
-preview, activate, change and replace the one filter of 2 to 5 answers of
-each domain, on the device, and that no filter is active unless the user
-made it so, under the [follow-up protocol](../bdd-follow-ups.md).
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that
+[074](074-filter-editor-and-try-it.md) lets the user write, preview, activate,
+change and replace the one filter of 2 to 5 answers of each domain on the
+device, and that no filter is active unless the user made it so, under the
+[inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 074](074-filter-editor-and-try-it.md) and the sources its Read first
   lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-074` and `@REQ-USER-FILTERS`; B1 also carries
-`@REQ-AGENCY`, and B10 `@REQ-COLLECTION-CHOICE`.
+Every behavioral check carries `@task-074` and `@REQ-USER-FILTERS`; B1 also
+carries `@REQ-AGENCY`.
 
 - **B1.** Given a fresh install, when the user opens a site's filters and
   the starter library, then no filter is active, and each template has at
@@ -54,12 +54,14 @@ Every scenario carries `@task-074` and `@REQ-USER-FILTERS`; B1 also carries
   of the rendered draft. Help names both supported languages and explains
   the token cost. If the tokenizer becomes unavailable, the allowance
   shows unavailable and the character counter still works.
-- **B4.** Given X with a filter for `x.com` and none for `twitter.com`, when
-  the user adds a filter, and in another run a starter template, for
-  `x.com`, then the editor names the held filter as the reason and offers to
-  replace it, and the replace names the filter it removes; after the user
-  confirms, only the new filter is on `x.com`, and a filter added for
-  `twitter.com` stands beside it (FILTER-02).
+- **B4.** Given X with a filter for canonical `x.com` (`twitter.com -> x.com`,
+  [ADR-0064](../../adr/0064-architecture-review-hardening.md) decision 13) and
+  Instagram (`instagram.com`) with none, when the user adds a filter for
+  `x.com` or triggers an add from `twitter.com` (including from the starter
+  library), then the editor names the held `x.com` filter as the reason and
+  offers to replace it, naming the filter it removes; after confirmation, only
+  the new filter is on `x.com`, while a filter added for `instagram.com`
+  stands cleanly beside it (`FILTER-02`).
 - **B5.** Given a synthetic pasted text, when the user runs Try it on the
   filter being edited, then each answer shows its probability, and no text
   or filter revision is written ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)).
@@ -111,7 +113,7 @@ Every scenario carries `@task-074` and `@REQ-USER-FILTERS`; B1 also carries
   writes no revision. The other questions stay valid and do not allow a
   partial save; after fixing the invalid question, saving succeeds.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given B2 to B5, B7 and B8, when the network traffic of the editor
   and of Try it is observed, then they make no request; R1 has no iCloud

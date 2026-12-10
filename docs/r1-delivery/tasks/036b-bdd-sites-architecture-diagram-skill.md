@@ -22,7 +22,7 @@ scenarios run on the runner card 036a-bdd qualified for this repository.
 - [Follow-up protocol](../bdd-follow-ups.md)
 - [Task 036b](036b-sites-architecture-diagram-skill.md) and the sources its
   Read first lists
-- [The sites repository](../../20-enforcement.md#209-the-sites-repository)
+- [The sites repository](../../20-enforcement.md#209-the-sites-repository-deferred-to-r2-by-adr-0064)
 
 ## Behavior scenarios
 

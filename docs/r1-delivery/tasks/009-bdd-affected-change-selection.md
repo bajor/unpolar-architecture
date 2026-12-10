@@ -7,24 +7,24 @@ verifies: "009"
 status: Merged
 merged_into: "009"
 ---
-# 009-bdd. Gherkin scenarios for 009: Affected-change selection
+# 009-bdd. Behavioral spec for 009: Affected-change selection
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `009` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `009`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `009` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `009`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that the
 merged task [009](009-affected-change-selection.md) selects the same
 explained check closure locally and in CI, and never turns a selection error
-into no work, under the [follow-up protocol](../bdd-follow-ups.md).
+into no work, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 009](009-affected-change-selection.md) and the sources its Read
   first lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-009` and runs `make impact` on a small fixture
+Every behavioral check carries `@task-009` and runs `make impact` on a small fixture
 registry and diff.
 
 - **B1.** Given module B that depends on module A, when a file of A changes,
@@ -45,7 +45,7 @@ registry and diff.
   base, when the selection runs, then each fails with a named reason, and
   none is reported as no work.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given the same fixture diff, when the selection runs through
   `make impact` and through the structured selection CI consumes, then both

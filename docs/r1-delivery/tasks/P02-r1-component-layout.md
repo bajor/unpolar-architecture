@@ -35,7 +35,7 @@ architecture, so later tasks can give each one its own checks and changelog.
    | `filter-settings` | `features/filter-settings/` | feature |
    | `content-filtering` | `features/content-filtering/` (plugin host and R1 bundled sites under `sites/`, [ADR-0064](../../adr/0064-architecture-review-hardening.md)) | feature |
    | `model-management` | `features/model-management/` | feature |
-   | `platform-apple` | `platform/apple/` (files both apps share) | platform |
+   | `platform-apple` | `platform/apple/shared/` (disjoint shared Apple files) | platform |
    | `platform-apple-ios` | `platform/apple/ios/` (iPhone and iPad app and its extension) | platform |
    | `platform-apple-macos` | `platform/apple/macos/` (Mac app and its extension) | platform |
    | `platform-web-extension` | `platform/web-extension/` | platform |

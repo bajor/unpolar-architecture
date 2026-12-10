@@ -20,7 +20,10 @@ status: Planned
 
 ## Deliver
 
-1. Model `FilterRevision` in `filter-settings` as one immutable map from
+1. Bundle the Public Suffix List snapshot at the commit `licenses.yaml` pins
+   (unmodified) and build canonical `RegistrableDomain` on it in
+   `filter-settings` (`Tests/test_psl.txt` at the pinned commit passes).
+   Model `FilterRevision` in `filter-settings` as one immutable map from
    canonical `RegistrableDomain` to at most one `DomainFilter` (`FilterId`,
    domain, active flag, origin, and an ordered list of 1–3 `QuestionDefinition`s
    on iOS/iPadOS or 1–9 on macOS, [ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)).

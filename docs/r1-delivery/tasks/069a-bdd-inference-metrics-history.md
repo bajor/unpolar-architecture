@@ -7,26 +7,25 @@ verifies: "069a"
 status: Merged
 merged_into: "069a"
 ---
-# 069a-bdd. Gherkin scenarios for 069a: Inference metrics history
+# 069a-bdd. Behavioral spec for 069a: Inference metrics history
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `069a` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `069a`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `069a` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `069a`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that the
 merged task [069a](069a-inference-metrics-history.md) records the inference
 repository's metrics with the UTC time and the measured commit before every
 push, that HIST-01 fails a stale or unsourced entry, and that no entry
-compares models or judges their quality, under the
-[follow-up protocol](../bdd-follow-ups.md).
+compares models or judges their quality, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 069a](069a-inference-metrics-history.md) and the sources its Read
   first lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-069a`.
+Every behavioral check carries `@task-069a`.
 
 - **B1.** Given a commit with no history entry naming it, when `make check`
   runs, then HIST-01 fails naming the missing entry.
@@ -43,7 +42,7 @@ Every scenario carries `@task-069a`.
   values as blocked with no number, and the session stops instead of
   inventing one (`@agent`).
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given an entry, when its fields are read, then it names a host or
   device class and no device identifier, and holds runnability and

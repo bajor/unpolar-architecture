@@ -1,32 +1,32 @@
 ---
 id: "003-bdd"
 trail: A
-repository: et/unpolar/unpolar
+repository: et/unpolar/unpolar-architecture
 depends_on: []
 verifies: "003"
 status: Merged
 merged_into: "003"
 ---
-# 003-bdd. Gherkin scenarios for 003: Consent and site-state freshness
+# 003-bdd. Behavioral spec for 003: Consent and site-state freshness
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `003` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `003`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `003` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` documentation/spec checks directly with card `003` in `et/unpolar/unpolar-architecture` ([ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)).
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
-merged task [003](003-authoritative-state-freshness.md) gave every lifecycle
-case a bounded refresh mechanism, and that no cached browser state can
-authorize collection after durable authorization changes, under the
-[follow-up protocol](../bdd-follow-ups.md). The task changed documents only,
-so every scenario reads `docs/architecture/` at the commit under test.
+**[user requirement, 2026-11-29 UTC]** Verify that
+[003](003-authoritative-state-freshness.md) gives every lifecycle case a
+bounded refresh mechanism, and that no cached browser state can authorize
+reading or filtering after durable authorization changes, under the
+[inline test protocol](../bdd-follow-ups.md). The task updates architecture
+documents only.
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 003](003-authoritative-state-freshness.md) and the sources its Read
   first lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-003`.
+Every behavioral check carries `@task-003`.
 
 - **B1.** Given the lifecycle cases of task 003 (an app-side change while
   Safari stays visible on macOS, a new tab with a cached background, a return
@@ -45,7 +45,7 @@ Every scenario carries `@task-003`.
 - **B5.** Given stopping page extraction and preventing a durable write, when
   both are looked up, then each has its own mechanism and its own gate.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given the SITE-01, LEGAL-01 and PERF-06 rows of the catalog, when
   their message counts are compared with the counts the contract proposes,
@@ -53,8 +53,8 @@ Every scenario carries `@task-003`.
 - **A2.** Given each Safari assumption the contract lists for task 023, when
   it is read, then it is either marked unverified or cites the task 023
   observation that verified it.
-- **A3.** Given the commit under test, when `make check-fast` runs its
-  documentation checks, then no link, anchor or REQ reference is broken.
+- **A3.** Given the commit under test, when `verify-unpolar-architecture` runs,
+  then no link, anchor or REQ reference is broken.
 
 ## Seeded deviations
 

@@ -7,25 +7,25 @@ verifies: "007"
 status: Merged
 merged_into: "007"
 ---
-# 007-bdd. Gherkin scenarios for 007: Reproducible bootstrap
+# 007-bdd. Behavioral spec for 007: Reproducible bootstrap
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `007` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `007`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `007` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `007`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that the
 merged task [007](007-reproducible-bootstrap.md) prepares a supported
 environment repeatably with only the tools R1 needs, and stops with an
 actionable error before any check passes when a prerequisite is missing,
-under the [follow-up protocol](../bdd-follow-ups.md).
+under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 007](007-reproducible-bootstrap.md) and the sources its Read first
   lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-007`.
+Every behavioral check carries `@task-007`.
 
 - **B1.** Given a supported clean environment, when `make bootstrap` runs
   twice, then the second run changes nothing, and both report the same tool
@@ -42,7 +42,7 @@ Every scenario carries `@task-007`.
   the global Git configuration, the selected Xcode and the personal harness
   configuration are unchanged.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given the tooling lock, when its YAML parsers are listed, then
   there is exactly one, the parser that task P01 approved (section 5.3).

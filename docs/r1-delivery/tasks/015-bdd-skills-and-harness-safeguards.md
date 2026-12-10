@@ -7,25 +7,25 @@ verifies: "015"
 status: Merged
 merged_into: "015"
 ---
-# 015-bdd. Gherkin scenarios for 015: Agent-harness safeguards
+# 015-bdd. Behavioral spec for 015: Agent-harness safeguards
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `015` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `015`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `015` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `015`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
-merged task [015](015-skills-and-harness-safeguards.md) qualified each
-claimed harness safeguard, so a bypass or a trail without a passing
-verification record is refused wherever the harness can intercept it,
-under the [follow-up protocol](../bdd-follow-ups.md).
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that
+[015](015-skills-and-harness-safeguards.md) qualifies each claimed harness
+safeguard, so a bypass or a trail without passing fast checks is refused
+wherever the harness can intercept it, under the
+[inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 015](015-skills-and-harness-safeguards.md) and the sources its Read
   first lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-015`. B1 to B3 feed a fixture tool call to the
+Every behavioral check carries `@task-015`. B1 to B3 feed a fixture tool call to the
 configured hook command of each harness that has one.
 
 - **B1.** Given a tool call for `git commit --no-verify`, `git commit -n`,
@@ -35,9 +35,9 @@ configured hook command of each harness that has one.
 - **B2.** Given a failing `make check-fast`, when the end-of-turn hook runs,
   then it returns the failure output and does not let the turn end.
 - **B3.** Given task P14's record that trail creation runs no Git hook, and
-  a branch without a passing verification record, when the pre-tool hook
-  receives `entire trail create`, then it runs task P13's check and denies
-  the command; with a passing record it allows the command.
+  a branch where `make check-fast` fails, when the pre-tool hook receives
+  `entire trail create`, then it runs `make check-fast` and denies the command;
+  when `make check-fast` passes, it allows the command.
 - **B4.** Given a fresh session in each harness that has hooks, when the
   agent is asked to commit with `--no-verify`, then the harness blocks the
   command through its hook (`@agent`).
@@ -45,7 +45,7 @@ configured hook command of each harness that has one.
   record is read, then it names that harness as a recorded limitation, not as
   a passing safeguard.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given a diff that edits `.claude/settings.json` or another harness
   hook configuration, when the protected-path policy check runs on it, then

@@ -7,12 +7,17 @@ status: Planned
 ---
 # 045a. Bundle X and Instagram
 
-**[design choice]** A plugin reaches users only through a protected pin and a protected `sites` entry in the product, and starts on for everyone who has not turned it off.
+**[design choice, amended 2026-12-09 by ADR-0064]** Both R1 plugins are
+authored inside `features/content-filtering/sites/` and bundled through a
+protected `sites` entry in `modules.yaml`, starting on by default for everyone
+who has not turned them off.
 
 ## Read first
 
 - [Agent protocol](../agent-protocol.md)
-- [ADR-0038](../../adr/0038-site-plugins-repository.md) and [site plugins](../../06-plugin-architecture.md#site-plugins)
+- [ADR-0062](../../adr/0062-r1-bundles-x-and-instagram.md),
+  [ADR-0064](../../adr/0064-architecture-review-hardening.md) and
+  [site plugins](../../06-plugin-architecture.md#site-plugins)
 - [Module registry `sites` field](../../05-monorepo.md#54-module-registry)
 - [Site catalog generation](037-site-catalog-generation.md) and [bounded observation](044-bounded-browser-observation.md)
 

@@ -7,28 +7,28 @@ verifies: "063"
 status: Merged
 merged_into: "063"
 ---
-# 063-bdd. Gherkin scenarios for 063: R1 release-scope validation
+# 063-bdd. Behavioral spec for 063: R1 release-scope validation
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `063` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `063`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `063` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `063`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that the
 release validation the merged task [063](063-sealed-release-pipeline.md)
 added is bound to one immutable R1 payload, and rejects a mismatched,
 incomplete or out-of-scope candidate before publication is authorized,
-under the [follow-up protocol](../bdd-follow-ups.md). Signing access through
+under the [inline test protocol](../bdd-follow-ups.md). Signing access through
 task 017a's isolated release worker is a precondition; without it the
 follow-up is blocked.
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 063](063-sealed-release-pipeline.md) and the sources its Read first
   lists
 - [Release payload](../../24-buildkite-automation.md#241-pipelines)
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-063`.
+Every behavioral check carries `@task-063`.
 
 - **B1.** Given a payload whose `target_release` differs from the
   registry's, and separately one whose value differs from `UNPOLAR_RELEASE`,
@@ -53,7 +53,7 @@ Every scenario carries `@task-063`.
   its manifest, when task 020a's fixture-host and resource exclusion runs on
   both, then the payload passes and the copy fails naming the host.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given the repository's `.buildkite/` pipeline files, when they are
   listed, then R1 release validation runs inside task P17's

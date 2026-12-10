@@ -7,24 +7,23 @@ verifies: "012"
 status: Merged
 merged_into: "012"
 ---
-# 012-bdd. Gherkin scenarios for 012: Release-aware CI planning
+# 012-bdd. Behavioral spec for 012: Release-aware CI planning
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `012` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `012`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `012` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `012`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that the
 merged task [012](012-release-aware-ci.md) generates CI that agrees with
 local validation, cannot silently omit a current check and pulls no future
-export or training work into R1, under the
-[follow-up protocol](../bdd-follow-ups.md).
+export or training work into R1, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 012](012-release-aware-ci.md) and the sources its Read first lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-012` and runs on a small fixture registry and
+Every behavioral check carries `@task-012` and runs on a small fixture registry and
 diff.
 
 - **B1.** Given a fixture registry and diff, when `tools/repo gen-steps`
@@ -41,7 +40,7 @@ diff.
 - **B5.** Given a module whose check selects no tests, when its generated job
   runs, then the job fails instead of passing empty.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given the same fixture diff, when the closure is computed by
   `make impact` and by the generated pipeline, then both select the same

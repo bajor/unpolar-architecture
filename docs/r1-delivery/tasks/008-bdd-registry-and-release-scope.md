@@ -7,24 +7,24 @@ verifies: "008"
 status: Merged
 merged_into: "008"
 ---
-# 008-bdd. Gherkin scenarios for 008: Registry and R1 scope
+# 008-bdd. Behavioral spec for 008: Registry and R1 scope
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `008` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `008`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `008` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `008`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that the
 merged task [008](008-registry-and-release-scope.md) gives each tracked path
 one owner and lets no later-release dependency into the R1 closure
-unnoticed, under the [follow-up protocol](../bdd-follow-ups.md).
+unnoticed, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 008](008-registry-and-release-scope.md) and the sources its Read
   first lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-008`; B5 also carries `@REQ-OPEN-SOURCE`. B1
+Every behavioral check carries `@task-008`; B5 also carries `@REQ-OPEN-SOURCE`. B1
 to B4 and B6 run the registry checks of `make check-fast` on small fixture
 registries.
 
@@ -49,7 +49,7 @@ registries.
 - **B6.** Given the minimal valid registry, when the registry check runs,
   then it passes.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given the registry, when its modules' `requirements` are compared
   with the portions the release matrix assigns to the training repository,

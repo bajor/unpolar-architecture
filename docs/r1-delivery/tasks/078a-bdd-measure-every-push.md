@@ -7,27 +7,26 @@ verifies: "078a"
 status: Merged
 merged_into: "078a"
 ---
-# 078a-bdd. Gherkin scenarios for 078a: Measure every push and chart each metric
+# 078a-bdd. Behavioral spec for 078a: Measure every push and chart each metric
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `078a` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `078a`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `078a` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `078a`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-12-04 UTC]** Show with Gherkin scenarios that the
+**[user requirement, 2026-12-04 UTC]** Verify with behavioral tests that the
 merged task [078a](078a-measure-every-push.md) measures every push of the
 inference repository on the required floor devices (`floor-mobile` — iPad or
 iPhone, [ADR-0065](../../adr/0065-single-mobile-floor-device.md) — plus `floor-mac`), fails a push that breaks a
 limit the contract declares, and draws one chart per performance metric with
-the commits on the horizontal axis, under the
-[follow-up protocol](../bdd-follow-ups.md).
+the commits on the horizontal axis, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 078a](078a-measure-every-push.md) and the sources its Read first
   lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-078a`.
+Every behavioral check carries `@task-078a`.
 
 - **B1.** Given a run whose code has entries from `floor-mac` but **neither**
   `floor-ipad` nor `floor-iphone` (`floor-mobile`), when PERF-11 runs, then it
@@ -50,7 +49,7 @@ Every scenario carries `@task-078a`.
   `metrics-history` before a push, then the entry records that device as
   blocked with no number and the session stops before the push (`@agent`).
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given a chart of the engine peak, when its lines are read, then the
   declared bound is drawn from `contract/profiles.yaml` at the measured

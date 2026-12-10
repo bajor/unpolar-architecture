@@ -7,25 +7,24 @@ verifies: "067"
 status: Merged
 merged_into: "067"
 ---
-# 067-bdd. Gherkin scenarios for 067: Format-2 runtime and readout
+# 067-bdd. Behavioral spec for 067: Format-2 runtime and readout
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `067` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `067`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `067` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `067`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that the
 merged task [067](067-format2-runtime-and-readout.md) renders basal's
 prompts token for token and gives basal's answers, proven against basal's
-own renderer and `basal-selfcheck`, under the
-[follow-up protocol](../bdd-follow-ups.md).
+own renderer and `basal-selfcheck`, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 067](067-format2-runtime-and-readout.md) and the sources its Read
   first lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-067`; B1 to B4 also carry `@REQ-BASAL-MODELS`,
+Every behavioral check carries `@task-067`; B1 to B4 also carry `@REQ-BASAL-MODELS`,
 and B2 carries `@REQ-RUNTIME-PROMPTS`.
 
 - **B1.** Given each vendored DEC-01 golden prompt, when `BasalRuntime`
@@ -44,7 +43,7 @@ and B2 carries `@REQ-RUNTIME-PROMPTS`.
   tokenizer, when `BasalRuntime` loads it, then the load is refused with that
   reason.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given the golden files under `contract/basal-format2/`, when they
   are compared with the output of basal's own renderer at the pinned tag,

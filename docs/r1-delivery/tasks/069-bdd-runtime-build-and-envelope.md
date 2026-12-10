@@ -7,26 +7,25 @@ verifies: "069"
 status: Merged
 merged_into: "069"
 ---
-# 069-bdd. Gherkin scenarios for 069: Runtime build and envelope
+# 069-bdd. Behavioral spec for 069: Runtime build and envelope
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `069` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `069`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `069` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `069`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that the
 merged task [069](069-runtime-build-and-envelope.md) links a Metal-free
 llama.cpp build on iPhone and iPad and a Metal build on the Mac, whose
 digests the contract names with the CPU reference's, and that PERF-08
-refuses every setting and build outside the envelope, under the
-[follow-up protocol](../bdd-follow-ups.md).
+refuses every setting and build outside the envelope, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 069](069-runtime-build-and-envelope.md) and the sources its Read
   first lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-069`; B1 to B4 and B6 to B8 also carry
+Every behavioral check carries `@task-069`; B1 to B4 and B6 to B8 also carry
 `@REQ-EFFICIENCY`.
 
 - **B1.** Given the built runtime for iOS, when it starts, then it reports
@@ -56,7 +55,7 @@ Every scenario carries `@task-069`; B1 to B4 and B6 to B8 also carry
   naming the framework or the file; run on the Mac slice, the same symbol
   check fails, so it can see Metal.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given `contract/profiles.yaml` at the commit under test, when its
   build entries are read, then they name the pinned llama.cpp tag and,

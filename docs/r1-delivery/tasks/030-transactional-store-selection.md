@@ -2,7 +2,7 @@
 id: "030"
 trail: D
 repository: et/unpolar/unpolar
-depends_on: ["026c"]
+depends_on: ["023"]
 status: Planned
 ---
 # 030. Qualify the R1 atomic App Group file store

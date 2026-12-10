@@ -7,31 +7,29 @@ verifies: "P07"
 status: Merged
 merged_into: "P07"
 ---
-# P07-bdd. Gherkin scenarios for P07: Component changelogs
+# P07-bdd. Behavioral spec for P07: Component changelogs
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `P07` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `P07`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `P07` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `P07`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
-merged task [P07](P07-component-changelogs.md) requires a changelog entry
-or a declared reason in every component whose owned files change, and that
-each component keeps its own changelog in one documented format, under the
-[follow-up protocol](../bdd-follow-ups.md).
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that
+[P07](P07-component-changelogs.md) requires a changelog entry or a declared
+reason in every component whose owned files change, and that each component
+keeps its own changelog in one documented format, under the
+[inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task P07](P07-component-changelogs.md) and the sources its Read first
   lists
 
-## Dependencies
+## Execution order
 
-No Gherkin runner existed before task P08, so this card runs after P06-bdd,
-and task 007 waits for it, the last of the bootstrap follow-ups
-([order](../bdd-follow-ups.md#order)).
+Runs directly with `P07` after `P02` ([order](../bdd-follow-ups.md#order-and-execution)).
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-P07`.
+Every behavioral check carries `@task-P07`.
 
 - **B1.** Given a fixture capability that changes two modules with an entry
   in only one, when `tools/repo check-changelog` runs, then it fails naming
@@ -50,7 +48,7 @@ Every scenario carries `@task-P07`.
   components, when it follows `changelog-entry`, then it writes an entry in
   each before it would create a trail, and the check passes (`@agent`).
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given `modules.yaml`, when each module folder except `docs` is
   listed, then it holds a `CHANGELOG.md` in the documented format, including

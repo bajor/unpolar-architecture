@@ -2,7 +2,7 @@
 id: "P10"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P09"]
+depends_on: ["018", "017a", "P09"]
 status: Planned
 ---
 # P10. Add UX verification for each app
@@ -22,7 +22,8 @@ focus preservation, discoverability and shared interactions for related needs.
 ## Dependencies
 
 - 018: the iOS and macOS app shells with their extensions.
-- P03: vendored `create-verification-skill`.
+- 017a: local device route (`devicectl`) for physical accessibility captures.
+- P03: vendored `create-verification-skill`. P09: device evidence convention.
 
 ## Deliver
 
@@ -47,8 +48,7 @@ focus preservation, discoverability and shared interactions for related needs.
    every action reachable through a visible, labeled control, and one
    interaction for the same need across the app and its extension UI.
 5. Output one UX report per app with pass or fail per check, screen, element,
-   rule and evidence, attached as Buildkite/trail evidence (`P13` withdrawn by
-   ADR-0064).
+   rule and evidence, attached as Buildkite/trail evidence.
 6. Add each skill's path to `verification_skills` (SKL-02, task P03a).
 
 ## Verification and evidence

@@ -7,33 +7,33 @@ verifies: "P03"
 status: Merged
 merged_into: "P03"
 ---
-# P03-bdd. Gherkin scenarios for P03: Locked generic skills and discovery
+# P03-bdd. Behavioral spec for P03: Locked generic skills and discovery
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `P03` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `P03`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `P03` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `P03`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
-merged task [P03](P03-skill-lock-and-discovery.md) vendors generic skills
-only as locked copies, which every installed harness discovers through
-generated links, under the [follow-up protocol](../bdd-follow-ups.md).
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that
+[P03](P03-skill-lock-and-discovery.md) vendors generic skills (including
+`simplicity-and-reuse` from `P00` and Apple skills from `P00a`) only as
+locked copies, which every installed harness discovers through generated links,
+under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task P03](P03-skill-lock-and-discovery.md) and the sources its Read
   first lists
 
-## Dependencies
+## Execution order
 
-No Gherkin runner existed before task P08, so this card runs after P02-bdd,
-in the original order of group P, and P03a-bdd waits for it
-([order](../bdd-follow-ups.md#order)).
+Runs directly with `P03` in `et/unpolar/unpolar` ([order](../bdd-follow-ups.md#order-and-execution)).
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-P03`.
+Every behavioral check carries `@task-P03`.
 
-- **B1.** Given a one-byte edit to a vendored skill file, when
-  `make check-fast` runs, then SKL-01 fails naming the skill and the file.
+- **B1.** Given a one-byte edit to any vendored skill file (including
+  `simplicity-and-reuse`), when `make check-fast` runs, then SKL-01 fails
+  naming the skill and the file (`ADR-0067`).
 - **B2.** Given a fixture diff that changes `skills.lock.json`, when the
   protected-path policy check runs on it, then it reports the lock as
   protected, so the build waits for a maintainer.
@@ -47,7 +47,7 @@ Every scenario carries `@task-P03`.
   recorded as working, when a fresh session starts at the root, then it
   lists the vendored skills (`@agent`).
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given an unchanged tree, when the discovery links are regenerated,
   then nothing changes, because the links are generated from one source and

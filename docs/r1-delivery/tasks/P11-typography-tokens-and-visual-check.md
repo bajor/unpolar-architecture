@@ -2,14 +2,15 @@
 id: "P11"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P10"]
+depends_on: ["019"]
 status: Planned
 ---
 # P11. Add shared typography tokens and the visual-check gate
 
-**[user requirement, 2026-11-18]** A mandatory `visual-check` caps each app,
-including its extension UI, at three base font sizes, enforces shared
-typography tokens and preserves accessibility text scaling.
+**[user requirement, 2026-11-18; amended 2026-12-09 by ADR-0064]** An
+advisory/nightly `visual-check` (`STYLE-01`) caps each app, including its
+extension UI, at three base font sizes, enforces shared typography tokens and
+preserves accessibility text scaling.
 
 ## Read first
 
@@ -19,9 +20,8 @@ typography tokens and preserves accessibility text scaling.
 
 ## Dependencies
 
-- 018: app and extension targets to check.
-- P07: component changelog rule. (Per-component drift skills of P04 were
-  retired by ADR-0064.)
+- 019: TypeScript and extension CSS workspace (018 provides the Apple targets).
+- P07: component changelog rule.
 
 ## Deliver
 
@@ -31,12 +31,12 @@ typography tokens and preserves accessibility text scaling.
    text size: Dynamic Type on iPhone and iPad, the system text size on Mac,
    and relative CSS units in extension pages. Generate the Swift and CSS forms
    from it; GEN-01 checks them.
-2. Add `make visual-check`, run per app over the app's Swift UI code (task 019
-   extends it to extension CSS once the TypeScript workspace exists, and task
-   061b extends it to `website/`). It fails when an app uses more than three
-   base sizes, a font or size not from the tokens, or a fixed size that ignores
-   the user's text size. Parse Swift with a qualified maintained parser; an
-   unparseable file fails.
+2. Add `make visual-check`, run per app over the app's Swift UI code and
+   extension CSS (and extended to `website/` by task 061b). It fails when an app
+   uses more than three base sizes, a font or size not from the tokens, or a
+   fixed size that ignores the user's text size. Parse Swift with a maintained
+   AST parser qualified under `PKG-01` (such as Apple's `swift-syntax` or
+   `tree-sitter-swift`); an unparseable file fails.
 3. Run `make visual-check` as an advisory/nightly check (`STYLE-01`,
    [ADR-0064](../../adr/0064-architecture-review-hardening.md) decision 16; not
    a blocking `pre-commit` hook); record the token component in section 5.3.

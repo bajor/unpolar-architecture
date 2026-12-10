@@ -2,7 +2,7 @@
 id: "079"
 trail: I
 repository: et/unpolar/unpolar
-depends_on: ["076", "078c"]
+depends_on: ["076", "078c", "026a", "017b"]
 status: Planned
 ---
 # 079. Qualify inference performance and the scroll session
@@ -28,10 +28,15 @@ status: Planned
    question and answers and states at the storage window and at the median
    length.
 2. Run PERF-02's scroll session for 300 s on battery against the paused
-   extension, separately on X and Instagram on every required device, including
-   stale replies, cancellation, tab hide and reopen, lock and unlock, and memory
-   pressure. Report step 1's latency and the scroll-session results per site;
-   evidence from X alone does not qualify Instagram.
+   extension, separately on X and Instagram on every required device (plus a
+   sustained `2,100 s` / 35 min continuous battery-drain run per
+   [section 33.8](../../33-r1-experiments.md#338-energy-of-a-sustained-inference-session)),
+   including stale replies, cancellation, tab hide and reopen, lock and
+   unlock, and memory pressure. Activate real physical-history enforcement for
+   `PERF-10` (`make check-filter-latency`) on `main`, nightly, release, and
+   `perf/*` branches using `017b`'s self-hosted `device-lab` runners. Report
+   step 1's latency and the scroll-session / 2,100 s sustained results per
+   site; evidence from X alone does not qualify Instagram.
 3. Record energy, thermal state, handler restarts, coverage and item latency,
    and complete the applicable budgets and `max_regression_pct` values under
    protected review.

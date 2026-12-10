@@ -2,7 +2,7 @@
 id: "008"
 trail: B
 repository: et/unpolar/unpolar
-depends_on: ["005"]
+depends_on: ["P16", "026c"]
 status: Planned
 ---
 # 008. Implement registry ownership and R1 scope
@@ -18,12 +18,16 @@ status: Planned
 
 ## Deliver
 
-1. Extend task P02's `modules.yaml` and OWN-01 check. Keep protected
-   `target_release: R1`, root-set ownership and only existing module paths and
-   languages. Do not copy the full-R2 registry verbatim. Record product tier
-   independently of release: REL-01 must reject collection/capture sync,
-   export and training workflows in every free build, including R2
-   (REQ-PREMIUM-DATA-TRAINING, ADR-0058).
+1. Sync `architecture.lock.json` to the approved `et/unpolar/unpolar-architecture`
+   commit from `026c` (`tools/repo sync-architecture`, keeping read-only
+   `docs/architecture/` matching the lock under `GEN-01` per
+   [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)),
+   and extend task P02's `modules.yaml` and OWN-01 check. Keep protected
+   `target_release: R1`, root-set ownership (including `architecture.lock.json`)
+   and only existing module paths and languages. Do not copy the full-R2
+   registry verbatim. Record product tier independently of release: REL-01 must
+   reject collection/capture sync, export and training workflows in every free
+   build, including R2 (REQ-PREMIUM-DATA-TRAINING, ADR-0058).
 2. Validate schema, stable IDs, unique ownership, path traversal, case aliases and
    symlink escapes. Include tools and documentation in the ownership policy.
 3. Permit only implemented requirement portions and actual imports. Reject unknown

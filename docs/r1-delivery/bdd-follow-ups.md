@@ -36,20 +36,21 @@ in R1.
 
 ## Tags
 
-Each scenario carries:
+Each inline behavioral test (`@Test`, Vitest `it`, `pytest` test, or XCUITest
+method) carries:
 
-- `@task-<source ID>`, for example `@task-027`. BDD-01 fails a `@task-` tag
+- `@task-<source ID>`, for example `@task-073`. BDD-01 fails a `@task-` tag
   that names no active card.
 - From task P07 on, the entry IDs of the source task's changelog entries, so
-  that P08's link rule ties the scenario to the behavior it verifies. A
-  repository without changelogs has no entry IDs to carry.
-- The REQ IDs whose portion the scenario observes, taken only from the
+  that P08's link rule ties the test to the behavior it verifies. A repository
+  without changelogs has no entry IDs to carry.
+- The REQ IDs whose portion the test observes, taken only from the
   [REQ table](../02-product-business-architecture.md#stable-requirement-references).
-  TRACE-01 counts them (task 016). A scenario that only reads documents
-  observes no portion and carries none.
+  TRACE-01 counts them (task 016). A test that only checks documents observes no
+  portion and carries none.
 - `@device` when it needs a physical device, `@agent` when it needs a fresh
-  agent session, and `@release` when it needs a release artifact, such as
-  the sealed candidate or a TestFlight or Store build, or the owner's release
+  agent session, and `@release` when it needs a release artifact, such as the
+  sealed candidate or a TestFlight or Store build, or the owner's release
   authorization ([runs](#runs)).
 
 ## What the scenarios check
@@ -91,37 +92,31 @@ for each rule below that the source card touches:
 7. Documents: the architecture sections the card changed state what the
    delivered code does, and pass the documentation checks.
 
-## Scenario rules
+## Inline test rules
 
-- Use a fresh session that did not implement the source task. Write the
-  scenarios from the card and the architecture first; then read the source's
-  own tests and scenarios, and replace a duplicate with a citation.
-- Drive a public interface or an external boundary, never an internal function
-  or a mock of an internal collaborator (P08's `scenario-coverage` rule). A
-  fake at an external boundary, such as the native bridge, the clock, a random
-  source or the network, is allowed.
-- Keep scenarios deterministic: inject time, identifiers and random draws. In
-  plain scenarios the only network is task 020a's isolated fixture host. A
-  behavior that only an external service shows, such as a Buildkite build,
-  App Store Connect, TestFlight or the Store, is checked through its local
-  equivalent where one exists, such as the pipeline file or the policy check;
-  otherwise in a `@release` scenario run under the source card's
-  authorization, such as installing a TestFlight or Store build; and
-  otherwise once, as recorded evidence in the handoff.
-- No failed, skipped, pending or undefined step, and no scenario that only
-  mentions an ID.
+- Implement every `B*` and `A*` check directly inside the source card's own
+  PR using native **Swift Testing (`@Test`), Vitest, `pytest` or XCUITest** —
+  never via a separate follow-up PR or a third-party Gherkin `.feature`
+  runner ([ADR-0064](../adr/0064-architecture-review-hardening.md)).
+- Derive behavioral tests from the `-bdd` specification, the source card, and
+  the architecture first, verifying public interfaces or external boundaries
+  rather than internal functions or internal-collaborator mocks (`scenario-coverage`
+  skill from task P08). Fakes at external boundaries (native bridge, clock,
+  random source, or isolated test fixture host) are allowed.
+- Keep tests deterministic: inject time, identifiers and random draws. In
+  plain tests the only network is task 020a's isolated fixture host. External
+  services (Buildkite, App Store Connect, TestFlight, or the Store) are checked
+  through their local equivalent where one exists (e.g., pipeline YAML or
+  policy checks), in a `@release` check under the source card's authorization,
+  or once as recorded handoff evidence.
+- No failed, skipped, or placeholder tests, and no test that only mentions an
+  ID without exercising public behavior.
 - A behavior with no public observation point is reported in the handoff, not
   faked (P08).
-- Write each scenario to stay true as later cards merge, because BDD-01 keeps
-  running it. A state that holds only until a named later card, such as the
-  empty site catalog before task 045a, is asserted in a form that stays true
-  ("no fixture site is listed") or recorded once in the handoff. A later card
-  that changes a verified behavior on purpose updates the scenario in its own
-  change and names the card text that requires it, and that card's follow-up
-  checks the update.
-- Do not restate the source task's own tests. Where a source scenario or test
-  already observes an outcome through the same public interface, cite it and
-  prove it with a seeded deviation instead of writing a second one.
+- Write each behavioral test to stay true as later cards merge, because
+  `BDD-01` keeps running it. Where a source card's own unit test already
+  verifies an outcome through the exact public boundary, reference/tag it
+  rather than duplicating identical assertions.
 - Keep native test files compliant with `LINT-01` (no inline lint/type
   suppressions; concise docstrings and safety comments permitted per ADR-0064).
 
@@ -132,10 +127,12 @@ for each rule below that the source card touches:
 - Plain behavioral tests (not tagged `@device`, `@agent` or `@release`) run in
   `make check` (`swift test`, `vitest`, `XCUITest`) locally and in Buildkite.
 - `@device` tests run on the two required physical floor devices (`floor-mobile`
-  — iPad or iPhone, [ADR-0065](../adr/0065-single-mobile-floor-device.md) — plus
+  — iPad Air M3, [ADR-0065](../adr/0065-single-mobile-floor-device.md) — plus
   `floor-mac`) through task 017a's executor and per-device locks on `main`,
-  nightly, release and perf/engine branches (`ADR-0064`). A missing required
-  device fails the run, and a simulator never stands in for a device.
+  nightly, release and perf/engine branches (`017b` in CI, [ADR-0064](../adr/0064-architecture-review-hardening.md)).
+  A missing required device fails the run, and a simulator never stands in for
+  a physical floor-device check (except simulator screenshot checks explicitly
+  scoped for layout in `P12`).
 - `@agent` checks start a fresh harness session on a disposable fixture branch
   when a skill or agent guide changes, not in every build.
 - `@release` checks run under the source card's authorization on the release
@@ -143,111 +140,80 @@ for each rule below that the source card touches:
 
 ## Evidence
 
-Record in the follow-up's handoff ([agent protocol](agent-protocol.md#handoff-evidence)):
+Record in the source card's handoff ([agent protocol](agent-protocol.md#handoff-evidence)):
 
-- the source card and its merged commit;
-- each scenario, its tags and its result on the exact commit;
-- each seeded deviation, its disposable branch and the scenario that failed;
-- each source scenario cited instead of a new one, each behavior with no
-  observation point and each blocked run;
-- the session that wrote the scenarios and the session that implemented the
-  source task.
+- each implemented `B*` and `A*` native test name, tags (`@task-<ID>`,
+  `REQ-*`, changelog entry ID), and result on the pushed commit;
+- each seeded deviation verified to fail before finalizing the PR;
+- any behavior with no public observation point or blocked external check.
 
 Every implementation PR carries its own behavioral tests alongside the code it
-delivers; no separate `no-behavior-change` follow-up PR or
-`verification/history/` commit is required (`ADR-0064`).
+delivers; no separate `no-behavior-change` follow-up PR, Gherkin `.feature`
+file, or `verification/history/` commit is required (`ADR-0064`).
 
-## When a scenario fails
+## When a behavioral test fails
 
-A follow-up exists to find where a merged task differs from what was
-intended, so a failing scenario is a finding against the source task, not a
-test to adjust. The policy below decides who repairs what, and what the cards
-that wait for the follow-up do meanwhile.
-
-**[design choice]**
-
-1. The follow-up does not merge while a scenario fails, and the cards that
-   wait for it stay blocked; none starts early to work around it.
-2. The follow-up's agent records each failure as an `entire trail finding` on
-   the source task's change, with the scenario, the exact commit, the
-   observed result and the card or architecture text the scenario checks.
-3. When the code differs from that text, a session other than the
-   follow-up's writes a fix change on the source task's trail. It repairs the
-   owning module, adds the missed case at the source's own test level and
-   meets the source card's acceptance again. The follow-up then rebases onto
-   the fix and reruns every scenario.
-4. When the text itself is wrong or ambiguous, the owner amends it first,
-   through the protected-path review where it applies, and the scenario
-   follows the amended text and cites the amendment.
-5. A scenario that misread the text changes only after the owner records on
-   the finding which text it misread, and its seeded deviations must still
-   fail.
-6. The finding is resolved only after the fix or amendment is pushed and the
-   follow-up passes on the exact commit.
-7. For a generic skill of `bajor/skills` (tasks P00 and P06), the finding is
-   recorded on the follow-up's change, and the fix lands as a pull request in
-   `bajor/skills`; a skill-only change here then updates the vendored copy
-   and its lock (SKL-01, SKL-02) before the follow-up reruns.
-
-Example: scenario B2 of 027-bdd fails because the redactor returns the raw
-text after a detector error. The finding goes on task 027's change, a fix
-change for 027 adds the detector-error case to 027's own tests, 027-bdd
-reruns and passes, and only then may task 028 start.
+1. The implementation PR does not merge while any `B*` or `A*` test fails;
+   cards depending on the source card remain blocked until fixed.
+2. When a reviewer or CI finds a mismatch between code and the card/`-bdd`
+   specification, record an `entire trail finding` naming the test/case,
+   exact commit, observed output, and governing spec text.
+3. If the code differs from the specification, fix the owning module and test
+   on the branch and re-run `make check`. If the specification itself needs an
+   update, amend it under `POL-01` review where protected paths apply.
+4. For generic skills in `github.com/bajor/skills` (`P00`, `P00a`), open a PR
+   upstream in `bajor/skills` and update the vendored lock (`SKL-01`, `SKL-02`).
 
 ## Stop conditions
 
-- A follow-up adds scenarios, step definitions and fixtures only. It changes
-  no product, plugin, engine or training source, no verification skill
-  (SKL-02), and no gate, budget, tolerance or card acceptance. The first
-  follow-up in the sites, inference and training repositories also adds that
-  repository's runner and its `make check-scenarios`, and the follow-up that
-  first needs a Swift or TypeScript step adds that runner.
-- A follow-up never edits a scenario, marks a step pending or changes a
-  fixture to make a run pass. A failing scenario changes only under items 4
-  and 5 of [When a scenario fails](#when-a-scenario-fails), or under the
-  later-card rule of the [scenario rules](#scenario-rules).
-- A missing device, owner action, authorization or runner blocks the
-  follow-up. Record it and stop; a blocked follow-up blocks the cards that
-  wait for it.
+- No third-party Gherkin `.feature` runner, no `make check-scenarios` ceremony,
+  no skipped/pending tests, and no edits weakening a gate, budget, or tolerance
+  to turn a run green.
+- A missing required device, owner action, or authorization blocks the
+  affected run explicitly.
 
 ## Acceptance
 
-A follow-up is accepted when:
+A card's inline behavioral specification is satisfied when:
 
-1. Each scenario its card lists exists with the tags above, or the handoff
-   cites the source scenario that already observes it.
-2. Every plain scenario passes in `make check-scenarios` on the exact commit,
-   locally and, from task P15 on, in the Buildkite build; every `@device`
-   scenario passes on the required floor devices (`floor-mobile` — iPad or
-   iPhone, [ADR-0065](../adr/0065-single-mobile-floor-device.md) — plus
-   `floor-mac`); and every `@agent` and
-   `@release` scenario has a recorded passing run.
-3. Each seeded deviation, applied on a disposable branch, fails the scenario
-   the card names, and the unmodified commit passes.
-4. Each scenario drives a public interface or an external boundary: the
-   `scenario-coverage` skill reports none that asserts on an internal call or
-   a mock, and outside the product repository a reviewer records the same
-   check.
-5. The change touches no path the stop conditions exclude.
+1. Every `B*` and `A*` item in `<ID>-bdd` has a passing native test (`@Test`,
+   Vitest, `pytest`, or XCUITest) tagged with `@task-<ID>`, active `REQ-*` IDs,
+   and changelog entry IDs (from P07 onward).
+2. All plain tests pass in `make check` (`tools/repo check-behavioral-coverage`)
+   locally and in Buildkite; `@device` tests pass on `floor-mobile` +
+   `floor-mac` (`017a`/`017b`); `@agent` and `@release` checks have recorded
+   passing runs when applicable.
+3. Every seeded deviation fails its target assertion on a disposable check.
+4. Tests drive public interfaces or external boundaries (`scenario-coverage`
+   passes with zero internal-mock assertions).
 
 ## Example
 
-**[design choice]** One scenario of card 027-bdd, as it would be written. It
-also carries the entry IDs of task 027's changelog entries, left out here
-because they do not exist yet:
+**[design choice]** One behavioral check from active card `073-bdd` (`B1` /
+`B2`), written directly in native Swift Testing (`@Test`) alongside the card's
+implementation (tagged with `@task-073`, `@REQ-USER-FILTERS`, `@REQ-AGENCY`, and
+the changelog entry ID from `P07` onward):
 
-```gherkin
-@task-027 @REQ-PII-REDACTION
-Feature: Redaction before storage
+```swift
+import Testing
 
-  Scenario: A redaction whose detector fails returns no text
-    Given the detector fails for the next item
-    And a synthetic English post that holds a fixture e-mail address
-    When the redactor runs on the post
-    Then it returns the metadata-only outcome
-    And no log or error description holds the fixture address
+@Suite("073 FilterGate boundary behavior", .tags(.task073, .reqUserFilters, .reqAgency))
+struct FilterGateBehavioralTests {
+    @Test("@task-073 @REQ-USER-FILTERS B1/B2 covers only when sum is strictly above threshold")
+    func coversStrictlyAboveThreshold() throws {
+        let gate = try QuestionDefinition(
+            id: .init(),
+            question: "Is this promotional?",
+            answers: ["Yes", "Maybe", "No"],
+            hidingIndices: [0, 1],
+            threshold: 0.80
+        )
+        #expect(FilterGate.covers(gate, probabilities: [0.45, 0.35, 0.20]) == false) // exact 0.80 stays visible
+        #expect(FilterGate.covers(gate, probabilities: [0.45, 0.36, 0.19]) == true)  // sum 0.81 > 0.80 covers
+    }
+}
 ```
 
-Result: it passes on a correct build. On a disposable branch whose redactor
-returns the raw text after a detector error, the first Then step fails, which
-is that card's seeded deviation.
+Result: it passes on a compliant `FilterGate.covers` implementation. On a
+disposable check where `FilterGate.covers` uses `>=` instead of `>`, the first
+assertion fails immediately, catching the exact regression.

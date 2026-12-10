@@ -21,7 +21,7 @@ passing report, under the [follow-up protocol](../bdd-follow-ups.md).
 ## Read first
 
 - [Follow-up protocol](../bdd-follow-ups.md), especially
-  [where scenarios live](../bdd-follow-ups.md#where-scenarios-live-and-which-runner-runs-them)
+  [where scenarios live](../bdd-follow-ups.md#order-and-execution)
 - [Task 066b](066b-training-repository-and-pin.md) and the sources its Read
   first lists
 

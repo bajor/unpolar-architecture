@@ -33,7 +33,9 @@ status: Planned
 2. Record the footprint by step, the kernel peak, per-item latency with 0, 1
    and 3 questions on `floor-mobile` and 0, 1, 3 and 9 questions on `floor-mac`
    ([ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)), state reuse,
-   the tokenizer rows and every failure, and write the dated measurement record.
+   the tokenizer rows and every failure (plus `section 33.13` Mac 1,000 MiB
+   memory-pressure simulation / wired-memory headroom check via `memory_pressure`
+   or equivalent sustained floor-Mac probe), and write the dated measurement record.
 3. In a separate reviewed change, write the values the spike sets into
    `contract/profiles.yaml` with their citations: `n_ctx`, `n_batch`,
    `n_ubatch`, threads, `n_seq_max`, `n_outputs_max`, `state_reuse`, the

@@ -7,70 +7,65 @@ verifies: "P03a"
 status: Merged
 merged_into: "P03a"
 ---
-# P03a-bdd. Gherkin scenarios for P03a: Verification skills cannot be changed by their own change
+# P03a-bdd. Behavioral spec for P03a: Protect verification skills via `POL-01`
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `P03a` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `P03a`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `P03a` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `P03a`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
-merged task [P03a](P03a-verification-skill-immutability.md) refuses any
-change that alters a verification skill together with other files, and lets
-a skill-only change through only with a maintainer's approval, under the
-[follow-up protocol](../bdd-follow-ups.md).
+**[user requirement, 2026-11-29 UTC; amended 2026-12-09 by ADR-0064]** Verify with
+behavioral tests that [P03a](P03a-verification-skill-immutability.md) protects
+verification skills via Buildkite `POL-01` maintainer approval (`policy-gate`)
+over `verification_skills` and `skills.lock.json` without blocking local
+`pre-commit`, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task P03a](P03a-verification-skill-immutability.md) and the sources its
   Read first lists
 
-## Dependencies
+## Execution order
 
-No Gherkin runner existed before task P08, so this card runs after P03-bdd,
-in the original order of group P, and P04-bdd waits for it
-([order](../bdd-follow-ups.md#order)).
+Runs directly with `P03a` in `et/unpolar/unpolar` ([order](../bdd-follow-ups.md#order-and-execution)).
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-P03a`.
+Every behavioral check carries `@task-P03a`.
 
-- **B1.** Given a disposable branch that edits one line of an existing
-  verification skill together with a product file, when `make check` runs,
-  then SKL-02 fails naming the skill, the file and the base.
-- **B2.** Given a skill deletion and a skill rename, each together with a
-  product file, when SKL-02 runs, then each fails; given each alone, then
-  each passes.
-- **B3.** Given a skill edit together with its `skills.lock.json` entry
-  only, when SKL-02 runs, then it passes, and the protected-path policy
-  check reports the change as protected, so it passes only after a
-  maintainer approves it.
-- **B4.** Given a staged skill edit mixed with a product file, when the
-  pre-commit hook runs, then it refuses the commit; given a staged
-  skill-only edit, then it accepts the commit.
-- **B5.** Given a staged mixed edit, when the pre-commit hook fails, then
-  the failure names `HEAD` as its base; when `make check` fails on the same
-  branch, then it names the merge base with `origin/main`.
-- **B6.** Given a change that adds a new skill with its pattern, and a
-  rebased branch that touches no skill, when SKL-02 runs, then both pass.
+- **B1.** Given a branch that edits one line of an existing verification
+  skill together with a product file, when Buildkite `policy-gate` runs, then
+  `POL-01` blocks the build for maintainer approval while local `pre-commit`
+  accepts the commit (`ADR-0064`).
+- **B2.** Given a skill deletion or rename (alone or alongside a product file),
+  when `policy-gate` runs, then `POL-01` blocks the build for maintainer
+  approval.
+- **B3.** Given a skill edit together with its `skills.lock.json` entry,
+  when `SKL-01` and `policy-gate` run, then `SKL-01` passes and `POL-01`
+  reports the protected-path change for maintainer review.
+- **B4.** Given a branch adding a new skill alongside its pattern in
+  `tools/repo/protected-paths.yaml`, when `policy-gate` runs, then it blocks
+  once for the protected-path change without forcing a separate skill-only PR.
+- **B5.** Given an unrelated branch without edits matching `verification_skills`
+  or protected paths, when `policy-gate` runs, then it passes without blocking.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given the hook, pipeline and `tools/repo` files, when they are
   searched for verification-skill path patterns, then `verification_skills`
   in `tools/repo/protected-paths.yaml` is the only list, and GEN-01 reports
   no second copy.
-- **A2.** Given the skills that tasks P04 to P08 created, when
-  `verification_skills` is read, then the path of each matches one of its
-  patterns.
+- **A2.** Given the verification skills created in R1 (`simplicity-and-reuse`,
+  `changelog-entry`, `scenario-coverage`, `perf-check`, per-app UX/visual
+  skills, `architecture-diagram`, `perf-report`), when `verification_skills`
+  is read as those tasks land, then each path matches a listed pattern.
 
 ## Seeded deviations
 
-On disposable branches:
+On disposable fixture runs:
 
-- Count `skills.lock.json` as a product file: B3 fails.
-- Compare the pre-commit stage with the merge base: B5 fails.
-- Fail a change that only adds a new skill: B6 fails.
+- Omit `verification_skills` from `policy-gate` matching: B1 and B2 fail.
+- Block mixed skill edits in local `pre-commit`: B1 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B6, A1, A2 and the deviations above.
+B5, A1, A2 and the deviations above.

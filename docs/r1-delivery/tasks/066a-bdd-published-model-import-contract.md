@@ -7,25 +7,24 @@ verifies: "066a"
 status: Merged
 merged_into: "066a"
 ---
-# 066a-bdd. Gherkin scenarios for 066a: Published and tagged model import contract
+# 066a-bdd. Behavioral spec for 066a: Published and tagged model import contract
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `066a` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `066a`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `066a` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `066a`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that the
 merged task [066a](066a-published-model-import-contract.md) made the import
 contract one versioned, protected package that this repository tags on its
-own, and that no change to it merges without raising its version, under the
-[follow-up protocol](../bdd-follow-ups.md).
+own, and that no change to it merges without raising its version, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 066a](066a-published-model-import-contract.md) and the sources its
   Read first lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-066a`; B5 also carries `@REQ-USER-MODELS`.
+Every behavioral check carries `@task-066a`; B5 also carries `@REQ-USER-MODELS`.
 
 - **B1.** Given a change that edits a file under `contract/` without raising
   `contract/VERSION`, when `check-contract-version` runs, then it fails
@@ -45,7 +44,7 @@ Every scenario carries `@task-066a`; B5 also carries `@REQ-USER-MODELS`.
   a valid and on an invalid fixture manifest, then it passes the first and
   fails the second with its refusal reason.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given a change under `contract/`, when this repository's
   protected-path policy runs on it, then the build waits for a maintainer

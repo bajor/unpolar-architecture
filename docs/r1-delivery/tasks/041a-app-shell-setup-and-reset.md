@@ -15,7 +15,7 @@ all local filters and settings.
 ## Read first
 
 - [Agent protocol](../agent-protocol.md)
-- [Agreement and settings surfaces](../../31-privacy-consent-and-legal-notices.md#315-onboarding-and-agreement)
+- [Agreement and settings surfaces](../../31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)
 - [Local data deletion](../../09-data-architecture.md#retention-policy)
 - [Preparation stamp and recovery](../../30-inference-placement.md#306-lifecycle-fallback-and-recovery)
 - [Safari enablement](../../06-plugin-architecture.md#activation-on-a-page)
@@ -42,11 +42,14 @@ all local filters and settings.
    072a).
 4. Add a confirmed **"Delete all local filters and reset settings"** control in
    Settings (REQ-SENSITIVE-BY-DEFAULT,
-   [section 31.5](../../31-privacy-consent-and-legal-notices.md#315-onboarding-and-agreement)
+   [section 31.5](../../31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)
    item 2 and [section 9](../../09-data-architecture.md#retention-policy)) that
    atomically deletes all device-local `FilterRevision`, `DecisionSettings`,
    `UserPreferences` and `DeviceSiteState` files in the App Group container
-   without touching the consent record unless the user separately withdraws.
+   and advances a monotonic persisted `resetEpoch` (or `previousRevision + 1`,
+   never resetting revision counters back to `0` so live extension caches
+   cannot treat post-reset state as older/equal) without touching the consent
+   record unless the user separately withdraws.
 
 ## Verification and evidence
 
@@ -56,8 +59,8 @@ Native Swift Testing (`@Test`) and XCUITest behavioral checks (`@task-041a`,
   Safari setup guide, model-prep state and empty-filter handoff.
 - No private URL scheme (`App-Prefs:`, `prefs:`) exists in iOS/iPadOS source.
 - Confirming local reset removes all device-local filter/settings files from the
-  App Group container, bumps effective revision, and restores defaults cleanly
-  across app and extension restart.
+  App Group container, advances the persisted monotonic `previousRevision + 1` /
+  `resetEpoch`, and restores defaults cleanly across app and extension restart.
 
 ## Stop conditions
 

@@ -20,23 +20,28 @@ status: Planned
 ## Deliver
 
 1. Establish iOS/iPadOS and native macOS app/extension targets in the task P02
-   app components, plus the embedded read-only `UnpolarBundledModel.framework`
-   target skeleton (shared by `.app` and `.appex` for task 071a, ADR-0064
-   decision 11), with explicit schemes and composition entry points. Task 017
-   adds the root Swift package later and integrates it with these targets.
-2. Add approved bundle/App Group entitlement structure and deployment settings.
+   app components (`platform/apple/shared/`, `platform/apple/ios/`,
+   `platform/apple/macos/`), plus the embedded read-only
+   `UnpolarBundledModel.framework` target skeleton (shared by `.app` and `.appex`
+   for task 071a, ADR-0064 decision 11), with explicit XcodeGen `project.yml`
+   (or checked-in `.xcodeproj`, settled once here so `P09`/`017`/`071a` never
+   conflict) and composition entry points. Task 017 adds the root Swift package
+   later and integrates it with these targets.
+2. Lock concrete bundle IDs (`app.unpolar.ios`, `app.unpolar.ios.safari`,
+   `app.unpolar.macos`, `app.unpolar.macos.safari`) and shared App Group ID
+   (`group.app.unpolar.shared`) alongside approved deployment targets (iOS/iPadOS
+   18.0+, macOS 15.0+), matching [section 29.5](../../29-device-performance.md#295-device-coverage).
    Keep private signing identities outside shared files and CI logs.
 3. Make launch/extension activation inert: no page extraction, capture or external
    traffic. Do not add model resources, cloud entitlements or Premium packages.
-4. Introduce maintained native launch/idle measurements and `make check-r1-performance`
-   (PERF-09) for these first runnable targets. Record the initial physical app
-   baseline on the two required floor devices (`floor-mobile` — iPad or iPhone,
-   [ADR-0065](../../adr/0065-single-mobile-floor-device.md) — plus `floor-mac`),
-   using task 017a's executor when physical hardware is attached (simulator and
-   macOS build checks do not block on `017a`; task P09 joins `018` and `017a`
-   to lock the first physical baseline). Subsequent tasks compare existing
-   cases; P09 and 026a extend the same commands (task 026 is deferred by
-   ADR-0055).
+4. Create initial R1 `perf/budgets.yaml` (with explicit bootstrap tolerances for
+   `P09` launch/idle cold/warm baselines and locked `distribution` settings) and
+   initial `perf/memory-ledger.yaml` with non-zero baseline entries, plus
+   maintained native launch/idle smoke benchmarks and `make check-r1-performance`
+   (PERF-09). Simulator and macOS build checks run cleanly here without waiting
+   on physical hardware; task P09 joins `018` and `017a` to capture and lock the
+   first physical baselines on `floor-mobile` (iPad Air M3) and `floor-mac`.
+   (Task 026 is deferred by ADR-0055.)
 
 ## Verification and evidence
 
@@ -56,5 +61,6 @@ qualification, not an invented identifier, entitlement or broader permission.
 
 ## Acceptance
 
-All native skeleton targets build from the public repository and cannot collect
-anything before real consent and site authorization are implemented.
+All native skeleton targets, `perf/budgets.yaml`, `perf/memory-ledger.yaml`,
+concrete bundle/App Group IDs, and `make check-r1-performance` build cleanly from
+the public repository with zero external traffic or unconsented behavior.

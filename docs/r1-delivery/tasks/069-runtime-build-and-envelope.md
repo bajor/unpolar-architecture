@@ -27,7 +27,10 @@ status: Planned
    CPU reference that only `decisions check` and `bench/` link
    ([ADR-0037](../../adr/0037-inference-repository.md) decision 2). Link the
    first two into DecisionKit and record every binary's digest, per slice, in
-   `contract/profiles.yaml` beside the tag.
+   `contract/profiles.yaml` beside the tag. Never commit compiled XCFrameworks
+   to git (`HYG-01`); define the reproducible archive layout and SHA-256 checksum
+   generation used by task `078b` to publish zipped XCFrameworks to the
+   immutable `https://` release store ([ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)).
 2. Build the typed `RuntimeSettings` per profile only from the envelope:
    `load_mode`, `use_extra_bufts`, `kv_unified`, `n_ctx`, `n_batch`, `n_ubatch`,
    `n_seq_max`, `n_outputs_max`, `n_rs_seq`, threads and one sequence per

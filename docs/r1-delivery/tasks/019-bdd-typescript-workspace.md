@@ -7,23 +7,22 @@ verifies: "019"
 status: Merged
 merged_into: "019"
 ---
-# 019-bdd. Gherkin scenarios for 019: TypeScript workspace
+# 019-bdd. Behavioral spec for 019: TypeScript workspace
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `019` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `019`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `019` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `019`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that the
 merged task [019](019-typescript-workspace.md) produces a strict browser
-workspace and an inert signed bundle with reproducible size output, under
-the [follow-up protocol](../bdd-follow-ups.md).
+workspace and an inert signed bundle with reproducible size output, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 019](019-typescript-workspace.md) and the sources its Read first lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-019`; B2 also carries `@REQ-SITE-CHOICE`.
+Every behavioral check carries `@task-019`; B2 also carries `@REQ-SITE-CHOICE`.
 
 - **B1.** Given a fixture TypeScript file with unsafe typing, and another
   with an inline lint suppression, when the TypeScript check entry point
@@ -41,7 +40,7 @@ Every scenario carries `@task-019`; B2 also carries `@REQ-SITE-CHOICE`.
 - **B5.** Given a fixture adapter that reads browser storage, when the
   TypeScript check runs, then it fails naming the access.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given the workspace dependencies, when they are listed, then each
   is pinned in `pnpm-lock.yaml`, and none is a UI or component framework, a

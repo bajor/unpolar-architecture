@@ -23,24 +23,22 @@ metric with a gate (`PERF-10`), not an assumption.
 
 ## Deliver
 
-1. Bundle the Public Suffix List snapshot at the commit `licenses.yaml`
-   pins, unmodified, and build `RegistrableDomain` on it in
-   `filter-settings` (section 7). Extend `tools/repo gen-sites` so the site
-   catalog records each pattern's domain from the same snapshot, and fails
-   when they differ (FILTER-02).
+1. Extend `tools/repo gen-sites` so the site catalog records each pattern's
+   canonical domain from task `073`'s bundled Public Suffix List snapshot and
+   `RegistrableDomain`, failing when they differ (FILTER-02).
 2. Extend the engine benchmark and the task P09 record schema so every
    required device run records `item_latency_p95_ms` with **1 and 3 questions**
    on `floor-mobile` and **1, 3 and 9 questions** on `floor-mac`
    ([ADR-0065](../../adr/0065-single-mobile-floor-device.md),
    [ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)), beside the
    existing workload rows and tied to the same measured commit.
-3. Add `make check-filter-latency` (PERF-10): fail when the newest history
-   record misses the required rows (`1, 3` on `floor-mobile`; `1, 3, 9` on
-   `floor-mac`) or belongs to other code, and when the maximum-question row
-   (`3` on `floor-mobile`, `9` on `floor-mac`) exceeds
-   `item_latency_p95_max_ms`, the owner's 5,000 ms
-   ([ADR-0057](../../adr/0057-five-seconds-per-post.md)), on any required
-   device. Wire the stage-B step through GEN-01.
+3. Add `make check-filter-latency` (`PERF-10`) and qualify the validator
+   against CI fixtures now (fail when a fixture history record misses required
+   rows `1, 3` on `floor-mobile` or `1, 3, 9` on `floor-mac`, belongs to other
+   code, or exceeds `item_latency_p95_max_ms` = 5,000 ms on a max-question row).
+   Real device-history enforcement activates in task `079` once inference and
+   scroll workloads run on `floor-mobile` and `floor-mac`. Wire the check via
+   GEN-01.
 
 ## Verification and evidence
 
@@ -61,7 +59,7 @@ make a check pass.
 
 ## Acceptance
 
-One filter per canonical domain is the shape of the filter revision, every
-domain comes from the pinned snapshot, every device run from here on records
-the per-item latency at 1 and 3 questions on `floor-mobile` and 1, 3 and 9 on
-`floor-mac`, and PERF-10 gates the maximum-question row against 5,000 ms.
+One filter per canonical domain is the shape of the filter revision, `gen-sites`
+uses task `073`'s pinned PSL snapshot, the benchmark/P09 schema carries `1, 3`
+(`floor-mobile`) and `1, 3, 9` (`floor-mac`) question rows, and `PERF-10` passes
+all fixture checks ready for physical enforcement in task `079`.

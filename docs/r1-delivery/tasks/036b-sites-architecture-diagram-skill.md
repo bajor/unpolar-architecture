@@ -20,7 +20,7 @@ for this one.
 
 - [Agent protocol](../agent-protocol.md)
 - [DIAG-01](../../20-enforcement.md#203-gate-catalog) and
-  [the sites repository](../../20-enforcement.md#209-the-sites-repository)
+  [the sites repository](../../20-enforcement.md#209-the-sites-repository-deferred-to-r2-by-adr-0064)
 - [Skill rules](../../21-skills.md#211-rules)
 
 ## Dependencies

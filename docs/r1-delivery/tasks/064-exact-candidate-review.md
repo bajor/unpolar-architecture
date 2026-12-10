@@ -18,8 +18,10 @@ status: Planned
 
 ## Deliver
 
-1. Produce the sealed release candidate and run all applicable local and exact-head
-   CI gates, required physical rows and real user journeys against its payload.
+1. Produce and verify the exact sealed release candidate (`task 063`) and
+   updated release manifest / notes for the candidate, and run all applicable
+   local and exact-head CI gates, required physical rows and real user journeys
+   against its payload.
 2. Review current R1 findings and trace every delivered requirement portion to
    behavior, checks and evidence. Keep unrelated R2 issues outside this release.
 3. Obtain independent source/privacy/behavior review of the exact revision. Post

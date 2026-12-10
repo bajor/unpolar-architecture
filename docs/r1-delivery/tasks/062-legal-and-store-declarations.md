@@ -22,9 +22,11 @@ status: Planned
    with the versioned agreement, Terms, Privacy Policy and generated acknowledgments.
 2. Verify packaged document digests, required-reason API declarations, app/extension
    privacy manifests, age-rating answers and the current App Privacy record.
-3. Use the Privacy Policy page of the project website (task
-   [061a](061a-project-website.md)) as the required public privacy-policy URL.
-   Keep publishing/access needs explicit and outside app data flow.
+3. After reconciling `platform/apple/legal/` texts, trigger an explicit
+   rebuild and republish of `github.com/bajor/unpolar` (the task `061a` site) so
+   the live hosted Privacy Policy page matches packaged document digests before
+   checking the live public privacy-policy URL. Keep publishing/access needs
+   explicit and outside app data flow.
 4. Describe R1's local classification, user filters and bundled sites
    ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)).
    Record local storage in App Privacy. Keep the release and tier scope

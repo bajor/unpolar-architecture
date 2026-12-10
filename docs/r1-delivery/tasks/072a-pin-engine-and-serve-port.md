@@ -20,12 +20,15 @@ status: Planned
 ## Deliver
 
 1. Pin `DecisionKit` to the qualified release tag from task `078b` in
-   `Package.resolved`, add `tools/repo check-pins`, and wire `check-models`
-   and `check-artifact` to run the pinned `decisions check` on the bundled
-   defaults fetched by task `071a`. Add the `decision-engine` entries to
-   `perf/memory-ledger.yaml` so PERF-03 checks the pinned engine peak, and
-   implement `PromptFitPort` over `DecisionKit`'s `vocab_only` tokenizer API
-   (task 068) for `filter-settings` (tasks 073 and 074).
+   `Package.resolved` (via HTTPS `.binaryTarget` / `fetch-engine` per
+   [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)),
+   add `tools/repo check-pins`, and wire `check-models` and `check-artifact` to
+   run the pinned `decisions check` on the bundled defaults fetched by task
+   `071a` (`@REQ-MODEL-CHOICE` for R1 stock defaults + `@REQ-MODEL-ATOMIC`).
+   Add the `decision-engine` entries to `perf/memory-ledger.yaml` so PERF-03
+   checks the pinned engine peak, and implement `PromptFitPort` over
+   `DecisionKit`'s `vocab_only` tokenizer API (task 068) for `filter-settings`
+   (tasks 073 and 074).
 2. In `model-management`, provide `content-filtering`'s `InferencePort`
    exactly as [section 7](../../07-module-catalog-contracts.md#important-boundaries)
    defines it over the pinned `DecisionEngine`'s scoped prefix-session API

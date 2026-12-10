@@ -7,36 +7,35 @@ verifies: "P01"
 status: Merged
 merged_into: "P01"
 ---
-# P01-bdd. Gherkin scenarios for P01: Monorepo, architecture import and protected first merge
+# P01-bdd. Behavioral spec for P01: Monorepo, architecture sync and protected first merge
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `P01` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `P01`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `P01` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16) and updated for live `unpolar-architecture` sync via `architecture.lock.json` ([ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)). Implement the `B*`/`A*` behavioral tests directly inside card `P01`'s PR rather than as a separate blocking `-bdd` PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
-merged task [P01](P01-monorepo-and-architecture-import.md) created one
-product repository whose documentation checks, hooks and protected-path
-block already held at its first merge, under the
-[follow-up protocol](../bdd-follow-ups.md). This card also covers redirect
-card 006, the repository skeleton that P01 absorbed.
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that
+[P01](P01-monorepo-and-architecture-import.md) creates the product
+repository with `architecture.lock.json` sync (`tools/repo sync-architecture`),
+documentation checks, hooks and protected-path block active at its first merge,
+under the [inline test protocol](../bdd-follow-ups.md). This card also covers
+redirect card 006, the repository skeleton that P01 absorbed.
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task P01](P01-monorepo-and-architecture-import.md) and the sources its
   Read first lists
 
-## Dependencies
+## Execution order
 
-No Gherkin runner existed before task P08, so this card runs after P00-bdd,
-in the original order of group P, and P02-bdd waits for it
-([order](../bdd-follow-ups.md#order)).
+Runs directly with `P01` inside `et/unpolar/unpolar` ([order](../bdd-follow-ups.md#order-and-execution)).
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-P01`; B5 also carries `@REQ-OPEN-SOURCE`.
+Every behavioral check carries `@task-P01`; B5 also carries `@REQ-OPEN-SOURCE`.
 
-- **B1.** Given `docs/architecture/README.md`, when it is read, then it
-  names one full `unpolar-architecture` commit as the imported source, and
-  the backlog sits under `docs/architecture/r1-delivery/`.
+- **B1.** Given `architecture.lock.json` and `docs/architecture/README.md`, when
+  checked via `tools/repo sync-architecture --check` (`GEN-01`), then they
+  match one pinned `et/unpolar/unpolar-architecture` commit SHA cleanly and the
+  backlog sits under `docs/architecture/r1-delivery/`.
 - **B2.** Given a staged broken relative link, a staged broken anchor and a
   staged undefined REQ ID, when the pre-commit hook runs on each, then it
   refuses the commit naming the file and the rule, and `make check-fast`
@@ -52,7 +51,7 @@ Every scenario carries `@task-P01`; B5 also carries `@REQ-OPEN-SOURCE`.
   `make bootstrap` and `make check` run, then both succeed without a private
   dependency.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given the repository root, when its files are listed, then it
   holds an Apache-2.0 `LICENSE`, `AGENTS.md`, a `CLAUDE.md` that imports
@@ -62,7 +61,9 @@ Every scenario carries `@task-P01`; B5 also carries `@REQ-OPEN-SOURCE`.
 - **A3.** Given the hook, pipeline and `tools/repo` files, when they are
   searched for the protected-path patterns, then
   `tools/repo/protected-paths.yaml` is the only one that lists them
-  (section 20.4).
+  (section 20.4), including `architecture.lock.json`.
+- **A4.** Given the root `AGENTS.md`, when its pre-trail instructions are
+  read, then they name `simplicity-and-reuse` as a required run before a trail.
 
 ## Seeded deviations
 

@@ -16,7 +16,7 @@ status: Deferred
 - [Agent protocol](../agent-protocol.md)
 - [Release scope](../../25-roadmap.md#254-releases-after-bootstrap), [ADR-0035](../../adr/0035-imported-site-plugins.md) and [ADR-0038](../../adr/0038-site-plugins-repository.md)
 - [The site document](../../06-plugin-architecture.md#the-site-document) and [importing a site](../../06-plugin-architecture.md#importing-a-site)
-- [SITE-02 and the sites repository's gates](../../20-enforcement.md#209-the-sites-repository)
+- [SITE-02 and the sites repository's gates](../../20-enforcement.md#209-the-sites-repository-deferred-to-r2-by-adr-0064)
 - [Site document example](../../specs/site-document.example.json)
 
 ## Deliver

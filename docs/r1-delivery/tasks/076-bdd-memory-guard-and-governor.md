@@ -7,25 +7,24 @@ verifies: "076"
 status: Merged
 merged_into: "076"
 ---
-# 076-bdd. Gherkin scenarios for 076: Memory guard and governor
+# 076-bdd. Behavioral spec for 076: Memory guard and governor
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `076` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `076`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `076` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `076`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that the
 merged task [076](076-memory-guard-and-governor.md) degrades coverage under
 memory, thermal and latency pressure while content stays visible, and that
-no step-down changes what is asked, under the
-[follow-up protocol](../bdd-follow-ups.md).
+no step-down changes what is asked, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 076](076-memory-guard-and-governor.md) and the sources its Read
   first lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-076`; B1 to B4 also carry
+Every behavioral check carries `@task-076`; B1 to B4 also carry
 `@REQ-LOCAL-INFERENCE`, and B5 and B6 carry `@REQ-RUNTIME-PROMPTS`.
 
 - **B1.** Given a fake memory reading with `os_proc_available_memory() < 35 MB`
@@ -51,7 +50,7 @@ Every scenario carries `@task-076`; B1 to B4 also carry
   exceed it and later items keep exceeding it, then the governor steps down
   one level and then pauses, items stay visible and the extension shows why.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given fixture ledgers whose load reservation exceeds the profile
   cap, when a load is requested, then the guard refuses it, because the

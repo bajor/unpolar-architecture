@@ -7,24 +7,23 @@ verifies: "061a"
 status: Merged
 merged_into: "061a"
 ---
-# 061a-bdd. Gherkin scenarios for 061a: Project website
+# 061a-bdd. Behavioral spec for 061a: Project website
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `061a` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `061a`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `061a` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `061a`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-12-01 UTC]** Show with Gherkin scenarios that the
+**[user requirement, 2026-12-01 UTC]** Verify with behavioral tests that the
 website the merged task [061a](061a-project-website.md) built says where the
 code is, how unpolar works, which licenses apply and how it uses data, from
-the release's own files, and loads nothing from another host, under the
-[follow-up protocol](../bdd-follow-ups.md).
+the release's own files, and loads nothing from another host, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 061a](061a-project-website.md) and the sources its Read first lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-061a`. They read documents only, so none
+Every behavioral check carries `@task-061a`. They read documents only, so none
 carries a REQ tag; B7 also carries `@agent`.
 
 - **B1.** Given a release's sources, when `tools/repo website` builds the
@@ -47,7 +46,7 @@ carries a REQ tag; B7 also carries `@agent`.
   stays on the device and which models ship, then each answer matches the
   source document it came from.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given the `website` module, when OWN-01 and DEP-01 run, then every
   file under `website/` belongs to it and it imports no feature code.

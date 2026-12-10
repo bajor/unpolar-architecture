@@ -7,24 +7,24 @@ verifies: "066"
 status: Merged
 merged_into: "066"
 ---
-# 066-bdd. Gherkin scenarios for 066: Model artifact contract
+# 066-bdd. Behavioral spec for 066: Model artifact contract
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `066` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `066`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `066` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `066`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that the
 merged task [066](066-model-artifact-contract.md) refuses every bad artifact
 with its own typed reason before any weights load, and admits a manifest
-that meets the contract, under the [follow-up protocol](../bdd-follow-ups.md).
+that meets the contract, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 066](066-model-artifact-contract.md) and the sources its Read first
   lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-066`; B1, B2 and B5 also carry
+Every behavioral check carries `@task-066`; B1, B2 and B5 also carry
 `@REQ-USER-MODELS`, B3 `@REQ-RUNTIME-PROMPTS` and B4 `@REQ-BASAL-MODELS`.
 
 - **B1.** Given a fixture manifest whose artifact bytes are one byte over its
@@ -44,7 +44,7 @@ Every scenario carries `@task-066`; B1, B2 and B5 also carry
   it is admitted; given DEC-02's manifest cases, then each gets the outcome
   its case states.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given only a manifest and its files' digests, with no model file
   present, when it is validated, then validation completes with the same

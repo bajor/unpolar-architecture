@@ -18,8 +18,9 @@ status: Planned
 
 ## Deliver
 
-1. Verify a real approved shared-plugin tag and reuse its secrets/hygiene checks
-   locally and in CI. Do not invent a tag from an example.
+1. Qualify and pin an approved `github.com/bajor/buildkite-pipelines` shared
+   plugin tag whose secrets/hygiene checks run identically locally and in CI.
+   Do not invent a tag from an example.
 2. Establish root `licenses.yaml` and provenance/notice handling for adopted tools
    and later tokenizer assets. It covers what the app ships; the training
    repository keeps its own register in the same shape

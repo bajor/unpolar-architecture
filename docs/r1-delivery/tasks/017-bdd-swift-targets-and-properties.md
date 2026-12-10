@@ -7,25 +7,24 @@ verifies: "017"
 status: Merged
 merged_into: "017"
 ---
-# 017-bdd. Gherkin scenarios for 017: Swift targets and property testing
+# 017-bdd. Behavioral spec for 017: Swift targets and property testing
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `017` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `017`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `017` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `017`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that the
 merged task [017](017-swift-targets-and-properties.md) runs real Swift tests
 and properties under strict settings, and mechanically rejects the named
-dependency and purity violations, under the
-[follow-up protocol](../bdd-follow-ups.md).
+dependency and purity violations, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 017](017-swift-targets-and-properties.md) and the sources its Read
   first lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-017` and runs the maintained native check on a
+Every behavioral check carries `@task-017` and runs the maintained native check on a
 fixture target.
 
 - **B1.** Given a fixture target with one compiler warning, when the native
@@ -43,7 +42,7 @@ fixture target.
   runs through the native check, then the check fails instead of reporting
   success.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given the root Swift package, when its targets are listed, then
   each target belongs to a module in `modules.yaml`, and none is a

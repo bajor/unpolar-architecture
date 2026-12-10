@@ -9,8 +9,8 @@ status: Planned
 
 **[design choice, amended 2026-12-09 by ADR-0064]** For R1, site plugins live
 directly inside `et/unpolar/unpolar` under `features/content-filtering/sites/`
-with protected-path review (`POL-01`), avoiding separate-repository overhead
-until R2 imported-site publishing needs `et/unpolar/unpolar-sites`.
+with protected-path review (`POL-01`), avoiding separate-repository overhead in
+R1.
 
 ## Read first
 
@@ -43,9 +43,10 @@ importing a messaging API, an inline lint suppression (`LINT-01`) and a
 
 ## Stop conditions
 
-Do not create a separate `et/unpolar/unpolar-sites` repository in R1 (deferred
-by ADR-0064). Do not move host behavior (observation, controls, dimming,
-messaging) into the plugin contract package.
+Do not create a separate site-plugins repository in R1 (deferred by
+[ADR-0064](../../adr/0064-architecture-review-hardening.md)). Do not move host
+behavior (observation, controls, dimming, messaging) into the plugin contract
+package.
 
 ## Acceptance
 

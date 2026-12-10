@@ -7,24 +7,23 @@ verifies: "021"
 status: Merged
 merged_into: "021"
 ---
-# 021-bdd. Gherkin scenarios for 021: Native bridge
+# 021-bdd. Behavioral spec for 021: Native bridge
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `021` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `021`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `021` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `021`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that the
 merged task [021](021-native-bridge.md) transports only its typed operations
 and fails predictably under process and lifecycle faults, with no
-fabricated success and no sensitive diagnostics, under the
-[follow-up protocol](../bdd-follow-ups.md).
+fabricated success and no sensitive diagnostics, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 021](021-native-bridge.md) and the sources its Read first lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-021`. B1 runs in Safari on task 020a's fixture
+Every behavioral check carries `@task-021`. B1 runs in Safari on task 020a's fixture
 route; B2 to B5 also use deterministic fixtures.
 
 - **B1.** Given the containing app is closed, when a fixture page sends a
@@ -44,7 +43,7 @@ route; B2 to B5 also use deterministic fixtures.
   when its error output is inspected, then it holds no text from the
   message.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given an operation name outside the typed R1 operations, when it is
   sent over the bridge, then it is rejected, so no arbitrary native

@@ -7,28 +7,28 @@ verifies: "062"
 status: Merged
 merged_into: "062"
 ---
-# 062-bdd. Gherkin scenarios for 062: Legal and store declarations
+# 062-bdd. Behavioral spec for 062: Legal and store declarations
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `062` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `062`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `062` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `062`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
-packaged documents, the public policy and the store declarations the merged
-task [062](062-legal-and-store-declarations.md) reconciled agree with the
-R1 binary's observed privacy behavior and shipped licenses, and that a
-missing declaration fails, under the [follow-up protocol](../bdd-follow-ups.md).
-The owner's authorized hosting and access to the App Store Connect record
-are preconditions; without them the follow-up is blocked.
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that the
+packaged documents, the rebuilt `github.com/bajor/unpolar` site policy page,
+and the store declarations reconciled by [062](062-legal-and-store-declarations.md)
+agree with the R1 binary's observed privacy behavior and shipped licenses, and
+that a missing declaration fails, under the
+[inline test protocol](../bdd-follow-ups.md). Owner hosting and App Store Connect
+access remain preconditions.
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 062](062-legal-and-store-declarations.md) and the sources its Read
   first lists
 - [Documents and store declarations](../../31-privacy-consent-and-legal-notices.md#316-documents-and-store-declarations)
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-062`; B1 also carries `@REQ-INFORMED-CONSENT`,
+Every behavioral check carries `@task-062`; B1 also carries `@REQ-INFORMED-CONSENT`,
 and B5 `@REQ-NO-COLLECTION` and `@REQ-FREE`.
 
 - **B1.** Given the release build, when its packaged legal documents are
@@ -56,7 +56,7 @@ and B5 `@REQ-NO-COLLECTION` and `@REQ-FREE`.
 - **B7.** Given `platform/apple/legal/app-privacy.yaml`, when it is read,
   then it declares no iCloud storage, because R1 syncs nothing.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given `platform/apple/legal/app-privacy.yaml` and the privacy
   manifests, when LEGAL-01's release verification runs, then they match the
@@ -72,7 +72,8 @@ On disposable branches:
 
 - Package a document that differs from its recorded digest: B1 fails.
 - Remove the reason of one required-reason API: B2 fails.
-- Drop the capture tokenizer's notice from the Acknowledgements: B3 fails.
+- Drop the bundled `pico-t` or `DecisionKit` notice from Acknowledgements:
+  B3 fails.
 - Describe iCloud sync in the summary as a setting the user can turn on:
   B6 fails.
 - Declare iCloud storage of synced data in `app-privacy.yaml`: B7 fails.

@@ -7,26 +7,28 @@ verifies: "073"
 status: Merged
 merged_into: "073"
 ---
-# 073-bdd. Gherkin scenarios for 073: Filters, their limits and the filter gate
+# 073-bdd. Behavioral spec for 073: Filters, their limits and the filter gate
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `073` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `073`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `073` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `073`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
-merged task [073](073-filters-and-filter-gates.md) keeps filters immutable
-and user-owned, holds at most one filter per registrable domain, with up to three questions
-on iPhone and iPad and up to nine on the Mac ([ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)) and no filter synced, decides
-coverage in one pure gate and asks each item only the active filter of its
-page's domain, under the [follow-up protocol](../bdd-follow-ups.md).
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that
+[073](073-filters-and-filter-gates.md) keeps filters immutable and user-owned,
+holds at most one canonical `RegistrableDomain` filter (from the pinned PSL
+snapshot), with up to three questions on iPhone and iPad and up to nine on the
+Mac ([ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)) and no
+filter synced, decides coverage in one pure gate and asks each item only the
+active filter of its page's domain, under the
+[inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 073](073-filters-and-filter-gates.md) and the sources its Read first
   lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-073` and `@REQ-USER-FILTERS`; B4 and B5 also
+Every behavioral check carries `@task-073` and `@REQ-USER-FILTERS`; B4 and B5 also
 carry `@REQ-AGENCY`.
 
 - **B1.** Given a filter with the answers yes, no and maybe that hides on yes
@@ -39,9 +41,9 @@ carry `@REQ-AGENCY`.
   threshold 0.75 the same item stays visible.
 - **B3.** Given a filter for `example.com`, when the user adds another from
   a page on `www.example.com`, or one for a domain no pattern of a catalog
-  site or saved import names, then `FilterTransition` refuses it naming the
-  held filter or the domain and changes nothing; an add for a second
-  fixture site's domain is accepted.
+  site names, then `FilterTransition` refuses it naming the held filter or
+  the domain and changes nothing; an add for a second fixture site's domain
+  is accepted.
 - **B4.** Given a page on `www.example.com`, with active filters for
   `example.com` and for another domain, when its items are evaluated, then
   only the `example.com` filter is asked, one question per item for a filter
@@ -97,7 +99,7 @@ carry `@REQ-AGENCY`.
   the second and third positions separately while the other questions are
   valid; the refusal names the invalid question and the hiding-set rule.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given a fixture file outside `FilterGate.covers` that compares a
   probability with a threshold, when `make check` runs, then FILTER-01's

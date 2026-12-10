@@ -7,26 +7,28 @@ verifies: "073a"
 status: Merged
 merged_into: "073a"
 ---
-# 073a-bdd. Gherkin scenarios for 073a: One filter per domain and latency metric
+# 073a-bdd. Behavioral spec for 073a: `gen-sites` PSL alignment and `PERF-10` fixture validator
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `073a` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `073a`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `073a` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `073a`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
-merged task [073a](073a-filter-cap-and-latency-metric.md) takes every
-registrable domain, in the filter revision and in the generated site
-catalog, from the one pinned Public Suffix List snapshot, and that every
-device run records the one-filter per-item latency PERF-10 reads for the
-exact code, under the [follow-up protocol](../bdd-follow-ups.md).
+**[user requirement, 2026-11-29 UTC; amended 2026-12-10]** Verify with behavioral
+tests that [073a](073a-filter-cap-and-latency-metric.md) wires
+`tools/repo gen-sites` to task `073`'s pinned Public Suffix List snapshot,
+extends the benchmark/P09 schema to `1, 3` (`floor-mobile`) and `1, 3, 9`
+(`floor-mac`) question rows, and qualifies the `make check-filter-latency`
+(`PERF-10`) validator on synthetic history fixtures (before real device-history
+enforcement activates in task `079`), under the
+[inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 073a](073a-filter-cap-and-latency-metric.md) and the sources its
   Read first lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-073a`; B1 and B2 also carry
+Every behavioral check carries `@task-073a`; B1 and B2 also carry
 `@REQ-USER-FILTERS`, and B3 to B5 `@REQ-EFFICIENCY`.
 
 - **B1.** Given fixture sites on `bbc.co.uk`, `nhs.co.uk`, `alice.github.io`
@@ -44,17 +46,20 @@ Every scenario carries `@task-073a`; B1 and B2 also carry
   `1, 3` questions for `floor-mobile` or `1, 3, 9` for `floor-mac` (ADR-0066),
   when a required row is omitted on either device, validation against the task
   P09 record schema fails naming the device and missing question count.
-- **B4.** Given a newest history record that misses a required row (`1, 3` on
-  `floor-mobile`; `1, 3, 9` on `floor-mac`) or belongs to other code, when
-  `make check-filter-latency` runs, then PERF-10 fails each, naming the device
-  in the first case.
+- **B4.** Given a fixture newest history record that misses a required row
+  (`1, 3` on `floor-mobile`; `1, 3, 9` on `floor-mac`) or belongs to other
+  code, when `make check-filter-latency` validates the fixture, then `PERF-10`
+  fails each, naming the device in the first case (while real device history
+  enforcement activates in `079` so `073a` does not prematurely break
+  device-lab runs before `074`–`079`).
 - **B5.** Given a fixture budget marked `unmeasured: true` and a max-question
-  row (`3` on `floor-mobile`, `9` on `floor-mac`) above it, when the check
-  runs, then it fails.
-- **B6.** Given the generated Buildkite steps, when GEN-01 runs, then PERF-10
-  has a stage-B step, and removing it fails GEN-01.
+  row (`3` on `floor-mobile`, `9` on `floor-mac`) above it, when the fixture
+  validator runs, then it fails.
+- **B6.** Given the Buildkite step definitions via `GEN-01`, when generated,
+  then `PERF-10` has its CI validator/device step on `main`/nightly/release/
+  `perf/*` (no local `pre-push` block), and dropping it fails `GEN-01`.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given a change to `perf/budgets.yaml`, when the protected-path
   policy runs on it, then the build waits for a maintainer
@@ -82,9 +87,8 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B6, A1 to A4 and the deviations above. No scenario changes
+B6, A1 to A4 and the deviations above. No check changes
 `item_latency_p95_max_ms`: that value is the owner's 5,000 ms
-([ADR-0057](../../adr/0057-five-seconds-per-post.md)), and task 079 verifies it. Real device rows are left to 079-bdd B3, where PERF-01 and PERF-10 first
-run in this product's handler on the required devices. The handoff cites
-task 073a's own `tests/test_psl.txt` run and its seeded `gen-sites`
-mismatch instead of repeating them.
+([ADR-0057](../../adr/0057-five-seconds-per-post.md)), and real device-history
+enforcement activates in task `079` (`079-bdd` B3), where `PERF-01` and
+`PERF-10` run in the product's handler on `floor-mobile` and `floor-mac`.

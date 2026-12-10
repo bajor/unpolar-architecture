@@ -7,25 +7,26 @@ verifies: "079"
 status: Merged
 merged_into: "079"
 ---
-# 079-bdd. Gherkin scenarios for 079: Inference performance and the scroll session
+# 079-bdd. Behavioral spec for 079: Inference performance and the scroll session
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `079` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `079`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `079` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `079`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
-merged task [079](079-inference-performance-qualification.md) left
-repeatable physical evidence for the shipped inference path on every
-required device, with measured budgets and no waived gate, under the
-[follow-up protocol](../bdd-follow-ups.md).
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that
+[079](079-inference-performance-qualification.md) leaves repeatable physical
+evidence for the shipped inference path on `floor-mobile` + `floor-mac`,
+including sustained `2,100 s` battery-drain checks (`33.8`), activated `PERF-10`
+device enforcement, and measured budgets with zero waived gates, under the
+[inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 079](079-inference-performance-qualification.md) and the sources its
   Read first lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-079` and `@REQ-EFFICIENCY`; B1 also carries
+Every behavioral check carries `@task-079` and `@REQ-EFFICIENCY`; B1 also carries
 `@REQ-RUNTIME-PROMPTS`.
 
 - **B1.** Given the product's handler with the pinned engine on `floor-mobile`
@@ -34,12 +35,14 @@ Every scenario carries `@task-079` and `@REQ-EFFICIENCY`; B1 also carries
   longest allowed question and answers and states at the storage window and at
   the median length, then every case passes under section 29.8's repetition
   rules (`@device`).
-- **B2.** Given a separate 300 s scroll session on X and Instagram on each
-  required device, on battery against the paused extension, with stale replies,
-  cancellation, tab hide and reopen, lock and unlock and memory pressure,
-  when PERF-02 runs, then each site's record holds thermal state, handler
-  restarts, coverage and item latency, and evidence for only one site leaves
-  R1 qualification incomplete (`@device`).
+- **B2.** Given a separate `300 s` scroll session on X and Instagram on
+  `floor-mobile` and `floor-mac`, plus a sustained `2,100 s` (35 min)
+  continuous battery-drain run ([section 33.8](../../33-r1-experiments.md#338-energy-of-a-sustained-inference-session)),
+  on battery against the paused extension, with stale replies, cancellation,
+  tab hide and reopen, lock and unlock and memory pressure, when PERF-02 and
+  section 33.8 run, then each site's record holds thermal state, handler
+  restarts, battery/energy delta, coverage and item latency, and evidence for
+  only one site leaves R1 qualification incomplete (`@device`).
 - **B3.** Given `item_latency_p95_max_ms`, the owner's 5,000 ms
   ([ADR-0057](../../adr/0057-five-seconds-per-post.md)), when PERF-10 runs on
   `floor-mobile` and `floor-mac`, then the newest record of each device holds
@@ -55,7 +58,7 @@ Every scenario carries `@task-079` and `@REQ-EFFICIENCY`; B1 also carries
   `item_latency_p95_max_ms` cites ADR-0057, and a per-device budget or `max_regression_pct` still
   null blocks `make check-r1-performance` in release mode.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given a change to `perf/budgets.yaml`, when the protected-path
   policy runs on it, then the build waits for a maintainer

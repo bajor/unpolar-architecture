@@ -2,7 +2,7 @@
 id: "P17"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P16", "017a"]
+depends_on: ["P16", "017b"]
 status: Planned
 ---
 # P17. Deliver the iOS and macOS apps through independent Buildkite pipelines
@@ -21,12 +21,14 @@ task 024 and the build-once part of task 063.
 
 ## Dependencies
 
-- 017a: the isolated release queue and signing route. 018: the app targets.
+- 017b: the self-hosted isolated Buildkite `release` queue and signing route.
+  018: the app targets.
 - P16: manifest and release notes. P15: the passing PR gates on `main`.
 - Owner authorization for signing, App Store Connect records and TestFlight.
-- Parallel branch: task 001 depends on P16-bdd, not on this task, so a
-  missing signing route blocks only this task, P17-bdd, task 063, which
-  depends on P17-bdd, and the cards after 063.
+- Parallel branch: Group A (`001`) lives in `et/unpolar/unpolar-architecture`
+  and does not depend on this task, while `008` in `et/unpolar/unpolar`
+  depends on `P16`, so a missing signing route blocks only this task, `078a`,
+  `079`, `063`, and cards after `063`.
 
 ## Deliver
 
@@ -41,12 +43,13 @@ task 024 and the build-once part of task 063.
    Signing runs only on the release queue; PR workers hold no signing material.
 3. Publish the sealed export to TestFlight with the task P16 notes. App Store
    submission sits behind an owner block step and runs only in task 065.
-4. First submission (from task 024): before the first iOS upload, compare the
-   archive's `UIRequiredDeviceCapabilities`, deployment targets and arm64-only
-   Mac build with `distribution`. A later update can relax a capability key but
-   never add one.
-5. Validate both pipelines with `validate_pipeline` and record their observed
-   state through the Buildkite MCP.
+4. First submission (from task 024 & section 33.12): before the first iOS
+   upload, compare the archive's `UIRequiredDeviceCapabilities` (verify
+   `iphone-performance-gaming-tier` admissibility on `floor-mobile` = iPad Air
+   M3, section 33.12), deployment targets and arm64-only Mac build with
+   `distribution`. A later update can relax a capability key but never add one.
+5. Validate both pipelines with `validate_pipeline` (or documented Buildkite
+   CLI/REST fallback) and record their observed state.
 
 ## Verification and evidence
 

@@ -2,14 +2,15 @@
 id: "P03"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P02", "P00"]
+depends_on: ["P02", "P00", "P00a"]
 status: Planned
 ---
 # P03. Vendor locked generic skills and qualify skill discovery
 
-**[design choice]** The verification skills of tasks P04 to P12 need a locked,
-discoverable `create-verification-skill` first. This moves the skill-sync and
-discovery part of task 015 forward; task 015 keeps the harness safeguards.
+**[design choice]** The verification skills of tasks P03b to P12 need a locked,
+discoverable `create-verification-skill` and the migrated Apple skills from
+P00a first. This moves the skill-sync and discovery part of task 015 forward;
+task 015 keeps the harness safeguards.
 
 ## Read first
 
@@ -21,7 +22,9 @@ discovery part of task 015 forward; task 015 keeps the harness safeguards.
 
 ## Dependencies
 
-- P02: component folders, where tasks P04, P05, P10 and P12 place skills.
+- P02: component folders, where tasks P10 and P12 place per-app skills.
+- P00 and P00a: `simplicity-and-reuse` and the four generic Apple skills merged
+  in `github.com/bajor/skills`.
 
 ## Deliver
 

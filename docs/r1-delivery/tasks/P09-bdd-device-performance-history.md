@@ -7,28 +7,27 @@ verifies: "P09"
 status: Merged
 merged_into: "P09"
 ---
-# P09-bdd. Gherkin scenarios for P09: Device performance history
+# P09-bdd. Behavioral spec for P09: Device performance history
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `P09` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `P09`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `P09` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `P09`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that the
 merged task [P09](P09-device-performance-history.md) blocks a trail
 without fresh records for the exact code on the required floor devices
 (`floor-mobile` — iPad or iPhone, [ADR-0065](../../adr/0065-single-mobile-floor-device.md) — plus `floor-mac`),
 compares each record with a matching baseline, and that its `perf-check`
-skill never reports a missing measurement as passed, under the
-[follow-up protocol](../bdd-follow-ups.md). This card also covers redirect
+skill never reports a missing measurement as passed, under the [inline test protocol](../bdd-follow-ups.md). This card also covers redirect
 card 026b, the `perf-check` skill that P09 absorbed.
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task P09](P09-device-performance-history.md) and the sources its Read
   first lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-P09`; B1 and B3 also carry `@REQ-EFFICIENCY`.
+Every behavioral check carries `@task-P09`; B1 and B3 also carry `@REQ-EFFICIENCY`.
 
 - **B1.** Given records for the required floor devices (`floor-mobile` plus
   `floor-mac`, [ADR-0065](../../adr/0065-single-mobile-floor-device.md)) for the exact commit,
@@ -64,7 +63,7 @@ Every scenario carries `@task-P09`; B1 and B3 also carry `@REQ-EFFICIENCY`.
   `cause` with how the skill showed it, and any profile it read is a text
   file in `performance/profiles/` (`@device`, `@agent`).
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given the records under `performance/measurements/` and the
   profile files under `performance/profiles/`, when they are searched, then

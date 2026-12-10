@@ -7,27 +7,26 @@ verifies: "044"
 status: Merged
 merged_into: "044"
 ---
-# 044-bdd. Gherkin scenarios for 044: Bounded observation
+# 044-bdd. Behavioral spec for 044: Bounded observation
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `044` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `044`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `044` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `044`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that the
 merged task [044](044-bounded-browser-observation.md) observes only the items
 of an active site, keeps per-page state bounded and leaves nothing behind
-when a page stops being active, under the
-[follow-up protocol](../bdd-follow-ups.md). Each scenario runs the host
+when a page stops being active, under the [inline test protocol](../bdd-follow-ups.md). Each scenario runs the host
 with a fixture plugin over a synthetic feed and a fake native bridge that
 counts messages, so it holds whichever plugins the live catalog bundles.
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 044](044-bounded-browser-observation.md) and the sources its Read
   first lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-044`; B1 also carries `@REQ-EFFICIENCY`, and
+Every behavioral check carries `@task-044`; B1 also carries `@REQ-EFFICIENCY`, and
 B6 `@REQ-SITE-CHOICE`.
 
 - **B1.** Given an authorized fixture site whose synthetic 200-item feed
@@ -50,7 +49,7 @@ B6 `@REQ-SITE-CHOICE`.
   scrolls, then the content script reads no item text and keeps no
   candidate.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given the commit under test, when PERF-05 runs over the extension,
   then the observation adapters register no `scroll` listener, start no

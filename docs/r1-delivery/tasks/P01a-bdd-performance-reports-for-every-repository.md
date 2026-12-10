@@ -1,41 +1,39 @@
 ---
 id: "P01a-bdd"
 trail: P
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar-performance
 depends_on: []
 verifies: "P01a"
 status: Merged
 merged_into: "P01a"
 ---
-# P01a-bdd. Gherkin scenarios for P01a: unpolar-performance holds each repository's performance reports
+# P01a-bdd. Behavioral spec for P01a: `unpolar-performance` holds each repository's performance reports
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `P01a` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `P01a`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `P01a` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16) and aligned with `repository: github.com/bajor/unpolar-performance` ([ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)). Implement the `B*`/`A*` behavioral tests directly using `pytest` inside card `P01a`'s PR rather than as a separate blocking follow-up PR.
 
-**[user requirement, 2026-12-05 UTC]** Show with Gherkin scenarios that the
-merged task [P01a](P01a-performance-reports-for-every-repository.md) keeps
+**[user requirement, 2026-12-05 UTC]** Verify with behavioral tests that
+[P01a](P01a-performance-reports-for-every-repository.md) keeps
 one chain of performance reports per repository in
 `github.com/bajor/unpolar-performance`, with a metrics row for every value
 of the performance records, nothing but performance and the commits and
 causes behind it, and a site page that lists every report, under the
-[follow-up protocol](../bdd-follow-ups.md). That repository has no Gherkin
-runner, so the scenarios live here, as P00-bdd's do, and drive a checkout of
-`unpolar-performance` at P01a's merged commit.
+[inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task P01a](P01a-performance-reports-for-every-repository.md), its terms,
   and the sources its Read first lists
 
-## Dependencies
+## Execution order
 
-Task P01a ran before a Gherkin runner existed, so this card runs after
-P08-bdd ([order](../bdd-follow-ups.md#order)). Cards 066g and 066h wait for
-it.
+Runs directly with `P01a` in `github.com/bajor/unpolar-performance` (day-1
+parallel root; [order](../bdd-follow-ups.md#order-and-execution)). Cards
+066g and 066h read this specification.
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-P01a` and `@agent`, because each needs the
+Every behavioral check carries `@task-P01a` and `@agent`, because each needs the
 `unpolar-performance` checkout that a local session has and the Buildkite
 build does not. Each runs that checkout's `scripts/check_reports.py` on
 fixture reports with two chains.
@@ -73,7 +71,7 @@ fixture reports with two chains.
   chart the helper drew, it passes, and so does a write-up whose Commits and
   Why are `unknown`.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given the helpers run with `--repo` from a checkout of this
   repository, when the files they wrote are listed, then all are inside the

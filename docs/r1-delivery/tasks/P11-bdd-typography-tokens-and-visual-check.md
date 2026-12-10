@@ -7,25 +7,25 @@ verifies: "P11"
 status: Merged
 merged_into: "P11"
 ---
-# P11-bdd. Gherkin scenarios for P11: Typography tokens and visual-check
+# P11-bdd. Behavioral spec for P11: Typography tokens and visual-check
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `P11` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `P11`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `P11` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `P11`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
-merged task [P11](P11-typography-tokens-and-visual-check.md) caps each app
-at three base sizes from one token source that follows the user's text
-size, and that `make visual-check` finds sizes by parsing, not by text
-search, under the [follow-up protocol](../bdd-follow-ups.md).
+**[user requirement, 2026-11-29 UTC; amended 2026-12-09 by ADR-0064]** Verify with
+behavioral tests that [P11](P11-typography-tokens-and-visual-check.md) caps each app
+at three base sizes from one token source that follows the user's text size, and
+that advisory/nightly `make visual-check` (`STYLE-01`) finds sizes by AST parsing,
+not by text search, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task P11](P11-typography-tokens-and-visual-check.md) and the sources its
   Read first lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-P11`.
+Every behavioral check carries `@task-P11`.
 
 - **B1.** Given fixture code per app with a fourth base size, a
   `.font(.system(size: 15))` call and a pixel `font-size` in the popup,
@@ -45,16 +45,17 @@ Every scenario carries `@task-P11`.
 - **B6.** Given a hand edit to a generated Swift or CSS token file, when
   GEN-01 runs, then it fails naming the file.
 
-## Architecture scenarios
+## Architecture checks
 
-- **A1.** Given `modules.yaml`, when the token component is looked up, then
-  it is a registered shared module with its changelog and its drift skill,
-  the drift skill's path matches `verification_skills`, and section 5.3
-  records the component.
-- **A2.** Given B1's fixture staged, when the pre-commit hook runs, then
-  `make check-fast` runs `visual-check` and refuses the commit.
-- **A3.** Given the tooling lock, when the parsers that `visual-check` uses
-  are listed, then each is pinned there.
+- **A1.** Given `modules.yaml`, when the `tokens` component is looked up, then
+  it is a registered shared module with its changelog (`CHANGELOG.md`), and
+  section 5.3 records the component.
+- **A2.** Given B1's fixture code, when advisory/nightly `make visual-check`
+  (`STYLE-01`) runs, then it fails naming app, file, line and sizes, while
+  local `pre-commit` remains unblocked (`ADR-0064`).
+- **A3.** Given the tooling lock, when the AST parser that `visual-check` uses
+  for Swift is listed (`swift-syntax` / `tree-sitter-swift` qualified under
+  `PKG-01`), then it is pinned there.
 
 ## Seeded deviations
 
@@ -62,7 +63,7 @@ On disposable branches:
 
 - Count sizes with a text search: B4 fails.
 - Let a fixed size that ignores the user's text size pass: B1 fails.
-- Remove `visual-check` from `make check-fast`: A2 fails.
+- Make `visual-check` pass on B1's violations or drop AST parsing: A2/B3 fails.
 
 ## Acceptance
 

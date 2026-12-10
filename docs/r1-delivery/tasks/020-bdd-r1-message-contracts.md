@@ -7,23 +7,23 @@ verifies: "020"
 status: Merged
 merged_into: "020"
 ---
-# 020-bdd. Gherkin scenarios for 020: Message contracts
+# 020-bdd. Behavioral spec for 020: Message contracts
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `020` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `020`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `020` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `020`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
-merged task [020](020-r1-message-contracts.md) makes Swift and TypeScript
-agree on every allowed R1 message, and reject invalid or incompatible input
-explicitly, under the [follow-up protocol](../bdd-follow-ups.md).
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that
+[020](020-r1-message-contracts.md) makes Swift and TypeScript agree on every
+allowed R1 message, and reject invalid or incompatible input explicitly, under
+the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 020](020-r1-message-contracts.md) and the sources its Read first lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-020` and runs CON-01's two consumers of
+Every behavioral check carries `@task-020` and runs CON-01's two consumers of
 `shared/contracts` on fixture messages.
 
 - **B1.** Given each golden fixture, when the Swift and TypeScript decoders
@@ -40,7 +40,7 @@ Every scenario carries `@task-020` and runs CON-01's two consumers of
 - **B5.** Given a limit marked fixture-only, when a release build
   configuration resolves it, then the build fails naming the limit.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given the R1 message shapes, when their fields are listed, then
   none is an export-provider or a training field (REL-01).
@@ -57,7 +57,7 @@ On disposable branches:
 
 - Let the TypeScript decoder coerce a numeric string: B3 fails.
 - Accept an unknown required capability: B4 fails.
-- Add an export-provider field to a collection message: A1 fails.
+- Add an export-provider, capture, or sync field to an R1 message: A1 fails.
 
 ## Acceptance
 

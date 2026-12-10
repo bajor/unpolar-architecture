@@ -7,24 +7,25 @@ verifies: "010"
 status: Merged
 merged_into: "010"
 ---
-# 010-bdd. Gherkin scenarios for 010: Source-quality gates
+# 010-bdd. Behavioral spec for 010: Source-quality gates
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `010` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `010`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `010` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `010`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
-merged task [010](010-source-quality-gates.md) fails source-policy
-violations with file and rule ID while vendored source and its upstream
-notices stay accepted, under the [follow-up protocol](../bdd-follow-ups.md).
-CMT-01 is task 010a's, so 010a-bdd checks it.
+**[user requirement, 2026-11-29 UTC; amended 2026-12-09 by ADR-0064]** Verify with
+behavioral tests that [010](010-source-quality-gates.md) fails source-policy
+violations (`SIZE-01`, `LINT-01` inline suppression bans, `PERF-05` hot-path
+rules, `DEP-01`, `FREE-01`) with file and rule ID while vendored source,
+docstrings/safety comments and upstream notices stay accepted, under the
+[inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 010](010-source-quality-gates.md) and the sources its Read first lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-010` and runs on fixture files; B4 also carries
+Every behavioral check carries `@task-010` and runs on fixture files; B4 also carries
 `@REQ-FREE`.
 
 - **B1.** Given a hand-written file of 1,001 lines, when `make check-fast`
@@ -44,18 +45,23 @@ Every scenario carries `@task-010` and runs on fixture files; B4 also carries
   feature's `Application` layer, and a dependency cycle, when
   `tools/repo check-graph` runs, then DEP-01 fails naming the edge.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given the seeded StoreKit import, when `make check-fast` runs, then
   the FREE-01 failure comes from `tools/repo check-graph`, the one command
   that owns DEP-01 and FREE-01.
-- **A2.** Given a staged first-party Python file with a comment, when
-  `make check-fast` runs, then no `tools/repo` command reports it: CMT-01
-  has one checker, the shared `comments` check that task 010a wires in
+- **A2.** Given a staged first-party Python/Swift/TS file with normal docstrings
+  or `ponytail` / FFI safety comments, when `make check-fast` runs, then `LINT-01`
+  accepts them, while an inline suppression (`# noqa`, `# type: ignore`,
+  `swiftlint:disable`, `eslint-disable`) fails `LINT-01`
   ([section 20.5](../../20-enforcement.md#205-zero-comment-rule-cmt-01)).
 - **A3.** Given a diff that loosens the lint configuration, when the
   protected-path policy check runs on it, then it reports the configuration
   file as protected (POL-01).
+- **A4.** Given a fixture introducing `sendNativeMessage` outside the batching
+  module, a `scroll` listener where `IntersectionObserver` applies, or
+  `Data(contentsOf:)` on a model path, when `make check-fast` runs, then
+  `PERF-05` fails naming file and rule.
 
 ## Seeded deviations
 
@@ -64,7 +70,7 @@ On disposable branches:
 - Skip files the parser cannot read: B2 fails.
 - Count vendored files in SIZE-01: B3 fails.
 - Drop StoreKit from the banned imports: B4 fails.
-- Add a comment scanner to `tools/repo`: A2 fails.
+- Allow `# noqa` or `swiftlint:disable`: A2 fails.
 
 ## Acceptance
 

@@ -1,7 +1,7 @@
 # R1 delivery backlog
 
-**[user requirement, 2026-12-06 UTC; reconciled 2026-12-10 UTC]** R1 is inference only until the owner's
-talk at Data Science Summit AI Edition in June 2027 ([ADR-0055](../adr/0055-inference-only-until-dss-2027.md)). **94 implementation cards are active (`status: Planned`)**: under [ADR-0064](../adr/0064-architecture-review-hardening.md) decision 16, their `-bdd` follow-ups are merged as inline behavioral test specifications (`status: Merged`, implemented directly via native Swift Testing `@Test`, Vitest and XCUITest inside each card's PR rather than separate blocking Gherkin PRs), cards `010a`, `P04`, `P05` and `P13` (and their follow-ups) are `Withdrawn`, `036b` (and `036b-bdd`) is `Deferred` because `unpolar-sites` folds into `et/unpolar/unpolar` (`features/content-filtering/sites/`) for R1, and cards `041a`, `050b`, `062a` and `071a` close the remaining R1 shell, cross-site inference isolation, App Store review and model-bundling gaps. 31 deferred cards and their follow-ups (collection, redaction, imported sites, model import, training repository and the separate sites diagram skill) keep `status: Deferred`; the three iCloud sync cards 083 to 085 and their follow-ups are withdrawn, because R1 has no iCloud sync ([ADR-0063](../adr/0063-icloud-syncs-only-collected-data.md)). Both kinds are listed under [Deferred until after the talk](#deferred-until-after-the-talk). In a kept card, any deferred behavior is out of scope. Collection and training cards have `tier: Premium` and `release: R2-or-later` ([ADR-0058](../adr/0058-premium-collection-and-training.md)). Before any R2 Premium run, [P2-01](../r2-delivery/tasks/P2-01-premium-collection-boundary.md) verifies owners, prerequisites and follow-ups against that split.
+**[user requirement, 2026-12-06 UTC; reconciled 2026-12-10 UTC by ADR-0067]** R1 is inference only until the owner's
+talk at Data Science Summit AI Edition in June 2027 ([ADR-0055](../adr/0055-inference-only-until-dss-2027.md)). **95 implementation cards are active (`status: Planned`)**: `et/unpolar/unpolar-architecture` remains permanently alive as the high-level orchestrator ([ADR-0067](../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)), Group A (`001`, `003`, `005`, `026c`) executes in `et/unpolar/unpolar-architecture`, `P00a` (`github.com/bajor/skills`) and `017b` (`et/unpolar/unpolar` Buildkite `device-lab`/`release` workers) unblock Day-1 and CI-worker scheduling, their `-bdd` follow-ups are merged as inline behavioral test specifications (`status: Merged`, implemented directly via native Swift Testing `@Test`, Vitest and XCUITest inside each card's PR rather than separate blocking Gherkin PRs per [ADR-0064](../adr/0064-architecture-review-hardening.md) decision 16), cards `010a`, `P04`, `P05`, `P06` (folded into `P00` per ADR-0067) and `P13` (and their follow-ups) are `Withdrawn`, `036b` (and `036b-bdd`) is `Deferred` because `unpolar-sites` folds into `et/unpolar/unpolar` (`features/content-filtering/sites/`) for R1, and cards `041a`, `050b`, `062a` and `071a` close the R1 shell, cross-site inference isolation, App Store review and model-bundling gaps. 31 deferred cards and their follow-ups (`62 Deferred` total) keep `status: Deferred`; the three iCloud sync cards 083 to 085 and their follow-ups are withdrawn, because R1 has no iCloud sync ([ADR-0063](../adr/0063-icloud-syncs-only-collected-data.md)). Both kinds are listed under [Deferred until after the talk](#deferred-until-after-the-talk). In a kept card, any deferred behavior is out of scope. Collection and training cards have `tier: Premium` and `release: R2-or-later` ([ADR-0058](../adr/0058-premium-collection-and-training.md)). Before any R2 Premium run, [P2-01](../r2-delivery/tasks/P2-01-premium-collection-boundary.md) verifies owners, prerequisites and follow-ups against that split.
 
 **[user requirement, 2026-12-08 UTC]** R1 includes both X and Instagram
 ([ADR-0062](../adr/0062-r1-bundles-x-and-instagram.md)). Cards 045, 045a and
@@ -58,7 +58,7 @@ Cards 026c and 027 changed the same day when
 to redaction: 026c now waits for the 33.18 re-run and also decides the
 `redactor` entry, and 027 builds the handle and name finders. On the same day
 every active card got a follow-up card, `<ID>-bdd`, that verifies the merged
-task with Gherkin scenarios; the [follow-up protocol](bdd-follow-ups.md#order)
+task with Gherkin scenarios; the [follow-up protocol](bdd-follow-ups.md#order-and-execution)
 sets which cards wait for it, and the redirect cards get none. On
 2026-12-01 UTC cards 038 to 043, 046, 048, 074 and 084, their follow-ups, 049-bdd and
 064-bdd changed when [ADR-0051](../adr/0051-collection-is-the-users-choice.md) made
@@ -141,7 +141,7 @@ encoding a choice. Publishing this backlog does not resolve those disagreements.
    The exceptions are the branches that start after P16-bdd in another
    repository (036a, 066c) or with other hardware (P17); they run beside the
    main chain and join it where a card's `depends_on` names them. A follow-up
-   card waits for its source; the [follow-up protocol](bdd-follow-ups.md#order)
+   card waits for its source; the [follow-up protocol](bdd-follow-ups.md#order-and-execution)
    sets which cards wait for the follow-up.
    Each group P card also lists the earlier outputs it actually uses.
 3. Produce one review-sized change per task. If it exceeds a 15-minute complete
@@ -161,11 +161,11 @@ group. Use the installed Entire help for publication and authorization rules.
 
 | Group | Intent | Tasks | Target repository |
 |---|---|---|---|
-| P | Monorepo, verification workflow and delivery | P00 to P17, P01a, P03a, P03b and P03c (P04, P05, P13 withdrawn by ADR-0064), with 007, 017a and 018 moved here | P00 in `bajor/skills`; P01a in `github.com/bajor/unpolar-performance`; remaining tasks in `et/unpolar/unpolar` after authorization; P06 also needs a `bajor/skills` PR |
-| A | Make the R1 contract implementable | 001, 003, 005 | `et/unpolar/unpolar`, in `docs/architecture/` |
+| P | Monorepo, verification workflow and delivery | P00, P00a, P01–P17, P01a, P03a, P03b, P03c, 007, 017a, 017b, 018 (P04, P05, P06, P13 withdrawn) | `P00`, `P00a` in `bajor/skills`; `P01a` in `bajor/unpolar-performance`; remaining tasks in `et/unpolar/unpolar` after authorization |
+| A | Make the R1 contract and locked defaults implementable | 001, 003, 005, 026c | `et/unpolar/unpolar-architecture` ([ADR-0067](../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)) |
 | B | Repository and verification foundation | 008 to 013, 015, 016 (010a withdrawn by ADR-0064) | `et/unpolar/unpolar` |
-| C | Apple/Safari foundations and qualification | 017, 019 to 023, 025, 026a | `et/unpolar/unpolar` |
-| D | Local storage, consent state and the state window | 026c, 030 to 032 (027 to 029 and 033 to 036 deferred) | `et/unpolar/unpolar` |
+| C | Apple/Safari foundations and qualification | 017, 019 to 023, 025, 026a (plus P03b, P11, P12 after 019) | `et/unpolar/unpolar` |
+| D | Local atomic file store and consent state | 030 to 032 (027 to 029 and 033 to 036 deferred) | `et/unpolar/unpolar` |
 | E | Consent, app shell and site controls end to end | 036a, 037 to 041a, 042 (036b and 043 deferred) | `et/unpolar/unpolar` (`features/content-filtering/sites/` for 036a, ADR-0064) |
 | F | X and Instagram extraction and pre-inference isolation | 044, 045, 045a, 050 (046 to 049 deferred) | `et/unpolar/unpolar` (`features/content-filtering/sites/` for 045, ADR-0064) |
 | G | Collected-data interface, deferred | 054 to 056, all deferred | `et/unpolar/unpolar` |
@@ -181,144 +181,152 @@ require no separate cross-repo PRs.
 If a selected generic skill or shared CI check needs a change, make a small
 prerequisite PR in its canonical GitHub repository and record its URL on the
 blocked task. Do not fork it locally, rewrite a vendored copy or invent a tag.
-Import this folder with the architecture in task P01; its relative links are
-designed to remain valid under `docs/architecture/r1-delivery/`.
+`unpolar-architecture` stays permanently alive as the live orchestrator
+([ADR-0067](../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md));
+its relative links are designed to work both here and in the read-only snapshot
+synced under `et/unpolar/unpolar/docs/architecture/` via `architecture.lock.json`.
 
 ## Ordered tasks
 
 ```text
-Legend: --> must merge before. Each box [X] includes its inline native
-        behavioral tests (Swift Testing / Vitest / XCUITest, ADR-0064);
-        no separate blocking -bdd PRs run. (inference) marks cards in
-        et/unpolar/unpolar-inference. Deferred and withdrawn cards are
-        not drawn. Three independent entry points start on Day 1: P01,
-        P00 (in bajor/skills) and 066c (in unpolar-inference).
+Legend: --> must merge before. Each box [X] includes its inline native tests
+        (Swift Testing / Vitest / XCUITest, ADR-0064). Five Day-1 roots start
+        independently: P00, P00a, P01a, 001 (Group A), and 066c (inference).
 
-[P01]-->[P02]-->[P03]-->[P03a]-->[P06]-->[P07]-->[P08]-->[007]-->[018]
-                  ^                                        |       |
-                [P00]                                   [017a]     |
-                                                           |       v
-                                                           +---->[P09]
-                                                                   |
- [P10]-->[P11]-->[P12]-->[P14]-->[P15]-->[P16]-->[001]-->[003]-->[005]
-                                           |                       |
-                                         [P17] (also waits 017a)   v
-                                           |     [008]-->[009]-->[010]
-                                           |                       |
-                                           |     [011]..[019]..[022]->[023]
-                                           |                       |    ^
-                                           |                     [036a] [017a]
-                                           |                       |
-                                           |     [025]->[026a]->[026c]->[030]
-                                           |                              |
-                                           |     [031]->[032]->[037]..[041a]
-                                           |                              |
-                                           |     [042]->[044]->[045a]->[050]
-                                           |                     ^
-                                           |               [045] (after 036a)
-                                           |
- (inference, independent from Day 1):      |
- [066c]->[066]->[066a]->[069]->[067]->[068]->[070]->[072]->[071]
+Group A (et/unpolar/unpolar-architecture, Day 1):
+[001]-->[003]-->[005]-->[026c]---------------------------+
+                                                         v
+Group P + Product (et/unpolar/unpolar):                  |
+[P00]-->[P01]-->[P02]-->[P03]-->[P03a]                   |
+          ^               ^                              |
+[P00a]----+---------------+                              |
+  |                                                      |
+[P02]-->[P07]-->[P08]-->[007]-->[018]-->[P09]-->[P10]    |
+                          |       |       ^              |
+                        [017a]----+-------+              |
+                          |                              |
+                        [017b]------------+              |
+                                          v              |
+[P03a]+[P08]+[P09]-->[P14]-->[P15]-->[P16]               |
+                                |                        |
+[P16]+[017b]----------------->[P17] (delivery/signing)   |
+[P16]+[026c]----------------->[008]-->..-->[016]         |
+                                             |           |
+[016]+[018]-->[017]-->[019]-->[P11]-->[P12]  |           |
+                       |                     |           |
+                      [P03b] (leaf)          v           |
+                                      [020]->[023]-->[026a]
+                                              |          |
+                                      [030]->..->[050]   |
+                                                   |     |
+Inference (et/unpolar/unpolar-inference, Day 1):   |     |
+[066c]->[066]->[066a]->[069]->[067]->[068]->[070]->[072]->[071]
+  |                                                        |  |
+  +->[066d] (leaf)   [066c]+[P01a]->[066g] (leaf)          |  v
+  [071]+[017a]->[078]+[069a]+[017b]->[078a]-->[078b]       | [069a]
+                                                |          |
+Product integration & release:                  v          |
+[071]+[078b]+[022]--------------------------->[071a]-------+-->[072a]
+[072a]+[078b]->[078c]  [072a]->[073]->[073a]->[074]->[075]->[050b]->[076]
+                  |                                                   |
+[076]+[078c]+[026a]+[017b]----------------------------------------->[079]
+                                                                      |
+[079]->[057]->[058]->[060]->[061]->[061a]->[061b]->[062]->[062a]      |
+                                             ^               |        |
+                                           [P11]           [063]<--[P17]
                                                              |
-                                       [017a]------>[078]-->[078a]-->[078b]
-                                                       |               |
- Product integration & release:                        |      [071a]<--+
- [050]+[071a]-->[072a]-->[073]-->[073a]-->[074]-->[075]-->[050b]-->[076]
-                   |                                                 |
-                 [078c] (also waits 078b)                            v
-                   +---------------------------------------------->[079]
-                                                                     |
- [057]->[058]->[060]->[061]->[061a]->[061b]->[062]->[062a]->[063]->[064]->[065]
-                                        ^                     ^
-                                      [P11]                 [P17]
+                                                          [064]->[065]
 
-Advisory / skill leaves (nothing waits for them):
-- P01a (after P01), P03c (after P03a, P01a), P03b (after P03a, 010)
-- 066d (after 066c), 066g (after 066c, P01a), 069a (after 069, feeds 078a)
+Leaves (nothing waits for them): P03b, P03c, 025, 066d, 066g, 065.
 ```
 
 ### P. Monorepo, verification workflow and delivery
 
-Tasks P09, P10, P12 and P17 need a runnable app, the physical devices and
-signing, so the toolchain (007), device-lab (017a) and app-shell (018) cards
-move into this group before them. Merged duplicates: 006 into P01, 014 into
-P14, 024 into P17, 026b into P09, and the skill sync of 015 into P03.
-P17 is the one parallel branch in this repository; 036a and 066c, the other
-two, run in the sites and inference repositories. Task 001 depends on P16-bdd, so a missing
-signing route blocks only P17, P17-bdd, task 063, which depends on P17-bdd,
-and the cards after 063.
+Tasks `P09`, `P10`, `P14`, and `P17` need a runnable app, local devices, or
+hosted workers, so toolchain (`007`), local device-lab (`017a`), Buildkite
+`device-lab`/`release` workers (`017b`), and app-shell (`018`) cards execute in
+this order. Cards `P03b`, `P11`, and `P12` belong to trail `P` and depend on
+`019` (`TypeScript workspace` in Group C), so they appear strictly after `019`
+in Group C below to preserve topological reading order (`zero inversions`).
+Merged duplicates: `006` into `P01`, `014` into `P14`, `024` into `P17`, `026b`
+into `P09`, and the skill sync of `015` into `P03`.
 
-- [P00 Simplicity and reuse verification skill](tasks/P00-simplicity-and-reuse-verification.md); inline spec [P00-bdd](tasks/P00-bdd-simplicity-and-reuse-verification.md)
+- [P00 Simplicity and reuse verification skill](tasks/P00-simplicity-and-reuse-verification.md), in `bajor/skills`; inline spec [P00-bdd](tasks/P00-bdd-simplicity-and-reuse-verification.md)
+- [P00a Migrate generic Apple skills from tools-configs into bajor/skills](tasks/P00a-migrate-generic-apple-skills.md), in `bajor/skills`
 - [P01 Monorepo, architecture import and protected first merge](tasks/P01-monorepo-and-architecture-import.md); inline spec [P01-bdd](tasks/P01-bdd-monorepo-and-architecture-import.md)
 - [P01a Performance reports of each repository](tasks/P01a-performance-reports-for-every-repository.md), in `unpolar-performance`; inline spec [P01a-bdd](tasks/P01a-bdd-performance-reports-for-every-repository.md)
 - [P02 R1 component layout and owners](tasks/P02-r1-component-layout.md); inline spec [P02-bdd](tasks/P02-bdd-r1-component-layout.md)
 - [P03 Locked generic skills and discovery](tasks/P03-skill-lock-and-discovery.md); inline spec [P03-bdd](tasks/P03-bdd-skill-lock-and-discovery.md)
 - [P03a Verification skills review through POL-01](tasks/P03a-verification-skill-immutability.md); inline spec [P03a-bdd](tasks/P03a-bdd-verification-skill-immutability.md)
-- [P03b Architecture-diagram verification skill](tasks/P03b-architecture-diagram-skill.md); inline spec [P03b-bdd](tasks/P03b-bdd-architecture-diagram-skill.md)
 - [P03c Performance report skill for the product repository](tasks/P03c-product-performance-report-skill.md); inline spec [P03c-bdd](tasks/P03c-bdd-product-performance-report-skill.md)
-- [P06 Root readability and complexity review](tasks/P06-readability-review-skill.md); inline spec [P06-bdd](tasks/P06-bdd-readability-review-skill.md)
 - [P07 Component changelogs](tasks/P07-component-changelogs.md); inline spec [P07-bdd](tasks/P07-bdd-component-changelogs.md)
 - [P08 Changelog-to-scenario coverage (native tests)](tasks/P08-changelog-scenario-coverage.md); inline spec [P08-bdd](tasks/P08-bdd-changelog-scenario-coverage.md)
 - [007 Reproducible bootstrap](tasks/007-reproducible-bootstrap.md); inline spec [007-bdd](tasks/007-bdd-reproducible-bootstrap.md)
-- [017a Device-lab and signing-worker readiness](tasks/017a-device-lab-readiness.md) (parallel branch); inline spec [017a-bdd](tasks/017a-bdd-device-lab-readiness.md)
+- [017a Local device-lab and devicectl readiness](tasks/017a-device-lab-readiness.md); inline spec [017a-bdd](tasks/017a-bdd-device-lab-readiness.md)
+- [017b Self-hosted Buildkite device-lab and release workers](tasks/017b-buildkite-device-lab-workers.md)
 - [018 App and extension skeletons](tasks/018-apple-target-skeletons.md); inline spec [018-bdd](tasks/018-bdd-apple-target-skeletons.md)
 - [P09 Device performance history](tasks/P09-device-performance-history.md); inline spec [P09-bdd](tasks/P09-bdd-device-performance-history.md)
 - [P10 Per-app UX verification](tasks/P10-per-app-ux-verification.md); inline spec [P10-bdd](tasks/P10-bdd-per-app-ux-verification.md)
-- [P11 Typography tokens and visual-check](tasks/P11-typography-tokens-and-visual-check.md); inline spec [P11-bdd](tasks/P11-bdd-typography-tokens-and-visual-check.md)
-- [P12 Per-app visual review](tasks/P12-per-app-visual-review.md); inline spec [P12-bdd](tasks/P12-bdd-per-app-visual-review.md)
 - [P14 Shared checks and hooks](tasks/P14-shared-checks-and-hooks.md); inline spec [P14-bdd](tasks/P14-bdd-shared-checks-and-hooks.md)
 - [P15 Buildkite evidence gates](tasks/P15-buildkite-evidence-gates.md); inline spec [P15-bdd](tasks/P15-bdd-buildkite-evidence-gates.md)
 - [P16 Release manifest and notes](tasks/P16-release-manifest-and-notes.md); inline spec [P16-bdd](tasks/P16-bdd-release-manifest-and-notes.md)
 - [P17 iOS and macOS delivery pipelines](tasks/P17-ios-and-macos-delivery.md); inline spec [P17-bdd](tasks/P17-bdd-ios-and-macos-delivery.md)
-- Withdrawn by [ADR-0064](../adr/0064-architecture-review-hardening.md): [P04](tasks/P04-feature-drift-skills.md) ([P04-bdd](tasks/P04-bdd-feature-drift-skills.md)), [P05](tasks/P05-platform-drift-skills.md) ([P05-bdd](tasks/P05-bdd-platform-drift-skills.md)), [P13](tasks/P13-trail-verification-gate.md) ([P13-bdd](tasks/P13-bdd-trail-verification-gate.md))
+- (`P03b`, `P11`, and `P12` depend on `019` and are listed strictly after `019` under Group C below.)
+- Withdrawn by [ADR-0064](../adr/0064-architecture-review-hardening.md) and [ADR-0067](../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md): [P04](tasks/P04-feature-drift-skills.md) ([P04-bdd](tasks/P04-bdd-feature-drift-skills.md)), [P05](tasks/P05-platform-drift-skills.md) ([P05-bdd](tasks/P05-bdd-platform-drift-skills.md)), [P06](tasks/P06-readability-review-skill.md) ([P06-bdd](tasks/P06-bdd-readability-review-skill.md)), [P13](tasks/P13-trail-verification-gate.md) ([P13-bdd](tasks/P13-bdd-trail-verification-gate.md))
 
 ### A. Architecture prerequisites
 
-These run in the product repository after group P and edit `docs/architecture/`.
+These execute in `et/unpolar/unpolar-architecture` (live orchestrator,
+[ADR-0067](../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md))
+starting on Day 1; task `008` in Group B syncs `architecture.lock.json` after
+`026c`.
 
-- [001 R1 delivery contract](tasks/001-r1-delivery-contract.md); follow-up [001-bdd](tasks/001-bdd-r1-delivery-contract.md)
-- [003 Consent and site-state freshness](tasks/003-authoritative-state-freshness.md); follow-up [003-bdd](tasks/003-bdd-authoritative-state-freshness.md)
-- [005 Capture contract and architecture approval](tasks/005-capture-contract-approval.md); follow-up [005-bdd](tasks/005-bdd-capture-contract-approval.md)
+- [001 R1 delivery contract](tasks/001-r1-delivery-contract.md); inline spec [001-bdd](tasks/001-bdd-r1-delivery-contract.md)
+- [003 Consent and site-state freshness](tasks/003-authoritative-state-freshness.md); inline spec [003-bdd](tasks/003-bdd-authoritative-state-freshness.md)
+- [005 Inference contract and architecture approval](tasks/005-capture-contract-approval.md); inline spec [005-bdd](tasks/005-bdd-capture-contract-approval.md)
+- [026c R1 storage bounds and EN/PL starter filter defaults](tasks/026c-collection-decisions.md); inline spec [026c-bdd](tasks/026c-bdd-collection-decisions.md)
 
 ### B. Repository foundation
 
-- [008 Registry and R1 scope](tasks/008-registry-and-release-scope.md); follow-up [008-bdd](tasks/008-bdd-registry-and-release-scope.md)
-- [009 Affected-change selection](tasks/009-affected-change-selection.md); follow-up [009-bdd](tasks/009-bdd-affected-change-selection.md)
+- [008 Registry and R1 scope (with `architecture.lock.json` sync)](tasks/008-registry-and-release-scope.md); inline spec [008-bdd](tasks/008-bdd-registry-and-release-scope.md)
+- [009 Affected-change selection](tasks/009-affected-change-selection.md); inline spec [009-bdd](tasks/009-bdd-affected-change-selection.md)
 - [010 Source-quality gates (including suppression bans and PERF-05)](tasks/010-source-quality-gates.md); inline spec [010-bdd](tasks/010-bdd-source-quality-gates.md)
 - Withdrawn by [ADR-0064](../adr/0064-architecture-review-hardening.md): [010a Zero-comment gate](tasks/010a-zero-comment-gate.md) ([010a-bdd](tasks/010a-bdd-zero-comment-gate.md))
-- [011 Hygiene and licensing](tasks/011-hygiene-and-licensing.md); follow-up [011-bdd](tasks/011-bdd-hygiene-and-licensing.md)
-- [012 Release-aware CI planning](tasks/012-release-aware-ci.md); follow-up [012-bdd](tasks/012-bdd-release-aware-ci.md)
-- [013 Protected paths and merge safeguards](tasks/013-protected-paths-and-merge-gates.md); follow-up [013-bdd](tasks/013-bdd-protected-paths-and-merge-gates.md)
-- [015 Agent-harness safeguards](tasks/015-skills-and-harness-safeguards.md); follow-up [015-bdd](tasks/015-bdd-skills-and-harness-safeguards.md)
-- [016 Requirement traceability and test inventory](tasks/016-traceability-and-test-inventory.md); follow-up [016-bdd](tasks/016-bdd-traceability-and-test-inventory.md)
+- [011 Hygiene and licensing](tasks/011-hygiene-and-licensing.md); inline spec [011-bdd](tasks/011-bdd-hygiene-and-licensing.md)
+- [012 Release-aware CI planning](tasks/012-release-aware-ci.md); inline spec [012-bdd](tasks/012-bdd-release-aware-ci.md)
+- [013 Protected paths and merge safeguards](tasks/013-protected-paths-and-merge-gates.md); inline spec [013-bdd](tasks/013-bdd-protected-paths-and-merge-gates.md)
+- [015 Agent-harness safeguards](tasks/015-skills-and-harness-safeguards.md); inline spec [015-bdd](tasks/015-bdd-skills-and-harness-safeguards.md)
+- [016 Requirement traceability and test inventory](tasks/016-traceability-and-test-inventory.md); inline spec [016-bdd](tasks/016-bdd-traceability-and-test-inventory.md)
 
 ### C. Platform foundations
 
 Suffixed IDs insert prerequisites without renumbering existing cards. The index
-gives reading order; `depends_on` remains the execution authority.
+is strictly topological; `depends_on` remains the execution authority.
 
-- [017 Swift targets and property testing](tasks/017-swift-targets-and-properties.md); follow-up [017-bdd](tasks/017-bdd-swift-targets-and-properties.md)
-- [019 TypeScript workspace](tasks/019-typescript-workspace.md); follow-up [019-bdd](tasks/019-bdd-typescript-workspace.md)
-- [020 Message contracts](tasks/020-r1-message-contracts.md); follow-up [020-bdd](tasks/020-bdd-r1-message-contracts.md)
-- [020a Isolated Safari fixture access](tasks/020a-safari-fixture-route.md); follow-up [020a-bdd](tasks/020a-bdd-safari-fixture-route.md)
-- [021 Native bridge](tasks/021-native-bridge.md); follow-up [021-bdd](tasks/021-bdd-native-bridge.md)
-- [022 Apple build and smoke jobs](tasks/022-apple-build-and-smoke-jobs.md); follow-up [022-bdd](tasks/022-bdd-apple-build-and-smoke-jobs.md)
-- [023 Safari lifecycle qualification](tasks/023-safari-lifecycle-qualification.md); follow-up [023-bdd](tasks/023-bdd-safari-lifecycle-qualification.md)
-- [025 Mutation and formal tooling](tasks/025-mutation-and-formal-tooling.md); follow-up [025-bdd](tasks/025-bdd-mutation-and-formal-tooling.md)
-- [026a Pre-publication performance comparison](tasks/026a-prepublication-performance-comparison.md); follow-up [026a-bdd](tasks/026a-bdd-prepublication-performance-comparison.md)
+- [017 Swift targets and property testing](tasks/017-swift-targets-and-properties.md); inline spec [017-bdd](tasks/017-bdd-swift-targets-and-properties.md)
+- [019 TypeScript workspace](tasks/019-typescript-workspace.md); inline spec [019-bdd](tasks/019-bdd-typescript-workspace.md)
+- [P03b Architecture-diagram verification skill (Group P leaf after 019)](tasks/P03b-architecture-diagram-skill.md); inline spec [P03b-bdd](tasks/P03b-bdd-architecture-diagram-skill.md)
+- [P11 Typography tokens and visual-check (Group P after 019)](tasks/P11-typography-tokens-and-visual-check.md); inline spec [P11-bdd](tasks/P11-bdd-typography-tokens-and-visual-check.md)
+- [P12 Per-app visual review (Group P after P10 and P11)](tasks/P12-per-app-visual-review.md); inline spec [P12-bdd](tasks/P12-bdd-per-app-visual-review.md)
+- [020 Message contracts](tasks/020-r1-message-contracts.md); inline spec [020-bdd](tasks/020-bdd-r1-message-contracts.md)
+- [020a Isolated Safari fixture access](tasks/020a-safari-fixture-route.md); inline spec [020a-bdd](tasks/020a-bdd-safari-fixture-route.md)
+- [021 Native bridge](tasks/021-native-bridge.md); inline spec [021-bdd](tasks/021-bdd-native-bridge.md)
+- [022 Apple build and smoke jobs](tasks/022-apple-build-and-smoke-jobs.md); inline spec [022-bdd](tasks/022-bdd-apple-build-and-smoke-jobs.md)
+- [023 Safari lifecycle qualification](tasks/023-safari-lifecycle-qualification.md); inline spec [023-bdd](tasks/023-bdd-safari-lifecycle-qualification.md)
+- [025 Mutation and formal tooling (nightly leaf)](tasks/025-mutation-and-formal-tooling.md); inline spec [025-bdd](tasks/025-bdd-mutation-and-formal-tooling.md)
+- [026a Pre-publication performance comparison](tasks/026a-prepublication-performance-comparison.md); inline spec [026a-bdd](tasks/026a-bdd-prepublication-performance-comparison.md)
 
 Performance is checked from the first runnable app in task 018 under
 [section 29.8.1](../29-device-performance.md#2981-r1-pre-publication-regression-check),
 not first at the release task. Task P09 adds the device history, the
 every-trail rule and the root `perf-check` skill; card 026a extends the
-comparisons to collection workloads before collection-core work proceeds.
+comparisons for R1 launch/idle/extension regressions.
 
-### D. Storage, consent and the state window
+### D. Storage and consent state
 
-- [026c Redaction budget, timeout and storage window](tasks/026c-collection-decisions.md); follow-up [026c-bdd](tasks/026c-bdd-collection-decisions.md)
-- [030 Transactional store selection](tasks/030-transactional-store-selection.md); follow-up [030-bdd](tasks/030-bdd-transactional-store-selection.md)
-- [031 Protected App Group storage](tasks/031-protected-app-group-storage.md); follow-up [031-bdd](tasks/031-bdd-protected-app-group-storage.md)
-- [032 Consent state and record](tasks/032-consent-state-and-record.md); follow-up [032-bdd](tasks/032-bdd-consent-state-and-record.md)
+- [030 Transactional store selection](tasks/030-transactional-store-selection.md); inline spec [030-bdd](tasks/030-bdd-transactional-store-selection.md)
+- [031 Protected App Group storage](tasks/031-protected-app-group-storage.md); inline spec [031-bdd](tasks/031-bdd-protected-app-group-storage.md)
+- [032 Consent state and record](tasks/032-consent-state-and-record.md); inline spec [032-bdd](tasks/032-bdd-consent-state-and-record.md)
 
 ### E. Controls and app shell
 
@@ -350,12 +358,12 @@ All three cards are deferred; see [Deferred until after the talk](#deferred-unti
 - [066 Model artifact contract](tasks/066-model-artifact-contract.md), in `unpolar-inference`; inline spec [066-bdd](tasks/066-bdd-model-artifact-contract.md)
 - [066a Published and tagged model import contract](tasks/066a-published-model-import-contract.md), in `unpolar-inference`; inline spec [066a-bdd](tasks/066a-bdd-published-model-import-contract.md)
 - [069 Runtime build and envelope](tasks/069-runtime-build-and-envelope.md), in `unpolar-inference`; inline spec [069-bdd](tasks/069-bdd-runtime-build-and-envelope.md)
-- [069a Inference metrics history](tasks/069a-inference-metrics-history.md), in `unpolar-inference`; inline spec [069a-bdd](tasks/069a-bdd-inference-metrics-history.md)
 - [067 Format-2 runtime and readout](tasks/067-format2-runtime-and-readout.md), in `unpolar-inference`; inline spec [067-bdd](tasks/067-bdd-format2-runtime-and-readout.md)
 - [068 Tokenizer binding and vocab-only token counter](tasks/068-tokenizer-binding.md), in `unpolar-inference`; inline spec [068-bdd](tasks/068-bdd-tokenizer-binding.md)
 - [070 Artifact preparation and the stamp](tasks/070-artifact-preparation-and-stamp.md), in `unpolar-inference`; inline spec [070-bdd](tasks/070-bdd-artifact-preparation-and-stamp.md)
 - [072 Engine decisions, prefix session and state reuse](tasks/072-inference-port-and-state-reuse.md), in `unpolar-inference`; inline spec [072-bdd](tasks/072-bdd-inference-port-and-state-reuse.md)
-- [071 iOS default and its divergence](tasks/071-ios-default-derivation.md), in `unpolar-inference`; inline spec [071-bdd](tasks/071-bdd-ios-default-derivation.md)
+- [071 iOS default, balanced trim and HTTPS publication](tasks/071-ios-default-derivation.md), in `unpolar-inference`; inline spec [071-bdd](tasks/071-bdd-ios-default-derivation.md)
+- [069a Inference metrics history](tasks/069a-inference-metrics-history.md), in `unpolar-inference`; inline spec [069a-bdd](tasks/069a-bdd-inference-metrics-history.md)
 - [078 Qualifying tier of the decision-runtime spike](tasks/078-decision-runtime-qualification.md), in `unpolar-inference`; inline spec [078-bdd](tasks/078-bdd-decision-runtime-qualification.md)
 - [078a Measure on the floor devices and chart each metric](tasks/078a-measure-every-push.md), in `unpolar-inference`; inline spec [078a-bdd](tasks/078a-bdd-measure-every-push.md)
 - [078b Publish a DecisionKit release from every green main](tasks/078b-release-from-every-green-main.md), in `unpolar-inference`; inline spec [078b-bdd](tasks/078b-bdd-release-from-every-green-main.md)
@@ -389,12 +397,12 @@ collected data belongs to the R2 Premium track, starting with
 
 ### H. Release
 
-- [057 Storage and privacy audit](tasks/057-storage-and-privacy-audit.md); follow-up [057-bdd](tasks/057-bdd-storage-and-privacy-audit.md)
-- [058 Update and migration recovery](tasks/058-update-and-migration-recovery.md); follow-up [058-bdd](tasks/058-bdd-update-and-migration-recovery.md)
-- [060 Accessibility and compatibility](tasks/060-accessibility-and-compatibility.md); follow-up [060-bdd](tasks/060-bdd-accessibility-and-compatibility.md)
-- [061 User guide and verification runbook](tasks/061-user-guide-and-runbook.md); follow-up [061-bdd](tasks/061-bdd-user-guide-and-runbook.md)
-- [061a Project website](tasks/061a-project-website.md); follow-up [061a-bdd](tasks/061a-bdd-project-website.md)
-- [061b Shared house style](tasks/061b-shared-house-style.md); follow-up [061b-bdd](tasks/061b-bdd-shared-house-style.md)
+- [057 Storage and privacy audit](tasks/057-storage-and-privacy-audit.md); inline spec [057-bdd](tasks/057-bdd-storage-and-privacy-audit.md)
+- [058 Update and migration recovery](tasks/058-update-and-migration-recovery.md); inline spec [058-bdd](tasks/058-bdd-update-and-migration-recovery.md)
+- [060 Accessibility and compatibility](tasks/060-accessibility-and-compatibility.md); inline spec [060-bdd](tasks/060-bdd-accessibility-and-compatibility.md)
+- [061 User guide and verification runbook](tasks/061-user-guide-and-runbook.md); inline spec [061-bdd](tasks/061-bdd-user-guide-and-runbook.md)
+- [061a Project website](tasks/061a-project-website.md); inline spec [061a-bdd](tasks/061a-bdd-project-website.md)
+- [061b Shared house style](tasks/061b-shared-house-style.md); inline spec [061b-bdd](tasks/061b-bdd-shared-house-style.md)
 - [062 Legal and store declarations](tasks/062-legal-and-store-declarations.md); inline spec [062-bdd](tasks/062-bdd-legal-and-store-declarations.md)
 - [062a App Store metadata, localized screenshots and App Review Notes](tasks/062a-store-metadata-and-review-notes.md)
 - [063 R1 release-scope validation](tasks/063-sealed-release-pipeline.md); inline spec [063-bdd](tasks/063-bdd-sealed-release-pipeline.md)

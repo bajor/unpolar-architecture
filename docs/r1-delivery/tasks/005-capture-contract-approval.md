@@ -1,7 +1,7 @@
 ---
 id: "005"
 trail: A
-repository: et/unpolar/unpolar
+repository: et/unpolar/unpolar-architecture
 depends_on: ["003"]
 status: Planned
 ---
@@ -31,8 +31,12 @@ delivers steps 3 and 4.
 3. Separate decided R1 inference behavior from R2+ Premium collection
    measurements (deferred tasks 027 to 029). Keep R1 statuses and notices
    truthful about local inference only (no collection, sync or export).
-4. Record the owner's architecture approval for product work. Task P01 already
-   created the repository; do not infer permission to archive or submit.
+4. Record the owner's architecture approval in `et/unpolar/unpolar-architecture`
+   for product work (`026c` tunes/confirms the locked `storage_char_limit` and
+   `30.7` starter defaults; task `008` then syncs `architecture.lock.json` into
+   `et/unpolar/unpolar`). Task P01 creates `et/unpolar/unpolar`; do not infer
+   permission to archive `unpolar-architecture` ([ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md))
+   or submit to the App Store.
 
 ## Verification and evidence
 

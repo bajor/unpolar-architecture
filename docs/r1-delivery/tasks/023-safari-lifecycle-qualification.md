@@ -24,9 +24,12 @@ status: Planned
    [ADR-0064](../../adr/0064-architecture-review-hardening.md) decision 12 and
    waits for R2 imported sites).
 2. Exercise every refresh mechanism task 003 selected, including macOS side-by-side
-   app/Safari, new tabs with a live cached background and mobile return-to-Safari.
+   app/Safari, new tabs with a live cached background, mobile return-to-Safari,
+   concurrent native message delivery order under Swift + JS, and iOS
+   `windows.WINDOW_ID_NONE` vs real window ID behavior ([section 30.9](../../30-inference-placement.md#309-measurements-and-decisions-still-needed) item 11).
 3. Record actual supported APIs/events and negative cases, then update the authoritative
-   contract where assumptions failed. Do not add persistent capture or real-user text.
+   contract where assumptions failed. Confirm `optional_host_permissions` remains
+   absent in R1. Do not add persistent capture or real-user text.
 
 ## Verification and evidence
 

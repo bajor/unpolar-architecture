@@ -7,46 +7,48 @@ verifies: "P03b"
 status: Merged
 merged_into: "P03b"
 ---
-# P03b-bdd. Gherkin scenarios for P03b: Architecture-diagram verification skill
+# P03b-bdd. Behavioral spec for P03b: Architecture-diagram verification skill
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `P03b` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `P03b`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `P03b` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `P03b`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
-merged task [P03b](P03b-architecture-diagram-skill.md) keeps the committed
-architecture diagram equal to a fresh, deterministic render of what the
-repository declares, under the [follow-up protocol](../bdd-follow-ups.md).
+**[user requirement, 2026-11-29 UTC; amended 2026-12-09 by ADR-0064]** Verify with
+behavioral tests that [P03b](P03b-architecture-diagram-skill.md) provides an
+advisory/nightly `make check-arch-diagram` (`DIAG-01`) keeping the committed
+architecture diagram equal to a fresh deterministic render, under the
+[inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task P03b](P03b-architecture-diagram-skill.md) and the sources its Read
   first lists
 
-## Dependencies
+## Execution order
 
-Task P03b ran beside the chain before a Gherkin runner existed, so this
-card runs after P08-bdd, and no card waits for it
-([order](../bdd-follow-ups.md#order)).
+Runs directly with `P03b` after `P03a`, `010`, and `019` (`ADR-0067` leaf;
+[order](../bdd-follow-ups.md#order-and-execution)).
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-P03b`.
+Every behavioral check carries `@task-P03b`.
 
 - **B1.** Given an unchanged tree, when `tools/repo gen-arch-diagram` runs
   twice, then both renders are byte-identical to the committed
   `docs/architecture/diagrams/architecture.svg`.
-- **B2.** Given a staged new module in `modules.yaml` without a regenerated
-  diagram, when the pre-commit hook runs, then DIAG-01 refuses the commit
-  naming the diagram file; after regenerating, the same change passes.
-- **B3.** Given a new declared dependency edge without a regenerated
-  diagram, when `make check-fast` runs, then DIAG-01 fails naming the file;
-  after regenerating, it passes.
+- **B2.** Given a new module in `modules.yaml` or declared dependency edge
+  without a regenerated diagram, when advisory `make check-arch-diagram`
+  (`DIAG-01`) runs, then it reports the stale SVG file (`pre-commit` and PR
+  `make check-fast` remain unblocked per ADR-0064); after `make
+  gen-arch-diagram`, it passes.
+- **B3.** Given a SwiftPM or TypeScript manifest change, when nightly/advisory
+  `make check-arch-diagram` runs, then it detects diagram drift without blocking
+  local `make check-fast`.
 - **B4.** Given a fresh session asked to push a change that adds a module,
   when it follows the `architecture-diagram` skill, then it regenerates the
   diagram and commits it in the same change, and edits neither the SVG nor
   the generator by hand (`@agent`).
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given a fixture repository whose only declaration of an edge is
   in its SwiftPM manifest, when the generator renders it, then the edge

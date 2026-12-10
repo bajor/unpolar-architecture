@@ -34,8 +34,10 @@ already holds for the release, so it cannot state something the app does not.
      and complete without any paid service, and that the developer receives
      no data (31.1).
    - **Code:** every public repository of section 5.1 with its URL, license
-     and purpose, and each release's manifest and notes (task P16), so a
-     reader can match a release to its source commits.
+     and purpose, and each release's manifest (seeded initially from
+     `perf/bundled-models.lock.json` and task `P16`'s manifest generator before
+     task `063`'s sealed release exists) and notes (task P16), so a reader can
+     match a release to its source commits.
    - **How it works:** models run on the device, the user writes their own
      filters, and R1 stores nothing the user browses and syncs nothing
      through iCloud ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md),
@@ -47,7 +49,8 @@ already holds for the release, so it cannot state something the app does not.
    - **Licenses:** Apache-2.0 for the code, the generated Acknowledgements,
      and for each bundled model its license, attribution, source (upstream
      repository and revision, or the `et/unpolar/unpolar-inference` tag that
-     derived `pico-t` in R1) and SHA-256, read from the release manifest.
+     derived `pico-t` in R1) and SHA-256, read from `perf/bundled-models.lock.json`
+     and task `P16`'s release manifest generator.
 3. The pages run no script, hold no form or embed, set no cookie and load
    nothing from another host: no analytics, fonts or images. The site says
    so, and states what its host logs: GitHub Pages logs each visitor's IP

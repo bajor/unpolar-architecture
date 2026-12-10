@@ -7,32 +7,33 @@ verifies: "066g"
 status: Merged
 merged_into: "066g"
 ---
-# 066g-bdd. Gherkin scenarios for 066g: Performance report skill for the inference repository
+# 066g-bdd. Behavioral spec for 066g: Performance report skill for the inference repository
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `066g` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `066g`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `066g` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `066g`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-12-03 UTC]** Show with Gherkin scenarios that the
-merged task [066g](066g-inference-performance-report-skill.md) records each push of the
-inference repository as a report in `unpolar-performance` with performance and the commits and
-causes behind it, that every value of its metrics history becomes a metrics
-row cited by its path, and that PERF-12 blocks an unrecorded push, under the
-[follow-up protocol](../bdd-follow-ups.md).
+**[user requirement, 2026-12-03 UTC; amended 2026-12-09 by ADR-0064]** Verify
+that [066g](066g-inference-performance-report-skill.md) records advisory/weekly
+performance reports for the inference repository in `unpolar-performance` with
+commits, causes, and `metrics-history` rows cited by path, without blocking
+ordinary local `pre-push` pushes, under the
+[inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 066g](066g-inference-performance-report-skill.md) and the sources its Read first
   lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-066g`; B1 to B7 and A3 also carry
+Every behavioral check carries `@task-066g`; B1 to B7 and A3 also carry
 `@agent`, because they need the `unpolar-performance` checkout that a local session has and
 the Buildkite build does not.
 
 - **B1.** Given a pushed commit with no report for `unpolar-inference`,
-  when the pre-push hook runs, then PERF-12 fails naming the repository and
-  the commit.
+  when advisory `make check-perf-reports` runs, then `PERF-12` fails naming
+  the repository and the commit (`pre-push` hook and PR CI remain unblocked
+  per ADR-0064).
 - **B2.** Given the skill run for that range, when `make check-perf-reports` runs,
   then it passes, and the newest metrics rows name the range's last commit.
 - **B3.** Given two `metrics-history` entries the range added, when the skill
@@ -49,7 +50,7 @@ the Buildkite build does not.
   shows its hunk, tags Why **[interpretation]** and gives the commands that
   reproduce it.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given this repository's tree, when it is searched, then it holds
   no copy of `unpolar-performance`'s helpers, and the skill calls them with
@@ -63,7 +64,7 @@ the Buildkite build does not.
 
 On disposable branches:
 
-- Leave PERF-12 out of the pre-push hook: B1 fails.
+- Accept missing report in `make check-perf-reports`: B1 fails.
 - Run a benchmark in the skill instead of citing a result: B3 fails.
 - Record only the newest history entry of the range: B3 fails.
 - Write token usage as a `## Cost` section: B2 fails.

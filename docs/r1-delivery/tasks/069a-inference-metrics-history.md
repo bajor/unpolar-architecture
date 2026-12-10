@@ -2,7 +2,7 @@
 id: "069a"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["069"]
+depends_on: ["071"]
 status: Planned
 ---
 # 069a. Record inference metrics with time and commit before every push
@@ -28,8 +28,9 @@ numbers. Only its follow-up card waits for this one.
 
 - 066c: the repository and its locked generic skills, including
   `create-verification-skill`.
-- 067 to 069: `decisions check` readouts, the tokenizer binding and the
-  envelope with its build digest, which produce the metrics worth recording.
+- 067 to 072 and 071: `decisions check` readouts, tokenizer binding,
+  envelope with its build digest, `pico-t` derivation metrics, and `fetch-model`
+  which produce the metrics worth recording.
 
 ## Deliver
 

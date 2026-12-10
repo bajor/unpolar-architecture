@@ -30,8 +30,11 @@ status: Planned
 2. Implement the in-flight marker and the step-down levels so a new process that
    finds another PID's marker treats it as a crash/OOM termination during
    inference **excluding** screen-lock / iOS suspension kills (ADR-0064 decision
-   10, section 30.6), and two such deaths within 60 s pause ML for the page. The
-   handler applies each level at admission
+   10, section 30.6), and two such deaths within 60 s pause ML for the page.
+   Include the latency step-down rule ([section 29.9](../../29-device-performance.md#299-runtime-governor))
+   when N consecutive items exceed the slow-item latency threshold (halving
+   lookahead / skipping off-screen prefetch before failing open). The handler
+   applies each level at admission
    ([section 29.9.1](../../29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache)
    item 3).
 3. Fail an item open on a decode failure or a non-finite readout, clear the

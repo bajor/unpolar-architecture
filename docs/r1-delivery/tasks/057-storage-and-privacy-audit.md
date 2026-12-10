@@ -41,9 +41,11 @@ status: Planned
 ## Verification and evidence
 
 Use recognizable synthetic text and approved privacy-safe observation tools on
-required platforms. Report what was inspected and any unavailable backup/crash
-observations; setting a flag is not proof of a full backup exclusion experiment.
-Fix concrete leaks in their owner and rerun the affected full checks.
+required platforms (`@task-057`, `@REQ-CONFIG-SYNC` proving zero CloudKit/iCloud
+paths or entitlements in R1, `@REQ-SENSITIVE-BY-DEFAULT`, `@REQ-PRIVACY`). Report
+what was inspected and any unavailable backup/crash observations; setting a flag
+is not proof of a full backup exclusion experiment. Fix concrete leaks in their
+owner and rerun the affected full checks.
 
 ## Stop conditions
 

@@ -27,7 +27,7 @@ with task P04, every module has one, under the
 
 No Gherkin runner existed before task P08, so this card runs after P04-bdd,
 in the original order of group P, and P06-bdd waits for it
-([order](../bdd-follow-ups.md#order)).
+([order](../bdd-follow-ups.md#order-and-execution)).
 
 ## Behavior scenarios
 

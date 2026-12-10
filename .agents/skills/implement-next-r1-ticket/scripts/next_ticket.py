@@ -12,10 +12,16 @@ from pathlib import Path
 from typing import Any
 
 
-ROOT = Path(__file__).resolve().parents[4]
-TASKS_DIR = ROOT / "docs" / "r1-delivery" / "tasks"
-README_PATH = ROOT / "docs" / "r1-delivery" / "README.md"
-HANDOFF_PATH = ROOT / "docs" / "r1-delivery" / "HANDOFF.md"
+DEFAULT_ROOT = Path(__file__).resolve().parents[4]
+
+
+def resolve_paths(root: Path) -> tuple[Path, Path, Path, Path]:
+    return (
+        root,
+        root / "docs" / "r1-delivery" / "tasks",
+        root / "docs" / "r1-delivery" / "README.md",
+        root / "docs" / "r1-delivery" / "HANDOFF.md",
+    )
 
 UNBLOCKING_STATUSES = {"Done"}
 ACTIVE_STATUSES = {"Planned", "Done", "Blocked"}
@@ -66,9 +72,9 @@ def parse_yaml_block(text: str) -> dict[str, Any]:
     return data
 
 
-def load_tasks() -> dict[str, dict[str, Any]]:
+def load_tasks(root: Path, tasks_dir: Path) -> dict[str, dict[str, Any]]:
     tasks: dict[str, dict[str, Any]] = {}
-    for path in sorted(TASKS_DIR.glob("*.md")):
+    for path in sorted(tasks_dir.glob("*.md")):
         content = path.read_text(encoding="utf-8")
         m = re.match(r"^---\n(.*?)\n---\n(.*)$", content, flags=re.S)
         if not m:
@@ -87,14 +93,14 @@ def load_tasks() -> dict[str, dict[str, Any]]:
             "id": task_id,
             "depends_on": [str(d) for d in deps],
             "title": title,
-            "file": str(path.relative_to(ROOT)),
+            "file": str(path.relative_to(root)),
             "basename": path.name,
         }
     return tasks
 
 
-def load_readme_order(tasks: dict[str, dict[str, Any]]) -> list[str]:
-    text = README_PATH.read_text(encoding="utf-8")
+def load_readme_order(readme_path: Path, tasks: dict[str, dict[str, Any]]) -> list[str]:
+    text = readme_path.read_text(encoding="utf-8")
     by_basename = {t["basename"]: tid for tid, t in tasks.items()}
     order: list[str] = []
     seen: set[str] = set()
@@ -107,10 +113,10 @@ def load_readme_order(tasks: dict[str, dict[str, Any]]) -> list[str]:
     return order
 
 
-def load_handoff() -> dict[str, Any]:
-    if not HANDOFF_PATH.exists():
+def load_handoff(handoff_path: Path) -> dict[str, Any]:
+    if not handoff_path.exists():
         return {"present": False, "state": "idle", "active_task": None}
-    text = HANDOFF_PATH.read_text(encoding="utf-8")
+    text = handoff_path.read_text(encoding="utf-8")
     m = re.search(r"<!--\s*handoff-state\n(.*?)\n-->", text, flags=re.S)
     if not m:
         return {"present": True, "state": "idle", "active_task": None}
@@ -166,19 +172,24 @@ def attach_bdd(task: dict[str, Any], tasks: dict[str, dict[str, Any]]) -> dict[s
     out = dict(task)
     out["bdd_file"] = bdd["file"] if bdd else None
     out["bdd_status"] = bdd.get("status") if bdd else None
+    out["unmet_dependencies"] = [
+        d for d in task["depends_on"] if tasks.get(d, {}).get("status") not in UNBLOCKING_STATUSES
+    ]
     return out
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=DEFAULT_ROOT, help="Architecture repository root path.")
     parser.add_argument("--json", action="store_true", help="Print JSON output.")
     parser.add_argument("--check", action="store_true", help="Validate R1 DAG invariants and exit non-zero on error.")
     parser.add_argument("--group", help="Filter ready tickets by trail group letter (e.g. P, I, A).")
     parser.add_argument("--id", dest="task_id", help="Inspect a specific task ID.")
     args = parser.parse_args()
 
-    tasks = load_tasks()
-    readme_order = load_readme_order(tasks)
+    root, tasks_dir, readme_path, handoff_path = resolve_paths(args.root.resolve())
+    tasks = load_tasks(root, tasks_dir)
+    readme_order = load_readme_order(readme_path, tasks)
     errors = validate_dag(tasks, readme_order)
 
     if args.check:
@@ -193,7 +204,7 @@ def main() -> int:
         print(f"OK: {len(tasks)} cards validated, 0 errors ({counts})")
         return 0
 
-    handoff = load_handoff()
+    handoff = load_handoff(handoff_path)
     order_index = {tid: idx for idx, tid in enumerate(readme_order)}
     counts: dict[str, int] = {}
     for t in tasks.values():
@@ -206,9 +217,9 @@ def main() -> int:
             continue
         if args.group and str(task.get("trail", "")).upper() != args.group.upper():
             continue
-        unmet = [d for d in task["depends_on"] if tasks.get(d, {}).get("status") not in UNBLOCKING_STATUSES]
-        if not unmet:
-            ready.append(attach_bdd(task, tasks))
+        enriched = attach_bdd(task, tasks)
+        if not enriched["unmet_dependencies"]:
+            ready.append(enriched)
 
     ready.sort(key=lambda t: (order_index.get(t["id"], 10**6), t["id"]))
 
@@ -220,8 +231,6 @@ def main() -> int:
             print(f"Unknown task ID: {args.task_id}", file=sys.stderr)
             return 2
         recommended = attach_bdd(requested, tasks)
-        unmet = [d for d in requested["depends_on"] if tasks.get(d, {}).get("status") not in UNBLOCKING_STATUSES]
-        recommended["unmet_dependencies"] = unmet
         selection_reason = "explicit_task_id"
     elif handoff.get("state") == "in_progress" and handoff.get("active_task") in tasks:
         recommended = attach_bdd(tasks[str(handoff["active_task"])], tasks)

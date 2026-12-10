@@ -1,14 +1,19 @@
 ---
 id: "026c"
-trail: D
-repository: et/unpolar/unpolar
-depends_on: ["026a"]
+trail: A
+repository: et/unpolar/unpolar-architecture
+depends_on: ["005"]
 status: Planned
 ---
-# 026c. Decide the redaction budget, the fail-closed timeout and the storage window
+# 026c. Confirm R1 storage bounds and EN/PL starter filter defaults
 
-**[design choice]** Three measured collection numbers wait on the owner; record
-the decisions before any collection code encodes a placeholder.
+**[design choice; amended 2026-12-10 by ADR-0067]** Confirm or tune the
+locked R1 character/byte storage bounds (`storage_char_limit: 1200`,
+`item_text_byte_cap: 2400`) and the EN/PL starter filter templates
+([section 30.7](../../30-inference-placement.md#307-fitness-for-the-task)) in
+`et/unpolar/unpolar-architecture` before `008` syncs `architecture.lock.json`
+into the product repository. Redaction budget and fail-closed timeout are
+deferred to R2+ Premium collection.
 
 ## Read first
 
@@ -21,64 +26,46 @@ the decisions before any collection code encodes a placeholder.
 
 ## Deliver
 
-**[2026-12-06, amended 2026-12-09 by ADR-0064]** Steps 1 and 2 wait with
-R2+ Premium redaction ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md),
+**[2026-12-06, amended 2026-12-09 by ADR-0064 and 2026-12-10 by ADR-0067]**
+Steps 1 and 2 belong strictly to R2+ Premium redaction
+([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md),
 [ADR-0058](../../adr/0058-premium-collection-and-training.md)); in R1 this
-card delivers step 3 only: the model-independent state/storage window in
-UTF-8 bytes and Unicode characters (`storage_char_limit`,
-`item_text_byte_cap`) and filter limits verified against the corrected
-33.7 re-run with real Polish diacritics, paired with exact `pico-t` token
-fit checking at filter save
+card confirms or tunes the locked model-independent state/storage window
+(`storage_char_limit: 1200`, `item_text_byte_cap: 2400`) and filter/starter
+library defaults against [M-2026-12-09](../../measurements/2026-12-09-review-measurements/index.md),
+paired with `PromptFitPort` validation at filter save
 ([section 30.5](../../30-inference-placement.md#305-filters-at-inference) item 2).
 
-1. Record the owner's redaction p95 budget in section 31.2 step 3, replacing
-   the failed 1 ms: the measured p95 per 2,000-character item is 8.24 ms on
-   the floor iPhone the budget names, 2.3 to 10.4 ms on the floor iPad and
-   2.0 to 9.1 ms on the floor Mac, with a 22.75 ms worst single call
-   **[measured, M-2026-11-26, M-2026-11-27]**. Those runs timed the data
-   detector alone, so decide on the 33.18 re-run that adds the handle pattern
-   and the name tagger ([ADR-0046](../../adr/0046-redact-handles-and-names.md)).
-   **[user requirement, 2026-12-06]** The owner chose to move redaction off
-   the tap path: a background queue redacts and only redacted text is
-   written (ADR-0046, amendment of 2026-12-06), so record the queue's bound
-   instead of a tap budget.
-   Set the `redactor` ledger entry with it: its 1 MB was sized for the data
-   detector, and a floor Mac probe process grew by 1.5 to 2.1 MB with the
-   name tagger **[measured outside the handler, M-2026-11-29; not a ledger
-   value]**. Update PRIV-01's budget value and the PERF-07 fixtures to the
-   decision.
-2. Give the fail-closed timeout of section 31.2 step 4 an authoritative value,
-   decided together with the budget. Today only the measurement harness's
-   20 ms exists, and the 22.75 ms worst first call exceeds it, so a cold
-   first tap can store a mark without text.
-3. Record the owner's model-independent UTF-8/char storage window
-   (`storage_char_limit` — recommended `1,200` chars — and
-   `item_text_byte_cap` — recommended `>= 2,400` B with UTF-8 scalar-boundary
-   truncation so diacritic-dense Polish never truncates before `1,200` chars)
-   and the question/answer character limits from the corrected `33.7` real
-   Polish diacritics run ([M-2026-12-09](../../measurements/2026-12-09-review-measurements/index.md)),
-   paired with mandatory exact active-tokenizer fit checking at filter save
-   (`PromptFitPort`, [ADR-0064](../../adr/0064-architecture-review-hardening.md)).
-   The chosen window must keep DEC-02 satisfiable and leave sustained latency
-   headroom under `5,000 ms`.
+1. Confirm or tune the locked `docs/specs/budgets.example.yaml` bounds
+   (`storage_char_limit: 1200` Unicode scalar characters with
+   `item_text_byte_cap: 2400` UTF-8 bytes at scalar boundaries, citing
+   `M-2026-12-09`: 901/1,024 `pico-t` tokens on the worst-case 5-answer
+   Polish filter) and question/answer character limits from the corrected
+   `33.7` real Polish diacritics run, keeping `PromptFitPort` exact
+   validation at filter save and sustained latency headroom under `5,000 ms`.
+2. Confirm or tune the three editable EN/PL starter filter templates in
+   [section 30.7](../../30-inference-placement.md#307-fitness-for-the-task)
+   so card `074` receives canonical wording, answer choices, default dim
+   switches, and initial `0.80` thresholds directly from
+   `architecture.lock.json` (synced by task `008`).
 
 ## Verification and evidence
 
-Every recorded value carries its measurement citation and its gate update in
-the same change. Run all architecture documentation checks. Record the owner's
-decision identity and date on the change.
+Run `verify-unpolar-architecture` (`links`, `specs`, `dag`, `r1-walls`). Every
+recorded value carries its measurement citation and owner approval in
+`et/unpolar/unpolar-architecture`.
 
 ## Stop conditions
 
-Do not invent a number, run a new measurement or raise a cap to make a value
-fit. Steps 1 and 2 (redaction queue bound, timeout and `redactor` ledger entry)
-stay deferred with R2+ Premium collection (`027` and `33.18`) and do not block
-R1 task `030`.
+Do not invent a number, run a new device measurement, or raise a cap without
+measurement evidence (`M-2026-12-09`). Redaction queue bounds and fail-closed
+timeouts belong to R2 (`027` / `33.18`) and never block R1.
 
 ## Acceptance
 
-For R1, the model-independent character/byte storage window and filter
-limits are recorded from the corrected 33.7 re-run, filter save enforces an
-exact `pico-t` token fit check, and DEC-02 accepts them. Steps 1 and 2
-(redaction queue bound, timeout and `redactor` ledger entry) stay deferred
-with Premium collection for R2+.
+For R1, `docs/specs/budgets.example.yaml`, `docs/specs/secure-delivery.schema.json`,
+[section 09](../../09-data-architecture.md#capture-window), and
+[section 30.7](../../30-inference-placement.md#307-fitness-for-the-task) carry
+locked, coherent `storage_char_limit: 1200`, `item_text_byte_cap: 2400`, filter
+character limits, and EN/PL starter library templates ready for `008` to sync
+via `architecture.lock.json`.

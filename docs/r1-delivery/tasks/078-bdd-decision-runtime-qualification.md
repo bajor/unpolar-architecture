@@ -7,25 +7,27 @@ verifies: "078"
 status: Merged
 merged_into: "078"
 ---
-# 078-bdd. Gherkin scenarios for 078: Qualifying tier of the decision-runtime spike
+# 078-bdd. Behavioral spec for 078: Qualifying tier of the decision-runtime spike
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `078` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `078`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `078` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `078`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
-merged task [078](078-decision-runtime-qualification.md) qualifies engine
-values only from the production runtime in a real extension handler process
-on the required devices, and that every value it wrote into the contract
-cites its record, under the [follow-up protocol](../bdd-follow-ups.md).
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that
+[078](078-decision-runtime-qualification.md) qualifies engine values only from
+the production runtime in a real extension handler process on the two floor
+devices (`floor-mobile` + `floor-mac`), including `0, 1, 3` (`floor-mobile`)
+and `0, 1, 3, 9` (`floor-mac`) question counts ([ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md))
+plus section 33.13 Mac memory-pressure checks, and that every contract value
+cites its record, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 078](078-decision-runtime-qualification.md) and the sources its
   Read first lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-078`; B2 to B4, B8 and B9 also carry
+Every behavioral check carries `@task-078`; B2 to B4, B8 and B9 also carry
 `@REQ-EFFICIENCY`, and B7 `@REQ-RUNTIME-PROMPTS`.
 
 - **B1.** Given a missing fixture file, a short row and a truncated file,
@@ -39,9 +41,11 @@ Every scenario carries `@task-078`; B2 to B4, B8 and B9 also carry
   shape, on the Mac once on the Metal build and once on the CPU reference
   (`@device`).
 - **B3.** Given a run, when its dated measurement record is written, then it
-  holds the footprint by step, the kernel peak, the per-item latency with no filter, with one question and, on the Mac, with
-  three, state reuse, the tokenizer rows and every
-  failure, and for the Mac the wired pages and every option probability of
+  holds the footprint by step, the kernel peak, per-item latency with `0, 1,
+  3` questions on `floor-mobile` and `0, 1, 3, 9` questions on `floor-mac`
+  ([ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)), state reuse,
+  the tokenizer rows, section 33.13 Mac 1,000 MiB memory-pressure headroom,
+  every failure, and for the Mac the wired pages and option probabilities of
   both builds (`@device`).
 - **B4.** Given a locked device, a missing kernel record, a watchdog
   timeout, a kill or a cap breach in a configuration, when the run meets it,
@@ -70,13 +74,17 @@ Every scenario carries `@task-078`; B2 to B4, B8 and B9 also carry
   qualification reads each, then it stops the Mac release for the owner's
   choice, and `contract/profiles.yaml` still names the Metal build.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given each value the task wrote into `contract/profiles.yaml`,
   when BUDGET-03 runs, then it cites an existing measurement record, and a
   value without one fails.
 - **A2.** Given `contract/profiles.yaml` before and after the task, when the
   caps are compared, then none was raised.
+- **A3.** Given a `device-lab` run of `unpolar-inference` and a product
+  device step targeting the same floor device simultaneously, when both start,
+  then the second waits on the shared per-device OS lockfile until the first
+  releases it (`@device`, moved from `066c-bdd`).
 
 ## Seeded deviations
 
@@ -91,5 +99,5 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B9, A1, A2 and the deviations above. A required device that stays
+B9, A1 to A3 and the deviations above. A required device that stays
 unavailable is recorded as unavailable, never as passed.

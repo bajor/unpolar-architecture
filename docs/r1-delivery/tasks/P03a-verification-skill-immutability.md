@@ -5,15 +5,12 @@ repository: et/unpolar/unpolar
 depends_on: ["P03"]
 status: Planned
 ---
-# P03a. Allow verification-skill edits only as approved skill-only changes
+# P03a. Protect verification skills via `POL-01` maintainer review (`SKL-02`)
 
-**[user requirement, 2026-11-18]** Add a CI check and a pre-commit check that
-fail when a change modifies a verification skill. A change must not alter the
-skill that verifies it.
-
-**[user decision, 2026-11-18]** A change that modifies only skill files can pass
-validation if a maintainer approves it. Any other change that modifies, deletes
-or renames an existing verification skill fails.
+**[user requirement, 2026-11-18; amended 2026-12-09 by ADR-0064]** Changes to
+existing verification skills are gated by protected-path maintainer approval
+(`POL-01` in Buildkite `policy-gate`), rather than blocking local `pre-commit`
+or requiring a separate skill-only PR whenever a gate is added.
 
 ## Read first
 
@@ -39,7 +36,7 @@ pre-commit/skill-only PR block for every added gate (`docs/20-enforcement.md`).
 
 1. Add `verification_skills` to `tools/repo/protected-paths.yaml`: the path
    patterns of every verification skill, root and component folders. It is the
-   only list. Tasks P06 to P12 each add their skill's path in the task that
+   only list. Tasks P03b to P12 each add their skill's path in the task that
    creates it. A skill vendored from `bajor/skills` that
    `create-verification-skill` or `maintain-verification-skill` produced is
    listed when it is vendored.
@@ -52,32 +49,28 @@ pre-commit/skill-only PR block for every added gate (`docs/20-enforcement.md`).
 
 ## Verification and evidence
 
-On disposable branches, run each and record the result locally and in
-Buildkite:
+On disposable branches, run Buildkite `policy-gate` (`POL-01`) and record the
+result:
 
-- edit one line of an existing verification skill together with a product file;
-- edit it together with its `skills.lock.json` entry only;
-- delete a skill and rename a skill, each alone and each with a product file;
-- add a new skill with its pattern;
-- rebase a branch that does not touch a skill.
-
-Without `--no-verify`, run the pre-commit hook on a staged skill edit mixed with
-a product file and confirm the commit is refused; then stage a skill-only edit
-and confirm the commit is accepted.
+- edit, delete or rename an existing verification skill (alone or alongside a
+  product file): `policy-gate` blocks the build until a maintainer unblocks it;
+- add a new skill with its `verification_skills` pattern: `policy-gate` blocks
+  for the protected `protected-paths.yaml` change, while local `pre-commit`
+  accepts the commit without blocking mixed edits;
+- rebase a branch that does not touch a skill or protected path: `policy-gate`
+  passes without blocking.
 
 ## Stop conditions
 
 Do not exempt a skill, a path or an author by an environment variable or a
-flag. Do not edit a verification skill to make this check pass. If a skill that
-verifies the check's own source is needed, create it in a skill-only change.
+flag. Do not weaken `POL-01` or edit an unrelated verification skill to bypass a
+review block.
 
 ## Acceptance
 
-- A skill edit, delete or rename mixed with a product file: SKL-02 fails with
-  the skill and file name, locally and in Buildkite, and the pre-commit hook
-  refuses the commit.
-- The same edit, delete or rename alone: SKL-02 passes, and the build stays
-  blocked until a maintainer approves it, so it passes only after approval.
-- A new skill and an unrelated rebase pass SKL-02.
+- Any edit, delete or rename of a path matching `verification_skills` (alone or
+  mixed with product files) blocks Buildkite via `POL-01` until a maintainer
+  approves it, without blocking local `pre-commit` (`ADR-0064`).
+- An unrelated branch without protected-path edits passes `policy-gate` cleanly.
 - The skill list lives only in `tools/repo/protected-paths.yaml`; GEN-01 and
   the gate catalog report no second copy.

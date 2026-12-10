@@ -13,13 +13,15 @@ description: >-
 # Implement Next R1 Ticket
 
 Execute **one** unfinished R1 ticket end-to-end per fresh session from the root of
-`unpolar-architecture` (or, once task `P01` imports and archives this repository,
-from the imported `docs/architecture/` subtree inside `et/unpolar/unpolar`).
+`unpolar-architecture` (which remains **permanently active** as the project-wide
+high-level orchestrator per `ADR-0067`; `et/unpolar/unpolar` pins it in
+`architecture.lock.json` and syncs read-only `docs/architecture/` via
+`tools/repo sync-architecture`).
 
 Respect R1 scope rules at all times:
 - Inference-only Free R1 (`ADR-0055`, `ADR-0058`, `ADR-0062`, `ADR-0063`, `ADR-0064`,
-  `ADR-0065`, `ADR-0066`): no collection, redaction, iCloud sync, imported sites,
-  model import, training, or `optional_host_permissions`.
+  `ADR-0065`, `ADR-0066`, `ADR-0067`): no collection, redaction, iCloud sync,
+  imported sites, model import, training, or `optional_host_permissions`.
 - Never process `Deferred`, `Withdrawn`, or `Merged` cards as standalone work.
   Implement each card's companion `<ID>-bdd-*.md` inline behavioral spec inside the
   card's own PR via native tests (`Swift Testing` `@Test`, `Vitest`, `XCUITest`).
@@ -64,6 +66,7 @@ Respect R1 scope rules at all times:
 
    | Card `repository` | Required `remote -v` match | Preferred sibling clone dir | Notes |
    |---|---|---|---|
+   | `et/unpolar/unpolar-architecture` | `et/unpolar/unpolar-architecture` | `.` (workspace root) | Live orchestrator (Group A `001`–`005`, `026c`, handoffs, ADRs) |
    | `et/unpolar/unpolar` | `et/unpolar/unpolar` | `../unpolar-app` (if `../unpolar` is website) | Product monorepo; verify `entire://.../et/unpolar/unpolar` |
    | `et/unpolar/unpolar-inference` | `et/unpolar/unpolar-inference` | `../unpolar-inference` | Decision engine (`DecisionKit`, `bench/`) |
    | `github.com/bajor/skills` | `bajor/skills` | `../skills` | Generic skills (GitHub PR workflow) |
@@ -147,9 +150,12 @@ at a blocker so the next fresh session starts cleanly:
      completed_commit: "<full-40-char-sha>"
      completed_ref: "<trail-or-pr-url>"
      ```
-   - If the ticket also updated architecture files (`docs/`), verify those are aligned.
-   - Note for `P01`: once `P01` imports `unpolar-architecture` into `et/unpolar/unpolar`,
-     document in `HANDOFF.md` whether future tickets track status in `et/unpolar/unpolar/docs/architecture/r1-delivery/`.
+   - If the ticket also updated architecture files (`docs/`), verify those are aligned
+     and keep `architecture.lock.json` sync notes current for `008`+.
+   - Note for `P01`: `unpolar-architecture` is **never archived** (`ADR-0067`);
+     task `P01` imports a read-only snapshot via `architecture.lock.json` into
+     `et/unpolar/unpolar/docs/architecture/`, while this repository remains the
+     canonical live orchestrator for ticket status, ADRs, and cross-repo handoffs.
 2. **Always update [docs/r1-delivery/HANDOFF.md](../../../docs/r1-delivery/HANDOFF.md):**
    - Update the top `<!-- handoff-state ... -->` YAML block:
      - On clean completion: `state: idle`, `active_task: null`, `active_repo: null`,
@@ -162,11 +168,14 @@ at a blocker so the next fresh session starts cleanly:
    - Update `updated_at_utc`, **Last Completed Ticket**, **Unfinished Work**, **Blockers**,
      and **Next Recommended Ticket(s)** (re-running `next_ticket.py --json` after marking
      the card `Done`).
-3. Validate `unpolar-architecture` before committing:
+3. Validate `unpolar-architecture` before committing and pushing by running the
+   project-local verification skill [verify-unpolar-architecture](../verify-unpolar-architecture/SKILL.md):
    ```sh
+   python3 .agents/skills/verify-unpolar-architecture/scripts/verify_architecture.py all
    python3 .agents/skills/implement-next-r1-ticket/scripts/next_ticket.py --check
    ```
-   and verify zero broken relative Markdown links and all Markdown files `<= 1,000` lines.
+   and perform the qualitative diff wall-hunting pass described in that skill
+   (`0` errors across links, anchors, specs, DAG, and R1 walls).
 4. Commit the architecture update on a fresh branch from `origin/main` (`docs/r1-handoff-<id>`),
    publish with `entire trail create`, check `entire trail merge --dry-run --json`, merge
    with `entire trail merge --delete-branch --json`, and sync local `main`.

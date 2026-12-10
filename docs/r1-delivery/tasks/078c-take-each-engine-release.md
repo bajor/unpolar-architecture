@@ -61,9 +61,9 @@ pipeline identity and record its URL.
 
 Never pass `--force`, never retry a failed test and never change a gate,
 budget or tolerance so that a bump passes. Do not move the pin in a feature
-change, and do not apply this pipeline to the sites pin. If the pipeline
-identity cannot merge, stop at a green change for a human merge and report
-the blocker.
+change (run `unpolar-pin-bump` only manually or on its weekly ADR-0064
+schedule). If the pipeline identity cannot merge, stop at a green change for a
+human merge and report the blocker.
 
 ## Acceptance
 

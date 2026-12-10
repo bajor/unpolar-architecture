@@ -7,25 +7,25 @@ verifies: "078c"
 status: Merged
 merged_into: "078c"
 ---
-# 078c-bdd. Gherkin scenarios for 078c: Take each engine release in the app
+# 078c-bdd. Behavioral spec for 078c: Take each engine release in the app
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `078c` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `078c`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `078c` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `078c`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-12-04 UTC]** Show with Gherkin scenarios that the
+**[user requirement, 2026-12-04 UTC]** Verify with behavioral tests that the
 merged task [078c](078c-take-each-engine-release.md) moves the app's
 DecisionKit pin to each newer release, merges a MINOR release only when every
 gate passes on the floor devices, and leaves a MAJOR or failing release
-unmerged, under the [follow-up protocol](../bdd-follow-ups.md).
+unmerged, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 078c](078c-take-each-engine-release.md) and the sources its Read first
   lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-078c`.
+Every behavioral check carries `@task-078c`.
 
 - **B1.** Given a new MINOR fixture release, when `unpolar-pin-bump` runs and
   every gate passes on the floor devices, then the change merges with no
@@ -40,7 +40,7 @@ Every scenario carries `@task-078c`.
 - **B5.** Given an open bump change and a newer release, when
   `unpolar-pin-bump` runs, then it adds one commit to the same branch.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given a bump diff that also touches a file other than the
   DecisionKit requirement and its resolved entry, when `policy-gate` runs,

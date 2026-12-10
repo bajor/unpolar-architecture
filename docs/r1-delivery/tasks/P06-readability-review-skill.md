@@ -3,12 +3,17 @@ id: "P06"
 trail: P
 repository: et/unpolar/unpolar
 depends_on: ["P03a"]
-status: Planned
+status: Withdrawn
+withdrawn_by: "ADR-0067 (readability checks folded into P00 simplicity-and-reuse)"
 ---
-# P06. Add the root readability and complexity review skill
+# P06. Add the root readability and complexity review skill (Withdrawn by ADR-0067)
 
-**[user requirement, 2026-11-18]** A root verification skill checks changed
-code for readability and unnecessary complexity before a trail is created.
+> **Withdrawn on 2026-12-10 UTC by [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md):**
+> Readability checks (intent-revealing names, shallow nesting, single
+> responsibility/abstraction level, dead code, unexplained literals) are folded
+> into `simplicity-and-reuse` in [task P00](P00-simplicity-and-reuse-verification.md)
+> so one single-repo generic skill covers both without duplicating context or
+> multi-repo friction. Do not execute this card.
 
 ## Read first
 

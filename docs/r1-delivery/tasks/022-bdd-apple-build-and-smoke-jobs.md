@@ -7,25 +7,24 @@ verifies: "022"
 status: Merged
 merged_into: "022"
 ---
-# 022-bdd. Gherkin scenarios for 022: Apple build and smoke jobs
+# 022-bdd. Behavioral spec for 022: Apple build and smoke jobs
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `022` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `022`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `022` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `022`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that the
 merged task [022](022-apple-build-and-smoke-jobs.md) runs real target
 behavior on declared destinations and reports correct failures, never a
-successful wrapper command, under the
-[follow-up protocol](../bdd-follow-ups.md).
+successful wrapper command, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 022](022-apple-build-and-smoke-jobs.md) and the sources its Read
   first lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-022`; B4 also carries `@REQ-INFORMED-CONSENT`.
+Every behavioral check carries `@task-022`; B4 also carries `@REQ-INFORMED-CONSENT`.
 
 - **B1.** Given a seeded compiler warning, when the APL-01 job builds the iOS
   simulator and native macOS destinations, then the build of each
@@ -42,7 +41,7 @@ Every scenario carries `@task-022`; B4 also carries `@REQ-INFORMED-CONSENT`.
   selected, then no Apple job runs; given a change inside it, then the Apple
   jobs run.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given the build and test targets, when they run, then each names
   its destination explicitly, and the iPad destination coverage the matrix

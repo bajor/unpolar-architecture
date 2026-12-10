@@ -7,24 +7,23 @@ verifies: "061b"
 status: Merged
 merged_into: "061b"
 ---
-# 061b-bdd. Gherkin scenarios for 061b: Shared house style
+# 061b-bdd. Behavioral spec for 061b: Shared house style
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `061b` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `061b`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `061b` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `061b`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-12-01 UTC]** Show with Gherkin scenarios that the
+**[user requirement, 2026-12-01 UTC]** Verify with behavioral tests that the
 merged task [061b](061b-shared-house-style.md) gave the website and the
 extension one font, the same three type sizes and the same colours from one
-token source, enforced by STYLE-01, under the
-[follow-up protocol](../bdd-follow-ups.md).
+token source, enforced by STYLE-01, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 061b](061b-shared-house-style.md) and the sources its Read first lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-061b`. They check style only, so none carries a
+Every behavioral check carries `@task-061b`. They check style only, so none carries a
 REQ tag.
 
 - **B1.** Given extension CSS and `website/` that use only tokens, when
@@ -40,7 +39,7 @@ REQ tag.
 - **B5.** Given the build task 061a publishes, when `make check` of
   `github.com/bajor/unpolar` runs on it, then it passes.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given the generated CSS tokens, when GEN-01 regenerates them from
   P11's token source, then there is no difference, and a hand edit fails.

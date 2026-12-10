@@ -16,8 +16,7 @@ Apply DRY (Don't Repeat Yourself) to behavior and rules, not just similar text.
 
 - [Agent protocol](../agent-protocol.md)
 - [Generic skill ownership](../../21-skills.md#211-rules)
-- [P06 readability review](P06-readability-review-skill.md)
-- [P13 verification evidence](P13-trail-verification-gate.md)
+- [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md) (readability folded into `P00`; `P06` and `P13` withdrawn)
 
 ## Dependencies
 
@@ -42,7 +41,11 @@ Apply DRY (Don't Repeat Yourself) to behavior and rules, not just similar text.
    and new code that merely joins duplicated pieces instead of reusing the
    authoritative implementation.
 4. Compare the implementation with a concrete simpler alternative that meets
-   the same requirements. Do not trade correctness, readability, security or
+   the same requirements, and check readability on touched code: intent-revealing
+   names, shallow nesting, single responsibility/abstraction level per function,
+   unexplained literals, dead code, and types that forbid invalid states
+   (absorbing `P06`, [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)).
+   Do not trade correctness, readability, security or
    measured performance for fewer lines. Do not demand a shared helper merely
    because two unrelated operations look alike.
 5. Report reviewed files, the base and source commits, reuse candidates and
@@ -52,11 +55,10 @@ Apply DRY (Don't Repeat Yourself) to behavior and rules, not just similar text.
    minimum or accept an author's unsupported claim of simplicity.
 6. In P01, run the pinned upstream skill before creating the first product
    trail and add it to the root pre-trail instructions. In P03, vendor and
-   lock that same skill and register it in `verification_skills`. Reuse P13's
-   evidence format and gate rather than building another evidence system.
+   lock that same skill and register it in `verification_skills`, reusing the
+   Buildkite/trail evidence format (`P13` withdrawn by ADR-0064).
    Add the simplicity check's gate entry to section 20 with its mechanism,
-   command, stage and failure condition when implementing enforcement. P06
-   keeps readability checks and references this skill for simplicity and reuse.
+   command, stage and failure condition when implementing enforcement.
 
 ## Verification and evidence
 
@@ -79,7 +81,7 @@ unexamined reuse candidate or a failed qualification case blocks completion.
 - All four problematic changes produce actionable findings with evidence and
   a simpler alternative. The clean reuse and justified helper changes pass
   without forcing an incorrect abstraction or hiding a real finding.
-- P01 uses the skill before its first trail; P03 and P13 incorporate the same
-  skill without a second implementation or evidence store.
+- P01 uses the skill before its first trail; P03 incorporates the same skill
+  without a second implementation or evidence store.
 - A failed, missing or stale review blocks trail creation. A later source
   change requires another review against the final source commit.

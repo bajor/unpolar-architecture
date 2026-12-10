@@ -7,25 +7,24 @@ verifies: "072"
 status: Merged
 merged_into: "072"
 ---
-# 072-bdd. Gherkin scenarios for 072: Engine decisions and state reuse
+# 072-bdd. Behavioral spec for 072: Engine decisions and state reuse
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `072` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `072`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `072` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `072`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that the
 merged task [072](072-inference-port-and-state-reuse.md) decides an item's
 filters on one serial session from one decoded state, matches a whole decode
-within tolerance, and completes `decisions check`, under the
-[follow-up protocol](../bdd-follow-ups.md).
+within tolerance, and completes `decisions check`, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 072](072-inference-port-and-state-reuse.md) and the sources its Read
   first lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-072`; B1 to B3 also carry
+Every behavioral check carries `@task-072`; B1 to B3 also carry
 `@REQ-RUNTIME-PROMPTS`.
 
 - **B1.** Given a tiny fixture model and an item asked three filters, when
@@ -43,7 +42,7 @@ Every scenario carries `@task-072`; B1 to B3 also carry
 - **B5.** Given a fixture release, when `decisions check` runs, then it runs
   MODEL-05, DEC-01, TOK-01 and the host load increment, and reports each.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given a prepared tuple whose settings fall outside its envelope,
   when the engine is asked to load it, then the load is refused (PERF-08).

@@ -7,24 +7,24 @@ verifies: "011"
 status: Merged
 merged_into: "011"
 ---
-# 011-bdd. Gherkin scenarios for 011: Hygiene and licensing
+# 011-bdd. Behavioral spec for 011: Hygiene and licensing
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `011` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `011`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `011` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `011`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that the
 merged task [011](011-hygiene-and-licensing.md) rejects secrets, model
 weights, datasets and unapproved inputs, and works without any model or
-training dependency, under the [follow-up protocol](../bdd-follow-ups.md).
+training dependency, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 011](011-hygiene-and-licensing.md) and the sources its Read first
   lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-011`; B3 and B4 also carry
+Every behavioral check carries `@task-011`; B3 and B4 also carry
 `@REQ-COMMERCIAL-USE`. Every secret in a fixture is fake.
 
 - **B1.** Given a staged credential-shaped fake secret, when
@@ -41,7 +41,7 @@ Every scenario carries `@task-011`; B3 and B4 also carry
   dependency installed, when the hygiene and license checks run, then they
   pass.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given the hygiene check, when it runs locally and in the Buildkite
   build, then both run the checks of the same approved shared-plugin tag,

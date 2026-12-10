@@ -7,27 +7,25 @@ verifies: "042"
 status: Merged
 merged_into: "042"
 ---
-# 042-bdd. Gherkin scenarios for 042: Page activation and refresh
+# 042-bdd. Behavioral spec for 042: Page activation and refresh
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `042` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `042`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `042` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `042`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
-merged task [042](042-page-activation-and-refresh.md) keeps unauthorized
-pages inert and stops page work when authorization changes, without relying
-on a process that stays running, under the
-[follow-up protocol](../bdd-follow-ups.md).
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that
+[042](042-page-activation-and-refresh.md) keeps unauthorized pages inert and
+stops page work when authorization changes, without relying on a process
+that stays running, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 042](042-page-activation-and-refresh.md) and the sources its Read
   first lists
 - [Activation on a page](../../06-plugin-architecture.md#activation-on-a-page)
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-042`; B1 to B5 also carry `@REQ-SITE-CHOICE`,
-and B7 `@REQ-COLLECTION-CHOICE`.
+Every behavioral check carries `@task-042` and `@REQ-SITE-CHOICE`.
 B1 to B3 and B6 use fixture pages and a fake native bridge.
 
 - **B1.** Given an unauthorized fixture page, when the content script
@@ -46,16 +44,12 @@ B1 to B3 and B6 use fixture pages and a fake native bridge.
   under the cached state (`@device`).
 - **B6.** Given the background terminated, when the page is next refreshed,
   then the outcome equals the one with a live background.
-- **B7.** Given an authorized fixture page with collection `off` and no
-  active filter, when the content script starts, then after the handshake
-  it reads nothing and sends no message; with an active filter it reads
-  and classifies items but creates no minus control or sample pool; and
-  given a page with collection on, when a refresh reports collection off,
-  then its minus controls are removed and its sample pool is empty; and
-  given the inert page, when it becomes visible after collection was turned
-  on in the app, then it starts reading and shows minus controls.
+- **B7.** Given an authorized fixture page with no active filter, when the
+  content script checks its effective revision, then after the handshake it
+  submits no item classification requests and leaves the page clean (no R2
+  collection controls exist in R1).
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given a synthetic feed, when native messages are counted, then
   they stay within the bounds of SITE-01 and PERF-06, with no per-item
@@ -73,7 +67,6 @@ On disposable branches:
 - Read the page before the handshake answers: B1 fails.
 - Keep the controls after a denial: B2 fails.
 - Ask the native side for status once per item: A1 fails.
-- Keep the sample pool after a refresh reports collection off: B7 fails.
 
 ## Acceptance
 

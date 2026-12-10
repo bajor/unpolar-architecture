@@ -1,67 +1,55 @@
 ---
 id: "005-bdd"
 trail: A
-repository: et/unpolar/unpolar
+repository: et/unpolar/unpolar-architecture
 depends_on: []
 verifies: "005"
 status: Merged
 merged_into: "005"
 ---
-# 005-bdd. Gherkin scenarios for 005: Capture contract and architecture approval
+# 005-bdd. Behavioral spec for 005: Inference scope and architecture approval
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `005` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `005`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `005` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16) and updated per [ADR-0055](../../adr/0055-inference-only-until-dss-2027.md) and [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md). Implement these verification checks directly inside card `005` in `et/unpolar/unpolar-architecture`.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
-merged task [005](005-capture-contract-approval.md) left an R1 capture
-contract with no conflicting rules, no capture-time hashing and a clear line
-between decided behavior and measurements still due, under the
-[follow-up protocol](../bdd-follow-ups.md). The task changed documents only,
-so every scenario reads `docs/architecture/` at the commit under test.
+**[user requirement, 2026-11-29 UTC; amended 2026-12-10]** Verify that
+[005](005-capture-contract-approval.md) separates decided R1 inference behavior
+from deferred R2+ Premium collection measurements (steps 1 and 2 deferred to
+R2 with `027`–`029`), keeps R1 notices truthful about local inference only,
+and records owner architecture approval in `et/unpolar/unpolar-architecture`.
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 005](005-capture-contract-approval.md) and the sources its Read first
   lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-005`.
+Every check carries `@task-005`.
 
-- **B1.** Given the capture contract, when its replay-integrity comparison is
-  read, then it names a permitted comparison method, and no capture-time step
-  computes a content hash under any name.
-- **B2.** Given the capture steps, when their order is read, then extraction
-  bounds, redaction, token cutting and durable encoding come in that order,
-  each with one owner.
-- **B3.** Given the capture profile, when its identity is read, then it names
-  no model, so a model change leaves the profile identity unchanged.
-- **B4.** Given each capture value the contract names, when it is looked up,
-  then it is either a decided value with its measurement citation or marked
-  as a measurement still due from task 023 or tasks 027 to 029.
-- **B5.** Given the R1 statuses and notices, when they are compared with the
-  release matrix of section 25.4, then none claims a capability the matrix
-  does not give R1.
+- **B1.** Given the R1 contracts, when the bounded storage profile is read,
+  then it is model-independent and tied to R1 local inference (steps 1–2
+  redaction/capture hashing remain explicitly deferred to R2+ Premium).
+- **B2.** Given the R1 statuses and notices, when they are compared with the
+  release matrix of section 25.4, then none claims collection, sync, export, or
+  any capability the matrix does not give R1.
 
-## Architecture scenarios
+## Architecture checks
 
-- **A1.** Given each capture rule, when it is looked up, then one section
+- **A1.** Given each R1 contract rule, when it is looked up, then one section
   states it and the others link to that section.
-- **A2.** Given the commit under test, when `make check-fast` runs its
-  documentation checks, then no link, anchor or REQ reference is broken.
+- **A2.** Given the commit under test, when `verify-unpolar-architecture` runs,
+  then no link, anchor, or REQ reference is broken.
 
 ## Seeded deviations
 
 On disposable branches:
 
-- Add a capture-time digest of the item text to the contract: B1 fails.
-- Put token cutting before redaction: B2 fails.
-- Record a task 029 value as decided without its citation: B4 fails.
+- Claim R1 captures user browsing history in notices: B2 fails.
+- Break a relative link or anchor in an updated R1 doc: A2 fails.
 
 ## Acceptance
 
-The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B5, A1, A2 and the deviations above. The owner's architecture approval is
-recorded on the change, not in the repository, so the handoff links it
-instead of a scenario. Whether every remaining semantic conflict was
-reported is judgment, listed in the handoff as having no observation point.
+The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1, B2,
+A1, A2 and the deviations above. The owner's architecture approval is recorded
+on the change.

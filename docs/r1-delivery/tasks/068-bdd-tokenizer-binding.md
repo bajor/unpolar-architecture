@@ -7,23 +7,23 @@ verifies: "068"
 status: Merged
 merged_into: "068"
 ---
-# 068-bdd. Gherkin scenarios for 068: Tokenizer binding
+# 068-bdd. Behavioral spec for 068: Tokenizer binding
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `068` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `068`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `068` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `068`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that the
 merged task [068](068-tokenizer-binding.md) binds each model to one tokenizer
 by digest, and that the Swift and Python tokenizers agree token for token,
-under the [follow-up protocol](../bdd-follow-ups.md).
+under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 068](068-tokenizer-binding.md) and the sources its Read first lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-068`; B3 and B5 also carry
+Every behavioral check carries `@task-068`; B3 and B5 also carry
 `@REQ-MODEL-ATOMIC`.
 
 - **B1.** Given every shipped tokenizer and the fixture corpus, when the
@@ -40,7 +40,7 @@ Every scenario carries `@task-068`; B3 and B5 also carry
   the same name and path, when the tuple is validated on the host, then it
   is refused, because the tokenizer is bound by digest, not by name or path.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given the tuple of B5, when `ArtifactValidation` checks it and
   when `decisions check` loads it, then both refuse it with the same reason,

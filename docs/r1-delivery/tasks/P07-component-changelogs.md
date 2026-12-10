@@ -2,7 +2,7 @@
 id: "P07"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P06"]
+depends_on: ["P02"]
 status: Planned
 ---
 # P07. Give each R1 component a changelog and require entries before a trail
@@ -37,8 +37,7 @@ adds its changelog when R2+ Premium training starts.)
    location the check reads. It rejects malformed entries, duplicate IDs and
    edits to released sections. A module's own Markdown, changelog and skills,
    and every file of a `docs` module, including the performance evidence module
-   of task P09, need no entry; that exemption list is tested. (Task P13's
-   `verification/history/` is withdrawn by ADR-0064.)
+   of task P09, need no entry; that exemption list is tested.
 3. Add the root skill `.agents/skills/changelog-entry/SKILL.md`. Before a
    trail, it names the capability, finds every component whose behavior
    changes (owned changed files, plus dependents whose behavior changes, from

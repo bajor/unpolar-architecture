@@ -32,14 +32,15 @@ changelog entry links to passing behavioral acceptance tests written in native
    tag (plus active `REQ-*` tags where applicable). An entry may link several
    tests; each new entry needs at least one. Document the rule next to the
    changelog format.
-3. Add `make check-scenarios` and `tools/repo check-scenarios`. For each entry
-   new against the merge base, verify its linked native tests exist and ran on
-   the exact commit, failing on: no linked test, a failed or skipped test, a
-   tag naming an unknown entry, or results from another commit.
+3. Extend `make check` with `tools/repo check-behavioral-coverage`. For each
+   changelog entry new against the merge base, verify its linked native tests
+   exist and ran cleanly on the exact commit, failing on: no linked test, a
+   failed or skipped test, a tag naming an unknown entry, or results from
+   another commit.
 4. Add the root skill `.agents/skills/scenario-coverage/SKILL.md`. It checks
-   that linked behavioral tests and `@task-` tests drive public interfaces or
-   external boundaries rather than internal collaborators or mocks. Add its
-   path to `verification_skills` (SKL-02, task P03a).
+   that linked native behavioral tests and `@task-` tests drive public
+   interfaces or external boundaries rather than internal collaborators or
+   mocks. Add its path to `verification_skills` (SKL-02, task P03a).
 5. Make the same command enforce BDD-01: every non-device/non-release
    behavioral test tagged `@task-<ID>` runs in `make check`, and a `@task-`
    tag naming no active card fails. Once the product pins `unpolar-inference`,
@@ -48,30 +49,30 @@ changelog entry links to passing behavioral acceptance tests written in native
 
 ## Verification and evidence
 
-Use fixtures: an entry with no scenario; a scenario with an undefined step; a
-failing step; a passing scenario; results copied from the parent commit; a
-failing `@task-` scenario whose entry is not new; a `@task-` tag that names no
-card; a `@device`, an `@agent` and a `@release` scenario in the affected
-closure; a change declared as a follow-up that also edits a product file; a
+Use fixtures: a changelog entry with no linked native test; a malformed/unknown
+test tag; a failing native behavioral test (`@Test`/Vitest/`pytest`); a passing
+native behavioral test; results copied from the parent commit; a failing
+`@task-` test whose entry is not new; a `@task-` tag that names no card; a
+`@device`, an `@agent` and a `@release` test in the affected closure; a
 fixture pin of another repository whose `@task-` tag names no card. Seed a
-linked scenario and a `@task-` scenario that each assert on a mock of an
-internal collaborator; the skill reports both.
+linked test and a `@task-` test that each assert on a mock of an internal
+collaborator; the skill reports both.
 
 ## Stop conditions
 
-Do not add scenarios that only mention an ID, and do not mark steps pending to
-pass. A behavior that has no public observation point is reported, not faked.
+Do not add native tests that only mention an ID, and do not mark assertions
+skipped to pass. A behavior that has no public observation point is reported,
+not faked.
 
 ## Acceptance
 
 - Each fixture case except the passing one and the `@device`, `@agent` and
-  `@release` scenarios fails, naming the entry ID, the tag or the file, and
+  `@release` tests fails, naming the entry ID, the tag or the file, and
   the reason.
-- The passing scenario passes only with results for the exact commit.
-- The failing `@task-` scenario fails the check although its entry is not
-  new, and the `@task-` tag that names no card fails with the tag named.
-- The check runs none of the `@device`, `@agent` and `@release` scenarios,
-  and the follow-up change that edits a product file fails with the file
-  named.
-- The skill rejects both mock-only scenarios and accepts one that drives the
+- The passing native test passes only with results for the exact commit.
+- The failing `@task-` test fails the check although its entry is not new,
+  and the `@task-` tag that names no card fails with the tag named.
+- The check skips only the `@device`, `@agent` and `@release` tests during
+  ordinary host runs.
+- The skill rejects both mock-only tests and accepts one that drives the
   public interface.

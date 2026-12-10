@@ -7,24 +7,24 @@ verifies: "016"
 status: Merged
 merged_into: "016"
 ---
-# 016-bdd. Gherkin scenarios for 016: Requirement traceability and test inventory
+# 016-bdd. Behavioral spec for 016: Requirement traceability and test inventory
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `016` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `016`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `016` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `016`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
-merged task [016](016-traceability-and-test-inventory.md) lets no current
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that
+[016](016-traceability-and-test-inventory.md) lets no current
 coverage disappear unnoticed and no future work count as delivered, under
-the [follow-up protocol](../bdd-follow-ups.md).
+the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 016](016-traceability-and-test-inventory.md) and the sources its
   Read first lists
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-016` and runs the repository's traceability
+Every behavioral check carries `@task-016` and runs the repository's traceability
 check on fixture tests and registries.
 
 - **B1.** Given a test tagged with a REQ ID that the docs/02 table does not
@@ -38,14 +38,14 @@ check on fixture tests and registries.
 - **B4.** Given a change that removes a test, when the check runs against the
   merge base, then TINV-01 reports the removed test, and the policy check
   holds the build for a maintainer (POL-01).
-- **B5.** Given a merged follow-up scenario tagged `@task-<ID>` and with a
-  REQ tag, when the inventory is collected, then the scenario is in it, its
-  REQ tag counts as coverage, and removing it is reported like any removed
-  test (BDD-01).
+- **B5.** Given a native behavioral test (`@Test`, Vitest, `pytest`, or XCUITest)
+  tagged `@task-<ID>` and with a `REQ-*` tag, when the inventory is collected,
+  then the test is in it, its `REQ-*` tag counts as coverage, and removing it
+  is reported like any removed test (`BDD-01`, `TINV-01`).
 - **B6.** Given a malformed REQ table, and separately an unreadable test
   file, when the check runs, then it fails naming the input.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given the same fixture, when the check runs through `make check`
   and in the unconditional CI traceability step, then both report the same
@@ -58,7 +58,7 @@ check on fixture tests and registries.
 On disposable branches:
 
 - Accept a REQ tag the table does not define: B1 fails.
-- Leave Gherkin scenarios out of the inventory: B5 fails.
+- Leave native `@Test` / Vitest behavioral tests out of the inventory: B5 fails.
 - Read requirement definitions from a second table: A2 fails.
 
 ## Acceptance

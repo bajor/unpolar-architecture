@@ -7,35 +7,35 @@ verifies: "032"
 status: Merged
 merged_into: "032"
 ---
-# 032-bdd. Gherkin scenarios for 032: Consent state and record
+# 032-bdd. Behavioral spec for 032: Consent state and record
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `032` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` scenarios below directly as native Swift Testing (`@Test`), Vitest or XCUITest tests inside card `032`'s PR rather than as a separate blocking `-bdd` PR.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `032` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `032`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Show with Gherkin scenarios that the
-merged task [032](032-consent-state-and-record.md) authorizes collection only
-under the current accepted document set, and that withdrawal or a document
-change removes that authority durably in both processes, under the
-[follow-up protocol](../bdd-follow-ups.md).
+**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that
+[032](032-consent-state-and-record.md) authorizes local filtering only under
+the current accepted document set, and that withdrawal or a document change
+removes that authority durably in both processes, under the
+[inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
-- [Follow-up protocol](../bdd-follow-ups.md)
+- [Inline test protocol](../bdd-follow-ups.md)
 - [Task 032](032-consent-state-and-record.md) and the sources its Read first
   lists
 - [Agreement rules](../../31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)
 
-## Behavior scenarios
+## Behavior checks
 
-Every scenario carries `@task-032` and `@REQ-INFORMED-CONSENT`. Document
+Every behavioral check carries `@task-032` and `@REQ-INFORMED-CONSENT`. Document
 versions, digests, times and the app version are injected.
 
 - **B1.** Given no consent record, when the app process and the extension's
   native handler ask for authorization, then both get `missing` and no
-  collection is authorized.
+  filtering is authorized.
 - **B2.** Given acceptance of the current document set, when both ask, then
   both get `current`.
 - **B3.** Given an accepted record and a changed document digest, when both
-  ask, then both get `outdated` and collection is not authorized.
+  ask, then both get `outdated` and local filtering is not authorized.
 - **B4.** Given a recorded withdrawal, when both processes restart and ask,
   then neither is authorized.
 - **B5.** Given a corrupt record, and separately one for another document
@@ -44,7 +44,7 @@ versions, digests, times and the app version are injected.
   recorded a withdrawal, when it revalidates before its effect, then the
   revalidation refuses it.
 
-## Architecture scenarios
+## Architecture checks
 
 - **A1.** Given the stored consent record, when the store and every
   preference store are inspected, then the record is only in the protected
