@@ -23,8 +23,18 @@ def resolve_paths(root: Path) -> tuple[Path, Path, Path, Path]:
         root / "docs" / "r1-delivery" / "HANDOFF.md",
     )
 
+STOP_STATUS = "STOP"
 UNBLOCKING_STATUSES = {"Done"}
-ACTIVE_STATUSES = {"Planned", "Done", "Blocked"}
+ACTIVE_STATUSES = {"Planned", "Done", "Blocked", STOP_STATUS}
+VALID_HANDOFF_STATES = {"idle", "in_progress", "blocked", "stopped"}
+EXIT_STOP_HALTED = 3
+
+TASK_LINE_RE = re.compile(
+    r"^\s*-\s+(?P<prefix>(?:(?!\(tasks/).)*?)\[[^\]]+\]\(tasks/(?P<basename>[^)#]+)\)(?P<rest>.*)$"
+)
+README_BANNER_RE = re.compile(
+    r"^\s*(?:[-*>#]+\s*)?(?:\*\*)?\[?STOP\]?(?:\*\*)?(?:\s*[:—-].*)?$"
+)
 
 
 def parse_scalar(raw: str) -> Any:
@@ -99,21 +109,62 @@ def load_tasks(root: Path, tasks_dir: Path) -> dict[str, dict[str, Any]]:
     return tasks
 
 
-def load_readme_order(readme_path: Path, tasks: dict[str, dict[str, Any]]) -> list[str]:
-    text = readme_path.read_text(encoding="utf-8")
+def _slice_ordered_tasks_section(text: str) -> str:
     if "## Ordered tasks" in text:
         text = text.split("## Ordered tasks", 1)[1]
     if "## Deferred until after the talk" in text:
         text = text.split("## Deferred until after the talk", 1)[0]
+    return text
+
+
+def _has_readme_stop_marker(prefix: str, rest: str) -> bool:
+    return bool(
+        re.search(r"\[STOP\]|\bSTOP\b", prefix)
+        or re.search(r"\[stop\]", prefix, flags=re.I)
+        or re.search(r"\[stop\]", rest, flags=re.I)
+    )
+
+
+def load_readme_order_and_stops(
+    readme_path: Path,
+    tasks: dict[str, dict[str, Any]],
+) -> tuple[list[str], list[dict[str, Any]]]:
+    """Parse topological order and STOP markers from `## Ordered tasks` outside fences."""
+    text = _slice_ordered_tasks_section(readme_path.read_text(encoding="utf-8"))
     by_basename = {t["basename"]: tid for tid, t in tasks.items()}
     order: list[str] = []
     seen: set[str] = set()
-    for match in re.finditer(r"^\s*-\s+\[[^\]]+\]\(tasks/([^)#]+)\)", text, flags=re.M):
-        basename = match.group(1)
-        tid = by_basename.get(basename)
-        if tid and tid not in seen and tasks[tid].get("status") in ACTIVE_STATUSES:
-            seen.add(tid)
-            order.append(tid)
+    stops: list[dict[str, Any]] = []
+    in_fence = False
+    for line in text.splitlines():
+        if re.match(r"^\s*(```|~~~)", line):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        m_task = TASK_LINE_RE.match(line)
+        if m_task:
+            basename = m_task.group("basename")
+            tid = by_basename.get(basename)
+            if tid and tid not in seen and tasks[tid].get("status") in ACTIVE_STATUSES:
+                seen.add(tid)
+                order.append(tid)
+            if _has_readme_stop_marker(m_task.group("prefix"), m_task.group("rest")):
+                stops.append(
+                    {
+                        "source": "readme",
+                        "id": tid,
+                        "file": tasks[tid]["file"] if tid else basename,
+                        "line": line.strip(),
+                    }
+                )
+        elif README_BANNER_RE.match(line):
+            stops.append({"source": "readme_banner", "id": None, "line": line.strip()})
+    return order, stops
+
+
+def load_readme_order(readme_path: Path, tasks: dict[str, dict[str, Any]]) -> list[str]:
+    order, _ = load_readme_order_and_stops(readme_path=readme_path, tasks=tasks)
     return order
 
 
@@ -180,26 +231,110 @@ def validate_dag(tasks: dict[str, dict[str, Any]], readme_order: list[str]) -> l
     return errors
 
 
-def validate_handoff_and_done(handoff: dict[str, Any], tasks: dict[str, dict[str, Any]]) -> list[str]:
+def detect_stop_triggers(
+    tasks: dict[str, dict[str, Any]],
+    readme_stops: list[dict[str, Any]],
+    handoff: dict[str, Any],
+) -> list[dict[str, Any]]:
+    """Collect any STOP signals across task cards, README.md, and HANDOFF.md."""
+    triggers: list[dict[str, Any]] = []
+    for tid, task in sorted(tasks.items()):
+        if str(task.get("status", "")).strip().upper() == STOP_STATUS:
+            triggers.append(
+                {
+                    "source": "task_card",
+                    "id": tid,
+                    "file": task["file"],
+                    "stopped_at": task.get("stopped_at"),
+                    "stopped_reason": task.get("stopped_reason"),
+                }
+            )
+    triggers.extend(readme_stops)
+    handoff_state = str(handoff.get("state", "")).strip().lower()
+    if handoff_state in {"stopped", "stop"}:
+        triggers.append(
+            {
+                "source": "handoff",
+                "state": handoff.get("state"),
+                "active_task": handoff.get("active_task"),
+                "stop_reason": handoff.get("stop_reason"),
+            }
+        )
+    return triggers
+
+
+def validate_stop_consistency(
+    handoff: dict[str, Any],
+    tasks: dict[str, dict[str, Any]],
+    readme_stops: list[dict[str, Any]],
+) -> list[str]:
+    """Validate that any STOP state is recorded consistently across card, README, and HANDOFF."""
+    errors: list[str] = []
+    handoff_state = str(handoff.get("state", "")).strip()
+    active_task = handoff.get("active_task")
+    if handoff_state == "stopped":
+        if active_task and str(active_task) in tasks and tasks[str(active_task)].get("status") != STOP_STATUS:
+            errors.append(
+                f"HANDOFF.md state is 'stopped' for active_task {active_task}, whose card status is {tasks[str(active_task)].get('status')!r} (expected 'STOP')"
+            )
+        stop_reason = handoff.get("stop_reason")
+        if not stop_reason or not str(stop_reason).strip():
+            errors.append("HANDOFF.md state is 'stopped' but missing non-empty `stop_reason`")
+
+    readme_stop_ids = {entry["id"] for entry in readme_stops if entry.get("source") == "readme" and entry.get("id")}
+    for tid, task in sorted(tasks.items()):
+        raw_status = str(task.get("status", "")).strip()
+        if raw_status.upper() == STOP_STATUS and raw_status != STOP_STATUS:
+            errors.append(f"Card {tid} has status {raw_status!r}; use exact `status: STOP`")
+        if raw_status != STOP_STATUS:
+            continue
+        for field in ("stopped_at", "stopped_reason"):
+            val = task.get(field)
+            if not val or not str(val).strip():
+                errors.append(f"STOP card {tid} is missing required metadata `{field}`")
+        if tid not in readme_stop_ids:
+            errors.append(f"STOP card {tid} is missing `[STOP]` marker on its line in docs/r1-delivery/README.md")
+        if handoff_state != "stopped":
+            errors.append(f"STOP card {tid} requires HANDOFF.md `state: stopped` (got {handoff_state!r})")
+
+    for entry in readme_stops:
+        if entry.get("source") == "readme_banner":
+            errors.append(
+                f"Standalone STOP banner in docs/r1-delivery/README.md (`{entry.get('line')}`) must be attached to a card with `status: STOP` and HANDOFF.md `state: stopped`"
+            )
+        elif entry.get("source") == "readme":
+            eid = entry.get("id")
+            if not eid or eid not in tasks or tasks[eid].get("status") != STOP_STATUS:
+                errors.append(
+                    f"README.md STOP marker (`{entry.get('line')}`) references card {eid!r} whose status is not 'STOP'"
+                )
+    return errors
+
+
+def validate_handoff_and_done(
+    handoff: dict[str, Any],
+    tasks: dict[str, dict[str, Any]],
+    readme_stops: list[dict[str, Any]] | None = None,
+) -> list[str]:
     errors: list[str] = []
     if not handoff.get("present"):
         errors.append("HANDOFF.md is missing")
         return errors
     state = str(handoff.get("state", "")).strip()
-    if state not in {"idle", "in_progress", "blocked"}:
+    if state not in VALID_HANDOFF_STATES:
         errors.append(f"HANDOFF.md has invalid state {state!r}")
     active_task = handoff.get("active_task")
-    if state in {"in_progress", "blocked"}:
+    if state in {"in_progress", "blocked", "stopped"}:
         if not active_task or str(active_task) not in tasks:
             errors.append(f"HANDOFF.md state {state!r} names unknown or missing active_task {active_task!r}")
-        else:
-            active_card = tasks[str(active_task)]
-            if active_card.get("status") == "Done":
-                errors.append(
-                    f"HANDOFF.md state is {state!r} for active_task {active_task}, which already has status 'Done'"
-                )
+        elif tasks[str(active_task)].get("status") == "Done":
+            errors.append(
+                f"HANDOFF.md state is {state!r} for active_task {active_task}, which already has status 'Done'"
+            )
     elif active_task is not None:
         errors.append(f"HANDOFF.md state is 'idle' but active_task is {active_task!r} (expected null)")
+
+    errors.extend(validate_stop_consistency(handoff=handoff, tasks=tasks, readme_stops=readme_stops or []))
 
     for tid, task in sorted(tasks.items()):
         if task.get("status") != "Done":
@@ -246,6 +381,87 @@ def compute_critical_depths(tasks: dict[str, dict[str, Any]]) -> dict[str, int]:
     return {tid: depth(tid) for tid in planned_ids}
 
 
+def _select_ticket(
+    args: argparse.Namespace,
+    tasks: dict[str, dict[str, Any]],
+    handoff: dict[str, Any],
+    ready: list[dict[str, Any]],
+    errors: list[str],
+) -> tuple[dict[str, Any] | None, str, int | None]:
+    if args.task_id:
+        requested = tasks.get(args.task_id)
+        if not requested:
+            print(f"Unknown task ID: {args.task_id}", file=sys.stderr)
+            return None, "unknown_task_id", 2
+        if requested.get("status") != "Planned":
+            errors.append(
+                f"Requested task {args.task_id} is not Planned (status={requested.get('status')!r})"
+            )
+        return attach_bdd(requested, tasks), "explicit_task_id", None
+
+    default_reason = "longest_critical_path_ready" if args.critical_path else "first_ready_in_readme_order"
+    state = handoff.get("state")
+    active_task = handoff.get("active_task")
+    if state in {"in_progress", "blocked"} and active_task in tasks:
+        active_card = tasks[str(active_task)]
+        if active_card.get("status") == "Done":
+            return None, "invalid_handoff_active_task_already_done", None
+        if args.group and (state == "blocked" or str(active_card.get("trail", "")).upper() != args.group.upper()):
+            reason = (
+                "parallel_group_ready_while_other_task_blocked"
+                if state == "blocked"
+                else "group_filter_while_other_task_in_progress"
+            )
+            return (ready[0], reason, None) if ready else (None, "no_ready_tickets", None)
+        reason = (
+            "resume_in_progress_handoff"
+            if state == "in_progress"
+            else "blocked_handoff_requires_resolution_or_parallel_override"
+        )
+        return attach_bdd(active_card, tasks), reason, None
+    if state in {"in_progress", "blocked"}:
+        return None, "invalid_handoff_missing_or_unknown_active_task", None
+    if ready:
+        return ready[0], default_reason, None
+    return None, "no_ready_tickets", None
+
+
+def _print_human_report(
+    counts: dict[str, int],
+    handoff: dict[str, Any],
+    errors: list[str],
+    stop_triggers: list[dict[str, Any]],
+    ready: list[dict[str, Any]],
+    recommended: dict[str, Any] | None,
+    selection_reason: str,
+) -> None:
+    print(f"R1 status counts: {counts}")
+    print(f"Handoff state: {handoff.get('state', 'idle')} (active_task={handoff.get('active_task')}, last_completed={handoff.get('last_completed')})")
+    if errors:
+        print("DAG errors:")
+        for err in errors:
+            print(f"  - {err}")
+    if stop_triggers:
+        print("\nSTOP: R1 delivery pipeline is HALTED. Do NOT select or implement any ticket.")
+        for trig in stop_triggers:
+            tid = trig.get("id") or trig.get("active_task") or "-"
+            detail = trig.get("stopped_reason") or trig.get("stop_reason") or trig.get("line") or trig.get("state") or ""
+            print(f"  - [{trig['source']}] id={tid}: {detail}")
+        print("Resolve the fatal wall and manually clear STOP before resuming R1 delivery.")
+        return
+    print(f"\nReady tickets ({len(ready)}):")
+    for item in ready:
+        gate_suffix = " [owner_gate]" if item.get("owner_gate") else ""
+        print(f"  - {item['id']} [{item.get('trail')}] ({item.get('repository')}){gate_suffix}: {item['title']}")
+    if recommended:
+        rec_gate = " [owner_gate]" if recommended.get("owner_gate") else ""
+        print(f"\nRecommended ({selection_reason}): {recommended['id']}{rec_gate} -> {recommended['file']}")
+    elif errors:
+        print(f"\nNo recommendation ({selection_reason}; resolve errors above).")
+    else:
+        print("\nNo ready Planned tickets remaining.")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=DEFAULT_ROOT, help="Architecture repository root path.")
@@ -262,127 +478,81 @@ def main() -> int:
 
     root, tasks_dir, readme_path, handoff_path = resolve_paths(args.root.resolve())
     tasks = load_tasks(root, tasks_dir)
-    readme_order = load_readme_order(readme_path, tasks)
+    readme_order, readme_stops = load_readme_order_and_stops(readme_path=readme_path, tasks=tasks)
     handoff = load_handoff(handoff_path)
     errors = validate_dag(tasks, readme_order)
-    errors.extend(validate_handoff_and_done(handoff, tasks))
+    errors.extend(validate_handoff_and_done(handoff=handoff, tasks=tasks, readme_stops=readme_stops))
+    stop_triggers = detect_stop_triggers(tasks=tasks, readme_stops=readme_stops, handoff=handoff)
+
+    counts: dict[str, int] = {}
+    for t in tasks.values():
+        s = str(t.get("status", "unknown"))
+        counts[s] = counts.get(s, 0) + 1
 
     if args.check:
         if errors:
             for err in errors:
                 print(f"ERROR: {err}", file=sys.stderr)
             return 1
-        counts = {}
-        for t in tasks.values():
-            s = str(t.get("status", "unknown"))
-            counts[s] = counts.get(s, 0) + 1
-        print(f"OK: {len(tasks)} cards validated, 0 errors ({counts})")
+        stop_note = ""
+        if stop_triggers:
+            labels = ", ".join(str(t.get("id") or t["source"]) for t in stop_triggers)
+            stop_note = f" [STOP active: {labels}]"
+        print(f"OK: {len(tasks)} cards validated, 0 errors ({counts}){stop_note}")
         return 0
 
-    order_index = {tid: idx for idx, tid in enumerate(readme_order)}
-    counts: dict[str, int] = {}
-    for t in tasks.values():
-        s = str(t.get("status", "unknown"))
-        counts[s] = counts.get(s, 0) + 1
-
-    ready: list[dict[str, Any]] = []
-    for tid, task in tasks.items():
-        if task.get("status") != "Planned":
-            continue
-        if args.group and str(task.get("trail", "")).upper() != args.group.upper():
-            continue
-        enriched = attach_bdd(task, tasks)
-        if not enriched["unmet_dependencies"]:
-            ready.append(enriched)
-
-    if args.critical_path:
-        depths = compute_critical_depths(tasks)
-        ready.sort(key=lambda t: (-depths.get(t["id"], 0), order_index.get(t["id"], 10**6), t["id"]))
+    halted = bool(stop_triggers)
+    if halted:
+        ready: list[dict[str, Any]] = []
+        recommended: dict[str, Any] | None = None
+        selection_reason = "pipeline_halted_stop"
     else:
-        ready.sort(key=lambda t: (order_index.get(t["id"], 10**6), t["id"]))
-
-    recommended: dict[str, Any] | None = None
-    selection_reason = "longest_critical_path_ready" if args.critical_path else "first_ready_in_readme_order"
-    if args.task_id:
-        requested = tasks.get(args.task_id)
-        if not requested:
-            print(f"Unknown task ID: {args.task_id}", file=sys.stderr)
-            return 2
-        if requested.get("status") != "Planned":
-            errors.append(
-                f"Requested task {args.task_id} is not Planned (status={requested.get('status')!r})"
-            )
-        recommended = attach_bdd(requested, tasks)
-        selection_reason = "explicit_task_id"
-    elif handoff.get("state") == "in_progress" and handoff.get("active_task") in tasks:
-        active_id = str(handoff["active_task"])
-        active_card = tasks[active_id]
-        if active_card.get("status") == "Done":
-            recommended = None
-            selection_reason = "invalid_handoff_active_task_already_done"
-        elif args.group and str(active_card.get("trail", "")).upper() != args.group.upper():
-            if ready:
-                recommended = ready[0]
-                selection_reason = "group_filter_while_other_task_in_progress"
-            else:
-                selection_reason = "no_ready_tickets"
+        order_index = {tid: idx for idx, tid in enumerate(readme_order)}
+        ready = []
+        for tid, task in tasks.items():
+            if task.get("status") != "Planned":
+                continue
+            if args.group and str(task.get("trail", "")).upper() != args.group.upper():
+                continue
+            enriched = attach_bdd(task, tasks)
+            if not enriched["unmet_dependencies"]:
+                ready.append(enriched)
+        if args.critical_path:
+            depths = compute_critical_depths(tasks)
+            ready.sort(key=lambda t: (-depths.get(t["id"], 0), order_index.get(t["id"], 10**6), t["id"]))
         else:
-            recommended = attach_bdd(active_card, tasks)
-            selection_reason = "resume_in_progress_handoff"
-    elif handoff.get("state") == "blocked" and handoff.get("active_task") in tasks:
-        active_id = str(handoff["active_task"])
-        active_card = tasks[active_id]
-        if active_card.get("status") == "Done":
-            recommended = None
-            selection_reason = "invalid_handoff_active_task_already_done"
-        elif args.group:
-            if ready:
-                recommended = ready[0]
-                selection_reason = "parallel_group_ready_while_other_task_blocked"
-            else:
-                selection_reason = "no_ready_tickets"
-        else:
-            recommended = attach_bdd(active_card, tasks)
-            selection_reason = "blocked_handoff_requires_resolution_or_parallel_override"
-    elif handoff.get("state") in {"in_progress", "blocked"}:
-        recommended = None
-        selection_reason = "invalid_handoff_missing_or_unknown_active_task"
-    elif ready:
-        recommended = ready[0]
-    else:
-        selection_reason = "no_ready_tickets"
+            ready.sort(key=lambda t: (order_index.get(t["id"], 10**6), t["id"]))
+        recommended, selection_reason, early_exit = _select_ticket(
+            args=args, tasks=tasks, handoff=handoff, ready=ready, errors=errors
+        )
+        if early_exit is not None:
+            return early_exit
 
     payload = {
         "errors": errors,
+        "halted": halted,
+        "stop_triggers": stop_triggers,
         "counts": counts,
         "handoff": handoff,
         "selection_reason": selection_reason,
         "next_ticket": recommended,
         "ready": ready,
     }
-
+    exit_code = EXIT_STOP_HALTED if halted else (1 if errors else 0)
     if args.json:
         print(json.dumps(payload, indent=2, sort_keys=False))
-        return 1 if errors else 0
+        return exit_code
 
-    print(f"R1 status counts: {counts}")
-    print(f"Handoff state: {handoff.get('state', 'idle')} (active_task={handoff.get('active_task')}, last_completed={handoff.get('last_completed')})")
-    if errors:
-        print("DAG errors:")
-        for err in errors:
-            print(f"  - {err}")
-    print(f"\nReady tickets ({len(ready)}):")
-    for item in ready:
-        gate_suffix = " [owner_gate]" if item.get("owner_gate") else ""
-        print(f"  - {item['id']} [{item.get('trail')}] ({item.get('repository')}){gate_suffix}: {item['title']}")
-    if recommended:
-        rec_gate = " [owner_gate]" if recommended.get("owner_gate") else ""
-        print(f"\nRecommended ({selection_reason}): {recommended['id']}{rec_gate} -> {recommended['file']}")
-    elif errors:
-        print(f"\nNo recommendation ({selection_reason}; resolve errors above).")
-    else:
-        print("\nNo ready Planned tickets remaining.")
-    return 1 if errors else 0
+    _print_human_report(
+        counts=counts,
+        handoff=handoff,
+        errors=errors,
+        stop_triggers=stop_triggers,
+        ready=ready,
+        recommended=recommended,
+        selection_reason=selection_reason,
+    )
+    return exit_code
 
 
 if __name__ == "__main__":

@@ -196,3 +196,10 @@ or an unmeasured applicable budget. State the evidence, concrete risk and smalle
 effective control: a source decision, qualified existing tool, focused integration
 or maintained check. Do not silently add a new system, drop a requirement, wipe
 data, change permissions or expand scope. A block is a valid handoff outcome.
+
+When a ticket hits an unresolvable wall or serious failure that prevents clean
+completion, abort it immediately without finishing or merging partial work and
+record a hard `STOP` (`status: STOP` on the card, `**[STOP]**` in
+`docs/r1-delivery/README.md`, and `state: stopped` in
+`docs/r1-delivery/HANDOFF.md`). Any subsequent session seeing `STOP` must exit
+immediately without selecting or modifying any ticket until the owner clears it.

@@ -3,11 +3,13 @@ name: implement-next-r1-ticket
 description: >-
   Use when asked to implement the next unfinished R1 ticket from unpolar-architecture,
   continue R1 delivery in a fresh session, or record task completion and session handoff.
-  Selects the next ready R1 card (or resumes unfinished work from HANDOFF.md), locates
-  or clones the target repository relative to the architecture root, implements and
-  verifies the change (testing physical mobile builds on iPad Air M3 only), merges to
-  main, marks the card Done in unpolar-architecture, and writes docs/r1-delivery/HANDOFF.md
-  for the next session.
+  Halts immediately without taking action if a STOP marker is already active on the ticket
+  list or HANDOFF.md. Selects the next ready R1 card (or resumes unfinished work from
+  HANDOFF.md), locates or clones the target repository relative to the architecture root,
+  implements and verifies the change (testing physical mobile builds on iPad Air M3 only),
+  merges to main, marks the card Done in unpolar-architecture, and writes
+  docs/r1-delivery/HANDOFF.md for the next session. If a ticket hits an unresolvable wall
+  or serious failure, aborts the ticket (never finishing or merging it) and marks STOP.
 ---
 
 # Implement Next R1 Ticket
@@ -28,6 +30,11 @@ Respect R1 scope rules at all times:
 - Never store machine-local home/user directory paths, device UUIDs, signing
   identities, or credentials in tracked files.
 
+## Hard `STOP` Circuit Breaker (Non-Negotiable)
+
+- **Entry halt (`STOP` already present):** If `next_ticket.py` returns `halted: true` (exit code `3`), or any task card has `status: STOP`, or [docs/r1-delivery/README.md](../../../docs/r1-delivery/README.md) (`## Ordered tasks`) contains a `STOP` / `[STOP]` marker, or [docs/r1-delivery/HANDOFF.md](../../../docs/r1-delivery/HANDOFF.md) has `state: stopped`, **stop immediately and do nothing**. Do not pick another card, do not override with `--id` or `--group`, do not clone or edit target repositories, and do not modify files. Report the active `STOP` (card ID, date, reason, and required owner action) and exit.
+- **Fatal wall abort (mid-ticket):** If something goes seriously wrong in the active ticket, the ticket cannot be completed as specified, or you hit a hard wall (contradictory or impossible requirements, unresolvable toolchain/platform/gate failure after root-cause diagnosis, inability to satisfy the contract or budget without workarounds or weakening tests, or data/security/R1-scope risk), **abort the ticket immediately and never finish it**. Never mark it `Done`, never merge partial or workaround changes to the target repository's `main`, never skip or weaken gates, and never start another ticket. Mark the ticket `STOP` in `unpolar-architecture` per Phase 4 and exit.
+
 ## Phase 0 — Session Bootstrap and Ticket Selection
 
 1. In `unpolar-architecture`, verify you are on clean `main` synced with `origin`:
@@ -41,7 +48,8 @@ Respect R1 scope rules at all times:
    ```sh
    python3 .agents/skills/implement-next-r1-ticket/scripts/next_ticket.py --json
    ```
-4. Decide which card to execute:
+4. Decide whether to halt or which card to execute:
+   - **First — check for `STOP` (`halted: true` / exit code `3` / `handoff.state == "stopped"` / `status: STOP` / `README.md` `STOP` marker):** Unlike soft `blocked` (e.g. awaiting `owner_gate` or an offline iPad before work fails, where an explicit `--id` parallel override is permitted), **`STOP` halts the entire R1 queue unconditionally**. Exit immediately and do nothing — do not select, override, clone, or edit — until the owner resolves the wall and manually clears `STOP`.
    - If `handoff.state == "in_progress"`: **resume** `handoff.active_task` on
      `handoff.active_branch` in `handoff.active_repo` rather than abandoning partial work.
    - If `handoff.state == "blocked"`: inspect whether the blocker is now resolved.
@@ -203,19 +211,29 @@ at a blocker so the next fresh session starts cleanly:
      task `P01` imports a read-only snapshot via `architecture.lock.json` into
      `et/unpolar/unpolar/docs/architecture/`, while this repository remains the
      canonical live orchestrator for ticket status, ADRs, and cross-repo handoffs.
-2. **Always update [docs/r1-delivery/HANDOFF.md](../../../docs/r1-delivery/HANDOFF.md):**
+2. **If the ticket hit a fatal wall (`STOP` — abort and never finish):**
+   - Do **not** merge partial, broken, or workaround changes to the target repository's `main`, and do **not** mark the card `Done`. Leave local or draft branch state intact without destructive resets.
+   - Edit `docs/r1-delivery/tasks/<ID>-*.md` YAML frontmatter: set `status: STOP`, `stopped_at: YYYY-MM-DD`, and `stopped_reason: "<concise factual summary>"` (plus optional `stopped_ref: "<branch-or-trail-or-pr-url>"`).
+   - Edit [docs/r1-delivery/README.md](../../../docs/r1-delivery/README.md) (`## Ordered tasks`): prepend `**[STOP]** ` to the card's bullet (for example, `- **[STOP]** [<ID> ...](tasks/<ID>-...)`).
+   - Edit [docs/r1-delivery/HANDOFF.md](../../../docs/r1-delivery/HANDOFF.md): set `state: stopped`, `active_task: "<ID>"`, `active_repo`, `active_branch`, and `stop_reason: "<concise factual summary>"`, and document the exact failure evidence, raw error messages, what was tried, unmerged repository/branch state, and required owner resolution steps.
+   - Run `verify_architecture.py all`, `next_ticket.py --check`, and `verify_performance_sync.py all --branch-safe` (all exit `0` for a consistent `STOP` state).
+   - Commit on a fresh branch (`docs/r1-stop-<id>`), publish and merge to `unpolar-architecture` `main` via `entire trail create` + `entire trail merge --delete-branch --json` + sync `main` so the next fresh session sees `STOP` immediately and halts. (If merging `unpolar-architecture` itself is blocked by a network or Entire outage, preserve the local `STOP` commit/edits and report immediately.)
+   - Terminate the session immediately without picking any other ticket.
+3. **Always update [docs/r1-delivery/HANDOFF.md](../../../docs/r1-delivery/HANDOFF.md):**
    - Update the top `<!-- handoff-state ... -->` YAML block:
      - On clean completion: `state: idle`, `active_task: null`, `active_repo: null`,
        `active_branch: null`, `last_completed: "<ID>"`.
      - If paused mid-implementation: `state: in_progress`, `active_task: "<ID>"`,
        `active_repo: "<canonical-repo>"`, `active_branch: "<branch>"`, plus an explicit
        checklist of completed vs remaining work on that branch.
-     - If blocked (missing repo authorization, CI/human gate, or iPhone requirement):
+     - If softly blocked (missing repo authorization, CI/human gate, or unavailable iPad before fatal failure):
        `state: blocked`, `active_task: "<ID>"`, exact blocker, URL, and required action.
+     - If fatally stopped (`STOP`): `state: stopped`, `active_task: "<ID>"`, `active_repo`,
+       `active_branch`, and `stop_reason: "<concise factual summary>"` (matching `status: STOP` on the card and `**[STOP]**` in `docs/r1-delivery/README.md`).
    - Update `updated_at_utc`, **Last Completed Ticket**, **Unfinished Work**, **Blockers**,
      and **Next Recommended Ticket(s)** (re-running `next_ticket.py --json` after marking
-     the card `Done`).
-3. Validate `unpolar-architecture` before committing and pushing by running both
+     the card `Done`, or recording the `STOP` halt when stopped).
+4. Validate `unpolar-architecture` before committing and pushing by running both
    mandatory project-local verification skills
    [verify-unpolar-architecture](../verify-unpolar-architecture/SKILL.md) and
    [verify-performance-sync](../verify-performance-sync/SKILL.md):
@@ -228,7 +246,7 @@ at a blocker so the next fresh session starts cleanly:
    ```
    Perform the qualitative diff wall-hunting pass (`0` errors across links, anchors, specs,
    DAG, R1 walls, and branch-safe perf sync).
-4. Commit the architecture update on a fresh branch from `origin/main` (`docs/r1-handoff-<id>`),
+5. Commit the architecture update on a fresh branch from `origin/main` (`docs/r1-handoff-<id>` or `docs/r1-stop-<id>`),
    publish with `entire trail create`, check `entire trail merge --dry-run --json`, merge
    with `entire trail merge --delete-branch --json`, and sync local `main`.
    Immediately after merging to `main` (never pinning an unmerged branch SHA), if any watched
@@ -242,21 +260,24 @@ at a blocker so the next fresh session starts cleanly:
 
 ## Stop Conditions
 
-Stop, preserve state, record `HANDOFF.md`, and report to the user if:
-- `next_ticket.py --check` reports a DAG cycle, missing dependency, or inconsistent status.
-- Target repository identity (`git remote -v`) is ambiguous or target repository does not
-  exist and lacks explicit owner repository-creation authorization.
-- A ticket requires physical iPhone verification not satisfiable on iPad Air M3, or
-  the iPad Air M3 is unavailable when physical evidence is required.
-- Required gates fail twice, a protected path / maintainer unblock is needed, or a CI/review
-  gate blocks merge.
+Distinguish **Hard `STOP`** (abort the active ticket permanently until owner intervention and halt the entire queue) from **Soft `blocked`** (pause before/during an external wait):
+
+- **Hard `STOP` (abort ticket, never finish it, mark `status: STOP` + `**[STOP]**` in `README.md` + `state: stopped` in `HANDOFF.md`, and halt all subsequent sessions):**
+  - Entry sees an active `STOP` (`next_ticket.py` exits `3` / `halted: true`, `status: STOP`, `README.md` `STOP` marker, or `HANDOFF.md` `state: stopped`) — exit immediately without doing anything.
+  - Something goes seriously wrong mid-ticket, the ticket hits an unresolvable wall (contradictory/impossible spec, unresolvable toolchain/platform/gate failure after root-cause diagnosis, inability to meet contract/budget without workarounds or test weakening, or data/security/R1-scope violation), and the ticket cannot be completed cleanly.
+- **Soft `blocked` (pause, record `state: blocked` in `HANDOFF.md`, and report to the user):**
+  - `next_ticket.py --check` reports a DAG cycle, missing dependency, or inconsistent status.
+  - Target repository identity (`git remote -v`) is ambiguous or target repository does not
+    exist and lacks explicit owner repository-creation authorization (`owner_gate: true`).
+  - A ticket requires physical iPhone verification not satisfiable on iPad Air M3, or
+    the iPad Air M3 is offline/unavailable when physical evidence is required.
+  - A CI/review gate or protected-path maintainer approval is pending before merge.
 
 ## Acceptance Criteria
 
-- Selected ticket's full `Deliver` scope and inline `<ID>-bdd` native tests are implemented,
-  verified locally (plus iPad Air M3 / Mac where applicable), and merged to target `main`.
-- `docs/r1-delivery/tasks/<ID>-*.md` is marked `status: Done` with `completed_at`,
-  `completed_commit`, and `completed_ref` (or `HANDOFF.md` records `in_progress`/`blocked`).
-- `docs/r1-delivery/HANDOFF.md` is updated, valid, and pushed/merged to `main` so a fresh
-  session running `next_ticket.py --json` picks up seamlessly.
+- Either:
+  1. **Already halted (`STOP`):** saw active `STOP` on entry, took zero actions, modified zero files, and reported the active `STOP` state before exiting; or
+  2. **Clean ticket completion:** selected ticket's full `Deliver` scope and inline `<ID>-bdd` native tests are implemented, verified locally (plus iPad Air M3 / Mac where applicable), merged to target `main`, `docs/r1-delivery/tasks/<ID>-*.md` is marked `status: Done` with `completed_at`/`completed_commit`/`completed_ref`, and `docs/r1-delivery/HANDOFF.md` is updated and merged to `unpolar-architecture` `main`; or
+  3. **Fatal wall (`STOP`):** ticket was aborted without merging partial/workaround changes to target `main` or marking `Done`, `status: STOP` + `**[STOP]**` in `docs/r1-delivery/README.md` + `state: stopped` in `docs/r1-delivery/HANDOFF.md` are recorded and merged to `unpolar-architecture` `main` (or preserved locally if Entire is unreachable), and the session exited without starting another ticket; or
+  4. **Soft pause/block:** `docs/r1-delivery/HANDOFF.md` records `in_progress`/`blocked` cleanly.
 - `verify_architecture.py all`, `next_ticket.py --check`, and `verify_performance_sync.py all` exit 0 with zero errors.

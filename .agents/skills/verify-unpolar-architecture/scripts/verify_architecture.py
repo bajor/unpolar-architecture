@@ -420,7 +420,7 @@ def check_dag(root: Path) -> dict[str, Any]:
     if proc.returncode != 0:
         errors.append(f"next_ticket.py --check failed: {(proc.stderr or proc.stdout).strip()}")
 
-    active_statuses = {"Planned", "Done", "Blocked"}
+    active_statuses = {"Planned", "Done", "Blocked", "STOP"}
     active = {k: v for k, v in tasks.items() if v.get("status") in active_statuses}
     planned = {k: v for k, v in tasks.items() if v.get("status") == "Planned"}
     readme_text = readme_path.read_text(encoding="utf-8")
@@ -494,7 +494,7 @@ def check_dag(root: Path) -> dict[str, Any]:
 def check_r1_walls(root: Path) -> dict[str, Any]:
     errors: list[str] = []
     tasks = parse_tasks_dir(root / "docs" / "r1-delivery" / "tasks")
-    active_statuses = {"Planned", "Done", "Blocked"}
+    active_statuses = {"Planned", "Done", "Blocked", "STOP"}
     planned = {k: v for k, v in tasks.items() if v.get("status") in active_statuses}
     active_bdd = {f"{k}-bdd": tasks[f"{k}-bdd"] for k in planned if f"{k}-bdd" in tasks}
 

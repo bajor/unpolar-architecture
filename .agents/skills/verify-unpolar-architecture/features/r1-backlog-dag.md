@@ -6,6 +6,11 @@
   [`implement-next-r1-ticket/scripts/next_ticket.py --check`](../../implement-next-r1-ticket/scripts/next_ticket.py)
   to ensure all task cards have valid status, repository, trails, and `depends_on`
   edges without cycles.
+- **`STOP` circuit-breaker consistency:** `status: STOP` is a valid active status
+  whose presence is validated consistently across the card frontmatter
+  (`stopped_at`, `stopped_reason`), `**[STOP]**` in
+  `docs/r1-delivery/README.md`, and `state: stopped` (`stop_reason`) in
+  `docs/r1-delivery/HANDOFF.md`.
 - **Active vs. Withdrawn/Deferred isolation:** no `Planned` card or active
   `-bdd` spec depends on a `Withdrawn` or `Deferred` card.
 - **Inline `-bdd` lifecycle lockstep:** every `Planned` parent card has either
