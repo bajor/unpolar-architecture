@@ -2,7 +2,7 @@
 type: ADR
 status: Proposed
 amends: "section 29.9 (the latency budget), section 30.2 active-tab scheduling (the pending queue and the handler rules), section 9 cache identity and lifetime (the cache bound), card 079 (the budget is the owner's, not derived)"
-amended_by: "0064 (model load decoupled from per-post timeout, no post-timeout dimming on visible posts, visual boundingClientRect ordering, CFG-01 ConfigurationRevision removed)"
+amended_by: "0064 (model load decoupled from per-post timeout, no post-timeout dimming on visible posts, visual boundingClientRect ordering, CFG-01 ConfigurationRevision removed), 0066 (PERF-10 filter counts raised to 3 on iOS/iPadOS and 9 on macOS)"
 ---
 # ADR-0057: Five seconds per post, the newest posts first, and a bounded decision cache
 

@@ -90,10 +90,9 @@ capture_profile:
   # M-2026-12-09 (33.7 re-run at 5 answers with real Polish diacritics):
   # 1,200 chars (1,293 UTF-8 B typical; up to 2,400 B for diacritic-dense text)
   # totals 901 pico-t tokens (123 headroom); 1,400 chars totals 993 (31 headroom).
-  # Owner locks final values in task 026c (item_text_byte_cap >= 2400 with UTF-8
-  # scalar-boundary truncation so diacritic-dense Polish never cuts before 1200 chars).
-  storage_char_limit: {value: null, design_candidate: 1200, cites: docs/measurements/2026-12-09-review-measurements/index.md}
-  item_text_byte_cap: {value: null, design_candidate: 2400, cites: docs/measurements/2026-12-09-review-measurements/index.md}
+  # Locked by ADR-0067 from M-2026-12-09 (and confirmed in task 026c).
+  storage_char_limit: {value: 1200, cites: docs/measurements/2026-12-09-review-measurements/index.md}
+  item_text_byte_cap: {value: 2400, cites: docs/measurements/2026-12-09-review-measurements/index.md}
 decision_runtime:
   definition: docs/30-inference-placement.md#305-filters-at-inference
   spike: docs/30-inference-placement.md#3010-the-decision-runtime-spike

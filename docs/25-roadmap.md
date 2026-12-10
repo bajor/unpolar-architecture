@@ -59,14 +59,14 @@ publish runs, not releases, because `measure` waits for the constants study
 
 | PR | Scope | Acceptance (each needs a seeded failure that the new gate catches) |
 |---|---|---|
-| [1/8] Skeleton | Create `et/unpolar/unpolar`; import this repository into `docs/architecture/`; root `AGENTS.md`, `CLAUDE.md`; `Makefile`; empty `modules.yaml`; `tools/repo` with `affected`, `impact`, `changed-files`, ownership check and tests; `.githooks` installed by `make bootstrap` | An unowned file fails `make check-fast`; `make impact` explains a selection; archiving `unpolar-architecture` needs the owner's separate authorization, which task 005 and the backlog do not grant |
+| [1/8] Skeleton | Create `et/unpolar/unpolar`; pin `et/unpolar/unpolar-architecture` via protected `architecture.lock.json` and sync read-only `docs/architecture/` offline reference (`ADR-0067`; `unpolar-architecture` stays permanently alive as orchestrator and is never archived); root `AGENTS.md`, `CLAUDE.md`; `Makefile`; empty `modules.yaml`; `tools/repo` with `affected`, `impact`, `changed-files`, `sync-architecture`, ownership check and tests; `.githooks` installed by `make bootstrap` | An unowned file fails `make check-fast`; `make impact` explains a selection; `unpolar-architecture` remains live as the project orchestrator |
 | [2/8] Static gates and Buildkite | LINT-01 (including suppression bans, replacing CMT-01, ADR-0064), SIZE-01, DEP-01, GEN-01, HYG-01 via shared plugin tag; inference PERF-03, PERF-04, PERF-05 and BUDGET-04; `pipeline.yml`, `gen-steps`, generated `steps.yml`, protected release/tier scope and policy gate; Buildkite connected to Entire | An inline lint suppression, a 1,001-line file and stale steps fail; R1 cannot select collection, sync, export or training dependencies; a `.buildkite/` change leaves the build blocked |
 | [3/8] Apple skeleton | `Package.swift`; Xcode project with iOS, iPadOS and macOS app plus Safari Web Extension; Swift 6 strict settings, warnings as errors, SwiftLint; one empty `Domain` target with native Swift Testing behavioral/property tests (section 27) | A warning fails the build; a `Date()` call in `Domain` fails PURE-01; simulator test runs in Buildkite `macos` queue |
 | [4/8] Performance harness (collection deferred) | Device-lab agent, Safari scroll and battery harness; R1 nightly and release inference checks (collection redaction/storage benchmarks are deferred to R2+ Premium, ADR-0055, ADR-0058) | Measure inference memory, latency, responsiveness and energy on the floor devices in group I of the [R1 backlog](r1-delivery/README.md) |
 | [5/8] Web extension and contracts | pnpm workspace; strict `tsconfig`; ESLint config; vitest and fast-check; `shared/contracts` golden fixtures with Swift and TypeScript round-trip tests; `tools/repo gen-sites` for the site catalog and manifest entries; a recorded simulator and device check of the R1 Safari assumptions in section 6 (popup on iOS, `permissions.contains`, `visibilitychange`/focus/tab-activation return to Safari — `optional_host_permissions` is forbidden in R1 and waits for R2, [ADR-0064](adr/0064-architecture-review-hardening.md)), owned by backlog cards 020a and 023 | A fixture field rename fails CON-01 on both sides; an inline `eslint-disable` fails; `<all_urls>` or `optional_host_permissions` in the R1 manifest fails SITE-01 |
 | [6/8] Skills | `skills.lock.json`; `make skills-sync`; SKL-01; harness links; local `verify-unpolar` and `add-feature-module` skeletons; R1 `perf-check` adapted and qualified in task P09, which absorbed task 026b, not copied unchanged from the full-V1 draft | Editing a vendored skill fails; a fresh session discovers the skills; R1 performance qualification rejects missing/degraded physical evidence |
 | [7/8] Harness hooks | Claude Code `PreToolUse` deny list and `Stop` hook; Codex, OpenCode and Antigravity CLI equivalents where supported | `git commit --no-verify` is denied; the agent cannot stop with a failing check |
-| [8/8] Traceability and mutation | TRACE-01 over the REQ table; TINV-01; Stryker incremental and mutmut on changed files; muter qualification for Swift | An untested REQ ID fails; a removed test blocks; a surviving mutant in a changed domain file fails |
+| [8/8] Traceability and nightly mutation | TRACE-01 over the REQ table; TINV-01; Stryker incremental and mutmut on changed files in nightly (`MUT-01` nightly/R2 per [ADR-0064](adr/0064-architecture-review-hardening.md)); muter qualification for Swift | An untested REQ ID fails; a removed test blocks; nightly mutation detects surviving mutants in domain files |
 
 ## 25.3 Phase 0: feasibility measurement
 
@@ -87,13 +87,16 @@ iOS, and its iOS model is not measured. **Status 2026-11-24:** the feasibility
 tier of the spike ran on the floor Mac and the floor iPad
 ([M-2026-11-24](measurements/2026-11-24-decision-runtime-spike/index.md)):
 `pico-t` exists and fits the iOS cap, and that answer is why inference moved
-into R1 (ADR-0034). **Status 2026-11-27:** the floor iPhone ran
-([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)), so every
-floor device has engine rows. Still open: the extension handler, the
-production runtime, energy and the qualifying tier. No quality measurement
-is added here: the stock models R1 ships are not measured, and the pipeline
-measures the models it trains from R2 (8.9). Before R1 ships inference,
-add the inference harness, model-artifact pipeline and its skills:
+into R1 (ADR-0034). **Status 2026-12-10:** `33.4` inside the real `SafariWebExtensionHandler`
+passed on the required mobile floor (`iPad Air M3`,
+[ADR-0065](adr/0065-single-mobile-floor-device.md)) at `107.89 MiB` (`113.13 MB`)
+peak vs `180.00 MiB` Jetsam cap, and Mac Metal (`n_gpu_layers = -1`) measured
+`337.1 ms` / `235.8 MB` for 3 filters ([M-2026-12-09](measurements/2026-12-09-review-measurements/index.md)).
+Still open: the production Swift `BasalRuntime` qualifying tier (`078`), energy
+(`079`) and scroll arrival rate (`33.6`). No quality measurement is added here:
+the stock models R1 ships are not measured, and the pipeline measures the models
+it trains from R2 (8.9). Before R1 ships inference, add the inference harness,
+model-artifact pipeline and its skills:
 
 1. Energy and thermal cost of a scroll session with the questions a page
    asks, up to three on iPhone and iPad and up to nine on the Mac
@@ -106,9 +109,10 @@ add the inference harness, model-artifact pipeline and its skills:
 3. **The decision-runtime spike**
    ([section 30.10](30-inference-placement.md#3010-the-decision-runtime-spike)):
    conformance with the basal engine, `pico-t` memory and latency on the floor
-   devices, state reuse on pico, per-item latency with no filter and with one, and
-   the decision of `n_ctx`, `n_ubatch` and the latency budget (a page asks at
-   most one filter, [ADR-0045](adr/0045-one-filter-per-domain.md)).
+   devices, state reuse on pico, per-item latency with 1 and 3 questions on
+   `floor-mobile` and 1, 3 and 9 on `floor-mac` ([ADR-0066](adr/0066-three-ios-nine-macos-questions.md)),
+   and qualification of `n_ctx`, `n_ubatch` and the 5,000 ms latency target
+   ([ADR-0057](adr/0057-five-seconds-per-post.md)).
    It is a release blocker for both profiles.
 
 The experiments to run first, and what each failure changes in R1, are in

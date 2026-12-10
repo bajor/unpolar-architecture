@@ -16,11 +16,12 @@ failures never reach Buildkite ([section 20](20-enforcement.md)).
 `target_release` and `target_tier` and the [applicable gate cases](20-enforcement.md#203-gate-catalog).
 `UNPOLAR_RELEASE` and the sealed payload must match that registry value;
 `release-verify` runs REL-01 and all applicable release gates, including BUDGET-04.
-Examples below show the full R2 target, not R1 bootstrap files. Earlier releases
-omit future steps/dependencies rather than run empty suites. R1 measures
-inference and browsing, never collection. Free builds never select collection,
-capture sync, export or training steps; only eligible R2+ Premium builds do
-(ADR-0058, REL-01). Provision model-artifact validation in R1; the training
+Examples below show the R1 pipeline target (`steps.example.yml`,
+`nightly.example.yml`, `release.example.yml`) alongside the free R2 registry
+shape (`modules.example.yaml`). Earlier releases omit future steps/dependencies
+rather than run empty suites. R1 measures inference and browsing, never
+collection. Free builds never select collection, capture sync, export or
+training steps; only eligible R2+ Premium builds do (ADR-0058, REL-01). Provision model-artifact validation in R1; the training
 framework waits with the Premium program.
 
 | Buildkite pipeline | Trigger | Steps file | Scope |
@@ -59,7 +60,7 @@ command. For R1, site plugins live directly in `et/unpolar/unpolar` under
 `features/content-filtering/sites/` ([ADR-0064](adr/0064-architecture-review-hardening.md)
 decision 16); if `et/unpolar/unpolar-sites` is extracted in R2, its pipeline
 runs its TypeScript checks, plugin/engine fixtures and published-document
-checks on the `linux` queue ([section 20.9](20-enforcement.md#209-the-sites-repository)).
+checks on the `linux` queue ([section 20.9](20-enforcement.md#209-the-sites-repository-deferred-to-r2-by-adr-0064)).
 
 **Release payload [design choice].** The release pipeline builds once, and
 every later step uses that build:
@@ -116,10 +117,11 @@ buildkite-agent pipeline upload --changed-files-path .ci/changed-files.txt
   `platform/web-extension/` runs Safari smoke.
 - Performance steps (MODEL-02, MODEL-05, PERF-07, PERF-01) select on the
   **perf closure**: every module with `device_perf: true` and every module
-  those depend on, transitively. In the example registry that is every module
-  except `docs`; `device-sync` and `training-export` are in it through
-  `platform-apple`, `filter-settings` through `content-filtering`, and
-  `consent` through `filter-settings`.
+  those depend on, transitively. In the example registry that includes every
+  product/perf module while `docs`, `tokens`, `website`, `consent` and
+  `filter-settings` carry `device_perf: false` (their transitive dependents
+  `content-filtering`, `platform-apple*`, `platform-web-extension` and `perf`
+  still run when downstream contracts/settings change).
 - Five steps have no `if_changed` and run on every build: `make check-fast`,
   `make check-repo` (TRACE-01 and TINV-01 read the whole repository), the two
   shared-plugin checks and `policy-gate` (24.4).
@@ -207,7 +209,9 @@ From the shared repository's documented consumer settings, plus:
 - Skip and cancel intermediate builds on branches other than `main`.
 - `timeout_in_minutes` on every step; automatic retry only for a lost agent
   (`exit_status: -1`). Test failures are never retried automatically.
-- No `soft_fail` on any step listed in section 20.3.
+- No `soft_fail` on any blocking R1-Essential or release gate listed in
+  section 20.3 (advisory/weekly checks in `nightly.yml` such as `STYLE-01` may
+  use `soft_fail: true`).
 - Upload JUnit results to Buildkite Test Engine for flaky-test detection. A
   flaky test is fixed or removed through a protected change, never auto-muted.
 - `artifact_paths` keep `.xcresult` bundles, perf JSON and traces for failed
@@ -235,10 +239,11 @@ the first build runs real current checks, not empty future suites.
 
 **Acceptance:** `tools/repo` selection fixtures show that a contract-only change
 runs `shared-contracts` and every module that depends on it, transitively; a
-docs-only change runs only the five unconditional steps; a change only under
-`platform/web-extension/` runs its TypeScript checks, Safari smoke, the host
-performance steps and PERF-01; a change only under `features/filter-settings/`
-runs the host performance steps and PERF-01; a `main` build runs everything; a
-protected-path change leaves the build blocked; the same change run through
-`make check` locally selects the same modules; removing a stage-B gate's step
-fails GEN-01.
+docs-only change runs only the five unconditional steps; a change under
+`platform/web-extension/` runs its TypeScript checks, Safari smoke and the
+host performance steps (and runs `PERF-01`/`PERF-09` on `main`, nightly, release
+and `perf/*` branches); a change under `features/filter-settings/` runs the
+host performance steps (and `PERF-01`/`PERF-09` on `main`, nightly, release and
+`perf/*` branches); a `main` build runs everything; a protected-path change
+leaves the build blocked; the same change run through `make check` locally
+selects the same modules; removing a stage-B gate's step fails GEN-01.

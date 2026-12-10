@@ -426,8 +426,8 @@ before the load and refuses to load without it, with the lifecycle row of
 | Tokenizer | pico's tokenizer trimmed by the trim step: text whose tokenization uses only kept merges tokenizes as before, other text falls back to shorter pieces; every code stays a single token (DEC-01, TOK-01) |
 | Size | 575,619,136 bytes at Q8_0 for 40,000 kept tokens **[measured, M-2026-11-24]**, under the 600 MB cap, which also bounds the cut-off from above (29.3) |
 | Runtime | llama.cpp `b12110` built from source with `GGML_METAL=OFF` and `GGML_BLAS=ON` (30.2), CPU, bundled weights mapped read-only from the embedded `UnpolarBundledModel.framework` (`load_mode = MMAP`, zero copy to App Group, [ADR-0064](adr/0064-architecture-review-hardening.md)), `use_extra_bufts = false`, `kv_unified` on, `n_seq_max` 2 (the state and one question), `n_outputs_max` 2, `n_rs_seq` 0, one sequence per `llama_decode`. Measured shapes: `n_ctx` 1,024 with `n_batch` 512 and `n_ubatch` 64, 4 threads (`n_ubatch` 128 dropped for R1 by ADR-0064) **[measured, M-2026-11-24, M-2026-11-27, M-2026-12-09]**; the qualifying run sets the values that reach `contract/profiles.yaml` |
-| Memory | Peak **118.3 MB** on the floor iPad with `n_ctx` 1,024, `n_ubatch` 64 and ten active filters over a 358-token state, repeated over three fresh processes, against the 130 MB cap; 112.1 MB at `n_ctx` 512 with `n_ubatch` 64, 125.5 MB at `n_ctx` 1,024 with `n_ubatch` 128, and 138.9 MB at `n_ctx` 2,048 with `n_ubatch` 128, which is over the cap **[measured, M-2026-11-24, app process]**. Of the total, the vocabulary is 14.7 MB and the two recurrent states are 40.4 MB. Ledger in 29.4 |
-| Latency | Per item, ten real Polish filters with the state read once: **2,930 ms** at `n_ctx` 1,024 and `n_ubatch` 64 and 2,428 ms at `n_ubatch` 128 over a 358-token state, 2,846 ms over a 407-token state and 2,077 ms over a 231-token state **[measured, M-2026-11-24, floor iPad]**. A question costs 164 to 196 ms whatever the state length, so the cost is the state prefill once plus a constant per filter (30.5 item 10). The floor iPhone, measured 2026-11-27, takes **4,170 to 4,400 ms** per item for ten Polish filters over a 256-token state in three fresh processes, and 1,339 ms with one filter in the warm sweep before them, the most an iPhone or iPad page asks since [ADR-0045](adr/0045-one-filter-per-domain.md) ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)) |
+| Memory | Peak **118.3 MB** on the floor iPad and **118.9 MB** on the floor iPhone in app processes (`[M-2026-11-24]`, `[M-2026-11-27]`); **passed `33.4` inside the real `SafariWebExtensionHandler` on the required mobile floor (`iPad Air M3`, [ADR-0065](adr/0065-single-mobile-floor-device.md))** at `107.89 MiB` (`113.13 MB`) peak (`72.11 MiB` headroom under `180 MiB` Jetsam cap, [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md)). Of the total, the vocabulary is 14.7 MB and the two recurrent states are 40.4 MB. Ledger in 29.4 |
+| Latency | Per item, ten real Polish filters with the state read once: **`2,924.2 ms`** inside the real `SafariWebExtensionHandler` on `floor-ipad` (`967.1 ms` prefill + `192.5 ms`/question, so **3 questions ≈ `1,545 ms`** at `s256`, [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md)). On optional `floor-iphone`, 10 Polish filters took 4,170–4,400 ms fresh (`1,339 ms` for 1 filter warm). Each iOS/iPadOS domain asks up to **3 questions** ([ADR-0066](adr/0066-three-ios-nine-macos-questions.md)) |
 | Fallback inside the profile | None: there is no second model. The governor shrinks the prefetch window, then pauses, and items stay visible (29.9) |
 
 Rejected for iOS: pico as published (every iPhone run killed and iPad runs
@@ -486,7 +486,7 @@ the iPhone and iPad default until those are settled; the measurable ones are
 | Runtime | llama.cpp release `b12110`, built from source and pinned by the binary's SHA-256 through `BasalRuntime` (30.2) ([ADR-0037](adr/0037-inference-repository.md) decision 2). Temperatures from the model's `CALIBRATION.json` (the GGUF repository's `CALIBRATION.gguf.json` holds the same temperatures **[verified]**), one option order as the file states. **[measured feasibility, [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md)]** Metal (`GGML_METAL=ON`, `n_gpu_layers=-1`, `n_ubatch=128`) offloads all 25/25 layers to `MTL0`, runs 2.49x–3.12x faster than CPU+BLAS (`337.1 ms` vs `818.5–1,068.3 ms` for 3 filters `s256`), peaks at `224.9 MiB` (`235.8 MB`), passes `MODEL-05` (`0.0017 <= 0.01`) and `DEC-03` (`0.00`), and compiles shaders in `4.67 s` on first launch (`155–168 ms` warm); [the handler checks below](#the-metal-build-in-the-safari-handler) qualify it inside the Safari handler and verify wired pages |
 | Envelope | `load_mode = MMAP` (read-only from `UnpolarBundledModel.framework`), `use_extra_bufts = false`, `kv_unified` on, `n_ctx` 2,048, `n_batch` 512, `n_ubatch` 128 (recommended by [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md): `337.1 ms`, `235.8 MB` peak), 4 threads, `n_seq_max` 2, `n_outputs_max` 2, one sequence per `llama_decode`, and `gpu_offload` (`n_gpu_layers = -1`, `offload_kqv = true`, `op_offload = true`). Qualifying tier confirms these values inside the real Safari handler (30.10) |
 | Request | One format-2 prompt per asked filter: the template and system message, the item text as the state, the filter's question and options, and the prefill `{"answer": "` (30.5) |
-| Memory | 1 sequence: 177 MB after load, peak 234 to 248 MB. 8 sequences: 325 MB after load, peak 390 to 414 MB **[measured, with Metal linked at `n_gpu_layers` 0]**. 2 sequences and every layer on the GPU are unmeasured; the ledger in 29.4 adds the Metal backend and the GPU's use of the weight mapping and totals 329.6 MB against the 730 MB cap |
+| Memory | 1 sequence: 177 MB after load, peak 234 to 248 MB (`n_gpu_layers = 0` Metal-linked baseline); 2 sequences full Metal offload (`n_gpu_layers = -1`, `n_ubatch = 128`): **`224.9 MiB` (`235.8 MB`) peak** **[measured, [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md)]**; the ledger in 29.4 totals 329.6 MB against the 730 MB cap |
 | Latency | Prefill 256 tokens 345 to 358 ms, 512 tokens 626 to 648 ms; first load of a session 4.9 s, later 0.30 s **[measured: MacBook Air M4 on AC power, chat template with synthetic text]**, about 730 to 800 tokens per second. Per item: the state plus each asked filter's question (30.5) |
 | Process | The handler, model loaded lazily and kept while the process lives. **[measured]** Feasible in the handler on the floor Mac; an `SMAppService` login item over XPC is needed only if macOS enforces its 1,000 MiB limit below the profile's needs (needs user consent under App Review 2.4.5) |
 | Fallback | None: when pico misses the latency budget or memory is short, the governor shrinks the prefetch window, then pauses; items stay visible (29.9) |
@@ -524,8 +524,8 @@ protocol of [section 29.8](29-device-performance.md#298-validation-protocol-and-
 a fresh process per case, the kernel `ledger_phys_footprint_peak`, three
 consecutive completions, on AC power with the power state recorded. Every
 case runs twice, once on the pinned Metal build and once, in its own fresh
-process with the same fixtures, on the CPU reference build (30.2). The
-fixtures are those of PERF-01: items asked one Polish fixture filter at the
+The fixtures are those of PERF-01: items asked 1, 3 and 9 Polish fixture
+questions ([ADR-0066](adr/0066-three-ios-nine-macos-questions.md)) at the
 longest allowed question and answers, with the state at
 the storage window and at the median fixture length, plus the DEC-01 golden
 prompts and the MODEL-05 fixture prompts.
@@ -699,7 +699,7 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
     ```text
     item_ms  =  state_prefill(S)  +  N x c
     Legend: S = state tokens, N = questions asked (0-3 iOS/iPadOS, 0-9 macOS),
-            c = per-question cost (~36 ms Mac Metal, ~193 ms iPad, ~260 ms iPhone).
+            c = per-question ms (~36 Mac Metal, ~193 iPad, ~260 iPhone).
     ```
 
     Measured sizes: the template, system message and `State:` prefix are 37
@@ -772,7 +772,7 @@ next process:
 | Condition | Behavior |
 |---|---|
 | Model missing, invalid, over the cap, wrong profile or wrong contract | Never loaded; nothing dimmed; status explains why |
-| Prepared by another build (after an update) | Never mapped; `Unavailable(needsPreparation)`; nothing dimmed; status asks the user to open the app |
+| Stamp mismatch (`artifactDigest`, `ArtifactValidation` version, runtime binary digest, tokenizer digest, or `n_ubatch` changed; routine `OS build` and `app build` updates stay `Usable`, [ADR-0064](adr/0064-architecture-review-hardening.md)) | Never mapped; `Unavailable(needsPreparation)`; nothing dimmed; toolbar badge asks the user to open the app |
 | Not enough memory before load (29.9) | Skip ML for the request; fail open |
 | Mac: no Metal device at load (30.2) | Never loaded on the CPU; nothing dimmed; status explains why; the load is tried again only in a new handler process |
 | Memory warning or footprint near the cap | Drop caches, then unload the model |
@@ -789,12 +789,23 @@ next process:
   Questions that need outside knowledge (whether a claim is true, cherry
   picking, quote mining) get answers from the post alone, and basal's card
   says the model does not know facts that are not in the state.
-- The user writes the questions. The example filters the app offers as
-  templates include the six former stock dimensions; of those, us-vs-them,
-  dehumanization and fearmongering map to established constructs and
-  datasets, while rage bait, spam and promotion do not, and no Polish data
-  was found for them. **[decision needed]** Which examples the starter
-  library offers (30.9).
+- The user writes the questions. **[design choice, [ADR-0067](adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)]**
+  The R1 starter library offers three editable EN/PL templates (threshold
+  `0.80`; owner may confirm or tune wording in card `026c`):
+  1. *Political outrage / polarization* (EN: *"Does this post use polarizing
+     or dehumanizing political rhetoric itself, rather than neutrally reporting
+     it?"*; answers: `Yes` [dim], `No`, `Unclear`; PL: *"Czy ten wpis sam
+     używa polaryzującej lub dehumanizującej retoryki politycznej, zamiast ją
+     neutralnie relacjonować?"*; `Tak` [dim], `Nie`, `Niejasne`).
+  2. *Promotional / sponsored push* (EN: *"Is this post primarily a promotional
+     pitch, affiliate link, or engagement-bait ad?"*; `Yes` [dim], `No`,
+     `Unclear`; PL: *"Czy ten wpis to głównie reklama, link afiliacyjny lub
+     treść nastawiona wyłącznie na kliknięcia?"*; `Tak` [dim], `Nie`,
+     `Niejasne`).
+  3. *Hostile / abusive replies* (EN: *"Does this post attack, insult, or
+     harass someone rather than argue a point?"*; `Yes` [dim], `No`,
+     `Unclear`; PL: *"Czy ten wpis atakuje, obraża lub nęka osobę zamiast
+     odnosić się do argumentu?"*; `Tak` [dim], `Nie`, `Niejasne`).
 - The main documented false positives are quotation and counter-speech (for
   example 15.6% and 18.4% correct for a commercial classifier on counter-speech
   tests ([HateCheck](https://aclanthology.org/2021.acl-long.4/))), satire, news
@@ -872,7 +883,7 @@ answer the measurable items before the backlog builds on them are defined in
    `basal-export-gguf --outtype q8_0` and `basal-calibrate` on fixture pairs)
    and, if the spike chose a student, one distillation, each with the device
    checks of the result.
-9. Decide (owner): the example filters of the starter library (30.7).
+9. Starter library defaults are specified in section 30.7 ([ADR-0067](adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)); owner confirms or tunes them in card `026c`.
 10. Julia-1 as a second iPhone and iPad engine (30.3): read its
     `provenance.json` and enter it in the register or exclude it (LIC-01);
     convert it to Core ML and match its Python reference within MODEL-05's
@@ -938,15 +949,15 @@ the floor Mac and the floor iPad only:
 |---|---|
 | 1 Conformance | Open. `basal-selfcheck` needs the Swift runtime. Prompts and reference token IDs did come from basal's own code at the pinned revision, and llama.cpp reproduced its token IDs exactly for every fixture, on both devices |
 | 2 Trim | Done. `pico-t` exists: 40,000 kept tokens, 39,433 merges, 575,619,136 bytes. Fed identical token pieces it matches pico bit for bit; fed the same text it does not, because no realistic prompt tokenizes identically, and the answers move by up to 0.38 (8.10) |
-| 3 Memory | Answered for the Mac and the iPad, and the breakdown by step found that the unexplained footprint is the Metal backend and the vocabulary (30.1). The floor iPhone followed on 2026-11-27 ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)); the handler stays open |
-| 4 State reuse | Answered: the sequence copy is exact and cheapest (30.5 item 5) |
+| 3 Memory | Answered in app processes (`M-2026-11-24`, `M-2026-11-27`) and **passed `33.4` inside the real `SafariWebExtensionHandler` on `floor-ipad`** (`107.89 MiB` / `113.13 MB` peak, `72.11 MiB` headroom, [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md), [ADR-0065](adr/0065-single-mobile-floor-device.md)) |
+| 4 State reuse | Answered for feasibility: sequence copy is within `MODEL-05` tolerance (`0.000e+00` Mac, `3.59e-03` iPad, [ADR-0064](adr/0064-architecture-review-hardening.md)) and cheapest (30.5 item 5) |
 | 5 Latency | Answered for 1 and 10 filters on the Mac and the iPad, with the corrected cost model (30.5 item 10), for 1, 5, 10 and 15 filters on the floor iPhone on 2026-11-27 ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)), and on 2026-12-09/10 for Mac Metal (`n_gpu_layers = -1`) and real iPad handler `33.4` ([M-2026-12-09](measurements/2026-12-09-review-measurements/index.md)). Since [ADR-0066](adr/0066-three-ios-nine-macos-questions.md) a page asks up to 3 questions on iOS/iPadOS and up to 9 on macOS, so the qualifying run measures 0, 1 and 3 on `floor-mobile` and 0, 1, 3 and 9 on `floor-mac` |
 | 6 Tokenizer on the host | Answered: the full and the trimmed tokenizer load without weights and give llama.cpp's token IDs |
 | 7 Decision | Open. `pico-t` is the candidate to qualify; every value stays `null` until the qualifying tier runs |
 
 1. **Conformance.** `BasalRuntime` on the floor Mac reproduces the DEC-01 golden prompts and passes unmodified `basal-selfcheck` against the shipped pico Q8_0 reference (DEC-01).
-2. **Trim.** Produce `pico-t`; record kept-token count and file size; on fixture prompts using only kept merges, probabilities match pico within MODEL-05 tolerance.
-3. **Memory.** Step breakdown (tokenizer, model load, context, first decode) for pico and `pico-t`, then after-load and peak footprint of `pico-t` on iPhone Air and iPad Air M3 at `n_ctx` 1,024/2,048 and `n_ubatch` 32/64/128 (2 sequences), plus pico on Mac (2 sequences); fall back to a distilled student if `pico-t` cannot fit.
+2. **Trim.** Produce `pico-t` (balanced EN/PL vocabulary trim, [ADR-0064](adr/0064-architecture-review-hardening.md)); record kept-token count and file size (`<= 600 MB`); fed identical token pieces, probabilities match pico within MODEL-05 tolerance, and corpus tokenization divergence is recorded.
+3. **Memory.** Step breakdown (tokenizer, model load, context, first decode) for pico and `pico-t`, then after-load and peak footprint of `pico-t` on `floor-mobile` (`iPad Air M3` or `iPhone Air`, [ADR-0065](adr/0065-single-mobile-floor-device.md)) at `n_ctx` 1,024 and `n_ubatch` 64 (2 sequences; `n_ubatch` 128 and `n_ctx` 2,048 dropped for R1), plus pico on `floor-mac` (2 sequences); fall back to a distilled student (or macOS-only R1 release, [ADR-0064](adr/0064-architecture-review-hardening.md)) if `pico-t` fails qualification.
 4. **State reuse.** Sequence copy and saved sequence state on pico and `pico-t`: probabilities match full-prompt decode within MODEL-05 tolerance; record cost of each.
 5. **Latency.** Per-item p50 and p95 with 0, 1 and 3 questions on `floor-mobile`, and 0, 1, 3 and 9 questions on `floor-mac` ([ADR-0065](adr/0065-single-mobile-floor-device.md), [ADR-0066](adr/0066-three-ios-nine-macos-questions.md)), at storage window and median fixture length, on the two required floor devices with R1 builds (30.2): Metal on Mac (plus CPU reference, 30.4), no Metal on iOS/iPadOS.
 6. **Tokenizer on the host.** Full and trimmed tokenizers load without weights on Buildkite hosts (TOK-01; HYG-01), and neutralized page text with special-token strings yields only ordinary tokens.

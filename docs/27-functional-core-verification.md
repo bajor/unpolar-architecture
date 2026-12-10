@@ -151,20 +151,22 @@ reproduced; they cannot inflate the effective kill result. No executed valid
 mutants is a failure where the source has mandatory mutation obligations.
 
 Every contract-critical valid mutant must be killed by a relevant behavioral
-failure. A survivor blocks merge. A claimed equivalent mutant needs a human
+failure in nightly (`MUT-01` runs in `unpolar-nightly`, [ADR-0064](adr/0064-architecture-review-hardening.md)).
+A claimed equivalent mutant needs a human
 approved explanation recorded in a protected exclusions file. Noncritical
 survivor budgets must be explicitly approved before the run; this
 specification invents no percentage. Report full counts and the changed
 behavior, not only aggregate scores. New or expired exclusions block approval.
-Zero-comment policy prohibits inline mutation/type/linter suppression directives;
+`LINT-01` (replacing `CMT-01`, [ADR-0064](adr/0064-architecture-review-hardening.md))
+prohibits inline mutation/type/linter suppression directives;
 approved exceptions live in protected configuration files, not source comments.
 
 ## 27.5 Gates
 
 PURE-01, PROP-01, MUT-01 and TINV-01 are defined once in the
 [gate catalog](20-enforcement.md#203-gate-catalog), with commands and stages.
-PR mutation scope is the changed domain files plus contract-critical predicates
-they call; nightly runs cover everything. Properties and mutation complement
+Nightly mutation scope covers changed and full domain files plus
+contract-critical predicates they call. Properties and mutation complement
 smoke tests and formal models; they say nothing about device performance or
 model quality.
 

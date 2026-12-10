@@ -1,6 +1,7 @@
 ---
 type: ADR
 status: Proposed
+amended_by: "0036, 0037, 0064, 0067 (unpolar-architecture stays permanently alive as orchestrator pinned by architecture.lock.json)"
 ---
 # ADR-0019: One product monorepo with a module registry
 

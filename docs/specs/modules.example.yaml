@@ -13,6 +13,7 @@ root_set:
   - pyproject.toml
   - uv.lock
   - skills.lock.json
+  - architecture.lock.json
   - licenses.yaml
   - tools/repo/**
   - .buildkite/**
@@ -88,11 +89,27 @@ modules:
         release: R1
   # Capture sync and export are private Premium capabilities (ADR-0058).
   - id: platform-apple
-    path: platform/apple
+    path: platform/apple/shared
     kind: platform
     languages: [swift]
     depends_on: [consent, content-filtering, filter-settings, model-management]
     requirements: [REQ-DEVICE-FLOOR, REQ-OPEN-SOURCE, REQ-NO-COLLECTION]
+    release: R1
+    device_perf: true
+  - id: platform-apple-ios
+    path: platform/apple/ios
+    kind: platform
+    languages: [swift]
+    depends_on: [platform-apple]
+    requirements: [REQ-DEVICE-FLOOR]
+    release: R1
+    device_perf: true
+  - id: platform-apple-macos
+    path: platform/apple/macos
+    kind: platform
+    languages: [swift]
+    depends_on: [platform-apple]
+    requirements: [REQ-DEVICE-FLOOR]
     release: R1
     device_perf: true
   - id: platform-web-extension

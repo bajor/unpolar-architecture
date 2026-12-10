@@ -152,7 +152,7 @@ request `com.apple.developer.kernel.increased-memory-limit`.
 
 **[read from build log]** Xcode rejected the entitlement on the iOS extension:
 
-```text
+```console
 error: Entitlement com.apple.developer.kernel.increased-memory-limit not found
 and could not be included in profile. This likely is not a valid entitlement
 and should be removed from your entitlements file.
@@ -350,7 +350,7 @@ No old or unrelated JetsamEvent has been substituted for a probe report.
 7. The user installed an Xcode connection component. A retry listed the physical
    iPhone as available, but the subsequent actual scheme build still failed:
 
-```text
+```console
 xcodebuild: error: Unable to find a destination matching the provided destination specifier:
         { platform:iOS, id:00008150-001C744E1442401C }
 

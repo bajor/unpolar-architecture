@@ -9,10 +9,11 @@ private Premium composition in R2+ (REQ-PREMIUM-DATA-TRAINING,
 These files show the shape of product-repository configuration. They are not
 deployed. `null` values are filled by the bootstrap PRs in
 [section 25](../25-roadmap.md).
-The registry shows free R2; pipeline examples include later Premium cases,
-which free generation must omit (REL-01). Bootstrap starts with
-R1 scope; REL-01 requires generated steps and imports to match `target_release` and `target_tier`,
-and rejects copying these full-target examples unchanged into R1.
+The registry shows free R2; `steps.example.yml`, `nightly.example.yml` and
+`release.example.yml` declare `UNPOLAR_RELEASE: R1` (while `modules.example.yaml`
+shows the Free R2 module closure). REL-01 requires generated steps and imports
+to match `target_release` and `target_tier`, and rejects copying full-target
+examples unchanged into R1.
 
 - [Module registry](modules.example.yaml): section 5.4.
 - [Generated Buildkite steps](steps.example.yml): section 24; passes the

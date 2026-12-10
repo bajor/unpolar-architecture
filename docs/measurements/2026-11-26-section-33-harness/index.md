@@ -125,7 +125,7 @@ Modes of the one signed app (`--mode`):
 
 ## 5. Reproduction
 
-```text
+```sh
 SPIKE=<any writable directory>
 
 # 1. inputs

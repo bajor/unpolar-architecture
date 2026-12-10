@@ -111,7 +111,8 @@ special-token text, state-window edges, answer reordering as a new input,
 and thresholds below, equal to and above a hiding sum. Run each case in at
 least three fresh handler processes and 100 warm recomputations per process
 **[design choice: regression sample, not a proof over all posts]**. Include
-`A, B, A`, different question orders on the Mac, canonical prefix reuse
+`A, B, A`, different question orders (`<= 3` on mobile, `<= 9` on Mac,
+[ADR-0066](adr/0066-three-ios-nine-macos-questions.md)), canonical prefix reuse
 repeated cold and warm, eviction and cancellation/restart recovery.
 
 Every fixed case requires zero changed probability bits and zero changed

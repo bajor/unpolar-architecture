@@ -1,6 +1,6 @@
 # M-2026-11-27 experiment 33.5, candidate D: a prebuilt mapped vocabulary
 
-**Experiment:** [33.5](../../33-r1-experiments.md#335-the-capture-tokenizer-beside-the-engine).
+**Experiment:** [33.5](../../33-r1-experiments.md#335-the-capture-tokenizer-beside-the-engine-retired-by-adr-0064).
 Can the handler cut captures to the storage window with the full pico
 vocabulary while `pico-t` is loaded, inside 130 MB?
 
@@ -167,7 +167,7 @@ Two costs that are real and belong elsewhere:
 
 1. **The capture window can be counted in pico tokens without paying 68 MB.**
    The branch
-   [33.5](../../33-r1-experiments.md#335-the-capture-tokenizer-beside-the-engine)
+   [33.5](../../33-r1-experiments.md#335-the-capture-tokenizer-beside-the-engine-retired-by-adr-0064)
    describes, and the owner decision
    [section 18](../../18-risks-and-unknowns.md) records, were both framed by
    run-time tokenization costing 68 MB. Prebuilding removes that cost. What

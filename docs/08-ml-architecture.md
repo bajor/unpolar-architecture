@@ -201,8 +201,10 @@ iCloud Drive or an approved source. Model choices stay on the device where
 they were made and never sync; no sync activates or stops a model (8.10
 rule 6, [ADR-0063](adr/0063-icloud-syncs-only-collected-data.md)).
 Device-specific runtime and quantization compatibility is rechecked before
-local activation. Export, local training and import work without a Premium
-endpoint, account or subscription (REQ-FREE).
+local activation. Compatible model import and standalone `local-training`
+outside the app work without a Premium endpoint, account or subscription
+(REQ-FREE); in-app collection and `TrainingExportSink` require Premium access
+in R2 or later ([ADR-0058](adr/0058-premium-collection-and-training.md)).
 
 ## 8.7 Model release record
 

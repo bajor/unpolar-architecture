@@ -3,6 +3,7 @@ type: ADR
 status: Partly superseded
 supersedes: "0021"
 superseded_by: "0026 (device coverage) and 0032 (the iOS model)"
+amended_by: "0065 (one required mobile floor device: iPad Air M3 or iPhone Air, not both)"
 ---
 # ADR-0023: Support every device; cap model size per platform
 

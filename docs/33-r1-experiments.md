@@ -61,14 +61,14 @@ Legend: --> must finish before; brackets on one line can run in parallel.
 Stage 1   [33.3 pico-t on iPhone]   [33.7 prompt fit, host only]
                |
                v
-Stage 2   [33.4 Safari handler] --> [33.5 capture tokenizer]
+Stage 2   [33.4 Safari handler: PASSED on floor-ipad]  (33.5 retired)
                |
                v
 Stage 3   [33.6 arrival] [33.8 energy] [33.9 lifetime] [33.10 OS builds]
 
-Any time  [33.11 Safari] [33.12 gaming tier] [33.13 Mac pressure]
-          [33.14 entire.com] [33.15 lab] [33.17 beta review]
-          [33.18 redaction] [33.20 CloudKit]
+Any time  [33.11 Safari (R1 subset)] [33.12 gaming tier] [33.13 Mac pressure]
+          [33.15 lab]
+Deferred  [33.14 entire.com] [33.17 beta] [33.18 redaction] [33.20 CloudKit]
 
 When stage 1 or 2 leaves doubt about pico-t: [33.16 Julia-1 on Core ML]
 ```
@@ -85,14 +85,14 @@ alternative for iPhone and iPad.
 | 33.5 | Can capture tokenize beside the engine? | The capture window's unit | Retired ([ADR-0064](adr/0064-architecture-review-hardening.md) decision 7) | Retired: model-independent UTF-8/char window needs no standalone capture tokenizer; historical `M-2026-11-26`/`27` archived |
 | 33.6 | How fast do items arrive while scrolling? | Prefetch, and how many posts the timeout and window let through (ADR-0057) | `floor-mobile` | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.7 | Which window and filter limits fit `n_ctx` 1,024? | Task 026c's bound, filter limits | Mac host | **[measured](measurements/2026-12-09-review-measurements/index.md)**: real Polish 5-answer max fits `1,200` chars at `901/1,024` tokens (`123` headroom); adversarial diacritics overflow (`1,081`), proving exact active-tokenizer fit check at save is mandatory ([ADR-0064](adr/0064-architecture-review-hardening.md)) |
-| 33.8 | What does a 5-minute inference session cost in battery? | The energy budget, the lab method | All three | [part](measurements/2026-11-27-33-8-energy/index.md): floor iPhone only, 30.8 battery points per hour saturated, so about 2.6 for five minutes; unattended capture fails; the iPad and Mac are wired and cannot discharge (2026-11-27) |
-| 33.9 | How long does the handler keep the model? | Reload cost, prefetch | iPhone Air, MacBook Air M4 | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
-| 33.10 | Does the OS build change the readouts? | The preparation stamp | All three | [part](measurements/2026-11-27-floor-iphone/index.md): all three devices ran; no OS build or chip difference moved a readout and the platform did, but that still rests on two-factor pairs, so the clean run this experiment names is not replaced (2026-11-27) |
-| 33.11 | Do the five Safari behaviors of section 6 hold? | Site switches, imported sites | Simulator, iPhone Air, Mac | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
-| 33.12 | Does the gaming-tier key admit the floor iPad? | Store settings before submission | iPad Air M3, iPhone Air | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
-| 33.13 | Does macOS enforce the handler limit under pressure? | The Mac cap, a helper process | MacBook Air M4 | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
-| 33.14 | Can the documents page be read without an Entire account? | The app's documents link | Any, logged out | [part](measurements/2026-11-26-33-14-documents-page/index.md): reads logged out, copy not exercised (2026-11-27) |
-| 33.15 | Can the lab run the release rows unattended? | Release gates, task 017a | Lab Mac and all three | [part](measurements/2026-11-26-section-33-not-run/index.md) |
+| 33.8 | What does a sustained inference session cost in battery? | The energy budget, the lab method | `floor-mobile` + `floor-mac` | [part](measurements/2026-11-27-33-8-energy/index.md): floor iPhone only, 30.8 battery points per hour saturated, so about 2.6 for five minutes; unattended capture fails; the iPad and Mac are wired and cannot discharge (2026-11-27) |
+| 33.9 | How long does the handler keep the model? | Reload cost, prefetch | `floor-mobile`, `floor-mac` | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
+| 33.10 | Does the OS build change the readouts? | The preparation stamp (OS build removed from stamp by ADR-0064) | `floor-mobile`, `floor-mac` | [part](measurements/2026-11-27-floor-iphone/index.md): all three devices ran; no OS build or chip difference moved a readout and the platform did, but that still rests on two-factor pairs, so OS build was dropped from `PreparationStamp` ([ADR-0064](adr/0064-architecture-review-hardening.md)) (2026-11-27) |
+| 33.11 | Do the R1 Safari behaviors of section 6 hold? | Site switches (`optional_host_permissions` deferred to R2) | Simulator, `floor-mobile`, `floor-mac` | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
+| 33.12 | Does the gaming-tier key admit the floor iPad? | Store settings before submission (assigned to card P17) | `floor-ipad` (`floor-mobile`) | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
+| 33.13 | Does macOS enforce the handler limit under pressure? | The Mac cap, a helper process (assigned to card 078) | `floor-mac` | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
+| 33.14 | Can the documents page be read without an Entire account? (Deferred R2) | Imported sites link | Any, logged out | [part](measurements/2026-11-26-33-14-documents-page/index.md): reads logged out, copy not exercised (2026-11-27) |
+| 33.15 | Can the lab run the release rows unattended? | Release gates, tasks 017a / 017b | Lab Mac, `floor-mobile`, `floor-mac` | [part](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.16 | Can Julia-1 run on Core ML in the handler? | A second iOS engine | iPhone Air, iPad Air M3 | [not started](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.17 | Does beta review accept the paste-import screen? | Imported sites in R1 | TestFlight | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.18 | Is redaction fast enough, and what does it detect in Polish? | The redaction budget | iPhone Air | [fail on time, pass on recall](measurements/2026-11-26-33-18-redaction/index.md), confirmed on the floor iPhone at p95 8.24 ms (2026-11-27); data detector only, to run again with handles and names ([ADR-0046](adr/0046-redact-handles-and-names.md)) |
@@ -158,7 +158,13 @@ alternative for iPhone and iPad.
   Running `33.4` on `iPhone Air` is optional under ADR-0065 and no longer
   blocks `ios-decision` qualification.
 
-## 33.5 The capture tokenizer beside the engine
+## 33.5 The capture tokenizer beside the engine (Retired by ADR-0064)
+
+**Retired on 2026-12-09 ([ADR-0064](adr/0064-architecture-review-hardening.md)
+decision 7):** R1 and R2+ capture use a model-independent UTF-8/character
+window (`storage_char_limit: 1,200`, `item_text_byte_cap: 2,400`), so no
+standalone capture tokenizer runs beside the engine. Historical notes below
+remain archived for context.
 
 - **Question.** Can the handler cut captures to the storage window with the
   full pico tokenizer while `pico-t` is loaded, inside 130 MB?
@@ -201,14 +207,16 @@ alternative for iPhone and iPad.
   on the iPad (30.5 item 10). If items arrive faster than that, most scroll past
   undecided, and `classification_cap_per_minute`, the scroll interval and the
   sustained rate are still `null` in `perf/budgets.yaml`.
-- **Method.** A counting-only content script on the owner's iPhone Air that
-  records, per minute, how many items enter the viewport and their dwell times,
-  and nothing else: no text, no identifiers. Three 5-minute sessions per site.
+- **Method.** A counting-only content script on `floor-mobile` (and optional
+  iPhone Air) that records, per minute, how many items enter the viewport and
+  their dwell times, and nothing else: no text, no identifiers. Three 5-minute
+  sessions per site.
 - **Record.** Items per minute and dwell-time percentiles, separately for X
   and Instagram; an X measurement does not qualify Instagram.
-- **Pass.** None. Together with 33.3 it gives the share of items decided before
-  they leave the viewport with the one filter a page asks
-  ([ADR-0045](adr/0045-one-filter-per-domain.md)). Since 2026-12-06 the
+- **Pass.** None. Together with 33.3/33.4 it gives the share of items decided
+  before they leave the viewport with the active domain's questions (up to 3
+  on mobile and up to 9 on macOS,
+  [ADR-0066](adr/0066-three-ios-nine-macos-questions.md)). Since 2026-12-06 the
   owner's target is 5,000 ms per item, with a 5 s timeout, the visible
   posts first, the three posts below the screen right after them and a
   window of up to 10 posts below it
@@ -257,8 +265,10 @@ alternative for iPhone and iPad.
 
 ## 33.8 Energy of a sustained inference session
 
-- **Question.** What does five minutes of inference with ten filters cost in
-  battery on each floor device, and can it be measured without a person?
+- **Question.** What does sustained inference with up to 3 questions on
+  `floor-mobile` (and up to 9 on `floor-mac`,
+  [ADR-0066](adr/0066-three-ios-nine-macos-questions.md)) cost in battery on
+  each required floor device, and can it be measured without a person?
 - **Why.** REQ-EFFICIENCY, and the release tiers need energy rows
   (29.8); Power Profiler reads 0 while charging (29.7).
 - **Method.** The harness loops items at the 33.6 arrival rate on battery,
@@ -298,11 +308,12 @@ alternative for iPhone and iPad.
 
 - **Question.** Does the OS build change the probabilities of a prepared
   artifact?
-- **Why.** The preparation stamp includes the OS build (30.2), so every OS
-  update stops dimming until the user opens the app. If the readouts do not
-  depend on the OS build, the stamp can drop it.
-- **Method.** The same harness build and artifact on the three floor devices,
-  which run three different OS builds (29.5): probabilities on the DEC-01
+- **Why.** Historically the preparation stamp included the OS build (30.2);
+  since [ADR-0064](adr/0064-architecture-review-hardening.md) decision 11,
+  `PreparationStamp` drops `OS build` and `app build number` so routine OS
+  updates do not pause dimming.
+- **Method.** The same harness build and artifact on the floor devices,
+  which run different OS builds (29.5): probabilities on the DEC-01
   fixture prompts.
 - **Record.** The largest difference per device pair.
 - **Pass.** Every difference within MODEL-05's 0.01. The devices also differ in
@@ -314,14 +325,16 @@ alternative for iPhone and iPad.
 
 ## 33.11 The Safari behaviors behind site switches
 
-- **Question.** Do the five behaviors that
+- **Question.** Do the R1 Safari behaviors that
   [section 6](06-plugin-architecture.md#activation-on-a-page) assumes hold: the
   popup on iOS and iPadOS, `permissions.contains` reporting Safari's per-site
-  grant, `optional_host_permissions` with `permissions.request` from the popup,
-  `visibilitychange` on every tab when the user returns to Safari, and content
-  scripts registered at run time surviving a Safari restart?
-- **Method.** A minimal extension on the simulator, the floor iPhone and the
-  floor Mac, with one imported fixture document requesting its host.
+  grant, and `visibilitychange` / `windows.onFocusChanged` / `tabs.onActivated`
+  when the user returns to Safari? (`optional_host_permissions`,
+  `permissions.request`, and `scripting.registerContentScripts` are forbidden in
+  R1 and deferred to R2 imported sites,
+  [ADR-0064](adr/0064-architecture-review-hardening.md) decision 12.)
+- **Method.** A minimal extension on the simulator, `floor-mobile` and
+  `floor-mac` (and imported fixture host only in R2).
 - **Record.** Works or does not, per behavior and platform.
 - **If one does not.** The fallback section 6 lists for it applies, and the
   affected requirement wording changes before the site-switch tasks start.
@@ -365,9 +378,10 @@ alternative for iPhone and iPad.
 
 ## 33.15 An unattended device lab
 
-- **Question.** Can the lab run PERF-01, PERF-02 and the energy rows on the
-  three floor devices with nobody present?
-- **Why.** Tasks 059, 078 and 079 block the release on these rows, and a
+- **Question.** Can the lab run PERF-01, PERF-02 and the energy rows on
+  `floor-mobile` and `floor-mac` ([ADR-0065](adr/0065-single-mobile-floor-device.md))
+  with nobody present?
+- **Why.** Tasks 075, 078 and 079 block the release on these rows, and a
   passcode-protected device stays locked after the nightly reboot of 29.7.
 - **Method.** One scripted overnight run: reboot, check lock state, drive
   Safari with XCUITest with the extension enabled, collect kernel termination
@@ -396,17 +410,21 @@ alternative for iPhone and iPad.
   `pico-t`'s.
 - **If it fails.** Julia-1 stays out, and `pico-t` remains the default.
 
-## 33.17 Beta review of the paste-import screen
+## 33.17 Beta review of the paste-import screen (Deferred to R2)
+
+**Deferred to R2 ([ADR-0055](adr/0055-inference-only-until-dss-2027.md),
+[ADR-0064](adr/0064-architecture-review-hardening.md)):** imported sites and
+`optional_host_permissions` do not ship in R1.
 
 - **Question.** Does Apple's review accept a pasted declarative site document
   that bundled code reads?
-- **Why.** It is an assumption until a review answers it (section 18), and
-  imported sites ship in R1.
+- **Why.** It is an assumption until a review answers it (section 18) before
+  imported sites ship in R2.
 - **Method.** A minimal build with the import screen and review notes that
   describe it, submitted for TestFlight external testing, whose Beta App Review
   is the earliest answer available. Only the App Store submission is final.
-- **If refused.** Imported sites leave R1 and REQ-IMPORTED-SITES is reworded;
-  bundled plugins are unaffected.
+- **If refused.** Imported sites stay out of R2 and REQ-IMPORTED-SITES is
+  reworded; bundled plugins are unaffected.
 
 ## 33.18 Redaction speed and what it finds in Polish
 

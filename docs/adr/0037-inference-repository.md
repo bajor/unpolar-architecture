@@ -2,7 +2,7 @@
 type: ADR
 status: Proposed
 amends: "0019 (all product code in one monorepo), 0022 and 0032 (where the decision runtime lives and, for the Mac, 0022's CPU backend and 0032's rejection of Metal before measurement) and 0036 (where the model import contract lives and what the training repository pins)"
-amended_by: "0052 (what a tag is, how a pin moves and the engine peak as a bound)"
+amended_by: "0052 (what a tag is, how a pin moves and the engine peak as a bound), 0067 (HTTPS XCFramework binary distribution and SwiftPM/entire:// qualification)"
 ---
 # ADR-0037: Inference is its own repository, a decision engine the app plugs in
 

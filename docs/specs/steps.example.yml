@@ -5,7 +5,7 @@ agents:
   queue: linux
 
 steps:
-  - label: ":mag: make check-fast (OWN-01 DEP-01 PURE-01 FMT-01 LINT-01 SIZE-01 GEN-01 SKL-01 HYG-01 MODEL-01 MODEL-04 PERF-03 PERF-04 PERF-05 BUDGET-03 DEV-01 LIC-01 FREE-01 OSS-01 SITE-01 SITE-02 FILTER-02 MODEL-08 REL-01)"
+  - label: ":mag: make check-fast (OWN-01 DEP-01 PURE-01 FMT-01 LINT-01 SIZE-01 GEN-01 SKL-01 HYG-01 MODEL-01 MODEL-04 PERF-03 PERF-04 PERF-05 BUDGET-03 DEV-01 LIC-01 FREE-01 OSS-01 SITE-01 FILTER-02 MODEL-08 REL-01)"
     key: repo-checks
     command: make check-fast
     timeout_in_minutes: 10
@@ -43,7 +43,7 @@ steps:
     if_changed:
       - shared/contracts/**
     steps:
-      - label: "shared-contracts: swift module-check, PII fixtures (TYPE-01 TEST-01 CON-01 PRIV-01)"
+      - label: "shared-contracts: swift module-check (TYPE-01 TEST-01 CON-01)"
         command: make module-check MODULE=shared-contracts LANG=swift
         agents:
           queue: macos
@@ -52,28 +52,9 @@ steps:
         command: make module-check MODULE=shared-contracts LANG=typescript
         timeout_in_minutes: 20
 
-  - group: ":closed_lock_with_key: secure model delivery"
-    key: secure-delivery
-    if_changed:
-      - platform/apple/**
-      - platform/web-extension/**
-      - features/content-filtering/**
-      - features/filter-settings/**
-      - features/model-management/**
-      - shared/contracts/**
-    steps:
-      # DATA-01 (check-training-privacy) runs only in the private R2+ Premium
-      # repository (ADR-0058, ADR-0064).
-      - label: "delivery contracts (CON-02)"
-        command: make check-delivery-contracts
-        agents:
-          queue: macos
-        timeout_in_minutes: 20
-      - label: "Apple transport, model trust and installation (SEC-02 MODEL-06 MODEL-07)"
-        command: make check-transfer-security check-model-trust check-model-install
-        agents:
-          queue: macos
-        timeout_in_minutes: 30
+  # R2+ secure model delivery (CON-02, SEC-02, MODEL-06, MODEL-07) and
+  # DATA-01 (check-training-privacy) are excluded from the R1 PR pipeline
+  # (ADR-0055, ADR-0058, ADR-0064).
 
   # FORM-01 and MUT-01 run in nightly.example.yml (ADR-0064), not on every PR.
   - group: ":gear: model-management"
@@ -111,7 +92,7 @@ steps:
       - features/filter-settings/**
       - shared/contracts/**
     steps:
-      - label: "filter-settings: swift module-check, filter definitions, transitions and configuration merge (TYPE-01 TEST-01 PROP-01 SITE-01 SITE-02 FILTER-01 CFG-01)"
+      - label: "filter-settings: swift module-check, filter definitions and transitions (TYPE-01 TEST-01 PROP-01 SITE-01 FILTER-01)"
         command: make module-check MODULE=filter-settings LANG=swift
         agents:
           queue: macos
@@ -135,7 +116,7 @@ steps:
           queue: macos
         timeout_in_minutes: 20
         artifact_paths: "build/results/content-filtering/**/*"
-      - label: "content-filtering: typescript module-check, bundled site plugins (x, instagram) and fixtures (TYPE-01 TEST-01 PROP-01 PERF-06 SITE-01 SITE-02)"
+      - label: "content-filtering: typescript module-check, bundled site plugins (x, instagram) and fixtures (TYPE-01 TEST-01 PROP-01 PERF-06 SITE-01)"
         command: make module-check MODULE=content-filtering LANG=typescript
         timeout_in_minutes: 20
         artifact_paths: "build/results/content-filtering/**/*"
@@ -154,7 +135,7 @@ steps:
       - features/filter-settings/**
       - shared/contracts/**
     steps:
-      - label: "platform-web-extension: typescript module-check, bundled site plugin host and native requests (TYPE-01 TEST-01 SITE-02)"
+      - label: "platform-web-extension: typescript module-check, bundled site plugin host and native requests (TYPE-01 TEST-01)"
         command: make module-check MODULE=platform-web-extension LANG=typescript
         timeout_in_minutes: 20
 

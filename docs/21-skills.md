@@ -80,6 +80,7 @@ From the current `bajor/skills` catalog. Each is copied as-is.
 | `blast-radius` | Find what a change can break beyond the diff; complements `make impact` |
 | `correct` | Turn a repeated agent mistake into a check, type or lint |
 | `test-unit-review` | Audit new tests for redundancy and wrong scope |
+| `simplicity-and-reuse` | Audit new/changed code for over-engineering, duplication, readability, and long/nested functions (task P00; absorbed P06) |
 | `typescript-best-practices` | TypeScript in site plugins and the web extension |
 | `statechart` | TLA+ checking for activation and capture state machines (FORM-01) |
 | `create-verification-skill` | Generate local verification skills once their real access paths exist: `verify-unpolar` and the R1 `perf-check` qualification in task P09; the per-repository `architecture-diagram` skills (tasks P03b and 066d in R1; 036b and 066e deferred to R2+) and the `metrics-history` skills (task 069a in R1; 066f deferred to R2+) |
@@ -107,23 +108,27 @@ would crowd agent context), personal and unrelated skills, and
 | [`model-artifact-check`](../agents/unpolar/.agents/skills/model-artifact-check/SKILL.md) (draft) | Validate a bundled default or release candidate (a basal model, a fused model or a derived model) through the pinned `decisions check`: export rules, MODEL-01, MODEL-04, DEC-01, DEC-02, MODEL-05, then LIC-01 and the load increment against the ledger |
 | [`handler-limit-probe`](../agents/unpolar/.agents/skills/handler-limit-probe/SKILL.md) (draft) | Re-measure the handler limit and memory charging after an OS update or on a new device class; check caps against 70% of the limit |
 | `safari-extension-debug` | Attach to the extension process, read logs, reproduce message-path failures |
-| `architecture-diagram` | Regenerate `docs/architecture/diagrams/architecture.svg` from the build manifests and commit the updated diagram in the same change when it differs (DIAG-01); task P03b creates it with `create-verification-skill` |
-| `perf-report` | Report the performance of each push in `github.com/bajor/unpolar-performance` under `reports/unpolar/`, listed at <https://bajor.github.io/unpolar-performance/raporty.html>, and no other value: every value of the `perf-check` records the push added, with its delta, regressions and improvements, and the story behind them: what each commit changed and why each regression and improvement happened (PERF-12). Task P03c writes it after task P01a gives `unpolar-performance` one report chain per repository |
+| `architecture-diagram` | Advisory/nightly ([ADR-0064](adr/0064-architecture-review-hardening.md)): regenerate `docs/architecture/diagrams/architecture.svg` from the build manifests (DIAG-01); task P03b creates it with `create-verification-skill` |
+| `perf-report` | Advisory/weekly ([ADR-0064](adr/0064-architecture-review-hardening.md)): report performance changes in `github.com/bajor/unpolar-performance` under `reports/unpolar/`, listed at <https://bajor.github.io/unpolar-performance/raporty.html>, with commit deltas and explanations (PERF-12). Task P03c writes it after task P01a |
 
 The inference repository (and, once created in R2+, the training and sites
 repositories) keep their own local skills under their own `.agents/skills/`, by
-these same rules, and vendor generic skills with their own locks. Each also
-holds its own `architecture-diagram` skill over its own manifests and
-`docs/diagrams/` (task 066d in R1; 036b and 066e deferred to R2+), and the
-inference repository (plus training in R2+) holds a `metrics-history` skill
-recording the current metrics with the UTC time and the measured commit on
-`main`, nightly, release and `perf/*` builds (HIST-01, task 069a in R1; 066f
-deferred to R2+; [ADR-0064](adr/0064-architecture-review-hardening.md)), and a
-`perf-report` skill reporting that history's values, and the commits behind
-them, in `unpolar-performance` (PERF-12, task 066g in R1; 066h deferred to
-R2+); the sites repository has none, because it has no performance source. No
-local skill is shared between repositories: each is application-specific to the
-repository that holds it
+these same rules, and vendor generic skills with their own locks.
+`et/unpolar/unpolar-architecture` stays permanently alive as the project
+orchestrator ([ADR-0067](adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md))
+and holds its own local skills (`implement-next-r1-ticket` and
+`verify-unpolar-architecture`). Each code repository also holds its own
+advisory `architecture-diagram` skill over its own manifests and `docs/diagrams/`
+(task 066d in R1; 036b and 066e deferred to R2+), and the inference repository
+(plus training in R2+) holds a `metrics-history` skill recording metrics with
+the UTC time and measured commit on `main`, nightly, release and `perf/*`
+builds (HIST-01, task 069a in R1; 066f deferred to R2+;
+[ADR-0064](adr/0064-architecture-review-hardening.md)), and an advisory/weekly
+`perf-report` skill reporting that history's values and commits in
+`unpolar-performance` (PERF-12, task 066g in R1; 066h deferred to R2+); the
+sites repository has none, because it has no performance source. No local skill
+is shared between repositories: each is application-specific to the repository
+that holds it
 ([ADR-0036](adr/0036-separate-training-repository.md),
 [ADR-0037](adr/0037-inference-repository.md)). The inference repository's
 harness procedure for engine measurements belongs to it, not to this

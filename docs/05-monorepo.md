@@ -23,11 +23,11 @@ has one answer everywhere. Decision record: [ADR-0019](adr/0019-product-monorepo
 
 | Repository | Host | Purpose | Agent instructions |
 |---|---|---|---|
-| `unpolar` | Entire, `et/unpolar/unpolar` | Product: Apple app, Safari extension, the bundled R1 site plugins (`x` and `instagram` under `features/content-filtering/sites/`, [ADR-0062](adr/0062-r1-bundles-x-and-instagram.md), [ADR-0064](adr/0064-architecture-review-hardening.md)), contracts, perf harness, repo tooling, app-specific skills and pipelines. Pins `unpolar-inference` by tag in `Package.resolved`. No decision runtime, no model import contract and no training code | [root template](../agents/unpolar/AGENTS.md) plus nested templates |
+| `unpolar` | Entire, `et/unpolar/unpolar` | Product: Apple app, Safari extension, the bundled R1 site plugins (`x` and `instagram` under `features/content-filtering/sites/`, [ADR-0062](adr/0062-r1-bundles-x-and-instagram.md), [ADR-0064](adr/0064-architecture-review-hardening.md)), contracts, perf harness, repo tooling, app-specific skills and pipelines. Pins `unpolar-inference` by tag in `Package.resolved` (or `.deps/` + `decisionkit.lock.json` if `entire://` requires fetch-engine fallback, [ADR-0067](adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)) and pins `unpolar-architecture` by SHA in `architecture.lock.json` (`docs/architecture/` synced read-only). No decision runtime, no model import contract and no training code | [root template](../agents/unpolar/AGENTS.md) plus nested templates |
 | `unpolar-sites` | Entire, `et/unpolar/unpolar-sites` (deferred to R2, [ADR-0064](adr/0064-architecture-review-hardening.md)) | Folded into `et/unpolar/unpolar` for R1 to eliminate multi-repo lock/CI duplication for two plugins; extracted in R2 only if imported-site document publishing (`ADR-0035`, `ADR-0038`) needs an independent public repository | [template](../agents/unpolar-sites/AGENTS.md) |
 | `unpolar-inference` | Entire, `et/unpolar/unpolar-inference` | The decision engine for iOS and macOS as the Swift package `DecisionKit` (`DecisionContract`, `ModelAdmission`, `BasalRuntime` over the pinned llama.cpp source, `ModelPreparation`), the versioned model import contract in `contract/` with the profile caps, envelopes and engine ledger, the `decisions` command for macOS, and the device harness `bench/` with the engine's measurement records. Publishes a DecisionKit release from every green `main`, a contract raise as a MAJOR (MODEL-08, REL-02) ([ADR-0037](adr/0037-inference-repository.md), [ADR-0052](adr/0052-engine-releases-flow-into-the-app.md)) | [template](../agents/unpolar-inference/AGENTS.md) |
 | `unpolar-training` | Entire, `et/unpolar/unpolar-training` | The open-source training framework, `local-training`: `scrub`, `cluster`, `train`, `derive`, `measure`, `check`, `package`, their fixtures, guide and pipelines. Pins `unpolar-inference` in `model-import.lock.json` and runs its checks (MODEL-08, TOOL-01), and pins the product commit whose REQ table it is checked against, and from R2 whose redactor and dataset schema it uses, in `product.lock.json`. From R2 or later, an implementation dependency of Premium; no free product training workflow ([ADR-0036](adr/0036-separate-training-repository.md)). **Deferred, 2026-12-06:** not created before the owner's talk in June 2027, and the R1 iOS default is produced in `unpolar-inference` instead ([ADR-0055](adr/0055-inference-only-until-dss-2027.md)) | [template](../agents/unpolar-training/AGENTS.md) |
-| `unpolar-architecture` | Entire, `et/unpolar/unpolar-architecture` | This repository. Architecture under review. Moves to `unpolar/docs/architecture/` in bootstrap PR [1/8], then is archived read-only | [AGENTS.md](../AGENTS.md) |
+| `unpolar-architecture` | Entire, `et/unpolar/unpolar-architecture` | Live project-wide architecture orchestrator ([ADR-0067](adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)): holds architecture docs (`docs/`), ADRs, `REQ-*` table (`docs/02`), specs, agent templates, cross-repo backlogs (`r1-delivery`, `r2-delivery`, `optimization-delivery`), `HANDOFF.md`, and orchestration/verification skills. Never archived; `unpolar` syncs read-only reference files via `architecture.lock.json` | [AGENTS.md](../AGENTS.md) |
 | `unpolar-premium` | Entire, `et/unpolar/unpolar-premium`, private | All Premium product code from R2 or later, closed: collection controls (closed TypeScript extension plugin package), capture storage/sync, export, StoreKit 2 JWS entitlement verification, the service (ingest, orchestration, managed compute, delivery, billing) and the in-app Premium Swift package plus entitlements overlay ([ADR-0027](adr/0027-free-app-closed-premium-service.md), [ADR-0064](adr/0064-architecture-review-hardening.md)). Assembles the R2+ App Store freemium build from a public release tag. Runs the public training and derivation pipeline pinned by tag. Not created until Premium is built | Its own AGENTS.md |
 | `skills` | GitHub, `github.com/bajor/skills` | Source of truth for generic skills. Copied into `unpolar` with a lock file | Its own repository policy |
 | `buildkite-pipelines` | GitHub, `github.com/bajor/buildkite-pipelines` | Generic Buildkite plugin checks (secrets, repository hygiene). Pinned by tag | Its own repository policy |
@@ -41,16 +41,19 @@ with plain `git clone`, and Entire requires authentication even for public
 repositories (stated in the `buildkite-pipelines` README). The skills
 distribution rules are in [section 21](21-skills.md).
 
-Why the architecture moves into the monorepo: requirement IDs in
-[section 2](02-product-business-architecture.md) are checked against tests by the
-traceability gate (TRACE-01 in [section 20](20-enforcement.md)). The check is a
-local file read when both live in one tree. Across repositories it needs a pinned
-cross-repository fetch and can silently test against an old requirement set.
-The repositories outside the monorepo pay that cost explicitly. This
-repository's TRACE-01 reads the REQ tags of `unpolar-inference` at the
-revision `Package.resolved` pins (and, once extracted in R2+, `unpolar-sites`
-at the revision `pnpm-lock.yaml` pins) and checks them against its own REQ
-table, so neither needs a product pin
+Why the architecture stays in `unpolar-architecture` and syncs read-only into `unpolar`:
+`et/unpolar/unpolar-architecture` stays permanently alive as the high-level
+orchestrator across repositories ([ADR-0067](adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)),
+while requirement IDs in [section 2](02-product-business-architecture.md) and
+website/legal files must be readable offline by `TRACE-01` and `WEB-01` inside
+`et/unpolar/unpolar`. `et/unpolar/unpolar` pins `et/unpolar/unpolar-architecture`
+by commit SHA in protected `architecture.lock.json` and syncs the read-only
+reference copy under `docs/architecture/` via `tools/repo sync-architecture`
+(verified by `GEN-01`), never editing architecture source inside `unpolar`.
+For repositories outside the monorepo, `TRACE-01` reads the REQ tags of
+`unpolar-inference` at the revision `Package.resolved` pins (and, once extracted
+in R2+, `unpolar-sites` at the revision `pnpm-lock.yaml` pins) and checks them
+against its own REQ table, so neither needs a product pin
 ([ADR-0037](adr/0037-inference-repository.md),
 [ADR-0038](adr/0038-site-plugins-repository.md),
 [ADR-0064](adr/0064-architecture-review-hardening.md)). `unpolar-training`, which this
@@ -117,7 +120,7 @@ from the pinned `plugin.json` files (GEN-01) and reruns the Safari journeys.
 [agents/unpolar-sites/AGENTS.md](../agents/unpolar-sites/AGENTS.md).
 **CI cost:** its build runs plugin and engine fixture tests without a browser;
 the Safari journeys stay here
-([section 20.9](20-enforcement.md#209-the-sites-repository),
+([section 20.9](20-enforcement.md#209-the-sites-repository-deferred-to-r2-by-adr-0064),
 [ADR-0038](adr/0038-site-plugins-repository.md)).
 
 ## 5.3 Layout
@@ -133,13 +136,16 @@ unpolar/
   package.json  pnpm-workspace.yaml   TypeScript workspace
   pyproject.toml  uv.lock        Python workspace (tooling deps only)
   skills.lock.json               pinned copies of generic skills
-  docs/architecture/             this repository's content after PR [1/8]
+  architecture.lock.json         pinned SHA of unpolar-architecture (ADR-0067)
+  docs/architecture/             read-only synced copy of unpolar-architecture
   features/<id>/
     swift/{Domain,Application,Adapters,UI,Composition,Tests}
     ts/{src,test}                only when the feature has browser code;
                                  content-filtering's holds the plugin host
     fixtures/
-  platform/apple/                Xcode project: app and Safari extension
+  platform/apple/shared/         shared Apple platform files (disjoint root)
+  platform/apple/ios/            iOS/iPadOS app and Safari extension
+  platform/apple/macos/          macOS app and Safari extension
   platform/web-extension/        manifest, background, content and popup entries
   shared/contracts/              message schemas, golden fixtures, the site
                                  catalog generated from the pinned plugins

@@ -113,13 +113,13 @@ authoritative; this page is a short reminder.
 | Generic skill | Reusable agent workflow whose source is `github.com/bajor/skills`, copied with a lock. Section 21. |
 | Local skill | Application-specific workflow that exists only in the product repository. Section 21.5. |
 | Trail and change | Entire project work item and one repository branch in it; provenance, not proof. Section 17. |
-| Follow-up card | Card `<ID>-bdd` of the R1 backlog: after task `<ID>` merges, it writes and runs Gherkin scenarios showing the task behaves as intended and is coherent with the architecture; the [order](../r1-delivery/bdd-follow-ups.md#order) sets which cards wait for it. [Follow-up protocol](../r1-delivery/bdd-follow-ups.md), BDD-01. |
+| Inline behavioral spec | Companion `<ID>-bdd` spec (or inline behavioral test section) of an active R1 card (`ADR-0064`): defines native Swift Testing (`@Test`), Vitest and XCUITest scenarios implemented inside that card's own PR; [order](../r1-delivery/bdd-follow-ups.md#order-and-execution). [Follow-up protocol](../r1-delivery/bdd-follow-ups.md), BDD-01. |
 
 ## Abbreviations and tools
 
 | Term | Meaning and authoritative section |
 |---|---|
-| BDD, Gherkin | Behavior-driven development: behavior written as scenarios that run as tests. Gherkin is its plain-text scenario language of Given, When and Then steps. [Follow-up protocol](../r1-delivery/bdd-follow-ups.md). |
+| BDD | Behavior-driven development: behavior written as `B*`/`A*` scenarios implemented as native Swift Testing (`@Test`), Vitest and XCUITest tests (`ADR-0064`). [Follow-up protocol](../r1-delivery/bdd-follow-ups.md). |
 | CI/CD | Continuous integration and continuous delivery: automated checks and authorized release workflows; Buildkite. Section 24. |
 | IPC | Interprocess communication on the device, such as Safari JavaScript to the native extension; not an upload. Section 3. |
 | MCP | Model Context Protocol; Apple's official Xcode access is `xcrun mcpbridge`. Section 22.1. |

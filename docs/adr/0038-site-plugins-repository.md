@@ -155,7 +155,7 @@ Rejected:
 - ADR-0035 item 8 is decided, the engine moves to the sites repository, and the
   import preview's statement changes; REQ-IMPORTED-SITES is reworded to match.
 - The gate catalog gains stage `S` and
-  [section 20.9](../20-enforcement.md#209-the-sites-repository). Plugin and
+  [section 20.9](../20-enforcement.md#209-the-sites-repository-deferred-to-r2-by-adr-0064). Plugin and
   engine fixture tests, the document validator's fixtures and the published
   documents' checks run there; the host cases of SITE-01, SITE-02, PERF-04,
   PERF-06 and PAIR-01, GEN-01 and the Safari journeys (SMK-01) stay here.

@@ -24,8 +24,8 @@ section 29.8. The `make` targets are proposed in bootstrap PR [4/8].
 ## Engine benchmark (PERF-01, MODEL-05 on device)
 
 ```text
-# devices: one required mobile device (floor-ipad or floor-iphone -> floor-mobile,
-# ADR-0065) plus floor-mac (perf/budgets.yaml)
+# devices: one required mobile device (floor-ipad or floor-iphone ->
+# floor-mobile, ADR-0065) plus floor-mac (perf/budgets.yaml)
 for device in required_devices():
   if os_build(device) != budgets.devices[device].os_build:
     BLOCK("run handler-limit-probe first")
@@ -56,12 +56,16 @@ network, A/B against the extension's own pause setting. Record frame gaps over
 the threshold, handler relaunches per minute, items classified and peak
 footprint. Energy only on battery over wireless debugging.
 
-## Sustained run (release tier)
+## Sustained runs (release tier)
 
-On battery: 300 s of continuous items at the profile's default settings, each
-asked one fixture filter, the one filter a page asks per item. Record items per
-second per 30 s window, thermal state transitions and battery level at start
-and end (architecture section 30.9 item 4).
+On battery over wireless debugging:
+1. `300 s` continuous scroll/latency run (`sustained_run`), asking up to **3**
+   questions on `floor-mobile` and up to **9** on `floor-mac` (`ADR-0066`).
+   Record items per second per `30 s` window and thermal state transitions.
+2. `2,100 s` (35-minute) battery drain run (`sustained_battery_run`) at real
+   scroll arrival rate so at least two `UIDevice.batteryLevel` 5-point steps
+   are observed, recording start/end battery and thermal state
+   (`docs/architecture/29-device-performance.md` section 29.7, `30.9` item 4).
 
 ## Outputs
 

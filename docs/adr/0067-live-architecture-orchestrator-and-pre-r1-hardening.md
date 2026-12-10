@@ -1,0 +1,129 @@
+---
+type: ADR
+status: Accepted
+amends: "0019, 0037, 0052, 0064 and 0065 (live unpolar-architecture orchestrator, binary/SPM distribution, R1 starter library and storage bounds, split device-lab readiness)"
+---
+# ADR-0067: Live architecture orchestrator, binary/SPM distribution, and pre-R1 hardening
+
+## Context
+
+A final pre-implementation review of the entire R1 architecture, specs, agent
+guides, and 264 backlog cards on 2026-12-10 UTC identified remaining execution
+walls across repository lifecycle, artifact distribution, unowned defaults, and
+critical-path ordering:
+
+1. Archiving `et/unpolar/unpolar-architecture` after `P01` would break
+   cross-repository orchestration (`implement-next-r1-ticket`, `HANDOFF.md`,
+   Group A cards `001`/`003`/`005`, R2, and optimization backlogs). The owner
+   decided on 2026-12-10 UTC to keep `unpolar-architecture` permanently alive as
+   the project-wide high-level orchestrator while implementation lives in each
+   target repository, and to require a project-local verification skill before
+   every push to `unpolar-architecture`.
+2. `069`/`078b`/`072a` relied on committing or SwiftPM-resolving compiled
+   `llama.cpp` XCFrameworks over `entire://` without specifying an `https://`
+   binary host or qualifying Xcode/SwiftPM under `git-remote-entire`, while
+   `071a` invoked `decisions check` before `072a` pinned `DecisionKit` and
+   before `pico-t` had an immutable HTTPS download host.
+3. `026c` left `storage_char_limit` and `item_text_byte_cap` as `null` despite
+   completed `M-2026-12-09` measurements, and `30.7`/`074` waited on an
+   undecided starter library wording.
+4. Self-hosted Buildkite `device-lab` worker provisioning (`017a`), `P00a`
+   Apple skill migration, `perf/budgets.yaml` creation (`018`), disjoint Apple
+   module paths (`P02`), and serial ordering of `025`/`P03b`/`P06`/`P10`–`P12`/
+   `069a`/`073` created avoidable critical-path stalls.
+
+## Decision
+
+1. **Live architecture orchestrator [owner decision, 2026-12-10].**
+   - `et/unpolar/unpolar-architecture` is **never archived**. It remains
+     permanently active as the project-wide orchestrator holding architecture
+     documents (`docs/`), ADRs (`docs/adr/`), the authoritative `REQ-*` table
+     (`docs/02`), machine-readable reference specs (`docs/specs/`), agent
+     templates (`agents/`), cross-repository backlogs (`docs/r1-delivery/`,
+     `docs/r2-delivery/`, `docs/optimization-delivery/`), `HANDOFF.md`, and
+     orchestration/verification skills (`.agents/skills/`).
+   - Product, engine, website, and performance implementation happens in each
+     target repository (`et/unpolar/unpolar`, `et/unpolar/unpolar-inference`,
+     `github.com/bajor/*`).
+   - Architecture-only delivery cards (`001`, `003`, `005`, `026c`) target
+     `repository: et/unpolar/unpolar-architecture`.
+   - `et/unpolar/unpolar` pins `et/unpolar/unpolar-architecture` by exact commit
+     SHA in a protected `architecture.lock.json` and syncs the read-only
+     reference snapshot needed offline by `TRACE-01` and `WEB-01` under
+     `docs/architecture/` via `tools/repo sync-architecture` (verified by
+     `GEN-01`; never edited directly in `et/unpolar/unpolar`).
+
+2. **Pre-push verification skill gate [owner decision, 2026-12-10].**
+   - `unpolar-architecture` ships the project-local verification skill
+     `.agents/skills/verify-unpolar-architecture/` (following
+     `create-verification-skill`), backed by
+     `scripts/verify_architecture.py` and a qualitative diff wall-check.
+   - Root `AGENTS.md` mandates running `verify-unpolar-architecture` before
+     every push.
+
+3. **Binary XCFramework, SwiftPM, and `pico-t` distribution (`066c`, `069`, `071`, `078b`, `071a`, `072a`) [design choice].**
+   - Compiled `llama.cpp` XCFrameworks from `069` (`15–40 MiB`) are never
+     committed to git (`HYG-01`). `078b` packages zipped XCFrameworks with
+     SHA-256 checksums to an immutable `https://` release store (for example
+     GitHub Releases on `github.com/bajor/unpolar-inference-releases`), and
+     `Package.swift` references `.binaryTarget(url:, checksum:)`.
+   - `066c` qualifies `swift package resolve` and
+     `xcodebuild -resolvePackageDependencies` against
+     `et/unpolar/unpolar-inference` (local and Buildkite `macos` queue). If
+     `entire://` fails under Xcode's sanitized `PATH`, `078b` mirrors release
+     tags read-only to `github.com/bajor/unpolar-inference-releases` (or
+     `tools/repo fetch-engine` clones the pinned tag via `entire` into
+     `.deps/` under a protected `decisionkit.lock.json`).
+   - `071` both derives and publishes `pico-t` (plus its derivation record and
+     trimmed tokenizer) to an immutable `https://` host (such as a public
+     Hugging Face model repository alongside `Remek/basal-omni-pico-GGUF` or a
+     GitHub Release asset `<= 2 GB`) and adds `fetch-model` in
+     `unpolar-inference` so `078`/`078a` fetch `pico` and `pico-t` by SHA-256.
+   - `071a` fetches and verifies SHA-256 and `LIC-01`, packages
+     `UnpolarBundledModel.framework` with `Embed & Sign` on `.app` only,
+     `Do Not Embed` + `@rpath` (`@executable_path/../../Frameworks` on iOS/iPadOS;
+     `@executable_path/../../../../Frameworks` on macOS) on `.appex`, a real
+     Mach-O `BundledModelMarker` stub, and an `ITMS-90206` nested-framework
+     check in `make model-size-built`. Wiring `decisions check` moves to `072a`
+     when `DecisionKit` is pinned.
+
+4. **Locked R1 storage bounds and EN/PL starter library defaults (`026c`, `074`, `30.7`) [design choice from `M-2026-12-09`].**
+   - `docs/specs/budgets.example.yaml` locks `storage_char_limit: 1200` and
+     `item_text_byte_cap: 2400` (`cites: M-2026-12-09`: 901/1,024 `pico-t`
+     tokens on a max Polish 5-answer filter), paired with exact `PromptFitPort`
+     validation at filter save (`ADR-0064`).
+   - [Section 30.7](../30-inference-placement.md#307-fitness-for-the-task)
+     defines 3 editable EN/PL starter templates (Political outrage,
+     Promotional/sponsored push, Hostile/abusive replies) with 2–3 answers,
+     default dim switches, and threshold `0.80` so `074` never stalls; Group A
+     `026c` confirms or tunes them.
+
+5. **Unblocked R1 DAG and critical path [design choice].**
+   - Split device-lab readiness into `017a` (local Mac + iPad Air M3
+     `devicectl` + shared OS lockfile) and `017b` (self-hosted Buildkite
+     `device-lab`/`release` workers, gating only CI `device-lab` steps, `P17`,
+     `078a`, `079`, and `063`).
+   - Add Day-1 `P00a` (`github.com/bajor/skills`: migrate the 4 Apple skills
+     from `bajor/tools-configs` PRs #86/#91/#92) so `P03` is unblocked.
+   - Withdraw `P06` and `P06-bdd` (`status: Withdrawn`), folding concise
+     readability checks into `P00` (`simplicity-and-reuse`).
+   - Make Apple module roots disjoint in `P02` (`platform/apple/shared/`,
+     `platform/apple/ios/`, `platform/apple/macos/`) and assign initial
+     `perf/budgets.yaml` and `perf/memory-ledger.yaml` creation to `018`.
+   - Move Group A (`001` -> `003` -> `005` -> `026c`) into
+     `et/unpolar/unpolar-architecture` off Group P's serial chain; move `P03b`,
+     `P10`–`P12`, and nightly `025` off the blocking foundation chain; move
+     `069a` after `071`; move PSL/`RegistrableDomain` into `073`.
+
+## Consequences
+
+- `unpolar-architecture` remains the permanent orchestrator across R1,
+  optimization (`docs/34`), and R2; `implement-next-r1-ticket` and `HANDOFF.md`
+  never lose their canonical tracking home after `P01`.
+- Every active R1 requirement (`REQ-CONFIG-SYNC` in `057`/`063`;
+  `REQ-MODEL-CHOICE` in `071a`/`072a`/`063`), `30.9` pre-submission check
+  (`33.12` in `P17`, `WINDOW_ID_NONE` + concurrent native messaging in `023`,
+  `2,100 s` battery run in `079`), and website rebuild after `062`/`063` has an
+  explicit card owner.
+- Pre-push verification in `unpolar-architecture` catches broken links/anchors,
+  stale specs, DAG inversions, and ADR regressions before publication.

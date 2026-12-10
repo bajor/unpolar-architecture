@@ -1,12 +1,18 @@
-# AGENTS.md: et/unpolar/unpolar-sites
+# AGENTS.md: et/unpolar/unpolar-sites (Deferred to R2 by ADR-0064)
 
-This repository holds unpolar's site plugins and published site documents
+> **Deferred to R2 ([ADR-0064](../../docs/adr/0064-architecture-review-hardening.md)):**
+> For R1, the two bundled site plugins (`x` and `instagram`) live directly inside
+> `et/unpolar/unpolar` under `features/content-filtering/sites/`. A separate
+> `et/unpolar/unpolar-sites` repository is created in R2 only if imported-site
+> document publishing needs an independent public repository.
+
+This template covers unpolar's site plugins and published site documents
 (architecture section 6, ADR-0038): the `SitePlugin` contract, the bundled
 plugins with their `plugin.json`, the site-document format with its validator,
 conformance fixtures and engine, and the documents in `documents/` that the
-app links to on entire.com. The product pins a tag of it in `pnpm-lock.yaml`
-and builds the plugins into its signed extension; this repository depends on
-no other unpolar repository. It ships in R1.
+app links to on entire.com. Once extracted in R2+, the product pins a tag of it
+in `pnpm-lock.yaml` and builds the plugins into its signed extension; this
+repository depends on no other unpolar repository.
 
 - TypeScript `strict` with `noUncheckedIndexedAccess` and
   `exactOptionalPropertyTypes`; ESLint strict-type-checked with
@@ -14,7 +20,8 @@ no other unpolar repository. It ships in R1.
 - A plugin supplies DOM knowledge only, through the `SitePlugin` contract:
   page matching, which elements are items, each item's bounded text, its
   identity and revision, a snapshot hook for virtualized elements, and the
-  anchors where the host dims an item and places its minus control. Never add
+  anchors where the host dims an item and (in R2+ Premium) places its minus
+  control. Never add
   messaging, storage, presentation, inference, settings or timing logic to a
   plugin; the product's host owns all of it (ADR-0038).
 - Bound extraction to the item text byte cap before building a large string.
@@ -39,12 +46,14 @@ no other unpolar repository. It ships in R1.
   filters (REQ-AGENCY).
 - Fixtures are synthetic DOM. Never commit captured page text, real posts,
   screenshots of real accounts or user content.
-- Write no comments of any kind, including TODO and lint suppressions. Tag
+- Never write inline lint or type suppressions (`eslint-disable`, `LINT-01`,
+  replacing `CMT-01` per ADR-0064); keep comments brief and limited to
+  non-obvious invariants or `ponytail` markers. Tag
   every test that covers a requirement with its REQ ID; the product's TRACE-01
   reads those tags at the pinned commit.
 - Before any push, run every verification skill in `.agents/skills/`. The
-  `architecture-diagram` skill re-renders `docs/diagrams/architecture.svg`
-  from the workspace manifests; commit the regenerated diagram in the same
-  change when it differs (DIAG-01). Never hand-edit the SVG.
+  advisory `architecture-diagram` skill re-renders
+  `docs/diagrams/architecture.svg` from the workspace manifests when run on
+  demand or nightly (`DIAG-01`, ADR-0064). Never hand-edit the SVG.
 - Report what you did not verify. The Safari journeys run in the product, so a
   plugin change is not verified in Safari until the product moves its pin.

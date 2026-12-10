@@ -98,6 +98,10 @@ REL-01; never import later-release modules to implement an earlier milestone.
   Fix the code, or stop and report the conflict.
 - Generic skills in `.agents/skills/` are pinned copies. Do not edit them; change
   them in `github.com/bajor/skills` and run `make skills-sync`.
+- `et/unpolar/unpolar-architecture` stays permanently alive as the project
+  orchestrator (ADR-0067). `architecture.lock.json` pins its exact commit SHA,
+  and `tools/repo sync-architecture` refreshes `docs/architecture/` read-only
+  for `TRACE-01` and `WEB-01`; never edit `docs/architecture/` directly here.
 
 ## Performance is correctness
 

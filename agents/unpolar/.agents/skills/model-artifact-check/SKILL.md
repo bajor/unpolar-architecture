@@ -63,8 +63,9 @@ never reimplement it.
    for prompt in fixtures:
      p = readout(artifact, prompt)          # calibrated, one option order
      require all(isfinite(x) for x in p)
-     if artifact.kind == "trim" and uses_only_kept_merges(prompt):
-       require max_abs_diff(p, readout(parent, prompt)) <= 0.01
+     if artifact.kind == "trim":
+       require max_abs_diff(readout_from_identical_pieces(artifact, prompt),
+                            readout(parent, prompt)) <= 0.01  # MODEL-05
      if envelope.state_reuse != "none":
        require max_abs_diff(readout_reused_state(artifact, prompt), p) <= 0.01
    ```

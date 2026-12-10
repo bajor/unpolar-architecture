@@ -6,8 +6,9 @@ status: Proposed
 
 **[user requirement, 2026-12-06]** After R1 the project has one job until the
 Data Science Summit AI Edition talk in June 2027: understand the decision
-engine and make it faster and leaner on the floor iPhone, inside the device
-limits, with every step decided by a measurement
+inference and make it faster and leaner on `floor-mobile` (and optional
+`floor-iphone`), inside the device limits, with every step decided by a
+measurement
 ([ADR-0055](adr/0055-inference-only-until-dss-2027.md)). This section owns the
 program: the limits, the metrics, the baseline, the rules for an experiment,
 the leads, the decision between patching llama.cpp and writing an engine, and
@@ -109,9 +110,10 @@ Read with the cost model `item_ms = state_prefill(S) + N × c`
    the predicted M1, M2 and M3 and the observation that would refute the
    hypothesis. A result is read against that prediction, and the gap between
    them is part of the result.
-3. **The floor iPhone first.** It is the slowest device and the one with the
-   tightest memory (29.5). iPad and Mac rows follow when the change reaches
-   their builds.
+3. **Tightest mobile floor first.** Experiments target `floor-mobile` (active
+   `iPad Air M3` or optional `iPhone Air`, which has the tightest headroom;
+   [ADR-0065](adr/0065-single-mobile-floor-device.md)). Mac rows follow when
+   the change reaches its build.
 4. **Adoption [design choice].** The owner adopts a change when M1 or M2
    improves beyond its noise threshold, no metric regresses beyond its
    threshold, and M3 stays within 0.01 of the stock engine. The gates below
@@ -139,10 +141,11 @@ measures it.
    BLAS backend converts the whole Q8_0 weight matrix to F32 in its work
    buffer before each `cblas_sgemm`, on `std::async` threads
    ([`ggml-blas.cpp` at `b12110`](https://github.com/ggml-org/llama.cpp/blob/b12110/ggml/src/ggml-blas/ggml-blas.cpp)).
-   That buffer is the Accelerate scratch of 26.9 MB in the iOS ledger
-   (29.4), and the conversion writes and reads the weights in F32 once per
-   micro-batch. **[assumption]** An int8 matrix product on the CPU backend
-   could be faster and remove the transient.
+   `ggml-blas.cpp` (`26.8 MB` / `25.6 MiB` steady between items,
+   [ADR-0064](adr/0064-architecture-review-hardening.md)), and the conversion
+   writes and reads the weights in F32 once per micro-batch. **[assumption]** An
+   int8 matrix product on the CPU backend could be faster and remove that
+   retained BLAS work buffer.
 2. **No ARM target in the iOS build [verified].** The XCFramework script
    builds with `GGML_NATIVE=OFF` and sets no `GGML_CPU_ARM_ARCH`
    ([`build-xcframework.sh` at `b12110`](https://github.com/ggml-org/llama.cpp/blob/b12110/build-xcframework.sh)),
@@ -176,11 +179,11 @@ measures it.
 6. **Fresh against warm.** A fresh process is about 14% slower (34.3); a
    short decode right after the handler starts could move that cost before
    the first item.
-7. **The Mac's three questions.** The template, system message and `State:`
+7. **Up to 9 Mac / 3 iOS questions.** The template, system message and `State:`
    header are 37 tokens on every item
    ([M-2026-11-24](measurements/2026-11-24-decision-runtime-spike/index.md));
-   keeping their state between items saves them on the Mac, where memory
-   allows a third sequence.
+   keeping their state between items saves them across up to 3 mobile / 9 Mac
+   questions ([ADR-0066](adr/0066-three-ios-nine-macos-questions.md)).
 
 Every technique the engine analyses rate for unpolar, with its reason:
 <https://bajor.github.io/open-source-inference-engines/unpolar/>.
@@ -235,7 +238,7 @@ app only as a DecisionKit release that passes REL-02 and PERF-11
 
 ## 34.7 What the talk shows
 
-1. One decision on the floor iPhone, from a post to a probability: the
+1. One decision on `floor-mobile`, from a post to a probability: the
    prompt, the tokens, the layers, the copied state and the readout of the
    option codes, with logits taken from the device.
 2. The limits of 34.1 and the one that decided each step.

@@ -78,7 +78,7 @@ of their own where the measurements justify it.
       item 2 is the **state window**: the most of an item's text the model
       reads. `DecisionKit` cuts the state to it with the active model's own
       tokenizer before it renders the prompt, so no capture tokenizer is
-      needed beside the engine ([experiment 33.5](../33-r1-experiments.md#335-the-capture-tokenizer-beside-the-engine)).
+      needed beside the engine ([experiment 33.5](../33-r1-experiments.md#335-the-capture-tokenizer-beside-the-engine-retired-by-adr-0064)).
       Card 026c sets `storage_token_limit` and its unit from the 33.7 re-run.
    3. "Try it" runs the filter being edited over text the user types or
       pastes into the editor, kept in memory only and never written.

@@ -7,17 +7,20 @@ amended_by: "0056 (no filter syncs; a Mac filter holds its questions in FilterRe
 # ADR-0045: One filter per registrable domain, replaced and never doubled
 
 **Amended on 2026-12-05 (decisions 8 to 10):** on the Mac a domain's filter
-holds up to three questions, of which only the first is synced through
-iCloud and asked on iPhone and iPad.
+held up to three questions; **amended on 2026-12-10 by
+[ADR-0066](0066-three-ios-nine-macos-questions.md):** raised to up to **3
+questions on iOS/iPadOS** and up to **9 questions on macOS**, all device-local.
 
 **Amended on 2026-12-09 by [ADR-0064](0064-architecture-review-hardening.md):**
 a bundled `plugin.json` may declare canonical domain aliasing (e.g.,
 `twitter.com` -> `x.com`) so a site like X exposes one filter slot rather
 than two.
 
-**Amended on 2026-12-06 by [ADR-0056](0056-filters-stay-on-their-device.md):**
-no filter syncs, so decision 6's filter merge is gone, and a Mac filter's
-three questions are all in its `FilterRevision`, without `LocalQuestions`.
+**Amended on 2026-12-06 by [ADR-0056](0056-filters-stay-on-their-device.md)**
+and **[ADR-0063](0063-icloud-syncs-only-collected-data.md):**
+no filter syncs, so decision 6's filter merge is gone, and a device's filter
+questions (up to 3 on iOS/iPadOS, up to 9 on macOS per ADR-0066) stay in its
+`FilterRevision`, without `LocalQuestions`.
 The text below is kept as decided then.
 
 ## Context

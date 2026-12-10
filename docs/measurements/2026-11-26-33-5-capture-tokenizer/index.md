@@ -1,6 +1,6 @@
 # M-2026-11-26 experiment 33.5: the capture tokenizer beside the engine
 
-**Experiment:** [33.5](../../33-r1-experiments.md#335-the-capture-tokenizer-beside-the-engine).
+**Experiment:** [33.5](../../33-r1-experiments.md#335-the-capture-tokenizer-beside-the-engine-retired-by-adr-0064).
 Can the handler cut captures to the storage window with the full pico
 tokenizer while `pico-t` is loaded, inside 130 MB?
 
@@ -82,7 +82,7 @@ Candidate C's finished structures are small: 3,111,730 bytes of token text,
 1. **The capture window cannot count pico tokens with a tokenizer loaded at
    run time from the published artifacts.** Candidate A is 50.9 MB over the
    cap and candidates B and C are worse at their peak, so the branch
-   [33.5](../../33-r1-experiments.md#335-the-capture-tokenizer-beside-the-engine)
+   [33.5](../../33-r1-experiments.md#335-the-capture-tokenizer-beside-the-engine-retired-by-adr-0064)
    describes is now the live one, and the owner chooses.
 2. **A fourth option exists that 33.5 did not list, and it was measured the
    next day and passes.** Because the finished compact form is about 8.5 MB,

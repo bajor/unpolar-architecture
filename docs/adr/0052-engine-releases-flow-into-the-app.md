@@ -2,7 +2,7 @@
 type: ADR
 status: Proposed
 amends: "0037 (decision 3: what a tag of the inference repository is; decision 4: how the product's pin moves; decision 6: the engine peak is a declared bound that every push is measured against) and 0036 (how the training repository's lock moves)"
-amended_by: "0064 (unpolar-pin-bump changed from hourly auto-merge to manual/weekly bumps during R1)"
+amended_by: "0064 (unpolar-pin-bump changed from hourly auto-merge to manual/weekly bumps during R1), 0065 (single mobile floor device), 0067 (HTTPS XCFramework release assets and SwiftPM mirror/fallback)"
 ---
 # ADR-0052: Engine releases flow into the app on their own, inside hard device limits
 

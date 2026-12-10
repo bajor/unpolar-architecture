@@ -232,8 +232,11 @@ page --> [site plugin] --> {item text} --> [classifier] --> dim or show
    ([ADR-0046](adr/0046-redact-handles-and-names.md), amendment of
    2026-12-06). The queue's bound, step 4's timeout and the `redactor`
    entry are decided on that run.
-   [Task 026c](r1-delivery/tasks/026c-collection-decisions.md) records the
-   decisions and blocks collection work until they exist.
+   [Task 026c](r1-delivery/tasks/026c-collection-decisions.md) locks R1 storage
+   window bounds (`storage_char_limit: 1,200`, `item_text_byte_cap: 2,400`,
+   [ADR-0067](adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md));
+   its earlier redaction queue/timeout items (steps 1–2) stay deferred to R2+
+   Premium collection.
 4. **Fail closed.** All three finders scan the result again. A remaining
    match, a finder error or a timeout stores the mark without text, the
    metadata-only mark section 9 already allows. The name tagger reads
@@ -378,8 +381,9 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
    transfer. Existing-data erasure and retention controls remain reachable, and
    an already confirmed retention policy still authorizes expiry. These operations
    do not grant collection consent.
-5. **Withdrawal.** Withdrawing the agreement in Settings stops the extension
-   and offers to delete all collected data (31.1 item 5).
+5. **Withdrawal.** Withdrawing the agreement in Settings stops the extension,
+   deletes device-local filters and site settings in R1 (`041`/`041a`), and in
+   R2+ Premium also offers to delete all collected data (31.1 item 5).
 6. **Collection, sites and Safari access.** After the agreement, only an
    eligible R2+ Premium user with active access is asked whether unpolar
    should collect what they mark

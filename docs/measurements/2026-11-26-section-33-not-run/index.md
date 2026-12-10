@@ -116,7 +116,7 @@ this run did not establish either way.
 | [33.13](../../33-r1-experiments.md#3313-macos-limit-enforcement-under-memory-pressure) macOS pressure | The handler's `ramp` command is kept from M-2026-11-10 and reports `limit_bytes_remaining` at every step | Blocker A and B on the Mac | Unlock the Mac, switch the extension on in Safari, run `#probe-ramp` with a pressure process |
 | [33.15](../../33-r1-experiments.md#3315-an-unattended-device-lab) unattended lab | Partly answered already, see below | A reboot of the floor devices and an overnight window | Owner schedules it |
 | [33.16](../../33-r1-experiments.md#3316-julia-1-on-core-ml-in-the-handler) Julia-1 | Nothing | Optional by its own definition, and it needs an owner decision on REQ-BASAL-MODELS first, plus a Core ML conversion toolchain that is not installed here | Owner decides before the work starts |
-| [33.17](../../33-r1-experiments.md#3317-beta-review-of-the-paste-import-screen) beta review | Nothing | Blocker C, and Apple's Beta App Review answers in days, not in a session | Owner submits |
+| [33.17](../../33-r1-experiments.md#3317-beta-review-of-the-paste-import-screen-deferred-to-r2) beta review | Nothing | Blocker C, and Apple's Beta App Review answers in days, not in a session | Owner submits |
 
 ## 3. Two findings that belong to 33.15 already
 

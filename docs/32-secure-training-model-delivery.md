@@ -142,11 +142,12 @@ There are no labels. The `dataset-index` header names the filter revision the
 export was taken from and how many filters it carries; one `dataset-filter`
 record per filter the user kept in the preview follows the part records, with
 its canonical registrable domain, active flag, origin (a suggestion also
-names its release digest), and its ordered `questions` array (1 question on
-iPhone/iPad, 1 to 3 questions on Mac; each question carrying its question
+names its release digest), and its ordered `questions` array (1 to 3 questions
+on iPhone/iPad, 1 to 9 questions on Mac; each question carrying its question
 text, answers in order, hiding answers and threshold;
 [ADR-0056](adr/0056-filters-stay-on-their-device.md),
-[ADR-0064](adr/0064-architecture-review-hardening.md)). Answers travel as their texts and hiding answers as the
+[ADR-0064](adr/0064-architecture-review-hardening.md),
+[ADR-0066](adr/0066-three-ios-nine-macos-questions.md)). Answers travel as their texts and hiding answers as the
 texts of the hiding `AnswerId`s: a filter's answer texts are distinct under
 the bounded-text Unicode rule, so each text names exactly one answer, and a
 release's suggestion is mapped back the same way by `AddSuggestion`
@@ -322,8 +323,10 @@ has no training credentials and never downloads or prepares models.
 3. Keep selected/previous releases outside purgeable Caches. Exclude reproducible
    downloads from backup; disclose this and retain a verified source/re-download
    path for OS/runtime re-preparation. Do not exclude the only copy of a personal
-   source without a recoverable user export. An OS or runtime change requires
-   revalidation through the preparation stamp, not blind reuse.
+   source without a recoverable user export. A runtime or model change
+   requires revalidation through the preparation stamp (routine OS patch
+   updates do not invalidate it, [ADR-0064](adr/0064-architecture-review-hardening.md)
+   decision 11).
 4. For an explicit user activation, coordinate app/extension access using
    atomic versioned state files in the App Group container via
    `NSFileCoordinator` + rename (`.completeFileProtection`, zero persistent

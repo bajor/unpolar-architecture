@@ -15,13 +15,15 @@ that website, and a plugin is one of two kinds.
 
 | Kind | What it is | Who writes it | Where it lives |
 |---|---|---|---|
-| Bundled | TypeScript and fixtures, reviewed in the sites repository and signed with the extension | The project | `plugins/<site>` in `et/unpolar/unpolar-sites`, pinned by the product and listed in the registry's `sites` field ([ADR-0038](adr/0038-site-plugins-repository.md)) |
+| Bundled | TypeScript and fixtures, reviewed in `et/unpolar/unpolar` under `features/content-filtering/sites/` for R1 ([ADR-0064](adr/0064-architecture-review-hardening.md)) and re-extractable to `et/unpolar/unpolar-sites` in R2+ ([ADR-0038](adr/0038-site-plugins-repository.md)) | The project | `features/content-filtering/sites/<site>` in R1 (`sites` field in `modules.yaml`); `plugins/<site>` in `et/unpolar/unpolar-sites` if extracted in R2+ |
 | Imported | One JSON site document, read by the bundled site-document engine | Anyone, including the project, which publishes documents in the sites repository; the user pastes the text into the app | The imported-site revision in the App Group store |
 
 A bundled plugin is reviewed code: one each for X and Instagram in R1
-([ADR-0062](adr/0062-r1-bundles-x-and-instagram.md)) and, later, one for each further
-site the project writes, in the sites repository, which the product pins
-and builds into the extension
+([ADR-0062](adr/0062-r1-bundles-x-and-instagram.md)) under
+`features/content-filtering/sites/` ([ADR-0064](adr/0064-architecture-review-hardening.md))
+and, later, one for each further site the project writes (moving to
+`et/unpolar/unpolar-sites` only if extracted in R2), which the extension
+builds and signs
 ([section 5.1](05-monorepo.md#51-repository-set),
 [section 5.4](05-monorepo.md#54-module-registry)). No plugin code is
 downloaded or remotely installed, in either kind. An imported plugin adds a
@@ -128,9 +130,10 @@ elements it reads come from its own document.
 
 A bundled plugin's identity is written once, in its `plugin.json`. The `sites`
 entry lists which plugins this product bundles and in which release.
-`tools/repo gen-sites` reads the listed plugins' `plugin.json` files at the
-commit `pnpm-lock.yaml` pins and generates two files, and GEN-01 fails when
-either differs from them:
+`tools/repo gen-sites` reads the listed plugins' `plugin.json` files directly
+from `features/content-filtering/sites/` in R1 (or at the commit `pnpm-lock.yaml`
+pins once `unpolar-sites` is extracted in R2+) and generates two files, and
+GEN-01 fails when either differs from them:
 
 1. `shared/contracts/sites/catalog.json`: each plugin's `SiteId`, display
    name, match patterns with each pattern's registrable domain under the
@@ -141,14 +144,15 @@ either differs from them:
    only that plugin's patterns. The manifest has no `<all_urls>` and no host
    outside the catalog (SITE-01).
 
-Adding a site is one trail with two changes: in the sites repository the
-plugin directory, its `plugin.json` and its fixtures; here the moved pin, the
-`sites` entry, the journeys and the regenerated files. The `sites` field and
-`pnpm-lock.yaml` are protected
-([section 20.4](20-enforcement.md#204-protected-paths)) because each widens
-what the extension can read. A new plugin starts on for every user who has
-not turned that site off, and it reads nothing until Safari allows unpolar on
-the site ([Choosing sites](#choosing-sites)).
+Adding a bundled site in R1 is a single-repository trail in `et/unpolar/unpolar`:
+the plugin directory under `features/content-filtering/sites/`, its `plugin.json`
+and fixtures, the `sites` entry, the journeys and the regenerated files (once
+`unpolar-sites` is extracted in R2+, one trail spans the sites plugin PR and
+the moved `pnpm-lock.yaml` pin here). The `sites` field (and `pnpm-lock.yaml`
+when used) is protected ([section 20.4](20-enforcement.md#204-protected-paths))
+because it widens what the extension can read. A new plugin starts on for every
+user who has not turned that site off, and it reads nothing until Safari allows
+unpolar on the site ([Choosing sites](#choosing-sites)).
 
 ## The site document
 
@@ -337,9 +341,10 @@ and, behind them, classification and dimming. Collection also needs the
 user's active Premium access and collection choice on (REQ-COLLECTION-CHOICE,
 [ADR-0051](adr/0051-collection-is-the-users-choice.md)): while it is not, a
 site that is on is still read, classified and dimmed, with no minus control.
-Until a model is activated the UI says whether collection is on, not that
-filtering is running, and minus/undo works without predictions; on a platform whose model does not qualify, collection
-ships without dimming ([ADR-0034](adr/0034-inference-ships-in-r1.md), REL-01).
+Until a model is activated the UI asks the user to open the app (`NeedsPreparation`);
+if `pico-t` fails R1 qualification, R1 ships **macOS only** rather than
+submitting a non-functional iOS/iPadOS binary without inference
+([ADR-0064](adr/0064-architecture-review-hardening.md) decision 15).
 Each registrable domain has at most one filter, of up to three questions on
 iPhone and iPad and up to nine on the Mac ([ADR-0066](adr/0066-three-ios-nine-macos-questions.md)): the app's site settings and
 the filter editor show, for each site, the filter of each of its domains,
@@ -636,10 +641,10 @@ scenarios, alongside each site's captured synthetic DOM fixtures.
 content; bridge retries do not duplicate capture; no model/network/persistence
 logic exists in a site plugin; on a site that is off, a plugin of either kind
 reads, sends, dims and captures nothing; turning a site off on an open page
-reveals its dimmed items and no late result re-dims them; adding a bundled site
-changes only its plugin directory, `plugin.json` and fixtures in the sites
-repository, and here the pin, its `sites` entry, its journeys and the generated
-catalog and manifest, without a new global implementation directory.
+reveals its dimmed items and no late result re-dims them; adding a bundled site changes only its plugin directory, `plugin.json` and
+fixtures (under `features/content-filtering/sites/` in R1; in `unpolar-sites`
+if extracted in R2+), its `sites` entry, its journeys and the generated catalog
+and manifest, without a new global implementation directory.
 
 For defaults (REQ-SITE-CHOICE, [ADR-0041](adr/0041-sites-on-by-default.md)),
 each case gives the starting state, the event and the expected result:

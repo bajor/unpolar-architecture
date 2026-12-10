@@ -39,7 +39,9 @@ values with the formula shown, **[design choice]** a recommendation, and
 7. **Budgets are protected.** Raising a cap, a budget or the runtime envelope
    needs a new measurement and a maintainer unblock (POL-01).
 8. **Filters set the work; nothing is cut for speed.** Each item costs its
-   state once plus one question when its page's domain has an active filter
+   state prefill once plus each asked question of its page's domain's active
+   filter (up to **3** on iOS/iPadOS and up to **9** on macOS,
+   [ADR-0066](adr/0066-three-ios-nine-macos-questions.md))
    ([section 30.5](30-inference-placement.md#305-filters-at-inference)). The
    item text is not shortened and the filter is never skipped to save time
    (REQ-RUNTIME-PROMPTS); one filter per domain
@@ -100,22 +102,17 @@ engine's ([example](specs/budgets.example.yaml)). The inference repository's
 the engine's ledger entries and its measured engine peak
 ([example](specs/decision-profiles.example.yaml)). Every gate reads the file
 that owns its value; the product reads the inference file at the tag it pins.
-Collection budgets and standalone capture-tokenizer memory are due before R1;
-inference budgets and model checks before R1 ships inference
-([ADR-0034](adr/0034-inference-ships-in-r1.md), [scope](20-enforcement.md#203-gate-catalog)).
-The example ledger's inference totals do not measure the R1 capture
-tokenizer. **[measured]** It need not cost much: pico's vocabulary prebuilt
-and used from a read-only mapping adds 0.28 to 0.33 MB beside the loaded
-engine in an app process on the three floor devices (0.28 to 0.29 MB on the
-iPad, 0.33 MB on the Mac, 0.29 to 0.31 MB on the iPhone), against 68.1 MB
-when llama.cpp loads it
-([M-2026-11-27](measurements/2026-11-27-33-5-mapped-vocabulary/index.md),
-[floor iPhone](measurements/2026-11-27-floor-iphone/index.md)).
-That is an app process, not the handler.
+Inference budgets and model checks are due before R1 ships inference
+([ADR-0034](adr/0034-inference-ships-in-r1.md),
+[ADR-0055](adr/0055-inference-only-until-dss-2027.md),
+[scope](20-enforcement.md#203-gate-catalog)). Collection budgets and the
+R2+ redactor wait for R2+ Premium ([ADR-0058](adr/0058-premium-collection-and-training.md)),
+and no standalone capture tokenizer runs beside the engine ([ADR-0064](adr/0064-architecture-review-hardening.md)
+decision 7). Historical `M-2026-11-27` mapped-vocabulary rows remain archived.
 
 | Profile | Limit basis | Peak handler footprint cap | Model artifact cap | Measured candidate |
 |---|---|---:|---:|---|
-| iOS and iPadOS (`ios-decision`) | 188.7 MB, enforced | **130 MB** | **600 MB** | `pico-t`, 575,619,136 bytes, peak 118.3 MB on the floor iPad in an app process with the envelope of 30.3, repeated over three fresh processes (118.28, 118.44, 118.31 MB) **[measured, M-2026-11-24]**, and reproduced on the floor **iPhone** on 2026-11-27 at 118.88 to 118.93 MB over three fresh processes, 11.1 MB under the cap ([M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)). At `n_ubatch` 128 the same iPhone peaks at 127.68 MB, **2.32 MB** under the cap, which a UI window alone (9.8 MB) would exhaust. Stock pico peaked at 178.0 MB there and does not fit in any configuration measured. The handler itself is unmeasured (30.10) |
+| iOS and iPadOS (`ios-decision`) | 188.7 MB, enforced | **130 MB** | **600 MB** | `pico-t`, 575,619,136 bytes, peak 118.3 MB on the floor iPad and 118.88–118.93 MB on the floor iPhone in app processes (`[M-2026-11-24]`, `[M-2026-11-27]`); **passed `33.4` inside the real `SafariWebExtensionHandler` on the required mobile floor (`iPad Air M3`, [ADR-0065](adr/0065-single-mobile-floor-device.md))** at `107.89 MiB` (`113.13 MB`) peak (`72.11 MiB` headroom under `180 MiB` Jetsam cap, [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md)). `n_ubatch` 128 on iPhone (`127.68 MB`) is dropped for R1 ([ADR-0064](adr/0064-architecture-review-hardening.md)) |
 | macOS (`macos-decision`) | 1,048.6 MB, reported, enforcement unknown | **730 MB** | **900 MB** | pico 811.8 MB; peak 248 MB with 1 sequence, 414 MB with 8 |
 
 **[computed]** Both peak caps use one rule: 70% of the per-process limit the
@@ -284,9 +281,10 @@ matches the floor devices': it was the same 180 MiB on the 8 GB iPad and the
 |---|---|---|---|
 | Harness `Stop` hook and pre-commit | `make check-fast` | MODEL-01 artifact caps; PERF-03 ledger; PERF-04 script bundle size; PERF-05 hot-path lint | Seconds |
 | Pre-push | `make check` | PERF-06 deterministic work counts; PERF-08 runtime settings inside the measured envelope | Under a minute |
-| R1 before trail publication or update | `make check-r1-performance` | PERF-09 physical baseline comparison and scoped exploration (29.8.1) | Measured by workload; not assumed fast |
-| Buildkite PR, `linux` and `macos` | Affected modules | MODEL-02 built-product size; MODEL-05 numerical validity of converted models on the host; PERF-07 host benchmarks against the `main` baseline | Minutes |
-| Buildkite PR, `device-lab` | Applicable product/perf closure | PERF-09 on the two required floor devices (`floor-mobile` + `floor-mac`, [ADR-0065](adr/0065-single-mobile-floor-device.md)); once inference ships, PERF-01 engine cases on `floor-mobile` and `floor-mac` | Measured by workload |
+| Buildkite `main`, `nightly`, `release` & `perf/*` | Affected/full closure | PERF-09 baseline/candidate comparison (`floor-mobile` + `floor-mac`, [ADR-0065](adr/0065-single-mobile-floor-device.md)); never blocking local `pre-push` or docs-only commits ([ADR-0064](adr/0064-architecture-review-hardening.md)) | Measured by workload |
+| Buildkite PR, `linux` and `macos` | Affected modules | MODEL-02 built-product size; MODEL-05 numerical validity of converted models on the host | Minutes |
+| Buildkite Nightly, `macos` | Full closure | PERF-07 host benchmarks against the `main` baseline (R2+ Premium redactor & host checks) | Minutes |
+| Buildkite `device-lab` (`main`, `perf/*`) | Applicable product/perf closure | PERF-09 and PERF-01 / PERF-10 on the two required floor devices (`floor-mobile` + `floor-mac`, [ADR-0065](adr/0065-single-mobile-floor-device.md)) | Measured by workload |
 | Nightly and release | Full matrix | PERF-09; applicable PERF-01, PERF-02, MODEL-05, energy and sustained runs | Hours |
 
 What each gate checks is defined once in the
@@ -294,14 +292,14 @@ What each gate checks is defined once in the
 
 - Pipelines that run these layers, and the candidate-against-baseline table
   each perf step posts: [section 24](24-buildkite-automation.md#241-pipelines).
-- Skills that agents follow: `perf-check` before finishing a change,
+- Skills that agents follow: `perf-check` before finishing a performance-closure change,
   `model-artifact-check` for models, `device-perf` and `handler-limit-probe` on
   the device lab ([section 21.5](21-skills.md#215-application-specific-skills-monorepo-only)).
 
-For R1, the pre-publication rule below takes precedence over the full-V1 draft
-skill's option to leave device checks to later CI. The rule itself runs no
-inference workload: inference has its own gates, PERF-01 and PERF-08, and the
-spike of section 30.10 ahead of them.
+For R1, PERF-09 runs on `main`, nightly, release and explicit `perf/*` branches
+on the two required floor devices (`floor-mobile` + `floor-mac`,
+[ADR-0065](adr/0065-single-mobile-floor-device.md)) and never blocks local
+`pre-push` or docs-only commits ([ADR-0064](adr/0064-architecture-review-hardening.md)).
 
 ## 29.7 Metrics and benchmarks
 
@@ -406,8 +404,11 @@ JSON/artifacts and `make check-r1-performance`, not a new evidence service:
    power/thermal/network conditions. Record both source and build digests; candidate
    binaries naturally differ from baseline binaries. Refresh after a changed base.
    Nightly/main builds use a pinned earlier accepted main baseline, not themselves.
-2. Run shipped workload cases: app launch/idle and extension-inert behavior first;
-   add bridge, capture, scrolling, settings and retained-data UI cases as delivered.
+2. Run shipped R1 workload cases: app launch/idle, extension-inert behavior,
+   bridge, scrolling, settings, filter editing and inference cases as delivered
+   (collection and retained-data UI cases are deferred to R2+ Premium,
+   [ADR-0055](adr/0055-inference-only-until-dss-2027.md),
+   [ADR-0058](adr/0058-premium-collection-and-training.md)).
    Check latency, CPU, kernel peak, message/work counts, file growth, responsiveness,
    energy and thermal behavior where applicable. Do not infer energy from simulator
    timing or claim yet-unshipped cases passed.
@@ -463,12 +464,14 @@ build pair on the floor iPad ([M-2026-12-09](measurements/2026-12-09-review-meas
 `113.4` vs `87.8 MiB` peak, `-25.6 MiB` / `-26.8 MB` at `1.99x` Q8_0 slowdown)
 prove `ggml-blas` retains its ~26.8 MB work buffer between items until context
 destruction (and releases it cleanly on unload: `5.70 MiB` post-free in `33.4`).
-With the product's `6.0 MB` steady entries, steady between-items footprint on
-iOS is `~118.7–125.2 MB`, above both 80% (`104 MB`) and 90% (`117 MB`) of the
-`130 MB` cap. Flat cap percentages would therefore clear the cache and unload
-the model after every post. Thresholds are anchored instead to available
-headroom (`os_proc_available_memory()` / `cap - 4 MB`), and `n_ubatch = 128`
-(`127.68 + 6.0 = 133.68 MB > 130 MB` on the floor iPhone) is dropped for R1
+With the product's `2.0 MB` steady `result-cache` entry (29.4; `handler-baseline`
+is `0` so idle handler footprint is not double-counted), steady between-items
+footprint on iOS can exceed 80% (`104 MB`) or 90% (`117 MB`) under realistic
+allocations (e.g., iPhone `112.71 + 2.0 + margin`), so flat cap percentages
+would clear the cache and unload the model too aggressively. Thresholds are
+anchored instead to available headroom (`os_proc_available_memory()` / `cap - 4 MB`),
+and `n_ubatch = 128` (`127.68 MB` engine peak on floor iPhone leaves `< 3 MB`
+under `130 MB`) is dropped for R1
 ([ADR-0064](adr/0064-architecture-review-hardening.md)). Experiment `33.4` in
 the real `SafariWebExtensionHandler` on the floor iPad Air M3 **passed** at
 `107.89 MiB` (`113.13 MB`) peak against the measured `180.00 MiB` (`188.74 MB`)
@@ -487,11 +490,13 @@ three minutes and then stays flat for thirty
 set from single-case runs would put **every item in normal sustained use
 above budget**, and this governor would step down and then pause ML during
 ordinary scrolling. The budget belongs to the steady state: the owner set
-`item_latency_p95_max_ms` to 5,000 ms on 2026-12-06, above the sustained
-one-question iPhone cost of about 2.1 s at a 256-token state
-**[computed: the warm 1,339 ms times the sustained-to-warm ratio measured
-at ten questions]**, and card 079 measures it in the scroll session, at
-the storage window ([ADR-0057](adr/0057-five-seconds-per-post.md)).
+`item_latency_p95_max_ms` to `5,000 ms` on 2026-12-06, well above the measured
+`33.4` 3-question cost on the required mobile floor (`iPad Air M3`: `~1,545 ms`
+at `s256`, `~2,271 ms` at `s512`; [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md),
+[ADR-0065](adr/0065-single-mobile-floor-device.md),
+[ADR-0066](adr/0066-three-ios-nine-macos-questions.md)) and `~620 ms` for 9
+questions on `floor-mac` Metal, and card 079 verifies it in the scroll session
+at the storage window ([ADR-0057](adr/0057-five-seconds-per-post.md)).
 
 **[measured, 2026-11-27] Thermal state is corroboration, not a trigger.**
 The same session reached `fair` only at ten minutes and `serious` at
@@ -624,8 +629,10 @@ cannot be constructed.
    **[user requirement, 2026-12-09]**. It never applies after the post has
    left the viewport and the window. A post decided below the viewport sends
    no item when it enters it. `item_latency_p95_max_ms` (`5,000 ms`) measures
-   per-item decode time; worst-case 5-answer Polish filter latency is
-   measured on the floor iPhone in card 079.
+   per-item decode time; worst-case 5-answer Polish filter latency at up to 3
+   questions on `floor-mobile` and up to 9 on `floor-mac` is verified in card
+   079 ([ADR-0065](adr/0065-single-mobile-floor-device.md),
+   [ADR-0066](adr/0066-three-ios-nine-macos-questions.md)).
 
 7. **The cache.** The probability cache of
    [section 9](09-data-architecture.md#cache-identity-and-lifetime) is one
@@ -654,32 +661,27 @@ cannot be constructed.
    that check and with `Activated`, so a change made in the app applies when
    Safari's page is next focused or shown.
 
-Example **[computed from M-2026-11-27 and ADR-0045, defaults]**. One
-question on the floor iPhone takes about 2.1 s per post in a sustained
-session (1,339 ms in the warm sweep, a fresh process per case with the
-model's pages already resident, times the sustained-to-warm ratio 5,728 /
-3,656 measured at ten questions). A user opens a page with v1 to v3 on
-screen and p1 to p12 below it. The visible posts go first: v1 and v2 are
-dimmed or not by about 4.2 s, and v3, with 0.8 s left of its 5.0 s, less
-than a decode, expires and stays undimmed until it is seen again; the
-floor Mac, at about 0.95 s with three questions, decides all three by
-about 2.9 s. Right after them the lookahead p1 to p3 follows, one post at a
-time, and each is dimmed or not while still below the viewport, by about
-10.5 s on the iPhone. With nothing else waiting, the engine goes on with p4
-to p10, one at a time. When the user scrolls down one post, p1 enters the
-viewport already decided, and the lookahead moves to p2 to p4, whose
-undecided posts go next after any visible work.
+Example **[computed from M-2026-12-09, ADR-0065 and ADR-0066, defaults]**. On the
+required mobile floor (`iPad Air M3`, `33.4`), 3 questions at `s256` take about
+`1,545 ms` (`967 ms` prefill + `3 × 192.5 ms`); on `floor-mac` Metal, 9
+questions take about `620 ms`. A user opens a page with v1 to v3 on screen and
+p1 to p12 below it. The visible posts go first: v1, v2 and v3 are all decided
+within `~4.6 s` on `floor-ipad` (`~1.9 s` on `floor-mac`), well under the `5.0 s`
+timeout; on an optional slower iPhone Air (`~2.1 s` for 1 question, `~2.9 s` for
+3), v1 and v2 complete before `5.0 s` while v3 may expire and stay undimmed until
+revisit. Right after visible posts, the lookahead p1 to p3 follows, one post at
+a time, and each is dimmed or not while still below the viewport. With nothing
+else waiting, the engine goes on with p4 to p10, one at a time. When the user
+scrolls down one post, p1 enters the viewport already decided, and the lookahead
+moves to p2 to p4, whose undecided posts go next after any visible work.
 
-**[computed] The cost of visible first.** The posts below wait for the
-visible ones. On the floor iPhone p1 is decided about 6.3 s after the page
-opens, so a user who scrolls sooner sees it enter undecided; it then gets a
-visible sighting and visible priority. Whenever posts come into view faster
-than one per decode, about 2.1 s on the floor iPhone and 0.95 s on the
-floor Mac, the visible posts take the engine, the lookahead waits, and
-posts enter undecided. Under memory or latency pressure the governor's
-first step-down (29.9) stops the posts below beyond the lookahead, and the
-next stops the lookahead too, whatever N is; the user's minimum of 1 does
-not bound it.
+**[computed] The cost of visible first.** The posts below wait for the visible
+ones. On `floor-ipad` at 3 questions, p1 is decided about `6.2 s` after the page
+opens (`~2.5 s` on `floor-mac` at 9 questions), so a user who scrolls faster than
+one decode per post sees undecided posts enter with visible priority. Under
+memory or latency pressure the governor's first step-down (29.9) stops the posts
+below beyond the lookahead, and the next stops the lookahead too, whatever N is;
+the user's minimum of 1 does not bound it.
 
 ## 29.10 Field data without telemetry
 
@@ -698,6 +700,6 @@ PERF-03; the load guard refuses the pico load when available memory is below
 when footprint plus reservation exceeds 730 MB; repacking, Metal on iOS, a
 Mac item without GPU execution evidence or two sequences in one
 `llama_decode` fail PERF-08; a NaN readout fails MODEL-05; a per-item native message
-fails PERF-05 and PERF-06; a seeded slowdown fails PERF-01 on the floor iPhone; a footprint read during
-a decode never unloads the model;
+a decode never unloads the model; a seeded slowdown fails PERF-01 on a required
+floor device (`floor-mobile` or `floor-mac`, [ADR-0065](adr/0065-single-mobile-floor-device.md));
 no required device row is skipped silently.
