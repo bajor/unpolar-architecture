@@ -21,10 +21,10 @@ steps:
   - label: ":page_facing_up: LIC-01 release mode, DEV-01, MODEL-04 and MODEL-08 on the payload's models"
     key: release-models
     depends_on: archive
-    command: tools/repo release-payload fetch build/release && make check-licenses MODE=release PAYLOAD=build/release && make check-models MODE=release PAYLOAD=build/release && tools/repo check-pins --mode=release PAYLOAD=build/release && make check-device-caps PAYLOAD=build/release
+    command: tools/repo release-payload fetch build/release && make check-licenses MODE=release PAYLOAD=build/release && make check-models MODE=release PAYLOAD=build/release && tools/repo check-pins --mode=release --payload build/release && make check-device-caps PAYLOAD=build/release
     # MODEL-09 (make check-published-models) activates in R2 (ADR-0055, ADR-0061).
     agents:
-      queue: macos
+      queue: macos-26-medium
     timeout_in_minutes: 30
 
   - group: ":iphone: required devices on the release payload"
@@ -111,7 +111,7 @@ steps:
     depends_on: sustained
     command: tools/repo release-payload fetch build/release --manifest-only && buildkite-agent artifact download "build/perf/**/*" . && make perf-summary TIER=release PAYLOAD=build/release && buildkite-agent annotate --context perf-release < build/perf/summary.md
     agents:
-      queue: linux
+      queue: linux-small
     timeout_in_minutes: 10
 
   - block: ":eyes: APP-01 privacy, Power Profiler trace, model-update review and release approval"

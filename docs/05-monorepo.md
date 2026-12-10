@@ -23,7 +23,7 @@ has one answer everywhere. Decision record: [ADR-0019](adr/0019-product-monorepo
 
 | Repository | Host | Purpose | Agent instructions |
 |---|---|---|---|
-| `unpolar` | Entire, `et/unpolar/unpolar` | Product: Apple app, Safari extension, the bundled R1 site plugins (`x` and `instagram` under `features/content-filtering/sites/`, [ADR-0062](adr/0062-r1-bundles-x-and-instagram.md), [ADR-0064](adr/0064-architecture-review-hardening.md)), contracts, perf harness, repo tooling, app-specific skills and pipelines. Pins `unpolar-inference` by tag in `Package.resolved` (or `.deps/` + `decisionkit.lock.json` if `entire://` requires fetch-engine fallback, [ADR-0067](adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)) and pins `unpolar-architecture` by SHA in `architecture.lock.json` (`docs/architecture/` synced read-only). No decision runtime, no model import contract and no training code | [root template](../agents/unpolar/AGENTS.md) plus nested templates |
+| `unpolar` | Entire, `et/unpolar/unpolar` | Product: Apple app, Safari extension, the bundled R1 site plugins (`x` and `instagram` under `features/content-filtering/sites/`, [ADR-0062](adr/0062-r1-bundles-x-and-instagram.md), [ADR-0064](adr/0064-architecture-review-hardening.md)), contracts, perf harness, repo tooling, app-specific skills and pipelines. Pins `unpolar-inference` by tag in `Package.resolved` (over the public HTTPS release mirror `github.com/bajor/unpolar-inference-releases` for OSS/hosted-CI compatibility, [ADR-0067](adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)) and pins `unpolar-architecture` by SHA in `architecture.lock.json` (`docs/architecture/` synced read-only). No decision runtime, no model import contract and no training code | [root template](../agents/unpolar/AGENTS.md) plus nested templates |
 | `unpolar-sites` | Entire, `et/unpolar/unpolar-sites` (deferred to R2, [ADR-0064](adr/0064-architecture-review-hardening.md)) | Folded into `et/unpolar/unpolar` for R1 to eliminate multi-repo lock/CI duplication for two plugins; extracted in R2 only if imported-site document publishing (`ADR-0035`, `ADR-0038`) needs an independent public repository | [template](../agents/unpolar-sites/AGENTS.md) |
 | `unpolar-inference` | Entire, `et/unpolar/unpolar-inference` | The decision engine for iOS and macOS as the Swift package `DecisionKit` (`DecisionContract`, `ModelAdmission`, `BasalRuntime` over the pinned llama.cpp source, `ModelPreparation`), the versioned model import contract in `contract/` with the profile caps, envelopes and engine ledger, the `decisions` command for macOS, and the device harness `bench/` with the engine's measurement records. Publishes a DecisionKit release from every green `main`, a contract raise as a MAJOR (MODEL-08, REL-02) ([ADR-0037](adr/0037-inference-repository.md), [ADR-0052](adr/0052-engine-releases-flow-into-the-app.md)) | [template](../agents/unpolar-inference/AGENTS.md) |
 | `unpolar-inference-releases` | GitHub, `github.com/bajor/unpolar-inference-releases`, public | Public release artifact host ([ADR-0067](adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)): GitHub Releases for `DecisionKit` zipped `llama.cpp` XCFrameworks (`078b`), optional read-only SwiftPM release-tag mirror (`066c`/`078b`), and the derived R1 `pico-t` bundle (`071`); no source development | Managed by `078b`/`071` release CI |
@@ -153,6 +153,7 @@ unpolar/
                                  catalog generated from the pinned plugins
   shared/tokens/                 shared typography and colour tokens (task P11)
   perf/                          device benchmarks, fixture pages, budgets
+  performance/                   device measurements and profiles (P09)
   website/                       the project website's own pages (task 061a)
   tools/repo/                    Python CLI; YAML boundary exception below
   .agents/skills/                vendored generic skills and local skills
@@ -187,8 +188,7 @@ Root `target_release` is the protected current milestone (R1 or R2; R3 merged
 into R2, [ADR-0049](adr/0049-training-ships-in-r2.md)). The live
 registry lists only implemented requirement portions and real imports: R1 has no
 `training-export` dependency and no training module at all
-([ADR-0036](adr/0036-separate-training-repository.md),
-[ADR-0043](adr/0043-icloud-sync-ships-in-r1.md)), no `device-sync` or
+([ADR-0036](adr/0036-separate-training-repository.md)), no `device-sync` or
 CloudKit dependency
 ([ADR-0063](adr/0063-icloud-syncs-only-collected-data.md)), and its
 `model-management` edge appears
@@ -211,9 +211,11 @@ not completion of every capability. REL-01 and TRACE-01 enforce this staging.
 
 Files outside every module path belong to the `root` set: `Makefile`,
 `modules.yaml`, lock files, lint and compiler configuration, `tools/repo/**`,
-`.buildkite/**`, `.githooks/**`. Two files inside `perf/` are also in the `root`
-set, `perf/budgets.yaml` and `perf/memory-ledger.yaml`, because gates and runtime
-code in several modules read them. A change to the `root` set selects every module.
+`.buildkite/**`, `.githooks/**`. Files inside module trees that are shared across
+modules also belong to `root_set` (`perf/budgets.yaml`, `perf/memory-ledger.yaml`,
+`perf/bundled-models.lock.json`, and `docs/architecture/32-secure-training-model-delivery.md`);
+`root_set` matching takes precedence over longest-prefix module ownership in
+`tools/repo affected`, so a change to any `root_set` path selects every module.
 
 ## 5.5 Affected closure
 
@@ -231,8 +233,9 @@ code in several modules read them. A change to the `root` set selects every modu
 
 Example, using the [example registry](specs/modules.example.yaml): a change to
 `features/filter-settings/` selects `filter-settings`, then `content-filtering`
-(it depends on `filter-settings`), then `platform-apple`, `platform-web-extension`
-and `perf` (they depend on `content-filtering`). A change to
+(it depends on `filter-settings`), then `platform-apple`, `platform-apple-ios`,
+`platform-apple-macos`, `platform-web-extension` and `perf` (they depend on
+`content-filtering` or `platform-apple`). A change to
 `features/consent/` selects `consent`, then `filter-settings` and everything
 above it. A change in `unpolar-inference` selects nothing here and nothing in
 the training repository: each repository sees it only when it moves its own
@@ -280,6 +283,7 @@ Legend: --> allowed import; anything not drawn is forbidden.
 | `Adapters`, `UI` | `Application`, `Domain`, dep Domain, `shared/*`, platform frameworks |
 | `Composition` | Its own feature's layers only |
 | `platform/*`, `perf` | Each feature's `Composition` and `shared/*` (`platform-apple-ios` and `platform-apple-macos` may also import `platform-apple` shared platform helpers) |
+| `kind: docs` (`docs`, `website`, `performance`) | No code imports; `website` may depend on `tokens` CSS outputs only |
 | Anything | Never `perf`; never `platform/*` except `platform-apple-ios`/`macos` -> `platform-apple` |
 
 - A feature never imports another feature's `Application`, `Adapters`, `UI`

@@ -55,9 +55,10 @@ the repository's AGENTS.md. The [index](README.md) owns task order and grouping.
    graph results; historical findings do not establish current behavior.
 3. Resolve `depends_on` through the index. Require accepted, merged prerequisite
    revisions and their evidence; record their full commit IDs in the handoff.
-   Tasks P01, 066b (R2) and 066c also need explicit repository-creation
-   authorization, and P01 import authorization (`036a` now lives inside
-   `et/unpolar/unpolar`, ADR-0064).
+   Verify existing repository/remotes first (`et/unpolar/unpolar` and
+   `et/unpolar/unpolar-inference` already exist per `HANDOFF.md`); authorize
+   repository creation only if a target repo is missing (or for R2 `066b`),
+   and authorize P01 import (`036a` lives inside `et/unpolar/unpolar`, ADR-0064).
 4. Read nested instructions and inspect CI and maintained check entry points.
    Run the applicable baseline. Before `make` exists, use the task's direct
    documented checks; creating a target belongs to its infrastructure task.
@@ -149,7 +150,8 @@ pushed commit SHA:
    `Stop conditions`, and `Acceptance`); reject unrequested refactors or missing
    deliverables.
 2. **Behavioral spec parity:** Verify every `B*`/`A*` scenario in
-   `<ID>-bdd-*.md` is covered by native tests (`@Test`, `Vitest`, `XCUITest`)
+   `<ID>-bdd-*.md` (or inline in `<ID>.md` for newer cards without a separate
+   `-bdd` file) is covered by native tests (`@Test`, `Vitest`, `XCUITest`)
    and every `Seeded deviations` case is verified to fail as specified.
 3. **Hard R1 Guardrails and `AGENTS.md`:** Confirm zero R2 scope leaks
    (collection, training, sync, imported sites, `optional_host_permissions`),
@@ -161,7 +163,8 @@ pushed commit SHA:
 5. **Findings channel:** Publish every defect via `entire trail finding` (not
    plain comments) on `et/unpolar/*` trails, or standard PR review on GitHub;
    require zero unresolved findings before merge.
-5. Merge only when authorized, through installed-help-confirmed host operations
+
+6. Merge only when authorized, through installed-help-confirmed host operations
    and its required gates. No force, merge commit or squash workaround.
 
 ## Handoff evidence

@@ -2,9 +2,11 @@
 
 **Amended on 2026-12-09 and 2026-12-10 by [ADR-0064](../adr/0064-architecture-review-hardening.md):**
 because no maintained Gherkin `.feature` runner is qualified for Swift 6
-strict concurrency and sequential follow-up PRs double merge friction, every
-active R1 implementation card carries an inline behavioral specification file
-(`<ID>-bdd`, `status: Merged`, `merged_into: "<ID>"`). Its `B*` and `A*`
+strict concurrency and sequential follow-up PRs double merge friction, 89
+earlier R1 implementation cards carry a merged inline behavioral specification
+file (`<ID>-bdd`, `status: Merged`, `merged_into: "<ID>"`), while newer R1 cards
+without a separate `-bdd` file define their `B*`/`A*` scenarios and
+`Seeded deviations` directly inside the card itself. Its `B*` and `A*`
 scenarios are implemented directly as native **Swift Testing (`@Test`), Vitest
 and XCUITest** behavioral tests inside each implementation PR (tagged with
 `@task-<ID>`, changelog entry IDs from P07, and `REQ-*` in test names/traits)

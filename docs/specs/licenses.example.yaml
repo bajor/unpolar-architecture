@@ -5,6 +5,14 @@
 # may be read; conditional entries (R2+ GDPR review pending, ADR-0064) and
 # excluded entries are rejected by LIC-01 if referenced by any build or run.
 inputs:
+  - id: basal-omni-pico
+    kind: model
+    source: https://huggingface.co/Remek/basal-omni-pico
+    revision: f598459767ba6c7a1a911ba839011fe49f10957f
+    license: Apache-2.0
+    lineage: [Qwen/Qwen3.5-0.8B-Base]
+    status: approved
+    notices: [Apache-2.0 NOTICE, Qwen attribution]
   - id: basal-omni-pico-q8_0
     kind: model
     source: https://huggingface.co/Remek/basal-omni-pico-GGUF

@@ -245,6 +245,10 @@ active revoked releases become unavailable until a trusted tuple is selected.
 Offline clients cannot know an unreceived revocation; disclose that limit
 instead of promising immediate recall.
 
+**OS version metadata.** `min_os_versions` requires the `macos` key even for an
+`ios-decision` user-import profile because the Mac-side `decisions check`
+verification runs on macOS before packaging or admission.
+
 **What the manifest binds.** The schema binds all blobs, the basal decision
 contract (`basal.json` format 2, tokenizer, chat template and calibration file,
 [section 30.4](30-inference-placement.md#decision-contract-and-user-imported-models)),

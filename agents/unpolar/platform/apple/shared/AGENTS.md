@@ -1,7 +1,9 @@
-# AGENTS.md: platform/apple (shared, ios, macos)
+# AGENTS.md: platform/apple/shared (shared, ios, macos)
 
-This hierarchy (`platform/apple/shared/`, `platform/apple/ios/`, and
-`platform/apple/macos/`) composes features into the iOS, iPadOS and macOS app
+Owned by `platform-apple` (`platform/apple/shared/`); sibling modules
+`platform/apple/ios/` (`platform-apple-ios`) and `platform/apple/macos/`
+(`platform-apple-macos`) keep disjoint ownership under `OWN-01` and inherit
+these rules when composing features into the iOS, iPadOS and macOS apps
 and the Safari Web Extension. It holds wiring only: no decisions, no persistence logic.
 R1 wires local model preparation, inference, user filters, consent and bundled
 sites (`x` and `instagram`; ADR-0055, ADR-0062, ADR-0064). Never add

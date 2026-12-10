@@ -202,7 +202,8 @@ remain archived for context.
 
 - **Question.** How many items enter the viewport per minute, and for how long
   does each stay, in ordinary scrolling on each R1 site, X and Instagram
-  ([ADR-0062](adr/0062-r1-bundles-x-and-instagram.md)), on an iPhone?
+  ([ADR-0062](adr/0062-r1-bundles-x-and-instagram.md)), on `floor-mobile`
+  (`iPad Air M3`, [ADR-0065](adr/0065-single-mobile-floor-device.md))?
 - **Why.** The feasibility tier measured 2.1 to 2.9 s per item for ten filters
   on the iPad (30.5 item 10). If items arrive faster than that, most scroll past
   undecided, and `classification_cap_per_minute`, the scroll interval and the
@@ -246,7 +247,8 @@ remain archived for context.
 - **Record.** The largest window that fits 1,024 for each script, and the
   worst tokens per character for questions and answers.
 - **Pass.** A window and limits exist that fit 1,024 for every fixture script;
-  they become the upper bound task 029 must respect.
+  they become the upper bound that R2+ task 029 (and R1 `DecisionKit` /
+  `PromptFitPort` bounds) must respect.
 - **If some scripts do not fit.** Decided on 2026-12-05: filters are written
   only in English and Polish, from a fixed character set, with limits counted
   in characters, and the window and the limits are sized for Polish
@@ -291,7 +293,7 @@ remain archived for context.
 
 ## 33.9 Handler lifetime with the model resident
 
-- **Question.** How long does the handler keep `pico-t` (iPhone) and pico
+- **Question.** How long does the handler keep `pico-t` (`floor-mobile`) and pico
   (Mac) loaded across idle gaps, a hidden page, Safari in the background and a
   locked device?
 - **Why.** M-2026-11-11 measured lifetime only for a Core ML encoder on the
@@ -342,12 +344,13 @@ remain archived for context.
 ## 33.12 The gaming-tier key on the floor iPad
 
 - **Question.** Does a TestFlight build with `iphone-performance-gaming-tier`
-  install on the iPad Air M3 and the iPhone Air?
+  install on the required mobile floor (`iPad Air M3`,
+  [ADR-0065](adr/0065-single-mobile-floor-device.md))?
 - **Why.** An update can relax capability keys but never add one, so they are
   fixed before the first submission
   ([section 29.5](29-device-performance.md#295-device-coverage)).
 - **Method.** A minimal app with the key through TestFlight internal testing.
-- **Pass.** It installs on both floor devices.
+- **Pass.** It installs on `floor-ipad` (`iPad Air M3`).
 - **If not.** The `distribution` settings change, in a protected change,
   before the first submission.
 
@@ -428,6 +431,8 @@ remain archived for context.
 
 ## 33.18 Redaction speed and what it finds in Polish
 
+**Deferred to R2+ Premium, 2026-12-06 ([ADR-0055](adr/0055-inference-only-until-dss-2027.md), [ADR-0058](adr/0058-premium-collection-and-training.md)).** R1 runs inference only without redaction or collection. This experiment remains recorded for R2+ redaction re-runs.
+
 - **Question.** Does the redactor meet its 1 ms p95 per 2,000-character item on
   the floor iPhone, and which Polish phone numbers and postal addresses does it
   replace?
@@ -476,7 +481,8 @@ What the results change, in the order the owner should read them:
    Chinese and emoji-dense filters do not fit at any window, including none at
    all. The owner decided the unit and the scripts on 2026-12-05
    ([ADR-0053](adr/0053-english-and-polish-filters.md)); the window and the
-   character limits wait on the re-run at five answers before task 029.
+   character limits waited on the re-run at five answers (closed for R1 at
+   `1,200`/`2,400` by `M-2026-12-09` and [ADR-0067](adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md); R2+ task 029 inherits those bounds).
 2. **33.5 fails on memory for three candidates, and the fourth removes the
    cost.** pico's vocabulary costs 68 MB beside the loaded engine, taking an
    app process to 181 MB against a 130 MB cap, so the capture window cannot

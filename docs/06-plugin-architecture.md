@@ -493,7 +493,7 @@ the user has seen it in the list.
    visible side-by-side), its plugin/background checks a single combined
    **effective state revision** covering `(preferencesRevision,
    consentVersion, filterRevision, decisionSettingsRevision,
-   modelGeneration, importedSiteRevision)`. The background asks the native
+   modelGeneration, importedSiteRevision)` using strictly monotonic `previousRevision + 1` increments on reset (no separate `resetEpoch` field). The background asks the native
    extension for the current effective revision (one small message, throttled
    to at most once per focus/visibility event) and sends `SiteStateChanged`
    with the explicit transition action (`stopAndReveal`, `reEvaluateCached`

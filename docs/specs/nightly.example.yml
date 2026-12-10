@@ -3,7 +3,7 @@ env:
   UNPOLAR_RELEASE: R1
 
 agents:
-  queue: linux
+  queue: linux-small
 
 steps:
   - label: ":mag: portable tasks on Linux"
@@ -15,23 +15,32 @@ steps:
     key: check-all-macos
     command: make check-all-macos
     agents:
-      queue: macos
+      queue: macos-26-medium
     timeout_in_minutes: 90
     artifact_paths: "build/xcresult/**/*"
 
   - group: ":straight_ruler: performance on host"
     key: perf-host
     steps:
-      - label: "MODEL-02, MODEL-05 and DEC-01 for both profiles"
-        command: make model-size-built && make check-artifact PROFILE=ios-decision && make check-artifact PROFILE=macos-decision && make check-conformance
+      - label: "MODEL-02 and iOS MODEL-05 on hosted macOS"
+        command: make model-size-built && make check-artifact PROFILE=ios-decision
         agents:
-          queue: macos
-        timeout_in_minutes: 40
+          queue: macos-26-medium
+        timeout_in_minutes: 30
+        artifact_paths: "build/perf/host/**/*"
+      - label: "macOS Metal MODEL-05 and DEC-01 on bare-metal floor Mac"
+        command: make check-artifact PROFILE=macos-decision && make check-conformance
+        agents:
+          queue: device-lab
+          device: floor-mac
+        concurrency: 1
+        concurrency_group: unpolar/device-lab/floor-mac
+        timeout_in_minutes: 30
         artifact_paths: "build/perf/host/**/*"
       - label: "PERF-07 host benchmarks against main"
         command: make perf-host-bench BASELINE=main && buildkite-agent annotate --context perf-host < build/perf/host/annotation.md
         agents:
-          queue: macos
+          queue: macos-26-medium
         timeout_in_minutes: 20
 
   # ADR-0064: FORM-01, MUT-01 and advisory STYLE-01 run nightly (not per-PR).
@@ -44,7 +53,7 @@ steps:
       - label: "MUT-01 Swift mutation suite"
         command: make module-mutation MODULE=model-management LANG=swift && make module-mutation MODULE=consent LANG=swift && make module-mutation MODULE=filter-settings LANG=swift && make module-mutation MODULE=content-filtering LANG=swift
         agents:
-          queue: macos
+          queue: macos-26-medium
         timeout_in_minutes: 90
       - label: "MUT-01 TypeScript mutation suite"
         command: make module-mutation MODULE=consent LANG=typescript && make module-mutation MODULE=filter-settings LANG=typescript && make module-mutation MODULE=content-filtering LANG=typescript
@@ -54,13 +63,13 @@ steps:
         soft_fail: true
         timeout_in_minutes: 10
       - label: "DIAG-01 advisory architecture diagram parity"
-        command: make gen-arch-diagram --check
+        command: make check-arch-diagram
         soft_fail: true
         timeout_in_minutes: 10
       - label: "PERF-10 filter-latency fixture parity"
-        command: make check-filter-latency --fixtures-only
+        command: make check-filter-latency FIXTURES_ONLY=1
         agents:
-          queue: macos
+          queue: macos-26-medium
         timeout_in_minutes: 15
 
   # ADR-0065: one required mobile floor device (floor-ipad or floor-iphone,

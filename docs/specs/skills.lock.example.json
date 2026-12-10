@@ -26,18 +26,24 @@
   },
   "local_skills": [
     "verify-unpolar",
-    "add-feature-module",
-    "add-site-plugin",
     "device-perf",
     "perf-check",
-    "model-artifact-check",
-    "handler-limit-probe",
     "architecture-diagram",
     "perf-report",
     "verify-performance-sync",
     "verify-r1-boundaries",
-    "safari-extension-debug",
     "changelog-entry",
-    "scenario-coverage"
+    "scenario-coverage",
+    "ios-app-ux",
+    "macos-app-ux",
+    "ios-app-visual",
+    "macos-app-visual"
+  ],
+  "optional_draft_skills": [
+    "add-feature-module",
+    "add-site-plugin",
+    "model-artifact-check",
+    "handler-limit-probe",
+    "safari-extension-debug"
   ]
 }

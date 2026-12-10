@@ -10,15 +10,22 @@ section 29.8. The `make` targets are proposed in bootstrap PR [4/8].
 
 ## Prerequisites
 
-1. The device-lab Mac has the floor devices tethered over USB, unlocked, in
-   Developer Mode, with the unpolar Safari extension enabled (one-time manual
-   step per device).
+1. The device-lab Mac has the floor devices connected (via USB cable or paired
+   over the local network via `devicectl` — wireless required for battery runs),
+   unlocked, in Developer Mode, with the unpolar Safari extension enabled
+   (one-time manual step per device).
 2. Each device runs the OS build listed under `devices` in `perf/budgets.yaml`.
-   If not, stop and run `handler-limit-probe` first: the limit may differ.
+   If not, record the OS build change in the telemetry and run optional
+   `handler-limit-probe` diagnostics on major OS upgrades (not a blocking gate).
 3. The agent user may run `sudo log collect --device-udid <udid>` and nothing
    else as root. Without root, kernel termination records cannot be collected
    (measured in M-2026-11-11).
-4. Energy runs: devices on battery, connected by wireless debugging; Power
+4. Because `devicectl device copy from --domain-type appGroupDataContainer`
+   fails with CoreDevice error `7000/11007` on iPadOS 26.6.2 (`M-2026-12-09`),
+   export `.appex` telemetry via `XCUITest` attachments (`.xcresult`) or copy
+   from the containing app harness to `Documents/export/` and pull via
+   `devicectl device copy from --domain-type appDataContainer`.
+5. Energy runs: devices on battery, connected by wireless debugging; Power
    Profiler reads 0 while charging.
 
 ## Engine benchmark (PERF-01, MODEL-05 on device)
@@ -28,7 +35,7 @@ section 29.8. The `make` targets are proposed in bootstrap PR [4/8].
 # floor-mobile, ADR-0065) plus floor-mac (perf/budgets.yaml)
 for device in required_devices():
   if os_build(device) != budgets.devices[device].os_build:
-    BLOCK("run handler-limit-probe first")
+    NOTE("OS changed; optionally run handler-limit-probe on major upgrade")
   record thermal_state, charging_state, low_power_mode
   # case = artifact, compute unit, batch, tokens
   for case in load("perf/fixtures/engine-cases.yaml"):

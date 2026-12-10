@@ -490,7 +490,7 @@ def check_r1_walls(root: Path) -> dict[str, Any]:
                 errors.append(f"{rel} ({tid}): {desc}")
                 break
 
-    # 5. Active docs/r1-delivery/ & AGENTS.md must not point to retired scenario anchors
+    # 5. Active docs/r1-delivery/, AGENTS.md, agents/**, and docs/20-enforcement.md walls
     for md_rel in [
         "AGENTS.md",
         ".agents/skills/implement-next-r1-ticket/SKILL.md",
@@ -502,6 +502,17 @@ def check_r1_walls(root: Path) -> dict[str, Any]:
             txt = p.read_text(encoding="utf-8")
             if "#scenario-rules" in txt or "#when-a-scenario-fails" in txt:
                 errors.append(f"{md_rel}: links to renamed bdd-follow-ups anchor")
+
+    wall_targets = [root / "docs" / "20-enforcement.md"] + sorted((root / "agents").rglob("*.md"))
+    for p in wall_targets:
+        if not p.exists():
+            continue
+        rel = p.relative_to(root)
+        txt = p.read_text(encoding="utf-8")
+        if re.search(r"\bmake\s+check-scenarios\b", txt):
+            errors.append(f"{rel}: references retired `make check-scenarios` command")
+        if re.search(r"\btethered over USB\b", txt, re.I):
+            errors.append(f"{rel}: requires USB-only tethering (violates ADR-0065 USB or LAN)")
 
     # 6. Every R1-applicable REQ from docs/02 must appear in at least one active card or inline -bdd spec
     defined_reqs = extract_defined_reqs(root / "docs" / "02-product-business-architecture.md")

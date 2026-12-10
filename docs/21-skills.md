@@ -100,18 +100,22 @@ would crowd agent context), personal and unrelated skills, and
 
 | Skill | Purpose |
 |---|---|
-| `verify-unpolar` | How to build, run and verify each module: simulators, enabling the Safari extension, journeys, expected results |
-| `add-feature-module` | Ordered steps: registry entry, SwiftPM and pnpm targets, REQ-tagged tests, `make impact` check |
-| `add-site-plugin` | Add a bundled site plugin under `features/content-filtering/sites/` in R1 (or bump the pinned sites package once extracted in R2+, [ADR-0038](adr/0038-site-plugins-repository.md), [ADR-0064](adr/0064-architecture-review-hardening.md)), add its `sites` registry entry, regenerate the catalog and manifest, add its Safari journeys, and check it stays inert until its site is on and fails open ([section 6](06-plugin-architecture.md#site-plugins)) |
+| `verify-unpolar` | How to build, run and verify each module: simulators, enabling the Safari extension, journeys, expected results (task `022`) |
+| `changelog-entry` | Check affected modules and write component `CHANGELOG.md` entries before opening a trail (task `P07`) |
+| `scenario-coverage` | Verify behavioral tests (`@Test`, Vitest, `pytest`, XCUITest) drive public interfaces and match `BDD-01` (task `P08`) |
+| `ios-app-ux` / `macos-app-ux` | Platform UX review checklists for iOS/iPadOS and macOS apps and extensions (task `P10`) |
+| `ios-app-visual` / `macos-app-visual` | Platform visual & Dynamic Type / text-scaling review checklists (task `P12`) |
 | [`perf-check`](../agents/unpolar/.agents/skills/perf-check/SKILL.md) (full-V1 draft) | Task P09 creates/qualifies the R1 version in `unpolar/.agents/skills/perf-check/SKILL.md`: run host gates locally and PERF-09 on the two required floor devices (`floor-mobile` + `floor-mac`, [ADR-0065](adr/0065-single-mobile-floor-device.md)) on `main`, nightly, release and `perf/*` branches under [section 29.8.1](29-device-performance.md#2981-r1-pre-publication-regression-check) (excluding `docs-only` changes, [ADR-0064](adr/0064-architecture-review-hardening.md)); later releases add their applicable model cases |
 | [`device-perf`](../agents/unpolar/.agents/skills/device-perf/SKILL.md) (draft) | Run PERF-01, PERF-02, MODEL-05 on device and the sustained run on the floor devices under the section 29.8 protocol: fresh process, kernel peak, 3 completions, kernel termination records |
-| [`model-artifact-check`](../agents/unpolar/.agents/skills/model-artifact-check/SKILL.md) (draft) | Validate a bundled default or release candidate (a basal model, a fused model or a derived model) through the pinned `decisions check`: export rules, MODEL-01, MODEL-04, DEC-01, DEC-02, MODEL-05, then LIC-01 and the load increment against the ledger |
-| [`handler-limit-probe`](../agents/unpolar/.agents/skills/handler-limit-probe/SKILL.md) (draft) | Re-measure the handler limit and memory charging after an OS update or on a new device class; check caps against 70% of the limit |
-| `safari-extension-debug` | Attach to the extension process, read logs, reproduce message-path failures |
 | `architecture-diagram` | Advisory/nightly ([ADR-0064](adr/0064-architecture-review-hardening.md)): regenerate `docs/diagrams/architecture.svg` from the build manifests (DIAG-01); task P03b creates it with `create-verification-skill` |
 | `perf-report` | Advisory/weekly ([ADR-0064](adr/0064-architecture-review-hardening.md)): report performance changes in `github.com/bajor/unpolar-performance` under `reports/unpolar/`, listed at <https://bajor.github.io/unpolar-performance/raporty.html>, with commit deltas and explanations (PERF-12). Task P03c writes it after task P01a |
 | `verify-performance-sync` | Pre-push check against `github.com/bajor/unpolar-performance`: fails before push if any performance-related file changed without syncing `unpolar-performance` (`refresh-limits` / `perf-report`). Installed in `unpolar-architecture` now, `unpolar` (task P03d), `unpolar-inference` (task 066i), and deferred R2+ repos (tasks 066j, 036d) |
 | `verify-r1-boundaries` | Pre-push anti-drift guard in `et/unpolar/unpolar` (task `P03e`): fails before push on R2/Premium scope leaks (`CloudKit`, `StoreKit`, `NLTagger`, `optional_host_permissions`, `MetricKit` in `.appex`), direct edits inside read-only `docs/architecture/` (`architecture.lock.json` mismatch), `FILTER-01`, `DEV-01`, or `LINT-01` violations |
+| `add-feature-module` *(optional draft / R2+)* | Ordered steps: registry entry, SwiftPM and pnpm targets, REQ-tagged tests, `make impact` check |
+| `add-site-plugin` *(optional draft / R2+)* | Add a bundled site plugin under `features/content-filtering/sites/` in R1 (or bump the pinned sites package once extracted in R2+, [ADR-0038](adr/0038-site-plugins-repository.md), [ADR-0064](adr/0064-architecture-review-hardening.md)) |
+| [`model-artifact-check`](../agents/unpolar/.agents/skills/model-artifact-check/SKILL.md) *(optional draft / R2+)* | Validate a release candidate through `decisions check`: MODEL-01, MODEL-04, DEC-01, DEC-02, MODEL-05, LIC-01, and load increment |
+| [`handler-limit-probe`](../agents/unpolar/.agents/skills/handler-limit-probe/SKILL.md) *(optional draft)* | Re-measure the handler limit and memory charging after a major OS upgrade or on a new device class |
+| `safari-extension-debug` *(optional draft)* | Attach to the extension process, read logs, reproduce message-path failures |
 
 The inference repository (and, once created in R2+, the training and sites
 repositories) keep their own local skills under their own `.agents/skills/`, by

@@ -189,11 +189,11 @@ per profile, whose `max_bytes` is the engine peak of the contract it pins
 peak the contract declares. In the product, the sum of its own `steady`
 entries, the pinned engine peak and its own largest `transient` entry must not
 exceed the profile's peak handler footprint cap. The engine peak the contract
-declares is a bound: from task 078a, PERF-11 measures every push of the
-inference repository on the floor devices and fails one whose peak exceeds
-it, so every release with the same contract keeps this repository's PERF-03
-sum, and PERF-01 still measures the handler on each pin bump
-([ADR-0052](adr/0052-engine-releases-flow-into-the-app.md)). Until the qualifying tier
+declares is a bound: from task 078a, PERF-11 measures `main`, `perf/*`,
+`bump/*`, nightly and release `device-lab` runs of the inference repository on
+the floor devices and fails one whose peak exceeds it, so every release with the
+same contract keeps this repository's PERF-03 sum, and PERF-01 still measures
+the handler on each pin bump ([ADR-0052](adr/0052-engine-releases-flow-into-the-app.md)). Until the qualifying tier
 measures an engine peak, the product charges the sum of that profile's engine
 ledger in its place, and a release build fails on the `null` peak. A `null`
 entry is reported as
@@ -218,7 +218,9 @@ Ledger totals (example files: M-2026-11-24 measurements for `ios-decision`
 and M-2026-11-11 for `macos-decision`, with the Mac's Metal backend from
 M-2026-11-24 and the result cache still an estimate; the redactor's 1.0 MB estimate left both product parts on 2026-12-06 with collection, [ADR-0055](adr/0055-inference-only-until-dss-2027.md)). The `ios-decision` entries that were `null` until the
 feasibility run, its runtime residue and its prefill growth, are measured and
-named now, so that profile's ledger no longer blocks a release on a `null`.
+named now, so those `engine_ledger` detail rows no longer block a release on a
+`null` (`engine_peak_mb` and `decision-engine.max_bytes` remain `null` until
+task `078` and still block release until qualified).
 The engine part is the inference contract's; the product part is this
 repository's **[computed from the example files]**:
 
@@ -459,7 +461,7 @@ and from the product ledger.
 | Between items: `os_proc_available_memory() < 20 MB` (iOS), footprint at or above the profile cap, or a memory warning | Unload the model ([ADR-0064](adr/0064-architecture-review-hardening.md)) |
 | A new process finds an in-flight OOM/crash marker of a process that died during inference (excluding lock-screen/suspension kills, 30.6) | Step down one level: to the visible items and the lookahead (29.9.1), then to visible items only, then one item per native message; two such deaths within 60 s pause ML for the page |
 | Per-item latency above budget for `governor.consecutive_slow_items_max` (`3` consecutive items in `perf/budgets.yaml`) | Step down one level as above; then pause. Never skip a filter, shorten a question or cut the state (30.5) |
-| Thermal state serious or critical; Low Power Mode on | Pause inference (user can opt back in for Low Power Mode) |
+| Thermal state serious or critical; Low Power Mode on | Pause inference (no Low Power Mode opt-in override in R1) |
 | Model larger than the profile cap | `ArtifactValidation` rejects it; never loaded (MODEL-03) |
 
 **[verified, M-2026-11-27 and M-2026-12-09; design choice, 2026-12-09]** Raw telemetry
@@ -603,12 +605,17 @@ cannot be constructed.
    the current decode finishes.
 3. **Admission checks and decoupled model load.** The handler checks the
    cache first. Model loading is decoupled from per-post admission deadlines:
-   `Activated` or the first sighting triggers an asynchronous model load
-   under `decision_wait.load_warmup_timeout_ms` (default 15,000 ms) even if
-   that first sighting expires, preventing cold-start livelock when
+   `Activated` sends a dedicated native `Warmup(token)` message whose
+   `NSExtensionContext` stays open up to `decision_wait.load_warmup_timeout_ms`
+   (default 15,000 ms) during a cold load (returning immediately when resident)
+   so iOS/iPadOS does not suspend `.appex` mid-load; a first sighting also
+   ensures loading proceeds under `load_warmup_timeout_ms` even if that first
+   sighting expires, preventing cold-start livelock when
    `cold_load_ms + decode_ms > timeout_ms`
-   ([ADR-0064](adr/0064-architecture-review-hardening.md)). Once the model is
-   resident, before starting a decode the handler checks the activation,
+   ([ADR-0064](adr/0064-architecture-review-hardening.md)). Handler state
+   (`DecisionEngine`, LRU cache, serial executor, `latestActivationToken`) lives
+   in a process-wide `static let shared` singleton so new `beginRequest(with:)`
+   instances reuse resident state. Once the model is resident, before starting a decode the handler checks the activation,
    window and remaining monotonic deadline. It drops queued work if its
    deadline passed or if the last decode already took longer than the time
    left. At the governor's first step-down (29.9) it answers a post of
@@ -710,6 +717,6 @@ PERF-03; the load guard refuses the pico load when available memory is below
 when footprint plus reservation exceeds 730 MB; repacking, Metal on iOS, a
 Mac item without GPU execution evidence or two sequences in one
 `llama_decode` fail PERF-08; a NaN readout fails MODEL-05; a per-item native message
-a decode never unloads the model; a seeded slowdown fails PERF-01 on a required
+or a decode failure never unloads the model; a seeded slowdown fails PERF-01 on a required
 floor device (`floor-mobile` or `floor-mac`, [ADR-0065](adr/0065-single-mobile-floor-device.md));
 no required device row is skipped silently.

@@ -34,6 +34,7 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 | FeedbackEvent | feedback-collection | Event/device/account namespace, capture ref, mark/undo operation, causal predecessor IDs |
 | RetentionPolicy | feedback-collection, per device and never synced | Revisioned `KeepForever` (default) or `DeleteAfter(days: PositiveDays)`; [expiry authority](#retention-policy) |
 | FilterObservation | content-filtering | Exact weights/tokenizer/calibration/runtime/profile revisions, item input digest, filter question digest and context revision; answered with probabilities or unavailable ([section 7](07-module-catalog-contracts.md)) |
+| ConsentRecord | consent, per device and never synced | Accepted document version, SHA-256 digests and consent timestamp in `Sensitive/` App Group store (`CompleteFileProtection`, never synced) |
 | UserPreferences | filter-settings | Immutable revision, enable/reveal settings, filtering on/off, the user's explicit on/off per `SiteId` (a site without one is on) ([section 6](06-plugin-architecture.md#choosing-sites)) |
 | FilterRevision | filter-settings, per device and never synced | Immutable revision of the user's filters on this device: for each `RegistrableDomain`, at most one filter, with its `FilterId`, its questions (one to three on iPhone and iPad, one to nine on the Mac, in order, [ADR-0066](adr/0066-three-ios-nine-macos-questions.md)), each with 2 to 5 answers (each an `AnswerId` and its text, in order), hiding `AnswerId`s and threshold, and the filter's active flag and origin (written by the user, added from an example, added from a suggestion with its release digest); a filter whose domain no site of this app version covers is kept unchanged and inactive ([ADR-0033](adr/0033-user-filters-with-gates.md), [ADR-0042](adr/0042-site-filters-with-answer-choices.md), [ADR-0045](adr/0045-one-filter-per-domain.md), [ADR-0056](adr/0056-filters-stay-on-their-device.md)) |
 | DecisionSettings | filter-settings, per device and never synced | The per-post timeout, the window of posts below the screen and the result cache's number of entries, each within the bounds of [section 29.9.1](29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache) ([ADR-0057](adr/0057-five-seconds-per-post.md)) |
@@ -43,6 +44,7 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 | DatasetSnapshot | training-export (R2), from the sync boundary device-sync reports | Exact eligible event IDs/digests, causal projection, schema/profile versions, sync boundary and the complete [batch index](32-secure-training-model-delivery.md#323-version-1-dataset-and-provider-protocol) digest |
 | Labelled decisions and filter lists | local-training, outside the product repository ([ADR-0036](adr/0036-separate-training-repository.md)) | Cluster constants, the Mac model tuple digest, the filter revision used, each kept cluster's size and its matched filter or suggestion, dropped-cluster count, the yes and no example IDs, which pairs are test pairs and which pairs are kept out with them ([section 8.8](08-ml-architecture.md#88-personal-training-from-clustered-marks), [8.9](08-ml-architecture.md#89-measurement-against-the-original)) |
 | ModelArtifact | model-management consumes trainer output | Starting model, purpose, basal lineage (base and any fused adapter), runtime/tokenizer/quantization, calibration file, trained and suggested filters, dataset/license manifest, signer and content digests; for a derived artifact, `derived_from`, recipe and derivation record digests instead of a training dataset; performance record digest and, for a model the pipeline trained, measurement record digest ([section 8.7](08-ml-architecture.md#87-model-release-record)) |
+| PreparationStamp | model-management, per device and never synced | 5-field stamp (`artifactDigest`, `ArtifactValidation` version, runtime binary digest, tokenizer digest, `n_ubatch`) written atomically in App Group `Sensitive/` so the handler maps read-only GGUF weights from `UnpolarBundledModel.framework` |
 | Device activation | model-management | Device-local generation and validated complete artifact tuple; user authorization and previous tuple |
 
 ## Capture and synchronization
@@ -115,7 +117,7 @@ in `perf/budgets.yaml` using model-independent Unicode character and UTF-8
 byte limits (`storage_char_limit`, `item_text_byte_cap`) instead of a
 standalone capture tokenizer (retiring experiment 33.5 and removing the
 `docs/09` vs `docs/30` tokenizer conflict). In R1 inference, `DecisionKit`
-`DecisionKit` cuts extracted state text to the profile's character/byte window
+cuts extracted state text to the profile's character/byte window
 (`storage_char_limit: 1200`, `item_text_byte_cap: 2400`) and, only when dense
 non-EN/PL Unicode (such as CJK or emoji sequences) exceeds remaining `n_ctx`
 room, deterministically caps rendered state tokens to fit the active model's
@@ -128,7 +130,7 @@ for speed (REQ-RUNTIME-PROMPTS, BUDGET-04); each model counts its own tokens onl
 to check that a prompt fits its context
 ([section 30.5](30-inference-placement.md#305-filters-at-inference)).
 Filter construction enforces an exact `pico-t` token fit check leaving at least
-`min_post_token_allowance` (`512` tokens) so no saved filter can crowd out
+`min_post_token_allowance` (`600` tokens) so no saved filter can crowd out
 normal Polish/English posts (DEC-02, FILTER-01).
 
 ## Cache identity and lifetime

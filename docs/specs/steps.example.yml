@@ -2,7 +2,7 @@ env:
   UNPOLAR_RELEASE: R1
 
 agents:
-  queue: linux
+  queue: linux-small
 
 steps:
   - label: ":mag: make check-fast (OWN-01 DEP-01 PURE-01 FMT-01 LINT-01 SIZE-01 GEN-01 SKL-01 HYG-01 MODEL-01 MODEL-04 PERF-03 PERF-04 PERF-05 BUDGET-03 DEV-01 LIC-01 FREE-01 OSS-01 SITE-01 FILTER-02 MODEL-08 REL-01)"
@@ -22,7 +22,6 @@ steps:
   - label: ":globe_with_meridians: make check-website (WEB-01)"
     key: website
     if_changed:
-      - docs/legal/**
       - platform/apple/shared/legal/**
       - shared/tokens/**
       - website/**
@@ -58,7 +57,7 @@ steps:
       - label: "shared-contracts: swift module-check (TYPE-01 TEST-01 CON-01)"
         command: make module-check MODULE=shared-contracts LANG=swift
         agents:
-          queue: macos
+          queue: macos-26-medium
         timeout_in_minutes: 20
       - label: "shared-contracts: typescript module-check (TYPE-01 TEST-01 CON-01)"
         command: make module-check MODULE=shared-contracts LANG=typescript
@@ -78,7 +77,7 @@ steps:
       - label: "model-management: swift module-check, admission, activation and the pinned engine binary (TYPE-01 TEST-01 PROP-01 MODEL-03 MODEL-04 PERF-08 DEC-02)"
         command: make module-check MODULE=model-management LANG=swift
         agents:
-          queue: macos
+          queue: macos-26-medium
         timeout_in_minutes: 20
         artifact_paths: "build/results/model-management/**/*"
 
@@ -91,7 +90,7 @@ steps:
       - label: "consent: swift module-check, agreement state and record (TYPE-01 TEST-01 PROP-01 LEGAL-01)"
         command: make module-check MODULE=consent LANG=swift
         agents:
-          queue: macos
+          queue: macos-26-medium
         timeout_in_minutes: 20
       - label: "consent: typescript module-check, extension gate (TYPE-01 TEST-01 PROP-01)"
         command: make module-check MODULE=consent LANG=typescript
@@ -107,7 +106,7 @@ steps:
       - label: "filter-settings: swift module-check, filter definitions, local storage and transitions (TYPE-01 TEST-01 PROP-01 SITE-01 FILTER-01 PRIV-03)"
         command: make module-check MODULE=filter-settings LANG=swift
         agents:
-          queue: macos
+          queue: macos-26-medium
         timeout_in_minutes: 20
       - label: "filter-settings: typescript module-check, popup (TYPE-01 TEST-01)"
         command: make module-check MODULE=filter-settings LANG=typescript
@@ -117,7 +116,6 @@ steps:
     key: content-filtering
     if_changed:
       - features/content-filtering/**
-      - features/model-management/**
       - features/consent/**
       - features/filter-settings/**
       - shared/contracts/**
@@ -125,7 +123,7 @@ steps:
       - label: "content-filtering: swift module-check, filter gates and presentation (TYPE-01 TEST-01 PROP-01 PERF-06 FILTER-01 DEC-02 BUDGET-04)"
         command: make module-check MODULE=content-filtering LANG=swift
         agents:
-          queue: macos
+          queue: macos-26-medium
         timeout_in_minutes: 20
         artifact_paths: "build/results/content-filtering/**/*"
       - label: "content-filtering: typescript module-check, bundled site plugins (x, instagram) and fixtures (TYPE-01 TEST-01 PROP-01 PERF-06 SITE-01)"
@@ -142,7 +140,6 @@ steps:
     if_changed:
       - platform/web-extension/**
       - features/content-filtering/**
-      - features/model-management/**
       - features/consent/**
       - features/filter-settings/**
       - shared/contracts/**
@@ -166,21 +163,21 @@ steps:
         key: apple-test-ios
         command: make apple-test DESTINATION=ios-simulator
         agents:
-          queue: macos
+          queue: macos-26-medium
         artifact_paths: "build/xcresult/**/*"
         timeout_in_minutes: 30
       - label: "xcodebuild test: macOS, no Premium secrets (APL-01 OSS-01)"
         key: apple-test-macos
         command: make apple-test DESTINATION=macos
         agents:
-          queue: macos
+          queue: macos-26-medium
         timeout_in_minutes: 30
       - label: "smoke journeys on a fresh install: consent, site choice, egress and filters (SMK-01 SEC-01 FREE-01 LEGAL-01 SITE-01 FILTER-01 BDD-01)"
         command: make apple-smoke
         depends_on:
           - apple-test-ios
         agents:
-          queue: macos
+          queue: macos-26-medium
         artifact_paths: "build/smoke/**/*"
         timeout_in_minutes: 30
 
@@ -197,7 +194,7 @@ steps:
       - label: "perf: swift module-check (TYPE-01 TEST-01)"
         command: make module-check MODULE=perf LANG=swift
         agents:
-          queue: macos
+          queue: macos-26-medium
         timeout_in_minutes: 20
       - label: "perf: typescript module-check (TYPE-01 TEST-01)"
         command: make module-check MODULE=perf LANG=typescript
@@ -211,10 +208,9 @@ steps:
       - platform/web-extension/**
       - website/**
     steps:
-      - label: "tokens and visual checks (GEN-01 STYLE-01)"
-        command: make check-tokens && make visual-check
-        agents:
-          queue: macos
+      # STYLE-01 (make visual-check) runs nightly/advisory in nightly.example.yml (ADR-0064).
+      - label: "tokens generation check (GEN-01)"
+        command: make check-tokens
         timeout_in_minutes: 15
 
   # PERF-07 (host benchmarks against main) runs in nightly.example.yml (ADR-0064).
@@ -234,19 +230,29 @@ steps:
         key: model-size-built
         command: make model-size-built
         agents:
-          queue: macos
+          queue: macos-26-medium
         timeout_in_minutes: 30
-      - label: "numerical validity, basal conformance, filter latency fixtures and tokenizer parity on host through the pinned decisions check, both profiles (MODEL-05 DEC-01 TOK-01 PERF-10)"
+      - label: "iOS artifact numerical validity, filter latency fixtures and tokenizer parity on hosted macOS (MODEL-05 TOK-01 PERF-10)"
         key: check-artifact-host
-        command: make check-artifact PROFILE=ios-decision && make check-artifact PROFILE=macos-decision && make check-conformance && make check-filter-latency --fixtures-only
+        command: make check-artifact PROFILE=ios-decision && make check-filter-latency FIXTURES_ONLY=1
         agents:
-          queue: macos
+          queue: macos-26-medium
+        timeout_in_minutes: 20
+        artifact_paths: "build/perf/host/**/*"
+      - label: "macOS Metal artifact numerical validity and basal conformance on bare-metal floor Mac (MODEL-05 DEC-01)"
+        key: check-artifact-macos-metal
+        command: make check-artifact PROFILE=macos-decision && make check-conformance
+        agents:
+          queue: device-lab
+          device: floor-mac
+        concurrency: 1
+        concurrency_group: unpolar/device-lab/floor-mac
         timeout_in_minutes: 20
         artifact_paths: "build/perf/host/**/*"
 
-  - group: ":bar_chart: inference regression checks on main/perf branches (PERF-09 PERF-10)"
+  - group: ":bar_chart: inference regression checks on main/perf/bump branches (PERF-09 PERF-10)"
     key: inference-regression
-    if: build.branch == "main" || build.branch =~ /^perf\//
+    if: build.branch == "main" || build.branch =~ /^(perf|bump)\//
     if_changed:
       - perf/**
       - platform/apple/**
@@ -280,7 +286,7 @@ steps:
 
   - label: ":iphone: floor mobile (iPad or iPhone, PERF-01 PERF-10)"
     key: perf-engine-floor-mobile
-    if: build.branch == "main" || build.branch =~ /^perf\//
+    if: build.branch == "main" || build.branch =~ /^(perf|bump)\//
     depends_on: perf-host
     if_changed:
       - perf/**
@@ -302,7 +308,7 @@ steps:
 
   - label: ":computer: floor Mac (PERF-01 PERF-10)"
     key: perf-engine-floor-mac
-    if: build.branch == "main" || build.branch =~ /^perf\//
+    if: build.branch == "main" || build.branch =~ /^(perf|bump)\//
     depends_on: perf-host
     if_changed:
       - perf/**

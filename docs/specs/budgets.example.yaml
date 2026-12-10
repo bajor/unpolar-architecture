@@ -27,15 +27,15 @@ distribution:
   macos_architectures: [arm64]
   deployment_target: {ios: "26.0", ipados: "26.0", macos: "26.0"}
 engine_benchmark:
-  warmup_iterations: null
-  measured_iterations: null
+  warmup_iterations: 2
+  measured_iterations: 10
   fresh_process_per_case: true
   consecutive_completions_required: 3
   peak_source: ledger_phys_footprint_peak
   corpus: perf/fixtures/engine-corpus-v1.jsonl
 scroll_session:
-  duration_seconds: null
-  scroll_interval_ms: null
+  duration_seconds: 300
+  scroll_interval_ms: 1500
   fixture_page: perf/fixtures/pages/feed-v1.html
 sustained_run:
   duration_seconds: 300  # scroll latency and steady-state throttle check
@@ -45,10 +45,10 @@ sustained_battery_run:
   duration_seconds: 2100  # 35 min at real arrival rate for >= 2 UIDevice.batteryLevel 5% steps (M-2026-11-27-33-8)
   window_seconds: 60
   power: battery
-classification_cap_per_minute: null
+classification_cap_per_minute: 60
 native_batch:
   max_items: 8
-  max_bytes: null
+  max_bytes: 32768
 # Active-tab scheduling (docs/30-inference-placement.md#active-tab-scheduling):
 # design-choice bounds, checked by PERF-06, not measured budgets.
 scheduler:
@@ -132,7 +132,7 @@ filter_limits:
   # FILTER-02 enforces both that shape and the per-platform question caps.
   questions_max_ios: 3
   questions_max_macos: 9
-  min_post_token_allowance: 512  # minimum pico-t tokens preserved for post state when saving a filter (ADR-0064)
+  min_post_token_allowance: 600  # minimum pico-t tokens preserved for post state when saving a filter (covers 551-token 1,200-char PL post)
   question_chars_max: 300
   answers_min: 2
   answers_max: 5

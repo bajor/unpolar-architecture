@@ -200,10 +200,10 @@ explains that simulator GPU behavior differs from hardware.
 **[design choice]** `apple-release-verify` checks the exact Release candidate:
 
 1. **Signing.** Archive and export, bundle IDs, nested signatures, provisioning
-   and entitlements against the approved App Store/iOS or Developer ID route.
-   Official `codesign`, the applicable Gatekeeper assessment and `stapler`
-   validation follow installed help. A valid signature alone does not prove
-   correct App Groups or Safari permissions.
+   and entitlements against the approved App Store (iOS/iPadOS and Mac App Store)
+   plus TestFlight distribution routes (with App Sandbox enforced on macOS).
+   Official `codesign` and App Store validation follow installed help. A valid
+   signature alone does not prove correct App Groups or Safari permissions.
 2. **Device restriction (DEV-01).** The archived `Info.plist` files carry
    exactly the `UIRequiredDeviceCapabilities` keys and deployment targets in
    `distribution`, and the macOS executables are arm64-only

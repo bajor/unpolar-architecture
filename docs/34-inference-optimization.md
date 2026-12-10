@@ -29,7 +29,7 @@ and iPad ask up to three questions per item, the Mac up to nine
 ([ADR-0045](adr/0045-one-filter-per-domain.md),
 [ADR-0066](adr/0066-three-ios-nine-macos-questions.md)). So the work to speed up is a
 batch-1 prefill of a few hundred tokens through `pico-t`'s 24 layers (18 Gated
-DeltaNet, 6 attention) on the iPhone's CPU.
+DeltaNet, 6 attention) on the `floor-mobile` (`iPad Air M3`) CPU.
 
 Every experiment works inside these limits. Breaking one makes the change
 unadoptable, whatever it gains; changing a limit is the owner's decision.
@@ -57,7 +57,7 @@ compared and charted.
 |---|---|---|---|
 | M1 | Item latency, p50 and p95, 1 and 3 questions on `floor-mobile` (1, 3 and 9 on `floor-mac`, [ADR-0066](adr/0066-three-ios-nine-macos-questions.md)), state at 256 tokens and at the state window | ms | Engine benchmark of [section 29.7](29-device-performance.md#297-metrics-and-benchmarks): three fresh processes, then a warm loop |
 | M2 | Peak handler footprint and the margin under the cap | MB | Kernel `ledger_phys_footprint_peak`, highest of three fresh processes (29.8) |
-| M3 | Largest probability difference from the stock engine on the same device, and changed gate decisions | absolute | MODEL-05 fixtures through `decisions check` |
+| M3 | Largest probability difference from the stock engine on the same device (or PyTorch/CPU reference for non-BLAS Q8_0 kernels per M-2026-12-09), and changed gate decisions | absolute | MODEL-05 fixtures through `decisions check` |
 | M4 | State prefill rate and per-question cost `c` | tokens/s, ms | From M1 at several state lengths, with the cost model of [30.5](30-inference-placement.md#305-filters-at-inference) item 10 |
 | M5 | Energy and thermal state of a sustained run | battery points per hour | At least two 5-point battery steps, about 35 minutes (29.7) |
 | M6 | Share of item time per operation group (matrix products, dequantization, Gated DeltaNet, attention, norms, threads, other) | % | A profile of one item; explains, never gates |
@@ -117,21 +117,23 @@ Read with the cost model `item_ms = state_prefill(S) + N × c`
    the change reaches its build.
 4. **Adoption [design choice].** The owner adopts a change when M1 or M2
    improves beyond its noise threshold, no metric regresses beyond its
-   threshold, and M3 stays within 0.01 of the stock engine. The gates below
+   threshold, and M3 stays within 0.01 of the stock engine (or PyTorch/CPU
+   reference for non-BLAS Q8_0 kernels). The gates below
    enforce the limits; the adoption itself is recorded in the experiment's
    measurement record with the owner's name for the decision.
 5. **One record per experiment.** A dated measurement record in the inference
-   repository (33.1 rule 5). The push that carries it writes its performance
-   report to `unpolar-performance` (PERF-12), and the progress page lists the
+   repository (33.1 rule 5). Advisory/weekly performance reports are published to
+   `unpolar-performance` (PERF-12), and the progress page lists the
    step with its M1, M2 and M3.
 6. **A rejected change keeps its record [guidance].** Why a technique did not
    help is a result the talk can show.
 
-Gates that guard every step, with no new gate: PERF-11 (each push of the
-inference repository measured on the floor devices against its contract),
+Gates that guard every step, with no new gate: PERF-11 (`main`, `perf/*`,
+`bump/*`, nightly and release device-lab runs of the inference repository
+measured on the floor devices against its contract; host-safe local `pre-push`),
 PERF-08 (the envelope), PERF-03 (the ledger), MODEL-05 (drift against the
-stock engine), BUDGET-03 (values cite records) and PERF-12 (each change
-explained with its cause). Rules 2 and 6 are guidance only.
+reference), BUDGET-03 (values cite records) and PERF-12 (advisory/weekly
+reports). Rules 2 and 6 are guidance only.
 
 ## 34.5 Leads
 

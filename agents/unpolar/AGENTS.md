@@ -162,9 +162,9 @@ REL-01; never import later-release modules to implement an earlier milestone.
    - `simplicity-and-reuse` (tasks `P00`/`P03`): run before opening a trail.
    - `test-unit-review` (task `P03`): run whenever adding or editing tests.
    - `changelog-entry` (task `P07`) and `scenario-coverage` (task `P08`): run
-     before opening a trail (`BDD-01` + `make check-scenarios`).
-   - `perf-check` (`P09`), `ux-review` (`P10`), `visual-review` (`P12`),
-     `model-artifact-check` (`071a`/`072a`), and `verify-unpolar` (`022`)
+     before opening a trail (`BDD-01` + `tools/repo check-behavioral-coverage`).
+   - `perf-check` (`P09`), `ios-app-ux`/`macos-app-ux` (`P10`),
+     `ios-app-visual`/`macos-app-visual` (`P12`), and `verify-unpolar` (`022`)
      whenever touching UI, Safari, or model changes.
    - Advisory/post-push: `architecture-diagram` (`make check-arch-diagram`, task
      `P03b`) and `perf-report` (`PERF-12`, task `P03c`).

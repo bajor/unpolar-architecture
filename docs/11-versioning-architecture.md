@@ -54,3 +54,21 @@ do not retain sensitive text solely to make an append-only claim true.
 **Acceptance:** each versioned state has one owner, deterministic migration/recovery
 fixtures and a failing seeded defect. A monorepo PR is atomic in source, not in
 deployment; persisted data must stay readable by every supported app version.
+
+## Component changelogs and versions
+
+1. Every active module in `modules.yaml` except `docs` modules (`docs`,
+   `website`, `performance`) keeps a `CHANGELOG.md` in its module root (`P07`).
+2. Each `CHANGELOG.md` starts with an `## Unreleased` section grouping entries
+   under `### Added`, `### Changed`, `### Fixed`, or `### Removed`. Each entry
+   carries a unique entry ID (`<module>-<YYYYMMDD>-<seq>`) and the capability ID
+   it implements or modifies; released sections below `Unreleased` are immutable.
+3. Under `P08` (`BDD-01`), every new `Unreleased` entry links to at least one
+   passing native behavioral test (`@Test`, Vitest, `pytest`, or XCUITest)
+   carrying both the entry ID and `@task-<ID>` (plus active `REQ-*` tags).
+   Internal refactors without behavior change use a documented
+   no-behavior-change declaration instead of inventing a capability entry.
+4. Component release versions (`P16`) follow Semantic Versioning (`MAJOR.MINOR.PATCH`)
+   derived from the module's `Unreleased` sections when cutting a release
+   manifest: breaking contract changes bump `MAJOR`, `Added` entries bump
+   `MINOR`, and `Changed`/`Fixed`/`Removed` compatibility updates bump `PATCH`.

@@ -74,7 +74,7 @@ modules:
     path: features/content-filtering
     kind: feature
     languages: [swift, typescript]
-    depends_on: [shared-contracts, model-management, filter-settings]
+    depends_on: [shared-contracts, filter-settings]
     requirements: [REQ-REVEAL-PRECEDENCE, REQ-LOCAL-INFERENCE, REQ-EFFICIENCY, REQ-SITE-CHOICE, REQ-IMPORTED-SITES, REQ-RUNTIME-PROMPTS, REQ-USER-FILTERS, REQ-DETERMINISTIC-INFERENCE]
     release: R1
     device_perf: true
@@ -94,7 +94,7 @@ modules:
     kind: platform
     languages: [swift]
     depends_on: [shared-contracts, tokens, consent, content-filtering, filter-settings, model-management]
-    requirements: [REQ-DEVICE-FLOOR, REQ-OPEN-SOURCE, REQ-NO-COLLECTION]
+    requirements: [REQ-DEVICE-FLOOR, REQ-OPEN-SOURCE, REQ-NO-COLLECTION, REQ-CONFIG-SYNC]
     release: R1
     device_perf: true
   - id: platform-apple-ios
@@ -134,6 +134,14 @@ modules:
     kind: docs
     languages: []
     depends_on: [tokens]
+    requirements: []
+    release: R1
+    device_perf: false
+  - id: performance
+    path: performance
+    kind: docs
+    languages: []
+    depends_on: []
     requirements: []
     release: R1
     device_perf: false

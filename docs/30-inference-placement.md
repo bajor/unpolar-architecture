@@ -179,16 +179,19 @@ Legend: --> call or message; [ ] component; { } platform-specific part;
   OS/selector updates never pause filtering, while engine/model/`n_ubatch`
   changes revalidate. Mismatch yields `Unavailable(needsPreparation)`: the native
   `SafariWebExtensionHandler` dims nothing and returns the typed error, and the
-  `platform/web-extension` background script sets the Safari toolbar badge via
-  `browser.action.setBadgeText(...)` asking to open unpolar; handler never
-  prepares itself (cold pico load 4.9 s **[measured]**, 30.6).
+  `Platform/web-extension` background script sets a short Safari toolbar badge
+  (`"!"` via `browser.action.setBadgeText({ text: "!" })`) and shows the full
+  `Paused(needsPreparation)` prompt to open unpolar in the extension popup;
+  handler never prepares itself (cold pico load 4.9 s **[measured]**, 30.6).
 - **Concurrency and prefix-session early exit [design choice].** The handler
   owns each loaded model through one serial executor: one load or one item at a
   time, never two loads at once, and one sequence per `llama_decode` (30.1).
   `DecisionEngine` exposes a scoped prefix-session API
-  (`withPrefilledState(item) { session in ... session.ask(question) }`) so the
-  item state is decoded once, each question continues by **copying the
-  sequence** (`llama_memory_seq_cp`, measured within `MODEL-05`'s 0.01
+  (`withPrefilledState(item, language:) { session in ... session.ask(question) }`,
+  or lazy per-language prefix caching inside the session: at most 2 prefills
+  when a diacritic-free post meets mixed EN+PL questions and 1 prefill
+  otherwise) so the item state is decoded once, each question continues by
+  **copying the sequence** (`llama_memory_seq_cp`, measured within `MODEL-05`'s 0.01
   tolerance: `0.000e+00` on Mac, `3.59e-03` on iPad,
   [ADR-0064](adr/0064-architecture-review-hardening.md)), and `content-filtering`
   evaluates `FilterGate.covers` after each question to exit early on the first
@@ -347,16 +350,18 @@ From M-2026-11-11 and basal's own measurement; PERF-08 enforces the
 The settings that decide most of the handler's footprint are chosen when
 llama.cpp is built, not when it is configured, so the release tag alone does
 not identify the runtime. The inference repository builds three static
-XCFrameworks from the pinned `b12110` source, all with `GGML_BLAS=ON` (Apple
-vendor) and `BUILD_SHARED_LIBS=OFF`, and its contract records the SHA-256 of
-each slice's static library beside the tag
+The inference repository builds **two** static XCFrameworks with distinct Clang
+module names (`module LlamaRuntime` and `module LlamaReference`) from the pinned
+`b12110` source, all with `GGML_BLAS=ON` (Apple vendor) and
+`BUILD_SHARED_LIBS=OFF`, plus conditional `linkerSettings` on `BasalRuntime`
+(`.linkedFramework("Metal", .when(platforms: [.macOS]))`), and its contract
+records the SHA-256 of each of the 4 slices beside the tag
 ([ADR-0037](adr/0037-inference-repository.md) decision 2):
 
-| Build | Metal flags | Slices | Linked by | Digest in `contract/profiles.yaml` |
+| XCFramework (`module`) | Metal flags | Slices | Linked by | Digest in `contract/profiles.yaml` |
 |---|---|---|---|---|
-| iPhone and iPad | `GGML_METAL=OFF` | `ios-arm64`, `ios-arm64-simulator` | DecisionKit on iOS and iPadOS | `ios-decision` `build.binary_sha256`, one per slice |
-| Mac | `GGML_METAL=ON`, `GGML_METAL_EMBED_LIBRARY=ON` | `macos-arm64` | DecisionKit on macOS | `macos-decision` `build.binary_sha256` |
-| CPU reference | `GGML_METAL=OFF` | `macos-arm64` | Its own executables only, `decisions-reference` and the `bench/` reference handler, never the app | `macos-decision` `reference_build.binary_sha256` |
+| `LlamaRuntime.xcframework` (`LlamaRuntime`) | iOS `GGML_METAL=OFF`; macOS `GGML_METAL=ON`, `GGML_METAL_EMBED_LIBRARY=ON` | `ios-arm64`, `ios-arm64-simulator`, `macos-arm64` | `DecisionKit` / `BasalRuntime` | `ios-decision` & `macos-decision` `build.binary_sha256` per slice |
+| `LlamaReference.xcframework` (`LlamaReference`) | `GGML_METAL=OFF` | `macos-arm64` | `decisions-reference` and `bench/` reference handler only, never the app | `macos-decision` `reference_build.binary_sha256` |
 
 **[verified, the pinned `ggml/CMakeLists.txt`]** On Apple platforms
 `GGML_METAL` defaults to on, and `GGML_METAL_EMBED_LIBRARY` defaults to the
@@ -422,7 +427,7 @@ before the load and refuses to load without it, with the lifecycle row of
 
 | Item | Recommendation and evidence |
 |---|---|
-| Model | **[design choice]** `pico-t`: the `basal-omni-pico` Q8_0 weights with the vocabulary trimmed by the rule of 8.10 (Latin-script tokens up to a merge-rank cut-off, closed under their merges, plus every byte token, the 255 format-2 codes and the chat template's control tokens; no corpus). If `pico-t` misses the iPhone budgets in the spike (30.10), a smaller student of pico's architecture distilled from the Mac model (8.10). A published basal model that fits replaces both after the same checks |
+| Model | **[design choice]** `pico-t`: the `basal-omni-pico` Q8_0 weights with the vocabulary trimmed by the rule of 8.10 (Latin-script tokens up to a merge-rank cut-off, closed under their merges, plus every byte token, the 255 format-2 codes and the chat template's control tokens; no corpus). If `pico-t` misses the required mobile floor (`iPad Air M3`) budgets in the spike (30.10), a smaller student of pico's architecture distilled from the Mac model (8.10). A published basal model that fits replaces both after the same checks |
 | Training | None of its own. Derived from the active `macos-decision` model: the vocabulary trim of its weights (stock or fused), or a student that learns its answers (8.10) |
 | Contract | The basal decision contract of 30.4, the same on both platforms |
 | Tokenizer | pico's tokenizer trimmed by the trim step: text whose tokenization uses only kept merges tokenizes as before, other text falls back to shorter pieces; every code stays a single token (DEC-01, TOK-01) |
@@ -630,14 +635,14 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    (`capture_profile.item_text_byte_cap` / `storage_char_limit`,
    [ADR-0064](adr/0064-architecture-review-hardening.md)). For EN/PL prose up
    to `storage_char_limit`, the state fits `n_ctx` uncut; only when dense
-   non-EN/PL Unicode (such as CJK or emoji sequences) exceeds remaining `n_ctx`
-   room after the template and filter, `DecisionKit` deterministically caps the
-   rendered state tokens at token boundaries to fit `n_ctx` (never cutting
-   EN/PL states below the storage window for speed). Because the storage window
-   is model-independent in characters/bytes, no standalone capture tokenizer
-   is needed beside the engine (retiring experiment 33.5), and when R2
-   collection ships, a live item and its stored row cut identically across
-   devices ([capture window](09-data-architecture.md#capture-window)).
+   non-EN/PL Unicode (such as CJK or emoji sequences) or extreme-diacritic text
+   exceeds remaining `n_ctx` room after template, filter, and prefill,
+   `DecisionKit` deterministically caps the rendered state tokens at token
+   boundaries to fit `n_ctx` (never cutting EN/PL below the storage window for
+   speed). Because the storage window is model-independent in characters/bytes,
+   no standalone capture tokenizer is needed beside the engine (retiring
+   experiment 33.5), and when R2 collection ships, a live item and its stored
+   row cut identically across devices ([capture window](09-data-architecture.md#capture-window)).
    Nothing else shortens it.
 3. **One prompt per filter.** The runtime renders the format-2 prompt for
    the filter as one `choice` question whose options are the filter's
@@ -657,12 +662,14 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    later threshold or hiding-answer change applies from the cache without
    inference.
 5. **The state once.** The runtime decodes the template, system message and
-   state once per item and continues each question in turn from that point by
-   copying the sequence (30.2); every additional question on iOS/iPadOS (up to
-   3) and macOS (up to 9) reuses that same copied state with zero extra memory
-   (`n_seq_max = 2`). The template and system message are the same for every
-   item of one language and may be kept between items. **[measured,
-   M-2026-11-24; corrected by ADR-0064]** Of the three mechanisms tried, the
+   state once per language (`withPrefilledState(item, language:)`, lazy-cached
+   per language inside the session: at most 2 prefills when a diacritic-free
+   post meets mixed EN+PL questions and 1 prefill otherwise) and continues each
+   question in turn from that point by copying the sequence (30.2); every
+   additional question on iOS/iPadOS (up to 3) and macOS (up to 9) reuses that
+   copied state with zero extra memory (`n_seq_max = 2`). The template and
+   system message are the same for every item of one language and may be kept
+   between items. **[measured, M-2026-11-24; corrected by ADR-0064]** Of the three mechanisms tried, the
    sequence copy stays within MODEL-05's 0.01 tolerance (its probabilities
    matched prompts decoded from their first token to 0.000e+00 on the Mac
    and 3.59e-03 on the iPad — not bit-exact on iPad) and is the cheapest; a
@@ -681,14 +688,15 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    Reuse and invalidation follow [section 7](07-module-catalog-contracts.md#common-contract-vocabulary):
    threshold and hiding-set changes reuse; prompt changes ask again.
 8. **Fit [design choice].** The limits of item 9 and `min_post_token_allowance`
-   (`512` `pico-t` tokens in `perf/budgets.yaml`) bound the longest allowed
-   prompt at filter-save time (`PromptFitPort` rejects any filter where
+   (`600` `pico-t` tokens in `perf/budgets.yaml`, covering 551-token 1,200-char
+   PL prose) bound the longest allowed prompt at filter-save time
+   (`PromptFitPort` rejects any filter where
    `template + filter + prefill > n_ctx - min_post_token_allowance`), and a
    model whose `n_ctx` cannot hold `min_post_token_allowance` plus the longest
    allowed filter is not activated (DEC-02). Normal EN/PL states up to
-   `storage_char_limit` are never cut further; only dense non-EN/PL Unicode
-   posts (CJK/emoji) exceeding remaining `n_ctx` room have their rendered state
-   tokens capped at token boundaries per item 2.
+   `storage_char_limit` fit uncut; dense non-EN/PL Unicode or extreme-diacritic
+   text exceeding remaining `n_ctx` room has its rendered state tokens capped
+   at token boundaries per item 2.
 9. **Limits.** **[user requirement, 2026-11-29, amended 2026-12-10]** A registrable domain has
    at most one filter, on or off, on every platform, holding up to **three** questions on iPhone and iPad and up to **nine** on the Mac ([ADR-0066](adr/0066-three-ios-nine-macos-questions.md)), and no filter syncs ([ADR-0056](adr/0056-filters-stay-on-their-device.md)). The limit is the shape
    of the filter revision, a map from domain to one filter, not a budget
@@ -746,9 +754,13 @@ is unavailable. This check uses no model decode or network call.
 
 **Lifecycle [design choice, measured where tagged].**
 
-1. The containing app prepares artifacts and their stamps (30.2). The handler
-   maps a model lazily on the first request in a process, only if the stamp
-   matches its build, and keeps it while the process lives.
+1. The containing app prepares artifacts and their stamps (30.2). Handler
+   state (`DecisionEngine`, LRU cache, serial executor, `latestActivationToken`)
+   lives in a process-wide `static let shared` singleton. `Activated` triggers a
+   `Warmup(token)` message whose `NSExtensionContext` stays open up to
+   `load_warmup_timeout_ms` (`15,000 ms`) during a cold load so iOS/iPadOS does
+   not suspend `.appex` mid-load; the handler maps weights read-only only if the
+   stamp matches its build, and keeps them while the process lives.
 2. Cost of a cold start **[measured]**: pico 4.9 s for the first load of a
    session (cold page cache) and 0.30 s later on the floor Mac; mobile loads
    of `pico-t` are unmeasured.
@@ -883,7 +895,7 @@ answer the measurable items before the backlog builds on them are defined in
 
 1. **The decision-runtime spike (30.10)**, before any inference number is
    set. It blocks the release of both profiles.
-2. iPhone P1: lifetime with the model resident under iOS 27 rules.
+2. `floor-mobile` (`iPad Air M3`) P1: lifetime with the model resident under iPadOS 26 rules.
 3. Mac P1: lifetime with pico resident, and whether macOS enforces its
    1,000 MiB ledger limit under memory pressure.
 4. Energy: a battery run with up to three active questions on `floor-mobile` and up to nine on `floor-mac` ([ADR-0066](adr/0066-three-ios-nine-macos-questions.md)), long
@@ -903,7 +915,7 @@ answer the measurable items before the backlog builds on them are defined in
     convert it to Core ML and match its Python reference within MODEL-05's
     tolerance; measure the handler footprint, the tokenizer's resident cost,
     Polish tokens per character and per-item latency with no filter and with
-    one filter on the floor iPhone and iPad. Then the owner decides whether a
+    one filter on `floor-mobile` (`iPad Air M3`, [ADR-0065](adr/0065-single-mobile-floor-device.md)). Then the owner decides whether a
     non-basal model may run on iPhone and iPad (REQ-BASAL-MODELS,
     REQ-ONE-TRAINING); this experiment measures device cost only. Answer
     quality is measured only by the training pipeline, for the models it
@@ -931,8 +943,9 @@ forced-termination test.
 **[design choice]** No new inference number (`n_ctx`, `n_ubatch`, threads,
 sequences) is written to
 the inference contract's `profiles.yaml`, the product's `perf/budgets.yaml`, a
-manifest or any document before this spike produces it. The Mac envelope values measured in M-2026-11-11 (`n_ctx` 2,048,
-`n_batch` and `n_ubatch` 512, 4 threads) cite that record and are rechecked
+manifest or any document before this spike produces it. The Mac envelope values
+measured in M-2026-11-11 (`n_ctx` 2,048, `n_batch` 512, 4 threads;
+`n_ubatch: null`, design target `128` from M-2026-12-09) cite those records and are rechecked
 here with format-2 prompts. Until then values are `null`, release builds fail on `null` (29.8),
 tests use labeled fixture values that prove logic and not performance
 (BUDGET-03), and no document claims what a filter costs on a device. The

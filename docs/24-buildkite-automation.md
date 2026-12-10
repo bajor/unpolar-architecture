@@ -26,7 +26,7 @@ framework waits with the Premium program.
 
 | Buildkite pipeline | Trigger | Steps file | Scope |
 |---|---|---|---|
-| `unpolar` | Every push to a trail branch and to `main` | `.buildkite/pipeline.yml` then generated `.buildkite/steps.yml` | Affected closure on branches (R1-Essential gates; docs-only selects `docs` only, never device runs); everything including `PERF-09` on `main` ([ADR-0064](adr/0064-architecture-review-hardening.md)) |
+| `unpolar` | Every push to a trail branch and to `main` | `.buildkite/pipeline.yml` then generated `.buildkite/steps.yml` | Affected closure on branches (R1-Essential gates; docs-only selects `docs` only, never device runs); everything including `PERF-09` on `main`, `perf/*` and `bump/*` ([ADR-0064](adr/0064-architecture-review-hardening.md)) |
 | `unpolar-nightly` | Schedule, 02:00 UTC | `.buildkite/nightly.yml` | Everything, full mutation (`MUT-01`), formal checks (`FORM-01`), full device matrix, PERF-02 and PERF-09 |
 | `unpolar-release` (and P17 platform jobs `unpolar-ios-delivery` / `unpolar-macos-delivery`) | Manual or release tag from `main` (never auto-uploading on every `main` merge, [ADR-0064](adr/0064-architecture-review-hardening.md)) | `.buildkite/release.yml` (invoking iOS and/or macOS sealed delivery jobs) | Archive, signing, App Store validation, required device rows including PERF-09, 300 s sustained + 2,100 s battery runs, human block steps |
 | `unpolar-model-artifact` | Manual or R2+ derivation trigger (in R1, `071a` runs `tools/repo fetch-artifact` + `decisions check` + `MODEL-02` directly in `unpolar` and `unpolar-release`; `.buildkite/model-artifact.yml` activates for R2+ new/derived model candidates) | `.buildkite/model-artifact.yml` | One model candidate: the pinned `decisions check` (MODEL-01, MODEL-04, DEC-02, DEC-01, MODEL-05, TOK-01), the measurement record of a trained model (MEAS-01), BUDGET-03, LIC-01, load increment, PERF-01 on the floor devices in this product's handler, approval block |
@@ -42,13 +42,13 @@ since `33.4` verified the real `SafariWebExtensionHandler` limit in `M-2026-12-0
 All five live in the monorepo because their steps name unpolar modules,
 devices and budgets. Only generic checks come from the shared plugin. The
 training repository has its own pipeline, with its Python, license, privacy and
-TOOL-01 steps on the `linux` and `macos` queues, its MODEL-08 pin check and a
+TOOL-01 steps on the `linux-small`/`linux-medium` and `macos-26-medium` queues, its MODEL-08 pin check and a
 pin-bump pipeline like this repository's (PIN-01); it
 never runs this repository's device or release steps
 ([section 20.7](20-enforcement.md#207-the-training-repository),
 [ADR-0036](adr/0036-separate-training-repository.md)). The inference repository
-has its own pipeline too: its Swift checks and `decisions check` on the
-`macos` queue, DEC-01 against `basal-selfcheck`, its device harness on the
+has its own pipeline too: its Swift checks and `ios-decision` `decisions check` on the
+`macos-26-medium` queue, `macos-decision` Metal `decisions check` and DEC-01 against `basal-selfcheck` on the `device-lab` (`floor-mac`) queue, its device harness on the
 `device-lab` queue under the per-device locks of 24.3, and the release step
 that tags a DecisionKit release from each green merge to its `main` that
 changes a shipped path, a contract raise as a MAJOR (REL-02,
@@ -60,7 +60,7 @@ command. For R1, site plugins live directly in `et/unpolar/unpolar` under
 `features/content-filtering/sites/` ([ADR-0064](adr/0064-architecture-review-hardening.md)
 decision 16); if `et/unpolar/unpolar-sites` is extracted in R2, its pipeline
 runs its TypeScript checks, plugin/engine fixtures and published-document
-checks on the `linux` queue ([section 20.9](20-enforcement.md#209-the-sites-repository-deferred-to-r2-by-adr-0064)).
+checks on the `linux-small` queue ([section 20.9](20-enforcement.md#209-the-sites-repository-deferred-to-r2-by-adr-0064)).
 
 **Release payload [design choice].** The release pipeline builds once, and
 every later step uses that build:
@@ -142,8 +142,8 @@ buildkite-agent pipeline upload --changed-files-path .ci/changed-files.txt
 
 PERF-09 selects on the product/performance closure, including indirect build,
 resource and dependency inputs, and runs the two required floor rows
-(`floor-mobile` + `floor-mac`, ADR-0065) on `main`, nightly, release and
-explicit perf/engine branches (`docs-only` and local `pre-push` excluded,
+(`floor-mobile` + `floor-mac`, ADR-0065) on `main`, nightly, release,
+`perf/*` and `bump/*` branches (`docs-only` and local `pre-push` excluded,
 [ADR-0064](adr/0064-architecture-review-hardening.md),
 [section 29.8.1](29-device-performance.md#2981-r1-pre-publication-regression-check)).
 
@@ -158,9 +158,9 @@ trigger steps, not block steps, and a skipped step shows as skipped.
 
 | Queue | Agents | Runs |
 |---|---|---|
-| `linux` | Buildkite hosted Linux | Repo checks, TypeScript, portable Python (`tools/repo`), contracts (TS side), mutation for TS |
-| `macos` | Buildkite hosted macOS or a self-hosted Mac | `swift test`, `xcodebuild` simulator tests, smoke journeys, Swift mutation, MODEL-05 and DEC-01 through the pinned `decisions check` of the model import contract, which need a Metal device in the process (30.4) |
-| `device-lab` | One self-hosted Apple silicon Mac with **one** required mobile floor device (`floor-ipad` or `floor-iphone`, agent tag `device=floor-mobile`, [ADR-0065](adr/0065-single-mobile-floor-device.md), connected via USB cable or over the local network via paired `devicectl`) plus `floor-mac` (`device=floor-mac`); no other required device rows (section 29.5) | PERF-01, PERF-02, MODEL-05 on device, sustained runs, handler probes ([section 29](29-device-performance.md)), BDD-01's `@device` scenarios of the affected closure (task P15), and the inference repository's harness runs, which take the same per-device locks. The agent user may run `sudo log collect --device-udid` and nothing else as root, to collect kernel termination records |
+| `linux-small` / `linux-medium` | Buildkite hosted Linux (`Default cluster`) | Repo checks, TypeScript, portable Python (`tools/repo`), contracts (TS side), mutation for TS |
+| `macos-26-medium` | Buildkite hosted macOS VM (`Default cluster`, no Metal GPU compute) | `swift test`, `xcodebuild` simulator tests, smoke journeys, Swift mutation, `ios-decision` CPU `decisions check` |
+| `device-lab` | One self-hosted Apple silicon Mac with **one** required mobile floor device (`floor-ipad` or `floor-iphone`, agent tag `device=floor-mobile`, [ADR-0065](adr/0065-single-mobile-floor-device.md), connected via USB cable or over the local network via paired `devicectl`) plus `floor-mac` (`device=floor-mac`); no other required device rows (section 29.5) | PERF-01, PERF-02, MODEL-05 on device and Metal `macos-decision` `decisions check` / DEC-01 `basal-selfcheck` (requiring Metal GPU compute absent from hosted VMs), sustained runs, handler probes ([section 29](29-device-performance.md)), BDD-01's `@device` scenarios of the affected closure (task P15), and the inference repository's harness runs, which take the same per-device locks. The agent user may run `sudo log collect --device-udid` and nothing else as root, to collect kernel termination records |
 | `release` | Separate self-hosted Mac with signing access | Archive, sign, validate; never runs PR code |
 
 Device steps use `concurrency: 1` with a `concurrency_group` per physical device
@@ -217,7 +217,7 @@ From the shared repository's documented consumer settings, plus:
 - `artifact_paths` keep `.xcresult` bundles, perf JSON and traces for failed
   builds. Perf steps post a candidate-versus-baseline table with
   `buildkite-agent annotate`; baselines come from the latest `main` build on
-  the same device. MODEL-02 runs after the app build on the `macos` queue.
+  the same device. MODEL-02 runs after the app build on the `macos-26-medium` queue.
   Retention follows the Buildkite plan; no private user data is in CI.
 
 ## 24.7 Entire integration

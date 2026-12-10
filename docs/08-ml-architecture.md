@@ -115,11 +115,11 @@ What the measurement cannot show, and the consequences, are recorded once in
    in [section 30.5](30-inference-placement.md#305-filters-at-inference);
    the types are in [section 7](07-module-catalog-contracts.md).
 2. **Starter library [design choice].** Example filters the user can add
-   and edit, none active by default: the six former stock dimensions
-   (us-vs-them framing, dehumanization, rage bait, fearmongering, spam and
-   promotion) written as questions in Polish and English. **[decision
-   needed]** Which examples ship (30.7). False or misleading information is
-   not an example: the model sees only the post.
+   and edit, none active by default: the three shipped starter templates
+   (`us-vs-them`, `dehumanization`, `rage-bait`) written as questions in Polish
+   and English ([section 30.7](30-inference-placement.md#307-fitness-for-the-task),
+   [ADR-0067](adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)).
+   False or misleading information is not an example: the model sees only the post.
 3. **Suggested filters.** Personal training (8.8) may return suggestions:
    a question, the cluster size behind it and the release it came from. A
    suggestion is active only after the user adds it to a domain, or replaces
@@ -967,9 +967,10 @@ Rules:
    repository's own CI follows the same split: its Apple-only tests carry the
    pytest marker `apple`, run only on the `macos` queue and are excluded from
    the Linux run (TOOL-01, [section 20.7](20-enforcement.md#207-the-training-repository)).
-   **[user requirement, 2026-12-01]** The project runs its own Linux
-   commands on rented RunPod GPUs and tests the models it releases on a Mac,
-   an iPhone and an iPad. **[design choice]** A pod gets no user data, and a
+   **[user requirement, 2026-12-01; amended 2026-12-10 by ADR-0065]** The project
+   runs its own Linux commands on rented RunPod GPUs and tests the models it
+   releases on the two required floor devices (`floor-mobile` — iPad Air M3 or
+   optional iPhone Air — plus `floor-mac`). **[design choice]** A pod gets no user data, and a
    release's `measure` runs on the Mac
    ([ADR-0050](adr/0050-runpod-training-and-device-tests.md)).
 5. **Licenses.** LIC-01 governs the project's inputs, including the basal
