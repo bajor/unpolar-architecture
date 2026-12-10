@@ -24,7 +24,7 @@ own, and that no change to it merges without raising its version, under the [inl
 
 ## Behavior checks
 
-Every behavioral check carries `@task-066a`; B5 also carries `@REQ-USER-MODELS`.
+Every behavioral check carries `@task-066a`; B5 also carries `@REQ-MODEL-CHOICE` and `@REQ-MODEL-ATOMIC`.
 
 - **B1.** Given a change that edits a file under `contract/` without raising
   `contract/VERSION`, when `check-contract-version` runs, then it fails
@@ -54,7 +54,7 @@ Every behavioral check carries `@task-066a`; B5 also carries `@REQ-USER-MODELS`.
   product or training checkout present.
 - **A3.** Given a fixture manifest and its files, when `decisions check`
   runs on them offline, then it needs no producer report, account or tool
-  beyond them (REQ-USER-MODELS).
+  beyond them (`@REQ-MODEL-CHOICE`, `@REQ-BASAL-MODELS`).
 
 ## Seeded deviations
 

@@ -19,10 +19,13 @@ status: Planned
 ## Deliver
 
 1. Implement pure global/per-site commands with expected revisions, catalog-derived
-   IDs, the on-by-default rule (a site without a stored choice is on), `AdoptCatalog`
-   and explicit conflicts ([ADR-0041](../../adr/0041-sites-on-by-default.md)).
-   The collection choice and its `SetCollection` command wait for collection
-   ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)).
+   IDs, the on-by-default rule (a site without a stored choice is on) and explicit
+   conflicts ([ADR-0041](../../adr/0041-sites-on-by-default.md)).
+   `AdoptCatalog` and imported-site supersession wait for imported site
+   documents ([080a](080a-site-document-in-the-app.md),
+   [081](081-site-import-and-list.md),
+   [082a](082a-run-imported-sites.md)), and `SetCollection` waits for
+   collection ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)).
    Persist through the protected store.
 2. Compute status from current consent, activation choices, available Safari access
    information and plugin health.
@@ -34,10 +37,10 @@ status: Planned
 
 ## Verification and evidence
 
-Generate catalog additions/removals, superseded documents, unknown IDs and
-concurrent commands. Show every new site starts on, a stored off survives every
-catalog change and moves to a superseding bundled plugin, and stale revisions
-cannot overwrite newer choices.
+Generate catalog additions/removals, unknown IDs and concurrent commands. Show
+every new site starts on, a stored off survives every catalog change, and stale
+revisions cannot overwrite newer choices. (Imported-site supersession tests
+wait for R2 cards 080a/081/082a.)
 Verify status precedence against the approved native contract, including unknown access.
 
 ## Stop conditions

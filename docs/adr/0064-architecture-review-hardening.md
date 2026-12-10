@@ -99,7 +99,10 @@ June 2027 schedule and task ordering.
     directories without long-lived `flock` leases, and `ADR-0046` keeps
     `NSExtensionContext` open (~10 ms) on a dedicated redaction queue with
     optimistic UI feedback. `docs/30.6` distinguishes OOM from screen-lock or
-    suspension kills via `MetricKit` / idle-lock exclusion.
+    suspension kills synchronously via short inter-process elapsed time and
+    pre-decode headroom heuristics on a
+    `NSFileProtectionCompleteUntilFirstUserAuthentication` in-flight marker
+    (keeping `MetricKit` asynchronous in the containing app per `29.10`).
 11. **`PreparationStamp` without `OS build` or `app build`, read-only bundled
     weights [design choice].** `PreparationStamp` binds to `(artifactDigest,
     DecisionKit/ArtifactValidation version, runtime binary digest, tokenizer

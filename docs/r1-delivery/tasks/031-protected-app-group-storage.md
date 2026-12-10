@@ -20,13 +20,18 @@ status: Planned
 
 1. Place sensitive R1 revisioned files (`ConsentRecord`, `UserPreferences`,
    `FilterRevision`, `DecisionSettings`, `DeviceSiteState`, `PreparationStamp`)
-   in the shared App Group on every platform. Apply `isExcludedFromBackup` and
+   in the platform App Group (`group.app.unpolar.shared` on iOS/iPadOS;
+   `$(TeamIdentifierPrefix)app.unpolar.shared` via `Info.plist` on macOS).
+   Apply `isExcludedFromBackup` (Time Machine exclusion verified on macOS) and
    (on iOS/iPadOS) `NSFileProtectionComplete` to files, directories and every
    temporary staging file used by atomic rename (ADR-0064 decision 10).
 2. Define typed unavailable/locked/error outcomes. Do not fall back to app-private,
    caches, logs or a less-protected location when group access fails.
-3. Verify the native app and extension use the same logical store. Keep platform
-   configuration at the adapter boundary and sensitive descriptions non-printable.
+3. Verify the native app and extension use the same logical store via real
+   cross-process read/write tests (never relying merely on non-nil
+   `containerURL(forSecurityApplicationGroupIdentifier:)` on macOS). Keep
+   platform configuration at the adapter boundary and sensitive descriptions
+   non-printable.
 
 ## Verification and evidence
 

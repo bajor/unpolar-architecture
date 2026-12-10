@@ -31,7 +31,9 @@ status: Planned
    a pure comparison against the caller's compiled constants that needs no
    model bytes.
 3. Return `NeedsPreparation` on any mismatch, so that a caller refuses to
-   map the artifact and sets a Safari extension toolbar badge.
+   map the artifact and the native bridge returns `Unavailable(needsPreparation)`
+   for the `platform/web-extension` background script to set the Safari
+   toolbar badge via `browser.action.setBadgeText(...)`.
 
 ## Verification and evidence
 

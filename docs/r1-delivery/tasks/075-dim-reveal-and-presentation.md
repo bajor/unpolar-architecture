@@ -36,7 +36,11 @@ status: Planned
    synchronously strip dimming via `WeakMap` whenever a recycled DOM
    container's `itemId` or `contentRevision` changes
    ([section 29.9.1](../../29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache),
-   [ADR-0064](../../adr/0064-architecture-review-hardening.md)). Show both the
+   [ADR-0064](../../adr/0064-architecture-review-hardening.md)), and persist
+   manual reveals across same-session page reloads in a bounded per-origin/per-tab
+   LRU of opaque `(siteId, itemId)` keys inside `browser.storage.session`
+   (zero raw text, private-browsing isolated,
+   [section 6](../../06-plugin-architecture.md#activation-on-a-page)). Show both the
    covering filter name and the covering question name (`ItemDecision.Covered(by:
    FilterId, question: QuestionId, observations)`).
 2. Upgrade task 042's page refresh handshake to the **combined effective

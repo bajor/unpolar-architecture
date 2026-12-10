@@ -177,8 +177,10 @@ Legend: --> call or message; [ ] component; { } platform-specific part;
   iOS 27.2.1 were bit-identical across 114 probabilities,
   [M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)) so routine
   OS/selector updates never pause filtering, while engine/model/`n_ubatch`
-  changes revalidate. Mismatch yields `Unavailable(needsPreparation)`, sets a
-  Safari toolbar badge, dims nothing and asks to open unpolar; handler never
+  changes revalidate. Mismatch yields `Unavailable(needsPreparation)`: the native
+  `SafariWebExtensionHandler` dims nothing and returns the typed error, and the
+  `platform/web-extension` background script sets the Safari toolbar badge via
+  `browser.action.setBadgeText(...)` asking to open unpolar; handler never
   prepares itself (cold pico load 4.9 s **[measured]**, 30.6).
 - **Concurrency and prefix-session early exit [design choice].** The handler
   owns each loaded model through one serial executor: one load or one item at a
@@ -760,13 +762,17 @@ is unavailable. This check uses no model decode or network call.
 **[measured]**; the dying process gets no signal. So recovery happens in the
 next process:
 
-1. Before each item, the handler writes an atomic in-flight marker (PID,
-   kernel start time, profile, step-down level, monotonic timestamp) to the
-   App Group container and removes it after the reply.
-2. A new process that finds a marker from another PID checks `MetricKit` /
-   device-lock and idle-suspension heuristics before classifying it as an
-   inference OOM kill ([ADR-0064](adr/0064-architecture-review-hardening.md));
-   normal screen-lock or iOS suspension terminations do not trip step-down.
+1. Before each item, the handler writes a non-sensitive atomic in-flight marker
+   (PID, kernel start time, profile, step-down level, monotonic timestamp,
+   `lastAvailableMemoryBytes`) with `NSFileProtectionCompleteUntilFirstUserAuthentication`
+   to the App Group container and removes it after the reply (so screen-locking
+   during a decode never prevents marker cleanup).
+2. A new process that finds a marker from another PID classifies it
+   synchronously using short inter-process elapsed time and pre-decode
+   `lastAvailableMemoryBytes` headroom heuristics (excluding long
+   screen-lock/idle suspension gaps; [ADR-0064](adr/0064-architecture-review-hardening.md)),
+   never blocking the `.appex` hot path on asynchronous `MetricKit` delivery
+   (which `29.10` keeps solely for containing-app diagnostics).
    Only confirmed inference crashes step down one level (29.9); two within
    60 s pause ML for the page, and the level resets after 10 minutes without
    a termination.

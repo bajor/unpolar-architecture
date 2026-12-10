@@ -30,10 +30,13 @@ EN/PL listings and step-by-step App Review Notes prevent avoidable Guideline
    English and Polish) for required iPhone, iPad and macOS display sizes using
    synthetic fixtures only (zero real third-party posts or handles).
 3. Write concise **App Review Notes** covering:
-   - exact steps to accept the agreement, enable the Safari extension on iOS,
+   - offline verification **first** via the in-app `"Try it"` screen (zero
+     account, zero network, deterministic synthetic text), followed by exact
+     steps to accept the agreement, enable the Safari extension on iOS,
      iPadOS and macOS, grant access to `x.com` / `instagram.com`, add a starter
-     filter, and verify dimming and reveal without requiring a login or
-     account;
+     filter, and verify dimming and reveal in live Safari using the reviewer's
+     own X/Instagram session while **unpolar itself requires no login,
+     sign-in, or account** (`REQ-FREE`, `REQ-NO-COLLECTION`);
    - plain explanation of the ~576 MB (iOS/iPadOS) and ~812 MB (macOS) bundled
      on-device open-weights model (`basal-omni-pico` / `pico-t`, Apache-2.0)
      and why inference runs strictly offline with zero network calls;

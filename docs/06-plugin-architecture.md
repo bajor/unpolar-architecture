@@ -595,7 +595,11 @@ model loader to plugin code.
 - Reject delayed results after navigation, text edits, reveal, turning the
   site or all filtering off, a model/policy generation change, or a change of
   the active tab, including a return to the same tab. Reveal and disable take
-  precedence.
+  precedence. Within a Safari browser session, keep manually revealed items
+  revealed across same-tab reloads via a bounded per-origin/per-tab LRU of
+  opaque `(siteId, itemId)` keys in `browser.storage.session` (zero raw text
+  or filter text; private-browsing isolated and cleared when the session ends;
+  the only `browser.storage.session` write allowed in the browser workspace).
 - Render dim/reveal without deleting content, wrapping/moving React-owned
   child nodes, or breaking keyboard/accessibility access. Use a non-invasive
   attribute + CSS/Shadow-DOM host attached at a React-safe boundary, tracked

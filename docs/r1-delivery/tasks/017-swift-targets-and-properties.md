@@ -22,20 +22,26 @@ status: Planned
    Use Swift 6 strict concurrency and warnings as errors under the approved Xcode.
    Integrate the package with task 018's existing app and extension targets.
 2. Qualify and pin the selected property library with a small real value invariant,
-   reproducible generation/shrinking and a replayable seeded failure.
-3. Wire compiler target restrictions and pure-source checks into native validation.
-   Keep effectful platform APIs out of Domain/Application.
+   reproducible generation/shrinking and a replayable seeded failure (or apply
+   [section 27.3](../../27-functional-core-verification.md#273-mandatory-property-based-testing)'s
+   `ADR-0064` fallback to deterministic parameterized Swift Testing `@Test`
+   suites if no Swift 6 property package builds cleanly).
+3. Wire compiler target restrictions, pure-source checks, and Swift `DEV-01`
+   lint enforcement (task `010`) into native validation. Keep effectful
+   platform APIs out of Domain/Application.
 
 ## Verification and evidence
 
 Run `swift test` through the maintained native check. Prove a warning, hidden
-clock read, re-exported IO dependency and aliased mutable input cannot pass the
-declared pure subset. Do not add an empty test just to make a runner green.
+clock read, re-exported IO dependency, aliased mutable input, and in-app
+device/RAM check outside `perf/` cannot pass the declared rules. Do not add an
+empty test just to make a runner green.
 
 ## Stop conditions
 
-An incompatible property runner blocks meaningful Swift domain work; do not remove
-PROP-01 or build an unqualified substitute. Keep model and training targets absent.
+If neither a Swift 6 property package nor [section 27.3](../../27-functional-core-verification.md#273-mandatory-property-based-testing)'s
+parameterized Swift Testing `@Test` fallback satisfies PROP-01, stop; do not
+remove PROP-01 or weaken checks. Keep model and training targets absent.
 
 ## Acceptance
 

@@ -381,9 +381,11 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
    transfer. Existing-data erasure and retention controls remain reachable, and
    an already confirmed retention policy still authorizes expiry. These operations
    do not grant collection consent.
-5. **Withdrawal.** Withdrawing the agreement in Settings stops the extension,
-   deletes device-local filters and site settings in R1 (`041`/`041a`), and in
-   R2+ Premium also offers to delete all collected data (31.1 item 5).
+5. **Withdrawal.** Withdrawing the agreement in Settings stops reading and
+   filtering at once without silently erasing device-local filters or site
+   settings (`041`/`041-bdd` B5); Settings keeps task `041a`'s confirmed reset
+   control (and in R2+ Premium also offers to delete all collected data,
+   31.1 item 5) reachable even after withdrawal.
 6. **Collection, sites and Safari access.** After the agreement, only an
    eligible R2+ Premium user with active access is asked whether unpolar
    should collect what they mark
@@ -428,7 +430,7 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
 ## 31.6 Documents and store declarations
 
 The project writes the texts; they are versioned Markdown in
-`platform/apple/legal/`, rendered in the app and on the project website. They
+`platform/apple/shared/legal/`, rendered in the app and on the project website. They
 are drafted by the project under the owner's no-lawyer decision. That decision
 is not evidence of lawfulness. LEGAL-01 and SEC-01 check behavior and declarations;
 the processing assessment in 31.9 addresses authority, not technical tests alone.
@@ -445,7 +447,7 @@ Store declarations, checked at release:
 - **Privacy policy link** in App Store Connect and inside the app
   (**[verified]** [App Review Guidelines 5.1.1(i)](https://developer.apple.com/app-store/review/guidelines/)).
 - **Privacy label** matching the shipped edition under 31.1, recorded in
-  `platform/apple/legal/app-privacy.yaml` (31.1).
+  `platform/apple/shared/legal/app-privacy.yaml` (31.1).
 - **Privacy manifests** (`PrivacyInfo.xcprivacy`) in the app and the
   extension: no tracking or tracking domains, accurate data declarations, and an
   approved reason for every required-reason API the code uses. **[verified]**
@@ -578,6 +580,8 @@ processing when authority is unresolved. Premium training remains on the backend
 runtime inference remains local. Embeddings and derived features are not assumed
 anonymous.
 
-**Acceptance:** LEGAL-01 checks the scoped release assessment. DATA-01 checks
+**Acceptance:** LEGAL-01 checks the R1 Free release assessment (and later R2+
+release assessments when scoped). DATA-01 is excluded in R1 Free (no collection,
+no corpus, no export, `section 20.3`); starting in R2+ Premium, DATA-01 checks
 that admission and revocation rules are enforced. Free needs no live Premium
 backend; passing Free checks cannot authorise Premium processing.

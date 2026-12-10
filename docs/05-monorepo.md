@@ -279,16 +279,18 @@ Legend: --> allowed import; anything not drawn is forbidden.
 | `Application` | Its own `Domain`, dep Domain and `shared/*` |
 | `Adapters`, `UI` | `Application`, `Domain`, dep Domain, `shared/*`, platform frameworks |
 | `Composition` | Its own feature's layers only |
-| `platform/*`, `perf` | Each feature's `Composition` and `shared/*` |
-| Anything | Never `platform/*` or `perf` |
+| `platform/*`, `perf` | Each feature's `Composition` and `shared/*` (`platform-apple-ios` and `platform-apple-macos` may also import `platform-apple` shared platform helpers) |
+| Anything | Never `perf`; never `platform/*` except `platform-apple-ios`/`macos` -> `platform-apple` |
 
 - A feature never imports another feature's `Application`, `Adapters`, `UI`
   or `Composition`. It imports another feature's `Domain` only when
   `depends_on` names it, and only types and pure functions, so PURE-01 still
   holds.
-- A feature defines the ports it needs. The provider that satisfies a port from
-  another feature is wired in `platform/*` through the providing feature's
-  `Composition`.
+- A feature defines the ports it needs using DTOs in its own `Domain` or
+  `shared/contracts`. The provider that satisfies a port from another feature
+  is wired in `platform/*` through closure/factory signatures exposed by the
+  providing feature's `Composition` (so `platform/*` wires concrete adapters
+  without importing another feature's `Domain`).
 - No training code or training dependency exists in this repository
   ([ADR-0036](adr/0036-separate-training-repository.md)). DEP-01 and the
   package step still fail any training dependency reaching a signed app.

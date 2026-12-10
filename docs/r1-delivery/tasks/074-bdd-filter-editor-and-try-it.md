@@ -46,14 +46,14 @@ carries `@REQ-AGENCY`.
   the question shows 10 characters left, and each answer's counter shows its
   own characters left; when the user opens the information button beside a
   counter, by hover on the Mac and by tap on iPhone and iPad, then it says
-  that the model reads the post and the filter together, at most 1,024
-  tokens, and that letters outside English and Polish cost more; VoiceOver
-  reads the counter and the explanation. Given different Polish and
-  English drafts of the same character length, editing the question or an
-  answer updates the post-token allowance to the active tokenizer's count
-  of the rendered draft. Help names both supported languages and explains
-  the token cost. If the tokenizer becomes unavailable, the allowance
-  shows unavailable and the character counter still works.
+  that the model reads the post and the filter together, at most 1,024 tokens
+  on iPhone and iPad (2,048 on Mac), and that letters outside English and
+  Polish cost more; VoiceOver reads the counter and the explanation. Given
+  different Polish and English drafts of the same character length, editing the
+  question or an answer updates the post-token allowance to the active
+  tokenizer's count of the rendered draft. Help names both supported languages
+  and explains the token cost. If the tokenizer becomes unavailable, the
+  allowance shows unavailable and the character counter still works.
 - **B4.** Given X with a filter for canonical `x.com` (`twitter.com -> x.com`,
   [ADR-0064](../../adr/0064-architecture-review-hardening.md) decision 13) and
   Instagram (`instagram.com`) with none, when the user adds a filter for
@@ -99,19 +99,21 @@ carries `@REQ-AGENCY`.
   slowly. No editor says that a filter syncs
   ([ADR-0056](../../adr/0056-filters-stay-on-their-device.md),
   [ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)).
-- **B14.** Given the filter editor in English and Polish, when the user
-  creates a question and opens the `i` beside its editable threshold by
-  hover or keyboard focus on the Mac, or by tap on iPhone and iPad, then the
-  explanation and example of ADR-0060 are available, also to VoiceOver.
-  Given Try it scores (0.50, 0.25, 0.25) and the first two answers switched
-  to dim, setting the threshold to 0.70 shows dim, and setting it to 0.75
-  shows visible, with the same probabilities and no new inference. On the
-  Mac the control and help belong to each question independently.
-- **B15.** Given a Mac filter of three valid questions, when the user leaves
-  no dim answer or no non-dim answer in the second or third question and
-  attempts to save, then the editor names that question and the rule and
-  writes no revision. The other questions stay valid and do not allow a
-  partial save; after fixing the invalid question, saving succeeds.
+- **B14.** Given the filter editor in English and Polish on iPhone, iPad, and
+  Mac, when the user creates a question and opens the `i` beside its editable
+  threshold by hover or keyboard focus on the Mac, or by tap on iPhone and
+  iPad, then the explanation and example of ADR-0060 are available, also to
+  VoiceOver. Given Try it scores (0.50, 0.25, 0.25) and the first two answers
+  switched to dim, setting the threshold to 0.70 shows dim, and setting it to
+  0.75 shows visible, with the same probabilities and no new inference. On both
+  iOS/iPadOS (up to 3 questions) and macOS (up to 9 questions), the control
+  and help belong to each question independently.
+- **B15.** Given a three-question filter on iPhone/iPad (positions 2–3) and
+  up to a nine-question filter on Mac (positions 2–9), when the user leaves no
+  dim answer or no non-dim answer in any non-first question (2–3 on iOS/iPadOS;
+  2–9 on macOS) and attempts to save, then the editor names that question and
+  the rule and writes no revision. The other questions stay valid and do not
+  allow a partial save; after fixing the invalid question, saving succeeds.
 
 ## Architecture checks
 
@@ -148,10 +150,10 @@ On disposable branches:
   filter more slowly: B13 fails.
 - Omit the threshold help, its example or its accessible explanation: B14
   fails.
-- Offer only the first question's threshold control or share it between Mac
-  questions: B14 fails.
-- Save when only a second or third question has an empty or complete hiding
-  set: B15 fails.
+- Offer only the first question's threshold control or share it between
+  questions on iOS/iPadOS (2–3) or Mac (2–9): B14 fails.
+- Save when any non-first question (2–3 on iOS/iPadOS, 2–9 on Mac) has an empty
+  or complete hiding set: B15 fails.
 
 ## Acceptance
 

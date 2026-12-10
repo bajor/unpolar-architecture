@@ -93,11 +93,13 @@ carry `@REQ-AGENCY`.
   ([ADR-0056](../../adr/0056-filters-stay-on-their-device.md),
   [ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)).
 - **B12.** Given otherwise valid inputs for an add, edit, replace, suggestion,
-  `AddQuestion` or `EditQuestion` command on a Mac, when it supplies a question with no hiding
+  `AddQuestion` or `EditQuestion` command on iPhone/iPad (positions 2–3) and on
+  a Mac (positions 2–9), when it supplies a question with no hiding
   answers or all answers hiding, then construction rejects the command and
-  the saved revision is unchanged. For the Mac question commands, exercise
-  the second and third positions separately while the other questions are
-  valid; the refusal names the invalid question and the hiding-set rule.
+  the saved revision is unchanged. Exercise positions 2 and 3 separately on
+  iOS/iPadOS and positions 2 through 9 separately on macOS while the sibling
+  questions stay valid; the refusal names the invalid question and the
+  hiding-set rule.
 
 ## Architecture checks
 
@@ -124,8 +126,8 @@ On disposable branches:
 - Keep the old filter beside the new one on a replace: B10 fails.
 - Keep the hiding answers by position: B8 fails.
 - Leave the model tuple hash out of the cache key: B9 fails.
-- Validate only the first Mac question or save valid siblings of an invalid
-  question: B12 fails.
+- Validate only the first question or save valid siblings of an invalid
+  question at position 2–3 (iOS/iPadOS) or 2–9 (macOS): B12 fails.
 
 ## Acceptance
 

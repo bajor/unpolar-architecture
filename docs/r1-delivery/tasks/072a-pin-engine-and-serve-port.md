@@ -50,10 +50,15 @@ status: Planned
    only the tiny 5-field `PreparationStamp` (no `OS build` or `app build
    number`, ADR-0064 decision 11) into the App Group container while mapping
    bundled defaults read-only directly from `UnpolarBundledModel.framework`
-   (task 071a, zero weight duplication). In the handler compare the stamp with
-   the build's engine constants before mapping, and on `NeedsPreparation` map
-   nothing, dim nothing, set a Safari toolbar badge and ask the user to open
-   the app.
+   (task 071a, zero weight duplication). Populate task `041a`'s read-only
+   **Legal & About** active-model provenance row from the active validated
+   artifact identity, and extend `tools/repo gen-acknowledgements` (from task
+   `011`) to include the pinned `DecisionKit` / `llama.cpp` notices. In the
+   native handler compare the stamp with the build's engine constants before
+   mapping: on `NeedsPreparation` map nothing, dim nothing, and return
+   `Unavailable(needsPreparation)` so the `platform/web-extension` background
+   script sets the Safari toolbar badge via `browser.action.setBadgeText(...)`
+   asking the user to open the app (cleared once `ModelReadiness` is `ready`).
 
 ## Verification and evidence
 

@@ -37,10 +37,13 @@ Every behavioral check carries `@task-076`; B1 to B4 also carry
   Mode, when each arrives, then inference pauses, items stay visible and the
   status explains the pause.
 - **B3.** Given an in-flight OOM/crash marker left by another process ID
-  (excluding screen-lock / iOS suspension kills, ADR-0064 decision 10), when a
-  new process starts, then it treats it as a termination during inference and
-  steps down; given two such terminations within 60 s, then ML pauses for that
-  page, while a screen-lock suspension marker does not step down.
+  (written with `NSFileProtectionCompleteUntilFirstUserAuthentication` and
+  excluding screen-lock / iOS suspension kills via elapsed-time and
+  pre-decode headroom heuristics without async `MetricKit` in `.appex`,
+  ADR-0064 decision 10), when a new process starts, then it classifies short
+  low-headroom terminations as inference OOM and steps down; given two such
+  terminations within 60 s, then ML pauses for that page, while a long
+  screen-lock suspension marker does not step down.
 - **B4.** Given a decode failure, and separately a non-finite readout, when
   an item is decided, then it fails open and stays visible, the context is
   cleared and the item is retried once at the next level.

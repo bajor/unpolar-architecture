@@ -28,7 +28,8 @@ Hugging Face upload in R1) alongside `fetch-model`, under the
 
 ## Behavior checks
 
-Every behavioral check carries `@task-071`; B1 to B3 also carry `@REQ-ONE-TRAINING`.
+Every behavioral check carries `@task-071`; B1 to B3 also carry `@REQ-ONE-TRAINING`,
+`@REQ-BASAL-MODELS` and `@REQ-MODEL-ATOMIC`.
 
 - **B1.** Given the tiny fixture model, when `decisions derive` runs
   twice on it, then both runs write the same artifact digest, trimmed

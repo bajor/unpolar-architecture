@@ -53,7 +53,9 @@ resource framework supply the exact platform default to both processes.
    Both the containing app (`ModelPreparation`, "Try it") and the sandboxed
    `SafariExtension.appex` resolve the single read-only GGUF path via
    `Bundle(for: BundledModelMarker.self)` and `mmap` it without copying weights
-   to the App Group container.
+   to the App Group container. Run `tools/repo gen-acknowledgements` (from
+   task `011`) to include the bundled default model and tokenizer notices in
+   the generated packaged Acknowledgements.
 4. Implement `make model-size-built` (`MODEL-02`) and add it to the Buildkite
    PR and release steps: inspect the built `.app` and `.appex` archives, fail
    if any target embeds the wrong platform's model, duplicates weights, nests a

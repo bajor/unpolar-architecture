@@ -38,8 +38,10 @@ B2 carries `@REQ-FREE` and `@REQ-NO-COLLECTION`.
   request.
 - **B3.** Given the archive's products, when membership, nested extensions,
   `UnpolarBundledModel.framework`, and entitlements are inspected, then they
-  hold the approved App Group structure (`group.app.unpolar.shared`), no model
-  weights yet, and no Premium or CloudKit/iCloud entitlement (`REL-01`).
+  hold the approved platform App Group IDs (`group.app.unpolar.shared` on
+  iOS/iPadOS; `$(TeamIdentifierPrefix)app.unpolar.shared` on macOS) and
+  `26.0` deployment targets (`DEV-01`), no model weights yet, and no Premium or
+  CloudKit/iCloud entitlement (`REL-01`).
 - **B4.** Given a candidate record set without the `floor-mobile` row, when
   `make check-r1-performance` validates it, then it fails naming the
   missing `floor-mobile` row.
@@ -69,4 +71,4 @@ On disposable branches:
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
 B4, A1, A2 and the deviations above. Task `P09` joins `018` and `017a` to
 capture the first physical baselines on `floor-mobile` (iPad Air M3) and
-`floor-mac` (MacBook Air M2).
+`floor-mac` (MacBook Air M4 16 GB, `Mac16,12`).

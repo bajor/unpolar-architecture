@@ -25,6 +25,10 @@ status: Planned
    with the status lines, the active-question count and the no-filter line of
    [section 6](../../06-plugin-architecture.md#choosing-sites) item 6 (no
    `Allow` button or `optional_host_permissions` in R1, ADR-0064 decision 12).
+   In `platform/web-extension` background, reflect `Paused(needsPreparation)` /
+   `Unavailable(needsPreparation)` by setting and clearing the Safari toolbar
+   badge via `browser.action.setBadgeText(...)` (wired to real `ModelPreparation`
+   in task `072a`).
 3. Use R1 filtering language; distinguish unsupported pages and unfinished plugin
    state. Do not expose model, training, sync or export controls.
 

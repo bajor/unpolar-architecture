@@ -166,6 +166,7 @@ must not change the probabilities recomputed for the same key.
 | Settings/revisions (filtering, collection choice, retention policy and site switches) | Yes, per device | No ([ADR-0063](adr/0063-icloud-syncs-only-collected-data.md)) | No | Synthetic only |
 | Filters (each domain's filter, its questions, answers, filter gates and origin) | Yes, on the device that wrote them | No ([ADR-0056](adr/0056-filters-stay-on-their-device.md)) | Explicit authorized snapshot only, shown in its preview | Synthetic only |
 | `DecisionSettings` (timeout, window, cache size) | Yes, per device | No | No | Synthetic only |
+| Session reveal LRU (`(siteId, itemId)` opaque keys per tab/origin) | No; bounded ephemeral `browser.storage.session` only (zero text) | No | No | Synthetic only |
 | Imported site documents | Yes | No | No | Published or synthetic documents only |
 | Safari website access, consent record | Safari and the device store, per device | No | No | Synthetic only |
 | Endpoint secrets and trust keys | Platform secure storage | No content-record copying | Protocol-scoped authentication only | Never |

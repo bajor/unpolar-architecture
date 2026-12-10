@@ -26,7 +26,7 @@ docstrings/safety comments and upstream notices stay accepted, under the
 ## Behavior checks
 
 Every behavioral check carries `@task-010` and runs on fixture files; B4 also carries
-`@REQ-FREE`.
+`@REQ-FREE`, and A5 carries `@REQ-DEVICE-FLOOR`.
 
 - **B1.** Given a hand-written file of 1,001 lines, when `make check-fast`
   runs, then SIZE-01 fails naming the file; a file of 1,000 lines passes.
@@ -62,6 +62,9 @@ Every behavioral check carries `@task-010` and runs on fixture files; B4 also ca
   module, a `scroll` listener where `IntersectionObserver` applies, or
   `Data(contentsOf:)` on a model path, when `make check-fast` runs, then
   `PERF-05` fails naming file and rule.
+- **A5.** Given a fixture reading device model, chip name, or physical memory
+  in app/extension source outside `perf/`, when `make check-fast` runs, then
+  `DEV-01` fails naming file and rule (`@REQ-DEVICE-FLOOR`).
 
 ## Seeded deviations
 

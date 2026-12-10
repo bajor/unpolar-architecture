@@ -41,8 +41,10 @@ fixture catalog.
 - **B4.** Given each combination of consent, global switch, site switch,
   Safari access (granted, denied, unknown) and plugin health, when status is
   computed, then it follows the order of section 6.
-- **B5.** Given no model installed, current consent, granted access and a
-  site switched on, when status is computed, then it is `On`.
+- **B5.** Given `ModelReadiness` as `needsPreparation` (or `unavailable(reason)`),
+  current consent, granted access and a site switched on, when status is
+  computed, then it is `Paused(needsPreparation)` (or
+  `ModelUnavailable(reason)`), not `On`; only `ready` yields `On`.
 - **B6.** Given the app and extension processes committing conflicting
   commands with their clocks an hour apart, when both commit, then one
   succeeds and the other gets a conflict, whatever the clocks say.
@@ -56,9 +58,11 @@ fixture catalog.
 - **A1.** Given SITE-01's property tests, when they run, then they pass, and
   a fixture catalog site that starts off fails them, as does a stored off
   that a catalog change drops.
-- **A2.** Given the browser workspace, when it is scanned for preference
-  storage, then none exists, and the extension reads state only through the
-  native route.
+- **A2.** Given the browser workspace, when it is scanned for browser storage,
+  then no preference storage exists (the extension reads preference state only
+  through the native route), and the only `browser.storage.session` use is
+  task 075's bounded per-origin/per-tab LRU of opaque `(siteId, itemId)`
+  session-reveal keys (zero raw text, zero preference state).
 - **A3.** Given the stored preferences, when their location is inspected,
   then they are in the protected App Group store of task 031.
 
@@ -68,7 +72,7 @@ On disposable branches:
 
 - Start a site without a stored choice off: B1 fails.
 - Let the later wall-clock write win: B6 fails.
-- Require a model before a site can be `On`: B5 fails.
+- Return `On` when `ModelReadiness` is `needsPreparation` or `unavailable`: B5 fails.
 - Drop a stored off when its site leaves the catalog: B7 fails.
 
 ## Acceptance

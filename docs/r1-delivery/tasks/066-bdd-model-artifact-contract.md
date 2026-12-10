@@ -25,7 +25,8 @@ that meets the contract, under the [inline test protocol](../bdd-follow-ups.md).
 ## Behavior checks
 
 Every behavioral check carries `@task-066`; B1, B2 and B5 also carry
-`@REQ-USER-MODELS`, B3 `@REQ-RUNTIME-PROMPTS` and B4 `@REQ-BASAL-MODELS`.
+`@REQ-MODEL-CHOICE` and `@REQ-MODEL-ATOMIC`, B3 `@REQ-RUNTIME-PROMPTS` and B4
+`@REQ-BASAL-MODELS`.
 
 - **B1.** Given a fixture manifest whose artifact bytes are one byte over its
   profile's cap, when `ArtifactValidation` runs through `ModelAdmission`,

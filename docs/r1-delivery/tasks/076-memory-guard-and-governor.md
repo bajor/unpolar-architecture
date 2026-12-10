@@ -29,10 +29,14 @@ status: Planned
    footprint `> cap - 4 MB`; unload the model on `os_proc_available_memory() <
    20 MB`, footprint `>= cap` or an iOS memory warning — never flat 80%/90% of
    130 MB), and the thermal and Low Power Mode pauses.
-2. Implement the in-flight marker and the step-down levels so a new process that
-   finds another PID's marker treats it as a crash/OOM termination during
-   inference **excluding** screen-lock / iOS suspension kills (ADR-0064 decision
-   10, section 30.6), and two such deaths within 60 s pause ML for the page.
+2. Implement the atomic in-flight marker (with
+   `NSFileProtectionCompleteUntilFirstUserAuthentication` so screen locking
+   never blocks cleanup) and the step-down levels so a new process that
+   finds another PID's marker classifies it synchronously via short
+   inter-process elapsed time and pre-decode `os_proc_available_memory()`
+   headroom heuristics **excluding** screen-lock / iOS suspension kills (never
+   relying on async `MetricKit` inside `.appex`; ADR-0064 decision 10, section
+   30.6), and two such deaths within 60 s pause ML for the page.
    Include the latency step-down rule ([section 29.9](../../29-device-performance.md#299-runtime-governor))
    when `governor.consecutive_slow_items_max` (`3` consecutive items in
    `perf/budgets.yaml`) exceed the slow-item latency threshold (Level 1: visible

@@ -21,9 +21,12 @@ status: Planned
 1. Qualify and pin an approved `github.com/bajor/buildkite-pipelines` shared
    plugin tag whose secrets/hygiene checks run identically locally and in CI.
    Do not invent a tag from an example.
-2. Establish root `licenses.yaml` and provenance/notice handling for adopted tools
-   and later tokenizer assets. It covers what the app ships; the training
-   repository keeps its own register in the same shape
+2. Establish root `licenses.yaml`, provenance/notice handling for adopted tools
+   and bundled dependencies, and `tools/repo gen-acknowledgements` (wired into
+   `GEN-01`, generating the Acknowledgements artifact from `licenses.yaml` and
+   lockfiles; extended by tasks `071a`/`072a` for `pico-t`, stock `pico`, and
+   `DecisionKit`). It covers what the app ships; the training repository keeps
+   its own register in the same shape
    ([section 14](../../14-licensing-strategy.md#commercial-use-register)).
 3. Reject model weights, datasets, credential-shaped fixtures and unapproved inputs.
    Document safe synthetic secret fixtures and artifact-size handling.

@@ -29,7 +29,10 @@ status: Planned
    explicit and outside app data flow.
 4. Describe R1's local classification, user filters and bundled sites
    ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)).
-   Record local storage in App Privacy. Keep the release and tier scope
+   Declare `"Data Not Collected"` in `platform/apple/shared/legal/app-privacy.yaml`
+   matching [section 31.1](../../31-privacy-consent-and-legal-notices.md#311-what-the-developer-receives)
+   (with on-device-only settings/filters and Privacy Manifest disclosures in
+   `PrivacyInfo.xcprivacy`). Keep the release and tier scope
    aligned with [section 25](../../25-roadmap.md#254-releases-after-bootstrap).
    Record the owner's legal review decisions.
 

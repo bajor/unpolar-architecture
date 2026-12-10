@@ -24,7 +24,12 @@ all local filters and settings.
 
 1. Build the top-level iOS, iPadOS and macOS app navigation uniting Filters
    (wired with a ready empty state until task 074), Sites & Settings (tasks 040
-   and 041) and Legal & About.
+   and 041) and **Legal & About**. Render inside **Legal & About** the active
+   agreement and its version, the local consent record summary, the
+   local-inference AI Notice, the generated Acknowledgements (from `011`'s
+   `tools/repo gen-acknowledgements`, extended for bundled models/engine in
+   `071a`/`072a`), and a read-only active model provenance row (populated in
+   task `072a` per section 25.4).
 2. Add the post-agreement first-run onboarding guide:
    - On macOS, query `SFSafariExtensionManager.getStateOfSafariExtension` and
      offer `SFSafariApplication.showPreferencesForExtension` to open Safari

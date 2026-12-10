@@ -28,8 +28,10 @@ status: Planned
    while permitting docstrings, `ponytail` markers and FFI safety notes, and
    add the PERF-05 hot-path lint rules (`sendNativeMessage` outside batching,
    `scroll` listeners where `IntersectionObserver` applies, `Data(contentsOf:)`
-   on model paths, unbounded caches, `Timer` in extension). Wire the actual
-   checks into `make check-fast`; do not return success for stubs.
+   on model paths, unbounded caches, `Timer` in extension) and the DEV-01
+   static lint rule rejecting device-model, chip-name, or physical-memory
+   queries in app/extension code outside `perf/` ([ADR-0026](../../adr/0026-app-store-device-restriction.md)).
+   Wire the actual checks into `make check-fast`; do not return success for stubs.
 4. Own `tools/repo check-graph` (DEP-01), including current tooling imports, declared
    edges, forbidden layers and cycles; qualify supported source forms with fixtures.
    Implement FREE-01's StoreKit/Premium banned imports/APIs there, not in a second
@@ -40,8 +42,10 @@ status: Planned
 
 Seed a 1,001-line file, an inline disable and malformed source. Keep fixtures
 small and audit new tests for redundant checks.
-Seed StoreKit and a Premium API dependency; FREE-01 rejects both without relying
-only on a textual policy. Positive fixtures still compile without purchases.
+Seed StoreKit, a Premium API dependency, and an in-app device-model/chip/RAM
+read outside `perf/`; FREE-01 and DEV-01 reject them without relying only on a
+textual policy. Positive fixtures still compile without purchases or device
+checks.
 
 ## Stop conditions
 

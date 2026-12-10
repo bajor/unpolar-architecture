@@ -52,8 +52,9 @@ approved list below are the same for both and are defined only here.
 architecture names, checked against its license file, model card or dataset
 card. Open legal items were reviewed on 2026-11-11
 ([legal review](research/2026-11-11-commercial-use-legal-review.md)).
-Commercial use is the bar because Premium (section 2.1) is a paid service and
-the app may be sold. This register is the only list; other
+Commercial use is the bar because Premium (section 2.1) is a paid service
+([section 2.1](02-product-business-architecture.md#21-the-two-operating-modes),
+REQ-FREE). This register is the only list; other
 sections link here. LIC-01 enforces it (section 20), and REQ-COMMERCIAL-USE
 states the requirement (section 2). This is an engineering check of published
 terms, not legal advice.

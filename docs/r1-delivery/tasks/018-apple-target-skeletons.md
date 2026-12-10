@@ -28,10 +28,13 @@ status: Planned
    conflict) and composition entry points. Task 017 adds the root Swift package
    later and integrates it with these targets.
 2. Lock concrete bundle IDs (`app.unpolar.ios`, `app.unpolar.ios.safari`,
-   `app.unpolar.macos`, `app.unpolar.macos.safari`) and shared App Group ID
-   (`group.app.unpolar.shared`) alongside approved deployment targets (iOS/iPadOS
-   18.0+, macOS 15.0+), matching [section 29.5](../../29-device-performance.md#295-device-coverage).
-   Keep private signing identities outside shared files and CI logs.
+   `app.unpolar.macos`, `app.unpolar.macos.safari`), platform-specific App
+   Group IDs (`group.app.unpolar.shared` on iOS/iPadOS;
+   `$(TeamIdentifierPrefix)app.unpolar.shared` expanded via `Info.plist` on
+   macOS App Sandbox), and approved deployment targets (`iOS 26.0`, `iPadOS
+   26.0`, `macOS 26.0`), matching [section 29.5](../../29-device-performance.md#295-device-coverage)
+   and [ADR-0026](../../adr/0026-app-store-device-restriction.md). Keep private
+   signing identities outside shared files and CI logs.
 3. Make launch/extension activation inert: no page extraction, capture or external
    traffic. Do not add model resources, cloud entitlements or Premium packages.
 4. Create initial R1 `perf/budgets.yaml` (with explicit bootstrap tolerances for

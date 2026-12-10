@@ -29,9 +29,10 @@ Every behavioral check carries `@task-019`; B2 also carries `@REQ-SITE-CHOICE`.
   runs, then each fails naming the file (TYPE-01, LINT-01).
 - **B2.** Given an extension built with an empty site catalog, when its
   manifest is read, then it declares no required host permission, no
-  content script for a site and no optional host entry other than the
-  single `https://*/*` that imported sites need, and the no-site state is
-  explicit.
+  content script for a site and no `optional_host_permissions` in R1
+  (imported-site `https://*/*` waits for R2+,
+  [ADR-0064](../../adr/0064-architecture-review-hardening.md) decision 12), and
+  the no-site state is explicit.
 - **B3.** Given the same source built twice, when the two metafile size
   reports are compared, then they are identical.
 - **B4.** Given the built signed extension, when its resources are listed,
