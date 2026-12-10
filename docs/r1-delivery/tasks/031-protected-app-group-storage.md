@@ -38,9 +38,11 @@ status: Planned
    both subdirectories (ADR-0064 decision 10).
 2. Define typed unavailable/locked/error outcomes for production `AppGroupStore`.
    Do not fall back to app-private, caches, logs or a less-protected location
-   when group access fails (keep unsigned OSS `swift test` isolation strictly
-   via injected temporary-directory DI in unit tests, never inside production
-   `AppGroupStore`).
+   when group access fails (keep unsigned OSS `swift test` isolation via
+   injected temporary-directory DI in unit tests, and permit a `#if DEBUG` +
+   `020a` launch-argument temp-directory override solely for unsigned macOS
+   `XCUITest` on hosted `macos-26-medium`, rejected in Release by
+   `SITE-01`/`REL-01`).
 3. Verify the native app and extension use the same logical store via real
    cross-process read/write tests (never relying merely on non-nil
    `containerURL(forSecurityApplicationGroupIdentifier:)` on macOS). Keep

@@ -41,7 +41,10 @@ same device (MODEL-05), each with its measurement record.
   on, `GGML_METAL=ON` with every layer on the GPU for the Mac, and
   `GGML_METAL=OFF` set explicitly for iPhone and iPad, each slice and the Mac
   CPU reference recorded by binary digest in the envelope (PERF-08). Never
-  link a prebuilt framework, never let Metal into an iOS slice or bundle,
+  link an upstream/third-party prebuilt framework (link only the source-built
+  `LlamaRuntime` / `LlamaReference` XCFrameworks pinned by checksum from
+  `github.com/bajor/unpolar-inference-releases` per `069`/`ADR-0067`), never let
+  Metal into an iOS slice or bundle,
   never let the Mac fall back to the CPU reference, never enable weight
   repacking or `mlock`, never put more than one sequence in one
   `llama_decode`, and build every runtime setting from `contract/profiles.yaml`.

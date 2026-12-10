@@ -26,10 +26,11 @@ status: Planned
    [section 27.3](../../27-functional-core-verification.md#273-mandatory-property-based-testing)'s
    `ADR-0064` fallback to deterministic parameterized Swift Testing `@Test`
    suites if no Swift 6 property package builds cleanly).
-3. Wire compiler target restrictions, pure-source checks, Swift formatting
-   (`FMT-01`: `swift-format`), and Swift `DEV-01` lint enforcement (task `010`)
-   into native validation. Keep effectful platform APIs out of
-   Domain/Application.
+3. Wire compiler target restrictions, pure-source checks, `PROP_BUDGET=nightly`
+   support in `make module-check` (expanding property sample counts for
+   nightly runs), Swift formatting (`FMT-01`: `swift-format`), and Swift
+   `DEV-01` lint enforcement (task `010`) into native validation. Keep
+   effectful platform APIs out of Domain/Application.
 
 ## Verification and evidence
 

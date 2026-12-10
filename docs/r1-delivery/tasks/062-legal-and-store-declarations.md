@@ -3,6 +3,7 @@ id: "062"
 trail: H
 repository: et/unpolar/unpolar
 depends_on: ["061d", "061"]
+owner_gate: true
 status: Planned
 ---
 # 062. Reconcile legal documents and store declarations
@@ -20,15 +21,18 @@ status: Planned
 
 1. Compare completed behavior, storage/traffic evidence and dependency inventory
    with the versioned agreement, Terms, Privacy Policy and generated acknowledgments.
-2. Verify packaged document digests, Required Reason API declarations
-   (`NSPrivacyAccessedAPICategoryFileTimestamp` `C617.1` and
-   `NSPrivacyAccessedAPICategorySystemBootTime` `35F9.1`, `NSPrivacyTracking = false`)
-   across app, extension, `DecisionKit`, and `UnpolarBundledModel.framework`
-   `PrivacyInfo.xcprivacy` manifests (`ITMS-91053`), App Store packaging assets
-   and Info.plist compliance keys (`AppIcon`, `UILaunchScreen`,
+2. Verify packaged document digests, audit all built app, extension,
+   `DecisionKit`, and `UnpolarBundledModel.framework` binaries/XCFrameworks
+   against Apple's full Required Reason API symbol list inside
+   `make check-apple-submission` (verifying `FileTimestamp` `C617.1`,
+   `SystemBootTime` `35F9.1`, `DiskSpace` `E174.1` if used for `docs/32.5`
+   disk-space checks, `UserDefaults` `CA92.1`/`1C8F.1` if invoked by SwiftUI/App
+   Group code, `NSPrivacyTracking = false`, preventing `ITMS-91053`), App Store
+   packaging assets and Info.plist compliance keys (`AppIcon`, `UILaunchScreen`,
    `ITSAppUsesNonExemptEncryption = NO`, `LSApplicationCategoryType`, Safari
-   `manifest.json` icons, EN/PL localization parity), age-rating answers, and
-   the current App Privacy record.
+   `manifest.json` icons, EN/PL localization parity), age-rating answers, EU
+   Digital Services Act (DSA, Articles 30–31) trader/non-trader status
+   declaration for EU storefront publication, and the current App Privacy record.
 3. After reconciling `platform/apple/shared/legal/` texts (`en` and `pl`) and
    incorporating task `061`'s finalized user guide link, trigger an explicit
    rebuild and republish of `github.com/bajor/unpolar` (the task `061a`/`061d`
@@ -43,9 +47,11 @@ status: Planned
    (with on-device-only settings/filters and Privacy Manifest disclosures in
    `PrivacyInfo.xcprivacy`). Keep the release and tier scope
    aligned with [section 25](../../25-roadmap.md#254-releases-after-bootstrap).
-   Verify the R1 Free [section 31.9](../../31-privacy-consent-and-legal-notices.md#319-processing-authority-and-external-admission)
-   release assessment record (controller/local-processing roles and bases)
-   required by `LEGAL-01`, and record the owner's legal review decisions.
+   Author and commit the owner-signed R1 Free
+   [section 31.9](../../31-privacy-consent-and-legal-notices.md#319-processing-authority-and-external-admission)
+   release assessment record at `legal/r1-free-release-assessment.yaml`
+   (controller/local-processing roles, bases, EU DSA status, and owner signoff
+   date) required by `LEGAL-01`, and record the owner's legal review decisions.
 
 ## Verification and evidence
 

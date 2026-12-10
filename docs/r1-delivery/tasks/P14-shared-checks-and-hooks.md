@@ -31,9 +31,12 @@ practical so failures are caught before a Buildkite run. This task absorbs task
 ## Deliver
 
 1. Extend task P01's untracked `.git/hooks/` pre-commit and pre-push wrappers
-   (keeping `core.hooksPath` unset so Entire hook updates never clobber
-   protected `.githooks/**` or run twice): `pre-commit` runs `make check-fast`,
-   and `pre-push` runs `make check` on the affected closure. Per
+   (keeping `core.hooksPath` unset and detecting Entire's `# Entire CLI hooks`
+   shim to install into `.pre-entire` guarded by
+   `[ -z "${ENTIRE_CHAINING_PRE_PUSH:-}" ]` so Entire hook updates never
+   clobber protected `.githooks/**` or invoke `entire` twice): `pre-commit`
+   runs `make check-fast`, and `pre-push` runs `make check` on the affected
+   closure. Per
    [ADR-0064](../../adr/0064-architecture-review-hardening.md) decision 16,
    neither hook runs physical device benchmarks (`PERF-09` runs on `main`,
    nightly, release and perf/engine branches), advisory `visual-check`

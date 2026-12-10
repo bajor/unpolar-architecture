@@ -38,8 +38,12 @@ status: Planned
    and paired with a Mac Development provisioning profile on `floor-mac` so
    macOS TCC prompts never block unattended `device-lab` runs; keep production
    `AppGroupStore` fail-closed `Unavailable` with zero fallback, and isolate
-   unsigned OSS `swift test` builds strictly via injected temporary-directory
-   DI in unit tests),
+   unsigned OSS `swift test` builds via injected temporary-directory DI in unit
+   tests, plus a Debug/Test-only launch-argument App Group temp directory
+   override (gated by `#if DEBUG` + `020a` fixture mode and strictly excluded
+   from Release builds by `SITE-01`/`REL-01`) so unsigned macOS `XCUITest`
+   smoke runs on hosted `macos-26-medium` succeed without `$(TeamIdentifierPrefix)`
+   or TCC prompts),
    `com.apple.security.app-sandbox = true` with zero
    `com.apple.security.network.client` on macOS (`SEC-01`), Required Reason API
    `PrivacyInfo.xcprivacy` manifests (`NSPrivacyAccessedAPICategoryFileTimestamp`

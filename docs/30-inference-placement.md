@@ -29,8 +29,12 @@ the basal engine and models is
 [research 2026-11-20](research/2026-11-20-basal-on-apple-devices.md).
 Format-2 requests have since run on all three floor devices, in app
 processes ([M-2026-11-24](measurements/2026-11-24-decision-runtime-spike/index.md),
-[M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)); the extension
-handler and the production runtime wait for the spike in 30.10.
+[M-2026-11-27](measurements/2026-11-27-floor-iphone/index.md)), and `33.4`
+passed feasibility inside the real `SafariWebExtensionHandler` on the required
+mobile floor (`iPad Air M3`,
+[M-2026-12-09](measurements/2026-12-09-review-measurements/index.md));
+the production Swift `BasalRuntime` qualification on `floor-mobile` + `floor-mac`
+waits for card `078` in 30.10.
 Only the floor devices are measured
 ([section 29.5](29-device-performance.md#295-device-coverage)).
 
@@ -183,7 +187,7 @@ Legend: --> call or message; [ ] component; { } platform-specific part;
   `DecisionEngine` exposes a scoped prefix-session API
   (`withStateSession(stateText: String, maxStateTokens: Int, modelTuple: ModelTuple) { session in ... session.ask(question) }`,
   wrapped by `InferencePort.withPrefilledState(item: BoundedItem, siteId: SiteId, maxStateTokens: Int, modelTuple: ModelTuple)`
-  without a fixed `language:` argument; inside the session, format 2 resolves EN/PL per `(stateText, question)` and maintains the active prefix in `seq 0` under `n_seq_max = 2`, re-prefilling `seq 0` on each EN↔PL language transition — at most 1 prefill per contiguous language run; 1 prefill when all questions share a language — while chunking any prefill exceeding `n_batch` (512 tokens) canonically and capping dense non-EN/PL Unicode states **once per item** to `maxStateTokens` — supplied by the caller from `n_ctx - template - maxQuestionTokens` with `min_post_token_allowance` = 600 on iOS/iPadOS and `n_ctx - max_filter_tokens` in standalone `contract/profiles.yaml` — before prefilling `seq 0`) so the item state is decoded once, each question continues by
+  without a fixed `language:` argument; inside the session, format 2 resolves EN/PL per `(stateText, question)` and maintains the active prefix in `seq 0` under `n_seq_max = 2`, re-prefilling `seq 0` on each EN↔PL language transition — at most 1 prefill per contiguous language run; 1 prefill when all questions share a language — while chunking any prefill exceeding `n_batch` (512 tokens) canonically and capping dense non-EN/PL Unicode states **once per item** to `maxStateTokens` — supplied by the caller from `n_ctx - template - maxQuestionTokens` with `min_post_token_allowance` = 600 on iOS/iPadOS and `min_post_token_allowance` = 600 in standalone `contract/profiles.yaml` — before prefilling `seq 0`) so the item state is decoded once, each question continues by
   **copying the sequence** (`llama_memory_seq_cp`, measured within `MODEL-05`'s 0.01
   tolerance: `0.000e+00` on Mac, `3.59e-03` on iPad,
   [ADR-0064](adr/0064-architecture-review-hardening.md)), and `content-filtering`
@@ -266,7 +270,12 @@ Safari; rule 3 does not depend on it.
    until its reply arrives), sends one `Supersede(token)` native message,
    which carries no items and is answered at once, and sends `Activated` to
    the new tab. A change to `none` does all but the last step.
-4. **Reply.** The handler answers a message once all its items are resolved.
+4. **Reply.** On macOS, the handler answers a message once its items resolve
+   (or returns remaining items `deferred` if another decode would make a ready
+   result late). On mobile (`ios-decision`), the handler defaults to returning all
+   ready cache hits plus **at most one uncached decode** per `ItemBatch` response
+   (returning remaining eligible items as `deferred` for immediate re-queueing),
+   so a finished visible item `v1` never expires past 5 s while `v2` decodes.
    The background applies a reply only when its token is the current one,
    and turns it into generation-bound presentation commands that carry the
    token. A reply of an earlier token is discarded whole, even when its tab
@@ -354,15 +363,18 @@ records the SHA-256 of each of the 4 slices beside the tag
 | XCFramework (`module`) | Metal flags | Slices | Linked by | Digest in `contract/profiles.yaml` |
 |---|---|---|---|---|
 | `LlamaRuntime.xcframework` (`LlamaRuntime`) | iOS `GGML_METAL=OFF`; macOS `GGML_METAL=ON`, `GGML_METAL_EMBED_LIBRARY=ON` | `ios-arm64`, `ios-arm64-simulator`, `macos-arm64` | `DecisionKit` / `BasalRuntime` | `ios-decision` & `macos-decision` `build.binary_sha256` per slice |
-| `LlamaReference.xcframework` (`LlamaReference`) | `GGML_METAL=OFF` | `macos-arm64` | `decisions-reference` and `bench/` reference handler only, never the app | `macos-decision` `reference_build.binary_sha256` |
+| `LlamaReference.xcframework` (`LlamaReference`) | `GGML_METAL=OFF` | `macos-arm64` | `decisions-reference` (also host `ios-decision` `decisions check` and host `TOK-01` `llama_tokenize` on headless `macos-26-medium`) and `bench/` reference handler only, never the app | `macos-decision` `reference_build.binary_sha256` |
 
 **[verified, the pinned `ggml/CMakeLists.txt`]** On Apple platforms
 `GGML_METAL` defaults to on, and `GGML_METAL_EMBED_LIBRARY` defaults to the
 value of `GGML_METAL`. So a build that omits the flag links Metal, the iOS
 build sets it off explicitly, and the linkage check below catches an
 omission. The two Mac builds define the same `llama_*` and `ggml_*` symbols,
-so no executable links both: `decisions check` runs the reference as the
-separate `decisions-reference` process and compares the two outputs. Embedding
+so no executable links both: `decisions check` runs `macos-decision` reference
+checks and headless-host `ios-decision` / `TOK-01` (`llama_tokenize`) checks on
+`macos-26-medium` through the Metal-free `decisions-reference` process (`LlamaReference`,
+`GGML_METAL=OFF`, because even `vocab_only = true` in a `GGML_METAL=ON` binary
+initializes Metal on headless VMs, **[measured, M-2026-11-24]**), and compares the two outputs. Embedding
 puts the Metal shader source in the Mac binary, so the
 extension bundle carries no separate Metal library file and the digest covers
 the shaders (a Plan B precompiled Metal fallback in `078` embeds compiled
@@ -383,7 +395,10 @@ holds only the Metal device, `n_gpu_layers` is -1, which the pinned header
 defines as all layers, `split_mode` is `LLAMA_SPLIT_MODE_NONE` with
 `main_gpu` 0, and the context sets `offload_kqv` and `op_offload` on
 **[verified, the pinned `llama.h`]**. `load_mode` stays `MMAP` and
-`use_extra_bufts` false. The pinned Metal backend supports buffers from a
+`use_extra_bufts` false, `flash_attn_type = LLAMA_FLASH_ATTN_TYPE_DISABLED`,
+and `lazy_mode = LLAMA_LAZY_MODE_OFF` (matching all `M-2026-11-24` and `M-2026-12-09`
+measurements rather than `llama.cpp`'s default `AUTO`, which alters scratch buffers
+and FP reduction order). The pinned Metal backend supports buffers from a
 host pointer, so it wraps the mapped file in no-copy Metal buffers instead of
 copying the weights **[verified, the pinned `ggml-metal` source]**; that the
 footprint then stays as small as on the CPU is **[assumption]** until the
@@ -429,7 +444,7 @@ before the load and refuses to load without it, with the lifecycle row of
 | Contract | The basal decision contract of 30.4, the same on both platforms |
 | Tokenizer | pico's tokenizer trimmed by the trim step: text whose tokenization uses only kept merges tokenizes as before, other text falls back to shorter pieces; every code stays a single token (DEC-01, TOK-01) |
 | Size | 575,619,136 bytes at Q8_0 for 40,000 kept tokens **[measured, M-2026-11-24]**, under the 600 MB cap, which also bounds the cut-off from above (29.3) |
-| Runtime | llama.cpp `b12110` built from source with `GGML_METAL=OFF` and `GGML_BLAS=ON` (30.2), CPU, bundled weights mapped read-only from the embedded `UnpolarBundledModel.framework` (`load_mode = MMAP`, zero copy to App Group, [ADR-0064](adr/0064-architecture-review-hardening.md)), `use_extra_bufts = false`, `kv_unified` on, `n_seq_max` 2 (the state and one question), `n_outputs_max` 2, `n_rs_seq` 0, one sequence per `llama_decode`. Measured shapes: `n_ctx` 1,024 with `n_batch` 512 and `n_ubatch` 64, 4 threads (`n_ubatch` 128 dropped for R1 by ADR-0064) **[measured, M-2026-11-24, M-2026-11-27, M-2026-12-09]**; the qualifying run sets the values that reach `contract/profiles.yaml` |
+| Runtime | llama.cpp `b12110` built from source with `GGML_METAL=OFF` and `GGML_BLAS=ON` (30.2), CPU, bundled weights mapped read-only from the embedded `UnpolarBundledModel.framework` (`load_mode = MMAP`, zero copy to App Group, [ADR-0064](adr/0064-architecture-review-hardening.md)), `use_extra_bufts = false`, `kv_unified` on, `flash_attn_type = disabled`, `lazy_mode = off`, `n_seq_max` 2 (the state and one question), `n_outputs_max` 2, `n_rs_seq` 0, one sequence per `llama_decode`. Measured shapes: `n_ctx` 1,024 with `n_batch` 512 and `n_ubatch` 64, 4 threads (`n_ubatch` 128 dropped for R1 by ADR-0064) **[measured, M-2026-11-24, M-2026-11-27, M-2026-12-09]**; the qualifying run sets the values that reach `contract/profiles.yaml` |
 | Memory | Peak **118.3 MB** on the floor iPad and **118.9 MB** on the floor iPhone in app processes (`[M-2026-11-24]`, `[M-2026-11-27]`); **passed `33.4` inside the real `SafariWebExtensionHandler` on the required mobile floor (`iPad Air M3`, [ADR-0065](adr/0065-single-mobile-floor-device.md))** at `107.89 MiB` (`113.13 MB`) peak (`72.11 MiB` headroom under `180 MiB` Jetsam cap, [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md)). Of the total, the vocabulary is 14.7 MB and the two recurrent states are 40.4 MB. Ledger in 29.4 |
 | Latency | Per item, ten real Polish filters with the state read once: **`2,924.2 ms`** inside the real `SafariWebExtensionHandler` on `floor-ipad` (`967.1 ms` prefill + `192.5 ms`/question, so **3 questions ≈ `1,545 ms`** at `s256`, [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md)). On optional `floor-iphone`, 10 Polish filters took 4,170–4,400 ms fresh (`1,339 ms` for 1 filter warm). Each iOS/iPadOS domain asks up to **3 questions** ([ADR-0066](adr/0066-three-ios-nine-macos-questions.md)) |
 | Fallback inside the profile | None: there is no second model. The governor shrinks the prefetch window, then pauses, and items stay visible (29.9) |
@@ -488,7 +503,7 @@ the iPhone and iPad default until those are settled; the measurable ones are
 | Role | The primary model: the only model trained or fine-tuned, and the parent of every `ios-decision` artifact (8.10) |
 | Why pico | Only commercially usable basal file under the 900 MB artifact cap (30.1); Werdykt 0.660 against 0.618 for basal-2.0-mini **[verified, basal README]**; the model basal's fine-tuning guide tested end to end on a Mac. Trade-off: out of domain its calibrated answers are overconfident (ECE 0.138 on Werdykt **[verified, pico card]**); the user's thresholds apply to these probabilities (30.5) |
 | Runtime | llama.cpp release `b12110`, built from source and pinned by the binary's SHA-256 through `BasalRuntime` (30.2) ([ADR-0037](adr/0037-inference-repository.md) decision 2). Temperatures from the model's `CALIBRATION.json` (the GGUF repository's `CALIBRATION.gguf.json` holds the same temperatures **[verified]**), one option order as the file states. **[measured feasibility, [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md)]** Metal (`GGML_METAL=ON`, `n_gpu_layers=-1`, `n_ubatch=128`) offloads all 25/25 layers to `MTL0`, runs 2.49x–3.12x faster than CPU+BLAS (`337.1 ms` vs `818.5–1,068.3 ms` for 3 filters `s256`), peaks at `224.9 MiB` (`235.8 MB`), passes `MODEL-05` (`0.0017 <= 0.01`) and `DEC-03` (`0.00`), and compiles shaders in `4.67 s` on first launch (`155–168 ms` warm); [the handler checks below](#the-metal-build-in-the-safari-handler) qualify it inside the Safari handler and verify wired pages |
-| Envelope | `load_mode = MMAP` (read-only from `UnpolarBundledModel.framework`), `use_extra_bufts = false`, `kv_unified` on, `n_ctx` 2,048, `n_batch` 512, `n_ubatch` 128 (recommended by [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md): `337.1 ms`, `235.8 MB` peak), 4 threads, `n_seq_max` 2, `n_outputs_max` 2, one sequence per `llama_decode`, and `gpu_offload` (`n_gpu_layers = -1`, `offload_kqv = true`, `op_offload = true`). Qualifying tier confirms these values inside the real Safari handler (30.10) |
+| Envelope | `load_mode = MMAP` (read-only from `UnpolarBundledModel.framework`), `use_extra_bufts = false`, `kv_unified` on, `flash_attn_type = disabled`, `lazy_mode = off`, `n_ctx` 2,048, `n_batch` 512, `n_ubatch` 128 (recommended by [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md): `337.1 ms`, `235.8 MB` peak), 4 threads, `n_seq_max` 2, `n_outputs_max` 2, one sequence per `llama_decode`, and `gpu_offload` (`n_gpu_layers = -1`, `offload_kqv = true`, `op_offload = true`). Qualifying tier confirms these values inside the real Safari handler (30.10) |
 | Request | One format-2 prompt per asked filter: the template and system message, the item text as the state, the filter's question and options, and the prefill `{"answer": "` (30.5) |
 | Memory | 1 sequence: 177 MB after load, peak 234 to 248 MB (`n_gpu_layers = 0` Metal-linked baseline); 2 sequences full Metal offload (`n_gpu_layers = -1`, `n_ubatch = 128`): **`224.9 MiB` (`235.8 MB`) peak** **[measured, [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md)]**; the ledger in 29.4 totals 325.6 MB against the 730 MB cap |
 | Latency | Floor Mac (`Mac16,12`, M4, Metal `n_gpu_layers = -1`, `n_ubatch = 128`) **[measured, [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md)]**: `337.1 ms` per item for 3 Polish filters (`s256`, `~47 ms`/marginal question), `659.4 ms` for 10 filters, first shader compilation `4.67 s`, warm loads `155–168 ms`. Historical `M-2026-11-11` (`n_gpu_layers = 0` synthetic chat template) took `345–358 ms` at 256 tokens and `626–648 ms` at 512 tokens. Per item: the state plus each asked question of the domain's active filter (up to 9 on macOS, [ADR-0066](adr/0066-three-ios-nine-macos-questions.md)) (30.5) |
@@ -540,7 +555,7 @@ prompts and the MODEL-05 fixture prompts.
 | Check | Records | Passes when | Gate |
 |---|---|---|---|
 | GPU execution | Two signals per item: (1) placement, from a `cb_eval` callback (the pinned context parameter) that `bench/` installs and the production handler does not, giving the buffer type of every tensor computed in the decode, in placement cases of their own, because the callback makes the scheduler stop at every node, so no latency, footprint or agreement number comes from a run with it; (2) the handler process's own GPU time across the item and across an idle second, from `task_info` with `TASK_POWER_INFO_V2` — or, if early sandboxed `.appex` probe `069p` shows macOS reports `0` in an extension process, deterministic `MTLCommandBuffer.GPUStartTime`/`GPUEndTime` (> 0 per decode, 0 while idle) as the pre-authorized `PERF-08` fallback | On the Metal build, every weight matrix multiplication of every layer and of the output is computed in an `MTL0` buffer, the Metal device's name in the pinned logs, and the chosen process/Metal GPU-time signal rises during each item and not while idle. On the CPU reference build neither signal appears, which shows the signals can tell the two apart. A missing signal fails | PERF-08 |
-| Peak footprint | Kernel peak per case, the footprint by step (Metal device and library, model load, context creation, first decode), and the system's wired pages from `host_statistics64` before the load, after the first item and 200 s after the last item | The peak is at most 730 MB in every case, including the first item after a cold load. A peak above the 29.4 ledger total of 325.6 MB means the ledger misses an allocation, which becomes an entry before the engine peak is written (PERF-03). The footprint after load minus the idle handler is at most the engine ledger's steady entries, so the weights were not copied. Wired pages are system-wide, so they are read on an otherwise idle floor Mac with only Safari open, and the CPU reference's rise in the same case is the baseline: the Metal build's rise minus the reference's, after the first item, is at most the engine ledger's steady entries in each of the three runs, so the 812 MB of mapped weights are not wired (confirmed via `069p`, or resolved via `069`'s `MTLResidencySet` opt-out); this decides the residency question of 30.2, and the 200 s reading records whether the wiring ends with the residency window | PERF-01, PERF-03 |
+| Peak footprint | Kernel peak per case, the footprint by step (Metal device and library, model load, context creation, first decode), and the system's wired pages from `host_statistics64` before the load, after the first item and 200 s after the last item | The peak is at most 730 MB in every case, including the first item after a cold load. A peak above the 29.4 engine ledger sum of 323.6 MB (excluding the product's 2.0 MB `result-cache`) means the ledger misses an allocation, which becomes an entry before the engine peak is written (PERF-03). The footprint after load minus the idle handler is at most the engine ledger's steady entries, so the weights were not copied. Wired pages are system-wide, so they are read on an otherwise idle floor Mac with only Safari open, and the CPU reference's rise in the same case is the baseline: the Metal build's rise minus the reference's, after the first item, is at most the engine ledger's steady entries in each of the three runs, so the 812 MB of mapped weights are not wired (confirmed via `069p`, or resolved via `069`'s `MTLResidencySet` opt-out); this decides the residency question of 30.2, and the 200 s reading records whether the wiring ends with the residency window | PERF-01, PERF-03 |
 | Latency | Per-item p50 and p95 for both builds at 1, 3 and 9 questions ([ADR-0066](adr/0066-three-ios-nine-macos-questions.md)) and both state lengths, the first-run shader-compile load (`4,665 ms` in `M-2026-12-09`) and warm fresh-process load (`155–168 ms` in `M-2026-12-09`; macOS caches compiled Metal shaders across processes after the first launch per build) | With 1, 3 and 9 questions, at both state lengths, the Metal build's p95 is lower than the CPU reference's and within the owner's `5,000 ms` `item_latency_p95_max_ms` (PERF-10). Both first-run and warm fresh-process loads stay within `floor-mac`'s `model_load_ms` budget (and first-run shader compile within `load_warmup_timeout_ms`, 15,000 ms); a `null` budget blocks release (29.8) | PERF-01 |
 | Numerical agreement | Every option probability of every fixture prompt from both builds, with the state read fresh and by sequence copy | Every readout is finite. Each probability from the Metal build is within 0.01 of the CPU reference's, MODEL-05's tolerance **[design choice]**. The headroom is small: CPU builds already differ by up to 9.675e-03 between macOS and iOS and by 1.781e-03 between two `n_ubatch` values (30.2), and GPU kernels add their own reduction order, so a miss is plausible **[assumption]**; it stops the release like any other miss, and the owner, not the agent, may change the tolerance. Every fixture filter's `FilterGate` decision is the same on both builds, except where the reference's hiding sum is within 0.01 of the threshold, which is reported and does not fail | MODEL-05 |
 
@@ -635,7 +650,7 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    to `storage_char_limit`, the state fits `n_ctx` uncut; only when dense
    non-EN/PL Unicode (such as CJK or emoji sequences) or extreme-diacritic text
    exceeds `maxStateTokens` (computed by the caller from `n_ctx - template - maxQuestionTokens`
-   with `min_post_token_allowance` = 600 on iOS/iPadOS and `n_ctx - max_filter_tokens`
+   with `min_post_token_allowance` = 600 on iOS/iPadOS and `min_post_token_allowance` = 600
    in standalone `contract/profiles.yaml`), `DecisionKit` deterministically caps the rendered state
    tokens at token boundaries **once per item** before prefilling `seq 0`
    (never dynamically per individual question, because recurrent Gated DeltaNet
@@ -767,8 +782,10 @@ is unavailable. This check uses no model decode or network call.
    because iOS/iPadOS immediately suspends `.appex` via `SIGSTOP` once no
    `NSExtensionContext` remains open; cold `mmap` load of `pico-t` measured
    766.55 ms in `M-2026-12-09`, so if Safari serializes `sendNativeMessage`
-   per `023`, iOS/iPadOS uses a short ~3 s synchronous `Warmup` cap instead of an
-   early async return), while on macOS one-time load/shader compilation stays bounded
+   per `023`, iOS/iPadOS uses a short ~3 s synchronous `Warmup` cap backed by
+   `llama_model_params.progress_callback` checking a monotonic deadline so blocking
+   `llama_model_load_from_file` aborts cleanly before `completeRequest` instead of
+   risking `SIGSTOP` mid-load), while on macOS one-time load/shader compilation stays bounded
    up to `load_warmup_timeout_ms` (`15,000 ms`, or eliminated via precompiled Plan B
    in `078`). The handler maps weights read-only only if the
    stamp matches its build, and keeps them while the process lives. Control messages
@@ -795,11 +812,14 @@ next process:
    (PID, kernel start time, profile, step-down level, monotonic timestamp,
    optional `lastAvailableMemoryBytes: UInt64?` from `os_proc_available_memory()` on iOS/iPadOS or `task_vm_info.limit_bytes_remaining` on macOS) with `NSFileProtectionCompleteUntilFirstUserAuthentication`
    to the App Group container and removes it after the reply (so screen-locking
-   during a decode never prevents marker cleanup).
+   during a decode never prevents marker cleanup). On macOS, a `SIGTERM` handler
+   also cleans up the active marker on graceful Safari quit so normal quits are
+   never misclassified as OOM/crashes (Jetsam `SIGKILL` bypasses signal handlers).
 2. A new process that finds a marker from another PID classifies it
-   synchronously using short inter-process elapsed time and pre-decode
-   `lastAvailableMemoryBytes` headroom heuristics (excluding long
-   screen-lock/idle suspension gaps; [ADR-0064](adr/0064-architecture-review-hardening.md)),
+   synchronously using explicit numeric heuristics (`elapsed <= 120 s` between
+   marker timestamp and recovery start, excluding long screen-lock/idle
+   suspension gaps, and on iOS `lastAvailableMemoryBytes < 32 MiB` when available;
+   [ADR-0064](adr/0064-architecture-review-hardening.md)),
    never blocking the `.appex` hot path on asynchronous `MetricKit` delivery
    (which `29.10` keeps solely for containing-app diagnostics).
    Only confirmed inference crashes step down one level (29.9); two within

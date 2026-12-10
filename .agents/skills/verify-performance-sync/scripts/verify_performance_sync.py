@@ -48,7 +48,7 @@ def ruby_load_yaml(path: Path) -> Any:
             "-ryaml",
             "-rjson",
             "-e",
-            "puts JSON.generate(YAML.safe_load(File.read(ARGV[0])))",
+            "puts JSON.generate(YAML.safe_load(File.read(ARGV[0]), aliases: true))",
             str(path),
         ],
         capture_output=True,
@@ -189,7 +189,13 @@ def check_detect(arch_root: Path, perf_root: Path, branch_safe: bool = False) ->
     return errors
 
 
-def check_links(arch_root: Path, perf_root: Path) -> list[str]:
+def check_links(arch_root: Path, perf_root: Path, branch_safe: bool = False) -> list[str]:
+    branch = current_branch_name(arch_root)
+    if branch_safe and branch != "main":
+        print(
+            f"[links] INFO: feature branch '{branch}' — deferring unmerged-branch link check until post-merge on main"
+        )
+        return []
     errors: list[str] = []
     src_dir = perf_root / "src"
     if not src_dir.exists():
@@ -213,7 +219,21 @@ def check_links(arch_root: Path, perf_root: Path) -> list[str]:
     return errors
 
 
-def check_parity(arch_root: Path, perf_root: Path) -> list[str]:
+def find_chart_row_limit(rows: list[dict[str, Any]], token: str) -> Any:
+    for row in rows:
+        title = str(row.get("title", ""))
+        if token in title:
+            return row.get("limit", {}).get("value")
+    return None
+
+
+def check_parity(arch_root: Path, perf_root: Path, branch_safe: bool = False) -> list[str]:
+    branch = current_branch_name(arch_root)
+    if branch_safe and branch != "main":
+        print(
+            f"[parity] INFO: feature branch '{branch}' — deferring unmerged-branch parity check until post-merge on main"
+        )
+        return []
     errors: list[str] = []
     budgets_path = arch_root / "docs" / "specs" / "budgets.example.yaml"
     if not budgets_path.exists():
@@ -302,10 +322,10 @@ def check_parity(arch_root: Path, perf_root: Path) -> list[str]:
 
     mem_rows = charts_data.get("mem-budgets", {}).get("rows", [])
     model_rows = charts_data.get("model-file", {}).get("rows", [])
-    mob_chart_limit = mem_rows[0].get("limit", {}).get("value") if len(mem_rows) > 0 else None
-    mac_chart_limit = mem_rows[2].get("limit", {}).get("value") if len(mem_rows) > 2 else None
-    ios_chart_limit = model_rows[0].get("limit", {}).get("value") if len(model_rows) > 0 else None
-    mac_art_chart_limit = model_rows[1].get("limit", {}).get("value") if len(model_rows) > 1 else None
+    mob_chart_limit = find_chart_row_limit(mem_rows, "iPad Air M3")
+    mac_chart_limit = find_chart_row_limit(mem_rows, "Mac M4")
+    ios_chart_limit = find_chart_row_limit(model_rows, "iOS:")
+    mac_art_chart_limit = find_chart_row_limit(model_rows, "Mac:")
 
     for label, expected, actual in (
         ("mobile peak memory cap", mob_mem, mob_chart_limit),
@@ -332,9 +352,10 @@ def check_parity(arch_root: Path, perf_root: Path) -> list[str]:
     return errors
 
 
-def check_site(perf_root: Path, branch_safe: bool = False) -> list[str]:
+def check_site(arch_root: Path, perf_root: Path, branch_safe: bool = False) -> list[str]:
     if not perf_root.exists():
         return [f"missing `{perf_root}` (run doctor first)"]
+    branch = current_branch_name(arch_root)
     errors: list[str] = []
     mk = run_cmd(["make", "check"], perf_root)
     if mk.returncode != 0:
@@ -345,7 +366,11 @@ def check_site(perf_root: Path, branch_safe: bool = False) -> list[str]:
         errors.append(f"`git status` in `{perf_root}` failed: {st.stderr.strip()}")
     elif st.stdout.strip():
         dirty = ", ".join(line.strip() for line in st.stdout.splitlines()[:8])
-        errors.append(f"`{perf_root}` working tree is dirty: {dirty}")
+        msg = f"`{perf_root}` working tree is dirty: {dirty}"
+        if branch_safe and branch != "main":
+            print(f"[site] WARN: {msg}")
+        else:
+            errors.append(msg)
     ahead = run_cmd(["git", "rev-list", "--count", "origin/main..HEAD"], perf_root)
     if ahead.returncode != 0:
         ahead = run_cmd(["git", "rev-list", "--count", "@{u}..HEAD"], perf_root)
@@ -405,6 +430,23 @@ def write_evidence(
     (evidence_dir / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def resolve_default_perf_root(arch_root: Path) -> Path:
+    sibling = (arch_root.parent / "unpolar-performance").resolve()
+    if sibling.exists():
+        return sibling
+    common_proc = run_cmd(["git", "rev-parse", "--git-common-dir"], arch_root)
+    if common_proc.returncode == 0 and common_proc.stdout.strip():
+        common_dir = Path(common_proc.stdout.strip())
+        if not common_dir.is_absolute():
+            common_dir = (arch_root / common_dir).resolve()
+        else:
+            common_dir = common_dir.resolve()
+        worktree_sibling = (common_dir.parent.parent / "unpolar-performance").resolve()
+        if worktree_sibling.exists():
+            return worktree_sibling
+    return sibling
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -442,7 +484,7 @@ def main() -> int:
     elif os.environ.get("UNPOLAR_PERFORMANCE_REPO"):
         perf_root = Path(os.environ["UNPOLAR_PERFORMANCE_REPO"]).expanduser().resolve()
     else:
-        perf_root = (arch_root.parent / "unpolar-performance").resolve()
+        perf_root = resolve_default_perf_root(arch_root)
 
     suites = ("doctor", "detect", "links", "parity", "site") if args.command == "all" else (args.command,)
     results: dict[str, list[str]] = {}
@@ -452,11 +494,11 @@ def main() -> int:
         elif suite == "detect":
             results[suite] = check_detect(arch_root, perf_root, branch_safe=args.branch_safe)
         elif suite == "links":
-            results[suite] = check_links(arch_root, perf_root)
+            results[suite] = check_links(arch_root, perf_root, branch_safe=args.branch_safe)
         elif suite == "parity":
-            results[suite] = check_parity(arch_root, perf_root)
+            results[suite] = check_parity(arch_root, perf_root, branch_safe=args.branch_safe)
         elif suite == "site":
-            results[suite] = check_site(perf_root, branch_safe=args.branch_safe)
+            results[suite] = check_site(arch_root, perf_root, branch_safe=args.branch_safe)
 
         errs = results[suite]
         status = "OK" if not errs else "FAIL"

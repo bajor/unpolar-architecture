@@ -41,9 +41,11 @@ status: Planned
    exists in R1).
 4. Implement `tools/repo check-release` (`REL-01`), initial `make check-repo`
    (`CHG-01` and static `BDD-01` tag checks, extended by `016` with `TRACE-01`
-   and `TINV-01`), and `OSS-01`'s `tools/repo check-open-source`: require
-   Apache-2.0 and reject private Premium repository/credential references in
-   modules, locks and pipelines.
+   and `TINV-01`), wire `make check` to invoke `make check-repo` (so local
+   Stage-`P` pushes never skip `CHG-01`/`TRACE-01`/`TINV-01`/`BDD-01`), and add
+   `OSS-01`'s `tools/repo check-open-source`: require Apache-2.0 and reject
+   private Premium repository/credential references in modules, locks and
+   pipelines.
 
 ## Verification and evidence
 

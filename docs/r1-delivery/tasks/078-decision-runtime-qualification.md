@@ -66,14 +66,15 @@ status: Planned
    `n_ubatch`, threads, `n_seq_max`, `n_outputs_max`, `state_reuse`, the
    engine peak, `engine_load_increment_bytes`, and the chosen iOS
    `model`, and record the per-item cost by number of filters for task 079. Then
-   generate and publish the finalized R1 bundled manifests (using
-   `secure-delivery.schema.json` `#/$defs/release` with `blobs[]`,
-   `audience: "public"`, `trained_filters: []`, and no R2 `release.sig` before
+   generate and publish the finalized single-platform R1 bundled manifests (using
+   `secure-delivery.schema.json` `#/$defs/release` with `release_kind: "bundled-default"`,
+   per-platform `blobs[]` including GGUF and `provenance_path`, `audience: "public"`,
+   `trained_filters: []`, optional `key_id` and no R2 `release.sig` before
    `MODEL-06`, binding `runtime_envelope_sha256`, `engine_load_increment_bytes`
    / `ledger_load_increment`, and all pinned basal metadata files from
    `Remek/basal-omni-pico` `f5984597` and `Remek/basal-omni-pico-GGUF`
-   `f13a8cd5`) for iOS `pico-t` and macOS stock `pico` to
-   `github.com/bajor/unpolar-inference-releases`.
+   `f13a8cd5`) for iOS `pico-t` (`ios-decision`) and macOS stock `pico`
+   (`macos-decision`) to `github.com/bajor/unpolar-inference-releases`.
 
 ## Verification and evidence
 

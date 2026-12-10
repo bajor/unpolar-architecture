@@ -60,7 +60,8 @@ qualified.
        one sequence per llama_decode; n_ctx, n_ubatch from the envelope
      the state read once per item, one question per asked filter
      no filter skipped, no question shortened, no state cut     (DEC-02)
-     off-screen and stale items cancelled before the native call
+     items outside the lookahead window (above viewport or beyond window_items)
+       and stale/expired items cancelled before the native call
      only the active tab submits; earlier-token replies dropped (PERF-06)
      every cache is a BoundedCache with a ledger entry         (PERF-03)
      the cache holds probabilities, never cover decisions      (FILTER-01)

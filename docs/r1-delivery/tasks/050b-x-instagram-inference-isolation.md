@@ -32,9 +32,11 @@ for pre-inference extraction and observation isolation.
    tab is active, and verify that revoking permissions / invalidating the
    extension context (`Extension context invalidated`) synchronously strips
    existing dimming (`fail-open`) on the affected page.
-3. Prove that global disablement or consent withdrawal immediately reveals
-   dimmed items on both sites, invalidates pending presentation and prevents
-   new inference.
+3. Prove that popup global disablement immediately reveals dimmed items on both
+   sites, while app-side consent withdrawal immediately refuses native handler
+   inference and reveals already-dimmed open pages on Safari
+   foreground/focus/visibility refresh (`003`/`023`/`040`), invalidates pending
+   presentation, and prevents new inference.
 4. Prove identical source-local item IDs on X and Instagram cannot collide in
    the decision cache or dim/reveal state.
 
@@ -51,8 +53,10 @@ Instagram fixtures with identical local item IDs:
   off, denied Safari access, or degraded, then only that site stops and the
   other continues inferring and dimming when active; invalidating the extension
   context synchronously strips dimming (`fail-open`).
-- **B3.** Given global disablement or consent withdrawal, when applied, then
-  dimmed items on both sites immediately reveal and new inference stops.
+- **B3.** Given global disablement from the popup or app-side consent withdrawal,
+  when applied, then new inference stops immediately, popup disablement reveals
+  open pages at once, and app-side withdrawal reveals already-dimmed open pages
+  on Safari foreground/focus/visibility refresh.
 - **B4.** Given identical source-local item IDs on X and Instagram, when both
   run, then decision cache and dim/reveal state never collide.
 

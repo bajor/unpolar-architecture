@@ -32,7 +32,8 @@ metric with a gate (`PERF-10`), not an assumption.
    ([ADR-0065](../../adr/0065-single-mobile-floor-device.md),
    [ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)), beside the
    existing workload rows and tied to the same measured commit.
-3. Add `make check-filter-latency` (`PERF-10`) and qualify the validator
+3. Add `make check-filter-latency` (supporting `FIXTURES_ONLY=1` for CI fixture
+   runs per `nightly.example.yml`, `PERF-10`) and qualify the validator
    against CI fixtures now (fail when a fixture history record misses required
    rows `1, 3` on `floor-mobile` or `1, 3, 9` on `floor-mac`, belongs to other
    code, or exceeds `item_latency_p95_max_ms` = 5,000 ms on a max-question row).

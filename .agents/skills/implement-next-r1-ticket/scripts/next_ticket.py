@@ -108,10 +108,10 @@ def load_readme_order(readme_path: Path, tasks: dict[str, dict[str, Any]]) -> li
     by_basename = {t["basename"]: tid for tid, t in tasks.items()}
     order: list[str] = []
     seen: set[str] = set()
-    for match in re.finditer(r"\(tasks/([^)#]+)\)", text):
+    for match in re.finditer(r"^\s*-\s+\[[^\]]+\]\(tasks/([^)#]+)\)", text, flags=re.M):
         basename = match.group(1)
         tid = by_basename.get(basename)
-        if tid and tid not in seen:
+        if tid and tid not in seen and tasks[tid].get("status") in ACTIVE_STATUSES:
             seen.add(tid)
             order.append(tid)
     return order
@@ -180,6 +180,40 @@ def validate_dag(tasks: dict[str, dict[str, Any]], readme_order: list[str]) -> l
     return errors
 
 
+def validate_handoff_and_done(handoff: dict[str, Any], tasks: dict[str, dict[str, Any]]) -> list[str]:
+    errors: list[str] = []
+    if not handoff.get("present"):
+        errors.append("HANDOFF.md is missing")
+        return errors
+    state = str(handoff.get("state", "")).strip()
+    if state not in {"idle", "in_progress", "blocked"}:
+        errors.append(f"HANDOFF.md has invalid state {state!r}")
+    active_task = handoff.get("active_task")
+    if state in {"in_progress", "blocked"}:
+        if not active_task or str(active_task) not in tasks:
+            errors.append(f"HANDOFF.md state {state!r} names unknown or missing active_task {active_task!r}")
+        else:
+            active_card = tasks[str(active_task)]
+            if active_card.get("status") == "Done":
+                errors.append(
+                    f"HANDOFF.md state is {state!r} for active_task {active_task}, which already has status 'Done'"
+                )
+    elif active_task is not None:
+        errors.append(f"HANDOFF.md state is 'idle' but active_task is {active_task!r} (expected null)")
+
+    for tid, task in sorted(tasks.items()):
+        if task.get("status") != "Done":
+            continue
+        for dep in task["depends_on"]:
+            if tasks.get(dep, {}).get("status") != "Done":
+                errors.append(f"Done card {tid} has non-Done prerequisite {dep!r}")
+        for field in ("completed_at", "completed_commit", "completed_ref"):
+            val = task.get(field)
+            if not val or not str(val).strip():
+                errors.append(f"Done card {tid} is missing required metadata `{field}`")
+    return errors
+
+
 def attach_bdd(task: dict[str, Any], tasks: dict[str, dict[str, Any]]) -> dict[str, Any]:
     bdd_id = f"{task['id']}-bdd"
     bdd = tasks.get(bdd_id)
@@ -229,7 +263,9 @@ def main() -> int:
     root, tasks_dir, readme_path, handoff_path = resolve_paths(args.root.resolve())
     tasks = load_tasks(root, tasks_dir)
     readme_order = load_readme_order(readme_path, tasks)
+    handoff = load_handoff(handoff_path)
     errors = validate_dag(tasks, readme_order)
+    errors.extend(validate_handoff_and_done(handoff, tasks))
 
     if args.check:
         if errors:
@@ -243,7 +279,6 @@ def main() -> int:
         print(f"OK: {len(tasks)} cards validated, 0 errors ({counts})")
         return 0
 
-    handoff = load_handoff(handoff_path)
     order_index = {tid: idx for idx, tid in enumerate(readme_order)}
     counts: dict[str, int] = {}
     for t in tasks.values():
@@ -294,8 +329,15 @@ def main() -> int:
             recommended = attach_bdd(active_card, tasks)
             selection_reason = "resume_in_progress_handoff"
     elif handoff.get("state") == "blocked" and handoff.get("active_task") in tasks and not args.group:
-        recommended = attach_bdd(tasks[str(handoff["active_task"])], tasks)
-        selection_reason = "blocked_handoff_requires_resolution_or_parallel_override"
+        active_id = str(handoff["active_task"])
+        active_card = tasks[active_id]
+        if active_card.get("status") == "Done":
+            errors.append(f"HANDOFF.md state is 'blocked' for active_task {active_id}, which already has status 'Done'")
+            if ready:
+                recommended = ready[0]
+        else:
+            recommended = attach_bdd(active_card, tasks)
+            selection_reason = "blocked_handoff_requires_resolution_or_parallel_override"
     elif handoff.get("state") == "blocked" and args.group and ready:
         recommended = ready[0]
         selection_reason = "parallel_group_ready_while_other_task_blocked"
@@ -323,9 +365,11 @@ def main() -> int:
             print(f"  - {err}")
     print(f"\nReady tickets ({len(ready)}):")
     for item in ready:
-        print(f"  - {item['id']} [{item.get('trail')}] ({item.get('repository')}): {item['title']}")
+        gate_suffix = " [owner_gate]" if item.get("owner_gate") else ""
+        print(f"  - {item['id']} [{item.get('trail')}] ({item.get('repository')}){gate_suffix}: {item['title']}")
     if recommended:
-        print(f"\nRecommended ({selection_reason}): {recommended['id']} -> {recommended['file']}")
+        rec_gate = " [owner_gate]" if recommended.get("owner_gate") else ""
+        print(f"\nRecommended ({selection_reason}): {recommended['id']}{rec_gate} -> {recommended['file']}")
     else:
         print("\nNo ready Planned tickets remaining.")
     return 1 if errors else 0

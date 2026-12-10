@@ -52,6 +52,11 @@ Respect R1 scope rules at all times:
      `depends_on` prerequisite has `status: Done`), or the explicit `--id` / `--group`
      card requested by the user after verifying all its `depends_on` cards are `Done`.
    - Confirm `unmet_dependencies` is empty before proceeding.
+   - Check `owner_gate`: if the selected card has `owner_gate: true`, confirm
+     with the owner before creating external repositories, changing signing/ASC
+     records, publishing public websites, or executing owner-signoff gates
+     (stop and record `state: blocked` in `HANDOFF.md` if owner authorization
+     is missing).
 
 ## Phase 1 — Read Context and Locate or Clone the Target Repository
 
@@ -77,10 +82,11 @@ Respect R1 scope rules at all times:
 
    For dual-repository cards whose `repository` is `et/unpolar/unpolar` or
    `et/unpolar/unpolar-inference` while publishing artifacts to or verifying
-   against a sibling repository (`061a`/`061b`/`061d`/`062`/`065` -> `github.com/bajor/unpolar`,
-   `P03c`/`066g`/`P03d`/`066i` -> `github.com/bajor/unpolar-performance`,
-   `066c`/`069`/`071`/`078`/`078b` -> `github.com/bajor/unpolar-inference-releases`,
-   and `P01`/`008` reading `et/unpolar/unpolar-architecture`), locate and verify
+   against a sibling repository (`061a`/`061b`/`061c`/`061d`/`062`/`065` <-> `github.com/bajor/unpolar`,
+   `P03c`/`066g`/`P03d`/`066i` <-> `github.com/bajor/unpolar-performance`,
+   `066c`/`069`/`071`/`078`/`078b`/`071a` <-> `github.com/bajor/unpolar-inference-releases`,
+   `072a`/`078c` <-> `et/unpolar/unpolar-inference`,
+   and `P01`/`P03`/`008`/`011`/`066l` reading `et/unpolar/unpolar-architecture` / `github.com/bajor/skills` / `github.com/bajor/buildkite-pipelines`), locate and verify
    **both** checkouts/remotes before editing.
 
    For each candidate checkout in `../*` or `../../*`:
@@ -161,6 +167,14 @@ Respect R1 scope rules at all times:
      commit; or push `main` directly only when the repo uses direct `main` pushes such as
      `unpolar-performance` and local gates/hooks pass), then sync local `main`.
 6. Record the full merged commit SHA on `main` and the trail/PR URL.
+   For dual-repository cards that write to two repositories (e.g. `061b`,
+   `061d`, `062`, `065`, `066c`, `071`, `078b`, `P03c`, `066g`): merge/publish
+   the upstream/producer artifact repository first (e.g. GitHub Release or
+   `bajor/unpolar-performance` report), then merge the primary `et/unpolar/*`
+   change referencing that immutable SHA/tag. If the secondary publish succeeds
+   and the primary merge fails, record `state: blocked` (with the already-merged
+   secondary commit/URL) in `HANDOFF.md` so the next session finishes only the
+   remaining repo without re-publishing duplicates.
 7. If the merged work changed a limit, measurement, experiment, budget, or card status
    tracked by `bajor/unpolar-performance`, run its `refresh-limits` skill (or note the
    pending refresh explicitly in `HANDOFF.md` if separate).
@@ -176,6 +190,9 @@ at a blocker so the next fresh session starts cleanly:
      completed_at: YYYY-MM-DD
      completed_commit: "<full-40-char-sha>"
      completed_ref: "<trail-or-pr-url>"
+     # For dual-repo cards that write to two repositories, also record:
+     completed_commits: ["<primary-sha>", "<secondary-sha>"]
+     completed_refs: ["<primary-url>", "<secondary-url>"]
      ```
    - If the ticket also updated architecture files (`docs/`), verify those are aligned
      and keep `architecture.lock.json` sync notes current for `008`+.

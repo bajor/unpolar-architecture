@@ -45,10 +45,12 @@ protection, and `unpolar-architecture` stays permanently alive without archival.
    Apache-2.0 `LICENSE` and a `Makefile` with `bootstrap`, `check-fast` and
    `check`. `make bootstrap` generates/installs untracked executable pre-commit
    (`make check-fast`) and pre-push (`make check`) wrappers in `.git/hooks/`
-   (or `.git/unpolar-hooks/`, never pointing `core.hooksPath` at tracked
-   `.githooks/` so Entire CLI hook updates cannot dirty protected `.githooks/**`
-   files or execute twice), chaining cleanly with Entire's capture hooks. Task
-   P14 extends them.
+   (or `.git/hooks/pre-push.pre-entire` when Entire's `# Entire CLI hooks` shim
+   is active, never pointing `core.hooksPath` at tracked `.githooks/` so Entire
+   CLI hook updates cannot dirty protected `.githooks/**` files) and guards
+   `entire hooks git pre-push "$1"` with `[ -z "${ENTIRE_CHAINING_PRE_PUSH:-}" ]`
+   so validation always runs cleanly and Entire never executes twice per push.
+   Task P14 extends them.
 5. Select the minimal Python, make and Buildkite runtime pins and the one
    maintained YAML parser of section 5.3. Record the owner's dependency approval
    and qualify the pins through `make bootstrap`. Task 007 later adds the
@@ -67,7 +69,8 @@ protection, and `unpolar-architecture` stays permanently alive without archival.
    rather than recreating it. Target the active `Default cluster` hosted queue
    keys (`linux-small`, `linux-medium`, `linux-large`, `macos-medium`,
    `macos-26-medium`, etc.) for initial hosted steps while `017b` later adds
-   self-hosted `device-lab` and `release` queues; note that `bk` CLI OAuth
+   the self-hosted `device-lab` queue and `017c` adds the isolated `release`
+   signing queue; note that `bk` CLI OAuth
    tokens expire after ~1 h while Buildkite ↔ Entire push builds trigger
    automatically without CLI auth. Validate pipeline YAML via Buildkite MCP
    `validate_pipeline` (or `buildkite-agent pipeline validate` / Buildkite REST

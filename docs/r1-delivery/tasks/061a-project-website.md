@@ -60,15 +60,17 @@ already holds for the release, so it cannot state something the app does not.
    so, and states what its host logs: GitHub Pages logs each visitor's IP
    address for security purposes **[verified 2026-12-01 UTC]**
    ([GitHub Pages documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages#data-collection)).
-4. **[user requirement, 2026-12-01 UTC]** The host is GitHub Pages: the
-   public repository `github.com/bajor/unpolar`, served at
+4. **[user requirement, 2026-12-01 UTC]** The live host target is GitHub Pages:
+   the public repository `github.com/bajor/unpolar`, served at
    <https://bajor.github.io/unpolar/> ([section 5.1](../../05-monorepo.md#51-repository-set)).
-   Remove legacy JavaScript and Playwright files on `github.com/bajor/unpolar`
-   `main` (`site/*.js`, `site/vendor/p5.min.js`, `LICENSE-p5.js.txt`,
-   `playwright.config.js`, `tests/browser/*`) and update its `Makefile`/CI to
-   run zero-JS static HTML/CSS checks (`WEB-01`). The owner publishes the build
-   there, and its deploy workflow serves what its `main` holds. Task 062 uses
-   the site's Privacy Policy page as the public privacy-policy URL.
+   In this task, keep the built site inside `et/unpolar/unpolar` (`tools/repo
+   website` and `make check-website`, `WEB-01`), leaving the first live push to
+   `github.com/bajor/unpolar` `main` (and removal of legacy JS/Playwright files
+   `site/*.js`, `site/vendor/p5.min.js`, `LICENSE-p5.js.txt`, `playwright.config.js`,
+   `tests/browser/*`) to task `061b` once `P11`'s generated CSS tokens are
+   included so `github.com/bajor/unpolar`'s `make check` (`check_style.py`)
+   passes on the first published commit. Task 062 uses the site's Privacy Policy
+   page as the public privacy-policy URL.
 
 ## Verification and evidence
 

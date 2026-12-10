@@ -43,7 +43,9 @@ tree and read authorization from the extension's native handler.
   opens, then the agreement is shown again and extension reading/filtering
   stays refused until the user accepts it.
 - **B5.** Given an accepted agreement and saved local filters/settings, when
-  the user withdraws, then reading/filtering stops immediately and local
+  the user withdraws in the app, then subsequent native handler `beginRequest`
+  calls refuse reading/filtering immediately, already-dimmed open Safari pages
+  reveal on Safari foreground/focus/visibility refresh, and local
   filters/settings are not silently erased.
 - **B6.** Given the onboarding, when its site list and texts are read, then
   every site is on, no text claims anonymity, and zero controls or wording

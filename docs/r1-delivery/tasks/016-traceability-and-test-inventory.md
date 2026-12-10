@@ -28,9 +28,9 @@ status: Planned
    to task 013's existing POL-01 block and verify an actual removed test
    requires maintainer approval.
 3. Extend `008`'s `make check-repo` with `TRACE-01` and `TINV-01` alongside
-   `BDD-01` and `CHG-01` as the maintained repository check used both locally
-   and by the unconditional CI traceability step. Preserve explicit failure on
-   malformed/unreadable inputs.
+   `BDD-01` and `CHG-01` as the maintained repository check invoked by `make check`
+   (Stage `P`) as well as by the unconditional CI traceability step. Preserve
+   explicit failure on malformed/unreadable inputs.
 
 ## Verification and evidence
 

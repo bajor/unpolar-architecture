@@ -2,7 +2,7 @@
 id: "069p"
 trail: I
 repository: et/unpolar/unpolar-inference
-depends_on: ["066c"]
+depends_on: ["066k", "066i"]
 status: Planned
 ---
 # 069p. Sandboxed macOS `.appex` Metal residency-set and GPU-signal probe
@@ -17,21 +17,28 @@ unmeasured macOS `[assumption]` walls in
 ## Read first
 
 - [Agent protocol](../agent-protocol.md)
-- [Task 066c](066c-inference-repository.md)
+- [Task 066k](066k-inference-contract-verification-skill.md) and
+  [Task 066i](066i-inference-performance-sync-skill.md) (extending `066c` with pre-push anti-drift gates)
 - [The llama.cpp build is part of the envelope](../../30-inference-placement.md#the-llamacpp-build-is-part-of-the-envelope)
 - [The Metal build in the Safari handler](../../30-inference-placement.md#the-metal-build-in-the-safari-handler)
 
 ## Deliver
 
 1. Build a minimal sandboxed macOS Safari extension probe (`com.apple.security.app-sandbox = true`)
-   linking `llama.cpp b12110` (`GGML_METAL=ON`, `GGML_METAL_EMBED_LIBRARY=ON`)
-   against digest-pinned stock `pico` (`812 MB`) on `floor-mac` (`Mac16,12`),
-   including a minimal `fetch-model` helper for digest-pinned stock `pico`
+   signed with the owner's `Mac Development` provisioning profile and manually
+   enabled in Safari on `floor-mac` (`Mac16,12`, prerequisite matching `017a` /
+   `M-2026-11-26-section-33-not-run`), linking `llama.cpp b12110` (`GGML_METAL=ON`,
+   `GGML_METAL_EMBED_LIBRARY=ON`) against digest-pinned stock `pico` (`812 MB`)
+   on `floor-mac`, including a minimal `fetch-model` helper for digest-pinned stock `pico`
    (`Remek/basal-omni-pico` `f5984597` + `Remek/basal-omni-pico-GGUF`
    `f13a8cd5`, reused by `069`) and an isolated probe build toggle
    (`ggml-metal-device.m` residency-set opt-out in the probe harness only) so
    `069` knows whether to bake that opt-out and/or Plan B precompiled shaders
    (`newLibraryWithData:`) into the shipped `macos-arm64` XCFramework.
+   Compare `model_params.devices = [metal, NULL]` (explicit Metal device) vs.
+   `devices = NULL` with `n_gpu_layers = -1` on Qwen3.5 Gated DeltaNet /
+   embedding graphs so `069` knows whether strict `[metal]` succeeds without
+   CPU fallback.
 2. Measure and record in a dated measurement report under
    `et/unpolar/unpolar-inference` (`docs/measurements/`):
    - **`host_statistics64` wired pages delta** before load, after first decode,

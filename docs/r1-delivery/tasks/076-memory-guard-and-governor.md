@@ -46,12 +46,15 @@ status: Planned
    screen locking never blocks cleanup, separate from `Sensitive/`
    `NSFileProtectionComplete` stores in card `031`) and the step-down levels
    so a new process that finds another PID's marker classifies it synchronously
-   via short inter-process elapsed time and pre-decode optional
-   `lastAvailableMemoryBytes: UInt64?` (`os_proc_available_memory()` on
-   iOS/iPadOS, `task_vm_info.limit_bytes_remaining` on macOS) headroom heuristics
-   **excluding** screen-lock / iOS suspension kills (never relying on async
-   `MetricKit` inside `.appex`; ADR-0064 decision 10, section 30.6), and two
-   such deaths within 60 s pause ML for the page. Map
+   via explicit numeric thresholds (`elapsed <= 120 s` between marker timestamp
+   and recovery start, and on iOS `lastAvailableMemoryBytes < 32 MiB` when
+   recorded from `os_proc_available_memory()`, or `task_vm_info.limit_bytes_remaining`
+   on macOS) **excluding** screen-lock / iOS suspension kills (plus a macOS
+   `SIGTERM` handler that removes the active marker on graceful Safari quit so
+   ordinary quits never trigger false OOM pauses, while Jetsam `SIGKILL` bypasses
+   handlers; never relying on async `MetricKit` inside `.appex`; ADR-0064
+   decision 10, section 30.6), and two such deaths within 60 s pause ML for
+   the page. Map
    `NSFileReadNoPermissionError` (`NSCocoaErrorDomain` 257 when reading
    `Sensitive/` `DecisionSettings` while screen-locked) to fail-open
    `SiteStatus.Paused(locked)` without stepping down the OOM governor.

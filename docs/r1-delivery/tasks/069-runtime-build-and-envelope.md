@@ -59,11 +59,19 @@ status: Planned
    byte array, zero `.metallib` file) into the `macos-arm64` slice here before
    freezing and publishing the XCFramework.
 2. Build the typed `RuntimeSettings` per profile only from the envelope:
-   `load_mode`, `use_extra_bufts`, `kv_unified`, `n_ctx`, `n_batch`, `n_ubatch`,
-   `n_seq_max`, `n_outputs_max`, `n_rs_seq`, threads and one sequence per
+   `load_mode`, `use_extra_bufts`, `kv_unified`, `flash_attn_type: disabled`,
+   `lazy_mode: off`, `n_ctx`, `n_batch`, `n_ubatch`,
+   `n_seq_max`, `n_outputs_max`, `n_rs_seq`, threads, a
+   `llama_model_params.progress_callback` monotonic-deadline cancellation hook
+   (so `072a`'s ~3 s synchronous iOS `Warmup` can abort cleanly before
+   `completeRequest`), and one sequence per
    `llama_decode`, and on the Mac the `gpu_offload` block: only the Metal
-   device, `n_gpu_layers` -1, `split_mode` none, `main_gpu` 0, `offload_kqv`
-   and `op_offload` on. Before task `078` qualifies the measured values in
+   device (or `[metal, NULL]` if `069p` requires fallback), `n_gpu_layers` -1,
+   `split_mode` none, `main_gpu` 0, `offload_kqv` and `op_offload` on. Route
+   host-side `ios-decision` `decisions check` and `TOK-01` (`llama_tokenize`)
+   checks on headless `macos-26-medium` through Metal-free `decisions-reference`
+   (`LlamaReference.xcframework`, `GGML_METAL=OFF`) so CI never initializes Metal.
+   Before task `078` qualifies the measured values in
    `contract/profiles.yaml`, support a `pre-qualification` /
    `ExperimentalEnvelopeOverride` mode strictly scoped to `decisions serve`
    (`067`) and `bench/` (`O01`/`O05`/`O10`/`O11`, flagged `experiment: true`

@@ -23,9 +23,11 @@ EN/PL listings and step-by-step App Review Notes prevent avoidable Guideline
 
 1. Author versioned App Store Connect metadata in English and Polish under
    `platform/apple/shared/store/`: app name, subtitle, description, keywords, support
-   URL, privacy policy URL (from task 061a) and R1 release notes, matching the
-   shipped R1 inference-only scope (zero mention of collection, iCloud sync,
-   model import, training or Premium).
+   URL, localized privacy policy URLs (English `/` from task `061a`/`061b` for
+   EN metadata; Polish `/pl/` from task `061d` for PL metadata) and R1 release
+   notes, matching the shipped R1 inference-only scope (zero mention of
+   collection, iCloud sync, model import, training or Premium), plus EU DSA
+   trader/non-trader status reference from `062`.
 2. Capture and commit deterministic App Store screenshots (light and dark,
    English and Polish) for required iPhone, iPad and macOS display sizes using
    synthetic fixtures only (zero real third-party posts or handles).
@@ -55,11 +57,13 @@ EN/PL listings and step-by-step App Review Notes prevent avoidable Guideline
 
 Native check (`@task-062a`, `@REQ-INFORMED-CONSENT`, `@REQ-FREE`,
 `@REQ-NO-COLLECTION`) verifies that store metadata and review notes match the
-shipped R1 scope, link the live Privacy Policy URL from task 061a, contain zero
+shipped R1 scope, link the live EN (`/`, task `061a`/`061b`) and PL (`/pl/`,
+task `061d`) Privacy Policy URLs, contain zero
 forbidden R2/Premium claims and use only synthetic screenshot fixtures:
 - **B1.** Given EN/PL App Store Connect metadata under `platform/apple/shared/store/`,
-  when scanned, then it links task `061a`'s live Privacy Policy URL and
-  mentions zero collection, iCloud sync, model import, training, or Premium.
+  when scanned, then EN metadata links `/` (`061a`/`061b`), PL metadata links
+  `/pl/` (`061d`), and neither mentions collection, iCloud sync, model import,
+  training, or Premium.
 - **B2.** Given committed light/dark EN/PL screenshots, when inspected, then
   only synthetic fixtures appear with zero real user handles or third-party posts.
 - **B3.** Given App Review Notes, when checked, then they document offline

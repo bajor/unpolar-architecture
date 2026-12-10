@@ -26,8 +26,10 @@ status: Planned
    the `noul`, `choice` and `score` answers, canonical `<= n_batch` (512 tokens)
    prefill chunking (`llama_decode` fails above `n_batch`), and deterministic
    once-per-item state-token capping (`BUDGET-04` / `DEC-02`) to `maxStateTokens`
-   (supplied to `withStateSession`, using `min_post_token_allowance` / `n_ctx - max_filter_tokens`
-   in standalone `contract/profiles.yaml`) when dense Unicode exceeds `n_ctx`. Format-2
+   (supplied to `withStateSession`, using `min_post_token_allowance` = `600`
+   in standalone `contract/profiles.yaml` rather than `n_ctx - max_filter_tokens`,
+   preventing context overflow on 350-token Polish 5-answer filters) when dense
+   Unicode exceeds `n_ctx`. Format-2
    rules are pure functions; the llama.cpp calls are an adapter.
 2. Vendor the DEC-01 golden prompts from the pinned basal tag into
    `contract/basal-format2/` and add the

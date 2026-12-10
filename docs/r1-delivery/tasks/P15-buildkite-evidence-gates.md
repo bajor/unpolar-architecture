@@ -40,10 +40,11 @@ once self-hosted runners exist).
    changelog check (`check-changelog`) and linked native behavioral tests
    (`tools/repo check-behavioral-coverage` / `BDD-01`) run on the exact commit
    (UX/visual reviews and `STYLE-01` run in nightly or release steps).
-3. Add the pipeline-generator guard/template for `device-lab` steps (`main`,
-   nightly, release and perf/engine branches, docs-only excluded, ADR-0064) for
+3. Add the pipeline-generator guard/template for `device-lab` steps on
+   `unpolar` (`main` and `perf/engine`, docs-only excluded, ADR-0064; extended to
+   `unpolar-nightly` in `012` and `release` in `P17`/`063`) for
    the two required floor devices (`floor-mobile` + `floor-mac`, ADR-0065) —
-   kept disabled on `main` until task `017b` provisions self-hosted workers and
+   kept disabled until task `017b` provisions self-hosted workers and
    activates execution under task `017a`'s per-device locks.
 4. No `soft_fail`. Each failure names the rule and file. Validate the YAML with
    `validate_pipeline` (or documented Buildkite CLI/REST validation if MCP is

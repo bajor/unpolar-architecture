@@ -32,7 +32,7 @@ status: Planned
    by background and passed to `GetSiteStatus(safariAccess, pluginHealth)`).
    Handle `MarkSeen(SiteId[])` as a control message outside the serial inference
    executor so newly added sites clear their "New" badge without committing a
-   configuration revision.
+   preferences revision.
    Preserve unknown future IDs as inactive.
 3. Report typed `SiteStatus` (`Paused(locked | agreementMissing | filteringOff | settingsPending | needsPreparation | warmingUp)`,
    serving `Paused(warmingUp)` directly from the JS `background` local `warmingUp` flag

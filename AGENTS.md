@@ -70,10 +70,12 @@ architecture update, `et/unpolar/unpolar` syncs a pinned read-only copy into
 - Local `pre-push` hook: never point `core.hooksPath` at `.githooks` (which
   causes `entire` hook updates to overwrite tracked `.githooks/*` scripts and
   leave `*.pre-entire` debris). Instead, keep `core.hooksPath` unset and run
-  an untracked wrapper in `.git/hooks/pre-push` that executes
+  an untracked wrapper in `.git/hooks/pre-push` (or `.git/hooks/pre-push.pre-entire`
+  when chained by Entire's `# Entire CLI hooks` shim) that executes
   `UNPOLAR_HOOK_NO_CHAIN=1 .githooks/pre-push` (`verify_architecture.py all`,
   `next_ticket.py --check`, and `verify_performance_sync.py all --branch-safe`)
-  before running `entire hooks git pre-push "$1"`.
+  and invokes `entire hooks git pre-push "$1"` only when `[ -z "${ENTIRE_CHAINING_PRE_PUSH:-}" ]`
+  so validation runs cleanly and Entire never executes twice per push.
 - Report checks you could not run.
 
 ## Entire and publication

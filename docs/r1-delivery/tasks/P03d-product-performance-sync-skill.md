@@ -55,11 +55,14 @@ and `verification_skills` registration under `POL-01`) and Day-1 `P01a` (so
      attempting `git diff` against `unpolar-architecture`'s `source_commit`),
      checks budget and limit citation parity when `perf/budgets.yaml` exists,
      runs `make check` in `unpolar-performance`. On feature branches (`HEAD != main`),
-     `pre-push` passes `--branch-safe` (validating `doctor`/`links`/`parity`/`site`
-     plus `source_commits.unpolar` ancestry without writing unmerged branch SHAs
-     into `unpolar-performance`), while strict `detect` and `refresh-limits` sync run
-     immediately after merge to `main` (never pushing `main` if `unpolar-performance`
-     limits/budgets/pages are out of sync). Per `ADR-0064` decision 16, `P03c`, and `P01a`, `perf-report`
+     `pre-push` passes `--branch-safe` (validating `doctor`, `source_commits.unpolar`
+     ancestry, and `make check` on `unpolar-performance` while deferring unmerged
+     branch `links`/`parity` and downgrading dirty `unpolar-performance` state to
+     a warning rather than deadlocking or writing unmerged branch SHAs into
+     `unpolar-performance`), while strict `detect`/`links`/`parity`/`site` and
+     `refresh-limits` sync run immediately after merge to `main` (never pushing
+     `main` if `unpolar-performance` limits/budgets/pages are out of sync). Per
+     `ADR-0064` decision 16, `P03c`, and `P01a`, `perf-report`
      (`PERF-12` / `reports/metrics/unpolar.csv`) remains advisory/post-push and
      never blocks pre-push.
 2. Register `.agents/skills/verify-performance-sync/SKILL.md` in the protected

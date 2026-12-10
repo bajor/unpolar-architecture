@@ -25,8 +25,10 @@ status: Planned
    (so OSS clones `OSS-01` and hosted `macos-26-medium` CI resolve without
    Entire auth, [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)),
    add `tools/repo check-pins`, wire `tools/repo check-models` (`MODEL-04`,
-   `MODEL-08`, `DEC-02`) and `make check-artifact` (`MODEL-05`, `TOK-01`), and
-   expose Makefile targets `make check-models` (running `tools/repo check-models`)
+   `MODEL-08`, `DEC-02`) and `make check-artifact PROFILE=<ios-decision|macos-decision> [PAYLOAD=...]`
+   (`MODEL-05`, `TOK-01`, routing `ios-decision` on headless `macos-26-medium`
+   through Metal-free `decisions-reference`), and expose Makefile targets
+   `make check-models` (running `tools/repo check-models`)
    and `make check-conformance` (`DEC-01`: `decisions serve` + `basal-selfcheck`
    against the pinned `DecisionKit` on bundled defaults on `floor-mac`) to
    run the pinned `decisions check` on the bundled defaults fetched by task
@@ -75,12 +77,14 @@ status: Planned
    and handle native `Warmup(token)` / handler scheduling (while `075` wires
    browser `Activated` from `042`/`050`): on
    iOS/iPadOS keep `NSExtensionContext` open during cold load (never return
-   early mid-load and trigger `SIGSTOP`; if Safari serializes `sendNativeMessage`
-   per `023`, cap synchronous `Warmup` at ~3 s for `766.55 ms` `pico-t`, serve
+   early mid-load and trigger `SIGSTOP`; use `llama_model_params.progress_callback`
+   with a monotonic deadline for the ~3 s synchronous `Warmup` cap on `pico-t`
+   when Safari serializes `sendNativeMessage` per `023`, serve
    `Paused(warmingUp)` directly from JS `background`'s `warmingUp` flag, and
-   keep `ItemBatch` batching per `AGENTS.md` / `native_batch.max_items: 8` while
-   yielding early with `deferred` for remaining batch items after the running
-   decode so control messages wait at most one item decode), while
+   default mobile `ItemBatch` responses to returning all ready cache hits plus
+   at most one uncached decode — `deferred` for remaining eligible items in the
+   batch — so a ready visible item never times out past 5 s while a second item
+   decodes and control messages wait at most one item decode), while
    on macOS bound cold load/shader compilation up to `load_warmup_timeout_ms`
    (default 15,000 ms, returning immediately when resident); route control
    messages (`GetSiteStatus`, `SetSiteFiltering`, `SetFiltering`, `MarkSeen`,

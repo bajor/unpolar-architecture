@@ -608,12 +608,14 @@ model loader to plugin code.
   the only `browser.storage.session` write allowed in the browser workspace).
 - Render dim/reveal without deleting content, wrapping/moving React-owned
   child nodes, or breaking keyboard/accessibility access. Use a non-invasive
-  attribute + CSS/Shadow-DOM host attached at a React-safe boundary, tracked
-  in a `WeakMap<Element, { itemId, contentRevision, state }>`: on any
-  `MutationObserver` event inside a dimmed container whose extracted `itemId`
-  or `contentRevision` changed (in-place DOM recycling on virtualized feeds
-  such as X and Instagram), synchronously strip dimming immediately before
-  scheduling new observation ([ADR-0064](adr/0064-architecture-review-hardening.md)).
+  attribute + CSS/Shadow-DOM host attached at a React-safe boundary, tracking
+  **all mounted containers** (not only currently dimmed ones) in a
+  `WeakMap<Element, { itemId, contentRevision, state }>`: on any
+  `MutationObserver` event where a tracked container's extracted `itemId` or
+  `contentRevision` changed (in-place DOM recycling on virtualized feeds such as
+  X and Instagram), synchronously strip any existing dimming immediately,
+  `unobserve` + re-`observe` the element with `IntersectionObserver`, and
+  schedule fresh evaluation ([ADR-0064](adr/0064-architecture-review-hardening.md)).
   Assert behavior rather than a particular color or DOM structure.
 - Separate **`EmptyText`** (valid item container found, caption/text absent —
   normal on Instagram photo posts: skip inference and do **not** dim or mark

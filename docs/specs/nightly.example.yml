@@ -49,8 +49,8 @@ steps:
   - group: ":test_tube: nightly formal, mutation, conformance and advisory style checks (FORM-01 PROP-01 MUT-01 PERF-10 STYLE-01)"
     key: nightly-deep
     steps:
-      - label: "FORM-01 formal TLA+ model checks (pinned JRE/TLC on linux-small)"
-        command: make module-formal MODULE=model-management
+      - label: "FORM-01 formal TLC toolchain canary (pinned JRE/TLC on linux-small; full model-management/capture TLA+ activates in R2 alongside 077)"
+        command: make check-formal-canary
         timeout_in_minutes: 30
       - label: "PROP-01 Swift property checks (model-management, nightly budget)"
         command: make module-check MODULE=model-management LANG=swift PROP_BUDGET=nightly

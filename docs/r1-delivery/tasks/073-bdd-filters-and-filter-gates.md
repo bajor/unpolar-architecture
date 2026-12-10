@@ -28,8 +28,8 @@ active filter of its page's domain, under the
 
 ## Behavior checks
 
-Every behavioral check carries `@task-073` and `@REQ-USER-FILTERS`; B4 and B5 also
-carry `@REQ-AGENCY`.
+Every behavioral check carries `@task-073` and `@REQ-USER-FILTERS`; B4, B5, and B14
+also carry `@REQ-AGENCY`.
 
 - **B1.** Given a filter with the answers yes, no and maybe that hides on yes
   at threshold 0.8, when `FilterGate.covers` decides items whose probability
@@ -115,6 +115,12 @@ carry `@REQ-AGENCY`.
   then each pattern records its canonical domain (`x.com` for X,
   `instagram.com` for Instagram) and equals the committed catalog (`FILTER-02`,
   moved from `073a-bdd`).
+
+- **B14.** Given an active filter on `example.com`, when `SetFilterActive(false)`
+  is applied, then the filter remains persisted as inactive (`active: false`) and
+  items on `example.com` trigger zero inference requests; when `RemoveFilter`
+  deletes an active filter (or an inactive uncovered-domain filter), then it is
+  removed cleanly without affecting sibling domains (`@REQ-AGENCY`).
 
 ## Architecture checks
 

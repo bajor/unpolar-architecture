@@ -19,9 +19,11 @@ status: Planned
 
 ## Deliver
 
-1. Verify explicit owner release authorization, required maintainer blocks, exact
-   candidate evidence and the authorized Store/signing access. The backlog itself
-   grants none of these permissions.
+1. Verify explicit owner release authorization, required maintainer blocks,
+   `legal/r1-free-release-assessment.yaml` (`LEGAL-01`), confirmed App Store
+   Connect EU DSA trader/non-trader status (`Art. 30–31`), exact candidate
+   evidence and the authorized Store/signing access. The backlog itself grants
+   none of these permissions.
 2. Submit only the verified payload through task P17's delivery pipeline and its
    owner block; do not alter the binary, signing route, metadata or privacy
    claims silently.

@@ -29,8 +29,10 @@ status: Planned
    keep all 256 byte tokens, 33 control tokens, 255 format-2 codes, Polish-diacritic
    tokens (`ąćęłńóśźżĄĆĘŁŃÓŚŹŻ`) restricted to tokens whose letters belong
    strictly to the EN/PL alphabet ([ADR-0053](../../adr/0053-english-and-polish-filters.md),
-   bounded by an explicit cap so foreign `ó` tokens from Spanish/Vietnamese do
-   not crowd out Polish/English ASCII subwords) plus parent BPE merge closure,
+   bounded by an explicit deterministic quota sweep — e.g. `4k/6k/8k/10k`
+   verified simultaneously against EN+PL `33.7` token fit and `MODEL-05` corpus
+   divergence — so foreign `ó` tokens from Spanish/Vietnamese do not crowd out
+   Polish/English ASCII subwords) plus parent BPE merge closure,
    and fill the remaining budget up to 40,000 tokens in merge-rank order with
    ASCII/Latin English subwords and parent merges (`<= 600 MB` cap, zero
    external corpus needed under `LIC-01`), slice Q8_0 embedding rows, and write

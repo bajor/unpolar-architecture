@@ -65,7 +65,7 @@
       }
     },
     "osVersions": {
-      "type": "object", "additionalProperties": false, "required": ["macos"],
+      "type": "object", "additionalProperties": false, "minProperties": 1,
       "properties": {
         "ios": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
         "ipados": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
@@ -169,7 +169,7 @@
           "if": { "properties": { "profile": { "const": "ios-decision" } } },
           "then": {
             "properties": {
-              "min_os_versions": { "required": ["ios", "ipados", "macos"] },
+              "min_os_versions": { "required": ["ios", "ipados"] },
               "training_dataset_sha256": false
             },
             "allOf": [
@@ -179,16 +179,21 @@
               }
             ]
           },
-          "else": { "properties": { "derivation": { "const": "none" } } }
+          "else": {
+            "properties": {
+              "derivation": { "const": "none" },
+              "min_os_versions": { "required": ["macos"] }
+            }
+          }
         }
       ]
     },
     "release": {
       "type": "object", "additionalProperties": false,
-      "required": ["schema", "kind", "release_kind", "release_id", "sequence", "key_id", "audience", "stream_id", "trained_filters", "blobs", "profiles"],
+      "required": ["schema", "kind", "release_kind", "release_id", "sequence", "audience", "stream_id", "trained_filters", "blobs", "profiles"],
       "properties": {
         "schema": { "const": 1 }, "kind": { "const": "release" },
-        "release_kind": { "enum": ["paired", "user-import"] },
+        "release_kind": { "enum": ["paired", "user-import", "bundled-default"] },
         "release_id": { "$ref": "#/$defs/id" },
         "sequence": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
         "created_at": { "type": "string", "format": "date-time" },
@@ -209,7 +214,11 @@
       "allOf": [
         {
           "if": { "properties": { "release_kind": { "const": "paired" } } },
-          "then": { "properties": { "profiles": { "minItems": 2 } } }
+          "then": { "required": ["key_id"], "properties": { "profiles": { "minItems": 2 } } }
+        },
+        {
+          "if": { "properties": { "release_kind": { "const": "user-import" } } },
+          "then": { "required": ["key_id"] }
         }
       ]
     }

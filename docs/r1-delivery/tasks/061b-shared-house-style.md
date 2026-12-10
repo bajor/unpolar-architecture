@@ -3,6 +3,7 @@ id: "061b"
 trail: H
 repository: et/unpolar/unpolar
 depends_on: ["061a", "075"]
+owner_gate: true
 status: Planned
 ---
 # 061b. Give the website and the extension one house style
@@ -43,8 +44,13 @@ superlogical.com. This card moves them into the product repository.
    does not parse, or an at-rule the check does not know, fails.
 3. Count tokens across the extension and the website together: a token both
    use counts once, and together they stay within the limits.
-4. Give the build that task 061a publishes to `github.com/bajor/unpolar` the
-   generated tokens, so that repository's own `make check` passes on it.
+4. Give the build that task 061a prepared the generated tokens, remove legacy
+   JavaScript and Playwright files on `github.com/bajor/unpolar` `main`
+   (`site/*.js`, `site/vendor/p5.min.js`, `LICENSE-p5.js.txt`,
+   `playwright.config.js`, `tests/browser/*`), update its `Makefile`/CI to run
+   zero-JS static HTML/CSS checks (`WEB-01`), and perform the first authorized
+   publish to `github.com/bajor/unpolar` `main` so that repository's own
+   `make check` (`check_style.py`) passes on the published site.
 
 ## Verification and evidence
 

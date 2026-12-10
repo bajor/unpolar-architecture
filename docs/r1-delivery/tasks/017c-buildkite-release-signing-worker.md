@@ -25,11 +25,15 @@ than blocking inference, filter, or UI development (`078a`–`079`).
 ## Deliver
 
 1. Verify the owner-supplied isolated self-hosted Buildkite Mac on the `release`
-   queue with App Store Connect / Apple Distribution signing access, confirming
-   no PR or `device-lab` builds can run on it.
+   queue with App Store Connect / `Apple Distribution` **and** `Apple Development`
+   signing access plus provisioning profiles carrying the `floor-mobile` and
+   `floor-mac` UDIDs (required for `device-lab` exports and
+   `xcodebuild build-for-testing` `.xctestproducts` in `release.example.yml`),
+   confirming no PR or `device-lab` builds can run on it.
 2. Run a non-publishing signing-readiness canary on a sealed empty/fixture
-   payload (dry-run `xcodebuild -exportArchive` / signing-certificate access,
-   verifying zero secret or identity leakage in Buildkite logs).
+   payload (dry-run `xcodebuild -exportArchive` for both App Store and
+   `device-lab` exports plus `build-for-testing` codesign access, verifying zero
+   secret or identity leakage in Buildkite logs).
 3. Validate a minimal `release`-queue canary pipeline YAML with
    `validate_pipeline` (via Buildkite MCP or `buildkite-agent pipeline
    validate`) confirming `queue: release` routing before `P17` creates and

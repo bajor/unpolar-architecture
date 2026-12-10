@@ -19,8 +19,11 @@ status: Planned
 ## Deliver
 
 1. Extend task P17's sealed delivery payloads (`unpolar-ios-delivery` and
-   `unpolar-macos-delivery`, invoking `.buildkite/release.yml` per platform) with
-   `target_release: R1`, `make release-verify`, `tools/repo check-release`
+   `unpolar-macos-delivery`, invoking `.buildkite/release.yml` per platform,
+   using `tools/repo release-payload fetch --component <name>` / `--manifest-only`
+   to avoid multi-gigabyte duplicate GGUF downloads) with
+   `target_release: R1`, `make release-verify` (enforcing `REL-01` and
+   `BUDGET-04` bounds), `tools/repo check-release`
    (`REL-01`), `make check-security MODE=r1-release PAYLOAD=...` (`SEC-01`,
    automatically inspecting the sealed archive's entitlements for zero
    iCloud/CloudKit and zero `com.apple.security.network.client` plus zero
@@ -30,6 +33,9 @@ status: Planned
    (`APP-01`), `make legal-verify` (`LEGAL-01`), `make check-website` (`WEB-01`),
    `make check-licenses MODE=release` (`LIC-01`), `make check-models MODE=release`
    (`MODEL-04`, `MODEL-08`, `DEC-02`, `BUDGET-03`, `TOK-01`),
+   `make check-artifact PROFILE=<ios-decision|macos-decision> PAYLOAD=build/release`
+   (`MODEL-05`, routing `ios-decision` through `decisions-reference` on
+   `macos-26-medium` and `macos-decision` on `device-lab` `floor-mac`),
    `tools/repo check-pins --mode=release`, plus `@release`
    `BDD-01` verification in `release-verify` (matching
    `docs/specs/release.example.yml`). Do not build a second release
@@ -67,8 +73,9 @@ status: Planned
 ## Verification and evidence
 
 Validate changed Buildkite YAML officially, then seed a mismatched payload/result,
-missing R1 case and forbidden future dependency. Prove each fails. Qualify the
-archive/device-lab/App Store identity assumptions before accepting result reuse.
+missing R1 case and forbidden future dependency. Prove each fails. Confirm
+`P17`'s verified archive/device-lab/App Store identity parity holds on this
+release candidate before accepting result reuse.
 
 ## Stop conditions
 

@@ -49,8 +49,10 @@ paired with `PromptFitPort` validation at filter save
    the balanced `pico-t` Polish-diacritic quota rule
    (tokens containing Polish diacritics whose letters belong strictly to the
    EN/PL alphabet per [ADR-0053](../../adr/0053-english-and-polish-filters.md),
-   bounded by an explicit cap so foreign `ó` tokens do not crowd out EN/PL
-   ASCII subwords, plus BPE merge closure,
+   bounded by an explicit deterministic quota sweep — e.g. `4k/6k/8k/10k`
+   Polish-diacritic tokens verified simultaneously against EN+PL `33.7` fit
+   and `MODEL-05` divergence in task `071` — so foreign `ó` tokens do not crowd
+   out EN/PL ASCII subwords, plus BPE merge closure,
    [section 8.10](../../08-ml-architecture.md#810-one-training-derived-ios-model)).
    (The owner's corpus divergence acceptance threshold is decided in task `071`
    only after `071` measures the balanced EN/PL `pico-t` trim.)

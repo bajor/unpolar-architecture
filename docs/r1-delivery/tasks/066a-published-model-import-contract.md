@@ -23,7 +23,9 @@ status: Planned
 1. Assemble `contract/` from what task 066 defined: the manifest and release
    schema, the allowed derivations, the basal register, the pointers to the
    format-2 conformance fixtures and `profiles.yaml` with each profile's model
-   artifact cap and, still `null`, its envelope values, engine ledger and
+   artifact cap and, still `null`, its envelope values (`flash_attn_type: disabled`,
+   `lazy_mode: off` fixed alongside `load_mode`/`use_extra_bufts`/`kv_unified`;
+   measured shape/model values `null` until `078`), engine ledger and
    engine peak, with a `VERSION` file.
 2. Implement `check-contract-version`, which fails a change under `contract/`
    or to a format-2 rule that does not raise `VERSION`, and protect those

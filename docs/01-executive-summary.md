@@ -92,7 +92,7 @@ move training into R1 ([release boundary](25-roadmap.md#254-releases-after-boots
    domain's filter (up to **3** on iOS/iPadOS and up to **9** on macOS,
    [ADR-0066](adr/0066-three-ios-nine-macos-questions.md)): `~192.5 ms`/question
    on the floor iPad Safari handler (`~1,545 ms` for 3 questions) and
-   `~36 ms`/question on floor Mac Metal (`~620 ms` for 9 questions) **[measured,
+   `~47 ms`/marginal question on floor Mac Metal (`~620–720 ms` for 9 questions) **[measured,
    [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md)]**,
    against the owner's 5 s target with a 5 s timeout
    ([ADR-0057](adr/0057-five-seconds-per-post.md)); how many posts scroll past

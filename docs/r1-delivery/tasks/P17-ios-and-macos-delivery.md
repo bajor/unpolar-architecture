@@ -3,6 +3,7 @@ id: "P17"
 trail: P
 repository: et/unpolar/unpolar
 depends_on: ["017c", "019"]
+owner_gate: true
 status: Planned
 ---
 # P17. Deliver the iOS and macOS apps through independent Buildkite pipelines
@@ -23,6 +24,8 @@ task 024 and the build-once part of task 063.
 
 - 017c: the self-hosted isolated Buildkite `release` queue and signing route
   (transitively covering `017b`, `P16`, `P09`, `018`, `017a`).
+- 019: the TypeScript workspace and extension `manifest.json` icon sources
+  validated by `make release-validate`.
 - Owner authorization for signing, App Store Connect records and TestFlight.
 - Parallel branch: Group A (`001`) lives in `et/unpolar/unpolar-architecture`
   and does not depend on this task, while `008` in `et/unpolar/unpolar`
@@ -38,21 +41,28 @@ task 024 and the build-once part of task 063.
    `unpolar-macos-delivery` parameterized over `UNPOLAR_TARGET` +
    `UNPOLAR_TIER`) trigger only on manual release invocation or a release tag
    from `main` — never automatically publishing to TestFlight on every `main`
-   merge, and never running unmerged code. Both pipelines run
+   merge, and never running unmerged code. Both pipelines implement and run
    `make check-device-caps` (`DEV-01`), while `063` wires `make check-conformance`
    (`DEC-01`) into the macOS pipeline once `072a` pins `DecisionKit` (and
    `DEC-03` activates only in R2 per `ADR-0061`).
 2. Build once per section 24.1: `make release-archive`, `tools/repo
-   release-payload` / task P16 manifest seal, `make release-validate`
+   release-payload {seal,fetch,--manifest-only,--component}` (so downstream steps
+   fetch only their required component and verify its SHA-256 against
+   `release-manifest.json` without copying 4x weights) / task P16 manifest seal,
+   `make release-validate`
    (including `AppIcon`, `UILaunchScreen`, `ITSAppUsesNonExemptEncryption`,
    `LSApplicationCategoryType`, and `manifest.json` icons),
    `make release-upload`, and `make release-submit` (behind the `approve`
    maintainer block for task `065`, qualified via fixture/dry-run here),
    verifying the sealed payload at the start of every
-   later step. Signing runs only on the release queue; PR workers hold no
-   signing material.
-3. Publish the sealed export to TestFlight with the task P16 notes. App Store
-   submission sits behind an owner block step and runs only in task 065.
+   later step. Verify the section 24.1 assumption (that the `device-lab`
+   export differs from the App Store export only in its signature; otherwise move
+   TestFlight upload before `release-devices`). Signing runs only on the release
+   queue; PR workers hold no signing material.
+3. Publish the sealed export strictly to an **internal TestFlight testing
+   group** (`TESTFLIGHT_GROUP=internal`, avoiding External Beta App Review before
+   `061a`/`062`/`062a`) with the task P16 notes. App Store submission sits
+   behind an owner block step and runs only in task 065.
 4. First submission (from task 024 & section 33.12): before the first iOS
    upload, compare the archive's `UIRequiredDeviceCapabilities` (verify
    `iphone-performance-gaming-tier` admissibility on `floor-mobile` = iPad Air

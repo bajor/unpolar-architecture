@@ -94,7 +94,7 @@ alternative for iPhone and iPad.
 | 33.14 | Can the documents page be read without an Entire account? (Deferred R2) | Imported sites link | Any, logged out | [part](measurements/2026-11-26-33-14-documents-page/index.md): reads logged out, copy not exercised (2026-11-27) |
 | 33.15 | Can the lab run the release rows unattended? | Release gates, tasks 017a / 017b | Lab Mac, `floor-mobile`, `floor-mac` | [part](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.16 | Can Julia-1 run on Core ML in the handler? | A second iOS engine | `floor-mobile` (`iPad Air M3`, [ADR-0065](adr/0065-single-mobile-floor-device.md)) | [not started](measurements/2026-11-26-section-33-not-run/index.md) |
-| 33.17 | Does beta review accept the paste-import screen? | Imported sites in R1 | TestFlight | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
+| 33.17 | Does beta review accept the paste-import screen? | Imported sites in R2 (deferred) | TestFlight | [blocked](measurements/2026-11-26-section-33-not-run/index.md) |
 | 33.18 | Is redaction fast enough, and what does it detect in Polish? | The redaction budget | iPhone Air | [fail on time, pass on recall](measurements/2026-11-26-33-18-redaction/index.md), confirmed on the floor iPhone at p95 8.24 ms (2026-11-27); data detector only, to run again with handles and names ([ADR-0046](adr/0046-redact-handles-and-names.md)) |
 | 33.20 | Do CloudKit encrypted values and two-device CI work for the collection records? | Premium capture sync, R2 or later ([ADR-0063](adr/0063-icloud-syncs-only-collected-data.md)) | Simulator, iPhone Air, MacBook Air M4 | Not started; added 2026-11-29 |
 
@@ -283,8 +283,9 @@ remain archived for context.
 - **Record.** Battery delta per run, energy impact, the highest thermal state,
   and whether the unattended capture produced readings.
 - **Correction to this method [measured, 2026-11-27; split per platform per section 29.7].**
-  On `floor-mac`, `IOPSCopyPowerSourcesInfo` moves in 1% steps over a 2,100 s
-  (35-minute) battery run alongside `powermetrics` / Power Profiler. On
+  On `floor-mac`, `caffeinate -dimsu` prevents display sleep while
+  `IOPSCopyPowerSourcesInfo` moves in 1% steps over a 2,100 s (35-minute)
+  unprivileged battery run alongside human Power Profiler review (no `sudo` / `powermetrics`). On
   `floor-ipad` (`iPad Air M3`, 28.9 Wh), `UIDevice.batteryLevel` moves only in
   5-point steps (requiring 1.5–3+ hours for two steps) and unattended wireless
   `xctrace` fails, so `floor-ipad` uses a `300 s` saturated-duty thermal/throughput

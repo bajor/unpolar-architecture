@@ -27,11 +27,13 @@ resource framework supply the exact platform default to both processes.
    `basal-omni-pico-Q8_0.gguf` + canonical `calibration_path: CALIBRATION.gguf.json`
    from `Remek/basal-omni-pico-GGUF` (`f13a8cd5`) paired with `basal.json`,
    `tokenizer.json`, `chat_template.jinja` from
-   `Remek/basal-omni-pico` (`f5984597`), plus the finalized R1 `pico` and
-   `pico-t` `#/$defs/release` bundle manifests (`audience: "public"`,
-   `trained_filters: []`, `blobs[]`, no R2 `release.sig`), trimmed tokenizer,
-   and derivation record published after `078` on GitHub Releases in
-   `github.com/bajor/unpolar-inference-releases`
+   `Remek/basal-omni-pico` (`f5984597`), plus the finalized R1 `pico` (`macos-decision`)
+   and `pico-t` (`ios-decision`) single-platform `#/$defs/release` bundle manifests
+   (`release_kind: "bundled-default"`, `audience: "public"`, `trained_filters: []`,
+   per-platform `blobs[]` including GGUF and `provenance_path`, optional `key_id`
+   / no R2 `release.sig`), trimmed tokenizer (plus any compact prebuilt binary
+   vocab table for `068`'s `PromptFitPort`), and derivation record published
+   after `078` on GitHub Releases in `github.com/bajor/unpolar-inference-releases`
    (zero Hugging Face upload in R1 per
    [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)).
 2. Implement `tools/repo fetch-artifact --from-lock perf/bundled-models.lock.json`

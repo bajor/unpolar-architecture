@@ -38,17 +38,21 @@ status: Planned
      and explicitly emit `EmptyText` for valid media-only (image/video) posts
      or whitespace/zero-width-only posts after trimming Unicode whitespace and
      zero-width format characters (skip without `Degraded`) vs `Degraded` only
-     for structural breakage.
-   - **Instagram:** scope R1 strictly to Home feed and single-post permalinks
-     (Explore/Profile grids stay idle, not `Degraded`; caption-only limits
-     disclosed), handle obfuscated generated class names, truncated `... more`
+     for structural breakage; extract thread/reply items on `/status/<id>` views
+     and embedded link-card/poll text cleanly without pulling neighboring replies
+     or social-context chrome.
+   - **Instagram:** scope R1 strictly to Home feed and single-post/reel
+     permalinks (Explore/Profile grids stay idle, not `Degraded`; caption-only
+     limits disclosed), handle obfuscated generated class names, truncated `... more`
      caption expansions (updating `contentRevision` while preserving manual
-     reveals per `REQ-REVEAL-PRECEDENCE`) and ad/reel/carousel cards (excluding
+     reveals per `REQ-REVEAL-PRECEDENCE`), `<a href="/reel/<id>/">` permalinks
+     alongside `<a href="/p/...">`, and ad/reel/carousel cards (excluding
      carousel navigation labels such as `1/5`, `Next`, `Previous`, and `Audio`
      from extracted caption text),
      define a deterministic session-scoped fallback `itemId` from stable DOM
      container attributes (never persisted across sessions) for feed/sponsored
-     cards lacking an `<a href="/p/...">` permalink, and explicitly emit
+     cards lacking an `<a href="/p/...">` or `<a href="/reel/...">` permalink,
+     and explicitly emit
      `EmptyText` for valid photo/video posts without a caption or whitespace/zero-width-only
      captions after trimming (skip without `Degraded`) vs `Degraded` only for
      structural breakage.

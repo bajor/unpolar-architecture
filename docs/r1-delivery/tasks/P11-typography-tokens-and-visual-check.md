@@ -2,7 +2,7 @@
 id: "P11"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["019"]
+depends_on: ["017", "019"]
 status: Planned
 ---
 # P11. Add shared typography tokens and the visual-check gate
@@ -20,7 +20,8 @@ preserves accessibility text scaling.
 
 ## Dependencies
 
-- 019: TypeScript and extension CSS workspace (018 provides the Apple targets).
+- 017: root Swift package, strict SwiftPM checks (`DEP-01`/`PKG-01`), and Swift UI targets (`018` provides the app/extension shells).
+- 019: TypeScript and extension CSS workspace.
 - P07: component changelog rule.
 
 ## Deliver

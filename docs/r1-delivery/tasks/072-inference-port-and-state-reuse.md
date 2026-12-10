@@ -40,8 +40,10 @@ status: Planned
    question from it by copying the sequence (`llama_memory_seq_cp`); fall back
    to decoding each prompt whole when a model does not support it.
 3. Complete `decisions check` with the device checks that need the runtime
-   (MODEL-05, DEC-01, TOK-01 and the host load increment), so that the product
-   and the training repository can run it on any release.
+   (MODEL-05, DEC-01, TOK-01 and the host load increment), routing host-side
+   `ios-decision` and `TOK-01` checks on headless CI through Metal-free
+   `decisions-reference` (`GGML_METAL=OFF`), so that the product and the
+   training repository can run it on any release.
 
 ## Verification and evidence
 

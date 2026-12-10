@@ -25,7 +25,8 @@ prepared, under the [inline test protocol](../bdd-follow-ups.md).
 ## Behavior checks
 
 Every behavioral check carries `@task-072a`; B2 also carries `@REQ-ONE-TRAINING`,
-B3 carries `@REQ-LOCAL-INFERENCE`, and A5 covers `gen-acknowledgements`.
+`@REQ-MODEL-CHOICE`, and `@REQ-MODEL-ATOMIC`, B3 carries `@REQ-LOCAL-INFERENCE`,
+and A5 covers `gen-acknowledgements`.
 
 - **B1.** Given a `Package.resolved` that pins DecisionKit at a revision
   that is not a tag, when `tools/repo check-pins` runs, then it fails naming

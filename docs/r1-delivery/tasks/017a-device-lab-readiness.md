@@ -2,14 +2,16 @@
 id: "017a"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["007"]
+depends_on: ["P01"]
+owner_gate: true
 status: Planned
 ---
 # 017a. Verify owner-supplied local device-lab and devicectl readiness
 
 **[design choice; amended 2026-12-10 by ADR-0067]** Establish observed
-**local** hardware, OS lockfile, and `devicectl` prerequisites before their
-first physical consumer (`P09`, `078a`, `079`). Self-hosted Buildkite
+**local** hardware, OS lockfile, and `devicectl` prerequisites early (right after
+`P01`, in parallel with `P02`–`007`) before their first physical consumer
+(`P09`, `078a`, `079`). Self-hosted Buildkite
 qualification never stall on Buildkite agent hosting (`device-lab` moves to
 [task 017b](017b-buildkite-device-lab-workers.md) and isolated `release`
 signing moves to [task 017c](017c-buildkite-release-signing-worker.md)).
@@ -36,7 +38,9 @@ signing moves to [task 017c](017c-buildkite-release-signing-worker.md)).
    GUI session, and exclusive per-device OS lockfile scheduling on the lab Mac.
 3. Verify the local pre-publication executor path under the approved agent user,
    confirming local runs acquire the shared per-device OS lockfile (which Buildkite
-   workers in `017b` will share), approved kernel/process log collection
+   workers in `017b` will share), unprivileged `IOPSCopyPowerSourcesInfo` +
+   `caffeinate -dimsu` for `floor-mac` battery telemetry (zero `powermetrics` or
+   expanded `sudo` permissions), approved kernel/process log collection
    (`ledger_phys_footprint_peak`), an unplugged wireless
    `sudo log collect --device-udid` canary on `floor-mobile` (with documented
    `sysdiagnose` fallback if Wi-Fi log collection drops on iPadOS), and

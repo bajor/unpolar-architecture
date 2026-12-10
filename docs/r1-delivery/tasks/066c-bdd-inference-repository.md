@@ -28,7 +28,8 @@ contract version on its own, under the [inline test protocol](../bdd-follow-ups.
 
 ## Behavior checks
 
-Every behavioral check carries `@task-066c`.
+Every behavioral check carries `@task-066c`, and A3 carries
+`@REQ-COMMERCIAL-USE` and `@REQ-OPEN-SOURCE`.
 
 - **B1.** Given a staged inline lint suppression (`swiftlint:disable`) and a
   1,001-line Swift file, when `make check-fast` / `pre-commit` runs, then

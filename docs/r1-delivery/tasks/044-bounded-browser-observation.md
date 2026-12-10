@@ -20,7 +20,11 @@ status: Planned
 
 1. Add thin DOM/viewport adapters with the qualified observer mechanisms and bounded
    per-page state. Do not introduce per-item native status calls or scroll polling.
-2. Track item entry/exit, session and content revision; snapshot within the byte
+2. Track item entry/exit, session and content revision via a `WeakMap` covering
+   **all mounted containers** (not only dimmed ones): on in-place DOM recycling
+   where `itemId` or `contentRevision` changes, synchronously strip dimming if
+   present and `unobserve` + re-`observe` the container with
+   `IntersectionObserver` before scheduling evaluation; snapshot within the byte
    cap before a virtualized node can change identity, and split outbound native
    batches early whenever serialized JSON payload size would exceed
    `native_batch.max_bytes` (`32,768 B` in `perf/budgets.yaml`) even when item

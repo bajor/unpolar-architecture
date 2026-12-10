@@ -1,6 +1,6 @@
 schema: 1
 status: caps_from_M-2026-11-11_and_ADR-0055_inference_only_R1_hardened_by_ADR-0064_0065_and_0066
-measurement: docs/measurements/2026-11-11-extension-model-load/index.md
+measurement: docs/architecture/measurements/2026-11-11-extension-model-load/index.md
 # ADR-0065 (2026-12-10): one physical mobile floor device (iPad OR iPhone,
 # not both) is required beside floor-mac. The lab routes it as floor-mobile.
 mobile_floor_policy: one_of_ios_devices
@@ -50,7 +50,7 @@ sustained_battery_run:
   window_seconds: 60
   power: battery
   ios_energy_method: power_profiler_and_saturated_33_8
-  macos_energy_method: iops_power_sources_and_powermetrics
+  macos_energy_method: iops_power_sources_and_power_profiler_with_caffeinate
 classification_cap_per_minute: 60  # [design choice] initial guardrail cap (refined against 33.6/079)
 native_batch:
   max_items: 8
@@ -100,17 +100,17 @@ capture_profile:
   # 1,200 chars (1,293 UTF-8 B typical; up to 2,400 B for diacritic-dense text)
   # totals 901 pico-t tokens (123 headroom); 1,400 chars totals 993 (31 headroom).
   # Locked by ADR-0067 from M-2026-12-09 (and confirmed in task 026c).
-  storage_char_limit: {value: 1200, cites: docs/measurements/2026-12-09-review-measurements/index.md}
-  item_text_byte_cap: {value: 2400, cites: docs/measurements/2026-12-09-review-measurements/index.md}
+  storage_char_limit: {value: 1200, cites: docs/architecture/measurements/2026-12-09-review-measurements/index.md}
+  item_text_byte_cap: {value: 2400, cites: docs/architecture/measurements/2026-12-09-review-measurements/index.md}
 decision_runtime:
-  definition: docs/30-inference-placement.md#305-filters-at-inference
-  spike: docs/30-inference-placement.md#3010-the-decision-runtime-spike
+  definition: docs/architecture/30-inference-placement.md#305-filters-at-inference
+  spike: docs/architecture/30-inference-placement.md#3010-the-decision-runtime-spike
   spike_status: feasibility_tier_run_2026-11-24_and_2026-12-09, mobile_floor_33_4_handler_passed_on_ipad_2026-12-10_ADR-0065
   # Product budgets derived from the engine's measured cost per item and
   # confirmed by PERF-01 in this product's handler. The envelope, state reuse
   # and the iOS model are the pinned contract's (decision-profiles.example.yaml).
   # The owner's target, not a measurement (ADR-0057); PERF-10 measures it.
-  item_latency_p95_max_ms: {value: 5000, cites: docs/adr/0057-five-seconds-per-post.md}
+  item_latency_p95_max_ms: {value: 5000, cites: docs/architecture/adr/0057-five-seconds-per-post.md}
   # PERF-10: every required device run records the per-item p95 with the
   # questions a page asks (ADR-0066: up to 3 on iOS/iPadOS, up to 9 on macOS),
   # in the task P09 history.
@@ -120,7 +120,7 @@ decision_runtime:
     history: performance/measurements
   # Feasibility tier only (section 30.10): chooses candidates, sets nothing.
   feasibility:
-    cites: [docs/measurements/2026-11-24-decision-runtime-spike/index.md, docs/measurements/2026-11-27-floor-iphone/index.md, docs/measurements/2026-12-09-review-measurements/index.md]
+    cites: [docs/architecture/measurements/2026-11-24-decision-runtime-spike/index.md, docs/architecture/measurements/2026-11-27-floor-iphone/index.md, docs/architecture/measurements/2026-12-09-review-measurements/index.md]
     devices: [MacBook Air M4, iPad Air 11-inch M3, iPhone Air]
     item_ms_ten_filters_ipad_app: 2817
     item_ms_ten_filters_ipad_handler_33_4: 2924
@@ -132,7 +132,7 @@ decision_runtime:
     per_question_ms_floor_iphone: [225, 270]
     cost_model: state_prefill(S) + N * per_question_ms
 filter_limits:
-  definition: docs/07-module-catalog-contracts.md#common-contract-vocabulary
+  definition: docs/architecture/07-module-catalog-contracts.md#common-contract-vocabulary
   source: design choice 2026-11-20 (ADR-0033); 2 to 5 answers 2026-11-29 (ADR-0042); one filter per registrable domain 2026-11-29 (ADR-0045); up to 3 questions on iOS/iPadOS and up to 9 on macOS 2026-12-10 (ADR-0066)
   # One filter per registrable domain is the shape of the filter revision;
   # FILTER-02 enforces both that shape and the per-platform question caps.

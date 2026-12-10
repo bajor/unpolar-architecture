@@ -381,11 +381,15 @@ used (REQ-INFORMED-CONSENT, gate LEGAL-01).
    transfer. Existing-data erasure and retention controls remain reachable, and
    an already confirmed retention policy still authorizes expiry. These operations
    do not grant collection consent.
-5. **Withdrawal.** Withdrawing the agreement in Settings stops reading and
-   filtering at once without silently erasing device-local filters or site
-   settings (`041`/`041-bdd` B5); Settings keeps task `041a`'s confirmed reset
-   control (and in R2+ Premium also offers to delete all collected data,
-   31.1 item 5) reachable even after withdrawal.
+5. **Withdrawal.** Withdrawing the agreement in Settings immediately revokes
+   consent in the shared App Group store so every subsequent native handler
+   `beginRequest` / inference call refuses processing at once without silently
+   erasing device-local filters or site settings (`041`/`041-bdd` B5); already-dimmed
+   open Safari pages reveal when Safari returns to the foreground / focus / visibility
+   refresh (since the containing app cannot push directly to open extension pages,
+   [section 2](02-product-business-architecture.md#20-product-intent-and-user-control));
+   Settings keeps task `041a`'s confirmed reset control (and in R2+ Premium also
+   offers to delete all collected data, 31.1 item 5) reachable even after withdrawal.
 6. **Collection, sites and Safari access.** After the agreement, only an
    eligible R2+ Premium user with active access is asked whether unpolar
    should collect what they mark
@@ -454,6 +458,15 @@ Store declarations, checked at release:
   Uploads have needed those reasons since 2024-05-01
   ([Apple](https://developer.apple.com/news/?id=r1henawx)).
 - **Age rating** answered from the shipped features.
+- **EU Digital Services Act (DSA, Articles 30–31) trader status:** App Store Connect
+  declaration of trader vs non-trader status (and verified contact details if
+  classified as a trader) completed prior to EU storefront publication.
+- **R1 Free release assessment record (`LEGAL-01`):** stored at
+  `legal/r1-free-release-assessment.yaml` with required fields `schema`,
+  `release` (`R1`), `edition` (`Free`), `owner_signoff_date_utc`,
+  `owner_legal_identity`, `eu_dsa_trader_status`, `scope_confirmation`
+  (zero collection, zero imported models/sites, zero iCloud sync), and
+  `checklists` (`gdpr_r1_free`, `eprivacy`, `ai_act_minimal_risk`, `eu_dsa_art30_31`).
 
 **[assumption]** Under the EU AI Act, unpolar's models are a minimal-risk
 system: not a prohibited practice or an Annex III high-risk use, and not a
@@ -580,8 +593,9 @@ processing when authority is unresolved. Premium training remains on the backend
 runtime inference remains local. Embeddings and derived features are not assumed
 anonymous.
 
-**Acceptance:** LEGAL-01 checks the R1 Free release assessment (and later R2+
-release assessments when scoped). DATA-01 is excluded in R1 Free (no collection,
+**Acceptance:** LEGAL-01 checks the R1 Free release assessment at
+`legal/r1-free-release-assessment.yaml` (and later R2+ release assessments when
+scoped). DATA-01 is excluded in R1 Free (no collection,
 no corpus, no export, `section 20.3`); starting in R2+ Premium, DATA-01 checks
 that admission and revocation rules are enforced. Free needs no live Premium
 backend; passing Free checks cannot authorise Premium processing.

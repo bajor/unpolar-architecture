@@ -27,7 +27,9 @@ task 017c's isolated release worker is a precondition for release runs.
 
 ## Behavior checks
 
-Every behavioral check carries `@task-063`.
+Every behavioral check carries `@task-063`; B4 also carries
+`@REQ-CONFIG-SYNC` and `@REQ-MODEL-CHOICE`, and A2 carries `@REQ-FREE` and
+`@REQ-OPEN-SOURCE`.
 
 - **B1.** Given a payload whose `target_release` differs from the
   registry's, and separately one whose value differs from `UNPOLAR_RELEASE`,
@@ -59,13 +61,13 @@ Every behavioral check carries `@task-063`.
   listed, then R1 release validation runs inside task P17's
   `unpolar-ios-delivery` and `unpolar-macos-delivery` pipelines, includes every
   required R1 Stage-`R` gate from `docs/architecture/20-enforcement.md`
-  (`APP-01`, `LEGAL-01`, `WEB-01`, `LIC-01`, `MODEL-02`/`04`/`08`, `DEC-01`/`02`,
+  (`APP-01`, `LEGAL-01`, `WEB-01`, `LIC-01`, `MODEL-02`/`04`/`05`/`08`, `DEC-01`/`02`,
   `BUDGET-03`/`04`, `TOK-01`, `DEV-01`, `SEC-01`, `REL-01`, `PERF-01`/`02`/`09`/`10`,
   `BDD-01`), and no second release pipeline or upload route exists.
 - **A2.** Given the sealed payload's dependencies and build inputs, when
   FREE-01 and OSS-01 run on them, then they find no StoreKit or Premium API,
   no private Premium reference and no input from the training repository
-  (REQ-FREE, REQ-OPEN-SOURCE).
+  (`@REQ-FREE`, `@REQ-OPEN-SOURCE`).
 - **A3.** Given PERF-09's release cases run against the sealed candidate,
   when their results are checked, then every result names the sealed
   payload's digest, and a result from task 020a's test build is rejected
@@ -83,8 +85,8 @@ On disposable branches:
 - Skip the fixture-host exclusion for the sealed payload: B5 fails.
 
 - Omit any required Stage-`R` gate (`APP-01`, `LEGAL-01`, `WEB-01`, `LIC-01`,
-  `MODEL-04`/`08`, `DEC-02`, `BUDGET-03`, `TOK-01`, `PERF-01`/`02`/`10`) from
-  `.buildkite/release.yml`: A1 fails.
+  `MODEL-04`/`05`/`08`, `DEC-02`, `BUDGET-03`/`04`, `TOK-01`, `PERF-01`/`02`/`10`)
+  from `.buildkite/release.yml`: A1 fails.
 
 ## Acceptance
 

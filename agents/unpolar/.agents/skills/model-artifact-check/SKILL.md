@@ -7,8 +7,10 @@ description: Use when a model artifact becomes a bundled default or a release ca
 
 Draft for the unpolar monorepo. Rules: `docs/architecture/08-ml-architecture.md`
 section 8.10, `30-inference-placement.md` sections 30.2 to 30.4 and
-`29-device-performance.md` sections 29.3 and 29.4. The `make` targets are
-delivered in R1 cards `071a` and `072a`. The checks are the inference
+`29-device-performance.md` sections 29.3 and 29.4. The R1 `make` targets
+(`check-models`, `check-conformance`, `check-artifact`, `model-size-built`) are
+delivered in R1 cards `071a` and `072a` (`make artifact-load-delta` and the
+`unpolar-model-artifact` pipeline activate in R2). The checks are the inference
 repository's (ADR-0037): `check-models`, `check-conformance` and
 `check-artifact` run `decisions check` from the tag `Package.resolved` pins and
 never reimplement it.
@@ -70,7 +72,7 @@ never reimplement it.
        require max_abs_diff(readout_reused_state(artifact, prompt), p) <= 0.01
    ```
 
-4. Load charge: run `make artifact-load-delta PROFILE=<profile> ARTIFACT=<path>`
+4. Load charge (R2+): run `make artifact-load-delta PROFILE=<profile> ARTIFACT=<path>`
    on the host. In a fresh process, measure the footprint before and after load.
    The increment must not exceed the ledger entry. An increment close to the
    file size means the weights were copied: reject.
@@ -78,7 +80,7 @@ never reimplement it.
    the trim rule version or answer corpus digest and the tokenizer digest. It holds no
    quality number: a trained model's quality is in its measurement record
    (step 1), which this skill checks for presence and never recomputes.
-6. Device: hand the artifact to the `unpolar-model-artifact` Buildkite pipeline,
+6. Device (R2+): hand the artifact to the `unpolar-model-artifact` Buildkite pipeline,
    which runs `device-perf` on the floor devices with 3 completions per case.
 
 ## Report

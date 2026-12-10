@@ -25,8 +25,8 @@ device, and that no filter is active unless the user made it so, under the
 
 ## Behavior checks
 
-Every behavioral check carries `@task-074` and `@REQ-USER-FILTERS`; B1 also
-carries `@REQ-AGENCY`.
+Every behavioral check carries `@task-074` and `@REQ-USER-FILTERS`; B1 and B19
+also carry `@REQ-AGENCY`.
 
 - **B1.** Given a fresh install, when the user opens a site's filters and
   the starter library, then no filter is active, and each template has at
@@ -68,6 +68,11 @@ carries `@REQ-AGENCY`.
 - **B9.** Given a saved filter for a domain no site covers, when the editor
   opens, then it is listed inactive under "No site covers this domain", and
   the user can delete it there.
+- **B19.** Given an active saved filter for a covered domain (`x.com`), when the
+  user switches that filter off in the editor, then `SetFilterActive(false)`
+  persists it inactive while keeping its questions intact; when the user deletes
+  that active filter after confirmation, then `RemoveFilter` deletes it cleanly
+  without affecting `instagram.com` (`@REQ-AGENCY`).
 - **B10.** Given no text, when the user opens Try it on a filter, then it
   asks for a text to try, and the model is asked nothing.
 - **B11.** Given a filter with the answers yes, no and maybe and only yes

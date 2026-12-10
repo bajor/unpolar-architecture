@@ -60,7 +60,7 @@ collected data: no setting syncs.
 |---|---|---|
 | Page to extension | Bounded selected text and minimal identity/context, only from sites that are on and that Safari allows ([section 6](06-plugin-architecture.md#choosing-sites)) | Treat page content as hostile data; validate origin, size and schema |
 | JavaScript to native extension | Typed bounded request with correlation/generation IDs | Validate again; reject stale or malformed inputs; no arbitrary commands |
-| Extension to App Group | Durable marked captures with their OK samples, and outbox | Process-safe transaction; account partition; one logical write authority |
+| Extension to App Group | R1: `ConsentRecord`, `UserPreferences`, `FilterRevision`, `DecisionSettings`, `DeviceSiteState`, `PreparationStamp`, and `RuntimeState/` crash markers; R2+ adds durable marked captures with their OK samples, and outbox | Process-safe lock-free reads in `.appex`, atomic POSIX `rename(2)` writes; account partition (R2+); one logical write authority |
 | Device to CloudKit, Premium only | Marked captures and OK samples, feedback events, their removal tombstones and sync metadata; no setting, site document or filter ([ADR-0063](adr/0063-icloud-syncs-only-collected-data.md)) | User account only; account change never reassigns old queued content |
 | Device to trainer | Explicitly authorized immutable export snapshot with the filters shown in its preview | Recheck destination consent; never export unmarked browsing other than the OK samples paired with marks |
 | Trainer to device | Non-executable bounded model artifact with its trained and suggested filters | Trust enrollment, digest, signature, basal contract and lineage, compatibility and resource checks |

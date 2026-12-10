@@ -74,10 +74,10 @@ def github_slug(heading: str) -> str:
     text = heading.strip().lower()
     # Remove inline markdown links [label](url) -> label
     text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
-    # Remove backticks and emphasis markers
-    text = text.replace("`", "").replace("*", "").replace("_", "")
-    # Keep alphanumeric, spaces, and hyphens (GitHub strips punctuation like . , : / ( ) ')
-    cleaned = re.sub(r"[^a-z0-9\- ]", "", text)
+    # Remove backticks and emphasis asterisks (preserve literal underscores in GitHub anchors)
+    text = text.replace("`", "").replace("*", "")
+    # Keep alphanumeric, underscore, spaces, and hyphens (GitHub strips punctuation like . , : / ( ) ')
+    cleaned = re.sub(r"[^a-z0-9_\- ]", "", text)
     return cleaned.replace(" ", "-")
 
 
@@ -338,7 +338,7 @@ def check_specs(root: Path) -> dict[str, Any]:
             elif in_text_block and len(line) > 80:
                 errors.append(f"{rel}:{lineno} (text block L{block_start}): line length {len(line)} > 80 columns")
 
-        if rel.parts[0] == "docs":
+        if rel.parts[0] == "docs" or rel == Path("AGENTS.md") or rel.parts[0] == "agents":
             cleaned = strip_fenced_code(text)
             for lineno, line in enumerate(cleaned.splitlines(), 1):
                 for req in re.findall(r"\b(REQ-[A-Z0-9-]+)\b", line):
@@ -627,7 +627,7 @@ def check_r1_walls(root: Path) -> dict[str, Any]:
         if not p.exists():
             continue
         rel = p.relative_to(root)
-        txt = strip_fenced_code(p.read_text(encoding="utf-8"))
+        txt = p.read_text(encoding="utf-8")
         for m in machine_path_re.finditer(txt):
             hit = m.group(0)
             if "<name>" in hit:

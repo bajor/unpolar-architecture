@@ -353,14 +353,15 @@ on the two required floor devices (`floor-mobile` + `floor-mac`,
    about 1 step per 10 min on iPhone Air under saturated load, and 1.5–3+ hours
    for two 5-point steps on `iPad Air M3`'s 28.9 Wh battery at 3-question
    arrival rate), while `UIDevice.batteryLevel` does not exist on macOS (which
-   reads 1% steps via `IOPSCopyPowerSourcesInfo` / `powermetrics`). Therefore:
+   reads 1% steps via unprivileged `IOPSCopyPowerSourcesInfo`, without `powermetrics` / `sudo`). Therefore:
    (a) on `floor-ipad`, `make perf-sustained` uses a `300 s` saturated-duty
    thermal/throughput capture plus human `Power Profiler` / `powerlog` energy
    review (or saturated-duty upper-bound drain from `33.8`) rather than
    requiring `>= 2` `UIDevice.batteryLevel` 5% steps within 35 minutes at real
-   arrival rate; (b) on `floor-mac`, `make perf-sustained` uses
-   `IOPSCopyPowerSourcesInfo` / `powermetrics` (rate counted from first 1% step
-   to last, never endpoint delta) plus `Power Profiler`; and (c) every wireless
+   arrival rate; (b) on `floor-mac`, `make perf-sustained` wraps the `2,100 s`
+   battery run in `caffeinate -dimsu` (preventing macOS display sleep on battery)
+   and uses unprivileged `IOPSCopyPowerSourcesInfo` (rate counted from first 1%
+   step to last, never endpoint delta) plus human `Power Profiler` review (no `sudo` / `powermetrics`); and (c) every wireless
    run verifies continuous on-device completion timestamps in its output log
    rather than trusting the `devicectl` Wi-Fi tunnel exit code alone (which
    exited `0` on a 3-minute drop in `33.8`).
@@ -635,10 +636,14 @@ cannot be constructed.
    every post of `below` **[design choice]**. On the first resident decode
    use the profile's measured decode cost (without cold load). A decode that
    started finishes.
-4. **Reply early.** Safari takes one reply per message. If the next decode
-   would push a ready result past its deadline, reply with the ready
-   result and return the remaining work as `deferred`. Requeue those
-   sightings with their original deadlines and current eligibility.
+4. **Reply early.** Safari takes one reply per message. On mobile
+   (`ios-decision`), default to returning all ready cache hits plus **at most one
+   uncached decode** per `ItemBatch` response (returning the remaining eligible
+   items as `deferred`), so a ready visible item `v1` never expires past 5 s
+   while `v2` decodes. On macOS, if the next decode would push a ready result
+   past its deadline, reply with the ready result and return the remaining work
+   as `deferred`. Requeue those sightings with their original deadlines and
+   current eligibility.
 5. **Expiry and re-entry.** Expired work waits for a new sighting. A post
    decided while off screen enters the viewport already dimmed or not and
    needs no new work. An undecided off-screen post that enters the viewport

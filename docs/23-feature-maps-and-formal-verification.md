@@ -37,12 +37,16 @@ hides regressions.
 
 ## 23.3 Formal checks (FORM-01)
 
-Formal models are used only where interleavings make tests weak. Two state machines qualify:
+Formal models are used only where interleavings make tests weak. In R1 (`025`),
+`make check-formal-canary` verifies the pinned JRE/TLC toolchain against a
+minimal canary specification on `linux-small`; the two production state
+machines qualify in R2 (when user-imported model activation/rollback `077` and
+capture/sync ship):
 
-| Model | Invariants |
+| Model (R2+) | Invariants |
 |---|---|
-| Model activation and rollback (`model-management`) | Never activate an unvalidated or mismatched tuple, including one whose context cannot hold the saved filters' longest prompt; at most one active generation; an interrupted swap leaves the previous tuple usable |
-| Capture and sync (`feedback-collection`, `device-sync`) | Replay is idempotent; duplicates and reordering converge; undo is never lost; no upload without current consent; no cross-account reassignment |
+| Model activation and rollback (`model-management`, R2 with `077`) | Never activate an unvalidated or mismatched tuple, including one whose context cannot hold the saved filters' longest prompt; at most one active generation; an interrupted swap leaves the previous tuple usable |
+| Capture and sync (`feedback-collection`, `device-sync`, R2+) | Replay is idempotent; duplicates and reordering converge; undo is never lost; no upload without current consent; no cross-account reassignment |
 
 Each model is TLA+, checked with the `statechart` skill's checker at a pinned
 version, and stored in the owning feature's directory. A model run records its

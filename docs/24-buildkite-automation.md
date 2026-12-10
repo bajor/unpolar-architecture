@@ -73,9 +73,10 @@ every later step uses that build:
    SHA-256 of every file and every bundled model artifact, plus `target_release`.
 2. `tools/repo release-payload seal` uploads the payload as Buildkite
    artifacts and stores the manifest's SHA-256 in build meta-data.
-3. Every later step starts with `tools/repo release-payload fetch`, which
-   fails unless the manifest matches that digest and every file matches the
-   manifest.
+3. Every later step starts with `tools/repo release-payload fetch --component <name>`
+   (or `--manifest-only` when only `release-manifest.json` is needed), which
+   fails unless the manifest matches that digest and every fetched component file
+   matches the manifest (avoiding multi-gigabyte duplicate GGUF copies per step).
 4. Release `make` targets take `PAYLOAD=build/release`, use only what it
    contains and fail instead of building.
 5. Each perf result records the manifest digest, and `perf-summary` fails on a
@@ -83,7 +84,7 @@ every later step uses that build:
 6. Validation and upload send the App Store export from the same payload.
 
 **[assumption]** The device-lab export differs from the App Store export only
-in its signature. Check this when the release pipeline is built. If it does
+in its signature. Check this when the release pipeline (`P17`) is built. If it does
 not hold, the device steps install the TestFlight build of the same App Store
 export instead, which moves the upload before device validation and keeps App
 Store submission behind the approval block.
@@ -130,8 +131,10 @@ buildkite-agent pipeline upload --changed-files-path .ci/changed-files.txt
   shared-plugin checks (`secrets`, `repo-hygiene`) and `policy-gate` (24.4).
   (`repo-checks-swift` carries `if_changed` over Swift/Apple/manifest paths so
   docs-only changes never spin up a `macos-26-medium` VM.)
-- The secure-delivery group runs the section 32 stage-B gates for the union of
-  the product closure and the training-export dependency closure.
+- The `secure-delivery` group (inactive in R1, commented out in
+  [steps.example.yml](specs/steps.example.yml#L89-L91)) runs the section 32
+  stage-B gates in R2+ for the union of the product closure and the
+  training-export dependency closure.
   Contract/policy/schema changes select the consumers too; GEN-01 checks labels.
 - The generator writes no path list by hand; every list above comes from
   `modules.yaml` (`depends_on` closure plus any `extra_inputs`). GEN-01 also fails when a gate with stage B in
@@ -164,8 +167,8 @@ trigger steps, not block steps, and a skipped step shows as skipped.
 | Queue | Agents | Runs |
 |---|---|---|
 | `linux-small` / `linux-medium` | Buildkite hosted Linux (`Default cluster`) | Repo checks, TypeScript, portable Python (`tools/repo`), contracts (TS side), mutation for TS |
-| `macos-26-medium` | Buildkite hosted macOS VM (`Default cluster`, no Metal GPU compute) | `swift test`, `xcodebuild` simulator tests, smoke journeys, Swift mutation, `ios-decision` CPU `decisions check` |
-| `device-lab` | One self-hosted Apple silicon Mac with **one** required mobile floor device (`floor-ipad` or `floor-iphone`, agent tag `device=floor-mobile`, [ADR-0065](adr/0065-single-mobile-floor-device.md), connected via USB cable or over the local network via paired `devicectl`) plus `floor-mac` (`device=floor-mac`); no other required device rows (section 29.5) | PERF-01, PERF-02, MODEL-05 on device and Metal `macos-decision` `decisions check` / DEC-01 `basal-selfcheck` (requiring Metal GPU compute absent from hosted VMs), sustained runs, handler probes ([section 29](29-device-performance.md)), BDD-01's `@device` scenarios of the affected closure (task P15), and the inference repository's harness runs, which take the same per-device locks. The agent user may run `sudo log collect --device-udid` and nothing else as root, to collect kernel termination records |
+| `macos-26-medium` | Buildkite hosted macOS VM (`Default cluster`, no Metal GPU compute) | `swift test`, `xcodebuild` simulator tests, smoke journeys, Swift mutation, `ios-decision` CPU `decisions check` / host `TOK-01` via Metal-free `decisions-reference` |
+| `device-lab` | One self-hosted Apple silicon Mac with **one** required mobile floor device (`floor-ipad` or `floor-iphone`, agent tag `device=floor-mobile`, [ADR-0065](adr/0065-single-mobile-floor-device.md), connected via USB cable or over the local network via paired `devicectl`) plus `floor-mac` (`device=floor-mac`); no other required device rows (section 29.5) | PERF-01, PERF-02, MODEL-05 on device and Metal `macos-decision` `decisions check` / DEC-01 `basal-selfcheck` (requiring Metal GPU compute absent from hosted VMs), unprivileged `IOPSCopyPowerSourcesInfo` + `caffeinate -dimsu` battery runs, sustained runs, handler probes ([section 29](29-device-performance.md)), BDD-01's `@device` scenarios of the affected closure (task P15), and the inference repository's harness runs, which take the same per-device locks. The agent user may run `sudo log collect --device-udid` and nothing else as root, to collect kernel termination records |
 | `release` | Separate self-hosted Mac with signing access (task `017c`, gating only `P17`/`063`) | Archive, sign, validate; never runs PR code |
 
 Device steps use `concurrency: 1` with a `concurrency_group` per physical device

@@ -13,7 +13,7 @@ profiles:
   ios-decision:
     model_artifact_mb: 600
     min_post_token_allowance: 600  # minimum state-token budget guaranteed for standalone decisions check/bench/ (mirrors product perf/budgets.yaml)
-    max_filter_tokens: 344         # standalone cap for n_ctx=1024 with ~80-token format-2 overhead and min_post_token_allowance=600
+    max_filter_tokens: 344         # standalone filter-tail budget (excluding ~37-80 template tokens) so template + maxStateTokens (600) + filter_tail <= n_ctx (1024)
     artifact_cap_basis: design choice 2026-11-20, holds pico-t at Q8_0 (575619136 bytes measured, M-2026-11-24); also bounds the trim cut-off from above, since a 100,000-token trim is 643051712 bytes; lowered by the spike if a student is chosen
     engine_peak_mb: {value: null, cites: null, ledger_sum_mb: 119.2}
     engine_load_increment_bytes: {value: null, preliminary: 110230000, cites: docs/measurements/2026-12-09-review-measurements/index.md}  # bare engine delta (bench_peak - idle_baseline) finalized in task 078; product finalizes incremental_load_reservation_bytes in task 072a
@@ -35,6 +35,8 @@ profiles:
       load_mode: mmap
       use_extra_bufts: false
       kv_unified: true
+      flash_attn_type: disabled
+      lazy_mode: off
       sequences_per_decode: 1
       n_rs_seq: 0
       n_seq_max: {value: null, cites: null, design_target: 2}
@@ -126,7 +128,7 @@ profiles:
   macos-decision:
     model_artifact_mb: 900
     min_post_token_allowance: 600  # minimum state-token budget guaranteed for standalone decisions check/bench/
-    max_filter_tokens: 1368        # standalone cap for n_ctx=2048 with ~80-token format-2 overhead and min_post_token_allowance=600
+    max_filter_tokens: 1368        # standalone filter-tail budget (excluding ~37-80 template tokens) so template + maxStateTokens (600) + filter_tail <= n_ctx (2048)
     engine_peak_mb: {value: null, cites: null, ledger_sum_mb: 323.6}
     engine_load_increment_bytes: {value: null, preliminary: 323624632, cites: docs/measurements/2026-11-11-extension-model-load/index.md}  # preliminary ledger sum until task 078 measures handler_peak - idle_handler_baseline on floor-mac
     envelope:
@@ -165,6 +167,11 @@ profiles:
       # In-handler qualification (card 078) confirms wired pages and handler peak.
       feasibility:
         cites: docs/measurements/2026-12-09-review-measurements/index.md
+        n_ctx: 2048
+        n_batch: 512
+        n_threads: 4
+        model: basal-omni-pico-Q8_0
+        model_sha256: f8ef7349c730fca055c01255cdaa5c7b94848285d634b61996bbde5835437354
         metal_speedup_vs_cpu_build: {min: 2.49, max: 3.12}
         metal_backend_mb: {min: 74, max: 76}
         recommended_n_ubatch: 128
@@ -174,18 +181,20 @@ profiles:
       load_mode: mmap
       use_extra_bufts: false
       kv_unified: true
+      flash_attn_type: disabled
+      lazy_mode: off
       sequences_per_decode: 1
       n_rs_seq: 0
       n_outputs_max: {value: null, cites: null, design_target: 2, must_be_at_least: n_seq_max}
       n_seq_max: {value: null, cites: null, design_target: 2, measured_counts: [1, 8]}
-      n_ctx: {value: 2048, cites: docs/measurements/2026-11-11-extension-model-load/index.md}
-      n_batch: {value: 512, cites: docs/measurements/2026-11-11-extension-model-load/index.md}
+      n_ctx: {value: null, cites: null, design_target: 2048}
+      n_batch: {value: null, cites: null, design_target: 512}
       n_ubatch: {value: null, cites: null, design_target: 128, candidates: [64, 128, 512]}
-      n_threads: {value: 4, cites: docs/measurements/2026-11-11-extension-model-load/index.md}
+      n_threads: {value: null, cites: null, design_target: 4}
       state_reuse: {value: null, cites: null, candidates: [sequence_copy, saved_sequence_state, none]}
       contract: basal-format-2
       option_orders: from_calibration_file
-    model: {value: basal-omni-pico-Q8_0, sha256: f8ef7349c730fca055c01255cdaa5c7b94848285d634b61996bbde5835437354, cites: docs/measurements/2026-11-11-extension-model-load/index.md}
+    model: {value: null, sha256: null, cites: null, candidates: [basal-omni-pico-Q8_0]}
     engine_ledger:
       - id: pico-weights-mapped
         owner: BasalRuntime

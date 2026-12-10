@@ -20,10 +20,13 @@ status: Planned
 ## Deliver
 
 1. In `DecisionContract`, define the typed artifact manifest matching
-   `secure-delivery.schema.json`'s `#/$defs/release` envelope (`release_kind: "paired"`
-   or `"user-import"`, `release_id`, `sequence`, `key_id`, `audience: "public"`,
-   `stream_id`, `trained_filters: []`, `blobs[]` holding GGUF `bytes`/`sha256`,
-   without requiring R2 `MODEL-06` `release.sig` in R1) and profile entry:
+   `secure-delivery.schema.json`'s `#/$defs/release` envelope (`release_kind: "bundled-default"`
+   for single-platform unsigned R1 defaults with optional `key_id`, alongside
+   `"paired"` and `"user-import"`, `release_id`, `sequence`, optional `key_id`
+   when `release_kind == "bundled-default"`, `audience: "public"`,
+   `stream_id`, `trained_filters: []`, `blobs[]` holding GGUF and provenance
+   `bytes`/`sha256`, without requiring R2 `MODEL-06` `release.sig` in R1) and
+   profile entry:
    profile, basal directory files, GGUF digest,
    lineage (`basal_base_sha256`, `derived_from`, recipe/derivation record
    digests), artifact bytes, `ledger_load_increment`, `runtime`, and

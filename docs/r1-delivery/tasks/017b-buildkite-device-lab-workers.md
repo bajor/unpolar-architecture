@@ -2,7 +2,7 @@
 id: "017b"
 trail: P
 repository: et/unpolar/unpolar
-depends_on: ["P09", "P15"]
+depends_on: ["P09", "012"]
 owner_gate: true
 status: Planned
 ---
@@ -12,7 +12,8 @@ status: Planned
 Local physical device verification (`017a`) unblocks local development (`P09`,
 `018`, Groups A–F) without waiting for self-hosted Buildkite runners. This card
 provisions and qualifies the self-hosted Buildkite `device-lab` queue after `P09`
-establishes the product targets and baseline measurements, unblocking CI `device-lab`
+establishes the product targets and baseline measurements and `012` provisions
+`.buildkite/nightly.yml` (`P15` is an ancestor of `012`), unblocking CI `device-lab`
 runs (`078a`, `079`, `026a`) without blocking on the separate signing `release`
 Mac (`017c`, which gates only `P17` and `063`).
 
@@ -28,15 +29,17 @@ Mac (`017c`, which gates only `P17` and `063`).
 1. Verify the owner-supplied self-hosted Buildkite agents on `device-lab`
    (`device: floor-mobile`, defaulting to `iPad Air M3` connected via USB cable
    or over the local network, plus `device: floor-mac`), with non-root
-   `sudo log collect --device-udid` permission and per-device
-   `concurrency_group` locks (signing credentials stay separated on `017c`'s
-   `release` queue).
+   `sudo log collect --device-udid` permission (no `powermetrics` or broader
+   `sudoers` access) and per-device `concurrency_group` locks (signing
+   credentials stay separated on `017c`'s `release` queue).
 2. Race a local `017a` device canary against a CI `device-lab` canary on the
    same attached floor device so the second waits for the shared OS lockfile
    rather than colliding.
-3. Activate P15's `device-lab` pipeline step on `main`, nightly, release and
-   perf/engine branches (`No soft_fail`, shared OS lockfile `017a`, `@device`
-   selection) and verify pipeline validation (`validate_pipeline` via Buildkite
+3. Activate P15's `device-lab` pipeline step on existing `unpolar` (`main` and
+   `perf/engine` branches) and `012`'s `unpolar-nightly` (`No soft_fail`,
+   shared OS lockfile `017a`, `@device` selection; `release` pipeline
+   `device-lab` steps activate when `P17` and `063` create `.buildkite/release.yml`)
+   and verify pipeline validation (`validate_pipeline` via Buildkite
    MCP, or `buildkite-agent pipeline validate` / Buildkite REST API when MCP is
    unavailable in the agent environment).
 

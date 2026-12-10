@@ -17,15 +17,15 @@ steps:
   - label: ":scales: release verification, REL-01, BUDGET-04, MODEL-02, LEGAL-01, WEB-01 and BDD-01 on the payload"
     key: release-verify
     depends_on: archive
-    command: tools/repo release-payload fetch build/release && make release-verify PAYLOAD=build/release && make model-size-built PAYLOAD=build/release && make legal-verify PAYLOAD=build/release && make check-website PAYLOAD=build/release && tools/repo check-behavioral-coverage --mode=release --payload build/release --tag @release
+    command: tools/repo release-payload fetch build/release --component verify && make release-verify PAYLOAD=build/release && make model-size-built PAYLOAD=build/release && make legal-verify PAYLOAD=build/release && make check-website PAYLOAD=build/release && tools/repo check-behavioral-coverage --mode=release --payload build/release --tag @release
     timeout_in_minutes: 30
 
-  - label: ":page_facing_up: LIC-01 release mode, DEV-01, MODEL-04, MODEL-08, DEC-02, BUDGET-03, TOK-01 and DEC-01 on macOS payload models"
+  - label: ":page_facing_up: LIC-01 release mode, DEV-01, MODEL-04, MODEL-05, MODEL-08, DEC-02, BUDGET-03, TOK-01 and DEC-01 on macOS payload models"
     key: release-models-macos
     if: build.env("UNPOLAR_TARGET") == "macos"
     depends_on: archive
-    command: tools/repo release-payload fetch build/release && make check-licenses MODE=release PAYLOAD=build/release && make check-models MODE=release PAYLOAD=build/release && tools/repo check-pins --mode=release --payload build/release && make check-device-caps PAYLOAD=build/release && make check-conformance PAYLOAD=build/release
-    # MODEL-09 (make check-published-models) activates in R2 (ADR-0055, ADR-0061).
+    command: tools/repo release-payload fetch build/release --component models-macos && make check-licenses MODE=release PAYLOAD=build/release && make check-models MODE=release PAYLOAD=build/release && make check-artifact PROFILE=macos-decision PAYLOAD=build/release && tools/repo check-pins --mode=release --payload build/release && make check-device-caps PAYLOAD=build/release && make check-conformance PAYLOAD=build/release
+    # MODEL-09 (make check-published-models) activates in R2 (ADR-0055, ADR-0067).
     agents:
       queue: device-lab
       device: floor-mac
@@ -33,11 +33,11 @@ steps:
     concurrency_group: unpolar/device-lab/floor-mac
     timeout_in_minutes: 30
 
-  - label: ":page_facing_up: LIC-01 release mode, DEV-01, MODEL-04, MODEL-08, DEC-02, BUDGET-03 and TOK-01 on iOS payload models"
+  - label: ":page_facing_up: LIC-01 release mode, DEV-01, MODEL-04, MODEL-05, MODEL-08, DEC-02, BUDGET-03 and TOK-01 on iOS payload models"
     key: release-models-ios
     if: build.env("UNPOLAR_TARGET") == "ios"
     depends_on: archive
-    command: tools/repo release-payload fetch build/release && make check-licenses MODE=release PAYLOAD=build/release && make check-models MODE=release PAYLOAD=build/release && tools/repo check-pins --mode=release --payload build/release && make check-device-caps PAYLOAD=build/release
+    command: tools/repo release-payload fetch build/release --component models-ios && make check-licenses MODE=release PAYLOAD=build/release && make check-models MODE=release PAYLOAD=build/release && make check-artifact PROFILE=ios-decision PAYLOAD=build/release && tools/repo check-pins --mode=release --payload build/release && make check-device-caps PAYLOAD=build/release
     agents:
       queue: macos-26-medium
     timeout_in_minutes: 30
@@ -53,9 +53,9 @@ steps:
       # routed via agent tag device=floor-mobile) plus floor-mac.
       # handler-limit-probe is manual / OS-update advisory (ADR-0064), not a blocking release step.
       # DEC-03 (make check-determinism) activates in R2 (ADR-0061).
-      - label: "floor mobile (iPad or iPhone): PERF-01, MODEL-05, PERF-02, PERF-09, PERF-10"
+      - label: "floor mobile (iPad or iPhone): PERF-01, PERF-02, PERF-09, PERF-10"
         if: build.env("UNPOLAR_TARGET") == "ios"
-        command: tools/repo release-payload fetch build/release && make perf-engine DEVICE_CLASS=floor-mobile RUNS=3 PAYLOAD=build/release && make perf-scroll DEVICE_CLASS=floor-mobile PAYLOAD=build/release && make check-r1-performance DEVICE_CLASS=floor-mobile PAYLOAD=build/release && make check-filter-latency DEVICE_CLASS=floor-mobile PAYLOAD=build/release
+        command: tools/repo release-payload fetch build/release --component device-lab-ios && make perf-engine DEVICE_CLASS=floor-mobile RUNS=3 PAYLOAD=build/release && make perf-scroll DEVICE_CLASS=floor-mobile PAYLOAD=build/release && make check-r1-performance DEVICE_CLASS=floor-mobile PAYLOAD=build/release && make check-filter-latency DEVICE_CLASS=floor-mobile PAYLOAD=build/release
         agents:
           queue: device-lab
           device: floor-mobile
@@ -63,9 +63,9 @@ steps:
         concurrency_group: unpolar/device-lab/floor-mobile
         timeout_in_minutes: 120
         artifact_paths: "build/perf/floor-mobile/**/*"
-      - label: "floor Mac: PERF-01, MODEL-05, PERF-02, PERF-09, PERF-10"
+      - label: "floor Mac: PERF-01, PERF-02, PERF-09, PERF-10"
         if: build.env("UNPOLAR_TARGET") == "macos"
-        command: tools/repo release-payload fetch build/release && make perf-engine DEVICE_CLASS=floor-mac RUNS=3 PAYLOAD=build/release && make perf-scroll DEVICE_CLASS=floor-mac PAYLOAD=build/release && make check-r1-performance DEVICE_CLASS=floor-mac PAYLOAD=build/release && make check-filter-latency DEVICE_CLASS=floor-mac PAYLOAD=build/release
+        command: tools/repo release-payload fetch build/release --component device-lab-macos && make perf-engine DEVICE_CLASS=floor-mac RUNS=3 PAYLOAD=build/release && make perf-scroll DEVICE_CLASS=floor-mac PAYLOAD=build/release && make check-r1-performance DEVICE_CLASS=floor-mac PAYLOAD=build/release && make check-filter-latency DEVICE_CLASS=floor-mac PAYLOAD=build/release
         agents:
           queue: device-lab
           device: floor-mac
@@ -89,7 +89,7 @@ steps:
     steps:
       - label: "floor mobile (iPad or iPhone): 300 s sustained thermal and latency run"
         if: build.env("UNPOLAR_TARGET") == "ios"
-        command: tools/repo release-payload fetch build/release && make perf-sustained DEVICE_CLASS=floor-mobile SECONDS=300 PAYLOAD=build/release
+        command: tools/repo release-payload fetch build/release --component device-lab-ios && make perf-sustained DEVICE_CLASS=floor-mobile SECONDS=300 PAYLOAD=build/release
         agents:
           queue: device-lab
           device: floor-mobile
@@ -99,7 +99,7 @@ steps:
         artifact_paths: "build/perf/floor-mobile/sustained/**/*"
       - label: "floor mobile (iPad or iPhone): 300 s saturated-duty energy/thermal run (Power Profiler / powerlog review in approve step, section 29.7)"
         if: build.env("UNPOLAR_TARGET") == "ios"
-        command: tools/repo release-payload fetch build/release && make perf-sustained DEVICE_CLASS=floor-mobile SECONDS=300 MODE=saturated PAYLOAD=build/release
+        command: tools/repo release-payload fetch build/release --component device-lab-ios && make perf-sustained DEVICE_CLASS=floor-mobile SECONDS=300 MODE=saturated PAYLOAD=build/release
         agents:
           queue: device-lab
           device: floor-mobile
@@ -109,7 +109,7 @@ steps:
         artifact_paths: "build/perf/floor-mobile/battery/**/*"
       - label: "floor Mac: 300 s sustained thermal and latency run on battery"
         if: build.env("UNPOLAR_TARGET") == "macos"
-        command: tools/repo release-payload fetch build/release && make perf-sustained DEVICE_CLASS=floor-mac SECONDS=300 PAYLOAD=build/release
+        command: tools/repo release-payload fetch build/release --component device-lab-macos && caffeinate -dimsu make perf-sustained DEVICE_CLASS=floor-mac SECONDS=300 PAYLOAD=build/release
         agents:
           queue: device-lab
           device: floor-mac
@@ -117,9 +117,9 @@ steps:
         concurrency_group: unpolar/device-lab/floor-mac
         timeout_in_minutes: 30
         artifact_paths: "build/perf/floor-mac/sustained/**/*"
-      - label: "floor Mac: 2,100 s (35 min) battery drain run on battery (IOPSCopyPowerSourcesInfo 1% + Power Profiler)"
+      - label: "floor Mac: 2,100 s (35 min) battery drain run on battery (IOPSCopyPowerSourcesInfo 1% + Power Profiler, no sudo)"
         if: build.env("UNPOLAR_TARGET") == "macos"
-        command: tools/repo release-payload fetch build/release && make perf-sustained DEVICE_CLASS=floor-mac SECONDS=2100 MODE=energy PAYLOAD=build/release
+        command: tools/repo release-payload fetch build/release --component device-lab-macos && caffeinate -dimsu make perf-sustained DEVICE_CLASS=floor-mac SECONDS=2100 MODE=energy PAYLOAD=build/release
         agents:
           queue: device-lab
           device: floor-mac
@@ -139,7 +139,7 @@ steps:
   - label: ":airplane: App Store compliance (APP-01 SEC-01) and TestFlight upload (P17)"
     key: testflight-upload
     depends_on: release-summary
-    command: tools/repo release-payload fetch build/release && make check-apple-submission PAYLOAD=build/release && make check-security MODE=r1-release PAYLOAD=build/release && make release-validate TARGET="${UNPOLAR_TARGET}" PAYLOAD=build/release && make release-upload TARGET="${UNPOLAR_TARGET}" CHANNEL=testflight NOTES=build/release/release-notes.md PAYLOAD=build/release
+    command: tools/repo release-payload fetch build/release --component store-submission && make check-apple-submission PAYLOAD=build/release && make check-security MODE=r1-release PAYLOAD=build/release && make release-validate TARGET="${UNPOLAR_TARGET}" PAYLOAD=build/release && make release-upload TARGET="${UNPOLAR_TARGET}" CHANNEL=testflight TESTFLIGHT_GROUP=internal NOTES=build/release/release-notes.md PAYLOAD=build/release
     timeout_in_minutes: 60
 
   - block: ":eyes: APP-01 privacy, floor-mobile (when UNPOLAR_TARGET=ios) / floor-mac Power Profiler / powerlog trace, model-update review and App Store release approval (task 065)"
@@ -150,5 +150,5 @@ steps:
 
   - label: ":rocket: App Store submission from approved TestFlight payload (065)"
     depends_on: approve
-    command: tools/repo release-payload fetch build/release && make release-submit TARGET="${UNPOLAR_TARGET}" PAYLOAD=build/release
+    command: tools/repo release-payload fetch build/release --component store-submission && make release-submit TARGET="${UNPOLAR_TARGET}" PAYLOAD=build/release
     timeout_in_minutes: 30

@@ -283,8 +283,11 @@ packaged locally with the open-source tools and a user-owned signing key after
 explicitly accepting its source/hash; that signature asserts local selection,
 not publisher identity.
 
-**Release kinds.** A `paired` release has one profile of each kind. A
-`user-import` may instead contain only one profile
+**Release kinds.** A `paired` release has one profile of each kind (`key_id`
+required). A `bundled-default` release carries one unsigned platform profile
+(`ios-decision` or `macos-decision`) with its platform `blobs[]` and optional
+`key_id` for R1 bundled defaults (`071a`/`078`). A `user-import` may instead
+contain only one profile with `key_id`
 ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model) rule 5).
 
 **Tuple hash and lineage.** A profile's `tuple_sha256` hashes the
@@ -337,11 +340,13 @@ has no training credentials and never downloads or prepares models.
    updates do not invalidate it, [ADR-0064](adr/0064-architecture-review-hardening.md)
    decision 11).
 4. For an explicit user activation, coordinate app/extension access using
-   atomic versioned state files in the App Group container via
-   `NSFileCoordinator` + rename (`.completeFileProtection`, zero persistent
-   SQLite WAL or `flock` locks in the extension handler, preventing iOS
-   `0xdead10cc` suspension crashes;
-   [ADR-0064](adr/0064-architecture-review-hardening.md)). Version files are
+   atomic versioned state files in the App Group container via temp-file + POSIX
+   `rename(2)` with `expectedRevision` compare-and-retry (wrapping optional
+   app-side `NSFileCoordinator` inside `ProcessInfo.performExpiringActivity`,
+   `.completeFileProtection`, and strictly lock-free `open`/`read`/`close` reads
+   with zero `NSFileCoordinator` XPC, zero persistent SQLite WAL, and zero
+   `flock` locks on the `.appex` hot path, preventing iOS `0xdead10cc`
+   suspension crashes; [ADR-0064](adr/0064-architecture-review-hardening.md)). Version files are
    immutable and durable before committing `active_release`,
    `previous_release` and the new monotonic generation; no overwriting active
    files. A crash before commit keeps the old state; after commit startup
@@ -365,14 +370,22 @@ project license-register approval requirement (REQ-USER-MODELS).
 
 ## 32.6 Release acceptance
 
-**[design choice]** APP-01 blocks submission without a privacy policy and App
+**[design choice]** `APP-01` blocks submission without a privacy policy and App
 Privacy answers matching observed fields/uses, accessible consent withdrawal and
-deletion controls, recorded rights/processor compliance for collected content,
-and review notes showing model download/switch/rollback and optional training.
-Provide working reviewer access; identify runtime formats and the boundary between
-model assets and app updates. Submission approval belongs to the app release,
-not each private adaptation. Self-hosted imports pass the same local security
-and compatibility gates without a maintainer account or a Premium service.
+local reset/deletion controls, and review notes identifying runtime formats and
+the boundary between bundled model assets and app updates:
+
+- **R1 / Free:** local bundled inference only (`bundled-default`), working
+  reviewer instructions without login, and zero mention of collection,
+  model download/import/rollback, training, iCloud sync, or Premium
+  ([ADR-0055](adr/0055-inference-only-until-dss-2027.md),
+  [ADR-0058](adr/0058-premium-collection-and-training.md),
+  [ADR-0064](adr/0064-architecture-review-hardening.md)).
+- **R2+ additions:** recorded rights/processor compliance for collected
+  content, and review notes showing model download/switch/rollback and optional
+  training. Submission approval belongs to the app release, not each private
+  adaptation. Self-hosted imports pass the same local security and compatibility
+  gates without a maintainer account or a Premium service.
 
 **Acceptance:** seeded insecure transport, unauthorized transfer, wrong-user or
 untrusted artifact, replay, interrupted install and stale-generation presentation

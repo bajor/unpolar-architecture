@@ -27,8 +27,8 @@ only from the active tab, under the [inline test protocol](../bdd-follow-ups.md)
 ## Behavior checks
 
 Every behavioral check carries `@task-075`; B1 to B4 also carry
-`@REQ-REVEAL-PRECEDENCE`, B5, B7 and B8 `@REQ-EFFICIENCY`, and B9
-`@REQ-USER-FILTERS`.
+`@REQ-REVEAL-PRECEDENCE`, B5, B7 and B8 `@REQ-EFFICIENCY`, B9 and B13
+`@REQ-USER-FILTERS`, and B13 also carries `@REQ-AGENCY`.
 
 - **B1.** Given an item covered by a named filter and question on an X or
   Instagram fixture page (ADR-0062, ADR-0066), when the page shows it, then it
@@ -88,6 +88,14 @@ Every behavioral check carries `@task-075`; B1 to B4 also carry
   5-field `combined effective revision`, when the page receives `reEvaluateCached` / `clearDim`
   from background, then stale dim overlays clear immediately and items
   re-evaluate under the new revision (`@unit`).
+- **B13.** Given dimmed items on an active site when its last filter is disabled
+  or deleted (`activeQuestions -> 0`), when the combined revision refreshes, then
+  `stopAndReveal` clears all dimming immediately; given a filter edit bumping
+  `filterRevision` with both dimmed and manually revealed items on screen, when
+  `reClassify` runs, then it dispatches `revealAll` while preserving manual
+  reveals in `browser.storage.session`; and given an invalidated extension
+  context, clicking Reveal removes dim synchronously and triggers `revealAll`
+  (`@REQ-USER-FILTERS`, `@REQ-AGENCY`).
 
 ## Architecture checks
 

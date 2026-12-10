@@ -26,7 +26,10 @@ status: Planned
    targets (`DecisionContract`, `ModelAdmission`, `BasalRuntime`,
    `ModelPreparation`), the `decisions` executable and an empty `bench/`
    target skeleton (ready for `066d`/`066g`/`078`), untracked `.git/hooks/`
-   wrappers (`pre-commit` / `pre-push`, never `core.hooksPath=.githooks`), a
+   wrappers (`pre-commit` / `pre-push`, installing into `pre-push.pre-entire`
+   when Entire's `# Entire CLI hooks` shim is present and guarding
+   `entire hooks git pre-push "$1"` with `[ -z "${ENTIRE_CHAINING_PRE_PUSH:-}" ]`
+   so hooks never execute twice and `core.hooksPath` is never set to `.githooks`), a
    `Makefile` with `skills-sync REF=<commit>` (accepting the canonical
    `github.com/bajor/skills` -> `bajor/agents` GitHub redirect without failing
    remote checks on the alias), `check-skills` (`SKL-01`),
