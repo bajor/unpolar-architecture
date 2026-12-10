@@ -35,9 +35,11 @@ Every behavioral check carries `@task-057`; B1 to B3, B5 and B6 also carry
   synthetic text, plus agreement, site switches, and decision settings, when
   every file the app and extension write is listed (including atomic staging
   temp paths, probability cache, in-flight marker, logs and diagnostic
-  attachments), then each sensitive atomic file is in the App Group container
-  with backup exclusion, protection `complete` on iOS/iPadOS, and zero SQLite
-  WAL/SHM/lock files (`@device`).
+  attachments), then each sensitive atomic file lives under `Sensitive/` in
+  the App Group container with backup exclusion, protection `complete` on
+  iOS/iPadOS, zero SQLite WAL/SHM/lock files, and the non-sensitive in-flight
+  marker (under `RuntimeState/`) has `CompleteUntilFirstUserAuthentication`,
+  backup exclusion, and zero user/filter text (`@device`).
 - **B2.** Given first-launch preparation and read-only mapping of the bundled
   platform default from `UnpolarBundledModel.framework`, when files are listed,
   then only the small `PreparationStamp` lives in the App Group container

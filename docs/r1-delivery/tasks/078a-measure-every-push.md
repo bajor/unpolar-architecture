@@ -5,12 +5,14 @@ repository: et/unpolar/unpolar-inference
 depends_on: ["078", "069a", "017b"]
 status: Planned
 ---
-# 078a. Measure every push on the floor devices and chart each metric
+# 078a. Measure floor-device inference runs (`PERF-11`) and chart each metric
 
-**[user requirement, 2026-12-04 UTC]** The inference repository's
-verification skills measure performance at every push, enforce the device
-limits there, and draw for each performance metric a chart with the commits
-on the horizontal axis and the metric on the vertical axis
+**[user requirement, 2026-12-04 UTC; amended 2026-12-09 by ADR-0064]** The inference
+repository's verification skills measure performance on `main`, `perf/*`,
+`bump/*`, nightly and release `device-lab` runs (plus explicit `device-lab`
+PRs, keeping local `pre-push` host-safe), enforce the device limits there, and
+draw for each performance metric a chart with the commits on the horizontal axis
+and the metric on the vertical axis
 ([ADR-0052](../../adr/0052-engine-releases-flow-into-the-app.md) decisions 2
 and 3). It runs after task 078, because `bench/` measures in a real extension
 handler only from then on.
@@ -72,12 +74,12 @@ byte-identical. Record the first chart index and name its commit.
 
 Do not raise a declared limit, widen a threshold or use a simulator to make a
 push pass. Do not delete or rewrite a failing entry. No quality metric and no
-comparison between models (HIST-01). An unavailable device is recorded as
-blocked and stops the push; it is never skipped.
+comparison between models (HIST-01). An unavailable device on a required
+`device-lab` run (`main`/`perf/*`/nightly/release) is recorded as blocked and
+fails that CI check; it is never skipped silently (while host-safe local
+`pre-push` `make check` does not require tethered hardware).
 
 ## Acceptance
 
-Every push of the inference repository has fresh entries from the required
-floor devices (`floor-mobile` — iPad or iPhone, [ADR-0065](../../adr/0065-single-mobile-floor-device.md) — plus `floor-mac`)
-for its code, PERF-11 fails one that breaks a declared limit, and the
-committed charts show each performance metric against the measured commits.
+Every `main`, `perf/*`, nightly and release `device-lab` run of the inference
+repository has fresh entries from the required floor devices (`floor-mobile` — iPad or iPhone, [ADR-0065](../../adr/0065-single-mobile-floor-device.md) — plus `floor-mac`) for its code, PERF-11 fails one that breaks a declared limit, and the committed charts show each performance metric against the measured commits.

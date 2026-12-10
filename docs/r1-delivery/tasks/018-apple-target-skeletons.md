@@ -30,11 +30,21 @@ status: Planned
 2. Lock concrete bundle IDs (`app.unpolar.ios`, `app.unpolar.ios.safari`,
    `app.unpolar.macos`, `app.unpolar.macos.safari`), platform-specific App
    Group IDs (`group.app.unpolar.shared` on iOS/iPadOS;
-   `$(TeamIdentifierPrefix)app.unpolar.shared` expanded via `Info.plist` on
-   macOS App Sandbox), and approved deployment targets (`iOS 26.0`, `iPadOS
-   26.0`, `macOS 26.0`), matching [section 29.5](../../29-device-performance.md#295-device-coverage)
-   and [ADR-0026](../../adr/0026-app-store-device-restriction.md). Keep private
-   signing identities outside shared files and CI logs.
+   `$(TeamIdentifierPrefix)app.unpolar.shared` in macOS `.entitlements` only —
+   never via `Info.plist`, where `$(TeamIdentifierPrefix)` expands empty — read
+   at runtime via `SecTaskCopyValueForEntitlement(..., "com.apple.security.application-groups", nil)`
+   with an explicit unit-test fallback so unsigned OSS builds work),
+   `com.apple.security.app-sandbox = true` with zero
+   `com.apple.security.network.client` on macOS (`SEC-01`), Required Reason API
+   `PrivacyInfo.xcprivacy` manifests (`NSPrivacyAccessedAPICategoryFileTimestamp`
+   `C617.1`, `NSPrivacyAccessedAPICategorySystemBootTime` `35F9.1`,
+   `NSPrivacyTracking = false`) on app, extension, and
+   `UnpolarBundledModel.framework`, and approved deployment targets (`iOS 26.0`,
+   `iPadOS 26.0`, `macOS 26.0`), matching [section 29.5](../../29-device-performance.md#295-device-coverage)
+   and [ADR-0026](../../adr/0026-app-store-device-restriction.md). Use APFS
+   clonefile (`cp -c`) with explicit input/output file lists when packaging
+   `UnpolarBundledModel.framework` (and skip heavy GGUF resources in `swift test`).
+   Keep private signing identities outside shared files and CI logs.
 3. Make launch/extension activation inert: no page extraction, capture or external
    traffic. Do not add model resources, cloud entitlements or Premium packages.
 4. Create initial R1 `perf/budgets.yaml` (with explicit bootstrap tolerances for

@@ -25,8 +25,10 @@ after task 075; runbook updates belong to [task 061](061-user-guide-and-runbook.
 
 1. Audit coverage, then exercise both plugins for SPA navigation, back/forward,
    text edits, virtualized node recycling (visual `boundingClientRect.top`
-   ordering), multiple tabs/windows and permission loss on task 020a's isolated
-   fixtures (no real post content enters evidence).
+   ordering), multiple tabs/windows, permission loss, and
+   `Extension context invalidated` / disconnected background channel handling
+   in the content script (synchronously stripping active state, `fail-open`) on
+   task 020a's isolated fixtures (no real post content enters evidence).
 2. Reproduce background/native termination and app-side consent withdrawal or
    site disablement during active observation. Verify stale extraction
    snapshots are dropped cleanly and the supported private/profile contract holds.

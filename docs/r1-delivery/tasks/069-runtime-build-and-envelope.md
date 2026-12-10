@@ -20,22 +20,28 @@ status: Planned
 ## Deliver
 
 1. Build the pinned llama.cpp release from source, with Accelerate BLAS on,
-   as the three XCFrameworks of
+   as the **two** static XCFrameworks with distinct Clang module names of
    [the build table](../../30-inference-placement.md#the-llamacpp-build-is-part-of-the-envelope):
-   iPhone and iPad with `GGML_METAL=OFF` set explicitly, the Mac with
-   `GGML_METAL=ON` and `GGML_METAL_EMBED_LIBRARY=ON`, and the Metal-free Mac
-   CPU reference that only `decisions check` and `bench/` link
-   ([ADR-0037](../../adr/0037-inference-repository.md) decision 2). Link the
-   first two into DecisionKit and record every binary's digest, per slice, in
+   `LlamaRuntime.xcframework` (`module LlamaRuntime`, bundling 3 slices:
+   `ios-arm64` and `ios-arm64-simulator` with `GGML_METAL=OFF` set explicitly,
+   plus `macos-arm64` with `GGML_METAL=ON` and `GGML_METAL_EMBED_LIBRARY=ON`)
+   and `LlamaReference.xcframework` (`module LlamaReference`, 1 slice:
+   `macos-arm64` CPU reference with `GGML_METAL=OFF` that only `decisions-reference`
+   and `bench/` link, avoiding Clang module redefinition in SwiftPM,
+   [ADR-0037](../../adr/0037-inference-repository.md) decision 2). Link
+   `LlamaRuntime.xcframework` into `BasalRuntime` with conditional
+   `linkerSettings` (`.linkedFramework("Metal", .when(platforms: [.macOS]))`),
+   include `PrivacyInfo.xcprivacy` (`C617.1`, `35F9.1`) in `DecisionKit`, and
+   record every binary's digest, across all **4 slices**, in
    `contract/profiles.yaml` beside the tag. Never commit compiled XCFrameworks
    to git (`HYG-01`); whenever the pinned `llama.cpp` revision or build flags
-   change, zip the three XCFrameworks (`macos-arm64`, `ios-arm64`,
-   `ios-arm64-simulator`), compute their SHA-256 checksums, publish them to
-   `github.com/bajor/unpolar-inference-releases` under a dedicated build tag
-   `llamacpp-<upstream-tag>-<flags-hash>` via `gh release create`, and commit
-   the immutable `.binaryTarget(url:, checksum:)` entries in `Package.swift`
-   before merging to `main` (supporting `UNPOLAR_LOCAL_XCFRAMEWORK=1` for local
-   iteration before release upload,
+   change, zip both XCFrameworks (`LlamaRuntime.xcframework.zip` and
+   `LlamaReference.xcframework.zip`), compute their SHA-256 checksums, publish
+   them to `github.com/bajor/unpolar-inference-releases` under a dedicated
+   build tag `llamacpp-<upstream-tag>-<flags-hash>` via `gh release create`,
+   and commit the immutable `.binaryTarget(url:, checksum:)` entries in
+   `Package.swift` before merging to `main` (supporting
+   `UNPOLAR_LOCAL_XCFRAMEWORK=1` for local iteration before release upload,
    [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)).
 2. Build the typed `RuntimeSettings` per profile only from the envelope:
    `load_mode`, `use_extra_bufts`, `kv_unified`, `n_ctx`, `n_batch`, `n_ubatch`,

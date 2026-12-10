@@ -18,16 +18,15 @@ deferred to R2+ Premium collection.
 ## Read first
 
 - [Agent protocol](../agent-protocol.md)
-- [Redaction contract](../../31-privacy-consent-and-legal-notices.md#312-redaction-on-the-device-before-storage)
 - [Capture window](../../09-data-architecture.md#capture-window)
 - [Prompt fit](../../33-r1-experiments.md#337-prompt-fit-for-the-storage-window-and-the-filter-limits)
   and [the measured run](../../33-r1-experiments.md#3319-the-run-of-2026-11-26)
-- [PRIV-01, PERF-07, BUDGET-04 and DEC-02](../../20-enforcement.md#203-gate-catalog)
+- [BUDGET-04 and DEC-02](../../20-enforcement.md#203-gate-catalog)
 
 ## Deliver
 
 **[2026-12-06, amended 2026-12-09 by ADR-0064 and 2026-12-10 by ADR-0067]**
-Steps 1 and 2 belong strictly to R2+ Premium redaction
+R2+ Premium redaction belongs to deferred tasks `027`–`029`
 ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md),
 [ADR-0058](../../adr/0058-premium-collection-and-training.md)); in R1 this
 card confirms or tunes the locked model-independent state/storage window

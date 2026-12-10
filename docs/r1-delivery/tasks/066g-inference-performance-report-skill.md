@@ -16,8 +16,9 @@ with excerpts of code where they show it.
 No other value from this repository enters a report.
 
 **[design choice]** Cards P03c, 066g and 066h give the product, inference
-and training repositories this skill right after each is created; the
-sites repository gets none ([task P01a](P01a-performance-reports-for-every-repository.md)).
+and training repositories this skill right after each is created; in R1
+bundled site plugins live inside `et/unpolar/unpolar` (`unpolar-sites` is
+deferred to R2+ and writes no performance record, [task P01a](P01a-performance-reports-for-every-repository.md)).
 The repository is created in task 066c. Its inline behavioral scenarios
 (`066g-bdd`) run directly inside this card's PR.
 
@@ -55,9 +56,11 @@ The repository is created in task 066c. Its inline behavioral scenarios
    validity, and the `bench/` results, each with its threshold. The
    envelope values of `contract/profiles.yaml` are settings, not results:
    Path names each budget-cited record the range added instead
-   (BUDGET-03, task P01a). The skill runs after `metrics-history` in the
-   pre-push skill order, so the entry exists. Until 069a writes the
-   history, the report has one row, `no record: no metrics history yet`.
+   (BUDGET-03, task P01a). The skill runs on its manual/weekly advisory cadence
+   (`PERF-12`, ADR-0064 decision 16; never blocking local `pre-push`), reading
+   the `docs/measurements/history/` entries written by `metrics-history`
+   (`069a`). Until `069a` writes the history, the report has one row,
+   `no record: no metrics history yet`.
 4. Add `make check-perf-reports`, which runs `unpolar-performance`'s
    `scripts/check_reports.py --covers unpolar-inference <HEAD> --source .`, as
    a manual/weekly advisory target (`PERF-12` per

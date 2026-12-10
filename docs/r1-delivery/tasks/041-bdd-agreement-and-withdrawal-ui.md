@@ -13,7 +13,7 @@ merged_into: "041"
 
 **[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that the
 merged task [041](041-agreement-and-withdrawal-ui.md) presents one agreement
-bound to the packaged documents, and that nothing collects under missing,
+bound to the packaged documents, and that nothing reads or filters under missing,
 declined, outdated or withdrawn authorization, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
@@ -43,15 +43,14 @@ tree and read authorization from the extension's native handler.
   opens, then the agreement is shown again and extension reading/filtering
   stays refused until the user accepts it.
 - **B5.** Given an accepted agreement and saved local filters/settings, when
-  the user withdraws, then reading/filtering stops immediately and nothing is
-  erased unless the user confirms local reset (task 041a).
+  the user withdraws, then reading/filtering stops immediately and local
+  filters/settings are not silently erased.
 - **B6.** Given the onboarding, when its site list and texts are read, then
   every site is on, no text claims anonymity, and zero controls or wording
   mention collection, marks, OK samples, redaction, personal models, imported
   sites, model import/rollback, exports, iCloud or Premium (ADR-0064 decision 15).
-- **B7.** Given the agreement withdrawn or outdated, when the app opens, then
-  the local-settings/filter reset control (task 041a) remains reachable without
-  a new acceptance while extension reading/filtering stays refused.
+- **B7.** *(Moved to task `041a`)* Local-settings/filter reset reachability on
+  withdrawn or outdated agreement is verified directly inside `041a`.
 - **B8.** Given the onboarding over a fixture catalog of two sites, when the
   user turns one off and continues, then the extension reports it `Off`
   with the other's switch still on, and the Safari access guidance names

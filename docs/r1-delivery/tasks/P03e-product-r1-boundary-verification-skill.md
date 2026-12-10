@@ -30,8 +30,9 @@ a dedicated verification skill wired into root `AGENTS.md`, matching
    `Doctor`, `Drive`, `Evidence`, `Cleanup`, `Helpers`; 4-H2 `features/*.md`;
    and a stdlib Python script `scripts/verify_r1_boundaries.py` with subcommands
    `doctor`, `r1-scope`, `arch-lock`, `guards`, and `all`, gracefully
-   reporting `not-yet-initialized` with exit `0` for paths not yet created
-   before tasks `008`/`018`):
+   reporting `not-yet-initialized` with exit `0` only for paths not yet
+   created before tasks `008`/`018` (`modules.yaml` R1 scope / `.appex`; note
+   `architecture.lock.json` and `docs/architecture/` already exist from `P01`)):
    - **R1-scope leak guard (`r1-scope`):** fail before push on any tracked
      first-party code, entitlement, or manifest containing forbidden R2/Premium
      constructs in R1 (`CloudKit`, `CKContainer`, `StoreKit`, `NLTagger` in app
@@ -39,7 +40,7 @@ a dedicated verification skill wired into root `AGENTS.md`, matching
      `App-Prefs:` private URLs, or `SQLITE_OPEN_WAL` in `.appex`).
    - **Read-only architecture lock check (`arch-lock`):** verify `docs/architecture/`
      matches `architecture.lock.json` cleanly via `tools/repo sync-architecture --check`
-     (once present from task `008`), failing on any direct hand edit inside
+     (created in `P01`), failing on any direct hand edit inside
      `docs/architecture/` ([ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)).
    - **Core invariant guards (`guards`):** check `FILTER-01` (no probability
      vs. threshold comparison outside `FilterGate.covers`), `DEV-01` (no device
@@ -57,7 +58,8 @@ Implement directly inside `P03e`'s PR using native tests (`pytest` / shell
 fixtures, no external Gherkin runner):
 
 - **B1.** Clean R1 working tree (including `not-yet-initialized` before
-  `008`/`018` add `docs/architecture/` or `.appex`) returns exit `0` and
+  `008`/`018` add `modules.yaml` R1 scope or `.appex`, while `arch-lock`
+  already passes against `P01`'s `architecture.lock.json`) returns exit `0` and
   `Overall: PASS (total_errors=0)`.
 - **B2.** Seeded negative proofs on disposable fixture copies: adding
   `import CloudKit`, `optional_host_permissions`, `MetricKit` in an `.appex`

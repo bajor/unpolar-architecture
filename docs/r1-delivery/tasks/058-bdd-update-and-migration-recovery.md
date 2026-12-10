@@ -58,7 +58,7 @@ Every behavioral check carries `@task-058`; B3 also carries
   synthetic filter text, when temp paths and logs are inspected, then no
   diagnostic log leaks filter text and no model is loaded during schema
   migration.
-- **A3.** Given monotonic `resetEpoch` / `FilterRevision` counters across a
+- **A3.** Given monotonic `previousRevision + 1` / `FilterRevision` counters across a
   restart and migration, when compared, then revision numbers never move
   backward.
 

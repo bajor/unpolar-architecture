@@ -7,7 +7,7 @@ status: Planned
 ---
 # 074. Ship the filter editor, the starter library and Try it
 
-**[design choice]** The user writes the questions; the app offers examples and shows what a filter does on their own rows before it is active.
+**[design choice]** The user writes the questions; the app offers examples and shows what a filter does on text they type or paste before it is active.
 
 ## Read first
 
@@ -108,7 +108,8 @@ status: Planned
 ## Verification and evidence
 
 Per-app UX and visual checks of task P10 and P12. Journeys: write a filter,
-preview it on pasted text, activate it and see the item covered; write a filter
+preview it on pasted text ("Try it"), and activate it (live Safari post dimming
+is verified in task `075`); write a filter
 for `x.com` and one for `instagram.com` (and verify `twitter.com` maps to
 `x.com`'s single canonical filter slot per ADR-0064 decision 13), find a second
 filter for `x.com` refused with the held filter named, then replace it and find

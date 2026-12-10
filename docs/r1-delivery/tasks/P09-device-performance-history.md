@@ -39,7 +39,9 @@ perf/engine branches (never blocking local `pre-push` or docs-only commits).
    evidence directories, and build digest. Each value carries the record
    fields of [task P01a](P01a-performance-reports-for-every-repository.md#terms). Capture
    and record the first physical baselines here on `floor-mobile` and
-   `floor-mac` using `018`'s runnable apps and `017a`'s approved device route.
+   `floor-mac` using `018`'s runnable apps and `017a`'s approved device route
+   (exporting `.appex` telemetry via `.xcresult` attachments or containing-app
+   `Documents/export/` + `devicectl ... --domain-type appDataContainer`).
    Keep device identifiers out.
    **[design choice, 2026-12-03 UTC]** Keep the record of a failing run
    too, and never delete or rewrite a record: a failure stays on record, as

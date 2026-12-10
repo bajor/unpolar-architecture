@@ -35,10 +35,13 @@ qualification never stall on Buildkite agent hosting.
    -showdestinations`, OS/SDK compatibility, pairing, Developer Mode, active
    GUI session, and exclusive per-device OS lockfile scheduling on the lab Mac.
 3. Verify the local pre-publication executor path under the approved agent user,
-   Confirming local runs acquire the shared per-device OS lockfile (which Buildkite
-   workers in `017b` will share) and approved kernel/process log collection
-   (`ledger_phys_footprint_peak`) without changing host privileges or personal
-   settings.
+   confirming local runs acquire the shared per-device OS lockfile (which Buildkite
+   workers in `017b` will share), approved kernel/process log collection
+   (`ledger_phys_footprint_peak`), and `.appex` telemetry export via `XCUITest`
+   attachments (`.xcresult`) or containing-app copy to `Documents/export/` +
+   `xcrun devicectl device copy from --domain-type appDataContainer` (avoiding
+   CoreDevice error `7000/11007` on `appGroupDataContainer`, `M-2026-12-09`)
+   without changing host privileges or personal settings.
 4. Use non-product platform canaries now; task 018 adds runnable app targets,
    task P09 locks the first local physical baseline, and task 017b separately
    qualifies self-hosted Buildkite `device-lab` and isolated `release` workers.

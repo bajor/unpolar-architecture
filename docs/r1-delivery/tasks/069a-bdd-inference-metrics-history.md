@@ -11,10 +11,12 @@ merged_into: "069a"
 
 **[inline behavioral spec, 2026-12-10 UTC]** Merged into card `069a` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `069a`'s PR rather than as a separate blocking PR.
 
-**[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that the
-merged task [069a](069a-inference-metrics-history.md) records the inference
-repository's metrics with the UTC time and the measured commit before every
-push, that HIST-01 fails a stale or unsourced entry, and that no entry
+**[user requirement, 2026-11-29 UTC; amended 2026-12-09 by ADR-0064]** Verify
+with behavioral tests that the merged task [069a](069a-inference-metrics-history.md)
+records the inference repository's metrics with the UTC time and the measured
+commit on `main`, `perf/*`, nightly and release runs (host-safe `make check`
+validates schema only; `make check-device-perf` enforces commit freshness for
+`HIST-01`), that `HIST-01` fails a stale or unsourced entry, and that no entry
 compares models or judges their quality, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
@@ -27,8 +29,10 @@ compares models or judges their quality, under the [inline test protocol](../bdd
 
 Every behavioral check carries `@task-069a`.
 
-- **B1.** Given a commit with no history entry naming it, when `make check`
-  runs, then HIST-01 fails naming the missing entry.
+- **B1.** Given a commit with no history entry naming it, when
+  `make check-device-perf` runs, then `HIST-01` fails naming the missing entry,
+  while host-safe `make check` still passes schema validation on existing
+  entries.
 - **B2.** Given a newest entry that names another commit, and separately one
   with a value that lacks its source or its threshold, when HIST-01 runs,
   then each fails naming the entry and the field.

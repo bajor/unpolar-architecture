@@ -34,16 +34,17 @@ Every behavioral check carries `@task-003`.
   looked up in the freshness contract, then it names a bounded mechanism, a
   gate and the task 023 experiment that closes it.
 - **B2.** Given disablement or withdrawal before dispatch, during processing
-  and before commit, when each interleaving is looked up, then it names the
-  deciding authority and the expected page behavior, and the native check
-  immediately before the capture commit decides last.
+  and before presentation, when each interleaving is looked up, then it names
+  the deciding authority and the expected page behavior, and the native check
+  immediately before applying a decision or dim decides last.
 - **B3.** Given cached browser state, when it is looked up as a source of
-  authorization, then it authorizes no durable write after the durable
-  authorization changed.
+  authorization, then it authorizes no reading, inference, or presentation
+  after the durable authorization changed.
 - **B4.** Given the refresh mechanisms, when each is read, then none relies
   on an app-to-page push, constant polling or an always-running app.
-- **B5.** Given stopping page extraction and preventing a durable write, when
-  both are looked up, then each has its own mechanism and its own gate.
+- **B5.** Given stopping page extraction and preventing stale inference or
+  dimming, when both are looked up, then each has its own mechanism and its own
+  gate.
 
 ## Architecture checks
 
@@ -60,7 +61,7 @@ Every behavioral check carries `@task-003`.
 
 On disposable branches:
 
-- Let cached background state authorize a capture commit: B3 fails.
+- Let cached background state authorize reading or dimming after withdrawal: B3 fails.
 - Add constant polling as a refresh mechanism: B4 fails.
 - Mark a Safari mechanism verified without a task 023 observation: A2 fails.
 

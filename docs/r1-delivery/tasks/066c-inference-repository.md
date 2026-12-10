@@ -33,21 +33,24 @@ status: Planned
 2. Configure its initial Buildkite pipeline on the existing `unpolar-inference`
    pipeline (`https://buildkite.com/bajor/unpolar-inference`, `provider: entire`,
    `Default cluster`, created 2026-12-10), targeting concrete `Default cluster`
-   hosted queue keys (e.g. `macos-26-medium`) for hosted macOS steps, including
+   hosted queue keys (`macos-26-medium`) for hosted macOS steps (and `device-lab`
+   `floor-mac` once `078`/`078a` add Metal `decisions check`), including
    the step that tags a contract version when a `contract/VERSION` raise merges
    to `main` (tasks `078`/`078a` wire the self-hosted `device-lab` queue and
    per-device concurrency locks after `017a`/`017b`).
 3. Qualify `swift package resolve` and `xcodebuild -resolvePackageDependencies`
-   against `et/unpolar/unpolar-inference` over `entire://` under both the
-   local developer environment and Xcode/Buildkite `macos` sanitized `PATH`
-   ([ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md));
-   verify read/write `gh release` access against the existing public GitHub
-   release repository `github.com/bajor/unpolar-inference-releases` (used by
-   `069` for XCFramework binaries and `078b` for mirrored release tags).
+   with the public HTTPS release mirror `github.com/bajor/unpolar-inference-releases`
+   as the **primary** SwiftPM source for `DecisionKit` (so OSS clones `OSS-01`
+   and hosted `macos-26-medium` runners work without Entire auth; keep
+   `et/unpolar/unpolar-inference` `entire://` verified for local development,
+   [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)),
+   verify read/write `gh release` access against `github.com/bajor/unpolar-inference-releases`,
+   and include a Required Reason API `PrivacyInfo.xcprivacy` resource manifest
+   (`C617.1`, `35F9.1`, `NSPrivacyTracking = false`) in `DecisionKit`.
 4. Enforce the source-quality and hygiene gates of section 20.8 from the first
-   merge (`LINT-01` inline suppression bans, `SIZE-01`, `HYG-01`, `LIC-01`,
-   native Swift Testing `@Test` `BDD-01`), including `PURE-01` on
-   `DecisionContract` and `ModelAdmission`.
+   merge (`FMT-01`, `TYPE-01`, `LINT-01` inline suppression bans, `SIZE-01`,
+   `HYG-01`, `LIC-01`, native Swift Testing `@Test` `BDD-01`), including
+   `PURE-01` on `DecisionContract` and `ModelAdmission`.
 
 ## Verification and evidence
 
@@ -60,7 +63,7 @@ the repository depends on neither the product nor the training repository.
 
 ## Stop conditions
 
-This task needs the owner's explicit authorization to create a repository, like task P01. Do not copy product code or contracts into it, and do not add an engine before task 067.
+Verify the existing `et/unpolar/unpolar-inference` repository and remotes (authorize creation only if missing, unlike R2 `066b`). Do not copy product code or contracts into it, and do not add an engine before task 067.
 
 ## Acceptance
 

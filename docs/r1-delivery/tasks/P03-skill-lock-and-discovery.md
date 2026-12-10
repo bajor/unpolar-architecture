@@ -29,8 +29,10 @@ task 015 keeps the harness safeguards.
 ## Deliver
 
 1. Add `skills.lock.json`, `make skills-sync REF=<commit>` and
-   `tools/repo check-skills` (SKL-01) in `make check-fast`. The lock is a
-   protected path.
+   `tools/repo check-skills` (SKL-01) in `make check-fast`. Handle the
+   `github.com/bajor/skills` -> `bajor/agents` repository redirect (`git clone`
+   / HTTPS `-L`) and read skills from the `skills/<name>/` subdirectory. The
+   lock is a protected path.
 2. Vendor from `bajor/skills` the skills R1 uses (`create-verification-skill`,
    `maintain-verification-skill`, `simplicity-and-reuse` from task P00,
    `test-unit-review`, `statechart`, `typescript-best-practices`, and the

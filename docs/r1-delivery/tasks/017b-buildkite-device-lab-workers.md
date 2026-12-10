@@ -45,7 +45,15 @@ queues before CI `device-lab` runs (`078a`, `079`) and signed delivery (`P17`,
 - **B2 (Shared local/CI exclusion):** Starting a CI canary while the local
   OS lockfile is held blocks until the local holder exits cleanly.
 - **B3 (Signing worker separation):** The `release` worker exists separately
-  from PR execution queues (`linux`, `macos`, `device-lab`).
+  from PR execution queues (`linux-small`/`linux-medium`, `macos-26-medium`,
+  `device-lab`).
+- **A1 (Pipeline validation):** Buildkite YAML parses and passes
+  `validate_pipeline` (or local `buildkite-agent pipeline validate`).
+
+## Seeded deviations
+
+- Fall back to a simulator when `device: floor-mobile` is offline: **B1** fails.
+- Let a CI canary run concurrently with an active local `017a` OS lockfile: **B2** fails.
 
 ## Stop conditions
 

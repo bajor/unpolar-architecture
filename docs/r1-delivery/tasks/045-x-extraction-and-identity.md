@@ -24,16 +24,21 @@ status: Planned
    declarations ([ADR-0062](../../adr/0062-r1-bundles-x-and-instagram.md),
    [ADR-0064](../../adr/0064-architecture-review-hardening.md) decisions 13 and 16):
    - **X:** declare canonical domain alias `twitter.com -> x.com` (exposing one
-     filter slot instead of two) and match `https://x.com/*`,
-     `https://www.x.com/*`, `https://mobile.x.com/*` and `https://twitter.com/*`.
+     filter slot instead of two), match `https://x.com/*`,
+     `https://www.x.com/*`, `https://mobile.x.com/*` and `https://twitter.com/*`,
+     and explicitly emit `EmptyText` for valid media-only (image/video) posts
+     without text (skip without `Degraded`) vs `Degraded` only for structural
+     breakage.
    - **Instagram:** scope R1 strictly to Home feed and single-post permalinks
      (Explore/Profile grids stay idle, not `Degraded`; caption-only limits
      disclosed), handle obfuscated generated class names, truncated `... more`
      caption expansions (updating `contentRevision`) and ad/reel/carousel cards,
      and explicitly emit `EmptyText` for valid photo/video posts without a
      caption (skip without `Degraded`) vs `Degraded` only for structural breakage.
-2. Bound body-text extraction before constructing a large string. Exclude author,
-   handle, avatar, timestamp, engagement and unrelated thread/post fields.
+2. Bound body-text extraction before constructing a large string (`BUDGET-04`:
+   enforce `storage_char_limit: 1200` and `item_text_byte_cap: 2400` from
+   `perf/budgets.yaml` with explicit unit tests). Exclude author, handle,
+   avatar, timestamp, engagement and unrelated thread/post fields.
 3. Distinguish missing/ambiguous representation from supported empty text. Bind
    snapshots to stable source/session and content revisions without prohibited hashes.
 4. Supply presentation anchors for the host to dim and reveal the item. The

@@ -29,7 +29,9 @@ for pre-inference extraction and observation isolation.
    active filter on each canonical domain (`x.com`, `instagram.com`), prove
    bidirectional isolation: turning off, denying Safari access to, or degrading
    one site stops its work while the other continues to infer and dim when its
-   tab is active.
+   tab is active, and verify that revoking permissions / invalidating the
+   extension context (`Extension context invalidated`) synchronously strips
+   existing dimming (`fail-open`) on the affected page.
 3. Prove that global disablement or consent withdrawal immediately reveals
    dimmed items on both sites, invalidates pending presentation and prevents
    new inference.
@@ -41,7 +43,24 @@ for pre-inference extraction and observation isolation.
 Native Swift Testing, Vitest and XCUITest behavioral checks (`@task-050b`,
 `@REQ-REVEAL-PRECEDENCE`, `@REQ-SITE-CHOICE`, `@REQ-AGENCY`,
 `@REQ-LOCAL-INFERENCE`), SITE-01, SMK-01 and PERF-06 on distinct X and
-Instagram fixtures with identical local item IDs.
+Instagram fixtures with identical local item IDs:
+- **B1.** Given pending inference across X and Instagram, when background/native
+  termination or withdrawal occurs mid-flight, then stale replies never dim
+  another item, recycled DOM node, site, or session.
+- **B2.** Given both sites open with active filters, when one site is turned
+  off, denied Safari access, or degraded, then only that site stops and the
+  other continues inferring and dimming when active; invalidating the extension
+  context synchronously strips dimming (`fail-open`).
+- **B3.** Given global disablement or consent withdrawal, when applied, then
+  dimmed items on both sites immediately reveal and new inference stops.
+- **B4.** Given identical source-local item IDs on X and Instagram, when both
+  run, then decision cache and dim/reveal state never collide.
+
+## Seeded deviations
+
+- Allow a stale reply from an earlier activation or site to dim a recycled node: **B1** fails.
+- Leave items dimmed after `Extension context invalidated`: **B2** fails.
+- Key the decision cache without `siteId` so X and Instagram collide on identical local IDs: **B4** fails.
 
 ## Stop conditions
 

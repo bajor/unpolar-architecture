@@ -17,8 +17,9 @@ status: Planned
 
 ## Deliver
 
-1. Add maintained formatting/lint commands for source currently present and explicit
-   introduction points for later Swift/TypeScript targets. Pin parser grammars.
+1. Add maintained formatting (`FMT-01`: `swift-format`, Prettier, `ruff format --check`)
+   and lint commands for source currently present and explicit introduction points
+   for later Swift/TypeScript targets. Pin parser grammars.
 2. Implement SIZE-01 over owned hand-written files. Mark vendored third-party
    files `linguist-vendored` and generated files `linguist-generated` in
    `.gitattributes`, and add `.gitattributes` to

@@ -23,8 +23,9 @@ status: Planned
    message, the language rule, the zero-width-space neutralization of special
    tokens, the option codes and their single-token check at load, the float32
    readout of the code logits at the last position, the calibration temperatures,
-   and the `noul`, `choice` and `score` answers. Format-2 rules are pure
-   functions; the llama.cpp calls are an adapter.
+   the `noul`, `choice` and `score` answers, and deterministic state-token
+   capping (`BUDGET-04` / `DEC-02`) when dense Unicode exceeds `n_ctx`. Format-2
+   rules are pure functions; the llama.cpp calls are an adapter.
 2. Vendor the DEC-01 golden prompts from the pinned basal tag into
    `contract/basal-format2/` and add the
    special-token, Polish NFD and both-language cases.

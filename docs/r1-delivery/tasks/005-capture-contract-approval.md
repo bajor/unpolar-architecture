@@ -14,20 +14,18 @@ status: Planned
 - [Agent protocol](../agent-protocol.md)
 - [Capture window](../../09-data-architecture.md#capture-window)
 - [Feedback intent](../../02-product-business-architecture.md#collected-data-filters-and-the-single-feedback-action)
-- [Redaction](../../31-privacy-consent-and-legal-notices.md#312-redaction-on-the-device-before-storage)
 - [Migration rules](../../11-versioning-architecture.md#migration-protocol)
 
 ## Deliver
 
-**[2026-12-06, amended 2026-12-10]** Steps 1 and 2 wait with collection
-([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)); in R1 this card
+**[2026-12-06, amended 2026-12-10]** Former capture-hashing and redaction steps
+(1 and 2) are deferred to R2+ Premium collection (`027`–`029`,
+[ADR-0055](../../adr/0055-inference-only-until-dss-2027.md),
+[ADR-0058](../../adr/0058-premium-collection-and-training.md)); in R1 this card
 delivers steps 3 and 4.
 
-1. Reconcile capture-time representation/digest language and replay integrity
-   with the owner's no-capture-hashing rule. Specify a permitted comparison method;
-   do not assume that a content hash is harmless because it has another name.
-2. Specify the order and owners of extraction bounds, redaction, token cutting and
-   durable encoding. Keep profile identity stable and model-independent.
+1. *(Deferred to R2+ Premium)* Capture-time hashing and redaction/cutting order (`027`–`029`).
+2. *(Deferred to R2+ Premium)* Durable capture profile encoding (`027`–`029`).
 3. Separate decided R1 inference behavior from R2+ Premium collection
    measurements (deferred tasks 027 to 029). Keep R1 statuses and notices
    truthful about local inference only (no collection, sync or export).

@@ -21,8 +21,8 @@ status: Planned
 1. Declare the actual supported schema/message versions and fixture upgrade paths.
    For a first release, use explicit development fixtures, not invented prior customers.
 2. Exercise interrupted atomic revision-file upgrades (`FilterRevision`,
-   `DecisionSettings`, `UserPreferences`, `ConsentRecord`), app/extension
-   version boundaries, changed consent documents and the 5-field
+   `DecisionSettings`, `UserPreferences`, `DeviceSiteState`, `ConsentRecord`),
+   app/extension version boundaries, changed consent documents and the 5-field
    `PreparationStamp` of a bundled model after an update (verifying a routine
    app-build-only update stays `Usable` while a stamp-bound field change yields
    `NeedsPreparation` with toolbar badge, [ADR-0064](../../adr/0064-architecture-review-hardening.md)

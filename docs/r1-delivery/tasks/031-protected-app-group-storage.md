@@ -18,13 +18,19 @@ status: Planned
 
 ## Deliver
 
-1. Place sensitive R1 revisioned files (`ConsentRecord`, `UserPreferences`,
-   `FilterRevision`, `DecisionSettings`, `DeviceSiteState`, `PreparationStamp`)
-   in the platform App Group (`group.app.unpolar.shared` on iOS/iPadOS;
-   `$(TeamIdentifierPrefix)app.unpolar.shared` via `Info.plist` on macOS).
-   Apply `isExcludedFromBackup` (Time Machine exclusion verified on macOS) and
-   (on iOS/iPadOS) `NSFileProtectionComplete` to files, directories and every
-   temporary staging file used by atomic rename (ADR-0064 decision 10).
+1. Split the platform App Group (`group.app.unpolar.shared` on iOS/iPadOS;
+   `$(TeamIdentifierPrefix)app.unpolar.shared` in macOS `.entitlements`,
+   resolved at runtime via `SecTaskCopyValueForEntitlement`) into two distinct
+   subdirectories:
+   - `Sensitive/` (`NSFileProtectionComplete` on iOS/iPadOS on directories,
+     files, and atomic staging temp files) holding `ConsentRecord`,
+     `UserPreferences`, `FilterRevision`, `DecisionSettings`, `DeviceSiteState`,
+     and `PreparationStamp`.
+   - `RuntimeState/` (`NSFileProtectionCompleteUntilFirstUserAuthentication` on
+     iOS/iPadOS) holding solely the non-sensitive atomic in-flight crash marker
+     (card `076`), so screen locking never blocks marker cleanup.
+   Apply `isExcludedFromBackup` (Time Machine exclusion verified on macOS) to
+   both subdirectories (ADR-0064 decision 10).
 2. Define typed unavailable/locked/error outcomes. Do not fall back to app-private,
    caches, logs or a less-protected location when group access fails.
 3. Verify the native app and extension use the same logical store via real

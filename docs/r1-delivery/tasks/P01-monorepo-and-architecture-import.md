@@ -24,10 +24,10 @@ protection, and `unpolar-architecture` stays permanently alive without archival.
 
 - [P00 simplicity and reuse verification](P00-simplicity-and-reuse-verification.md):
   use its pinned upstream skill before creating this task's trail.
-- This task replaces task 006 and takes task 005's
-  repository-creation approval and foundation pins.
-- The owner's explicit authorization to create `et/unpolar/unpolar` and pin
-  `et/unpolar/unpolar-architecture`, recorded on the change.
+- This task replaces task 006 (independent of Group A's task 005 product-contract
+  approval, which joins the product DAG at task 008).
+- The owner's explicit authorization to verify/populate `et/unpolar/unpolar` and
+  pin `et/unpolar/unpolar-architecture`, recorded on the change.
 
 ## Deliver
 

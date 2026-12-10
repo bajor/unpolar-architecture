@@ -20,11 +20,14 @@ status: Planned
 ## Deliver
 
 1. Pin `DecisionKit` to the qualified release tag from task `078b` in
-   `Package.resolved` (via HTTPS `.binaryTarget` / `fetch-engine` per
-   [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)),
+   `Package.resolved` using the public HTTPS release mirror
+   `github.com/bajor/unpolar-inference-releases` as the primary SwiftPM source
+   (so OSS clones `OSS-01` and hosted `macos-26-medium` CI resolve without
+   Entire auth, [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)),
    add `tools/repo check-pins`, and wire `check-models` and `check-artifact` to
    run the pinned `decisions check` on the bundled defaults fetched by task
-   `071a` (`@REQ-MODEL-CHOICE` for R1 stock defaults + `@REQ-MODEL-ATOMIC`).
+   `071a` (`@REQ-MODEL-CHOICE` for R1 stock defaults + `@REQ-MODEL-ATOMIC`,
+   plus `BUDGET-04` bounds in `perf/budgets.yaml`).
    Add the `decision-engine` entries to `perf/memory-ledger.yaml` so PERF-03
    checks the pinned engine peak, and implement `PromptFitPort` over
    `DecisionKit`'s `vocab_only` tokenizer API (task 068) for `filter-settings`
@@ -32,23 +35,29 @@ status: Planned
 2. In `model-management`, provide `content-filtering`'s `InferencePort`
    exactly as [section 7](../../07-module-catalog-contracts.md#important-boundaries)
    defines it over the pinned `DecisionEngine`'s scoped prefix-session API
-   (`withPrefilledState(item) { session in ... session.ask(question) }`) on one
-   serial executor in the handler so `content-filtering` checks
-   `FilterGate.covers` after each question and exits early on the first match
-   (returning `Covered(by: FilterId, question: QuestionId, observations)`) while
-   reusing the prefilled state and asking at most 3 questions per item on
-   iOS/iPadOS and 9 on macOS ([ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)).
+   (`withPrefilledState(item, language:) { session in ... session.ask(question) }`,
+   supporting lazy per-language prefill caching for mixed EN+PL questions on a
+   diacritic-free post) on a process-wide `static let shared` singleton in
+   `SafariWebExtensionHandler` (`DecisionEngine`, LRU cache, serial executor,
+   `latestActivationToken`) so new `beginRequest(with:)` instances share
+   resident state and `content-filtering` checks `FilterGate.covers` after each
+   question and exits early on the first match (returning
+   `Covered(by: FilterId, question: QuestionId, observations)`) while reusing
+   the prefilled state and asking at most 3 questions per item on iOS/iPadOS
+   and 9 on macOS ([ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)).
    In the containing app ("Try it", task 074), unload the preview
    `DecisionEngine` on `scenePhase == .background` (iOS/iPadOS) or idle timeout
    (macOS). Key the LRU probability cache (bounded by entries and 2.0 MB) by
    item digest, question digest and model tuple hash, never the cover decision.
    Follow [active-tab scheduling](../../30-inference-placement.md#active-tab-scheduling)
-   and decouple cold model loading (`load_warmup_timeout_ms`, default 15,000 ms)
-   from per-post admission deadlines ([ADR-0064](../../adr/0064-architecture-review-hardening.md)
+   and handle `Activated` via a dedicated native `Warmup(token)` message whose
+   `NSExtensionContext` stays open up to `load_warmup_timeout_ms` (default
+   15,000 ms) during cold load (returning immediately when resident) so
+   iOS/iPadOS never suspends `.appex` mid-load ([ADR-0064](../../adr/0064-architecture-review-hardening.md)
    decision 5).
 3. Prepare in the containing app at launch through `ModelPreparation`, writing
    only the tiny 5-field `PreparationStamp` (no `OS build` or `app build
-   number`, ADR-0064 decision 11) into the App Group container while mapping
+   number`, ADR-0064 decision 11) into the App Group `Sensitive/` container while mapping
    bundled defaults read-only directly from `UnpolarBundledModel.framework`
    (task 071a, zero weight duplication). Populate task `041a`'s read-only
    **Legal & About** active-model provenance row from the active validated
@@ -57,8 +66,10 @@ status: Planned
    native handler compare the stamp with the build's engine constants before
    mapping: on `NeedsPreparation` map nothing, dim nothing, and return
    `Unavailable(needsPreparation)` so the `platform/web-extension` background
-   script sets the Safari toolbar badge via `browser.action.setBadgeText(...)`
-   asking the user to open the app (cleared once `ModelReadiness` is `ready`).
+   script sets the short Safari toolbar badge (`"!"` via
+   `browser.action.setBadgeText({ text: "!" })`) and renders the full
+   `Paused(needsPreparation)` prompt to open the app inside the extension popup
+   (cleared once `ModelReadiness` is `ready`).
 
 ## Verification and evidence
 

@@ -22,7 +22,7 @@ status: Planned
 
 1. Bundle the Public Suffix List snapshot at the commit `licenses.yaml` pins
    (unmodified) and build canonical `RegistrableDomain` on it in
-   `filter-settings` (`Tests/test_psl.txt` at the pinned commit passes).
+   `filter-settings` (`tests/test_psl.txt` at the pinned commit passes).
    Model `FilterRevision` in `filter-settings` as one immutable map from
    canonical `RegistrableDomain` to at most one `DomainFilter` (`FilterId`,
    domain, active flag, origin, and an ordered list of 1–3 `QuestionDefinition`s
@@ -33,8 +33,8 @@ status: Planned
    exact prompt-token fit against the device's active tokenizer and `n_ctx`
    supplied via `PromptFitPort` ([ADR-0064](../../adr/0064-architecture-review-hardening.md)
    decision 6; rejecting drafts leaving fewer than `min_post_token_allowance`
-   = `512` `pico-t` tokens from `perf/budgets.yaml` for the post state while
-   accepting fitting drafts). Reject the whole command without a
+   = `600` `pico-t` tokens from `perf/budgets.yaml` for the post state while
+   accepting fitting drafts, enforcing `BUDGET-04`). Reject the whole command without a
    partial revision if any question is invalid. Implement all
    `FilterTransition` commands and persist `FilterRevision` through task 030's
    protected atomic `NSFileCoordinator` + rename file store (non-printable

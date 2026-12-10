@@ -53,12 +53,13 @@ Task 078a waits for this card.
    reason. It is a noise band, not a budget.
 2. Follow `create-verification-skill` once to write
    `.agents/skills/metrics-history/SKILL.md`: run the host/device commands that
-   produce the metrics, append the entry, and commit both `docs/measurements/history/`
-   and regenerated `docs/measurements/charts/` cleanly in `perf/*` / measurement
-   commits or on Buildkite `device-lab` runs for `main` / nightly / release (never
-   failing host-only local `pre-push` on missing physical devices or working-tree
-   HEAD mismatch). A metric that cannot be measured on an unavailable device in
-   an explicit measurement run is recorded as blocked, never invented.
+   produce the metrics, append the entry, and commit `docs/measurements/history/`
+   cleanly in `perf/*` / measurement commits or on Buildkite `device-lab` runs
+   for `main` / nightly / release (task `078a` later adds `docs/measurements/charts/`,
+   never failing host-only local `pre-push` on missing physical devices or
+   working-tree HEAD mismatch). A metric that cannot be measured on an
+   unavailable device in an explicit measurement run is recorded as blocked,
+   never invented.
 3. Keep `make check` host-safe for local `pre-push` (validate schema and fields of
    any existing `docs/measurements/history/` entries without requiring every local
    commit to hold a fresh entry on `pre-push`), and put commit-freshness `HIST-01`

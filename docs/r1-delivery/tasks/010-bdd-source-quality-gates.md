@@ -54,7 +54,8 @@ Every behavioral check carries `@task-010` and runs on fixture files; B4 also ca
   or `ponytail` / FFI safety comments, when `make check-fast` runs, then `LINT-01`
   accepts them, while an inline suppression (`# noqa`, `# type: ignore`,
   `swiftlint:disable`, `eslint-disable`) fails `LINT-01`
-  ([section 20.5](../../20-enforcement.md#205-zero-comment-rule-cmt-01)).
+  ([section 20.5](../../20-enforcement.md#205-zero-comment-rule-cmt-01),
+  where `LINT-01` replaces retired `CMT-01`).
 - **A3.** Given a diff that loosens the lint configuration, when the
   protected-path policy check runs on it, then it reports the configuration
   file as protected (POL-01).

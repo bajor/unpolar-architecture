@@ -30,9 +30,10 @@ change.
 **[design choice]** This card gives `unpolar-performance` one performance
 chain per repository; cards P03c, 066g and 066h then give the product,
 inference and training repositories their `perf-report` skills right after
-each is created. The sites repository gets no chain: it writes no
-performance record, and the plugins it publishes are measured in the product
-that pins them, by PERF-04's byte caps on the built extension and by the
+each is created. For R1, bundled site plugins live inside `et/unpolar/unpolar`
+(separate `unpolar-sites` is deferred to R2+, ADR-0064); a sites repository
+writes no performance record anyway, and plugins are measured in the product
+that pins or bundles them, by PERF-04's byte caps on the built extension and by the
 `perf-check` workloads that run them. The architecture repository gets no
 chain either: it measures nothing, and its limits are explained on the same
 site by its `refresh-limits` skill. Card P03c runs after P01a, and 066g and
@@ -43,7 +44,7 @@ inline `-bdd` spec directly inside its own PR per ADR-0064).
 
 **[design choice]**
 
-- **Performance record**: a file whose values a chain cites. `check.py`
+- **Performance record**: a file whose values a chain cites. `scripts/check_reports.py`
   maps each repository to its records; no repository declares them:
   - `unpolar`: every record under `performance/measurements/` (PERF-09 and
     PERF-10, [task P09](P09-device-performance-history.md));
@@ -57,8 +58,8 @@ inline `-bdd` spec directly inside its own PR per ADR-0064).
   names it.
 - A value that no record in the checkout holds, such as PERF-04's byte
   sizes, PERF-07's host timings or a nightly or release run kept only in
-  Buildkite, is not in a report: the pre-push hook can cite only what the
-  checkout holds.
+  Buildkite, is not in a report: advisory/weekly `perf-report` (`PERF-12`,
+  ADR-0064 decision 16) cites only what the checkout holds.
 - **Value**: a measured statistic of a metric, such as a p95 latency or a
   kernel peak; not a raw sample, a version, a digest, or a budget or
   envelope setting.
@@ -156,9 +157,9 @@ In `github.com/bajor/unpolar-performance`:
    these sections, in this order, and no other:
    - `## Path`: at most 8 tagged bullets that tell, in the order it
      happened, what the range did to performance and why, citing commits
-     and row IDs, naming any pin the range moved (the sites package or the
-     inference tag) and every budget-cited record the range added; or
-     "None".
+     and row IDs, naming any pin the range moved (`DecisionKit` tag, or
+     sites package once extracted in R2+) and every budget-cited record the
+     range added; or "None".
    - `## Changes`: every commit of the range, oldest first: its short SHA,
      its subject and its Entire checkpoint ID when it has one; what it
      changed and why, from its message, diff and checkpoint, tagged
@@ -248,6 +249,12 @@ In `github.com/bajor/unpolar-performance`:
    record is missing or holds other values; or Path does not name a
    budget-cited record the range added. `make check` runs it over every
    chain, so the site's CI runs it before publishing.
+6. **Per-repo sync metadata (`data/meta.json`).** Add an optional map
+   `source_commits` alongside `source_commit` (which remains
+   `unpolar-architecture`'s SHA for backward compatibility) so `unpolar`
+   (`P03d`) and `unpolar-inference` (`066i`) record and check their own
+   repo-local synced commit SHAs without resolving an `unpolar-architecture`
+   SHA in their git histories.
 
 ## Verification and evidence
 

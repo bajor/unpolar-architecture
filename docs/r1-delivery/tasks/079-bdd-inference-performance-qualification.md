@@ -31,10 +31,12 @@ Every behavioral check carries `@task-079` and `@REQ-EFFICIENCY`; B1 also carrie
 
 - **B1.** Given the product's handler with the pinned engine on `floor-mobile`
   and `floor-mac` (ADR-0065), when PERF-01 runs with 1 and 3 questions on
-  `floor-mobile` and 1, 3 and 9 questions on `floor-mac` (ADR-0066) at the
-  longest allowed question and answers and states at the storage window and at
-  the median length, then every case passes under section 29.8's repetition
-  rules (`@device`).
+  `floor-mobile` and 1, 3 and 9 questions on `floor-mac` (ADR-0066) at both
+  typical (~60–80-token) questions and the longest allowed 5-answer Polish
+  question/answers with states at the storage window (`1,200` chars) and at the
+  median length, then every `PERF-01` memory/completion case passes under
+  section 29.8's repetition rules and the 3×313-token worst-case headroom or
+  overrun is recorded (`@device`).
 - **B2.** Given a separate `300 s` scroll session on X and Instagram on
   `floor-mobile` and `floor-mac`, plus a sustained `2,100 s` (35 min)
   continuous battery-drain run ([section 33.8](../../33-r1-experiments.md#338-energy-of-a-sustained-inference-session)),
@@ -48,7 +50,9 @@ Every behavioral check carries `@task-079` and `@REQ-EFFICIENCY`; B1 also carrie
   `floor-mobile` and `floor-mac`, then the newest record of each device holds
   the required question-count rows (`1, 3` mobile; `1, 3, 9` Mac, ADR-0066)
   for the measured commit, and the maximum-question row (`3` mobile, `9` Mac)
-  stays within 5,000 ms (`@device`).
+  for the scroll sessions and typical (~60–80-token) load stays within
+  5,000 ms (while synthetic 3×313-token PL worst-case runs are recorded
+  diagnostically, `@device`).
 - **B4.** Given a run whose energy figure from the human Power Profiler
   review is missing or inconclusive, when the run ends, then the result is
   blocked, not passed, and no energy figure comes from host timing

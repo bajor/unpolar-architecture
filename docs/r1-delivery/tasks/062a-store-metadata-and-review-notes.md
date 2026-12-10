@@ -47,7 +47,22 @@ EN/PL listings and step-by-step App Review Notes prevent avoidable Guideline
 Native check (`@task-062a`, `@REQ-INFORMED-CONSENT`, `@REQ-FREE`,
 `@REQ-NO-COLLECTION`) verifies that store metadata and review notes match the
 shipped R1 scope, link the live Privacy Policy URL from task 061a, contain zero
-forbidden R2/Premium claims and use only synthetic screenshot fixtures.
+forbidden R2/Premium claims and use only synthetic screenshot fixtures:
+- **B1.** Given EN/PL App Store Connect metadata under `platform/apple/shared/store/`,
+  when scanned, then it links task `061a`'s live Privacy Policy URL and
+  mentions zero collection, iCloud sync, model import, training, or Premium.
+- **B2.** Given committed light/dark EN/PL screenshots, when inspected, then
+  only synthetic fixtures appear with zero real user handles or third-party posts.
+- **B3.** Given App Review Notes, when checked, then they document offline
+  `"Try it"` verification first, Safari setup, bundled ~576/812 MB open-weights
+  explanation, and zero account/login requirement.
+- **A1.** Given `verify-r1-boundaries`, when run over store metadata, then zero
+  R2-only keywords or links appear.
+
+## Seeded deviations
+
+- Mention iCloud sync, collection, or Premium features in EN/PL release notes: **B1** fails.
+- Omit offline `"Try it"` instructions from App Review Notes: **B3** fails.
 
 ## Stop conditions
 

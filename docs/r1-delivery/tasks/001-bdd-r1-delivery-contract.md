@@ -15,7 +15,7 @@ merged_into: "001"
 merged task [001](001-r1-delivery-contract.md) left one R1 contract in which
 every obligation has an owner, an acceptance case, a gate and a task, and
 which lets no partial build count as R1, under the [inline test protocol](../bdd-follow-ups.md). The task changed documents only,
-so every check reads `docs/architecture/` at the commit under test.
+so every check reads `docs/` at the commit under test.
 
 ## Read first
 
@@ -48,7 +48,7 @@ Every behavioral check carries `@task-001`.
 
 ## Architecture checks
 
-- **A1.** Given the commit under test, when `make check-fast` runs its
+- **A1.** Given the commit under test, when `verify-unpolar-architecture` (`verify_architecture.py all`) runs its
   documentation checks, then no link, anchor or REQ reference is broken.
 - **A2.** Given each gate the contract names, when it is looked up in the
   catalog of section 20.3, then it exists there with a command and a stage.

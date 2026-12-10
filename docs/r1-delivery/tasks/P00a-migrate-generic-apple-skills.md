@@ -41,6 +41,13 @@ Verify directly inside the `github.com/bajor/skills` PR (`B*` / `A*`):
   device UDIDs or unpolar budget files.
 - **B3 (Official tooling):** Commands in the four skills use only official
   Apple tools and pass `bajor/skills`'s own checks.
+- **A1 (No local or legacy path leaks):** None of the migrated skills retains
+  machine-local paths or `bajor/tools-configs` draft links.
+
+## Seeded deviations
+
+- Omit `catalog.json` provenance or license metadata for one skill: **B1** fails.
+- Reference an unpolar-specific module path or UDID inside a generic skill: **B2** fails.
 
 ## Stop conditions
 

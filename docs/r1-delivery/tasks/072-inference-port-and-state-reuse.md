@@ -20,13 +20,16 @@ status: Planned
 
 1. Implement the `DecisionEngine` interface on `BasalRuntime`: load a prepared
    tuple within its envelope, expose a scoped prefix-session API
-   (`withPrefilledState(item) { session in ... session.ask(question) }`) on one
-   serial session (one load or one item at a time, one sequence per
-   `llama_decode`) so the caller (`content-filtering`) can evaluate
+   (`withPrefilledState(item, language:) { session in ... session.ask(question) }`,
+   or lazy per-language prefix caching inside the session: at most 2 prefills
+   when a diacritic-free post meets mixed EN+PL questions and 1 prefill
+   otherwise) on one serial session (one load or one item at a time, one
+   sequence per `llama_decode`) so the caller (`content-filtering`) can evaluate
    `FilterGate.covers` after each question and exit early on the first match
    without re-prefilling the item state and while keeping `DecisionKit`
    policy-free ([ADR-0066](../../adr/0066-three-ios-nine-macos-questions.md)),
-   report the footprint, and unload.
+   enforce `BUDGET-04` / `DEC-02` deterministic state-token capping when dense
+   Unicode exceeds `n_ctx`, report the footprint, and unload.
 2. Decode the template, system message and state once per item and continue each
    question from it by copying the sequence (`llama_memory_seq_cp`); fall back
    to decoding each prompt whole when a model does not support it.

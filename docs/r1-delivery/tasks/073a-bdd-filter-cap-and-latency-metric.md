@@ -65,7 +65,8 @@ Every behavioral check carries `@task-073a`; B1 and B2 also carry
   policy runs on it, then the build waits for a maintainer
   ([section 20.4](../../20-enforcement.md#204-protected-paths)).
 - **A2.** Given two records for the exact code in `performance/measurements/`,
-  an older one with the one-filter row and a newer one without it, when the
+  an older one with all required rows (`1, 3` on `floor-mobile`; `1, 3, 9` on
+  `floor-mac`) and a newer one missing a required row, when the
   check runs, then it fails, because PERF-10 reads the newest record of the
   history task P09 created.
 - **A3.** Given the bundled snapshot, when LIC-01 runs, then it is
@@ -80,7 +81,7 @@ On disposable branches:
 
 - Read the snapshot without its private section: B1 fails.
 - Record each pattern's host as its domain in `gen-sites`: B2 fails.
-- Let a record without the one-filter row pass: B4 fails.
+- Let a record missing a required question row (`1, 3` mobile; `1, 3, 9` Mac) pass: B4 fails.
 - Drop the PERF-10 step from the generated steps: B6 fails.
 - Remove the snapshot's entry from `licenses.yaml`: A3 fails.
 

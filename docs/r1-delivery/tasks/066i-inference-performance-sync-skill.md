@@ -44,7 +44,12 @@ other R1 card waits on `066i`.
      or `UNPOLAR_PERFORMANCE_REPO`), detects any committed or working-tree
      change in watched paths (handling pre-`066a`/`069a` missing files
      gracefully as `not-yet-initialized` with exit `0` when none exist yet)
-     since `unpolar-performance`'s `data/meta.json` `source_commit`, checks
+     relative to `unpolar-performance`'s `data/meta.json`
+     `source_commits["unpolar-inference"]` (falling back to `origin/main..HEAD`
+     + working tree plus `contract/profiles.yaml` / `data/progress.json`
+     value parity when `source_commits["unpolar-inference"]` is not yet
+     seeded, never attempting `git diff` against `unpolar-architecture`'s
+     `source_commit`), checks
      engine cap and optimization parity (`contract/profiles.yaml` bounds when
      present vs. `unpolar-performance` `src/` and `data/progress.json`), runs
      `make check` in `unpolar-performance`, and fails non-zero before push if

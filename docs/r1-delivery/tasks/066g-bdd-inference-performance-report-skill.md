@@ -47,8 +47,9 @@ the Buildkite build does not.
 - **B7.** Given a range of three commits in which one slows a `bench/`
   result past its threshold, when the skill records it, then `## Changes`
   names all three commits, and the regression write-up names that commit,
-  shows its hunk, tags Why **[interpretation]** and gives the commands that
-  reproduce it.
+  shows its hunk, takes Why from the record's `cause` tagged **[verified]**
+  (any supplemental diff explanation tagged **[interpretation]**) and gives
+  the commands that reproduce it.
 
 ## Architecture checks
 

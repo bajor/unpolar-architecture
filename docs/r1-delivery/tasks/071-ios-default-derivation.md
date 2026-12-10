@@ -70,7 +70,7 @@ earlier 0.320 (Polish) / 0.384 (English) global-rank baseline.
 
 ## Stop conditions
 
-Do not present the corpus divergence as within tolerance, and do not train anything here. If the artifact misses the iPhone budgets, stop: a distilled student needs a product-owner decision.
+Do not present the corpus divergence as within tolerance, and do not train anything here. If the artifact misses the required mobile floor (`iPad Air M3`, ADR-0065) budgets, stop: a distilled student needs a product-owner decision.
 
 ## Acceptance
 

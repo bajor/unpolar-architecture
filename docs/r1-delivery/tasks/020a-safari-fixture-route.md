@@ -19,8 +19,10 @@ status: Planned
 ## Deliver
 
 1. Qualify a signed test configuration with a controlled isolated-network fixture
-   host, test catalog/manifest and synthetic pages. Reuse native build tooling;
-   keep fixture declarations owned as test inputs, not live plugin/site entries.
+   host, test catalog/manifest (including `"storage"` permission for
+   trusted-context `browser.storage.session`) and synthetic pages. Reuse native
+   build tooling; keep fixture declarations owned as test inputs, not live
+   plugin/site entries.
 2. Demonstrate an inert test content script on that host using the task-019 bundle.
    Native bridge/capture behavior comes later. Do not invent production consent,
    real-site permissions, a personal-account dependency or a general proxy service.

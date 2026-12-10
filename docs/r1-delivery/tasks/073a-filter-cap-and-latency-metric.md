@@ -45,7 +45,8 @@ metric with a gate (`PERF-10`), not an assumption.
 `RegistrableDomain` passes every case of the list's `tests/test_psl.txt` at
 the pinned commit; a seeded catalog whose pattern names `www.example.com`
 with the domain `www.example.com` fails `gen-sites`; a history record
-without the one-filter row fails PERF-10 and names the device; with a
+without all required question rows (`1, 3` on `floor-mobile`; `1, 3, 9` on
+`floor-mac`) fails PERF-10 and names the device and missing row; with a
 fixture budget marked `unmeasured: true`, a seeded over-budget row fails;
 the FILTER-02 property tests of task 073 reject a second filter for
 `example.com` added from `www.example.com`.

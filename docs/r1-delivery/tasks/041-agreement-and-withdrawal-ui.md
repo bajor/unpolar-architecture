@@ -25,8 +25,9 @@ status: Planned
    texts accessibly with one initially unticked acceptance control bound to
    their exact digests.
 2. Compose existing consent transitions for first use, changed documents and
-   withdrawal. Withdrawal erases nothing implicitly; task 002's deletion path
-   waits with collection ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)).
+   withdrawal. Withdrawal erases nothing implicitly; local settings/filter reset
+   is handled separately in task `041a`, while R2+ collected-row deletion waits
+   with collection ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)).
 3. Ask no collection question: collection waits for the release after the
    talk ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)). Show the generated all-on site onboarding, where the user
    turns off any site, and qualified Safari access guidance. Explain that the

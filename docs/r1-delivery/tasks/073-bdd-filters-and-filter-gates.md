@@ -60,7 +60,7 @@ carry `@REQ-AGENCY`.
   thresholds of 0.00, 1.00 and 0.83, and a question or an answer holding a
   Cyrillic letter, a Han character or an emoji outside the English and Polish
   filter character set of ADR-0053, when each is built into the
-  `FilterDefinition` of an `AddFilter` command, then the construction is
+  `QuestionDefinition` of an `AddFilter` command, then the construction is
   refused naming its limit, and the filter revision is unchanged. A realistic
   max-length draft that fits the active model's `n_ctx` via `PromptFitPort` is
   accepted, while an adversarial Polish-diacritic draft whose rendered tokens
@@ -73,9 +73,10 @@ carry `@REQ-AGENCY`.
   `x.com` filter's questions with the request's site, canonical domain,
   profile, artifact identity and context revision, and for a page on
   `instagram.com` no request.
-- **B8.** Given a filter with the answers yes, no and maybe that hides on
-  maybe, when an `EditFilter` command moves maybe to the first place and
-  changes its text, then that answer is still the only hiding answer.
+- **B8.** Given a `DomainFilter` with the answers yes, no and maybe that hides on
+  maybe, when an `EditFilter` (`QuestionDefinition`) or `EditQuestion` command
+  moves maybe to the first place and changes its text, then that answer is still
+  the only hiding answer.
 - **B9.** Given an item decided through task 072a's `InferencePort`, when the
   same item and filter are requested again with the same model tuple, then the
   cache answers with no engine call; with another tuple, the engine is asked.

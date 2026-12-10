@@ -179,7 +179,7 @@ Legend: --> call or message; [ ] component; { } platform-specific part;
   OS/selector updates never pause filtering, while engine/model/`n_ubatch`
   changes revalidate. Mismatch yields `Unavailable(needsPreparation)`: the native
   `SafariWebExtensionHandler` dims nothing and returns the typed error, and the
-  `Platform/web-extension` background script sets a short Safari toolbar badge
+  `platform/web-extension` background script sets a short Safari toolbar badge
   (`"!"` via `browser.action.setBadgeText({ text: "!" })`) and shows the full
   `Paused(needsPreparation)` prompt to open unpolar in the extension popup;
   handler never prepares itself (cold pico load 4.9 s **[measured]**, 30.6).

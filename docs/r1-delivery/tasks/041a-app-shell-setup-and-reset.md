@@ -51,7 +51,7 @@ all local filters and settings.
    item 2 and [section 9](../../09-data-architecture.md#retention-policy)) that
    atomically deletes all device-local `FilterRevision`, `DecisionSettings`,
    `UserPreferences` and `DeviceSiteState` files in the App Group container
-   and advances a monotonic persisted `resetEpoch` (or `previousRevision + 1`,
+   and advances persisted revision counters monotonically (`previousRevision + 1`,
    never resetting revision counters back to `0` so live extension caches
    cannot treat post-reset state as older/equal) without touching the consent
    record unless the user separately withdraws.
@@ -60,13 +60,24 @@ all local filters and settings.
 
 Native Swift Testing (`@Test`) and XCUITest behavioral checks (`@task-041a`,
 `@REQ-INFORMED-CONSENT`, `@REQ-AGENCY`, `@REQ-SENSITIVE-BY-DEFAULT`):
-- Fresh launch shows agreement first; after acceptance, shows the platform's
-  Safari setup guide, model-prep state and empty-filter handoff.
-- No private URL scheme (`App-Prefs:`, `prefs:`) exists in iOS/iPadOS source.
-- Confirming local reset removes all device-local filter/settings files from the
-  App Group container, advances the persisted monotonic `previousRevision + 1` /
-  `resetEpoch`, restores defaults cleanly across app and extension restart, and
-  remains reachable even after agreement withdrawal (task 041).
+- **B1.** Given a fresh install, when the user accepts the agreement, then the
+  shell displays the platform's Safari setup guide, model-preparation state,
+  and empty-filter handoff.
+- **B2.** Given the user withdraws or holds an outdated agreement, when the app
+  opens, then the local-settings/filter reset control remains reachable without
+  a new acceptance while extension reading/filtering stays refused.
+- **B3.** Given saved filters and settings, when the user confirms local reset,
+  then all device-local filter/settings files are deleted from the App Group
+  container, monotonic `previousRevision + 1` counters advance, and defaults
+  restore cleanly across app and extension restart.
+- **A1.** Given iOS/iPadOS source files under `platform/apple/`, when scanned,
+  then zero private URL schemes (`App-Prefs:`, `prefs:`) exist.
+
+## Seeded deviations
+
+- Resetting revision counters back to `0` after local reset: **B3** fails.
+- Hiding or blocking the local-reset control after agreement withdrawal: **B2** fails.
+- Using `App-Prefs:` or `prefs:` in iOS/iPadOS source: **A1** fails.
 
 ## Stop conditions
 

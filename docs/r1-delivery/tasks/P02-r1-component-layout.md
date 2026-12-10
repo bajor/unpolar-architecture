@@ -65,10 +65,10 @@ architecture, so later tasks can give each one its own checks and changelog.
    `features/content-filtering/sites/`
    ([ADR-0064](../../adr/0064-architecture-review-hardening.md)). `model-management`
    is laid out here so group I (task 072a) consumes an existing owned module.
-4. Add `modules.yaml` with protected `target_release: R1` and one entry per
-   folder above, with empty `depends_on` and `requirements` until code exists.
-   `docs/architecture/` stays in the `docs` module; `tools/repo/` and the other
-   root files stay in the `root` set of section 5.4.
+4. Add `modules.yaml` with protected `target_tier: Free`, `target_release: R1`
+   and one entry per folder above, with empty `depends_on` and `requirements`
+   until code exists. `docs/architecture/` stays in the `docs` module;
+   `tools/repo/` and the other root files stay in the `root` set of section 5.4.
 5. Implement OWN-01 in `tools/repo` and run it in `make check-fast`. Task 008
    extends this registry with schema, release-scope and OSS-01 validation.
 
@@ -87,7 +87,7 @@ the architecture does not name needs an architecture change first.
 
 - Every folder in the table exists with a concise `AGENTS.md` (no root
   `AGENTS.md` duplication), and `modules.yaml` lists exactly these modules
-  with `target_release: R1`.
+  with `target_tier: Free` and `target_release: R1`.
 - OWN-01 fails on the two seeded cases, locally and in Buildkite, and passes on
   the clean layout.
 - The platform folders contain no source code, and no folder holds training code.

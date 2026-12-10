@@ -62,9 +62,10 @@ Every behavioral check carries `@task-071`; B1 to B3 also carry `@REQ-ONE-TRAINI
 - **A1.** Given the derivation record, when its lineage is read, then it
   names stock pico as the parent with the recipe and record digests and no
   training dataset (MODEL-04, REQ-BASAL-MODELS).
-- **A2.** Given a fixture that passes a gold-answer field to the
-  `DerivationRun` input type, when the type check runs, then it fails, so
-  nothing is trained here (MODEL-04).
+- **A2.** Given a fixture that passes a dataset or gold-answer field to the
+  `decisions derive` / `DecisionContract` derivation input or record, when the
+  type check (`TYPE-01`) and `decisions check` run, then both fail, so nothing
+  is trained here (MODEL-04).
 
 ## Seeded deviations
 
@@ -72,7 +73,8 @@ On disposable branches:
 
 - Keep one token more than the rule of section 8.10 allows: B2 fails.
 - Label the corpus divergence as within tolerance: B4 fails.
-- Add a gold-answer field to `DerivationRun`: A2 fails.
+- Add a dataset or gold-answer field to the `decisions derive` /
+  `DecisionContract` derivation input or record: A2 fails.
 
 ## Acceptance
 

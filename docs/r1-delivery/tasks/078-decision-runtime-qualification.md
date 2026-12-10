@@ -29,7 +29,14 @@ status: Planned
    floor Mac), with a fresh process per case and three consecutive completions
    per shape. On the floor Mac run every case on the Metal build and on the CPU
    reference build, with the GPU-execution, peak and wired-memory, latency and
-   agreement checks of [section 30.4](../../30-inference-placement.md#the-metal-build-in-the-safari-handler).
+   agreement checks of [section 30.4](../../30-inference-placement.md#the-metal-build-in-the-safari-handler),
+   and explicitly verify inside the **sandboxed macOS `.appex`**
+   (`com.apple.security.app-sandbox = true`) that `MTLCreateSystemDefaultDevice()`
+   + `newLibraryWithSource:` succeeds and warm shader-cache restarts stay
+   `< 500 ms` (with a precompiled `.metallib` in `LlamaRuntime.xcframework`
+   as Plan B if sandbox shader compilation or caching fails). Export `.appex`
+   telemetry via `.xcresult` attachments or containing-app `Documents/export/`
+   + `devicectl ... --domain-type appDataContainer` (never `appGroupDataContainer`).
 2. Record the footprint by step (including `incremental_load_reservation_bytes`
    = `handler_peak - idle_handler_baseline`), the kernel peak, per-item latency
    with 0, 1 and 3 questions on `floor-mobile` and 0, 1, 3 and 9 questions on

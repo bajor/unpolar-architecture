@@ -14,7 +14,7 @@ status: Planned
 - [Agent protocol](../agent-protocol.md)
 - [Sensitive data boundary](../../31-privacy-consent-and-legal-notices.md#sensitive-by-default)
 - [Persistence/egress policy](../../09-data-architecture.md#persistence-and-egress-policy)
-- [PRIV-01, PRIV-03 and SEC-01](../../20-enforcement.md#203-gate-catalog)
+- [PRIV-03 and SEC-01](../../20-enforcement.md#203-gate-catalog)
 
 ## Deliver
 
@@ -34,8 +34,8 @@ status: Planned
 3. Observe product-originated network traffic separately from normal website loading.
    Include agreement, settings and the filter editor. R1 has no model download
    and no iCloud sync ([ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md)), so the audit expects no
-   product-originated traffic, and any it observes fails (SEC-01, SEC-02,
-   PRIV-03). Check that the archive's entitlements name no iCloud or
+   product-originated traffic, and any it observes fails (`SEC-01`, `REL-01`,
+   `PRIV-03`). Check that the archive's entitlements name no iCloud or
    CloudKit container.
 
 ## Verification and evidence

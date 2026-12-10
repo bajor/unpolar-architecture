@@ -73,5 +73,5 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B6, A1 to A3 and the deviations above. Page refresh and native rejection
-belong to tasks 042 and 043, and live X / Instagram switching to task 075.
+B6, A1 to A3 and the deviations above. Page refresh belongs to task `042`,
+local reset to task `041a`, and live X / Instagram switching to task `075`.

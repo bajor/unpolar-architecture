@@ -16,8 +16,9 @@ with excerpts of code and profiles where they show it.
 No other value from this repository enters a report.
 
 **[design choice]** Cards P03c, 066g and 066h give the product, inference
-and training repositories this skill right after each is created; the
-sites repository gets none ([task P01a](P01a-performance-reports-for-every-repository.md)).
+and training repositories this skill right after each is created; in R1
+bundled site plugins live inside `et/unpolar/unpolar` (`unpolar-sites` is
+deferred to R2+ and writes no performance record, [task P01a](P01a-performance-reports-for-every-repository.md)).
 The repository is created in task P01; this card runs after P03a, P01a, and
 P09, because it needs skill discovery (P03), `verification_skills` (P03a),
 `unpolar-performance` report chains (P01a), and `perf-check` records (P09). It
@@ -59,10 +60,9 @@ is an advisory leaf card.
    baseline, delta, threshold and outcome. Path names each budget-cited
    record the range added (BUDGET-03, task P01a). Each write-up takes its
    Why from the cited record's `cause` and may show an excerpt of the
-   profile file `perf-check` saved with it (task P09). The skill runs after
-   `perf-check` in the pre-push skill order, so the records exist. Until
-   P09 writes records, the report has one row, `no record: no performance
-   records yet`.
+   profile file `perf-check` saved with it (task P09). The skill runs on its
+   manual/weekly advisory cadence (`PERF-12`, ADR-0064 decision 16) using the
+   records `P09` already wrote (never blocking local `pre-push`).
 4. When the range moves the DecisionKit inference tag, the report's Path names
    the pinned range, so a regression the engine brought shows where it came
    from.

@@ -30,7 +30,7 @@ preserves accessibility text scaling.
    base sizes, each bound to a platform text style so it follows the user's
    text size: Dynamic Type on iPhone and iPad, the system text size on Mac,
    and relative CSS units in extension pages. Generate the Swift and CSS forms
-   from it; GEN-01 checks them.
+   from it and add `make check-tokens` (`GEN-01`).
 2. Add `make visual-check`, run per app over the app's Swift UI code and
    extension CSS (and extended to `website/` by task 061b). It fails when an app
    uses more than three base sizes, a font or size not from the tokens, or a

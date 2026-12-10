@@ -40,7 +40,7 @@ equal to what the repository builds (DIAG-01). Its inline behavioral scenarios
    repository, not a running app. The skill instructs: regenerate, compare,
    and commit a differing diagram in the same change before pushing; never
    hand-edit the SVG.
-3. Add `make gen-arch-diagram` as an advisory/nightly target (`DIAG-01` per
+3. Add `make check-arch-diagram` as an advisory/nightly target (`DIAG-01` per
    [ADR-0064](../../adr/0064-architecture-review-hardening.md) decision 16; not
    blocking `pre-commit` or `make check-fast`).
 

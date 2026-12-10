@@ -48,7 +48,10 @@ other R1 card waits on `P03d` (leaf verification enhancement).
      or `UNPOLAR_PERFORMANCE_REPO`), detects any uncommitted or un-synced change
      in watched performance files (handling pre-`018`/`P09` missing files
      gracefully as `not-yet-initialized` with exit `0` when none exist yet)
-     relative to `unpolar-performance`'s `data/meta.json` `source_commit`,
+     relative to `unpolar-performance`'s `data/meta.json` `source_commits.unpolar`
+     (falling back to `origin/main..HEAD` + working tree plus budget/limit
+     value parity when `source_commits.unpolar` is not yet seeded, never
+     attempting `git diff` against `unpolar-architecture`'s `source_commit`),
      checks budget and limit citation parity when `perf/budgets.yaml` exists,
      runs `make check` in `unpolar-performance`, and fails non-zero before push
      if `unpolar-performance` limits/budgets/pages are out of sync, instructing

@@ -46,8 +46,10 @@ resource framework supply the exact platform default to both processes.
    `SafariExtension.appex` with `@rpath` (`LD_RUNPATH_SEARCH_PATHS` including
    `@executable_path/../../Frameworks` on iOS/iPadOS and
    `@executable_path/../../../../Frameworks` on macOS, preventing Apple
-   submission rejection `ITMS-90206`), populated strictly per target at build
-   time:
+   submission rejection `ITMS-90206`), using APFS clonefile (`cp -c`) with
+   explicit input/output file lists in the bundle copy phase (and skipping the
+   812 MB GGUF weights during `swift test`), populated strictly per target at
+   build time:
    - iOS/iPadOS archive carries **only** `pico-t` (<= 600 MB cap);
    - macOS archive carries **only** `basal-omni-pico-Q8_0` (<= 900 MB cap).
    Both the containing app (`ModelPreparation`, "Try it") and the sandboxed
@@ -67,13 +69,22 @@ resource framework supply the exact platform default to both processes.
 Native Swift Testing / shell checks (`@task-071a`, `@REQ-MODEL-ATOMIC`,
 `@REQ-COMMERCIAL-USE`, `@REQ-DEVICE-FLOOR`, `@REQ-MODEL-CHOICE`, `MODEL-01`,
 `MODEL-02`, `HYG-01`):
-- `tools/repo fetch-artifact` fails on a tampered SHA-256 or unapproved model.
-- `make model-size-built` passes on real iOS and macOS builds and fails when a
-  seeded second copy or >600 MB / >900 MB file is placed in the bundle.
-- On physical `floor-mobile` and `floor-mac`, both the containing app and the
-  sandboxed `SafariWebExtensionHandler` open and `mmap` the exact same
+- **B1.** `tools/repo fetch-artifact` passes on pinned digests and fails on a
+  tampered SHA-256 or unapproved model (`LIC-01`).
+- **B2.** `make model-size-built` passes on real iOS and macOS builds and fails
+  when a seeded second copy, `.appex/Frameworks` nesting (`ITMS-90206`), wrong-platform
+  model, or `> 600 MB` (iOS) / `> 900 MB` (macOS) file is placed in the bundle.
+- **B3.** On physical `floor-mobile` and `floor-mac`, both the containing app
+  and the sandboxed `SafariWebExtensionHandler` open and `mmap` the exact same
   read-only GGUF from `UnpolarBundledModel.framework` with zero bytes copied
-  into the App Group container.
+  into the App Group container (`@device`).
+- **A1.** Packaged Acknowledgements from `tools/repo gen-acknowledgements`
+  contain the bundled default model and tokenizer notices.
+
+## Seeded deviations
+
+- Tamper 1 byte of the fetched GGUF or remove its `licenses.yaml` row: **B1** fails.
+- Nest `UnpolarBundledModel.framework` inside `.appex/Frameworks` or duplicate GGUF bytes: **B2** fails.
 
 ## Stop conditions
 

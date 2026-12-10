@@ -67,4 +67,4 @@ On disposable branches:
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
 B5, A1, A2 and the deviations above. These canaries prove the tools, not
-the local-capture model that task 033 registers later.
+the R2+ local-capture model (deferred task `033`) or R1 activation states (`072a`).
