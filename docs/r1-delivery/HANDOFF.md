@@ -1,19 +1,19 @@
 # R1 Session Handoff
 
 <!-- handoff-state
-state: idle
+state: blocked
 updated_at_utc: 2026-12-11
-active_task: null
-active_repo: null
-active_branch: null
+active_task: "017a"
+active_repo: "github.com/bajor/unpolar-architecture"
+active_branch: "r1/017a-device-lab-readiness"
 last_completed: "M06"
 -->
 
 ## Current Status
 
-- **State:** `idle` — `M06` is complete, finishing the entire [ADR-0070](../adr/0070-github-hosting-and-github-actions-cicd.md) GitHub + GitHub Actions + `gh/bajor` Entire Trails migration track (`M01`–`M06` all `Done`). All retired Buildkite pipelines, legacy `et/unpolar/*` git origins, redundant `*-releases` GitHub mirrors, and obsolete local sibling clones have been deleted; all active local workspaces point exclusively to `https://github.com/bajor/*.git`, and the main R1 backlog (`017a`, `P01`, `005`, `036a`, `066c`) is cleanly unlocked.
+- **State:** `blocked` on two owner host-setup actions for `017a` (`floor-mobile` on `github.com/bajor/unpolar-architecture`, work-in-progress branch `r1/017a-device-lab-readiness` pushed at `6e5e68dd3c9af7a9ceaeb161dd35269dcc09c0f8`). All `floor-mac` checks, `devicectl` pairing/Developer Mode/DDI/appDataContainer checks on `iPad Air M3` (`iPad15,3`, iPadOS `27.2.1` `24B156`), shared OS lockfile mutual exclusion (`B2`), fake missing-device/simulator rejection (`B3`), unprivileged `floor-mac` kernel footprint canary with unchanged privileges (`B4`), privacy leak scan (`A1`), section 29.5 row parity (`A2`), and all 3 `017a-bdd` seeded deviations are implemented and passing on `r1/017a-device-lab-readiness`. Two owner actions remain before `017a` can be marked `Done`: (1) install the `iOS 26.5` platform component in `Xcode 26.6 (17F113)` (`Xcode -> Settings -> Components`) so `xcodebuild -showdestinations` marks `iPad Air M3` eligible (currently only `iOS 26.2` runtime `23C54` is installed), and (2) add a narrow `NOPASSWD` `sudoers` rule strictly for `/usr/bin/log collect --device-udid *` (zero `powermetrics` or broader root access) so the unplugged wireless kernel log canary runs unattended.
 - **Completed R1 implementation cards:** `12` `Done` (`M01`, `M02`, `M03`, `M04`, `M05`, `M06`, `P00`, `P00a`, `P00b` [historical, superseded by `M02`], `P01a`, `001`, `003`), `104` `Planned`, `94` `Merged` (90 inline `-bdd` specs + 4 merged redirects `006`/`014`/`024`/`026b`), `61` `Deferred` for R2+, `16` `Withdrawn`.
-- **Immediate priority (R1 Unlocked):** Proceed into the unlocked R1 queue: `017a` (first ready in README order, `owner_gate: true`) or `P01` (longest critical path, `owner_gate: true`), alongside parallel tracks `005` (`owner_gate: true`), `036a` (`owner_gate: true`), and `066c` (`owner_gate: false`).
+- **Immediate priority:** Unblock and finish `017a` on `r1/017a-device-lab-readiness` once the owner completes the two host actions (and one brief `floor-mobile` disconnect to record the required `017a-bdd` disconnected-device preflight check). While awaiting owner setup, independent ready card `066c` (`owner_gate: false`, `github.com/bajor/unpolar-inference`) may be run explicitly via `--id 066c`.
 
 ## Last Completed Ticket
 
@@ -33,13 +33,27 @@ last_completed: "M06"
 
 ## Unfinished Work
 
-- None on active branches.
+- **Active blocked ticket:** `017a` — *Verify owner-supplied local device-lab and devicectl readiness* ([017a](tasks/017a-device-lab-readiness.md), inline spec [017a-bdd](tasks/017a-bdd-device-lab-readiness.md)) on branch `r1/017a-device-lab-readiness` in `github.com/bajor/unpolar-architecture` (pushed commit `6e5e68dd3c9af7a9ceaeb161dd35269dcc09c0f8`, `017a` kept `status: Planned` until unblocked).
+  - **Completed and verified on `r1/017a-device-lab-readiness` (do NOT re-implement):**
+    - `.agents/skills/verify-unpolar-architecture/scripts/device_lock.py` (`fcntl.flock` `LOCK_EX` under `/tmp/unpolar-device-locks/<device>.lock`, `--non-blocking` busy exit `75`).
+    - `.agents/skills/verify-unpolar-architecture/scripts/device_lab_preflight.py` (pure readiness evaluator + live local probes + `A1` leak scanner; `ruff` and `pyright` clean).
+    - `docs/specs/device-lab-readiness.yaml` and `docs/r1-delivery/device-lab-readiness.md` (linked in `docs/specs/index.md`): recorded live `floor-mac` = `ready` (`Mac16,12`, macOS `26.5.2`, `Xcode 26.6`, `Aqua` GUI, 2 `Apple Development` certs + 2 Mac Development profiles, unprivileged `IOPSCopyPowerSourcesInfo` + `caffeinate -dimsu`, unprivileged `ledger_phys_footprint_peak` with unchanged `id`/`sudo -n -l` fingerprints), live `floor-mobile` partial passes (`iPad15,3` iPadOS `27.2.1` `24B156`, `localNetwork` paired, Developer Mode enabled, unlocked, DDI `17F113` usable/compatible, 4 iOS profiles, `appDataContainer` copy of `Documents/export/probe.jsonl` = `10,670` bytes), written manual procedures (Safari Web Extension + `020a` host permission, human Power Profiler review, `appDataContainer` + `sysdiagnose` fallbacks), and `017b`/`017c` CI runner delegations.
+    - `.agents/skills/verify-unpolar-architecture/tests/test_device_lab_readiness.py` wired into `verify_architecture.py specs` (`6/6` `@task-017a` tests passing: `B1`–`B4`, `A1`, `A2`; all `3/3` seeded deviations verified to fail on disposable copies).
+  - **Remaining on `r1/017a-device-lab-readiness` after owner unblocks:**
+    1. Rebase `r1/017a-device-lab-readiness` onto updated `origin/main`.
+    2. Run `device_lab_preflight.py --json` once with `floor-mobile` temporarily disconnected (e.g., Wi-Fi off) and record the real disconnected-device failure per `017a-bdd` Acceptance.
+    3. Reconnect `floor-mobile` and re-run `device_lab_preflight.py --json` confirming `overall_status: "ready"` (both `floor-mobile` and `floor-mac` `ready`, including `xcodebuild -showdestinations` eligibility and unplugged wireless `sudo -n /usr/bin/log collect --device-udid`).
+    4. Update `docs/specs/device-lab-readiness.yaml` (`overall_status: ready`, `acceptance_ready: true`, `disconnected_device_preflight_run.status: passed`) and `docs/r1-delivery/device-lab-readiness.md`, mark `017a` `status: Done`, update `HANDOFF.md` to `state: idle`, run verification skills + fresh-session review, and merge via Entire trail.
 - **Note for `P01` (`github.com/bajor/unpolar`):** Local `../unpolar` is currently an empty clone provisioned in `M03` (`origin` = `https://github.com/bajor/unpolar.git`, `entire status` = `not set up`). During `P01`'s initial monorepo import, run `entire enable --agent claude-code --project --skip-push-sessions --telemetry=false` and onboard `/gh/bajor/unpolar` in Entire (mirror + Trails + Merge Gates).
 - **Note for `066c` (next `unpolar-inference` card):** On `M05` push-to-`main` run `48792934635`, `tag-contract-version` (which has `needs: [ci-gate]` and `if: github.event_name == 'push' && github.ref == 'refs/heads/main'`) was skipped because GitHub Actions' implicit `success()` propagates transitive skips from `policy-approval` even across `ci-gate`'s `if: always()`. In `066c` (before `066d` introduces `contract/VERSION`), update `tag-contract-version`'s `if:` in `github.com/bajor/unpolar-inference/.github/workflows/ci.yml` to `if: ${{ always() && needs.ci-gate.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}` so `tag-contract-version` executes on every green `main` push.
 
 ## Blockers
 
-- None (`state: idle`). Four of the five unlocked cards (`017a`, `P01`, `005`, `036a`) carry `owner_gate: true`; `066c` (`github.com/bajor/unpolar-inference`) has `owner_gate: false`.
+- **Active blocker on `017a` (`state: blocked`, `owner_gate: true`):**
+  1. **Missing `iOS 26.5` platform component in `Xcode 26.6 (17F113)`:** `xcrun simctl runtime list` shows only `iOS 26.2 (23C54)` installed, so `/usr/bin/xcodebuild -showdestinations` marks both `iPad Air M3` (`iPad15,3`) and `Any iOS Device` as **Ineligible** (`error:iOS 26.5 is not installed. Please download and install the platform from Xcode > Settings > Components.`), and `xcodebuild ... -destination generic/platform=iOS build` exits `70`. Installing Apple platform components requires Apple-managed internal storage (`apple-dev` blocks automated download by policy). **Owner action:** install the `iOS 26.5` platform component via **Xcode -> Settings -> Components** (or run `/usr/bin/xcodebuild -downloadPlatform iOS` outside the `apple-dev` wrapper).
+  2. **Missing narrow `NOPASSWD` `sudoers` rule for `/usr/bin/log collect --device-udid`:** `sudo -n -l` lists no `NOPASSWD` rule covering `/usr/bin/log`; `sudo -n /usr/bin/log collect --device-udid <udid> --last 1m --output ...` exits `1` (`sudo: a password is required`), and `xcrun devicectl device sysdiagnose --dry-run-only` also blocks waiting on an interactive `Password:` prompt. **Owner action:** add a narrow `NOPASSWD` `sudoers` entry strictly for `/usr/bin/log collect --device-udid *` (zero `powermetrics` or broader root access) on the lab Mac.
+  3. **One-time real disconnected-device run (`017a-bdd` Acceptance):** during the unblocked re-run, toggle `floor-mobile` offline briefly so the handoff records one real disconnected-device preflight failure before capturing the final all-`ready` pass.
+- Note: Four of the five unlocked cards (`017a`, `P01`, `005`, `036a`) carry `owner_gate: true`; `066c` (`github.com/bajor/unpolar-inference`) has `owner_gate: false`.
 
 ## Owner External Prerequisites
 
@@ -56,7 +70,7 @@ last_completed: "M06"
 | Self-hosted GitHub Actions runners (`device-lab`, `release-signing`) | `017b`, `017c`, `P17`, `063`, `078a`, `079` | Provision self-hosted `device-lab` (`floor-mobile`, `floor-mac`) runners in `017b` and isolated `release-signing` Mac (Environment `release-signing`, `main`/tags only) in `017c` |
 | Apple Developer Portal & App Store Connect | `017a`, `069p`, `018`, `020a`, `031`, `017c`, `P17`, `062`, `062a`, `065` | `Apple Development` cert + configured `<TeamID>` + paired `iPad Air M3` (USB or LAN) ready; register `app.unpolar.*` App IDs, App Groups, `Apple Distribution` cert, App Store Connect records, and TestFlight External Beta group/invitation link (`065`, [ADR-0069](../adr/0069-r1-testflight-beta-and-website-invitations.md)) before `018`/`P17`/`062`/`065` |
 | Owner legal identity & §31.9 signoff | `041`, `062`, `065` | Supply owner legal identity & contact details before `041` and complete signoff on `r1-free-release-assessment.yaml` (§31.9, `LEGAL-01`) before `062` |
-| Local `xcodebuild` / toolchain & external volume | `066c`, `010`, `017`, `018` | **Ready:** `apple-dev check` passes on external APFS volume, `Xcode 26.6`, `Swift 6.3.3`, `xcrun swift-format 6.3.0`, `swiftlint 0.65.1`, `ruff 0.17.6`, `ninja 1.13.2`, `xcodegen`, `cmake`, `node v25.8.2`, `pnpm 11.9.0`, `uv 0.11.7`, `pyright 1.1.414` |
+| Local `xcodebuild` / toolchain & external volume | `017a`, `066c`, `010`, `017`, `018` | **macOS Ready / iOS Platform Blocked (`017a` Blocker 1):** `apple-dev check` passes on external APFS volume, `Xcode 26.6`, `Swift 6.3.3`, `xcrun swift-format 6.3.0`, `swiftlint 0.65.1`, `ruff 0.17.6`, `ninja 1.13.2`, `xcodegen`, `cmake`, `node v25.8.2`, `pnpm 11.9.0`, `uv 0.11.7`, `pyright 1.1.414`; macOS `xcodebuild` works (`macosx26.5`), **but the `iOS 26.5` platform component is not installed** (only `iOS 26.2` runtime `23C54` present), blocking iOS `xcodebuild` builds (`017a`, `018`) until installed via Xcode -> Settings -> Components (see **Blockers**) |
 
 ## Next Recommended Ticket(s)
 
@@ -64,7 +78,7 @@ Run `python3 .agents/skills/implement-next-r1-ticket/scripts/next_ticket.py --cr
 
 **Unlocked R1 Backlog (`M01`–`M06` complete):**
 
-1. **`017a`** *(first ready in README order, `owner_gate: true`)* — *Verify owner-supplied local device-lab and devicectl readiness* (`github.com/bajor/unpolar-architecture`, card [017a](tasks/017a-device-lab-readiness.md)).
+1. **`017a`** *(active, **blocked** awaiting owner host actions on `r1/017a-device-lab-readiness`, `owner_gate: true`)* — *Verify owner-supplied local device-lab and devicectl readiness* (`github.com/bajor/unpolar-architecture`, card [017a](tasks/017a-device-lab-readiness.md)).
 2. **`P01`** *(longest critical path, `owner_gate: true`)* — *Create the monorepo, sync architecture and protect the first merge* (`github.com/bajor/unpolar`, card [P01](tasks/P01-monorepo-and-architecture-import.md)).
 3. **`005`** *(`owner_gate: true`)* — *Inference contract and architecture approval* (`github.com/bajor/unpolar-architecture`, card [005](tasks/005-capture-contract-approval.md)).
 4. **`036a`** *(`owner_gate: true`)* — *Create the sites repository, SitePlugin contract, plugin.json schema, and GitHub Actions CI* (`github.com/bajor/unpolar-sites`, card [036a](tasks/036a-sites-repository.md)).
