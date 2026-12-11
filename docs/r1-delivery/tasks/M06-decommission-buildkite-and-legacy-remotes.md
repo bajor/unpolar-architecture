@@ -55,7 +55,10 @@ verified live on GitHub, then unlock the main R1 backlog (`P01`, `005`, `017a`,
 ## Inline behavioral tests (`@task-M06`, `@REQ-OPEN-SOURCE`)
 
 - **B1 (Clean canonical remotes):** Every active local workspace repo reports
-  only `github.com/bajor/*` in `git remote -v` and `entire status --json` shows
+  only `github.com/bajor/*` in `git remote -v`, and every initialized `unpolar*`
+  and `github-workflows` repo (matching `Deliver 4`; empty `../unpolar` is
+  populated and runs `entire enable` in [P01](P01-monorepo-and-architecture-import.md),
+  while `../skills` is outside `Deliver 4` capture) shows `entire status --json`
   capture enabled with `checkpoint_push_disabled: true`.
 - **B2 (Full orchestrator verification):** `verify_architecture.py all`,
   `next_ticket.py --check`, and strict `verify_performance_sync.py all` all exit

@@ -33,7 +33,12 @@ protection, and `unpolar-architecture` stays permanently alive without archival.
 ## Deliver
 
 1. Verify whether `github.com/bajor/unpolar` exists. Preserve existing work and
-   remotes; do not create a competing repository.
+   remotes; do not create a competing repository. During the initial monorepo
+   bootstrap in `../unpolar` (provisioned empty by `M03`), enable local Entire
+   capture with manual checkpoint push preserved
+   (`entire enable --agent claude-code --project --skip-push-sessions --telemetry=false`,
+   keeping checkpoint upload off) and onboard `/gh/bajor/unpolar` in Entire
+   (mirror + Trails + Merge Gates) per [ADR-0070](../../adr/0070-github-hosting-and-github-actions-cicd.md).
 2. Pin the full commit SHA of `github.com/bajor/unpolar-architecture` `main` in
    protected `architecture.lock.json` (`ADR-0067`).
 3. Add `tools/repo sync-architecture` to copy the read-only reference snapshot
