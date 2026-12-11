@@ -4,7 +4,10 @@ trail: M
 repository: github.com/bajor/unpolar-architecture
 depends_on: []
 owner_gate: true
-status: Planned
+status: Done
+completed_at: 2026-12-11
+completed_commit: "9c08016010848c7e1cd352ad5ac0f2f1d14fe5ae"
+completed_ref: "https://entire.com/gh/bajor/-/trails/3/changes/unpolar-architecture/1"
 ---
 # M01. Migrate `unpolar-architecture` to GitHub with GitHub Actions CI and `gh/bajor` Entire Trails
 
