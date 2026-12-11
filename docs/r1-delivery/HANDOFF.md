@@ -6,30 +6,28 @@ updated_at_utc: 2026-12-11
 active_task: null
 active_repo: null
 active_branch: null
-last_completed: "M02"
+last_completed: "M03"
 -->
 
 ## Current Status
 
-- **State:** `idle` — `M02` is complete and `github.com/bajor/github-workflows` release `v1.0.0` (`c8900ca9b264b6e2b0e16f14fa84e06e940b85b1`) is published on green `main` with portable `HYG-01` scripts (`--staged`, `--base <ref>`, full `HEAD`/history), composite actions, reusable `.github/workflows/hygiene.yml`, active Branch Ruleset `main-protection` (`#29274493`), and GitHub-backed Entire Trails (`--project gh/bajor`, [ADR-0070](../adr/0070-github-hosting-and-github-actions-cicd.md)).
-- **Completed R1 implementation cards:** `8` `Done` (`M01`, `M02`, `P00`, `P00a`, `P00b` [historical, superseded by `M02`], `P01a`, `001`, `003`), `108` `Planned` (including remaining migration track `M03`–`M06` gating the rest of R1), `94` `Merged` (90 inline `-bdd` specs + 4 merged redirects `006`/`014`/`024`/`026b`), `61` `Deferred` for R2+, `16` `Withdrawn`.
-- **Immediate priority (Migration Track `M03`–`M06`):** Execute `M03` -> `M04` -> `M05` -> `M06` before resuming `P01`, `005`, `017a`, `036a`, and `066c`.
+- **State:** `idle` — `M03` is complete: the project website repository is renamed to `github.com/bajor/unpolar-website` (`60bfde1424db35d5e7af08a80db9273b6deeef91`, live HTTP 200 at <https://bajor.github.io/unpolar-website/>, Entire Trails + Merge Gates active, local checkout at `../unpolar-website` preserving `demo-select-answers-to-see`), and the empty public product monorepo `github.com/bajor/unpolar` is provisioned (`rebase`-only, `delete_branch_on_merge: true`, GitHub Environment `protected-paths` with required reviewer `bajor`, local clone at `../unpolar`) ready for `P01` ([ADR-0070](../adr/0070-github-hosting-and-github-actions-cicd.md)).
+- **Completed R1 implementation cards:** `9` `Done` (`M01`, `M02`, `M03`, `P00`, `P00a`, `P00b` [historical, superseded by `M02`], `P01a`, `001`, `003`), `107` `Planned` (including remaining migration track `M04`–`M06` gating the rest of R1), `94` `Merged` (90 inline `-bdd` specs + 4 merged redirects `006`/`014`/`024`/`026b`), `61` `Deferred` for R2+, `16` `Withdrawn`.
+- **Immediate priority (Migration Track `M04`–`M06`):** Execute `M04` -> `M05` -> `M06` before resuming `P01`, `005`, `017a`, `036a`, and `066c`.
 
 ## Last Completed Ticket
 
-- **Ticket:** `M02` — *Create `github.com/bajor/github-workflows` shared `HYG-01` checks (`v1.0.0`)* ([M02](tasks/M02-create-github-workflows-repo.md))
-- **Repository:** `github.com/bajor/github-workflows` (extended existing shared public repository non-invasively per owner approval, preserving existing workflows and Python integration tests)
+- **Ticket:** `M03` — *Rename website repo to `github.com/bajor/unpolar-website` and create empty `github.com/bajor/unpolar`* ([M03](tasks/M03-rename-website-and-create-product-monorepo.md))
+- **Repositories:** `github.com/bajor/unpolar-website` (renamed from `github.com/bajor/unpolar`) + `github.com/bajor/unpolar` (new empty public product monorepo)
 - **Completed at:** `2026-12-11`
-- **Release tag `v1.0.0` (annotated) & merged `main` commit:** `c8900ca9b264b6e2b0e16f14fa84e06e940b85b1` (GitHub Release <https://github.com/bajor/github-workflows/releases/tag/v1.0.0>; composite actions pinned to immutable Part 1 `main` commit `8e98362d5f7ec2ea68831bc3101bb4aba6088f0c`)
-- **Trail / Changes:** Trail `#7` (<https://entire.com/gh/bajor/-/trails/7>):
-  - Part 1 (`[1/2]`): <https://entire.com/gh/bajor/-/trails/7/changes/github-workflows/1> (PR <https://github.com/bajor/github-workflows/pull/11>, merged linearly as `8e98362d5f7ec2ea68831bc3101bb4aba6088f0c`)
-  - Part 2 (`[2/2]`): <https://entire.com/gh/bajor/-/trails/7/changes/github-workflows/2> (PR <https://github.com/bajor/github-workflows/pull/12>, merged linearly as `c8900ca9b264b6e2b0e16f14fa84e06e940b85b1`)
+- **Merged `main` commit (`github.com/bajor/unpolar-website`):** `60bfde1424db35d5e7af08a80db9273b6deeef91`
+- **Trail / Change:** Trail `#9` (<https://entire.com/gh/bajor/-/trails/9>), change <https://entire.com/gh/bajor/-/trails/9/changes/unpolar-website/1> (PR <https://github.com/bajor/unpolar-website/pull/15>)
 - **Verification summary:**
-  - Configured `github.com/bajor/github-workflows` to `allow_rebase_merge: true`, `allow_merge_commit: false`, `allow_squash_merge: false`, `delete_branch_on_merge: true`; onboarded Entire mirror `/gh/bajor/github-workflows` on `aws-eu-central-1.entire.io` (`Trails` + `Merge Gates` active), configured local `entire enable` (`push_sessions: false`), and activated Branch Ruleset `main-protection` (`#29274493`, linear history, rebase-only, required `ci-gate`).
-  - Added Apache-2.0 `LICENSE`, `AGENTS.md`, `CLAUDE.md`, `lib/install-release.sh` (SHA-256-verified cached `gitleaks` under `${XDG_CACHE_HOME:-$HOME/.cache}/unpolar-ci-checks/`), `checks/secrets.sh` and `checks/repo-hygiene.sh` (`--staged`, `--base <ref>`, and full `HEAD`/history modes), composite actions `.github/actions/secrets/action.yml` and `.github/actions/repo-hygiene/action.yml`, reusable `.github/workflows/hygiene.yml` (pinned to immutable `main` SHA `8e98362d5f7ec2ea68831bc3101bb4aba6088f0c`), and fail-fast `.github/workflows/ci.yml` with unconditional `ci-gate`.
-  - Quoted `$GITHUB_ENV` redirects in existing `.github/workflows/secret-scanning.yml` so SHA-256-verified `actionlint 1.7.12` passes with 0 errors/warnings across every workflow in the repository.
-  - Independent fresh-session review on Part 1 filed 2 findings (`01M9JCSN2XHW73JFVG50DY0PHK`: pass `--verbose --no-color` to `gitleaks` so non-TTY CI always prints offending file and commit SHA while keeping secrets `REDACTED`; `01M9JCSQFAZ1VXW0C11S9PPKW9`: add Bash 3.2-safe assertion helpers in `tests/helpers.bash`), both fixed in `e0c7e2c5...`, verified locally (`26/26` BATS `B1`–`B4`/`A1`, `shellcheck`, `actionlint`, both seeded deviations failing `B1` and `B2` as specified) and in CI (`run 48770966165`), resolved, re-audited `APPROVED`, and merged linearly.
-  - Independent fresh-session review on Part 2 (`APPROVED`, 0 findings) and live CI (`run 48771492969`, including live `self-check reusable hygiene workflow (HYG-01)`) passed; merged linearly via `entire trail merge --json`, verified green `main` CI (`run 48771776882`, all 6 jobs + `ci-gate`), and promoted `v1.0.0` to an annotated tag (`git cat-file -t refs/tags/v1.0.0` -> `tag`) on `c8900ca9b264b6e2b0e16f14fa84e06e940b85b1`.
+  - Renamed `github.com/bajor/unpolar` -> `github.com/bajor/unpolar-website` (`allow_rebase_merge: true`, `allow_merge_commit: false`, `allow_squash_merge: false`, `delete_branch_on_merge: true`, homepage `https://bajor.github.io/unpolar-website/`), moved local checkout to `../unpolar-website` (preserving existing branches including `demo-select-answers-to-see` at `44bc152` and `r2-personal-models-hint` at `30cf460`), onboarded Entire mirror `/gh/bajor/unpolar-website` on `aws-eu-central-1.entire.io` (`Trails` + `Merge Gates` active), and enabled local `entire` capture (`push_sessions: false`, `telemetry: false`) with untracked `.git/hooks/pre-commit` delegating to `.githooks/pre-commit`.
+  - Updated `README.md`, `STYLE.md`, `site/index.html`, `scripts/check_site.py`, and `tests/test_check_site.py` to `https://bajor.github.io/unpolar-website/`, `/unpolar-website/`, `https://github.com/bajor/unpolar-website`, and `https://github.com/bajor/unpolar-architecture`; added stale `bajor.github.io/unpolar` URL rejection in `scripts/check_site.py` and verified seeded deviation **B1** fails with exit 1.
+  - Verified locally (`make check` 14/14 unittest + `check_site.py` + `check_style.py`; `make test` + pre-commit hook 78/78 Playwright Chromium/WebKit), in PR CI (`run 48777962426`, `validate` passed in 5m37s), via independent fresh-session Claude review (0 code/config defects; 1 low process finding `01M9JFQ04YJVNR0ERJQ32JC309` resolved after expanding trail `#9` handoff evidence), and via linear `entire trail merge --json` (`60bfde1424db35d5e7af08a80db9273b6deeef91`).
+  - Verified **B1** post-merge: `Deploy GitHub Pages` (`run 48778991256`) succeeded on `main`, <https://bajor.github.io/unpolar-website/> returned HTTP 200 with updated `github.com/bajor/unpolar-website` & `github.com/bajor/unpolar-architecture` links, all 7 site assets returned HTTP 200, and old `https://bajor.github.io/unpolar/` returned HTTP 404.
+  - Provisioned empty public `github.com/bajor/unpolar` (`allow_rebase_merge: true`, `allow_merge_commit: false`, `allow_squash_merge: false`, `delete_branch_on_merge: true`), created GitHub Environment `protected-paths` (`Required reviewers = bajor`, verified public-repo support on personal account), cloned to `../unpolar`, and verified **B2** (including seeded deviation check) and **A1** (`../unpolar-website` -> `bajor/unpolar-website`, `../unpolar` -> `bajor/unpolar`).
 
 ## Unfinished Work
 
@@ -40,7 +38,7 @@ last_completed: "M02"
 
 ## Blockers
 
-- None (`state: idle`). Note that `M03` carries `owner_gate: true` (renaming existing `github.com/bajor/unpolar` -> `github.com/bajor/unpolar-website`, creating empty `github.com/bajor/unpolar`, and onboarding both in Entire).
+- None (`state: idle`). Next ready card `M04` has `owner_gate: false` (note: enabling Entire **Trails** + **Merge Gates** for `gh/bajor/unpolar-performance` in Entire web UI may still need one quick owner click if not yet enabled).
 
 ## Owner External Prerequisites
 
@@ -48,7 +46,7 @@ last_completed: "M02"
 |---|---|---|
 | `github.com/bajor/unpolar-architecture` | `M01`, `M06`, `005`, `017a` | **Done (`M01`, 2026-12-11):** public GitHub repo (`rebase`-only, `delete_branch_on_merge: true`), Ruleset `#29269934` requiring `ci-gate`, Entire GitHub App enabled on **All repositories**, Trails + Merge Gates (`checks`, `findings`, `up_to_date`) active |
 | `github.com/bajor/github-workflows` | `M02`, `M05`, `P01`, `011`, `036a` | **Done (`M02`, 2026-12-11):** public GitHub repo (`rebase`-only, `delete_branch_on_merge: true`), Ruleset `#29274493` requiring `ci-gate`, Entire mirror + Trails + Merge Gates active, annotated tag `v1.0.0` (`c8900ca9b264b6e2b0e16f14fa84e06e940b85b1`) published on green `main` |
-| `github.com/bajor/unpolar-website` & `github.com/bajor/unpolar` | `M03`, `P01`, `061b`–`061d`, `062`, `065` | **Rename & create in `M03` (`owner_gate: true`):** rename existing website repo `github.com/bajor/unpolar` -> `github.com/bajor/unpolar-website` (GitHub Pages at <https://bajor.github.io/unpolar-website/>, preserve local `demo-select-answers-to-see` branch), then create empty public product monorepo `github.com/bajor/unpolar` (`rebase`-only + `protected-paths` environment) |
+| `github.com/bajor/unpolar-website` & `github.com/bajor/unpolar` | `M03`, `P01`, `061b`–`061d`, `062`, `065` | **Done (`M03`, 2026-12-11):** website renamed to `github.com/bajor/unpolar-website` (`60bfde1424db35d5e7af08a80db9273b6deeef91`, live HTTP 200 at <https://bajor.github.io/unpolar-website/>, `rebase`-only, Entire mirror + Trails + Merge Gates active, `../unpolar-website` preserving `demo-select-answers-to-see`); empty public product monorepo `github.com/bajor/unpolar` provisioned (`rebase`-only, `delete_branch_on_merge: true`, GitHub Environment `protected-paths` with required reviewer `bajor`, local clone at `../unpolar`) |
 | `github.com/bajor/unpolar-performance` | `M04`, `P03c`, `P03d`, `036d`, `066g`, `066i` | **Ready:** public repo exists (`../unpolar-performance`); `M04` updates architecture links from `entire.com/et/unpolar/...` to `github.com/bajor/unpolar-architecture/blob/main/...` and enables `entire` |
 | `github.com/bajor/unpolar-inference` | `M05`, `066c`–`078b`, `071a`, `072a`, `078c` | **Create in `M05` (`owner_gate: true`):** create public repo (`rebase`-only + `protected-paths` environment), push reviewed `77d60648...`, replace `.buildkite/` with `.github/workflows/ci.yml` (`github-workflows@v1.0.0` / `c8900ca9b264b6e2b0e16f14fa84e06e940b85b1`), publish native GitHub Releases via `GITHUB_TOKEN` |
 | `github.com/bajor/unpolar-sites` | `036a`–`036g`, `045`, `037`, `045a` | **Create in `036a` (`owner_gate: true`):** create public repo (`rebase`-only + `protected-paths` environment + `.github/workflows/ci.yml` publishing native GitHub Releases via `GITHUB_TOKEN`) |
@@ -63,12 +61,11 @@ last_completed: "M02"
 
 Run `python3 .agents/skills/implement-next-r1-ticket/scripts/next_ticket.py --critical-path --json` for live DAG state.
 
-**Migration Sequence (`M03`–`M06`, ADR-0070):**
+**Migration Sequence (`M04`–`M06`, ADR-0070):**
 
-1. **`M03`** *(next ready in README order)* — *Rename website repo to `github.com/bajor/unpolar-website` and create empty `github.com/bajor/unpolar`* (`github.com/bajor/unpolar-website` + `github.com/bajor/unpolar`, `owner_gate: true`, card [M03](tasks/M03-rename-website-and-create-product-monorepo.md))
-2. After `M03`: **`M04`** (`github.com/bajor/unpolar-performance` link & `refresh-limits` update)
-3. After `M04`: **`M05`** (`github.com/bajor/unpolar-inference` migration + GitHub Actions CI pinning `bajor/github-workflows@c8900ca9b264b6e2b0e16f14fa84e06e940b85b1` / `v1.0.0`)
-4. After `M03`–`M05`: **`M06`** (decommission Buildkite, `et/unpolar/*`, and `*-releases` mirrors; unlocks `P01`, `005`, `017a`, `036a`, `066c`).
+1. **`M04`** *(next ready in README order)* — *Update `github.com/bajor/unpolar-performance` links and `refresh-limits` to GitHub* (`github.com/bajor/unpolar-performance`, `owner_gate: false`, card [M04](tasks/M04-update-performance-repo-to-github.md))
+2. After `M04`: **`M05`** (`github.com/bajor/unpolar-inference` migration + GitHub Actions CI pinning `bajor/github-workflows@c8900ca9b264b6e2b0e16f14fa84e06e940b85b1` / `v1.0.0`, `owner_gate: true`)
+3. After `M04`–`M05`: **`M06`** (decommission Buildkite, `et/unpolar/*`, and `*-releases` mirrors, `owner_gate: true`; unlocks `P01`, `005`, `017a`, `036a`, `066c`).
 
 ## Repository & Hardware Notes for Next Session
 
