@@ -3,7 +3,10 @@ id: "P00b"
 trail: P
 repository: github.com/bajor/buildkite-pipelines
 depends_on: []
-status: Planned
+status: Done
+completed_at: 2026-12-11
+completed_commit: "87fedb004ce85dfe3f0a590bf6988bbc10c9a7e1"
+completed_ref: "https://github.com/bajor/buildkite-pipelines/pull/17"
 ---
 # P00b. Add staged HYG-01 mode and cached `gitleaks` to `bajor/buildkite-pipelines` (`v1.6.0`)
 
