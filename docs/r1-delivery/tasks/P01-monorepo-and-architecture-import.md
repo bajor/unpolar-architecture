@@ -94,7 +94,8 @@ merge dry-run result.
 ## Stop conditions
 
 Missing authorization, an uncertain repository identity or conflicting existing
-source blocks creation. Do not change capture, checkpoint-upload or auth
+source blocks creation. Apart from the one-time Deliver 1 `entire enable`
+(checkpoint upload kept off), do not change capture, checkpoint-upload or auth
 settings. A split subtask may not merge before the first-merge safeguards exist.
 
 ## Acceptance
