@@ -6,27 +6,27 @@ updated_at_utc: 2026-12-11
 active_task: null
 active_repo: null
 active_branch: null
-last_completed: "P01"
+last_completed: "P02"
 -->
 
 ## Current Status
 
-- **State:** `idle` — `P01` is complete (`216145412bc6f3c39f3b299f5e9771dd05d982d1`, Trail `#19`, change `unpolar/1`, PR `#1`). `github.com/bajor/unpolar` is populated on `main` with `architecture.lock.json` pinned to `unpolar-architecture@8022af070f25bc720cab8e6d5b0835a243bd4438` (`558` read-only files under `docs/architecture/`), root `LICENSE`/`AGENTS.md`/`CLAUDE.md`/`Makefile`, Python `3.12` + `uv` (`>=0.11.7,<0.12`) + single approved YAML parser `pyyaml==6.0.4`, local Entire capture (`checkpoint_push_disabled: true`) + Entire mirror/Trails/Merge Gates, untracked `.git/hooks/` wrappers, fail-fast diff-scoped GitHub Actions CI (`ci-gate` + `policy-approval` on Environment `protected-paths`), and Branch Ruleset `#29292824` (`main-protection`). `github.com/bajor/unpolar-architecture` remains live and unarchived (`ADR-0067`).
-- **Completed R1 implementation cards:** `14` `Done` (`M01`, `M02`, `M03`, `M04`, `M05`, `M06`, `P00`, `P00a`, `P00b` [historical, superseded by `M02`], `P01a`, `P01`, `001`, `003`, `017a`), `102` `Planned`, `94` `Merged` (90 inline `-bdd` specs + 4 merged redirects `006`/`014`/`024`/`026b`), `61` `Deferred` for R2+, `16` `Withdrawn`.
-- **Immediate priority:** Proceed to `P02` (first ready in README order and longest critical path, `owner_gate: false`), alongside unlocked parallel tracks `005` (`owner_gate: true`), `036a` (`owner_gate: true`), and `066c` (`owner_gate: false`).
+- **State:** `idle` — `P02` is complete (`bd2cee29c9edb70cbbc7ba64def8033397583282`, Trail `#21`, change `unpolar/2`, PR `#2`). `github.com/bajor/unpolar` now has the 11 R1 component directories with concise nested `AGENTS.md` files (11–13 lines each, zero source files/stubs), root `modules.yaml` (`target_tier: Free`, `target_release: R1`, section 5.4 `root_set`, empty `languages`/`depends_on`/`requirements`), `OWN-01` ownership verification (`tools/repo/ownership.py`, wired into `make check-fast`, `make check-fast-staged`, and CI) with segment-scoped `match_glob` (`tools/repo/git_ops.py`) and protected `modules.yaml` field reporting (`tools/repo/protected-paths.yaml` + `tools/repo/policy.py`), plus `11` native `@task-P02` tests (`B1`–`B5`, `A1`–`A3`, and 3 regression tests). `github.com/bajor/unpolar-architecture` remains live and unarchived (`ADR-0067`).
+- **Completed R1 implementation cards:** `15` `Done` (`M01`, `M02`, `M03`, `M04`, `M05`, `M06`, `P00`, `P00a`, `P00b` [historical, superseded by `M02`], `P01a`, `P01`, `P02`, `001`, `003`, `017a`), `101` `Planned`, `94` `Merged` (90 inline `-bdd` specs + 4 merged redirects `006`/`014`/`024`/`026b`), `61` `Deferred` for R2+, `16` `Withdrawn`.
+- **Immediate priority:** Proceed to `P03` (first ready in README order and longest critical path, `owner_gate: false`), alongside unlocked parallel tracks `005` (`owner_gate: true`), `066c` (`owner_gate: false`), and `036a` (`owner_gate: true`).
 
 ## Last Completed Ticket
 
-- **Ticket:** `P01` — *Create the monorepo, sync architecture and protect the first merge* ([P01](tasks/P01-monorepo-and-architecture-import.md), inline spec [P01-bdd](tasks/P01-bdd-monorepo-and-architecture-import.md))
+- **Ticket:** `P02` — *Lay out the R1 components and their owners* ([P02](tasks/P02-r1-component-layout.md), inline spec [P02-bdd](tasks/P02-bdd-r1-component-layout.md))
 - **Repository:** `github.com/bajor/unpolar`
 - **Completed at:** `2026-12-11`
-- **Merged `main` commit (`github.com/bajor/unpolar`):** `216145412bc6f3c39f3b299f5e9771dd05d982d1`
-- **Trail / Change:** Trail `#19` (<https://entire.com/gh/bajor/-/trails/19>), change <https://entire.com/gh/bajor/-/trails/19/changes/unpolar/1> (PR <https://github.com/bajor/unpolar/pull/1>)
+- **Merged `main` commit (`github.com/bajor/unpolar`):** `bd2cee29c9edb70cbbc7ba64def8033397583282`
+- **Trail / Change:** Trail `#21` (<https://entire.com/gh/bajor/-/trails/21>), change <https://entire.com/gh/bajor/-/trails/21/changes/unpolar/2> (PR <https://github.com/bajor/unpolar/pull/2>)
 - **Verification summary:**
-  - Owner authorized (`owner_gate: true`) populating `github.com/bajor/unpolar`, pinning `github.com/bajor/unpolar-architecture`, creating empty `main` bootstrap commit `e87e4d74629fe50c20720c08ed0b8d37913a9bc6`, onboarding `/gh/bajor/unpolar` in Entire (`aws-eu-central-1.entire.io` mirror + Trails + Merge Gates `checks`/`findings`/`up_to_date`), creating Branch Ruleset `#29292824` (`main-protection`, requiring `ci-gate` + `required_linear_history` + `rebase`-only PR), and selecting `PyYAML` (`pyyaml>=6.0.2,<7`, MIT, zero transitive deps) as the sole maintained YAML parser of section 5.3.
-  - Delivered `architecture.lock.json` (`8022af070f25bc720cab8e6d5b0835a243bd4438`, `558` files byte-for-byte synced into `docs/architecture/`), root `LICENSE` (Apache-2.0), `AGENTS.md`, `CLAUDE.md`, `README.md`, `Makefile`, `.python-version` (`3.12`), `pyproject.toml`, `uv.lock` (`pyyaml==6.0.4`), `.githooks/{pre-commit,pre-push}`, `.github/workflows/ci.yml`, `.github/CODEOWNERS`, and `tools/repo/` (`sync-architecture`, `check-docs`, `changed-files`, `policy-gate` reading solely from `tools/repo/protected-paths.yaml`, `plan`, `check-open-source`, `check-runtime`, `check-hygiene` via `bash` on pinned `bajor/github-workflows@v1.0.0`, `install-hooks`, and native `@task-P01` test suite `tools/repo/tests/test_p01_foundation.py`).
-  - Verified locally on final commit `c2761f52a8b8c850a8694f6c21d84fa27fa55520`: `make bootstrap` (`BOOTSTRAP: OK (python=3.12.13, uv=(0, 11, 7), make=(3, 81), pyyaml=6.0.4)`), `make check` (`GEN-01`, `DOCS: OK (md=450, specs=18, defined_reqs=35)`, `OSS-01: OK`, `10/10` `@task-P01` tests including clean-clone credential-free `B5`, `HYG-01` 0 leaks, `ruby -ryaml` OK; `check-docs --staged` in `0.213s`), `ruff check --ignore-noqa`, `pyright` (`0 errors`), all `P01-bdd` seeded deviations (`B2`, `B4`, `A3` plain-path & lockfile copies) failing as specified, and `simplicity-and-reuse` (`PASS`).
-  - Verified exact-HEAD GitHub Actions CI run <https://github.com/bajor/unpolar/actions/runs/48821516093> (`SUCCESS`, all 7 jobs including `actionlint 1.7.12`, `bajor` `protected-paths` deployment approval, and `ci-gate`), `entire trail merge unpolar/1 --dry-run --json` blocking on failed (`48816837585`) and pending `protected-paths` (`48818852627` / `48821516093`) states and passing (`mergeable: true`) after approval, and 3-round independent fresh-session Claude Code review (`VERDICT: APPROVED (0 findings)`; all 9 prior findings resolved). Confirmed `bajor/unpolar-architecture` `isArchived: false`.
+  - Verified synced `docs/architecture/05-monorepo.md` §5.3 already records the disjoint `platform/apple/{shared,ios,macos}/` split (`architecture.lock.json` pinned to `8022af070f25bc720cab8e6d5b0835a243bd4438`).
+  - Delivered the 11 R1 component directories (`features/{consent,filter-settings,content-filtering,model-management}`, `platform/apple/{shared,ios,macos}`, `platform/web-extension`, `shared/contracts`, `perf`, `docs`) with concise nested `AGENTS.md` files (11–13 lines each, zero source files or stubs, zero R2/Premium/training/local-site-plugin modules), root `modules.yaml` (`target_tier: Free`, `target_release: R1`, section 5.4 `root_set`, empty `languages`/`depends_on`/`requirements`), `OWN-01` in `tools/repo/ownership.py` (`tools/repo check-ownership`, wired into `make check-fast`, `make check-fast-staged`, and `.github/workflows/ci.yml`), segment-scoped `match_glob` in `tools/repo/git_ops.py`, protected registry field diff reporting in `tools/repo/protected-paths.yaml` + `tools/repo/policy.py`, and native `@task-P02` suite `tools/repo/tests/test_p02_component_layout.py` (`B1`–`B5`, `A1`–`A3`, plus case-alias, segment-glob, and staged-index regression tests).
+  - Verified locally on final pushed commit `4d29250ade5be34458e43986886fd76dc224254b` (rebase-merged as `bd2cee29c9edb70cbbc7ba64def8033397583282`): `make check` (`GEN-01: OK`, `OWN-01: OK (modules=11, files=602, root=33)`, `DOCS: OK (md=461, specs=18, defined_reqs=35)`, `OSS-01: OK`, `21/21` tests, `HYG-01: no leaks`, `ruby -ryaml: YAML OK`), `pre-commit` (`make check-fast-staged`), `ruff check --ignore-noqa tools/repo` (0 issues), `pyright --pythonpath .venv/bin/python tools/repo` (`0 errors, 0 warnings`), all 3 `P02-bdd` seeded deviations failing as specified (`B3`, `B2` with clean baseline, `A1`), `simplicity-and-reuse` (`PASS`), and `test-unit-review` (`PASS`).
+  - Verified exact-HEAD GitHub Actions CI run <https://github.com/bajor/unpolar/actions/runs/48828343800> (`SUCCESS`, all 7 jobs including `make check-fast-portable (GEN-01 OWN-01 DOCS OSS-01)`, `actionlint 1.7.12`, `bajor` `protected-paths` deployment approval, and `ci-gate`), `entire trail merge unpolar/2 --dry-run --json` (`mergeable: true`), and 3-round independent fresh-session Claude Code review (`VERDICT: APPROVED (0 findings)`; all 4 findings `01M9JZFW7WPNVWGHY1EQKHNGRR`, `01M9JZFY6JAS19GVQ4N69JDWKS`, `01M9JZG0FSB4ZA647JTN9G5EZG`, `01M9JZS4PGP9NVSKRKYZJQ8BS5` resolved).
 
 ## Unfinished Work
 
@@ -36,7 +36,7 @@ last_completed: "P01"
 
 ## Blockers
 
-- None (`state: idle`). Both `P02` (`github.com/bajor/unpolar`) and `066c` (`github.com/bajor/unpolar-inference`) have `owner_gate: false`; `005` (`github.com/bajor/unpolar-architecture`) and `036a` (`github.com/bajor/unpolar-sites`) carry `owner_gate: true`.
+- None (`state: idle`). Both `P03` (`github.com/bajor/unpolar`) and `066c` (`github.com/bajor/unpolar-inference`) have `owner_gate: false`; `005` (`github.com/bajor/unpolar-architecture`) and `036a` (`github.com/bajor/unpolar-sites`) carry `owner_gate: true`.
 
 ## Owner External Prerequisites
 
@@ -59,12 +59,12 @@ last_completed: "P01"
 
 Run `python3 .agents/skills/implement-next-r1-ticket/scripts/next_ticket.py --critical-path --json` for live DAG state.
 
-**Unlocked R1 Backlog (`M01`–`M06`, `017a`, and `P01` complete):**
+**Unlocked R1 Backlog (`M01`–`M06`, `017a`, `P01`, and `P02` complete):**
 
-1. **`P02`** *(first ready in README order & longest critical path, `owner_gate: false`)* — *Lay out the R1 components and their owners* (`github.com/bajor/unpolar`, card [P02](tasks/P02-r1-component-layout.md)).
+1. **`P03`** *(first ready in README order & longest critical path, `owner_gate: false`)* — *Vendor locked generic skills and qualify skill discovery* (`github.com/bajor/unpolar`, card [P03](tasks/P03-skill-lock-and-discovery.md)).
 2. **`005`** *(`owner_gate: true`)* — *Inference contract and architecture approval* (`github.com/bajor/unpolar-architecture`, card [005](tasks/005-capture-contract-approval.md)).
-3. **`036a`** *(`owner_gate: true`)* — *Create the sites repository, SitePlugin contract, plugin.json schema, and GitHub Actions CI* (`github.com/bajor/unpolar-sites`, card [036a](tasks/036a-sites-repository.md)).
-4. **`066c`** *(`owner_gate: false`)* — *Create the inference repository and its pipeline* (`github.com/bajor/unpolar-inference`, card [066c](tasks/066c-inference-repository.md)).
+3. **`066c`** *(`owner_gate: false`)* — *Create the inference repository and its pipeline* (`github.com/bajor/unpolar-inference`, card [066c](tasks/066c-inference-repository.md)).
+4. **`036a`** *(`owner_gate: true`)* — *Create the sites repository, SitePlugin contract, plugin.json schema, and GitHub Actions CI* (`github.com/bajor/unpolar-sites`, card [036a](tasks/036a-sites-repository.md)).
 
 ## Repository & Hardware Notes for Next Session
 
