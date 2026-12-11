@@ -54,11 +54,25 @@ Legend: --> acquires exclusive lock before running command.
   `tools/device-lock acquire --device <floor-mobile|floor-mac> -- <command>`
 - **Architecture qualification script:**
   `.agents/skills/verify-unpolar-architecture/scripts/device_lock.py`
-  (`fcntl.flock` `LOCK_EX`; `--non-blocking` exits `75` when held).
+  (`fcntl.flock` `LOCK_EX` passed to the child via `pass_fds` without parent
+  `LOCK_UN`, so even `SIGTERM`/`SIGKILL` on the wrapper keeps the lock held
+  until the child exits; `--non-blocking` exits `75` when held).
 - **Pre-publication preflight script:**
   `.agents/skills/verify-unpolar-architecture/scripts/device_lab_preflight.py`
-  (scrubs all device identifiers, CoreDevice hostnames, signing identities,
-  Team IDs, credentials, and machine-local paths before emitting output).
+  acquires both `/tmp/unpolar-device-locks/floor-mobile.lock` and
+  `/tmp/unpolar-device-locks/floor-mac.lock` around live device probes
+  (re-entrant when invoked through `device_lock.py` via
+  `UNPOLAR_DEVICE_LOCK_HELD`), matches `xcodebuild -showdestinations` strictly
+  to the selected `floor-mobile` device ID in memory, and scrubs all device
+  identifiers, CoreDevice hostnames, signing identities, Team IDs, credentials,
+  and machine-local paths before emitting output.
+- **Test suites (`test_device_lab_readiness.py`):**
+  - Plain portable suite (`DeviceLabReadinessSpecTests`, `B1`–`B3`, `A1`, `A2`):
+    sandbox-safe (zero `sudo` or physical hardware required), run by
+    `verify_architecture.py specs` locally and in GitHub Actions.
+  - Live `@device` suite (`DeviceLabReadinessDeviceTests`, `B1 @device`,
+    `B4 @device`): run on the lab Mac with `UNPOLAR_RUN_DEVICE_TESTS=1`; fails
+    whenever a required physical floor device is missing or blocked.
 
 ## 3. Written One-Time Manual Setup Procedures
 
