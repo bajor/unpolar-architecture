@@ -1,0 +1,9 @@
+{
+  "tool_use_id": "call_01a266187c6f765aad821fb46b8e5bb9",
+  "agent_id": "ses_d99e778f3ffeeqSsS9qxlChwSE",
+  "subagent_type": "general",
+  "task_description": "Run skill probe script",
+  "started_at": "2026-12-11T18:13:33.194+01:00",
+  "completed_at": "2026-12-11T18:13:44.151884+01:00",
+  "transcript_unavailable_reason": "transcript path unresolvable"
+}

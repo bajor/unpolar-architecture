@@ -1,0 +1,53 @@
+"List the names of all project skills currently available to you, comma-separated, nothing else."
+import shutil, subprocess, tempfile
+from pathlib import Path
+
+repo_src = Path("../unpolar").resolve()
+EXPECTED_13 = [
+    "apple-build-verify", "apple-debug", "apple-performance", "apple-smoke-test",
+    "blast-radius", "correct", "create-verification-skill", "maintain-verification-skill",
+    "simplicity-and-reuse", "statechart", "tdd", "test-unit-review", "typescript-best-practices"
+]
+
+with tempfile.TemporaryDirectory() as tmp_str:
+    tmp = Path(tmp_str)
+    work = tmp / "unpolar-probe2"
+    shutil.copytree(repo_src, work, symlinks=True, ignore=shutil.ignore_patterns(".git", ".venv", "__pycache__"))
+    subprocess.run(["git", "init", "-q", "-b", "main"], cwd=work, check=True)
+    comp_dir = work / "features/consent"
+    fixture_dir = comp_dir / ".agents/skills/p03-component-probe"
+    fixture_dir.mkdir(parents=True)
+    (fixture_dir / "SKILL.md").write_text(
+        "---\nname: p03-component-probe\ndescription: Disposable P03 fixture skill in consent component.\n---\n# Probe\n",
+        encoding="utf-8",
+    )
+
+    # Pi: check using pi's own skill loader module in node without needing an API call!
+    node_script = """
+import { loadSkillsFromDir, loadSkills } from '/opt/homebrew/lib/node_modules/@mariozechner/pi-coding-agent/dist/core/skills.js';
+for (const [label, cwd] of [['pi@root', process.argv[1]], ['pi@consent', process.argv[2]]]) {
+  const res = loadSkills({ cwd, includeDefaults: true });
+  const names = new Set((res.skills || []).map(s => s.name));
+  console.log(label, 'count=', names.size, 'has_all_13=', process.argv[3].split(',').every(x => names.has(x)), 'has_fixture=', names.has('p03-component-probe'));
+}
+"""
+    p_pi = subprocess.run(
+        ["node", "--input-type=module", "-e", node_script, str(work), str(comp_dir), ",".join(EXPECTED_13)],
+        capture_output=True, text=True, timeout=15
+    )
+    print("=== pi skill loader (rc=", p_pi.returncode, ") ===")
+    print(p_pi.stdout.strip())
+    if p_pi.stderr:
+        print("STDERR:", p_pi.stderr[:300])
+
+    # OpenCode: test `opencode run` or check if it needs auth/provider
+    p_oc = subprocess.run(
+        ["opencode", "run", "--standalone", "List the names of all project skills currently available to you, comma-separated, nothing else."],
+        cwd=work, capture_output=True, text=True, timeout=30
+    )
+    print("=== opencode@root (rc=", p_oc.returncode, ") ===")
+    out_oc = p_oc.stdout + "\n" + p_oc.stderr
+    found_oc = [s for s in EXPECTED_13 if s in out_oc]
+    print(f"vendored={len(found_oc)}/13")
+    if len(found_oc) < 13:
+        print("output:", out_oc[:600])

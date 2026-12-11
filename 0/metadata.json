@@ -1,0 +1,13 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01M9K1HCERM3TMNJT52GSM44J3",
+  "session_id": "ses_d99e7c365ffegxA4fkFc6u3HnI",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-11T17:13:44.212438Z",
+  "branch": "main",
+  "checkpoints_count": 1,
+  "files_touched": null,
+  "agent": "OpenCode",
+  "model": "",
+  "turn_id": "9efe84c35901"
+}
