@@ -4,7 +4,10 @@ trail: P
 repository: github.com/bajor/unpolar-architecture
 depends_on: ["M06"]
 owner_gate: true
-status: Planned
+status: Done
+completed_at: 2026-12-11
+completed_commit: "34af495a6228b4252bb63025df6ee63ec127dce8"
+completed_ref: "https://entire.com/gh/bajor/-/trails/18/changes/unpolar-architecture/11"
 ---
 # 017a. Verify owner-supplied local device-lab and devicectl readiness
 
