@@ -1,7 +1,7 @@
 ---
 type: ADR
 status: Proposed
-amends: "ADR-0032 (R2 user-imported model scope beyond basal), ADR-0058 (moves opt-in collection, capture sync and self-export to R2 Free), ADR-0059 (opens R2 import to any compliant model and frees capture sync), ADR-0063 (free R2 opt-in capture sync scope), ADR-0064 (two-language boundary moves collection to public host in R2)"
+amends: "ADR-0032 (R2 user-imported model scope beyond basal), ADR-0049 (restores R3 as the Premium release identifier), ADR-0058 (moves opt-in collection, capture sync and self-export to R2 Free and defers all Premium features to R3), ADR-0059 (opens R2 import to any compliant model and frees capture sync), ADR-0063 (free R2 opt-in capture sync scope), ADR-0064 (two-language boundary moves collection to public host in R2)"
 ---
 # ADR-0071: R2 custom non-basal model import (BYOM) and free opt-in data collection, sync and self-export
 
@@ -84,20 +84,25 @@ collection, zero iCloud sync, zero export and zero model import.
      `unpolar-training` framework or any external tool of their choice and
      import the resulting model through R2 free model import. The app itself
      still bundles no training runtime or training dependencies (`REL-01`).
-3. **Narrowed Premium scope (R2 or later, closed `unpolar-premium`) [user
-   requirement, 2026-12-11 UTC; design choice for boundary].**
-   - Paid, closed-source Premium (`github.com/bajor/unpolar-premium`) owns
-     only **managed cloud personal training and its product surface**:
-     StoreKit 2 entitlement checks, consented HTTPS upload of a confirmed
-     export snapshot to the Premium provider, managed fine-tuning/derivation
-     orchestration (reusing Apache-2.0 `unpolar-training`), delivered-model
-     history (`REQ-PREMIUM-MODEL-HISTORY`), and in-app provider erasure
-     requests.
-   - Missing, expired or revoked Premium access blocks only new managed
-     uploads and cloud training jobs; local filtering, custom model import,
-     opt-in local collection, capture sync, local self-export, viewing/erasing
-     local rows and requesting provider erasure all remain available without
-     payment.
+3. **All Premium features move to R3 (or later) [user requirement,
+   2026-12-11 UTC].**
+   - R2 is **100% free and open source** (Apache-2.0): BYOM custom model import,
+     explicit opt-in collection, optional private-iCloud capture sync, local
+     self-export, deterministic inference, imported site documents and bundled
+     model publication.
+   - All paid, closed-source Premium features (`github.com/bajor/unpolar-premium`)
+     move to **R3 or later** (amending [ADR-0049](0049-training-ships-in-r2.md)
+     and restoring `R3` as a valid release identifier in `REL-01`): StoreKit 2
+     entitlement checks and billing, consented HTTPS upload of a confirmed
+     export snapshot to the Premium service, managed cloud fine-tuning and
+     derivation orchestration (reusing Apache-2.0 `unpolar-training`),
+     delivered-model history (`REQ-PREMIUM-MODEL-HISTORY`), and in-app provider
+     erasure requests.
+   - Missing, expired or revoked Premium access in R3+ blocks only new managed
+     uploads and cloud training jobs; all R1 and R2 capabilities (local
+     filtering, custom model import, opt-in collection, capture sync, local
+     self-export, viewing/erasing local rows and requesting provider erasure)
+     remain available without payment.
 
 ## Consequences and verification
 
@@ -106,21 +111,21 @@ collection, zero iCloud sync, zero export and zero model import.
   `REQ-COLLECTION-CHOICE`, `REQ-DATA-VISIBILITY`, `REQ-CONFIG-SYNC`,
   `REQ-FREE` and `REQ-OPEN-SOURCE`.
 - [Section 25.4](../25-roadmap.md#254-releases-after-bootstrap) and
-  [section 20](../20-enforcement.md#203-gate-catalog) move opt-in collection,
-  capture sync, local self-export and generalized BYOM import into R2 free
-  scope, while keeping R1 strictly inference-only (`ADR-0055`) so no R1 gate
-  or card changes.
+  [section 20](../20-enforcement.md#203-gate-catalog) make R2 100% free (BYOM,
+  opt-in collection, capture sync, local self-export, deterministic inference,
+  imported sites) and allocate all Premium features to **R3 or later**
+  (`REL-01` recognizes `R1`, `R2` and `R3`), while keeping R1 strictly
+  inference-only (`ADR-0055`) so no R1 gate or card changes.
 - [Section 36](../36-custom-model-verification-and-import.md) owns the
   high-level custom-model verification and import architecture and open design
   questions; [section 18](../18-risks-and-unknowns.md) registers `BYOM-01` as
   a hard R2 pre-implementation blocker.
 - [R2 delivery backlog](../r2-delivery/README.md) adds track `BYOM`
-  (`BYOM-01`..`BYOM-05`) and track `COL` (`COL-01`..`COL-03`) and narrows
-  [P2-01](../r2-delivery/tasks/P2-01-premium-collection-boundary.md) to the
-  managed-training Premium boundary.
+  (`BYOM-01`..`BYOM-05`) and track `COL` (`COL-01`..`COL-03`) in R2 Free and
+  moves [P2-01](../r2-delivery/tasks/P2-01-premium-collection-boundary.md) to
+  `release: R3-or-later`.
 
 Acceptance: R1 remains strictly inference-only with bundled `basal` defaults;
-R2 planning blocks implementation on owner approval of `BYOM-01`; free R2 scope
-covers both compliant non-basal model import and opt-in local collection,
-private capture sync and self-export; Premium scope covers managed cloud
-training and delivered-model history only.
+R2 planning blocks implementation on owner approval of `BYOM-01` and is 100%
+free and open source (BYOM + opt-in collection/capture sync/self-export); all
+Premium features live in R3 or later.

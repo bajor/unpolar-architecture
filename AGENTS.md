@@ -29,9 +29,10 @@ permanently live and is never archived; after each architecture update,
    and makes explicit opt-in collection (minus/undo only and only while
    collecting, no manual annotation, on-device PII redaction, retention off by
    default), optional private-iCloud capture sync (collected records only,
-   `ADR-0063`) and previewed local self-export available to everyone; managed
-   cloud personal training and delivered-model history remain Premium only in
-   R2 or later ([ADR-0058](docs/adr/0058-premium-collection-and-training.md),
+   `ADR-0063`) and previewed local self-export available to everyone; all
+   paid Premium features (managed cloud personal training and delivered-model
+   history) move to **R3 or later**
+   ([ADR-0058](docs/adr/0058-premium-collection-and-training.md),
    amended by [ADR-0071](docs/adr/0071-r2-custom-model-import-and-free-local-collection-export.md)),
    with model choice and personal training independent and optional, every
    trained model measured against its original and released only when shown to

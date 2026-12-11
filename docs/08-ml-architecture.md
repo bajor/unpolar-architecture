@@ -6,11 +6,11 @@ status: Proposed
 
 **[user requirement, 2026-12-06 UTC; amended 2026-12-11 UTC by ADR-0071]**
 R1 is inference-only (`basal` defaults; [ADR-0055](adr/0055-inference-only-until-dss-2027.md)).
-From R2, explicit opt-in collection, private iCloud capture sync, local
-self-export and custom model import (including **non-basal** models passing
-[section 36](36-custom-model-verification-and-import.md), gated by hard R2
-blocker `BYOM-01`) are **free for everyone**; managed cloud fine-tuning and
-delivered-model history stay Premium only
+R2 is 100% free and open source (explicit opt-in collection, private iCloud
+capture sync, local self-export and custom model import including **non-basal**
+models passing [section 36](36-custom-model-verification-and-import.md), gated
+by hard R2 blocker `BYOM-01`); all paid Premium features (managed cloud
+fine-tuning and delivered-model history) move to **R3 or later**
 ([ADR-0058](adr/0058-premium-collection-and-training.md),
 [ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md)).
 

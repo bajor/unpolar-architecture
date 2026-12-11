@@ -8,24 +8,25 @@ status: Proposed
 state transitions and effect descriptions. All flows use the typed outcomes in
 [section 7](07-module-catalog-contracts.md). There is no product implementation yet.
 **[user requirement, 2026-12-06 UTC; amended 2026-12-11 UTC by ADR-0071]**
-R1 only infers and presents local filtering. From R2 (after `BYOM-01` and the
-June 2027 talk), explicit opt-in collection, optional private-iCloud capture
-sync (collected records only), previewed **local self-export** and compliant
-custom model import (including non-basal models) are **free for everyone**;
-only consented HTTPS upload to the Premium service and managed cloud training
-require Premium (`REQ-PREMIUM-DATA-TRAINING`,
+R1 only infers and presents local filtering. R2 (after `BYOM-01` and the
+June 2027 talk) is 100% free and open source: explicit opt-in collection,
+optional private-iCloud capture sync (collected records only), previewed
+**local self-export** and compliant custom model import (including non-basal
+models). All Premium features (consented HTTPS upload to the Premium service,
+managed cloud training and delivered-model history) move to **R3 or later**
+(`REQ-PREMIUM-DATA-TRAINING`,
 [ADR-0058](adr/0058-premium-collection-and-training.md),
 [ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md)).
-Before any Premium provider upload or managed job, recheck Premium access as
-well as transfer consent; loss of Premium access leaves local filtering, custom
-model import, opt-in collection, capture sync, local self-export and erasure
-fully usable.
+Before any R3+ Premium provider upload or managed job, recheck Premium access
+as well as transfer consent; loss of Premium access leaves local filtering,
+custom model import, opt-in collection, capture sync, local self-export and
+erasure fully usable.
 
 
 ```text
 Legend: --> device-local flow; ==> authorized external transfer
         R2 Free: opt-in capture, private CloudKit sync, self-export, BYOM.
-        Premium (R2+): optional managed cloud training and model history.
+        Premium (R3+): optional managed cloud training and model history.
 
 [user's filters] ----------------------------------+
                                                    v
@@ -37,7 +38,7 @@ Legend: --> device-local flow; ==> authorized external transfer
                                                         |
                                             [confirmed snapshot + preview]
                                                |                      |
-                                     (local self-export)      (Premium HTTPS)
+                                     (local self-export)      (R3+ Premium)
                                                |                      |
                                       user's own tools     [Premium training]
                                                |                      |

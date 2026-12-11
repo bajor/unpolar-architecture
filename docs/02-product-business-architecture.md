@@ -129,12 +129,12 @@ In R2 (after the June 2027 talk), explicit opt-in data collection (minus/undo
 controls, OK samples, on-device PII redaction, local storage, viewing/removal,
 retention, optional private-iCloud capture sync of collected records only) and
 previewed **local self-export** are **free for everyone** in the open-source
-app (`github.com/bajor/unpolar`, Apache-2.0). **Managed cloud personal
-training** (consented upload to the Premium service, managed fine-tuning and
-derivation, delivered-model history and billing) remains **Premium only**, in
-R2 or later. Also from R2, any user can plug in **any custom model** (not only
-`basal`) on iOS/iPadOS and macOS provided it passes the device, memory,
-file-size, context, latency, safety and decision-contract criteria of
+app (`github.com/bajor/unpolar`, Apache-2.0). **All Premium features**
+(managed cloud personal training, consented upload to the Premium service,
+managed fine-tuning and derivation, delivered-model history and billing) move
+to **R3 or later**. Also from R2, any user can plug in **any custom model**
+(not only `basal`) on iOS/iPadOS and macOS provided it passes the device,
+memory, file-size, context, latency, safety and decision-contract criteria of
 [section 36](36-custom-model-verification-and-import.md) (gated by the hard
 pre-implementation design blocker
 [BYOM-01](r2-delivery/tasks/BYOM-01-custom-model-verification-architecture.md));
@@ -156,7 +156,7 @@ records these changes.
 2. **Personal training:** keep that starting or imported model unchanged, export
    opted-in collected data locally in R2 Free to train on the user's own
    hardware (e.g., with Apache-2.0 `unpolar-training` or another tool), or use
-   optional paid **Premium** managed cloud training in R2 or later. Neither
+   optional paid **Premium** managed cloud training in **R3 or later**. Neither
    personal training nor a subscription is required to filter, import a
    compliant model, or collect and self-export one's own data in R2.
 
@@ -167,8 +167,8 @@ iCloud capture sync and local self-export from R2, 2026-12-11**
 ([ADR-0055](adr/0055-inference-only-until-dss-2027.md),
 [ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md)).
 Only the paragraph on asking the filter of a page's domain, near the end of
-this subsection, is in R1. Managed cloud training remains Premium only in R2 or
-later.
+this subsection, is in R1. All Premium managed cloud training features move to
+**R3 or later**.
 
 **[user requirement, 2026-11-14, amended 2026-11-20 and 2026-11-30]** Nobody
 labels collected data. The user writes the filters and their thresholds, and
@@ -413,7 +413,7 @@ any ID below.
 | REQ-MODEL-CHOICE | Stock and approved dataset-tuned basal starting models are complete choices without personal training. |
 | REQ-PERSONAL-OPTIN | Personal adaptation is optional and reversible. An adapter changes how the model answers, never which filters exist or are active, and it records the filters it was trained on. |
 | REQ-MINUS-UNDO | Minus/undo only, shown while collection is on (REQ-COLLECTION-CHOICE); minus is a collection preference, never a supplied rhetoric label, and it never creates or changes a filter. Each minus also collects one OK sample, a random item the user scrolled past on the same site without marking it; undo removes both. An export never contains an OK sample whose text hash matches a marked row's; hashes are computed only during the export. |
-| REQ-PREMIUM-DATA-TRAINING | In R2 or later, after the June 2027 talk and `BYOM-01`, **managed cloud personal training** requires active Premium access: consented HTTPS upload of a confirmed export snapshot to the Premium provider, managed clustering/fine-tuning/derivation/measurement orchestration, retraining triggers, delivered-model history and billing ([ADR-0058](adr/0058-premium-collection-and-training.md) as amended by [ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md)). R2 is the earliest eligible release, not a commitment to ship Premium then. Opt-in local data collection, minus/undo, OK samples, on-device PII redaction, viewing/removal/retention, optional private-iCloud capture sync (collected records only), previewed local self-export and compliant custom model import (including non-basal models) are **free in R2** and never require Premium. Premium access and per-transfer upload consent are independent, checked immediately before every provider upload or managed job. Missing, expired or revoked Premium access blocks only new provider uploads and managed training jobs; local filtering, custom model import, opt-in collection, capture sync, local self-export, viewing/erasing existing data and requesting provider erasure remain available without payment. |
+| REQ-PREMIUM-DATA-TRAINING | All Premium product features move to **R3 or later** ([ADR-0058](adr/0058-premium-collection-and-training.md) as amended by [ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md)). In R3 or later, **managed cloud personal training** requires active Premium access: consented HTTPS upload of a confirmed export snapshot to the Premium provider, managed clustering/fine-tuning/derivation/measurement orchestration, retraining triggers, delivered-model history and billing. R3 is the earliest eligible release, not a commitment to ship all of Premium then; **R2 has no paid Premium features**. Opt-in local data collection, minus/undo, OK samples, on-device PII redaction, viewing/removal/retention, optional private-iCloud capture sync (collected records only), previewed local self-export and compliant custom model import (including non-basal models) are **free in R2** and never require Premium. Premium access and per-transfer upload consent are independent, checked immediately before every provider upload or managed job. Missing, expired or revoked Premium access blocks only new provider uploads and managed training jobs; local filtering, custom model import, opt-in collection, capture sync, local self-export, viewing/erasing existing data and requesting provider erasure remain available without payment. |
 | REQ-COLLECTION-CHOICE | In R2 (free tier and Premium alike; deferred out of R1 by [ADR-0055](adr/0055-inference-only-until-dss-2027.md), freed in R2 by [ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md)), the user chooses whether unpolar collects. The choice starts unanswered. Whenever it is unanswered while the agreement is accepted, the app asks with neither answer selected: in onboarding, and at the next launch after the configuration was erased. The choice is per device: each device asks and keeps its own answer, which never syncs ([ADR-0063](adr/0063-icloud-syncs-only-collected-data.md)). Settings changes the answer at any time. Until the user chooses to collect, and while collection is off, a page shows no minus control, keeps no list of scrolled-past items and sends no capture, and the native store refuses one; without collection: reading, filters, inference, dimming, model choice and model import work the same. On a device that does not collect, rows previously stored locally on that device stay visible and removable (REQ-DATA-VISIBILITY), and the device neither writes nor pulls collection records via CloudKit ([ADR-0064](adr/0064-architecture-review-hardening.md)). Turning collection off keeps the rows already collected, and its confirmation offers to remove them all; kept rows stay visible, removable (REQ-DATA-VISIBILITY) and locally self-exportable like any row. A mark whose OK sample is still pending when collection is turned off keeps no sample and is never filled later. Without collected rows there is no personal training: the user keeps a starting model or imports one (REQ-MODEL-CHOICE, REQ-USER-MODELS) ([ADR-0051](adr/0051-collection-is-the-users-choice.md)). |
 | REQ-REVEAL-PRECEDENCE | Content stays revealable; stale results cannot override later reveal/disable decisions. |
 | REQ-SITE-CHOICE | The user chooses which supported sites unpolar filters. Each supported website resolves to one effective plugin: the bundled plugin that matches it, otherwise the one imported document that matches it. Each effective plugin is turned on or off separately, in the extension popup or the app, and is on by default: a bundled site, a site added by an update and a successfully imported site all start on. An explicit choice to turn a site off is kept through updates, and a bundled plugin that replaces an imported site the user turned off starts off on a device that holds that off. A bundled plugin replaces an imported document whole when it matches any of the document's hosts, and the app names the document's hosts that no bundled plugin covers. A site that is on runs only while the agreement is accepted, filtering is on and Safari allows unpolar on that site; a site that is on with no active filter dims nothing. On a site that is off, or while filtering is off, unpolar reads, classifies, dims and captures nothing, and turning a site off reveals its dimmed content on open pages: at once when done in the extension popup, and, when done in the app, before the page next dims or captures anything after Safari returns to the foreground. A bundled site plugin is reviewed code in the signed extension; an imported one is a document the user pastes (REQ-IMPORTED-SITES). The app downloads neither ([section 6](06-plugin-architecture.md#choosing-sites), [ADR-0041](adr/0041-sites-on-by-default.md)). |
@@ -448,18 +448,18 @@ any ID below.
 ## 2.1 The two operating modes
 
 **[user requirement, 2026-12-06 UTC; amended 2026-12-11 UTC by ADR-0071]**
-The free app remains complete for local filtering (REQ-FREE), and from R2 also
-includes free compliant custom model import (including non-basal models), free
-opt-in local data collection, optional private-iCloud capture sync and free
-local self-export. **Managed cloud personal training** and delivered-model
-history belong only to Premium (REQ-PREMIUM-DATA-TRAINING), first eligible in
-R2 after the talk, or later. Closed Premium product code stays in
+The free app remains complete for local filtering (REQ-FREE), and R2 is **100%
+free and open source**, adding compliant custom model import (including
+non-basal models), opt-in local data collection, optional private-iCloud
+capture sync and local self-export. **All Premium features** (managed cloud
+personal training and delivered-model history, REQ-PREMIUM-DATA-TRAINING) move
+to **R3 or later**. Closed Premium product code stays in
 `github.com/bajor/unpolar-premium`. The product (including R2 opt-in
 collection, capture sync, local self-export and BYOM import), inference, sites
 and reusable training framework repositories remain Apache-2.0
 (REQ-OPEN-SOURCE).
 
-### Mode A: Free local filtering, custom models and user-owned data (R1 + R2 Free)
+### Mode A: Free local filtering, custom models and user-owned data (R1 + R2)
 
 The user installs the app and extension, writes filters, chooses sites,
 runs inference locally and reveals content (R1). From R2 (after `BYOM-01` and
@@ -471,10 +471,10 @@ private iCloud database, and preview/export their dataset locally for
 themselves (e.g., for standalone use with Apache-2.0 `unpolar-training` or any
 other tool). No account with us, commercial backend or subscription is required.
 
-### Mode B: Premium managed cloud training (R2 or later)
+### Mode B: Premium managed cloud training (R3 or later)
 
-Premium adds optional **managed cloud personal training** on top of the free
-collection and export contracts: consented HTTPS upload of a confirmed
+Starting in **R3 or later**, Premium adds optional **managed cloud personal
+training** on top of the free R2 collection and export contracts: consented HTTPS upload of a confirmed
 snapshot to the Premium service, managed fine-tuning/derivation orchestration
 using the same pinned Apache-2.0 `unpolar-training` framework and device
 checks, delivered-model history (`REQ-PREMIUM-MODEL-HISTORY`), and provider
@@ -490,25 +490,25 @@ consume the same open contracts regardless of whether the user trains locally
 or uses Premium. The public host (`github.com/bajor/unpolar`) owns filtering,
 BYOM model import (`BYOM-02`..`BYOM-04`), and (from R2) opt-in collection,
 private iCloud capture sync and local `TrainingExportSink` self-export; closed
-`github.com/bajor/unpolar-premium` supplies only StoreKit 2 entitlements, the
-HTTPS Premium provider `TrainingExportSink`, managed training orchestration
-and delivered-model history.
+`github.com/bajor/unpolar-premium` (R3 or later) supplies only StoreKit 2
+entitlements, the HTTPS Premium provider `TrainingExportSink`, managed training
+orchestration and delivered-model history.
 
 - `TrainingExportSink`: in R2 Free, writes the previewed, confirmed snapshot
   to a user-chosen local file, AirDrop or iCloud Drive destination without
-  Premium; in R2+ Premium, an additional provider sink uploads a confirmed
+  Premium; in R3+ Premium, an additional provider sink uploads a confirmed
   snapshot over HTTPS to the Premium training service behind active Premium
   access and explicit transfer consent.
 - `ModelArtifactSource`: the free R2 model-import path accepts any compliant
   external model (basal or non-basal, [section 36](36-custom-model-verification-and-import.md));
-  Premium also supplies its delivered releases.
+  R3+ Premium also supplies its delivered releases.
 
 ```text
 Legend: --> data flow; [ ] contract; braces name the product tier.
 
 {Free R2+} opt-in collection --> preview --> [TrainingExportSink]
                                                |              |
-                                      (local file)      {Premium R2+} HTTPS
+                                      (local file)      {Premium R3+} HTTPS
                                                |              |
                                        user's own tools   Premium training
                                                |              |
@@ -517,7 +517,7 @@ Legend: --> data flow; [ ] contract; braces name the product tier.
 ```
 
 The public open-source build from `github.com/bajor/unpolar` contains zero
-StoreKit, billing or Premium provider code; the R2+ freemium binary assembled
+StoreKit, billing or Premium provider code; the R3+ freemium binary assembled
 in `github.com/bajor/unpolar-premium` adds the closed Swift/service managed
 training integration behind StoreKit 2 JWS entitlement and transfer-consent
 checks (`OSS-01`, `FREE-01`, `REL-01`). The public host never depends on the
@@ -531,10 +531,10 @@ separate dimensions ([section 25.4](25-roadmap.md#254-releases-after-bootstrap))
 | Element | Status |
 |---|---|
 | Local inference, user filters, dim/reveal, bundled sites and `basal` defaults | Free R1 |
-| Custom model verification & import (any compliant non-basal or basal model, blocked by `BYOM-01`), choice/rollback, imported site documents, deterministic inference | Free, deferred to R2 after the talk |
-| Explicit opt-in collection (minus/undo, OK samples, on-device PII redaction, viewing/removal/retention), optional private iCloud capture sync (collected records only), previewed local self-export | Free, deferred to R2 after the talk (`ADR-0071`) |
-| Managed cloud personal training (consented HTTPS provider upload, hosted fine-tuning/derivation orchestration, suggestions/retraining triggers, Premium billing and delivered-model history) | Premium only, R2 or later |
-| Reusable training framework (`unpolar-training`) and shared contracts | Apache-2.0 standalone toolkit and Premium implementation dependency; never bundled inside the Apple app (`REL-01`) |
+| Custom model verification & import (any compliant non-basal or basal model, blocked by `BYOM-01`), choice/rollback, imported site documents, deterministic inference | Free R2 (after the talk) |
+| Explicit opt-in collection (minus/undo, OK samples, on-device PII redaction, viewing/removal/retention), optional private iCloud capture sync (collected records only), previewed local self-export | Free R2 (after the talk; `ADR-0071`) |
+| Managed cloud personal training (consented HTTPS provider upload, hosted fine-tuning/derivation orchestration, suggestions/retraining triggers, Premium billing and delivered-model history) | Premium only, **R3 or later** (`ADR-0071`) |
+| Reusable training framework (`unpolar-training`) and shared contracts | Apache-2.0 standalone toolkit (R2+) and R3+ Premium implementation dependency; never bundled inside the Apple app (`REL-01`) |
 
 No collection or training implementation is built for R1. A Premium purchase
 never authorizes collection or transfer by itself; the user's separate choices

@@ -107,8 +107,8 @@ modules:
       - id: instagram
         release: R1
   # Free R2 opt-in collection, private CloudKit capture sync and local self-export
-  # modules are added in COL-01..COL-03 (ADR-0071); managed cloud training stays
-  # in private github.com/bajor/unpolar-premium (ADR-0058, ADR-0071).
+  # modules are added in COL-01..COL-03 (ADR-0071); all Premium features move to
+  # R3 or later in private github.com/bajor/unpolar-premium (ADR-0058, ADR-0071).
   - id: platform-apple
     path: platform/apple/shared
     kind: platform

@@ -6,22 +6,22 @@ repository: github.com/bajor/unpolar-premium
 depends_on: ["BYOM-01", "COL-01", "065-bdd"]
 status: Deferred
 tier: Premium
-release: R2-or-later
+release: R3-or-later
 ---
-# P2-01. Enforce the Premium managed-training boundary
+# P2-01. Enforce the R3 Premium managed-training boundary
 
 **[user requirement, 2026-12-06 UTC; amended 2026-12-11 UTC by ADR-0071; design choice for implementation]**
-Implements the narrowed Premium boundary of
+Implements the narrowed R3 Premium boundary of
 [ADR-0058](../../adr/0058-premium-collection-and-training.md) as amended by
 [ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collection-export.md)
-and REQ-PREMIUM-DATA-TRAINING. Per ADR-0071, opt-in local data collection,
-private iCloud capture sync and local self-export move to **R2 Free**
-([COL-01](COL-01-reconcile-free-collection-and-export-boundary.md)); Premium
-owns **managed cloud personal training, consented provider upload, training
-orchestration, delivered-model history and billing**. This card starts only
-after the June 2027 talk and after [BYOM-01](BYOM-01-custom-model-verification-architecture.md)
-is approved. Publishing this plan creates no repository and authorizes no
-account or spending changes.
+and REQ-PREMIUM-DATA-TRAINING. Per ADR-0071, **R2 is 100% free and open source**
+(including opt-in local data collection, private iCloud capture sync, local
+self-export and BYOM model import), and **all Premium features move to R3 or
+later**: managed cloud personal training, consented provider upload, training
+orchestration, delivered-model history and billing. This card starts only in R3
+(after the June 2027 talk, [BYOM-01](BYOM-01-custom-model-verification-architecture.md)
+and [COL-01](COL-01-reconcile-free-collection-and-export-boundary.md)). Publishing
+this plan creates no repository and authorizes no account or spending changes.
 
 ## Read first
 
@@ -44,10 +44,10 @@ account or spending changes.
    history (`REQ-PREMIUM-MODEL-HISTORY`) and provider erasure controls in
    closed `github.com/bajor/unpolar-premium`.
 2. The release tooling owner keeps the protected tier field beside release
-   scope. REL-01 rejects any R2 free closure containing closed Premium
-   billing/provider-upload/orchestration code or training dependencies, while
-   allowing free opt-in collection, capture sync and local self-export in R2
-   Free (and rejecting all of them in R1).
+   scope (`R1`, `R2`, `R3`). REL-01 rejects any R1/R2 free closure containing
+   closed Premium billing/provider-upload/orchestration code or training
+   dependencies, while allowing free opt-in collection, capture sync and local
+   self-export in R2 Free (and rejecting all of them in R1).
 3. The Premium owner checks active Premium access and explicit transfer consent
    independently before every HTTPS upload to the Premium provider and every
    managed training job. Missing, expired or revoked access denies only new
