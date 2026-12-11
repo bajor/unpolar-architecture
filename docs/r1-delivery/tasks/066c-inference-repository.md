@@ -34,13 +34,15 @@ status: Planned
    `maintain-verification-skill`, `test-unit-review`, `tdd`; `simplicity-and-reuse`
    and Apple skills are locked in `066l`) plus `SKL-02` / `POL-01` protection
    for `skills.lock.json` and `.agents/skills/**`.
-2. Confirm its GitHub Actions workflow `.github/workflows/ci.yml` on
-   `github.com/bajor/unpolar-inference` (`ubuntu-latest` for portable checks,
-   `HYG-01` via SHA-pinned `bajor/github-workflows@v1.0.0`, `policy-gate` +
-   `policy-approval` on Environment `protected-paths`, `macos-26` for Swift
-   checks, `actionlint`, required aggregate `ci-gate`, and `tag-contract-version`
-   on `main` via `GITHUB_TOKEN`; `078`/`078a` later wire self-hosted
-   `device-lab` runners and per-device locks after `017a`/`017b`).
+2. Confirm its fail-fast, diff-scoped GitHub Actions workflow
+   `.github/workflows/ci.yml` on `github.com/bajor/unpolar-inference` (`plan` +
+   Stage 1 `ubuntu-latest` `check-fast-portable` on changed files + `--base`
+   `HYG-01` via SHA-pinned `bajor/github-workflows@v1.0.0` + `policy-gate` /
+   `policy-approval` on Environment `protected-paths` + `actionlint` gating
+   Stage 2 `macos-26` `check-swift` so docs-only/Python-only PRs and Stage 1
+   failures never boot `macos-26`, required aggregate `ci-gate`, and
+   `tag-contract-version` on `main` via `GITHUB_TOKEN`; `078`/`078a` later wire
+   self-hosted `device-lab` runners gated on Stage 2 after `017a`/`017b`).
 3. Confirm unauthenticated public HTTPS SwiftPM resolution (`swift package resolve`
    and `xcodebuild -resolvePackageDependencies`) directly against
    `https://github.com/bajor/unpolar-inference.git` (`OSS-01`, `ADR-0070`),

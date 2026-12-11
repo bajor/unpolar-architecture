@@ -28,6 +28,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       base_sha: ${{ steps.affected.outputs.base_sha }}
+      diff_scoped: ${{ steps.affected.outputs.diff_scoped }}
       run_swift_checks: ${{ steps.affected.outputs.run_swift_checks }}
       run_website: ${{ steps.affected.outputs.run_website }}
       run_shared_contracts: ${{ steps.affected.outputs.run_shared_contracts }}
@@ -50,26 +51,51 @@ jobs:
       - id: affected
         run: tools/repo affected --format github-outputs >> "$GITHUB_OUTPUT"
 
+  # Stage 1 (fail-fast, ubuntu-latest, seconds): runs on changed files/commits on PRs, full on main/root_set.
   repo-checks-portable:
     name: "make check-fast-portable (OWN-01 FMT-01 LINT-01 SIZE-01 GEN-01 SKL-01 HYG-01 DEP-01 PURE-01 PERF-03 PERF-04 PERF-05 BUDGET-03 LIC-01 FREE-01 OSS-01 SITE-01 FILTER-02 MODEL-08 REL-01)"
+    needs: [plan]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - run: make check-fast-portable
+        with:
+          fetch-depth: 0
+      - run: |
+          if [ "${{ needs.plan.outputs.diff_scoped }}" = "true" ]; then
+            make check-fast-portable BASE_SHA="${{ needs.plan.outputs.base_sha }}"
+          else
+            make check-fast-portable
+          fi
 
+  hygiene:
+    name: "shared secrets and repo-hygiene (HYG-01)"
+    needs: [plan]
+    uses: bajor/github-workflows/.github/workflows/hygiene.yml@v1.0.0
+    with:
+      base_sha: ${{ needs.plan.outputs.diff_scoped == 'true' && needs.plan.outputs.base_sha || '' }}
+
+  # Stage 2 (affected closure only; starts ONLY after Stage 1 fast portable gates pass).
   repo-checks-swift:
     name: "make check-fast-swift (DEP-01 PURE-01 FMT-01 LINT-01 MODEL-01 MODEL-04 PERF-05 DEV-01)"
-    needs: [plan]
+    needs: [plan, repo-checks-portable, hygiene]
     if: needs.plan.outputs.run_swift_checks == 'true'
     runs-on: macos-26
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - run: make check-fast-swift
+        with:
+          fetch-depth: 0
+      - run: |
+          if [ "${{ needs.plan.outputs.diff_scoped }}" = "true" ]; then
+            make check-fast-swift BASE_SHA="${{ needs.plan.outputs.base_sha }}"
+          else
+            make check-fast-swift
+          fi
 
   repo-trace:
     name: "make check-repo static traceability and tags (TRACE-01 TINV-01 BDD-01 CHG-01)"
+    needs: [plan, repo-checks-portable, hygiene]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -78,17 +104,13 @@ jobs:
 
   website:
     name: "make check-website (WEB-01)"
-    needs: [plan]
+    needs: [plan, repo-checks-portable, hygiene]
     if: needs.plan.outputs.run_website == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - run: make check-website
-
-  hygiene:
-    name: "shared secrets and repo-hygiene (HYG-01)"
-    uses: bajor/github-workflows/.github/workflows/hygiene.yml@v1.0.0
 
   policy-gate:
     name: "policy gate (POL-01 PKG-01 PIN-01 SKL-02)"
@@ -116,8 +138,8 @@ jobs:
 
   shared-contracts-swift:
     name: "shared-contracts: swift module-check (TYPE-01 TEST-01 CON-01)"
-    needs: [plan]
-    if: needs.plan.outputs.run_shared_contracts == 'true'
+    needs: [plan, repo-checks-portable, hygiene, repo-checks-swift]
+    if: ${{ !failure() && !cancelled() && needs.plan.outputs.run_shared_contracts == 'true' }}
     runs-on: macos-26
     timeout-minutes: 20
     steps:
@@ -130,7 +152,7 @@ jobs:
 
   shared-contracts-ts:
     name: "shared-contracts: typescript module-check (TYPE-01 TEST-01 CON-01)"
-    needs: [plan]
+    needs: [plan, repo-checks-portable, hygiene]
     if: needs.plan.outputs.run_shared_contracts == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -144,8 +166,8 @@ jobs:
 
   model-management-swift:
     name: "model-management: swift module-check (TYPE-01 TEST-01 PROP-01 MODEL-03 MODEL-04 PERF-08 DEC-01 DEC-02)"
-    needs: [plan]
-    if: needs.plan.outputs.run_model_management == 'true'
+    needs: [plan, repo-checks-portable, hygiene, repo-checks-swift]
+    if: ${{ !failure() && !cancelled() && needs.plan.outputs.run_model_management == 'true' }}
     runs-on: macos-26
     timeout-minutes: 20
     steps:
@@ -158,8 +180,8 @@ jobs:
 
   consent-swift:
     name: "consent: swift module-check (TYPE-01 TEST-01 PROP-01 LEGAL-01)"
-    needs: [plan]
-    if: needs.plan.outputs.run_consent == 'true'
+    needs: [plan, repo-checks-portable, hygiene, repo-checks-swift]
+    if: ${{ !failure() && !cancelled() && needs.plan.outputs.run_consent == 'true' }}
     runs-on: macos-26
     timeout-minutes: 20
     steps:
@@ -172,7 +194,7 @@ jobs:
 
   consent-ts:
     name: "consent: typescript module-check (TYPE-01 TEST-01 PROP-01)"
-    needs: [plan]
+    needs: [plan, repo-checks-portable, hygiene]
     if: needs.plan.outputs.run_consent == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -186,8 +208,8 @@ jobs:
 
   filter-settings-swift:
     name: "filter-settings: swift module-check (TYPE-01 TEST-01 PROP-01 SITE-01 FILTER-01 PRIV-03)"
-    needs: [plan]
-    if: needs.plan.outputs.run_filter_settings == 'true'
+    needs: [plan, repo-checks-portable, hygiene, repo-checks-swift]
+    if: ${{ !failure() && !cancelled() && needs.plan.outputs.run_filter_settings == 'true' }}
     runs-on: macos-26
     timeout-minutes: 20
     steps:
@@ -200,7 +222,7 @@ jobs:
 
   filter-settings-ts:
     name: "filter-settings: typescript module-check (TYPE-01 TEST-01)"
-    needs: [plan]
+    needs: [plan, repo-checks-portable, hygiene]
     if: needs.plan.outputs.run_filter_settings == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -214,8 +236,8 @@ jobs:
 
   content-filtering-swift:
     name: "content-filtering: swift module-check (TYPE-01 TEST-01 PROP-01 PERF-06 FILTER-01 DEC-02 BUDGET-04)"
-    needs: [plan]
-    if: needs.plan.outputs.run_content_filtering == 'true'
+    needs: [plan, repo-checks-portable, hygiene, repo-checks-swift]
+    if: ${{ !failure() && !cancelled() && needs.plan.outputs.run_content_filtering == 'true' }}
     runs-on: macos-26
     timeout-minutes: 20
     steps:
@@ -228,7 +250,7 @@ jobs:
 
   content-filtering-ts:
     name: "content-filtering: typescript module-check with pinned plugins x and instagram (TYPE-01 TEST-01 PROP-01 PERF-06 SITE-01)"
-    needs: [plan]
+    needs: [plan, repo-checks-portable, hygiene]
     if: needs.plan.outputs.run_content_filtering == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -242,7 +264,7 @@ jobs:
 
   platform-web-extension-ts:
     name: "platform-web-extension: typescript module-check (TYPE-01 TEST-01)"
-    needs: [plan]
+    needs: [plan, repo-checks-portable, hygiene]
     if: needs.plan.outputs.run_web_extension == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -256,8 +278,8 @@ jobs:
 
   apple-test-ios:
     name: "xcodebuild test: iOS simulator, no Premium secrets (APL-01 OSS-01)"
-    needs: [plan]
-    if: needs.plan.outputs.run_apple_platform == 'true'
+    needs: [plan, repo-checks-portable, hygiene, repo-checks-swift]
+    if: ${{ !failure() && !cancelled() && needs.plan.outputs.run_apple_platform == 'true' }}
     runs-on: macos-26
     timeout-minutes: 30
     steps:
@@ -271,8 +293,8 @@ jobs:
 
   apple-test-macos:
     name: "xcodebuild test: macOS, no Premium secrets (APL-01 OSS-01)"
-    needs: [plan]
-    if: needs.plan.outputs.run_apple_platform == 'true'
+    needs: [plan, repo-checks-portable, hygiene, repo-checks-swift]
+    if: ${{ !failure() && !cancelled() && needs.plan.outputs.run_apple_platform == 'true' }}
     runs-on: macos-26
     timeout-minutes: 30
     steps:
@@ -300,8 +322,8 @@ jobs:
 
   perf-module-swift:
     name: "perf: swift module-check (TYPE-01 TEST-01)"
-    needs: [plan]
-    if: needs.plan.outputs.run_perf_module == 'true'
+    needs: [plan, repo-checks-portable, hygiene, repo-checks-swift]
+    if: ${{ !failure() && !cancelled() && needs.plan.outputs.run_perf_module == 'true' }}
     runs-on: macos-26
     timeout-minutes: 20
     steps:
@@ -314,7 +336,7 @@ jobs:
 
   perf-module-ts:
     name: "perf: typescript module-check (TYPE-01 TEST-01)"
-    needs: [plan]
+    needs: [plan, repo-checks-portable, hygiene]
     if: needs.plan.outputs.run_perf_module == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -328,8 +350,8 @@ jobs:
 
   tokens-check:
     name: "tokens generation and module-check (GEN-01 TYPE-01 TEST-01)"
-    needs: [plan]
-    if: needs.plan.outputs.run_tokens == 'true'
+    needs: [plan, repo-checks-portable, hygiene, repo-checks-swift]
+    if: ${{ !failure() && !cancelled() && needs.plan.outputs.run_tokens == 'true' }}
     runs-on: macos-26
     timeout-minutes: 20
     steps:
@@ -377,8 +399,8 @@ jobs:
 
   model-size-built:
     name: "model bytes in the built extension (MODEL-02)"
-    needs: [plan]
-    if: needs.plan.outputs.run_model_size_built == 'true'
+    needs: [plan, repo-checks-portable, hygiene, repo-checks-swift]
+    if: ${{ !failure() && !cancelled() && needs.plan.outputs.run_model_size_built == 'true' }}
     runs-on: macos-26
     timeout-minutes: 30
     steps:
@@ -387,8 +409,8 @@ jobs:
 
   check-artifact-host:
     name: "iOS artifact numerical validity, filter latency fixtures and tokenizer parity on hosted macOS (MODEL-05 TOK-01 PERF-10)"
-    needs: [plan]
-    if: needs.plan.outputs.run_perf_host == 'true'
+    needs: [plan, repo-checks-portable, hygiene, repo-checks-swift]
+    if: ${{ !failure() && !cancelled() && needs.plan.outputs.run_perf_host == 'true' }}
     runs-on: macos-26
     timeout-minutes: 20
     steps:
@@ -401,8 +423,8 @@ jobs:
 
   check-artifact-macos-metal:
     name: "macOS Metal artifact numerical validity and basal conformance on bare-metal floor Mac (MODEL-05 DEC-01)"
-    needs: [plan]
-    if: needs.plan.outputs.run_device_lab == 'true'
+    needs: [plan, repo-checks-portable, hygiene, check-artifact-host]
+    if: ${{ !failure() && !cancelled() && needs.plan.outputs.run_device_lab == 'true' }}
     runs-on: [self-hosted, macOS, ARM64, device-lab, floor-mac]
     concurrency:
       group: device-lab-floor-mac

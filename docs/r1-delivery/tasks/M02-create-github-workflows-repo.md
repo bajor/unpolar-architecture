@@ -29,22 +29,30 @@ and native GitHub Actions composite actions + reusable workflow.
    `delete_branch_on_merge: true`, and `entire enable` configured for local
    session capture.
 2. Port the proven portable `HYG-01` checks (zero Buildkite references or
-   plugin manifests):
+   plugin manifests), adding **`--base <ref>` diff-scoped PR mode** so PR runs
+   scan only changed commits/blobs in seconds (while `main` runs full `HEAD`
+   and `pre-commit` runs `--staged`):
    - `lib/install-release.sh` (SHA-256-verified binary downloader caching
      `gitleaks` under `${XDG_CACHE_HOME:-$HOME/.cache}/unpolar-ci-checks/`)
    - `checks/secrets.sh` (`--staged` mode for `pre-commit` via
-     `gitleaks protect --staged`, full scan for `HEAD`/CI, reusing cached
-     `gitleaks` offline)
-   - `checks/repo-hygiene.sh` (`--staged` mode checking `git diff --cached` and
-     default `HEAD` scan rejecting files > 5 MiB and forbidden model
+     `gitleaks protect --staged`, `--base <ref>` mode scanning strictly
+     `<ref>..HEAD` commits on PRs, and full scan on `main` / default, reusing
+     cached `gitleaks` offline)
+   - `checks/repo-hygiene.sh` (`--staged` mode checking `git diff --cached`,
+     `--base <ref>` mode checking strictly added/modified blobs in
+     `git diff --name-only --diff-filter=ACMR <ref>..HEAD` on PRs, and default
+     full `HEAD` scan on `main`, rejecting files > 5 MiB and forbidden model
      weight/dataset extensions such as `.gguf`, `.safetensors`, `.bin`, `.pt`).
 3. Add native GitHub Actions interfaces pinned by full commit SHA:
-   - `.github/actions/secrets/action.yml` (composite action invoking `checks/secrets.sh`)
-   - `.github/actions/repo-hygiene/action.yml` (composite action invoking `checks/repo-hygiene.sh`)
-   - `.github/workflows/hygiene.yml` (reusable workflow called by `unpolar`,
-     `unpolar-inference`, and `unpolar-sites`)
-   - `.github/workflows/ci.yml` (self-test suite covering B1–B3, A1 + `actionlint`
-     + required `ci-gate`).
+   - `.github/actions/secrets/action.yml` (composite action invoking
+     `checks/secrets.sh`, accepting optional `base_sha`)
+   - `.github/actions/repo-hygiene/action.yml` (composite action invoking
+     `checks/repo-hygiene.sh`, accepting optional `base_sha`)
+   - `.github/workflows/hygiene.yml` (reusable workflow accepting optional
+     `base_sha` input — diff-scoped on PRs, full on `main` — called as a fast
+     Stage 1 gate by `unpolar`, `unpolar-inference`, and `unpolar-sites`)
+   - `.github/workflows/ci.yml` (fail-fast self-test suite covering B1–B4, A1 +
+     `actionlint` + required `ci-gate`).
 4. Configure the `main` Branch Ruleset requiring `ci-gate`, merge via
    GitHub-backed Entire Trail (`gh/bajor`), publish annotated tag `v1.0.0`, and
    record its full 40-character commit SHA in `HANDOFF.md`.
@@ -59,7 +67,12 @@ and native GitHub Actions composite actions + reusable workflow.
   second run with network disabled reuses cached `gitleaks` under
   `${XDG_CACHE_HOME:-$HOME/.cache}/unpolar-ci-checks/` and finishes in < 2 s.
 - **B3 (Full history / `HEAD` mode):** When both scripts run without `--staged`
-  (and via `.github/workflows/hygiene.yml`), they scan committed `HEAD` cleanly.
+  or `--base` (e.g. on `main`), they scan committed `HEAD` cleanly.
+- **B4 (`--base <ref>` diff-scoped PR mode):** Given a branch with one new
+  commit adding a synthetic secret or a > 5 MiB / `.gguf` file on top of `base`,
+  when `checks/secrets.sh --base <base>` and `checks/repo-hygiene.sh --base <base>`
+  run, then both fail naming the offending commit/file while skipping untouched
+  historical files.
 - **A1 (Checksum integrity and zero Buildkite):** Corrupting the `gitleaks`
   SHA-256 fails before execution; `actionlint` passes; zero references to
   Buildkite appear in the repository.

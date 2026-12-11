@@ -23,18 +23,25 @@ status: Planned
    Extend task P01's already-connected workflow; keep its unconditional validation,
    `policy-gate` + `policy-approval` (`POL-01`/`PKG-01`), `ci-gate`, and task P15's
    evidence jobs active while adding generated module jobs.
-2. Run current repository checks unconditionally as specified (`make check-fast-portable`,
-   `make check-fast-swift` gated on `needs.plan.outputs.run_swift_checks == 'true'`,
-   `make check-all-portable`, and `make check-all-macos` targets); introduce target
-   jobs (`make module-check` uploading `build/results/<module>/**/*` via
-   `actions/upload-artifact` on all test-emitting module jobs, `tools/repo policy-gate`,
-   fan-in `check-behavioral-evidence` downloading module and `build/smoke/**/*`
-   artifacts via `actions/download-artifact` and running
-   `tools/repo check-behavioral-coverage --verify-results` on exact `GITHUB_SHA`,
-   and host PR `DEC-01`) when real target/check implementations exist, and
-   provision the scheduled `.github/workflows/nightly.yml` shell that tasks 025
-   and P11/061b plug `MUT-01`, `FORM-01` and `STYLE-01` into. Do not copy R2
-   Premium jobs.
+2. Enforce 3-stage **fail-fast and diff-scoped PR execution**
+   ([section 24.2](../../24-github-actions-automation.md#242-how-selection-works)):
+   Stage 1 (`plan`, `make check-fast-portable` on changed files on PRs / full
+   on `main` & `root_set`, `hygiene` via `bajor/github-workflows` `--base` on
+   PRs) runs on `ubuntu-latest` and gates Stage 2 so fast portable/hygiene
+   failures abort in seconds without booting `macos-26`; inside Stage 2,
+   `make check-fast-swift` (changed Swift files on PRs, gated on
+   `needs.plan.outputs.run_swift_checks == 'true'`) precedes Swift module jobs
+   and `xcodebuild` (`apple-test-*`), and unselected modules are skipped while
+   `main`/schedule/`root_set` runs full checks. Introduce target jobs
+   (`make module-check` uploading `build/results/<module>/**/*` via
+   `actions/upload-artifact` on all test-emitting module jobs,
+   `tools/repo policy-gate`, fan-in `check-behavioral-evidence` downloading
+   module and `build/smoke/**/*` artifacts via `actions/download-artifact` and
+   running `tools/repo check-behavioral-coverage --verify-results` on exact
+   `GITHUB_SHA`, and host PR `DEC-01`) when real target/check implementations
+   exist, and provision the scheduled `.github/workflows/nightly.yml` shell
+   that tasks 025 and P11/061b plug `MUT-01`, `FORM-01` and `STYLE-01` into. Do
+   not copy R2 Premium jobs.
 3. Fail stale generated files, missing applicable stage-B checks and attempts to
    lower protected scope with `UNPOLAR_RELEASE`. Final release validation must
    reject an incomplete R1 even if missing modules would otherwise select no work.

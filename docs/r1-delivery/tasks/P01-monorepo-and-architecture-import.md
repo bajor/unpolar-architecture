@@ -61,11 +61,13 @@ protection, and `unpolar-architecture` stays permanently alive without archival.
    parsing, and `sync-architecture --check` (`GEN-01`). Add the maintained
    changed-file operation; task 009 extends it.
 7. Configure `.github/workflows/ci.yml` and `.github/CODEOWNERS` in
-   `github.com/bajor/unpolar` (provisioned empty by `M03`), with unconditional
-   foundation checks, `policy-gate` + `policy-approval` targeting the protected
-   GitHub Environment `protected-paths` (covering `architecture.lock.json` and
-   every lockfile, `POL-01`, `PKG-01`), `actionlint`, and required aggregate job
-   `ci-gate` (`ubuntu-latest` and `macos-26` hosted runners; `017b` later adds
+   `github.com/bajor/unpolar` (provisioned empty by `M03`), structured
+   **fail-fast and diff-scoped on PRs** (Stage 1 `plan` + changed-file
+   `check-fast-portable` + `--base` `hygiene` + `actionlint` on `ubuntu-latest`
+   gating any later `macos-26` or module jobs, plus `policy-gate` +
+   `policy-approval` targeting the protected GitHub Environment
+   `protected-paths` covering `architecture.lock.json` and every lockfile,
+   `POL-01`, `PKG-01`, and required aggregate job `ci-gate`; `017b` later adds
    self-hosted `device-lab` runners and `017c` adds isolated `release-signing`).
    Validate workflow YAML with `actionlint` (in CI and locally when installed)
    and `ruby -ryaml`. Configure the `main` GitHub Branch Ruleset requiring

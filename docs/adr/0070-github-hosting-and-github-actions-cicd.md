@@ -79,12 +79,20 @@ capture and GitHub-backed Entire Trails under `--project gh/bajor`).
    - Buildkite is completely removed from all pipelines, documentation, specs,
      scripts, and task cards. Section 24 is replaced by
      [docs/24-github-actions-automation.md](../24-github-actions-automation.md).
-   - **Affected-change selection (`GEN-01`):** `tools/repo gen-steps` generates
-     `.github/workflows/ci.yml` from `modules.yaml`; a `plan` job runs
-     `tools/repo affected --format github-outputs` and each module job gates on
-     `needs.plan.outputs.<flag> == 'true'`. An unconditional `ci-gate` job
-     (`if: always()`) aggregates results as the required status check in GitHub
-     Branch Rulesets.
+   - **Affected-change selection and fail-fast execution (`GEN-01`):**
+     `tools/repo gen-steps` generates `.github/workflows/ci.yml` from
+     `modules.yaml`; a `plan` job runs `tools/repo affected --format github-outputs`
+     and each module job gates on `needs.plan.outputs.<flag> == 'true'`.
+     Every repository's CI workflow is **fail-fast and diff-scoped on PRs**:
+     cheap `ubuntu-latest` fast gates (`plan`, changed-file lint/format/hygiene
+     via `--base <base-sha>`, `actionlint`) must pass before any affected
+     TypeScript build or expensive `macos-26` job starts (and `repo-checks-swift`
+     precedes `xcodebuild` simulator runs; host/simulator checks precede
+     self-hosted `device-lab` runs). Full-repository scans run on `main`,
+     `schedule`, `workflow_dispatch`, and `root_set` edits; PRs touching only
+     docs or non-Swift files never boot `macos-26`. An unconditional `ci-gate`
+     job (`if: always()`) aggregates results as the required status check in
+     GitHub Branch Rulesets.
    - **Protected-path and release approvals (`POL-01`, `PKG-01`, `SKL-02`,
      `065`):** `policy-gate` outputs `needs_maintainer_approval=true|false`;
      when `true`, a downstream `policy-approval` job targets the protected

@@ -36,11 +36,18 @@ R1 repository, keeping daily development on GitHub-backed Entire Trails under
    `--project gh/bajor`.
 4. Add `.github/workflows/ci.yml` running on `pull_request` and `push` to
    `main` (`ubuntu-latest`, SHA-pinned external actions, minimal `contents: read`
-   permissions, branch `concurrency` canceling superseded branch runs):
-   - `verify_architecture.py all`
-   - `next_ticket.py --check`
-   - `actionlint` over `.github/workflows/*.yml` and `docs/specs/*.example.yml`
-   - unconditional required aggregate job `ci-gate`.
+   permissions, branch `concurrency` canceling superseded branch runs),
+   structured **fail-fast and change-scoped on PRs**:
+   - a fast `plan` job computes changed paths (`run_links`, `run_specs`,
+     `run_dag`, `run_r1_walls`, `run_actionlint`; all `true` on `main`,
+     `workflow_dispatch`, or `.agents/**` edits)
+   - Stage 1 (`doctor` + fastest affected checks) runs first and aborts
+     immediately on first failure; `actionlint` runs only when
+     `.github/workflows/**` or `docs/specs/*.yml` changed (or on `main`);
+     `specs` / `dag` / `r1-walls` run only when their watched inputs changed
+     (or on `main`)
+   - unconditional required aggregate job `ci-gate` verifies all selected jobs
+     succeeded.
 5. Configure the GitHub Branch Ruleset on `main` requiring linear history and
    the observed `ci-gate` status check.
 6. Qualify the complete GitHub-backed Entire Trail flow on `gh/bajor`:
@@ -60,8 +67,9 @@ R1 repository, keeping daily development on GitHub-backed Entire Trails under
 - **B3 (Green GitHub-backed trail merge):** Given a clean branch passing
   `ci-gate` and zero open findings, `entire trail merge --dry-run --json`
   reports mergeable and `entire trail merge --json` merges linearly onto `main`.
-- **A1 (Workflow lint):** `actionlint` passes with zero errors on
-  `.github/workflows/ci.yml`.
+- **A1 (Workflow lint and change scoping):** `actionlint` passes with zero
+  errors on `.github/workflows/ci.yml`, and a PR touching only a standalone
+  non-spec doc skips `actionlint` while still passing `ci-gate`.
 
 ## Seeded deviations
 

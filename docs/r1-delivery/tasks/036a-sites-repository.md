@@ -50,15 +50,18 @@ own repository `github.com/bajor/unpolar-sites` rather than inside
    `.github/CODEOWNERS` on `github.com/bajor/unpolar-sites` (`ubuntu-latest`,
    GitHub Environment `protected-paths` with required reviewer = owner, Branch
    Ruleset requiring `ci-gate` and rebase-only linear history; see
-   [sites-ci.example.yml](../../specs/sites-ci.example.yml))
-   enforcing stage-`S` gates from the first merge (`FMT-01`, `LINT-01`,
+   [sites-ci.example.yml](../../specs/sites-ci.example.yml)), structured
+   **fail-fast and diff-scoped on PRs**: a `plan` job computes affected
+   packages (`tools/sites affected`), Stage 1 (`check-fast` on changed files on
+   PRs, `HYG-01` via SHA-pinned `bajor/github-workflows@v1.0.0` `--base` on
+   PRs, `policy-gate` + `policy-approval`, `actionlint`) gates Stage 2
+   (`check-full` running Vitest/`tsc` only for affected packages on PRs and
+   skipped completely on docs-only PRs; full workspace runs on `main` or
+   contract/root changes), enforcing all stage-`S` gates (`FMT-01`, `LINT-01`,
    `PURE-01`, `SIZE-01`, `SITE-01`, `SKL-01`, `SKL-02`, `LIC-01`, `OSS-01`,
-   `HYG-01` via `bajor/github-workflows@v1.0.0` SHA-pinned reusable workflow
-   and local cached `--staged` scripts from `M02`, `policy-gate` +
-   `policy-approval` `POL-01` / `PKG-01`, `TYPE-01`, `TEST-01`, `PROP-01`,
-   native Vitest `BDD-01`, `actionlint`); `036g` later adds green-`main`
-   immutable native GitHub Release uploads directly on
-   `github.com/bajor/unpolar-sites` via `GITHUB_TOKEN`.
+   `HYG-01`, `POL-01`, `PKG-01`, `TYPE-01`, `TEST-01`, `PROP-01`, native Vitest
+   `BDD-01`); `036g` later adds green-`main` immutable native GitHub Release
+   uploads directly on `github.com/bajor/unpolar-sites` via `GITHUB_TOKEN`.
 3. Create `packages/contract/` (`@unpolar/sites-contract` with versioned
    `packages/contract/VERSION`) defining the `SitePlugin` contract: page
    matching, item discovery, bounded text-source extraction, explicit

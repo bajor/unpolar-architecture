@@ -43,13 +43,23 @@ and unauthenticated HTTPS SwiftPM resolution directly from
      protected path `.buildkite/**` -> `.github/workflows/**`,
      `.github/CODEOWNERS`; switch `check-hygiene` cache source to pinned
      `github.com/bajor/github-workflows@v1.0.0`).
-   - Add `.github/CODEOWNERS` and `.github/workflows/ci.yml` with:
-     - `check-fast-portable` (`ubuntu-latest`)
-     - `hygiene` (`bajor/github-workflows/.github/workflows/hygiene.yml@<v1.0.0-sha>`)
-     - `policy-gate` (`ubuntu-latest`, writing `needs_maintainer_approval` to
-       `$GITHUB_OUTPUT`) + `policy-approval` (`environment: protected-paths`)
-     - `check-swift` (`macos-26`, installing `swiftlint` only if absent on runner)
-     - `actionlint` check
+   - Add `.github/CODEOWNERS` and `.github/workflows/ci.yml` structured
+     **fail-fast and diff-scoped on PRs**:
+     - `plan` (`ubuntu-latest`): computes `base_sha`, `diff_scoped`,
+       `run_swift` (`Sources/**`, `Tests/**`, `bench/**`, `contract/**`,
+       `Package.swift`, `Package.resolved`, `.swift-format`, `.swiftlint.yml`,
+       `Makefile`, `.github/workflows/**`, or `main`), and `run_actionlint`
+     - Stage 1 (`ubuntu-latest`, seconds): `check-fast-portable` (changed files
+       on PRs, full on `main`/root config), `hygiene`
+       (`bajor/github-workflows/.github/workflows/hygiene.yml@<v1.0.0-sha>`
+       with `base_sha` on PRs and full scan on `main`), `policy-gate` +
+       `policy-approval` (`environment: protected-paths`), and `actionlint`
+       (when workflow files changed or `main`)
+     - Stage 2 (`macos-26`, **gated on `needs: [plan, check-fast-portable, hygiene]`
+       AND `if: needs.plan.outputs.run_swift == 'true'`**): `check-swift` runs
+       `swift-format` + `swiftlint` on changed Swift files first (fail-fast
+       before `swift build`/`swift test`, full on `main`), so docs-only /
+       Python-only PRs and failed Stage 1 PRs never boot `macos-26`
      - unconditional `ci-gate` aggregate job
      - `tag-contract-version` on `main` (`permissions: contents: write`, native
        `GITHUB_TOKEN`, zero external mirror).
@@ -75,9 +85,11 @@ and unauthenticated HTTPS SwiftPM resolution directly from
 - **B3 (Zero-auth SwiftPM resolution):** Clean-clone `swift package resolve`
   and `xcodebuild -resolvePackageDependencies` resolve `DecisionKit` directly
   from `https://github.com/bajor/unpolar-inference.git`.
-- **A1 (Zero Buildkite/mirror remnants):** `actionlint` passes and zero
-  non-negated references to Buildkite, `et/unpolar/`, or
-  `unpolar-inference-releases` remain in the repository.
+- **A1 (Zero Buildkite/mirror remnants and fail-fast/diff-scope):** `actionlint`
+  passes, zero non-negated references to Buildkite, `et/unpolar/`, or
+  `unpolar-inference-releases` remain, a docs-only PR skips `check-swift`
+  (`macos-26`) cleanly while passing `ci-gate`, and a Stage 1 `check-fast-portable`
+  failure aborts before `check-swift` starts.
 
 ## Seeded deviations
 
