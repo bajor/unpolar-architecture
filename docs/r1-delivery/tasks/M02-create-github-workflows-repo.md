@@ -4,7 +4,10 @@ trail: M
 repository: github.com/bajor/github-workflows
 depends_on: ["M01"]
 owner_gate: true
-status: Planned
+status: Done
+completed_at: 2026-12-11
+completed_commit: "c8900ca9b264b6e2b0e16f14fa84e06e940b85b1"
+completed_ref: "https://entire.com/gh/bajor/-/trails/7/changes/github-workflows/2"
 ---
 # M02. Create `github.com/bajor/github-workflows` shared `HYG-01` checks (`v1.0.0`)
 

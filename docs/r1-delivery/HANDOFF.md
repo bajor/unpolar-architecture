@@ -6,49 +6,51 @@ updated_at_utc: 2026-12-11
 active_task: null
 active_repo: null
 active_branch: null
-last_completed: "M01"
+last_completed: "M02"
 -->
 
 ## Current Status
 
-- **State:** `idle` — `M01` is complete and `github.com/bajor/unpolar-architecture` is now the live canonical GitHub orchestrator with fail-fast GitHub Actions CI (`ci-gate`), active GitHub Branch Ruleset (`main-protection`, `#29269934`), and verified GitHub-backed Entire Trails (`--project gh/bajor`, [ADR-0070](../adr/0070-github-hosting-and-github-actions-cicd.md)).
-- **Completed R1 implementation cards:** `7` `Done` (`M01`, `P00`, `P00a`, `P00b` [historical, superseded by `M02`], `P01a`, `001`, `003`), `109` `Planned` (including remaining migration track `M02`–`M06` gating the rest of R1), `94` `Merged` (90 inline `-bdd` specs + 4 merged redirects `006`/`014`/`024`/`026b`), `61` `Deferred` for R2+, `16` `Withdrawn`.
-- **Immediate priority (Migration Track `M02`–`M06`):** Execute `M02` || `M03` -> `M04` -> `M05` -> `M06` before resuming `P01`, `005`, `017a`, `036a`, and `066c`.
+- **State:** `idle` — `M02` is complete and `github.com/bajor/github-workflows` release `v1.0.0` (`c8900ca9b264b6e2b0e16f14fa84e06e940b85b1`) is published on green `main` with portable `HYG-01` scripts (`--staged`, `--base <ref>`, full `HEAD`/history), composite actions, reusable `.github/workflows/hygiene.yml`, active Branch Ruleset `main-protection` (`#29274493`), and GitHub-backed Entire Trails (`--project gh/bajor`, [ADR-0070](../adr/0070-github-hosting-and-github-actions-cicd.md)).
+- **Completed R1 implementation cards:** `8` `Done` (`M01`, `M02`, `P00`, `P00a`, `P00b` [historical, superseded by `M02`], `P01a`, `001`, `003`), `108` `Planned` (including remaining migration track `M03`–`M06` gating the rest of R1), `94` `Merged` (90 inline `-bdd` specs + 4 merged redirects `006`/`014`/`024`/`026b`), `61` `Deferred` for R2+, `16` `Withdrawn`.
+- **Immediate priority (Migration Track `M03`–`M06`):** Execute `M03` -> `M04` -> `M05` -> `M06` before resuming `P01`, `005`, `017a`, `036a`, and `066c`.
 
 ## Last Completed Ticket
 
-- **Ticket:** `M01` — *Migrate `unpolar-architecture` to GitHub with GitHub Actions CI and `gh/bajor` Entire Trails* ([M01](tasks/M01-migrate-architecture-to-github.md))
-- **Repository:** `github.com/bajor/unpolar-architecture`
+- **Ticket:** `M02` — *Create `github.com/bajor/github-workflows` shared `HYG-01` checks (`v1.0.0`)* ([M02](tasks/M02-create-github-workflows-repo.md))
+- **Repository:** `github.com/bajor/github-workflows` (extended existing shared public repository non-invasively per owner approval, preserving existing workflows and Python integration tests)
 - **Completed at:** `2026-12-11`
-- **Merged `main` commit:** `9c08016010848c7e1cd352ad5ac0f2f1d14fe5ae` (linear rebase merge of `r1/M01-github-actions-ci`)
-- **Trail / Change:** `https://entire.com/gh/bajor/-/trails/3/changes/unpolar-architecture/1` (PR `https://github.com/bajor/unpolar-architecture/pull/1`)
+- **Release tag `v1.0.0` (annotated) & merged `main` commit:** `c8900ca9b264b6e2b0e16f14fa84e06e940b85b1` (GitHub Release <https://github.com/bajor/github-workflows/releases/tag/v1.0.0>; composite actions pinned to immutable Part 1 `main` commit `8e98362d5f7ec2ea68831bc3101bb4aba6088f0c`)
+- **Trail / Changes:** Trail `#7` (<https://entire.com/gh/bajor/-/trails/7>):
+  - Part 1 (`[1/2]`): <https://entire.com/gh/bajor/-/trails/7/changes/github-workflows/1> (PR <https://github.com/bajor/github-workflows/pull/11>, merged linearly as `8e98362d5f7ec2ea68831bc3101bb4aba6088f0c`)
+  - Part 2 (`[2/2]`): <https://entire.com/gh/bajor/-/trails/7/changes/github-workflows/2> (PR <https://github.com/bajor/github-workflows/pull/12>, merged linearly as `c8900ca9b264b6e2b0e16f14fa84e06e940b85b1`)
 - **Verification summary:**
-  - Created public `github.com/bajor/unpolar-architecture` (`allow_rebase_merge: true`, `allow_merge_commit: false`, `allow_squash_merge: false`, `delete_branch_on_merge: true`), pushed full 309-commit `main` history (`4ecad363...`), switched local `origin` to `https://github.com/bajor/unpolar-architecture.git`, and onboarded `/gh/bajor/unpolar-architecture` in Entire (`Trails` + `Merge Gates`: `base_checks`, `checks`, `findings`, `up_to_date` enabled).
-  - Added fail-fast, change-scoped `.github/workflows/ci.yml` (`plan` -> Stage 1 `doctor`/`actionlint`/`links` -> Stage 2 `specs`/`dag` with explicit `next_ticket.py --check`/`r1-walls` -> unconditional `ci-gate`), `.github/actionlint.yaml`, and `model-artifact.example.yml` `SC2016` fix.
-  - Configured GitHub Branch Ruleset `main-protection` (`#29269934`) requiring linear history, PR rebase flow, and `ci-gate` (`app_id: 15368`).
-  - Independent fresh-session review via `entire trail finding`: 3 findings filed (`01M9J90KVF7JQ278HJTWE3GZRS`, `01M9J9103XRPMQVGAJRZSKSE5N`, `01M9J915AS4WF6C71H70198K6B`), fixed in `1ccb9117...`, verified green across all 8 jobs in CI run `48760504372` (0 warnings), resolved, re-audited `APPROVED`, and merged linearly via `entire trail merge --json` (`9c080160...`; green `main` push run `48760951347`; remote branch auto-deleted — **B3**).
-  - Qualified live behavioral gates on GitHub Actions + Entire dry-run: **B1** broken relative link (`run 48761050009` -> `links` named `does-not-exist-m01-probe.md`, Stage 2 skipped fail-fast, `ci-gate` failed, `entire trail merge --dry-run --json` refused merge with `mergeable: false` / `checks: failed`), **B2** DAG inversion (`run 48761872781` -> `next_ticket.py --check` failed `M02 before M01`, `ci-gate` failed, `entire trail merge --dry-run --json` refused merge), and **A1** `actionlint` 0 errors in runs `48760504372`/`48760951347` + skipped on non-spec doc PRs while passing `ci-gate`.
+  - Configured `github.com/bajor/github-workflows` to `allow_rebase_merge: true`, `allow_merge_commit: false`, `allow_squash_merge: false`, `delete_branch_on_merge: true`; onboarded Entire mirror `/gh/bajor/github-workflows` on `aws-eu-central-1.entire.io` (`Trails` + `Merge Gates` active), configured local `entire enable` (`push_sessions: false`), and activated Branch Ruleset `main-protection` (`#29274493`, linear history, rebase-only, required `ci-gate`).
+  - Added Apache-2.0 `LICENSE`, `AGENTS.md`, `CLAUDE.md`, `lib/install-release.sh` (SHA-256-verified cached `gitleaks` under `${XDG_CACHE_HOME:-$HOME/.cache}/unpolar-ci-checks/`), `checks/secrets.sh` and `checks/repo-hygiene.sh` (`--staged`, `--base <ref>`, and full `HEAD`/history modes), composite actions `.github/actions/secrets/action.yml` and `.github/actions/repo-hygiene/action.yml`, reusable `.github/workflows/hygiene.yml` (pinned to immutable `main` SHA `8e98362d5f7ec2ea68831bc3101bb4aba6088f0c`), and fail-fast `.github/workflows/ci.yml` with unconditional `ci-gate`.
+  - Quoted `$GITHUB_ENV` redirects in existing `.github/workflows/secret-scanning.yml` so SHA-256-verified `actionlint 1.7.12` passes with 0 errors/warnings across every workflow in the repository.
+  - Independent fresh-session review on Part 1 filed 2 findings (`01M9JCSN2XHW73JFVG50DY0PHK`: pass `--verbose --no-color` to `gitleaks` so non-TTY CI always prints offending file and commit SHA while keeping secrets `REDACTED`; `01M9JCSQFAZ1VXW0C11S9PPKW9`: add Bash 3.2-safe assertion helpers in `tests/helpers.bash`), both fixed in `e0c7e2c5...`, verified locally (`26/26` BATS `B1`–`B4`/`A1`, `shellcheck`, `actionlint`, both seeded deviations failing `B1` and `B2` as specified) and in CI (`run 48770966165`), resolved, re-audited `APPROVED`, and merged linearly.
+  - Independent fresh-session review on Part 2 (`APPROVED`, 0 findings) and live CI (`run 48771492969`, including live `self-check reusable hygiene workflow (HYG-01)`) passed; merged linearly via `entire trail merge --json`, verified green `main` CI (`run 48771776882`, all 6 jobs + `ci-gate`), and promoted `v1.0.0` to an annotated tag (`git cat-file -t refs/tags/v1.0.0` -> `tag`) on `c8900ca9b264b6e2b0e16f14fa84e06e940b85b1`.
 
 ## Unfinished Work
 
 - None on active branches.
 - **Preserved reviewed `066c` commit (`77d6064870356d9d0b8f9e62bf7b03bec46af1f9`) in local `../unpolar-inference` (ready for `M05` / `066c`):**
   - Full `066c` Swift 6 `DecisionKit` skeleton (`DecisionContract`, `ModelAdmission`, `BasalRuntime` + `PrivacyInfo.xcprivacy`, `ModelPreparation`, `decisions`, `bench/Sources`), `licenses.yaml`, `skills.lock.json`, `Makefile`, `tools/inference`, `17/17` `@Test` cases, 4/4 seeded deviations, and 4 rounds of fresh-session adversarial review (`APPROVED`, 0 findings) are already committed on `77d60648...`.
-  - **Do NOT re-implement from scratch:** `M05` pushes `77d60648...` to new `github.com/bajor/unpolar-inference`, replaces `.buildkite/pipeline.yml` with `.github/workflows/ci.yml` (`bajor/github-workflows@v1.0.0`, `protected-paths` environment, `macos-26`, `ci-gate`), and qualifies unauthenticated HTTPS SwiftPM + native `gh release`; `066c` then verifies `066c-bdd` on GitHub Actions and closes `Done`.
+  - **Do NOT re-implement from scratch:** `M05` pushes `77d60648...` to new `github.com/bajor/unpolar-inference`, replaces `.buildkite/pipeline.yml` with `.github/workflows/ci.yml` (`bajor/github-workflows@v1.0.0` / `c8900ca9b264b6e2b0e16f14fa84e06e940b85b1`, `protected-paths` environment, `macos-26`, `ci-gate`), and qualifies unauthenticated HTTPS SwiftPM + native `gh release`; `066c` then verifies `066c-bdd` on GitHub Actions and closes `Done`.
 
 ## Blockers
 
-- None (`state: idle`). Note that `M02` and `M03` both carry `owner_gate: true` (creating/renaming external GitHub repositories and onboarding them in Entire).
+- None (`state: idle`). Note that `M03` carries `owner_gate: true` (renaming existing `github.com/bajor/unpolar` -> `github.com/bajor/unpolar-website`, creating empty `github.com/bajor/unpolar`, and onboarding both in Entire).
 
 ## Owner External Prerequisites
 
 | Prerequisite | Needed by | Current verified state / action needed |
 |---|---|---|
 | `github.com/bajor/unpolar-architecture` | `M01`, `M06`, `005`, `017a` | **Done (`M01`, 2026-12-11):** public GitHub repo (`rebase`-only, `delete_branch_on_merge: true`), Ruleset `#29269934` requiring `ci-gate`, Entire GitHub App enabled on **All repositories**, Trails + Merge Gates (`checks`, `findings`, `up_to_date`) active |
-| `github.com/bajor/github-workflows` | `M02`, `M05`, `P01`, `011`, `036a` | **Create in `M02` (`owner_gate: true`):** create public repo with portable `HYG-01` scripts (`checks/secrets.sh`, `checks/repo-hygiene.sh`), composite actions, `.github/workflows/hygiene.yml`, release tag `v1.0.0`, and Entire onboarding + Merge Gates |
+| `github.com/bajor/github-workflows` | `M02`, `M05`, `P01`, `011`, `036a` | **Done (`M02`, 2026-12-11):** public GitHub repo (`rebase`-only, `delete_branch_on_merge: true`), Ruleset `#29274493` requiring `ci-gate`, Entire mirror + Trails + Merge Gates active, annotated tag `v1.0.0` (`c8900ca9b264b6e2b0e16f14fa84e06e940b85b1`) published on green `main` |
 | `github.com/bajor/unpolar-website` & `github.com/bajor/unpolar` | `M03`, `P01`, `061b`–`061d`, `062`, `065` | **Rename & create in `M03` (`owner_gate: true`):** rename existing website repo `github.com/bajor/unpolar` -> `github.com/bajor/unpolar-website` (GitHub Pages at <https://bajor.github.io/unpolar-website/>, preserve local `demo-select-answers-to-see` branch), then create empty public product monorepo `github.com/bajor/unpolar` (`rebase`-only + `protected-paths` environment) |
 | `github.com/bajor/unpolar-performance` | `M04`, `P03c`, `P03d`, `036d`, `066g`, `066i` | **Ready:** public repo exists (`../unpolar-performance`); `M04` updates architecture links from `entire.com/et/unpolar/...` to `github.com/bajor/unpolar-architecture/blob/main/...` and enables `entire` |
-| `github.com/bajor/unpolar-inference` | `M05`, `066c`–`078b`, `071a`, `072a`, `078c` | **Create in `M05` (`owner_gate: true`):** create public repo (`rebase`-only + `protected-paths` environment), push reviewed `77d60648...`, replace `.buildkite/` with `.github/workflows/ci.yml`, publish native GitHub Releases via `GITHUB_TOKEN` |
+| `github.com/bajor/unpolar-inference` | `M05`, `066c`–`078b`, `071a`, `072a`, `078c` | **Create in `M05` (`owner_gate: true`):** create public repo (`rebase`-only + `protected-paths` environment), push reviewed `77d60648...`, replace `.buildkite/` with `.github/workflows/ci.yml` (`github-workflows@v1.0.0` / `c8900ca9b264b6e2b0e16f14fa84e06e940b85b1`), publish native GitHub Releases via `GITHUB_TOKEN` |
 | `github.com/bajor/unpolar-sites` | `036a`–`036g`, `045`, `037`, `045a` | **Create in `036a` (`owner_gate: true`):** create public repo (`rebase`-only + `protected-paths` environment + `.github/workflows/ci.yml` publishing native GitHub Releases via `GITHUB_TOKEN`) |
 | Retire Buildkite, `et/unpolar/*`, and `*-releases` mirrors | `M06` | **Decommission in `M06` (`owner_gate: true`):** archive/delete `bajor/unpolar-inference-releases`, `bajor/unpolar-site-releases`, Buildkite pipelines (`bajor/unpolar`, `bajor/unpolar-inference`), `et/unpolar/*` git origins, and empty `../unpolar-app` |
 | `github.com/bajor/skills` (`bajor/agents`) | `P00`, `P00a`, `P03`, `036f`, `066l` | **Done for `P00`/`P00a`:** `simplicity-and-reuse` (`f5e4018a...`, PR #11) and generic Apple skills (`5dfc34ff...`, PR #13) merged on `main` |
@@ -61,17 +63,17 @@ last_completed: "M01"
 
 Run `python3 .agents/skills/implement-next-r1-ticket/scripts/next_ticket.py --critical-path --json` for live DAG state.
 
-**Migration Sequence (`M02`–`M06`, ADR-0070):**
+**Migration Sequence (`M03`–`M06`, ADR-0070):**
 
-1. **`M02`** *(first ready in README order)* — *Create `github.com/bajor/github-workflows` shared `HYG-01` checks (`v1.0.0`)* (`github.com/bajor/github-workflows`, `owner_gate: true`, card [M02](tasks/M02-create-github-workflows-repo.md))
-2. **`M03`** *(also ready in parallel with `M02`)* — *Rename website repo to `github.com/bajor/unpolar-website` and create empty `github.com/bajor/unpolar`* (`github.com/bajor/unpolar-website` + `github.com/bajor/unpolar`, `owner_gate: true`, card [M03](tasks/M03-rename-website-and-create-product-monorepo.md))
-3. After `M03`: **`M04`** (`github.com/bajor/unpolar-performance` link & `refresh-limits` update)
-4. After `M02` + `M04`: **`M05`** (`github.com/bajor/unpolar-inference` migration + GitHub Actions CI)
-5. After `M02`–`M05`: **`M06`** (decommission Buildkite, `et/unpolar/*`, and `*-releases` mirrors; unlocks `P01`, `005`, `017a`, `036a`, `066c`).
+1. **`M03`** *(next ready in README order)* — *Rename website repo to `github.com/bajor/unpolar-website` and create empty `github.com/bajor/unpolar`* (`github.com/bajor/unpolar-website` + `github.com/bajor/unpolar`, `owner_gate: true`, card [M03](tasks/M03-rename-website-and-create-product-monorepo.md))
+2. After `M03`: **`M04`** (`github.com/bajor/unpolar-performance` link & `refresh-limits` update)
+3. After `M04`: **`M05`** (`github.com/bajor/unpolar-inference` migration + GitHub Actions CI pinning `bajor/github-workflows@c8900ca9b264b6e2b0e16f14fa84e06e940b85b1` / `v1.0.0`)
+4. After `M03`–`M05`: **`M06`** (decommission Buildkite, `et/unpolar/*`, and `*-releases` mirrors; unlocks `P01`, `005`, `017a`, `036a`, `066c`).
 
 ## Repository & Hardware Notes for Next Session
 
-- **Entire GitHub onboarding checklist (learned in `M01`):** The Entire GitHub App on `bajor` already has **All repositories** access. For each newly created/migrated `github.com/bajor/*` repo (`M02`–`M05`, `036a`), the owner still needs to: (1) onboard the mirror (`entire repo mirror add /gh/bajor/<repo> --cluster aws-eu-central-1.entire.io`), and (2) in the Entire web UI for `gh/bajor/<repo>`, enable **Trails** and **Merge Gates** (`checks`, `findings`, `up_to_date`; leave `approvals` off for single-owner merges) so `entire trail merge --dry-run --json` enforces CI checks and findings.
+- **Shared `HYG-01` pin (`M02`):** `github.com/bajor/github-workflows` annotated tag `v1.0.0` resolves to commit `c8900ca9b264b6e2b0e16f14fa84e06e940b85b1` (with `.github/workflows/hygiene.yml` pinning composite actions to `8e98362d5f7ec2ea68831bc3101bb4aba6088f0c`). Downstream workflows in `M05`, `P01`, `011`, and `036a` should pin `bajor/github-workflows/.github/workflows/hygiene.yml@c8900ca9b264b6e2b0e16f14fa84e06e940b85b1 # v1.0.0`.
+- **Entire GitHub onboarding checklist (learned in `M01`/`M02`):** The Entire GitHub App on `bajor` already has **All repositories** access. For each newly created/migrated `github.com/bajor/*` repo (`M03`–`M05`, `036a`), the owner still needs to: (1) onboard the mirror (`entire repo mirror add /gh/bajor/<repo> --cluster aws-eu-central-1.entire.io`), and (2) in the Entire web UI for `gh/bajor/<repo>`, enable **Trails** and **Merge Gates** (`checks`, `findings`, `up_to_date`; leave `approvals` off for single-owner merges) so `entire trail merge --dry-run --json` enforces CI checks and findings.
 - **GitHub Actions `actions/checkout` SHA:** Pin `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1` (Node 24 native, zero deprecation warnings) and `env -u GH_TOKEN gh ...` when the ambient `GH_TOKEN` lacks `repo`/`workflow` write scopes.
 - **Live orchestrator policy (`ADR-0067`, `ADR-0070`):** Never archive `unpolar-architecture`. Group M, Group A (`001`–`005`, `026c`), ADRs, `HANDOFF.md`, and cross-repo orchestration stay here permanently; `github.com/bajor/unpolar` pins commits in `architecture.lock.json` via `tools/repo sync-architecture`.
 - **Relative repository discovery:** Always match target repositories by `git remote -v`, not directory name. After `M03`, `../unpolar` points to `github.com/bajor/unpolar` (product monorepo) and `../unpolar-website` points to `github.com/bajor/unpolar-website` (public website).
