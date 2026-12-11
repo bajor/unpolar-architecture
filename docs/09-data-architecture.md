@@ -96,9 +96,11 @@ for readers, the extension handler performs lock-free `open`/`read`/`close`
 with zero `NSFileCoordinator` XPC calls on the hot read path; containing-app
 writes use temp-file + `rename(2)` with `expectedRevision` compare-and-retry
 (and if `NSFileCoordinator` is used on a write path, it runs inside
-`ProcessInfo.performExpiringActivity`). When R2 Premium adds SQLite capture
-storage, the extension opens, transacts and closes per message with no
-persistent connection pool and tests lock/suspend cycles explicitly.
+`ProcessInfo.performExpiringActivity`). When R2 Free opt-in collection
+([ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md))
+adds SQLite capture storage, the extension opens, transacts and closes per
+message with no persistent connection pool and tests lock/suspend cycles
+explicitly.
 Background scheduling is a platform opportunity, not a deadline guarantee.
 
 ## Configuration sync and restorable history
@@ -108,7 +110,7 @@ No configuration syncs, and there is no configuration history or restore
 [ADR-0063](adr/0063-icloud-syncs-only-collected-data.md)). Site switches,
 imported site documents, filters, decision settings, model choices, the
 collection choice and the retention policy stay on the device where they
-were set. The Premium capture sync record allowlist is redacted captures
+were set. The R2 Free opt-in capture sync record allowlist is redacted captures
 and their OK samples, feedback events, and the removal tombstones of both,
 including those that retention writes. Cloud receipts and retry state
 identify those records. **[design choice, ADR-0064]** A device whose
@@ -131,8 +133,9 @@ cuts extracted state text to the profile's character/byte window
 (`storage_char_limit: 1200`, `item_text_byte_cap: 2400`) and, only when dense
 non-EN/PL Unicode (such as CJK or emoji sequences) exceeds remaining `n_ctx`
 room, deterministically caps rendered state tokens to fit the active model's
-`n_ctx`. When R2 Premium collection ships, capture redacts first and cuts to the
-same character/byte window identically for marks and OK samples on every device;
+`n_ctx`. When R2 Free opt-in collection ships (`ADR-0071`), capture redacts first
+and cuts to the same character/byte window identically for marks and OK samples
+on every device;
 rows record the profile version and model choice never rewrites rows. **[user
 requirement, 2026-11-20]** R1 inference and R2 training use the stored window's
 text as the format-2 state without cutting EN/PL prose below the storage window
@@ -191,9 +194,11 @@ must not change the probabilities recomputed for the same key.
 Captures, events, snapshots, filters, imported site documents, the
 trained and suggested filter lists, measurement
 records, personal models and the model choice are special-category data by default: protection `complete`, excluded
-from backups, and off the device only by a confirmed transfer or, for
-captures and events, by Premium capture sync
-([section 31.1](31-privacy-consent-and-legal-notices.md#sensitive-by-default)).
+from backups, and off the device only by a confirmed transfer (R3+ Premium
+provider upload) or, for captures and events, by optional R2 Free private iCloud
+capture sync ([ADR-0063](adr/0063-icloud-syncs-only-collected-data.md),
+[ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md),
+[section 31.1](31-privacy-consent-and-legal-notices.md#sensitive-by-default)).
 
 Device-local IPC is transmission between processes; it is not off-device egress.
 No statement that unmarked content is never transmitted should conceal that IPC.
@@ -219,19 +224,19 @@ a clean empty default state whose persisted revision counter is
 `previousRevision + 1` (removing prior sensitive data via atomic rename while
 preserving monotonic revision watermarks across app and extension restarts).
 Deleting filters and site configuration in Settings removes the device-local
-records. Erasing Premium collection settings returns the choice to
-`unanswered` and requires a new answer before collection can resume
-(REQ-COLLECTION-CHOICE, REQ-PREMIUM-DATA-TRAINING).
+records. Erasing collection settings returns the choice to `unanswered` and
+requires a new answer before collection can resume (REQ-COLLECTION-CHOICE,
+[ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md)).
 
 ### Retention policy
 
 **[user requirement, 2026-11-18; design choice for execution]** Automatic removal
 is off by default (REQ-DATA-VISIBILITY). `feedback-collection` owns the policy,
 expiry decisions and erasure. The policy is per device and never syncs
-([ADR-0063](adr/0063-icloud-syncs-only-collected-data.md)). With Premium
-capture sync on, `device-sync` transports the tombstones that expiry
-writes, within the same account, like any other removal; with sync off they
-stay on the device. **[design choice, amended by ADR-0064]** A pair that one
+([ADR-0063](adr/0063-icloud-syncs-only-collected-data.md)). With optional R2
+Free private iCloud capture sync on (`ADR-0071`), `device-sync` transports the
+tombstones that expiry writes, within the same account, like any other removal;
+with sync off they stay on the device. **[design choice, amended by ADR-0064]** A pair that one
 device's policy expires is therefore removed on every device of the account
 that participates in capture sync, so the shortest retention set on any
 collecting device applies to the synced rows. For example, with 30 days on

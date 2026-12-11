@@ -50,13 +50,17 @@ testing invitations ([ADR-0069](../adr/0069-r1-testflight-beta-and-website-invit
   ([ADR-0064](../adr/0064-architecture-review-hardening.md),
   [ADR-0067](../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md),
   confirmed in task [026c](tasks/026c-collection-decisions.md)).
-- **Excluded R2+ Premium collection, sync, export, and training:** collection
-  choice, minus/undo, OK samples, PII redaction, capture storage/retention,
-  iCloud capture sync (`REQ-CONFIG-SYNC` collection records -> R2+ Premium
+- **Excluded R2 Free and R3+ Premium deferred scope:** collection choice,
+  minus/undo, OK samples, PII redaction, capture storage/retention, optional
+  private iCloud capture sync (`REQ-CONFIG-SYNC` collection records -> R2 Free
   `CFG-01`, [ADR-0059](../adr/0059-r2-capture-sync-and-free-model-import.md),
-  [ADR-0063](../adr/0063-icloud-syncs-only-collected-data.md)), export/upload,
-  and fine-tuning are **Premium only, R2 or later**
-  ([ADR-0058](../adr/0058-premium-collection-and-training.md)). No kept R1 card
+  [ADR-0063](../adr/0063-icloud-syncs-only-collected-data.md)), local
+  self-export, and compliant custom model import (`BYOM`) are **R2 Free**
+  ([ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md)),
+  while managed cloud personal training, consented provider upload, and billing
+  are **R3+ Premium** ([ADR-0058](../adr/0058-premium-collection-and-training.md),
+  amended by `ADR-0071`). All of them stay strictly excluded from R1
+  ([ADR-0055](../adr/0055-inference-only-until-dss-2027.md)). No kept R1 card
   builds their public product implementation, and
   [P2-01](../r2-delivery/tasks/P2-01-premium-collection-boundary.md) owns their
   deferred repository and dependency reconciliation.
@@ -190,10 +194,10 @@ Final R1 release build (063 / release.yml)
 
 ## R1-only UI states, defaults, performance cases, and legal wording
 
-**[design choice]** Full-V1 and R2 architecture examples (such as
-[modules.example.yaml](../specs/modules.example.yaml) for Free R2 or R2+
-Premium collection flows in section 2) must never pull collection, redaction,
-import, sync, or training into R1.
+**[design choice]** Full-V1, R2 Free, and R3+ Premium architecture examples
+(such as [modules.example.yaml](../specs/modules.example.yaml) for Free R2 or
+collection/export/training flows in section 2) must never pull collection,
+redaction, import, sync, or training into R1.
 
 - **UI states and defaults (authoritative for card [038](tasks/038-preference-revisions-and-status.md) and UI cards `039`–`041a`, `074`–`076`):**
   - Fresh install starts with `AgreementState = missing`, global filtering on,

@@ -40,7 +40,7 @@ before atomic activation, without risking the working active model.
      prefill + N-question latency, same-device repeatability (`DEC-03` status),
      and clean post-free memory release (`<= 20 MB` fragmentation gate
      **[design choice, ADR-0064]** against the `5.70 MiB` / `5.98 MB`
-     measured baseline).
+     **[verified, M-2026-12-09]** measured baseline).
 2. Return a structured `QualificationVerdict` (`Admitted`, `AdmittedWithWarnings`,
    or `Rejected(reasons)`) with measured numbers and clear user-facing
    explanations for every criterion.

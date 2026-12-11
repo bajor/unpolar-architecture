@@ -2,7 +2,7 @@
 id: "L0-07"
 trail: L0
 repository: github.com/bajor/unpolar-training
-depends_on: ["L0-06-bdd", "P2-01-bdd"]
+depends_on: ["L0-06-bdd"]
 status: Deferred
 tier: Free
 release: R2

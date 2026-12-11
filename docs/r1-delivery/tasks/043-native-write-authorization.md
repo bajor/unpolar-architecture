@@ -2,7 +2,7 @@
 id: "043"
 trail: E
 repository: github.com/bajor/unpolar
-depends_on: ["042-bdd", "P2-01-bdd"]
+depends_on: ["042-bdd", "COL-01"]
 status: Deferred
 tier: Free
 release: R2

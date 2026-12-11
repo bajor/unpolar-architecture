@@ -2,8 +2,10 @@
 
 On-device performance and energy benchmarks (section 29 of the architecture).
 Apply the release scope in section 20.3: inference and bundled-model budgets
-before R1 (ADR-0055), collection/redaction/training/export checks only in
-Premium R2+ (ADR-0058). Unmeasured applicable budgets fail; if `pico-t` fails
+before R1 (ADR-0055), custom model qualification (`BYOM`), opt-in
+collection/redaction/self-export checks in R2 Free (ADR-0071), and managed
+cloud training checks in Premium R3+ (ADR-0058 amended by ADR-0071). Unmeasured
+applicable budgets fail; if `pico-t` fails
 R1 qualification, R1 ships macOS only rather than an empty iOS build
 (ADR-0064).
 
