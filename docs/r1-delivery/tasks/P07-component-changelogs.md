@@ -3,7 +3,10 @@ id: "P07"
 trail: P
 repository: github.com/bajor/unpolar
 depends_on: ["P03a"]
-status: Planned
+status: Done
+completed_at: 2026-12-11
+completed_commit: "94f98009172f7e43fbb6e79747ae97d9766d9175"
+completed_ref: "https://entire.com/gh/bajor/-/trails/34/changes/unpolar/7"
 ---
 # P07. Give each R1 component a changelog and require entries before a trail
 
