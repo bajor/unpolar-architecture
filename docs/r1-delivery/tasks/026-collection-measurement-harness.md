@@ -1,11 +1,11 @@
 ---
 id: "026"
 trail: C
-repository: github.com/bajor/unpolar-premium
+repository: github.com/bajor/unpolar
 depends_on: ["025-bdd", "P2-01-bdd"]
 status: Deferred
-tier: Premium
-release: R2-or-later
+tier: Free
+release: R2
 ---
 # 026. Add the collection measurement harness
 

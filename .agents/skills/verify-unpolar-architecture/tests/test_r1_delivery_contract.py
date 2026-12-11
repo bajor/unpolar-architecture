@@ -271,19 +271,20 @@ class R1DeliveryContractSpecTests(unittest.TestCase):
                 f"{entry['req_id']}: unexpected R1 model assets",
             )
 
-    def test_b6_sync_portion_maps_to_premium_r2_and_cfg01(self) -> None:
-        """@task-001 B6: Given sync portions, they map to R2 Premium collection and CFG-01 (ADR-0059)."""
+    def test_b6_sync_portion_maps_to_free_r2_and_cfg01(self) -> None:
+        """@task-001 B6: Given sync portions, they map to R2 Free opt-in capture sync and CFG-01 (ADR-0063, ADR-0071)."""
         excluded = self.contract.get("excluded_r2_and_premium_obligations") or []
         sync_entries = [e for e in excluded if e.get("category") == "sync"]
         self.assertTrue(sync_entries, "Contract must explicitly record the excluded sync portion")
         for entry in sync_entries:
-            self.assertEqual(entry.get("tier"), "Premium")
-            self.assertTrue(str(entry.get("release", "")).startswith("R2"))
-            self.assertEqual(entry.get("target_track"), "P2-01")
+            self.assertEqual(entry.get("tier"), "Free")
+            self.assertEqual(entry.get("release"), "R2")
+            self.assertEqual(entry.get("target_track"), "COL-02")
             self.assertEqual(entry.get("r1_tasks"), [])
             self.assertEqual(entry.get("r1_gates"), [])
             self.assertIn("CFG-01", entry.get("future_gates", []))
-            self.assertIn("ADR-0059", entry.get("governing_adrs", []))
+            self.assertIn("ADR-0063", entry.get("governing_adrs", []))
+            self.assertIn("ADR-0071", entry.get("governing_adrs", []))
 
         r1_entries = list(self.contract.get("r1_core_obligations", [])) + list(
             self.contract.get("r1_group_i_obligations", [])

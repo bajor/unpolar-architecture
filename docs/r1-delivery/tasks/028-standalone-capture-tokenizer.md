@@ -1,11 +1,11 @@
 ---
 id: "028"
 trail: D
-repository: github.com/bajor/unpolar-premium
+repository: github.com/bajor/unpolar
 depends_on: ["027-bdd", "P2-01-bdd"]
 status: Deferred
-tier: Premium
-release: R2-or-later
+tier: Free
+release: R2
 ---
 # 028. Implement standalone capture tokenization
 

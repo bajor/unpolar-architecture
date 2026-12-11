@@ -1,11 +1,11 @@
 ---
 id: "033"
 trail: D
-repository: github.com/bajor/unpolar-premium
+repository: github.com/bajor/unpolar
 depends_on: ["032-bdd", "P2-01-bdd"]
 status: Deferred
-tier: Premium
-release: R2-or-later
+tier: Free
+release: R2
 ---
 # 033. Implement pure feedback and pair transitions
 

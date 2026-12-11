@@ -1,11 +1,11 @@
 ---
 id: "048"
 trail: F
-repository: github.com/bajor/unpolar-premium
+repository: github.com/bajor/unpolar
 depends_on: ["047-bdd", "P2-01-bdd"]
 status: Deferred
-tier: Premium
-release: R2-or-later
+tier: Free
+release: R2
 ---
 # 048. Implement pending-sample completion
 

@@ -79,7 +79,7 @@ publish runs, not releases, because `measure` waits for the constants study
 | [1/8] Skeleton | Create `github.com/bajor/unpolar`; pin `github.com/bajor/unpolar-architecture` via protected `architecture.lock.json` and sync read-only `docs/architecture/` offline reference (`ADR-0067`; `unpolar-architecture` stays permanently alive as orchestrator and is never archived); root `AGENTS.md`, `CLAUDE.md`; `Makefile`; empty `modules.yaml`; `tools/repo` with `affected`, `impact`, `changed-files`, `sync-architecture`, ownership check and tests; `.githooks` installed by `make bootstrap` | An unowned file fails `make check-fast`; `make impact` explains a selection; `unpolar-architecture` remains live as the project orchestrator |
 | [2/8] Static gates and GitHub Actions | LINT-01 (including suppression bans, replacing CMT-01, ADR-0064), SIZE-01, DEP-01, GEN-01, HYG-01 via shared `github-workflows` tag; inference PERF-03, PERF-04, PERF-05 and BUDGET-04; `gen-steps`, generated `.github/workflows/ci.yml`, protected release/tier scope and `policy-gate` + `policy-approval`; GitHub Branch Ruleset requiring `ci-gate` | An inline lint suppression, a 1,001-line file and stale workflow fail; R1 cannot select collection, sync, export or training dependencies; a `.github/workflows/` change holds `policy-approval` in `waiting` on Environment `protected-paths` |
 | [3/8] Apple skeleton | `Package.swift`; Xcode project with iOS, iPadOS and macOS app plus Safari Web Extension; Swift 6 strict settings, warnings as errors, SwiftLint; one empty `Domain` target with native Swift Testing behavioral/property tests (section 27) | A warning fails the build; a `Date()` call in `Domain` fails PURE-01; simulator test runs on GitHub-hosted `macos-26` |
-| [4/8] Performance harness (collection deferred) | Device-lab agent, Safari scroll and battery harness; R1 nightly and release inference checks (collection redaction/storage benchmarks are deferred to R2+ Premium, ADR-0055, ADR-0058) | Measure inference memory, latency, responsiveness and energy on the floor devices in group I of the [R1 backlog](r1-delivery/README.md) |
+| [4/8] Performance harness (collection deferred) | Device-lab agent, Safari scroll and battery harness; R1 nightly and release inference checks (collection redaction/storage benchmarks are deferred to R2 Free, ADR-0055, ADR-0071) | Measure inference memory, latency, responsiveness and energy on the floor devices in group I of the [R1 backlog](r1-delivery/README.md) |
 | [5/8] Web extension and contracts | pnpm workspace; strict `tsconfig`; ESLint config; vitest and fast-check; `shared/contracts` golden fixtures with Swift and TypeScript round-trip tests; `tools/repo gen-sites` reading the pinned `@unpolar/sites` release (`github.com/bajor/unpolar-sites`) for the site catalog and manifest entries; a recorded simulator and device check of the R1 Safari assumptions in section 6 (popup on iOS, `permissions.contains`, `visibilitychange`/focus/tab-activation return to Safari — `optional_host_permissions` is forbidden in R1 and waits for R2, [ADR-0064](adr/0064-architecture-review-hardening.md)), owned by backlog cards 020a and 023 | A fixture field rename fails CON-01 on both sides; an inline `eslint-disable` fails; `<all_urls>` or `optional_host_permissions` in the R1 manifest fails SITE-01 |
 | [6/8] Skills | `skills.lock.json`; `make skills-sync`; SKL-01; harness links; local `verify-unpolar` skeleton (`add-feature-module` remains an optional R2+ draft per [section 21](21-skills.md)); R1 `perf-check` adapted and qualified in task P09, which absorbed task 026b, not copied unchanged from the full-V1 draft | Editing a vendored skill fails; a fresh session discovers the skills; R1 performance qualification rejects missing/degraded physical evidence |
 | [7/8] Harness hooks | Claude Code `PreToolUse` deny list and `Stop` hook; Codex, OpenCode and Antigravity CLI equivalents where supported | `git commit --no-verify` is denied; the agent cannot stop with a failing check |
@@ -143,11 +143,12 @@ lowered (ADR-0023).
 
 ## 25.4 Releases after bootstrap
 
-**[user requirement, 2026-11-17]** This is the authoritative delivery order.
-V1 denotes the free product; it is not every feature of R2. Since
-[ADR-0058](adr/0058-premium-collection-and-training.md), release and tier
-are separate: collection and fine-tuning require Premium in R2 or later,
-after the talk, and Premium no longer waits for all of R2 to finish.
+**[user requirement, 2026-11-17; amended 2026-12-11 by ADR-0071]** This is the
+authoritative delivery order. V1 denotes the free product. Under
+[ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md),
+R1 is free inference only, R2 is 100% free and open source (BYOM after `BYOM-01`,
+opt-in collection/capture sync/local self-export, DTI, imported sites), and all
+paid Premium features move to **R3 or later**.
 
 | Release | Scope | Requirement coverage added |
 |---|---|---|

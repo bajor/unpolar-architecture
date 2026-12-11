@@ -203,19 +203,21 @@ Legend: --> must merge before. Inline X-bdd specs run directly inside X PR.
      +---------------------+--------------------+---------------------+
      |                     |                    |                     |
      v                     v                    v                     v
-[BYOM-02]-->[BYOM-03]  [COL-01]-->[COL-02]  [DTI-01]-->[DTI-02]  [P2-01]
+[BYOM-02]-->[BYOM-03]  [COL-01]-->[COL-02]  [DTI-01]-->[DTI-02]  [L0-01]
      |                     |                    |                     |
      v                     v                    v                     v
-[BYOM-04]<--[077]      [COL-03]             [DTI-03]             [L0-01]
-     |                                          |                     |
-     +-------------------+----------------------+                     v
-                         v                                    [L0-02]..[L0-09]
-                     [BYOM-05]                                        |
-                                                                      v
-[L0-08] + [065] --> [D-01] --> [D-02]                         [L1-01]..[L1-05]
+[BYOM-04]<--[077]      [COL-03]             [DTI-03]          [L0-02]..[L0-09]
+     |                     |                    |                     |
+     +--------+------------+---+----------------+                     v
+              |                v                              [L1-01]..[L1-05]
+              |            [BYOM-05]
+              v                                     [L0-08] + [065] + [BYOM-01]
+      [P2-01] (R3+ Premium managed training)                   |
+                                                               v
+                                                       [D-01] --> [D-02]
 
-Not drawn: P2-01 also waits for COL-01; L0-02 waits for reconciled 027.
-Card 071 stays in the R1 inference repository; it creates no training repo.
+Not drawn: L0-02 waits for reconciled 027; R2 imported sites (080..082a) wait
+for BYOM-01. Card 071 stays in R1 inference; it creates no training repo.
 ```
 
 ### BYOM. Custom non-basal model verification and import (R2 Free — Blocker first)

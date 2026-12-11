@@ -369,17 +369,17 @@ apply; the rest are deferred with the scope they describe
   available without new collection consent. Confirm each export or upload (31.5).
 - Require explicit consent before external training uploads; capture sync
   alone never authorizes them. A personal model is never imposed on another user.
-- In eligible R2+ Premium builds expose one minus control and undo only
-  with active access and collection on; no manual annotation step.
-- Ask eligible Premium users after the agreement whether to collect, with neither answer selected,
+- From R2 (free tier and Premium alike, [ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md)) expose one minus control and undo only
+  while collection is on; no manual annotation step.
+- Ask every R2 user after the agreement whether to collect, with neither answer selected,
   and keep the answer changeable in Settings; show the minus control only
   while collection is on, and when it is turned off keep the collected rows
   and offer to remove them (REQ-COLLECTION-CHOICE).
 - Show every collected row and how many rows were collected over time; let the
-  user remove one row or everything, and see exactly what an export will send
-  before it is sent (REQ-DATA-VISIBILITY). With capture sync off, warn before
-  an export that it holds only data collected on this device.
-- Show Premium capture sync status and let the user turn it off where
+  user remove one row or everything, and see exactly what an export will write
+  or send before it runs (REQ-DATA-VISIBILITY). With capture sync off, warn
+  before an export that it holds only data collected on this device.
+- Show R2 opt-in capture sync status and let the user turn it off where
   collection ships ([section 9](09-data-architecture.md#capture-and-synchronization)).
 
 ### Stable requirement references
@@ -427,7 +427,7 @@ any ID below.
 | REQ-TRANSFER-CONSENT | Capture sync through iCloud is not consent to external training; each external destination requires explicit authorization. |
 | REQ-PII-REDACTION | Captured content is redacted on the device before it is stored: links, e-mail addresses, phone numbers and postal addresses found by Apple's data detector, handles, and the personal names Apple's name tagger finds are replaced by placeholders, unredacted text exists only in memory, and a capture that cannot be redacted is stored without text. The project's own training corpora pass the same redaction before any run ([section 31](31-privacy-consent-and-legal-notices.md)). |
 | REQ-NO-COLLECTION | The developer receives no user data: no account, analytics, telemetry, crash content or captured text, until a user explicitly opts into Premium. |
-| REQ-SENSITIVE-BY-DEFAULT | Everything a user marks, the OK samples collected with the marks, the filters the user writes, the site documents they import, and what is trained from them, including the trained and suggested filters of their personal models, is handled as data that can reveal their political opinions: it stays under the user's control, which means on their devices and, for the captures and feedback events only, while Premium capture sync is on, in their own private iCloud database ([ADR-0063](adr/0063-icloud-syncs-only-collected-data.md)); it is excluded from backups, is never summarized for anyone else, and reaches anyone else, or any place outside that boundary, only by a transfer the user confirms each time ([section 31.1](31-privacy-consent-and-legal-notices.md#sensitive-by-default)). |
+| REQ-SENSITIVE-BY-DEFAULT | Everything a user marks, the OK samples collected with the marks, the filters the user writes, the site documents they import, and what is trained from them, including the trained and suggested filters of their personal models, is handled as data that can reveal their political opinions: it stays under the user's control, which means on their devices and, for the captures and feedback events only, while R2 opt-in capture sync is on, in their own private iCloud database ([ADR-0063](adr/0063-icloud-syncs-only-collected-data.md), [ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md)); it is excluded from backups, is never summarized for anyone else, and reaches anyone else, or any place outside that boundary, only by a transfer the user confirms each time ([section 31.1](31-privacy-consent-and-legal-notices.md#sensitive-by-default)). |
 | REQ-DATA-VISIBILITY | From R2 (free tier and Premium alike, [ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md)), users who collect can view every collected row, remove any row before export, see collection counts and their changes, and set retention on each device ([section 9](09-data-architecture.md#retention-policy)). Automatic retention is off by default; only the user's confirmed policy enables removal after a positive number of days. Export (free local self-export and Premium provider upload alike) sends or writes exactly the rows and filters last confirmed in its preview, in bounded batches without a whole-snapshot cap or forced data loss. After Premium access expires, local collection, local self-export, retained-row viewing/removal and provider erasure requests all remain available (REQ-PREMIUM-DATA-TRAINING). |
 | REQ-INFORMED-CONSENT | Before first use the user accepts one mandatory agreement (Terms of Use, Privacy Policy and a plain-language summary) that describes everything the shipped release does, including that the filters they write (and, from R2 if they opt into collection, what they mark) can reveal their political views. Missing, outdated or withdrawn acceptance blocks reading, filtering, capture and transfers, not existing-data erasure or retention controls. There is no other agreement; data leaves the user's devices only by a transfer confirmed each time (REQ-TRANSFER-CONSENT). The app shows the license notices and states that model results can be wrong ([section 31.5](31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)). |
 | REQ-FREE | unpolar is free to download and use, permanently. Local filtering, inference, user filters, dim/reveal, model choice, compliant custom model import (including non-basal models in R2 per [section 36](36-custom-model-verification-and-import.md)), and R2 opt-in local data collection, private iCloud capture sync and local self-export never require payment or an account, at their scheduled releases ([ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md)). Managed cloud personal training and delivered-model history require Premium (REQ-PREMIUM-DATA-TRAINING). |
@@ -566,8 +566,8 @@ When Premium exists, it adds an orchestration policy on top of the same contract
   and from the one that measured best, on the same test pairs
   (REQ-MODEL-COMPARISON).
 
-This orchestration is **not** built in R1 or the free product. It is
-described here only as R2+ Premium context (where Premium also allows
-subscribers to export a confirmed snapshot to a local file for standalone
-use with the Apache-2.0 `local-training` CLI) to show that the dataset
-revision model already accommodates it with no restructuring.
+This orchestration is **not** built in R1 or R2. It is described here only as
+**R3+ Premium** context (whereas R2 Free already allows every user who opts
+into collection to export a confirmed snapshot locally for standalone use with
+the Apache-2.0 `local-training` CLI or any external tool) to show that the
+dataset revision model already accommodates it with no restructuring.
