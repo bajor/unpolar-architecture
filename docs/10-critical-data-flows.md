@@ -107,7 +107,7 @@ degraded status, not a fabricated classification.
 2. The persistence adapter validates then commits capture, causal event and outbox
    transactionally. Only then return saved-locally. A lost response retries the
    same ID; different bytes under an existing ID are rejected.
-3. Premium device-sync (R2) resumes during supported lifecycle opportunities. Cloud receipt
+3. Optional private iCloud `device-sync` (Free R2, [ADR-0063](adr/0063-icloud-syncs-only-collected-data.md), [ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md)) resumes during supported lifecycle opportunities. Cloud receipt
    confirms both content and event. Account change suspends the old partition.
 4. Other devices fetch and merge deterministically. Reordering/duplicates/clock
    skew cannot change the projection. Unresolved causal conflicts and undone marks

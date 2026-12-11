@@ -189,7 +189,7 @@ excluded_r2_and_premium_obligations:
     r1_gates: []
     future_gates: [SEC-02, CON-02, DATA-01]
   - req_id: REQ-PERSONAL-OPTIN
-    portion: optional and reversible personal model fine-tuning (standalone R2+, managed Premium R3+)
+    portion: managed cloud personal model fine-tuning (Premium R3+; standalone open-source tool ships separately in R2+)
     category: training
     release: R3-or-later
     tier: Premium
@@ -198,7 +198,7 @@ excluded_r2_and_premium_obligations:
     r1_gates: []
     future_gates: [CAT-01, TOOL-01]
   - req_id: REQ-SYSTEM-LABELING
-    portion: automated clustering and balanced pair labeling for training (standalone R2+, managed Premium R3+)
+    portion: managed cloud clustering and balanced pair labeling for training (Premium R3+; standalone open-source tool in R2+)
     category: training
     release: R3-or-later
     tier: Premium
@@ -207,7 +207,7 @@ excluded_r2_and_premium_obligations:
     r1_gates: []
     future_gates: [CAT-01, PAIR-01]
   - req_id: REQ-ONE-TRAINING
-    portion: R2+ training and trained-model derivation (standalone R2+, managed Premium R3+)
+    portion: managed cloud training and trained-model derivation (Premium R3+; standalone open-source tool in R2+)
     category: training
     release: R3-or-later
     tier: Premium

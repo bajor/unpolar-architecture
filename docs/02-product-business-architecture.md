@@ -330,11 +330,13 @@ Acceptance criteria for the extension and the app:
 device's sites and filters on that device. Filters stay on their device
 after the talk too ([ADR-0056](adr/0056-filters-stay-on-their-device.md)).
 
-**[user requirement, 2026-12-07; extended 2026-12-09]** Sites and settings
-stay on each device. No setting syncs in any release, including the
-collection choice and the retention policy. R1 has no iCloud sync; from R2,
-iCloud carries only Premium collected data (REQ-CONFIG-SYNC,
-[ADR-0063](adr/0063-icloud-syncs-only-collected-data.md)).
+**[user requirement, 2026-12-07; extended 2026-12-09; amended 2026-12-11]**
+Sites and settings stay on each device. No setting syncs in any release,
+including the collection choice and the retention policy. R1 has no iCloud sync;
+from R2, optional private iCloud sync carries only collected data for users who
+opt in (Free, REQ-CONFIG-SYNC,
+[ADR-0063](adr/0063-icloud-syncs-only-collected-data.md),
+[ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md)).
 
 ### Apple app acceptance criteria
 

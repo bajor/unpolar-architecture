@@ -70,21 +70,25 @@ REL-01; never import later-release modules to implement an earlier milestone.
 - Treat filters and model choices as political-opinion data (section 31.1):
   atomic revision files in the App Group container (no SQLite WAL in the R1
   extension handler, ADR-0064), protection `complete`, excluded from backups
-  and no printable description (PRIV-03). Collection, redaction, retention
-  and capture sync live exclusively in the closed Premium repository from R2+
-  (ADR-0058).
+  and no printable description (PRIV-03). Opt-in collection, redaction,
+  retention, optional private iCloud capture sync (ADR-0063) and local
+  self-export ship in R2 Free (ADR-0071) and stay strictly absent from R1
+  (ADR-0055).
 - A change to what unpolar reads or stores updates the Privacy Policy, the
   privacy label answers and, if needed, the consent screens in the same
-  change (section 31.6, LEGAL-01). Keep R1/Free notices strictly scoped to
-  local inference (no mention of collection, sync or Premium, ADR-0064).
-- Local filtering stays free (FREE-01). All collection and fine-tuning product
-  features belong to Premium in R2 or later (REQ-PREMIUM-DATA-TRAINING,
-  ADR-0058): no collection prompt, minus/undo, OK-sample pool, capture store,
-  export or training workflow in the free host. The closed package owns them
-  via a two-language (Swift + TypeScript) composition seam; never make the
-  public repository depend on it (OSS-01, ADR-0064). Users' own basal-derived
-  models that meet the decision contract must keep importing and running from
-  R2 (REQ-USER-MODELS).
+  change (section 31.6, LEGAL-01). Keep R1 notices strictly scoped to
+  local inference (no mention of collection, sync, import or Premium, ADR-0064).
+- Local filtering stays free (FREE-01). In R1 (ADR-0055), ship zero collection
+  prompt, minus/undo, OK-sample pool, capture store, sync, export, model import
+  or training workflow. From R2 (ADR-0071), compliant custom model import
+  (`BYOM`, REQ-USER-MODELS, gated by `BYOM-01`), opt-in local collection,
+  private iCloud capture sync and local self-export are Free and open source
+  (Apache-2.0). All paid closed-source Premium features (managed cloud personal
+  training, consented provider upload, delivered-model history and billing)
+  belong to `github.com/bajor/unpolar-premium` in R3 or later
+  (REQ-PREMIUM-DATA-TRAINING, ADR-0058 amended by ADR-0071) via a two-language
+  (Swift + TypeScript) composition seam; never make the public repository
+  depend on it (OSS-01, ADR-0064).
 - Domain decisions are written once, in Swift. TypeScript extracts page text,
   applies presentation commands and relays messages. It does not decide.
 - Bundled site plugins (`x` and `instagram`, `ADR-0062`) live in

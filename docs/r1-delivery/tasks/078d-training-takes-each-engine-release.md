@@ -2,7 +2,7 @@
 id: "078d"
 trail: I
 repository: github.com/bajor/unpolar-training
-depends_on: ["066b-bdd", "078b-bdd", "P2-01-bdd"]
+depends_on: ["066b-bdd", "078b-bdd", "BYOM-01"]
 status: Deferred
 tier: Free
 release: R2
