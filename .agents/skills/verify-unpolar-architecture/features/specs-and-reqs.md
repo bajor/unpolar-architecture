@@ -29,12 +29,15 @@
   message-count alignment, and unverified task `023` Safari assumptions.
 - **Local device-lab and `devicectl` readiness (`017a-bdd`):** when
   `docs/specs/device-lab-readiness.yaml` and `tests/test_device_lab_readiness.py`
-  are present, `specs` runs the `@task-017a` behavioral checks (`B1`–`B4`, `A1`,
-  `A2`) verifying required local rows (`floor-mobile`, `floor-mac`), shared OS
-  lockfile mutual exclusion, simulator rejection when physical `floor-mobile` is
-  absent, unprivileged kernel `ledger_phys_footprint_peak` collection with
-  unchanged user privileges, zero privacy/secret leaks in shared records, and
-  section 29.5 hardware row parity.
+  are present, `specs` runs the plain, sandbox-safe `@task-017a` behavioral
+  checks (`DeviceLabReadinessSpecTests`: `B1`–`B3`, `A1`, `A2`) verifying
+  preflight/YAML row classification, shared OS lockfile mutual exclusion
+  (including wrapper `SIGKILL` survival), simulator rejection when physical
+  `floor-mobile` is absent, zero privacy/secret leaks in shared records, and
+  section 29.5 hardware row parity. Live hardware `@device` checks
+  (`DeviceLabReadinessDeviceTests`: `B1 @device` live preflight and `B4 @device`
+  kernel `ledger_phys_footprint_peak` collection with unchanged privileges) run
+  separately on the lab Mac via `UNPOLAR_RUN_DEVICE_TESTS=1`.
 
 ## How to get to it (user POV)
 

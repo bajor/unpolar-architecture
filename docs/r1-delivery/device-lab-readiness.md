@@ -59,13 +59,15 @@ Legend: --> acquires exclusive lock before running command.
   until the child exits; `--non-blocking` exits `75` when held).
 - **Pre-publication preflight script:**
   `.agents/skills/verify-unpolar-architecture/scripts/device_lab_preflight.py`
-  acquires both `/tmp/unpolar-device-locks/floor-mobile.lock` and
-  `/tmp/unpolar-device-locks/floor-mac.lock` around live device probes
-  (re-entrant when invoked through `device_lock.py` via
-  `UNPOLAR_DEVICE_LOCK_HELD`), matches `xcodebuild -showdestinations` strictly
-  to the selected `floor-mobile` device ID in memory, and scrubs all device
-  identifiers, CoreDevice hostnames, signing identities, Team IDs, credentials,
-  and machine-local paths before emitting output.
+  acquires `/tmp/unpolar-device-locks/floor-mobile.lock` around mobile probes,
+  releases it, and then acquires `/tmp/unpolar-device-locks/floor-mac.lock`
+  around Mac probes (never holding both locks simultaneously, preventing AB-BA
+  deadlocks with single-device callers). Run it directly without wrapping it
+  inside an outer single-device `device_lock.py` invocation. It matches
+  `xcodebuild -showdestinations` strictly to the selected `floor-mobile` device
+  ID in memory and scrubs all device identifiers, CoreDevice hostnames, signing
+  identities, Team IDs, credentials, and machine-local paths before emitting
+  output.
 - **Test suites (`test_device_lab_readiness.py`):**
   - Plain portable suite (`DeviceLabReadinessSpecTests`, `B1`–`B3`, `A1`, `A2`):
     sandbox-safe (zero `sudo` or physical hardware required), run by
