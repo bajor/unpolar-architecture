@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""Regression tests for DAG dangling-dependency checks and GIT_DIR subprocess isolation."""
+
+from __future__ import annotations
+
+import importlib.util
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from types import ModuleType
+
+ARCH_ROOT = Path(__file__).resolve().parents[4]
+
+
+def _load_module(name: str, path: Path) -> ModuleType:
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"Unable to load module {name} from {path}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+va = _load_module(
+    "verify_architecture",
+    ARCH_ROOT / ".agents" / "skills" / "verify-unpolar-architecture" / "scripts" / "verify_architecture.py",
+)
+vps = _load_module(
+    "verify_performance_sync",
+    ARCH_ROOT / ".agents" / "skills" / "verify-performance-sync" / "scripts" / "verify_performance_sync.py",
+)
+
+
+def _write_card(path: Path, card_id: str, status: str, deps: list[str]) -> None:
+    deps_yaml = ", ".join(f'"{d}"' for d in deps)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        f"---\n"
+        f"type: Issue\n"
+        f'id: "{card_id}"\n'
+        f"repository: github.com/bajor/unpolar-architecture\n"
+        f"depends_on: [{deps_yaml}]\n"
+        f"status: {status}\n"
+        f"---\n"
+        f"# {card_id}\n",
+        encoding="utf-8",
+    )
+
+
+def _create_minimal_repo(tmp: Path) -> Path:
+    root = tmp / "repo"
+    shutil.copytree(
+        ARCH_ROOT / ".agents" / "skills" / "implement-next-r1-ticket",
+        root / ".agents" / "skills" / "implement-next-r1-ticket",
+    )
+    _write_card(root / "docs" / "r1-delivery" / "tasks" / "001-base.md", "001", "Done", [])
+    (root / "docs" / "r1-delivery" / "README.md").write_text(
+        "# R1\n\n## Ordered tasks\n\n- [001](tasks/001-base.md)\n",
+        encoding="utf-8",
+    )
+    return root
+
+
+class DagDanglingDependencyTests(unittest.TestCase):
+    def test_given_live_repo_when_check_dag_runs_then_zero_errors(self) -> None:
+        result = va.check_dag(ARCH_ROOT)
+        self.assertEqual(result["status"], "ok", msg=result["errors"])
+        self.assertEqual(result["errors"], [])
+        self.assertGreater(result["r2_cards"], 0)
+
+    def test_given_dangling_r2_dependency_when_check_dag_runs_then_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = _create_minimal_repo(Path(tmpdir))
+            _write_card(
+                root / "docs" / "r2-delivery" / "tasks" / "BYOM-02.md",
+                "BYOM-02",
+                "Deferred",
+                ["MISSING-99-bdd"],
+            )
+            result = va.check_dag(root)
+            self.assertEqual(result["status"], "fail")
+            self.assertTrue(
+                any("R2 card `BYOM-02` depends on unknown task `MISSING-99-bdd`" in e for e in result["errors"]),
+                msg=result["errors"],
+            )
+
+    def test_given_dangling_deferred_r1_dependency_when_check_dag_runs_then_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = _create_minimal_repo(Path(tmpdir))
+            _write_card(
+                root / "docs" / "r1-delivery" / "tasks" / "099-deferred.md",
+                "099",
+                "Deferred",
+                ["P2-01-bdd"],
+            )
+            result = va.check_dag(root)
+            self.assertEqual(result["status"], "fail")
+            self.assertTrue(
+                any("R1 card `099` (Deferred) depends on unknown task `P2-01-bdd`" in e for e in result["errors"]),
+                msg=result["errors"],
+            )
+
+    def test_given_r2_dependency_cycle_when_check_dag_runs_then_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = _create_minimal_repo(Path(tmpdir))
+            _write_card(root / "docs" / "r2-delivery" / "tasks" / "A-01.md", "A-01", "Deferred", ["B-01"])
+            _write_card(root / "docs" / "r2-delivery" / "tasks" / "B-01.md", "B-01", "Deferred", ["A-01"])
+            result = va.check_dag(root)
+            self.assertEqual(result["status"], "fail")
+            self.assertTrue(
+                any("R2 DAG cycle detected:" in e for e in result["errors"]),
+                msg=result["errors"],
+            )
+
+
+class PerformanceSyncGitEnvIsolationTests(unittest.TestCase):
+    def test_given_worktree_git_env_when_run_cmd_executes_then_git_vars_are_scrubbed(self) -> None:
+        original = {k: os.environ.get(k) for k in vps.SCRUBBED_GIT_ENV_VARS}
+        try:
+            os.environ["GIT_DIR"] = "/nonexistent/outer/.git/worktrees/wt"
+            os.environ["GIT_WORK_TREE"] = "/nonexistent/outer"
+            os.environ["GIT_COMMON_DIR"] = "/nonexistent/outer/.git"
+            with tempfile.TemporaryDirectory() as tmpdir:
+                proc = vps.run_cmd(
+                    [
+                        sys.executable,
+                        "-c",
+                        "import os; print(','.join(k for k in sorted(os.environ) if k.startswith('GIT_')))",
+                    ],
+                    cwd=Path(tmpdir),
+                )
+                self.assertEqual(proc.returncode, 0, msg=proc.stderr)
+                leaked = [k for k in proc.stdout.strip().split(",") if k in vps.SCRUBBED_GIT_ENV_VARS]
+                self.assertEqual(leaked, [], msg=f"Leaked GIT_* env vars: {leaked}")
+        finally:
+            for k, val in original.items():
+                if val is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = val
+
+
+if __name__ == "__main__":
+    unittest.main()

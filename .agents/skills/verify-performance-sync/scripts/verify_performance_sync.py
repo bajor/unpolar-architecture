@@ -47,8 +47,36 @@ ARCH_FILE_LINK_RE = re.compile(
 LEGACY_ARCH_LINK_RE = re.compile(r"https://entire\.com/et/unpolar/", re.IGNORECASE)
 
 
+# Git hook invocations (especially from a `git worktree`) export repository-scoped
+# GIT_* variables that would redirect nested `git` calls inside `../unpolar-performance`
+# (and its unit tests) back into the parent repository's `.git` directory.
+SCRUBBED_GIT_ENV_VARS = (
+    "GIT_DIR",
+    "GIT_WORK_TREE",
+    "GIT_COMMON_DIR",
+    "GIT_INDEX_FILE",
+    "GIT_OBJECT_DIRECTORY",
+    "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+    "GIT_PREFIX",
+)
+
+
+def sanitized_subprocess_env(base_env: dict[str, str] | None = None) -> dict[str, str]:
+    env = dict(os.environ if base_env is None else base_env)
+    for var in SCRUBBED_GIT_ENV_VARS:
+        env.pop(var, None)
+    return env
+
+
 def run_cmd(cmd: list[str], cwd: Path) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True, check=False)
+    return subprocess.run(
+        cmd,
+        cwd=str(cwd),
+        env=sanitized_subprocess_env(),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
 
 
 def ruby_load_yaml(path: Path) -> Any:
