@@ -15,6 +15,11 @@ shows the Free R2 module closure). REL-01 requires generated steps and imports
 to match `target_release` and `target_tier`, and rejects copying full-target
 examples unchanged into R1.
 
+- [Executable R1 delivery contract](r1-delivery-contract.yaml): task `001`
+  machine-readable mapping of R1 core and Group I obligations, excluded R2/Premium
+  obligations, bootstrap gate introduction prerequisites, selection policy, and
+  R1 UI defaults (companion prose in
+  [r1-delivery-contract.md](../r1-delivery/r1-delivery-contract.md)).
 - [Module registry](modules.example.yaml): section 5.4.
 - [Generated Buildkite steps](steps.example.yml): section 24; passes the
   Buildkite pipeline schema validator.

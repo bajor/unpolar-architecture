@@ -140,7 +140,10 @@ applies to every trail created after the task that introduces it merges.
 The [release matrix](../25-roadmap.md#254-releases-after-bootstrap) owns scope;
 the [requirements](../02-product-business-architecture.md#stable-requirement-references)
 own REQ definitions; the [gate catalog](../20-enforcement.md#203-gate-catalog)
-owns enforcement. Task IDs below are work identifiers, not requirements.
+owns enforcement; and the [executable R1 delivery contract](r1-delivery-contract.md)
+([r1-delivery-contract.yaml](../specs/r1-delivery-contract.yaml)) maps each R1
+obligation to its owner, acceptance case, gate, and task. Task IDs below are
+work identifiers, not requirements.
 Where sources disagree about R1 behavior, complete tasks 001 to 005 before
 encoding a choice. Publishing this backlog does not resolve those disagreements.
 

@@ -88,7 +88,9 @@ portable checks run locally while Apple simulator and `device-lab` checks run
 on the Buildkite `macos-26-medium` and `device-lab` queues (`017b`; [ADR-0064](adr/0064-architecture-review-hardening.md), [ADR-0067](adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)). Every shipped R1 platform includes local inference ([ADR-0064](adr/0064-architecture-review-hardening.md)); an inference budget may remain `null` only before its qualifying card merges (`078`). A scope change
 needs the protected-path review, not an environment override.
 
-**[design choice]** The protected bootstrap introduction plan from task 001 maps
+**[design choice]** The protected bootstrap introduction plan from task 001
+([r1-delivery-contract.md](r1-delivery/r1-delivery-contract.md#bootstrap-gate-introduction),
+[r1-delivery-contract.yaml](specs/r1-delivery-contract.yaml)) maps
 current checks to actual source/targets. Foundation validation is not full R1
 readiness; adding a consuming target introduces its gates before that target
 merges. GEN-01 covers every currently applicable stage-B case, and the release

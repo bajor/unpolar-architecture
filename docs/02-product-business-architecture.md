@@ -383,7 +383,11 @@ time, so no question, adapter or head is baked into it.
 This table is the only definition of requirement IDs. Tests carry these IDs as
 tags and the TRACE-01 gate ([section 20](20-enforcement.md)) fails when an ID
 has no tagged test or a test uses an unknown ID. They do not claim implemented
-behavior. Release order is in [section 25.4](25-roadmap.md#254-releases-after-bootstrap).
+behavior. Release order is in [section 25.4](25-roadmap.md#254-releases-after-bootstrap),
+and the executable R1 portion-to-owner, gate, and task mapping lives in
+[r1-delivery-contract.md](r1-delivery/r1-delivery-contract.md) and
+[r1-delivery-contract.yaml](specs/r1-delivery-contract.yaml) without redefining
+any ID below.
 
 | ID | Required behavior |
 |---|---|

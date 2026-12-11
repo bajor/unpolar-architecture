@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -348,6 +349,28 @@ def check_specs(root: Path) -> dict[str, Any]:
                         continue
                     if req not in defined_reqs:
                         errors.append(f"{rel}:{lineno}: undefined requirement ID `{req}` (not in docs/02 REQ table)")
+
+    # 4. Run executable R1 delivery contract behavioral checks (task 001 / 001-bdd)
+    contract_test = root / ".agents" / "skills" / "verify-unpolar-architecture" / "tests" / "test_r1_delivery_contract.py"
+    if contract_test.exists() and os.environ.get("UNPOLAR_ARCH_IN_A1") != "1":
+        env = dict(os.environ)
+        env["UNPOLAR_ARCH_ROOT"] = str(root)
+        env["UNPOLAR_ARCH_IN_A1"] = "1"
+        proc = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "unittest",
+                "test_r1_delivery_contract.R1DeliveryContractSpecTests",
+            ],
+            cwd=str(contract_test.parent),
+            capture_output=True,
+            text=True,
+            env=env,
+            check=False,
+        )
+        if proc.returncode != 0:
+            errors.append(f"001-bdd contract tests failed:\n{(proc.stderr or proc.stdout).strip()}")
 
     return {
         "status": "ok" if not errors else "fail",

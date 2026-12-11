@@ -70,7 +70,9 @@ the repository's AGENTS.md. The [index](README.md) owns task order and grouping.
 
 ## Bootstrap without false passes
 
-Task 001 must settle this sequence in the authoritative architecture. Introduce
+Task 001 settles this sequence in the authoritative architecture
+([r1-delivery-contract.md](r1-delivery-contract.md#bootstrap-gate-introduction),
+[r1-delivery-contract.yaml](../specs/r1-delivery-contract.yaml)). Introduce
 checks against real fixture or module behavior before a consuming feature merges.
 The live registry claims only delivered portions. A bootstrap build may validate
 the implemented foundation, but may not claim a complete R1 release pass.

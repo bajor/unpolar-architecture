@@ -11,6 +11,13 @@
 - **R1 `REQ-*` backlog coverage:** verified alongside [`adr-coherence-and-walls.md`](adr-coherence-and-walls.md)
   so every R1-applicable `REQ-*` appears in at least one active R1 task or
   inline `-bdd` spec.
+- **Executable R1 delivery contract (`001-bdd`):** when
+  `docs/specs/r1-delivery-contract.yaml` and
+  `tests/test_r1_delivery_contract.py` are present, `specs` runs the `@task-001`
+  behavioral checks (`B1`–`B6`, `A2`) verifying R1 portion-to-owner/gate/task
+  mappings, zero REQ redefinition, bootstrap DAG precedence, export/training and
+  Premium sync exclusions, Group I prebuilt defaults, and section 20.3 gate
+  validity.
 
 ## How to get to it (user POV)
 
