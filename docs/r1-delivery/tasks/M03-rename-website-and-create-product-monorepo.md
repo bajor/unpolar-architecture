@@ -4,7 +4,10 @@ trail: M
 repository: github.com/bajor/unpolar-website
 depends_on: ["M01"]
 owner_gate: true
-status: Planned
+status: Done
+completed_at: 2026-12-11
+completed_commit: "60bfde1424db35d5e7af08a80db9273b6deeef91"
+completed_ref: "https://entire.com/gh/bajor/-/trails/9/changes/unpolar-website/1"
 ---
 # M03. Rename website repo to `github.com/bajor/unpolar-website` and create empty `github.com/bajor/unpolar`
 
