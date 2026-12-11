@@ -4,7 +4,10 @@ trail: M
 repository: github.com/bajor/unpolar-inference
 depends_on: ["M02", "M04"]
 owner_gate: true
-status: Planned
+status: Done
+completed_at: 2026-12-11
+completed_commit: "3a80316425869d0ae7a5dde884deed35fb3600c6"
+completed_ref: "https://entire.com/gh/bajor/-/trails/13/changes/unpolar-inference/1"
 ---
 # M05. Migrate `unpolar-inference` (`066c` code) to GitHub Actions and native GitHub Releases
 

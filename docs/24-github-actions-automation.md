@@ -259,7 +259,13 @@ maintainers**. GitHub holds `policy-approval` in `waiting` state — keeping
 the deployment in GitHub. Agent tokens have no environment-approval rights.
 When `needs_maintainer_approval == 'false'`, `policy-approval` is skipped and
 `ci-gate` proceeds automatically. `.github/CODEOWNERS` mirrors static protected
-paths as defense in depth.
+paths as defense in depth. In single-owner repositories where GitHub disallows
+self-approval on `require_code_owner_review` (and `pull_request_target`
+attaches checks to `base.sha` rather than the PR `head.sha`), `policy-gate` +
+`policy-approval` on `pull_request` combined with mandatory independent
+fresh-session review (`agent-protocol.md`) is the R1 trust boundary; enabling
+`require_code_owner_review: true` in the Branch Ruleset enforces server-side
+CODEOWNERS review when additional maintainers/contributors are added.
 
 ## 24.5 Shared and local workflow code
 
