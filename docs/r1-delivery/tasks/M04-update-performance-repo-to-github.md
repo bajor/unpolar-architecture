@@ -3,7 +3,10 @@ id: "M04"
 trail: M
 repository: github.com/bajor/unpolar-performance
 depends_on: ["M01", "M03"]
-status: Planned
+status: Done
+completed_at: 2026-12-11
+completed_commit: "ef75566fb08266fa5dae5e7c341edecf2417d6f8"
+completed_ref: "https://entire.com/gh/bajor/-/trails/11/changes/unpolar-performance/1"
 ---
 # M04. Update `github.com/bajor/unpolar-performance` links and `refresh-limits` to GitHub
 

@@ -61,7 +61,7 @@ Follow the feature specs under [features/README.md](features/README.md):
 1. **Detect changed performance docs since `meta.json`:**
    [features/change-detection.md](features/change-detection.md) ->
    `verify_performance_sync.py detect`
-2. **Verify `entire.com` links, plan card paths, and budget parity:**
+2. **Verify GitHub architecture links, plan card paths, and budget parity:**
    [features/links-and-parity.md](features/links-and-parity.md) ->
    `verify_performance_sync.py links` and `verify_performance_sync.py parity`
 3. **Verify `unpolar-performance` build, clean tree, and run `refresh-limits` if out of sync:**
