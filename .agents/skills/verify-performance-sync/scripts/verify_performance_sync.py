@@ -40,10 +40,11 @@ PERF_WATCHED_PATHS = (
     "docs/adr/",
 )
 
-# Support GitHub canonical links (ADR-0070) plus transitional Entire links until M04 completes.
+# Canonical GitHub architecture links only (ADR-0070, tightened in M04).
 ARCH_FILE_LINK_RE = re.compile(
-    r"(?:https://github\.com/bajor/unpolar-architecture/blob/main/|https://entire\.com/et/unpolar/unpolar-architecture/files/)([^\"#?\s<>]+)"
+    r"https://github\.com/bajor/unpolar-architecture/blob/main/([^\"#?\s<>]+)"
 )
+LEGACY_ARCH_LINK_RE = re.compile(r"https://entire\.com/et/unpolar/", re.IGNORECASE)
 
 
 def run_cmd(cmd: list[str], cwd: Path) -> subprocess.CompletedProcess[str]:
@@ -239,6 +240,10 @@ def check_links(
         return [f"missing `{src_dir}`"]
     for html_path in sorted(src_dir.glob("*.html")):
         text = html_path.read_text(encoding="utf-8")
+        if LEGACY_ARCH_LINK_RE.search(text):
+            errors.append(
+                f"{perf_root.name}/src/{html_path.name}: forbidden legacy `https://entire.com/et/unpolar/` architecture link (ADR-0070)"
+            )
         for m in ARCH_FILE_LINK_RE.finditer(text):
             rel = m.group(1)
             if not (arch_root / rel).exists():
