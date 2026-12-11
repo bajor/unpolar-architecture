@@ -27,6 +27,14 @@
   browser cache, zero push/polling/always-running-app workarounds, separated
   extraction vs inference/dimming vs durable-write gates, `SITE-01`/`LEGAL-01`/`PERF-06`
   message-count alignment, and unverified task `023` Safari assumptions.
+- **Local device-lab and `devicectl` readiness (`017a-bdd`):** when
+  `docs/specs/device-lab-readiness.yaml` and `tests/test_device_lab_readiness.py`
+  are present, `specs` runs the `@task-017a` behavioral checks (`B1`–`B4`, `A1`,
+  `A2`) verifying required local rows (`floor-mobile`, `floor-mac`), shared OS
+  lockfile mutual exclusion, simulator rejection when physical `floor-mobile` is
+  absent, unprivileged kernel `ledger_phys_footprint_peak` collection with
+  unchanged user privileges, zero privacy/secret leaks in shared records, and
+  section 29.5 hardware row parity.
 
 ## How to get to it (user POV)
 
