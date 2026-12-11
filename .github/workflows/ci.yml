@@ -1,0 +1,293 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  plan:
+    name: "plan changed checks"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run_links: ${{ steps.scope.outputs.run_links }}
+      run_specs: ${{ steps.scope.outputs.run_specs }}
+      run_dag: ${{ steps.scope.outputs.run_dag }}
+      run_r1_walls: ${{ steps.scope.outputs.run_r1_walls }}
+      run_actionlint: ${{ steps.scope.outputs.run_actionlint }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+      - id: scope
+        name: Compute affected check flags
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import subprocess
+          import sys
+
+          event_name = os.environ.get("EVENT_NAME", "")
+          base_sha = os.environ.get("BASE_SHA", "").strip()
+
+          flags = {
+              "run_links": False,
+              "run_specs": False,
+              "run_dag": False,
+              "run_r1_walls": False,
+              "run_actionlint": False,
+          }
+
+          def set_all_true() -> None:
+              for key in flags:
+                  flags[key] = True
+
+          changed: list[str] = []
+          if event_name != "pull_request" or not base_sha:
+              set_all_true()
+          else:
+              proc = subprocess.run(
+                  ["git", "diff", "--name-only", f"{base_sha}...HEAD"],
+                  capture_output=True,
+                  text=True,
+                  check=False,
+              )
+              if proc.returncode != 0:
+                  print(
+                      f"git diff failed ({proc.stderr.strip()}); falling back to full suite",
+                      file=sys.stderr,
+                  )
+                  set_all_true()
+              else:
+                  changed = [line.strip() for line in proc.stdout.splitlines() if line.strip()]
+                  for path in changed:
+                      if path.startswith(".agents/") or path.startswith(".githooks/"):
+                          set_all_true()
+                          break
+                      if (
+                          path.startswith(".github/workflows/")
+                          or path == ".github/actionlint.yaml"
+                          or (path.startswith("docs/specs/") and path.endswith((".yml", ".yaml")))
+                      ):
+                          flags["run_actionlint"] = True
+                      if (
+                          path.endswith(".md")
+                          or path.startswith("docs/")
+                          or path.startswith("agents/")
+                          or path in ("AGENTS.md", "README.md")
+                      ):
+                          flags["run_links"] = True
+                      if (
+                          path.startswith("docs/specs/")
+                          or path in (
+                              "docs/02-product-business-architecture.md",
+                              "docs/20-enforcement.md",
+                              "docs/r1-delivery/r1-delivery-contract.md",
+                              "AGENTS.md",
+                          )
+                          or path.startswith("agents/")
+                          or path.startswith("docs/r1-delivery/tasks/001-")
+                          or path.startswith("docs/r1-delivery/tasks/003-")
+                          or (path.startswith("docs/") and path.endswith(".md"))
+                      ):
+                          flags["run_specs"] = True
+                      if (
+                          path.startswith("docs/r1-delivery/")
+                          or path.startswith("docs/optimization-delivery/")
+                      ):
+                          flags["run_dag"] = True
+                      if (
+                          path.startswith("docs/r1-delivery/")
+                          or path.startswith("docs/specs/")
+                          or path.startswith("docs/adr/")
+                          or path.startswith("agents/")
+                          or path in (
+                              "docs/02-product-business-architecture.md",
+                              "docs/20-enforcement.md",
+                              "AGENTS.md",
+                          )
+                      ):
+                          flags["run_r1_walls"] = True
+
+          github_output = os.environ["GITHUB_OUTPUT"]
+          with open(github_output, "a", encoding="utf-8") as fh:
+              for key, val in flags.items():
+                  val_str = "true" if val else "false"
+                  fh.write(f"{key}={val_str}\n")
+                  print(f"{key}={val_str}")
+
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_path:
+              with open(summary_path, "a", encoding="utf-8") as fh:
+                  fh.write("## CI Change Scope\n\n")
+                  fh.write(f"- Event: `{event_name}`\n")
+                  fh.write(f"- Changed files: `{len(changed)}`\n\n")
+                  for key, val in flags.items():
+                      fh.write(f"- `{key}`: `{'true' if val else 'false'}`\n")
+          PY
+
+  # Stage 1 (fail-fast): environment doctor + fastest affected checks run first.
+  doctor:
+    name: "doctor (verify_architecture.py doctor)"
+    needs: [plan]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Run architecture verifier doctor
+        run: python3 .agents/skills/verify-unpolar-architecture/scripts/verify_architecture.py doctor
+
+  actionlint:
+    name: "actionlint (.github/workflows and docs/specs/*.yml)"
+    needs: [plan]
+    if: needs.plan.outputs.run_actionlint == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Parse workflow YAML with Ruby Psych
+        run: |
+          ruby -ryaml -e '
+            files = Dir.glob(".github/workflows/*.yml") + Dir.glob(".github/workflows/*.yaml") + [".github/actionlint.yaml"]
+            files.select { |f| File.exist?(f) }.each do |f|
+              YAML.safe_load(File.read(f), aliases: true)
+              puts "YAML OK: #{f}"
+            end
+          '
+      - name: Install SHA-256-verified actionlint and lint workflows
+        env:
+          ACTIONLINT_VERSION: "1.7.12"
+          ACTIONLINT_SHA256: "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
+        run: |
+          set -euo pipefail
+          tmp_dir="$(mktemp -d)"
+          trap 'rm -rf "$tmp_dir"' EXIT
+          tarball="$tmp_dir/actionlint.tar.gz"
+          curl -fsSL \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" \
+            -o "$tarball"
+          echo "${ACTIONLINT_SHA256}  ${tarball}" | sha256sum -c -
+          tar -xzf "$tarball" -C "$tmp_dir" actionlint
+          "$tmp_dir/actionlint" -color .github/workflows/*.yml docs/specs/*.yml
+
+  links:
+    name: "links (verify_architecture.py links)"
+    needs: [plan]
+    if: needs.plan.outputs.run_links == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Verify Markdown relative links and anchors
+        run: python3 .agents/skills/verify-unpolar-architecture/scripts/verify_architecture.py links
+
+  # Stage 2: runs only after Stage 1 passes with zero failures.
+  specs:
+    name: "specs (verify_architecture.py specs)"
+    needs: [plan, doctor, actionlint, links]
+    if: ${{ !failure() && !cancelled() && needs.doctor.result == 'success' && needs.plan.outputs.run_specs == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Verify specs, REQs, formatting, and contract tests
+        run: python3 .agents/skills/verify-unpolar-architecture/scripts/verify_architecture.py specs
+
+  dag:
+    name: "dag (next_ticket.py --check + verify_architecture.py dag)"
+    needs: [plan, doctor, actionlint, links]
+    if: ${{ !failure() && !cancelled() && needs.doctor.result == 'success' && needs.plan.outputs.run_dag == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Verify R1 backlog DAG and topological order
+        run: |
+          python3 .agents/skills/implement-next-r1-ticket/scripts/next_ticket.py --check
+          python3 .agents/skills/verify-unpolar-architecture/scripts/verify_architecture.py dag
+
+  r1-walls:
+    name: "r1-walls (verify_architecture.py r1-walls)"
+    needs: [plan, doctor, actionlint, links]
+    if: ${{ !failure() && !cancelled() && needs.doctor.result == 'success' && needs.plan.outputs.run_r1_walls == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Verify R1 pre-implementation walls and ADR coherence
+        run: python3 .agents/skills/verify-unpolar-architecture/scripts/verify_architecture.py r1-walls
+
+  ci-gate:
+    name: "ci-gate"
+    if: always()
+    needs:
+      - plan
+      - doctor
+      - actionlint
+      - links
+      - specs
+      - dag
+      - r1-walls
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify all required and selected jobs succeeded
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+          PLAN_JSON: ${{ toJSON(needs.plan.outputs) }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import sys
+
+          needs = json.loads(os.environ["NEEDS_JSON"])
+          plan_outputs = json.loads(os.environ["PLAN_JSON"])
+
+          bad = {
+              job: info["result"]
+              for job, info in needs.items()
+              if info["result"] not in ("success", "skipped")
+          }
+          if bad:
+              print(f"ci-gate failed: {bad}", file=sys.stderr)
+              sys.exit(1)
+
+          for required_job in ("plan", "doctor"):
+              if needs[required_job]["result"] != "success":
+                  print(
+                      f"ci-gate failed: unconditional job `{required_job}` had result `{needs[required_job]['result']}`",
+                      file=sys.stderr,
+                  )
+                  sys.exit(1)
+
+          flag_map = {
+              "actionlint": "run_actionlint",
+              "links": "run_links",
+              "specs": "run_specs",
+              "dag": "run_dag",
+              "r1-walls": "run_r1_walls",
+          }
+          for job_name, flag_name in flag_map.items():
+              if plan_outputs.get(flag_name) == "true" and needs[job_name]["result"] != "success":
+                  print(
+                      f"ci-gate failed: selected job `{job_name}` ({flag_name}=true) had result `{needs[job_name]['result']}`",
+                      file=sys.stderr,
+                  )
+                  sys.exit(1)
+
+          print("ci-gate passed.")
+          PY
