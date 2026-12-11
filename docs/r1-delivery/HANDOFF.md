@@ -1,19 +1,19 @@
 # R1 Session Handoff
 
 <!-- handoff-state
-state: idle
+state: blocked
 updated_at_utc: 2026-12-11
-active_task: null
-active_repo: null
-active_branch: null
+active_task: "P03"
+active_repo: "github.com/bajor/unpolar"
+active_branch: "r1/P03-skill-lock-and-discovery"
 last_completed: "P02"
 -->
 
 ## Current Status
 
-- **State:** `idle` — `P02` is complete (`bd2cee29c9edb70cbbc7ba64def8033397583282`, Trail `#21`, change `unpolar/2`, PR `#2`). `github.com/bajor/unpolar` now has the 11 R1 component directories with concise nested `AGENTS.md` files (11–13 lines each, zero source files/stubs), root `modules.yaml` (`target_tier: Free`, `target_release: R1`, section 5.4 `root_set`, empty `languages`/`depends_on`/`requirements`), `OWN-01` ownership verification (`tools/repo/ownership.py`, wired into `make check-fast`, `make check-fast-staged`, and CI) with segment-scoped `match_glob` (`tools/repo/git_ops.py`) and protected `modules.yaml` field reporting (`tools/repo/protected-paths.yaml` + `tools/repo/policy.py`), plus `11` native `@task-P02` tests (`B1`–`B5`, `A1`–`A3`, and 3 regression tests). `github.com/bajor/unpolar-architecture` remains live and unarchived (`ADR-0067`).
+- **State:** `blocked` (awaiting maintainer approval on GitHub Environment `protected-paths` for `P03`, Trail `#23`, change `unpolar/3`, PR `#3`, commit `c194faec025bcf1a4ad666554d7a928cb4f63138`, GitHub Actions run <https://github.com/bajor/unpolar/actions/runs/48836714961>). All implementation, local checks (`38/38` tests, `ruff`, `pyright`, `HYG-01`, `SKL-01`, `GEN-01`, `OWN-01`, `DOCS`, `OSS-01`), `P03-bdd` seeded deviations, `B4`/`B5` harness discovery checks, `simplicity-and-reuse`, `test-unit-review`, 2 rounds of independent fresh-session Claude Code review (`0` open findings; all 6 resolved), and all 5 automatic CI jobs (`plan`, `check-fast-portable`, `policy-gate`, `actionlint`, `hygiene`) are complete and green.
 - **Completed R1 implementation cards:** `15` `Done` (`M01`, `M02`, `M03`, `M04`, `M05`, `M06`, `P00`, `P00a`, `P00b` [historical, superseded by `M02`], `P01a`, `P01`, `P02`, `001`, `003`, `017a`), `101` `Planned`, `94` `Merged` (90 inline `-bdd` specs + 4 merged redirects `006`/`014`/`024`/`026b`), `61` `Deferred` for R2+, `16` `Withdrawn`.
-- **Immediate priority:** Proceed to `P03` (first ready in README order and longest critical path, `owner_gate: false`), alongside unlocked parallel tracks `005` (`owner_gate: true`), `066c` (`owner_gate: false`), and `036a` (`owner_gate: true`).
+- **Immediate priority:** Once maintainer `bajor` approves Environment `protected-paths` on GitHub Actions run <https://github.com/bajor/unpolar/actions/runs/48836714961> and `ci-gate` turns green, resume `P03` in `../unpolar`: confirm `entire trail merge unpolar/3 --dry-run --json` (`mergeable: true`), run `entire trail merge unpolar/3 --json`, sync `main`, mark `P03` `Done` with the merged SHA and Trail `#23` / `unpolar/3` URL, and reset `HANDOFF.md` to `state: idle`.
 
 ## Last Completed Ticket
 
@@ -30,13 +30,26 @@ last_completed: "P02"
 
 ## Unfinished Work
 
-- None on active branches.
+- **`P03` (`github.com/bajor/unpolar`, branch `r1/P03-skill-lock-and-discovery`, HEAD `c194faec025bcf1a4ad666554d7a928cb4f63138`):**
+  - **Completed:**
+    - Added `tools/repo/skills_sync.py`, `make skills-sync REF=<commit>`, `make gen-skill-links`, `tools/repo check-skills` (`SKL-01`), and `tools/repo gen-skill-links --check` (`GEN-01`), wired into `make check-fast-portable`, `make check-fast-staged`, and `.github/workflows/ci.yml` (plus `OSS-01` scanning `skills.lock.json`).
+    - Vendored all 13 R1 active generic skills from `github.com/bajor/skills` (`bajor/agents` redirect) at `4fbd45cf0393898b627000fbf38b43a919e3b1a0` into `.agents/skills/` and MIT notices into `.agents/LICENSES/`, locked by `skills.lock.json` (with `tree_sha256`, `catalog_sha256`, per-file SHA-256 and `100644`/`100755` git modes).
+    - Generated root `.claude/skills -> ../.agents/skills` (zero dangling component symlinks; component links auto-generate when `<component>/.agents/skills/` exists, and `GEN-01` rejects missing, stale, or dangling links).
+    - Verified synced `docs/architecture/21-skills.md` already documents component-scoped `.agents/skills/` (`A3`).
+    - Added 17 native `@task-P03` tests in `tools/repo/tests/test_p03_skills.py` (`38/38` tests passing locally and in CI, `ruff` 0 issues, `pyright` 0 errors/warnings, all 3 `P03-bdd` seeded deviations failing as specified, `B4`/`B5` verified on `c194fae` for Claude Code 2.1.311, Codex 0.167.0, Pi 0.73.1, with recorded limitations for OpenCode v2.2.5, agy 1.5.29, Gemini CLI 0.31.0).
+    - Published Trail `#23` (<https://entire.com/gh/bajor/-/trails/23>), change `unpolar/3` (<https://entire.com/gh/bajor/-/trails/23/changes/unpolar/3>), PR `#3` (<https://github.com/bajor/unpolar/pull/3>); completed 2 rounds of independent fresh-session Claude Code review (`0` open findings; all 6 findings resolved).
+  - **Remaining (after maintainer approves `protected-paths`):**
+    - Confirm `ci-gate` green on GitHub Actions run <https://github.com/bajor/unpolar/actions/runs/48836714961>.
+    - Run `entire trail merge unpolar/3 --dry-run --json` (`mergeable: true`) and `entire trail merge unpolar/3 --json`, then `git -C ../unpolar checkout main && git -C ../unpolar pull --ff-only`.
+    - Mark [P03](tasks/P03-skill-lock-and-discovery.md) `status: Done` with merged `main` SHA and Trail `#23` / `unpolar/3` ref, and reset `HANDOFF.md` to `state: idle`.
 - **Note for `066c` (next `unpolar-inference` card):** On `M05` push-to-`main` run `48792934635`, `tag-contract-version` (which has `needs: [ci-gate]` and `if: github.event_name == 'push' && github.ref == 'refs/heads/main'`) was skipped because GitHub Actions' implicit `success()` propagates transitive skips from `policy-approval` even across `ci-gate`'s `if: always()`. In `066c` (before `066d` introduces `contract/VERSION`), update `tag-contract-version`'s `if:` in `github.com/bajor/unpolar-inference/.github/workflows/ci.yml` to `if: ${{ always() && needs.ci-gate.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}` so `tag-contract-version` executes on every green `main` push.
 - **Note for future `bajor/github-workflows` update (non-blocking):** `checks/secrets.sh` in `v1.0.0` runs `gitleaks git .` without `--log-opts=HEAD` when `--base` is omitted, which scans unpushed local `refs/entire/checkpoints/*` refs on repos with local Claude Code checkpoints. `unpolar`'s `tools/repo/governance.py` works around this cleanly by passing the empty root commit (`--base e87e4d7...`, verified with `git diff-tree --root`) when local `refs/entire/` exist.
 
 ## Blockers
 
-- None (`state: idle`). Both `P03` (`github.com/bajor/unpolar`) and `066c` (`github.com/bajor/unpolar-inference`) have `owner_gate: false`; `005` (`github.com/bajor/unpolar-architecture`) and `036a` (`github.com/bajor/unpolar-sites`) carry `owner_gate: true`.
+- **`P03` (`POL-01` / `SKL-02` human approval gate):** GitHub Actions run <https://github.com/bajor/unpolar/actions/runs/48836714961> (PR <https://github.com/bajor/unpolar/pull/3>, Trail `#23` change <https://entire.com/gh/bajor/-/trails/23/changes/unpolar/3>, commit `c194faec025bcf1a4ad666554d7a928cb4f63138`) is waiting on maintainer `bajor` approval of GitHub Environment `protected-paths` (`policy-approval` job) because `P03` adds `skills.lock.json`, `.agents/skills/**`, and modifies `tools/repo/`, `Makefile`, and `.github/workflows/ci.yml`.
+  - **Required owner action:** Open <https://github.com/bajor/unpolar/actions/runs/48836714961> and approve the `protected-paths` deployment so `policy-approval` and `ci-gate` finish, then re-run `/implement-next-r1-ticket` to merge `unpolar/3` and mark `P03` `Done`.
+  - **Parallel unblocked track (if overridden with `--id`):** `066c` (`github.com/bajor/unpolar-inference`, `owner_gate: false`).
 
 ## Owner External Prerequisites
 
