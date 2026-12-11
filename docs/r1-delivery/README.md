@@ -279,8 +279,8 @@ Execute `M01`–`M06` before all remaining unstarted R1 cards so every repositor
 lives canonically on `github.com/bajor/*` with GitHub Actions CI/CD, native
 GitHub Releases, and GitHub-backed Entire Trails (`--project gh/bajor`).
 
-- [M01 Migrate `unpolar-architecture` to GitHub with GitHub Actions CI and `gh/bajor` Entire Trails](tasks/M01-migrate-architecture-to-github.md), in `github.com/bajor/unpolar-architecture`
 - [M02 Create `github.com/bajor/github-workflows` shared `HYG-01` checks (`v1.0.0`)](tasks/M02-create-github-workflows-repo.md), in `github.com/bajor/github-workflows`
+- [M01 Migrate `unpolar-architecture` to GitHub with GitHub Actions CI and `gh/bajor` Entire Trails](tasks/M01-migrate-architecture-to-github.md), in `github.com/bajor/unpolar-architecture`
 - [M03 Rename website repo to `github.com/bajor/unpolar-website` and create empty `github.com/bajor/unpolar`](tasks/M03-rename-website-and-create-product-monorepo.md), in `github.com/bajor/unpolar-website` (+ `github.com/bajor/unpolar`)
 - [M04 Update `github.com/bajor/unpolar-performance` links and `refresh-limits` to GitHub](tasks/M04-update-performance-repo-to-github.md), in `github.com/bajor/unpolar-performance`
 - [M05 Migrate `unpolar-inference` (`066c` code) to GitHub Actions and native GitHub Releases](tasks/M05-migrate-inference-to-github-actions.md), in `github.com/bajor/unpolar-inference`
