@@ -7,7 +7,7 @@ status: Deferred
 ---
 # 077. Import a user's model, choose per platform and roll back
 
-**Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): this card ships in R2 after the owner's June 2027 talk, in the free tier and Premium ([ADR-0059](../../adr/0059-r2-capture-sync-and-free-model-import.md)).
+**Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)): this card ships in R2 Free after the owner's June 2027 talk ([ADR-0059](../../adr/0059-r2-capture-sync-and-free-model-import.md), [ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collection-export.md)).
 **Amended, 2026-12-11** ([ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collection-export.md)): R2 model import is expanded beyond basal-only models to admit **any custom model** satisfying the hard criteria of [section 36](../../36-custom-model-verification-and-import.md), gated by the hard pre-implementation design blocker [BYOM-01](../../r2-delivery/tasks/BYOM-01-custom-model-verification-architecture.md) and extended by [BYOM-02](../../r2-delivery/tasks/BYOM-02-generalized-decision-contract-and-cli.md)–[BYOM-05](../../r2-delivery/tasks/BYOM-05-qualify-reference-non-basal-models.md).
 
 **[design choice]** A user's model and data are theirs; the app runs the same device qualification checks it runs on its own artifacts.

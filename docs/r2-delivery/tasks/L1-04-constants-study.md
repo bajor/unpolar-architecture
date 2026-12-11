@@ -4,8 +4,8 @@ trail: L1
 repository: github.com/bajor/unpolar-training
 depends_on: ["L1-03-bdd", "P2-01-bdd"]
 status: Deferred
-tier: Premium
-release: R2-or-later
+tier: Free
+release: R2
 ---
 # L1-04. Run the constants study
 

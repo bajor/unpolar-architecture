@@ -4,8 +4,8 @@ trail: L0
 repository: github.com/bajor/unpolar-training
 depends_on: ["L0-04-bdd", "L0-05-bdd", "P2-01-bdd"]
 status: Deferred
-tier: Premium
-release: R2-or-later
+tier: Free
+release: R2
 ---
 # L0-06. Qualify training on a pod against the Mac
 

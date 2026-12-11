@@ -4,8 +4,8 @@ trail: A
 repository: github.com/bajor/unpolar
 depends_on: ["001-bdd", "P2-01-bdd"]
 status: Deferred
-tier: Premium
-release: R2-or-later
+tier: Free
+release: R2
 ---
 # 002. Reconcile undo, removal and statistics
 

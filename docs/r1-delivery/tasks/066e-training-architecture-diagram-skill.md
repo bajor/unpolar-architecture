@@ -4,8 +4,8 @@ trail: I
 repository: github.com/bajor/unpolar-training
 depends_on: ["066b-bdd", "P2-01-bdd"]
 status: Deferred
-tier: Premium
-release: R2-or-later
+tier: Free
+release: R2
 ---
 # 066e. Architecture-diagram verification skill for the training repository
 

@@ -4,8 +4,8 @@ trail: L0
 repository: github.com/bajor/unpolar-training
 depends_on: ["L0-06-bdd", "P2-01-bdd"]
 status: Deferred
-tier: Premium
-release: R2-or-later
+tier: Free
+release: R2
 ---
 # L0-07. Answers and point statistics
 
