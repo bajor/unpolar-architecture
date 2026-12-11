@@ -19,7 +19,7 @@ before atomic activation, without risking the working active model.
 
 - [Task BYOM-01](BYOM-01-custom-model-verification-architecture.md) and
   [Task BYOM-02](BYOM-02-generalized-decision-contract-and-cli.md)
-- [Section 36.2 and 36.3](../../36-custom-model-verification-and-import.md#362-hard-qualification-criteria-from-unpolar-performance-and-architecture)
+- [Section 36.2 and 36.3](../../36-custom-model-verification-and-import.md#362-hard-qualification-criteria-unpolar-performance-unpolar-inference-unpolar)
 - [Section 29.9 Runtime governor](../../29-device-performance.md#299-runtime-governor)
 - [Section 35 Deterministic inference](../../35-deterministic-inference.md)
 
