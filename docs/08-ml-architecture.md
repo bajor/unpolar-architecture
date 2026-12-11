@@ -4,11 +4,15 @@ status: Proposed
 ---
 # 8. Models: filters, training and device checks
 
-**[user requirement, 2026-12-06 UTC]** Every collection and fine-tuning product workflow below is Premium only
-in R2 or later (REQ-PREMIUM-DATA-TRAINING). References to self-hosted runs
-describe reusable framework execution outside the free app, not a free
-product workflow ([ADR-0058](adr/0058-premium-collection-and-training.md)).
-R1 vocabulary trimming remains an inference conversion.
+**[user requirement, 2026-12-06 UTC; amended 2026-12-11 UTC by ADR-0071]**
+R1 is inference-only (`basal` defaults; [ADR-0055](adr/0055-inference-only-until-dss-2027.md)).
+From R2, explicit opt-in collection, private iCloud capture sync, local
+self-export and custom model import (including **non-basal** models passing
+[section 36](36-custom-model-verification-and-import.md), gated by hard R2
+blocker `BYOM-01`) are **free for everyone**; managed cloud fine-tuning and
+delivered-model history stay Premium only
+([ADR-0058](adr/0058-premium-collection-and-training.md),
+[ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md)).
 
 **Deferred, 2026-12-06.** Until the owner's talk in June 2027 R1 trains
 nothing; training, clustering and measurement wait until after the talk. The vocabulary trim of 8.10 that produces
@@ -37,8 +41,11 @@ R1 defaults ([release prerequisite](25-roadmap.md#254-releases-after-bootstrap))
 
 ## 8.1 Models and evidence limits
 
-**[user requirement, 2026-11-20; design choice where marked]** Only basal
-models (REQ-BASAL-MODELS, [ADR-0032](adr/0032-basal-runtime-prompts.md)).
+**[user requirement, 2026-11-20; amended for R2 imports 2026-12-11 by ADR-0071; design choice where marked]**
+Project-shipped R1/R2 defaults and project-trained models use basal models
+(REQ-BASAL-MODELS, [ADR-0032](adr/0032-basal-runtime-prompts.md)); from R2
+(after `BYOM-01`), user-imported models open to any architecture passing
+[section 36](36-custom-model-verification-and-import.md) (`REQ-USER-MODELS`).
 Macs run stock `basal-omni-pico` (`macos-decision`): the primary model, and
 the only model that is trained or fine-tuned. iPhone and iPad run a model
 derived from it with the same architecture (`ios-decision`, 8.10): `pico-t`,
@@ -159,7 +166,7 @@ checks before a device runs it (REQ-USER-MODELS):
 | Check | Gate |
 |---|---|
 | Artifact within its profile cap | MODEL-01, MODEL-02 |
-| Right profile, basal contract (`basal.json` format 2, single-token option codes, calibration file), manifest, digests, and basal lineage (R1 bundled defaults under MODEL-03; Ed25519 signed-release verification added in R2 under MODEL-06) | MODEL-03, MODEL-06, DEC-02 |
+| Right profile, decision contract (`basal.json` format 2 for project/R1 models; generalized declarative contract of [section 36](36-custom-model-verification-and-import.md) for R2 BYOM imports), manifest, digests and provenance (Ed25519 signature for project releases in R2 under MODEL-06) | MODEL-03, MODEL-06, DEC-02 |
 | Lineage of a derived model | MODEL-04 |
 | Converted model numerically valid on fixture inputs; a trimmed model matches its source on prompts whose tokenization uses only kept merges | MODEL-05 |
 | The app's runtime renders basal's prompts and gives basal's answers | DEC-01 |

@@ -18,16 +18,20 @@ not legal clearance.
 **Nothing in the free product**, in any release (REQ-NO-COLLECTION). No account, analytics,
 telemetry, advertising identifier, crash payload with content, model upload or
 captured text reaches the developer. Every byte unpolar reads or stores stays on
-the user's devices. R1 has no iCloud sync; from the release that ships
-Premium collection, only collected records can also reach the user's own
-iCloud account, through capture sync, which the user can turn off
-([ADR-0063](adr/0063-icloud-syncs-only-collected-data.md)). Collection, capture
-sync, export and training are Premium-only capabilities in R2 or later;
-Premium receives only uploads the user explicitly authorizes. Active access
-never substitutes for the collection choice or transfer consent. Existing-data
-visibility and erasure remain available after access expires
-(REQ-PREMIUM-DATA-TRAINING,
-[ADR-0058](adr/0058-premium-collection-and-training.md)).
+the user's devices. R1 has no iCloud sync; from R2 Free, when the user
+explicitly opts into collection, only collected records can also reach the
+user's own private iCloud account through optional capture sync, which the user
+can turn off ([ADR-0063](adr/0063-icloud-syncs-only-collected-data.md),
+[ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md)).
+In R2 Free, users can also preview, confirm and self-export their own data
+locally (file, AirDrop or iCloud Drive — never sent to the developer). Managed
+cloud personal training is optional paid Premium in R2 or later; Premium
+receives only uploads the user explicitly authorizes, and active access never
+substitutes for transfer consent. Local filtering, custom model import, opt-in
+collection, capture sync, local self-export and provider erasure remain
+available without Premium (REQ-PREMIUM-DATA-TRAINING,
+[ADR-0058](adr/0058-premium-collection-and-training.md),
+[ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md)).
 
 **[assumption]** The developer's controller role needs an operation-specific
 assessment. No developer receipt does not itself settle that role. The user's
@@ -66,12 +70,12 @@ the performance and measurement records of personal models (8.7).
 
 1. **Stays under the user's control.** The boundary is who can read the
    data, not which device holds it: the user's devices and, for the
-   collection records only, while Premium capture sync is on in R2 or
-   later, the user's own private iCloud database. Nobody else
+   collection records only, while R2 opt-in capture sync is on, the user's own
+   private iCloud database. Nobody else
    can read it there, including the developer, because sync stores the
    sensitive fields as CloudKit encrypted values
    **[assumption: `CKRecord.encryptedValues` covers every field; verify before
-   Premium sync ships. If CloudKit refuses an encrypted value, the sync
+   R2 capture sync ships. If CloudKit refuses an encrypted value, the sync
    adapter refuses the write]**.
    - **iPhone and iPad:** the App Group container, with iOS Data Protection
      `complete` (readable only while the device is unlocked). Capture happens
@@ -89,12 +93,13 @@ the performance and measurement records of personal models (8.7).
    computer backups (`isExcludedFromBackup`), because backups are on by
    default and would otherwise copy it off the device without the user acting.
    Only the [collection records of section 9](09-data-architecture.md#capture-and-synchronization)
-   can reach the user's iCloud, through Premium capture sync; no filter,
+   can reach the user's iCloud, through R2 opt-in capture sync; no filter,
    site document or setting does
-   ([ADR-0063](adr/0063-icloud-syncs-only-collected-data.md)).
+   ([ADR-0063](adr/0063-icloud-syncs-only-collected-data.md),
+   [ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md)).
 3. **Leaves that boundary only by a confirmed transfer.** R1 has no iCloud
-   sync, so its agreement does not mention iCloud. From the release that
-   ships Premium collection, the confirmed act covering capture sync is the
+   sync, so its agreement does not mention iCloud. From R2 when opt-in
+   collection ships, the confirmed act covering capture sync is the
    user's choice to collect (31.5 item 6): the question names iCloud, states
    that the data can reveal political views and says where it will be
    stored, and nothing is captured or synced until the user chooses to
