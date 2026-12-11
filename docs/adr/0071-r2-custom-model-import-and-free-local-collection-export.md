@@ -16,15 +16,21 @@ release after the June 2027 Data Science Summit AI Edition talk):
    basal models and models derived from a registered basal base, even for
    user-imported R2 models. The owner wants R2 to turn `unpolar` into a tool
    where any user can plug in **any custom model** (not only `basal`) on iOS,
-   iPadOS and macOS, **strictly provided the model satisfies the device,
-   memory, file-size, context, latency, safety and decision-contract
-   constraints** documented in `unpolar-performance` and this architecture
+   iPadOS and macOS, **strictly provided the model satisfies the constraints
+   jointly determined by `unpolar-performance` (hardware/OS budgets),
+   `unpolar-inference` (inference engine capabilities, supported GGUF
+   architectures/quantizations and generalized decision contract — requiring
+   engine adaptation in R2) and `unpolar` (app/Safari extension, privacy and
+   App Review 2.5.2 boundaries)**
    ([section 29](../29-device-performance.md),
    [section 30](../30-inference-placement.md),
-   [section 36](../36-custom-model-verification-and-import.md)).
-   Because the generalized verification and import architecture for arbitrary
-   non-basal models is not yet designed in detail, **completing and approving
-   that architecture (`BYOM-01`) is a hard pre-implementation blocker for R2**.
+   [section 36](../36-custom-model-verification-and-import.md), mirrored in
+   `github.com/bajor/unpolar-inference/docs/r2-model-requirements.md`).
+   Because the generalized engine adaptation, verification and import
+   architecture for arbitrary non-basal models is not yet designed in detail,
+   **completing and approving that architecture (`BYOM-01`) across both
+   `unpolar-architecture` and `unpolar-inference` is a hard pre-implementation
+   blocker for R2**.
 2. **Free opt-in data collection, capture sync and self-export in R2.**
    Until this decision, [ADR-0058](0058-premium-collection-and-training.md)
    restricted all data collection, capture sync and export to paid Premium.

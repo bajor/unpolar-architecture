@@ -27,16 +27,28 @@ owner ([ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collectio
   [Section 35: Deterministic inference](../../35-deterministic-inference.md)
 - [`unpolar-performance`](https://bajor.github.io/unpolar-performance/) limit
   explanations and measured baselines
+- `github.com/bajor/unpolar-inference` R2 engine prerequisite document
+  (`docs/r2-model-requirements.md`)
 
 ## Deliver
 
-1. Complete [section 36](../../36-custom-model-verification-and-import.md) by
-   closing every open design question in
+1. Complete [section 36](../../36-custom-model-verification-and-import.md) and
+   the mirrored `github.com/bajor/unpolar-inference/docs/r2-model-requirements.md`
+   engine specification by closing every open design question in
    [section 36.4](../../36-custom-model-verification-and-import.md#364-open-design-questions-blocking-r2-implementation-byom-01):
    - **Generalized declarative decision contract:** exact manifest/adapter
      schema mapping `Question + 2..5 Answers + Post State` to single-token
      option probabilities on arbitrary non-basal models without executable code
      or free-text generation (App Review 2.5.2).
+   - **Inference engine adaptation & engine-side capability matrix
+     (`unpolar-inference`):** exact decoupling of `DecisionEngine`,
+     `DecisionContract`, and `ModelAdmission` from `BasalRuntime` format-2; the
+     machine-readable GGUF architecture, GGML operator and quantization
+     allowlist determined by the compiled `unpolar-inference` runtime (with
+     read-only `mmap`, `use_extra_bufts = false`, zero `mlock`, and
+     single-sequence `llama_decode`); the `contract/VERSION` v2+ MAJOR bump
+     schema; and custom-model `PreparationStamp` semantics preserving R1's
+     5-field invariant (`MODEL-03`).
    - **Admitted runtime scope:** explicit owner decision on `llama.cpp` GGUF
      only vs adding a bundled Core ML adapter for R2.
    - **Latency qualification policy:** exact hard-reject vs user-acknowledged
@@ -51,11 +63,13 @@ owner ([ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collectio
    - **Bundle format, archive bounds, trust tiers and DTI reporting:** canonical
      bundle schema, `SEC-02` archive limits, separation of *Project-signed* vs
      *User-imported* provenance, and determinism status rules (`DEC-03`).
-2. Add the versioned custom-model bundle JSON schema under `docs/specs/` and
-   update the [gate catalog](../../20-enforcement.md#203-gate-catalog) with
+2. Add the versioned custom-model bundle JSON schema under `docs/specs/` (and
+   the corresponding engine-capability contract draft in `unpolar-inference`)
+   and update the [gate catalog](../../20-enforcement.md#203-gate-catalog) with
    exact failure codes and seeded negative tests covering all seven criterion
-   classes of [section 36.2](../../36-custom-model-verification-and-import.md#362-hard-qualification-criteria-from-unpolar-performance-and-architecture).
-3. Record explicit owner approval on every decision in `docs/36` and refresh
+   classes of [section 36.2](../../36-custom-model-verification-and-import.md#362-hard-qualification-criteria-unpolar-performance-unpolar-inference-unpolar).
+3. Record explicit owner approval on every decision in `docs/36` and
+   `unpolar-inference/docs/r2-model-requirements.md`, and refresh
    `unpolar-performance` via `refresh-limits`.
 
 ## Verification and acceptance

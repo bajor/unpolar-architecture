@@ -20,7 +20,7 @@ budgets and rejects non-compliant models without harming Safari filtering.
 - [Task BYOM-01](BYOM-01-custom-model-verification-architecture.md) through
   [BYOM-04](BYOM-04-custom-model-import-ui-and-rollback.md)
 - [Section 29.8 Validation protocol](../../29-device-performance.md#298-validation-protocol-and-pass-or-fail)
-- [Section 36.2 Hard qualification criteria](../../36-custom-model-verification-and-import.md#362-hard-qualification-criteria-from-unpolar-performance-and-architecture)
+- [Section 36.2 Hard qualification criteria](../../36-custom-model-verification-and-import.md#362-hard-qualification-criteria-unpolar-performance-unpolar-inference-unpolar)
 
 ## Deliver
 

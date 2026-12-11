@@ -26,17 +26,23 @@ lineage — independently for **iOS/iPadOS** (`ios-decision`) and **macOS**
 (`macos-decision`), without payment, a project account or developer approval
 (`REQ-USER-MODELS`).
 
-Admission is governed exclusively by **objective, device-enforced constraints**
-derived from measured hardware and OS limits in
-[`unpolar-performance`](https://bajor.github.io/unpolar-performance/),
-[section 29](29-device-performance.md),
-[section 30](30-inference-placement.md),
-[section 32](32-secure-training-model-delivery.md) and
-[section 35](35-deterministic-inference.md). A candidate that violates any hard
-criterion is refused with a concrete, user-readable reason and never replaces
-the active working tuple (`REQ-MODEL-ATOMIC`).
+Admission is governed jointly by **three authorities** whose constraints an
+imported model must satisfy simultaneously — and **the inference engine itself
+(`github.com/bajor/unpolar-inference`) must be adapted in R2** to execute
+compliant non-basal models while also determining which architectures,
+quantizations, tensor operators and prompt/readout contracts can run:
 
-## 36.2 Hard qualification criteria from `unpolar-performance` and architecture
+| Authority | What it determines for custom models | Canonical home |
+|---|---|---|
+| **`unpolar-performance`** (platform & hardware budgets) | Floor-device kernel memory caps (`<= 130 MB` iOS / `<= 730 MB` macOS), artifact file caps (`<= 600 MB` / `<= 900 MB`), p95 latency (`<= 5,000 ms`), cold load (`< 15,000 ms`), post-free fragmentation (`<= 20 MB` `[design choice]`), and measured device baselines | [`unpolar-performance`](https://bajor.github.io/unpolar-performance/), [section 29](29-device-performance.md) |
+| **`unpolar-inference`** (inference engine capabilities & ABI) | Engine-determined model requirements: compiled `llama.cpp` GGUF architectures and GGML tensor operators, allowed quantizations compatible with read-only `mmap` (`use_extra_bufts = false`, zero `CPU_REPACK`, zero `mlock`), backend envelopes (`GGML_METAL=OFF` + Accelerate BLAS on iOS/iPadOS; `GGML_METAL=ON` on macOS), single-sequence `llama_decode` KV-cache & context limits, generalized `DecisionEngine` / `DecisionContract` / `ModelAdmission` adapter beyond `BasalRuntime` format-2, `decisions qualify` CLI and on-device qualification probe | `github.com/bajor/unpolar-inference` (`docs/r2-model-requirements.md` and `contract/`), [section 30](30-inference-placement.md) |
+| **`unpolar`** (app, Safari extension, privacy & App Review) | App Group / Safari extension boundaries, zero-executable-code App Review 2.5.2 enforcement, provenance tiers (*Project-signed* vs *User-imported*), atomic `ModelTuple` swap and rollback, filter `PromptFitPort` UX and fail-open governor behavior | `github.com/bajor/unpolar`, [section 32](32-secure-training-model-delivery.md), [section 35](35-deterministic-inference.md) |
+
+A candidate that violates any hard criterion from any of the three authorities
+is refused with a concrete, user-readable reason and never replaces the active
+working tuple (`REQ-MODEL-ATOMIC`).
+
+## 36.2 Hard qualification criteria (`unpolar-performance`, `unpolar-inference`, `unpolar`)
 
 Every imported model (whether `basal`-derived or another architecture) must
 satisfy seven constraint classes before a device may activate it:
@@ -106,8 +112,9 @@ Key architectural invariants of the 4-layer flow:
 
 ## 36.4 Open design questions blocking R2 implementation (`BYOM-01`)
 
-The following six areas are **not yet specified** and constitute the hard
+The following seven areas are **not yet specified** and constitute the hard
 design blocker [BYOM-01](r2-delivery/tasks/BYOM-01-custom-model-verification-architecture.md)
+(mirrored in `github.com/bajor/unpolar-inference/docs/r2-model-requirements.md`)
 before any R2 implementation starts:
 
 1. **Generalized declarative decision contract (non-basal prompt & readout
@@ -139,17 +146,28 @@ before any R2 implementation starts:
    manifest), maximum decompressed/tensor bounds (`SEC-02`), and whether a
    non-deterministic custom model is hard-rejected or explicitly badged under
    [section 35](35-deterministic-inference.md).
+7. **Inference engine adaptation & engine-side model capability matrix
+   (`unpolar-inference`).** Exact decoupling of `DecisionEngine` /
+   `DecisionContract` / `ModelAdmission` from `BasalRuntime` format-2; the
+   machine-readable GGUF architecture, GGML operator and quantization allowlist
+   maintained by `unpolar-inference` across `llama.cpp` upgrades (determining
+   which models the compiled engine can load without `CPU_REPACK`, `mlock` or
+   unsupported ops); the `contract/VERSION` MAJOR bump schema; and how
+   `PreparationStamp` supports user-imported models without weakening R1's
+   5-field invariant (`MODEL-03`).
 
 ## 36.5 Blocker exit criteria (`BYOM-01` acceptance)
 
 `BYOM-01` closes — unblocking R2 implementation — only when:
 
 1. Every open question in section 36.4 has a concrete, owner-approved design
-   recorded in this document and mirrored in a versioned schema under
-   `docs/specs/`.
-2. The `unpolar-inference` `contract/` extension (`BYOM-02`) and on-device
-   probe protocol (`BYOM-03`) have unambiguous failure codes, seeded negative
-   test cases for all seven criterion classes of section 36.2, and explicit
-   enforcement gates in [section 20](20-enforcement.md).
+   recorded in this document, mirrored in a versioned schema under
+   `docs/specs/`, and finalized in `github.com/bajor/unpolar-inference`
+   (`docs/r2-model-requirements.md` and the planned `contract/` v2+ layout).
+2. The `unpolar-inference` engine adaptation and `contract/` extension
+   (`BYOM-02`) and on-device probe protocol (`BYOM-03`) have unambiguous
+   failure codes, engine-capability admission rules, seeded negative test cases
+   for all seven criterion classes of section 36.2, and explicit enforcement
+   gates in [section 20](20-enforcement.md).
 3. No requirement in R1 (`ADR-0055`) is weakened, and `verify_architecture.py`
    plus `verify_performance_sync.py` pass with zero errors.

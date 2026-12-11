@@ -19,17 +19,21 @@ using the owner-approved specification from
 ## Read first
 
 - [Task BYOM-01](BYOM-01-custom-model-verification-architecture.md) and its
-  approved spec in [section 36](../../36-custom-model-verification-and-import.md)
+  approved specs in [section 36](../../36-custom-model-verification-and-import.md)
+  and `github.com/bajor/unpolar-inference` (`docs/r2-model-requirements.md`)
 - [ADR-0037](../../adr/0037-inference-repository.md) and
   [ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collection-export.md)
 - [MODEL, DEC, TOK and PERF gates](../../20-enforcement.md#203-gate-catalog)
 
 ## Deliver
 
-1. Extend `DecisionKit` and `contract/` (raising `contract/VERSION` MAJOR per
-   `MODEL-08` / `REL-02`) to support both `basal-format-2` and the approved
-   generalized declarative decision adapter for non-basal models, with zero
-   executable code in model bundles.
+1. Adapt the `unpolar-inference` engine (`DecisionKit` and `contract/`, raising
+   `contract/VERSION` MAJOR per `MODEL-08` / `REL-02`) to decouple
+   `DecisionEngine` from `BasalRuntime` format-2 and execute both
+   `basal-format-2` and the approved generalized declarative decision adapters
+   for non-basal models, enforcing the engine-determined GGUF architecture,
+   GGML operator and quantization allowlist with zero executable code in model
+   bundles.
 2. Implement `StaticAdmissionValidator` in `DecisionKit` checking all static
    criteria without allocating model weights: SHA-256 digests, archive bounds
    (no path traversal, zip-bomb or executable files), file caps (`<= 600 MB`

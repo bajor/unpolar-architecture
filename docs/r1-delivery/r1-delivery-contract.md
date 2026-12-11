@@ -61,9 +61,11 @@ testing invitations ([ADR-0069](../adr/0069-r1-testflight-beta-and-website-invit
   are **R3+ Premium** ([ADR-0058](../adr/0058-premium-collection-and-training.md),
   amended by `ADR-0071`). All of them stay strictly excluded from R1
   ([ADR-0055](../adr/0055-inference-only-until-dss-2027.md)). No kept R1 card
-  builds their public product implementation, and
-  [P2-01](../r2-delivery/tasks/P2-01-premium-collection-boundary.md) owns their
-  deferred repository and dependency reconciliation.
+  builds their public product implementation;
+  [COL-01](../r2-delivery/tasks/COL-01-reconcile-free-collection-and-export-boundary.md)
+  reconciles the deferred Free R2 collection/sync/self-export cards and
+  [P2-01](../r2-delivery/tasks/P2-01-premium-collection-boundary.md) owns the
+  deferred R3+ Premium repository and dependency boundary.
 - **Excluded R2 free additions:** deterministic inference (`DEC-03`), imported
   site documents (`SITE-02`, `080`–`082a`), and free model import/rollback
   (`MODEL-06`, `MODEL-07`, `MODEL-09`, `077`) map to zero R1 tasks and zero R1
@@ -80,7 +82,7 @@ collection, export, training, or sync:
 |---|---:|---|---|
 | `r1_core_obligations` | 10 | Core R1 product, sites, floor, privacy, consent, free/OSS, licensing, and no-sync portions from section 25.4 | Bundled `x` and `instagram`; zero CloudKit/iCloud |
 | `r1_group_i_obligations` | 9 | R1 Group I inference, reveal precedence, EN/PL filters, prepared defaults, basal format-2, runtime prompts, and efficiency portions | Strictly `pico-t` and `basal-omni-pico-Q8_0` |
-| `excluded_r2_and_premium_obligations` | 24 | Every R2 free addition (`determinism`, `imported_sites`, `model_import`) and R2+ Premium portion (`export`, `training`, `sync`, `collection`, `redaction`) | `r1_tasks: []`, `r1_gates: []`; sync -> Premium R2 `CFG-01` (`P2-01`) |
+| `excluded_r2_and_premium_obligations` | 24 | Every R2 Free addition (`determinism`, `imported_sites`, `model_import`, `collection`, `redaction`, `sync`, local `export`) and R3+ Premium portion (managed cloud `training`, provider upload, billing) | `r1_tasks: []`, `r1_gates: []`; sync -> Free R2 `CFG-01` (`COL-02`); Premium -> R3+ (`P2-01`) |
 
 Every R1 obligation names one owning module from
 [section 5.4](../05-monorepo.md#54-module-registry), one observable acceptance
@@ -125,7 +127,7 @@ into three prerequisite tiers:
    enforcement), and `PERF-02` (`079`).
 
 Superseded gate `CMT-01` (replaced by `LINT-01` per ADR-0064), deferred nightly
-gate `PERF-07` (R2+ Premium redaction), and manual/weekly advisory reporting
+gate `PERF-07` (R2 Free opt-in redaction, `ADR-0071`), and manual/weekly advisory reporting
 check `PERF-12` (stage `—` in section 20.3, delivered by `P01a`/`P03c`/`066g`)
 are outside the blocking R1 gate set.
 
