@@ -1,4 +1,4 @@
-# R2 and later: custom model import (BYOM), free opt-in collection/export, deterministic inference and managed Premium training
+# R2 (Free & Open Source) and R3 (Premium): custom model import (BYOM), free opt-in collection/export, deterministic inference and R3 managed training
 
 **Deferred, 2026-12-06; updated 2026-12-11 ([ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md)).**
 R2 starts after the owner's talk in June 2027; until then no card here runs
@@ -11,7 +11,7 @@ import architecture of
 before any R2 implementation card begins**.
 
 Under [ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md),
-**R2 Free** includes:
+**R2 is 100% Free & Open Source (Apache-2.0)** and includes:
 - **Track BYOM (`BYOM-01`..`BYOM-05`):** plugging any user-supplied model (not
   only `basal`) into iOS/iPadOS and macOS if it passes all hard constraints of
   [section 36](../36-custom-model-verification-and-import.md) (`REQ-USER-MODELS`).
@@ -24,12 +24,15 @@ Under [ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-ex
   device ([ADR-0061](../adr/0061-deterministic-inference-in-r2.md)).
 - **Track D (`D-01`..`D-02`):** publishing bundled artifacts on Hugging Face
   and linking them from the website.
-- **Imported site documents** (`080`–`082a`).
+- **Imported site documents** (`080`–`082a`) and the open-source training
+  framework (`github.com/bajor/unpolar-training`, loops `L0`–`L5` for
+  project/standalone use).
 
-**Managed cloud personal training** (consented upload to the Premium service,
-managed fine-tuning/derivation orchestration, delivered-model history and
-StoreKit 2 billing) remains **Premium only**, earliest R2 or later, reconciled
-by [P2-01](tasks/P2-01-premium-collection-boundary.md)
+**All Premium features move to R3 (or later):** managed cloud personal training
+(consented HTTPS upload to the Premium service, managed fine-tuning/derivation
+orchestration, delivered-model history and StoreKit 2 billing) is deferred to
+**R3 or later**, reconciled by
+[P2-01](tasks/P2-01-premium-collection-boundary.md)
 ([ADR-0058](../adr/0058-premium-collection-and-training.md) as amended by
 [ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md)).
 
@@ -133,15 +136,14 @@ owner approval before any R2 implementation track runs. Once `BYOM-01` closes:
   sync + local self-export), `DTI-01`..`DTI-03` (deterministic inference),
   imported site documents (`080`–`082a`) and Track D (`D-01`..`D-02`, waiting
   on `L0-08`'s publication helper).
-- **Premium managed training (`P2-01` and loops `L0`..`L5`)** runs after
-  `BYOM-01` and `COL-01`: `P2-01` establishes the managed cloud training,
-  provider upload and delivered-model history boundary in closed
-  `github.com/bajor/unpolar-premium`, reusing the open-source training
-  framework `github.com/bajor/unpolar-training` (which self-hosted users may
-  also run on their free self-exported snapshots outside the app).
-  `L0-02` still waits for the qualified shared redaction mechanism (`027`), and
-  `L0-01` for the training repository's bootstrap (`066b`/`066e`/`066f`/`066h`/
-  `066j`/`078d`). No loop runs beside R1.
+- **R3 Premium managed training (`P2-01`) and open-source training loops (`L0`..`L5`):**
+  all paid Premium product features move to **R3 or later** (`P2-01` runs in R3
+  after `BYOM-01` and `COL-01` in closed `github.com/bajor/unpolar-premium`,
+  reusing Apache-2.0 `github.com/bajor/unpolar-training`). Self-hosted users
+  may run Apache-2.0 `unpolar-training` on their free R2 self-exported
+  snapshots outside the app. `L0-02` waits for the qualified shared redaction
+  mechanism (`027`), and `L0-01` for the training repository's bootstrap
+  (`066b`/`066e`/`066f`/`066h`/`066j`/`078d`). No loop runs beside R1.
 
 ## How to execute
 
@@ -150,10 +152,11 @@ differences:
 
 1. No R2 implementation card starts before `BYOM-01` is owner-approved
    ([ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md)).
-   Opt-in collection, private iCloud capture sync, local self-export and custom
-   non-basal model import are **R2 Free** in `github.com/bajor/unpolar`
-   (Apache-2.0); managed cloud training and delivered-model history are
-   **Premium** in closed `github.com/bajor/unpolar-premium`.
+   R2 is 100% Free & Open Source in `github.com/bajor/unpolar` (Apache-2.0):
+   opt-in collection, private iCloud capture sync, local self-export and custom
+   non-basal model import; all paid Premium features (managed cloud training
+   and delivered-model history) are deferred to **R3 or later** in closed
+   `github.com/bajor/unpolar-premium`.
    The app still gains no training code or dependency
    (REL-01), and the framework's commands live in `github.com/bajor/unpolar-training`.
 2. A card that starts pods names the GPU-hour budget the owner approved in
@@ -185,7 +188,7 @@ product-side measurement records live under `performance/measurements/` (not
 | BYOM (Free R2, blocker) | BYOM-01 (hard R2 blocker), BYOM-02 to BYOM-05 (+ 077) | `github.com/bajor/unpolar-architecture` (BYOM-01), `github.com/bajor/unpolar-inference` (BYOM-02/03), `github.com/bajor/unpolar` (BYOM-04/05, 077); free R2 work |
 | Collection (Free R2) | COL-01 to COL-03 and reconciled deferred collection cards | `github.com/bajor/unpolar` (Apache-2.0); free opt-in collection, private iCloud capture sync and local self-export |
 | Determinism (Free R2) | DTI-01 to DTI-03 | `github.com/bajor/unpolar-inference` for characterization and the engine; `github.com/bajor/unpolar` for product integration; free R2 work |
-| Premium | P2-01 and managed cloud training integration | `github.com/bajor/unpolar-premium`; builds on free public collection/export contracts for provider upload, managed training and model history |
+| Premium (R3+) | P2-01 and managed cloud training integration | `github.com/bajor/unpolar-premium`; deferred to R3 or later; builds on free R2 public collection/export contracts for provider upload, managed training and model history |
 | L0 | L0-01 to L0-09 | `github.com/bajor/unpolar-training`. In `github.com/bajor/unpolar`: L0-02 reconciles product/redaction tests; in `unpolar-architecture`: L0-06 writes a measurement record and updates section 18 (`unpolar` refreshes `architecture.lock.json`) |
 | L1 | L1-01 to L1-05 | `github.com/bajor/unpolar-training`. In `unpolar-architecture`: L1-04 writes a measurement record and updates section 18 (`unpolar` refreshes `architecture.lock.json`) |
 | D | D-01 and D-02 | `github.com/bajor/unpolar-training` for D-01, `github.com/bajor/unpolar` for D-02; the owner creates the public Hugging Face repositories |
@@ -256,13 +259,14 @@ matrix; DEC-03 owns enforcement. This track adds no R1 gate.
 - [DTI-02 Make the engine repeat exactly and gate it](tasks/DTI-02-deterministic-engine.md)
 - [DTI-03 Qualify repeatability through the product handler](tasks/DTI-03-qualify-deterministic-pipeline.md)
 
-### Premium prerequisites (managed cloud training)
+### Premium prerequisites (R3 or later — managed cloud training)
 
-- [P2-01 Enforce the Premium managed-training boundary](tasks/P2-01-premium-collection-boundary.md)
-- Builds on free R2 collection and self-export (`COL-01`..`COL-03`): Premium
-  adds only consented HTTPS upload to the Premium training service, managed
+- [P2-01 Enforce the R3 Premium managed-training boundary](tasks/P2-01-premium-collection-boundary.md)
+- Deferred to **R3 or later** ([ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md)).
+  Builds on free R2 collection and self-export (`COL-01`..`COL-03`): R3 Premium
+  adds consented HTTPS upload to the Premium training service, managed
   fine-tuning/derivation orchestration, delivered-model history and StoreKit 2
-  billing ([ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md)).
+  billing.
 
 ### L0. One run, end to end
 

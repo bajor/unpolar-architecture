@@ -8,8 +8,9 @@ status: Proposed
 From R2 (after the June 2027 talk and `BYOM-01`), opt-in captured rows,
 `CollectionChoice`, optional private-iCloud capture sync (collected records
 only), retention, local statistics and previewed **local self-export** belong
-to **R2 Free** (`github.com/bajor/unpolar`, Apache-2.0). Managed cloud upload
-and personal fine-tuning remain Premium scope (`REQ-PREMIUM-DATA-TRAINING`,
+to **R2 Free** (`github.com/bajor/unpolar`, Apache-2.0). All Premium features
+(managed cloud upload, personal fine-tuning and delivered-model history) move
+to **R3 or later** (`REQ-PREMIUM-DATA-TRAINING`,
 [ADR-0058](adr/0058-premium-collection-and-training.md),
 [ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md)).
 

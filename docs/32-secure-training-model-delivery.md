@@ -26,9 +26,9 @@ managed cloud training (`REQ-PREMIUM-DATA-TRAINING`,
 [ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md)).
 Gates below refer to [section 20](20-enforcement.md); none is implemented here.
 **[design choice]** Model import/trust/install, download security and local
-self-export apply in R2 Free after the talk and `BYOM-01`; managed provider
-HTTPS upload and cloud training apply only with Premium in R2 or later. R1 has
-no dataset or import path
+self-export apply in R2 Free after the talk and `BYOM-01`; all Premium features
+(managed provider HTTPS upload, cloud training and delivered-model history)
+move to **R3 or later**. R1 has no dataset or import path
 ([release scope](25-roadmap.md#254-releases-after-bootstrap)).
 
 **[status, 2026-11-14, updated 2026-11-20 and 2026-11-30]** These later

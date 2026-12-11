@@ -24,12 +24,13 @@ user's own private iCloud account through optional capture sync, which the user
 can turn off ([ADR-0063](adr/0063-icloud-syncs-only-collected-data.md),
 [ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md)).
 In R2 Free, users can also preview, confirm and self-export their own data
-locally (file, AirDrop or iCloud Drive — never sent to the developer). Managed
-cloud personal training is optional paid Premium in R2 or later; Premium
-receives only uploads the user explicitly authorizes, and active access never
-substitutes for transfer consent. Local filtering, custom model import, opt-in
-collection, capture sync, local self-export and provider erasure remain
-available without Premium (REQ-PREMIUM-DATA-TRAINING,
+locally (file, AirDrop or iCloud Drive — never sent to the developer). All
+Premium features (managed cloud personal training and delivered-model history)
+move to **R3 or later**; Premium receives only uploads the user explicitly
+authorizes, and active access never substitutes for transfer consent. Local
+filtering, custom model import, opt-in collection, capture sync, local
+self-export and provider erasure remain available without Premium
+(REQ-PREMIUM-DATA-TRAINING,
 [ADR-0058](adr/0058-premium-collection-and-training.md),
 [ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md)).
 
