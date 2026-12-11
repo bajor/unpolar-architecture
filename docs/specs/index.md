@@ -20,6 +20,14 @@ examples unchanged into R1.
   obligations, bootstrap gate introduction prerequisites, selection policy, and
   R1 UI defaults (companion prose in
   [r1-delivery-contract.md](../r1-delivery/r1-delivery-contract.md)).
+- [Authoritative consent and site-state freshness contract](state-freshness-contract.yaml):
+  task `003` machine-readable reconciliation of authorization/revision ownership,
+  lifecycle refresh mechanisms, disablement/withdrawal interleavings, separated
+  extraction vs inference/dimming vs durable-write gates, aligned `SITE-01` /
+  `LEGAL-01` / `PERF-06` message counts, and unverified task `023` Safari
+  assumptions (companion prose in
+  [section 6](../06-plugin-architecture.md#activation-on-a-page) and
+  [section 7](../07-module-catalog-contracts.md#state-machines-and-side-effect-authority)).
 - [Module registry](modules.example.yaml): section 5.4.
 - [Generated Buildkite steps](steps.example.yml): section 24; passes the
   Buildkite pipeline schema validator.

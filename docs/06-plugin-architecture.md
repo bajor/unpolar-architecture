@@ -481,90 +481,184 @@ the user has seen it in the list (`MarkSeen(SiteId[])` runs as a native control 
 
 ### Activation on a page
 
-1. A plugin's content script starts inert. Its first act is one JS↔JS
-   `GetPageState(siteId, origin)` message asking the background for its site's
-   state; until the answer is `on`, it does not read the page, observe changes,
-   dim anything or show the minus control. For the site-document engine that
+**[design choice]** Authoritative freshness rules, message counts, lifecycle
+mechanisms, interleavings, and unverified Safari assumptions live here, in
+[section 7](07-module-catalog-contracts.md#state-machines-and-side-effect-authority),
+and in machine-readable
+[state-freshness-contract.yaml](specs/state-freshness-contract.yaml) (task
+`003`). The App Group container (`Sensitive/`), read through
+`SafariWebExtensionHandler`, is the sole runtime authorization authority;
+**browser cache state never authorizes reading, inference, or presentation after
+a durable authorization change** (`REQ-SITE-CHOICE`, `REQ-INFORMED-CONSENT`).
+
+1. **Inert start and immediate pre-read check.** A plugin's content script
+   starts inert. Its first act is one JS↔JS `GetPageState(siteId, origin)`
+   message asking the background for its site's state. **Immediately before
+   reading a page**, the background must resolve that handshake against the
+   native handler via **at most 1 bounded native `GetSiteStatus(safariAccess,
+   pluginHealth)` control check** (coalesced if an identical status check is
+   already in flight, executing outside the serial inference executor without
+   loading model weights). Until that native-backed answer is `On` (and in R1
+   `activeQuestions > 0` for the page's canonical domain), the content script
+   performs `0` DOM queries, attaches `0` observers, extracts `0` items, sends
+   `0` `ItemBatch`/`Warmup`/`Window` messages, dims nothing, and (in R2+
+   Premium) shows no minus control. For the R2 site-document engine, that
    answer also carries the document of the imported site it was registered for.
-2. The background answers from the site states it reads from the native
-   extension when it starts and after every change, so an unloaded background
-   loses nothing.
-3. Turning a site off or filtering off in the popup makes the background send
-   `SiteStateChanged` to every open tab of the affected sites. The plugin
-   reveals everything it dimmed, stops observing and drops pending requests;
-   the new preferences revision makes every older presentation command stale
-   (REQ-REVEAL-PRECEDENCE). Turning a site on starts a new page session.
-4. **Switches, filter edits and withdrawal made in the app [amended by
-   ADR-0064].** The extension cannot be told that the app wrote the store:
-   the containing iOS app is not an RPC server and the background is
-   nonpersistent (see the platform constraints above). When a page becomes
-   visible (`visibilitychange`) **or** when Safari regains window focus /
-   switches tabs (`windows.onFocusChanged`, `tabs.onActivated`,
-   `window.focus` — covering macOS and iPadOS Split View where Safari stays
-   visible side-by-side), its plugin/background checks a single combined
-   **effective state revision** covering the 5 R1 components `(preferencesRevision,
-   consentRevision, filterRevision, decisionSettingsRevision,
-   modelGeneration)` (plus `importedSiteRevision` in R2+) using strictly monotonic `previousRevision + 1` increments on reset (no separate `resetEpoch` field; `consentRevision` increments on both `Accept` and `Withdraw`). The background asks the native
-   extension for the current effective revision (`GetSiteStatus(safariAccess, pluginHealth)`, throttled
-   to at most once per focus/visibility event) and sends `SiteStateChanged`
-   with the explicit transition action (`stopAndReveal`, `reEvaluateCached`
-   for threshold/hiding-answer edits — prompting content scripts to re-submit
-   visible items for `dim` or `clearDim` commands — `reClassify` for question/answer/model
-   changes, or `updateWaitSettings`) whenever any component differs. Whenever `activeQuestions` for that domain drops to `0` (e.g., the last filter was disabled or removed), the background sends `stopAndReveal` so stale dimmed items clear immediately. On `reClassify`, the host synchronously dispatches `revealAll` (preserving manual reveals recorded in `browser.storage.session`) before re-sending visible items under the new `filterRevision` so timed-out or removed-filter posts never remain dimmed. Every
-   answer also carries the device's timeout and window of posts below the
-   screen, and a newly started background runs this check before its first
-   `Activated`
+2. **Browser cache is non-authoritative.** The nonpersistent background's
+   in-memory routing snapshot (`effectiveRevision`, per-tab `pluginHealth`,
+   activation tokens), its display-only local `warmingUp` flag during a
+   serialized `Warmup(token)` (section 30.2, returning `Paused(warmingUp)` to
+   the popup only), and `browser.storage.session`'s opaque manual-reveal LRU
+   are **never authorization sources**. Even when the background stays alive in
+   memory with cached state, a new tab or navigation on a supported site still
+   runs the bounded native `GetSiteStatus` handshake of step 1 before
+   authorizing `On` (and if durable state changed, the background updates its
+   routing snapshot and broadcasts `SiteStateChanged` to older open tabs as
+   well). An unloaded background loses nothing because its fresh instance starts
+   with `effectiveRevision = null` and queries native `GetSiteStatus` before
+   its first `GetPageState`, popup reply, or `Activated` dispatch.
+3. **Popup changes.** Turning a site off or all filtering off in the popup
+   sends `SetSiteFiltering` / `SetFiltering` with `expectedRevision` to the
+   native handler. Once committed to the App Group store, the background sends
+   `SiteStateChanged(stopAndReveal)` to every open tab of the affected sites.
+   The plugin synchronously reveals everything it dimmed, detaches observers,
+   drops transient snapshots and pending requests, and returns to `inert`; the
+   new `EffectiveStateRevision` makes every older presentation command stale
+   (`REQ-REVEAL-PRECEDENCE`). Turning a site on starts a new page session.
+4. **App-side changes, lifecycle cases, and bounded refresh [amended by
+   ADR-0064 and task 003].** The containing app writes atomic monotonic
+   revisions to the shared App Group container (`Sensitive/`) and cannot push
+   directly to Safari pages: the containing iOS app is not an RPC server and
+   the MV3 background is nonpersistent (`"persistent": false`). The single
+   combined **effective state revision** covers the 5 R1 components
+   `(preferencesRevision, consentRevision, filterRevision,
+   decisionSettingsRevision, modelGeneration)` (plus `importedSiteRevision` in
+   R2+) using strictly monotonic `previousRevision + 1` increments on reset (no
+   separate `resetEpoch` field; `consentRevision` increments on both `Accept`
+   and `Withdraw`). None of the four lifecycle refresh mechanisms below relies
+   on app-to-page push, constant polling (`Timer`/`setInterval`, banned by
+   `PERF-05`), or an always-running containing app:
+
+   | Lifecycle case | Bounded mechanism & stale-response behavior | Gates | Closing `023` experiment |
+   |---|---|---|---|
+   | App-side change while Safari stays visible on macOS (and iPadOS Split View) | Window/tab focus refresh (`windows.onFocusChanged`, `tabs.onActivated`, `window.focus` -> at most `1` coalesced native `GetSiteStatus` check) **paired with** native durable revision enforcement on every `ItemBatch` / `Warmup` / `Window` `beginRequest` (if an unfocused page dispatches work, native rejects it with zero inference and returns current authoritative state -> `SiteStateChanged(stopAndReveal)`). Pending refresh suspends new dimming; while an unfocused window remains completely idle with zero focus, tab, or `ItemBatch` activity, already-dimmed items clear on the first focus/visibility/tab-activation return or next native reply | `SITE-01`, `LEGAL-01`, `PERF-06` | `023` macOS side-by-side canary (`023-bdd` B3) |
+   | New tab or navigation with a live cached background | Inert `GetPageState(siteId, origin)` always triggers at most `1` coalesced native `GetSiteStatus` check against durable App Group state before authorizing `On`; if durable state became `Off`, `Paused(...)`, or `activeQuestions == 0`, the new tab stays `inert` (`0` DOM reads, `0` dimming) and background broadcasts `SiteStateChanged(stopAndReveal)` to older open tabs | `SITE-01`, `LEGAL-01`, `PERF-06` | `023` cached-background new-tab canary (`023-bdd` B4) |
+   | Return from another app (iOS/iPadOS/macOS) | On `visibilitychange` to `visible` (plus `windows.onFocusChanged`, `tabs.onActivated`, `window.focus`), the returning page sets `refreshPending` (applying no new dimming while in flight) and background runs at most `1` coalesced native `GetSiteStatus` check; any revision component mismatch broadcasts `SiteStateChanged` (`stopAndReveal`, `reEvaluateCached`, `reClassify`, or `updateWaitSettings`) | `SITE-01`, `LEGAL-01`, `PERF-06` | `023` mobile return-to-Safari canary (`023-bdd` B2, B5) |
+   | Native handler or nonpersistent background termination | Restarted background begins with empty routing cache (`effectiveRevision = null`) and runs `GetSiteStatus` before its first `GetPageState`, popup reply, or `Activated` dispatch. Restarted `.appex` reads durable App Group state directly on its first and every subsequent `beginRequest` without requiring a running containing app. Lost in-flight requests fail open (`undecided`, retried at most once only if `activationToken` and `effectiveRevision` stay current, section 30.6) | `SITE-01`, `LEGAL-01`, `PERF-06` | `023` cold-restart & app-stopped canary (`023-bdd` B1, B2, B6) |
+
+   Whenever any component of `EffectiveStateRevision` differs, the background
+   sends `SiteStateChanged` with the explicit transition action:
+   `stopAndReveal` (on disablement, withdrawal, or `activeQuestions == 0`),
+   `reEvaluateCached` (threshold/hiding-answer edits — prompting content
+   scripts to re-submit visible items for `dim` or `clearDim` from cached
+   probabilities without inference), `reClassify` (question/answer/model
+   changes — synchronously dispatching `revealAll` while preserving manual
+   reveals in `browser.storage.session` before re-sending visible items under
+   the new `filterRevision`), or `updateWaitSettings` (updating timeouts and
+   window bounds without clearing the probability cache). Every `GetSiteStatus`
+   answer carries the device's timeout and lookahead window
    ([section 29.9.1](29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache)).
-   Until that `GetSiteStatus` answer arrives, a returning page applies no new dimming and
-   captures nothing, and items already dimmed stay as they are unless cleared by
-   `stopAndReveal` or `reClassify`. The check
-   never runs per item.
-5. On a site that is off, the cost per page load is one small script, within
-   its PERF-04 byte cap, and one message to the background. No native message
-   is sent once the background holds the site states, except the one revision
-   check per visibility change in step 4 (PERF-06).
-6. **On, with no filter.** On a site that is on with no active filter, the
-   host sends no item to inference and dims nothing. While collection is
-   on, it still shows the minus control and keeps the scrolled-past list for
-   OK samples, because collection does not depend on filters
-   (REQ-MINUS-UNDO). Adding or
-   switching on the filter of the page's domain takes effect at the next filter
-   revision, like any filter change
+   **Immediately before presenting a decision or applying a dim**, the native
+   handler re-reads durable App Group `EffectiveStateRevision` after decode and
+   before returning any `ItemDecision` (suppressing stale dims and returning
+   `StaleRevision`/`Unauthorized` with `stopAndReveal` — native decides last),
+   and the content script presentation guard verifies `effectiveRevision`,
+   `activationToken`, `pageSessionId`, `contentRevision`, manual-reveal
+   precedence, deadline, and `refreshPending == false` before mutating the DOM
+   ([section 7](07-module-catalog-contracts.md#state-machines-and-side-effect-authority)).
+   Stopping page extraction, preventing stale inference or dimming, and
+   preventing durable writes are separate invariants with separate mechanisms
+   and separate gates; proving one never proves another.
+5. **Aligned message counts (`SITE-01`, `LEGAL-01`, `PERF-06`).** On a
+   supported site that is `Off`, `Paused(agreementMissing | filteringOff |
+   ...)`, or has `0` active questions (where Safari allowed script injection),
+   the cost per page load is `1` small content script within its `PERF-04` byte
+   cap, `1` JS↔JS `GetPageState` message, and at most `1` coalesced native
+   `GetSiteStatus` control check, with `0` extracted items, `0` inference/item
+   native messages (`ItemBatch`, `Warmup`, `Window`), and `0` dimming. When
+   Safari denies host access (`NeedsSafariAccess` with Safari set to Deny),
+   Safari injects `0` scripts (`0` messages). Once active, an open page sends
+   at most `1` coalesced native `GetSiteStatus` per visibility/focus/tab-activation
+   change, `0` per-item native status messages (effective revision travels
+   piggybacked on `ItemBatch`), `0` polling timers, and `0` app-to-page push
+   messages.
+6. **On, with no filter.** On a site that is on with no active filter
+   (`activeQuestions == 0`), the host sends `0` items to inference and dims
+   nothing. In R1 (inference only, no collection), the plugin has no work after
+   the handshake and keeps only the revision check of step 4. In R2+ Premium
+   while collection is on, it still shows the minus control and keeps the
+   scrolled-past list for OK samples, because collection does not depend on
+   filters (`REQ-MINUS-UNDO`). Adding or switching on the filter of the page's
+   domain takes effect at the next filter revision, like any filter change
    ([section 30.5](30-inference-placement.md#305-filters-at-inference)).
-7. **Collection not on.** The background's answer also carries the
-   collection choice and current Premium access. Without active access or
-   while the choice is not `on` (REQ-COLLECTION-CHOICE), the
-   plugin shows no minus control, keeps no scrolled-past list and sends no
-   capture; reading, inference and dimming go on. A plugin with no work,
-   because collection is not on and no active model has an active filter
-   for the page's domain, reads nothing and keeps only the revision check
-   of item 4, so turning collection on or adding a filter in the app reaches
-   it when the page next becomes visible. Turning
-   collection off in the app reaches open pages through the revision check
-   of item 4: the plugin removes its minus controls and drops its
-   scrolled-past list, and rows already stored stay until the user removes
-   them.
+7. **Collection not on (R2+ Premium context).** In R1, collection does not
+   exist; in R2+ Premium the background's answer also carries the collection
+   choice and current Premium access. Without active access or while the choice
+   is not `on` (`REQ-COLLECTION-CHOICE`), the plugin shows no minus control,
+   keeps no scrolled-past list, and sends no capture; reading, inference, and
+   dimming go on. A plugin with no work — because collection is not on and no
+   active model has an active filter for the page's domain — reads nothing and
+   keeps only the revision check of step 4, so turning collection on or adding
+   a filter in the app reaches it at the next refresh. Turning collection off
+   in the app reaches open pages through step 4: the plugin removes its minus
+   controls and drops its scrolled-past list, while rows already stored stay
+   until the user removes them.
 
-**[assumption]** Apple's pages do not state the following Safari behaviors.
-Task 023 checks each R1 item on the simulator and `floor-mobile` + `floor-mac`
-before the first plugin merges:
+**[assumption: unverified until task 023]** Apple's documentation does not
+guarantee the following R1 Safari behaviors. Every item below stays marked
+**unverified** until task `023` records observed evidence on the simulator and
+the two required floor devices (`floor-mobile` = `iPad Air M3` + `floor-mac`,
+[ADR-0065](adr/0065-single-mobile-floor-device.md)) before feature cards `038`
+and `042` merge (see also
+[state-freshness-contract.yaml](specs/state-freshness-contract.yaml)):
 
-- The popup (`action.default_popup`) opens from Safari's extensions menu on
-  iOS and iPadOS, as on macOS.
-- `permissions.contains` reports Safari's per-site grant. If it does not, the
-  popup shows `NeedsSafariAccess` for the current tab only when the plugin's
-  content script did not report there, with platform-appropriate Safari setup
-  instructions.
-- *(R2 only — forbidden in R1 by ADR-0064 decision 12)*
-  `optional_host_permissions` with `permissions.request` for imported site
-  documents. In R1 bundled hosts use required `host_permissions` only; if Safari
-  shows a badge on a site that is off, the popup explains the user can set that
-  site to Deny in Safari.
-- Safari fires `visibilitychange` (plus `windows.onFocusChanged`,
-  `tabs.onActivated`, `window.focus` for macOS/iPadOS side-by-side) when
-  returning to Safari.
-- Content scripts registered with `scripting.registerContentScripts` stay
-  registered after Safari restarts (R2 imported sites).
+- **[assumption: unverified until task 023]** *Popup access and badge (`023-bdd`
+  B1):* the popup (`action.default_popup`) opens from Safari's extensions menu
+  on iPadOS/iOS and macOS, and `browser.action.setBadgeText({ text: "!" })`
+  renders visibly on macOS toolbar and iPadOS Page Settings / toolbar.
+- **[assumption: unverified until task 023]** *Per-site permission reporting
+  (`023-bdd` B1):* `browser.permissions.contains` accurately reports Safari's
+  per-site grant using required `host_permissions` only
+  (`optional_host_permissions` is forbidden in R1 by ADR-0064 decision 12). If
+  it does not, the popup shows `NeedsSafariAccess` for the current tab when the
+  plugin's content script did not report there, with platform-appropriate Safari
+  setup instructions.
+- **[assumption: unverified until task 023]** *macOS side-by-side and iPadOS
+  Split View focus (`023-bdd` B3):* when the containing app sits beside a
+  visible Safari window, returning focus or switching tabs fires
+  `windows.onFocusChanged`, `tabs.onActivated`, and/or `window.focus` reliably
+  without requiring `visibilitychange`.
+- **[assumption: unverified until task 023]** *New tab with live cached
+  background (`023-bdd` B4):* while the nonpersistent MV3 background stays
+  alive with cached state, opening a new tab or navigating to a supported host
+  fires `GetPageState` and completes a fresh native `GetSiteStatus` round-trip
+  reading durable App Group changes written by the app.
+- **[assumption: unverified until task 023]** *Mobile return-to-Safari and
+  window IDs (`023-bdd` B2, B5):* on `floor-mobile` (`iPad Air M3`), returning
+  to Safari from another app fires `visibilitychange` (and/or
+  `tabs.onActivated` / `windows.onFocusChanged`), and Safari's
+  `windows.WINDOW_ID_NONE` vs real window ID behavior on iPadOS is observed
+  ([section 30.9](30-inference-placement.md#309-measurements-and-decisions-still-needed)
+  item 11).
+- **[assumption: unverified until task 023]** *Background/native restart without
+  containing app (`023-bdd` B6):* nonpersistent background unload/restart and
+  `SafariWebExtensionHandler` `.appex` termination/relaunch recover durable App
+  Group state on the next `sendNativeMessage` while the containing app is not
+  running.
+- **[assumption: unverified until task 023]** *Concurrent native messaging
+  (`023-bdd` B2):* whether Safari delivers concurrent `sendNativeMessage`
+  control calls (`GetSiteStatus`, `Supersede`, `SetSiteFiltering`,
+  `SetFiltering`, `MarkSeen`) while `Warmup` or `ItemBatch` runs, or serializes
+  them (in which case the pre-specified section 30.2 fallback applies: JS local
+  `warmingUp` flag for display-only `Paused(warmingUp)` popup replies, ~3 s
+  synchronous iPadOS `Warmup` cap without closing `NSExtensionContext` mid-load,
+  and single-decode early `deferred` `ItemBatch` replies).
+
+*(Deferred to R2 — out of scope for R1 and task `023`:*
+`optional_host_permissions` with `permissions.request` for imported site
+documents [forbidden in R1 by ADR-0064 decision 12], and persistence of
+`scripting.registerContentScripts` registrations across Safari restarts for
+imported sites.*)*
 
 ## SitePlugin contract
 
@@ -677,7 +771,7 @@ each case gives the starting state, the event and the expected result:
 | Fresh install | No stored preferences; X and Instagram in the catalog ([ADR-0062](adr/0062-r1-bundles-x-and-instagram.md)) | The user accepts the agreement and opens the popup | Filtering is on, both X and Instagram are on and not marked new, each shows `NeedsSafariAccess` (or "On where Safari allows unpolar." while Safari's access is `unknown`) and reads nothing until Safari allows it |
 | Fresh install, allowed (R1 free inference) | As above, Safari allows x.com or instagram.com, no filter on that domain | A feed loads on x.com or instagram.com | The plugin has no work: it reads nothing, sends no inference request, dims nothing, and keeps only the revision check of item 4; the popup shows the no-filter line |
 | Fresh install, allowed (R2+ Premium collecting) | Premium access active, collection choice `on`, Safari allows x.com, no filter on x.com | A feed loads on x.com | The plugin reads items and shows the minus control, sends nothing to inference and dims nothing; the popup shows the no-filter line |
-| Agreement missing | Fresh install, agreement not accepted | A page loads on x.com | `Paused(agreementMissing)`; zero extracted items, native messages and minus controls |
+| Agreement missing | Fresh install, agreement not accepted | A page loads on x.com | `Paused(agreementMissing)`; only the bounded authorization handshake (`1` JS↔JS `GetPageState` + at most `1` coalesced native `GetSiteStatus` control check); `0` extracted items, `0` inference/item native messages and `0` dimming |
 | Filtering off | X on | The user turns all filtering off | X shows `Paused(filteringOff)`; dimmed items are revealed; the site switches stay on |
 | Denied permission | X on; Safari set to Deny for x.com | A page loads on x.com | `NeedsSafariAccess`; no unpolar code reads the page; the stored choice is unchanged, and allowing it in Safari later starts the site without another unpolar switch |
 | Denied import access | A confirmed import, the user declines Safari's prompt from Allow | A page loads on the document's host | `NeedsSafariAccess`; the engine is not registered; the switch stays on |

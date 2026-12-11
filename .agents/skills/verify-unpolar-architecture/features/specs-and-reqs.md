@@ -18,6 +18,15 @@
   mappings, zero REQ redefinition, bootstrap DAG precedence, export/training and
   Premium sync exclusions, Group I prebuilt defaults, and section 20.3 gate
   validity.
+- **Authoritative consent and site-state freshness contract (`003-bdd`):** when
+  `docs/specs/state-freshness-contract.yaml` and
+  `tests/test_state_freshness_contract.py` are present, `specs` runs the
+  `@task-003` behavioral checks (`B1`–`B5`, `A1`, `A2`) verifying all four
+  lifecycle cases and closing `023` experiments, all three disablement/withdrawal
+  interleavings with native pre-decision authority deciding last, non-authoritative
+  browser cache, zero push/polling/always-running-app workarounds, separated
+  extraction vs inference/dimming vs durable-write gates, `SITE-01`/`LEGAL-01`/`PERF-06`
+  message-count alignment, and unverified task `023` Safari assumptions.
 
 ## How to get to it (user POV)
 

@@ -201,6 +201,69 @@ an operation committed before cancellation. Effect execution rechecks authority,
 account and generation; declaring an effect in a pure transition is not permission
 to execute it indefinitely after consent changes.
 
+### Authorization, revision ownership, and interleaving authority
+
+**[design choice]** Task `003` reconciles runtime authorization and revision
+ownership across all five components (machine-readable companion:
+[state-freshness-contract.yaml](specs/state-freshness-contract.yaml); lifecycle
+mechanics: [section 6](06-plugin-architecture.md#activation-on-a-page)). The
+App Group store (`Sensitive/`) holds the single monotonic 5-component R1
+`EffectiveStateRevision` `(preferencesRevision, consentRevision,
+filterRevision, decisionSettingsRevision, modelGeneration)` (plus
+`importedSiteRevision` in R2+). **Cached browser state never authorizes reading,
+inference, or presentation after durable authorization changes.**
+
+| Component | Ownership & store access | Can authorize page work? | Bounded responsibility |
+|---|---|---|---|
+| Containing app | Atomic durable writer to App Group (`Sensitive/`) | No (writer only; never pushes to pages) | Commits `ConsentRecord`, `UserPreferences`, `FilterRevision`, `DecisionSettings`, and `PreparationStamp`; need not stay running while browsing |
+| Native extension handler (`SafariWebExtensionHandler`) | Direct durable reader (and popup CAS writer) on App Group (`Sensitive/`) | **Yes — sole runtime authority** | Reads durable revisions on every `beginRequest`; enforces `AgreementState == current`, filtering on, site on, and current `EffectiveStateRevision` before inference and again immediately before returning any `ItemDecision` / dim |
+| Extension popup | None (no local copy) | No | Fetches fresh `GetSiteStatus` on open; sends revisioned `SetSiteFiltering` / `SetFiltering` commands with `expectedRevision` to native |
+| Background event page (`persistent: false`) | Ephemeral in-memory routing snapshot + display-only `warmingUp` flag + opaque manual-reveal LRU in `browser.storage.session` | No | Queries native `GetSiteStatus` on startup, every `GetPageState` handshake (`<= 1` coalesced), and every visibility/focus/tab-activation event (`<= 1` coalesced); discards stale replies and broadcasts `SiteStateChanged` |
+| Content script (page) | Ephemeral page session state only | No | Starts `inert`; reads DOM only after native-backed `GetPageState` returns `On` with `activeQuestions > 0`; guards every DOM dim on revision, token, session, identity, manual reveal, deadline, and `refreshPending == false` |
+
+**Immediate checks before reading and before presenting:**
+
+1. **Immediately before reading a page:** the content script's inert-start
+   `GetPageState(siteId, origin)` handshake must complete a fresh native
+   `GetSiteStatus(safariAccess, pluginHealth)` check against the durable App
+   Group store (at most `1` coalesced native control check per load burst). No
+   DOM read or observer attaches until native-backed status is `On` and
+   `activeQuestions > 0`.
+2. **Immediately before presenting a decision or applying a dim (native decides
+   last):** inside `SafariWebExtensionHandler`, immediately after inference
+   decode finishes and before emitting any `ItemDecision` or
+   `PresentationCommand(dim)`, the handler re-reads durable App Group
+   `EffectiveStateRevision` and authorization (`AgreementState == current`,
+   filtering on, site on). If durable authorization changed, the native handler
+   suppresses the dim decision and returns `StaleRevision`/`Unauthorized` with
+   the current authoritative state and `stopAndReveal`. Immediately before
+   mutating the DOM, the content script presentation guard also verifies
+   `effectiveRevision`, `activationToken`, `pageSessionId`, `contentRevision`,
+   manual-reveal precedence (`REQ-REVEAL-PRECEDENCE`), `timeout_ms` deadline,
+   and `refreshPending == false`, discarding any mismatch as `Stale`.
+
+**Disablement and withdrawal interleavings:**
+
+| Interleaving | Deciding authority (native decides last) | Expected page behavior | Durable-write behavior |
+|---|---|---|---|
+| Before dispatch (committed before `GetPageState` or `ItemBatch` leaves the page) | Native handler durable App Group check on `GetSiteStatus` (for `GetPageState` / focus / visibility) or `ItemBatch` admission before decode | New tab stays `inert` (`0` DOM reads, `0` observers, `0` inference, `0` dimming); open tab receives `SiteStateChanged(stopAndReveal)`, reveals all dimmed items, detaches observers, drops pending queues, and returns to `inert` | R1 writes zero browsed content; stale `SetSiteFiltering`/`SetFiltering` fail CAS on `expectedRevision` (`R2+`: `Capture` rejects before commit) |
+| During processing (committed while `ItemBatch` is in flight or `BasalRuntime` is decoding) | Native handler post-decode, pre-reply durable App Group `EffectiveStateRevision` re-check (plus immediate popup `SiteStateChanged` broadcast when toggled in popup) | In-flight `llama_decode` is not interrupted mid-call, but before returning any decision the native handler sees the advanced revision, suppresses dimming, and returns `StaleRevision`/`Unauthorized` + `stopAndReveal`; background discards earlier-revision replies and broadcasts `SiteStateChanged(stopAndReveal)`; page reveals all dimmed items, detaches observers, drops pending queues, and never dims the in-flight item | R1 writes zero browsed content (`R2+`: atomic App Group write transaction re-checks durable consent/site/collection before commit and aborts with zero write) |
+| Before presentation or commit (committed after decode finished and before DOM dim or R2+ durable commit) | Native pre-reply durable check decides last before issuing any dim (and native atomic App Group transaction check decides last before any R2+ durable write commit); page-side presentation guard blocks stale DOM mutation | Popup change delivers `SiteStateChanged(stopAndReveal)` so late older-revision `PresentationCommand(dim)` is rejected as `Stale`; for app-side changes while a reply crosses IPC, pending focus/visibility refresh blocks new dimming until `GetSiteStatus` returns the newer revision and `stopAndReveal` clears any dimmed item immediately | Preventing a durable write is independent of page extraction and presentation; an already-committed R2+ write cannot be undone by later cancellation and is reported honestly |
+
+**Separate invariants, separate mechanisms, separate gates:** never claim that
+enforcing one of the three boundaries below proves the others:
+
+1. **Stopping page extraction** — inert start + `SiteStateChanged(stopAndReveal)`
+   observer detachment and snapshot teardown (gates: `SITE-01`, `PERF-06`).
+2. **Preventing stale inference or dimming** — `expectedEffectiveRevision` /
+   `activationToken` on every `ItemBatch`/`Warmup`/`Window`, native pre-decode
+   and post-decode pre-reply durable revision checks, and page-side
+   presentation guard (gates: `SITE-01`, `LEGAL-01`, `PERF-06`).
+3. **Preventing a durable write** — atomic App Group compare-and-swap on
+   `expectedRevision` and pre-commit `AgreementState == current` check, plus
+   zero browsed-content storage in R1 (gates: `SITE-01`, `LEGAL-01`, `PRIV-03`
+   in R1; `PAIR-01`, `DATA-01`, `CFG-01` in R2+ Premium).
+
 ## Compatibility and substitution
 
 1. Version schema, semantic contract, normalization and model-input revisions.
