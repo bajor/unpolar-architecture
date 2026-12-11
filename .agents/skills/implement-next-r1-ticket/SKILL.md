@@ -170,8 +170,12 @@ Respect R1 scope rules at all times:
      `HANDOFF.md`), read `entire agent-help trail`, run `entire status --json`,
      create/link the group trail (`entire trail create` on `--project gh/bajor`),
      wait for required GitHub Actions `ci-gate` to pass on the exact commit,
-     obtain independent code review on the published branch/trail URL following
-     the [independent fresh-session review checklist](../../../docs/r1-delivery/agent-protocol.md#independent-fresh-session-review-checklist)
+     obtain independent code review on the published branch/trail URL in a fresh
+     Antigravity session using Antigravity's built-in models (default
+     `claude-opus-5-5-medium` via `ConversationService/CreateConversation` or
+     `agy --model claude-opus-5-5-medium -p`; never external `claude -p` or
+     `codex`) following the
+     [independent fresh-session review checklist](../../../docs/r1-delivery/agent-protocol.md#independent-fresh-session-review-checklist)
      and native `entire trail finding` (resolve verified findings after pushing
      fixes; report any reviewer/tool unavailability as a blocker per
      `agent-protocol.md`), check merge gates via
