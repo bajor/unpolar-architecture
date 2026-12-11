@@ -3,7 +3,10 @@ id: "P01a"
 trail: P
 repository: github.com/bajor/unpolar-performance
 depends_on: []
-status: Planned
+status: Done
+completed_at: 2026-12-11
+completed_commit: "059cc75a4920b9d6f13cb5ff56ce84fcdcc8d1d7"
+completed_ref: "https://github.com/bajor/unpolar-performance/pull/2"
 ---
 # P01a. Let unpolar-performance hold each repository's performance reports
 
