@@ -28,6 +28,11 @@ examples unchanged into R1.
   assumptions (companion prose in
   [section 6](../06-plugin-architecture.md#activation-on-a-page) and
   [section 7](../07-module-catalog-contracts.md#state-machines-and-side-effect-authority)).
+- [Local device-lab and `devicectl` readiness record](device-lab-readiness.yaml):
+  task `017a` privacy-safe local floor-device readiness (`floor-mobile`,
+  `floor-mac`), shared OS lockfile canary, written Safari/Power Profiler manual
+  procedures, and `017b`/`017c` CI runner delegations (companion runbook in
+  [device-lab-readiness.md](../r1-delivery/device-lab-readiness.md)).
 - [Module registry](modules.example.yaml): section 5.4.
 - [Generated GitHub Actions CI workflow](ci.example.yml): section 24; passes
   YAML and `actionlint` validation.

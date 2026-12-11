@@ -350,7 +350,7 @@ def check_specs(root: Path) -> dict[str, Any]:
                     if req not in defined_reqs:
                         errors.append(f"{rel}:{lineno}: undefined requirement ID `{req}` (not in docs/02 REQ table)")
 
-    # 4. Run executable architecture contract behavioral checks (001-bdd & 003-bdd)
+    # 4. Run executable architecture contract behavioral checks (001-bdd, 003-bdd & 017a-bdd)
     tests_dir = root / ".agents" / "skills" / "verify-unpolar-architecture" / "tests"
     if os.environ.get("UNPOLAR_ARCH_IN_A1") != "1":
         env = dict(os.environ)
@@ -359,6 +359,7 @@ def check_specs(root: Path) -> dict[str, Any]:
         for label, fname, target in (
             ("001-bdd contract", "test_r1_delivery_contract.py", "test_r1_delivery_contract.R1DeliveryContractSpecTests"),
             ("003-bdd freshness", "test_state_freshness_contract.py", "test_state_freshness_contract.StateFreshnessContractSpecTests"),
+            ("017a-bdd device-lab", "test_device_lab_readiness.py", "test_device_lab_readiness.DeviceLabReadinessSpecTests"),
         ):
             test_file = tests_dir / fname
             if not test_file.exists():
