@@ -6,7 +6,7 @@ depends_on: ["001"]
 status: Done
 completed_at: 2026-12-11
 completed_commit: "0f7ed25bbf35601ad7999c1ef74c1863f120da53"
-completed_ref: "https://entire.com/et/unpolar/-/trails/38/changes/unpolar-architecture/54"
+completed_ref: "https://github.com/bajor/unpolar-architecture/commit/0f7ed25bbf35601ad7999c1ef74c1863f120da53"
 ---
 # 003. Specify authoritative consent and site-state freshness
 
