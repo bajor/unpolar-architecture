@@ -1,7 +1,7 @@
 ---
 id: "072a"
 trail: I
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["071a", "078b", "039"]
 status: Planned
 ---
@@ -21,12 +21,12 @@ status: Planned
 
 1. Pin `DecisionKit` to the qualified release tag from task `078b` in
    `Package.resolved` using the public HTTPS release mirror
-   `github.com/bajor/unpolar-inference-releases` as the primary SwiftPM source
-   (so OSS clones `OSS-01` and hosted `macos-26-medium` CI resolve without
+   `github.com/bajor/unpolar-inference` as the primary SwiftPM source
+   (so OSS clones `OSS-01` and hosted `macos-26` CI resolve without
    Entire auth, [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)),
    extend `tools/repo check-pins` (introduced for `@unpolar/sites` in `037`), wire `tools/repo check-models` (`MODEL-04`,
    `MODEL-08`, `DEC-02`) and `make check-artifact PROFILE=<ios-decision|macos-decision> [PAYLOAD=...]`
-   (`MODEL-05`, `TOK-01`, routing `ios-decision` on headless `macos-26-medium`
+   (`MODEL-05`, `TOK-01`, routing `ios-decision` on headless `macos-26`
    through Metal-free `decisions-reference`), and expose Makefile targets
    `make check-models` (running `tools/repo check-models`)
    and `make check-conformance` (`DEC-01`: `decisions serve` + `basal-selfcheck`

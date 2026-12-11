@@ -1,7 +1,7 @@
 ---
 id: "066j"
 trail: I
-repository: et/unpolar/unpolar-training
+repository: github.com/bajor/unpolar-training
 depends_on: ["066b", "P01a"]
 status: Deferred
 tier: Premium
@@ -10,10 +10,10 @@ release: R2-or-later
 # 066j. Pre-push performance-sync verification skill (`verify-performance-sync`) for the training repository
 
 **Deferred, 2026-12-06** ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)):
-this card waits for `et/unpolar/unpolar-training` after the owner's talk in
+this card waits for `github.com/bajor/unpolar-training` after the owner's talk in
 June 2027 and does not run in R1.
 
-**[user requirement, 2026-12-10 UTC]** Once `et/unpolar/unpolar-training` is
+**[user requirement, 2026-12-10 UTC]** Once `github.com/bajor/unpolar-training` is
 created in R2+, install its own local `verify-performance-sync` verification
 skill and mandate running it before every push in root `AGENTS.md`: whenever a
 change touches training/derivation performance metrics or limits, check that
@@ -31,11 +31,11 @@ change touches training/derivation performance metrics or limits, check that
 ## Deliver
 
 1. Add `.agents/skills/verify-performance-sync/` inside
-   `et/unpolar/unpolar-training` watching `docs/measurements/history/`,
+   `github.com/bajor/unpolar-training` watching `docs/measurements/history/`,
    `model-import.lock.json`, derivation/distillation wall-time & memory scripts,
    and corpus scrub latency records; cross-check against `unpolar-performance`
    and run `make check` there before push.
-2. Update root `AGENTS.md` in `et/unpolar/unpolar-training` to mandate running
+2. Update root `AGENTS.md` in `github.com/bajor/unpolar-training` to mandate running
    `.agents/skills/verify-performance-sync/SKILL.md` before every push whenever
    any performance-related file changed.
 
@@ -46,5 +46,5 @@ fixtures confirming clean pass and non-zero failure on seeded metric drift.
 
 ## Acceptance
 
-- `et/unpolar/unpolar-training` discovers `verify-performance-sync`, enforces it
+- `github.com/bajor/unpolar-training` discovers `verify-performance-sync`, enforces it
   in `AGENTS.md` before push, and rejects unsynced performance changes.

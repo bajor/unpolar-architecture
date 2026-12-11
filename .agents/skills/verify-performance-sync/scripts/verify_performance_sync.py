@@ -40,8 +40,9 @@ PERF_WATCHED_PATHS = (
     "docs/adr/",
 )
 
-ENTIRE_FILE_LINK_RE = re.compile(
-    r"https://entire\.com/et/unpolar/unpolar-architecture/files/([^\"#?\s<>]+)"
+# Support GitHub canonical links (ADR-0070) plus transitional Entire links until M04 completes.
+ARCH_FILE_LINK_RE = re.compile(
+    r"(?:https://github\.com/bajor/unpolar-architecture/blob/main/|https://entire\.com/et/unpolar/unpolar-architecture/files/)([^\"#?\s<>]+)"
 )
 
 
@@ -238,7 +239,7 @@ def check_links(
         return [f"missing `{src_dir}`"]
     for html_path in sorted(src_dir.glob("*.html")):
         text = html_path.read_text(encoding="utf-8")
-        for m in ENTIRE_FILE_LINK_RE.finditer(text):
+        for m in ARCH_FILE_LINK_RE.finditer(text):
             rel = m.group(1)
             if not (arch_root / rel).exists():
                 errors.append(

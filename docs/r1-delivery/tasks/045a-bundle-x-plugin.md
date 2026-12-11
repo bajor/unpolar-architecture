@@ -1,15 +1,15 @@
 ---
 id: "045a"
 trail: F
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["044", "045", "040"]
 status: Planned
 ---
 # 045a. Bundle X and Instagram
 
 **[design choice, amended 2026-12-10 by ADR-0068]** Both R1 plugins (`x` and
-`instagram`) are authored in `et/unpolar/unpolar-sites` (`045`), published to
-`github.com/bajor/unpolar-site-releases`, pinned in `et/unpolar/unpolar` via
+`instagram`) are authored in `github.com/bajor/unpolar-sites` (`045`), published to
+`github.com/bajor/unpolar-sites`, pinned in `github.com/bajor/unpolar` via
 `package.json` / `pnpm-lock.yaml`, and bundled through protected `sites` entries
 in `modules.yaml`, starting on by default for everyone who has not turned them
 off.
@@ -26,7 +26,7 @@ off.
 ## Deliver
 
 1. Bump `@unpolar/sites` in `package.json` and `pnpm-lock.yaml` to the `v1.1.0`
-   HTTPS tarball URL and SRI hash on `github.com/bajor/unpolar-site-releases`
+   HTTPS tarball URL and SRI hash on `github.com/bajor/unpolar-sites`
    (published by `045`, verified by `tools/repo check-pins` `PIN-01` with zero
    `entire://` URLs) and add `{id: x, release: R1}` and
    `{id: instagram, release: R1}` to `content-filtering.sites` in `modules.yaml`
@@ -58,14 +58,14 @@ policy-gate block holds the change for a maintainer.
 
 ## Stop conditions
 
-Keep plugin extraction logic inside `et/unpolar/unpolar-sites` under
+Keep plugin extraction logic inside `github.com/bajor/unpolar-sites` under
 `SitePlugin`; never create a `features/content-filtering/sites/` directory or
-pin `entire://` URLs inside `et/unpolar/unpolar`, and do not leak plugin
+pin `entire://` URLs inside `github.com/bajor/unpolar`, and do not leak plugin
 selectors into the host or UI modules.
 
 ## Acceptance
 
-Both plugins are bundled from the pinned `github.com/bajor/unpolar-site-releases`
+Both plugins are bundled from the pinned `github.com/bajor/unpolar-sites`
 release (`@unpolar/sites`), listed in the catalog with canonical domain aliases,
 inert until their own site is on and granted, and reported `Degraded` separately
 only on real structural breakage.

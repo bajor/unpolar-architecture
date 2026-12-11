@@ -1,7 +1,7 @@
 ---
 id: "031-bdd"
 trail: D
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: []
 verifies: "031"
 status: Merged

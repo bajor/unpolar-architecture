@@ -1,7 +1,7 @@
 ---
 id: "045a-bdd"
 trail: F
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: []
 verifies: "045a"
 status: Merged
@@ -13,7 +13,7 @@ merged_into: "045a"
 
 **[user requirement, 2026-12-08 UTC]** Verify with behavioral tests that
 [045a](045a-bundle-x-plugin.md) bundles both plugins from the pinned
-`github.com/bajor/unpolar-site-releases` release (`@unpolar/sites` in
+`github.com/bajor/unpolar-sites` release (`@unpolar/sites` in
 `package.json` / `pnpm-lock.yaml`) and their protected `sites` entries in
 `modules.yaml`, starts both on by default, reading nothing until Safari allows
 each site, and reports broken extraction as `Degraded` separately from
@@ -66,7 +66,7 @@ excluded from Release by `SITE-01`/`REL-01`.)
   files, and both plugins' entries come from the pinned `@unpolar/sites`
   package's `plugin.json` files alone (with zero local
   `features/content-filtering/sites/` directory).
-- **A4.** Given the change's diff, when Buildkite `policy-gate` runs on it,
+- **A4.** Given the change's diff, when GitHub Actions `policy-gate` runs on it,
   then `package.json` / `pnpm-lock.yaml` (`@unpolar/sites` pin) and the
   `modules.yaml` `sites` field are reported protected (`POL-01`), so the build
   waits for a maintainer.

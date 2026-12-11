@@ -1,7 +1,7 @@
 ---
 id: "026a-bdd"
 trail: C
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: []
 verifies: "026a"
 status: Merged
@@ -13,7 +13,7 @@ merged_into: "026a"
 
 **[user requirement, 2026-11-29 UTC; amended 2026-12-09 by ADR-0064 and 2026-12-10 by ADR-0065]**
 Verify with behavioral tests that [026a](026a-prepublication-performance-comparison.md)
-enforces `PERF-09` on `main`, nightly, release, and `perf/*` Buildkite
+enforces `PERF-09` on `main`, nightly, release, and `perf/*` GitHub Actions
 `device-lab` runs (`floor-mobile` + `floor-mac`, never blocking local ordinary
 `pre-push` or docs-only changes) and fails reproducibly on named defects,
 under the [inline test protocol](../bdd-follow-ups.md).
@@ -48,7 +48,7 @@ Every behavioral check carries `@task-026a`; B1 and B2 also carry `@REQ-EFFICIEN
 
 - **A1.** Given an app-affecting change on `main`, nightly, release, or a
   `perf/*` branch, when `make check-r1-performance` runs via `perf-check` or
-  the Buildkite `device-lab` step (`017b`), then both compare on the same
+  the GitHub Actions `device-lab` step (`017b`), then both compare on the same
   identities and reach the same outcome (while ordinary local `pre-push` and
   docs-only changes stay unblocked per ADR-0064, `@device`).
 - **A2.** Given a comparison whose candidate record comes from a simulator,
@@ -69,4 +69,4 @@ On disposable branches:
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
 B5, A1 to A3 and the deviations above. The official schema validation of
-the generated CI runs on the Buildkite host, so the handoff records it.
+the generated CI runs on the GitHub Actions runner, so the handoff records it.

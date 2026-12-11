@@ -1,7 +1,7 @@
 ---
 id: "049-bdd"
 trail: F
-repository: et/unpolar/unpolar-premium
+repository: github.com/bajor/unpolar-premium
 depends_on: ["049"]
 verifies: "049"
 status: Deferred
@@ -69,6 +69,6 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B5, A1 to A3 and the deviations above. Only the Buildkite build holds the
+B5, A1 to A3 and the deviations above. Only the GitHub Actions run holds the
 uploaded artifacts, so the handoff records their search for the fixture
 post's text once.

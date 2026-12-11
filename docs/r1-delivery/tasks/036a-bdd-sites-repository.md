@@ -1,7 +1,7 @@
 ---
 id: "036a-bdd"
 trail: E
-repository: et/unpolar/unpolar-sites
+repository: github.com/bajor/unpolar-sites
 depends_on: []
 verifies: "036a"
 status: Merged
@@ -13,10 +13,10 @@ merged_into: "036a"
 
 **[user requirement, 2026-11-29 UTC; amended 2026-12-09–10 by ADR-0064 and ADR-0068]**
 Verify with native Vitest tests that [036a](036a-sites-repository.md) establishes
-`et/unpolar/unpolar-sites` with a versioned `SitePlugin` contract (DOM
+`github.com/bajor/unpolar-sites` with a versioned `SitePlugin` contract (DOM
 extraction + `EmptyText`/`Degraded` + canonical domain aliases, zero
 messaging/storage/presentation capabilities), `plugin.json` schema checks, and
-Buildkite stage-`S` enforcement, under the [inline test protocol](../bdd-follow-ups.md).
+GitHub Actions stage-`S` enforcement, under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Read first
 
@@ -43,19 +43,19 @@ Every behavioral check carries `@task-036a`; B1 and B2 also carry `@REQ-SITE-CHO
   and revision, snapshot hook and presentation anchors and nothing else, and the
   contract names its `VERSION`.
 - **B5.** Given an inline lint suppression (`eslint-disable`) and a 1,001-line
-  file in `et/unpolar/unpolar-sites`, when `make check-fast` runs, then
+  file in `github.com/bajor/unpolar-sites`, when `make check-fast` runs, then
   `LINT-01` and `SIZE-01` fail naming each file (while docstrings stay accepted).
 
 ## Architecture checks
 
-- **A1.** Given `.buildkite/pipeline.yml` and `tools/sites/protected-paths.yaml`,
+- **A1.** Given `.github/workflows/ci.yml` and `tools/sites/protected-paths.yaml`,
   when checked by `POL-01` and `SKL-02`, then `packages/contract/**`,
   `plugins/**/plugin.json`, `package.json`, `pnpm-lock.yaml`, `skills.lock.json`,
   and `.agents/skills/**` are protected under `POL-01`.
 - **A2.** Given a violation of `SITE-01`, `PURE-01`, `LINT-01`, `SIZE-01`, or
-  `HYG-01` in `et/unpolar/unpolar-sites`, when `make check-fast` runs locally
-  and in Buildkite (`linux-small`), then both fail naming the rule and file.
-- **A3.** Given `et/unpolar/unpolar-sites`'s `LICENSE`, `licenses.yaml`, and
+  `HYG-01` in `github.com/bajor/unpolar-sites`, when `make check-fast` runs locally
+  and in GitHub Actions (`ubuntu-latest`), then both fail naming the rule and file.
+- **A3.** Given `github.com/bajor/unpolar-sites`'s `LICENSE`, `licenses.yaml`, and
   `package.json` / `pnpm-lock.yaml`, when `OSS-01` and `LIC-01` run, then
   `LICENSE` is Apache-2.0 and there are zero consumer repository or private
   Premium dependencies.

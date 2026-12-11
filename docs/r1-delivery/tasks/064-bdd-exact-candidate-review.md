@@ -1,7 +1,7 @@
 ---
 id: "064-bdd"
 trail: H
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: []
 verifies: "064"
 status: Merged
@@ -47,7 +47,7 @@ iOS build).
   (including `@REQ-CONFIG-SYNC` and `@REQ-MODEL-CHOICE`), and zero R2/Premium
   portions count as delivered.
 - **B4.** Given the candidate's evidence records, when their source and
-  payload identities and Buildkite URLs are compared with the sealed
+  payload identities and GitHub Actions run URLs are compared with the sealed
   candidate, then every record names it, and a record from an earlier revision
   is reported stale.
 - **B5.** Given a filter (up to 3 questions on `floor-mobile`, up to 9 on

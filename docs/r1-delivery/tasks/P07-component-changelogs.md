@@ -1,7 +1,7 @@
 ---
 id: "P07"
 trail: P
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["P03a"]
 status: Planned
 ---
@@ -28,7 +28,7 @@ adds its changelog when R2+ Premium training starts.)
 ## Deliver
 
 1. Add `CHANGELOG.md` to every module folder in `modules.yaml` except `docs`.
-   Use the format defined in `et/unpolar/unpolar-architecture`'s
+   Use the format defined in `github.com/bajor/unpolar-architecture`'s
    [Versions](../../11-versioning-architecture.md) (synced read-only under
    `docs/architecture/11-versioning-architecture.md` via `architecture.lock.json`):
    an `Unreleased` section; entries under Added, Changed, Fixed or Removed; each

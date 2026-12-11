@@ -1,11 +1,11 @@
-# AGENTS.md: et/unpolar/unpolar-sites
+# AGENTS.md: github.com/bajor/unpolar-sites
 
 This repository holds unpolar's site plugins (`architecture section 6`,
 `ADR-0038`, `ADR-0062`, `ADR-0068`): the versioned `SitePlugin` contract
 package (`packages/contract/`, `@unpolar/sites-contract`, `packages/contract/VERSION`)
 and the bundled R1 site plugins (`plugins/x` and `plugins/instagram`) with
-their `plugin.json` manifests and synthetic DOM fixtures. `et/unpolar/unpolar`
-pins each release tarball over HTTPS from `github.com/bajor/unpolar-site-releases`
+their `plugin.json` manifests and synthetic DOM fixtures. `github.com/bajor/unpolar`
+pins each release tarball over HTTPS from `github.com/bajor/unpolar-sites`
 in `package.json` and `pnpm-lock.yaml`; this repository depends on no other
 unpolar repository.
 
@@ -64,14 +64,15 @@ added in R1.
 - **Protected paths (`POL-01` / `PKG-01` / `SKL-02`):** `packages/contract/**`,
   `plugins/**/plugin.json`, `package.json`, `pnpm-lock.yaml`,
   `pnpm-workspace.yaml`, `tsconfig*.json`, `eslint.config.*`, `Makefile`,
-  `licenses.yaml`, `.buildkite/**`, `.githooks/**`, `skills.lock.json`,
+  `licenses.yaml`, `.github/workflows/**`, `.githooks/**`, `skills.lock.json`,
   `.agents/skills/**`, `AGENTS.md`, `CLAUDE.md`, `.claude/settings.json`,
   `LICENSE`, and `NOTICE`.
-- **CI/CD (`linux-small`, `bajor/buildkite-pipelines#v1.6.0`):** Buildkite runs
-  `check-fast`, `secrets` + `repo-hygiene` (`HYG-01`), `policy-gate` (`POL-01`),
-  `check-full` (`make check`), `contract-version-check`, and advisory/nightly
-  `arch-diagram` (`DIAG-01`).
-- **Releases (`REL-02` -> `github.com/bajor/unpolar-site-releases`):** every
+- **CI/CD (`ubuntu-latest`, `github.com/bajor/github-workflows@v1.0.0`):** GitHub
+  Actions runs `check-fast`, `secrets` + `repo-hygiene` (`HYG-01`),
+  `policy-gate` + `policy-approval` (`POL-01`, Environment `protected-paths`),
+  `check-full` (`make check`), `contract-version-check`, advisory `arch-diagram`
+  (`DIAG-01`), and `ci-gate`.
+- **Releases (`REL-02` on `github.com/bajor/unpolar-sites`):** every
   green merge to `main` changing shipped paths (`packages/contract/**`,
   `plugins/**`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`,
   `tsconfig*.json`) tags `vMAJOR.MINOR.0` (`MAJOR` iff
@@ -79,15 +80,15 @@ added in R1.
   nothing), packs deterministic `unpolar-sites-v<MAJOR>.<MINOR>.0.tgz` (`pnpm
   pack`, excluding `devDependencies` and test fixtures), emits `SHA256SUMS` and
   `release.json` (including `req_tags` for offline `TRACE-01` in `unpolar`),
-  fast-forward mirrors `main` + tag read-only to
-  `github.com/bajor/unpolar-site-releases`, and publishes the immutable GitHub
-  Release. Never move, delete, or reuse a tag, and never name consumers here.
+  and publishes the immutable native GitHub Release directly on
+  `github.com/bajor/unpolar-sites` via `GITHUB_TOKEN`. Never move, delete, or
+  reuse a tag, and never name consumers here.
 
 ## Entire and Verification Skills
 
 - Run `entire status --json` and `entire agent-help <command>` before trail
   operations; capture is enabled and checkpoint push is manual.
-  `et/unpolar/unpolar-architecture` stays permanently live (`ADR-0067`) for
+  `github.com/bajor/unpolar-architecture` stays permanently live (`ADR-0067`) for
   specs and cross-repo coordination.
 - Before every push, run every local verification skill in `.agents/skills/`
   once added by its card:
@@ -109,7 +110,7 @@ added in R1.
   - Advisory/nightly: `architecture-diagram` (`make check-arch-diagram`, task
     `036b`, `DIAG-01`); never hand-edit generated SVG diagrams.
 - This repository writes no `PERF-12` device performance reports or `HIST-01`
-  history (`P01a`); Safari journeys run in `et/unpolar/unpolar` when a
+  history (`P01a`); Safari journeys run in `github.com/bajor/unpolar` when a
   maintainer moves the `@unpolar/sites` pin. Report what you did not verify.
 
 ## Commands

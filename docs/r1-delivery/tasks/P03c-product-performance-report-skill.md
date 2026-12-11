@@ -1,7 +1,7 @@
 ---
 id: "P03c"
 trail: P
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["P09"]
 status: Planned
 ---
@@ -18,7 +18,7 @@ No other value from this repository enters a report.
 **[design choice]** Cards P03c and 066g give the product and inference
 repositories this skill right after each is created (`066h` for
 `unpolar-training` is deferred to R2+ per `ADR-0055`); in R1
-`et/unpolar/unpolar-sites` lives separately (`ADR-0068`) and writes no
+`github.com/bajor/unpolar-sites` lives separately (`ADR-0068`) and writes no
 performance record ([task P01a](P01a-performance-reports-for-every-repository.md)).
 The repository is created in task P01; this card runs after P03a, P01a, and
 P09, because it needs skill discovery (P03), `verification_skills` (P03a),
@@ -63,14 +63,14 @@ is an advisory leaf card.
    manual/weekly advisory cadence (`PERF-12`, ADR-0064 decision 16) using the
    records `P09` already wrote (never blocking local `pre-push`).
 4. When the range moves the DecisionKit inference tag or the `@unpolar/sites`
-   tag (`github.com/bajor/unpolar-site-releases`), the report's Path names
+   tag (`github.com/bajor/unpolar-sites`), the report's Path names
    the pinned range, so a regression brought by an engine or plugin update shows
    where it came from.
 5. Add `make check-perf-reports`, which runs `unpolar-performance`'s
    `scripts/check_reports.py --covers unpolar <HEAD> --source .`, as a
    manual/weekly advisory target (PERF-12 per
    [ADR-0064](../../adr/0064-architecture-review-hardening.md) decision 16 —
-   not a blocking local `pre-push` hook and not in Buildkite PR builds).
+   not a blocking local `pre-push` hook and not in GitHub Actions PR builds).
    Register the skill path in `verification_skills` (SKL-02).
 
 ## Verification and evidence

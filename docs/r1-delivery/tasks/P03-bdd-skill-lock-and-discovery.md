@@ -1,7 +1,7 @@
 ---
 id: "P03-bdd"
 trail: P
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: []
 verifies: "P03"
 status: Merged
@@ -25,7 +25,7 @@ under the [inline test protocol](../bdd-follow-ups.md).
 
 ## Execution order
 
-Runs directly with `P03` in `et/unpolar/unpolar` ([order](../bdd-follow-ups.md#order-and-execution)).
+Runs directly with `P03` in `github.com/bajor/unpolar` ([order](../bdd-follow-ups.md#order-and-execution)).
 
 ## Behavior checks
 

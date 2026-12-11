@@ -1,7 +1,7 @@
 ---
 id: "071a"
 trail: I
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["078", "022"]
 status: Planned
 ---
@@ -18,7 +18,7 @@ resource framework supply the exact platform default to both processes.
 - [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 11)
 - [Shared design and preparation](../../30-inference-placement.md#302-shared-design)
 - [MODEL-01, MODEL-02 and HYG-01](../../20-enforcement.md#203-gate-catalog)
-- [Artifact fetch in CI](../../24-buildkite-automation.md#246-settings)
+- [Artifact fetch in CI](../../24-github-actions-automation.md#246-settings)
 
 ## Deliver
 
@@ -37,11 +37,11 @@ resource framework supply the exact platform default to both processes.
    per-platform `blobs[]` including GGUF and `provenance_path`, optional `key_id`
    / no R2 `release.sig`), trimmed tokenizer (plus any compact prebuilt binary
    vocab table for `068`'s `PromptFitPort`), and derivation record published
-   after `078` on GitHub Releases in `github.com/bajor/unpolar-inference-releases`
+   after `078` on GitHub Releases in `github.com/bajor/unpolar-inference`
    (zero Hugging Face upload in R1 per
    [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)).
 2. Implement `tools/repo fetch-artifact --from-lock perf/bundled-models.lock.json`
-   (with local developer and Buildkite cache reuse; distinct from R2's
+   (with local developer and GitHub Actions cache reuse; distinct from R2's
    `--release-url` Ed25519 mode in section 32.4) that downloads each pinned
    platform default from its `perf/bundled-models.lock.json` HTTPS source,
    verifies its SHA-256 digest and license register entry (`LIC-01`, noting
@@ -71,7 +71,7 @@ resource framework supply the exact platform default to both processes.
    to the App Group container. Run `tools/repo gen-acknowledgements` (from
    task `011`) to include the bundled default model and tokenizer notices in
    the generated packaged Acknowledgements.
-4. Implement `make model-size-built` (`MODEL-02`) and add it to the Buildkite
+4. Implement `make model-size-built` (`MODEL-02`) and add it to the GitHub Actions
    PR steps (while `063` wires/enforces `make model-size-built` in `P17`'s
    `release` pipelines once they exist): inspect the built `.app` and `.appex`
    archives, fail if any target embeds the wrong platform's model, duplicates
@@ -108,6 +108,6 @@ Group container.
 
 ## Acceptance
 
-Every local and Buildkite build fetches digest-verified defaults reproducibly,
+Every local and GitHub Actions run fetches digest-verified defaults reproducibly,
 packages one read-only copy accessible to both `.app` and `.appex` under the
 App Sandbox, and enforces MODEL-02 on built archives.

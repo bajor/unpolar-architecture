@@ -1,7 +1,7 @@
 ---
 id: "P17-bdd"
 trail: P
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: []
 verifies: "P17"
 status: Merged

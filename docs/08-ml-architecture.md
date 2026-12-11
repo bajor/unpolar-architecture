@@ -897,7 +897,7 @@ framework and checks the project and Premium use, including the measurement
 against the original (REQ-USER-MODELS, REQ-MEASURED-RELEASE,
 REQ-PREMIUM-SAME-TOOLS). The
 framework is `local-training`, a Python package under Apache-2.0 in its own
-public repository, `et/unpolar/unpolar-training`
+public repository, `github.com/bajor/unpolar-training`
 ([ADR-0036](adr/0036-separate-training-repository.md)), which calls the basal
 engine's own `basal-finetune`, `basal-calibrate` and `basal-serve` pinned by
 tag. The project builds its own releases with it and Premium runs it pinned by

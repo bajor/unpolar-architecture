@@ -1,7 +1,7 @@
 ---
 id: "069a"
 trail: I
-repository: et/unpolar/unpolar-inference
+repository: github.com/bajor/unpolar-inference
 depends_on: ["078"]
 status: Planned
 ---
@@ -55,7 +55,7 @@ record fields. Task 078a waits for this card.
 2. Follow `create-verification-skill` once to write
    `.agents/skills/metrics-history/SKILL.md`: run the host/device commands that
    produce the metrics, append the entry, and commit `docs/measurements/history/`
-   cleanly in `perf/*` / measurement commits or on Buildkite `device-lab` runs
+   cleanly in `perf/*` / measurement commits or on GitHub Actions `device-lab` runs
    for `main` / nightly / release (task `078a` later adds `docs/measurements/charts/`,
    never failing host-only local `pre-push` on missing physical devices or
    working-tree HEAD mismatch). A metric that cannot be measured on an

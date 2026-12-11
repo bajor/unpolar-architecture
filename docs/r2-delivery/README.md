@@ -136,8 +136,8 @@ differences:
 
 Each loop, and track D, is one intent trail, and each card is its own branch
 change in its repository. Reuse an existing trail with the same intent. Note
-that `et/unpolar/unpolar` `docs/architecture/` is a read-only snapshot synced
-from `et/unpolar/unpolar-architecture` via `architecture.lock.json`
+that `github.com/bajor/unpolar` `docs/architecture/` is a read-only snapshot synced
+from `github.com/bajor/unpolar-architecture` via `architecture.lock.json`
 ([ADR-0067](../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md));
 product-side measurement records live under `performance/measurements/` (not
 `docs/architecture/`), and architecture/section-18 updates land in
@@ -145,11 +145,11 @@ product-side measurement records live under `performance/measurements/` (not
 
 | Loop | Tasks | Target repository |
 |---|---|---|
-| Premium | P2-01 and the reconciled deferred collection cards | `et/unpolar/unpolar-premium`; public host changes expose inert ports only |
-| L0 | L0-01 to L0-09 | `et/unpolar/unpolar-training`. In `et/unpolar/unpolar`: L0-02 reconciles product/redaction tests; in `unpolar-architecture`: L0-06 writes a measurement record and updates section 18 (`unpolar` refreshes `architecture.lock.json`) |
-| L1 | L1-01 to L1-05 | `et/unpolar/unpolar-training`. In `unpolar-architecture`: L1-04 writes a measurement record and updates section 18 (`unpolar` refreshes `architecture.lock.json`) |
-| D | D-01 and D-02 | `et/unpolar/unpolar-training` for D-01, `et/unpolar/unpolar` for D-02; the owner creates the public Hugging Face repositories |
-| Determinism | DTI-01 to DTI-03 | `et/unpolar/unpolar-inference` for characterization and the engine; `et/unpolar/unpolar` for product integration; free R2 work |
+| Premium | P2-01 and the reconciled deferred collection cards | `github.com/bajor/unpolar-premium`; public host changes expose inert ports only |
+| L0 | L0-01 to L0-09 | `github.com/bajor/unpolar-training`. In `github.com/bajor/unpolar`: L0-02 reconciles product/redaction tests; in `unpolar-architecture`: L0-06 writes a measurement record and updates section 18 (`unpolar` refreshes `architecture.lock.json`) |
+| L1 | L1-01 to L1-05 | `github.com/bajor/unpolar-training`. In `unpolar-architecture`: L1-04 writes a measurement record and updates section 18 (`unpolar` refreshes `architecture.lock.json`) |
+| D | D-01 and D-02 | `github.com/bajor/unpolar-training` for D-01, `github.com/bajor/unpolar` for D-02; the owner creates the public Hugging Face repositories |
+| Determinism | DTI-01 to DTI-03 | `github.com/bajor/unpolar-inference` for characterization and the engine; `github.com/bajor/unpolar` for product integration; free R2 work |
 
 ## Ordered tasks
 
@@ -239,7 +239,7 @@ closes, using what that loop's runs measured.
   pipeline taking that release from the private repository to the two required
   floor devices (`floor-mobile` and `floor-mac`,
   [ADR-0065](../adr/0065-single-mobile-floor-device.md))
-  ([section 24.1](../24-buildkite-automation.md#241-pipelines)),
+  ([section 24.1](../24-github-actions-automation.md#241-workflows)),
   ending with the owner's approval or rejection of the default. A model the
   app then bundles is published by track D's command before the app release
   that bundles it (MODEL-09).

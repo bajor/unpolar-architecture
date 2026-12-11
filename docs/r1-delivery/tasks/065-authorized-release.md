@@ -1,7 +1,7 @@
 ---
 id: "065"
 trail: H
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["064"]
 owner_gate: true
 status: Planned
@@ -17,7 +17,7 @@ external beta release rather than App Store submission
 
 - [Agent protocol](../agent-protocol.md)
 - [Release candidate acceptance](064-exact-candidate-review.md)
-- [One-payload release](../../24-buildkite-automation.md#241-pipelines)
+- [One-payload release](../../24-github-actions-automation.md#241-workflows)
 - [Apple release constraints](../../22-apple-verification.md#225-release-evidence-and-acceptance)
 
 ## Deliver
@@ -41,8 +41,8 @@ external beta release rather than App Store submission
    the **active static TestFlight testing invitation links** (in English on `/`
    + `/beta/` and in Polish on `/pl/` + `/pl/beta/`, using plain hyperlinks with
    zero `<form>`, `<script>`, or email collection, passing `WEB-01` and
-   `verify-website-sync`) to `github.com/bajor/unpolar`
-   (<https://bajor.github.io/unpolar/>). Record release identity, actual Apple
+   `verify-website-sync`) to `github.com/bajor/unpolar-website`
+   (<https://bajor.github.io/unpolar-website/>). Record release identity, actual Apple
    Beta App Review and TestFlight invitation state, active invitation URLs,
    supported configuration and follow-up ownership. Provide the user the real
    outcome and URLs.
@@ -52,7 +52,7 @@ external beta release rather than App Store submission
 Match published identifiers/digests to task 064, confirm the authorized
 TestFlight external beta and Beta App Review state using the authoritative App
 Store Connect / TestFlight workflow, verify the live website invitation links on
-`https://bajor.github.io/unpolar/` (`/beta/` and `/pl/beta/`), and verify the
+`https://bajor.github.io/unpolar-website/` (`/beta/` and `/pl/beta/`), and verify the
 released TestFlight install on `floor-mobile` + `floor-mac` when available. Keep
 private credentials and review access details outside public records.
 

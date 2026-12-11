@@ -1,7 +1,7 @@
 ---
 id: "020a"
 trail: C
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["019", "017a"]
 status: Planned
 ---
@@ -28,7 +28,7 @@ status: Planned
    battery runs in `079`), test catalog/manifest (`"manifest_version": 3`,
    `"permissions": ["nativeMessaging", "storage", "tabs"]`, `"background": { "scripts": ["background.js"], "persistent": false }`,
    a Debug/Test-only launch-argument App Group temp-directory override for unsigned macOS XCUITest on hosted
-   `macos-26-medium`, and a Debug/Test-only exception
+   `macos-26`, and a Debug/Test-only exception
    for `http://127.0.0.1/*` in `SITE-01`, which enforces HTTPS-only in Release)
    and synthetic pages. Verify that Safari's one-time loopback permission
    persists across repeated test runs (`017a`). Reuse native

@@ -1,7 +1,7 @@
 ---
 id: "061a"
 trail: H
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["072a", "P16", "041", "045a"]
 status: Planned
 ---
@@ -52,7 +52,7 @@ already holds for the release, so it cannot state something the app does not.
      words a data rule again; it links to the policy section instead.
    - **Licenses:** Apache-2.0 for the code, the generated Acknowledgements,
      and for each bundled model its license, attribution, source (upstream
-     repository and revision, or the `et/unpolar/unpolar-inference` tag that
+     repository and revision, or the `github.com/bajor/unpolar-inference` tag that
      derived `pico-t` in R1) and SHA-256, read from `perf/bundled-models.lock.json`
      and task `P16`'s release manifest generator.
    - **Beta / Join the beta (`/beta/` + home-page link):** plain-language R1
@@ -72,15 +72,15 @@ already holds for the release, so it cannot state something the app does not.
    address for security purposes **[verified 2026-12-01 UTC]**
    ([GitHub Pages documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages#data-collection)).
 4. **[user requirement, 2026-12-01 UTC]** The live host target is GitHub Pages:
-   the public repository `github.com/bajor/unpolar`, served at
-   <https://bajor.github.io/unpolar/> ([section 5.1](../../05-monorepo.md#51-repository-set)).
-   In this task, keep the built site inside `et/unpolar/unpolar` (`tools/repo
+   the public repository `github.com/bajor/unpolar-website`, served at
+   <https://bajor.github.io/unpolar-website/> ([section 5.1](../../05-monorepo.md#51-repository-set)).
+   In this task, keep the built site inside `github.com/bajor/unpolar` (`tools/repo
    website` and `make check-website`, `WEB-01`), leaving legacy JS/Playwright
-   cleanup and sync-guard installation on `github.com/bajor/unpolar` to `061c`,
+   cleanup and sync-guard installation on `github.com/bajor/unpolar-website` to `061c`,
    Polish translations + `basal` credits to `061d`, and the first live push
-   of the finished styled site to `github.com/bajor/unpolar` `main` to task
+   of the finished styled site to `github.com/bajor/unpolar-website` `main` to task
    `061b` once `P11`'s generated CSS tokens are included so
-   `github.com/bajor/unpolar`'s `make check` (`check_style.py`) passes on
+   `github.com/bajor/unpolar-website`'s `make check` (`check_style.py`) passes on
    the first published commit. Task 062 uses the site's Privacy Policy page as
    the public privacy-policy URL.
 

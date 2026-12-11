@@ -1,7 +1,7 @@
 ---
 id: "013"
 trail: B
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["012"]
 status: Planned
 ---
@@ -13,8 +13,8 @@ status: Planned
 
 - [Agent protocol](../agent-protocol.md)
 - [Protected paths](../../20-enforcement.md#204-protected-paths)
-- [Policy block](../../24-buildkite-automation.md#244-protected-path-block)
-- [Entire integration](../../24-buildkite-automation.md#247-entire-integration)
+- [Policy block](../../24-github-actions-automation.md#244-protected-path-gate)
+- [Entire integration](../../24-github-actions-automation.md#247-github-rulesets-and-entire-integration-ghbajor)
 
 ## Deliver
 

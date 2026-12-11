@@ -1,7 +1,7 @@
 ---
 id: "066h"
 trail: I
-repository: et/unpolar/unpolar-training
+repository: github.com/bajor/unpolar-training
 depends_on: ["066b-bdd", "P01a-bdd", "P2-01-bdd"]
 status: Deferred
 tier: Premium
@@ -64,7 +64,7 @@ this one.
    the report's Path names the pinned range.
 5. Add `make check-perf-reports`, which runs `unpolar-performance`'s `scripts/check_reports.py
    --covers unpolar-training <HEAD> --source .`, to this repository's pre-push
-   hook, never to its Buildkite build, which has no checkout of that repository. Run it
+   hook, never to its GitHub Actions run, which has no checkout of that repository. Run it
    under the stage-T rules of [section
    20.7](../../20-enforcement.md#207-the-training-repository).
 

@@ -1,36 +1,36 @@
 ---
 id: "P16"
 trail: P
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["P15"]
 status: Planned
 ---
 # P16. Assemble each release from component versions and changelogs
 
 **[user requirement, 2026-11-18; amended 2026-12-06 by ADR-0055, 2026-12-09 by ADR-0064, and 2026-12-10 by ADR-0068]**
-Assemble each R1 release from all changed components in `et/unpolar/unpolar`,
-the pinned `@unpolar/sites` release (`github.com/bajor/unpolar-site-releases`)
-from `et/unpolar/unpolar-sites`, and the pinned `DecisionKit` release from
-`et/unpolar/unpolar-inference`. List their versions and artifacts in one
+Assemble each R1 release from all changed components in `github.com/bajor/unpolar`,
+the pinned `@unpolar/sites` release (`github.com/bajor/unpolar-sites`)
+from `github.com/bajor/unpolar-sites`, and the pinned `DecisionKit` release from
+`github.com/bajor/unpolar-inference`. List their versions and artifacts in one
 release manifest and combine their changelog entries into the release notes.
 (Training pipeline entries enter only in R2+.)
 
 ## Read first
 
 - [Agent protocol](../agent-protocol.md)
-- [Release payload](../../24-buildkite-automation.md#241-pipelines)
+- [Release payload](../../24-github-actions-automation.md#241-workflows)
 - [Versions](../../11-versioning-architecture.md)
 - [Release evidence](../../22-apple-verification.md#225-release-evidence-and-acceptance)
 
 ## Dependencies
 
 - P07: component changelogs and their format.
-- P15: passing PR and Buildkite evidence gates.
+- P15: passing PR and GitHub Actions evidence gates.
 
 ## Deliver
 
 1. Use the component version rule next to the changelog format in
-   `et/unpolar/unpolar-architecture`'s
+   `github.com/bajor/unpolar-architecture`'s
    [Versions](../../11-versioning-architecture.md) (synced read-only under
    `docs/architecture/11-versioning-architecture.md`; update
    `unpolar-architecture` and `architecture.lock.json` first if any rule needs
@@ -42,7 +42,7 @@ release manifest and combine their changelog entries into the release notes.
    release, and every artifact with its SHA-256. The manifest also records the
    DecisionKit tag and model import contract `VERSION`, the pinned
    `@unpolar/sites` release tag, source commit, `SitePlugin` `VERSION`, and
-   tarball SHA-256 (`github.com/bajor/unpolar-site-releases`), and the source of each
+   tarball SHA-256 (`github.com/bajor/unpolar-sites`), and the source of each
    bundled model artifact: the inference-repository tag that produced R1
    `pico-t` (card 071,
    [ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)), or the

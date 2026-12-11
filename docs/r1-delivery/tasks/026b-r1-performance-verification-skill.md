@@ -1,7 +1,7 @@
 ---
 id: "026b"
 trail: P
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: []
 status: Merged
 merged_into: "P09"

@@ -1,7 +1,7 @@
 ---
 id: "009"
 trail: B
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["008"]
 status: Planned
 ---
@@ -13,7 +13,7 @@ status: Planned
 
 - [Agent protocol](../agent-protocol.md)
 - [Affected closure](../../05-monorepo.md#55-affected-closure)
-- [CI selection](../../24-buildkite-automation.md#242-how-selection-works)
+- [CI selection](../../24-github-actions-automation.md#242-how-selection-works)
 
 ## Deliver
 

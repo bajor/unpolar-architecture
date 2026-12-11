@@ -1,7 +1,7 @@
 ---
 id: "026c"
 trail: A
-repository: et/unpolar/unpolar-architecture
+repository: github.com/bajor/unpolar-architecture
 depends_on: ["005"]
 owner_gate: true
 status: Planned
@@ -12,7 +12,7 @@ status: Planned
 locked R1 character/byte storage bounds (`storage_char_limit: 1200`,
 `item_text_byte_cap: 2400`) and the EN/PL starter filter templates
 ([section 30.7](../../30-inference-placement.md#307-fitness-for-the-task)) in
-`et/unpolar/unpolar-architecture` before `008` syncs `architecture.lock.json`
+`github.com/bajor/unpolar-architecture` before `008` syncs `architecture.lock.json`
 into the product repository. Redaction budget and fail-closed timeout are
 deferred to R2+ Premium collection.
 
@@ -61,7 +61,7 @@ paired with `PromptFitPort` validation at filter save
 
 Run `verify-unpolar-architecture` (`links`, `specs`, `dag`, `r1-walls`). Every
 recorded value carries its measurement citation and owner approval in
-`et/unpolar/unpolar-architecture`.
+`github.com/bajor/unpolar-architecture`.
 
 ## Stop conditions
 

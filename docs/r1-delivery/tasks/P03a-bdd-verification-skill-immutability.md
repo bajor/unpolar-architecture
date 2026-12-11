@@ -1,7 +1,7 @@
 ---
 id: "P03a-bdd"
 trail: P
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: []
 verifies: "P03a"
 status: Merged
@@ -13,7 +13,7 @@ merged_into: "P03a"
 
 **[user requirement, 2026-11-29 UTC; amended 2026-12-09 by ADR-0064]** Verify with
 behavioral tests that [P03a](P03a-verification-skill-immutability.md) protects
-verification skills via Buildkite `POL-01` maintainer approval (`policy-gate`)
+verification skills via GitHub Actions `POL-01` maintainer approval (`policy-gate`)
 over `verification_skills` and `skills.lock.json` without blocking local
 `pre-commit`, under the [inline test protocol](../bdd-follow-ups.md).
 
@@ -25,14 +25,14 @@ over `verification_skills` and `skills.lock.json` without blocking local
 
 ## Execution order
 
-Runs directly with `P03a` in `et/unpolar/unpolar` ([order](../bdd-follow-ups.md#order-and-execution)).
+Runs directly with `P03a` in `github.com/bajor/unpolar` ([order](../bdd-follow-ups.md#order-and-execution)).
 
 ## Behavior checks
 
 Every behavioral check carries `@task-P03a`.
 
 - **B1.** Given a branch that edits one line of an existing verification
-  skill together with a product file, when Buildkite `policy-gate` runs, then
+  skill together with a product file, when GitHub Actions `policy-gate` runs, then
   `POL-01` blocks the build for maintainer approval while local `pre-commit`
   accepts the commit (`ADR-0064`).
 - **B2.** Given a skill deletion or rename (alone or alongside a product file),

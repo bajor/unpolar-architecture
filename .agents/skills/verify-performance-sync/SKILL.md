@@ -5,7 +5,7 @@ description: Verify before pushing unpolar-architecture that github.com/bajor/un
 
 # Verify performance sync (`unpolar-performance`)
 
-Mandatory pre-push verification skill for `et/unpolar/unpolar-architecture`.
+Mandatory pre-push verification skill for `github.com/bajor/unpolar-architecture`.
 Ensures that whenever a commit or working-tree edit touches performance limits,
 budgets, measurements, experiments, ADRs, or optimization cards, the sibling
 website repository `github.com/bajor/unpolar-performance` is updated via its

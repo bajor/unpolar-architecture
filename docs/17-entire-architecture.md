@@ -4,10 +4,12 @@ status: Proposed
 ---
 # 17. Entire provenance and verification evidence
 
-**[design choice]** Entire records intent, checkpoints, Trails and review. It is
-provenance, not proof of software correctness. Only executed Buildkite checks
-and recorded observations satisfy verification requirements. An Entire
-checkpoint ID or transcript contains development history, not a test pass.
+**[design choice, amended by [ADR-0070](adr/0070-github-hosting-and-github-actions-cicd.md)]**
+Entire records intent, checkpoints, Trails (`--project gh/bajor`), and review.
+It is provenance, not proof of software correctness. Only executed GitHub
+Actions checks and recorded observations satisfy verification requirements. An
+Entire checkpoint ID or transcript contains development history, not a test
+pass.
 
 ## Settings to preserve
 
@@ -24,16 +26,16 @@ Legend: --> traceable reference, not proof of correctness
 
 [requirement] --> [contract] --> [feature implementation + local map/skill]
                                       |
-                          [executed Buildkite checks]
+                          [executed GitHub Actions checks]
                                       |
-                 [Buildkite artifacts: xcresult, perf results, traces]
+               [GitHub Actions artifacts: xcresult, perf, traces]
                                       |
                          [independent review + findings]
                                       |
                      [current-revision human merge decision]
 ```
 
-Every feature change links its REQ IDs, the Buildkite build for its head
+Every feature change links its REQ IDs, the GitHub Actions run for its head
 commit, perf or debugging artifacts where applicable, review findings and the
 human merge decision. CI uses synthetic fixtures only, so artifacts hold no
 user content.
@@ -49,10 +51,12 @@ The rules below are the ones that concern Entire:
    operation.
 2. **Recorded intent.** Retrieve it with scoped search and Graph. Cloud search
    may lack private or unuploaded history; report missing coverage explicitly.
-3. **Trails.** Reuse the trail that already holds an intent. Cross-repository
-   work uses separate branch changes. Infrastructure hosted on GitHub keeps its
-   GitHub PRs and may be linked by provenance without changing its canonical
-   origin.
+3. **Trails (`--project gh/bajor`).** Reuse the trail that already holds an
+   intent. Cross-repository work uses separate branch changes across
+   `github.com/bajor/*` repositories. GitHub-backed trails use GitHub Actions
+   checks and GitHub Branch Rulesets as merge authority; do not pass
+   `--delete-branch` or `--no-delete-branch` to `entire trail merge` (GitHub's
+   `delete_branch_on_merge` handles branch cleanup).
 4. **Checkpoints.** Commits capture the session automatically. No manual
    checkpoint creation or automatic transcript push is authorized.
 5. **Publication.** Publish commits with the host's workflow, update the trail
@@ -85,8 +89,8 @@ An evaluation returns file and line, the violated rule, the concrete failure
 and a fix or evidence request. Evaluations are advisory supplements to the
 deterministic mandatory gates, not a replacement for them.
 
-Buildkite integration and its preview limits are in
-[section 24.7](24-buildkite-automation.md#247-entire-integration).
+GitHub Rulesets and Entire integration details are in
+[section 24.7](24-github-actions-automation.md#247-github-rulesets-and-entire-integration-ghbajor).
 
 **Acceptance:** an independent reviewer can follow every required artifact and
 verify executed outcomes for the exact candidate. Missing evidence, inaccessible

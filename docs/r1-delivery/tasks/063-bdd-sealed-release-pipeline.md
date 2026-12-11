@@ -1,7 +1,7 @@
 ---
 id: "063-bdd"
 trail: H
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: []
 verifies: "063"
 status: Merged
@@ -24,7 +24,7 @@ task 017c's isolated release worker is a precondition for release runs.
 - [Inline test protocol](../bdd-follow-ups.md)
 - [Task 063](063-sealed-release-pipeline.md) and the sources its Read first
   lists
-- [Release payload](../../24-buildkite-automation.md#241-pipelines)
+- [Release payload](../../24-github-actions-automation.md#241-workflows)
 
 ## Behavior checks
 
@@ -58,7 +58,7 @@ Every behavioral check carries `@task-063`; B4 also carries
 
 ## Architecture checks
 
-- **A1.** Given the repository's `.buildkite/` pipeline files, when they are
+- **A1.** Given the repository's `.github/workflows/` pipeline files, when they are
   listed, then R1 release validation runs inside task P17's
   `unpolar-ios-delivery` and `unpolar-macos-delivery` pipelines, includes every
   required R1 Stage-`R` gate from `docs/architecture/20-enforcement.md`
@@ -87,7 +87,7 @@ On disposable branches:
 
 - Omit any required Stage-`R` gate (`APP-01`, `LEGAL-01`, `WEB-01`, `LIC-01`,
   `MODEL-04`/`05`/`08`, `DEC-02`, `BUDGET-03`/`04`, `TOK-01`, `PERF-01`/`02`/`10`)
-  from `.buildkite/release.yml`: A1 fails.
+  from `.github/workflows/release.yml`: A1 fails.
 
 ## Acceptance
 

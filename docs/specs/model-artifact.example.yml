@@ -1,91 +1,160 @@
+# Reference GitHub Actions Model Artifact workflow for github.com/bajor/unpolar (R2+).
+name: Model Artifact
+
+on:
+  workflow_dispatch:
+    inputs:
+      model_release_url:
+        type: string
+        required: true
+      model_release_sha256:
+        type: string
+        required: true
+      model_profile:
+        type: choice
+        required: true
+        options:
+          - ios-decision
+          - macos-decision
+
+permissions:
+  contents: read
+
 env:
   UNPOLAR_TIER: model-artifact
   UNPOLAR_RELEASE: R2
+  MODEL_RELEASE_URL: ${{ inputs.model_release_url }}
+  MODEL_RELEASE_SHA256: ${{ inputs.model_release_sha256 }}
+  MODEL_PROFILE: ${{ inputs.model_profile }}
 
-agents:
-  queue: macos-26-medium
-
-steps:
-  # R2 signed release fetch (MODEL-06, section 32.4) uses --release-url + Ed25519 trust-scope; R1 bundled fetch (071a) uses --from-lock perf/bundled-models.lock.json (SHA-256 + LIC-01).
-  - label: ":inbox_tray: authenticate public release before parsing models"
-    key: fetch
-    command: tools/repo fetch-artifact --release-url "$$MODEL_RELEASE_URL" --release-sha256 "$$MODEL_RELEASE_SHA256" --trust-scope project --profile "$$MODEL_PROFILE" --out build/candidate && buildkite-agent artifact upload "build/candidate/**/*"
-    timeout_in_minutes: 20
-
-  - label: ":clipboard: MODEL-01, MODEL-04, MEAS-01, DEC-02, BUDGET-03 and LIC-01 on the manifest, through the pinned decisions check"
-    key: manifest
-    depends_on: fetch
-    command: buildkite-agent artifact download "build/candidate/**/*" . && make check-models CANDIDATE=build/candidate && make check-licenses CANDIDATE=build/candidate
-    timeout_in_minutes: 10
-
-  - label: ":1234: MODEL-05, TOK-01 and load increment on hosted macOS (ios-decision)"
-    key: host-validity
-    if: build.env("MODEL_PROFILE") == "ios-decision"
-    depends_on: manifest
-    command: buildkite-agent artifact download "build/candidate/**/*" . && make check-artifact PROFILE="$$MODEL_PROFILE" ARTIFACT=build/candidate
-    timeout_in_minutes: 30
-    artifact_paths: "build/perf/host/**/*"
-
-  - label: ":1234: MODEL-05, DEC-01, TOK-01 and load increment on bare-metal floor Mac (macos-decision)"
-    key: host-validity-macos-metal
-    if: build.env("MODEL_PROFILE") == "macos-decision"
-    depends_on: manifest
-    command: buildkite-agent artifact download "build/candidate/**/*" . && make check-artifact PROFILE="$$MODEL_PROFILE" ARTIFACT=build/candidate && make check-conformance ARTIFACT=build/candidate
-    agents:
-      queue: device-lab
-      device: floor-mac
-    concurrency: 1
-    concurrency_group: unpolar/device-lab/floor-mac
-    timeout_in_minutes: 30
-    artifact_paths: "build/perf/host/**/*"
-
-  - group: ":iphone: device validation"
-    key: devices
-    depends_on:
-      - host-validity
-      - host-validity-macos-metal
+jobs:
+  fetch:
+    name: "authenticate public release before parsing models (MODEL-06)"
+    runs-on: macos-26
+    timeout-minutes: 20
     steps:
-      # ADR-0065: one required mobile floor device (floor-ipad or floor-iphone,
-      # routed via agent tag device=floor-mobile) for ios-decision.
-      - label: "floor mobile (iPad or iPhone): PERF-01 and MODEL-05, 3 fresh-process runs"
-        if: build.env("MODEL_PROFILE") == "ios-decision"
-        command: buildkite-agent artifact download "build/candidate/**/*" . && make perf-engine DEVICE_CLASS=floor-mobile RUNS=3 ARTIFACT=build/candidate
-        agents:
-          queue: device-lab
-          device: floor-mobile
-        concurrency: 1
-        concurrency_group: unpolar/device-lab/floor-mobile
-        timeout_in_minutes: 60
-        artifact_paths: "build/perf/floor-mobile/**/*"
-      - label: "floor Mac: PERF-01 and MODEL-05, 3 fresh-process runs"
-        if: build.env("MODEL_PROFILE") == "macos-decision"
-        command: buildkite-agent artifact download "build/candidate/**/*" . && make perf-engine DEVICE_CLASS=floor-mac RUNS=3 ARTIFACT=build/candidate
-        agents:
-          queue: device-lab
-          device: floor-mac
-        concurrency: 1
-        concurrency_group: unpolar/device-lab/floor-mac
-        timeout_in_minutes: 60
-        artifact_paths: "build/perf/floor-mac/**/*"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - run: tools/repo fetch-artifact --release-url "$MODEL_RELEASE_URL" --release-sha256 "$MODEL_RELEASE_SHA256" --trust-scope project --profile "$MODEL_PROFILE" --out build/candidate
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: model-candidate-${{ github.run_id }}
+          path: build/candidate/**/*
 
-  - label: ":bar_chart: candidate summary against the active model"
-    key: summary
-    depends_on:
-      - devices
-    command: buildkite-agent artifact download "build/perf/**/*" . && make perf-summary TIER=model-artifact BASELINE=active-model && buildkite-agent annotate --context model-candidate < build/perf/summary.md
-    agents:
-      queue: linux-small
-    timeout_in_minutes: 10
+  manifest:
+    name: "MODEL-01, MODEL-04, MEAS-01, DEC-02, BUDGET-03 and LIC-01"
+    needs: [fetch]
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: model-candidate-${{ github.run_id }}
+          path: build/candidate
+      - run: make check-models CANDIDATE=build/candidate && make check-licenses CANDIDATE=build/candidate
 
-  - block: ":white_check_mark: Approve this artifact for the release manifest"
-    key: approve
-    depends_on: summary
-    allowed_teams:
-      - maintainers
+  host-validity-ios:
+    name: "MODEL-05, TOK-01 and load increment on hosted macOS (ios-decision)"
+    needs: [manifest]
+    if: inputs.model_profile == 'ios-decision'
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: model-candidate-${{ github.run_id }}
+          path: build/candidate
+      - run: make check-artifact PROFILE="$MODEL_PROFILE" ARTIFACT=build/candidate
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: model-perf-host-${{ github.run_id }}
+          path: build/perf/host/**/*
 
-  - label: ":memo: open the protected manifest change"
-    depends_on: approve
-    command: tools/repo propose-artifact --sha256 "$$MODEL_RELEASE_SHA256" --profile "$$MODEL_PROFILE"
-    agents:
-      queue: linux-small
-    timeout_in_minutes: 10
+  host-validity-macos-metal:
+    name: "MODEL-05, DEC-01, TOK-01 and load increment on bare-metal floor Mac (macos-decision)"
+    needs: [manifest]
+    if: inputs.model_profile == 'macos-decision'
+    runs-on: [self-hosted, macOS, ARM64, device-lab, floor-mac]
+    concurrency:
+      group: device-lab-floor-mac
+      cancel-in-progress: false
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: model-candidate-${{ github.run_id }}
+          path: build/candidate
+      - run: tools/device-lock acquire --device floor-mac -- sh -c 'make check-artifact PROFILE="$MODEL_PROFILE" ARTIFACT=build/candidate && make check-conformance ARTIFACT=build/candidate'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: model-perf-host-${{ github.run_id }}
+          path: build/perf/host/**/*
+
+  device-ios:
+    name: "floor mobile (iPad Air M3): PERF-01 and MODEL-05, 3 fresh-process runs"
+    needs: [host-validity-ios]
+    if: inputs.model_profile == 'ios-decision'
+    runs-on: [self-hosted, macOS, ARM64, device-lab, floor-mobile]
+    concurrency:
+      group: device-lab-floor-mobile
+      cancel-in-progress: false
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: model-candidate-${{ github.run_id }}
+          path: build/candidate
+      - run: tools/device-lock acquire --device floor-mobile -- sh -c 'make perf-engine DEVICE_CLASS=floor-mobile RUNS=3 ARTIFACT=build/candidate'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: model-perf-floor-mobile-${{ github.run_id }}
+          path: build/perf/floor-mobile/**/*
+
+  device-macos:
+    name: "floor Mac: PERF-01 and MODEL-05, 3 fresh-process runs"
+    needs: [host-validity-macos-metal]
+    if: inputs.model_profile == 'macos-decision'
+    runs-on: [self-hosted, macOS, ARM64, device-lab, floor-mac]
+    concurrency:
+      group: device-lab-floor-mac
+      cancel-in-progress: false
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: model-candidate-${{ github.run_id }}
+          path: build/candidate
+      - run: tools/device-lock acquire --device floor-mac -- sh -c 'make perf-engine DEVICE_CLASS=floor-mac RUNS=3 ARTIFACT=build/candidate'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: model-perf-floor-mac-${{ github.run_id }}
+          path: build/perf/floor-mac/**/*
+
+  summary:
+    name: "candidate summary against the active model"
+    needs: [device-ios, device-macos]
+    if: ${{ !failure() && !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: "model-perf-*-${{ github.run_id }}"
+          path: build/perf
+          merge-multiple: true
+      - run: make perf-summary TIER=model-artifact BASELINE=active-model && cat build/perf/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+  propose-manifest:
+    name: "open the protected manifest change after maintainer approval"
+    needs: [summary]
+    runs-on: ubuntu-latest
+    environment: protected-paths
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - run: tools/repo propose-artifact --sha256 "$MODEL_RELEASE_SHA256" --profile "$MODEL_PROFILE"

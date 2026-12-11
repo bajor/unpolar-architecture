@@ -31,7 +31,7 @@
 ## How to get to it (user POV)
 
 An engineer reading `docs/specs/` copies or validates schemas, budgets, module
-ownership maps, and Buildkite pipeline examples with zero parse failures and
+ownership maps, and GitHub Actions workflow examples with zero parse failures and
 can trace every `REQ-*` ID directly to its single home in `docs/02`.
 
 ## Driving it with `verify_architecture.py`
@@ -40,9 +40,11 @@ can trace every `REQ-*` ID directly to its single home in `docs/02`.
 python3 .agents/skills/verify-unpolar-architecture/scripts/verify_architecture.py specs
 ```
 
-When Buildkite MCP `validate_pipeline` is available in the session, also run it
-against `docs/specs/release.example.yml` and `docs/specs/steps.example.yml`
-before pushing.
+When `actionlint` is installed locally, also run it against
+`docs/specs/ci.example.yml`, `docs/specs/sites-ci.example.yml`,
+`docs/specs/nightly.example.yml`, `docs/specs/release.example.yml`, and
+`docs/specs/model-artifact.example.yml` before pushing (CI runs `actionlint`
+unconditionally).
 
 ## Gotchas
 

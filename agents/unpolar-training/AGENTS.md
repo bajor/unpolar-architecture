@@ -1,8 +1,8 @@
-# AGENTS.md: et/unpolar/unpolar-training
+# AGENTS.md: github.com/bajor/unpolar-training
 
 **Deferred, 2026-12-06.** This repository is not created before the
 owner's talk in June 2027; the trim that produces the R1 iOS default runs in
-`et/unpolar/unpolar-inference` instead (architecture ADR-0055).
+`github.com/bajor/unpolar-inference` instead (architecture ADR-0055).
 
 This repository is the open-source training framework, `local-training`
 (architecture sections 8.8, 8.10 and 8.11, ADR-0036): clustering of collected
@@ -83,7 +83,7 @@ app needs neither this framework nor its reports.
   bill, and respect the GPU-hour budget. `local-training` never imports
   `ops`. Publish from the Mac after `check`, and run the `measure` whose
   record a release carries on the Mac, never on a pod.
-- `check` runs `decisions check` from `et/unpolar/unpolar-inference`, built
+- `check` runs `decisions check` from `github.com/bajor/unpolar-inference`, built
   from the tag recorded in `model-import.lock.json` (ADR-0037); never
   reimplement a check, loosen the pinned contract or make app import depend on
   this CLI or its report (TOOL-01, MODEL-08).

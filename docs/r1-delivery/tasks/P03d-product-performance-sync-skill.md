@@ -1,7 +1,7 @@
 ---
 id: "P03d"
 trail: P
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["P03a", "P01a"]
 status: Planned
 ---
@@ -15,7 +15,7 @@ working-tree change touches performance-related files, the agent must verify
 that `github.com/bajor/unpolar-performance` is in sync and update it before
 pushing.
 
-**[design choice]** Runs in `et/unpolar/unpolar` right after `P03a` (skill immutability
+**[design choice]** Runs in `github.com/bajor/unpolar` right after `P03a` (skill immutability
 and `verification_skills` registration under `POL-01`) and Day-1 `P01a` (so
 `unpolar-performance/data/meta.json` `source_commits` schema exists before
 `008`/`018` touch performance paths), wired into hooks by `P14` and gating `007`/`008` downstream product code (`HANDOFF.md` anti-drift priority).
@@ -32,7 +32,7 @@ and `verification_skills` registration under `POL-01`) and Day-1 `P01a` (so
 
 ## Deliver
 
-1. Create `.agents/skills/verify-performance-sync/` inside `et/unpolar/unpolar`
+1. Create `.agents/skills/verify-performance-sync/` inside `github.com/bajor/unpolar`
    (following `create-verification-skill` with `SKILL.md` sections `Launch`,
    `Doctor`, `Drive`, `Evidence`, `Cleanup`, `Helpers`; 4-H2 `features/*.md`;
    and `scripts/verify_performance_sync.py`):
@@ -71,7 +71,7 @@ and `verification_skills` registration under `POL-01`) and Day-1 `P01a` (so
 2. Register `.agents/skills/verify-performance-sync/SKILL.md` in the protected
    `verification_skills` registry (`SKL-02`, protected by `POL-01` from `P03a`)
    and in `local_skills` inside `skills.lock.json`.
-3. Update root `AGENTS.md` in `et/unpolar/unpolar` (`## Before you say you are
+3. Update root `AGENTS.md` in `github.com/bajor/unpolar` (`## Before you say you are
    done`) to require running `.agents/skills/verify-performance-sync/SKILL.md`
    (`--branch-safe` on feature branches, strict `all` after merge to `main`)
    before pushing, syncing `github.com/bajor/unpolar-performance` post-merge when out of sync.
@@ -102,14 +102,14 @@ On disposable branches:
 
 ## Stop conditions
 
-Do not embed a copy of `unpolar-performance`'s report helpers in `et/unpolar/unpolar`
+Do not embed a copy of `unpolar-performance`'s report helpers in `github.com/bajor/unpolar`
 and never overwrite `unpolar-architecture`'s own skill definition. Never use
 `--no-verify` or ignore a `verify-performance-sync` failure when watched paths
 changed.
 
 ## Acceptance
 
-- A fresh session in `et/unpolar/unpolar` discovers `verify-performance-sync`
+- A fresh session in `github.com/bajor/unpolar` discovers `verify-performance-sync`
   and sees the mandatory pre-push rule in root `AGENTS.md`.
 - Positive run (`PASS`) and disposable negative proof (`FAIL` on seeded
   `perf/budgets.yaml` drift) pass before merge.

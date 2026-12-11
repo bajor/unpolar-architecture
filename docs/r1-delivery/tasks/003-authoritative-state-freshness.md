@@ -1,7 +1,7 @@
 ---
 id: "003"
 trail: A
-repository: et/unpolar/unpolar-architecture
+repository: github.com/bajor/unpolar-architecture
 depends_on: ["001"]
 status: Done
 completed_at: 2026-12-11

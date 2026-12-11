@@ -1,7 +1,7 @@
 ---
 id: "061b-bdd"
 trail: H
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: []
 verifies: "061b"
 status: Merged
@@ -37,7 +37,7 @@ REQ tag.
 - **B4.** Given the popup and the website home page at the largest text
   size, when they are captured, then the text of both scales.
 - **B5.** Given the build task 061a publishes, when `make check` of
-  `github.com/bajor/unpolar` runs on it, then it passes.
+  `github.com/bajor/unpolar-website` runs on it, then it passes.
 
 ## Architecture checks
 

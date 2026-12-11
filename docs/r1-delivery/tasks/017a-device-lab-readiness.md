@@ -1,27 +1,28 @@
 ---
 id: "017a"
 trail: P
-repository: et/unpolar/unpolar-architecture
-depends_on: []
+repository: github.com/bajor/unpolar-architecture
+depends_on: ["M06"]
 owner_gate: true
 status: Planned
 ---
 # 017a. Verify owner-supplied local device-lab and devicectl readiness
 
-**[design choice; amended 2026-12-10 by ADR-0067]** Establish observed
-**local** hardware, OS lockfile, and `devicectl` prerequisites on **Day 1** in
-`et/unpolar/unpolar-architecture` (in parallel with `P00`, `P00a`, `P00b`,
-`P01a`, and `001`) before their first physical consumers (`069p`, `020a`,
-`030`, `023`, `P09`, and via `017b` -> `017c`, `078a`, `079`, `026a`). Self-hosted Buildkite
-qualification never stall on Buildkite agent hosting (`device-lab` moves to
-[task 017b](017b-buildkite-device-lab-workers.md) and isolated `release`
-signing moves to [task 017c](017c-buildkite-release-signing-worker.md)).
+**[design choice; amended by ADR-0067 and ADR-0070]** Establish observed
+**local** hardware, OS lockfile, and `devicectl` prerequisites in
+`github.com/bajor/unpolar-architecture` right after migration `M06` before
+their first physical consumers (`069p`, `020a`,
+`030`, `023`, `P09`, and via `017b` -> `017c`, `078a`, `079`, `026a`). Local
+qualification never stalls on self-hosted GitHub Actions runner setup
+(`device-lab` moves to
+[task 017b](017b-github-actions-device-lab-runners.md) and isolated `release-signing`
+moves to [task 017c](017c-github-actions-release-signing-runner.md)).
 
 ## Read first
 
 - [Agent protocol](../agent-protocol.md)
 - [Required physical devices](../../29-device-performance.md#295-device-coverage)
-- [Queues and isolation](../../24-buildkite-automation.md#243-queues-and-hardware)
+- [Runners and isolation](../../24-github-actions-automation.md#243-runners-and-hardware)
 - [Apple preflight](../../22-apple-verification.md#222-native-preflight-builds-and-result-inspection)
 
 ## Deliver
@@ -38,8 +39,8 @@ signing moves to [task 017c](017c-buildkite-release-signing-worker.md)).
    -showdestinations`, OS/SDK compatibility, pairing, Developer Mode, active
    GUI session, and exclusive per-device OS lockfile scheduling on the lab Mac.
 3. Verify the local pre-publication executor path under the approved agent user,
-   confirming local runs acquire the shared per-device OS lockfile (which Buildkite
-   workers in `017b` will share), unprivileged `IOPSCopyPowerSourcesInfo` +
+   confirming local runs acquire the shared per-device OS lockfile (which GitHub Actions
+   self-hosted runners in `017b` will share), unprivileged `IOPSCopyPowerSourcesInfo` +
    `caffeinate -dimsu` for `floor-mac` battery telemetry (zero `powermetrics` or
    expanded `sudo` permissions), approved kernel/process log collection
    (`ledger_phys_footprint_peak`), an unplugged wireless
@@ -55,8 +56,8 @@ signing moves to [task 017c](017c-buildkite-release-signing-worker.md)).
    (including the Mac Development provisioning profile for `floor-mac`).
 4. Use non-product platform canaries now; task 018 adds runnable app targets,
    task P09 locks the first local physical baseline, task 017b separately
-   qualifies self-hosted Buildkite `device-lab` workers, and task 017c
-   separately qualifies the isolated `release` signing worker.
+   qualifies self-hosted GitHub Actions `device-lab` runners, and task 017c
+   separately qualifies the isolated `release-signing` runner.
    Keep device identifiers and signing identities out of shared evidence.
 
 ## Verification and evidence
@@ -64,8 +65,8 @@ signing moves to [task 017c](017c-buildkite-release-signing-worker.md)).
 Record local `devicectl` and lockfile canary results for both required floor
 devices and demonstrate mutual exclusion between two concurrent local canary
 invocations acquiring the OS lockfile. Missing local access/device rows block
-local physical baselines (`P09`), while Buildkite CI `device-lab` rows live in
-`017b` and release signing-worker rows live in `017c`. No simulator can fill a
+local physical baselines (`P09`), while GitHub Actions `device-lab` rows live in
+`017b` and release signing-runner rows live in `017c`. No simulator can fill a
 required physical row.
 
 ## Stop conditions
@@ -77,9 +78,9 @@ broaden root access, expose signing credentials or change the supported devices.
 
 Accept when both local floor devices (`floor-mobile`, `floor-mac`), local
 development signing, and the shared OS per-device lockfile canary are ready
-for `069p`, `020a`, `030`, `023`, and `P09`. Record any pending Buildkite `device-lab` items
-as delegated to [task 017b](017b-buildkite-device-lab-workers.md) (which gates
+for `069p`, `020a`, `030`, `023`, and `P09`. Record any pending GitHub Actions `device-lab` items
+as delegated to [task 017b](017b-github-actions-device-lab-runners.md) (which gates
 `017c`, `078a`, `079`, and `026a`, not `069p`, `020a`, `030`, `P09`, or `018`), and any pending isolated
-`release` signing items as delegated to
-[task 017c](017c-buildkite-release-signing-worker.md) (which gates `P17` and
+`release-signing` items as delegated to
+[task 017c](017c-github-actions-release-signing-runner.md) (which gates `P17` and
 `063`).

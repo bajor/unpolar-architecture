@@ -1,7 +1,7 @@
 ---
 id: "O03"
 trail: O
-repository: et/unpolar/unpolar-inference
+repository: github.com/bajor/unpolar-inference
 depends_on: ["O02"]
 status: Planned
 week: "T07, 2027-01-18"

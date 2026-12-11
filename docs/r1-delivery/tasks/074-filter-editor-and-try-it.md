@@ -1,7 +1,7 @@
 ---
 id: "074"
 trail: I
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["073", "041a"]
 status: Planned
 ---

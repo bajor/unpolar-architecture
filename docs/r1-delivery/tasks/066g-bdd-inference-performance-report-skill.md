@@ -1,7 +1,7 @@
 ---
 id: "066g-bdd"
 trail: I
-repository: et/unpolar/unpolar-inference
+repository: github.com/bajor/unpolar-inference
 depends_on: []
 verifies: "066g"
 status: Merged
@@ -28,7 +28,7 @@ ordinary local `pre-push` pushes, under the
 
 Every behavioral check carries `@task-066g`; B1 to B7 and A3 also carry
 `@agent`, because they need the `unpolar-performance` checkout that a local session has and
-the Buildkite build does not.
+the GitHub Actions run does not.
 
 - **B1.** Given a pushed commit with no report for `unpolar-inference`,
   when advisory `make check-perf-reports` runs, then `PERF-12` fails naming
@@ -57,7 +57,7 @@ the Buildkite build does not.
 - **A1.** Given this repository's tree, when it is searched, then it holds
   no copy of `unpolar-performance`'s helpers, and the skill calls them with
   `--repo unpolar-inference`.
-- **A2.** Given this repository's Buildkite pipeline, when it is read, then
+- **A2.** Given this repository's GitHub Actions workflow, when it is read, then
   no step runs `check-perf-reports`.
 - **A3.** Given a fresh session in this repository, when it lists its
   skills, then it discovers `perf-report` (`@agent`).

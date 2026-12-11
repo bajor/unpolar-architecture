@@ -1,7 +1,7 @@
 ---
 id: "036-bdd"
 trail: D
-repository: et/unpolar/unpolar-premium
+repository: github.com/bajor/unpolar-premium
 depends_on: ["036"]
 verifies: "036"
 status: Deferred
@@ -80,5 +80,5 @@ On disposable branches:
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
 B8, A1 to A3 and the deviations above. The scenarios observe reachability
 through the store and its files, not physical erasure from flash or backups.
-Only the Buildkite build shows the FORM-01 and MUT-01 runs on the merge
+Only the GitHub Actions run shows the FORM-01 and MUT-01 runs on the merge
 commit, so the handoff records that run once.

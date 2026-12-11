@@ -1,7 +1,7 @@
 ---
 id: "071-bdd"
 trail: I
-repository: et/unpolar/unpolar-inference
+repository: github.com/bajor/unpolar-inference
 depends_on: []
 verifies: "071"
 status: Merged
@@ -16,7 +16,7 @@ merged_into: "071"
 published weights using the corpus-free Polish+English balanced BPE trim
 (`<= 600 MB`, 40,000 tokens), ships both `MODEL-05` numbers without labeling
 corpus divergence within tolerance, and publishes `pico-t` + derivation record
-to GitHub Releases (`github.com/bajor/unpolar-inference-releases`, with zero
+to GitHub Releases (`github.com/bajor/unpolar-inference`, with zero
 Hugging Face upload in R1) alongside `fetch-model`, under the
 [inline test protocol](../bdd-follow-ups.md).
 
@@ -49,7 +49,7 @@ Every behavioral check carries `@task-071`; B1 to B3 also carry `@REQ-ONE-TRAINI
   local `decisions check`, then the trimmed tokenizer's IDs agree between
   Swift and Python, and every option code is one token of it.
 - **B6.** Given `fetch-model`, the published GitHub Release asset for `pico-t`
-  on `github.com/bajor/unpolar-inference-releases` + SHA-256 digest, and the
+  on `github.com/bajor/unpolar-inference` + SHA-256 digest, and the
   read-only upstream stock `pico` URLs on Hugging Face
   (`Remek/basal-omni-pico` `f5984597` + `Remek/basal-omni-pico-GGUF`
   `f13a8cd5`), when fetched and verified twice, then `fetch-model` returns
@@ -84,5 +84,5 @@ uses stock `pico` weights (`<= 600 MB`, 40,000 balanced EN/PL tokens,
 intentionally differing in merge count and GGUF header byte length from the
 global-rank `M-2026-11-24` 39,433-merge baseline); its digests, `33.7` fit
 re-check, `TOK-01` parity, both `MODEL-05` numbers, and GitHub Release
-`https://` download URL on `github.com/bajor/unpolar-inference-releases` are
+`https://` download URL on `github.com/bajor/unpolar-inference` are
 recorded in the handoff (zero Hugging Face upload in R1).

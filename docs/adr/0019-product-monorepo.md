@@ -34,5 +34,5 @@ training code; nested AGENTS.md files provide them.
 ## Verification
 
 Specification: [section 5](../05-monorepo.md) and
-[section 24](../24-buildkite-automation.md). Gates OWN-01, DEP-01 and GEN-01 in
+[section 24](../24-github-actions-automation.md). Gates OWN-01, DEP-01 and GEN-01 in
 [section 20](../20-enforcement.md). Bootstrap: [section 25](../25-roadmap.md).

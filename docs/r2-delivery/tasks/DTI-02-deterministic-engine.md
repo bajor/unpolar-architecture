@@ -2,7 +2,7 @@
 type: Issue
 id: "DTI-02"
 trail: Determinism
-repository: et/unpolar/unpolar-inference
+repository: github.com/bajor/unpolar-inference
 depends_on: ["DTI-01-bdd"]
 status: Deferred
 tier: Free

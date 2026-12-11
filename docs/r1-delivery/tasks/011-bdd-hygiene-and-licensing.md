@@ -1,7 +1,7 @@
 ---
 id: "011-bdd"
 trail: B
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: []
 verifies: "011"
 status: Merged
@@ -43,7 +43,7 @@ Every behavioral check carries `@task-011`; B3 and B4 also carry
 
 ## Architecture checks
 
-- **A1.** Given the hygiene check, when it runs locally and in the Buildkite
+- **A1.** Given the hygiene check, when it runs locally and in the GitHub Actions
   build, then both run the checks of the same approved shared-plugin tag,
   recorded with its revision.
 - **A2.** Given a diff that edits `licenses.yaml`, when the protected-path

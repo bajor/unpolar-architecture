@@ -1,7 +1,7 @@
 ---
 id: "066i"
 trail: I
-repository: et/unpolar/unpolar-inference
+repository: github.com/bajor/unpolar-inference
 depends_on: ["066c", "P01a"]
 status: Planned
 ---
@@ -14,7 +14,7 @@ running it before every push in root `AGENTS.md`: whenever a commit or local
 diff touches performance-related files, `github.com/bajor/unpolar-performance`
 must be checked and updated if out of sync before pushing.
 
-**[design choice]** Runs in `et/unpolar/unpolar-inference` right after `066c`
+**[design choice]** Runs in `github.com/bajor/unpolar-inference` right after `066c`
 and Day-1 `P01a` (so `unpolar-performance/data/meta.json` `source_commits` schema
 exists before `066a` creates `contract/profiles.yaml`),
 gating `066` and engine development (`HANDOFF.md` anti-drift priority).
@@ -33,7 +33,7 @@ gating `066` and engine development (`HANDOFF.md` anti-drift priority).
 ## Deliver
 
 1. Create `.agents/skills/verify-performance-sync/` inside
-   `et/unpolar/unpolar-inference` (following `create-verification-skill` with
+   `github.com/bajor/unpolar-inference` (following `create-verification-skill` with
    `SKILL.md` sections `Launch`, `Doctor`, `Drive`, `Evidence`, `Cleanup`,
    `Helpers`; 4-H2 `features/*.md`; and `scripts/verify_performance_sync.py`):
    - **Watched performance paths (`PERF_WATCHED_PATHS`):**
@@ -66,7 +66,7 @@ gating `066` and engine development (`HANDOFF.md` anti-drift priority).
      Per `ADR-0064` decision 16 and `066g`, `perf-report` (`PERF-12` /
      `reports/metrics/unpolar-inference.csv`) remains advisory/post-push and
      never blocks pre-push.
-2. Update root `AGENTS.md` in `et/unpolar/unpolar-inference` to mandate running
+2. Update root `AGENTS.md` in `github.com/bajor/unpolar-inference` to mandate running
    `.agents/skills/verify-performance-sync/SKILL.md` (`--branch-safe` on feature
    branches, strict `all` after merge to `main`) before pushing, syncing
    `github.com/bajor/unpolar-performance` post-merge when out of sync.
@@ -105,7 +105,7 @@ helpers from `unpolar-performance`.
 
 ## Acceptance
 
-- A fresh session in `et/unpolar/unpolar-inference` discovers
+- A fresh session in `github.com/bajor/unpolar-inference` discovers
   `verify-performance-sync` and enforces the mandatory pre-push rule in root
   `AGENTS.md`.
 - Positive run (`PASS`) and disposable negative proof (`FAIL` on seeded

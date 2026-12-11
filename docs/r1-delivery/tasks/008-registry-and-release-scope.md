@@ -1,7 +1,7 @@
 ---
 id: "008"
 trail: B
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["P08", "P03d", "P03e", "026c"]
 status: Planned
 ---
@@ -18,7 +18,7 @@ status: Planned
 
 ## Deliver
 
-1. Sync `architecture.lock.json` to the approved `et/unpolar/unpolar-architecture`
+1. Sync `architecture.lock.json` to the approved `github.com/bajor/unpolar-architecture`
    commit from `026c` (`tools/repo sync-architecture`, keeping read-only
    `docs/architecture/` matching the lock under `GEN-01` per
    [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)),
@@ -36,7 +36,7 @@ status: Planned
    ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md),
    [ADR-0058](../../adr/0058-premium-collection-and-training.md),
    [ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md)) and any
-   training module (deferred to R2 `et/unpolar/unpolar-training`,
+   training module (deferred to R2 `github.com/bajor/unpolar-training`,
    [ADR-0036](../../adr/0036-separate-training-repository.md); no training pin
    exists in R1).
 4. Implement `tools/repo check-release` (`REL-01`), initial `make check-repo`

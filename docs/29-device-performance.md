@@ -30,7 +30,7 @@ values with the formula shown, **[design choice]** a recommendation, and
    (29.4, PERF-08).
 4. **Cheapest check first.** Static checks run in pre-commit in seconds,
    deterministic work counts and runtime settings in pre-push, timing on
-   Buildkite hosts, and physical-device measurements last.
+   GitHub Actions hosts, and physical-device measurements last.
 5. **Count work, not only time.** Native messages, classified items, tokens and
    model invocations per fixture are deterministic and catch most algorithmic
    regressions without timing noise.
@@ -159,7 +159,7 @@ measured. The recurrent state for two sequences is 38.5 MiB of that total and
 is fixed by the model's architecture.
 
 Each cap is checked by: MODEL-01 (declared artifact size, pre-commit), MODEL-02
-(actual bytes in the built product, Buildkite), MODEL-03 (the app's
+(actual bytes in the built product, GitHub Actions), MODEL-03 (the app's
 `ArtifactValidation` rejects an oversized tuple before activation), PERF-01
 (kernel peak footprint on device), PERF-03 (ledger) and the runtime governor
 (29.9).
@@ -270,7 +270,7 @@ run unplugged over the local network so charging never skews readings.
 Historical measured identities above are not a current
 connection, OS, signing or worker-readiness check; task 017a qualifies local
 connection, OS, development signing and OS lockfile readiness, while tasks
-017b and 017c qualify Buildkite `device-lab` and isolated `release` signing
+017b and 017c qualify self-hosted GitHub Actions `device-lab` and isolated `release-signing`
 workers ([ADR-0067](adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)). No substitute simulator is introduced.
 
 **Admitted but untested** (accepted by the product owner on 2026-11-12).
@@ -290,17 +290,17 @@ matches the floor devices': it was the same 180 MiB on the 8 GB iPad and the
 |---|---|---|---|
 | Harness `Stop` hook and pre-commit | `make check-fast` | MODEL-01 artifact caps; PERF-03 ledger; PERF-04 script bundle size; PERF-05 hot-path lint | Seconds |
 | Pre-push | `make check` | PERF-06 deterministic work counts; PERF-08 runtime settings inside the measured envelope | Under a minute |
-| Buildkite `main`, `nightly`, `release` & `perf/*` | Affected/full closure | PERF-09 baseline/candidate comparison (`floor-mobile` + `floor-mac`, [ADR-0065](adr/0065-single-mobile-floor-device.md)); never blocking local `pre-push` or docs-only commits ([ADR-0064](adr/0064-architecture-review-hardening.md)) | Measured by workload |
-| Buildkite PR, `linux` and `macos` | Affected modules | MODEL-02 built-product size; MODEL-05 numerical validity of converted models on the host | Minutes |
-| Buildkite Nightly, `macos` | Full closure | PERF-07 host benchmarks against the `main` baseline (R2+ Premium redactor & host checks) | Minutes |
-| Buildkite `device-lab` (`main`, `perf/*`) | Applicable product/perf closure | PERF-09 and PERF-01 / PERF-10 on the two required floor devices (`floor-mobile` + `floor-mac`, [ADR-0065](adr/0065-single-mobile-floor-device.md)) | Measured by workload |
+| GitHub Actions `main`, `nightly`, `release` & `perf/*` | Affected/full closure | PERF-09 baseline/candidate comparison (`floor-mobile` + `floor-mac`, [ADR-0065](adr/0065-single-mobile-floor-device.md)); never blocking local `pre-push` or docs-only commits ([ADR-0064](adr/0064-architecture-review-hardening.md)) | Measured by workload |
+| GitHub Actions PR, `ubuntu-latest` and `macos-26` | Affected modules | MODEL-02 built-product size; MODEL-05 numerical validity of converted models on the host | Minutes |
+| GitHub Actions Nightly, `macos-26` | Full closure | PERF-07 host benchmarks against the `main` baseline (R2+ Premium redactor & host checks) | Minutes |
+| GitHub Actions `device-lab` (`main`, `perf/*`) | Applicable product/perf closure | PERF-09 and PERF-01 / PERF-10 on the two required floor devices (`floor-mobile` + `floor-mac`, [ADR-0065](adr/0065-single-mobile-floor-device.md)) | Measured by workload |
 | Nightly and release | Full matrix | PERF-09; applicable PERF-01, PERF-02, MODEL-05, energy and sustained runs | Hours |
 
 What each gate checks is defined once in the
 [gate catalog](20-enforcement.md#203-gate-catalog). Related homes:
 
 - Pipelines that run these layers, and the candidate-against-baseline table
-  each perf step posts: [section 24](24-buildkite-automation.md#241-pipelines).
+  each perf step posts: [section 24](24-github-actions-automation.md#241-workflows).
 - Skills that agents follow: `perf-check` before finishing a performance-closure change,
   `model-artifact-check` for models, `device-perf` and `handler-limit-probe` on
   the device lab ([section 21.5](21-skills.md#215-application-specific-skills-monorepo-only)).
@@ -409,7 +409,7 @@ publication under 29.8.1). A missing required device row blocks its tier.
 
 | Tier | Trigger | Devices | Checks |
 |---|---|---|---|
-| PR | Applicable product/perf closure ([section 24.2](24-buildkite-automation.md#242-how-selection-works)) | Required floor devices (`floor-mobile` + `floor-mac`, [ADR-0065](adr/0065-single-mobile-floor-device.md)) on `main`, nightly, release and perf/engine branches ([ADR-0064](adr/0064-architecture-review-hardening.md)) | PERF-09; applicable PERF-01 |
+| PR | Applicable product/perf closure ([section 24.2](24-github-actions-automation.md#242-how-selection-works)) | Required floor devices (`floor-mobile` + `floor-mac`, [ADR-0065](adr/0065-single-mobile-floor-device.md)) on `main`, nightly, release and perf/engine branches ([ADR-0064](adr/0064-architecture-review-hardening.md)) | PERF-09; applicable PERF-01 |
 | Nightly | Schedule | Required rows (29.5) | PERF-09; applicable PERF-01, PERF-02, MODEL-05 |
 | Release | Release pipeline | Required rows | PERF-09; applicable PERF-01, PERF-02, MODEL-05, sustained run, human Power Profiler review |
 
@@ -730,7 +730,7 @@ be shown on a local diagnostics screen; they are not uploaded.
 `perf/budgets.yaml` and `perf/memory-ledger.yaml`, and the model caps,
 envelope and engine ledger in the pinned contract's `profiles.yaml`; a model
 one byte over a cap fails MODEL-01 locally,
-MODEL-02 in Buildkite and MODEL-03 in a unit test; a ledger over the cap fails
+MODEL-02 in GitHub Actions and MODEL-03 in a unit test; a ledger over the cap fails
 PERF-03; the load guard refuses the pico load when available memory is below
 1.3 times its load reservation, including the Metal first-use transient, and
 when footprint plus reservation exceeds 730 MB; repacking, Metal on iOS, a

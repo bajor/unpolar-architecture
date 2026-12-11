@@ -1,7 +1,7 @@
 ---
 id: "P12"
 trail: P
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["P10", "P11"]
 status: Planned
 ---
@@ -39,7 +39,7 @@ borders only where spacing leaves grouping unclear. Use the squint test.
    squint test on a blurred copy, where the primary action and groups must stay
    identifiable. Each finding names screenshot, region, criterion and a concrete
    change.
-5. Output one visual report per app attached as Buildkite/trail evidence.
+5. Output one visual report per app attached as GitHub Actions/trail evidence.
 6. Add each skill's path to `verification_skills` (SKL-02, task P03a).
 
 ## Verification and evidence

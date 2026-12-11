@@ -1,7 +1,7 @@
 ---
 id: "048"
 trail: F
-repository: et/unpolar/unpolar-premium
+repository: github.com/bajor/unpolar-premium
 depends_on: ["047-bdd", "P2-01-bdd"]
 status: Deferred
 tier: Premium

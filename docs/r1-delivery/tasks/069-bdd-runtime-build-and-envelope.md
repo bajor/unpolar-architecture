@@ -1,7 +1,7 @@
 ---
 id: "069-bdd"
 trail: I
-repository: et/unpolar/unpolar-inference
+repository: github.com/bajor/unpolar-inference
 depends_on: []
 verifies: "069"
 status: Merged

@@ -1,7 +1,7 @@
 ---
 id: "036d"
 trail: E
-repository: et/unpolar/unpolar-sites
+repository: github.com/bajor/unpolar-sites
 depends_on: ["036a", "P01a"]
 status: Planned
 ---
@@ -16,7 +16,7 @@ extraction bounds (`1200`-char / `2400`-byte `BUDGET-04`), or performance-relate
 manifests, `github.com/bajor/unpolar-performance` must be checked and updated
 post-merge via `refresh-limits` before pushing `main`.
 
-**[design choice]** Runs in `et/unpolar/unpolar-sites` right after `036a` and
+**[design choice]** Runs in `github.com/bajor/unpolar-sites` right after `036a` and
 Day-1 `P01a` (so `unpolar-performance/data/meta.json` `source_commits` schema
 exists), gating `036g` and `045`.
 
@@ -33,7 +33,7 @@ exists), gating `036g` and `045`.
 ## Deliver
 
 1. Create `.agents/skills/verify-performance-sync/` inside
-   `et/unpolar/unpolar-sites` (following `create-verification-skill` with
+   `github.com/bajor/unpolar-sites` (following `create-verification-skill` with
    `SKILL.md` sections `Launch`, `Doctor`, `Drive`, `Evidence`, `Cleanup`,
    `Helpers`; 4-H2 `features/*.md`; and stdlib Python
    `scripts/verify_performance_sync.py`):
@@ -54,9 +54,9 @@ exists), gating `036g` and `045`.
      main`), `pre-push` passes `--branch-safe` (deferring `detect`/`links`/`parity`
      so unmerged feature SHAs are never pinned in `unpolar-performance`); strict
      `all` + `refresh-limits` sync runs immediately after merge to `main`.
-     `et/unpolar/unpolar-sites` writes no `PERF-12` report chain (`P01a`).
+     `github.com/bajor/unpolar-sites` writes no `PERF-12` report chain (`P01a`).
 2. Verify `.agents/skills/verify-performance-sync/**` is protected by `SKL-02` /
-   `POL-01` and root `AGENTS.md` in `et/unpolar/unpolar-sites` mandates running
+   `POL-01` and root `AGENTS.md` in `github.com/bajor/unpolar-sites` mandates running
    `verify-performance-sync.py all --branch-safe` on feature branches and strict
    `all` on `main`.
 
@@ -93,7 +93,7 @@ create a `PERF-12` `reports/unpolar-sites/` directory (`P01a`).
 
 ## Acceptance
 
-- A fresh session in `et/unpolar/unpolar-sites` discovers
+- A fresh session in `github.com/bajor/unpolar-sites` discovers
   `verify-performance-sync` and root `AGENTS.md` blocks unsynced performance
   pushes on `main` while supporting `--branch-safe` on feature branches.
 - Positive run (`PASS`) and disposable negative proof (`FAIL` on seeded drift)

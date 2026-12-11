@@ -31,7 +31,8 @@ root_set:
   - architecture.lock.json
   - licenses.yaml
   - tools/repo/**
-  - .buildkite/**
+  - .github/workflows/**
+  - .github/CODEOWNERS
   - .githooks/**
   - perf/budgets.yaml
   - perf/memory-ledger.yaml
@@ -64,7 +65,7 @@ modules:
     release: R1
     device_perf: true
   # No decision runtime module: the engine and the model import contract are
-  # DecisionKit in et/unpolar/unpolar-inference, pinned by tag in
+  # DecisionKit in github.com/bajor/unpolar-inference, pinned by tag in
   # Package.resolved (ADR-0037). The format-2 rendering of REQ-RUNTIME-PROMPTS,
   # the lineage check of REQ-BASAL-MODELS, the derived iOS default of
   # REQ-ONE-TRAINING and the published contract of
@@ -95,10 +96,10 @@ modules:
     requirements: [REQ-REVEAL-PRECEDENCE, REQ-LOCAL-INFERENCE, REQ-EFFICIENCY, REQ-SITE-CHOICE, REQ-IMPORTED-SITES, REQ-RUNTIME-PROMPTS, REQ-USER-FILTERS, REQ-DETERMINISTIC-INFERENCE]
     release: R1
     device_perf: true
-    # R1 bundled plugins (x and instagram, ADR-0062) live in et/unpolar/unpolar-sites
+    # R1 bundled plugins (x and instagram, ADR-0062) live in github.com/bajor/unpolar-sites
     # and are pinned as an immutable HTTPS tarball from
-    # github.com/bajor/unpolar-site-releases in package.json / pnpm-lock.yaml
-    # (ADR-0038, ADR-0068). gen-sites reads each listed plugin's plugin.json
+    # github.com/bajor/unpolar-sites GitHub Releases in package.json / pnpm-lock.yaml
+    # (ADR-0038, ADR-0068, ADR-0070). gen-sites reads each listed plugin's plugin.json
     # from the installed package into shared/contracts/sites/catalog.json (GEN-01).
     sites:
       - id: x

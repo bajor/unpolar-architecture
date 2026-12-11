@@ -18,7 +18,7 @@ never a warning.
 - [Agent protocol](../agent-protocol.md)
 - [Zero-comment rule](../../20-enforcement.md#205-zero-comment-rule-cmt-01)
 - [Validation layers](../../20-enforcement.md#202-layers)
-- [Shared pipeline code](../../24-buildkite-automation.md#245-shared-and-local-pipeline-code)
+- [Shared pipeline code](../../24-github-actions-automation.md#245-shared-and-local-workflow-code)
 - The `comments` section of the `bajor/buildkite-pipelines` README at the
   pinned tag
 

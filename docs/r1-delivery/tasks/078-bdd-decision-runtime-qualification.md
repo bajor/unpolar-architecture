@@ -1,7 +1,7 @@
 ---
 id: "078-bdd"
 trail: I
-repository: et/unpolar/unpolar-inference
+repository: github.com/bajor/unpolar-inference
 depends_on: []
 verifies: "078"
 status: Merged
@@ -84,7 +84,7 @@ Every behavioral check carries `@task-078`; B2 to B4, B8 and B9 also carry
 - **A3.** Given a local `bench/` run of `unpolar-inference` and a concurrent
   local canary step targeting the same floor device simultaneously, when both
   start, then the second waits on task `017a`'s shared per-device OS lockfile
-  until the first releases it (`@device`; cross-repo Buildkite `device-lab`
+  until the first releases it (`@device`; cross-repo GitHub Actions `device-lab`
   queue contention runs in `078a-bdd` A4 once `017b` provisions `device-lab`).
 
 ## Seeded deviations

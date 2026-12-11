@@ -1,7 +1,7 @@
 ---
 id: "056"
 trail: G
-repository: et/unpolar/unpolar-premium
+repository: github.com/bajor/unpolar-premium
 depends_on: ["055-bdd", "P2-01-bdd"]
 status: Deferred
 tier: Premium

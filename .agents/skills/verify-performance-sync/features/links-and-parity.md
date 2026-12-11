@@ -3,7 +3,9 @@
 ## Sub-features
 
 - **`entire.com` architecture link validation:** extracts every
-  `https://entire.com/et/unpolar/unpolar-architecture/files/<relpath>` URL in
+  `https://github.com/bajor/unpolar-architecture/blob/main/<relpath>` (or
+  transitional `https://entire.com/et/unpolar/unpolar-architecture/files/<relpath>`
+  until card `M04` completes) URL in
   `unpolar-performance/src/*.html` and verifies `<arch-root>/<relpath>` exists.
 - **Plan card path validation:** checks every card path in
   `unpolar-performance/data/plan.json` against `unpolar-architecture`.

@@ -1,7 +1,7 @@
 ---
 id: "031"
 trail: D
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["030", "020a"]
 status: Planned
 ---
@@ -41,7 +41,7 @@ status: Planned
    when group access fails (keep unsigned OSS `swift test` isolation via
    injected temporary-directory DI in unit tests, and permit a `#if DEBUG` +
    `020a` launch-argument temp-directory override solely for unsigned macOS
-   `XCUITest` on hosted `macos-26-medium`, rejected in Release by
+   `XCUITest` on hosted `macos-26`, rejected in Release by
    `SITE-01`/`REL-01`).
 3. Verify the native app and extension use the same logical store via real
    cross-process read/write tests (never relying merely on non-nil

@@ -1,7 +1,7 @@
 ---
 id: "078b"
 trail: I
-repository: et/unpolar/unpolar-inference
+repository: github.com/bajor/unpolar-inference
 depends_on: ["078a"]
 owner_gate: true
 status: Planned
@@ -22,31 +22,32 @@ a contract change
 
 ## Deliver
 
-1. Replace task 066a's tag step with a release step in the Buildkite pipeline.
+1. Replace task 066a's tag step with a `release` job in
+   `.github/workflows/ci.yml` (`permissions: contents: write`, using native
+   `GITHUB_TOKEN`, zero external mirror per
+   [ADR-0070](../../adr/0070-github-hosting-and-github-actions-cicd.md)).
    On each merge to `main` that changes a shipped path (`Sources/**`,
    `contract/**`, `Package.swift`, the pinned llama.cpp source or its build
-   flags), it requires the full build, `decisions check` on the fixtures,
-   DEC-01 and a passing live `PERF-11` measurement artifact from every floor
-   device for the merged tree (task 078a, avoiding any pre-committed history
-   deadlock on `C1`). Then it verifies that every `.binaryTarget(url:, checksum:)`
-   entry already committed on that green `main` tree resolves to an existing
+   flags), it requires `ci-gate`, `decisions check` on the fixtures, `DEC-01`,
+   and a passing live `PERF-11` measurement artifact from every floor device
+   for the merged tree (task 078a, avoiding any pre-committed history deadlock
+   on `C1`). Then it verifies that every `.binaryTarget(url:, checksum:)` entry
+   already committed on that green `main` tree resolves to an existing
    `llamacpp-<upstream-tag>-<flags-hash>` asset on
-   `github.com/bajor/unpolar-inference-releases` (uploaded by task 069 whenever
-   `llama.cpp` or its build flags changed — never mutating `Package.swift` after
-   tagging), tags `vMAJOR.MINOR.0` directly on that measured `main` commit
-   (MAJOR rises when `contract/VERSION` rose since the previous release, MINOR
-   otherwise), and unconditionally fast-forward mirrors both `main` and the
-   `vMAJOR.MINOR.0` release tag read-only to
-   `github.com/bajor/unpolar-inference-releases`
-   ([ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md))
-   without committing binaries to git (`HYG-01`).
+   `github.com/bajor/unpolar-inference` GitHub Releases (uploaded by task 069
+   whenever `llama.cpp` or its build flags changed — never mutating
+   `Package.swift` after tagging), tags `vMAJOR.MINOR.0` directly on that
+   measured `main` commit (`MAJOR` rises when `contract/VERSION` rose since the
+   previous release, `MINOR` otherwise), and publishes the immutable native
+   GitHub Release directly on `github.com/bajor/unpolar-inference` without
+   committing binaries to git (`HYG-01`).
 2. Add `decisions release-info <tag>`, which prints the release's facts as
-   `release.json` from the tagged commit plus the verified `PERF-11` Buildkite
-   artifact / evidence ref (rather than requiring a pre-committed history entry
-   inside `C1`): the tag, the source commit, the contract `VERSION`, the binary
-   digests, the measurement entry for the release commit and the chart index.
-   Store its output as an artifact of the release build. (Requires configured CI
-   push/mirror credentials in `HANDOFF.md` under `owner_gate: true`.)
+   `release.json` from the tagged commit plus the verified `PERF-11` GitHub
+   Actions artifact / evidence ref (rather than requiring a pre-committed
+   history entry inside `C1`): the tag, the source commit, the contract
+   `VERSION`, the binary digests, the measurement entry for the release commit
+   and the chart index. Upload `release.json` as both a workflow artifact and
+   release asset on `github.com/bajor/unpolar-inference`.
 3. Update both `@task-066a` scenario B3 and `@task-066c` scenario B5 under
    the [follow-up protocol](../bdd-follow-ups.md)
    ([ADR-0064](../../adr/0064-architecture-review-hardening.md)), because a

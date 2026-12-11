@@ -15,7 +15,7 @@ repositories land in the open repository `github.com/bajor/unpolar-performance`,
 under `reports/<repo>/`, and its site lists them at
 <https://bajor.github.io/unpolar-performance/raporty.html>, beside the pages
 that explain each limit. They replace the journey repository
-`et/unpolar/unpolar-dss`, which the owner removed on 2026-12-05.
+`github.com/bajor/unpolar-dss`, which the owner removed on 2026-12-05.
 
 **[user requirement, 2026-12-03 UTC]** A report holds only performance: the
 path performance took, where it got worse and where it got better in
@@ -33,7 +33,7 @@ change.
 **[design choice]** This card gives `unpolar-performance` one performance
 chain per repository; cards P03c and 066g then give the product and inference
 repositories their `perf-report` skills right after each is created (`066h` for
-`unpolar-training` waits for R2+ per `ADR-0055`). `et/unpolar/unpolar-sites`
+`unpolar-training` waits for R2+ per `ADR-0055`). `github.com/bajor/unpolar-sites`
 is active from the start of R1 (`ADR-0068`), writes no performance record
 anyway, and plugins are measured in the product that pins them (`unpolar`), by
 PERF-04's byte caps on the built extension and by the `perf-check` workloads
@@ -61,7 +61,7 @@ skill. Card P03c runs after P01a, and 066g runs after P01a in `unpolar-inference
   names it.
 - A value that no record in the checkout holds, such as PERF-04's byte
   sizes, PERF-07's host timings or a nightly or release run kept only in
-  Buildkite, is not in a report: advisory/weekly `perf-report` (`PERF-12`,
+  GitHub Actions, is not in a report: advisory/weekly `perf-report` (`PERF-12`,
   ADR-0064 decision 16) cites only what the checkout holds.
 - **Value**: a measured statistic of a metric, such as a p95 latency or a
   kernel peak; not a raw sample, a version, a digest, or a budget or
@@ -163,7 +163,7 @@ In `github.com/bajor/unpolar-performance`:
    - `## Path`: at most 8 tagged bullets that tell, in the order it
      happened, what the range did to performance and why, citing commits
      and row IDs, naming any pin the range moved (`DecisionKit` tag or
-     `@unpolar/sites` release tag from `github.com/bajor/unpolar-site-releases`)
+     `@unpolar/sites` release tag from `github.com/bajor/unpolar-sites`)
      and every budget-cited record the range added; or "None".
    - `## Changes`: every commit of the range, oldest first: its short SHA,
      its subject and its Entire checkpoint ID when it has one; what it

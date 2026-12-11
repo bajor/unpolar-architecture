@@ -1,7 +1,7 @@
 ---
 id: "066b-bdd"
 trail: I
-repository: et/unpolar/unpolar-training
+repository: github.com/bajor/unpolar-training
 depends_on: ["066b"]
 verifies: "066b"
 status: Deferred
@@ -27,7 +27,7 @@ passing report, under the [follow-up protocol](../bdd-follow-ups.md).
 
 ## Runner
 
-This is the first follow-up in `et/unpolar/unpolar-training`. Before writing
+This is the first follow-up in `github.com/bajor/unpolar-training`. Before writing
 scenarios, qualify a maintained Gherkin runner for this repository the way
 task P08 step 1 did: record its license and the maintainer's dependency
 approval, and add `make check-scenarios`, with P08's failure rules and

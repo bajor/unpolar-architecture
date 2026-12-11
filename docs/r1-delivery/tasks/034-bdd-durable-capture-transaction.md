@@ -1,7 +1,7 @@
 ---
 id: "034-bdd"
 trail: D
-repository: et/unpolar/unpolar-premium
+repository: github.com/bajor/unpolar-premium
 depends_on: ["034"]
 verifies: "034"
 status: Deferred

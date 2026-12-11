@@ -55,10 +55,10 @@ the repository's AGENTS.md. The [index](README.md) owns task order and grouping.
    graph results; historical findings do not establish current behavior.
 3. Resolve `depends_on` through the index. Require accepted, merged prerequisite
    revisions and their evidence; record their full commit IDs in the handoff.
-   Verify existing repository/remotes first (`et/unpolar/unpolar` and
-   `et/unpolar/unpolar-inference` already exist per `HANDOFF.md`); authorize
+   Verify existing repository/remotes first (`github.com/bajor/unpolar` and
+   `github.com/bajor/unpolar-inference` already exist per `HANDOFF.md`); authorize
    repository creation only if a target repo is missing (`036a` for
-   `et/unpolar/unpolar-sites` or R2 `066b`), and authorize P01 import.
+   `github.com/bajor/unpolar-sites` or R2 `066b`), and authorize P01 import.
 4. Read nested instructions and inspect CI and maintained check entry points.
    Run the applicable baseline. Before `make` exists, use the task's direct
    documented checks; creating a target belongs to its infrastructure task.
@@ -86,10 +86,10 @@ override, optional gate or fake success command to escape this distinction.
 Task P01 establishes the real foundation pipeline, required host check and
 POL-01/PKG-01 maintainer block before the first product merge. Later foundation
 tasks extend those same mechanisms. Architecture Group A tasks 001 to 005 and
-026c run directly in `et/unpolar/unpolar-architecture` starting on Day 1 under
+026c run directly in `github.com/bajor/unpolar-architecture` starting on Day 1 under
 `verify-unpolar-architecture` and `verify-performance-sync`
 ([ADR-0067](../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)),
-and task 008 synchronizes `architecture.lock.json` into `et/unpolar/unpolar`.
+and task 008 synchronizes `architecture.lock.json` into `github.com/bajor/unpolar`.
 
 ## Implementation and checks
 
@@ -160,14 +160,14 @@ pushed commit SHA:
 3. **Hard R1 Guardrails and `AGENTS.md`:** Confirm zero R2 scope leaks
    (collection, training, sync, imported sites, `optional_host_permissions`),
    zero local `features/content-filtering/sites/` plugin code in
-   `et/unpolar/unpolar`, zero `LINT-01` inline suppressions, no unapproved
+   `github.com/bajor/unpolar`, zero `LINT-01` inline suppressions, no unapproved
    protected-path changes, and
    no raw user text or machine-local paths in logs, fixtures, or commits.
 4. **Exact-HEAD verification skills:** Confirm all applicable verification
    skills and local gates ran on the final pushed commit SHA and match recorded
    evidence.
 5. **Findings channel:** Publish every defect via `entire trail finding` (not
-   plain comments) on `et/unpolar/*` trails, or standard PR review on GitHub;
+   plain comments) on `github.com/bajor/*` trails, or standard PR review on GitHub;
    require zero unresolved findings before merge.
 
 ## Handoff evidence
@@ -183,7 +183,7 @@ Attach to the task's PR or trail change:
 - PERF-09 scope outcome, baseline/candidate comparisons and indirect-risk evidence
   under section 29.8.1; a pre-app/docs-only exclusion includes its actual reason.
 - Changelog entry IDs with their linked native behavioral tests (tasks P07,
-  P08) and Buildkite/trail evidence URLs.
+  P08) and GitHub Actions/trail evidence URLs.
 - Remaining blockers, required owner actions and the next permitted task.
 
 Keep machine paths, signing identities, credentials and device identifiers outside

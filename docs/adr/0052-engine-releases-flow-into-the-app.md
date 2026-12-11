@@ -118,7 +118,7 @@ the two repositories **[verified, this repository at commit `7d286c8`]**:
 4. **The product takes each release on its own [design choice].** The
    product's `unpolar-pin-bump` pipeline looks for a newer release every hour
    and stops at once when there is none
-   ([section 24.1](../24-buildkite-automation.md#241-pipelines)). When there
+   ([section 24.1](../24-github-actions-automation.md#241-workflows)). When there
    is one, the pipeline:
    1. moves the exact `DecisionKit` tag pin in `Package.swift` and
       `Package.resolved` to the newest release, on the
@@ -159,7 +159,7 @@ Rejected:
 - **A version range instead of an exact pin**, such as `from:` in
   `Package.swift`, resolved at build time. The build would stop being
   reproducible, and the sealed release payload
-  ([section 24.1](../24-buildkite-automation.md#241-pipelines)) could hold an
+  ([section 24.1](../24-github-actions-automation.md#241-workflows)) could hold an
   engine that no bump measured.
 - **Tags only for contract raises**, the rule until now. Engine improvements
   inside the contract would never reach the app.
@@ -192,7 +192,7 @@ Rejected:
   product. Code changes inside the envelope reach the app with no human step
   after their own review.
 - Each inference push and each bump uses the floor devices. The per-device
-  locks of [section 24.3](../24-buildkite-automation.md#243-queues-and-hardware)
+  locks of [section 24.3](../24-github-actions-automation.md#243-runners-and-hardware)
   serialize them. **[assumption]** One lab Mac with three devices is enough
   for R1's pace; queue waits are unmeasured.
 - A new release reaches a bump within the hour, plus the bump's own build

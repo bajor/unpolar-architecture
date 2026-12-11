@@ -15,15 +15,15 @@ that website, and a plugin is one of two kinds.
 
 | Kind | What it is | Who writes it | Where it lives |
 |---|---|---|---|
-| Bundled | TypeScript and fixtures, reviewed in `et/unpolar/unpolar-sites` under `plugins/<site>` ([ADR-0038](adr/0038-site-plugins-repository.md), [ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md)) | The project | `plugins/<site>` in `et/unpolar/unpolar-sites`, pinned via `github.com/bajor/unpolar-site-releases` in `package.json` / `pnpm-lock.yaml` (`sites` field in `modules.yaml`) |
+| Bundled | TypeScript and fixtures, reviewed in `github.com/bajor/unpolar-sites` under `plugins/<site>` ([ADR-0038](adr/0038-site-plugins-repository.md), [ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md)) | The project | `plugins/<site>` in `github.com/bajor/unpolar-sites`, pinned via `github.com/bajor/unpolar-sites` in `package.json` / `pnpm-lock.yaml` (`sites` field in `modules.yaml`) |
 | Imported | One JSON site document, read by the bundled site-document engine | Anyone, including the project, which publishes documents in the sites repository; the user pastes the text into the app | The imported-site revision in the App Group store |
 
 A bundled plugin is reviewed code: one each for X and Instagram in R1
 ([ADR-0062](adr/0062-r1-bundles-x-and-instagram.md)) authored in
-`et/unpolar/unpolar-sites` ([ADR-0038](adr/0038-site-plugins-repository.md),
+`github.com/bajor/unpolar-sites` ([ADR-0038](adr/0038-site-plugins-repository.md),
 [ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md)) and pinned
-into `et/unpolar/unpolar` over immutable HTTPS releases from
-`github.com/bajor/unpolar-site-releases` (and, later, one for each further site
+into `github.com/bajor/unpolar` over immutable HTTPS releases from
+`github.com/bajor/unpolar-sites` (and, later, one for each further site
 the project writes), which the extension builds and signs
 ([section 5.1](05-monorepo.md#51-repository-set),
 [section 5.4](05-monorepo.md#54-module-registry)). No plugin code is
@@ -116,12 +116,12 @@ Legend: --> bounded typed message; [ ] adapter or process
 **[design choice, amended by ADR-0064 and ADR-0068]** The match patterns and
 item lists above are proposals that each plugin's own change confirms against
 its fixtures. Bundled site plugins (`x` and `instagram` in R1) live exclusively
-in `et/unpolar/unpolar-sites` (`plugins/<site>/`,
+in `github.com/bajor/unpolar-sites` (`plugins/<site>/`,
 [ADR-0038](adr/0038-site-plugins-repository.md),
 [ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md)), never
-under `features/content-filtering/sites/` inside `et/unpolar/unpolar`, and reach
+under `features/content-filtering/sites/` inside `github.com/bajor/unpolar`, and reach
 the product via immutable HTTPS releases in
-`github.com/bajor/unpolar-site-releases` pinned in `package.json` and
+`github.com/bajor/unpolar-sites` pinned in `package.json` and
 `pnpm-lock.yaml`. Each plugin is one directory: its `plugin.json` ([example](specs/plugin.example.json)), its TypeScript and its synthetic DOM fixtures.
 A `plugin.json` may declare `canonicalDomainAliases` (a JSON object mapping alias `RegistrableDomain` keys to canonical `RegistrableDomain` values, e.g., `{"twitter.com": "x.com"}`, never redundant subdomains) so one site does not split into duplicate filter slots. Through the
 [SitePlugin contract](#siteplugin-contract) it supplies DOM knowledge only:
@@ -138,7 +138,7 @@ A bundled plugin's identity is written once, in its `plugin.json`. The `sites`
 entry lists which plugins this product bundles and in which release.
 `tools/repo gen-sites` reads the listed plugins' `plugin.json` files from the
 installed `@unpolar/sites` release package pinned in `pnpm-lock.yaml`
-(`github.com/bajor/unpolar-site-releases`) and generates two files, and GEN-01
+(`github.com/bajor/unpolar-sites`) and generates two files, and GEN-01
 fails when either differs from them:
 
 1. `shared/contracts/sites/catalog.json` ([example](specs/site-catalog.example.json)): each plugin's `SiteId`, display
@@ -150,10 +150,10 @@ fails when either differs from them:
    only that plugin's patterns. The manifest has no `<all_urls>` and no host
    outside the catalog (SITE-01).
 
-Adding or updating a bundled site in R1 spans `et/unpolar/unpolar-sites` (the
+Adding or updating a bundled site in R1 spans `github.com/bajor/unpolar-sites` (the
 plugin directory `plugins/<site>/`, its `plugin.json` and fixtures, released to
-`github.com/bajor/unpolar-site-releases` on green `main`) and a
-maintainer-approved protected change in `et/unpolar/unpolar` (the bumped
+`github.com/bajor/unpolar-sites` on green `main`) and a
+maintainer-approved protected change in `github.com/bajor/unpolar` (the bumped
 `package.json` / `pnpm-lock.yaml` pin, the `sites` entry in `modules.yaml`, the
 journeys and the regenerated catalog and manifest). Both the `sites` field and
 `pnpm-lock.yaml` are protected ([section 20.4](20-enforcement.md#204-protected-paths))
@@ -664,11 +664,11 @@ imported sites.*)*
 
 Both kinds of plugin implement this contract, the bundled ones directly and
 every imported document (R2) through the engine. It is a versioned TypeScript
-package (`@unpolar/sites-contract` + `VERSION`) in `et/unpolar/unpolar-sites`
+package (`@unpolar/sites-contract` + `VERSION`) in `github.com/bajor/unpolar-sites`
 ([ADR-0038](adr/0038-site-plugins-repository.md),
 [ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md)), pinned by
 the product in `package.json` / `pnpm-lock.yaml` from
-`github.com/bajor/unpolar-site-releases`. A plugin provides
+`github.com/bajor/unpolar-sites`. A plugin provides
 capability/version, page matching, item discovery, bounded text-source
 extraction, identity/revision, a snapshot hook for virtualized elements, and
 the presentation anchors where the host dims an item and places its minus
@@ -759,8 +759,8 @@ content; bridge retries do not duplicate capture; no model/network/persistence
 logic exists in a site plugin; on a site that is off, a plugin of either kind
 reads, sends, dims and captures nothing; turning a site off on an open page
 reveals its dimmed items and no late result re-dims them; adding a bundled site changes only its plugin directory, `plugin.json` and
-fixtures (in `et/unpolar/unpolar-sites`), the pinned `pnpm-lock.yaml` / `sites`
-entry in `et/unpolar/unpolar`, its journeys and the generated catalog and
+fixtures (in `github.com/bajor/unpolar-sites`), the pinned `pnpm-lock.yaml` / `sites`
+entry in `github.com/bajor/unpolar`, its journeys and the generated catalog and
 manifest, without a new global implementation directory.
 
 For defaults (REQ-SITE-CHOICE, [ADR-0041](adr/0041-sites-on-by-default.md)),

@@ -1,7 +1,7 @@
 ---
 id: "018"
 trail: P
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["007"]
 status: Planned
 ---
@@ -43,7 +43,7 @@ status: Planned
    tests, plus a Debug/Test-only launch-argument App Group temp directory
    override (gated by `#if DEBUG` + `020a` fixture mode and strictly excluded
    from Release builds by `SITE-01`/`REL-01`) so unsigned macOS `XCUITest`
-   smoke runs on hosted `macos-26-medium` succeed without `$(TeamIdentifierPrefix)`
+   smoke runs on hosted `macos-26` succeed without `$(TeamIdentifierPrefix)`
    or TCC prompts),
    `com.apple.security.app-sandbox = true` with zero
    `com.apple.security.network.client` on macOS (`SEC-01`), Required Reason API

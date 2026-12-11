@@ -1,7 +1,7 @@
 ---
 id: "066c-bdd"
 trail: I
-repository: et/unpolar/unpolar-inference
+repository: github.com/bajor/unpolar-inference
 depends_on: []
 verifies: "066c"
 status: Merged
@@ -12,11 +12,11 @@ merged_into: "066c"
 **[inline behavioral spec, 2026-12-10 UTC]** Merged into card `066c` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16) and [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md). Implement the `B*`/`A*` behavioral tests directly using native Swift Testing (`@Test`) inside card `066c`'s PR rather than as a separate blocking PR.
 
 **[user requirement, 2026-11-29 UTC; amended 2026-12-10]** Verify that
-[066c](066c-inference-repository.md) creates `et/unpolar/unpolar-inference`
+[066c](066c-inference-repository.md) creates `github.com/bajor/unpolar-inference`
 whose gates (`LINT-01` suppression bans, `SIZE-01`, `PURE-01`, `HYG-01`,
 `LIC-01`, `SKL-01`, `SKL-02`, `OSS-01`) hold from the first merge, which depends on neither the
 product nor the training repository, which qualifies SwiftPM/Xcode resolution
-via the public HTTPS release mirror `github.com/bajor/unpolar-inference-releases`
+via the public HTTPS release mirror `github.com/bajor/unpolar-inference`
 (as primary SwiftPM source, alongside `entire://`), and which can tag a
 contract version on its own, under the [inline test protocol](../bdd-follow-ups.md).
 
@@ -46,7 +46,7 @@ Every behavioral check carries `@task-066c`, and A3 carries
   `ModelPreparation` (plus `DecisionKit`'s `PrivacyInfo.xcprivacy` resource
   bundle declaring `C617.1`, `35F9.1`, `NSPrivacyTracking = false`), and the
   `decisions` / `bench` targets, and its observed
-  resolution route over `github.com/bajor/unpolar-inference-releases` (primary
+  resolution route over `github.com/bajor/unpolar-inference` (primary
   HTTPS mirror) and `entire://` (local dev, ADR-0067) is recorded.
 - **B5.** Given a fixture history in which a merge to `main` raises
   `contract/VERSION`, when the pipeline's tagging step runs on it, then it
@@ -65,7 +65,7 @@ Every behavioral check carries `@task-066c`, and A3 carries
   there (`LINT-01`, `SIZE-01`, `PURE-01`, `HYG-01`, `LIC-01`, `SKL-01`, `OSS-01`),
   when `pre-commit`, `make check-skills`, and `make check` run on it, then each
   fails naming the gate and file; and given an edit under `.agents/skills/**`
-  (`SKL-02`), when Buildkite `policy-gate` (`POL-01`) runs, then it blocks for
+  (`SKL-02`), when GitHub Actions `policy-gate` (`POL-01`) runs, then it blocks for
   maintainer approval without blocking local `pre-commit`.
 - **A3.** Given the repository root, when OSS-01 and LIC-01 run over it,
   then `LICENSE` is Apache-2.0 and the register they read is this
@@ -80,7 +80,7 @@ On disposable branches:
 - Remove `DecisionContract` from PURE-01's scope: B2 fails.
 - Tag on every merge to `main`: B5 fails.
 - Allow `swiftlint:disable` without failing `LINT-01`: B1 fails.
-- Add a dependency on `et/unpolar/unpolar` to the package manifest: A1 fails.
+- Add a dependency on `github.com/bajor/unpolar` to the package manifest: A1 fails.
 
 ## Acceptance
 

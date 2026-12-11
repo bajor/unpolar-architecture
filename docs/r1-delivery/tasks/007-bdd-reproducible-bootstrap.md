@@ -1,7 +1,7 @@
 ---
 id: "007-bdd"
 trail: P
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: []
 verifies: "007"
 status: Merged
@@ -48,12 +48,12 @@ Every behavioral check carries `@task-007`.
   there is exactly one, the parser that task P01 approved (section 5.3).
 - **A2.** Given each pinned dependency, when the repository's sources and
   `make` targets are searched for it, then a current check uses it.
-- **A3.** Given each current CI step under `.buildkite/`, when its command
+- **A3.** Given each current CI step under `.github/workflows/`, when its command
   is read, then it calls a `make` target that the documentation lists as
   its local equivalent, is a shared-check plugin step at the pinned tag
   whose local equivalent the documentation names, or is the `policy-gate`
-  step, which uploads the protected-path block and runs only in Buildkite
-  ([section 24.4](../../24-buildkite-automation.md#244-protected-path-block)).
+  step, which uploads the protected-path block and runs only in GitHub Actions
+  ([section 24.4](../../24-github-actions-automation.md#244-protected-path-gate)).
 
 ## Seeded deviations
 

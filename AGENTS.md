@@ -4,10 +4,12 @@ Architecture and project-wide orchestrator for `unpolar`. Documentation and
 coordination only: do not write product code or create product repositories from
 ad-hoc edits here (cross-repo product execution follows
 [`implement-next-r1-ticket`](.agents/skills/implement-next-r1-ticket/SKILL.md)).
-`unpolar-architecture` stays permanently live and is never archived; after each
-architecture update, `et/unpolar/unpolar` syncs a pinned read-only copy into
+`unpolar-architecture` (`github.com/bajor/unpolar-architecture`) stays
+permanently live and is never archived; after each architecture update,
+`github.com/bajor/unpolar` syncs a pinned read-only copy into
 `docs/architecture/` via `architecture.lock.json` and `tools/repo sync-architecture`
-([ADR-0067](docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)).
+([ADR-0067](docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md),
+[ADR-0070](docs/adr/0070-github-hosting-and-github-actions-cicd.md)).
 
 ## Rules
 
@@ -40,8 +42,9 @@ architecture update, `et/unpolar/unpolar` syncs a pinned read-only copy into
    **[design choice]** for proposals, **[assumption]** for anything unmeasured.
    Invent no benchmark numbers, tool capabilities or CI results.
 6. Generic skills: `github.com/bajor/skills`, copied into the product repo with a
-   lock. Generic CI checks: `github.com/bajor/buildkite-pipelines`, pinned by
-   tag. App-specific skills and pipelines live only in the product repo.
+   lock. Generic CI checks: `github.com/bajor/github-workflows`, pinned by
+   release tag and full commit SHA ([ADR-0070](docs/adr/0070-github-hosting-and-github-actions-cicd.md)).
+   App-specific skills and workflows live only in their own repository.
 7. Diagrams are fixed-width `text` blocks, at most 80 columns, with a legend.
    Do not add Mermaid; Entire shows it as source text.
 8. Plain, direct sentences. Files under 1,000 lines.
@@ -63,8 +66,9 @@ architecture update, `et/unpolar/unpolar` syncs a pinned read-only copy into
 - Zero broken relative links or `#anchor` fragments across all Markdown files.
 - Every REQ ID used anywhere is defined in the docs/02 table, and every active R1
   `REQ-*` has an active R1 card or inline `-bdd` spec.
-- JSON and YAML under `docs/specs/` parse; validate Buildkite YAML with the
-  Buildkite MCP `validate_pipeline` tool when available.
+- JSON and YAML under `docs/specs/` and `.github/workflows/` parse; validate
+  GitHub Actions workflow YAML with `actionlint` in CI (and locally when
+  installed).
 - Confirm the R1 backlog DAG has no cycles, withdrawn dependencies, or
   pre-implementation R1 walls.
 - Local `pre-push` hook: never point `core.hooksPath` at `.githooks` (which
@@ -81,7 +85,8 @@ architecture update, `et/unpolar/unpolar` syncs a pinned read-only copy into
 ## Entire and publication
 
 Run `entire status --json` and read `entire agent-help <command>` before trail
-operations. Capture is enabled and checkpoint push is manual; do not change
+operations (`--project gh/bajor` on GitHub-backed repositories per
+[ADR-0070](docs/adr/0070-github-hosting-and-github-actions-cicd.md)). Capture is enabled and checkpoint push is manual; do not change
 setup or auth. Before pushing or creating a trail change, run
 `.agents/skills/verify-unpolar-architecture/SKILL.md`,
 `.agents/skills/verify-performance-sync/SKILL.md`, and any other matching
@@ -107,10 +112,10 @@ on `main`), rather than writing unmerged feature-branch SHAs into
 `unpolar-performance`.
 The page restates this architecture, which wins when they differ. The reports of the product and inference
 repositories are gate PERF-12, which R1 cards P01a, P03c and 066g deliver
-(066h waits with the training repository); `et/unpolar/unpolar-sites` runs
+(066h waits with the training repository); `github.com/bajor/unpolar-sites` runs
 `verify-performance-sync` (`036d`) and writes no `PERF-12` device performance
 report chain because plugin bundle-size and runtime impact are measured in
-`unpolar` (whose `perf-report` notes `github.com/bajor/unpolar-site-releases`
+`github.com/bajor/unpolar` (whose `perf-report` notes `github.com/bajor/unpolar-sites`
 pin moves), and this repository writes none because it measures nothing. The same site publishes the owner's weekly plan
 to the talk, <https://bajor.github.io/unpolar-performance/plan.html>, and the
 measured trajectory of section 34,

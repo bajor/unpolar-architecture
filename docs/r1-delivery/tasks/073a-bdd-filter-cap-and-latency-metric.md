@@ -1,7 +1,7 @@
 ---
 id: "073a-bdd"
 trail: I
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: []
 verifies: "073a"
 status: Merged
@@ -43,7 +43,7 @@ Every behavioral check (B3 to B6) carries `@task-073a` and `@REQ-EFFICIENCY`.
 - **B5.** Given a fixture budget marked `unmeasured: true` and a max-question
   row (`3` on `floor-mobile`, `9` on `floor-mac`) above it, when the fixture
   validator runs, then it fails.
-- **B6.** Given the Buildkite step definitions via `GEN-01`, when generated,
+- **B6.** Given the GitHub Actions job definitions via `GEN-01`, when generated,
   then `PERF-10` has its CI validator/device step on `main`/nightly/release/
   `perf/*` (no local `pre-push` block), and dropping it fails `GEN-01`.
 

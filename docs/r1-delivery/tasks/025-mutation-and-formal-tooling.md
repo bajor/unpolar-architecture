@@ -1,7 +1,7 @@
 ---
 id: "025"
 trail: C
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["022"]
 status: Planned
 ---
@@ -25,14 +25,14 @@ status: Planned
 3. Record tool versions, replay artifacts, invalid mutants, worker failures and
    proof bounds. Training-language mutation is not introduced for a nonexistent R1 feature.
 4. Integrate the qualified `MUT-01` (`make module-mutation`) and R1 `FORM-01`
-   TLC toolchain canary (`make check-formal-canary` on `linux-small` using the
+   TLC toolchain canary (`make check-formal-canary` on `ubuntu-latest` using the
    bounded local state-machine fixture, proving counterexample detection and
    zero-state failure; full `make module-formal` for `model-management` /
    capture models activates in R2 alongside deferred task `077`) into
    `unpolar-nightly` selection (removed from R1 Stage-B PR blocking per
    [ADR-0064](../../adr/0064-architecture-review-hardening.md)), with nonempty
    real target registration and correct failure propagation (keeping Swift
-   `MUT-01` on `soft_fail: true` in `nightly.example.yml` if `muter` fails
+   `MUT-01` on `continue-on-error: true` in `nightly.example.yml` if `muter` fails
    qualification against Swift 6.3.3 `@Test`).
 
 ## Verification and evidence

@@ -1,7 +1,7 @@
 ---
 id: "069"
 trail: I
-repository: et/unpolar/unpolar-inference
+repository: github.com/bajor/unpolar-inference
 depends_on: ["066a", "066l", "069p"]
 status: Planned
 ---
@@ -38,10 +38,10 @@ status: Planned
    to git (`HYG-01`); whenever the pinned `llama.cpp` revision or build flags
    change, zip both XCFrameworks (`LlamaRuntime.xcframework.zip` and
    `LlamaReference.xcframework.zip`), compute their SHA-256 checksums, publish
-   them to `github.com/bajor/unpolar-inference-releases` under a dedicated
+   them to `github.com/bajor/unpolar-inference` under a dedicated
    build tag `llamacpp-<upstream-tag>-<flags-hash>` via `gh release create`
    (never `--draft`, because unauthenticated SwiftPM `.binaryTarget(url:)` on
-   hosted `macos-26-medium` returns `404` for drafts; if a PR retry changes the
+   hosted `macos-26` returns `404` for drafts; if a PR retry changes the
    archive for the same `<flags-hash>`, always increment a monotonic `-r2` /
    `-r3` tag suffix and update `checksum:` rather than moving or deleting an
    existing tag),
@@ -73,7 +73,7 @@ status: Planned
    verification only if `069p` proves Qwen3.5 requires CPU op fallback), `n_gpu_layers` -1,
    `split_mode` none, `main_gpu` 0, `offload_kqv` and `op_offload` on. Route
    host-side `ios-decision` `decisions check` and `TOK-01` (`llama_tokenize`)
-   checks on headless `macos-26-medium` through Metal-free `decisions-reference`
+   checks on headless `macos-26` through Metal-free `decisions-reference`
    (`LlamaReference.xcframework`, `GGML_METAL=OFF`) so CI never initializes Metal.
    Before task `078` qualifies the measured values in
    `contract/profiles.yaml`, support a `pre-qualification` /

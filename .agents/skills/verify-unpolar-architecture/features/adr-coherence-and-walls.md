@@ -5,12 +5,14 @@
 - **Permanent live-orchestrator alignment (`ADR-0067`):** no active `Planned`
   card or doc instructs archiving `unpolar-architecture` or running retired
   commands (`make check-scenarios`, external Gherkin `.feature` runners).
-- **R1 `unpolar-sites` separation (`ADR-0068`):** `036a`, `036b`, `036d`,
-  `036e`, `036f`, `036g`, and `045` are active under `et/unpolar/unpolar-sites`
-  with public HTTPS releases on `github.com/bajor/unpolar-site-releases`
-  (never plural `-sites-releases`, and zero non-negated
-  `features/content-filtering/sites/` plugin directories in `et/unpolar/unpolar`),
-  while `080`–`082a` and `SITE-02` remain `Deferred` to R2+.
+- **R1 `unpolar-sites` separation and GitHub consolidation (`ADR-0068`, `ADR-0070`):**
+  `036a`, `036b`, `036d`, `036e`, `036f`, `036g`, and `045` are active under
+  `github.com/bajor/unpolar-sites` with native GitHub Releases directly on
+  `github.com/bajor/unpolar-sites` (zero `unpolar-site-releases` /
+  `unpolar-inference-releases` mirrors, zero Buildkite, zero `et/unpolar/` git
+  origins, and zero non-negated `features/content-filtering/sites/` plugin
+  directories in `github.com/bajor/unpolar`), while `080`–`082a` and `SITE-02`
+  remain `Deferred` to R2+.
 - **Gate & budget synchronization (`docs/20-enforcement.md` & `docs/specs/`):**
   every active R1 gate matches its definition, `budgets.example.yaml` preserves
   `questions_max_ios: 3` / `questions_max_macos: 9` and `storage_char_limit: 1200`,
@@ -27,8 +29,8 @@
 
 ## How to get to it (user POV)
 
-Starting ticket R1-001 (and every subsequent card through R1 release) executes
-cleanly against real Buildkite queues, physical iPad/Mac lab workers, SwiftPM
+Starting ticket M01 (and every subsequent card through R1 release) executes
+cleanly against real GitHub Actions runners, physical iPad/Mac lab runners, SwiftPM
 contracts, and `DecisionKit` caps without discovering contradictory limits,
 missing prerequisites, or retired tools mid-implementation.
 
@@ -52,6 +54,6 @@ Pair the automated `r1-walls` check with the qualitative diff audit described in
   `SITE-02`, `PRIV-01`, `CON-02`, `SEC-02`, `CFG-01`) must never become blocking
   R1 gates in `Planned` cards or `docs/specs/`.
 - **Hardware and signing blockers are real walls:** changes affecting Xcode,
-  macOS/iOS app extensions, or Buildkite device queues must explicitly match the
-  worker split (`017a` local floor devices vs. `017b` unattended Buildkite lab
-  workers) rather than assuming an unprovisioned device runner.
+  macOS/iOS app extensions, or GitHub Actions device runners must explicitly match the
+  runner split (`017a` local floor devices vs. `017b` self-hosted GitHub Actions lab
+  runners) rather than assuming an unprovisioned device runner.

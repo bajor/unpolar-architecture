@@ -1,7 +1,7 @@
 ---
 id: "022"
 trail: C
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["021"]
 status: Planned
 ---
@@ -14,7 +14,7 @@ status: Planned
 - [Agent protocol](../agent-protocol.md)
 - [Native commands](../../22-apple-verification.md#222-native-preflight-builds-and-result-inspection)
 - [Observable smoke](../../22-apple-verification.md#223-debugging-and-observable-smoke-verification)
-- [CI selection](../../24-buildkite-automation.md#242-how-selection-works)
+- [CI selection](../../24-github-actions-automation.md#242-how-selection-works)
 
 ## Deliver
 
@@ -22,9 +22,9 @@ status: Planned
    iOS simulator covering the `floor-mobile` class per ADR-0065 and native
    macOS, storing separate `build/xcresult/ios-simulator/**/*` and
    `build/xcresult/macos/**/*` outputs, plus `make apple-smoke`), and run a
-   hosted `macos-26-medium` Aqua GUI / TCC Accessibility canary for `XCUITest`
+   hosted `macos-26` Aqua GUI / TCC Accessibility canary for `XCUITest`
    (falling back cleanly to running macOS `XCUITest` on `device-lab` `floor-mac`
-   with Swift unit/bridge tests on hosted VMs if hosted `macos-26-medium` lacks
+   with Swift unit/bridge tests on hosted VMs if hosted `macos-26` lacks
    TCC Accessibility).
 2. Select Apple jobs from the product dependency closure and preserve exit status,
    raw output and `.xcresult` identities for the exact source commit.
@@ -40,7 +40,7 @@ status: Planned
 ## Verification and evidence
 
 Show a seeded warning and a failed smoke assertion make CI fail. Verify an empty
-test selector or missing destination cannot pass. Validate changed Buildkite YAML
+test selector or missing destination cannot pass. Validate changed GitHub Actions workflow YAML
 with the official schema validator and attach actual native result links.
 
 ## Stop conditions

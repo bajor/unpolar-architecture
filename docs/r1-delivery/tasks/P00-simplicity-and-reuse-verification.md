@@ -60,9 +60,9 @@ Apply DRY (Don't Repeat Yourself) to behavior and rules, not just similar text.
 6. In P01, run the pinned upstream skill before creating the first product
    trail and add it to the root pre-trail instructions. In P03, vendor and
    lock that same skill and register it in `verification_skills`, reusing the
-   Buildkite/trail evidence format (`P13` withdrawn by ADR-0064). Update the
-   gate documentation in `et/unpolar/unpolar-architecture`'s
-   [section 20](../../20-enforcement.md) (synced to `et/unpolar/unpolar` via
+   GitHub Actions/trail evidence format (`P13` withdrawn by ADR-0064). Update the
+   gate documentation in `github.com/bajor/unpolar-architecture`'s
+   [section 20](../../20-enforcement.md) (synced to `github.com/bajor/unpolar` via
    `tools/repo sync-architecture`, [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md))
    when implementing enforcement.
 

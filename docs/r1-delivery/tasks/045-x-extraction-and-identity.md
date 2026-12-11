@@ -1,7 +1,7 @@
 ---
 id: "045"
 trail: F
-repository: et/unpolar/unpolar-sites
+repository: github.com/bajor/unpolar-sites
 depends_on: ["036g", "026c"]
 status: Planned
 ---
@@ -18,7 +18,7 @@ status: Planned
 
 ## Deliver
 
-1. Implement `plugins/x` and `plugins/instagram` in `et/unpolar/unpolar-sites`
+1. Implement `plugins/x` and `plugins/instagram` in `github.com/bajor/unpolar-sites`
    through `@unpolar/sites-contract` (`SitePlugin`), each with its own
    protected `plugin.json` and fixture-confirmed approved match/read declarations
    ([ADR-0062](../../adr/0062-r1-bundles-x-and-instagram.md),
@@ -78,8 +78,8 @@ status: Planned
    tests with `@task-045` and `@REQ-SITE-CHOICE` so `036g`'s `release.json`
    includes them for offline `TRACE-01`. Merging to `main` publishes immutable
    `v1.1.0` (`unpolar-sites-v1.1.0.tgz`, `SHA256SUMS`, `release.json`) to
-   `github.com/bajor/unpolar-site-releases` (`REL-02`); task `045a` pins and
-   bundles both plugins in `et/unpolar/unpolar` — do not advertise an
+   `github.com/bajor/unpolar-sites` (`REL-02`); task `045a` pins and
+   bundles both plugins in `github.com/bajor/unpolar` — do not advertise an
    incomplete plugin as working.
 
 ## Verification and evidence

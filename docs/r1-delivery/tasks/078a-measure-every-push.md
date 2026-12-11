@@ -1,7 +1,7 @@
 ---
 id: "078a"
 trail: I
-repository: et/unpolar/unpolar-inference
+repository: github.com/bajor/unpolar-inference
 depends_on: ["069a", "017b"]
 status: Planned
 ---
@@ -27,7 +27,7 @@ handler only from then on.
 
 ## Deliver
 
-1. Extend `metrics-history` and the Buildkite `device-lab` pipeline so that
+1. Extend `metrics-history` and the GitHub Actions `device-lab` pipeline so that
    every `main`, `perf/*`, nightly, and release run (plus explicit device-lab
    triggered PRs, skipping `docs-only` changes and ordinary host-safe feature PRs)
    executes task 078's `bench/` protocol for every delivered workload on the
@@ -36,7 +36,7 @@ handler only from then on.
    Metal build and CPU reference), under the device lab's per-device locks:
    on `main`, nightly, and release CI runs (`device-lab`), it executes `bench/`
    directly on the merged commit and uploads the passing `PERF-11` measurement
-   record + chart summary as Buildkite artifacts (without requiring a
+   record + chart summary as GitHub Actions artifacts (without requiring a
    pre-committed `docs/measurements/history/` entry inside that merged feature
    commit, preventing a CI-to-`main` deadlock with `078b`); on `perf/*`
    evidence branches (and explicit `metrics-history` updates), it appends one
@@ -45,7 +45,7 @@ handler only from then on.
    `docs/measurements/charts/`), so a rebased merge with the same tree keeps the
    entry valid.
 2. Add `PERF-11` and commit-freshness `HIST-01` to `make check-device-perf` and
-   this repository's Buildkite `device-lab` step (keeping local `pre-push`
+   this repository's GitHub Actions `device-lab` step (keeping local `pre-push`
    `make check` host-safe so feature branches without tethered hardware never
    deadlock, consistent with `section 20.3` and ADR-0064). Compare each value
    with its baseline, the newest entry from `main` with the same device class,

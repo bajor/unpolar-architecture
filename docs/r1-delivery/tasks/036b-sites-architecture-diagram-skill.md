@@ -1,14 +1,14 @@
 ---
 id: "036b"
 trail: E
-repository: et/unpolar/unpolar-sites
+repository: github.com/bajor/unpolar-sites
 depends_on: ["036a"]
 status: Planned
 ---
 # 036b. Architecture-diagram verification skill for the sites repository
 
 **[user requirement, 2026-11-27 UTC; amended 2026-12-09–10 by ADR-0064 and ADR-0068]**
-Right after `et/unpolar/unpolar-sites` is initialized, generate its
+Right after `github.com/bajor/unpolar-sites` is initialized, generate its
 architecture-diagram verification skill with the vendored
 `create-verification-skill`, providing an advisory/nightly
 `make check-arch-diagram` check (`DIAG-01`) so the committed SVG stays equal to
@@ -27,7 +27,7 @@ leaf.
 
 ## Dependencies
 
-- `036a`: `et/unpolar/unpolar-sites`, its TypeScript workspace, `Makefile`,
+- `036a`: `github.com/bajor/unpolar-sites`, its TypeScript workspace, `Makefile`,
   hooks and locked generic skills, including `create-verification-skill`
   (catalog origin [`backnotprop/pstack`](https://github.com/backnotprop/pstack)).
 
@@ -44,8 +44,8 @@ leaf.
    repository, not a running app. The skill instructs: regenerate, compare,
    and commit a differing diagram when running `make check-arch-diagram`; never
    hand-edit the SVG.
-3. Wire `DIAG-01` under advisory/nightly `make check-arch-diagram` (and Buildkite
-   advisory `arch-diagram` step with `soft_fail: true`), NOT blocking
+3. Wire `DIAG-01` under advisory/nightly `make check-arch-diagram` (and GitHub Actions
+   advisory `arch-diagram` step with `continue-on-error: true`), NOT blocking
    `make check-fast` or local `pre-commit` per `ADR-0064`.
 
 ## Verification and evidence
@@ -66,5 +66,5 @@ unpolar repository.
 
 The committed `docs/diagrams/architecture.svg` matches a fresh render, the
 seeded package fails advisory `make check-arch-diagram` until the diagram is
-regenerated, and a fresh session in `et/unpolar/unpolar-sites` discovers the
+regenerated, and a fresh session in `github.com/bajor/unpolar-sites` discovers the
 `architecture-diagram` skill.

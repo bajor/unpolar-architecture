@@ -1,7 +1,7 @@
 ---
 id: "037-bdd"
 trail: E
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: []
 verifies: "037"
 status: Merged
@@ -48,7 +48,7 @@ Every behavioral check carries `@task-037`; B1 to B5 also carry `@REQ-SITE-CHOIC
 - **A1.** Given the extension and app sources at the commit under test, when
   they are scanned for match patterns and site IDs, then each one they use
   comes from the generated catalog derived from the pinned `@unpolar/sites`
-  package (`github.com/bajor/unpolar-site-releases`).
+  package (`github.com/bajor/unpolar-sites`).
 - **A2.** Given a change that updates `@unpolar/sites` in `package.json` /
   `pnpm-lock.yaml` or adds a host to a `sites` entry, when the protected-path
   policy check runs on it, then the build waits for a maintainer (`POL-01`,

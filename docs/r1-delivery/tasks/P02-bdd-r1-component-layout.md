@@ -1,7 +1,7 @@
 ---
 id: "P02-bdd"
 trail: P
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: []
 verifies: "P02"
 status: Merged
@@ -25,7 +25,7 @@ architecture keeps out of this repository exists, under the
 
 ## Execution order
 
-Runs directly with `P02` in `et/unpolar/unpolar` ([order](../bdd-follow-ups.md#order-and-execution)).
+Runs directly with `P02` in `github.com/bajor/unpolar` ([order](../bdd-follow-ups.md#order-and-execution)).
 
 ## Behavior checks
 
@@ -47,11 +47,11 @@ Every behavioral check carries `@task-P02`.
 
 - **A1.** Given `modules.yaml`, when its modules are listed, then it includes
   R1 `content-filtering` (plugin host only; zero local site plugin code,
-  because `x` and `instagram` live in `et/unpolar/unpolar-sites` and arrive via
-  `github.com/bajor/unpolar-site-releases`) and `model-management` under
+  because `x` and `instagram` live in `github.com/bajor/unpolar-sites` and arrive via
+  `github.com/bajor/unpolar-sites`) and `model-management` under
   `target_release: R1`, and excludes `training`, `training-export`,
   `feedback-collection`, `device-sync`, and `decision-runtime` (lives in
-  `et/unpolar/unpolar-inference`) (`REL-01`,
+  `github.com/bajor/unpolar-inference`) (`REL-01`,
   [ADR-0036](../../adr/0036-separate-training-repository.md),
   [ADR-0037](../../adr/0037-inference-repository.md),
   [ADR-0064](../../adr/0064-architecture-review-hardening.md),

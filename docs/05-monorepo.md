@@ -4,64 +4,69 @@ status: Proposed
 ---
 # 5. Repositories and the product monorepo
 
-**[design choice]** All product code lives in one monorepo, `et/unpolar/unpolar`,
+**[design choice, amended by [ADR-0070](adr/0070-github-hosting-and-github-actions-cicd.md)]**
+All product code lives in one monorepo, `github.com/bajor/unpolar`,
 except the parts that change for their own reasons and plug in through a
 published, pinned contract: the decision engine and the model import contract
-in `et/unpolar/unpolar-inference`
+in `github.com/bajor/unpolar-inference`
 ([ADR-0037](adr/0037-inference-repository.md)), the standalone
-site plugins repository `et/unpolar/unpolar-sites`
+site plugins repository `github.com/bajor/unpolar-sites`
 ([ADR-0038](adr/0038-site-plugins-repository.md), restored from the start of R1
-strictly for `x` and `instagram` via `github.com/bajor/unpolar-site-releases`
-under [ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md);
+strictly for `x` and `instagram` with native GitHub Releases under
+[ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md) and
+[ADR-0070](adr/0070-github-hosting-and-github-actions-cicd.md);
 imported site documents, `documents/`, and YouTube remain deferred to R2+),
 and the training framework,
 which pins the import contract
 ([ADR-0036](adr/0036-separate-training-repository.md)). One module registry
 describes every module of the monorepo and its dependencies. Git hooks,
-Buildkite and agents all read that registry, so "what does this change break?"
-has one answer everywhere. Decision record: [ADR-0019](adr/0019-product-monorepo.md).
+GitHub Actions and agents all read that registry, so "what does this change
+break?" has one answer everywhere. Decision record: [ADR-0019](adr/0019-product-monorepo.md).
 
 ## 5.1 Repository set
 
 | Repository | Host | Purpose | Agent instructions |
 |---|---|---|---|
-| `unpolar` | Entire, `et/unpolar/unpolar` | Product: Apple app, Safari extension, shared `content-filtering` host, contracts, perf harness, repo tooling, app-specific skills and pipelines. Pins `unpolar-inference` by tag in `Package.resolved` (over the public HTTPS release mirror `github.com/bajor/unpolar-inference-releases` for OSS/hosted-CI compatibility, [ADR-0067](adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)), pins `@unpolar/sites` by immutable HTTPS release tarball in `package.json` / `pnpm-lock.yaml` from `github.com/bajor/unpolar-site-releases` ([ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md)), and pins `unpolar-architecture` by SHA in `architecture.lock.json` (`docs/architecture/` synced read-only). No decision runtime, no model import contract, no site plugin source and no training code | [root template](../agents/unpolar/AGENTS.md) plus nested templates |
-| `unpolar-sites` | Entire, `et/unpolar/unpolar-sites` ([ADR-0038](adr/0038-site-plugins-repository.md), [ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md)) | The `SitePlugin` contract (`packages/contract`, versioned `VERSION`) and bundled R1 site plugins (`plugins/x` with `twitter.com` -> `x.com` canonical alias and `mobile.x.com`/`www.x.com`; `plugins/instagram` Home/permalink scope and `EmptyText` vs `Degraded`, [ADR-0062](adr/0062-r1-bundles-x-and-instagram.md), [ADR-0064](adr/0064-architecture-review-hardening.md)) with synthetic DOM fixtures; publishes immutable `vMAJOR.MINOR.0` releases on every green `main` to `github.com/bajor/unpolar-site-releases` (`REL-02`). Imported site-document schema/validator/engine, `documents/`, and `plugins/youtube` stay deferred to R2+ (`ADR-0055`) | [template](../agents/unpolar-sites/AGENTS.md) |
-| `unpolar-site-releases` | GitHub, `github.com/bajor/unpolar-site-releases`, public | Public HTTPS release artifact host ([ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md)): immutable GitHub Releases (`unpolar-sites-vMAJOR.MINOR.0.tgz`, `SHA256SUMS`, `release.json` with `req_tags` for offline `TRACE-01`, and read-only tag/branch mirror of `et/unpolar/unpolar-sites` `main`); no source development | Managed by `036g` release CI |
-| `unpolar-inference` | Entire, `et/unpolar/unpolar-inference` | The decision engine for iOS and macOS as the Swift package `DecisionKit` (`DecisionContract`, `ModelAdmission`, `BasalRuntime` over the pinned llama.cpp source, `ModelPreparation`), the versioned model import contract in `contract/` with the profile caps, envelopes and engine ledger, the `decisions` command for macOS, and the device harness `bench/` with the engine's measurement records. Publishes a DecisionKit release from every green `main`, a contract raise as a MAJOR (MODEL-08, REL-02) ([ADR-0037](adr/0037-inference-repository.md), [ADR-0052](adr/0052-engine-releases-flow-into-the-app.md)) | [template](../agents/unpolar-inference/AGENTS.md) |
-| `unpolar-inference-releases` | GitHub, `github.com/bajor/unpolar-inference-releases`, public | Public release artifact host ([ADR-0067](adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)): GitHub Releases for `DecisionKit` zipped `llama.cpp` XCFrameworks (`069`), primary unconditional read-only SwiftPM release-tag mirror (`066c`/`078b`), and the derived R1 `pico-t` bundle and final qualified manifests (`071`/`078`); no source development | Managed by `069`/`071`/`078`/`078b` release CI |
-| `unpolar-training` | Entire, `et/unpolar/unpolar-training` | The open-source training framework, `local-training`: `scrub`, `cluster`, `train`, `derive`, `measure`, `check`, `package`, their fixtures, guide and pipelines. Pins `unpolar-inference` in `model-import.lock.json` and runs its checks (MODEL-08, TOOL-01), and pins the product commit whose REQ table it is checked against, and from R2 whose redactor and dataset schema it uses, in `product.lock.json`. From R2 or later, an implementation dependency of Premium; no free product training workflow ([ADR-0036](adr/0036-separate-training-repository.md)). **Deferred, 2026-12-06:** not created before the owner's talk in June 2027, and the R1 iOS default is produced in `unpolar-inference` instead ([ADR-0055](adr/0055-inference-only-until-dss-2027.md)) | [template](../agents/unpolar-training/AGENTS.md) |
-| `unpolar-architecture` | Entire, `et/unpolar/unpolar-architecture` | Live project-wide architecture orchestrator ([ADR-0067](adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)): holds architecture docs (`docs/`), ADRs, `REQ-*` table (`docs/02`), specs, agent templates, cross-repo backlogs (`r1-delivery`, `r2-delivery`, `optimization-delivery`), `HANDOFF.md`, and orchestration/verification skills. Never archived; `unpolar` syncs read-only reference files via `architecture.lock.json` | [AGENTS.md](../AGENTS.md) |
-| `unpolar-premium` | Entire, `et/unpolar/unpolar-premium`, private | All Premium product code from R2 or later, closed: collection controls (closed TypeScript extension plugin package), capture storage/sync, export, StoreKit 2 JWS entitlement verification, the service (ingest, orchestration, managed compute, delivery, billing) and the in-app Premium Swift package plus entitlements overlay ([ADR-0027](adr/0027-free-app-closed-premium-service.md), [ADR-0064](adr/0064-architecture-review-hardening.md)). Assembles the R2+ App Store freemium build from a public release tag. Runs the public training and derivation pipeline pinned by tag. Not created until Premium is built | Its own AGENTS.md |
-| `skills` | GitHub, `github.com/bajor/skills` | Source of truth for generic skills. Copied into `unpolar` with a lock file | Its own repository policy |
-| `buildkite-pipelines` | GitHub, `github.com/bajor/buildkite-pipelines` | Generic Buildkite plugin checks (secrets, repository hygiene). Pinned by tag | Its own repository policy |
-| `unpolar` website | GitHub, `github.com/bajor/unpolar`, public | The project website, served by GitHub Pages at <https://bajor.github.io/unpolar/>: plain HTML and CSS, its house style in its `STYLE.md`, checked by its own `make check`, pre-commit hook and CI. No app code. A hand-written page until [task 061a](r1-delivery/tasks/061a-project-website.md) publishes its build there; [task 061b](r1-delivery/tasks/061b-shared-house-style.md) gives it the extension's tokens | Its own README and `STYLE.md` |
-| `unpolar-performance` | GitHub, `github.com/bajor/unpolar-performance`, public | The owner's explanation of the R1 limits, served by GitHub Pages at <https://bajor.github.io/unpolar-performance/>: where each memory, file, context, latency and redaction limit sits, what causes it, the measurements and experiments behind it, and the optimizations adopted, rejected or open, with charts; the performance reports of the product and inference repositories (and of the training repository once it exists) and `unpolar-inference` (`066g`), while `unpolar-sites` (`036d`) runs `verify-performance-sync` only and writes no `PERF-12` chain because plugin size and runtime impact are measured in `unpolar` (P01a); and since 2026-12-06 the owner's weekly plan to the June 2027 talk and the measured trajectory of the [optimization program](34-inference-optimization.md). Plain HTML and CSS. Its own `refresh-limits` skill updates the explanation, and each R1 repository's `perf-report` skill adds its reports. It restates numbers of this architecture with links to their sections and records, and where they differ the architecture wins. No product code | Its own AGENTS.md |
+| `unpolar` | GitHub, `github.com/bajor/unpolar`, public (Entire Trails on `gh/bajor`) | Product: Apple app, Safari extension, shared `content-filtering` host, contracts, perf harness, repo tooling, app-specific skills and GitHub Actions workflows. Pins `unpolar-inference` by tag in `Package.resolved` directly over public HTTPS (`https://github.com/bajor/unpolar-inference.git`, [ADR-0070](adr/0070-github-hosting-and-github-actions-cicd.md)), pins `@unpolar/sites` by immutable HTTPS GitHub Release tarball in `package.json` / `pnpm-lock.yaml` from `github.com/bajor/unpolar-sites` ([ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md)), and pins `unpolar-architecture` by SHA in `architecture.lock.json` (`docs/architecture/` synced read-only). No decision runtime, no model import contract, no site plugin source and no training code | [root template](../agents/unpolar/AGENTS.md) plus nested templates |
+| `unpolar-sites` | GitHub, `github.com/bajor/unpolar-sites`, public (Entire Trails on `gh/bajor`; [ADR-0038](adr/0038-site-plugins-repository.md), [ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md), [ADR-0070](adr/0070-github-hosting-and-github-actions-cicd.md)) | The `SitePlugin` contract (`packages/contract`, versioned `VERSION`) and bundled R1 site plugins (`plugins/x` with `twitter.com` -> `x.com` canonical alias and `mobile.x.com`/`www.x.com`; `plugins/instagram` Home/permalink scope and `EmptyText` vs `Degraded`, [ADR-0062](adr/0062-r1-bundles-x-and-instagram.md), [ADR-0064](adr/0064-architecture-review-hardening.md)) with synthetic DOM fixtures; publishes immutable `vMAJOR.MINOR.0` native GitHub Releases (`unpolar-sites-vMAJOR.MINOR.0.tgz`, `SHA256SUMS`, `release.json` with `req_tags` for offline `TRACE-01`) on every green `main` directly via `GITHUB_TOKEN` (`REL-02`). Imported site-document schema/validator/engine, `documents/`, and `plugins/youtube` stay deferred to R2+ (`ADR-0055`) | [template](../agents/unpolar-sites/AGENTS.md) |
+| `unpolar-inference` | GitHub, `github.com/bajor/unpolar-inference`, public (Entire Trails on `gh/bajor`) | The decision engine for iOS and macOS as the Swift package `DecisionKit` (`DecisionContract`, `ModelAdmission`, `BasalRuntime` over the pinned llama.cpp source, `ModelPreparation`), the versioned model import contract in `contract/` with the profile caps, envelopes and engine ledger, the `decisions` command for macOS, and the device harness `bench/` with the engine's measurement records. Publishes native GitHub Releases (`llamacpp-*` zipped XCFrameworks, derived R1 `pico-t` bundle, qualified manifests, and `vMAJOR.MINOR.0` DecisionKit releases on every green `main`, a contract raise as a MAJOR, `MODEL-08`, `REL-02`) directly via `GITHUB_TOKEN` ([ADR-0037](adr/0037-inference-repository.md), [ADR-0052](adr/0052-engine-releases-flow-into-the-app.md), [ADR-0070](adr/0070-github-hosting-and-github-actions-cicd.md)) | [template](../agents/unpolar-inference/AGENTS.md) |
+| `unpolar-training` | GitHub, `github.com/bajor/unpolar-training`, public (Entire Trails on `gh/bajor`) | The open-source training framework, `local-training`: `scrub`, `cluster`, `train`, `derive`, `measure`, `check`, `package`, their fixtures, guide and GitHub Actions workflows. Pins `unpolar-inference` in `model-import.lock.json` and runs its checks (MODEL-08, TOOL-01), and pins the product commit whose REQ table it is checked against, and from R2 whose redactor and dataset schema it uses, in `product.lock.json`. From R2 or later, an implementation dependency of Premium; no free product training workflow ([ADR-0036](adr/0036-separate-training-repository.md)). **Deferred, 2026-12-06:** not created before the owner's talk in June 2027, and the R1 iOS default is produced in `unpolar-inference` instead ([ADR-0055](adr/0055-inference-only-until-dss-2027.md)) | [template](../agents/unpolar-training/AGENTS.md) |
+| `unpolar-architecture` | GitHub, `github.com/bajor/unpolar-architecture`, public (Entire Trails on `gh/bajor`) | Live project-wide architecture orchestrator ([ADR-0067](adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md), [ADR-0070](adr/0070-github-hosting-and-github-actions-cicd.md)): holds architecture docs (`docs/`), ADRs, `REQ-*` table (`docs/02`), specs, agent templates, cross-repo backlogs (`r1-delivery`, `r2-delivery`, `optimization-delivery`), `HANDOFF.md`, and orchestration/verification skills. Never archived; `unpolar` syncs read-only reference files via `architecture.lock.json` | [AGENTS.md](../AGENTS.md) |
+| `unpolar-premium` | GitHub, `github.com/bajor/unpolar-premium`, private (Entire Trails on `gh/bajor`) | All Premium product code from R2 or later, closed: collection controls (closed TypeScript extension plugin package), capture storage/sync, export, StoreKit 2 JWS entitlement verification, the service (ingest, orchestration, managed compute, delivery, billing) and the in-app Premium Swift package plus entitlements overlay ([ADR-0027](adr/0027-free-app-closed-premium-service.md), [ADR-0064](adr/0064-architecture-review-hardening.md)). Assembles the R2+ App Store freemium build from a public release tag. Runs the public training and derivation pipeline pinned by tag. Not created until Premium is built | Its own AGENTS.md |
+| `skills` | GitHub, `github.com/bajor/skills` (`bajor/agents`), public | Source of truth for generic skills. Copied into product repos with a lock file | Its own repository policy |
+| `github-workflows` | GitHub, `github.com/bajor/github-workflows`, public | Generic CI checks (`HYG-01`: portable `checks/secrets.sh` and `checks/repo-hygiene.sh` with `--staged` and cached `gitleaks`, plus GitHub composite actions and reusable workflow `.github/workflows/hygiene.yml`). Pinned by release tag and full commit SHA ([ADR-0070](adr/0070-github-hosting-and-github-actions-cicd.md)) | Its own repository policy |
+| `unpolar-website` | GitHub, `github.com/bajor/unpolar-website`, public (Entire Trails on `gh/bajor`) | The project website, served by GitHub Pages at <https://bajor.github.io/unpolar-website/> (renamed from `github.com/bajor/unpolar` by [ADR-0070](adr/0070-github-hosting-and-github-actions-cicd.md)): plain HTML and CSS, its house style in its `STYLE.md`, checked by its own `make check`, pre-commit hook and GitHub Actions CI. No app code. A hand-written page until [task 061a](r1-delivery/tasks/061a-project-website.md) publishes its build there; [task 061b](r1-delivery/tasks/061b-shared-house-style.md) gives it the extension's tokens | Its own AGENTS.md, README and `STYLE.md` |
+| `unpolar-performance` | GitHub, `github.com/bajor/unpolar-performance`, public (Entire Trails on `gh/bajor`) | The owner's explanation of the R1 limits, served by GitHub Pages at <https://bajor.github.io/unpolar-performance/>: where each memory, file, context, latency and redaction limit sits, what causes it, the measurements and experiments behind it, and the optimizations adopted, rejected or open, with charts; the performance reports of the product and inference repositories (and of the training repository once it exists) (`P03c`, `066g`), while `unpolar-sites` (`036d`) runs `verify-performance-sync` only and writes no `PERF-12` chain because plugin size and runtime impact are measured in `unpolar` (`P01a`); and since 2026-12-06 the owner's weekly plan to the June 2027 talk and the measured trajectory of the [optimization program](34-inference-optimization.md). Plain HTML and CSS. Its own `refresh-limits` skill updates the explanation, and each R1 repository's `perf-report` skill adds its reports. It restates numbers of this architecture with links to their sections and records, and where they differ the architecture wins. No product code | Its own AGENTS.md |
 
-The website repository is on GitHub because the owner chose GitHub Pages as
-the site's host on 2026-12-01, and a reader needs no account there; the owner asked for the performance explanation as an open GitHub page on 2026-12-05 for the same reason, and on the same day moved the performance reports there from the journey repository `et/unpolar/unpolar-dss`, which was removed. On 2026-12-10 ([ADR-0067](adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)), the owner also accepted public GitHub Releases on `github.com/bajor/unpolar-inference-releases` for engine releases and R1 `pico-t` assets, while upstream stock models are fetched read-only from Hugging Face and no project models are published to Hugging Face until R2+ trained models exist. On 2026-12-10 ([ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md)), the owner also authorized public GitHub Releases on `github.com/bajor/unpolar-site-releases` for immutable `@unpolar/sites` tarballs so Buildkite and OSS builds resolve without `entire://` credentials. The two
-shared repositories stay on GitHub because Buildkite agents fetch plugins
-with plain `git clone`, and Entire requires authentication even for public
-repositories (stated in the `buildkite-pipelines` README). The skills
-distribution rules are in [section 21](21-skills.md).
+All repositories live canonically on GitHub (`github.com/bajor/*`) per
+[ADR-0070](adr/0070-github-hosting-and-github-actions-cicd.md): GitHub Pages
+serves `unpolar-website` and `unpolar-performance` without login; GitHub Actions
+runs every CI/CD workflow with zero third-party checkout providers; and public
+`unpolar-inference` and `unpolar-sites` publish native GitHub Releases directly
+via `GITHUB_TOKEN` (eliminating earlier separate `*-releases` mirror
+repositories and `buildkite-pipelines`). Daily development continues through
+Entire (`entire enable` + GitHub-backed Trails under `--project gh/bajor`). The
+skills distribution rules are in [section 21](21-skills.md).
 
 Why the architecture stays in `unpolar-architecture` and syncs read-only into `unpolar`:
-`et/unpolar/unpolar-architecture` stays permanently alive as the high-level
+`github.com/bajor/unpolar-architecture` stays permanently alive as the high-level
 orchestrator across repositories ([ADR-0067](adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)),
 while requirement IDs in [section 2](02-product-business-architecture.md) and
 website/legal files must be readable offline by `TRACE-01` and `WEB-01` inside
-`et/unpolar/unpolar`. `et/unpolar/unpolar` pins `et/unpolar/unpolar-architecture`
+`github.com/bajor/unpolar`. `github.com/bajor/unpolar` pins
+`github.com/bajor/unpolar-architecture`
 by commit SHA in protected `architecture.lock.json` and syncs the read-only
 reference copy under `docs/architecture/` via `tools/repo sync-architecture`
 (verified by `GEN-01`), never editing architecture source inside `unpolar`.
 For repositories outside the monorepo, `TRACE-01` reads the REQ tags of
 `unpolar-inference` at the revision `Package.resolved` pins and of
-`unpolar-sites` from the pinned `release.json` `req_tags` manifest at
-`github.com/bajor/unpolar-site-releases` (the revision `pnpm-lock.yaml` pins)
+`unpolar-sites` from the pinned `release.json` `req_tags` manifest published on
+`github.com/bajor/unpolar-sites` GitHub Releases (the revision `pnpm-lock.yaml` pins)
 and checks them against its own REQ table, so neither needs a product pin
 ([ADR-0037](adr/0037-inference-repository.md),
 [ADR-0038](adr/0038-site-plugins-repository.md),
-[ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md)). `unpolar-training`, which this
+[ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md),
+[ADR-0070](adr/0070-github-hosting-and-github-actions-cicd.md)). `unpolar-training`, which this
 repository never pins, names the product commit whose REQ table it was checked
 against in its protected `product.lock.json`, and its MODEL-08 and TRACE-01
 checks fail a missing, stale or edited pin
@@ -76,8 +81,8 @@ checks fail a missing, stale or edited pin
 | Agent context | Agent must know which repository owns what | One root AGENTS.md, nested rules by path |
 | CI cost | Each repository runs only its own checks | Must select affected modules (section 5.5) |
 
-The monorepo cost is CI selection. Sections 5.5 and [24](24-buildkite-automation.md)
-solve it with the registry and Buildkite `if_changed`.
+The monorepo cost is CI selection. Sections 5.5 and [24](24-github-actions-automation.md)
+solve it with the registry and the GitHub Actions `plan` job (`tools/repo affected`).
 
 The training framework sits outside this table, row by row. **Contract change:**
 none of its own crosses Swift and TypeScript, and no module of either
@@ -109,16 +114,17 @@ per-device locks with this repository
 ([section 20.8](20-enforcement.md#208-the-inference-repository),
 [ADR-0037](adr/0037-inference-repository.md)).
 
-The sites repository (`et/unpolar/unpolar-sites`, active from R1 start per
-[ADR-0038](adr/0038-site-plugins-repository.md) and
-[ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md)) is the one
+The sites repository (`github.com/bajor/unpolar-sites`, active from R1 start per
+[ADR-0038](adr/0038-site-plugins-repository.md),
+[ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md), and
+[ADR-0070](adr/0070-github-hosting-and-github-actions-cicd.md)) is the one
 place a contract crosses the pin in TypeScript, and it does so on one side
 only. **Contract change:** the `SitePlugin` contract is page-side TypeScript
 between a plugin and the host; every message from the host to the background and
 the native extension stays in `shared/contracts` here, so the Swift and
 TypeScript pair that ADR-0019 protects never splits. **"What does this
 break?":** a change in `unpolar-sites` selects nothing here until it is released
-to `github.com/bajor/unpolar-site-releases` and a maintainer-approved change
+on `github.com/bajor/unpolar-sites` GitHub Releases and a maintainer-approved change
 moves the pin in `package.json` and `pnpm-lock.yaml`; `pnpm-lock.yaml` is in
 the root set, so the moved pin selects every module, regenerates the site
 catalog and the manifest from the pinned `plugin.json` files (GEN-01) and
@@ -161,7 +167,8 @@ unpolar/
   website/                       the project website's own pages (task 061a)
   tools/repo/                    Python CLI; YAML boundary exception below
   .agents/skills/                vendored generic skills and local skills
-  .buildkite/                    pipeline.yml, steps.yml (generated), others
+  .github/workflows/             ci.yml (generated), nightly.yml, release*.yml
+  .github/CODEOWNERS             static protected-path owners (POL-01)
   .githooks/                     pre-commit, pre-push
 ```
 
@@ -212,11 +219,11 @@ not completion of every capability. REL-01 and TRACE-01 enforce this staging.
 | `requirements` | REQ IDs this module implements | Each needs at least one tagged test (TRACE-01) |
 | `release` | `R1` or `R2` | Unreleased modules may exist only as empty skeletons; `R3` merged into `R2`, and no module may declare `R3` ([ADR-0049](adr/0049-training-ships-in-r2.md)) |
 | `device_perf` | `true` when changes can affect on-device cost | Adds device benchmark steps (section 29) |
-| `sites` | Bundled site plugins, only on `content-filtering`: for R1, the `id` (`x`, `instagram`, [ADR-0062](adr/0062-r1-bundles-x-and-instagram.md)) and `release` of each bundled plugin pinned from `@unpolar/sites` (`github.com/bajor/unpolar-site-releases` in `package.json` / `pnpm-lock.yaml`, [ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md)). Name, patterns, canonical domain aliases and reads come from that pinned package's protected `plugin.json`; imported sites are not registry entries ([ADR-0035](adr/0035-imported-site-plugins.md)) | Generates the site catalog and the manifest's content-script entries from the pinned package's `plugin.json` (GEN-01); protected (section 20.4); no `<all_urls>` or `optional_host_permissions` in R1 (SITE-01); [section 6](06-plugin-architecture.md#site-plugins) |
+| `sites` | Bundled site plugins, only on `content-filtering`: for R1, the `id` (`x`, `instagram`, [ADR-0062](adr/0062-r1-bundles-x-and-instagram.md)) and `release` of each bundled plugin pinned from `@unpolar/sites` (`github.com/bajor/unpolar-sites` GitHub Releases in `package.json` / `pnpm-lock.yaml`, [ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md), [ADR-0070](adr/0070-github-hosting-and-github-actions-cicd.md)). Name, patterns, canonical domain aliases and reads come from that pinned package's protected `plugin.json`; imported sites are not registry entries ([ADR-0035](adr/0035-imported-site-plugins.md)) | Generates the site catalog and the manifest's content-script entries from the pinned package's `plugin.json` (GEN-01); protected (section 20.4); no `<all_urls>` or `optional_host_permissions` in R1 (SITE-01); [section 6](06-plugin-architecture.md#site-plugins) |
 
 Files outside every module path belong to the `root` set: `Makefile`,
 `modules.yaml`, lock files, lint and compiler configuration, `project.yml`,
-`*.xcodeproj/**`, `.agents/**`, `.claude/**`, `tools/repo/**`, `.buildkite/**`,
+`*.xcodeproj/**`, `.agents/**`, `.claude/**`, `tools/repo/**`, `.github/workflows/**`, `.github/CODEOWNERS`,
 `.githooks/**`. Files inside module trees that are shared across
 modules also belong to `root_set` (`perf/budgets.yaml`, `perf/memory-ledger.yaml`,
 `perf/bundled-models.lock.json`, and `docs/architecture/32-secure-training-model-delivery.md`);
@@ -228,8 +235,8 @@ modules also belong to `root_set` (`perf/budgets.yaml`, `perf/memory-ledger.yaml
 `tools/repo affected` computes what a change can break. Steps:
 
 1. Changed files: `git diff --name-only --merge-base origin/main` plus staged
-   and unstaged files for local runs. CI writes the same list to a file and
-   passes it to Buildkite with `--changed-files-path` (section 24).
+   and unstaged files for local runs. CI runs `tools/repo affected --format github-outputs`
+   in the `plan` job (section 24).
 2. Map each file to its owning module by longest path prefix. A file owned by no
    module and not in the `root` set fails OWN-01.
 3. If any file is in the `root` set, select all modules and stop.
@@ -256,7 +263,7 @@ Agent commands, all defined in the `Makefile`:
 | Command | Purpose |
 |---|---|
 | `make impact` | Print affected modules, the dependency path that selected each one, and the tasks that will run |
-| `make check` | Run the pre-push task set for the affected closure: `make check-repo` (TRACE-01, TINV-01) and `make module-check` for each affected module and language (TYPE-01, TEST-01, PROP-01, CON-01 and the module's gate tests). Buildkite runs the same targets as separate steps, plus simulator, device, mutation and formal-model steps |
+| `make check` | Run the pre-push task set for the affected closure: `make check-repo` (TRACE-01, TINV-01) and `make module-check` for each affected module and language (TYPE-01, TEST-01, PROP-01, CON-01 and the module's gate tests). GitHub Actions runs the same targets as separate jobs, plus simulator, device, mutation and formal-model jobs |
 | `make check-fast` | Run the pre-commit set (seconds): ownership, graph, format, lint (including suppression bans, ADR-0064) |
 | `make check-all` | Run every module's tasks, as on `main`. On a Mac this includes the Apple-only tasks; on Linux it runs the portable set and prints the tasks it left out |
 | `make check-all-portable` | Run only the tasks that need no Apple framework: the Linux nightly run |
@@ -324,4 +331,4 @@ resolve fails the gate. It is not treated as "no edge".
 
 **Acceptance:** `make impact` on a contract-only change lists both language
 consumers; an undeclared cross-feature import, an unowned file and a dependency
-cycle each fail `make check-fast` and the Buildkite `repo-checks` step.
+cycle each fail `make check-fast` and the GitHub Actions `repo-checks-portable` job.

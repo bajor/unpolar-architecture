@@ -1,7 +1,7 @@
 ---
 id: "D-01"
 trail: D
-repository: et/unpolar/unpolar-training
+repository: github.com/bajor/unpolar-training
 depends_on: ["065-bdd", "L0-08-bdd"]
 status: Planned
 ---
@@ -9,7 +9,7 @@ status: Planned
 
 **[user requirement, 2026-12-01 UTC]** Every default model the app ships is
 published on Hugging Face. **[owner decision, 2026-12-10]** Public GitHub
-Releases (`github.com/bajor/unpolar-inference-releases`) host R1 `pico-t` and
+Releases (`github.com/bajor/unpolar-inference`) host R1 `pico-t` and
 engine releases, upstream stock models (`Remek/basal-omni-pico-GGUF`) are used
 read-only from Hugging Face, and **no models are published to Hugging Face in
 R1** because the project trains no own models in R1
@@ -54,7 +54,7 @@ outputs and other releases stay private
      (REQ-MEASURED-RELEASE).
 3. Once `unpolar-training` ships project-trained bundled models in R2+ (R1
    uses stock `pico` read-only from upstream Hugging Face and distributes
-   `pico-t` via GitHub Releases on `github.com/bajor/unpolar-inference-releases`
+   `pico-t` via GitHub Releases on `github.com/bajor/unpolar-inference`
    with zero Hugging Face upload), publish the R2+ bundled defaults at the
    revision of the released manifest and record each repository URL and revision
    in the handoff for task D-02.

@@ -78,7 +78,7 @@ caps:
   # Peak handler footprint caps: the product's own allocations plus the
   # engine peak of the pinned contract (section 29.3, ADR-0037 decision 6).
   # Model artifact caps, envelopes and the engine ledger live in
-  # contract/profiles.yaml of et/unpolar/unpolar-inference
+  # contract/profiles.yaml of github.com/bajor/unpolar-inference
   # (decision-profiles.example.yaml).
   ios-decision:
     limit_bytes_measured: 188743680
@@ -89,7 +89,7 @@ caps:
     peak_handler_footprint_mb: 730
 decision_engine:
   package: DecisionKit
-  repository: et/unpolar/unpolar-inference
+  repository: github.com/bajor/unpolar-inference
   pin: Package.resolved
   profiles: contract/profiles.yaml at the pinned tag
 capture_profile:

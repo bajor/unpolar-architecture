@@ -1,7 +1,7 @@
 ---
 id: "068"
 trail: I
-repository: et/unpolar/unpolar-inference
+repository: github.com/bajor/unpolar-inference
 depends_on: ["067"]
 status: Planned
 ---
@@ -21,7 +21,7 @@ status: Planned
 1. Make the tokenizer files named in the tuple the only tokenizer used with that
    model, in validation, on the host and on the device, by bytes and digest.
 2. Add the parity check: `llama_tokenize` token IDs (via Metal-free
-   `decisions-reference` / `LlamaReference` on headless `macos-26-medium` so
+   `decisions-reference` / `LlamaReference` on headless `macos-26` so
    `vocab_only=true` never triggers `ggml_metal_device_init`) equal the Hugging
    Face tokenizer's in Python AND the pure-Swift BPE counter below for stock
    `pico` (fetched via `069`'s read-only `fetch-model`) and fixture tokenizers
@@ -34,7 +34,7 @@ status: Planned
    matching before pre-tokenization, exact Qwen2/3.5 regex pre-tokenizer, and
    byte-level BPE merges) verified 1:1 against both Hugging Face Python and
    `decisions-reference` `llama_tokenize` (`TOK-01`, zero GGUF weights file and
-   zero Metal shader initialization, so `swift test` and headless `macos-26-medium`
+   zero Metal shader initialization, so `swift test` and headless `macos-26`
    succeed without GPU). Load the vocabulary lazily off-MainActor in the
    containing app (or via a compact prebuilt binary vocab table derived at
    `071`/`071a`, avoiding the `+118–135 MB` `NSJSONSerialization` RAM spike of

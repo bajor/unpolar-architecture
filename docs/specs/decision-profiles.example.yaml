@@ -1,5 +1,5 @@
 schema: 1
-# contract/profiles.yaml of et/unpolar/unpolar-inference (ADR-0037).
+# contract/profiles.yaml of github.com/bajor/unpolar-inference (ADR-0037, ADR-0070).
 # The model artifact caps, runtime envelopes and engine ledger of each
 # profile. The product's perf/budgets.yaml and perf/memory-ledger.yaml read
 # this file at the tag Package.resolved pins; the training repository reads

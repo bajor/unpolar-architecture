@@ -1,7 +1,7 @@
 ---
 id: "062"
 trail: H
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["061b", "061"]
 owner_gate: true
 status: Planned
@@ -40,7 +40,7 @@ status: Planned
    App Store publication.
 3. After reconciling `platform/apple/shared/legal/` texts (`en` and `pl`) and
    incorporating task `061`'s finalized user guide link, trigger an explicit
-   rebuild and republish of `github.com/bajor/unpolar` (the task `061a`/`061d`/`061b`
+   rebuild and republish of `github.com/bajor/unpolar-website` (the task `061a`/`061d`/`061b`
    site, preserving default EN `/`, `/pl/` switch, house style, and `basal` credits) so
    the live hosted English and Polish Privacy Policy pages match packaged
    document digests before checking the live public privacy-policy URL. Keep

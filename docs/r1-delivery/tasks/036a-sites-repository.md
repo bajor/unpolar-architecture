@@ -1,18 +1,18 @@
 ---
 id: "036a"
 trail: E
-repository: et/unpolar/unpolar-sites
-depends_on: ["P00b"]
+repository: github.com/bajor/unpolar-sites
+depends_on: ["M06"]
 owner_gate: true
 status: Planned
 ---
-# 036a. Create the sites repository, SitePlugin contract, plugin.json schema, and Buildkite pipeline
+# 036a. Create the sites repository, SitePlugin contract, plugin.json schema, and GitHub Actions CI
 
 **[user requirement + design choice, 2026-12-10 UTC, [ADR-0038](../../adr/0038-site-plugins-repository.md), [ADR-0068](../../adr/0068-sites-repository-in-r1-and-github-releases.md)]**
 From the start of R1, bundled site plugins (`x` and `instagram`) live in their
-own repository `et/unpolar/unpolar-sites` rather than inside
-`et/unpolar/unpolar`, publishing immutable HTTPS releases to
-`github.com/bajor/unpolar-site-releases`.
+own repository `github.com/bajor/unpolar-sites` rather than inside
+`github.com/bajor/unpolar`, publishing immutable HTTPS releases to
+`github.com/bajor/unpolar-sites`.
 
 ## Read first
 
@@ -28,7 +28,7 @@ own repository `et/unpolar/unpolar-sites` rather than inside
 
 ## Deliver
 
-1. Create/populate `et/unpolar/unpolar-sites` (`visibility: public`, Apache-2.0,
+1. Create/populate `github.com/bajor/unpolar-sites` (`visibility: public`, Apache-2.0,
    preserving existing remotes; authorize repo creation under `owner_gate: true`
    if not yet created) with root `AGENTS.md` and `CLAUDE.md`, strict pnpm
    TypeScript workspace (`strict`, `noUncheckedIndexedAccess`,
@@ -46,16 +46,19 @@ own repository `et/unpolar/unpolar-sites` rather than inside
    `maintain-verification-skill`, `tdd`; `simplicity-and-reuse` is synced in
    `036f` after `P00` lands) plus `SKL-02` / `POL-01` protection for
    `skills.lock.json` and `.agents/skills/**`.
-2. Configure its Buildkite pipeline (`unpolar-sites`, `provider: entire`,
-   `Default cluster`, hosted queue **`linux-small`**; see
-   [sites-pipeline.example.yml](../../specs/sites-pipeline.example.yml))
+2. Configure its GitHub Actions workflow `.github/workflows/ci.yml` and
+   `.github/CODEOWNERS` on `github.com/bajor/unpolar-sites` (`ubuntu-latest`,
+   GitHub Environment `protected-paths` with required reviewer = owner, Branch
+   Ruleset requiring `ci-gate` and rebase-only linear history; see
+   [sites-ci.example.yml](../../specs/sites-ci.example.yml))
    enforcing stage-`S` gates from the first merge (`FMT-01`, `LINT-01`,
    `PURE-01`, `SIZE-01`, `SITE-01`, `SKL-01`, `SKL-02`, `LIC-01`, `OSS-01`,
-   `HYG-01` via `bajor/buildkite-pipelines#v1.6.0` `--staged` / cached
-   `gitleaks` from `P00b`, `policy-gate` `POL-01` / `PKG-01`, `TYPE-01`,
-   `TEST-01`, `PROP-01`, native Vitest `BDD-01`); `036g` later adds green-`main`
-   fast-forward mirroring and immutable GitHub Release uploads to
-   `github.com/bajor/unpolar-site-releases`.
+   `HYG-01` via `bajor/github-workflows@v1.0.0` SHA-pinned reusable workflow
+   and local cached `--staged` scripts from `M02`, `policy-gate` +
+   `policy-approval` `POL-01` / `PKG-01`, `TYPE-01`, `TEST-01`, `PROP-01`,
+   native Vitest `BDD-01`, `actionlint`); `036g` later adds green-`main`
+   immutable native GitHub Release uploads directly on
+   `github.com/bajor/unpolar-sites` via `GITHUB_TOKEN`.
 3. Create `packages/contract/` (`@unpolar/sites-contract` with versioned
    `packages/contract/VERSION`) defining the `SitePlugin` contract: page
    matching, item discovery, bounded text-source extraction, explicit
@@ -77,9 +80,9 @@ own repository `et/unpolar/unpolar-sites` rather than inside
 Seed a `plugin.json` with `<all_urls>`, one with a wildcard host, a fixture
 plugin importing a messaging API (`browser.runtime`), an inline lint suppression
 (`LINT-01`), and a 1,001-line file; each fails its gate in `make check-fast` /
-`make check` and Buildkite. (`verify-sites-contract` `036e` and `release-publish`
+`make check` and GitHub Actions (`ci-gate`). (`verify-sites-contract` `036e` and `release-publish`
 `036g` later add the `packages/contract/VERSION` bump check.)
-Record the first passing Buildkite build URL and confirm the repository depends
+Record the first passing GitHub Actions run URL and confirm the repository depends
 on no other unpolar repository.
 
 ## Stop conditions
@@ -87,11 +90,11 @@ on no other unpolar repository.
 Never add `SiteDocument` schemas, validators, engines, `documents/`, or
 `plugins/youtube` in R1 (deferred to R2+); never move host behavior
 (observation, controls, dimming, messaging, settings) into `@unpolar/sites-contract`;
-never create site plugin directories inside `et/unpolar/unpolar`.
+never create site plugin directories inside `github.com/bajor/unpolar`.
 
 ## Acceptance
 
-`et/unpolar/unpolar-sites` exists with a green Buildkite merge-authority build
-on `linux-small`, the versioned `SitePlugin` contract and `plugin.json`
+`github.com/bajor/unpolar-sites` exists with a green GitHub Actions `ci-gate`
+merge-authority workflow on `ubuntu-latest`, the versioned `SitePlugin` contract and `plugin.json`
 schema/validator, and stage-`S` gates (`SITE-01`, `PURE-01`, `LINT-01`, `HYG-01`,
 `LIC-01`, `OSS-01`, `SKL-01`, `POL-01`) enforced from the first merge.

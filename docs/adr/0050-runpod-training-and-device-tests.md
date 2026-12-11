@@ -44,7 +44,7 @@ and we will test on the Mac, the iPhone and the iPad".
    and `package` run on the project's Mac, as rule 4 requires. A project
    release reaches the app only through the product repository's
    model-artifact pipeline, which runs the floor iPhone, the floor iPad and
-   the floor Mac ([section 24.1](../24-buildkite-automation.md#241-pipelines),
+   the floor Mac ([section 24.1](../24-github-actions-automation.md#241-workflows),
    [model-artifact pipeline](../specs/model-artifact.example.yml)). These are
    the floor devices of
    [section 29.5](../29-device-performance.md#295-device-coverage); no device

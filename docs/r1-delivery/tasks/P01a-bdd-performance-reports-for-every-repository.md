@@ -35,7 +35,7 @@ R2+ per `ADR-0055`).
 ## Behavior checks
 
 Every behavioral check carries `@task-P01a` and `@agent`, because each needs the
-`unpolar-performance` checkout that a local session has and the Buildkite
+`unpolar-performance` checkout that a local session has and the GitHub Actions
 build does not. Each runs that checkout's `scripts/check_reports.py` on
 fixture reports with two chains.
 

@@ -9,7 +9,7 @@ private Premium composition in R2+ (REQ-PREMIUM-DATA-TRAINING,
 These files show the shape of product-repository configuration. They are not
 deployed. `null` values are filled by the bootstrap PRs in
 [section 25](../25-roadmap.md).
-The registry shows free R2; `steps.example.yml`, `nightly.example.yml` and
+The registry shows free R2; `ci.example.yml`, `nightly.example.yml` and
 `release.example.yml` declare `UNPOLAR_RELEASE: R1` (while `modules.example.yaml`
 shows the Free R2 module closure). REL-01 requires generated steps and imports
 to match `target_release` and `target_tier`, and rejects copying full-target
@@ -29,18 +29,18 @@ examples unchanged into R1.
   [section 6](../06-plugin-architecture.md#activation-on-a-page) and
   [section 7](../07-module-catalog-contracts.md#state-machines-and-side-effect-authority)).
 - [Module registry](modules.example.yaml): section 5.4.
-- [Generated Buildkite steps](steps.example.yml): section 24; passes the
-  Buildkite pipeline schema validator.
-- [Nightly pipeline](nightly.example.yml), [release pipeline](release.example.yml)
-  and [model-artifact pipeline](model-artifact.example.yml): section 24.1;
-  each passes the Buildkite pipeline schema validator.
-- [Sites repository Buildkite pipeline](sites-pipeline.example.yml): section 20.9 and section 24; passes the Buildkite pipeline schema validator.
-- [Site plugin manifest](plugin.example.json) and [generated site catalog](site-catalog.example.json): R1 bundled `plugin.json` (in `et/unpolar/unpolar-sites`, `plugins/<id>/plugin.json`) and generated `shared/contracts/sites/catalog.json` (in `et/unpolar/unpolar`, `GEN-01`) shapes, [section 6](../06-plugin-architecture.md#site-plugins).
+- [Generated GitHub Actions CI workflow](ci.example.yml): section 24; passes
+  YAML and `actionlint` validation.
+- [Nightly workflow](nightly.example.yml), [release workflow](release.example.yml)
+  and [model-artifact workflow](model-artifact.example.yml): section 24.1;
+  each passes YAML and `actionlint` validation.
+- [Sites repository GitHub Actions workflow](sites-ci.example.yml): section 20.9 and section 24; passes YAML and `actionlint` validation.
+- [Site plugin manifest](plugin.example.json) and [generated site catalog](site-catalog.example.json): R1 bundled `plugin.json` (in `github.com/bajor/unpolar-sites`, `plugins/<id>/plugin.json`) and generated `shared/contracts/sites/catalog.json` (in `github.com/bajor/unpolar`, `GEN-01`) shapes, [section 6](../06-plugin-architecture.md#site-plugins).
 - [Site document](site-document.example.json): the shape a user pastes to
   import a site in R2+, [section 6](../06-plugin-architecture.md#the-site-document).
   The app decodes it strictly, so a real document carries no other key. In R2+,
   the machine-readable format, validator, engine, `documents/`, and conformance
-  fixtures are added to `et/unpolar/unpolar-sites`
+  fixtures are added to `github.com/bajor/unpolar-sites`
   ([ADR-0038](../adr/0038-site-plugins-repository.md),
   [ADR-0055](../adr/0055-inference-only-until-dss-2027.md),
   [ADR-0068](../adr/0068-sites-repository-in-r1-and-github-releases.md)).
@@ -48,7 +48,7 @@ examples unchanged into R1.
 - [Performance budgets and caps](budgets.example.yaml): section 29.3; the
   product's peak handler footprint caps and budgets.
 - [Decision profiles](decision-profiles.example.yaml): `contract/profiles.yaml`
-  of `et/unpolar/unpolar-inference`, sections 29.3, 29.4 and 30.2; the model
+  of `github.com/bajor/unpolar-inference`, sections 29.3, 29.4 and 30.2; the model
   artifact caps, runtime envelopes, engine ledger and engine peaks
   ([ADR-0037](../adr/0037-inference-repository.md)).
 - [Memory ledger](memory-ledger.example.yaml): section 29.4; the product's

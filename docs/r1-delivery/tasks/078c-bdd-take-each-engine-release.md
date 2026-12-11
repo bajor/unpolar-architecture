@@ -1,7 +1,7 @@
 ---
 id: "078c-bdd"
 trail: I
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: []
 verifies: "078c"
 status: Merged
@@ -47,7 +47,7 @@ Every behavioral check carries `@task-078c`.
   then the block returns (PIN-01).
 - **A2.** Given a tag that is older than the pin, not on the inference
   `main`, or missing/mismatched on the public HTTPS mirror
-  `github.com/bajor/unpolar-inference-releases`, when `check-pins --bump` runs,
+  `github.com/bajor/unpolar-inference`, when `check-pins --bump` runs,
   then it fails.
 - **A3.** Given a change to the `@unpolar/sites` pin in `package.json` /
   `pnpm-lock.yaml` or `modules.yaml` `sites`, when it changes, then

@@ -45,7 +45,7 @@ the floor Mac.
      `required: false` (optional/substitute: may replace `floor-ipad` as the
      single mobile device or run additionally, but its absence never blocks a
      gate or release).
-   - Buildkite pipelines (`steps.example.yml`, `nightly.example.yml`,
+   - Buildkite pipelines (`ci.example.yml`, `nightly.example.yml`,
      `release.example.yml`, `model-artifact.example.yml`) replace the duplicate
      `floor-iphone` + `floor-ipad` steps with a single required
      `DEVICE_CLASS=floor-mobile` step targeting agent tag `device: floor-mobile`

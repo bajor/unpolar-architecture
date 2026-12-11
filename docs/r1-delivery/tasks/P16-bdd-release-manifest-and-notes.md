@@ -1,7 +1,7 @@
 ---
 id: "P16-bdd"
 trail: P
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: []
 verifies: "P16"
 status: Merged
@@ -43,7 +43,7 @@ Every behavioral check carries `@task-P16`.
   manifests and the two notes are byte-identical.
 - **B5.** Given a fixture derived artifact (`pico-t`) and a fixture model used
   as published (stock `pico`), when the manifest is written, then the first
-  names the `et/unpolar/unpolar-inference` release tag that produced it
+  names the `github.com/bajor/unpolar-inference` release tag that produced it
   ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md)), and the second
   its upstream repository, revision and digest.
 

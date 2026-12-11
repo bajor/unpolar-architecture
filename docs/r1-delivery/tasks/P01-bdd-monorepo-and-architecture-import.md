@@ -1,7 +1,7 @@
 ---
 id: "P01-bdd"
 trail: P
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: []
 verifies: "P01"
 status: Merged
@@ -26,7 +26,7 @@ redirect card 006, the repository skeleton that P01 absorbed.
 
 ## Execution order
 
-Runs directly with `P01` inside `et/unpolar/unpolar` ([order](../bdd-follow-ups.md#order-and-execution)).
+Runs directly with `P01` inside `github.com/bajor/unpolar` ([order](../bdd-follow-ups.md#order-and-execution)).
 
 ## Behavior checks
 
@@ -36,7 +36,7 @@ Every behavioral check carries `@task-P01`; B5 also carries `@REQ-OPEN-SOURCE`.
   (`docs/architecture/02-product-business-architecture.md` and
   `docs/architecture/r1-delivery/README.md`), when
   checked via `tools/repo sync-architecture --check` (`GEN-01`), then they
-  match one pinned `et/unpolar/unpolar-architecture` commit SHA cleanly and the
+  match one pinned `github.com/bajor/unpolar-architecture` commit SHA cleanly and the
   backlog sits under `docs/architecture/r1-delivery/`.
 - **B2.** Given a staged broken relative link, a staged broken anchor and a
   staged undefined REQ ID, when the pre-commit hook runs on each, then it
@@ -46,7 +46,7 @@ Every behavioral check carries `@task-P01`; B5 also carries `@REQ-OPEN-SOURCE`.
   does not parse, when `make check-fast` runs, then it fails naming the
   file.
 - **B4.** Given a fixture diff that changes a lock file, and one that
-  changes a path under `.buildkite/`, when the protected-path policy check
+  changes a path under `.github/workflows/`, when the protected-path policy check
   runs on each, then it reports the path as protected, so the build waits
   for a maintainer (POL-01, PKG-01).
 - **B5.** Given a clean public clone with no credentials, when

@@ -22,8 +22,8 @@ REL-01; never import later-release modules to implement an earlier milestone.
 - **Zero imported sites or broad host access:** never add `SiteDocument` import UI, `optional_host_permissions`, or `<all_urls>` in R1 (`ADR-0064`).
 - **No handler footguns:** never use SQLite WAL, asynchronous `MetricKit` on hot paths, `Data(contentsOf:)` on model weights, or private `App-Prefs:` URLs inside `.appex`.
 - **No direct architecture edits:** `docs/architecture/` is synced read-only from `unpolar-architecture` via `architecture.lock.json`; update `unpolar-architecture` first (`ADR-0067`).
-- **No Hugging Face writes in R1:** release downloads read GitHub Releases (`github.com/bajor/unpolar-inference-releases` and `github.com/bajor/unpolar-site-releases`) and read-only HF sources (`ADR-0067`, `ADR-0068`).
-- **Never put site plugin code in `unpolar`:** zero `features/content-filtering/sites/` directory; bundled `x` and `instagram` plugins live exclusively in `et/unpolar/unpolar-sites` and arrive via immutable HTTPS tarball pins from `github.com/bajor/unpolar-site-releases` in `package.json` and `pnpm-lock.yaml` (`ADR-0068`).
+- **No Hugging Face writes in R1:** release downloads read GitHub Releases (`github.com/bajor/unpolar-inference` and `github.com/bajor/unpolar-sites`) and read-only HF sources (`ADR-0067`, `ADR-0068`).
+- **Never put site plugin code in `unpolar`:** zero `features/content-filtering/sites/` directory; bundled `x` and `instagram` plugins live exclusively in `github.com/bajor/unpolar-sites` and arrive via immutable HTTPS tarball pins from `github.com/bajor/unpolar-sites` in `package.json` and `pnpm-lock.yaml` (`ADR-0068`).
 - **Zero suppressions or fake checks:** never add `swiftlint:disable`, `eslint-disable`, `# noqa`, `# type: ignore`, stubbed tests, or `--no-verify`.
 
 ## Before you change anything
@@ -42,9 +42,9 @@ REL-01; never import later-release modules to implement an earlier milestone.
   model on iPhone and iPad. Never add a non-basal model, a category head or a
   question baked into weights; every question comes from the user's filters at
   run time through the pinned DecisionKit engine (REQ-RUNTIME-PROMPTS, DEC-02).
-- Only the Mac model is trained, and not before R2 (in `et/unpolar/unpolar-training`,
+- Only the Mac model is trained, and not before R2 (in `github.com/bajor/unpolar-training`,
   never in this repository, ADR-0036). In R1, the one-time stock iOS vocabulary
-  trim (`pico-t`) is produced by `et/unpolar/unpolar-inference` (ADR-0055);
+  trim (`pico-t`) is produced by `github.com/bajor/unpolar-inference` (ADR-0055);
   from R2, `local-training derive` derives iOS models from trained Mac primaries.
   Never add a separate iOS training path.
 - A release may carry a measurement record for a model the training pipeline
@@ -56,7 +56,7 @@ REL-01; never import later-release modules to implement an earlier milestone.
   record's values, a label, a mark or a record's absence (MEAS-02,
   REQ-USER-MODELS, REQ-MODEL-COMPARISON).
 - The decision engine and the model import contract come from
-  `et/unpolar/unpolar-inference`, pinned by tag in `Package.resolved`
+  `github.com/bajor/unpolar-inference`, pinned by tag in `Package.resolved`
   (ADR-0037). Never add llama.cpp, a format-2 rule or a copy of the contract
   here. The pin moves only in its own reviewed change (manual or weekly
   `unpolar-pin-bump`, validated by PIN-01, ADR-0052, ADR-0064). Never move it
@@ -88,8 +88,8 @@ REL-01; never import later-release modules to implement an earlier milestone.
 - Domain decisions are written once, in Swift. TypeScript extracts page text,
   applies presentation commands and relays messages. It does not decide.
 - Bundled site plugins (`x` and `instagram`, `ADR-0062`) live in
-  `et/unpolar/unpolar-sites` (`ADR-0038`, `ADR-0068`) and arrive as an immutable
-  HTTPS release tarball from `github.com/bajor/unpolar-site-releases` pinned in
+  `github.com/bajor/unpolar-sites` (`ADR-0038`, `ADR-0068`) and arrive as an immutable
+  HTTPS release tarball from `github.com/bajor/unpolar-sites` pinned in
   `package.json` and `pnpm-lock.yaml` (`PIN-01`, `OSS-01`, never `entire://` and
   never locally under `features/content-filtering/sites/`). Register bundled
   plugins through `sites` in `modules.yaml`; `tools/repo gen-sites` generates
@@ -107,14 +107,14 @@ REL-01; never import later-release modules to implement an earlier milestone.
   markers.
 - Tag every test that covers a requirement with its REQ ID.
 - Do not add dependencies, change lock files, lint or compiler settings,
-  `.buildkite/`, `.githooks/`, `tools/repo/`, `perf/budgets.yaml` or any
+  `.github/workflows/`, `.githooks/`, `tools/repo/`, `perf/budgets.yaml` or any
   AGENTS.md unless the task asks for it. These are protected; CI blocks until a
   maintainer approves.
 - Never delete or weaken a test, property, budget or check to make a build pass.
   Fix the code, or stop and report the conflict.
 - Generic skills in `.agents/skills/` are pinned copies. Do not edit them; change
   them in `github.com/bajor/skills` and run `make skills-sync`.
-- `et/unpolar/unpolar-architecture` stays permanently alive as the project
+- `github.com/bajor/unpolar-architecture` stays permanently alive as the project
   orchestrator (ADR-0067). `architecture.lock.json` pins its exact commit SHA,
   and `tools/repo sync-architecture` refreshes `docs/architecture/` read-only
   for `TRACE-01` and `WEB-01`; never edit `docs/architecture/` directly here.
@@ -157,7 +157,7 @@ REL-01; never import later-release modules to implement an earlier milestone.
    - `.agents/skills/verify-r1-boundaries/SKILL.md` (`verify_r1_boundaries.py all`,
      task `P03e`): **mandatory before every push** — verifies R1 scope leaks,
      absence of local `features/content-filtering/sites/` plugin code, HTTPS-only
-     `github.com/bajor/unpolar-site-releases` pin, read-only `docs/architecture/`
+     `github.com/bajor/unpolar-sites` pin, read-only `docs/architecture/`
      parity against `architecture.lock.json`, `FILTER-01`, `DEV-01`, and `LINT-01`.
    - `.agents/skills/verify-performance-sync/SKILL.md`
      (`verify_performance_sync.py all --branch-safe` on feature branches; strict

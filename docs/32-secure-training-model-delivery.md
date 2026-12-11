@@ -127,7 +127,7 @@ also apply to trained weights. SEC-02 and DATA-01 enforce this section.
 
 **[design choice; reconciled by ADR-0067]** [The wire schema](specs/secure-delivery.schema.json)
 in `unpolar-architecture` owns field names and types (synced read-only into
-`docs/architecture/specs/secure-delivery.schema.json` in `et/unpolar/unpolar`
+`docs/architecture/specs/secure-delivery.schema.json` in `github.com/bajor/unpolar`
 via `tools/repo sync-architecture`, with R2+ consumer validation living in the
 product and training repositories);
 there is no second authoritative schema. UTF-8 JSON rejects duplicate keys, unknown fields and nonfinite

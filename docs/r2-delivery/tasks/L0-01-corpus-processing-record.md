@@ -1,7 +1,7 @@
 ---
 id: "L0-01"
 trail: L0
-repository: et/unpolar/unpolar-training
+repository: github.com/bajor/unpolar-training
 depends_on: ["066e-bdd", "066f-bdd", "071-bdd", "P2-01-bdd"]
 status: Deferred
 tier: Premium

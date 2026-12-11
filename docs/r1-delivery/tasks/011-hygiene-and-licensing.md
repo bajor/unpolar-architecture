@@ -1,8 +1,8 @@
 ---
 id: "011"
 trail: B
-repository: et/unpolar/unpolar
-depends_on: ["008", "P00b"]
+repository: github.com/bajor/unpolar
+depends_on: ["008", "M02"]
 status: Planned
 ---
 # 011. Add repository hygiene and licensing checks
@@ -13,15 +13,15 @@ status: Planned
 
 - [Agent protocol](../agent-protocol.md)
 - [License register](../../14-licensing-strategy.md#commercial-use-register)
-- [Shared CI code](../../24-buildkite-automation.md#245-shared-and-local-pipeline-code)
+- [Shared CI code](../../24-github-actions-automation.md#245-shared-and-local-workflow-code)
 - [HYG-01 and LIC-01](../../20-enforcement.md#203-gate-catalog)
 
 ## Deliver
 
-1. Qualify and pin `github.com/bajor/buildkite-pipelines#v1.6.0` (from `P00b`)
+1. Qualify and pin `github.com/bajor/github-workflows@v1.0.0` (from `M02`)
    whose `repo-hygiene` and `secrets` checks run with `--staged` (and cached
    `gitleaks`) in `make check-fast` (stage `C` pre-commit) and full `HEAD`
-   scanning in Buildkite stages `P`/`B`, plus `make check-security` (`SEC-01`
+   scanning in GitHub Actions stages `P`/`B`, plus `make check-security` (`SEC-01`
    non-network baseline).
 2. Establish root `licenses.yaml`, `tools/repo check-licenses` / `make check-licenses`
    (`LIC-01`), provenance/notice handling for adopted tools and bundled

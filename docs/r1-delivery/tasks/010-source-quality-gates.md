@@ -1,7 +1,7 @@
 ---
 id: "010"
 trail: B
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["008", "007"]
 status: Planned
 ---
@@ -36,7 +36,7 @@ status: Planned
    check-fast-portable`, `make check-fast-swift`, `make check-all-portable`,
    `make check-all-macos`, and `make check-all` — dispatching via `uname -s` to
    `check-all-macos` on macOS or `check-all-portable` plus an omitted-Apple
-   notice on Linux — targets used by `AGENTS.md`, `steps.example.yml`, and
+   notice on Linux — targets used by `AGENTS.md`, `ci.example.yml`, and
    `nightly.example.yml`, extended by `012`);
    do not return success for stubs.
 4. Own `tools/repo check-graph` (DEP-01), including current tooling imports, declared

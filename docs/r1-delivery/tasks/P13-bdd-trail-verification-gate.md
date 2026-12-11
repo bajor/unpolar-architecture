@@ -1,7 +1,7 @@
 ---
 id: "P13-bdd"
 trail: P
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: []
 verifies: "P13"
 status: Withdrawn

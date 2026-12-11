@@ -1,7 +1,7 @@
 ---
 id: "012-bdd"
 trail: B
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: []
 verifies: "012"
 status: Merged
@@ -63,5 +63,5 @@ On disposable branches:
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
 B5, A1 to A3 and the deviations above. The official schema validation of the
-changed pipeline and the real foundation build run on the Buildkite host, so
+changed pipeline and the real foundation build run on the GitHub Actions runner, so
 the handoff records them instead of a scenario.

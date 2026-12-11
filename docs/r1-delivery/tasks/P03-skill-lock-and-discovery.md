@@ -1,7 +1,7 @@
 ---
 id: "P03"
 trail: P
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["P02", "P00a"]
 status: Planned
 ---
@@ -50,7 +50,7 @@ task 015 keeps the harness safeguards.
    on a stale or missing link.
 4. Verify in synced `docs/architecture/21-skills.md` that application-specific
    component skills in `.agents/skills/` are documented (if an architecture
-   note is needed, update `et/unpolar/unpolar-architecture` first and refresh
+   note is needed, update `github.com/bajor/unpolar-architecture` first and refresh
    via `tools/repo sync-architecture`; never edit `docs/architecture/` directly).
 
 ## Verification and evidence
@@ -67,7 +67,7 @@ change personal harness settings, MCP configuration or permissions.
 ## Acceptance
 
 - SKL-01 fails on the one-byte edit with the skill and file name, locally and
-  in Buildkite.
+  in GitHub Actions.
 - The lock change leaves the build blocked until a maintainer unblocks it.
 - A fresh Claude Code session lists the vendored skills at the root and the
   fixture skill in its component folder. Each other harness has an observed

@@ -1,7 +1,7 @@
 ---
 id: "066g"
 trail: I
-repository: et/unpolar/unpolar-inference
+repository: github.com/bajor/unpolar-inference
 depends_on: ["066c", "P01a"]
 status: Planned
 ---
@@ -17,7 +17,7 @@ No other value from this repository enters a report.
 
 **[design choice]** Cards P03c, 066g and (deferred to R2+ per ADR-0055) 066h give the product, inference
 and R2+ training repositories this skill right after each is created; in R1
-`et/unpolar/unpolar-sites` publishes plugins separately (`036a`–`036g`) and
+`github.com/bajor/unpolar-sites` publishes plugins separately (`036a`–`036g`) and
 writes no performance record ([task P01a](P01a-performance-reports-for-every-repository.md),
 [ADR-0068](../../adr/0068-sites-repository-in-r1-and-github-releases.md)).
 The repository is created in task 066c. Its inline behavioral scenarios
@@ -66,7 +66,7 @@ The repository is created in task 066c. Its inline behavioral scenarios
    `scripts/check_reports.py --covers unpolar-inference <HEAD> --source .`, as
    a manual/weekly advisory target (`PERF-12` per
    [ADR-0064](../../adr/0064-architecture-review-hardening.md) decision 16; not
-   a blocking local `pre-push` hook and not in Buildkite PR builds).
+   a blocking local `pre-push` hook and not in GitHub Actions PR builds).
 
 ## Verification and evidence
 

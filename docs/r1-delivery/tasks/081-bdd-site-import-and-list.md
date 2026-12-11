@@ -1,7 +1,7 @@
 ---
 id: "081-bdd"
 trail: J
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["081"]
 verifies: "081"
 status: Deferred

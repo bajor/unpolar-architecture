@@ -1,7 +1,7 @@
 ---
 id: "070"
 trail: I
-repository: et/unpolar/unpolar-inference
+repository: github.com/bajor/unpolar-inference
 depends_on: ["068"]
 status: Planned
 ---

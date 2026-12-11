@@ -43,7 +43,7 @@ qualified.
    measurement, write `source: estimate` and say so in the report. For a
    mapped file, set `mapped_file_bytes` and set `max_bytes` to the load
    increment only. An allocation inside the decision engine belongs to the
-   engine ledger of the inference contract in `et/unpolar/unpolar-inference`,
+   engine ledger of the inference contract in `github.com/bajor/unpolar-inference`,
    not here (ADR-0037).
 5. Build runtime settings only through `RuntimeSettings.fromEnvelope(profile)`.
    If the change needs anything outside the envelope (another shape, backend,

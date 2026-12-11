@@ -1,7 +1,7 @@
 ---
 id: "P07-bdd"
 trail: P
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: []
 verifies: "P07"
 status: Merged
@@ -58,7 +58,7 @@ Every behavioral check carries `@task-P07`.
   root `AGENTS.md` holds the rule that a new component lands with its
   changelog.
 - **A3.** Given a change that edits `.agents/skills/changelog-entry/`
-  together with a product file, when Buildkite `policy-gate` (`POL-01` /
+  together with a product file, when GitHub Actions `policy-gate` (`POL-01` /
   `SKL-02`) runs on it, then the build blocks for maintainer approval naming
   the skill (without breaking local `pre-commit`).
 

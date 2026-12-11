@@ -13,12 +13,12 @@ ordered across releases in
 [section 25.4](../25-roadmap.md#254-releases-after-bootstrap), and enforced by
 gates defined in [section 20.3](../20-enforcement.md#203-gate-catalog).
 
-`et/unpolar/unpolar-architecture` stays permanently live as the project-wide
+`github.com/bajor/unpolar-architecture` stays permanently live as the project-wide
 orchestrator ([ADR-0067](../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)).
-Task `008` pins this repository in `et/unpolar/unpolar`'s `architecture.lock.json`
+Task `008` pins this repository in `github.com/bajor/unpolar`'s `architecture.lock.json`
 and syncs the read-only snapshot under `docs/architecture/` via
 `tools/repo sync-architecture`. Task `P01` owns the first connected,
-policy-gated foundation merge in `et/unpolar/unpolar`.
+policy-gated foundation merge in `github.com/bajor/unpolar`.
 
 ## Scope and boundaries
 
@@ -29,8 +29,8 @@ owner-authorized Apple TestFlight external beta release and static website
 testing invitations ([ADR-0069](../adr/0069-r1-testflight-beta-and-website-invitations.md)).
 
 - **R1 bundled sites:** `x` and `instagram` only, authored in
-  `et/unpolar/unpolar-sites` and pinned as immutable HTTPS release tarballs from
-  `github.com/bajor/unpolar-site-releases`
+  `github.com/bajor/unpolar-sites` and pinned as immutable HTTPS release tarballs from
+  `github.com/bajor/unpolar-sites`
   ([ADR-0062](../adr/0062-r1-bundles-x-and-instagram.md),
   [ADR-0068](../adr/0068-sites-repository-in-r1-and-github-releases.md)). No
   local `features/content-filtering/sites/` directory and no
@@ -40,7 +40,7 @@ testing invitations ([ADR-0069](../adr/0069-r1-testflight-beta-and-website-invit
   [r1-delivery-contract.yaml](../specs/r1-delivery-contract.yaml) under
   `r1_group_i_obligations`. R1 ships strictly the two scheduled prebuilt
   defaults: `pico-t` (`ios-decision`, derived once from `basal-omni-pico` in
-  `et/unpolar/unpolar-inference`, <= 600 MB) and `basal-omni-pico-Q8_0`
+  `github.com/bajor/unpolar-inference`, <= 600 MB) and `basal-omni-pico-Q8_0`
   (`macos-decision`, stock upstream GGUF, <= 900 MB)
   ([ADR-0034](../adr/0034-inference-ships-in-r1.md),
   [ADR-0037](../adr/0037-inference-repository.md)).
@@ -113,7 +113,7 @@ into three prerequisite tiers:
    (`floor-mobile` = iPad Air M3 and `floor-mac` = MacBook Air M4,
    [ADR-0065](../adr/0065-single-mobile-floor-device.md), unlocked by
    [017a](tasks/017a-device-lab-readiness.md) and
-   [017b](tasks/017b-buildkite-device-lab-workers.md)):
+   [017b](tasks/017b-github-actions-device-lab-runners.md)):
    `PERF-09` (`P09`), `PERF-08` (`069` after `069p` Metal probe), `DEC-01`
    (`067` + `floor-mac` `basal-selfcheck`), `MODEL-05` (`071` + bare-metal
    parity), `PERF-01` (`078`), `HIST-01` (`069a`), `PERF-11` (`078a`), `REL-02`
@@ -165,7 +165,7 @@ Final R1 release build (063 / release.yml)
    build `foundation_bootstrap` (`claims_r1_readiness: false`). Passing `012`
    cannot invoke `063` or authorize TestFlight publication.
 
-### Walkthrough 2: Final R1 release build (`063` / `.buildkite/release.yml`)
+### Walkthrough 2: Final R1 release build (`063` / `.github/workflows/release.yml`)
 
 1. **Inputs:** one sealed iOS/iPadOS or macOS archive payload built by `P17`,
    `modules.yaml`, `perf/bundled-models.lock.json`, `licenses.yaml`, and

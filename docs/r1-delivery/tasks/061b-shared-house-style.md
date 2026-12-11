@@ -1,7 +1,7 @@
 ---
 id: "061b"
 trail: H
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["061d", "075"]
 owner_gate: true
 status: Planned
@@ -11,7 +11,7 @@ status: Planned
 **[user requirement, 2026-12-01 UTC]** The project website and the Safari
 extension look like one product: one font, the same three type sizes and the
 same colours, enforced by the same checks in both. The rules and their checks
-start in the website repository `github.com/bajor/unpolar`
+start in the website repository `github.com/bajor/unpolar-website`
 ([section 5.1](../../05-monorepo.md#51-repository-set)), whose `STYLE.md`
 records their sources: cards P11 and P12 and a measurement of
 superlogical.com. This card moves them into the product repository.
@@ -24,7 +24,7 @@ superlogical.com. This card moves them into the product repository.
   criteria), [task 061a](061a-project-website.md) and [task 061d](061d-polish-website-and-basal-credits.md) (the `website` module, including `/pl/` and `basal` credits)
 - STYLE-01, WEB-01 and GEN-01 in the [gate catalog](../../20-enforcement.md#203-gate-catalog)
 - `STYLE.md`, `scripts/check_style.py` and their tests in
-  `github.com/bajor/unpolar`
+  `github.com/bajor/unpolar-website`
 
 ## Deliver
 
@@ -45,9 +45,9 @@ superlogical.com. This card moves them into the product repository.
 3. Count tokens across the extension and the website together: a token both
    use counts once, and together they stay within the limits.
 4. Give the EN+PL site build that tasks 061a and 061d prepared the generated
-   tokens, verify `github.com/bajor/unpolar` `main` remains free of the legacy
+   tokens, verify `github.com/bajor/unpolar-website` `main` remains free of the legacy
    JS/Playwright files removed in `061c`, and perform the first authorized
-   publish of the finished EN+PL static site to `github.com/bajor/unpolar`
+   publish of the finished EN+PL static site to `github.com/bajor/unpolar-website`
    `main` so that repository's own `make check` (`check_style.py` and
    `verify_website_sync.py all`) passes on the live published site.
 

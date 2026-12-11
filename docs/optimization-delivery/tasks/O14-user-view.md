@@ -1,7 +1,7 @@
 ---
 id: "O14"
 trail: O
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["O12", "078c", "O10", "O11", "O13"]
 status: Planned
 week: "T20, 2027-04-19"
@@ -15,7 +15,7 @@ within the owner's 5 s, and what does a session cost in battery?
 ## Read first
 
 - [Experiment 33.6](../../33-r1-experiments.md#336-item-arrival-rate-while-scrolling) and [33.8](../../33-r1-experiments.md#338-energy-of-a-sustained-inference-session)
-- Card [079](../../r1-delivery/tasks/079-inference-performance-qualification.md): `item_latency_p95_max_ms` is the owner's 5,000 ms, with a 5 s timeout and a near-viewport lookahead window of 3 posts ([ADR-0057](../../adr/0057-five-seconds-per-post.md)), consuming the O12 engine pinned into `et/unpolar/unpolar` via `078c`'s release-bump workflow (`DEC-02`).
+- Card [079](../../r1-delivery/tasks/079-inference-performance-qualification.md): `item_latency_p95_max_ms` is the owner's 5,000 ms, with a 5 s timeout and a near-viewport lookahead window of 3 posts ([ADR-0057](../../adr/0057-five-seconds-per-post.md)), consuming the O12 engine pinned into `github.com/bajor/unpolar` via `078c`'s release-bump workflow (`DEC-02`).
 
 ## Predict
 
@@ -25,7 +25,7 @@ at B0's and at the adopted latency.
 
 ## Deliver
 
-1. Pin the adopted O12 `DecisionKit` engine into `et/unpolar/unpolar` via
+1. Pin the adopted O12 `DecisionKit` engine into `github.com/bajor/unpolar` via
    `078c`'s release-bump workflow (`REL-02`, `078c` pin bump).
 2. 33.6 separately on X and Instagram on `floor-mobile`: arrival rate in
    `items/min` and dwell-time percentiles (`p50`/`p95`) of real scrolling,

@@ -1,6 +1,6 @@
 schema: 1
 # perf/memory-ledger.yaml of the product. The engine's own entries are in
-# contract/profiles.yaml of et/unpolar/unpolar-inference at the tag
+# contract/profiles.yaml of github.com/bajor/unpolar-inference at the tag
 # Package.resolved pins (decision-profiles.example.yaml, ADR-0037 decision 6).
 status: product entries measured or estimated as marked; the decision-engine entries read the pinned contract
 rule: sum(product steady) + decision-engine max_bytes + max(product transient) <= peak_cap_mb; until the contract's engine_peak_mb is measured, decision-engine charges the contract's ledger sum and a release fails on the null peak; mapped_file_bytes is never summed

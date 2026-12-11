@@ -1,14 +1,14 @@
 ---
 id: "036e"
 trail: E
-repository: et/unpolar/unpolar-sites
+repository: github.com/bajor/unpolar-sites
 depends_on: ["036a"]
 status: Planned
 ---
 # 036e. Pre-push contract, manifest, purity, and R1-scope verification skill (`verify-sites-contract`) for the sites repository
 
 **[design choice, [ADR-0038](../../adr/0038-site-plugins-repository.md), [ADR-0068](../../adr/0068-sites-repository-in-r1-and-github-releases.md)]**
-`et/unpolar/unpolar-sites` owns the versioned `SitePlugin` contract
+`github.com/bajor/unpolar-sites` owns the versioned `SitePlugin` contract
 (`packages/contract/`), plugin manifests (`plugins/**/plugin.json`), and strict
 R1-only plugin scope (`x` and `instagram`). Adding a local verification skill
 mandated in root `AGENTS.md` catches unbumped `packages/contract/VERSION`,
@@ -29,7 +29,7 @@ after `036a` alongside `036b`, `036d`, and `036f`, gating `036g` and `045`.
 ## Deliver
 
 1. Create `.agents/skills/verify-sites-contract/` inside
-   `et/unpolar/unpolar-sites` (following `create-verification-skill` with
+   `github.com/bajor/unpolar-sites` (following `create-verification-skill` with
    `SKILL.md` sections `Launch`, `Doctor`, `Drive`, `Evidence`, `Cleanup`,
    `Helpers`; 4-H2 `features/*.md`; and stdlib Python
    `scripts/verify_sites_contract.py` supporting `doctor`, `contract-version`,
@@ -55,11 +55,11 @@ after `036a` alongside `036b`, `036d`, and `036f`, gating `036g` and `045`.
      suppressions (`eslint-disable`, `@ts-ignore`, `@ts-expect-error`), and
      verify fixtures contain synthetic DOM only.
    - **Consumer isolation (`isolation`, `ADR-0038`):** verify zero references to
-     `et/unpolar/unpolar`, `et/unpolar/unpolar-inference`, or
-     `et/unpolar/unpolar-training` in source, manifests, or build config.
+     `github.com/bajor/unpolar`, `github.com/bajor/unpolar-inference`, or
+     `github.com/bajor/unpolar-training` in source, manifests, or build config.
 2. Verify `.agents/skills/verify-sites-contract/**` is registered in the
    protected-paths policy (`SKL-02` / `POL-01`) and root `AGENTS.md` in
-   `et/unpolar/unpolar-sites` mandates running `verify-sites-contract` before
+   `github.com/bajor/unpolar-sites` mandates running `verify-sites-contract` before
    every push.
 
 ## Inline behavioral checks (`@task-036e`)
@@ -99,7 +99,7 @@ repository URLs or product types, and keep the checker stdlib-only.
 
 ## Acceptance
 
-- A fresh session in `et/unpolar/unpolar-sites` discovers `verify-sites-contract`
+- A fresh session in `github.com/bajor/unpolar-sites` discovers `verify-sites-contract`
   and sees it required before every push in root `AGENTS.md`.
 - Positive run (`PASS`), `--self-test`, and disposable negative proofs (`FAIL`
   on seeded contract/schema/purity/scope violations) pass before merge.

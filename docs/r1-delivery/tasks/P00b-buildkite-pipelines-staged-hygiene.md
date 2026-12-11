@@ -10,6 +10,8 @@ completed_ref: "https://github.com/bajor/buildkite-pipelines/pull/17"
 ---
 # P00b. Add staged HYG-01 mode and cached `gitleaks` to `bajor/buildkite-pipelines` (`v1.6.0`)
 
+**[historical Done; superseded for new R1 work by [M02](M02-create-github-workflows-repo.md) / `github.com/bajor/github-workflows` per [ADR-0070](../../adr/0070-github-hosting-and-github-actions-cicd.md)]**
+
 **[design choice, 2026-12-10 UTC]** `HYG-01` runs in `make check-fast` on
 `pre-commit` (stage `C`), as well as `P` and `B`. In `v1.5.0`,
 `checks/repo-hygiene.sh` and `checks/secrets.sh` scanned only `HEAD`, and
@@ -21,7 +23,7 @@ unblocks fast, offline-capable `pre-commit` enforcement in `036a`, `066c`, and `
 
 - [Agent protocol](../agent-protocol.md)
 - [HYG-01 in the gate catalog](../../20-enforcement.md#203-gate-catalog)
-- [Shared and local pipeline code](../../24-buildkite-automation.md#245-shared-and-local-pipeline-code)
+- [Shared and local pipeline code](../../24-github-actions-automation.md#245-shared-and-local-workflow-code)
 
 ## Deliver
 

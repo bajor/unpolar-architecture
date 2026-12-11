@@ -1,7 +1,7 @@
 ---
 id: "063"
 trail: H
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["062a", "P17"]
 status: Planned
 ---
@@ -12,14 +12,14 @@ status: Planned
 ## Read first
 
 - [Agent protocol](../agent-protocol.md)
-- [Release payload](../../24-buildkite-automation.md#241-pipelines)
+- [Release payload](../../24-github-actions-automation.md#241-workflows)
 - [Native archive verification](../../22-apple-verification.md#225-release-evidence-and-acceptance)
 - [REL-01 scope](../../20-enforcement.md#203-gate-catalog)
 
 ## Deliver
 
 1. Extend task P17's sealed delivery payloads (`unpolar-ios-delivery` and
-   `unpolar-macos-delivery`, invoking `.buildkite/release.yml` per platform,
+   `unpolar-macos-delivery`, invoking `.github/workflows/release.yml` per platform,
    using `tools/repo release-payload fetch --component <name>` / `--manifest-only`
    to avoid multi-gigabyte duplicate GGUF downloads) with
    `target_release: R1`, `make release-verify` (enforcing `REL-01` and
@@ -35,7 +35,7 @@ status: Planned
    (`MODEL-04`, `MODEL-08`, `DEC-02`, `BUDGET-03`, `TOK-01`),
    `make check-artifact PROFILE=<ios-decision|macos-decision> PAYLOAD=build/release`
    (`MODEL-05`, routing `ios-decision` through `decisions-reference` on
-   `macos-26-medium` and `macos-decision` on `device-lab` `floor-mac`),
+   `macos-26` and `macos-decision` on `device-lab` `floor-mac`),
    `tools/repo check-pins --mode=release` (covering both `DecisionKit` and
    `@unpolar/sites`), plus `@release`
    `BDD-01` verification in `release-verify` (matching
@@ -53,7 +53,7 @@ status: Planned
    [ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md),
    [ADR-0064](../../adr/0064-architecture-review-hardening.md)).
    Require both `x` and `instagram` in the generated catalog and sealed
-   extension, built from the pinned `github.com/bajor/unpolar-site-releases`
+   extension, built from the pinned `github.com/bajor/unpolar-sites`
    release (`@unpolar/sites`, `ADR-0062`, `ADR-0068`) with zero local
    `features/content-filtering/sites/` directory (`REL-01`). A
    shortened registry must not let either plugin or another mandatory R1
@@ -75,7 +75,7 @@ status: Planned
 
 ## Verification and evidence
 
-Validate changed Buildkite YAML officially, then seed a mismatched payload/result,
+Validate changed GitHub Actions workflow YAML officially, then seed a mismatched payload/result,
 missing R1 case and forbidden future dependency. Prove each fails. Confirm
 `P17`'s verified archive/device-lab/TestFlight export identity parity holds on
 this release candidate before accepting result reuse.

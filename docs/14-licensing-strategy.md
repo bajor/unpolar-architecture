@@ -49,7 +49,7 @@ register
 [ADR-0037](adr/0037-inference-repository.md),
 [ADR-0038](adr/0038-site-plugins-repository.md),
 [ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md)); the sites
-repository (`et/unpolar/unpolar-sites`) keeps its own `licenses.yaml` in the
+repository (`github.com/bajor/unpolar-sites`) keeps its own `licenses.yaml` in the
 same shape for its TypeScript workspace and bundled plugin fixtures. The status
 rules and the approved list below are the same for all repositories and are
 defined only here.

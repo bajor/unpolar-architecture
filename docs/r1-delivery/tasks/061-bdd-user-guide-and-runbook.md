@@ -1,7 +1,7 @@
 ---
 id: "061-bdd"
 trail: H
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: []
 verifies: "061"
 status: Merged
@@ -61,7 +61,7 @@ Every behavioral check carries `@task-061`.
 ## Architecture checks
 
 - **A1.** Given a diff that edits `verify-unpolar` alongside product files,
-  when Buildkite `policy-gate` runs (`POL-01`, `SKL-02`), then it flags the
+  when GitHub Actions `policy-gate` runs (`POL-01`, `SKL-02`), then it flags the
   protected verification skill path for maintainer review without blocking
   local `pre-commit` (`ADR-0064`).
 - **A2.** Given the commit under test, when documentation link checks run,

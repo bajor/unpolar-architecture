@@ -1,7 +1,7 @@
 ---
 id: "P14-bdd"
 trail: P
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: []
 verifies: "P14"
 status: Merged
@@ -13,7 +13,7 @@ merged_into: "P14"
 
 **[user requirement, 2026-11-29 UTC; amended 2026-12-09 by ADR-0064]** Verify with
 behavioral tests that [P14](P14-shared-checks-and-hooks.md) runs every check through
-one `make` target from the hooks and from Buildkite (leaving physical device runs
+one `make` target from the hooks and from GitHub Actions (leaving physical device runs
 `PERF-09` and advisory `STYLE-01` / `PERF-12` out of ordinary local `pre-commit`
 / `pre-push` blocks), blocks commits and pushes that fail `make check-fast` /
 `make check`, and lists every `AGENTS.md` rule with one classification, under the
@@ -50,7 +50,7 @@ Every behavioral check carries `@task-P14`.
   they run are listed, then each is a `make` target, a shared-check plugin
   step at the pinned tag whose local equivalent the documentation names, or
   the `policy-gate` step that uploads the protected-path block
-  ([section 24.4](../../24-buildkite-automation.md#244-protected-path-block)),
+  ([section 24.4](../../24-github-actions-automation.md#244-protected-path-gate)),
   and none holds check logic of its own.
 - **A2.** Given every rule in the root and nested `AGENTS.md` files, when
   the catalog list is read, then each rule appears once with one

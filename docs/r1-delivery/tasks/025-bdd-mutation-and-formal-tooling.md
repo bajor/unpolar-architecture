@@ -1,7 +1,7 @@
 ---
 id: "025-bdd"
 trail: C
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: []
 verifies: "025"
 status: Merged
@@ -32,7 +32,7 @@ targets and the bounded state-machine fixture.
 - **B1.** Given a TypeScript and a Swift fixture target, each with a
   behavioral mutant that its assertion detects, when MUT-01 runs, then the
   TypeScript mutant is killed (`stryker`) and the Swift mutant runs under
-  task `025`'s `muter` qualification (`soft_fail: true` until qualified
+  task `025`'s `muter` qualification (`continue-on-error: true` until qualified
   against Swift 6.3.3 `@Test` per ADR-0064).
 - **B2.** Given a compile-invalid mutant, when MUT-01 runs, then it is not
   counted as killed.

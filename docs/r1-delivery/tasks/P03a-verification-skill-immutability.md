@@ -1,7 +1,7 @@
 ---
 id: "P03a"
 trail: P
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["P03"]
 status: Planned
 ---
@@ -9,7 +9,7 @@ status: Planned
 
 **[user requirement, 2026-11-18; amended 2026-12-09 by ADR-0064]** Changes to
 existing verification skills are gated by protected-path maintainer approval
-(`POL-01` in Buildkite `policy-gate`), rather than blocking local `pre-commit`
+(`POL-01` in GitHub Actions `policy-gate`), rather than blocking local `pre-commit`
 or requiring a separate skill-only PR whenever a gate is added.
 
 ## Read first
@@ -30,7 +30,7 @@ or requiring a separate skill-only PR whenever a gate is added.
 ## Deliver
 
 **[amended 2026-12-09 by ADR-0064]** `SKL-02` is enforced via protected-path
-maintainer review (`POL-01` in Buildkite `policy-gate`) over
+maintainer review (`POL-01` in GitHub Actions `policy-gate`) over
 `verification_skills` and `skills.lock.json`, rather than forcing a separate
 pre-commit/skill-only PR block for every added gate (`docs/20-enforcement.md`).
 
@@ -42,16 +42,16 @@ pre-commit/skill-only PR block for every added gate (`docs/20-enforcement.md`).
    listed when it is vendored.
 2. Add `verification_skills` to the `policy-gate` protected patterns (POL-01)
    so any edit, delete or rename of an existing verification skill blocks the
-   Buildkite build for maintainer review, without blocking local `pre-commit`
+   GitHub Actions run for maintainer review, without blocking local `pre-commit`
    or requiring a separate skill-only PR when introducing a new gate.
 3. Verify that the SKL-02 row and section 20.4 bullet in synced
    `docs/architecture/20-enforcement.md` match what the tool does; if they
-   differ, update `et/unpolar/unpolar-architecture` first and refresh via
+   differ, update `github.com/bajor/unpolar-architecture` first and refresh via
    `tools/repo sync-architecture` (never edit `docs/architecture/` directly).
 
 ## Verification and evidence
 
-On disposable branches, run Buildkite `policy-gate` (`POL-01`) and record the
+On disposable branches, run GitHub Actions `policy-gate` (`POL-01`) and record the
 result:
 
 - edit, delete or rename an existing verification skill (alone or alongside a
@@ -71,7 +71,7 @@ review block.
 ## Acceptance
 
 - Any edit, delete or rename of a path matching `verification_skills` (alone or
-  mixed with product files) blocks Buildkite via `POL-01` until a maintainer
+  mixed with product files) blocks GitHub Actions via `POL-01` until a maintainer
   approves it, without blocking local `pre-commit` (`ADR-0064`).
 - An unrelated branch without protected-path edits passes `policy-gate` cleanly.
 - The skill list lives only in `tools/repo/protected-paths.yaml`; GEN-01 and

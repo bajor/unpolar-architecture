@@ -1,7 +1,7 @@
 ---
 id: "036b-bdd"
 trail: E
-repository: et/unpolar/unpolar-sites
+repository: github.com/bajor/unpolar-sites
 depends_on: []
 verifies: "036b"
 status: Merged
@@ -52,7 +52,7 @@ Every behavioral check carries `@task-036b`.
   workspace manifests.
 - **A3.** Given a seeded difference, when `make check-arch-diagram` runs in CI
   (`arch-diagram`), then it detects the drift under stage-`S` advisory rules of
-  section 20.9 without blocking feature PR merges (`soft_fail: true`).
+  section 20.9 without blocking feature PR merges (`continue-on-error: true`).
 
 ## Seeded deviations
 

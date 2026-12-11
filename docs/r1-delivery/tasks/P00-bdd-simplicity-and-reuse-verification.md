@@ -26,7 +26,7 @@ abstractions, under the [inline test protocol](../bdd-follow-ups.md).
 ## Execution order
 
 Runs directly with `P00` in `github.com/bajor/skills` (`P03` vendors and locks
-the skill in `et/unpolar/unpolar`).
+the skill in `github.com/bajor/unpolar`).
 
 ## Behavior specs
 

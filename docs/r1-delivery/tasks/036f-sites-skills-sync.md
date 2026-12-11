@@ -1,17 +1,17 @@
 ---
 id: "036f"
 trail: E
-repository: et/unpolar/unpolar-sites
+repository: github.com/bajor/unpolar-sites
 depends_on: ["036a", "P00"]
 status: Planned
 ---
 # 036f. Lock simplicity-and-reuse skill in unpolar-sites
 
 **[design choice, [ADR-0068](../../adr/0068-sites-repository-in-r1-and-github-releases.md)]**
-Card `036a` initializes `et/unpolar/unpolar-sites` with the generic skills already
+Card `036a` initializes `github.com/bajor/unpolar-sites` with the generic skills already
 published on `github.com/bajor/skills` `main`. Once `P00` (`simplicity-and-reuse`)
 lands in `github.com/bajor/skills`, this card syncs and locks it in
-`et/unpolar/unpolar-sites` before `036g` qualifies the release pipeline and `045`
+`github.com/bajor/unpolar-sites` before `036g` qualifies the release pipeline and `045`
 authors the X and Instagram plugins.
 
 ## Read first
@@ -23,13 +23,13 @@ authors the X and Instagram plugins.
 
 ## Dependencies
 
-- `036a`: `et/unpolar/unpolar-sites` repository, `skills.lock.json`, and
+- `036a`: `github.com/bajor/unpolar-sites` repository, `skills.lock.json`, and
   `make skills-sync` / `make check-skills` (`SKL-01`, `SKL-02`) infrastructure.
 - `P00`: `simplicity-and-reuse` merged to `github.com/bajor/skills` `main`.
 
 ## Deliver
 
-1. Update `skills.lock.json` in `et/unpolar/unpolar-sites` to pin
+1. Update `skills.lock.json` in `github.com/bajor/unpolar-sites` to pin
    `simplicity-and-reuse` (from `P00`) from `github.com/bajor/skills`
    (`bajor/agents` under `skills/simplicity-and-reuse/`).
 2. Run `make skills-sync` and regenerate harness discovery links (including
@@ -63,5 +63,5 @@ require a PR in `github.com/bajor/skills`.
 
 ## Acceptance
 
-- `skills.lock.json` in `et/unpolar/unpolar-sites` locks `simplicity-and-reuse`,
+- `skills.lock.json` in `github.com/bajor/unpolar-sites` locks `simplicity-and-reuse`,
   and `make check-skills`, `SKL-01`, and `SKL-02` pass.

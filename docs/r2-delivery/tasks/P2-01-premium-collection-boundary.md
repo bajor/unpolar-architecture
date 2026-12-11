@@ -2,7 +2,7 @@
 type: Issue
 id: "P2-01"
 trail: Premium
-repository: et/unpolar/unpolar-premium
+repository: github.com/bajor/unpolar-premium
 depends_on: ["065-bdd"]
 status: Deferred
 tier: Premium

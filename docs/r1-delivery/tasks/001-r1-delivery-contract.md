@@ -1,7 +1,7 @@
 ---
 id: "001"
 trail: A
-repository: et/unpolar/unpolar-architecture
+repository: github.com/bajor/unpolar-architecture
 depends_on: []
 status: Done
 completed_at: 2026-12-11
@@ -29,12 +29,12 @@ completed_ref: "https://entire.com/et/unpolar/-/trails/36/changes/unpolar-archit
 3. Reconcile the bootstrap and R1 areas across
    [section 25](../../25-roadmap.md#254-releases-after-bootstrap) and
    [section 02](../../02-product-business-architecture.md#stable-requirement-references)
-   (updating those canonical tables in place inside `et/unpolar/unpolar-architecture`,
+   (updating those canonical tables in place inside `github.com/bajor/unpolar-architecture`,
    keeping Group A specification cards `001`–`005` and `026c` here and synced into
-   `et/unpolar/unpolar` via `architecture.lock.json` in task `008` per
+   `github.com/bajor/unpolar` via `architecture.lock.json` in task `008` per
    [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)). State
    which checks need real targets or physical canaries before they can run.
-   Task P01 owns the connected, protected foundation merge in `et/unpolar/unpolar`,
+   Task P01 owns the connected, protected foundation merge in `github.com/bajor/unpolar`,
    and this task's verification runs under `verify-unpolar-architecture`.
 4. Clarify R1-only UI states, defaults, performance cases and legal wording; full
    V1 examples must not cause export, training, collection, import or sync

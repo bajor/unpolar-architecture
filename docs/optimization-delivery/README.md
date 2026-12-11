@@ -15,8 +15,8 @@ exists.
 1. Read [section 34](../34-inference-optimization.md), then the card.
    `depends_on` is the order; a card starts when the cards it names have
    their records.
-2. Every `O*` card besides `O14` runs in `et/unpolar/unpolar-inference` (`O14`
-   runs inside `et/unpolar/unpolar`), on a branch of its own, with the
+2. Every `O*` card besides `O14` runs in `github.com/bajor/unpolar-inference` (`O14`
+   runs inside `github.com/bajor/unpolar`), on a branch of its own, with the
    `bench/` harness of card
    [078](../r1-delivery/tasks/078-decision-runtime-qualification.md) and the
    push measurement of card

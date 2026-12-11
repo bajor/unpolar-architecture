@@ -1,7 +1,7 @@
 ---
 id: "066e-bdd"
 trail: I
-repository: et/unpolar/unpolar-training
+repository: github.com/bajor/unpolar-training
 depends_on: ["066e"]
 verifies: "066e"
 status: Deferred

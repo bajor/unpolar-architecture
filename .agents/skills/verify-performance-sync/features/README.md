@@ -1,7 +1,7 @@
 # Verification features: verify-performance-sync
 
 Feature map for [`verify-performance-sync`](../SKILL.md). Each file describes one
-cross-repository invariant between `et/unpolar/unpolar-architecture` and
+cross-repository invariant between `github.com/bajor/unpolar-architecture` and
 `github.com/bajor/unpolar-performance`.
 
 ## Feature index

@@ -39,7 +39,7 @@ hides regressions.
 
 Formal models are used only where interleavings make tests weak. In R1 (`025`),
 `make check-formal-canary` verifies the pinned JRE/TLC toolchain against a
-minimal canary specification on `linux-small`; the two production state
+minimal canary specification on `ubuntu-latest`; the two production state
 machines qualify in R2 (when user-imported model activation/rollback `077` and
 capture/sync ship):
 

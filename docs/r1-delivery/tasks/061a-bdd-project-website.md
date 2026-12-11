@@ -1,7 +1,7 @@
 ---
 id: "061a-bdd"
 trail: H
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: []
 verifies: "061a"
 status: Merged

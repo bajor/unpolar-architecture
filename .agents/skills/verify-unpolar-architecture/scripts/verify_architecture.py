@@ -526,7 +526,8 @@ def check_r1_walls(root: Path) -> dict[str, Any]:
     # 1. R1 spec examples must not treat R2/Premium-only gates as active R1 checks
     for rel_spec in (
         "docs/specs/release.example.yml",
-        "docs/specs/steps.example.yml",
+        "docs/specs/ci.example.yml",
+        "docs/specs/sites-ci.example.yml",
         "docs/specs/nightly.example.yml",
     ):
         spec_path = root / rel_spec
@@ -537,22 +538,21 @@ def check_r1_walls(root: Path) -> dict[str, Any]:
                 if re.search(rf"\b{re.escape(gate)}\b", serialized):
                     errors.append(f"{rel_spec}: retired or R2-only gate `{gate}` appears in active R1 spec example")
 
-    # 1b. Queue sanity for CI spec examples
-    steps_path = root / "docs" / "specs" / "steps.example.yml"
-    if steps_path.exists():
-        steps_data = ruby_load_yaml(steps_path)
-        for st in steps_data.get("steps", []):
-            if st.get("key") == "repo-checks-portable" and re.search(r"\bMODEL-0[14]\b", st.get("label", "")):
-                errors.append("docs/specs/steps.example.yml: `repo-checks-portable` (linux-small) must not claim macOS `MODEL-01`/`MODEL-04`")
+    # 1b. Runner sanity for GitHub Actions workflow spec examples
+    ci_path = root / "docs" / "specs" / "ci.example.yml"
+    if ci_path.exists():
+        ci_data = ruby_load_yaml(ci_path)
+        portable_job = (ci_data.get("jobs") or {}).get("repo-checks-portable") or {}
+        if re.search(r"\bMODEL-0[14]\b", str(portable_job.get("name", ""))):
+            errors.append("docs/specs/ci.example.yml: `repo-checks-portable` (ubuntu-latest) must not claim macOS `MODEL-01`/`MODEL-04`")
     nightly_path = root / "docs" / "specs" / "nightly.example.yml"
     if nightly_path.exists():
         nightly_data = ruby_load_yaml(nightly_path)
-        for st in nightly_data.get("steps", []):
-            if st.get("key") == "nightly-deep":
-                for sub in st.get("steps", []):
-                    q = (sub.get("agents") or {}).get("queue", "linux-small")
-                    if "LANG=swift" in sub.get("command", "") and q == "linux-small":
-                        errors.append(f"docs/specs/nightly.example.yml: Swift step `{sub.get('label')}` cannot run on linux-small")
+        for jid, job in (nightly_data.get("jobs") or {}).items():
+            runs_on = job.get("runs-on")
+            steps_txt = json.dumps(job.get("steps") or [])
+            if "LANG=swift" in steps_txt and runs_on == "ubuntu-latest":
+                errors.append(f"docs/specs/nightly.example.yml: Swift job `{jid}` cannot run on ubuntu-latest")
 
     # 2. budgets.example.yaml & secure-delivery.schema.json alignment (ADR-0066 & ADR-0067)
     budgets_path = root / "docs" / "specs" / "budgets.example.yaml"
@@ -606,40 +606,61 @@ def check_r1_walls(root: Path) -> dict[str, Any]:
                 errors.append(f"{rel} ({tid}): {desc}")
                 break
 
-    # 4b. ADR-0068: et/unpolar/unpolar-sites active in R1 (X & Instagram only) with singular github.com/bajor/unpolar-site-releases
+    # 4b. ADR-0068 & ADR-0070: github.com/bajor/unpolar-sites active in R1 (X & Instagram only),
+    # all active non-migration cards live on github.com/bajor/* with zero Buildkite or *-releases mirrors
     for sites_tid in ("036a", "036b", "036d", "036e", "036f", "036g", "045"):
         if sites_tid not in planned:
             errors.append(f"docs/r1-delivery/tasks/: R1 sites card `{sites_tid}` must be active (`Planned`), not Deferred/missing (ADR-0068)")
-        elif planned[sites_tid].get("repository") != "et/unpolar/unpolar-sites":
-            errors.append(f"{planned[sites_tid]['path'].relative_to(root)} ({sites_tid}): expected `repository: et/unpolar/unpolar-sites` (ADR-0068)")
+        elif planned[sites_tid].get("repository") != "github.com/bajor/unpolar-sites":
+            errors.append(f"{planned[sites_tid]['path'].relative_to(root)} ({sites_tid}): expected `repository: github.com/bajor/unpolar-sites` (ADR-0068, ADR-0070)")
     for r2_sites_tid in ("080", "081", "082", "082a"):
         if r2_sites_tid in planned:
             errors.append(f"{planned[r2_sites_tid]['path'].relative_to(root)} ({r2_sites_tid}): imported-sites card must remain Deferred to R2+ (ADR-0055, ADR-0068)")
 
-    plural_releases_re = re.compile(r"\bunpolar-sites" + r"-releases\b")
-    for scan_dir in (root / "docs", root / "agents", root / ".agents"):
-        if not scan_dir.exists():
+    # ADR-0070: active non-migration Planned cards must use GitHub hosting and GitHub Actions (no Buildkite / et/unpolar / *-releases)
+    adr0070_forbidden = [
+        (re.compile(r"\bbuildkite\b", re.I), "references retired Buildkite (violates ADR-0070)"),
+        (re.compile(r"\bet/unpolar/"), "references retired `et/unpolar/` git origin (violates ADR-0070)"),
+        (re.compile(r"\bunpolar-(?:inference|site|sites)-releases\b"), "references retired `*-releases` mirror repo (violates ADR-0070)"),
+    ]
+    migration_ids = {"M01", "M02", "M03", "M04", "M05", "M06"}
+    for tid, tdata in sorted({**planned, **active_bdd}.items()):
+        base_tid = tid[:-4] if tid.endswith("-bdd") else tid
+        if tdata.get("status") == "Done" or base_tid in migration_ids:
             continue
-        for p in sorted(scan_dir.rglob("*")):
-            if not p.is_file() or p.suffix not in {".md", ".yaml", ".yml", ".json", ".py"}:
-                continue
-            rel = p.relative_to(root)
-            if rel == Path(".agents/skills/verify-unpolar-architecture/scripts/verify_architecture.py"):
-                continue
-            txt = p.read_text(encoding="utf-8", errors="replace")
-            if plural_releases_re.search(txt):
-                errors.append(f"{rel}: uses plural `unpolar-sites" + "-releases` instead of `github.com/bajor/unpolar-site-releases`")
+        rel = tdata["path"].relative_to(root)
+        repo_val = str(tdata.get("repository", ""))
+        if repo_val and not repo_val.startswith("github.com/bajor/"):
+            errors.append(f"{rel} ({tid}): repository `{repo_val}` must live under `github.com/bajor/` (ADR-0070)")
+        text = tdata["raw"]
+        for pat, desc in adr0070_forbidden:
+            for m in pat.finditer(text):
+                raw_prefix = text[max(0, m.start() - 60) : m.start()]
+                sentence_prefix = re.split(r"(?:[.;!?]|\n\s*\n)", raw_prefix)[-1]
+                if negation_re.search(re.sub(r"\s+", " ", sentence_prefix)):
+                    continue
+                errors.append(f"{rel} ({tid}): {desc}")
+                break
 
-    for spec_rel in ("docs/specs/modules.example.yaml", "docs/specs/steps.example.yml"):
+    for spec_rel in ("docs/specs/modules.example.yaml", "docs/specs/ci.example.yml", "docs/specs/sites-ci.example.yml"):
         sp = root / spec_rel
-        if sp.exists() and "features/content-filtering/sites" in sp.read_text(encoding="utf-8"):
-            errors.append(f"{spec_rel}: retains retired `features/content-filtering/sites/` path (violates ADR-0068)")
+        if sp.exists():
+            sp_txt = sp.read_text(encoding="utf-8")
+            if "features/content-filtering/sites" in sp_txt:
+                errors.append(f"{spec_rel}: retains retired `features/content-filtering/sites/` path (violates ADR-0068)")
+            if re.search(r"\bbuildkite\b", sp_txt, re.I):
+                errors.append(f"{spec_rel}: retains retired Buildkite reference (violates ADR-0070)")
 
     skill_next_path = root / ".agents/skills/implement-next-r1-ticket/SKILL.md"
     if skill_next_path.exists():
         sk_txt = skill_next_path.read_text(encoding="utf-8")
-        if "et/unpolar/unpolar-sites" not in sk_txt or "github.com/bajor/unpolar-site-releases" not in sk_txt:
-            errors.append(".agents/skills/implement-next-r1-ticket/SKILL.md: missing `et/unpolar/unpolar-sites` or `github.com/bajor/unpolar-site-releases` entry")
+        for req_repo in (
+            "github.com/bajor/unpolar-sites",
+            "github.com/bajor/unpolar-website",
+            "github.com/bajor/github-workflows",
+        ):
+            if req_repo not in sk_txt:
+                errors.append(f".agents/skills/implement-next-r1-ticket/SKILL.md: missing `{req_repo}` entry (ADR-0070)")
 
     # 5. Active docs/r1-delivery/, AGENTS.md, agents/**, and docs/20-enforcement.md walls
     for md_rel in [

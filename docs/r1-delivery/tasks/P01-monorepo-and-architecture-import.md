@@ -1,15 +1,15 @@
 ---
 id: "P01"
 trail: P
-repository: et/unpolar/unpolar
-depends_on: ["P00"]
+repository: github.com/bajor/unpolar
+depends_on: ["P00", "M06"]
 owner_gate: true
 status: Planned
 ---
 # P01. Create the monorepo, sync architecture and protect the first merge
 
 **[user requirement, 2026-11-18; amended 2026-12-10 by ADR-0067]** Pin the
-live `et/unpolar/unpolar-architecture` orchestrator in `et/unpolar/unpolar`
+live `github.com/bajor/unpolar-architecture` orchestrator in `github.com/bajor/unpolar`
 before other product-repository work. The first merge already has CI and human
 protection, and `unpolar-architecture` stays permanently alive without archival.
 
@@ -18,8 +18,8 @@ protection, and `unpolar-architecture` stays permanently alive without archival.
 - [Agent protocol](../agent-protocol.md)
 - [Repository set](../../05-monorepo.md#51-repository-set)
 - [Layout](../../05-monorepo.md#53-layout)
-- [Protected-path block](../../24-buildkite-automation.md#244-protected-path-block)
-- [Entire integration](../../24-buildkite-automation.md#247-entire-integration)
+- [Protected-path block](../../24-github-actions-automation.md#244-protected-path-gate)
+- [Entire integration](../../24-github-actions-automation.md#247-github-rulesets-and-entire-integration-ghbajor)
 
 ## Dependencies
 
@@ -27,14 +27,14 @@ protection, and `unpolar-architecture` stays permanently alive without archival.
   use its pinned upstream skill before creating this task's trail.
 - This task replaces task 006 (independent of Group A's task 005 product-contract
   approval, which joins the product DAG at task 008).
-- The owner's explicit authorization to verify/populate `et/unpolar/unpolar` and
-  pin `et/unpolar/unpolar-architecture`, recorded on the change.
+- The owner's explicit authorization to verify/populate `github.com/bajor/unpolar` and
+  pin `github.com/bajor/unpolar-architecture`, recorded on the change.
 
 ## Deliver
 
-1. Verify whether `et/unpolar/unpolar` exists. Preserve existing work and
+1. Verify whether `github.com/bajor/unpolar` exists. Preserve existing work and
    remotes; do not create a competing repository.
-2. Pin the full commit SHA of `et/unpolar/unpolar-architecture` `main` in
+2. Pin the full commit SHA of `github.com/bajor/unpolar-architecture` `main` in
    protected `architecture.lock.json` (`ADR-0067`).
 3. Add `tools/repo sync-architecture` to copy the read-only reference snapshot
    (`docs/`, including `docs/specs/`) into `docs/architecture/` for offline
@@ -51,7 +51,7 @@ protection, and `unpolar-architecture` stays permanently alive without archival.
    `entire hooks git pre-push "$1"` with `[ -z "${ENTIRE_CHAINING_PRE_PUSH:-}" ]`
    so validation always runs cleanly and Entire never executes twice per push.
    Task P14 extends them.
-5. Select the minimal Python, make and Buildkite runtime pins and the one
+5. Select the minimal Python, make and GitHub Actions runtime pins and the one
    maintained YAML parser of section 5.3. Record the owner's dependency approval
    and qualify the pins through `make bootstrap`. Task 007 later adds the
    Apple and browser toolchain to the same bootstrap.
@@ -60,32 +60,29 @@ protection, and `unpolar-architecture` stays permanently alive without archival.
    `docs/architecture/02` table, JSON/YAML under `docs/architecture/specs/`
    parsing, and `sync-architecture --check` (`GEN-01`). Add the maintained
    changed-file operation; task 009 extends it.
-7. Configure the `unpolar` Buildkite pipeline connected to `et/unpolar/unpolar`,
-   with unconditional foundation checks and the protected-path policy and
-   maintainer block, including `architecture.lock.json` and every lockfile
-   (POL-01, PKG-01). **[verified]** On 2026-12-10 the `unpolar` pipeline
-   (`https://buildkite.com/bajor/unpolar`, `provider: entire`, `Default cluster`)
-   was provisioned in the `bajor` organization — preserve and configure it
-   rather than recreating it. Target the active `Default cluster` hosted queue
-   keys (`linux-small`, `linux-medium`, `linux-large`, `macos-medium`,
-   `macos-26-medium`, etc.) for initial hosted steps while `017b` later adds
-   the self-hosted `device-lab` queue and `017c` adds the isolated `release`
-   signing queue; note that `bk` CLI OAuth
-   tokens expire after ~1 h while Buildkite ↔ Entire push builds trigger
-   automatically without CLI auth. Validate pipeline YAML via Buildkite MCP
-   `validate_pipeline` (or `buildkite-agent pipeline validate` / Buildkite REST
-   API when MCP is unavailable in the environment). The owner makes the observed
-   check required and confirms that failed, blocked and missing runs prevent
-   merge. Task 012 adds generated jobs to this pipeline.
-8. Confirm `et/unpolar/unpolar-architecture` remains live on `main` (do **not**
+7. Configure `.github/workflows/ci.yml` and `.github/CODEOWNERS` in
+   `github.com/bajor/unpolar` (provisioned empty by `M03`), with unconditional
+   foundation checks, `policy-gate` + `policy-approval` targeting the protected
+   GitHub Environment `protected-paths` (covering `architecture.lock.json` and
+   every lockfile, `POL-01`, `PKG-01`), `actionlint`, and required aggregate job
+   `ci-gate` (`ubuntu-latest` and `macos-26` hosted runners; `017b` later adds
+   self-hosted `device-lab` runners and `017c` adds isolated `release-signing`).
+   Validate workflow YAML with `actionlint` (in CI and locally when installed)
+   and `ruby -ryaml`. Configure the `main` GitHub Branch Ruleset requiring
+   `ci-gate` and linear history, and confirm via
+   `entire trail merge --dry-run --json` (`--project gh/bajor`) that failed,
+   pending (`protected-paths` waiting), and missing runs prevent merge. Task
+   012 adds generated module jobs to this workflow.
+8. Confirm `github.com/bajor/unpolar-architecture` remains live on `main` (do **not**
    archive `unpolar-architecture`, [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)).
 
 ## Verification and evidence
 
 Compare the imported tree byte for byte with the pinned source tree. Check a
 clean clone, licenses and the absence of private dependencies. Validate the
-pipeline YAML with the Buildkite `validate_pipeline` tool. Record the exact-head
-build URL, the maintainer approval and the merge dry-run result.
+workflow YAML with `actionlint` and `ruby -ryaml`. Record the exact-head
+GitHub Actions run URL, the `protected-paths` environment approval, and the
+merge dry-run result.
 
 ## Stop conditions
 
@@ -95,13 +92,14 @@ settings. A split subtask may not merge before the first-merge safeguards exist.
 
 ## Acceptance
 
-- `et/unpolar/unpolar` exists once, `architecture.lock.json` pins
+- `github.com/bajor/unpolar` exists once, `architecture.lock.json` pins
   `unpolar-architecture`, `docs/architecture/` matches the pinned read-only
   snapshot, and `unpolar-architecture` stays live (never archived).
 - A seeded broken relative link and a seeded undefined REQ ID each fail
-  `make check-fast` and the Buildkite check, and the pre-commit hook refuses
-  the commit that stages them.
-- A seeded lockfile change leaves the build blocked until a maintainer unblocks
-  it, and `entire trail merge --dry-run --json` reports the change unmergeable
-  while the check fails or is blocked.
+  `make check-fast` and the GitHub Actions `ci-gate` check, and the pre-commit
+  hook refuses the commit that stages them.
+- A seeded lockfile change holds `policy-approval` in `waiting` on Environment
+  `protected-paths` until a maintainer approves it, and
+  `entire trail merge --dry-run --json` reports the change unmergeable while
+  the check fails or is pending.
 - No product capability, R1 readiness or later gate is claimed.

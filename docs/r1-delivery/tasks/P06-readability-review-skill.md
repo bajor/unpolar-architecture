@@ -1,7 +1,7 @@
 ---
 id: "P06"
 trail: P
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["P03a"]
 status: Withdrawn
 withdrawn_by: "ADR-0067 (readability checks folded into P00 simplicity-and-reuse)"

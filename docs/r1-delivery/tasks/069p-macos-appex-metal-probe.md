@@ -1,7 +1,7 @@
 ---
 id: "069p"
 trail: I
-repository: et/unpolar/unpolar-inference
+repository: github.com/bajor/unpolar-inference
 depends_on: ["017a", "066k", "066i"]
 owner_gate: true
 status: Planned
@@ -42,7 +42,7 @@ unmeasured macOS `[assumption]` walls in
    embedding graphs so `069` knows whether strict `[metal]` succeeds without
    CPU fallback.
 2. Measure and record in a dated measurement report under
-   `et/unpolar/unpolar-inference` (`docs/measurements/`):
+   `github.com/bajor/unpolar-inference` (`docs/measurements/`):
    - **`host_statistics64` wired pages delta** before load, after first decode,
      and 200 s after last decode comparing default `MTLResidencySet` vs.
      disabled residency-set pinning (choosing whether `069` applies the
@@ -69,7 +69,7 @@ unmeasured macOS `[assumption]` walls in
   `PERF-08` signal if `TASK_POWER_INFO_V2` is zero (`@device`).
 - **A1 (Decision handoff artifact):** A machine-readable probe report with
   exact SHA, hardware model, OS build, wired-memory verdict, and GPU-signal
-  verdict is committed in `et/unpolar/unpolar-inference` for `069` and `078`.
+  verdict is committed in `github.com/bajor/unpolar-inference` for `069` and `078`.
 
 ## Seeded deviations
 

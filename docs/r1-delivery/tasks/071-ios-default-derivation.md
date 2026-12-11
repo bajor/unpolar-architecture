@@ -1,7 +1,7 @@
 ---
 id: "071"
 trail: I
-repository: et/unpolar/unpolar-inference
+repository: github.com/bajor/unpolar-inference
 depends_on: ["072", "026c"]
 owner_gate: true
 status: Planned
@@ -21,7 +21,7 @@ status: Planned
 ## Deliver
 
 1. Implement the deterministic, corpus-free, BPE-merge-closed Polish+English
-   balanced vocabulary trim in this repository (`et/unpolar/unpolar-inference`,
+   balanced vocabulary trim in this repository (`github.com/bajor/unpolar-inference`,
    `decisions derive` wrapping versioned `trim_vocab.py` with typed
    `DerivationRecord` validated by `TYPE-01`, moved from the training
    repository on 2026-12-06 by
@@ -61,7 +61,7 @@ status: Planned
    (`calibration_path: CALIBRATION.gguf.json` from `Remek/basal-omni-pico-GGUF`
    `f13a8cd5`, alongside upstream `basal.json`, `chat_template.jinja`, and
    `CALIBRATION.json` from `Remek/basal-omni-pico` `f5984597`) as a GitHub
-   Release asset (`<= 2 GB`) in `github.com/bajor/unpolar-inference-releases`
+   Release asset (`<= 2 GB`) in `github.com/bajor/unpolar-inference`
    under the immutable asset tag `picot-<base-rev>-<recipe-short-sha>-r1`
    (using disjoint asset names `pico-t-Q8_0.gguf`, `pico-t-tokenizer.json`,
    and `pico-t-derivation-record.prequal.json` whose `parent_base_sha256`
@@ -69,10 +69,10 @@ status: Planned
    Mac `tuple_sha256`, [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md),
    owner decision 2026-12-10: no Hugging Face upload in R1 because R1 has no
    project-trained models), and extend `069`'s `fetch-model` helper in
-   `et/unpolar/unpolar-inference` so tasks `078`/`078a` fetch digest-pinned
+   `github.com/bajor/unpolar-inference` so tasks `078`/`078a` fetch digest-pinned
    stock `pico` read-only from upstream Hugging Face and `pico-t` from
-   `github.com/bajor/unpolar-inference-releases` without waiting on product
-   tasks (product task `071a` fetches both in `et/unpolar/unpolar` via its own
+   `github.com/bajor/unpolar-inference` without waiting on product
+   tasks (product task `071a` fetches both in `github.com/bajor/unpolar` via its own
    `tools/repo fetch-artifact --from-lock perf/bundled-models.lock.json`).
    (Task `078` computes real qualified `build.binary_sha256`, envelope values,
    `engine_load_increment_bytes`, and Mac `tuple_sha256`, then writes the

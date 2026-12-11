@@ -1,7 +1,7 @@
 ---
 id: "P03b"
 trail: P
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["017", "019"]
 status: Planned
 ---
@@ -63,7 +63,7 @@ On a disposable branch, add a module to `modules.yaml` and a declared
 dependency edge without regenerating; `make check-arch-diagram` (or
 `tools/repo gen-arch-diagram --check`) reports
 the stale SVG. Regenerate, and the check passes. Rendering twice from one tree
-gives identical bytes, on the agent host and on the Buildkite host.
+gives identical bytes, on the agent host and on the GitHub Actions runner.
 
 ## Stop conditions
 

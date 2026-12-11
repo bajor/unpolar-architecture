@@ -1,7 +1,7 @@
 ---
 id: "085-bdd"
 trail: K
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["085"]
 verifies: "085"
 status: Withdrawn

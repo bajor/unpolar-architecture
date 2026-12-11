@@ -1,7 +1,7 @@
 ---
 id: "026c-bdd"
 trail: A
-repository: et/unpolar/unpolar-architecture
+repository: github.com/bajor/unpolar-architecture
 depends_on: []
 verifies: "026c"
 status: Merged
@@ -9,7 +9,7 @@ merged_into: "026c"
 ---
 # 026c-bdd. Behavioral spec for 026c: R1 storage bounds and EN/PL starter library
 
-**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `026c` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16) and updated per [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md). Verify these checks directly with card `026c` in `et/unpolar/unpolar-architecture`.
+**[inline behavioral spec, 2026-12-10 UTC]** Merged into card `026c` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16) and updated per [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md). Verify these checks directly with card `026c` in `github.com/bajor/unpolar-architecture`.
 
 **[user requirement, 2026-11-29 UTC; amended 2026-12-10 by ADR-0067]** Verify
 that [026c](026c-collection-decisions.md) confirms or tunes the locked

@@ -189,10 +189,10 @@ model quality.
 5. The maintainer records compatible toolchain pins and approved runtime budgets.
    Under [ADR-0064](adr/0064-architecture-review-hardening.md) decision 16,
    TypeScript (`stryker`) and Python (`mutmut`) mutation checks run in nightly
-   CI (`MUT-01`), while Swift `muter` runs with `soft_fail: true` until
+   CI (`MUT-01`), while Swift `muter` runs with `continue-on-error: true` until
    qualified against Swift 6.3.3 `@Test` in task `025` (no longer blocking
    early product development).
 
 Acceptance requires reproducible passing baselines, detection of every prescribed
-defect, replayable failures and a passing Buildkite build of the exact head commit.
+defect, replayable failures and a passing GitHub Actions run of the exact head commit.
 This document records a verification design, not completed implementation.

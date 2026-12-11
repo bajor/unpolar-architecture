@@ -1,7 +1,7 @@
 ---
 id: "007"
 trail: P
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["P08", "P03d", "P03e"]
 status: Planned
 ---
@@ -14,7 +14,7 @@ status: Planned
 - [Agent protocol](../agent-protocol.md)
 - [Technology prerequisites](../../12-technology-decisions.md)
 - [Native preflight](../../22-apple-verification.md#222-native-preflight-builds-and-result-inspection)
-- [CI queues](../../24-buildkite-automation.md#243-queues-and-hardware)
+- [CI queues](../../24-github-actions-automation.md#243-runners-and-hardware)
 
 ## Deliver
 

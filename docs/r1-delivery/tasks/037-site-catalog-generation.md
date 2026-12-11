@@ -1,7 +1,7 @@
 ---
 id: "037"
 trail: E
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["036g", "020a"]
 status: Planned
 ---
@@ -20,11 +20,11 @@ status: Planned
 
 1. Pin the initial `@unpolar/sites` release (`v1.0.0`, contract-only release
    published in `036g`) in `package.json` and `pnpm-lock.yaml` via its immutable
-   HTTPS tarball URL on `github.com/bajor/unpolar-site-releases` and SRI hash
+   HTTPS tarball URL on `github.com/bajor/unpolar-sites` and SRI hash
    (zero `entire://` credentials in CI, `OSS-01`, `ADR-0068`). Introduce
    `tools/repo check-pins` (`PIN-01`, later extended for `DecisionKit` in `072a`)
    validating that `package.json` and `pnpm-lock.yaml` pin an immutable
-   `vMAJOR.MINOR.0` release on `github.com/bajor/unpolar-site-releases` matching
+   `vMAJOR.MINOR.0` release on `github.com/bajor/unpolar-sites` matching
    `SHA256SUMS` / `release.json` and a tag on `unpolar-sites` `main` (failing on
    `entire://`, branch URLs, `file:`, or mismatched hashes).
 2. Bundle the pinned Public Suffix List snapshot (`public_suffix_list.dat`,

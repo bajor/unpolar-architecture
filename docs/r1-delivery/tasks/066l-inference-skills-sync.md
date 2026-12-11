@@ -1,17 +1,17 @@
 ---
 id: "066l"
 trail: I
-repository: et/unpolar/unpolar-inference
+repository: github.com/bajor/unpolar-inference
 depends_on: ["066c", "P00", "P00a"]
 status: Planned
 ---
 # 066l. Lock simplicity-and-reuse and Apple skills in unpolar-inference
 
-**[design choice]** Card `066c` initializes `et/unpolar/unpolar-inference` with
+**[design choice]** Card `066c` initializes `github.com/bajor/unpolar-inference` with
 the generic skills already published on `github.com/bajor/skills` `main`. Once
 `P00` (`simplicity-and-reuse`) and `P00a` (the four generic Apple verification
 skills) land in `github.com/bajor/skills`, this card syncs and locks them in
-`et/unpolar/unpolar-inference` before `069` builds Apple XCFrameworks.
+`github.com/bajor/unpolar-inference` before `069` builds Apple XCFrameworks.
 
 ## Read first
 
@@ -22,7 +22,7 @@ skills) land in `github.com/bajor/skills`, this card syncs and locks them in
 
 ## Dependencies
 
-- `066c`: `et/unpolar/unpolar-inference` repository, `skills.lock.json`, and
+- `066c`: `github.com/bajor/unpolar-inference` repository, `skills.lock.json`, and
   `make skills-sync` / `make check-skills` (`SKL-01`, `SKL-02`) infrastructure.
 - `P00`: `simplicity-and-reuse` merged to `github.com/bajor/skills` `main`.
 - `P00a`: `apple-build-verify`, `apple-debug`, `apple-smoke-test`, and
@@ -30,7 +30,7 @@ skills) land in `github.com/bajor/skills`, this card syncs and locks them in
 
 ## Deliver
 
-1. Update `skills.lock.json` in `et/unpolar/unpolar-inference` to pin
+1. Update `skills.lock.json` in `github.com/bajor/unpolar-inference` to pin
    `simplicity-and-reuse` (from `P00`) and the four migrated Apple skills
    (`apple-build-verify`, `apple-debug`, `apple-smoke-test`,
    `apple-performance` from `P00a`) from `github.com/bajor/skills` (`bajor/agents`
@@ -67,6 +67,6 @@ require a PR in `github.com/bajor/skills`.
 
 ## Acceptance
 
-- `skills.lock.json` in `et/unpolar/unpolar-inference` locks
+- `skills.lock.json` in `github.com/bajor/unpolar-inference` locks
   `simplicity-and-reuse` and all four generic Apple skills, and
   `make check-skills`, `SKL-01`, and `SKL-02` pass.

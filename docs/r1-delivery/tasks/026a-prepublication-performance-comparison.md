@@ -1,7 +1,7 @@
 ---
 id: "026a"
 trail: C
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["023", "017b"]
 status: Planned
 ---
@@ -27,7 +27,7 @@ status: Planned
 2. Measure noise/repeatability and protect applicable absolute/regression budgets.
    Keep synthetic fixtures, workload, OS/tool, power and build/source identities
    explicit. Initial new-workload baselines do not substitute for existing comparisons.
-3. Extend the PERF-09 Buildkite `device-lab` runs (task P15/017b, on `main`,
+3. Extend the PERF-09 GitHub Actions `device-lab` runs (task P15/017b, on `main`,
    nightly, release and explicit perf branches — never blocking local
    `pre-push` or docs-only commits, ADR-0064), and verify that P09's `docs-only`
    / `pre-app` scope check uses `tools/repo affected` (`009`) rather than a

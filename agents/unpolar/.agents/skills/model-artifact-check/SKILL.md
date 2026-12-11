@@ -1,6 +1,6 @@
 ---
 name: model-artifact-check
-description: Use when a model artifact becomes a bundled default or a release candidate of this app - the macos-decision basal GGUF, the derived ios-decision GGUF (pico-t or a distilled student), a calibration file or a model manifest. Runs the pinned decisions check of et/unpolar/unpolar-inference through this repository's make targets to validate size caps, the basal contract and lineage, conformance with the basal engine and numerical validity, then licenses and the load-time memory charge, before the artifact can ship.
+description: Use when a model artifact becomes a bundled default or a release candidate of this app - the macos-decision basal GGUF, the derived ios-decision GGUF (pico-t or a distilled student), a calibration file or a model manifest. Runs the pinned decisions check of github.com/bajor/unpolar-inference through this repository's make targets to validate size caps, the basal contract and lineage, conformance with the basal engine and numerical validity, then licenses and the load-time memory charge, before the artifact can ship.
 ---
 
 # model-artifact-check (draft)
@@ -26,9 +26,9 @@ never reimplement it.
 2. `macos-decision`: stock pico Q8_0, pinned by SHA-256. No re-quantization or
    format change without a new device measurement.
 3. `ios-decision`, `pico-t`: in R1, produced only by `decisions derive` in
-   `et/unpolar/unpolar-inference` (ADR-0055, task 071), against the pinned
+   `github.com/bajor/unpolar-inference` (ADR-0055, task 071), against the pinned
    import contract (from R2+, `local-training derive` in
-   `et/unpolar/unpolar-training` derives iOS variants from trained Mac
+   `github.com/bajor/unpolar-training` derives iOS variants from trained Mac
    primaries). It applies the deterministic, corpus-free, BPE-merge-closed
    Polish + English balanced trim (section 8.10): keeps all byte tokens, every
    format-2 code as a single token, the chat template's control tokens, and a

@@ -134,7 +134,7 @@ Rejected:
 - The product repository's Buildkite pipelines lose the `local-training` group
   and its queue rows; the training repository gets its own pipeline with the
   Python, license, privacy and TOOL-01 steps and a macOS queue
-  ([section 24](../24-buildkite-automation.md)).
+  ([section 24](../24-github-actions-automation.md)).
 
 ## Verification
 

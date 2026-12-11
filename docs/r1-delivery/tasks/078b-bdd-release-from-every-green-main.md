@@ -1,7 +1,7 @@
 ---
 id: "078b-bdd"
 trail: I
-repository: et/unpolar/unpolar-inference
+repository: github.com/bajor/unpolar-inference
 depends_on: []
 verifies: "078b"
 status: Merged
@@ -15,7 +15,7 @@ merged_into: "078b"
 [078b](078b-release-from-every-green-main.md) tags a DecisionKit release from
 each green merge that changes a shipped path, verifies the already-committed
 `https://` `.binaryTarget` XCFramework URLs/checksums on
-`github.com/bajor/unpolar-inference-releases` without mutating `Package.swift`
+`github.com/bajor/unpolar-inference` without mutating `Package.swift`
 post-tag (`ADR-0067`), raises MAJOR when the contract rises, and never releases
 without device entries, under the [inline test protocol](../bdd-follow-ups.md).
 

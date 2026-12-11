@@ -1,15 +1,15 @@
 ---
 id: "P14"
 trail: P
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["P08", "P03d", "P03e"]
 status: Planned
 ---
 # P14. Share check scripts and install pre-commit and pre-push hooks
 
-**[user requirement, 2026-11-18]** The same scripts run locally and in Buildkite
+**[user requirement, 2026-11-18]** The same scripts run locally and in GitHub Actions
 (`STYLE-01` `visual-check` stays nightly/advisory per `ADR-0064`). Automate as many applicable `AGENTS.md` rules as
-practical so failures are caught before a Buildkite run. This task absorbs task
+practical so failures are caught before a GitHub Actions run. This task absorbs task
 014.
 
 ## Read first
@@ -17,7 +17,7 @@ practical so failures are caught before a Buildkite run. This task absorbs task
 - [Agent protocol](../agent-protocol.md)
 - [Validation layers](../../20-enforcement.md#202-layers)
 - [Entire settings](../../17-entire-architecture.md#settings-to-preserve)
-- [Shared pipeline code](../../24-buildkite-automation.md#245-shared-and-local-pipeline-code)
+- [Shared pipeline code](../../24-github-actions-automation.md#245-shared-and-local-workflow-code)
 
 ## Dependencies
 
@@ -43,7 +43,7 @@ practical so failures are caught before a Buildkite run. This task absorbs task
    (`STYLE-01`), or weekly `make check-perf-reports` (`PERF-12`). A second
    `make bootstrap` changes nothing.
 2. Every check is one script called through a `make` target. Hooks and
-   Buildkite steps call the same targets; no check logic lives in hook files or
+   GitHub Actions jobs call the same targets; no check logic lives in hook files or
    pipeline YAML.
 3. Check every rule in the root and nested `AGENTS.md` files against synced
    `docs/architecture/20-enforcement.md` (updating `unpolar-architecture` and

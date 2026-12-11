@@ -1,7 +1,7 @@
 ---
 id: "065-bdd"
 trail: H
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: []
 verifies: "065"
 status: Merged
@@ -16,7 +16,7 @@ Verify with behavioral tests that the build the merged task
 [065](065-authorized-release.md) published to TestFlight external beta is the
 verified payload of task 064, installs and works from the TestFlight beta
 invitation on every floor device, publishes active form-free TestFlight
-invitation links on the live website (`github.com/bajor/unpolar`), and that a
+invitation links on the live website (`github.com/bajor/unpolar-website`), and that a
 pending, rejected or blocked outcome is never recorded as a release, under the
 [inline test protocol](../bdd-follow-ups.md). The owner's recorded release
 authorization, passed Beta App Review, and active TestFlight external beta
@@ -56,7 +56,7 @@ release itself, so they carry `@release` ([runs](../bdd-follow-ups.md#runs)).
 - **B5.** Given a Beta App Review rejection, requested changes or a changed
   payload, when the release record is checked, then it reports the release
   incomplete and names verification as the next step.
-- **B6.** Given the published project website (`https://bajor.github.io/unpolar/`
+- **B6.** Given the published project website (`https://bajor.github.io/unpolar-website/`
   — EN `/` and `/beta/` plus PL `/pl/` and `/pl/beta/`), when scanned, then
   active `https://testflight.apple.com/join/...` invitation links match the
   release manifest with zero `<form>`, zero `<script>`, and passing `WEB-01` /

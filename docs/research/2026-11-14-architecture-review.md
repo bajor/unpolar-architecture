@@ -140,7 +140,7 @@ project to produce the bundled iOS model from stock pico";
 [8.11](../08-ml-architecture.md#811-open-source-training-framework) line 396
 agrees. [8.10](../08-ml-architecture.md#810-one-training-derived-ios-model)
 rule 6, line 340: "R1 ships one stock release with both models, built by the
-release pipeline". [24.5](../24-buildkite-automation.md#245-shared-and-local-pipeline-code)
+release pipeline". [24.5](../24-github-actions-automation.md#245-shared-and-local-workflow-code)
 line 147: the R1 model "is fetched at build time".
 
 **Problem.** Since ADR-0031 the stock Mac model is pico plus a project-made
@@ -149,7 +149,7 @@ mode: a prompted teacher pass of about 25 to 46 hours
 ([section 18](../18-risks-and-unknowns.md) line 31), then `check`, then
 `package`, which signs with the project's Ed25519 key. R1 schedules none of
 `train`, `check` or `package`; they arrive in R2. No Buildkite queue
-([24.3](../24-buildkite-automation.md#243-queues-and-hardware)) runs a
+([24.3](../24-github-actions-automation.md#243-runners-and-hardware)) runs a
 multi-day training job, `release.example.yml` only archives and tests, and
 no document says where the project model-signing key is kept. Section 24.5
 says the model is fetched, 8.10 says the pipeline builds it, and nothing
@@ -453,7 +453,7 @@ after the first export that removes their OK sample, or state in 31.7 that
 
 | ID | Where | Problem |
 |---|---|---|
-| C01 | [`steps.example.yml`](../specs/steps.example.yml) | BUDGET-04 has stages P and B but appears in no step label, so GEN-01 fails on the example |
+| C01 | [`ci.example.yml`](../specs/ci.example.yml) | BUDGET-04 has stages P and B but appears in no step label, so GEN-01 fails on the example |
 | C02 | [32.4](../32-secure-training-model-delivery.md#324-signed-release-and-trust) lines 166 to 168 | Accepts "a bounded ZIP of the complete `.mlpackage`" and also rejects "nested archives" |
 | C03 | docs/07 lines 78 to 79, docs/09 line 19, docs/25 lines 91 to 92, docs/12 line 23, docs/14 line 24, ADR-0025 lines 46 to 50, glossary line 59 | Vocabulary from replaced designs: `CategoryMembership` and user-created topic groups, "evaluation" as a release obligation, "student-to-primary agreement", ADR-0025's agreement gate and old derivation hours, "Device coverage ... none excluded" (section 29.5 now admits only the App Store's restricted devices) |
 | C04 | [`memory-ledger.example.yaml`](../specs/memory-ledger.example.yaml) | The macOS profile has no tokenizer entry (see F10), and both `redactor` entries use `kind: detector`, which the [29.4](../29-device-performance.md#294-memory-ledger-and-weight-mapping) table (line 129) does not allow |

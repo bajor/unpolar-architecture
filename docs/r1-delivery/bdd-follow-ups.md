@@ -101,7 +101,7 @@ for each rule below that the source card touches:
   random source, or isolated test fixture host) are allowed.
 - Keep tests deterministic: inject time, identifiers and random draws. In
   plain tests the only network is task 020a's isolated fixture host. External
-  services (Buildkite, App Store Connect, TestFlight, or the Store) are checked
+  services (GitHub Actions, App Store Connect, TestFlight, or the Store) are checked
   through their local equivalent where one exists (e.g., pipeline YAML or
   policy checks), in a `@release` check under the source card's authorization,
   or once as recorded handoff evidence.
@@ -121,7 +121,7 @@ for each rule below that the source card touches:
 **[design choice]**
 
 - Plain behavioral tests (not tagged `@device`, `@agent` or `@release`) run in
-  `make check` (`swift test`, `vitest`, `XCUITest`) locally and in Buildkite.
+  `make check` (`swift test`, `vitest`, `XCUITest`) locally and in GitHub Actions.
 - `@device` tests run on the two required physical floor devices (`floor-mobile`
   — iPad Air M3, [ADR-0065](../adr/0065-single-mobile-floor-device.md) — plus
   `floor-mac`) through task 017a's executor and per-device locks on `main`,
@@ -176,7 +176,7 @@ A card's inline behavioral specification is satisfied when:
    Vitest, `pytest`, or XCUITest) tagged with `@task-<ID>`, active `REQ-*` IDs,
    and changelog entry IDs (from P07 onward).
 2. All plain tests pass in `make check` (`tools/repo check-behavioral-coverage`)
-   locally and in Buildkite; `@device` tests pass on `floor-mobile` +
+   locally and in GitHub Actions; `@device` tests pass on `floor-mobile` +
    `floor-mac` (`017a`/`017b`); `@agent` and `@release` checks have recorded
    passing runs when applicable.
 3. Every seeded deviation fails its target assertion on a disposable check.

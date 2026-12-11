@@ -1,7 +1,7 @@
 ---
 id: "P03e"
 trail: P
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["P03a"]
 status: Planned
 ---
@@ -25,7 +25,7 @@ product code (`HANDOFF.md` anti-drift priority).
 
 ## Deliver
 
-1. Create `.agents/skills/verify-r1-boundaries/` inside `et/unpolar/unpolar`
+1. Create `.agents/skills/verify-r1-boundaries/` inside `github.com/bajor/unpolar`
    (following `create-verification-skill` with `SKILL.md` sections `Launch`,
    `Doctor`, `Drive`, `Evidence`, `Cleanup`, `Helpers`; 4-H2 `features/*.md`;
    and a stdlib Python script `scripts/verify_r1_boundaries.py` with subcommands
@@ -51,7 +51,7 @@ product code (`HANDOFF.md` anti-drift priority).
 2. Register `.agents/skills/verify-r1-boundaries/SKILL.md` in the protected
    `verification_skills` registry (`SKL-02`, protected by `POL-01` from `P03a`)
    and list `.agents/skills/verify-r1-boundaries` under `local_skills` in `skills.lock.json`.
-3. Verify root `AGENTS.md` in `et/unpolar/unpolar` (`## Before you say you are
+3. Verify root `AGENTS.md` in `github.com/bajor/unpolar` (`## Before you say you are
    done`) mandates running `verify-r1-boundaries` before every push.
 
 ## Inline behavioral checks (`@task-P03e`)
@@ -87,7 +87,7 @@ capabilities into R1 targets to make checks pass. Keep the checker stdlib-only.
 
 ## Acceptance
 
-- A fresh session in `et/unpolar/unpolar` discovers `verify-r1-boundaries` and
+- A fresh session in `github.com/bajor/unpolar` discovers `verify-r1-boundaries` and
   sees it listed in root `AGENTS.md`.
 - Positive run (`PASS`) and disposable negative proofs (`FAIL` on seeded R2/drift
   violations) pass before merge.

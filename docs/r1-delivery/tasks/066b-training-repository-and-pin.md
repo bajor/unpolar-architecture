@@ -1,7 +1,7 @@
 ---
 id: "066b"
 trail: I
-repository: et/unpolar/unpolar-training
+repository: github.com/bajor/unpolar-training
 depends_on: ["066a-bdd", "P2-01-bdd"]
 status: Deferred
 tier: Premium
@@ -24,9 +24,9 @@ release: R2-or-later
 
 ## Deliver
 
-1. Create `et/unpolar/unpolar-training` with Apache-2.0, its `AGENTS.md` and
+1. Create `github.com/bajor/unpolar-training` with Apache-2.0, its `AGENTS.md` and
    `CLAUDE.md`, the `local-training` Python package skeleton, its own
-   `licenses.yaml`, hooks, `Makefile` and Buildkite pipeline with the linux and
+   `licenses.yaml`, hooks, `Makefile` and GitHub Actions workflow with the linux and
    macOS queues, and its pinned generic skills with their lock.
 2. Add `model-import.lock.json` with the inference tag, the contract `VERSION`
    and a tree hash per contract path, and `product.lock.json` with the product

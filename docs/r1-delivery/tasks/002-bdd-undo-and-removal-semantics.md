@@ -1,7 +1,7 @@
 ---
 id: "002-bdd"
 trail: A
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["002"]
 verifies: "002"
 status: Deferred

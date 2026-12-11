@@ -1,7 +1,7 @@
 ---
 id: "P05-bdd"
 trail: P
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: []
 verifies: "P05"
 status: Withdrawn

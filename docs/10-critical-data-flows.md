@@ -216,9 +216,9 @@ and the reverse; rollback invalidates caches. Activations are local to the devic
 2. Undo changes preference projection. Erasure separately removes captured payloads
    and propagates tombstones through known stores/receipts. Report uncontrolled
    exported-copy and trained-model limitations from section 9.
-3. In R1 a new bundled site is added in `et/unpolar/unpolar-sites`, published
-   as an immutable release to `github.com/bajor/unpolar-site-releases`, and
-   pinned in `et/unpolar/unpolar` (`ADR-0038`,
+3. In R1 a new bundled site is added in `github.com/bajor/unpolar-sites`, published
+   as an immutable release to `github.com/bajor/unpolar-sites`, and
+   pinned in `github.com/bajor/unpolar` (`ADR-0038`,
    [ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md)), starting
    on for every user who has not turned that site off, reading nothing until
    Safari allows it ([section 6](06-plugin-architecture.md#choosing-sites)). From

@@ -16,7 +16,7 @@ into a model, and the item text is not shortened for speed
 Only the Mac model is trained; the iPhone and iPad model is derived from it
 ([section 8.10](08-ml-architecture.md#810-one-training-derived-ios-model)).
 **[user requirement, 2026-11-26; design choice]** The runtime and the model
-import contract live in their own repository, `et/unpolar/unpolar-inference`,
+import contract live in their own repository, `github.com/bajor/unpolar-inference`,
 as the `DecisionKit` package that the app and the training repository pin by
 tag; R1 starts with the simplest engine that runs the chosen model, and other
 engines plug in later behind the same interface
@@ -77,7 +77,7 @@ Decision records: [ADR-0022](adr/0022-inference-placement.md),
 ```text
 Legend: --> call or message; [ ] component; { } platform-specific part;
         everything between the two ==== lines comes from the pinned
-        DecisionKit tag of et/unpolar/unpolar-inference (ADR-0037).
+        DecisionKit tag of github.com/bajor/unpolar-inference (ADR-0037).
 
 [content script of the active tab, page visible]
                           |  items with the activation token
@@ -363,7 +363,7 @@ records the SHA-256 of each of the 4 slices beside the tag
 | XCFramework (`module`) | Metal flags | Slices | Linked by | Digest in `contract/profiles.yaml` |
 |---|---|---|---|---|
 | `LlamaRuntime.xcframework` (`LlamaRuntime`) | iOS `GGML_METAL=OFF`; macOS `GGML_METAL=ON`, `GGML_METAL_EMBED_LIBRARY=ON` | `ios-arm64`, `ios-arm64-simulator`, `macos-arm64` | `DecisionKit` / `BasalRuntime` | `ios-decision` & `macos-decision` `build.binary_sha256` per slice |
-| `LlamaReference.xcframework` (`LlamaReference`) | `GGML_METAL=OFF` | `macos-arm64` | `decisions-reference` (also host `ios-decision` `decisions check` and host `TOK-01` `llama_tokenize` on headless `macos-26-medium`) and `bench/` reference handler only, never the app | `macos-decision` `reference_build.binary_sha256` |
+| `LlamaReference.xcframework` (`LlamaReference`) | `GGML_METAL=OFF` | `macos-arm64` | `decisions-reference` (also host `ios-decision` `decisions check` and host `TOK-01` `llama_tokenize` on headless `macos-26`) and `bench/` reference handler only, never the app | `macos-decision` `reference_build.binary_sha256` |
 
 **[verified, the pinned `ggml/CMakeLists.txt`]** On Apple platforms
 `GGML_METAL` defaults to on, and `GGML_METAL_EMBED_LIBRARY` defaults to the
@@ -372,7 +372,7 @@ build sets it off explicitly, and the linkage check below catches an
 omission. The two Mac builds define the same `llama_*` and `ggml_*` symbols,
 so no executable links both: `decisions check` runs `macos-decision` reference
 checks and headless-host `ios-decision` / `TOK-01` (`llama_tokenize`) checks on
-`macos-26-medium` through the Metal-free `decisions-reference` process (`LlamaReference`,
+`macos-26` through the Metal-free `decisions-reference` process (`LlamaReference`,
 `GGML_METAL=OFF`, because even `vocab_only = true` in a `GGML_METAL=ON` binary
 initializes Metal on headless VMs, **[measured, M-2026-11-24]**), and compares the two outputs. Embedding
 puts the Metal shader source in the Mac binary, so the
@@ -565,7 +565,7 @@ prompts and the MODEL-05 fixture prompts.
 the build that ships. On a host without a Metal device the runtime refuses to
 load (30.2), so DEC-01 fails there instead of passing on a CPU run, and its
 step runs on an Apple silicon Mac of the `device-lab` (`floor-mac`) queue
-([section 24.3](24-buildkite-automation.md#243-queues-and-hardware)).
+([section 24.3](24-github-actions-automation.md#243-runners-and-hardware)).
 
 A failure stops the Mac release. The owner then chooses between a fixed Metal
 build and shipping the CPU reference, which these same checks have already
@@ -612,7 +612,7 @@ user's filters at run time and uses only basal models
   guard and governor apply as for bundled models. The contract above, its
   conformance fixtures, the profile caps and envelopes and the register of
   basal bases are published as one versioned package by the inference
-  repository, `et/unpolar/unpolar-inference`, and the copy the app was built
+  repository, `github.com/bajor/unpolar-inference`, and the copy the app was built
   with is the only authority on what a device accepts. The product and the
   training repository pin that package by tag and cannot widen it
   ([ADR-0036](adr/0036-separate-training-repository.md),
@@ -979,7 +979,7 @@ answer the measurable items before the backlog builds on them are defined in
 3. **Memory.** Step breakdown (tokenizer, model load, context, first decode) for pico and `pico-t`, then after-load and peak footprint of `pico-t` on `floor-mobile` (`iPad Air M3` or `iPhone Air`, [ADR-0065](adr/0065-single-mobile-floor-device.md)) at `n_ctx` 1,024 and `n_ubatch` 64 (2 sequences; `n_ubatch` 128 and `n_ctx` 2,048 dropped for R1), plus pico on `floor-mac` (2 sequences); fall back to a distilled student (or macOS-only R1 release, [ADR-0064](adr/0064-architecture-review-hardening.md)) if `pico-t` fails qualification.
 4. **State reuse.** Sequence copy and saved sequence state on pico and `pico-t`: probabilities match full-prompt decode within MODEL-05 tolerance; record cost of each.
 5. **Latency.** Per-item p50 and p95 with 0, 1 and 3 questions on `floor-mobile`, and 0, 1, 3 and 9 questions on `floor-mac` ([ADR-0065](adr/0065-single-mobile-floor-device.md), [ADR-0066](adr/0066-three-ios-nine-macos-questions.md)), at storage window and median fixture length, on the two required floor devices with R1 builds (30.2): Metal on Mac (plus CPU reference, 30.4), no Metal on iOS/iPadOS.
-6. **Tokenizer on the host.** Full and trimmed tokenizers load without weights on Buildkite hosts (TOK-01; HYG-01), and neutralized page text with special-token strings yields only ordinary tokens.
+6. **Tokenizer on the host.** Full and trimmed tokenizers load without weights on GitHub Actions hosts (TOK-01; HYG-01), and neutralized page text with special-token strings yields only ordinary tokens.
 7. **Decision.** Write `n_ctx`, `n_batch`, `n_ubatch`, threads, `n_seq_max`, `state_reuse`, engine peak and `pico-t`/student choice to `contract/profiles.yaml`, and per-item filter costs to the measurement record. Product `item_latency_p95_max_ms` stays 5,000 ms ([ADR-0057](adr/0057-five-seconds-per-post.md)), confirmed with PERF-01 in its handler; one filter per domain is the owner's requirement (30.5 item 9). Every value cites its measurement record.
 
 **Before the qualifying run: four harness defects [verified].** The archived feasibility harness is pinned by digest ([M-2026-11-24](measurements/2026-11-24-decision-runtime-spike/index.md)), so fixes go into `bench/` in `unpolar-inference` ([ADR-0037](adr/0037-inference-repository.md)): (1) missing/unreadable `--fixtures` exits 0 with `no-fixtures` instead of failing loudly; (2) rows with `< 12` fields are silently skipped; (3) reading stops at 64 rows; (4) in persistent handler runs (`M-2026-12-09`), `static int g_fixture_count = 0` was never reset, accumulating duplicate fixtures (`20..61`). The qualifying harness must reset/free fixture buffers between invocations and fail loudly on defects 1–3 before writing any row ([harness limits](measurements/2026-11-24-decision-runtime-spike/source/README.md)).

@@ -1,7 +1,7 @@
 ---
 id: "P02"
 trail: P
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["P01"]
 status: Planned
 ---
@@ -35,7 +35,7 @@ architecture, so later tasks can give each one its own checks and changelog.
    |---|---|---|
    | `consent` | `features/consent/` | feature |
    | `filter-settings` | `features/filter-settings/` | feature |
-   | `content-filtering` | `features/content-filtering/` (shared plugin host; bundled R1 plugins live in `et/unpolar/unpolar-sites`, [ADR-0068](../../adr/0068-sites-repository-in-r1-and-github-releases.md)) | feature |
+   | `content-filtering` | `features/content-filtering/` (shared plugin host; bundled R1 plugins live in `github.com/bajor/unpolar-sites`, [ADR-0068](../../adr/0068-sites-repository-in-r1-and-github-releases.md)) | feature |
    | `model-management` | `features/model-management/` | feature |
    | `platform-apple` | `platform/apple/shared/` (disjoint shared Apple files) | platform |
    | `platform-apple-ios` | `platform/apple/ios/` (iPhone and iPad app and its extension) | platform |
@@ -58,13 +58,13 @@ architecture, so later tasks can give each one its own checks and changelog.
    [ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md)), so
    `feedback-collection`, `device-sync` and `training-export` belong only to
    the closed R2+ Premium package, and `local-training` lives in
-   `et/unpolar/unpolar-training` from R2. The one-time R1 iOS vocabulary trim
-   (`pico-t`) and the decision engine live in `et/unpolar/unpolar-inference`
+   `github.com/bajor/unpolar-training` from R2. The one-time R1 iOS vocabulary trim
+   (`pico-t`) and the decision engine live in `github.com/bajor/unpolar-inference`
    ([ADR-0037](../../adr/0037-inference-repository.md), card 071). Bundled R1
    site plugins (`x` and `instagram`,
    [ADR-0062](../../adr/0062-r1-bundles-x-and-instagram.md)) live in
-   `et/unpolar/unpolar-sites` (`036a`–`036g`, `045`) and arrive via immutable
-   HTTPS releases from `github.com/bajor/unpolar-site-releases`
+   `github.com/bajor/unpolar-sites` (`036a`–`036g`, `045`) and arrive via immutable
+   HTTPS releases from `github.com/bajor/unpolar-sites`
    ([ADR-0068](../../adr/0068-sites-repository-in-r1-and-github-releases.md)),
    never locally inside `features/content-filtering/`. `model-management`
    is laid out here so group I (task 072a) consumes an existing owned module.
@@ -91,6 +91,6 @@ the architecture does not name needs an architecture change first.
 - Every folder in the table exists with a concise `AGENTS.md` (no root
   `AGENTS.md` duplication), and `modules.yaml` lists exactly these modules
   with `target_tier: Free` and `target_release: R1`.
-- OWN-01 fails on the two seeded cases, locally and in Buildkite, and passes on
+- OWN-01 fails on the two seeded cases, locally and in GitHub Actions, and passes on
   the clean layout.
 - The platform folders contain no source code, and no folder holds training code.

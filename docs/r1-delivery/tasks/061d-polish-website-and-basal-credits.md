@@ -1,7 +1,7 @@
 ---
 id: "061d"
 trail: H
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: ["061c"]
 owner_gate: true
 status: Planned
@@ -9,7 +9,7 @@ status: Planned
 # 061d. Add Polish website version (default EN with PL switch) and basal credits
 
 **[user requirement, 2026-12-10 UTC]** The public project website
-(`github.com/bajor/unpolar`, created in `061a`) serves English by default at `/`
+(`github.com/bajor/unpolar-website`, created in `061a`) serves English by default at `/`
 with an option to switch to a full Polish version at `/pl/`, and explicitly
 credits **basal** and the `basal-omni-pico` model that powers unpolar's
 on-device inference, with direct upstream links.
@@ -60,7 +60,7 @@ on-device inference, with direct upstream links.
        card and Apache-2.0 attribution),
      - `https://huggingface.co/Remek/basal-omni-pico-GGUF` (Q8_0 GGUF artifact
        used on macOS and parent of `pico-t`).
-3. **Update `WEB-01` and `github.com/bajor/unpolar` (`061c`) sync checks and republish:**
+3. **Update `WEB-01` and `github.com/bajor/unpolar-website` (`061c`) sync checks and republish:**
    - Extend `tools/repo website` and `make check-website` (`WEB-01`) to verify:
      (a) completeness of both `/` (EN) and `/pl/` (PL) page sets (including
      `/beta/` and `/pl/beta/`) plus valid bidirectional `EN` ↔ `PL` switcher
@@ -70,10 +70,10 @@ on-device inference, with direct upstream links.
      (d) zero JavaScript, cookies, forms, embeds, or external resources, and
      valid beta state or `https://testflight.apple.com/join/...` links
      (`WEB-01`, `STYLE-01`).
-   - Update `github.com/bajor/unpolar`'s `.agents/skills/verify-website-sync/`
+   - Update `github.com/bajor/unpolar-website`'s `.agents/skills/verify-website-sync/`
      (from `061c`) for EN+PL legal digest parity and `basal` credits, leaving
      the first live publish of the generated static EN+PL site to
-     `github.com/bajor/unpolar` `main` to `061b` once `P11` house-style tokens
+     `github.com/bajor/unpolar-website` `main` to `061b` once `P11` house-style tokens
      are applied (while `make check-website` and synced `verify-website-sync`
      fixtures pass here against `website/` build output).
 
@@ -102,7 +102,7 @@ shell fixtures, no external Gherkin runner):
 ## Architecture checks
 
 - **A1.** Given the generated `website/` output and the updated
-  `.agents/skills/verify-website-sync/` checkout in `github.com/bajor/unpolar`,
+  `.agents/skills/verify-website-sync/` checkout in `github.com/bajor/unpolar-website`,
   when `verify_website_sync.py all` runs against `061d` EN+PL pages and
   `basal` credits, then it passes (`PASS`), and seeded removal of a Polish
   legal digest or a `basal` link fails (`FAIL`).
@@ -122,7 +122,7 @@ shell fixtures, no external Gherkin runner):
 
 Do not introduce JavaScript language detection, cookies, analytics, or external
 fonts. Do not alter `platform/apple/shared/legal/` wording directly inside
-`website/` or `github.com/bajor/unpolar`.
+`website/` or `github.com/bajor/unpolar-website`.
 
 ## Acceptance
 

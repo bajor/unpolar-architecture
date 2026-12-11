@@ -22,11 +22,11 @@ authoritative; this page is a short reminder.
 | Text hash | SHA-256 over a row's site ID and stored text, computed only during an export; the export removes OK samples whose hash matches a marked row. Section 10. |
 | Collected data screen | The screen in the containing app that lists every collected row, removes rows, previews exports and shows collection statistics. Section 31.7. |
 | Site plugin | How unpolar acts on one website, in one of two kinds, bundled or imported; either way it acts only while the user has that site on. Section 6. |
-| Bundled site plugin | The TypeScript, `plugin.json` and fixtures the project writes for one website (X and Instagram in R1, later others) in `et/unpolar/unpolar-sites` (`plugins/<site>/`, [ADR-0068](../adr/0068-sites-repository-in-r1-and-github-releases.md)), pinned in `et/unpolar/unpolar` via `github.com/bajor/unpolar-site-releases`, listed in the registry's `sites` field and signed with the extension. It supplies DOM knowledge only; the host in `content-filtering` owns every behavior. Section 6, [ADR-0062](../adr/0062-r1-bundles-x-and-instagram.md). |
-| Sites repository | `et/unpolar/unpolar-sites` (active from R1 start, [ADR-0038](../adr/0038-site-plugins-repository.md), [ADR-0068](../adr/0068-sites-repository-in-r1-and-github-releases.md)): holds the `SitePlugin` contract (`packages/contract`, versioned `VERSION`), bundled plugins (`x` and `instagram` in R1), and publishes immutable `vMAJOR.MINOR.0` tarballs to `github.com/bajor/unpolar-site-releases`; in R2+ also holds the site-document format/validator/engine and published site documents. [Section 5.1](../05-monorepo.md#51-repository-set). |
+| Bundled site plugin | The TypeScript, `plugin.json` and fixtures the project writes for one website (X and Instagram in R1, later others) in `github.com/bajor/unpolar-sites` (`plugins/<site>/`, [ADR-0068](../adr/0068-sites-repository-in-r1-and-github-releases.md)), pinned in `github.com/bajor/unpolar` via `github.com/bajor/unpolar-sites`, listed in the registry's `sites` field and signed with the extension. It supplies DOM knowledge only; the host in `content-filtering` owns every behavior. Section 6, [ADR-0062](../adr/0062-r1-bundles-x-and-instagram.md). |
+| Sites repository | `github.com/bajor/unpolar-sites` (active from R1 start, [ADR-0038](../adr/0038-site-plugins-repository.md), [ADR-0068](../adr/0068-sites-repository-in-r1-and-github-releases.md)): holds the `SitePlugin` contract (`packages/contract`, versioned `VERSION`), bundled plugins (`x` and `instagram` in R1), and publishes immutable `vMAJOR.MINOR.0` tarballs to `github.com/bajor/unpolar-sites`; in R2+ also holds the site-document format/validator/engine and published site documents. [Section 5.1](../05-monorepo.md#51-repository-set). |
 | Site document | The JSON document an imported plugin is: at most 8,192 bytes declaring a format version, a name, up to 4 `https` match patterns and up to 8 item rules of validated selectors. It is data that bundled code reads, never code. [Section 6](../06-plugin-architecture.md#the-site-document). |
 | Imported site | A site the user added by pasting a site document into the app: named by the document, identified by the document's SHA-256, saved on, never fetched or updated, and not renameable. Sections 2.0 and 6, [ADR-0035](../adr/0035-imported-site-plugins.md). |
-| Site-document engine | The single bundled content script (deferred to R2+ in `et/unpolar/unpolar-sites`) that reads every imported site document and implements the SitePlugin contract for it. [Section 6](../06-plugin-architecture.md#the-site-document-engine). |
+| Site-document engine | The single bundled content script (deferred to R2+ in `github.com/bajor/unpolar-sites`) that reads every imported site document and implements the SitePlugin contract for it. [Section 6](../06-plugin-architecture.md#the-site-document-engine). |
 | Site catalog | `shared/contracts/sites/catalog.json`, generated from the `sites` field and the pinned plugins' `plugin.json` files: each bundled plugin's `SiteId`, name, match patterns with each pattern's registrable domain, and what it reads. Imported sites are not in it. Section 6. |
 | Registrable domain | A host's public suffix plus one label under the Public Suffix List snapshot the app pins: `www.example.com` gives `example.com`. It keys the one filter a domain may hold, and every site on that domain asks it. Section 7, [ADR-0045](../adr/0045-one-filter-per-domain.md). |
 | Site status | What the popup and the app show for each site: `Superseded`, `Unsupported`, `Paused` (including `warmingUp`), `Off`, `ModelUnavailable`, `NeedsSafariAccess`, `Degraded` or `On`, computed by a pure function in `filter-settings`. Section 6. |
@@ -43,7 +43,7 @@ authoritative; this page is a short reminder.
 | Option code | The single token that stands for one answer (`A` to `Z`, then two-character codes, 255 in all); the answer is read from these codes' logits. Section 30.2. |
 | Calibration file | `CALIBRATION.json` of a basal model: temperatures per question type and option count; a personal model carries its own refit file. Sections 8.8 and 30.4. |
 | `BasalRuntime` | The Swift implementation of prompt format 2 over llama.cpp, the R1 engine of `DecisionKit` in the inference repository, verified against the basal engine (DEC-01). Section 30.2, [ADR-0037](../adr/0037-inference-repository.md). |
-| Inference repository | `et/unpolar/unpolar-inference`: `DecisionKit`, the model import contract, the `decisions` command and the device harness `bench/`. The app and the training repository pin it by tag. [Section 5.1](../05-monorepo.md#51-repository-set). |
+| Inference repository | `github.com/bajor/unpolar-inference`: `DecisionKit`, the model import contract, the `decisions` command and the device harness `bench/`. The app and the training repository pin it by tag. [Section 5.1](../05-monorepo.md#51-repository-set). |
 | `DecisionKit` | The inference repository's Swift package: the pure `DecisionContract` and `ModelAdmission`, and the effectful `BasalRuntime` and `ModelPreparation`. Only `model-management` imports it. Sections 5.6 and 30.2. |
 | DecisionKit release | A tag `vMAJOR.MINOR.0` of the inference repository, made from a green merge to its `main` that changes a shipped path; MAJOR rises exactly when `contract/VERSION` does. Not a model release. [ADR-0052](../adr/0052-engine-releases-flow-into-the-app.md). |
 | Pin bump | A change that moves the product's or the training repository's DecisionKit pin to a newer release. A MINOR bump merges on its own when every gate passes; a MAJOR one waits for a maintainer (PIN-01). [ADR-0052](../adr/0052-engine-releases-flow-into-the-app.md). |
@@ -73,7 +73,7 @@ authoritative; this page is a short reminder.
 | Model history (Premium) | The releases Premium delivered to a user and still keeps, listed by date in the app with the comparison of the newest run; the user can activate any of them on each device, whatever it measured. Section 8.10 rule 8. |
 | License register | The commercial-use list of approved, conditional (`civil-comments` — CC0-1.0 copyright, pending GDPR Art. 6/9 legal review and DPIA under DATA-01, [ADR-0064](../adr/0064-architecture-review-hardening.md)), and excluded models, tools, datasets and corpora; `LIC-01` checks every run against it. One register per repository, with the rules defined only in section 14. |
 | Model import contract | The versioned package the inference repository publishes in `contract/`, which decides which models a device may run: the manifest and release schema, the profile caps, envelopes and engine ledger, the allowed derivations, the register rules and the format-2 conformance fixtures. The product and the training repository pin it and cannot widen it. Sections 8.5 and 30.4, [ADR-0036](../adr/0036-separate-training-repository.md), [ADR-0037](../adr/0037-inference-repository.md). |
-| Training repository | `et/unpolar/unpolar-training`: the public `local-training` framework, pinned to an inference tag in `model-import.lock.json` and to a product commit in `product.lock.json`. The app never needs it. [Section 5.1](../05-monorepo.md#51-repository-set). |
+| Training repository | `github.com/bajor/unpolar-training`: the public `local-training` framework, pinned to an inference tag in `model-import.lock.json` and to a product commit in `product.lock.json`. The app never needs it. [Section 5.1](../05-monorepo.md#51-repository-set). |
 
 ## Requests and performance
 
@@ -90,7 +90,7 @@ authoritative; this page is a short reminder.
 | App Group container | Storage shared by the containing app and its extensions; holds `PreparationStamp`, preferences, filters, and consent records (in R1, bundled model weights map read-only from `UnpolarBundledModel.framework`, and there are no collected rows). Sections 30.2 and 31.1. |
 | Floor devices | Two required physical devices ([ADR-0065](../adr/0065-single-mobile-floor-device.md)): **one** mobile floor device (`iPad Air M3` or `iPhone Air`, routed as `floor-mobile`; default `floor-ipad`) plus `MacBook Air M4` (`floor-mac`). The other mobile device is optional/substitute and does not gate CI or release. Section 29.5. |
 | Device coverage | The devices the App Store settings admit: Apple silicon Macs and gaming-tier iPhones and iPads. Only the floor devices are tested. Section 29.5. |
-| Device lab | A Buildkite agent Mac with tethered physical devices for benchmarks. Section 24.3. |
+| Device lab | A self-hosted GitHub Actions Mac with paired physical devices (`floor-mobile` via USB or LAN + `floor-mac`) for benchmarks. Section 24.3. |
 
 ## Repository and enforcement
 
@@ -105,9 +105,9 @@ authoritative; this page is a short reminder.
 | Pure function | Same immutable inputs give the same result, with no side effects. Section 27.1. |
 | Effect shell | Adapters that own resources and execute declared effects. Section 27.1. |
 | Gate | A required check with a stable ID, a command and a failure rule. Section 20.3. |
-| Protected path | A file whose change makes Buildkite wait for a maintainer to unblock the build. Section 20.4. |
-| Block step | A Buildkite step that pauses a build until a permitted person unblocks it. Section 24.4. |
-| `if_changed` | Buildkite step attribute that skips a step when none of its globs match the changed files. Section 24.2. |
+| Protected path | A file whose change triggers `policy-approval` on GitHub Environment `protected-paths` until a maintainer approves. Section 20.4. |
+| Approval environment | A protected GitHub Environment (`protected-paths`, `release-signing`, `release-approval`) that pauses a workflow job until a permitted reviewer approves. Section 24.4. |
+| Affected-closure `plan` job | GitHub Actions `plan` job running `tools/repo affected --format github-outputs` so unselected module jobs are skipped. Section 24.2. |
 | Property test | Generated inputs or command sequences checking an invariant, with shrinking and replay. Section 27.3. |
 | Mutant | A deliberate small code change; a good test suite fails on it. A compile error is not a kill. Section 27.4. |
 | Generic skill | Reusable agent workflow whose source is `github.com/bajor/skills`, copied with a lock. Section 21. |
@@ -120,7 +120,7 @@ authoritative; this page is a short reminder.
 | Term | Meaning and authoritative section |
 |---|---|
 | BDD | Behavior-driven development: behavior written as `B*`/`A*` scenarios implemented as native Swift Testing (`@Test`), Vitest and XCUITest tests (`ADR-0064`). [Follow-up protocol](../r1-delivery/bdd-follow-ups.md). |
-| CI/CD | Continuous integration and continuous delivery: automated checks and authorized release workflows; Buildkite. Section 24. |
+| CI/CD | Continuous integration and continuous delivery: automated checks and authorized release workflows; GitHub Actions. Section 24. |
 | IPC | Interprocess communication on the device, such as Safari JavaScript to the native extension; not an upload. Section 3. |
 | MCP | Model Context Protocol; Apple's official Xcode access is `xcrun mcpbridge`. Section 22.1. |
 | TLA+ | Specification language with a model checker, used for two state machines. Section 23.3. |

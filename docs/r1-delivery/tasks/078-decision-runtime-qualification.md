@@ -1,7 +1,7 @@
 ---
 id: "078"
 trail: I
-repository: et/unpolar/unpolar-inference
+repository: github.com/bajor/unpolar-inference
 depends_on: ["071"]
 status: Planned
 ---
@@ -82,7 +82,7 @@ status: Planned
    basal metadata files from `Remek/basal-omni-pico` `f5984597` and
    `Remek/basal-omni-pico-GGUF` `f13a8cd5`) for iOS `pico-t` (`ios-decision`)
    and macOS stock `pico` (`macos-decision`) to
-   `github.com/bajor/unpolar-inference-releases` under the immutable release tag
+   `github.com/bajor/unpolar-inference` under the immutable release tag
    `bundled-manifests-r1-c<ver>-r1` (incrementing `-r2` on republish) with
    disjoint asset names `ios-decision.release.json`,
    `ios-decision.provenance.json`, `macos-decision.release.json`,

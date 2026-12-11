@@ -1,7 +1,7 @@
 ---
 id: "001-bdd"
 trail: A
-repository: et/unpolar/unpolar-architecture
+repository: github.com/bajor/unpolar-architecture
 depends_on: []
 verifies: "001"
 status: Merged

@@ -1,7 +1,7 @@
 ---
 id: "P08-bdd"
 trail: P
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: []
 verifies: "P08"
 status: Merged
@@ -60,7 +60,7 @@ Every behavioral check carries `@task-P08` and runs `tools/repo check-behavioral
   lock file, when the protected-path policy check runs on it, then it reports
   the lock as protected, so the build waits for a maintainer (PKG-01).
 - **A2.** Given a change that edits `.agents/skills/scenario-coverage/`
-  together with a product file, when Buildkite `policy-gate` runs (`POL-01`),
+  together with a product file, when GitHub Actions `policy-gate` runs (`POL-01`),
   then it blocks for maintainer approval (`verification_skills`).
 - **A3.** Given the commit under test, when the documentation checks run,
   then the native tag rule is stated once next to the changelog format in

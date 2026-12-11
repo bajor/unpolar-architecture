@@ -1,7 +1,7 @@
 ---
 id: "062-bdd"
 trail: H
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: []
 verifies: "062"
 status: Merged
@@ -12,7 +12,7 @@ merged_into: "062"
 **[inline behavioral spec, 2026-12-10 UTC]** Merged into card `062` per [ADR-0064](../../adr/0064-architecture-review-hardening.md) (decision 16). Implement the `B*`/`A*` behavioral tests directly inside card `062`'s PR rather than as a separate blocking PR.
 
 **[user requirement, 2026-11-29 UTC]** Verify with behavioral tests that the
-packaged documents, the rebuilt `github.com/bajor/unpolar` site policy page,
+packaged documents, the rebuilt `github.com/bajor/unpolar-website` site policy page,
 and the store declarations reconciled by [062](062-legal-and-store-declarations.md)
 agree with the R1 binary's observed privacy behavior and shipped licenses, and
 that a missing declaration fails, under the

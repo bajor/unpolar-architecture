@@ -1,7 +1,7 @@
 ---
 id: "P03c-bdd"
 trail: P
-repository: et/unpolar/unpolar
+repository: github.com/bajor/unpolar
 depends_on: []
 verifies: "P03c"
 status: Merged
@@ -33,7 +33,7 @@ Runs directly with `P03c` after `P01a` and `P09` (advisory leaf;
 
 Every behavioral check carries `@task-P03c`; B1 to B7 and A3 also carry
 `@agent`, because they need the `unpolar-performance` checkout that a local session has and
-the Buildkite build does not.
+the GitHub Actions run does not.
 
 - **B1.** Given a pushed commit with no report for `unpolar`,
   when advisory `make check-perf-reports` runs, then `PERF-12` fails naming the
@@ -64,7 +64,7 @@ the Buildkite build does not.
 - **A1.** Given this repository's tree, when it is searched, then it holds
   no copy of `unpolar-performance`'s helpers, and the skill calls them with
   `--repo unpolar`.
-- **A2.** Given this repository's Buildkite pipeline, when it is read, then
+- **A2.** Given this repository's GitHub Actions workflow, when it is read, then
   no step runs `check-perf-reports`.
 - **A3.** Given a fresh session in this repository, when it lists its
   skills, then it discovers `perf-report` (`@agent`).

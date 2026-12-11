@@ -6,11 +6,14 @@ polarizing or unwanted. The user defines the filter; the authors do not.
 [Product requirements](docs/02-product-business-architecture.md#20-product-intent-and-user-control)
 are authoritative.
 
-**Status (2026-12-10 UTC):** proposed architecture; ready for R1
-implementation ([ADR-0067](docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)
-keeps `et/unpolar/unpolar-architecture` permanently live as the project-wide
-orchestrator, synced read-only into `et/unpolar/unpolar` `docs/architecture/` via
-`architecture.lock.json` and `tools/repo sync-architecture`). **Since 2026-12-06
+**Status (2026-12-11 UTC):** proposed architecture; R1 delivery in progress
+([ADR-0067](docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)
+keeps `github.com/bajor/unpolar-architecture` permanently live as the
+project-wide orchestrator, synced read-only into `github.com/bajor/unpolar`
+`docs/architecture/` via `architecture.lock.json` and `tools/repo sync-architecture`;
+[ADR-0070](docs/adr/0070-github-hosting-and-github-actions-cicd.md) hosts all
+repositories on GitHub with GitHub Actions CI/CD and daily development through
+GitHub-backed Entire Trails under `gh/bajor`). **Since 2026-12-06
 the project has one goal until the owner's talk at Data Science Summit AI Edition
 in June 2027: on-device inference.**
 R1 bundles the X and Instagram plugins
@@ -40,8 +43,8 @@ framework is its own repository, pinned to the product repository's published
 model import contract
 ([ADR-0036](docs/adr/0036-separate-training-repository.md)). Since 2026-11-26
 the decision engine and that contract are their own repository,
-`et/unpolar/unpolar-inference`, and the site plugins and published site
-documents are `et/unpolar/unpolar-sites`, both pinned by the app by tag
+`github.com/bajor/unpolar-inference`, and the site plugins and published site
+documents are `github.com/bajor/unpolar-sites`, both pinned by the app by tag
 ([ADR-0038](docs/adr/0038-site-plugins-repository.md)); the model is still
 basal pico, the one basal model that fits the size caps and the license rule,
 and R1 runs it on llama.cpp with Apple's Accelerate, with Metal on the Mac and
@@ -63,9 +66,11 @@ Mac, an iPhone and an iPad ([ADR-0050](docs/adr/0050-runpod-training-and-device-
 Since 2026-12-01 collecting marks is the user's choice, asked in onboarding: a
 user who does not collect has no minus control and uses the model as it is
 ([ADR-0051](docs/adr/0051-collection-is-the-users-choice.md)).
-Since 2026-12-01 the project website is live at <https://bajor.github.io/unpolar/>,
-from the public repository `github.com/bajor/unpolar`
-([section 5.1](docs/05-monorepo.md#51-repository-set)), and R1 card
+Since 2026-12-01 the project website is live (moved to
+<https://bajor.github.io/unpolar-website/> in `github.com/bajor/unpolar-website`
+by [ADR-0070](docs/adr/0070-github-hosting-and-github-actions-cicd.md) so
+`github.com/bajor/unpolar` hosts the product monorepo,
+[section 5.1](docs/05-monorepo.md#51-repository-set)), and R1 card
 [061b](docs/r1-delivery/tasks/061b-shared-house-style.md) gives it and the
 Safari extension one house style.
 Since 2026-12-05 R1 is built for English and Polish, and filters are written
@@ -100,22 +105,29 @@ On 2026-12-10 [ADR-0065](docs/adr/0065-single-mobile-floor-device.md),
 [ADR-0067](docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)
 finalized the two-device floor (`floor-mobile` + `floor-mac`), per-domain
 question caps (`3` on iOS/iPadOS, `9` on macOS), HTTPS XCFramework and GitHub
-Releases distribution in `github.com/bajor/unpolar-inference-releases`, the
-locked `1,200`-char / `2,400`-B storage window (`min_post_token_allowance: 600`),
-and the permanent live orchestrator role of `et/unpolar/unpolar-architecture`
-(which `et/unpolar/unpolar` imports read-only into `docs/architecture/` via
-`architecture.lock.json`, [roadmap](docs/25-roadmap.md)).
+Releases distribution, the locked `1,200`-char / `2,400`-B storage window
+(`min_post_token_allowance: 600`), and the permanent live orchestrator role of
+`unpolar-architecture` (which `github.com/bajor/unpolar` imports read-only into
+`docs/architecture/` via `architecture.lock.json`, [roadmap](docs/25-roadmap.md)).
 Later on 2026-12-10 [ADR-0068](docs/adr/0068-sites-repository-in-r1-and-github-releases.md)
-restored `et/unpolar/unpolar-sites` as a separate repository from the start of
+restored `unpolar-sites` as a separate repository from the start of
 R1 strictly for bundled `x` and `instagram` plugins (reversing only that
 folding sub-clause of `ADR-0064`), publishing immutable `vMAJOR.MINOR.0`
-releases to `github.com/bajor/unpolar-site-releases` while keeping imported site
+GitHub Releases while keeping imported site
 documents, `documents/`, and YouTube deferred to R2+.
 And [ADR-0069](docs/adr/0069-r1-testflight-beta-and-website-invitations.md)
 scoped R1 completion to an authorized **Apple TestFlight external beta**
 release and static testing invitations on the project website
-(<https://bajor.github.io/unpolar/>), deferring public App Store publication
+(<https://bajor.github.io/unpolar-website/>), deferring public App Store publication
 until after R1.
+On 2026-12-11 [ADR-0070](docs/adr/0070-github-hosting-and-github-actions-cicd.md)
+removed Buildkite completely, moved every project repository to canonical GitHub
+hosting (`github.com/bajor/*`) with GitHub Actions CI/CD, consolidated native
+GitHub Releases directly into `github.com/bajor/unpolar-inference` and
+`github.com/bajor/unpolar-sites`, moved the project website to
+`github.com/bajor/unpolar-website`, introduced shared `github.com/bajor/github-workflows`,
+and kept daily development on GitHub-backed Entire Trails (`--project gh/bajor`),
+adding migration track `M01`–`M06` at the start of R1.
 
 R1 inference gate: the [decision-runtime spike](docs/30-inference-placement.md#3010-the-decision-runtime-spike)
 and its [physical-device protocol](docs/research/pico-mobile-protocol.md) for basal models inside Safari.
@@ -149,7 +161,7 @@ the production Swift `BasalRuntime` qualifying tier remains to execute in card `
 | Structure | [04 features](docs/04-component-architecture.md), [05 monorepo](docs/05-monorepo.md), [06 site plugins](docs/06-plugin-architecture.md), [07 contracts](docs/07-module-catalog-contracts.md) |
 | Model and data | [08 models and training](docs/08-ml-architecture.md), [09 data and privacy](docs/09-data-architecture.md), [10 flows](docs/10-critical-data-flows.md), [11 versions](docs/11-versioning-architecture.md), [31 privacy, consent and legal notices](docs/31-privacy-consent-and-legal-notices.md), [32 secure training transfer and model delivery](docs/32-secure-training-model-delivery.md) |
 | Decisions | [12 technology](docs/12-technology-decisions.md), [14 licensing](docs/14-licensing-strategy.md), [ADRs](docs/adr/) |
-| Agents and verification | [17 Entire](docs/17-entire-architecture.md), [20 enforcement](docs/20-enforcement.md), [21 skills](docs/21-skills.md), [22 Apple tooling](docs/22-apple-verification.md), [23 feature map and formal checks](docs/23-feature-maps-and-formal-verification.md), [24 Buildkite](docs/24-buildkite-automation.md), [27 functional core](docs/27-functional-core-verification.md) |
+| Agents and verification | [17 Entire](docs/17-entire-architecture.md), [20 enforcement](docs/20-enforcement.md), [21 skills](docs/21-skills.md), [22 Apple tooling](docs/22-apple-verification.md), [23 feature map and formal checks](docs/23-feature-maps-and-formal-verification.md), [24 GitHub Actions](docs/24-github-actions-automation.md), [27 functional core](docs/27-functional-core-verification.md) |
 | Performance and plan | [29 performance engineering](docs/29-device-performance.md), [30 inference profiles](docs/30-inference-placement.md), [18 risks](docs/18-risks-and-unknowns.md), [25 roadmap](docs/25-roadmap.md), [33 R1 experiments](docs/33-r1-experiments.md), [34 inference optimization](docs/34-inference-optimization.md) |
 | Evidence | Measurements [M-2026-11-10](docs/measurements/2026-11-10-extension-memory-probe/index.md), [M-2026-11-11](docs/measurements/2026-11-11-extension-model-load/index.md) and [M-2026-11-24](docs/measurements/2026-11-24-decision-runtime-spike/index.md); research on [inference profiles](docs/research/2026-11-11-local-inference-profiles.md), [commercial use](docs/research/2026-11-11-commercial-use-legal-review.md), [basal on Apple devices](docs/research/2026-11-20-basal-on-apple-devices.md) and [measuring trained models](docs/research/2026-11-30-measuring-trained-models.md) |
 | Reference | [glossary](docs/context/glossary.md), [config examples](docs/specs/index.md) |

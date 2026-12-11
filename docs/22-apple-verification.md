@@ -48,7 +48,7 @@ release-level statements do not establish every external client's exact tools
 or parameters. A pinned Mac capability canary must demonstrate what is available.
 
 **[design choice]** Prefer supported official MCP capabilities for interactive
-work. Buildkite invokes native CLI commands without an interactive MCP or IDE
+work. GitHub Actions invokes native CLI commands without an interactive MCP or IDE
 dependency. Do not enable the preview unattended MCP service or unsafe
 permission mode as a substitute. No redundant Xcode server or general CLI
 wrapper is introduced. If official tooling lacks a required action, record the
@@ -225,7 +225,7 @@ explains that simulator GPU behavior differs from hardware.
    gates ([ADR-0034](adr/0034-inference-ships-in-r1.md)).
 5. **One payload.** Device measurements, model checks and the upload all use
    one sealed release payload
-   ([section 24.1](24-buildkite-automation.md#241-pipelines)), so the evidence
+   ([section 24.1](24-github-actions-automation.md#241-workflows)), so the evidence
    describes the binary that ships.
 
 Release journeys and physical matrix and performance evidence are required;
@@ -236,7 +236,7 @@ model/fixture digests, command arguments, test assertions/results, CI run ID and
 artifact hashes. Retain `.xcresult`, logs/crashes, screenshots, raw samples,
 `.trace` exports and symbols as applicable; redact private inputs/signing data.
 Clean only run-owned resources after collection; quarantine failed cleanup.
-[Buildkite](24-buildkite-automation.md) keeps these as build artifacts of the
+[GitHub Actions](24-github-actions-automation.md) keeps these as workflow artifacts of the
 exact commit. Transcripts and configuration cannot prove tool usage or
 correctness; native CI remains required.
 

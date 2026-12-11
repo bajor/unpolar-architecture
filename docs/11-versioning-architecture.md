@@ -20,7 +20,7 @@ framework or use Git/Entire as an application data store.
 | Contract | Schema + semantic version + golden fixtures per released app version | Tested mixed-version support; additive expand/migrate/remove, because devices update at different times |
 | Shared skills and pipelines | Exact source Git SHA + approved release/payload digests | Reviewable update; no floating branch; local drift or independent edit fails |
 | Pinned repositories | The live architecture commit in the product's `architecture.lock.json` (`ADR-0067`); the DecisionKit tag and revision in the product's `Package.resolved`; the inference tag, contract `VERSION` and tree hashes in the training repository's `model-import.lock.json`; the product commit in its `product.lock.json` | A pin moves only in its own reviewed change; an untagged revision or a hash mismatch fails MODEL-08; a moved product pin reruns the pinned checks on the bundled defaults ([ADR-0037](adr/0037-inference-repository.md)) |
-| Verification result | Buildkite build of the exact head commit | A new commit needs a new build; an older green build never carries over |
+| Verification result | GitHub Actions run of the exact head commit | A new commit needs a new run; an older green run never carries over |
 
 ## Required pure-state properties
 

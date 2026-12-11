@@ -26,7 +26,7 @@ requirements below that describe them stay the deferred intent, and
 
 **[user requirement, 2026-12-10 UTC]** R1 ends with an authorized **external
 TestFlight beta release** and **testing invitations published on the project
-website** (`https://bajor.github.io/unpolar/` via static Apple TestFlight
+website** (`https://bajor.github.io/unpolar-website/` via static Apple TestFlight
 invitation links without signup forms or email collection), rather than public
 App Store submission; public App Store publication moves after R1
 ([ADR-0069](adr/0069-r1-testflight-beta-and-website-invitations.md)).
@@ -433,7 +433,7 @@ any ID below.
 local filtering (REQ-FREE). Collection and fine-tuning belong only to Premium
 (REQ-PREMIUM-DATA-TRAINING), first eligible in R2 after the talk, or later.
 All Premium product code, including its in-app part, stays closed in
-`et/unpolar/unpolar-premium`. The product, inference, sites and reusable
+`github.com/bajor/unpolar-premium`. The product, inference, sites and reusable
 training framework repositories remain Apache-2.0 (REQ-OPEN-SOURCE); no license
 change is implied by moving a product feature behind Premium.
 
@@ -500,9 +500,9 @@ the Safari Web Extension (TypeScript) while storage, capture sync, StoreKit
 Swift package (using on-device StoreKit 2 `Transaction.currentEntitlements`
 JWS verification cached in App Group for offline native-write checks) plus a
 closed TypeScript extension plugin package and private entitlements overlay.
-The public open-source build from `et/unpolar/unpolar` contains zero
+The public open-source build from `github.com/bajor/unpolar` contains zero
 StoreKit, CloudKit or collector code; the R2+ App Store freemium binary
-assembled in `et/unpolar/unpolar-premium` runtime-gates all Premium paths
+assembled in `github.com/bajor/unpolar-premium` runtime-gates all Premium paths
 behind entitlement and consent checks (`OSS-01`, `FREE-01`, `REL-01`). The
 public host never depends on the closed package
 ([section 7](07-module-catalog-contracts.md)).

@@ -1,7 +1,7 @@
 ---
 id: "082"
 trail: J
-repository: et/unpolar/unpolar-sites
+repository: github.com/bajor/unpolar-sites
 depends_on: ["080-bdd"]
 status: Deferred
 ---

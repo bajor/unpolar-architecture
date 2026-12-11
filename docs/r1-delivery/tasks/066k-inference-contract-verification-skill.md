@@ -1,14 +1,14 @@
 ---
 id: "066k"
 trail: I
-repository: et/unpolar/unpolar-inference
+repository: github.com/bajor/unpolar-inference
 depends_on: ["066c"]
 status: Planned
 ---
 # 066k. Pre-push contract, purity, and envelope verification skill (`verify-inference-contract`) for the inference repository
 
 **[design choice, [ADR-0037](../../adr/0037-inference-repository.md), [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)]**
-`et/unpolar/unpolar-inference` owns the versioned `DecisionKit` boundary, the
+`github.com/bajor/unpolar-inference` owns the versioned `DecisionKit` boundary, the
 Metal-free iOS runtime build, and `contract/profiles.yaml`. Adding a local
 verification skill mandated in root `AGENTS.md` catches Metal leaks on iOS,
 stale `contract/VERSION` bumps, `PURE-01` regressions, and R1 Hugging Face
@@ -28,7 +28,7 @@ anti-drift priority).
 ## Deliver
 
 1. Create `.agents/skills/verify-inference-contract/` inside
-   `et/unpolar/unpolar-inference` (following `create-verification-skill` with
+   `github.com/bajor/unpolar-inference` (following `create-verification-skill` with
    `SKILL.md` sections `Launch`, `Doctor`, `Drive`, `Evidence`, `Cleanup`,
    `Helpers`; 4-H2 `features/*.md`; and stdlib Python
    `scripts/verify_inference_contract.py` supporting `doctor`,
@@ -55,7 +55,7 @@ anti-drift priority).
      verify zero references to consumers (`unpolar`, `unpolar-training`), zero
      committed `.gguf` weights, zero `hf upload` / Hugging Face write steps in
      R1 scripts, and zero inline lint/type suppressions (`LINT-01`).
-2. Verify root `AGENTS.md` in `et/unpolar/unpolar-inference` mandates running
+2. Verify root `AGENTS.md` in `github.com/bajor/unpolar-inference` mandates running
    `verify-inference-contract` before every push.
 
 ## Inline behavioral checks (`@task-066k`)
@@ -69,7 +69,7 @@ fixtures, no external Gherkin runner):
   (total_errors=0)`.
 - **B2.** Seeded negative proofs on disposable fixtures: an unbumped `contract/`
   diff vs. base, `GGML_METAL=ON` in an iOS build fixture, `import Foundation`
-  `Date()` in `DecisionContract`, a reference to `et/unpolar/unpolar`, or an
+  `Date()` in `DecisionContract`, a reference to `github.com/bajor/unpolar`, or an
   R1 Hugging Face upload command each cause `verify_inference_contract.py all`
   to exit non-zero (`FAIL`) naming file and rule.
 
@@ -95,7 +95,7 @@ repository URLs or product types, and keep the checker stdlib-only.
 
 ## Acceptance
 
-- A fresh session in `et/unpolar/unpolar-inference` discovers
+- A fresh session in `github.com/bajor/unpolar-inference` discovers
   `verify-inference-contract` and sees it required in root `AGENTS.md`.
 - Positive run (`PASS`) and disposable negative proofs (`FAIL` on seeded
   contract/purity/Metal violations) pass before merge.

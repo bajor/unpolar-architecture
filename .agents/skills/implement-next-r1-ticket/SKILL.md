@@ -16,14 +16,17 @@ description: >-
 
 Execute **one** unfinished R1 ticket end-to-end per fresh session from the root of
 `unpolar-architecture` (which remains **permanently active** as the project-wide
-high-level orchestrator per `ADR-0067`; `et/unpolar/unpolar` pins it in
+high-level orchestrator per `ADR-0067`; `github.com/bajor/unpolar` pins it in
 `architecture.lock.json` and syncs read-only `docs/architecture/` via
-`tools/repo sync-architecture`).
+`tools/repo sync-architecture`; all repositories live canonically on GitHub
+under `github.com/bajor/*` with GitHub Actions CI/CD and GitHub-backed Entire
+Trails under `--project gh/bajor` per `ADR-0070`).
 
 Respect R1 scope rules at all times:
 - Inference-only Free R1 (`ADR-0055`, `ADR-0058`, `ADR-0062`, `ADR-0063`, `ADR-0064`,
-  `ADR-0065`, `ADR-0066`, `ADR-0067`, `ADR-0068`): no collection, redaction,
-  iCloud sync, imported sites, model import, training, or `optional_host_permissions`.
+  `ADR-0065`, `ADR-0066`, `ADR-0067`, `ADR-0068`, `ADR-0069`, `ADR-0070`): no
+  collection, redaction, iCloud sync, imported sites, model import, training,
+  `optional_host_permissions`, Buildkite, or `et/unpolar/*` hosting.
 - Never process `Deferred`, `Withdrawn`, or `Merged` cards as standalone work.
   Implement each card's companion `<ID>-bdd-*.md` inline behavioral spec inside the
   card's own PR via native tests (`Swift Testing` `@Test`, `Vitest`, `XCUITest`).
@@ -79,25 +82,23 @@ Respect R1 scope rules at all times:
 
    | Card `repository` | Required `remote -v` match | Preferred sibling clone dir | Notes |
    |---|---|---|---|
-   | `et/unpolar/unpolar-architecture` | `et/unpolar/unpolar-architecture` | `.` (workspace root) | Live orchestrator (Group A `001`–`005`, `026c`, Day-1 `017a`, handoffs, ADRs) |
-   | `et/unpolar/unpolar` | `et/unpolar/unpolar` | `../unpolar-app` (if `../unpolar` is website) | Product monorepo; verify `entire://.../et/unpolar/unpolar` |
-   | `et/unpolar/unpolar-inference` | `et/unpolar/unpolar-inference` | `../unpolar-inference` | Decision engine (`DecisionKit`, `bench/`) |
-   | `et/unpolar/unpolar-sites` | `et/unpolar/unpolar-sites` | `../unpolar-sites` | Bundled R1 site plugins (`SitePlugin` contract + `x` & `instagram`) |
-   | `github.com/bajor/skills` | `bajor/skills` or `bajor/agents` | `../skills` | Generic skills (GitHub PR workflow) |
-   | `github.com/bajor/unpolar-inference-releases` | `bajor/unpolar-inference-releases` | `../unpolar-inference-releases` (or `gh release`) | Public GitHub Releases host for `llama.cpp` XCFrameworks and bundled R1 models |
-   | `github.com/bajor/unpolar-site-releases` | `bajor/unpolar-site-releases` | `../unpolar-site-releases` (or `gh release`) | Public GitHub Releases host for immutable `@unpolar/sites` tarballs, `SHA256SUMS`, and `release.json` (singular `site`) |
+   | `github.com/bajor/unpolar-architecture` | `bajor/unpolar-architecture` (or `et/unpolar/unpolar-architecture` strictly during `M01`) | `.` (workspace root) | Live orchestrator (Migration `M01`/`M06`, Group A `001`–`005`, `026c`, `017a`, handoffs, ADRs) |
+   | `github.com/bajor/unpolar` | `bajor/unpolar` (must NOT be `bajor/unpolar-website`) | `../unpolar` | Product monorepo (freed in `M03`, populated in `P01`) |
+   | `github.com/bajor/unpolar-website` | `bajor/unpolar-website` (renamed from `bajor/unpolar` in `M03`) | `../unpolar-website` | Public project website (GitHub Pages `https://bajor.github.io/unpolar-website/`, cards `M03`, `061b`–`061d`, `062`, `065`) |
+   | `github.com/bajor/unpolar-inference` | `bajor/unpolar-inference` | `../unpolar-inference` | Decision engine (`DecisionKit`, `bench/`) and native GitHub Releases (`llamacpp-*`, `picot-*`, `vMAJOR.MINOR.0`) |
+   | `github.com/bajor/unpolar-sites` | `bajor/unpolar-sites` | `../unpolar-sites` | Bundled R1 site plugins (`SitePlugin` contract + `x` & `instagram`) and native GitHub Releases (`unpolar-sites-v*.tgz`, `SHA256SUMS`, `release.json`) |
+   | `github.com/bajor/github-workflows` | `bajor/github-workflows` | `../github-workflows` | Shared CI checks (`HYG-01` `checks/secrets.sh` & `checks/repo-hygiene.sh`, composite actions & reusable workflow, `M02`) |
+   | `github.com/bajor/skills` | `bajor/skills` or `bajor/agents` | `../skills` | Generic skills source of truth |
    | `github.com/bajor/unpolar-performance` | `bajor/unpolar-performance` | `../unpolar-performance` | Limits & reports page (GitHub Pages) |
-   | `github.com/bajor/unpolar` | `bajor/unpolar` | `../unpolar` | Public website (not the product monorepo!) |
-   | `github.com/bajor/buildkite-pipelines` | `bajor/buildkite-pipelines` | `../buildkite-pipelines` | Shared CI pipeline checks |
 
-   For dual-repository cards whose `repository` is `et/unpolar/unpolar`,
-   `et/unpolar/unpolar-inference`, or `et/unpolar/unpolar-sites` while
-   publishing artifacts to or verifying against a sibling repository (`061b`/`061d`/`062`/`065` <-> `github.com/bajor/unpolar`,
+   For dual-repository cards whose `repository` is `github.com/bajor/unpolar`,
+   `github.com/bajor/unpolar-inference`, `github.com/bajor/unpolar-sites`, or
+   `github.com/bajor/unpolar-website` while publishing artifacts to or verifying
+   against a sibling repository (`M03`, `061b`/`061d`/`062`/`065` <-> `github.com/bajor/unpolar-website`,
    `P03c`/`066g`/`P03d`/`066i`/`036d` <-> `github.com/bajor/unpolar-performance`,
-   `066c`/`069`/`071`/`078`/`078b`/`071a` <-> `github.com/bajor/unpolar-inference-releases`,
-   `036g`/`045`/`037`/`045a`/`063`/`P16` <-> `github.com/bajor/unpolar-site-releases`,
-   `072a`/`078c` <-> `et/unpolar/unpolar-inference`,
-   and `P01`/`P03`/`008`/`011`/`036a`/`036f`/`066l` reading `et/unpolar/unpolar-architecture` / `github.com/bajor/skills` / `github.com/bajor/buildkite-pipelines`), locate and verify
+   `071a`/`072a`/`078c` <-> `github.com/bajor/unpolar-inference`,
+   `037`/`045a`/`063`/`P16` <-> `github.com/bajor/unpolar-sites`,
+   and `P01`/`P03`/`008`/`011`/`036a`/`036f`/`066c`/`066l` reading `github.com/bajor/unpolar-architecture` / `github.com/bajor/skills` / `github.com/bajor/github-workflows`), locate and verify
    **both** checkouts/remotes before editing.
 
    For each candidate checkout in `../*` or `../../*`:
@@ -161,31 +162,37 @@ Respect R1 scope rules at all times:
      results, and any unavailable/remote-only checks.
 4. Commit logical changes, fetch `origin`, and rebase onto `origin/main` (re-running
    affected checks if the base moved).
-5. Publish, obtain independent review, and merge to `main` via the target host's workflow:
-   - **Entire (`et/unpolar/*`):** read `entire agent-help trail`, run `entire status --json`,
-     create/link the group trail (`entire trail create` or branch link), obtain
-     independent code review on the published branch/trail URL following the
-     [independent fresh-session review checklist](../../../docs/r1-delivery/agent-protocol.md#independent-fresh-session-review-checklist)
-     and native `entire trail finding` (resolve verified findings after pushing fixes;
-     report any reviewer/tool unavailability as a blocker per `agent-protocol.md`),
-     check merge gates via `entire trail merge --dry-run --json`, merge with
-     `entire trail merge --delete-branch --json` (never `--force` or `--rebase`),
-     then `git checkout main && git pull --ff-only`.
-     If CI or a maintainer gate blocks merge, record `state: blocked` with the exact gate
-     and trail URL in `HANDOFF.md` and ask the user.
-   - **GitHub (`github.com/bajor/*`):** verify `GH_TOKEN` / keyring auth first (for `gh release create` or GitHub pushes, unset any read-only `GH_TOKEN` if a `repo`-scoped keyring token is active, per `HANDOFF.md`), push branch, open a PR (`gh pr create`), pass
-     required checks and independent review, and merge via `gh pr merge --rebase` (never squash/merge
-     commit; or push `main` directly only when the repo uses direct `main` pushes such as
-     `unpolar-performance` and local gates/hooks pass), then sync local `main`.
+5. Publish, obtain independent review, and merge to `main` via GitHub-backed
+   Entire Trails (`--project gh/bajor`, `ADR-0070`) and GitHub Actions:
+   - **GitHub + Entire Trails (`github.com/bajor/*`):** verify `GH_TOKEN` /
+     keyring auth first (for `gh release create` or GitHub pushes, unset any
+     read-only `GH_TOKEN` if a `repo`-scoped keyring token is active, per
+     `HANDOFF.md`), read `entire agent-help trail`, run `entire status --json`,
+     create/link the group trail (`entire trail create` on `--project gh/bajor`),
+     wait for required GitHub Actions `ci-gate` to pass on the exact commit,
+     obtain independent code review on the published branch/trail URL following
+     the [independent fresh-session review checklist](../../../docs/r1-delivery/agent-protocol.md#independent-fresh-session-review-checklist)
+     and native `entire trail finding` (resolve verified findings after pushing
+     fixes; report any reviewer/tool unavailability as a blocker per
+     `agent-protocol.md`), check merge gates via
+     `entire trail merge --dry-run --json`, merge with
+     `entire trail merge --json` (never `--force`, `--rebase`, or
+     `--delete-branch` / `--no-delete-branch` on GitHub-backed trails — GitHub's
+     `delete_branch_on_merge` setting handles cleanup, with `allow_rebase_merge`
+     only; or `gh pr merge --rebase` when merging a plain GitHub PR outside a
+     trail such as `bajor/skills`), then `git checkout main && git pull --ff-only`.
+     If CI or a `protected-paths` / maintainer environment gate blocks merge,
+     record `state: blocked` with the exact gate and trail/PR URL in `HANDOFF.md`
+     and ask the user.
 6. Record the full merged commit SHA on `main` and the trail/PR URL.
-   For dual-repository cards that write to two repositories (e.g. `061b`,
-   `061d`, `062`, `065`, `036g`, `045`, `066c`, `071`, `078b`, `P03c`, `066g`): merge/publish
-   the upstream/producer artifact repository first (e.g. GitHub Release to `bajor/unpolar-site-releases` / `bajor/unpolar-inference-releases` or
-   `bajor/unpolar-performance` report), then merge the primary `et/unpolar/*`
-   change referencing that immutable SHA/tag. If the secondary publish succeeds
-   and the primary merge fails, record `state: blocked` (with the already-merged
-   secondary commit/URL) in `HANDOFF.md` so the next session finishes only the
-   remaining repo without re-publishing duplicates.
+   For dual-repository cards that write to two repositories (e.g. `M03`, `061b`,
+   `061d`, `062`, `065`, `P03c`, `066g`): merge/publish the upstream/producer
+   repository first (e.g. `bajor/unpolar-performance` report or website update),
+   then merge the primary `github.com/bajor/*` change referencing that immutable
+   SHA/tag. If the secondary publish succeeds and the primary merge fails,
+   record `state: blocked` (with the already-merged secondary commit/URL) in
+   `HANDOFF.md` so the next session finishes only the remaining repo without
+   re-publishing duplicates.
 7. If the merged work changed a limit, measurement, experiment, budget, or card status
    tracked by `bajor/unpolar-performance`, run its `refresh-limits` skill (or note the
    pending refresh explicitly in `HANDOFF.md` if separate).
@@ -209,7 +216,7 @@ at a blocker so the next fresh session starts cleanly:
      and keep `architecture.lock.json` sync notes current for `008`+.
    - Note for `P01`: `unpolar-architecture` is **never archived** (`ADR-0067`);
      task `P01` imports a read-only snapshot via `architecture.lock.json` into
-     `et/unpolar/unpolar/docs/architecture/`, while this repository remains the
+     `github.com/bajor/unpolar/docs/architecture/`, while this repository remains the
      canonical live orchestrator for ticket status, ADRs, and cross-repo handoffs.
 2. **If the ticket hit a fatal wall (`STOP` — abort and never finish):**
    - Do **not** merge partial, broken, or workaround changes to the target repository's `main`, and do **not** mark the card `Done`. Leave local or draft branch state intact without destructive resets.
@@ -245,8 +252,9 @@ at a blocker so the next fresh session starts cleanly:
    Perform the qualitative diff wall-hunting pass (`0` errors across links, anchors, specs,
    DAG, R1 walls, and branch-safe perf sync).
 5. Commit the architecture update on a fresh branch from `origin/main` (`docs/r1-handoff-<id>` or `docs/r1-stop-<id>`),
-   publish with `entire trail create`, check `entire trail merge --dry-run --json`, merge
-   with `entire trail merge --delete-branch --json`, and sync local `main`.
+   publish with `entire trail create`, wait for GitHub Actions `ci-gate`, check
+   `entire trail merge --dry-run --json`, merge with `entire trail merge --json`
+   (after `M01`; omit `--delete-branch` on GitHub-backed trails), and sync local `main`.
    Immediately after merging to `main` (never pinning an unmerged branch SHA), if any watched
    performance file changed since `../unpolar-performance/data/meta.json`'s `source_commit`
    (or `source_commits`), run `refresh-limits` in `../unpolar-performance` (`make build && make check`,
