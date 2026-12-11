@@ -3,7 +3,10 @@ id: "001"
 trail: A
 repository: et/unpolar/unpolar-architecture
 depends_on: []
-status: Planned
+status: Done
+completed_at: 2026-12-11
+completed_commit: "555b00a14ab0b1ed711d4247cd265188291d8b8d"
+completed_ref: "https://entire.com/et/unpolar/-/trails/36/changes/unpolar-architecture/52"
 ---
 # 001. Define the executable R1 delivery contract
 

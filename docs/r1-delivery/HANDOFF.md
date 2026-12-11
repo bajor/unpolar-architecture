@@ -6,23 +6,23 @@ updated_at_utc: 2026-12-11
 active_task: null
 active_repo: null
 active_branch: null
-last_completed: "P00b"
+last_completed: "001"
 -->
 
 ## Current Status
 
-- **State:** `idle` (`P00b` merged cleanly to `github.com/bajor/buildkite-pipelines` `main` and released `v1.6.0`; `unpolar-architecture` remains permanently alive as the project-wide orchestrator per `ADR-0067`, and `et/unpolar/unpolar-sites` is active in R1 for `x` and `instagram` via `github.com/bajor/unpolar-site-releases` per `ADR-0068`).
-- **Completed R1 implementation cards:** `3` (`3` `Done` [`P00`, `P00a`, `P00b`], `107` `Planned`, `94` `Merged` [90 inline `-bdd` specs + 4 merged redirects `006`/`014`/`024`/`026b`], `61` `Deferred` for R2+, `16` `Withdrawn`).
+- **State:** `idle` (`001` merged cleanly to `et/unpolar/unpolar-architecture` `main`, establishing the executable R1 delivery contract and `001-bdd` behavioral tests and unblocking `003`; `unpolar-architecture` remains permanently alive as the project-wide orchestrator per `ADR-0067`, and `et/unpolar/unpolar-sites` is active in R1 for `x` and `instagram` via `github.com/bajor/unpolar-site-releases` per `ADR-0068`).
+- **Completed R1 implementation cards:** `4` (`4` `Done` [`P00`, `P00a`, `P00b`, `001`], `106` `Planned`, `94` `Merged` [90 inline `-bdd` specs + 4 merged redirects `006`/`014`/`024`/`026b`], `61` `Deferred` for R2+, `16` `Withdrawn`).
 - **Pending architecture handoff notes:** Pre-implementation environment is provisioned; `github.com/bajor/unpolar-performance` is kept in sync via `refresh-limits` and guarded by `.agents/skills/verify-performance-sync/` before every push; cards `P03d` (`et/unpolar/unpolar`), `036d` (`et/unpolar/unpolar-sites`), and `066i` (`et/unpolar/unpolar-inference`) propagate the same pre-push gate to the target implementation repositories.
 
 ## Last Completed Ticket
 
-- **Ticket:** `P00b` — *Add staged HYG-01 mode and cached `gitleaks` to `bajor/buildkite-pipelines` (`v1.6.0`)* ([P00b](tasks/P00b-buildkite-pipelines-staged-hygiene.md))
-- **Repository:** `github.com/bajor/buildkite-pipelines`
+- **Ticket:** `001` — *Define the executable R1 delivery contract* ([001](tasks/001-r1-delivery-contract.md), inline spec [001-bdd](tasks/001-bdd-r1-delivery-contract.md))
+- **Repository:** `et/unpolar/unpolar-architecture`
 - **Completed at:** `2026-12-11`
-- **Merged `main` commit:** `87fedb004ce85dfe3f0a590bf6988bbc10c9a7e1`
-- **PR & Release:** `https://github.com/bajor/buildkite-pipelines/pull/17` (rebase-merged; automated `release.yml` published `https://github.com/bajor/buildkite-pipelines/releases/tag/v1.6.0` pointing to `87fedb004ce85dfe3f0a590bf6988bbc10c9a7e1` as a lightweight tag matching `v0.1.0`–`v1.5.0`)
-- **Verification summary:** `make lint` (`shellcheck -x`, 0 warnings), `checks/changelog.sh` (PASS), `bats tests/repo-hygiene.bats tests/secrets.bats` (`18/18 OK`, covering `B1`, `B2` offline cache reuse `< 2s` under `${XDG_CACHE_HOME:-$HOME/.cache}/unpolar-buildkite-pipelines/`, `B3` default `HEAD`/full-history parity, `A1` SHA-256 verification on cached binary / `.sha256` sidecar / downloaded archive, and relative `XDG_CACHE_HOME` subdirectory regression), both seeded deviations verified to fail `B1`/`B2`, `simplicity-and-reuse` `inspect_diff.py doctor` & `scope` (`[doctor] OK (errors=0)`, `readability_signals=0`), GitHub Actions PR CI (`9/9 SUCCESS`, including full `70/70` `make test` on `ubuntu-24.04`, `changelog`, and `secret-scanning`), `main` `Release` workflow (`SUCCESS`), and independent fresh-session `claude` review (`round 1` caught relative `XDG_CACHE_HOME` blocking finding `F1` -> fixed in `ec4311f` -> `round 2` on `4b26e1d` verdict `APPROVED` with `0` code findings).
+- **Merged `main` commit:** `555b00a14ab0b1ed711d4247cd265188291d8b8d`
+- **Trail change:** `https://entire.com/et/unpolar/-/trails/36/changes/unpolar-architecture/52` (Trail `#36`, fast-forward merged with `--delete-branch`)
+- **Verification summary:** Added machine-readable [r1-delivery-contract.yaml](../specs/r1-delivery-contract.yaml) and companion [r1-delivery-contract.md](r1-delivery-contract.md), reconciled links across `docs/25-roadmap.md`, `docs/02-product-business-architecture.md`, `docs/20-enforcement.md`, `docs/r1-delivery/README.md`, `docs/r1-delivery/agent-protocol.md`, and `docs/specs/index.md`, and added native `@task-001` behavioral tests (`.agents/skills/verify-unpolar-architecture/tests/test_r1_delivery_contract.py`) wired into `verify_architecture.py specs`. Passed `python3 -m unittest discover -s .agents/skills/verify-unpolar-architecture/tests -v` (`8/8 OK`, `B1`–`B6`, `A1`, `A2`), all 4 seeded deviations verified to fail on disposable `/tmp` copies (removed gate -> `B1` fails, export mapped to R1 -> `B4` fails, sync mapped to R1 -> `B6` fails, unknown gate -> `A2` fails), `verify_architecture.py all --evidence-dir /tmp/verify-unpolar-architecture-proof` (`PASS`, `0` errors), `next_ticket.py --check` (`281 cards validated, 0 errors`), `verify_performance_sync.py all --branch-safe` (`PASS`, `0` errors; no watched perf files changed), `ruff check` (`All checks passed!`), and independent fresh-session code review on exact commit `555b00a14ab0b1ed711d4247cd265188291d8b8d` (`APPROVED`, `0` findings). Non-mechanically-observable parts (editorial reasoning behind owner decisions, legal sufficiency of human-drafted notices, subjective UX clarity) remain governed by human gates (`005`, `062`, `064`, `065`).
 
 ## Unfinished Work / Partial Progress
 
@@ -34,7 +34,7 @@ None.
 - `P00a` (`github.com/bajor/skills` / `bajor/agents`): **Done** (`5dfc34ff266e911534d804a1ae7e084c9d66ac22`, PR #13). All four generic Apple skills (`apple-build-verify`, `apple-debug`, `apple-smoke-test`, `apple-performance`) are merged on `bajor/skills` `main` and ready for `P03` / `066l`.
 - `P00b` (`github.com/bajor/buildkite-pipelines`): **Done** (`87fedb004ce85dfe3f0a590bf6988bbc10c9a7e1`, PR #17, release `v1.6.0`). Unblocks `066c`, `036a` (subject to `036a`'s `owner_gate: true`), and `011`.
 - `P01a` (`github.com/bajor/unpolar-performance`): Ready immediately on Day 1. Qualifies `unpolar-performance` multi-repo report chains (`PERF-12`).
-- `001` (`et/unpolar/unpolar-architecture`): Ready immediately on Day 1 inside this live orchestrator repo (`ADR-0067`); starts Group A (`001 -> 003 -> 005 -> 026c`) without waiting for Group P.
+- `001` (`et/unpolar/unpolar-architecture`): **Done** (`555b00a14ab0b1ed711d4247cd265188291d8b8d`, Trail `#36` / `unpolar-architecture/52`). Unblocks `003` inside Group A (`003 -> 005 -> 026c`).
 - `005` (`et/unpolar/unpolar-architecture`): Human architecture approval gate in Group A (`001 -> 003 -> 005 -> 026c`, 3rd card of Group A before `026c`) gating both `008` in `et/unpolar/unpolar` (via `026c`) and `066` in `et/unpolar/unpolar-inference`.
 - `017a` (`et/unpolar/unpolar-architecture`): Ready immediately on Day 1 as an independent root (`ADR-0065`/`ADR-0067`) in parallel with `P00`, `P00a`, `P00b`, `P01a`, and `001`; verifies local `iPad Air M3` + `floor-mac`, `Mac Development` signing, and OS lockfile before `069p`, `020a`, `030`, and `P09`.
 - `P01` (`et/unpolar/unpolar`): Dependency `P00` is **Done** (`f5e4018a011754cd7bd904426cde5cda65cf0ef4`). Repository `et/unpolar/unpolar` is already created (`visibility: public`) and pre-cloned to `../unpolar-app` (`sync-architecture` syncs `architecture.lock.json` there); confirm the owner's authorization gate (`owner_gate: true`) before the first push populating it.
@@ -72,7 +72,7 @@ Run `python3 .agents/skills/implement-next-r1-ticket/scripts/next_ticket.py --cr
 Current ready tickets (`next_ticket.py --critical-path --json`, 6 ready):
 
 1. **`P01`** — *Create the monorepo, sync architecture and protect the first merge* (`et/unpolar/unpolar`, `owner_gate: true`, card [P01](tasks/P01-monorepo-and-architecture-import.md), inline spec [P01-bdd](tasks/P01-bdd-monorepo-and-architecture-import.md))
-2. **`001`** — *Define the executable R1 delivery contract* (`et/unpolar/unpolar-architecture`, card [001](tasks/001-r1-delivery-contract.md), inline spec [001-bdd](tasks/001-bdd-r1-delivery-contract.md))
+2. **`003`** — *Specify authoritative consent and site-state freshness* (`et/unpolar/unpolar-architecture`, card [003](tasks/003-authoritative-state-freshness.md), inline spec [003-bdd](tasks/003-bdd-authoritative-state-freshness.md))
 3. **`P01a`** — *Hold each repository's performance reports in unpolar-performance* (`github.com/bajor/unpolar-performance`, card [P01a](tasks/P01a-performance-reports-for-every-repository.md), inline spec [P01a-bdd](tasks/P01a-bdd-performance-reports-for-every-repository.md))
 4. **`066c`** — *Create the inference repository and its pipeline* (`et/unpolar/unpolar-inference`, card [066c](tasks/066c-inference-repository.md), inline spec [066c-bdd](tasks/066c-bdd-inference-repository.md))
 5. **`017a`** — *Verify owner-supplied local device-lab and devicectl readiness* (`et/unpolar/unpolar-architecture`, `owner_gate: true`, card [017a](tasks/017a-device-lab-readiness.md), inline spec [017a-bdd](tasks/017a-bdd-device-lab-readiness.md))
