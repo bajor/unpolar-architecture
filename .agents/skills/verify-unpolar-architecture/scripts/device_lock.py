@@ -23,7 +23,6 @@ from collections.abc import Iterator
 from pathlib import Path
 
 DEFAULT_LOCK_DIR = Path("/tmp/unpolar-device-locks")
-LOCK_HELD_ENV = "UNPOLAR_DEVICE_LOCK_HELD"
 
 
 class FloorDeviceClass(str, enum.Enum):
@@ -36,11 +35,6 @@ def lock_file_path(device: FloorDeviceClass, lock_dir: Path = DEFAULT_LOCK_DIR) 
     return lock_dir / f"{device.value}.lock"
 
 
-def _held_devices_from_env() -> set[str]:
-    raw = os.environ.get(LOCK_HELD_ENV, "")
-    return {item.strip() for item in raw.split(",") if item.strip()}
-
-
 @contextlib.contextmanager
 def hold_device_lock(
     *,
@@ -48,15 +42,7 @@ def hold_device_lock(
     lock_dir: Path = DEFAULT_LOCK_DIR,
     non_blocking: bool = False,
 ) -> Iterator[int]:
-    """Acquire an exclusive per-device flock for the current process scope.
-
-    Re-entrant within the same process tree when `UNPOLAR_DEVICE_LOCK_HELD` already
-    names `device` (for example, when a caller wraps a script with `device_lock.py`).
-    """
-    if device.value in _held_devices_from_env():
-        yield -1
-        return
-
+    """Acquire an exclusive per-device flock for the current process scope."""
     lock_dir.mkdir(parents=True, exist_ok=True)
     path = lock_file_path(device=device, lock_dir=lock_dir)
     flags = fcntl.LOCK_EX | (fcntl.LOCK_NB if non_blocking else 0)
@@ -88,11 +74,7 @@ def run_with_device_lock(
         raise ValueError("Refusing to acquire device lock with an empty command.")
     try:
         with hold_device_lock(device=device, lock_dir=lock_dir, non_blocking=non_blocking) as lock_fd:
-            child_env = dict(os.environ)
-            held = _held_devices_from_env() | {device.value}
-            child_env[LOCK_HELD_ENV] = ",".join(sorted(held))
-            pass_fds: tuple[int, ...] = (lock_fd,) if lock_fd >= 0 else ()
-            child = subprocess.Popen(command, env=child_env, pass_fds=pass_fds)
+            child = subprocess.Popen(command, pass_fds=(lock_fd,))
 
             def _forward_signal(signum: int, _frame: object) -> None:
                 with contextlib.suppress(ProcessLookupError):

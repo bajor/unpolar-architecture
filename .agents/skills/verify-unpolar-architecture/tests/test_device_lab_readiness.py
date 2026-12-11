@@ -241,6 +241,7 @@ class DeviceLabReadinessSpecTests(unittest.TestCase):
             holder.wait(timeout=5)
             self.assertFalse(finished_flag.exists(), "Child finished before kill check")
 
+            contender_env = dict(os.environ, UNPOLAR_DEVICE_LOCK_HELD="floor-mac,floor-mobile")
             contender = subprocess.run(
                 [
                     sys.executable, str(lock_script), "acquire",
@@ -249,6 +250,7 @@ class DeviceLabReadinessSpecTests(unittest.TestCase):
                 ],
                 capture_output=True,
                 text=True,
+                env=contender_env,
                 check=False,
             )
             self.assertEqual(

@@ -449,7 +449,40 @@ def _probe_signing_counts() -> dict[str, int]:
     }
 
 
-def _probe_xcode_destinations(*, selected_device_ids: set[str]) -> dict[str, Any]:
+def _probe_xcode_destination_ios(*, selected_device_ids: set[str]) -> tuple[bool, str | None]:
+    with tempfile.TemporaryDirectory() as td:
+        td_path = Path(td)
+        (td_path / "Sources").mkdir()
+        (td_path / "Sources" / "main.swift").write_text("import Foundation\n", encoding="utf-8")
+        (td_path / "project.yml").write_text(
+            "name: PreflightCanary\n"
+            "options:\n"
+            "  bundleIdPrefix: org.unpolar\n"
+            "targets:\n"
+            "  CanaryiOS:\n"
+            "    type: framework\n"
+            "    platform: iOS\n"
+            '    deploymentTarget: "26.0"\n'
+            "    sources: [Sources]\n",
+            encoding="utf-8",
+        )
+        gen = subprocess.run(["xcodegen", "generate"], cwd=td, capture_output=True, text=True, check=False)
+        if gen.returncode != 0:
+            return False, "xcodegen unavailable"
+        proj = str(td_path / "PreflightCanary.xcodeproj")
+        ios_p = subprocess.run(
+            ["/usr/bin/xcodebuild", "-project", proj, "-scheme", "CanaryiOS", "-showdestinations"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        return parse_ios_destination_eligibility(
+            showdestinations_stdout=ios_p.stdout,
+            selected_device_ids=selected_device_ids,
+        )
+
+
+def _probe_xcode_destination_macos() -> bool:
     with tempfile.TemporaryDirectory() as td:
         td_path = Path(td)
         (td_path / "Sources").mkdir()
@@ -463,17 +496,12 @@ def _probe_xcode_destinations(*, selected_device_ids: set[str]) -> dict[str, Any
             "    type: tool\n"
             "    platform: macOS\n"
             '    deploymentTarget: "26.0"\n'
-            "    sources: [Sources]\n"
-            "  CanaryiOS:\n"
-            "    type: framework\n"
-            "    platform: iOS\n"
-            '    deploymentTarget: "26.0"\n'
             "    sources: [Sources]\n",
             encoding="utf-8",
         )
         gen = subprocess.run(["xcodegen", "generate"], cwd=td, capture_output=True, text=True, check=False)
         if gen.returncode != 0:
-            return {"macos_eligible": False, "ios_eligible": False, "ios_error": "xcodegen unavailable"}
+            return False
         proj = str(td_path / "PreflightCanary.xcodeproj")
         mac_p = subprocess.run(
             ["/usr/bin/xcodebuild", "-project", proj, "-scheme", "CanaryMac", "-showdestinations"],
@@ -481,19 +509,8 @@ def _probe_xcode_destinations(*, selected_device_ids: set[str]) -> dict[str, Any
             text=True,
             check=False,
         )
-        ios_p = subprocess.run(
-            ["/usr/bin/xcodebuild", "-project", proj, "-scheme", "CanaryiOS", "-showdestinations"],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
         mac_avail = mac_p.stdout.split("Available destinations", 1)[-1].split("Ineligible destinations", 1)[0]
-        macos_eligible = "platform:macOS" in mac_avail and "arch:arm64" in mac_avail
-        ios_eligible, ios_error = parse_ios_destination_eligibility(
-            showdestinations_stdout=ios_p.stdout,
-            selected_device_ids=selected_device_ids,
-        )
-        return {"macos_eligible": macos_eligible, "ios_eligible": ios_eligible, "ios_error": ios_error}
+        return "platform:macOS" in mac_avail and "arch:arm64" in mac_avail
 
 
 def _probe_power_telemetry() -> tuple[bool, bool]:
@@ -643,6 +660,7 @@ def collect_live_probes(
         app_data_probe: dict[str, Any] = {"ok": False, "observed": "skipped (no physical floor-mobile)"}
         selected_device_ids: set[str] = set()
 
+        # Acquire each per-device lock sequentially (never nested) so AB-BA deadlocks are impossible.
         with device_lock.hold_device_lock(device=device_lock.FloorDeviceClass.FLOOR_MOBILE, lock_dir=lock_dir):
             if fake_devicectl_path is not None:
                 devicectl_payload = json.loads(fake_devicectl_path.read_text(encoding="utf-8"))
@@ -662,23 +680,24 @@ def collect_live_probes(
                         selected=selected,
                         td_path=td_path,
                     )
+            ios_eligible, ios_error = _probe_xcode_destination_ios(selected_device_ids=selected_device_ids)
 
-            with device_lock.hold_device_lock(device=device_lock.FloorDeviceClass.FLOOR_MAC, lock_dir=lock_dir):
-                dests = _probe_xcode_destinations(selected_device_ids=selected_device_ids)
-                signing = _probe_signing_counts()
-                iops_ok, caff_ok = _probe_power_telemetry()
-                kernel_canary = run_kernel_footprint_canary()
-                os_ver = subprocess.run(["sw_vers", "-productVersion"], capture_output=True, text=True, check=False).stdout.strip()
-                os_build = subprocess.run(["sw_vers", "-buildVersion"], capture_output=True, text=True, check=False).stdout.strip()
-                model = subprocess.run(["sysctl", "-n", "hw.model"], capture_output=True, text=True, check=False).stdout.strip()
-                mem_raw = subprocess.run(["sysctl", "-n", "hw.memsize"], capture_output=True, text=True, check=False).stdout.strip()
-                mem_gib = round(int(mem_raw) / (1024**3)) if mem_raw.isdigit() else 0
-                gui = subprocess.run(["launchctl", "managername"], capture_output=True, text=True, check=False).stdout.strip()
-                xv_lines = subprocess.run(["/usr/bin/xcodebuild", "-version"], capture_output=True, text=True, check=False).stdout.splitlines()
-                xcode_ver = xv_lines[0].strip() if xv_lines else ""
-                xcode_build = xv_lines[1].strip() if len(xv_lines) > 1 else ""
-                sdks_out = subprocess.run(["/usr/bin/xcodebuild", "-showsdks"], capture_output=True, text=True, check=False).stdout
-                m_mac_sdk = re.search(r"-sdk\s+(macosx[0-9.]+)", sdks_out)
+        with device_lock.hold_device_lock(device=device_lock.FloorDeviceClass.FLOOR_MAC, lock_dir=lock_dir):
+            macos_eligible = _probe_xcode_destination_macos()
+            signing = _probe_signing_counts()
+            iops_ok, caff_ok = _probe_power_telemetry()
+            kernel_canary = run_kernel_footprint_canary()
+            os_ver = subprocess.run(["sw_vers", "-productVersion"], capture_output=True, text=True, check=False).stdout.strip()
+            os_build = subprocess.run(["sw_vers", "-buildVersion"], capture_output=True, text=True, check=False).stdout.strip()
+            model = subprocess.run(["sysctl", "-n", "hw.model"], capture_output=True, text=True, check=False).stdout.strip()
+            mem_raw = subprocess.run(["sysctl", "-n", "hw.memsize"], capture_output=True, text=True, check=False).stdout.strip()
+            mem_gib = round(int(mem_raw) / (1024**3)) if mem_raw.isdigit() else 0
+            gui = subprocess.run(["launchctl", "managername"], capture_output=True, text=True, check=False).stdout.strip()
+            xv_lines = subprocess.run(["/usr/bin/xcodebuild", "-version"], capture_output=True, text=True, check=False).stdout.splitlines()
+            xcode_ver = xv_lines[0].strip() if xv_lines else ""
+            xcode_build = xv_lines[1].strip() if len(xv_lines) > 1 else ""
+            sdks_out = subprocess.run(["/usr/bin/xcodebuild", "-showsdks"], capture_output=True, text=True, check=False).stdout
+            m_mac_sdk = re.search(r"-sdk\s+(macosx[0-9.]+)", sdks_out)
 
         priv_after = privilege_fingerprint()
 
@@ -691,12 +710,12 @@ def collect_live_probes(
             "app_data_export": app_data_probe,
             "signing": signing,
             "ios_destination": {
-                "eligible": dests["ios_eligible"],
-                "error": dests["ios_error"],
+                "eligible": ios_eligible,
+                "error": ios_error,
                 "next_owner_action": (
                     "Download and install the iOS 26.5 platform component in Xcode > Settings > Components "
                     "so `xcodebuild` marks iPad Air M3 eligible."
-                    if not dests["ios_eligible"]
+                    if not ios_eligible
                     else None
                 ),
             },
@@ -708,7 +727,7 @@ def collect_live_probes(
                 "xcode_version": xcode_ver,
                 "xcode_build": xcode_build,
                 "macos_sdk": m_mac_sdk.group(1) if m_mac_sdk else "unknown",
-                "macos_destination_eligible": dests["macos_eligible"],
+                "macos_destination_eligible": macos_eligible,
                 "gui_session": gui,
                 "valid_dev_identities_count": signing["valid_dev_identities_count"],
                 "macos_profiles_count": signing["macos_profiles_count"],
