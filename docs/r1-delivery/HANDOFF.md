@@ -1,19 +1,19 @@
 # R1 Session Handoff
 
 <!-- handoff-state
-state: idle
+state: blocked
 updated_at_utc: 2026-12-11
-active_task: null
-active_repo: null
-active_branch: null
+active_task: "P03e"
+active_repo: "github.com/bajor/unpolar"
+active_branch: "r1/p03e-verify-r1-boundaries"
 last_completed: "P03d"
 -->
 
 ## Current Status
 
-- **State:** `idle` — `P03d` is complete (`8f97cc9664c9884f81f852c793df38d0a5f8ec0b`, Trail `#28`, change `unpolar/5`, PR `#5`). `github.com/bajor/unpolar` now ships the project-local `.agents/skills/verify-performance-sync/` verification skill (`SKILL.md`, 4-H2 `features/*.md`, and executable `scripts/verify_performance_sync.py`) watching `perf/budgets.yaml`, `perf/memory-ledger.yaml`, `perf/bundled-models.lock.json`, `performance/measurements/`, synced `docs/architecture/{29,30,33,34}-*`, `DecisionKit` pin moves in `Package.resolved`, `@unpolar/sites` pin moves in `pnpm-lock.yaml`, and `modules.yaml` `device_perf: true` Swift/TypeScript hot paths relative to `unpolar-performance/data/meta.json` `source_commits.unpolar` (handling pre-`018`/`P09` `not-yet-initialized` with exit `0`, unseeded `main` parity fallback without deadlocking, `--branch-safe` on feature branches, and keeping `PERF-12` `perf-report` advisory/post-push); registers it in `tools/repo/protected-paths.yaml` (`verification_skills`, `SKL-02` / `POL-01`) and `skills.lock.json` (`local_skills`, `SKL-01`); mandates it in root `AGENTS.md`; and includes 17 single-aspect native `@task-P03d` tests (`65/65` total tests passing). `github.com/bajor/unpolar-architecture` remains live and unarchived (`ADR-0067`).
+- **State:** `blocked` — `P03e` (*Pre-push R1 boundary and anti-drift verification skill (`verify-r1-boundaries`) for the product repository*, [P03e](tasks/P03e-product-r1-boundary-verification-skill.md)) is fully implemented, locally verified, and green in GitHub Actions on branch `r1/p03e-verify-r1-boundaries` (Trail `#30` <https://entire.com/gh/bajor/-/trails/30>, change `unpolar/6` <https://entire.com/gh/bajor/-/trails/30/changes/unpolar/6>, PR <https://github.com/bajor/unpolar/pull/6>, exact pushed commit `a0653738dd3424d60b4bda48f3eab87438d6d0b7`), awaiting only an independent re-review of the follow-up fix commit `a0653738` before merging (`entire trail merge unpolar/6 --dry-run --json` already returns `mergeable: true`, `conflictStatus: clean`, `Open: 0`, `Resolved: 3`).
 - **Completed R1 implementation cards:** `18` `Done` (`M01`, `M02`, `M03`, `M04`, `M05`, `M06`, `P00`, `P00a`, `P00b` [historical, superseded by `M02`], `P01a`, `P01`, `P02`, `P03`, `P03a`, `P03d`, `001`, `003`, `017a`), `98` `Planned`, `94` `Merged` (90 inline `-bdd` specs + 4 merged redirects `006`/`014`/`024`/`026b`), `61` `Deferred` for R2+, `16` `Withdrawn`.
-- **Immediate priority:** Proceed to `P03e` (first ready in README order, `owner_gate: false`) or `P07` (longest critical path, `owner_gate: false`), alongside unlocked `066c` (`owner_gate: false`), `005` (`owner_gate: true`), and `036a` (`owner_gate: true`).
+- **Immediate priority:** Unblock and merge `P03e` (`unpolar/6` @ `a0653738dd3424d60b4bda48f3eab87438d6d0b7`) after owner-authorized re-review (or run an independent parallel ready card via explicit `--id P07` or `--id 066c`).
 
 ## Last Completed Ticket
 
@@ -30,13 +30,23 @@ last_completed: "P03d"
 
 ## Unfinished Work
 
-- None on active branches.
+- **`P03e` (`github.com/bajor/unpolar`, branch `r1/p03e-verify-r1-boundaries`, Trail `#30`, change `unpolar/6`, PR `#6`):**
+  - **Completed on `a0653738dd3424d60b4bda48f3eab87438d6d0b7`:**
+    - Created `.agents/skills/verify-r1-boundaries/` (`SKILL.md` with `Launch`/`Doctor`/`Drive`/`Evidence`/`Cleanup`/`Helpers`, 4-H2 `features/{README,r1-scope-guard,architecture-lock,core-invariants}.md`, executable stdlib-only `scripts/verify_r1_boundaries.py` supporting `doctor`, `r1-scope`, `arch-lock`, `guards`, and `all`).
+    - Registered `.agents/skills/verify-r1-boundaries/**` in `tools/repo/protected-paths.yaml` (`verification_skills`, `SKL-02` / `POL-01`) and `.agents/skills/verify-r1-boundaries` in `skills.lock.json` (`local_skills`, `SKL-01`), and moved `verify-r1-boundaries` to active mandatory pre-push checks in root `AGENTS.md`.
+    - Added 26 single-aspect native `@task-P03e` tests in `tools/repo/tests/test_p03e_r1_boundary_skill.py` (`91/91` total tests passing in `make check`), verified `ruff check --ignore-noqa` (0 issues), `pyright` (0 errors, 0 warnings), `verify_r1_boundaries.py all` (`Overall: PASS (total_errors=0)`), `verify_performance_sync.py all --branch-safe` (`PASS`), `simplicity-and-reuse` (0 hand-written readability signals), `test-unit-review`, and both `P03e` seeded deviations (`exit 1` on disposable copies).
+    - Completed full first independent fresh-session review (Claude Code 2.1.311) on `94d8a7a1b3559f380fa14fdfdd77d402916cf162`, which posted 3 findings (1 medium: `01M9K7BQR0YKQHK9SET1BC7F9J` real extension source layout / `SQLITE_OPEN_WAL`; 2 low: `01M9K7BSTS1B2E0BZZXKWETJDC` symlink under `features/content-filtering/sites/`, `01M9K7BW5DNCQTCTWESKJETRH5` TypeScript `=>` arrow in `FILTER-01`). All 3 were fixed in `a0653738dd3424d60b4bda48f3eab87438d6d0b7` with 4 regression tests and resolved (`Open: 0`, `Resolved: 3`).
+    - Exact-HEAD GitHub Actions CI run <https://github.com/bajor/unpolar/actions/runs/48853160942> passed (`success`, all 7 jobs including `policy gate (POL-01 PKG-01 SKL-02)`, `maintainer approval for protected paths (POL-01 PKG-01 SKL-02)`, `actionlint`, and `ci-gate`), and `entire trail merge unpolar/6 --dry-run --json` reports `mergeable: true`, `conflictStatus: clean`, `blockers: []`.
+  - **Remaining before marking `P03e` `Done`:**
+    1. Complete an independent re-review of follow-up commit `a0653738dd3424d60b4bda48f3eab87438d6d0b7` (diff `94d8a7a..a0653738`) — or owner authorization to merge without a second Claude Code pass — and resolve any new finding if raised.
+    2. Merge `unpolar/6` via `entire trail merge unpolar/6 --json`, sync `../unpolar` `main` (`git checkout main && git pull --ff-only`), run strict `verify_r1_boundaries.py all` and `verify_performance_sync.py all` on merged `main`, and mark `P03e` `status: Done` in `unpolar-architecture`.
 - **Note for `066c` (next `unpolar-inference` card):** On `M05` push-to-`main` run `48792934635`, `tag-contract-version` (which has `needs: [ci-gate]` and `if: github.event_name == 'push' && github.ref == 'refs/heads/main'`) was skipped because GitHub Actions' implicit `success()` propagates transitive skips from `policy-approval` even across `ci-gate`'s `if: always()`. In `066c` (before `066d` introduces `contract/VERSION`), update `tag-contract-version`'s `if:` in `github.com/bajor/unpolar-inference/.github/workflows/ci.yml` to `if: ${{ always() && needs.ci-gate.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}` so `tag-contract-version` executes on every green `main` push.
 - **Note for future `bajor/github-workflows` update (non-blocking):** `checks/secrets.sh` in `v1.0.0` runs `gitleaks git .` without `--log-opts=HEAD` when `--base` is omitted, which scans unpushed local `refs/entire/checkpoints/*` refs on repos with local Claude Code checkpoints. `unpolar`'s `tools/repo/governance.py` works around this cleanly by passing the empty root commit (`--base e87e4d7...`, verified with `git diff-tree --root`) when local `refs/entire/` exist.
 
 ## Blockers
 
-- None (`state: idle`). `P03e`, `P07` (`github.com/bajor/unpolar`) and `066c` (`github.com/bajor/unpolar-inference`) have `owner_gate: false`; `005` (`github.com/bajor/unpolar-architecture`) and `036a` (`github.com/bajor/unpolar-sites`) carry `owner_gate: true`.
+- **Soft blocker (`P03e` re-review tool rate limit):** Independent re-review of follow-up fix commit `a0653738dd3424d60b4bda48f3eab87438d6d0b7` on Trail `#30` (`unpolar/6`, <https://entire.com/gh/bajor/-/trails/30/changes/unpolar/6>, PR <https://github.com/bajor/unpolar/pull/6>) via fresh-session Claude Code 2.1.311 exited with code `1`: `You've hit your weekly limit · resets Dec 16 at 1am (Europe/Warsaw)`. Per [agent-protocol.md](agent-protocol.md#verification-and-publication), a rate limit is not a review pass and agents do not change spending or providers to bypass it.
+  - **Required owner action:** Either (1) authorize an alternate permitted reviewer (e.g., fresh-session Gemini/Codex review or manual review of `94d8a7a..a0653738`) and merge `unpolar/6`, (2) wait for the Claude Code weekly quota reset on `2026-12-16 01:00 Europe/Warsaw` to run the re-review and merge `unpolar/6`, or (3) explicitly invoke an independent ready card in parallel (`--id P07` or `--id 066c`).
 
 ## Owner External Prerequisites
 
