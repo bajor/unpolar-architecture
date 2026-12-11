@@ -4,7 +4,10 @@ trail: M
 repository: github.com/bajor/unpolar-architecture
 depends_on: ["M02", "M03", "M04", "M05"]
 owner_gate: true
-status: Planned
+status: Done
+completed_at: 2026-12-11
+completed_commit: "2fb75c95086bf8d3af8d2e611833652de6e2e4f7"
+completed_ref: "https://entire.com/gh/bajor/-/trails/16/changes/unpolar-architecture/9"
 ---
 # M06. Decommission Buildkite pipelines, legacy `et/unpolar/*` remotes, and redundant `*-releases` mirrors
 
