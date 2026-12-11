@@ -484,9 +484,43 @@ def check_dag(root: Path) -> dict[str, Any]:
             if brepo != prepo:
                 errors.append(f"`{bid}` repository (`{brepo}`) disagrees with `{tid}` (`{prepo}`)")
 
+    r2_dir = root / "docs" / "r2-delivery" / "tasks"
+    r2_tasks = parse_tasks_dir(r2_dir) if r2_dir.is_dir() else {}
+
     opt_dir = root / "docs" / "optimization-delivery" / "tasks"
-    if opt_dir.is_dir():
-        opt_tasks = parse_tasks_dir(opt_dir)
+    opt_tasks = parse_tasks_dir(opt_dir) if opt_dir.is_dir() else {}
+
+    all_card_ids = set(tasks) | set(r2_tasks) | set(opt_tasks)
+
+    # Every R1 card (including Deferred/Merged/Withdrawn) must reference existing card IDs.
+    for tid, tdata in sorted(tasks.items()):
+        for dep in tdata["deps"]:
+            if dep not in all_card_ids:
+                errors.append(
+                    f"R1 card `{tid}` ({tdata.get('status')}) depends on unknown task `{dep}`"
+                )
+
+    if r2_tasks:
+        r2_state: dict[str, str] = {}
+
+        def r2_dfs(node: str, stack: list[str]) -> None:
+            r2_state[node] = "visiting"
+            for dep in r2_tasks[node]["deps"]:
+                if dep in r2_tasks:
+                    if r2_state.get(dep) == "visiting":
+                        cycle = " -> ".join(stack[stack.index(dep) :] + [dep])
+                        errors.append(f"R2 DAG cycle detected: {cycle}")
+                    elif dep not in r2_state:
+                        r2_dfs(dep, stack + [dep])
+                elif dep not in all_card_ids:
+                    errors.append(f"R2 card `{node}` depends on unknown task `{dep}`")
+            r2_state[node] = "visited"
+
+        for r2id in sorted(r2_tasks):
+            if r2id not in r2_state:
+                r2_dfs(r2id, [r2id])
+
+    if opt_tasks:
         opt_state: dict[str, str] = {}
 
         def opt_dfs(node: str, stack: list[str]) -> None:
@@ -513,6 +547,7 @@ def check_dag(root: Path) -> dict[str, Any]:
         "status": "ok" if not errors else "fail",
         "planned_count": len(planned),
         "total_cards": len(tasks),
+        "r2_cards": len(r2_tasks),
         "errors": errors,
     }
 
