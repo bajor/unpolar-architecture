@@ -22,15 +22,21 @@ permanently live and is never archived; after each architecture update,
    in front of real posts. Keep the intent: the user defines their own
    filter, local inference, content always revealable. Keep the deferred
    intent recorded for the release after the talk, and do not build it
-   before then: collection and fine-tuning are Premium only in R2 or later
-   ([ADR-0058](docs/adr/0058-premium-collection-and-training.md)); model choice
-   and personal training independent and optional,
-   collecting the user's choice and asked in onboarding, minus/undo only and
-   only while collecting, no manual annotation, every trained model measured
-   against its original and released only when shown to be no worse, its
-   comparison with the user's earlier models reported and never deciding, a
-   Premium user free to go back to any delivered model, collection retention
-   off by default and enabled only for the user's chosen number of days, and
+   before then ([ADR-0071](docs/adr/0071-r2-custom-model-import-and-free-local-collection-export.md)):
+   R2 Free (gated by the hard pre-implementation design blocker `BYOM-01`,
+   `docs/36-custom-model-verification-and-import.md`) opens custom model import
+   to any non-basal or basal model satisfying all device/performance criteria,
+   and makes explicit opt-in collection (minus/undo only and only while
+   collecting, no manual annotation, on-device PII redaction, retention off by
+   default), optional private-iCloud capture sync (collected records only,
+   `ADR-0063`) and previewed local self-export available to everyone; managed
+   cloud personal training and delivered-model history remain Premium only in
+   R2 or later ([ADR-0058](docs/adr/0058-premium-collection-and-training.md),
+   amended by [ADR-0071](docs/adr/0071-r2-custom-model-import-and-free-local-collection-export.md)),
+   with model choice and personal training independent and optional, every
+   trained model measured against its original and released only when shown to
+   be no worse, its comparison with the user's earlier models reported and
+   never deciding, a Premium user free to go back to any delivered model, and
    explicit consent for external transfer.
 2. Requirement IDs are defined once, in the docs/02 REQ table. Other documents
    reference them; they never define new ones.

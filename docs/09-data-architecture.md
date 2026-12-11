@@ -4,11 +4,14 @@ status: Proposed
 ---
 # 9. Data, privacy and explicit state ownership
 
-**[user requirement, 2026-12-06 UTC]** Captured rows, collection choice, capture sync, retention, statistics and
-export below are Premium scope in R2 or later. The closed package owns them. Apply
-REQ-PREMIUM-DATA-TRAINING before new work; retain visibility and erasure
-after access expires.
-See [ADR-0058](adr/0058-premium-collection-and-training.md).
+**[user requirement, 2026-12-06 UTC; amended 2026-12-11 UTC by ADR-0071]**
+From R2 (after the June 2027 talk and `BYOM-01`), opt-in captured rows,
+`CollectionChoice`, optional private-iCloud capture sync (collected records
+only), retention, local statistics and previewed **local self-export** belong
+to **R2 Free** (`github.com/bajor/unpolar`, Apache-2.0). Managed cloud upload
+and personal fine-tuning remain Premium scope (`REQ-PREMIUM-DATA-TRAINING`,
+[ADR-0058](adr/0058-premium-collection-and-training.md),
+[ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md)).
 
 **Partly deferred, 2026-12-06.** R1 stores no collected rows: the capture,
 retention, removal, export and sync of this section wait for the release
@@ -30,7 +33,7 @@ The [contract catalog](07-module-catalog-contracts.md) owns API semantics.
 |---|---|---|
 | Ephemeral content observation | content-filtering | Page/session, native content key or scoped fallback, text revision, selected representation and bounded input digest |
 | CapturedContent | feedback-collection | Capture ID, bounded `RedactedText` (cut to the model-independent [capture window](#capture-window)) or none (metadata-only), redaction configuration version ([section 31.2](31-privacy-consent-and-legal-notices.md#312-redaction-on-the-device-before-storage)), Unicode/UTF-8 capture profile, source identity, truncation/reason, time, representation hash, kind (marked or OK sample, with its pair), and storage window (`storage_char_limit`, `item_text_byte_cap`; no standalone capture tokenizer digest, [ADR-0064](adr/0064-architecture-review-hardening.md)); the export's text hash is not stored (section 10) |
-| CollectionChoice | closed Premium package | `unanswered`, `on` or `off`; Premium setting, per device and never synced, never part of the free configuration; loss of access sets `off` (REQ-PREMIUM-DATA-TRAINING, [ADR-0063](adr/0063-icloud-syncs-only-collected-data.md)) |
+| CollectionChoice | feedback-collection (R2 Free) | `unanswered`, `on` or `off`; per device and never synced; turning off keeps local rows and stops new capture/sync (REQ-COLLECTION-CHOICE, [ADR-0063](adr/0063-icloud-syncs-only-collected-data.md), [ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md)) |
 | FeedbackEvent | feedback-collection | Event/device/account namespace, capture ref, mark/undo operation, causal predecessor IDs |
 | RetentionPolicy | feedback-collection, per device and never synced | Revisioned `KeepForever` (default) or `DeleteAfter(days: PositiveDays)`; [expiry authority](#retention-policy) |
 | FilterObservation | content-filtering | Exact weights/tokenizer/calibration/runtime/profile revisions, item input digest, filter question digest and context revision; answered with probabilities or unavailable ([section 7](07-module-catalog-contracts.md)) |
@@ -61,13 +64,14 @@ data rules it relies on:
    different digest is rejected. Causal supersession represents undo; wall
    clocks never choose a winner. Concurrent contradictory heads remain
    unresolved and excluded until an explicit resolution.
-3. **Sync boundary.** R1 has no iCloud sync. From the release that ships
-   Premium collection, capture sync carries only the collection records
+3. **Sync boundary.** R1 has no iCloud sync. From R2, when opt-in collection
+   ships in the free tier ([ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md)),
+   optional private-iCloud capture sync carries only the collection records
    listed [below](#configuration-sync-and-restorable-history), partitioned
    by the user's account
    ([ADR-0059](adr/0059-r2-capture-sync-and-free-model-import.md),
    [ADR-0063](adr/0063-icloud-syncs-only-collected-data.md)). Its default
-   and disclosure are set in the Premium collection consent, and the user
+   and disclosure are set in the collection choice question, and the user
    can turn it off in Settings
    ([section 31.5](31-privacy-consent-and-legal-notices.md#315-notices-and-consent-before-first-use)
    item 6). An event and its content must be
