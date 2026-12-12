@@ -424,6 +424,11 @@ bootstrap_gate_introduction:
     consuming_cards: [P14, "008", "012", "016", "063"]
     prerequisites: {kind: host_only, needs_real_target: false, needs_physical_canary: false}
     rationale: Native behavioral-test coverage and tag scanning run on host tooling and scale to Swift/TS targets as they land.
+  - gate_id: DOCS-01
+    introducing_card: P14
+    consuming_cards: [P15, "015", "012", "063"]
+    prerequisites: {kind: host_only, needs_real_target: false, needs_physical_canary: false}
+    rationale: Markdown links, anchors, REQ IDs, specs, diagram rules (no Mermaid, text blocks <= 80 cols), and AGENTS.md rule catalog completeness run on host files via make check-fast.
   - gate_id: REL-01
     introducing_card: "008"
     consuming_cards: ["012", "016", "038", "063"]
