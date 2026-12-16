@@ -26,9 +26,16 @@ Facts:
    one maintainer: POL-01 runs `policy-approval` on the protected GitHub
    Environment `protected-paths` (required reviewer: the owner), and
    `ci-gate` waits for it ([ADR-0070](0070-github-hosting-and-github-actions-cicd.md),
-   [section 20.4](../20-enforcement.md#204-protected-paths)). Agent tokens
-   cannot approve protected environments
-   ([section 20.1](../20-enforcement.md#201-threat-model)).
+   [section 20.4](../20-enforcement.md#204-protected-paths)).
+   [Section 20.1](../20-enforcement.md#201-threat-model) assumes agent
+   tokens cannot approve protected environments.
+5. Today that assumption does not hold structurally. The agent works as
+   the owner's account, with a fine-grained token in `GH_TOKEN` and an
+   OAuth token with the `repo` and `workflow` scopes in the keyring
+   **[verified 2026-12-16, `gh auth status`]**. GitHub cannot tell the
+   owner's approval from an API call made with those tokens. What stops an
+   agent today is the harness permission gate, which denied the agent's
+   `gh pr merge` twice on 2026-12-16, and decision 5 below.
 4. Only the external TestFlight beta (card 065) publishes through the
    protected Environment `release-approval` today. A DecisionKit release
    (REL-02, card 078b) and an `@unpolar/sites` release (card 036g) are
@@ -67,10 +74,11 @@ Rejected:
 
 - **One required approving review in the ruleset.** It blocks every merge,
   because the agent's PRs are authored by the owner's account (fact 2).
-- **A separate bot account for agents, whose PRs the owner reviews.** It
-  gives true author separation, but it needs a new account, its tokens and
-  a change to every repository's access. It can replace the environment
-  later without changing what POL-02 and REL-03 require.
+- **A separate bot account for agents now, whose PRs the owner reviews.**
+  It is the only structural boundary (fact 5), but it needs a new account,
+  its tokens, a change to every repository's access and to every
+  harness's login. It is the recommended next step (Q-C) and changes
+  nothing that POL-02 and REL-03 require.
 - **A label the owner adds.** The agent acts with the owner's account and
   could add the same label; an environment approval cannot be made by an
   agent token (fact 3).
@@ -88,6 +96,10 @@ Rejected:
   (an added deliverable on the planned cards 078b and 036g) or with R2.
   The proposed default for both is now **[design choice]**. Until the
   owner answers, POL-02 and REL-03 are recorded and required from R2.
+  **Q-C**: do agents move to a separate GitHub account (or a GitHub App)
+  that cannot approve environments or merge? Proposed: yes, before R2
+  engine work starts, so the boundary no longer rests on the harness
+  permission gate alone.
 - The owner configures each environment once; agent tokens cannot.
 
 ## Verification
