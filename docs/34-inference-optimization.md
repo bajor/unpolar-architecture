@@ -244,6 +244,13 @@ The owner decides; the record states the inputs. Either branch reaches the
 app only as a DecisionKit release that passes REL-02 and PERF-11
 ([ADR-0052](adr/0052-engine-releases-flow-into-the-app.md)).
 
+**From R2 [design choice, 2026-12-16 UTC].** Whatever G1 chooses for the
+talk, R2 starts the portable Rust engine of [section 37](37-portable-inference-engine.md)
+([ADR-0073](adr/0073-r2-portable-rust-decision-engine.md)). G1's profile, its adopted patches and any Branch B
+prototype are inputs to that engine and its baseline. Whether a Branch B
+prototype is written in C, as above, or directly in Rust is the owner's
+question at G1 ([section 37.12](37-portable-inference-engine.md#3712-open-questions), Q7).
+
 ## 34.7 What the talk shows
 
 1. One decision on `floor-mobile`, from a post to a probability: the

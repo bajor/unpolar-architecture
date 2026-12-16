@@ -23,6 +23,11 @@ Under [ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-ex
 - **Track DTI (`DTI-01`..`DTI-03`) & Core ML / ANE (`MLState`) fallback (`ANE-01`):** deterministic free inference on each device ([ADR-0061](../adr/0061-deterministic-inference-in-r2.md)) and an optional Core ML / ANE (`MLState`) fallback backend behind unchanged `DecisionEngine` / `InferencePort` ([ADR-0072](../adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md)), both explicitly deferred to R2 (post-June 2027).
 - **Track D (`D-01`..`D-02`):** publishing bundled artifacts on Hugging Face
   and linking them from the website.
+- **Track PE (`PE-01`..`PE-13`):** the portable Rust decision engine in
+  `github.com/bajor/unpolar-inference`, configured by target profiles and
+  shipped for Safari on macOS and iOS/iPadOS only
+  ([section 37](../37-portable-inference-engine.md),
+  [ADR-0073](../adr/0073-r2-portable-rust-decision-engine.md)).
 - **Imported site documents** (`080`–`082a`) and the open-source training
   framework (`github.com/bajor/unpolar-training`, loops `L0`–`L5` for
   project/standalone use).
@@ -133,8 +138,9 @@ owner approval before any R2 implementation track runs. Once `BYOM-01` closes:
   `github.com/bajor/unpolar`: `BYOM-02`..`BYOM-05` (with `077`), `COL-01`..`COL-03`
   (reconciling the deferred collection cards and free opt-in CloudKit capture
   sync + local self-export), `DTI-01`..`DTI-03` (deterministic inference),
-  imported site documents (`080`–`082a`) and Track D (`D-01`..`D-02`, waiting
-  on `L0-08`'s publication helper).
+  imported site documents (`080`–`082a`), Track D (`D-01`..`D-02`, waiting
+  on `L0-08`'s publication helper) and Track PE (`PE-02`..`PE-13`, which
+  also wait for their design card `PE-01`).
 - **R3 Premium managed training (`P2-01`) and open-source training loops (`L0`..`L5`):**
   all paid Premium product features move to **R3 or later** (`P2-01` runs in R3
   after `BYOM-01` and `COL-01` in closed `github.com/bajor/unpolar-premium`,
@@ -170,6 +176,9 @@ differences:
    Vitest, pytest, XCUITest) under the
    [inline test protocol](../r1-delivery/bdd-follow-ups.md) ([ADR-0064](../adr/0064-architecture-review-hardening.md)
    decision 16) rather than a separate blocking `-bdd` follow-up PR.
+5. No PE implementation card starts before `PE-01` is owner-approved
+   ([ADR-0073](../adr/0073-r2-portable-rust-decision-engine.md)); until
+   then no Rust enters `github.com/bajor/unpolar-inference`.
 
 ## Trail grouping
 
@@ -187,6 +196,7 @@ product-side measurement records live under `performance/measurements/` (not
 | BYOM (Free R2, blocker) | BYOM-01 (hard R2 blocker), BYOM-02 to BYOM-05 (+ 077) | `github.com/bajor/unpolar-architecture` (BYOM-01), `github.com/bajor/unpolar-inference` (BYOM-02/03), `github.com/bajor/unpolar` (BYOM-04/05, 077); free R2 work |
 | Collection (Free R2) | COL-01 to COL-03 and reconciled deferred collection cards | `github.com/bajor/unpolar` (Apache-2.0); free opt-in collection, private iCloud capture sync and local self-export |
 | Determinism (Free R2) | DTI-01 to DTI-03 | `github.com/bajor/unpolar-inference` for characterization and the engine; `github.com/bajor/unpolar` for product integration; free R2 work |
+| Portable engine (Free R2) | PE-01 (owner design card), PE-02 to PE-13 | `github.com/bajor/unpolar-architecture` (PE-01), `github.com/bajor/unpolar-inference` (PE-02 to PE-13); PE-12 publishes to `github.com/bajor/unpolar-performance` |
 | Premium (R3+) | P2-01 and managed cloud training integration | `github.com/bajor/unpolar-premium`; deferred to R3 or later; builds on free R2 public collection/export contracts for provider upload, managed training and model history |
 | L0 | L0-01 to L0-09 | `github.com/bajor/unpolar-training`. In `github.com/bajor/unpolar`: L0-02 reconciles product/redaction tests; in `unpolar-architecture`: L0-06 writes a measurement record and updates section 18 (`unpolar` refreshes `architecture.lock.json`) |
 | L1 | L1-01 to L1-05 | `github.com/bajor/unpolar-training`. In `unpolar-architecture`: L1-04 writes a measurement record and updates section 18 (`unpolar` refreshes `architecture.lock.json`) |
@@ -217,6 +227,7 @@ Legend: --> must merge before. Inline X-bdd specs run directly inside X PR.
 
 Not drawn: L0-02 waits for reconciled 027; R2 imported sites (080..082a) wait
 for BYOM-01. Card 071 stays in R1 inference; it creates no training repo.
+Track PE (PE-01..PE-13) is drawn in its own section below.
 ```
 
 ### BYOM. Custom non-basal model verification and import (R2 Free — Blocker first)
@@ -268,6 +279,54 @@ matrix; DEC-03 owns enforcement. This track adds no R1 gate.
 Adds no R1 gate and keeps `InferencePort` unchanged.
 
 - [ANE-01 Core ML / ANE (`MLState`) fallback backend behind `DecisionEngine`](tasks/ANE-01-coreml-ane-mlstate-backend.md)
+
+### PE. Portable Rust decision engine (R2 Free)
+
+**[user requirement, 2026-12-16 UTC]** R2, after the talk, `PE-01` and
+`BYOM-01`. The decision engine becomes a Rust library in
+`github.com/bajor/unpolar-inference`, configured by target profiles that
+only narrow, and shipped behind `DecisionEngine` for Safari on macOS and
+iOS/iPadOS only ([section 37](../37-portable-inference-engine.md),
+[ADR-0073](../adr/0073-r2-portable-rust-decision-engine.md)). R1 keeps
+llama.cpp `b12110`. Every card is a high-level placeholder that `PE-01`
+refines.
+
+```text
+Legend: A --> B  A must merge before B.
+
+[065-bdd] --> [PE-01] --> [PE-02]
+[BYOM-01] --> [PE-02]
+[PE-02] --> [PE-03], [PE-04], [PE-12]
+[PE-04] --> [PE-05], [PE-13]
+[PE-04], [PE-05] --> [PE-06]
+[PE-03], [PE-06], [BYOM-02] --> [PE-07]
+[PE-06] --> [PE-08] --> [PE-10]
+[PE-07], [PE-08] --> [PE-09]
+[PE-09], [PE-10] --> [PE-11]
+```
+
+- [PE-01 Approve the portable engine architecture and its agent guardrails](tasks/PE-01-portable-engine-architecture-and-guardrails.md) **(owner design card)**
+- [PE-02 Rust workspace and agent guardrails](tasks/PE-02-rust-workspace-and-agent-guardrails.md)
+- [PE-03 Target layers and profile resolution](tasks/PE-03-target-layers-and-profile-resolution.md)
+- [PE-04 Core types and a zero-copy GGUF reader](tasks/PE-04-core-types-and-gguf-reader.md)
+- [PE-05 Tokenizer, prompt rendering and option-code readout](tasks/PE-05-tokenizer-prompt-and-readout.md)
+- [PE-06 The reference interpreter for the pico family](tasks/PE-06-reference-interpreter-for-pico.md)
+- [PE-07 Static planner, capability manifest and admission](tasks/PE-07-planner-capabilities-and-admission.md)
+- [PE-08 CPU backend for aarch64 with run-time feature choice](tasks/PE-08-aarch64-cpu-backend.md)
+- [PE-09 C ABI, Swift binding and packaging](tasks/PE-09-c-abi-swift-binding-and-packaging.md)
+- [PE-10 Metal backend for macOS](tasks/PE-10-metal-backend-for-macos.md)
+- [PE-11 Qualify the Rust engine and switch defaults per profile](tasks/PE-11-qualify-and-switch-defaults.md) **(owner decision)**
+- [PE-12 Before-and-after performance for every engine commit](tasks/PE-12-before-and-after-performance-per-commit.md)
+- [PE-13 Portability check of the pure crates](tasks/PE-13-portability-check-of-pure-crates.md)
+
+**Later targets (outlines, not cards).** Each becomes cards only when the
+owner adds the target
+([section 37.10](../37-portable-inference-engine.md#3710-adding-an-os-or-a-browser)):
+desktop Chrome, Edge and Firefox through a Rust native messaging host on
+macOS, Windows and Linux; Android through an app that hosts the engine, or
+WebAssembly; WebAssembly inside an extension; and retiring llama.cpp from
+the shipped slices once the Rust engine is the default on both profiles.
+
 ### Premium prerequisites (R3 or later — managed cloud training)
 
 - [P2-01 Enforce the R3 Premium managed-training boundary](tasks/P2-01-premium-collection-boundary.md)
