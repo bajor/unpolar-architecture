@@ -42,6 +42,14 @@ A candidate that violates any hard criterion from any of the three authorities
 is refused with a concrete, user-readable reason and never replaces the active
 working tuple (`REQ-MODEL-ATOMIC`).
 
+**[design choice, 2026-12-16 UTC]** From R2 the engine row of this table
+can be generated rather than listed by hand: the portable Rust engine of
+[section 37](37-portable-inference-engine.md) emits a capability manifest per build, and admission
+checks a model against it and the target profile
+([section 37.7](37-portable-inference-engine.md#377-which-models-the-engine-admits),
+[ADR-0073](adr/0073-r2-portable-rust-decision-engine.md)). BYOM-01 decides how the two align. Until the Rust
+engine ships, the llama.cpp capabilities above stand.
+
 ## 36.2 Hard qualification criteria (`unpolar-performance`, `unpolar-inference`, `unpolar`)
 
 Every imported model (whether `basal`-derived or another architecture) must
