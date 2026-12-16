@@ -1,0 +1,54 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01M9ZGJJMD44WT5S6NWKNHSME2",
+  "strategy": "manual-commit",
+  "branch": "docs/r2-portable-rust-engine-v2",
+  "checkpoints_count": 2,
+  "files_touched": [
+    "docs/20-enforcement.md",
+    "docs/37-portable-inference-engine.md",
+    "docs/adr/0073-r2-portable-rust-decision-engine.md",
+    "docs/r2-delivery/README.md",
+    "docs/r2-delivery/tasks/PE-01-portable-engine-architecture-and-guardrails.md",
+    "docs/r2-delivery/tasks/PE-04-core-types-and-gguf-reader.md",
+    "docs/r2-delivery/tasks/PE-06-reference-interpreter-for-pico.md",
+    "docs/r2-delivery/tasks/PE-07-planner-capabilities-and-admission.md",
+    "docs/r2-delivery/tasks/PE-08-aarch64-cpu-backend.md",
+    "docs/r2-delivery/tasks/PE-09-c-abi-swift-binding-and-packaging.md",
+    "docs/r2-delivery/tasks/PE-10-metal-backend-for-macos.md",
+    "docs/r2-delivery/tasks/PE-13-portability-check-of-pure-crates.md",
+    "docs/r2-delivery/tasks/PE-16-backend-and-host-contracts.md",
+    "docs/r2-delivery/tasks/PEG-02-crate-tiers-and-purity.md",
+    "engine-docs.lock.json"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 118,
+    "cache_creation_tokens": 515506,
+    "cache_read_tokens": 29708004,
+    "output_tokens": 107845,
+    "api_call_count": 56
+  },
+  "redaction": {
+    "replacements": 311,
+    "layers": {
+      "betterleaks": 140,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 199,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
