@@ -23,6 +23,8 @@ python3 "$REPO_ROOT/.agents/skills/verify-unpolar-architecture/scripts/verify_ar
 python3 "$REPO_ROOT/.agents/skills/implement-next-r1-ticket/scripts/next_ticket.py" --check </dev/null
 python3 "$REPO_ROOT/.agents/skills/verify-performance-sync/scripts/verify_performance_sync.py" all \
   --branch-safe --evidence-dir "$PROOF_BASE/verify-performance-sync-proof" </dev/null
+python3 "$REPO_ROOT/.agents/skills/verify-engine-docs-sync/scripts/verify_engine_docs_sync.py" \
+  --branch-safe </dev/null
 
 if [ "${UNPOLAR_HOOK_NO_CHAIN:-0}" != "1" ]; then
   COMMON_HOOK="$GIT_COMMON_PATH/hooks/pre-push"

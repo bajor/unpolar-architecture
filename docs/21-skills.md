@@ -112,6 +112,8 @@ would crowd agent context), personal and unrelated skills, and
 | `architecture-diagram` | Advisory/nightly ([ADR-0064](adr/0064-architecture-review-hardening.md)): regenerate `docs/diagrams/architecture.svg` from the build manifests (DIAG-01); task P03b creates it with `create-verification-skill` |
 | `perf-report` | Advisory/weekly ([ADR-0064](adr/0064-architecture-review-hardening.md)): report performance changes in `github.com/bajor/unpolar-performance` under `reports/unpolar/`, listed at <https://bajor.github.io/unpolar-performance/raporty.html>, with commit deltas and explanations (PERF-12). Task P03c writes it after task P01a |
 | `verify-performance-sync` | Pre-push check against `github.com/bajor/unpolar-performance`: fails before push if any performance-related file changed without syncing `unpolar-performance` (`refresh-limits` / `perf-report`). Installed in `unpolar-architecture` now, `unpolar` (task P03d), `unpolar-inference` (task 066i), `unpolar-sites` (task 036d), and deferred R2+ `unpolar-training` (task 066j) |
+| `verify-engine-docs-sync` | Pre-push check in `unpolar-architecture` (gate ENG-04): the portable Rust engine's design lives only in `github.com/bajor/unpolar-inference` `docs/engine`; fails when section 37, ADR-0073 or a PE or PEG card changes without moving `engine-docs.lock.json` to a commit with updated documentation, or when section 37 stops being a pointer ([ADR-0073](adr/0073-r2-portable-rust-decision-engine.md)) |
+| `verify-engine-docs` | Pre-push check in `unpolar-inference` (gate ENG-04, part of its `make check`): `docs/engine` is complete, its links, anchors and generated diagrams hold, and every engine change updated it |
 | `verify-r1-boundaries` | Pre-push anti-drift guard in `github.com/bajor/unpolar` (task `P03e`): fails before push on R2/Premium scope leaks (`CloudKit`, `StoreKit`, `NLTagger`, `optional_host_permissions`, `MetricKit` in `.appex`), local `features/content-filtering/sites/` plugin code, non-HTTPS `@unpolar/sites` pins, direct edits inside read-only `docs/architecture/` (`architecture.lock.json` mismatch), `FILTER-01`, `DEV-01`, or `LINT-01` violations |
 | `add-feature-module` *(optional draft / R2+)* | Ordered steps: registry entry, SwiftPM and pnpm targets, REQ-tagged tests, `make impact` check |
 | `add-site-plugin` *(optional draft / R2+)* | Author a bundled site plugin in `github.com/bajor/unpolar-sites`, release to `github.com/bajor/unpolar-sites`, and bump the pinned `@unpolar/sites` package + `modules.yaml` `sites` entry in `github.com/bajor/unpolar` ([ADR-0038](adr/0038-site-plugins-repository.md), [ADR-0068](adr/0068-sites-repository-in-r1-and-github-releases.md)) |
@@ -126,7 +128,8 @@ these same rules, and vendor generic skills with their own locks
 `github.com/bajor/unpolar-architecture` stays permanently alive as the project
 orchestrator ([ADR-0067](adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md))
 and holds its own local skills (`implement-next-r1-ticket`,
-`verify-unpolar-architecture`, and `verify-performance-sync`). Each code
+`verify-unpolar-architecture`, `verify-performance-sync` and
+`verify-engine-docs-sync`). Each code
 repository also holds its own pre-push `verify-performance-sync` skill against
 `github.com/bajor/unpolar-performance` (task `P03d` in `unpolar`, `066i` in
 `unpolar-inference`, `036d` in `unpolar-sites`, deferred `066j` in R2+), plus

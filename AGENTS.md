@@ -64,7 +64,12 @@ permanently live and is never archived; after each architecture update,
   and `next_ticket.py --check`) and
   [`.agents/skills/verify-performance-sync/SKILL.md`](.agents/skills/verify-performance-sync/SKILL.md)
   (`verify_performance_sync.py all --branch-safe --evidence-dir /tmp/verify-performance-sync-proof`
-  on feature branches; strict `verify_performance_sync.py all` on `main`)
+  on feature branches; strict `verify_performance_sync.py all` on `main`) and
+  [`.agents/skills/verify-engine-docs-sync/SKILL.md`](.agents/skills/verify-engine-docs-sync/SKILL.md)
+  (`verify_engine_docs_sync.py --branch-safe` on feature branches; strict on
+  `main`; gate ENG-04: the portable engine's design lives only in
+  `github.com/bajor/unpolar-inference` `docs/engine`, and an engine-related
+  change here pins a commit that updated it)
   plus any other matching verification skill before pushing, opening a PR, or
   merging an Entire trail change. If any performance-related file changed,
   `github.com/bajor/unpolar-performance` must be checked and updated via its
@@ -132,7 +137,8 @@ optimization backlog changes its week or gets a record, update them there.
 This repository currently holds the local workflow and verification skills
 [`implement-next-r1-ticket`](.agents/skills/implement-next-r1-ticket/SKILL.md),
 [`verify-unpolar-architecture`](.agents/skills/verify-unpolar-architecture/SKILL.md),
-and [`verify-performance-sync`](.agents/skills/verify-performance-sync/SKILL.md)
+[`verify-performance-sync`](.agents/skills/verify-performance-sync/SKILL.md)
+and [`verify-engine-docs-sync`](.agents/skills/verify-engine-docs-sync/SKILL.md)
 under `.agents/skills/` (`.claude/skills` links to it, and Antigravity CLI `agy`,
 Codex, and Pi discover `.agents/skills/` natively). Which harness reads which
 path, and the evidence, is in
