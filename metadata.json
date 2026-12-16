@@ -1,0 +1,63 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01M9YWXEWHTTX8KB64D57EFJMG",
+  "strategy": "manual-commit",
+  "branch": "docs/r2-portable-rust-engine2",
+  "checkpoints_count": 6,
+  "files_touched": [
+    "README.md",
+    "agents/unpolar-inference/AGENTS.md",
+    "docs/05-monorepo.md",
+    "docs/12-technology-decisions.md",
+    "docs/20-enforcement.md",
+    "docs/25-roadmap.md",
+    "docs/34-inference-optimization.md",
+    "docs/36-custom-model-verification-and-import.md",
+    "docs/37-portable-inference-engine.md",
+    "docs/adr/0073-r2-portable-rust-decision-engine.md",
+    "docs/r2-delivery/README.md",
+    "docs/r2-delivery/tasks/PE-01-portable-engine-architecture-and-guardrails.md",
+    "docs/r2-delivery/tasks/PE-02-rust-workspace-and-agent-guardrails.md",
+    "docs/r2-delivery/tasks/PE-03-target-layers-and-profile-resolution.md",
+    "docs/r2-delivery/tasks/PE-04-core-types-and-gguf-reader.md",
+    "docs/r2-delivery/tasks/PE-05-tokenizer-prompt-and-readout.md",
+    "docs/r2-delivery/tasks/PE-06-reference-interpreter-for-pico.md",
+    "docs/r2-delivery/tasks/PE-07-planner-capabilities-and-admission.md",
+    "docs/r2-delivery/tasks/PE-08-aarch64-cpu-backend.md",
+    "docs/r2-delivery/tasks/PE-09-c-abi-swift-binding-and-packaging.md",
+    "docs/r2-delivery/tasks/PE-10-metal-backend-for-macos.md",
+    "docs/r2-delivery/tasks/PE-11-qualify-and-switch-defaults.md",
+    "docs/r2-delivery/tasks/PE-12-before-and-after-performance-per-commit.md",
+    "docs/r2-delivery/tasks/PE-13-portability-check-of-pure-crates.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 74,
+    "cache_creation_tokens": 481060,
+    "cache_read_tokens": 14936137,
+    "output_tokens": 98050,
+    "api_call_count": 42
+  },
+  "redaction": {
+    "replacements": 176,
+    "layers": {
+      "betterleaks": 80,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 112,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
