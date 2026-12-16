@@ -1,0 +1,235 @@
+<pasted_content id="2493">
+napisz mi prompt do agy zeby zrefatkrowaoc architekture i tickety w R1 zeby niektore lemenety (moze unpolar-inference) byly jesli to mozliwe agnostyczne od platformy ios, osx zeby mogly tez chodzic potenalnie na androidzie czy na windowsie. dobierz tez do tego odpowiedni low levellowy jezyk w R3 (otworz tickety do R3 i ze tam bedziemy sie skupiali na optymalizacji inferencji). rowniez angnostyczne od modelu.
+
+mamy optymalizowac pod extenions w rownzyhc przegladarkach na roznych systemach ooperacyjnych , chce to bardziej traktowac jak biblioteke niz fixed soltuion tylko dla safari i ios.
+
+staraj sie zapropnowazc refaktor i dam mi dokladny prompt do impmlentacji dla agy zeby wlasnie wydzielic te elemnty architektury ktore moga byc biblioteka (pewnie tylko inference engnie) ale wlasnie niech beda w nim w zaleznosci od konfiguracji (np ios safari) - czyli konfigurujesz ograniczenia systemu i przeglaraki dla danego urzadzenia i pod to dostowowayne sa optyalizacje i caly inference engine. natomiast na poczatku bedziey jedynie to robil dla mac os i ios - ale chce zeby to bylo extensibe na inne.
+
+zakladam ze bedziemy robili to w jakims jezyku low levelowym, fajnie jesli funkcyjnym z rich type system, i dodaj skille werysufkane ktore po kazdej implmentacji bedzie aktualizowalo repo unpolar-perofamnce ze zmiana przed i po dla kazdego commitu
+
+rowniez czy powinnisy miec bindingy jezyioow (nie wiem swift dla ios pewnie, czy typescipt? java dla nadorida? strzelam nie wiem) ale uwzglednij czy sa potrzebnbe bindingsy i kompilacje dla roznych platform i osow etc
+</pasted_content id="2493">
+
+---
+
+continue
+
+---
+
+nastepnie wyexportuj przygotowana cala analize do ipada skillem ipad-review-export
+
+---
+
+daj tam prompt i cala analize i rozumowanie
+
+---
+
+ok we dhould only fo tjis for unpolar-inference and use rust and these features- lets start inplementing it from R2, add bunch of tickets for it. for r1 we stay with ollama if i remember correstly from r2 we start refactor. ad ld R2 tickets to writr guiderails snd srchitecture or engine. these rust features might be relevant. 
+
+<pasted_content id="2493">
+# iOS Inference Engine: Rust + Metal Type-Level & FP Architecture
+
+## 1. Stack & Workspace Quarantine
+- **Host runtime:** Rust (Edition 2024)
+- **GPU kernels:** MSL (`.metal` compiled to `.metallib`)
+- **Swift bindings:** `uniffi` (+ `cargo-swift`) or minimal `extern "C"` (`cbindgen`) packaged as `.xcframework`
+- **Crate boundaries:**
+  - `engine-core` (`#![forbid(unsafe_code)]`): graph, memory planner, GGUF parser, tokenizer, sampler, pure `f32` CPU reference ops.
+  - `engine-metal` (strictly scoped `unsafe`): `mmap`, `objc2-metal` / `cidre` wrappers, MSL dispatch.
+  - `engine-ffi`: coarse Swift boundary (init model, prefill, stream token IDs, cancel, drop).
+
+## 2. Rust Features -> Engine Usage
+- **Sealed Traits + Marker ZSTs:** Close `DType` (`F16`, `BF16`, `Q4_0`, `Q8_0`) and `MemSpace` (`Host`, `MetalShared`, `MetalPrivate`) so agents cannot invent invalid combos.
+- **Typestate (`PhantomData<S>`):** Compile-time protocol state machines (`CmdPass<Recording>` -> `CmdPass<Committed>`, `Session<NeedPrefill>` -> `Session<Decoding>`).
+- **Newtypes + `NonZeroUsize`:** Eliminate unit/index mixups (`ByteOffset`, `ElemCount`, `TokenId`, `LayerIdx`, `HeadIdx`, `Stride(NonZeroUsize)`).
+- **Const Generics + `const { assert!(...) }` + `offset_of!`:** Fixed quantization block sizes (`QuantBlock<const ELEMS: usize, const BYTES: usize>`) and compile-time Rust<->MSL struct layout proofs.
+- **Branded Lifetimes (`for<'id>` / GhostCell):** Tie scratch `TensorHandle<'id>` to a single forward-pass `ScratchScope<'id>` so buffers cannot escape.
+- **Affine Ownership (Move Semantics):** Single-use GPU passes (`commit(self)` consumes `Recording` handle; double-commit or post-commit encoding is a compile error).
+- **Zero-Copy Casting (`bytemuck` / `zerocopy` + `#[repr(C)]`):** Parse `mmap`'d GGUF headers and build Metal uniform buffers with zero `transmute`.
+- **Infallible / Never Type (`!` or `Infallible`):** Statically infallible `CpuRef` interpreter alongside fallible `MetalExec` in the same generic `Backend` trait.
+- **Checked Math + Scoped Cleanup (`checked_mul`, `DropGuard`):** Overflow-safe untrusted header math and deterministic rollback/release of KV pages or Metal encoders on `?` early return.
+- **Workspace Lints (`Cargo.toml`):** Deny `unsafe_op_in_unsafe_fn`, `undocumented_unsafe_blocks`, `multiple_unsafe_ops_per_block`, `unwrap_used`, `expect_used`, `indexing_slicing`, `cast_possible_truncation`, `cast_sign_loss`.
+
+## 3. Type-Level Engine Architecture
+Four orthogonal type axes: **Memory Space (`M`)**, **Element/Quant Type (`D`)**, **Layout (`L`)**, **Lifecycle State (`S`)**.
+
+```rust
+use core::marker::PhantomData;
+use core::num::NonZeroUsize;
+
+mod sealed { pub trait Sealed {} }
+
+// --- 1. Memory Space & Capability Traits ---
+pub trait MemSpace: sealed::Sealed {}
+pub struct Host;
+pub struct MetalShared;  // Unified memory (CPU + GPU)
+pub struct MetalPrivate; // GPU-only (no CpuReadable impl)
+
+pub trait CpuReadable: MemSpace {}
+impl CpuReadable for Host {}
+impl CpuReadable for MetalShared {}
+
+// --- 2. DType Algebra ---
+pub trait DType: sealed::Sealed {
+    const BLOCK_ELEMS: usize;
+    const BLOCK_BYTES: usize;
+}
+pub struct F16;
+pub struct Q4_0;
+impl DType for F16  { const BLOCK_ELEMS: usize = 1;  const BLOCK_BYTES: usize = 2; }
+impl DType for Q4_0 { const BLOCK_ELEMS: usize = 32; const BLOCK_BYTES: usize = 18; }
+
+// --- 3. Typed Tensor Handle + ABI Proof ---
+pub struct Contiguous;
+pub struct Strided;
+pub struct ByteOffset(pub usize);
+
+pub struct Tensor<'arena, M: MemSpace, D: DType, L = Contiguous> {
+    offset: ByteOffset,
+    shape: [NonZeroUsize; 4],
+    _marker: PhantomData<(&'arena (), M, D, L)>,
+}
+
+// CPU read compiles ONLY for Host/MetalShared + Contiguous F16
+impl<'a, M: CpuReadable> Tensor<'a, M, F16, Contiguous> {
+    pub fn as_f16_slice(&self, arena: &'a Arena<M>) -> &'a [u16] { todo!() }
+}
+
+#[repr(C)]
+#[derive(Copy, Clone, bytemuck::Pod, bytemuck::Zeroable)]
+pub struct MatVecArgs {
+    pub m: u32,
+    pub k: u32,
+    pub eps: f32,
+    pub _pad: u32,
+}
+const _: () = {
+    assert!(core::mem::size_of::<MatVecArgs>() == 16);
+    assert!(core::mem::align_of::<MatVecArgs>() == 4);
+};
+
+// --- 4. Affine Typestate for Metal Command Buffer & Session ---
+pub struct Recording;
+pub struct Committed;
+pub struct CmdPass<'ctx, S> { raw: RawMetalHandle, _s: PhantomData<(&'ctx (), S)> }
+
+impl<'ctx> CmdPass<'ctx, Recording> {
+    pub fn matvec_q4_f16<'a>(
+        &mut self,
+        w: &Tensor<'a, MetalShared, Q4_0, Contiguous>,
+        x: &Tensor<'a, MetalPrivate, F16, Contiguous>,
+        out: &mut Tensor<'a, MetalPrivate, F16, Contiguous>,
+    ) { /* encode MSL kernel */ }
+
+    pub fn commit(self) -> CmdPass<'ctx, Committed> { todo!() }
+}
+impl<'ctx> CmdPass<'ctx, Committed> {
+    pub fn wait(self) -> Result<(), MetalError> { todo!() }
+}
+
+pub struct NeedPrefill;
+pub struct Decoding { pos: usize }
+pub struct Session<'m, B: Backend, S> { _m: PhantomData<(&'m (), B, S)> }
+impl<'m, B: Backend> Session<'m, B, NeedPrefill> {
+    pub fn prefill(self, prompt: &[TokenId]) -> Result<(Logits<B>, Session<'m, B, Decoding>), B::Error> { todo!() }
+}
+impl<'m, B: Backend> Session<'m, B, Decoding> {
+    pub fn step(&mut self, token: TokenId) -> Result<Logits<B>, B::Error> { todo!() }
+}
+```
+
+## 4. Rust Functional Programming (FP) Patterns
+- **Tagless Final (`Backend` Algebra):** Write the transformer forward pass once, polymorphic over `Backend`:
+  ```rust
+  pub trait Backend {
+      type Tensor<D: DType>;
+      type Error;
+      fn rms_norm(&mut self, x: &Self::Tensor<F16>, w: &Self::Tensor<F16>, eps: f32) -> Result<Self::Tensor<F16>, Self::Error>;
+      fn matvec_q4(&mut self, w: &Self::Tensor<Q4_0>, x: &Self::Tensor<F16>) -> Result<Self::Tensor<F16>, Self::Error>;
+      fn rope(&mut self, qk: Self::Tensor<F16>, pos: TokenPos) -> Result<Self::Tensor<F16>, Self::Error>;
+      fn attention(&mut self, q: &Self::Tensor<F16>, kv: &KvView<Self>) -> Result<Self::Tensor<F16>, Self::Error>;
+  }
+  ```
+  Run the exact same graph through three interpreters:
+  1. `CpuRef` (`Error = Infallible`, `#![forbid(unsafe_code)]`): pure `f32` differential test oracle.
+  2. `MetalExec` (`Error = MetalError`): Apple Silicon MSL execution.
+  3. `StaticPlanner` (`Tensor<D> = SymbolicSlot`, `Error = BudgetExceeded`): dry-run liveness analysis to compute exact scratchpad reuse and peak iOS Jetsam byte budget before allocating GPU memory.
+- **ADTs (`enum`) for Exhaustive Dispatch & Errors:**
+  - `enum WeightMatrix { Q4_0(Buf<Q4_0>), Q8_0(Buf<Q8_0>), F16(Buf<F16>) }` (adding a quant format forces updates everywhere).
+  - Split `LoadError` vs `RuntimeError`; zero panics in core crates.
+  - Pure composable sampling pipeline (`Temperature` -> `RepetitionPenalty` -> `TopK` -> `TopP` -> `ArgMax | Categorical(rng)`).
+- **Pure Core / Imperative Shell:** Keep GGUF parsing, RoPE math, arena planning, sampling, and `CpuRef` pure; isolate `mmap`, Metal queues, and FFI in the shell.
+- **HRTB Scoped Scratch Arena (ST-monad style):**
+  ```rust
+  pub fn with_scratch<R>(pool: &mut ScratchPool, f: impl for<'id> FnOnce(ScratchScope<'id>) -> R) -> R
+  ```
+- **Zero-Cost Pipelines (`try_fold`):** Chain layers cleanly with explicit dataflow and zero bounds checks:
+  ```rust
+  let hidden = model.layers.iter().enumerate().try_fold(embed, |h, (i, l)| {
+      l.forward(backend, LayerIdx(i), h, kv_cache)
+  })?;
+  ```
+
+## 5. Core Crates & Verification Stack
+- **Crates:** `objc2-metal` (or `cidre`), `uniffi` / `cbindgen`, `bytemuck` / `zerocopy`, `memmap2`, `half`, `std::arch::aarch64` / `pulp` / `fearless_simd`, `thiserror`, `tracing`.
+- **Pre-commit (fast):** `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `xcrun -sdk iphoneos metal -c -Wall -Werror`, `cargo nextest run --workspace --lib`, diff policy check blocking `#[allow(...)]` / `#[ignore]` / `unsafe` in `engine-core`.
+- **CI (PR & Nightly):**
+  - Cross-compile `aarch64-apple-ios` & `aarch64-apple-ios-sim` + `.metallib` + `.xcframework` + `swift test`.
+  - **Miri** (`engine-core`, parsers, allocators) + **Kani** (index/stride/KV-cache/GGUF overflow & panic proofs).
+  - **Metal Validation** (`MTL_DEBUG_LAYER=1`, `MTL_SHADER_VALIDATION=1`, abort on fault).
+  - **Differential `proptest`** (MSL & NEON vs `CpuRef` across odd shapes/edge dims) + **golden logit parity test**.
+  - **Zero-alloc decode test** (counting `#[global_allocator]` asserting 0 heap allocs per token) + **Jetsam RSS / Metal footprint check**.
+  - **Anti-reward-hacking:** `cargo-mutants` on PR diff + `cargo-fuzz` + `cargo-deny` + `cargo-audit` + `divan`/`criterion` benchmarks.
+</pasted_content id="2493">
+
+          then lets ude ipad export to explain r2 initial design of this engibe and repo - cibstraibs fir ai ahents and hoelw it ciuld be extended to other OSes with cibfigured their cobstraibs, binary per platform/os version? how to cobstrsin models it can use? thesre should be a config cibstraining that per OS etc slso - thing it thriyhht, design ht, create thus design in architecture - plan ticjets gor it fir R2 - but bithibg cobcrete just high level placeholders - commit to main pudh merge- and then use thus ipad-export-review to explain me this design
+
+---
+
+/code-review
+
+---
+
+continue
+
+---
+
+<task-notification>
+<task-id>bu0aig2cj</task-id>
+<tool-use-id>toolu_01CxSjvUtmZitcrw9CFdkwPc</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/c948c19f-d792-41cb-bcbe-72a03ca9a239/tasks/bu0aig2cj.output</output-file>
+<status>completed</status>
+<summary>Background command "Watch PR #31 checks until they finish" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>b3in2222z</task-id>
+<tool-use-id>toolu_019AGubS7RUAYXpcosWdiSSE</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/c948c19f-d792-41cb-bcbe-72a03ca9a239/tasks/b3in2222z.output</output-file>
+<status>completed</status>
+<summary>Background command "Watch PR #31 checks for the new commit" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+ivr merged it on unpolar architecture
+
+---
+
+ok zmergowalismybte PRy zbyt szybko, zrob revert, potem cherry picj z tymi commitami i zrob jeszcze raz te PRy
+
+---
+
+musze lepiej to wszystkk zrozumiec, zobacz na icloud drive - tam jest plik pdf zaczynajacy sie od "answers" - sprobuj go znalezc, uzyc skilma ipad-import-revied - zrobic zmiany o ktore prosze w tych otwartych PRach i odpowiedziec na wszystkie pytania i urichomis ipad-export-review z tymi przygotowanymi notatkami dla mnie
+
+---
+
+<task-notification>
+<task-id>brbi9yp9h</task-id>
+<tool-use-id>toolu_012ZxD9G3CX32ANogjXVnAhj</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/c948c19f-d792-41cb-bcbe-72a03ca9a239/tasks/brbi9yp9h.output</output-file>
+<status>completed</status>
+<summary>Background command "Wait for CI checks on PRs 32 and 33" completed (exit code 0)</summary>
+</task-notification>
