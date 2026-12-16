@@ -166,6 +166,37 @@
         "label": "Skill: ipad-review-export",
         "default_collapsed": true
       }
+    },
+    {
+      "id": "claude-skill-toolu_0166HZTv2grnysfcXDnMYFcJ",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "ipad-review-export"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "59859c45e200",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 2827,
+        "end": 2828,
+        "entry_ids": [
+          "fdb41a78-ec1c-47b3-989c-226f3a1847ff"
+        ],
+        "tool_use_id": "toolu_0166HZTv2grnysfcXDnMYFcJ"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_0166HZTv2grnysfcXDnMYFcJ"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: ipad-review-export",
+        "default_collapsed": true
+      }
     }
   ],
   "session_metrics": {
