@@ -133,9 +133,14 @@ R1 inference gate: the [decision-runtime spike](docs/30-inference-placement.md#3
 and its [physical-device protocol](docs/research/pico-mobile-protocol.md) for basal models inside Safari.
 Its feasibility tier has passed on the floor Mac (`M-2026-12-09` Metal `2.49x–3.12x`),
 the floor iPhone (`M-2026-11-27`), and inside the real `SafariWebExtensionHandler`
-on the required mobile floor iPad Air M3 (`33.4` PASSED at `107.89 MiB` / `113.13 MB`
-peak, `72.11 MiB` headroom, `0.00` diff vs app, [M-2026-12-09](docs/measurements/2026-12-09-review-measurements/index.md));
-the production Swift `BasalRuntime` qualifying tier remains to execute in card `078`.
+on the required mobile floor iPad Air M3 (`33.4` PASSED at `107.89 MiB` peak vs
+`124 MiB` cap [`cap_headroom_mib = 16.11 MiB`] and `180.00 MiB` Jetsam limit
+[`jetsam_headroom_mib = 72.11 MiB`], `0.00` diff vs app,
+[M-2026-12-09](docs/measurements/2026-12-09-review-measurements/index.md),
+[ADR-0072](docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md));
+the `pico-t` quantization/vocab benchmark (`071b`), production Swift `BasalRuntime`
+qualifying tier (`078`), 6 GB RAM iPhone real-load Jetsam/`mmap` gate (`078p`),
+and persistent macOS XPC service (`072m`) remain to execute in Group I.
 
 ## Start here
 

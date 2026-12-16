@@ -383,16 +383,29 @@ def check_parity(
             errors.append(f"{perf_root.name}/src: missing macOS max question cap `{q_mac}`")
 
     profiles_path = arch_root / "docs" / "specs" / "decision-profiles.example.yaml"
-    ios_artifact_cap = 600
-    mac_artifact_cap = 900
+    ios_artifact_cap = 572
+    mac_artifact_cap = 858
     if profiles_path.exists():
         profiles_data = ruby_load_yaml(profiles_path).get("profiles", {})
-        ios_artifact_cap = profiles_data.get("ios-decision", {}).get("model_artifact_mb")
-        mac_artifact_cap = profiles_data.get("macos-decision", {}).get("model_artifact_mb")
+        ios_prof = profiles_data.get("ios-decision", {})
+        mac_prof = profiles_data.get("macos-decision", {})
+        ios_artifact_cap = ios_prof.get("model_artifact_mib", ios_prof.get("model_artifact_mb"))
+        mac_artifact_cap = mac_prof.get("model_artifact_mib", mac_prof.get("model_artifact_mb"))
 
     b_root = budgets.get("budgets", {})
-    mob_mem = b_root.get("floor-mobile", {}).get("extension_peak_memory_mb", {}).get("max")
-    mac_mem = b_root.get("floor-mac", {}).get("extension_peak_memory_mb", {}).get("max")
+    mob_budget = b_root.get("floor-mobile", {})
+    mac_budget = b_root.get("floor-mac", {})
+    mob_mem = (
+        mob_budget.get("extension_peak_memory_mib")
+        or mob_budget.get("extension_peak_memory_mb")
+        or {}
+    ).get("max")
+    mac_mem = (
+        mac_budget.get("xpc_service_peak_memory_mib")
+        or mac_budget.get("extension_peak_memory_mib")
+        or mac_budget.get("extension_peak_memory_mb")
+        or {}
+    ).get("max")
     lat_ms = budgets.get("decision_runtime", {}).get("item_latency_p95_max_ms", {}).get("value")
 
     mem_rows = charts_data.get("mem-budgets", {}).get("rows", [])

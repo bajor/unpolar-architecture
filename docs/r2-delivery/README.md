@@ -20,8 +20,7 @@ Under [ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-ex
   optional private-iCloud CloudKit capture sync (collected records only,
   [ADR-0063](../adr/0063-icloud-syncs-only-collected-data.md)) and previewed,
   confirmed **local self-export** for every user.
-- **Track DTI (`DTI-01`..`DTI-03`):** deterministic free inference on each
-  device ([ADR-0061](../adr/0061-deterministic-inference-in-r2.md)).
+- **Track DTI (`DTI-01`..`DTI-03`) & Core ML / ANE (`MLState`) fallback (`ANE-01`):** deterministic free inference on each device ([ADR-0061](../adr/0061-deterministic-inference-in-r2.md)) and an optional Core ML / ANE (`MLState`) fallback backend behind unchanged `DecisionEngine` / `InferencePort` ([ADR-0072](../adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md)), both explicitly deferred to R2 (post-June 2027).
 - **Track D (`D-01`..`D-02`):** publishing bundled artifacts on Hugging Face
   and linking them from the website.
 - **Imported site documents** (`080`–`082a`) and the open-source training
@@ -261,6 +260,14 @@ matrix; DEC-03 owns enforcement. This track adds no R1 gate.
 - [DTI-02 Make the engine repeat exactly and gate it](tasks/DTI-02-deterministic-engine.md)
 - [DTI-03 Qualify repeatability through the product handler](tasks/DTI-03-qualify-deterministic-pipeline.md)
 
+### ANE. Core ML / ANE (`MLState`) fallback backend (R2 Free)
+
+**[design choice, Deferred to R2 — post-June 2027]** Pluggable Core ML / ANE
+(`MLState`) fallback engine behind `DecisionEngine` / `InferencePort`
+([ADR-0072](../adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md)).
+Adds no R1 gate and keeps `InferencePort` unchanged.
+
+- [ANE-01 Core ML / ANE (`MLState`) fallback backend behind `DecisionEngine`](tasks/ANE-01-coreml-ane-mlstate-backend.md)
 ### Premium prerequisites (R3 or later — managed cloud training)
 
 - [P2-01 Enforce the R3 Premium managed-training boundary](tasks/P2-01-premium-collection-boundary.md)
