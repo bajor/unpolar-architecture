@@ -101,8 +101,9 @@ unpolar-inference/
    the functional core; everything that touches the OS is the shell.
 2. Backends implement the `Backend` trait of `core`. A backend never reads
    a profile file; it receives a resolved plan.
-3. `ffi` is the only crate that exports an ABI. Every binding sits on it
-   (37.8).
+3. `ffi` is the only crate that exports a C ABI. Every binding from
+   another language sits on it; a host written in Rust uses the crates
+   directly (37.8).
 4. A new architecture family, quantization or backend is a reviewed engine
    change, never a configuration value (37.7).
 
@@ -312,8 +313,10 @@ manifest, and latency and determinism onto the device probe.
 ## 37.8 Bindings and hosts
 
 **[design choice; the browser facts are assumptions until PE-01 checks
-them]** Every host reaches the engine through the one C ABI of
-`engine/ffi`. The ABI is coarse: open a model with a profile, prefill an
+them]** A host written in another language reaches the engine through
+the one C ABI of `engine/ffi`; a host written in Rust, such as a desktop
+native messaging host or the WebAssembly build, uses the crates directly.
+The ABI is coarse: open a model with a profile, prefill an
 item's state, read the option probabilities for one question, cancel,
 close, and report statistics. Each host adds a thin adapter:
 
