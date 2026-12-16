@@ -22,7 +22,6 @@ same device (MODEL-05), each with its measurement record.
 - **Protect the 5-field `PreparationStamp` and `MMAP`:** never add `OS build` or `app build number` to `PreparationStamp`, and never enable `use_extra_bufts`, weight repacking, `mlock`, or multi-sequence `llama_decode` (`MODEL-03`, `PERF-08`).
 - **Zero weights in git & zero HF uploads in R1:** publish `pico-t` and XCFramework assets only to `github.com/bajor/unpolar-inference` (`HYG-01`, `ADR-0067`).
 - **Zero suppressions:** never commit `swiftlint:disable`, `# noqa`, `# type: ignore`, or `--no-verify` (`LINT-01`).
-- **No Rust before R2:** the portable Rust engine (architecture section 37, ADR-0073) starts with card PE-02, after PE-01 and BYOM-01 close. Until then add no Rust crate, `Cargo.toml` or Rust toolchain file, and keep the engine on llama.cpp `b12110`.
 
 - Swift 6, complete strict concurrency, warnings are errors. `DecisionContract`
   and `ModelAdmission` are pure: immutable values in, values out, no clocks,
