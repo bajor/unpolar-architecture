@@ -3,7 +3,7 @@ type: Issue
 id: "PE-10"
 trail: PortableEngine
 repository: github.com/bajor/unpolar-inference
-depends_on: ["PE-08"]
+depends_on: ["PE-08", "PE-16"]
 status: Deferred
 tier: Free
 release: R2
@@ -23,9 +23,10 @@ Q3).
 
 ## Deliver
 
-1. The `metal` backend for the macOS build target only: kernels, command
-   passes as typestate, and compile-time layout checks of shared argument
-   structs.
+1. The `metal` backend in `engine/crates/backends/metal/` for the macOS
+   build target only, implementing the backend contract of PE-16: MSL
+   kernels in its `kernels/`, command passes as typestate, and
+   compile-time layout checks of shared argument structs.
 2. Metal validation in the merge workflow, and agreement with the CPU
    reference build (PERF-01).
 

@@ -22,7 +22,7 @@ This repository keeps:
    [section 20.3](20-enforcement.md#203-gate-catalog).
 4. The delivery cards: track
    [PE](r2-delivery/README.md#pe-portable-rust-decision-engine-r2-free),
-   PE-01 to PE-15 and the guardrail cards PEG-01 to PEG-10.
+   PE-01 to PE-16 and the guardrail cards PEG-01 to PEG-10.
 5. `engine-docs.lock.json` at the repository root: the commit of
    `docs/engine` this repository was last checked against. The
    `verify-engine-docs-sync` skill fails when an engine-related change here
@@ -49,7 +49,11 @@ Moved to
 
 Moved to
 [design §3](https://github.com/bajor/unpolar-inference/blob/main/docs/engine/design.md#3-repository-layout):
-the workspace, the crate tiers and the `decision-contract` crate (Q1).
+the repository tree, the crate tiers and the `decision-contract` crate
+(Q1). The compute backends and their contract are in
+[backends](https://github.com/bajor/unpolar-inference/blob/main/docs/engine/backends.md),
+and the thin platform layers and theirs in
+[platforms](https://github.com/bajor/unpolar-inference/blob/main/docs/engine/platforms.md).
 
 ## 37.4 Type-level design
 

@@ -35,7 +35,7 @@ before it and
    [section 37.7](../../37-portable-inference-engine.md#377-which-models-the-engine-admits), agreed with
    BYOM-01.
 3. A refined scope for the guardrail cards PEG-01 to PEG-10 and for PE-02
-   to PE-15, each one change in one repository.
+   to PE-16, each one change in one repository.
 
 ## Verification and acceptance
 

@@ -22,7 +22,9 @@ PE-01 refines it.
 
 ## Deliver
 
-1. The coarse C ABI of `ffi` and its header.
+1. The coarse C ABI of `ffi` in `engine/crates/adapters/ffi/`, the Rust
+   side of the Apple platform layer, depending only on `host`, and its
+   header.
 2. A `DecisionEngine` in DecisionKit, `RustRuntime`, over that ABI.
 3. XCFramework slices per build target of section 37.6, each digest in its
    profile, and the runtime value for the Rust engine in the contract.
@@ -32,10 +34,13 @@ PE-01 refines it.
    (section 37.8).
 5. `DecisionContract` and `ModelAdmission` as Swift facades over the
    `decision-contract` crate of PE-15.
+6. The Swift layer replays the host conformance fixtures of PE-16 in
+   DecisionKit's tests. No other platform layer is created.
 
 ## Verification and acceptance
 
 DecisionKit's tests pass with both runtimes. No iOS slice holds a Metal
 symbol (PERF-08). Every exported struct has a layout assertion. The
-committed host message schema equals the generated one. No consumer
+committed host message schema equals the generated one. The Swift layer
+returns the fixtures' results unchanged. No consumer
 changes its pin in this card.

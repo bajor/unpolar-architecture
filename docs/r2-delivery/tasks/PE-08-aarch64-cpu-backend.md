@@ -3,7 +3,7 @@ type: Issue
 id: "PE-08"
 trail: PortableEngine
 repository: github.com/bajor/unpolar-inference
-depends_on: ["PE-06"]
+depends_on: ["PE-16"]
 status: Deferred
 tier: Free
 release: R2
@@ -23,11 +23,13 @@ PE-01 refines it.
 
 ## Deliver
 
-1. The `cpu` backend for aarch64: kernels over read-only mapped weights,
-   chosen at run time by CPU feature, and a thread pool that lives as long
-   as the session.
-2. Differential property tests against `CpuRef` and a test that the item
-   path makes no heap allocation after warm-up.
+1. The `cpu` backend for aarch64 in `engine/crates/backends/cpu/`,
+   implementing the backend contract of PE-16: kernels over read-only
+   mapped weights, chosen at run time by CPU feature, and a thread pool
+   that lives as long as the session.
+2. The backend conformance kit of PE-16 passing, which includes the
+   differential tests against `CpuRef` and the test that the item path
+   makes no heap allocation after warm-up.
 3. A `bench/` measurement on the floor devices against the adopted
    llama.cpp state, with its prediction written first (34.4).
 

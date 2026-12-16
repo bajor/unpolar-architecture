@@ -26,7 +26,11 @@ approval of every engine change and version
 ([ADR-0074](0074-owner-approval-of-decisions-engine-changes-and-releases.md)),
 and answered Q1. Then the owner required that the engine's whole design,
 its decisions and its diagrams live in `unpolar-inference`, as the single
-source of truth, with a verification skill in both repositories.
+source of truth, with a verification skill in both repositories, and that
+the engine be split into modules: one per compute API (Metal, CUDA,
+Vulkan and others) and one thin layer per platform (Apple, Android,
+Windows and others), each behind one contract, with only the Apple layer
+built and the split enforced.
 
 Facts:
 
@@ -70,10 +74,17 @@ Facts:
    (documentation has one home), in
    [section 20.3](../20-enforcement.md#203-gate-catalog); owner approval by
    POL-02 and REL-03 (ADR-0074).
-5. **Delivery [design choice].** Track PE in the
+5. **Modules behind two contracts [user requirement, 2026-12-16].**
+   Every compute backend is its own crate behind the backend contract, and
+   every platform's thin layer its own crate behind the host contract. R2
+   builds the `cpu` and `metal` backends and the Apple layer (DecisionKit
+   over the C ABI); the other backends and layers have a place in the
+   repository and no code. The dependency check of ENG-01 enforces the
+   split.
+6. **Delivery [design choice].** Track PE in the
    [R2 backlog](../r2-delivery/README.md#pe-portable-rust-decision-engine-r2-free):
    PE-01 is the owner's design card; the guardrail cards PEG-01 to PEG-10
-   and PE-12 merge before any engine code; PE-02 to PE-15 build the
+   and PE-12 merge before any engine code; PE-02 to PE-16 build the
    engine. No PE card starts before PE-01 and
    [BYOM-01](../r2-delivery/tasks/BYOM-01-custom-model-verification-architecture.md)
    close.

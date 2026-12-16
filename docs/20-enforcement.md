@@ -267,15 +267,21 @@ that a tool can check ([ADR-0073](adr/0073-r2-portable-rust-decision-engine.md))
 Mechanism: the proposed `make check-engine` in the inference repository,
 included in its R2 `make check` and its merge workflow:
 
-1. Crate tiers: `profile` and `core` declare `#![forbid(unsafe_code)]` and
-   use no OS API; every `unsafe` block elsewhere holds one operation and a
-   `// SAFETY:` comment.
+1. Crate tiers: `profile`, `decision-contract`, `backend-contract` and
+   `core` declare `#![forbid(unsafe_code)]` and use no OS API; every
+   `unsafe` block elsewhere holds one operation and a `// SAFETY:`
+   comment. Dependency directions **[user requirement, 2026-12-16 UTC]**:
+   `core` depends on no backend and no adapter, a backend only on
+   `backend-contract`, an adapter only on `host`, and no backend or
+   adapter on another, so each compute API and each platform stays one
+   module (engine design §3).
 2. The workspace lint table of engine design §9 rule 3 is present and
    unchanged, and no `#[allow]`, `#[expect]` or `#[ignore]` is added (with
    LINT-01).
 3. Miri runs the tests of the pure crates.
-4. Differential property tests run every backend kernel against `CpuRef`
-   over generated shapes, including odd and edge sizes.
+4. Every backend passes the backend conformance kit: differential
+   property tests against `CpuRef` over generated shapes, including odd
+   and edge sizes, within the contract's tolerance table.
 5. Property tests show that the layer meet is commutative, associative,
    idempotent and never wider than an input, and that the R1 profiles
    resolve to their recorded values.
@@ -285,6 +291,8 @@ included in its R2 `make check` and its merge workflow:
    holds a Metal symbol (with PERF-08).
 8. The committed host message schema equals the one generated from the
    engine's request and result types (engine design §8).
+9. Every platform layer replays the host conformance fixtures and returns
+   their results unchanged.
 
 Nightly: Kani proofs for GGUF header and index arithmetic, a time-boxed
 `cargo-fuzz` run over the GGUF reader and the tokenizer, and
@@ -293,7 +301,7 @@ Failure: any failing case, missing result or unavailable required check
 blocks the merge; a nightly failure blocks the next release (REL-02).
 Stage: I; first required in R2, implemented by the guardrail cards
 [PEG-02 to PEG-08](r2-delivery/README.md#pe-portable-rust-decision-engine-r2-free)
-before any engine code, and extended by PE-03 to PE-15.
+before any engine code, and extended by PE-03 to PE-16.
 These checks are planned; this repository runs none of them.
 
 ### ENG-02: guardrail diff check (R2)

@@ -23,8 +23,17 @@ PE-01 refines it. A guardrail card: it lands before any engine code (section 37.
 
 1. A check that `profile`, `decision-contract` and `core` declare `#![forbid(unsafe_code)]` and import no file, network, clock, thread or randomness API.
 2. A check that every `unsafe` block elsewhere holds one operation and a `// SAFETY:` comment.
-3. A dependency-direction check that matches the arrows of section 37.3.
+3. A dependency-direction check that matches the arrows of
+   [engine design §3](https://github.com/bajor/unpolar-inference/blob/main/docs/engine/design.md#3-repository-layout):
+   `core` depends on no backend and no adapter; a backend only on
+   `backend-contract` and its compute API's binding; an adapter only on
+   `host` and its platform's binding; only `backend-registry` names
+   concrete backends; no backend or adapter depends on another.
+4. A check that `cfg(target_os)` and OS APIs appear only in backends,
+   adapters, `host` and `backend-registry`.
 
 ## Verification and acceptance
 
-A seeded `unsafe` block in `core`, a clock call in `profile`, an `unsafe` block without `// SAFETY:` and a dependency from `core` to `host` each fail `make check-engine` locally and in the merge workflow.
+A seeded `unsafe` block in `core`, a clock call in `profile`, an `unsafe` block without `// SAFETY:` a dependency from `core` to `host`, from `core` to a backend, from one
+backend to another and from an adapter to `core`, and a `cfg(target_os)`
+in `profile` each fail `make check-engine` locally and in the merge workflow.

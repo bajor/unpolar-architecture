@@ -21,8 +21,9 @@ PE-01 refines it.
 
 ## Deliver
 
-1. The sealed element types and memory spaces, and the newtypes for
-   indices, offsets and counts, in `core`.
+1. The sealed element types and memory spaces in the pure crate
+   `backend-contract`, which `core` and every backend share, and the
+   newtypes for indices, offsets and counts in `core`.
 2. A GGUF reader over mapped bytes: metadata and the tensor index, with
    checked arithmetic and no copy of tensor data.
 3. A fuzz target, Kani harnesses for header and index arithmetic, and Miri

@@ -21,8 +21,9 @@ pure crates portable.
 
 ## Deliver
 
-1. A merge-workflow job that builds and tests `profile` and `core`,
-   including `CpuRef`, on a non-Apple host, and compiles them for
+1. A merge-workflow job that builds and tests `profile`,
+   `decision-contract`, `backend-contract` and `core`, including `CpuRef`,
+   on a non-Apple host, and compiles them for
    `wasm32-unknown-unknown` and `aarch64-linux-android`.
 
 ## Verification and acceptance

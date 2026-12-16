@@ -20,9 +20,9 @@ PE-01 refines it.
 
 ## Deliver
 
-1. The `Backend` trait and the forward pass of the pico architecture
-   family (embeddings, Gated DeltaNet, attention, norms, readout), written
-   once and generic over `Backend`.
+1. The op vocabulary trait `Ops` and the forward pass of the pico
+   architecture family (embeddings, Gated DeltaNet, attention, norms,
+   readout), written once and generic over `Ops`.
 2. `CpuRef`: an `f32` interpreter that cannot fail, built one layer at a
    time against the llama.cpp reference build.
 

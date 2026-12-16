@@ -23,7 +23,7 @@ Under [ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-ex
 - **Track DTI (`DTI-01`..`DTI-03`) & Core ML / ANE (`MLState`) fallback (`ANE-01`):** deterministic free inference on each device ([ADR-0061](../adr/0061-deterministic-inference-in-r2.md)) and an optional Core ML / ANE (`MLState`) fallback backend behind unchanged `DecisionEngine` / `InferencePort` ([ADR-0072](../adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md)), both explicitly deferred to R2 (post-June 2027).
 - **Track D (`D-01`..`D-02`):** publishing bundled artifacts on Hugging Face
   and linking them from the website.
-- **Track PE (`PE-01`..`PE-15`, guardrails `PEG-01`..`PEG-10`):** the
+- **Track PE (`PE-01`..`PE-16`, guardrails `PEG-01`..`PEG-10`):** the
   portable Rust decision engine in
   `github.com/bajor/unpolar-inference`, configured by target profiles and
   shipped for Safari on macOS and iOS/iPadOS only
@@ -140,7 +140,7 @@ owner approval before any R2 implementation track runs. Once `BYOM-01` closes:
   (reconciling the deferred collection cards and free opt-in CloudKit capture
   sync + local self-export), `DTI-01`..`DTI-03` (deterministic inference),
   imported site documents (`080`–`082a`), Track D (`D-01`..`D-02`, waiting
-  on `L0-08`'s publication helper) and Track PE (`PE-02`..`PE-15` and
+  on `L0-08`'s publication helper) and Track PE (`PE-02`..`PE-16` and
   `PEG-01`..`PEG-10`, which also wait for their design card `PE-01`).
 - **R3 Premium managed training (`P2-01`) and open-source training loops (`L0`..`L5`):**
   all paid Premium product features move to **R3 or later** (`P2-01` runs in R3
@@ -200,7 +200,7 @@ product-side measurement records live under `performance/measurements/` (not
 | BYOM (Free R2, blocker) | BYOM-01 (hard R2 blocker), BYOM-02 to BYOM-05 (+ 077) | `github.com/bajor/unpolar-architecture` (BYOM-01), `github.com/bajor/unpolar-inference` (BYOM-02/03), `github.com/bajor/unpolar` (BYOM-04/05, 077); free R2 work |
 | Collection (Free R2) | COL-01 to COL-03 and reconciled deferred collection cards | `github.com/bajor/unpolar` (Apache-2.0); free opt-in collection, private iCloud capture sync and local self-export |
 | Determinism (Free R2) | DTI-01 to DTI-03 | `github.com/bajor/unpolar-inference` for characterization and the engine; `github.com/bajor/unpolar` for product integration; free R2 work |
-| Portable engine (Free R2) | PE-01 (owner design card), PEG-01 to PEG-10 (guardrails; PEG-01 owner-gated), PE-02 to PE-15 | `github.com/bajor/unpolar-architecture` (PE-01), `github.com/bajor/unpolar-inference` (PEG-01 to PEG-10, PE-02 to PE-15); PE-12 publishes to `github.com/bajor/unpolar-performance` |
+| Portable engine (Free R2) | PE-01 (owner design card), PEG-01 to PEG-10 (guardrails; PEG-01 owner-gated), PE-02 to PE-16 | `github.com/bajor/unpolar-architecture` (PE-01), `github.com/bajor/unpolar-inference` (PEG-01 to PEG-10, PE-02 to PE-16); PE-12 publishes to `github.com/bajor/unpolar-performance` |
 | Premium (R3+) | P2-01 and managed cloud training integration | `github.com/bajor/unpolar-premium`; deferred to R3 or later; builds on free R2 public collection/export contracts for provider upload, managed training and model history |
 | L0 | L0-01 to L0-09 | `github.com/bajor/unpolar-training`. In `github.com/bajor/unpolar`: L0-02 reconciles product/redaction tests; in `unpolar-architecture`: L0-06 writes a measurement record and updates section 18 (`unpolar` refreshes `architecture.lock.json`) |
 | L1 | L1-01 to L1-05 | `github.com/bajor/unpolar-training`. In `unpolar-architecture`: L1-04 writes a measurement record and updates section 18 (`unpolar` refreshes `architecture.lock.json`) |
@@ -231,7 +231,7 @@ Legend: --> must merge before. Inline X-bdd specs run directly inside X PR.
 
 Not drawn: L0-02 waits for reconciled 027; R2 imported sites (080..082a) wait
 for BYOM-01. Card 071 stays in R1 inference; it creates no training repo.
-Track PE (PE-01..PE-15, PEG-01..PEG-10) is drawn in its own section below.
+Track PE (PE-01..PE-16, PEG-01..PEG-10) is drawn in its own section below.
 ```
 
 ### BYOM. Custom non-basal model verification and import (R2 Free — Blocker first)
@@ -310,9 +310,10 @@ Legend: A --> B  A must merge before B.
 [PE-03], [BYOM-02] --> [PE-15]
 [PE-04] --> [PE-05], [PE-13]
 [PE-04], [PE-05] --> [PE-06]
-[PE-03], [PE-06], [PE-15], [BYOM-02] --> [PE-07]
+[PE-06] --> [PE-16]                       backend and host contracts
+[PE-03], [PE-06], [PE-15], [PE-16], [BYOM-02] --> [PE-07]
 [PE-07] --> [PE-14]
-[PE-06] --> [PE-08] --> [PE-10]
+[PE-16] --> [PE-08] --> [PE-10]
 [PE-07], [PE-08], [PE-15] --> [PE-09]
 [PE-09], [PE-10] --> [PE-11]
 ```
@@ -343,6 +344,7 @@ Legend: A --> B  A must merge before B.
 - [PE-13 Portability check of the pure crates](tasks/PE-13-portability-check-of-pure-crates.md)
 - [PE-14 Model compatibility check skill for agents](tasks/PE-14-model-compatibility-check-skill.md)
 - [PE-15 Decision contract and model admission as one versioned module](tasks/PE-15-decision-contract-module.md)
+- [PE-16 The backend contract and the host contract, with their conformance kits](tasks/PE-16-backend-and-host-contracts.md)
 
 **Later targets (outlines, not cards).** Each becomes cards only when the
 owner adds the target
