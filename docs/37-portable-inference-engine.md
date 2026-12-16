@@ -40,6 +40,25 @@ plugins, consent, settings and presentation. They integrate a browser and
 an operating system; they do not infer. Porting them is a product decision
 for a later release **[design choice]**.
 
+**WebExtensions first [user requirement, 2026-12-16 UTC].** Every
+browser-facing part assumes the standard WebExtensions API, the extension
+API that Chrome, Edge, Firefox and Safari share. R1's extension already is
+one: Manifest V3, a nonpersistent background script and
+`browser.runtime.sendNativeMessage`
+([section 6](06-plugin-architecture.md#official-platform-constraints))
+**[verified in this repository]**. So:
+
+1. The engine's requests and results have one host message schema, used
+   by every WebExtensions host (37.8; ENG-01).
+2. The extension reaches Safari-only APIs from one adapter, so another
+   browser replaces that adapter, not the extension **[guidance until a
+   product card adds a check]**.
+3. A new browser needs a host adapter and its layers (37.10), never a
+   second engine API.
+
+Shipping another browser stays the owner's decision; designing for it is
+the default.
+
 What the engine is not: a general language-model runtime. unpolar's work
 is one batch-1 prefill of an item's state, a copy of that state per
 question, and a read of the option codes' logits. Nothing is generated
@@ -82,7 +101,10 @@ Legend: A --> B  crate A may depend on crate B.
 unpolar-inference/
   contract/             profiles, target layers, VERSION (protected)
   engine/               Rust workspace (from PE-02)
-    profile   [pure]    target layers, narrowing, admission rules
+    profile   [pure]    target layers, narrowing
+    decision-contract
+              [pure]    decision contract and model admission rules,
+                        one module versioned by contract/VERSION (Q1)
     core      [pure]    types, GGUF reader, tokenizer, graph, readout,
                         Backend trait, CpuRef, StaticPlanner
     cpu       [mech]    aarch64 kernels; later x86-64
@@ -93,9 +115,11 @@ unpolar-inference/
   bench/, decisions     device harness and CLI
 
   ffi --> host --> cpu, metal --> core --> profile
+  ffi --> decision-contract --> profile
 ```
 
-1. `profile` and `core` are pure: `#![forbid(unsafe_code)]`, and no file,
+1. `profile`, `decision-contract` and `core` are pure:
+   `#![forbid(unsafe_code)]`, and no file,
    network, clock, thread or randomness API. They compile for every target
    the engine names, including `wasm32-unknown-unknown` (PE-13). They are
    the functional core; everything that touches the OS is the shell.
@@ -106,6 +130,11 @@ unpolar-inference/
    directly (37.8).
 4. A new architecture family, quantization or backend is a reviewed engine
    change, never a configuration value (37.7).
+5. **[user requirement, 2026-12-16 UTC, Q1]** The decision contract and
+   model admission stay apart from the engine itself, in one versioned
+   module: the crate `decision-contract` depends on no engine crate, and
+   `DecisionContract` and `ModelAdmission` in Swift become facades over it
+   with their public API unchanged (PE-15).
 
 ## 37.4 Type-level design
 
@@ -305,6 +334,13 @@ Adding a family, for example another transformer layout, is an engine
 change: a graph builder, `CpuRef` parity, fixtures and a `contract/VERSION`
 raise. It reaches devices only in a new release (REL-02).
 
+**Checking a model before using it [user requirement, 2026-12-16 UTC].**
+An agent or a user who wants to know whether a model will run asks the
+engine, not a document. The skill of card PE-14 takes a GGUF file and a
+profile, runs `admit` with the build's capability manifest, and prints the
+admitted plan or the refusal with its rule and number; an optional second
+step runs the device probe. The inference repository's README names it.
+
 The seven criteria classes of section 36.2 map onto these inputs: memory
 and file size onto the profile and the planner, format and load mode onto
 the capability manifest, context and decision semantics onto the model
@@ -327,6 +363,14 @@ close, and report statistics. Each host adds a thin adapter:
 | Android | An Android app; Firefox for Android extensions have no native messaging **[assumption]** | Kotlin over JNI when an app hosts the engine; otherwise the WebAssembly build | Outline |
 | A browser without a native host | The extension's own script or worker | `wasm-bindgen` with generated TypeScript declarations | Outline |
 
+Every host speaks one host message schema: the engine's request and
+result types, generated from the Rust types and committed under
+`contract/` (PE-09; ENG-01 checks that the two agree). The Safari handler
+forwards these messages from `browser.runtime.sendNativeMessage`; a native
+messaging host would read the same messages on stdin; the WebAssembly
+build would take them as JavaScript objects. This is how the
+WebExtensions-first rule of 37.1 reaches the engine.
+
 So R2 needs one binding, Swift. TypeScript appears only as generated
 message types or WebAssembly declarations. Java is not needed, because
 Kotlin covers an Android app. C# is not needed, because the Windows host
@@ -345,10 +389,13 @@ portable GPU path replaces per-platform kernels is open (37.12, Q3).
 
 ## 37.9 Guardrails for AI agents
 
-**[design choice]** Agents write most of this engine. These rules make a
-wrong change fail to build or fail a gate. PE-02 writes them into the
-inference repository's `AGENTS.md`, its workspace manifest and its
-verification skill. Gate ENG-01 enforces the mechanical ones
+**[design choice; rules 9, 11, 12 and 13: user requirement, 2026-12-16
+UTC]** Agents write most of this engine, and every engine PR waits for
+the owner's approval (rule 13). These rules make a wrong change fail to
+build or fail a gate before the owner reads it. Each rule is its own card
+(the table after the list), and all of them merge before the first
+implementation card. PE-02 writes the rules into the inference
+repository's `AGENTS.md`. Gate ENG-01 enforces the mechanical ones
 ([section 20.3](20-enforcement.md#eng-01-portable-engine-r2)); the gate
 that holds each rule is named after it.
 
@@ -392,13 +439,52 @@ that holds each rule is named after it.
    chunk boundaries and no thread split that depends on timing, so the
    Rust engine passes [section 35](35-deterministic-inference.md) without
    rework.
-9. **Before and after on every commit (HIST-01, PERF-12).** Every merged
-   engine commit records M1 to M3
-   ([section 34.2](34-inference-optimization.md#342-metrics)) for its
-   parent and for itself on the floor devices, and publishes the delta to
-   `github.com/bajor/unpolar-performance` (PE-12).
-10. **Report what was not verified [guidance].** A check that could not
-    run is named in the handoff and never reported as passing.
+9. **An entry for every merge (HIST-01, PERF-12).** Every merge to
+   `main` leaves one entry in `github.com/bajor/unpolar-performance`
+   (PE-12). An engine merge records M1 to M3
+   ([section 34.2](34-inference-optimization.md#342-metrics)) and the peak
+   for its parent and for itself on the floor devices; any other merge
+   records that no engine path changed, with no number.
+10. **Report what was not verified (ENG-02).** A check that could not run
+    is named in the handoff and never reported as passing.
+11. **Never weaken a guardrail; a check catches it (ENG-02).** No agent
+    raises a cap, widens a layer, silences or removes a lint, ignores or
+    deletes a test, edits a golden file or relaxes a gate to get green.
+    The `verify-engine-guardrails` skill diffs every change against its
+    merge base, runs before every push and in the merge workflow, and
+    fails on each of these patterns.
+12. **No performance regression on a required configuration (ENG-03).**
+    Each required configuration (a shipped profile on its floor device)
+    has performance tests that pass before the merge. No metric gets worse
+    than the merge base by more than that configuration's measured noise
+    band, not even to add a model, a target or a feature.
+13. **The owner approves (POL-02, REL-03).** Every engine PR waits on a
+    protected environment until the owner approves that run, and so does
+    every published version
+    ([ADR-0074](adr/0074-owner-approval-of-decisions-engine-changes-and-releases.md)).
+    An agent opens the PR, reports its checks and stops.
+
+**[user requirement, 2026-12-16 UTC]** One card per rule, all before
+implementation:
+
+| Rule | Card | Gate |
+|---|---|---|
+| 1. Nothing before approval | The task graph (PE-01, BYOM-01) and PEG-01 | POL-01, POL-02 |
+| 2. Crate tiers | PEG-02 | ENG-01, PURE-01 |
+| 3. Workspace lints | PEG-03 | LINT-01, ENG-01 |
+| 4. Closed vocabularies | PEG-04 | MODEL-08 |
+| 5. No number without a record | PEG-05 | BUDGET-03, ENG-01 |
+| 6. Tests by change type | PEG-06 | ENG-01, PROP-01 |
+| 7. Banned constructs | PEG-07 | ENG-01, LIC-01, OSS-01 |
+| 8. Determinism | PEG-08 | DEC-03 |
+| 9. An entry for every merge | PE-12 | HIST-01, PERF-12 |
+| 10, 11. Report and never weaken | PEG-09 | ENG-02 |
+| 12. No performance regression | PEG-10 | ENG-03 |
+| 13. The owner approves | PEG-01 | POL-02, REL-03 |
+
+The first implementation cards, PE-03 and PE-04, depend on PEG-01, PEG-09
+and PEG-10, which depend on the others, so no engine code lands before
+every guardrail holds.
 
 ## 37.10 Adding an OS or a browser
 
@@ -428,13 +514,18 @@ Legend: | v  then. Each phase closes before the next starts.
 R1 (until June 2027)   llama.cpp b12110 only; section 34; Gate G1
   |
   v
-PE-01 to PE-03         design, guardrails, profiles; no runtime change
+PE-01, PE-02           design, empty workspace, the agents' rulebook
   |
   v
-PE-04 to PE-08, PE-13  Rust engine in bench/ and decisions check only;
+PEG-01 to PEG-10,      one card per guardrail, the performance baseline
+PE-12                  and owner approval; no engine code
+  |
+  v
+PE-03 to PE-08, PE-13, Rust engine in bench/ and decisions check only;
+PE-15
   |                    parity with the llama.cpp reference build
   v
-PE-09 to PE-12         ships behind DecisionEngine as a second runtime;
+PE-09 to PE-11, PE-14  ships behind DecisionEngine as a second runtime;
   |                    the owner switches each profile's default after
   |                    qualification
   v
@@ -462,12 +553,12 @@ Later (outline)        the owner retires llama.cpp from shipped slices;
 
 ## 37.12 Open questions
 
-PE-01 records the owner's answer to each. The proposed default is a
+PE-01 records the owner's answer to each still open. The proposed default is a
 **[design choice]**, not a decision.
 
 | # | Question | Proposed default |
 |---|---|---|
-| Q1 | Do `DecisionContract` and `ModelAdmission` move to Rust (one implementation for every platform, Swift reaches them through the binding) or stay in Swift until a second platform needs them? | Stay in Swift; `admit` in Rust covers engine facts only |
+| Q1 | Do `DecisionContract` and `ModelAdmission` move to Rust (one implementation for every platform, Swift reaches them through the binding) or stay in Swift until a second platform needs them? | **Answered by the owner, 2026-12-16 UTC:** separate from the engine itself, in one versioned module: the crate `decision-contract` (37.3 rule 5, PE-15) |
 | Q2 | Binding generator: uniffi, or `cbindgen` with a hand-written Swift wrapper? | `cbindgen` and a hand-written wrapper, the smaller dependency |
 | Q3 | macOS GPU: native MSL kernels, or one portable path such as `wgpu` with WGSL? | Native MSL; a portable path is measured when a second GPU platform arrives |
 | Q4 | Weight formats: GGUF only, or also safetensors? | GGUF only, as in R1 |
@@ -476,6 +567,7 @@ PE-01 records the owner's answer to each. The proposed default is a
 | Q7 | If G1 chooses Branch B, is its prototype written in C or in Rust? | C, as section 34.6 states |
 | Q8 | Is `core` `no_std` with `alloc`? | `std`; `no_std` only if a target needs it |
 | Q9 | Which non-Apple target comes first after R2? | None scheduled |
+| Q12 | How wide is each required configuration's noise band for ENG-03? | The run-to-run spread PE-12 measures on each floor device; no number until measured |
 
 ## 37.13 Risks
 
@@ -485,15 +577,16 @@ PE-01 records the owner's answer to each. The proposed default is a
 | Hand-written kernels are slower than llama.cpp's | No speed gain | The adoption rule of 34.4: a default switches only when M1 or M2 improves and nothing regresses |
 | Parity drifts where llama.cpp treats an architecture specially (Gated DeltaNet) | MODEL-05 failures | `CpuRef` first, golden readouts against the reference build, one layer at a time |
 | Portability stays untested until a second platform ships | Apple assumptions leak into `core` | PE-13 builds and tests the pure crates on a non-Apple target in CI |
-| An agent widens a limit to pass a gate | An unqualified model is admitted | Narrow-only layers, protected `contract/**`, caps changed by the owner only |
+| An agent widens a limit to pass a gate | An unqualified model is admitted | Narrow-only layers, protected `contract/**`, caps changed by the owner only, and the guardrail diff check (ENG-02) |
+| Owner approval of every engine PR and version slows delivery | Fewer merges per week | Small cards, gates green before the owner reads, one approval per pushed commit (ADR-0074) |
 
 ## 37.14 Acceptance of this design
 
 PE-01 closes when:
 
-1. The owner has answered Q1 to Q9, and the answers are recorded here and
-   in ADR-0073.
+1. The owner has answered Q2 to Q9 and Q12 (Q1 is answered), and the
+   answers are recorded here and in ADR-0073.
 2. Section 36 and this section agree on the admission inputs (BYOM-01).
-3. Every PE card fits one change in one repository, and the R2 task graph
-   has no cycle.
+3. Every PE and PEG card fits one change in one repository, every rule of
+   37.9 has its card, and the R2 task graph has no cycle.
 4. `verify-unpolar-architecture` passes on the final tree.

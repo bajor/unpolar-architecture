@@ -32,6 +32,19 @@ imperative shell. The owner also asked how the constraints of each OS and
 OS version are configured, whether there is a binary per platform or per
 OS version, and how the models the engine may use are constrained.
 
+**[user requirement, 2026-12-16 UTC, iPad review of the first version of
+this ADR]** The owner asked that the design always assume the shared
+WebExtensions API; that every guardrail become its own R2 card before any
+implementation; that a verification skill catch agents who weaken a
+guardrail, run before every push; that every required configuration have
+performance tests that pass before the merge, with no degradation allowed
+to add anything; that every merge leave an entry with performance metrics
+in `github.com/bajor/unpolar-performance`; that a skill tell agents
+whether a model will work with the engine; that engine PRs and every
+released version wait for the owner's approval; and answered Q1: the
+decision contract and model admission stay apart from the engine itself,
+in one versioned module.
+
 Facts:
 
 1. R1's engine is llama.cpp `b12110`, not Ollama: `BasalRuntime` in Swift
@@ -90,20 +103,51 @@ Facts:
    ([section 37.8](../37-portable-inference-engine.md#378-bindings-and-hosts)).
 7. **Shipped scope in R2 [user requirement].** Safari on macOS and on
    iOS/iPadOS only. Other targets are outlines.
-8. **Agent guardrails and a gate [design choice].** The rules of
+8. **Agent guardrails, one card each, before any engine code [user
+   requirement, 2026-12-16].** Each rule of
    [section 37.9](../37-portable-inference-engine.md#379-guardrails-for-ai-agents)
-   hold in the inference repository from card PE-02, and gate ENG-01
-   enforces the mechanical ones
-   ([section 20.3](../20-enforcement.md#eng-01-portable-engine-r2)).
-9. **Performance before and after [user requirement, 2026-12-15].** Every
-   merged engine commit publishes its before-and-after metrics to
-   `github.com/bajor/unpolar-performance` (card PE-12).
-10. **Delivery [design choice].** Track PE, cards PE-01 to PE-13, in the
+   is its own card, PEG-01 to PEG-10 and PE-12, and the first
+   implementation cards depend on all of them. Gate ENG-01 enforces the
+   mechanical rules
+   ([section 20.3](../20-enforcement.md#eng-01-portable-engine-r2)), and
+   gate ENG-02 runs the `verify-engine-guardrails` skill before every push
+   and in the merge workflow to catch a weakened guardrail
+   ([ENG-02](../20-enforcement.md#eng-02-guardrail-diff-check-r2)).
+9. **Performance [user requirements, 2026-12-15 and 2026-12-16].** Every
+   merge to `main` leaves one entry in
+   `github.com/bajor/unpolar-performance`, with measured before-and-after
+   metrics when it changes the engine (PE-12). Before the merge, every
+   required configuration's performance tests pass, and no metric gets
+   worse than the merge base by more than its measured noise band, not
+   even to add a model, a target or a feature
+   ([ENG-03](../20-enforcement.md#eng-03-no-performance-regression-before-merge-r2),
+   PEG-10).
+10. **Delivery [design choice].** Track PE, cards PE-01 to PE-15 and the
+    guardrail cards PEG-01 to PEG-10, in the
     [R2 backlog](../r2-delivery/README.md#pe-portable-rust-decision-engine-r2-free).
     PE-01 is a design card the owner approves. No PE implementation card
     starts before PE-01 and
     [BYOM-01](../r2-delivery/tasks/BYOM-01-custom-model-verification-architecture.md)
-    close.
+    close, and none before the guardrail cards.
+11. **WebExtensions first [user requirement, 2026-12-16].** Every
+    browser-facing part assumes the WebExtensions API that Chrome, Edge,
+    Firefox and Safari share. The engine has one host message schema that
+    every WebExtensions host uses
+    ([section 37.1](../37-portable-inference-engine.md#371-scope),
+    [section 37.8](../37-portable-inference-engine.md#378-bindings-and-hosts)).
+12. **The decision contract is one versioned module, apart from the
+    engine [user requirement, 2026-12-16, Q1].** The crate
+    `decision-contract` holds the decision contract and model admission
+    rules, versioned by `contract/VERSION` and depending on no engine crate;
+    the Swift `DecisionContract` and `ModelAdmission` become facades over
+    it (PE-15).
+13. **A model compatibility skill [user requirement, 2026-12-16].** Agents
+    check whether a model will run on a profile with a skill that runs
+    `admit`, named in the inference repository's README (PE-14).
+14. **The owner approves every engine PR and every version [user
+    requirement, 2026-12-16].** Gates POL-02 and REL-03 of
+    [ADR-0074](0074-owner-approval-of-decisions-engine-changes-and-releases.md)
+    (PEG-01).
 
 Rejected:
 
@@ -124,6 +168,9 @@ Rejected:
 - **C, C++, Zig, Swift, OCaml or Haskell for the portable engine.** The
   reasons are in
   [section 37.2](../37-portable-inference-engine.md#372-why-rust).
+- **All guardrails in one card (the first version's PE-02).** The owner
+  asked for one card per rule, so each guardrail is built, seeded with a
+  violation and verified on its own.
 - **Making only llama.cpp's build portable.** llama.cpp already runs on
   many platforms, but the owner chose an engine whose types, limits and
   readout the project owns. llama.cpp stays as the reference build and the
@@ -134,7 +181,8 @@ Rejected:
 - ADR-0037: the inference repository holds Swift and Rust. DecisionKit is
   the Swift facade over two runtimes, and `contract/` gains target layers
   and generated capability manifests.
-- Section 20 gains gate ENG-01, first required in R2 with stage I. FMT-01,
+- Section 20 gains gates ENG-01, ENG-02 and ENG-03, first required in R2
+  with stage I; ADR-0074 adds POL-02 and REL-03. FMT-01,
   LINT-01, TYPE-01, PURE-01, TEST-01, PROP-01, MUT-01, LIC-01 and OSS-01
   apply to the Rust workspace through Cargo tools
   ([section 20.8](../20-enforcement.md#208-the-inference-repository)).
@@ -147,7 +195,7 @@ Rejected:
 
 ## Verification
 
-Gate ENG-01 and the existing PERF-01, PERF-08, PERF-11, MODEL-05,
+Gates ENG-01, ENG-02, ENG-03, POL-02 and REL-03 and the existing PERF-01, PERF-08, PERF-11, MODEL-05,
 MODEL-08, DEC-03, BUDGET-03 and REL-02 in
 [section 20](../20-enforcement.md#203-gate-catalog). Specification:
 [section 37](../37-portable-inference-engine.md). Delivery: track PE of

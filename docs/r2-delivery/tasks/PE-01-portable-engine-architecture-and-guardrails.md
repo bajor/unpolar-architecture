@@ -28,12 +28,14 @@ before it and
 ## Deliver
 
 1. The owner's answers to the open questions of
-   [section 37.12](../../37-portable-inference-engine.md#3712-open-questions), recorded in section 37 and
-   ADR-0073.
+   [section 37.12](../../37-portable-inference-engine.md#3712-open-questions)
+   that are still open (Q1 was answered on 2026-12-16), recorded in
+   section 37 and ADR-0073.
 2. One set of admission inputs shared by section 36 and
    [section 37.7](../../37-portable-inference-engine.md#377-which-models-the-engine-admits), agreed with
    BYOM-01.
-3. A refined scope for PE-02 to PE-13, each one change in one repository.
+3. A refined scope for the guardrail cards PEG-01 to PEG-10 and for PE-02
+   to PE-15, each one change in one repository.
 
 ## Verification and acceptance
 

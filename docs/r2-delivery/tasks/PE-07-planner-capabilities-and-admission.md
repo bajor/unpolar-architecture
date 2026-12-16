@@ -3,7 +3,7 @@ type: Issue
 id: "PE-07"
 trail: PortableEngine
 repository: github.com/bajor/unpolar-inference
-depends_on: ["PE-03", "PE-06", "BYOM-02"]
+depends_on: ["PE-03", "PE-06", "PE-15", "BYOM-02"]
 status: Deferred
 tier: Free
 release: R2

@@ -3,7 +3,7 @@ type: Issue
 id: "PE-09"
 trail: PortableEngine
 repository: github.com/bajor/unpolar-inference
-depends_on: ["PE-07", "PE-08"]
+depends_on: ["PE-07", "PE-08", "PE-15"]
 status: Deferred
 tier: Free
 release: R2
@@ -26,9 +26,16 @@ PE-01 refines it.
 2. A `DecisionEngine` in DecisionKit, `RustRuntime`, over that ABI.
 3. XCFramework slices per build target of section 37.6, each digest in its
    profile, and the runtime value for the Rust engine in the contract.
+4. One host message schema for engine requests and results, generated
+   from the Rust types, that every WebExtensions host uses: the Safari
+   handler today, a native messaging host or the WebAssembly build later
+   (section 37.8).
+5. `DecisionContract` and `ModelAdmission` as Swift facades over the
+   `decision-contract` crate of PE-15.
 
 ## Verification and acceptance
 
 DecisionKit's tests pass with both runtimes. No iOS slice holds a Metal
-symbol (PERF-08). Every exported struct has a layout assertion. No
-consumer changes its pin in this card.
+symbol (PERF-08). Every exported struct has a layout assertion. The
+committed host message schema equals the generated one. No consumer
+changes its pin in this card.
