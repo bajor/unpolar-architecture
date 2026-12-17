@@ -1,19 +1,19 @@
 # R1 Session Handoff
 
 <!-- handoff-state
-state: idle
+state: blocked
 updated_at_utc: 2026-12-17
-active_task: null
-active_repo: null
-active_branch: null
+active_task: "066i"
+active_repo: "github.com/bajor/unpolar-inference"
+active_branch: "r1/066i-verify-performance-sync"
 last_completed: "066c"
 -->
 
 ## Current Status
 
-- **State:** `idle` — `066c` (*Create the inference repository and its pipeline*, [066c](tasks/066c-inference-repository.md) with inline [066c-bdd](tasks/066c-bdd-inference-repository.md)) is merged on `github.com/bajor/unpolar-inference` `main` (`26fdb87e1a49835f5a3201255a69d217122d6f1b`).
+- **State:** `blocked` — `066i` (*Pre-push performance-sync verification skill (`verify-performance-sync`) for the inference repository*, [066i](tasks/066i-inference-performance-sync-skill.md)) is implemented, verified, and passed independent fresh-session review (`VERDICT: PASS`, `0` open findings) on `github.com/bajor/unpolar-inference` branch `r1/066i-verify-performance-sync` (`fc9e114aaef401136a13802154b864ebae89402b`, Trail `#76` <https://entire.com/gh/bajor/-/trails/76/changes/unpolar-inference/7>, PR `#7` <https://github.com/bajor/unpolar-inference/pull/7>), waiting solely on human maintainer `bajor` approval for GitHub Environment `protected-paths` (`POL-01`/`SKL-02`) on CI run <https://github.com/bajor/unpolar-inference/actions/runs/50170167339>.
 - **Completed R1 implementation cards:** `30` `Done` (`M01`, `M02`, `M03`, `M04`, `M05`, `M06`, `P00`, `P00a`, `P00b` [historical, superseded by `M02`], `P01a`, `P01`, `P02`, `P03`, `P03a`, `P03c`, `P03d`, `P03e`, `P07`, `P08`, `P09`, `P10`, `P14`, `P15`, `P16`, `001`, `003`, `007`, `017a`, `018`, `066c`), `90` `Planned`, `98` `Merged` (94 inline `-bdd` specs + 4 merged redirects `006`/`014`/`024`/`026b`), `61` `Deferred` for R2+ (including `PERF-R2-01`), `16` `Withdrawn`.
-- **Immediate priority:** Pick the next ready R1 card (`066i`, `066k`, `066l`, `066d`, `066g`, `015`, or `owner_gate: true` cards `005` / `036a`).
+- **Immediate priority:** Approve `protected-paths` deployment on <https://github.com/bajor/unpolar-inference/actions/runs/50170167339>, then merge Trail `#76` (`unpolar-inference/7`) and mark `066i` `Done`.
 
 ## Last Completed Ticket
 
@@ -32,14 +32,18 @@ last_completed: "066c"
 
 ## Unfinished Work
 
-- None.
+- **`066i` awaiting `protected-paths` approval and merge (`github.com/bajor/unpolar-inference`):**
+  - Branch: `r1/066i-verify-performance-sync`, exact HEAD `fc9e114aaef401136a13802154b864ebae89402b`.
+  - Trail / PR: Trail `#76` (<https://entire.com/gh/bajor/-/trails/76/changes/unpolar-inference/7>), PR `#7` (<https://github.com/bajor/unpolar-inference/pull/7>).
+  - Verification completed on exact HEAD: `make check` & `.githooks/pre-push` PASS (`68/68` Python 3.14 tests [`54` `066i` + `14` `066c`/`M05`], `54/54` `066i` tests on macOS system `/usr/bin/python3` 3.9.6, `26/26` Swift Testing cases, `ruff` 0 errors, `pyright` 0 errors, both `066i` seeded deviations verified failing, `verify_performance_sync.py all --branch-safe` PASS); all 4 automated GitHub Actions CI jobs on <https://github.com/bajor/unpolar-inference/actions/runs/50170167339> (`plan affected checks`, `make check-fast-portable`, `policy gate`, `HYG-01`) **success**; final fresh-session `claude -p` audit returned **`VERDICT: PASS`** with `0` open findings (`19` findings across 5 rounds resolved).
+  - Remaining after owner approval: wait for `ci-gate` green on `50170167339`, merge via `entire trail merge 76 --project gh/bajor --json`, verify post-merge `main` push CI passes, mark `066i` `status: Done` in `unpolar-architecture`, and return `HANDOFF.md` to `state: idle`.
 - **Recommended owner action:** Run the early owner TestFlight canary (`33.12`) to confirm `UIRequiredDeviceCapabilities = [iphone-performance-gaming-tier]` installs cleanly on `iPad Air M3` ahead of `P17`'s mandatory release gate ([ADR-0026](../adr/0026-app-store-device-restriction.md)).
 - **Pre-`072m` qualification note:** Before implementing `072m`, qualify on macOS 26 whether a sandboxed Safari Web Extension (`.appex`) can establish `NSXPCConnection` directly to an XPC service embedded inside the containing app's `Contents/XPCServices/` or whether `SMAppService` / Mach service lookup is required across the `.appex` sandbox boundary.
 - **Post-merge `unpolar-performance` sync note:** `../unpolar-performance` still has pre-existing local edits (`M .agents/skills/refresh-limits/SKILL.md`, `M AGENTS.md`), and `../unpolar-architecture` has pre-existing local edits (`M .agents/skills/implement-next-r1-ticket/SKILL.md`, `M docs/r1-delivery/agent-protocol.md`). Once `../unpolar-performance` is clean, run `refresh-limits` to sync `ADR-0073`, `PERF-R2-01`, and seed `source_commits.unpolar` (`8b0e7b16...`).
 
 ## Blockers
 
-- None.
+- **Maintainer approval required (`POL-01` / `SKL-02`) for `066i`:** Approve the pending `protected-paths` environment deployment (`bajor`) on GitHub Actions run <https://github.com/bajor/unpolar-inference/actions/runs/50170167339> (PR `#7` <https://github.com/bajor/unpolar-inference/pull/7>, Trail `#76` <https://entire.com/gh/bajor/-/trails/76/changes/unpolar-inference/7>) because `066i` creates `.agents/skills/verify-performance-sync/**` and updates `AGENTS.md`, `.githooks/pre-push`, and `tools/tests/test_066i_performance_sync_skill.py`. Once approved and `ci-gate` passes, resume `066i` to merge Trail `#76` and mark the card `Done`.
 
 ## Owner External Prerequisites
 
