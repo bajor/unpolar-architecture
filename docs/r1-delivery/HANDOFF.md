@@ -1,19 +1,19 @@
 # R1 Session Handoff
 
 <!-- handoff-state
-state: idle
+state: blocked
 updated_at_utc: 2026-12-17
-active_task: null
-active_repo: null
-active_branch: null
+active_task: "P10"
+active_repo: "github.com/bajor/unpolar"
+active_branch: "r1/p10-per-app-ux-verification"
 last_completed: "P03c"
 -->
 
 ## Current Status
 
-- **State:** `idle` — `P03c` (*Performance report skill for the product repository*, [P03c](tasks/P03c-product-performance-report-skill.md) with inline [P03c-bdd](tasks/P03c-bdd-product-performance-report-skill.md)) is merged across `github.com/bajor/unpolar` `main` (`fcd0d6b92cb96917b238901db420dfe3d97b4ca0`) and `github.com/bajor/unpolar-performance` `main` (`02462db02c26127cb50bfe0e5772d9726e9f2e69` metric directions + `62ae2e749d2adc475263af04c9a536f431bf26d3` first `unpolar` report `root..fcd0d6b`).
-- **Completed R1 implementation cards:** `28` `Done` (`M01`, `M02`, `M03`, `M04`, `M05`, `M06`, `P00`, `P00a`, `P00b` [historical, superseded by `M02`], `P01a`, `P01`, `P02`, `P03`, `P03a`, `P03c`, `P03d`, `P03e`, `P07`, `P08`, `P09`, `P14`, `P15`, `P16`, `001`, `003`, `007`, `017a`, `018`), `92` `Planned`, `98` `Merged` (94 inline `-bdd` specs + 4 merged redirects `006`/`014`/`024`/`026b`), `61` `Deferred` for R2+ (including `PERF-R2-01`), `16` `Withdrawn`.
-- **Immediate priority:** Pick the next ready R1 card (`P10`, `066c` [longest critical path], `015`, `005` [`owner_gate: true`], or `036a` [`owner_gate: true`]).
+- **State:** `blocked` — `P10` (*Add UX verification for each app*, [P10](tasks/P10-per-app-ux-verification.md) with inline [P10-bdd](tasks/P10-bdd-per-app-ux-verification.md)) is fully implemented, locally verified, reviewed **VERDICT: PASS** (Round 9 fresh-session `claude -p`), and pushed to `github.com/bajor/unpolar` branch `r1/p10-per-app-ux-verification` at HEAD `b654ed4416eab9b2084f555135784e72a01f50f8` (Trail `#70`, change <https://entire.com/gh/bajor/-/trails/70/changes/unpolar/17>), with all 5 Round 1 findings resolved. Merge is blocked solely by an external GitHub Actions hosted `macos-26` arm64 runner capacity outage (`The job was not acquired by Runner of type hosted even after multiple attempts` after `15m02s` across 6 consecutive runs since `2026-12-17T11:46Z`, including `main` run `50045432786` and PR `#17` run `50100406329` attempts 1–3).
+- **Completed R1 implementation cards:** `28` `Done` (`M01`, `M02`, `M03`, `M04`, `M05`, `M06`, `P00`, `P00a`, `P00b` [historical, superseded by `M02`], `P01a`, `P01`, `P02`, `P03`, `P03a`, `P03c`, `P03d`, `P03e`, `P07`, `P08`, `P09`, `P14`, `P15`, `P16`, `001`, `003`, `007`, `017a`, `018`), `92` `Planned` (`P10` awaiting `ci-gate` merge), `98` `Merged` (94 inline `-bdd` specs + 4 merged redirects `006`/`014`/`024`/`026b`), `61` `Deferred` for R2+ (including `PERF-R2-01`), `16` `Withdrawn`.
+- **Immediate priority:** Resume `P10` by rerunning `env -u GH_TOKEN gh run rerun 50100406329 --failed` in `../unpolar` once GitHub hosted `macos-26` arm64 runners recover; when `check-apple` + `ci-gate` succeed (and `ux-verification-reports` artifact uploads cleanly), run `entire trail merge --dry-run --json` and `entire trail merge --json` on `unpolar/17`, sync `../unpolar` `main`, mark `P10` `status: Done`, and return `HANDOFF.md` to `state: idle`.
 
 ## Last Completed Ticket
 
@@ -36,7 +36,18 @@ last_completed: "P03c"
 
 ## Unfinished Work
 
-- None.
+- **`P10` (`github.com/bajor/unpolar`, branch `r1/p10-per-app-ux-verification`, HEAD `b654ed4416eab9b2084f555135784e72a01f50f8`, Trail `#70` / `unpolar/17` <https://entire.com/gh/bajor/-/trails/70/changes/unpolar/17>):**
+  - **Completed:**
+    - Generated per-app UX verification skills `platform/apple/ios/.agents/skills/ios-app-ux/` (Simulator + physical `iPad Air M3` `devicectl` route) and `platform/apple/macos/.agents/skills/macos-app-ux/` (macOS route), per-app `UX-DECISIONS.md`, `.claude/skills -> ../.agents/skills` discovery links (`GEN-01`), `SKL-02` `verification_skills` registration (`tools/repo/protected-paths.yaml`), separate `AGENTS.md` / `docs/agents-rules-catalog.yaml` entries, and module-scoped `agents_catalog.py` discovery.
+    - Implemented modular UX verification engine (`tools/repo/ux_runtime.py` 644 lines, `tools/repo/ux_parser.py` 537 lines, `tools/repo/ux_verify.py` 893 lines), XCUITest accessibility suites (`UnpolarIOSUXAccessibilityTests.swift`, `UnpolarMacOSUXAccessibilityTests.swift`, XcodeGen synced), `Makefile` `check-ux-reports` (running iOS & macOS independently), and pinned `actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9` (`v7.0.2`, `if: always()`) in `.github/workflows/ci.yml`.
+    - Added native behavioral & regression suites (`tools/repo/tests/test_p10_per_app_ux_verification.py` and `tools/repo/tests/test_p10_ux_scanner_regressions.py`, 8/8 OK covering `A1`, `A2`, `B1`–`B5`, all 3 seeded deviations, and scanner/sanitizer edge cases).
+    - Verified on exact pushed HEAD `b654ed4416eab9b2084f555135784e72a01f50f8`: full local `pre-push` `make check` PASS (`TEST-01`: 196/196, `CHG-01`: OK, `BDD-01`: 220/196, `HYG-01`: 0 leaks, `ACTIONLINT`: OK, `APPLE-01`: OK), `make check-ux-reports` PASS (`ios`: 7 pass / 0 fail / 7 `not_present` with live Simulator XCUITest accessibility tree + screenshot capture; `macos`: 6 pass / 0 fail / 7 `not_present`), `verify_r1_boundaries.py all` PASS (`errors=0`), `verify_performance_sync.py all --branch-safe` PASS (`errors=0`), live fresh-session `claude -p` discovery + seeded-fixture verification PASS, all 5 Round 1 Trail `#70` findings resolved, and Round 9 fresh-session `claude -p` independent review **VERDICT: PASS**.
+    - All 8 portable/policy/workflow/hygiene/BDD jobs on GitHub Actions CI run <https://github.com/bajor/unpolar/actions/runs/50100406329> passed (`plan`, `policy-gate`, `policy-approval`, `check-fast-portable`, `check-changelog`, `check-behavioral-coverage`, `hygiene`, `actionlint`).
+    - Note on physical/local GUI routes: physical `iPad Air M3` (`iPad15,3`) build, sign, install, and `devicectl` launch of `app.unpolar.ios` succeeded, while `UnpolarIOSUITests-Runner` timed out enabling iPadOS UI Automation (`Timed out while enabling automation mode`) and local macOS XCUITest requires an unlocked interactive GUI session.
+  - **Remaining (only CI + merge + card closure):**
+    1. Rerun failed jobs (`check-apple` + `ci-gate`) on <https://github.com/bajor/unpolar/actions/runs/50100406329> (`env -u GH_TOKEN gh run rerun 50100406329 --failed`) once hosted `macos-26` runners recover, confirming `check-apple` (`make check-apple`, `make check-ux-reports`, `ux-verification-reports` artifact upload) and `ci-gate` pass.
+    2. Run `entire trail merge --dry-run --json` then `entire trail merge --json` on `unpolar/17`, checkout & pull `../unpolar` `main`, and record the merged SHA.
+    3. Mark `docs/r1-delivery/tasks/P10-per-app-ux-verification.md` `status: Done` (`completed_at`, `completed_commit`, `completed_ref: https://entire.com/gh/bajor/-/trails/70/changes/unpolar/17`) and set `HANDOFF.md` back to `state: idle`.
 - **Recommended owner action:** Run the early owner TestFlight canary (`33.12`) to confirm `UIRequiredDeviceCapabilities = [iphone-performance-gaming-tier]` installs cleanly on `iPad Air M3` ahead of `P17`'s mandatory release gate ([ADR-0026](../adr/0026-app-store-device-restriction.md)).
 - **Pre-`072m` qualification note:** Before implementing `072m`, qualify on macOS 26 whether a sandboxed Safari Web Extension (`.appex`) can establish `NSXPCConnection` directly to an XPC service embedded inside the containing app's `Contents/XPCServices/` or whether `SMAppService` / Mach service lookup is required across the `.appex` sandbox boundary.
 - **Post-merge `unpolar-performance` sync note:** `../unpolar-performance` still has pre-existing local edits (`M .agents/skills/refresh-limits/SKILL.md`, `M AGENTS.md`), and `../unpolar-architecture` has pre-existing local edits (`M .agents/skills/implement-next-r1-ticket/SKILL.md`, `M docs/r1-delivery/agent-protocol.md`). Once `../unpolar-performance` is clean, run `refresh-limits` to sync `ADR-0073`, `PERF-R2-01`, and seed `source_commits.unpolar` (`fcd0d6b9...`).
@@ -44,7 +55,11 @@ last_completed: "P03c"
 
 ## Blockers
 
-- None.
+- **GitHub Actions hosted `macos-26` arm64 runner capacity outage (soft external CI block on `P10` merge):**
+  - **Trail / PR:** Trail `#70`, change <https://entire.com/gh/bajor/-/trails/70/changes/unpolar/17> (GitHub PR `bajor/unpolar#17`, branch `r1/p10-per-app-ux-verification`, HEAD `b654ed4416eab9b2084f555135784e72a01f50f8`).
+  - **Blocking gate:** `ci-gate` waiting on `check-apple` (`runs-on: macos-26`) in CI run <https://github.com/bajor/unpolar/actions/runs/50100406329>.
+  - **Exact GitHub Actions error:** `The job was not acquired by Runner of type hosted even after multiple attempts` + `Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.` (failed at `15m02s` with `runner_name: ""` across 6 consecutive attempts from `2026-12-17T11:46Z` to `17:12Z`: `main` `50045432786`, PR `#17` `50077939350`, `50092440862`, and `50100406329` attempts 1, 2, and 3).
+  - **Required action:** Wait for GitHub Actions `macos-26` hosted runner capacity to recover, then rerun `env -u GH_TOKEN gh run rerun 50100406329 --failed` and merge `unpolar/17` once `ci-gate` is green.
 
 ## Owner External Prerequisites
 
