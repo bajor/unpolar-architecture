@@ -37,6 +37,17 @@ card compare against its baseline.
 3. The run-to-run noise band of each metric on each floor device, from
    repeated runs of one commit, as the input of PEG-10 (Q12).
 
+## Open decisions parked here
+
+**[user requirement, 2026-12-17 UTC]** Still open after the owner's iPad
+review of 2026-12-17; the owner asked to park unanswered questions on the
+cards they block. The step a question affects does not start before the
+owner answers it in the engine's
+[open questions](https://github.com/bajor/unpolar-inference/blob/main/docs/engine/decisions.md#open-questions),
+where its proposed default stands.
+
+- **Q12.** How wide is each required configuration's noise band for ENG-03? No number until this card measures the spread.
+
 ## Verification and acceptance
 
 Every merge produces exactly one published entry naming its commit; an

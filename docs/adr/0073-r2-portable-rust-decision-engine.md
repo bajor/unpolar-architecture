@@ -2,8 +2,16 @@
 type: ADR
 status: Proposed
 amends: "0037 (from R2 the inference repository also holds a Rust workspace, and DecisionKit becomes the Swift facade over a second runtime written in Rust)"
+amended_by: "0075 (the Rust engine replaces llama.cpp in one step before the talk; one engine core; decision models only)"
 ---
 # ADR-0073: From R2 the decision engine is a portable Rust library whose design lives in unpolar-inference
+
+**Amended on 2026-12-17 UTC by
+[ADR-0075](0075-r2-before-the-talk-and-one-rust-engine.md):** R2 ships
+before the talk, and the talk shows this engine. It replaces llama.cpp in
+one step (card PE-11) and is the one engine core; DecisionKit is a facade
+over one runtime. It computes decision readouts only. The decisions below
+are amended to match.
 
 ## Context
 
@@ -41,21 +49,21 @@ Facts:
    **[verified in this repository]**.
 2. The engine is pluggable: a new runtime arrives behind `DecisionEngine`
    as a DecisionKit release (ADR-0037 decision 4).
-3. Until the June 2027 talk only inference work runs
-   ([ADR-0055](0055-inference-only-until-dss-2027.md)). Gate G1 of
+3. Until the June 2027 talk only inference work ran
+   ([ADR-0055](0055-inference-only-until-dss-2027.md)), and Gate G1 of
    [section 34.6](../34-inference-optimization.md#346-gate-g1-patch-llamacpp-or-write-an-engine)
-   chooses, for the talk, between patching llama.cpp and an own engine in
-   C.
+   chose, for the talk, between patching llama.cpp and an own engine in
+   C. ADR-0075 moved R2 before the talk and decided G1 for this engine.
 
 ## Decision
 
-1. **R1 is unchanged [user requirement].** R1 and the optimization program
-   before the talk run llama.cpp `b12110`. No Rust enters any repository
-   before card PE-02.
+1. **R1 is unchanged [user requirement].** R1 runs llama.cpp `b12110`.
+   No Rust enters any repository before card PE-02.
 2. **A portable Rust engine from R2 [user requirement].**
    `github.com/bajor/unpolar-inference` holds a Rust workspace, `engine/`,
    that implements the decision engine as a library. R2 ships it for Safari
-   on macOS and on iOS/iPadOS only; other targets are outlines. The app,
+   on macOS and on iOS/iPadOS only, before the talk, and it replaces
+   llama.cpp in one step (ADR-0075); other targets are outlines. The app,
    the extension and the site plugins stay Apple-specific.
 3. **One home for the engine's design [user requirement, 2026-12-16].**
    The design, every engine decision (ED-01 onward), the open questions and
@@ -83,9 +91,9 @@ Facts:
    split.
 6. **Delivery [design choice].** Track PE in the
    [R2 backlog](../r2-delivery/README.md#pe-portable-rust-decision-engine-r2-free):
-   PE-01 is the owner's design card; the guardrail cards PEG-01 to PEG-10
-   and PE-12 merge before any engine code; PE-02 to PE-16 build the
-   engine. No PE card starts before PE-01 and
+   PE-01 is the owner's design card; the guardrail cards PEG-01 to PEG-10,
+   PE-12 and PE-17 merge before any engine code; PE-02 to PE-16 build the
+   engine, and PE-11 removes llama.cpp. No PE card starts before PE-01 and
    [BYOM-01](../r2-delivery/tasks/BYOM-01-custom-model-verification-architecture.md)
    close.
 
@@ -95,8 +103,9 @@ Rejected:
   copies drift at the first change; the owner asked for one source.
 - **Porting the whole product now.** The owner limited the change to
   `unpolar-inference`.
-- **Rust before the talk.** It would break ADR-0055's single goal and move
-  the baseline that section 34 measures on llama.cpp.
+- **Rust before the talk** was rejected on 2026-12-16 and adopted by
+  ADR-0075 on 2026-12-17: the talk now shows this engine, and B0 on
+  llama.cpp stays the trajectory's start.
 - The engine-level alternatives (other languages, a binary per OS version,
   model code loaded at run time, widening profiles, a tensor-level ABI,
   all guardrails in one card) are recorded with their decisions in the
@@ -106,16 +115,18 @@ Rejected:
 ## Consequences
 
 - ADR-0037: the inference repository holds Swift and Rust, and
-  DecisionKit becomes the Swift facade over two runtimes.
+  DecisionKit becomes the Swift facade over one runtime, the Rust engine
+  (ADR-0075).
 - Section 20 gains ENG-01 to ENG-04; FMT-01, LINT-01, TYPE-01, PURE-01,
   TEST-01, PROP-01, MUT-01, LIC-01 and OSS-01 apply to the Rust workspace
   through Cargo tools
   ([section 20.8](../20-enforcement.md#208-the-inference-repository)).
 - A design change lands in `unpolar-inference` first; a pull request here
   that touches the engine waits for that one and pins its merged commit.
-- Section 34.6 is unchanged; G1's results are inputs to track PE.
-- Cost: a second engine is maintained beside llama.cpp until the owner
-  retires one of them.
+- Section 34.6: G1 is decided for this engine (ADR-0075); its profile of
+  llama.cpp is an input to track PE.
+- Cost: until PE-11, R1's product keeps llama.cpp while the Rust engine
+  is built in `engine/`; nothing ships both.
 
 ## Verification
 

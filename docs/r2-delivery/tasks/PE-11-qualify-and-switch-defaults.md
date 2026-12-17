@@ -9,28 +9,44 @@ status: Deferred
 tier: Free
 release: R2
 ---
-# PE-11. Qualify the Rust engine and switch defaults per profile
+# PE-11. Qualify the Rust engine and replace llama.cpp in one step
 
-**Placeholder [design choice, 2026-12-16 UTC].** High-level scope only;
-PE-01 refines it. This is a decision card: the agent prepares the evidence
-and stops.
+**Placeholder [user requirement, 2026-12-17 UTC].** High-level scope only;
+PE-01 refines it. The owner decided that R2 removes llama.cpp completely
+and that one engine core sits under the kernels
+([ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md),
+engine decision ED-21). This is a decision card: the agent prepares the
+evidence and stops before the removal merges.
 
 ## Read first
 
-- [Section 37.11](../../37-portable-inference-engine.md#3711-migration-from-llamacpp)
+- [Engine design §11](https://github.com/bajor/unpolar-inference/blob/main/docs/engine/design.md#11-migration-from-llamacpp)
+  and ED-21 in the engine's
+  [decisions](https://github.com/bajor/unpolar-inference/blob/main/docs/engine/decisions.md)
 - [Section 34.4](../../34-inference-optimization.md#344-rules-for-every-experiment)
 - [Section 35](../../35-deterministic-inference.md)
+- MODEL-05, PERF-01, PERF-08, PERF-11 and DEC-03 in the
+  [gate catalog](../../20-enforcement.md#203-gate-catalog)
 
 ## Deliver
 
-1. The floor-device qualification of the Rust engine for each profile:
-   PERF-11, PERF-01, MODEL-05 and DEC-03, against the llama.cpp build the
-   profile ships.
-2. The owner's decision per profile, recorded with its numbers, and a
-   release (REL-02) that switches only the profiles the owner adopted.
+1. Before anything is removed: MODEL-05 fixtures recorded from llama.cpp
+   `b12110` on `floor-mobile` and `floor-mac`, with their build digests,
+   frozen in `contract/engine/fixtures/` as the reference that outlives
+   llama.cpp.
+2. The floor-device qualification of the Rust engine on both profiles:
+   PERF-11, PERF-01, MODEL-05 against the frozen fixtures, DEC-03, and
+   M1 to M3 against B0.
+3. The owner's decision, recorded with its numbers.
+4. One change that removes llama.cpp, `BasalRuntime`, the llama.cpp
+   XCFrameworks and the profile's engine choice, leaves `RustRuntime` as
+   DecisionKit's only runtime, and amends MODEL-05 in
+   [section 20.3](../../20-enforcement.md#203-gate-catalog) to compare with
+   the frozen fixtures and `CpuRef`; then a release (REL-02).
 
 ## Verification and acceptance
 
-A profile switches only when the adoption rule of section 34.4 holds and
-DEC-03 passes. A profile that does not switch keeps llama.cpp, and its
-record says why. llama.cpp stays available as the reference build.
+The removal merges only when both profiles pass step 2 and the owner
+adopts it; a profile that fails keeps the release from shipping, not a
+second engine. After the change no file, symbol or digest of llama.cpp
+remains in the shipped slices, and the frozen fixtures still pass.

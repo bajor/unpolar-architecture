@@ -10,6 +10,14 @@ to change and what to measure. Like the [R1 backlog](../r1-delivery/README.md),
 this is a plan, not evidence: a card is done when its measurement record
 exists.
 
+**[user requirement, 2026-12-17 UTC]** G1 is decided: the program's engine
+is the project's own Rust engine of track PE, and R2 ships before the talk
+([ADR-0075](../adr/0075-r2-before-the-talk-and-one-rust-engine.md)). O01 to
+O04 and O13 measure llama.cpp's B0 as the trajectory's start; O05 to O08
+and O10 to O12 move to the Rust engine. The weeks below predate that
+decision; their new order and dates are question Q-D of
+[PE-01](../r2-delivery/tasks/PE-01-portable-engine-architecture-and-guardrails.md).
+
 ## How to execute
 
 1. Read [section 34](../34-inference-optimization.md), then the card.

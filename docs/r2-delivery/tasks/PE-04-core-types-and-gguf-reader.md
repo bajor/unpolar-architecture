@@ -29,6 +29,18 @@ PE-01 refines it.
 3. A fuzz target, Kani harnesses for header and index arithmetic, and Miri
    over the reader's tests.
 
+## Open decisions parked here
+
+**[user requirement, 2026-12-17 UTC]** Still open after the owner's iPad
+review of 2026-12-17; the owner asked to park unanswered questions on the
+cards they block. The step a question affects does not start before the
+owner answers it in the engine's
+[open questions](https://github.com/bajor/unpolar-inference/blob/main/docs/engine/decisions.md#open-questions),
+where its proposed default stands.
+
+- **Q4.** Weight formats: GGUF only, or also safetensors? Affects the reader.
+- **Q8.** Is `core` `no_std` with `alloc`? Affects the crate's attributes.
+
 ## Verification and acceptance
 
 The pico and pico-t headers produce the tensor table the reference build

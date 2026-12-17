@@ -29,6 +29,17 @@ PE-01 refines it.
 3. Property tests for the meet: commutative, associative, idempotent, and
    never wider than any input layer.
 
+## Open decisions parked here
+
+**[user requirement, 2026-12-17 UTC]** Still open after the owner's iPad
+review of 2026-12-17; the owner asked to park unanswered questions on the
+cards they block. The step a question affects does not start before the
+owner answers it in the engine's
+[open questions](https://github.com/bajor/unpolar-inference/blob/main/docs/engine/decisions.md#open-questions),
+where its proposed default stands.
+
+- **Q5.** Is the product layer of a profile a pinned copy in the inference repository, or composed in the product? Affects deliverable 1.
+
 ## Verification and acceptance
 
 Both R1 profiles resolve to exactly the values they hold today. A layer

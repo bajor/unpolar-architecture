@@ -10,7 +10,9 @@ release: R2
 ---
 # DTI-01. Locate the first difference in repeated inference
 
-**[design choice]** Starts after the June 2027 talk and the R1 release.
+**[design choice]** Starts after the R1 release, in R2, which ships before
+the June 2027 talk **[user requirement, 2026-12-17]**
+([ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
 Implements the characterization part of REQ-DETERMINISTIC-INFERENCE, before
 choosing a runtime fix. A repeatable current path is a valid finding.
 

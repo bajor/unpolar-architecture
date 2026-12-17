@@ -9,7 +9,8 @@ status: Deferred
 ---
 # ANE-01. Core ML / ANE (`MLState`) fallback backend behind `DecisionEngine` (R2)
 
-**[design choice, Deferred to R2 — post-June 2027]** Keep R1 strictly on
+**[design choice, Deferred to R2; R2 ships before the June 2027 talk,
+[ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md)]** Keep R1 strictly on
 `llama.cpp` (`BasalRuntime`) and scope Core ML / Apple Neural Engine
 (`MLState`) fallback execution to R2 as a future `DecisionEngine` /
 `InferencePort` milestone
@@ -45,6 +46,21 @@ status: Deferred
 Do not start before R1 completes, the June 2027 DSS talk concludes, and owner
 approval closes `BYOM-01`. Never link Metal into iOS `.appex` slices (`PERF-08`)
 or break `InferencePort` / `DecisionEngine`.
+
+## Open decisions parked here
+
+**[user requirement, 2026-12-17 UTC]** Still open after the owner's iPad
+review of 2026-12-17; the owner asked to park unanswered questions on the
+cards they block. This card does not start before the owner answers in the
+engine's [open questions](https://github.com/bajor/unpolar-inference/blob/main/docs/engine/decisions.md#open-questions).
+
+- **Q17.** The Core ML / ANE fallback runs a whole model compiled by Core ML;
+  it cannot sit behind the engine's backend contract, so it would be a
+  second engine core beside the Rust engine, which
+  [ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md)
+  rules out. Keep ANE-01 as a measurement only, add it to the Rust
+  engine as a separate route, or withdraw it? Proposed: a measurement
+  only, shipped by nothing, until the owner decides.
 
 ## Acceptance
 

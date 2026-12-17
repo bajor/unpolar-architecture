@@ -7,12 +7,15 @@ status: Proposed
 **[user requirement, 2026-12-08 UTC]** Recomputing the same post on the same
 device with the same model, filter and execution configuration must return
 the same probabilities and cover decision. Different devices may differ,
-including because they use different models. Implementation belongs to R2, after the June 2027 talk; this is not a new R1
+including because they use different models. Implementation belongs to R2,
+after R1 and before the June 2027 talk **[user requirement, 2026-12-17]**
+([ADR-0075](adr/0075-r2-before-the-talk-and-one-rust-engine.md)); this is not a new R1
 release gate ([ADR-0061](adr/0061-deterministic-inference-in-r2.md),
 [ADR-0072](adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md),
 REQ-DETERMINISTIC-INFERENCE), alongside the R2 Core ML / ANE (`MLState`)
-fallback backend ([ANE-01](r2-delivery/tasks/ANE-01-coreml-ane-mlstate-backend.md))
-as post-June-2027 `InferencePort` / `DecisionEngine` milestones. No
+fallback backend ([ANE-01](r2-delivery/tasks/ANE-01-coreml-ane-mlstate-backend.md),
+which waits for the owner's engine question Q17)
+as R2 `InferencePort` / `DecisionEngine` milestones. No
 repeatability qualification has run yet.
 
 ## 35.1 Equality and its scope

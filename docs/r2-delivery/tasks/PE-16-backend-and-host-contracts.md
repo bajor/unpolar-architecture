@@ -40,6 +40,20 @@ layer and the `cpu` and `metal` backends built.
    recorded from the engine, that every platform layer replays.
 5. No directory for an outline backend or platform.
 
+## Open decisions parked here
+
+**[user requirement, 2026-12-17 UTC]** Still open after the owner's iPad
+review of 2026-12-17; the owner asked to park unanswered questions on the
+cards they block. The step a question affects does not start before the
+owner answers it in the engine's
+[open questions](https://github.com/bajor/unpolar-inference/blob/main/docs/engine/decisions.md#open-questions),
+where its proposed default stands.
+
+- **Q13.** May a later target split one plan between two backends? Proposed: no, a backend runs the whole plan or refuses it.
+- **Q14.** For a second GPU platform, native kernels for its API or one portable kernel language (WGSL through `wgpu`, or Slang)? Proposed: decide then, by measuring both.
+- **Q15.** On a discrete GPU, may the weights be copied once into the GPU's own memory, in a separate device-memory ledger?
+- **Q18.** Split MODEL-05 into two measured budgets, the backend against the reference on the same device and one device against another? Today one bound of 0.01 serves both, and the Mac-to-iPad difference already uses 97% of it (9.675e-03, M-2026-11-26). Affects the tolerance table.
+
 ## Verification and acceptance
 
 A `CpuRef`-backed test backend passes the whole conformance kit, and a

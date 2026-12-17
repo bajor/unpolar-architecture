@@ -1,6 +1,6 @@
 {
   "repository": "github.com/bajor/unpolar-inference",
   "path": "docs/engine",
-  "commit": "456d8cb2f164e3ce20e413296c17f8242eaea732",
+  "commit": "39369b9c820cb8523e650f416b300d6a1659e545",
   "note": "The commit of docs/engine this repository was last checked against (gate ENG-04). After the docs pull request merges, pin its merged commit on main."
 }

@@ -18,6 +18,19 @@ plan that walks through them is published at
 <https://bajor.github.io/unpolar-performance/plan.html>, and the measured
 trajectory at <https://bajor.github.io/unpolar-performance/postep.html>.
 
+**[user requirement, 2026-12-17 UTC]** The program now measures the
+project's own engine: R2 ships before the talk, the Rust engine of
+[section 37](37-portable-inference-engine.md) replaces llama.cpp in one
+step, and gate G1 is decided for it
+([ADR-0075](adr/0075-r2-before-the-talk-and-one-rust-engine.md)). B0, the
+profile and the memory map of llama.cpp (O01 to O04, O13) stay the
+trajectory's start; the later cards measure the Rust engine, in an order
+and on dates the owner sets in
+[PE-01](r2-delivery/tasks/PE-01-portable-engine-architecture-and-guardrails.md)
+(question Q-D). The limits of 34.1 still hold; where a limit names
+llama.cpp (`llama_decode`, `n_seq_max`, the stock engine), the Rust engine
+meets the same bound in its own terms.
+
 ## 34.1 The workload and the limits
 
 One call decides one item: the runtime decodes the template, the system
@@ -211,45 +224,31 @@ training and does not change the R1 artifact or PERF-08.
 
 ## 34.6 Gate G1: patch llama.cpp or write an engine
 
-**[design choice]** After the profile, the bound analysis and the first
-patches (cards O01 to O08), card O09 decides how the rest of the program
-works, in the first week of March 2027.
+**Decided [user requirement, 2026-12-17 UTC]
+([ADR-0075](adr/0075-r2-before-the-talk-and-one-rust-engine.md)).**
+Branch B, an engine of the project's own, written in Rust as track PE of
+[section 37](37-portable-inference-engine.md); branch A, a patch series on
+llama.cpp `b12110`, is dropped. Card O09 records the decision and the
+numbers that explain it, instead of choosing.
 
-- **Branch A, a patch series on llama.cpp (default).** The inference
-  repository keeps a small series of patches on `b12110`, each upstreamable,
-  built into the pinned XCFrameworks whose digests the contract records
-  (30.2).
-- **Branch B, an engine of the project's own.** A forward pass for `pico-t`
-  only (embeddings, 18 Gated DeltaNet and 6 attention layers, the final norm
-  and the option-code readout) in C with Accelerate, behind `DecisionEngine`
-  as a second engine ([ADR-0037](adr/0037-inference-repository.md)
-  decision 4), first in `bench/` only.
+What the gate's inputs still do:
 
-Branch B is chosen only when all three hold, with Condition 1 measured on
-the **adopted post-O05/O07/O08 Branch A profile** (not raw B0, so overhead
-Branch A already eliminated such as BLAS F32 dequantization is not
-double-counted; [ADR-0064](adr/0064-architecture-review-hardening.md)):
+1. **Condition 1, the overhead share.** The share of item time outside the
+   matrix products and the recurrence (graph build, scheduling, thread
+   start and barriers, copies and dequantization), measured on B0 with M6,
+   is the talk's reason for an own engine and the first target of the Rust
+   engine's plan-based backends.
+2. **Condition 2, one-layer parity.** It becomes the layer-by-layer parity
+   of the Rust reference interpreter (card PE-06) against fixtures recorded
+   from llama.cpp.
+3. **Condition 3, the predicted gain.** Each later card predicts its gain
+   as `Σ share × (1 − 1 / speedup)` over operation groups (34.4 rule 2),
+   now for a change to the Rust engine.
 
-1. Work outside the matrix products and the recurrence (graph build,
-   scheduling, thread start and barriers, copies and remaining
-   dequantization) is at least 30% of the adopted Branch A item time (M6).
-2. A one-layer prototype matches llama.cpp's output for that layer, and its
-   readouts stay within 0.01 when that layer is swapped into the stock
-   engine.
-3. Branch B's predicted gain exceeds branch A's by at least 20% of item time,
-   each predicted from the profile as the sum over operation groups of
-   `share × (1 − 1 / speedup)`.
-
-The owner decides; the record states the inputs. Either branch reaches the
-app only as a DecisionKit release that passes REL-02 and PERF-11
-([ADR-0052](adr/0052-engine-releases-flow-into-the-app.md)).
-
-**From R2 [design choice, 2026-12-16 UTC].** Whatever G1 chooses for the
-talk, R2 starts the portable Rust engine of [section 37](37-portable-inference-engine.md)
-([ADR-0073](adr/0073-r2-portable-rust-decision-engine.md)). G1's profile, its adopted patches and any Branch B
-prototype are inputs to that engine and its baseline. Whether a Branch B
-prototype is written in C, as above, or directly in Rust is the owner's
-question at G1 ([section 37.12](37-portable-inference-engine.md#3712-open-questions), Q7).
+The Rust engine reaches the app only as a DecisionKit release that passes
+REL-02 and PERF-11
+([ADR-0052](adr/0052-engine-releases-flow-into-the-app.md)), and replaces
+llama.cpp in that release (card PE-11).
 
 ## 34.7 What the talk shows
 
@@ -259,7 +258,8 @@ question at G1 ([section 37.12](37-portable-inference-engine.md#3712-open-questi
 2. The limits of 34.1 and the one that decided each step.
 3. The trajectory from B0 to the final state in M1, M2 and M3, every adopted
    and every rejected step, each linked to its record.
-4. Gate G1: which branch, and the numbers behind it.
+4. Why the project wrote its own engine: the profile of llama.cpp (B0,
+   condition 1 of 34.6), and the Rust engine's trajectory from it.
 
 No number reaches a slide without a measurement record. The demo is recorded
 on the device, so the talk does not depend on a live run.

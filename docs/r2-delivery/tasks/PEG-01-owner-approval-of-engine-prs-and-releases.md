@@ -26,6 +26,18 @@ PE-01 refines it. A guardrail card: it lands before any engine code (section 37.
 2. The release workflow's publishing job moved onto Environment `release-approval`, so every DecisionKit version waits for the owner (REL-03).
 3. The owner configures both environments with themself as the required reviewer; the agent prepares the change and stops.
 
+## Open decisions parked here
+
+**[user requirement, 2026-12-17 UTC]** Still open after the owner's iPad
+review of 2026-12-17; the owner asked to park unanswered questions on the
+cards they block. The step a question affects does not start before the
+owner answers it in the engine's
+[open questions](https://github.com/bajor/unpolar-inference/blob/main/docs/engine/decisions.md#open-questions),
+where its proposed default stands.
+
+- **Q-A and Q-B** ([ADR-0074](../../adr/0074-owner-approval-of-decisions-engine-changes-and-releases.md)). Does owner approval of decision PRs and of releases start now, in R1, rather than with this card?
+- **Q-C** (ADR-0074). A separate GitHub account for agents, so that GitHub itself tells the owner's approval from an agent's?
+
 ## Verification and acceptance
 
 An `engine/**` PR and a release run each stay `waiting` until the owner approves that run; a new push waits again; a status-only change passes without one. The owner confirms the environment settings.

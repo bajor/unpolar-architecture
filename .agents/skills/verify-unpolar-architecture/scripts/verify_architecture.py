@@ -453,8 +453,8 @@ def check_dag(root: Path) -> dict[str, Any]:
     ordered_section = readme_text
     if "## Ordered tasks" in ordered_section:
         ordered_section = ordered_section.split("## Ordered tasks", 1)[1]
-    if "## Deferred until after the talk" in ordered_section:
-        ordered_section = ordered_section.split("## Deferred until after the talk", 1)[0]
+    if "## Deferred to R2" in ordered_section:
+        ordered_section = ordered_section.split("## Deferred to R2", 1)[0]
     by_file = {v["file"]: k for k, v in tasks.items()}
 
     readme_active_order: list[str] = []
