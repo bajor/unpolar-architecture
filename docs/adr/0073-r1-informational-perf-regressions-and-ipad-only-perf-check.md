@@ -54,7 +54,10 @@ On 2026-12-17 UTC the owner decided:
      [PERF-R2-01](../r2-delivery/tasks/PERF-R2-01-blocking-regression-gate.md)
      is placed at the beginning of the [R2 backlog](../r2-delivery/README.md) to
      promote `PERF-09` / `perf-check` slowdown deltas from R1 informational
-     reporting to a hard merge-blocking gate when R2 opens.
+     reporting to a merge-blocking gate when R2 opens: **small deviations within
+     the noise/tolerance band (`<= max_regression_pct`) remain allowed without
+     blocking**, while **larger slowdowns exceeding `max_regression_pct` (or
+     breaking an absolute `max` budget) prevent merging**.
 3. **iPad-only (`floor-mobile`) physical requirement for R1 `PERF-09` / `perf-check` [owner decision, 2026-12-17].**
    - In R1, `PERF-09` and `perf-check` require only **`floor-mobile`**
      (`iPad Air M3`, `iPad15,3`, connected over USB or local network). Never
