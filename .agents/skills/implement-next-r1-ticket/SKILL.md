@@ -118,13 +118,19 @@ Respect R1 scope rules at all times:
 
 ## Phase 2 — Hardware and Test Device Policy (iPad Air M3 Only)
 
-1. Follow `ADR-0065` (one mobile floor device + `floor-mac`).
+1. Follow `ADR-0065` and `ADR-0073`: physical `PERF-09` and `perf-check` runs
+   in R1 require **only `floor-mobile` (`iPad Air M3`, `iPad15,3`)**;
+   `floor-mac` is optional for `PERF-09` / `perf-check`, and R1 slowdown deltas
+   past `max_regression_pct` are informational (never blocking merge until R2
+   card `PERF-R2-01`).
 2. Follow the mandatory **3-stage verification sequence** for Apple/iPad work:
    - **Stage 1 — Host checks:** Run SwiftPM (`swift test`), Vitest, and Python
-     gates on `floor-mac`.
+     gates on the local host.
    - **Stage 2 — Simulator `xcodebuild`:** Run simulator build and unit/layout
-     checks before touching physical hardware.
-   - **Stage 3 — Physical device (`iPad Air M3` + `floor-mac`):** Only after
+     checks before touching physical hardware (macOS Debug unit + XCUITest runs
+     in GitHub Actions `macos-26` CI and locally when the Mac GUI session is
+     unlocked).
+   - **Stage 3 — Physical device (`iPad Air M3` only):** Only after
      Stages 1 and 2 pass, discover physical devices dynamically via
      `xcrun devicectl list devices` (or the `mobilebuild` MCP `list_devices`
      tool):
@@ -132,13 +138,13 @@ Respect R1 scope rules at all times:
        a USB cable or over the local network** (`devicectl` / Xcode wireless
        debugging — never require USB-only cabling, except unplugged local-network
        runs for battery/Power Profiler) for any physical iOS/iPadOS build,
-       UI/Safari extension check, or device benchmark.
+       UI/Safari extension check, or `PERF-09` / `perf-check` benchmark.
      - Keep **auto-lock disabled** on the iPad during device runs; for wireless
        runs keep the Mac and iPad on the **same LAN without AP isolation**.
      - **Do not run tests on an iPhone.**
-     - Use the local Mac (`floor-mac`) for host Swift/TypeScript tests, macOS
-       targets, and simulators (noting simulators never replace required
-       physical evidence).
+     - Do not block R1 `PERF-09` / `perf-check` on `floor-mac` or on an
+       informational R1 slowdown delta (record `cause` per `ADR-0073`;
+       simulators still never replace required physical `iPad Air M3` evidence).
 3. **Strict escalation / stop rule:**
    - If a card genuinely requires a physical iPhone measurement or iPhone-only verification
      that cannot be satisfied on iPad Air M3, **stop immediately** — explain exactly why
