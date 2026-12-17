@@ -3,7 +3,10 @@ id: "018"
 trail: P
 repository: github.com/bajor/unpolar
 depends_on: ["007"]
-status: Planned
+status: Done
+completed_at: 2026-12-17
+completed_commit: "6978a8e631d5ab7b88c56fb03e778d20252a54ab"
+completed_ref: "https://entire.com/gh/bajor/-/trails/61/changes/unpolar/14"
 ---
 # 018. Create the app and native extension skeletons
 
