@@ -31,10 +31,12 @@ engine, BYOM, collection, and determinism implementation tracks land — promote
 
 1. Update `tools/repo/r1_performance.py`, `tools/repo/perf_runner.py`, and
    `make check-r1-performance` (both `--live-ci` and `--check-committed-history`
-   modes) so any measured metric regressing past `max_regression_pct` against
-   its matching baseline (or breaking an absolute `max` budget) returns a
-   non-zero exit code and blocks merging on perf-gated runs (`main`, `nightly`,
-   `release`, `perf/*`, `bump/*`).
+   modes) so **small deviations within the tolerance/noise band
+   (`<= max_regression_pct`) pass without blocking**, while **larger slowdowns
+   exceeding `max_regression_pct`** against their matching baseline (or
+   breaking an absolute `max` budget) return a non-zero exit code and prevent
+   merging on perf-gated runs (`main`, `nightly`, `release`, `perf/*`,
+   `bump/*`).
 2. Update `.agents/skills/perf-check/SKILL.md` and its `features/` maps so
    past-threshold slowdowns are blocking failures (requiring either a fix and
    recovery measurement or explicit owner-approved budget update per `POL-01`)
