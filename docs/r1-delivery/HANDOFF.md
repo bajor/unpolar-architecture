@@ -1,19 +1,19 @@
 # R1 Session Handoff
 
 <!-- handoff-state
-state: idle
+state: blocked
 updated_at_utc: 2026-12-17
-active_task: null
-active_repo: null
+active_task: "P09"
+active_repo: "github.com/bajor/unpolar"
 active_branch: null
 last_completed: "018"
 -->
 
 ## Current Status
 
-- **State:** `idle` — `018` (*Create the app and native extension skeletons*, [018](tasks/018-apple-target-skeletons.md) with inline [018-bdd](tasks/018-bdd-apple-target-skeletons.md)) is complete, independently verified across 7 fresh-session `claude -p` review rounds (all 24 logged trail findings fixed and resolved; `Open: 0`, final verdict `VERDICT: PASS (0 findings)` on `2c07b982d736add1b0d607de2eacf6470ad3259f`), green on hosted `macos-26` + `ubuntu-latest` CI (`49967044561`), and merged on `github.com/bajor/unpolar` `main` (`6978a8e631d5ab7b88c56fb03e778d20252a54ab`).
+- **State:** `blocked` on `P09` (*Record device performance history for perf-gated runs*, [P09](tasks/P09-device-performance-history.md) with inline [P09-bdd](tasks/P09-bdd-device-performance-history.md)) — soft external owner prerequisite block prior to editing `github.com/bajor/unpolar` (which stays clean on `main` at `6978a8e631d5ab7b88c56fb03e778d20252a54ab`). Physical `floor-mobile` (`iPad Air 11-inch (M3)`, `iPad15,3`, iPadOS `27.2.1` `24B156`, paired and unlocked over `localNetwork`) is reachable, and signed `UnpolarMacOS` builds cleanly on `floor-mac`, but `xcodebuild build-for-testing` for `UnpolarIOS` fails because Xcode has no signed-in Apple Developer account and no iOS Development provisioning profiles are installed for `app.unpolar.ios`, `app.unpolar.ios.safari`, or `app.unpolar.ios.uitests.xctrunner` (with App Group `group.app.unpolar.shared`). Per `P09` and `017a` stop conditions, no simulator substitution or bundle-ID workaround was performed.
 - **Completed R1 implementation cards:** `26` `Done` (`M01`, `M02`, `M03`, `M04`, `M05`, `M06`, `P00`, `P00a`, `P00b` [historical, superseded by `M02`], `P01a`, `P01`, `P02`, `P03`, `P03a`, `P03d`, `P03e`, `P07`, `P08`, `P14`, `P15`, `P16`, `001`, `003`, `007`, `017a`, `018`), `94` `Planned` (including `066m`, `071b`, `078p`, and `072m` added by [ADR-0072](../adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md)), `98` `Merged` (94 inline `-bdd` specs + 4 merged redirects `006`/`014`/`024`/`026b`), `61` `Deferred` for R2+, `16` `Withdrawn`.
-- **Immediate priority:** Execute `P09` (*Record device performance history for perf-gated runs*, `github.com/bajor/unpolar`, first ready in README order, unlocked by `018` + `017a`, `owner_gate: false`), `066c` (*Create the inference repository and its pipeline*, `github.com/bajor/unpolar-inference`, longest critical path, `owner_gate: false`), `015` (*Qualify agent-harness safeguards*, `github.com/bajor/unpolar`, `owner_gate: false`), `005` (*Inference contract and architecture approval*, `github.com/bajor/unpolar-architecture`, `owner_gate: true`), or `036a` (*Create the sites repository*, `github.com/bajor/unpolar-sites`, `owner_gate: true`).
+- **Immediate priority:** Unblock `P09` by completing the Apple Developer signing/provisioning action under **Blockers** below, or pass an explicit independent ready ticket (`--id 066c`, `--id 015`, `--id 005` [`owner_gate: true`], or `--id 036a` [`owner_gate: true`]) in parallel.
 
 ## Last Completed Ticket
 
@@ -46,7 +46,19 @@ last_completed: "018"
 
 ## Blockers
 
-- None.
+- **`P09` (`github.com/bajor/unpolar`, soft `blocked` — owner Apple Developer signing/provisioning prerequisite):**
+  - **Observed hardware & build state (`2026-12-17`):**
+    - `floor-mobile` (`iPad Air 11-inch (M3)`, `iPad15,3`, iPadOS `27.2.1` `24B156`, paired over `localNetwork`): reachable, Developer Mode enabled, unlocked (`passcodeRequired: false`, `unlockedSinceBoot: true`), and listed by `xcodebuild -showdestinations`.
+    - `floor-mac` (`Mac16,12`, macOS `26.5.2` `25F84`, Xcode `26.6` `17F113`, external APFS volume ready): `xcodebuild build-for-testing` for `UnpolarMacOS` with `Apple Development` signing succeeds (`** TEST BUILD SUCCEEDED **`) via the installed wildcard Mac Development profile. Note: `automationmodetool` reports `Automation Mode is disabled` (requiring interactive user authentication before running `UnpolarMacOSUITests` non-interactively).
+    - **Failing probe on `floor-mobile`:** `xcodebuild build-for-testing -scheme UnpolarIOS -destination 'platform=iOS,id=<ipad>' -allowProvisioningUpdates` fails with:
+      - `error: No Accounts: Add a new account in Accounts settings.` (`DVTDeveloperAccountManagerAppleIDLists` is empty)
+      - `error: No profiles for 'app.unpolar.ios' were found: Xcode couldn't find any iOS App Development provisioning profiles matching 'app.unpolar.ios'.` (same for `app.unpolar.ios.safari` and `app.unpolar.ios.uitests.xctrunner`).
+      - Only legacy `org.unpolar.HandlerMemoryProbe*` iOS provisioning profiles exist locally; none cover `app.unpolar.ios*` or App Group `group.app.unpolar.shared`.
+    - `github.com/bajor/unpolar` was left completely clean on `main` (`6978a8e6...`) with zero edits, zero simulator substitutions, and zero bundle-ID workarounds.
+  - **Required owner action to unblock `P09`:**
+    1. Sign in to the Apple Developer account in **Xcode -> Settings -> Accounts** (or install iOS App Development provisioning profiles for `app.unpolar.ios`, `app.unpolar.ios.safari`, and `app.unpolar.ios.uitests.xctrunner` with App Group `group.app.unpolar.shared` and the paired `iPad Air M3` device registered) so `xcodebuild` can sign and run `UnpolarIOS` / `UnpolarIOSUITests` on physical `iPad Air M3`.
+    2. *(Recommended alongside step 1 for non-interactive `UnpolarMacOSUITests` on `floor-mac`)* Run `automationmodetool enable-automationmode-without-authentication` once on the lab Mac.
+  - **Parallel alternative:** While `P09` waits for owner iOS provisioning, an independent ready ticket can run explicitly via `--id 066c` (`github.com/bajor/unpolar-inference`, longest critical path, `owner_gate: false`), `--id 015` (`github.com/bajor/unpolar`, `owner_gate: false`), `--id 005` (`owner_gate: true`), or `--id 036a` (`owner_gate: true`).
 
 ## Owner External Prerequisites
 
@@ -61,7 +73,7 @@ last_completed: "018"
 | `github.com/bajor/unpolar-sites` | `036a`–`036g`, `045`, `037`, `045a` | **Create in `036a` (`owner_gate: true`):** create public repo (`rebase`-only + `protected-paths` environment + `.github/workflows/ci.yml` publishing native GitHub Releases via `GITHUB_TOKEN`) |
 | `github.com/bajor/skills` (`bajor/agents`) | `P00`, `P00a`, `P03`, `036f`, `066l` | **Done for `P00`/`P00a`:** `simplicity-and-reuse` (`f5e4018a...`, PR #11) and generic Apple skills (`5dfc34ff...`, PR #13) merged on `main` |
 | Self-hosted GitHub Actions runners (`device-lab`, `release-signing`) | `017b`, `017c`, `P17`, `063`, `078a`, `079` | Provision self-hosted `device-lab` (`floor-mobile`, `floor-mac`) runners in `017b` and isolated `release-signing` Mac (Environment `release-signing`, `main`/tags only) in `017c` |
-| Apple Developer Portal & App Store Connect | `017a`, `069p`, `P09`, `020a`, `031`, `017c`, `P17`, `062`, `062a`, `065` | `Apple Development` cert + configured `<TeamID>` + paired `iPad Air M3` (USB or LAN) ready; register `app.unpolar.*` App IDs, App Groups, `Apple Distribution` cert, App Store Connect records, and TestFlight External Beta group/invitation link (`065`, [ADR-0069](../adr/0069-r1-testflight-beta-and-website-invitations.md)) before `P09`/`P17`/`062`/`065` |
+| Apple Developer Portal & App Store Connect | `017a`, `069p`, `P09`, `020a`, `031`, `017c`, `P17`, `062`, `062a`, `065` | **Blocking `P09` on `floor-mobile` (`2026-12-17`):** `Apple Development` cert + paired `iPad Air M3` (LAN, unlocked) + Mac wildcard profile ready, but Xcode has no signed-in Apple Developer account and zero iOS Development profiles exist for `app.unpolar.ios`, `app.unpolar.ios.safari`, or `app.unpolar.ios.uitests.xctrunner` with App Group `group.app.unpolar.shared`. Sign in to Xcode Accounts (or install those iOS Development profiles) to unblock `P09`; register `Apple Distribution` cert, App Store Connect records, and TestFlight External Beta group/invitation link (`065`, [ADR-0069](../adr/0069-r1-testflight-beta-and-website-invitations.md)) before `P17`/`062`/`065` |
 | Owner legal identity & §31.9 signoff | `041`, `062`, `065` | Supply owner legal identity & contact details before `041` and complete signoff on `r1-free-release-assessment.yaml` (§31.9, `LEGAL-01`) before `062` |
 | Local `xcodebuild` / toolchain & external volume | `017a`, `066c`, `010`, `017`, `018`, `P09` | **Ready (`017a`, 2026-12-11):** `apple-dev check` passes on external APFS volume, `Xcode 26.6 (17F113)` with `macosx26.5` + `iOS 26.5 (23F77)` installed, `Swift 6.3.3`, `xcrun swift-format 6.3.0`, `swiftlint 0.65.1`, `ruff 0.17.6`, `ninja 1.13.2`, `xcodegen 2.44.1`, `cmake`, `node v25.8.2`, `pnpm 11.9.0`, `uv 0.11.7`, `pyright 1.1.414`, narrow `NOPASSWD` `sudoers` for `/usr/bin/log collect --device-udid *`, and verified wireless `devicectl --domain-type systemCrashLogs` + `appDataContainer` export |
 
