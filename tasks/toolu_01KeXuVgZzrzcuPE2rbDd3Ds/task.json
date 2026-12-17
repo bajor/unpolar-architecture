@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01KeXuVgZzrzcuPE2rbDd3Ds",
+  "agent_id": "a47ef09e5bc518f5b",
+  "subagent_type": "general-purpose",
+  "task_description": "Sweep R2-after-talk wording",
+  "token_usage": {
+    "input_tokens": 74,
+    "cache_creation_tokens": 405130,
+    "cache_read_tokens": 13558195,
+    "output_tokens": 39759,
+    "api_call_count": 37
+  },
+  "started_at": "2026-12-17T05:18:02.023464+01:00",
+  "completed_at": "2026-12-17T05:23:46.600897+01:00"
+}
