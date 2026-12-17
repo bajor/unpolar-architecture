@@ -38,8 +38,8 @@ that ([backends §10](https://github.com/bajor/unpolar-inference/blob/main/docs/
    upstream path, tag or commit, and licence notice: the Q8_0
    matrix-vector and matrix-matrix kernels of llama.cpp `b12110` (MIT),
    with ggml's argument structs replaced by the plan's; the chunked Gated
-   DeltaNet prefill kernel of MLX (MIT), instantiated for `pico-t`'s head
-   sizes; the host side modelled on `candle-metal-kernels`
+   DeltaNet prefill kernel of MLX (MIT), instantiated for `pico-t`'s 16
+   heads of 128; the host side modelled on `candle-metal-kernels`
    (MIT OR Apache-2.0). No file from a repository without a licence file.
 4. A `floor-mac` record that compares the chunked Gated DeltaNet kernel
    with llama.cpp's token-by-token one, on the same fixtures.
