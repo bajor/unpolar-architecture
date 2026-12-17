@@ -1,19 +1,19 @@
 # R1 Session Handoff
 
 <!-- handoff-state
-state: idle
+state: blocked
 updated_at_utc: 2026-12-17
-active_task: null
-active_repo: null
-active_branch: null
+active_task: "066c"
+active_repo: "github.com/bajor/unpolar-inference"
+active_branch: "r1/066c-finalize-inference-pipeline"
 last_completed: "P10"
 -->
 
 ## Current Status
 
-- **State:** `idle` — `P10` (*Add UX verification for each app*, [P10](tasks/P10-per-app-ux-verification.md) with inline [P10-bdd](tasks/P10-bdd-per-app-ux-verification.md)) is merged on `github.com/bajor/unpolar` `main` (`8b0e7b16faae292079a643a4f463a02f934f284a`).
+- **State:** `blocked` (soft human-approval gate; not `STOP`) — `066c` (*Create the inference repository and its pipeline*, [066c](tasks/066c-inference-repository.md) with inline [066c-bdd](tasks/066c-bdd-inference-repository.md)) is implemented, verified, and published on `github.com/bajor/unpolar-inference` branch `r1/066c-finalize-inference-pipeline` (`f8753447332de564cf21295b71c5a96b99968fda`, Trail `#73` <https://entire.com/gh/bajor/-/trails/73>, change <https://entire.com/gh/bajor/-/trails/73/changes/unpolar-inference/6>), awaiting maintainer `bajor` approval on GitHub Environment `protected-paths` for CI run <https://github.com/bajor/unpolar-inference/actions/runs/50146734678>.
 - **Completed R1 implementation cards:** `29` `Done` (`M01`, `M02`, `M03`, `M04`, `M05`, `M06`, `P00`, `P00a`, `P00b` [historical, superseded by `M02`], `P01a`, `P01`, `P02`, `P03`, `P03a`, `P03c`, `P03d`, `P03e`, `P07`, `P08`, `P09`, `P10`, `P14`, `P15`, `P16`, `001`, `003`, `007`, `017a`, `018`), `91` `Planned`, `98` `Merged` (94 inline `-bdd` specs + 4 merged redirects `006`/`014`/`024`/`026b`), `61` `Deferred` for R2+ (including `PERF-R2-01`), `16` `Withdrawn`.
-- **Immediate priority:** Pick the next ready R1 card (`066c` [first ready + longest critical path], `015`, `005` [`owner_gate: true`], or `036a` [`owner_gate: true`]).
+- **Immediate priority:** Owner approves `protected-paths` deployment on <https://github.com/bajor/unpolar-inference/actions/runs/50146734678>; next session then merges `unpolar-inference/6`, verifies `tag-contract-version` runs `success` on `main`, and marks `066c` `Done` (or an operator may explicitly override with an independent ready card such as `--id 015`).
 
 ## Last Completed Ticket
 
@@ -34,15 +34,30 @@ last_completed: "P10"
 
 ## Unfinished Work
 
-- None.
+- **Active blocked ticket (`066c` — `github.com/bajor/unpolar-inference`, branch `r1/066c-finalize-inference-pipeline`, HEAD `f8753447332de564cf21295b71c5a96b99968fda`):**
+  - **Completed on branch & Trail `#73` (`unpolar-inference/6`):**
+    - Fixed `tag-contract-version` skip bug in `.github/workflows/ci.yml` (`if: ${{ !cancelled() && needs.ci-gate.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}`) and added single-aspect B5 Swift Testing `@Test` coverage with shared `RepositoryFixture.parseWorkflowJobBlocks()`.
+    - Hardened `PURE-01` in `tools/lib/source_checks.py` (single authoritative home; removed duplicate `pure_core_*` SwiftLint rules): strict per-target import allowlist (`DecisionContract` empty; `ModelAdmission` `DecisionContract` only), Swift 6.2-aware fail-closed lexer (comments, raw/multiline strings, nested interpolations, `#/.../#` extended regex escapes, SE-0451 backticked identifiers, newline/EOF unclosed fail-closed, bare `/.../` regex ban preserving division/operator `/`), word-boundary `IMPURE_API_PATTERNS`, and `dump-package` checks for pure dependencies and empty `settings`.
+    - Local `make check` & `pre-push`: PASS (`check-fast-portable`, Python `unittest` `14/14 OK`, `check-hygiene`, `swift-format` 0 violations, `swiftlint` 0 violations, `swift build -warnings-as-errors`, `swift test -warnings-as-errors` `26/26` Swift Testing cases PASS); `make check-skills` PASS; `ruff check tools` 0 errors; `pyright tools` 0 errors/warnings.
+    - All 4 `066c-bdd` seeded deviations verified failing on disposable copies; unauthenticated public HTTPS SwiftPM resolution (`swift package resolve` + `xcodebuild -scheme ConsumerCheck -resolvePackageDependencies`) verified (`ADR-0070` / `M06` retired `entire://`); ephemeral native `gh release` round-trip verified.
+    - Exact-HEAD GitHub Actions CI run <https://github.com/bajor/unpolar-inference/actions/runs/50146734678>: all 6 automated jobs **success** (`plan affected checks`, `policy gate (POL-01 SKL-02)`, `actionlint`, `HYG-01`, `make check-fast-portable`, `make check-swift` on `macos-26`).
+    - Fresh-session independent `claude -p` audit on exact HEAD `f8753447332de564cf21295b71c5a96b99968fda`: **`VERDICT: PASS`**; all findings on `unpolar-inference/6` resolved (`0` open findings).
+  - **Remaining after owner approves `protected-paths`:**
+    1. Confirm `ci-gate` completes with `success` on run <https://github.com/bajor/unpolar-inference/actions/runs/50146734678>.
+    2. Run `entire trail merge --dry-run --json` then `entire trail merge --json` (omit `--delete-branch`) in `../unpolar-inference`, then `git checkout main && git pull --ff-only`.
+    3. Watch the resulting `main` push GitHub Actions run to verify `tag-contract-version` completes with `success` (not `skipped`).
+    4. Mark [066c](tasks/066c-inference-repository.md) `status: Done` with `completed_at`, `completed_commit`, `completed_ref`, and return this `HANDOFF.md` to `state: idle`.
 - **Recommended owner action:** Run the early owner TestFlight canary (`33.12`) to confirm `UIRequiredDeviceCapabilities = [iphone-performance-gaming-tier]` installs cleanly on `iPad Air M3` ahead of `P17`'s mandatory release gate ([ADR-0026](../adr/0026-app-store-device-restriction.md)).
 - **Pre-`072m` qualification note:** Before implementing `072m`, qualify on macOS 26 whether a sandboxed Safari Web Extension (`.appex`) can establish `NSXPCConnection` directly to an XPC service embedded inside the containing app's `Contents/XPCServices/` or whether `SMAppService` / Mach service lookup is required across the `.appex` sandbox boundary.
 - **Post-merge `unpolar-performance` sync note:** `../unpolar-performance` still has pre-existing local edits (`M .agents/skills/refresh-limits/SKILL.md`, `M AGENTS.md`), and `../unpolar-architecture` has pre-existing local edits (`M .agents/skills/implement-next-r1-ticket/SKILL.md`, `M docs/r1-delivery/agent-protocol.md`). Once `../unpolar-performance` is clean, run `refresh-limits` to sync `ADR-0073`, `PERF-R2-01`, and seed `source_commits.unpolar` (`8b0e7b16...`).
-- **Note for `066c` (next `unpolar-inference` card):** Update `tag-contract-version`'s `if:` in `github.com/bajor/unpolar-inference/.github/workflows/ci.yml` to `if: ${{ always() && needs.ci-gate.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}` so `tag-contract-version` executes on every green `main` push.
 
 ## Blockers
 
-- None.
+- **`066c` awaiting GitHub Environment `protected-paths` maintainer approval (`POL-01` / `SKL-02`):**
+  - **Repository / Branch / Commit:** `github.com/bajor/unpolar-inference` / `r1/066c-finalize-inference-pipeline` / `f8753447332de564cf21295b71c5a96b99968fda`.
+  - **Trail / Change:** Trail `#73` (<https://entire.com/gh/bajor/-/trails/73>), change `unpolar-inference/6` (<https://entire.com/gh/bajor/-/trails/73/changes/unpolar-inference/6>) — `conflictStatus: clean`, `0` open findings, `entire trail merge --dry-run --json` blocked solely on pending `checks`.
+  - **CI Run requiring human approval:** <https://github.com/bajor/unpolar-inference/actions/runs/50146734678> (`maintainer approval for protected paths (POL-01 SKL-02)` is `waiting` for reviewer `bajor` because `.github/workflows/ci.yml`, `.swiftlint.yml`, and `tools/lib/source_checks.py` are protected paths).
+  - **Required owner action:** Review and approve the `protected-paths` deployment on run `50146734678`, then run a fresh session to merge `unpolar-inference/6`, verify `tag-contract-version` on `main`, and mark `066c` `Done`.
 
 ## Owner External Prerequisites
 
