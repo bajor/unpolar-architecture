@@ -112,8 +112,8 @@ def load_tasks(root: Path, tasks_dir: Path) -> dict[str, dict[str, Any]]:
 def _slice_ordered_tasks_section(text: str) -> str:
     if "## Ordered tasks" in text:
         text = text.split("## Ordered tasks", 1)[1]
-    if "## Deferred until after the talk" in text:
-        text = text.split("## Deferred until after the talk", 1)[0]
+    if "## Deferred to R2" in text:
+        text = text.split("## Deferred to R2", 1)[0]
     return text
 
 

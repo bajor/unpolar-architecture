@@ -4,8 +4,9 @@ status: Proposed
 ---
 # 9. Data, privacy and explicit state ownership
 
-**[user requirement, 2026-12-06 UTC; amended 2026-12-11 UTC by ADR-0071]**
-From R2 (after the June 2027 talk and `BYOM-01`), opt-in captured rows,
+**[user requirement, 2026-12-06 UTC; amended 2026-12-11 UTC by ADR-0071 and
+2026-12-17 UTC by [ADR-0075](adr/0075-r2-before-the-talk-and-one-rust-engine.md)]**
+From R2 (after R1 and `BYOM-01`, before the June 2027 talk), opt-in captured rows,
 `CollectionChoice`, optional private-iCloud capture sync (collected records
 only), retention, local statistics and previewed **local self-export** belong
 to **R2 Free** (`github.com/bajor/unpolar`, Apache-2.0). All Premium features
@@ -15,8 +16,7 @@ to **R3 or later** (`REQ-PREMIUM-DATA-TRAINING`,
 [ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md)).
 
 **Partly deferred, 2026-12-06.** R1 stores no collected rows: the capture,
-retention, removal, export and sync of this section wait for the release
-after the talk. R1 persists the agreement, the site switches, the filters,
+retention, removal, export and sync of this section wait for R2. R1 persists the agreement, the site switches, the filters,
 `DecisionSettings`, `DeviceSiteState` and the preparation stamp (the
 probability cache is memory-only, below), all on the device as small atomic
 revisioned files (no SQLite WAL in the R1 extension handler, preventing iOS

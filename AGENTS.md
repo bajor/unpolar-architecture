@@ -15,14 +15,17 @@ permanently live and is never archived; after each architecture update,
 
 1. Product intent in `docs/02-product-business-architecture.md` section 2.0 is
    the user's. Until the owner's talk at Data Science Summit AI Edition in
-   June 2027 the project has one goal, on-device inference: R1 is inference
-   only, and the optimization program of `docs/34-inference-optimization.md`
-   follows it ([ADR-0055](docs/adr/0055-inference-only-until-dss-2027.md)).
+   June 2027 the project ships R1 and then R2, and the talk shows the
+   project's own engine **[user requirement, 2026-12-17]**
+   ([ADR-0075](docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md)). R1
+   is inference only, and the optimization program of
+   `docs/34-inference-optimization.md` follows it
+   ([ADR-0055](docs/adr/0055-inference-only-until-dss-2027.md)).
    Every change serves the engine, its measurement or the path that puts it
    in front of real posts. Keep the intent: the user defines their own
-   filter, local inference, content always revealable. Keep the deferred
-   intent recorded for the release after the talk, and do not build it
-   before then ([ADR-0071](docs/adr/0071-r2-custom-model-import-and-free-local-collection-export.md)):
+   filter, local inference, content always revealable. Keep the R2 intent
+   recorded, and build it after R1 and before the talk, never in R1
+   ([ADR-0071](docs/adr/0071-r2-custom-model-import-and-free-local-collection-export.md)):
    R2 Free (gated by the hard pre-implementation design blocker `BYOM-01`,
    `docs/36-custom-model-verification-and-import.md`) opens custom model import
    to any non-basal or basal model satisfying all device/performance criteria,

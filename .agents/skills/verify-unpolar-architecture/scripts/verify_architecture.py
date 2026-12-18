@@ -46,7 +46,7 @@ WITHDRAWN_ACTIVE_TASK_PATTERNS = [
     (re.compile(r"features/content-filtering/sites"), "references retired in-monorepo `features/content-filtering/sites/` plugin directory (violates ADR-0068)"),
 ]
 R1_RETIRED_SPEC_GATES = R2_ONLY_GATES | {"CMT-01", "JRN-01"}
-# Explicit REQs defined in docs/02 that remain R2-or-later / Premium-only or optional until after DSS 2027.
+# Explicit REQs defined in docs/02 that remain R2-or-later / Premium-only or optional in R1.
 # Verified against docs/02-product-business-architecture.md & ADR-0055/0058/0063.
 R2_ONLY_REQS = {
     "REQ-COLLECTION-CHOICE",
@@ -455,8 +455,8 @@ def check_dag(root: Path) -> dict[str, Any]:
     ordered_section = readme_text
     if "## Ordered tasks" in ordered_section:
         ordered_section = ordered_section.split("## Ordered tasks", 1)[1]
-    if "## Deferred until after the talk" in ordered_section:
-        ordered_section = ordered_section.split("## Deferred until after the talk", 1)[0]
+    if "## Deferred to R2" in ordered_section:
+        ordered_section = ordered_section.split("## Deferred to R2", 1)[0]
     by_file = {v["file"]: k for k, v in tasks.items()}
 
     readme_active_order: list[str] = []
@@ -537,6 +537,9 @@ def check_dag(root: Path) -> dict[str, Any]:
                 elif dep in tasks:
                     if tasks[dep].get("status") not in active_statuses:
                         errors.append(f"Optimization card `{node}` depends on non-active R1 card `{dep}`")
+                elif dep in r2_tasks:
+                    if r2_tasks[dep].get("status") == "Withdrawn":
+                        errors.append(f"Optimization card `{node}` depends on withdrawn R2 card `{dep}`")
                 else:
                     errors.append(f"Optimization card `{node}` depends on unknown task `{dep}`")
             opt_state[node] = "visited"

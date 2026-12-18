@@ -51,6 +51,7 @@ engine, BYOM, collection, and determinism implementation tracks land — promote
 
 ## Stop conditions
 
-Do not start before R1 completes, the June 2027 DSS talk concludes, and owner
-approval closes `BYOM-01`. Never delete or rewrite historical R1 records in
+Do not start before R1 completes and owner approval closes `BYOM-01`; R2 ships
+before the June 2027 DSS talk
+([ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md)). Never delete or rewrite historical R1 records in
 `performance/measurements/` when activating R2 blocking enforcement.

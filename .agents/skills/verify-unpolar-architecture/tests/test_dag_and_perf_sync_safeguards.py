@@ -116,6 +116,26 @@ class DagDanglingDependencyTests(unittest.TestCase):
                 msg=result["errors"],
             )
 
+    def test_given_optimization_card_on_deferred_r2_card_when_check_dag_runs_then_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = _create_minimal_repo(Path(tmpdir))
+            _write_card(root / "docs" / "r2-delivery" / "tasks" / "ENG-05.md", "ENG-05", "Deferred", [])
+            _write_card(root / "docs" / "optimization-delivery" / "tasks" / "O12.md", "O12", "Planned", ["ENG-05"])
+            result = va.check_dag(root)
+            self.assertFalse(any("O12" in e for e in result["errors"]), msg=result["errors"])
+
+    def test_given_optimization_card_on_withdrawn_r2_card_when_check_dag_runs_then_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = _create_minimal_repo(Path(tmpdir))
+            _write_card(root / "docs" / "r2-delivery" / "tasks" / "ENG-05.md", "ENG-05", "Withdrawn", [])
+            _write_card(root / "docs" / "optimization-delivery" / "tasks" / "O12.md", "O12", "Planned", ["ENG-05"])
+            result = va.check_dag(root)
+            self.assertEqual(result["status"], "fail")
+            self.assertTrue(
+                any("Optimization card `O12` depends on withdrawn R2 card `ENG-05`" in e for e in result["errors"]),
+                msg=result["errors"],
+            )
+
 
 class PerformanceSyncGitEnvIsolationTests(unittest.TestCase):
     def test_given_worktree_git_env_when_run_cmd_executes_then_git_vars_are_scrubbed(self) -> None:

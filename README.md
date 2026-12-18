@@ -13,14 +13,16 @@ project-wide orchestrator, synced read-only into `github.com/bajor/unpolar`
 `docs/architecture/` via `architecture.lock.json` and `tools/repo sync-architecture`;
 [ADR-0070](docs/adr/0070-github-hosting-and-github-actions-cicd.md) hosts all
 repositories on GitHub with GitHub Actions CI/CD and daily development through
-GitHub-backed Entire Trails under `gh/bajor`). **Since 2026-12-06
-the project has one goal until the owner's talk at Data Science Summit AI Edition
-in June 2027: on-device inference.**
+GitHub-backed Entire Trails under `gh/bajor`). **Until the owner's talk at
+Data Science Summit AI Edition in June 2027 the project ships R1 and then R2,
+and the talk shows the project's own engine** **[user requirement,
+2026-12-17]** ([ADR-0075](docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
 R1 bundles the X and Instagram plugins
 ([ADR-0062](docs/adr/0062-r1-bundles-x-and-instagram.md)).
 R1 is inference only, and collection, imported sites, model import, iCloud
-sync, export and training are deferred to the release after the talk
-([ADR-0055](docs/adr/0055-inference-only-until-dss-2027.md)); after R1 the
+sync, export and training are deferred to R2
+([ADR-0055](docs/adr/0055-inference-only-until-dss-2027.md)), which starts
+after R1's authorized release and ships before the talk; after R1 the
 [optimization program](docs/34-inference-optimization.md) measures and
 improves the engine on the required mobile floor device (`floor-mobile`,
 defaulting to iPad Air M3 per [ADR-0065](docs/adr/0065-single-mobile-floor-device.md)), card by card
@@ -132,7 +134,8 @@ adding migration track `M01`–`M06` at the start of R1.
 On 2026-12-18 [ADR-0074](docs/adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md)
 defined the R2 modular inference architecture in `github.com/bajor/unpolar-inference`
 (leaving R1 strictly untouched): a shared Rust core with compile-time-selectable
-pluggable backend adapters (no custom kernels from scratch), an independent
+pluggable backend adapters (existing kernels only, none of the project's own;
+[ADR-0075](docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md)), an independent
 selectable tokenizer enforcing Single Vocab Ownership and 3-tier deterministic
 compatibility checks (`TOK-02`), a declarative build configurator with
 post-build `forbidden_links` verification (`BUILD-01`), and a mandatory physical
@@ -154,7 +157,7 @@ and persistent macOS XPC service (`072m`) remain to execute in Group I.
 ## Start here
 
 1. [Executive summary](docs/01-executive-summary.md): decisions, releases, top risks.
-   The goal until June 2027: [ADR-0055](docs/adr/0055-inference-only-until-dss-2027.md).
+   The plan until June 2027: [ADR-0055](docs/adr/0055-inference-only-until-dss-2027.md), amended by [ADR-0075](docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md).
 2. [Product requirements](docs/02-product-business-architecture.md): REQ IDs.
 3. [Repositories](docs/05-monorepo.md): the repository set, layout, module registry, impact analysis.
 4. [Enforcement](docs/20-enforcement.md): every gate, hook and protected path.
@@ -163,7 +166,7 @@ and persistent macOS XPC service (`072m`) remain to execute in Group I.
 7. [R1 agent backlog](docs/r1-delivery/README.md): ordered task cards grouped into small trail changes, from the monorepo and verification workflow to release, with inline behavioral specs (`<ID>-bdd`) verified inside each card via Swift Testing `@Test`, Vitest, and XCUITest ([inline test protocol](docs/r1-delivery/bdd-follow-ups.md)).
 8. [R1 experiments](docs/33-r1-experiments.md): what to measure before the backlog builds on it, and what each failure changes in R1.
 9. [Inference optimization program](docs/34-inference-optimization.md) and its [backlog](docs/optimization-delivery/README.md): from the baseline B0 on the stock engine to the talk, one measured experiment at a time.
-10. [R2 agent backlog](docs/r2-delivery/README.md), deferred until after the talk: the training framework in loops, from one run on a rented RunPod GPU to scheduled runs, with every released model tested on the two required floor devices (`floor-mobile` — iPad or iPhone — plus `floor-mac`, [ADR-0050](docs/adr/0050-runpod-training-and-device-tests.md), [ADR-0065](docs/adr/0065-single-mobile-floor-device.md)).
+10. [R2 agent backlog](docs/r2-delivery/README.md), after R1 and before the talk: the training framework in loops, from one run on a rented RunPod GPU to scheduled runs, with every released model tested on the two required floor devices (`floor-mobile` — iPad or iPhone — plus `floor-mac`, [ADR-0050](docs/adr/0050-runpod-training-and-device-tests.md), [ADR-0065](docs/adr/0065-single-mobile-floor-device.md)).
 11. [Deterministic inference pipeline](docs/35-deterministic-inference.md), planned for free R2: the same inputs on one device repeat exactly; different devices/models may differ ([ADR-0061](docs/adr/0061-deterministic-inference-in-r2.md), [research](docs/research/0001-inference-nondeterminism.md), [track DTI](docs/r2-delivery/README.md#dti-deterministic-free-inference)).
     All evidence snapshots are listed in the [research index](docs/research/index.md).
 

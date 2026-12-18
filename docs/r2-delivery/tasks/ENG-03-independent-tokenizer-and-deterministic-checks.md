@@ -34,8 +34,9 @@ deterministic model-tokenizer compatibility verification (`TOK-02`, extending
 2. Enforce **Single Vocab Ownership (`TOK-02`)**:
    - Load vocabularies via a read-only `mmap`-backed flat binary index on iOS
      (zero full `serde_json` DOM allocation in the extension handler).
-   - Ensure `backend-ggml-*` skips allocating `llama_vocab` when
-     `unpolar-tokenizer` owns tokenization, so only one vocabulary exists in RAM.
+   - No backend links `llama_vocab`; `unpolar-tokenizer` owns the only
+     vocabulary in RAM
+     ([ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
    - Expose `PromptFitPort` token counting from the exact same `unpolar-tokenizer`
      instance via `unpolar-ffi` so UI, CLI, and every backend (`ggml`, Core ML,
      CUDA) share one deterministic tokenizer.

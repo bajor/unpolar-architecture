@@ -47,7 +47,10 @@ compile-time backend isolation and automated pre- and post-build verification
    - **Post-build linkage audit:** run `nm` + `otool -L` (Apple), `dumpbin /dependents`
      (Windows), or `ldd` + `nm` (Linux) against `forbidden_links`, then write a
      digest-bound `build-envelope.json` recording profile, features, target triple,
-     compiler version, and artifact SHA-256.
+     compiler version, artifact SHA-256, and the ggml upstream tag and source-tree
+     SHA-256; `verify-artifact` fails a ggml tree that differs from the pinned
+     one (seeded patched tree), until the owner decides whether a patch inside
+     an existing kernel is allowed ([ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
 3. Wrap the Apple `XCFramework` inside `DecisionKit` as a thin Swift 6 adapter
    so product `InferencePort` and `DecisionEngine` contracts remain unchanged
    (`DEP-01`, `PURE-01`).
@@ -59,6 +62,8 @@ compile-time backend isolation and automated pre- and post-build verification
   iOS) fail `cargo xtask check-config` before compilation starts.
 - Seeded forbidden linkage in a test slice fails `cargo xtask verify-artifact`
   (`BUILD-01`, `PERF-08`).
+- A seeded ggml tree that differs from `ggml.source_sha256` fails
+  `cargo xtask verify-artifact` (BUILD-01).
 - `ios-decision`, `macos-decision`, and `macos-cpu-ref` build cleanly from
   declarative configs with matching `build-envelope.json` digests and zero
   regression on R1 `DEC-01` / `MODEL-05` fixtures.
