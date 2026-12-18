@@ -15,7 +15,7 @@ release: R2
 built natively for other platforms and device classes, and no configuration
 may get slower after a change. This card makes the list of supported
 configurations executable on the device pool and blocks a change that
-regresses any one of them
+regresses any `required` one of them
 ([ADR-0076](../../adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md)).
 
 ## Read first
