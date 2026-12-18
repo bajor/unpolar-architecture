@@ -48,14 +48,13 @@ engine, BYOM, collection, and determinism implementation tracks land — promote
    slowdown past `max_regression_pct` fails `make check-r1-performance` even
    when `cause` is populated, and passes only after the slowdown is removed and
    re-measured while the failing record stays in `performance/measurements/`.
-5. **Modular R2 configuration regression tracking (`ADR-0074`):** extend
-   regression baselines and `unpolar-performance` reporting (`PERF-12`,
-   `HIST-01`) so from R2 each modular engine configuration
-   `(profile × backend × tokenizer)` declared in `engine-build-config.yaml`
-   (`ENG-02`..`ENG-04`, `ANE-01`) is tracked against its own baseline for
-   latency (`M1`), peak memory (`M2`), and numerical drift (`M3`), flagging
-   potential degradation per configuration without conflating distinct backends
-   or tokenizers.
+5. **Modular R2 configuration regression tracking:** moved to
+   [PERF-R2-02](PERF-R2-02-engine-configuration-performance-matrix.md)
+   (gate PERF-13,
+   [ADR-0076](../../adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md)),
+   which measures each engine configuration of the device pool against its
+   own baseline in `github.com/bajor/unpolar-inference`. This card keeps
+   the product's PERF-09 and `perf-check`.
 
 ## Stop conditions
 

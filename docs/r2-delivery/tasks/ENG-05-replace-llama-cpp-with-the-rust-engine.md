@@ -3,7 +3,7 @@ type: Issue
 id: "ENG-05"
 trail: ENG
 repository: github.com/bajor/unpolar-inference
-depends_on: ["ENG-04", "DTI-02", "ENG-06"]
+depends_on: ["ENG-04", "DTI-02", "ENG-06", "PERF-R2-02"]
 owner_gate: true
 status: Deferred
 tier: Free
@@ -29,7 +29,9 @@ one change. R2 is not released before this card merges.
   keeps R2 from shipping before this card
 - [Section 34.6](../../34-inference-optimization.md#346-gate-g1-patch-llamacpp-or-write-an-engine),
   Gate G1, decided for this engine
-- MODEL-05, PERF-08, TOK-01, REL-01 and BUILD-01 in the
+- [PERF-R2-02](PERF-R2-02-engine-configuration-performance-matrix.md),
+  which measures every engine configuration of the device pool (PERF-13)
+- MODEL-05, PERF-08, TOK-01, REL-01, BUILD-01 and PERF-13 in the
   [gate catalog](../../20-enforcement.md#203-gate-catalog)
 
 ## Deliver
@@ -41,7 +43,9 @@ one change. R2 is not released before this card merges.
 2. Qualify `ios-decision` on `floor-mobile` and `macos-decision` on
    `floor-mac` with ENG-04's graphs: MODEL-05 against the frozen fixtures,
    DEC-03, PERF-01, PERF-08, PERF-11, TOK-02 and BUILD-01, with M1 to M3
-   recorded against B0. This card builds the Rust core's PERF-08 settings
+   recorded against B0, and PERF-13 over every configuration of the matrix,
+   whose passing run becomes each configuration's first baseline on the
+   Rust engine. This card builds the Rust core's PERF-08 settings
    check that section 20.3 states from ENG-05
    ([section 34.2](../../34-inference-optimization.md#342-metrics)).
 3. After the owner approves the qualification record, one change removes
@@ -58,7 +62,8 @@ one change. R2 is not released before this card merges.
 ## Verification and acceptance
 
 - Both profiles pass MODEL-05 (at most 0.01 against the frozen fixtures),
-  DEC-03, PERF-01, PERF-08 and PERF-11 before the removal.
+  DEC-03, PERF-01, PERF-08 and PERF-11 before the removal, and every
+  measured configuration of the matrix has a PERF-13 record.
 - After the removal, BUILD-01 finds no `llama` link and no `llama_` symbol
   in any R2 artifact, ENG-06's seeded REL-01 fixture passes for this
   DecisionKit release, and no source file names `BasalRuntime`.

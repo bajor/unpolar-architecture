@@ -2,7 +2,7 @@
 type: ADR
 status: Proposed
 amends: "ADR-0037 (R2 modular Rust core, pluggable backend adapters, independent tokenizer with Single Vocab Ownership and declarative build configurator behind DecisionEngine; R1 unchanged), ADR-0055 (reframes the DSS AI Edition June 2027 talk narrative around the modular on-device inference engine and scopes unpolar-performance to track R1 optimizations and R2 modular configurations while keeping R1 inference-only), ADR-0071 (extends R2 BYOM-01 engine architecture with pluggable backend adapters, 3-tier deterministic tokenizer verification and declarative target builds)"
-amended_by: "0075 (R2 ships before the talk; llama.cpp is removed in R2 by ENG-05; no kernel of the project's own, so backend-custom-pico is withdrawn)"
+amended_by: "0075 (R2 ships before the talk; llama.cpp is removed in R2 by ENG-05; no kernel of the project's own, so backend-custom-pico is withdrawn), 0076 (records why the engine is modular: native builds for other platforms and device classes; per-configuration performance matrix and gate PERF-13)"
 ---
 # ADR-0074: R2 modular Rust inference core, pluggable backend adapters, single-ownership tokenizer, and declarative build configurator
 
@@ -14,6 +14,12 @@ backends, not llama.cpp's model layer, and card ENG-05 removes llama.cpp and
 `BasalRuntime` in R2. The project writes no kernel, so `backend-custom-pico`
 is withdrawn and Gate G1 is decided. Without `llama_vocab`, Single Vocab
 Ownership holds by construction.
+
+**Amended on 2026-12-18 UTC by
+[ADR-0076](0076-r2-engine-platforms-and-per-configuration-performance-matrix.md):**
+the engine is modular so it can later be built natively for other
+platforms (Windows, Android, Linux) and device classes, and no
+configuration of the device pool may regress (gate PERF-13).
 
 ## Context
 
