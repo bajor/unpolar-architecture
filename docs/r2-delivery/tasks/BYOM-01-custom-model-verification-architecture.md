@@ -19,7 +19,9 @@ owner ([ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collectio
 
 ## Read first
 
-- [ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collection-export.md)
+- [ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collection-export.md) and
+  [ADR-0074](../../adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md)
+- [Research 2026-12-18: R2 modular Rust engine, pluggable backends, tokenizer and iOS overhead](../../research/2026-12-18-r2-modular-rust-engine-and-configurator.md)
 - [Section 36: Custom model verification and import](../../36-custom-model-verification-and-import.md)
 - [Section 29: Device performance](../../29-device-performance.md) and
   [Section 30: Inference placement](../../30-inference-placement.md)
@@ -40,17 +42,32 @@ owner ([ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collectio
      schema mapping `Question + 2..5 Answers + Post State` to single-token
      option probabilities on arbitrary non-basal models without executable code
      or free-text generation (App Review 2.5.2).
-   - **Inference engine adaptation & engine-side capability matrix
-     (`unpolar-inference`):** exact decoupling of `DecisionEngine`,
-     `DecisionContract`, and `ModelAdmission` from `BasalRuntime` format-2; the
-     machine-readable GGUF architecture, GGML operator and quantization
-     allowlist determined by the compiled `unpolar-inference` runtime (with
-     read-only `mmap`, `use_extra_bufts = false`, zero `mlock`, and
-     single-sequence `llama_decode`); the `contract/VERSION` v2+ MAJOR bump
-     schema; and custom-model `PreparationStamp` semantics preserving R1's
-     5-field invariant (`MODEL-03`).
-   - **Admitted runtime scope:** explicit owner decision on `llama.cpp` GGUF
-     only vs adding a bundled Core ML adapter for R2.
+   - **Modular Rust core, pluggable backend adapters & engine capability matrix
+     (`unpolar-inference`, `ADR-0074`):** exact workspace boundary between
+     shared Rust crates (`unpolar-core`, `unpolar-admission`, `unpolar-tokenizer`,
+     `unpolar-ffi`), independent compile-time-selectable backend adapter crates
+     (`backend-ggml-cpu`, `backend-ggml-metal`, `backend-ggml-cuda`,
+     `backend-coreml-ane`, optional post-`O09` `backend-custom-pico` — no custom
+     kernels from scratch for general BYOM), thin Swift `DecisionKit` wrapper,
+     the machine-readable GGUF architecture, GGML operator and quantization
+     allowlist (read-only `mmap`, `use_extra_bufts = false`, zero `mlock`,
+     single-sequence decode), the declarative build configurator schema
+     ([`engine-build-config.example.yaml`](../../specs/engine-build-config.example.yaml),
+     `BUILD-01`), the mandatory `ENG-01` physical `floor-ipad` Rust memory spike
+     exit criteria, the `contract/VERSION` v2+ MAJOR bump schema, and
+     custom-model `PreparationStamp` semantics preserving R1's 5-field invariant
+     (`MODEL-03`).
+   - **Independent selectable tokenizer, Single Vocab Ownership & 3-tier
+     deterministic check (`TOK-02`, `ADR-0074`):** exact separation of
+     compile-time tokenizer engines (`tok-bpe-bytelevel`, `tok-unigram-spm`,
+     `tok-wordpiece`) from runtime vocabulary data, Single Vocab Ownership
+     preventing duplicate `llama_vocab` RAM on iOS, and exact Tier 1 (structural/
+     tensor/pre-tokenizer/single-token codes), Tier 2 (canonical SHA-256
+     binding) and Tier 3 (golden-vector + semantic sanity probe) rejection rules.
+   - **Admitted runtime scope:** explicit owner decision on admitted pluggable
+     backend adapters per target profile (`ios-decision`: CPU+Accelerate and
+     optional Core ML/ANE; `macos-decision`: Metal; `windows-cuda`/`linux-cuda`:
+     CUDA/CPU).
    - **Latency qualification policy:** exact hard-reject vs user-acknowledged
      warning thresholds under the 5,000 ms p95 budget and handling of models
      without `llama_memory_seq_cp` state reuse.

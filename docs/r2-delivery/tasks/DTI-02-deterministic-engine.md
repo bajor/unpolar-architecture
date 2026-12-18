@@ -28,9 +28,11 @@ required by the engine's checks.
    reuse. Retain prefix/sequence reuse only when it preserves probability
    bits across every production path. No sampling or stochastic operation
    enters readout; calibration stays attached to the model.
-2. Record the execution policy in the versioned contract and include its
-   identity in preparation and result reuse. Reject settings outside the
-   qualified policy. Preserve stable answer-order summation in pure policy.
+2. Record the execution policy in the versioned contract and
+   `build-envelope.json` ([ADR-0074](../../adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md),
+   `BUILD-01`) and include its identity in preparation and result reuse.
+   Reject settings outside the qualified policy. Preserve stable answer-order
+   summation in pure policy.
 3. Implement the proposed `make check-determinism` and DEC-03 cases of
    `decisions check`, selected for R2. Run host fixtures and the physical
    suite on every floor device; record exact mismatches separately from

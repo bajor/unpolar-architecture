@@ -12,6 +12,14 @@ before any R2 implementation card begins**.
 
 Under [ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md),
 **R2 is 100% Free & Open Source (Apache-2.0)** and includes:
+- **Track ENG (`ENG-01`..`ENG-04`):** modular Rust inference core (`unpolar-core`,
+  `unpolar-admission`, `unpolar-tokenizer`, `unpolar-ffi`), pluggable backend
+  adapter crates (`backend-ggml-cpu`, `backend-ggml-metal`, `backend-ggml-cuda`,
+  plus `backend-coreml-ane` slot — no custom kernels from scratch), independent
+  selectable tokenizer engines with mandatory Single Vocab Ownership and 3-tier
+  deterministic compatibility checks (`TOK-02`), declarative build configurator
+  with post-build `forbidden_links` checks (`BUILD-01`), gated by the physical
+  `floor-ipad` Rust memory spike (`ENG-01`, [ADR-0074](../adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md)).
 - **Track BYOM (`BYOM-01`..`BYOM-05`):** plugging any user-supplied model (not
   only `basal`) into iOS/iPadOS and macOS if it passes all hard constraints of
   [section 36](../36-custom-model-verification-and-import.md) (`REQ-USER-MODELS`).
@@ -185,6 +193,7 @@ product-side measurement records live under `performance/measurements/` (not
 | Loop | Tasks | Target repository |
 |---|---|---|
 | Perf Gate (Free R2, start) | PERF-R2-01 (merge-blocking performance regression gate) | `github.com/bajor/unpolar`; runs at the beginning of R2 immediately after `BYOM-01` (`ADR-0073`) |
+| ENG (Free R2, modular core) | ENG-01 (owner-gated physical iPad Rust memory spike) to ENG-04 | `github.com/bajor/unpolar-inference`; shared Rust core, declarative build configurator (`BUILD-01`), independent tokenizer with Single Vocab Ownership and 3-tier checks (`TOK-02`), and pluggable backend adapters (`ADR-0074`) |
 | BYOM (Free R2, blocker) | BYOM-01 (hard R2 blocker), BYOM-02 to BYOM-05 (+ 077) | `github.com/bajor/unpolar-architecture` (BYOM-01), `github.com/bajor/unpolar-inference` (BYOM-02/03), `github.com/bajor/unpolar` (BYOM-04/05, 077); free R2 work |
 | Collection (Free R2) | COL-01 to COL-03 and reconciled deferred collection cards | `github.com/bajor/unpolar` (Apache-2.0); free opt-in collection, private iCloud capture sync and local self-export |
 | Determinism (Free R2) | DTI-01 to DTI-03 | `github.com/bajor/unpolar-inference` for characterization and the engine; `github.com/bajor/unpolar` for product integration; free R2 work |
@@ -206,18 +215,21 @@ Legend: --> must merge before. Inline X-bdd specs run directly inside X PR.
      +---------------------+--------------------+---------------------+
      |                     |                    |                     |
      v                     v                    v                     v
-[BYOM-02]-->[BYOM-03]  [COL-01]-->[COL-02]  [DTI-01]-->[DTI-02]  [L0-01]
+[ENG-01] (iPad spike)  [COL-01]-->[COL-02]  [DTI-01]-->[DTI-02]  [L0-01]
      |                     |                    |                     |
      v                     v                    v                     v
-[BYOM-04]<--[077]      [COL-03]             [DTI-03]          [L0-02]..[L0-09]
-     |                     |                    |                     |
-     +--------+------------+---+----------------+                     v
-              |                v                              [L1-01]..[L1-05]
-              |            [BYOM-05]
-              v                                     [L0-08] + [065] + [BYOM-01]
-      [P2-01] (R3+ Premium managed training)                   |
-                                                               v
-                                                       [D-01] --> [D-02]
+[ENG-02]-->[ENG-03]    [COL-03]             [DTI-03]          [L0-02]..[L0-09]
+             |             |                    |                     |
+     +-------+-------+     |                    |                     v
+     v               v     |                    |             [L1-01]..[L1-05]
+[ENG-04]  [BYOM-02]-->[BYOM-03]                 |
+[ANE-01]       |                                |   [L0-08] + [065] + [BYOM-01]
+               v                                |                |
+          [BYOM-04]<--[077]                     |                v
+               |                                |        [D-01] --> [D-02]
+     +---------+-----------+--------------------+
+     v                     v
+[P2-01] (R3+ Premium)  [BYOM-05]
 
 Not drawn: L0-02 waits for reconciled 027; R2 imported sites (080..082a) wait
 for BYOM-01. Card 071 stays in R1 inference; it creates no training repo.
@@ -230,6 +242,22 @@ for BYOM-01. Card 071 stays in R1 inference; it creates no training repo.
 of R2 ([ADR-0073](../adr/0073-r1-informational-perf-regressions-and-ipad-only-perf-check.md)).
 
 - [PERF-R2-01 Enforce merge-blocking performance regressions in `PERF-09` and `perf-check`](tasks/PERF-R2-01-blocking-regression-gate.md)
+
+### ENG. Modular Rust core, pluggable backend adapters, single-ownership tokenizer and build configurator (R2 Free)
+
+**[user requirement, 2026-12-18 UTC]** Evolves `github.com/bajor/unpolar-inference`
+in R2 into a shared Rust core with compile-time-selectable pluggable backend
+adapters (no custom kernels from scratch), an independent selectable tokenizer
+enforcing Single Vocab Ownership and 3-tier deterministic verification
+(`TOK-02`), and a declarative build configurator (`BUILD-01`), gated by a
+physical `floor-ipad` Safari handler memory spike
+([ADR-0074](../adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md),
+[research 2026-12-18](../research/2026-12-18-r2-modular-rust-engine-and-configurator.md)).
+
+- [ENG-01 Physical iOS Safari Extension memory spike for Rust `staticlib` and Single Vocab Ownership](tasks/ENG-01-ios-rust-staticlib-and-tokenizer-memory-spike.md) **(owner gate)**
+- [ENG-02 Shared Rust core workspace, declarative build configurator and `BUILD-01` checks](tasks/ENG-02-rust-core-and-declarative-build-configurator.md)
+- [ENG-03 Independent selectable Rust tokenizer, Single Vocab Ownership and 3-tier deterministic checks (`TOK-02`)](tasks/ENG-03-independent-tokenizer-and-deterministic-checks.md)
+- [ENG-04 Pluggable backend adapter crates (Apple CPU/Metal, Windows/Linux CUDA, ANE slot) and multi-OS build matrix](tasks/ENG-04-pluggable-backend-adapters-apple-and-cuda.md)
 
 ### BYOM. Custom non-basal model verification and import (R2 Free — Blocker first)
 
