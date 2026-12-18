@@ -1,0 +1,10 @@
+You are an independent fresh-session code reviewer with zero prior implementation context.
+Audit the published branch `r1/066i-verify-performance-sync` at exact commit `9e43fd683d49e1feae5bc15318041712bdab12f6` in `/Users/m/repos/current/unpolar-inference` (Trail #76 https://entire.com/gh/bajor/-/trails/76) against R1 task card `/Users/m/repos/current/unpolar-architecture/docs/r1-delivery/tasks/066i-inference-performance-sync-skill.md` and `/Users/m/repos/current/unpolar-architecture/docs/r1-delivery/agent-protocol.md` (Independent fresh-session review checklist).
+
+Inspect `git diff origin/main..9e43fd683d49e1feae5bc15318041712bdab12f6` and all changed files in `/Users/m/repos/current/unpolar-inference`. Verify:
+1. Card parity against `066i` (`Deliver`, `Inline behavioral checks`, `Architecture checks`, `Seeded deviations`, `Stop conditions`, `Acceptance`).
+2. Behavioral spec & single-aspect unit-test parity (`tools/tests/test_066i_performance_sync_skill.py`), including B1, B2, A1, `--no-renames`, `--branch-safe` strict on `main`, sibling/worktree discovery, `progress.json` renderer prefixes vs inference blob URLs, and seeded deviations.
+3. Hard R1 guardrails & `AGENTS.md`: zero R2 scope leaks, zero `LINT-01` suppressions, `SIZE-01` (<=1000 lines), zero legacy forge strings (`M05`), zero invented unmeasured numbers, zero copied `unpolar-performance` helpers, zero machine-local paths/credentials.
+4. Correctness & edge cases in `verify_performance_sync.py`, `SKILL.md`, `features/*.md`, `AGENTS.md`, `.githooks/pre-push`, and `test_066i_performance_sync_skill.py`.
+
+Do NOT modify any files. Output a concise structured verdict (`VERDICT: PASS` or `VERDICT: FAIL`) and list any concrete findings (severity, file:line, root cause, fix), or explicitly confirm `0 findings`.
