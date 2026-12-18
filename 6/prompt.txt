@@ -1,0 +1,411 @@
+<pasted_content id="2493">
+napisz mi prompt do agy zeby zrefatkrowaoc architekture i tickety w R1 zeby niektore lemenety (moze unpolar-inference) byly jesli to mozliwe agnostyczne od platformy ios, osx zeby mogly tez chodzic potenalnie na androidzie czy na windowsie. dobierz tez do tego odpowiedni low levellowy jezyk w R3 (otworz tickety do R3 i ze tam bedziemy sie skupiali na optymalizacji inferencji). rowniez angnostyczne od modelu.
+
+mamy optymalizowac pod extenions w rownzyhc przegladarkach na roznych systemach ooperacyjnych , chce to bardziej traktowac jak biblioteke niz fixed soltuion tylko dla safari i ios.
+
+staraj sie zapropnowazc refaktor i dam mi dokladny prompt do impmlentacji dla agy zeby wlasnie wydzielic te elemnty architektury ktore moga byc biblioteka (pewnie tylko inference engnie) ale wlasnie niech beda w nim w zaleznosci od konfiguracji (np ios safari) - czyli konfigurujesz ograniczenia systemu i przeglaraki dla danego urzadzenia i pod to dostowowayne sa optyalizacje i caly inference engine. natomiast na poczatku bedziey jedynie to robil dla mac os i ios - ale chce zeby to bylo extensibe na inne.
+
+zakladam ze bedziemy robili to w jakims jezyku low levelowym, fajnie jesli funkcyjnym z rich type system, i dodaj skille werysufkane ktore po kazdej implmentacji bedzie aktualizowalo repo unpolar-perofamnce ze zmiana przed i po dla kazdego commitu
+
+rowniez czy powinnisy miec bindingy jezyioow (nie wiem swift dla ios pewnie, czy typescipt? java dla nadorida? strzelam nie wiem) ale uwzglednij czy sa potrzebnbe bindingsy i kompilacje dla roznych platform i osow etc
+</pasted_content id="2493">
+
+---
+
+continue
+
+---
+
+nastepnie wyexportuj przygotowana cala analize do ipada skillem ipad-review-export
+
+---
+
+daj tam prompt i cala analize i rozumowanie
+
+---
+
+ok we dhould only fo tjis for unpolar-inference and use rust and these features- lets start inplementing it from R2, add bunch of tickets for it. for r1 we stay with ollama if i remember correstly from r2 we start refactor. ad ld R2 tickets to writr guiderails snd srchitecture or engine. these rust features might be relevant. 
+
+<pasted_content id="2493">
+# iOS Inference Engine: Rust + Metal Type-Level & FP Architecture
+
+## 1. Stack & Workspace Quarantine
+- **Host runtime:** Rust (Edition 2024)
+- **GPU kernels:** MSL (`.metal` compiled to `.metallib`)
+- **Swift bindings:** `uniffi` (+ `cargo-swift`) or minimal `extern "C"` (`cbindgen`) packaged as `.xcframework`
+- **Crate boundaries:**
+  - `engine-core` (`#![forbid(unsafe_code)]`): graph, memory planner, GGUF parser, tokenizer, sampler, pure `f32` CPU reference ops.
+  - `engine-metal` (strictly scoped `unsafe`): `mmap`, `objc2-metal` / `cidre` wrappers, MSL dispatch.
+  - `engine-ffi`: coarse Swift boundary (init model, prefill, stream token IDs, cancel, drop).
+
+## 2. Rust Features -> Engine Usage
+- **Sealed Traits + Marker ZSTs:** Close `DType` (`F16`, `BF16`, `Q4_0`, `Q8_0`) and `MemSpace` (`Host`, `MetalShared`, `MetalPrivate`) so agents cannot invent invalid combos.
+- **Typestate (`PhantomData<S>`):** Compile-time protocol state machines (`CmdPass<Recording>` -> `CmdPass<Committed>`, `Session<NeedPrefill>` -> `Session<Decoding>`).
+- **Newtypes + `NonZeroUsize`:** Eliminate unit/index mixups (`ByteOffset`, `ElemCount`, `TokenId`, `LayerIdx`, `HeadIdx`, `Stride(NonZeroUsize)`).
+- **Const Generics + `const { assert!(...) }` + `offset_of!`:** Fixed quantization block sizes (`QuantBlock<const ELEMS: usize, const BYTES: usize>`) and compile-time Rust<->MSL struct layout proofs.
+- **Branded Lifetimes (`for<'id>` / GhostCell):** Tie scratch `TensorHandle<'id>` to a single forward-pass `ScratchScope<'id>` so buffers cannot escape.
+- **Affine Ownership (Move Semantics):** Single-use GPU passes (`commit(self)` consumes `Recording` handle; double-commit or post-commit encoding is a compile error).
+- **Zero-Copy Casting (`bytemuck` / `zerocopy` + `#[repr(C)]`):** Parse `mmap`'d GGUF headers and build Metal uniform buffers with zero `transmute`.
+- **Infallible / Never Type (`!` or `Infallible`):** Statically infallible `CpuRef` interpreter alongside fallible `MetalExec` in the same generic `Backend` trait.
+- **Checked Math + Scoped Cleanup (`checked_mul`, `DropGuard`):** Overflow-safe untrusted header math and deterministic rollback/release of KV pages or Metal encoders on `?` early return.
+- **Workspace Lints (`Cargo.toml`):** Deny `unsafe_op_in_unsafe_fn`, `undocumented_unsafe_blocks`, `multiple_unsafe_ops_per_block`, `unwrap_used`, `expect_used`, `indexing_slicing`, `cast_possible_truncation`, `cast_sign_loss`.
+
+## 3. Type-Level Engine Architecture
+Four orthogonal type axes: **Memory Space (`M`)**, **Element/Quant Type (`D`)**, **Layout (`L`)**, **Lifecycle State (`S`)**.
+
+```rust
+use core::marker::PhantomData;
+use core::num::NonZeroUsize;
+
+mod sealed { pub trait Sealed {} }
+
+// --- 1. Memory Space & Capability Traits ---
+pub trait MemSpace: sealed::Sealed {}
+pub struct Host;
+pub struct MetalShared;  // Unified memory (CPU + GPU)
+pub struct MetalPrivate; // GPU-only (no CpuReadable impl)
+
+pub trait CpuReadable: MemSpace {}
+impl CpuReadable for Host {}
+impl CpuReadable for MetalShared {}
+
+// --- 2. DType Algebra ---
+pub trait DType: sealed::Sealed {
+    const BLOCK_ELEMS: usize;
+    const BLOCK_BYTES: usize;
+}
+pub struct F16;
+pub struct Q4_0;
+impl DType for F16  { const BLOCK_ELEMS: usize = 1;  const BLOCK_BYTES: usize = 2; }
+impl DType for Q4_0 { const BLOCK_ELEMS: usize = 32; const BLOCK_BYTES: usize = 18; }
+
+// --- 3. Typed Tensor Handle + ABI Proof ---
+pub struct Contiguous;
+pub struct Strided;
+pub struct ByteOffset(pub usize);
+
+pub struct Tensor<'arena, M: MemSpace, D: DType, L = Contiguous> {
+    offset: ByteOffset,
+    shape: [NonZeroUsize; 4],
+    _marker: PhantomData<(&'arena (), M, D, L)>,
+}
+
+// CPU read compiles ONLY for Host/MetalShared + Contiguous F16
+impl<'a, M: CpuReadable> Tensor<'a, M, F16, Contiguous> {
+    pub fn as_f16_slice(&self, arena: &'a Arena<M>) -> &'a [u16] { todo!() }
+}
+
+#[repr(C)]
+#[derive(Copy, Clone, bytemuck::Pod, bytemuck::Zeroable)]
+pub struct MatVecArgs {
+    pub m: u32,
+    pub k: u32,
+    pub eps: f32,
+    pub _pad: u32,
+}
+const _: () = {
+    assert!(core::mem::size_of::<MatVecArgs>() == 16);
+    assert!(core::mem::align_of::<MatVecArgs>() == 4);
+};
+
+// --- 4. Affine Typestate for Metal Command Buffer & Session ---
+pub struct Recording;
+pub struct Committed;
+pub struct CmdPass<'ctx, S> { raw: RawMetalHandle, _s: PhantomData<(&'ctx (), S)> }
+
+impl<'ctx> CmdPass<'ctx, Recording> {
+    pub fn matvec_q4_f16<'a>(
+        &mut self,
+        w: &Tensor<'a, MetalShared, Q4_0, Contiguous>,
+        x: &Tensor<'a, MetalPrivate, F16, Contiguous>,
+        out: &mut Tensor<'a, MetalPrivate, F16, Contiguous>,
+    ) { /* encode MSL kernel */ }
+
+    pub fn commit(self) -> CmdPass<'ctx, Committed> { todo!() }
+}
+impl<'ctx> CmdPass<'ctx, Committed> {
+    pub fn wait(self) -> Result<(), MetalError> { todo!() }
+}
+
+pub struct NeedPrefill;
+pub struct Decoding { pos: usize }
+pub struct Session<'m, B: Backend, S> { _m: PhantomData<(&'m (), B, S)> }
+impl<'m, B: Backend> Session<'m, B, NeedPrefill> {
+    pub fn prefill(self, prompt: &[TokenId]) -> Result<(Logits<B>, Session<'m, B, Decoding>), B::Error> { todo!() }
+}
+impl<'m, B: Backend> Session<'m, B, Decoding> {
+    pub fn step(&mut self, token: TokenId) -> Result<Logits<B>, B::Error> { todo!() }
+}
+```
+
+## 4. Rust Functional Programming (FP) Patterns
+- **Tagless Final (`Backend` Algebra):** Write the transformer forward pass once, polymorphic over `Backend`:
+  ```rust
+  pub trait Backend {
+      type Tensor<D: DType>;
+      type Error;
+      fn rms_norm(&mut self, x: &Self::Tensor<F16>, w: &Self::Tensor<F16>, eps: f32) -> Result<Self::Tensor<F16>, Self::Error>;
+      fn matvec_q4(&mut self, w: &Self::Tensor<Q4_0>, x: &Self::Tensor<F16>) -> Result<Self::Tensor<F16>, Self::Error>;
+      fn rope(&mut self, qk: Self::Tensor<F16>, pos: TokenPos) -> Result<Self::Tensor<F16>, Self::Error>;
+      fn attention(&mut self, q: &Self::Tensor<F16>, kv: &KvView<Self>) -> Result<Self::Tensor<F16>, Self::Error>;
+  }
+  ```
+  Run the exact same graph through three interpreters:
+  1. `CpuRef` (`Error = Infallible`, `#![forbid(unsafe_code)]`): pure `f32` differential test oracle.
+  2. `MetalExec` (`Error = MetalError`): Apple Silicon MSL execution.
+  3. `StaticPlanner` (`Tensor<D> = SymbolicSlot`, `Error = BudgetExceeded`): dry-run liveness analysis to compute exact scratchpad reuse and peak iOS Jetsam byte budget before allocating GPU memory.
+- **ADTs (`enum`) for Exhaustive Dispatch & Errors:**
+  - `enum WeightMatrix { Q4_0(Buf<Q4_0>), Q8_0(Buf<Q8_0>), F16(Buf<F16>) }` (adding a quant format forces updates everywhere).
+  - Split `LoadError` vs `RuntimeError`; zero panics in core crates.
+  - Pure composable sampling pipeline (`Temperature` -> `RepetitionPenalty` -> `TopK` -> `TopP` -> `ArgMax | Categorical(rng)`).
+- **Pure Core / Imperative Shell:** Keep GGUF parsing, RoPE math, arena planning, sampling, and `CpuRef` pure; isolate `mmap`, Metal queues, and FFI in the shell.
+- **HRTB Scoped Scratch Arena (ST-monad style):**
+  ```rust
+  pub fn with_scratch<R>(pool: &mut ScratchPool, f: impl for<'id> FnOnce(ScratchScope<'id>) -> R) -> R
+  ```
+- **Zero-Cost Pipelines (`try_fold`):** Chain layers cleanly with explicit dataflow and zero bounds checks:
+  ```rust
+  let hidden = model.layers.iter().enumerate().try_fold(embed, |h, (i, l)| {
+      l.forward(backend, LayerIdx(i), h, kv_cache)
+  })?;
+  ```
+
+## 5. Core Crates & Verification Stack
+- **Crates:** `objc2-metal` (or `cidre`), `uniffi` / `cbindgen`, `bytemuck` / `zerocopy`, `memmap2`, `half`, `std::arch::aarch64` / `pulp` / `fearless_simd`, `thiserror`, `tracing`.
+- **Pre-commit (fast):** `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `xcrun -sdk iphoneos metal -c -Wall -Werror`, `cargo nextest run --workspace --lib`, diff policy check blocking `#[allow(...)]` / `#[ignore]` / `unsafe` in `engine-core`.
+- **CI (PR & Nightly):**
+  - Cross-compile `aarch64-apple-ios` & `aarch64-apple-ios-sim` + `.metallib` + `.xcframework` + `swift test`.
+  - **Miri** (`engine-core`, parsers, allocators) + **Kani** (index/stride/KV-cache/GGUF overflow & panic proofs).
+  - **Metal Validation** (`MTL_DEBUG_LAYER=1`, `MTL_SHADER_VALIDATION=1`, abort on fault).
+  - **Differential `proptest`** (MSL & NEON vs `CpuRef` across odd shapes/edge dims) + **golden logit parity test**.
+  - **Zero-alloc decode test** (counting `#[global_allocator]` asserting 0 heap allocs per token) + **Jetsam RSS / Metal footprint check**.
+  - **Anti-reward-hacking:** `cargo-mutants` on PR diff + `cargo-fuzz` + `cargo-deny` + `cargo-audit` + `divan`/`criterion` benchmarks.
+</pasted_content id="2493">
+
+          then lets ude ipad export to explain r2 initial design of this engibe and repo - cibstraibs fir ai ahents and hoelw it ciuld be extended to other OSes with cibfigured their cobstraibs, binary per platform/os version? how to cobstrsin models it can use? thesre should be a config cibstraining that per OS etc slso - thing it thriyhht, design ht, create thus design in architecture - plan ticjets gor it fir R2 - but bithibg cobcrete just high level placeholders - commit to main pudh merge- and then use thus ipad-export-review to explain me this design
+
+---
+
+/code-review
+
+---
+
+continue
+
+---
+
+<task-notification>
+<task-id>bu0aig2cj</task-id>
+<tool-use-id>toolu_01CxSjvUtmZitcrw9CFdkwPc</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/c948c19f-d792-41cb-bcbe-72a03ca9a239/tasks/bu0aig2cj.output</output-file>
+<status>completed</status>
+<summary>Background command "Watch PR #31 checks until they finish" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>b3in2222z</task-id>
+<tool-use-id>toolu_019AGubS7RUAYXpcosWdiSSE</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/c948c19f-d792-41cb-bcbe-72a03ca9a239/tasks/b3in2222z.output</output-file>
+<status>completed</status>
+<summary>Background command "Watch PR #31 checks for the new commit" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+ivr merged it on unpolar architecture
+
+---
+
+ok zmergowalismybte PRy zbyt szybko, zrob revert, potem cherry picj z tymi commitami i zrob jeszcze raz te PRy
+
+---
+
+musze lepiej to wszystkk zrozumiec, zobacz na icloud drive - tam jest plik pdf zaczynajacy sie od "answers" - sprobuj go znalezc, uzyc skilma ipad-import-revied - zrobic zmiany o ktore prosze w tych otwartych PRach i odpowiedziec na wszystkie pytania i urichomis ipad-export-review z tymi przygotowanymi notatkami dla mnie
+
+---
+
+<task-notification>
+<task-id>brbi9yp9h</task-id>
+<tool-use-id>toolu_012ZxD9G3CX32ANogjXVnAhj</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/c948c19f-d792-41cb-bcbe-72a03ca9a239/tasks/brbi9yp9h.output</output-file>
+<status>completed</status>
+<summary>Background command "Wait for CI checks on PRs 32 and 33" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+entire rust engine design should be deacribed in in unpolar-inference - add all design decisions etc there along with documentation and visual documentations - graphs egc - add verification skill in unpolar-architecture and in unpolar-inference that checks id this documentation in unpolar-inference was updated if anything related to this inference engine was changed - that should be one source of truth for documentation and design of this engine
+
+---
+
+<task-notification>
+<task-id>bwejjht1q</task-id>
+<tool-use-id>toolu_014kbfDvzT2LKogLrVmnjz7a</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/c948c19f-d792-41cb-bcbe-72a03ca9a239/tasks/bwejjht1q.output</output-file>
+<status>completed</status>
+<summary>Background command "Wait for CI on updated PR 33" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+to zrob jak skonczysz reszte
+
+---
+
+<task-notification>
+<task-id>b8mda4zbw</task-id>
+<tool-use-id>toolu_01D1dNPSsvfq5xChGMyUHMmd</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/c948c19f-d792-41cb-bcbe-72a03ca9a239/tasks/b8mda4zbw.output</output-file>
+<status>completed</status>
+<summary>Background command "Watch CI on architecture PR 33 and inference PR 5" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+ok czyli metal to cos jak cuda. majac na jwadze ze bedziemy roznych kerneli (tak to sie nazywa) uzywali - metals, cida i innych (co tsm jest w androidzie i na widnoesie kub na linuxie) - zrob taki podzial w repo silnika - i kontrakt miedzy czescia a danym kernelem - zunifinowany dla kazdego kernels. zrob tak zeby architektura byla kodrilarns i by latwo bylo dodac osbdlige nowego kernela.
+
+---
+
+rowniez gdy skonczysz zakrualij PRy apbo stworz noey i uzyj skilla ipad-rxport zeby wyjasnijc mi w detalu bez trdunego jezyka jak jest zaprojektoeany obecnie ten gone, co ma sens co nie ma, co mozna zrobic lepiej zaloz ze wiele o tym nie wiem i wygerneuj mi pdfa ktkry mi wszystko tlumaczy tym skillem na ipads
+
+---
+
+ok jesli decision kit jest w unpolar-inference - to niech bedzie jakis wyrwzny podzial w architekturze modeularny na te cienkie warstwy per system etc (andoid windoes others) . nie inplementuj innych ciebkich warstw tylko wymus ts modularnosc, update prs or crrate new one s
+
+---
+
+czytaj najnowszy ipad note i zakrualizuj te PR drafty o to oraz odpowiedz na putania uzywajac skillu ipad-expoet-reciew    rzeczy brz odpowiedzj przenjes na te nkrsrks ktorz teraz robisz
+
+---
+
+<task-notification>
+<task-id>a65cfdfb180bc5e59</task-id>
+<tool-use-id>toolu_01TeQzxJ5AdkcfjBkX8kkkhy</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/c948c19f-d792-41cb-bcbe-72a03ca9a239/tasks/a65cfdfb180bc5e59.output</output-file>
+<status>completed</status>
+<summary>Agent "Verify open-source Metal kernels" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>**Kernel-source research for the unpolar Metal backend (all files read 2026-12-17)**
+
+(1) Yes, llama.cpp b12110's kernels are a usable start for Q8_0 matmul. (2) No other single kernel set fits better. MLX is the better source for chunked GDN prefill but needs our Q8_0 weights repacked; candle-metal-kernels is the better Rust starting point. Details below. Path prefixes: LC = `https://raw.githubusercontent.com/ggml-org/llama.cpp/b12110/`, CA = `https://raw.githubusercontent.com/huggingface/candle/main/candle-metal-kernels/`, MX = `https://raw.githubusercontent.com/ml-explore/mlx/v0.32.5/mlx/backend/metal/kernels/`.
+
+**1. llama.cpp b12110** (tag points to commit cd959bae, https://api.github.com/repos/ggml-org/llama.cpp/git/ref/tags/b12110)
+- **License:** MIT, "Copyright (c) 2023-2026 The ggml authors" (LC`LICENSE`). There is no separate license in `ggml-metal/` (https://api.github.com/repos/ggml-org/llama.cpp/contents/ggml/src/ggml-metal?ref=b12110), and LC`ggml/LICENSE` returns 404.
+- **Files:** there is no `ggml-metal.metal` (404). The shaders are 41 files under `kernels/`, including `mul_mv.metal`, `mul_mm.metal`, `mul_mv_mma.metal`, `gated_delta_net.metal`, `fa_*.metal`, `dequantize.h` and `solve_tri.metal`.
+- **Q8_0 kernels:** `kernel_mul_mv_q8_0_f32` (`mul_mv.metal`:588), `kernel_mul_mm_q8_0_f32/_f16` (`mul_mm.metal`:906, 932) and `kernel_mul_mv_mma_q8_0_f32_*`. `mul_mm` also has a `GGML_METAL_HAS_TENSOR` path that uses `mpp::tensor_ops::matmul2d`.
+- **Tied to ggml's block layout:** yes. `dequantize.h` includes `ggml-common.h`, where `block_q8_0` is `{ggml_half d; int8_t qs[32]}` with a static_assert on its size (LC`ggml/src/ggml-common.h`:251-256). Every kernel takes `ggml_metal_kargs_*` structs and `FC_*` function constants.
+- **Gated DeltaNet:** the kernel loops over tokens one at a time (`for t &lt; ne22`). For prefill, llama.cpp uses that kernel only when `fused_gdn_ch` is set. Otherwise it builds a chunked form (chunk 64) from generic ops (LC`src/models/delta-net-base.cpp`:433-443).
+- **Fit:** reads Q8_0 natively, but tied to ggml's structs, and its GDN prefill kernel is sequential.
+
+**2. candle-metal-kernels**
+- **License:** MIT OR Apache-2.0 (CA`Cargo.toml`; the repo has LICENSE-MIT and LICENSE-APACHE). Latest crate is 0.11.1, published 2026-10-31 (https://crates.io/api/v1/crates/candle-metal-kernels).
+- **Quantized kernels:** `quantized.metal` is a ggml port (its comments cite ggml), with the same `block_q8_0` and `kernel_mul_mv_q8_0_f32` / `kernel_mul_mm_q8_0_f32`. It has no `mul_mv_mma` and no `matmul2d` tensor path (grep count 0).
+- **From MLX:** `mlx_gemm.metal` is headed "MLX Kernel extracted from …steel/gemm, © 2024 Apple"; the attention file is "Updated from MLX commit f70764a".
+- **Gated DeltaNet:** no GDN kernel; it has `ssm_conv` and `ssm_scan` only. The host side is Rust on objc2-metal 0.3.2.
+- **Fit:** Rust-native and reads Q8_0, but its ggml kernels are older than b12110's.
+
+**3. MLX** (v0.32.5, released 2026-11-25)
+- **License:** MIT, © 2023 Apple (https://raw.githubusercontent.com/ml-explore/mlx/main/LICENSE).
+- **GEMM:** MX`steel/gemm/kernels/steel_gemm_fused.metal`, plus `_nax` variants that target the newer Apple GPUs' matrix units.
+- **Attention:** MX`steel/attn/kernels/steel_attention.metal` (+`_nax`) and `sdpa_vector.h`.
+- **Quantized matmul:** MX`quantized.metal` (`affine_qmv`, `affine_qmv_fast`, `affine_qmm_t`).
+- **Gated DeltaNet:** MX`gated_delta_update.metal` has `gated_delta_fused_chunk` (chunk 8) and `gated_delta_seq`, plus `gated_delta_update_nax.metal`. These are instantiated only for head dims Dk=Dv=128 and a fixed list of head counts.
+- **Quantization format:** "affine", groups of 32/64/128, 1–8 bits, one scale and one bias per group, packed in uint32 (https://raw.githubusercontent.com/ml-explore/mlx/v0.32.5/python/src/ops.cpp:4880-4915). GGUF Q8_0 is signed int8 with one f16 scale and no bias.
+- **Repacking Q8_0** (my derivation, not executed): scale = d, q' = q+128, bias = -128·d. That is exact in f16 but takes 36 instead of 34 bytes per 32 weights (9.0 vs 8.5 bits per weight).
+- **Fit:** the best GEMM, attention and chunked GDN, but Q8_0 needs a repack or a custom loader.
+
+**4. metal-flash-attention**
+- **License:** MIT, © 2024 Philip Turner.
+- **Coverage:** attention forward and backward plus GEMM. The MSL is generated as strings by Swift; the README says "Everything is JIT compiled at runtime". Last push 2024-09-22. No quantization and no GDN.
+- **Fit:** low; reference only.
+
+**5. Crane**
+- **License:** MIT (https://raw.githubusercontent.com/lucasjinreal/Crane/main/LICENSE).
+- **The path in the brief is wrong:** `kernels/metal/gdn_fused.metal` returns 404. The file is at `crane-core/kernels/metal/gdn_fused.metal`.
+- **Kernels:** `gdn_recurrence_f32_k64/k128`, `gdn_tri_inverse_f32` (chunked prefill, chunk up to 64), `gdn_conv_silu`, `gdn_prep` and `gdn_post_norm`. Head dim 128 is hard-coded. It is built on candle 0.11.1.
+- **Fit:** a good GDN reference, including the fused steps before and after the recurrence.
+
+**6. attention.rs**
+- **License: UNVERIFIED.** The repo has no LICENSE file (GitHub's license API returns 404). Root `Cargo.toml` declares "MIT"; `src/metal-kernels/Cargo.toml` declares "MIT OR Apache-2.0".
+- **Kernels:** `src/metal-kernels/src/gdn.metal` has `gated_delta_rule_recurrence` (+`_varlen`/`_gqa`/`decode_slots`), conv1d and gating, but no chunked kernel. `gguf_utils.metal` handles Q8_0 ("adapted from llama.cpp").
+- **Fit:** legal risk, and recurrent GDN only.
+
+**7. Others**
+- trymirai/uzu (MIT) has chunked GDN Metal kernels (`crates/uzu-engine/src/backends/metal/kernel/gdn/chunked/*.metal`), but it uses its own uzu weight format, not GGUF.
+- mistral.rs (MIT) has a recurrent `mistralrs-core/src/metal/kernels/gdn.metal`.
+- I found no standalone flash-linear-attention port to Metal. UNVERIFIED: I did not search exhaustively.
+
+**Recommendation**
+- **Q8_0 matmul:** start from llama.cpp b12110 (`mul_mm`, `mul_mv`, `mul_mv_mma`, `dequantize.h`). It reads `block_q8_0` natively, has the tensor path, and is the build our pico-t bit-identical check already uses.
+- **GDN prefill:** take MLX's `gated_delta_fused_chunk`, with Crane's `gdn_prep`/`gdn_post_norm` as fusion references. Re-instantiate the MLX kernel for pico-t's head dims.
+- **Rust host:** model it on candle-metal-kernels.
+
+**Advantages over taking llama.cpp's kernels alone**
+1. **Chunked GDN prefill.** llama.cpp's fused GDN kernel walks tokens one by one; MLX and Crane run the delta rule per chunk. The speedup is UNVERIFIED (not measured).
+2. **Matrix-unit GDN path.** MLX has `gated_delta_update_nax.metal`; llama.cpp's GDN kernel is scalar `simd_sum` code with no tensor path.
+3. **A Rust host already exists.** candle-metal-kernels ships its launchers as a published crate, while llama.cpp's shaders need the `ggml_metal_kargs_*` structs and `ggml-common.h`.
+4. **Licenses combine cleanly.** MIT (llama.cpp, MLX, Crane) and MIT/Apache-2.0 (candle) can all be used together with their notices kept. Avoid attention.rs until it adds a LICENSE file.
+
+I did not compile any of these kernels or measure performance.</result>
+<usage><subagent_tokens>376083</subagent_tokens><tool_uses>34</tool_uses><duration_ms>260455</duration_ms></usage>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>a47ef09e5bc518f5b</task-id>
+<tool-use-id>toolu_01KeXuVgZzrzcuPE2rbDd3Ds</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/c948c19f-d792-41cb-bcbe-72a03ca9a239/tasks/a47ef09e5bc518f5b.output</output-file>
+<status>completed</status>
+<summary>Agent "Sweep R2-after-talk wording" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>I placed R2 before the talk in all my files, renamed the R1 backlog heading to "Deferred to R2", and both verifiers pass. I didn't stage or commit anything.
+
+**Files changed** (paths relative to the worktree root `/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/c948c19f-d792-41cb-bcbe-72a03ca9a239/scratchpad/wt-redo`):
+- `AGENTS.md`: rule 1 now says that until the talk the project ships R1 and then R2, and the talk shows the project's own engine (tagged 2026-12-17, cites ADR-0075). R1 stays inference only. "Keep the deferred intent recorded for the release after the talk" became "Keep the R2 intent recorded, and build it after R1 and before the talk, never in R1". The rest of the rule is unchanged, including R3 Premium.
+- `README.md`: the bold "one goal" sentence now says R1 then R2 before the talk, and the talk shows the project's own engine (ADR-0075). The deferred scope goes "to R2, which starts after R1's authorized release and ships before the talk". In "Start here", item 1 now reads "The plan until June 2027: ADR-0055, amended by ADR-0075", and item 10 places the R2 backlog "after R1 and before the talk".
+- `agents/unpolar/AGENTS.md`: R2 "ships after R1 and before the owner's talk in June 2027 (ADR-0075)", and the rule now says "never build them in R1". I cited the ADR as a plain ID with no link, because this file uses no links and mirrors a path in the product repo.
+- `docs/01-executive-summary.md`: the opening user-requirement paragraph is amended with a new 2026-12-17 tag. The Training row now says "Deferred to R2, before the talk", and the R2 release row says "after R1 and before the talk".
+- `docs/02-product-business-architecture.md`: in section 2.0 I changed only timing words, plus one necessary fix. That sentence listed Premium among the items "deferred to the release after the talk", so it now says "Premium is deferred to R3 or later". I also updated the tags and text at the old lines 128, 165, 285, 328–331 and 468, and the two "Free R2 (after the talk)" table cells.
+- `docs/06-plugin-architecture.md`: imported site documents and the site-document engine wait for R2, before the talk (ADR-0075).
+- `docs/08-ml-architecture.md`: training, clustering and measurement wait for R2, before the talk. I reflowed the lines so the file stays at 997 lines.
+- `docs/09-data-architecture.md`: the opening tag now includes the ADR-0075 amendment, R2 is "after R1 and `BYOM-01`, before the June 2027 talk", and "wait for the release after the talk" became "wait for R2".
+- `docs/25-roadmap.md`: the intro is split into the old R1 claim and a new 2026-12-17 R2 timing claim. I redrew the 25.1 diagram so R1 leads to R2 and R2 leads to the talk; it stays within 80 columns. I also updated the R2 table row, the release-names list and its tag, and the "ships after the talk" sentence.
+- `docs/20-enforcement.md`: in REL-01 only, "wait for the release after the talk" became "wait for R2".
+- `docs/31-privacy-consent-and-legal-notices.md`: the background redaction is now in R2, before the talk.
+- `docs/32-secure-training-model-delivery.md`: the protocol waits for R2, before the talk, and its Premium parts wait for R3 or later. "R2 Free after the talk" became "after R1 and `BYOM-01`, before the talk".
+- `docs/35-deterministic-inference.md`: implementation is in R2 before the talk. "post-June-2027 milestones" became "R2 milestones". I added that ANE-01 "waits for the owner's engine question Q17", which comes from ADR-0075.
+- `docs/r1-delivery/README.md`: the header now says R2 follows R1 before the talk and links to the renamed section. The heading "## Deferred until after the talk" is now "## Deferred to R2", and its intro cites ADR-0075. All three anchor links are updated.
+- `docs/r2-delivery/tasks/COL-01-reconcile-free-collection-and-export-boundary.md`: only the anchor link changed, to `#deferred-to-r2`.
+- `docs/r2-delivery/tasks/DTI-01-characterize-inference-repeatability.md`: the card starts after the R1 release, in R2, which ships before the talk.
+- `docs/r2-delivery/tasks/P2-01-premium-collection-boundary.md`: added that R2 ships before the talk and R3 is unchanged.
+- `.agents/skills/implement-next-r1-ticket/scripts/next_ticket.py` and `.agents/skills/verify-unpolar-architecture/scripts/verify_architecture.py`: both now split on `"## Deferred to R2"`.
+
+**Left on purpose:**
+- **P2-01**: I kept "starts only in R3 (after the June 2027 talk, …)" because R3 is unchanged and must not move before the talk.
+- **`docs/r1-delivery/agent-protocol.md`**: unchanged, because nothing in it places R2 after the talk.
+- **AGENTS.md rule 1**: I kept "Every change serves the engine, its measurement or the path that puts it in front of real posts", as you asked. It comes from ADR-0055's single-goal rule and arguably no longer fits R2's collection and export scope before the talk; that's your call.
+- **`verify_architecture.py` line 47**: the comment "…optional until after DSS 2027" is unchanged, since only the split lines were in scope.
+- **Outside my list, still placing R2 after the talk:**
+  - About 50 deferred R1 task cards in `docs/r1-delivery/tasks/*.md` say "waits for the release after the owner's talk in June 2027", and `041-agreement-and-withdrawal-ui.md` line 34 says the same of collection.
+  - `docs/r2-delivery/README.md` lines 135, 268, 280 and 289.
+  - The ANE-01 card.
+  - The ADRs, which stay as historical records.
+
+**Verify output:**
+```
+[doctor] OK (errors=0)
+[links] OK (errors=0)
+[specs] OK (errors=0)
+[dag] OK (errors=0)
+[r1-walls] OK (errors=0)
+Overall: PASS (total_errors=0)
+```
+```
+OK: 295 cards validated, 0 errors ({'Merged': 98, 'Done': 26, 'Deferred': 61, 'Planned': 94, 'Withdrawn': 16})
+```
+Both exited 0. A final grep of my files finds no remaining after-the-talk placement of R2. All my files are under 1,000 lines; the largest is `docs/08` at 997.</result>
+<usage><subagent_tokens>427255</subagent_tokens><tool_uses>41</tool_uses><duration_ms>344747</duration_ms></usage>
+</task-notification>
