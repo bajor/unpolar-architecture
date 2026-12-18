@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01B6gTPSeWzeeUYfyp4yZ6Ea",
+  "agent_id": "a8f32e65a5b489d01",
+  "subagent_type": "general-purpose",
+  "task_description": "Review linear mapping fix commit",
+  "token_usage": {
+    "input_tokens": 22,
+    "cache_creation_tokens": 78309,
+    "cache_read_tokens": 717706,
+    "output_tokens": 4830,
+    "api_call_count": 11
+  },
+  "started_at": "2026-12-18T17:41:40.490232+01:00",
+  "completed_at": "2026-12-18T17:42:29.565036+01:00"
+}
