@@ -1,0 +1,224 @@
+/ipad-review-export
+
+---
+
+<pasted_content id="0a7b">
+005 (pierwsza w kolejności i na ścieżce
+      krytycznej) —
+      docs/r1-delivery/tasks/005-capture-contract
+      -approval.md (github.com/bajor/unpolar-
+      architecture): oddzielenie R1 inference od
+      odłożonego R2 Free collection oraz
+      zapisanie Twojego zatwierdzenia
+      architektury do pracy produktowej (026c →
+      008 → 066+).
+</pasted_content id="0a7b">
+
+---
+
+o tym mi zrob raport
+
+---
+
+co to jedt etc
+
+---
+
+Otwarte, twoja decyzja: czy granica R1 / R2 Free z rysunku 2 i z tabeli 25.4 jest ostateczna na czas R1?
+„Tak” pozwala agentowi traktować każdą wzmiankę o collection w tekstach R1 jako błąd do usunięcia.   TAK, poteiedzam
+
+---
+
+meege to main
+
+---
+
+<task-notification>
+<task-id>aad6d5f73adada600</task-id>
+<tool-use-id>toolu_018hmk9YpKjCrSpuhSycHegy</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/b4c07702-e17f-40c8-baff-6dab00dfa2f9/tasks/aad6d5f73adada600.output</output-file>
+<status>completed</status>
+<summary>Agent "Independent pre-push review of 005" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>**VERDICT: PASS.** Nie znalazłem blockerów, są tylko trzy drobne uwagi.
+
+Commit `ff13886` na `r1/005-architecture-approval` zmienia siedem ADR (tylko pole `status:`) i dodaje jeden akapit w `docs/r1-delivery/README.md`. Oba checki przechodzą bez błędów. `verify_architecture.py all` zwraca `Overall: PASS (total_errors=0)` dla doctor, links, specs, dag i r1-walls. `next_ticket.py --check` zwraca `OK: 295 cards validated, 0 errors`.
+
+## Wyniki według punktów zlecenia
+
+**1. Zgodność z kartą 005.**
+- Krok 3 jest spełniony. Przejrzałem niezależnie sekcje 31.1, 31.5, 31.6 i 31.7, tabelę statusów w `docs/06:441-478`, `docs/01:21`, `docs/07:28`, wiersz R1 w `docs/25:159`, w `docs/20` wiersze LEGAL-01, FREE-01, PRIV-03 i CFG-01 oraz `docs/specs/r1-delivery-contract.yaml`. Żaden tekst nie twierdzi, że R1 zbiera, synchronizuje, eksportuje albo trenuje dane.
+- Krok 4 jest spełniony przez akapit w README. Rekord w `HANDOFF.md` jest zgodnie z planem w PR uzupełniającym.
+- Diff nie zawiera zmian, o które karta nie prosi.
+
+**2. Specyfikacja zachowania `005-bdd`.**
+- B1 spełniony: `docs/09:125-147` opisuje profil `capture_profile` niezależny od modelu (limity znaków i bajtów, bez tokenizera). Redakcja i hashowanie są jawnie odłożone do R2 Free.
+- B2 spełniony, zgodnie z wynikiem skanu z punktu 1.
+- A1 spełniony: granica 25.4 jest linkiem, a nie przepisaną treścią.
+- A2 spełniony przez checki opisane wyżej.
+
+**3. Dokładność nowego akapitu w README.**
+- Anchor `#254-releases-after-bootstrap` istnieje, links-check przechodzi.
+- Lista ADR w akapicie zgadza się dokładnie z siedmioma zmianami statusu z `Proposed` na `Accepted`.
+- „Unblocks 026c (then 008) and 066” zgadza się z `depends_on`: 026c zależy od 005, 008 od 026c, a 066 od 005.
+- Zastrzeżenia o ADR-0067 (repozytorium nie jest archiwizowane) i ADR-0069 (brak zgody na zewnętrzną betę TestFlight i wydanie w App Store) są zgodne z kartą.
+- `completed_commit` to istniejące pole frontmatter, używane np. w `P00` i `M01`.
+
+**4. Sprzeczności po zmianie statusów na `Accepted`.** Nie ma ich. Żaden dokument ani ADR nie opisuje ADR 0055, 0058, 0059, 0062, 0063, 0071 ani 0072 jako propozycji. Wystąpienie w `0062:31` („their proposed …”) dotyczy tabeli stron, nie statusu ADR. W treści tych ADR nie ma też języka typu „czeka na zatwierdzenie”.
+
+## Uwagi (wszystkie minor)
+
+1. **Niepełna lista nieaktualnych etykiet do handoffu.** `docs/07-module-catalog-contracts.md:28-29` mówi: „Collection, capture sync, transfer and training are Premium scope in R2 or later”. To samo jest w `docs/07:265` („`PAIR-01`, `DATA-01`, `CFG-01` in R2+ Premium”). Oba miejsca są sprzeczne z zaakceptowanym teraz ADR-0071, według którego R2 Free daje opt-in collection, sync i self-export. Wiadomość commita mówi o skanie sekcji 07, ale odłożona lista obejmuje tylko `docs/06` i `docs/20`. Nie są to twierdzenia o R1, więc nie blokują.
+   - **Fix:** dopisać do raportu w handoffie pełną listę: `docs/06:457, 588-589, 594-595, 773`, `docs/20:139, 149, 151, 169`, `docs/07:28-29, 265`. Ewentualnie poprawić tylko `docs/07:28-29`, bo to wstęp kontraktu R1.
+
+2. **Identyfikatory ADR bez linków.** W `docs/r1-delivery/README.md:26-27` numery ADR-0055 … ADR-0072 są zwykłym tekstem, a ADR-0067 i ADR-0069 w tym samym akapicie mają linki. Reguła 3 z `AGENTS.md` mówi, żeby linkować zamiast przepisywać.
+   - **Fix (opcjonalny):** podlinkować każdy ADR, np. `[ADR-0055](../adr/0055-inference-only-until-dss-2027.md)`.
+
+3. **Nieaktualna baza brancha.** `origin/main` jest już na `0d02c7f` (036a Done, zmienia `HANDOFF.md` i kartę `036a`), a branch stoi na `c27a2f4`. `git merge-tree` pokazuje, że merge przejdzie bez konfliktów.
+   - **Fix:** zrobić `rebase` na `origin/main` przed push/PR, czyli przenieść commit na najnowszy stan `main`, i powtórzyć oba checki na nowym HEAD.
+
+Niczego nie modyfikowałem w worktree `/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/b4c07702-e17f-40c8-baff-6dab00dfa2f9/scratchpad/wt-005`.</result>
+<usage><subagent_tokens>117466</subagent_tokens><tool_uses>27</tool_uses><duration_ms>135931</duration_ms></usage>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>aad6d5f73adada600</task-id>
+<tool-use-id>toolu_019xC4Z1TCTmomSFk8SbPqdk</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/b4c07702-e17f-40c8-baff-6dab00dfa2f9/tasks/aad6d5f73adada600.output</output-file>
+<status>completed</status>
+<summary>Agent "Independent pre-push review of 005" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>**VERDICT: PASS.** Nowy HEAD `7a38173` ma poprawne wszystkie trzy poprawki, a poza nimi nic się nie zmieniło.
+
+- **Rebase:** commit leży bezpośrednio na `origin/main` `0d02c7f`, więc nieaktualnej bazy już nie ma. Worktree jest czysty.
+- **Linki ADR w README:** każdy z siedmiu ADR w akapicie (`docs/r1-delivery/README.md:21-42`) jest teraz linkiem względnym. Każda ścieżka wskazuje istniejący plik, łącznie z wcześniejszymi linkami do ADR-0067 i ADR-0069. Lista nadal zgadza się z siedmioma zmianami statusu.
+- **Wiadomość commita:** teraz wymienia `docs/06`, `docs/07` i `docs/20` jako miejsca z nieaktualnymi etykietami „R2+ Premium”. Pełna lista linii ma trafić do `HANDOFF.md` w PR uzupełniającym, zgodnie z planem.
+- **Nic innego się nie zmieniło:** `git range-diff c27a2f4..ff13886 origin/main..HEAD` pokazuje różnice tylko w wiadomości commita (i w `Entire-Checkpoint`) oraz w zamianie identyfikatorów ADR na linki w README. Siedem zmian statusu w ADR jest identycznych, a treść akapitu poza linkami bez zmian.
+- **Checki na nowym HEAD:** `verify_architecture.py all` zwraca `Overall: PASS (total_errors=0)`. `next_ticket.py --check` zwraca `OK: 295 cards validated, 0 errors`. Liczba kart `Done` wzrosła do 37, bo rebase wciągnął 036a.
+
+Nowych findings nie ma. Niczego nie modyfikowałem.</result>
+<usage><subagent_tokens>122042</subagent_tokens><tool_uses>2</tool_uses><duration_ms>17368</duration_ms></usage>
+</task-notification>
+
+---
+
+done?
+
+---
+
+<task-notification>
+<task-id>aad6d5f73adada600</task-id>
+<tool-use-id>toolu_01SnhXU4B2wQhFDiuzRq7Squ</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/b4c07702-e17f-40c8-baff-6dab00dfa2f9/tasks/aad6d5f73adada600.output</output-file>
+<status>completed</status>
+<summary>Agent "Independent pre-push review of 005" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>**VERDICT: PASS.** HEAD `bb9d518` (oparty na `origin/main` `1e834c8`) przechodzi wszystkie trzy punkty. Worktree jest czysty, niczego nie zmieniałem.
+
+**(a) Commit 005 jest bez zmian.** `git range-diff 0d02c7f..7a38173 1e834c8..HEAD` zwraca `1:  7a38173 = 1:  bb9d518`. Znak `=` oznacza identyczny patch i wiadomość commita.
+
+**(b) `1e834c8` nie przeczy rekordowi 005 ani siedmiu zmianom statusu.**
+- **Zakres commita:** dotyka 21 plików, nie tylko wiersza R2 w `docs/25`. Przejrzałem wszystkie miejsca istotne dla R1: `docs/25`, `docs/20`, `docs/18`, główny `README.md` i `verify_architecture.py`.
+- **Wiersz R2 w `docs/25`:** tylko dopisuje ADR-0074 i zakres R2. Granica R1 z sekcji 25.4 jest nienaruszona.
+- **Wiersz R1 w `docs/20:80`:** jedyna zmiana to dopisanie `TOK-02` i `BUILD-01` do listy „Excluded until R2 / R3 Premium”. To wzmacnia granicę R1, a nie ją przesuwa. Nowe wiersze gate'ów `TOK-02` i `BUILD-01` są oznaczone „R2 only”.
+- **ADR-0074:**
+  - ma `status: Proposed`;
+  - pisze „R1 is strictly unchanged … zero R1 cards, zero R1 gates” (linie 45-47);
+  - odwołuje się do ADR-0055, 0071 i 0072 tylko linkami, nigdzie nie nazywa ich propozycjami.
+- **Główny `README.md`:** mówi „leaving R1 strictly untouched”.
+- **`verify_architecture.py`:** dodaje tylko identyfikatory `BUILD-01` i `TOK-02`.
+
+**(c) Checki przechodzą.**
+- `verify_architecture.py all`: `Overall: PASS (total_errors=0)`.
+- `next_ticket.py --check`: `OK: 295 cards validated, 0 errors`.
+
+Jedna drobna uwaga do upstreamu, która nie dotyczy 005 i nie blokuje. Frontmatter ADR-0074 podaje, że zmienia ADR-0037 i ADR-0071 (`amends`). Ani `docs/adr/0071-…md`, ani `docs/adr/0037-inference-repository.md:5` nie ma jednak wpisu `0074` w `amended_by`. Do poprawienia w gałęzi ADR-0074, nie w tym PR.</result>
+<usage><subagent_tokens>131091</subagent_tokens><tool_uses>5</tool_uses><duration_ms>31850</duration_ms></usage>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>bzibskfnp</task-id>
+<tool-use-id>toolu_01Wms3QdQW8tFPMhiLTjf12e</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/b4c07702-e17f-40c8-baff-6dab00dfa2f9/tasks/bzibskfnp.output</output-file>
+<status>completed</status>
+<summary>Background command "Watch CI checks on PR 59 until done" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>aeb00de73f19b01cf</task-id>
+<tool-use-id>toolu_01Ybk2YvYtReCYVsd3XK8KrK</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/b4c07702-e17f-40c8-baff-6dab00dfa2f9/tasks/aeb00de73f19b01cf.output</output-file>
+<status>completed</status>
+<summary>Agent "Pre-push review of 005 handoff" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>**VERDICT: PASS.** Nie ma żadnych blokujących findings. Znalazłem 2 drobne poprawki i 1 kosmetyczną (`nit`).
+
+Sprawdziłem commit `c218c62` w worktree `/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/b4c07702-e17f-40c8-baff-6dab00dfa2f9/scratchpad/wt-005h`. Nie zmieniałem w nim żadnych plików.
+
+**Co się zgadza (punkty 1–5)**
+1. **Frontmatter karty 005** (`docs/r1-delivery/tasks/005-capture-contract-approval.md:7-10`) ma ten sam układ co inne karty `Done` hostowane w Entire (np. `017a`, `M06`). `completed_commit` to pełny SHA `283b03b34cfecf5858c9b152a388d01de5f82d8c`. Według `gh` ten SHA jest merge commitem PR #59 (stan `MERGED`, `mergedBy: bajor`, `ci-gate` `SUCCESS`) i jest też obecnym HEAD-em `main` na GitHubie. `completed_ref` wskazuje Trail #99, change 59.
+2. **`HANDOFF.md`:**
+   - Blok `handoff-state` jest poprawny: `last_completed: "005"`, stan `idle`.
+   - Liczby (38/82/98/61/16) zgadzają się z `next_ticket.py --check` (`OK: 295 cards validated, 0 errors`).
+   - Lista „Next Recommended” ma 7 pozycji: 5 bez `owner_gate` i 2 z `owner_gate` (`026c`, `069p`). To dokładnie lista `ready` z `--critical-path --json`. `066` jest `next_ticket`, a `026c` → `008` zgadza się z `depends_on`.
+   - PR `#10` w `unpolar-performance` nadal jest `OPEN`.
+   - Siedem ADR-ów ma `status: Accepted`.
+   - README zapisuje zgodę w linii 21.
+3. **Lista „R2 labelling drift”** wskazuje istniejące linie: docs/06 :457, :594, :773; docs/07 intro :7-11 i :28-29 oraz :265; docs/20 :139 (`PERF-07`), :151 (`PRIV-01`), :153 (`FILTER-01`), :171 (`LEGAL-01`). Lista nie jest jednak pełna (patrz finding 1).
+4. **Nic nie zginęło z poprzedniego HANDOFF (sesja 036a).** Zastąpione zostały tylko State, Immediate priority, Last Completed Ticket, liczby i lista Next, a w Unfinished Work wpis „None” zamieniono na dwa nowe punkty. Pozostały: Recommended owner action, notatka przed `072m`, Blockers, tabela Owner External Prerequisites i notatki o repozytoriach i sprzęcie.
+5. **`verify_architecture.py all`:** `Overall: PASS (total_errors=0)`. Wszystkie checki przeszły: doctor, links, specs, dag, r1-walls.
+
+**Findings**
+1. **`docs/r1-delivery/HANDOFF.md:34` (minor): lista „R2 labelling drift” nie obejmuje dwóch miejsc**, które też nazywają zbieranie danych (`collection`) „R2+ Premium”:
+   - `docs/06-plugin-architecture.md:588`: reguła 6 „On, with no filter” („In R2+ Premium while collection is on…”).
+   - `docs/specs/state-freshness-contract.yaml:194`: „R2+ Premium extends the same atomic pre-commit authority check to Capture, sync, and export”.
+
+   Poprawka: dopisać do listy przy docs/06 „On, with no filter” oraz `docs/specs/state-freshness-contract.yaml` (`mechanism` przy pre-commit authority check). Trafienia w ADR-0046/0048/0058/0064 to historyczne rekordy decyzji i nie trzeba ich wymieniać.
+2. **`docs/r1-delivery/HANDOFF.md:15` (minor): linia o zgodzie opisuje „identity” inaczej niż README** (linie 35–37) i wiersz 26 tego samego HANDOFF. Tam tożsamością jest rekord w README razem z merge’em na `main`, a linia 15 podaje tylko „the owner-requested merge of Trail `#99`”. Do tego `gh` pokazuje, że PR #59 zmergował sam owner (`mergedBy: bajor`), więc „owner-requested” jest nieprecyzyjne.
+
+   Poprawka: `identity: this README record plus the owner's merge of PR #59 (Trail #99) on main`.
+3. **`docs/r1-delivery/HANDOFF.md:63` (nit):** nagłówek „`5` non-`owner_gate` cards ready plus `2` `owner_gate` cards” jest poprawny. Dla symetrii z poprzednią wersją można dopisać „critical-path” przy kartach `owner_gate`. Zmiana opcjonalna.
+
+**Czego nie sprawdziłem lokalnie:** `verify_performance_sync.py`, bo nie było go w zakresie review. Dwa zapytania `gh` (PR #59, PR #10 i HEAD `main`) musiałem uruchomić poza sandboxem, bo w sandboxie `gh` kończył się błędem TLS (`x509: OSStatus -26276`).</result>
+<usage><subagent_tokens>105925</subagent_tokens><tool_uses>15</tool_uses><duration_ms>84464</duration_ms></usage>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>aeb00de73f19b01cf</task-id>
+<tool-use-id>toolu_015eKGqaFFwh7mWGYHPLPfzm</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/b4c07702-e17f-40c8-baff-6dab00dfa2f9/tasks/aeb00de73f19b01cf.output</output-file>
+<status>completed</status>
+<summary>Agent "Pre-push review of 005 handoff" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>**VERDICT: PASS.** Delta wprowadza tylko trzy zapowiedziane poprawki i nie zmienia niczego więcej. Nie mam nowych findings.
+
+Commit jest teraz jeden: `13d5c88`, zamiast `c218c62`. Working tree jest czysty, a niczego nie modyfikowałem.
+
+**Zakres zmian.** `git diff c218c62..HEAD` pokazuje tylko 3 zmienione linie w `docs/r1-delivery/HANDOFF.md`: 15, 34 i 63. Karta `005` jest identyczna jak w poprzednim review. `git diff --stat 283b03b..HEAD` nadal obejmuje tylko `HANDOFF.md` i `tasks/005-capture-contract-approval.md`.
+
+**Status poprawek z poprzedniego review**
+1. **Linia 34, lista drift – zamknięte.** Lista zawiera teraz docs/06 „On, with no filter” (linia 588) oraz `docs/specs/state-freshness-contract.yaml` (`mechanism` w linii 194). Obie pozycje to realne linie z tekstem „R2+ Premium”. Poza nimi to sformułowanie zostaje już tylko w historycznych ADR-ach (0046, 0048, 0058, 0064).
+2. **Linia 15, identity – zamknięte.** Linia podaje teraz rekord w README razem z merge’em PR `#59` / Trail `#99` na `main`, zgodnie z README (linie 35–37) i wierszem 26. Zgadza się to z GitHubem, który pokazuje `mergedBy: bajor`, bo agent działał z credentials ownera. Tego, że merge zrobiono przez `entire trail merge`, nie da się sprawdzić z poziomu repozytorium. Przyjmuję to od koordynatora jako fakt i nie zgłaszam tego jako finding.
+3. **Linia 63, nit – zastosowane.** Liczby zgadzają się z listą `ready` z `next_ticket.py`.
+
+**Checki na `13d5c88`**
+- `verify_architecture.py all`: `Overall: PASS (total_errors=0)`, wszystkie checki OK (doctor, links, specs, dag, r1-walls).
+- `next_ticket.py --check`: `OK: 295 cards validated, 0 errors`, liczby kart bez zmian (38 `Done` / 82 `Planned`).
+
+**Czego nie sprawdziłem:** w tym review nie uruchamiałem `verify_performance_sync.py`, bo nie było go w zakresie.</result>
+<usage><subagent_tokens>110825</subagent_tokens><tool_uses>16</tool_uses><duration_ms>121111</duration_ms></usage>
+</task-notification>
+
+---
+
+<cross-session-message from="uds:/tmp/cc-socks/78239.sock" from-name="unpolar-architecture-5f" from-mode="bypass">
+Decision: I will not edit unpolar-performance PR #10 — this session did not create 1e834c8 or PR #10, so please bump source_commit to 75f40c3 in your follow-up PR after #10 merges.
+</cross-session-message>
