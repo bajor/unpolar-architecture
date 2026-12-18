@@ -3,7 +3,7 @@
   "checkpoint_id": "01MA3T65RCVFQEAJMDE667W670",
   "strategy": "manual-commit",
   "branch": "docs/review-before-push-only",
-  "checkpoints_count": 11,
+  "checkpoints_count": 12,
   "files_touched": [
     "docs/r1-delivery/HANDOFF.md",
     "docs/r1-delivery/agent-protocol.md"
@@ -43,14 +43,21 @@
       "compact_transcript": "/4/transcript.jsonl",
       "content_hash": "/4/content_hash.txt",
       "prompt": "/4/prompt.txt"
+    },
+    {
+      "metadata": "/5/metadata.json",
+      "transcript": "/5/full.jsonl",
+      "compact_transcript": "/5/transcript.jsonl",
+      "content_hash": "/5/content_hash.txt",
+      "prompt": "/5/prompt.txt"
     }
   ],
   "token_usage": {
-    "input_tokens": 288,
-    "cache_creation_tokens": 1580129,
-    "cache_read_tokens": 52822202,
-    "output_tokens": 144229,
-    "api_call_count": 138,
+    "input_tokens": 372,
+    "cache_creation_tokens": 1990886,
+    "cache_read_tokens": 67924218,
+    "output_tokens": 185963,
+    "api_call_count": 179,
     "subagent_tokens": {
       "input_tokens": 76,
       "cache_creation_tokens": 1430587,
@@ -60,14 +67,14 @@
     }
   },
   "redaction": {
-    "replacements": 332,
+    "replacements": 398,
     "layers": {
-      "betterleaks": 152,
+      "betterleaks": 182,
       "connection_string": 0,
       "credential_key": 0,
       "credential_value": 2,
       "credentialed_uri": 0,
-      "entropy": 212,
+      "entropy": 254,
       "key_context": 0,
       "provider_token": 0,
       "shell_stdin": 0
