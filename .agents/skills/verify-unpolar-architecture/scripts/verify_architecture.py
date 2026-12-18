@@ -449,6 +449,16 @@ def check_dag(root: Path) -> dict[str, Any]:
     if proc.returncode != 0:
         errors.append(f"next_ticket.py --check failed: {(proc.stderr or proc.stdout).strip()}")
 
+    # Every mirrored R1/R2 card must map to a Linear project milestone (a new trail needs one).
+    linear_plan_script = root / ".agents" / "skills" / "implement-next-r1-ticket" / "scripts" / "linear_plan.py"
+    plan_proc = subprocess.run(
+        [sys.executable, str(linear_plan_script), "--root", str(root)],
+        capture_output=True,
+        text=True,
+    )
+    if plan_proc.returncode != 0:
+        errors.append(f"linear_plan.py failed (a card's trail may lack a Linear milestone): {(plan_proc.stderr or plan_proc.stdout).strip()[-400:]}")
+
     active_statuses = {"Planned", "Done", "Blocked", "STOP"}
     active = {k: v for k, v in tasks.items() if v.get("status") in active_statuses}
     planned = {k: v for k, v in tasks.items() if v.get("status") == "Planned"}
