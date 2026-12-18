@@ -1,19 +1,19 @@
 # R1 Session Handoff
 
 <!-- handoff-state
-state: idle
+state: blocked
 updated_at_utc: 2026-12-18
-active_task: null
-active_repo: null
-active_branch: null
+active_task: "066d"
+active_repo: "github.com/bajor/unpolar-inference"
+active_branch: "r1/066d-architecture-diagram-skill"
 last_completed: "066l"
 -->
 
 ## Current Status
 
-- **State:** `idle` — `066l` (*Lock simplicity-and-reuse and Apple skills in unpolar-inference*, [066l](tasks/066l-inference-skills-sync.md)) is merged on `github.com/bajor/unpolar-inference` `main` (`d508e19dd0e5552f9482b2284d97a68231094335`).
+- **State:** `blocked` — `066d` (*Architecture-diagram verification skill for the inference repository*, [066d](tasks/066d-inference-architecture-diagram-skill.md)) is implemented, locally verified, pre-push reviewed (Round-2 `VERDICT: PASS`), and published on `github.com/bajor/unpolar-inference` branch `r1/066d-architecture-diagram-skill` (`0deb245869ff453fc16c9a8efb5ba4382b08eec0`, Trail `#86` <https://entire.com/gh/bajor/-/trails/86>, PR `#10` <https://github.com/bajor/unpolar-inference/pull/10>), awaiting maintainer approval on GitHub Environment `protected-paths` (`POL-01` / `SKL-02`) in CI run <https://github.com/bajor/unpolar-inference/actions/runs/50238704008>.
 - **Completed R1 implementation cards:** `33` `Done` (`M01`, `M02`, `M03`, `M04`, `M05`, `M06`, `P00`, `P00a`, `P00b` [historical, superseded by `M02`], `P01a`, `P01`, `P02`, `P03`, `P03a`, `P03c`, `P03d`, `P03e`, `P07`, `P08`, `P09`, `P10`, `P14`, `P15`, `P16`, `001`, `003`, `007`, `017a`, `018`, `066c`, `066i`, `066k`, `066l`), `87` `Planned`, `98` `Merged` (94 inline `-bdd` specs + 4 merged redirects `006`/`014`/`024`/`026b`), `61` `Deferred` for R2+ (including `PERF-R2-01`), `16` `Withdrawn`.
-- **Immediate priority:** Pick the next ready R1 card (`066d`, `066g`, `015`, or `owner_gate: true` cards `005` / `069p` / `036a`).
+- **Immediate priority:** Owner approves `policy-approval` (`protected-paths`) on CI run `50238704008` (<https://github.com/bajor/unpolar-inference/actions/runs/50238704008>), then resume `066d` to wait for `ci-gate`, merge Trail `#86` (`entire trail merge --json`), sync `unpolar-inference` `main`, mark `066d` `Done`, sync `agents/unpolar-inference/AGENTS.md`, and reset `HANDOFF.md` to `idle`.
 
 ## Last Completed Ticket
 
@@ -30,14 +30,24 @@ last_completed: "066l"
 
 ## Unfinished Work
 
-- None.
+- **`066d` on `github.com/bajor/unpolar-inference` (`r1/066d-architecture-diagram-skill`, commit `0deb245869ff453fc16c9a8efb5ba4382b08eec0`):**
+  - **Completed:**
+    - Implemented deterministic stdlib-only `Package.swift` parser and SVG renderer (`tools/lib/arch_diagram.py`), CLI subcommands (`tools/inference gen-arch-diagram` / `check-arch-diagram`), advisory/nightly `Makefile` targets (`make gen-arch-diagram`, `make check-arch-diagram`, excluded from `make check-fast` and `.githooks/pre-commit` per `ADR-0064`), committed `docs/diagrams/architecture.svg` (`linguist-generated` in `.gitattributes`, zero timestamps, `PURE-01` group strictly `DecisionContract` + `ModelAdmission` derived from `PURE_CORE_ALLOWED_IMPORTS`), `create-verification-skill` project-local skill (`.agents/skills/architecture-diagram/{SKILL.md,features/*.md,scripts/verify_architecture_diagram.py}`), `AGENTS.md` / `README.md` updates, and 8 `@task-066d` inline behavioral tests (`tools/tests/test_066d_architecture_diagram.py`).
+    - Verified locally: full `make check` PASS (`107/107` Python 3.14 tests, `26/26` Swift Testing cases, `swift-format`, `swiftlint` 0 violations, `HYG-01` PASS), `8/8` `066d` tests on macOS `/usr/bin/python3` 3.9.6 & with scrubbed `GIT_DIR`, `ruff --ignore-noqa` 0 errors, `pyright --pythonversion 3.9` 0 errors, `make check-arch-diagram` PASS, `verify_architecture_diagram.py all` PASS (SHA-256 `33c9a3bfc1822da9389a98cd3618fcc969d3dc898a83a82e9742120cc68dd962`), `verify_inference_contract.py all` + `--self-test` PASS, `verify_performance_sync.py all --branch-safe` PASS, all 3 `066d-bdd` seeded deviations verified failing on disposable copies, and `@agent` `B5`/`A3` verified in a fresh subagent session on a disposable repo.
+    - Independent pre-push review: Round 1 identified 1 blocking finding (advisory-safe unit tests on `Package.swift` drift) + 4 non-blocking improvements, all fixed in `0deb245869ff453fc16c9a8efb5ba4382b08eec0`; Round 2 **VERDICT: PASS** (0 findings).
+    - Published Trail `#86` (<https://entire.com/gh/bajor/-/trails/86>, change <https://entire.com/gh/bajor/-/trails/86/changes/unpolar-inference/10>, PR `#10` <https://github.com/bajor/unpolar-inference/pull/10>); automated GitHub Actions jobs in run `50238704008` (`plan`, `policy-gate`, `check-fast-portable`, `hygiene`, and `macos-26` `check-swift`) all **success**.
+  - **Remaining after maintainer approval:**
+    1. Confirm `policy-approval` and `ci-gate` succeed on run `50238704008`.
+    2. Run `entire trail merge --dry-run --json` then `entire trail merge --json` in `../unpolar-inference`, and `git checkout main && git pull --ff-only`.
+    3. Mark `docs/r1-delivery/tasks/066d-inference-architecture-diagram-skill.md` `Done` (with merged `main` SHA & trail URL), sync `agents/unpolar-inference/AGENTS.md`, update Linear `[066d]` to `Done`, and reset `HANDOFF.md` to `idle`.
 - **Recommended owner action:** Run the early owner TestFlight canary (`33.12`) to confirm `UIRequiredDeviceCapabilities = [iphone-performance-gaming-tier]` installs cleanly on `iPad Air M3` ahead of `P17`'s mandatory release gate ([ADR-0026](../adr/0026-app-store-device-restriction.md)).
 - **Pre-`072m` qualification note:** Before implementing `072m`, qualify on macOS 26 whether a sandboxed Safari Web Extension (`.appex`) can establish `NSXPCConnection` directly to an XPC service embedded inside the containing app's `Contents/XPCServices/` or whether `SMAppService` / Mach service lookup is required across the `.appex` sandbox boundary.
 - **Post-merge `unpolar-performance` sync note:** `../unpolar-performance` still has pre-existing local edits (`M .agents/skills/refresh-limits/SKILL.md`, `M AGENTS.md`), and `../unpolar-architecture` has pre-existing local edits (`M .agents/skills/implement-next-r1-ticket/SKILL.md`, `M docs/r1-delivery/agent-protocol.md`). Once `../unpolar-performance` is clean, run `refresh-limits` to sync `ADR-0073`, `PERF-R2-01`, and seed `source_commits.unpolar` (`8b0e7b16...`).
 
 ## Blockers
 
-- None.
+- **`066d` merge gate (`POL-01` / `SKL-02`):** GitHub Actions job `maintainer approval for protected paths (POL-01 SKL-02)` is `waiting` on Environment `protected-paths` for PR `#10` (`0deb245869ff453fc16c9a8efb5ba4382b08eec0`, touching `.gitattributes`, `AGENTS.md`, `Makefile`, `tools/**`, `.agents/skills/**`). All automated CI checks (`plan`, `policy-gate`, `check-fast-portable`, `hygiene`, `macos-26` `check-swift`) succeeded.
+  - **Action required from owner:** Approve the pending `protected-paths` deployment at <https://github.com/bajor/unpolar-inference/actions/runs/50238704008> (PR <https://github.com/bajor/unpolar-inference/pull/10>, Trail <https://entire.com/gh/bajor/-/trails/86>).
 
 ## Owner External Prerequisites
 
