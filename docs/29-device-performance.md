@@ -311,7 +311,7 @@ the devices' identities stay in the table above.
 | `run` | Meaning | Example |
 |---|---|---|
 | `required` | Owned device; a run must exist, and a regression, a missing run or a missing baseline fails PERF-13 | `ios-decision` on `floor-mobile` (floor iPad or floor iPhone, [ADR-0065](adr/0065-single-mobile-floor-device.md)), `macos-decision` and `macos-cpu-ref` on `floor-mac` |
-| `optional` | Recorded and reported with its delta, never blocking | `ios-decision` on the second mobile device; `linux-cuda` on a RunPod pod ([ADR-0050](adr/0050-runpod-training-and-device-tests.md) decision 5) |
+| `optional` | Recorded and reported with its delta, never blocking | `ios-decision` on `floor-mobile-second`, the other mobile floor device; `linux-cuda` on a RunPod pod ([ADR-0050](adr/0050-runpod-training-and-device-tests.md) decision 5) |
 | `build-only` | No device in the pool: BUILD-01 only, reported as not measured | `windows-cuda`; any Android profile added later |
 
 Each configuration is compared only with its own baseline, under its

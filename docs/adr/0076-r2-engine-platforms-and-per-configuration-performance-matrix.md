@@ -1,7 +1,7 @@
 ---
 type: ADR
 status: Proposed
-amends: "0074 (records why the engine is modular: native builds for other platforms and many device classes; decision 6's per-configuration tracking becomes the performance matrix, gate PERF-13 and card PERF-R2-02), 0050 (a pod may run the inference repository's CUDA engine configurations, reported only, never deciding)"
+amends: "0074 (records why the engine is modular: native builds for other platforms and many device classes; decision 6's per-configuration tracking becomes the performance matrix, gate PERF-13 and card PERF-R2-02), 0050 decision 3 (a runner in the inference repository may run its CUDA engine configurations on a pod, reported only, never deciding)"
 ---
 # ADR-0076: The R2 engine is modular so it can be built natively for other platforms, and every configuration is guarded against regressions on the device pool
 
@@ -75,15 +75,16 @@ Facts:
    applies). The mobile floor configuration runs on `floor-mobile`, either
    the floor iPad or the floor iPhone
    ([ADR-0065](0065-single-mobile-floor-device.md)); an extra run on the
-   other one is `optional`. Example: `windows-cuda` is `build-only` until a
+   other one is the separate `optional` entry `floor-mobile-second`. Example: `windows-cuda` is `build-only` until a
    Windows machine with an NVIDIA GPU joins the pool.
 4. **No configuration may regress: gate PERF-13 [user requirement].** Every
    engine change in `github.com/bajor/unpolar-inference` (the paths gate
    PERF-13 lists in [section 20.3](../20-enforcement.md#203-gate-catalog))
    runs every configuration of the matrix whose device is in the pool, and
    compares each with its own baseline only: the last passing `main` record
-   of the same profile, backend, tokenizer, model, measured device and, on
-   a GPU, GPU type. A `required` configuration fails the change when it
+   of the same matrix entry, measured device and, on a GPU, GPU type. The
+   matrix and the approved baselines are protected paths of the inference
+   repository ([section 20.8](../20-enforcement.md#208-the-inference-repository)). A `required` configuration fails the change when it
    breaks its absolute cap, exceeds its `max_regression_pct` in latency,
    model load or engine peak, exceeds the MODEL-05 tolerance, has no run,
    has no approved baseline, or has a null tolerance. A slower
@@ -100,12 +101,15 @@ Facts:
    qualifies it, together with the matrix and the `cargo xtask perf-matrix`
    commands. The device-lab workflow runs the same commands on `main`,
    `perf/*`, `bump/*`, nightly and release.
-6. **Rented GPUs [design choice, amending ADR-0050].** A pod may also run
-   the inference repository's CUDA configurations, through a runner in that
-   repository that follows [ADR-0050](0050-runpod-training-and-device-tests.md)
-   decisions 3, 4 and 6: an image pinned by digest, no user data and no
-   write credential, and a run manifest that declares the GPU type and a
-   GPU-hour budget the owner approved. Following decision 5, a pod's result
+6. **Rented GPUs [design choice, amending ADR-0050 decision 3].**
+   [ADR-0050](0050-runpod-training-and-device-tests.md) decision 3 puts the
+   only pod runner in the training repository and lets it run only
+   `local-training` and the study's evaluation. This ADR adds a second
+   runner in the inference repository that runs only `cargo xtask
+   perf-matrix` for CUDA configurations, under ADR-0050's other rules: an
+   image pinned by digest, no user data and no write credential (decision
+   4), and a run manifest that declares the GPU type and a GPU-hour budget
+   the owner approved (decision 6). Following decision 5, a pod's result
    never decides: CUDA configurations on pods are `optional`. Their
    baseline is keyed by GPU type, so a run on another GPU type starts a new
    baseline instead of being compared. The agent never starts a pod without
