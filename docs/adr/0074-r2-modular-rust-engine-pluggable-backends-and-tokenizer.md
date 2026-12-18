@@ -60,24 +60,57 @@ this ADR adds zero R1 cards, zero R1 gates, and zero changes to the R1 Swift
 
 **[user requirement, 2026-12-18 UTC; design choice where marked]**
 
-1. **Shared Rust core with pluggable backend adapters (no custom kernels from scratch in R2).**
+1. **Shared Rust core with pluggable backend adapters and one shared `crates/ggml-sys` (no custom kernels from scratch in R2).**
    In R2, `github.com/bajor/unpolar-inference` adopts a modular Rust workspace
-   (`unpolar-core`, `unpolar-admission`, `unpolar-tokenizer`, `unpolar-ffi`) as
-   the single cross-platform owner of the declarative decision contract, static
-   model admission, prompt rendering, option-logit readout, deterministic
-   execution policy (`DEC-03`), memory-envelope checks, and C ABI boundary.
-   Compute execution lives in **independent, compile-time-selectable backend
-   adapter crates** implementing a shared backend trait:
-   - `backend-ggml-cpu` (`ios-decision` with Apple Accelerate BLAS; CPU reference; Linux/Windows CPU),
-   - `backend-ggml-metal` (`macos-decision` XPC service; strictly forbidden on iOS `.appex`),
-   - `backend-ggml-cuda` (`windows-cuda` and `linux-cuda` targets),
-   - `backend-coreml-ane` (R2 `ANE-01` Core ML / ANE `MLState` adapter),
-   - optional `backend-custom-pico` **only** if Gate G1 (`O09`) adopts Branch B
-     for `pico-t` based on physical-device measurements.
+   (`unpolar-core`, `unpolar-admission`, `unpolar-tokenizer`, `unpolar-ffi`, plus
+   one shared `crates/ggml-sys` FFI/CMake build crate) as the single
+   cross-platform owner of the declarative decision contract, static model
+   admission, prompt rendering, option-logit readout, deterministic execution
+   policy (`DEC-03`), memory-envelope checks, and C ABI boundary.
+   - **Single shared `crates/ggml-sys` (no duplicate `ggml_*` symbols):**
+     profiles such as `macos-decision` (`Metal` + `CPU Accelerate`) and
+     `windows-cuda`/`linux-cuda` (`CUDA` + `CPU`) enable two ggml backends in
+     the same binary. Separate backend crates each compiling CMake `ggml` would
+     collide on `ggml_*` symbols in `ld64`/`lld`. Therefore, **exactly one**
+     crate (`crates/ggml-sys`) builds CMake `ggml` once per target profile,
+     parameterized exclusively by Cargo features (`cpu`, `accelerate`, `metal`,
+     `cuda`). Thin adapter crates (`backend-ggml-cpu`, `backend-ggml-metal`,
+     `backend-ggml-cuda`) depend on `crates/ggml-sys` with their respective
+     feature and compile-time platform guards (`compile_error!` if `metal` is
+     enabled on `ios`), while non-`ggml` adapters remain completely independent:
+     - `backend-ggml-cpu` (`ios-decision` with Apple Accelerate BLAS; CPU reference; Linux/Windows CPU),
+     - `backend-ggml-metal` (`macos-decision` XPC service; strictly forbidden on iOS `.appex`),
+     - `backend-ggml-cuda` (`windows-cuda` and `linux-cuda` targets),
+     - `backend-coreml-ane` (R2 `ANE-01` Core ML / ANE `MLState` adapter; zero dependency on `ggml-sys`),
+     - optional `backend-custom-pico` *(withdrawn by [ADR-0075](0075-r2-before-the-talk-and-one-rust-engine.md): the project writes no kernel)*.
+   - **Rust `PURE-01` enforcement (`#![no_std]` + `alloc`) and SwiftPM contract alignment:**
+     `crates/unpolar-core` and `crates/unpolar-admission` MUST compile as
+     `#![no_std]` with `extern crate alloc` (zero `std::fs`, `std::net`,
+     `std::time`, `std::env`, `std::process`, `std::thread`, zero impure crate
+     dependencies). `ENG-02` extends `unpolar-inference`'s
+     `verify_inference_contract.py` and `tools/lib/source_checks.py` so `PURE-01`
+     scans both Swift (`DecisionContract`, `ModelAdmission`) and Rust
+     (`crates/unpolar-core`, `crates/unpolar-admission`), keeping
+     `DecisionContract` at `dependencies: []` and allowing `ModelAdmission` to
+     call only pure `#![no_std]` Rust admission bindings (or stay pure Swift
+     over pure C-ABI slices).
+   - **Flat C-ABI FFI boundary (`extern "C"` + `try/catch` + fallible OOM):**
+     every symbol crossing C++ (`ggml`, and temporary `llama.cpp` during
+     `ENG-01`) <-> Rust (`ggml-sys` / `unpolar-ffi`) <-> Swift (`DecisionKit`)
+     uses a flat `extern "C"` ABI. Every C++ wrapper MUST catch all exceptions
+     (`try { ... } catch (const std::bad_alloc&) { return UNPOLAR_ERR_OOM; }
+     catch (const std::exception&) { return UNPOLAR_ERR_BACKEND; }
+     catch (...) { return UNPOLAR_ERR_UNKNOWN; }`) so no C++ exception ever
+     unwinds across FFI (undefined behavior). `crates/unpolar-ffi` compiles with
+     `panic = "abort"`, `#![deny(clippy::unwrap_used, clippy::expect_used,
+     clippy::panic)]`, validates all pointer/length arguments before
+     dereferencing, uses `try_reserve` returning `UNPOLAR_ERR_OOM` on
+     allocation failure, and writes error detail into a caller-provided or
+     fixed static buffer without heap allocation on OOM.
    Writing custom GPU/CPU kernels from scratch for general BYOM models is
    explicitly rejected for R2.
 
-2. **Independent, selectable tokenizer with mandatory Single Vocab Ownership (`TOK-02`).**
+2. **Independent, selectable tokenizer with mandatory Single Vocab Ownership, `.uvocab` v1 binary format, and bounded-RAM streaming compiler (`TOK-02`).**
    - Compile-time **tokenizer engines** (`tok-bpe-bytelevel`, `tok-unigram-spm`,
      `tok-wordpiece`) are selected independently in the build configurator, while
      vocabulary **data** loads at runtime from the verified model bundle.
@@ -88,7 +121,28 @@ this ADR adds zero R1 cards, zero R1 gates, and zero changes to the R1 Swift
      hold two copies of a model's vocabulary in RAM. When `unpolar-tokenizer` is
      active alongside a `ggml`/`llama.cpp` backend, the backend must skip
      allocating `llama_vocab` (or share a single read-only `mmap`-backed binary
-     vocabulary index) so the `14.02 MiB` `pico-t` charge is never doubled.
+     vocabulary index) so the `14.02 MiB` `pico-t` charge is never doubled
+     (holding by construction after `ENG-05` removes `llama_vocab`).
+   - **Canonical `.uvocab` v1 read-only `mmap` binary format [design choice]:**
+     runtime vocabulary loading in `SafariWebExtensionHandler` MUST map a
+     little-endian, 8-byte-aligned `.uvocab` v1 file read-only via `mmap` with
+     zero JSON DOM parsing and zero per-token heap strings:
+     - fixed 64-byte header (`magic = "UVOCAB\0\1"`, `version = 1`,
+       `algorithm_id`, `pretokenizer_id`, `vocab_size`, `merges_or_scores_count`,
+       `special_tokens_count`, `canonical_sha256[32]` matching `TOK-02` Tier 2,
+       `header_crc32`),
+     - contiguous read-only tables (`token_offsets[vocab_size + 1]`,
+       `token_utf8_blob`, open-addressed static `piece_hash_table` for zero-alloc
+       piece lookup, `merges_u32_pairs` or `unigram_f32_scores`, and
+       `special_token_ids` + flags).
+   - **Bounded-RAM streaming `.uvocab` compiler (`unpolar-tokenizer`):**
+     runs offline in `decisions qualify` and on-device inside containing-app
+     `ModelPreparation` during BYOM import (before `OnDeviceQualificationProbe`,
+     **never** inside `SafariWebExtensionHandler`). It parses GGUF metadata or
+     `tokenizer.json` with a streaming state-machine reader (zero full DOM tree)
+     capped at `<= 16 MiB` working heap even for 250k-token vocabularies, writes
+     `.uvocab` atomically with its `canonical_sha256`, and verifies an `mmap`
+     round-trip before activation.
 
 3. **3-tier deterministic tokenizer-model compatibility verification (`TOK-02`).**
    Every build configuration with a pinned model, every static import check
@@ -123,8 +177,12 @@ this ADR adds zero R1 cards, zero R1 gates, and zero changes to the R1 Swift
      `nm` and `otool -L` (Apple), `dumpbin /dependents` (Windows), or `ldd`/`nm`
      (Linux) to prove zero symbols or dynamic links from `forbidden_links`, and
      emits a digest-bound `build-envelope.json`.
-   - **Target artifacts:** Apple targets package the Rust `staticlib` + C ABI into
-     an `XCFramework` behind a thin Swift `DecisionKit` wrapper (keeping product
+   - **Target artifacts:** Apple targets merge the Rust `staticlib` (`libunpolar_ffi.a`)
+     and `libggml*.a` (from the single `crates/ggml-sys` build) via `libtool -static`
+     with explicit `libc++` linkage into a checksum-pinned `UnpolarEngine.xcframework`
+     (`.binaryTarget(url:, checksum:)` per [ADR-0067](0067-live-architecture-orchestrator-and-pre-r1-hardening.md),
+     amending [ADR-0037](0037-inference-repository.md)'s original binary-distribution
+     note) behind a thin Swift `DecisionKit` wrapper (keeping product
      `InferencePort` and `DecisionEngine` unchanged); Windows/Linux CUDA targets
      build native `.dll`/`.lib`/`.so` + C header + CLI on their respective GitHub
      Actions OS runners (`macos-26`, `windows-latest`, `ubuntu-latest`).

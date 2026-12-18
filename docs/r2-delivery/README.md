@@ -17,13 +17,12 @@ before any R2 implementation card begins**.
 Under [ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md),
 **R2 is 100% Free & Open Source (Apache-2.0)** and includes:
 - **Track ENG (`ENG-01`..`ENG-06`):** the project's own engine, which replaces
-  llama.cpp in R2 (`ENG-05`, [ADR-0075](../adr/0075-r2-before-the-talk-and-one-rust-engine.md)): modular Rust inference core (`unpolar-core`,
-  `unpolar-admission`, `unpolar-tokenizer`, `unpolar-ffi`), pluggable backend
+  llama.cpp in R2 (`ENG-05`, [ADR-0075](../adr/0075-r2-before-the-talk-and-one-rust-engine.md)): modular Rust inference core (`unpolar-core` and `unpolar-admission` as `#![no_std]` + `alloc` under `PURE-01`, `unpolar-tokenizer`, `unpolar-ffi` with flat `extern "C"` `try/catch` + OOM boundary, plus one shared `crates/ggml-sys` parameterized by Cargo features to prevent `ggml_*` symbol collisions), pluggable backend
   adapter crates (`backend-ggml-cpu`, `backend-ggml-metal`, `backend-ggml-cuda`,
   plus `backend-coreml-ane` slot — existing kernels only, none of the project's own), independent
-  selectable tokenizer engines with mandatory Single Vocab Ownership and 3-tier
+  selectable tokenizer engines with mandatory Single Vocab Ownership, `.uvocab` v1 read-only `mmap` format + `<= 16 MiB` streaming compiler, and 3-tier
   deterministic compatibility checks (`TOK-02`), declarative build configurator
-  with post-build `forbidden_links` checks (`BUILD-01`), gated by the physical
+  with post-build `forbidden_links` checks (`BUILD-01`, `UnpolarEngine.xcframework` via `libtool -static`), gated by the physical
   `floor-ipad` Rust memory spike (`ENG-01`, [ADR-0074](../adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md)).
 - **Track BYOM (`BYOM-01`..`BYOM-05`):** plugging any user-supplied model (not
   only `basal`) into iOS/iPadOS and macOS if it passes all hard constraints of

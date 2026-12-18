@@ -6,10 +6,45 @@ schema_version: 1
 release: R2
 
 # Existing kernels only (ADR-0075): every artifact builds from this upstream
-# ggml tree; BUILD-01 fails a differing (patched) tree.
+# ggml tree via ONE shared `crates/ggml-sys` crate parameterized by Cargo
+# features (avoiding duplicate `ggml_*` symbols when profiles enable two
+# ggml backends such as Metal + CPU or CUDA + CPU); BUILD-01 fails a
+# differing (patched) tree.
 ggml:
+  sys_crate: crates/ggml-sys
   upstream_tag: "<pinned tag>"
   source_sha256: "<SHA-256 of the source tree>"
+
+# PURE-01 enforcement for the Rust core (extended in verify_inference_contract.py
+# and tools/lib/source_checks.py in ENG-02) and flat C-ABI FFI safety contract.
+rust_pure_core_policy:
+  no_std_alloc_crates:
+    - crates/unpolar-core
+    - crates/unpolar-admission
+  forbidden_std_modules:
+    - std::fs
+    - std::net
+    - std::time
+    - std::env
+    - std::process
+    - std::thread
+
+ffi_contract:
+  abi: extern-c
+  cpp_try_catch_required: true
+  rust_panic_strategy: abort
+  fallible_alloc_required: true
+  apple_archive_merge_tool: "libtool -static"
+  apple_cpp_stdlib: "libc++"
+
+uvocab_contract:
+  format_version: 1
+  load_mode: mmap-binary
+  forbid_json_dom_parse: true
+  streaming_compiler_max_ram_mib: 16
+  compile_locations:
+    - decisions-qualify-cli
+    - containing-app-model-preparation
 
 rust_ios_embedded_profile:
   global_allocator: std::alloc::System
