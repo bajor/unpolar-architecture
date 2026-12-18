@@ -3,7 +3,7 @@
   "checkpoint_id": "01MA3T65RCVFQEAJMDE667W670",
   "strategy": "manual-commit",
   "branch": "docs/review-before-push-only",
-  "checkpoints_count": 13,
+  "checkpoints_count": 16,
   "files_touched": [
     "docs/r1-delivery/HANDOFF.md",
     "docs/r1-delivery/agent-protocol.md"
@@ -57,14 +57,21 @@
       "compact_transcript": "/6/transcript.jsonl",
       "content_hash": "/6/content_hash.txt",
       "prompt": "/6/prompt.txt"
+    },
+    {
+      "metadata": "/7/metadata.json",
+      "transcript": "/7/full.jsonl",
+      "compact_transcript": "/7/transcript.jsonl",
+      "content_hash": "/7/content_hash.txt",
+      "prompt": "/7/prompt.txt"
     }
   ],
   "token_usage": {
-    "input_tokens": 406,
-    "cache_creation_tokens": 2031356,
-    "cache_read_tokens": 79555065,
-    "output_tokens": 214302,
-    "api_call_count": 196,
+    "input_tokens": 446,
+    "cache_creation_tokens": 2127376,
+    "cache_read_tokens": 80978249,
+    "output_tokens": 221633,
+    "api_call_count": 213,
     "subagent_tokens": {
       "input_tokens": 76,
       "cache_creation_tokens": 1430587,
