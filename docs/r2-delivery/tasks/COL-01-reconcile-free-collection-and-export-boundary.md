@@ -3,7 +3,7 @@ type: Issue
 id: "COL-01"
 trail: Collection
 repository: github.com/bajor/unpolar
-depends_on: ["BYOM-01", "PERF-R2-01", "POL-R2-01", "065-bdd"]
+depends_on: ["BYOM-01", "PERF-R2-01", "POL-R2-01", "CI-R2-01", "065-bdd"]
 status: Deferred
 tier: Free
 release: R2

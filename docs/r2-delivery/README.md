@@ -204,6 +204,7 @@ product-side measurement records live under `performance/measurements/` (not
 |---|---|---|
 | Perf Gate (Free R2, start) | PERF-R2-01 (merge-blocking performance regression gate) | `github.com/bajor/unpolar`; runs at the beginning of R2 immediately after `BYOM-01` (`ADR-0073`) |
 | Policy Gate (Free R2, start) | POL-R2-01 (re-enable manual `protected-paths` maintainer approval) | `github.com/bajor/unpolar-architecture` (configures GitHub Environment `protected-paths` across `unpolar`, `unpolar-inference`, `unpolar-sites`, and `unpolar-training`); runs at the beginning of R2 immediately after `BYOM-01` |
+| CI Gate (Free R2, start) | CI-R2-01 (restore mandatory `macos-26` `check-swift` and `check-apple` CI checks) | `github.com/bajor/unpolar-architecture` (coordinates `unpolar-inference` and `unpolar` CI restoration); runs at the beginning of R2 immediately after `BYOM-01` |
 | Perf Gate (Free R2, engine) | PERF-R2-02 (engine configuration matrix, device pool, `engine-perf-matrix` skill, PERF-13) | `github.com/bajor/unpolar-inference`; after ENG-04 and PERF-R2-01, before ENG-05 (`ADR-0076`) |
 | ENG (Free R2, own engine) | ENG-01 (owner-gated physical iPad Rust memory spike) to ENG-05 (owner-gated replacement of llama.cpp), ENG-06 (REL-01 fixture) | `github.com/bajor/unpolar-inference` (ENG-06: `github.com/bajor/unpolar`); shared Rust core on existing kernels, declarative build configurator (`BUILD-01`), independent tokenizer with Single Vocab Ownership and 3-tier checks (`TOK-02`), and pluggable backend adapters (`ADR-0074`) |
 | BYOM (Free R2, blocker) | BYOM-01 (hard R2 blocker), BYOM-02 to BYOM-05 (+ 077) | `github.com/bajor/unpolar-architecture` (BYOM-01), `github.com/bajor/unpolar-inference` (BYOM-02/03), `github.com/bajor/unpolar` (BYOM-04/05, 077); free R2 work |
@@ -222,7 +223,7 @@ Legend: --> must merge before. Inline X-bdd specs run directly inside X PR.
 [065] (R1 released) --> [BYOM-01] (HARD R2 DESIGN BLOCKER, owner approval)
                            |
                            v
-      [PERF-R2-01] (R2 blocking perf gate) + [POL-R2-01] (manual POL-01)
+           [PERF-R2-01] + [POL-R2-01] + [CI-R2-01] (R2 start gates)
                            |
      +---------------------+--------------------+---------------------+
      |                     |                    |                     |
@@ -271,6 +272,15 @@ on GitHub Environment `protected-paths` across all repositories at the start of
 R2 before R2 implementation tracks begin.
 
 - [POL-R2-01 Re-enable manual maintainer approval on GitHub Environment `protected-paths`](tasks/POL-R2-01-reenable-protected-paths-manual-approval.md) **(owner gate)**
+
+### CI-R2. Mandatory `macos-26` CI checks (start of R2)
+
+**[user requirement, 2026-12-18 UTC]** Restores mandatory `macos-26` CI
+execution (`check-swift` in `unpolar-inference` and `check-apple` in
+`unpolar`) in GitHub Actions at the start of R2 before R2 implementation
+tracks begin.
+
+- [CI-R2-01 Restore mandatory `macos-26` CI checks (`check-swift` and `check-apple`) in GitHub Actions](tasks/CI-R2-01-restore-mandatory-macos-ci-checks.md) **(owner gate)**
 
 ### ENG. Modular Rust core, pluggable backend adapters, single-ownership tokenizer and build configurator (R2 Free)
 
