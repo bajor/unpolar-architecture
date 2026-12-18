@@ -172,23 +172,24 @@ Respect R1 scope rules at all times:
      results, and any unavailable/remote-only checks.
 4. Commit logical changes, fetch `origin`, and rebase onto `origin/main` (re-running
    affected checks if the base moved).
-5. Publish, obtain independent review, and merge to `main` via GitHub-backed
+5. Obtain independent review **before every push** (no review runs after a push),
+   then publish and merge to `main` via GitHub-backed
    Entire Trails (`--project gh/bajor`, `ADR-0070`) and GitHub Actions:
+   - **Pre-push review:** review the final local commit in a fresh subagent with no
+     implementation context (Agent tool; never external `claude -p`, `agy -p` or
+     `codex`), following the
+     [independent fresh-session review checklist](../../../docs/r1-delivery/agent-protocol.md#independent-fresh-session-review-checklist).
+     Fix every verified finding and re-review the fix before pushing. If the reviewer
+     is unavailable, record a blocker per `agent-protocol.md` and do not push.
    - **GitHub + Entire Trails (`github.com/bajor/*`):** verify `GH_TOKEN` /
      keyring auth first (for `gh release create` or GitHub pushes, unset any
      read-only `GH_TOKEN` if a `repo`-scoped keyring token is active, per
      `HANDOFF.md`), read `entire agent-help trail`, run `entire status --json`,
      create/link the group trail (`entire trail create` on `--project gh/bajor`),
-     wait for required GitHub Actions `ci-gate` to pass on the exact commit,
-     obtain independent code review on the published branch/trail URL in a fresh
-     Antigravity session using Antigravity's built-in models (default
-     `claude-opus-5-5-medium` via `ConversationService/CreateConversation` or
-     `agy --model claude-opus-5-5-medium -p`; never external `claude -p` or
-     `codex`) following the
-     [independent fresh-session review checklist](../../../docs/r1-delivery/agent-protocol.md#independent-fresh-session-review-checklist)
-     and native `entire trail finding` (resolve verified findings after pushing
-     fixes; report any reviewer/tool unavailability as a blocker per
-     `agent-protocol.md`), check merge gates via
+     wait for required GitHub Actions `ci-gate` to pass on the exact commit.
+     If `ci-gate` fails, find the root cause, fix it locally, run the pre-push
+     review on the fix, and only then push it; no review runs on the pushed
+     commit itself. Check merge gates via
      `entire trail merge --dry-run --json`, merge with
      `entire trail merge --json` (never `--force`, `--rebase`, or
      `--delete-branch` / `--no-delete-branch` on GitHub-backed trails — GitHub's
