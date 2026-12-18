@@ -1,0 +1,99 @@
+uwzlgendij to ze modularnosc silnika w R2 wynika z tego, ze potencjalnie bedziemy uzywali tez tego silnka na inne paltfomry - windows,android - wiele roznych urzadzen o roznych specyfikacjach i chcemy miec dostosowne natynie buildy czy jak to sie tam nzywa pod te platformy. rowniez rozwaz testowanie w oparciu o pule urzadzen ktore mamy - perofmance testy - z lista konfiguracji obslugicwacyh yurzadzen - i skill werysifkacyjny perfomancowy - po danej zminie - testujemy pouplenr konfigi dla kazdej platformy - i patrzymy czy nie degradujemy dla zadnego konfigu peromanceu. dodaj do do archietkyr, gdzie trzeba - moze w ahietkeurze w unpolar-inference moze w unpolar-perofnce, zdjaje sie na ciebei, zaktualui tikcet r2 w oparciu o to rowniez. zmergruj wszytko z mainem i wypushuj
+
+---
+
+<task-notification>
+<task-id>a7250c9014111d304</task-id>
+<tool-use-id>toolu_01NFGzjFbhwpUnJeaFJdvDe2</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/8538509e-ff4f-4f1a-8105-a8bcb8af303c/tasks/a7250c9014111d304.output</output-file>
+<status>completed</status>
+<summary>Agent "Review ADR-0076 docs diff" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>Przejrzałem diff `origin/main...HEAD` (4fce790 i 61d0c5b). Wszystkie sprawdzenia repozytorium przechodzą: `verify_architecture.py all` (PASS, 0 błędów, w tym linki, specs i DAG), `next_ticket.py --check` (295 kart, 0 błędów) i `verify_performance_sync.py all --branch-safe` (PASS). DAG kart jest w porządku: `PERF-R2-02` zależy od `ENG-04` i `PERF-R2-01`, a `ENG-05` od `PERF-R2-02`, bez cykli. R1 zostaje bez zmian. Liczba 36 kart się zgadza. Mimo to w treści są realne usterki.
+
+**1. Sprzeczność z ADR-0065 (floor-mobile to iPad albo iPhone)**
+- `docs/specs/engine-perf-matrix.example.yaml:39-54` ustawia `floor-ipad` jako `required` bezwarunkowo. Według ADR-0065 decyzja 1-2 `floor-iphone` może zastąpić iPada jako jedyne urządzenie mobilne. W takim labie PERF-13 zgłosi „required configuration has no run”.
+- Komentarz w linii 54 („never blocks when floor-ipad runs”) przeczy regule `optional` z linii 14 i z `29-device-performance.md:314` („a regression still fails”).
+- Poprawka: modelować telefon/tablet jako `floor-mobile` z `required_one_of: [floor-ipad, floor-iphone]`, rozstrzygnąć, czy regresja na `floor-iphone` blokuje, i ujednolicić komentarz.
+
+**2. Wartości budżetów są w złym pliku, a reguła jest niewykonalna**
+- ADR-0076:82, gate PERF-13 (`20-enforcement.md:145`), `29-device-performance.md:318` i yaml:33-35 każą gate'owi w `unpolar-inference` czytać budżety i peak z `budgets.yaml`.
+- Sekcja 29.3 (linie 96-103) mówi, że peak silnika jest w `contract/profiles.yaml` (`engine_peak_mib`), a „every gate reads the file that owns its value”.
+- Klucz `peak_memory_mib` nie istnieje w budgets. Są tylko `extension_peak_memory_mib` i `xpc_service_peak_memory_mib`, czyli peaki procesów produktu.
+- Wszystkie `max_regression_pct` mają wartość `null`, a gate nie mówi, co wtedy robić.
+- Poprawka: wskazać `contract/profiles.yaml` / `decision-profiles.example.yaml` dla metryk silnika i dodać tam per-configuration `max_regression_pct`. Dopisać do gate'u, że `null` przy konfiguracji `required` powoduje fail (tak jak w 29.8 i BUDGET-03).
+
+**3. Konflikt z ADR-0050 (RunPod)**
+- Runner podów żyje w repo treningowym (`ops/runpod/`). Decyzja 3 pozwala tam tylko na publiczne komendy `local-training` i ewaluację studium. Decyzja 6 wymaga budżetu GPU-hour w manifeście każdego runu, nie „standing budget”. Decyzja 5 mówi, że release nie zależy od uczciwości poda.
+- ADR-0076:37 i :98-102 oraz yaml:27-29 i :89 robią z poda urządzenie gate'u w repo inference, które może stać się `required`.
+- Poprawka: ADR-0076 powinien jawnie poprawiać (`amends`) ADR-0050, dopisać `amended_by` w 0050, określić runner w repo inference i budżet per run, albo zakazać `required` dla podów.
+
+**4. Metryka MODEL-05**
+- yaml:36 `model05_max_abs_logit_diff` porównuje logity, a MODEL-05 (`20-enforcement.md:132`) ma tolerancję na prawdopodobieństwach („same probabilities within 0.01”).
+- Referencja `macos-cpu-ref` (yaml:66-70) istnieje tylko dla `pico-t`. Konfiguracje z `basal-omni-pico` (Metal i CUDA) nie mają referencji w macierzy.
+- Poprawka: zmienić nazwę na `model05_max_abs_prob_diff` i dodać `macos-cpu-ref/.../basal-omni-pico/floor-mac` jako `required`.
+
+**5. Nieaktualne wzmianki**
+- `README.md:150` nadal przypisuje śledzenie konfiguracji kartom `PERF-R2-01` i krotce `(profile × backend × tokenizer)`.
+- `docs/34-inference-optimization.md:288` zostawia trzyelementową krotkę, a identyfikator to teraz profile, backend, tokenizer, model i device.
+- ADR-0074:221-224 (decyzja 6) nadal wskazuje `PERF-R2-01`, a nota o poprawce (linie 18-22) tego nie wspomina.
+- Poprawka: zaktualizować README i sekcję 34, w nocie ADR-0074 dopisać, że decyzja 6 przechodzi do `PERF-R2-02`.
+
+**6. Frontmatter ADR-0076:4**
+- `amends: ... PERF-R2-01 decision 5` jest błędne: karta to nie ADR, a chodzi o punkt Deliver 5. Brakuje też wskazania, że poprawiana jest decyzja 6 w ADR-0074.
+- Poprawka: `0074 decision 6 (...)`, a kartę wymienić w Consequences.
+
+**7. Zakres ścieżek ma trzy różne źródła**
+- Gate (`20-enforcement.md:145`) obejmuje „or the matrix”. ADR-0076:75-77 pomija macierz. Skill (`SKILL.md:3` i :26-27) dodaje `bench/`.
+- Poprawka: listę ścieżek trzymać tylko w wierszu gate'u. ADR i skill linkują do niej. Dodać `bench/` do gate'u, jeśli ma się liczyć.
+
+**8. Brak przypadku „no baseline” w gate**
+- Wiersz PERF-13 nie mówi, co się dzieje z konfiguracją bez bazowego pomiaru (`baseline`), na przykład pierwszy run albo nowy typ GPU.
+- Karta to opisuje: `PERF-R2-02` item 6 i stop conditions (zgoda właściciela, POL-01). Testy karty sprawdzają więc zachowanie, którego gate nie definiuje.
+- Poprawka: dopisać do gate'u werdykt `no-baseline`, który failuje dla `required` do czasu zatwierdzenia przez właściciela.
+
+**9. Kolumna Stage gate'u PERF-13**
+- Gate ma stage `B R I`, a mechanizm wymienia też uruchomienia nightly.
+- Poprawka: `B N R I` albo samo `I`, tak jak PERF-11.
+
+Poza tym nie znalazłem nic istotnego. Nie ma nowych definicji REQ, nie dodano diagramów, pliki mają poniżej 1000 linii, a ścieżka `agents/unpolar-inference/...` w linkach się rozwiązuje.
+
+Nie uruchomiłem `actionlint`, bo diff nie zmienia workflowów.</result>
+<usage><subagent_tokens>151394</subagent_tokens><tool_uses>27</tool_uses><duration_ms>183311</duration_ms></usage>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>a7250c9014111d304</task-id>
+<tool-use-id>toolu_01QyaWZi6VZAMH3d8DC6WLUY</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/8538509e-ff4f-4f1a-8105-a8bcb8af303c/tasks/a7250c9014111d304.output</output-file>
+<status>completed</status>
+<summary>Agent "Review ADR-0076 docs diff" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>Commit 99b18d5 poprawia znaleziska 1, 2 i 4–9. `verify_architecture.py all` przechodzi, a `next_ticket.py --check` daje 295 kart i 0 błędów. Zostały jednak cztery problemy, w tym dwa wprowadzone przez same poprawki.
+
+**1. Dwa wiersze macierzy mogą mieć jeden baseline** (`docs/specs/engine-perf-matrix.example.yaml:60-67`)
+- Baseline jest kluczowany po „measured device”. Gdy iPhone zastępuje iPada jako `floor-mobile`, wiersz `floor-mobile` (required) i jawny wiersz `floor-iphone` (optional) mają tę samą tożsamość: profile, backend, tokenizer, model i `floor-iphone`.
+- Skutek: oba wiersze dzielą jeden baseline albo porównują się nawzajem. Gate PERF-13 i karta wymagają, żeby to failowało.
+- Drugi skutek: dodatkowy run na iPadzie nie ma wtedy wiersza.
+- Poprawka: zastąpić stały wiersz `floor-iphone` wierszem dla „drugiego” urządzenia z `one_of` (na przykład `extra_of: floor-mobile`) albo dodać `run` do klucza baseline'u.
+
+**2. „protected (POL-01)” nie ma gate'u** (yaml:47-49 oraz PERF-R2-02 stop conditions)
+- Sekcja 20.4 chroni w repo inference tylko kontrakt, basal register i fixtures format-2.
+- Ani `engine-perf-matrix.yaml` (tolerancje), ani zatwierdzanie baseline'ów nie jest chronioną ścieżką. Według reguły 4 AGENTS.md to jest tylko guidance.
+- Poprawka: dopisać oba elementy do chronionych ścieżek w 20.4/20.8.
+
+**3. Nieprawdziwe odwołanie do BUDGET-03 przy pustej tolerancji** (yaml:48)
+- Komentarz mówi „as BUDGET-03 does”, ale BUDGET-03 failuje przy `null` tylko build release'u.
+- Tutaj wszystkie trzy tolerancje to `null`, więc każda zmiana silnika failuje, w tym kwalifikacja `ENG-05`. Żadna karta nie każe ustawić tych wartości.
+- Poprawka: w `PERF-R2-02` punkt 1 właściciel ustawia tolerancje z cytowanego pomiaru szumu, zanim karta będzie Done. Usunąć porównanie do BUDGET-03.
+
+**4. ADR-0050 decyzja 3 jest zmieniana, a nie „stosowana”** (ADR-0076 decyzja 6, PERF-R2-02 punkt 6)
+- Decyzja 3 ADR-0050 umieszcza runner w repo treningowym (`ops/runpod/`) i pozwala mu uruchamiać tylko `local-training` i ewaluację studium.
+- ADR-0076 deklaruje, że „follows decisions 3, 4 and 6”, a przenosi runner do repo inference i uruchamia na nim pomiar macierzy.
+- Poprawka: napisać „amends decision 3 (location and allowed command)”. Dopisać też ADR-0076 do notatki „Amended on …” w treści ADR-0050 (około linii 8); teraz jest tylko w frontmatterze.
+
+Reszta jest spójna: gate, ADR, skill i 29.5.1 mówią to samo o `required`/`optional`, ścieżki są tylko w gate'cie, a nazwa metryki MODEL-05 i referencja dla `basal-omni-pico` są poprawione.</result>
+<usage><subagent_tokens>179781</subagent_tokens><tool_uses>4</tool_uses><duration_ms>45142</duration_ms></usage>
+</task-notification>
