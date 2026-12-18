@@ -186,7 +186,7 @@ REL-01; never import later-release modules to implement an earlier milestone.
 3. You ran the behavior you changed using native Swift Testing (`@Test`),
    Vitest, or XCUITest acceptance tests (never skipping `@task-*`/`REQ-*` tags).
 4. Obtain an independent code review against `<ID>-bdd` scenarios and stop
-   conditions before merging, and report what you did not verify. Never use
+   conditions before pushing, and report what you did not verify. Never use
    `--no-verify`.
 
 ## Commands
