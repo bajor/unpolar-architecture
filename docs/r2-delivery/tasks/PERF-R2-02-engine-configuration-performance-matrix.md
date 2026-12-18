@@ -1,7 +1,7 @@
 ---
 type: Issue
 id: "PERF-R2-02"
-trail: ENG
+trail: R2
 repository: github.com/bajor/unpolar-inference
 depends_on: ["ENG-04", "PERF-R2-01"]
 owner_gate: false
