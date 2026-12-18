@@ -1,0 +1,39 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01MA4Z0WXS9EPK5WDGZMFQ7D0P",
+  "session_id": "8538509e-ff4f-4f1a-8105-a8bcb8af303c",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-18T16:16:08.896106Z",
+  "branch": "docs/r2-engine-platform-matrix",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "docs/r2-delivery/tasks/PERF-R2-02-engine-configuration-performance-matrix.md"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-opus-5-5",
+  "turn_id": "7403f1bcb6d0",
+  "checkpoint_transcript_start": 363,
+  "transcript_lines_at_start": 363,
+  "compact_transcript_start": 47,
+  "token_usage": {
+    "input_tokens": 6,
+    "cache_creation_tokens": 2695,
+    "cache_read_tokens": 625162,
+    "output_tokens": 1298,
+    "api_call_count": 3
+  },
+  "redaction": {
+    "replacements": 0,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
