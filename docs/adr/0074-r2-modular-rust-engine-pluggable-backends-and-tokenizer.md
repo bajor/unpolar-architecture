@@ -19,7 +19,9 @@ Ownership holds by construction.
 [ADR-0076](0076-r2-engine-platforms-and-per-configuration-performance-matrix.md):**
 the engine is modular so it can later be built natively for other
 platforms (Windows, Android, Linux) and device classes, and no
-configuration of the device pool may regress (gate PERF-13).
+configuration of the device pool may regress (gate PERF-13). Decision
+6's per-configuration tracking moves from `PERF-R2-01` to card
+`PERF-R2-02`.
 
 ## Context
 

@@ -34,11 +34,13 @@ regresses any one of them
 ## Deliver
 
 1. `engine-perf-matrix.yaml` in the inference repository, from the example:
-   the device pool and one entry per configuration (profile, backend,
-   tokenizer engine, model, device, budgets, `run`). `cargo xtask
-   check-config` rejects an entry whose profile, backend or tokenizer is
-   not in `engine-build-config.yaml`, two entries with the same identity,
-   and a `required` entry whose device is not in the pool.
+   the device pool, the `max_regression_pct` per metric and one entry per
+   configuration (profile, backend, tokenizer engine, model, device,
+   `run`). `cargo xtask check-config` rejects an entry whose profile,
+   backend or tokenizer is not in `engine-build-config.yaml`, two entries
+   with the same identity, and a `required` entry whose device is not an
+   owned device of the pool. Absolute caps are read from
+   `contract/profiles.yaml` under the same profile name.
 2. `cargo xtask perf-matrix run`: builds every profile (BUILD-01), runs each
    configuration with a device in the pool on that device through `bench/`
    under the section 29.8 protocol (fresh process, kernel peak, 3
@@ -47,8 +49,9 @@ regresses any one of them
 3. `cargo xtask perf-matrix compare`: compares each configuration only with
    its own baseline (the last passing `main` record of the same identity)
    and exits non-zero under the failure rules of gate PERF-13. It prints one
-   row per configuration: identity, device, each metric, baseline, delta
-   and verdict (`pass`, `regressed`, `over-budget`, `missing`,
+   row per configuration: identity, measured device, each metric, baseline,
+   delta and verdict (`pass`, `regressed`, `over-budget`, `missing`,
+   `no-baseline`, `no-tolerance`, `reported` for an `optional` row,
    `not measured`).
 4. Copy the skill draft into `.agents/skills/engine-perf-matrix/` with
    `create-verification-skill`, point it at these commands and qualify it
@@ -57,12 +60,19 @@ regresses any one of them
    `bump/*`, nightly and release; the reports of PERF-12 in
    `github.com/bajor/unpolar-performance` show one row per configuration
    and list `build-only` configurations as not measured.
-6. Native tests (`@task-PERF-R2-02`) on recorded fixtures: a seeded
-   slowdown past `max_regression_pct` in one configuration fails while
-   every other configuration passes; a missing `required` run fails; a
-   configuration compared with another configuration's baseline fails; a
-   `build-only` configuration is reported as not measured and does not
-   pass; a run on a new GPU type starts a new baseline.
+6. CUDA configurations on RunPod run through a runner in this repository
+   that follows ADR-0050 decisions 3, 4 and 6 (image pinned by digest, no
+   user data or write credential, a run manifest with GPU type and an
+   owner-approved GPU-hour budget); their rows are `optional`.
+7. Native tests (`@task-PERF-R2-02`) on recorded fixtures: a seeded
+   slowdown past `max_regression_pct` in one `required` configuration fails
+   while every other configuration passes; a missing `required` run, a
+   `required` configuration without an approved baseline and a null
+   tolerance each fail; a configuration compared with another
+   configuration's baseline fails; a `floor-iphone` run satisfies the
+   `floor-mobile` row; a regression in an `optional` row is reported and
+   does not fail; a `build-only` configuration is reported as not measured
+   and does not pass; a run on a new GPU type starts a new baseline.
 
 ## Stop conditions
 
@@ -76,6 +86,6 @@ baseline for a new configuration needs the owner's approval (POL-01).
 ## Acceptance
 
 Every configuration of the matrix with a device in the pool is measured by
-one command and compared with its own baseline; the seeded tests of item 6
+one command and compared with its own baseline; the seeded tests of item 7
 pass; the skill is qualified; ENG-05 can rely on PERF-13 for every
 configuration.
