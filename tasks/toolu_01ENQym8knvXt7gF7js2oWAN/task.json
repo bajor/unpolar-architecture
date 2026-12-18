@@ -1,0 +1,14 @@
+{
+  "tool_use_id": "toolu_01ENQym8knvXt7gF7js2oWAN",
+  "agent_id": "a91dca20eae5d24fb",
+  "task_description": "Add Linear blockers chunk 0",
+  "token_usage": {
+    "input_tokens": 18,
+    "cache_creation_tokens": 357377,
+    "cache_read_tokens": 2756657,
+    "output_tokens": 4607,
+    "api_call_count": 9
+  },
+  "started_at": "2026-12-18T05:29:53.858216+01:00",
+  "completed_at": "2026-12-18T05:31:45.586938+01:00"
+}
