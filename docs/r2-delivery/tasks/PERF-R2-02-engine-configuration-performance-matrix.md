@@ -40,14 +40,20 @@ regresses any one of them
    backend or tokenizer is not in `engine-build-config.yaml`, two entries
    with the same identity, and a `required` entry whose device is not an
    owned device of the pool. Absolute caps are read from
-   `contract/profiles.yaml` under the same profile name.
+   `contract/profiles.yaml` under the same profile name. Before this card
+   is Done, the owner sets each `max_regression_pct` from a measured noise
+   band (repeated runs of an unchanged build on each `required`
+   configuration, recorded under `docs/measurements/`); while one is null,
+   PERF-13 fails every `required` configuration as `no-tolerance`. The
+   matrix and the approved baselines become protected paths (section 20.8).
 2. `cargo xtask perf-matrix run`: builds every profile (BUILD-01), runs each
    configuration with a device in the pool on that device through `bench/`
    under the section 29.8 protocol (fresh process, kernel peak, 3
    completions), and writes one HIST-01 entry per configuration with its
    identity, the measured commit, the UTC time and, on a GPU, the GPU type.
 3. `cargo xtask perf-matrix compare`: compares each configuration only with
-   its own baseline (the last passing `main` record of the same identity)
+   its own baseline (the last passing `main` record of the same entry,
+   measured device and GPU type)
    and exits non-zero under the failure rules of gate PERF-13. It prints one
    row per configuration: identity, measured device, each metric, baseline,
    delta and verdict (`pass`, `regressed`, `over-budget`, `missing`,
@@ -61,7 +67,8 @@ regresses any one of them
    `github.com/bajor/unpolar-performance` show one row per configuration
    and list `build-only` configurations as not measured.
 6. CUDA configurations on RunPod run through a runner in this repository
-   that follows ADR-0050 decisions 3, 4 and 6 (image pinned by digest, no
+   that runs only `cargo xtask perf-matrix` (ADR-0050 decision 3 as amended
+   by ADR-0076) under ADR-0050 decisions 4 and 6 (image pinned by digest, no
    user data or write credential, a run manifest with GPU type and an
    owner-approved GPU-hour budget); their rows are `optional`.
 7. Native tests (`@task-PERF-R2-02`) on recorded fixtures: a seeded
@@ -70,7 +77,8 @@ regresses any one of them
    `required` configuration without an approved baseline and a null
    tolerance each fail; a configuration compared with another
    configuration's baseline fails; a `floor-iphone` run satisfies the
-   `floor-mobile` row; a regression in an `optional` row is reported and
+   `floor-mobile` row and an extra `floor-ipad` run then fills
+   `floor-mobile-second` with its own baseline; a regression in an `optional` row is reported and
    does not fail; a `build-only` configuration is reported as not measured
    and does not pass; a run on a new GPU type starts a new baseline.
 
