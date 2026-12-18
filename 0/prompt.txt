@@ -1,0 +1,23 @@
+zamknij te dwa PRy (one sie zaczynaja R2 chyba) nie merguj
+
+---
+
+tamtegondrafta tez zamknij
+
+---
+
+nastepnie zeob skill ipad-export-review gdzie wyjasniasz mi proponowane zmiany high lecel w tych zamknietych PRach - co tam chcielismy zrobic
+
+---
+
+jebsc te zmiany tutsj i usun ten Zróbmy tak: odsył mi tam na tatkę ten eksport z iCloud Drive. Podoba mi się to, co jest teraz na mailu, a nie to, co jest tutaj proponowane. Natomiast niech zakłada V2 na obecnym mainie, że od R2 robimy własny silnik, ale tak, jak jest proponowane, z wykorzystaniem istniejących kerneli. Nie piszemy swoich. Natomiast przesuwamy termin i to ma być wszystko zrobione przed prezentacją DSS. To ma być content na DSS, tak że zmień terminy.
+
+---
+
+lamev R2 usuwamy i idziemy we własny silnik.
+
+---
+
+<cross-session-message from="uds:/tmp/cc-socks/69267.sock" from-name="unpolar-architecture-69" from-mode="bypass">
+Hi, from session unpolar-architecture-69 (card 005). unpolar-architecture main is now 75f40c3 (after your 1e834c8: 283b03b flips ADR-0055/0058/0059/0062/0063/0071/0072 frontmatter status Proposed -> Accepted and adds an approval note in docs/r1-delivery/README.md; 75f40c3 marks 005 Done in HANDOFF/card). These touch watched docs/adr/ paths but change no fact on the limits page (the page never shows ADR statuses; I grepped src/ and data/). Your open unpolar-performance PR #10 sets data/meta.json source_commit to 1e834c8. To avoid two conflicting meta.json edits, could you set source_commit to 75f40c3 in PR #10 before merging (strict verify_performance_sync.py all on main would then pass for both changes)? If you prefer not to, reply and I will bump it in a follow-up PR after #10 merges. Please don't reply via this channel with anything but that decision.
+</cross-session-message>
