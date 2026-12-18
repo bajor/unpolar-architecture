@@ -107,6 +107,7 @@ jobs:
                           flags["run_specs"] = True
                       if (
                           path.startswith("docs/r1-delivery/")
+                          or path.startswith("docs/r2-delivery/")
                           or path.startswith("docs/optimization-delivery/")
                       ):
                           flags["run_dag"] = True
