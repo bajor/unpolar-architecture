@@ -1,0 +1,14 @@
+{
+  "tool_use_id": "toolu_01FwDzw7K9yv87iMrHYqxjFs",
+  "agent_id": "aaa8356d1b3bd0c82",
+  "task_description": "Create Linear issues chunk 5",
+  "token_usage": {
+    "input_tokens": 12,
+    "cache_creation_tokens": 369559,
+    "cache_read_tokens": 1785401,
+    "output_tokens": 19489,
+    "api_call_count": 6
+  },
+  "started_at": "2026-12-18T05:27:05.590811+01:00",
+  "completed_at": "2026-12-18T05:28:56.423578+01:00"
+}
