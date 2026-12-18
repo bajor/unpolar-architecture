@@ -1,6 +1,6 @@
 ---
 type: ADR
-status: Proposed
+status: Accepted
 amends: "ADR-0040, ADR-0043, ADR-0055, ADR-0056 and ADR-0058 (deferred sync scope and free import timing)"
 amended_by: "0063 (the collection choice and retention policy stay on each device; CloudKit carries only collected data) and 0071 (R2 opens model import to any compliant non-basal model and moves opt-in collection, private capture sync and self-export to R2 Free)"
 ---
