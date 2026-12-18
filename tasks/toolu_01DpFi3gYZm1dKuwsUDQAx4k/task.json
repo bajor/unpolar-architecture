@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01DpFi3gYZm1dKuwsUDQAx4k",
+  "agent_id": "aeecd1f36743e2554",
+  "subagent_type": "general-purpose",
+  "task_description": "Pre-push review of perf refresh",
+  "token_usage": {
+    "input_tokens": 8,
+    "cache_creation_tokens": 70417,
+    "cache_read_tokens": 198000,
+    "output_tokens": 1302,
+    "api_call_count": 4
+  },
+  "started_at": "2026-12-18T07:22:29.553155+01:00",
+  "completed_at": "2026-12-18T07:22:43.198703+01:00"
+}
