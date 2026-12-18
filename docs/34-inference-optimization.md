@@ -284,8 +284,9 @@ configurator, replacing `llama.cpp`'s model layer in R2):
    from `B0` to the final state in `M1`, `M2`, and `M3`, every adopted and
    rejected step linked to its record and tracked in `unpolar-performance`
    (which serves as the performance and potential-degradation support
-   repository for R1 optimizations and, from R2, for modular
-   `(profile × backend × tokenizer)` configurations on the device pool,
+   repository for R1 optimizations and, from R2, for every engine
+   configuration (profile, backend, tokenizer, model, device) of the
+   device pool,
    `PERF-R2-02` and gate `PERF-13`,
    [ADR-0076](adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md)).
 4. **Why the project runs its own modular Rust engine on existing kernels:**

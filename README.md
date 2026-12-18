@@ -146,8 +146,9 @@ compatibility checks (`TOK-02`), a declarative build configurator with
 post-build `forbidden_links` verification (`BUILD-01`), a mandatory physical
 `floor-ipad` Rust memory spike gate (`ENG-01`), and
 `github.com/bajor/unpolar-performance` serving as the performance and
-potential-degradation companion for R1 optimizations and (from R2) modular
-`(profile × backend × tokenizer)` configurations (`PERF-R2-01`).
+potential-degradation companion for R1 optimizations and (from R2) every
+engine configuration of the device pool (`PERF-R2-02`, gate `PERF-13`,
+[ADR-0076](docs/adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md)).
 
 R1 inference gate: the [decision-runtime spike](docs/30-inference-placement.md#3010-the-decision-runtime-spike)
 and its [physical-device protocol](docs/research/pico-mobile-protocol.md) for basal models inside Safari.

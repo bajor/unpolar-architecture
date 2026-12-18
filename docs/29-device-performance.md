@@ -310,18 +310,19 @@ the devices' identities stay in the table above.
 
 | `run` | Meaning | Example |
 |---|---|---|
-| `required` | A run must exist; a missing run fails PERF-13 | `ios-decision` on `floor-ipad`, `macos-decision` on `floor-mac` |
-| `optional` | A run counts when it exists, and a regression in it still fails | `ios-decision` on `floor-iphone`; `linux-cuda` on a RunPod pod until the owner approves a standing GPU-hour budget |
+| `required` | Owned device; a run must exist, and a regression, a missing run or a missing baseline fails PERF-13 | `ios-decision` on `floor-mobile` (floor iPad or floor iPhone, [ADR-0065](adr/0065-single-mobile-floor-device.md)), `macos-decision` and `macos-cpu-ref` on `floor-mac` |
+| `optional` | Recorded and reported with its delta, never blocking | `ios-decision` on the second mobile device; `linux-cuda` on a RunPod pod ([ADR-0050](adr/0050-runpod-training-and-device-tests.md) decision 5) |
 | `build-only` | No device in the pool: BUILD-01 only, reported as not measured | `windows-cuda`; any Android profile added later |
 
-Each configuration is compared only with its own baseline, under the
-budgets and `max_regression_pct` of `budgets.yaml`, so a faster
-configuration never hides a slower one (gate PERF-13, card
+Each configuration is compared only with its own baseline, under its
+profile's absolute caps in `contract/profiles.yaml` (29.3) and the
+matrix's `max_regression_pct`, so a faster configuration never hides a
+slower one (gate PERF-13, card
 [PERF-R2-02](r2-delivery/tasks/PERF-R2-02-engine-configuration-performance-matrix.md)).
 A new platform or device class joins as `build-only` and becomes measured
-when its device joins the pool. Example: an Android phone added to the lab
-turns its configuration from `build-only` into `required` once the owner
-approves its first baseline.
+when an owned device joins the pool. Example: an Android phone added to the
+lab turns its configuration from `build-only` into `required` once the
+owner approves its first baseline.
 
 ## 29.6 Enforcement by layer
 

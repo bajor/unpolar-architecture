@@ -1,7 +1,7 @@
 ---
 type: ADR
 status: Proposed
-amends: "0074 (records why the engine is modular: native builds for other platforms and many device classes; adds the per-configuration performance matrix and gate PERF-13), PERF-R2-01 decision 5 (per-configuration regression tracking moves to card PERF-R2-02)"
+amends: "0074 (records why the engine is modular: native builds for other platforms and many device classes; decision 6's per-configuration tracking becomes the performance matrix, gate PERF-13 and card PERF-R2-02), 0050 (a pod may run the inference repository's CUDA engine configurations, reported only, never deciding)"
 ---
 # ADR-0076: The R2 engine is modular so it can be built natively for other platforms, and every configuration is guarded against regressions on the device pool
 
@@ -65,26 +65,31 @@ Facts:
    [`engine-perf-matrix.example.yaml`](../specs/engine-perf-matrix.example.yaml)
    lists the device pool and every supported engine configuration: one
    profile, backend, tokenizer engine, model and device. It is the one
-   home of that list; [section 29.5](../29-device-performance.md#295-device-coverage)
-   stays the home of each device's identity. Each configuration is
-   `required` (a run must exist), optional (a run counts when it exists)
-   or `build-only` (no device in the pool, so only `BUILD-01` applies).
-   Example: `windows-cuda` is `build-only` until a Windows machine with an
-   NVIDIA GPU joins the pool.
+   home of that list and of the regression tolerances; [section 29.5](../29-device-performance.md#295-device-coverage)
+   stays the home of each device's identity, and the inference
+   repository's `contract/profiles.yaml` the home of each profile's
+   absolute engine caps ([section 29.3](../29-device-performance.md#293-budgets-and-hard-caps)).
+   Each configuration is `required` (a run must exist and a regression
+   fails; owned devices only), `optional` (recorded and reported, never
+   blocking) or `build-only` (no device in the pool, so only `BUILD-01`
+   applies). The mobile floor configuration runs on `floor-mobile`, either
+   the floor iPad or the floor iPhone
+   ([ADR-0065](0065-single-mobile-floor-device.md)); an extra run on the
+   other one is `optional`. Example: `windows-cuda` is `build-only` until a
+   Windows machine with an NVIDIA GPU joins the pool.
 4. **No configuration may regress: gate PERF-13 [user requirement].** Every
-   change in `github.com/bajor/unpolar-inference` that touches the engine
-   (the Rust workspace, an adapter, the ggml pin, the tokenizer, the build
-   configurator or a profile) runs every configuration of the matrix whose
-   device is in the pool, and compares each with its own baseline only: the
-   last passing `main` record of the same profile, backend, tokenizer,
-   model, device and, on a GPU, GPU type. The change fails when any measured
-   configuration breaks its absolute budget or exceeds `max_regression_pct`
-   of [`budgets.example.yaml`](../specs/budgets.example.yaml) in latency,
-   model load or peak memory, or exceeds the MODEL-05 tolerance; when a
-   required configuration has no run; or when a configuration is compared
-   with another configuration's baseline. A slower configuration is never
-   averaged away by faster ones. A `build-only` or unrun optional
-   configuration is reported as "not measured", never as passing.
+   engine change in `github.com/bajor/unpolar-inference` (the paths gate
+   PERF-13 lists in [section 20.3](../20-enforcement.md#203-gate-catalog))
+   runs every configuration of the matrix whose device is in the pool, and
+   compares each with its own baseline only: the last passing `main` record
+   of the same profile, backend, tokenizer, model, measured device and, on
+   a GPU, GPU type. A `required` configuration fails the change when it
+   breaks its absolute cap, exceeds its `max_regression_pct` in latency,
+   model load or engine peak, exceeds the MODEL-05 tolerance, has no run,
+   has no approved baseline, or has a null tolerance. A slower
+   configuration is never averaged away by faster ones. An `optional`
+   configuration's regression is reported with its delta; a `build-only`
+   or unrun configuration is reported as "not measured", never as passing.
 5. **The `engine-perf-matrix` skill [user requirement].** The inference
    repository holds a local skill, `engine-perf-matrix`, that runs gate
    PERF-13 before pushing an engine change: it decides scope, builds every
@@ -95,11 +100,16 @@ Facts:
    qualifies it, together with the matrix and the `cargo xtask perf-matrix`
    commands. The device-lab workflow runs the same commands on `main`,
    `perf/*`, `bump/*`, nightly and release.
-6. **Rented GPUs [design choice].** A CUDA configuration on a RunPod pod is
-   optional until the owner approves a standing GPU-hour budget for it
-   ([ADR-0050](0050-runpod-training-and-device-tests.md)); the agent never
-   starts a pod without one. Its baseline is keyed by GPU type, so a run on
-   another GPU type starts a new baseline instead of being compared.
+6. **Rented GPUs [design choice, amending ADR-0050].** A pod may also run
+   the inference repository's CUDA configurations, through a runner in that
+   repository that follows [ADR-0050](0050-runpod-training-and-device-tests.md)
+   decisions 3, 4 and 6: an image pinned by digest, no user data and no
+   write credential, and a run manifest that declares the GPU type and a
+   GPU-hour budget the owner approved. Following decision 5, a pod's result
+   never decides: CUDA configurations on pods are `optional`. Their
+   baseline is keyed by GPU type, so a run on another GPU type starts a new
+   baseline instead of being compared. The agent never starts a pod without
+   an approved budget.
 
 Rejected:
 
@@ -108,6 +118,8 @@ Rejected:
   that slows `ios-decision` while `macos-decision` gets faster).
 - **Measuring only the floor devices.** The CUDA profiles would ship
   unmeasured with no record saying so.
+- **A pod as a required device.** ADR-0050 decision 5: a release never
+  depends on a third party's machine.
 - **Simulating missing platforms on hosted runners.** A run without the
   target's hardware measures nothing about it.
 - **Adding Windows or Android products to R2.** It enlarges R2 before the
@@ -117,18 +129,19 @@ Rejected:
 ## Consequences
 
 - [Section 20.3](../20-enforcement.md#203-gate-catalog) adds gate PERF-13
-  (R2 only); [section 29.5.1](../29-device-performance.md#2951-r2-engine-configurations-and-the-device-pool)
+  (R2 only), which holds the list of engine paths; [section 29.5.1](../29-device-performance.md#2951-r2-engine-configurations-and-the-device-pool)
   states the matrix rules; [section 21.5](../21-skills.md#215-application-specific-skills-monorepo-only)
   lists the skill.
 - The [R2 backlog](../r2-delivery/README.md) adds card PERF-R2-02 after
   ENG-04 and PERF-R2-01; ENG-05 waits for it, so llama.cpp is replaced only
   with every configuration measured. ENG-04 and ANE-01 add their
   configurations to the matrix. PERF-R2-01 keeps the product's PERF-09 and
-  `perf-check`; its item 5 moves to PERF-R2-02.
+  `perf-check`; its Deliver item 5, which carried ADR-0074 decision 6, moves
+  to PERF-R2-02.
 - `github.com/bajor/unpolar-performance` reports one row per configuration
   (PERF-12, HIST-01), and shows `build-only` configurations as not measured.
-- **Risk [assumption].** A platform without a device in the pool ships its
-  profile unmeasured; adding the platform as a product requires its devices
+- **Risk [assumption].** A platform without an owned device in the pool has
+  no blocking measurement; adding the platform as a product requires its devices
   in the pool first ([section 18](../18-risks-and-unknowns.md)).
 - **Risk [assumption].** Running every configuration on every engine change
   costs device-lab time; the cost is unmeasured until PERF-R2-02 runs.

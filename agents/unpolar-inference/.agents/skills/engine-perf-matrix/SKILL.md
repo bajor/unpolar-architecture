@@ -1,6 +1,6 @@
 ---
 name: engine-perf-matrix
-description: Use before pushing any R2 change in unpolar-inference that touches the Rust engine workspace, a backend adapter, the ggml pin, the tokenizer, the build configurator, a build profile or engine-perf-matrix.yaml. Builds every profile, runs every engine configuration on its device from the pool, compares each with its own baseline and blocks the push when any configuration regresses (PERF-13). Never edits budgets, tolerances or baselines.
+description: Use before pushing any R2 change in unpolar-inference that touches an engine path listed by gate PERF-13 (architecture section 20.3). Builds every profile, runs every engine configuration on its device from the pool, compares each with its own baseline and blocks the push when any required configuration regresses (PERF-13). Never edits budgets, tolerances or baselines.
 ---
 
 # engine-perf-matrix (draft)
@@ -14,25 +14,27 @@ skill; until they exist, report each step as "not available".
 
 - **Configuration:** one profile, backend, tokenizer engine, model and
   device from `engine-perf-matrix.yaml`, for example
-  `ios-decision/ggml-cpu-accelerate/bpe/pico-t/floor-ipad`.
+  `ios-decision/ggml-cpu-accelerate/bpe/pico-t/floor-mobile`.
 - **Baseline:** the last passing `main` record of the same configuration
   (and the same GPU type on a GPU). Never another configuration's record.
-- **`run`:** `required` (a run must exist), `optional` (a run counts when it
-  exists), `build-only` (no device in the pool).
+- **`run`:** `required` (owned device; a run must exist and a regression
+  fails), `optional` (recorded and reported, never blocking), `build-only`
+  (no device in the pool).
 
 ## Steps
 
-1. **Scope.** List the changed paths against the merge base. If none is in
-   the Rust workspace, an adapter, the ggml pin, the tokenizer,
-   `engine-build-config.yaml`, `engine-perf-matrix.yaml` or `bench/`, stop
-   and report "engine-perf-matrix not applicable" with the path list.
+1. **Scope.** List the changed paths against the merge base and match them
+   against the engine paths that gate PERF-13 lists in architecture section
+   20.3. If none matches, stop and report "engine-perf-matrix not
+   applicable" with the path list.
 2. **Matrix check.** Run `cargo xtask check-config`. It must pass, including
    the matrix rules of PERF-R2-02 item 1.
 3. **Device pool.** For each configuration that is not `build-only`, check
    that its device is connected and take the device lab's per-device lock.
-   A missing `required` device stops the skill as blocked; a missing
+   `floor-mobile` is satisfied by the floor iPad or the floor iPhone. A
+   missing `required` device stops the skill as blocked; a missing
    `optional` device is reported "not run". Start no RunPod pod without the
-   owner-approved GPU-hour budget named in the handoff.
+   owner-approved GPU-hour budget named in the run manifest.
 4. **Build.** Run `cargo xtask build --config <profile>` and
    `cargo xtask verify-artifact` for every profile (BUILD-01). A failed
    build fails the skill.
@@ -41,18 +43,20 @@ skill; until they exist, report each step as "not available".
    one HIST-01 entry per configuration.
 6. **Compare.** Run `cargo xtask perf-matrix compare`. Every configuration
    is compared with its own baseline only.
-7. **Decide.** The change passes only when every measured configuration is
-   `pass` and every `required` configuration was measured. Any `regressed`,
-   `over-budget` or `missing` row fails it: fix the change and measure again.
-   The failing records stay in the history.
+7. **Decide.** The change passes only when every `required` configuration
+   was measured and is `pass`. A `regressed`, `over-budget`, `missing`,
+   `no-baseline` or `no-tolerance` row of a `required` configuration fails
+   it: fix the change and measure again. An `optional` row's regression is
+   reported with its delta and does not block. The failing records stay in
+   the history.
 
 ## Report
 
 Paste this table into the final message, one row per configuration:
 
-| Configuration | Device | Latency p95 | Load | Peak MiB | MODEL-05 | Baseline | Delta | Verdict |
-|---|---|---|---|---|---|---|---|---|
-| `<id>` | `<device>` | ms | ms | MiB | max diff | commit | % per metric | `pass` / `regressed` / `over-budget` / `missing` / `not measured` |
+| Configuration | Run | Device | Latency p95 | Load | Engine peak | MODEL-05 | Baseline | Delta | Verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| `<id>` | `required` / `optional` | measured device | ms | ms | MiB | max prob diff | commit | % per metric | `pass` / `regressed` / `over-budget` / `missing` / `no-baseline` / `no-tolerance` / `reported` / `not measured` |
 
 Below it, list the `build-only` and unrun `optional` configurations as
 "not measured", with the reason.
@@ -69,6 +73,6 @@ Below it, list the `build-only` and unrun `optional` configurations as
 
 ## Acceptance
 
-Every configuration has a row; every `required` configuration was measured;
-no measured configuration regressed or broke its budget; the HIST-01 entries
-exist for the measured commit.
+Every configuration has a row; every `required` configuration was measured
+and passed; every `optional` regression is reported with its delta; the
+HIST-01 entries exist for the measured commit.
