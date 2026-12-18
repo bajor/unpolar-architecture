@@ -7,8 +7,9 @@ description: >-
   list or HANDOFF.md. Selects the next ready R1 card (or resumes unfinished work from
   HANDOFF.md), locates or clones the target repository relative to the architecture root,
   implements and verifies the change (testing physical mobile builds on iPad Air M3 only),
-  merges to main, marks the card Done in unpolar-architecture, and writes
-  docs/r1-delivery/HANDOFF.md for the next session. If a ticket hits an unresolvable wall
+  merges to main, marks the card Done in unpolar-architecture, writes
+  docs/r1-delivery/HANDOFF.md for the next session, and finally syncs the card's
+  Linear issue (workspace unpolar, team UNP). If a ticket hits an unresolvable wall
   or serious failure, aborts the ticket (never finishing or merging it) and marks STOP.
 ---
 
@@ -68,6 +69,9 @@ Respect R1 scope rules at all times:
      records, publishing public websites, or executing owner-signoff gates
      (stop and record `state: blocked` in `HANDOFF.md` if owner authorization
      is missing).
+5. If the `handoff-state` block lists `linear_sync_pending` IDs (and no `STOP` is
+   active), retry the [Linear sync](#linear-sync) for those cards now and drop
+   each synced ID from the list in this session's `HANDOFF.md` update.
 
 ## Phase 1 — Read Context and Locate or Clone the Target Repository
 
@@ -233,7 +237,7 @@ at a blocker so the next fresh session starts cleanly:
    - Edit `docs/r1-delivery/tasks/<ID>-*.md` YAML frontmatter: set `status: STOP`, `stopped_at: YYYY-MM-DD`, and `stopped_reason: "<concise factual summary>"` (plus optional `stopped_ref: "<branch-or-trail-or-pr-url>"`).
    - Edit [docs/r1-delivery/README.md](../../../docs/r1-delivery/README.md) (`## Ordered tasks`): prepend `**[STOP]** ` to the card's bullet (for example, `- **[STOP]** [<ID> ...](tasks/<ID>-...)`).
    - Edit [docs/r1-delivery/HANDOFF.md](../../../docs/r1-delivery/HANDOFF.md): set `state: stopped`, `active_task: "<ID>"`, `active_repo`, `active_branch`, and `stop_reason: "<concise factual summary>"`, and document the exact failure evidence, raw error messages, what was tried, unmerged repository/branch state, and required owner resolution steps.
-   - Proceed to Steps 3–5 to update any remaining `HANDOFF.md` sections, run the Step 4 validation gates with `--evidence-dir`, commit on a fresh branch (`docs/r1-stop-<id>`), check `entire trail merge --dry-run --json`, merge to `unpolar-architecture` `main`, and terminate immediately without picking any other ticket. (If merging `unpolar-architecture` itself is blocked by a network or Entire outage, preserve the local `STOP` commit/edits and report immediately.)
+   - Proceed to Steps 3–6 to update any remaining `HANDOFF.md` sections, sync Linear (Step 4), run the Step 5 validation gates with `--evidence-dir`, commit on a fresh branch (`docs/r1-stop-<id>`), check `entire trail merge --dry-run --json`, merge to `unpolar-architecture` `main`, and terminate immediately without picking any other ticket. (If merging `unpolar-architecture` itself is blocked by a network or Entire outage, preserve the local `STOP` commit/edits and report immediately.)
 3. **Always update [docs/r1-delivery/HANDOFF.md](../../../docs/r1-delivery/HANDOFF.md):**
    - Update the top `<!-- handoff-state ... -->` YAML block:
      - On clean completion: `state: idle`, `active_task: null`, `active_repo: null`,
@@ -248,7 +252,10 @@ at a blocker so the next fresh session starts cleanly:
    - Update `updated_at_utc`, **Last Completed Ticket**, **Unfinished Work**, **Blockers**,
      and **Next Recommended Ticket(s)** (re-running `next_ticket.py --json` after marking
      the card `Done`, or recording the `STOP` halt when stopped).
-4. Validate `unpolar-architecture` before committing and pushing by running both
+4. **Sync Linear** for the active card and every other card whose frontmatter this
+   session changed, following [Linear sync](#linear-sync). Do this before Step 5 so a
+   failed sync is recorded in the `HANDOFF.md` that gets merged.
+5. Validate `unpolar-architecture` before committing and pushing by running both
    mandatory project-local verification skills
    [verify-unpolar-architecture](../verify-unpolar-architecture/SKILL.md) and
    [verify-performance-sync](../verify-performance-sync/SKILL.md):
@@ -261,7 +268,7 @@ at a blocker so the next fresh session starts cleanly:
    ```
    Perform the qualitative diff wall-hunting pass (`0` errors across links, anchors, specs,
    DAG, R1 walls, and branch-safe perf sync).
-5. Commit the architecture update on a fresh branch from `origin/main` (`docs/r1-handoff-<id>` or `docs/r1-stop-<id>`),
+6. Commit the architecture update on a fresh branch from `origin/main` (`docs/r1-handoff-<id>` or `docs/r1-stop-<id>`),
    publish with `entire trail create`, wait for GitHub Actions `ci-gate`, check
    `entire trail merge --dry-run --json`, merge with `entire trail merge --json`
    (after `M01`; omit `--delete-branch` on GitHub-backed trails), and sync local `main`.
@@ -273,6 +280,53 @@ at a blocker so the next fresh session starts cleanly:
    (If work only paused in a target repo without changing `unpolar-architecture` card status,
    still merge or explicitly persist the updated `HANDOFF.md` so the next fresh session
    reads the true state from `main`.)
+
+## Linear Sync
+
+Linear workspace `unpolar` (team `UNP`) mirrors every R1 and R2 implementation
+card as one issue titled `[<ID>] <title>`; inline `<ID>-bdd` specs, `Merged`
+redirects and `Withdrawn` cards have no issue. Active R1 cards live in project
+`R1 — inference (DSS 2027)`; R2 cards and the R1 cards deferred to R2 live in
+`R2 — Free (BYOM, collection, determinism, training)`. Milestones are trail
+groups, labels are `repo:<name>`, `owner-gate`, `blocked` and `STOP`, and
+`blocked by` relations mirror `depends_on`. The card files stay the source of
+truth: Linear is a mirror, never a merge gate, and is never written while an
+entry `STOP` halts the session.
+
+1. Derive the expected issue from the edited working tree:
+   ```sh
+   python3 .agents/skills/implement-next-r1-ticket/scripts/linear_plan.py --id <ID>
+   ```
+   It returns `title`, `project`, `milestone`, `state`, `labels`, `blocked_by`
+   (card IDs), `url` and `description`. Status mapping: `Done` → `Done`,
+   `Planned` → `Todo`, `Deferred` → `Backlog`; the `HANDOFF.md` active card is
+   `In Progress` when paused, and `blocked` / `stopped` add the `blocked` /
+   `STOP` label.
+2. Find the issue with the Linear MCP server `linear-server`: `list_issues`
+   with team `UNP` and query `[<ID>]`, keeping only the issue whose title starts
+   with exactly `[<ID>] ` (`[066]` must not match `[066a]`). If none exists (a
+   card added since the import), create it with `save_issue` from the plan
+   (team `UNP`, `links: [{url, title: "Card in unpolar-architecture"}]`).
+3. Update it with `save_issue` (`id: UNP-<n>`): `state`, `description`,
+   `addLabels` from the plan, `removeLabels` for any of `blocked` / `STOP` the
+   plan no longer has (never replace the whole label set), and `blockedBy` with
+   the `UNP-*` identifiers of the plan's `blocked_by` cards (resolve each the same
+   way as Step 2).
+4. Add one `save_comment` on the issue with the session outcome in English: the
+   merged commit SHA(s) and trail/PR URL(s) on completion; the exact gate, URL
+   and required owner action when `blocked`; or the `stop_reason` and required
+   owner resolution on `STOP`.
+5. If the Linear tools are missing, unauthenticated or failing, do not block
+   delivery: add the IDs to `linear_sync_pending: ["<ID>"]` in the
+   `handoff-state` block, mention it under **Unfinished Work**, and tell the user
+   how to authenticate their harness (below). Phase 0 of the next session retries
+   them.
+
+| Harness | Skill discovery | Linear MCP |
+|---|---|---|
+| Claude Code | `.claude/skills` link to `.agents/skills` | `linear-server` (`https://mcp.linear.app/mcp`); authenticate with `/mcp` |
+| OpenCode | `.agents/skills` or `.claude/skills` | `linear-server` remote entry in the global OpenCode config; authenticate with `opencode mcp auth linear-server` |
+| Antigravity CLI (`agy`) | `.agents/skills` | `linear-server` entry in the Antigravity MCP config; authenticate through its MCP OAuth prompt |
 
 ## Stop Conditions
 
@@ -297,3 +351,4 @@ Distinguish **Hard `STOP`** (abort the active ticket permanently until owner int
   3. **Fatal wall (`STOP`):** ticket was aborted without merging partial/workaround changes to target `main` or marking `Done`, `status: STOP` + `**[STOP]**` in `docs/r1-delivery/README.md` + `state: stopped` in `docs/r1-delivery/HANDOFF.md` are recorded and merged to `unpolar-architecture` `main` (or preserved locally if Entire is unreachable), and the session exited without starting another ticket; or
   4. **Soft pause/block:** `docs/r1-delivery/HANDOFF.md` records `in_progress`/`blocked` cleanly.
 - `verify_architecture.py all`, `next_ticket.py --check`, and `verify_performance_sync.py all` exit 0 with zero errors.
+- Outside an entry `STOP`, the active card's Linear issue `[<ID>]` matches `linear_plan.py --id <ID>` (state, labels, description, `blocked by`) and carries a comment with the session outcome, or the ID is listed in `linear_sync_pending` in `HANDOFF.md`.
