@@ -31,9 +31,25 @@ deterministic model-tokenizer compatibility verification (`TOK-02`, extending
    engine features (`tok-bpe-bytelevel`, `tok-unigram-spm`, `tok-wordpiece`)
    behind one `TokenizerEngine` trait, separating algorithm selection
    (build-time via configurator) from vocabulary data (runtime bundle).
-2. Enforce **Single Vocab Ownership (`TOK-02`)**:
-   - Load vocabularies via a read-only `mmap`-backed flat binary index on iOS
-     (zero full `serde_json` DOM allocation in the extension handler).
+2. Specify and implement the **`.uvocab` v1 read-only `mmap` binary format**,
+   **bounded-RAM streaming compiler**, and **Single Vocab Ownership (`TOK-02`)**:
+   - **`.uvocab` v1 binary format (little-endian, 8-byte aligned):** fixed
+     64-byte header (`magic = "UVOCAB\0\1"`, `version = 1`, `algorithm_id`,
+     `pretokenizer_id`, `vocab_size`, `merges_or_scores_count`,
+     `special_tokens_count`, `canonical_sha256[32]` matching Tier 2,
+     `header_crc32`), followed by contiguous read-only tables
+     (`token_offsets[vocab_size + 1]`, `token_utf8_blob`, open-addressed static
+     `piece_hash_table` for zero-alloc lookup, `merges_u32_pairs` /
+     `unigram_f32_scores`, and `special_token_ids` + flags). Runtime loading in
+     `SafariWebExtensionHandler` maps `.uvocab` read-only via `mmap` with zero
+     `serde_json` DOM allocation and zero per-token heap strings.
+   - **Streaming `.uvocab` compiler (`compile_uvocab_streaming`):** converts
+     GGUF embedded vocabulary metadata or `tokenizer.json` to `.uvocab` v1 via
+     a streaming state-machine parser (zero full JSON DOM) with working heap
+     capped at `<= 16 MiB` even for 250k-token vocabularies, atomic file write,
+     and `mmap` round-trip verification. Invoked offline in `decisions qualify`
+     and on-device inside containing-app `ModelPreparation` during BYOM import
+     (never inside `SafariWebExtensionHandler`).
    - No backend links `llama_vocab`; `unpolar-tokenizer` owns the only
      vocabulary in RAM
      ([ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
@@ -63,6 +79,10 @@ deterministic model-tokenizer compatibility verification (`TOK-02`, extending
   - multi-token option code -> Tier 1 reject;
   - 1-byte merge/token swap vs GGUF header -> Tier 2 reject;
   - swapped same-`vocab_size` tokenizer on metadata-free weights -> Tier 3 reject;
+  - corrupted `.uvocab` v1 header/CRC or truncated table -> fail-closed reject (zero panic/UB);
+  - streaming `.uvocab` compile of 248k-token `pico` GGUF/`tokenizer.json` exceeds `16 MiB` working heap -> test fail;
   - double vocab allocation in `ios-decision` memory test -> `TOK-02` / `PERF-01` fail.
 - `TOK-01` passes `100%` identical token IDs against Hugging Face reference
-  across `pico`, `pico-t`, and reference R2 BYOM tokenizers (BPE, Unigram, WordPiece).
+  across `pico`, `pico-t`, and reference R2 BYOM tokenizers (BPE, Unigram, WordPiece),
+  and fuzzing/property tests over `.uvocab` v1 binary parsing and streaming
+  JSON/GGUF compilation pass with zero panics or OOM aborts.

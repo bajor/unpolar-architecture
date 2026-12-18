@@ -36,7 +36,7 @@ quantizations, tensor operators and prompt/readout contracts can run:
 | Authority | What it determines for custom models | Canonical home |
 |---|---|---|
 | **`unpolar-performance`** (platform & hardware budgets) | Floor-device kernel memory caps (`<= 124 MiB` iOS / `<= 730 MiB` macOS XPC service; `< 115 MiB` iOS real-load gate, [ADR-0072](adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md)), artifact file caps (`<= 572 MiB` / `<= 858 MiB`), p95 latency (`<= 5,000 ms`), cold load (`< 15,000 ms`), post-free fragmentation (`<= 20 MiB` `[design choice]`), and measured device baselines | [`unpolar-performance`](https://bajor.github.io/unpolar-performance/), [section 29](29-device-performance.md) |
-| **`unpolar-inference`** (inference engine capabilities & ABI) | Engine-determined model requirements: R2 shared Rust core (`unpolar-core`, `unpolar-admission`, `unpolar-tokenizer`, `unpolar-ffi`) with compile-time-selectable pluggable backend adapters (`backend-ggml-cpu`, `backend-ggml-metal`, `backend-ggml-cuda`, `backend-coreml-ane`; existing kernels only, none of the project's own, and [ENG-05](r2-delivery/tasks/ENG-05-replace-llama-cpp-with-the-rust-engine.md) removes llama.cpp's model layer, [ADR-0075](adr/0075-r2-before-the-talk-and-one-rust-engine.md)), declarative build configurator (`BUILD-01`, [engine-build-config.example.yaml](specs/engine-build-config.example.yaml)), independent selectable tokenizer engines with Single Vocab Ownership and 3-tier deterministic verification (`TOK-02`), compiled GGUF architectures and GGML tensor operators, allowed quantizations compatible with read-only `mmap` (no ggml `CPU_REPACK` buffer type, zero `mlock`), single-sequence decode KV-cache & context limits, generalized `DecisionEngine` / `DecisionContract` / `ModelAdmission` adapter beyond `BasalRuntime` format-2, `decisions qualify` CLI and on-device qualification probe ([ADR-0074](adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md)) | `github.com/bajor/unpolar-inference` (`docs/r2-model-requirements.md` and `contract/`), [section 30](30-inference-placement.md) |
+| **`unpolar-inference`** (inference engine capabilities & ABI) | Engine-determined model requirements: R2 shared Rust core (`unpolar-core`, `unpolar-admission` as `#![no_std]` + `alloc` under `PURE-01`, `unpolar-tokenizer`, `unpolar-ffi` with flat `extern "C"` `try/catch` + OOM boundary, plus one shared `crates/ggml-sys` crate parameterized by Cargo features to prevent `ggml_*` symbol collisions across co-enabled backends) with compile-time-selectable pluggable backend adapters (`backend-ggml-cpu`, `backend-ggml-metal`, `backend-ggml-cuda`, `backend-coreml-ane`; existing kernels only, none of the project's own, and [ENG-05](r2-delivery/tasks/ENG-05-replace-llama-cpp-with-the-rust-engine.md) removes llama.cpp's model layer, [ADR-0075](adr/0075-r2-before-the-talk-and-one-rust-engine.md)), declarative build configurator (`BUILD-01`, [engine-build-config.example.yaml](specs/engine-build-config.example.yaml)) producing `UnpolarEngine.xcframework` via `libtool -static`, independent selectable tokenizer engines with Single Vocab Ownership, `.uvocab` v1 read-only `mmap` binary format + bounded-RAM (`<= 16 MiB`) streaming compiler in `ModelPreparation`/`decisions qualify`, and 3-tier deterministic verification (`TOK-02`), compiled GGUF architectures and GGML tensor operators, allowed quantizations compatible with read-only `mmap` (no ggml `CPU_REPACK` buffer type, zero `mlock`), single-sequence decode KV-cache & context limits, generalized `DecisionEngine` / `DecisionContract` / `ModelAdmission` adapter beyond `BasalRuntime` format-2, `decisions qualify` CLI and on-device qualification probe ([ADR-0074](adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md)) | `github.com/bajor/unpolar-inference` (`docs/r2-model-requirements.md` and `contract/`), [section 30](30-inference-placement.md) |
 | **`unpolar`** (app, Safari extension, privacy & App Review) | App Group / Safari extension boundaries, zero-executable-code App Review 2.5.2 enforcement, provenance tiers (*Project-signed* vs *User-imported*), atomic `ModelTuple` swap and rollback, filter `PromptFitPort` UX and fail-open governor behavior | `github.com/bajor/unpolar`, [section 32](32-secure-training-model-delivery.md), [section 35](35-deterministic-inference.md) |
 
 A candidate that violates any hard criterion from any of the three authorities
@@ -71,11 +71,12 @@ Legend: --> artifact flow; [ ] fail-closed verification stage.
       numerical fixtures, estimated memory ledger (never replaces on-device)
             |
             v  (file picker / AirDrop / iCloud Drive / HTTPS)
-(2) Static pre-load admission (in app, zero weight allocation)
-    [StaticAdmissionValidator]
+(2) Static pre-load admission & streaming .uvocab prep (in app, no weights)
+    [StaticAdmissionValidator + ModelPreparation]
       SHA-256 & archive bounds -> file cap (572/858 MiB) -> profile & flags
       (mmap, no mlock/repack) -> declarative decision schema & single-token
-      option codes -> PromptFitPort check -> provenance tier classification
+      option codes -> streaming compile GGUF/tokenizer.json -> .uvocab v1
+      (<= 16 MiB RAM, zero DOM) -> PromptFitPort check -> provenance tier
             |
             v
 (3) Isolated on-device qualification probe (before touching active tuple)
@@ -148,18 +149,26 @@ before any R2 implementation starts:
    manifest), maximum decompressed/tensor bounds (`SEC-02`), and whether a
    non-deterministic custom model is hard-rejected or explicitly badged under
    [section 35](35-deterministic-inference.md).
-7. **Modular Rust core, pluggable backend adapters, Single Vocab Ownership &
-   declarative build configurator (`unpolar-inference`, `ADR-0074`).** Exact
-   workspace boundary between the shared Rust core (`unpolar-core`,
-   `unpolar-admission`, `unpolar-tokenizer`, `unpolar-ffi`), thin Swift
-   `DecisionKit` wrapper, and compile-time-selectable pluggable backend adapter
-   crates (`backend-ggml-cpu`, `backend-ggml-metal`, `backend-ggml-cuda`,
-   `backend-coreml-ane` — existing kernels only, none of the project's own,
-   [ADR-0075](adr/0075-r2-before-the-talk-and-one-rust-engine.md)); Single Vocab Ownership, which holds by construction once
+7. **Modular Rust core, single `crates/ggml-sys`, `PURE-01` (`#![no_std]` + `alloc`),
+   `.uvocab` v1 streaming compiler & `extern "C"` FFI (`unpolar-inference`,
+   `ADR-0074`).** Exact workspace boundary between the shared Rust core
+   (`unpolar-core` and `unpolar-admission` as `#![no_std]` + `alloc` enforced by
+   `verify_inference_contract.py` / `source_checks.py` under `PURE-01`,
+   `unpolar-tokenizer`, `unpolar-ffi` with flat `extern "C"` `try/catch` + OOM
+   boundary, and one shared `crates/ggml-sys` parameterized by Cargo features
+   to prevent `ggml_*` symbol collisions), thin Swift `DecisionKit` wrapper
+   linking `UnpolarEngine.xcframework` (`libtool -static` + `libc++`), and
+   compile-time-selectable pluggable backend adapter crates (`backend-ggml-cpu`,
+   `backend-ggml-metal`, `backend-ggml-cuda`, `backend-coreml-ane` — existing
+   kernels only, none of the project's own,
+   [ADR-0075](adr/0075-r2-before-the-talk-and-one-rust-engine.md)); Single Vocab
+   Ownership (holding by construction once
    [ENG-05](r2-delivery/tasks/ENG-05-replace-llama-cpp-with-the-rust-engine.md)
-   removes llama.cpp's model layer and its `llama_vocab`; 3-tier deterministic tokenizer-model
-   checks (`TOK-02`); the declarative build configurator schema and post-build
-   `forbidden_links` checks ([`engine-build-config.example.yaml`](specs/engine-build-config.example.yaml),
+   removes llama.cpp's model layer and its `llama_vocab`), canonical `.uvocab`
+   v1 read-only `mmap` format and `<= 16 MiB` streaming on-device compiler, and
+   3-tier deterministic tokenizer-model checks (`TOK-02`); the declarative build
+   configurator schema and post-build `forbidden_links` checks
+   ([`engine-build-config.example.yaml`](specs/engine-build-config.example.yaml),
    `BUILD-01`); the mandatory physical `floor-ipad` Rust memory spike gate
    ([`ENG-01`](r2-delivery/tasks/ENG-01-ios-rust-staticlib-and-tokenizer-memory-spike.md));
    the machine-readable GGUF architecture, GGML operator and quantization

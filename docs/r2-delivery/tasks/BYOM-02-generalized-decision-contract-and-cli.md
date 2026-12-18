@@ -51,13 +51,16 @@ and [ENG-03](ENG-03-independent-tokenizer-and-deterministic-checks.md).
    single-token option codes, `TOK-02` Tier 1 and Tier 2 deterministic
    tokenizer-model compatibility checks, Single Vocab Ownership compatibility,
    `PromptFitPort` context fit, optional calibration schema, and provenance tier
-   (*Project-signed* vs *User-imported*).
+   (*Project-signed* vs *User-imported*), and wire containing-app
+   `ModelPreparation` to invoke `unpolar-tokenizer`'s `<= 16 MiB` bounded-RAM
+   streaming compiler (`GGUF` / `tokenizer.json` -> read-only `mmap` `.uvocab`
+   v1 with `canonical_sha256` verification) before on-device probing.
 3. Add the offline macOS/Linux/Windows CLI command `decisions qualify <bundle>`
    (built from the shared Rust core via `engine-build-config.yaml`) running
-   `TOK-02` Tiers 1–3 (including golden-vector and semantic sanity probe) and
-   emitting a structured machine- and human-readable diagnostic report for model
-   authors, while documenting that CLI output never substitutes for on-device
-   qualification.
+   streaming `.uvocab` v1 compilation + `TOK-02` Tiers 1–3 (including
+   golden-vector and semantic sanity probe) and emitting a structured machine-
+   and human-readable diagnostic report for model authors, while documenting
+   that CLI output never substitutes for on-device qualification.
 
 ## Verification and acceptance
 

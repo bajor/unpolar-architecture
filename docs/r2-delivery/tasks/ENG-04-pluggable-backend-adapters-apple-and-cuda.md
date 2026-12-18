@@ -26,20 +26,27 @@ target-specific libraries for Apple and CUDA platforms
 
 ## Deliver
 
-1. Implement independent backend adapter crates selected exclusively via Cargo
+1. Implement thin backend adapter crates selected exclusively via Cargo
    features from `engine-build-config.yaml` (existing kernels only, none of the
-   project's own):
-   - `crates/backend-ggml-cpu`: CPU + Apple Accelerate BLAS (`ios-decision`,
-     `macos-cpu-ref`, Linux/Windows CPU fallback), read-only `mmap`,
-     no ggml `CPU_REPACK` buffer type, zero `mlock`, single-sequence decode, Single
-     Vocab Ownership.
-   - `crates/backend-ggml-metal`: Apple Silicon Metal (`macos-decision` XPC
-     service only; compile-error guard if targeted at `ios` / `.appex`).
-   - `crates/backend-ggml-cuda`: NVIDIA CUDA adapter (`windows-cuda` and
-     `linux-cuda` targets, configurable `cuda_archs`).
-   - Extension slot (documented trait contract, zero mandatory dependency):
-     `crates/backend-coreml-ane` (delivered by `ANE-01`). The optional
-     `backend-custom-pico` is withdrawn: the project writes no kernel
+   project's own). All ggml adapters share **one** `crates/ggml-sys` build crate
+   (parameterized by Cargo features `cpu`, `accelerate`, `metal`, `cuda`) so
+   profiles enabling two ggml backends (`macos-decision`, `windows-cuda`,
+   `linux-cuda`) compile CMake `ggml` exactly once with zero duplicate `ggml_*`
+   linker symbols, while every C++ shim crossing `extern "C"` catches all
+   exceptions (`try/catch` -> typed error codes):
+   - `crates/backend-ggml-cpu`: thin adapter over `crates/ggml-sys` (`cpu` +
+     optional `accelerate` feature for `ios-decision`, `macos-cpu-ref`,
+     Linux/Windows CPU fallback), read-only `mmap`, no ggml `CPU_REPACK` buffer
+     type, zero `mlock`, single-sequence decode, Single Vocab Ownership.
+   - `crates/backend-ggml-metal`: thin adapter over `crates/ggml-sys` (`metal`
+     feature for `macos-decision` XPC service only; `compile_error!` guard if
+     targeted at `ios` / `.appex`).
+   - `crates/backend-ggml-cuda`: thin adapter over `crates/ggml-sys` (`cuda`
+     feature for `windows-cuda` and `linux-cuda` targets, configurable `cuda_archs`).
+   - Independent non-ggml extension slot (documented trait contract, zero
+     dependency on `crates/ggml-sys`): `crates/backend-coreml-ane` (delivered by
+     `ANE-01`). The optional `backend-custom-pico` is withdrawn: the project
+     writes no kernel
      ([ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
    - Every adapter links ggml's backend, not llama.cpp's model layer
      (`llama_model`, `llama_context`, `llama_vocab`), so the Rust core
@@ -65,7 +72,9 @@ target-specific libraries for Apple and CUDA platforms
 
 ## Verification and acceptance
 
-- Every configured profile builds independently from one declarative config and
+- Every configured profile builds independently from one declarative config
+  (including multi-backend `macos-decision`, `windows-cuda`, and `linux-cuda`
+  linking `crates/ggml-sys` once with zero duplicate `ggml_*` symbols) and
   passes `BUILD-01` (`forbidden_links` empty) and `TOK-02` (Single Vocab
   Ownership + 3-tier checks).
 - Attempting to compile `backend-ggml-metal` for `ios-decision` or

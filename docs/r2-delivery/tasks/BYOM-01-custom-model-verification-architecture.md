@@ -42,29 +42,37 @@ owner ([ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collectio
      schema mapping `Question + 2..5 Answers + Post State` to single-token
      option probabilities on arbitrary non-basal models without executable code
      or free-text generation (App Review 2.5.2).
-   - **Modular Rust core, pluggable backend adapters & engine capability matrix
-     (`unpolar-inference`, `ADR-0074`):** exact workspace boundary between
-     shared Rust crates (`unpolar-core`, `unpolar-admission`, `unpolar-tokenizer`,
-     `unpolar-ffi`), independent compile-time-selectable backend adapter crates
-     (`backend-ggml-cpu`, `backend-ggml-metal`, `backend-ggml-cuda`,
-     `backend-coreml-ane` — existing kernels only, none of the project's own,
-     with llama.cpp's model layer removed by `ENG-05`,
-     [ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md)), thin Swift `DecisionKit` wrapper,
-     the machine-readable GGUF architecture, GGML operator and quantization
-     allowlist (read-only `mmap`, no ggml `CPU_REPACK` buffer type, zero `mlock`,
-     single-sequence decode), the declarative build configurator schema
-     ([`engine-build-config.example.yaml`](../../specs/engine-build-config.example.yaml),
+   - **Modular Rust core, single `crates/ggml-sys`, `PURE-01` (`#![no_std]` + `alloc`),
+     `extern "C"` FFI & engine capability matrix (`unpolar-inference`, `ADR-0074`):**
+     exact workspace boundary between shared Rust crates (`unpolar-core` and
+     `unpolar-admission` as `#![no_std]` + `alloc` enforced by
+     `verify_inference_contract.py` / `source_checks.py` under `PURE-01`,
+     `unpolar-tokenizer`, `unpolar-ffi` with flat `extern "C"` `try/catch` +
+     fallible OOM boundary, plus one shared `crates/ggml-sys` crate parameterized
+     by Cargo features to prevent `ggml_*` symbol collisions), pluggable backend
+     adapter crates (`backend-ggml-cpu`, `backend-ggml-metal`,
+     `backend-ggml-cuda`, `backend-coreml-ane` — existing kernels only, none of
+     the project's own, with llama.cpp's model layer removed by `ENG-05`,
+     [ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md)), thin
+     Swift `DecisionKit` wrapper over `UnpolarEngine.xcframework` (`libtool -static`
+     + `libc++`), the machine-readable GGUF architecture, GGML operator and
+     quantization allowlist (read-only `mmap`, no ggml `CPU_REPACK` buffer type,
+     zero `mlock`, single-sequence decode), the declarative build configurator
+     schema ([`engine-build-config.example.yaml`](../../specs/engine-build-config.example.yaml),
      `BUILD-01`), the mandatory `ENG-01` physical `floor-ipad` Rust memory spike
      exit criteria, the `contract/VERSION` v2+ MAJOR bump schema, and
      custom-model `PreparationStamp` semantics preserving R1's 5-field invariant
      (`MODEL-03`).
-   - **Independent selectable tokenizer, Single Vocab Ownership & 3-tier
-     deterministic check (`TOK-02`, `ADR-0074`):** exact separation of
-     compile-time tokenizer engines (`tok-bpe-bytelevel`, `tok-unigram-spm`,
-     `tok-wordpiece`) from runtime vocabulary data, Single Vocab Ownership
-     preventing duplicate `llama_vocab` RAM on iOS, and exact Tier 1 (structural/
-     tensor/pre-tokenizer/single-token codes), Tier 2 (canonical SHA-256
-     binding) and Tier 3 (golden-vector + semantic sanity probe) rejection rules.
+   - **Independent selectable tokenizer, `.uvocab` v1 streaming compiler, Single
+     Vocab Ownership & 3-tier deterministic check (`TOK-02`, `ADR-0074`):**
+     exact separation of compile-time tokenizer engines (`tok-bpe-bytelevel`,
+     `tok-unigram-spm`, `tok-wordpiece`) from runtime vocabulary data, canonical
+     `.uvocab` v1 read-only `mmap` format and `<= 16 MiB` bounded-RAM streaming
+     compiler running offline in `decisions qualify` and in containing-app
+     `ModelPreparation` (never in `.appex`), Single Vocab Ownership preventing
+     duplicate `llama_vocab` RAM on iOS, and exact Tier 1 (structural/tensor/
+     pre-tokenizer/single-token codes), Tier 2 (canonical SHA-256 binding) and
+     Tier 3 (golden-vector + semantic sanity probe) rejection rules.
    - **Admitted runtime scope:** explicit owner decision on admitted pluggable
      backend adapters per target profile (`ios-decision`: CPU+Accelerate and
      optional Core ML/ANE; `macos-decision`: Metal; `windows-cuda`/`linux-cuda`:

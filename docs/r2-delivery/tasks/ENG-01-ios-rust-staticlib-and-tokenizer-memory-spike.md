@@ -40,13 +40,21 @@ core ([ADR-0074](../../adr/0074-r2-modular-rust-engine-pluggable-backends-and-to
    physical `floor-ipad` (`iPad Air M3`, three fresh processes each, section 29.8):
    - **Case A (baseline delta):** Rust `staticlib` linked alongside existing
      `llama.cpp` `pico-t` decode without removing `llama_vocab`.
-   - **Case B (Single Vocab Ownership):** `unpolar-tokenizer` owns the `mmap`
-     vocabulary and `llama.cpp` skips allocating `llama_vocab` (`14.02 MiB`
-     baseline), verifying bit-identical token IDs (`TOK-01`) and logits
-     (`MODEL-05`, `DEC-03`).
-3. Verify fail-open FFI resilience: seeded null pointers, malformed UTF-8,
-   oversized inputs (`> 2,400 B`), and simulated allocation errors return typed
-   errors to Swift with zero `SIGABRT`.
+   - **Case B (Single Vocab Ownership):** `unpolar-tokenizer` owns the read-only
+     `mmap` `.uvocab` v1 vocabulary and `llama.cpp` skips allocating `llama_vocab`
+     (`14.02 MiB` baseline), verifying bit-identical token IDs (`TOK-01`) and
+     logits (`MODEL-05`, `DEC-03`). **Note on `skip_vocab`:** upstream
+     `llama.cpp b12110` does not expose a `skip_vocab` flag in
+     `llama_model_params`; Case B uses a one-off, isolated spike-branch patch to
+     `llama-model.cpp` solely to measure physical headroom in `ENG-01` (never
+     merged into R1 `main`; in R2 `ENG-05` removes `llama.cpp` and `llama_vocab`
+     completely per [ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
+3. Verify fail-open flat C-ABI (`extern "C"`) FFI resilience: C++ shim wrappers
+   catch all exceptions (`try/catch` -> `UNPOLAR_ERR_OOM` / `UNPOLAR_ERR_BACKEND`
+   / `UNPOLAR_ERR_UNKNOWN`, zero unwinding across FFI), Rust compiles with
+   `panic = "abort"` and fallible `try_reserve`, and seeded null pointers,
+   malformed UTF-8, oversized inputs (`> 2,400 B`), simulated C++ `std::bad_alloc`,
+   and Rust allocation errors return typed errors to Swift with zero `SIGABRT`.
 4. Record a dated measurement record in `unpolar-inference/docs/measurements/`
    with `ledger_phys_footprint_peak` (MiB), `cap_headroom_mib`, `jetsam_headroom_mib`,
    binary size delta, and post-free footprint, and obtain explicit owner approval

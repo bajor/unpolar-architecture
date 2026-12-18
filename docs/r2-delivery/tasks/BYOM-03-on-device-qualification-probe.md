@@ -39,11 +39,12 @@ before atomic activation, without risking the working active model.
      to `1.0` across 2–5 options), `TOK-02` Tier 3 golden-vector and semantic
      sanity probe (catching mismatched same-`vocab_size` tokenizers on
      metadata-free weight files), Single Vocab Ownership memory compliance
-     (zero duplicate in-RAM vocabulary), cold-load time (`< 15,000 ms`),
-     per-item prefill + N-question latency, same-device repeatability
-     (`DEC-03` status), and clean post-free memory release (`<= 20 MiB`
-     fragmentation gate **[design choice, ADR-0064, ADR-0072]** against the
-     `5.70 MiB` **[verified, M-2026-12-09]** measured baseline).
+     (mapping the pre-compiled `.uvocab` v1 read-only via `mmap` with zero JSON
+     DOM parse and zero duplicate in-RAM vocabulary), cold-load time
+     (`< 15,000 ms`), per-item prefill + N-question latency, same-device
+     repeatability (`DEC-03` status), and clean post-free memory release
+     (`<= 20 MiB` fragmentation gate **[design choice, ADR-0064, ADR-0072]**
+     against the `5.70 MiB` **[verified, M-2026-12-09]** measured baseline).
 2. Return a structured `QualificationVerdict` (`Admitted`, `AdmittedWithWarnings`,
    or `Rejected(reasons)`) with measured numbers and clear user-facing
    explanations for every criterion.
