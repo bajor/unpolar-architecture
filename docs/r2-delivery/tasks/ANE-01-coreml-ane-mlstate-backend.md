@@ -43,7 +43,9 @@ status: Deferred
    prefix reuse via `MLState`, and `DEC-03` repeatability alongside track `DTI`.
 3. Record an engine envelope, binary/model digests, and dated floor-device
    measurement record (`BUDGET-03`, `PERF-08`, `PERF-11`) before admitting it as
-   an optional R2 backend.
+   an optional R2 backend, and add its configurations on the floor devices
+   to `engine-perf-matrix.yaml` so PERF-13 guards them
+   ([ADR-0076](../../adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md)).
 
 ## Stop conditions
 

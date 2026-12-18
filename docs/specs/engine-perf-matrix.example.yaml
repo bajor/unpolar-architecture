@@ -1,0 +1,90 @@
+# Example R2 engine configuration matrix and device pool (ADR-0076, gate PERF-13).
+# The one list of supported engine configurations. Each configuration is
+# compared with its own baseline only: the last passing `main` record of the
+# same profile, backend, tokenizer, model, device (and GPU type on a GPU).
+# Device identities live in docs/29-device-performance.md section 29.5;
+# absolute budgets and max_regression_pct live in budgets.example.yaml.
+# Card PERF-R2-02 qualifies this file in github.com/bajor/unpolar-inference.
+# Not used in R1 (ADR-0055).
+schema_version: 1
+release: R2
+build_config: engine-build-config.example.yaml
+
+# run: required  -> a run must exist; a missing run fails PERF-13
+# run: optional  -> a run counts when it exists; a regression still fails
+# run: build-only -> no device in the pool; BUILD-01 only, reported "not measured"
+device_pool:
+  floor-ipad:
+    platform: ipados
+    owned: true
+  floor-iphone:
+    platform: ios
+    owned: true
+  floor-mac:
+    platform: macos
+    owned: true
+  runpod-cuda:
+    platform: linux
+    owned: false  # rented pod (ADR-0050); needs an owner-approved GPU-hour budget
+    gpu_type: recorded-per-run
+
+metrics:
+  # name: unit, source of the absolute max and max_regression_pct
+  item_latency_p95_ms: budgets.example.yaml
+  model_load_ms: budgets.example.yaml
+  peak_memory_mib: budgets.example.yaml
+  model05_max_abs_logit_diff: MODEL-05  # tolerance 0.01 against macos-cpu-ref
+
+configurations:
+  - id: ios-decision/ggml-cpu-accelerate/bpe/pico-t/floor-ipad
+    profile: ios-decision
+    backend: backend-ggml-cpu-accelerate
+    tokenizer: tok-bpe-bytelevel
+    model: pico-t
+    device: floor-ipad
+    budgets: floor-mobile
+    run: required
+  - id: ios-decision/ggml-cpu-accelerate/bpe/pico-t/floor-iphone
+    profile: ios-decision
+    backend: backend-ggml-cpu-accelerate
+    tokenizer: tok-bpe-bytelevel
+    model: pico-t
+    device: floor-iphone
+    budgets: floor-mobile
+    run: optional  # ADR-0065: never blocks when floor-ipad runs
+  - id: macos-decision/ggml-metal/bpe/basal-omni-pico/floor-mac
+    profile: macos-decision
+    backend: backend-ggml-metal
+    tokenizer: tok-bpe-bytelevel
+    model: basal-omni-pico
+    device: floor-mac
+    budgets: floor-mac
+    run: required
+  - id: macos-cpu-ref/ggml-cpu-accelerate/bpe/pico-t/floor-mac
+    profile: macos-cpu-ref
+    backend: backend-ggml-cpu-accelerate
+    tokenizer: tok-bpe-bytelevel
+    model: pico-t
+    device: floor-mac
+    budgets: floor-mac
+    run: required  # the MODEL-05 reference
+  - id: linux-cuda/ggml-cuda/bpe/basal-omni-pico/runpod-cuda
+    profile: linux-cuda
+    backend: backend-ggml-cuda
+    tokenizer: tok-bpe-bytelevel
+    model: basal-omni-pico
+    device: runpod-cuda
+    budgets: null  # owner sets them with the first measured baseline
+    run: optional  # required once the owner approves a standing GPU-hour budget
+  - id: windows-cuda/ggml-cuda/bpe/basal-omni-pico/none
+    profile: windows-cuda
+    backend: backend-ggml-cuda
+    tokenizer: tok-bpe-bytelevel
+    model: basal-omni-pico
+    device: null  # no Windows machine with an NVIDIA GPU in the pool
+    budgets: null
+    run: build-only
+  # ANE-01 adds ios-decision/coreml-ane/... and macos-decision/coreml-ane/...
+  # A new platform (for example Android) adds its profile in
+  # engine-build-config.yaml, its devices to device_pool, and one entry here
+  # per device class; it stays build-only until a device is in the pool.

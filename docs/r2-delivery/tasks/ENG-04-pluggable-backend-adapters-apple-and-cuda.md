@@ -16,6 +16,11 @@ backend trait and wires the declarative GitHub Actions build matrix producing
 target-specific libraries for Apple and CUDA platforms
 ([ADR-0074](../../adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md),
 [engine-build-config.example.yaml](../../specs/engine-build-config.example.yaml)).
+**[user requirement, 2026-12-18 UTC]** The adapters are modular so the
+engine can later be built natively for other platforms (Windows, Android,
+Linux) and device classes without changing the core; a new platform adds
+a profile and, at most, an adapter over an existing kernel library
+([ADR-0076](../../adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md)).
 
 ## Read first
 
@@ -63,6 +68,11 @@ target-specific libraries for Apple and CUDA platforms
    - `ubuntu-latest`: builds and verifies `linux-cuda` (`.so`, `.a`, `.h`, CLI).
    Each artifact publishes its `build-envelope.json` and passes `BUILD-01`
    linkage checks (`nm`/`otool -L`/`dumpbin`/`ldd`).
+   Each built profile has its configurations in
+   [`engine-perf-matrix.example.yaml`](../../specs/engine-perf-matrix.example.yaml)
+   (`required`, `optional` or `build-only`), which
+   [PERF-R2-02](PERF-R2-02-engine-configuration-performance-matrix.md)
+   turns into gate PERF-13.
 3. Verify numerical parity (`MODEL-05 <= 0.01` vs `macos-cpu-ref`) across
    each built profile, record same-device repeatability as input to DTI-01,
    plus physical `floor-ipad` (`<= 124 MiB`, `< 115 MiB` real-load gate) and

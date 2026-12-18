@@ -24,6 +24,10 @@ Under [ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-ex
   deterministic compatibility checks (`TOK-02`), declarative build configurator
   with post-build `forbidden_links` checks (`BUILD-01`, `UnpolarEngine.xcframework` via `libtool -static`), gated by the physical
   `floor-ipad` Rust memory spike (`ENG-01`, [ADR-0074](../adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md)).
+  The engine is modular so it can later be built natively for other
+  platforms (Windows, Android, Linux) and device classes, and no engine
+  configuration of the device pool may regress (`PERF-R2-02`, gate
+  `PERF-13`, [ADR-0076](../adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md)).
 - **Track BYOM (`BYOM-01`..`BYOM-05`):** plugging any user-supplied model (not
   only `basal`) into iOS/iPadOS and macOS if it passes all hard constraints of
   [section 36](../36-custom-model-verification-and-import.md) (`REQ-USER-MODELS`).
@@ -199,6 +203,7 @@ product-side measurement records live under `performance/measurements/` (not
 | Loop | Tasks | Target repository |
 |---|---|---|
 | Perf Gate (Free R2, start) | PERF-R2-01 (merge-blocking performance regression gate) | `github.com/bajor/unpolar`; runs at the beginning of R2 immediately after `BYOM-01` (`ADR-0073`) |
+| Perf Gate (Free R2, engine) | PERF-R2-02 (engine configuration matrix, device pool, `engine-perf-matrix` skill, PERF-13) | `github.com/bajor/unpolar-inference`; after ENG-04 and PERF-R2-01, before ENG-05 (`ADR-0076`) |
 | ENG (Free R2, own engine) | ENG-01 (owner-gated physical iPad Rust memory spike) to ENG-05 (owner-gated replacement of llama.cpp), ENG-06 (REL-01 fixture) | `github.com/bajor/unpolar-inference` (ENG-06: `github.com/bajor/unpolar`); shared Rust core on existing kernels, declarative build configurator (`BUILD-01`), independent tokenizer with Single Vocab Ownership and 3-tier checks (`TOK-02`), and pluggable backend adapters (`ADR-0074`) |
 | BYOM (Free R2, blocker) | BYOM-01 (hard R2 blocker), BYOM-02 to BYOM-05 (+ 077) | `github.com/bajor/unpolar-architecture` (BYOM-01), `github.com/bajor/unpolar-inference` (BYOM-02/03), `github.com/bajor/unpolar` (BYOM-04/05, 077); free R2 work |
 | Collection (Free R2) | COL-01 to COL-03 and reconciled deferred collection cards | `github.com/bajor/unpolar` (Apache-2.0); free opt-in collection, private iCloud capture sync and local self-export |
@@ -239,8 +244,9 @@ Legend: --> must merge before. Inline X-bdd specs run directly inside X PR.
 
 Not drawn: L0-02 waits for reconciled 027; R2 imported sites (080..082a) wait
 for BYOM-01. Card 071 stays in R1 inference; it creates no training repo.
-The own engine: DTI-01 waits for ENG-04, ENG-05 waits for DTI-02 and
-ENG-06 and replaces llama.cpp, and DTI-03, BYOM-02, ANE-01 and optimization
+The own engine: DTI-01 waits for ENG-04, PERF-R2-02 waits for ENG-04 and
+PERF-R2-01, ENG-05 waits for DTI-02, ENG-06 and PERF-R2-02 and replaces
+llama.cpp, and DTI-03, BYOM-02, ANE-01 and optimization
 card O12 wait for ENG-05; ENG-06 keeps any R2 release from holding llama.cpp.
 ```
 
@@ -251,6 +257,11 @@ card O12 wait for ENG-05; ENG-06 keeps any R2 release from holding llama.cpp.
 of R2 ([ADR-0073](../adr/0073-r1-informational-perf-regressions-and-ipad-only-perf-check.md)).
 
 - [PERF-R2-01 Enforce merge-blocking performance regressions in `PERF-09` and `perf-check`](tasks/PERF-R2-01-blocking-regression-gate.md)
+- [PERF-R2-02 Engine configuration matrix, device pool and the `engine-perf-matrix` skill (PERF-13)](tasks/PERF-R2-02-engine-configuration-performance-matrix.md)
+  **[user requirement, 2026-12-18 UTC]**: after an engine change, every
+  configuration of every platform in the device pool is measured against
+  its own baseline, and none may regress
+  ([ADR-0076](../adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md)).
 
 ### ENG. Modular Rust core, pluggable backend adapters, single-ownership tokenizer and build configurator (R2 Free)
 

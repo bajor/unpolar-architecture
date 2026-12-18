@@ -285,7 +285,9 @@ configurator, replacing `llama.cpp`'s model layer in R2):
    rejected step linked to its record and tracked in `unpolar-performance`
    (which serves as the performance and potential-degradation support
    repository for R1 optimizations and, from R2, for modular
-   `(profile × backend × tokenizer)` configurations, `PERF-R2-01`).
+   `(profile × backend × tokenizer)` configurations on the device pool,
+   `PERF-R2-02` and gate `PERF-13`,
+   [ADR-0076](adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md)).
 4. **Why the project runs its own modular Rust engine on existing kernels:**
    the profile of `llama.cpp` (`B0`, condition 1 of 34.6), the Rust engine's
    measured trajectory from it across pluggable backends and declarative target
