@@ -27,18 +27,28 @@ target-specific libraries for Apple and CUDA platforms
 ## Deliver
 
 1. Implement independent backend adapter crates selected exclusively via Cargo
-   features from `engine-build-config.yaml` (zero custom kernels from scratch):
+   features from `engine-build-config.yaml` (existing kernels only, none of the
+   project's own):
    - `crates/backend-ggml-cpu`: CPU + Apple Accelerate BLAS (`ios-decision`,
      `macos-cpu-ref`, Linux/Windows CPU fallback), read-only `mmap`,
-     `use_extra_bufts = false`, zero `mlock`, single-sequence decode, Single
+     no ggml `CPU_REPACK` buffer type, zero `mlock`, single-sequence decode, Single
      Vocab Ownership.
    - `crates/backend-ggml-metal`: Apple Silicon Metal (`macos-decision` XPC
      service only; compile-error guard if targeted at `ios` / `.appex`).
    - `crates/backend-ggml-cuda`: NVIDIA CUDA adapter (`windows-cuda` and
      `linux-cuda` targets, configurable `cuda_archs`).
-   - Extension slots (documented trait contract, zero mandatory dependency):
-     `crates/backend-coreml-ane` (delivered by `ANE-01`) and optional
-     `crates/backend-custom-pico` (added only if Gate G1 `O09` adopts Branch B).
+   - Extension slot (documented trait contract, zero mandatory dependency):
+     `crates/backend-coreml-ane` (delivered by `ANE-01`). The optional
+     `backend-custom-pico` is withdrawn: the project writes no kernel
+     ([ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
+   - Every adapter links ggml's backend, not llama.cpp's model layer
+     (`llama_model`, `llama_context`, `llama_vocab`), so the Rust core
+     builds each model's graph itself (ADR-0075).
+   - The forward graphs of both bundled defaults (`pico-t` on iOS/iPadOS,
+     `basal-omni-pico` on macOS) in the Rust core, built from ggml
+     operations through these adapters, with the tokenizer of ENG-03 and the
+     core's option-code readout. An operation ggml's graph API does not
+     expose is recorded as a refusal, never written as a kernel.
 2. Add the multi-OS GitHub Actions build matrix driven by `cargo xtask`:
    - `macos-26`: builds and verifies `ios-decision` (`XCFramework`, zero Metal),
      `macos-decision` (`XCFramework`, Metal), and `macos-cpu-ref` (CLI/ref).
@@ -46,10 +56,12 @@ target-specific libraries for Apple and CUDA platforms
    - `ubuntu-latest`: builds and verifies `linux-cuda` (`.so`, `.a`, `.h`, CLI).
    Each artifact publishes its `build-envelope.json` and passes `BUILD-01`
    linkage checks (`nm`/`otool -L`/`dumpbin`/`ldd`).
-3. Verify numerical parity (`MODEL-05 <= 0.01` vs `macos-cpu-ref`) and
-   same-device repeatability (`DEC-03`) across each built profile, plus physical
-   `floor-ipad` (`<= 124 MiB`, `< 115 MiB` real-load gate) and `floor-mac`
-   (`<= 730 MiB` XPC service) runs (`PERF-01`, `PERF-08`, `PERF-11`).
+3. Verify numerical parity (`MODEL-05 <= 0.01` vs `macos-cpu-ref`) across
+   each built profile, record same-device repeatability as input to DTI-01,
+   plus physical `floor-ipad` (`<= 124 MiB`, `< 115 MiB` real-load gate) and
+   `floor-mac` (`<= 730 MiB` XPC service) runs (`PERF-01`, `PERF-11`).
+   `DEC-03` (built by DTI-02) and the Rust core's `PERF-08` settings check
+   are first required in ENG-05 ([ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
 
 ## Verification and acceptance
 
@@ -59,6 +71,10 @@ target-specific libraries for Apple and CUDA platforms
 - Attempting to compile `backend-ggml-metal` for `ios-decision` or
   `backend-ggml-cuda` for Apple fails deterministically at config check and
   compile time.
-- Physical `floor-ipad` and `floor-mac` runs meet `PERF-01`, `PERF-02`,
-  `PERF-08`, `MODEL-05`, and `DEC-03`; CUDA profiles pass host/GPU `MODEL-05`
-  and `TOK-02` verification.
+- The Rust core builds the forward graphs of both bundled defaults
+  (`pico-t`, `basal-omni-pico`) from ggml operations; an operation ggml's
+  graph API does not expose is recorded as a refusal with the operation's
+  name, and ENG-05 does not start until both graphs build.
+- Physical `floor-ipad` and `floor-mac` runs meet `PERF-01`, `PERF-11` and
+  `MODEL-05` parity against `macos-cpu-ref`, with repeatability recorded for
+  DTI-01; CUDA profiles pass host/GPU `MODEL-05` and `TOK-02` verification.

@@ -47,10 +47,11 @@ owner ([ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collectio
      shared Rust crates (`unpolar-core`, `unpolar-admission`, `unpolar-tokenizer`,
      `unpolar-ffi`), independent compile-time-selectable backend adapter crates
      (`backend-ggml-cpu`, `backend-ggml-metal`, `backend-ggml-cuda`,
-     `backend-coreml-ane`, optional post-`O09` `backend-custom-pico` — no custom
-     kernels from scratch for general BYOM), thin Swift `DecisionKit` wrapper,
+     `backend-coreml-ane` — existing kernels only, none of the project's own,
+     with llama.cpp's model layer removed by `ENG-05`,
+     [ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md)), thin Swift `DecisionKit` wrapper,
      the machine-readable GGUF architecture, GGML operator and quantization
-     allowlist (read-only `mmap`, `use_extra_bufts = false`, zero `mlock`,
+     allowlist (read-only `mmap`, no ggml `CPU_REPACK` buffer type, zero `mlock`,
      single-sequence decode), the declarative build configurator schema
      ([`engine-build-config.example.yaml`](../../specs/engine-build-config.example.yaml),
      `BUILD-01`), the mandatory `ENG-01` physical `floor-ipad` Rust memory spike
@@ -70,7 +71,7 @@ owner ([ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collectio
      CUDA/CPU).
    - **Latency qualification policy:** exact hard-reject vs user-acknowledged
      warning thresholds under the 5,000 ms p95 budget and handling of models
-     without `llama_memory_seq_cp` state reuse.
+     whose state the Rust core cannot copy per question.
    - **On-device probe execution parity:** exact iOS/iPadOS protocol accounting
      for app-vs-handler footprint delta and Jetsam-kill `probe_in_progress`
      marker semantics.

@@ -5,6 +5,12 @@
 schema_version: 1
 release: R2
 
+# Existing kernels only (ADR-0075): every artifact builds from this upstream
+# ggml tree; BUILD-01 fails a differing (patched) tree.
+ggml:
+  upstream_tag: "<pinned tag>"
+  source_sha256: "<SHA-256 of the source tree>"
+
 rust_ios_embedded_profile:
   global_allocator: std::alloc::System
   opt_level: s
@@ -37,6 +43,7 @@ profiles:
       optional_r2_adapters:
         - backend-coreml-ane
       forbidden_links:
+        - llama  # llama.cpp's model layer, removed in R2 by ENG-05 (ADR-0075)
         - Metal
         - MetalKit
         - MetalPerformanceShaders
@@ -86,6 +93,7 @@ profiles:
       optional_r2_adapters:
         - backend-coreml-ane
       forbidden_links:
+        - llama  # llama.cpp's model layer, removed in R2 by ENG-05 (ADR-0075)
         - cuda
         - cublas
     tokenizers:
@@ -121,6 +129,7 @@ profiles:
       enabled:
         - backend-ggml-cpu-accelerate
       forbidden_links:
+        - llama  # llama.cpp's model layer, removed in R2 by ENG-05 (ADR-0075)
         - Metal
         - MetalKit
         - ggml_backend_metal
@@ -154,6 +163,7 @@ profiles:
         - "89"
         - "90"
       forbidden_links:
+        - llama  # llama.cpp's model layer, removed in R2 by ENG-05 (ADR-0075)
         - Metal
         - MetalKit
     tokenizers:
@@ -185,6 +195,7 @@ profiles:
         - "89"
         - "90"
       forbidden_links:
+        - llama  # llama.cpp's model layer, removed in R2 by ENG-05 (ADR-0075)
         - Metal
         - MetalKit
     tokenizers:

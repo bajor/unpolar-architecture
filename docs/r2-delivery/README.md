@@ -1,8 +1,12 @@
 # R2 (Free & Open Source) and R3 (Premium): custom model import (BYOM), free opt-in collection/export, deterministic inference and R3 managed training
 
-**Deferred, 2026-12-06; updated 2026-12-11 ([ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md)).**
-R2 starts after the owner's talk in June 2027; until then no card here runs
-([ADR-0055](../adr/0055-inference-only-until-dss-2027.md)).
+**Deferred, 2026-12-06; updated 2026-12-11 ([ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md))
+and 2026-12-18 ([ADR-0075](../adr/0075-r2-before-the-talk-and-one-rust-engine.md)).**
+R2 starts after R1's authorized release and ships before the owner's talk in
+June 2027; until R1's release no card here runs
+([ADR-0055](../adr/0055-inference-only-until-dss-2027.md)). The talk's subject
+is the project's own Rust engine of track ENG **[user requirement,
+2026-12-18]**.
 **HARD R2 PRE-IMPLEMENTATION BLOCKER:**
 [BYOM-01](tasks/BYOM-01-custom-model-verification-architecture.md) (finishing
 and getting owner approval on the generalized non-basal model verification and
@@ -12,10 +16,11 @@ before any R2 implementation card begins**.
 
 Under [ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md),
 **R2 is 100% Free & Open Source (Apache-2.0)** and includes:
-- **Track ENG (`ENG-01`..`ENG-04`):** modular Rust inference core (`unpolar-core`,
+- **Track ENG (`ENG-01`..`ENG-06`):** the project's own engine, which replaces
+  llama.cpp in R2 (`ENG-05`, [ADR-0075](../adr/0075-r2-before-the-talk-and-one-rust-engine.md)): modular Rust inference core (`unpolar-core`,
   `unpolar-admission`, `unpolar-tokenizer`, `unpolar-ffi`), pluggable backend
   adapter crates (`backend-ggml-cpu`, `backend-ggml-metal`, `backend-ggml-cuda`,
-  plus `backend-coreml-ane` slot — no custom kernels from scratch), independent
+  plus `backend-coreml-ane` slot — existing kernels only, none of the project's own), independent
   selectable tokenizer engines with mandatory Single Vocab Ownership and 3-tier
   deterministic compatibility checks (`TOK-02`), declarative build configurator
   with post-build `forbidden_links` checks (`BUILD-01`), gated by the physical
@@ -28,7 +33,8 @@ Under [ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-ex
   optional private-iCloud CloudKit capture sync (collected records only,
   [ADR-0063](../adr/0063-icloud-syncs-only-collected-data.md)) and previewed,
   confirmed **local self-export** for every user.
-- **Track DTI (`DTI-01`..`DTI-03`) & Core ML / ANE (`MLState`) fallback (`ANE-01`):** deterministic free inference on each device ([ADR-0061](../adr/0061-deterministic-inference-in-r2.md)) and an optional Core ML / ANE (`MLState`) fallback backend behind unchanged `DecisionEngine` / `InferencePort` ([ADR-0072](../adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md)), both explicitly deferred to R2 (post-June 2027).
+- **Track DTI (`DTI-01`..`DTI-03`) & Core ML / ANE (`MLState`) fallback (`ANE-01`):** deterministic free inference on each device ([ADR-0061](../adr/0061-deterministic-inference-in-r2.md)) and an optional Core ML / ANE (`MLState`) fallback backend behind unchanged `DecisionEngine` / `InferencePort` ([ADR-0072](../adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md)), both explicitly deferred to R2, which ships before the June 2027 talk
+  ([ADR-0075](../adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
 - **Track D (`D-01`..`D-02`):** publishing bundled artifacts on Hugging Face
   and linking them from the website.
 - **Imported site documents** (`080`–`082a`) and the open-source training
@@ -134,9 +140,10 @@ A distilled iOS student is not planned. It needs the owner's decision first
 **[BYOM-01](tasks/BYOM-01-custom-model-verification-architecture.md) is the
 hard pre-implementation gate for all of R2**
 ([ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md)).
-After the June 2027 talk and R1's authorized release, `BYOM-01` completes and
+After R1's authorized release, `BYOM-01` completes and
 locks [section 36](../36-custom-model-verification-and-import.md) with explicit
-owner approval before any R2 implementation track runs. Once `BYOM-01` closes:
+owner approval before any R2 implementation track runs, and all of R2 ships
+before the June 2027 talk ([ADR-0075](../adr/0075-r2-before-the-talk-and-one-rust-engine.md)). Once `BYOM-01` closes:
 - **Free R2 tracks** run in `github.com/bajor/unpolar-inference` and
   `github.com/bajor/unpolar`: `BYOM-02`..`BYOM-05` (with `077`), `COL-01`..`COL-03`
   (reconciling the deferred collection cards and free opt-in CloudKit capture
@@ -193,7 +200,7 @@ product-side measurement records live under `performance/measurements/` (not
 | Loop | Tasks | Target repository |
 |---|---|---|
 | Perf Gate (Free R2, start) | PERF-R2-01 (merge-blocking performance regression gate) | `github.com/bajor/unpolar`; runs at the beginning of R2 immediately after `BYOM-01` (`ADR-0073`) |
-| ENG (Free R2, modular core) | ENG-01 (owner-gated physical iPad Rust memory spike) to ENG-04 | `github.com/bajor/unpolar-inference`; shared Rust core, declarative build configurator (`BUILD-01`), independent tokenizer with Single Vocab Ownership and 3-tier checks (`TOK-02`), and pluggable backend adapters (`ADR-0074`) |
+| ENG (Free R2, own engine) | ENG-01 (owner-gated physical iPad Rust memory spike) to ENG-05 (owner-gated replacement of llama.cpp), ENG-06 (REL-01 fixture) | `github.com/bajor/unpolar-inference` (ENG-06: `github.com/bajor/unpolar`); shared Rust core on existing kernels, declarative build configurator (`BUILD-01`), independent tokenizer with Single Vocab Ownership and 3-tier checks (`TOK-02`), and pluggable backend adapters (`ADR-0074`) |
 | BYOM (Free R2, blocker) | BYOM-01 (hard R2 blocker), BYOM-02 to BYOM-05 (+ 077) | `github.com/bajor/unpolar-architecture` (BYOM-01), `github.com/bajor/unpolar-inference` (BYOM-02/03), `github.com/bajor/unpolar` (BYOM-04/05, 077); free R2 work |
 | Collection (Free R2) | COL-01 to COL-03 and reconciled deferred collection cards | `github.com/bajor/unpolar` (Apache-2.0); free opt-in collection, private iCloud capture sync and local self-export |
 | Determinism (Free R2) | DTI-01 to DTI-03 | `github.com/bajor/unpolar-inference` for characterization and the engine; `github.com/bajor/unpolar` for product integration; free R2 work |
@@ -233,6 +240,9 @@ Legend: --> must merge before. Inline X-bdd specs run directly inside X PR.
 
 Not drawn: L0-02 waits for reconciled 027; R2 imported sites (080..082a) wait
 for BYOM-01. Card 071 stays in R1 inference; it creates no training repo.
+The own engine: DTI-01 waits for ENG-04, ENG-05 waits for DTI-02 and
+ENG-06 and replaces llama.cpp, and DTI-03, BYOM-02, ANE-01 and optimization
+card O12 wait for ENG-05; ENG-06 keeps any R2 release from holding llama.cpp.
 ```
 
 ### PERF-R2. Blocking performance regression gate (start of R2)
@@ -247,17 +257,24 @@ of R2 ([ADR-0073](../adr/0073-r1-informational-perf-regressions-and-ipad-only-pe
 
 **[user requirement, 2026-12-18 UTC]** Evolves `github.com/bajor/unpolar-inference`
 in R2 into a shared Rust core with compile-time-selectable pluggable backend
-adapters (no custom kernels from scratch), an independent selectable tokenizer
+adapters (existing kernels only, none of the project's own), an independent selectable tokenizer
 enforcing Single Vocab Ownership and 3-tier deterministic verification
 (`TOK-02`), and a declarative build configurator (`BUILD-01`), gated by a
 physical `floor-ipad` Safari handler memory spike
 ([ADR-0074](../adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md),
 [research 2026-12-18](../research/2026-12-18-r2-modular-rust-engine-and-configurator.md)).
+**[user requirement, 2026-12-18 UTC]** The core is the project's own engine
+on existing kernels and the talk's subject: it links ggml's backends, not
+llama.cpp's model layer, the project writes no kernel, and ENG-05 removes
+llama.cpp and `BasalRuntime` in R2, before the talk
+([ADR-0075](../adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
 
 - [ENG-01 Physical iOS Safari Extension memory spike for Rust `staticlib` and Single Vocab Ownership](tasks/ENG-01-ios-rust-staticlib-and-tokenizer-memory-spike.md) **(owner gate)**
 - [ENG-02 Shared Rust core workspace, declarative build configurator and `BUILD-01` checks](tasks/ENG-02-rust-core-and-declarative-build-configurator.md)
 - [ENG-03 Independent selectable Rust tokenizer, Single Vocab Ownership and 3-tier deterministic checks (`TOK-02`)](tasks/ENG-03-independent-tokenizer-and-deterministic-checks.md)
 - [ENG-04 Pluggable backend adapter crates (Apple CPU/Metal, Windows/Linux CUDA, ANE slot) and multi-OS build matrix](tasks/ENG-04-pluggable-backend-adapters-apple-and-cuda.md)
+- [ENG-05 Replace llama.cpp with the project's own Rust engine on existing kernels](tasks/ENG-05-replace-llama-cpp-with-the-rust-engine.md) **(owner gate)**
+- [ENG-06 An R2 release cannot hold llama.cpp (REL-01 fixture)](tasks/ENG-06-r2-release-holds-no-llama-cpp.md)
 
 ### BYOM. Custom non-basal model verification and import (R2 Free — Blocker first)
 
@@ -290,7 +307,7 @@ confirmed local self-export available to every user in R2 Free, Apache-2.0
 
 ### DTI. Deterministic free inference
 
-**[user requirement, 2026-12-08 UTC]** R2, after the talk and `BYOM-01`. The same post,
+**[user requirement, 2026-12-08 UTC]** R2, after R1 and `BYOM-01`, before the talk ([ADR-0075](../adr/0075-r2-before-the-talk-and-one-rust-engine.md)). The same post,
 model, filter and configuration on one device must repeat exactly;
 different devices/models may differ. The
 [pipeline contract](../35-deterministic-inference.md) owns the scope and
@@ -302,7 +319,7 @@ matrix; DEC-03 owns enforcement. This track adds no R1 gate.
 
 ### ANE. Core ML / ANE (`MLState`) fallback backend (R2 Free)
 
-**[design choice, Deferred to R2 — post-June 2027]** Pluggable Core ML / ANE
+**[design choice, Deferred to R2, which ships before the June 2027 talk ([ADR-0075](../adr/0075-r2-before-the-talk-and-one-rust-engine.md))]** Pluggable Core ML / ANE
 (`MLState`) fallback engine behind `DecisionEngine` / `InferencePort`
 ([ADR-0072](../adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md)).
 Adds no R1 gate and keeps `InferencePort` unchanged.

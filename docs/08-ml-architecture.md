@@ -14,8 +14,8 @@ fine-tuning and delivered-model history) move to **R3 or later**
 ([ADR-0058](adr/0058-premium-collection-and-training.md),
 [ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md)).
 
-**Deferred, 2026-12-06.** Until the owner's talk in June 2027 R1 trains
-nothing; training, clustering and measurement wait until after the talk. The vocabulary trim of 8.10 that produces
+**Deferred, 2026-12-06.** R1 trains nothing; training, clustering and measurement wait for R2, which ships after R1 and before the owner's talk in June 2027
+**[user requirement, 2026-12-17]** ([ADR-0075](adr/0075-r2-before-the-talk-and-one-rust-engine.md)). The vocabulary trim of 8.10 that produces
 `pico-t` stays in R1, in the inference repository
 ([ADR-0055](adr/0055-inference-only-until-dss-2027.md)).
 

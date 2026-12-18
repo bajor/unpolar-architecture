@@ -3,13 +3,14 @@ id: "ANE-01"
 trail: R2
 release: R2
 repository: github.com/bajor/unpolar-inference
-depends_on: ["BYOM-01", "ENG-03"]
+depends_on: ["BYOM-01", "ENG-03", "ENG-05"]
 owner_gate: true
 status: Deferred
 ---
 # ANE-01. Core ML / ANE (`MLState`) fallback backend behind `DecisionEngine` (R2)
 
-**[design choice, Deferred to R2 — post-June 2027]** Keep R1 strictly on
+**[design choice, Deferred to R2, which ships before the June 2027 talk
+([ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md))]** Keep R1 strictly on
 `llama.cpp` (`BasalRuntime`) and scope Core ML / Apple Neural Engine
 (`MLState`) fallback execution to R2 as a pluggable backend adapter crate
 (`backend-coreml-ane`) selected in `engine-build-config.yaml` behind
@@ -28,7 +29,7 @@ status: Deferred
 - [Section 30.2 & 30.3](../../30-inference-placement.md#302-shared-design)
 - [Section 36](../../36-custom-model-verification-and-import.md)
 
-## Deliver (R2 only, after `BYOM-01` and `ENG-03`)
+## Deliver (R2 only, after `BYOM-01`, `ENG-03` and `ENG-05`)
 
 1. Design and qualify a Core ML / ANE (`MLState` stateful KV/recurrent state)
    fallback backend adapter (`backend-coreml-ane`) selectable via the
@@ -46,8 +47,9 @@ status: Deferred
 
 ## Stop conditions
 
-Do not start before R1 completes, the June 2027 DSS talk concludes, and owner
-approval closes `BYOM-01`. Never link Metal into iOS `.appex` slices (`PERF-08`)
+Do not start before R1 completes and owner approval closes `BYOM-01`; R2 ships
+before the June 2027 DSS talk
+([ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md)). Never link Metal into iOS `.appex` slices (`PERF-08`)
 or break `InferencePort` / `DecisionEngine`.
 
 ## Acceptance

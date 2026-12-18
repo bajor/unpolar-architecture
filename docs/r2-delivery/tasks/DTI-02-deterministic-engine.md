@@ -10,8 +10,9 @@ release: R2
 ---
 # DTI-02. Make the engine repeat exactly and gate it
 
-**[design choice]** Implements REQ-DETERMINISTIC-INFERENCE in DecisionKit,
-using DTI-01's first-difference evidence. No product or training checkout is
+**[design choice]** Implements REQ-DETERMINISTIC-INFERENCE in the Rust core
+of ENG-04, behind DecisionKit, using DTI-01's first-difference evidence;
+llama.cpp, which ENG-05 removes, gets no fix ([ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md)). No product or training checkout is
 required by the engine's checks.
 
 ## Read first
