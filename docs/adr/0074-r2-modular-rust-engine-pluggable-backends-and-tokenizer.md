@@ -1,7 +1,7 @@
 ---
 type: ADR
 status: Proposed
-amends: "ADR-0037 (R2 modular Rust core, pluggable backend adapters, independent tokenizer with Single Vocab Ownership and declarative build configurator behind DecisionEngine; R1 unchanged), ADR-0071 (extends R2 BYOM-01 engine architecture with pluggable backend adapters, 3-tier deterministic tokenizer verification and declarative target builds)"
+amends: "ADR-0037 (R2 modular Rust core, pluggable backend adapters, independent tokenizer with Single Vocab Ownership and declarative build configurator behind DecisionEngine; R1 unchanged), ADR-0055 (reframes the DSS AI Edition June 2027 talk narrative around the modular on-device inference engine and scopes unpolar-performance to track R1 optimizations and R2 modular configurations while keeping R1 inference-only), ADR-0071 (extends R2 BYOM-01 engine architecture with pluggable backend adapters, 3-tier deterministic tokenizer verification and declarative target builds)"
 amended_by: "0075 (R2 ships before the talk; llama.cpp is removed in R2 by ENG-05; no kernel of the project's own, so backend-custom-pico is withdrawn)"
 ---
 # ADR-0074: R2 modular Rust inference core, pluggable backend adapters, single-ownership tokenizer, and declarative build configurator
@@ -141,6 +141,24 @@ this ADR adds zero R1 cards, zero R1 gates, and zero changes to the R1 Swift
      (`< 115 MiB` real-load gate), and post-free footprint `<= 20 MiB`.
    - If `ENG-01` fails the memory gate on physical hardware, iOS keeps the Swift
      shell while adopting only the parts proven within budget (owner decision).
+
+6. **DSS AI Edition June 2027 talk narrative & `unpolar-performance` regression-support role [user requirement, 2026-12-18 UTC].**
+   - The owner's June 2027 talk at Data Science Summit AI Edition focuses on the
+     **modular on-device inference engine**: how physical device limits (`180 MiB`
+     Jetsam / `124 MiB` cap, `70.6–72.5 MiB` Metal linkage charge, `14.02 MiB`
+     vocabulary, `25.6 MiB` BLAS scratch) motivate compile-time modularity,
+     how R1's measured optimization program (`docs/34`, `B0` through Gate G1)
+     steers engine decisions with hard evidence, and how R2's modular design
+     (shared Rust core, pluggable backend adapters, Single Vocab Ownership
+     independent tokenizer, declarative configurator) generalizes that engine
+     across models and targets without custom-kernel sprawl.
+   - `github.com/bajor/unpolar-performance` acts as the dedicated performance
+     and potential-degradation support repository: in R1 it tracks every engine
+     optimization step and regression delta against `B0`; from R2 (`PERF-R2-01`,
+     `ENG-01`..`ENG-04`, `PERF-12`), it additionally tracks baselines,
+     headroom, and regressions per modular engine configuration
+     `(profile × backend × tokenizer)` so modularity never introduces silent
+     performance or memory degradation.
 
 ## Rejected alternatives
 

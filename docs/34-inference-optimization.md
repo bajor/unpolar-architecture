@@ -267,15 +267,30 @@ llama.cpp in that release (ENG-05).
 
 ## 34.7 What the talk shows
 
-1. One decision on `floor-mobile`, from a post to a probability: the
-   prompt, the tokens, the layers, the copied state and the readout of the
-   option codes, with logits taken from the device.
-2. The limits of 34.1 and the one that decided each step.
-3. The trajectory from B0 to the final state in M1, M2 and M3, every adopted
-   and every rejected step, each linked to its record.
-4. Why the project runs its own engine on existing kernels: the profile of
-   llama.cpp (B0, condition 1 of 34.6) and the Rust engine's trajectory
-   from it ([ADR-0075](adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
+**[user requirement, 2026-12-18 UTC; ADR-0074, ADR-0075]** At Data Science
+Summit AI Edition (June 2027), the talk's unifying subject is the project's
+**modular on-device inference engine** (shared Rust core on existing kernels,
+independent selectable tokenizer with Single Vocab Ownership, declarative build
+configurator, replacing `llama.cpp`'s model layer in R2):
+
+1. **One decision on `floor-mobile`:** from a post to calibrated option
+   probabilities — the prompt, the tokens, the layers, the copied state, and
+   the readout of the option codes, with logits taken from the device.
+2. **The limits of 34.1 and why they force compile-time modularity:** the
+   device limits (`180 MiB` Jetsam / `124 MiB` cap, `70.6–72.5 MiB` Metal
+   linkage cost, `14.02 MiB` vocabulary, `25.6 MiB` BLAS scratch) and which
+   limit decided each backend, tokenizer, and optimization step.
+3. **Measured optimization trajectory & degradation tracking:** the trajectory
+   from `B0` to the final state in `M1`, `M2`, and `M3`, every adopted and
+   rejected step linked to its record and tracked in `unpolar-performance`
+   (which serves as the performance and potential-degradation support
+   repository for R1 optimizations and, from R2, for modular
+   `(profile × backend × tokenizer)` configurations, `PERF-R2-01`).
+4. **Why the project runs its own modular Rust engine on existing kernels:**
+   the profile of `llama.cpp` (`B0`, condition 1 of 34.6), the Rust engine's
+   measured trajectory from it across pluggable backends and declarative target
+   configs ([ADR-0074](adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md),
+   [ADR-0075](adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
 
 No number reaches a slide without a measurement record. The demo is recorded
 on the device, so the talk does not depend on a live run.
