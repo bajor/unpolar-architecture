@@ -1,0 +1,1 @@
+claude mcp add --transport http linear-server https://mcp.linear.app/mcp     add this to claude add this also to agy and opencode on this device
