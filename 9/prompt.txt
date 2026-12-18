@@ -1,0 +1,43 @@
+are there rules to review after push? if so lets not invoke claude p after push. check kf ci fsils and sct on it but after lush no claude p
+
+---
+
+czy sa jeszcze miejsca gdzie claude p jest nadmiernienwywolywane?
+
+---
+
+agy -p tez to dotyczy loszukaj
+
+---
+
+mergr to main when done pish
+
+---
+
+<task-notification>
+<task-id>aeab12d0a2eac8702</task-id>
+<tool-use-id>toolu_016iJjMpFcbZVz4FGeMkBb7a</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/ec95c60f-0189-4d68-a7a8-740a3e60e57b/tasks/aeab12d0a2eac8702.output</output-file>
+<status>completed</status>
+<summary>Agent "Pre-push review of policy diff" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>Two defects, both ordering text that puts review after publication. The changed files are consistent with each other, and I found no remaining `claude -p`, `agy -p` or `codex` review recommendations outside `064-exact-candidate-review.md`. I did not run any link checker. I only checked by hand that the changed links and anchors resolve (item 3).
+
+**Defects**
+
+1. `docs/r1-delivery/tasks/M04-update-performance-repo-to-github.md:41-44` lists the steps as "publish via GitHub-backed Entire Trail ..., obtain independent review, merge to `main`". That puts review after publish, which contradicts the new policy. The matching step in `M01-migrate-architecture-to-github.md:57` was reordered, but this one was not. Fix: put the pre-push independent review (fresh subagent) before "publish via GitHub-backed Entire Trail", as in M01.
+
+2. `docs/17-entire-architecture.md:29-35` draws the diagram with `[independent review + findings]` after `[executed GitHub Actions checks]` and the artifacts, which implies review after publish and CI. The rule 6 text at line 65 now says the review runs before every push. Fix: move the review box before publication in the diagram, or relabel it "pre-push independent review" and note that findings only come from other reviewers.
+
+**Minor, optional**
+
+- `docs/17-entire-architecture.md:62-67`: rule 5 "Publication" comes before rule 6 "Review", although rule 6 says review comes before the push. Reorder the two, or add "(before step 5)" to rule 6.
+- `docs/r1-delivery/bdd-follow-ups.md:155`: "When a reviewer or CI finds a mismatch ... record an `entire trail finding`". This is not a contradiction, because it covers other reviewers and CI. Optionally add "post-push CI failures are fixed locally and reviewed before the next push".
+
+**Checks that passed**
+
+- **Consistency:** `agent-protocol.md:150-157` and `:162-188`, `SKILL.md:175-193`, `HANDOFF.md:78`, `docs/17:65-68`, `ADR-0070:118`, `agents/unpolar/AGENTS.md:188` and `M01:57` agree on pre-push review, no review after a push, fix-locally-then-review-then-push, and no external CLIs.
+- **Stale text:** the greps for `claude -p`, `agy`, `codex`, `CreateConversation`, `opus-5-5`, "published revision", "exact pushed" and "review after push" found nothing else. The hits at `docs/29-device-performance.md:480` ("CI repeats applicable cases on the exact pushed revision") and `docs/24:266` are about CI, not review. `HANDOFF.md:30` is historical.
+- **Links:** the changed link in `SKILL.md:181` (`../../../docs/r1-delivery/agent-protocol.md#independent-fresh-session-review-checklist`) resolves, and the heading exists at `agent-protocol.md:162`. The other changed files add no new links.</result>
+<usage><subagent_tokens>87963</subagent_tokens><tool_uses>5</tool_uses><duration_ms>26331</duration_ms></usage>
+</task-notification>

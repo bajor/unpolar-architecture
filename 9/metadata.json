@@ -1,0 +1,53 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01MA3T65RCVFQEAJMDE667W670",
+  "session_id": "ec95c60f-0189-4d68-a7a8-740a3e60e57b",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-18T05:32:50.765167Z",
+  "branch": "docs/review-before-push-only",
+  "checkpoints_count": 3,
+  "save_step_count": 3,
+  "files_touched": [
+    "agents/unpolar/AGENTS.md",
+    "docs/17-entire-architecture.md",
+    "docs/adr/0070-github-hosting-and-github-actions-cicd.md",
+    "docs/r1-delivery/HANDOFF.md",
+    "docs/r1-delivery/agent-protocol.md",
+    "docs/r1-delivery/tasks/M01-migrate-architecture-to-github.md"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-sonnet-5-5",
+  "turn_id": "bc9bfe4ac59c",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 62,
+    "cache_creation_tokens": 95786,
+    "cache_read_tokens": 2528299,
+    "output_tokens": 19544,
+    "api_call_count": 26,
+    "subagent_tokens": {
+      "input_tokens": 4,
+      "cache_creation_tokens": 72068,
+      "cache_read_tokens": 57911,
+      "output_tokens": 502,
+      "api_call_count": 2
+    }
+  },
+  "redaction": {
+    "replacements": 0,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 3
+  }
+}

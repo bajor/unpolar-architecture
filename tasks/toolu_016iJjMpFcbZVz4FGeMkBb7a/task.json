@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_016iJjMpFcbZVz4FGeMkBb7a",
+  "agent_id": "aeab12d0a2eac8702",
+  "subagent_type": "general-purpose",
+  "task_description": "Pre-push review of policy diff",
+  "token_usage": {
+    "input_tokens": 10,
+    "cache_creation_tokens": 86733,
+    "cache_read_tokens": 294432,
+    "output_tokens": 3040,
+    "api_call_count": 5
+  },
+  "started_at": "2026-12-18T06:31:41.720291+01:00",
+  "completed_at": "2026-12-18T06:32:07.925917+01:00"
+}

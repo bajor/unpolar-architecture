@@ -3,10 +3,14 @@
   "checkpoint_id": "01MA3T65RCVFQEAJMDE667W670",
   "strategy": "manual-commit",
   "branch": "docs/review-before-push-only",
-  "checkpoints_count": 17,
+  "checkpoints_count": 20,
   "files_touched": [
+    "agents/unpolar/AGENTS.md",
+    "docs/17-entire-architecture.md",
+    "docs/adr/0070-github-hosting-and-github-actions-cicd.md",
     "docs/r1-delivery/HANDOFF.md",
-    "docs/r1-delivery/agent-protocol.md"
+    "docs/r1-delivery/agent-protocol.md",
+    "docs/r1-delivery/tasks/M01-migrate-architecture-to-github.md"
   ],
   "sessions": [
     {
@@ -71,20 +75,27 @@
       "compact_transcript": "/8/transcript.jsonl",
       "content_hash": "/8/content_hash.txt",
       "prompt": "/8/prompt.txt"
+    },
+    {
+      "metadata": "/9/metadata.json",
+      "transcript": "/9/full.jsonl",
+      "compact_transcript": "/9/transcript.jsonl",
+      "content_hash": "/9/content_hash.txt",
+      "prompt": "/9/prompt.txt"
     }
   ],
   "token_usage": {
-    "input_tokens": 542,
-    "cache_creation_tokens": 2536035,
-    "cache_read_tokens": 98372783,
-    "output_tokens": 262668,
-    "api_call_count": 260,
+    "input_tokens": 604,
+    "cache_creation_tokens": 2631821,
+    "cache_read_tokens": 100901082,
+    "output_tokens": 282212,
+    "api_call_count": 286,
     "subagent_tokens": {
-      "input_tokens": 76,
-      "cache_creation_tokens": 1430587,
-      "cache_read_tokens": 11790330,
-      "output_tokens": 18839,
-      "api_call_count": 38
+      "input_tokens": 80,
+      "cache_creation_tokens": 1502655,
+      "cache_read_tokens": 11848241,
+      "output_tokens": 19341,
+      "api_call_count": 40
     }
   },
   "redaction": {
