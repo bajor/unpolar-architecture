@@ -17,12 +17,14 @@ from typing import Any
 
 IGNORED_DIRS = {".git", "node_modules", ".build", ".swiftpm"}
 R2_ONLY_GATES = {
+    "BUILD-01",
     "DATA-01",
     "DEC-03",
     "MODEL-06",
     "MODEL-07",
     "MODEL-09",
     "SITE-02",
+    "TOK-02",
     "PRIV-01",
     "CON-02",
     "SEC-02",
