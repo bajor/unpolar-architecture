@@ -1,0 +1,57 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01MA4ZAW9CEW6GEKK1WW2YMY13",
+  "strategy": "manual-commit",
+  "branch": "docs/r2-engine-platform-matrix",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "README.md",
+    "agents/unpolar-inference/.agents/skills/engine-perf-matrix/SKILL.md",
+    "docs/18-risks-and-unknowns.md",
+    "docs/20-enforcement.md",
+    "docs/29-device-performance.md",
+    "docs/34-inference-optimization.md",
+    "docs/adr/0050-runpod-training-and-device-tests.md",
+    "docs/adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md",
+    "docs/adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md",
+    "docs/r2-delivery/tasks/PERF-R2-02-engine-configuration-performance-matrix.md",
+    "docs/specs/engine-perf-matrix.example.yaml"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 46,
+    "cache_creation_tokens": 44098,
+    "cache_read_tokens": 5005401,
+    "output_tokens": 23567,
+    "api_call_count": 22,
+    "subagent_tokens": {
+      "input_tokens": 28,
+      "cache_creation_tokens": 127765,
+      "cache_read_tokens": 1326126,
+      "output_tokens": 8152,
+      "api_call_count": 14
+    }
+  },
+  "redaction": {
+    "replacements": 0,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
