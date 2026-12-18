@@ -41,9 +41,9 @@ before atomic activation, without risking the working active model.
      metadata-free weight files), Single Vocab Ownership memory compliance
      (zero duplicate in-RAM vocabulary), cold-load time (`< 15,000 ms`),
      per-item prefill + N-question latency, same-device repeatability
-     (`DEC-03` status), and clean post-free memory release (`<= 20 MB`
-     fragmentation gate **[design choice, ADR-0064]** against the `5.70 MiB`
-     / `5.98 MB` **[verified, M-2026-12-09]** measured baseline).
+     (`DEC-03` status), and clean post-free memory release (`<= 20 MiB`
+     fragmentation gate **[design choice, ADR-0064, ADR-0072]** against the
+     `5.70 MiB` **[verified, M-2026-12-09]** measured baseline).
 2. Return a structured `QualificationVerdict` (`Admitted`, `AdmittedWithWarnings`,
    or `Rejected(reasons)`) with measured numbers and clear user-facing
    explanations for every criterion.
