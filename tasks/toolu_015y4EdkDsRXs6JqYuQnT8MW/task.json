@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_015y4EdkDsRXs6JqYuQnT8MW",
+  "agent_id": "ac7e1350a2730528e",
+  "subagent_type": "general-purpose",
+  "task_description": "Review ADR-0075 docs commit",
+  "token_usage": {
+    "input_tokens": 90,
+    "cache_creation_tokens": 196380,
+    "cache_read_tokens": 6274677,
+    "output_tokens": 50083,
+    "api_call_count": 45
+  },
+  "started_at": "2026-12-18T14:35:23.117836+01:00",
+  "completed_at": "2026-12-18T14:43:04.193406+01:00"
+}
