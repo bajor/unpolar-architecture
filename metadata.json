@@ -3,7 +3,7 @@
   "checkpoint_id": "01MA3T65RCVFQEAJMDE667W670",
   "strategy": "manual-commit",
   "branch": "docs/review-before-push-only",
-  "checkpoints_count": 1,
+  "checkpoints_count": 2,
   "files_touched": [
     "docs/r1-delivery/agent-protocol.md"
   ],
@@ -14,24 +14,31 @@
       "compact_transcript": "/0/transcript.jsonl",
       "content_hash": "/0/content_hash.txt",
       "prompt": "/0/prompt.txt"
+    },
+    {
+      "metadata": "/1/metadata.json",
+      "transcript": "/1/full.jsonl",
+      "compact_transcript": "/1/transcript.jsonl",
+      "content_hash": "/1/content_hash.txt",
+      "prompt": "/1/prompt.txt"
     }
   ],
   "token_usage": {
-    "input_tokens": 28,
-    "cache_creation_tokens": 315978,
-    "cache_read_tokens": 4398417,
-    "output_tokens": 7300,
-    "api_call_count": 14
+    "input_tokens": 88,
+    "cache_creation_tokens": 724573,
+    "cache_read_tokens": 15288693,
+    "output_tokens": 50539,
+    "api_call_count": 44
   },
   "redaction": {
-    "replacements": 68,
+    "replacements": 134,
     "layers": {
-      "betterleaks": 32,
+      "betterleaks": 62,
       "connection_string": 0,
       "credential_key": 0,
       "credential_value": 2,
       "credentialed_uri": 0,
-      "entropy": 44,
+      "entropy": 86,
       "key_context": 0,
       "provider_token": 0,
       "shell_stdin": 0
