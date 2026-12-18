@@ -29,10 +29,13 @@ defaulting to iPad Air M3 per [ADR-0065](docs/adr/0065-single-mobile-floor-devic
 ([optimization backlog](docs/optimization-delivery/README.md)), with the
 owner's weekly plan and the measured trajectory published at
 <https://bajor.github.io/unpolar-performance/plan.html>. The history below
-records how the deferred scope was decided. Collection and fine-tuning are
-**Premium only, R2 or later**: this includes the minus controls on posts,
-local captures, capture sync, export and training; local filtering stays free
-([ADR-0058](docs/adr/0058-premium-collection-and-training.md)).
+records how the deferred scope evolved. Originally (`ADR-0058`) collection and
+fine-tuning were scoped to Premium; since 2026-12-11
+([ADR-0071](docs/adr/0071-r2-custom-model-import-and-free-local-collection-export.md))
+R2 is **100% Free & Open Source** (BYOM custom model import, explicit opt-in
+collection with minus/undo, optional private-iCloud capture sync of collected
+records only, and local self-export), while all paid Premium features (managed
+cloud personal training and delivered-model history) moved to **R3 or later**.
 Since 2026-11-20 only basal decision models run, asked the
 user's own filters at run time
 ([ADR-0032](docs/adr/0032-basal-runtime-prompts.md),
@@ -90,7 +93,7 @@ timeout, the window of posts below the screen and the bounded cache
 ([ADR-0057](docs/adr/0057-five-seconds-per-post.md)). Where each limit sits
 and why is explained at <https://bajor.github.io/unpolar-performance/>.
 Since 2026-12-09 R1 has no iCloud sync at all, and from R2 iCloud carries
-only Premium collected data: no setting syncs, and the collection choice
+only opted-in collected data (free in R2 per [ADR-0071](docs/adr/0071-r2-custom-model-import-and-free-local-collection-export.md)): no setting syncs, and the collection choice
 and retention policy stay on each device
 ([ADR-0063](docs/adr/0063-icloud-syncs-only-collected-data.md)).
 Later on 2026-12-09 [ADR-0064](docs/adr/0064-architecture-review-hardening.md)
