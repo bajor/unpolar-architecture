@@ -132,14 +132,19 @@ and kept daily development on GitHub-backed Entire Trails (`--project gh/bajor`)
 adding migration track `M01`–`M06` at the start of R1.
 
 On 2026-12-18 [ADR-0074](docs/adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md)
-defined the R2 modular inference architecture in `github.com/bajor/unpolar-inference`
-(leaving R1 strictly untouched): a shared Rust core with compile-time-selectable
-pluggable backend adapters (existing kernels only, none of the project's own;
-[ADR-0075](docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md)), an independent
+and [ADR-0075](docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md)
+defined the R2 **modular on-device inference engine** in
+`github.com/bajor/unpolar-inference` as the centerpiece of the June 2027 Data
+Science Summit AI Edition talk (leaving R1 strictly untouched): a shared Rust
+core with compile-time-selectable pluggable backend adapters (existing kernels
+only, removing `llama.cpp`'s model layer in `ENG-05`/`ENG-06`), an independent
 selectable tokenizer enforcing Single Vocab Ownership and 3-tier deterministic
 compatibility checks (`TOK-02`), a declarative build configurator with
-post-build `forbidden_links` verification (`BUILD-01`), and a mandatory physical
-`floor-ipad` Rust memory spike gate (`ENG-01`).
+post-build `forbidden_links` verification (`BUILD-01`), a mandatory physical
+`floor-ipad` Rust memory spike gate (`ENG-01`), and
+`github.com/bajor/unpolar-performance` serving as the performance and
+potential-degradation companion for R1 optimizations and (from R2) modular
+`(profile × backend × tokenizer)` configurations (`PERF-R2-01`).
 
 R1 inference gate: the [decision-runtime spike](docs/30-inference-placement.md#3010-the-decision-runtime-spike)
 and its [physical-device protocol](docs/research/pico-mobile-protocol.md) for basal models inside Safari.
