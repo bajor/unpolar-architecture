@@ -1,0 +1,47 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01MA4KHX4Y3J95R7S9N4KR2X0R",
+  "strategy": "manual-commit",
+  "branch": "r1/005-architecture-approval",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "docs/adr/0055-inference-only-until-dss-2027.md",
+    "docs/adr/0058-premium-collection-and-training.md",
+    "docs/adr/0059-r2-capture-sync-and-free-model-import.md",
+    "docs/adr/0062-r1-bundles-x-and-instagram.md",
+    "docs/adr/0063-icloud-syncs-only-collected-data.md",
+    "docs/adr/0071-r2-custom-model-import-and-free-local-collection-export.md",
+    "docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md",
+    "docs/r1-delivery/README.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 84,
+    "cache_creation_tokens": 166146,
+    "cache_read_tokens": 4985769,
+    "output_tokens": 33309,
+    "api_call_count": 36
+  },
+  "redaction": {
+    "replacements": 2928,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 2928,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
