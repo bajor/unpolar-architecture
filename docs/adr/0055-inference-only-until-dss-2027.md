@@ -1,6 +1,6 @@
 ---
 type: ADR
-status: Proposed
+status: Accepted
 amends: "section 2.0 (scope until June 2027), section 25.4 (release matrix), ADR-0034 (R1 scope), ADR-0035, ADR-0043, ADR-0051 (deferred), ADR-0036 (the iOS trim moves to the inference repository)"
 amended_by: "0058 (Premium collection/training), 0059 (deferred sync scope), 0062 (R1 bundles X and Instagram), 0063 (no iCloud sync in R1), 0064 (storage window in UTF-8 bytes/chars), 0065 (single mobile floor device), 0066 (3 iOS / 9 macOS questions), 0067 (locked 1200/2400 window, live unpolar-architecture, HTTPS artifact hosting), 0068 (et/unpolar/unpolar-sites in R1 via github.com/bajor/unpolar-site-releases), 0069 (R1 ends with TestFlight external beta and website invitations)"
 ---

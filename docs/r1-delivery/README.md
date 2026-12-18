@@ -18,6 +18,29 @@ Existing card IDs and filenames are retained.
 After R1 the [optimization backlog](../optimization-delivery/README.md)
 takes over.
 
+**[user requirement, 2026-12-18 UTC] Architecture approval (card
+[005](tasks/005-capture-contract-approval.md)).** The owner approved this
+architecture for R1 product work. The R1 / R2 Free boundary of
+[section 25.4](../25-roadmap.md#254-releases-after-bootstrap) is final for R1:
+any R1 status, notice or document that claims collection, capture sync, export
+or training is a defect to remove.
+[ADR-0055](../adr/0055-inference-only-until-dss-2027.md),
+[ADR-0058](../adr/0058-premium-collection-and-training.md),
+[ADR-0059](../adr/0059-r2-capture-sync-and-free-model-import.md),
+[ADR-0062](../adr/0062-r1-bundles-x-and-instagram.md),
+[ADR-0063](../adr/0063-icloud-syncs-only-collected-data.md),
+[ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md)
+and
+[ADR-0072](../adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md)
+are `Accepted`. The approval identity is this
+record together with the owner's merge of its pull request on `main`, whose
+commit card 005 records as `completed_commit`. The approval unblocks `026c`
+(then `008`) and `066`. It does not authorize archiving `unpolar-architecture`
+([ADR-0067](../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)),
+an external TestFlight beta or App Store release
+([ADR-0069](../adr/0069-r1-testflight-beta-and-website-invitations.md)), and it
+closes no device or performance experiment.
+
 **[design choice, 2026-11-17 UTC]** This is an executable planning backlog,
 not evidence of completed work or authorization to create the product repository,
 change account settings, merge, archive a repository or submit an app.
