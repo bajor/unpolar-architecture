@@ -1,0 +1,101 @@
+<task-notification>
+<task-id>a1c8ac317a80401fd</task-id>
+<tool-use-id>toolu_0123u5MqU1w9xFwV4evD9NNQ</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/9aa3efd9-ce61-4504-94a6-ead953822c38/tasks/a1c8ac317a80401fd.output</output-file>
+<status>completed</status>
+<summary>Agent "Review 026c approval commit" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>**Werdykt: FAIL, ale tylko przez jeden realny defekt (#1). #2 i #3 są drobne.**
+
+Sprawdziłem `6d691eb` względem `c53452c`. Liczby zgadzają się ze źródłami:
+- 424 = 1024 − 600, zgodnie z regułą w 30.5 item 8.
+- 588 to `adv_punct_5ans` z 2.1.
+- 123, 31 i 901 pochodzą z 2.2.
+- 551 = 901 − 350 i 374 = 605 − 231, a 551/374 = 1,473, czyli 1,47x.
+- „Global-rank fallback” to rzeczywiście zmierzony `pico-t`: jego rozmiar 575,619,136 B zgadza się z global-rank baseline w `071`.
+
+Wszystkie anchory istnieją: `#307-fitness-for-the-task`, `#810-one-training-derived-ios-model` i `engine-perf-matrix.example.yaml`. `verify_architecture.py links` zwraca `[links] OK (errors=0)`.
+
+## Defekty
+
+1. **`docs/r1-delivery/tasks/074-bdd-filter-editor-and-try-it.md:138-143` (B20): sprzeczność wewnątrz scenariusza.**
+   - **Problem:** Given zawęża scenariusz do „the iPhone or iPad editor”, a potem scenariusz testuje „by hover on the Mac”. Klauzuli dla Maca nie da się wywołać przy tym Given. Na Macu nie ma też zmierzonego fixture'u, który w limitach znaków przekracza budżet tokenów. Limit wynosi 2048 − 600 = 1448, a najgorszy przypadek `adv_diac_5ans` to 769 tokenów `pico` (`basal-omni-pico`).
+   - **Fix:** usunąć „and by hover on the Mac”. Zostaje „by tap on iPhone and iPad”, co zgadza się też z przykładem w `074-filter-editor-and-try-it.md:66-67` („on iPhone and iPad”).
+
+2. **`docs/r1-delivery/tasks/026c-collection-decisions.md:31-32`: przesadzone twierdzenie.**
+   - **Problem:** zdanie „so any change of tokenizer or format-2 overhead overflows the context” jest fałszywe. Zmiana, która zmniejsza liczbę tokenów albo dodaje ich mniej niż 31, nie przepełnia kontekstu. TOK-02, ENG-03 i commit message mówią poprawnie „can overflow”.
+   - **Fix:** „so a tokenizer or format-2 overhead change that adds more than 31 tokens overflows the context”, albo po prostu „can overflow”.
+
+3. **`docs/30-inference-placement.md:957` (30.9 „Measurements and decisions still needed”, item 9): nieaktualny tekst.**
+   - **Problem:** „owner confirms or tunes them in card `026c`” dalej wymienia starter templates jako otwartą decyzję. Tymczasem 30.7 (linia 870) zapisuje teraz zatwierdzenie z 2026-12-19.
+   - **Fix:** zamienić na „the owner confirmed them unchanged in card `026c` on 2026-12-19 UTC” albo usunąć item z listy otwartych decyzji.
+
+## Uwaga (nie blokuje)
+
+`ENG-03-independent-tokenizer-and-deterministic-checks.md:73-86` powtarza prawie słowo w słowo całą procedurę z TOK-02 clause 5 (`docs/20-enforcement.md:149`) razem z liczbami 123 i 31. Według reguły „one home per fact” wystarczyłoby: „Implement `TOK-02` clause 5 in `cargo xtask check-config`, `decisions qualify` and `OnDeviceQualificationProbe`”. Liczbę 31 można zostawić tylko w 026c.
+
+Nie znalazłem innych sprzeczności. Sprawdziłem `OD-026c`, `18-risks` i `074:121`: wszystkie mówią neutralnie „confirm/tune” i nie przeczą temu, że karta 026c ma status Planned. Pozostałe sprawdzenia z `AGENTS.md` (`specs`, `dag`, `r1-walls`) nie były w zakresie tego review i ich nie uruchamiałem.</result>
+<usage><subagent_tokens>116495</subagent_tokens><tool_uses>16</tool_uses><duration_ms>95397</duration_ms></usage>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>a1c8ac317a80401fd</task-id>
+<tool-use-id>toolu_01RDgZbTHwA7QjVHW1GBaU5T</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/9aa3efd9-ce61-4504-94a6-ead953822c38/tasks/a1c8ac317a80401fd.output</output-file>
+<status>completed</status>
+<summary>Agent "Review 026c approval commit" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>**VERDICT: PASS**
+
+Wszystkie cztery poprawki są w `8cad22b` i żadna nie wprowadziła nowego defektu.
+
+1. **`074-bdd-filter-editor-and-try-it.md` (B20):** klauzula o hover na Macu jest usunięta. Zostało „by tap”, więc scenariusz zgadza się ze swoim Given (iPhone/iPad) i z kartą 074.
+2. **`026c-collection-decisions.md` (item 1):** zdanie brzmi teraz „a change of tokenizer or format-2 overhead can overflow the context”, czyli tak samo jak w TOK-02.
+3. **`30-inference-placement.md:957` (30.9 item 9):** zapisuje teraz, że właściciel potwierdził szablony bez zmian w karcie `026c` 2026-12-19 UTC, tak samo jak 30.7.
+4. **`ENG-03` (item 4):** odsyła już tylko do TOK-02 clause 5 przez link `../../20-enforcement.md#203-gate-catalog`, a powtórzona procedura i liczby zniknęły.
+
+Ponowne `verify_architecture.py links` zwraca `[links] OK (errors=0)`.
+
+Pozostałych plików ten amend nie zmienił: liczba zmienionych linii w diffstat jest taka sama jak w pierwszej rundzie, a ich liczby sprawdziłem już wtedy.</result>
+<usage><subagent_tokens>120081</subagent_tokens><tool_uses>1</tool_uses><duration_ms>9805</duration_ms></usage>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>a43fa9130df716889</task-id>
+<tool-use-id>toolu_01UCCsud1bSY8c7UWFujQ26q</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/9aa3efd9-ce61-4504-94a6-ead953822c38/tasks/a43fa9130df716889.output</output-file>
+<status>completed</status>
+<summary>Agent "Review inference doc commit" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>**VERDICT: PASS**
+
+Read-only review of commit `26ba4ce` in `/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/9aa3efd9-ce61-4504-94a6-ead953822c38/scratchpad/inf`, file `docs/r2-model-requirements.md`. I found no defects.
+
+1. **Numbers.** All four match section 2.2 of `docs/measurements/2026-12-09-review-measurements/index.md` in the architecture checkout. The 0-character row gives 350 `pico-t` tokens. The 1,200-character row gives 901 tokens with 123 headroom, and the 1,400-character row gives 31 headroom. With `n_ctx = 1,024`, 1,024 − 901 = 123.
+2. **Agreement with the architecture.** Section 2.1 (lines 121–145) repeats the `TOK-02` clause 5 conditions without change:
+   - every `ios-decision` configuration and every imported model;
+   - each configuration's own tokenizer;
+   - what gets counted: the rendered template, the real EN and PL 5-answer filters, and a `storage_char_limit` post in each language;
+   - two failure conditions: the total exceeds `n_ctx`, or a filter leaves fewer than `min_post_token_allowance` tokens for the post.
+   
+   It also matches `ENG-03` item 4. It does not conflict with the `n_ctx - 600` rule in table row 4 (1,024 − 350 = 674 ≥ 600) or with the inference repo's `AGENTS.md`. The links to `#203-gate-catalog` and `docs/specs/engine-perf-matrix.example.yaml` point to things that exist on the architecture branch.
+3. **Anchor.** The heading `### 2.1 Prompt fit is a property of each tokenizer` produces the GitHub slug `21-prompt-fit-is-a-property-of-each-tokenizer`, which matches the link on line 116. No other `###` heading in the file uses that slug.
+4. **Style and tags.** `[user requirement, 2026-12-19 UTC]` follows the header on line 7. `[verified, M-2026-12-09 section 2.2]` follows the `[verified, M-…]` pattern used in rows 2, 3 and 6. The English is plain and direct.
+
+One optional wording change, not a defect. In this repo, architecture references are written as "architecture section N" (for example `AGENTS.md:58` and `AGENTS.md:82`). Line 138 says "experiment 33.7" without that prefix. It could say "architecture experiment 33.7".</result>
+<usage><subagent_tokens>93667</subagent_tokens><tool_uses>6</tool_uses><duration_ms>32487</duration_ms></usage>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>bfcjxcz87</task-id>
+<tool-use-id>toolu_01BcGxN3LWvQT8SAWAJ1GjV8</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/9aa3efd9-ce61-4504-94a6-ead953822c38/tasks/bfcjxcz87.output</output-file>
+<status>completed</status>
+<summary>Background command "Watch architecture PR checks" completed (exit code 0)</summary>
+</task-notification>

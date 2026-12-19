@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_0123u5MqU1w9xFwV4evD9NNQ",
+  "agent_id": "a1c8ac317a80401fd",
+  "subagent_type": "general-purpose",
+  "task_description": "Review 026c approval commit",
+  "token_usage": {
+    "input_tokens": 40,
+    "cache_creation_tokens": 119431,
+    "cache_read_tokens": 1781758,
+    "output_tokens": 10875,
+    "api_call_count": 19
+  },
+  "started_at": "2026-12-19T09:57:08.66079+01:00",
+  "completed_at": "2026-12-19T09:58:43.951801+01:00"
+}

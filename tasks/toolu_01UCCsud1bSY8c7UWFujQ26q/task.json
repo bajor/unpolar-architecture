@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01UCCsud1bSY8c7UWFujQ26q",
+  "agent_id": "a43fa9130df716889",
+  "subagent_type": "general-purpose",
+  "task_description": "Review inference doc commit",
+  "token_usage": {
+    "input_tokens": 12,
+    "cache_creation_tokens": 73507,
+    "cache_read_tokens": 430939,
+    "output_tokens": 3752,
+    "api_call_count": 6
+  },
+  "started_at": "2026-12-19T09:59:31.99317+01:00",
+  "completed_at": "2026-12-19T10:00:04.428263+01:00"
+}
