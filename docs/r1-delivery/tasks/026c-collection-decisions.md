@@ -4,7 +4,10 @@ trail: A
 repository: github.com/bajor/unpolar-architecture
 depends_on: ["005"]
 owner_gate: true
-status: Planned
+status: Done
+completed_at: 2026-12-19
+completed_commit: "10c555fda9bfdda1d8f0e096c7ef7cebfeaf4e21"
+completed_ref: "https://entire.com/gh/bajor/-/trails/122/changes/unpolar-architecture/72"
 ---
 # 026c. Confirm R1 storage bounds and EN/PL starter filter defaults
 
