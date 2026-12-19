@@ -90,6 +90,7 @@ Respect R1 scope rules at all times:
    | `github.com/bajor/unpolar` | `bajor/unpolar` (must NOT be `bajor/unpolar-website`) | `../unpolar` | Product monorepo (freed in `M03`, populated in `P01`) |
    | `github.com/bajor/unpolar-website` | `bajor/unpolar-website` (renamed from `bajor/unpolar` in `M03`) | `../unpolar-website` | Public project website (GitHub Pages `https://bajor.github.io/unpolar-website/`, cards `M03`, `061b`–`061d`, `062`, `065`) |
    | `github.com/bajor/unpolar-inference` | `bajor/unpolar-inference` | `../unpolar-inference` | Decision engine (`DecisionKit`, `bench/`) and native GitHub Releases (`llamacpp-*`, `picot-*`, `vMAJOR.MINOR.0`) |
+   | `github.com/bajor/unpolar-post-training` | `bajor/unpolar-post-training` | `../unpolar-post-training` | Late-R1 weight-preserving post-training (`071c`/`071d`/`071f`: BF16 40k vocab trim, single-step `Q4_K_M`/`Q5_K_M`/`Q8_0` quantization on RunPod, Mac-side Hugging Face publication; R2/R3 fine-tuning later, `ADR-0077`) |
    | `github.com/bajor/unpolar-sites` | `bajor/unpolar-sites` | `../unpolar-sites` | Bundled R1 site plugins (`SitePlugin` contract + `x` & `instagram`) and native GitHub Releases (`unpolar-sites-v*.tgz`, `SHA256SUMS`, `release.json`) |
    | `github.com/bajor/github-workflows` | `bajor/github-workflows` | `../github-workflows` | Shared CI checks (`HYG-01` `checks/secrets.sh` & `checks/repo-hygiene.sh`, composite actions & reusable workflow, `M02`) |
    | `github.com/bajor/skills` | `bajor/skills` or `bajor/agents` | `../skills` | Generic skills source of truth |

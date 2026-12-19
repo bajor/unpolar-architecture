@@ -223,7 +223,7 @@ group. Use the installed Entire help for publication and authorization rules.
 | E | Consent, app shell and site controls end to end | 036a, 036b, 036d, 036e, 036f, 036g, 037 to 041a, 042 (043 deferred) | `github.com/bajor/unpolar-sites` (`036a`–`036g`, publishing to `github.com/bajor/unpolar-sites`); `github.com/bajor/unpolar` (`037`–`042`, pinning `@unpolar/sites` over HTTPS) |
 | F | X and Instagram extraction and pre-inference isolation | 044, 045, 045a, 050 (046 to 049 deferred) | `github.com/bajor/unpolar-sites` (`045`, releasing `v1.1.0` to `github.com/bajor/unpolar-sites`); `github.com/bajor/unpolar` (`044`, `045a`, `050`) |
 | G | Collected-data interface, deferred | 054 to 056, all deferred | `github.com/bajor/unpolar` |
-| I | Local inference, user filters, bundling and isolation | 066c, 066d, 066g, 066i, 066k, 066l, 066, 066m, 066a, 069p, 069, 067, 068, 070, 072, 071, 071b, 078, 078p, 069a, 078a, 078b, 071a, 072a, 072m, 073, 073a, 074, 075, 050b, 076, 079, 078c (066b, 066e, 066f, 066h, 066j, 077, 078d deferred) | `github.com/bajor/unpolar-inference` for 066c–078b (dual-repo publishing to `github.com/bajor/unpolar-performance` and `github.com/bajor/unpolar-inference`); `github.com/bajor/unpolar` for 071a–078c (including `072m`, `050b`) |
+| I | Local inference, user filters, bundling, post-training 4-bit `pico-t`, and isolation | 066c, 066d, 066g, 066i, 066k, 066l, 066, 066m, 066a, 069p, 069, 067, 068, 070, 072, 071, 071b, 071c, 071d, 078, 078p, 069a, 078a, 078b, 071e, 071f, 071a, 072a, 072m, 073, 073a, 074, 075, 050b, 076, 079, 078c, 071g (066b, 066e, 066f, 066h, 066j, 077, 078d deferred) | `github.com/bajor/unpolar-inference` for 066c–078b and `071e`; `github.com/bajor/unpolar-post-training` for `071c`, `071d`, `071f` ([ADR-0077](../adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md)); `github.com/bajor/unpolar` for 071a–078c and `071g` (including `072m`, `050b`) |
 | J | Imported sites, deferred | 080 to 082, with 080a and 082a, all deferred | `github.com/bajor/unpolar-sites` and `github.com/bajor/unpolar` |
 | K | iCloud sync, withdrawn | 083 to 085, all withdrawn ([ADR-0063](../adr/0063-icloud-syncs-only-collected-data.md)) | `github.com/bajor/unpolar` |
 | H | Release evidence and authorized publication | 057, 058, 060 to 065, with 061a, 061b, 061c, 061d and 062a (059 deferred; plus 017c, P17 before 063) | `github.com/bajor/unpolar` (dual-repo publishing to `github.com/bajor/unpolar-website` for `061b`, `061d`, `062`, `065`; `061c` directly in `github.com/bajor/unpolar-website`) |
@@ -292,6 +292,7 @@ Group I (github.com/bajor/unpolar-inference, after M06):
   [066a]+[066l(<-066c+P00+P00a)]+[069p(<-017a+066k+066i)]-->[069]
   [069]-->[067]-->[068]-->[070]-->[072]+[026c]-->[071]-->[071b]
   [071b]-->[078]-->[078p]-->[069a]+[017b]-->[078a]-->[078b]
+  [066a]+[071b]-->[071c]-->[071d]+[078p]+[078b]-->[071e]-->[071f]
 
 Product integration & Group H (unpolar + unpolar-website):
   [078]+[022]-->[071a]+[078b]+[039]-->[072a]-->[072m]
@@ -301,8 +302,9 @@ Product integration & Group H (unpolar + unpolar-website):
   [050b]+[076]+[026a]+[073a]-->[079]
   [057]+[058]+[060]+[079]-->[061]
   [072a]+[P16]+[041]+[045a]-->[061a]-->[061c]-->[061d]+[075]-->[061b]
+  [071f]+[071a]+[072a]+[079]+[061b]-->[071g]
   [061]+[061b]-->[062]
-  [062]-->[062a]+[P17]-->[063]   and   [079]-->[078c]-->[064]
+  [062]-->[062a]+[P17]+[071g]-->[063]   and   [079]-->[078c]-->[064]
   [063]+[025]+[078c]+[P03b]+[P03c]+[036b]+[066d]+[066g]-->[064]-->[065]
 ```
 
@@ -455,11 +457,15 @@ All three cards are deferred; see [Deferred to R2](#deferred-to-r2).
 - [072 Engine decisions, prefix session and state reuse](tasks/072-inference-port-and-state-reuse.md), in `unpolar-inference`; inline spec [072-bdd](tasks/072-bdd-inference-port-and-state-reuse.md)
 - [071 iOS default, balanced trim and local sweep](tasks/071-ios-default-derivation.md), in `unpolar-inference`; inline spec [071-bdd](tasks/071-bdd-ios-default-derivation.md)
 - [071b `pico-t` split vocab/quantization benchmark (`Q8_0`/`Q5_K_M`/`Q4_K_M`), Apache-2.0 PL+EN golden set, and HTTPS release publication](tasks/071b-picot-quantization-and-vocab-benchmark.md), in `unpolar-inference`; inline spec [071b-bdd](tasks/071b-bdd-picot-quantization-and-vocab-benchmark.md)
+- [071c Create `github.com/bajor/unpolar-post-training` repository, contract pin, and RunPod runner (ADR-0077)](tasks/071c-post-training-repository-and-runpod-runner.md), in `unpolar-post-training`; inline spec [071c-bdd](tasks/071c-bdd-post-training-repository-and-runpod-runner.md)
+- [071d Single-step BF16-to-`Q4_K_M` quantization and 40k vocab trim on RunPod (ADR-0077)](tasks/071d-bf16-vocab-trim-and-q4-quantization-runpod.md), in `unpolar-post-training`; inline spec [071d-bdd](tasks/071d-bdd-bf16-vocab-trim-and-q4-quantization-runpod.md)
 - [078 Qualifying tier of the decision-runtime spike](tasks/078-decision-runtime-qualification.md), in `unpolar-inference`; inline spec [078-bdd](tasks/078-bdd-decision-runtime-qualification.md)
 - [078p iOS real-load Jetsam & `mmap` thrashing (`ru_majflt`) qualification protocol](tasks/078p-ios-real-load-jetsam-mmap-qualification.md), in `unpolar-inference`; inline spec [078p-bdd](tasks/078p-bdd-ios-real-load-jetsam-mmap-qualification.md)
 - [069a Inference metrics history](tasks/069a-inference-metrics-history.md), in `unpolar-inference`; inline spec [069a-bdd](tasks/069a-bdd-inference-metrics-history.md)
 - [078a Measure on the floor devices and chart each metric](tasks/078a-measure-every-push.md), in `unpolar-inference`; inline spec [078a-bdd](tasks/078a-bdd-measure-every-push.md)
 - [078b Publish a DecisionKit release from every green main](tasks/078b-release-from-every-green-main.md), in `unpolar-inference`; inline spec [078b-bdd](tasks/078b-bdd-release-from-every-green-main.md)
+- [071e Qualify 4-bit `pico-t Q4_K_M` quality gates and iOS 4-bit inference on `floor-mobile` & 6 GB iPhone (ADR-0077)](tasks/071e-ios-4bit-quant-and-runtime-qualification.md), in `unpolar-inference`; inline spec [071e-bdd](tasks/071e-bdd-ios-4bit-quant-and-runtime-qualification.md)
+- [071f Publish qualified R1 `pico-t` (`Q4_K_M` + trimmed vocab) on public Hugging Face from Mac (ADR-0077)](tasks/071f-publish-r1-picot-q4-huggingface.md), in `unpolar-post-training`; inline spec [071f-bdd](tasks/071f-bdd-publish-r1-picot-q4-huggingface.md)
 - [071a Fetch, verify and bundle platform default models (MODEL-02)](tasks/071a-fetch-and-bundle-default-models.md)
 - [072a Pin the engine and serve decisions through the port](tasks/072a-pin-engine-and-serve-port.md); inline spec [072a-bdd](tasks/072a-bdd-pin-engine-and-serve-port.md)
 - [072m Persistent macOS XPC service for `macos-decision` (`BasalRuntime` + Metal)](tasks/072m-macos-persistent-xpc-inference-service.md); inline spec [072m-bdd](tasks/072m-bdd-macos-persistent-xpc-inference-service.md)
@@ -501,6 +507,7 @@ track starting with
 - [061c Website AGENTS.md and pre-push sync verification skill (`verify-website-sync`)](tasks/061c-website-agents-and-sync-verification-skill.md), in `github.com/bajor/unpolar-website`
 - [061d Polish website version (default EN with PL switch) and basal credits](tasks/061d-polish-website-and-basal-credits.md)
 - [061b Shared house style](tasks/061b-shared-house-style.md); inline spec [061b-bdd](tasks/061b-bdd-shared-house-style.md)
+- [071g Switch iOS R1 bundle to qualified 4-bit `pico-t` from Hugging Face and link it on the website (Group I late-R1 leaf before 063, ADR-0077)](tasks/071g-bundle-ios-4bit-picot-from-huggingface.md); inline spec [071g-bdd](tasks/071g-bdd-bundle-ios-4bit-picot-from-huggingface.md)
 - [062 Legal and store/beta declarations](tasks/062-legal-and-store-declarations.md); inline spec [062-bdd](tasks/062-bdd-legal-and-store-declarations.md)
 - [062a TestFlight beta metadata, What to Test notes and Beta App Review Notes](tasks/062a-store-metadata-and-review-notes.md)
 - [017c Isolated GitHub Actions release-signing runner](tasks/017c-github-actions-release-signing-runner.md)

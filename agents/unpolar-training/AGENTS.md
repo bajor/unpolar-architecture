@@ -1,8 +1,14 @@
 # AGENTS.md: github.com/bajor/unpolar-training
 
-**Deferred, 2026-12-06.** This repository is not created before the
-owner's talk in June 2027; the trim that produces the R1 iOS default runs in
-`github.com/bajor/unpolar-inference` instead (architecture ADR-0055).
+**Renamed and activated in late R1, 2026-12-19 UTC ([ADR-0077](../../docs/adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md)):**
+the canonical repository name is now **`github.com/bajor/unpolar-post-training`**,
+whose active R1+ agent instructions live in
+[agents/unpolar-post-training/AGENTS.md](../unpolar-post-training/AGENTS.md)
+(late R1 runs weight-preserving BF16 -> `Q4_K_M`/`Q5_K_M`/`Q8_0` quantization,
+40k EN+PL vocabulary trimming on `runpod.com`, and Mac-side public Hugging Face
+publication in cards `071c`/`071d`/`071f`). The R2/R3 fine-tuning and
+measurement rules below (`scrub`, `cluster`, `train`, `measure`, `CAT-01`,
+`MEAS-01`, `MEAS-03`) remain deferred to R2/R3.
 
 This repository is the open-source training framework, `local-training`
 (architecture sections 8.8, 8.10 and 8.11, ADR-0036): clustering of collected
