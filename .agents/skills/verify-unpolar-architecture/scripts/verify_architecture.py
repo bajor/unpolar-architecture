@@ -353,7 +353,7 @@ def check_specs(root: Path) -> dict[str, Any]:
                     if req not in defined_reqs:
                         errors.append(f"{rel}:{lineno}: undefined requirement ID `{req}` (not in docs/02 REQ table)")
 
-    # 4. Run executable architecture contract behavioral checks (001-bdd, 003-bdd & 017a-bdd)
+    # 4. Run executable architecture contract behavioral checks (001-bdd, 003-bdd, 017a-bdd & 026c-bdd)
     tests_dir = root / ".agents" / "skills" / "verify-unpolar-architecture" / "tests"
     if os.environ.get("UNPOLAR_ARCH_IN_A1") != "1":
         env = dict(os.environ)
@@ -363,6 +363,7 @@ def check_specs(root: Path) -> dict[str, Any]:
             ("001-bdd contract", "test_r1_delivery_contract.py", "test_r1_delivery_contract.R1DeliveryContractSpecTests"),
             ("003-bdd freshness", "test_state_freshness_contract.py", "test_state_freshness_contract.StateFreshnessContractSpecTests"),
             ("017a-bdd device-lab", "test_device_lab_readiness.py", "test_device_lab_readiness.DeviceLabReadinessSpecTests"),
+            ("026c-bdd storage-and-starters", "test_collection_decisions.py", "test_collection_decisions.CollectionDecisionsSpecTests"),
         ):
             test_file = tests_dir / fname
             if not test_file.exists():
@@ -568,6 +569,110 @@ def check_dag(root: Path) -> dict[str, Any]:
     }
 
 
+def _resolve_budget_citation(root: Path, cites: Any, *, allow_adr_0057: bool = False) -> str | None:
+    if not isinstance(cites, str) or not cites.strip():
+        return "missing or empty citation"
+    rel = cites.strip()
+    local_rel = "docs/" + rel[len("docs/architecture/") :] if rel.startswith("docs/architecture/") else rel
+    resolved = (root / local_rel).resolve()
+    meas_dir = (root / "docs" / "measurements").resolve()
+    if resolved.is_relative_to(meas_dir):
+        return None if resolved.is_file() else f"citation `{rel}` does not exist at `{local_rel}`"
+    adr_0057 = (root / "docs" / "adr" / "0057-five-seconds-per-post.md").resolve()
+    if allow_adr_0057 and resolved == adr_0057:
+        return None if resolved.is_file() else f"citation `{rel}` does not exist at `{local_rel}`"
+    return f"citation `{rel}` must resolve under `docs/measurements/`"
+
+
+def _check_budget_citations(root: Path, budgets: dict[str, Any]) -> list[str]:
+    errors: list[str] = []
+    if top_err := _resolve_budget_citation(root, budgets.get("measurement")):
+        errors.append(f"docs/specs/budgets.example.yaml: top-level `measurement` {top_err}")
+    cap_prof = budgets.get("capture_profile") or {}
+    for req_key in ("storage_char_limit", "item_text_byte_cap"):
+        if req_key not in cap_prof:
+            errors.append(f"docs/specs/budgets.example.yaml: missing required `capture_profile.{req_key}` (ADR-0067 / 026c)")
+    for key, entry in cap_prof.items():
+        if key == "version":
+            continue
+        if not isinstance(entry, dict) or not isinstance(entry.get("value"), int) or isinstance(entry.get("value"), bool):
+            errors.append(f"docs/specs/budgets.example.yaml: `capture_profile.{key}` must be a cited integer `{{value, cites}}` (ADR-0067 / 026c)")
+            continue
+        if err := _resolve_budget_citation(root, entry.get("cites")):
+            errors.append(f"docs/specs/budgets.example.yaml: `capture_profile.{key}` {err}")
+    dec_rt = budgets.get("decision_runtime") or {}
+    lat = dec_rt.get("item_latency_p95_max_ms")
+    lat_val = lat.get("value") if isinstance(lat, dict) else None
+    if not isinstance(lat_val, int) or isinstance(lat_val, bool) or _resolve_budget_citation(root, lat.get("cites"), allow_adr_0057=True):
+        errors.append("docs/specs/budgets.example.yaml: `decision_runtime.item_latency_p95_max_ms` must cite ADR-0057 or a measurement record")
+    for key, entry in dec_rt.items():
+        if key == "item_latency_p95_max_ms":
+            continue
+        if isinstance(entry, (int, float)) and not isinstance(entry, bool):
+            errors.append(f"docs/specs/budgets.example.yaml: `decision_runtime.{key}` is an uncited number")
+        elif isinstance(entry, dict) and entry.get("value") is not None and (err := _resolve_budget_citation(root, entry.get("cites"))):
+            errors.append(f"docs/specs/budgets.example.yaml: `decision_runtime.{key}` {err}")
+    feas_cites = (dec_rt.get("feasibility") or {}).get("cites") or []
+    if not feas_cites:
+        errors.append("docs/specs/budgets.example.yaml: `decision_runtime.feasibility.cites` must list measurement records")
+    for cite in feas_cites:
+        if err := _resolve_budget_citation(root, cite):
+            errors.append(f"docs/specs/budgets.example.yaml: `decision_runtime.feasibility` {err}")
+    return errors
+
+
+def _check_budgets_and_schema_walls(root: Path) -> list[str]:
+    errors: list[str] = []
+    budgets_path = root / "docs" / "specs" / "budgets.example.yaml"
+    schema_path = root / "docs" / "specs" / "secure-delivery.schema.json"
+    if not (budgets_path.exists() and schema_path.exists()):
+        return errors
+
+    budgets = ruby_load_yaml(budgets_path)
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    budgets_str = json.dumps(budgets)
+    schema_str = json.dumps(schema)
+
+    if "storage_token_limit" in budgets_str or "storage_token_limit" in schema_str:
+        errors.append("budgets/schema: retains R2-only `storage_token_limit` leak")
+    errors.extend(_check_budget_citations(root, budgets))
+
+    redaction = ((budgets.get("budgets") or {}).get("floor-mobile") or {}).get("redaction_p95_ms_per_item") or {}
+    if redaction.get("max") is not None or redaction.get("timeout_ms") is not None:
+        errors.append("docs/specs/budgets.example.yaml: R2-only `redaction_p95_ms_per_item` `max`/`timeout_ms` must remain null in R1")
+
+    cap_prof = budgets.get("capture_profile") or {}
+    bounds = {
+        k: cap_prof[k]["value"]
+        for k in ("storage_char_limit", "item_text_byte_cap")
+        if isinstance(cap_prof.get(k), dict) and isinstance(cap_prof[k].get("value"), int) and not isinstance(cap_prof[k].get("value"), bool)
+    }
+    docs09 = root / "docs" / "09-data-architecture.md"
+    if docs09.exists() and bounds:
+        d09_txt = docs09.read_text(encoding="utf-8")
+        cap_sec = d09_txt.split("## Capture window", 1)[1].split("\n## ", 1)[0] if "## Capture window" in d09_txt else ""
+        for key, val in bounds.items():
+            m = re.search(rf"\b{re.escape(key)}:\s*(\d+)\b", cap_sec)
+            if not m or int(m.group(1)) != val:
+                errors.append(f"docs/09-data-architecture.md#capture-window: `{key}` ({m.group(1) if m else 'missing'}) disagrees with budgets.example.yaml ({val})")
+
+    ds_props = schema.get("$defs", {}).get("dataset", {}).get("properties", {})
+    for key, val in bounds.items():
+        prop = ds_props.get(key) or {}
+        if prop.get("type") != "integer" or not (prop.get("minimum", 0) <= val <= prop.get("maximum", -1)):
+            errors.append(f"docs/specs/secure-delivery.schema.json: `dataset.{key}` does not permit {val}")
+
+    f_lim = budgets.get("filter_limits") or {}
+    if f_lim.get("questions_max_ios") != 3 or f_lim.get("questions_max_macos") != 9:
+        errors.append("docs/specs/budgets.example.yaml: `filter_limits.questions_max_ios`/`questions_max_macos` must equal 3/9 (ADR-0066)")
+    if "storage_window_tokens" in schema_str or "storage_tokenizer_sha256" in schema_str:
+        errors.append("docs/specs/secure-delivery.schema.json: retains retired `storage_window_tokens`/`storage_tokenizer_sha256`")
+    q_max = schema.get("$defs", {}).get("filterDefinition", {}).get("properties", {}).get("questions", {}).get("maxItems")
+    if q_max != 9:
+        errors.append(f"docs/specs/secure-delivery.schema.json: `questions.maxItems` is {q_max!r}, expected 9 (ADR-0066)")
+    return errors
+
+
 def check_r1_walls(root: Path) -> dict[str, Any]:
     errors: list[str] = []
     tasks = parse_tasks_dir(root / "docs" / "r1-delivery" / "tasks")
@@ -606,26 +711,8 @@ def check_r1_walls(root: Path) -> dict[str, Any]:
             if "LANG=swift" in steps_txt and runs_on == "ubuntu-latest":
                 errors.append(f"docs/specs/nightly.example.yml: Swift job `{jid}` cannot run on ubuntu-latest")
 
-    # 2. budgets.example.yaml & secure-delivery.schema.json alignment (ADR-0066 & ADR-0067)
-    budgets_path = root / "docs" / "specs" / "budgets.example.yaml"
-    schema_path = root / "docs" / "specs" / "secure-delivery.schema.json"
-    if budgets_path.exists() and schema_path.exists():
-        budgets = ruby_load_yaml(budgets_path)
-        schema = json.loads(schema_path.read_text(encoding="utf-8"))
-        cap_prof = budgets.get("capture_profile", {})
-        char_lim = (cap_prof.get("storage_char_limit") or {}).get("value")
-        byte_cap = (cap_prof.get("item_text_byte_cap") or {}).get("value")
-        if char_lim is None or byte_cap is None:
-            errors.append("docs/specs/budgets.example.yaml: `storage_char_limit` or `item_text_byte_cap` is null (must be locked per ADR-0067)")
-        f_lim = budgets.get("filter_limits", {})
-        if f_lim.get("questions_max_ios") != 3 or f_lim.get("questions_max_macos") != 9:
-            errors.append("docs/specs/budgets.example.yaml: `filter_limits.questions_max_ios`/`questions_max_macos` must equal 3/9 (ADR-0066)")
-        schema_str = json.dumps(schema)
-        if "storage_window_tokens" in schema_str or "storage_tokenizer_sha256" in schema_str:
-            errors.append("docs/specs/secure-delivery.schema.json: retains retired `storage_window_tokens`/`storage_tokenizer_sha256`")
-        q_max = schema.get("$defs", {}).get("filterDefinition", {}).get("properties", {}).get("questions", {}).get("maxItems")
-        if q_max != 9:
-            errors.append(f"docs/specs/secure-delivery.schema.json: `questions.maxItems` is {q_max!r}, expected 9 (ADR-0066)")
+    # 2. budgets.example.yaml, docs/09 capture window & secure-delivery.schema.json alignment (ADR-0066, ADR-0067, 026c)
+    errors.extend(_check_budgets_and_schema_walls(root))
 
     # 3. modules.example.yaml disjoint path ownership
     modules_path = root / "docs" / "specs" / "modules.example.yaml"

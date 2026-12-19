@@ -38,6 +38,16 @@
   (`DeviceLabReadinessDeviceTests`: `B1 @device` live preflight and `B4 @device`
   kernel `ledger_phys_footprint_peak` collection with unchanged privileges) run
   separately on the lab Mac via `UNPOLAR_RUN_DEVICE_TESTS=1`.
+- **R1 storage bounds and EN/PL starter filter defaults (`026c-bdd`):** when
+  `tests/test_collection_decisions.py` is present, `specs` runs the `@task-026c`
+  behavioral and architecture checks (`CollectionDecisionsSpecTests`: `B1`–`B3`,
+  `A2`) verifying `storage_char_limit` (`1200`) / `item_text_byte_cap` (`2400`)
+  agreement and `M-2026-12-09` citation across `budgets.example.yaml`,
+  `docs/09-data-architecture.md`, and `secure-delivery.schema.json`, all 3
+  EN/PL starter filter templates in `docs/30-inference-placement.md` (`30.7`),
+  zero R2-only leaks (`storage_token_limit`, non-null R1 redaction budgets),
+  and resolving citations for every recorded R1 bound (`A1` runs full
+  `verify_architecture.py all` via `CollectionDecisionsDocsGateTests`).
 
 ## How to get to it (user POV)
 

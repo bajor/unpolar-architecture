@@ -15,9 +15,12 @@
   remain `Deferred` to R2+.
 - **Gate & budget synchronization (`docs/20-enforcement.md` & `docs/specs/`):**
   every active R1 gate matches its definition, `budgets.example.yaml` preserves
-  `questions_max_ios: 3` / `questions_max_macos: 9` and `storage_char_limit: 1200`,
-  and `secure-delivery.schema.json` drops retired tokenizer fields while enforcing
-  `maxItems: 9`.
+  `questions_max_ios: 3` / `questions_max_macos: 9` and cited `storage_char_limit: 1200` /
+  `item_text_byte_cap: 2400` agreeing with `docs/09-data-architecture.md#capture-window`
+  and permitted by `secure-delivery.schema.json` (with zero `storage_token_limit`
+  or non-null R1 redaction-budget leaks and valid measurement/ADR-0057 citations
+  per `026c-bdd`), and `secure-delivery.schema.json` drops retired tokenizer
+  fields while enforcing `maxItems: 9`.
 - **Disjoint module ownership (`modules.example.yaml`):** no module path prefix
   overlaps another module's owned tree.
 - **Anchor retirement hygiene:** active docs (`AGENTS.md`, `SKILL.md`,
