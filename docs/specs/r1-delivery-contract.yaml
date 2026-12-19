@@ -822,7 +822,7 @@ open_decisions_and_gates:
   - id: OD-071
     owner_card: "071"
     kind: measurement_gate
-    summary: Produce balanced EN/PL pico-t trim, record exact merge count/bytes/digest (<= 572 MiB), and pass 071b quantization/vocab benchmark gates (ADR-0072).
+    summary: Derive balanced EN/PL pico-t trim locally (<= 572 MiB), run 071b split vocab/quant benchmark on committed Apache-2.0 200-300 PL+EN dataset (hard tokenizer gates vs 248k pico + hard quant gates vs pico-t Q8_0), confirm vocab-trim drift, and publish the winning pico-t release (ADR-0072).
   - id: OD-078
     owner_card: "078"
     kind: measurement_gate
