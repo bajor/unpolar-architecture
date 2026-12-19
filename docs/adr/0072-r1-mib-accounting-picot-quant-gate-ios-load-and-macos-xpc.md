@@ -93,28 +93,41 @@ explicitly scoped to **R2** (post-June 2027).
 
 ### 2. Add `pico-t` quantization & vocabulary benchmark harness (`071b`)
 
+**[amended 2026-12-19 UTC — owner decisions 1A, 2A, 3B]**
+
 - `DecisionKit` (`github.com/bajor/unpolar-inference`, card
   [071b](../r1-delivery/tasks/071b-picot-quantization-and-vocab-benchmark.md))
   ships a reproducible CLI and test harness (`decisions benchmark-quant`) that
-  evaluates `pico-t` quantized variants (**`Q8_0`**, **`Q5_K_M`**,
-  **`Q4_K_M`**) against the macOS `basal-omni-pico` (`Q8_0`) reference on a
-  bilingual PL/EN golden evaluation set conforming to
-  [picot-benchmark-golden.schema.json](../specs/picot-benchmark-golden.schema.json)
-  (deterministic synthetic PL/EN fixture scaffold checked into git; real
-  200–300 post evaluation set dropped at `bench/fixtures/picot-golden-pl-en.jsonl`).
-- The harness exports JSON and Markdown tables containing:
-  - **Calibration:** 10-bin Expected Calibration Error (`ECE`, `delta_ece` vs.
-    macOS `Q8_0` reference) and Brier score.
-  - **Policy impact:** `FilterGate.covers` Decision Flip Rate at thresholds
-    `0.5`, `0.7`, and `0.85`, plus `p95` absolute probability drift.
-  - **Polish vocabulary trimming impact:** Token Inflation Ratio
-    (`tokens(pico-t) / tokens(pico)`) and UTF-8 byte-fallback rate on Polish
-    samples.
-- **Pass/fail gates enforced in code:**
-  - Decision Flip Rate at `0.7`: `<= 2.0%` (`0.02`)
-  - Calibration drift (`Delta ECE`): `<= 0.02`
-  - Polish Token Inflation Ratio: `<= 1.15x`
-  - Polish UTF-8 Byte-Fallback Rate: `<= 5.0%` (`0.05`)
+  runs on an author-written Apache-2.0 bilingual PL+EN golden evaluation set
+  (`200–300` realistic posts with Polish diacritics, slang, and punctuation,
+  committed directly in `github.com/bajor/unpolar-inference` at
+  `bench/fixtures/picot-golden-pl-en.jsonl`, `LIC-01`-clean and reproducible in
+  CI — **Option B**, alongside a fast unit-test synthetic scaffold at
+  `bench/fixtures/picot-golden-synthetic-pl-en.jsonl`) conforming to
+  [picot-benchmark-golden.schema.json](../specs/picot-benchmark-golden.schema.json).
+- **Two separated references (Option A — never conflate vocab trim with
+  quantization):**
+  1. **Vocab-trim drift (`pico-t Q8_0` 40k vs. macOS `basal-omni-pico Q8_0`
+     248k):** `071b` is the **single authoritative owner** of the hard tokenizer
+     gates (`pl_token_inflation_ratio <= 1.15x` and
+     `pl_byte_fallback_rate <= 5.0%`), while calibration and policy drift
+     (`ece_10_bin`, `delta_ece`, `brier_score`, `FilterGate.covers` Decision
+     Flip Rate at `0.5`/`0.7`/`0.85`, and `p95` absolute probability drift) are
+     measured and reported for the owner's post-measurement `071`/`071b`
+     acceptance decision without a pre-guessed flip/ECE gate.
+  2. **Quantization drift (`pico-t Q5_K_M` / `pico-t Q4_K_M` 40k vs. `pico-t
+     Q8_0` 40k on the identical 40k tokenizer):** hard quantization gates
+     enforced in code:
+     - Quantization Decision Flip Rate at `0.7`: `<= 2.0%` (`0.02`)
+     - Quantization calibration drift (`Delta ECE`): `<= 0.02`
+     (Optional diagnostic combined drift vs. 248k `pico` may be reported for
+     visibility only and never gates `quantization_gates_passed`.)
+- **Post-benchmark publication (Option A):** card `071` builds and validates
+  the local balanced EN/PL sweep (using `33.7` as a fast local filter); immutable
+  GitHub Release publication of the single winning `pico-t` variant (`Q8_0` or
+  `Q5_K_M`) under tag `picot-<base-rev>-<recipe-short-sha>-r1` moves to `071b`
+  after the authoritative benchmark passes and the owner signs off, eliminating
+  pre-benchmark junk tags before `078` and `071a` consume the release.
 - Keeps `DecisionKit` training-free (`ADR-0055`) and keeps `DecisionEngine` /
   `ModelAdmission` policy-free (`FilterGate` flip metrics execute only inside
   the benchmark harness).
