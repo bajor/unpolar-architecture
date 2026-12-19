@@ -1,0 +1,5 @@
+/ipad-review-import /Users/m/Library/Mobile\ Documents/com~apple~CloudDocs/iPad\ Review/2026-12-19-0826-026c-owner-gate.pdf
+
+---
+
+potem jak zrobisz te zmiany to merge to main push
