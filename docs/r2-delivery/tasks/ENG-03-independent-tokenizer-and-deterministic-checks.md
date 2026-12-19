@@ -70,6 +70,12 @@ deterministic model-tokenizer compatibility verification (`TOK-02`, extending
      diacritic/special-token ID match plus 1–3 deterministic fixture forward
      passes invoked by `decisions qualify` and `OnDeviceQualificationProbe` to
      catch mismatched same-`vocab_size` tokenizers on metadata-free weights.
+4. **[user requirement, 2026-12-19 UTC, card `026c`]** Implement the
+   prompt-fit validator of `TOK-02` clause 5
+   ([gate catalog](../../20-enforcement.md#203-gate-catalog)) in
+   `cargo xtask check-config`, `decisions qualify` and
+   `OnDeviceQualificationProbe`, for every `ios-decision` configuration and
+   every imported model.
 
 ## Verification and acceptance
 
@@ -81,7 +87,9 @@ deterministic model-tokenizer compatibility verification (`TOK-02`, extending
   - swapped same-`vocab_size` tokenizer on metadata-free weights -> Tier 3 reject;
   - corrupted `.uvocab` v1 header/CRC or truncated table -> fail-closed reject (zero panic/UB);
   - streaming `.uvocab` compile of 248k-token `pico` GGUF/`tokenizer.json` exceeds `16 MiB` working heap -> test fail;
-  - double vocab allocation in `ios-decision` memory test -> `TOK-02` / `PERF-01` fail.
+  - double vocab allocation in `ios-decision` memory test -> `TOK-02` / `PERF-01` fail;
+  - a tokenizer whose PL 5-answer filter plus 1,200-character PL post exceeds
+    `n_ctx` in an `ios-decision` configuration -> `TOK-02` clause 5 fail.
 - `TOK-01` passes `100%` identical token IDs against Hugging Face reference
   across `pico`, `pico-t`, and reference R2 BYOM tokenizers (BPE, Unigram, WordPiece),
   and fuzzing/property tests over `.uvocab` v1 binary parsing and streaming

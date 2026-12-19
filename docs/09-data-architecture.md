@@ -130,7 +130,10 @@ byte limits (`storage_char_limit`, `item_text_byte_cap`) instead of a
 standalone capture tokenizer (retiring experiment 33.5 and removing the
 `docs/09` vs `docs/30` tokenizer conflict). In R1 inference, `DecisionKit`
 cuts extracted state text to the profile's character/byte window
-(`storage_char_limit: 1200`, `item_text_byte_cap: 2400`) and, only when dense
+(`storage_char_limit: 1200`, `item_text_byte_cap: 2400`; **[user requirement,
+2026-12-19 UTC]** the owner confirmed both values unchanged in card `026c`,
+citing [M-2026-12-09](measurements/2026-12-09-review-measurements/index.md))
+and, only when dense
 non-EN/PL Unicode (such as CJK or emoji sequences) exceeds remaining `n_ctx`
 room, deterministically caps rendered state tokens to fit the active model's
 `n_ctx`. When R2 Free opt-in collection ships (`ADR-0071`), capture redacts first
