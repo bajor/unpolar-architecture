@@ -31,8 +31,9 @@ status: Planned
    tokens (`ąćęłńóśźżĄĆĘŁŃÓŚŹŻ`) restricted to tokens whose letters belong
    strictly to the EN/PL alphabet ([ADR-0053](../../adr/0053-english-and-polish-filters.md),
    bounded by an explicit deterministic quota sweep — e.g. `4k/6k/8k/10k`
-   verified simultaneously against EN+PL `33.7` token fit and `MODEL-05` corpus
-   divergence — so foreign `ó` tokens from Spanish/Vietnamese do not crowd out
+   verified simultaneously against EN+PL `33.7` token fit, `MODEL-05` corpus
+   divergence, and `071b`'s `<= 1.15x` Polish token-inflation / `<= 5%`
+   byte-fallback gate — so foreign `ó` tokens from Spanish/Vietnamese do not crowd out
    Polish/English ASCII subwords) plus parent BPE merge closure,
    and fill the remaining budget up to 40,000 tokens in merge-rank order with
    ASCII/Latin English subwords and parent merges (`<= 572 MiB` cap, [ADR-0072](../../adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md), zero
@@ -52,8 +53,15 @@ status: Planned
    length from the global-rank `M-2026-11-24` baseline of 39,433 merges /
    575,619,136 bytes), re-run the `33.7` Polish/English token-fit check on the
    balanced tokenizer, and re-run task 068's TOK-01 parity check on `pico-t`.
-   (The measured global-rank `pico-t` stays the documented fallback if balanced
-   trim degrades corpus divergence.)
+   **[user requirement, 2026-12-19 UTC, Option A]** There is no automatic
+   fallback to the global-rank `pico-t` (`1.47x` Polish token inflation in
+   `M-2026-12-09`, which fails `071b`'s `<= 1.15x` gate): if no sweep point
+   passes EN+PL `33.7` fit, the owner's `MODEL-05` corpus divergence threshold,
+   `<= 1.15x` Polish token inflation, and `<= 5%` Polish byte-fallback
+   simultaneously, record the full sweep table (token inflation, byte-fallback,
+   `33.7` EN/PL fit, and `MODEL-05` divergence for every tested quota) and
+   `STOP` for an owner decision before publishing `pico-t` or advancing to
+   `078`.
 3. Report two MODEL-05 numbers with the artifact: the difference on identical
    token pieces, which must be within tolerance, and the divergence over the
    fixture corpus as each model tokenizes it, which is measured here first and
@@ -92,7 +100,16 @@ earlier 0.320 (Polish) / 0.384 (English) global-rank baseline.
 
 ## Stop conditions
 
-Do not present the corpus divergence as within tolerance, and do not train anything here. If the artifact misses the required mobile floor (`iPad Air M3`, ADR-0065) budgets, stop: a distilled student needs a product-owner decision.
+Do not present the corpus divergence as within tolerance, do not train anything
+here, and do not fall back automatically to the global-rank `pico-t` or loosen
+`071b`'s `<= 1.15x` Polish token-inflation / `<= 5%` byte-fallback gates. If no
+deterministic sweep point passes EN+PL `33.7` fit, `MODEL-05` corpus divergence,
+`<= 1.15x` Polish inflation, and `<= 5%` Polish byte-fallback simultaneously,
+write the full sweep table (inflation, byte-fallback, `33.7` fit, and `MODEL-05`
+divergence for every tested quota) and `STOP` for an owner decision before
+advancing to `078` (matching `071b`'s stop condition). If the artifact misses
+the required mobile floor (`iPad Air M3`, ADR-0065) budgets, stop: a distilled
+student needs a product-owner decision.
 
 ## Acceptance
 
