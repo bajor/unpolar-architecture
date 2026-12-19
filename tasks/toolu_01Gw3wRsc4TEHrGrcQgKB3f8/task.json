@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01Gw3wRsc4TEHrGrcQgKB3f8",
+  "agent_id": "a821ea0d4dbc7c1c8",
+  "subagent_type": "general-purpose",
+  "task_description": "Review 026c Done commit",
+  "token_usage": {
+    "input_tokens": 20,
+    "cache_creation_tokens": 77304,
+    "cache_read_tokens": 782655,
+    "output_tokens": 4806,
+    "api_call_count": 10
+  },
+  "started_at": "2026-12-19T10:08:35.267225+01:00",
+  "completed_at": "2026-12-19T10:09:22.495577+01:00"
+}

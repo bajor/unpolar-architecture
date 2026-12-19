@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01H25DQ5T5QcpFb5vc2phqtP",
+  "agent_id": "ab16fac8291be21ae",
+  "subagent_type": "general-purpose",
+  "task_description": "Review perf site commit",
+  "token_usage": {
+    "input_tokens": 36,
+    "cache_creation_tokens": 128597,
+    "cache_read_tokens": 1594226,
+    "output_tokens": 12260,
+    "api_call_count": 17
+  },
+  "started_at": "2026-12-19T10:07:20.148465+01:00",
+  "completed_at": "2026-12-19T10:09:04.756541+01:00"
+}

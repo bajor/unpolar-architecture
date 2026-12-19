@@ -1,0 +1,101 @@
+<task-notification>
+<task-id>ab16fac8291be21ae</task-id>
+<tool-use-id>toolu_01H25DQ5T5QcpFb5vc2phqtP</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/9aa3efd9-ce61-4504-94a6-ead953822c38/tasks/ab16fac8291be21ae.output</output-file>
+<status>completed</status>
+<summary>Agent "Review perf site commit" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>**VERDICT: FAIL.** I found 6 defects. Every number in the commit matches its source at 10c555f: the 2.2 table, 350/901/123/31/1,076, 588 vs 424, 551/374 = 1.47×, 1.15×, 572 MiB and 255 codes. The defects are in wording and claims, not numbers.
+
+1. **src/optymalizacje.html:46.** The text says `required` covers "floor iPad, floor iPhone, floor Mac". Section 29.5.1 and ADR-0065 make only one mobile floor required. The second mobile device is `optional` (`floor-mobile-second`). Fix: "`required` (własne urządzenie: jedno mobilne floor, iPad albo iPhone, oraz floor Mac)". Also replace "wynajęty pod RunPod" with "`linux-cuda` na wynajętym podzie RunPod", because the current phrase reads as "rented for RunPod".
+
+2. **src/model.html:140-141.** "Tokeny z `ó` … wypierały polskie" does not match section 8.10, which says foreign `ó` tokens crowd out "Polish/English ASCII subwords". The "Skutek:" link to 1.47× is a causal claim the architecture does not make. It also conflicts with the rank explanation already on the page at lines 121-123, which is tagged `założenie`. Fix: "wypierały polskie i angielskie kawałki słów ASCII &lt;span class=\"tag\"&gt;założenie&lt;/span&gt;" and drop "Skutek:".
+
+3. **src/model.html:318 (existing line, now outdated).** "z równym budżetem na polskie znaki diakrytyczne" contradicts the new section 3a and section 8.10. The rule is an explicit Polish quota picked by card 071, with English subwords filling the rest. Fix: "z jawnym limitem (quota) polskich tokenów z diakrytykami, liczba z karty 071".
+
+4. **src/kontekst.html, "Dlaczego 1 200" paragraph.** "1 000 znaków marnuje około 90 tokenów bez zysku" has no source in card 026c. It also contradicts the warning right after it, which treats headroom as protection against tokenizer changes. Fix: "1 000 znaków daje 214 tokenów zapasu, ale ucina 200 znaków posta więcej". Tag it `zmierzone` and link M-2026-12-09, table 2.2.
+
+5. **src/kontekst.html, warning paragraph.** The text lists the rebalanced trim of card 071 and then says "Dlatego od R2 … walidator". The 071 trim ships in R1, and R1 covers it through 071's own 33.7 fit check in the sweep. Fix: add "(w R1 przycięcie z karty 071 sprawdza ponowny pomiar 33.7 w tej karcie)".
+
+6. **src/kontekst.html:92, a changed line.** "z pięciu odpowiedziami" is wrong Polish. Fix: "z pięcioma odpowiedziami".
+
+One minor point: "karta 074, B20" links to `074-filter-editor-and-try-it.md`, but B20 is defined in `074-bdd-filter-editor-and-try-it.md`. Point the link there.</result>
+<usage><subagent_tokens>121535</subagent_tokens><tool_uses>15</tool_uses><duration_ms>104665</duration_ms></usage>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>a821ea0d4dbc7c1c8</task-id>
+<tool-use-id>toolu_01Gw3wRsc4TEHrGrcQgKB3f8</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/9aa3efd9-ce61-4504-94a6-ead953822c38/tasks/a821ea0d4dbc7c1c8.output</output-file>
+<status>completed</status>
+<summary>Agent "Review 026c Done commit" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>**Wynik: 1 defekt.** Punkty (1)–(4) przechodzą, a nieaktualny jest tylko jeden fragment z punktu (5).
+
+**Co sprawdziłem i się zgadza:**
+1. `10c555fda9bf…` jest na `origin/main` i to commit z zatwierdzeniem 026c („record owner approval of 026c…”). Frontmatter karty powtarza wzorzec z `75f40c3`.
+2. `next_ticket.py --check` daje Done 45, Planned 75, Merged 98, Deferred 61 i Withdrawn 16, czyli to samo co HANDOFF.
+3. `--critical-path --json` zwraca jako gotowe `008`, `069p`, `036g` i `036b`, w tej kolejności. Flagi `owner_gate` się zgadzają, a `008` rzeczywiście synchronizuje `architecture.lock.json` (krok 1 karty 008).
+4. Wszystkie wartości są zgodne z kartą 026c: `1200`/`2400`, `300`/`2–5`/`60`/`600`, próg 0.8, szablony, kształt reguły quota i „numer wybiera 071”. Fallback w kroku 2 karty 071, bramka `&lt;= 1.15x` w 071b i 551/374 wyliczone z sekcji 2.2 M-2026-12-09 (901−350, 605−231) też się zgadzają.
+5. Usunięcie punktu o `refresh-limits` było słuszne. `283b03b` jest przodkiem `0927bb5`, a `575898f` na `main` w unpolar-performance odświeża już do `0927bb5`.
+
+**Defekt:**
+- `docs/r1-delivery/HANDOFF.md:26` mówi „`github.com/bajor/unpolar-performance` refreshed to `10c555f`”, jakby to już było zrobione. `main` w unpolar-performance stoi na `575898f` (odświeżone do `0927bb5`), a PR do `10c555f` nie jest ani otwarty, ani zmergowany. Po usunięciu starego punktu „Unfinished Work” nie ma też żadnego wpisu, że ta praca czeka.
+  **Fix:** w linii 26 zmienić czas przeszły na „refresh to `10c555f` pending in a separate change”. Do „Unfinished Work” dodać punkt: „`refresh-limits` pending in `github.com/bajor/unpolar-performance` to `10c555f` (storage window, refusal info button, quota rule); run strict `verify_performance_sync.py all` on `main` after it lands.” Alternatywa: zmergować ten commit dopiero po zmergowaniu odświeżenia w unpolar-performance.
+
+**Drobiazg do decyzji:** `HANDOFF.md:31` pisze „measures 1.47x”, a karta 026c mówi „derived from M-2026-12-09 section 2.2”. Spójniejsze byłoby „derived 1.47x”.</result>
+<usage><subagent_tokens>97706</subagent_tokens><tool_uses>11</tool_uses><duration_ms>47278</duration_ms></usage>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>bfsgvqg0w</task-id>
+<tool-use-id>toolu_01BqpWvP2gGcY4Tg3zQ61YG5</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/9aa3efd9-ce61-4504-94a6-ead953822c38/tasks/bfsgvqg0w.output</output-file>
+<status>completed</status>
+<summary>Background command "Watch inference PR checks" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>ab16fac8291be21ae</task-id>
+<tool-use-id>toolu_01V3742dMkaVsRDBvbcXnNUd</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/9aa3efd9-ce61-4504-94a6-ead953822c38/tasks/ab16fac8291be21ae.output</output-file>
+<status>completed</status>
+<summary>Agent "Review perf site commit" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>**VERDICT: PASS.** All six defects and the B20 link are fixed in 2265c5f, and the numbers still match their sources at 10c555f.
+
+- **Device pool (`src/optymalizacje.html:46-47`):** `required` now names one mobile floor device, iPad or iPhone, plus the floor Mac. The RunPod phrase now says `linux-cuda` runs on a rented RunPod pod.
+- **Crowding-out claim (`src/model.html:141`):** it now says Polish and English ASCII subwords, is tagged `założenie`, and no longer says "Skutek:".
+- **Pico-t trim rule (`src/model.html:318`):** "równym budżetem" is replaced by an explicit quota whose number comes from card 071.
+- **1,000-character window (`src/kontekst.html`):** it now says 214 tokens of headroom and 200 more characters cut, tagged `zmierzone` and linked to table 2.2.
+- **R1 coverage:** a note says card 071's re-measurement of 33.7 checks the rebalanced trim in R1.
+- **Grammar:** "z pięcioma odpowiedziami" is corrected.
+- **B20 link:** it now points to `074-bdd-filter-editor-and-try-it.md`.
+
+One small cleanup remains at `src/model.html:318`. The sentence "…EN/PL, liczba z karty 071, (ADR-0053, z jawnym limitem przeciw obcym tokenom…" has a stray comma before the parenthesis and says "z jawnym limitem" twice. Fix: "…EN/PL (liczba z karty 071; ADR-0053, przeciw obcym tokenom typu `ó`)".</result>
+<usage><subagent_tokens>129346</subagent_tokens><tool_uses>16</tool_uses><duration_ms>133371</duration_ms></usage>
+</task-notification>
+
+---
+
+continue 026c owner-gate delivery: merge perf change after CI, then publish and merge PR2
+
+---
+
+<task-notification>
+<task-id>b4fp1upgz</task-id>
+<tool-use-id>toolu_01Y1kTuPPP6Wq8MFnn4NXaVc</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/9aa3efd9-ce61-4504-94a6-ead953822c38/tasks/b4fp1upgz.output</output-file>
+<status>completed</status>
+<summary>Background command "Watch perf PR checks" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+continue
