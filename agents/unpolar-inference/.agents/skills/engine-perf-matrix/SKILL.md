@@ -1,6 +1,6 @@
 ---
 name: engine-perf-matrix
-description: Use before pushing any R2 change in unpolar-inference that touches an engine path listed by gate PERF-13 (architecture section 20.3). Builds every profile, runs every engine configuration on its device from the pool, compares each with its own baseline and blocks the push when any required configuration regresses (PERF-13). Never edits budgets, tolerances or baselines.
+description: Use before pushing any R2 change in unpolar-inference that touches an engine path listed by gate PERF-13 (architecture section 20.3). Builds every profile, runs every engine configuration per declared language (en, pl, ...) with its tokenizer against its profile/workload limits on its device from the pool, compares each (configuration x language) row with its own baseline and blocks the push when any required row regresses or breaches a config limit (PERF-13). Never edits budgets, tolerances or baselines.
 ---
 
 # engine-perf-matrix (draft)
@@ -12,14 +12,17 @@ skill; until they exist, report each step as "not available".
 
 ## Terms
 
-- **Configuration:** one profile, backend, tokenizer engine, model and
-  device from `engine-perf-matrix.yaml`, for example
-  `ios-decision/ggml-cpu-accelerate/bpe/pico-t/floor-mobile`.
-- **Baseline:** the last passing `main` record of the same configuration
-  (and the same GPU type on a GPU). Never another configuration's record.
-- **`run`:** `required` (owned device; a run must exist and a regression
-  fails), `optional` (recorded and reported, never blocking), `build-only`
-  (no device in the pool).
+- **Configuration:** one profile, backend, tokenizer engine, model, declared
+  languages (`en`, `pl`, ...) and device from `engine-perf-matrix.yaml`, for
+  example `ios-decision/ggml-cpu-accelerate/bpe/pico-t/floor-mobile`, tested
+  against that profile's limits (`n_ctx`, `storage_char_limit`,
+  `min_post_token_allowance`, `item_latency_p95_max_ms`, `engine_peak_mib`).
+- **Baseline:** the last passing `main` record of the same
+  `(configuration × language)` row (and the same GPU type on a GPU). Never
+  another configuration's or language's record.
+- **`run`:** `required` (owned device; a run must exist per declared language
+  and a regression or config-limit breach fails), `optional` (recorded and
+  reported per language, never blocking), `build-only` (no device in the pool).
 
 ## Steps
 
@@ -39,40 +42,43 @@ skill; until they exist, report each step as "not available".
    `cargo xtask verify-artifact` for every profile (BUILD-01). A failed
    build fails the skill.
 5. **Measure.** Run `cargo xtask perf-matrix run`. It measures every
-   configuration with a device under the section 29.8 protocol and writes
-   one HIST-01 entry per configuration.
-6. **Compare.** Run `cargo xtask perf-matrix compare`. Every configuration
-   is compared with its own baseline only.
-7. **Decide.** The change passes only when every `required` configuration
-   was measured and is `pass`. A `regressed`, `over-budget`, `missing`,
-   `no-baseline` or `no-tolerance` row of a `required` configuration fails
-   it: fix the change and measure again. An `optional` row's regression is
-   reported with its delta and does not block. The failing records stay in
-   the history.
+   configuration with a device **per declared language (`en`, `pl`, ...)**
+   with that configuration's tokenizer and profile limits under the section
+   29.8 protocol and writes one HIST-01 entry per `(configuration × language)`.
+6. **Compare.** Run `cargo xtask perf-matrix compare`. Every
+   `(configuration × language)` row is compared with its own baseline only and
+   checked against its profile's caps and prompt-fit limits.
+7. **Decide.** The change passes only when every `required`
+   `(configuration × language)` row was measured and is `pass`. A `regressed`,
+   `over-budget`, `missing`, `no-baseline` or `no-tolerance` row of a
+   `required` entry fails it: fix the change and measure again. An `optional`
+   row's regression is reported with its delta and does not block. The failing
+   records stay in the history.
 
 ## Report
 
-Paste this table into the final message, one row per configuration:
+Paste this table into the final message, one row per `(configuration × language)`:
 
-| Configuration | Run | Device | Latency p95 | Load | Engine peak | MODEL-05 | Baseline | Delta | Verdict |
-|---|---|---|---|---|---|---|---|---|---|
-| `<id>` | `required` / `optional` | measured device | ms | ms | MiB | max prob diff | commit | % per metric | `pass` / `regressed` / `over-budget` / `missing` / `no-baseline` / `no-tolerance` / `reported` / `not measured` |
+| Configuration | Lang | Run | Device | Prefill p95 | Latency p95 | Post tok / fit | Load | Engine peak | MODEL-05 | Baseline | Delta | Verdict |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `<id>` | `en` / `pl` | `required` / `optional` | measured device | ms | ms | tokens / headroom | ms | MiB | max prob diff | commit | % per metric | `pass` / `regressed` / `over-budget` / `missing` / `no-baseline` / `no-tolerance` / `reported` / `not measured` |
 
 Below it, list the `build-only` and unrun `optional` configurations as
 "not measured", with the reason.
 
 ## Never
 
-- Average, sum or pick the best of several configurations. Each one passes
-  or fails on its own.
-- Compare a configuration with another configuration's baseline, or a GPU
+- Average, sum or pick the best of several configurations or languages (for
+  example, averaging English and Polish). Each `(configuration × language)`
+  row passes or fails on its own.
+- Compare a row with another configuration's or language's baseline, or a GPU
   run with a baseline from another GPU type.
-- Change a budget, `max_regression_pct`, the MODEL-05 tolerance or a
-  baseline to make a configuration pass. Report the conflict instead.
+- Change a budget, `max_regression_pct`, the MODEL-05 tolerance or a baseline
+  to make a configuration pass. Report the conflict instead.
 - Report a `build-only` or unrun configuration as passing.
 
 ## Acceptance
 
-Every configuration has a row; every `required` configuration was measured
-and passed; every `optional` regression is reported with its delta; the
-HIST-01 entries exist for the measured commit.
+Every `(configuration × language)` has a row; every `required` row was
+measured and passed; every `optional` regression is reported with its delta;
+the HIST-01 entries exist for the measured commit.

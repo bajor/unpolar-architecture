@@ -56,6 +56,11 @@ Every behavioral check carries `@task-071`; B1 to B3 also carry `@REQ-ONE-TRAINI
   byte-identical verified files including `basal.json`, `tokenizer.json`,
   `chat_template.jinja`, and `CALIBRATION*.json` and fails immediately on a
   1-byte checksum mismatch (`ADR-0067`).
+- **B7.** Given a quota-sweep fixture where no quota point simultaneously
+  passes `33.7` EN+PL fit, `<= 1.15x` Polish token inflation, and `<= 5%`
+  Polish byte-fallback, when `decisions derive` evaluates the sweep, then it
+  writes the full sweep table and stops with a non-zero exit instead of
+  falling back automatically to global-rank `pico-t` (Option A, 2026-12-19).
 
 ## Architecture checks
 
@@ -75,11 +80,13 @@ On disposable branches:
 - Label the corpus divergence as within tolerance: B4 fails.
 - Add a dataset or gold-answer field to the `decisions derive` /
   `DecisionContract` derivation input or record: A2 fails.
+- Silently fall back to global-rank `pico-t` when no quota-sweep point passes
+  `33.7`, `<= 1.15x` Polish inflation, and `<= 5%` byte-fallback: B7 fails.
 
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B6, A1, A2 and the deviations above. Deriving and publishing real `pico-t`
+B7, A1, A2 and the deviations above. Deriving and publishing real `pico-t`
 uses stock `pico` weights (`<= 572 MiB`, 40,000 balanced EN/PL tokens,
 intentionally differing in merge count and GGUF header byte length from the
 global-rank `M-2026-11-24` 39,433-merge baseline); its digests, `33.7` fit

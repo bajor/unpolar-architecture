@@ -260,9 +260,11 @@ of R2 ([ADR-0073](../adr/0073-r1-informational-perf-regressions-and-ipad-only-pe
 
 - [PERF-R2-01 Enforce merge-blocking performance regressions in `PERF-09` and `perf-check`](tasks/PERF-R2-01-blocking-regression-gate.md)
 - [PERF-R2-02 Engine configuration matrix, device pool and the `engine-perf-matrix` skill (PERF-13)](tasks/PERF-R2-02-engine-configuration-performance-matrix.md)
-  **[user requirement, 2026-12-18 UTC]**: after an engine change, every
-  configuration of every platform in the device pool is measured against
-  its own baseline, and none may regress
+  **[user requirement, 2026-12-18 UTC; extended 2026-12-19 UTC]**: after an
+  engine change, every `(configuration × language)` row (`en`, `pl`, ...) of
+  every platform in the device pool is measured with its tokenizer against its
+  config's limits (`n_ctx`, `storage_char_limit`, `min_post_token_allowance`,
+  memory, latency) and compared against its own baseline, and none may regress
   ([ADR-0076](../adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md)).
 
 ### POL-R2. Protected-paths manual approval gate (start of R2)
