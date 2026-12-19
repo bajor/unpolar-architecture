@@ -2,9 +2,16 @@
 type: ADR
 status: Accepted
 amends: "ADR-0022 (macos-decision runtime runs in a persistent XPC service rather than inside the ephemeral SafariWebExtensionHandler process), ADR-0023 (standardizes all memory caps, ledgers, and headroom formulas on binary MiB), ADR-0064 (aligns MiB unit consistency, adds pico-t quantization/vocabulary benchmark gate, and adds iOS real-load Jetsam/mmap thrashing qualification gate), ADR-0065 (retains iPad Air M3 as automated CI floor-mobile while adding a mandatory 6 GB RAM iPhone real-load Safari pressure release gate for iOS R1)"
-amended_by: "0075 (R2, with ANE-01, ships before the talk)"
+amended_by: "0075 (R2, with ANE-01, ships before the talk), 0077 (adds late-R1 BF16->Q4_K_M quantization on RunPod in unpolar-post-training, 4-bit iOS qualification, and R1 Hugging Face publication track 071c–071g)"
 ---
 # ADR-0072: R1 MiB memory standardization, `pico-t` quantization/vocab benchmark gate, iOS real-load Jetsam/`mmap` gate, and persistent macOS XPC inference service
+
+**Amended on 2026-12-19 UTC by
+[ADR-0077](0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md):**
+late-R1 cards `071c`–`071g` activate `github.com/bajor/unpolar-post-training`
+for single-step BF16 -> `Q4_K_M`/`Q5_K_M`/`Q8_0` quantization and 40k vocab
+trim on `runpod.com`, 4-bit iOS qualification under the `071b` and `078p`
+gates, and public Hugging Face publication of qualified `pico-t` from the Mac.
 
 **Amended on 2026-12-18 UTC by
 [ADR-0075](0075-r2-before-the-talk-and-one-rust-engine.md):** R2, with

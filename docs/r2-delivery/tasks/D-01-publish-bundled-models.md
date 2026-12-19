@@ -17,8 +17,12 @@ read-only from Hugging Face, and **no models are published to Hugging Face in
 R1** because the project trains no own models in R1
 ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md),
 [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md));
-Hugging Face publication in this card applies starting in R2+ once
-`unpolar-training` builds and releases project-trained models.
+**amended on 2026-12-19 UTC by [ADR-0077](../../adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md):**
+late-R1 card [071f](../../r1-delivery/tasks/071f-publish-r1-picot-q4-huggingface.md)
+publishes the weight-preserving R1 `pico-t` (`Q4_K_M` + 40k trimmed vocabulary)
+on public Hugging Face from the Mac via `github.com/bajor/unpolar-post-training`,
+while this card extends Hugging Face publication and `MODEL-09` in R2+ to
+project-trained models.
 **[design choice]** Each project-trained release is published byte
 for byte as the app bundles it, in a public repository of the project, so
 anyone can download, check and reuse the exact model a release runs. Run
