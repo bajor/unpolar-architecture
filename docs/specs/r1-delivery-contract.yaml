@@ -29,8 +29,8 @@ r1_core_obligations:
     owner_module: filter-settings
     owner_repositories: [github.com/bajor/unpolar]
     acceptance_case: Fresh install presets zero filters; the user controls global and per-site filtering and can disable or delete any filter without an author-imposed censor.
-    gates: [FILTER-01, SITE-01, SMK-01, BDD-01]
-    tasks: ["038", "039", "040", "073", "074", "075"]
+    gates: [FILTER-01, SITE-01, SMK-01, SMK-02, BDD-01]
+    tasks: ["038", "039", "040", "041b", "041c", "073", "074", "074a", "074b", "075"]
   - req_id: REQ-SITE-CHOICE
     portion: bundled plugins
     owner_module: content-filtering
@@ -64,8 +64,8 @@ r1_core_obligations:
     owner_module: consent
     owner_repositories: [github.com/bajor/unpolar]
     acceptance_case: Single mandatory R1 agreement (Terms of Use, Privacy Policy, plain-language summary) describes local inference and political-opinion sensitivity of filters with zero mention of collection, sync, imports, or Premium; missing, outdated, or withdrawn consent blocks all reading and filtering while keeping local reset available.
-    gates: [LEGAL-01, WEB-01, APP-01, SMK-01]
-    tasks: ["032", "041", "041a", "061a", "061d", "062", "062a", "063"]
+    gates: [LEGAL-01, WEB-01, APP-01, SMK-01, SMK-02]
+    tasks: ["032", "041", "041a", "041b", "041c", "061a", "061d", "062", "062a", "063"]
   - req_id: REQ-FREE
     portion: for shipped functionality
     owner_module: platform-apple
@@ -118,8 +118,8 @@ r1_group_i_obligations:
     owner_repositories: [github.com/bajor/unpolar]
     acceptance_case: At most one filter per registrable domain (1-3 questions on iOS/iPadOS, 1-9 on macOS; 2-5 answers; non-empty proper hiding subset; 0.05-0.95 threshold step 0.05; EN/PL character set and PromptFitPort check); Try it runs in memory only on typed or pasted text; sum-and-threshold strictly-greater gate covers items with early exit.
     shipped_model_assets: [pico-t, basal-omni-pico-Q8_0]
-    gates: [FILTER-01, FILTER-02, BUDGET-04, SMK-01]
-    tasks: ["073", "073a", "074", "075", "050b", "063"]
+    gates: [FILTER-01, FILTER-02, BUDGET-04, SMK-01, SMK-02]
+    tasks: ["073", "073a", "074", "074a", "074b", "075", "050b", "063"]
   - req_id: REQ-MODEL-ATOMIC
     portion: prepared defaults
     owner_module: model-management
@@ -534,6 +534,11 @@ bootstrap_gate_introduction:
     consuming_cards: ["023", "038", "039", "041", "074", "075", "063"]
     prerequisites: {kind: real_target, needs_real_target: true, needs_physical_canary: false}
     rationale: Requires real app/extension builds and isolated fixture host (020a) to run Safari XCUITest journeys.
+  - gate_id: SMK-02
+    introducing_card: "041b"
+    consuming_cards: ["041c", "074", "074a", "074b", "061", "063"]
+    prerequisites: {kind: real_target, needs_real_target: true, needs_physical_canary: false}
+    rationale: Requires real iOS and macOS app shells (041a) to run local-only pre-push npx e2e behavioral suites (ADR-0079; never in CI).
   - gate_id: PERF-09
     introducing_card: P09
     consuming_cards: ["017b", "026a", "079", "063"]

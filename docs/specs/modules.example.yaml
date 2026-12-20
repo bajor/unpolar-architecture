@@ -14,6 +14,7 @@ root_set:
   - .swift-format
   - eslint.config.*
   - tsconfig*.json
+  - e2e.config.ts
   - .claude/**
   - .agents/**
   - project.yml

@@ -1,0 +1,122 @@
+---
+id: "041b"
+trail: E
+repository: github.com/bajor/unpolar
+depends_on: ["041a"]
+status: Planned
+---
+# 041b. Add local `npx e2e` iOS app E2E suite and `pre-push` hook
+
+**[user requirement, 2026-12-20 UTC; ADR-0079]** Verify user-visible iOS/iPadOS
+app behaviors end-to-end with `npx e2e` (`e2e` + `@e2e-dev/mobile`) and run the
+suite strictly locally on `pre-push` (never in GitHub Actions CI) from the
+moment the R1 app shell exists (`041a`).
+
+## Read first
+
+- [Agent protocol](../agent-protocol.md)
+- [ADR-0079](../../adr/0079-local-pre-push-app-e2e-tests-with-npx-e2e.md)
+- [ADR-0078](../../adr/0078-simulator-fallback-for-functional-device-checks.md)
+- [Enforcement layers and SMK-02](../../20-enforcement.md#202-layers)
+- [Apple smoke and E2E verification](../../22-apple-verification.md#223-debugging-and-observable-smoke-verification)
+- [Task 041a](041a-app-shell-setup-and-reset.md)
+
+## Deliver
+
+1. Pin `e2e` and `@e2e-dev/mobile` (both Apache-2.0) as dev-only dependencies
+   in `package.json` and `pnpm-lock.yaml`, register them in `licenses.yaml`
+   (`LIC-01`, `OSS-01`), and verify they never enter any app, Safari extension,
+   or release archive (`REL-01`).
+2. Add root `e2e.config.ts` (registered in `modules.yaml` `root_set` and
+   `tools/repo/protected-paths.yaml` `protected_paths` under `OWN-01`/`POL-01`)
+   configuring the `@e2e-dev/mobile` target against the built `UnpolarIOS` app
+   on local iOS Simulator (`iPad Air 11-inch (M3)` and compact `iPhone Air`) or
+   paired physical `floor-mobile` (`iPad Air M3`) per
+   [ADR-0078](../../adr/0078-simulator-fallback-for-functional-device-checks.md).
+   Keep `platform/apple/ios/e2e/*.e2e.ts` owned by `platform-apple-ios`
+   (`languages: [swift]` unchanged so `gen-steps` emits no extra CI module job),
+   covered by root TypeScript `format:check`/`lint`/`typecheck`, and excluded
+   from `vitest.config.ts` so CI `make check-ts` never executes `*.e2e.ts`.
+3. Add `Makefile` targets `make check-e2e-ios` and `make check-e2e` (gate
+   `SMK-02`, Stage `P` only):
+   - `make check-e2e` inspects `tools/repo affected` and runs `make check-e2e-ios`
+     only when `platform-apple-ios`, any of its transitive dependencies, or
+     `e2e.config.ts` changed (skipping cleanly with an explicit notice on
+     docs-only or non-app pushes).
+   - When selected, `make check-e2e-ios` runs `npx e2e doctor` preflight,
+     builds/installs the current `UnpolarIOS` simulator/device binary, and runs
+     `npx e2e run` on `platform/apple/ios/e2e/*.e2e.ts` with replay caching
+     enabled so unchanged steps stay fast and deterministic; missing local
+     prerequisites fail closed.
+   - Wire `make check-e2e` into `.githooks/pre-push` right after `make check`
+     (`GEN-01` make-target delegation). Keep `make check-e2e`,
+     `make check-e2e-ios`, and `npx e2e` strictly out of `.github/workflows/*.yml`.
+4. Author behavioral E2E journeys under `platform/apple/ios/e2e/` covering all
+   Group E iOS/iPadOS app capabilities (`040`, `041`, `041a`):
+   - **Agreement gate (EN & PL):** fresh install starts with missing agreement;
+     declining keeps the app locked; accepting enters the main shell.
+   - **Safari setup & empty-filter handoff:** post-agreement screen shows
+     inline iOS/iPadOS Safari setup instructions (zero private URL schemes) and
+     leads to the Filters empty state.
+   - **Sites & `DecisionSettings`:** global filtering switch, `DecisionSettings`
+     controls (timeout, window, cache + tap info buttons), and per-site toggle
+     behavior (using the `020a` fixture catalog configuration alongside the
+     explicit empty-live-catalog state until task `045a` bundles X and
+     Instagram) persist cleanly across app relaunch.
+   - **Legal & About:** renders active agreement + version, local consent
+     record summary, local-inference AI Notice, and generated Acknowledgements.
+   - **Withdrawal & confirmed local reset:** withdrawing agreement refuses
+     filtering while keeping "Delete all local filters and reset settings"
+     reachable; confirming local reset restores clean defaults across relaunch.
+   - **R1 scope guard:** zero collection, minus/undo, iCloud sync,
+     imported-site, model-import, or Premium UI controls appear anywhere.
+
+## Verification and evidence
+
+Native unit/tooling tests (`@task-041b`, `@REQ-INFORMED-CONSENT`,
+`@REQ-AGENCY`, `@REQ-SITE-CHOICE`, `@REQ-SENSITIVE-BY-DEFAULT`, `@REQ-FREE`,
+`@REQ-CONFIG-SYNC`) plus real local `npx e2e` execution on `UnpolarIOS`:
+- **B1.** Given a fresh `UnpolarIOS` launch, when the iOS `npx e2e` suite runs
+  through decline, accept, Safari setup guide, Sites & `DecisionSettings` edits
+  across relaunch, Legal & About, withdrawal, and confirmed local reset, then
+  every behavioral assertion passes with zero R2/Premium controls visible.
+- **B2.** Given an app-affecting change in a local git push, when
+  `.githooks/pre-push` runs, then `make check-e2e` executes `make check-e2e-ios`
+  and blocks the push on a failing E2E assertion; given a docs-only push,
+  `make check-e2e` skips cleanly without invoking `npx e2e`.
+- **B3.** Given missing `npx e2e doctor` prerequisites on an app-affecting
+  push, when `make check-e2e-ios` runs, then it exits non-zero (fail-closed)
+  with actionable diagnostics instead of passing silently.
+- **A1.** Given `.github/workflows/*.yml`, when `tools/repo check-hooks-and-ci`
+  and static workflow audits run, then zero workflow files invoke
+  `make check-e2e`, `make check-e2e-ios`, or `npx e2e` (`SMK-02` stays local
+  `pre-push` Stage `P` only), while `.githooks/pre-push` delegates strictly via
+  `make check-e2e`.
+- **A2.** Given `package.json`, `licenses.yaml`, `modules.yaml`, and
+  `tools/repo/protected-paths.yaml`, when `LIC-01`, `OWN-01`, `POL-01`, and
+  `REL-01` run, then `e2e` and `@e2e-dev/mobile` are Apache-2.0 dev-only
+  dependencies, `e2e.config.ts` is owned and protected, and zero `e2e` code
+  enters built app or extension bundles.
+
+## Seeded deviations
+
+- Break a Group E app behavior (for example hide the local-reset control after
+  agreement withdrawal or fail to persist a site toggle across relaunch):
+  **B1** and **B2** fail and block local `pre-push`.
+- Add `make check-e2e` into `.github/workflows/ci.yml`: **A1** fails.
+- Remove `e2e.config.ts` from `protected-paths.yaml` or `licenses.yaml`:
+  **A2** fails.
+
+## Stop conditions
+
+Never add `make check-e2e` or `npx e2e` to GitHub Actions CI. Never commit
+model-provider tokens, personal accounts, or real user text into fixtures or
+replay caches (`HYG-01`). Never treat a screenshot alone as a behavioral
+assertion.
+
+## Acceptance
+
+`make check-e2e-ios` runs real `npx e2e` behavioral assertions against
+`UnpolarIOS` locally on `.githooks/pre-push` for app-affecting pushes, blocks
+broken Group E behaviors, skips docs-only pushes cleanly, and stays absent from
+CI workflows.
