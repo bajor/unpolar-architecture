@@ -15,6 +15,7 @@ root_set:
   - eslint.config.*
   - tsconfig*.json
   - e2e.config.ts
+  - tests/e2e/**
   - .claude/**
   - .agents/**
   - project.yml

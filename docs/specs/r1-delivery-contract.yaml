@@ -536,7 +536,7 @@ bootstrap_gate_introduction:
     rationale: Requires real app/extension builds and isolated fixture host (020a) to run Safari XCUITest journeys.
   - gate_id: SMK-02
     introducing_card: "041b"
-    consuming_cards: ["041c", "074", "074a", "074b", "061", "063"]
+    consuming_cards: ["041c", "074a", "074b", "061", "063"]
     prerequisites: {kind: real_target, needs_real_target: true, needs_physical_canary: false}
     rationale: Requires real iOS and macOS app shells (041a) to run local-only pre-push npx e2e behavioral suites (ADR-0079; never in CI).
   - gate_id: PERF-09

@@ -2,7 +2,7 @@
 id: "074b"
 trail: I
 repository: github.com/bajor/unpolar
-depends_on: ["074a", "072m"]
+depends_on: ["074a", "041c", "072m"]
 status: Planned
 ---
 # 074b. Extend local `npx e2e` macOS app E2E suite for filters, starter library, Try it and model preparation
@@ -23,7 +23,7 @@ and the persistent macOS XPC inference service (`072m`) are in place.
 
 ## Deliver
 
-1. Extend `platform/apple/macos/e2e/` (executed solely by local `pre-push`
+1. Extend `tests/e2e/macos/` (executed solely by local `pre-push`
    `make check-e2e-macos` / `make check-e2e`, never in GitHub Actions CI) with
    `@e2e-dev/desktop` end-to-end behavioral journeys covering all Group I macOS
    app functionalities from tasks `074` and `072m`:
@@ -48,7 +48,11 @@ and the persistent macOS XPC inference service (`072m`) are in place.
      render, confirm threshold or dim-switch tweaks re-apply probabilities
      without re-running inference, confirm question/answer edits re-run
      inference, confirm empty text prompts for input without invoking
-     inference, and verify zero disk writes or network calls.
+     inference, and assert via pre/post container snapshot that "Try it" writes
+     zero files under the app's App Group `Sensitive/` directory
+     (app-originated zero-network guarantees stay verified by `074`'s native
+     tests and `057`'s `SEC-01` audit, separate from `npx e2e`'s own runner
+     traffic).
 2. Refresh synthetic `e2e` replay caches cleanly (zero secrets or real user
    text) and keep local `pre-push` affected-closure selection accurate for
    `filter-settings`, `model-management`, `platform-apple`, and
@@ -62,8 +66,8 @@ Real local `make check-e2e-macos` run on `UnpolarMacOS.app` plus targeted tests
 - **B1.** Given `UnpolarMacOS.app` with Group I and persistent XPC (`072m`)
   active, when `make check-e2e-macos` executes the full bundled-sites, filter
   (up to 9 questions), starter-library, `PromptFitPort`, `ModelPreparation`,
-  and "Try it" journeys, then every behavioral assertion passes with zero
-  network egress and zero leaked R2 controls.
+  and "Try it" journeys, then every behavioral assertion and the pre/post App
+  Group `Sensitive/` zero-write check pass with zero leaked R2 controls.
 
 ## Seeded deviations
 

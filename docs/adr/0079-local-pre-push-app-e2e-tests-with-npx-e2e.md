@@ -38,9 +38,14 @@ points in R1 where those app behaviors land, and executed **only locally on
    in `github.com/bajor/unpolar`'s `package.json`, `pnpm-lock.yaml`, and
    `licenses.yaml` (`LIC-01`, `OSS-01`). None of these packages may enter any
    built app, Safari extension, or release archive (`REL-01`).
-   Keep root `e2e.config.ts` in `modules.yaml` `root_set` and
-   `tools/repo/protected-paths.yaml` (`POL-01`). Store platform suites under
-   `platform/apple/ios/e2e/` and `platform/apple/macos/e2e/`.
+   Keep root `e2e.config.ts` and `tests/e2e/**` in `modules.yaml` `root_set`
+   (with `e2e.config.ts` in `tools/repo/protected-paths.yaml`, `POL-01`), so
+   `platform-apple-ios` and `platform-apple-macos` remain purely
+   `languages: [swift]`. Store platform suites under `tests/e2e/ios/` and
+   `tests/e2e/macos/`.
+   **[assumption]** `@e2e-dev/desktop` (`0.1.1`, in-process Rust AX driver)
+   compatibility with signed macOS hardened-runtime Debug builds of
+   `UnpolarMacOS.app` is unverified until card `041c` qualifies it locally.
 2. **Run strictly locally on `pre-push`, never in CI [owner decision, 2026-12-20].**
    - Define gate **`SMK-02`** in [section 20.3](../20-enforcement.md#203-gate-catalog)
      with command `make check-e2e` and **Stage `P` only** (never Stage `B`, `N`,
@@ -51,9 +56,10 @@ points in R1 where those app behaviors land, and executed **only locally on
      `release.yml`) may invoke `make check-e2e`, `make check-e2e-ios`,
      `make check-e2e-macos`, or `npx e2e`.
    - `make check-e2e` queries `tools/repo affected` to run only the affected
-     platform suite(s) (`make check-e2e-ios` for `platform-apple-ios` and its
-     transitive dependencies; `make check-e2e-macos` for `platform-apple-macos`
-     and its transitive dependencies; both on `e2e.config.ts` changes).
+     platform suite(s) (`make check-e2e-ios` for `platform-apple-ios`, its
+     transitive dependencies, or `tests/e2e/ios/**`; `make check-e2e-macos` for
+     `platform-apple-macos`, its transitive dependencies, or
+     `tests/e2e/macos/**`; both on `e2e.config.ts` changes).
      Docs-only and non-app pushes skip cleanly with an explicit notice.
    - When an app suite is selected on macOS, missing local prerequisites
      (`npx e2e doctor`, iOS Simulator/device per
@@ -61,14 +67,17 @@ points in R1 where those app behaviors land, and executed **only locally on
      macOS Accessibility permission for `@e2e-dev/desktop`) fail closed rather
      than passing silently.
 3. **Place four R1 tickets at the two natural app-capability milestones [design choice].**
-   - Group E (after `041a`, blocking `074`):
+   - Group E (after `041a`, parallel to `074` so `@e2e-dev/desktop` `0.1.1`
+     qualification never stalls filter/inference delivery):
      [`041b`](../r1-delivery/tasks/041b-ios-app-e2e-shell-and-pre-push-hook.md)
-     (iOS harness, `pre-push` hook, and shell E2E) and
-     [`041c`](../r1-delivery/tasks/041c-macos-app-e2e-shell-pre-push.md)
-     (macOS `@e2e-dev/desktop` target and shell E2E).
-   - Group I (after `074` and `072m`, blocking `061`):
+     (iOS harness, `pre-push` hook, `GEN-01` CI-exclusion guard, and shell E2E)
+     and [`041c`](../r1-delivery/tasks/041c-macos-app-e2e-shell-pre-push.md)
+     (macOS `@e2e-dev/desktop` qualification and shell E2E).
+   - Group I (after `074` + `041b` for iOS, and `074a` + `041c` + `072m` for
+     macOS, joining into `061` before release):
      [`074a`](../r1-delivery/tasks/074a-ios-app-e2e-filters-and-try-it.md)
-     (iOS filters, starter library, "Try it", and `ModelPreparation` E2E) and
+     (iOS bundled sites, filters, starter library, "Try it", and
+     `ModelPreparation` E2E) and
      [`074b`](../r1-delivery/tasks/074b-macos-app-e2e-filters-and-try-it.md)
      (macOS equivalent over the persistent XPC service `072m`).
 4. **Privacy and credential hygiene.**
@@ -94,7 +103,11 @@ points in R1 where those app behaviors land, and executed **only locally on
   `APL-01`, `SMK-01`, `BDD-01`, and `TEST-01` ([section 20.2](../20-enforcement.md#202-layers)).
   This keeps CI free of third-party LLM credentials, interactive macOS GUI/AX
   permissions, and extra macOS runner minutes.
-- **Host requirement:** pushing app-affecting changes from a developer Mac
-  requires local Xcode Simulator availability (`ADR-0078`), macOS Accessibility
-  permission for the terminal/driver, and configured `e2e` replay cache or
-  local provider login (`npx e2e doctor`).
+- **Host and GUI session requirement:** pushing app-affecting changes from a
+  developer Mac requires local Xcode Simulator availability (`ADR-0078`),
+  configured `e2e` replay cache or local provider login (`npx e2e doctor`),
+  and — for macOS-affecting pushes — an unlocked local macOS GUI session with
+  Accessibility permission (as previously noted in `ADR-0073` for
+  `UnpolarMacOSUITests`). Pushing macOS-affecting changes while the Mac screen
+  is locked fails closed in `.githooks/pre-push`; unlock the session and push
+  again rather than bypassing hooks with `--no-verify`.
