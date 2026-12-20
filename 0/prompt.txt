@@ -1,0 +1,13 @@
+Zmień w tiketach albo w Agents MD, albo w skillach, jeżeli to gdzieś jest testowanie na urządzeniach. Jeżeli nie jest dostępny iPad ani iPhone, to symuluj lokalnie na Macu te urządzenia.
+
+---
+
+commit to main merge push when done
+
+---
+
+w kazdym z repos gdzie to trxebs w tim projekcir
+
+---
+
+oprocx miejdc gdzie twsrdo trxrbs liczyc lerformsnce cry hardware
