@@ -129,8 +129,11 @@ and task 008 synchronizes `architecture.lock.json` into `github.com/bajor/unpola
    network with auto-lock disabled; keep Mac and iPad on the same LAN without
    AP isolation for wireless runs) and `floor-mac`. Do not spend physical
    device cycles before stages 1 and 2 pass. Record unavailable and documented
-   remote-only checks separately. Simulator results never replace the physical
-   evidence required by the task.
+   remote-only checks separately. When no physical iPad or iPhone is available,
+   run the task's functional device checks on the Mac's iOS Simulator
+   (`iPad Air 11-inch (M3)`, `iPhone Air`) and record them as `simulated`;
+   performance and hardware checks never fall back to a simulator
+   ([ADR-0078](../adr/0078-simulator-fallback-for-functional-device-checks.md)).
 
 ## Verification and publication
 
