@@ -192,7 +192,11 @@ Respect R1 scope rules at all times:
      read-only `GH_TOKEN` if a `repo`-scoped keyring token is active, per
      `HANDOFF.md`), read `entire agent-help trail`, run `entire status --json`,
      create/link the group trail (`entire trail create` on `--project gh/bajor`),
-     wait for required GitHub Actions `ci-gate` to pass on the exact commit.
+     wait for required GitHub Actions `ci-gate` to pass on the exact commit
+     using `gh run list --branch <branch> --limit 1 --json databaseId` +
+     `gh run watch <run-id> --interval 5 --exit-status` (never use
+     `gh pr checks --watch`, which hangs on Entire's pending `Entire Gates`
+     check even after `CI/ci-gate` is green).
      If `ci-gate` fails, find the root cause, fix it locally, run the pre-push
      review on the fix, and only then push it; no review runs on the pushed
      commit itself. Check merge gates via
