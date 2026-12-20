@@ -61,26 +61,16 @@ points in R1 where those app behaviors land, and executed **only locally on
      macOS Accessibility permission for `@e2e-dev/desktop`) fail closed rather
      than passing silently.
 3. **Place four R1 tickets at the two natural app-capability milestones [design choice].**
-   - **End of Group E (app shell complete after `041a`, blocking `074`):**
-     - [`041b`](../r1-delivery/tasks/041b-ios-app-e2e-shell-and-pre-push-hook.md):
-       iOS/iPadOS `npx e2e` harness, `e2e.config.ts`, `make check-e2e-ios` /
-       `make check-e2e`, `.githooks/pre-push` wiring (and CI-exclusion guard),
-       and iOS shell behavioral journeys (agreement, Safari setup guide, sites
-       & `DecisionSettings`, Legal & About, withdrawal, local reset, zero R2
-       controls).
-     - [`041c`](../r1-delivery/tasks/041c-macos-app-e2e-shell-pre-push.md):
-       `@e2e-dev/desktop` macOS target, `make check-e2e-macos`, Accessibility
-       preflight, and macOS shell behavioral journeys.
-   - **Group I (full R1 app UI + local inference complete after `074` and `072m`, blocking `061`):**
-     - [`074a`](../r1-delivery/tasks/074a-ios-app-e2e-filters-and-try-it.md):
-       iOS/iPadOS behavioral E2E journeys for `ModelPreparation`, Legal & About
-       active-model provenance, domain filters (up to 3 questions), starter
-       library, EN/PL & `PromptFitPort` refusals, and "Try it".
-     - [`074b`](../r1-delivery/tasks/074b-macos-app-e2e-filters-and-try-it.md):
-       macOS behavioral E2E journeys for `ModelPreparation`, active-model
-       provenance, domain filters (up to 9 questions), starter library, EN/PL &
-       `PromptFitPort` refusals, and "Try it" over the persistent XPC service
-       (`072m`).
+   - Group E (after `041a`, blocking `074`):
+     [`041b`](../r1-delivery/tasks/041b-ios-app-e2e-shell-and-pre-push-hook.md)
+     (iOS harness, `pre-push` hook, and shell E2E) and
+     [`041c`](../r1-delivery/tasks/041c-macos-app-e2e-shell-pre-push.md)
+     (macOS `@e2e-dev/desktop` target and shell E2E).
+   - Group I (after `074` and `072m`, blocking `061`):
+     [`074a`](../r1-delivery/tasks/074a-ios-app-e2e-filters-and-try-it.md)
+     (iOS filters, starter library, "Try it", and `ModelPreparation` E2E) and
+     [`074b`](../r1-delivery/tasks/074b-macos-app-e2e-filters-and-try-it.md)
+     (macOS equivalent over the persistent XPC service `072m`).
 4. **Privacy and credential hygiene.**
    All `npx e2e` fixtures use synthetic text only, never personal accounts or
    real user content. Model-provider credentials stay outside git (`HYG-01`),
@@ -88,10 +78,9 @@ points in R1 where those app behaviors land, and executed **only locally on
 
 ## Enforcement
 
-- Gate `SMK-02` ([section 20.3](../20-enforcement.md#203-gate-catalog), Stage
-  `P` only) runs `make check-e2e` from `.githooks/pre-push`.
 - `GEN-01` (`check-hooks-and-ci`) confirms `.githooks/pre-push` delegates to
-  `make check-e2e` and no `.github/workflows/*.yml` file invokes `check-e2e*`.
+  `make check-e2e` (`SMK-02`, Stage `P` only) and no `.github/workflows/*.yml`
+  file invokes `check-e2e*`.
 - `LIC-01`, `OSS-01`, `REL-01`, and `HYG-01` enforce Apache-2.0 dev-only
   pinning, zero bundle leakage, and zero committed credentials.
 

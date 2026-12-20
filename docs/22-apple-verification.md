@@ -134,21 +134,10 @@ official MCP UI actions. `simctl` is not a generic tap/accessibility-tree API.
 Screenshots and process launch are supporting artifacts, not behavioral assertions.
 
 **[owner decision, 2026-12-20; ADR-0079]** Alongside native `XCUITest`
-(`SMK-01`), both the iOS/iPadOS app (`UnpolarIOS`) and the macOS app
-(`UnpolarMacOS.app`) carry local behavioral end-to-end suites built with
-`npx e2e` (`e2e`, `@e2e-dev/mobile`, and `@e2e-dev/desktop`, all Apache-2.0
-dev-only dependencies; gate `SMK-02`, [ADR-0079](adr/0079-local-pre-push-app-e2e-tests-with-npx-e2e.md)).
-These suites live under `platform/apple/ios/e2e/` and
-`platform/apple/macos/e2e/`, run **strictly locally on `.githooks/pre-push`**
-via `make check-e2e` (`make check-e2e-ios`, `make check-e2e-macos`) when
-app-affecting modules change, and are never invoked from GitHub Actions CI.
-They use synthetic fixtures only, follow
-[ADR-0078](adr/0078-simulator-fallback-for-functional-device-checks.md)
-simulator fallback for functional iOS checks, require macOS Accessibility
-permission for `@e2e-dev/desktop`, and ship in cards `041b`/`041c` (app shell,
-agreement, onboarding, settings, withdrawal, local reset) and `074a`/`074b`
-(bundled site switches, filter editor, starter library, "Try it", and
-`ModelPreparation`).
+(`SMK-01`), both apps carry local-only `pre-push` behavioral E2E suites built
+with `npx e2e` (gate `SMK-02`, [section 20.3](20-enforcement.md#203-gate-catalog);
+scope, targets, host prerequisites, and R1 cards `041b`/`041c`/`074a`/`074b` in
+[ADR-0079](adr/0079-local-pre-push-app-e2e-tests-with-npx-e2e.md)).
 
 **[design choice]** Safari smoke scenarios follow the platform constraints in
 [section 6](06-plugin-architecture.md#official-platform-constraints): separate

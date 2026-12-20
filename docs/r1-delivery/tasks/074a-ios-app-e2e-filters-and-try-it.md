@@ -74,22 +74,15 @@ Real local `make check-e2e-ios` run on `UnpolarIOS` (iOS Simulator `iPad Air
 targeted tests (`@task-074a`, `@REQ-USER-FILTERS`, `@REQ-MODEL-ATOMIC`,
 `@REQ-LOCAL-INFERENCE`, `@REQ-RUNTIME-PROMPTS`, `@REQ-AGENCY`):
 - **B1.** Given `UnpolarIOS` with Group I features active, when
-  `make check-e2e-ios` executes the full filter, starter-library,
-  `PromptFitPort`, `ModelPreparation`, and "Try it" journeys, then every
-  behavioral assertion passes with zero network egress and zero leaked R2
-  controls.
-- **B2.** Given a change to `filter-settings` or `platform-apple-ios`, when
-  local `.githooks/pre-push` runs `make check-e2e`, then `make check-e2e-ios`
-  runs automatically and blocks the push if any Group I behavioral journey
-  fails.
-- **A1.** Given `.github/workflows/*.yml`, when audited, then `make check-e2e-ios`
-  and `npx e2e` remain strictly absent from GitHub Actions CI (`SMK-02` Stage
-  `P` only).
+  `make check-e2e-ios` executes the full bundled-sites, filter,
+  starter-library, `PromptFitPort`, `ModelPreparation`, and "Try it" journeys,
+  then every behavioral assertion passes with zero network egress and zero
+  leaked R2 controls.
 
 ## Seeded deviations
 
 - Allow saving a question with all answers switched on, or silently allow a
-  fourth question on iOS: **B1** and **B2** fail and block local `pre-push`.
+  fourth question on iOS: **B1** fails and blocks local `pre-push`.
 - Re-activate a starter template automatically on fresh install: **B1** fails.
 - Leave "Try it" enabled while `PreparationStamp` is invalid: **B1** fails.
 

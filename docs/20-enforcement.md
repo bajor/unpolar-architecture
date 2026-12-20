@@ -57,10 +57,8 @@ owner-approved local-only exceptions: `PERF-12`, which writes performance
 reports into a sibling checkout of `unpolar-performance` (a push it misses,
 for example one made by `entire trail create` without hooks, is recorded by
 the next run's range), and `SMK-02`
-([ADR-0079](adr/0079-local-pre-push-app-e2e-tests-with-npx-e2e.md)), which runs
-local-only `npx e2e` behavioral E2E suites for the iOS and macOS apps
-exclusively in `.githooks/pre-push` via `make check-e2e` and never in GitHub
-Actions CI. GitHub Actions remains the merge authority for all Stage-`B` gates.
+([ADR-0079](adr/0079-local-pre-push-app-e2e-tests-with-npx-e2e.md), Stage `P`
+only). GitHub Actions remains the merge authority for all Stage-`B` gates.
 
 ## 20.3 Gate catalog
 
