@@ -128,12 +128,8 @@ for each rule below that the source card touches:
   nightly, release and perf/engine branches (`017b` in CI, [ADR-0064](../adr/0064-architecture-review-hardening.md)).
   A missing required device fails the run, and a simulator never stands in for
   a physical floor-device check (except simulator screenshot checks explicitly
-  scoped for layout in `P12`).
-- During local ticket delivery, a `@device` test with behavioral assertions
-  runs on the Mac's iOS Simulator when no physical iPad or iPhone is available,
-  and its result is recorded as `simulated`. A `@device` test that measures
-  performance or a hardware property never does
-  ([ADR-0078](../adr/0078-simulator-fallback-for-functional-device-checks.md)).
+  scoped for layout in `P12`, and functional checks during local ticket
+  delivery under [ADR-0078](../adr/0078-simulator-fallback-for-functional-device-checks.md)).
 - `@agent` checks start a fresh harness session on a disposable fixture branch
   when a skill or agent guide changes, not in every build.
 - `@release` checks run under the source card's authorization on the release

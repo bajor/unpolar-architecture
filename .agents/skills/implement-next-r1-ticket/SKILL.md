@@ -151,23 +151,16 @@ Respect R1 scope rules at all times:
      - Do not block R1 `PERF-09` / `perf-check` on `floor-mac` or on an
        informational R1 slowdown delta (record `cause` per `ADR-0073`).
    - **Simulator fallback (`ADR-0078`):** If no physical iPad or iPhone is
-     paired, unlocked and reachable, run the card's **functional** device checks
-     (build, install, launch, XCUITest, Safari extension behavior, App Group
-     access, layout) on the local Mac against the iOS Simulator destinations
-     `iPad Air 11-inch (M3)` and, for compact-screen checks, `iPhone Air`.
-     Record each result as `simulated` with the simulator device type and
-     runtime. **Measurement and hardware checks** (`PERF-*`, `perf-check`,
-     `device-perf`, memory/Jetsam, energy/thermal, Data Protection, GPU/Neural
-     Engine, hardware accessibility, TestFlight/App Store installs, physical
-     canaries) never fall back to a simulator.
+     available, run the card's functional device checks on the Mac's iOS
+     Simulator (`iPad Air 11-inch (M3)`, `iPhone Air`) and record them as
+     `simulated`; measurement and hardware checks never fall back.
 3. **Strict escalation / stop rule:**
    - If a card genuinely requires a physical iPhone measurement or iPhone-only verification
      that cannot be satisfied on iPad Air M3, **stop immediately** — explain exactly why
      the iPhone is required, record `state: blocked` in `HANDOFF.md`, and ask the user.
    - If a card requires a physical iPad Air M3 **measurement or hardware check**
      (`ADR-0078` point 2) and the iPad is offline, locked, or unreachable, **stop**
-     rather than waiving physical verification. Functional checks use the
-     simulator fallback instead of stopping.
+     rather than waiving physical verification.
 
 ## Phase 3 — Implement, Verify, Merge to `main`, and Push
 
@@ -180,8 +173,7 @@ Respect R1 scope rules at all times:
 3. Run all applicable verification checks on the final edits:
    - Local repo gates (`make check-fast`, `make check`, SwiftPM/Xcodebuild/Vitest targets,
      and every applicable verification skill in the target repository).
-   - Physical iPad Air M3 / Mac tests when the card exercises Apple/Safari/device behavior
-     (functional checks on the iOS Simulator when no iPad or iPhone is available, `ADR-0078`).
+   - Physical iPad Air M3 / Mac tests when the card exercises Apple/Safari/device behavior.
    - Record exact commands, destinations (model name, not raw UDIDs in shared docs),
      results, and any unavailable/remote-only checks.
 4. Commit logical changes, fetch `origin`, and rebase onto `origin/main` (re-running
@@ -372,7 +364,7 @@ Distinguish **Hard `STOP`** (abort the active ticket permanently until owner int
 
 - Either:
   1. **Already halted (`STOP`):** saw active `STOP` on entry, took zero actions, modified zero files, and reported the active `STOP` state before exiting; or
-  2. **Clean ticket completion:** selected ticket's full `Deliver` scope and inline `<ID>-bdd` native tests are implemented, verified locally (plus iPad Air M3 / Mac where applicable, or the iOS Simulator for functional checks under `ADR-0078`), merged to target `main`, `docs/r1-delivery/tasks/<ID>-*.md` is marked `status: Done` with `completed_at`/`completed_commit`/`completed_ref`, and `docs/r1-delivery/HANDOFF.md` is updated and merged to `unpolar-architecture` `main`; or
+  2. **Clean ticket completion:** selected ticket's full `Deliver` scope and inline `<ID>-bdd` native tests are implemented, verified locally (plus iPad Air M3 / Mac where applicable), merged to target `main`, `docs/r1-delivery/tasks/<ID>-*.md` is marked `status: Done` with `completed_at`/`completed_commit`/`completed_ref`, and `docs/r1-delivery/HANDOFF.md` is updated and merged to `unpolar-architecture` `main`; or
   3. **Fatal wall (`STOP`):** ticket was aborted without merging partial/workaround changes to target `main` or marking `Done`, `status: STOP` + `**[STOP]**` in `docs/r1-delivery/README.md` + `state: stopped` in `docs/r1-delivery/HANDOFF.md` are recorded and merged to `unpolar-architecture` `main` (or preserved locally if Entire is unreachable), and the session exited without starting another ticket; or
   4. **Soft pause/block:** `docs/r1-delivery/HANDOFF.md` records `in_progress`/`blocked` cleanly.
 - `verify_architecture.py all`, `next_ticket.py --check`, and `verify_performance_sync.py all` exit 0 with zero errors.
