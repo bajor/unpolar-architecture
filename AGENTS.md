@@ -100,8 +100,12 @@ operations (`--project gh/bajor` on GitHub-backed repositories per
 setup or auth. Before pushing or creating a trail change, run
 `.agents/skills/verify-unpolar-architecture/SKILL.md`,
 `.agents/skills/verify-performance-sync/SKILL.md`, and any other matching
-verification skill on the final tree and record their results and any
-unavailable check in the trail description. Post review feedback with `entire trail finding`,
+verification skill on the final tree, obtain an independent pre-push review of
+the final local commit via a fresh `claude -p` session with no prior
+implementation context (never after a push; see
+[docs/r1-delivery/agent-protocol.md](docs/r1-delivery/agent-protocol.md#independent-fresh-session-review-checklist)),
+and record verification results and any unavailable check in the trail
+description. Post review feedback with `entire trail finding`,
 not comments. Commit and push verified work without waiting for confirmation,
 then walk the user through the diff.
 

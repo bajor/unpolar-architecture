@@ -148,23 +148,24 @@ and task 008 synchronizes `architecture.lock.json` into `github.com/bajor/unpola
    and `P13` two-commit `verification/history/` files are retired in favor of
    CI/trail evidence).
 4. Obtain independent review of the final local commit **before every push**,
-   in a fresh subagent with no implementation context. No review runs after a
-   push. Never invoke external `claude -p`, `agy -p` or `codex` CLIs. If CI
-   fails after a push, find the root cause, fix it locally, review the fix
-   and only then push it. Fix verified findings before pushing and re-review
-   the fix. Findings on a trail from other reviewers use `entire trail finding`,
-   not comments. A rate limit or inaccessible reviewer is not a review pass; do
-   not change spending or external providers to bypass it. Record the blocker
-   and do not push.
+   in a fresh `claude -p` session with no implementation context (no `--resume`
+   or `--continue`; never `agy -p` or `codex`). No review runs after a push.
+   If CI fails after a push, find the root cause, fix it locally, review the
+   fix with `claude -p`, and only then push it. Fix verified findings before
+   pushing and re-review the fix with `claude -p`. Findings on a trail from
+   other reviewers use `entire trail finding`, not comments. A rate limit or
+   inaccessible `claude -p` reviewer is not a review pass; do not change
+   spending or external providers to bypass it. Record the blocker and do not
+   push.
 5. Merge only when authorized, through installed-help-confirmed host operations
    and its required gates. No force, merge commit or squash workaround.
 
 ### Independent fresh-session review checklist
 
-Run independent code review before every push, in a fresh subagent with no
-implementation context (never external `claude -p`, `agy -p` or `codex`),
-using this standard audit prompt checklist against the local branch and the
-exact final local commit SHA:
+Run independent code review before every push, in a fresh `claude -p` session
+with no implementation context (no `--resume`/`--continue`; never `agy -p` or
+`codex`), using this standard audit prompt checklist against the local branch
+and the exact final local commit SHA:
 
 1. **Card parity:** Verify the diff 1:1 against `<ID>.md` (`Deliver`,
    `Stop conditions`, and `Acceptance`); reject unrequested refactors or missing

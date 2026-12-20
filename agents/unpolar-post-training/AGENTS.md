@@ -56,6 +56,9 @@ as `unpolar-training` in historical ADRs; activated in late R1 by
 - **Single source of truth for validation (`MODEL-08`, `TOOL-01`):** never
   reimplement `DecisionKit` checks locally; invoke `decisions` built from the
   tag pinned in protected `model-import.lock.json`.
-- **Pre-push checks:** run `make check` and `.agents/skills/verify-performance-sync/SKILL.md`
-  (passing `--branch-safe` on feature branches) before every push. Report no
-  metric you did not measure.
+- **Pre-push checks & review:** run `make check` and
+  `.agents/skills/verify-performance-sync/SKILL.md` (passing `--branch-safe` on
+  feature branches), and obtain an independent pre-push review of the final
+  local commit via a fresh `claude -p` session (no prior implementation context,
+  no `--resume`/`--continue`; never after a push, and never `agy -p` or `codex`)
+  before every push. Report no metric you did not measure.
