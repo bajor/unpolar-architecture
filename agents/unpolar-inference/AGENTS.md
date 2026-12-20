@@ -149,6 +149,7 @@ same device (MODEL-05), each with its measurement record.
     and profile in `docs/measurements/charts/`, commits on the horizontal axis
     (`HIST-02` in `make check-fast`); never hand-edit any of these outputs.
 - Obtain an independent pre-push review of the final local commit via a fresh
-  `claude -p` session (no prior implementation context, no
-  `--resume`/`--continue`; never after a push, and never `agy -p` or `codex`).
+  `claude --model opus --effort medium -p` session (no prior implementation
+  context, no `--resume`/`--continue`; never after a push, and never `agy -p`
+  or `codex`).
 - Report no metric you did not measure, and report what you did not verify.
