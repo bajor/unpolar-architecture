@@ -132,8 +132,9 @@ and task 008 synchronizes `architecture.lock.json` into `github.com/bajor/unpola
    remote-only checks separately. When `iPad Air M3` is not available,
    run the task's functional device checks on the Mac's iOS Simulator
    (`iPad Air 11-inch (M3)`, `iPhone Air`) and record them as `simulated`;
-   performance and hardware checks never fall back to a simulator
-   ([ADR-0078](../adr/0078-simulator-fallback-for-functional-device-checks.md)).
+   the checks listed in point 2 of
+   [ADR-0078](../adr/0078-simulator-fallback-for-functional-device-checks.md)
+   never fall back.
 
 ## Verification and publication
 

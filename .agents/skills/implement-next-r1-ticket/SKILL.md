@@ -153,13 +153,17 @@ Respect R1 scope rules at all times:
    - **Simulator fallback (`ADR-0078`):** If the iPad Air M3 is offline,
      locked, or unreachable, run the card's functional device checks on the Mac's iOS
      Simulator (`iPad Air 11-inch (M3)`, `iPhone Air`) and record them as
-     `simulated`; measurement and hardware checks never fall back.
+     `simulated`. The checks of `ADR-0078` point 2 (performance, hardware,
+     `@release`, in-extension model loading, device qualification) never fall
+     back. A check that needs a manual simulator step, such as switching on
+     the Safari extension, is not passed until the owner does that step; record
+     `state: blocked` in `HANDOFF.md` with the step.
 3. **Strict escalation / stop rule:**
    - If a card genuinely requires a physical iPhone measurement or iPhone-only verification
      that cannot be satisfied on iPad Air M3, **stop immediately** — explain exactly why
      the iPhone is required, record `state: blocked` in `HANDOFF.md`, and ask the user.
-   - If a card requires a physical iPad Air M3 **measurement or hardware check**
-     (`ADR-0078` point 2) and the iPad is offline, locked, or unreachable, **stop**
+   - If a card requires a physical iPad Air M3 check listed in `ADR-0078`
+     point 2 and the iPad is offline, locked, or unreachable, **stop**
      rather than waiving physical verification.
 
 ## Phase 3 — Implement, Verify, Merge to `main`, and Push
@@ -357,7 +361,8 @@ Distinguish **Hard `STOP`** (abort the active ticket permanently until owner int
     exist and lacks explicit owner repository-creation authorization (`owner_gate: true`).
   - A ticket requires physical iPhone verification not satisfiable on iPad Air M3, or
     the iPad Air M3 is offline/unavailable when a physical measurement or hardware
-    check is required (`ADR-0078` point 2).
+    check is required (`ADR-0078` point 2), or a simulated check waits for a
+    manual owner step on the simulator.
   - A CI/review gate or protected-path maintainer approval is pending before merge.
 
 ## Acceptance Criteria
