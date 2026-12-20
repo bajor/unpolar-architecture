@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01HywzgLBJcpQrsozNiXsuHV",
+  "agent_id": "ad8da032bc8eb8907",
+  "subagent_type": "general-purpose",
+  "task_description": "Final review of last fixes",
+  "token_usage": {
+    "input_tokens": 66,
+    "cache_creation_tokens": 132879,
+    "cache_read_tokens": 3520352,
+    "output_tokens": 30394,
+    "api_call_count": 33
+  },
+  "started_at": "2026-12-18T14:59:35.309765+01:00",
+  "completed_at": "2026-12-18T15:04:12.705262+01:00"
+}

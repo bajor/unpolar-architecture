@@ -1,0 +1,318 @@
+zamknij te dwa PRy (one sie zaczynaja R2 chyba) nie merguj
+
+---
+
+tamtegondrafta tez zamknij
+
+---
+
+nastepnie zeob skill ipad-export-review gdzie wyjasniasz mi proponowane zmiany high lecel w tych zamknietych PRach - co tam chcielismy zrobic
+
+---
+
+jebsc te zmiany tutsj i usun ten Zróbmy tak: odsył mi tam na tatkę ten eksport z iCloud Drive. Podoba mi się to, co jest teraz na mailu, a nie to, co jest tutaj proponowane. Natomiast niech zakłada V2 na obecnym mainie, że od R2 robimy własny silnik, ale tak, jak jest proponowane, z wykorzystaniem istniejących kerneli. Nie piszemy swoich. Natomiast przesuwamy termin i to ma być wszystko zrobione przed prezentacją DSS. To ma być content na DSS, tak że zmień terminy.
+
+---
+
+lamev R2 usuwamy i idziemy we własny silnik.
+
+---
+
+<cross-session-message from="uds:/tmp/cc-socks/69267.sock" from-name="unpolar-architecture-69" from-mode="bypass">
+Hi, from session unpolar-architecture-69 (card 005). unpolar-architecture main is now 75f40c3 (after your 1e834c8: 283b03b flips ADR-0055/0058/0059/0062/0063/0071/0072 frontmatter status Proposed -> Accepted and adds an approval note in docs/r1-delivery/README.md; 75f40c3 marks 005 Done in HANDOFF/card). These touch watched docs/adr/ paths but change no fact on the limits page (the page never shows ADR statuses; I grepped src/ and data/). Your open unpolar-performance PR #10 sets data/meta.json source_commit to 1e834c8. To avoid two conflicting meta.json edits, could you set source_commit to 75f40c3 in PR #10 before merging (strict verify_performance_sync.py all on main would then pass for both changes)? If you prefer not to, reply and I will bump it in a follow-up PR after #10 merges. Please don't reply via this channel with anything but that decision.
+</cross-session-message>
+
+---
+
+<task-notification>
+<task-id>a4f318b0347dc5952</task-id>
+<tool-use-id>toolu_0149fvgi1ZGQbkUDWRmpPo2S</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/c948c19f-d792-41cb-bcbe-72a03ca9a239/tasks/a4f318b0347dc5952.output</output-file>
+<status>completed</status>
+<summary>Agent "Review inference docs commit" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>**Review `0dfa3ed` (`docs/r2-model-requirements.md`)**
+
+Zgodne z ADR-0075 i poprawionym ADR-0074: timing (L28), usunięcie przez ENG-05 (L31-32), wycofany `backend-custom-pico` (L32, L55-57, linia diagramu usunięta), Single Vocab Ownership (L33-34). Nigdzie w repo nie ma już tekstu, że R2 jest po talku, ani wzmianki o `custom-pico` (grep po `*.md/yaml/json`). R1 (L15-17) jest poprawne: zgadza się z ADR-0055 L66 i ADR-0075 decision 1.
+
+**Blocker**
+1. L142-147, pytanie 1: „`BasalRuntime` (kept as a first-class adapter for `basal-format-2`)”. ENG-05 usuwa `BasalRuntime`, a jego acceptance mówi „no source file names `BasalRuntime`”. Proponowany tekst: „exact boundaries between `DecisionContract` and the declarative `DecisionAdapter` in the Rust core, which renders `basal-format-2` for basal models and the declared chat template for non-basal GGUF models, so `ENG-05` removes `BasalRuntime` with DecisionKit's public API unchanged”.
+2. L160-162, pytanie 5: „ships strictly on the bundled `llama.cpp` GGUF backend”. To przeczy ADR-0075 decision 4. Proponowany tekst: „whether R2 admits user models only through the ggml adapters or also through `backend-coreml-ane` (`ANE-01`)”.
+3. L85, wiersz 1: admission R2 jest sprawdzane wobec XCFrameworków `LlamaRuntime`/`LlamaReference`, które ENG-05 usuwa. Proponowany tekst: „architecture families whose forward graph `unpolar-core` builds; every operator in the profile adapter's compiled ggml-op allowlist”.
+
+**Should-fix**
+4. L88, wiersz 4: „backend skips duplicate `llama_vocab` allocation”. Przeczy L33-34 i ENG-04 (adaptery nie linkują `llama_vocab`). Proponowany tekst: „the Rust tokenizer owns the only vocabulary (no `llama_vocab` in R2, `ADR-0075`)”. Zmierzone 14.02/68.7 MiB zostają.
+5. L150-152 „on `llama.cpp` bumps”: zamienić na „on ggml bumps”. L165 `llama_memory_seq_cp`: zamienić na „the Rust core's per-question state copy”. L86 i L151: `LLAMA_LOAD_MODE_MMAP` i `use_extra_bufts` to nazwy z llama.cpp, potrzebne jest sformułowanie neutralne względem silnika.
+6. Brakuje zamrożonych fixtures MODEL-05 (ADR-0075 decision 4). Do L34 dopisać: „Before the removal, MODEL-05 readouts from llama.cpp `b12110` on each floor device are frozen under `contract/`; afterwards the engine is compared with them.”
+7. L191: `ENG-02..04` zamienić na `ENG-02..05`. W README.md L43 `ENG-01`..`ENG-04` zamienić na `ENG-05`. README.md L26-38 nie wspomina ADR-0075 ani usunięcia llama.cpp.
+8. Link w L27 prowadzi do `blob/main/.../0075-...md`, a ADR-0075 nie ma na `origin/main`. Do merge'u PR-a w architekturze link zwraca 404, więc architektura musi być zmergowana pierwsza.
+
+**Nit**
+- L15 ma 92 kolumny; L56-57 są zawinięte nierówno. Do przewinięcia.
+- L33-34: dopisać „TOK-02 keeps the rule for every build” (tak jak w ADR-0075 Consequences).
+- AGENTS.md L13: „compared with the stock `b12110` build (MODEL-05)”. Po ENG-05 porównanie idzie do zamrożonych fixtures.
+
+**Poza tym repo (kontekst dla architektury):** te same pozostałości są w `docs/36` L128-135 (zakres llama.cpp, `llama_memory_seq_cp`) i w ENG-03 krok 2 („`backend-ggml-*` skips allocating `llama_vocab`”). Oba miejsca przeczą ADR-0075 decision 4: „no R2 build holds `llama_vocab`”.
+
+**Czego nie sprawdziłem**
+- `contract/` nie istnieje w `0dfa3ed`, więc nie było czego przeszukać.
+- Nie uruchomiłem `verify-inference-contract` ani `verify-performance-sync`.
+- Nie weryfikowałem liczb w niezmienionych wierszach tabeli ani tego, czy `LLAMA_LOAD_MODE_MMAP` w ogóle istnieje w llama.cpp.
+- Nie przeszukiwałem `Sources/`, `Tests/` ani `tools/`, bo grep obejmował tylko Markdown, YAML i JSON.</result>
+<usage><subagent_tokens>118760</subagent_tokens><tool_uses>12</tool_uses><duration_ms>140853</duration_ms></usage>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>ac7e1350a2730528e</task-id>
+<tool-use-id>toolu_015y4EdkDsRXs6JqYuQnT8MW</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/c948c19f-d792-41cb-bcbe-72a03ca9a239/tasks/ac7e1350a2730528e.output</output-file>
+<status>completed</status>
+<summary>Agent "Review ADR-0075 docs commit" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>**Review commita `b08edbd` (ADR-0075): 1 blocker, 10 should-fix, 7 nitów. Oba wymagane skrypty przechodzą.**
+
+Wyniki skryptów:
+- `verify_architecture.py all`: **PASS**. Sekcje doctor, links, specs, dag i r1-walls mają po 0 błędów.
+- `next_ticket.py --check`: **OK**, 295 kart, 0 błędów (Merged 98, Done 38, Deferred 61, Planned 82, Withdrawn 16).
+- Dodatkowo uruchomiłem `verify_performance_sync.py all --branch-safe`: **PASS**, ale wykrył 19 zmian w obserwowanych plikach. Po merge trzeba uruchomić `refresh-limits`, bo zmieniły się tygodnie O12, O14 i O15 (`plan.html`).
+- Commit zmienia też `next_ticket.py` (zmiana nagłówka sekcji), czego nie było w briefie. Zmiana jest spójna z `verify_architecture.py`.
+
+## Blocker
+
+**B1. Sekcja 36 nadal opiera BYOM w R2 na llama.cpp.**
+- `docs/36-custom-model-verification-and-import.md:55`: kryterium 3 brzmi „Must run on … `llama.cpp` built with `GGML_METAL=OFF`”.
+- `:127-129`: pytanie Q2 w 36.4 daje właścicielowi do zatwierdzenia wariant „BYOM strictly on the bundled `llama.cpp` GGUF runtime”, który ADR-0075 decyzja 4 wyklucza.
+- `:165`: „allowlist maintained across `llama.cpp` upgrades”.
+- Nigdzie nie zapisano skutku: każda dopuszczona rodzina architektur wymaga grafu forward napisanego w Rust (ADR-0075:60). BYOM-05 wymaga referencyjnego modelu non-basal na profil, a żadna karta nie dostarcza jego grafu.
+- Fix (Q2): „Which architecture families beyond `qwen35` the Rust core implements in R2 (each needs a forward graph, ADR-0075 decision 3), and whether a Core ML adapter is also designed.” W kryterium 3 wpisać: „the bundled Rust engine over ggml's CPU backend with Accelerate”.
+
+## Should-fix
+
+**S1. ADR-0075 przeczy sekcji 34 i README optymalizacji w sprawie O10 i O11.**
+- `docs/adr/0075-…:110-112` mówi: „O10, O11, O12, O14 and O15 measure the Rust engine”.
+- `docs/34-inference-optimization.md:25-27` i `docs/optimization-delivery/README.md:10-13` mówią, że O10 i O11 zachowują tygodnie T14 i T15.
+- Fix w ADR: „O01 to O11 and O13 keep their weeks; O12, O14 and O15 measure the Rust engine after ENG-05.”
+
+**S2. Fałszywe twierdzenie w `docs/34:25-26`, że Rust engine zachowuje wyniki O05–O08, O10 i O11.**
+- To ustawienia warstwy modelu llama.cpp, nie kerneli ggml: pula wątków w `BasalRuntime` (O05:27), `fused_gdn_ch` w `llama-context.cpp` (O08), `n_ctx`/`n_ubatch` (O10), `type_k`/`type_v` (O11).
+- O07:24 (dequantyzacja w plastrach w `ggml-blas`) i O11:30 („smallest patch” operatora CPU) zmieniają kernele. ADR-0075:93-94 mówi „used as they are”.
+- Fix: oznaczyć jako `[assumption]`, np. „settings carry over only where the Rust core reproduces them; ENG-05 re-measures them”. ADR-0075 powinien rozstrzygnąć, czy łatki ggml są dozwolone.
+
+**S3. Nie wiadomo, która karta buduje graf.**
+- `ENG-04:43-45` mówi „the Rust core builds each model's graph itself”, a jego punkt 3 (:53) wymaga MODEL-05 i PERF na urządzeniach, czyli działającego grafu. Tak samo `docs/18:17`.
+- Tymczasem `ENG-05:38-41` dostarcza graf `pico-t`.
+- `ENG-03:37` nadal brzmi „Ensure `backend-ggml-*` skips allocating `llama_vocab`”.
+- Fix: przenieść graf do ENG-04. ENG-03:37 zmienić na „No backend links `llama_vocab`; `unpolar-tokenizer` owns the only vocabulary (ADR-0075).”
+
+**S4. Bramki opierają się na tym, co ENG-05 usuwa.**
+- `docs/20:132` MODEL-05 działa „through `BasalRuntime`” i porównuje na żywo ze „stock pinned `b12110`”. Porównanie z zamrożonymi fixture'ami nie ma swojej bramki, co łamie regułę 4.
+- `:140` PERF-08 opiera się na `llama_decode`, a `:147` TOK-01 na `llama_tokenize`.
+- Kryterium `ENG-05:57` zabrania jednocześnie nazwy `BasalRuntime` w źródłach.
+- Fix (nowy punkt w ENG-05): „Restate MODEL-05, PERF-08 and TOK-01 mechanisms in 20.3 for the Rust core; MODEL-05 compares with fixtures frozen in `contract/`.”
+
+**S5. Żadna bramka nie blokuje wydania R2 z llama.cpp.**
+- BUILD-01 (`20:149`) audytuje tylko artefakty `unpolar-inference`.
+- REL-01 (`20:188`) nie ma fixture'a dla R2.
+- `ENG-05:59-60` mówi „the R1 runtime stays”.
+- Fix: dodać do REL-01 „a fixture rejects an R2 release closure holding `LlamaRuntime`/`BasalRuntime`”, a do ENG-05 „R2 is not released until this card merges.”
+
+**S6. DAG R2 nie stawia innych kart po ENG-05.**
+- DTI-02 (implementuje w DecisionKit), BYOM-02 (odcina się od `BasalRuntime`), BYOM-05 i ANE-01 nie zależą od ENG-05.
+- Ich kwalifikacje mogą więc powstać na llama.cpp i stracić ważność po ENG-05.
+- Fix: dodać `ENG-05` do ich `depends_on`.
+
+**S7. Decyzja o G1 ma zły tag.**
+- Dotyczy ADR-0075:81, `docs/34:224` i O09: „Decided [user requirement]”. Właściciel nie rozstrzygał G1, to wniosek z jego wymagań.
+- Branch B (`34:239-241`) to własny engine w C z Accelerate. Opis „writes kernels” to interpretacja.
+- Fix: „**Decided [design choice derived from the user requirement of 2026-12-18]**”.
+
+**S8. `docs/35-deterministic-inference.md:17` odwołuje się do „Q17”, którego nie ma nigdzie w repo.**
+- Fix: usunąć „which waits for the owner's engine question Q17”.
+
+**S9. Wiersz R2 w `docs/25:164` (25.4, miejsce zakresu wydań) jest nieaktualny.**
+- Zostało „ENG-01..ENG-04” i „no custom kernels from scratch”, brak usunięcia llama.cpp. W `docs/18:14` zostało „pass ENG-01..ENG-04”.
+- Fix: „ENG-01..ENG-05 … existing kernels only; ENG-05 removes llama.cpp”.
+
+**S10. „R2 holds 34 cards” (ADR-0075:41, `docs/18:16`) zaniża zakres.**
+- Katalog ma 35 kart (w tym P2-01 z R3 i D-02 bez pola `release`).
+- Decyzja 1 obejmuje też odroczone karty R1: 080–082a, 066*, kolekcję. `next_ticket` liczy 61 kart Deferred.
+- Fix: „34 R2-scope cards plus the deferred R1 cards R2 reconciles”.
+
+## Nity
+
+- **N1.** `ENG-05:38` wymienia tylko `pico-t`, a `macos-decision` używa `basal-omni-pico` Q8_0. Lepiej napisać „the `qwen35` graph for both bundled defaults”.
+- **N2.** `ENG-05:47` „adds `llama` to every profile's `forbidden_links`”, ale spec już to zawiera. Lepiej „enforces the existing entry”.
+- **N3.** Karty Withdrawn 083, 084 i 085 (z `-bdd`): np. `084:13` mówi „no later home”, a `:15` „waits for R2 (ADR-0075)”. Cofnąć sweep dla kart Withdrawn.
+- **N4.** `docs/34:251` zalicza „remaining dequantization”, czyli pracę kernela, do pracy rdzenia Rust. ADR-0075:85-86 wymienia tylko cztery grupy.
+- **N5.** ADR-0072 ma poprawkę tylko we frontmatterze; `:54` i `:167` nadal mówią „post-June 2027”. ADR-0058:26 i ADR-0059:14 umieszczają R2 po talku bez notatki.
+- **N6.** Słabsze sformułowanie „no custom kernels from scratch” zostało w `README.md:137`, `r2-delivery/README.md:259`, `docs/36:39` i `ENG-04:30`.
+- **N7.** `verify_architecture.py:540` przyjmuje każdą zależność od karty R2 niezależnie od statusu (także Withdrawn) i nie wykrywa cykli O↔R2. Fix: zgłaszać błąd dla `r2_tasks[dep].get("status") == "Withdrawn"`. ADR-0075 ma `status: Proposed`, a 34.6 i O09 mówią „Decided”.
+
+## Czego nie sprawdziłem
+
+- Stanu PR-ów #33, #5 i #6: `gh` w sandboxie kończy się błędem TLS (`x509: OSStatus -26276`).
+- Sweepu 65 kart R1: sprawdziłem tylko przez zliczenie unikalnych zamian (podstawienie wszędzie identyczne).
+- Pełnej treści sekcji 02, 06, 08, 09, 31 i 32: czytałem tylko diff.
+- `actionlint`, linków zewnętrznych i zawartości strony `unpolar-performance`.
+- Czy graph API ggml pokrywa wszystkie operacje `pico-t` bez warstwy modelu llama.cpp.
+
+Worktree: `/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/c948c19f-d792-41cb-bcbe-72a03ca9a239/scratchpad/wt-dss`. Niczego nie edytowałem ani nie commitowałem.</result>
+<usage><subagent_tokens>203554</subagent_tokens><tool_uses>45</tool_uses><duration_ms>461129</duration_ms></usage>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>a8b8cb9b9d0e2dff9</task-id>
+<tool-use-id>toolu_01WCKa6x5ppQD3tiioYDh6H7</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/c948c19f-d792-41cb-bcbe-72a03ca9a239/tasks/a8b8cb9b9d0e2dff9.output</output-file>
+<status>completed</status>
+<summary>Agent "Re-review fix delta both repos" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>**Re-review poprawek: dwa blockery, osiem should-fix, kilka nitów**
+
+Weryfikacja przeszła bez błędów, ale dwie poprawki nie działają tak, jak miały, i blokują ścieżkę do release'u R2.
+
+### Blocker
+
+1. **Ochrona przed release'em R2 z llama.cpp włącza ją dopiero ta karta, przed którą ma chronić.** W `docs/20-enforcement.md:188` jest „From ENG-05, a fixture rejects…”, a `ENG-05.md:45-47` „turns on … REL-01”. Release R2 zrobiony przed ENG-05 nie zostaje więc zablokowany. Do tego ENG-05 należy do `unpolar-inference`, a `tools/repo check-release` jest w `bajor/unpolar`. Zasada z ADR-0075:79 nie ma więc działającego gate'u (rule 4). Proponowany tekst: „A fixture rejects any R2 release closure holding `LlamaRuntime`, `LlamaReference` or `BasalRuntime`, so R2 cannot ship before ENG-05 merges.” Fixture powinna dostarczyć karta w `bajor/unpolar` na starcie R2, np. PERF-R2-01.
+2. **Kolejność DEC-03 to `deadlock`, czyli wzajemna blokada.** `ENG-05.md:40,54-55` oraz `ENG-04.md:60,73` wymagają przejścia DEC-03. Mechanizm DEC-03 (`make check-determinism`) buduje dopiero DTI-02 (`DTI-02.md:36`), a DTI-02 zależy teraz od ENG-05 (`:6`). Propozycja: DTI-02 `depends_on ["DTI-01","ENG-04"]`, a ENG-05 `depends_on ["ENG-04","DTI-02"]`.
+
+### Should-fix
+
+3. ADR-0075:117-121 i `34:25-27` piszą, że „O12 re-measures” wyniki O05–O11. `O12-branch-work.md` nie ma takiego punktu w Deliver i nie zależy od O10/O11. Trzeba dodać ten punkt i zależności albo przenieść re-measure do O14.
+4. MODEL-05 (`20:132`) w kolumnie stage nadal ma `macos-26` via `decisions-reference`/`LlamaReference` oraz porównanie Metal↔CPU ref. Dodać: „after ENG-05, `decisions-reference` is the Rust core's `macos-cpu-ref` profile”. To samo dotyczy TOK-01 (`:147`).
+5. Miejsca, które nadal opierają R2 na llama.cpp lub `BasalRuntime`:
+   - `35-deterministic-inference.md:78`: `[BasalRuntime] canonical decode` w pipeline oznaczonym „[design choice, R2]”.
+   - `36:54` i `36:39`: `LLAMA_LOAD_MODE_MMAP` i `use_extra_bufts = false` jako kryteria BYOM w R2. W inference row 2 jest to już poprawione, trzeba to przenieść.
+   - `04-component-architecture.md:39`: wiersz „R2 Free” wymienia `BasalRuntime` i „llama.cpp adapter” (to było już przed tym commitem).
+6. Zostało „no custom kernels from scratch”: `18-risks-and-unknowns.md:14` oraz inference `README.md:32-33`. Zamienić na „existing kernels only, none of the project's own”.
+7. DTI-01 bada „actual release engine”, czyli llama.cpp, a DTI-02 naprawia silnik Rust. To ten sam problem z przenoszeniem wyników co przy O05–O11. Dodać zależność od ENG-04 albo zdanie o przenoszeniu wyników.
+8. `34:55` ma limit „CPU only… rules out … Neural Engine kernels on iOS”, a `34:28` mówi „limits … still hold”. To przeczy ANE-01 (backend iOS) przed talkiem.
+9. Tymczasowa reguła „does not ship in the Rust engine” (ADR-0075:124-127) nie ma gate'u. Propozycja: BUILD-01 zapisuje tag i digest upstream ggml, a spatchowane drzewo nie przechodzi.
+10. Inference `r2-model-requirements.md:90`: tag `[verified, M-2026-11-24]` obejmuje teraz twierdzenie, że w R2 RAM „never doubled”. Przenieść tag za liczby i dodać `[design choice, ADR-0075]`.
+
+### Nit
+
+- `20:132,140,147,188`: brak kropki przed „From [ENG-05]”.
+- ADR-0075:116 „(T05 to T21, ending 2027-04-26)” opisuje stary plan. ADR-0075:118 ma „O05 to O11”, co obejmuje O09, a §34 ma „O05 to O08, O10 and O11”.
+- `optimization-delivery/README.md:12-13` powtarza twierdzenie o przenoszeniu wyników bez `[assumption]`.
+- ANE-01:32 „after BYOM-01 and ENG-03”: dodać ENG-05. W BYOM-02 „Read first” brakuje ENG-05.
+- Acceptance ENG-04 nie wymaga zbudowania obu grafów ani nie mówi, co się dzieje przy brakującej operacji ggml.
+- Inference pytanie 5 (`:163`) nie odpowiada §36.4 pkt 2 (rodziny architektur poza `qwen35`).
+- Pierwszy nowy test przeszedłby też na starym kodzie, więc nie jest testem regresji.
+- `origin/main` poszedł do przodu o `d70db09` (036d Done). Test merge'a jest czysty, ale przed pushem potrzebny `rebase`. Linki inference prowadzą do ADR-0075 na `main` architektury, więc architekturę trzeba zmergować pierwszą.
+
+### Poprawione dobrze
+
+- Tag G1.
+- „Q17” usunięte.
+- Zakresy `ENG-01..05`.
+- Karty 083–085 przywrócone do tekstu z `origin/main` (Withdrawn, historyczne).
+- Zależności DTI-02, BYOM-02 i ANE-01 od ENG-05.
+- ENG-04 buduje oba grafy.
+- Tygodnie O10/O11 są spójne z §34.
+- 34 karty R2.
+- `llama` jest w `forbidden_links` wszystkich 5 profili.
+- Zmiana w verifierze.
+
+Nigdzie poza historycznymi ADR i kartami Withdrawn nie ma już „R2 po talku” ani `backend-custom-pico` jako opcji.
+
+### Uruchomione checki (w sandboxie, bez problemów z sandboxem)
+
+- `verify_architecture.py all`: **PASS**, 0 błędów (doctor, links, specs, dag, r1-walls).
+- `next_ticket.py --check`: OK, 295 kart.
+- `unittest test_dag*`: 7 testów OK.
+
+### Czego nie sprawdziłem
+
+- `verify_performance_sync.py`. Tygodnie O12/O14/O15 się zmieniły, więc `plan.html` wymaga `refresh-limits` po merge'u.
+- `make check` w `unpolar-inference`.
+- `actionlint`.
+- Zewnętrzne linki GitHub.
+- Pełnego czytania plików, których commit nie dotyka. Przeszukałem je tylko grepem.</result>
+<usage><subagent_tokens>205323</subagent_tokens><tool_uses>59</tool_uses><duration_ms>429769</duration_ms></usage>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>ad8da032bc8eb8907</task-id>
+<tool-use-id>toolu_01HywzgLBJcpQrsozNiXsuHV</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/c948c19f-d792-41cb-bcbe-72a03ca9a239/tasks/ad8da032bc8eb8907.output</output-file>
+<status>completed</status>
+<summary>Agent "Final review of last fixes" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>**Review of `f63ac9a` (architecture) and `d4fbce3` (inference)**
+
+Both requested checks pass on `f63ac9a`: `verify_architecture.py all` returned `Overall: PASS (total_errors=0)`, with links, specs, dag and r1-walls all OK. `next_ticket.py --check` returned `OK: 295 cards validated, 0 errors`. Fixes (c), (d) and (g) are correct. The inference diff `682c9bd..d4fbce3` has no blocker. Fixes (a), (b), (e) and (f) still have the gaps below, ranked.
+
+1. **BLOCKER, (b): the deadlock is still there.** `ENG-04-…:59-62` and `:76-77` require `DEC-03`. That check is built by `DTI-02:36`, and the chain is DTI-02 → DTI-01 → ENG-04 (`DTI-01:6`), so ENG-04 needs a gate that only exists two cards later. The same applies to `PERF-08` at `:77`: the Rust core's settings check only exists "From ENG-05" (`docs/20-enforcement.md:140`).
+   Suggested text for `:76-77`: "…meet `PERF-01`, `PERF-02` and `MODEL-05` parity against `macos-cpu-ref`, and record repeatability as input to DTI-01; `DEC-03` and `PERF-08` are first required in ENG-05."
+
+2. **Should-fix:** `ENG-05:6` does not depend on ENG-06, but `:50` and `:60-64` require ENG-06's `REL-01` fixture. Suggested: `depends_on: ["ENG-04", "DTI-02", "ENG-06"]`.
+
+3. **Should-fix, a side effect of the reorder:** `DTI-03:6` now runs before ENG-05. At `:27` it pins a DecisionKit that still contains llama.cpp, so its records go stale when ENG-05 replaces the engine. Suggested: `depends_on: ["DTI-02", "ENG-05"]`, and at `:27` "pins the first DecisionKit release after ENG-05".
+
+4. **Should-fix:** `DTI-02:13` says "in DecisionKit", and between ENG-02 and ENG-05 DecisionKit contains both engines. Suggested: "Implements REQ-DETERMINISTIC-INFERENCE in the Rust core of ENG-04, behind DecisionKit; llama.cpp, which ENG-05 removes, gets no fix (ADR-0075)."
+
+5. **Should-fix, (e): the ggml pin rule has no card or schema behind it.** `docs/20:149` refers to "pinned upstream tag and digest in the build envelope". No such field exists in the `build-envelope.json` fields of `ENG-02:47-50`, nor in `specs/engine-build-config.example.yaml`.
+   - Add to ENG-02 step 2: "record the ggml upstream tag and source-tree SHA-256 in `build-envelope.json`; `verify-artifact` fails a differing tree (seeded patched tree)."
+   - Add a `ggml: {tag, source_sha256}` key to the spec.
+   - `O12:24-26`: "…except a result that needs a patched ggml kernel (O07, O11), which waits for the owner's decision (ADR-0075)."
+
+6. **Should-fix, (f): R2 cards still rely on llama.cpp names.**
+   - `BYOM-02:40` says "decouple `DecisionEngine` from `BasalRuntime`", but `BasalRuntime` is already gone after ENG-05 (`ENG-05:62`). Suggested: "generalize the Rust core's `DecisionEngine` beyond `basal-format-2`".
+   - `use_extra_bufts` is a llama.cpp parameter at `BYOM-02:66`, `BYOM-01:54` and `ENG-04:34`. Use "ggml `CPU_REPACK` buffer type", as `docs/36:54` now does.
+   - `BYOM-01:74`: change `llama_memory_seq_cp` to "the Rust core's per-question state copy".
+
+7. **Should-fix: stale numbers.**
+   - "34 R2 cards" (marked **[verified]**) at `adr/0075…:41`, `:132` and `docs/18-risks-and-unknowns.md:16`: with ENG-06 it is now 35 besides P2-01.
+   - `ENG-01`..`ENG-05` at `docs/25-roadmap.md:164` and `docs/18:14` should be `ENG-06`.
+
+8. **Should-fix, (a) scope, moderate confidence:** `REL-01` runs in `make check-fast` (`docs/20:188`). If the check of the actual R2 closure runs on every PR, every R2 PR in `unpolar` fails from ENG-06 until the DecisionKit bump after ENG-05. Add to ENG-06 step 1: "`make check` runs the seeded fixtures; the live R2-closure check fails only the R2 release pipeline."
+
+**Not checked:**
+- `github.com/bajor/unpolar` and `unpolar-performance`.
+- `verify_performance_sync.py` and the inference repository's own checks.
+- The R1 bookkeeping in `HANDOFF.md` and the 036d card.
+- R1-engine cards O05–O11 already use `DEC-03` before DTI-02 builds it. That predates this round, so I did not assess it as new.</result>
+<usage><subagent_tokens>158833</subagent_tokens><tool_uses>32</tool_uses><duration_ms>277452</duration_ms></usage>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>a989435bf02e37fd7</task-id>
+<tool-use-id>toolu_01YJGwNe5oxQ4SGBg9EZahzU</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/c948c19f-d792-41cb-bcbe-72a03ca9a239/tasks/a989435bf02e37fd7.output</output-file>
+<status>completed</status>
+<summary>Agent "Fourth review of final fixes" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>Nie ma blockerów. Są cztery punkty should-fix; pierwsze dwa to ten sam rodzaj zakleszczenia (`deadlock`), który usuwała ostatnia runda, tylko w kryteriach akceptacji, a nie w `depends_on`.
+
+**Wyniki checków na `91a8d62`:**
+- `verify_architecture.py all`: PASS (doctor, links, specs, dag, r1-walls: 0 errors).
+- `next_ticket.py --check`: OK, 295 kart, 0 errors, Deferred 61 (zgodne z ADR-0075, fakt 5).
+- Liczba kart: 36 plików w `docs/r2-delivery/tasks/`, bez P2-01 (R3-or-later) zostaje 35. Liczby i zakresy `ENG-01`..`ENG-06` w docs/18, docs/25, ADR-0075 i w README R2 się zgadzają.
+- Graf zależności nie ma cyklu. DTI-01 czeka na ENG-04, ENG-05 na DTI-02 i ENG-06, a DTI-03, BYOM-02, ANE-01 i O12 na ENG-05. DEC-03, PERF-08, BUILD-01 i TOK-02 są zbudowane przed kartami, które ich wymagają. Nie znalazłem sprzeczności z ADR-0075.
+
+**Should-fix, od najważniejszego:**
+
+1. `ENG-05-replace-llama-cpp-with-the-rust-engine.md:50-51` i `:60-62`. Akceptacja ENG-05 wymaga, żeby REL-01 przeszedł na żywym R2 release closure. Ten closure leży w `unpolar`, a nowy DecisionKit przypina tam dopiero DTI-03, które czeka na ENG-05. Do tego ENG-06:31-33 uruchamia ten check tylko w R2 release pipeline. Proponowany tekst: „ENG-06's seeded REL-01 fixture passes for this DecisionKit release; the live R2 closure passes REL-01 once the product pins it (DTI-03).” Analogicznie w bullecie akceptacji.
+
+2. `ENG-04-pluggable-backend-adapters-apple-and-cuda.md:78-80`. Akceptacja nadal wymaga `PERF-02`, czyli sesji przewijania w Safari w produkcie. Produkt nie przypina DecisionKit z Rust core przed DTI-03, a samo ENG-05:43 `PERF-02` nie wymaga. Krok 3 (:62) wymienia `PERF-11`, którego nie ma w akceptacji. Proponowany tekst: „meet `PERF-01`, `PERF-11` and `MODEL-05` parity against `macos-cpu-ref`, with repeatability recorded for DTI-01”.
+
+3. `docs/20-enforcement.md:133` (wiersz PERF-01). ENG-04 i ENG-05 wymagają PERF-01 na Rust core, a mechanizm mierzy „per-question latency after `llama_memory_seq_cp`”. Ta funkcja znika razem z llama.cpp. Wiersz nie ma notki „From ENG-05”, którą dostały MODEL-05, PERF-08 i TOK-01. Proponowane dopisanie: „From [ENG-04](…) (R2), the Rust core's per-question state copy replaces `llama_memory_seq_cp` (ADR-0075).”
+
+4. `ENG-02-rust-core-and-declarative-build-configurator.md:58-67` (niższy priorytet). Nowa porażka BUILD-01 przy spatchowanym drzewie ggml ma `seed` tylko w Deliver i nie ma jej w akceptacji. Proponowany bullet: „- A seeded ggml tree that differs from `ggml.source_sha256` fails `cargo xtask verify-artifact` (BUILD-01).”
+
+Niczego nie edytowałem, nie commitowałem ani nie pushowałem. Worktree: `/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/c948c19f-d792-41cb-bcbe-72a03ca9a239/scratchpad/wt-dss`.</result>
+<usage><subagent_tokens>157853</subagent_tokens><tool_uses>29</tool_uses><duration_ms>240595</duration_ms></usage>
+</task-notification>
+
+---
+
+merge'uj to
