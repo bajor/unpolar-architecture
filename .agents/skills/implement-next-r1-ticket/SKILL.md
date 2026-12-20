@@ -176,13 +176,15 @@ Respect R1 scope rules at all times:
 5. Obtain independent review **before every push** (no review runs after a push),
    then publish and merge to `main` via GitHub-backed
    Entire Trails (`--project gh/bajor`, `ADR-0070`) and GitHub Actions:
-   - **Pre-push review:** review the final local commit in a fresh `claude -p`
-     session with no implementation context (no `--resume`/`--continue`; never
-     `agy -p` or `codex`), following the
+   - **Pre-push review:** review the final local commit in a fresh
+     `claude --model opus --effort medium -p` session with no implementation
+     context (no `--resume`/`--continue`; never `agy -p` or `codex`), following
+     the
      [independent fresh-session review checklist](../../../docs/r1-delivery/agent-protocol.md#independent-fresh-session-review-checklist).
-     Fix every verified finding and re-review the fix with `claude -p` before
-     pushing. If `claude -p` is unavailable or rate-limited, record a blocker
-     per `agent-protocol.md` and do not push.
+     Fix every verified finding and re-review the fix with
+     `claude --model opus --effort medium -p` before pushing. If `claude` is
+     unavailable or rate-limited, record a blocker per `agent-protocol.md` and
+     do not push.
    - **GitHub + Entire Trails (`github.com/bajor/*`):** verify `GH_TOKEN` /
      keyring auth first (for `gh release create` or GitHub pushes, unset any
      read-only `GH_TOKEN` if a `repo`-scoped keyring token is active, per

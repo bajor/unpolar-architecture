@@ -59,6 +59,7 @@ as `unpolar-training` in historical ADRs; activated in late R1 by
 - **Pre-push checks & review:** run `make check` and
   `.agents/skills/verify-performance-sync/SKILL.md` (passing `--branch-safe` on
   feature branches), and obtain an independent pre-push review of the final
-  local commit via a fresh `claude -p` session (no prior implementation context,
-  no `--resume`/`--continue`; never after a push, and never `agy -p` or `codex`)
-  before every push. Report no metric you did not measure.
+  local commit via a fresh `claude --model opus --effort medium -p` session (no
+  prior implementation context, no `--resume`/`--continue`; never after a push,
+  and never `agy -p` or `codex`) before every push. Report no metric you did not
+  measure.

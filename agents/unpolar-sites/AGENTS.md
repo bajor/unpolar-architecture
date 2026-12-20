@@ -110,8 +110,9 @@ added in R1.
   - Advisory/nightly: `architecture-diagram` (`make check-arch-diagram`, task
     `036b`, `DIAG-01`); never hand-edit generated SVG diagrams.
 - Obtain an independent pre-push review of the final local commit via a fresh
-  `claude -p` session (no prior implementation context, no
-  `--resume`/`--continue`; never after a push, and never `agy -p` or `codex`).
+  `claude --model opus --effort medium -p` session (no prior implementation
+  context, no `--resume`/`--continue`; never after a push, and never `agy -p`
+  or `codex`).
 - This repository writes no `PERF-12` device performance reports or `HIST-01`
   history (`P01a`); Safari journeys run in `github.com/bajor/unpolar` when a
   maintainer moves the `@unpolar/sites` pin. Report what you did not verify.
