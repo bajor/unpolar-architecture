@@ -15,7 +15,8 @@ only. Until now the delivery workflow
 [agent protocol](../r1-delivery/agent-protocol.md)) stopped a ticket whenever
 its device check needed `floor-mobile` and the iPad was offline, locked or
 unreachable, and no simulator stood in for a physical floor-device check
-except the layout screenshots of `P12`.
+except the layout screenshots of `P12` and the minimum-OS and compact-screen
+simulator rows of [section 22.4](../22-apple-verification.md#224-compatibility-matrix-and-performance-decisions).
 
 On 2026-12-20 UTC the owner decided: when neither a physical iPad nor a
 physical iPhone is available, simulate those devices locally on the Mac,
@@ -34,7 +35,9 @@ except where performance or hardware must be measured.
      `floor-mobile` always runs the check.
    - When no physical iPad or iPhone the workflow may use is available, run
      the check on the local Mac. In R1 delivery that means the iPad Air M3,
-     because the workflow runs no tests on an iPhone (`ADR-0073`). Run it against iOS Simulator destinations of the floor devices:
+     because the
+     [`implement-next-r1-ticket`](../../.agents/skills/implement-next-r1-ticket/SKILL.md)
+     workflow runs no tests on an iPhone. Run it against iOS Simulator destinations of the floor devices:
      `iPad Air 11-inch (M3)` (the simulator type of `iPad15,3`) and, for
      compact-screen checks, `iPhone Air`. **[verified]** Both device types
      and the `iOS 26.5` runtime are listed by `xcrun simctl list devicetypes`
@@ -60,7 +63,10 @@ except where performance or hardware must be measured.
      runners (`017b`, `017c`), where a missing device still fails the run;
    - device qualification: cards that record how real devices behave to set
      a contract, such as the Safari lifecycle qualification
-     ([023](../r1-delivery/tasks/023-safari-lifecycle-qualification.md)).
+     ([023](../r1-delivery/tasks/023-safari-lifecycle-qualification.md)),
+     and the required physical rows of the scheduled and release
+     compatibility matrix
+     ([060](../r1-delivery/tasks/060-accessibility-and-compatibility.md)).
 3. **Readiness reporting does not change.** `device_lab_preflight.py` still
    reports physical readiness only and never counts a simulator as
    `floor-mobile`, because it gates the physical checks of point 2.
@@ -81,9 +87,11 @@ gate.
   **[assumption]** It does not enforce the iOS extension memory limits.
   **[verified]** Its GPU behavior differs from hardware
   ([section 22.4](../22-apple-verification.md#224-compatibility-matrix-and-performance-decisions)).
-  The Safari extension enable switch is not reachable by automation there.
+  The Safari extension enable switch is not reachable by automation there
+  ([section 29.7](../29-device-performance.md#297-metrics-and-benchmarks), **[verified]** by its not-run
+  record).
   A behavior that differs only on hardware can pass on the simulator and is
   found by the next physical run (the `device-lab` runs on `main` and the
   measurement checks of point 2).
-- **No change to performance history:** simulator runs never write records
+- **No change to performance history [design choice]:** simulator runs never write records
   under `performance/measurements/` and never feed `PERF-09` comparisons.
