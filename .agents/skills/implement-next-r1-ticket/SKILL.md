@@ -150,8 +150,8 @@ Respect R1 scope rules at all times:
      - **Do not run tests on an iPhone.**
      - Do not block R1 `PERF-09` / `perf-check` on `floor-mac` or on an
        informational R1 slowdown delta (record `cause` per `ADR-0073`).
-   - **Simulator fallback (`ADR-0078`):** If no physical iPad or iPhone is
-     available, run the card's functional device checks on the Mac's iOS
+   - **Simulator fallback (`ADR-0078`):** If the iPad Air M3 is offline,
+     locked, or unreachable, run the card's functional device checks on the Mac's iOS
      Simulator (`iPad Air 11-inch (M3)`, `iPhone Air`) and record them as
      `simulated`; measurement and hardware checks never fall back.
 3. **Strict escalation / stop rule:**
