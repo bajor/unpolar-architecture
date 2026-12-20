@@ -161,6 +161,24 @@ and task 008 synchronizes `architecture.lock.json` into `github.com/bajor/unpola
 5. Merge only when authorized, through installed-help-confirmed host operations
    and its required gates. No force, merge commit or squash workaround.
 
+### Pre-push simplification review
+
+Once before each push, ahead of the independent review of step 4, run this
+fresh session from the target repository root to review the branch diff with
+the
+[`simplify-hashimoto`](https://github.com/bajor/agents/blob/main/skills/simplify-hashimoto/SKILL.md)
+skill (install it into your harness from that link if it is missing):
+
+```text
+claude --model opus --effort medium -p "Use the simplify-hashimoto skill on
+git diff origin/main...HEAD: list each candidate with file, line and lines
+saved, and edit no files."
+```
+
+Apply each candidate that keeps behavior and readability, rerun the affected
+checks and verification skills, commit, and then run the independent review on
+that final commit.
+
 ### Independent fresh-session review checklist
 
 Run independent code review before every push, in a fresh
