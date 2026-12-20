@@ -2,7 +2,7 @@
 id: "074a"
 trail: I
 repository: github.com/bajor/unpolar
-depends_on: ["074"]
+depends_on: ["074", "041b"]
 status: Planned
 ---
 # 074a. Extend local `npx e2e` iOS app E2E suite for filters, starter library, Try it and model preparation
@@ -23,7 +23,7 @@ Group I user-facing app capability once the filter editor, starter library,
 
 ## Deliver
 
-1. Extend `platform/apple/ios/e2e/` (executed solely by local `pre-push`
+1. Extend `tests/e2e/ios/` (executed solely by local `pre-push`
    `make check-e2e-ios` / `make check-e2e`, never in GitHub Actions CI) with
    end-to-end behavioral journeys covering all Group I iOS/iPadOS app
    functionalities from task `074`:
@@ -60,8 +60,11 @@ Group I user-facing app capability once the filter editor, starter library,
      probabilities render, confirm adjusting threshold or flipping a dim switch
      updates the preview without re-running inference, confirm editing the
      question or an answer re-runs inference, confirm empty input prompts for
-     text without running inference, and verify zero disk persistence or
-     network calls.
+     text without running inference, and assert via pre/post container snapshot
+     that "Try it" creates zero files under the app's App Group `Sensitive/`
+     directory (app-originated zero-network guarantees stay verified by `074`'s
+     native tests and `057`'s `SEC-01` audit, separate from `npx e2e`'s own
+     runner traffic).
 2. Refresh synthetic `e2e` replay caches cleanly (zero secrets or real user
    text) and keep local `pre-push` affected-closure selection accurate for
    `filter-settings`, `model-management`, `platform-apple`, and
@@ -76,8 +79,8 @@ targeted tests (`@task-074a`, `@REQ-USER-FILTERS`, `@REQ-MODEL-ATOMIC`,
 - **B1.** Given `UnpolarIOS` with Group I features active, when
   `make check-e2e-ios` executes the full bundled-sites, filter,
   starter-library, `PromptFitPort`, `ModelPreparation`, and "Try it" journeys,
-  then every behavioral assertion passes with zero network egress and zero
-  leaked R2 controls.
+  then every behavioral assertion and the pre/post App Group `Sensitive/`
+  zero-write check pass with zero leaked R2 controls.
 
 ## Seeded deviations
 

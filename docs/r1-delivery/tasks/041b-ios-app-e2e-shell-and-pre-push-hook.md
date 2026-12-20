@@ -27,42 +27,46 @@ moment the R1 app shell exists (`041a`).
    in `package.json` and `pnpm-lock.yaml`, register them in `licenses.yaml`
    (`LIC-01`, `OSS-01`), and verify they never enter any app, Safari extension,
    or release archive (`REL-01`).
-2. Add root `e2e.config.ts` (registered in `modules.yaml` `root_set` and
-   `tools/repo/protected-paths.yaml` `protected_paths` under `OWN-01`/`POL-01`)
+2. Add root `e2e.config.ts` and `tests/e2e/ios/*.e2e.ts` (registering
+   `e2e.config.ts` and `tests/e2e/**` in `modules.yaml` `root_set` and
+   `e2e.config.ts` in `tools/repo/protected-paths.yaml` under
+   `OWN-01`/`POL-01`, keeping `platform-apple-ios` purely `languages: [swift]`),
    configuring the `@e2e-dev/mobile` target against the built `UnpolarIOS` app
    on local iOS Simulator (`iPad Air 11-inch (M3)` and compact `iPhone Air`) or
    paired physical `floor-mobile` (`iPad Air M3`) per
    [ADR-0078](../../adr/0078-simulator-fallback-for-functional-device-checks.md).
-   Keep `platform/apple/ios/e2e/*.e2e.ts` owned by `platform-apple-ios`
-   (`languages: [swift]` unchanged so `gen-steps` emits no extra CI module job),
-   covered by root TypeScript `format:check`/`lint`/`typecheck`, and excluded
-   from `vitest.config.ts` so CI `make check-ts` never executes `*.e2e.ts`.
+   Keep `e2e.config.ts` and `tests/e2e/**` covered by root TypeScript
+   `format:check`/`lint`/`typecheck`, and exclude `tests/e2e/**` from
+   `vitest.config.ts` so CI `make check-ts` never executes `*.e2e.ts`.
 3. Add `Makefile` targets `make check-e2e-ios` and `make check-e2e` (gate
    `SMK-02`, Stage `P` only):
    - `make check-e2e` inspects `tools/repo affected` and runs `make check-e2e-ios`
-     only when `platform-apple-ios`, any of its transitive dependencies, or
-     `e2e.config.ts` changed (skipping cleanly with an explicit notice on
-     docs-only or non-app pushes).
+     only when `platform-apple-ios`, any of its transitive dependencies,
+     `tests/e2e/ios/**`, or `e2e.config.ts` changed (skipping cleanly with an
+     explicit notice on docs-only or non-app pushes).
    - When selected, `make check-e2e-ios` runs `npx e2e doctor` preflight,
      builds/installs the current `UnpolarIOS` simulator/device binary, and runs
-     `npx e2e run` on `platform/apple/ios/e2e/*.e2e.ts` with replay caching
-     enabled so unchanged steps stay fast and deterministic; missing local
-     prerequisites fail closed.
+     `npx e2e run` on `tests/e2e/ios/*.e2e.ts` with replay caching enabled so
+     unchanged steps stay fast and deterministic; missing local prerequisites
+     fail closed.
    - Wire `make check-e2e` into `.githooks/pre-push` right after `make check`
-     (`GEN-01` make-target delegation). Keep `make check-e2e`,
-     `make check-e2e-ios`, and `npx e2e` strictly out of `.github/workflows/*.yml`.
-4. Author behavioral E2E journeys under `platform/apple/ios/e2e/` covering all
-   Group E iOS/iPadOS app capabilities (`040`, `041`, `041a`):
+     (`GEN-01` make-target delegation) and extend `tools/repo check-hooks-and-ci`
+     (`GEN-01`) to reject any invocation of `make check-e2e`,
+     `make check-e2e-ios`, `make check-e2e-macos`, or `npx e2e` inside
+     `.github/workflows/*.yml`.
+4. Author behavioral E2E journeys under `tests/e2e/ios/` covering all Group E
+   iOS/iPadOS app capabilities (`040`, `041`, `041a`):
    - **Agreement gate (EN & PL):** fresh install starts with missing agreement;
      declining keeps the app locked; accepting enters the main shell.
    - **Safari setup & empty-filter handoff:** post-agreement screen shows
      inline iOS/iPadOS Safari setup instructions (zero private URL schemes) and
      leads to the Filters empty state.
    - **Sites & `DecisionSettings`:** global filtering switch, `DecisionSettings`
-     controls (timeout, window, cache + tap info buttons), and per-site toggle
-     behavior (using the `020a` fixture catalog configuration alongside the
-     explicit empty-live-catalog state until task `045a` bundles X and
-     Instagram) persist cleanly across app relaunch.
+     controls (timeout, window, cache + tap info buttons), and live-catalog
+     site rows matching the currently generated `shared/contracts/sites/catalog.json`
+     (empty-catalog state before `045a`, or bundled sites on by default once
+     `045a` has landed) plus per-site toggle persistence under the `020a`
+     fixture catalog configuration persist cleanly across app relaunch.
    - **Legal & About:** renders active agreement + version, local consent
      record summary, local-inference AI Notice, and generated Acknowledgements.
    - **Withdrawal & confirmed local reset:** withdrawing agreement refuses
@@ -95,8 +99,9 @@ Native unit/tooling tests (`@task-041b`, `@REQ-INFORMED-CONSENT`,
 - **A2.** Given `package.json`, `licenses.yaml`, `modules.yaml`, and
   `tools/repo/protected-paths.yaml`, when `LIC-01`, `OWN-01`, `POL-01`, and
   `REL-01` run, then `e2e` and `@e2e-dev/mobile` are Apache-2.0 dev-only
-  dependencies, `e2e.config.ts` is owned and protected, and zero `e2e` code
-  enters built app or extension bundles.
+  dependencies, `e2e.config.ts` and `tests/e2e/**` are owned (`e2e.config.ts`
+  protected), `platform-apple-ios` stays `languages: [swift]`, and zero `e2e`
+  code enters built app or extension bundles.
 
 ## Seeded deviations
 
