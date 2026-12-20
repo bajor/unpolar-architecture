@@ -177,8 +177,10 @@ Respect R1 scope rules at all times:
 3. Run all applicable verification checks on the final edits:
    - Local repo gates (`make check-fast`, `make check`, SwiftPM/Xcodebuild/Vitest targets,
      and every applicable verification skill in the target repository).
-   - Physical iPad Air M3 / Mac tests when the card exercises Apple/Safari/device behavior.
-   - Record exact commands, destinations (model name, not raw UDIDs in shared docs),
+   - Physical iPad Air M3 / Mac tests when the card exercises Apple/Safari/device behavior,
+     or the Phase 2 simulator fallback for functional checks (`ADR-0078`).
+   - Record exact commands, destinations (model name, not raw UDIDs in shared docs;
+     `simulated` with simulator device type and runtime for fallback runs),
      results, and any unavailable/remote-only checks.
 4. Commit logical changes, fetch `origin`, and rebase onto `origin/main` (re-running
    affected checks if the base moved).
@@ -369,7 +371,7 @@ Distinguish **Hard `STOP`** (abort the active ticket permanently until owner int
 
 - Either:
   1. **Already halted (`STOP`):** saw active `STOP` on entry, took zero actions, modified zero files, and reported the active `STOP` state before exiting; or
-  2. **Clean ticket completion:** selected ticket's full `Deliver` scope and inline `<ID>-bdd` native tests are implemented, verified locally (plus iPad Air M3 / Mac where applicable), merged to target `main`, `docs/r1-delivery/tasks/<ID>-*.md` is marked `status: Done` with `completed_at`/`completed_commit`/`completed_ref`, and `docs/r1-delivery/HANDOFF.md` is updated and merged to `unpolar-architecture` `main`; or
+  2. **Clean ticket completion:** selected ticket's full `Deliver` scope and inline `<ID>-bdd` native tests are implemented, verified locally (plus iPad Air M3 / Mac where applicable, or `simulated` functional checks under `ADR-0078`), merged to target `main`, `docs/r1-delivery/tasks/<ID>-*.md` is marked `status: Done` with `completed_at`/`completed_commit`/`completed_ref`, and `docs/r1-delivery/HANDOFF.md` is updated and merged to `unpolar-architecture` `main`; or
   3. **Fatal wall (`STOP`):** ticket was aborted without merging partial/workaround changes to target `main` or marking `Done`, `status: STOP` + `**[STOP]**` in `docs/r1-delivery/README.md` + `state: stopped` in `docs/r1-delivery/HANDOFF.md` are recorded and merged to `unpolar-architecture` `main` (or preserved locally if Entire is unreachable), and the session exited without starting another ticket; or
   4. **Soft pause/block:** `docs/r1-delivery/HANDOFF.md` records `in_progress`/`blocked` cleanly.
 - `verify_architecture.py all`, `next_ticket.py --check`, and `verify_performance_sync.py all` exit 0 with zero errors.
