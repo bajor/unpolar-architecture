@@ -35,10 +35,11 @@ GitHub Actions CI).
    `make check-e2e` (gate `SMK-02`, Stage `P` only, called from
    `.githooks/pre-push` and blocked from `.github/workflows/*.yml` by `GEN-01`
    `tools/repo check-hooks-and-ci`):
-   - `make check-e2e` selects `make check-e2e-macos` via `tools/repo affected`
-     whenever `platform-apple-macos`, any of its transitive dependencies,
-     `tests/e2e/macos/**`, or `e2e.config.ts` changed, skipping cleanly on
-     docs-only or iOS-only pushes.
+   - `make check-e2e` selects `make check-e2e-macos` strictly when
+     `e2e.config.ts`, `tests/e2e/helpers/**`, `tests/e2e/macos/**`, or any
+     non-`root_set` changed file whose transitive affected modules include
+     `platform-apple-macos` changed, skipping cleanly on docs-only, unrelated
+     `root_set`, or iOS-only pushes (including `tests/e2e/ios/**` edits).
    - `make check-e2e-macos` verifies `npx e2e doctor` including an unlocked
      macOS GUI session and macOS Accessibility permission (`AX` API) and builds
      `UnpolarMacOS.app` before running `npx e2e run` on
@@ -81,7 +82,8 @@ Native unit/tooling tests (`@task-041c`, `@REQ-INFORMED-CONSENT`,
 - **B2.** Given a `platform-apple-macos`-affecting change, when
   `.githooks/pre-push` runs `make check-e2e`, then `make check-e2e-macos`
   executes and blocks the push on a failing macOS E2E assertion; given an
-  iOS-only or docs-only push, `make check-e2e-macos` is skipped cleanly.
+  iOS-only push (including `tests/e2e/ios/**`), an unrelated `root_set` push,
+  or a docs-only push, `make check-e2e-macos` is skipped cleanly.
 - **B3.** Given missing macOS Accessibility (`AX`) permission or failing
   `npx e2e doctor`, when `make check-e2e-macos` runs, then it exits non-zero
   with actionable instructions rather than passing silently.
@@ -102,11 +104,12 @@ Native unit/tooling tests (`@task-041c`, `@REQ-INFORMED-CONSENT`,
 
 If `@e2e-dev/desktop` (`0.1.1`) fails to attach to signed hardened-runtime
 `UnpolarMacOS.app` under macOS SIP/AX rules, stop and record the exact failure
-for an owner decision rather than weakening app signing, sandbox, or hardened
-runtime entitlements. Never add `make check-e2e-macos` or `npx e2e` to GitHub
-Actions CI. Never commit credentials, personal accounts, or real user text
-(`HYG-01`). Never weaken Accessibility assertions into launch-only or
-screenshot-only checks.
+for an owner decision (for example switching macOS `SMK-02` to an updated
+driver or local `UnpolarMacOSUITests`) rather than weakening app signing,
+sandbox, or hardened runtime entitlements. Never add `make check-e2e-macos` or
+`npx e2e` to GitHub Actions CI. Never commit credentials, personal accounts, or
+real user text (`HYG-01`). Never weaken Accessibility assertions into
+launch-only or screenshot-only checks.
 
 ## Acceptance
 

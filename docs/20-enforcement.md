@@ -58,7 +58,9 @@ reports into a sibling checkout of `unpolar-performance` (a push it misses,
 for example one made by `entire trail create` without hooks, is recorded by
 the next run's range), and `SMK-02`
 ([ADR-0079](adr/0079-local-pre-push-app-e2e-tests-with-npx-e2e.md), Stage `P`
-only). GitHub Actions remains the merge authority for all Stage-`B` gates.
+only; because `SMK-02` has no CI mirror, push branches via ordinary `git push`
+with hooks enabled before opening a trail). GitHub Actions remains the merge
+authority for all Stage-`B` gates.
 
 ## 20.3 Gate catalog
 
