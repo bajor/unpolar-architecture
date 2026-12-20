@@ -27,33 +27,39 @@ moment the R1 app shell exists (`041a`).
    in `package.json` and `pnpm-lock.yaml`, register them in `licenses.yaml`
    (`LIC-01`, `OSS-01`), and verify they never enter any app, Safari extension,
    or release archive (`REL-01`).
-2. Add root `e2e.config.ts` and `tests/e2e/ios/*.e2e.ts` (registering
-   `e2e.config.ts` and `tests/e2e/**` in `modules.yaml` `root_set` and
-   `e2e.config.ts` in `tools/repo/protected-paths.yaml` under
-   `OWN-01`/`POL-01`, keeping `platform-apple-ios` purely `languages: [swift]`),
-   configuring the `@e2e-dev/mobile` target against the built `UnpolarIOS` app
-   on local iOS Simulator (`iPad Air 11-inch (M3)` and compact `iPhone Air`) or
-   paired physical `floor-mobile` (`iPad Air M3`) per
+2. Add root `e2e.config.ts` (registered in `modules.yaml` `root_set` and
+   `tools/repo/protected-paths.yaml` under `OWN-01`/`POL-01`) and a dedicated
+   `e2e` module (`path: tests/e2e`, `kind: tool`, `languages: [typescript]`,
+   `depends_on: []`, `release: R1`, `device_perf: false` — never in `root_set`,
+   keeping `platform-apple-ios` purely `languages: [swift]` and avoiding
+   full-monorepo selection on E2E spec edits). Configure the `@e2e-dev/mobile`
+   target in `e2e.config.ts` against the built `UnpolarIOS` app on local iOS
+   Simulator (`iPad Air 11-inch (M3)` and compact `iPhone Air`) or paired
+   physical `floor-mobile` (`iPad Air M3`) per
    [ADR-0078](../../adr/0078-simulator-fallback-for-functional-device-checks.md).
-   Keep `e2e.config.ts` and `tests/e2e/**` covered by root TypeScript
-   `format:check`/`lint`/`typecheck`, and exclude `tests/e2e/**` from
-   `vitest.config.ts` so CI `make check-ts` never executes `*.e2e.ts`.
+   Keep pure Vitest helper tests under `tests/e2e/helpers/*.test.ts` (so the
+   `e2e` module satisfies `TEST-01` cleanly) and exclude `tests/e2e/**/*.e2e.ts`
+   from `vitest.config.ts` so CI `make check-ts` never executes `npx e2e` specs.
 3. Add `Makefile` targets `make check-e2e-ios` and `make check-e2e` (gate
    `SMK-02`, Stage `P` only):
-   - `make check-e2e` inspects `tools/repo affected` and runs `make check-e2e-ios`
-     only when `platform-apple-ios`, any of its transitive dependencies,
-     `tests/e2e/ios/**`, or `e2e.config.ts` changed (skipping cleanly with an
-     explicit notice on docs-only or non-app pushes).
+   - `make check-e2e` selects suites strictly from directly changed files and
+     non-`root_set` affected modules (explicitly ignoring unrelated `root_set`
+     files such as `AGENTS.md`, `.agents/**`, `Makefile`, or `licenses.yaml`):
+     it runs `make check-e2e-ios` only when `e2e.config.ts`,
+     `tests/e2e/helpers/**`, `tests/e2e/ios/**`, or any non-`root_set` file
+     whose transitive affected modules include `platform-apple-ios` changed
+     (skipping cleanly with an explicit notice on docs-only, unrelated
+     `root_set`, or non-app pushes).
    - When selected, `make check-e2e-ios` runs `npx e2e doctor` preflight,
      builds/installs the current `UnpolarIOS` simulator/device binary, and runs
      `npx e2e run` on `tests/e2e/ios/*.e2e.ts` with replay caching enabled so
-     unchanged steps stay fast and deterministic; missing local prerequisites
-     fail closed.
+     unchanged steps stay fast and repeatable on cache hits (falling back to
+     the configured model provider only when a step changes or misses cache);
+     missing local prerequisites fail closed.
    - Wire `make check-e2e` into `.githooks/pre-push` right after `make check`
      (`GEN-01` make-target delegation) and extend `tools/repo check-hooks-and-ci`
-     (`GEN-01`) to reject any invocation of `make check-e2e`,
-     `make check-e2e-ios`, `make check-e2e-macos`, or `npx e2e` inside
-     `.github/workflows/*.yml`.
+     (`GEN-01`) to enforce the CI exclusion rule of
+     [section 20.3](../../20-enforcement.md#203-gate-catalog).
 4. Author behavioral E2E journeys under `tests/e2e/ios/` covering all Group E
    iOS/iPadOS app capabilities (`040`, `041`, `041a`):
    - **Agreement gate (EN & PL):** fresh install starts with missing agreement;
@@ -84,24 +90,26 @@ Native unit/tooling tests (`@task-041b`, `@REQ-INFORMED-CONSENT`,
   through decline, accept, Safari setup guide, Sites & `DecisionSettings` edits
   across relaunch, Legal & About, withdrawal, and confirmed local reset, then
   every behavioral assertion passes with zero R2/Premium controls visible.
-- **B2.** Given an app-affecting change in a local git push, when
+- **B2.** Given an iOS-app-affecting change in a local git push, when
   `.githooks/pre-push` runs, then `make check-e2e` executes `make check-e2e-ios`
-  and blocks the push on a failing E2E assertion; given a docs-only push,
-  `make check-e2e` skips cleanly without invoking `npx e2e`.
+  and blocks the push on a failing E2E assertion; given a docs-only or
+  unrelated `root_set` push (such as `AGENTS.md`), `make check-e2e` skips
+  cleanly without invoking `npx e2e`.
 - **B3.** Given missing `npx e2e doctor` prerequisites on an app-affecting
   push, when `make check-e2e-ios` runs, then it exits non-zero (fail-closed)
   with actionable diagnostics instead of passing silently.
 - **A1.** Given `.github/workflows/*.yml`, when `tools/repo check-hooks-and-ci`
-  and static workflow audits run, then zero workflow files invoke
-  `make check-e2e`, `make check-e2e-ios`, or `npx e2e` (`SMK-02` stays local
-  `pre-push` Stage `P` only), while `.githooks/pre-push` delegates strictly via
-  `make check-e2e`.
+  (`GEN-01`) runs, then it enforces the CI exclusion rule in
+  [section 20.3](../../20-enforcement.md#203-gate-catalog) (`SMK-02` stays
+  local `pre-push` Stage `P` only), while `.githooks/pre-push` delegates
+  strictly via `make check-e2e`.
 - **A2.** Given `package.json`, `licenses.yaml`, `modules.yaml`, and
   `tools/repo/protected-paths.yaml`, when `LIC-01`, `OWN-01`, `POL-01`, and
   `REL-01` run, then `e2e` and `@e2e-dev/mobile` are Apache-2.0 dev-only
-  dependencies, `e2e.config.ts` and `tests/e2e/**` are owned (`e2e.config.ts`
-  protected), `platform-apple-ios` stays `languages: [swift]`, and zero `e2e`
-  code enters built app or extension bundles.
+  dependencies, `e2e.config.ts` is owned and protected, `tests/e2e` is owned
+  by the dedicated `e2e` module (not `root_set`), `platform-apple-ios` stays
+  `languages: [swift]`, and zero `e2e` code enters built app or extension
+  bundles.
 
 ## Seeded deviations
 

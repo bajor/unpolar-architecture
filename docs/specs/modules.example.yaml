@@ -15,7 +15,6 @@ root_set:
   - eslint.config.*
   - tsconfig*.json
   - e2e.config.ts
-  - tests/e2e/**
   - .claude/**
   - .agents/**
   - project.yml
@@ -153,6 +152,14 @@ modules:
     requirements: [REQ-EFFICIENCY]
     release: R1
     device_perf: true
+  - id: e2e
+    path: tests/e2e
+    kind: tool
+    languages: [typescript]
+    depends_on: []
+    requirements: []
+    release: R1
+    device_perf: false
   - id: website
     path: website
     kind: docs
