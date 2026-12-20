@@ -61,6 +61,8 @@ except where performance or hardware must be measured.
      admission, TestFlight or App Store installs, physical canaries, and the
      `@device` runs of the self-hosted `device-lab` and `release-signing`
      runners (`017b`, `017c`), where a missing device still fails the run;
+   - release evidence: every `@release` check, such as the sealed-candidate
+     journeys of [064](../r1-delivery/tasks/064-exact-candidate-review.md);
    - model loading: opening, mapping or running the model inside the Safari
      extension on `floor-mobile`, because the extension memory limit decides
      the result (071a B3, 071e B3, 071g B4);
