@@ -31,29 +31,18 @@ and the persistent macOS XPC inference service (`072m`) are in place.
      progress/ready state, `NeedsPreparation` recovery banner (with "Try it"
      disabled until a valid `PreparationStamp` exists), and the read-only
      **Legal & About** active-model provenance row naming `basal-omni-pico-Q8_0`.
-   - **Bundled X & Instagram site switches (`045a`):** verify both `x` and
-     `instagram` appear in Sites & Settings enabled by default on fresh
-     install, toggling either off persists across app relaunch, and global
-     filtering disable/re-enable preserves explicit per-site off choices.
-   - **Domain filter lifecycle:** create filters for `x.com` and
-     `instagram.com`, verify `twitter.com` resolves to `x.com`'s single
-     canonical slot (naming the held filter and offering confirmed replace),
-     verify unmapped domains appear under "No site covers this domain", and
-     verify enable/disable, edit, delete, and persistence across relaunch.
+   - **Shared Group I journeys ([074a](074a-ios-app-e2e-filters-and-try-it.md)):**
+     exercise the same bundled X/Instagram site-switch defaults and persistence,
+     domain filter lifecycle (`x.com`, `instagram.com`, `twitter.com` -> `x.com`
+     confirmed replace, unmapped domains), EN/PL charset and `PromptFitPort`
+     refusals, and starter-library template journeys through
+     `@e2e-dev/desktop` on `UnpolarMacOS.app`.
    - **macOS question, answer, dim-switch & threshold rules:** verify up to
      **9 questions** per domain filter on macOS (`ADR-0066`) and the
      hover/keyboard info popover explaining early exit and latency; verify
      2–5 answers per question, reorder preservation of dim switches, invalid
      all-on/all-off save refusal, and threshold editing (0.05–0.95 step 0.05)
      with its hover/keyboard ADR-0060 info popover.
-   - **EN/PL charset & `PromptFitPort` counters/refusals:** verify live
-     character and post-token allowance counters update while typing, verify a
-     disallowed non-EN/PL character is refused by name, and verify an
-     over-token-budget draft preserves the draft and displays the
-     `PromptFitPort` counts and info popover.
-   - **Starter library:** verify all three locked EN/PL starter templates are
-     present and inactive by default, and can be added to or replace a domain's
-     filter after confirmation.
    - **"Try it" preview over persistent XPC (`072m`):** run on synthetic
      typed/pasted text through `macos-decision`, assert answer probabilities
      render, confirm threshold or dim-switch tweaks re-apply probabilities
@@ -71,26 +60,17 @@ Real local `make check-e2e-macos` run on `UnpolarMacOS.app` plus targeted tests
 (`@task-074b`, `@REQ-USER-FILTERS`, `@REQ-MODEL-ATOMIC`,
 `@REQ-LOCAL-INFERENCE`, `@REQ-RUNTIME-PROMPTS`, `@REQ-AGENCY`):
 - **B1.** Given `UnpolarMacOS.app` with Group I and persistent XPC (`072m`)
-  active, when `make check-e2e-macos` executes the full filter (up to 9
-  questions), starter-library, `PromptFitPort`, `ModelPreparation`, and
-  "Try it" journeys, then every behavioral assertion passes with zero network
-  egress and zero leaked R2 controls.
-- **B2.** Given a change to `filter-settings`, `model-management`, or
-  `platform-apple-macos`, when local `.githooks/pre-push` runs
-  `make check-e2e`, then `make check-e2e-macos` runs automatically and blocks
-  the push if any Group I macOS behavioral journey fails.
-- **A1.** Given `.github/workflows/*.yml`, when audited, then
-  `make check-e2e-macos` and `npx e2e` remain strictly absent from GitHub
-  Actions CI (`SMK-02` Stage `P` only).
+  active, when `make check-e2e-macos` executes the full bundled-sites, filter
+  (up to 9 questions), starter-library, `PromptFitPort`, `ModelPreparation`,
+  and "Try it" journeys, then every behavioral assertion passes with zero
+  network egress and zero leaked R2 controls.
 
 ## Seeded deviations
 
 - Cap macOS filters at 3 questions instead of 9, or fail to show the ADR-0060
-  threshold info popover on hover/keyboard focus: **B1** and **B2** fail and
-  block local `pre-push`.
+  threshold info popover on hover/keyboard focus: **B1** fails and blocks local
+  `pre-push`.
 - Re-run inference when only the threshold slider moves in "Try it": **B1**
-  fails.
-- Allow `make check-e2e-macos` to run from `.github/workflows/ci.yml`: **A1**
   fails.
 
 ## Stop conditions
