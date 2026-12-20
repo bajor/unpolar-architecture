@@ -2,7 +2,7 @@
 id: "074"
 trail: I
 repository: github.com/bajor/unpolar
-depends_on: ["073", "041a"]
+depends_on: ["073", "041c"]
 status: Planned
 ---
 # 074. Ship the filter editor, the starter library and Try it

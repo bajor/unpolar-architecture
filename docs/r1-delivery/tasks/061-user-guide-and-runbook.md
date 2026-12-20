@@ -2,7 +2,7 @@
 id: "061"
 trail: H
 repository: github.com/bajor/unpolar
-depends_on: ["057", "058", "060", "079"]
+depends_on: ["057", "058", "060", "079", "074b"]
 status: Planned
 ---
 # 061. Finish the user guide and agent verification runbook
@@ -39,8 +39,10 @@ status: Planned
    Do not present R1 as the full future V1.
 3. Consolidate the existing feature runbook into the local `verify-unpolar`
    skill (initially created in task 022): explicit destinations, synthetic
-   fixtures, reset procedure and observable results, reviewed via protected
-   paths (`POL-01`, ADR-0064).
+   fixtures, reset procedure, observable results, and the local-only `pre-push`
+   `npx e2e` app E2E entry points (`make check-e2e`, `make check-e2e-ios`,
+   `make check-e2e-macos`; gate `SMK-02`, [ADR-0079](../../adr/0079-local-pre-push-app-e2e-tests-with-npx-e2e.md)),
+   reviewed via protected paths (`POL-01`, ADR-0064).
 
 ## Verification and evidence
 

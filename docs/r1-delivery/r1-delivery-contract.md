@@ -109,7 +109,7 @@ into three prerequisite tiers:
    `needs_real_target: true`, `needs_physical_canary: false`):** activate only when real compiled targets,
    packages, or fixtures exist (`017`–`078c`, `036a`–`045`, `066`–`078a`):
    `DEV-01`, `TYPE-01`, `TEST-01`, `PROP-01`, `PERF-04`, `CON-01`, `APL-01`,
-   `SMK-01`, `PRIV-03`, `LEGAL-01`, `SITE-01`, `REL-02` (`unpolar-sites`),
+   `SMK-01`, `SMK-02` (local `pre-push` only, [ADR-0079](../adr/0079-local-pre-push-app-e2e-tests-with-npx-e2e.md)), `PRIV-03`, `LEGAL-01`, `SITE-01`, `REL-02` (`unpolar-sites`),
    `PERF-06`, `BUDGET-04`, `FREE-01`, `MODEL-01`, `MODEL-02`, `MODEL-03`,
    `MODEL-04`, `MODEL-08`, `BUDGET-03`, `PERF-03`, `TOK-01`, `DEC-02`,
    `HIST-02`, `FILTER-01`, `FILTER-02`, `SEC-01`, `WEB-01`, `APP-01`, `PIN-01`,

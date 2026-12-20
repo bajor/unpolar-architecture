@@ -200,6 +200,7 @@ REL-01; never import later-release modules to implement an earlier milestone.
 | `make impact` | Show affected modules and tasks for your diff |
 | `make check-fast` | Pre-commit checks (seconds) |
 | `make check` | Pre-push checks for the affected closure |
+| `make check-e2e` | Local-only `pre-push` `npx e2e` behavioral app E2E suites for affected iOS/macOS closures (`SMK-02`, introduced in `041b`/`041c`, never CI) |
 | `make check-r1-performance` | PERF-09 physical comparisons and scoped exploration before R1 publication |
 | `make check-all` | Everything, as on `main`; on Linux the Apple-only tasks are listed as left out and run on macOS |
 | `make check-all-portable` | Tasks that need no Apple framework (Linux nightly) |

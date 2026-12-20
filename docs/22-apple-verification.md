@@ -133,6 +133,23 @@ cancellation and relaunch paths. Interactive exploration may use advertised
 official MCP UI actions. `simctl` is not a generic tap/accessibility-tree API.
 Screenshots and process launch are supporting artifacts, not behavioral assertions.
 
+**[owner decision, 2026-12-20; ADR-0079]** Alongside native `XCUITest`
+(`SMK-01`), both the iOS/iPadOS app (`UnpolarIOS`) and the macOS app
+(`UnpolarMacOS.app`) carry local behavioral end-to-end suites built with
+`npx e2e` (`e2e`, `@e2e-dev/mobile`, and `@e2e-dev/desktop`, all Apache-2.0
+dev-only dependencies; gate `SMK-02`, [ADR-0079](adr/0079-local-pre-push-app-e2e-tests-with-npx-e2e.md)).
+These suites live under `platform/apple/ios/e2e/` and
+`platform/apple/macos/e2e/`, run **strictly locally on `.githooks/pre-push`**
+via `make check-e2e` (`make check-e2e-ios`, `make check-e2e-macos`) when
+app-affecting modules change, and are never invoked from GitHub Actions CI.
+They use synthetic fixtures only, follow
+[ADR-0078](adr/0078-simulator-fallback-for-functional-device-checks.md)
+simulator fallback for functional iOS checks, require macOS Accessibility
+permission for `@e2e-dev/desktop`, and ship in cards `041b`/`041c` (app shell,
+agreement, onboarding, settings, withdrawal, local reset) and `074a`/`074b`
+(bundled site switches, filter editor, starter library, "Try it", and
+`ModelPreparation`).
+
 **[design choice]** Safari smoke scenarios follow the platform constraints in
 [section 6](06-plugin-architecture.md#official-platform-constraints): separate
 sandboxes, native messages only through the background script, no push from

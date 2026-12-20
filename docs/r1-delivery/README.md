@@ -220,10 +220,10 @@ group. Use the installed Entire help for publication and authorization rules.
 | B | Repository and verification foundation | 008 to 013, 015, 016 (010a withdrawn by ADR-0064; plus 017b after 012) | `github.com/bajor/unpolar` |
 | C | Apple/Safari foundations and qualification | 017, 019, 020, 020a, 021 to 023, 025, 026a (plus P03b, P11, P12 after 019) | `github.com/bajor/unpolar` |
 | D | Local atomic file store and consent state | 030 to 032 (027 to 029 and 033 to 036 deferred) | `github.com/bajor/unpolar` |
-| E | Consent, app shell and site controls end to end | 036a, 036b, 036d, 036e, 036f, 036g, 037 to 041a, 042 (043 deferred) | `github.com/bajor/unpolar-sites` (`036a`–`036g`, publishing to `github.com/bajor/unpolar-sites`); `github.com/bajor/unpolar` (`037`–`042`, pinning `@unpolar/sites` over HTTPS) |
+| E | Consent, app shell and site controls end to end | 036a, 036b, 036d, 036e, 036f, 036g, 037 to 041c, 042 (043 deferred) | `github.com/bajor/unpolar-sites` (`036a`–`036g`, publishing to `github.com/bajor/unpolar-sites`); `github.com/bajor/unpolar` (`037`–`042`, pinning `@unpolar/sites` over HTTPS) |
 | F | X and Instagram extraction and pre-inference isolation | 044, 045, 045a, 050 (046 to 049 deferred) | `github.com/bajor/unpolar-sites` (`045`, releasing `v1.1.0` to `github.com/bajor/unpolar-sites`); `github.com/bajor/unpolar` (`044`, `045a`, `050`) |
 | G | Collected-data interface, deferred | 054 to 056, all deferred | `github.com/bajor/unpolar` |
-| I | Local inference, user filters, bundling, post-training 4-bit `pico-t`, and isolation | 066c, 066d, 066g, 066i, 066k, 066l, 066, 066m, 066a, 069p, 069, 067, 068, 070, 072, 071, 071b, 071c, 071d, 078, 078p, 069a, 078a, 078b, 071e, 071f, 071a, 072a, 072m, 073, 073a, 074, 075, 050b, 076, 079, 078c, 071g (066b, 066e, 066f, 066h, 066j, 077, 078d deferred) | `github.com/bajor/unpolar-inference` for 066c–078b and `071e`; `github.com/bajor/unpolar-post-training` for `071c`, `071d`, `071f` ([ADR-0077](../adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md)); `github.com/bajor/unpolar` for 071a–078c and `071g` (including `072m`, `050b`) |
+| I | Local inference, user filters, bundling, post-training 4-bit `pico-t`, and isolation | 066c, 066d, 066g, 066i, 066k, 066l, 066, 066m, 066a, 069p, 069, 067, 068, 070, 072, 071, 071b, 071c, 071d, 078, 078p, 069a, 078a, 078b, 071e, 071f, 071a, 072a, 072m, 073, 073a, 074, 074a, 074b, 075, 050b, 076, 079, 078c, 071g (066b, 066e, 066f, 066h, 066j, 077, 078d deferred) | `github.com/bajor/unpolar-inference` for 066c–078b and `071e`; `github.com/bajor/unpolar-post-training` for `071c`, `071d`, `071f` ([ADR-0077](../adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md)); `github.com/bajor/unpolar` for 071a–078c and `071g` (including `072m`, `074a`, `074b`, `050b`) |
 | J | Imported sites, deferred | 080 to 082, with 080a and 082a, all deferred | `github.com/bajor/unpolar-sites` and `github.com/bajor/unpolar` |
 | K | iCloud sync, withdrawn | 083 to 085, all withdrawn ([ADR-0063](../adr/0063-icloud-syncs-only-collected-data.md)) | `github.com/bajor/unpolar` |
 | H | Release evidence and authorized publication | 057, 058, 060 to 065, with 061a, 061b, 061c, 061d and 062a (059 deferred; plus 017c, P17 before 063) | `github.com/bajor/unpolar` (dual-repo publishing to `github.com/bajor/unpolar-website` for `061b`, `061d`, `062`, `065`; `061c` directly in `github.com/bajor/unpolar-website`) |
@@ -278,7 +278,7 @@ Group C + D + E + F (github.com/bajor/unpolar):
   [017]+[017a]-->[030]+[020a]-->[031]+[020]-->[032]
   [036g]+[020a]-->[037]
   [032]+[037]+[023]-->[038]+[P12]-->[039]/[041]
-  [038]-->[042]-->[044]   and   [039]-->[040]+[041]-->[041a]
+  [038]-->[042]-->[044]   and   [039]-->[040]+[041]-->[041a]-->[041b]-->[041c]
   [044]+[045]+[040]-->[045a]+[041]-->[050]
 
 Sites track (github.com/bajor/unpolar-sites, after M06):
@@ -296,11 +296,12 @@ Group I (github.com/bajor/unpolar-inference, after M06):
 
 Product integration & Group H (unpolar + unpolar-website):
   [078]+[022]-->[071a]+[078b]+[039]-->[072a]-->[072m]
-  [072a]+[045a]-->[073]-->[073a]  and  [073]+[041a]-->[074]+[050]-->[075]
+  [072a]+[045a]-->[073]-->[073a]  and  [073]+[041c]-->[074]+[050]-->[075]
+  [074]-->[074a]+[072m]-->[074b]
   [075]-->[050b]   and   [075]+[072m]-->[076]
   [050b]+[076]-->[057]/[058]/[060]
   [050b]+[076]+[026a]+[073a]-->[079]
-  [057]+[058]+[060]+[079]-->[061]
+  [057]+[058]+[060]+[079]+[074b]-->[061]
   [072a]+[P16]+[041]+[045a]-->[061a]-->[061c]-->[061d]+[075]-->[061b]
   [071f]+[071a]+[072a]+[079]+[061b]-->[071g]
   [061]+[061b]-->[062]
@@ -425,6 +426,8 @@ comparisons for R1 launch/idle/extension regressions.
 - [040 App site settings](tasks/040-app-site-settings.md); inline spec [040-bdd](tasks/040-bdd-app-site-settings.md)
 - [041 Agreement and withdrawal UI](tasks/041-agreement-and-withdrawal-ui.md); inline spec [041-bdd](tasks/041-bdd-agreement-and-withdrawal-ui.md)
 - [041a App shell, Safari setup guide, model-prep UX and local reset](tasks/041a-app-shell-setup-and-reset.md)
+- [041b Local `npx e2e` iOS app E2E suite and `pre-push` hook (SMK-02, ADR-0079)](tasks/041b-ios-app-e2e-shell-and-pre-push-hook.md)
+- [041c Local `npx e2e` macOS app E2E suite in `pre-push` (SMK-02, ADR-0079)](tasks/041c-macos-app-e2e-shell-pre-push.md)
 - [042 Page activation and refresh](tasks/042-page-activation-and-refresh.md); inline spec [042-bdd](tasks/042-bdd-page-activation-and-refresh.md)
 
 ### F. X and Instagram (extraction and pre-inference isolation)
@@ -472,6 +475,8 @@ All three cards are deferred; see [Deferred to R2](#deferred-to-r2).
 - [073 Filters, persistence, PromptFitPort and the filter gate](tasks/073-filters-and-filter-gates.md); inline spec [073-bdd](tasks/073-bdd-filters-and-filter-gates.md)
 - [073a Filter latency metric (PERF-10)](tasks/073a-filter-cap-and-latency-metric.md); inline spec [073a-bdd](tasks/073a-bdd-filter-cap-and-latency-metric.md)
 - [074 Filter editor, starter library and Try it](tasks/074-filter-editor-and-try-it.md); inline spec [074-bdd](tasks/074-bdd-filter-editor-and-try-it.md)
+- [074a Local `npx e2e` iOS app E2E suite for filters, starter library, Try it and model preparation (SMK-02, ADR-0079)](tasks/074a-ios-app-e2e-filters-and-try-it.md)
+- [074b Local `npx e2e` macOS app E2E suite for filters, starter library, Try it and model preparation (SMK-02, ADR-0079)](tasks/074b-macos-app-e2e-filters-and-try-it.md)
 - [075 Dim, reveal and combined revision refresh](tasks/075-dim-reveal-and-presentation.md); inline spec [075-bdd](tasks/075-bdd-dim-reveal-and-presentation.md)
 - [050b X and Instagram inference, dimming and global-disablement isolation](tasks/050b-x-instagram-inference-isolation.md)
 - [076 Memory guard and governor](tasks/076-memory-guard-and-governor.md); inline spec [076-bdd](tasks/076-bdd-memory-guard-and-governor.md)
