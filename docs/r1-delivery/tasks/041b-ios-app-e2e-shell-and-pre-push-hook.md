@@ -42,14 +42,12 @@ moment the R1 app shell exists (`041a`).
    from `vitest.config.ts` so CI `make check-ts` never executes `npx e2e` specs.
 3. Add `Makefile` targets `make check-e2e-ios` and `make check-e2e` (gate
    `SMK-02`, Stage `P` only):
-   - `make check-e2e` selects suites strictly from directly changed files and
-     non-`root_set` affected modules (explicitly ignoring unrelated `root_set`
-     files such as `AGENTS.md`, `.agents/**`, `Makefile`, or `licenses.yaml`):
-     it runs `make check-e2e-ios` only when `e2e.config.ts`,
-     `tests/e2e/helpers/**`, `tests/e2e/ios/**`, or any non-`root_set` file
-     whose transitive affected modules include `platform-apple-ios` changed
-     (skipping cleanly with an explicit notice on docs-only, unrelated
-     `root_set`, or non-app pushes).
+   - `make check-e2e` implements the platform-suite selection rule of
+     [ADR-0079](../../adr/0079-local-pre-push-app-e2e-tests-with-npx-e2e.md)
+     (Decision 2), running `make check-e2e-ios` only when an iOS-affecting
+     change or shared app/harness root trigger is present and skipping cleanly
+     with an explicit notice on docs-only, unrelated `root_set`, or non-app
+     pushes.
    - When selected, `make check-e2e-ios` runs `npx e2e doctor` preflight,
      builds/installs the current `UnpolarIOS` simulator/device binary, and runs
      `npx e2e run` on `tests/e2e/ios/*.e2e.ts` with replay caching enabled so

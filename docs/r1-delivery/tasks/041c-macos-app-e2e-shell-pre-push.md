@@ -35,11 +35,10 @@ GitHub Actions CI).
    `make check-e2e` (gate `SMK-02`, Stage `P` only, called from
    `.githooks/pre-push` and blocked from `.github/workflows/*.yml` by `GEN-01`
    `tools/repo check-hooks-and-ci`):
-   - `make check-e2e` selects `make check-e2e-macos` strictly when
-     `e2e.config.ts`, `tests/e2e/helpers/**`, `tests/e2e/macos/**`, or any
-     non-`root_set` changed file whose transitive affected modules include
-     `platform-apple-macos` changed, skipping cleanly on docs-only, unrelated
-     `root_set`, or iOS-only pushes (including `tests/e2e/ios/**` edits).
+   - `make check-e2e` follows the macOS selection rule of
+     [ADR-0079](../../adr/0079-local-pre-push-app-e2e-tests-with-npx-e2e.md)
+     (Decision 2), skipping cleanly on docs-only, unrelated `root_set`, or
+     iOS-only pushes (including `tests/e2e/ios/**` edits).
    - `make check-e2e-macos` verifies `npx e2e doctor` including an unlocked
      macOS GUI session and macOS Accessibility permission (`AX` API) and builds
      `UnpolarMacOS.app` before running `npx e2e run` on

@@ -143,9 +143,14 @@ and task 008 synchronizes `architecture.lock.json` into `github.com/bajor/unpola
 2. Commit each verified logical change. Fetch and rebase onto the updated base;
    rerun affected checks when validated inputs change. Do not bypass hooks or
    push a known local failure hoping CI will fix it.
-3. Publish with the repository host's workflow. Reuse the group's intent trail
-   and create one small branch change per implementation task. Shared GitHub
-   repositories keep their own PR workflow and canonical remotes.
+3. Publish with the repository host's workflow. Run `git push -u origin <branch>`
+   with local Git hooks enabled (never `--no-verify`) before running
+   `entire trail create`, so `.githooks/pre-push` (including local-only
+   `make check-e2e` once `041b` lands per
+   [ADR-0079](../adr/0079-local-pre-push-app-e2e-tests-with-npx-e2e.md)) always
+   runs even if `entire trail create` bypasses Git hooks. Reuse the group's
+   intent trail and create one small branch change per implementation task.
+   Shared GitHub repositories keep their own PR workflow and canonical remotes.
    For `main`, nightly, release and explicit perf/engine branches, record
    PERF-09's outcome on `floor-mobile` + `floor-mac` under section 29.8.1
    (ADR-0064 and ADR-0065; never blocking local `pre-push` or docs-only commits,
