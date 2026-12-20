@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01LgsLwdb6nafTzZz72T9HaY",
+  "agent_id": "ae69a0e381141f49e",
+  "subagent_type": "general-purpose",
+  "task_description": "Review perf-site sync commit",
+  "token_usage": {
+    "input_tokens": 8,
+    "cache_creation_tokens": 80082,
+    "cache_read_tokens": 206180,
+    "output_tokens": 2594,
+    "api_call_count": 4
+  },
+  "started_at": "2026-12-20T16:06:29.674019+01:00",
+  "completed_at": "2026-12-20T16:06:51.373153+01:00"
+}
