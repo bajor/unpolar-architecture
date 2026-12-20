@@ -15,7 +15,8 @@ repository:
   [`scripts/next_ticket.py`](implement-next-r1-ticket/scripts/next_ticket.py),
   halts immediately without taking action whenever `STOP` is active, locates
   or clones the target repository, implements and verifies it (using iPad Air M3
-  only for physical mobile verification), merges to `main` (or aborts and marks
+  only for physical mobile verification and the Mac's iOS Simulator for
+  functional checks when no iPad or iPhone is available), merges to `main` (or aborts and marks
   `STOP` if a fatal wall prevents completion), marks the card `Done`, writes
   [`docs/r1-delivery/HANDOFF.md`](../../docs/r1-delivery/HANDOFF.md) for the
   next fresh session, and syncs `docs/architecture/` via
