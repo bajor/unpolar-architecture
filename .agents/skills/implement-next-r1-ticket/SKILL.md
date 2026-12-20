@@ -176,6 +176,8 @@ Respect R1 scope rules at all times:
 5. Obtain independent review **before every push** (no review runs after a push),
    then publish and merge to `main` via GitHub-backed
    Entire Trails (`--project gh/bajor`, `ADR-0070`) and GitHub Actions:
+   - **Pre-push simplification review:** first follow the
+     [`simplify-hashimoto` review](../../../docs/r1-delivery/agent-protocol.md#pre-push-simplification-review).
    - **Pre-push review:** review the final local commit in a fresh
      `claude --model opus --effort medium -p` session with no implementation
      context (no `--resume`/`--continue`; never `agy -p` or `codex`), following
