@@ -64,14 +64,17 @@ points in R1 where those app behaviors land, and executed **only locally on
      `make check-e2e-macos`, or `npx e2e`.
    - `make check-e2e` selects suites strictly from directly changed files and
      non-`root_set` affected modules (ignoring unrelated `root_set` files such
-     as `AGENTS.md`, `.agents/**`, `Makefile`, or `licenses.yaml` so non-app
-     pushes never fire GUI suites):
-     - runs `make check-e2e-ios` when `e2e.config.ts`, `tests/e2e/helpers/**`,
-       `tests/e2e/ios/**`, or any non-`root_set` file whose transitive affected
-       modules include `platform-apple-ios` changed;
-     - runs `make check-e2e-macos` when `e2e.config.ts`, `tests/e2e/helpers/**`,
-       `tests/e2e/macos/**`, or any non-`root_set` file whose transitive
-       affected modules include `platform-apple-macos` changed.
+     as `AGENTS.md`, `.agents/**`, `licenses.yaml`, or `docs/**` so non-app
+     pushes never fire GUI suites, while still triggering on app- and
+     harness-defining root files `e2e.config.ts`, `project.yml`,
+     `*.xcodeproj/**`, `Package.swift`, `Package.resolved`, `package.json`,
+     `pnpm-lock.yaml`, `Makefile`, and `.githooks/pre-push`):
+     - runs `make check-e2e-ios` when any shared app/harness root file above,
+       `tests/e2e/helpers/**`, `tests/e2e/ios/**`, or any non-`root_set` file
+       whose transitive affected modules include `platform-apple-ios` changed;
+     - runs `make check-e2e-macos` when any shared app/harness root file above,
+       `tests/e2e/helpers/**`, `tests/e2e/macos/**`, or any non-`root_set` file
+       whose transitive affected modules include `platform-apple-macos` changed.
      Docs-only, unrelated `root_set`, and non-app pushes skip cleanly with an
      explicit notice.
    - When an app suite is selected on macOS, missing local prerequisites

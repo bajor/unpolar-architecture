@@ -202,6 +202,9 @@ Respect R1 scope rules at all times:
      keyring auth first (for `gh release create` or GitHub pushes, unset any
      read-only `GH_TOKEN` if a `repo`-scoped keyring token is active, per
      `HANDOFF.md`), read `entire agent-help trail`, run `entire status --json`,
+     push the branch with `git push -u origin <branch>` (with local Git hooks
+     enabled — never `--no-verify` — so `.githooks/pre-push`, including
+     `make check-e2e` once `041b` lands per `ADR-0079`, always executes), then
      create/link the group trail (`entire trail create` on `--project gh/bajor`),
      wait for required GitHub Actions `ci-gate` to pass on the exact commit
      using `gh run list --branch <branch> --limit 1 --json databaseId` +
