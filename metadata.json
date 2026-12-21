@@ -1,0 +1,49 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01MACP9XVV7M1KK91BZYR01Z22",
+  "strategy": "manual-commit",
+  "branch": "docs/r3-open-model-tuning-no-premium",
+  "checkpoints_count": 17,
+  "files_touched": [
+    "README.md",
+    "docs/18-risks-and-unknowns.md",
+    "docs/adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md",
+    "docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md",
+    "docs/r2-delivery/README.md",
+    "docs/r2-delivery/tasks/BYOM-01-custom-model-verification-architecture.md",
+    "docs/r2-delivery/tasks/FV-01-formal-verification-adr-tcb-schema-and-skills.md",
+    "docs/r2-delivery/tasks/FV-02-static-arena-verify-plan-zero-alloc-and-ffi-kani.md",
+    "docs/r2-delivery/tasks/FV-03-uvocab-kani-fuzz-dti-tla-tcb01-and-engine-skill.md",
+    "docs/r2-delivery/tasks/FV-04-product-tla-jetsam-probe-activation-sync-and-skill.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": ""
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 42,
+    "cache_creation_tokens": 37876,
+    "cache_read_tokens": 10517118,
+    "output_tokens": 15224,
+    "api_call_count": 21
+  },
+  "redaction": {
+    "replacements": 2064,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 2064,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

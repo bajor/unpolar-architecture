@@ -1,0 +1,7 @@
+{
+  "tool_use_id": "toolu_01VKPB533mkWRxmCvc5RSQ9t",
+  "agent_id": "a4b8fa8e031e69b08",
+  "subagent_type": "general-purpose",
+  "task_description": "Data/privacy docs ADR-0080 rewrite",
+  "started_at": "2026-12-21T09:23:47.25885+01:00"
+}
