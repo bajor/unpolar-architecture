@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01BvtFE5MbJKyKwfWh4u1HvG",
+  "agent_id": "a71d12b296b42fdee",
+  "subagent_type": "general-purpose",
+  "task_description": "ML docs ADR-0080 rewrite",
+  "token_usage": {
+    "input_tokens": 156,
+    "cache_creation_tokens": 446236,
+    "cache_read_tokens": 15022706,
+    "output_tokens": 75549,
+    "api_call_count": 78
+  },
+  "started_at": "2026-12-21T09:23:34.316766+01:00",
+  "completed_at": "2026-12-21T12:21:42.644675+01:00"
+}

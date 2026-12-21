@@ -1,0 +1,519 @@
+/ipad-review-export cxy storage postow w R3 i fine tuning na njch w ogole ma sens? czy nie bedziemy wykrywali tylko tych paru przypadkow wskazanych przez uYtkownika tracac generalizacje? czy nie lepsza bylaby po prosru architektura pozwalajaca wprowadzic dowolny model ale ogolny a nie fine tunowany na pare case'ow?
+
+---
+
+zobacz tez na rzeczy wR1 i R2 czy sa w tym zwjazane
+
+---
+
+jesli to nie ma sensu zaproponuj refaktor architektuey i ticketow
+
+---
+
+Usuńmy kompletnie premium i fine-tuning modeli w premium. Nie ma w ogóle feature'ów premium. Usuniemy to z R3, wszystkie etikety i architekturę, i usuniemy zbieranie danych przez użytkownika kompletnie i wszystko, co jest z tym związane. Zamiast tego w R3 skupimy się na fine-tunowaniu samych modeli i udostępnianiu ich użytkownikowi, gdzie proces fine-tunowania będzie jawny na otwartych datasetach i tak dalej. Użytkownik będzie mógł z aplikacji wybrać model, którego chce używać. Zrefaktoruj pod to kompletnie architekturę i wszystkie tikety z tym związane. Najpierw je znajdź, następnie zrób plan, jak to zrefaktorować. Na końcu zmerguj do maina w pushu.
+
+---
+
+contniue
+
+---
+
+contniue
+
+---
+
+continiue
+
+---
+
+<task-notification>
+<task-id>a384a597153a1c874</task-id>
+<tool-use-id>toolu_01Bf5w5JGTeKNoPbAkiQRoML</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/cc433f74-350b-49ff-bfef-ddf836c10b54/tasks/a384a597153a1c874.output</output-file>
+<status>failed</status>
+<summary>Agent "Deferred and R2/R3 cards rewrite" failed: Agent terminated early due to an API error: You've hit your session limit · resets 12:10pm (Europe/Warsaw) (error type rate_limit, HTTP 429, request id req_011CiEYt3n3ac4GeKipZiB7y, model sent to the API: claude-opus-5-5)</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once. This agent's work so far is saved. The limit resets at 12:10pm (Europe/Warsaw). Once its requests are accepted again, send the agent a message (SendMessage) to let it continue from where it stopped instead of starting a new agent.</note>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>a71d12b296b42fdee</task-id>
+<tool-use-id>toolu_01BvtFE5MbJKyKwfWh4u1HvG</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/cc433f74-350b-49ff-bfef-ddf836c10b54/tasks/a71d12b296b42fdee.output</output-file>
+<status>failed</status>
+<summary>Agent "ML docs ADR-0080 rewrite" failed: Agent terminated early due to an API error: You've hit your session limit · resets 12:10pm (Europe/Warsaw) (error type rate_limit, HTTP 429, request id req_011CiEYtAkVmz11tK34dnxRQ, model sent to the API: claude-opus-5-5)</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once. This agent's work so far is saved. The limit resets at 12:10pm (Europe/Warsaw). Once its requests are accepted again, send the agent a message (SendMessage) to let it continue from where it stopped instead of starting a new agent.</note>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>a4b8fa8e031e69b08</task-id>
+<tool-use-id>toolu_01VKPB533mkWRxmCvc5RSQ9t</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/cc433f74-350b-49ff-bfef-ddf836c10b54/tasks/a4b8fa8e031e69b08.output</output-file>
+<status>failed</status>
+<summary>Agent "Data/privacy docs ADR-0080 rewrite" failed: Agent terminated early due to an API error: You've hit your session limit · resets 12:10pm (Europe/Warsaw) (error type rate_limit, HTTP 429, request id req_011CiEYtGFdtuLzDwUttmgVF, model sent to the API: claude-opus-5-5)</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once. This agent's work so far is saved. The limit resets at 12:10pm (Europe/Warsaw). Once its requests are accepted again, send the agent a message (SendMessage) to let it continue from where it stopped instead of starting a new agent.</note>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>a57a9f406e1554894</task-id>
+<tool-use-id>toolu_01QCTFcVrtkWxamo5kmeMYou</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/cc433f74-350b-49ff-bfef-ddf836c10b54/tasks/a57a9f406e1554894.output</output-file>
+<status>failed</status>
+<summary>Agent "Active R1 cards ADR-0080 rewrite" failed: Agent terminated early due to an API error: You've hit your session limit · resets 12:10pm (Europe/Warsaw) (error type rate_limit, HTTP 429, request id req_011CiEYtJPNosrTPgNmP9Kiv, model sent to the API: claude-opus-5-5)</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once. This agent's work so far is saved. The limit resets at 12:10pm (Europe/Warsaw). Once its requests are accepted again, send the agent a message (SendMessage) to let it continue from where it stopped instead of starting a new agent.</note>
+</task-notification>
+
+---
+
+Your claude.ai usage limit has reset. Continue the task you were working on when the limit was reached; do not repeat work that is already complete.
+
+---
+
+<task-notification>
+<task-id>a57a9f406e1554894</task-id>
+<tool-use-id>toolu_01WzJAtHXX9Wf3Tj6et1w7RG</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/cc433f74-350b-49ff-bfef-ddf836c10b54/tasks/a57a9f406e1554894.output</output-file>
+<status>completed</status>
+<summary>Agent "Active R1 cards ADR-0080 rewrite" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>Raport dla zakresu: karty Planned/Blocked/STOP i ich `-bdd` w `docs/r1-delivery/tasks/`.
+
+W zakresie było 134 pliki: 74 karty Planned i 60 speców `-bdd` z rodzicem Planned. Kart Blocked ani STOP nie ma. Edytowałem tylko w worktree `/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/cc433f74-350b-49ff-bfef-ddf836c10b54/scratchpad/wt`. Zmieniłem 45 plików: 201 linii dodanych, 145 usuniętych. Nie robiłem żadnych operacji git, które zmieniają stan.
+
+## 1. Zmienione pliki
+
+- **020**: pola collection/sync/export nie wchodzą do żadnego release'u. ADR-0058/0063 zastąpione przez ADR-0080.
+- **020a**: zamiast „deferred Premium tasks 049/059” jest „049/059, withdrawn by ADR-0080”.
+- **021**: design choice mówi teraz „independently of any persistence”, bez „collection persistence”.
+- **025**: z pełnego `make module-formal` usunąłem „capture models” i „when collection ships”. Zostało tylko `model-management` z kartą 077.
+- **032**: „nothing syncs in any release” (REQ-CONFIG-SYNC, ADR-0080). Usunąłem uwagę o odroczonej karcie 002.
+- **038, 038-bdd**: `SetCollection` nie istnieje w żadnym release'ie. Zostaje tylko odroczenie imported-site do R2.
+- **040, 040-bdd**: przełącznik collection nie istnieje w żadnym release'ie.
+- **041**: teksty prawne muszą stwierdzać (EN/PL), że unpolar nie zbiera danych, niczego nie synchronizuje i nie ma płatnych funkcji w żadnym release'ie. Pytania o collection nie ma w żadnym release'ie. Usunąłem „R2+ collected-row deletion”. Poprawiłem acceptance.
+- **041-bdd**: tagi przy B10 to teraz `@REQ-NO-COLLECTION` i `@REQ-FREE` zamiast wycofanego `REQ-COLLECTION-CHOICE`. B6, B10 i A1 sprawdzają teraz obecność tego stwierdzenia, a nie samą nieobecność słów. Seeded deviation dla B10 też poprawiona.
+- **041a**: stop condition. Model import jest poza R1, a collection, iCloud sync i Premium nie ma w żadnym release'ie.
+- **041b, 041c**: zamiast „zero R2/Premium controls” jest „zero R2, collection or paid-feature controls”.
+- **042, 042-bdd**: minus i sample pool nie istnieją w żadnym release'ie.
+- **045**: odwołanie do ADR-0058 zamienione na ADR-0080. Link „Minimized fields” prowadził do wycofanej sekcji 31.2, więc zastąpiłem go linkiem do `09-data-architecture.md#capture-window`.
+- **057, 057-bdd**: ADR-0063 zamienione na ADR-0080 („no release”). Usunąłem odesłanie do P2-01 (Premium collection sync).
+- **058, 058-bdd**: retention/erasure, a także deletion/re-redaction/replay races, nie istnieją. Wcześniej były opisane jako „deferred to R2 Free”.
+- **060, 060-bdd**: ekran collection nie istnieje w żadnym release'ie. Model import i imported sites zostają w R2.
+- **061, 061-bdd**: przewodnik musi stwierdzać brak zbierania danych, brak synchronizacji i brak płatnych funkcji. B2 i B7 przepisane, dodałem deviation „announce collection or paid tier”.
+- **061a**: strony „What unpolar is” i „How it works” mówią „in any release” (REQ-FREE, REQ-NO-COLLECTION, ADR-0080).
+- **061a-bdd**: B4 i deviation nie odwołują się już do „Premium repository”, tylko do „a repository section 5.1 does not list”.
+- **061c**: zakaz stringów „collection”/„CloudKit” zastąpiłem zakazem twierdzeń, które przedstawiają collection, sync albo Premium jako istniejące lub zapowiedziane. Dodałem wymóg stwierdzenia o braku zbierania danych na stronie głównej i stronie danych. B2 i deviation przepisane, tak żeby dało się je przetestować.
+- **062, 062-bdd**: dokumenty i opis w sklepie muszą stwierdzać brak zbierania danych i brak płatnych funkcji w każdym release'ie. „release and tier scope” zmienione na „release scope”. B5, B6, B7 i A1 przepisane. Doszła nowa deviation.
+- **062a**: Beta App Description musi zawierać to stwierdzenie. B1, review notes („R1 or any later release”) i deviations poprawione.
+- **063, 063-bdd, 064-bdd**: link do ADR-0063 zamieniony na ADR-0080. W 064-bdd B3 nie mówi już „zero R2/Premium portions”, tylko „zero R2 portions, no tag with a withdrawn REQ”. Seeded deviation przepisana.
+- **071c, 071c-bdd**: z listy przyszłych modułów R1-out usunąłem `cluster` (w 071c-bdd zostaje jako zakaz). Uwaga o fine-tuningu kieruje do R3 `unpolar-training`.
+- **071f**: zamiast „R2 Task D-01” jest „R3 Task D-01”.
+- **071g-bdd**: zamiast „R2/R3 training or collection dependencies” jest „training or collection dependencies”.
+- **073**: `AddSuggestion` nie istnieje, bo suggested filters wycofał ADR-0080.
+- **074, 074-bdd**: usunąłem „collected rows join when collection ships”. Preview nie zapisuje tekstu, prawdopodobieństw ani revision. ADR-0063 zamienione na ADR-0080.
+- **075-bdd**: „no collection wording, since no release collects”.
+- **079, 079-bdd**: `redaction_p95_ms_per_item` było opisane jako „R2-deferred”, teraz jako „no release uses it”. Porównania z karty 059 są wycofane.
+- **P03b**: karta 066e jest odroczona do R3 razem z training repo.
+
+## 2. Zmienione lub usunięte nagłówki
+
+Żadnych.
+
+## 3. Rzeczy poza moim zakresem do poprawy
+
+- **`docs/07-module-catalog-contracts.md`**: w liniach 123 i 184 nadal stoi `AddSuggestion`. Wiersze FILTER-01/02 w `docs/20-enforcement.md` (160–161) trzeba sprawdzić pod tym samym kątem. W `docs/32-secure-training-model-delivery.md:163` też jest `AddSuggestion`.
+- **`docs/specs/budgets.example.yaml:197`** wciąż ma klucz `redaction_p95_ms_per_item`. Odwołują się do niego `verify_architecture.py:642-644` („R2-only …”) i `.agents/skills/verify-unpolar-architecture/tests/test_collection_decisions.py:201-203`. Nie mogę ich edytować, bo sandbox blokuje `.agents/skills`. Do decyzji leada: usunąć klucz razem z checkiem albo przeformułować komunikat.
+- **Linki w moich plikach do dokumentów przepisywanych równolegle**: dziś wszystkie się rozwiązują. Chodzi o `09-data-architecture.md#erasure-retention-and-undo` i `#capture-window`, docs/31 `#315…`, `#316…`, `#311…`, `#319…` i `#sensitive-by-default` oraz `25-roadmap.md#254-releases-after-bootstrap`. Jeśli autorzy docs/09, 31 albo 25 zmienią te nagłówki, linki w kartach 041, 041a, 045, 057, 062 i 062-bdd się zepsują.
+- **Linki w 071f**: link do D-01 wciąż prowadzi do `r2-delivery/tasks/`. Jeśli karty track D zostaną przeniesione do innego katalogu, link trzeba zaktualizować.
+
+## 4. Pytania
+
+1. W kartach 041b/c zostawiłem „R1 scope guard: zero collection, minus/undo, iCloud sync, … Premium UI controls”. To zdanie negatywne i nadal prawdziwe. Czy mam je przeformułować na „any release”?
+2. Nazwa pliku `r1-free-release-assessment.yaml` i fraza „R1 Free … assessment” w karcie 062 zostały. Słowo „Free” pochodzi z dawnego podziału Free/Premium. Czy zmienić nazwę tego artefaktu? Musiałaby się zmienić we wszystkich miejscach naraz, łącznie z docs/31.9.
+3. W kartach 061c i 062a wymagam stwierdzenia o braku zbierania danych na stronie głównej i stronie danych oraz w Beta App Description. To nowe kryterium akceptacji, oznaczone jako wynikające z ADR-0080. Czy taki zakres stron jest właściwy?
+
+## 5. Wynik `verify_architecture.py all`
+
+```
+[doctor] OK (errors=0)
+[links] FAIL (errors=20)
+[specs] OK (errors=0)
+[dag] OK (errors=0)
+[r1-walls] OK (errors=0)
+Overall: FAIL (total_errors=20)
+```
+
+Żaden z 20 błędów nie dotyczy moich plików. Wszystkie to zepsute kotwice w plikach innych agentów: `#88-personal-training-from-clustered-marks`, `#21-the-two-operating-modes`, `#22-the-boundary-that-lets-both-modes-share-one-app`, `#collected-data-filters-and-the-single-feedback-action`, `#24-premium-orchestration-future-context-only` i `r2-delivery/README.md#d-bundled-models-on-hugging-face`. Występują w docs/07, 12, 14, 32, w ADR-ach 0042/0048/0050/0051, w kartach 002 i 046 (obie Withdrawn) oraz 005 (Done), w L0-03/L0-05 i w docs/research.
+
+Końcowy grep z briefu na moich plikach zostawia tylko zdania negatywne („no release”, „zero … controls”, forbidden checks) oraz znaczenia spoza zakresu: `log collect`, „candidate retention”, „email collection” i Pages `#data-collection`.</result>
+<usage><subagent_tokens>174899</subagent_tokens><tool_uses>48</tool_uses><duration_ms>311964</duration_ms></usage>
+</task-notification>
+
+---
+
+bez reviee pushuj
+
+---
+
+<task-notification>
+<task-id>a384a597153a1c874</task-id>
+<tool-use-id>toolu_019EVqosSS9KpL7gtt5kAiRM</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/cc433f74-350b-49ff-bfef-ddf836c10b54/tasks/a384a597153a1c874.output</output-file>
+<status>completed</status>
+<summary>Agent "Deferred and R2/R3 cards rewrite" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>Zakres z briefu jest skończony. W moich plikach `verify_architecture.py all` nie zgłasza żadnego błędu, a `next_ticket.py --check` i `dag` przechodzą (PASS). Cały `links` nadal ma 16 błędów (FAIL), wszystkie w plikach poza moim zakresem.
+
+**Uwaga:** przed wznowieniem pracy sprawdziłem `git diff`. W moich plikach były tylko zmiany frontmatter od lead, wcześniej nie zapisałem żadnej edycji. Wszystkie zmiany poniżej zrobiłem w tej sesji. Nie ruszałem `status`, `release`, `id`, `trail` ani plików Withdrawn/Done/Planned, README i HANDOFF.
+
+## 1. Zmienione pliki
+
+Worktree: `/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/cc433f74-350b-49ff-bfef-ddf836c10b54/scratchpad/wt`
+
+**`docs/r2-delivery/tasks/`**
+- `L0-01-corpus-processing-record.md`: rekord przetwarzania wymienia Hugging Face także jako publiczny host każdego release'u (OPEN-01, D-01).
+- `L0-02-scrub-civil-comments.md`:
+  - `depends_on` zmienione z `["L0-01","027-bdd"]` na `["L0-01"]`.
+  - Konfigurację redakcji ma teraz training repo (31.3), bez `product.lock.json` i bez helpera z aplikacji.
+  - Scrub record zapisuje framework commit i digest konfiguracji.
+  - Usunięty link do 31.2 i stop condition z 027.
+  - Doszły fixtures PRIV-01: recall per klasa i język, idempotencja, brak `requestAssets`.
+- `L0-03-study-pairs.md`: H1 to teraz „Study items with their published labels”, zgodnie z README.
+  - Positives i negatives pochodzą z opublikowanych etykiet (upper/lower share), bez OK samples.
+  - Split po source group identifier.
+  - Usunięte `cluster`/CAT-01. Link do `#88-open-model-tuning-on-public-datasets`.
+- `L0-05-train-command.md`: nowy anchor 8.8; held-out quarter jest dzielony po source group, jak w nowym 8.8.
+- `L0-07-answers-and-point-statistics.md`: „test pairs” zamienione na „test items”; property zamienia teraz etykiety positive/negative (wcześniej marked/OK).
+- `L0-08-ledger-and-run-publication.md`: doszło zdanie, że run to nie release. Każdy release jest publiczny z kompletem plików OPEN-01.
+- `L1-03-compare-runs.md`: „(L4)” zamienione na „(L2)”; porównanie dotyczy wcześniejszych release'ów projektu.
+- `L1-04-constants-study.md`:
+  - Usunięty link do research §9 (porównanie release'ów użytkownika).
+  - Rodzaje runów opisane na items, krok 4 to szum etykiet. Tag `[design choice]`.
+  - Grupy liczone po source group (bez 32.3); usunięte L3/`cluster`.
+  - Rozmiary liczone na test pool, nie „sizes users”.
+- `L1-05-selection-split.md`: usunięte „a user's run”; „test pairs” zamienione na „test items”.
+- `D-01-publish-bundled-models.md`:
+  - Nowy tytuł H1 (nazwa pliku bez zmian): „Publish every bundled model and every project release on Hugging Face”.
+  - Nowy item 3: `ops/publish-run` publikuje wraz z każdym release'em framework tag, recipe/constants, dataset revisions/digests, run report, measurement record, datasheet i model card.
+  - Usunięte „other releases stay private”. Doszły fixtures OPEN-01 i private repo.
+- `D-02-link-public-models.md`: strona modeli na website listuje każdy project release z linkami i instrukcją importu (077); MODEL-09 sprawdza też kompletność plików OPEN-01.
+- Wszystkie karty L0, L1 i D: tekst linku zmieniony na „How to execute R2 and R3 cards” (anchor bez zmian).
+- `BYOM-01-custom-model-verification-architecture.md`: z listy blokerów usunięte COL-01 i P2-01, doszło ENG-01. „`SEC-02` archive limits” zamienione na „archive limits (`MODEL-06`)”.
+- `BYOM-04-custom-model-import-ui-and-rollback.md`: import tylko z plików (file picker, AirDrop, iCloud Drive file picker), bez HTTPS i SEC-02, bo aplikacja nie pobiera modeli. Wybór per urządzenie: bundled default, imported project releases, imported external models.
+- `CI-R2-01-restore-mandatory-macos-ci-checks.md`, `POL-R2-01-reenable-protected-paths-manual-approval.md`, `PERF-R2-01-blocking-regression-gate.md`, `DTI-03-qualify-deterministic-pipeline.md`: usunięty track „collection”; training opisany jako tracki R3.
+
+**`docs/r1-delivery/tasks/`**
+- `077-model-import-and-rollback.md`:
+  - Nowy akapit z `[user requirement, 2026-12-21]`.
+  - Import tylko z plików, bez URL i download path.
+  - Wybór spośród trzech rodzajów modeli, rollback do bundled default.
+  - Zamiast SEC-02 jest teraz SEC-01 (żadnego pobierania modelu przez aplikację).
+  - W Read first linki do 2.2 i 32.4.
+- `077-bdd-model-import-and-rollback.md`:
+  - B3 obejmuje trzy rodzaje modeli.
+  - B6 sprawdza: tylko źródła plikowe, brak pola URL, żadnego pobierania modelu (SEC-01).
+  - Usunięte REQ-ENCRYPTED-TRANSIT i SEC-02; nowa seeded deviation.
+- `080a-site-document-in-the-app.md`, `080a-bdd-site-document-in-the-app.md`: usunięte „collected rows”. B5 sprawdza teraz, że po usunięciu nie zostaje kopia dokumentu.
+- `081-site-import-and-list.md`, `081-bdd-site-import-and-list.md`:
+  - Usunięte collected rows i Collected data screen.
+  - B1 bez wzmianki o redakcji.
+  - B4 sprawdza brak kopii dokumentu po usunięciu.
+  - A2 cytuje REQ-CONFIG-SYNC zamiast ADR-0063.
+- `082a-run-imported-sites.md`, `082a-bdd-run-imported-sites.md`:
+  - Usunięte minus control, OK sample, PAIR-01, REQ-MINUS-UNDO i pending ownership (004).
+  - B3 sprawdza równy bounded text (BUDGET-04).
+  - B7 sprawdza, że item dostaje tylko filtr swojej domeny, a klucz w decision cache wskazuje jego site (`@REQ-USER-FILTERS`).
+  - A5 sprawdza, że poza decision cache nie zostaje surowy tekst (SEC-01).
+  - „collecting” zamienione na „filtering”.
+- `066b-training-repository-and-pin.md`, `066b-bdd-training-repository-and-pin.md`: R2 zamienione na R3, `cluster` usunięty. B4 mówi teraz o „command set this card delivers”.
+- `066e-training-architecture-diagram-skill.md`, `066e-bdd-training-architecture-diagram-skill.md`: z pure core usunięte „clustering decisions”; zestaw komend to `scrub`, `train`, `measure`, bez `cluster`.
+- `066f-training-metrics-history.md`: „R2 commands” zamienione na „The L0 and L1 commands”.
+- `066j-training-performance-sync-skill.md`: „R2+” zamienione na „R3” w treści (notatkę historyczną Deferred zostawiłem).
+
+**Zależności:** jedyny wpis wskazujący na kartę Withdrawn to `027-bdd` w L0-02. Usunąłem go bez zamiennika, bo L0-01 i tak już jest wymagane. DAG jest acykliczny.
+
+## 2. Zmienione lub usunięte nagłówki
+
+- Żaden nagłówek sekcji (`##`) nie zmienił się, więc żaden anchor nie jest zepsuty.
+- Zmieniłem tylko tytuły H1:
+  - L0-03 na „Study items with their published labels”.
+  - D-01 na „Publish every bundled model and every project release on Hugging Face”. Wpis D-01 w `docs/r2-delivery/README.md` (sekcja D) ma nadal stary tekst linku; dobrze by było go zaktualizować.
+
+## 3. Rzeczy poza moim zakresem do poprawy
+
+16 błędów `links` dotyczy innych plików:
+- `#88-personal-training-from-clustered-marks`:
+  - `docs/07-module-catalog-contracts.md:134`
+  - `docs/12-technology-decisions.md:23`
+  - `docs/adr/0042…:157`, `docs/adr/0048…:28`
+  - `docs/research/2026-11-14-architecture-review.md:242,393`
+  - `docs/research/2026-11-30-measuring-trained-models.md:100,214`
+- `docs/12-technology-decisions.md:26`: `r2-delivery/README.md#d-bundled-models-on-hugging-face` (README ma teraz `#d-public-models-on-hugging-face-r3`).
+- `docs/adr/0050…:92`: `#22-the-boundary-that-lets-both-modes-share-one-app`.
+- `#collected-data-filters-and-the-single-feedback-action`:
+  - `docs/adr/0051…:22`
+  - karty Withdrawn `002:20`, `046:20`
+  - `005-capture-contract-approval.md:20`
+  - `docs/research/2026-11-14-architecture-review.md:75`
+- `docs/research/2026-11-14…:243`: `#24-premium-orchestration-future-context-only`.
+
+Inne:
+- Karty spoza zakresu (nie są Deferred) mają nieaktualne odwołania do R2:
+  - `066c-inference-repository.md:73`: „R2 `066b`”.
+  - `066g-inference-performance-report-skill.md:27-28`: „deferred to R2+” i „R2+ training repositories”.
+- `docs/36-custom-model-verification-and-import.md` (tabela kryteriów, wiersz 7) nadal cytuje SEC-02 przy archive limits. W BYOM-01 zastąpiłem go przez MODEL-06.
+- `docs/18-risks-and-unknowns.md`: L1-04 odwołuje się do jego wierszy „Measurement constants are unset”, „The gate withholds good models on little data”, „Comparison with earlier releases” i „What a `group_id` groups” (po nazwie, bez anchorów). Jeśli agent od docs/18 zmieni ich nazwy, L1-04 trzeba poprawić.
+
+## 4. Pytania
+
+- **Publiczne czy prywatne runy:** zostawiłem runy w prywatnych repozytoriach HF (L0-08), zgodnie z README krok 5 i ADR-0050. Publiczne są tylko release'y, przez `ops/publish-run` (D-01, 8.8 krok 10). Czy „fine-tuning process public” z ADR-0080 ma objąć też runy i ledger?
+- **Strona modeli w D-02:** item 3 to `[design choice]` dla wymogu „linked from the website”. Czy ma zostać w D-02, czy w karcie website?
+- **Nazwa training repo:** notatka ADR-0077 w 066b i D-01 nadal mówi, że repozytorium to `unpolar-post-training` („formerly `unpolar-training`”), a ADR-0080 używa `unpolar-training`. Której nazwy używać?
+- **MEAS-02:** najpierw dodałem do 077 wyświetlanie measurement record i model card, potem to wycofałem. README przypisuje MEAS-02 do L2, a L2 nie ma jeszcze kart. Czy tak ma zostać?
+
+## 5. Wynik `verify_architecture.py all`
+
+```
+[doctor] OK (errors=0)
+[links] FAIL (errors=16)   # wszystkie poza moim zakresem (lista w punkcie 3)
+[specs] OK (errors=0)
+[dag] OK (errors=0)
+[r1-walls] OK (errors=0)
+Overall: FAIL (total_errors=16)
+```
+
+`next_ticket.py --check`: `OK: 309 cards validated, 0 errors`.
+
+Grep słów kluczowych z briefu w moich plikach: zostały tylko linki z nazwą pliku ADR-0071/0080, iCloud Drive file picker, scrub korpusu projektu, retention suite, retencja w sensie RODO w rekordzie przetwarzania, `basal-export-gguf` oraz historyczne notatki Deferred.</result>
+<usage><subagent_tokens>250200</subagent_tokens><tool_uses>54</tool_uses><duration_ms>429463</duration_ms></usage>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>a04061b28f104cfc1</task-id>
+<tool-use-id>toolu_01ERTQTMeD5D8pErimVRosXg</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/cc433f74-350b-49ff-bfef-ddf836c10b54/tasks/a04061b28f104cfc1.output</output-file>
+<status>completed</status>
+<summary>Agent "Overview docs ADR-0080 rewrite" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>Mój zakres jest zrobiony i walidator nie zgłasza błędów w moich plikach. Jest jeden kompromis, który musisz rozstrzygnąć: testy weryfikatora `test_b4` i `test_b6` (w `.agents/skills/verify-unpolar-architecture/tests/test_r1_delivery_contract.py`) wciąż kodują stary projekt. `test_b6` wymaga wpisu sync z `target_track: COL-02` (karta Withdrawn). Nie mogłem edytować testów, bo `.agents/skills` jest dla mnie zablokowany do zapisu i nie jest w moim zakresie. W YAML-u zostawiłem więc ten kształt z komentarzem, że to tylko pod test. Szczegóły w punkcie 4.
+
+## 1. Zmienione pliki (21)
+
+- **`AGENTS.md`:** reguła 1 przepisana pod ADR-0080:
+  - R2: engine, BYOM po `BYOM-01`, determinism, imported sites.
+  - R3: open tuning projektu, pomiar względem oryginału, nieblokujące porównanie z wcześniejszymi release'ami projektu, publikacja; user importuje plik i wybiera model na każdym urządzeniu.
+  - W żadnym release: brak Premium, collection, iCloud sync i personal training.
+  - "R2 before the talk" i wymóg własnego engine na talk zostały. Reszta pliku bez zmian.
+- **`README.md`:** z listy odroczonych w R1 usunąłem collection, sync, export i training. Dodałem akapit o ADR-0080, który ustawia historię ADR w kontekście. Usunąłem zdania o Premium model history, collection choice i iCloud. Poprawiłem punkty 6 i 10 w "Start here" oraz opis szablonu training (R3).
+- **`docs/01-executive-summary.md`:** intro, wiersze Training, Model quality, Price, Privacy i Repository, wiersze R2/R3 w tabeli Releases oraz ryzyko 4. Training i quality są teraz w R3 na publicznych datasetach. Link `#21-the-two-operating-modes` zamieniłem na `#21-one-free-product`.
+- **`docs/03-system-context.md`:** nowy diagram bez wyjścia danych z urządzenia, z importem pliku przez usera. Usunąłem wiersze granic CloudKit i export. Dodałem wiersz "User-imported file". Nowe acceptance: brak CloudKit i brak pobierania modelu (SEC-01).
+- **`docs/04-component-architecture.md`:**
+  - Usunąłem wiersze `feedback-collection`, `device-sync`, `training-export` i `unpolar-premium`; intro mówi, że nigdy nie powstają i REL-01 je odrzuca.
+  - `local-training` jest w R3: publiczne datasety plus `scrub`.
+  - Z `content-filtering` i `filter-settings` usunąłem minus/undo, OK samples, collection choice i suggestions.
+- **`docs/05-monorepo.md`:**
+  - Usunąłem wiersz `unpolar-premium`; wiersz post-training mówi teraz "R3 open tuning".
+  - `scrub` używa własnej konfiguracji redakcji repozytorium training.
+  - `target_tier` jest zawsze `Free`.
+  - Opisy `release` i registry są pod ADR-0080, a "redaction limit" usunąłem z opisu performance site.
+- **`docs/21-skills.md`:** `statechart` dotyczy już tylko stanów aktywacji. Karty 066e/f/h/j są deferred do R3. W `verify-r1-boundaries` CloudKit, StoreKit i NLTagger są teraz "nigdy w żadnym release".
+- **`docs/22-apple-verification.md`:** zakres REL-01 obejmuje teraz każdy release, z odnośnikiem do ADR-0080.
+- **`docs/24-github-actions-automation.md`:** żaden release nie ma jobów collection, sync ani export; training tylko w R3. Usunąłem closure `training-export` z `secure-delivery`. Repo training: R3, OPEN-01, redakcja corpusu.
+- **`docs/27-functional-core-verification.md`:** usunąłem wiersze właściwości "Sync and feedback", "Clustering", "Personal preference" i "Export and privacy" oraz klauzule o sync i "collected row".
+- **`docs/29-device-performance.md`:** usunąłem budżety collection i redaktora, Premium w artifact caps, redaktor w PERF-07 i przypadki UI collection. "026/026a" zmieniłem na "026a". Sens capture window bez zmian.
+- **`docs/context/glossary.md`:**
+  - Usunąłem Suggested filter, Collection choice, OK sample, RedactedText, Text hash, Collected data screen i Model history (Premium).
+  - "Test pairs" zamieniłem na "Test items", z regułą podziału z MEAS-01.
+  - Earlier release, Withheld model, Primary model, Calibration, Try it, Training repository i App Group przepisane.
+- **`agents/unpolar/AGENTS.md`:** guardrails "w żadnym release" (collection, training, StoreKit, CloudKit). Model choice R2/R3 przez import pliku. Usunąłem seam do Premium.
+- **`agents/unpolar/perf/AGENTS.md`** i **`agents/unpolar/platform/apple/shared/AGENTS.md`:** zakres release pod ADR-0080.
+- **`agents/unpolar-sites/AGENTS.md`:** minus i collection controls są w żadnym release, nie "R2+".
+- **`agents/unpolar-training/AGENTS.md`:**
+  - Przepisany jako repozytorium R3 open tuning.
+  - Usunąłem cluster, CAT-01, suggested filters, wiersze usera, redaktor z app i import eksportu.
+  - Dodałem regułę publikacji OPEN-01 i test items zamiast test pairs.
+- **`agents/unpolar-post-training/AGENTS.md`:** blok "R2 Free &amp; R3 Premium" zamieniony na blok R3 open tuning (OPEN-01 zamiast CAT-01).
+- **`docs/r1-delivery/r1-delivery-contract.md`:**
+  - Blok wykluczeń przepisany na "zakres, którego nie ma żaden release" plus "wykluczony zakres R3".
+  - Liczba w tabeli 24 → 15.
+  - PERF-07 i wykluczone przypadki performance poprawione.
+  - Powód "leakage" i wykluczone stany UI też poprawione.
+- **`docs/specs/r1-delivery-contract.yaml`:**
+  - `excluded_r2_and_premium_obligations` (nazwa klucza zostaje, bo czytają ją testy; dodałem komentarz, że jest historyczna) ma teraz 15 wpisów.
+  - Usunąłem wpisy wycofanych REQ.
+  - Wpisy training przeniosłem do `release: R3`, `tier: Free`, `target_track: R3-open-tuning` i dodałem wpis REQ-OPEN-TRAINING (OPEN-01).
+  - REQ-PII-REDACTION to teraz scrub corpusu projektu.
+  - Wpis export to "brak eksportu w R2+" (REL-01, SEC-01).
+  - Wpis sync to "brak sync w R2+" (CFG-01).
+  - R1 bez zmian; YAML się parsuje.
+- **`docs/r1-delivery/agent-protocol.md`:** intro pod ADR-0080 (bez COL-01 i P2-01). Zakres "Authority" i guardrails rozdzielone na "nie w R1" i "w żadnym release". Usunąłem "redacted text".
+
+Bez zmian (wystąpienia dotyczą tylko log collection, telemetry export albo capture window): `docs/17`, `docs/r1-delivery/bdd-follow-ups.md`, `docs/r1-delivery/device-lab-readiness.md`, `docs/optimization-delivery/**`, `.github/workflows/*`, `agents/unpolar-inference/AGENTS.md`.
+
+## 2. Zmienione lub usunięte nagłówki
+
+- **`docs/context/glossary.md`:** "## Product and collected data" → "## Product". Stara kotwica `#product-and-collected-data` nie ma linków przychodzących (sprawdzone grepem).
+- Nic więcej nie zmieniłem ani nie przenumerowałem.
+
+## 3. Rzeczy poza moim zakresem
+
+- **16 błędów linków z `verify_architecture.py`,** wszystkie w cudzych plikach:
+  - `#88-personal-training-from-clustered-marks` → docs/07:134, docs/12:23, ADR 0042 i 0048, research 2026-11-14 (linie 242 i 393) oraz 2026-11-30 (linie 100 i 214).
+  - `#d-bundled-models-on-hugging-face` w `r2-delivery/README.md` → docs/12:26.
+  - `#22-the-boundary-that-lets-both-modes-share-one-app` → ADR-0050:92.
+  - `#collected-data-filters-and-the-single-feedback-action` → ADR-0051:22, karty 002, 005, 046, research 2026-11-14:75.
+  - `#24-premium-orchestration-future-context-only` → research 2026-11-14:243.
+- **Testy weryfikatora:**
+  - `test_b4`: kategoria `export` wymagana jako obowiązkowa.
+  - `test_b6`: wymaga, żeby wpisy sync miały `release: R2`, `target_track: COL-02` i `ADR-0063`/`ADR-0071` w `governing_adrs`.
+  - Zbiory `COLLECTION_ONLY_REQS` i `EXPORT_TRAINING_ONLY_REQS`: nazwy z czasów Premium i collection.
+  - Te testy trzeba zaktualizować, a potem usunąć zastępczy `COL-02` z `docs/specs/r1-delivery-contract.yaml`.
+- **`docs/20` LEGAL-01 kontra docs/02 REQ-INFORMED-CONSENT:**
+  - LEGAL-01 wymaga, żeby umowa R1 miała "zero mention of collection".
+  - REQ-INFORMED-CONSENT wymaga, żeby umowa mówiła, że "unpolar collects nothing".
+  - W `r1-delivery-contract.md` i `agents/unpolar/AGENTS.md` zostawiłem brzmienie R1 zgodne z LEGAL-01.
+- **`docs/specs/modules.example.yaml`:** wciąż ma `target_tier: Free` i może zawierać moduły collection lub sync. Nie sprawdzałem tego pliku.
+- **`docs/specs/index.md`:** wspomina `target_tier`; warto sprawdzić.
+- **`docs/r2-delivery/README.md`:** tytuł i sekcje (COL, "Premium prerequisites") wciąż opisują stary projekt. README i docs/01 linkują do niego bez kotwicy.
+- **`docs/20.7`:** wciąż wymienia `product.lock.json` jako chroniony w repozytorium training. Jego pierwotna rola (redaktor z app) zniknęła. W szablonie zostawiłem go tylko dla tabeli REQ.
+
+## 4. Pytania
+
+1. **Testy weryfikatora:** czy zaktualujesz `test_b4`/`test_b6`, żeby wpis sync mógł mieć np. `release: none` bez `COL-02`? Obecny wpis sync ma `target_track: COL-02` tylko po to, żeby test przechodził.
+2. **Nazwa repozytorium:** ADR-0077 mówi, że `unpolar-training` przemianowano na `unpolar-post-training`. ADR-0080 nazywa repozytorium R3 `github.com/bajor/unpolar-training`. Czy to dwa osobne repozytoria, czy jedno? W szablonach trzymałem się dotychczasowego podziału: post-training odsyła do reguł w szablonie `unpolar-training`.
+3. **O07** (`docs/optimization-delivery/tasks/O07-int8-matmul.md`) korzysta z FP32 reference fixtures z `unpolar-training`. To repozytorium jest teraz w R3, a O07 ma tydzień T11 (2027-02-15). Nie ruszałem tego pliku: to nie jest kwestia collection/Premium, tylko zależność czasowa. Żadna karta O nie ma `depends_on` na wycofanej karcie (078a, 078c i ENG-05 są aktywne).
+4. **Nazwa `R3-open-tuning`:** w YAML-u użyłem jej jako etykiety `target_track` (to nie jest ID REQ ani bramki). Czy wolisz konkretną kartę R3, np. `L0`?
+
+## 5. Ostatni `verify_architecture.py all`
+
+```
+[doctor] OK (errors=0)
+[links] FAIL (errors=16)   &lt;- wszystkie w plikach spoza zakresu (lista w punkcie 3)
+[specs] OK (errors=0)      &lt;- testy 001/003/017a/026c przechodzą
+[dag] OK (errors=0)
+[r1-walls] OK (errors=0)
+Overall: FAIL (total_errors=16)
+```
+
+Końcowy grep po moich plikach: każde pozostałe trafienie to zdanie, że dana rzecz nie istnieje, nazwa pliku ADR, retention suite, log collect lub telemetry export, eksport GGUF albo scrub corpusu projektu. Bloki diagramów mieszczą się w 80 kolumnach, każdy plik ma poniżej 1000 linii. Nie uruchamiałem `next_ticket.py --check`, bo nie było go w briefie.</result>
+<usage><subagent_tokens>282891</subagent_tokens><tool_uses>72</tool_uses><duration_ms>441236</duration_ms></usage>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>a71d12b296b42fdee</task-id>
+<tool-use-id>toolu_018q6M1y1325yaAresN9ZKZx</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/cc433f74-350b-49ff-bfef-ddf836c10b54/tasks/a71d12b296b42fdee.output</output-file>
+<status>completed</status>
+<summary>Agent "ML docs ADR-0080 rewrite" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>Raport dla ADR-0080. Edytowałem tylko pliki z mojego zakresu, nic nie commitowałem.
+
+**1. Zmienione pliki**
+
+- `docs/08-ml-architecture.md`:
+  - **Wstęp:** R3 to otwarte tuningowanie modeli przez projekt, a żadne wydanie nie ma Premium ani zbierania danych.
+  - **8.1–8.7:**
+    - 8.1: usunięty 12B LLM do nazywania klastrów.
+    - 8.2: pomiar działa na held-out items z publicznych datasetów, usunąłem „Try it” na zebranych wierszach.
+    - 8.3: usunięty punkt „Suggested filters”. Punkty 4 i 5 mają teraz numery 3 i 4.
+    - 8.5: bez wzmianki o Premium.
+    - 8.6: reguła 3 dotyczy modelu wybranego na danym urządzeniu. Model trafia do aplikacji tylko jako plik importowany przez użytkownika, aplikacja niczego nie pobiera.
+    - 8.7: zamiast trained/suggested filters i cluster manifests są tuned questions i dataset revisions. Doszedł akapit „Publication” (model card, datasheet, run report, REQ-OPEN-TRAINING, OPEN-01).
+  - **8.8:** sekcja napisana od nowa jako pipeline R3 w 11 krokach: input z rejestru (LIC-01/DATA-01), `scrub` z własną konfiguracją repo treningowego, split po hashu source group id i stałej soli, „dataset-tuned recipe” z loop L2 (wprost napisane, co jest jeszcze nieokreślone), train, fuse/export/calibrate (zostało wyliczenie rozmiaru q8_0/F16), derive, measure, check/package, publish (`ops/publish-run`, HF, D-01/D-02, MODEL-09), za mało danych.
+  - **8.9:**
+    - Jednostką pomiaru są test items zamiast test pairs, z positive/negative items według opublikowanych etykiet.
+    - Statystyki, bootstrap, HateCheck i tabele stałych zostały, przepisane na items.
+    - Przykład przeliczyłem dla 400 items: +0.069 / −0.017; percentyle +0.069/+0.131 oraz −0.131/−0.069.
+    - Porównanie dotyczy wcześniejszych wydań projektu dla tego samego profilu.
+    - Usunąłem `group_id`, OK samples, Premium i self-hosted.
+  - **8.10:**
+    - Usunięta „personal derivation”; reguła 4 to teraz „derivation of a tuned primary”.
+    - Reguła 6: import przez file picker, AirDrop albo iCloud Drive w pickerze, bez wybranych przez użytkownika ani zaufanych źródeł.
+    - Reguła 8 zredukowana do jednolinijkowej notki „Withdrawn”, żeby zachować numerację.
+  - **8.11:** usunięte `cluster`, Premium i enrolled user key. `scrub` używa konfiguracji z repo treningowego, framework startuje w R3, a `package` odrzuca wydanie, któremu brakuje plików wymaganych przez OPEN-01.
+- `docs/30-inference-placement.md`:
+  - 30.4: „project-tuned model” zamiast „personal model”.
+  - Usunięty stored row z capture window. Zmieniony wiersz „No active filter” w tabeli 30.6.
+  - 30.7: zero-shot, chyba że wybrany model projektu był tuningowany pod dany rodzaj pytania. Usunąłem personal models i „Minus marks”.
+  - 30.8: tylko publiczne datasety, start w R3.
+  - 30.9, punkt 8: R3, „project training run”.
+- `docs/36-custom-model-verification-and-import.md`: dodałem zdanie, że plik modelu trafia do aplikacji wyłącznie przez import. W diagramie zamiast HTTPS jest „user imports”. `SEC-02` zastąpiłem przez `MODEL-06` (unsafe archives).
+- `docs/14-licensing-strategy.md`:
+  - Brak zamkniętego kodu Premium.
+  - Usunięty wiersz „Personal capture/export”.
+  - Nowe uzasadnienie progu commercial use: Apache-2.0.
+  - Poprawiony zepsuty link `#21-the-two-operating-modes` na `#21-one-free-product`.
+  - Civil Comments i HateCheck przesunięte na R3.
+- `docs/11-versioning-architecture.md`:
+  - Usunięty wiersz Feedback.
+  - Wiersz Dataset opisuje teraz rewizje korpusów.
+  - Settings odwołuje się do ADR-0056 i ADR-0080 zamiast ADR-0063.
+  - Usunięte properties revoke-before-mark, clock skew i account/erasure, numeracja zmieniona z 1–7 na 1–4.
+  - Akapit o erasure zastąpiłem akapitem o local reset.
+- `docs/35-deterministic-inference.md`: zdanie o niezależności od zbierania danych i Premium przepisane na niezależność od R3.
+- `docs/33-r1-experiments.md`:
+  - 33.18 i 33.20 mają status „Not planned (ADR-0080)”. Zapisane wyniki pomiarów zostały.
+  - Diagram dostał nową linię „Not run”.
+  - Odwołania do task 029 zaktualizowane.
+- `docs/18-risks-and-unknowns.md`:
+  - **Usunięte wiersze:** retention/exports, personal training, Premium keeps data, oba wiersze CloudKit, export with sync off, erasure.
+  - **Przepisane wiersze:**
+    - Calibration refit działa teraz na małych datasetach.
+    - `group_id` zastąpiony przez source group.
+    - Redakcja dotyczy tego, co zostawia scrub korpusów.
+    - Placeholders odnoszą się do treningu projektu.
+    - Wiersze o stałych, porównaniach i pomiarze przesunięte na R3.
+    - Liczba kart R2: 19 aktywnych, wcześniej 38.
+  - **Wiersze historyczne:** dopisana notka o wycofaniu (wycofane punkty 1 i 4 z partii 2026-11-20 oraz odczytanie 4 z 2026-11-30).
+- `docs/34-inference-optimization.md`: bez zmian, nic nie wymagało edycji.
+
+**2. Zmienione i usunięte nagłówki**
+
+- `## 8.8 Personal training from clustered marks` (`#88-personal-training-from-clustered-marks`) ma teraz tytuł `## 8.8 Open model tuning on public datasets`. Stary anchor dalej działa, bo dodałem jawne `&lt;a id="88-personal-training-from-clustered-marks"&gt;` z notką. Dzięki temu ADR-y i research notes rozwiązują się bez ich edycji.
+- Inne nagłówki się nie zmieniły. Zmieniła się natomiast numeracja wewnątrz sekcji:
+  - Kroki 8.8: stary 6 to teraz 4, 7 i 8 to 5 i 6, 12 to 11.
+  - 8.3: punkt 4 to teraz 3, punkt 5 to 4.
+  - 8.10 reguła 8: teraz tylko notka „Withdrawn”.
+
+**3. Do poprawy poza moim zakresem**
+
+- `docs/context/glossary.md:61`, wiersz „Withheld model”: trzeba usunąć „8.10 rule 8”.
+- `docs/31-privacy-consent-and-legal-notices.md`: wcześniej odwoływał się do „8.10 rule 8” (linia 48). Trzeba sprawdzić, czy to jeszcze aktualne.
+- `docs/r2-delivery/README.md` (wiersze L2 i L3 tabeli Loops) i karty L0/L1: jeśli wspominają „8.8 step N”, numery kroków się zmieniły.
+- Zepsute anchory w `docs/02`, poza moim zakresem:
+  - `#collected-data-filters-and-the-single-feedback-action`: `adr/0051`, karty 002, 005 i 046, `research/2026-11-14`.
+  - `#22-the-boundary-that-lets-both-modes-share-one-app`: `adr/0050`.
+  - `#24-premium-orchestration-future-context-only`: `research/2026-11-14`.
+
+**4. Pytania**
+
+- Czy wpis w 8.8, że publikacja następuje „after the owner approves the release (loop L2)”, jest właściwym odczytaniem? W tabeli L2 jest „the owner approves it”.
+- `docs/34`, punkt 4 „Adoption”: referencja FP32 jest generowana w „`O07` / `unpolar-training`”, a repo treningowe startuje dopiero w R3. Czy O07 ma używać innego źródła? Nie zmieniałem tego.
+- Czy wolno zostawić w 8.8 jawny anchor dla starego slugu? Inaczej trzeba by edytować ADR-0042, ADR-0048 i dwa research notes, które są rekordami historycznymi.
+
+**5. Wynik `verify_architecture.py all`**
+
+`Overall: FAIL (total_errors=9)`. Żaden błąd nie dotyczy moich plików.
+- `[links]`: 7 błędów, wszystkie to anchory do `docs/02` z listy w punkcie 3.
+- `[specs]`: 2 błędy.
+  - Test 003-bdd: w `docs/07` brakuje frazy „Before presentation or commit”.
+  - Test 026c-bdd: `KeyError` na `redaction_p95_ms_per_item` w budgets spec.
+- `[doctor]`, `[dag]` i `[r1-walls]`: OK.</result>
+<usage><subagent_tokens>285122</subagent_tokens><tool_uses>62</tool_uses><duration_ms>578688</duration_ms></usage>
+</task-notification>
+
+---
+
+skip validation skills for this staraj sie zrobic te miany o ktore peosilem i push to main
+
+---
+
+Your claude.ai usage limit has reset. Continue the task you were working on when the limit was reached; do not repeat work that is already complete.

@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01QCTFcVrtkWxamo5kmeMYou",
+  "agent_id": "a57a9f406e1554894",
+  "subagent_type": "general-purpose",
+  "task_description": "Active R1 cards ADR-0080 rewrite",
+  "token_usage": {
+    "input_tokens": 114,
+    "cache_creation_tokens": 210480,
+    "cache_read_tokens": 6667842,
+    "output_tokens": 36513,
+    "api_call_count": 57
+  },
+  "started_at": "2026-12-21T09:24:06.313129+01:00",
+  "completed_at": "2026-12-21T12:17:19.523762+01:00"
+}
