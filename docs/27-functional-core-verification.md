@@ -64,6 +64,7 @@ reflection and unclassified files fail closed.
 | Swift | Separate compiler targets; structs/enums with immutable stored properties and transitively admitted value fields; no reference captures, mutable globals, property wrappers, `inout`, mutating APIs, unsafe pointers or IO imports. SwiftLint rules (built on SwiftSyntax) check declarations and banned APIs; SwiftPM target dependencies restrict imports. | `let` can contain a reference to mutable data. Strict concurrency and `Sendable` do not prove purity. Unresolved dispatch and macros need an approved expansion/source analysis or remain outside the core. |
 | TypeScript | Strict compiler configuration; recursively readonly contracts; compiler-resolved AST checks reject assignments/mutators, mutable captures, ambient globals, DOM/network/time/random APIs, dynamic evaluation, unchecked casts and unapproved imports. | `readonly` is not runtime or deep immutability. Boundary decoding creates owned values; tests freeze reachable inputs and detect alias mutation. `any`, assertions and JavaScript dependencies cannot establish purity. |
 | Python | Strict type checking; immutable records and tuples; AST plus resolved import analysis rejects global/nonlocal writes, mutable defaults/fields, dynamic imports/evaluation, IO and ambient clock/random access. Calls are restricted to approved pure functions. | Frozen dataclasses are shallow and can be bypassed. Decorators, descriptors, native extensions and monkey-patching require explicit qualification; unsupported dynamic behavior is excluded from the core. |
+| Rust *(R2 `unpolar-inference`, [ADR-0074](adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md), [ADR-0080](adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md))* | `#![no_std]` + `extern crate alloc` (zero `unsafe` in `verify_plan` and pure policy) on `crates/unpolar-core` and `crates/unpolar-admission`; zero `std::fs`/`net`/`time`/`env`/`process`/`thread` or impure crate imports (`PURE-01` via `verify_inference_contract.py`); `TrackingSystemAlloc` enforces `0 B` Rust heap allocation during `eval_item`. | Thin `unsafe` shell (`unpolar-ffi`, `BoundedArenaBackend`, `UvocabMmap`) sits outside the pure core and is guarded by `Kani` + `Miri` + `cargo-fuzz` (`FORM-02`). |
 
 **[verified]** TypeScript documents modification through aliasing despite
 `readonly`; Python documents frozen records as emulated immutability. SwiftSyntax
@@ -105,6 +106,10 @@ second copy of the same algorithm as the only oracle.
 JavaScript/TypeScript generation and shrinking;
 [Hypothesis](https://hypothesis.readthedocs.io/en/latest/) supports Python generated
 properties and [stateful tests](https://hypothesis.readthedocs.io/en/latest/stateful.html).
+For Rust in R2 (`unpolar-inference`, [ADR-0080](adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md)),
+`proptest` covers pure domain properties (`PROP-01`), while `Kani`, `Miri`, and
+a committed `cargo-fuzz` corpus cover bounded safety, UB, `.uvocab` v1 / GGUF
+parsing, FFI boundaries, and Static Arena pointer bounds (`FORM-02`).
 For Swift, [swift-property-based](https://github.com/x-sheep/swift-property-based)
 is the candidate; SwiftCheck is not selected because it has been inactive since
 2022 ([section 12](12-technology-decisions.md)).

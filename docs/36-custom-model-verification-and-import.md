@@ -114,7 +114,7 @@ Key architectural invariants of the 4-layer flow:
 
 ## 36.4 Open design questions blocking R2 implementation (`BYOM-01`)
 
-The following seven areas are **not yet specified** and constitute the hard
+The following eight areas are **not yet specified** and constitute the hard
 design blocker [BYOM-01](r2-delivery/tasks/BYOM-01-custom-model-verification-architecture.md)
 (mirrored in `github.com/bajor/unpolar-inference/docs/r2-model-requirements.md`)
 before any R2 implementation starts:
@@ -175,6 +175,18 @@ before any R2 implementation starts:
    allowlist maintained across ggml upgrades; the `contract/VERSION`
    MAJOR bump schema; and how `PreparationStamp` supports user-imported models
    without weakening R1's 5-field invariant (`MODEL-03`).
+8. **Static Arena execution, `contract/hardware-tcb.yaml` (`TCB-01`), and
+   pragmatic formal verification (`FORM-01`, `FORM-02`, [ADR-0080](adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md)).**
+   Exact `ExecutionPlan` and `verify_plan` schema in pure `#![no_std]` Rust
+   (enforcing non-overlapping live tensor intervals, alignment, and
+   `steady_arena + compute_arena + total_tcb + product_reserve <= profile_cap`),
+   `BoundedArenaBackend` buffer binding and `TrackingSystemAlloc` (`0 B` Rust
+   heap allocation during `eval_item`), protected `contract/hardware-tcb.yaml`
+   ([`hardware-tcb.example.yaml`](specs/hardware-tcb.example.yaml)) verified by
+   blocking `TCB-01` in `PERF-11`/`PERF-13`, `FORM-02` (`Kani` + `Miri` +
+   `cargo-fuzz`) harness scope for FFI/Arena/`.uvocab` v1/GGUF `SEC-02`, and
+   `FORM-01` TLA+ invariants (`EngineSessionIsolation.tla` and
+   `ByomJetsamProbe.tla` under Jetsam `SIGKILL`).
 
 ## 36.5 Blocker exit criteria (`BYOM-01` acceptance)
 

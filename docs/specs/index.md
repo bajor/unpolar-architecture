@@ -71,6 +71,12 @@ examples unchanged into R1.
   model, device), each measured against its own baseline (`PERF-13`,
   [ADR-0076](../adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md);
   R2 only, not used in R1).
+- [R2 hardware TCB residual contract](hardware-tcb.example.yaml):
+  `contract/hardware-tcb.yaml` of `github.com/bajor/unpolar-inference`,
+  separating deterministic Static Arena memory (validated by `verify_plan`)
+  from calibrated OS, driver, and upstream `ggml` kernel residuals enforced
+  by blocking gate `TCB-01` ([ADR-0080](../adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md);
+  R2 only, not used in R1).
 - [Memory ledger](memory-ledger.example.yaml): section 29.4; the product's
   entries plus the pinned engine's, at most each profile's cap in MiB ([ADR-0072](../adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md)).
 - [`pico-t` quantization and Polish vocabulary benchmark schema](picot-benchmark-golden.schema.json):

@@ -64,6 +64,9 @@ metrics:
   - post_token_allowance_headroom_tokens  # n_ctx - (template + real 5-answer filter) - min_post_token_allowance; >= 0 for profiles in contract/profiles.yaml (TOK-02 clause 5)
   - model_load_ms
   - engine_peak_mib  # absolute cap: contract/profiles.yaml engine_peak_mib
+  - certified_arena_mib  # deterministic Static Arena bytes validated by verify_plan (ADR-0080)
+  - measured_residual_mib  # engine_peak_mib - certified_arena_mib; must be <= contract/hardware-tcb.yaml total_tcb_mib (TCB-01)
+  - tcb_headroom_mib  # total_tcb_mib - measured_residual_mib; < 0 fails blocking gate TCB-01 (ADR-0080)
   - model05_max_abs_prob_diff  # MODEL-05: at most 0.01 against macos-cpu-ref
 
 configurations:

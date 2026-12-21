@@ -2,8 +2,15 @@
 type: ADR
 status: Proposed
 amends: "0074 (records why the engine is modular: native builds for other platforms and many device classes; decision 6's per-configuration tracking becomes the performance matrix, gate PERF-13 and card PERF-R2-02), 0050 decision 3 (a runner in the inference repository may run its CUDA engine configurations on a pod, reported only, never deciding)"
+amended_by: "0080 (extends engine-perf-matrix and PERF-13 with blocking TCB-01 residual validation against contract/hardware-tcb.yaml)"
 ---
 # ADR-0076: The R2 engine is modular so it can be built natively for other platforms, and every configuration is guarded against regressions on the device pool
+
+**Amended on 2026-12-21 UTC by
+[ADR-0080](0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md):**
+`engine-perf-matrix.yaml` and `PERF-13` (`PERF-R2-02`) additionally record
+`certified_arena_mib`, `measured_residual_mib`, and `tcb_headroom_mib`, and
+enforce blocking gate `TCB-01` against `contract/hardware-tcb.yaml`.
 
 ## Context
 

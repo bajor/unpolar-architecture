@@ -19,8 +19,9 @@ owner ([ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collectio
 
 ## Read first
 
-- [ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collection-export.md) and
-  [ADR-0074](../../adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md)
+- [ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collection-export.md),
+  [ADR-0074](../../adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md), and
+  [ADR-0080](../../adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md)
 - [Research 2026-12-18: R2 modular Rust engine, pluggable backends, tokenizer and iOS overhead](../../research/2026-12-18-r2-modular-rust-engine-and-configurator.md)
 - [Section 36: Custom model verification and import](../../36-custom-model-verification-and-import.md)
 - [Section 29: Device performance](../../29-device-performance.md) and
@@ -89,6 +90,14 @@ owner ([ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collectio
    - **Bundle format, archive bounds, trust tiers and DTI reporting:** canonical
      bundle schema, `SEC-02` archive limits, separation of *Project-signed* vs
      *User-imported* provenance, and determinism status rules (`DEC-03`).
+   - **Static Arena execution, TCB residual contract (`TCB-01`), and pragmatic
+     formal verification (`FORM-01`, `FORM-02`, [ADR-0080](../../adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md)):**
+     lock the `ExecutionPlan` / `verify_plan` schema in pure `#![no_std]` Rust,
+     `BoundedArenaBackend` and `TrackingSystemAlloc` (`0 B` Rust heap alloc in
+     `eval_item`), protected `contract/hardware-tcb.yaml`
+     ([`hardware-tcb.example.yaml`](../../specs/hardware-tcb.example.yaml))
+     gated by blocking `TCB-01`, `FORM-02` (`Kani` + `Miri` + `cargo-fuzz`)
+     harness scope, and 4-model `FORM-01` (`TLA+` via `/statechart`) invariants.
 2. Add the versioned custom-model bundle JSON schema under `docs/specs/` (and
    the corresponding engine-capability contract draft in `unpolar-inference`)
    and update the [gate catalog](../../20-enforcement.md#203-gate-catalog) with

@@ -28,6 +28,14 @@ Under [ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-ex
   platforms (Windows, Android, Linux) and device classes, and no engine
   configuration of the device pool may regress (`PERF-R2-02`, gate
   `PERF-13`, [ADR-0076](../adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md)).
+- **Track FV (`FV-01`..`FV-04`):** Static Arena execution (`verify_plan` +
+  `BoundedArenaBackend` + `TrackingSystemAlloc` `0 B` Rust heap alloc during
+  `eval_item`), calibrated TCB memory residual contract
+  (`contract/hardware-tcb.yaml`, blocking gate `TCB-01`), Rust `Kani` + `Miri` +
+  `cargo-fuzz` safety verification (`FORM-02`), 4-model TLA+ state-machine
+  checking via `/statechart` (`FORM-01`), and anti-drift repo-local skills
+  (`verify-engine-formal`, `verify-product-formal`;
+  [ADR-0080](../adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md)).
 - **Track BYOM (`BYOM-01`..`BYOM-05`):** plugging any user-supplied model (not
   only `basal`) into iOS/iPadOS and macOS if it passes all hard constraints of
   [section 36](../36-custom-model-verification-and-import.md) (`REQ-USER-MODELS`).
@@ -206,7 +214,8 @@ product-side measurement records live under `performance/measurements/` (not
 | Policy Gate (Free R2, start) | POL-R2-01 (re-enable manual `protected-paths` maintainer approval) | `github.com/bajor/unpolar-architecture` (configures GitHub Environment `protected-paths` across `unpolar`, `unpolar-inference`, `unpolar-sites`, and `unpolar-training`); runs at the beginning of R2 immediately after `BYOM-01` |
 | CI Gate (Free R2, start) | CI-R2-01 (restore mandatory `macos-26` `check-swift` and `check-apple` CI checks) | `github.com/bajor/unpolar-architecture` (coordinates `unpolar-inference` and `unpolar` CI restoration); runs at the beginning of R2 immediately after `BYOM-01` |
 | Perf Gate (Free R2, engine) | PERF-R2-02 (engine configuration matrix, device pool, `engine-perf-matrix` skill, PERF-13) | `github.com/bajor/unpolar-inference`; after ENG-04 and PERF-R2-01, before ENG-05 (`ADR-0076`) |
-| ENG (Free R2, own engine) | ENG-01 (owner-gated physical iPad Rust memory spike) to ENG-05 (owner-gated replacement of llama.cpp), ENG-06 (REL-01 fixture) | `github.com/bajor/unpolar-inference` (ENG-06: `github.com/bajor/unpolar`); shared Rust core on existing kernels, declarative build configurator (`BUILD-01`), independent tokenizer with Single Vocab Ownership and 3-tier checks (`TOK-02`), and pluggable backend adapters (`ADR-0074`) |
+| ENG (Free R2, own engine) | ENG-01 (owner-gated physical iPad Rust memory spike) to ENG-05 (owner-gated replacement of llama.cpp), ENG-06 (REL-01 fixture) | `github.com/bajor/unpolar-inference` (ENG-06: `github.com/bajor/unpolar`); shared Rust core on existing kernels, Static Arena + `verify_plan` + `TrackingSystemAlloc` (`ADR-0080`), declarative build configurator (`BUILD-01`), independent tokenizer with Single Vocab Ownership and 3-tier checks (`TOK-02`), and pluggable backend adapters (`ADR-0074`) |
+| FV (Free R2, formal verification & TCB) | FV-01 to FV-04 | `github.com/bajor/unpolar-inference` (`FV-01`..`FV-03`, with `unpolar-performance` TCB split), `github.com/bajor/unpolar` (`FV-04`); Static Arena `verify_plan`, `TrackingSystemAlloc` `0 B` hot path, `contract/hardware-tcb.yaml` + blocking `TCB-01`, `Kani`/`Miri`/`cargo-fuzz` (`FORM-02`), 4-model `TLA+` (`FORM-01`), and anti-drift skills (`ADR-0080`) |
 | BYOM (Free R2, blocker) | BYOM-01 (hard R2 blocker), BYOM-02 to BYOM-05 (+ 077) | `github.com/bajor/unpolar-architecture` (BYOM-01), `github.com/bajor/unpolar-inference` (BYOM-02/03), `github.com/bajor/unpolar` (BYOM-04/05, 077); free R2 work |
 | Collection (Free R2) | COL-01 to COL-03 and reconciled deferred collection cards | `github.com/bajor/unpolar` (Apache-2.0); free opt-in collection, private iCloud capture sync and local self-export |
 | Determinism (Free R2) | DTI-01 to DTI-03 | `github.com/bajor/unpolar-inference` for characterization and the engine; `github.com/bajor/unpolar` for product integration; free R2 work |
@@ -247,9 +256,11 @@ Legend: --> must merge before. Inline X-bdd specs run directly inside X PR.
 Not drawn: L0-02 waits for reconciled 027; R2 imported sites (080..082a) wait
 for BYOM-01. Card 071 stays in R1 inference; it creates no training repo.
 The own engine: DTI-01 waits for ENG-04, PERF-R2-02 waits for ENG-04 and
-PERF-R2-01, ENG-05 waits for DTI-02, ENG-06 and PERF-R2-02 and replaces
-llama.cpp, and DTI-03, BYOM-02, ANE-01 and optimization
+PERF-R2-01, FV-02 waits for ENG-02 and FV-01, FV-03 waits for ENG-03, ENG-04,
+FV-02 and PERF-R2-02, ENG-05 waits for DTI-02, ENG-06, PERF-R2-02 and FV-03
+and replaces llama.cpp, and DTI-03, BYOM-02, ANE-01 and optimization
 card O12 wait for ENG-05; ENG-06 keeps any R2 release from holding llama.cpp.
+FV-04 waits for BYOM-03, 077, COL-02 and FV-01 on the product side.
 ```
 
 ### PERF-R2. Blocking performance regression gate (start of R2)
@@ -306,6 +317,21 @@ llama.cpp and `BasalRuntime` in R2, before the talk
 - [ENG-04 Pluggable backend adapter crates (Apple CPU/Metal, Windows/Linux CUDA, ANE slot) and multi-OS build matrix](tasks/ENG-04-pluggable-backend-adapters-apple-and-cuda.md)
 - [ENG-05 Replace llama.cpp with the project's own Rust engine on existing kernels](tasks/ENG-05-replace-llama-cpp-with-the-rust-engine.md) **(owner gate)**
 - [ENG-06 An R2 release cannot hold llama.cpp (REL-01 fixture)](tasks/ENG-06-r2-release-holds-no-llama-cpp.md)
+
+### FV. Static Arena, calibrated TCB accounting (`TCB-01`), and pragmatic formal verification (`FORM-01`, `FORM-02`, R2 Free)
+
+**[user requirement, 2026-12-21 UTC]** Adds deterministic Static Arena
+execution (`verify_plan`, `BoundedArenaBackend`, `TrackingSystemAlloc` `0 B`
+Rust heap alloc during `eval_item`), calibrated TCB residual validation
+(`contract/hardware-tcb.yaml`, blocking gate `TCB-01`), `Kani` + `Miri` +
+`cargo-fuzz` safety verification (`FORM-02`), 4-model TLA+ state-machine
+checking via `/statechart` (`FORM-01`), and anti-drift verification skills
+([ADR-0080](../adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md)).
+
+- [FV-01 Pin formal verification skills, `contract/hardware-tcb.yaml` schema, and `FORM-02` CI wiring](tasks/FV-01-formal-verification-adr-tcb-schema-and-skills.md)
+- [FV-02 Static Arena `verify_plan`, `TrackingSystemAlloc` (`0 B` hot path), and `FORM-02` Kani/Miri for FFI and Arena](tasks/FV-02-static-arena-verify-plan-zero-alloc-and-ffi-kani.md)
+- [FV-03 `.uvocab` v1 `Kani`/`Miri`/`cargo-fuzz`, `EngineSessionIsolation.tla`, blocking `TCB-01`, and `verify-engine-formal` skill](tasks/FV-03-uvocab-kani-fuzz-dti-tla-tcb01-and-engine-skill.md)
+- [FV-04 Product TLA+ state machines (`ByomJetsamProbe`, `ModelActivationRollback`, `CaptureSyncConsent`) and `verify-product-formal` skill](tasks/FV-04-product-tla-jetsam-probe-activation-sync-and-skill.md)
 
 ### BYOM. Custom non-basal model verification and import (R2 Free — Blocker first)
 
