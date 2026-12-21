@@ -33,7 +33,7 @@ TestFlight Beta metadata, localized EN/PL `What to Test` notes and step-by-step
    states that unpolar collects no user data, syncs nothing through iCloud and
    has no paid features in this and every later release, and no text presents
    collection, iCloud sync or Premium as present or coming
-   ([ADR-0081](../../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)). Add the `062` `r1-free-release-assessment.yaml` reference (full
+   ([ADR-0081](../../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)). Add the `062` `r1-release-assessment.yaml` reference (full
    App Store marketing keywords and EU DSA storefront publication move after R1).
 2. Capture and commit deterministic helper screenshots only as needed for beta
    documentation or review notes (light and dark, English and Polish) using

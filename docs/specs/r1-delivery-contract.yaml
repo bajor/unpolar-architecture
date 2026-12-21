@@ -624,7 +624,7 @@ bootstrap_gate_introduction:
     introducing_card: "062"
     consuming_cards: ["062a", "063", "064", "065"]
     prerequisites: {kind: real_target, needs_real_target: true, needs_physical_canary: false}
-    rationale: Requires reconciled R1 legal documents, r1-free-release-assessment.yaml, and TestFlight beta review evidence.
+    rationale: Requires reconciled R1 legal documents, r1-release-assessment.yaml, and TestFlight beta review evidence.
   - gate_id: PIN-01
     introducing_card: "078c"
     consuming_cards: ["064", "065"]
@@ -763,4 +763,4 @@ open_decisions_and_gates:
   - id: OD-062-065
     owner_card: "062"
     kind: owner_approval
-    summary: Supply owner legal identity, sign off r1-free-release-assessment.yaml (LEGAL-01), and authorize TestFlight external beta publication and website invitations (065).
+    summary: Supply owner legal identity, sign off r1-release-assessment.yaml (LEGAL-01), and authorize TestFlight external beta publication and website invitations (065).

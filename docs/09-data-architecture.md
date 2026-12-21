@@ -54,11 +54,14 @@ release (REQ-CONFIG-SYNC,
 Site switches, imported site documents, filters, decision settings and model
 choices stay on the device where they were set; CFG-01 enforces it.
 
-## Capture window
+## State window
+
+<a id="capture-window"></a>
 
 **[design choice, amended by ADR-0064]** R1 pins a versioned `capture_profile`
 in `perf/budgets.yaml` using model-independent Unicode character and UTF-8
-byte limits (`storage_char_limit`, `item_text_byte_cap`) instead of a
+byte limits (`storage_char_limit`, `item_text_byte_cap`; historical key names
+kept for contract compatibility) instead of a
 standalone capture tokenizer (retiring experiment 33.5 and removing the
 `docs/09` vs `docs/30` tokenizer conflict). In R1 inference, `DecisionKit`
 cuts extracted state text to the profile's character/byte window
@@ -71,7 +74,7 @@ room, deterministically caps rendered state tokens to fit the active model's
 `n_ctx`. The window bounds what is read for inference only; no release stores
 the text ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)). **[user
 requirement, 2026-11-20]** Inference uses the window's
-text as the format-2 state without cutting EN/PL prose below the storage window
+text as the format-2 state without cutting EN/PL prose below the state window
 for speed (REQ-RUNTIME-PROMPTS, BUDGET-04); each model counts its own tokens only
 to check that a prompt fits its context
 ([section 30.5](30-inference-placement.md#305-filters-at-inference)).
