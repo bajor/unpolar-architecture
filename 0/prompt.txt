@@ -1,0 +1,47 @@
+<task-notification>
+<task-id>ae7d496cc69b91c45</task-id>
+<tool-use-id>toolu_01NPvTELxYsic7dWQuxZSfJC</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/cc433f74-350b-49ff-bfef-ddf836c10b54/tasks/ae7d496cc69b91c45.output</output-file>
+<status>completed</status>
+<summary>Agent "Sync Linear UNP after ADR-0081" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>Wszystkie kroki 1–5 wykonane, bez błędów i bez rate limitów.
+
+**R3 project:** https://linear.app/unpolar/project/r3-open-model-tuning-a13d27145e07 (P-UNP-3)
+
+**Liczby**
+- **Przeniesione do R3:** 22 issues, każdy z milestone, tytułem i opisem z planu. Są to 066b, 066e, 066f, 066h, 066j, 078d, D-01, D-02, L0-01..09 i L1-01..05.
+- **Utworzone:** 4 issues, FV-01..FV-04 (UNP-196..199), w R2 z milestone `FV · Formal verification, Static Arena and TCB`. W Linear nie było ich w ogóle, a plan je zawiera. Milestone `FV` też musiałem utworzyć, bo nie istniał.
+- **Zaktualizowane:** 26 opisów w R2 (25 istniejących kart plus 077). Do tego 077 dostał milestone `BYOM · Custom model import`. Tytuły R2 się nie różniły.
+- **Canceled:** 23 issues, wszystkie ze statusem `Canceled` (typ canceled). Nic nie usunąłem, nie dodałem komentarzy.
+- **Rename:** projekt R2 nazywa się teraz `R2 — own engine, BYOM, determinism`.
+- **R3 milestones:** utworzone wszystkie 4 (TRN, L0, L1, D).
+- **Nie znalazłem żadnego ID** z listy withdrawn ani z planu, poza FV-01..04.
+
+**Odstępstwa od instrukcji**
+- **Opisy R2 nadpisane bez porównania.** `list_issues` zwraca obcięte opisy, a escaping markdownu różni się między planem a Linear. Dlatego nadpisałem wszystkie opisy R2, zamiast je porównywać. Wykryłem co najmniej jedną realną różnicę: DTI-03 miało w planie `Depends on` z `ENG-05` i usunięte "collection/". Reszta mogła być identyczna, więc "updated" może zawyżać liczbę faktycznych zmian.
+- **L0-03 i D-01.** Mieli inne tytuły niż w planie; poprawiłem je przy okazji przenosin. L0-03 to teraz "Study items with their published labels". Dla D-01 nie widzę w outputcie zmiany tytułu, więc mogła nie być potrzebna.
+
+**Do ręcznego sprzątnięcia (poza zakresem, nie ruszałem)**
+- W projekcie R2 zostały stare, teraz puste milestones: `COL`, `D`, `L0`, `L1`, `TRN · Training repository and model choice` i `Premium boundary (R3 or later)`. Zostały też zacancelowane issues w COL i Premium boundary.
+- Nie dotykałem issues R1.
+- Nie tworzyłem relacji.
+- Nie wspominałem i nie powiadamiałem nikogo.</result>
+<usage><subagent_tokens>229662</subagent_tokens><tool_uses>96</tool_uses><duration_ms>216966</duration_ms></usage>
+</task-notification>
+
+---
+
+all done?
+
+---
+
+usun
+
+---
+
+te milestony puste
+
+---
+
+te milestony puste

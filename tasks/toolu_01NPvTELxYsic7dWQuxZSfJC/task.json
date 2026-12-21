@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01NPvTELxYsic7dWQuxZSfJC",
+  "agent_id": "ae7d496cc69b91c45",
+  "subagent_type": "general-purpose",
+  "task_description": "Sync Linear UNP after ADR-0081",
+  "token_usage": {
+    "input_tokens": 38,
+    "cache_creation_tokens": 227336,
+    "cache_read_tokens": 1953029,
+    "output_tokens": 36234,
+    "api_call_count": 19
+  },
+  "started_at": "2026-12-21T17:20:15.349803+01:00",
+  "completed_at": "2026-12-21T17:23:52.252528+01:00"
+}
