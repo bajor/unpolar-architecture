@@ -190,16 +190,23 @@ Respect R1 scope rules at all times:
    Entire Trails (`--project gh/bajor`, `ADR-0070`) and GitHub Actions:
    - **Pre-push simplification review:** first follow the
      [`simplify-hashimoto` review](../../../docs/r1-delivery/agent-protocol.md#pre-push-simplification-review).
-   - **Pre-push review:** review the final local commit in a fresh
-     `claude --model opus --effort medium --strict-mcp-config -p` session with
-     no implementation context (`--strict-mcp-config` without `--mcp-config`
-     skips external MCP servers to save tokens during local read-only review;
-     no `--resume`/`--continue`; never `agy -p` or `codex`), following the
+   - **Pre-push review:** only after local `make check-fast` is green on a
+     clean committed tree, review the final local commit in a fresh
+     `claude --model opus --effort medium --strict-mcp-config -p` session via
+     `.agents/skills/implement-next-r1-ticket/scripts/run_claude_review.py`
+     with no implementation context (`--strict-mcp-config` without
+     `--mcp-config` skips external MCP servers to save tokens during local
+     read-only review; no `--resume`/`--continue`; never `agy -p` or `codex`),
+     following the
      [independent fresh-session review checklist](../../../docs/r1-delivery/agent-protocol.md#independent-fresh-session-review-checklist).
-     Fix every verified finding and re-review the fix with
-     `claude --model opus --effort medium --strict-mcp-config -p` before
-     pushing. If `claude` is unavailable or rate-limited, record a blocker per
-     `agent-protocol.md` and do not push.
+     The runner actively monitors `claude` for `stop_hook_loop` (a failing
+     `Stop` hook looping a read-only session), `stop_hook_hang`, `rate_limited`,
+     `auth_error`, `timeout`, and `empty_output`, terminating the child process
+     group cleanly on abort. On `stop_hook_loop` / `dirty_worktree`, fix local
+     checks and commit before re-running; fix every verified review finding and
+     re-review the fix through `run_claude_review.py` before pushing. If
+     `claude` is unavailable, unauthenticated, or rate-limited, record a
+     blocker per `agent-protocol.md` and do not push.
    - **GitHub + Entire Trails (`github.com/bajor/*`):** verify `GH_TOKEN` /
      keyring auth first (for `gh release create` or GitHub pushes, unset any
      read-only `GH_TOKEN` if a `repo`-scoped keyring token is active, per

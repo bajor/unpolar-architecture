@@ -3,7 +3,10 @@ id: "P03b"
 trail: P
 repository: github.com/bajor/unpolar
 depends_on: ["017", "019"]
-status: Planned
+status: Done
+completed_at: 2026-12-21
+completed_commit: "67fbd69faa062ed9c2ba655f289f72efbe79a6d9"
+completed_ref: "https://entire.com/gh/bajor/-/trails/167/changes/unpolar/32"
 ---
 # P03b. Architecture-diagram verification skill for the product repository
 
