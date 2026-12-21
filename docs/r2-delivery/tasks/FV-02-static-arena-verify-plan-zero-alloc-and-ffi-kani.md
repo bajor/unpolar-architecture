@@ -3,7 +3,7 @@ type: Issue
 id: "FV-02"
 trail: FV
 repository: github.com/bajor/unpolar-inference
-depends_on: ["ENG-02", "FV-01"]
+depends_on: ["ENG-02"]
 status: Deferred
 tier: Free
 release: R2
@@ -35,10 +35,10 @@ over `verify_plan`, `BoundedArenaBackend` pointer slicing, `unpolar-ffi`, and
      `repack = false`, `mlock = false`, `sequences_per_decode = 1`) and
      `PromptFit` / `vocab_size <= embed_rows`.
 2. Implement `BoundedArenaBackend` pointer binding (`arena_base + plan.offset[i]`)
-   and `TrackingSystemAlloc` wrapping `std::alloc::System` in
-   `crates/unpolar-ffi` (`IN_DECODE_HOT_PATH` + `HOT_PATH_VIOLATIONS`, returning
-   `null_mut()` -> `UNPOLAR_ERR_OOM` fail-open if any Rust heap allocation
-   occurs during `eval_item`).
+   in `crates/unpolar-ffi/src/arena_bind.rs` and verify the `TrackingSystemAlloc`
+   hot-path guard implemented by [ENG-02](ENG-02-rust-core-and-declarative-build-configurator.md)
+   (`IN_DECODE_HOT_PATH` + `HOT_PATH_VIOLATIONS`, returning `null_mut()` ->
+   `UNPOLAR_ERR_OOM` fail-open on any Rust heap allocation during `eval_item`).
 3. Write `FORM-02` `Kani` (`#[kani::proof]`) harnesses and `Miri` suites
    covering:
    - `verify_plan` overflow/cap/disjointness invariants;

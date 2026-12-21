@@ -1,6 +1,6 @@
 ---
 name: engine-perf-matrix
-description: Use before pushing any R2 change in unpolar-inference that touches an engine path listed by gate PERF-13 (architecture section 20.3). Builds every profile, runs every engine configuration per declared language (en, pl, ...) with its tokenizer against its profile/workload limits on its device from the pool, compares each (configuration x language) row with its own baseline and blocks the push when any required row regresses or breaches a config limit (PERF-13). Never edits budgets, tolerances or baselines.
+description: Use before pushing any R2 change in unpolar-inference that touches an engine path listed by gate PERF-13 (architecture section 20.3). Builds every profile, runs every engine configuration per declared language (en, pl, ...) with its tokenizer against its profile/workload limits and hardware TCB residuals (TCB-01) on its device from the pool, compares each (configuration x language) row with its own baseline and blocks the push when any required row regresses, breaches a config limit (PERF-13), or exceeds contract/hardware-tcb.yaml (TCB-01). Never edits budgets, tolerances, TCB axioms, or baselines.
 ---
 
 # engine-perf-matrix (draft)
@@ -46,22 +46,25 @@ skill; until they exist, report each step as "not available".
    with that configuration's tokenizer and profile limits under the section
    29.8 protocol and writes one HIST-01 entry per `(configuration × language)`.
 6. **Compare.** Run `cargo xtask perf-matrix compare`. Every
-   `(configuration × language)` row is compared with its own baseline only and
-   checked against its profile's caps and prompt-fit limits.
+   `(configuration × language)` row is compared with its own baseline only,
+   checked against its profile's caps and prompt-fit limits, and verified
+   under blocking gate `TCB-01` (`measured_residual_mib = engine_peak_mib -
+   certified_arena_mib <= total_tcb_mib` in `contract/hardware-tcb.yaml`,
+   `tcb_headroom_mib >= 0`, ADR-0080).
 7. **Decide.** The change passes only when every `required`
    `(configuration × language)` row was measured and is `pass`. A `regressed`,
-   `over-budget`, `missing`, `no-baseline` or `no-tolerance` row of a
-   `required` entry fails it: fix the change and measure again. An `optional`
-   row's regression is reported with its delta and does not block. The failing
-   records stay in the history.
+   `over-budget`, `tcb-exceeded`, `missing`, `no-baseline` or `no-tolerance`
+   row of a `required` entry fails it: fix the change and measure again. An
+   `optional` row's regression is reported with its delta and does not block.
+   The failing records stay in the history.
 
 ## Report
 
 Paste this table into the final message, one row per `(configuration × language)`:
 
-| Configuration | Lang | Run | Device | Prefill p95 | Latency p95 | Post tok / fit | Load | Engine peak | MODEL-05 | Baseline | Delta | Verdict |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `<id>` | `en` / `pl` | `required` / `optional` | measured device | ms | ms | tokens / headroom | ms | MiB | max prob diff | commit | % per metric | `pass` / `regressed` / `over-budget` / `missing` / `no-baseline` / `no-tolerance` / `reported` / `not measured` |
+| Configuration | Lang | Run | Device | Prefill p95 | Latency p95 | Post tok / fit | Load | Engine peak | Arena / TCB residual | MODEL-05 | Baseline | Delta | Verdict |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `<id>` | `en` / `pl` | `required` / `optional` | measured device | ms | ms | tokens / headroom | ms | MiB | arena / residual / TCB headroom MiB | max prob diff | commit | % per metric | `pass` / `regressed` / `over-budget` / `tcb-exceeded` / `missing` / `no-baseline` / `no-tolerance` / `reported` / `not measured` |
 
 Below it, list the `build-only` and unrun `optional` configurations as
 "not measured", with the reason.

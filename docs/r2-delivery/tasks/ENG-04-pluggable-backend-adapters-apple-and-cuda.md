@@ -3,7 +3,7 @@ type: Issue
 id: "ENG-04"
 trail: ENG
 repository: github.com/bajor/unpolar-inference
-depends_on: ["ENG-03"]
+depends_on: ["ENG-03", "FV-02"]
 status: Deferred
 tier: Free
 release: R2

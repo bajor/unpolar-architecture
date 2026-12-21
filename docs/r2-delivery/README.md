@@ -255,12 +255,13 @@ Legend: --> must merge before. Inline X-bdd specs run directly inside X PR.
 
 Not drawn: L0-02 waits for reconciled 027; R2 imported sites (080..082a) wait
 for BYOM-01. Card 071 stays in R1 inference; it creates no training repo.
-The own engine: DTI-01 waits for ENG-04, PERF-R2-02 waits for ENG-04 and
-PERF-R2-01, FV-02 waits for ENG-02 and FV-01, FV-03 waits for ENG-03, ENG-04,
-FV-02 and PERF-R2-02, ENG-05 waits for DTI-02, ENG-06, PERF-R2-02 and FV-03
-and replaces llama.cpp, and DTI-03, BYOM-02, ANE-01 and optimization
-card O12 wait for ENG-05; ENG-06 keeps any R2 release from holding llama.cpp.
-FV-04 waits for BYOM-03, 077, COL-02 and FV-01 on the product side.
+The own engine: FV-01 waits for ENG-01, ENG-02 waits for ENG-01 and FV-01,
+FV-02 waits for ENG-02, ENG-04 waits for ENG-03 and FV-02, DTI-01 waits for
+ENG-04, PERF-R2-02 waits for ENG-04 and PERF-R2-01, FV-03 waits for ENG-03,
+ENG-04, DTI-02, FV-02 and PERF-R2-02, ENG-05 waits for DTI-02, ENG-06,
+PERF-R2-02 and FV-03 and replaces llama.cpp, and DTI-03, BYOM-02, ANE-01 and
+optimization card O12 wait for ENG-05; ENG-06 keeps any R2 release from
+holding llama.cpp. FV-04 waits for BYOM-04 and COL-02 on the product side.
 ```
 
 ### PERF-R2. Blocking performance regression gate (start of R2)

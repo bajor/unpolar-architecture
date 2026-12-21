@@ -32,6 +32,8 @@ PERF_WATCHED_PATHS = (
     "docs/measurements/",
     "docs/specs/budgets.example.yaml",
     "docs/specs/decision-profiles.example.yaml",
+    "docs/specs/engine-perf-matrix.example.yaml",
+    "docs/specs/hardware-tcb.example.yaml",
     "docs/specs/memory-ledger.example.yaml",
     "docs/18-risks-and-unknowns.md",
     "docs/31-privacy-consent-and-legal-notices.md",
