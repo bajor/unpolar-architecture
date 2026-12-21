@@ -129,7 +129,9 @@ skill (`make build && make check`, commit, push `main`) immediately after mergin
 the change to `main` here (and verify with strict `verify_performance_sync.py all`
 on `main`), rather than writing unmerged feature-branch SHAs into
 `unpolar-performance`.
-The page restates this architecture, which wins when they differ. The reports of the product and inference
+The page restates this architecture, which wins when they differ; write all
+site prose per the `Editorial style` section of `unpolar-performance/AGENTS.md`.
+The reports of the product and inference
 repositories are gate PERF-12, which R1 cards P01a, P03c and 066g deliver
 (066h waits with the training repository); `github.com/bajor/unpolar-sites` runs
 `verify-performance-sync` (`036d`) and writes no `PERF-12` device performance

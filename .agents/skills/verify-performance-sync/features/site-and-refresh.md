@@ -8,9 +8,10 @@
 - **Clean repository gate:** verifies `git status --porcelain` in
   `unpolar-performance` is empty so unpublished local edits are never treated as
   synced.
-- **`refresh-limits` handoff:** directs the agent to update `src/`, `data/`,
-  run `make build && make check`, commit, and push `main` in
-  `unpolar-performance` whenever any upstream suite fails.
+- **`refresh-limits` handoff:** directs the agent to update `src/`, `data/`
+  (writing site prose per the `Editorial style` section of
+  `unpolar-performance/AGENTS.md`), run `make build && make check`, commit, and
+  push `main` in `unpolar-performance` whenever any upstream suite fails.
 
 ## How to get to it (user POV)
 
@@ -32,3 +33,6 @@ python3 .agents/skills/verify-performance-sync/scripts/verify_performance_sync.p
   SHA-256 of `src/plan-a4.pdf` against `src/plan-a4.html` (`AGENTS.md` in
   `unpolar-performance`), so rebuild the PDF with headless Chromium whenever
   `data/plan.json` changes.
+- **Editorial style gate:** `scripts/check_site.py` enforces the summary-box
+  word limit and narrative ID-density cap from the `Editorial style` section of
+  `unpolar-performance/AGENTS.md`.
