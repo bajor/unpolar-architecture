@@ -37,12 +37,16 @@ compile-time backend isolation and automated pre- and post-build verification
      `cuda` so co-enabled backends like Metal+CPU or CUDA+CPU compile ggml once
      with zero duplicate `ggml_*` linker symbols)
    - `crates/unpolar-ffi` (`staticlib`/`cdylib` flat `extern "C"` C ABI +
-     `cbindgen` header, `panic = "abort"`, `std::alloc::System` on iOS,
+     `cbindgen` header, `panic = "abort"`, `TrackingSystemAlloc` over
+     `std::alloc::System` on iOS enforcing `0 B` Rust heap alloc during
+     `eval_item` per [ADR-0080](../../adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md),
      zero-panic lints, fallible `try_reserve` -> `UNPOLAR_ERR_OOM`, no heap
      allocation on error formatting, and mandatory C++ `try/catch` shims so zero
      C++ exceptions unwind across FFI)
-   - `xtask/` (declarative build configurator CLI: `cargo xtask check-config`,
-     `cargo xtask build --config <profile>`, `cargo xtask verify-artifact`).
+   - `xtask/` (declarative build configurator CLI: `cargo xtask check-config`
+     also validating `static_arena_and_formal_policy` and
+     `contract/hardware-tcb.yaml` schema, `cargo xtask build --config <profile>`,
+     `cargo xtask verify-artifact`).
 2. Implement `BUILD-01` configuration and linkage verification in `xtask`:
    - **Pre-compile fail-fast checks:** reject illegal platform/backend combos
      (e.g., `ios-decision` + `backend-ggml-metal` or `backend-ggml-cuda`),

@@ -38,6 +38,8 @@ R2_ONLY_GATES = {
     "MEAS-02",
     "MEAS-03",
     "PERF-13",
+    "FORM-02",
+    "TCB-01",
 }
 WITHDRAWN_ACTIVE_TASK_PATTERNS = [
     (re.compile(r"\bmake\s+check-scenarios\b"), "references retired `make check-scenarios` command"),

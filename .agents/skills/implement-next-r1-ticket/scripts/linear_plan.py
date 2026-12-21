@@ -46,6 +46,7 @@ R2_MILESTONES = {
     "Determinism": "DTI · Determinism, ANE and perf gate",
     "R2": "DTI · Determinism, ANE and perf gate",
     "ENG": "ENG · Own Rust engine",
+    "FV": "FV · Formal verification, Static Arena and TCB",
     "D": "D · Public models",
     "L0": "L0 · Training, first loop",
     "L1": "L1 · Training, sweeps",

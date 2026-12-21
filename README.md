@@ -149,6 +149,13 @@ post-build `forbidden_links` verification (`BUILD-01`), a mandatory physical
 potential-degradation companion for R1 optimizations and (from R2) every
 engine configuration of the device pool (`PERF-R2-02`, gate `PERF-13`,
 [ADR-0076](docs/adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md)).
+On 2026-12-21 [ADR-0080](docs/adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md)
+added Static Arena execution (`verify_plan` + `TrackingSystemAlloc` `0 B`
+hot-path allocation), the calibrated TCB residual contract
+(`contract/hardware-tcb.yaml`, blocking gate `TCB-01`), `FORM-02` (`Kani` +
+`Miri` + `cargo-fuzz`), expanded 4-model `FORM-01` (`TLA+` via `/statechart`),
+and anti-drift formal verification skills (`FV-01`..`FV-04`), keeping R1
+untouched.
 
 R1 inference gate: the [decision-runtime spike](docs/30-inference-placement.md#3010-the-decision-runtime-spike)
 and its [physical-device protocol](docs/research/pico-mobile-protocol.md) for basal models inside Safari.

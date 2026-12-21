@@ -228,6 +228,19 @@ repacking on, llama.cpp replaced 506 MiB of mapped pico weights with a
 from 177 MB to 977 MB and the peak from 248 MB to 1,009 MB. A weight entry whose `max_bytes`
 approaches its `mapped_file_bytes` indicates a copy and fails review.
 
+**R2 Static Arena vs TCB residual split ([ADR-0080](adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md)).**
+From R2 (`FV-02`, `FV-03`, `ENG-04`), the inference repository separates its
+memory accounting into two explicit parts: (1) deterministic **Static Arena**
+bytes (`steady_arena_mib + compute_arena_mib`, computed and checked by pure
+`#![no_std]` `verify_plan` before allocation, with `0 B` Rust heap growth
+during `eval_item` enforced by `TrackingSystemAlloc`), and (2) calibrated
+external **TCB residuals** (OS handler/XPC baseline, upstream `ggml`/Metal
+driver and scratch buffers, clean `mmap` page-table overhead, and pre-hot-path
+allocator slack) declared in protected [`contract/hardware-tcb.yaml`](specs/hardware-tcb.example.yaml).
+Blocking gate **`TCB-01`** checks `engine_peak_mib - certified_arena_mib <= total_tcb_mib`
+on every `PERF-11` and `PERF-13` floor-device run so OS or upstream `ggml`
+memory growth is caught immediately rather than silently eroding headroom.
+
 Ledger totals (example files: M-2026-11-24 measurements for `ios-decision`
 and M-2026-11-11 for `macos-decision`, with the Mac's Metal backend from
 M-2026-11-24 and the result cache still an estimate; the redactor's 1.0 MB estimate left both product parts on 2026-12-06 with collection, [ADR-0055](adr/0055-inference-only-until-dss-2027.md)). The `ios-decision` entries that were `null` until the
@@ -324,7 +337,10 @@ in `contract/profiles.yaml` (29.3; product home: `perf/budgets.yaml`), the
 matrix's mirrored `workload_limits` (`storage_char_limit`,
 `item_latency_p95_max_ms`), and the matrix's `max_regression_pct`
 (`item_latency_p95_ms`, `state_prefill_p95_ms`, `model_load_ms`,
-`engine_peak_mib`), while also reporting `post_tokens_at_storage_char_limit`
+`engine_peak_mib`), while also reporting `post_tokens_at_storage_char_limit`,
+`certified_arena_mib`, `measured_residual_mib`, and `tcb_headroom_mib` (failing
+blocking gate `TCB-01` on `tcb_headroom_mib < 0` per
+[ADR-0080](adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md)),
 and gating `prompt_fit_headroom_tokens >= 0` and
 `post_token_allowance_headroom_tokens >= 0` for decision profiles in
 `contract/profiles.yaml` (profiles outside `contract/profiles.yaml`, such as

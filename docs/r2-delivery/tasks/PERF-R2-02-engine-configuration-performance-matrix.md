@@ -70,6 +70,8 @@ regresses or breaks any `required` `(configuration × language)` row
    `state_prefill_p95_ms`, `item_latency_p95_ms`,
    `post_tokens_at_storage_char_limit`, `prompt_fit_headroom_tokens`,
    `post_token_allowance_headroom_tokens`, `model_load_ms`, `engine_peak_mib`,
+   `certified_arena_mib`, `measured_residual_mib`, `tcb_headroom_mib`
+   (`TCB-01`, [ADR-0080](../../adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md)),
    `model05_max_abs_prob_diff`, the measured commit, the UTC time and, on a
    GPU, the GPU type.
 3. `cargo xtask perf-matrix compare`: compares each `(configuration × language)`
@@ -77,7 +79,9 @@ regresses or breaks any `required` `(configuration × language)` row
    entry, language, measured device and GPU type) and exits non-zero under the
    failure rules of gate PERF-13 (including any profile limit breach for
    profiles in `contract/profiles.yaml`: `prompt_fit_headroom_tokens < 0`,
-   `post_token_allowance_headroom_tokens < 0`, `engine_peak_mib` over cap, or
+   `post_token_allowance_headroom_tokens < 0`, `engine_peak_mib` over cap,
+   `tcb_headroom_mib < 0` under blocking gate `TCB-01` against
+   `contract/hardware-tcb.yaml`, or
    `item_latency_p95_ms > workload_limits.item_latency_p95_max_ms`). It prints
    one row per `(configuration × language)`: identity, language, measured
    device, each metric (including prefill p95 and post tokens / fit &

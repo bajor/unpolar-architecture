@@ -57,8 +57,12 @@ core ([ADR-0074](../../adr/0074-r2-modular-rust-engine-pluggable-backends-and-to
    and Rust allocation errors return typed errors to Swift with zero `SIGABRT`.
 4. Record a dated measurement record in `unpolar-inference/docs/measurements/`
    with `ledger_phys_footprint_peak` (MiB), `cap_headroom_mib`, `jetsam_headroom_mib`,
-   binary size delta, and post-free footprint, and obtain explicit owner approval
-   before `ENG-02` begins.
+   binary size delta, post-free footprint, and the initial calibrated iOS TCB
+   residuals (`os_baseline_mib`, `mapped_overhead_mib`, `TrackingSystemAlloc`
+   and pre-hot-path `allocator_slack_mib`) to seed protected
+   `contract/hardware-tcb.yaml` for `FV-01`/`FV-02`/`TCB-01`
+   ([ADR-0080](../../adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md)),
+   and obtain explicit owner approval before `ENG-02` begins.
 
 ## Verification and acceptance
 
