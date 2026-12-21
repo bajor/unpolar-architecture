@@ -5,7 +5,6 @@ trail: ENG
 repository: github.com/bajor/unpolar-inference
 depends_on: ["ENG-01", "FV-01"]
 status: Deferred
-tier: Free
 release: R2
 ---
 # ENG-02. Shared Rust core workspace, declarative build configurator and `BUILD-01` checks

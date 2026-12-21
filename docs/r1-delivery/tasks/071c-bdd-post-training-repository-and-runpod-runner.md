@@ -37,9 +37,9 @@ Every behavioral check carries `@task-071c`; B1–B4 also carry
 
 ## Architecture checks
 
-- **A1.** Zero model weight blobs enter git (`HYG-01`), zero R2/R3 fine-tuning
+- **A1.** Zero model weight blobs enter git (`HYG-01`), zero fine-tuning
   modules (`scrub`, `cluster`, `train`, `measure`) exist in R1 (`ADR-0055`,
-  `ADR-0077`), and pure recipe/validation modules do not import HTTP or
+  `ADR-0077`; R3's open tuning has no `cluster` step, ADR-0081), and pure recipe/validation modules do not import HTTP or
   subprocess adapters.
 
 ## Seeded deviations

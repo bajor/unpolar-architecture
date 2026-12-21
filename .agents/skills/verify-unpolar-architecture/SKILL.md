@@ -69,10 +69,10 @@ against three qualitative wall checks:
 - **Producer before consumer:** every config key, Swift type, JSON field, or
   GitHub Actions runner/environment introduced or renamed in `docs/` or `docs/specs/` has a `Planned`
   or `Merged` R1 task whose `depends_on` edges ensure the consumer runs after it.
-- **No accidental R2 leakage in R1:** no `Planned` card requires collection,
-  fine-tuning, redaction training loops, CloudKit capture sync, imported site
-  documents (`SITE-02` / `080`–`082a`), or Premium-only features restricted by
-  ADR-0055 / ADR-0058 / ADR-0067 / ADR-0068.
+- **No accidental R2 or R3 leakage in R1:** no `Planned` card requires
+  fine-tuning or training loops, imported site documents (`SITE-02` /
+  `080`–`082a`), and no card of any release requires collection, CloudKit
+  sync or Premium (ADR-0055 / ADR-0067 / ADR-0068 / ADR-0081).
 - **No external tooling or archival traps:** no `Planned` card requires `make check-scenarios`,
   Gherkin `.feature` runners, Buildkite, `et/unpolar/*` git origins, paid/unprovisioned CI hardware, or archiving `unpolar-architecture`.
 

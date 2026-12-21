@@ -45,14 +45,13 @@ explicitly rejected in `ADR-0080`). In R1 (`025`), `make check-formal-canary`
 verifies the pinned JRE/TLC toolchain against a minimal canary specification on
 `ubuntu-latest`. In R2+, formal verification spans three complementary gates:
 
-1. **`FORM-01` (TLA+ / TLC via `/statechart`) — four production state machines:**
+1. **`FORM-01` (TLA+ / TLC via `/statechart`) — three production state machines (the capture and sync model is withdrawn by [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)):**
 
 | Model (R2+) | Owner / card | Invariants |
 |---|---|---|
 | `EngineSessionIsolation.tla` (`unpolar-inference`) | `FV-03` / `DTI-02` | Interleavings of `prefill`, `seq_copy`, `eval_question`, `cancel`, `evict`, and `handler_restart` never leak KV/GDN state across items (`A, B, A` invariance, `DEC-03`) and never let a canceled generation write results |
 | `ByomJetsamProbe.tla` (`unpolar`) | `FV-04` / `BYOM-03` | Non-deterministic `JetsamSigkill` at any step of `OnDeviceQualificationProbe` never corrupts the active `ModelTuple` (`REQ-MODEL-ATOMIC`) and permanently rejects a killed candidate on next launch (zero crash loop) |
 | `ModelActivationRollback.tla` (`model-management`) | `FV-04` / `077`, `BYOM-04` | Never activate an unvalidated or mismatched tuple, including one whose context cannot hold the saved filters' longest prompt; at most one active generation; an interrupted swap leaves the previous tuple usable |
-| `CaptureSyncConsent.tla` (`feedback-collection`, `device-sync`) | `FV-04` / `COL-02` | Replay is idempotent; duplicates and reordering converge; undo is never lost; no upload without current consent; no cross-account reassignment |
 
 Each model is TLA+, checked with the `statechart` skill's checker at a pinned
 version, and stored in the owning feature/repository directory. A model run

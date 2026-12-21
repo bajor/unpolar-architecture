@@ -15,8 +15,8 @@
   `docs/specs/r1-delivery-contract.yaml` and
   `tests/test_r1_delivery_contract.py` are present, `specs` runs the `@task-001`
   behavioral checks (`B1`–`B6`, `A2`) verifying R1 portion-to-owner/gate/task
-  mappings, zero REQ redefinition, bootstrap DAG precedence, export/training and
-  Premium sync exclusions, Group I prebuilt defaults, and section 20.3 gate
+  mappings, zero REQ redefinition, bootstrap DAG precedence, training
+  exclusions, Group I prebuilt defaults, and section 20.3 gate
   validity.
 - **Authoritative consent and site-state freshness contract (`003-bdd`):** when
   `docs/specs/state-freshness-contract.yaml` and

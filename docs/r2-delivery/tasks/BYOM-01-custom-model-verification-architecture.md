@@ -6,13 +6,13 @@ repository: github.com/bajor/unpolar-architecture
 depends_on: ["065-bdd"]
 owner_gate: true
 status: Deferred
-tier: Free
 release: R2
 ---
 # BYOM-01. Complete and approve the custom-model (non-basal) verification and import architecture
 
 **[user requirement, 2026-12-11 UTC]** **HARD PRE-IMPLEMENTATION BLOCKER FOR R2.**
-No R2 implementation card (`BYOM-02`+, `COL-01`+, `DTI-01`+, `P2-01`+, `L0-01`+)
+No R2 implementation card (`BYOM-02`+, `DTI-01`+, `ENG-01`+) and no R3 card
+(`L0-01`+)
 may start until this design card is completed and explicitly approved by the
 owner ([ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collection-export.md),
 [section 36](../../36-custom-model-verification-and-import.md)).
@@ -88,7 +88,7 @@ owner ([ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collectio
      behavior when an imported model's tokenizer overflows an existing saved
      filter or changes supported scripts beyond EN/PL.
    - **Bundle format, archive bounds, trust tiers and DTI reporting:** canonical
-     bundle schema, `SEC-02` archive limits, separation of *Project-signed* vs
+     bundle schema, archive limits (`MODEL-06`), separation of *Project-signed* vs
      *User-imported* provenance, and determinism status rules (`DEC-03`).
    - **Static Arena execution, TCB residual contract (`TCB-01`), and pragmatic
      formal verification (`FORM-01`, `FORM-02`, [ADR-0080](../../adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md)):**
@@ -117,5 +117,5 @@ owner ([ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collectio
 
 ## Stop conditions
 
-Do not begin implementing `BYOM-02`+, `COL-01`+, `DTI-01`+ or `P2-01`+ while
+Do not begin implementing `BYOM-02`+, `DTI-01`+, `ENG-01`+ or `L0-01`+ while
 any section 36.4 decision remains open or unapproved by the owner.

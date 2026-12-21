@@ -38,7 +38,7 @@ Every behavioral check carries `@task-071g`; B1–B3 also carry
 
 ## Architecture checks
 
-- **A1.** Zero GGUF weights enter git (`HYG-01`), zero R2/R3 training or
+- **A1.** Zero GGUF weights enter git (`HYG-01`), zero training or
   collection dependencies enter the R1 app (`REL-01`), and `unpolar` does not
   depend on `unpolar-post-training` at build or runtime (`DEP-01`).
 

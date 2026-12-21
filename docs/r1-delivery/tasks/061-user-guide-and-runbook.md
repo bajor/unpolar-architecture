@@ -30,12 +30,15 @@ status: Planned
    on typed text, starter templates, dim and reveal naming the covering filter
    and question, the statement that results can be wrong, and supported vs
    unsupported X/Instagram views (Instagram caption-only Home feed and
-   single-post permalinks). Leave out deferred R2+ features (minus/undo,
-   collection, retention, statistics, model import/rollback and imported sites).
+   single-post permalinks). Leave out the R2 features model import/rollback
+   and imported sites.
 2. Explain device storage, backup exclusion, platform protection limits,
    and `uninstall/reinstall` behavior accurately (including macOS App Group
    persistence in `~/Library/Group Containers/` and running `041a`'s local
-   reset before uninstalling when a clean slate is desired), and that R1 syncs nothing through iCloud ([ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md)).
+   reset before uninstalling when a clean slate is desired). State that
+   unpolar collects no user data, syncs nothing through iCloud and has no paid
+   features, in this and every later release (REQ-NO-COLLECTION,
+   REQ-CONFIG-SYNC, REQ-FREE, [ADR-0081](../../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
    Do not present R1 as the full future V1.
 3. Consolidate the existing feature runbook into the local `verify-unpolar`
    skill (initially created in task 022): explicit destinations, synthetic

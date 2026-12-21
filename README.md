@@ -19,8 +19,7 @@ and the talk shows the project's own engine** **[user requirement,
 2026-12-17]** ([ADR-0075](docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
 R1 bundles the X and Instagram plugins
 ([ADR-0062](docs/adr/0062-r1-bundles-x-and-instagram.md)).
-R1 is inference only, and collection, imported sites, model import, iCloud
-sync, export and training are deferred to R2
+R1 is inference only, and imported sites and model import are deferred to R2
 ([ADR-0055](docs/adr/0055-inference-only-until-dss-2027.md)), which starts
 after R1's authorized release and ships before the talk; after R1 the
 [optimization program](docs/34-inference-optimization.md) measures and
@@ -28,14 +27,14 @@ improves the engine on the required mobile floor device (`floor-mobile`,
 defaulting to iPad Air M3 per [ADR-0065](docs/adr/0065-single-mobile-floor-device.md)), card by card
 ([optimization backlog](docs/optimization-delivery/README.md)), with the
 owner's weekly plan and the measured trajectory published at
-<https://bajor.github.io/unpolar-performance/plan.html>. The history below
-records how the deferred scope evolved. Originally (`ADR-0058`) collection and
-fine-tuning were scoped to Premium; since 2026-12-11
-([ADR-0071](docs/adr/0071-r2-custom-model-import-and-free-local-collection-export.md))
-R2 is **100% Free & Open Source** (BYOM custom model import, explicit opt-in
-collection with minus/undo, optional private-iCloud capture sync of collected
-records only, and local self-export), while all paid Premium features (managed
-cloud personal training and delivered-model history) moved to **R3 or later**.
+<https://bajor.github.io/unpolar-performance/plan.html>. Since 2026-12-21
+**[user requirement]** unpolar has no Premium, collects no data from its
+users and syncs nothing through iCloud, in any release; R3 is the project's
+open tuning of basal models on openly licensed public datasets with the
+public training framework, published as release files the user imports and
+chooses in the app ([ADR-0081](docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)). The history below
+records how the scope evolved; where an earlier ADR it cites describes
+Premium, collection, sync, export or personal training, ADR-0081 removed it.
 Since 2026-11-20 only basal decision models run, asked the
 user's own filters at run time
 ([ADR-0032](docs/adr/0032-basal-runtime-prompts.md),
@@ -57,20 +56,15 @@ none on iPhone and iPad, because no Apple-native runtime can run a basal
 model yet
 ([ADR-0037](docs/adr/0037-inference-repository.md)). Since 2026-11-30 the
 training pipeline measures every model it trains against the original it was
-trained from and releases only a model it can show to be no worse, and a
-Premium user can go back to any release Premium delivered
+trained from and releases only a model it can show to be no worse
 ([ADR-0047](docs/adr/0047-measured-training-and-premium-model-history.md),
 [research](docs/research/2026-11-30-measuring-trained-models.md)). On the
-same test pairs it reports whether a new model is better, worse or not
-distinguishable from the user's previous and best earlier release
-([ADR-0048](docs/adr/0048-compare-with-earlier-releases.md)). Since
-2026-12-01 the release after R1 is R2, which holds the export and the
-training framework ([ADR-0049](docs/adr/0049-training-ships-in-r2.md)); the
-project trains on rented RunPod GPUs and tests the models it releases on a
-Mac, an iPhone and an iPad ([ADR-0050](docs/adr/0050-runpod-training-and-device-tests.md)).
-Since 2026-12-01 collecting marks is the user's choice, asked in onboarding: a
-user who does not collect has no minus control and uses the model as it is
-([ADR-0051](docs/adr/0051-collection-is-the-users-choice.md)).
+same test items it reports whether a new model is better, worse or not
+distinguishable from the project's previous and best earlier release
+([ADR-0048](docs/adr/0048-compare-with-earlier-releases.md)). The project
+trains on rented RunPod GPUs and tests the models it releases on a
+Mac, an iPhone and an iPad ([ADR-0050](docs/adr/0050-runpod-training-and-device-tests.md));
+since 2026-12-21 that training is R3 ([ADR-0081](docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
 Since 2026-12-01 the project website is live (moved to
 <https://bajor.github.io/unpolar-website/> in `github.com/bajor/unpolar-website`
 by [ADR-0070](docs/adr/0070-github-hosting-and-github-actions-cicd.md) so
@@ -92,17 +86,15 @@ dimmed or not; the user sets the admission
 timeout, the window of posts below the screen and the bounded cache
 ([ADR-0057](docs/adr/0057-five-seconds-per-post.md)). Where each limit sits
 and why is explained at <https://bajor.github.io/unpolar-performance/>.
-Since 2026-12-09 R1 has no iCloud sync at all, and from R2 iCloud carries
-only opted-in collected data (free in R2 per [ADR-0071](docs/adr/0071-r2-custom-model-import-and-free-local-collection-export.md)): no setting syncs, and the collection choice
-and retention policy stay on each device
-([ADR-0063](docs/adr/0063-icloud-syncs-only-collected-data.md)).
+No release syncs anything through iCloud
+([ADR-0081](docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
 Later on 2026-12-09 [ADR-0064](docs/adr/0064-architecture-review-hardening.md)
 hardened the architecture from the full review: `blas-scratch` marked steady
 with headroom-based governor thresholds, model load decoupled from per-post
 timeouts, atomic R1 file persistence (no SQLite WAL in extension handlers),
 `PreparationStamp` without OS/app build and read-only bundled weights,
 visual `boundingClientRect` ordering and `Window` piggybacking, X canonical
-domain aliasing and Instagram `EmptyText` separation, R1/Free vs Premium
+domain aliasing and Instagram `EmptyText` separation, a per-release
 legal split, `unpolar-sites` folded into `unpolar` for R1, and streamlined
 R1 gates with native Swift Testing/Vitest instead of external Swift Gherkin.
 On 2026-12-10 [ADR-0065](docs/adr/0065-single-mobile-floor-device.md),
@@ -178,11 +170,11 @@ and persistent macOS XPC service (`072m`) remain to execute in Group I.
 3. [Repositories](docs/05-monorepo.md): the repository set, layout, module registry, impact analysis.
 4. [Enforcement](docs/20-enforcement.md): every gate, hook and protected path.
 5. [Inference profiles](docs/30-inference-placement.md) and [performance engineering](docs/29-device-performance.md): which model runs where, caps, gates, device coverage.
-6. [Roadmap](docs/25-roadmap.md): free inference in R1; free imports in R2; collection and fine-tuning only in Premium, R2 or later ([ADR-0058](docs/adr/0058-premium-collection-and-training.md)).
+6. [Roadmap](docs/25-roadmap.md): free inference in R1; the engine and free imports in R2; the project's open model tuning in R3; no Premium and no data collection in any release ([ADR-0081](docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
 7. [R1 agent backlog](docs/r1-delivery/README.md): ordered task cards grouped into small trail changes, from the monorepo and verification workflow to release, with inline behavioral specs (`<ID>-bdd`) verified inside each card via Swift Testing `@Test`, Vitest, and XCUITest ([inline test protocol](docs/r1-delivery/bdd-follow-ups.md)).
 8. [R1 experiments](docs/33-r1-experiments.md): what to measure before the backlog builds on it, and what each failure changes in R1.
 9. [Inference optimization program](docs/34-inference-optimization.md) and its [backlog](docs/optimization-delivery/README.md): from the baseline B0 on the stock engine to the talk, one measured experiment at a time.
-10. [R2 agent backlog](docs/r2-delivery/README.md), after R1 and before the talk: the training framework in loops, from one run on a rented RunPod GPU to scheduled runs, with every released model tested on the two required floor devices (`floor-mobile` — iPad or iPhone — plus `floor-mac`, [ADR-0050](docs/adr/0050-runpod-training-and-device-tests.md), [ADR-0065](docs/adr/0065-single-mobile-floor-device.md)).
+10. [R2 and R3 agent backlog](docs/r2-delivery/README.md): R2 after R1 and before the talk (engine, BYOM, determinism, imported sites); R3 the project's training framework in loops, from one run on a rented RunPod GPU to scheduled runs, with every released model tested on the two required floor devices (`floor-mobile` — iPad or iPhone — plus `floor-mac`, [ADR-0050](docs/adr/0050-runpod-training-and-device-tests.md), [ADR-0065](docs/adr/0065-single-mobile-floor-device.md)).
 11. [Deterministic inference pipeline](docs/35-deterministic-inference.md), planned for free R2: the same inputs on one device repeat exactly; different devices/models may differ ([ADR-0061](docs/adr/0061-deterministic-inference-in-r2.md), [research](docs/research/0001-inference-nondeterminism.md), [track DTI](docs/r2-delivery/README.md#dti-deterministic-free-inference)).
     All evidence snapshots are listed in the [research index](docs/research/index.md).
 
@@ -207,7 +199,7 @@ inference repository ([ADR-0037](docs/adr/0037-inference-repository.md)),
 [agents/unpolar-sites/](agents/unpolar-sites/AGENTS.md) for the sites
 repository ([ADR-0038](docs/adr/0038-site-plugins-repository.md), [ADR-0068](docs/adr/0068-sites-repository-in-r1-and-github-releases.md)) and
 [agents/unpolar-training/](agents/unpolar-training/AGENTS.md) for the training
-repository (deferred to R2+, [ADR-0036](docs/adr/0036-separate-training-repository.md), [ADR-0055](docs/adr/0055-inference-only-until-dss-2027.md)); their
+repository (R3, [ADR-0036](docs/adr/0036-separate-training-repository.md), [ADR-0081](docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)); their
 paths mirror where they will live.
 
 ## Conventions

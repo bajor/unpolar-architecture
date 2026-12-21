@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Derive the Linear mirror of the R1 and R2 delivery cards from their frontmatter."""
+"""Derive the Linear mirror of the R1, R2 and R3 delivery cards from their frontmatter."""
 
 from __future__ import annotations
 
@@ -16,7 +16,8 @@ from next_ticket import DEFAULT_ROOT, load_handoff, load_tasks  # noqa: E402
 BLOB_URL = "https://github.com/bajor/unpolar-architecture/blob/main/"
 TEAM = "UNP"
 R1_PROJECT = "R1 — inference (DSS 2027)"
-R2_PROJECT = "R2 — Free (BYOM, collection, determinism, training)"
+R2_PROJECT = "R2 — own engine, BYOM, determinism"
+R3_PROJECT = "R3 — open model tuning"
 MIRRORED_STATUSES = {"Planned", "Done", "Blocked", "STOP", "Deferred"}
 STATE_BY_STATUS = {
     "Done": "Done",
@@ -42,7 +43,6 @@ R1_MILESTONES = {
 }
 R2_MILESTONES = {
     "BYOM": "BYOM · Custom model import",
-    "Collection": "COL · Free collection, redaction and export",
     "Determinism": "DTI · Determinism, ANE and perf gate",
     "R2": "DTI · Determinism, ANE and perf gate",
     "ENG": "ENG · Own Rust engine",
@@ -50,13 +50,17 @@ R2_MILESTONES = {
     "D": "D · Public models",
     "L0": "L0 · Training, first loop",
     "L1": "L1 · Training, sweeps",
-    "Premium": "Premium boundary (R3 or later)",
+}
+R3_MILESTONES = {
+    "L0": "L0 · Training, first loop",
+    "L1": "L1 · Training, sweeps",
+    "D": "D · Public models",
+    "I": "TRN · Training repository",
 }
 R1_DEFERRED_MILESTONES = {
-    "I": "TRN · Training repository and model choice",
+    "I": "BYOM · Custom model import",
     "J": "J · Imported sites",
 }
-R1_DEFERRED_DEFAULT = "COL · Free collection, redaction and export"
 LINK_RE = re.compile(r"\]\((?!https?:|mailto:)([^)\s]+)\)")
 
 
@@ -73,16 +77,20 @@ def is_mirrored(card: dict[str, Any]) -> bool:
 
 
 def project_of(card: dict[str, Any]) -> str:
+    if card.get("release") == "R3":
+        return R3_PROJECT
     in_r1 = card["source"] == "r1" and card["status"] != "Deferred"
     return R1_PROJECT if in_r1 else R2_PROJECT
 
 
 def milestone_of(card: dict[str, Any]) -> str:
     trail = str(card.get("trail", ""))
+    if card.get("release") == "R3":
+        return R3_MILESTONES[trail]
     if card["source"] == "r2":
         return R2_MILESTONES[trail]
     if card["status"] == "Deferred":
-        return R1_DEFERRED_MILESTONES.get(trail, R1_DEFERRED_DEFAULT)
+        return R1_DEFERRED_MILESTONES[trail]
     return R1_MILESTONES[trail]
 
 

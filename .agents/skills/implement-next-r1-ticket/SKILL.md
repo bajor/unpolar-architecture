@@ -26,8 +26,9 @@ Trails under `--project gh/bajor` per `ADR-0070`).
 
 Respect R1 scope rules at all times:
 - Inference-only Free R1 (`ADR-0055`, `ADR-0058`, `ADR-0062`, `ADR-0063`, `ADR-0064`,
-  `ADR-0065`, `ADR-0066`, `ADR-0067`, `ADR-0068`, `ADR-0069`, `ADR-0070`): no
-  collection, redaction, iCloud sync, imported sites, model import, training,
+  `ADR-0065`, `ADR-0066`, `ADR-0067`, `ADR-0068`, `ADR-0069`, `ADR-0070`,
+  `ADR-0081`): no collection, redaction, iCloud sync, imported sites, model
+  import, training,
   `optional_host_permissions`, Buildkite, or `et/unpolar/*` hosting.
 - Never process `Deferred`, `Withdrawn`, or `Merged` cards as standalone work.
   Implement each card's companion `<ID>-bdd-*.md` inline behavioral spec inside the
@@ -309,11 +310,12 @@ at a blocker so the next fresh session starts cleanly:
 
 ## Linear Sync
 
-Linear workspace `unpolar` (team `UNP`) mirrors every R1 and R2 implementation
+Linear workspace `unpolar` (team `UNP`) mirrors every R1, R2 and R3 implementation
 card as one issue titled `[<ID>] <title>`; inline `<ID>-bdd` specs, `Merged`
 redirects and `Withdrawn` cards have no issue. Active R1 cards live in project
 `R1 — inference (DSS 2027)`; R2 cards and the R1 cards deferred to R2 live in
-`R2 — Free (BYOM, collection, determinism, training)`. Milestones are trail
+`R2 — own engine, BYOM, determinism`; cards with `release: R3` live in
+`R3 — open model tuning` (ADR-0081). Milestones are trail
 groups, labels are `repo:<name>`, `owner-gate`, `blocked` and `STOP`, and
 `blocked by` relations mirror `depends_on`. The card files stay the source of
 truth: Linear is a mirror, never a merge gate, and is never written while an

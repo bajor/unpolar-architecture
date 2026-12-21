@@ -25,7 +25,11 @@ In R2, `unpolar` becomes an open on-device filtering tool: any user can import
 a custom or third-party model — not limited to `basal` or basal-derived
 lineage — independently for **iOS/iPadOS** (`ios-decision`) and **macOS**
 (`macos-decision`), without payment, a project account or developer approval
-(`REQ-USER-MODELS`).
+(`REQ-USER-MODELS`). A model file reaches the app only when the user imports
+it (file picker, AirDrop or the iCloud Drive file picker); the app downloads
+no model, and from R3 the project's own releases arrive the same way
+(`REQ-MODEL-CHOICE`,
+[ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
 
 Admission is governed jointly by **three authorities** whose constraints an
 imported model must satisfy simultaneously — and **the inference engine itself
@@ -70,7 +74,7 @@ Legend: --> artifact flow; [ ] fail-closed verification stage.
       checks format, size, zero-exec, tokenizer, prompt/option contract,
       numerical fixtures, estimated memory ledger (never replaces on-device)
             |
-            v  (file picker / AirDrop / iCloud Drive / HTTPS)
+            v  (user imports: file picker / AirDrop / iCloud Drive picker)
 (2) Static pre-load admission & streaming .uvocab prep (in app, no weights)
     [StaticAdmissionValidator + ModelPreparation]
       SHA-256 & archive bounds -> file cap (572/858 MiB) -> profile & flags
@@ -146,7 +150,8 @@ before any R2 implementation starts:
    changes language support beyond EN/PL.
 6. **Archive format, trust enrollment and partial-determinism reporting.**
    Canonical bundle layout (single `.unpolar-model` archive vs directory
-   manifest), maximum decompressed/tensor bounds (`SEC-02`), and whether a
+   manifest), maximum decompressed/tensor bounds (`MODEL-06` unsafe
+   archives), and whether a
    non-deterministic custom model is hard-rejected or explicitly badged under
    [section 35](35-deterministic-inference.md).
 7. **Modular Rust core, single `crates/ggml-sys`, `PURE-01` (`#![no_std]` + `alloc`),

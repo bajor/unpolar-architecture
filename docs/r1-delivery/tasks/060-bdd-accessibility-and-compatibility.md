@@ -83,7 +83,8 @@ On disposable branches:
 ## Acceptance
 
 The [protocol's acceptance](../bdd-follow-ups.md#acceptance) holds for B1 to
-B6, A1 to A3 and the deviations above (R2 collection, model-management screen,
-and imported-site `Allow` controls are absent in R1). Human assistive checks
+B6, A1 to A3 and the deviations above (the R2 model-management screen and
+imported-site `Allow` controls are absent in R1, and no release has collection
+controls). Human assistive checks
 stay recorded once; granting access in Safari's own settings on iOS remains
 a documented manual step.

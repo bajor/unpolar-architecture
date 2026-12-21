@@ -87,7 +87,8 @@ Native unit/tooling tests (`@task-041b`, `@REQ-INFORMED-CONSENT`,
 - **B1.** Given a fresh `UnpolarIOS` launch, when the iOS `npx e2e` suite runs
   through decline, accept, Safari setup guide, Sites & `DecisionSettings` edits
   across relaunch, Legal & About, withdrawal, and confirmed local reset, then
-  every behavioral assertion passes with zero R2/Premium controls visible.
+  every behavioral assertion passes with zero R2, collection or paid-feature
+  controls visible.
 - **B2.** Given an iOS-app-affecting change in a local git push, when
   `.githooks/pre-push` runs, then `make check-e2e` executes `make check-e2e-ios`
   and blocks the push on a failing E2E assertion; given a docs-only or

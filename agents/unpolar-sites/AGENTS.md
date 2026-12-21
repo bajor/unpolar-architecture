@@ -11,14 +11,15 @@ unpolar repository.
 
 Imported site documents, the site-document schema/validator/conformance
 fixtures (`SITE-02`, `REQ-IMPORTED-SITES`), the site-document engine,
-`documents/`, `plugins/youtube`, and minus/collection controls are **deferred
-to R2+ (`ADR-0055`, `ADR-0058`, `ADR-0062`, `ADR-0068`)** and must never be
-added in R1.
+`documents/` and `plugins/youtube` are **deferred to R2+ (`ADR-0055`,
+`ADR-0062`, `ADR-0068`)** and must never be added in R1. No release has
+minus or collection controls (`ADR-0081`).
 
 ## Hard R1 Guardrails (NEVER VIOLATE)
 
 - **Zero R2+ scope in R1:** never add `SiteDocument` schemas, validators,
-  engines, `documents/`, `plugins/youtube`, or collection/minus controls in R1.
+  engines, `documents/` or `plugins/youtube` in R1, and never add
+  collection or minus controls in any release (`ADR-0081`).
 - **DOM knowledge only & zero consumer coupling:** a plugin exposes page
   matching, item discovery, bounded text-source extraction, identity/revision,
   a virtualized snapshot hook, and presentation anchors (`SitePlugin` plus

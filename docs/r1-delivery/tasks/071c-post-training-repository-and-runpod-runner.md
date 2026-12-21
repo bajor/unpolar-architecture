@@ -12,7 +12,7 @@ status: Planned
 Apache-2.0 post-training repository in late R1 for weight-preserving operations
 only (BF16 vocabulary trimming, single-step quantization on `runpod.com`, and
 Mac-side Hugging Face publication), while keeping fine-tuning (`scrub`,
-`cluster`, `train`, `measure`) out of R1 ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md),
+`train`, `measure`) out of R1 ([ADR-0055](../../adr/0055-inference-only-until-dss-2027.md),
 [ADR-0077](../../adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md)).
 
 ## Read first
@@ -79,8 +79,8 @@ Mac-side Hugging Face publication), while keeping fine-tuning (`scrub`,
 
 Do not create the GitHub repository without explicit owner authorization
 (`owner_gate: true`). Never commit model weights (`HYG-01`), never allow write
-credentials into pod environments, and never add R2/R3 fine-tuning commands in
-R1.
+credentials into pod environments, and never add fine-tuning commands in R1
+(R3 tunes in `unpolar-training`, ADR-0081).
 
 ## Acceptance
 

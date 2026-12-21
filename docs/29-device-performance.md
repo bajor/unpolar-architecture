@@ -105,10 +105,10 @@ that owns its value; the product reads the inference file at the tag it pins.
 Inference budgets and model checks are due before R1 ships inference
 ([ADR-0034](adr/0034-inference-ships-in-r1.md),
 [ADR-0055](adr/0055-inference-only-until-dss-2027.md),
-[scope](20-enforcement.md#203-gate-catalog)). Collection budgets and the
-R2+ redactor wait for R2 Free opt-in collection ([ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md)),
-and no standalone capture tokenizer runs beside the engine ([ADR-0064](adr/0064-architecture-review-hardening.md)
-decision 7). Historical `M-2026-11-27` mapped-vocabulary rows remain archived.
+[scope](20-enforcement.md#203-gate-catalog)). No release has collection
+budgets or an on-device redactor, because no release collects
+([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)), and no standalone tokenizer runs beside the engine
+([ADR-0064](adr/0064-architecture-review-hardening.md) decision 7). Historical `M-2026-11-27` mapped-vocabulary rows remain archived.
 
 | Profile | Limit basis | Peak footprint cap | Model artifact cap | Measured candidate |
 |---|---|---:|---:|---|
@@ -141,8 +141,7 @@ naming `kernel_limit_mib`).
 **Artifact caps.** Mapped weights barely count against `phys_footprint`: mapping
 the `774.23 MiB` pico file and touching every page charged `0.37 to 0.46 MiB`
 **[measured]**. The peak cap therefore protects memory; the artifact caps
-bound download and storage size, page-cache pressure and per-user Premium
-models. **[design choice, 2026-11-20; MiB standardized by ADR-0072]** The iOS
+bound import and storage size and page-cache pressure. **[design choice, 2026-11-20; MiB standardized by ADR-0072]** The iOS
 cap is **`572 MiB`** (`599,785,472 B`, binary equivalent of prior `600 MB`),
 holding `pico-t` at Q8_0: `575,619,136` bytes (`548.95 MiB`, `23.05 MiB`
 headroom) for 40,000 kept tokens **[measured, M-2026-11-24]**; the earlier
@@ -243,7 +242,7 @@ memory growth is caught immediately rather than silently eroding headroom.
 
 Ledger totals (example files: M-2026-11-24 measurements for `ios-decision`
 and M-2026-11-11 for `macos-decision`, with the Mac's Metal backend from
-M-2026-11-24 and the result cache still an estimate; the redactor's 1.0 MB estimate left both product parts on 2026-12-06 with collection, [ADR-0055](adr/0055-inference-only-until-dss-2027.md)). The `ios-decision` entries that were `null` until the
+M-2026-11-24 and the result cache still an estimate; the redactor's 1.0 MB estimate left both product parts on 2026-12-06, [ADR-0055](adr/0055-inference-only-until-dss-2027.md), and no release has a redactor, [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)). The `ios-decision` entries that were `null` until the
 feasibility run, its runtime residue and its prefill growth, are measured and
 named now, so those `engine_ledger` detail rows no longer block a release on a
 `null` (`engine_peak_mb` and `decision-engine.max_bytes` remain `null` until
@@ -361,7 +360,7 @@ owner approves its first baseline.
 | Pre-push | `make check` | PERF-06 deterministic work counts; PERF-08 runtime settings inside the measured envelope | Under a minute |
 | GitHub Actions `main`, `nightly`, `release` & `perf/*` | Affected/full closure | PERF-09 baseline/candidate comparison (`floor-mobile` + `floor-mac`, [ADR-0065](adr/0065-single-mobile-floor-device.md)); never blocking local `pre-push` or docs-only commits ([ADR-0064](adr/0064-architecture-review-hardening.md)) | Measured by workload |
 | GitHub Actions PR, `ubuntu-latest` and `macos-26` | Affected modules | MODEL-02 built-product size; MODEL-05 numerical validity of converted models on the host | Minutes |
-| GitHub Actions Nightly, `macos-26` | Full closure | PERF-07 host benchmarks against the `main` baseline (R2 Free redactor & host checks) | Minutes |
+| GitHub Actions Nightly, `macos-26` | Full closure | PERF-07 host benchmarks against the `main` baseline | Minutes |
 | GitHub Actions `device-lab` (`main`, `perf/*`) | Applicable product/perf closure | PERF-09 and PERF-01 / PERF-10 on the two required floor devices (`floor-mobile` + `floor-mac`, [ADR-0065](adr/0065-single-mobile-floor-device.md)) | Measured by workload |
 | Nightly and release | Full matrix | PERF-09; applicable PERF-01, PERF-02, MODEL-05, energy and sustained runs | Hours |
 
@@ -511,9 +510,8 @@ JSON/artifacts and `make check-r1-performance`, not a new evidence service:
    Nightly/main builds use a pinned earlier accepted main baseline, not themselves.
 2. Run shipped R1 workload cases: app launch/idle, extension-inert behavior,
    bridge, scrolling, settings, filter editing and inference cases as delivered
-   (collection and retained-data UI cases are deferred to R2 Free,
-   [ADR-0055](adr/0055-inference-only-until-dss-2027.md),
-   [ADR-0058](adr/0058-premium-collection-and-training.md)).
+   (no release has collection or retained-data UI cases,
+   [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
    Check latency, CPU, kernel peak, message/work counts, file growth, responsiveness,
    energy and thermal behavior where applicable. Do not infer energy from simulator
    timing or claim yet-unshipped cases passed.
@@ -536,7 +534,7 @@ JSON/artifacts and `make check-r1-performance`, not a new evidence service:
    base or relevant environment change invalidates affected evidence.
 
 The procedure applies from the first runnable app in task 018, using maintained
-native commands. Tasks 026/026a extend those commands rather than postpone checks.
+native commands. Task 026a extends those commands rather than postpone checks.
 Task P09, which absorbed task 026b, creates and qualifies the local
 `perf-check` skill in the product repository to guide the same procedure. The skill is not a measurement result or
 a replacement for PERF-09's mechanical checks. Full release evidence additionally

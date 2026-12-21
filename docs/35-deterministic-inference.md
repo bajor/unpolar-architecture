@@ -136,8 +136,9 @@ fixes and gates the engine (supported by `0 B` hot-path allocation in
 [ADR-0080](adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md));
 [DTI-03](r2-delivery/tasks/DTI-03-qualify-deterministic-pipeline.md)
 qualifies the product handler and updates the performance page with evidence.
-These are free inference work, independent of R2 Free collection/self-export
-and R3+ Premium managed training.
+These are free inference work, independent of the project's open model
+tuning in R3
+([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
 
 **Acceptance:** all supported production paths pass DEC-03 on each floor
 device separately, the product uses the qualified engine tag, and records
