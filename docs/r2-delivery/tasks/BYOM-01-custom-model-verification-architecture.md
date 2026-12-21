@@ -97,7 +97,7 @@ owner ([ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collectio
      `eval_item`), protected `contract/hardware-tcb.yaml`
      ([`hardware-tcb.example.yaml`](../../specs/hardware-tcb.example.yaml))
      gated by blocking `TCB-01`, `FORM-02` (`Kani` + `Miri` + `cargo-fuzz`)
-     harness scope, and 4-model `FORM-01` (`TLA+` via `/statechart`) invariants.
+     harness scope, and 3-model `FORM-01` (`TLA+` via `/statechart`) invariants.
 2. Add the versioned custom-model bundle JSON schema under `docs/specs/` (and
    the corresponding engine-capability contract draft in `unpolar-inference`)
    and update the [gate catalog](../../20-enforcement.md#203-gate-catalog) with

@@ -5,7 +5,6 @@ trail: FV
 repository: github.com/bajor/unpolar-inference
 depends_on: ["ENG-02"]
 status: Deferred
-tier: Free
 release: R2
 ---
 # FV-02. Static Arena `verify_plan`, `TrackingSystemAlloc` (`0 B` hot path), and `FORM-02` Kani/Miri for FFI and Arena

@@ -5,7 +5,6 @@ trail: FV
 repository: github.com/bajor/unpolar-inference
 depends_on: ["ENG-03", "ENG-04", "DTI-02", "FV-02", "PERF-R2-02"]
 status: Deferred
-tier: Free
 release: R2
 ---
 # FV-03. `.uvocab` v1 `Kani`/`Miri`/`cargo-fuzz`, `EngineSessionIsolation.tla`, blocking `TCB-01`, and `verify-engine-formal` skill

@@ -2,6 +2,7 @@
 type: ADR
 status: Proposed
 amends: "0074 (adds Static Arena + verify_plan + TrackingSystemAlloc zero-alloc hot path and FORM-02 Kani/Miri/cargo-fuzz over unsafe/FFI/tokenizer boundaries; R1 unchanged), 0075 (requires FORM-01, FORM-02 and TCB-01 green via FV-03 before ENG-05 removes llama.cpp), 0076 (extends engine-perf-matrix and PERF-13 with blocking TCB-01 residual validation against contract/hardware-tcb.yaml)"
+amended_by: "0081 (the capture and sync TLA+ model is withdrawn)"
 ---
 # ADR-0080: R2 Static Arena execution, calibrated TCB memory accounting (`TCB-01`), and pragmatic formal verification (`FORM-01`, `FORM-02`)
 

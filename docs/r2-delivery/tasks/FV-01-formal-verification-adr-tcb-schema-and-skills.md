@@ -5,7 +5,6 @@ trail: FV
 repository: github.com/bajor/unpolar-inference
 depends_on: ["ENG-01"]
 status: Deferred
-tier: Free
 release: R2
 ---
 # FV-01. Pin formal verification skills, `contract/hardware-tcb.yaml` schema, and `FORM-02` CI wiring
