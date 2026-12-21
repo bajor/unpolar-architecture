@@ -240,7 +240,7 @@ has collection, redaction of stored content, sync or export.
     samples, iCloud sync, imported sites, model import, export, or Premium,
     none of which R1 has.
   - R1 release compliance (`APP-01`, `LEGAL-01`) covers Apple TestFlight
-    External Beta review, `r1-free-release-assessment.yaml` (§31.9), and static
+    External Beta review, `r1-release-assessment.yaml` (§31.9), and static
     `https://testflight.apple.com/join/...` website links; EU DSA public
     storefront trader declaration and public App Store publication wait for
     post-R1 ([ADR-0069](../adr/0069-r1-testflight-beta-and-website-invitations.md)).

@@ -66,8 +66,8 @@ property test checks the code.
    alignment, `unpolar-ffi` `extern "C"` null/length/OOM contracts,
    `TrackingSystemAlloc` `0 B` hot-path allocation guard), `.uvocab` v1 `mmap`
    parser and open-addressed `piece_hash_table` termination (`occupied < capacity`),
-   `<= 16 MiB` streaming compiler state bounds, and GGUF `SEC-02` overflow
-   checks directly on real Rust code (`<= 3 min` fast PR subset in Stage `B`;
+   `<= 16 MiB` streaming compiler state bounds, and GGUF/archive `MODEL-06`
+   integer-overflow checks directly on real Rust code (`<= 3 min` fast PR subset in Stage `B`;
    full unwind bounds and committed `cargo-fuzz` corpus in Nightly/release).
    Every `kani::assume(...)` must cite an explicit contract invariant (`LINT-01`,
    `POL-01`).

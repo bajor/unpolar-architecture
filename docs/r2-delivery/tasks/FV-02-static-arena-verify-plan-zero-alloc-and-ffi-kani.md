@@ -46,7 +46,7 @@ over `verify_plan`, `BoundedArenaBackend` pointer slicing, `unpolar-ffi`, and
    - `unpolar-ffi` (`null`, `len = 0`, `len > isize::MAX`, simulated OOM, zero
      panic/unwind, zero heap alloc on error formatting);
    - `TrackingSystemAlloc` hot-path guard and `Drop` restoration;
-   - `unpolar-admission` GGUF/archive integer-overflow bounds (`SEC-02`).
+   - `unpolar-admission` GGUF/archive integer-overflow bounds (`MODEL-06`).
 
 ## Verification and acceptance
 

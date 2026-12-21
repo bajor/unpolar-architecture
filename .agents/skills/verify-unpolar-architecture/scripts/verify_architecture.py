@@ -367,7 +367,7 @@ def check_specs(root: Path) -> dict[str, Any]:
             ("001-bdd contract", "test_r1_delivery_contract.py", "test_r1_delivery_contract.R1DeliveryContractSpecTests"),
             ("003-bdd freshness", "test_state_freshness_contract.py", "test_state_freshness_contract.StateFreshnessContractSpecTests"),
             ("017a-bdd device-lab", "test_device_lab_readiness.py", "test_device_lab_readiness.DeviceLabReadinessSpecTests"),
-            ("026c-bdd storage-and-starters", "test_collection_decisions.py", "test_collection_decisions.CollectionDecisionsSpecTests"),
+            ("026c-bdd state-window-and-starters", "test_r1_state_window_and_starters.py", "test_r1_state_window_and_starters.StateWindowAndStartersSpecTests"),
         ):
             test_file = tests_dir / fname
             if not test_file.exists():
@@ -653,7 +653,7 @@ def _check_budgets_and_schema_walls(root: Path) -> list[str]:
     docs09 = root / "docs" / "09-data-architecture.md"
     if docs09.exists() and bounds:
         d09_txt = docs09.read_text(encoding="utf-8")
-        cap_sec = d09_txt.split("## Capture window", 1)[1].split("\n## ", 1)[0] if "## Capture window" in d09_txt else ""
+        cap_sec = d09_txt.split("## State window", 1)[1].split("\n## ", 1)[0] if "## State window" in d09_txt else ""
         for key, val in bounds.items():
             m = re.search(rf"\b{re.escape(key)}:\s*(\d+)\b", cap_sec)
             if not m or int(m.group(1)) != val:

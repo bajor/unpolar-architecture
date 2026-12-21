@@ -18,7 +18,7 @@ unavailable commands honestly.
 - **Covered files:**
   - `crates/unpolar-core/src/plan_validator.rs` (`verify_plan`, Static Arena bounds & disjoint liveness)
   - `crates/unpolar-core/src/session_machine.rs` (`EngineSessionIsolation.tla`, `DEC-03` state isolation)
-  - `crates/unpolar-admission/src/**` (GGUF `SEC-02` overflow bounds, `PromptFit`, memory cap checks)
+  - `crates/unpolar-admission/src/**` (GGUF/archive `MODEL-06` integer-overflow bounds, `PromptFit`, memory cap checks)
   - `crates/unpolar-tokenizer/src/uvocab*.rs` (`.uvocab` v1 `mmap` layout, `piece_hash_table` termination, `<= 16 MiB` streaming compiler)
   - `crates/unpolar-ffi/src/**` (`extern "C"` null/len/OOM contracts, `TrackingSystemAlloc` `0 B` hot-path guard, and `arena_bind.rs` `BoundedArenaBackend` `arena_ptr + offset` bounds)
   - `contract/hardware-tcb.yaml` (calibrated TCB residuals for `TCB-01`)

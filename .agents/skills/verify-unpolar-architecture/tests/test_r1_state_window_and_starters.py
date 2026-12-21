@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Native behavioral tests for task 026c (026c-bdd): R1 storage bounds and EN/PL starter library.
+"""Native behavioral tests for task 026c (026c-bdd): R1 state-window bounds and EN/PL starter library.
 
 Every test carries @task-026c and reads docs/ directly from the commit under test
 (override via UNPOLAR_ARCH_ROOT for disposable deviation checks).
@@ -102,7 +102,7 @@ def parse_starter_templates(sec_307: str) -> tuple[float, list[dict[str, Any]]]:
     return threshold, templates
 
 
-class CollectionDecisionsSpecTests(unittest.TestCase):
+class StateWindowAndStartersSpecTests(unittest.TestCase):
     """@task-026c B1-B3 and A2 checks reading docs/ and docs/specs/ directly."""
 
     def setUp(self) -> None:
@@ -112,7 +112,7 @@ class CollectionDecisionsSpecTests(unittest.TestCase):
             (self.root / "docs" / "specs" / "secure-delivery.schema.json").read_text(encoding="utf-8")
         )
 
-    def test_b1_storage_window_agreement_citation_and_schema(self) -> None:
+    def test_b1_state_window_agreement_citation_and_schema(self) -> None:
         """@task-026c B1: budgets.example.yaml and docs/09 agree on 1200/2400 citing M-2026-12-09, and no dataset export schema exists."""
         cap = self.budgets.get("capture_profile") or {}
         char_entry = cap.get("storage_char_limit")
@@ -124,11 +124,11 @@ class CollectionDecisionsSpecTests(unittest.TestCase):
         self.assertEqual(char_entry.get("cites"), EXPECTED_MEASUREMENT_PATH)
         self.assertEqual(byte_entry.get("cites"), EXPECTED_MEASUREMENT_PATH)
 
-        cap_sec = extract_section(self.root / "docs" / "09-data-architecture.md", "## Capture window")
+        cap_sec = extract_section(self.root / "docs" / "09-data-architecture.md", "## State window")
         m_char = re.search(r"\bstorage_char_limit:\s*(\d+)\b", cap_sec)
         m_byte = re.search(r"\bitem_text_byte_cap:\s*(\d+)\b", cap_sec)
-        self.assertIsNotNone(m_char, "docs/09 Capture window missing storage_char_limit")
-        self.assertIsNotNone(m_byte, "docs/09 Capture window missing item_text_byte_cap")
+        self.assertIsNotNone(m_char, "docs/09 State window missing storage_char_limit")
+        self.assertIsNotNone(m_byte, "docs/09 State window missing item_text_byte_cap")
         self.assertEqual(int(m_char.group(1)), char_entry["value"])
         self.assertEqual(int(m_byte.group(1)), byte_entry["value"])
         self.assertIn("M-2026-12-09", cap_sec)
@@ -240,7 +240,7 @@ class CollectionDecisionsSpecTests(unittest.TestCase):
             )
 
 
-class CollectionDecisionsDocsGateTests(unittest.TestCase):
+class StateWindowAndStartersDocsGateTests(unittest.TestCase):
     """@task-026c A1 full documentation-gate check."""
 
     def test_a1_verify_architecture_all_passes_with_zero_errors(self) -> None:

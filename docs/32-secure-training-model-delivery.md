@@ -177,7 +177,7 @@ release digest, never as an update, and without lowering the mark.
 URL --release-sha256 DIGEST --trust-scope project --profile PROFILE --out
 DIRECTORY` implements this section's Ed25519 signature verification before
 exposing candidate files to later tools; it runs in the repository's
-pipelines, never in the app. (In R1 Free builds, task `071a` invokes
+pipelines, never in the app. (In R1 builds, task `071a` invokes
 `tools/repo fetch-artifact --from-lock perf/bundled-models.lock.json` to fetch
 digest-pinned stock `pico` and `pico-t` with `SHA-256` and `LIC-01` checks
 without `MODEL-06`.) Public CI accepts only project `paired` public or
@@ -245,13 +245,13 @@ Privacy answers matching observed fields/uses, accessible consent withdrawal and
 local reset/deletion controls, and review notes identifying runtime formats and
 the boundary between bundled model assets and app updates:
 
-- **R1 / Free (TestFlight external beta per [ADR-0069](adr/0069-r1-testflight-beta-and-website-invitations.md)):**
+- **R1 (TestFlight external beta per [ADR-0069](adr/0069-r1-testflight-beta-and-website-invitations.md)):**
   local bundled inference only (`bundled-default`), working Beta App Review
   instructions without login, and zero mention of collection, model
   download/import/rollback, training, iCloud sync, or Premium
   ([ADR-0055](adr/0055-inference-only-until-dss-2027.md),
-  [ADR-0058](adr/0058-premium-collection-and-training.md),
-  [ADR-0064](adr/0064-architecture-review-hardening.md)).
+  [ADR-0064](adr/0064-architecture-review-hardening.md),
+  [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
 - **R2+ additions:** review notes showing model import, switch and rollback,
   and that the app downloads no model and collects nothing ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
   Submission approval belongs to the app release, not each imported model.
