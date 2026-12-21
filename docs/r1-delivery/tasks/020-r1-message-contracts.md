@@ -3,7 +3,10 @@ id: "020"
 trail: C
 repository: github.com/bajor/unpolar
 depends_on: ["017", "019"]
-status: Planned
+status: Done
+completed_at: 2026-12-21
+completed_commit: "de88c811b7e68503978ae47cec3271635e480fd2"
+completed_ref: "https://entire.com/gh/bajor/-/trails/159/changes/unpolar/30"
 ---
 # 020. Implement R1 message schemas and boundary decoding
 
