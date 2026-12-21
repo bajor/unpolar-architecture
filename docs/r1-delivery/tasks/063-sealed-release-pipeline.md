@@ -50,7 +50,7 @@ status: Planned
    scheduled prebuilt default (`@REQ-MODEL-CHOICE`) in
    `UnpolarBundledModel.framework` (`MODEL-02`, `REL-01`, `SITE-01`,
    [ADR-0034](../../adr/0034-inference-ships-in-r1.md),
-   [ADR-0063](../../adr/0063-icloud-syncs-only-collected-data.md),
+   [ADR-0081](../../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
    [ADR-0064](../../adr/0064-architecture-review-hardening.md),
    [ADR-0077](../../adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md)
    for the qualified 4-bit iOS `pico-t` bundled from public Hugging Face via `071g`).

@@ -1,22 +1,18 @@
 # Agent execution protocol
 
-**[user requirement, 2026-12-06 UTC; amended 2026-12-11 UTC by ADR-0071]**
+**[user requirement, 2026-12-06 UTC; amended 2026-12-11 UTC by ADR-0071 and
+2026-12-21 UTC by ADR-0081]**
 R1 is inference-only ([ADR-0055](../adr/0055-inference-only-until-dss-2027.md)):
 a `Deferred` card cannot run in R1. From R2, compliant custom model import
-(`BYOM`), opt-in local collection, optional private iCloud capture sync
-(`ADR-0063`) and local self-export are **Free and open source**
+(`BYOM`) is free and open source
 ([ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md));
 no R2 implementation card may start until the hard pre-implementation design
 blocker [BYOM-01](../r2-delivery/tasks/BYOM-01-custom-model-verification-architecture.md)
-(and [COL-01](../r2-delivery/tasks/COL-01-reconcile-free-collection-and-export-boundary.md)
-for collection/sync/export cards) is completed and owner-approved. All paid
-closed-source Premium features (managed cloud personal training, consented
-provider upload, delivered-model history and billing) move to **R3 or later**
-([ADR-0058](../adr/0058-premium-collection-and-training.md), amended by
-`ADR-0071`): before executing any R3+ Premium card, complete
-[P2-01](../r2-delivery/tasks/P2-01-premium-collection-boundary.md), reconcile
-its owner and dependencies, and select an eligible release after R2. Older
-deferred steps never authorize R2/R3 capabilities inside R1.
+is completed and owner-approved. R3 is the project's open model tuning; its
+cards run only in an eligible release after R2. No release has Premium, data
+collection, iCloud sync, export or personal training, and their cards are
+`Withdrawn` ([ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)). Older deferred steps never authorize R2/R3
+capabilities inside R1.
 
 
 **[design choice]** Apply this protocol to one task at a time. It describes how
@@ -35,13 +31,13 @@ the repository's AGENTS.md. The [index](README.md) owns task order and grouping.
   dimming and reveal, user filters with "Try it" on typed text, and the
   scheduled prebuilt defaults as its only model assets. Do not run a card
   whose status is `Deferred` or `Withdrawn`, and leave out the steps of a
-  kept card that build or verify collection, redaction, imported sites, model
-  import or iCloud sync. Keep `feedback-collection`, `device-sync`,
-  `training-export`, training, distillation and Premium out of the app and
-  its dependency closure, and add no other model asset, iCloud entitlement or
+  kept card that build or verify imported sites or model import. Keep
+  `feedback-collection`, `device-sync`, `training-export`, training,
+  distillation, CloudKit and StoreKit out of the app and its dependency
+  closure in every release, and add no other model asset or
   `optional_host_permissions` in R1 (REL-01, SITE-01,
-  [ADR-0063](../adr/0063-icloud-syncs-only-collected-data.md),
-  [ADR-0064](../adr/0064-architecture-review-hardening.md)).
+  [ADR-0064](../adr/0064-architecture-review-hardening.md),
+  [ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
 - Use [feature ownership and allowed dependencies](../05-monorepo.md#56-allowed-dependencies).
   Keep decisions in their authoritative feature; use composition for wiring.
 - Prefer native platform capabilities, existing code and maintained dependencies.
@@ -110,7 +106,7 @@ and task 008 synchronizes `architecture.lock.json` into `github.com/bajor/unpola
    (`LINT-01`, superseding `CMT-01` per ADR-0064); normal docstrings, `ponytail`
    markers and concise FFI/safety notes are allowed, and non-obvious design
    decisions belong in Markdown and tests.
-3. Treat page messages as hostile data. Raw and redacted sensitive text never
+3. Treat page messages as hostile data. Raw sensitive text never
    enters logs, exceptions, screenshots, CI uploads or Entire transcripts. Use
    synthetic fixtures and privacy-safe errors.
 4. Add the smallest meaningful behavioral coverage at the failure's boundary.
@@ -208,7 +204,8 @@ prompt checklist against the local branch and the exact final local commit SHA:
    `-bdd` file) is covered by native tests (`@Test`, `Vitest`, `XCUITest`)
    and every `Seeded deviations` case is verified to fail as specified.
 3. **Hard R1 Guardrails and `AGENTS.md`:** Confirm zero R2 scope leaks
-   (collection, training, sync, imported sites, `optional_host_permissions`),
+   (imported sites, model import, `optional_host_permissions`) and zero scope
+   no release has (collection, training, sync, export, Premium),
    zero local `features/content-filtering/sites/` plugin code in
    `github.com/bajor/unpolar`, zero `LINT-01` inline suppressions, no unapproved
    protected-path changes, and

@@ -77,7 +77,7 @@ Native unit/tooling tests (`@task-041c`, `@REQ-INFORMED-CONSENT`,
   suite runs through decline, accept, Safari setup guide, Sites &
   `DecisionSettings` edits + info popovers across relaunch, Legal & About,
   withdrawal, and confirmed local reset, then every behavioral assertion passes
-  with zero R2/Premium controls visible.
+  with zero R2, collection or paid-feature controls visible.
 - **B2.** Given a `platform-apple-macos`-affecting change, when
   `.githooks/pre-push` runs `make check-e2e`, then `make check-e2e-macos`
   executes and blocks the push on a failing macOS E2E assertion; given an

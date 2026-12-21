@@ -2,14 +2,7 @@
 
 **[user requirement, 2026-12-06 UTC; reconciled 2026-12-11 UTC by ADR-0067, ADR-0068, ADR-0069, and ADR-0070]** R1 is inference only
 ([ADR-0055](../adr/0055-inference-only-until-dss-2027.md)); R2 follows it before the owner's
-talk at Data Science Summit AI Edition in June 2027 ([Deferred to R2](#deferred-to-r2)). **116 implementation cards are active (6 `Done` + 110 `Planned`, including migration track `M01`–`M06`)**: per [ADR-0070](../adr/0070-github-hosting-and-github-actions-cicd.md), every repository lives canonically on GitHub (`github.com/bajor/*`) with GitHub Actions CI/CD (zero Buildkite, zero `*-releases` mirrors) and daily development on GitHub-backed Entire Trails (`--project gh/bajor`). Migration track **Group M (`M01`–`M06`) runs first before all remaining unstarted R1 cards** (`P01`, `005`, `017a`, `036a`, `066c`). `github.com/bajor/unpolar-architecture` remains permanently alive as the high-level orchestrator ([ADR-0067](../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)), Group A (`001`, `003`, `005`, `026c`) and `017a` execute in `github.com/bajor/unpolar-architecture`, `P00a` (`github.com/bajor/skills`), `M02` (`github.com/bajor/github-workflows`, replacing historical `P00b`), `017b` (`github.com/bajor/unpolar` self-hosted GitHub Actions `device-lab` runners), and `017c` (`github.com/bajor/unpolar` isolated `release-signing` runner) unblock CI-runner scheduling, `P03d` (`github.com/bajor/unpolar`), `P03e` (`github.com/bajor/unpolar`), `036b`/`036d`/`036e`/`036f`/`036g` (`github.com/bajor/unpolar-sites` with native GitHub Releases, [ADR-0068](../adr/0068-sites-repository-in-r1-and-github-releases.md)), `066i` (`github.com/bajor/unpolar-inference`), `066k` (`github.com/bajor/unpolar-inference`), `066l` (`github.com/bajor/unpolar-inference` skill lock), `069p` (`github.com/bajor/unpolar-inference` sandboxed `.appex` Metal probe), and `061c` (`github.com/bajor/unpolar-website` website sync) enforce pre-push performance/boundary/contract sync, immutable native GitHub Releases, sandboxed macOS `.appex` probe verification (after `017a` + `066k` + `066i`), and anti-drift verification (before `007`/`008`, `037`/`045`, `066`, `069`, and `061d`/`061b`/`062` respectively), their `-bdd` follow-ups are merged as inline behavioral test specifications (`status: Merged`, implemented directly via native Swift Testing `@Test`, Vitest and XCUITest inside each card's PR rather than separate blocking Gherkin PRs per [ADR-0064](../adr/0064-architecture-review-hardening.md) decision 16), cards `010a`, `P04`, `P05`, `P06` (folded into `P00` per ADR-0067) and `P13` (and their follow-ups) are `Withdrawn`, and cards `041a`, `050b`, `061d`, `062a` and `071a` close the R1 shell, cross-site inference isolation, Polish website + `basal` credits, TestFlight beta review ([ADR-0069](../adr/0069-r1-testflight-beta-and-website-invitations.md)) and model-bundling gaps. 30 earlier deferred cards + follow-ups plus `066j` (`61 Deferred` total) keep `status: Deferred`; the three iCloud sync cards 083 to 085 and their follow-ups are withdrawn, because R1 has no iCloud sync ([ADR-0063](../adr/0063-icloud-syncs-only-collected-data.md)). Both kinds are listed under [Deferred to R2](#deferred-to-r2). In a kept card, any deferred behavior is out of scope. Per
-[ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md),
-deferred collection, redaction, private iCloud capture sync, local self-export,
-and standalone training cards now have `tier: Free` and `release: R2` (gated by
-[BYOM-01](../r2-delivery/tasks/BYOM-01-custom-model-verification-architecture.md)
-and [COL-01](../r2-delivery/tasks/COL-01-reconcile-free-collection-and-export-boundary.md)),
-while all paid closed-source Premium features move to **R3 or later** starting
-with [P2-01](../r2-delivery/tasks/P2-01-premium-collection-boundary.md).
+talk at Data Science Summit AI Edition in June 2027 ([Deferred to R2 or R3](#deferred-to-r2-or-r3)). **116 implementation cards are active (6 `Done` + 110 `Planned`, including migration track `M01`–`M06`)**: per [ADR-0070](../adr/0070-github-hosting-and-github-actions-cicd.md), every repository lives canonically on GitHub (`github.com/bajor/*`) with GitHub Actions CI/CD (zero Buildkite, zero `*-releases` mirrors) and daily development on GitHub-backed Entire Trails (`--project gh/bajor`). Migration track **Group M (`M01`–`M06`) runs first before all remaining unstarted R1 cards** (`P01`, `005`, `017a`, `036a`, `066c`). `github.com/bajor/unpolar-architecture` remains permanently alive as the high-level orchestrator ([ADR-0067](../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)), Group A (`001`, `003`, `005`, `026c`) and `017a` execute in `github.com/bajor/unpolar-architecture`, `P00a` (`github.com/bajor/skills`), `M02` (`github.com/bajor/github-workflows`, replacing historical `P00b`), `017b` (`github.com/bajor/unpolar` self-hosted GitHub Actions `device-lab` runners), and `017c` (`github.com/bajor/unpolar` isolated `release-signing` runner) unblock CI-runner scheduling, `P03d` (`github.com/bajor/unpolar`), `P03e` (`github.com/bajor/unpolar`), `036b`/`036d`/`036e`/`036f`/`036g` (`github.com/bajor/unpolar-sites` with native GitHub Releases, [ADR-0068](../adr/0068-sites-repository-in-r1-and-github-releases.md)), `066i` (`github.com/bajor/unpolar-inference`), `066k` (`github.com/bajor/unpolar-inference`), `066l` (`github.com/bajor/unpolar-inference` skill lock), `069p` (`github.com/bajor/unpolar-inference` sandboxed `.appex` Metal probe), and `061c` (`github.com/bajor/unpolar-website` website sync) enforce pre-push performance/boundary/contract sync, immutable native GitHub Releases, sandboxed macOS `.appex` probe verification (after `017a` + `066k` + `066i`), and anti-drift verification (before `007`/`008`, `037`/`045`, `066`, `069`, and `061d`/`061b`/`062` respectively), their `-bdd` follow-ups are merged as inline behavioral test specifications (`status: Merged`, implemented directly via native Swift Testing `@Test`, Vitest and XCUITest inside each card's PR rather than separate blocking Gherkin PRs per [ADR-0064](../adr/0064-architecture-review-hardening.md) decision 16), cards `010a`, `P04`, `P05`, `P06` (folded into `P00` per ADR-0067) and `P13` (and their follow-ups) are `Withdrawn`, and cards `041a`, `050b`, `061d`, `062a` and `071a` close the R1 shell, cross-site inference isolation, Polish website + `basal` credits, TestFlight beta review ([ADR-0069](../adr/0069-r1-testflight-beta-and-website-invitations.md)) and model-bundling gaps. 23 cards and follow-ups keep `status: Deferred` (model import `077`, imported sites `080`–`082a` for R2, and the training repository's bootstrap `066b`, `066e`, `066f`, `066h`, `066j` and `078d`, moved to R3 by [ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)); the iCloud sync cards 083 to 085 and the collection cards withdrawn by ADR-0081 keep `status: Withdrawn`. All are listed under [Deferred to R2 or R3](#deferred-to-r2-or-r3). In a kept card, any deferred behavior is out of scope. No release has Premium, data collection, export or iCloud sync ([ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
 
 **[user requirement, 2026-12-08 UTC]** R1 includes both X and Instagram
 ([ADR-0062](../adr/0062-r1-bundles-x-and-instagram.md)). Cards 045, 045a and
@@ -439,7 +432,7 @@ comparisons for R1 launch/idle/extension regressions.
 
 ### G. Data UI
 
-All three cards are deferred; see [Deferred to R2](#deferred-to-r2).
+All three cards are withdrawn ([ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)); see [Deferred to R2 or R3](#deferred-to-r2-or-r3).
 
 ### I. Inference, filters and models
 
@@ -490,17 +483,14 @@ repository, because the engine implements the contract it establishes; the
 app's import cards come after the inference path
 ([ADR-0035](../adr/0035-imported-site-plugins.md),
 [ADR-0038](../adr/0038-site-plugins-repository.md)). All five cards are
-deferred; see [Deferred to R2](#deferred-to-r2).
+deferred; see [Deferred to R2 or R3](#deferred-to-r2-or-r3).
 
 ### K. iCloud sync
 
-R1 has no iCloud sync ([ADR-0063](../adr/0063-icloud-syncs-only-collected-data.md)).
+No release has iCloud sync ([ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
 [ADR-0059](../adr/0059-r2-capture-sync-and-free-model-import.md) withdrew
-cards 084 and 085, and ADR-0063 withdrew card 083. Optional private iCloud
-capture sync of opt-in collected data belongs to the **Free R2** collection
-track starting with
-[COL-01](../r2-delivery/tasks/COL-01-reconcile-free-collection-and-export-boundary.md)
-([ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md)).
+cards 084 and 085, and
+[ADR-0063](../adr/0063-icloud-syncs-only-collected-data.md) withdrew card 083.
 
 ### H. Release
 
@@ -521,50 +511,60 @@ track starting with
 - [064 Exact-candidate review](tasks/064-exact-candidate-review.md); inline spec [064-bdd](tasks/064-bdd-exact-candidate-review.md)
 - [065 Authorized TestFlight beta release and website invitations](tasks/065-authorized-release.md); inline spec [065-bdd](tasks/065-bdd-authorized-release.md)
 
-## Deferred to R2
+## Deferred to R2 or R3
 
 **[user requirement, 2026-12-06 UTC]** These cards and their follow-ups
-wait for R2 ([ADR-0055](../adr/0055-inference-only-until-dss-2027.md)).
+wait for a later release ([ADR-0055](../adr/0055-inference-only-until-dss-2027.md)).
 **[user requirement, 2026-12-17 UTC]** R2 ships after R1 and before the
 owner's talk in June 2027
 ([ADR-0075](../adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
+**[user requirement, 2026-12-21 UTC]** The training repository's cards move
+to R3, and the collection cards are withdrawn ([ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
 Their files keep their text and `depends_on`, which describe the order
 they will need when that release is planned.
 
-- [002 Undo, removal and statistics](tasks/002-undo-and-removal-semantics.md); follow-up [002-bdd](tasks/002-bdd-undo-and-removal-semantics.md)
-- [004 Pending OK-sample ownership](tasks/004-pending-sample-ownership.md); follow-up [004-bdd](tasks/004-bdd-pending-sample-ownership.md)
-- [026 Collection measurement harness](tasks/026-collection-measurement-harness.md); follow-up [026-bdd](tasks/026-bdd-collection-measurement-harness.md)
-- [027 Native redaction](tasks/027-native-redaction.md); follow-up [027-bdd](tasks/027-bdd-native-redaction.md)
-- [028 Standalone capture tokenizer](tasks/028-standalone-capture-tokenizer.md); follow-up [028-bdd](tasks/028-bdd-standalone-capture-tokenizer.md)
-- [029 Measured capture profile](tasks/029-measured-capture-profile.md); follow-up [029-bdd](tasks/029-bdd-measured-capture-profile.md)
-- [033 Feedback and pair transitions](tasks/033-feedback-and-pair-transitions.md); follow-up [033-bdd](tasks/033-bdd-feedback-and-pair-transitions.md)
-- [034 Durable capture transaction](tasks/034-durable-capture-transaction.md); follow-up [034-bdd](tasks/034-bdd-durable-capture-transaction.md)
-- [035 Replay and concurrent recovery](tasks/035-replay-and-concurrent-recovery.md); follow-up [035-bdd](tasks/035-bdd-replay-and-concurrent-recovery.md)
-- [036 Atomic undo and removal](tasks/036-atomic-undo-and-removal.md); follow-up [036-bdd](tasks/036-bdd-atomic-undo-and-removal.md)
-- [043 Native write authorization](tasks/043-native-write-authorization.md); follow-up [043-bdd](tasks/043-bdd-native-write-authorization.md)
-- [046 Minus and undo controls](tasks/046-minus-and-undo-controls.md); follow-up [046-bdd](tasks/046-bdd-minus-and-undo-controls.md)
-- [047 OK-sample candidate pool](tasks/047-ok-sample-candidate-pool.md); follow-up [047-bdd](tasks/047-bdd-ok-sample-candidate-pool.md)
-- [048 Pending-sample completion](tasks/048-pending-sample-completion.md); follow-up [048-bdd](tasks/048-bdd-pending-sample-completion.md)
-- [049 X vertical journey](tasks/049-x-vertical-journey.md); follow-up [049-bdd](tasks/049-bdd-x-vertical-journey.md)
-- [054 Collected-row list](tasks/054-collected-row-list.md); follow-up [054-bdd](tasks/054-bdd-collected-row-list.md)
-- [055 Removal UI](tasks/055-removal-ui.md); follow-up [055-bdd](tasks/055-bdd-removal-ui.md)
-- [056 Local statistics](tasks/056-local-statistics.md); follow-up [056-bdd](tasks/056-bdd-local-statistics.md)
-- [066b Training repository and its pin](tasks/066b-training-repository-and-pin.md), in the training repository; follow-up [066b-bdd](tasks/066b-bdd-training-repository-and-pin.md)
-- [066e Training architecture-diagram skill](tasks/066e-training-architecture-diagram-skill.md), in the training repository; follow-up [066e-bdd](tasks/066e-bdd-training-architecture-diagram-skill.md)
-- [066f Training metrics history](tasks/066f-training-metrics-history.md), in the training repository; follow-up [066f-bdd](tasks/066f-bdd-training-metrics-history.md)
-- [066h Training performance report skill](tasks/066h-training-performance-report-skill.md), in the training repository; follow-up [066h-bdd](tasks/066h-bdd-training-performance-report-skill.md)
-- [066j Training pre-push performance-sync verification skill (`verify-performance-sync`)](tasks/066j-training-performance-sync-skill.md), in the training repository
+R2:
+
 - [077 Model import, choice and rollback](tasks/077-model-import-and-rollback.md); follow-up [077-bdd](tasks/077-bdd-model-import-and-rollback.md)
-- [078d Take each engine release in the training repository](tasks/078d-training-takes-each-engine-release.md), in the training repository; follow-up [078d-bdd](tasks/078d-bdd-training-takes-each-engine-release.md)
 - [080 Site document format, validator and fixtures](tasks/080-site-document-contract.md), in the sites repository; follow-up [080-bdd](tasks/080-bdd-site-document-contract.md)
 - [080a Validate site documents in the app](tasks/080a-site-document-in-the-app.md); follow-up [080a-bdd](tasks/080a-bdd-site-document-in-the-app.md)
 - [081 Paste, preview and manage imported sites](tasks/081-site-import-and-list.md); follow-up [081-bdd](tasks/081-bdd-site-import-and-list.md)
 - [082 The site-document engine](tasks/082-site-document-engine.md), in the sites repository; follow-up [082-bdd](tasks/082-bdd-site-document-engine.md)
 - [082a Run imported sites through the pinned engine](tasks/082a-run-imported-sites.md); follow-up [082a-bdd](tasks/082a-bdd-run-imported-sites.md)
+
+R3 (the project's open model tuning):
+
+- [066b Training repository and its pin](tasks/066b-training-repository-and-pin.md), in the training repository; follow-up [066b-bdd](tasks/066b-bdd-training-repository-and-pin.md)
+- [066e Training architecture-diagram skill](tasks/066e-training-architecture-diagram-skill.md), in the training repository; follow-up [066e-bdd](tasks/066e-bdd-training-architecture-diagram-skill.md)
+- [066f Training metrics history](tasks/066f-training-metrics-history.md), in the training repository; follow-up [066f-bdd](tasks/066f-bdd-training-metrics-history.md)
+- [066h Training performance report skill](tasks/066h-training-performance-report-skill.md), in the training repository; follow-up [066h-bdd](tasks/066h-bdd-training-performance-report-skill.md)
+- [066j Training pre-push performance-sync verification skill (`verify-performance-sync`)](tasks/066j-training-performance-sync-skill.md), in the training repository
+- [078d Take each engine release in the training repository](tasks/078d-training-takes-each-engine-release.md), in the training repository; follow-up [078d-bdd](tasks/078d-bdd-training-takes-each-engine-release.md)
+
+Withdrawn:
+
+- Withdrawn by [ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md): [002 Undo, removal and statistics](tasks/002-undo-and-removal-semantics.md); follow-up [002-bdd](tasks/002-bdd-undo-and-removal-semantics.md)
+- Withdrawn by [ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md): [004 Pending OK-sample ownership](tasks/004-pending-sample-ownership.md); follow-up [004-bdd](tasks/004-bdd-pending-sample-ownership.md)
+- Withdrawn by [ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md): [026 Collection measurement harness](tasks/026-collection-measurement-harness.md); follow-up [026-bdd](tasks/026-bdd-collection-measurement-harness.md)
+- Withdrawn by [ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md): [027 Native redaction](tasks/027-native-redaction.md); follow-up [027-bdd](tasks/027-bdd-native-redaction.md)
+- Withdrawn by [ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md): [028 Standalone capture tokenizer](tasks/028-standalone-capture-tokenizer.md); follow-up [028-bdd](tasks/028-bdd-standalone-capture-tokenizer.md)
+- Withdrawn by [ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md): [029 Measured capture profile](tasks/029-measured-capture-profile.md); follow-up [029-bdd](tasks/029-bdd-measured-capture-profile.md)
+- Withdrawn by [ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md): [033 Feedback and pair transitions](tasks/033-feedback-and-pair-transitions.md); follow-up [033-bdd](tasks/033-bdd-feedback-and-pair-transitions.md)
+- Withdrawn by [ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md): [034 Durable capture transaction](tasks/034-durable-capture-transaction.md); follow-up [034-bdd](tasks/034-bdd-durable-capture-transaction.md)
+- Withdrawn by [ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md): [035 Replay and concurrent recovery](tasks/035-replay-and-concurrent-recovery.md); follow-up [035-bdd](tasks/035-bdd-replay-and-concurrent-recovery.md)
+- Withdrawn by [ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md): [036 Atomic undo and removal](tasks/036-atomic-undo-and-removal.md); follow-up [036-bdd](tasks/036-bdd-atomic-undo-and-removal.md)
+- Withdrawn by [ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md): [043 Native write authorization](tasks/043-native-write-authorization.md); follow-up [043-bdd](tasks/043-bdd-native-write-authorization.md)
+- Withdrawn by [ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md): [046 Minus and undo controls](tasks/046-minus-and-undo-controls.md); follow-up [046-bdd](tasks/046-bdd-minus-and-undo-controls.md)
+- Withdrawn by [ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md): [047 OK-sample candidate pool](tasks/047-ok-sample-candidate-pool.md); follow-up [047-bdd](tasks/047-bdd-ok-sample-candidate-pool.md)
+- Withdrawn by [ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md): [048 Pending-sample completion](tasks/048-pending-sample-completion.md); follow-up [048-bdd](tasks/048-bdd-pending-sample-completion.md)
+- Withdrawn by [ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md): [049 X vertical journey](tasks/049-x-vertical-journey.md); follow-up [049-bdd](tasks/049-bdd-x-vertical-journey.md)
+- Withdrawn by [ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md): [054 Collected-row list](tasks/054-collected-row-list.md); follow-up [054-bdd](tasks/054-bdd-collected-row-list.md)
+- Withdrawn by [ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md): [055 Removal UI](tasks/055-removal-ui.md); follow-up [055-bdd](tasks/055-bdd-removal-ui.md)
+- Withdrawn by [ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md): [056 Local statistics](tasks/056-local-statistics.md); follow-up [056-bdd](tasks/056-bdd-local-statistics.md)
 - Withdrawn by [ADR-0063](../adr/0063-icloud-syncs-only-collected-data.md): [083 Sync port, CloudKit adapter and the sync setting](tasks/083-sync-port-and-cloudkit.md); follow-up [083-bdd](tasks/083-bdd-sync-port-and-cloudkit.md)
 - Withdrawn by [ADR-0059](../adr/0059-r2-capture-sync-and-free-model-import.md): [084 Configuration merge, history and restore](tasks/084-configuration-merge-and-history.md); follow-up [084-bdd](tasks/084-bdd-configuration-merge-and-history.md)
 - Withdrawn by [ADR-0059](../adr/0059-r2-capture-sync-and-free-model-import.md): [085 Sync settings, configuration history UI and the two-device journeys](tasks/085-sync-settings-and-two-device-journeys.md); follow-up [085-bdd](tasks/085-bdd-sync-settings-and-two-device-journeys.md)
-- [059 Collection performance qualification](tasks/059-collection-performance-qualification.md); follow-up [059-bdd](tasks/059-bdd-collection-performance-qualification.md)
+- Withdrawn by [ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md): [059 Collection performance qualification](tasks/059-collection-performance-qualification.md); follow-up [059-bdd](tasks/059-bdd-collection-performance-qualification.md)
 
 ## R1 completion
 

@@ -23,25 +23,22 @@ permanently live and is never archived; after each architecture update,
    ([ADR-0055](docs/adr/0055-inference-only-until-dss-2027.md)).
    Every change serves the engine, its measurement or the path that puts it
    in front of real posts. Keep the intent: the user defines their own
-   filter, local inference, content always revealable. Keep the R2 intent
-   recorded, and build it after R1 and before the talk, never in R1
-   ([ADR-0071](docs/adr/0071-r2-custom-model-import-and-free-local-collection-export.md)):
-   R2 Free (gated by the hard pre-implementation design blocker `BYOM-01`,
-   `docs/36-custom-model-verification-and-import.md`) opens custom model import
-   to any non-basal or basal model satisfying all device/performance criteria,
-   and makes explicit opt-in collection (minus/undo only and only while
-   collecting, no manual annotation, on-device PII redaction, retention off by
-   default), optional private-iCloud capture sync (collected records only,
-   `ADR-0063`) and previewed local self-export available to everyone; all
-   paid Premium features (managed cloud personal training and delivered-model
-   history) move to **R3 or later**
-   ([ADR-0058](docs/adr/0058-premium-collection-and-training.md),
-   amended by [ADR-0071](docs/adr/0071-r2-custom-model-import-and-free-local-collection-export.md)),
-   with model choice and personal training independent and optional, every
-   trained model measured against its original and released only when shown to
-   be no worse, its comparison with the user's earlier models reported and
-   never deciding, a Premium user free to go back to any delivered model, and
-   explicit consent for external transfer.
+   filter, local inference, content always revealable. Keep the R2 and R3
+   intent recorded, and build R2 after R1 and before the talk, never in R1
+   **[user requirement, 2026-12-21]**
+   ([ADR-0081](docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)):
+   R2 ships the engine, custom model import of any compliant non-basal or
+   basal model after the hard pre-implementation design blocker `BYOM-01`
+   (`docs/36-custom-model-verification-and-import.md`), deterministic
+   inference and imported site documents. R3 is the project's open model
+   tuning: it fine-tunes basal models on openly licensed public datasets with
+   the public `github.com/bajor/unpolar-training`, measures every trained
+   model against its original and releases it only when shown to be no
+   worse, reports its comparison with the project's earlier releases without
+   letting it decide, and publishes each release with what is needed to
+   repeat it; the user imports a release file and chooses the model on each
+   device. No release has Premium, data collection, iCloud sync or personal
+   training.
 2. Requirement IDs are defined once, in the docs/02 REQ table. Other documents
    reference them; they never define new ones.
 3. Each fact has one home. Link to it instead of restating it. Update every

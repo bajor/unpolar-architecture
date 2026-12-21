@@ -113,7 +113,7 @@ class CollectionDecisionsSpecTests(unittest.TestCase):
         )
 
     def test_b1_storage_window_agreement_citation_and_schema(self) -> None:
-        """@task-026c B1: budgets.example.yaml and docs/09 agree on 1200/2400 citing M-2026-12-09 and schema permits both."""
+        """@task-026c B1: budgets.example.yaml and docs/09 agree on 1200/2400 citing M-2026-12-09, and no dataset export schema exists."""
         cap = self.budgets.get("capture_profile") or {}
         char_entry = cap.get("storage_char_limit")
         byte_entry = cap.get("item_text_byte_cap")
@@ -134,15 +134,7 @@ class CollectionDecisionsSpecTests(unittest.TestCase):
         self.assertIn("M-2026-12-09", cap_sec)
         self.assertIn("measurements/2026-12-09-review-measurements/index.md", cap_sec)
 
-        ds_props = self.schema["$defs"]["dataset"]["properties"]
-        for key, val in (
-            ("storage_char_limit", char_entry["value"]),
-            ("item_text_byte_cap", byte_entry["value"]),
-        ):
-            prop = ds_props[key]
-            self.assertEqual(prop.get("type"), "integer")
-            self.assertGreaterEqual(val, prop["minimum"])
-            self.assertLessEqual(val, prop["maximum"])
+        self.assertNotIn("dataset", self.schema["$defs"], "No release exports a dataset (ADR-0081)")
 
     def test_b2_starter_filter_templates_en_pl_valid_for_074(self) -> None:
         """@task-026c B2: Section 30.7 defines 3 EN/PL starter templates with 2-5 answers, dim defaults, and 0.05..0.95 threshold."""
@@ -198,9 +190,7 @@ class CollectionDecisionsSpecTests(unittest.TestCase):
         self.assertEqual(payload.get("total_errors"), 0, json.dumps(payload, indent=2))
 
         self.assertNotIn("storage_token_limit", json.dumps(self.budgets))
-        redaction = self.budgets["budgets"]["floor-mobile"]["redaction_p95_ms_per_item"]
-        self.assertIsNone(redaction.get("max"), "R2 redaction_p95_ms_per_item.max must remain null in R1")
-        self.assertIsNone(redaction.get("timeout_ms"), "R2 redaction_p95_ms_per_item.timeout_ms must remain null in R1")
+        self.assertNotIn("redaction_p95_ms_per_item", json.dumps(self.budgets), "No release redacts on the device (ADR-0081)")
 
     def test_a2_recorded_r1_bounds_citations_resolve(self) -> None:
         """@task-026c A2: Every recorded R1 bound in budgets.example.yaml carries a citation resolving to an existing doc."""

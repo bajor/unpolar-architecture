@@ -19,13 +19,16 @@ as `unpolar-training` in historical ADRs; activated in late R1 by
     (`Q4_K_M` + trimmed vocabulary) and Apache-2.0 model cards to public
     Hugging Face after `071e` passes on `floor-mobile` and the 6 GB iPhone gate.
   - **Forbidden in R1 (`ADR-0055`, `ADR-0077`):** zero fine-tuning, zero LoRA/SFT
-    training, zero user-data collection, zero `scrub`/`cluster`/`train`/`measure`.
-- **R2 Free & R3 Premium (`ADR-0036`, `ADR-0047`, `ADR-0071`):**
-  - Full open-source `local-training` framework (`scrub`, `cluster`, `train`,
-    `derive`, `measure`, `check`, `package`) for standalone user runs and R3
-    Premium reuse. See [agents/unpolar-training/AGENTS.md](../unpolar-training/AGENTS.md)
-    for the full R2/R3 measurement and training invariants (`CAT-01`, `MEAS-01`,
+    training, zero user data, zero `scrub`/`train`/`measure`.
+- **R3 (`ADR-0036`, `ADR-0047`, `ADR-0081`):**
+  - The project's open model tuning with the full open-source `local-training`
+    framework (`scrub`, `train`, `derive`, `measure`, `check`, `package`) on
+    openly licensed public datasets, each release published with what is
+    needed to repeat it. See [agents/unpolar-training/AGENTS.md](../unpolar-training/AGENTS.md)
+    for the full R3 measurement and training invariants (`OPEN-01`, `MEAS-01`,
     `MEAS-03`, `TOOL-01`).
+  - No release of unpolar collects user data, so no run reads any
+    (`REQ-NO-COLLECTION`).
 
 ## Non-negotiable engineering rules
 

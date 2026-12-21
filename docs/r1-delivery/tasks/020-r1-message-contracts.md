@@ -48,7 +48,7 @@ completed_ref: "https://entire.com/gh/bajor/-/trails/159/changes/unpolar/30"
    [ADR-0064](../../adr/0064-architecture-review-hardening.md)).
 2. Handwrite strict Swift/TypeScript decoding and shared golden fixtures. Keep
    collection, capture, sync, export-provider and training fields out of R1
-   messages (ADR-0055, ADR-0058, ADR-0063).
+   messages; no release adds them (ADR-0055, ADR-0081).
 3. Cover Unicode/UTF-8 bounds, malformed enum/numeric values, unknown required
    capabilities and version negotiation. Use fixture-only limits until measured;
    fixture limits must not qualify a release build.

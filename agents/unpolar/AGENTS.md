@@ -7,19 +7,19 @@ threshold); only basal decision models run, on the device, asked at run time;
 filtered content is always revealable.
 Release scope is `docs/architecture/25-roadmap.md` section 25.4. R1 is
 inference only: it filters with local inference and the prebuilt defaults
-(ADR-0034, ADR-0055). Collection, imported sites, model import, export and
-training are R2, which ships after R1 and before the owner's talk in June
-2027 (ADR-0075); never build them in R1, nor run a `Deferred` or
-`Withdrawn` card.
-R1 has no iCloud sync, and no setting syncs in any release; from R2 iCloud
-carries only Premium collected data (ADR-0063). Respect
+(ADR-0034, ADR-0055). Imported sites and model import are R2, which ships
+after R1 and before the owner's talk in June 2027 (ADR-0075); importing the
+project's openly tuned releases is R3; never build them in R1, nor run a
+`Deferred` or `Withdrawn` card.
+No release has Premium, data collection, export, iCloud sync or personal
+training (ADR-0081). Respect
 protected `modules.yaml` `target_release` and
 REL-01; never import later-release modules to implement an earlier milestone.
 
 ## Hard R1 Guardrails (NEVER IN R1)
 
-- **Zero collection/training:** never add minus/undo UI, OK-sample pool, redaction/`NLTagger`, `feedback-collection`, `training-export`, or StoreKit/Premium imports (`ADR-0055`, `ADR-0058`).
-- **Zero iCloud/sync:** never add CloudKit imports, iCloud containers/entitlements, or setting sync (`ADR-0063`).
+- **Zero collection/training, in any release:** never add minus/undo UI, an OK-sample pool, a capture store, redaction/`NLTagger`, `feedback-collection`, `training-export`, training code, or StoreKit/billing imports (`ADR-0055`, `ADR-0081`).
+- **Zero iCloud/sync, in any release:** never add CloudKit imports, iCloud containers/entitlements, or setting sync (`ADR-0081`).
 - **Zero imported sites or broad host access:** never add `SiteDocument` import UI, `optional_host_permissions`, or `<all_urls>` in R1 (`ADR-0064`).
 - **No handler footguns:** never use SQLite WAL, asynchronous `MetricKit` on hot paths, `Data(contentsOf:)` on model weights, or private `App-Prefs:` URLs inside `.appex`.
 - **No direct architecture edits:** `docs/architecture/` is synced read-only from `unpolar-architecture` via `architecture.lock.json`; update `unpolar-architecture` first (`ADR-0067`).
@@ -71,25 +71,20 @@ REL-01; never import later-release modules to implement an earlier milestone.
 - Treat filters and model choices as political-opinion data (section 31.1):
   atomic revision files in the App Group container (no SQLite WAL in the R1
   extension handler, ADR-0064), protection `complete`, excluded from backups
-  and no printable description (PRIV-03). Opt-in collection, redaction,
-  retention, optional private iCloud capture sync (ADR-0063) and local
-  self-export ship in R2 Free (ADR-0071) and stay strictly absent from R1
-  (ADR-0055).
+  and no printable description (PRIV-03). No release stores browsed or
+  marked content beyond the decision cache (ADR-0081).
 - A change to what unpolar reads or stores updates the Privacy Policy, the
   privacy label answers and, if needed, the consent screens in the same
   change (section 31.6, LEGAL-01). Keep R1 notices strictly scoped to
-  local inference (no mention of collection, sync, import or Premium, ADR-0064).
-- Local filtering stays free (FREE-01). In R1 (ADR-0055), ship zero collection
-  prompt, minus/undo, OK-sample pool, capture store, sync, export, model import
-  or training workflow. From R2 (ADR-0071), compliant custom model import
-  (`BYOM`, REQ-USER-MODELS, gated by `BYOM-01`), opt-in local collection,
-  private iCloud capture sync and local self-export are Free and open source
-  (Apache-2.0). All paid closed-source Premium features (managed cloud personal
-  training, consented provider upload, delivered-model history and billing)
-  belong to `github.com/bajor/unpolar-premium` in R3 or later
-  (REQ-PREMIUM-DATA-TRAINING, ADR-0058 amended by ADR-0071) via a two-language
-  (Swift + TypeScript) composition seam; never make the public repository
-  depend on it (OSS-01, ADR-0064).
+  local inference (no mention of collection, sync, import or Premium,
+  ADR-0064, LEGAL-01).
+- Every feature of every release is free, with no payment or account
+  (REQ-FREE, FREE-01). In R1 (ADR-0055), ship no model import. From R2
+  (ADR-0071), compliant custom model import (`BYOM`, REQ-USER-MODELS, gated
+  by `BYOM-01`); from R3 (ADR-0081), import and choice of the project's openly
+  tuned releases as files the user downloads (REQ-MODEL-CHOICE); the app
+  never downloads a model. There is no closed repository and no Premium
+  composition seam (OSS-01).
 - Domain decisions are written once, in Swift. TypeScript extracts page text,
   applies presentation commands and relays messages. It does not decide.
 - Bundled site plugins (`x` and `instagram`, `ADR-0062`) live in

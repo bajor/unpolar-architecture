@@ -6,10 +6,10 @@ Owned by `platform-apple` (`platform/apple/shared/`); sibling modules
 these rules when composing features into the iOS, iPadOS and macOS apps
 and the Safari Web Extension. It holds wiring only: no decisions, no persistence logic.
 R1 wires local model preparation, inference, user filters, consent and bundled
-sites (`x` and `instagram`; ADR-0055, ADR-0062, ADR-0064). Never add
-collection, model import, `device-sync`, CloudKit, an iCloud entitlement,
-training or `training-export` dependencies to R1 (ADR-0055, ADR-0058,
-ADR-0063, REL-01).
+sites (`x` and `instagram`; ADR-0055, ADR-0062, ADR-0064). Never add model
+import to R1 (ADR-0055), and never add collection, `device-sync`, CloudKit,
+an iCloud entitlement, training or `training-export` dependencies to any
+release (ADR-0081, REL-01).
 
 - Build and test with `make apple-test DESTINATION=ios-simulator` or
   `DESTINATION=macos`. Use the `apple-build-verify`, `apple-debug` and

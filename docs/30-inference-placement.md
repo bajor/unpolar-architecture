@@ -605,8 +605,8 @@ declarative decision semantics, latency/governor, and determinism/integrity;
   names its parent digest. A
   model whose chain does not end at a registered base is refused (MODEL-03).
 - **iPhone and iPad.** The same contract; the model is `pico-t` or a
-  distilled student (30.3), and a personal model reaches it as the trim of
-  its fused weights or as a distilled student (8.10).
+  distilled student (30.3), and a project-tuned model reaches it as the trim
+  of its fused weights or as a distilled student (8.10).
 - **User models.** The containing app imports them through
   `ModelArtifactSource` (section 2.2) as a model release (8.10 rule 6) with a
   Mac model, an iPhone and iPad model, or both. The user chooses each
@@ -620,9 +620,9 @@ declarative decision semantics, latency/governor, and determinism/integrity;
   with is the only authority on what a device accepts. The product and the
   training repository pin that package by tag and cannot widen it
   ([ADR-0036](adr/0036-separate-training-repository.md),
-  [ADR-0037](adr/0037-inference-repository.md)). Users make models
-  with the open-source toolkit (`local-training train`, `derive`, `measure`,
-  `check` and `package`, section 8.11), or directly with basal's own `basal-finetune`,
+  [ADR-0037](adr/0037-inference-repository.md)). Anyone can make models
+  with the open-source framework (`local-training train`, `derive`, `measure`,
+  `check` and `package`, section 8.11, from R3), or directly with basal's own `basal-finetune`,
   `basal-fuse-adapter`, `basal-export-gguf` and `basal-calibrate` and then
   `package`; either way the app runs the same
   checks as for project releases
@@ -664,8 +664,8 @@ definitions are owned by `filter-settings` ([section 7](07-module-catalog-contra
    storage window for speed). Because the storage window is model-independent
    in characters/bytes,
    no standalone capture tokenizer is needed beside the engine (retiring
-   experiment 33.5), and when R2 collection ships, a live item and its stored
-   row cut identically across devices ([capture window](09-data-architecture.md#capture-window)).
+   experiment 33.5), and a live item cuts identically across devices
+   ([capture window](09-data-architecture.md#capture-window)).
    Prefills exceeding `n_batch` (512 tokens — e.g., 588 `pico-t` tokens for a
    1,200-char Polish post in `M-2026-12-09`) are canonically chunked in `<= n_batch`
    batches per `llama_decode` call. Nothing else shortens it.
@@ -854,7 +854,7 @@ next process:
 | Memory warning or footprint near the cap | Drop caches, then unload the model |
 | Latency over budget | Step down (29.9), then pause |
 | Decode failure or non-finite readout | Fail the item open, clear the context, retry once at the next level |
-| No active filter | Nothing is asked and nothing is dimmed; capture still works while collection is on |
+| No active filter | Nothing is asked and nothing is dimmed |
 | Handler terminated | Recovery steps above; repeated terminations pause ML until the next page load |
 
 ## 30.7 Fitness for the task
@@ -889,19 +889,21 @@ next process:
   reports about violence, and identity-term bias. Mitigations: the user can
   word the question to exclude them (for example "Does the post itself use
   dehumanizing language, rather than quote or criticize it?"), "Try it" on
-  their own rows, reveal (REQ-REVEAL-PRECEDENCE), and personal models.
-  Only the effect of a personal model is measured, from R2, against the
-  user's own marks (8.9); the others are not (section 18).
+  text they type or paste, reveal (REQ-REVEAL-PRECEDENCE), and choosing
+  another model. Only a project-tuned model is measured, from R3, against
+  its original on held-out items of public datasets (8.9); the others are
+  not (section 18).
 - Fine-tuned small encoders beat zero-shot LLMs on such classification tasks
   ([Zhu 2024](https://arxiv.org/abs/2406.08660),
   [Ziems 2023](https://arxiv.org/abs/2305.03514)) **[verified]**. A run-time
-  question is zero-shot until a personal model is trained on it (8.8);
-  the owner accepts that trade-off for questions the user can write.
+  question is zero-shot unless the chosen model is a project model tuned
+  for that kind of question (8.8); nothing trains on the user's own
+  questions or data
+  ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)),
+  and the owner accepts that trade-off for questions the user can write.
 - A post can be written to push the model toward "no" (evasion); special
   tokens in page text are neutralized and the answer is read only from the
   option codes, so it cannot make the model act (section 18).
-- Minus marks never train the stock model; they train only the user's
-  personal model (section 8.8).
 
 ## 30.8 Training, derivation and licenses
 
@@ -917,12 +919,13 @@ the license of every input in the
   (8.8). basal reports
   about 4 GB of unified memory for training pico on a Mac **[verified,
   FINETUNE.md]**, and its guide recommends at least 500 training and 300
-  held-out decisions per question type; unpolar trains with the pairs the
-  user has and writes no release below the framework's minimum (8.8).
+  held-out decisions per question type; the project trains only on approved
+  public datasets and writes no release below the framework's minimum (8.8).
   Training is not a shipped in-app feature in any app; the external training
-  pipeline is its own repository and starts in R2
-  ([ADR-0036](adr/0036-separate-training-repository.md)), except the trim that
-  produces the R1 iOS default.
+  pipeline is its own public repository and starts in R3
+  ([ADR-0036](adr/0036-separate-training-repository.md),
+  [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)),
+  except the trim that produces the R1 iOS default.
 - **iOS.** No training on labels: the vocabulary trim is a conversion of the
   Mac model's weights, stock or fused, and a student learns only the Mac
   model's answers (8.10).
@@ -940,7 +943,7 @@ and the iPad: where the footprint goes, `pico-t`'s size and fit, state reuse,
 the cost model and the tokenizer, all in the feasibility tier of 30.10. The
 inference cases below precede
 R1's inference scope; item 7 is due before R1's first submission and item 8
-belongs to R2 production, not R1 artifact acceptance. The experiments that
+belongs to R3 production, not R1 artifact acceptance. The experiments that
 answer the measurable items before the backlog builds on them are defined in
 [section 33](33-r1-experiments.md):
 
@@ -953,7 +956,7 @@ answer the measurable items before the backlog builds on them are defined in
 5. **Post-R1 `O13` (`33.9`):** hidden-page, background and locked states; handler lifetime beyond 300 s.
 6. The increased-memory-limit entitlement on the extension (informational; no design depends on it).
 7. A TestFlight install on the floor iPad with `iphone-performance-gaming-tier` before the first submission (29.5).
-8. **R2 only:** one personal training run (`basal-finetune`, `basal-export-gguf --outtype q8_0` and `basal-calibrate` on fixture pairs) and, if the spike chose a student, one distillation, each with the device checks of the result.
+8. **R3 only:** one project training run (`basal-finetune`, `basal-export-gguf --outtype q8_0` and `basal-calibrate` on fixture decisions) and, if the spike chose a student, one distillation, each with the device checks of the result.
 9. Starter library defaults are specified in section 30.7 ([ADR-0067](adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)); the owner confirmed them unchanged in card `026c` on 2026-12-19 UTC.
 10. Julia-1 as a second iPhone and iPad engine (30.3): read its `provenance.json` and enter it in the register or exclude it (LIC-01); convert it to Core ML and match its Python reference within MODEL-05's tolerance; measure the handler footprint, the tokenizer's resident cost, Polish tokens per character and per-item latency with no filter and with one filter on `floor-mobile` (`iPad Air M3`, [ADR-0065](adr/0065-single-mobile-floor-device.md)). Then the owner decides whether a non-basal model may run on iPhone and iPad (REQ-BASAL-MODELS, REQ-ONE-TRAINING); this experiment measures device cost only. Answer quality is measured only by the training pipeline, for the models it trains (8.9). Experiment 33.16.
 11. Active-tab scheduling (30.2): whether Safari delivers a native message to the handler while an earlier one is still running, and whether Safari on iOS and iPadOS reports `windows.WINDOW_ID_NONE` when the user leaves Safari. Checked on the required floor devices (`floor-mobile` — floor iPad or floor iPhone, [ADR-0065](adr/0065-single-mobile-floor-device.md) — plus `floor-mac`) before task 075 merges.

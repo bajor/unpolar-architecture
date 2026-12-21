@@ -5,7 +5,6 @@ trail: ENG
 repository: github.com/bajor/unpolar-inference
 depends_on: ["ENG-03", "FV-02"]
 status: Deferred
-tier: Free
 release: R2
 ---
 # ENG-04. Pluggable backend adapter crates (Apple CPU/Metal, Windows/Linux CUDA, ANE slot) and multi-OS build matrix

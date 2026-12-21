@@ -40,6 +40,7 @@ R2_ONLY_GATES = {
     "PERF-13",
     "FORM-02",
     "TCB-01",
+    "OPEN-01",
 }
 WITHDRAWN_ACTIVE_TASK_PATTERNS = [
     (re.compile(r"\bmake\s+check-scenarios\b"), "references retired `make check-scenarios` command"),
@@ -49,8 +50,8 @@ WITHDRAWN_ACTIVE_TASK_PATTERNS = [
     (re.compile(r"features/content-filtering/sites"), "references retired in-monorepo `features/content-filtering/sites/` plugin directory (violates ADR-0068)"),
 ]
 R1_RETIRED_SPEC_GATES = R2_ONLY_GATES | {"CMT-01", "JRN-01"}
-# Explicit REQs defined in docs/02 that remain R2-or-later / Premium-only or optional in R1.
-# Verified against docs/02-product-business-architecture.md & ADR-0055/0058/0063.
+# Explicit REQs defined in docs/02 that are R2-or-later, optional in R1, or withdrawn by ADR-0081.
+# Verified against docs/02-product-business-architecture.md & ADR-0055/0063/0081.
 R2_ONLY_REQS = {
     "REQ-COLLECTION-CHOICE",
     "REQ-DATA-VISIBILITY",
@@ -60,6 +61,7 @@ R2_ONLY_REQS = {
     "REQ-MEASURED-RELEASE",
     "REQ-MINUS-UNDO",
     "REQ-MODEL-COMPARISON",
+    "REQ-OPEN-TRAINING",
     "REQ-PERSONAL-OPTIN",
     "REQ-PII-REDACTION",
     "REQ-PREMIUM-DATA-TRAINING",
@@ -639,9 +641,8 @@ def _check_budgets_and_schema_walls(root: Path) -> list[str]:
         errors.append("budgets/schema: retains R2-only `storage_token_limit` leak")
     errors.extend(_check_budget_citations(root, budgets))
 
-    redaction = ((budgets.get("budgets") or {}).get("floor-mobile") or {}).get("redaction_p95_ms_per_item") or {}
-    if redaction.get("max") is not None or redaction.get("timeout_ms") is not None:
-        errors.append("docs/specs/budgets.example.yaml: R2-only `redaction_p95_ms_per_item` `max`/`timeout_ms` must remain null in R1")
+    if "redaction_p95_ms_per_item" in budgets_str:
+        errors.append("docs/specs/budgets.example.yaml: no release redacts on the device, so `redaction_p95_ms_per_item` must not exist (ADR-0081)")
 
     cap_prof = budgets.get("capture_profile") or {}
     bounds = {
@@ -658,11 +659,8 @@ def _check_budgets_and_schema_walls(root: Path) -> list[str]:
             if not m or int(m.group(1)) != val:
                 errors.append(f"docs/09-data-architecture.md#capture-window: `{key}` ({m.group(1) if m else 'missing'}) disagrees with budgets.example.yaml ({val})")
 
-    ds_props = schema.get("$defs", {}).get("dataset", {}).get("properties", {})
-    for key, val in bounds.items():
-        prop = ds_props.get(key) or {}
-        if prop.get("type") != "integer" or not (prop.get("minimum", 0) <= val <= prop.get("maximum", -1)):
-            errors.append(f"docs/specs/secure-delivery.schema.json: `dataset.{key}` does not permit {val}")
+    if "dataset" in schema.get("$defs", {}):
+        errors.append("docs/specs/secure-delivery.schema.json: no release exports a dataset, so `$defs.dataset` must not exist (ADR-0081)")
 
     f_lim = budgets.get("filter_limits") or {}
     if f_lim.get("questions_max_ios") != 3 or f_lim.get("questions_max_macos") != 9:

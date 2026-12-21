@@ -6,7 +6,6 @@ repository: github.com/bajor/unpolar-inference
 depends_on: ["BYOM-01", "PERF-R2-01", "POL-R2-01", "CI-R2-01"]
 owner_gate: true
 status: Deferred
-tier: Free
 release: R2
 ---
 # ENG-01. Physical iOS Safari Extension memory spike for Rust `staticlib` and Single Vocab Ownership

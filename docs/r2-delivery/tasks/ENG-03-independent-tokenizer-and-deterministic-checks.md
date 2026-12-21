@@ -5,7 +5,6 @@ trail: ENG
 repository: github.com/bajor/unpolar-inference
 depends_on: ["ENG-02"]
 status: Deferred
-tier: Free
 release: R2
 ---
 # ENG-03. Independent selectable Rust tokenizer, Single Vocab Ownership and 3-tier deterministic checks (`TOK-02`)
