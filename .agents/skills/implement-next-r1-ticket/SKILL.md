@@ -190,14 +190,15 @@ Respect R1 scope rules at all times:
    - **Pre-push simplification review:** first follow the
      [`simplify-hashimoto` review](../../../docs/r1-delivery/agent-protocol.md#pre-push-simplification-review).
    - **Pre-push review:** review the final local commit in a fresh
-     `claude --model opus --effort medium -p` session with no implementation
-     context (no `--resume`/`--continue`; never `agy -p` or `codex`), following
-     the
+     `claude --model opus --effort medium --strict-mcp-config -p` session with
+     no implementation context (`--strict-mcp-config` without `--mcp-config`
+     skips external MCP servers to save tokens during local read-only review;
+     no `--resume`/`--continue`; never `agy -p` or `codex`), following the
      [independent fresh-session review checklist](../../../docs/r1-delivery/agent-protocol.md#independent-fresh-session-review-checklist).
      Fix every verified finding and re-review the fix with
-     `claude --model opus --effort medium -p` before pushing. If `claude` is
-     unavailable or rate-limited, record a blocker per `agent-protocol.md` and
-     do not push.
+     `claude --model opus --effort medium --strict-mcp-config -p` before
+     pushing. If `claude` is unavailable or rate-limited, record a blocker per
+     `agent-protocol.md` and do not push.
    - **GitHub + Entire Trails (`github.com/bajor/*`):** verify `GH_TOKEN` /
      keyring auth first (for `gh release create` or GitHub pushes, unset any
      read-only `GH_TOKEN` if a `repo`-scoped keyring token is active, per
