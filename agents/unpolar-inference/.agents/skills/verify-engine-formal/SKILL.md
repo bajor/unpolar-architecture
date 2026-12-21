@@ -1,6 +1,6 @@
 ---
 name: verify-engine-formal
-description: Use before pushing any R2 change in unpolar-inference that touches crates/unpolar-core, crates/unpolar-admission, crates/unpolar-tokenizer, crates/unpolar-ffi, crates/unpolar-runtime, or contract/hardware-tcb.yaml. Runs Kani + Miri + cargo-fuzz corpus (FORM-02), EngineSessionIsolation.tla via /statechart (FORM-01), checks sync_commit coverage against covered files, and verifies TCB-01 residual parity. Never weakens assertions or adds unjustified kani::assume calls.
+description: Use before pushing any R2 change in unpolar-inference that touches crates/unpolar-core, crates/unpolar-admission, crates/unpolar-tokenizer, crates/unpolar-ffi, or contract/hardware-tcb.yaml. Runs Kani + Miri + cargo-fuzz corpus (FORM-02), EngineSessionIsolation.tla via /statechart (FORM-01), checks sync_commit coverage against covered files, and verifies TCB-01 residual parity. Never weakens assertions or adds unjustified kani::assume calls.
 ---
 
 # verify-engine-formal (draft)
@@ -20,8 +20,7 @@ unavailable commands honestly.
   - `crates/unpolar-core/src/session_machine.rs` (`EngineSessionIsolation.tla`, `DEC-03` state isolation)
   - `crates/unpolar-admission/src/**` (GGUF `SEC-02` overflow bounds, `PromptFit`, memory cap checks)
   - `crates/unpolar-tokenizer/src/uvocab*.rs` (`.uvocab` v1 `mmap` layout, `piece_hash_table` termination, `<= 16 MiB` streaming compiler)
-  - `crates/unpolar-ffi/src/**` (`extern "C"` null/len/OOM contracts, `TrackingSystemAlloc` `0 B` hot-path guard)
-  - `crates/unpolar-runtime/src/arena_bind.rs` (`BoundedArenaBackend` `arena_ptr + offset` bounds)
+  - `crates/unpolar-ffi/src/**` (`extern "C"` null/len/OOM contracts, `TrackingSystemAlloc` `0 B` hot-path guard, and `arena_bind.rs` `BoundedArenaBackend` `arena_ptr + offset` bounds)
   - `contract/hardware-tcb.yaml` (calibrated TCB residuals for `TCB-01`)
 
 ## Steps

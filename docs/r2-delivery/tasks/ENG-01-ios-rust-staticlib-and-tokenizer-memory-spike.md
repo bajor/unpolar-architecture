@@ -58,9 +58,9 @@ core ([ADR-0074](../../adr/0074-r2-modular-rust-engine-pluggable-backends-and-to
 4. Record a dated measurement record in `unpolar-inference/docs/measurements/`
    with `ledger_phys_footprint_peak` (MiB), `cap_headroom_mib`, `jetsam_headroom_mib`,
    binary size delta, post-free footprint, and the initial calibrated iOS TCB
-   residuals (`os_baseline_mib`, `mapped_overhead_mib`, `TrackingSystemAlloc`
-   and pre-hot-path `allocator_slack_mib`) to seed protected
-   `contract/hardware-tcb.yaml` for `FV-01`/`FV-02`/`TCB-01`
+   residuals (`os_baseline_mib`, `mapped_overhead_mib`, and pre-hot-path
+   `allocator_slack_mib` under `std::alloc::System`) to seed protected
+   `contract/hardware-tcb.yaml` in [FV-01](FV-01-formal-verification-adr-tcb-schema-and-skills.md)
    ([ADR-0080](../../adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md)),
    and obtain explicit owner approval before `ENG-02` begins.
 

@@ -3,7 +3,7 @@ type: Issue
 id: "FV-03"
 trail: FV
 repository: github.com/bajor/unpolar-inference
-depends_on: ["ENG-03", "ENG-04", "FV-02", "PERF-R2-02"]
+depends_on: ["ENG-03", "ENG-04", "DTI-02", "FV-02", "PERF-R2-02"]
 status: Deferred
 tier: Free
 release: R2
@@ -37,13 +37,14 @@ verification and blocking hardware-TCB calibration before `ENG-05` replaces
    `cancel`, `evict`, and `handler_restart` for `DTI-02` (`DEC-03`), proving
    zero cross-item KV/GDN state leak (`A, B, A` invariance) and no stale
    generation writing results, paired with `PROP-01` `proptest` coverage.
-3. Implement blocking gate **`TCB-01`** inside `cargo xtask perf-matrix compare`
-   (`PERF-13`) and `make check-device-perf` (`PERF-11`):
-   - compute `certified_arena_mib`, `measured_residual_mib = engine_peak_mib - certified_arena_mib`,
+3. Wire blocking gate **`TCB-01`** into `make check-device-perf` (`PERF-11`),
+   building on [PERF-R2-02](PERF-R2-02-engine-configuration-performance-matrix.md)'s
+   `cargo xtask perf-matrix compare` (`PERF-13`) `TCB-01` check:
+   - verify `certified_arena_mib`, `measured_residual_mib = engine_peak_mib - certified_arena_mib`,
      and `tcb_headroom_mib = total_tcb_mib - measured_residual_mib` against
-     `contract/hardware-tcb.yaml` on `floor-mobile` and `floor-mac`;
-   - fail (blocking merge/release) on `tcb_headroom_mib < 0`, `null` TCB entries
-     on release, or `HOT_PATH_VIOLATIONS > 0`;
+     `contract/hardware-tcb.yaml` on `floor-mobile` and `floor-mac`, failing
+     (blocking merge/release) on `tcb_headroom_mib < 0`, `null` TCB entries on
+     release, or `HOT_PATH_VIOLATIONS > 0`;
    - publish the Static Arena vs TCB residual split in `unpolar-performance`
      reports (`PERF-12`, `pamiec.html` / `raporty.html`).
 4. Generate and qualify `.agents/skills/verify-engine-formal/SKILL.md` using

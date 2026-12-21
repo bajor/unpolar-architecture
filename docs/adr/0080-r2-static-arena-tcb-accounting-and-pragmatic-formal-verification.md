@@ -32,8 +32,9 @@ memory creep, or decision drift:
    external OS/driver/kernel overhead.**
    In `contract/profiles.yaml`, deterministic buffer sizes (`12.00 MiB` KV
    cache, `38.54 MiB` recurrent state, `9.40 MiB` compute buffer, `0.31 MiB`
-   output) sit alongside external overhead (`25.65 MiB` `ggml-blas` scratch,
-   `~12.78 MiB` unattributed allocator/OS overhead, `72.48 MiB` Metal backend,
+   output) sit alongside external overhead (`25.6 MiB` measured `ggml-blas`
+   scratch / `25.65 MiB` ledger bound, `~12.78 MiB` unattributed allocator/OS
+   overhead, `72.48 MiB` Metal backend,
    **[measured, M-2026-11-24 / M-2026-11-27 / M-2026-12-09]**). Without an
    explicit, machine-checked Trusted Computing Base (TCB) residual contract, an
    OS upgrade or `ggml` bump that silently adds dirty pages is indistinguishable
@@ -69,8 +70,9 @@ this ADR adds zero R1 cards, zero R1 gates, and zero changes to R1 Swift
      `artifact_bytes <= profile.artifact_cap_bytes`, backend/ISA admissibility
      (no forbidden backends, no `CPU_REPACK`, `MMAP` only, `sequences_per_decode = 1`),
      and `PromptFit` / `vocab_size <= embed_rows`.
-   - `BoundedArenaBackend` passes the single pre-allocated contiguous slab to
-     `ggml` (`ggml_backend_cpu_buffer_from_ptr` on CPU profiles, and an explicit
+   - `BoundedArenaBackend` (implemented in `crates/unpolar-ffi/src/arena_bind.rs`)
+     passes the single pre-allocated contiguous slab to `ggml`
+     (`ggml_backend_cpu_buffer_from_ptr` on CPU profiles, and an explicit
      pre-eval ceiling check `backend_alloc_bytes <= plan.compute_arena_bytes` on
      driver-managed backends such as Metal and Core ML) and binds tensor data
      pointers strictly to validated `arena_base + plan.offset[i]` offsets.

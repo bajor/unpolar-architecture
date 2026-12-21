@@ -3,7 +3,7 @@ type: Issue
 id: "FV-04"
 trail: FV
 repository: github.com/bajor/unpolar
-depends_on: ["BYOM-03", "077", "COL-02", "FV-01"]
+depends_on: ["BYOM-04", "COL-02"]
 status: Deferred
 tier: Free
 release: R2
@@ -26,12 +26,16 @@ generates the local anti-drift `verify-product-formal` skill
 
 ## Deliver
 
-1. Author and check three compact TLA+ models in `github.com/bajor/unpolar`
+1. Vendor `create-formal-verification-skill`, `maintain-formal-verification-skill`,
+   and `statechart` from pinned `github.com/bajor/skills` into
+   `unpolar/skills.lock.json` (`SKL-01`).
+2. Author and check three compact TLA+ models in `github.com/bajor/unpolar`
    using pinned JRE/TLC and `/statechart` (Nightly and R2 release `FORM-01`):
-   - `ByomJetsamProbe.tla` (`BYOM-03`): models `WriteMarker`, `LoadCandidate`,
-     `RunFixture`, `Unload`, `ClearMarker`, non-deterministic `JetsamSigkill`
-     at every step, and `NextLaunchRecovery`, proving `ActiveTupleAlwaysUsable`,
-     `NoCrashLoopOnRejected`, and `MarkerBeforeAnyWeight`.
+   - `ByomJetsamProbe.tla` (`BYOM-03` / `BYOM-04`): models `WriteMarker`,
+     `LoadCandidate`, `RunFixture`, `Unload`, `ClearMarker`, non-deterministic
+     `JetsamSigkill` at every step, and `NextLaunchRecovery`, proving
+     `ActiveTupleAlwaysUsable`, `NoCrashLoopOnRejected`, and
+     `MarkerBeforeAnyWeight`.
    - `ModelActivationRollback.tla` (`model-management`, `077` / `BYOM-04`):
      proves never activating an unvalidated, mismatched, or `PromptFit`-failing
      tuple, at most one active generation, and safe rollback on interrupted swap.
@@ -39,10 +43,10 @@ generates the local anti-drift `verify-product-formal` skill
      proves idempotent replay, convergence under CloudKit reordering/duplicates,
      undo preservation, zero upload without active consent (`CFG-01`), and zero
      cross-account reassignment.
-2. Pair every TLA+ invariant with a `PROP-01` property test against the real
+3. Pair every TLA+ invariant with a `PROP-01` property test against the real
    Swift transitions (`ActivationTransition`, `ProbeRecovery`, `FeedbackTransition`,
    `SyncTransition`).
-3. Generate `.agents/skills/verify-product-formal/SKILL.md` with
+4. Generate `.agents/skills/verify-product-formal/SKILL.md` with
    `create-formal-verification-skill` (recording covered Swift files and
    `sync_commit`) and verify the upkeep loop with
    `maintain-formal-verification-skill`.
