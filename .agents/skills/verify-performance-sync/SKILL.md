@@ -75,7 +75,8 @@ Follow the feature specs under [features/README.md](features/README.md):
    local diff).
 2. Update `src/*.html`, `data/charts.json`, `data/plan.json` / `data/progress.json`
    (and run `make pdf` if `data/plan.json` changed), plus `data/meta.json`
-   (`as_of` and `source_commit`).
+   (`as_of` and `source_commit`). Write all site prose per the `Editorial style`
+   section of `unpolar-performance/AGENTS.md`.
 3. Run `make build && make check`, commit, and `git push origin main` in
    `unpolar-performance`.
 4. Re-run `verify_performance_sync.py all --evidence-dir /tmp/verify-performance-sync-proof`

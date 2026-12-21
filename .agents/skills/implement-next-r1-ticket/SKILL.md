@@ -243,7 +243,8 @@ Respect R1 scope rules at all times:
    re-publishing duplicates.
 7. If the merged work changed a limit, measurement, experiment, budget, or card status
    tracked by `bajor/unpolar-performance`, run its `refresh-limits` skill (or note the
-   pending refresh explicitly in `HANDOFF.md` if separate).
+   pending refresh explicitly in `HANDOFF.md` if separate), writing site prose per the
+   `Editorial style` section of `unpolar-performance/AGENTS.md`.
 
 ## Phase 4 — Update `unpolar-architecture` and Write Session Handoff
 
@@ -308,8 +309,10 @@ at a blocker so the next fresh session starts cleanly:
    (after `M01`; omit `--delete-branch` on GitHub-backed trails), and sync local `main`.
    Immediately after merging to `main` (never pinning an unmerged branch SHA), if any watched
    performance file changed since `../unpolar-performance/data/meta.json`'s `source_commit`
-   (or `source_commits`), run `refresh-limits` in `../unpolar-performance` (`make build && make check`,
-   commit, push `main`), then run strict `verify_performance_sync.py all --evidence-dir /tmp/verify-performance-sync-proof`
+   (or `source_commits`), run `refresh-limits` in `../unpolar-performance` (writing site prose
+   per the `Editorial style` section of `../unpolar-performance/AGENTS.md`),
+   run `make build && make check`, commit, push `main`, then run strict
+   `verify_performance_sync.py all --evidence-dir /tmp/verify-performance-sync-proof`
    on `main`.
    (If work only paused in a target repo without changing `unpolar-architecture` card status,
    still merge or explicitly persist the updated `HANDOFF.md` so the next fresh session
