@@ -187,10 +187,12 @@ REL-01; never import later-release modules to implement an earlier milestone.
 3. You ran the behavior you changed using native Swift Testing (`@Test`),
    Vitest, or XCUITest acceptance tests (never skipping `@task-*`/`REQ-*` tags).
 4. Obtain an independent code review via a fresh
-   `claude --model opus --effort medium -p` session (no prior implementation
-   context, no `--resume`/`--continue`; never `agy -p` or `codex`) against
-   `<ID>-bdd` scenarios and stop conditions before every push (no review after
-   a push), and report what you did not verify. Never use `--no-verify`.
+   `claude --model opus --effort medium --strict-mcp-config -p` session (no
+   prior implementation context, `--strict-mcp-config` without `--mcp-config`
+   to skip external MCP servers, no `--resume`/`--continue`; never `agy -p` or
+   `codex`) against `<ID>-bdd` scenarios and stop conditions before every push
+   (no review after a push), and report what you did not verify. Never use
+   `--no-verify`.
 
 ## Commands
 
