@@ -33,7 +33,7 @@ Under [ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-ex
   `BoundedArenaBackend` + `TrackingSystemAlloc` `0 B` Rust heap alloc during
   `eval_item`), calibrated TCB memory residual contract
   (`contract/hardware-tcb.yaml`, blocking gate `TCB-01`), Rust `Kani` + `Miri` +
-  `cargo-fuzz` safety verification (`FORM-02`), 4-model TLA+ state-machine
+  `cargo-fuzz` safety verification (`FORM-02`), 3-model TLA+ state-machine
   checking via `/statechart` (`FORM-01`), and anti-drift repo-local skills
   (`verify-engine-formal`, `verify-product-formal`;
   [ADR-0080](../adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md)).
@@ -310,14 +310,14 @@ llama.cpp and `BasalRuntime` in R2, before the talk
 execution (`verify_plan`, `BoundedArenaBackend`, `TrackingSystemAlloc` `0 B`
 Rust heap alloc during `eval_item`), calibrated TCB residual validation
 (`contract/hardware-tcb.yaml`, blocking gate `TCB-01`), `Kani` + `Miri` +
-`cargo-fuzz` safety verification (`FORM-02`), 4-model TLA+ state-machine
+`cargo-fuzz` safety verification (`FORM-02`), 3-model TLA+ state-machine
 checking via `/statechart` (`FORM-01`), and anti-drift verification skills
 ([ADR-0080](../adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md)).
 
 - [FV-01 Pin formal verification skills, `contract/hardware-tcb.yaml` schema, and `FORM-02` CI wiring](tasks/FV-01-formal-verification-adr-tcb-schema-and-skills.md)
 - [FV-02 Static Arena `verify_plan`, `TrackingSystemAlloc` (`0 B` hot path), and `FORM-02` Kani/Miri for FFI and Arena](tasks/FV-02-static-arena-verify-plan-zero-alloc-and-ffi-kani.md)
 - [FV-03 `.uvocab` v1 `Kani`/`Miri`/`cargo-fuzz`, `EngineSessionIsolation.tla`, blocking `TCB-01`, and `verify-engine-formal` skill](tasks/FV-03-uvocab-kani-fuzz-dti-tla-tcb01-and-engine-skill.md)
-- [FV-04 Product TLA+ state machines (`ByomJetsamProbe`, `ModelActivationRollback`, `CaptureSyncConsent`) and `verify-product-formal` skill](tasks/FV-04-product-tla-jetsam-probe-activation-sync-and-skill.md)
+- [FV-04 Product TLA+ state machines (`ByomJetsamProbe`, `ModelActivationRollback`) and `verify-product-formal` skill](tasks/FV-04-product-tla-jetsam-probe-activation-sync-and-skill.md)
 
 ### BYOM. Custom non-basal model verification and import (R2 Free — Blocker first)
 

@@ -145,7 +145,7 @@ On 2026-12-21 [ADR-0080](docs/adr/0080-r2-static-arena-tcb-accounting-and-pragma
 added Static Arena execution (`verify_plan` + `TrackingSystemAlloc` `0 B`
 hot-path allocation), the calibrated TCB residual contract
 (`contract/hardware-tcb.yaml`, blocking gate `TCB-01`), `FORM-02` (`Kani` +
-`Miri` + `cargo-fuzz`), expanded 4-model `FORM-01` (`TLA+` via `/statechart`),
+`Miri` + `cargo-fuzz`), expanded 3-model `FORM-01` (`TLA+` via `/statechart`),
 and anti-drift formal verification skills (`FV-01`..`FV-04`), keeping R1
 untouched.
 
