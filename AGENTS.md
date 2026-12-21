@@ -100,9 +100,14 @@ setup or auth. Before pushing or creating a trail change, run
 verification skill on the final tree, obtain an independent pre-push review of
 the final local commit via a fresh
 `claude --model opus --effort medium --strict-mcp-config -p`
-session with no prior implementation context (`--strict-mcp-config` without
-`--mcp-config` skips external MCP servers to reduce token usage while keeping
-all local file and git tools; never after a push; see
+session invoked through
+`.agents/skills/implement-next-r1-ticket/scripts/run_claude_review.py`
+(with no prior implementation context, after `make check-fast` is green on a
+clean commit, monitoring for `stop_hook_loop`, `stop_hook_hang`,
+`rate_limited`, `auth_error`, `timeout`, and `empty_output`;
+`--strict-mcp-config` without `--mcp-config` skips external MCP servers to
+reduce token usage while keeping all local file and git tools; never after a
+push; see
 [docs/r1-delivery/agent-protocol.md](docs/r1-delivery/agent-protocol.md#independent-fresh-session-review-checklist)),
 and record verification results and any unavailable check in the trail
 description. Post review feedback with `entire trail finding`,

@@ -157,31 +157,49 @@ and task 008 synchronizes `architecture.lock.json` into `github.com/bajor/unpola
    session with no implementation context (`--strict-mcp-config` without
    `--mcp-config` skips external MCP servers to cut per-turn token usage while
    keeping built-in file, grep, and git tools; no `--resume` or `--continue`;
-   never `agy -p` or `codex`). No review runs after a push. If CI fails after a
-   push, find the root cause, fix it locally, review the fix with
-   `claude --model opus --effort medium --strict-mcp-config -p`, and only then
-   push it. Fix verified findings before pushing and re-review the fix with
-   `claude --model opus --effort medium --strict-mcp-config -p`. Findings on a
-   trail from other reviewers use `entire trail finding`, not comments. A rate
-   limit or inaccessible `claude` reviewer is not a review pass; do not change
-   spending or external providers to bypass it. Record the blocker and do not
-   push.
+   never `agy -p` or `codex`), invoked through the health-checked runner
+   `.agents/skills/implement-next-r1-ticket/scripts/run_claude_review.py`
+   (after `make check-fast` is green on a clean committed tree) so Stop-hook
+   loops (`stop_hook_loop` when a failing `make check-fast` blocks read-only
+   exit), Stop-hook hangs (`stop_hook_hang`), rate/session limits
+   (`rate_limited`), auth failures (`auth_error`), empty output, and wall-clock
+   timeouts abort cleanly with process-group cleanup instead of hanging. No
+   review runs after a push. If CI fails after a push, find the root cause, fix
+   it locally, review the fix with
+   `claude --model opus --effort medium --strict-mcp-config -p` via
+   `run_claude_review.py`, and only then push it. Fix verified findings before
+   pushing and re-review the fix with
+   `claude --model opus --effort medium --strict-mcp-config -p` via
+   `run_claude_review.py`. Findings on a trail from other reviewers use
+   `entire trail finding`, not comments. A rate limit, auth failure,
+   Stop-hook loop, timeout, or inaccessible `claude` reviewer is not a review
+   pass; do not change spending or external providers to bypass it. For
+   `stop_hook_loop` / `dirty_worktree`, fix local `make check-fast` and commit
+   first before re-running; for `rate_limited` / `auth_error` / inaccessible
+   `claude`, record the blocker and do not push.
 5. Merge only when authorized, through installed-help-confirmed host operations
    and its required gates. No force, merge commit or squash workaround.
 
 ### Pre-push simplification review
 
-Once before each push, ahead of the independent review of step 4, run this
-fresh session from the target repository root to review the branch diff with
-the
+Once before each push, ahead of the independent review of step 4 (and only
+after `make check-fast` passes on a clean committed tree so the project `Stop`
+hook cannot loop a read-only session), run this fresh session via
+`run_claude_review.py` against the target repository root to review the branch
+diff with the
 [`simplify-hashimoto`](https://github.com/bajor/agents/blob/main/skills/simplify-hashimoto/SKILL.md)
 skill (install it into your harness from that link if it is missing):
 
 ```text
-claude --model opus --effort medium --strict-mcp-config -p "Use the
-simplify-hashimoto skill on git diff origin/main...HEAD: list each candidate
-with file, line and lines saved, and edit no files."
+python3 ../unpolar-architecture/.agents/skills/implement-next-r1-ticket/\
+scripts/run_claude_review.py --cwd . --prompt "Use the simplify-hashimoto
+skill on git diff origin/main...HEAD: list each candidate with file, line
+and lines saved, and edit no files."
 ```
+
+(The runner invokes `claude --model opus --effort medium --strict-mcp-config -p`
+with active watchdog checks for `stop_hook_loop`, `stop_hook_hang`,
+`rate_limited`, `auth_error`, `timeout`, and `empty_output`.)
 
 Apply each candidate that keeps behavior and readability, rerun the affected
 checks and verification skills, commit, and then run the independent review on
@@ -190,11 +208,13 @@ that final commit.
 ### Independent fresh-session review checklist
 
 Run independent code review before every push, in a fresh
-`claude --model opus --effort medium --strict-mcp-config -p` session with no
-implementation context (`--strict-mcp-config` without `--mcp-config` avoids
-loading external MCP servers during local read-only review; no
-`--resume`/`--continue`; never `agy -p` or `codex`), using this standard audit
-prompt checklist against the local branch and the exact final local commit SHA:
+`claude --model opus --effort medium --strict-mcp-config -p` session via
+`run_claude_review.py` with no implementation context (`--strict-mcp-config`
+without `--mcp-config` avoids loading external MCP servers during local
+read-only review; no `--resume`/`--continue`; never `agy -p` or `codex`;
+always run after `make check-fast` is green on a clean commit), using this
+standard audit prompt checklist against the local branch and the exact final
+local commit SHA:
 
 1. **Card parity:** Verify the diff 1:1 against `<ID>.md` (`Deliver`,
    `Stop conditions`, and `Acceptance`); reject unrequested refactors or missing
