@@ -1,0 +1,1 @@
+dodsj ticket na poczatku R2 zeby zobaczyc czy jest suppert fla safari w https://github.com/antithesishq/bombadil  i jesli tak zaplanowac te tresty gdzie one maja sens w tym projekcie, dodaj tez taki ticket na poczatku R3   commitno main push merge

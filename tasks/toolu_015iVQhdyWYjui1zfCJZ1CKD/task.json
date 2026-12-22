@@ -1,0 +1,18 @@
+{
+  "tool_use_id": "toolu_015iVQhdyWYjui1zfCJZ1CKD",
+  "agent_id": "a5d92f45217391159",
+  "subagent_type": "web-fetch",
+  "task_description": "Check Bombadil Safari support",
+  "files": [
+    "AGENTS.md"
+  ],
+  "token_usage": {
+    "input_tokens": 10,
+    "cache_creation_tokens": 52362,
+    "cache_read_tokens": 99820,
+    "output_tokens": 5220,
+    "api_call_count": 5
+  },
+  "started_at": "2026-12-22T09:29:20.964131+01:00",
+  "completed_at": "2026-12-22T09:29:20.964886+01:00"
+}
