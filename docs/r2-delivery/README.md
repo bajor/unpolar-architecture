@@ -201,6 +201,7 @@ product-side measurement records live under `performance/measurements/` (not
 | Perf Gate (R2, start) | PERF-R2-01 (merge-blocking performance regression gate) | `github.com/bajor/unpolar`; runs at the beginning of R2 immediately after `BYOM-01` (`ADR-0073`) |
 | Policy Gate (R2, start) | POL-R2-01 (re-enable manual `protected-paths` maintainer approval) | `github.com/bajor/unpolar-architecture` (configures GitHub Environment `protected-paths` across `unpolar`, `unpolar-inference`, `unpolar-sites`, and `unpolar-training`); runs at the beginning of R2 immediately after `BYOM-01` |
 | CI Gate (R2, start) | CI-R2-01 (restore mandatory `macos-26` `check-swift` and `check-apple` CI checks) | `github.com/bajor/unpolar-architecture` (coordinates `unpolar-inference` and `unpolar` CI restoration); runs at the beginning of R2 immediately after `BYOM-01` |
+| Bombadil (R2 and R3, start) | BMB-R2-01 (does Bombadil drive Safari; if so, plan its tests), BMB-R3-01 (the same check again at the start of R3) | `github.com/bajor/unpolar-architecture`; BMB-R2-01 runs at the beginning of R2 immediately after `BYOM-01`, BMB-R3-01 at the beginning of R3 before `L0-01`; no card waits for either |
 | Perf Gate (R2, engine) | PERF-R2-02 (engine configuration matrix, device pool, `engine-perf-matrix` skill, PERF-13) | `github.com/bajor/unpolar-inference`; after ENG-04 and PERF-R2-01, before ENG-05 (`ADR-0076`) |
 | ENG (R2, own engine) | ENG-01 (owner-gated physical iPad Rust memory spike) to ENG-05 (owner-gated replacement of llama.cpp), ENG-06 (REL-01 fixture) | `github.com/bajor/unpolar-inference` (ENG-06: `github.com/bajor/unpolar`); shared Rust core on existing kernels, Static Arena + `verify_plan` + `TrackingSystemAlloc` (`ADR-0080`), declarative build configurator (`BUILD-01`), independent tokenizer with Single Vocab Ownership and 3-tier checks (`TOK-02`), and pluggable backend adapters (`ADR-0074`) |
 | FV (R2, formal verification & TCB) | FV-01 to FV-04 | `github.com/bajor/unpolar-inference` (`FV-01`..`FV-03`, with `unpolar-performance` TCB split), `github.com/bajor/unpolar` (`FV-04`); Static Arena `verify_plan`, `TrackingSystemAlloc` `0 B` hot path, `contract/hardware-tcb.yaml` + blocking `TCB-01`, `Kani`/`Miri`/`cargo-fuzz` (`FORM-02`), 3-model `TLA+` (`FORM-01`), and anti-drift skills (`ADR-0080`) |
@@ -219,6 +220,7 @@ Legend: --> must merge before. Inline X-bdd specs run directly inside X PR.
                            |
                            v
            [PERF-R2-01] + [POL-R2-01] + [CI-R2-01] (R2 start gates)
+           [BMB-R2-01] (Bombadil Safari check, nothing waits for it)
                            |
      +---------------------+--------------------+
      |                     |                    |
@@ -232,6 +234,7 @@ Legend: --> must merge before. Inline X-bdd specs run directly inside X PR.
 [ENG-04], [ANE-01]     [BYOM-05]
 
 R3, after R2 ships:
+[BMB-R2-01] --> [BMB-R3-01] (Bombadil Safari check again, nothing waits)
 [066b..078d] (training repository) --> [L0-01]..[L0-09] --> [L1-01]..[L1-05]
                                             |
                                             v
@@ -280,6 +283,19 @@ execution (`check-swift` in `unpolar-inference` and `check-apple` in
 tracks begin.
 
 - [CI-R2-01 Restore mandatory `macos-26` CI checks (`check-swift` and `check-apple`) in GitHub Actions](tasks/CI-R2-01-restore-mandatory-macos-ci-checks.md) **(owner gate)**
+
+### BMB. Bombadil Safari check and test plan (start of R2 and of R3)
+
+**[user requirement, 2026-12-22 UTC]** At the start of R2, check whether
+[Bombadil](https://github.com/antithesishq/bombadil), a property-based
+testing tool for web UIs, drives Safari, and if it does, plan its tests where
+they find bugs the existing tests miss. Repeat the check at the start of R3.
+On 2026-12-22 Bombadil `v0.9.0` drives Chromium and, experimentally, Firefox
+and Ladybird; its manual does not mention Safari **[verified]**
+([WebDriver BiDi page](https://antithesishq.github.io/bombadil/browser/4.4-running-with-webdriver-bidi.html)).
+
+- [BMB-R2-01 Check Bombadil's Safari support and plan its tests where they fit](tasks/BMB-R2-01-bombadil-safari-check-and-test-plan.md)
+- [BMB-R3-01 Check Bombadil's Safari support again and plan its R3 tests](tasks/BMB-R3-01-bombadil-safari-recheck-and-test-plan.md) (R3)
 
 ### ENG. Modular Rust core, pluggable backend adapters, single-ownership tokenizer and build configurator (R2 Free)
 
