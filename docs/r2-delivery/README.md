@@ -217,10 +217,11 @@ product-side measurement records live under `performance/measurements/` (not
 Legend: --> must merge before. Inline X-bdd specs run directly inside X PR.
 
 [065] (R1 released) --> [BYOM-01] (HARD R2 DESIGN BLOCKER, owner approval)
-                           |
+                           |    \
+                           |     +--> [BMB-R2-01] (Bombadil Safari check;
+                           |                       nothing waits for it)
                            v
            [PERF-R2-01] + [POL-R2-01] + [CI-R2-01] (R2 start gates)
-           [BMB-R2-01] (Bombadil Safari check, nothing waits for it)
                            |
      +---------------------+--------------------+
      |                     |                    |
@@ -291,8 +292,10 @@ tracks begin.
 testing tool for web UIs, drives Safari, and if it does, plan its tests where
 they find bugs the existing tests miss. Repeat the check at the start of R3.
 On 2026-12-22 Bombadil `v0.9.0` drives Chromium and, experimentally, Firefox
-and Ladybird; its manual does not mention Safari **[verified]**
-([WebDriver BiDi page](https://antithesishq.github.io/bombadil/browser/4.4-running-with-webdriver-bidi.html)).
+and Ladybird
+([WebDriver BiDi page](https://antithesishq.github.io/bombadil/browser/4.4-running-with-webdriver-bidi.html)),
+and its full manual has no match for `Safari`, `WebKit` or `safaridriver`
+([plain-text export](https://antithesishq.github.io/bombadil/browser/bombadil-manual.txt)) **[verified]**.
 
 - [BMB-R2-01 Check Bombadil's Safari support and plan its tests where they fit](tasks/BMB-R2-01-bombadil-safari-check-and-test-plan.md)
 - [BMB-R3-01 Check Bombadil's Safari support again and plan its R3 tests](tasks/BMB-R3-01-bombadil-safari-recheck-and-test-plan.md) (R3)
