@@ -14,6 +14,8 @@ At the beginning of R3, when R2 has shipped and before `L0-01` starts, repeat
 the check of [BMB-R2-01](BMB-R2-01-bombadil-safari-check-and-test-plan.md):
 can [Bombadil](https://github.com/antithesishq/bombadil) drive Safari, and
 where in this project do its tests fit? No other card waits for this one.
+The card carries trail `L0` only because R3's Linear milestones are per loop
+and it runs at the start of loop L0; it is not part of L0's training work.
 
 ## Read first
 
@@ -34,7 +36,8 @@ where in this project do its tests fit? No other card waits for this one.
    - When `BMB-R2-01` already planned tests, check that they still run on
      the current releases, and record any that broke.
    - Judge the R3 candidates **[design choice]**: the website pages of track
-     D (`github.com/bajor/unpolar-website`), where every listed release links
+     D, built in `github.com/bajor/unpolar` (`061a`, `D-02`) and published
+     to `github.com/bajor/unpolar-website`, where every listed release links
      to its model card, run report and measurement record (`D-02`,
      `OPEN-01`); and the content script with a model imported from a project
      release, where hidden posts keep their reveal control as in R2. The

@@ -18,10 +18,12 @@ the existing tests do not. If it cannot, record the result and stop;
 [BMB-R3-01](BMB-R3-01-bombadil-safari-recheck-and-test-plan.md) checks again
 at the start of R3. No other card waits for this one.
 
-Bombadil is a property-based testing tool for web and terminal UIs: a
-TypeScript specification exports properties, written in a form of linear
-temporal logic (`always`, `eventually`, `next`), and action generators; the
-tool explores the page and reports states that break a property.
+**[verified]** Bombadil is a property-based testing tool for web and
+terminal UIs: a TypeScript specification exports properties, written in a
+form of linear temporal logic (`always`, `eventually`, `next`), and action
+generators; the tool explores the page and reports states that break a
+property ([how it works](https://antithesishq.github.io/bombadil/browser/1.2-how-it-works.html),
+[formulas](https://antithesishq.github.io/bombadil/browser/3.4.3-formulas.html)).
 
 ## State on 2026-12-22
 
@@ -33,8 +35,10 @@ tool explores the page and reports states that break a property.
   ([WebDriver BiDi page](https://antithesishq.github.io/bombadil/browser/4.4-running-with-webdriver-bidi.html)).
   The BiDi driver does not yet run fuzzing campaigns or shrink violations
   ([limitations](https://antithesishq.github.io/bombadil/browser/4.4.2-limitations.html)).
-- **[verified]** The manual does not mention Safari, WebKit, `safaridriver` or
-  browser extensions.
+- **[verified]** The full manual ([plain-text export](https://antithesishq.github.io/bombadil/browser/bombadil-manual.txt), 2,257
+  lines, fetched 2026-12-22) has 0 matches for `Safari`, `WebKit` and
+  `safaridriver`; its 7 matches for `extension` are file extensions and
+  Chrome match-pattern syntax, not loading a browser extension.
 - **[assumption]** Safari support would come through `safaridriver` once it
   speaks enough WebDriver BiDi for Bombadil's driver. Unchecked.
 
@@ -45,6 +49,8 @@ tool explores the page and reports states that break a property.
   `SMK-01`, `npx e2e` `SMK-02` under
   [ADR-0079](../../adr/0079-local-pre-push-app-e2e-tests-with-npx-e2e.md), the
   fixture route of [020a](../../r1-delivery/tasks/020a-safari-fixture-route.md))
+- [Section 33, Stage 2 of the Safari experiment](../../33-r1-experiments.md)
+  (switching the extension on cannot be automated)
 - [Section 27.3, property-based testing](../../27-functional-core-verification.md#273-mandatory-property-based-testing)
 - [Section 6, official platform constraints](../../06-plugin-architecture.md#official-platform-constraints)
 - [Section 20.3, gate catalog](../../20-enforcement.md#203-gate-catalog)
@@ -56,9 +62,13 @@ tool explores the page and reports states that break a property.
    `floor-mac` with `safaridriver`. Record the Bombadil version, Safari
    version, command and result. Safari counts as supported only when a run
    checks a property, reports a seeded violation and needs no change to the
-   browser or a test-only build of Safari. Also record whether the run can
-   load the project's Safari Web Extension from its signed test
-   configuration (020a); a run that cannot covers pages only.
+   browser or a test-only build of Safari. A one-time manual setup on
+   `floor-mac` is allowed and is no change to the browser: turning on remote
+   automation for `safaridriver` and switching the extension on by hand,
+   which section 33 records cannot be automated. Also record whether a
+   Bombadil session then runs with the project's Safari Web Extension from
+   its signed test configuration (020a) active; a run without it covers
+   pages only.
 2. **If Safari is not supported,** write the evidence into the R2 handoff and
    this card, mark the card Done with the result "not supported" and stop. Do
    not plan Chromium-only tests in place of Safari ones; that needs an owner
