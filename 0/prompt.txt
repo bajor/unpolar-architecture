@@ -1,0 +1,220 @@
+/plan https://github.com/antithesishq/bombadil   look dor places where incan use it potentially usw in this projext (only places where it makes sense) and look for tickets you might add and in which R (1 or 2 or 3).
+
+---
+
+<task-notification>
+<task-id>ac6e5562aab4a4e82</task-id>
+<tool-use-id>toolu_01BMUK9KGb2FEVcFJ9wgVy6V</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/be18ae4e-96fc-46e7-8cd5-c71458cd5046/tasks/ac6e5562aab4a4e82.output</output-file>
+<status>completed</status>
+<summary>Agent "Map R1 browser/web test surface" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>I checked every card and doc you named, plus the four product repos. Short version: the browser-side work is almost all `Planned`. Most of the DOM logic it describes is meant to run in plain DOM code behind a fake native bridge. No doc requires browser tests to run only in Safari, and none rules out Chromium. Most cards don't name a test tool.
+
+## 1. R1 cards (`/Users/m/repos/current/unpolar-architecture/docs/r1-delivery/tasks/`)
+Each `*-bdd-*.md` card has `status: Merged` and holds its B/A checks, which were folded into the main card.
+
+| Card | Status | What is tested | Tools named |
+|---|---|---|---|
+| 019 TS workspace | **Done** (commit 5225d1e) | Strict typing/lint failures, inert manifest with no site, identical size reports across builds, storage-API bans (B1–B5) | "Vitest and fast-check" |
+| 020a fixture route | Planned | `NWListener` fixture host at `127.0.0.1:41973` inside the XCUITest runner; inert content script; Release must not leak fixture hosts | XCUITest |
+| 023 Safari lifecycle | Planned | Physical-device (`@device`) canaries for `permissions.contains`, `sendNativeMessage` ordering, cached background | none (devices) |
+| 039 popup | Planned | Fake-bridge popup states, wording table, accessibility tree | none named |
+| 042 activation | Planned | "assert zero content reads while unauthorized"; no `Timer` or `scroll` listener allowed (PERF-05) | "fake bridge" + Safari journeys |
+| 044 observation | Planned | See quotes below | none named |
+| 045 extraction | Planned | Synthetic EN+PL DOM fixtures, item identity, recycled nodes, `EmptyText` vs `Degraded` | **Vitest** (`@task-045`) |
+| 045a bundle | Planned | Manifest scope (SITE-01), plugin health | none |
+| 050 lifecycle | Planned | SPA navigation, back/forward, node recycling, `Extension context invalidated` → "synchronously stripping active state, `fail-open`" | "Vitest / XCUITest" |
+| 050b isolation | Planned | Stale replies never dim a recycled node; global disablement reveals everything | Swift Testing, Vitest, XCUITest |
+| 046, 049 | **Withdrawn** 2026-12-21 (ADR-0081) | — | — |
+| 060 accessibility | Planned | Matrix rows, VoiceOver, Reveal contrast across X/Instagram themes | physical devices + simulator |
+| 061a website | Planned | `make check-website` (WEB-01) fixtures. Mentions Playwright only as "leaving legacy JS/Playwright cleanup … to `061c`" | — |
+| 061d website | Planned | EN/PL, legal parity, basal credits | "`pytest` / Vitest / shell fixtures" |
+
+**Acceptance criteria near what Bombadil checks:**
+- **Infinite scroll / DOM mutation:** 044 B1, "synthetic 200-item feed inserts and recycles nodes repeatedly … retained snapshots and messages stay within the per-page bounds".
+- **Memory/DOM growth:** 044 B5, "counts of observers and retained snapshots are back to zero, never growing across cycles". 044 B4 detaches everything on teardown.
+- **Reveal always available:** this lives in card 075 (Planned, not in your list). `075-bdd` seeded deviation: "Hide a covered item without a reveal control: B1 fails". 045 B7 keeps a manually revealed post revealed (`REQ-REVEAL-PRECEDENCE`).
+- **Exceptions / console:** no criterion about uncaught exceptions or unhandled rejections. 044 A3 and 050 A2 only search console output to make sure no post text leaks.
+- **Random interaction sequences:** none in any card. They appear only in doc 27 §27.3 (next section).
+
+## 2. Gates (`docs/20-enforcement.md`, 22, 23, 27)
+- **PROP-01**: "Domain transitions satisfy their properties", run in `make check`. Doc 27 §27.3 makes it "a mandatory PR gate", over "generated inputs or command sequences" with shrinking. Its "Presentation" row: "Generate recycled DOM identities, navigation and reveal during inference." fast-check is the TypeScript tool ("[verified] fast-check supports JavaScript/TypeScript generation and shrinking").
+- **MUT-01**: Nightly/R2 only, "removed from R1 Stage-B PR blocking". StrykerJS for TypeScript.
+- **BDD-01**: "Swift Testing (`@Test`), Vitest (`unpolar` and `unpolar-sites`), XCUITest, and `pytest`".
+- **Other gates for TS/browser code:**
+  - SMK-01 "Core journeys work in Safari | XCUITest journeys on simulator"
+  - SMK-02: local `npx e2e` runs for the apps only
+  - PURE-01 (ESLint `eslint-plugin-functional`)
+  - LINT-01, TYPE-01, DEP-01
+  - PERF-04/05/06 and SITE-01 (fake-bridge fixture tests with a 200-item feed)
+  - Doc 20 §20.9, sites repo Stage-S: "native Vitest EN+PL DOM fixture checks (`BDD-01`), `fast-check` properties (`PROP-01`)"
+- **Safari-only or Chromium-excluded:** no such statement in any of the four docs. Doc 22 §22.3 only says that Safari smoke scenarios use XCUITest and that "Synthetic DOM journeys use this test route" (020a). Doc 23 line 17 lists "Vitest test names … XCUITest names" as the requirement-tag carriers.
+
+## 3. Tool mentions across the architecture repo
+- **Playwright:** only `061c` ("Remove legacy JavaScript and Playwright files … `playwright.config.js`"; seeded deviation: "Re-enable Playwright `npm test` in `Makefile`: A1 fails"), plus passing mentions in 061a and 061b. The direction is to remove it.
+- **Chromium:** only `.agents/skills/verify-performance-sync/features/site-and-refresh.md:36`, "rebuild the PDF with headless Chromium".
+- **headless:** inference and pnpm contexts only.
+- **Puppeteer, WebDriver, safaridriver, jsdom, happy-dom, Bombadil:** zero hits.
+- **fast-check:** `docs/12-technology-decisions.md:34`, `docs/25-roadmap.md:88`, doc 20, doc 27, ADR-0068, `036a`, `019`, `agents/unpolar-sites/AGENTS.md:64,128`.
+
+## 4. Product code
+**`/Users/m/repos/current/unpolar`**
+- `package.json` devDeps: `vitest 5.1.2`, `fast-check 5.0.1`, eslint, esbuild, typescript. No DOM library.
+- `vitest.config.ts` uses `environment: "node"`.
+- `platform/web-extension/src/content/index.ts` (18 lines) is only an inert stub: `mode: "inert", extracting: false`.
+- `src/browserApi.ts` is a typed `SafariExtensionApi` wrapper read from `globalThis.browser`, with no `sendNativeMessage` yet. Only `src/background/revealLru.ts` uses `browser.storage.session`.
+- `manifest.json` is MV3 with no content scripts or hosts. PERF-04 caps in `perf/budgets.yaml`: `content.js: 16384`, `background.js`/`popup.js: 32768`.
+- The `fixture_pages` it names (`perf/fixtures/pages/x-feed-v1.html`) do not exist. The only HTML files are the popup and two measurement probe pages.
+
+**`/Users/m/repos/current/unpolar-sites`**
+- Same Vitest and fast-check deps; `environment: "node"`; `tsconfig.base.json` lib includes `"DOM"`.
+- `plugins/` holds only a README, so there is no X or Instagram code and no fixtures yet.
+- `packages/contract/src/plugin.ts` is the `SitePlugin` interface. It is pure DOM (`matchesPage(url, document)`, `discoverItems(root: ParentNode, …)`, `extractText(item: Element, …)`, `presentationAnchors`) with no `browser.*` use, and doc 20 / 045 A1 forbid messaging or storage in plugins. The DOM logic is separable and should run in any engine.
+- One gap: the Vitest DOM fixtures need some DOM implementation, and no jsdom or happy-dom is installed in either repo.
+
+**`/Users/m/repos/current/unpolar-website`**
+- Static `site/` (`index.html`, `sandbox.js` 724 lines, a canvas "filtering" demo, plus vendored p5). `make check` runs Python `check_site.py` and `check_style.py`.
+- `@playwright/test 1.65.2` is live today. `playwright.config.js` defines projects `chromium`, `mobile-webkit` and `small-webkit-dark`.
+- Its tests (`tests/browser/*.spec.js`) already collect `pageerror` and assert none in `afterEach`.
+- 061c plans to delete all of this.
+
+**`/Users/m/repos/current/unpolar-performance`**
+- Static Polish HTML site built by Python `scripts/build.py`. `make check` runs unittest, `check_reports.py`, `build.py --check` and `check_site.py`. `make pdf` uses headless Chromium (not in CI).
+
+## 5. Memory and DOM budgets
+- `docs/measurements/2026-11-10-extension-memory-probe/REPORT.md` measures the **native handler** footprint (iPhone ~187 MB last sample, Mac &gt;2 GiB). The content script appears only as the trigger (`entry_point=content-script`). It sets no content-script heap, DOM-node or listener limit.
+- `docs/29-device-performance.md` budgets are for the native side (PERF-01/03: `124 MiB` `.appex`, `730 MiB` XPC). Browser-side bounds:
+  - PERF-04: script byte caps
+  - PERF-05: lint bans `scroll` listeners and `Timer`
+  - PERF-06: deterministic message and work counts on the 200-item feed
+  - `native_batch` `max_items: 8` and `max_bytes: 32768`; `scheduler.max_visible_items: 16`
+- PERF-02 (§29.7 item 2) is an XCUITest Safari scroll session, 300 s, on fixture pages.
+- §29.8.1 item 4 names "repeated site switching retaining observers" as a risk to explore case by case.
+- **No gate limits DOM nodes, listeners or JS heap.** Concrete places a `noResourceLeak`-style property could feed: 044 B5 / PERF-06 (observer and snapshot counts back to zero) and the §29.8.1 exploratory cases.</result>
+<usage><subagent_tokens>116296</subagent_tokens><tool_uses>34</tool_uses><duration_ms>132753</duration_ms></usage>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>a85f742e324a6b0b9</task-id>
+<tool-use-id>toolu_01LtA3Z6HvKp27xLG8Ur7bM9</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-m-repos-current-unpolar-architecture/be18ae4e-96fc-46e7-8cd5-c71458cd5046/tasks/a85f742e324a6b0b9.output</output-file>
+<status>completed</status>
+<summary>Agent "Map R2/R3 cards and card rules" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>I've answered all six questions below. The main blocker for a "real Safari" policy is in item 6: the repo never bans other browsers, but every browser check it lists targets Safari. All paths are under `/Users/m/repos/current/unpolar-architecture/`.
+
+## 1. Card format, IDs and checks
+
+**R1 active card frontmatter** (`docs/r1-delivery/tasks/022-apple-build-and-smoke-jobs.md`, `041b-ios-app-e2e-shell-and-pre-push-hook.md`):
+```
+id: "022"  trail: C  repository: github.com/bajor/unpolar  depends_on: ["021"]  status: Planned
+```
+- Sections are `Read first`, `Deliver`, `Verification and evidence`, `Stop conditions` and `Acceptance`.
+- Newer cards such as 041b put `B*`/`A*` checks and a `## Seeded deviations` section inside the card itself.
+- Valid statuses are Planned, Done, Merged, Deferred, Withdrawn, Blocked and STOP.
+
+**`-bdd` convention** (`docs/r1-delivery/bdd-follow-ups.md`):
+- A `-bdd` file has `verifies: "022"`, `status: Merged`, `merged_into: "022"`.
+- "Implementation cards depend ... never on `&lt;prev&gt;-bdd`."
+- Tests are tagged `@task-&lt;ID&gt;` plus `REQ-*`, for example "Every scenario carries `@task-080` and `@REQ-IMPORTED-SITES`."
+- REQ IDs appear only as inline text. No frontmatter field holds them.
+
+**R2 card frontmatter** (`docs/r2-delivery/tasks/BYOM-04-…md`):
+```
+type: Issue  id: "BYOM-04"  trail: BYOM  repository: …  depends_on: ["BYOM-03", "077"]  status: Deferred  release: R2
+```
+- Only 23 of the R2 cards have `type:`.
+- R2 cards have no `-bdd` files. They use a `## Verification and acceptance` section instead.
+- R3 cards live in the same folder, marked `release: R3` (L0-*, L1-*, D-*). There is no separate R3 folder.
+- R2 dependencies can point at R1 IDs (e.g. `"077"`, `"065-bdd"`).
+
+**ID styles in use:** numeric (`022`), letter suffix (`020a`, `045a`), prefixed (`P13`, `M01`, `O01`), and trail-dash (`ENG-01`, `FV-03`, `PERF-R2-01`, `CI-R2-01`).
+
+**`next_ticket.py --check`** (`.agents/skills/implement-next-r1-ticket/scripts/next_ticket.py`) checks R1 only:
+- Every active card (Planned, Done, Blocked, STOP) is listed under `## Ordered tasks` in `docs/r1-delivery/README.md`.
+- A Planned card cannot depend on a non-active card.
+- No cycles, and no topological inversion in the README order.
+- STOP markers and HANDOFF.md are consistent.
+
+**`verify_architecture.py`** (`.agents/skills/verify-unpolar-architecture/scripts/`):
+- `check_dag` runs `next_ticket.py --check`.
+- It also runs `linear_plan.py`: "a card's trail may lack a Linear milestone". Allowed trails are hard-coded in `R1_MILESTONES`, `R2_MILESTONES` (BYOM, Determinism, R2, ENG, FV, D, L0, L1), `R3_MILESTONES` and `R1_DEFERRED_MILESTONES` (`"J": "J · Imported sites"`). A new trail needs an edit there, and `.agents/skills` is write-protected in this sandbox.
+- It checks that a `-bdd` card's repository matches its parent's.
+- Every `depends_on` across R1, R2 and optimization must exist. R2 and optimization get separate cycle checks.
+- `check_r1_walls` blocks retired patterns and requires every R1 REQ to appear in an active card. REQ-IMPORTED-SITES and REQ-USER-MODELS are in `R2_ONLY_REQS`, so they are exempt.
+- The `specs` check requires every `REQ-*` to be defined in docs/02.
+- `tests/test_r1_delivery_contract.py` checks `docs/specs/r1-delivery-contract.yaml`: a gate's `introducing_card` must be active and must precede its consumers.
+
+**Card counts:** nothing checks them; they are written by hand. `docs/r1-delivery/README.md:5` says "**116 implementation cards are active (6 `Done` + 110 `Planned` …)**" and "23 cards and follow-ups keep `status: Deferred`". The actual count is 57 Done + 72 Planned non-bdd cards, so line 5 is stale. `docs/r2-delivery/README.md` states no total; it lists cards per track and in the "Trail grouping" table and diagram. `docs/25-roadmap.md:165` lists R2 contents by ID range.
+
+**What a new card touches:** the ADR-0079 commit `2d640f6` is the precedent. It changed the card files, the README list and diagram, `r1-delivery-contract.yaml` (gate→tasks), `20-enforcement.md`, `22-apple-verification.md`, `modules.example.yaml`, `agents/unpolar/AGENTS.md` and HANDOFF.md.
+
+**Optimization backlog:** `docs/optimization-delivery/` has its own format: `id: "O01"`, `trail: O`, `status`, a `week:` field, and a Question/prediction body. "a card is done when its measurement record exists."
+
+## 2. Rules for new tools and dependencies
+
+- **docs/12:** "Every choice is prospective until a bootstrap PR … qualifies it." Row 34 reads "Property testing | fast-check (TypeScript), Hypothesis (Python), `swift-property-based` candidate (Swift)". A new tool would amend this table.
+- **docs/14 and the gate catalog:** each repo keeps its own `licenses.yaml`, checked by LIC-01 and OSS-01. ADR-0079 pinned dev-only npm packages "in `package.json`, `pnpm-lock.yaml`, and `licenses.yaml` (`LIC-01`, `OSS-01`). None … may enter any built app".
+- **docs/20-enforcement.md:13:** "AGENTS.md text is guidance; a rule without a gate in this table is not enforced." PROP-01 is "Property tests … `make check` | P B N".
+- **ADR precedent:** no written rule says a new tool needs an ADR, but the precedent is consistent. ADR-0079 adopted `npx e2e` with a new gate SMK-02 and four cards. ADR-0080 adopted Kani, Miri and cargo-fuzz. Both used `type: ADR`, `status`, `amends:` frontmatter and recorded package metadata marked `[verified]`.
+- **Latest ADR:** 0081 (`0081-no-premium-no-collection-open-model-tuning-in-r3.md`), so a new one would be 0082.
+
+## 3. R2 scope
+
+**Imported sites (080, 080a, 081, 082, 082a):** all are R1 files with `trail: J` and `status: Deferred` to R2. ADR-0035 is `status: Proposed`.
+- **080** (unpolar-sites): a TypeScript validator as a pure function, with conformance fixtures. "each document with a synthetic fixture page from which it extracts at least one item". Its scenarios run "without a browser".
+- **080a** adds the Swift `SiteDocument` validator: "SITE-02's construction and property cases, with one seeded violation per rule".
+- **081** is the native import screen in the containing app: "SITE-02's journey: paste a fixture document, read the preview, confirm…". Stop condition: "store a document before the user confirms".
+- **082** (the engine): "the worst allowed document (8 rules of 4 selectors) over a synthetic 200-item feed … selectors outside the grammar never reaching a query". Stop condition: "Do not evaluate, compile, inject or dynamically import a document's text."
+- **082a:** "An SMK-01 journey dims, reveals and removes on a fixture page", plus registering the engine with Safari `scripting.registerContentScripts`.
+- **Untrusted input** (ADR-0035:171): "a hostile one reads elements the user did not expect … It cannot read more text per item, store more, send anything or run anything".
+
+**BYOM-04:** a native app UI. "rejecting an over-cap or malformed bundle with actionable reasons while keeping the previous model active; rolling back atomically".
+
+**BYOM-02:** an offline CLI, `decisions qualify &lt;bundle&gt;`, that takes model files from users. Tests cover "seeded negative fixtures violating each static criterion class (over-cap file, executable entry, … bad digest, invalid calibration)".
+
+**ENG-02:** a `cargo xtask` CLI (`check-config`, `build --config`, `verify-artifact`) that reads the project's own config files.
+
+**ENG-03:94:** "fuzzing/property tests over `.uvocab` v1 binary parsing and streaming JSON/GGUF compilation pass with zero panics or OOM aborts".
+
+**PERF-R2-01/02** are device performance gates with no UI or input surface.
+
+## 4. R3 and the training repository
+
+- That repo is not cloned locally, so I could only read the cards.
+- There is a repository-name mismatch. Card frontmatter says `github.com/bajor/unpolar-training`, but `docs/r2-delivery/README.md` and ADR-0081 say `github.com/bajor/unpolar-post-training`.
+- **Commands named in the cards:**
+  - `local-training scrub` (L0-02, runs over the Civil Comments corpus)
+  - `local-training train` (L0-05): "has no flag, file or environment variable that changes them"
+  - `local-training derive`
+  - `ops/study evaluate`, which "refuses inputs that are not study inputs"
+  - `ops/compare &lt;run&gt; &lt;run&gt;` (L1-03), which "names the part of the key that differs"
+  - `ops/publish-run &lt;run&gt;` (L0-08), which "refuses a run whose row does not validate"
+- These are owner-run, batch-style commands with fixed arguments. The input that comes closest to being untrusted is the external corpus that `scrub` reads.
+- `decisions qualify` (BYOM-02) is the stronger case for terminal fuzzing: it takes model bundles supplied by users.
+- The training stack is Python (docs/12:15) and uses Hypothesis.
+
+## 5. Existing fuzz and property-testing policy
+
+- **docs/27:101-108:** fast-check for TypeScript, Hypothesis for Python, `swift-property-based` (still a candidate) for Swift. For Rust: "`proptest` covers pure domain properties (`PROP-01`), while `Kani`, `Miri`, and a committed `cargo-fuzz` corpus cover … `.uvocab` v1 / GGUF parsing".
+- **docs/27, mutation testing:** StrykerJS, mutmut and muter. Card 025 qualifies "pinned Stryker and Swift muter" and "the selected maintained formal checker".
+- **docs/23:** FORM-01 is TLA+/TLC via `/statechart`. FORM-02 is Kani, Miri and cargo-fuzz.
+- **FV-03:** "committed deterministic `cargo-fuzz` corpus exercising `.uvocab` v1 and GGUF parsers".
+- Fuzzing appears only for Rust. TypeScript gets property testing through fast-check and PROP-01; for example, the sites repo runs "`fast-check` properties (`PROP-01`)" (docs/20:468). Nothing mentions fuzzing TypeScript or a browser UI.
+
+## 6. Safari-only browser testing
+
+No ADR forbids other browsers, but every browser check targets Safari:
+- **docs/22:7:** "Every iOS, iPadOS, macOS or Safari-native target uses Apple's official tooling wherever it supplies the required capability."
+- **docs/20:132:** "SMK-01 | Core journeys work in Safari | XCUITest journeys on simulator".
+- **020a acceptance:** "Real Safari can reach the isolated fixture through a reproducible qualified route". Its stop condition: "Unsupported Safari routing … is a blocker, not permission for `&lt;all_urls&gt;`, fake native evidence or host spoofing."
+- **docs/22:** "Synthetic DOM journeys use this test route."
+- **039:** "Verify popup opening and empty/unsupported-tab behavior in real Safari."
+- **Website:** card 061c removes Playwright and must "Fail on any `&lt;script&gt;` tag". The website will have no scripts to test.
+
+The only browser-independent web surface is the sites repo's synthetic fixture pages and DOM tests (docs/06:123, docs/20:467), which run on Vitest.</result>
+<usage><subagent_tokens>122193</subagent_tokens><tool_uses>41</tool_uses><duration_ms>158485</duration_ms></usage>
+</task-notification>

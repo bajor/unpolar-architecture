@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01BMUK9KGb2FEVcFJ9wgVy6V",
+  "agent_id": "ac6e5562aab4a4e82",
+  "subagent_type": "Explore",
+  "task_description": "Map R1 browser/web test surface",
+  "token_usage": {
+    "input_tokens": 66,
+    "cache_creation_tokens": 112383,
+    "cache_read_tokens": 2539559,
+    "output_tokens": 12384,
+    "api_call_count": 33
+  },
+  "started_at": "2026-12-22T09:09:19.881946+01:00",
+  "completed_at": "2026-12-22T09:11:32.533785+01:00"
+}
