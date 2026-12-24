@@ -21,11 +21,10 @@ Post-R1 delivery is split into three clean releases
   [BYOM-01](tasks/BYOM-01-custom-model-verification-architecture.md)
   ([section 36](../36-custom-model-verification-and-import.md)), covering
   `BYOM-02`..`BYOM-06`, `077`, `FV-04`, `ANE-01`, `tok-unigram-spm` /
-  `tok-wordpiece` when a BYOM model needs them, and imported site documents
-  (`080`–`082a`).
+  `tok-wordpiece` when a BYOM model needs them, imported site documents
+  (`080`–`082a`), and Bombadil Safari recheck (`BMB-R3-01`).
 - **R4 (Open model tuning & full CUDA builds):** full `windows-cuda` and
-  `linux-cuda` engine builds (`ENG-R4-01`), Bombadil Safari recheck
-  (`BMB-R4-01`), the Apache-2.0 training framework `github.com/bajor/unpolar-post-training`
+  `linux-cuda` engine builds (`ENG-R4-01`), the Apache-2.0 training framework `github.com/bajor/unpolar-post-training`
   (`066b`, `066e`, `066f`, `066h`, `066j`, `078d`), loops `L0`, `L1`, `L2`,
   `L5`, and track D (`D-01`, `D-02`).
 Until R1's release no card here runs
@@ -63,7 +62,7 @@ and [ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md),
 
 **R4 is full CUDA builds and the project's open model tuning [user requirement, 2026-12-21; amended 2026-12-24]
 ([ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md),
-[ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md)):** full `windows-cuda`/`linux-cuda` engine builds (`ENG-R4-01`), Bombadil recheck (`BMB-R4-01`), the Apache-2.0 training framework `github.com/bajor/unpolar-post-training`
+[ADR-0084](../adr/0084-r2-engine-first-type-design-and-hardening.md)):** full `windows-cuda`/`linux-cuda` engine builds (`ENG-R4-01`), the Apache-2.0 training framework `github.com/bajor/unpolar-post-training`
 (its bootstrap cards `066b`, `066e`, `066f`, `066h`, `066j` and `078d` in the
 [R1 backlog](../r1-delivery/README.md#deferred-to-r3-or-r4)), loops `L0`,
 `L1`, `L2` and `L5` below, and track D (`D-01`, `D-02`), which publishes every
@@ -175,10 +174,10 @@ sites)**, and **R4 (open model tuning and full CUDA builds)**:
   hard pre-implementation gate for R3) and `ENG-05`, running after the June
   2027 talk (or immediately if R2 finishes ahead of schedule):
   `BYOM-02`..`BYOM-06` (with `077`), `FV-04`, `ANE-01`, optional
-  `tok-unigram-spm`/`tok-wordpiece` if needed by a BYOM model, and imported
-  site documents (`080`–`082a`).
+  `tok-unigram-spm`/`tok-wordpiece` if needed by a BYOM model, imported
+  site documents (`080`–`082a`), and Bombadil recheck (`BMB-R3-01`).
 - **R4 tracks** run after R3: full `windows-cuda` and `linux-cuda` engine
-  builds (`ENG-R4-01`), Bombadil recheck (`BMB-R4-01`), the training
+  builds (`ENG-R4-01`), the training
   repository's bootstrap (`066b`/`066e`/`066f`/`066h`/`066j`/`078d`), then
   `L0-01` and the loops `L0`, `L1`, `L2`, `L5` in
   `github.com/bajor/unpolar-post-training`, and track D (`D-01`..`D-02`,
@@ -232,7 +231,7 @@ product-side measurement records live under `performance/measurements/` (not
 | CI Gate (R2, start) | CI-R2-01 (restore mandatory `macos-26` `check-swift` and `check-apple` CI checks) | `github.com/bajor/unpolar-architecture` (coordinates `unpolar-inference` and `unpolar` CI restoration); runs at the beginning of R2 immediately after R1 `065-bdd` (`ADR-0084`) |
 | Dead Code (R2, start) | DEAD-R2-01 (`verify-dead-code` skill and first removal of dead code) | `github.com/bajor/unpolar-architecture` (coordinates `unpolar`, `unpolar-inference` and `unpolar-sites`); runs at the beginning of R2 immediately after R1 `065-bdd`, before `ENG-01` |
 | Engine Arch Sync (R2, start) | ARCH-SYNC-R2-01 (`verify-engine-arch-sync` skill syncing `unpolar-inference` -> `unpolar-performance`) | `github.com/bajor/unpolar-inference`; runs at the beginning of R2 immediately after R1 `065-bdd`, before `ENG-01` (`ADR-0084`, gate `ARCH-SYNC-01`) |
-| Bombadil (R2 and R4, start) | BMB-R2-01 (does Bombadil drive Safari; if so, plan its tests), BMB-R4-01 (the same check again at the start of R4) | `github.com/bajor/unpolar-architecture`; BMB-R2-01 runs at the beginning of R2 immediately after R1 `065-bdd`, BMB-R4-01 at the beginning of R4 before `L0-01`; no card waits for either |
+| Bombadil (R2 and R3, start) | BMB-R2-01 (does Bombadil drive Safari; if so, plan its tests), BMB-R3-01 (the same check again at the start of R3 alongside imported sites `080`–`082a`) | `github.com/bajor/unpolar-architecture`; BMB-R2-01 runs at the beginning of R2 immediately after R1 `065-bdd`, BMB-R3-01 at the beginning of R3 after R2 ships; no card waits for either |
 | Perf Gate (R2, engine) | PERF-R2-02 (engine configuration matrix, dual-baseline slow-creep guard, 4-phase breakdown, `ru_majflt`, `engine-perf-matrix` skill, PERF-13) | `github.com/bajor/unpolar-inference`; after ENG-04 and PERF-R2-01, before ENG-05 (`ADR-0076`, `ADR-0084`) |
 | ENG (R2, own engine; R4 CUDA) | ENG-01 (owner-gated physical iPad Rust memory spike) to ENG-05 (owner-gated replacement of llama.cpp), ENG-02a (Rust type-level design & typestates), ENG-06 (REL-01 fixture); R4: ENG-R4-01 (full `windows-cuda`/`linux-cuda` builds) | `github.com/bajor/unpolar-inference` (ENG-06: `github.com/bajor/unpolar`); shared Rust core on existing kernels, pragmatic type-level design (`ENG-02a`), Static Arena + dual-threshold `verify_plan` + `TrackingSystemAlloc` + C/C++ `libmalloc` guard (`ADR-0080`, `ADR-0084`), declarative build configurator with `ggml.patches[]` (`BUILD-01`), independent `tok-bpe-bytelevel` tokenizer with Single Vocab Ownership and 3-tier checks (`TOK-02`), and Apple backend adapters + Linux portability check (`ADR-0074`, `ADR-0084`) |
 | FV (R2 engine; R3 product) | FV-01 to FV-03 (R2 engine); FV-04 (R3 product) | `github.com/bajor/unpolar-inference` (`FV-01`..`FV-03`, with `unpolar-performance` TCB split), `github.com/bajor/unpolar` (`FV-04`); Static Arena `verify_plan`, `TrackingSystemAlloc` + C/C++ `libmalloc` guard, `contract/hardware-tcb.yaml` + blocking `TCB-01`, correctness-first full `Kani`/`Miri`/`cargo-fuzz` (`FORM-02`), 3-model `TLA+` (`FORM-01`), and anti-drift skills (`ADR-0080`, `ADR-0084`) |
@@ -269,10 +268,10 @@ R2 (Engine-first, before DSS June 2027 -- unblocked from BYOM-01, ADR-0084):
            +--> [BYOM-06] (waits BYOM-02; gates BYOM-05)
            +--> [FV-04] (waits BYOM-04)
            +--> [ANE-01], imported sites (080..082a)
+        [BMB-R2-01] --> [BMB-R3-01] (Bombadil Safari check again, nothing waits)
 
 R4 (open model tuning and full CUDA builds, after R3 ships):
 [ENG-04] + [ENG-05] --> [ENG-R4-01] (full windows-cuda / linux-cuda builds)
-[BMB-R2-01] --> [BMB-R4-01] (Bombadil Safari check again, nothing waits)
 [066b..078d] (training repository) --> [L0-01]..[L0-09] --> [L1-01]..[L1-05]
                                             |
                                             v
@@ -333,12 +332,13 @@ removes the dead code R1 left, before the engine work of track ENG begins.
 
 - [ARCH-SYNC-R2-01 Add `verify-engine-arch-sync` skill synchronizing engine architecture to `unpolar-performance`](tasks/ARCH-SYNC-R2-01-engine-architecture-sync-skill.md)
 
-### BMB. Bombadil Safari check and test plan (start of R2 and of R4)
+### BMB. Bombadil Safari check and test plan (start of R2 and of R3)
 
-**[user requirement, 2026-12-22 UTC]** At the start of R2, check whether
+**[user requirement, 2026-12-22 UTC; moved recheck to R3 2026-12-24 UTC]** At the start of R2, check whether
 [Bombadil](https://github.com/antithesishq/bombadil), a property-based
 testing tool for web UIs, drives Safari, and if it does, plan its tests where
-they find bugs the existing tests miss. Repeat the check at the start of R4.
+they find bugs the existing tests miss. Repeat the check at the start of R3
+when imported site documents (`080`–`082a`) begin.
 On 2026-12-22 Bombadil `v0.9.0` drives Chromium and, experimentally, Firefox
 and Ladybird
 ([WebDriver BiDi page](https://antithesishq.github.io/bombadil/browser/4.4-running-with-webdriver-bidi.html)),
@@ -346,7 +346,7 @@ and its full manual has no match for `Safari`, `WebKit` or `safaridriver`
 ([plain-text export](https://antithesishq.github.io/bombadil/browser/bombadil-manual.txt)) **[verified]**.
 
 - [BMB-R2-01 Check Bombadil's Safari support and plan its tests where they fit](tasks/BMB-R2-01-bombadil-safari-check-and-test-plan.md)
-- [BMB-R4-01 Check Bombadil's Safari support again and plan its R4 tests](tasks/BMB-R4-01-bombadil-safari-recheck-and-test-plan.md) (R4)
+- [BMB-R3-01 Check Bombadil's Safari support again and plan its R3 tests](tasks/BMB-R3-01-bombadil-safari-recheck-and-test-plan.md) (R3)
 
 ### ENG. Modular Rust core, pluggable backend adapters, single-ownership tokenizer and build configurator (R2 Free; CUDA in R4)
 
