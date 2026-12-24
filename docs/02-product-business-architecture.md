@@ -137,11 +137,13 @@ openly licensed public datasets with its public training framework and
 publishes every release with what is needed to repeat it; the user downloads
 a release file, imports it and chooses in the app which model each device
 runs ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
-From R2 (after R1 and before the June 2027 talk), any user can also plug in
-**any custom model** (not only `basal`) on iOS/iPadOS and macOS provided it
-passes the device, memory, file-size, context, latency, safety and
-decision-contract criteria of
-[section 36](36-custom-model-verification-and-import.md) (gated by the hard
+From R3 (after `BYOM-01` closes and `ENG-05` replaces llama.cpp; scheduled after
+the June 2027 talk, or earlier if R2 finishes ahead of schedule per
+[ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)), any user can
+also plug in **any custom dense model** (not only `basal`) on iOS/iPadOS and
+macOS provided it passes the device, memory, file-size, context, latency, safety
+and decision-contract criteria of
+[section 36](36-custom-model-verification-and-import.md) (gated by the hard R3
 pre-implementation design blocker
 [BYOM-01](r2-delivery/tasks/BYOM-01-custom-model-verification-architecture.md));
 [ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md)
@@ -234,8 +236,8 @@ Safari returns to the foreground **[amended 2026-11-14, accepted by the
 owner: the app cannot push to the extension]**. Design: [section 6](06-plugin-architecture.md#choosing-sites).
 
 **[user requirement, 2026-11-25; deferred to R2, 2026-12-06,
-[ADR-0055](adr/0055-inference-only-until-dss-2027.md); R2 before the talk,
-2026-12-17]** Besides the sites
+[ADR-0055](adr/0055-inference-only-until-dss-2027.md); moved to R3, 2026-12-24,
+[ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)]** Besides the sites
 unpolar ships a plugin for, the user can add a site themselves. unpolar shows a link to where site
 filters are published; the user copies the text and pastes it into the app,
 which checks that it meets the format and keeps it. The import is named by the
@@ -277,10 +279,10 @@ Acceptance criteria for the extension and the app:
 
 ### Settings on every device
 
-**Deferred to R2, 2026-12-06**
-([ADR-0055](adr/0055-inference-only-until-dss-2027.md)): R1 keeps each
-device's sites and filters on that device. Filters stay on their device
-in R2 and later releases too ([ADR-0056](adr/0056-filters-stay-on-their-device.md)).
+**No sync in any release ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)):**
+R1 keeps each device's sites and filters on that device. Filters and settings
+stay on their device in R2, R3, and R4 too
+([ADR-0056](adr/0056-filters-stay-on-their-device.md)).
 
 **[user requirement, 2026-12-07; extended 2026-12-09; amended 2026-12-11 and
 2026-12-21]** Sites, filters, settings and model choices stay on each device.
@@ -376,7 +378,7 @@ any ID below.
 | REQ-PREMIUM-SAME-TOOLS | **Withdrawn** ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)): Premium training with the public framework. No release delivers it; the ID stays defined only so that earlier records resolve, and no test or current document may cite it as a requirement. |
 | REQ-OPEN-TRAINING | From R4, the project trains models only on openly licensed public datasets approved in the [register](14-licensing-strategy.md#commercial-use-register), only with the public framework `github.com/bajor/unpolar-post-training` at a published tag, and never on a user's data. Every release it publishes carries the framework tag, the recipe and constants, the dataset revisions and digests, the run report, the measurement record, a datasheet and a model card, so anyone can repeat the run; a release missing one of them is not published ([section 8.8](08-ml-architecture.md#88-open-model-tuning-on-public-datasets), [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)). |
 | REQ-PREMIUM-MODEL-HISTORY | **Withdrawn** ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)): The history of models Premium delivered to a user. No release delivers it; the ID stays defined only so that earlier records resolve, and no test or current document may cite it as a requirement. |
-| REQ-USER-MODELS | In R3 (after the hard R3 design blocker `BYOM-01` closes, [ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md), [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)), any user can import **any custom dense model** (basal-derived or non-basal) they trained or obtained outside unpolar, without payment, an account or approval from us. The Mac model and iPhone/iPad model are independent choices. Each import passes the multi-layer qualification and admission contract published by `unpolar-inference` and specified in [section 36](36-custom-model-verification-and-import.md): file caps (`<= 600 MB` iOS / `<= 900 MB` macOS), hard handler peak memory (`<= 130 MB` iOS / `<= 730 MB` macOS), read-only `mmap` with no `mlock`/repacking, zero executable code (App Review 2.5.2), context and `PromptFitPort` compliance, declarative decision-contract conformance, numerical validity, latency and crash-safe on-device probing, manifest integrity, explicit provenance disclosure, and a dense architecture: a mixture-of-experts (MoE) model is refused ([ADR-0082](adr/0082-dense-models-only-no-moe.md)). No producer, fork or report widens admission. Project-signed releases retain Ed25519 signature verification (`MODEL-06`); user-imported external models require explicit user confirmation and carry an explicit provenance badge ([section 30](30-inference-placement.md), [section 36](36-custom-model-verification-and-import.md)). |
+| REQ-USER-MODELS | In R3 (after the hard R3 design blocker `BYOM-01` closes, [ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md), [ADR-0084](adr/0084-r2-engine-first-type-design-and-hardening.md)), any user can import **any custom dense model** (basal-derived or non-basal) they trained or obtained outside unpolar, without payment, an account or approval from us. The Mac model and iPhone/iPad model are independent choices. Each import passes the multi-layer qualification and admission contract published by `unpolar-inference` and specified in [section 36](36-custom-model-verification-and-import.md): file caps (`<= 572 MiB` iOS / `<= 858 MiB` macOS), hard handler peak memory (`<= 124 MiB` iOS / `<= 730 MiB` macOS, [ADR-0072](adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md)), read-only `mmap` with no `mlock`/repacking, zero executable code (App Review 2.5.2), context and `PromptFitPort` compliance, declarative decision-contract conformance, numerical validity, latency and crash-safe on-device probing, manifest integrity, explicit provenance disclosure, and a dense architecture: a mixture-of-experts (MoE) model is refused ([ADR-0082](adr/0082-dense-models-only-no-moe.md)). No producer, fork or report widens admission. Project-signed releases retain Ed25519 signature verification (`MODEL-06`); user-imported external models require explicit user confirmation and carry an explicit provenance badge ([section 30](30-inference-placement.md), [section 36](36-custom-model-verification-and-import.md)). |
 
 ## 2.1 One free product
 

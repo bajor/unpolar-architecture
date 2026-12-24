@@ -665,7 +665,7 @@ cannot be constructed.
 |---|---|---|---|
 | Timeout | 5 s | 3 to 30 s, in 1 s steps **[design choice]** | Latest time to start work on a sighting |
 | Window | 10 posts | 1 **[design choice]** to 10 | How many posts below the viewport may get work after the visible posts: the nearest 3, or N if smaller, right after them, the rest only while the engine is idle |
-| Cache size | 2,000 entries **[design choice]** | 100 to 10,000 **[design choice]**, and never over 2.0 MB | How many asked questions the handler remembers |
+| Cache size | 2,000 entries **[design choice]** | 100 to 10,000 **[design choice]**, and never over 2.0 MiB | How many asked questions the handler remembers |
 
 1. **Eligible sightings [user requirement, 2026-12-09].** The active page's
    eligible posts are its visible posts and the next N posts below the
@@ -784,7 +784,7 @@ cannot be constructed.
    or below it, and whether or not its reply is still presented
    **[user requirement, 2026-12-09]**. A hit moves its entry to the front; a
    new entry goes to the front, and when the list holds the user's size, or
-   its own count of key, value and per-entry bytes would pass the 2.0 MB of
+   its own count of key, value and per-entry bytes would pass the 2.0 MiB of
    ledger entry `result-cache`, entries leave from the back. Lowering the
    size evicts from the back at once. The governor still drops the whole
    cache under the memory-headroom signal of 29.9. A PERF-01 case with a

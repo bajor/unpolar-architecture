@@ -8,8 +8,8 @@ week: "T15, 2027-03-15"
 ---
 # O11. Try a smaller recurrent state and KV cache against the drift budget
 
-**Question.** Can the 40.4 MB recurrent state in F16, or the 12.6 MB KV cache
-in 8 bits, stay within 0.01 of the stock engine, and what do they free?
+**Question.** Can the `38.54 MiB` recurrent state in F16, or the `12.00 MiB` KV
+cache in 8 bits, stay within 0.01 of the stock engine, and what do they free?
 
 ## Read first
 
@@ -19,7 +19,7 @@ in 8 bits, stay within 0.01 of the stock engine, and what do they free?
 
 ## Predict
 
-The MB each change frees and the largest probability difference you expect,
+The MiB each change frees and the largest probability difference you expect,
 against the 0.01 budget.
 
 ## Deliver

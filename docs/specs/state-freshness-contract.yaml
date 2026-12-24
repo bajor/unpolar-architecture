@@ -15,7 +15,7 @@ contract_meta:
     - filterRevision
     - decisionSettingsRevision
     - modelGeneration
-  deferred_r2_revision_components:
+  deferred_r3_revision_components:
     - importedSiteRevision
   authoritative_store: "App Group container (Sensitive/)"
   prose_homes:
@@ -264,10 +264,10 @@ safari_assumptions_for_023:
     observation_ref: null
     fallback_if_refuted: "Apply the pre-specified section 30.2 fallback: JS background local warmingUp flag for display-only Paused(warmingUp) popup responses, ~3 s synchronous iPadOS Warmup cap without closing NSExtensionContext mid-load, and single-decode early deferred replies on ItemBatch bounding control-message delay to at most one decode."
 
-deferred_r2_safari_assumptions:
-  - id: r2-optional-host-permissions
-    assumption: "optional_host_permissions with permissions.request for imported site documents (forbidden in R1 by ADR-0064 decision 12; deferred to R2)."
-    status: deferred_r2
-  - id: r2-register-content-scripts-persistence
-    assumption: "Content scripts registered with scripting.registerContentScripts stay registered after Safari restarts (imported sites; deferred to R2)."
-    status: deferred_r2
+deferred_r3_safari_assumptions:
+  - id: r3-optional-host-permissions
+    assumption: "optional_host_permissions with permissions.request for imported site documents (forbidden in R1/R2 by ADR-0064 decision 12 and ADR-0084; deferred to R3)."
+    status: deferred_r3
+  - id: r3-register-content-scripts-persistence
+    assumption: "Content scripts registered with scripting.registerContentScripts stay registered after Safari restarts (imported sites; deferred to R3 per ADR-0084)."
+    status: deferred_r3

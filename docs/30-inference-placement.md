@@ -411,7 +411,7 @@ variables **[verified, the pinned `ggml-metal-device.m`]**. Whether that
 wires the 812 MB of file pages, which is why MLX was rejected for admitted
 8 GB Macs (30.4), is **[assumption]** until sandboxed `.appex` probe `069p`
 (run after `017a` verifies `floor-mac` signing and Safari readiness) and the wired-memory row of the 30.4 checks measure it; if wired delta exceeds
-the `285.5 MB` steady ledger budget, `069` applies the deterministic build-time
+the `272.29 MiB` (`285,514,824 B`) steady ledger budget, `069` applies the deterministic build-time
 `ggml-metal-device.m` residency-set opt-out patch/flag. The Metal build still contains the CPU and BLAS
 backends, so an empty or missing device list would put every layer on the CPU
 inside the shipping build. `BasalRuntime` therefore looks up the Metal device

@@ -24,7 +24,7 @@ maintainer approval (`required_reviewers = owner`) on GitHub Environment
 ## Read first
 
 - [R2 delivery README](../README.md)
-- [BYOM-01](BYOM-01-custom-model-verification-architecture.md) (hard R2 pre-implementation blocker)
+- [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md) (R2 unblocked from R3 `BYOM-01`)
 - [Protected paths](../../20-enforcement.md#204-protected-paths)
 - [GitHub Actions automation](../../24-github-actions-automation.md#244-protected-path-gate)
 - [ADR-0070](../../adr/0070-github-hosting-and-github-actions-cicd.md)
@@ -36,8 +36,9 @@ maintainer approval (`required_reviewers = owner`) on GitHub Environment
    - `github.com/bajor/unpolar`
    - `github.com/bajor/unpolar-inference`
    - `github.com/bajor/unpolar-sites`
-   - `github.com/bajor/unpolar-training` (once created, or verify it is created
-     with `required_reviewers = owner` from day one).
+   - `github.com/bajor/unpolar-post-training` (created in late R1 `071c` per
+     [ADR-0077](../../adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md);
+     verify `required_reviewers = owner` is active).
 2. Verify via GitHub API (`gh api repos/bajor/<repo>/environments/protected-paths`)
    that `protection_rules` lists `type: "required_reviewers"` with `bajor` on
    each repository above.

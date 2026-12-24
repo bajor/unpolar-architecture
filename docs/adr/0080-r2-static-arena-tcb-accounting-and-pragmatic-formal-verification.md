@@ -44,7 +44,7 @@ memory creep, or decision drift:
    covers only two Swift product state machines.**
    It does not yet guard the new R2 Rust `unsafe` surface (`unpolar-ffi`
    `extern "C"` C ABI, `BoundedArenaBackend` pointer slicing, `.uvocab` v1
-   read-only `mmap` parsing, GGUF `SEC-02` integer bounds) or the new R2
+   read-only `mmap` parsing, GGUF `MODEL-06` integer bounds) or the new R2/R3
    concurrent/crash protocols (`OnDeviceQualificationProbe` Jetsam `SIGKILL`
    recovery in `BYOM-03`, and KV/GDN session state isolation under `cancel` in
    `DTI-02`).
@@ -122,7 +122,7 @@ this ADR adds zero R1 cards, zero R1 gates, and zero changes to R1 Swift
      and aligned), `unpolar-ffi` (`null`, `len = 0`, `len > isize::MAX`, OOM
      error codes, zero panic/unwind), `.uvocab` v1 header/offset parsing and
      open-addressed `piece_hash_table` termination (`occupied < capacity = 2^k`),
-     streaming compiler `<= 16 MiB` buffer state bounds, and GGUF `SEC-02`
+     streaming compiler `<= 16 MiB` buffer state bounds, and GGUF `MODEL-06`
      archive/tensor overflow checks.
    - **`Miri`** runs unit and property suites over `unpolar-core`,
      `unpolar-admission`, `unpolar-tokenizer`, and the Rust side of `unpolar-ffi`
@@ -186,15 +186,15 @@ this ADR adds zero R1 cards, zero R1 gates, and zero changes to R1 Swift
   rejected by owner decision (2026-12-21 UTC) in favor of the leaner 4-card
   Rust + `Kani`/`Miri` + `TLA+` + `TCB-01` core (`FV-01`..`FV-04`) to keep
   toolchain count and review burden minimal.
-- **Blocking every routine PR on full-bound solvers:** heavy unwind bounds,
-  extended fuzz runs, and full TLC exploration belong in Nightly (`N`) and
-  release (`R`), while PR Stage `B` keeps a `<= 3 min` fast `Kani` + `Miri`
-  subset so optimization iteration stays fast.
+- **Blocking every routine PR on full-bound solvers (superseded by
+  [ADR-0084](0084-r2-engine-first-type-design-and-hardening.md) Decision 4):**
+  originally this ADR kept a `<= 3 min` fast `Kani` + `Miri` subset on PR Stage
+  `B`, which ADR-0084 removed in favor of correctness-first engine CI.
 - **Formally verifying upstream `ggml` kernels or statistical ML quality:**
   upstream kernels are outside our codebase (`ADR-0075`) and model answer
-  quality is statistical; numerical parity (`MODEL-05 <= 0.01`), bit
-  repeatability (`DEC-03`), and device-pool matrices (`PERF-13`) remain the
-  right guards there.
+  quality is statistical; numerical parity (`MODEL-05 <= 0.01`) and device-pool
+  matrices (`PERF-13`) remain the right guards there (`DEC-03` was later
+  withdrawn by [ADR-0083](0083-withdraw-deterministic-inference.md)).
 
 ## Consequences and verification
 

@@ -292,7 +292,7 @@ excluded_r2_and_premium_obligations:
     target_track: R3-free-models
     r1_tasks: []
     r1_gates: []
-    future_gates: [MODEL-06, MODEL-07, MODEL-09]
+    future_gates: [MODEL-06, MODEL-07]
   - req_id: REQ-FREE
     portion: R3 free additions
     category: model_import

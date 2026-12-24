@@ -1,8 +1,8 @@
 ---
 id: "066b"
 trail: I
-repository: github.com/bajor/unpolar-training
-depends_on: ["066a-bdd", "BYOM-01"]
+repository: github.com/bajor/unpolar-post-training
+depends_on: ["066a-bdd", "BYOM-01", "BYOM-05"]
 status: Deferred
 release: R4
 ---
