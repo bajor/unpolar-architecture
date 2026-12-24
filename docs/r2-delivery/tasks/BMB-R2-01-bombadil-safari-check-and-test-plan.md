@@ -11,7 +11,7 @@ status: Deferred
 
 **[user requirement, 2026-12-22 UTC; Deferred to start of R2]**
 At the beginning of R2, immediately after `BYOM-01` closes and alongside the
-R2 start gates (`PERF-R2-01`, `POL-R2-01`, `CI-R2-01`), check whether
+R2 start gates (`PERF-R2-01`, `POL-R2-01`, `CI-R2-01`, `DEAD-R2-01`), check whether
 [Bombadil](https://github.com/antithesishq/bombadil) can drive Safari. If it
 can, plan Bombadil tests for the places in this project where they find bugs
 the existing tests do not. If it cannot, record the result and stop;
