@@ -18,37 +18,67 @@ compile-time backend isolation and automated pre- and post-build verification
 
 ## Read first
 
-- [ADR-0074](../../adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md)
+- [ADR-0074](../../adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md) and [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)
 - [ENG-01 spike measurement record](ENG-01-ios-rust-staticlib-and-tokenizer-memory-spike.md)
 - [Declarative build config example](../../specs/engine-build-config.example.yaml)
 - `BUILD-01` and `PERF-08` in the [gate catalog](../../20-enforcement.md#203-gate-catalog)
 
 ## Deliver
 
-1. Create the Cargo workspace in `github.com/bajor/unpolar-inference`:
-   - `crates/unpolar-core` (`#![no_std]` + `extern crate alloc` under `PURE-01`:
-     pure declarative decision contract, prompt rendering, option-logit readout,
-     deterministic execution policy, backend & tokenizer traits; zero `std::` IO/clocks/randomness)
-   - `crates/unpolar-admission` (`#![no_std]` + `extern crate alloc` under
-     `PURE-01`: pure static GGUF/manifest/archive validator, zero IO/clocks/randomness)
-   - `crates/ggml-sys` (**single shared** CMake/FFI build crate for all ggml
-     backends, parameterized by Cargo features `cpu`, `accelerate`, `metal`,
-     `cuda` so co-enabled backends like Metal+CPU or CUDA+CPU compile ggml once
-     with zero duplicate `ggml_*` linker symbols; the profile backend entry
-     `backend-ggml-cpu-accelerate` maps explicitly to `crates/backend-ggml-cpu`
-     with `crates/ggml-sys` features `cpu` + `accelerate`, compiling CMake with
-     `GGML_BLAS=ON` and `GGML_BLAS_VENDOR=Apple`)
-   - `crates/unpolar-ffi` (`staticlib`/`cdylib` flat `extern "C"` C ABI +
-     `cbindgen` header, `panic = "abort"`, `TrackingSystemAlloc` over
-     `std::alloc::System` on iOS enforcing `0 B` Rust heap alloc during
-     `eval_item` per [ADR-0080](../../adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md),
-     zero-panic lints, fallible `try_reserve` -> `UNPOLAR_ERR_OOM`, no heap
-     allocation on error formatting, and mandatory C++ `try/catch` shims so zero
-     C++ exceptions unwind across FFI)
-   - `xtask/` (declarative build configurator CLI: `cargo xtask check-config`
-     also validating `static_arena_and_formal_policy` and
-     `contract/hardware-tcb.yaml` schema, `cargo xtask build --config <profile>`,
-     `cargo xtask verify-artifact`).
+1. Create the Cargo workspace in `github.com/bajor/unpolar-inference` with
+   workspace-wide strict lints (`[workspace.lints]`: `#![forbid(unsafe_code)]`
+   on `unpolar-core` and `unpolar-admission`; `#![deny(unsafe_op_in_unsafe_fn,
+   clippy::undocumented_unsafe_blocks)]` on FFI/backend crates; non-test
+   `#![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic,
+   clippy::indexing_slicing, clippy::arithmetic_side_effects,
+   clippy::cast_possible_truncation, clippy::cast_sign_loss,
+   clippy::cast_possible_wrap)]`; `#[must_use]` on proof tokens and FFI
+   status returns; [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)):
+   - `crates/unpolar-core` (`#![no_std]` + `extern crate alloc` +
+     `#![forbid(unsafe_code)]` under `PURE-01`: backend-agnostic
+     `ModelExecutor` trait, `EngineSession<'a, E: ModelExecutor, S>`,
+     `ModelFamily` / `DecisionContract` / `TokenizerEngine` internal seams
+     [R2 implements `Qwen35Hybrid`, `BasalFormat2`, `tok-bpe-bytelevel` only],
+     pure `plan_validator::verify_arena_layout` mechanism with
+     profile-parameterized `min_align_bytes`, zero-cost `TelemetrySink` trait,
+     prompt rendering, and option-logit readout; zero `ggml` types and zero
+     `std::` IO/clocks/randomness)
+   - `crates/unpolar-admission` (`#![no_std]` + `extern crate alloc` +
+     `#![forbid(unsafe_code)]` under `PURE-01`: pure static GGUF/manifest/
+     archive validator producing `AdmittedModel` and `verify_profile_policy`
+     owning `124/115 MiB` tiering, `artifact_cap_bytes`, `PromptFit`, and
+     backend flags; zero IO/clocks/randomness)
+   - `crates/unpolar-ggml-runtime` (owns GGUF v3 `mmap` weight loader,
+     `BoundedArenaBackend` two-domain Static Arena [Steady State Arena +
+     once-reserved frozen `ggml_backend_sched_reserve` Compute Scratch], and
+     Qwen3.5 hybrid forward graph implementing `ModelExecutor` over `backend-ggml-*`,
+     keeping `ggml-sys` out of `unpolar-core` and `unpolar-ffi`; [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md))
+   - `crates/ggml-sys` (**single shared** CMake/FFI build crate pinned to the
+     `ggml/` subtree of pinned `ggml-org/llama.cpp`, parameterized by Cargo
+     features `cpu`, `accelerate`, `metal`, `cuda` so co-enabled backends like
+     Metal+CPU or CUDA+CPU compile ggml once with zero duplicate `ggml_*`
+     linker symbols; `accelerate` enables `GGML_BLAS=ON` +
+     `GGML_BLAS_VENDOR=Apple`; `metal` mandates `GGML_METAL_EMBED_LIBRARY=ON`
+     and `GGML_METAL_SHADER_DEBUG=OFF`; `GGML_NATIVE=OFF` with baseline
+     `armv8.2-a+dotprod` and runtime `i8mm`/`sme` dispatch)
+   - `crates/unpolar-ffi` (thin, backend-agnostic `staticlib`/`cdylib`
+     versioned `extern "C"` C ABI + `cbindgen` header checked by `cargo xtask
+     check-ffi-header`, `unpolar_abi_version() -> u32`, `struct_size`,
+     `unpolar_capabilities()`, `UnpolarByteSource` [`PathUtf8` | `PosixFd` |
+     `Win32Handle` | `MappedSlice`], separate opaque structs
+     `UnpolarTokenizer*` / `UnpolarEngine*` / `UnpolarSession*`, raw `u32`
+     input wrappers validated via `TryFrom`, closed `UnpolarStatus` enum,
+     caller-provided `(char* err_buf, size_t err_buf_len)` with zero shared
+     static error buffers, optional `const atomic_bool* cancel_flag`, Rust
+     `const { assert!(size_of/align_of/offset_of) }` + C `_Static_assert`,
+     `panic = "abort"`, feature-gated `global-tracking-alloc`
+     `TrackingSystemAlloc` scoped per-thread [hard-fail in tests/`bench/`/
+     `TCB-01`; true fail-open + diagnostic counter in production release builds],
+     fallible `try_reserve` -> `UNPOLAR_ERR_OOM`, and mandatory C++ `try/catch`
+     shims; zero Apple/Safari/XPC/App-Group concepts)
+   - `xtask/` (declarative build configurator CLI: `cargo xtask check-config`,
+     `cargo xtask check-ffi-header`, `cargo xtask build --config <profile>`,
+     `cargo xtask assemble-xcframework`, `cargo xtask verify-artifact`).
 2. Implement `BUILD-01` configuration and linkage verification in `xtask`:
    - **Pre-compile fail-fast checks:** reject illegal platform/backend combos
      (e.g., `ios-decision` + `backend-ggml-metal` or `backend-ggml-cuda`),
@@ -58,26 +88,42 @@ compile-time backend isolation and automated pre- and post-build verification
      `rust_ios_embedded_profile` forbidden-crate checks (`cargo tree` must
      contain zero `tokio`, `rayon`, `jemallocator`, `mimalloc` on iOS), enforce
      `single_vocab_ownership: true`, and validate schema fields.
-   - **Compile-time isolation:** invoke `cargo build --release --no-default-features`
-     with only the configured backend and tokenizer features for the profile's
-     target triples.
-   - **Post-build linkage audit:** on Apple targets, merge `libunpolar_ffi.a` +
-     `libggml*.a` via `libtool -static` with explicit `libc++` linkage into a
-     checksum-pinned `UnpolarEngine.xcframework` (`.binaryTarget(url:, checksum:)`
-     per [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)
-     and [ADR-0074](../../adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md));
-     run `nm` on static `.a` slices and unstripped test-linked images against
-     `forbidden_links` (must be absent) and `required_symbols` (defined `T`
-     symbols that must be present — on every Apple profile with
-     `backend-ggml-cpu-accelerate`, `nm` MUST confirm `ggml_backend_blas_init`
-     so CMake cannot silently drop `ggml-blas`, without requiring stripped
-     Release `.appex`/`.app`/XPC binaries to retain global symbols), and run
-     `otool -L` (Apple linked Mach-O images: CLI binaries such as
-     `macos-cpu-ref`, a test-linked image for static `xcframework` slices, and
-     final `.appex`/`.app`/XPC binaries, matching R1 `PERF-08`), `dumpbin
-     /dependents` (Windows), or `ldd` (Linux) against `forbidden_links` and
-     `required_links` (`Accelerate` on Apple `backend-ggml-cpu-accelerate`
-     profiles), verify zero duplicate `ggml_*`
+   - **Compile-time isolation:** invoke `cargo build -p <pkg> --release
+     --no-default-features` (single-package isolation preventing Cargo
+     workspace feature unification across profiles) with only the configured
+     backend and tokenizer features for the profile's target triples.
+   - **Post-build linkage audit & coexistence isolation (`ADR-0085`):** on
+     Apple targets, merge `libunpolar_ffi.a` + `libggml*.a` via `libtool -static`
+     and assemble `ios-decision` (`ios-arm64`, `ios-arm64-simulator`, zero
+     Metal) + `macos-decision` (`macos-arm64`, Metal embedded via
+     `GGML_METAL_EMBED_LIBRARY=ON`) slices via `cargo xtask assemble-xcframework`
+     into one checksum-pinned `UnpolarEngine.xcframework`
+     (`.binaryTarget(url:, checksum:)` per [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md),
+     [ADR-0074](../../adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md),
+     [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)).
+     Because static `.a` archives carry no `LC_LOAD_DYLIB` commands, declare
+     explicit SwiftPM wrapper `linkerSettings`: `[.linkedLibrary("c++"),
+     .linkedFramework("Accelerate"), .linkedFramework("Foundation"),
+     .linkedFramework("Metal", .when(platforms: [.macOS])),
+     .linkedFramework("MetalKit", .when(platforms: [.macOS]))]` and forbid
+     `link framework "Metal"` in shared modulemaps. During `ENG-02..ENG-05`
+     coexistence with `LlamaRuntime.xcframework`, prevent `ggml_*` `ld64`
+     symbol collisions by hiding internal symbols via
+     `ld -r -exported_symbol _unpolar_*` (running `nm required_symbols` on
+     pre-hidden `libggml*.a` slices) or keeping `UnpolarRustRuntime` in an
+     isolated SwiftPM target whose test/bench executables never link
+     `LlamaRuntime` in the same Mach-O process. Distinguish `forbidden_links`
+     (Mach-O `LC_LOAD_*` framework/dylib names such as `Metal`, `LlamaRuntime`,
+     `libllama`) from `forbidden_symbols` (exact C-API prefixes such as
+     `_llama_model_`, `_llama_decode`, `_ggml_backend_metal_` — never bare
+     `llama`, avoiding false positives on Rust `LlamaBpe`); apply `strip: true`
+     only to final linked Mach-O binaries (never pre-`nm` static `.a` slices).
+     Run `nm` on static `.a` slices and unstripped test-linked images against
+     `forbidden_symbols` and `required_symbols` (`ggml_backend_blas_init` on
+     Apple Accelerate profiles, plus `ggml_backend_metal_init` on
+     `macos-decision`), and run `otool -L` on linked Mach-O images against
+     `forbidden_links` and `required_links` (`Accelerate` on Apple Accelerate
+     profiles, plus `Metal` on `macos-decision`), verify zero duplicate `ggml_*`
      symbols, and write a digest-bound `build-envelope.json` recording profile,
      features, target triple, compiler version, artifact SHA-256, the ggml
      upstream tag and source-tree SHA-256, and any `POL-01`-protected
@@ -86,31 +132,38 @@ compile-time backend isolation and automated pre- and post-build verification
      `verify-artifact` fails any unlisted ggml diff or patch SHA-256 mismatch
      (still forbidding hand-written kernels from scratch per
      [ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
-   - **Pragmatic Rust type-level design (`ENG-02a`, [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)):**
+   - **Pragmatic Rust type-level design (`ENG-02a`, [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md), [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)):**
      `unpolar-core` and `unpolar-admission` expose validated domain newtypes
-     (`Bytes`, `AlignedOffset<const ALIGN: usize>`, `TokenId`, `SeqId`,
-     `FiniteProb`, `VerifiedSha256`), the `UnverifiedPlan -> verify_plan ->
-     VerifiedPlan -> BoundArena<'a>` proof token, `EngineSession<'a, Idle |
-     Prefilled>` with RAII `HotPathGuard`, and ADTs (`Provenance`,
-     `Calibration`), implemented and verified by
-     [ENG-02a](ENG-02a-rust-type-level-design-and-typestates.md) before
-     [FV-02](FV-02-static-arena-verify-plan-zero-alloc-and-ffi-kani.md).
+     (`Bytes(u64)`, `Alignment`, `AlignedOffset`, `TokenId`, `SeqId`, `Logit`,
+     `TempScale`, `FiniteProb`, `VerifiedSha256`, `BoundedTokens`,
+     `VerifiedQuestion`), the integer-only `AdmittedModel -> verify_plan ->
+     PlanAdmission { plan: VerifiedPlan, warnings } -> BoundArena` (owning, no
+     `'a`) witness chain, `EngineSession<'a, E: ModelExecutor, Idle | Prefilled
+     | Dirty>` with `active_lang`, `Drop` cleanup, and `HotPathProof`, and ADTs
+     (`Provenance`, `Calibration`), implemented and verified by
+     [ENG-02a](ENG-02a-rust-type-level-design-and-typestates.md) in parallel
+     with `ENG-03`/`FV-02`.
 3. Update `verify_inference_contract.py` and `tools/lib/source_checks.py` in
    `unpolar-inference` and wrap `UnpolarEngine.xcframework` inside `DecisionKit`
-   as a thin Swift 6 adapter:
+   as a thin Swift 6 adapter using non-copyable RAII handles
+   (`UnpolarEngineHandle: ~Copyable`) inside `actor RustDecisionExecutor`
+   (guaranteeing exclusive `&mut` access and zero UAF/double-free at compile
+   time), immutable `Sendable` `UnpolarTokenizerHandle` for `PromptFitPort`,
+   and exhaustive `switch` over `UnpolarStatus` with `throws(DecisionEngineError)`
+   ([ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)):
    - Extend `check_purity` (`PURE-01`) to scan Rust sources under
-     `crates/unpolar-core` and `crates/unpolar-admission` for `#![no_std]`, zero
-     forbidden `std::` modules (`fs`, `net`, `time`, `env`, `process`, `thread`),
-     and zero impure crates in `Cargo.toml`.
+     `crates/unpolar-core` and `crates/unpolar-admission` for `#![no_std]`,
+     `#![forbid(unsafe_code)]`, zero forbidden `std::` modules (`fs`, `net`,
+     `time`, `env`, `process`, `thread`), and zero impure crates in `Cargo.toml`.
    - Keep `DecisionContract` at `dependencies: []` and allow `ModelAdmission` to
      depend only on `DecisionContract` (plus pure `#![no_std]` Rust admission
      bindings when wired), keeping product `InferencePort` and `DecisionEngine`
      contracts unchanged (`DEP-01`, `PURE-01`).
 4. Extend `verify-dead-code` of
    [DEAD-R2-01](DEAD-R2-01-dead-code-verification-skill.md) to the new crates
-   (gate `DEAD-01`): the `rustc` `dead_code` and `unused` lints as errors,
-   unused Cargo dependencies, and allowlist entries for the `extern "C"`
-   exports of `unpolar-ffi` **[assumption: tool choice unchecked]**.
+   (gate `DEAD-01`): `rustc -D dead_code -D unused`, `cargo-machete` (fast,
+   no nightly required) for unused Cargo dependencies, and allowlist entries
+   for the `extern "C"` exports of `unpolar-ffi`.
 
 ## Verification and acceptance
 
