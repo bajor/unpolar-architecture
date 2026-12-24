@@ -47,7 +47,8 @@ Every behavioral check carries `@task-060`; B2 also carries
 - **B4.** Given the largest accessibility text size, when the agreement,
   Safari setup guide, site settings, filter editor, "Try it", and extension
   popup open, then their text scales without truncation or overlap and every
-  control stays reachable.
+  control stays reachable (subject to the macOS `MacOSX26.5.sdk` clarification
+  in [P11 Deliver item 1](P11-typography-tokens-and-visual-check.md#deliver)).
 - **B5.** Given Polish text and other Unicode content in an item and a filter
   question/answers, when they are shown and announced, then they are rendered
   and read cleanly.
