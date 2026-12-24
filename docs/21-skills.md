@@ -138,8 +138,9 @@ its pre-push anti-drift guards (`verify-r1-boundaries` via `P03e` in `unpolar`;
 `verify-sites-contract` via `036e` in `unpolar-sites`), and the public
 website `github.com/bajor/unpolar-website` adds root `AGENTS.md` + `verify-website-sync`
 in task `061c`. From the start of R2, `unpolar`, `unpolar-inference` and
-`unpolar-sites` each add a pre-push `verify-dead-code` skill that scans the
-whole repository for unreached code and unused dependencies (card
+`unpolar-sites` each hold a pre-push `verify-dead-code` skill that scans the
+whole repository for unreached code and unused dependencies (gate `DEAD-01`,
+card
 [DEAD-R2-01](r2-delivery/tasks/DEAD-R2-01-dead-code-verification-skill.md)).
 Each code repository also holds its own advisory
 `architecture-diagram` skill over its own manifests and `docs/diagrams/`
