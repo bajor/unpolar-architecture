@@ -73,7 +73,9 @@ owner ([ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collectio
      `ModelPreparation` (never in `.appex`), Single Vocab Ownership preventing
      duplicate `llama_vocab` RAM on iOS, and exact Tier 1 (structural/tensor/
      pre-tokenizer/single-token codes), Tier 2 (canonical SHA-256 binding) and
-     Tier 3 (golden-vector + semantic sanity probe) rejection rules.
+     Tier 3 (golden-vector + semantic sanity probe) rejection rules, and the
+     initial closed list of supported tokenizer variants with their golden
+     vectors (`TOK-02` clause 6, [gate catalog](../../20-enforcement.md#203-gate-catalog)).
    - **Admitted runtime scope:** explicit owner decision on admitted pluggable
      backend adapters per target profile (`ios-decision`: CPU+Accelerate and
      optional Core ML/ANE; `macos-decision`: Metal; `windows-cuda`/`linux-cuda`:
