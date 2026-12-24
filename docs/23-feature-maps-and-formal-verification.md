@@ -60,21 +60,28 @@ records its bounds and fails on timeout, zero explored states, or a stale
 Swift/Rust transition (`PROP-01`): the model checks the interleavings, the
 property test checks the code.
 
-2. **`FORM-02` (`Kani` + `Miri` + `cargo-fuzz` corpus in `unpolar-inference`, cards `FV-02`, `FV-03`):**
-   verifies the Rust engine's pure plan validator (`verify_plan`), thin `unsafe`
-   shell (`BoundedArenaBackend` `arena_ptr + offset` pointer bounds and
+2. **`FORM-02` (`Kani` + `Miri` + `cargo-fuzz` corpus in `unpolar-inference`, cards `ENG-02a`, `FV-02`, `FV-03`):**
+   verifies the Rust engine's pure dual-threshold plan validator (`verify_plan`),
+   pragmatic type-level design (`ENG-02a` `trybuild` compile-fail tests), thin
+   `unsafe` shell (`BoundedArenaBackend` `arena_ptr + offset` pointer bounds and
    alignment, `unpolar-ffi` `extern "C"` null/length/OOM contracts,
    `TrackingSystemAlloc` `0 B` hot-path allocation guard), `.uvocab` v1 `mmap`
    parser and open-addressed `piece_hash_table` termination (`occupied < capacity`),
    `<= 16 MiB` streaming compiler state bounds, and GGUF/archive `MODEL-06`
-   integer-overflow checks directly on real Rust code (`<= 3 min` fast PR subset in Stage `B`;
-   full unwind bounds and committed `cargo-fuzz` corpus in Nightly/release).
+   integer-overflow checks directly on real Rust code. Optimizing strictly for
+   correctness ([ADR-0084](adr/0084-r2a-engine-first-type-design-and-hardening.md)),
+   `cargo xtask check-formal` runs full Kani unwind bounds, Miri, and the
+   committed `cargo-fuzz` corpus on PR Stage `B`, Nightly, and release without
+   artificial `<= 3 min` / `<= 20 min` CI time throttling.
    Every `kani::assume(...)` must cite an explicit contract invariant (`LINT-01`,
    `POL-01`).
 
-3. **`TCB-01` (blocking hardware TCB residual calibration, cards `FV-03`, `PERF-R2-02`):**
+3. **`TCB-01` (blocking hardware TCB residual calibration + C/C++ `libmalloc` guard, cards `FV-03`, `PERF-R2-02`):**
    connects static Arena bounds to physical hardware by checking
-   `measured_residual_mib = engine_peak_mib - certified_arena_mib <= total_tcb_mib`
+   `measured_residual_mib = engine_peak_mib - certified_arena_mib <= total_tcb_mib`,
+   `0 B` Rust hot-path allocations (`TrackingSystemAlloc`), default `libmalloc`
+   zone `malloc_zone_statistics`, and `ledger_phys_footprint` delta `<= 16 KiB`
+   between iteration 10 and iteration 100 of `eval_item` ([ADR-0084](adr/0084-r2a-engine-first-type-design-and-hardening.md))
    against protected [`contract/hardware-tcb.yaml`](specs/hardware-tcb.example.yaml)
    on every `floor-mobile` and `floor-mac` run in `PERF-11` and `PERF-13`.
 

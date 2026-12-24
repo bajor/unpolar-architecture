@@ -32,6 +32,17 @@ pure decisions from effect interpretation, consistent with suitable ideas in
 [Alexander Granin's functional design materials](https://github.com/graninas/Functional-Design-and-Architecture).
 This is a scoped design choice, not adoption of a free-monad framework or a claim
 that advanced type machinery is required in Swift, TypeScript or Python.
+In R2a ([ADR-0084](adr/0084-r2a-engine-first-type-design-and-hardening.md),
+card [ENG-02a](r2-delivery/tasks/ENG-02a-rust-type-level-design-and-typestates.md)),
+the same pragmatic type-level discipline applies to the `#![no_std]` Rust
+inference crates (`unpolar-core`, `unpolar-admission`): validated domain
+newtypes (`Bytes`, `AlignedOffset<const ALIGN: usize>`, `TokenId`, `SeqId`,
+`FiniteProb`, `VerifiedSha256`) with zero raw `u64`/`usize` in public
+signatures, the `UnverifiedPlan -> verify_plan -> VerifiedPlan -> BoundArena<'a>`
+proof-token typestate, the `EngineSession<'a, Idle | Prefilled>` session-isolation
+typestate paired with RAII `HotPathGuard`, and sum types (`Provenance`,
+`Calibration`) plus Cargo-feature backend isolation instead of `bool` flags
+(while avoiding `const generic` tensor dimensions `[B, H, D]`).
 
 ## Common contract vocabulary
 

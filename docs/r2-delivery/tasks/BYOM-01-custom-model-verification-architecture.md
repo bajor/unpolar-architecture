@@ -10,12 +10,17 @@ release: R2
 ---
 # BYOM-01. Complete and approve the custom-model (non-basal) verification and import architecture
 
-**[user requirement, 2026-12-11 UTC]** **HARD PRE-IMPLEMENTATION BLOCKER FOR R2.**
-No R2 implementation card (`BYOM-02`+, `ENG-01`+) and no R3 card
-(`L0-01`+)
-may start until this design card is completed and explicitly approved by the
-owner ([ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collection-export.md),
+**[user requirement, 2026-12-11 UTC; amended 2026-12-24 by ADR-0084]** **HARD PRE-IMPLEMENTATION BLOCKER FOR R2b (BYOM, Core ML ANE, imported sites).**
+No R2b implementation card (`BYOM-02`..`BYOM-06`, `ANE-01`, `FV-04`, `080`..`082a`)
+and no R3 card (`L0-01`+) may start until this design card is completed and
+explicitly approved by the owner ([ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collection-export.md),
+[ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md),
 [section 36](../../36-custom-model-verification-and-import.md)).
+Per [ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md),
+**R2a engine-first cards** (`PERF-R2-01`, `POL-R2-01`, `CI-R2-01`, `DEAD-R2-01`,
+`ARCH-SYNC-R2-01`, `ENG-01`..`ENG-06`, `ENG-02a`, `FV-01`..`FV-03`,
+`PERF-R2-02`) do **not** wait for `BYOM-01` and start immediately after R1
+releases (`065-bdd`).
 
 ## Read first
 
@@ -127,5 +132,8 @@ owner ([ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collectio
 
 ## Stop conditions
 
-Do not begin implementing `BYOM-02`+, `ENG-01`+ or `L0-01`+ while
-any section 36.4 decision remains open or unapproved by the owner.
+Do not begin implementing `BYOM-02`..`BYOM-06`, `ANE-01`, `FV-04`, `080`..`082a`,
+or `L0-01`+ while any section 36.4 decision remains open or unapproved by the
+owner. R2a engine-first cards (`ENG-01`+, `FV-01`..`FV-03`, `PERF-R2-01/02`)
+are unblocked from `BYOM-01` per
+[ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md).

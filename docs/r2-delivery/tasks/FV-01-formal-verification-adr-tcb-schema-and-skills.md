@@ -37,9 +37,13 @@ interactive theorem-prover overhead
    as protected paths (`POL-01`, section 20.8), with `BUDGET-03` citation
    validation.
 3. Pin the `Kani`, `Miri`, and `cargo-fuzz` toolchains and add the
-   `cargo xtask check-formal` (`--fast` `<= 3 min` PR Stage `B`; `--full`
-   `<= 20 min` Nightly/release) workflow scaffolding plus `LINT-01` checking
-   that every `kani::assume(...)` cites an explicit contract invariant.
+   `cargo xtask check-formal` workflow scaffolding optimizing strictly for
+   correctness (running full `Kani` unwind bounds, `Miri`, and the committed
+   deterministic `cargo-fuzz` corpus on PR Stage `B`, Nightly, and release
+   without artificial `<= 3 min` / `<= 20 min` CI time throttling per
+   [ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md))
+   plus `LINT-01` checking that every `kani::assume(...)` cites an explicit
+   contract invariant.
 
 ## Verification and acceptance
 

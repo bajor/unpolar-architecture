@@ -4,15 +4,18 @@ status: Draft — R2 Pre-Implementation Blocker (BYOM-01)
 ---
 # 36. Custom model verification and import (R2 BYOM)
 
-**[user requirement, 2026-12-11 UTC; design choice where marked]**
-**Hard R2 pre-implementation blocker:** this document defines the high-level
+**[user requirement, 2026-12-11 UTC; amended 2026-12-24 by ADR-0084; design choice where marked]**
+**Hard R2b pre-implementation blocker:** this document defines the high-level
 architecture, qualification criteria and open design work for plugging
-**arbitrary non-basal models** into `unpolar` in R2
-([ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md)).
+**arbitrary non-basal models** into `unpolar` in R2b
+([ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md),
+[ADR-0084](adr/0084-r2a-engine-first-type-design-and-hardening.md)).
 It is intentionally incomplete at the detailed-protocol level and **must be
 finished and approved by the owner in
 [BYOM-01](r2-delivery/tasks/BYOM-01-custom-model-verification-architecture.md)
-before any R2 implementation card begins**.
+before any R2b BYOM/ANE/imported-sites card begins** (R2a engine-first cards
+`ENG-01`..`ENG-06`, `ENG-02a`, `FV-01`..`FV-03`, and `PERF-R2-01/02` start
+immediately after R1 releases per `ADR-0084`).
 
 R1 is unaffected ([ADR-0055](adr/0055-inference-only-until-dss-2027.md)): R1
 runs only its bundled `basal` defaults (`basal-omni-pico` on macOS, `pico-t`
@@ -90,8 +93,8 @@ Legend: --> artifact flow; [ ] fail-closed verification stage.
     [OnDeviceQualificationProbe]  (writes probe_in_progress marker first)
       mmap load & context init -> measure kernel ledger_phys_footprint_peak
       (<= 124/730 MiB + governor headroom) -> fixture numerical & NaN check ->
-      load time (< 15 s) & 1-post + N-question latency -> repeatability
-      check (DTI) -> unload & verify clean memory release (<= 20 MiB)
+      load time (< 15 s) & 1-post + N-question latency -> session isolation
+      check -> unload & verify clean memory release (<= 20 MiB)
             |
             v  (all hard gates green + explicit user confirmation)
 (4) Atomic activation & runtime safety net
@@ -183,18 +186,24 @@ before any R2 implementation starts:
    allowlist maintained across ggml upgrades; the `contract/VERSION`
    MAJOR bump schema; and how `PreparationStamp` supports user-imported models
    without weakening R1's 5-field invariant (`MODEL-03`).
-8. **Static Arena execution, `contract/hardware-tcb.yaml` (`TCB-01`), and
-   pragmatic formal verification (`FORM-01`, `FORM-02`, [ADR-0080](adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md)).**
-   Exact `ExecutionPlan` and `verify_plan` schema in pure `#![no_std]` Rust
-   (enforcing non-overlapping live tensor intervals, alignment, and
-   `steady_arena + compute_arena + total_tcb + product_reserve <= profile_cap`),
-   `BoundedArenaBackend` buffer binding and `TrackingSystemAlloc` (`0 B` Rust
-   heap allocation during `eval_item`), protected `contract/hardware-tcb.yaml`
-   ([`hardware-tcb.example.yaml`](specs/hardware-tcb.example.yaml)) verified by
-   blocking `TCB-01` in `PERF-11`/`PERF-13`, `FORM-02` (`Kani` + `Miri` +
-   `cargo-fuzz`) harness scope for FFI/Arena/`.uvocab` v1/GGUF `MODEL-06` admission overflow bounds, and
-   `FORM-01` TLA+ invariants (`EngineSessionIsolation.tla` and
-   `ByomJetsamProbe.tla` under Jetsam `SIGKILL`).
+8. **Static Arena execution, pragmatic Rust type-level design (`ENG-02a`),
+   `contract/hardware-tcb.yaml` (`TCB-01`), and correctness-first formal
+   verification (`FORM-01`, `FORM-02`, [ADR-0080](adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md),
+   [ADR-0084](adr/0084-r2a-engine-first-type-design-and-hardening.md)).**
+   Exact `ExecutionPlan` and dual-threshold `verify_plan` schema in pure
+   `#![no_std]` Rust (`124 MiB` hard cap + `< 115 MiB` `real_load_gate_mib`
+   warning/limit for iOS defaults), mandatory Alexander Granin type-level
+   patterns (`Bytes`, `AlignedOffset`, `TokenId`, `SeqId`, `FiniteProb`,
+   `VerifiedSha256`, `UnverifiedPlan -> VerifiedPlan -> BoundArena<'a>`,
+   `EngineSession<'a, Idle | Prefilled>` + RAII `HotPathGuard`, ADTs
+   `Provenance`/`Calibration`), `BoundedArenaBackend` buffer binding,
+   `TrackingSystemAlloc` (`0 B` Rust heap alloc) + default `libmalloc`
+   `malloc_zone_statistics` and iter 10..100 footprint delta (`<= 16 KiB`),
+   tightened `allocator_slack_mib` (`measured + <= 2.00 MiB`) in protected
+   `contract/hardware-tcb.yaml`, correctness-first full `FORM-02` (`Kani` +
+   `Miri` + `cargo-fuzz`) on PR Stage `B`, and `FORM-01` TLA+ invariants
+   (`EngineSessionIsolation.tla` and `ByomJetsamProbe.tla` under Jetsam
+   `SIGKILL`).
 
 ## 36.5 Blocker exit criteria (`BYOM-01` acceptance)
 

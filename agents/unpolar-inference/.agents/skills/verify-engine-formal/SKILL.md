@@ -30,13 +30,17 @@ unavailable commands honestly.
    applicable" and stop. If a covered file changed outside a formal-update
    workflow, run `maintain-formal-verification-skill` before advancing
    `sync_commit`.
-2. **Fast `FORM-02` (`Kani` + `Miri`, `<= 3 min` PR budget).** Run
-   `cargo xtask check-formal --fast` (executes Miri on pure/unsafe unit and
-   property suites and Kani harnesses for affected crates, verifying zero
-   unjustified `kani::assume` directives under `LINT-01`).
-3. **Full `FORM-02` + `cargo-fuzz` corpus (Nightly / release / before `ENG-05`).**
-   Run `cargo xtask check-formal --full` (full Kani unwind bounds plus
-   deterministic `.uvocab` v1 and GGUF fuzz regression corpus, `<= 20 min`).
+2. **Full `FORM-02` (`Kani` + `Miri` + `trybuild` + `cargo-fuzz` corpus — correctness-first, ADR-0084).**
+   Run `cargo xtask check-formal` (executes full Kani unwind bounds, Miri on
+   pure/unsafe unit and property suites, `trybuild` compile-fail typestate
+   tests of `ENG-02a`, and the committed deterministic `.uvocab` v1 and GGUF
+   `cargo-fuzz` corpus up to 250k vocabularies, verifying zero unjustified
+   `kani::assume` directives under `LINT-01`). Do not downgrade to a fast PR
+   subset to save CI runtime: engine CI optimizes strictly for correctness.
+3. **C/C++ `libmalloc` hot-path check (ADR-0084).** Confirm tests and `bench/`
+   enforce both `TrackingSystemAlloc` (`0 B` Rust heap alloc during `eval_item`)
+   and default `libmalloc` zone `malloc_zone_statistics` + `ledger_phys_footprint`
+   delta `<= 16 KiB` between iteration 10 and iteration 100 of `eval_item`.
 4. **`FORM-01` (`EngineSessionIsolation.tla`).** When `session_machine.rs` or
    cancellation/eviction handling changed, check `EngineSessionIsolation.tla`
    with the `/statechart` skill (pinned JRE/TLC); require zero invariant

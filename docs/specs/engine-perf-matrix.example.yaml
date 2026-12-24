@@ -56,9 +56,26 @@ max_regression_pct:
   state_prefill_p95_ms: null
   model_load_ms: null
   engine_peak_mib: null
+
+# Dual-baseline slow-creep guard and R1 reference reporting (ADR-0084):
+# in addition to comparing against the last passing `main` record,
+# `perf-matrix compare` tracks cumulative drift vs the last release / ENG-05
+# anchor (hard alarm above max_cumulative_drift_pct) and always reports delta
+# against the frozen R1 B0 baseline in PR reports and unpolar-performance.
+dual_baseline:
+  cumulative_anchor: last-release-or-eng05
+  max_cumulative_drift_pct: 5.0
+  report_reference_delta_vs_r1_b0: true
+
 metrics:
   - item_latency_p95_ms
   - state_prefill_p95_ms  # per-language state prefill at workload_limits.storage_char_limit under the config's tokenizer
+  - tokenize_ms  # 4-phase breakdown (ADR-0084): tokenization phase
+  - rust_graph_and_bind_ms  # 4-phase breakdown (ADR-0084): Rust core graph build & Static Arena bind
+  - ggml_compute_ms  # 4-phase breakdown (ADR-0084): upstream ggml kernel compute
+  - state_copy_and_readout_ms  # 4-phase breakdown (ADR-0084): state copy per question & option-logit readout
+  - cold_to_warm_ratio  # ratio of cold fresh-process latency to warm steady-state latency (ADR-0084)
+  - ru_majflt  # major page faults (mmap clean-page eviction under pressure; ADR-0084, section 34.2 M2)
   - post_tokens_at_storage_char_limit  # reported tokens produced by the config's tokenizer for the language's storage_char_limit post
   - prompt_fit_headroom_tokens  # n_ctx - (template + real 5-answer filter + post_tokens_at_storage_char_limit); >= 0 for profiles in contract/profiles.yaml (TOK-02 clause 5)
   - post_token_allowance_headroom_tokens  # n_ctx - (template + real 5-answer filter) - min_post_token_allowance; >= 0 for profiles in contract/profiles.yaml (TOK-02 clause 5)
@@ -67,6 +84,7 @@ metrics:
   - certified_arena_mib  # deterministic Static Arena bytes validated by verify_plan (ADR-0080)
   - measured_residual_mib  # engine_peak_mib - certified_arena_mib; must be <= contract/hardware-tcb.yaml total_tcb_mib (TCB-01)
   - tcb_headroom_mib  # total_tcb_mib - measured_residual_mib; < 0 fails blocking gate TCB-01 (ADR-0080)
+  - hot_path_iter_10_to_100_footprint_delta_kib  # C/C++ libmalloc + footprint stability check (<= 16 KiB, ADR-0084)
   - model05_max_abs_prob_diff  # MODEL-05: at most 0.01 against macos-cpu-ref
 
 configurations:
@@ -110,21 +128,24 @@ configurations:
     languages: [en, pl]
     device: floor-mac
     run: required  # the MODEL-05 reference for basal-omni-pico
+  # Full CUDA builds and RunPod CUDA rows move to R3 (card ENG-R3-01, ADR-0084).
   - id: linux-cuda/ggml-cuda/bpe/basal-omni-pico/runpod-cuda
+    activation_release: R3
     profile: linux-cuda
     backend: backend-ggml-cuda
     tokenizer: tok-bpe-bytelevel
     model: basal-omni-pico
     languages: [en, pl]
     device: runpod-cuda
-    run: optional  # a rented pod never blocks (ADR-0050 decision 5)
+    run: optional  # a rented pod never blocks (ADR-0050 decision 5); activated in R3 (ENG-R3-01)
   - id: windows-cuda/ggml-cuda/bpe/basal-omni-pico/none
+    activation_release: R3
     profile: windows-cuda
     backend: backend-ggml-cuda
     tokenizer: tok-bpe-bytelevel
     model: basal-omni-pico
     languages: [en, pl]
-    device: null  # no Windows machine with an NVIDIA GPU in the pool
+    device: null  # no Windows machine with an NVIDIA GPU in the pool; activated in R3 (ENG-R3-01)
     run: build-only
   # ANE-01 adds ios-decision/coreml-ane/... and macos-decision/coreml-ane/...
   # A new platform (for example Android) adds its profile in

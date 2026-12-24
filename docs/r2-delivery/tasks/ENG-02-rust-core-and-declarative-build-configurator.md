@@ -79,11 +79,22 @@ compile-time backend isolation and automated pre- and post-build verification
      `required_links` (`Accelerate` on Apple `backend-ggml-cpu-accelerate`
      profiles), verify zero duplicate `ggml_*`
      symbols, and write a digest-bound `build-envelope.json` recording profile,
-     features, target triple, compiler version, artifact SHA-256, and the ggml
-     upstream tag and source-tree SHA-256; `verify-artifact` fails a ggml tree
-     that differs from the pinned one (seeded patched tree), until the owner
-     decides whether a patch inside an existing kernel is allowed
-     ([ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
+     features, target triple, compiler version, artifact SHA-256, the ggml
+     upstream tag and source-tree SHA-256, and any `POL-01`-protected
+     `ggml.patches[]` entries (`path`, `sha256`, `upstream_pr` per
+     [ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md));
+     `verify-artifact` fails any unlisted ggml diff or patch SHA-256 mismatch
+     (still forbidding hand-written kernels from scratch per
+     [ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
+   - **Pragmatic Rust type-level design (`ENG-02a`, [ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md)):**
+     `unpolar-core` and `unpolar-admission` expose validated domain newtypes
+     (`Bytes`, `AlignedOffset<const ALIGN: usize>`, `TokenId`, `SeqId`,
+     `FiniteProb`, `VerifiedSha256`), the `UnverifiedPlan -> verify_plan ->
+     VerifiedPlan -> BoundArena<'a>` proof token, `EngineSession<'a, Idle |
+     Prefilled>` with RAII `HotPathGuard`, and ADTs (`Provenance`,
+     `Calibration`), implemented and verified by
+     [ENG-02a](ENG-02a-rust-type-level-design-and-typestates.md) before
+     [FV-02](FV-02-static-arena-verify-plan-zero-alloc-and-ffi-kani.md).
 3. Update `verify_inference_contract.py` and `tools/lib/source_checks.py` in
    `unpolar-inference` and wrap `UnpolarEngine.xcframework` inside `DecisionKit`
    as a thin Swift 6 adapter:
@@ -121,8 +132,9 @@ compile-time backend isolation and automated pre- and post-build verification
   fails `nm` `required_symbols`, and a seeded linked Mach-O image missing
   `Accelerate` fails `otool -L` `required_links` in `cargo xtask verify-artifact`
   (`BUILD-01`).
-- A seeded ggml tree that differs from `ggml.source_sha256` fails
-  `cargo xtask verify-artifact` (BUILD-01).
+- A seeded unlisted ggml diff or `ggml.patches[]` SHA-256 mismatch fails
+  `cargo xtask verify-artifact` (BUILD-01), while a listed `POL-01`-approved
+  patch entry with matching SHA-256 and `upstream_pr` passes (`ADR-0084`).
 - `ios-decision`, `macos-decision`, and `macos-cpu-ref` build cleanly from
   declarative configs (linking `crates/ggml-sys` once with zero duplicate
   `ggml_*` symbols, merged via `libtool -static` into `UnpolarEngine.xcframework`)

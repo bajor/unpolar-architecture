@@ -2,19 +2,31 @@
 
 **Deferred, 2026-12-06; updated 2026-12-11 ([ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md)),
 2026-12-18 ([ADR-0075](../adr/0075-r2-before-the-talk-and-one-rust-engine.md)),
-2026-12-21 ([ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md))
-and 2026-12-24 ([ADR-0083](../adr/0083-withdraw-deterministic-inference.md)).**
-R2 starts after R1's authorized release and ships before the owner's talk in
-June 2027; until R1's release no card here runs
+2026-12-21 ([ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)),
+and 2026-12-24 ([ADR-0083](../adr/0083-withdraw-deterministic-inference.md),
+[ADR-0084](../adr/0084-r2a-engine-first-type-design-and-hardening.md)).**
+R2 starts after R1's authorized release and is split into two phases
+([ADR-0084](../adr/0084-r2a-engine-first-type-design-and-hardening.md)):
+- **R2a (Engine-first, before the June 2027 talk):** R2 start gates
+  (`PERF-R2-01`, `POL-R2-01`, `CI-R2-01`, `DEAD-R2-01`, `ARCH-SYNC-R2-01`,
+  optional `BMB-R2-01`), the project's own Rust engine (`ENG-01`, `ENG-02`,
+  `ENG-02a`, `ENG-03` with `tok-bpe-bytelevel`, `ENG-04` Apple builds + Linux
+  `cargo check`, `ENG-05`, `ENG-06`), engine formal verification (`FV-01`..`FV-03`,
+  correctness-first CI), `PERF-R2-02`, and engine optimizations (`O12`, `O14`,
+  `O15`). **Unblocked from `BYOM-01`:** starts immediately after R1 releases
+  (`065-bdd`).
+- **R2b (BYOM, Core ML ANE, imported sites — after the June 2027 talk, or
+  immediately if R2a finishes ahead of schedule):** gated by the hard
+  pre-implementation design blocker
+  [BYOM-01](tasks/BYOM-01-custom-model-verification-architecture.md)
+  ([section 36](../36-custom-model-verification-and-import.md)), covering
+  `BYOM-02`..`BYOM-06`, `077`, `FV-04`, `ANE-01`, `tok-unigram-spm` /
+  `tok-wordpiece` when a BYOM model needs them, and imported site documents
+  (`080`–`082a`).
+Until R1's release no card here runs
 ([ADR-0055](../adr/0055-inference-only-until-dss-2027.md)). The talk's subject
 is the project's own Rust engine of track ENG **[user requirement,
 2026-12-18]**.
-**HARD R2 PRE-IMPLEMENTATION BLOCKER:**
-[BYOM-01](tasks/BYOM-01-custom-model-verification-architecture.md) (finishing
-and getting owner approval on the generalized non-basal model verification and
-import architecture of
-[section 36](../36-custom-model-verification-and-import.md)) **must close
-before any R2 implementation card begins**.
 
 Under [ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md),
 **R2 is free and open source (Apache-2.0)**, like every release, and includes:
@@ -144,19 +156,25 @@ A distilled iOS student is not planned. It needs the owner's decision first
 
 ## When the work runs
 
-**[design choice, amended 2026-12-06, 2026-12-11 and 2026-12-21 UTC]**
-**[BYOM-01](tasks/BYOM-01-custom-model-verification-architecture.md) is the
-hard pre-implementation gate for all of R2**
-([ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md)).
-After R1's authorized release, `BYOM-01` completes and
-locks [section 36](../36-custom-model-verification-and-import.md) with explicit
-owner approval before any R2 implementation track runs, and all of R2 ships
-before the June 2027 talk ([ADR-0075](../adr/0075-r2-before-the-talk-and-one-rust-engine.md)). Once `BYOM-01` closes:
-- **R2 tracks** run in `github.com/bajor/unpolar-inference` and
-  `github.com/bajor/unpolar`: `ENG-01`..`ENG-06`, `FV-01`..`FV-04`,
-  `BYOM-02`..`BYOM-06` (with `077`), `ANE-01` and imported site documents
-  (`080`–`082a`).
-- **R3 tracks** run after R2: the training repository's bootstrap
+**[design choice, amended 2026-12-06, 2026-12-11, 2026-12-21, and 2026-12-24 UTC]**
+Per [ADR-0084](../adr/0084-r2a-engine-first-type-design-and-hardening.md), R2
+is split into **R2a (Engine-first)** and **R2b (BYOM, ANE, imported sites)**:
+- **R2a tracks** start immediately after R1's authorized release (`065-bdd`),
+  **without waiting for `BYOM-01`**, and ship before the June 2027 talk
+  ([ADR-0075](../adr/0075-r2-before-the-talk-and-one-rust-engine.md)): R2 start
+  gates (`PERF-R2-01`, `POL-R2-01`, `CI-R2-01`, `DEAD-R2-01`, `ARCH-SYNC-R2-01`,
+  `BMB-R2-01`), `ENG-01`, `ENG-02`, `ENG-02a`, `ENG-03` (`tok-bpe-bytelevel`),
+  `ENG-04` (Apple builds + Linux `cargo check`), `ENG-05`, `ENG-06`,
+  `FV-01`..`FV-03`, `PERF-R2-02`, and optimization cards `O12`, `O14`, `O15`.
+- **R2b tracks** wait for owner approval of
+  **[BYOM-01](tasks/BYOM-01-custom-model-verification-architecture.md)** (the
+  hard pre-implementation gate for R2b) and `ENG-05`, running after the June
+  2027 talk (or immediately if R2a finishes ahead of schedule):
+  `BYOM-02`..`BYOM-06` (with `077`), `FV-04`, `ANE-01`, optional
+  `tok-unigram-spm`/`tok-wordpiece` if needed by a BYOM model, and imported
+  site documents (`080`–`082a`).
+- **R3 tracks** run after R2: full `windows-cuda` and `linux-cuda` engine
+  builds (`ENG-R3-01`), the training repository's bootstrap
   (`066b`/`066e`/`066f`/`066h`/`066j`/`078d`), then `L0-01` and the loops
   `L0`, `L1`, `L2`, `L5` in `github.com/bajor/unpolar-post-training`, and track D
   (`D-01`..`D-02`, waiting on `L0-08`'s publication helper). `L0-02` uses the
@@ -169,7 +187,10 @@ before the June 2027 talk ([ADR-0075](../adr/0075-r2-before-the-talk-and-one-rus
 Apply the R1 [agent protocol](../r1-delivery/agent-protocol.md), with these
 differences:
 
-1. No R2 implementation card starts before `BYOM-01` is owner-approved
+1. R2a engine-first cards start immediately after R1 releases (`065-bdd`),
+   without waiting for `BYOM-01` ([ADR-0084](../adr/0084-r2a-engine-first-type-design-and-hardening.md)).
+   No R2b card (`BYOM-02`..`BYOM-06`, `ANE-01`, `FV-04`, `080`..`082a`) starts
+   before `BYOM-01` is owner-approved
    ([ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-export.md)).
    No R3 card starts before R2 ships. No release has Premium, data
    collection, export or iCloud sync ([ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
@@ -204,12 +225,13 @@ product-side measurement records live under `performance/measurements/` (not
 | Perf Gate (R2, start) | PERF-R2-01 (merge-blocking performance regression gate) | `github.com/bajor/unpolar`; runs at the beginning of R2 immediately after `BYOM-01` (`ADR-0073`) |
 | Policy Gate (R2, start) | POL-R2-01 (re-enable manual `protected-paths` maintainer approval) | `github.com/bajor/unpolar-architecture` (configures GitHub Environment `protected-paths` across `unpolar`, `unpolar-inference`, `unpolar-sites`, and `unpolar-training`); runs at the beginning of R2 immediately after `BYOM-01` |
 | CI Gate (R2, start) | CI-R2-01 (restore mandatory `macos-26` `check-swift` and `check-apple` CI checks) | `github.com/bajor/unpolar-architecture` (coordinates `unpolar-inference` and `unpolar` CI restoration); runs at the beginning of R2 immediately after `BYOM-01` |
-| Dead Code (R2, start) | DEAD-R2-01 (`verify-dead-code` skill and first removal of dead code) | `github.com/bajor/unpolar-architecture` (coordinates `unpolar`, `unpolar-inference` and `unpolar-sites`); runs at the beginning of R2 immediately after `BYOM-01`, before `ENG-01` |
-| Bombadil (R2 and R3, start) | BMB-R2-01 (does Bombadil drive Safari; if so, plan its tests), BMB-R3-01 (the same check again at the start of R3) | `github.com/bajor/unpolar-architecture`; BMB-R2-01 runs at the beginning of R2 immediately after `BYOM-01`, BMB-R3-01 at the beginning of R3 before `L0-01`; no card waits for either |
-| Perf Gate (R2, engine) | PERF-R2-02 (engine configuration matrix, device pool, `engine-perf-matrix` skill, PERF-13) | `github.com/bajor/unpolar-inference`; after ENG-04 and PERF-R2-01, before ENG-05 (`ADR-0076`) |
-| ENG (R2, own engine) | ENG-01 (owner-gated physical iPad Rust memory spike) to ENG-05 (owner-gated replacement of llama.cpp), ENG-06 (REL-01 fixture) | `github.com/bajor/unpolar-inference` (ENG-06: `github.com/bajor/unpolar`); shared Rust core on existing kernels, Static Arena + `verify_plan` + `TrackingSystemAlloc` (`ADR-0080`), declarative build configurator (`BUILD-01`), independent tokenizer with Single Vocab Ownership and 3-tier checks (`TOK-02`), and pluggable backend adapters (`ADR-0074`) |
-| FV (R2, formal verification & TCB) | FV-01 to FV-04 | `github.com/bajor/unpolar-inference` (`FV-01`..`FV-03`, with `unpolar-performance` TCB split), `github.com/bajor/unpolar` (`FV-04`); Static Arena `verify_plan`, `TrackingSystemAlloc` `0 B` hot path, `contract/hardware-tcb.yaml` + blocking `TCB-01`, `Kani`/`Miri`/`cargo-fuzz` (`FORM-02`), 3-model `TLA+` (`FORM-01`), and anti-drift skills (`ADR-0080`) |
-| BYOM (R2, blocker) | BYOM-01 (hard R2 blocker), BYOM-02 to BYOM-06 (+ 077) | `github.com/bajor/unpolar-architecture` (BYOM-01), `github.com/bajor/unpolar-inference` (BYOM-02/03/06), `github.com/bajor/unpolar` (BYOM-04/05, 077) |
+| Dead Code (R2a, start) | DEAD-R2-01 (`verify-dead-code` skill and first removal of dead code) | `github.com/bajor/unpolar-architecture` (coordinates `unpolar`, `unpolar-inference` and `unpolar-sites`); runs at the beginning of R2a immediately after R1 `065-bdd`, before `ENG-01` |
+| Engine Arch Sync (R2a, start) | ARCH-SYNC-R2-01 (`verify-engine-arch-sync` skill syncing `unpolar-inference` -> `unpolar-performance`) | `github.com/bajor/unpolar-inference`; runs at the beginning of R2a immediately after R1 `065-bdd`, before `ENG-01` (`ADR-0084`, gate `ARCH-SYNC-01`) |
+| Bombadil (R2a and R3, start) | BMB-R2-01 (does Bombadil drive Safari; if so, plan its tests), BMB-R3-01 (the same check again at the start of R3) | `github.com/bajor/unpolar-architecture`; BMB-R2-01 runs at the beginning of R2a immediately after R1 `065-bdd`, BMB-R3-01 at the beginning of R3 before `L0-01`; no card waits for either |
+| Perf Gate (R2a, engine) | PERF-R2-02 (engine configuration matrix, dual-baseline slow-creep guard, 4-phase breakdown, `ru_majflt`, `engine-perf-matrix` skill, PERF-13) | `github.com/bajor/unpolar-inference`; after ENG-04 and PERF-R2-01, before ENG-05 (`ADR-0076`, `ADR-0084`) |
+| ENG (R2a, own engine; R3 CUDA) | ENG-01 (owner-gated physical iPad Rust memory spike) to ENG-05 (owner-gated replacement of llama.cpp), ENG-02a (Rust type-level design & typestates), ENG-06 (REL-01 fixture); R3: ENG-R3-01 (full `windows-cuda`/`linux-cuda` builds) | `github.com/bajor/unpolar-inference` (ENG-06: `github.com/bajor/unpolar`); shared Rust core on existing kernels, pragmatic type-level design (`ENG-02a`), Static Arena + dual-threshold `verify_plan` + `TrackingSystemAlloc` + C/C++ `libmalloc` guard (`ADR-0080`, `ADR-0084`), declarative build configurator with `ggml.patches[]` (`BUILD-01`), independent `tok-bpe-bytelevel` tokenizer with Single Vocab Ownership and 3-tier checks (`TOK-02`), and Apple backend adapters + Linux portability check (`ADR-0074`, `ADR-0084`) |
+| FV (R2a engine; R2b product) | FV-01 to FV-03 (R2a engine); FV-04 (R2b product) | `github.com/bajor/unpolar-inference` (`FV-01`..`FV-03`, with `unpolar-performance` TCB split), `github.com/bajor/unpolar` (`FV-04`); Static Arena `verify_plan`, `TrackingSystemAlloc` + C/C++ `libmalloc` guard, `contract/hardware-tcb.yaml` + blocking `TCB-01`, correctness-first full `Kani`/`Miri`/`cargo-fuzz` (`FORM-02`), 3-model `TLA+` (`FORM-01`), and anti-drift skills (`ADR-0080`, `ADR-0084`) |
+| BYOM (R2b, blocker first) | BYOM-01 (hard R2b blocker), BYOM-02 to BYOM-06 (+ 077) | `github.com/bajor/unpolar-architecture` (BYOM-01), `github.com/bajor/unpolar-inference` (BYOM-02/03/06), `github.com/bajor/unpolar` (BYOM-04/05, 077) |
 | L0 (R3) | L0-01 to L0-09 | `github.com/bajor/unpolar-post-training`. In `unpolar-architecture`: L0-06 writes a measurement record and updates section 18 (`unpolar` refreshes `architecture.lock.json`) |
 | L1 (R3) | L1-01 to L1-05 | `github.com/bajor/unpolar-post-training`. In `unpolar-architecture`: L1-04 writes a measurement record and updates section 18 (`unpolar` refreshes `architecture.lock.json`) |
 | D (R3) | D-01 and D-02 | `github.com/bajor/unpolar-post-training` for D-01, `github.com/bajor/unpolar` for D-02; the owner creates the public Hugging Face repositories |
@@ -219,41 +241,41 @@ product-side measurement records live under `performance/measurements/` (not
 ```text
 Legend: --> must merge before. Inline X-bdd specs run directly inside X PR.
 
-[065] (R1 released) --> [BYOM-01] (HARD R2 DESIGN BLOCKER, owner approval)
-                           |    \
-                           |     +--> [BMB-R2-01] (Bombadil Safari check;
-                           |                       nothing waits for it)
-                           v
-     [PERF-R2-01] + [POL-R2-01] + [CI-R2-01] + [DEAD-R2-01] (R2 start)
-                           |
-     +---------------------+
-     |                     |
-     v                     v
-[ENG-01] (iPad spike)  [BYOM-02]-->[BYOM-03]
-     |                     |
-     v                     v
-[ENG-02]-->[ENG-03]    [BYOM-04]<--[077]
-     |                     |
-     v                     v
-[ENG-04], [ANE-01]     [BYOM-05]
+R2a (Engine-first, before DSS June 2027 -- unblocked from BYOM-01, ADR-0084):
+[065] (R1 released)
+   |
+   +--> [PERF-R2-01] + [POL-R2-01] + [CI-R2-01] + [DEAD-R2-01]
+   |       + [ARCH-SYNC-R2-01] (+ [BMB-R2-01], nothing waits)
+   |       |
+   |       v
+   |    [ENG-01] -> [FV-01] -> [ENG-02] -> [ENG-02a] -> [FV-02]
+   |                               |                        |
+   |                               v                        v
+   |                           [ENG-03] (BPE only) ----> [ENG-04]
+   |                                                        |
+   |                                                        v
+   |                            [PERF-R2-02] -> [FV-03] -> [ENG-05]
+   |                                                    (+ [ENG-06])
+   |
+   +--> R2b (after DSS 2027, or earlier if R2a finishes ahead of schedule):
+        [BYOM-01] (HARD R2b DESIGN BLOCKER, owner approval) + [ENG-05]
+           |
+           +--> [BYOM-02] -> [BYOM-03] -> [BYOM-04] (<- [077]) -> [BYOM-05]
+           +--> [BYOM-06] (waits BYOM-02; gates BYOM-05)
+           +--> [FV-04] (waits BYOM-04)
+           +--> [ANE-01], imported sites (080..082a)
 
 R3, after R2 ships:
+[ENG-04] + [ENG-05] --> [ENG-R3-01] (full windows-cuda / linux-cuda builds)
 [BMB-R2-01] --> [BMB-R3-01] (Bombadil Safari check again, nothing waits)
 [066b..078d] (training repository) --> [L0-01]..[L0-09] --> [L1-01]..[L1-05]
                                             |
                                             v
                          [L0-08] + [065] + [BYOM-01] --> [D-01] --> [D-02]
 
-Not drawn: R2 imported sites (080..082a) wait for BYOM-01. Card 071 stays in
-R1 inference; it creates no training repo. FV-01..FV-04 are R2 formal checks.
-The own engine: FV-01 waits for ENG-01, ENG-02 waits for ENG-01 and FV-01,
-FV-02 waits for ENG-02, ENG-04 waits for ENG-03 and FV-02, PERF-R2-02 waits
-for ENG-04 and PERF-R2-01, FV-03 waits for ENG-03, ENG-04, FV-02 and
-PERF-R2-02, ENG-05 waits for ENG-04, ENG-06, PERF-R2-02 and FV-03 and replaces
-llama.cpp, and BYOM-02, ANE-01 and optimization card O12 wait for ENG-05;
-ENG-06 keeps any R2 release from holding llama.cpp. FV-04 waits for BYOM-04 on
-the product side. BYOM-06 (dense-only admission) waits for BYOM-02, and BYOM-05
-waits for BYOM-04 and BYOM-06.
+Not drawn: R2b imported sites (080..082a) wait for BYOM-01. Card 071 stays in
+R1 inference; it creates no training repo. Optimization cards O12, O14, O15
+wait for ENG-05. ENG-06 keeps any R2 release from holding llama.cpp.
 Withdrawn: COL-01..COL-03 and P2-01 (ADR-0081); DTI-01..DTI-03 (ADR-0083).
 ```
 
@@ -289,13 +311,22 @@ tracks begin.
 
 - [CI-R2-01 Restore mandatory `macos-26` CI checks (`check-swift` and `check-apple`) in GitHub Actions](tasks/CI-R2-01-restore-mandatory-macos-ci-checks.md) **(owner gate)**
 
-### DEAD. Dead code verification skill (start of R2)
+### DEAD. Dead code verification skill (start of R2a)
 
-**[user requirement, 2026-12-24 UTC]** At the start of R2, each code
+**[user requirement, 2026-12-24 UTC]** At the start of R2a, each code
 repository gets a pre-push `verify-dead-code` skill, and its first run
 removes the dead code R1 left, before the engine work of track ENG begins.
 
 - [DEAD-R2-01 Find and remove dead code with a `verify-dead-code` skill](tasks/DEAD-R2-01-dead-code-verification-skill.md)
+
+### ARCH-SYNC. Engine architecture sync verification skill (start of R2a)
+
+**[user requirement, 2026-12-24 UTC]** At the start of R2a, `unpolar-inference`
+(source of truth for the engine architecture and diagrams) gets a pre-push
+`verify-engine-arch-sync` skill synchronizing `src/silnik-r2.html` in
+`unpolar-performance` (gate `ARCH-SYNC-01`, [ADR-0084](../adr/0084-r2a-engine-first-type-design-and-hardening.md)).
+
+- [ARCH-SYNC-R2-01 Add `verify-engine-arch-sync` skill synchronizing engine architecture to `unpolar-performance`](tasks/ARCH-SYNC-R2-01-engine-architecture-sync-skill.md)
 
 ### BMB. Bombadil Safari check and test plan (start of R2 and of R3)
 
@@ -330,10 +361,12 @@ llama.cpp and `BasalRuntime` in R2, before the talk
 
 - [ENG-01 Physical iOS Safari Extension memory spike for Rust `staticlib` and Single Vocab Ownership](tasks/ENG-01-ios-rust-staticlib-and-tokenizer-memory-spike.md) **(owner gate)**
 - [ENG-02 Shared Rust core workspace, declarative build configurator and `BUILD-01` checks](tasks/ENG-02-rust-core-and-declarative-build-configurator.md)
-- [ENG-03 Independent selectable Rust tokenizer, Single Vocab Ownership and 3-tier deterministic checks (`TOK-02`)](tasks/ENG-03-independent-tokenizer-and-deterministic-checks.md)
-- [ENG-04 Pluggable backend adapter crates (Apple CPU/Metal, Windows/Linux CUDA, ANE slot) and multi-OS build matrix](tasks/ENG-04-pluggable-backend-adapters-apple-and-cuda.md)
+- [ENG-02a Pragmatic Rust type-level design and typestates in `unpolar-core` and `unpolar-admission`](tasks/ENG-02a-rust-type-level-design-and-typestates.md)
+- [ENG-03 Independent selectable Rust tokenizer (`tok-bpe-bytelevel` in R2a), Single Vocab Ownership and 3-tier deterministic checks (`TOK-02`)](tasks/ENG-03-independent-tokenizer-and-deterministic-checks.md)
+- [ENG-04 Pluggable backend adapter crates (Apple CPU/Metal + Linux portability check, ANE slot)](tasks/ENG-04-pluggable-backend-adapters-apple-and-cuda.md)
 - [ENG-05 Replace llama.cpp with the project's own Rust engine on existing kernels](tasks/ENG-05-replace-llama-cpp-with-the-rust-engine.md) **(owner gate)**
 - [ENG-06 An R2 release cannot hold llama.cpp (REL-01 fixture)](tasks/ENG-06-r2-release-holds-no-llama-cpp.md)
+- [ENG-R3-01 Full `windows-cuda` and `linux-cuda` engine builds and CI CUDA runners (R3)](tasks/ENG-R3-01-windows-and-linux-cuda-full-builds.md) (R3)
 
 ### FV. Static Arena, calibrated TCB accounting (`TCB-01`), and pragmatic formal verification (`FORM-01`, `FORM-02`, R2 Free)
 

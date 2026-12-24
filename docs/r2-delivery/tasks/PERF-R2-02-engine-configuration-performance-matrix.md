@@ -66,25 +66,38 @@ regresses or breaks any `required` `(configuration × language)` row
    EN/PL 5-answer filters of `33.7`) under the section 29.8 protocol (fresh
    process, kernel peak, 3 completions), and writes one HIST-01 entry per
    `(configuration × language)` row with its identity, language,
-   `state_prefill_p95_ms`, `item_latency_p95_ms`,
+   `state_prefill_p95_ms`, `item_latency_p95_ms`, 4-phase breakdown
+   (`tokenize_ms`, `rust_graph_and_bind_ms`, `ggml_compute_ms`,
+   `state_copy_and_readout_ms`), `cold_to_warm_ratio`, `ru_majflt`,
    `post_tokens_at_storage_char_limit`, `prompt_fit_headroom_tokens`,
    `post_token_allowance_headroom_tokens`, `model_load_ms`, `engine_peak_mib`,
-   `certified_arena_mib`, `measured_residual_mib`, `tcb_headroom_mib`
+   `certified_arena_mib`, `measured_residual_mib`, `tcb_headroom_mib`,
+   `hot_path_iter_10_to_100_footprint_delta_kib` (`<= 16 KiB` C/C++ stability
+   check, [ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md)),
    (`TCB-01`, [ADR-0080](../../adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md)),
    `model05_max_abs_prob_diff`, the measured commit, the UTC time and, on a
    GPU, the GPU type.
 3. `cargo xtask perf-matrix compare`: compares each `(configuration × language)`
    row only with its own baseline (the last passing `main` record of the same
-   entry, language, measured device and GPU type) and exits non-zero under the
+   entry, language, measured device and GPU type), **and** enforces the
+   **dual-baseline slow-creep guard** ([ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md)):
+   (a) checks cumulative delta against the last release / `ENG-05` anchor
+   (failing with a hard alarm above `dual_baseline.max_cumulative_drift_pct`,
+   default `5.0%`) so sequential small `+2%` commits cannot silently accumulate,
+   and (b) reports the reference delta against frozen R1 `B0` in every PR
+   report and in `unpolar-performance`. Exits non-zero under the
    failure rules of gate PERF-13 (including any profile limit breach for
    profiles in `contract/profiles.yaml`: `prompt_fit_headroom_tokens < 0`,
    `post_token_allowance_headroom_tokens < 0`, `engine_peak_mib` over cap,
-   `tcb_headroom_mib < 0` under blocking gate `TCB-01` against
-   `contract/hardware-tcb.yaml`, or
+   `tcb_headroom_mib < 0` or `hot_path_iter_10_to_100_footprint_delta_kib > 16`
+   under blocking gate `TCB-01` against `contract/hardware-tcb.yaml`,
+   cumulative drift exceeding `max_cumulative_drift_pct`, or
    `item_latency_p95_ms > workload_limits.item_latency_p95_max_ms`). It prints
    one row per `(configuration × language)`: identity, language, measured
-   device, each metric (including prefill p95 and post tokens / fit &
-   allowance headroom), baseline, delta and verdict (`pass`, `regressed`,
+   device, each metric (including 4-phase breakdown, `ru_majflt`,
+   `cold_to_warm_ratio`, prefill p95, and post tokens / fit & allowance
+   headroom), baseline, cumulative delta vs release/`ENG-05`, reference delta
+   vs R1 `B0`, and verdict (`pass`, `regressed`, `cumulative-drift`,
    `over-budget`, `missing`, `no-baseline`, `no-tolerance`, `reported` for an
    `optional` row, `not measured`).
 4. Copy the skill draft into `.agents/skills/engine-perf-matrix/` with
@@ -95,11 +108,14 @@ regresses or breaks any `required` `(configuration × language)` row
    `github.com/bajor/unpolar-performance` show one row per
    `(configuration × language)` and list `build-only` configurations as not
    measured.
-6. CUDA configurations on RunPod run through a runner in this repository
-   that runs only `cargo xtask perf-matrix` (ADR-0050 decision 3 as amended
-   by ADR-0076) under ADR-0050 decisions 4 and 6 (image pinned by digest, no
-   user data or write credential, a run manifest with GPU type and an
-   owner-approved GPU-hour budget); their rows are `optional`.
+6. CUDA configurations on RunPod (`linux-cuda`, `windows-cuda`) activate in
+   **R3** card [ENG-R3-01](ENG-R3-01-windows-and-linux-cuda-full-builds.md)
+   ([ADR-0084](../../adr/0084-r2a-engine-first-type-design-and-hardening.md)),
+   running through a runner in this repository that runs only
+   `cargo xtask perf-matrix` (ADR-0050 decision 3 as amended by ADR-0076) under
+   ADR-0050 decisions 4 and 6 (image pinned by digest, no user data or write
+   credential, a run manifest with GPU type and an owner-approved GPU-hour
+   budget); their rows are `optional`.
 7. Native tests (`@task-PERF-R2-02`) on recorded fixtures: a seeded
    slowdown past `max_regression_pct` in one `required`
    `(configuration × language)` row (including a Polish-only prefill slowdown
