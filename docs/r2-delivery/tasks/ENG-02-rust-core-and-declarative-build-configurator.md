@@ -103,6 +103,9 @@ compile-time backend isolation and automated pre- and post-build verification
 
 ## Verification and acceptance
 
+- A seeded unused function in a crate and a seeded unused Cargo dependency
+  fail `verify-dead-code` (`DEAD-01`) and pass after removal; the
+  `unpolar-ffi` `extern "C"` exports are allowlisted with reasons.
 - Seeded illegal configs (`ios-decision` with Metal, `ios-decision` with CUDA,
   iOS profile pulling `rayon` or `jemalloc`, `single_vocab_ownership: false` on
   iOS) fail `cargo xtask check-config` before compilation starts.

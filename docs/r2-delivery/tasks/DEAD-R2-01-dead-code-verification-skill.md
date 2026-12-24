@@ -16,8 +16,8 @@ verification skill `verify-dead-code` in each code repository, run it once
 over the whole repository, and remove the dead code it confirms
 (gate `DEAD-01`). R1 may leave code that no release path reaches
 **[assumption: unmeasured until the first run]**, and R2 then replaces
-llama.cpp (`ENG-05`); starting R2 from a tree without dead code keeps the engine work
-from carrying it. `ENG-01` waits for this card.
+llama.cpp (`ENG-05`); starting R2 from a tree without dead code keeps the
+engine work from carrying it. `ENG-01` waits for this card.
 
 Dead code here means code that no build target, entry point or test reaches:
 unused functions, types, methods, constants and files, unused exports and
@@ -42,8 +42,8 @@ again from the repository, not from this table. No Rust exists before
 **[assumption, unchecked on 2026-12-24]** Candidate tools, each to be
 verified on the repository before the skill relies on it: Periphery for
 Swift, knip for TypeScript (unused files, exports and dependencies) and
-vulture for Python. Pick a tool only when it runs locally with no network service and
-its license is compatible with Apache-2.0.
+vulture for Python. Pick a tool only when it runs locally with no network
+service and its license is compatible with Apache-2.0.
 
 ## Read first
 
@@ -64,8 +64,8 @@ its license is compatible with Apache-2.0.
 2. **Name the entry points.** Each repository keeps an allowlist of code
    reached from outside the build graph, with the reason for each entry:
    Safari Web Extension and app extension principal classes, content scripts
-   and manifest entries, `@objc` and Interface Builder symbols, public package APIs other repositories import,
-   and test fixtures. An entry without a reason fails the skill.
+   and manifest entries, `@objc` and Interface Builder symbols, public
+   package APIs other repositories import, and test fixtures. An entry without a reason fails the skill.
 3. **Prove the skill.** Seed one unused function and one unused dependency on
    a scratch branch and show the skill fails on each and passes after they
    are removed. Record the commands and output in the R2 handoff.
@@ -74,9 +74,9 @@ its license is compatible with Apache-2.0.
    repository's full local gate green. Code that ships in R2 or R3 work
    already planned stays only with an allowlist entry naming its card.
 5. **Make it a pre-push check.** Wire the skill into each repository's
-   `pre-push` hook beside its existing verification skills, add a gate row
-   `DEAD-01` in [section 20.3](../../20-enforcement.md#203-gate-catalog)
-   is already defined; update its row if the command differs.
+   `pre-push` hook beside its existing verification skills. Gate `DEAD-01`
+   in [section 20.3](../../20-enforcement.md#203-gate-catalog) is already
+   defined; update its row if the command differs.
 
 ## Done when
 
