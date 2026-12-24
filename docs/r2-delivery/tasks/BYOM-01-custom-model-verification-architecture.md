@@ -84,7 +84,9 @@ owner ([ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collectio
    - **Admitted runtime scope:** explicit owner decision on admitted pluggable
      backend adapters per target profile (`ios-decision`: CPU+Accelerate and
      optional Core ML/ANE; `macos-decision`: Metal; `windows-cuda`/`linux-cuda`:
-     CUDA/CPU).
+     CUDA/CPU), and which dense architecture families beyond `qwen35` the
+     Rust core admits; MoE families are refused
+     ([ADR-0082](../../adr/0082-dense-models-only-no-moe.md)).
    - **Latency qualification policy:** exact hard-reject vs user-acknowledged
      warning thresholds under the 5,000 ms p95 budget and handling of models
      whose state the Rust core cannot copy per question.
@@ -108,7 +110,7 @@ owner ([ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collectio
 2. Add the versioned custom-model bundle JSON schema under `docs/specs/` (and
    the corresponding engine-capability contract draft in `unpolar-inference`)
    and update the [gate catalog](../../20-enforcement.md#203-gate-catalog) with
-   exact failure codes and seeded negative tests covering all seven criterion
+   exact failure codes and seeded negative tests covering all eight criterion
    classes of [section 36.2](../../36-custom-model-verification-and-import.md#362-hard-qualification-criteria-unpolar-performance-unpolar-inference-unpolar).
 3. Record explicit owner approval on every decision in `docs/36` and
    `unpolar-inference/docs/r2-model-requirements.md`, and refresh

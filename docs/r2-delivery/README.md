@@ -37,9 +37,11 @@ Under [ADR-0071](../adr/0071-r2-custom-model-import-and-free-local-collection-ex
   checking via `/statechart` (`FORM-01`), and anti-drift repo-local skills
   (`verify-engine-formal`, `verify-product-formal`;
   [ADR-0080](../adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md)).
-- **Track BYOM (`BYOM-01`..`BYOM-05`):** plugging any user-supplied model (not
+- **Track BYOM (`BYOM-01`..`BYOM-06`):** plugging any user-supplied model (not
   only `basal`) into iOS/iPadOS and macOS if it passes all hard constraints of
-  [section 36](../36-custom-model-verification-and-import.md) (`REQ-USER-MODELS`).
+  [section 36](../36-custom-model-verification-and-import.md) (`REQ-USER-MODELS`);
+  dense models only, no mixture of experts (`BYOM-06`,
+  [ADR-0082](../adr/0082-dense-models-only-no-moe.md)).
 - **Track DTI (`DTI-01`..`DTI-03`) & Core ML / ANE (`MLState`) fallback (`ANE-01`):** deterministic free inference on each device ([ADR-0061](../adr/0061-deterministic-inference-in-r2.md)) and an optional Core ML / ANE (`MLState`) fallback backend behind unchanged `DecisionEngine` / `InferencePort` ([ADR-0072](../adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md)), both explicitly deferred to R2, which ships before the June 2027 talk
   ([ADR-0075](../adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
 - **Imported site documents** (`080`–`082a`).
@@ -150,7 +152,7 @@ locks [section 36](../36-custom-model-verification-and-import.md) with explicit
 owner approval before any R2 implementation track runs, and all of R2 ships
 before the June 2027 talk ([ADR-0075](../adr/0075-r2-before-the-talk-and-one-rust-engine.md)). Once `BYOM-01` closes:
 - **R2 tracks** run in `github.com/bajor/unpolar-inference` and
-  `github.com/bajor/unpolar`: `ENG-01`..`ENG-06`, `BYOM-02`..`BYOM-05` (with
+  `github.com/bajor/unpolar`: `ENG-01`..`ENG-06`, `BYOM-02`..`BYOM-06` (with
   `077`), `DTI-01`..`DTI-03` (deterministic inference), `ANE-01` and imported
   site documents (`080`–`082a`).
 - **R3 tracks** run after R2: the training repository's bootstrap
@@ -205,7 +207,7 @@ product-side measurement records live under `performance/measurements/` (not
 | Perf Gate (R2, engine) | PERF-R2-02 (engine configuration matrix, device pool, `engine-perf-matrix` skill, PERF-13) | `github.com/bajor/unpolar-inference`; after ENG-04 and PERF-R2-01, before ENG-05 (`ADR-0076`) |
 | ENG (R2, own engine) | ENG-01 (owner-gated physical iPad Rust memory spike) to ENG-05 (owner-gated replacement of llama.cpp), ENG-06 (REL-01 fixture) | `github.com/bajor/unpolar-inference` (ENG-06: `github.com/bajor/unpolar`); shared Rust core on existing kernels, Static Arena + `verify_plan` + `TrackingSystemAlloc` (`ADR-0080`), declarative build configurator (`BUILD-01`), independent tokenizer with Single Vocab Ownership and 3-tier checks (`TOK-02`), and pluggable backend adapters (`ADR-0074`) |
 | FV (R2, formal verification & TCB) | FV-01 to FV-04 | `github.com/bajor/unpolar-inference` (`FV-01`..`FV-03`, with `unpolar-performance` TCB split), `github.com/bajor/unpolar` (`FV-04`); Static Arena `verify_plan`, `TrackingSystemAlloc` `0 B` hot path, `contract/hardware-tcb.yaml` + blocking `TCB-01`, `Kani`/`Miri`/`cargo-fuzz` (`FORM-02`), 3-model `TLA+` (`FORM-01`), and anti-drift skills (`ADR-0080`) |
-| BYOM (R2, blocker) | BYOM-01 (hard R2 blocker), BYOM-02 to BYOM-05 (+ 077) | `github.com/bajor/unpolar-architecture` (BYOM-01), `github.com/bajor/unpolar-inference` (BYOM-02/03), `github.com/bajor/unpolar` (BYOM-04/05, 077) |
+| BYOM (R2, blocker) | BYOM-01 (hard R2 blocker), BYOM-02 to BYOM-06 (+ 077) | `github.com/bajor/unpolar-architecture` (BYOM-01), `github.com/bajor/unpolar-inference` (BYOM-02/03/06), `github.com/bajor/unpolar` (BYOM-04/05, 077) |
 | Determinism (R2) | DTI-01 to DTI-03 | `github.com/bajor/unpolar-inference` for characterization and the engine; `github.com/bajor/unpolar` for product integration |
 | L0 (R3) | L0-01 to L0-09 | `github.com/bajor/unpolar-post-training`. In `unpolar-architecture`: L0-06 writes a measurement record and updates section 18 (`unpolar` refreshes `architecture.lock.json`) |
 | L1 (R3) | L1-01 to L1-05 | `github.com/bajor/unpolar-post-training`. In `unpolar-architecture`: L1-04 writes a measurement record and updates section 18 (`unpolar` refreshes `architecture.lock.json`) |
@@ -249,8 +251,9 @@ ENG-04, PERF-R2-02 waits for ENG-04 and PERF-R2-01, FV-03 waits for ENG-03,
 ENG-04, DTI-02, FV-02 and PERF-R2-02, ENG-05 waits for DTI-02, ENG-06,
 PERF-R2-02 and FV-03 and replaces llama.cpp, and DTI-03, BYOM-02, ANE-01 and
 optimization card O12 wait for ENG-05; ENG-06 keeps any R2 release from
-holding llama.cpp. FV-04 waits for BYOM-04 on the product side. Withdrawn by
-ADR-0081: COL-01..COL-03 and P2-01.
+holding llama.cpp. FV-04 waits for BYOM-04 on the product side. BYOM-06
+(dense-only admission) waits for BYOM-02, and BYOM-05 waits for BYOM-06.
+Withdrawn by ADR-0081: COL-01..COL-03 and P2-01.
 ```
 
 ## PERF-R2. Blocking performance regression gate (start of R2)
@@ -353,6 +356,7 @@ safety and decision-contract criteria of
 - [BYOM-03 Isolated crash-safe on-device qualification probe](tasks/BYOM-03-on-device-qualification-probe.md)
 - [BYOM-04 Custom model import UX, provenance disclosure, filter fit check and atomic rollback](tasks/BYOM-04-custom-model-import-ui-and-rollback.md) (builds on [077](../r1-delivery/tasks/077-model-import-and-rollback.md))
 - [BYOM-05 Floor-device qualification of reference non-basal custom models and negative suites](tasks/BYOM-05-qualify-reference-non-basal-models.md)
+- [BYOM-06 Dense-only admission: refuse mixture-of-experts (MoE) models](tasks/BYOM-06-dense-only-admission.md)
 
 ### DTI. Deterministic free inference
 

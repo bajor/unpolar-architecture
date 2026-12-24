@@ -3,7 +3,7 @@ type: Issue
 id: "BYOM-05"
 trail: BYOM
 repository: github.com/bajor/unpolar
-depends_on: ["BYOM-04", "DTI-03"]
+depends_on: ["BYOM-04", "BYOM-06", "DTI-03"]
 status: Deferred
 release: R2
 ---
@@ -28,10 +28,12 @@ budgets and rejects non-compliant models without harming Safari filtering.
    extension handler on `floor-mobile` and `floor-mac`, recording 3-fresh-process
    `ledger_phys_footprint_peak`, per-item latency, clean unload, `DEC-03`
    repeatability and rollback back to the bundled `basal` default.
-2. Run the seeded negative qualification suite on device covering all seven
+2. Run the seeded negative qualification suite on device covering all eight
    criterion classes in section 36.2 (oversized file, dirty memory over cap,
    repack/executable payload, `n_ctx` overflow, `NaN` logits, timeout breach,
-   corrupt digest) and confirm every negative candidate is refused while the
+   corrupt digest, mixture-of-experts model,
+   [ADR-0082](../../adr/0082-dense-models-only-no-moe.md)) and confirm every
+   negative candidate is refused while the
    active tuple keeps filtering uninterrupted.
 3. Publish the measurement record in `unpolar-architecture` and refresh
    `unpolar-performance`.

@@ -50,7 +50,7 @@ working tuple (`REQ-MODEL-ATOMIC`).
 ## 36.2 Hard qualification criteria (`unpolar-performance`, `unpolar-inference`, `unpolar`)
 
 Every imported model (whether `basal`-derived or another architecture) must
-satisfy seven constraint classes before a device may activate it:
+satisfy eight constraint classes before a device may activate it:
 
 | # | Criterion class | iOS / iPadOS (`ios-decision`) | macOS (`macos-decision`) | Authoritative source / gate |
 |---|---|---|---|---|
@@ -61,6 +61,7 @@ satisfy seven constraint classes before a device may activate it:
 | 5 | **Decision semantics, numerical validity and calibration** | No free-text generation and no baked-in questions or category heads (`DEC-02`). Model must satisfy a **declarative decision contract** (`basal-format-2` or a generalized declarative prompt + option-probability readout adapter specified in `BYOM-01`) returning a finite probability distribution over 2–5 answers summing to `1.0` (zero `NaN`/`Inf`, valid softmax; `MODEL-05`) so threshold/dim-selection changes still reuse cached probabilities without re-running inference. Optional temperature calibration file (when absent: `T = 1.0` with an explicit *Uncalibrated* UI badge) | Same declarative decision contract, numerical checks and calibration rules so `FilterGate` policy remains identical across platforms | [8.3](08-ml-architecture.md#83-filters-and-the-cover-decision), [8.5](08-ml-architecture.md#85-device-checks), [30.4](30-inference-placement.md#decision-contract-and-user-imported-models), `DEC-01`, `DEC-02`, `MODEL-05` |
 | 6 | **Latency budget, cold load, state reuse and governor** | Per-item latency budget `<= 5,000 ms` p95 at up to 3 questions ([ADR-0057](adr/0057-five-seconds-per-post.md), [ADR-0066](adr/0066-three-ios-nine-macos-questions.md)), cold load `< load_warmup_timeout_ms` (`15,000 ms`), declared state-reuse capability (`sequence_copy` / KV prefix reuse / none, accounting for full cost), clean context unload (`<= 20 MiB` post-free fragmentation gate **[design choice, ADR-0064 / ADR-0072 / 29.4]** vs `5.70 MiB` baseline **[verified, M-2026-12-09]**) and full compliance with governor thermal/low-power pause and fail-open rules | Per-item latency budget `<= 5,000 ms` p95 at up to 9 questions, cold load `< 15,000 ms` (accounting for first-run Metal shader compile), clean unload and fail-open governor behavior | [29.9](29-device-performance.md#299-runtime-governor), [budgets](specs/budgets.example.yaml), `PERF-02`, `PERF-10` |
 | 7 | **Determinism (R2), integrity, trust and atomic rollback** | Same-device repeatability check aligned with [section 35](35-deterministic-inference.md) (`DEC-03`, or explicit determinism status reported during qualification). SHA-256 manifest verification, bounded archive extraction (anti-traversal, anti-zip-bomb), explicit provenance tier (*Project-signed* vs *User-imported unverified*), iOS `CompleteFileProtection`, atomic `ModelTuple` swap and automatic fallback/rollback on failure (`REQ-MODEL-ATOMIC`) | Same integrity, archive, provenance, atomic activation and per-platform independence (importing a Mac model never alters or breaks iOS, and vice versa) | [32](32-secure-training-model-delivery.md), [35](35-deterministic-inference.md), `MODEL-03`, `MODEL-06`, `DEC-03` |
+| 8 | **Dense architecture only (no mixture of experts) [user requirement, 2026-12-24]** | Refused when any one MoE signal is present: an architecture family the pinned allowlist marks MoE (for example `qwen35moe`), `<arch>.expert_count` or `<arch>.expert_used_count` greater than 0, or a tensor named `blk.*.ffn_gate_inp` or `blk.*.ffn_*_exps` **[verified, llama.cpp `b12110`]**; `GGML_OP_MUL_MAT_ID` is outside the operator allowlist. Checked from the GGUF header and tensor index before any weight is mapped. Why: a prefill of hundreds of tokens touches nearly every expert, so `mmap` keeps the whole file resident while the caps count all experts; routing also scatters page faults under memory pressure and complicates the Static Arena plan and deterministic readouts ([ADR-0082](adr/0082-dense-models-only-no-moe.md)) | Same rule; a Core ML bundle applies it to its declared architecture | [ADR-0082](adr/0082-dense-models-only-no-moe.md), `MODEL-03`, [BYOM-06](r2-delivery/tasks/BYOM-06-dense-only-admission.md) |
 
 ## 36.3 High-level 4-layer verification and import system
 
@@ -134,6 +135,8 @@ before any R2 implementation starts:
    `qwen35` the Rust core implements in R2, since each needs a forward graph
    in the core ([ADR-0075](adr/0075-r2-before-the-talk-and-one-rust-engine.md) decision 3), and whether a bundled Core ML
    adapter is also designed (for encoder/classifier models such as Julia-1).
+   Only dense families are candidates: MoE families are refused
+   ([ADR-0082](adr/0082-dense-models-only-no-moe.md), class 8 of section 36.2).
 3. **On-device latency qualification policy.** Exact threshold split between
    hard rejection (e.g., unable to finish within timeout or worst-case cap)
    and user-acknowledged warning (models slower than `pico`/`pico-t` yet
@@ -205,7 +208,7 @@ before any R2 implementation starts:
 2. The `unpolar-inference` engine adaptation and `contract/` extension
    (`BYOM-02`) and on-device probe protocol (`BYOM-03`) have unambiguous
    failure codes, engine-capability admission rules, seeded negative test cases
-   for all seven criterion classes of section 36.2, and explicit enforcement
+   for all eight criterion classes of section 36.2, and explicit enforcement
    gates in [section 20](20-enforcement.md).
 3. No requirement in R1 (`ADR-0055`) is weakened, and `verify_architecture.py`
    plus `verify_performance_sync.py` pass with zero errors.
