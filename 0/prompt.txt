@@ -1,0 +1,45 @@
+/bro co to jest jetsam?
+
+---
+
+/bro co to jest mmap
+
+---
+
+co to znaczy ze ida z cache'u? czy ten cache to nie jest ram wlasnie?
+
+---
+
+czyli minusem jest to, ze ten plik za kazdym razem gdy przelaczam miedczy safari a innymi apkami to musi ten plik wczytac do pamieci? czy to duzy narzut?
+
+---
+
+czy to mechaqnism czesto uzywany przy czytaniu sieci neuronowych? tedn mmap? bo trzeba to samo zawsze wrzucic do pamieci wiec ma to sens?
+
+---
+
+jak to strony? czy my nie becdziemy czytali calego modelu tylko dane strony i je zwalniali?
+
+---
+
+zobacz jaka architekture ma model w R1 i R2
+
+---
+
+czyli jesli jestesmy skazani na mmap powinnismy uzywac MoE? widzisz jakies drawbacki w tym? czy MoE mozae wymusic dotykanie wszaystkich wag i OOM? czy widczisz modele ktorych mozemy uzyc zamiasxt obecnych?
+
+---
+
+z tych powodow dodaj constrainm zeby nie uzywac MoE tylko dense modeli w R2, dodaj to do R2 jako tickety i do unpolar-perfromance i pewnie ticket glownie w unpolar-inferenvce zamiast w unmpolar-architecture. wymus importowanie tylko/uzywanie tylko dense z tych powodow i wytlumacz je gdczie trzeba
+
+---
+
+continue
+
+---
+
+pushed? merded to main?
+
+---
+
+no to zrob to
