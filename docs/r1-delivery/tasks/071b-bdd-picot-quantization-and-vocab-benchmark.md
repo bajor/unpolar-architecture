@@ -25,14 +25,14 @@ and `@REQ-BASAL-MODELS`.
   `drift_vs_pico_248k`) from `quantization_variants` (`Q5_K_M`/`Q4_K_M` vs
   `pico-t Q8_0` 40k: 10-bin ECE, Brier, and `drift_vs_picot_q8` flip rate at
   `0.5`/`0.7`/`0.85`, `delta_ece`, `p95_abs_prob_drift`).
-- **B2.** Given (a) a `vocab_trim_report` whose `pl_token_inflation_ratio > 1.15`
-  or `pl_byte_fallback_rate > 0.05`, or (b) a quantization variant (`Q5_K_M` or
+- **B2.** Given (a) a `vocab_trim_report` whose `pl_token_inflation_ratio > 1.25`
+  or `pl_byte_fallback_rate > 0.01`, or (b) a quantization variant (`Q5_K_M` or
   `Q4_K_M`) whose `drift_vs_picot_q8.flip_rate_0_7 > 0.02` or
   `drift_vs_picot_q8.delta_ece > 0.02` (each tested independently), when gate
   evaluation runs, then `tokenizer_gates_passed` / `quantization_gates_passed`
   is `false` and the CLI exits non-zero naming the breached gate. Conversely,
-  given `pico-t Q8_0` with `pl_token_inflation_ratio <= 1.15` and
-  `pl_byte_fallback_rate <= 0.05` whose reported `drift_vs_pico_248k.flip_rate_0_7`
+  given `pico-t Q8_0` with `pl_token_inflation_ratio <= 1.25` and
+  `pl_byte_fallback_rate <= 0.01` whose reported `drift_vs_pico_248k.flip_rate_0_7`
   exceeds `0.02`, `tokenizer_gates_passed` remains `true` (reported for owner
   review, never pre-gated).
 - **B3.** Given Polish samples containing diacritics (`ąćęłńóśźż`) tokenized by

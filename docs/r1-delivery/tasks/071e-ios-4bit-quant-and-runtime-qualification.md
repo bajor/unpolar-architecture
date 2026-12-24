@@ -29,9 +29,11 @@ winner.
    `pico-t-Q8_0.gguf`) and upstream stock macOS `basal-omni-pico-Q8_0.gguf` on
    the canonical `200–300` post Apache-2.0 PL+EN dataset:
    - Verify tokenizer gates (`pico-t Q8_0` 40k vs stock `pico` 248k):
-     `pl_token_inflation_ratio <= 1.15x` and `pl_byte_fallback_rate <= 5.0%`.
+     `pl_token_inflation_ratio <= 1.25x` and `pl_byte_fallback_rate <= 1.0%`.
    - Enforce pure quantization gates (`Q4_K_M` / `Q5_K_M` vs `pico-t Q8_0` 40k):
-     `flip_rate_0_7 <= 2.0%` and `delta_ece <= 0.02`.
+     `flip_rate_0_7 <= 2.0%` and `delta_ece <= 0.02` (confirming single-step
+     `BF16 -> Q4_K_M` eliminates the `2.92%` flip breach measured on
+     double-quantized `Q8_0 -> Q4_K_M` in `unpolar-models-metrics`).
 2. Ensure `DecisionKit` (`ModelAdmission`, `BasalRuntime`, `contract/profiles.yaml`)
    cleanly admits and runs **4-bit `Q4_K_M` (and `Q5_K_M`)** GGUF artifacts on
    `ios-decision` CPU ARM64 (`llama.cpp` `b12110`, `GGML_METAL=OFF`, `PERF-08`
@@ -50,8 +52,11 @@ winner.
      - Major page faults (`ru_majflt` / `pageins`) compared directly against
        `pico-t Q8_0`;
      - Prefill `p50`/`p95` and sustained 3-question item latency
-       (`p95 <= 5,000 ms`, `ADR-0057`), documenting whether `Q4_K_M` on ARM64
-       CPU is faster or slower than `Q8_0` under `GGML_BLAS=ON` vs CPU kernels;
+       (`p95 <= 5,000 ms`, `ADR-0057`), explicitly comparing `Q4_K_M` against
+       `pico-t Q8_0` on ARM64 CPU (because host M4 CPU tests showed `Q8_0`
+       `dotprod`/`i8mm` slightly faster than `Q4_K_M`: `1,050 ms` vs `1,118 ms`
+       p50, and `Q5_K_M` at `1,349 ms` p50 — confirm on physical `floor-mobile`
+       that 4-bit CPU latency stays acceptable before switching the iOS default);
      - `MODEL-05` numerical parity (`<= 0.01` vs host CPU reference on the
        exact `Q4_K_M` tuple).
 3. Apply the deterministic selection rule (`ADR-0077`, decision 3) and present

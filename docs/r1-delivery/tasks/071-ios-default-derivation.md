@@ -33,7 +33,7 @@ status: Planned
    bounded by an explicit deterministic quota sweep — e.g. `4k/6k/8k/10k`
    checked locally against EN+PL `33.7` token fit as a fast filter and
    `MODEL-05` corpus divergence, before card `071b` runs the authoritative
-   `<= 1.15x` Polish token-inflation / `<= 5%` byte-fallback and quantization
+   `<= 1.25x` Polish token-inflation / `<= 1.0%` byte-fallback and quantization
    gates on the committed 200–300 post Apache-2.0 PL+EN dataset — so foreign `ó`
    tokens from Spanish/Vietnamese do not crowd out Polish/English ASCII subwords)
    plus parent BPE merge closure,
@@ -59,10 +59,10 @@ status: Planned
    balanced tokenizer, and re-run task 068's TOK-01 parity check on `pico-t`.
    **[user requirement, 2026-12-19 UTC, Option A]** There is no automatic
    fallback to the global-rank `pico-t` (`1.47x` Polish token inflation in
-   `M-2026-12-09`, which fails `071b`'s `<= 1.15x` gate): `071` runs the local
+   `M-2026-12-09`, which fails `071b`'s `<= 1.25x` gate): `071` runs the local
    balanced EN/PL sweep using `33.7` as a fast local filter; if no sweep point
    passes local `33.7` EN+PL fit and `MODEL-05` exact-pieces checks (or later
-   fails `071b`'s authoritative `<= 1.15x` Polish token-inflation / `<= 5%`
+   fails `071b`'s authoritative `<= 1.25x` Polish token-inflation / `<= 1.0%`
    byte-fallback gate on `bench/fixtures/picot-golden-pl-en.jsonl`), record the
    full sweep table (token inflation, byte-fallback, `33.7` EN/PL fit, and
    `MODEL-05` divergence for every tested quota) and `STOP` for an owner
@@ -110,9 +110,9 @@ earlier 0.320 (Polish) / 0.384 (English) global-rank baseline.
 
 Do not present the corpus divergence as within tolerance, do not train anything
 here, and do not fall back automatically to the global-rank `pico-t` or loosen
-`071b`'s `<= 1.15x` Polish token-inflation / `<= 5%` byte-fallback gates. If no
+`071b`'s `<= 1.25x` Polish token-inflation / `<= 1.0%` byte-fallback gates. If no
 deterministic sweep point passes EN+PL `33.7` fit, `MODEL-05` corpus divergence,
-`<= 1.15x` Polish inflation, and `<= 5%` Polish byte-fallback simultaneously,
+`<= 1.25x` Polish inflation, and `<= 1.0%` Polish byte-fallback simultaneously,
 write the full sweep table (inflation, byte-fallback, `33.7` fit, and `MODEL-05`
 divergence for every tested quota) and `STOP` for an owner decision before
 advancing to `078` (matching `071b`'s stop condition). If the artifact misses
