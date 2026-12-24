@@ -75,10 +75,9 @@ deterministic model-tokenizer compatibility verification (`TOK-02`, extending
    `cargo xtask check-config`, `decisions qualify` and
    `OnDeviceQualificationProbe`, for every `ios-decision` configuration and
    every imported model.
-5. **[user requirement, 2026-12-24 UTC]** Implement the closed list of
-   supported tokenizer variants of `TOK-02` clause 6 in `contract/`, the
-   Tier 1 refusal of any other variant at static admission, and the refusal
-   reason that names the model's variant.
+5. **[user requirement, 2026-12-24 UTC]** Implement the closed tokenizer
+   list and Tier 1 refusal of `TOK-02` clause 6
+   ([gate catalog](../../20-enforcement.md#203-gate-catalog)).
 
 ## Verification and acceptance
 
