@@ -143,7 +143,9 @@ decision-contract criteria of
 pre-implementation design blocker
 [BYOM-01](r2-delivery/tasks/BYOM-01-custom-model-verification-architecture.md));
 [ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md)
-records that change.
+records that change. Every model the app runs from R2 is dense: a
+mixture-of-experts model is refused at import **[user requirement,
+2026-12-24]** ([ADR-0082](adr/0082-dense-models-only-no-moe.md)).
 
 ### Model choice
 

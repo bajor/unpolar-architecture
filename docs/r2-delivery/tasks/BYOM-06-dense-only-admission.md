@@ -28,17 +28,19 @@ Static Arena or the device probe.
 
 ## Deliver
 
-1. Mark every family of BYOM-02's architecture allowlist `dense` or `moe`
-   (for example `qwen35` dense, `qwen35moe` moe).
+1. Add the list of known MoE family names (for example `qwen35moe`) next to
+   BYOM-02's architecture allowlist; the list only names the refusal and
+   admits nothing.
 2. In `unpolar-admission`, make `StaticAdmissionValidator` refuse a GGUF with
    reason code `model.architecture.moe` when any one MoE signal of ADR-0082
    decision 2 holds, reading only the GGUF header and tensor index, before
-   any weight is mapped: an allowlisted family marked `moe`; a metadata key
+   any weight is mapped and before BYOM-02's unknown-architecture refusal:
+   a known MoE family name; a metadata key
    `<arch>.*expert*count` greater than 0; or a tensor whose base name (between
    `blk.N.` and the `.weight` or `.bias` suffix) starts with `ffn_gate_inp`
    or ends with `_exps` or `_chexps`.
-3. Exclude `GGML_OP_MUL_MAT_ID` from BYOM-02's operator allowlist, so a model
-   whose graph needs it is refused even when no other signal matched.
+3. Exclude `GGML_OP_MUL_MAT_ID` from BYOM-02's operator allowlist as a second
+   barrier behind the signals.
 4. Make `decisions qualify` print the reason code, the signal that matched
    and a pointer to ADR-0082, and pass the code to `DecisionKit`, which
    `BYOM-04` shows as a readable refusal reason.
@@ -47,8 +49,8 @@ Static Arena or the device probe.
 
 ## Verification and acceptance
 
-- Seeded fixtures, one per signal, each with no other signal: a family marked
-  `moe`; an `expert_count` key on a dense family; an
+- Seeded fixtures, one per signal, each with no other signal: a known MoE
+  family name; an `expert_count` key on a dense family; an
   `attention.value_expert_count` key; tensors `blk.0.ffn_gate_inp.weight`;
   tensors `blk.0.ffn_up_exps.weight`; tensors `blk.0.ffn_up_chexps.weight`.
   Each is refused with `model.architecture.moe` by `StaticAdmissionValidator`
@@ -57,8 +59,8 @@ Static Arena or the device probe.
 - One fixture is the header and tensor index cut from a real published
   `qwen35moe` GGUF (no weights), so the patterns are tested against real
   names, not names the fixtures were written from.
-- A graph that needs `GGML_OP_MUL_MAT_ID` is refused by the operator
-  allowlist.
+- A synthetic graph that needs `GGML_OP_MUL_MAT_ID`, given directly to the
+  operator allowlist check, is refused (the core builds no MoE graph).
 - A dense fixture of the same file size passes this check, and a dense model
   with `expert_count = 0` is not refused.
 - `make check` passes; `cargo xtask check-formal --fast` covers the new GGUF

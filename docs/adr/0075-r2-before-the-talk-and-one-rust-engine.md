@@ -2,7 +2,7 @@
 type: ADR
 status: Proposed
 amends: "0055 (until the talk the project ships R1 and R2, and the talk's subject is the project's own engine), 0058 and 0059 (R2 ships before the talk), 0071 (R2 ships before the talk), 0072 (ANE-01 moves before the talk with R2), 0074 (R2 ships before the talk; llama.cpp is removed in R2; no kernel of the project's own, so backend-custom-pico is withdrawn), section 34.6 (Gate G1 is decided)"
-amended_by: "0080 (requires Static Arena + verify_plan + TrackingSystemAlloc and green FORM-01, FORM-02 and TCB-01 via FV-03 before ENG-05 removes llama.cpp), 0081 (the training loops move to R3)"
+amended_by: "0080 (requires Static Arena + verify_plan + TrackingSystemAlloc and green FORM-01, FORM-02 and TCB-01 via FV-03 before ENG-05 removes llama.cpp), 0081 (the training loops move to R3), 0082 (dense models only; MoE refused at import)"
 ---
 # ADR-0075: R2 ships before the DSS 2027 talk, and the project's own Rust engine on existing kernels replaces llama.cpp
 
