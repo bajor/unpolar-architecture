@@ -84,7 +84,7 @@ deterministic model-tokenizer compatibility verification (`TOK-02`, extending
 - Seeded negative tests fail deterministically at the expected tier:
   - wrong algorithm/pre-tokenizer (`qwen2` vs `llama-bpe`) -> Tier 1 reject;
   - tokenizer variant absent from the `TOK-02` clause 6 list -> Tier 1 reject
-    before the `.uvocab` compile, with the variant named in the reason;
+    as that clause specifies;
   - `pico` 248k tokenizer paired with `pico-t` 40k weights -> Tier 1 reject;
   - multi-token option code -> Tier 1 reject;
   - 1-byte merge/token swap vs GGUF header -> Tier 2 reject;
