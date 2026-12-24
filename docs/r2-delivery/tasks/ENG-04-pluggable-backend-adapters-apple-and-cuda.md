@@ -25,7 +25,7 @@ a profile and, at most, an adapter over an existing kernel library
 
 - [ADR-0074](../../adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md)
 - [ENG-02](ENG-02-rust-core-and-declarative-build-configurator.md) and [ENG-03](ENG-03-independent-tokenizer-and-deterministic-checks.md)
-- [ANE-01](ANE-01-coreml-ane-mlstate-backend.md) and [DTI-02](DTI-02-deterministic-engine.md)
+- [ANE-01](ANE-01-coreml-ane-mlstate-backend.md)
 - [Section 34.6 Gate G1](../../34-inference-optimization.md#346-gate-g1-patch-llamacpp-or-write-an-engine)
 
 ## Deliver
@@ -87,11 +87,10 @@ a profile and, at most, an adapter over an existing kernel library
    [PERF-R2-02](PERF-R2-02-engine-configuration-performance-matrix.md)
    turns into gate PERF-13.
 3. Verify numerical parity (`MODEL-05 <= 0.01` vs `macos-cpu-ref`) across
-   each built profile, record same-device repeatability as input to DTI-01,
-   plus physical `floor-ipad` (`<= 124 MiB`, `< 115 MiB` real-load gate) and
-   `floor-mac` (`<= 730 MiB` XPC service) runs (`PERF-01`, `PERF-11`).
-   `DEC-03` (built by DTI-02) and the Rust core's `PERF-08` settings check
-   are first required in ENG-05 ([ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
+   each built profile, plus physical `floor-ipad` (`<= 124 MiB`, `< 115 MiB`
+   real-load gate) and `floor-mac` (`<= 730 MiB` XPC service) runs (`PERF-01`,
+   `PERF-11`). The Rust core's `PERF-08` settings check is first required in
+   ENG-05 ([ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
 
 ## Verification and acceptance
 
@@ -114,5 +113,5 @@ a profile and, at most, an adapter over an existing kernel library
   graph API does not expose is recorded as a refusal with the operation's
   name, and ENG-05 does not start until both graphs build.
 - Physical `floor-ipad` and `floor-mac` runs meet `PERF-01`, `PERF-11` and
-  `MODEL-05` parity against `macos-cpu-ref`, with repeatability recorded for
-  DTI-01; CUDA profiles pass host/GPU `MODEL-05` and `TOK-02` verification.
+  `MODEL-05` parity against `macos-cpu-ref`; CUDA profiles pass host/GPU
+  `MODEL-05` and `TOK-02` verification.

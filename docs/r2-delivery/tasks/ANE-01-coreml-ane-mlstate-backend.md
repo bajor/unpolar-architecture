@@ -39,8 +39,8 @@ status: Deferred
    completely unchanged (`DEP-01`).
 2. Validate numerical parity against the reference engine (`MODEL-05` within
    `0.01`), `phys_footprint` peak in binary **MiB** (`<= 124 MiB` iOS `.appex`
-   and `< 115 MiB` real-load gate; `<= 730 MiB` macOS XPC service), stateful
-   prefix reuse via `MLState`, and `DEC-03` repeatability alongside track `DTI`.
+   and `< 115 MiB` real-load gate; `<= 730 MiB` macOS XPC service), and stateful
+   prefix reuse via `MLState`.
 3. Record an engine envelope, binary/model digests, and dated floor-device
    measurement record (`BUDGET-03`, `PERF-08`, `PERF-11`) before admitting it as
    an optional R2 backend, and add its configurations on the floor devices
@@ -57,5 +57,5 @@ or break `InferencePort` / `DecisionEngine`.
 ## Acceptance
 
 Core ML / ANE (`MLState`) runs as a pluggable R2 `DecisionEngine` backend with
-zero changes to `InferencePort` or product filtering policy, passing `MODEL-05`,
-`PERF-01` (MiB caps), and `DEC-03` on required floor devices.
+zero changes to `InferencePort` or product filtering policy, passing `MODEL-05`
+and `PERF-01` (MiB caps) on required floor devices.

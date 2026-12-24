@@ -3,7 +3,7 @@ type: Issue
 id: "ENG-05"
 trail: ENG
 repository: github.com/bajor/unpolar-inference
-depends_on: ["ENG-04", "DTI-02", "ENG-06", "PERF-R2-02", "FV-03"]
+depends_on: ["ENG-04", "ENG-06", "PERF-R2-02", "FV-03"]
 owner_gate: true
 status: Deferred
 release: R2
@@ -22,8 +22,7 @@ one change. R2 is not released before this card merges.
 - [ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md) and
   [ADR-0074](../../adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md)
 - [ENG-04](ENG-04-pluggable-backend-adapters-apple-and-cuda.md), which
-  builds the forward graphs of both bundled defaults, and
-  [DTI-02](DTI-02-deterministic-engine.md), which builds the DEC-03 check
+  builds the forward graphs of both bundled defaults
 - [ENG-06](ENG-06-r2-release-holds-no-llama-cpp.md), whose REL-01 fixture
   keeps R2 from shipping before this card
 - [Section 34.6](../../34-inference-optimization.md#346-gate-g1-patch-llamacpp-or-write-an-engine),
@@ -45,7 +44,7 @@ one change. R2 is not released before this card merges.
    `github.com/bajor/unpolar-inference`.
 2. Qualify `ios-decision` on `floor-mobile` and `macos-decision` on
    `floor-mac` with ENG-04's graphs: MODEL-05 against the frozen fixtures,
-   DEC-03, PERF-01, PERF-08, PERF-11, TOK-02, BUILD-01, FORM-01, FORM-02, and
+   PERF-01, PERF-08, PERF-11, TOK-02, BUILD-01, FORM-01, FORM-02, and
    blocking TCB-01 (`measured_residual_mib <= total_tcb_mib`, `0 B` Rust heap
    alloc in `eval_item`), with M1 to M3 recorded against B0, and PERF-13 over
    every configuration of the matrix, whose passing run becomes each
@@ -57,8 +56,8 @@ one change. R2 is not released before this card merges.
    (`LlamaRuntime`, `LlamaReference`) and any choice of engine, and turns on
    the MODEL-05, PERF-08 and TOK-01 mechanisms that section 20.3 states from
    ENG-05. ENG-06's seeded REL-01 fixture passes for this DecisionKit
-   release; the live R2 closure passes REL-01 once the product pins it
-   (DTI-03). DecisionKit is then the Swift facade over the Rust core alone,
+   release; the live R2 closure passes REL-01 once the product pins it.
+   DecisionKit is then the Swift facade over the Rust core alone,
    with its public API unchanged.
 4. BUILD-01 enforces the existing `llama` entry of every profile's
    `forbidden_links`.
@@ -66,7 +65,7 @@ one change. R2 is not released before this card merges.
 ## Verification and acceptance
 
 - Both profiles pass MODEL-05 (at most 0.01 against the frozen fixtures),
-  DEC-03, PERF-01, PERF-08 and PERF-11 before the removal, and every
+  PERF-01, PERF-08 and PERF-11 before the removal, and every
   measured configuration of the matrix has a PERF-13 record.
 - After the removal, BUILD-01 finds no `llama` link and no `llama_` symbol
   in any R2 artifact, ENG-06's seeded REL-01 fixture passes for this

@@ -53,9 +53,10 @@ Pair the automated `r1-walls` check with the qualitative diff audit described in
   *"never archive `unpolar-architecture`"*) is valid under ADR-0067; the static
   verifier ignores negated phrasing within 60 characters and flags only
   positive archival instructions.
-- **R2-only gate leakage:** gates reserved for R2+ (`DEC-03`, `MODEL-06/07/09`,
-  `SITE-02`, `PRIV-01`, `CON-02`, `SEC-02`, `CFG-01`) must never become blocking
-  R1 gates in `Planned` cards or `docs/specs/`.
+- **R2-only / withdrawn gate leakage:** gates reserved for R2+ or withdrawn
+  (`DEC-03`, `MODEL-06/07/09`, `SITE-02`, `PRIV-01`, `CON-02`, `SEC-02`,
+  `CFG-01`) must never become blocking R1 gates in `Planned` cards or
+  `docs/specs/`.
 - **Hardware and signing blockers are real walls:** changes affecting Xcode,
   macOS/iOS app extensions, or GitHub Actions device runners must explicitly match the
   runner split (`017a` local floor devices vs. `017b` self-hosted GitHub Actions lab

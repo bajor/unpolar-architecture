@@ -50,8 +50,8 @@ WITHDRAWN_ACTIVE_TASK_PATTERNS = [
     (re.compile(r"features/content-filtering/sites"), "references retired in-monorepo `features/content-filtering/sites/` plugin directory (violates ADR-0068)"),
 ]
 R1_RETIRED_SPEC_GATES = R2_ONLY_GATES | {"CMT-01", "JRN-01"}
-# Explicit REQs defined in docs/02 that are R2-or-later, optional in R1, or withdrawn by ADR-0081.
-# Verified against docs/02-product-business-architecture.md & ADR-0055/0063/0081.
+# Explicit REQs defined in docs/02 that are R2-or-later, optional in R1, or withdrawn by ADR-0081/0083.
+# Verified against docs/02-product-business-architecture.md & ADR-0055/0063/0081/0083.
 R2_ONLY_REQS = {
     "REQ-COLLECTION-CHOICE",
     "REQ-DATA-VISIBILITY",

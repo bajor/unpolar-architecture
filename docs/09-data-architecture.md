@@ -102,10 +102,10 @@ entry first
 ([section 29.9.1](29-device-performance.md#2991-per-post-wait-deadline-window-and-decision-cache)),
 and is cleared when its ownership scope ends. No cache dump of raw text or filter text enters CI.
 
-**[design choice, R2]** Bind the qualified execution-policy identity into
-the runtime/context revisions above; [section 35](35-deterministic-inference.md)
-owns its fields and repeatability checks. Cache warmth and prior requests
-must not change the probabilities recomputed for the same key.
+**[design choice, R2]** Prior requests must not leak KV or recurrent state
+across items (`EngineSessionIsolation.tla`, `FORM-01`, [FV-03](r2-delivery/tasks/FV-03-uvocab-kani-fuzz-dti-tla-tcb01-and-engine-skill.md));
+bit-identical repeated inference (`REQ-DETERMINISTIC-INFERENCE`, `DEC-03`) is
+withdrawn ([ADR-0083](adr/0083-withdraw-deterministic-inference.md)).
 
 ## Persistence and egress policy
 

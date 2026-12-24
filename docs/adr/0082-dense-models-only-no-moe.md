@@ -2,8 +2,11 @@
 type: ADR
 status: Accepted
 amends: "0071, 0074, 0075, 0081"
+amended_by: "0083 (withdraws deterministic inference; MoE refusal still stands on mmap, caps, page faults, Static Arena and scope)"
 ---
 # ADR-0082: Dense models only; no mixture of experts (MoE) from R2
+
+**Amended on 2026-12-24 UTC by [ADR-0083](0083-withdraw-deterministic-inference.md):** the deterministic-inference requirement (point 5 under *Why* and the determinism gate in *Consequences*) is withdrawn; the dense-only rule remains in force for the other five reasons.
 
 ## Context
 

@@ -266,15 +266,6 @@ excluded_r2_and_premium_obligations:
     r1_tasks: []
     r1_gates: []
     future_gates: [CFG-01, SEC-01, REL-01]
-  - req_id: REQ-DETERMINISTIC-INFERENCE
-    portion: repeatable bit-identical on-device inference (track DTI)
-    category: determinism
-    release: R2
-    tier: Free
-    target_track: DTI
-    r1_tasks: []
-    r1_gates: []
-    future_gates: [DEC-03]
   - req_id: REQ-IMPORTED-SITES
     portion: user-pasted declarative site documents
     category: imported_sites

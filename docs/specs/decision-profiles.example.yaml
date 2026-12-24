@@ -163,7 +163,7 @@ profiles:
       # (n_gpu_layers -1) on floor Mac (Mac16,12, M4) is 2.49x-3.12x faster than
       # Metal-free CPU+BLAS across n_ubatch 64/128/512 (3 filters s256: 337.1 ms
       # and 224.9 MiB / 235.8 MB peak at u128 vs 818.5 ms CPU u512; 10 filters:
-      # 659.4 ms vs 1,808.3 ms), MODEL-05 max diff 0.0017 (<= 0.01), DEC-03 0.0.
+      # 659.4 ms vs 1,808.3 ms), MODEL-05 max diff 0.0017 (<= 0.01), 0.0 repeated-run diff.
       # First launch after build compiles shaders in 4,665 ms; warm loads 155-168 ms.
       # In-handler qualification (card 078) confirms wired pages and handler peak.
       feasibility:

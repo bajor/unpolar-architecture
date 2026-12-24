@@ -60,7 +60,7 @@ testing invitations ([ADR-0069](../adr/0069-r1-testflight-beta-and-website-invit
   (`REQ-OPEN-TRAINING`, `OPEN-01`), its training, measurement and
   publication gates, and the import of its releases map to zero R1 tasks
   and zero R1 gate cases ([ADR-0081](../adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
-- **Excluded R2 free additions:** deterministic inference (`DEC-03`), imported
+- **Excluded R2 free additions:** imported
   site documents (`SITE-02`, `080`–`082a`), and free model import/rollback
   (`MODEL-06`, `MODEL-07`, `MODEL-09`, `077`) map to zero R1 tasks and zero R1
   gate cases.
@@ -229,9 +229,8 @@ has collection, redaction of stored content, sync or export.
     `floor-mac` (`MacBook Air M4`), exercising `x` and `instagram` separately
     against the `5,000 ms` p95 target, `130 MB` iOS / `730 MB` macOS handler
     caps, and `600 MB` iOS / `900 MB` macOS model caps.
-  - Excluded until R2: `PERF-07` (host benchmarks), `DEC-03`
-    (deterministic repeatability matrix), and imported-site document engine
-    benchmarks.
+  - Excluded until R2: `PERF-07` (host benchmarks) and imported-site document
+    engine benchmarks.
 - **R1-only legal and beta wording:**
   - The mandatory R1 agreement (`LEGAL-01`) and project website (`WEB-01`)
     describe local on-device inference with bundled defaults, note that user

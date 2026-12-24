@@ -42,7 +42,7 @@ core ([ADR-0074](../../adr/0074-r2-modular-rust-engine-pluggable-backends-and-to
    - **Case B (Single Vocab Ownership):** `unpolar-tokenizer` owns the read-only
      `mmap` `.uvocab` v1 vocabulary and `llama.cpp` skips allocating `llama_vocab`
      (`14.02 MiB` baseline), verifying bit-identical token IDs (`TOK-01`) and
-     logits (`MODEL-05`, `DEC-03`). **Note on `skip_vocab`:** upstream
+     numerical parity (`MODEL-05`). **Note on `skip_vocab`:** upstream
      `llama.cpp b12110` does not expose a `skip_vocab` flag in
      `llama_model_params`; Case B uses a one-off, isolated spike-branch patch to
      `llama-model.cpp` solely to measure physical headroom in `ENG-01` (never

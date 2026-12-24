@@ -115,7 +115,7 @@ profiles:
       decision_adapters:
         - basal-format-2
         - declarative-v2
-      determinism_profile: strict-single-seq
+      single_sequence_decode: true
     pinned_default_model_check:
       expected_arch: qwen35
       expected_tokenizer_engine: tok-bpe-bytelevel
@@ -164,7 +164,7 @@ profiles:
       decision_adapters:
         - basal-format-2
         - declarative-v2
-      determinism_profile: strict-single-seq
+      single_sequence_decode: true
     pinned_default_model_check:
       expected_arch: qwen35
       expected_tokenizer_engine: tok-bpe-bytelevel
@@ -206,7 +206,7 @@ profiles:
       decision_adapters:
         - basal-format-2
         - declarative-v2
-      determinism_profile: strict-single-seq
+      single_sequence_decode: true
 
   windows-cuda:
     target_triples:
@@ -238,7 +238,7 @@ profiles:
       decision_adapters:
         - basal-format-2
         - declarative-v2
-      determinism_profile: strict-single-seq
+      single_sequence_decode: true
 
   linux-cuda:
     target_triples:
@@ -270,4 +270,4 @@ profiles:
       decision_adapters:
         - basal-format-2
         - declarative-v2
-      determinism_profile: strict-single-seq
+      single_sequence_decode: true

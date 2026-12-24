@@ -31,12 +31,12 @@ move M1 and M2, with M3 within 0.01, without writing a kernel
    existing backends do not have is out of scope, and a result that needs a
    patched ggml kernel (O07, O11) waits for the owner's decision
    ([ADR-0075](../../adr/0075-r2-before-the-talk-and-one-rust-engine.md)).
-3. Each change with its own M1, M2, M3, `DEC-03` bit-repeatability check
+3. Each change with its own M1, M2, M3,
    and build digests (PERF-08, BUILD-01).
 4. The Rust engine reaches the app only in a DecisionKit release (REL-02,
    PERF-11).
 
 ## Acceptance
 
-A record per change (with `DEC-03` bit-repeatability recorded), the
+A record per change, the
 owner's decision on each, and no change that adds a kernel.

@@ -29,8 +29,9 @@ permanently live and is never archived; after each architecture update,
    ([ADR-0081](docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)):
    R2 ships the engine, custom model import of any compliant non-basal or
    basal model after the hard pre-implementation design blocker `BYOM-01`
-   (`docs/36-custom-model-verification-and-import.md`), deterministic
-   inference and imported site documents. R3 is the project's open model
+   (`docs/36-custom-model-verification-and-import.md`), and imported site
+   documents ([ADR-0083](docs/adr/0083-withdraw-deterministic-inference.md)
+   withdraws deterministic inference). R3 is the project's open model
    tuning: it fine-tunes basal models on openly licensed public datasets with
    the public `github.com/bajor/unpolar-training`, measures every trained
    model against its original and releases it only when shown to be no
