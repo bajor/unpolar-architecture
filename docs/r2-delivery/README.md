@@ -204,6 +204,7 @@ product-side measurement records live under `performance/measurements/` (not
 | Perf Gate (R2, start) | PERF-R2-01 (merge-blocking performance regression gate) | `github.com/bajor/unpolar`; runs at the beginning of R2 immediately after `BYOM-01` (`ADR-0073`) |
 | Policy Gate (R2, start) | POL-R2-01 (re-enable manual `protected-paths` maintainer approval) | `github.com/bajor/unpolar-architecture` (configures GitHub Environment `protected-paths` across `unpolar`, `unpolar-inference`, `unpolar-sites`, and `unpolar-training`); runs at the beginning of R2 immediately after `BYOM-01` |
 | CI Gate (R2, start) | CI-R2-01 (restore mandatory `macos-26` `check-swift` and `check-apple` CI checks) | `github.com/bajor/unpolar-architecture` (coordinates `unpolar-inference` and `unpolar` CI restoration); runs at the beginning of R2 immediately after `BYOM-01` |
+| Dead Code (R2, start) | DEAD-R2-01 (`verify-dead-code` skill and first removal of dead code) | `github.com/bajor/unpolar-architecture` (coordinates `unpolar`, `unpolar-inference` and `unpolar-sites`); runs at the beginning of R2 immediately after `BYOM-01`, before `ENG-01` |
 | Bombadil (R2 and R3, start) | BMB-R2-01 (does Bombadil drive Safari; if so, plan its tests), BMB-R3-01 (the same check again at the start of R3) | `github.com/bajor/unpolar-architecture`; BMB-R2-01 runs at the beginning of R2 immediately after `BYOM-01`, BMB-R3-01 at the beginning of R3 before `L0-01`; no card waits for either |
 | Perf Gate (R2, engine) | PERF-R2-02 (engine configuration matrix, device pool, `engine-perf-matrix` skill, PERF-13) | `github.com/bajor/unpolar-inference`; after ENG-04 and PERF-R2-01, before ENG-05 (`ADR-0076`) |
 | ENG (R2, own engine) | ENG-01 (owner-gated physical iPad Rust memory spike) to ENG-05 (owner-gated replacement of llama.cpp), ENG-06 (REL-01 fixture) | `github.com/bajor/unpolar-inference` (ENG-06: `github.com/bajor/unpolar`); shared Rust core on existing kernels, Static Arena + `verify_plan` + `TrackingSystemAlloc` (`ADR-0080`), declarative build configurator (`BUILD-01`), independent tokenizer with Single Vocab Ownership and 3-tier checks (`TOK-02`), and pluggable backend adapters (`ADR-0074`) |
@@ -223,7 +224,7 @@ Legend: --> must merge before. Inline X-bdd specs run directly inside X PR.
                            |     +--> [BMB-R2-01] (Bombadil Safari check;
                            |                       nothing waits for it)
                            v
-           [PERF-R2-01] + [POL-R2-01] + [CI-R2-01] (R2 start gates)
+     [PERF-R2-01] + [POL-R2-01] + [CI-R2-01] + [DEAD-R2-01] (R2 start)
                            |
      +---------------------+
      |                     |
@@ -287,6 +288,14 @@ execution (`check-swift` in `unpolar-inference` and `check-apple` in
 tracks begin.
 
 - [CI-R2-01 Restore mandatory `macos-26` CI checks (`check-swift` and `check-apple`) in GitHub Actions](tasks/CI-R2-01-restore-mandatory-macos-ci-checks.md) **(owner gate)**
+
+### DEAD. Dead code verification skill (start of R2)
+
+**[user requirement, 2026-12-24 UTC]** At the start of R2, each code
+repository gets a pre-push `verify-dead-code` skill, and its first run
+removes the dead code R1 left, before the engine work of track ENG begins.
+
+- [DEAD-R2-01 Find and remove dead code with a `verify-dead-code` skill](tasks/DEAD-R2-01-dead-code-verification-skill.md)
 
 ### BMB. Bombadil Safari check and test plan (start of R2 and of R3)
 
