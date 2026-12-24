@@ -1,7 +1,7 @@
 ---
 type: ADR
 status: Accepted
-amends: "0071, 0074, 0075"
+amends: "0071, 0074, 0075, 0081"
 ---
 # ADR-0082: Dense models only; no mixture of experts (MoE) from R2
 
@@ -29,10 +29,15 @@ Facts this decision rests on:
   least 600 post tokens of `n_ctx`, and one option code read out.
 - **[verified, llama.cpp `b12110` `src/llama-arch.cpp` and
   `ggml/include/ggml.h`]** GGUF marks an MoE model by its own architecture
-  name (for example `qwen35moe` next to dense `qwen35`), by the metadata keys
-  `<arch>.expert_count` and `<arch>.expert_used_count`, and by the tensors
-  `blk.N.ffn_gate_inp` (the router) and `blk.N.ffn_{gate,up,down}_exps`; the
-  expert product is the ggml operator `GGML_OP_MUL_MAT_ID`.
+  name (for example `qwen35moe` next to dense `qwen35`), by seven metadata
+  keys of the form `<arch>.*expert*count` (`expert_count`,
+  `expert_used_count`, `expert_shared_count`, `expert_group_count`,
+  `expert_group_used_count`, `attention.value_expert_count`,
+  `attention.value_expert_used_count`), and by tensors named
+  `blk.N.ffn_gate_inp` (the router), `blk.N.*_exps` (for example
+  `ffn_up_exps`, `attn_v_exps`) and `blk.N.ffn_*_chexps`, each followed by a
+  `.weight` or `.bias` suffix in the file. The expert product is the ggml
+  operator `GGML_OP_MUL_MAT_ID`.
 
 ## Decision
 
@@ -42,16 +47,20 @@ Facts this decision rests on:
    refused at import with its own reason code and never replaces the active
    tuple (`REQ-MODEL-ATOMIC`). R1 is unchanged: its bundled `pico` and
    `pico-t` are already dense.
-2. **What counts as MoE [design choice].** A GGUF is MoE when any of these
-   holds: its architecture name is an MoE family (the pinned allowlist marks
-   each family dense or MoE), `<arch>.expert_count` or
-   `<arch>.expert_used_count` is present and greater than 0, or any tensor
-   name matches `blk.*.ffn_gate_inp` or `blk.*.ffn_*_exps`. Any one signal
-   refuses the model, so a renamed architecture with expert tensors is
-   still refused. The engine's operator allowlist excludes
-   `GGML_OP_MUL_MAT_ID`. A Core ML bundle (`ANE-01`) declares its
-   architecture in the manifest, and the same rule applies to that
-   declaration.
+2. **What counts as MoE [design choice].** A GGUF is MoE when any one of
+   these signals holds, read from its header and tensor index:
+   - its `general.architecture` is a family that BYOM-02's architecture
+     allowlist marks `moe` (the allowlist marks every family `dense` or
+     `moe`; a family outside it is already refused there);
+   - a metadata key of the form `<arch>.*expert*count` is greater than 0;
+   - a tensor's base name (between `blk.N.` and the `.weight` or `.bias`
+     suffix) starts with `ffn_gate_inp` or ends with `_exps` or `_chexps`.
+
+   BYOM-02's operator allowlist excludes `GGML_OP_MUL_MAT_ID`, which every
+   expert tensor uses, so a model that no signal catches still fails there.
+   Whether Core ML imports are admitted at all is open in BYOM-01
+   (section 36.4 question 2); if they are, BYOM-01 applies this rule to the
+   architecture the manifest declares and gives it a gate.
 3. **Where it is enforced.** `StaticAdmissionValidator` in
    `github.com/bajor/unpolar-inference` refuses the model before any weight
    is mapped, `decisions qualify` reports the same code to model authors,
@@ -78,7 +87,9 @@ Facts this decision rests on:
 2. **The caps count total bytes, not active bytes [design choice].** The
    file caps and the clean-page budget apply to all experts. At the
    `572 MiB` iOS cap an MoE model computes each token with only `k/E` of
-   the bytes a dense model of the same size computes with. Whether that
+   its expert feed-forward bytes, while a dense model of the same size uses
+   all of its bytes; embeddings, attention, the router and any shared
+   experts run for every token in both. Whether that
    loses quality for filter decisions is unmeasured **[assumption]**, and
    R2 needs no compute saving: the dense `pico-t` is the model the latency
    budget is measured on (section 34).
@@ -96,7 +107,8 @@ Facts this decision rests on:
 5. **Deterministic inference [design choice].** Section 35 requires
    repeatable readouts. Top-`k` routing needs a stable rule for ties between
    router scores, and a one-bit difference in a score can select a
-   different expert, which moves a probability by more than rounding does.
+   different expert, which is likely to move a probability by more than
+   rounding does **[assumption, unmeasured]**.
 6. **Engine and training scope [design choice].** Each architecture family
    needs a forward graph in the Rust core (ADR-0075), and the R3 pipeline
    trains LoRA adapters on the linear layers of a dense decoder (section 8).
@@ -107,8 +119,11 @@ Facts this decision rests on:
 
 - Section 36.2 gains criterion class 8, and `REQ-USER-MODELS` names the
   dense-only rule.
-- `MODEL-03` gains a seeded MoE fixture for each of the three signals of
-  decision 2; each one alone must be refused with the MoE reason code.
+- `MODEL-03` gains seeded MoE fixtures, one per signal of decision 2 and
+  one cut from a real `qwen35moe` header, each refused with the MoE reason
+  code, and a graph needing `GGML_OP_MUL_MAT_ID` refused by the operator
+  allowlist.
+- Section 8.8 starts R3 tuning only from dense models.
 - Card [BYOM-06](../r2-delivery/tasks/BYOM-06-dense-only-admission.md) in
   `github.com/bajor/unpolar-inference` delivers the check;
   [BYOM-05](../r2-delivery/tasks/BYOM-05-qualify-reference-non-basal-models.md)
@@ -119,7 +134,7 @@ Facts this decision rests on:
   that an MoE model within the caps keeps the memory, latency and
   determinism gates and decides filters at least as well as `pico-t`.
 
-Acceptance: an MoE GGUF fixture with any one of the three signals is refused
+Acceptance: an MoE GGUF fixture with any one signal of decision 2 is refused
 by `StaticAdmissionValidator` and `decisions qualify` with the MoE reason
 code before any weight is mapped; a dense fixture of the same size passes
 this check; R1 cards and gates are unchanged.

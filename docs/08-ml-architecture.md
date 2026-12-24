@@ -274,6 +274,8 @@ project tunes basal starting models on openly licensed public datasets with
 the public framework of 8.11 and publishes every release with what is needed
 to repeat it (REQ-OPEN-TRAINING, OPEN-01, track D,
 [ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)).
+Every starting model and release is dense; a mixture-of-experts model is
+never a starting model ([ADR-0082](adr/0082-dense-models-only-no-moe.md)).
 Nothing a user does in the app reaches a run. The framework, not a person,
 runs these steps:
 
