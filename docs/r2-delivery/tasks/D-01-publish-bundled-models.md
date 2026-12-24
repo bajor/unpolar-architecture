@@ -1,7 +1,7 @@
 ---
 id: "D-01"
 trail: D
-repository: github.com/bajor/unpolar-training
+repository: github.com/bajor/unpolar-post-training
 depends_on: ["BYOM-01", "065-bdd", "L0-08"]
 status: Deferred
 release: R4
@@ -74,7 +74,7 @@ download, check and reuse the exact model a release runs.
    dataset it read and the model card, and refuses a release missing one of
    them (OPEN-01). Each published revision is tagged with the release's
    version and never overwritten.
-4. Once `unpolar-training` ships project-trained bundled models (R1 uses
+4. Once `unpolar-post-training` ships project-trained bundled models (R1 uses
    stock `pico` read-only from upstream Hugging Face and distributes `pico-t`
    via GitHub Releases on `github.com/bajor/unpolar-inference` with zero
    Hugging Face upload), publish the bundled defaults at the revision of the

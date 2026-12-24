@@ -21,7 +21,7 @@ engine implementation tracks land ([ADR-0084](../../adr/0084-r2-engine-first-typ
 ## Read first
 
 - [R2 delivery README](../README.md)
-- [BYOM-01](BYOM-01-custom-model-verification-architecture.md) (hard R2 pre-implementation blocker)
+- [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md) (R2 unblocked from R3 `BYOM-01`)
 - [ADR-0073](../../adr/0073-r1-informational-perf-regressions-and-ipad-only-perf-check.md)
 - [ADR-0064](../../adr/0064-architecture-review-hardening.md) and [ADR-0065](../../adr/0065-single-mobile-floor-device.md)
 - [Section 29.8 & 29.8.1](../../29-device-performance.md#298-validation-protocol-and-pass-or-fail)
@@ -41,9 +41,9 @@ engine implementation tracks land ([ADR-0084](../../adr/0084-r2-engine-first-typ
    past-threshold slowdowns are blocking failures (requiring either a fix and
    recovery measurement or explicit owner-approved budget update per `POL-01`)
    while keeping the failing record preserved in append-only history.
-3. Re-evaluate whether `floor-mac` (`Mac16,12`) should be restored alongside
-   `floor-mobile` (`iPad Air M3`) as a mandatory physical `PERF-09` device for
-   R2 BYOM/engine work, and record the owner's decision in an ADR if changed.
+3. Restore `floor-mac` (`Mac16,12`) alongside `floor-mobile` (`iPad Air M3`) as
+   a mandatory physical `PERF-09` device for R2 engine work (aligning `PERF-09`
+   with `PERF-R2-02` / `PERF-13` which already requires `floor-mac`).
 4. Add native behavioral tests (`@task-PERF-R2-01`) verifying that a seeded
    slowdown past `max_regression_pct` fails `make check-r1-performance` even
    when `cause` is populated, and passes only after the slowdown is removed and

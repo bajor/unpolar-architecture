@@ -3,7 +3,7 @@ id: "BMB-R3-01"
 trail: J
 release: R3
 repository: github.com/bajor/unpolar-architecture
-depends_on: ["BMB-R2-01"]
+depends_on: ["BMB-R2-01", "ENG-05"]
 owner_gate: false
 status: Deferred
 ---

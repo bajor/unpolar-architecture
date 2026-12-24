@@ -1,7 +1,7 @@
 ---
 id: "L0-02"
 trail: L0
-repository: github.com/bajor/unpolar-training
+repository: github.com/bajor/unpolar-post-training
 depends_on: ["L0-01"]
 status: Deferred
 release: R4

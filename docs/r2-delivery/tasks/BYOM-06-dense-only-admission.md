@@ -9,7 +9,7 @@ release: R3
 ---
 # BYOM-06. Dense-only admission: refuse mixture-of-experts (MoE) models
 
-**[user requirement, 2026-12-24 UTC]** From R2 the engine imports and runs
+**[user requirement, 2026-12-24 UTC]** From R3 (BYOM) the engine imports and runs
 only dense models
 ([ADR-0082](../../adr/0082-dense-models-only-no-moe.md), criterion class 8
 of [section 36.2](../../36-custom-model-verification-and-import.md#362-hard-qualification-criteria-unpolar-performance-unpolar-inference-unpolar)).
@@ -63,11 +63,12 @@ Static Arena or the device probe.
   operator allowlist check, is refused (the core builds no MoE graph).
 - A dense fixture of the same file size passes this check, and a dense model
   with `expert_count = 0` is not refused.
-- `make check` passes; `cargo xtask check-formal --fast` covers the new GGUF
-  header and tensor-name parsing (`FORM-02`).
+- `make check` passes; `cargo xtask check-formal` covers the new GGUF
+  header and tensor-name parsing (`FORM-02`, correctness-first without `--fast`
+  per [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)).
 
 ## Stop conditions
 
-Stop and report if a family the R2 allowlist needs mixes dense and expert
+Stop and report if a family the R3 allowlist needs mixes dense and expert
 layers in a way these signals cannot tell apart; that needs an owner
 decision, not a widened rule.

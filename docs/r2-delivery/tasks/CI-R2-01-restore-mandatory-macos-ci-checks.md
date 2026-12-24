@@ -24,7 +24,7 @@ mandatory macOS CI execution in GitHub Actions (either on GitHub-hosted
 ## Read first
 
 - [R2 delivery README](../README.md)
-- [BYOM-01](BYOM-01-custom-model-verification-architecture.md) (hard R2 pre-implementation blocker)
+- [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md) (R2 unblocked from R3 `BYOM-01`)
 - [POL-R2-01](POL-R2-01-reenable-protected-paths-manual-approval.md)
 - [GitHub Actions automation](../../24-github-actions-automation.md#241-workflows)
 - [ADR-0070](../../adr/0070-github-hosting-and-github-actions-cicd.md)

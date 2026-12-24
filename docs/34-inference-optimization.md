@@ -185,12 +185,12 @@ measures it.
    different hardware
    ([ChatLLM.cpp, T2](https://github.com/bajor/open-source-inference-engines/blob/main/analyses/foldl--chatllm.cpp.md#t2-chunked-prefill-gated-deltanet-w-qwen35),
    [Crane, T2](https://github.com/bajor/open-source-inference-engines/blob/main/analyses/lucasjinreal--crane.md#t2-chunked-prefill-gated-deltanet-w-formie-ut-i-port-kernela-fla)).
-5. **State precision.** The recurrent state is 40.4 MB of the iOS ledger in
-   F32 and the KV cache 12.6 MB (29.4). F16 state or 8-bit KV would free
+5. **State precision.** The recurrent state is `38.54 MiB` of the iOS ledger in
+   F32 and the KV cache `12.00 MiB` (29.4, [ADR-0072](adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md)). F16 state or 8-bit KV would free
    memory and move readouts, against an M3 budget the cross-platform
    difference already shows is small (9.675e-03 between macOS and iOS,
    30.2); F16 Gated DeltaNet state carries high drift risk across long
-   prompts, so `O07` (removing the retained 26.9 MB BLAS buffer) takes
+   prompts, so `O07` (removing the retained `25.65 MiB` BLAS buffer) takes
    priority over `O11` ([ADR-0064](adr/0064-architecture-review-hardening.md)).
 6. **Fresh against warm.** A fresh process is about 14% slower (34.3); a
    short decode right after the handler starts could move that cost before
@@ -198,8 +198,11 @@ measures it.
 7. **Up to 9 Mac / 3 iOS questions.** The template, system message and `State:`
    header are 37 tokens on every item
    ([M-2026-11-24](measurements/2026-11-24-decision-runtime-spike/index.md));
-   keeping their state between items saves them across up to 3 mobile / 9 Mac
-   questions ([ADR-0066](adr/0066-three-ios-nine-macos-questions.md)).
+   keeping their immutable prefix state between items is restricted to
+   `macos-decision` (`505 MiB` headroom) and **forbidden on `ios-decision`**,
+   where a third Gated DeltaNet slot (`+19.27 MiB`) would breach the `115 MiB`
+   real-load gate and conflict with `EngineSession` full-arena reset between
+   items ([ADR-0066](adr/0066-three-ios-nine-macos-questions.md)).
 
 Every technique the engine analyses rate for unpolar, with its reason:
 <https://bajor.github.io/open-source-inference-engines/unpolar/>.
