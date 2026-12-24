@@ -50,8 +50,8 @@ a profile and, at most, an adapter over an existing kernel library
      `ggml_backend_sched` so large `MUL_MAT` operations dispatch to Accelerate
      BLAS instead of silently falling back to plain CPU kernels; on unload/free,
      the adapter MUST free both the BLAS and CPU backends cleanly so the
-     retained ~`25.6 MiB` BLAS scratch buffer releases back under
-     `max_post_free_mib <= 20 MiB`.
+     retained ~`25.6 MiB` BLAS scratch buffer is released (meeting
+     `ios_memory_gate.max_post_free_mib <= 20 MiB` on `ios-decision`).
    - `crates/backend-ggml-metal`: thin adapter over `crates/ggml-sys` (`metal`
      feature for `macos-decision` XPC service only; `compile_error!` guard if
      targeted at `ios` / `.appex`).
@@ -97,14 +97,19 @@ a profile and, at most, an adapter over an existing kernel library
 - Every configured profile builds independently from one declarative config
   (including multi-backend `macos-decision`, `windows-cuda`, and `linux-cuda`
   linking `crates/ggml-sys` once with zero duplicate `ggml_*` symbols) and
-  passes `BUILD-01` (`forbidden_links` empty; `required_links` /
-  `required_symbols` present, proving `Accelerate` and `ggml_backend_blas_init`
-  are linked on `backend-ggml-cpu-accelerate` profiles) and `TOK-02` (Single
-  Vocab Ownership + 3-tier checks).
-- On `ios-decision` and `macos-cpu-ref`, `ggml_backend_sched` registers both
-  the `BLAS` (Apple Accelerate) and `CPU` backends at runtime (verified on a
-  prefill graph so large `MUL_MAT` ops dispatch to `ggml-blas`), and context/model
-  unload frees the BLAS backend cleanly within `max_post_free_mib <= 20 MiB`.
+  passes `BUILD-01` (`forbidden_links` empty; `nm` confirms `required_symbols`
+  `ggml_backend_blas_init` + `cblas_sgemm` on static archives and linked images,
+  and `otool -L` confirms `required_links` `Accelerate` on linked Mach-O images
+  for `backend-ggml-cpu-accelerate` profiles) and `TOK-02` (Single Vocab
+  Ownership + 3-tier checks).
+- Runtime backend registration and cleanup: on `ios-decision` and
+  `macos-cpu-ref`, `ggml_backend_sched` registers both `BLAS` (Apple Accelerate)
+  and `CPU` at runtime (verified on a prefill graph so large `MUL_MAT` ops
+  dispatch to `ggml-blas`), and on `macos-decision`, `ggml_backend_sched`
+  registers `Metal`, `BLAS`, and `CPU` (with `BLAS` handling CPU-fallback
+  `MUL_MAT` ops). Context/model unload frees the BLAS backend cleanly on all
+  three profiles (and meets `ios_memory_gate.max_post_free_mib <= 20 MiB` on
+  `ios-decision`).
 - Attempting to compile `backend-ggml-metal` for `ios-decision` or
   `backend-ggml-cuda` for Apple fails deterministically at config check and
   compile time.

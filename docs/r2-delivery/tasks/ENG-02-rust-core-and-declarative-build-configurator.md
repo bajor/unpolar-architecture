@@ -66,12 +66,16 @@ compile-time backend isolation and automated pre- and post-build verification
      checksum-pinned `UnpolarEngine.xcframework` (`.binaryTarget(url:, checksum:)`
      per [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)
      and [ADR-0074](../../adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md));
-     run `nm` + `otool -L` (Apple), `dumpbin /dependents` (Windows), or `ldd` +
-     `nm` (Linux) against both `forbidden_links` (must be absent) and
-     `required_links` / `required_symbols` (must be present — in particular,
-     every Apple profile with `backend-ggml-cpu-accelerate` MUST link
-     `Accelerate` and carry `ggml_backend_blas_init` so CMake cannot silently
-     drop `ggml-blas`), verify zero duplicate `ggml_*`
+     run `nm` on static `.a` slices and linked images against `forbidden_links`
+     (must be absent) and `required_symbols` (must be present — on every Apple
+     profile with `backend-ggml-cpu-accelerate`, `nm` MUST confirm
+     `ggml_backend_blas_init` and `cblas_sgemm` so CMake cannot silently drop
+     `ggml-blas`), and run `otool -L` (Apple linked Mach-O images: CLI binaries
+     such as `macos-cpu-ref`, a test-linked image for static `xcframework`
+     slices, and final `.appex`/`.app`/XPC binaries, matching R1 `PERF-08`),
+     `dumpbin /dependents` (Windows), or `ldd` (Linux) against `forbidden_links`
+     and `required_links` (`Accelerate` on Apple `backend-ggml-cpu-accelerate`
+     profiles), verify zero duplicate `ggml_*`
      symbols, and write a digest-bound `build-envelope.json` recording profile,
      features, target triple, compiler version, artifact SHA-256, and the ggml
      upstream tag and source-tree SHA-256; `verify-artifact` fails a ggml tree
@@ -102,9 +106,11 @@ compile-time backend isolation and automated pre- and post-build verification
   test C++ FFI shim returns `UNPOLAR_ERR_OOM` / `UNPOLAR_ERR_BACKEND` across
   `extern "C"` with zero `SIGABRT` / UB.
 - Seeded forbidden linkage in a test slice fails `cargo xtask verify-artifact`
-  (`BUILD-01`, `PERF-08`), and a seeded `ios-decision` or `macos-cpu-ref` slice
-  missing `Accelerate` or `ggml_backend_blas_init` fails `required_links` /
-  `required_symbols` in `cargo xtask verify-artifact` (`BUILD-01`).
+  (`BUILD-01`, `PERF-08`); a seeded `ios-decision`, `macos-decision`, or
+  `macos-cpu-ref` archive missing `ggml_backend_blas_init` or `cblas_sgemm`
+  fails `nm` `required_symbols`, and a seeded linked Mach-O image missing
+  `Accelerate` fails `otool -L` `required_links` in `cargo xtask verify-artifact`
+  (`BUILD-01`).
 - A seeded ggml tree that differs from `ggml.source_sha256` fails
   `cargo xtask verify-artifact` (BUILD-01).
 - `ios-decision`, `macos-decision`, and `macos-cpu-ref` build cleanly from
