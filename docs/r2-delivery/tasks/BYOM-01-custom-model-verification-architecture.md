@@ -76,8 +76,11 @@ owner ([ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collectio
      Tier 3 (golden-vector + semantic sanity probe) rejection rules, and the
      initial closed list of supported tokenizer variants with their golden
      vectors (`TOK-02` clause 6, [gate catalog](../../20-enforcement.md#203-gate-catalog)),
-     including where a model's normalizer is read from (GGUF metadata has no
-     normalizer key) and how Tier 2 and the `.uvocab` v1 header bind it.
+     including where a model's normalizer comes from (GGUF has no single
+     normalizer-variant key; normalization follows from `tokenizer.ggml.pre`
+     and data keys such as `tokenizer.ggml.precompiled_charsmap`), whether
+     the list's `normalizer` field is a name or a digest of normalizer data,
+     and how Tier 2 and the `.uvocab` v1 header bind it.
    - **Admitted runtime scope:** explicit owner decision on admitted pluggable
      backend adapters per target profile (`ios-decision`: CPU+Accelerate and
      optional Core ML/ANE; `macos-decision`: Metal; `windows-cuda`/`linux-cuda`:
