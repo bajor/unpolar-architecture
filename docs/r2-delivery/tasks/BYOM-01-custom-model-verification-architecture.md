@@ -86,7 +86,9 @@ owner ([ADR-0071](../../adr/0071-r2-custom-model-import-and-free-local-collectio
      optional Core ML/ANE; `macos-decision`: Metal; `windows-cuda`/`linux-cuda`:
      CUDA/CPU), and which dense architecture families beyond `qwen35` the
      Rust core admits; MoE families are refused
-     ([ADR-0082](../../adr/0082-dense-models-only-no-moe.md)).
+     ([ADR-0082](../../adr/0082-dense-models-only-no-moe.md)), and if Core ML
+     imports are admitted, the same rule applies to the architecture their
+     manifest declares, with a gate.
    - **Latency qualification policy:** exact hard-reject vs user-acknowledged
      warning thresholds under the 5,000 ms p95 budget and handling of models
      whose state the Rust core cannot copy per question.

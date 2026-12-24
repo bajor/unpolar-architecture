@@ -19,48 +19,53 @@ Static Arena or the device probe.
 
 ## Read first
 
-- [ADR-0082](../../adr/0082-dense-models-only-no-moe.md): the three MoE
-  signals and why MoE is refused (no `mmap` saving on a prefill workload,
-  caps on total bytes, scattered page faults, arena planning, determinism,
-  engine and training scope)
+- [ADR-0082](../../adr/0082-dense-models-only-no-moe.md): decision 2 defines
+  the MoE signals; its Why section explains the refusal
 - [BYOM-02](BYOM-02-generalized-decision-contract-and-cli.md):
-  `StaticAdmissionValidator` and `decisions qualify`, which this card extends
+  `StaticAdmissionValidator`, the GGUF architecture and operator allowlist,
+  and `decisions qualify`, which this card extends
 - [MODEL-03 and MODEL-08](../../20-enforcement.md#203-gate-catalog)
 
 ## Deliver
 
-1. In `unpolar-admission`, make `StaticAdmissionValidator` refuse a GGUF with
-   reason code `model.architecture.moe` when any one of these holds, reading
-   only the GGUF header and tensor index, before any weight is mapped:
-   - its `general.architecture` is a family the pinned allowlist marks MoE
-     (for example `qwen35moe`); the allowlist marks every family `dense` or
-     `moe`, and an unmarked family is refused as unknown;
-   - `<arch>.expert_count` or `<arch>.expert_used_count` is present and
-     greater than 0;
-   - a tensor name matches `blk.*.ffn_gate_inp` or `blk.*.ffn_*_exps`.
-2. Remove `GGML_OP_MUL_MAT_ID` from the engine's operator allowlist, so a
-   graph that needs it fails `BUILD-01`'s allowlist check.
-3. Make `decisions qualify` print the reason code, the signal that matched
-   and a pointer to ADR-0082, and pass the code to `DecisionKit` so the app
-   shows a readable refusal reason (`BYOM-04`).
-4. Raise `contract/VERSION` MAJOR for the new refusal (`MODEL-08`) and mirror
+1. Mark every family of BYOM-02's architecture allowlist `dense` or `moe`
+   (for example `qwen35` dense, `qwen35moe` moe).
+2. In `unpolar-admission`, make `StaticAdmissionValidator` refuse a GGUF with
+   reason code `model.architecture.moe` when any one MoE signal of ADR-0082
+   decision 2 holds, reading only the GGUF header and tensor index, before
+   any weight is mapped: an allowlisted family marked `moe`; a metadata key
+   `<arch>.*expert*count` greater than 0; or a tensor whose base name (between
+   `blk.N.` and the `.weight` or `.bias` suffix) starts with `ffn_gate_inp`
+   or ends with `_exps` or `_chexps`.
+3. Exclude `GGML_OP_MUL_MAT_ID` from BYOM-02's operator allowlist, so a model
+   whose graph needs it is refused even when no other signal matched.
+4. Make `decisions qualify` print the reason code, the signal that matched
+   and a pointer to ADR-0082, and pass the code to `DecisionKit`, which
+   `BYOM-04` shows as a readable refusal reason.
+5. Raise `contract/VERSION` MAJOR for the new refusal (`MODEL-08`) and mirror
    the rule in `docs/r2-model-requirements.md`.
 
 ## Verification and acceptance
 
-- Seeded fixtures, one per signal: an MoE architecture name, an
-  `expert_count` key on a dense-named architecture, and expert tensors with
-  neither of the other two signals. Each alone is refused with
-  `model.architecture.moe` by `StaticAdmissionValidator` and by
-  `decisions qualify`, and no weight page is mapped (test asserts no `mmap`
-  of the tensor data region).
-- A dense fixture of the same file size passes this check.
-- An `expert_count = 0` key on a dense model is not refused.
+- Seeded fixtures, one per signal, each with no other signal: a family marked
+  `moe`; an `expert_count` key on a dense family; an
+  `attention.value_expert_count` key; tensors `blk.0.ffn_gate_inp.weight`;
+  tensors `blk.0.ffn_up_exps.weight`; tensors `blk.0.ffn_up_chexps.weight`.
+  Each is refused with `model.architecture.moe` by `StaticAdmissionValidator`
+  and by `decisions qualify`, and the test asserts that the tensor data
+  region is never mapped.
+- One fixture is the header and tensor index cut from a real published
+  `qwen35moe` GGUF (no weights), so the patterns are tested against real
+  names, not names the fixtures were written from.
+- A graph that needs `GGML_OP_MUL_MAT_ID` is refused by the operator
+  allowlist.
+- A dense fixture of the same file size passes this check, and a dense model
+  with `expert_count = 0` is not refused.
 - `make check` passes; `cargo xtask check-formal --fast` covers the new GGUF
   header and tensor-name parsing (`FORM-02`).
 
 ## Stop conditions
 
 Stop and report if a family the R2 allowlist needs mixes dense and expert
-layers in a way the three signals cannot tell apart; that needs an owner
+layers in a way these signals cannot tell apart; that needs an owner
 decision, not a widened rule.
