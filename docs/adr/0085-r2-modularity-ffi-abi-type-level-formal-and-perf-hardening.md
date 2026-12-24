@@ -298,8 +298,9 @@ Facts verified in this repository:
      non-deadlocking two-repo merge order to `ARCH-SYNC-R2-01`; decouple
      read-only `ENG-01` from `DEAD-R2-01`/`ARCH-SYNC-R2-01` (while gating
      `ENG-05` on both so neither is an orphan); run `ENG-02a` right after
-     `ENG-02`, then parallelize `FV-02`, `ENG-03`, and `ENG-04` after
-     `ENG-02a`; and set a `2027-03-01` calendar cutoff on `llama.cpp`-only R1
+     `ENG-02`, then parallelize `FV-02` and `ENG-03` after `ENG-02a` (with
+     `ENG-04` starting after `FV-02`); and set a `2027-03-01` calendar cutoff
+     on `llama.cpp`-only R1
      experiments (`O10`/`O11`/`O13`, kept as soft optional inputs to `O14`) so
      R2 lands cleanly before DSS June 2027.
 

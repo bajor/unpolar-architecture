@@ -69,7 +69,8 @@ compile-time backend isolation and automated pre- and post-build verification
      `UnpolarTokenizer*` / `UnpolarEngine*` / `UnpolarSession*`, raw `u32`
      input wrappers validated via `TryFrom`, closed `UnpolarStatus` enum,
      caller-provided `(char* err_buf, size_t err_buf_len)` with zero shared
-     static error buffers, optional `const atomic_bool* cancel_flag`, Rust
+     static error buffers, optional `const uint8_t* cancel_flag` (read via
+     `AtomicU8::load(Acquire)` -> `UNPOLAR_STATUS_CANCELLED`), Rust
      `const { assert!(size_of/align_of/offset_of) }` + C `_Static_assert`,
      `panic = "abort"`, feature-gated `global-tracking-alloc`
      `TrackingSystemAlloc` scoped per-thread [hard-fail in tests/`bench/`/
@@ -139,10 +140,11 @@ compile-time backend isolation and automated pre- and post-build verification
      `VerifiedQuestion`), the integer-only `AdmittedModel -> verify_plan ->
      PlanAdmission { plan: VerifiedPlan, warnings } -> BoundArena` (owning, no
      `'a`) witness chain, `EngineSession<'a, E: ModelExecutor, Idle | Prefilled
-     | Dirty>` with `active_lang`, `Drop` cleanup, and `HotPathProof`, and ADTs
-     (`Provenance`, `Calibration`), implemented and verified by
-     [ENG-02a](ENG-02a-rust-type-level-design-and-typestates.md) in parallel
-     with `ENG-03`/`FV-02`.
+     | Dirty>` with `active_lang`, `Option<SessionInner>`-guarded `Drop`
+     cleanup, and `EngineSession::with_session(&mut E, &dyn HotPathHook, ...)`,
+     and ADTs (`Provenance`, `Calibration`), implemented and verified by
+     [ENG-02a](ENG-02a-rust-type-level-design-and-typestates.md) right after
+     `ENG-02` (followed in parallel by `ENG-03` and `FV-02`).
 3. Update `verify_inference_contract.py` and `tools/lib/source_checks.py` in
    `unpolar-inference` and wrap `UnpolarEngine.xcframework` inside `DecisionKit`
    as a thin Swift 6 adapter using non-copyable RAII handles

@@ -60,8 +60,9 @@ raw-logit parity against `llama.cpp b12110` before `PERF-R2-02` and `ENG-05`.
      struct (`tokenize_us`, `graph_bind_us`, `prefill_compute_us`,
      `state_copy_us`, `question_compute_us`, `readout_us`, `sync_us`,
      `peak_arena_bytes`, `peak_phys_footprint_bytes`).
-2. Wire cooperative cancellation (`const atomic_bool* cancel_flag` ->
-   `ggml_abort_callback` -> `EngineSession<Dirty>` cleanup) and verify zero
+2. Wire cooperative cancellation (`const uint8_t* cancel_flag` read via
+   `AtomicU8::load(Acquire)` -> `ggml_abort_callback` -> `EngineSession<Dirty>`
+   cleanup -> `UNPOLAR_STATUS_CANCELLED`) and verify zero
    reallocations inside `eval_item` on both Steady State Arena and frozen
    `ggml_backend_sched_reserve` Compute Scratch.
 3. Verify numerical parity live against `macos-cpu-ref` and the still-present
