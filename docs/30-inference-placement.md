@@ -583,7 +583,7 @@ From R2, after hard pre-implementation design blocker `BYOM-01` closes,
 model** passing all eight criterion classes of
 [section 36](36-custom-model-verification-and-import.md) (handler peak memory,
 file size & `mmap`, runtime envelope & App Review safety, context/tokenizer,
-declarative decision semantics, latency/governor, determinism/integrity, and
+declarative decision semantics, latency/governor, integrity/trust, and
 dense architecture only;
 [ADR-0071](adr/0071-r2-custom-model-import-and-free-local-collection-export.md),
 [ADR-0082](adr/0082-dense-models-only-no-moe.md)).

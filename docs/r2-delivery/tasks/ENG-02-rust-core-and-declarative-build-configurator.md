@@ -66,15 +66,17 @@ compile-time backend isolation and automated pre- and post-build verification
      checksum-pinned `UnpolarEngine.xcframework` (`.binaryTarget(url:, checksum:)`
      per [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)
      and [ADR-0074](../../adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md));
-     run `nm` on static `.a` slices and linked images against `forbidden_links`
-     (must be absent) and `required_symbols` (must be present — on every Apple
-     profile with `backend-ggml-cpu-accelerate`, `nm` MUST confirm
-     `ggml_backend_blas_init` and `cblas_sgemm` so CMake cannot silently drop
-     `ggml-blas`), and run `otool -L` (Apple linked Mach-O images: CLI binaries
-     such as `macos-cpu-ref`, a test-linked image for static `xcframework`
-     slices, and final `.appex`/`.app`/XPC binaries, matching R1 `PERF-08`),
-     `dumpbin /dependents` (Windows), or `ldd` (Linux) against `forbidden_links`
-     and `required_links` (`Accelerate` on Apple `backend-ggml-cpu-accelerate`
+     run `nm` on static `.a` slices and unstripped test-linked images against
+     `forbidden_links` (must be absent) and `required_symbols` (defined `T`
+     symbols that must be present — on every Apple profile with
+     `backend-ggml-cpu-accelerate`, `nm` MUST confirm `ggml_backend_blas_init`
+     so CMake cannot silently drop `ggml-blas`, without requiring stripped
+     Release `.appex`/`.app`/XPC binaries to retain global symbols), and run
+     `otool -L` (Apple linked Mach-O images: CLI binaries such as
+     `macos-cpu-ref`, a test-linked image for static `xcframework` slices, and
+     final `.appex`/`.app`/XPC binaries, matching R1 `PERF-08`), `dumpbin
+     /dependents` (Windows), or `ldd` (Linux) against `forbidden_links` and
+     `required_links` (`Accelerate` on Apple `backend-ggml-cpu-accelerate`
      profiles), verify zero duplicate `ggml_*`
      symbols, and write a digest-bound `build-envelope.json` recording profile,
      features, target triple, compiler version, artifact SHA-256, and the ggml
@@ -107,7 +109,7 @@ compile-time backend isolation and automated pre- and post-build verification
   `extern "C"` with zero `SIGABRT` / UB.
 - Seeded forbidden linkage in a test slice fails `cargo xtask verify-artifact`
   (`BUILD-01`, `PERF-08`); a seeded `ios-decision`, `macos-decision`, or
-  `macos-cpu-ref` archive missing `ggml_backend_blas_init` or `cblas_sgemm`
+  `macos-cpu-ref` static `.a` archive missing defined `ggml_backend_blas_init`
   fails `nm` `required_symbols`, and a seeded linked Mach-O image missing
   `Accelerate` fails `otool -L` `required_links` in `cargo xtask verify-artifact`
   (`BUILD-01`).
