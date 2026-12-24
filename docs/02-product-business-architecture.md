@@ -380,13 +380,15 @@ any ID below.
 
 <a id="21-the-two-operating-modes"></a>
 
-**[user requirement, 2026-12-21 UTC]** unpolar has one mode: the free,
-Apache-2.0 app built from `github.com/bajor/unpolar` and its pinned
-open-source dependencies. R1 filters on the device with the user's own
-filters. R2 adds the project's own engine, compliant custom model import,
-imported site documents and deterministic inference. R3 adds the models the
-project tunes in the open on public datasets, published as release files the
-user can import. No release has a paid tier, an account, a closed
+**[user requirement, 2026-12-21 UTC; amended 2026-12-24 UTC by ADR-0083]**
+unpolar has one mode: the free, Apache-2.0 app built from
+`github.com/bajor/unpolar` and its pinned open-source dependencies. R1 filters
+on the device with the user's own filters. R2 adds the project's own engine,
+compliant custom model import and imported site documents (deterministic
+inference is withdrawn by
+[ADR-0083](adr/0083-withdraw-deterministic-inference.md)). R3 adds the models
+the project tunes in the open on public datasets, published as release files
+the user can import. No release has a paid tier, an account, a closed
 repository, data collection, export or iCloud sync
 ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)). Until 2026-12-21 this section described a free mode and a
 Premium mode.
@@ -428,7 +430,7 @@ names the product elements.
 | Element | Release |
 |---|---|
 | Local inference, user filters, dim/reveal, bundled sites and `basal` defaults | R1 |
-| Custom model verification and import (any compliant basal or non-basal model, after `BYOM-01`), model choice and rollback, imported site documents, deterministic inference, the project's own engine | R2 (before the talk) |
+| Custom model verification and import (any compliant basal or non-basal model, after `BYOM-01`), model choice and rollback, imported site documents, the project's own engine | R2 (before the talk) |
 | Models the project tunes on openly licensed public datasets with the public framework, published with their run report, measurement record, datasheet and model card, and imported by the user (REQ-OPEN-TRAINING) | R3 |
 | Premium, paid features, accounts, data collection, minus/undo, OK samples, collected-data screens, export, iCloud sync, personal training, suggested filters | None ([ADR-0081](adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md)) |
 
