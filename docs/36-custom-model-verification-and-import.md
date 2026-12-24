@@ -79,7 +79,8 @@ Legend: --> artifact flow; [ ] fail-closed verification stage.
 (2) Static pre-load admission & streaming .uvocab prep (in app, no weights)
     [StaticAdmissionValidator + ModelPreparation]
       SHA-256 & archive bounds -> file cap (572/858 MiB) -> profile & flags
-      (mmap, no mlock/repack) -> tokenizer variant on TOK-02 list ->
+      (mmap, no mlock/repack) -> dense architecture, no MoE (ADR-0082) ->
+      tokenizer variant on TOK-02 list ->
       declarative decision schema & single-token option codes -> streaming
       compile GGUF/tokenizer.json -> .uvocab v1 (<= 16 MiB RAM, zero DOM)
       -> PromptFitPort check -> provenance tier
