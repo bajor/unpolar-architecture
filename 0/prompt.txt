@@ -1,0 +1,9 @@
+/bro czy my planujemy pisanie wlasnego tokenizera w R2? czy bedzie osobne repo? co jest prazemyslaqne qa czego brakuje i dlaczego tak
+
+---
+
+czyli powinnismy wymusic import tylko takich modeli ktore uzywaja tokenizerow ktore obslugujemy?
+
+---
+
+zrob to rekomendujace rzecdzy commit to mainm push. powiedczmi tewz czy to autmatycznie bedczie spraqwdczane w R2 lub R3 gdzie otwierdamy sie na import modeli? jak w ogole importujemy czy zakladamy ze uzytkownik sam sciagnie an komputer/ipad/telefon i po prostu skazumjemy z naszej apki plik? zakladam,z e cos takiego
