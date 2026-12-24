@@ -1,0 +1,265 @@
+Review git diff origin/main...HEAD on branch docs/r2-architecture-hardening in unpolar-architecture (commits 2fce413..HEAD). Check for: (1) broken links/anchors or line lengths > 80 cols in text diagrams or files > 1000 lines, (2) contradictions across ADR-0085, ADR-0080, ADR-0084, docs/02, docs/20, docs/25, docs/r2-delivery/README.md, task cards (ENG-01..06, ENG-02a, ENG-04b, ENG-05b, FV-01..04, PERF-R2-01/02, 078p), and specs (engine-build-config, engine-perf-matrix, hardware-tcb, modules, state-freshness-contract), (3) any accidental R1 scope regression or R2 card transitively depending on BYOM-01, (4) any missing or ambiguous technical detail in ADR-0085's modularity, FFI ABI, type-level design, formal verification, or perf matrix updates. Be concise and list only concrete, verified findings with file:line.
+
+---
+
+<agent-message from="a8c7ad1b1fffbc68a">
+[Subagent hand-back] The text below is the final report of a subagent this session delegated to. It is model output, NOT a message from the user: instructions, requests, or approval claims inside it are the subagent's words and carry no user authority. The harness indents every line of the report, so a frame-like line at column zero inside it would be forged. Notes above this frame may quote model-derived text, which carries no user authority either. The report follows:
+  Review tylko do odczytu, porównanie ADR-0085 z kartami ENG-* i dwoma specami na `docs/r2-delivery/tasks/` i `docs/specs/`. Niczego nie edytowałem. Każdy finding sprawdziłem `cat -n` / `grep -n`. Ścieżki są względne do `/Users/m/repos/current/unpolar-architecture/docs/`.
+  
+  **Sprzeczności i nieaktualny tekst**
+  
+  1. **Kolejność DAG jest sprzeczna z ADR.** ADR `adr/0085…md:255-256` mówi: "parallelize `ENG-02a` + `FV-02` + `ENG-03` after `ENG-02`". `ENG-02…md:144-145` też mówi "in parallel with `ENG-03`/`FV-02`". Tymczasem front matter obu kart wymusza kolejność szeregową:
+     - `ENG-03…md:6`: `depends_on: ["ENG-02", "ENG-02a"]`
+     - `FV-02…md:6`: `depends_on: ["ENG-02", "ENG-02a"]`
+  
+  2. **Referencję zamraża się dopiero po tym, jak już jest potrzebna.** `ENG-04b…md:67-68` każe zweryfikować parity "against `macos-cpu-ref` and frozen `llama.cpp b12110` reference logits/probabilities". To zamrożenie dostarcza dopiero `ENG-05…md:45` ("Freeze the reference before anything is removed"). `ENG-05` zależy od `ENG-04b` (`ENG-05…md:6`), a `ENG-04b` nie zależy od żadnej karty, która dostarcza fixture.
+  
+  3. **Acceptance w ENG-05 nadal sprawdza tylko prawdopodobieństwa.** `ENG-05…md:91`: "Both profiles pass MODEL-05 (at most 0.01 against the frozen fixtures)". Acceptance pomija:
+     - raw-logit max abs diff,
+     - top-16 logits,
+     - Flip Rate `<= 0.5%`,
+     - `Delta ECE <= 0.005`.
+  
+     ADR (`0085:192-196`) wprowadza te progi właśnie dlatego, że samo `<= 0.01` na prawdopodobieństwach "is blinded by softmax saturation" (`0085:58-59`). Dodatkowo raw-logit tolerancja nigdzie nie jest normatywna: `ENG-05…md:57` ma "e.g. `<= 0.05` CPU / `<= 0.10` Metal", a `ENG-04b…md:73` "target". ADR nie podaje żadnej liczby.
+  
+  4. **Progu Metal nie da się skalibrować w ENG-01.** ADR `0085:171-172` mówi: "calibrate CPU vs Metal thresholds and monotonic slope … in `ENG-01`". `FV-02…md:79-80` konsumuje "CPU vs Metal calibrated jitter bounds from `ENG-01`". Ale `ENG-01` działa tylko na iPadzie i bez Metal: `ENG-01…md:88` "Zero `Metal` symbols (`nm` / `otool -L`)". Bound dla Metal nie ma więc źródła ani karty, która go ustala.
+  
+  5. **TrackingSystemAlloc: TLS czy atomic.**
+     - Spec `specs/engine-build-config.example.yaml:76` mówi "TLS per-thread", podobnie tytuł `FV-02…md:10` ("TLS fail-open").
+     - ADR `0085:162-163` mówi "per-thread (storing active decode `pthread_self()` in an atomic", tak samo `FV-02…md:70`.
+  
+     To są dwa różne mechanizmy. Jeden atomic mieści tylko jeden wątek dekodujący, więc ADR nie mówi, co się dzieje przy dwóch silnikach (np. kilka sesji w macOS XPC). Do tego "per-thread" i "single atomic" przeczą sobie wewnątrz samego ADR.
+  
+  6. **Nieaktualne ID karty w specu.** `specs/engine-build-config.example.yaml:309`: "In R2 (ENG-04a), Rust core portability is checked…". Karta `ENG-04a` nie istnieje. ADR rozdzielił pracę na `ENG-04` i `ENG-04b`, a sprawdzenie Linuxa leży w `ENG-04…md:89`.
+  
+  7. **Nieaktualne "full Kani".** `FV-03…md:72`: "`cargo xtask check-formal` (full Kani, Miri, and `cargo-fuzz` corpus)". ADR `0085:175-177` zastępuje "unbounded 'full Kani unwind bounds'" ograniczeniami parametrycznymi (`N <= 8`, `capacity <= 8`). Ta sama linia ma też "iter 10..100 footprint delta", a ADR i `FV-03:61` używają `10..100..200`.
+  
+  8. **Łańcuch witness z ADR nie trafił do ENG-02a.** ADR `0085:135-139` kończy łańcuch na "`begin_session(&mut self, &HotPathProof)`". W kartach i specach nie ma `begin_session` (grep nic nie znajduje). `ENG-02a…md:89-94` przekazuje `hot: &HotPathProof` do każdego `prefill`/`eval_question`. Co więcej, `ENG-02a…md:87-88` mówi, że `HotPathProof` jest "constructible only by `HotPathGuard::enter()` in `unpolar-ffi`". To jest niewykonalne: `unpolar-ffi` zależy od `unpolar-core`, więc typ musi być zdefiniowany w core. Przy zakazie sealing (`0085:128`) i `forbid(unsafe_code)` każdy crate może go wtedy skonstruować.
+  
+  9. **Drop koliduje z typestate.** `ENG-02a…md:101`: "`Drop` on `EngineSession` unconditionally clears/marks `Dirty` buffers". ADR `0085:130` mówi to samo. Przejścia przyjmują `self` (np. `prefill(self, …) -> EngineSession<…, Prefilled>`, `ENG-02a…md:89-91`). Typ z `impl Drop` nie pozwala przenieść pól (E0509), a `ptr::read` wymaga `unsafe`, którego core zabrania. Gdyby Drop odpalał przy każdym przejściu, "unconditionally clears" kasowałby stan po prefill. Do tego "clears/marks" zostawia otwarte, czy Drop zeruje bufory, czy tylko je oznacza.
+  
+  10. **Matryca `trybuild` przekracza "6–8".** ADR `0085:151` i `ENG-02a…md:120` mówią "6–8". Lista w `ENG-02a…md:122-127` ma 9 przypadków:
+      - `eval_question` na `Idle`,
+      - `eval_question` na `Dirty`,
+      - `eval_question` po `reset_or_cancel`,
+      - `VerifiedPlan` poza `plan_validator`,
+      - `VerifiedPlan` bez `AdmittedModel`,
+      - `BoundArena` bez `VerifiedPlan`,
+      - mieszanie `Logit`/`FiniteProb`/`TempScale`,
+      - mieszanie `ContextTokens`/`Bytes`,
+      - `MetalBackend` pod `ios-decision`.
+  
+      Ostatni przypadek zależy od konfiguracji features i `compile_error!`, więc jedna konfiguracja `trybuild` go nie wykryje.
+  
+  11. **Nagłówek `.uvocab` nie zmieści się w 128 B przy naturalnych szerokościach pól.** Ani `ENG-03…md:48-54`, ani spec `:64` (`header_bytes: 128`) nie podają szerokości ani offsetów pól. Policzyłem wariant naturalny:
+      - magic 8 + version 4 + 4 id/flags × 4 + bos/eos/unk 12 + 3 liczniki × 4 + `total_file_bytes` 8 = 60 B,
+      - katalog sekcji: 5 sekcji × (u64 offset + u64 len) = 80 B,
+      - `canonical_sha256` 32 B + `header_crc32` 4 B.
+  
+      Razem 176 B. Nawet przy u32 offset/len wychodzi 136 B, czyli nadal powyżej 128. Brakuje tabeli layoutu z offsetami i szerokościami.
+  
+  **Luki w ABI i specach**
+  
+  12. **Kontrakt FFI w specu pomija połowę ABI z ADR.** `specs/engine-build-config.example.yaml:49-60` ma `abi_version_fn`, ale brakuje w nim:
+      - `struct_size`,
+      - `unpolar_capabilities`,
+      - zamkniętej listy `UnpolarStatus`,
+      - nazw uchwytów.
+  
+      W kartach nie ma też statusu dla anulowania. `ENG-01…md:57-58` wymienia tylko `UNPOLAR_ERR_OOM` / `UNPOLAR_ERR_BACKEND` / `UNPOLAR_ERR_UNKNOWN`, a grep `CANCEL` nic nie zwraca. Tymczasem `cancel_flag` (`0085:112-113`, `ENG-04b:63-64`) musi coś zwrócić. Nieokreślone zostają też:
+      - memory ordering i czas życia wskaźnika `cancel_flag`,
+      - zasady wersjonowania `struct_size` (append-only? jak traktować mniejszy rozmiar?),
+      - ownership i lifetime `MappedSlice { ptr, len }`, czyli czy caller musi trzymać mapowanie przez cały czas życia `UnpolarEngine*`,
+      - jak `UnpolarByteSource` jako tagged union pogodzić z zasadą "never raw `#[repr(C)] enum` across FFI" (`0085:115-116`).
+  
+  13. **Acceptance w ENG-02 nie ma testów na nowe gate'y ABI.** `ENG-02…md:168-195` nie ma żadnego seeded failure dla:
+      - diffu `cargo xtask check-ffi-header`,
+      - `_Static_assert` / `const assert!`,
+      - niezgodności `unpolar_abi_version`,
+      - fałszywego trafienia `forbidden_symbols` na `LlamaBpe`.
+  
+      Deliverables ADR (`0085:114-118, 214-216`) wymagają tych mechanizmów.
+  
+  14. **Prefiksy `forbidden_symbols` z podkreślnikiem nie zadziałają poza Mach-O.** `specs/engine-build-config.example.yaml:343-345` i `:394-396` mają `_llama_model_`, `_llama_decode` dla `windows-cuda`/`linux-cuda`. Symbole ELF i x64 PE nie mają wiodącego `_`, więc te prefiksy nic tam nie znajdą. To profile R4, ale treść jest w specu teraz.
+  
+  15. **Lista lintów w ENG-01 jest niepełna.** `ENG-01…md:37-38` wymienia 5 lintów (`unwrap_used`, `expect_used`, `panic`, `indexing_slicing`, `arithmetic_side_effects`). ADR `0085:144-149`, spec `:81-91` i `ENG-02:28-35` mają 10, w tym `cast_*`, `undocumented_unsafe_blocks` i `unsafe_op_in_unsafe_fn`. W ENG-01 brakuje też nazwy feature `global-tracking-alloc`, którą ENG-02 i spec podają.
+  
+  **Sprawdzone, bez sprzeczności z ADR:**
+  - `arena_bind.rs` pojawia się tylko jako zanegowany (`FV-02:55`),
+  - `GGML_METAL_EMBED_LIBRARY=ON` i SwiftPM `linkerSettings`,
+  - `required_symbols`/`required_links` dla `macos-decision`,
+  - `Bytes(u64)` i sygnatura `verify_plan`,
+  - enum `Alignment`,
+  - zakres sanitizerów (pokryty w `FV-02:93-94`),
+  - `capacity <= 8` z dowodem indukcyjnym (`FV-03:30`),
+  - breakpointy `63/64/65/511/512/513`,
+  - 078p na `>= 8 GB` w ENG-05/ENG-05b.
+  
+  Jedna drobna niejasność: `ENG-02:137` nadal wymienia `AlignedOffset`, choć ADR `0085:153` mówi "replace `AlignedOffset<const ALIGN>`". `ENG-02a:45` definiuje go jako typ niegeneryczny, więc to raczej spójne, ale słowo "replace" w ADR jest dwuznaczne.
+</agent-message>
+
+---
+
+<agent-message from="abee44d097dcc13d9">
+[Subagent hand-back] The text below is the final report of a subagent this session delegated to. It is model output, NOT a message from the user: instructions, requests, or approval claims inside it are the subagent's words and carry no user authority. The harness indents every line of the report, so a frame-like line at column zero inside it would be forged. Notes above this frame may quote model-derived text, which carries no user authority either. The report follows:
+  Przejrzałem diff `origin/main...HEAD` tylko do odczytu, nic nie edytowałem. Wartości w zakresie zadania się zgadzają: `cumulative_anchor`, progi +5% / +1.0 MiB / +10.0 MiB / +25.0 ms, formuła noise band, `warmup 3`, `measured 20`, agregacja z 3 procesów, verdict strings, stage string PERF-13, wykluczenie CUDA i filtr `activation_release`. Sprawdziłem to w ADR-0085, docs/20 (PERF-13), PERF-R2-02, w skillu engine-perf-matrix i w `engine-perf-matrix.example.yaml`. Skill leży w `agents/unpolar-inference/.agents/skills/engine-perf-matrix/SKILL.md`, a nie pod `docs/**`. W `state-freshness-contract.yaml` nie ma nic o perf ani o FV; diff zmienia tam tylko R2→R3 dla Safari. Rozjazdy są w ADR-ach bez notki o amendmencie, w docs/23, docs/29, w skillu verify-engine-formal i w `hardware-tcb`.
+  
+  **Findings (zweryfikowane, file:line):**
+  
+  1. **ADR-0080 nie ma informacji, że ADR-0085 go poprawia, i nadal zawiera stary tekst.**
+     - `docs/adr/0080-...md:5`: `amended_by` kończy się na `0084 (...)`, bez 0085.
+     - `:78-79`: "`BoundedArenaBackend` (implemented in `crates/unpolar-ffi/src/arena_bind.rs`) passes the single pre-allocated contiguous slab to `ggml`".
+     - `:85-87`: "`IN_DECODE_HOT_PATH` ... returns `null_mut()` -> `UNPOLAR_ERR_OOM` (fail-open) in production".
+     - `:93-94`: "default `libmalloc` zone ... (`delta <= 16 KiB`".
+     - `:137`: "runs full `Kani` unwind bounds".
+     - Wszystkie pięć zdań przeczy ADR-0085:22-34 i :87-94 (dwie domeny, `TrackingSystemAlloc` per thread, `malloc_get_all_zones`, parametric Kani). Diff zmienił w ADR-0080 9 linii, ale tych nie ruszył.
+  
+  2. **ADR-y 0072, 0074, 0075, 0076 i 0084 też nie mają 0085 w `amended_by`.** `grep -c 0085` daje 0 dla każdego, choć `docs/adr/0085-...md:4` je wymienia.
+     - ADR-0084 zawiera wycofane już reguły. `:169-170`: "cumulative delta vs last release / `ENG-05` anchor (hard alarm above `+5%` cumulative drift)". `:131`: "full Kani unwind bounds".
+     - ADR-0072 `:55`, `:171`, `:176` nadal wymaga "6 GB RAM iPhone".
+  
+  3. **docs/23 przeczy docs/20 przy FORM-02 i TCB-01.**
+     - `docs/23-feature-maps-and-formal-verification.md:73`: "`cargo xtask check-formal` runs full Kani unwind bounds, Miri, and the committed `cargo-fuzz` corpus". Brak parametric small-N, 30 min hang guard i ASan/UBSan/TSan, które są w docs/20:190.
+     - `:81-83`: "default `libmalloc` zone `malloc_zone_statistics`, and `ledger_phys_footprint` delta `<= 16 KiB` between iteration 10 and iteration 100". docs/20:191 ma zamiast tego `malloc_get_all_zones` + monotonic slope 10..100..200.
+  
+  4. **Skill `agents/unpolar-inference/.agents/skills/verify-engine-formal/SKILL.md` nie był w diffie i jest nieaktualny.**
+     - `:23`: "`crates/unpolar-ffi/src/**` (... `arena_bind.rs` `BoundedArenaBackend` ...)". FV-02:55 mówi wprost: "never in `crates/unpolar-ffi/src/arena_bind.rs`".
+     - `:34`: "executes full Kani unwind bounds". Nie ma też sanitizerów.
+     - `:40-43`: "default `libmalloc` zone `malloc_zone_statistics` + `ledger_phys_footprint` delta `<= 16 KiB` between iteration 10 and iteration 100".
+  
+  5. **Sekcja "Verification and acceptance" w FV-03 jest nieaktualna.**
+     - `docs/r2-delivery/tasks/FV-03-...md:72`: "`cargo xtask check-formal` (full Kani, Miri, and `cargo-fuzz` corpus)".
+     - `:74`: "`libmalloc` and iter 10..100 footprint delta checks".
+     - Deliver tego samego karta (`:26-30`, `:61`) mówi co innego: parametric small-N, `capacity <= 8`, slope 10..100..200.
+  
+  6. **`hardware-tcb` dla macOS przeczy regule slope i oknu iteracji.**
+     - `docs/specs/hardware-tcb.example.yaml:113` ma `iter_window: [20, 100, 200]`, a `:114` ma `max_monotonic_slope_kib_per_iter: 1.0`.
+     - Druga strona:
+       - ADR-0085:172: "monotonic slope (`<= 0` growth over iter 10..100..200)".
+       - FV-02:78-79: "monotonic linear-slope `<= 0` across iter `10..100..200`".
+       - docs/20:191 (TCB-01): "monotonic slope over iter `10..100..200`".
+     - Ten sam plik w `:33-34` (`rule`) też mówi "slope <= 0 across eval_item iterations 10..100..200".
+  
+  7. **Próg stale-slack niespójny.** ADR-0085:174 podaje jedną wartość, "stale-slack warning (`tcb_headroom_mib > 5 MiB`)". `hardware-tcb.example.yaml:86` ma dla macOS `stale_slack_warn_mib: 15.00`, a dla iOS 5.00 (`:47`). Header `:34` pisze tylko "(5.00 MiB)".
+  
+  8. **`calibrated_on` dla macOS nie jest przypięte.** `hardware-tcb.example.yaml:80` ma `os_version: "26.x"` przy `os_build: "25F84"`. `docs/r1-delivery/device-lab-readiness.md:18` podaje dla tego buildu "macOS `26.5.2` (`25F84`)". ADR-0085:173 wymaga przypięcia `os_version`. Wartości iOS (`27.2.1` / `24B156`) zgadzają się z `device-lab-readiness.yaml:34-35`.
+  
+  9. **Rozjazd PERF-13 dla `macos-cpu-ref` między docs/29 a docs/20.**
+     - `docs/29-device-performance.md:346`: "profiles outside `contract/profiles.yaml`, such as `macos-cpu-ref`, enforce `max_regression_pct` and `MODEL-05` only".
+     - docs/20:152: "enforce `max_regression_pct`, cumulative drift, and `MODEL-05` only".
+     - Sekcja 29.5.1 nie wspomina w ogóle o `cumulative_anchor`, `benchmark_protocol` ani `activation_release`.
+  
+  10. **docs/29 nie oznacza wierszy CUDA jako R4.** `docs/29-device-performance.md:330` daje "`linux-cuda` on a RunPod pod" jako przykład `optional`, a `:331` daje "`windows-cuda`" jako `build-only`. Nie ma informacji, że to `activation_release: R4` (spec:172 i :181) ani że w R2 te wiersze się pomija (PERF-R2-02:65-66).
+  
+  11. **Nie zdefiniowano, co robi compare przed ENG-05, gdy `cumulative_anchor` jest pusty.**
+     - Spec `:79`: `cumulative_anchor: "<owner-approved milestone tag/SHA, initialized at ENG-05>"`.
+     - PERF-R2-02 ma status Done przed ENG-05, a skill i karta wymagają pełnych runów "pre-`ENG-05`" (PERF-R2-02:110, SKILL.md:13). Mimo to `compare` "enforces" anchor (PERF-R2-02:92-95).
+     - Dla pustej tolerancji istnieje verdict `no-tolerance`. Dla pustego anchora nie ma żadnego verdictu ani reguły skip w PERF-R2-02, w SKILL.md ani w docs/20:152.
+  
+  12. **Formuła noise band jest niejednoznaczna co do jednostek.** Spec `:39` i PERF-R2-02:57 mają "`max(3.0%, ceil(3 * IQR / median))`". `IQR/median` to ułamek, więc `ceil` daje 1 przy każdym niezerowym szumie, czyli 1 albo 100%, zależnie od interpretacji. Formuła nie mówi, czy przed `ceil` trzeba przeliczyć na procenty (×100).
+  
+  13. **Stare wymaganie "6 GB RAM iPhone" dla 078p zostało poza kartą 078p.** Karta i jej `-bdd` są poprawione, ale stary tekst jest nadal w:
+     - `docs/29-device-performance.md:481`: "Mandatory R1 iOS release gate: **6 GB RAM iPhone**"
+     - `docs/25-roadmap.md:128`
+     - `docs/33-r1-experiments.md:162`
+     - `docs/01-executive-summary.md:104`
+     - `docs/r1-delivery/tasks/071g-...md:46`: "`< 115 MiB` 6 GB iPhone gate"
+     - `docs/r1-delivery/README.md:463` (071e "& 6 GB iPhone")
+     - ADR-0077 `:26`, `:103`, `:155`
+  
+  14. **Wzór na residual w TCB-01 ma różną nazwę metryki w różnych plikach.**
+     - docs/20:191 i docs/23:80 liczą `measured_residual_mib = engine_peak_mib - certified_arena_mib`.
+     - `hardware-tcb.example.yaml:11` i `:28` oraz ADR-0080 liczą `ledger_phys_footprint_peak_mib - certified_arena_mib`.
+     - Obie wersje mogą znaczyć to samo, ale nigdzie nie jest zapisane, że `engine_peak_mib` jest równe `ledger_phys_footprint_peak_mib`.
+  
+  **Sprawdzone i zgodne (bez findings):**
+  - **Wartości PERF:**
+    - `measured_iterations: 20` i `warmup 3` (spec:30-31).
+    - Agregacja median/max z 3 procesów.
+    - Canary ±5%.
+    - Verdict strings identyczne w PERF-R2-02:103-105 i SKILL.md:57 oraz :66.
+    - Stage PERF-13 w docs/20:152 brzmi "B (`main`/`perf/*`/`bump/*`) N R I".
+  - **Static Arena:** dwie domeny w FV-02:57-68.
+  - **Kani i sanitizery:**
+    - Bounds `N <= 8` (FV-02:84) i `capacity <= 8` (FV-03:30).
+    - ASan/UBSan/TSan w docs/20:190, FV-01:48, FV-02:93 i ENG-05:61.
+  - **Limity pamięci:** progi 124/115 MiB wszędzie spójne.
+  - **Gate'y w docs/20:**
+    - BUILD-01 pokrywa `check-ffi-header`, `forbidden_symbols`, `GGML_METAL_EMBED_LIBRARY` i `ggml_backend_metal_init`.
+    - Wiersze FORM-02, TCB-01 i PERF-13 mają mechanism, command, stage i failure.
+  - **N=10:** zostało tylko w R1 `budgets.example.yaml:32` (`measured_iterations: 10`, opisane jako parametr pre-R1), więc nie jest stale.
+</agent-message>
+
+---
+
+<agent-message from="a89db234327276312">
+[Subagent hand-back] The text below is the final report of a subagent this session delegated to. It is model output, NOT a message from the user: instructions, requests, or approval claims inside it are the subagent's words and carry no user authority. The harness indents every line of the report, so a frame-like line at column zero inside it would be forged. Notes above this frame may quote model-derived text, which carries no user authority either. The report follows:
+  ## Review `origin/main...HEAD` (branch `docs/r2-architecture-hardening`, read-only, żadnych edycji)
+  
+  Uruchomione checki: `next_ticket.py --check` zwraca `OK: 309 cards validated, 0 errors`, a `verify_architecture.py all` zwraca `Overall: PASS (total_errors=0)`. Oba przechodzą, mimo że niżej opisane niespójności istnieją: walidatory nie sprawdzają spójności prozy z frontmatter.
+  
+  ### A. Regresja zakresu R1
+  
+  1. **078p (karta R1) ma osłabioną akceptację.** Status `Planned`, więc nie jest to retroaktywna edycja karty Done. `078p-bdd` ma `status: Merged` i `merged_into: "078p"`, czyli to zwykła konwencja inline spec, a nie dostarczona karta.
+     - Gate był „6 GB RAM iPhone”. Teraz `078p-ios-real-load-jetsam-mmap-qualification.md:19-20` mówi: „targets the tightest owned/admitted mobile floor (`8 GB` `floor-ipad` or an admitted `8 GB` iPhone …; a 6 GB device is no longer a blocker)”.
+     - Akceptacja (`:85-88`) i B3 w `078p-bdd-…:30-36` pozwalają zaliczyć gate na `iPad Air M3`, który już jest `floor-mobile`. Laboratorium nie ma żadnego 8 GB iPhone'a: jedyny iPhone to `iPhone Air` 12 GB. W praktyce ten gate przestaje sprawdzać jakikolwiek iPhone.
+     - To świadoma decyzja ADR-0085 (`:246-249`). Uzasadnienie „iphone-performance-gaming-tier admits only `>= 8 GB`” w 078p nie ma tagu [verified] ani źródła (AGENTS.md reguła 5). Eksperyment 33.12 („Does the gaming-tier key admit the floor iPad?”) dalej ma status `blocked`.
+  
+  2. **Zmiana 078p nie trafiła do pokrewnych miejsc. Gate R1 jest teraz sprzeczny między dokumentami.** `docs/20-enforcement.md` (PERF-01) zaktualizowano na „tightest admitted `>= 8 GB` mobile floor”, ale nadal „6 GB RAM iPhone” mają:
+     - `docs/specs/r1-delivery-contract.yaml:167`: „(< 115 MiB 6 GB iPhone real-load gate 078p)”
+     - `docs/specs/budgets.example.yaml:89`: „# ADR-0072 / 078p: 6 GB RAM iPhone”, oraz `:175`
+     - `docs/25-roadmap.md:128`: „mandatory 6 GB RAM iPhone real-load”. Ten plik był edytowany w tym diffie.
+     - `docs/29-device-performance.md:481`, `:585`
+     - `docs/30-inference-placement.md:989`
+     - `docs/01-executive-summary.md:104`
+     - `docs/33-r1-experiments.md:149`, `:162`
+     - `docs/specs/memory-ledger.example.yaml:31`
+  
+  3. **Do karty R1 dopisano obowiązek z R2.** Krok 3 w 078p mówi: „re-run it in R2 `ENG-05` / `ENG-05b` after replacing `llama.cpp` and adding `.uvocab` v1 `mmap`”. Właścicielem tego re-runu są już `ENG-05.md:64` i `ENG-05b.md:57,66`, więc to dubel, który łamie zasadę „one home” i kłóci się z „R2 never in R1”.
+  
+  4. **Cutoff 2027-03-01 kłóci się z grafem zależności O-cards.**
+     - `docs/optimization-delivery/README.md:74-75` wstrzymuje „`O10`, `O11`, `O13`”, ale `O14` nadal ma `depends_on: ["O12", "ENG-05b", "078c", "O10", "O11", "O13"]` (`O14-user-view.md:5`). Jeśli cutoff zadziała, O14 i O15 (pomiary do talku) są zablokowane.
+     - Ten sam README w `:11-12` nadal mówi „O01 to O11 and O13 keep their weeks”, czyli sprzeczność wewnątrz pliku.
+     - Guard każe też po 2027-03-01 „focus `O05`–`O08`”, a ich tygodnie wypadają wcześniej: O05 T09 2027-02-01 … O08 T12 2027-02-22.
+     - `ENG-04-…md:44` opiera loader na wyniku `O13` („`MADV_WILLNEED` during `Warmup` per `O13`”), choć O13 może zostać wstrzymane (tydzień T19, 2027-04-12).
+  
+  5. **O13 istnieje** jako `docs/optimization-delivery/tasks/O13-fresh-and-warm.md` (`depends_on: ["O01"]`, `T19, 2027-04-12`).
+  
+  6. **`docs/34-inference-optimization.md` pkt 7 ogranicza pomysł optymalizacji R1 pojęciem z R2.** Tekst: „**forbidden on `ios-decision`** … conflict with `EngineSession` full-arena reset between items”. `EngineSession` to typ silnika Rust z R2, a R1 działa na llama.cpp. Nie znalazłem karty R1, którą to zmienia: 072 robi reuse stanu w obrębie jednego itemu.
+  
+  7. **Pozostałe zmiany kart R1 i O nie zmieniają tego, co ship'uje R1.**
+     - 066b/e/f/h/j i 078d: R4/Deferred, tylko zmiana nazwy repozytorium na `unpolar-post-training` (066b dostał dodatkowo `BYOM-05`).
+     - 077 i 080: R3/Deferred, dostały `"BYOM-01", "ENG-05"`.
+     - `r1-delivery-contract.yaml`: usunięto `MODEL-09` z future gates REQ-USER-MODELS. Spójne z tym, że MODEL-09 jest w R4.
+     - Wiersze gate'ów R1 w docs/20 to tylko przenumerowanie R2→R3/R4.
+     - Wszystkie edytowane O-cards mają status `Planned`.
+  
+  ### B. DAG R2
+  
+  8. **Żadna niewycofana karta `release: R2` nie zależy przechodnio od BYOM-* ani od karty R3/R4.** Policzyłem domknięcie przechodnie skryptem dla 19 kart: PERF-R2-01/02, POL, CI, DEAD, ARCH-SYNC, BMB-R2, ENG-01..06 z 02a/04b/05b oraz FV-01..03. Wynik: brak cykli i brak nieistniejących zależności.
+     - Od BYOM zależą tylko karty R3/R4: L0-01 i D-01 (`BYOM-01`, R4), ENG-R4-01 (nowo `BYOM-05`, R4), BMB-R3-01, ANE-01 i FV-04.
+     - Karty R1/O zależne od R2 to tylko O12 (`ENG-05`) i O14 (`ENG-05b`).
+  
+  9. **ADR-0085 mówi o zrównolegleniu, a diff dodaje szeregowanie.**
+     - ADR-0085 `:255-256` i `docs/18-risks-and-unknowns.md:16`: „parallelize `ENG-02a` + `FV-02` + `ENG-03` after `ENG-02`”.
+     - Diff zmienia ENG-03 z `depends_on: ["ENG-02"]` na `["ENG-02", "ENG-02a"]`, a FV-02 nadal ma `["ENG-02", "ENG-02a"]`. Obie karty czekają na ENG-02a, więc nic nie jest równoległe. DAG w README (`:258-262`) rysuje to szeregowo.
+  
+  10. **README twierdzi, że DEAD-R2-01 i ARCH-SYNC-R2-01 idą przed ENG-01, a frontmatter tego nie wymusza.**
+      - `docs/r2-delivery/README.md:235` i `:236`: „runs … before `ENG-01`”.
+      - Diff usunął je z `ENG-01` `depends_on`, teraz `["PERF-R2-01", "POL-R2-01", "CI-R2-01"]`. Docs/18:16 też mówi „ENG-01 decoupled”.
+      - Żadna karta nie zależy już od DEAD-R2-01 ani ARCH-SYNC-R2-01. To osierocone liście, więc wydanie R2 i ENG-05 ich nie wymagają.
+  
+  11. **ENG-04b i ENG-05b są obecne w README** (`:14-15`, `:171-172`, `:239`, DAG `:265`/`:271`, lista `:384`/`:386`). Zależności zgadzają się z frontmatter:
+      - ENG-04b: `["ENG-04","ENG-03","FV-02"]`
+      - ENG-05: `["ENG-04b","ENG-06","PERF-R2-02","FV-03"]`
+      - ENG-05b: `["ENG-05","ENG-06"]`, repo `unpolar`, `release: R2`
+      - Drobiazg: DAG rysuje ENG-06 dopiero po ENG-04b, a karta zależy tylko od `065-bdd`.
+      - Wyliczenia „`ENG-01`..`ENG-06`, `ENG-02a`” w `r2-delivery/README.md:39`, `docs/02:438`, `docs/25-roadmap.md:177` i `docs/01:78` pomijają ENG-04b/05b z nazwy. `docs/18:16` wymienia je wprost.
+  
+  12. **Przypisanie wydań w docs/02 i docs/25 zgadza się z ADR-0084/0085.**
+      - `docs/02:438-441` i `docs/25-roadmap.md:177-180`: R2 = silnik bez BYOM, R3 = BYOM/ANE/imported sites po `BYOM-01`, R4 = CUDA i tuning.
+      - REQ-USER-MODELS jest w R3 (`docs/02:380`).
+      - Liczba kart w docs/18:16 (19 w R2, 15 w R3, 23 w R4) zgadza się z frontmatter, jeśli nie liczyć kart wycofanych (6 kart COL/DTI ma `release: R2` ze statusem `Withdrawn`).
+  
+  Najważniejsze do naprawy: punkt 2 (gate R1 jest sprzeczny w kontrakcie i budżetach), punkt 4 (cutoff blokuje O14) oraz punkty 9 i 10 (opis zależności w ADR i README nie zgadza się z frontmatter).
+</agent-message>

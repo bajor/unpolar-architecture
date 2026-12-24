@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_0132zUvLmVdgQ1yUKffifH3b",
+  "agent_id": "a89db234327276312",
+  "subagent_type": "general-purpose",
+  "task_description": "Review R1 regression and DAG",
+  "token_usage": {
+    "input_tokens": 74,
+    "cache_creation_tokens": 142026,
+    "cache_read_tokens": 3937527,
+    "output_tokens": 18641,
+    "api_call_count": 37
+  },
+  "started_at": "2026-12-24T17:16:47.772356+01:00",
+  "completed_at": "2026-12-24T17:20:14.57337+01:00"
+}

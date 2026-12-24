@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01MuF8ggHqWi9kUwJm6ssCmU",
+  "agent_id": "abee44d097dcc13d9",
+  "subagent_type": "general-purpose",
+  "task_description": "Review perf/FV/TCB consistency",
+  "token_usage": {
+    "input_tokens": 50,
+    "cache_creation_tokens": 126792,
+    "cache_read_tokens": 2387492,
+    "output_tokens": 13623,
+    "api_call_count": 25
+  },
+  "started_at": "2026-12-24T17:16:47.711212+01:00",
+  "completed_at": "2026-12-24T17:19:10.603376+01:00"
+}

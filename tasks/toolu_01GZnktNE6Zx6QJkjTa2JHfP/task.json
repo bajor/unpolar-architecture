@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01GZnktNE6Zx6QJkjTa2JHfP",
+  "agent_id": "a8c7ad1b1fffbc68a",
+  "subagent_type": "general-purpose",
+  "task_description": "Review ADR-0085 vs cards",
+  "token_usage": {
+    "input_tokens": 26,
+    "cache_creation_tokens": 119732,
+    "cache_read_tokens": 1068437,
+    "output_tokens": 12645,
+    "api_call_count": 13
+  },
+  "started_at": "2026-12-24T17:16:47.714423+01:00",
+  "completed_at": "2026-12-24T17:18:52.200273+01:00"
+}
