@@ -51,6 +51,22 @@ In R1, `manifest.json` uses Manifest V3 with `"manifest_version": 3`,
 **[verified]** iOS backgrounds are nonpersistent; restart-safe listeners and
 storage are necessary. [Apple lifecycle guidance](https://developer.apple.com/documentation/safariservices/optimizing-your-web-extension-for-safari).
 
+**[design choice, 2026-12-24 UTC, [ADR-0085](adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)]**
+**Multi-browser transport boundary (`NativeTransport`):** R1 and R2 ship Safari
+only (`manifest.json` `"background": { "scripts": ["background.js"],
+"persistent": false }` + `browser.runtime.sendNativeMessage`), without altering
+frozen R1 `shared/contracts` names. To keep future Chrome, Firefox, and Edge
+support decoupled from the inference engine, `platform/web-extension` separates
+logical `requestId`-correlated messages from a thin `NativeTransport` port
+(Safari `sendNativeMessage` now; Chrome/Edge MV3 `"service_worker"` +
+persistent `runtime.connectNative` multiplexed 4-byte length-prefixed stdio
+with Chrome's `1 MiB` native-to-extension reply cap talking to a persistent
+local Unix-socket/Named-Pipe daemon later, because `sendNativeMessage` spawns
+and kills a child process per message on non-Safari browsers). Apple-specific
+`PreparationStamp`, App Group, and XPC concepts stay strictly inside Swift
+`DecisionKit` / `platform-apple`, never entering `unpolar-core` or
+`unpolar-ffi`.
+
 **[verified, Apple documentation, 2026-11-13]** Safari asks the user for access
 per website. A content script's `matches` patterns and the manifest's
 `host_permissions` request access to the matching sites. On a site without

@@ -9,18 +9,22 @@ release: R2
 ---
 # ENG-02a. Pragmatic Rust type-level design and typestates in `unpolar-core` and `unpolar-admission` (R2)
 
-**[user requirement, 2026-12-24 UTC]** Implements the mandatory pragmatic
-type-level design (Alexander Granin) for the R2 `#![no_std]` Rust engine crates
-`unpolar-core` and `unpolar-admission`, making unverified arena allocation,
-cross-item state misuse, unit confusion, invalid probabilities, and illegal
-platform backends unconstructable at compile time with zero runtime memory or
-latency overhead ([ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md),
+**[user requirement, 2026-12-24 UTC; hardened by ADR-0085]** Implements the
+mandatory pragmatic type-level design (Alexander Granin) for the R2
+`#![no_std]` + `#![forbid(unsafe_code)]` Rust engine crates `unpolar-core` and
+`unpolar-admission` (plus the Swift 6 `~Copyable` / `actor` FFI wrapper in
+`DecisionKit`), making unverified arena allocation, cross-item state poisoning,
+vocab/model mismatch, unit confusion, invalid probabilities, and illegal
+platform backends unconstructable at compile time with zero runtime overhead
+([ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md),
+[ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md),
 [section 7](../../07-module-catalog-contracts.md),
 [section 36](../../36-custom-model-verification-and-import.md)).
 
 ## Read first
 
-- [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)
+- [ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md) and
+  [ADR-0085](../../adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md)
 - [ADR-0080](../../adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md) and
   [ADR-0083](../../adr/0083-withdraw-deterministic-inference.md)
 - [Section 7, Contract-first component specification](../../07-module-catalog-contracts.md)
@@ -30,72 +34,117 @@ latency overhead ([ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hard
 
 ## Deliver
 
-1. **Newtypes and validated units (`unpolar-core`, `unpolar-admission`) — zero
-   raw `u64`/`usize`/`f32` in public signatures:**
-   - `Bytes(u64)` (checked arithmetic only)
-   - `AlignedOffset<const ALIGN: usize>(u64)` (constructor validates alignment
-     and bounds; `64 B` CPU / `16 KiB` GPU/page)
-   - `TokenId(u32)` and `SeqId(u8)` (distinct opaque types, never
-     interchangeable)
-   - `FiniteProb(f32)` (constructor rejects `NaN`, `Inf`, and values outside
-     `[0.0, 1.0]`, plus `OptionProbs` enforcing 2..5 finite probabilities
-     summing to `1.0` within tolerance)
-   - `VerifiedSha256([u8; 32])` (constructed only by hash validation)
-2. **Compile-time proof token typestate for Static Arena (`plan_validator`):**
-   - `UnverifiedPlan` -> `verify_plan(raw: UnverifiedPlan, tcb: &HardwareTcb, profile: &ProfileCap) -> Result<VerifiedPlan, PlanReject>`
-   - `VerifiedPlan` has private fields and a private constructor confined to
-     `unpolar_core::plan_validator`; it is the **only** accepted input to
-     `BoundArena::alloc_once(plan: VerifiedPlan)` and
-     `BoundedArenaBackend::bind`.
-   - Enforce dual thresholds on `ios-decision` inside `verify_plan` against
-     the static plan total `plan_total_mib = certified_arena_mib +
-     total_tcb_mib + product_reserve_mib` using `contract/hardware-tcb.yaml`
-     (single home): hard reject (`PlanReject::OverProfileCap`) above
-     `profile_cap_mib` (`124.00 MiB`) for all models, and
-     `PlanReject::OverRealLoadGate` at `>= 115.00 MiB` (`real_load_gate_mib`)
-     for project default models (warning for user-imported BYOM models)
-     ([ADR-0084](../../adr/0084-r2-engine-first-type-design-and-hardening.md)).
-3. **Session-isolation typestate (`EngineSession<'a, S>` + RAII `HotPathGuard`):**
-   - Zero-size marker types `Idle` and `Prefilled` (`PhantomData<S>`, `0 B`
-     runtime overhead) borrowing `&'a mut BoundArena`:
-     - `EngineSession<'a, Idle>::prefill(self, item: &BoundedTokens) -> Result<EngineSession<'a, Prefilled>, EngineErr>`
-     - `EngineSession<'a, Prefilled>::eval_question(&mut self, q: &VerifiedQuestion) -> Result<OptionProbs, EngineErr>`
-     - `EngineSession<'a, Prefilled>::reset_or_cancel(self) -> EngineSession<'a, Idle>` (consumes `Prefilled`, clears KV/GDN state, restores `Idle`)
-   - Pair `eval_question` / `eval_item` with RAII `HotPathGuard` activating
-     `TrackingSystemAlloc` on entry and restoring it on `Drop`.
-   - Enforces cross-item session isolation (`EngineSessionIsolation.tla`,
-     `FORM-01`) at compile time without reviving withdrawn bit-exact
-     determinism ([ADR-0083](../../adr/0083-withdraw-deterministic-inference.md)).
-4. **Sum types (ADTs) and sealed traits replacing `bool` flags:**
-   - `Provenance::ProjectSigned(Ed25519Proof) | UserImportedUnverified`
-   - `Calibration::Fitted(TempScale) | Uncalibrated`
-   - Sealed backend/tokenizer traits and Cargo-feature isolation so `MetalBackend`
-     does not even exist as a type in `ios-decision` builds.
-   - Explicitly avoid encoding dynamic tensor dimensions `[B, H, D]` in Rust
-     `const generics` (preserves BYOM GGUF generality and avoids `staticlib`
-     monomorphization bloat).
-5. **Compile-fail (`trybuild`) and unit/property tests (`TYPE-01`, `PROP-01`):**
-   - Compile-fail tests proving that calling `eval_question` on
-     `EngineSession<Idle>`, constructing `VerifiedPlan` outside
-     `plan_validator`, passing `UnverifiedPlan` to `BoundArena`, mixing
-     `Bytes` with `TokenId`, or referencing `MetalBackend` under `ios-decision`
-     fails to compile.
-   - Unit and `proptest` suites proving `FiniteProb` rejects `NaN`, `Inf`,
-     `-0.01`, and `1.01`, and `AlignedOffset<64>` rejects unaligned offsets.
+1. **Newtypes and validated domain units (`unpolar-core`, `unpolar-admission`)
+   — no raw `u64`/`usize`/`f32` for domain quantities or IDs (explicit
+   conversion accessors such as `as_u64()`/`get()`/`len()` remain allowed):**
+   - `Bytes(u64)` (checked arithmetic only) and `ContextTokens` /
+     `PromptTokens` / `PostAllowanceTokens` for `n_ctx` / `PromptFitPort` math.
+   - `Alignment` closed enum (`Cpu64 = 64`, `Page4K = 4_096`, `Page16K =
+     16_384` — avoiding `const ALIGN` monomorphization bloat across mixed
+     CPU+Metal profiles and supporting future 4 KiB x86_64/Android pages) and
+     `AlignedOffset { offset: Bytes, align: Alignment }` enforcing
+     `offset <= isize::MAX as u64` and `offset % align == 0`.
+   - `QuantFormat` (`F32 | F16 | Q8_0 | Q5_K | Q4_K`) with
+     `checked_tensor_bytes(dims: [u32; 4]) -> Result<Bytes, TensorLayoutErr>`
+     verifying `dims[0] % block_size == 0` before any tensor reaches `ggml`.
+   - `TokenId(u32)` and `SeqId(u8)` (distinct opaque types) plus
+     `VocabDigest(VerifiedSha256)` carried by `BoundedTokens` (validated
+     `len <= max_state_tokens` and `id < vocab_size`) and `VerifiedQuestion`
+     (validated `option_count in 2..=5` and `option_tokens`), checked once in
+     `O(1)` against the engine's `tokenizer_sha256` on session entry (pragmatic
+     cross-vocab protection without FFI-hostile `GhostCell`).
+   - `Logit(f32)` (finite), `TempScale(f32)` (`is_finite() && > 0.0`),
+     `FiniteProb(f32)` (rejects `NaN`/`Inf`/outside `[0.0, 1.0]`, normalizes
+     `-0.0 -> +0.0`), and `OptionProbs` constructed only via pure
+     `OptionLogits::into_probs(cal: &Calibration) -> Result<OptionProbs, MathErr>`
+     enforcing `len == question.option_count()` and sum within `PROB_SUM_EPS`
+     (`1e-4`).
+   - `VerifiedSha256([u8; 32])` constructed only by hash validation.
+2. **End-to-end integer witness chain for Admission and Static Arena
+   (`unpolar-admission` + `unpolar-core::plan_validator`):**
+   - `unpolar-admission` produces `AdmittedModel` (binding `model_sha256`,
+     `vocab_sha256`, `Provenance`, dense-only proof, and validated runtime
+     envelope enforcing `n_ubatch <= n_batch <= n_ctx && n_outputs_max >= n_seq_max`).
+   - Pure mechanism `verify_arena_layout(raw: UnverifiedPlan, constraints:
+     &ArenaConstraints)` validates interval disjointness, alignment, and
+     checked `Bytes(u64)` totals (zero floats in `verify_plan`; YAML `MiB`
+     converted conservatively at load: ceil TCB charges, floor caps).
+   - Policy wrapper `verify_plan(admitted: &AdmittedModel, raw: UnverifiedPlan,
+     tcb: &CalibratedTcb, profile: &ProfileCap) -> Result<PlanAdmission,
+     PlanReject>` (where `CalibratedTcb` rejects any `null` entry in release
+     builds and `PlanAdmission { plan: VerifiedPlan, warnings }`) enforces
+     dual thresholds on `ios-decision` using `contract/hardware-tcb.yaml`
+     (single home): hard reject `PlanReject::OverProfileCap` above `124.00 MiB`
+     for all models, and `PlanReject::OverRealLoadGate` at `>= 115.00 MiB` for
+     project defaults (emitting `PlanWarning::NearRealLoadGate` for imported
+     BYOM models).
+   - `BoundArena` (in `crates/unpolar-ggml-runtime`, owning — no `'a`)
+     **consumes and owns** `VerifiedPlan` via `BoundArena::try_alloc_once(plan:
+     VerifiedPlan)` so mismatched plan/arena/model binding is unconstructable.
+3. **Poison-proof session-isolation typestate (`EngineSession<'a, E: ModelExecutor, S>`):**
+   - Zero-size marker types `Idle`, `Prefilled`, and `Dirty` (`PhantomData<S>`)
+     borrowing `&'a mut E` (`E: ModelExecutor`) and requiring a zero-sized
+     `HotPathProof` witness (constructible only by `HotPathGuard::enter()` in
+     `unpolar-ffi` so `unpolar-core` keeps zero globals and zero `unsafe`):
+     - `EngineSession<'a, E, Idle>::prefill(self, item: &BoundedTokens, lang:
+       PromptLanguage, hot: &HotPathProof) -> Result<EngineSession<'a, E,
+       Prefilled>, (EngineSession<'a, E, Dirty>, EngineErr)>`
+     - `EngineSession<'a, E, Prefilled>::eval_question(self, q:
+       &VerifiedQuestion, hot: &HotPathProof) -> Result<(EngineSession<'a, E,
+       Prefilled>, OptionProbs), (EngineSession<'a, E, Dirty>, EngineErr)>`
+       (handles `active_lang` EN↔PL `seq 0` re-prefill and
+       `PrefixReuseStrategy::DualSlotCopy` cleanly; R3 slot
+       `SingleSlotKvTruncate` for non-hybrid BYOM models)
+     - `reset_or_cancel(self) -> EngineSession<'a, E, Idle>` available on both
+       `Prefilled` and `Dirty`, clearing KV/GDN buffers and marking
+       `ArenaState::Clean`.
+   - `Drop` on `EngineSession` unconditionally clears/marks `Dirty` buffers so
+     affine early return (`?`) can never leak poisoned 18-layer Gated DeltaNet
+     or KV state to the next item. `unpolar-ffi` mirrors this FSM plus a
+     monotonic `generation_id` across `extern "C"`.
+4. **Sum types (ADTs), Cargo-feature isolation, and Swift 6 FFI safety
+   (no cross-crate sealed-trait trap):**
+   - `Provenance::ProjectSigned(Ed25519Proof) | UserImportedUnverified`,
+     `Calibration::Fitted(TempScale) | Uncalibrated`, `BackendProfile`,
+     `PrefixReuseStrategy`.
+   - Do **not** use standard Rust private-supertrait sealing on cross-crate
+     adapter traits (`TokenizerEngine`, `ModelExecutor`), which prevents
+     sibling workspace crates from implementing them; enforce adapter isolation
+     via Cargo features, `compile_error!` target guards (so `MetalBackend`
+     does not exist in `ios-decision` builds), and `DEP-01`.
+   - In `DecisionKit` (`ENG-02`/`ENG-05`), wrap opaque C pointers in Swift 6
+     `UnpolarEngineHandle: ~Copyable` inside `actor RustDecisionExecutor`
+     (compile-time exclusive `&mut` access and RAII `deinit`), keep
+     `UnpolarTokenizerHandle` immutable `Sendable`, and map `UnpolarStatus`
+     exhaustively with `throws(DecisionEngineError)`.
+5. **Focused `trybuild` compile-fail matrix (6–8 invariant boundaries on pinned
+   `rust-toolchain.toml`) and `proptest` suites (`TYPE-01`, `PROP-01`):**
+   - `trybuild` compile-fail fixtures proving: `eval_question` on `Idle` or
+     `Dirty`; `eval_question` after `reset_or_cancel`; constructing
+     `VerifiedPlan` outside `plan_validator` or without `AdmittedModel`;
+     constructing `BoundArena` without `VerifiedPlan`; mixing `Logit` /
+     `FiniteProb` / `TempScale` or `ContextTokens` / `Bytes`; referencing
+     `MetalBackend` under `ios-decision`.
+   - `proptest` suites verifying `FiniteProb` (including `-0.0` normalization),
+     `TempScale`, `AlignedOffset`, `QuantFormat::checked_tensor_bytes`, and
+     `EngineSession` `Drop`/error cleanup.
 
 ## Verification and acceptance
 
-- Every public signature in `crates/unpolar-core` and
-  `crates/unpolar-admission` uses validated domain types (zero raw `u64`/`usize`
-  for offsets, byte sizes, token IDs, or sequence IDs).
-- All `trybuild` compile-fail tests fail compilation for invalid states and
-  pass the test suite cleanly; `PURE-01` (`#![no_std]` + `alloc`), `Miri`, and
-  `Kani` pass with zero UB or runtime overhead (`size_of::<EngineSession<Idle>>() == size_of::<&mut BoundArena>()`).
+- Every domain quantity/ID in public signatures of `crates/unpolar-core` and
+  `crates/unpolar-admission` uses validated newtypes/ADTs; `#![forbid(unsafe_code)]`
+  and `[workspace.lints]` pass with zero warnings.
+- All 6–8 `trybuild` compile-fail tests fail compilation for invalid states and
+  pass the suite; `PURE-01`, `Miri`, and `Kani` pass with zero UB and zero
+  typestate marker overhead (`size_of::<Idle>() == 0 && size_of::<Prefilled>()
+  == 0 && size_of::<Dirty>() == 0 && size_of::<EngineSession<E, Idle>>() ==
+  size_of::<EngineSession<E, Prefilled>>()`).
 - `verify-engine-arch-sync` (`ARCH-SYNC-01`) confirms `docs/r2-engine-architecture.md`
   and `unpolar-performance/src/silnik-r2.html` match the delivered types.
 
 ## Stop conditions
 
-Do not introduce Free Monad / heavy effect frameworks ([ADR-0014](../../adr/0014-functional-feature-core.md))
-or `const generic` tensor dimensions `[B, H, D]`. Do not add `DEC-03`
-bit-exact determinism requirements ([ADR-0083](../../adr/0083-withdraw-deterministic-inference.md)).
+Do not introduce Free Monad / heavy effect frameworks ([ADR-0014](../../adr/0014-functional-feature-core.md)),
+`GhostCell` / `for<'v>` lifetimes across FFI, `const generic` tensor dimensions
+`[B, H, D]`, or withdrawn `DEC-03` bit-exact determinism
+([ADR-0083](../../adr/0083-withdraw-deterministic-inference.md)).
