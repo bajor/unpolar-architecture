@@ -10,6 +10,9 @@ release: R2
 # features (avoiding duplicate `ggml_*` symbols when profiles enable two
 # ggml backends such as Metal + CPU or CUDA + CPU); BUILD-01 fails a
 # differing (patched) tree.
+# Backend name mapping: `backend-ggml-cpu-accelerate` maps to crate
+# `crates/backend-ggml-cpu` with `crates/ggml-sys` features `cpu` + `accelerate`
+# (`GGML_BLAS=ON`, `GGML_BLAS_VENDOR=Apple`).
 ggml:
   sys_crate: crates/ggml-sys
   upstream_tag: "<pinned tag>"
@@ -88,6 +91,10 @@ profiles:
         - backend-ggml-cpu-accelerate
       optional_r2_adapters:
         - backend-coreml-ane
+      required_links:
+        - Accelerate
+      required_symbols:
+        - ggml_backend_blas_init
       forbidden_links:
         - llama  # llama.cpp's model layer, removed in R2 by ENG-05 (ADR-0075)
         - Metal
@@ -138,6 +145,10 @@ profiles:
         - backend-ggml-cpu-accelerate
       optional_r2_adapters:
         - backend-coreml-ane
+      required_links:
+        - Accelerate
+      required_symbols:
+        - ggml_backend_blas_init
       forbidden_links:
         - llama  # llama.cpp's model layer, removed in R2 by ENG-05 (ADR-0075)
         - cuda
@@ -174,6 +185,10 @@ profiles:
     backends:
       enabled:
         - backend-ggml-cpu-accelerate
+      required_links:
+        - Accelerate
+      required_symbols:
+        - ggml_backend_blas_init
       forbidden_links:
         - llama  # llama.cpp's model layer, removed in R2 by ENG-05 (ADR-0075)
         - Metal

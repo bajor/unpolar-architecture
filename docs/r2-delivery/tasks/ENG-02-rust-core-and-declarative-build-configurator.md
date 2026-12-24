@@ -34,7 +34,10 @@ compile-time backend isolation and automated pre- and post-build verification
    - `crates/ggml-sys` (**single shared** CMake/FFI build crate for all ggml
      backends, parameterized by Cargo features `cpu`, `accelerate`, `metal`,
      `cuda` so co-enabled backends like Metal+CPU or CUDA+CPU compile ggml once
-     with zero duplicate `ggml_*` linker symbols)
+     with zero duplicate `ggml_*` linker symbols; the profile backend entry
+     `backend-ggml-cpu-accelerate` maps explicitly to `crates/backend-ggml-cpu`
+     with `crates/ggml-sys` features `cpu` + `accelerate`, compiling CMake with
+     `GGML_BLAS=ON` and `GGML_BLAS_VENDOR=Apple`)
    - `crates/unpolar-ffi` (`staticlib`/`cdylib` flat `extern "C"` C ABI +
      `cbindgen` header, `panic = "abort"`, `TrackingSystemAlloc` over
      `std::alloc::System` on iOS enforcing `0 B` Rust heap alloc during
@@ -64,7 +67,11 @@ compile-time backend isolation and automated pre- and post-build verification
      per [ADR-0067](../../adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md)
      and [ADR-0074](../../adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md));
      run `nm` + `otool -L` (Apple), `dumpbin /dependents` (Windows), or `ldd` +
-     `nm` (Linux) against `forbidden_links`, verify zero duplicate `ggml_*`
+     `nm` (Linux) against both `forbidden_links` (must be absent) and
+     `required_links` / `required_symbols` (must be present — in particular,
+     every Apple profile with `backend-ggml-cpu-accelerate` MUST link
+     `Accelerate` and carry `ggml_backend_blas_init` so CMake cannot silently
+     drop `ggml-blas`), verify zero duplicate `ggml_*`
      symbols, and write a digest-bound `build-envelope.json` recording profile,
      features, target triple, compiler version, artifact SHA-256, and the ggml
      upstream tag and source-tree SHA-256; `verify-artifact` fails a ggml tree
@@ -95,7 +102,9 @@ compile-time backend isolation and automated pre- and post-build verification
   test C++ FFI shim returns `UNPOLAR_ERR_OOM` / `UNPOLAR_ERR_BACKEND` across
   `extern "C"` with zero `SIGABRT` / UB.
 - Seeded forbidden linkage in a test slice fails `cargo xtask verify-artifact`
-  (`BUILD-01`, `PERF-08`).
+  (`BUILD-01`, `PERF-08`), and a seeded `ios-decision` or `macos-cpu-ref` slice
+  missing `Accelerate` or `ggml_backend_blas_init` fails `required_links` /
+  `required_symbols` in `cargo xtask verify-artifact` (`BUILD-01`).
 - A seeded ggml tree that differs from `ggml.source_sha256` fails
   `cargo xtask verify-artifact` (BUILD-01).
 - `ios-decision`, `macos-decision`, and `macos-cpu-ref` build cleanly from
